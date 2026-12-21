@@ -135,7 +135,8 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple
 
 
 def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
-             runoff_mm: float | None = None, water_mode: str = "present", flood_rule: str = "path") -> tuple[dict, dict]:
+             runoff_mm: float | None = None, water_mode: str = "present", flood_rule: str = "path",
+             runoff_cells: np.ndarray | None = None) -> tuple[dict, dict]:
     """Habitat fields for a box, and diagnostics. Terrain is read one kilometre past the box.
     `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside."""
     terrain = terrain or plan["elevation"][0]
@@ -156,11 +157,12 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
         chalk = bare_chalk(SUBSTRATE[plan["substrate"][0]](raw, c)) if natural and ground else None
         rivers = habitat.context_rivers(ELEVATION["os_terrain50"](raw, c), c, None if chalk is None else habitat.channel_share(chalk),
                                         river_courses(raw, c))
+    local = None if runoff_cells is None else np.pad(runoff_cells, halo, mode="edge").repeat(f, 0).repeat(f, 1)
     px = habitat.classify(
         z, fine, water, runoff_mm if runoff_mm is not None else 300.0, rivers,
         share=habitat.channel_share(bare_chalk(ground)) if natural and ground else None,
         dug=mask.get("dug"), trans=transmissivity(ground) if ground else None,
-        flood_rule=flood_rule)
+        flood_rule=flood_rule, cell=f, local_runoff=local)
     core = (slice(halo * f, -halo * f),) * 2
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
     base = ground["base_status"][core] if ground else None
@@ -270,7 +272,9 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     if habitat_preset:
         pr = full["pr"].sum(-1)
         runoff = max(float(np.nanmean(pr[land] if land.any() else pr)) - habitat.P["evapotranspiration_mm"], 100.0)
-        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain)
+        each = np.maximum(pr - habitat.P["evapotranspiration_mm"], 100.0)
+        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain,
+                           np.where(np.isfinite(each), each, runoff))
         diag["preset"], classes = habitat_preset, habitat.CLASSES
         src = {diag["terrain"]: 1.0} | {s: 1.0 for s in plan["water"]} | ({"os_terrain50": 1.0} if context is not None else {})
         src |= {s: 1.0 for s in plan["climate"] if s in fields["pr"]["sources"]}

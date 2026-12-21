@@ -73,6 +73,21 @@ def test_wetness_does_not_depend_on_pixel_size():
     assert habitat.wetness(z, 10, 300.0, 100.0).mean() < a.mean() < habitat.wetness(z, 10, 900.0, 5.0).mean()
 
 
+def test_wetness_averaging_follows_the_cell_not_the_box():
+    y, x = np.mgrid[0:330, 0:330] * 30.0
+    z = 50 + 0.05 * (9900 - y) + 0.1 * np.abs(x - 5000)
+    whole, part = habitat.wetness(z, 30, 300.0, 5.0, 33), habitat.wetness(z[:264], 30, 300.0, 5.0, 33)
+    assert np.array_equal(whole[:200], part[:200])
+
+
+def test_wetness_uses_each_cells_own_runoff():
+    z = 50 + 0.05 * (2000 - np.mgrid[0:200, 0:200][0] * 10.0)
+    wet = np.where(np.mgrid[0:200, 0:200][1] < 100, 300.0, 900.0)
+    both = habitat.wetness(z, 10, wet, 50.0)
+    assert np.array_equal(both[:, :95], habitat.wetness(z, 10, 300.0, 50.0)[:, :95])
+    assert np.array_equal(both[:, 105:], habitat.wetness(z, 10, 900.0, 50.0)[:, 105:])
+
+
 def test_wetness_varies_by_cell_and_keeps_fixed_classes(store):
     import wold
 

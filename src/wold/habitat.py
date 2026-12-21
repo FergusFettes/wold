@@ -21,7 +21,7 @@ PARAMS = {
     "channel_chalk_km2": (16.0, "measured: median area drained by natural OS Open Rivers heads on bare chalk "
                           "(17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1. Natural water only"),
     "wet_slope_floor": (0.001, "prior: gentlest slope that still drains"),
-    "wetness_pixel_m": (50.0, "chosen: a / tan(slope) depends on pixel size, so every terrain source is averaged to this first"),
+    "wetness_pixel_m": (50.0, "chosen: a / tan(slope) depends on pixel size, so terrain is averaged to the nearest size that divides a cell"),
     "river_carve_m": (30.0, "prior: depth mapped rivers are cut into the 50 m context terrain, so flats drain along them"),
     "transmissivity_unknown": (10.0, "prior: m2/day where there is no geology"),
     "river_burn_km2": (10.0, "prior: rivers at least this large take their course from the context terrain"),
@@ -181,25 +181,26 @@ def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.nd
     return joined[lab]
 
 
-def wetness(z: np.ndarray, res: float, runoff_mm: float, trans) -> np.ndarray:
+def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None) -> np.ndarray:
     """Share of the soil that is saturated in an average year: recharge from upslope over what the slope
-    can carry, R a / (T tan slope), at most 1 (O'Loughlin 1986; Montgomery and Dietrich 1994)."""
-    k = max(1, round(P["wetness_pixel_m"] / res))
-    if any(n % k for n in z.shape):
-        raise ValueError(f"{z.shape} pixels of {res} m do not divide into {P['wetness_pixel_m']} m")
-    t = np.broadcast_to(np.asarray(trans, "float64"), z.shape)
+    can carry, R a / (T tan slope), at most 1 (O'Loughlin 1986; Montgomery and Dietrich 1994).
+    `cell` is the pixels along a tile cell: averaging divides it, so the result does not depend on the box. Runoff may vary by pixel; each uses its own."""
+    cell = cell or math.gcd(*z.shape)
+    k = min((n for n in range(1, cell + 1) if cell % n == 0), key=lambda n: abs(math.log(n * res / P["wetness_pixel_m"])))
+    t, q = (np.broadcast_to(np.asarray(v, "float64"), z.shape) for v in (trans, runoff_mm))
     if k > 1:
-        z, t, res = block_mean(z, k), block_mean(t, k), res * k
+        z, t, q, res = block_mean(z, k), block_mean(t, k), block_mean(q, k), res * k
     land = np.isfinite(z)
     a = _flow(z, res).accuflux(np.where(land, res * res, 0.0)) / res
     fall = np.maximum(np.tan(np.radians(np.nan_to_num(slope_deg(z, res)[0]))), P["wet_slope_floor"])
-    w = np.where(land, np.minimum(runoff_mm / 1000 / 365.25 * a / (t * fall), 1.0), 1.0)
+    w = np.where(land, np.minimum(q / 1000 / 365.25 * a / (t * fall), 1.0), 1.0)
     return w.repeat(k, 0).repeat(k, 1)
 
 
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
-             flood_rule: str = "path") -> Pixels:
+             flood_rule: str = "path", cell: int | None = None,
+             local_runoff: np.ndarray | None = None) -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, and `dug` marks channels to ignore (natural water)."""
     res, land = grid.res, np.isfinite(z)
@@ -273,7 +274,7 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, riv
     kind = FLOOR + np.digitize(hand, P["band_edges_m"])
     kind = np.where(flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans)
+    wet = wetness(z, res, runoff_mm if local_runoff is None else local_runoff, P["transmissivity_unknown"] if trans is None else trans, cell)
     return Pixels(wshare, bank, kind, slope, hand, upa, wet)
 
 

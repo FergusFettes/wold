@@ -1,7 +1,9 @@
 """A cut tile satisfies weald's ground contract through a small adapter. weald is a test-only
 dependency; the real reader belongs to weald."""
 
+import json
 import os
+import pathlib
 
 import numpy as np
 import pytest
@@ -46,8 +48,8 @@ class TileGround:
 def test_real_tile_passes_check_ground(path):
     if path is None:
         pytest.skip("set WOLD_REAL_TILES to store directories")
-    m = wold.load_manifest(path)
-    g = TileGround(wold.fetch(m["grid"]["bounds"], m["profile"], path))
+    m = json.loads((pathlib.Path(path) / "open/manifest.json").read_text())
+    g = TileGround(wold.fetch(m["bounds"], "open", path))
     for water_owner in ("supplied", "tracked"):
         contract.check_ground(g, contract.Ownership(soil="tracked", water=water_owner), range(0, 10))
     assert all(np.isfinite(v).all() for v in g.forcing(range(1)).values())
@@ -68,7 +70,5 @@ def test_cut_tile_passes_check_ground(store):
 
 
 def test_weald_is_not_a_runtime_dependency():
-    import pathlib
-
     src = pathlib.Path(wold.__file__).parent
     assert not [p for p in src.rglob("*.py") if "weald" in p.read_text()]
