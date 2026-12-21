@@ -14,9 +14,9 @@ import numpy as np
 from . import card, habitat, licence, split, store
 from .grid import Grid, block_mean, blocks
 from .sources import Raw
-from .sources.climate import CLIMATE, PERIOD, hargreaves, thornthwaite
+from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
-    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, bare_chalk, base_status, river_courses, transmissivity,
+    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, _all_links, _bgs, _lakes, bare_chalk, base_status, river_courses, transmissivity,
 )
 from .sources.terrain import ELEVATION, NATIVE_M
 
@@ -225,6 +225,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
     ny, nx = fine.shape
     res, geology = fine.res, bool(plan["substrate"])
     tally = {"missing": 0, "largest": 0.0, "water": {"kept": 0}}
+    say = split.stages()
     with split.scratch(Path(scratch)) as d:
         px = split.Layers(d, fine.shape)
         px.new("z", "float32")
@@ -261,6 +262,9 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             return {k: np.where(off, np.nan, v) for k, v in (
                 ("bedrock_class", b), ("superficial_class", s), ("base_status", base_status(b, s)))}
 
+        for cached in (_uk, _bgs, _lakes, _all_links):  # routing needs the memory
+            cached.cache_clear()
+        say("source layers")
         split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px)
         out = {}
         for r in range(0, grid.shape[0], block):
@@ -285,6 +289,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                 tally["water"]["kept"] += t["water"]["kept"]
                 del z, gr, water, rt, q, wet, p, h
                 px.release()
+        say("classes")
     if "base_status" in out and not np.isfinite(out["base_status"]).any():
         del out["base_status"]
     return out, tally

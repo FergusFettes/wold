@@ -5,6 +5,7 @@ from __future__ import annotations
 
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 
 import numpy as np
 from affine import Affine
@@ -16,21 +17,27 @@ from .ground import cropped
 HADUK = {"tas": "tas", "pr": "rainfall", "tasmin": "tasmin", "tasmax": "tasmax"}
 
 
-def hadukgrid(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+@lru_cache(maxsize=len(HADUK))
+def _uk(path: str, name: str) -> tuple[np.ndarray, Affine, float]:
+    """One variable for the whole UK, north up."""
     import xarray as xr
 
+    with xr.open_dataset(path) as d:
+        a = d[name].values
+        x, y = d.projection_x_coordinate.values, d.projection_y_coordinate.values
+    if y[0] < y[-1]:
+        y, a = y[::-1], a[:, ::-1]
+    res = float(x[1] - x[0])
+    return a, Affine(res, 0, x[0] - res / 2, 0, -res, y[0] + res / 2), res
+
+
+def hadukgrid(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     out = {}
     for v, h in HADUK.items():
         p = raw.get("hadukgrid", f"hadukgrid/{h}_hadukgrid_uk_1km_mon-30y_198101-201012.nc")
-        with xr.open_dataset(p) as d:
-            a = d[h].values.astype(float)
-            x, y = d.projection_x_coordinate.values, d.projection_y_coordinate.values
-        if y[0] < y[-1]:
-            y, a = y[::-1], a[:, ::-1]
-        res = float(x[1] - x[0])
-        t = Affine(res, 0, x[0] - res / 2, 0, -res, y[0] + res / 2)
+        a, t, res = _uk(str(p), h)
         method = "average" if grid.res >= res else "bilinear"
-        out[v] = np.stack([rasters.warp(m, t, "EPSG:27700", grid, method) for m in a], -1)
+        out[v] = np.stack([rasters.warp(m.astype(float), t, "EPSG:27700", grid, method) for m in a], -1)
     out["dtr"] = out.pop("tasmax") - out.pop("tasmin")
     return out
 

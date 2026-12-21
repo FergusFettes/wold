@@ -7,7 +7,9 @@ blocks with that margin. Pixel layers live in a scratch directory as memory maps
 
 from __future__ import annotations
 
+import resource
 import shutil
+import sys
 import tempfile
 import time
 from contextlib import contextmanager
@@ -25,6 +27,19 @@ from .grid import Grid
 GROUP_PX = 4096  # basins draining out within one square of this size are routed together
 MARGIN_PX = 40
 ROUTED = ("count", "flow", "hand", "flood", "channel")
+
+
+def stages(log=print):
+    """A function that logs the time since it was last called and the peak memory so far."""
+    last = [time.perf_counter()]
+
+    def say(what):
+        now = time.perf_counter()
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1e9 if sys.platform == "darwin" else 1e6)
+        log(f"  {what}: {now - last[0]:.0f} s, peak {peak:.1f} GB", flush=True)
+        last[0] = now
+
+    return say
 
 
 class Layers:
@@ -84,11 +99,11 @@ def basin_groups(d8: np.ndarray, layers: Layers, group_px: int) -> list:
 def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, log=print) -> None:
     """Fill the routing layers. Needs `z`, `water`, `dug`, `course` and geology in `layers`;
     `runoff` is per cell of `f` pixels and `share(window)` gives channel starts."""
-    res, t0 = grid.res, time.perf_counter()
+    res, stage = grid.res, stages(log)
 
     def say(what):
         layers.release()
-        log(f"  {what}: {time.perf_counter() - t0:.0f} s", flush=True)
+        stage(what)
 
     layers.release()
     burnt = np.where(np.isfinite(layers.z), layers.z, habitat.NODATA).astype("float32")
