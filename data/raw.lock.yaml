@@ -183,6 +183,66 @@ ea_lidar/NY31sw_10m.tif:
   sha256: cdf96b3449c0570a0546b778ac2999693932a4803d6dfc9d8db306e58be7cf48
   source: ea_lidar
   url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY31sw_DTM_1m.tif
+ea_lidar/SE71ne_10m.tif:
+  bytes: 747383
+  sha256: 7f277407164c68567ae972d1df2f599805a22d0888c3de8eb2511f53c3b55b86
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE71ne_DTM_1m.tif
+ea_lidar/SE72ne_10m.tif:
+  bytes: 699263
+  sha256: 91e31ce757950225a79ea068c75f5178b278d81210b15f004ccec3129658c248
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE72ne_DTM_1m.tif
+ea_lidar/SE72se_10m.tif:
+  bytes: 716344
+  sha256: 7ecc7d75ae7ea3ee11829b8611c66956ea446570093f8870e210f3fcee20f132
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE72se_DTM_1m.tif
+ea_lidar/SE81ne_10m.tif:
+  bytes: 650972
+  sha256: 8ef3a1322883f1736b9e5e7920eca723feedf2f76345ddd7d003a4c693cedaff
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE81ne_DTM_1m.tif
+ea_lidar/SE81nw_10m.tif:
+  bytes: 753727
+  sha256: d8fb6b4fffd7f55566fb8d2eac0d7f18814c308ce1d6d6fecf7db901e997d210
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE81nw_DTM_1m.tif
+ea_lidar/SE82ne_10m.tif:
+  bytes: 745085
+  sha256: 10e09506abba35a0bced2d8bf1f9ea58eff2466116dec9e44dd79da325b26eee
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE82ne_DTM_1m.tif
+ea_lidar/SE82nw_10m.tif:
+  bytes: 713492
+  sha256: f0a4bd8e979e6e8792f96003672582c398a08a1fe5f88f9eee54c9f4ecc63da0
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE82nw_DTM_1m.tif
+ea_lidar/SE82se_10m.tif:
+  bytes: 693456
+  sha256: 497d4772590913cc263d73e1e012f0728b804b6a774edf83c98a93824daef188
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE82se_DTM_1m.tif
+ea_lidar/SE82sw_10m.tif:
+  bytes: 717835
+  sha256: 23e97fa1030287fcba7efbe6c4f406abeddcf890e195b477043b4a3f33f33328
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE82sw_DTM_1m.tif
+ea_lidar/SE91nw_10m.tif:
+  bytes: 655424
+  sha256: 8daba0b1cb2abb2a28d3e15b1a4a5caced3c81ddd43209c4df9196cb0d0a8988
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE91nw_DTM_1m.tif
+ea_lidar/SE92nw_10m.tif:
+  bytes: 682491
+  sha256: bbedaa499150e5080bc60e0a3ca0a89311b3011f248db014a8873bb27b3a71cc
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE92nw_DTM_1m.tif
+ea_lidar/SE92sw_10m.tif:
+  bytes: 683735
+  sha256: 05506a9382b18d8938367ac61df8b594c9a2cd3409a8fe28891a45ab682c1428
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SE92sw_DTM_1m.tif
 ea_lidar/SU06ne_10m.tif:
   bytes: 579685
   sha256: f6d659215af0fc0fbdb6b0e5e46cf53e556a498686deb04cfb69e6f30a7feed1
@@ -243,3 +303,63 @@ ea_lidar/SU27sw_10m.tif:
   sha256: 65f94f03a65f7eea65e98f7178878badef0055fa435234cc80dee56c7c28f323
   source: ea_lidar
   url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU27sw_DTM_1m.tif
+ea_lidar/TL18ne_10m.tif:
+  bytes: 703187
+  sha256: 11bb7b08506292d3f434472663dbec0eeeb377b2299a2a85ecb6beaeb4d0d4ad
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL18ne_DTM_1m.tif
+ea_lidar/TL18nw_10m.tif:
+  bytes: 601431
+  sha256: c10f045200ac62eb08be6dfd3d11c2d8d6ea99e5176f1cf1c42cbd7336d679cc
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL18nw_DTM_1m.tif
+ea_lidar/TL18se_10m.tif:
+  bytes: 690604
+  sha256: 93841b73af1686119d365b535c2fd596e778c9aa0653dbaf098a7e4cb6ef30e7
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL18se_DTM_1m.tif
+ea_lidar/TL18sw_10m.tif:
+  bytes: 609431
+  sha256: ec02492481b2669cdd104cfec062f51a7cf1787ab9770a6bcded46083a9ab7ad
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL18sw_DTM_1m.tif
+ea_lidar/TL19se_10m.tif:
+  bytes: 698526
+  sha256: 9adfd485e0152938dc879601d1c9c575382a548be9071941818f49902064be43
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL19se_DTM_1m.tif
+ea_lidar/TL19sw_10m.tif:
+  bytes: 631213
+  sha256: 92e9f9b8a1e829b21465416ef989701837f1f588422ed5f0d235e80e248741cc
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL19sw_DTM_1m.tif
+ea_lidar/TL28ne_10m.tif:
+  bytes: 789278
+  sha256: 6a2aad4f2581ea94ac53b19a1bef3b47597b684a5540c4a97d2ed4350865e039
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL28ne_DTM_1m.tif
+ea_lidar/TL28nw_10m.tif:
+  bytes: 769667
+  sha256: 78d11393b7646400bbc055988554a51db9e6abd7462886f307b49ee71212e14b
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL28nw_DTM_1m.tif
+ea_lidar/TL28se_10m.tif:
+  bytes: 680776
+  sha256: 941c9bd5358b6c0a272b00ebd95b8fe12fa63f6a8a74a65d4a145e2a1fdb5254
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL28se_DTM_1m.tif
+ea_lidar/TL28sw_10m.tif:
+  bytes: 734281
+  sha256: 8f59974aa71c656092fde5df6fd06a6283b7a54225d7964b62856b4fe4b6b83c
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL28sw_DTM_1m.tif
+ea_lidar/TL29se_10m.tif:
+  bytes: 813395
+  sha256: cc8180d7ecf389ee5532ed0d3a1797923202411869166c795f740d44736949d5
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL29se_DTM_1m.tif
+ea_lidar/TL29sw_10m.tif:
+  bytes: 781475
+  sha256: 39e541fbace0e946a4c2639ba4776e33138f883a011df82b1eb04454812219c7
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL29sw_DTM_1m.tif
