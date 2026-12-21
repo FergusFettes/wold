@@ -597,7 +597,7 @@ sources:
       url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
       attribution: Contains OS data © Crown copyright and database right 2026
       verified: '2026-12-21: licence.txt in the download says ''Your use of OS OpenData is subject to the terms
-        at http://os.uk/opendata/licence'', which redirects to the Open Government Licence v3.0'
+        at http://os.uk/opendata/licence'', and ordnancesurvey.co.uk/opendata/licence redirects to the Open Government Licence v3.0'
     notes: 'Generalised network: small headwater streams are left out.'
     files: []
   os_open_names:
@@ -611,5 +611,5 @@ sources:
         Mail copyright and database right 2026. Contains National Statistics data © Crown copyright and database
         right 2026
       verified: '2026-12-21: licence.txt in the download says ''Your use of OS OpenData is subject to the terms
-        at http://os.uk/opendata/licence'', which redirects to the Open Government Licence v3.0'
+        at http://os.uk/opendata/licence'', and ordnancesurvey.co.uk/opendata/licence redirects to the Open Government Licence v3.0'
     files: []
