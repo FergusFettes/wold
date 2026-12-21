@@ -83,6 +83,22 @@ def extraterrestrial(lat_deg: np.ndarray, j: np.ndarray = MID_MONTH) -> np.ndarr
     return 24 * 60 / np.pi * 0.0820 * dr * (ws * np.sin(lat) * np.sin(dec) + np.cos(lat) * np.cos(dec) * np.sin(ws))
 
 
+def day_length(lat_deg: np.ndarray, j: np.ndarray = MID_MONTH) -> np.ndarray:
+    """Hours of daylight on days `j` of the year (FAO-56 eq. 24, 25, 34)."""
+    dec = 0.409 * np.sin(2 * np.pi * j / 365 - 1.39)
+    return 24 / np.pi * np.arccos(np.clip(-np.tan(np.radians(np.asarray(lat_deg, float)))[..., None] * np.tan(dec), -1, 1))
+
+
+def thornthwaite(tas: np.ndarray, lat_deg: np.ndarray) -> np.ndarray:
+    """Potential evaporation, mm/month, from monthly temperature and latitude (Thornthwaite 1948;
+    Thornthwaite and Mather 1957). Above 26.5 C their table is replaced by the fit of Willmott et al. 1985."""
+    t = np.maximum(tas, 0)
+    heat = np.maximum(((t / 5) ** 1.514).sum(-1, keepdims=True), 1e-9)
+    a = 6.75e-7 * heat**3 - 7.71e-5 * heat**2 + 1.792e-2 * heat + 0.49239
+    month = np.where(t < 26.5, 16 * (10 * t / heat) ** a, -415.85 + 32.24 * t - 0.43 * t**2)
+    return month * day_length(lat_deg) / 12 * DAYS / 30
+
+
 def hargreaves(tas: np.ndarray, dtr: np.ndarray, lat_deg: np.ndarray) -> np.ndarray:
     """Potential evaporation of a short grass, mm/month (Hargreaves and Samani 1985; FAO-56 eq. 52)."""
     per_day = 0.0023 * np.maximum(tas + 17.8, 0) * np.sqrt(np.maximum(dtr, 0)) * 0.408 * extraterrestrial(lat_deg)

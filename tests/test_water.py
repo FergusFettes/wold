@@ -7,7 +7,7 @@ from conftest import BOX, WATERS, X0, Y0
 from wold import habitat
 from wold.cut import cut
 from wold.grid import Grid
-from wold.sources.climate import extraterrestrial, hargreaves
+from wold.sources.climate import day_length, extraterrestrial, hargreaves, thornthwaite
 from wold.sources.ground import os_vmd, os_vmd_natural
 
 F = Grid("EPSG:27700", 10, X0 + 4000, Y0 + 6000, X0 + 14_000, Y0 + 16_000)
@@ -103,11 +103,23 @@ def test_evaporation_matches_the_worked_examples_in_fao56():
     assert july == pytest.approx(5.0, abs=0.1)
 
 
+def test_thornthwaite():
+    assert np.allclose(day_length(np.array(0.0)), 12)
+    # Constant 10 C on the equator: I = 12 * 2^1.514, and PET follows by hand.
+    i = 12 * 2**1.514
+    a = 6.75e-7 * i**3 - 7.71e-5 * i**2 + 1.792e-2 * i + 0.49239
+    assert thornthwaite(np.full(12, 10.0), np.array(0.0))[0] == pytest.approx(16 * (100 / i) ** a * 31 / 30)
+    assert np.all(thornthwaite(np.full(12, -5.0), np.array(60.0)) == 0)
+    hot = thornthwaite(np.stack([np.full(12, 26.499), np.full(12, 26.501)]), np.zeros(2))[:, 0]
+    assert hot[0] == pytest.approx(hot[1], rel=0.03)
+
+
 def test_climate_fields(store):
     import wold
 
     root, *_ = store
     f = wold.fetch(BOX.bounds, "open", root).fields
     assert np.allclose(f["dtr"], 8, atol=0.11)
-    assert 300 < f["pet"].sum(-1).mean() < 900
+    for k in ("pet", "pet_hargreaves"):
+        assert 300 < f[k].sum(-1).mean() < 900
     assert f["rsds"][..., 6].mean() > f["rsds"][..., 0].mean()

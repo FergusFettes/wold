@@ -14,7 +14,7 @@ import numpy as np
 from . import habitat, licence, store
 from .grid import Grid, block_mean, blocks
 from .sources import Raw
-from .sources.climate import CLIMATE, PERIOD, hargreaves
+from .sources.climate import CLIMATE, PERIOD, hargreaves, thornthwaite
 from .sources.ground import (
     BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, bare_chalk, river_courses, transmissivity,
 )
@@ -44,7 +44,8 @@ STATIC = {
 CLIMATE_FIELDS = {
     "tas": ("degC", "monthly mean"),
     "pr": ("mm/month", "monthly total"),
-    "pet": ("mm/month", "potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from tas and dtr"),
+    "pet": ("mm/month", "potential evaporation, Thornthwaite and Mather 1957, from tas and latitude; the one ForClim's drought tolerances assume"),
+    "pet_hargreaves": ("mm/month", "potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from tas and dtr"),
     "dtr": ("K", "mean daily maximum less mean daily minimum"),
     "rsds": ("MJ/m2/day", "sunshine reaching a level surface, monthly mean"),
 }
@@ -130,7 +131,9 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple
         if have:
             out[v], cby = _first(have, (*g.shape, 12))
             by[v] = {s: m.any(-1) for s, m in cby.items()}
-    out["pet"], by["pet"] = hargreaves(out["tas"], out["dtr"], g.latitudes()), {k: v.copy() for k, v in by["dtr"].items()}
+    lat = g.latitudes()
+    out["pet"], by["pet"] = thornthwaite(out["tas"], lat), {k: v.copy() for k, v in by["tas"].items()}
+    out["pet_hargreaves"], by["pet_hargreaves"] = hargreaves(out["tas"], out["dtr"], lat), {k: v.copy() for k, v in by["dtr"].items()}
     return out, by
 
 
