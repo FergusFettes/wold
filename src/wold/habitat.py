@@ -19,10 +19,10 @@ from .grid import Grid, block_mean, blocks
 PARAMS = {
     "channel_min_km2": (1.0, "prior: smallest drained area that holds a channel"),
     "channel_chalk_km2": (16.0, "measured: median area drained by natural OS Open Rivers heads on bare chalk "
-                          "(17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1. Natural water only"),
+                          "(17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1"),
     "wet_slope_floor": (0.001, "prior: gentlest slope that still drains"),
     "wetness_pixel_m": (50.0, "chosen: a / tan(slope) depends on pixel size, so terrain is averaged to the nearest size that divides a cell"),
-    "river_carve_m": (30.0, "prior: depth mapped rivers are cut into the 50 m context terrain, so flats drain along them"),
+    "river_carve_m": (30.0, "prior: depth mapped rivers are cut into the terrain for routing only, so flats drain along them"),
     "transmissivity_unknown": (10.0, "prior: m2/day where there is no geology"),
     "river_burn_km2": (10.0, "prior: rivers at least this large take their course from the context terrain"),
     "bankfull_x_mean": (5.0, "prior (landsim priors/rivers.yaml): bankfull over mean flow, British rivers"),
@@ -35,7 +35,8 @@ PARAMS = {
     "floodplain_b": (0.3, "pyflwdir default, after Nardi et al. 2019 (GFPLAIN): flood depth = area^b, m and km2"),
     "steep_deg": (30.0, "prior: near the angle of repose of loose debris"),
     "band_edges_m": ((2.0, 10.0, 40.0), "prior: height above the nearest stream; bands follow the idea of Swenson et al. 2019"),
-    "evapotranspiration_mm": (500.0, "prior: taken from annual precipitation to give runoff, floor 100 mm"),
+    "evaporation_exponent": (2.0, "Turc 1954, Pike 1964: yearly evaporation = P / (1 + (P / PET)^n)^(1/n), PET Thornthwaite and Mather"),
+    "runoff_unknown_mm": (300.0, "prior: yearly runoff where there is no climate"),
     "soil_max_m": (1.5, "prior: deepest rooted soil"),
     "soil_slope_deg": (20.0, "landsim t0 rule: depth falls as exp(-slope/20)"),
 }
@@ -69,9 +70,22 @@ def soil_depth(slope: np.ndarray) -> np.ndarray:
     return P["soil_max_m"] * np.exp(-slope / P["soil_slope_deg"])
 
 
-def channel_width(area_km2, runoff_mm: float):
-    q_mean = np.maximum(area_km2, 0) * 1e6 * runoff_mm / 1000 / 31_556_952
-    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * q_mean)
+def runoff(pr: np.ndarray, pet: np.ndarray) -> np.ndarray:
+    """Yearly runoff per cell, whole mm, from monthly rain and potential evaporation. Whole numbers keep
+    sums along rivers exact, so they do not depend on how a cut is split."""
+    p, e, n = pr.sum(-1), pet.sum(-1), P["evaporation_exponent"]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        q = p - p / (1 + (p / np.maximum(e, 1e-9)) ** n) ** (1 / n)
+    return np.where(np.isfinite(q), np.round(np.maximum(q, 1)), P["runoff_unknown_mm"])
+
+
+def channel_width(flow_mm_km2):
+    """Bankfull width (m) from the mean flow, given as yearly runoff (mm) times area (km2)."""
+    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * np.maximum(flow_mm_km2, 0) * 1e3 / 31_556_952)
+
+
+def carve(z: np.ndarray, courses: np.ndarray | None) -> np.ndarray:
+    return z if courses is None else np.where(courses, z - P["river_carve_m"], z)
 
 
 def _flow(z: np.ndarray, res: float):
@@ -81,10 +95,10 @@ def _flow(z: np.ndarray, res: float):
 
 @dataclass
 class Rivers:
-    """River courses from a wider, coarser terrain: vertices (x, y) in flow order, drained area (km2)
-    and distance to the outlet (m)."""
+    """River courses from a wider, coarser terrain: vertices (x, y) in flow order, drained area (km2),
+    mean flow (mm km2) and distance to the outlet (m)."""
 
-    paths: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
+    paths: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
 
 
 def channel_share(chalk: np.ndarray) -> np.ndarray:
@@ -93,11 +107,12 @@ def channel_share(chalk: np.ndarray) -> np.ndarray:
 
 
 def context_rivers(z: np.ndarray, grid: Grid, share: np.ndarray | None = None,
-                   courses: np.ndarray | None = None) -> Rivers:
+                   courses: np.ndarray | None = None, runoff_mm=300.0) -> Rivers:
     """`courses` marks mapped rivers. Without them a flat below sea level is crossed by the straight
     lines that pit filling draws."""
-    flw = _flow(z if courses is None else np.where(courses, z - P["river_carve_m"], z), grid.res)
+    flw = _flow(carve(z, courses), grid.res)
     upa = flw.upstream_area("km2")
+    flow = flw.accuflux(np.where(np.isfinite(z), runoff_mm, 0.0) * (grid.res**2 / 1e6))
     on = upa >= P["river_burn_km2"]
     if share is not None:
         on &= flw.accuflux(np.where(np.isfinite(z), share * grid.res**2 / 1e6, 0.0)) >= 1
@@ -121,31 +136,33 @@ def context_rivers(z: np.ndarray, grid: Grid, share: np.ndarray | None = None,
             # A path that joins an earlier one ends at the junction, which already has its distance.
             step = np.r_[np.hypot(np.diff(x), np.diff(y)), 0.0]
             dist[p] = dist[p[-1]] + step[::-1].cumsum()[::-1]
-            paths.append((x, y, area[p], dist[p]))
+            paths.append((x, y, area[p], flow.ravel()[p], dist[p]))
     return Rivers(paths)
 
 
-def _burn(z: np.ndarray, grid: Grid, rivers: Rivers) -> tuple[np.ndarray, np.ndarray]:
+def _burn(z: np.ndarray, grid: Grid, rivers: Rivers) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Lower the terrain along the context rivers, deeper towards the outlet so each course falls
-    all the way, and return the area (km2) that enters the grid from outside."""
-    out, inflow = z.copy(), np.zeros(z.shape)
+    all the way, and return the area (km2) and flow (mm km2) that enter the grid from outside."""
+    out, inflow, inq = z.copy(), np.zeros(z.shape), np.zeros(z.shape)
     ny, nx = z.shape
     depth = np.zeros(z.shape)
     far = max((d.max() for *_, d in rivers.paths), default=0.0)
-    for x, y, a, dist in rivers.paths:
+    for x, y, a, q, dist in rivers.paths:
         n = max(1, math.ceil(np.hypot(np.diff(x), np.diff(y)).max(initial=0) / grid.res * 2))
         t = np.arange((len(x) - 1) * n + 1) / n if len(x) > 1 else np.zeros(1)
         k = np.arange(len(x))
         c = np.floor((np.interp(t, k, x) - grid.xmin) / grid.res).astype(int)
         r = np.floor((grid.ymax - np.interp(t, k, y)) / grid.res).astype(int)
-        area = a[np.floor(t).astype(int)]
+        at = np.floor(t).astype(int)
         ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx)
         entry = ok & ~np.r_[True, ok[:-1]]
-        inflow[r[entry], c[entry]] = np.maximum(inflow[r[entry], c[entry]], area[entry])
+        for total, v in ((inflow, a), (inq, q)):
+            total[r[entry], c[entry]] = np.maximum(total[r[entry], c[entry]], v[at][entry])
         np.maximum.at(depth, (r[ok], c[ok]), 1000 + 0.01 * (far - np.interp(t, k, dist)[ok]))
     on = (depth > 0) & np.isfinite(z)
     out[on] = -depth[on]
-    return out, np.where(np.isfinite(z), inflow, 0)
+    land = np.isfinite(z)
+    return out, np.where(land, inflow, 0), np.where(land, inq, 0)
 
 
 def _overlap(d, half, lo, hi):
@@ -181,73 +198,96 @@ def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.nd
     return joined[lab]
 
 
-def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None) -> np.ndarray:
+def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None, courses: np.ndarray | None = None,
+            area_km2: np.ndarray | None = None) -> np.ndarray:
     """Share of the soil that is saturated in an average year: recharge from upslope over what the slope
     can carry, R a / (T tan slope), at most 1 (O'Loughlin 1986; Montgomery and Dietrich 1994).
+    `area_km2` is the drained area if already known; it is used when no averaging is needed.
     `cell` is the pixels along a tile cell: averaging divides it, so the result does not depend on the box. Runoff may vary by pixel; each uses its own."""
     cell = cell or math.gcd(*z.shape)
     k = min((n for n in range(1, cell + 1) if cell % n == 0), key=lambda n: abs(math.log(n * res / P["wetness_pixel_m"])))
     t, q = (np.broadcast_to(np.asarray(v, "float64"), z.shape) for v in (trans, runoff_mm))
     if k > 1:
         z, t, q, res = block_mean(z, k), block_mean(t, k), block_mean(q, k), res * k
+        courses = None if courses is None else blocks(courses, k).any(-1)
+        area_km2 = None
     land = np.isfinite(z)
-    a = _flow(z, res).accuflux(np.where(land, res * res, 0.0)) / res
+    if area_km2 is None:
+        area_km2 = _flow(carve(z, courses), res).accuflux(np.where(land, 1.0, 0.0)) * (res * res / 1e6)
+    a = area_km2 * 1e6 / res
     fall = np.maximum(np.tan(np.radians(np.nan_to_num(slope_deg(z, res)[0]))), P["wet_slope_floor"])
     w = np.where(land, np.minimum(q / 1000 / 365.25 * a / (t * fall), 1.0), 1.0)
     return w.repeat(k, 0).repeat(k, 1)
 
 
-def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, rivers: Rivers | None = None,
-             share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
-             flood_rule: str = "path", cell: int | None = None,
-             local_runoff: np.ndarray | None = None) -> Pixels:
-    """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
-    `share` makes channels depend on the ground, and `dug` marks channels to ignore (natural water)."""
-    res, land = grid.res, np.isfinite(z)
-    zb, inflow = _burn(z, grid, rivers) if rivers else (z, np.zeros(z.shape))
-    flw = _flow(zb, res)
-    upa = flw.accuflux(np.where(land, res * res / 1e6 + inflow, 0.0))
-    upa = np.where(land, upa, 0.0)
-    if share is None:
-        channel = land & (upa >= P["channel_min_km2"])
-    else:
-        channel = land & (flw.accuflux(np.where(land, share * res * res / 1e6 + inflow, 0.0)) >= 1)
+@dataclass
+class Routing:
+    """What a pixel knows of the river basin it lies in."""
+
+    count: np.ndarray  # pixels drained, itself included
+    flow: np.ndarray  # yearly runoff drained, mm km2
+    hand: np.ndarray  # height above the stream it drains to, m
+    flood: np.ndarray
+    channel: np.ndarray
+
+
+def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
+          dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
+          flood_rule: str = "path") -> Routing:
+    """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
+    sixteenths, so they are exact in any order."""
+    land, km2 = np.isfinite(z), res * res / 1e6
+    zero = 0.0
+    count = np.where(land, flw.accuflux(np.where(land, 1.0 + (zero if inflow is None else inflow / km2), 0.0)), 0.0)
+    flow = np.where(land, flw.accuflux(np.where(land, runoff_mm + (zero if inq is None else inq / km2), 0.0)), 0.0) * km2
+    starts = flw.accuflux(np.where(land, share + (zero if inflow is None else inflow / km2), 0.0))
+    channel = land & (starts >= 1 / km2)
     if dug is not None:
         channel &= ~dug
-    mapped = water | ~land
+    upa = count * km2
 
     zf = np.where(land, z, NODATA).astype("float32")
     drain = channel | (water & land)
-    hand = np.asarray(flw.hand(drain, zf), "float64")
+    hand = np.asarray(flw.hand(drain, zf), "float32")
     # Slopes that leave the box before meeting a channel: height above the lowest point they reach.
     lost = land & (hand == NODATA)
     if lost.any():
-        outlet = z.ravel()[np.asarray(flw.idxs_pit)]
+        outlet = zf.ravel()[np.asarray(flw.idxs_pit)]
         basin = np.asarray(flw.basins()).astype(int)
-        hand[lost] = (z - np.r_[0.0, outlet][np.clip(basin, 0, len(outlet))])[lost]
-    hand = np.where(land, np.maximum(hand, 0), 0)
+        hand[lost] = (zf - np.r_[np.float32(0), outlet][np.clip(basin, 0, len(outlet))])[lost]
+    hand = np.where(land, np.maximum(hand, 0), 0).astype("float32")
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
     else:
         flood = np.asarray(flw.floodplains(zf, uparea=np.where(land, upa, NODATA), upa_min=P["floodplain_min_km2"],
                                            b=P["floodplain_b"])) == 1
+    return Routing(count, flow, hand, flood, channel)
 
-    width = channel_width(upa, runoff_mm)
-    half = res / 2
 
-    # Mapped rivers: open water that is narrow and carries a channel.
+def narrow_water(mapped: np.ndarray, channel: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray]:
+    """Mapped water narrow enough for banks, and where of it a channel passes within 100 m."""
     r_max = P["river_max_width_m"] / 2
     pad = np.pad(mapped, 1, mode="edge")
     core = (ndimage.distance_transform_edt(pad)[1:-1, 1:-1] * res > r_max) if mapped.any() else mapped
     wide = mapped & (ndimage.distance_transform_edt(~core) * res <= r_max * 1.5) if core.any() else core
     narrow = mapped & ~wide
-    near = ndimage.binary_dilation(channel, iterations=max(1, round(100 / res)))
+    return narrow, narrow & ndimage.binary_dilation(channel, iterations=max(1, round(100 / res)))
+
+
+def joined_rivers(narrow: np.ndarray, met: np.ndarray) -> np.ndarray:
+    """The connected pieces of `narrow` that hold a pixel of `met`."""
     lab, n = ndimage.label(narrow, structure=np.ones((3, 3)))
     keep = np.zeros(n + 1, bool)
-    keep[np.unique(lab[near & narrow])] = True
+    keep[np.unique(lab[met])] = True
     keep[0] = False
-    river = keep[lab]
+    return keep[lab]
 
+
+def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray) -> Pixels:
+    """Classes and strips. A pixel depends on nothing further than one kilometre away."""
+    upa, channel = rt.count * (res * res / 1e6), rt.channel
+    width = channel_width(rt.flow)
+    half = res / 2
     bank = np.zeros(z.shape)
     wshare = mapped.astype(float)
 
@@ -271,14 +311,33 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, riv
     bank = np.minimum(bank, 1 - wshare)
 
     slope = np.nan_to_num(slope_deg(z, res)[0])
-    kind = FLOOR + np.digitize(hand, P["band_edges_m"])
-    kind = np.where(flood, FLOODPLAIN, kind)
+    kind = FLOOR + np.digitize(rt.hand, P["band_edges_m"])
+    kind = np.where(rt.flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    wet = wetness(z, res, runoff_mm if local_runoff is None else local_runoff, P["transmissivity_unknown"] if trans is None else trans, cell)
-    return Pixels(wshare, bank, kind, slope, hand, upa, wet)
+    return Pixels(wshare, bank, kind, slope, rt.hand, upa, wet)
 
 
-def summarise(px: Pixels, f: int, base: np.ndarray | None) -> dict[str, np.ndarray]:
+def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
+             share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
+             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None) -> Pixels:
+    """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
+    `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
+    rivers for water to follow. `runoff_mm` is one number or one per pixel."""
+    res, inflow, inq = grid.res, None, None
+    if rivers:
+        zb, inflow, inq = _burn(z, grid, rivers)
+    else:
+        zb = carve(z, courses)
+    rt = route(_flow(zb, res), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
+               runoff_mm, dug, inflow, inq, flood_rule)
+    mapped = water | ~np.isfinite(z)
+    river = joined_rivers(*narrow_water(mapped, rt.channel, res))
+    wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
+                  None if rivers else rt.count * (res * res / 1e6))
+    return pixel_shares(z, res, mapped, rt, river, wet)
+
+
+def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False) -> dict[str, np.ndarray]:
     """Fractions and per-class conditions, arrays (ny, nx, classes), from f x f pixels a cell.
     A class absent from a cell carries the cell's mean condition."""
     rest = 1 - px.water - px.bank
@@ -306,7 +365,7 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None) -> dict[str, np.ndarr
     for k in (WATER, BANK):  # a bank stands above the channel whose drained area its pixels carry
         wet[..., k] = CLASSES[k]["wetness"]
     out["wetness"] = wet
-    if base is not None and np.isfinite(base).any():
+    if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
     return out
 

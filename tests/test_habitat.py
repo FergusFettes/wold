@@ -23,9 +23,9 @@ def test_strip_is_shared_between_pixels_exactly():
 
 
 def test_riverbank_area_matches_its_rule():
-    river = habitat.Rivers([(np.full(301, 1505.0), np.linspace(3005, -5, 301), np.full(301, 400.0), np.arange(300, -1, -1) * 10.0)])
+    river = habitat.Rivers([(np.full(301, 1505.0), np.linspace(3005, -5, 301), np.full(301, 400.0), np.full(301, 400 * 300.0), np.arange(300, -1, -1) * 10.0)])
     px = habitat.classify(valley(), F, np.zeros(F.shape, bool), 300.0, river)
-    w = habitat.channel_width(400.0, 300.0)
+    w = habitat.channel_width(400 * 300.0)
     rows = slice(50, 250)
     on = px.water[rows, 140:161].sum(1) * 10
     bank = px.bank[rows, 140:161].sum(1) * 10
@@ -34,7 +34,7 @@ def test_riverbank_area_matches_its_rule():
 
 
 def test_context_rivers_bring_water_in():
-    river = habitat.Rivers([(np.full(301, 1505.0), np.linspace(3005, -5, 301), np.linspace(400, 409, 301), np.arange(300, -1, -1) * 10.0)])
+    river = habitat.Rivers([(np.full(301, 1505.0), np.linspace(3005, -5, 301), np.linspace(400, 409, 301), np.linspace(400, 409, 301) * 300, np.arange(300, -1, -1) * 10.0)])
     dry = habitat.classify(valley(), F, np.zeros(F.shape, bool), 300.0)
     wet = habitat.classify(valley(), F, np.zeros(F.shape, bool), 300.0, river)
     assert dry.area_km2.max() < 10

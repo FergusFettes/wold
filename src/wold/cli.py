@@ -30,6 +30,7 @@ def main(argv=None) -> None:
     c.add_argument("--context", nargs=4, type=float, metavar=("XMIN", "YMIN", "XMAX", "YMAX"),
                    help="wider British box whose rivers flow into this one")
     c.add_argument("--block", type=int, default=256, help="cells along a block edge")
+    c.add_argument("--split", metavar="DIR", help="route river basins in turn, with pixel layers in this scratch directory")
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
     sub.add_parser("sources", help="list the source registry")
@@ -43,7 +44,7 @@ def main(argv=None) -> None:
         grid = utm_grid(*a.bbox, a.res) if a.crs == "lonlat" else Grid(a.crs, a.res, *a.bbox)
         use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
         m = cut(grid, a.profile, a.out, Raw.default(download=not a.no_download), a.region, use, a.habitats, a.terrain,
-                Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite, a.water, a.floodplain)
+                Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite, a.water, a.floodplain, a.split)
     except (LicenceError, ValueError, FileExistsError) as e:
         sys.exit(f"wold: {e}")
     size = sum(b["bytes"] for b in m["blocks"])

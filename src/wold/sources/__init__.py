@@ -61,6 +61,7 @@ class Raw:
     registry: dict[str, dict] = field(default_factory=load_registry)
     download: bool = True
     used: dict[str, dict[str, dict]] = field(default_factory=dict)
+    reach: object = None  # Grid of the whole cut, so blocks of it share one download
 
     @classmethod
     def default(cls, **kw) -> Raw:

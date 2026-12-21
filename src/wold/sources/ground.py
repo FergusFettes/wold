@@ -10,6 +10,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
+from affine import Affine
 from scipy import ndimage
 from rasterio.features import rasterize
 from shapely.geometry import box
@@ -18,13 +19,42 @@ from ..grid import Grid
 from . import Raw, rasters
 
 
+TILE_M = 100_000
+
+
+def _rasterize(shapes: list, grid: Grid, **kw) -> np.ndarray:
+    """Burn (shape, value) pairs. Pixel coordinates are counted from fixed 100 km corners, so an edge
+    that grazes a pixel centre rounds the same way whatever box is cut."""
+    out = np.zeros(grid.shape, "uint8")
+    if not shapes:
+        return out
+    n = TILE_M / grid.res
+    if abs(n - round(n)) > 1e-6:
+        return rasterize(shapes, grid.shape, transform=grid.transform, dtype="uint8", **kw)
+    n, ny, nx = round(n), *grid.shape
+    left, top = round(grid.xmin / grid.res), round(-grid.ymax / grid.res)  # pixel index of the corner
+    tree = shapely.STRtree([s for s, _ in shapes])
+    for tr in range(top // n, (top + ny - 1) // n + 1):
+        for tc in range(left // n, (left + nx - 1) // n + 1):
+            r0, r1 = max(tr * n, top), min((tr + 1) * n, top + ny)
+            c0, c1 = max(tc * n, left), min((tc + 1) * n, left + nx)
+            x0, y0 = tc * n * grid.res, -tr * n * grid.res
+            hit = np.sort(tree.query(box(c0 * grid.res, -r1 * grid.res, c1 * grid.res, -r0 * grid.res)))
+            if not len(hit):
+                continue
+            a = rasterize([shapes[i] for i in hit], (r1 - tr * n, c1 - tc * n),
+                          transform=Affine(grid.res, 0, x0, 0, -grid.res, y0), dtype="uint8", **kw)
+            out[r0 - top:r1 - top, c0 - left:c1 - left] = a[r0 - tr * n:, c0 - tc * n:]
+    return out
+
+
 def _burn(gdf: gpd.GeoDataFrame, grid: Grid, values=None) -> np.ndarray:
     if gdf.empty:
         return np.zeros(grid.shape, "uint8")
     g = gdf.geometry if gdf.crs == grid.crs else gdf.geometry.to_crs(grid.crs)
     vals = np.ones(len(g), int) if values is None else values
     shapes = [(s, int(v)) for s, v in zip(g, vals, strict=True) if s is not None and not s.is_empty]
-    return rasterize(shapes, out_shape=grid.shape, transform=grid.transform, fill=0, dtype="uint8")
+    return _rasterize(shapes, grid)
 
 
 VMD = "os_vmd/vmdvec_gb_esri_shape.zip"
@@ -110,7 +140,7 @@ def river_courses(raw: Raw, grid: Grid) -> np.ndarray:
     _, line, _ = _links(raw, grid.bounds)
     if not len(line):
         return np.zeros(grid.shape, bool)
-    return rasterize(line, grid.shape, transform=grid.transform, all_touched=True, dtype="uint8") > 0
+    return _rasterize([(g, 1) for g in line], grid, all_touched=True) > 0
 
 
 def os_vmd_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
@@ -140,7 +170,7 @@ def os_vmd_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     width = shapely.area(poly) / run
     thin = (width < POOL_WIDTH_M) | (run > CHANNEL_ASPECT * width)
     said_dug, said_natural = np.zeros(len(poly), bool), np.zeros(len(poly), bool)
-    names = _water_names(raw, reach)
+    names = _water_names(raw, (reach[0] - NAME_REACH_M, reach[1] - NAME_REACH_M, reach[2] + NAME_REACH_M, reach[3] + NAME_REACH_M))
     if len(names) and len(poly):
         i, j = shapely.STRtree(poly).query_nearest(names.geometry.values, max_distance=NAME_REACH_M, all_matches=False)
         said = names["name"].iloc[i].astype(str)
@@ -207,7 +237,7 @@ def hydrolakes_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
 WATER = {"os_vmd": {"present": os_vmd, "natural": os_vmd_natural},
          "hydrolakes": {"present": hydrolakes, "natural": hydrolakes_natural}}
 # Further sources a water mode reads.
-WATER_NEEDS = {("os_vmd", "natural"): ["os_open_rivers", "os_open_names", "hydrolakes", "os_terrain50"]}
+WATER_NEEDS = {("os_vmd", "present"): ["os_open_rivers"], ("os_vmd", "natural"): ["os_open_rivers", "os_open_names", "hydrolakes", "os_terrain50"]}
 
 # ---- geology ------------------------------------------------------------------------------------
 
@@ -257,6 +287,11 @@ def classify_bedrock(rcs: str, lex: str) -> int:
     return classify(first, BEDROCK_RULES) or classify(rcs, BEDROCK_RULES)
 
 
+def base_status(bedrock: np.ndarray, superficial: np.ndarray) -> np.ndarray:
+    b, s = BEDROCK_BASE[bedrock], SUPERFICIAL_BASE[superficial]
+    return np.where(np.isfinite(s), 0.5 * b + 0.5 * s, b)
+
+
 @lru_cache(maxsize=2)
 def _bgs(path: str, crs: str, kind: str) -> gpd.GeoDataFrame:
     g = gpd.read_file(path).to_crs(crs)
@@ -277,8 +312,7 @@ def bgs625k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
         if kind == "bedrock":
             mapped = _burn(g, grid) > 0
         layers[kind] = _burn(g[g["cls"] > 0], grid, g["cls"][g["cls"] > 0]).astype(int)
-    b, s = BEDROCK_BASE[layers["bedrock"]], SUPERFICIAL_BASE[layers["superficial"]]
-    base = np.where(np.isfinite(s), 0.5 * b + 0.5 * s, b)
+    base = base_status(layers["bedrock"], layers["superficial"])
     return {k: np.where(mapped, v, np.nan) for k, v in (
         ("bedrock_class", layers["bedrock"]), ("superficial_class", layers["superficial"]), ("base_status", base))}
 
@@ -328,9 +362,11 @@ DEPTH = {"bgs_sdtm": bgs_sdtm, "soilgrids2017_depth": soilgrids2017_depth}
 
 
 def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid):
-    """A local crop that covers the grid, or a new one named by the box it was cut for."""
+    """A local crop that covers the grid, or a new one named by the box it was cut for: the whole cut
+    (`raw.reach`) if the grid is one block of it."""
     if raw.exists(rel) and rasters.covers(p := raw.get(source, rel), grid):
         return p
+    grid = raw.reach or grid
     stem, name = rel.rsplit("/", 1)
     key = "_".join(f"{v:.0f}" for v in grid.bounds)
     mine = f"{stem}/{grid.crs.replace(':', '')}_{key}/{name}"

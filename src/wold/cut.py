@@ -11,12 +11,12 @@ from pathlib import Path
 
 import numpy as np
 
-from . import habitat, licence, store
+from . import habitat, licence, split, store
 from .grid import Grid, block_mean, blocks
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, hargreaves, thornthwaite
 from .sources.ground import (
-    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, bare_chalk, river_courses, transmissivity,
+    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, bare_chalk, base_status, river_courses, transmissivity,
 )
 from .sources.terrain import ELEVATION, NATIVE_M
 
@@ -125,6 +125,12 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple
         out["soil_depth"] = np.fmin(out["soil_depth"], np.where(np.isfinite(out["soil_depth"]), d, np.nan))
         by["soil_depth"] |= dby
 
+    clim, cby = climate_fields(raw, g, plan)
+    return out | clim, by | cby
+
+
+def climate_fields(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
+    out, by = {}, {}
     clim = {s: CLIMATE[s](raw, g) for s in plan["climate"]}
     for v in ("tas", "pr", "dtr", "rsds"):
         have = [(s, c[v]) for s, c in clim.items() if v in c]
@@ -137,50 +143,147 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple
     return out, by
 
 
-def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
-             runoff_mm: float | None = None, water_mode: str = "present", flood_rule: str = "path",
-             runoff_cells: np.ndarray | None = None) -> tuple[dict, dict]:
-    """Habitat fields for a box, and diagnostics. Terrain is read one kilometre past the box.
-    `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside."""
-    terrain = terrain or plan["elevation"][0]
+def _pixel_grid(grid: Grid, terrain: str) -> tuple[Grid, int, int]:
+    """The fine grid, one kilometre wider than the box, its pixels per cell and its margin in cells."""
     f = round(grid.res / NATIVE_M[terrain])
     if f < 2:
         raise ValueError(f"{terrain} is too coarse to divide a {grid.res} m cell")
     halo = math.ceil(1000 / grid.res)
-    fine = grid.refine(f, pad_cells=halo)
-    z = ELEVATION[terrain](raw, fine)
+    return grid.refine(f, pad_cells=halo), f, halo
+
+
+def _inputs(raw: Raw, fine: Grid, plan: dict, terrain: str, water_mode: str) -> dict:
+    """Pixel layers that come straight from the sources."""
+    z = ELEVATION[terrain](raw, fine).astype("float32").astype("float64")
     mask = WATER[plan["water"][0]][water_mode](raw, fine) if plan["water"] else {}
-    tidal = mask.get("tidal", np.zeros(fine.shape, bool))
-    natural = water_mode == "natural"
     ground = SUBSTRATE[plan["substrate"][0]](raw, fine) if plan["substrate"] else None
-    water = tidal | mask.get("inland", tidal)
-    rivers = None
-    if context is not None:
-        c = Grid(context.crs, 50, *context.bounds)
-        chalk = bare_chalk(SUBSTRATE[plan["substrate"][0]](raw, c)) if natural and ground else None
-        rivers = habitat.context_rivers(ELEVATION["os_terrain50"](raw, c), c, None if chalk is None else habitat.channel_share(chalk),
-                                        river_courses(raw, c))
-    local = None if runoff_cells is None else np.pad(runoff_cells, halo, mode="edge").repeat(f, 0).repeat(f, 1)
-    px = habitat.classify(
-        z, fine, water, runoff_mm if runoff_mm is not None else 300.0, rivers,
-        share=habitat.channel_share(bare_chalk(ground)) if natural and ground else None,
-        dug=mask.get("dug"), trans=transmissivity(ground) if ground else None,
-        flood_rule=flood_rule, cell=f, local_runoff=local)
-    core = (slice(halo * f, -halo * f),) * 2
-    px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
-    base = ground["base_status"][core] if ground else None
-    h = habitat.summarise(px, f, base)
-    diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": runoff_mm, "missing_terrain": float(np.mean(~np.isfinite(z[core]))),
-            "largest_catchment_km2": float(px.area_km2.max())}
-    ha = fine.res**2 / 1e4
-    diag["mapped_water_ha"] = {"kept": round(float(water[core].sum()) * ha, 1)} | {
-        k: round(float(v[core].sum()) * ha, 1) for k, v in mask.items() if k.startswith("removed_")}
+    tidal = mask.get("tidal", np.zeros(fine.shape, bool))
+    return {"z": z, "water": tidal | mask.get("inland", tidal), "dug": mask.get("dug", np.zeros(fine.shape, bool)),
+            "course": river_courses(raw, fine) if plan["water"] == ["os_vmd"] else np.zeros(fine.shape, bool),
+            "ground": ground, "removed": {k: v for k, v in mask.items() if k.startswith("removed_")}}
+
+
+def _share(ground: dict | None, shape) -> np.ndarray:
+    return habitat.channel_share(np.zeros(shape, bool) if ground is None else bare_chalk(ground))
+
+
+def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
+             runoff: np.ndarray | None = None, water_mode: str = "present", flood_rule: str = "path",
+             scratch=None, group_px: int = split.GROUP_PX, block: int = 128) -> tuple[dict, dict]:
+    """Habitat fields for a box, and diagnostics. Terrain is read one kilometre past the box.
+    `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside.
+    `runoff` is mm a year per cell. `scratch` is a directory: with it, basins are routed in turn."""
+    terrain = terrain or plan["elevation"][0]
+    fine, f, halo = _pixel_grid(grid, terrain)
+    if runoff is None:
+        runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
+    runoff = np.pad(runoff, halo, mode="edge")
+    if scratch is None:
+        h, tally = _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule)
+    else:
+        if context is not None or flood_rule != "path":
+            raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
+        h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block)
+    ha, n = fine.res**2 / 1e4, grid.shape[0] * grid.shape[1] * f * f
+    diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": round(float(runoff.mean()), 1),
+            "missing_terrain": tally["missing"] / n, "largest_catchment_km2": tally["largest"],
+            "mapped_water_ha": {k: round(v * ha, 1) for k, v in tally["water"].items()}}
     mosaic = habitat.environments(h["site_fraction"], h.get("base_status"))
     if preset == "tile":
         h = habitat.to_tile(h)
         diag["environments_mosaic"] = mosaic
     diag["environments"] = habitat.environments(h["site_fraction"], h.get("base_status"))
     return h, diag
+
+
+def _tally(z, area, water, removed) -> dict:
+    return {"missing": int((~np.isfinite(z)).sum()), "largest": float(area.max()),
+            "water": {"kept": int(water.sum())} | {k: int(v.sum()) for k, v in removed.items()}}
+
+
+def _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule) -> tuple[dict, dict]:
+    i = _inputs(raw, fine, plan, terrain, water_mode)
+    ground, rivers = i["ground"], None
+    if context is not None:
+        c = Grid(context.crs, 50, *context.bounds)
+        chalk = _share(SUBSTRATE[plan["substrate"][0]](raw, c) if plan["substrate"] else None, c.shape)
+        cells = Grid(context.crs, 1000, *context.bounds)
+        clim, _ = climate_fields(raw, cells, plan)
+        wide = habitat.runoff(clim["pr"], clim["pet"]).repeat(20, 0).repeat(20, 1)
+        rivers = habitat.context_rivers(ELEVATION["os_terrain50"](raw, c), c, chalk, river_courses(raw, c), wide)
+    px = habitat.classify(
+        i["z"], fine, i["water"], runoff.repeat(f, 0).repeat(f, 1), rivers, share=_share(ground, fine.shape), dug=i["dug"],
+        trans=transmissivity(ground) if ground else None, flood_rule=flood_rule, cell=f, courses=i["course"])
+    core = (slice(halo * f, -halo * f),) * 2
+    px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
+    h = habitat.summarise(px, f, ground["base_status"][core] if ground else None)
+    return h, _tally(i["z"][core], px.area_km2, i["water"][core], {k: v[core] for k, v in i["removed"].items()})
+
+
+def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block) -> tuple[dict, dict]:
+    ny, nx = fine.shape
+    res, geology = fine.res, bool(plan["substrate"])
+    tally = {"missing": 0, "largest": 0.0, "water": {"kept": 0}}
+    with split.scratch(Path(scratch)) as d:
+        px = split.Layers(d, fine.shape)
+        px.new("z", "float32")
+        for k in ("water", "dug", "course"):
+            px.new(k, bool)
+        for k in ("bedrock", "superficial"):  # 255 is off the map
+            px.new(k, "uint8")[:] = 255
+        for core, _, _ in split.squares(fine.shape, block * f):
+            r, c = core
+            g = object.__new__(Grid)
+            for k, v in dict(crs=fine.crs, res=res, xmin=fine.xmin + c.start * res, xmax=fine.xmin + c.stop * res,
+                             ymin=fine.ymax - r.stop * res, ymax=fine.ymax - r.start * res).items():
+                object.__setattr__(g, k, v)
+            i = _inputs(raw, g, plan, terrain, water_mode)
+            for k in ("z", "water", "dug", "course"):
+                getattr(px, k)[core] = i[k]
+            if geology:
+                for k in ("bedrock", "superficial"):
+                    px_k = i["ground"][f"{k}_class"]
+                    getattr(px, k)[core] = np.where(np.isfinite(px_k), px_k, 255)
+            m = halo * f
+            y, x = np.arange(r.start, r.stop), np.arange(c.start, c.stop)
+            inside = np.ix_((y >= m) & (y < ny - m), (x >= m) & (x < nx - m))
+            for k, v in i["removed"].items():
+                tally["water"][k] = tally["water"].get(k, 0) + int(v[inside].sum())
+
+        def ground(w):
+            if not geology:
+                return None
+            b, s = np.asarray(px.bedrock[w]), np.asarray(px.superficial[w])
+            off = b == 255
+            b, s = np.where(off, 0, b), np.where(off, 0, s)
+            return {k: np.where(off, np.nan, v) for k, v in (
+                ("bedrock_class", b), ("superficial_class", s), ("base_status", base_status(b, s)))}
+
+        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px)
+        out = {}
+        for r in range(0, grid.shape[0], block):
+            for c in range(0, grid.shape[1], block):
+                r1, c1 = min(r + block, grid.shape[0]), min(c + block, grid.shape[1])
+                # One halo of real pixels round the block; the box's own halo makes it always exist.
+                w = slice(r * f, (r1 + 2 * halo) * f), slice(c * f, (c1 + 2 * halo) * f)
+                z, gr = np.asarray(px.z[w], "float64"), ground(w)
+                water, rt = np.asarray(px.water[w]), split.routing(px, w)
+                q = runoff[r:r1 + 2 * halo, c:c1 + 2 * halo].repeat(f, 0).repeat(f, 1)
+                wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
+                                      np.asarray(px.course[w]), rt.count * (res * res / 1e6))
+                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet)
+                core = (slice(halo * f, -halo * f),) * 2
+                p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
+                h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology)
+                for k, v in h.items():
+                    out.setdefault(k, np.full((*grid.shape, v.shape[-1]), np.nan))[r:r1, c:c1] = v
+                t = _tally(z[core], p.area_km2, water[core], {})
+                tally["missing"] += t["missing"]
+                tally["largest"] = max(tally["largest"], t["largest"])
+                tally["water"]["kept"] += t["water"]["kept"]
+    if "base_status" in out and not np.isfinite(out["base_status"]).any():
+        del out["base_status"]
+    return out, tally
 
 
 def _windows(grid: Grid, block: int):
@@ -199,7 +302,7 @@ def _windows(grid: Grid, block: int):
 def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
-        floodplain: str = "path") -> dict:
+        floodplain: str = "path", scratch=None) -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
@@ -228,6 +331,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
         shutil.rmtree(root)
     root.mkdir(parents=True, exist_ok=True)
 
+    raw.reach = grid
     wins = list(_windows(grid, block))
     parts = [ground_block(raw, g, plan, water) for *_, g in wins]
     names = [k for k in (*STATIC, *CLIMATE_FIELDS) if k in parts[0][0]]
@@ -273,11 +377,8 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     }
     classes, diag = [], None
     if habitat_preset:
-        pr = full["pr"].sum(-1)
-        runoff = max(float(np.nanmean(pr[land] if land.any() else pr)) - habitat.P["evapotranspiration_mm"], 100.0)
-        each = np.maximum(pr - habitat.P["evapotranspiration_mm"], 100.0)
-        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain,
-                           np.where(np.isfinite(each), each, runoff))
+        runoff = habitat.runoff(full["pr"], full["pet"])
+        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch)
         diag["preset"], classes = habitat_preset, habitat.CLASSES
         src = {diag["terrain"]: 1.0} | {s: 1.0 for s in plan["water"]} | ({"os_terrain50": 1.0} if context is not None else {})
         src |= {s: 1.0 for s in plan["climate"] if s in fields["pr"]["sources"]}

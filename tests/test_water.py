@@ -123,3 +123,17 @@ def test_climate_fields(store):
     for k in ("pet", "pet_hargreaves"):
         assert 300 < f[k].sum(-1).mean() < 900
     assert f["rsds"][..., 6].mean() > f["rsds"][..., 0].mean()
+
+
+def test_burning_does_not_depend_on_the_box():
+    import geopandas as gpd
+    from shapely.geometry import Polygon
+
+    from wold.sources.ground import _burn
+
+    rng = np.random.default_rng(0)
+    p = rng.uniform(0, 4000, (300, 1, 2)) + rng.uniform(-900, 900, (300, 3, 2)) + [398_000, 298_000]
+    g = gpd.GeoDataFrame(geometry=[Polygon(np.round(t / 25) * 25) for t in p], crs="EPSG:27700")
+    whole = _burn(g, Grid("EPSG:27700", 50, 397_000, 297_000, 403_000, 303_000))
+    part = _burn(g, Grid("EPSG:27700", 50, 398_350, 298_150, 401_350, 302_650))
+    assert whole.any() and np.array_equal(part, whole[7:97, 27:87])

@@ -117,3 +117,18 @@ def test_lattice_matches_landsims_national_window():
     g = Grid("EPSG:27700", 1000, 360_000, 255_000, 600_000, 530_000)
     assert {k: g.lattice[k] for k in ("y0", "x0", "NY", "NX")} == {"y0": 710, "x0": 610, "NY": 1300, "NX": 1100}
     assert utm_grid(9.6, 46.6, 10.2, 47.0, 1000).crs == "EPSG:32632"
+
+
+def test_cut_split_by_basin_equals_the_whole(raw, tmp_path):
+    from wold.cut import habitats, plan_sources
+
+    _, plan = plan_sources(BOX, None, None)
+    rain = 200 + np.arange(144.0).reshape(12, 12)
+    for mode in ("present", "natural"):
+        whole, a = habitats(raw, BOX, plan, "mosaic", runoff=rain, water_mode=mode)
+        parts, b = habitats(raw, BOX, plan, "mosaic", runoff=rain, water_mode=mode, scratch=tmp_path, group_px=64, block=5)
+        assert whole.keys() == parts.keys()
+        for k in whole:
+            np.testing.assert_array_equal(whole[k], parts[k], err_msg=f"{mode} {k}")
+        assert a == b
+    assert not list(tmp_path.glob("split-*"))
