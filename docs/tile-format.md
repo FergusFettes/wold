@@ -5,7 +5,8 @@ A store is one directory per licence profile. Everything in it can be read with 
 ```
 <root>/<profile>/
   manifest.json
-  LICENCE.md                 sources used, licence the output must carry, attributions
+  LICENCE.md                 sources used, licence the output must carry, terms that travel with it, attributions
+  CARD.md                    dataset card: fields, coverage, priors, sources, known faults
   static/<row>_<col>.tif     one file per block
   climate/<row>_<col>.tif
   habitat/<row>_<col>.tif    only if habitats were cut
@@ -23,10 +24,10 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 |---|---|
 | `format`, `wold`, `profile`, `region` | Format version, package version, licence profile, source set |
 | `water`, `floodplain` | Water mode (`present` or `natural`) and floodplain rule (`path` or `level`) of this cut |
-| `licence` | `name`, `redistribute`, and the sources that force it |
+| `licence` | `name`, `redistribute` (true, false or `non-commercial only`), the sources that force it, and `restrictions`: terms a source's own licence adds |
 | `crs`, `res`, `bounds`, `shape` | EPSG code, cell size in metres, `[xmin, ymin, xmax, ymax]`, `[rows, cols]` |
 | `lattice` | `y0`, `x0`, `NY`, `NX`: pass straight to weald's `Grid`, so random draws do not depend on the box |
-| `fields` | Per field: `group`, `units`, `status`, `land_coverage`, `sources` (share of the cut each filled), `note`; optional `enum`, `period`, `confidence` |
+| `fields` | Per field: `group`, `units`, `status`, `land_coverage`, `land_cells_missing`, `blocks_with_gaps` (`row_col`), `sources` (share of the cut each filled), `note`; optional `enum`, `period`, `confidence` |
 | `groups` | Band order per group: a list of `{field, index}`; `index` is null, a month (0 = January) or a class |
 | `classes` | Habitat classes in band order, with weald's `SiteClass` values |
 | `habitat`, `habitat_params` | Terrain used, diagnostics, and every threshold with its source or `prior` |
@@ -60,12 +61,15 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `wetness[class]` | 0-1 | classes | saturated share of the soil, below. Water and riverbank keep their class value |
 
 **Wetness** is `min(R a / (T tan slope), 1)` (O'Loughlin 1986; Montgomery and Dietrich 1994): `R` the cell's
-runoff, `a` upslope area per metre of contour, `T` transmissivity from the geology. `T` is a **prior**, so trust
+runoff (below), `a` upslope area per metre of contour, `T` transmissivity from the geology. `T` is a **prior**, so trust
 the pattern more than the level: doubling `T` takes the Humber window's mean from 0.52 to 0.40. It is computed on
 pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores drains in both water modes.
 
 `flood_days`, `scour` and `treeless` are the same everywhere for a class, so they are only in `classes`. The
 `wetness` there is the fallback.
+
+**Runoff** sets wetness and channel width. It is yearly rain less yearly evaporation, and evaporation is
+`P / sqrt(1 + (P / PET)^2)` (Turc 1954; Pike 1964), which nears `pet` where rain is ample and rain where it is scarce.
 
 ## Water modes
 
@@ -73,8 +77,7 @@ pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores 
 an OS Open Names name such as Reservoir, Pit or Dock); channels with no natural OS Open Rivers link along them; and
 pools with no such link, unless they have a natural name or lie among hills. A link counts as dug by its name, its
 form, or by being unnamed and straight. Elsewhere only HydroLAKES reservoirs go. `habitat.mapped_water_ha` in the
-manifest says what each rule removed. A natural cut also starts channels on bare chalk at 16 km2, not 1 km2.
-Terrain is today's in both modes, so a removed reservoir leaves its flat surface behind.
+manifest says what each rule removed. In both modes channels start at 1 km2 of drained ground, 16 km2 on bare chalk. Terrain is today's in both modes, so a removed reservoir leaves its flat surface behind.
 
 ## Reading it
 

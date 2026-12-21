@@ -47,9 +47,10 @@ class TileGround:
 @pytest.mark.parametrize("path", [p for p in os.environ.get("WOLD_REAL_TILES", "").split(":") if p] or [None])
 def test_real_tile_passes_check_ground(path):
     if path is None:
-        pytest.skip("set WOLD_REAL_TILES to store directories")
-    m = json.loads((pathlib.Path(path) / "open/manifest.json").read_text())
-    g = TileGround(wold.fetch(m["bounds"], "open", path))
+        pytest.skip("set WOLD_REAL_TILES to store directories, each with an optional @xmin,ymin,xmax,ymax")
+    path, _, box = path.partition("@")
+    bounds = [float(v) for v in box.split(",")] if box else json.loads((pathlib.Path(path) / "open/manifest.json").read_text())["bounds"]
+    g = TileGround(wold.fetch(bounds, "open", path))
     for water_owner in ("supplied", "tracked"):
         contract.check_ground(g, contract.Ownership(soil="tracked", water=water_owner), range(0, 10))
     assert all(np.isfinite(v).all() for v in g.forcing(range(1)).values())

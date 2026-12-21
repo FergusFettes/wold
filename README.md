@@ -11,6 +11,8 @@ uv run wold cut --bbox 360000 255000 600000 530000 --res 1000 --habitats mosaic 
 uv run wold cut --crs lonlat --bbox 9.6 46.6 10.2 47.0 --res 1000 --habitats mosaic --out out/davos-1km
 uv run wold cut --bbox 480000 418000 490000 428000 --res 1000 --habitats mosaic --terrain ea_lidar \
     --context 360000 255000 600000 530000 --out out/squares/humber
+uv run wold cut --bbox 0 0 660000 1230000 --res 1000 --habitats mosaic --split out/scratch --out out/gb/present  # Britain
+uv run --with matplotlib scripts/national_summary.py out/gb/present
 uv run wold cut ... --water natural       # no canals, drains or reservoirs
 uv run pytest
 WOLD_REAL_TILES=out/humber-1km uv run pytest tests/test_weald.py -k real   # weald's check on a cut store
@@ -32,10 +34,14 @@ two different share-alike licences meet, in one output. Each build writes `LICEN
 [docs/tile-format.md](docs/tile-format.md). GeoTIFF was chosen over sharded Zarr because any GIS opens it, range
 reads work over plain HTTP, and Britain at 1 km is under 100 files. The cost is one dtype per file.
 
+**Big cuts.** `--split DIR` finds flow directions once, then routes each group of river basins alone and works through
+the rest in blocks. The result is identical to a cut in one piece, which a test checks. Pixel layers go to `DIR` and
+are deleted: Britain needs about 12 GB there.
+
 **Habitats.** Eight classes: water, riverbank, floodplain, valley floor, lower, mid and upper slope, steep ground.
 `mosaic` keeps all their shares; `tile` gives each cell its largest class. Thresholds and their sources are in
 `habitat.PARAMS`. The riverbank strip is one channel width each side, 5 to 30 m, along channels draining 1 km² or
-more. **That rule is a prior**; only the channel width has a source (Hey and Thorne 1986).
+more (16 km² on bare chalk). **That rule is a prior**; only the channel width has a source (Hey and Thorne 1986).
 
 Known limits:
 
