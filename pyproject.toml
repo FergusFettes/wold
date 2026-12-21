@@ -1,0 +1,33 @@
+[project]
+name = "wold"
+version = "0.1.0"
+description = "Cuts licence-clean ground tiles and habitat classes for any bounding box"
+readme = "README.md"
+authors = [
+    { name = "Fergus Fettes", email = "18656755+FergusFettes@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "geopandas>=1.2.1",
+    "h5netcdf>=1.9.0",
+    "numpy>=2.5.5",
+    "pyflwdir>=0.6.0",
+    "pyproj>=3.8.0",
+    "pyyaml>=6.0.5",
+    "rasterio>=1.5.2",
+    "requests>=2.34.2",
+    "scipy>=1.18.1",
+    "xarray>=2026.12.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.28,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+wold = "wold.cli:main"

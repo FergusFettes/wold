@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground package architecture</title>
+<meta name="claude:search" content="Architecture sketch for a ground package that supplies terrain, soil, water and climate tiles to the weald forest library. It covers three layers (tiles, habitats, processes), how a coarse cell is split into habitat classes such as riverbank and floodplain, granularity presets, the exchange with weald, prior art and a build order. A technical design page with two diagrams and reference tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* layout: one reading column, 1000px; tables and figures may scroll sideways inside their own box.
+   colour encodes one thing only: which package owns a part. */
+:root {
+  --bg: #f5f7f4;
+  --surface: #ffffff;
+  --ink: #1b2420;
+  --muted: #5a6761;
+  --line: #d3d9d3;
+  --trees: #1d6b51;
+  --ground: #96571a;
+  --animals: #5a4a99;
+  --app: #44525e;
+  --tint: #e9efe9;
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613; --surface: #19201c; --ink: #e3eae5; --muted: #97a49d; --line: #2c3731;
+    --trees: #62c9a1; --ground: #e0a35d; --animals: #ab9dea; --app: #a1b3c2; --tint: #1f2823;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111613; --surface: #19201c; --ink: #e3eae5; --muted: #97a49d; --line: #2c3731;
+  --trees: #62c9a1; --ground: #e0a35d; --animals: #ab9dea; --app: #a1b3c2; --tint: #1f2823;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--body); }
+main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 80px; display: flex; flex-direction: column; gap: 44px; }
+header p.lede { max-width: 66ch; font-size: 18px; margin: 10px 0 0; }
+h1 { font: 600 38px/1.1 var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 25px/1.2 var(--display); margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--body); margin: 22px 0 6px; }
+p { margin: 0 0 10px; max-width: 70ch; }
+.meta { font: 400 13px/1.4 var(--mono); color: var(--muted); margin-top: 12px; }
+section { display: flex; flex-direction: column; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+pre { font: 400 13px/1.5 var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 8px 0 12px; overflow-x: auto; }
+ul { margin: 0 0 10px; padding-left: 20px; max-width: 72ch; }
+li { margin-bottom: 5px; }
+.scroll { overflow-x: auto; margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font: 500 12px/1.3 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; background: var(--tint); }
+tr:last-child td { border-bottom: 0; }
+td.k { font-weight: 600; white-space: nowrap; }
+td.today { color: var(--muted); }
+.own { display: inline-block; font: 500 11px/1 var(--mono); padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.own.trees { color: var(--trees); } .own.ground { color: var(--ground); } .own.animals { color: var(--animals); } .own.app { color: var(--app); }
+ol.decide { margin: 0; padding: 0; list-style: none; counter-reset: d; display: grid; gap: 10px; }
+ol.decide li { counter-increment: d; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--trees); border-radius: 6px; padding: 12px 16px 12px 52px; position: relative; margin: 0; max-width: none; }
+ol.decide li::before { content: counter(d); position: absolute; left: 16px; top: 11px; font: 600 20px/1 var(--display); color: var(--trees); }
+ol.decide b { font-weight: 600; }
+ol.decide span { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.card h4 { font: 500 14px/1.3 var(--mono); margin: 0 0 6px; }
+.card p { font-size: 14px; margin: 0; }
+figure { margin: 8px 0 12px; }
+figure .draw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+figure svg { display: block; width: 100%; min-width: 720px; height: auto; color: var(--ink); font-family: var(--body); }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; max-width: 76ch; }
+.s-trees { stroke: var(--trees); } .s-ground { stroke: var(--ground); } .s-animals { stroke: var(--animals); } .s-app { stroke: var(--app); }
+.f-trees { fill: var(--trees); } .f-ground { fill: var(--ground); } .f-animals { fill: var(--animals); } .f-app { fill: var(--app); }
+.f-surface { fill: var(--surface); } .f-muted { fill: var(--muted); } .s-line { stroke: var(--line); }
+a { color: var(--trees); }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 520px) { h1 { font-size: 30px; } main { padding-top: 28px; gap: 36px; } }
+.geo ol.decide li { border-left-color: var(--ground); } .geo ol.decide li::before { color: var(--ground); } .geo a { color: var(--ground); }
+</style>
+</head>
+<body class="geo">
+<main>
+
+<header>
+  <h1>Ground package architecture</h1>
+  <p class="lede">The companion to weald. It cuts a tile of ground for any place, says which habitats each cell holds, and later runs water, peat and soil through time. Most of the third job already exists inside landsim.</p>
+  <div class="meta">sketch v0.3 · 21 Dec 2026 · working name <b>geo</b> · companion to the weald sketch</div>
+</header>
+
+<section id="findings">
+  <h2>What the survey and the code say</h2>
+  <ol class="decide">
+    <li><b>Nothing existing does the whole job.</b> <span>No package cuts a tile anywhere and hands a vegetation model its ground with habitat fractions. The parts exist as open data and permissive libraries.</span></li>
+    <li><b>Three quarters of landsim is already ground code.</b> <span>About 15,000 of its 20,400 lines are ground-side, and none of them use JAX. Geo is mostly an extraction. The core water model is generic; its inputs and fitted tables are British.</span></li>
+    <li><b>A 1 km cell holds two habitats today.</b> <span>Wet and dry, split by one lookup table fitted on the Humber and Wash at 9,000 years ago and flagged experimental. There is no riverbank class, no flood frequency and no river network inside the run.</span></li>
+    <li><b>The geology is coarse.</b> <span>16 bedrock and 17 superficial classes from a 1:625,000 map. Base status is a lookup averaged over the two and rated low quality.</span></li>
+    <li><b>Geo is three jobs of very different size.</b> <span>Cutting tiles and naming habitats are small and new. Running water and peat through time is large, exists, and carries open problems that moving it will not fix.</span></li>
+  </ol>
+</section>
+
+<section id="layers">
+  <h2>Three layers, built in order of need</h2>
+  <figure>
+    <div class="draw">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Three layers of the ground package. Layer 1 cuts tiles from open data. Layer 2 summarises fine terrain into habitat classes per cell. Layer 3 runs water, peat, soil and coast through time. Each writes the same tile format that weald reads. Weald sends canopy, water demand and litter back to layer 3 only.">
+      <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+      <g font-size="14" font-weight="600">
+        <rect x="20" y="24" width="560" height="78" rx="5" class="f-surface s-ground" stroke-width="2"/><text x="36" y="48" class="f-ground">1 tiles</text>
+        <rect x="20" y="122" width="560" height="78" rx="5" class="f-surface s-ground" stroke-width="2"/><text x="36" y="146" class="f-ground">2 habitats</text>
+        <rect x="20" y="220" width="560" height="78" rx="5" class="f-surface s-ground" stroke-width="2"/><text x="36" y="244" class="f-ground">3 processes</text>
+        <rect x="780" y="122" width="200" height="78" rx="5" class="f-surface s-trees" stroke-width="2"/><text x="796" y="146" class="f-trees">weald</text>
+      </g>
+      <g font-size="12">
+        <text x="36" y="68">terrain, soil, geology, climate series, sea level</text><text x="36" y="86" class="f-muted">cut for any bounding box from open data · new, small</text>
+        <text x="36" y="166">fine terrain summarised to class fractions per cell</text><text x="36" y="184" class="f-muted">riverbank, floodplain, slope bands, rock · new, small</text>
+        <text x="36" y="264">water table, rivers, peat, soil, coast, through time</text><text x="36" y="282" class="f-muted">landsim's water model, moved · large, exists</text>
+        <text x="796" y="166">reads one tile format</text><text x="796" y="184" class="f-muted">whichever layer wrote it</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.6">
+        <path d="M 582 63 Q 700 63 778 140" fill="none" marker-end="url(#g1)"/>
+        <line x1="582" y1="161" x2="776" y2="161" marker-end="url(#g1)"/>
+        <path d="M 582 250 Q 700 250 778 184" fill="none" marker-end="url(#g1)"/>
+        <path d="M 880 202 Q 880 286 584 286" fill="none" stroke-dasharray="5 4" marker-end="url(#g1)"/>
+      </g>
+      <g font-size="12">
+        <text x="640" y="56">static fields, climate</text>
+        <text x="600" y="152">+ class fractions,</text><text x="600" y="176">connectivity</text>
+        <text x="600" y="218">+ fields that change</text>
+        <text x="700" y="304" class="f-muted">canopy, water demand, litter (later)</text>
+      </g>
+      <line x1="300" y1="104" x2="300" y2="120" stroke="currentColor" stroke-width="1.3" marker-end="url(#g1)"/>
+      <line x1="300" y1="202" x2="300" y2="218" stroke="currentColor" stroke-width="1.3" marker-end="url(#g1)"/>
+    </svg>
+    </div>
+    <figcaption>Each layer adds fields to the same tile. weald cannot tell which layer wrote it. Only layer 3 needs anything back from the trees.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <thead><tr><th>Layer</th><th>Gives weald</th><th>Needed for</th><th>Exists in landsim</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 Tiles</td><td>Static ground and a climate series, for any bounding box.</td><td>Any weald run outside the synthetic sandbox.</td><td class="today">Yes, as a British build pipeline: 29 source adapters, 3,600 lines. Seven of the sources are already global.</td><td>small</td></tr>
+      <tr><td class="k">2 Habitats</td><td>Class fractions per cell, each class with its own conditions, plus links along rivers.</td><td>Diversity. The riverbank question.</td><td class="today">Barely: the wet fraction lookup, a floodplain strip width, and five 10 km LiDAR squares used for diagnostics.</td><td>small, new</td></tr>
+      <tr><td class="k">3 Processes</td><td>Water table, flooding, peat, deposits, soil and coastline changing through time.</td><td>Long runs where the ground changes. Two-way coupling.</td><td class="today">Yes: the water model, about 2,400 lines of NumPy and numba, 28 minutes per national run.</td><td>large, a move</td></tr>
+    </tbody>
+  </table></div>
+  <p>Your first picture, geo as mostly an export, is right for layers 1 and 2. They have no time loop.</p>
+</section>
+
+<section id="habitats">
+  <h2>Habitats: what a cell is made of</h2>
+  <p>A habitat class is a named bundle of conditions plus the share of the cell it covers. Geo reads terrain at 10 to 90 m, classifies every fine pixel, and counts.</p>
+  <figure>
+    <div class="draw">
+    <svg viewBox="0 0 1000 300" role="img" aria-label="Cross-section of a valley side inside one coarse cell, from river channel to ridge. Fine terrain is cut into habitat classes by height above the stream and slope: channel, riverbank, floodplain, footslope, slope, steep rock, ridge. Each class gets an area share. The riverbank is one percent of the cell.">
+      <path d="M 40 210 L 110 210 L 130 196 L 300 190 L 420 160 L 640 96 L 700 44 L 760 40 L 960 36 L 960 250 L 40 250 Z" class="f-surface s-ground" stroke-width="2"/>
+      <rect x="40" y="198" width="70" height="12" class="f-app" opacity="0.35"/>
+      <g class="s-line" stroke-width="1" stroke-dasharray="3 3">
+        <line x1="110" y1="30" x2="110" y2="250"/><line x1="130" y1="30" x2="130" y2="250"/><line x1="300" y1="30" x2="300" y2="250"/><line x1="420" y1="30" x2="420" y2="250"/><line x1="640" y1="30" x2="640" y2="250"/><line x1="760" y1="30" x2="760" y2="250"/>
+      </g>
+      <g font-size="12" text-anchor="middle">
+        <text x="75" y="272">channel</text><text x="120" y="24" font-weight="600" class="f-ground">riverbank</text><text x="215" y="272">floodplain</text><text x="360" y="272">footslope</text><text x="530" y="272">slope</text><text x="700" y="272">steep rock</text><text x="860" y="272">ridge</text>
+      </g>
+      <g font-size="12" text-anchor="middle" class="f-muted">
+        <text x="75" y="290">2%</text><text x="120" y="290" class="f-ground" font-weight="600">1%</text><text x="215" y="290">9%</text><text x="360" y="290">12%</text><text x="530" y="290">48%</text><text x="700" y="290">3%</text><text x="860" y="290">25%</text>
+      </g>
+      <g font-size="12">
+        <text x="140" y="150">floods most years,</text><text x="140" y="166">fine sediment</text>
+        <text x="440" y="70">drains freely,</text><text x="440" y="86">thinner soil upslope</text>
+        <text x="770" y="80" class="f-muted">dry, exposed</text>
+      </g>
+      <line x1="120" y1="30" x2="120" y2="192" stroke="currentColor" stroke-width="1.3"/>
+      <text x="136" y="44" font-size="12">scoured bare, water at the roots, open to light</text>
+    </svg>
+    </div>
+    <figcaption>One coarse cell seen side on. The shares are illustrative. Classes are cut by height above the nearest stream, slope, and distance along the channel.</figcaption>
+  </figure>
+  <h3>What a class carries</h3>
+  <ul>
+    <li><b>Conditions:</b> water table, flood frequency, soil depth, base status, texture, exposure, and a disturbance rate (scour, rockfall).</li>
+    <li><b>Share:</b> the fraction of the cell. It can change through time as the water table moves.</li>
+    <li><b>Links:</b> for linear classes, the channel length in the cell and the downstream cell. A riverbank at 1% only works for crack willow if seed and broken twigs travel along the river.</li>
+  </ul>
+  <h3>How classes are cut</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Class family</th><th>Cut from</th><th>Prior art</th><th>Today in landsim</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Hillslope bands</td><td>Height above the nearest stream, in bands.</td><td class="today">The Community Land Model's representative hillslopes; <code>pyflwdir</code> computes the height.</td><td class="today">none</td></tr>
+      <tr><td class="k">Riverbank</td><td>A strip along channels above a drainage threshold, width from channel size.</td><td class="today">None found. No land model resolves it.</td><td class="today">none; channels exist only in a 100 m post-process</td></tr>
+      <tr><td class="k">Floodplain</td><td>Valley floor within flood stage of the channel.</td><td class="today"><code>pyflwdir</code> floodplain outline; GFPLAIN.</td><td class="today">a strip 30·√area metres wide, used for alluvium</td></tr>
+      <tr><td class="k">Steep ground</td><td>Slope thresholds on fine terrain: cliff, scree, ravine.</td><td class="today">No standard method.</td><td class="today">none</td></tr>
+      <tr><td class="k">Aspect</td><td>North and south faces, where relief is high.</td><td class="today">LPJ-GUESS landforms.</td><td class="today">none</td></tr>
+      <tr><td class="k">Substrate</td><td>Geology polygons crossed with the classes above: limestone, sand, clay, peat.</td><td class="today">HydroBlocks clusters terrain with soil.</td><td class="today">one averaged base status per cell</td></tr>
+      <tr><td class="k">Wetness</td><td>The water table against the cell's fine relief.</td><td class="today">TOPMODEL wetness classes.</td><td class="today">the wet fraction lookup</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Geo does not simulate at 10 m. It reads fine data once and stores counts, so a national run stays at 1 km.</li>
+    <li>Class names are geo's. weald sees only conditions, shares and links, as the weald sketch already allows.</li>
+    <li>Fractions lose shape. Whether that matters is measured on the five LiDAR squares: the same ground as a 10 m map and as class fractions.</li>
+  </ul>
+</section>
+
+<section id="granularity">
+  <h2>Granularity</h2>
+  <p>Like weald, geo varies along independent axes, with named presets.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Axis</th><th>Levels</th><th>Today in landsim</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Habitats per cell</td><td>One (cell mean). Wet and dry. Hillslope bands. Bands plus special classes (riverbank, floodplain, rock). All of those crossed with substrate.</td><td class="today">wet and dry</td></tr>
+      <tr><td class="k">Fine data read</td><td>90 m, 30 m, 10 m or LiDAR where it exists.</td><td class="today">50 m for Britain, used for the cell floor only</td></tr>
+      <tr><td class="k">Substrate detail</td><td>Global soil and rock maps. Regional geology. Local survey.</td><td class="today">regional, 1:625,000</td></tr>
+      <tr><td class="k">Dynamics</td><td>Frozen. Replayed from a recorded run. Water table live. Plus peat and deposits. Plus coast and sea level.</td><td class="today">everything live, in one model</td></tr>
+    </tbody>
+  </table></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Preset</th><th>Habitats</th><th>Dynamics</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td class="k">tile</td><td>one or wet/dry</td><td>frozen</td><td>A weald run anywhere there is climate. Sandbox on real ground.</td></tr>
+      <tr><td class="k">mosaic</td><td>bands plus special classes</td><td>frozen</td><td>Diversity experiments. How many habitats does coexistence need?</td></tr>
+      <tr><td class="k">replay</td><td>as recorded</td><td>replayed</td><td>Britain today: run50 water feeding the trees.</td></tr>
+      <tr><td class="k">live</td><td>bands plus special classes</td><td>all live</td><td>Long runs with feedback. Movement and the original question.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The test is the same as weald's: move one axis and see which patterns change. Habitat count against number of taxa that persist is the first such test.</p>
+</section>
+
+<section id="weather">
+  <h2>Weather</h2>
+  <p>Weather belongs in geo, with water. It reaches weald only as fields on the tile.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Today in landsim</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Source</td><td class="today">A modern monthly baseline (1 km) plus anomalies from coarse palaeoclimate models, combined by the delta method.</td><td>The same, moved into layer 1 and cut for any tile.</td></tr>
+      <tr><td class="k">Time</td><td class="today">Monthly means, one set per century. Trees get five summaries, interpolated every 10 years.</td><td>Means plus year-to-year spread. A generator draws each year's weather.</td></tr>
+      <tr><td class="k">Variability</td><td class="today">None. Every year in a century is the average year.</td><td>Drought years, late frosts and cold winters, correlated across neighbouring cells.</td></tr>
+      <tr><td class="k">Wind</td><td class="today">Not read.</td><td>A direction and strength field. Sets seed drift, storm damage and fire spread.</td></tr>
+      <tr><td class="k">Extremes</td><td class="today">One constant disturbance rate.</td><td>Storms and floods as dated events with a footprint.</td></tr>
+      <tr><td class="k">Within a cell</td><td class="today">One climate per cell.</td><td>Habitat classes adjust it: cooler north faces, frost hollows, sheltered ravines.</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Temperature, rain and sunlight are one number per cell. Wind is the only true vector field.</li>
+    <li>weald already reads temperature and moisture through the contract, so this adds wind, yearly variation and events to the list, not a new channel.</li>
+    <li>Yearly draws are keyed by seed, year and cell, like every other random draw, so tiling still gives the same answer.</li>
+    <li>Shade and shelter under a canopy stay in weald. They depend on the trees.</li>
+  </ul>
+</section>
+
+<section id="exchange">
+  <h2>Exchange with weald</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Direction</th><th>Field</th><th>Layer</th><th>Today in landsim</th></tr></thead>
+    <tbody>
+      <tr><td class="k">geo → weald</td><td>Static ground, climate series, land mask through time.</td><td>1</td><td class="today">store plus forcing cache</td></tr>
+      <tr><td></td><td>Class shares, class conditions, river links.</td><td>2</td><td class="today"><code>wet_fraction</code>, <code>floodplain</code></td></tr>
+      <tr><td></td><td>Water table, flood months, peat depth, wetland type, new sediment.</td><td>3</td><td class="today">the water export frame, every 50 years</td></tr>
+      <tr><td class="k">weald → geo</td><td>Canopy cover, for interception.</td><td>3</td><td class="today">read by water, off by default</td></tr>
+      <tr><td></td><td>Alder and willow cover, which turns fen into carr.</td><td>3</td><td class="today">read by water</td></tr>
+      <tr><td></td><td>Water demand, litter, soil state when weald tracks it.</td><td>3</td><td class="today">not sent</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>weald owns the tile format and the field list. Geo depends on that small contract; weald never imports geo.</li>
+    <li>Soil and soil water follow the rule in the weald sketch: one owner per run. In <code>tile</code> and <code>mosaic</code> weald tracks them. In <code>live</code> geo does.</li>
+    <li>When a class share changes, geo says how much area moved between which classes. weald moves the stems.</li>
+    <li>One tangle to cut first: landsim's water export imports a tree module, and its field registry mixes tree fields with ground fields.</li>
+  </ul>
+</section>
+
+<section id="reuse">
+  <h2>Import, copy, move, build</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>What</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Import</td><td><code>pyflwdir</code> (MIT, numba, released Nov 2026)</td><td>Flow directions, height above stream, floodplain outline, stream order, upscaling.</td></tr>
+      <tr><td class="k">Copy the idea</td><td>Representative hillslopes (Swenson 2019); priority-flood routing (Barnes)</td><td>The band scheme. landsim already has its own fast priority-flood.</td></tr>
+      <tr><td class="k">Move from landsim</td><td>Grid, store, routing, the water model, climate downscaling, source adapters, the LiDAR squares</td><td>Working code with scorecards. Rewriting it gains nothing.</td></tr>
+      <tr><td class="k">Build</td><td>The tile cutter with a licence-aware source list; the habitat summariser; river links</td><td>No one has them.</td></tr>
+      <tr><td class="k">Leave out</td><td>Landlab, landscape evolution models, GPU routing</td><td>Erosion over millennia is outside scope. No maintained GPU or JAX router was found.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Data for anywhere</h3>
+  <ul>
+    <li><b>Already global in landsim's manifest:</b> Copernicus 30 m terrain, GEBCO sea floor, SoilGrids texture and depth, CHELSA climate and its 21,000-year series, ICE-6G sea level, lake polygons.</li>
+    <li><b>British only, each needing a global fallback:</b> OS terrain, BGS and Irish geology, HadUK climate, the shelf tide models.</li>
+    <li><b>Licences to confirm at source before relying on them:</b> the CHELSA palaeo series, FABDEM (non-commercial), Geomorpho90m.</li>
+  </ul>
+</section>
+
+<section id="publish">
+  <h2>The published baseline</h2>
+  <p>A published dataset is a geo tile store with its provenance attached. Geo builds it and geo opens it, so anyone with weald can run on Britain without fetching 28 sources.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Part</th><th>What it is</th><th>Published?</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Raw inputs</td><td>Other people's data: terrain, geology, soils, climate models, sea level.</td><td>No. The recipe fetches them, with checksums.</td></tr>
+      <tr><td class="k">Baseline tiles</td><td>Our derived ground: starting surface, soil, habitat shares, climate series.</td><td>Yes. This is the dataset.</td></tr>
+      <tr><td class="k">Reference runs</td><td>A scored water run and tree run on those tiles.</td><td>Yes, as a second configuration.</td></tr>
+      <tr><td class="k">Evidence</td><td>Peat maps, sea-level points, pollen, with the tuning and holdout split.</td><td>Split definitions and scores. Data only where its licence allows.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Licences decide what the baseline is</h3>
+  <ul>
+    <li>landsim already tags every input with a redistribution class and carries the classes onto each built layer. That mechanism moves to geo unchanged.</li>
+    <li>Of 28 inputs: 22 need attribution, 3 are fully open, 1 is share-alike (the 21,000-year climate series) and 2 are non-commercial (the BGS superficial thickness model and one sea-level dataset).</li>
+    <li>The share-alike input feeds the climate of every tile, so the published baseline would carry CC BY-SA 4.0.</li>
+    <li>The non-commercial inputs cannot go in. landsim has an <code>open</code> build profile that leaves them out, which changes depth to bedrock and the stripped Holocene thickness.</li>
+    <li>So the published baseline is the open build, and it must be scored in its own right. It is not the build tuned so far.</li>
+  </ul>
+  <h3>What geo needs for this</h3>
+  <ul>
+    <li>One adapter per source, each recording licence class, citation, checksum and date checked.</li>
+    <li>A dataset card generated from those records, never written by hand.</li>
+    <li>A version made of the geo version plus the hash of the source list, so a tile can always be rebuilt.</li>
+    <li>A store laid out as a few large files. Zarr's many small chunks suit neither Hugging Face nor the storage box.</li>
+    <li><code>geo.open(...)</code> returning the same ground object for a local store and a published one.</li>
+  </ul>
+</section>
+
+<section id="order">
+  <h2>Build order</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Step</th><th>Builds</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 Tiles</td><td>Cutter writing weald's tile format from global data. Britain adapters moved across.</td><td>weald runs on a cut tile of the Humber and on one outside Britain.</td></tr>
+      <tr><td class="k">2 Habitats</td><td>Summariser: bands, riverbank, floodplain, steep ground, substrate. River links.</td><td>Class shares on the five LiDAR squares are stable from 10 m to 30 m. weald shows whether a riverbank class keeps a riverbank taxon.</td></tr>
+      <tr><td class="k">3 Move the water model</td><td>landsim's water model behind the same interface, tree imports cut.</td><td>run50 reproduced on a window from the new package.</td></tr>
+      <tr><td class="k">4 Live</td><td>The two-way loop. Class shares that move with the water table.</td><td>A coupled Humber run, scored on the water scorecard.</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>What moving the water model will not fix:</b> the Fens transgression, peat in about three cells for every one mapped, lakes with no basin at the start, and a coast that has not converged at a century step. Those stay open problems in layer 3. Layers 1 and 2 do not depend on them.</p>
+</section>
+
+<section id="open">
+  <h2>Decisions for Fergus</h2>
+  <ul>
+    <li><b>One package or two.</b> Layers 1 and 2 could ship without layer 3. I would keep one package with the water model as an optional part, so the tile format has one home.</li>
+    <li><b>When to move the water model.</b> It works where it is. I would build layers 1 and 2 first and leave it in landsim until weald can replay it.</li>
+    <li><b>Share-alike baseline.</b> The climate series forces CC BY-SA on the published tiles unless another series replaces it. Its licence text differed between pages and needs confirming at source.</li>
+    <li><b>Finer geology.</b> The 1:625,000 map is the limit on substrate habitats in Britain. A finer map needs a source and a licence check.</li>
+  </ul>
+</section>
+
+<footer>
+  Sources: a read of landsim's ground-side modules and <code>inputs/manifest.yaml</code> on 21 Dec 2026 (line counts, runtimes and known problems are from its wiki and results tables); a web survey the same day of terrain and hydrology toolkits, sub-grid schemes in land models, and open global data. Release dates are from PyPI. Items the survey could not confirm are left out. Page source: <code>~/orchestrator/tree-lib/geo/index.html</code>.
+</footer>
+
+</main>
+</body>
+</html>

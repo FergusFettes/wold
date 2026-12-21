@@ -1,0 +1,497 @@
+sources:
+  os_terrain50:
+    title: OS Terrain 50 (ASCII grid, 10 km tiles)
+    version: OS Downloads API, Terrain50 GB
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.ordnancesurvey.co.uk/products/os-terrain-50
+      attribution: Contains OS data © Crown copyright and database right 2026
+      verified: '2026-12-12: OS OpenData, OGL v3'
+    notes: Anonymous download; no API key needed.
+    files:
+    - path: os_terrain50/terr50_gagg_gb.zip
+      url: https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect
+      sha256: d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7
+  copernicus_glo30:
+    title: Copernicus DEM GLO-30 Public (1 arc-second DSM)
+    version: COP-DEM GLO-30 public release, AWS Open Data copernicus-dem-30m
+    licence:
+      class: open-attrib
+      name: Licence for the use of the Copernicus WorldDEM-30 (free and open, ESA)
+      url: https://spacedata.copernicus.eu/documents/20126/0/CSCDA_ESA_Mission-specific+Annex.pdf
+      attribution: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+        2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations
+        in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of
+        the Copernicus WorldDEM-30.
+      verified: '2026-12-13: licence PDF Arts. 4 and 6 (reproduction, distribution, adaptation; notice and liability
+        sentence required)'
+    notes: 'Surface model: trees and buildings are in the heights. EGM2008 geoid. Sea pixels are exactly 0.'
+    files:
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_W003_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W003_00_DEM/Copernicus_DSM_COG_10_N49_00_W003_00_DEM.tif
+      sha256: 5fd5cfa194027675dacea049117a1d6aeac6e7cfe2eedc216d75008455abe709
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_W002_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W002_00_DEM/Copernicus_DSM_COG_10_N49_00_W002_00_DEM.tif
+      sha256: 45711960f9864fd537293b75894de9a54256cf5cc93727b1551490c63adf9a49
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_W001_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W001_00_DEM/Copernicus_DSM_COG_10_N49_00_W001_00_DEM.tif
+      sha256: 0ddaaf34e7686c61e20d2053537c6c12b8f99d3410d2757816d266e9c061dd36
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_E000_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E000_00_DEM/Copernicus_DSM_COG_10_N49_00_E000_00_DEM.tif
+      sha256: 937b7641447e405013ac28d24f0a4b8e6a0357c675befc1a1b6fc1b0d15a59a7
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_E001_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E001_00_DEM/Copernicus_DSM_COG_10_N49_00_E001_00_DEM.tif
+      sha256: f1f2fa554df3e2e3be61a4750cc771382fbbfc212bd8c7f63192f7692d37e9f5
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_E002_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E002_00_DEM/Copernicus_DSM_COG_10_N49_00_E002_00_DEM.tif
+      sha256: b0a26d50bb38da257e5f847811512cb41890ab90823527908f4ee5f323978c0a
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_E003_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E003_00_DEM/Copernicus_DSM_COG_10_N49_00_E003_00_DEM.tif
+      sha256: 90fe32d3055aaad05b7235bb7910674764fa48c666bd9499ba0cddd3c7d8cdd3
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N49_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E004_00_DEM/Copernicus_DSM_COG_10_N49_00_E004_00_DEM.tif
+      sha256: 79c48db88fe796c9f6395b81cb065307b32fac67dfb3d5da4451dcf26feb77e5
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N50_00_E001_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E001_00_DEM/Copernicus_DSM_COG_10_N50_00_E001_00_DEM.tif
+      sha256: 40872a8107b95a2f06b0cdd234fb00bef89bacdccfeb5214bfacfaf784c79f18
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N50_00_E002_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E002_00_DEM/Copernicus_DSM_COG_10_N50_00_E002_00_DEM.tif
+      sha256: b68e759f8d16723b146f6ffd27b263beb8403c080b0cf488f768bd6418a3482c
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N50_00_E003_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E003_00_DEM/Copernicus_DSM_COG_10_N50_00_E003_00_DEM.tif
+      sha256: 549051dfaffcea7293336fb16512a34761ecc7455aa853f99cc81270c0e508e0
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N50_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E004_00_DEM/Copernicus_DSM_COG_10_N50_00_E004_00_DEM.tif
+      sha256: c1ea345ce533ddb8a52269c32e71b7528481cae0b01d6648dd0665e52866be08
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_W011_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W011_00_DEM/Copernicus_DSM_COG_10_N51_00_W011_00_DEM.tif
+      sha256: 7e8169e779201e87f8f1cdd5b43d420e0c8ad268560862bc52b9ba2575385bda
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_W010_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W010_00_DEM/Copernicus_DSM_COG_10_N51_00_W010_00_DEM.tif
+      sha256: 7e87dc609f464a4e071442bd76c99c08e4ff8781b9cdeeb8e6d2139f770e82e2
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_W009_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W009_00_DEM/Copernicus_DSM_COG_10_N51_00_W009_00_DEM.tif
+      sha256: 508dad80a2da58734ea7d933ddf54331439ba03dafc33f3c39739311f777fe67
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W008_00_DEM/Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
+      sha256: 29c5876ddf2b21b1d161d9a78851c32cbb7ae74830fa9c804fe06aaabc44cc99
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_E001_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E001_00_DEM/Copernicus_DSM_COG_10_N51_00_E001_00_DEM.tif
+      sha256: 663aa6fdc2ac35df362cdf3729faad71dc9c62556cedb1fa6415a2f59fcf7198
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_E002_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E002_00_DEM/Copernicus_DSM_COG_10_N51_00_E002_00_DEM.tif
+      sha256: f9187190ed5f1d8e69decf4c576afc6b5458807543da03d914920d24612afea5
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_E003_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E003_00_DEM/Copernicus_DSM_COG_10_N51_00_E003_00_DEM.tif
+      sha256: 69c5cdedec45ae2ac7c2f13f4f12e3a9f2a0f604899f66fc89da44b910274fb9
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N51_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E004_00_DEM/Copernicus_DSM_COG_10_N51_00_E004_00_DEM.tif
+      sha256: 69bbfc6613a8dc5a85eae139f1476ec2507228d38d7ca718c61a1de3d129cbd8
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_W011_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W011_00_DEM/Copernicus_DSM_COG_10_N52_00_W011_00_DEM.tif
+      sha256: 7437dfedda4c3d1cfa39f628316daba2449bff69781fe2fe3cdf122ee209e3ec
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_W010_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W010_00_DEM/Copernicus_DSM_COG_10_N52_00_W010_00_DEM.tif
+      sha256: 6c353a7c94a7b73f827265367844c536a786e015e5c78be4cc407c78a44f7a66
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_W009_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W009_00_DEM/Copernicus_DSM_COG_10_N52_00_W009_00_DEM.tif
+      sha256: 361d5e4b7fcb054f4c9f56219baf426426914c5332003658187bf43d937118f5
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_W008_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W008_00_DEM/Copernicus_DSM_COG_10_N52_00_W008_00_DEM.tif
+      sha256: 7bd9b6b10db623267affe215e36450f9b990a282963d4eddc615e90787e3df45
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_W007_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W007_00_DEM/Copernicus_DSM_COG_10_N52_00_W007_00_DEM.tif
+      sha256: f585b333397dff509a3500775088661abad540de5946268b25e97fce30f5f39a
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_W006_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W006_00_DEM/Copernicus_DSM_COG_10_N52_00_W006_00_DEM.tif
+      sha256: 9e8b59f40abe6c3a63cde7f73b8cf99260a36e76069b0713a58b0add760157a7
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N52_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E004_00_DEM/Copernicus_DSM_COG_10_N52_00_E004_00_DEM.tif
+      sha256: edb307664fd717ca1805e77e8e16ad3267f1992f2614b2d0127193dfdf6851f1
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N53_00_W011_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N53_00_W011_00_DEM/Copernicus_DSM_COG_10_N53_00_W011_00_DEM.tif
+      sha256: 2481758da16e8350f360fbaa1b9903d3a4f691668e03d51ed747a5f083ff690b
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N53_00_W010_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N53_00_W010_00_DEM/Copernicus_DSM_COG_10_N53_00_W010_00_DEM.tif
+      sha256: 3ba7c26348e9cc4fe20226594eb1c41969c71157e94f9d14eae5499821f76062
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N53_00_W009_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N53_00_W009_00_DEM/Copernicus_DSM_COG_10_N53_00_W009_00_DEM.tif
+      sha256: aeda6274de98d860110b8d83499bf11fac9ab65924ac4fc17be1ba581f39ea59
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N53_00_W008_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N53_00_W008_00_DEM/Copernicus_DSM_COG_10_N53_00_W008_00_DEM.tif
+      sha256: f093cf63ad78109945c2ff1e5b4bdda83d401178a2389587bb00ce462c2ea5d9
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N53_00_W007_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N53_00_W007_00_DEM/Copernicus_DSM_COG_10_N53_00_W007_00_DEM.tif
+      sha256: 01e5d24fc82315198ffda3a0317633616038c7e4c253cfbb96504313a1d00d5f
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N53_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N53_00_E004_00_DEM/Copernicus_DSM_COG_10_N53_00_E004_00_DEM.tif
+      sha256: 042996281e426ef7738428a88134e5eb0dfc6f85783a7b2e9aecfd20c1266669
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W011_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W011_00_DEM/Copernicus_DSM_COG_10_N54_00_W011_00_DEM.tif
+      sha256: 8e24aba438ff5bfd28a01cb706c6385668d68b222378c772ff0bb3d128981715
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W010_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W010_00_DEM/Copernicus_DSM_COG_10_N54_00_W010_00_DEM.tif
+      sha256: 9c418d115271b039d19a31ad21c4a6145b31c0ac06812abf893e661952090076
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W009_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W009_00_DEM/Copernicus_DSM_COG_10_N54_00_W009_00_DEM.tif
+      sha256: 11d8368b4bf9fc181fffea90442e73bd02c7c42594f195dc14023af470e9860e
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W008_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W008_00_DEM/Copernicus_DSM_COG_10_N54_00_W008_00_DEM.tif
+      sha256: b7a72c2a0fed514cf3950e123a2a4fc2c9dea8351dd738892c152c698edabb25
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W007_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W007_00_DEM/Copernicus_DSM_COG_10_N54_00_W007_00_DEM.tif
+      sha256: 69a7d858eb7b202342525ef2eb5d3334f864c619e15ab29ec50fe8609f892b00
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W006_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W006_00_DEM/Copernicus_DSM_COG_10_N54_00_W006_00_DEM.tif
+      sha256: 0ebe81b077dfb4d75e36be00e28803b62f503737c47719325771924832760815
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N54_00_W005_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W005_00_DEM/Copernicus_DSM_COG_10_N54_00_W005_00_DEM.tif
+      sha256: f9d17858018759b773bb330e4f976c6fe1cce74c7eba0747d6ac166c6d91ef47
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N55_00_W009_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N55_00_W009_00_DEM/Copernicus_DSM_COG_10_N55_00_W009_00_DEM.tif
+      sha256: 02643a6495c32405383bf6ee6ea41e332a6412ed82db319a8a405e39bc1fe496
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N55_00_W008_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N55_00_W008_00_DEM/Copernicus_DSM_COG_10_N55_00_W008_00_DEM.tif
+      sha256: cd1cf6cc137cb1ba23f8bc3a2ce9d209714e08d358ce2f1dc876fde0794e9077
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N55_00_W007_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N55_00_W007_00_DEM/Copernicus_DSM_COG_10_N55_00_W007_00_DEM.tif
+      sha256: b24f48247f7139bb210e681b93c1f370e10504be738b2964eb4f484c1197a74c
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N55_00_W006_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N55_00_W006_00_DEM/Copernicus_DSM_COG_10_N55_00_W006_00_DEM.tif
+      sha256: 3cb340d537ba61d565d6e7b7068a009b1f25768d1e61c2a3feb7d3ad3bcd57b3
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N58_00_E005_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N58_00_E005_00_DEM/Copernicus_DSM_COG_10_N58_00_E005_00_DEM.tif
+      sha256: 0a5d10d0ab269796a45d2386f0f1096aabdaf75936cfda192dd60b7e6690eed5
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N59_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N59_00_E004_00_DEM/Copernicus_DSM_COG_10_N59_00_E004_00_DEM.tif
+      sha256: 407fd8465c64250c3d5013bb839f2725d3e68dd86d414a2d958ad0fd6a6d1b7b
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N59_00_E005_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N59_00_E005_00_DEM/Copernicus_DSM_COG_10_N59_00_E005_00_DEM.tif
+      sha256: 020c6dbefe2297153d494017e0c8f40498ae727526de9b37410982db7553f97d
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N59_00_E006_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N59_00_E006_00_DEM/Copernicus_DSM_COG_10_N59_00_E006_00_DEM.tif
+      sha256: aba22050a78c81b2f7540663fd52d6b9c4f50c27b8930e7cab1b38139848e35b
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N60_00_E004_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N60_00_E004_00_DEM/Copernicus_DSM_COG_10_N60_00_E004_00_DEM.tif
+      sha256: f7dc0d555e73de173a2b4b84a3ca26971e6fc4280f77d415cd6352cb00bef040
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N60_00_E005_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N60_00_E005_00_DEM/Copernicus_DSM_COG_10_N60_00_E005_00_DEM.tif
+      sha256: 8ba3cb657bbad6cc9ce460599d4949cf5e355ca2339a5495a74604e486603a4d
+    - path: copernicus_glo30/Copernicus_DSM_COG_10_N60_00_E006_00_DEM.tif
+      url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N60_00_E006_00_DEM/Copernicus_DSM_COG_10_N60_00_E006_00_DEM.tif
+      sha256: 8a51a4d211336e0d474c1eef969647256fe67a436779f8f48e1bb6e683b4326e
+  bgs625k:
+    title: BGS Geology 625k bedrock and superficial
+    version: 625k bedrock v5.17, superficial v1.10 (as served by ogcapi.bgs.ac.uk)
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3
+      url: https://www.bgs.ac.uk/bgs-intellectual-property-rights/open-government-licence/
+      attribution: Contains British Geological Survey materials (c) UKRI 2026
+      verified: verified 2026-12-12 from bgs.ac.uk/datasets/bgs-geology-625k-digmapgb
+    notes: GeoJSON in CRS84 via OGC API Features. Onshore GB only; no Ireland, no Northern Ireland.
+    files:
+    - path: bgs/bedrock625k.geojson
+      url: https://ogcapi.bgs.ac.uk/collections/bgsgeology625kbedrock/items
+      sha256: 554364bac64cdd407c4e20ae62d3c55b3aac707f3e8443b24d5e04ea5d9ad72c
+    - path: bgs/superficial625k.geojson
+      url: https://ogcapi.bgs.ac.uk/collections/bgsgeology625ksuperficial/items
+      sha256: 37cec7341753302d1945053adc7fed23c2a8ce0a70f19b227fbce244e278a97c
+  bgs_sdtm:
+    title: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB
+    version: Open V2, H3 hexagon summary (ODM_MEAN, ODM_MAX, COVER_PCT, BORE_COUNT)
+    licence:
+      class: nc
+      name: BGS Non-Commercial Use Licence v1.0
+      url: https://www.bgs.ac.uk/datasets/superficial-deposit-thickness-model/
+      attribution: Contains British Geological Survey materials © UKRI 2026 (SDTM Open V2; user guide BGS OR/26/020)
+      verified: '2026-12-12: licence as stated by the BGS download page'
+    notes: Manual download.
+    files:
+    - path: bgs_sdtm/BGS_SDTM_GB_Open_V2_colour_lookup.zip
+      url: https://www.bgs.ac.uk/datasets/superficial-deposit-thickness-model/
+      sha256: ba95e0d96f149200ef13174f8c89e373470307adb7d6cdde7ce55c18434e2830
+  hadukgrid:
+    title: HadUK-Grid v1.3.0.ceda 1 km monthly 30-year climatology 1981-2010
+    version: v1.3.0.ceda, v20240514, mon-30y 198101-201012
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3
+      url: http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+      attribution: Met Office; Hollis, D. et al. (2019) HadUK-Grid - A new UK dataset of gridded climate observations.
+        Geosci. Data J. 6, 151-159. Contains public sector information licensed under the Open Government Licence
+        v3.0
+      verified: verified 2026-12-12 from the CEDA catalogue API (registered access, OGL v3 licenceURL)
+    notes: OSGB 1 km, UK land only. The download needs a CEDA account, so wold reads local copies and never fetches
+      it.
+    doi: CEDA catalogue 789b3065d74a4c948ab05d33556c86d0 (v1.3.0.ceda files)
+    files:
+    - path: hadukgrid/tas_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/tas/mon-30y/v20240514/tas_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: 5234b951daf825c2228347f90cb1c9b9bad069b3927b771084704e39af767956
+    - path: hadukgrid/rainfall_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/rainfall/mon-30y/v20240514/rainfall_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: e7b5b27df1922cc3d8c967b46a625af7fcdd43474c5cb956d25a2c6cf00536eb
+  chelsa_v21:
+    title: CHELSA v2.1 monthly climatologies 1981-2010 (tas, pr)
+    version: V.2.1, 1981-2010
+    licence:
+      class: open
+      name: CC0 1.0
+      url: https://creativecommons.org/publicdomain/zero/1.0/
+      attribution: Karger, D.N. et al. (2017) Climatologies at high resolution for the earth's land surface areas.
+        Sci. Data 4, 170122; Karger, D.N. et al. (2021) CHELSA V2.1, EnviDat doi:10.16904/envidat.228
+      verified: verified 2026-12-12 from the EnviDat API record chelsa-climatologies
+    notes: 'uint16: temperature 0.1 K, pr 0.1 kg m-2 month-1. Values also over the sea. sha256 values are for a
+      crop of the British domain.'
+    doi: 10.16904/envidat.228
+    files:
+    - path: chelsa_v21/pr_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_01_1981-2010_V.2.1.tif
+      sha256: d362e1bf676697ddef8d2cf3f0486b9977f6d4090eeb4e5025aae208dcf41fab
+    - path: chelsa_v21/pr_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_02_1981-2010_V.2.1.tif
+      sha256: 0d51f55c188e2983f1704259bf8957f8c5997bc619267885a5516779051fc029
+    - path: chelsa_v21/pr_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_03_1981-2010_V.2.1.tif
+      sha256: edb5dcd8b6307185638499606f6c4545ef7f80ad4079248523316edb8596c58d
+    - path: chelsa_v21/pr_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_04_1981-2010_V.2.1.tif
+      sha256: 7ed8adb1071620f3fb254121c5a2a8729605d73bd16a2d66509d916c6622c328
+    - path: chelsa_v21/pr_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_05_1981-2010_V.2.1.tif
+      sha256: ddea09eebe821e00d28763fdec99d4911f717da3ca92486040ec51b27c0c01f8
+    - path: chelsa_v21/pr_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_06_1981-2010_V.2.1.tif
+      sha256: f11c235eb06c5dd098d91969273a67d7785962c08a421f75ba27d6522188616a
+    - path: chelsa_v21/pr_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_07_1981-2010_V.2.1.tif
+      sha256: e1d14079ad07ae1ac873e50b7f63535d4b213849953eff4c990a24b173c1e786
+    - path: chelsa_v21/pr_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_08_1981-2010_V.2.1.tif
+      sha256: 8db20c6d6cce241f8c30e86bcf4fb9e841c1bd18ea5e2ca30de363a07bef4b4a
+    - path: chelsa_v21/pr_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_09_1981-2010_V.2.1.tif
+      sha256: b7a56d5eb3e8044455f6c4a8849759ddad476c8f449f0803f63e2e0c65415c43
+    - path: chelsa_v21/pr_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_10_1981-2010_V.2.1.tif
+      sha256: a1f544c7e35b7e286b2fada5a4900f9b4e763f9db6abc42a89ec75322b5964e0
+    - path: chelsa_v21/pr_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_11_1981-2010_V.2.1.tif
+      sha256: 5fdd927c674757d8349a82c0533174fe55dfe597fc8bbdc57ff8d5a4725856d8
+    - path: chelsa_v21/pr_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_12_1981-2010_V.2.1.tif
+      sha256: 3960ee49b403879de181fe6c195d5382d04feb343ff4fa75a2be24efdc668107
+    - path: chelsa_v21/tas_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_01_1981-2010_V.2.1.tif
+      sha256: e6e6d11c3cf33f8c27866ff36e8692e5701e9863b3d7ce1f3f95d7d4eb09a918
+    - path: chelsa_v21/tas_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_02_1981-2010_V.2.1.tif
+      sha256: 9317c1c6984e0bc02acabb9a9a0cbb4b54b342922273a8dc08ce5e283eb94e66
+    - path: chelsa_v21/tas_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_03_1981-2010_V.2.1.tif
+      sha256: c1c0aee7481a2d8a49e57580001463d8d3db2b9fc78ffc0aea6cd94e61cec4f0
+    - path: chelsa_v21/tas_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_04_1981-2010_V.2.1.tif
+      sha256: 18fd13b7a09d53a74694fe14830429d97b517878b5cd916ebe8e182c8a660d78
+    - path: chelsa_v21/tas_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_05_1981-2010_V.2.1.tif
+      sha256: 9932b3559882ff259d1c88a6df6327323b420ac86bd8931dae6fcfca4900e458
+    - path: chelsa_v21/tas_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_06_1981-2010_V.2.1.tif
+      sha256: 5791374ca3ae7546e61fa1a9fe3ce7c0022e189005cd2657a303da82e60d3fd5
+    - path: chelsa_v21/tas_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_07_1981-2010_V.2.1.tif
+      sha256: a011f7624f1bce1c3a8ee35b84e25688686f50907e89344b1ac4a6060f4a4824
+    - path: chelsa_v21/tas_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_08_1981-2010_V.2.1.tif
+      sha256: 4e3edd5b87a4c53b45bdc2521c8587e92499577e7d5786640615e2b1ed75644e
+    - path: chelsa_v21/tas_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_09_1981-2010_V.2.1.tif
+      sha256: c917791aadbc68442d49f8649d022cc306f5b0bb248cbc840bcf3157d2ec447c
+    - path: chelsa_v21/tas_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_10_1981-2010_V.2.1.tif
+      sha256: 1f65e38d00b7221eebe31673b77a3a22b25489009a4bd5bf0233a2c40c3b1a24
+    - path: chelsa_v21/tas_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_11_1981-2010_V.2.1.tif
+      sha256: c004b471c8b7f919ec67f7c10d78b9204f13dc1be74c29f2600cd66ec7dc83a5
+    - path: chelsa_v21/tas_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_12_1981-2010_V.2.1.tif
+      sha256: 3f29cacdc7888de5dd8d8a7e405d607fb7cf942c1d98febef2b225f262b284ed
+  chelsa_trace21k:
+    title: CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM
+    version: V1.0, time id -117 (nearest century to 11700 BP)
+    licence:
+      class: share-alike
+      name: CC BY-SA 4.0
+      url: https://creativecommons.org/licenses/by-sa/4.0/
+      attribution: Karger, D.N. et al. (2023) CHELSA-TraCE21k. Clim. Past 19, 439-456; EnviDat doi:10.16904/envidat.211
+      verified: verified 2026-12-12 from the EnviDat record 'chelsa_trace'
+    notes: 11.7 ka slice, cropped to the British domain. tas = (tasmin + tasmax) / 2.
+    doi: 10.16904/envidat.211
+    files:
+    - path: chelsa_trace21k/t-117/pr_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_1_-117_V1.0.tif
+      sha256: 8e5bb40b4b3dd80b1f2d52776577e9054b52b1a20824f33c2bec8b7fd9f13220
+    - path: chelsa_trace21k/t-117/pr_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_2_-117_V1.0.tif
+      sha256: d0520cbc7662b00629848154ad7eb75a9e669025daf4d53b15abea05545e4fe5
+    - path: chelsa_trace21k/t-117/pr_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_3_-117_V1.0.tif
+      sha256: 139d8c7b61e2fa2efb88a3fdbf9427cb9b02b96427618a8726107c5cdcc5cafa
+    - path: chelsa_trace21k/t-117/pr_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_4_-117_V1.0.tif
+      sha256: 19a83c39d0ffd70c325af5bba3c204e9d4423840aa7de7daac84e2953c1eef70
+    - path: chelsa_trace21k/t-117/pr_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_5_-117_V1.0.tif
+      sha256: a7713aceaaee3da042ceda3502714a1ad5d30706db133a2f9362f20e4a09fc57
+    - path: chelsa_trace21k/t-117/pr_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_6_-117_V1.0.tif
+      sha256: 9407e71cd38f60253032ebc7d7a2eb98b303495abf0b8bd76725a4860ed5acba
+    - path: chelsa_trace21k/t-117/pr_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_7_-117_V1.0.tif
+      sha256: 03741c45da3a42f9f2d4672ef7264717ea1e4899ff48d442396da59893b6ad1c
+    - path: chelsa_trace21k/t-117/pr_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_8_-117_V1.0.tif
+      sha256: b668b4ed0b08604be412b47e719354529b1c8706f6c23037f89a8e91c2e8f944
+    - path: chelsa_trace21k/t-117/pr_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_9_-117_V1.0.tif
+      sha256: 16b084bf92ae754276a6d30a8be228bdf32fec6ddd98c517dce065a721877558
+    - path: chelsa_trace21k/t-117/pr_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_10_-117_V1.0.tif
+      sha256: 9ae38cffeb254a4179f98cdbf5d908e8b8810bd5946a625bc8bc3671239545af
+    - path: chelsa_trace21k/t-117/pr_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_11_-117_V1.0.tif
+      sha256: e82208dc7ba1ee1d9073a44e3914a52fab6678f3ee4a0962843c8d4a6c66d73a
+    - path: chelsa_trace21k/t-117/pr_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_12_-117_V1.0.tif
+      sha256: 0986248710f4b323c7ae506a42aa0280446b9ce9fafaadbdc663a835a32e9d48
+    - path: chelsa_trace21k/t-117/tasmax_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_1_-117_V1.0.tif
+      sha256: 84f2ab7cd9daa6f15a767ae8d0849ad5751f6b84b00f0be4b8bf875331505f69
+    - path: chelsa_trace21k/t-117/tasmax_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_2_-117_V1.0.tif
+      sha256: 3fea15b2fccfde3bd2442629b0aa6d1f13752d28679e15ee6f2f1a71c0dad14b
+    - path: chelsa_trace21k/t-117/tasmax_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_3_-117_V1.0.tif
+      sha256: 4854e5ba623643146766ffc4d76bfb9f41a4d2d0879f3cca314b9f407854cb6e
+    - path: chelsa_trace21k/t-117/tasmax_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_4_-117_V1.0.tif
+      sha256: a523ff1f6300f83f10dcee163e80d5b67562d6551726e3c6a02dafa349d9b669
+    - path: chelsa_trace21k/t-117/tasmax_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_5_-117_V1.0.tif
+      sha256: e6d51609e65b70a543ea065a29088013170cd2cdbb7d16cfea2fa300e1232c30
+    - path: chelsa_trace21k/t-117/tasmax_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_6_-117_V1.0.tif
+      sha256: d3358d2da8af6cc3b5a352a320717d9186c8f26d0030827d3aec291158547928
+    - path: chelsa_trace21k/t-117/tasmax_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_7_-117_V1.0.tif
+      sha256: ebce8b627b41fb86c5362aac96e43f6aa95e575a4fb14c1265a7e4b9ffd801e2
+    - path: chelsa_trace21k/t-117/tasmax_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_8_-117_V1.0.tif
+      sha256: 685a41150efe4bda8aecf026e9c2674d4b4c5e52cdb74c6518a8e4f6ad76daa5
+    - path: chelsa_trace21k/t-117/tasmax_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_9_-117_V1.0.tif
+      sha256: 3ffab648c010b9b7d8e6f38cb382c0ae7bfb78d4f1d7a3043d0a50b9ffe20d98
+    - path: chelsa_trace21k/t-117/tasmax_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_10_-117_V1.0.tif
+      sha256: 23bcde784eefdca6e6228ca8a5248c067f070d1e8e9e9a34c575ab02670d4471
+    - path: chelsa_trace21k/t-117/tasmax_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_11_-117_V1.0.tif
+      sha256: 5ea13b4d6e87bc1eb55911b8c48664c52533f84a3a62b3cda6b8f1acb897ddc0
+    - path: chelsa_trace21k/t-117/tasmax_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_12_-117_V1.0.tif
+      sha256: 73a1a9bd560c51d9c2cc828024dfbfc5b29b12eebd6c1e26186225da4e5b529f
+    - path: chelsa_trace21k/t-117/tasmin_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_1_-117_V1.0.tif
+      sha256: a44149104d9dd87c5ed2b0c1e72f66439afea5b4df98cdb174f87f2de6edd7e3
+    - path: chelsa_trace21k/t-117/tasmin_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_2_-117_V1.0.tif
+      sha256: ae7c80644bb53e2ccb7144c6a2e3bad426f1b1e6e0ac9e43c4d1422c61ad5a60
+    - path: chelsa_trace21k/t-117/tasmin_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_3_-117_V1.0.tif
+      sha256: b40a2e780447d4fb57c30127f98cd89a2007609d072ed52cfb1356d6d834e536
+    - path: chelsa_trace21k/t-117/tasmin_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_4_-117_V1.0.tif
+      sha256: aa6d8aca44adb012eb555aab0bd64efc685c1a78d5eb7e89072f5519a788b2dc
+    - path: chelsa_trace21k/t-117/tasmin_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_5_-117_V1.0.tif
+      sha256: 4ae2e5491dcacf195beb17f355977af474a6dc4183645af88e1a416fa1ef8842
+    - path: chelsa_trace21k/t-117/tasmin_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_6_-117_V1.0.tif
+      sha256: b69364c011848c614b0288001bb39b0b2cfc2096705a23a4f7c1effe4054de04
+    - path: chelsa_trace21k/t-117/tasmin_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_7_-117_V1.0.tif
+      sha256: 2aa313767f590274d71bbe93391342c4c0b8ab03441085ffd79381cd82ba001b
+    - path: chelsa_trace21k/t-117/tasmin_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_8_-117_V1.0.tif
+      sha256: 13cb704c348e280c0bf4ebf960aaf99d02a373b7167cd92cd83f177ce7400c19
+    - path: chelsa_trace21k/t-117/tasmin_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_9_-117_V1.0.tif
+      sha256: 9b90c6001337c994740b8f42f1fa54edf3ab8745a416133a229542ce2cbc9078
+    - path: chelsa_trace21k/t-117/tasmin_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_10_-117_V1.0.tif
+      sha256: cecad5b054bc030eac80497cc91f618aadfefb263c4cdd0bad344990a7f571a2
+    - path: chelsa_trace21k/t-117/tasmin_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_11_-117_V1.0.tif
+      sha256: 74322e41eff0b211cf4c529e1581b2233412d159ecae46adfa845ae7e7c91f0f
+    - path: chelsa_trace21k/t-117/tasmin_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_12_-117_V1.0.tif
+      sha256: e9bf96459bedbaccbf72ad06d796163e3ed95bf702099ecbb13467ee34cbd902
+  soilgrids2017_depth:
+    title: SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM)
+    version: '2017-03-10'
+    licence:
+      class: share-alike
+      name: ODbL 1.0
+      url: https://opendatacommons.org/licenses/odbl/1-0/
+      attribution: 'Hengl, T. et al. (2017) SoilGrids250m, PLoS ONE 12(2): e0169748; Shangguan, W. et al. (2017).
+        ISRIC - World Soil Information'
+      verified: '2026-12-21: search result for the ISRIC metadata record f36117ea-9be5-4afd-bb7d-7a3e77bf392a gives
+        ODbL 1.0; the record itself was not opened. Not the CC BY 4.0 of SoilGrids 2.0'
+    notes: cm, EPSG:4326. sha256 is for a crop of the British domain.
+    files:
+    - path: soilgrids/bdticm.tif
+      url: https://files.isric.org/soilgrids/former/2017-03-10/data/BDTICM_M_250m_ll.tif
+      sha256: b222c03aac6a16501ce8cafd10a91bbc076c7b1d9c372a407103b3f7e8e6dc25
+  os_vmd:
+    title: 'OS VectorMap District: surface water and tidal water areas'
+    version: VectorMap District GB shapefile
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.ordnancesurvey.co.uk/products/os-vectormap-district
+      attribution: Contains OS data © Crown copyright and database right 2026
+      verified: '2026-12-12: OS OpenData, OGL v3'
+    notes: Present-day water, reservoirs and canals included.
+    files:
+    - path: os_vmd/vmdvec_gb_esri_shape.zip
+      url: https://api.os.uk/downloads/v1/products/VectorMapDistrict/downloads?area=GB&format=ESRI%C2%AE+Shapefile&redirect
+      sha256: 71d5f17e6d16cbf903af1cb74d5f38762dffd93eb17ccece0f629d2bf1d84029
+  hydrolakes:
+    title: HydroLAKES v1.0 lake polygons (10 ha and larger)
+    version: v1.0
+    licence:
+      class: open-attrib
+      name: CC BY 4.0
+      url: https://www.hydrosheds.org/products/hydrolakes
+      attribution: Messager, M.L. et al. (2016) Estimating the volume and age of water stored in global lakes using
+        a geo-statistical approach. Nat. Commun. 7, 13603
+      verified: 'unverified: landsim records the licence page as stating CC BY 4.0'
+    notes: Global. Reservoirs included.
+    files:
+    - path: hydrolakes/HydroLAKES_polys_v10_shp.zip
+      url: https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip
+      sha256: 9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9
+  ea_lidar:
+    title: Environment Agency LIDAR Composite DTM 2022, 1 m, averaged to 10 m
+    version: 2022 composite, read from the source.coop COG mirror rebalance-earth/ea-dem
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+      attribution: © Environment Agency copyright and/or database right 2022. All rights reserved.
+      verified: '2026-12-21: the mirror''s README states OGL for the EA original and for the conversion'
+    notes: Bare earth, England only. Read at the 4 m overview, then averaged to 10 m.
+    files: []
