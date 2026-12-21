@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import habitat, licence, split, store
+from . import card, habitat, licence, split, store
 from .grid import Grid, block_mean, blocks
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, hargreaves, thornthwaite
@@ -332,6 +332,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     root.mkdir(parents=True, exist_ok=True)
 
     raw.reach = grid
+    raw.used.clear()
     wins = list(_windows(grid, block))
     parts = [ground_block(raw, g, plan, water) for *_, g in wins]
     names = [k for k in (*STATIC, *CLIMATE_FIELDS) if k in parts[0][0]]
@@ -347,7 +348,9 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     def declare(name, group, units, note, valid, sources, **extra):
         cover = float(valid[land].mean()) if land.any() else 0.0
         fields[name] = {"group": group, "units": units, "status": "present" if cover == 1 else "partial" if cover else "missing",
-                        "land_coverage": round(cover, 6), "sources": sources, "note": note, **extra}
+                        "land_coverage": round(cover, 6), "land_cells_missing": int((land & ~valid).sum()),
+                        "blocks_with_gaps": [f"{r:04d}_{c:04d}" for r, c, rs, cs, _ in wins if (land & ~valid)[rs, cs].any()],
+                        "sources": sources, "note": note, **extra}
         used_by[name] = sorted(sources)
         if name in ("open_water_fraction", *HABITAT):
             used_by[name] = sorted({*sources, *also})
@@ -400,6 +403,8 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
             written.append(store.write_block(root, group, r, c, g, layers))
 
     ids = {s for v in used_by.values() for s in v}
+    if unlisted := {s for s, files in raw.used.items() if files} - ids:
+        raise RuntimeError(f"files of {sorted(unlisted)} were read but no field names them, so LICENCE.md would be wrong")
     used = {s: raw.registry[s] for s in sorted(ids)}
     lic = {s: v["licence"] for s, v in used.items()}
     licence.check(lic, profile)
@@ -415,4 +420,5 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     }
     (root / "LICENCE.md").write_text(licence.report(used, used_by, profile))
     (root / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
+    card.write(root)
     return manifest | {"seconds": round(time.perf_counter() - t0, 2)}

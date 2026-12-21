@@ -209,6 +209,19 @@ sources:
         2026
       verified: '2026-12-21: licence text read. Adapting and distributing are allowed; ''any onward licensing of
         the Information ... is for Non-Commercial purposes only'''
+      terms:
+      - Non-commercial use only. Commercial purposes include any service or product that contains the material or
+        anything derived from it and earns money, even below cost.
+      - You must "ensure that any onward licensing of the Information – for example when combined with other information
+        – is for Non-Commercial purposes only".
+      - Without permission from BGS you must not "Share, sell, distribute or make available any model developed
+        with the Information utilising any AI or ML techniques".
+      - Without permission from BGS you must not "Use the Information to train, fine-tune, pre-train or otherwise
+        develop an artificial-intelligence or machine-learning model [...] that will be accessible to any third
+        party".
+      - Without permission from BGS you must not make it available to a third party "by submitting it to a hosted
+        AI service, in circumstances where that third party is permitted to retain it for, or use it in, training
+        or developing its models".
     notes: Manual download.
     files:
     - path: bgs_sdtm/BGS_SDTM_GB_Open_V2_colour_lookup.zip

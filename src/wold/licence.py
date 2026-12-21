@@ -37,14 +37,19 @@ def check(sources: dict[str, dict], profile: str) -> None:
 
 
 def output_licence(sources: dict[str, dict]) -> dict:
-    """The most restrictive terms among the sources used. Call `check` first."""
+    """The most restrictive terms among the sources used, and every restriction a source's own licence
+    adds (its `terms`). Call `check` first."""
+    return _name(sources) | {"restrictions": [f"{s}: {t}" for s in sorted(sources) for t in sources[s].get("terms", [])]}
+
+
+def _name(sources: dict[str, dict]) -> dict:
     by = {c: sorted(s for s, v in sources.items() if v["class"] == c) for c in CLASSES}
     if by[RESTRICTED]:
         return {"name": "none: local use only", "redistribute": False, "because": by[RESTRICTED]}
     if by[NC]:
         terms = "; ".join(sorted({sources[s]["name"] for s in by[NC]}))
-        return {"name": f"non-commercial, under the terms of: {terms}", "redistribute": False,
-                "because": by[NC]}
+        return {"name": f"non-commercial, under the terms of: {terms}. This is not CC BY-NC",
+                "redistribute": "non-commercial only", "because": by[NC]}
     if by[SHARE_ALIKE]:
         return {"name": sources[by[SHARE_ALIKE][0]]["name"], "redistribute": True, "because": by[SHARE_ALIKE]}
     if by[ATTRIB]:
@@ -61,7 +66,9 @@ def report(sources: dict[str, dict], fields: dict[str, list[str]], profile: str)
         f"Build profile: `{profile}`.", "",
         f"**This output must carry: {out['name']}**"
         + (f" (because of {', '.join(out['because'])})." if out["because"] else "."),
-        "" if out["redistribute"] else "\nDo not redistribute without checking each source's terms.",
+        "" if out["redistribute"] else "\nDo not redistribute.",
+        *(["", "## Terms that travel with this output", "", "They apply to every copy and to anything derived from it.", "",
+           *[f"- {t}" for t in out["restrictions"]]] if out["restrictions"] else []),
         "", "| Source | Licence | Class | Fields | Licence checked |", "|---|---|---|---|---|",
     ]
     for s in sorted(sources):
