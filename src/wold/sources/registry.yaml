@@ -448,7 +448,7 @@ sources:
       url: https://opendatacommons.org/licenses/odbl/1-0/
       attribution: 'Hengl, T. et al. (2017) SoilGrids250m, PLoS ONE 12(2): e0169748; Shangguan, W. et al. (2017).
         ISRIC - World Soil Information'
-      verified: '2026-12-21: resourceConstraints of ISRIC metadata record f36117ea-9be5-4afd-bb7d-7a3e77bf392a (ODbL v1.0). SoilGrids 2.0 is CC BY 4.0; this older layer is not'
+      verified: '2026-12-21: resourceConstraints of ISRIC metadata record f36117ea-9be5-4afd-bb7d-7a3e77bf392a name ODbL v1.0 but link to the DbCL 1.0 page. SoilGrids 2.0 is CC BY 4.0; this older layer is not'
     notes: cm, EPSG:4326. sha256 is for a crop of the British domain.
     files:
     - path: soilgrids/bdticm.tif
