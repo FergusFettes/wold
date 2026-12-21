@@ -1,0 +1,119 @@
+import socket
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pytest
+from conftest import BOX, height
+
+import wold
+from wold.cut import cut
+from wold.grid import Grid, utm_grid
+
+
+def same(a, b):
+    assert a.keys() == b.keys()
+    for k in a:
+        np.testing.assert_array_equal(a[k], b[k], err_msg=k)
+
+
+def crop(t, g):
+    r, c = round((t.grid.ymax - g.ymax) / g.res), round((g.xmin - t.grid.xmin) / g.res)
+    return {k: v[r:r + g.shape[0], c:c + g.shape[1]] for k, v in t.fields.items()}
+
+
+SUB = Grid(BOX.crs, 1000, BOX.xmin + 3000, BOX.ymin + 2000, BOX.xmin + 8000, BOX.ymin + 6000)
+
+
+def test_values_follow_the_sources(store):
+    root, m, _ = store
+    t = wold.fetch(BOX.bounds, "open", root)
+    ny, nx = BOX.shape
+    x = BOX.xmin + 25 + 50 * np.arange(nx * 20)
+    y = BOX.ymax - 25 - 50 * np.arange(ny * 20)
+    z = height(*np.meshgrid(x, y)).reshape(ny, 20, nx, 20).mean((1, 3))
+    np.testing.assert_allclose(t.fields["elevation"], z, atol=0.01)
+    assert (t.fields["land_fraction"][-1] == 0).all() and (t.fields["land_fraction"][0] == 1).all()
+    assert t.fields["bedrock_class"][0, 0] == 1 and t.fields["bedrock_class"][0, -1] == 3
+    assert t.fields["superficial_class"][0, 5] == 4 and t.fields["superficial_class"][0, 0] == 0
+    np.testing.assert_allclose(t.fields["pr"][0, -1], 90, atol=0.01)  # CHELSA
+    np.testing.assert_allclose(t.fields["pr"][0, 0], 84.2, atol=0.1)  # HadUK-Grid
+    assert 0 < m["fields"]["tas"]["sources"]["chelsa_v21"] < 0.5
+    west = t.fields["aspect"][5, 1]  # the western side falls east
+    assert 45 < west < 135
+
+
+def test_manifest_declares_blocks_and_missing(store):
+    root, m, _ = store
+    assert m["fields"]["depth_to_bedrock"]["status"] == "missing"
+    assert m["fields"]["soil_depth"]["confidence"] == "prior"
+    assert len(m["blocks"]) == len(list((root / "open").rglob("*.tif")))
+    wold.fetch(BOX.bounds, "open", root, verify=True)
+
+
+def test_fetch_equals_crop_and_reads_only_what_it_needs(store):
+    root, m, _ = store
+    whole, part = wold.fetch(BOX.bounds, "open", root), wold.fetch(SUB.bounds, "open", root)
+    same(part.fields, crop(whole, SUB))
+    assert len(set(part.blocks_read)) == len(part.blocks_read) < len(m["blocks"])
+
+
+def test_cut_of_a_part_equals_part_of_the_cut(store, raw, tmp_path):
+    root, _, _ = store
+    cut(SUB, "open", tmp_path, raw, block=3)
+    part = wold.fetch(SUB.bounds, "open", tmp_path)
+    whole = crop(wold.fetch(BOX.bounds, "open", root, groups=("static", "climate")), SUB)
+    same(part.fields, whole)
+
+
+def test_fetch_over_http(store):
+    root, *_ = store
+    # A separate process: GDAL holds the GIL while it waits, which would starve a server thread.
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "-d", str(root)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            with socket.socket() as s:
+                if s.connect_ex(("127.0.0.1", port)) == 0:
+                    break
+            time.sleep(0.05)
+        far = wold.fetch(SUB.bounds, "open", f"http://127.0.0.1:{port}")
+    finally:
+        srv.terminate()
+    same(far.fields, wold.fetch(SUB.bounds, "open", root).fields)
+
+
+def test_fetch_refuses_wrong_boxes_and_profiles(store):
+    root, *_ = store
+    with pytest.raises(ValueError, match="outside"):
+        wold.fetch((0, 0, 1000, 1000), "open", root)
+    with pytest.raises(ValueError, match="multiple"):
+        wold.fetch((BOX.xmin + 1, *BOX.bounds[1:]), "open", root)
+    with pytest.raises(FileNotFoundError):
+        wold.fetch(BOX.bounds, "noncommercial", root)
+
+
+def test_outside_britain_declares_what_is_missing(raw, tmp_path, davos_box):
+    # The fixture CHELSA stops short of the Alps, so the climate is missing too.
+    m = cut(davos_box, "open", tmp_path, raw, habitat_preset="mosaic")
+    gone = {k for k, v in m["fields"].items() if v["status"] == "missing"}
+    assert {"bedrock_class", "superficial_class", "base_status", "depth_to_bedrock", "base_status[class]"} <= gone
+    t = wold.fetch(davos_box.bounds, "open", tmp_path)
+    assert not gone & {k for k, v in t.fields.items() if np.isfinite(v).any()}
+    assert np.nanmin(t.fields["elevation"]) > 500
+
+
+def test_existing_store_is_kept_unless_told(store, raw):
+    root, *_ = store
+    with pytest.raises(FileExistsError):
+        cut(BOX, "open", root, raw)
+
+
+def test_lattice_matches_landsims_national_window():
+    g = Grid("EPSG:27700", 1000, 360_000, 255_000, 600_000, 530_000)
+    assert {k: g.lattice[k] for k in ("y0", "x0", "NY", "NX")} == {"y0": 710, "x0": 610, "NY": 1300, "NX": 1100}
+    assert utm_grid(9.6, 46.6, 10.2, 47.0, 1000).crs == "EPSG:32632"
