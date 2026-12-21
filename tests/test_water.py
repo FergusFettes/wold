@@ -95,6 +95,9 @@ def test_wetness_varies_by_cell_and_keeps_fixed_classes(store):
     w = wold.fetch(BOX.bounds, "open", root).fields["wetness[class]"]
     assert np.all(w[..., 0] == 1) and np.allclose(w[..., 1], 0.3)
     assert np.ptp(w[..., 5]) > 0.01
+    r = wold.fetch(BOX.bounds, "open", root).fields["wetness_rescaled[class]"]
+    np.testing.assert_allclose(r[..., 2:], w[..., 2:] * habitat.P["wetness_rescale"], rtol=1e-6)
+    np.testing.assert_array_equal(r[..., :2], w[..., :2])
 
 
 def test_evaporation_matches_the_worked_examples_in_fao56():

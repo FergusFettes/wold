@@ -19,6 +19,8 @@ PRIORS = {
     "soil_depth[class]": (("soil_max_m",), {}),
     "base_status[class]": ((), {"lookup values, 16 bedrock and 12 superficial classes": 28, "weight of cover against bedrock": 1}),
     "wetness[class]": (("wet_slope_floor", "river_carve_m"), {"transmissivity by geology": 4, "fixed values for water and riverbank": 2}),
+    "wetness_rescaled[class]": (("wet_slope_floor", "river_carve_m"),
+                                {"transmissivity by geology": 4, "class wetness values, which set its level": 8}),
 }
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 
@@ -46,7 +48,7 @@ FAULTS = [
     "Climate is one average year, 1981-2010. Terrain, coast and geology are today's.",
     "Water drains across the sea where OS Terrain 50 has sea tiles, so drained areas offshore mean nothing.",
     "Straight floodplain edges remain on drained flats, because the rule follows flow paths and those follow ditches.",
-    "The level of `wetness[class]` rests on assumed transmissivities. Use the class value unless you have checked it.",
+    "The level of `wetness[class]` rests on assumed transmissivities. `wetness_rescaled[class]` keeps the pattern at the level of the class values, which are assumed too.",
     "Wetness ignores drains.",
     "On bare chalk about half the channels still have no mapped water beside them on the Berkshire and Marlborough Downs.",
     "Soil depth and base status come from rules, not a soil survey.",

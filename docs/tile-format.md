@@ -59,6 +59,7 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `soil_depth[class]`, `base_status[class]` | m, 0-1 | classes | override the class bundle. A class absent from a cell carries the cell mean |
 
 | `wetness[class]` | 0-1 | classes | saturated share of the soil, below. Water and riverbank keep their class value |
+| `wetness_rescaled[class]` | 0-1 | classes | the same times 0.1967, so that Britain averages what the class values give (0.105). A class no longer averages its own value |
 
 **Wetness** is `min(R a / (T tan slope), 1)` (O'Loughlin 1986; Montgomery and Dietrich 1994): `R` the cell's
 runoff (below), `a` upslope area per metre of contour, `T` transmissivity from the geology. `T` is a **prior**, so trust
@@ -66,7 +67,7 @@ the pattern more than the level: doubling `T` takes the Humber window's mean fro
 pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores drains in both water modes.
 
 `flood_days`, `scour` and `treeless` are the same everywhere for a class, so they are only in `classes`. The
-`wetness` there is the fallback.
+`wetness` there is the default; the two fields above are options, both priors.
 
 **Runoff** sets wetness and channel width. It is yearly rain less yearly evaporation, and evaporation is
 `P / sqrt(1 + (P / PET)^2)` (Turc 1954; Pike 1964), which nears `pet` where rain is ample and rain where it is scarce.

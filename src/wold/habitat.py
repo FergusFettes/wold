@@ -21,6 +21,8 @@ PARAMS = {
     "channel_chalk_km2": (16.0, "measured: median area drained by natural OS Open Rivers heads on bare chalk "
                           "(17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1"),
     "wet_slope_floor": (0.001, "prior: gentlest slope that still drains"),
+    "wetness_rescale": (0.1967, "measured: class wetness over per-cell wetness, both averaged over the land of Britain "
+                        "(0.105 / 0.535, natural water). One number for every cut, so a cell does not depend on its box"),
     "wetness_pixel_m": (50.0, "chosen: a / tan(slope) depends on pixel size, so terrain is averaged to the nearest size that divides a cell"),
     "river_carve_m": (30.0, "prior: depth mapped rivers are cut into the terrain for routing only, so flats drain along them"),
     "transmissivity_unknown": (10.0, "prior: m2/day where there is no geology"),
@@ -42,7 +44,7 @@ PARAMS = {
 }
 P = {k: v[0] for k, v in PARAMS.items()}
 
-# The classes' own wetness is a fallback; per-cell wetness follows from `wetness()`.
+# The classes' own wetness is the default; per-cell wetness follows from `wetness()`.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
 CLASSES = [
     dict(name="water", wetness=1.0, treeless=True, flood_days=365.0, soil_depth=None, scour=0.0),
@@ -365,6 +367,7 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
     for k in (WATER, BANK):  # a bank stands above the channel whose drained area its pixels carry
         wet[..., k] = CLASSES[k]["wetness"]
     out["wetness"] = wet
+    out["wetness_rescaled"] = np.where(np.isin(np.arange(len(CLASSES)), (WATER, BANK)), wet, wet * P["wetness_rescale"])
     if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
     return out
