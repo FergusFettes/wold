@@ -12,13 +12,23 @@ import rasterio
 import xarray as xr
 from affine import Affine
 from pyproj import Transformer
-from shapely.geometry import box
+from shapely.geometry import LineString, box
 
 from wold.grid import Grid
 from wold.sources import Raw, load_registry
 
 X0, Y0, N = 400_000, 400_000, 20_000
 BOX = Grid("EPSG:27700", 1000, X0 + 4000, Y0 + 4000, X0 + 16_000, Y0 + 16_000)
+
+
+# What each made-up water body is, and so what natural water keeps.
+WATERS = {
+    "mere": box(X0 + 5200, Y0 + 12_100, X0 + 6100, Y0 + 12_900),
+    "reservoir": box(X0 + 8100, Y0 + 14_100, X0 + 8400, Y0 + 14_400),
+    "pit": box(X0 + 11_100, Y0 + 7100, X0 + 11_300, Y0 + 7300),
+    "canal": box(X0 + 12_010, Y0 + 9000, X0 + 12_030, Y0 + 11_000),
+    "river": box(X0 + 9900, Y0 + 9000, X0 + 10_100, Y0 + 10_000),
+}
 
 
 def height(x, y):
@@ -69,8 +79,21 @@ def raw_dir(tmp_path_factory):
     # Water: a lake, and a tidal strip on the southern edge
     bng = "EPSG:27700"
     shapes(d / "os_vmd/vmdvec_gb_esri_shape.zip", {
-        "data/SE/SE_SurfaceWater_Area": gpd.GeoDataFrame({"a": [1]}, geometry=[box(X0 + 5200, Y0 + 12_100, X0 + 6100, Y0 + 12_900)], crs=bng),
+        "data/SE/SE_SurfaceWater_Area": gpd.GeoDataFrame({"a": range(5)}, geometry=list(WATERS.values()), crs=bng),
+        "data/SE/SE_SurfaceWater_Line": gpd.GeoDataFrame({"a": [1]}, geometry=[LineString([(X0 + 7000, Y0 + 7000), (X0 + 7000, Y0 + 7900)])], crs=bng),
         "data/SE/SE_TidalWater": gpd.GeoDataFrame({"a": [1]}, geometry=[box(X0, Y0, X0 + N, Y0 + 5500)], crs=bng)})
+    links = gpd.GeoDataFrame(
+        {"form": ["inlandRiver", "canal"], "watercourse_name": ["River Made", None]}, crs=bng,
+        geometry=[LineString([(X0 + 10_000 + 60 * np.sin(k), Y0 + 19_900 - 200 * k) for k in range(70)]),
+                  LineString([(X0 + 12_020, Y0 + 9000), (X0 + 12_020, Y0 + 11_000)])])
+    (d / "os_open_rivers").mkdir()
+    links.to_file(d / "oprvrs_gb.gpkg", layer="watercourse_link", driver="GPKG")
+    with zipfile.ZipFile(d / "os_open_rivers/oprvrs_gpkg_gb.zip", "w") as z:
+        z.write(d / "oprvrs_gb.gpkg", "Data/oprvrs_gb.gpkg")
+    (d / "os_open_names").mkdir()
+    rows = [("Lower Mere", X0 + 5600, Y0 + 12_500), ("High Reservoir", X0 + 8250, Y0 + 14_250)]
+    with zipfile.ZipFile(d / "os_open_names/opname_csv_gb.zip", "w") as z:
+        z.writestr("Data/SE00.csv", "".join(f"id,uri,{n},,,,hydrography,Inland Water,{x},{y}\n" for n, x, y in rows))
     # Geology
     (d / "bgs").mkdir()
     west, east = box(X0, Y0, X0 + 10_000, Y0 + N), box(X0 + 10_000, Y0, X0 + N, Y0 + N)
@@ -84,7 +107,7 @@ def raw_dir(tmp_path_factory):
     x = X0 + 500 + 1000 * np.arange(20.0)
     y = Y0 + 500 + 1000 * np.arange(20.0)
     season = -np.cos(2 * np.pi * (np.arange(12) + 0.5) / 12)[:, None, None]
-    for name, a in (("tas", 9 + 6 * season + 0 * x), ("rainfall", 80 + 0 * season + y[:, None] / 1e5 + 0 * x)):
+    for name, a in (("tas", 9 + 6 * season + 0 * x), ("tasmin", 5 + 6 * season + 0 * x), ("tasmax", 13 + 6 * season + 0 * x), ("rainfall", 80 + 0 * season + y[:, None] / 1e5 + 0 * x)):
         a = np.broadcast_to(a, (12, 20, 20)).copy()
         a[:, :, 14:] = np.nan
         (d / "hadukgrid").mkdir(exist_ok=True)
@@ -98,6 +121,9 @@ def raw_dir(tmp_path_factory):
         p = np.full(k.shape, 900, "uint16")
         tif(d / f"chelsa_v21/tas_{m + 1:02d}.tif", k, t, "EPSG:4326")
         tif(d / f"chelsa_v21/pr_{m + 1:02d}.tif", p, t, "EPSG:4326")
+        tif(d / f"chelsa_v21/tasmin_{m + 1:02d}.tif", k - 40, t, "EPSG:4326")
+        tif(d / f"chelsa_v21/tasmax_{m + 1:02d}.tif", k + 40, t, "EPSG:4326")
+        tif(d / f"chelsa_v21/rsds_{m + 1:02d}.tif", np.full(k.shape, round((10 + 8 * s) * 1000), "uint16"), t, "EPSG:4326")
         for v in ("tasmin", "tasmax"):
             tif(d / f"chelsa_trace21k/t-117/{v}_{m + 1:02d}.tif", k - 80, t, "EPSG:4326")
         tif(d / f"chelsa_trace21k/t-117/pr_{m + 1:02d}.tif", p // 10, t, "EPSG:4326")
@@ -107,7 +133,7 @@ def raw_dir(tmp_path_factory):
     a[:, 60:] = 500 + 3 * np.arange(300)
     tif(d / "copernicus_glo30/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif", a, Affine(1 / 3600, 0, 9.8, 0, -1 / 3600, 46.9), "EPSG:4326")
     shapes(d / "hydrolakes/HydroLAKES_polys_v10_shp.zip", {"HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10": gpd.GeoDataFrame(
-        {"a": [1]}, geometry=[box(9.85, 46.85, 9.86, 46.86)], crs="EPSG:4326")})
+        {"Lake_type": [1]}, geometry=[box(9.85, 46.85, 9.86, 46.86)], crs="EPSG:4326")})
     return d
 
 

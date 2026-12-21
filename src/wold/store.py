@@ -16,7 +16,7 @@ from .grid import Grid
 from .sources import AGENT, sha256
 from .sources.rasters import GDAL_HTTP
 
-FORMAT = "wold-tiles/1"
+FORMAT = "wold-tiles/2"
 
 
 def is_remote(root) -> bool:

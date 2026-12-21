@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .cut import ADAPTERS, REGIONS, cut
+from .cut import ADAPTERS, FLOOD_RULES, REGIONS, WATER_MODES, cut
 from .grid import Grid, utm_grid
 from .habitat import PRESETS
 from .licence import PROFILES, LicenceError
@@ -23,6 +23,9 @@ def main(argv=None) -> None:
     c.add_argument("--use", action="append", default=[], metavar="VARIABLE=SOURCE[,SOURCE]",
                    help=f"override the sources of one of {', '.join(ADAPTERS)}")
     c.add_argument("--habitats", choices=PRESETS)
+    c.add_argument("--water", choices=WATER_MODES, default="present", help="natural leaves out canals, drains and reservoirs")
+    c.add_argument("--floodplain", choices=FLOOD_RULES, default="path",
+                   help="path: along flow paths (GFPLAIN); level: all joined ground below the nearest river's flood level")
     c.add_argument("--terrain", help="fine terrain for habitats, if not the elevation source")
     c.add_argument("--context", nargs=4, type=float, metavar=("XMIN", "YMIN", "XMAX", "YMAX"),
                    help="wider British box whose rivers flow into this one")
@@ -40,7 +43,7 @@ def main(argv=None) -> None:
         grid = utm_grid(*a.bbox, a.res) if a.crs == "lonlat" else Grid(a.crs, a.res, *a.bbox)
         use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
         m = cut(grid, a.profile, a.out, Raw.default(download=not a.no_download), a.region, use, a.habitats, a.terrain,
-                Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite)
+                Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite, a.water, a.floodplain)
     except (LicenceError, ValueError, FileExistsError) as e:
         sys.exit(f"wold: {e}")
     size = sum(b["bytes"] for b in m["blocks"])

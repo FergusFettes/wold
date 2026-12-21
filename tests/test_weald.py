@@ -1,6 +1,8 @@
 """A cut tile satisfies weald's ground contract through a small adapter. weald is a test-only
 dependency; the real reader belongs to weald."""
 
+import os
+
 import numpy as np
 import pytest
 from conftest import BOX
@@ -27,7 +29,7 @@ class TileGround:
 
     def forcing(self, years):
         f, n = self.f, len(self.classes)
-        pet = synthetic.pet_from_tas(f["tas"])
+        pet = f["pet"]
         d = synthetic.drivers_from_monthly(f["tas"], f["pr"], pet, synthetic.AWC_PER_M * f["soil_depth"])
         top, sub = water.two_layer(f["pr"][..., None, :], pet[..., None, :], f["soil_depth[class]"])
         bundle = {k: np.broadcast_to([getattr(c, k) for c in self.classes], (*self.grid.shape, n)) for k in ("flood_days", "scour")}
@@ -38,6 +40,17 @@ class TileGround:
 
     def accept(self, year, fields):
         pass
+
+
+@pytest.mark.parametrize("path", [p for p in os.environ.get("WOLD_REAL_TILES", "").split(":") if p] or [None])
+def test_real_tile_passes_check_ground(path):
+    if path is None:
+        pytest.skip("set WOLD_REAL_TILES to store directories")
+    m = wold.load_manifest(path)
+    g = TileGround(wold.fetch(m["grid"]["bounds"], m["profile"], path))
+    for water_owner in ("supplied", "tracked"):
+        contract.check_ground(g, contract.Ownership(soil="tracked", water=water_owner), range(0, 10))
+    assert all(np.isfinite(v).all() for v in g.forcing(range(1)).values())
 
 
 def test_cut_tile_passes_check_ground(store):

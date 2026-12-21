@@ -18,6 +18,12 @@ from .grid import Grid, block_mean, blocks
 
 PARAMS = {
     "channel_min_km2": (1.0, "prior: smallest drained area that holds a channel"),
+    "channel_chalk_km2": (16.0, "measured: median area drained by natural OS Open Rivers heads on bare chalk "
+                          "(17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1. Natural water only"),
+    "wet_slope_floor": (0.001, "prior: gentlest slope that still drains"),
+    "wetness_pixel_m": (50.0, "chosen: a / tan(slope) depends on pixel size, so every terrain source is averaged to this first"),
+    "river_carve_m": (30.0, "prior: depth mapped rivers are cut into the 50 m context terrain, so flats drain along them"),
+    "transmissivity_unknown": (10.0, "prior: m2/day where there is no geology"),
     "river_burn_km2": (10.0, "prior: rivers at least this large take their course from the context terrain"),
     "bankfull_x_mean": (5.0, "prior (landsim priors/rivers.yaml): bankfull over mean flow, British rivers"),
     "width_coef": (3.33, "Hey and Thorne 1986: bankfull width = a Q^0.5, a = 4.33 grassy to 2.34 wooded banks"),
@@ -35,6 +41,7 @@ PARAMS = {
 }
 P = {k: v[0] for k, v in PARAMS.items()}
 
+# The classes' own wetness is a fallback; per-cell wetness follows from `wetness()`.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
 CLASSES = [
     dict(name="water", wetness=1.0, treeless=True, flood_days=365.0, soil_depth=None, scour=0.0),
@@ -80,10 +87,20 @@ class Rivers:
     paths: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
 
 
-def context_rivers(z: np.ndarray, grid: Grid, min_km2: float = P["river_burn_km2"]) -> Rivers:
-    flw = _flow(z, grid.res)
+def channel_share(chalk: np.ndarray) -> np.ndarray:
+    """How much of a channel each km2 of ground makes: channels start where the sum upstream reaches 1."""
+    return np.where(chalk, 1 / P["channel_chalk_km2"], 1 / P["channel_min_km2"])
+
+
+def context_rivers(z: np.ndarray, grid: Grid, share: np.ndarray | None = None,
+                   courses: np.ndarray | None = None) -> Rivers:
+    """`courses` marks mapped rivers. Without them a flat below sea level is crossed by the straight
+    lines that pit filling draws."""
+    flw = _flow(z if courses is None else np.where(courses, z - P["river_carve_m"], z), grid.res)
     upa = flw.upstream_area("km2")
-    on = upa >= min_km2
+    on = upa >= P["river_burn_km2"]
+    if share is not None:
+        on &= flw.accuflux(np.where(np.isfinite(z), share * grid.res**2 / 1e6, 0.0)) >= 1
     paths = []
     if on.any():
         ds = np.asarray(flw.idxs_ds)
@@ -146,16 +163,56 @@ class Pixels:
     slope: np.ndarray
     hand: np.ndarray
     area_km2: np.ndarray
+    wetness: np.ndarray
 
 
-def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, rivers: Rivers | None = None) -> Pixels:
-    """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea."""
+def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.ndarray:
+    """Ground below the flood level of the nearest river and joined to it. The level is the river's
+    height plus area^b, the depth the flow-path rule uses, but a ditch cannot divert it."""
+    river = channel & (upa >= P["floodplain_min_km2"])
+    if not river.any():
+        return river
+    idx = ndimage.distance_transform_edt(~river, return_distances=False, return_indices=True)
+    stage = np.where(river, z + np.maximum(upa, 0) ** P["floodplain_b"], 0)[tuple(idx)]
+    lab, n = ndimage.label((z <= stage) | river)
+    joined = np.zeros(n + 1, bool)
+    joined[np.unique(lab[river])] = True
+    joined[0] = False
+    return joined[lab]
+
+
+def wetness(z: np.ndarray, res: float, runoff_mm: float, trans) -> np.ndarray:
+    """Share of the soil that is saturated in an average year: recharge from upslope over what the slope
+    can carry, R a / (T tan slope), at most 1 (O'Loughlin 1986; Montgomery and Dietrich 1994)."""
+    k = max(1, round(P["wetness_pixel_m"] / res))
+    if any(n % k for n in z.shape):
+        raise ValueError(f"{z.shape} pixels of {res} m do not divide into {P['wetness_pixel_m']} m")
+    t = np.broadcast_to(np.asarray(trans, "float64"), z.shape)
+    if k > 1:
+        z, t, res = block_mean(z, k), block_mean(t, k), res * k
+    land = np.isfinite(z)
+    a = _flow(z, res).accuflux(np.where(land, res * res, 0.0)) / res
+    fall = np.maximum(np.tan(np.radians(np.nan_to_num(slope_deg(z, res)[0]))), P["wet_slope_floor"])
+    w = np.where(land, np.minimum(runoff_mm / 1000 / 365.25 * a / (t * fall), 1.0), 1.0)
+    return w.repeat(k, 0).repeat(k, 1)
+
+
+def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, rivers: Rivers | None = None,
+             share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
+             flood_rule: str = "path") -> Pixels:
+    """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
+    `share` makes channels depend on the ground, and `dug` marks channels to ignore (natural water)."""
     res, land = grid.res, np.isfinite(z)
     zb, inflow = _burn(z, grid, rivers) if rivers else (z, np.zeros(z.shape))
     flw = _flow(zb, res)
     upa = flw.accuflux(np.where(land, res * res / 1e6 + inflow, 0.0))
     upa = np.where(land, upa, 0.0)
-    channel = land & (upa >= P["channel_min_km2"])
+    if share is None:
+        channel = land & (upa >= P["channel_min_km2"])
+    else:
+        channel = land & (flw.accuflux(np.where(land, share * res * res / 1e6 + inflow, 0.0)) >= 1)
+    if dug is not None:
+        channel &= ~dug
     mapped = water | ~land
 
     zf = np.where(land, z, NODATA).astype("float32")
@@ -168,8 +225,11 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, riv
         basin = np.asarray(flw.basins()).astype(int)
         hand[lost] = (z - np.r_[0.0, outlet][np.clip(basin, 0, len(outlet))])[lost]
     hand = np.where(land, np.maximum(hand, 0), 0)
-    flood = np.asarray(flw.floodplains(zf, uparea=np.where(land, upa, NODATA), upa_min=P["floodplain_min_km2"],
-                                       b=P["floodplain_b"])) == 1
+    if flood_rule == "level":
+        flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
+    else:
+        flood = np.asarray(flw.floodplains(zf, uparea=np.where(land, upa, NODATA), upa_min=P["floodplain_min_km2"],
+                                           b=P["floodplain_b"])) == 1
 
     width = channel_width(upa, runoff_mm)
     half = res / 2
@@ -213,7 +273,8 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm: float, riv
     kind = FLOOR + np.digitize(hand, P["band_edges_m"])
     kind = np.where(flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    return Pixels(wshare, bank, kind, slope, hand, upa)
+    wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans)
+    return Pixels(wshare, bank, kind, slope, hand, upa, wet)
 
 
 def summarise(px: Pixels, f: int, base: np.ndarray | None) -> dict[str, np.ndarray]:
@@ -240,6 +301,10 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None) -> dict[str, np.ndarr
         if c["soil_depth"] is not None:
             depth[..., k] = c["soil_depth"]
     out["soil_depth"] = depth
+    wet = per_class(px.wetness)
+    for k in (WATER, BANK):  # a bank stands above the channel whose drained area its pixels carry
+        wet[..., k] = CLASSES[k]["wetness"]
+    out["wetness"] = wet
     if base is not None and np.isfinite(base).any():
         out["base_status"] = per_class(base)
     return out

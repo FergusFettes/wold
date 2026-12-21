@@ -14,8 +14,10 @@ import numpy as np
 from . import habitat, licence, store
 from .grid import Grid, block_mean, blocks
 from .sources import Raw
-from .sources.climate import CLIMATE, PERIOD
-from .sources.ground import BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER
+from .sources.climate import CLIMATE, PERIOD, hargreaves
+from .sources.ground import (
+    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, bare_chalk, river_courses, transmissivity,
+)
 from .sources.terrain import ELEVATION, NATIVE_M
 
 # Ordered source ids per variable; a later source fills cells the earlier ones leave empty.
@@ -32,18 +34,28 @@ STATIC = {
     "slope": ("deg", "mean slope of the fine terrain, not the slope between cells"),
     "aspect": ("deg", "downslope direction of the mean gradient, clockwise from north"),
     "land_fraction": ("1", "share of the cell that is not sea or tidal water"),
-    "open_water_fraction": ("1", "share of the cell under mapped inland water, present day"),
+    "open_water_fraction": ("1", "share of the cell under mapped inland water, under the cut's water mode"),
     "bedrock_class": ("enum", "most common bedrock class"),
     "superficial_class": ("enum", "most common superficial deposit class"),
     "base_status": ("0-1", "0 acid to 1 calcareous; landsim's lookup on bedrock and superficial class"),
     "depth_to_bedrock": ("m", "thickness of loose material over rock"),
     "soil_depth": ("m", "1.5 exp(-slope/20 deg), no deeper than depth_to_bedrock where that is supplied"),
 }
+CLIMATE_FIELDS = {
+    "tas": ("degC", "monthly mean"),
+    "pr": ("mm/month", "monthly total"),
+    "pet": ("mm/month", "potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from tas and dtr"),
+    "dtr": ("K", "mean daily maximum less mean daily minimum"),
+    "rsds": ("MJ/m2/day", "sunshine reaching a level surface, monthly mean"),
+}
+WATER_MODES = ("present", "natural")
+FLOOD_RULES = ("path", "level")
 PRIOR = {"soil_depth", "base_status"}
 HABITAT = {
     "site_fraction[class]": ("1", "share of the cell in each habitat class; sums to 1"),
     "soil_depth[class]": ("m", "class mean; the bundle's value where the class sets one"),
     "base_status[class]": ("0-1", "class mean"),
+    "wetness[class]": ("0-1", "class mean of the saturated share of the soil, R a / (T tan slope); fixed for water and riverbank"),
 }
 
 
@@ -75,7 +87,7 @@ def _mode(a: np.ndarray, f: int) -> np.ndarray:
     return np.where(n.sum(-1) > 0, n.argmax(-1), np.nan)
 
 
-def ground_block(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
+def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple[dict, dict]:
     """Static and climate fields for one block, and the cells each source filled."""
     out, by = {}, {}
     f = max(1, round(g.res / NATIVE_M[plan["elevation"][0]]))
@@ -83,7 +95,7 @@ def ground_block(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
     z, zby = _first([(s, ELEVATION[s](raw, pad)) for s in plan["elevation"]], pad.shape)
     core = (slice(f, -f), slice(f, -f))
     slope, east, north = habitat.slope_deg(z, pad.res)
-    mask = WATER[plan["water"][0]](raw, g.refine(f)) if plan["water"] else {}
+    mask = WATER[plan["water"][0]][water](raw, g.refine(f)) if plan["water"] else {}
     tidal = mask.get("tidal", np.zeros((g.shape[0] * f, g.shape[1] * f), bool))
     out["elevation"] = block_mean(z[core], f)
     out["slope"] = block_mean(slope[core], f)
@@ -113,14 +125,17 @@ def ground_block(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
         by["soil_depth"] |= dby
 
     clim = {s: CLIMATE[s](raw, g) for s in plan["climate"]}
-    for v in ("tas", "pr"):
-        a, cby = _first([(s, c[v]) for s, c in clim.items()], (*g.shape, 12))
-        out[v], by[v] = a, {s: m.any(-1) for s, m in cby.items()}
+    for v in ("tas", "pr", "dtr", "rsds"):
+        have = [(s, c[v]) for s, c in clim.items() if v in c]
+        if have:
+            out[v], cby = _first(have, (*g.shape, 12))
+            by[v] = {s: m.any(-1) for s, m in cby.items()}
+    out["pet"], by["pet"] = hargreaves(out["tas"], out["dtr"], g.latitudes()), {k: v.copy() for k, v in by["dtr"].items()}
     return out, by
 
 
 def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
-             runoff_mm: float | None = None) -> tuple[dict, dict]:
+             runoff_mm: float | None = None, water_mode: str = "present", flood_rule: str = "path") -> tuple[dict, dict]:
     """Habitat fields for a box, and diagnostics. Terrain is read one kilometre past the box.
     `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside."""
     terrain = terrain or plan["elevation"][0]
@@ -130,22 +145,31 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
     halo = math.ceil(1000 / grid.res)
     fine = grid.refine(f, pad_cells=halo)
     z = ELEVATION[terrain](raw, fine)
-    mask = WATER[plan["water"][0]](raw, fine) if plan["water"] else {}
+    mask = WATER[plan["water"][0]][water_mode](raw, fine) if plan["water"] else {}
     tidal = mask.get("tidal", np.zeros(fine.shape, bool))
+    natural = water_mode == "natural"
+    ground = SUBSTRATE[plan["substrate"][0]](raw, fine) if plan["substrate"] else None
     water = tidal | mask.get("inland", tidal)
     rivers = None
     if context is not None:
         c = Grid(context.crs, 50, *context.bounds)
-        rivers = habitat.context_rivers(ELEVATION["os_terrain50"](raw, c), c)
-    px = habitat.classify(z, fine, water, runoff_mm if runoff_mm is not None else 300.0, rivers)
+        chalk = bare_chalk(SUBSTRATE[plan["substrate"][0]](raw, c)) if natural and ground else None
+        rivers = habitat.context_rivers(ELEVATION["os_terrain50"](raw, c), c, None if chalk is None else habitat.channel_share(chalk),
+                                        river_courses(raw, c))
+    px = habitat.classify(
+        z, fine, water, runoff_mm if runoff_mm is not None else 300.0, rivers,
+        share=habitat.channel_share(bare_chalk(ground)) if natural and ground else None,
+        dug=mask.get("dug"), trans=transmissivity(ground) if ground else None,
+        flood_rule=flood_rule)
     core = (slice(halo * f, -halo * f),) * 2
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
-    base = None
-    if plan["substrate"]:
-        base = SUBSTRATE[plan["substrate"][0]](raw, grid.refine(f))["base_status"]
+    base = ground["base_status"][core] if ground else None
     h = habitat.summarise(px, f, base)
     diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": runoff_mm, "missing_terrain": float(np.mean(~np.isfinite(z[core]))),
             "largest_catchment_km2": float(px.area_km2.max())}
+    ha = fine.res**2 / 1e4
+    diag["mapped_water_ha"] = {"kept": round(float(water[core].sum()) * ha, 1)} | {
+        k: round(float(v[core].sum()) * ha, 1) for k, v in mask.items() if k.startswith("removed_")}
     mosaic = habitat.environments(h["site_fraction"], h.get("base_status"))
     if preset == "tile":
         h = habitat.to_tile(h)
@@ -169,14 +193,22 @@ def _windows(grid: Grid, block: int):
 
 def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
-        context: Grid | None = None, block: int = 256, overwrite: bool = False) -> dict:
+        context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
+        floodplain: str = "path") -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
     region, plan = plan_sources(grid, region, use)
     if habitat_preset and habitat_preset not in habitat.PRESETS:
         raise ValueError(f"unknown habitat preset {habitat_preset!r}; choose from {habitat.PRESETS}")
-    wanted = {s for ids in plan.values() for s in ids}
+    if water not in WATER_MODES:
+        raise ValueError(f"unknown water mode {water!r}; choose from {WATER_MODES}")
+    if floodplain not in FLOOD_RULES:
+        raise ValueError(f"unknown floodplain rule {floodplain!r}; choose from {FLOOD_RULES}")
+    also = WATER_NEEDS.get((plan["water"][0], water), []) if plan["water"] else []
+    if context is not None:
+        also = sorted({*also, "os_open_rivers", "os_terrain50"})
+    wanted = {s for ids in plan.values() for s in ids} | set(also)
     if habitat_preset:
         wanted |= {terrain} if terrain else set()
         wanted |= {"os_terrain50"} if context is not None else set()
@@ -192,8 +224,8 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     root.mkdir(parents=True, exist_ok=True)
 
     wins = list(_windows(grid, block))
-    parts = [ground_block(raw, g, plan) for *_, g in wins]
-    names = [k for k in (*STATIC, "tas", "pr") if k in parts[0][0]]
+    parts = [ground_block(raw, g, plan, water) for *_, g in wins]
+    names = [k for k in (*STATIC, *CLIMATE_FIELDS) if k in parts[0][0]]
     full = {}
     for k in names:
         a = np.full((*grid.shape, *parts[0][0][k].shape[2:]), np.nan)
@@ -208,6 +240,8 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
         fields[name] = {"group": group, "units": units, "status": "present" if cover == 1 else "partial" if cover else "missing",
                         "land_coverage": round(cover, 6), "sources": sources, "note": note, **extra}
         used_by[name] = sorted(sources)
+        if name in ("open_water_fraction", *HABITAT):
+            used_by[name] = sorted({*sources, *also})
 
     for k in names:
         share = {}
@@ -216,35 +250,34 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
                 share[s] = share.get(s, 0) + int(m.sum())
         share = {s: round(n / land.size, 6) for s, n in share.items() if n}
         ok = np.isfinite(full[k]) if full[k].ndim == 2 else np.isfinite(full[k]).all(-1)
-        if k in ("tas", "pr"):
-            period = sorted({PERIOD[s] for s in share})
-            declare(k, "climate", *(("degC", "monthly mean") if k == "tas" else ("mm/month", "monthly total")), ok, share, period=period)
+        if k in CLIMATE_FIELDS:
+            declare(k, "climate", *CLIMATE_FIELDS[k], ok, share, period=sorted({PERIOD[s] for s in share}))
         else:
             extra = {"confidence": "prior"} if k in PRIOR else {}
             if k.endswith("_class"):
                 extra["enum"] = BEDROCK if k == "bedrock_class" else SUPERFICIAL
             declare(k, "static", *STATIC[k], ok, share, **extra)
-    for k, (units, note) in STATIC.items():
+    for k, (units, note) in (STATIC | CLIMATE_FIELDS).items():
         if k not in names:
-            fields[k] = {"group": "static", "units": units, "status": "missing", "land_coverage": 0.0, "sources": {},
+            fields[k] = {"group": "static" if k in STATIC else "climate", "units": units, "status": "missing", "land_coverage": 0.0, "sources": {},
                          "note": f"no source selected for this box: {note}"}
 
     groups = {
-        "static": [{"field": k, "index": None} for k in names if k not in ("tas", "pr") and fields[k]["status"] != "missing"],
-        "climate": [{"field": k, "index": m} for k in ("tas", "pr") for m in range(12)],
+        "static": [{"field": k, "index": None} for k in names if k in STATIC and fields[k]["status"] != "missing"],
+        "climate": [{"field": k, "index": m} for k in names if k in CLIMATE_FIELDS for m in range(12)],
     }
     classes, diag = [], None
     if habitat_preset:
         pr = full["pr"].sum(-1)
         runoff = max(float(np.nanmean(pr[land] if land.any() else pr)) - habitat.P["evapotranspiration_mm"], 100.0)
-        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff)
+        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain)
         diag["preset"], classes = habitat_preset, habitat.CLASSES
         src = {diag["terrain"]: 1.0} | {s: 1.0 for s in plan["water"]} | ({"os_terrain50": 1.0} if context is not None else {})
         src |= {s: 1.0 for s in plan["climate"] if s in fields["pr"]["sources"]}
         for k, v in h.items():
             name = f"{k}[class]"
             full[name] = v
-            extra = {} if k != "base_status" else {s: 1.0 for s in plan["substrate"]}
+            extra = {s: 1.0 for s in plan["substrate"]}
             declare(name, "habitat", *HABITAT[name], np.isfinite(v).all(-1), src | extra, confidence="prior")
         if "base_status[class]" not in full:
             fields["base_status[class]"] = {"group": "habitat", "units": "0-1", "status": "missing", "land_coverage": 0.0,
@@ -263,7 +296,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     lic = {s: v["licence"] for s, v in used.items()}
     licence.check(lic, profile)
     manifest = {
-        "format": store.FORMAT, "wold": version("wold"), "profile": profile, "region": region,
+        "format": store.FORMAT, "wold": version("wold"), "profile": profile, "region": region, "water": water, "floodplain": floodplain if habitat_preset else None,
         "licence": licence.output_licence(lic), "crs": grid.crs, "res": grid.res, "bounds": list(grid.bounds),
         "shape": list(grid.shape), "lattice": grid.lattice, "block_cells": block, "fields": fields, "groups": groups,
         "classes": classes, "habitat": diag,

@@ -1,0 +1,98 @@
+"""Water modes, channel starts on chalk, wetness and potential evaporation."""
+
+import numpy as np
+import pytest
+from conftest import BOX, WATERS, X0, Y0
+
+from wold import habitat
+from wold.cut import cut
+from wold.grid import Grid
+from wold.sources.climate import extraterrestrial, hargreaves
+from wold.sources.ground import os_vmd, os_vmd_natural
+
+F = Grid("EPSG:27700", 10, X0 + 4000, Y0 + 6000, X0 + 14_000, Y0 + 16_000)
+
+
+def at(mask, name):
+    p = WATERS[name].centroid
+    return bool(mask[int((F.ymax - p.y) // F.res), int((p.x - F.xmin) // F.res)])
+
+
+def test_natural_water_drops_what_was_dug(raw):
+    now, was = os_vmd(raw, F), os_vmd_natural(raw, F)
+    assert all(at(now["inland"], n) for n in WATERS)
+    assert {n for n in WATERS if at(was["inland"], n)} == {"mere", "river"}
+    assert at(was["removed_reservoir"], "reservoir")
+    assert at(was["removed_pool"], "pit")
+    assert at(was["removed_drain"], "canal") and at(was["dug"], "canal")
+    gone = sum(was[k] for k in was if k.startswith("removed_"))
+    assert np.array_equal(was["inland"] + gone, now["inland"])
+
+
+def test_manifest_records_the_water_mode(raw, tmp_path):
+    m = cut(BOX, "open", tmp_path / "n", raw, water="natural", habitat_preset="mosaic")
+    assert m["water"] == "natural"
+    assert "os_open_names" in m["sources"]
+    with pytest.raises(ValueError, match="water mode"):
+        cut(BOX, "open", tmp_path / "x", raw, water="mixed")
+
+
+def test_channels_start_later_on_chalk():
+    y, x = np.mgrid[0:400, 0:400] * 25.0
+    g = Grid("EPSG:27700", 25, 0, 0, 10_000, 10_000)
+    z = 100 + (10_000 - y) * 0.01 + 0.02 * np.abs(x - 5000)
+    dry = np.zeros(z.shape, bool)
+    water = [habitat.classify(z, g, dry, 300.0, share=habitat.channel_share(np.full(z.shape, c))).water.any(1).argmax()
+             for c in (False, True)]
+    assert water[0] < water[1]
+
+
+def test_flats_drain_along_mapped_rivers():
+    """A basin with no outlet lower than its floor: water takes the mapped course across it."""
+    g = Grid("EPSG:27700", 50, 0, 0, 10_000, 10_000)
+    y, x = np.mgrid[0:200, 0:200]
+    z = np.where(y < 60, 60.0 - y, -1.0) + np.where(y > 190, 5.0, 0)
+    course = x == 120
+
+    def on_course(**kw):
+        x, y = (np.concatenate(v) for v in zip(*[p[:2] for p in habitat.context_rivers(z, g, **kw).paths]))
+        flat = (y < 5000) & (y > 500)
+        return (np.abs(x - 120.5 * 50)[flat] < 60).mean()
+
+    # Streams still cross the flat to reach the course, so not all of them are on it.
+    assert on_course(courses=course) > 0.8 and on_course() < 0.2
+
+
+def test_wetness_does_not_depend_on_pixel_size():
+    y, x = np.mgrid[0:200, 0:200] * 10.0 + 5
+    z = 50 + 0.05 * (2000 - y) + 0.1 * np.abs(x - 1000)
+    a = habitat.wetness(z, 10, 300.0, 5.0)
+    b = habitat.wetness(z.reshape(40, 5, 40, 5).mean((1, 3)), 50, 300.0, 5.0)
+    assert np.allclose(a[::5, ::5], b)
+    assert 0 <= a.min() and a.max() <= 1
+    assert habitat.wetness(z, 10, 300.0, 100.0).mean() < a.mean() < habitat.wetness(z, 10, 900.0, 5.0).mean()
+
+
+def test_wetness_varies_by_cell_and_keeps_fixed_classes(store):
+    import wold
+
+    root, *_ = store
+    w = wold.fetch(BOX.bounds, "open", root).fields["wetness[class]"]
+    assert np.all(w[..., 0] == 1) and np.allclose(w[..., 1], 0.3)
+    assert np.ptp(w[..., 5]) > 0.01
+
+
+def test_evaporation_matches_the_worked_examples_in_fao56():
+    assert extraterrestrial(np.array(-20.0), np.array([246.0]))[0] == pytest.approx(32.2, abs=0.1)
+    july = hargreaves(np.full(12, 20.7), np.full(12, 11.8), np.array(45.72))[6] / 31
+    assert july == pytest.approx(5.0, abs=0.1)
+
+
+def test_climate_fields(store):
+    import wold
+
+    root, *_ = store
+    f = wold.fetch(BOX.bounds, "open", root).fields
+    assert np.allclose(f["dtr"], 8, atol=0.11)
+    assert 300 < f["pet"].sum(-1).mean() < 900
+    assert f["rsds"][..., 6].mean() > f["rsds"][..., 0].mean()
