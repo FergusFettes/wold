@@ -249,6 +249,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             inside = np.ix_((y >= m) & (y < ny - m), (x >= m) & (x < nx - m))
             for k, v in i["removed"].items():
                 tally["water"][k] = tally["water"].get(k, 0) + int(v[inside].sum())
+            px.release()
 
         def ground(w):
             if not geology:
@@ -281,6 +282,8 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                 tally["missing"] += t["missing"]
                 tally["largest"] = max(tally["largest"], t["largest"])
                 tally["water"]["kept"] += t["water"]["kept"]
+                del z, gr, water, rt, q, wet, p, h
+                px.release()
     if "base_status" in out and not np.isfinite(out["base_status"]).any():
         del out["base_status"]
     return out, tally
