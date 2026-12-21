@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "geopandas>=1.2.1",
     "h5netcdf>=1.9.0",
+    "h5py>=3.16.0",
     "numpy>=2.5.5",
     "pyflwdir>=0.6.0",
     "pyproj>=3.8.0",
@@ -27,7 +28,11 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "weald",
 ]
+
+[tool.uv.sources]
+weald = { path = "../weald" }
 
 [project.scripts]
 wold = "wold.cli:main"

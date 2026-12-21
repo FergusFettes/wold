@@ -1,0 +1,50 @@
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .cut import ADAPTERS, REGIONS, cut
+from .grid import Grid, utm_grid
+from .habitat import PRESETS
+from .licence import PROFILES, LicenceError
+from .sources import Raw, load_registry
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="wold")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("cut", help="write a tile store for a box")
+    c.add_argument("--bbox", nargs=4, type=float, required=True, metavar=("XMIN", "YMIN", "XMAX", "YMAX"))
+    c.add_argument("--crs", default="EPSG:27700", help="CRS of --bbox, or 'lonlat' to cut in the local UTM zone")
+    c.add_argument("--res", type=float, required=True, help="cell size, m")
+    c.add_argument("--profile", choices=sorted(PROFILES), default="open")
+    c.add_argument("--out", required=True)
+    c.add_argument("--region", choices=sorted(REGIONS))
+    c.add_argument("--use", action="append", default=[], metavar="VARIABLE=SOURCE[,SOURCE]",
+                   help=f"override the sources of one of {', '.join(ADAPTERS)}")
+    c.add_argument("--habitats", choices=PRESETS)
+    c.add_argument("--terrain", help="fine terrain for habitats, if not the elevation source")
+    c.add_argument("--context", nargs=4, type=float, metavar=("XMIN", "YMIN", "XMAX", "YMAX"),
+                   help="wider British box whose rivers flow into this one")
+    c.add_argument("--block", type=int, default=256, help="cells along a block edge")
+    c.add_argument("--no-download", action="store_true")
+    c.add_argument("--overwrite", action="store_true")
+    sub.add_parser("sources", help="list the source registry")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "sources":
+        for s, v in load_registry().items():
+            print(f"{s:22} {v['licence']['class']:14} {v['licence']['name'][:40]:42} {v['title']}")
+        return
+    try:
+        grid = utm_grid(*a.bbox, a.res) if a.crs == "lonlat" else Grid(a.crs, a.res, *a.bbox)
+        use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
+        m = cut(grid, a.profile, a.out, Raw.default(download=not a.no_download), a.region, use, a.habitats, a.terrain,
+                Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite)
+    except (LicenceError, ValueError, FileExistsError) as e:
+        sys.exit(f"wold: {e}")
+    size = sum(b["bytes"] for b in m["blocks"])
+    missing = [k for k, v in m["fields"].items() if v["status"] == "missing"]
+    print(f"{a.out}/{a.profile}: {m['shape'][0]} x {m['shape'][1]} cells, {len(m['blocks'])} files, {size / 1e6:.2f} MB, {m['seconds']} s")
+    print(f"licence: {m['licence']['name']}")
+    print(f"missing: {', '.join(missing) or 'none'}")

@@ -14,6 +14,7 @@ from rasterio.windows import Window
 
 from .grid import Grid
 from .sources import AGENT, sha256
+from .sources.rasters import GDAL_HTTP
 
 FORMAT = "wold-tiles/1"
 
@@ -91,7 +92,7 @@ def fetch(bbox, profile: str = "open", root="out", groups: tuple[str, ...] | Non
 
             w = Window(px(ix0 - bx0), px(by1 - iy1), px(ix1 - ix0), px(iy1 - iy0))
             r, c = px(grid.ymax - iy1), px(ix0 - grid.xmin)
-            with rasterio.open(f"{base}/{b['path']}") as src:
+            with rasterio.Env(**(GDAL_HTTP if is_remote(root) else {})), rasterio.open(f"{base}/{b['path']}") as src:
                 out[:, r:r + w.height, c:c + w.width] = src.read(window=w)
             read.append(b["path"])
         stacks: dict[str, list] = {}
