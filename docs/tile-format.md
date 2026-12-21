@@ -1,0 +1,74 @@
+# Tile format `wold-tiles/1`
+
+A store is one directory per licence profile. Everything in it can be read with `json` and any GeoTIFF reader.
+
+```
+<root>/<profile>/
+  manifest.json
+  LICENCE.md                 sources used, licence the output must carry, attributions
+  static/<row>_<col>.tif     one file per block
+  climate/<row>_<col>.tif
+  habitat/<row>_<col>.tif    only if habitats were cut
+```
+
+**Blocks** are 256 x 256 cells by default, clipped to the box at its edges. Row and column count from the
+north-west corner of the parent lattice, so every cut on one lattice shares block edges.
+
+**Files** are cloud-optimised GeoTIFFs: float32, NaN for no data, band interleaved, DEFLATE, 128-cell internal
+tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is the north edge.
+
+## Manifest
+
+| Key | Meaning |
+|---|---|
+| `format`, `wold`, `profile`, `region` | Format version, package version, licence profile, source set |
+| `licence` | `name`, `redistribute`, and the sources that force it |
+| `crs`, `res`, `bounds`, `shape` | EPSG code, cell size in metres, `[xmin, ymin, xmax, ymax]`, `[rows, cols]` |
+| `lattice` | `y0`, `x0`, `NY`, `NX`: pass straight to weald's `Grid`, so random draws do not depend on the box |
+| `fields` | Per field: `group`, `units`, `status`, `land_coverage`, `sources` (share of the cut each filled), `note`; optional `enum`, `period`, `confidence` |
+| `groups` | Band order per group: a list of `{field, index}`; `index` is null, a month (0 = January) or a class |
+| `classes` | Habitat classes in band order, with weald's `SiteClass` values |
+| `habitat`, `habitat_params` | Terrain used, diagnostics, and every threshold with its source or `prior` |
+| `sources` | Title, version, licence, and the raw files read with their sha256 |
+| `blocks` | `group`, `path`, `row`, `col`, `bounds`, `bytes`, `sha256` |
+
+`status` is `present` (every land cell has a value), `partial` or `missing`. A missing field has no band; it is
+never filled with a default. **`confidence: prior` marks a value that comes from a rule, not a measurement.**
+
+## Fields
+
+| Field | Units | Shape after the grid | Note |
+|---|---|---|---|
+| `elevation` | m | | mean of the fine terrain |
+| `slope` | deg | | mean slope of the fine terrain, not the slope between cells |
+| `aspect` | deg | | downslope direction of the mean gradient, clockwise from north; NaN on flat ground |
+| `land_fraction` | 1 | | share that is not sea or tidal water; weald's land mask is `>= 0.5` |
+| `open_water_fraction` | 1 | | mapped inland water, present day |
+| `bedrock_class`, `superficial_class` | enum | | names are in `fields[...].enum` |
+| `base_status` | 0-1 | | **prior**: a lookup on the two geology classes |
+| `depth_to_bedrock` | m | | only if a source for it was asked for |
+| `soil_depth` | m | | **prior**: `1.5 exp(-slope / 20 deg)`. No soil survey is behind it |
+| `tas`, `pr` | degC, mm/month | 12 | monthly means; `period` says of when |
+| `site_fraction[class]` | 1 | classes | sums to 1 in every cell |
+| `soil_depth[class]`, `base_status[class]` | m, 0-1 | classes | override the class bundle. A class absent from a cell carries the cell mean |
+
+`flood_days`, `scour`, `wetness` and `treeless` are the same everywhere for a class, so they are only in `classes`.
+
+## Reading it
+
+```python
+import wold
+tile = wold.fetch((480000, 418000, 490000, 428000), "open", "out/humber-1km")   # opens only the blocks it needs
+tile.fields["tas"]          # (10, 10, 12)
+tile.grid.lattice           # y0, x0, NY, NX
+```
+
+`root` may be an `http(s)` URL; blocks are then read by range request. `verify=True` checks local checksums.
+
+## What a weald reader has to add
+
+`tests/test_weald.py` has a minimal adapter that passes `check_ground`. Beyond copying fields it must:
+
+- compute `pet`, `t_cold`, `t_warm`, `gdd5`, `moisture`, `swc_top` and `swc_sub` from `tas`, `pr` and soil depth;
+- repeat the climate for every year, as the store holds one average year;
+- decide what to do with NaN in cells that are not land, and with a field marked `missing`.
