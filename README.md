@@ -11,7 +11,9 @@ uv run wold cut --bbox 360000 255000 600000 530000 --res 1000 --habitats mosaic 
 uv run wold cut --crs lonlat --bbox 9.6 46.6 10.2 47.0 --res 1000 --habitats mosaic --out out/davos-1km
 uv run wold cut --bbox 480000 418000 490000 428000 --res 1000 --habitats mosaic --terrain ea_lidar \
     --context 360000 255000 600000 530000 --out out/squares/humber
+uv run wold cut ... --water natural       # no canals, drains or reservoirs
 uv run pytest
+WOLD_REAL_TILES=out/humber-1km uv run pytest tests/test_weald.py -k real   # weald's check on a cut store
 ```
 
 ```python
@@ -37,7 +39,11 @@ more. **That rule is a prior**; only the channel width has a source (Hey and Tho
 
 Known limits:
 
-- Water, drains and reservoirs are the present-day map. Drainage ditches count as rivers and get a riverbank.
+- With `--water present`, drainage ditches count as rivers and get a riverbank. `natural` leaves out what was dug
+  but cannot restore what was there before; rules are in [the tile format](docs/tile-format.md#water-modes).
+- Floodplains on drained flats keep some straight edges. `--floodplain level` removes most of them, but it is not
+  better everywhere, so it is not the default.
+- The level of `wetness` rests on assumed transmissivities. Its pattern is better founded.
 - Climate is the 1981-2010 average year.
 - Copernicus heights include trees and buildings.
 - Outside Britain there is no geology, and rivers entering the box carry no water from beyond it.

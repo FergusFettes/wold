@@ -1,4 +1,4 @@
-# Tile format `wold-tiles/1`
+# Tile format `wold-tiles/2`
 
 A store is one directory per licence profile. Everything in it can be read with `json` and any GeoTIFF reader.
 
@@ -22,6 +22,7 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 | Key | Meaning |
 |---|---|
 | `format`, `wold`, `profile`, `region` | Format version, package version, licence profile, source set |
+| `water`, `floodplain` | Water mode (`present` or `natural`) and floodplain rule (`path` or `level`) of this cut |
 | `licence` | `name`, `redistribute`, and the sources that force it |
 | `crs`, `res`, `bounds`, `shape` | EPSG code, cell size in metres, `[xmin, ymin, xmax, ymax]`, `[rows, cols]` |
 | `lattice` | `y0`, `x0`, `NY`, `NX`: pass straight to weald's `Grid`, so random draws do not depend on the box |
@@ -43,16 +44,36 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `slope` | deg | | mean slope of the fine terrain, not the slope between cells |
 | `aspect` | deg | | downslope direction of the mean gradient, clockwise from north; NaN on flat ground |
 | `land_fraction` | 1 | | share that is not sea or tidal water; weald's land mask is `>= 0.5` |
-| `open_water_fraction` | 1 | | mapped inland water, present day |
+| `open_water_fraction` | 1 | | mapped inland water, under the cut's water mode |
 | `bedrock_class`, `superficial_class` | enum | | names are in `fields[...].enum` |
 | `base_status` | 0-1 | | **prior**: a lookup on the two geology classes |
 | `depth_to_bedrock` | m | | only if a source for it was asked for |
 | `soil_depth` | m | | **prior**: `1.5 exp(-slope / 20 deg)`. No soil survey is behind it |
 | `tas`, `pr` | degC, mm/month | 12 | monthly means; `period` says of when |
+| `pet` | mm/month | 12 | potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from `tas`, `dtr` and latitude |
+| `dtr` | K | 12 | mean daily maximum less mean daily minimum |
+| `rsds` | MJ/m2/day | 12 | sunshine on a level surface. CHELSA v2.1 only; `missing` under CHELSA-TraCE21k |
 | `site_fraction[class]` | 1 | classes | sums to 1 in every cell |
 | `soil_depth[class]`, `base_status[class]` | m, 0-1 | classes | override the class bundle. A class absent from a cell carries the cell mean |
 
-`flood_days`, `scour`, `wetness` and `treeless` are the same everywhere for a class, so they are only in `classes`.
+| `wetness[class]` | 0-1 | classes | saturated share of the soil, below. Water and riverbank keep their class value |
+
+**Wetness** is `min(R a / (T tan slope), 1)` (O'Loughlin 1986; Montgomery and Dietrich 1994): `R` the cell's
+runoff, `a` upslope area per metre of contour, `T` transmissivity from the geology. `T` is a **prior**, so trust
+the pattern more than the level: doubling `T` takes the Humber window's mean from 0.52 to 0.40. It is computed on
+pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores drains in both water modes.
+
+`flood_days`, `scour` and `treeless` are the same everywhere for a class, so they are only in `classes`. The
+`wetness` there is the fallback.
+
+## Water modes
+
+`present` is the map as it is. `natural`, in Britain, removes from OS VectorMap: reservoirs (HydroLAKES type 2, or
+an OS Open Names name such as Reservoir, Pit or Dock); channels with no natural OS Open Rivers link along them; and
+pools with no such link, unless they have a natural name or lie among hills. A link counts as dug by its name, its
+form, or by being unnamed and straight. Elsewhere only HydroLAKES reservoirs go. `habitat.mapped_water_ha` in the
+manifest says what each rule removed. A natural cut also starts channels on bare chalk at 16 km2, not 1 km2.
+Terrain is today's in both modes, so a removed reservoir leaves its flat surface behind.
 
 ## Reading it
 
@@ -69,6 +90,6 @@ tile.grid.lattice           # y0, x0, NY, NX
 
 `tests/test_weald.py` has a minimal adapter that passes `check_ground`. Beyond copying fields it must:
 
-- compute `pet`, `t_cold`, `t_warm`, `gdd5`, `moisture`, `swc_top` and `swc_sub` from `tas`, `pr` and soil depth;
+- compute `t_cold`, `t_warm`, `gdd5`, `moisture`, `swc_top` and `swc_sub` from `tas`, `pr`, `pet` and soil depth;
 - repeat the climate for every year, as the store holds one average year;
 - decide what to do with NaN in cells that are not land, and with a field marked `missing`.
