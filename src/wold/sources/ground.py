@@ -9,6 +9,8 @@ from functools import lru_cache
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import shapely
+from scipy import ndimage
 from rasterio.features import rasterize
 from shapely.geometry import box
 
@@ -26,38 +28,186 @@ def _burn(gdf: gpd.GeoDataFrame, grid: Grid, values=None) -> np.ndarray:
 
 
 VMD = "os_vmd/vmdvec_gb_esri_shape.zip"
+RIVERS = "os_open_rivers/oprvrs_gpkg_gb.zip"
+RIVERS_URL = "https://api.os.uk/downloads/v1/products/OpenRivers/downloads?area=GB&format=GeoPackage&redirect"
+# Names of dug channels. An unnamed link this straight counts as dug too.
+DUG = (r"\b(?:Drain|Dyke|Dike|Lode|Leam|Cut|Canal|Sewer|Navigation|Rhyne|Goit|Catchwater|Leat|Aqueduct|Bedford|"
+       r"Hundred Foot|Relief Channel|Feeder)\b|^New ")
+STRAIGHT = 1.02
+LINK_SHARE = 0.2
+
+
+def _vmd(raw: Raw, grid: Grid, layer: str) -> gpd.GeoDataFrame:
+    from .terrain import _os_letters
+
+    p = raw.get("os_vmd", VMD)
+    with zipfile.ZipFile(p) as z:
+        names = z.namelist()
+    squares = {_os_letters(e, n) for e in np.arange(grid.xmin // 1e5 * 1e5, grid.xmax, 1e5)
+               for n in np.arange(grid.ymin // 1e5 * 1e5, grid.ymax, 1e5)}
+    parts = [gpd.read_file(f"zip://{p.resolve()}!{n}", bbox=grid.bounds, columns=[])
+             for n in names if n.endswith(f"_{layer}.shp") and n.rsplit("/", 1)[-1][:2] in squares]
+    parts = [g for g in parts if len(g)]
+    if not parts:
+        return gpd.GeoDataFrame(geometry=[], crs=grid.crs)
+    return gpd.GeoDataFrame(pd.concat(parts, ignore_index=True))
+
+
+def _sinuosity(lines: np.ndarray) -> np.ndarray:
+    a, b = shapely.get_point(lines, 0), shapely.get_point(lines, -1)
+    return shapely.length(lines) / np.maximum(shapely.distance(a, b), 1.0)
 
 
 def os_vmd(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     """{'inland': mask, 'tidal': mask} on the grid (pixel centres inside mapped polygons)."""
-    p = raw.get("os_vmd", VMD)
+    return {"inland": _burn(_vmd(raw, grid, "SurfaceWater_Area"), grid) > 0,
+            "tidal": _burn(_vmd(raw, grid, "TidalWater"), grid) > 0}
+
+
+NAMES = "os_open_names/opname_csv_gb.zip"
+NAMES_URL = "https://api.os.uk/downloads/v1/products/OpenNames/downloads?area=GB&format=CSV&redirect"
+DUG_POOL = r"\b(?:Reservoirs?|Resr|Pits?|Dam|Dock|Quarry|Lagoons?|Marina|Basin|Fishponds?|Mill ?pond)\b"
+NATURAL_POOL = r"(?:\b(?:Tarns?|Loch|Lochan|Llyn|Lough|Water|Meres?)\b|mere\b)"
+NAME_REACH_M = 100.0  # prior: a name point this close to a pool names it
+
+
+def _water_names(raw: Raw, bounds) -> gpd.GeoDataFrame:
+    """Named inland water in a box, from the 20 km files it touches."""
+    p = raw.fetch_url("os_open_names", NAMES, NAMES_URL)
+    x0, y0, x1, y1 = bounds
+    want = {_tile20(x, y) for x in np.arange(x0 // 20000 * 20000, x1, 20000)
+            for y in np.arange(y0 // 20000 * 20000, y1, 20000)}
+    parts = []
     with zipfile.ZipFile(p) as z:
-        names = z.namelist()
+        for n in z.namelist():
+            if n.endswith(".csv") and n.rsplit("/", 1)[-1][:-4].upper() in want:
+                with z.open(n) as f:
+                    t = pd.read_csv(f, header=None, usecols=[2, 7, 8, 9], names=["name", "type", "x", "y"], dtype={2: str})
+                parts.append(t[t["type"] == "Inland Water"])
+    t = pd.concat(parts) if parts else pd.DataFrame(columns=["name", "type", "x", "y"])
+    return gpd.GeoDataFrame(t, geometry=gpd.points_from_xy(t["x"], t["y"]), crs="EPSG:27700")
+
+
+def _tile20(x: float, y: float) -> str:
     from .terrain import _os_letters
 
-    squares = {_os_letters(e, n) for e in np.arange(grid.xmin // 1e5 * 1e5, grid.xmax, 1e5)
-               for n in np.arange(grid.ymin // 1e5 * 1e5, grid.ymax, 1e5)}
-    out = {}
-    for key, layer in (("inland", "SurfaceWater_Area"), ("tidal", "TidalWater")):
-        parts = [gpd.read_file(f"zip://{p.resolve()}!{n}", bbox=grid.bounds, columns=[])
-                 for n in names if n.endswith(f"_{layer}.shp") and n.rsplit("/", 1)[-1][:2] in squares]
-        parts = [g for g in parts if len(g)]
-        g = gpd.GeoDataFrame(pd.concat(parts)) if parts else gpd.GeoDataFrame(geometry=[], crs=grid.crs)
-        out[key] = _burn(g, grid) > 0
+    return f"{_os_letters(x, y)}{int(x % 1e5 // 20000 * 2)}{int(y % 1e5 // 20000 * 2)}"
+
+
+def _links(raw: Raw, bounds) -> tuple[gpd.GeoDataFrame, np.ndarray, np.ndarray]:
+    """OS Open Rivers links in a box, their lines, and which were dug (by name, form or straightness)."""
+    p = raw.fetch_url("os_open_rivers", RIVERS, RIVERS_URL)
+    links = gpd.read_file(f"/vsizip/{p.resolve()}/Data/oprvrs_gb.gpkg", layer="watercourse_link", bbox=tuple(bounds))
+    line = shapely.line_merge(shapely.force_2d(links.geometry.values))
+    name = links["watercourse_name"].fillna("").astype(str)
+    dug = (name.str.contains(DUG, case=False) | (links["form"] == "canal")
+           | ((name == "") & (links["form"] == "inlandRiver") & (_sinuosity(line) < STRAIGHT))).to_numpy(bool)
+    return links, line, dug
+
+
+def river_courses(raw: Raw, grid: Grid) -> np.ndarray:
+    """Pixels on any OS Open Rivers link, dug or not: where rivers run today."""
+    _, line, _ = _links(raw, grid.bounds)
+    if not len(line):
+        return np.zeros(grid.shape, bool)
+    return rasterize(line, grid.shape, transform=grid.transform, all_touched=True, dtype="uint8") > 0
+
+
+def os_vmd_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    """Mapped water without what people dug. A water area stays if a natural OS Open Rivers link runs
+    along at least LINK_SHARE of its length, or it is a compact pool with a natural name or among hills (a
+    tarn, not a gravel pit). Reservoirs go, by HydroLAKES or by name: HydroLAKES types only listed large
+    dams as reservoirs, so its "lake" is no evidence. 'dug' marks channels the terrain still shows but this map leaves out. 'removed_*'
+    masks say which rule took what."""
+    water = _vmd(raw, grid, "SurfaceWater_Area")
+    x0, y0, x1, y1 = water.total_bounds if len(water) else grid.bounds
+    reach = (min(x0, grid.xmin), min(y0, grid.ymin), max(x1, grid.xmax), max(y1, grid.ymax))
+    _, line, dug = _links(raw, reach)
+    poly = water.geometry.values
+    share = np.zeros(len(poly))
+    if len(poly) and (~dug).any():
+        i, j = shapely.STRtree(line[~dug]).query(poly, predicate="intersects")
+        run = shapely.length(shapely.intersection(poly[i], line[~dug][j]))
+        share = np.bincount(i, run, len(poly)) / np.maximum(shapely.length(poly) / 2, 1)
+    natural = share >= LINK_SHARE
+    lakes = _hydrolakes(raw, grid)
+    kind = np.zeros(len(poly), int)  # 1 lake, 2 reservoir, 3 natural lake with a dam
+    if len(lakes) and len(poly):
+        g = lakes.geometry.to_crs(grid.crs).values
+        i, j = shapely.STRtree(g).query(shapely.point_on_surface(poly), predicate="intersects")
+        kind[i] = lakes["Lake_type"].to_numpy(int)[j]
+    run = np.maximum(shapely.length(poly) / 2, 1)
+    width = shapely.area(poly) / run
+    thin = (width < POOL_WIDTH_M) | (run > CHANNEL_ASPECT * width)
+    said_dug, said_natural = np.zeros(len(poly), bool), np.zeros(len(poly), bool)
+    names = _water_names(raw, reach)
+    if len(names) and len(poly):
+        i, j = shapely.STRtree(poly).query_nearest(names.geometry.values, max_distance=NAME_REACH_M, all_matches=False)
+        said = names["name"].iloc[i].astype(str)
+        said_dug[j[said.str.contains(DUG_POOL, case=False).to_numpy(bool)]] = True
+        said_natural[j[said.str.contains(NATURAL_POOL).to_numpy(bool)]] = True
+    reservoir = (kind == 2) | (said_dug & ~thin)
+    tarn = ~thin & (said_natural | (_relief(raw, reach, grid.crs, poly) >= TARN_RELIEF_M))
+    keep = (natural | (kind == 3) | tarn) & ~reservoir
+    small = _vmd(raw, grid, "SurfaceWater_Line").geometry
+    straight = small[_sinuosity(small.values) < STRAIGHT] if len(small) else small
+    ditches = gpd.GeoSeries([*poly[~keep & thin], *straight], crs=grid.crs).buffer(DITCH_REACH_M)
+    # Context rivers follow 50 m pixels, so a dug link is matched within that; a natural one nearby wins.
+    course = [_burn(gpd.GeoDataFrame(geometry=gpd.GeoSeries(line[m], crs=grid.crs).buffer(LINK_REACH_M)), grid) > 0
+              for m in (dug, ~dug)]
+    out = {"inland": _burn(water[keep], grid) > 0, "tidal": _burn(_vmd(raw, grid, "TidalWater"), grid) > 0,
+           "dug": (_burn(gpd.GeoDataFrame(geometry=ditches), grid) > 0) | (course[0] & ~course[1])}
+    for rule, gone in (("reservoir", reservoir), ("drain", ~keep & ~reservoir & thin), ("pool", ~keep & ~reservoir & ~thin)):
+        out[f"removed_{rule}"] = _burn(water[gone], grid) > 0
     return out
+
+
+DITCH_REACH_M = 20.0
+LINK_REACH_M = 75.0
+POOL_WIDTH_M = 15.0  # prior: mean width that tells a pool from a channel
+CHANNEL_ASPECT = 20.0  # prior: length over width above which water is a channel at any width
+TARN_RELIEF_M = 100.0  # prior: height range within 500 m
+
+
+def _relief(raw: Raw, bounds, crs: str, poly: np.ndarray) -> np.ndarray:
+    """Height range within 500 m of each polygon's middle, from OS Terrain 50."""
+    from .terrain import os_terrain50
+
+    if not len(poly):
+        return np.zeros(0)
+    x0, y0 = (np.floor(v / 100) * 100 - 600 for v in bounds[:2])
+    x1, y1 = (np.ceil(v / 100) * 100 + 600 for v in bounds[2:])
+    g = Grid(crs, 100, x0, y0, x1, y1)
+    z = np.nan_to_num(os_terrain50(raw, g))
+    rng = ndimage.maximum_filter(z, 11) - ndimage.minimum_filter(z, 11)
+    mid = shapely.point_on_surface(poly)
+    return rng[((y1 - shapely.get_y(mid)) // 100).astype(int), ((shapely.get_x(mid) - x0) // 100).astype(int)]
 
 
 HYDROLAKES = "hydrolakes/HydroLAKES_polys_v10_shp.zip"
 
 
-def hydrolakes(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+def _hydrolakes(raw: Raw, grid: Grid) -> gpd.GeoDataFrame:
     p = raw.get("hydrolakes", HYDROLAKES)
-    g = gpd.read_file(f"zip://{p.resolve()}!HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp",
-                      bbox=grid.lonlat_bounds(0.05), columns=[])
-    return {"inland": _burn(g, grid) > 0}
+    return gpd.read_file(f"zip://{p.resolve()}!HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp",
+                         bbox=grid.lonlat_bounds(0.05), columns=["Lake_type"])
 
 
-WATER = {"os_vmd": os_vmd, "hydrolakes": hydrolakes}
+def hydrolakes(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    return {"inland": _burn(_hydrolakes(raw, grid), grid) > 0}
+
+
+def hydrolakes_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    """HydroLAKES without its reservoirs (Lake_type 2)."""
+    g = _hydrolakes(raw, grid)
+    dam = g["Lake_type"] == 2
+    return {"inland": _burn(g[~dam], grid) > 0, "removed_reservoir": _burn(g[dam], grid) > 0}
+
+
+WATER = {"os_vmd": {"present": os_vmd, "natural": os_vmd_natural},
+         "hydrolakes": {"present": hydrolakes, "natural": hydrolakes_natural}}
+# Further sources a water mode reads.
+WATER_NEEDS = {("os_vmd", "natural"): ["os_open_rivers", "os_open_names", "hydrolakes", "os_terrain50"]}
 
 # ---- geology ------------------------------------------------------------------------------------
 
@@ -134,6 +284,20 @@ def bgs625k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
 
 
 SUBSTRATE = {"bgs625k": bgs625k}
+
+TIGHT_COVER = (1, 3, 6, 7, 11, 12)  # till, clays, peat, silts
+
+
+def bare_chalk(s: dict[str, np.ndarray]) -> np.ndarray:
+    return (s["bedrock_class"] == 1) & ~np.isin(s["superficial_class"], TIGHT_COVER)
+
+
+def transmissivity(s: dict[str, np.ndarray]) -> np.ndarray:
+    """m2/day of the ground that drains a slope, from the cover where there is one, else the bedrock. Priors."""
+    bed, sup = s["bedrock_class"], s["superficial_class"]
+    t = np.select([np.isin(bed, (1, 2)), np.isin(bed, (3, 6, 15))], [100.0, 20.0], 5.0)
+    t = np.where(np.isin(sup, (2, 5, 8, 10)), 20.0, t)
+    return np.where(np.isin(sup, TIGHT_COVER), 5.0, np.where(sup == 4, 10.0, t))
 
 # ---- depth to bedrock ---------------------------------------------------------------------------
 

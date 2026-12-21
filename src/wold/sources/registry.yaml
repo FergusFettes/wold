@@ -204,9 +204,11 @@ sources:
     licence:
       class: nc
       name: BGS Non-Commercial Use Licence v1.0
-      url: https://www.bgs.ac.uk/datasets/superficial-deposit-thickness-model/
-      attribution: Contains British Geological Survey materials © UKRI 2026 (SDTM Open V2; user guide BGS OR/26/020)
-      verified: '2026-12-12: licence as stated by the BGS download page'
+      url: https://data.bgs.ac.uk/licences/bgs-non-commercial-licence/version/1/
+      attribution: Derived from and/or containing materials licensed from The British Geological Survey BGS©UKRI,
+        2026
+      verified: '2026-12-21: licence text read. Adapting and distributing are allowed; ''any onward licensing of
+        the Information ... is for Non-Commercial purposes only'''
     notes: Manual download.
     files:
     - path: bgs_sdtm/BGS_SDTM_GB_Open_V2_colour_lookup.zip
@@ -230,11 +232,17 @@ sources:
     - path: hadukgrid/tas_hadukgrid_uk_1km_mon-30y_198101-201012.nc
       url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/tas/mon-30y/v20240514/tas_hadukgrid_uk_1km_mon-30y_198101-201012.nc
       sha256: 5234b951daf825c2228347f90cb1c9b9bad069b3927b771084704e39af767956
+    - path: hadukgrid/tasmin_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/tasmin/mon-30y/v20240514/tasmin_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: 8cd6a6ec1d88fd04690d54562b1a9d7d9a347cc90c2750505424709fbd0c2dc2
+    - path: hadukgrid/tasmax_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/tasmax/mon-30y/v20240514/tasmax_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: 840bf673f3ed033b7d2ee561c63892821e3f7362768a5c930f561067bff237e7
     - path: hadukgrid/rainfall_hadukgrid_uk_1km_mon-30y_198101-201012.nc
       url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/rainfall/mon-30y/v20240514/rainfall_hadukgrid_uk_1km_mon-30y_198101-201012.nc
       sha256: e7b5b27df1922cc3d8c967b46a625af7fcdd43474c5cb956d25a2c6cf00536eb
   chelsa_v21:
-    title: CHELSA v2.1 monthly climatologies 1981-2010 (tas, pr)
+    title: CHELSA v2.1 monthly climatologies 1981-2010 (tas, tasmin, tasmax, pr, rsds)
     version: V.2.1, 1981-2010
     licence:
       class: open
@@ -243,8 +251,7 @@ sources:
       attribution: Karger, D.N. et al. (2017) Climatologies at high resolution for the earth's land surface areas.
         Sci. Data 4, 170122; Karger, D.N. et al. (2021) CHELSA V2.1, EnviDat doi:10.16904/envidat.228
       verified: verified 2026-12-12 from the EnviDat API record chelsa-climatologies
-    notes: 'uint16: temperature 0.1 K, pr 0.1 kg m-2 month-1. Values also over the sea. sha256 values are for a
-      crop of the British domain.'
+    notes: Values also over the sea. sha256 values are for a crop of the British domain.
     doi: 10.16904/envidat.228
     files:
     - path: chelsa_v21/pr_01.tif
@@ -319,6 +326,78 @@ sources:
     - path: chelsa_v21/tas_12.tif
       url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_12_1981-2010_V.2.1.tif
       sha256: 3f29cacdc7888de5dd8d8a7e405d607fb7cf942c1d98febef2b225f262b284ed
+    - path: chelsa_v21/tasmax_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_01_1981-2010_V.2.1.tif
+      sha256: ccfea079104183d4bb839b1f52d6f68dafe739971ea6a7328949a05923078bf1
+    - path: chelsa_v21/tasmax_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_02_1981-2010_V.2.1.tif
+      sha256: 414b4090c35f2e74df77968e29e16211af171dd4f7c5c355c2fe052bbf8f2e16
+    - path: chelsa_v21/tasmax_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_03_1981-2010_V.2.1.tif
+      sha256: 50a218c264a6da60e013aa6da26359538d449e96549e26b067bb4959eff0ab6e
+    - path: chelsa_v21/tasmax_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_04_1981-2010_V.2.1.tif
+      sha256: 03a721085d9ea92f2cd3e4cbd28ea4e891521638d45b26e66519d10c91361c72
+    - path: chelsa_v21/tasmax_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_05_1981-2010_V.2.1.tif
+      sha256: 41ef6bbc913dbe26195d6067c900e8789d1d7bb3b18240bdf36226a96536af34
+    - path: chelsa_v21/tasmax_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_06_1981-2010_V.2.1.tif
+      sha256: 466247f863fbc498021f989844ca62e40f816bc312a40699ec00ac341c058621
+    - path: chelsa_v21/tasmax_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_07_1981-2010_V.2.1.tif
+      sha256: 38cfb30b929e472730c48ce8850e8e143a88ec20515c940994af821721d8c8f0
+    - path: chelsa_v21/tasmax_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_08_1981-2010_V.2.1.tif
+      sha256: f1254649077c86d8d767c1ee12198cab0f39fad33bd8e941bdd63ca40ef6a0b6
+    - path: chelsa_v21/tasmax_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_09_1981-2010_V.2.1.tif
+      sha256: 230741154ffb1802d27f5627840f12bdd274af74a468001d52c9c0f8b750ad6d
+    - path: chelsa_v21/tasmax_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_10_1981-2010_V.2.1.tif
+      sha256: c9918fe345a387262b781462b1062d021cbdbeaa1d729f92c3eaf780cb3b5c6b
+    - path: chelsa_v21/tasmax_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_11_1981-2010_V.2.1.tif
+      sha256: 2b60d426244a21b679a244bb9ed69635d9f621a539de94c9405118b70779ab76
+    - path: chelsa_v21/tasmax_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_12_1981-2010_V.2.1.tif
+      sha256: 9b295394fae8ca2b6108ef10921682f2ae6fefead2a053807a14cb7378f2ce4a
+    - path: chelsa_v21/tasmin_01.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_01_1981-2010_V.2.1.tif
+      sha256: 2f677dc3277722ed647f9ae4a5c15e4514e1d1b2da5fa19c028aba46bf2208b5
+    - path: chelsa_v21/tasmin_02.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_02_1981-2010_V.2.1.tif
+      sha256: 94186f52a28f11c792ca95c0c33d5bcf64584f615195dd09595059841d3731b1
+    - path: chelsa_v21/tasmin_03.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_03_1981-2010_V.2.1.tif
+      sha256: cb818ff7cedea4b0bab5850af0d9ef31e20f5e244f5a00b60f7b70eeb10c2cdd
+    - path: chelsa_v21/tasmin_04.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_04_1981-2010_V.2.1.tif
+      sha256: f81675906070825735348eef0954448ad5c4d4f9c5901303d0bd61d4544c186f
+    - path: chelsa_v21/tasmin_05.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_05_1981-2010_V.2.1.tif
+      sha256: 8d53a8dd075e2255a027cff7a0a234546c94bc9c63c91f390cdf4573bd9e2f89
+    - path: chelsa_v21/tasmin_06.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_06_1981-2010_V.2.1.tif
+      sha256: 8af3dc5b942c4b873ac5336ce6401e9643c2140fba6934a98b3aa3da261b889f
+    - path: chelsa_v21/tasmin_07.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_07_1981-2010_V.2.1.tif
+      sha256: ccf2100634d69dc79ff348332bf9a806c89376d3635731b27cc27bc1cab3f959
+    - path: chelsa_v21/tasmin_08.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_08_1981-2010_V.2.1.tif
+      sha256: 900e9e44d077a2f896ed240691e869552ad110e965530516a4b1f1af8f1c79a7
+    - path: chelsa_v21/tasmin_09.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_09_1981-2010_V.2.1.tif
+      sha256: 23a1be51244e9a7c501390cfbbbe3314778c2072d96aef63b5d3751545641227
+    - path: chelsa_v21/tasmin_10.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_10_1981-2010_V.2.1.tif
+      sha256: ce7b0a4b3e84354b5d74cbd7506ee46c5337795f9a49d5ed41033ce1dad320f7
+    - path: chelsa_v21/tasmin_11.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_11_1981-2010_V.2.1.tif
+      sha256: 8c928be088ac5d4de003dca24ff519fddd9983256efc57b6687284e2caebc845
+    - path: chelsa_v21/tasmin_12.tif
+      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_12_1981-2010_V.2.1.tif
+      sha256: fd641255a0c66fce510c533181a9d1d87e88dc2f221db5a96c27a46d2f35bab4
   chelsa_trace21k:
     title: CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM
     version: V1.0, time id -117 (nearest century to 11700 BP)
@@ -448,7 +527,8 @@ sources:
       url: https://opendatacommons.org/licenses/odbl/1-0/
       attribution: 'Hengl, T. et al. (2017) SoilGrids250m, PLoS ONE 12(2): e0169748; Shangguan, W. et al. (2017).
         ISRIC - World Soil Information'
-      verified: '2026-12-21: resourceConstraints of ISRIC metadata record f36117ea-9be5-4afd-bb7d-7a3e77bf392a name ODbL v1.0 but link to the DbCL 1.0 page. SoilGrids 2.0 is CC BY 4.0; this older layer is not'
+      verified: '2026-12-21: resourceConstraints of ISRIC metadata record f36117ea-9be5-4afd-bb7d-7a3e77bf392a name
+        ODbL v1.0 but link to the DbCL 1.0 page. SoilGrids 2.0 is CC BY 4.0; this older layer is not'
     notes: cm, EPSG:4326. sha256 is for a crop of the British domain.
     files:
     - path: soilgrids/bdticm.tif
@@ -477,7 +557,8 @@ sources:
       url: https://www.hydrosheds.org/products/hydrolakes
       attribution: Messager, M.L. et al. (2016) Estimating the volume and age of water stored in global lakes using
         a geo-statistical approach. Nat. Commun. 7, 13603
-      verified: 'unverified: landsim records the licence page as stating CC BY 4.0'
+      verified: '2026-12-21: hydrosheds.org/products/hydrolakes, ''licensed under a Creative Commons Attribution
+        (CC-BY) 4.0 International License'''
     notes: Global. Reservoirs included.
     files:
     - path: hydrolakes/HydroLAKES_polys_v10_shp.zip
@@ -493,4 +574,25 @@ sources:
       attribution: © Environment Agency copyright and/or database right 2022. All rights reserved.
       verified: '2026-12-21: the mirror''s README states OGL for the EA original and for the conversion'
     notes: Bare earth, England only. Read at the 4 m overview, then averaged to 10 m.
+    files: []
+  os_open_rivers:
+    title: OS Open Rivers (watercourse links with form and name)
+    version: GB GeoPackage, OS Downloads API
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.ordnancesurvey.co.uk/products/os-open-rivers
+      attribution: Contains OS data © Crown copyright and database right 2026
+      verified: '2026-12-21: OS OpenData product, OGL v3; product page not opened'
+    notes: 'Generalised network: small headwater streams are left out.'
+    files: []
+  os_open_names:
+    title: OS Open Names (named places; here, names of water bodies)
+    version: GB CSV, OS Downloads API
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.ordnancesurvey.co.uk/products/os-open-names
+      attribution: Contains OS data © Crown copyright and database right 2026
+      verified: '2026-12-21: OS OpenData product, OGL v3; product page not opened'
     files: []

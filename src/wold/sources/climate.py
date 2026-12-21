@@ -1,4 +1,5 @@
-"""Monthly climate adapters: {'tas': degC, 'pr': mm/month}, arrays (ny, nx, 12)."""
+"""Monthly climate adapters, arrays (ny, nx, 12): 'tas' degC, 'pr' mm/month, 'dtr' (daily maximum less
+minimum) K, and 'rsds' (sunshine at the surface) MJ/m2/day where the source has it."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ from ..grid import Grid
 from . import Raw, rasters
 from .ground import cropped
 
-HADUK = {"tas": "tas", "pr": "rainfall"}
+HADUK = {"tas": "tas", "pr": "rainfall", "tasmin": "tasmin", "tasmax": "tasmax"}
 
 
 def hadukgrid(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
@@ -30,6 +31,7 @@ def hadukgrid(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
         t = Affine(res, 0, x[0] - res / 2, 0, -res, y[0] + res / 2)
         method = "average" if grid.res >= res else "bilinear"
         out[v] = np.stack([rasters.warp(m, t, "EPSG:27700", grid, method) for m in a], -1)
+    out["dtr"] = out.pop("tasmax") - out.pop("tasmin")
     return out
 
 
@@ -38,16 +40,19 @@ CHELSA = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-201
 
 def chelsa_v21(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     method = "average" if grid.res >= 1000 else "bilinear"
-    keys = [(v, m) for v in ("tas", "pr") for m in range(1, 13)]
+    keys = [(v, m) for v in ("tas", "pr", "tasmin", "tasmax", "rsds") for m in range(1, 13)]
     with ThreadPoolExecutor(8) as ex:
         paths = list(ex.map(lambda k: cropped(
             raw, "chelsa_v21", f"chelsa_v21/{k[0]}_{k[1]:02d}.tif",
-            f"{CHELSA}/{k[0]}/CHELSA_{k[0]}_{k[1]:02d}_1981-2010_V.2.1.tif", grid), keys))
+            f"{CHELSA}/{k[0]}/CHELSA_{k[0]}_" + ("1981-2010_{:02d}" if k[0] == "rsds" else "{:02d}_1981-2010").format(k[1])
+            + "_V.2.1.tif", grid), keys))
     out = {}
     for (v, _), p in zip(keys, paths, strict=True):
-        kw = dict(scale=0.1) if v == "pr" else dict(scale=0.1, offset=-273.15)
+        kw = {"pr": dict(scale=0.1), "rsds": dict(scale=0.001)}.get(v, dict(scale=0.1, offset=-273.15))
         out.setdefault(v, []).append(rasters.read(p, grid, method, nodata=(65535,), **kw))
-    return {v: np.stack(a, -1) for v, a in out.items()}
+    out = {v: np.stack(a, -1) for v, a in out.items()}
+    out["dtr"] = out.pop("tasmax") - out.pop("tasmin")
+    return out
 
 
 def chelsa_trace21k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
@@ -59,7 +64,29 @@ def chelsa_trace21k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
                                       grid, method, **kw) for m in range(1, 13)], -1)
 
     t = dict(nodata=(0, 65535), scale=0.1, offset=-273.15)
-    return {"tas": (months("tasmin", **t) + months("tasmax", **t)) / 2, "pr": months("pr", nodata=(65535,))}
+    lo, hi = months("tasmin", **t), months("tasmax", **t)
+    return {"tas": (lo + hi) / 2, "pr": months("pr", nodata=(65535,)), "dtr": hi - lo}
+
+
+DAYS = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+
+
+MID_MONTH = np.cumsum(DAYS) - DAYS / 2
+
+
+def extraterrestrial(lat_deg: np.ndarray, j: np.ndarray = MID_MONTH) -> np.ndarray:
+    """Sunshine at the top of the atmosphere, MJ/m2/day, on days `j` of the year (FAO-56 eq. 21-25)."""
+    dr = 1 + 0.033 * np.cos(2 * np.pi * j / 365)
+    dec = 0.409 * np.sin(2 * np.pi * j / 365 - 1.39)
+    lat = np.radians(np.asarray(lat_deg, float))[..., None]
+    ws = np.arccos(np.clip(-np.tan(lat) * np.tan(dec), -1, 1))
+    return 24 * 60 / np.pi * 0.0820 * dr * (ws * np.sin(lat) * np.sin(dec) + np.cos(lat) * np.cos(dec) * np.sin(ws))
+
+
+def hargreaves(tas: np.ndarray, dtr: np.ndarray, lat_deg: np.ndarray) -> np.ndarray:
+    """Potential evaporation of a short grass, mm/month (Hargreaves and Samani 1985; FAO-56 eq. 52)."""
+    per_day = 0.0023 * np.maximum(tas + 17.8, 0) * np.sqrt(np.maximum(dtr, 0)) * 0.408 * extraterrestrial(lat_deg)
+    return per_day * DAYS
 
 
 CLIMATE = {"hadukgrid": hadukgrid, "chelsa_v21": chelsa_v21, "chelsa_trace21k": chelsa_trace21k}

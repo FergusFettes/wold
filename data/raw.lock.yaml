@@ -363,3 +363,13 @@ ea_lidar/TL29sw_10m.tif:
   sha256: 39e541fbace0e946a4c2639ba4776e33138f883a011df82b1eb04454812219c7
   source: ea_lidar
   url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL29sw_DTM_1m.tif
+os_open_names/opname_csv_gb.zip:
+  bytes: 103312081
+  sha256: 81ee5ba2c96d8fe5ddbf83fb4f9928e8740563618c6c5eb9376280b399a74532
+  source: os_open_names
+  url: https://api.os.uk/downloads/v1/products/OpenNames/downloads?area=GB&format=CSV&redirect
+os_open_rivers/oprvrs_gpkg_gb.zip:
+  bytes: 52461242
+  sha256: abc676f979424772a9f52525b6acb30e1ae8ff6baa178e89c72a8a17e4f80678
+  source: os_open_rivers
+  url: https://api.os.uk/downloads/v1/products/OpenRivers/downloads?area=GB&format=GeoPackage&redirect

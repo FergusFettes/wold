@@ -59,6 +59,11 @@ class Grid:
         w, s, e, n = t.transform_bounds(*self.bounds, densify_pts=51)
         return w - margin_deg, s - margin_deg, e + margin_deg, n + margin_deg
 
+    def latitudes(self) -> np.ndarray:
+        ny, nx = self.shape
+        x, y = np.meshgrid(self.xmin + (np.arange(nx) + 0.5) * self.res, self.ymax - (np.arange(ny) + 0.5) * self.res)
+        return Transformer.from_crs(self.crs, "EPSG:4326", always_xy=True).transform(x, y)[1]
+
     @property
     def lattice(self) -> dict:
         """Parent lattice: this grid's (y0, x0) offset in it and its size (NY, NX)."""
