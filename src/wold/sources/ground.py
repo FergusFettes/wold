@@ -42,10 +42,27 @@ def _rasterize(shapes: list, grid: Grid, **kw) -> np.ndarray:
             hit = np.sort(tree.query(box(c0 * grid.res, -r1 * grid.res, c1 * grid.res, -r0 * grid.res)))
             if not len(hit):
                 continue
-            a = rasterize([shapes[i] for i in hit], (r1 - tr * n, c1 - tc * n),
+            a = rasterize(_rings([shapes[i] for i in hit]), (r1 - tr * n, c1 - tc * n),
                           transform=Affine(grid.res, 0, x0, 0, -grid.res, y0), dtype="uint8", **kw)
             out[r0 - top:r1 - top, c0 - left:c1 - left] = a[r0 - tr * n:, c0 - tc * n:]
     return out
+
+
+def _rings(shapes: list) -> list:
+    """The same shapes as GeoJSON-like dicts, made in bulk: rasterio converts shapely shapes point by point."""
+    geoms = shapely.force_2d(np.array([s for s, _ in shapes], object))
+    part, of = shapely.get_parts(geoms, return_index=True)
+    kind = set(shapely.get_type_id(part).tolist())
+    if kind not in ({1}, {3}) or shapely.is_empty(part).any():
+        return shapes
+    _, xy, at = shapely.to_ragged_array(part)
+    xy, at = xy.tolist(), [a.tolist() for a in at]
+    vals = [shapes[i][1] for i in of]
+    if kind == {1}:
+        return [({"type": "LineString", "coordinates": xy[a:b]}, v) for a, b, v in zip(at[0], at[0][1:], vals, strict=False)]
+    ring, poly = at
+    return [({"type": "Polygon", "coordinates": [xy[ring[k]:ring[k + 1]] for k in range(a, b)]}, v)
+            for a, b, v in zip(poly, poly[1:], vals, strict=False)]
 
 
 def _burn(gdf: gpd.GeoDataFrame, grid: Grid, values=None) -> np.ndarray:
@@ -124,20 +141,27 @@ def _tile20(x: float, y: float) -> str:
     return f"{_os_letters(x, y)}{int(x % 1e5 // 20000 * 2)}{int(y % 1e5 // 20000 * 2)}"
 
 
-def _links(raw: Raw, bounds) -> tuple[gpd.GeoDataFrame, np.ndarray, np.ndarray]:
-    """OS Open Rivers links in a box, their lines, and which were dug (by name, form or straightness)."""
-    p = raw.fetch_url("os_open_rivers", RIVERS, RIVERS_URL)
-    links = gpd.read_file(f"/vsizip/{p.resolve()}/Data/oprvrs_gb.gpkg", layer="watercourse_link", bbox=tuple(bounds))
+@lru_cache(maxsize=1)
+def _all_links(path: str) -> tuple[shapely.STRtree, np.ndarray]:
+    links = gpd.read_file(f"/vsizip/{path}/Data/oprvrs_gb.gpkg", layer="watercourse_link", columns=["watercourse_name", "form"])
     line = shapely.line_merge(shapely.force_2d(links.geometry.values))
     name = links["watercourse_name"].fillna("").astype(str)
     dug = (name.str.contains(DUG, case=False) | (links["form"] == "canal")
            | ((name == "") & (links["form"] == "inlandRiver") & (_sinuosity(line) < STRAIGHT))).to_numpy(bool)
-    return links, line, dug
+    return shapely.STRtree(line), dug
+
+
+def _links(raw: Raw, bounds) -> tuple[np.ndarray, np.ndarray]:
+    """OS Open Rivers links in a box, and which were dug (by name, form or straightness). The country is
+    read once: that costs no more than one box, since the zip has to be unpacked to the end."""
+    tree, dug = _all_links(str(raw.fetch_url("os_open_rivers", RIVERS, RIVERS_URL).resolve()))
+    hit = np.sort(tree.query(box(*bounds)))
+    return tree.geometries[hit], dug[hit]
 
 
 def river_courses(raw: Raw, grid: Grid) -> np.ndarray:
     """Pixels on any OS Open Rivers link, dug or not: where rivers run today."""
-    _, line, _ = _links(raw, grid.bounds)
+    line, _ = _links(raw, grid.bounds)
     if not len(line):
         return np.zeros(grid.shape, bool)
     return _rasterize([(g, 1) for g in line], grid, all_touched=True) > 0
@@ -152,7 +176,7 @@ def os_vmd_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     water = _vmd(raw, grid, "SurfaceWater_Area")
     x0, y0, x1, y1 = water.total_bounds if len(water) else grid.bounds
     reach = (min(x0, grid.xmin), min(y0, grid.ymin), max(x1, grid.xmax), max(y1, grid.ymax))
-    _, line, dug = _links(raw, reach)
+    line, dug = _links(raw, reach)
     poly = water.geometry.values
     share = np.zeros(len(poly))
     if len(poly) and (~dug).any():
@@ -163,7 +187,7 @@ def os_vmd_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     lakes = _hydrolakes(raw, grid)
     kind = np.zeros(len(poly), int)  # 1 lake, 2 reservoir, 3 natural lake with a dam
     if len(lakes) and len(poly):
-        g = lakes.geometry.to_crs(grid.crs).values
+        g = lakes.geometry.values
         i, j = shapely.STRtree(g).query(shapely.point_on_surface(poly), predicate="intersects")
         kind[i] = lakes["Lake_type"].to_numpy(int)[j]
     run = np.maximum(shapely.length(poly) / 2, 1)
@@ -217,10 +241,19 @@ def _relief(raw: Raw, bounds, crs: str, poly: np.ndarray) -> np.ndarray:
 HYDROLAKES = "hydrolakes/HydroLAKES_polys_v10_shp.zip"
 
 
+@lru_cache(maxsize=2)
+def _lakes(path: str, lonlat: tuple, crs: str) -> gpd.GeoDataFrame:
+    return gpd.read_file(f"zip://{path}!HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp",
+                         bbox=lonlat, columns=["Lake_type"]).to_crs(crs)
+
+
 def _hydrolakes(raw: Raw, grid: Grid) -> gpd.GeoDataFrame:
-    p = raw.get("hydrolakes", HYDROLAKES)
-    return gpd.read_file(f"zip://{p.resolve()}!HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp",
-                         bbox=grid.lonlat_bounds(0.05), columns=["Lake_type"])
+    """Lakes of the whole cut if the grid is a block of it: each read scans the world."""
+    p, r = raw.get("hydrolakes", HYDROLAKES), raw.reach
+    pad = 2000 if grid.crs == "EPSG:27700" else 0
+    whole = r is not None and r.crs == grid.crs and (
+        r.xmin - pad <= grid.xmin and r.ymin - pad <= grid.ymin and r.xmax + pad >= grid.xmax and r.ymax + pad >= grid.ymax)
+    return _lakes(str(p.resolve()), tuple((r if whole else grid).lonlat_bounds(0.05)), grid.crs)
 
 
 def hydrolakes(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:

@@ -19,8 +19,12 @@ LOCK = "raw.lock.yaml"
 AGENT = {"User-Agent": "wold"}
 
 
+def _load(path: Path):
+    return yaml.load(path.read_text(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
 def load_registry(path: Path = REGISTRY) -> dict[str, dict]:
-    return yaml.safe_load(path.read_text())["sources"]
+    return _load(path)["sources"]
 
 
 def sha256(path: Path) -> str:
@@ -72,6 +76,7 @@ class Raw:
         self.dirs = [Path(d).expanduser() for d in self.dirs]
         self._lock_path = self.dirs[0].parent / LOCK
         self._hash_path = self.dirs[0] / ".hashes.json"
+        self._lock_seen = (None, {})
         self._hashes = json.loads(self._hash_path.read_text()) if self._hash_path.exists() else {}
 
     def _hash(self, p: Path) -> str:
@@ -85,7 +90,14 @@ class Raw:
         return self._hashes[key]
 
     def lock(self) -> dict:
-        return (yaml.safe_load(self._lock_path.read_text()) or {}) if self._lock_path.exists() else {}
+        """The download lock, parsed again only when the file has changed. Do not modify it."""
+        if not self._lock_path.exists():
+            return {}
+        st = self._lock_path.stat()
+        key, seen = (st.st_ino, st.st_mtime_ns, st.st_size), self._lock_seen
+        if seen[0] != key:
+            seen = self._lock_seen = (key, _load(self._lock_path) or {})
+        return seen[1]
 
     def exists(self, rel: str) -> bool:
         return any((d / rel).exists() for d in self.dirs)
