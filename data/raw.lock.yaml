@@ -1,0 +1,245 @@
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_01.tif:
+  bytes: 7665
+  sha256: cb27b42247a062c0b25a1c7253741ca47de991e60fe63027488171a2fb8ed87e
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_01_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_02.tif:
+  bytes: 7645
+  sha256: 9ec8b81c29bcbcc0303f2a7153435a35c9a0b607d9a824a2a35d9350a5d81e6c
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_02_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_03.tif:
+  bytes: 7711
+  sha256: e10f36c9da8cdfd4823febd992d4fe0a68d1a3799c4735740c395a9c31f0e110
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_03_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_04.tif:
+  bytes: 7656
+  sha256: bb8f1f7a7feb99d0a5a6e7021a4f604cf6d980c36fa4b2c49c8d0583a643e4c1
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_04_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_05.tif:
+  bytes: 7853
+  sha256: 2ad8145bc4604846fcd5c7b4ba68907fb58cb3b08efc6538f48ef9b3335cd9c8
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_05_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_06.tif:
+  bytes: 8063
+  sha256: 0ed54b360718161ffcf5803c68a0c01fd2b90ab1cd29e47aee1a86e510ea4829
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_06_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_07.tif:
+  bytes: 8202
+  sha256: 0813f077f9a3eef76d8d8e864a6f5d01791b0bfa04c90e69ff75a05055658d9a
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_07_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_08.tif:
+  bytes: 8183
+  sha256: 1bbc8f8aaa0362a2aaf686a2e1d1dc26d16f4cd18332853dd4408fec2cb5d5a0
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_08_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_09.tif:
+  bytes: 7915
+  sha256: 4b2b10ba527638edb0eccf7405d51a79a925c9929ead797727b96ba3cb2f9ab4
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_09_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_10.tif:
+  bytes: 7695
+  sha256: ca46d07bff2da30ba5d4754ee922b6e4c90445f2bfd3b17744ce70790ab03950
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_10_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_11.tif:
+  bytes: 7759
+  sha256: c64b1fbbafb42e3793709208aeb8db8a200b7dd14bb984bd3b32346aa3f01249
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_11_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/pr_12.tif:
+  bytes: 7721
+  sha256: aa86686305604c96bfe4fc28344c291b6b01f32eb80065e75b622886dbbafca9
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_12_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_01.tif:
+  bytes: 6114
+  sha256: 536413c4434bb20ddf375dc0433d483b92eb1738e60cfb8d3c0cd45032ce28ef
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_01_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_02.tif:
+  bytes: 6118
+  sha256: 607784abbac082fccaf8ddc32cfbd472d5fb2bf9beab90ef2986de3f0c598076
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_02_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_03.tif:
+  bytes: 6107
+  sha256: b6ae49d69509d0e79b7653ba1d18f5ac8de8db1d5c4b5c58b208d99f55acc35d
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_03_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_04.tif:
+  bytes: 6096
+  sha256: ed83e48cb31dac0c9dccda21acad357c0f372e0df5929694fa01fa812968ccfe
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_04_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_05.tif:
+  bytes: 6119
+  sha256: 3780c32cdd2bb2a8e464ad5140a83405d0f871b0b80298a8363f2a8dcf900bc4
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_05_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_06.tif:
+  bytes: 6173
+  sha256: f4a36f98d49f15d2fc5b598845d7aa809c5d7032e198b5629bd5ce1f78f43268
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_06_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_07.tif:
+  bytes: 6153
+  sha256: d1a9eed634fcdeffddb8bdfee7df0c949a41954e0487b1e68c2aaf41ccb09ba4
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_07_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_08.tif:
+  bytes: 6180
+  sha256: b93885eb7cf829ae8c666e8d104c02b55a6daa4eb947f6789719414a16dec1e4
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_08_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_09.tif:
+  bytes: 6159
+  sha256: 4f3535e229f4082c4ca6ac7e42c9210167df3e1ab2a4af6f45867c795507014d
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_09_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_10.tif:
+  bytes: 6110
+  sha256: 3f62245daf5d5f4a5578c76253154ce6f75abdee7fb28a10f999e1d499683133
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_10_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_11.tif:
+  bytes: 6108
+  sha256: 337ed6e1a9ad290b4c8bf555ef54c2e09f3223b6ed6f47f354d5a68b5795f1f2
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_11_1981-2010_V.2.1.tif
+chelsa_v21/EPSG32632_545000_5160000_592000_5206000/tas_12.tif:
+  bytes: 6076
+  sha256: 78c29feac3f2abba53c3ddf8648acf4d581ff084aaecae0f7052c437d606262a
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_12_1981-2010_V.2.1.tif
+copernicus_glo30/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif:
+  bytes: 42078066
+  sha256: 6a7eccb6d198f01a1fdfcca0e1cef837ef294456fb7243ec4d0966e089b1e7fc
+  source: copernicus_glo30
+  url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif
+copernicus_glo30/Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif:
+  bytes: 41806592
+  sha256: d24d707f394668ef429b28b22d1afc51f7ac5047293de177e46d9dc186c6b448
+  source: copernicus_glo30
+  url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E010_00_DEM/Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif
+copernicus_glo30/Copernicus_DSM_COG_10_N47_00_E009_00_DEM.tif:
+  bytes: 39943901
+  sha256: ca0b7567f5e12b8c814500bcf434855fb2a1084248bb80d3c80a91169887817c
+  source: copernicus_glo30
+  url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E009_00_DEM/Copernicus_DSM_COG_10_N47_00_E009_00_DEM.tif
+copernicus_glo30/Copernicus_DSM_COG_10_N47_00_E010_00_DEM.tif:
+  bytes: 41739228
+  sha256: 81da8ebbaa01e294ebf5dac218c66db6ba9c6b6ebe6a45c19f112e339dddaa16
+  source: copernicus_glo30
+  url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E010_00_DEM/Copernicus_DSM_COG_10_N47_00_E010_00_DEM.tif
+ea_lidar/NY20ne_10m.tif:
+  bytes: 627722
+  sha256: 4050e0d53155e27e8af2c4d4eb26e5629071832d550105631f02658e06cf1a0e
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY20ne_DTM_1m.tif
+ea_lidar/NY21ne_10m.tif:
+  bytes: 612419
+  sha256: 587907b6ecae52ae1c1dac42af79b86cd8ae854052f9c4640e48f13078b0c3ea
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY21ne_DTM_1m.tif
+ea_lidar/NY21se_10m.tif:
+  bytes: 635656
+  sha256: db6aca60e7854e7341208d5ae937da77ea5f859aca2948c4ec2585f34aba2f93
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY21se_DTM_1m.tif
+ea_lidar/NY30ne_10m.tif:
+  bytes: 638757
+  sha256: e83f80270605d9a837a00bfb311578289f61accf0483d241d0f6d880d5523d04
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY30ne_DTM_1m.tif
+ea_lidar/NY30nw_10m.tif:
+  bytes: 654215
+  sha256: edb61d7a95ba65ad320ae5f3e36963a629d7cba9ea70634d8a21d4bce26a9257
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY30nw_DTM_1m.tif
+ea_lidar/NY31ne_10m.tif:
+  bytes: 588212
+  sha256: 48ecfea329107397489c132f9bf775fd85c61b3aad73e49843858b4aa7f1062f
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY31ne_DTM_1m.tif
+ea_lidar/NY31nw_10m.tif:
+  bytes: 579305
+  sha256: 0d050b97bb00f4048594a4b59908e764c3099e62d02412c27acf40847cc8cf9e
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY31nw_DTM_1m.tif
+ea_lidar/NY31se_10m.tif:
+  bytes: 625000
+  sha256: 3adb9e0f5be9873c04abb3efdf2bad9c337671165ab59797042989dce80426ff
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY31se_DTM_1m.tif
+ea_lidar/NY31sw_10m.tif:
+  bytes: 607211
+  sha256: cdf96b3449c0570a0546b778ac2999693932a4803d6dfc9d8db306e58be7cf48
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/NY31sw_DTM_1m.tif
+ea_lidar/SU06ne_10m.tif:
+  bytes: 579685
+  sha256: f6d659215af0fc0fbdb6b0e5e46cf53e556a498686deb04cfb69e6f30a7feed1
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU06ne_DTM_1m.tif
+ea_lidar/SU07ne_10m.tif:
+  bytes: 584504
+  sha256: 1a6c73d5145a49cbfd3704954e5e12b4c051d280bb61e6e73ffb223f876cc509
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU07ne_DTM_1m.tif
+ea_lidar/SU07se_10m.tif:
+  bytes: 552077
+  sha256: 30c00f3b4afbe0b76f5648959b913948d2e8a8e7900721d7217843d2cb40bcfc
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU07se_DTM_1m.tif
+ea_lidar/SU16ne_10m.tif:
+  bytes: 584892
+  sha256: bdb51d7da27391bc28ccba7ea033fb1fce76e6475b1db9fd70d766a0412a1d63
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU16ne_DTM_1m.tif
+ea_lidar/SU16nw_10m.tif:
+  bytes: 586464
+  sha256: 8f1582bd2685199448171fe606e9c87e0ea1ed59971343814a3499dc7762e893
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU16nw_DTM_1m.tif
+ea_lidar/SU17ne_10m.tif:
+  bytes: 565706
+  sha256: 9753a0c4e860dcfaca48b558fbc6d5566c8910efaec9277900f272c180979c52
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU17ne_DTM_1m.tif
+ea_lidar/SU17nw_10m.tif:
+  bytes: 573544
+  sha256: dd6396b167e3d086d37dd7afc00da4cece59236e71b2759aec9f4869053270f2
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU17nw_DTM_1m.tif
+ea_lidar/SU17se_10m.tif:
+  bytes: 590172
+  sha256: 2d1b2f828cc167a568318d97692ff47307a4023c2799b8c124e8035d97ae7490
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU17se_DTM_1m.tif
+ea_lidar/SU17sw_10m.tif:
+  bytes: 580042
+  sha256: a96d12620d19c9ed3291ab2372ec925699148f534c68c233c44fc820632133e3
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU17sw_DTM_1m.tif
+ea_lidar/SU26nw_10m.tif:
+  bytes: 579384
+  sha256: 04ff6f26c8a77021e6ca447c17f0551fc239121a23ed5fbc70b2527764044a3e
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU26nw_DTM_1m.tif
+ea_lidar/SU27nw_10m.tif:
+  bytes: 584830
+  sha256: 90ebf243ca272438e460ce81d10b95ad8137dffa30c3dc475cef46cb198b6d4d
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU27nw_DTM_1m.tif
+ea_lidar/SU27sw_10m.tif:
+  bytes: 584923
+  sha256: 65f94f03a65f7eea65e98f7178878badef0055fa435234cc80dee56c7c28f323
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/SU27sw_DTM_1m.tif

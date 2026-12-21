@@ -74,9 +74,10 @@ def _flow(z: np.ndarray, res: float):
 
 @dataclass
 class Rivers:
-    """River courses from a wider, coarser terrain: vertices (x, y) in flow order with drained area."""
+    """River courses from a wider, coarser terrain: vertices (x, y) in flow order, drained area (km2)
+    and distance to the outlet (m)."""
 
-    paths: list[tuple[np.ndarray, np.ndarray, np.ndarray]]
+    paths: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
 
 
 def context_rivers(z: np.ndarray, grid: Grid, min_km2: float = P["river_burn_km2"]) -> Rivers:
@@ -91,25 +92,30 @@ def context_rivers(z: np.ndarray, grid: Grid, min_km2: float = P["river_burn_km2
         heads = flat.copy()
         idx = np.flatnonzero(flat)
         heads[ds[idx][ds[idx] != idx]] = False
-        seen = np.zeros(flat.size, bool)
-        for h in np.flatnonzero(heads)[np.argsort(-area[np.flatnonzero(heads)])]:
+        seen, dist = np.zeros(flat.size, bool), np.zeros(flat.size)
+        for h in np.flatnonzero(heads):
             path = [h]
             while not seen[path[-1]] and ds[path[-1]] != path[-1] and ds[path[-1]] >= 0:
                 seen[path[-1]] = True
                 path.append(ds[path[-1]])
             seen[path[-1]] = True
             p = np.array(path)
-            paths.append((grid.xmin + (p % ncol + 0.5) * grid.res, grid.ymax - (p // ncol + 0.5) * grid.res, area[p]))
+            x, y = grid.xmin + (p % ncol + 0.5) * grid.res, grid.ymax - (p // ncol + 0.5) * grid.res
+            # A path that joins an earlier one ends at the junction, which already has its distance.
+            step = np.r_[np.hypot(np.diff(x), np.diff(y)), 0.0]
+            dist[p] = dist[p[-1]] + step[::-1].cumsum()[::-1]
+            paths.append((x, y, area[p], dist[p]))
     return Rivers(paths)
 
 
 def _burn(z: np.ndarray, grid: Grid, rivers: Rivers) -> tuple[np.ndarray, np.ndarray]:
-    """Lower the terrain along the context rivers, deeper with drained area so each course drains
-    downstream, and return the area (km2) that enters the grid from outside."""
+    """Lower the terrain along the context rivers, deeper towards the outlet so each course falls
+    all the way, and return the area (km2) that enters the grid from outside."""
     out, inflow = z.copy(), np.zeros(z.shape)
     ny, nx = z.shape
     depth = np.zeros(z.shape)
-    for x, y, a in rivers.paths:
+    far = max((d.max() for *_, d in rivers.paths), default=0.0)
+    for x, y, a, dist in rivers.paths:
         n = max(1, math.ceil(np.hypot(np.diff(x), np.diff(y)).max(initial=0) / grid.res * 2))
         t = np.arange((len(x) - 1) * n + 1) / n if len(x) > 1 else np.zeros(1)
         k = np.arange(len(x))
@@ -119,7 +125,7 @@ def _burn(z: np.ndarray, grid: Grid, rivers: Rivers) -> tuple[np.ndarray, np.nda
         ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx)
         entry = ok & ~np.r_[True, ok[:-1]]
         inflow[r[entry], c[entry]] = np.maximum(inflow[r[entry], c[entry]], area[entry])
-        np.maximum.at(depth, (r[ok], c[ok]), 1000 + area[ok])
+        np.maximum.at(depth, (r[ok], c[ok]), 1000 + 0.01 * (far - np.interp(t, k, dist)[ok]))
     on = (depth > 0) & np.isfinite(z)
     out[on] = -depth[on]
     return out, np.where(np.isfinite(z), inflow, 0)

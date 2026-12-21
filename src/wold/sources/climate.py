@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 from affine import Affine
 
@@ -37,10 +39,12 @@ CHELSA = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-201
 def chelsa_v21(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     method = "average" if grid.res >= 1000 else "bilinear"
     keys = [(v, m) for v in ("tas", "pr") for m in range(1, 13)]
+    with ThreadPoolExecutor(8) as ex:
+        paths = list(ex.map(lambda k: cropped(
+            raw, "chelsa_v21", f"chelsa_v21/{k[0]}_{k[1]:02d}.tif",
+            f"{CHELSA}/{k[0]}/CHELSA_{k[0]}_{k[1]:02d}_1981-2010_V.2.1.tif", grid), keys))
     out = {}
-    for v, m in keys:
-        p = cropped(raw, "chelsa_v21", f"chelsa_v21/{v}_{m:02d}.tif",
-                    f"{CHELSA}/{v}/CHELSA_{v}_{m:02d}_1981-2010_V.2.1.tif", grid)
+    for (v, _), p in zip(keys, paths, strict=True):
         kw = dict(scale=0.1) if v == "pr" else dict(scale=0.1, offset=-273.15)
         out.setdefault(v, []).append(rasters.read(p, grid, method, nodata=(65535,), **kw))
     return {v: np.stack(a, -1) for v, a in out.items()}

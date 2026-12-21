@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
-import urllib.parse
+import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,6 +26,21 @@ def load_registry(path: Path = REGISTRY) -> dict[str, dict]:
 def sha256(path: Path) -> str:
     with open(path, "rb") as fh:
         return hashlib.file_digest(fh, "sha256").hexdigest()
+
+
+@contextmanager
+def _exclusive(path: Path):
+    """One writer at a time, across threads and processes."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
+
+
+def _replace(path: Path, text: str) -> None:
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as fh:
+        fh.write(text)
+    os.replace(fh.name, path)
 
 
 class ChecksumError(RuntimeError):
@@ -61,8 +78,9 @@ class Raw:
         key = f"{p.resolve()}|{st.st_size}|{st.st_mtime_ns}"
         if key not in self._hashes:
             self._hashes[key] = sha256(p)
-            self.dirs[0].mkdir(parents=True, exist_ok=True)
-            self._hash_path.write_text(json.dumps(self._hashes, indent=0))
+            with _exclusive(self.dirs[0] / ".lock"):
+                saved = json.loads(self._hash_path.read_text()) if self._hash_path.exists() else {}
+                _replace(self._hash_path, json.dumps(saved | dict(self._hashes), indent=0))
         return self._hashes[key]
 
     def lock(self) -> dict:
@@ -92,12 +110,12 @@ class Raw:
             raise MissingRaw(f"{source}: {rel} is missing and downloads are off ({url})")
         out = self.dirs[0] / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_name("part-" + out.name)
+        tmp = out.with_name(f"part-{os.getpid()}-{out.name}")
         write(tmp)
         tmp.rename(out)
-        lock = self.lock() | {rel: {"source": source, "url": url, "bytes": out.stat().st_size,
-                                    "sha256": sha256(out)}}
-        self._lock_path.write_text(yaml.safe_dump(lock, sort_keys=True, width=110))
+        entry = {"source": source, "url": url, "bytes": out.stat().st_size, "sha256": sha256(out)}
+        with _exclusive(self.dirs[0] / ".lock"):
+            _replace(self._lock_path, yaml.safe_dump(self.lock() | {rel: entry}, sort_keys=True, width=110))
         return self.get(source, rel)
 
     def fetch_url(self, source: str, rel: str, url: str) -> Path | None:
@@ -118,6 +136,3 @@ class Raw:
 
             return self.add(source, rel, url, write)
 
-
-def url_quote(u: str) -> str:
-    return urllib.parse.quote(u, safe=":/?=&%")

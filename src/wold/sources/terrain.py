@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import math
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import rasterio
@@ -110,21 +111,27 @@ def ea_lidar(raw: Raw, grid: Grid) -> np.ndarray:
         raise ValueError("ea_lidar is held at 10 m: ask for a multiple of 10 m")
     fine = Grid(grid.crs, 10, *grid.bounds)
     z = np.full(fine.shape, np.nan)
-    for e in range(int(grid.xmin // 5000) * 5000, math.ceil(grid.xmax), 5000):
-        for n in range(int(grid.ymin // 5000) * 5000, math.ceil(grid.ymax), 5000):
-            code = (f"{_os_letters(e, n)}{e % 100_000 // 10_000}{n % 100_000 // 10_000}"
-                    f"{'n' if n % 10_000 else 's'}{'e' if e % 10_000 else 'w'}")
-            rel, url = f"ea_lidar/{code}_10m.tif", f"{EA}/{code}_DTM_1m.tif"
-            if raw.exists(rel):
-                p = raw.get("ea_lidar", rel)
-            else:
-                p = raw.add("ea_lidar", rel, url, lambda tmp, url=url, e=e, n=n: _ea_tile(url, e, n, tmp))
-            with rasterio.open(p) as src:
-                t = src.read(1).astype("float64")
-                t[t == src.nodata] = np.nan
-            r, c = round((grid.ymax - n - 5000) / 10), round((e - grid.xmin) / 10)
-            r1, c1, r2, c2 = max(r, 0), max(c, 0), min(r + 500, z.shape[0]), min(c + 500, z.shape[1])
-            z[r1:r2, c1:c2] = t[r1 - r:r2 - r, c1 - c:c2 - c]
+    corners = [(e, n) for e in range(int(grid.xmin // 5000) * 5000, math.ceil(grid.xmax), 5000)
+               for n in range(int(grid.ymin // 5000) * 5000, math.ceil(grid.ymax), 5000)]
+
+    def tile(en):
+        e, n = en
+        code = (f"{_os_letters(e, n)}{e % 100_000 // 10_000}{n % 100_000 // 10_000}"
+                f"{'n' if n % 10_000 else 's'}{'e' if e % 10_000 else 'w'}")
+        rel, url = f"ea_lidar/{code}_10m.tif", f"{EA}/{code}_DTM_1m.tif"
+        if raw.exists(rel):
+            return raw.get("ea_lidar", rel)
+        return raw.add("ea_lidar", rel, url, lambda tmp: _ea_tile(url, e, n, tmp))
+
+    with ThreadPoolExecutor(6) as ex:
+        paths = list(ex.map(tile, corners))
+    for (e, n), p in zip(corners, paths, strict=True):
+        with rasterio.open(p) as src:
+            t = src.read(1).astype("float64")
+            t[t == src.nodata] = np.nan
+        r, c = round((grid.ymax - n - 5000) / 10), round((e - grid.xmin) / 10)
+        r1, c1, r2, c2 = max(r, 0), max(c, 0), min(r + 500, z.shape[0]), min(c + 500, z.shape[1])
+        z[r1:r2, c1:c2] = t[r1 - r:r2 - r, c1 - c:c2 - c]
     return z if grid.res == 10 else block_mean(z, round(grid.res / 10))
 
 
