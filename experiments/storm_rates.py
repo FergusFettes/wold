@@ -3,8 +3,8 @@
 uv run python experiments/storm_rates.py
 
 Quine 2001 (thesis, Edinburgh), tables 4.11 and 5.9 and p. 84: 50-year gust and share of the area windthrown by an age of about 46, taken over the 26 years
-since age 20. Planted Sitka spruce, one felling cycle. a = 0.5 was chosen
-from this table, so these forests no longer test it; 0.25 and 0.75 are shown beside it. No natural wood in Britain has a measured rate that we could read."""
+since age 20. The gusts here are those of hilltop masts, above and more exposed than the stands, so this table cannot choose a: see storm_masts.py.
+Planted Sitka spruce, one felling cycle. No natural wood in Britain has a measured rate that we could read."""
 
 import numpy as np
 from storm_loss import chance
