@@ -1,0 +1,9 @@
+{"title": "Do dry years change which trees win?",
+ "lede": ["They change how much forest stands, not which species comes first. Swapping an average year for real year-to-year weather cuts basal area by a tenth to a half at eight of twelve places, and nowhere firmly changes the leading species.",
+  "Where lime already leads in the dry lowlands it leads by more, mostly because ash, elm and beech lose ground. Ground water near rivers and coasts matters as much as the weather there."],
+ "part1": "Twelve places, 24 combinations of four switches, 800 years, five seeds. An effect matters if it is at least a tenth and clear of the spread between seeds. Averaged over all settings, two soil layers look unimportant; choose yearly weather only and they matter on chalk and clay.",
+ "part2": "Basal area over the last 200 years, with one monthly soil store and no canopy feedback. Lines span the five seeds.",
+ "part3": "Share of basal area over the last 200 years. In the north this depends on the rule for lime's seed: with a rule built from pollen-tube measurements, lime leads at Ennerdale and Carrifran even with scarce seed. Do not read those two as settled.",
+ "part4": "Time for the water engine alone, with nothing else running.",
+ "part5": "Each part of the weather was held at its average year in turn, then left to vary alone. The loss is drought. At Glen Affric with scarce seed, cool summers hold back pine's competitors and drought takes some of the gain away. The coldest and warmest months cross no species' limit at these places.",
+ "foot": "Modelled forests, not observations. Weather: TerraClimate departures on HadUK-Grid's average year. Soil storage of 150 mm a metre is an assumption, and doubling it halves the loss at Carrifran."}
