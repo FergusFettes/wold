@@ -74,6 +74,14 @@ def test_a_bank_is_as_high_over_the_water_as_banks_of_its_width():
         assert 0.5 < habitat.bank_top(width) / height < 2
 
 
+def test_only_the_riverbank_takes_other_values():
+    old = habitat.classes(scour=0.03)
+    assert old[habitat.BANK]["scour"] == 0.03 and habitat.CLASSES[habitat.BANK]["scour"] == 0.003
+    assert [c for k, c in enumerate(old) if k != habitat.BANK] == [c for k, c in enumerate(habitat.CLASSES) if k != habitat.BANK]
+    with pytest.raises(ValueError, match="wetness"):
+        habitat.classes(wetness=1)
+
+
 def test_wide_water_gets_no_riverbank():
     z = valley()
     lake = np.zeros(F.shape, bool)

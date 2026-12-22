@@ -320,7 +320,7 @@ def _windows(grid: Grid, block: int):
 def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
-        floodplain: str = "path", scratch=None, heights: str = "water") -> dict:
+        floodplain: str = "path", scratch=None, heights: str = "water", bank: dict | None = None) -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
@@ -402,7 +402,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     if habitat_preset:
         runoff = habitat.runoff(full["pr"], full["pet"])
         h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights)
-        diag["preset"], classes = habitat_preset, habitat.CLASSES
+        diag["preset"], classes = habitat_preset, habitat.classes(**(bank or {}))
         src = {diag["terrain"]: 1.0} | {s: 1.0 for s in plan["water"]} | ({"os_terrain50": 1.0} if context is not None else {})
         src |= {s: 1.0 for s in plan["climate"] if s in fields["pr"]["sources"]}
         for k, v in h.items():

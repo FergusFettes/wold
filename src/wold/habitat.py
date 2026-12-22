@@ -51,10 +51,12 @@ PARAMS = {
 P = {k: v[0] for k, v in PARAMS.items()}
 
 # The classes' own wetness is the default; per-cell wetness follows from `wetness()`.
+# Riverbank scour: ground lost to the river, 0.0012 to 0.0046 a year in seven English and Welsh catchments (Janes et al.
+# 2017, eroded area by channel length and width, over banks one channel width wide on each side); 0.03 fits only an actively moving bend.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
 CLASSES = [
     dict(name="water", wetness=1.0, treeless=True, flood_days=365.0, soil_depth=None, scour=0.0),
-    dict(name="riverbank", wetness=0.3, treeless=False, flood_days=40.0, soil_depth=1.5, scour=0.03),
+    dict(name="riverbank", wetness=0.3, treeless=False, flood_days=40.0, soil_depth=1.5, scour=0.003),
     dict(name="floodplain", wetness=0.4, treeless=False, flood_days=10.0, soil_depth=1.5, scour=0.002),
     dict(name="valley_floor", wetness=0.5, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
     dict(name="lower_slope", wetness=0.15, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
@@ -68,6 +70,13 @@ PRESETS = ("tile", "mosaic")
 # What heights over the stream count from: the water, or the ground of the stream's own pixel, which on coarse terrain is mostly bank.
 HEIGHTS = ("water", "ground")
 NODATA = -9999.0
+
+
+def classes(**bank) -> list[dict]:
+    """The classes, with other values for the riverbank: `scour`, `flood_days`."""
+    if unknown := bank.keys() - {"scour", "flood_days"}:
+        raise ValueError(f"only the riverbank's scour and flood_days can be set, not {sorted(unknown)}")
+    return [c | bank if c["name"] == "riverbank" else dict(c) for c in CLASSES]
 
 
 def slope_deg(z: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
