@@ -2,7 +2,7 @@
  "title": "Do dry years change which trees win?",
  "lede": [
   "They change how much forest stands. No change of leading species shows up both when trees are held in height bins and when they are held as individuals. With the soil storage assumed here, real year-to-year weather in place of an average year cuts basal area by 12 to 38 % at seven of twelve places, whichever seed supply is used.",
-  "On chalk and clay the loss is real, but whether it reaches the 10 % bar is unclear: it falls below if the soil holds half as much water again and is modelled in two layers. At Carrifran (upland) it passes 10 % in every version tried."
+  "How large the loss is depends on how much water the soil holds. With storage taken from British soil measurements, clay loses 15 to 25 % and Carrifran (upland) 19 to 39 %, however the soil is modelled. Chalk stays open: 24 to 30 % if chalk lies under the topsoil, 7 to 17 % if silt loam does. The charts below use the assumed storage."
  ],
  "part1": "Twelve places, 24 combinations of four switches, 800 years, five seeds. An effect matters if it reaches the bar set before the full run (10 % of basal area, 10 points of a species' share) and is clear of the spread between seeds. Two soil layers, against one store in the same fine steps, matter on clay averaged over both kinds of weather; with yearly weather only they matter on chalk, clay and Thursley (sandy heath) too.",
  "part2": "Basal area over the last 200 years, with one monthly soil store and no canopy feedback. Lines span the five seeds.",
