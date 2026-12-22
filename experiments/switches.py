@@ -67,14 +67,6 @@ class WoldGround:
         keep = [only is None or h in only for h in engine.places.habitats]
         self.j, self.h = np.nonzero((engine.places.area >= min_area) & keep)
         self.shape = (len(self.j), engine.runs)
-        self.gust = None
-        if points is not None:  # each year's strongest gust: (stands, runs, years)
-            x, y = np.array([q[1:] for q in points], float).T
-            p = engine.places
-            high = storm.heights(fields["elevation"], p.height, p.area)
-            rare = np.stack([storm.rarity(int(s), weather.picks.shape[1]) for s in range(1, len(weather.picks) + 1)])
-            fifty = storm.fifty_year_gust(x[:, None], y[:, None], high)[self.j, self.h]
-            self.gust = storm.gust(fifty[:, None, None], rare[weather.sequence][None])
         ids = (np.asarray(rows)[self.j] * habitats + self.h)[:, None] * MAX_COLUMNS + np.asarray(columns)
         self.grid = SameDraws(*self.shape, CELL_M, ids=ids.astype(np.uint32))
         self.classes = (SiteClass("stand"),)
@@ -83,6 +75,15 @@ class WoldGround:
                "flood_days": np.broadcast_to([k["flood_days"] for k in c], engine.places.area.shape),
                "scour": np.broadcast_to([k["scour"] for k in c], engine.places.area.shape)}
         self.fixed = {k: self._columns(v[self.j, self.h])[..., None] for k, v in per.items()}
+        self.gust = None
+        if points is not None:  # each year's strongest gust: (stands, runs, years)
+            x, y = np.array([q[1:] for q in points], float).T
+            p = engine.places
+            high = storm.heights(fields["elevation"], p.height, p.area)
+            rare = np.stack([storm.rarity(int(s), weather.picks.shape[1]) for s in range(1, len(weather.picks) + 1)])
+            fifty = storm.fifty_year_gust(x[:, None], y[:, None], high)[self.j, self.h]
+            self.gust = storm.gust(fifty[:, None, None], rare[weather.sequence][None])
+            self.fixed["gust_50"] = self._columns(fifty)[..., None]
         self.elevation = self._columns(fields["elevation"][self.j])
         t = self.w.tas[self.j][:, None]
         self.limits = self._limits(np.broadcast_to(t, (*self.shape, 12)))

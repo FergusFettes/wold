@@ -53,7 +53,7 @@ There are two couplings. They differ in who owns soil water and whether anything
 | flood days, scour, wetness | wold (class bundle, fixed) | wold (fixed) |
 | soil depth, base status | wold (fixed) | wold (fixed) |
 | trees, crown cover | weald | weald, handed to wold each year |
-| the year's strongest gust | none | wold, by habitat, sent as `gust` when a run asks for storms; which trees fall is weald's |
+| the year's strongest gust | none | wold, by habitat, sent as `gust`, with the place's 50-year gust as `gust_50`, when a run asks for storms; which trees fall is weald's |
 | river level | none | wold, fixed at the water level of bank surveys, under the riverbank only (`table=river`) |
 | soil pH and bases, humus, nutrients, a changing river stage | nobody | nobody; wold's chemistry runs alone, with prescribed litter |
 
