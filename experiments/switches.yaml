@@ -1,0 +1,21 @@
+# The experiment, and what counts as mattering. Fixed on 2026-12-22, before any run with trees.
+factors:  # name: [lower level, upper level]
+  weather: [off, simple]
+  soil: [simple, detailed]
+  table: [off, simple]
+  canopy: [off, on]
+years: 800
+patches: 4            # stands of 30 m x 30 m of each habitat, per seed
+min_area: 0.01        # habitats under this share of a place's land carry no trees
+block: 1              # recorded years drawn in runs of this many
+last: 200             # years at the end that outcomes average over
+settle_band: 0.05     # settled once each century's basal area stays this close to the final one
+species_floor: 0.01   # share of basal area at which a species counts as present
+# A switch matters at a place if its effect, averaged over the other switches, is at least this big and its 95 %
+# interval over seeds leaves out zero. It does not matter if the whole interval is smaller than this. Otherwise unclear.
+matters:
+  basal_area: 0.10    # relative
+  share: 0.10         # any one species' share of basal area
+  species: 1.0        # species present
+  settle_years: 100
+  growth_stops: 0.05  # share of years in which drought stops growth, averaged over the trees standing there

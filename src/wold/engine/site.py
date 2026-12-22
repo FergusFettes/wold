@@ -6,8 +6,7 @@ import math
 
 import numpy as np
 
-import wold
-
+from ..store import fetch, load_manifest
 from .core import Places
 from .params import COVER_TEXTURE, RIVER_LAID, ROCK_TEXTURE
 
@@ -23,10 +22,10 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
     has no soil and is left out of the areas."""
     rows, out = [], []
     for root, (name, x, y) in zip(stores, points, strict=True):
-        m = wold.manifest(root, profile)
+        m = load_manifest(root, profile)
         res = m["res"]
         x0, y0 = math.floor(x / res) * res, math.floor(y / res) * res
-        f = {k: v[0, 0] for k, v in wold.fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
+        f = {k: v[0, 0] for k, v in fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
         if "height_over_stream[class]" not in f:
             raise ValueError(f"{root}: no height_over_stream[class]; cut the store again")
         classes = m["classes"]
