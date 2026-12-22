@@ -157,7 +157,7 @@ The bucket is coded twice, on purpose, so that weald never imports wold:
 - Thornthwaite PET;
 - the ForClim one-layer bucket.
 
-A wold test checks that the two ForClim one-layer buckets agree, in the average year, to a relative $10^{-12}$. Nothing checks the 0.3 m layer, the 0.4 open-ground demand or the PET against each other (a gap).
+A wold test checks that the two ForClim one-layer buckets agree, in the average year, to a relative $10^{-12}$. Nothing checks the 0.3 m layer, the 0.4 open-ground demand or the PET against each other (`GAP 14`).
 
 ## 5. Design concepts
 

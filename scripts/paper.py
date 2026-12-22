@@ -10,7 +10,7 @@ PAPER = Path(__file__).parents[1] / "paper"
 
 
 def build() -> str:
-    shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip()
+    shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
     return (PAPER / "methods.src.md").read_text().replace("{{boundary}}", shared).replace("{{count}}", (PAPER / "tables" / "count.md").read_text().strip())
 
 
