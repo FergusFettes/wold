@@ -61,7 +61,7 @@ def main():
             for j, q in enumerate(points):
                 m = PEAT[q[0]]
                 y = m["yield"] if "y" in on else 0.08
-                k = m["k"] if "k" in on else 156.0
+                k = m["k"] if "k" in on else 312.0  # silt loam
                 deep = m["deep"] or p.soil_depth[j]
                 sy[j] = y
                 if "f" in on:
