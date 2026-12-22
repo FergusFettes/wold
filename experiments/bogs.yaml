@@ -1,0 +1,9 @@
+# Which bogs test the floor under peat. The rule was fixed before any was looked for.
+rule:
+  counts: >-
+    A bog in Great Britain, not Moor House nor within 20 km of it, with a paper, thesis or report that can be read without a login and gives the depth
+    of the water table below the ground, over at least one whole year between 1950 and 2025, at a place known to 1 km. Where plots differ, the least
+    drained and least restored one.
+  order: years of record, longest first; then the earlier publication
+  picks: the first blanket bog; the first raised bog; then the next of either kind more than 100 km from both
+  not used: landsim's peat map, its held-out sites and its sea-level points
