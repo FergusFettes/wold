@@ -4,5 +4,8 @@
 #   20 mm: alder over half of the wood with british15, beech and oak under 5 % each
 #   40 mm: wet all six months nearly every year, so no british15 tree can enter: under 2 m2/ha. White willow over 80 % when added
 # Found: all as expected. 20 mm: alder alone, 8 m2/ha; with the riparian species 11, alder 64 % and white willow 36. 40 mm: bare; with the riparian species 7 m2/ha of white willow. Knepp unchanged
+# Again on weald c0bd3b3, where wet ground kills up to 0.24 a year, from alder drowned by beavers at Bialowieza (Boczon et al. 2009, weald's reading), not 0.1. Written before the runs
+#   20 mm: still alder alone, 4 to 7 m2/ha; with the riparian species 6 to 10, alder losing share to white willow
+#   40 mm: bare; white willow alone, 3 to 6 m2/ha. Knepp within 1 m2/ha
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [river], canopy: [off]}
