@@ -118,15 +118,25 @@ class Raw:
         raise MissingRaw(f"{source}: {rel} is in none of {[str(d) for d in self.dirs]}")
 
     def add(self, source: str, rel: str, url: str, write) -> Path:
-        """Create a raw file with write(tmp_path), and lock its checksum."""
+        """Create a raw file with write(tmp_path), and lock its checksum. A file downloaded before must
+        come back the same; to accept a new version, delete its entry from the lock."""
         if not self.download:
             raise MissingRaw(f"{source}: {rel} is missing and downloads are off ({url})")
         out = self.dirs[0] / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(f"part-{os.getpid()}-{out.name}")
-        write(tmp)
+        try:
+            write(tmp)
+            digest = sha256(tmp)
+            known = {f["path"]: f["sha256"] for f in self.registry[source].get("files", [])}
+            want = self.lock().get(rel, {}).get("sha256") or known.get(rel)
+            if want and want != digest:
+                raise ChecksumError(f"{url} now gives sha256 {digest[:12]}, not the {want[:12]} recorded for {rel}")
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
         tmp.rename(out)
-        entry = {"source": source, "url": url, "bytes": out.stat().st_size, "sha256": sha256(out)}
+        entry = {"source": source, "url": url, "bytes": out.stat().st_size, "sha256": digest}
         with _exclusive(self.dirs[0] / ".lock"):
             _replace(self._lock_path, yaml.safe_dump(self.lock() | {rel: entry}, sort_keys=True, width=110))
         return self.get(source, rel)
