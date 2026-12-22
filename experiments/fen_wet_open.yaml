@@ -7,5 +7,10 @@
 # Again on weald c0bd3b3, where wet ground kills up to 0.24 a year, from alder drowned by beavers at Bialowieza (Boczon et al. 2009, weald's reading), not 0.1. Written before the runs
 #   20 mm: still alder alone, 4 to 7 m2/ha; with the riparian species 6 to 10, alder losing share to white willow
 #   40 mm: bare; white willow alone, 3 to 6 m2/ha. Knepp within 1 m2/ha
+#   Found: 20 mm, alder alone, 8.1 m2/ha; with the riparian species 10.9, alder 64 % and white willow 36. 40 mm, bare; with them 6.7, white willow alone. Knepp unchanged
+#   So hardly thinner than at 0.1: thinner than I expected at 20 mm was wrong, both ways
+# Again on weald fae6d11, where the killing reaches 0.24 a year for every species when the ground is wet all season (wet_ramp season), not at twice its limit (double, the runs above). Written before the runs
+#   20 mm: alder alone still, 3 to 7 m2/ha; with the riparian species 6 to 10, white willow over 40 %
+#   40 mm: bare; white willow alone, within 1 m2/ha of 6.7, for its limit is past the season. Knepp within 1 m2/ha
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [river], canopy: [off]}
