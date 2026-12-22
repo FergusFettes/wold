@@ -1,5 +1,5 @@
 """A cut tile satisfies weald's ground contract through a small adapter. weald is a test-only
-dependency; the real reader belongs to weald."""
+dependency, not installed by default; the real reader belongs to weald."""
 
 import json
 import os
@@ -70,8 +70,3 @@ def test_cut_tile_passes_check_ground(store):
     ids = g.grid.global_cells()
     assert len(np.unique(ids)) == ids.size
     assert g.classes[1].name == "riverbank" and g.classes[1].scour > 0
-
-
-def test_weald_is_not_a_runtime_dependency():
-    src = pathlib.Path(wold.__file__).parent
-    assert not [p for p in src.rglob("*.py") if "weald" in p.read_text()]

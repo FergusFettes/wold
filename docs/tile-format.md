@@ -1,6 +1,7 @@
 # Tile format `wold-tiles/2`
 
-A store is one directory per licence profile. Everything in it can be read with `json` and any GeoTIFF reader.
+A store is one directory per licence profile. The profile says which inputs were allowed; the output licence is in
+`LICENCE.md` and under `licence` in the manifest. Everything in it can be read with `json` and any GeoTIFF reader.
 
 ```
 <root>/<profile>/

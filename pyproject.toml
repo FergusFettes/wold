@@ -28,11 +28,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
-    "weald",
 ]
-
-[tool.uv.sources]
-weald = { path = "../weald" }
 
 [project.scripts]
 wold = "wold.cli:main"

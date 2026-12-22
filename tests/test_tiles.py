@@ -2,6 +2,7 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -132,3 +133,8 @@ def test_cut_split_by_basin_equals_the_whole(raw, tmp_path):
             np.testing.assert_array_equal(whole[k], parts[k], err_msg=f"{mode} {k}")
         assert a == b
     assert not list(tmp_path.glob("split-*"))
+
+
+def test_weald_is_not_a_runtime_dependency():
+    src = Path(wold.__file__).parent
+    assert not [p for p in src.rglob("*.py") if "weald" in p.read_text()]

@@ -1,10 +1,40 @@
 # wold
 
 Cuts ground tiles for any bounding box from open geodata, and says which habitats each cell holds. It is the
-ground package for [weald](../weald), which never imports it.
+ground package for weald, a forest model, which never imports it.
+
+## Install
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux (file locking uses `fcntl`).
 
 ```sh
-export WOLD_RAW_PATH=~/worldtree/personal/sim/data/raw   # extra read-only raw directories, colon separated
+git clone git@github.com:FergusFettes/wold.git && cd wold
+uv sync
+uv run pytest                      # made-up data, no downloads
+```
+
+To use it in another project: `uv add git+ssh://git@github.com/FergusFettes/wold`.
+
+A first cut that needs no files prepared by hand. It downloads about 80 MB of terrain and climate for a box near Davos:
+
+```sh
+uv run wold cut --crs EPSG:32632 --bbox 575000 5180000 585000 5190000 --res 500 --habitats mosaic \
+    --use water= --out out/first     # water= leaves out lakes, whose file has to be fetched by hand
+```
+
+```python
+import wold
+tile = wold.fetch((575000, 5180000, 585000, 5190000), profile="open", root="out/first")
+tile.fields["elevation"], tile.classes, tile.manifest["licence"]
+```
+
+## Use
+
+Cuts of Britain need raw files prepared by hand, below. weald's own check on a tile runs if weald is there:
+`uv run --with-editable ../weald pytest tests/test_weald.py`.
+
+```sh
+export WOLD_RAW_PATH=/path/to/raw   # extra read-only raw directories, colon separated
 
 uv run wold sources
 uv run wold cut --bbox 360000 255000 600000 530000 --res 1000 --habitats mosaic --out out/humber-1km
@@ -14,8 +44,7 @@ uv run wold cut --bbox 480000 418000 490000 428000 --res 1000 --habitats mosaic 
 uv run wold cut --bbox 0 0 660000 1230000 --res 1000 --habitats mosaic --split out/scratch --out out/gb/present  # Britain
 uv run --with matplotlib scripts/national_summary.py out/gb/present
 uv run wold cut ... --water natural       # no canals, drains or reservoirs
-uv run pytest
-WOLD_REAL_TILES=out/humber-1km uv run pytest tests/test_weald.py -k real   # weald's check on a cut store
+WOLD_REAL_TILES=out/humber-1km uv run --with-editable ../weald pytest tests/test_weald.py -k real   # weald's check on a cut store
 ```
 
 ```python
@@ -26,9 +55,10 @@ tile = wold.fetch((480000, 418000, 490000, 428000), profile="open", root="out/hu
 are checked on use. Downloads go to `data/raw/` and their checksums to `data/raw.lock.yaml`. HadUK-Grid, OS
 Terrain 50, OS VectorMap, BGS and HydroLAKES are read from local copies and never downloaded.
 
-**Profiles.** `open` allows open, attribution and share-alike sources. `noncommercial` swaps share-alike for
+**A profile limits the inputs; it is not the output licence.** `open` allows open, attribution and share-alike sources. `noncommercial` swaps share-alike for
 non-commercial. `everything` allows any one of them. No profile lets share-alike meet a non-commercial source, or
-two different share-alike licences meet, in one output. Each build writes `LICENCE.md`.
+two different share-alike licences meet, in one output. The output licence follows from the sources a cut really
+used, so the same cut under two profiles can carry the same licence. Each build works it out and writes `LICENCE.md`.
 
 **Stores** are cloud-optimised GeoTIFFs, one file per block and field group, plus a manifest:
 [docs/tile-format.md](docs/tile-format.md). GeoTIFF was chosen over sharded Zarr because any GIS opens it, range
@@ -51,6 +81,7 @@ Known limits:
   better everywhere, so it is not the default.
 - The level of `wetness` rests on assumed transmissivities. Its pattern is better founded.
 - Climate is the 1981-2010 average year.
+- Windows is not supported.
 - Copernicus heights include trees and buildings.
 - Outside Britain there is no geology, and rivers entering the box carry no water from beyond it.
 
