@@ -56,6 +56,7 @@ HABITAT = {
     "soil_depth[class]": ("m", "class mean; the bundle's value where the class sets one"),
     "base_status[class]": ("0-1", "class mean"),
     "wetness_rescaled[class]": ("0-1", "wetness[class] times one national factor, so Britain averages what the class values give"),
+    "height_over_stream[class]": ("m", "class mean of the height above the stream each pixel drains to; optional"),
     "wetness[class]": ("0-1", "class mean of the saturated share of the soil, R a / (T tan slope); fixed for water and riverbank"),
 }
 

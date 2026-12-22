@@ -140,3 +140,12 @@ def test_burning_does_not_depend_on_the_box():
     whole = _burn(g, Grid("EPSG:27700", 50, 397_000, 297_000, 403_000, 303_000))
     part = _burn(g, Grid("EPSG:27700", 50, 398_350, 298_150, 401_350, 302_650))
     assert whole.any() and np.array_equal(part, whole[7:97, 27:87])
+
+
+def test_height_over_the_stream_rises_from_the_valley_floor(store):
+    import wold
+
+    f = wold.fetch(BOX.bounds, "open", store[0]).fields
+    h, share = f["height_over_stream[class]"], f["site_fraction[class]"]
+    floor, lower, mid = ((h[..., k] * share[..., k]).sum() / share[..., k].sum() for k in (3, 4, 5))
+    assert 0 <= floor < lower < mid

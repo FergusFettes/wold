@@ -380,6 +380,7 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
     for k in (WATER, BANK):  # a bank stands above the channel whose drained area its pixels carry
         wet[..., k] = CLASSES[k]["wetness"]
     out["wetness"] = wet
+    out["height_over_stream"] = per_class(px.hand)
     out["wetness_rescaled"] = np.where(np.isin(np.arange(len(CLASSES)), (WATER, BANK)), wet, wet * P["wetness_rescale"])
     if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
