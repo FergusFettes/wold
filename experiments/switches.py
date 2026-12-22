@@ -180,6 +180,37 @@ def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, 
     return pd.DataFrame(rows, columns=["place", *spec["factors"], "seed", "outcome", "value"])
 
 
+def drift(ground: WoldGround, years: int, last: int) -> pd.DataFrame:
+    """How far each seed's drawn weather strays from the average year, by place: its worst month."""
+    w = ground.w
+    seeds, first = np.unique(w.sequence[[v == "simple" for v in w.level]], return_index=True)
+    rows = []
+    for span, start in (("whole run", 0), ("last years", years - last)):
+        rec = w.picks[seeds, start:years]
+        for k, base, unit in (("tas", 1.0, "degC"), ("pr", w.pr, "mm"), ("pet", w.pet, "mm")):
+            d = getattr(w.record, k)[rec].mean(1) - (0 if k == "tas" else 1)  # seeds, places, months
+            worst = np.abs(d * base).max(-1)
+            rows += [(span, ground.e.places.names[j], int(s), k, unit, float(worst[i, j])) for i, s in enumerate(seeds) for j in range(worst.shape[1])]
+    return pd.DataFrame(rows, columns=["span", "place", "seed", "what", "unit", "worst_month"])
+
+
+def costs(ground: WoldGround, spec: dict, years: int = 20) -> dict[str, float]:
+    """Milliseconds a year for 100 runs of the engine alone: all switches down, and each one up."""
+    down = {"soil": "simple", "table": "off", "canopy": "off"}
+    out = {}
+    climate = [{k: v[:100] for k, v in ground.w.year(y).items()} for y in range(years)]
+    n = len(climate[0]["tas"])
+    for name, level in [("down", {}), ("soil: fine", {"soil": "fine"}), ("soil: detailed", {"soil": "detailed"}), ("table: simple", {"table": "simple"}),
+                        ("canopy: on", {"canopy": "on"})]:
+        e = Engine(ground.e.places, *([v] * n for v in (down | level).values()))
+        e.year(climate[0])
+        t0 = time.perf_counter()
+        for c in climate:
+            e.year(c)
+        out[name] = round((time.perf_counter() - t0) / years * 1000 * 100 / n, 2)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", type=Path)
@@ -213,9 +244,11 @@ def main():
         worst = float(np.abs(ground.e.residual()).max())
         print(f"{supply}: {ground.shape[0]} stands x {ground.shape[1]} runs, {times[supply]['total_s']:.0f} s, of which water "
               f"{times[supply]['water_s']:.0f} s; water unaccounted for {worst:.1e} mm", flush=True)
+    drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "seconds": times, "wold": sha(HERE),
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "seconds": times,
+                                                "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 
 
