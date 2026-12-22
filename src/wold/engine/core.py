@@ -309,7 +309,7 @@ class Engine:
         while they are wet. The demand is raised by the catch because the step takes the catch off it."""
         full, bare, draws = LEAVES[self.cover]
         catch = full if leafed else bare
-        dry = 1.0 - np.minimum(pr / (VALUE["rain_mm_h"] * 24 * DAYS), 1.0)
+        dry = 1.0 - np.minimum(pr / (VALUE["rain_mm_wet_day"] * DAYS), 1.0)
         return catch, draws * dry * pet + catch * pr
 
     def _canopy(self):

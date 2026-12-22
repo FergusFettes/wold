@@ -28,7 +28,7 @@ P = {
     "bog_yield": (0.17, "van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat"),
     "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1, blanket peat at 0.5 m; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
     # canopies
-    "rain_mm_h": (1.4, "Calder and Newson 1979, in IH's report to the Water Resources Board p. 44: mean intensity of rain in the uplands; sets how long leaves are wet"),
+    "rain_mm_wet_day": (33.6, "Calder and Newson 1979, in IH report N014726CR p. 44, secondhand: rain falls at 1.4 mm an hour in the uplands, so this much in 24 wet hours"),
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
 }
 VALUE = {k: v[0] for k, v in P.items()}
