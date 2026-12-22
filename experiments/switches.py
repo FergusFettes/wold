@@ -53,7 +53,8 @@ class WoldGround:
     """wold's engine as weald's ground. A row is one habitat of one place, a column one run of the engine."""
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
-                 alpha_min: np.ndarray, fixed_wetness: np.ndarray):
+                 alpha_min: np.ndarray, fixed_wetness: np.ndarray,
+                 yearly_limits: np.ndarray | None = None):
         self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
         self.j, self.h = np.nonzero(engine.places.area >= min_area)
@@ -68,11 +69,18 @@ class WoldGround:
                "scour": np.broadcast_to([k["scour"] for k in c], engine.places.area.shape)}
         self.fixed = {k: self._columns(v[self.j, self.h])[..., None] for k, v in per.items()}
         self.elevation = self._columns(fields["elevation"][self.j])
+        t = self.w.tas[self.j][:, None]  # weald's temperature limits were fitted to the average year
+        self.limits = self._limits(np.broadcast_to(t, (*self.shape, 12)))
+        self.yearly = np.zeros(self.shape[1], bool) if yearly_limits is None else yearly_limits
         self.year, self.now, self.spent = None, None, 0.0
         self.index, self.wetness, self.stopped = [], [], []
 
     def _columns(self, v):
         return np.repeat(np.asarray(v, float)[:, None], self.shape[1], 1)
+
+    @staticmethod
+    def _limits(t):
+        return {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5.0, 0) * MONTH_DAYS).sum(-1)}
 
     def static(self):
         d = self.fixed["soil_depth"][..., 0]
@@ -87,8 +95,8 @@ class WoldGround:
             out = self.e.year(climate)
             f = {k: np.moveaxis(v[:, self.j], 0, 1) for k, v in climate.items()}
             t = f["tas"]
-            f |= {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5.0, 0) * MONTH_DAYS).sum(-1),
-                  "gdd55": (np.maximum(t - weald_water.TM_DTT, 0) * MONTH_DAYS).sum(-1)}
+            f |= {k: np.where(self.yearly, v, self.limits[k]) for k, v in self._limits(t).items()}
+            f |= {"gdd55": (np.maximum(t - weald_water.TM_DTT, 0) * MONTH_DAYS).sum(-1)}
             out["wetness"] = np.where(self.fixed_wetness, self.e.places.wetness, out["wetness"])
             stand = {k: out[k][:, self.j, self.h].T for k in ("index", "wetness")}
             f |= {"aet_pet_tm": stand["index"][..., None], "wetness": stand["wetness"][..., None], "moisture": stand["index"],
@@ -125,7 +133,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs])), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), np.array([r.get("limits") == "yearly" for r in runs])), cases
 
 
 def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int):
