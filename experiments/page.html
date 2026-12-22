@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do dry years change which trees win?</title>
+<style>
+:root { color-scheme: light; --page:#f7f7f5; --card:#fff; --ink:#191919; --soft:#666; --line:#e4e4e1; --mid:#efefef;
+  --c0:#257de0; --c1:#f47230; --c2:#00b894; --c3:#f2a600; --c4:#ee7fac; --c5:#008a17; --c6:#6a4ce2; --c7:#b9b9b4;
+  --up:37,125,224; --down:220,60,61; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#111; --card:#191919; --ink:#efefef; --soft:#9c9c9c; --line:#333; --mid:#383838;
+  --c0:#338ced; --c1:#e76624; --c2:#00a888; --c3:#d28e05; --c4:#e24d8b; --c5:#0aac23; --c6:#9887ef; --c7:#6b6b67; --up:51,140,237; --down:235,98,99; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:40px 16px 64px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; text-wrap:balance; }
+h2 { font-size:20px; margin:40px 0 4px; }
+p { max-width:68ch; margin:0 0 12px; }
+.lede { font-size:18px; }
+.soft { color:var(--soft); font-size:14px; margin-top:10px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; }
+.controls { display:flex; flex-wrap:wrap; gap:12px 20px; margin:28px 0 0; padding:10px 0; position:sticky; top:0; background:var(--page); z-index:3; }
+label { font-size:14px; color:var(--soft); }
+select { font:inherit; font-size:14px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 8px; margin-left:6px; }
+table { border-collapse:separate; border-spacing:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+th { font-weight:500; color:var(--soft); text-align:left; padding:4px 6px; }
+.heat { min-width:940px; width:100%; table-layout:fixed; } .heat thead th:first-child { width:230px; }
+.heat thead th { text-align:center; padding:4px 0; vertical-align:bottom; font-size:12px; line-height:1.2; }
+.heat td { text-align:center; padding:8px 2px; border-radius:4px; background:var(--mid); color:var(--ink); }
+.heat td.no { background:none; color:var(--soft); }
+.heat td:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--c0); outline-offset:1px; }
+.heat tr.pairs th { padding-top:14px; }
+.key { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:var(--soft); margin:0 0 12px; }
+.key span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--k); }
+svg { display:block; width:100%; min-width:640px; height:auto; }
+svg text { fill:var(--soft); font-size:13px; }
+svg .name { fill:var(--ink); }
+.multi { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px 28px; }
+.multi h3 { font-size:14px; margin:0 0 6px; }
+.bar { display:grid; grid-template-columns:86px 1fr; align-items:center; gap:8px; font-size:12px; color:var(--soft); margin-bottom:4px; }
+.stack { display:flex; gap:2px; height:16px; }
+.stack i { display:block; border-radius:2px; min-width:0; }
+#tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--page); font-size:13px; line-height:1.4; padding:7px 10px; border-radius:6px; max-width:280px; opacity:0; z-index:9; white-space:pre-line; }
+details { margin-top:12px; font-size:14px; } details table { border-spacing:0; } details td, details th { padding:3px 14px 3px 0; border-bottom:1px solid var(--line); }
+.plain td, .plain th { padding:5px 18px 5px 0; border-bottom:1px solid var(--line); } .plain { border-spacing:0; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1><div id="lede" class="lede"></div>
+<div class="controls">
+<label>Seed supply<select id="supply"><option value="sparse">0.02, at every place</option><option value="always">unlimited</option></select></label>
+<label>Trees held as<select id="trees"><option value="bins">height bins, 12 places</option><option value="individuals">individuals, 4 places</option></select></label>
+</div>
+<h2>What each switch changes</h2><p id="w1"></p>
+<p><label>Outcome<select id="kind"></select></label></p>
+<div class="card"><div class="key" id="hkey"></div><table class="heat" id="heat"></table></div>
+<p class="soft" id="note1"></p>
+<h2>How much forest stands</h2><p id="w2"></p>
+<div class="card"><div class="key" id="bkey"></div><div id="dots"></div><details><summary>As a table</summary><div id="dtable"></div></details></div>
+<h2>Which trees win</h2><p id="w3"></p>
+<div class="card"><div class="key" id="skey"></div><div class="multi" id="multi"></div><details><summary>As a table</summary><div id="stable"></div></details></div>
+<h2>What the switches cost</h2><p id="w4"></p>
+<div class="card"><table class="plain" id="cost"></table></div>
+<p class="soft" id="foot"></p>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D = __DATA__, $ = i => document.getElementById(i), nice = p => p.replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+const tip = $("tip");
+function hover(el, text) {
+  const show = e => { tip.textContent = text; tip.style.opacity = 1; const b = el.getBoundingClientRect(), x = e.clientX || b.left, y = e.clientY || b.bottom;
+    tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(y + 14, innerHeight - tip.offsetHeight - 8) + "px"; };
+  el.addEventListener("pointermove", show); el.addEventListener("focus", show);
+  for (const k of ["pointerleave", "blur"]) el.addEventListener(k, () => tip.style.opacity = 0);
+}
+function add(parent, tag, props = {}, text) { const e = document.createElement(tag); for (const k in props) e.setAttribute(k, props[k]); if (text != null) e.textContent = text; parent.append(e); return e; }
+const W = D.words; $("title").textContent = W.title; for (const t of W.lede) add($("lede"), "p", {}, t);
+for (const i of [1, 2, 3, 4]) $("w" + i).textContent = W["part" + i];
+for (const k in D.kinds) add($("kind"), "option", { value: k }, D.kinds[k]);
+const show = (k, e) => e == null ? "–" : k == "basal_area" ? (e > 0 ? "+" : "−") + Math.abs(100 * e).toFixed(0) + "%" : k == "share" || k == "growth_stops" ? (e > 0 ? "+" : "−") + Math.abs(100 * e).toFixed(0) : (e > 0 ? "+" : "−") + Math.abs(e).toFixed(k == "species" ? 1 : 0);
+const units = { basal_area: "% of basal area", share: "percentage points, for the species that moves most", species: "species", growth_stops: "percentage points of basal area", settle_years: "years" };
+function heat() {
+  const k = $("kind").value, s = $("supply").value, t = $("heat"), one = $("trees").value == "individuals"; t.replaceChildren();
+  const cells = D.cells.filter(c => c.k == k && c.s == s), by = {}; for (const c of cells) by[c.w + c.p] = c;
+  const places = D.places.filter(p => !one || D.cells.some(c => c.p == p && c.f != null));
+  const h = add(add(t, "thead"), "tr"); add(h, "th", {}, ""); for (const p of places) add(h, "th", { scope: "col" }, nice(p));
+  const body = add(t, "tbody"), top = Math.max(...cells.filter(c => c.v == "matters").map(c => Math.abs(c.e)), 1e-9);
+  D.switches.forEach((name, w) => {
+    const r = add(body, "tr", w == 4 ? { class: "pairs" } : {}); add(r, "th", { scope: "row" }, name);
+    for (const p of places) {
+      const c = by[w + p]; if (!c) { add(r, "td", { class: "no" }, "–"); continue; }
+      const td = add(r, "td", { tabindex: 0, class: c.v }, c.v == "no" ? "·" : show(k, c.e) + (c.v == "unclear" ? "?" : "") + (one && c.f ? " ✓" : ""));
+      if (c.v == "matters") td.style.background = `rgba(var(--${c.e > 0 ? "up" : "down"}),${(0.18 + 0.42 * Math.abs(c.e) / top).toFixed(2)})`;
+      hover(td, `${name}, ${nice(p)}\n${c.e == null ? "not settled in some runs" : show(k, c.e) + (c.h == null ? "" : " ± " + show(k, c.h).slice(1))}${k == "share" ? "\n" + nice(c.o.slice(6)) : ""}\n${{ matters: "Matters", no: "Does not matter", unclear: "Unclear" }[c.v]}${c.f == null ? "" : c.f ? "\nIndividuals agree" : "\nIndividuals do not confirm it"}`);
+    }
+  });
+  $("note1").textContent = `In ${units[k]}. Each effect is the average over the other switches; a pair's is how much one changes the other's effect. ± is the 95 % interval over five seeds.` + (one ? " ✓ marks a verdict that bins and individuals share." : "");
+}
+const keys = (el, list) => { el.replaceChildren(); for (const [c, t] of list) add(el, "span", { style: `--k:${c}` }, t); };
+keys($("hkey"), [["rgba(var(--up),.5)", "raises it, enough to matter"], ["rgba(var(--down),.5)", "lowers it, enough to matter"], ["var(--mid)", "? unclear"], ["transparent", "· does not matter"]]);
+keys($("bkey"), D.setups.map((s, i) => [`var(--c${i})`, s])); keys($("skey"), D.trees.map((s, i) => [`var(--c${i})`, s]));
+const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+function grid(el, head, rows) { el.replaceChildren(); const t = add(el, "table"); const h = add(t, "tr"); for (const x of head) add(h, "th", {}, x); for (const r of rows) { const q = add(t, "tr"); r.forEach(x => add(q, "td", {}, x)); } }
+function forest() {
+  const s = $("supply").value, t = $("trees").value, rows = D.ba.filter(b => b.s == s && b.t == t), places = D.places.filter(p => rows.some(r => r.p == p));
+  const max = Math.ceil(Math.max(...rows.flatMap(r => r.v)) / 10) * 10, H = 44, L = 130, w = 980, x = v => L + v / max * (w - L - 24), ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${w} ${places.length * H + 44}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Basal area by place under three setups");
+  const el = (n, p, txt) => { const e = document.createElementNS(ns, n); for (const k in p) e.setAttribute(k, p[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  for (let v = 0; v <= max; v += 10) { el("line", { x1: x(v), x2: x(v), y1: 0, y2: places.length * H, stroke: "var(--line)" }); el("text", { x: x(v), y: places.length * H + 18, "text-anchor": "middle" }, v); }
+  el("text", { x: x(max / 2), y: places.length * H + 38, "text-anchor": "middle" }, "Basal area, m² per hectare");
+  places.forEach((p, i) => { el("text", { x: 0, y: i * H + H / 2 + 5, class: "name" }, nice(p));
+    for (const r of rows.filter(r => r.p == p)) { const y = i * H + 11 + r.i * 11, m = mean(r.v);
+      el("line", { x1: x(Math.min(...r.v)), x2: x(Math.max(...r.v)), y1: y, y2: y, stroke: `var(--c${r.i})`, "stroke-width": 2 });
+      el("circle", { cx: x(m), cy: y, r: 5, fill: `var(--c${r.i})`, stroke: "var(--card)", "stroke-width": 2 });
+      hover(el("rect", { x: L, width: w - L - 24, y: y - 5.5, height: 11, fill: "transparent" }), `${nice(p)}, ${D.setups[r.i].toLowerCase()}\n${m.toFixed(1)} m²/ha\nseeds ${Math.min(...r.v)} to ${Math.max(...r.v)}`); } });
+  $("dots").replaceChildren(svg);
+  grid($("dtable"), ["Place", ...D.setups], places.map(p => [nice(p), ...[0, 1, 2].map(i => mean(rows.find(r => r.p == p && r.i == i).v).toFixed(1))]));
+}
+function winners() {
+  const s = $("supply").value, t = $("trees").value, rows = D.share.filter(b => b.s == s && b.t == t), places = D.places.filter(p => rows.some(r => r.p == p)), box = $("multi"), short = ["Average", "Yearly", "With table"];
+  box.replaceChildren();
+  for (const p of places) { const d = add(box, "div"); add(d, "h3", {}, nice(p));
+    for (const i of [0, 1, 2]) { const r = rows.find(r => r.p == p && r.i == i), b = add(d, "div", { class: "bar" }); add(b, "span", {}, short[i]); const q = add(b, "div", { class: "stack" });
+      r.v.forEach((v, j) => { if (v < 0.005) return; hover(add(q, "i", { style: `flex:${v} 0 0;background:var(--c${j})` }), `${nice(p)}, ${D.setups[i].toLowerCase()}\n${D.trees[j]} ${(100 * v).toFixed(0)}%`); }); } }
+  grid($("stable"), ["Place", "Setup", ...D.trees], places.flatMap(p => [0, 1, 2].map(i => [nice(p), D.setups[i], ...rows.find(r => r.p == p && r.i == i).v.map(v => (100 * v).toFixed(0) + "%")])));
+}
+const label = { down: "Average soil store, nothing else", "soil: fine": "The same store in 20 steps a month", "soil: detailed": "Two soil layers", "table: simple": "Water table", "canopy: on": "Canopy feedback" };
+const ct = $("cost"), hr = add(ct, "tr"); for (const x of ["Switch", "Milliseconds a year, 100 runs × 12 places"]) add(hr, "th", {}, x);
+for (const k in D.cost) { const r = add(ct, "tr"); add(r, "td", {}, label[k] ?? k); add(r, "td", {}, D.cost[k].toFixed(2)); }
+$("foot").textContent = `wold ${D.sha.wold}, weald ${D.sha.weald}. ${W.foot}`;
+const draw = () => { heat(); forest(); winners(); }; for (const i of ["supply", "trees", "kind"]) $(i).addEventListener("change", draw); draw();
+</script>
+</body>
+</html>
