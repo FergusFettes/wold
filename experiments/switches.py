@@ -297,6 +297,7 @@ def main():
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
     ap.add_argument("--disturbance", default="reset", help="weald's: none, reset, or storm, which the ground's yearly gusts drive")
+    ap.add_argument("--storm-adapt", type=float, help="weald's storm_adapt: how far the gust that fells trees follows the place's 50-year gust, 0 to 1")
     a = ap.parse_args()
     storms = "storm" in a.disturbance
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
@@ -313,7 +314,7 @@ def main():
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
         ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms)
-        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance, **LIMITS[a.limits])
+        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance, **({} if a.storm_adapt is None else {"storm_adapt": a.storm_adapt}), **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
         tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
         np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
@@ -324,7 +325,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "disturbance": a.disturbance, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 
