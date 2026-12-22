@@ -137,4 +137,6 @@ def test_cut_split_by_basin_equals_the_whole(raw, tmp_path):
 
 def test_weald_is_not_a_runtime_dependency():
     src = Path(wold.__file__).parent
-    assert not [p for p in src.rglob("*.py") if "weald" in p.read_text()]
+    uses = re.compile(r"^\s*(import|from)\s+weald\b|import_module\(.weald|__import__\(.weald", re.M)
+    assert uses.search("    from weald.core import x") and not uses.search("# as in weald")
+    assert not [p for p in src.rglob("*.py") if uses.search(p.read_text())]
