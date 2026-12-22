@@ -1,6 +1,7 @@
 """The water engine: balance, time step, batches, edits and weather."""
 
 import itertools
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -198,3 +199,16 @@ def test_each_layer_balances(cover):
         grown = {k: (e.state[k] - before[k])[0][on] for k in ("soil", "subsoil", "snow")}
         np.testing.assert_allclose(rain, m["caught"] + m["drawn_top"] + m["passed"] + grown["soil"] + grown["snow"], atol=1e-8)
         np.testing.assert_allclose(m["passed"], m["evap"] - m["drawn_top"] + m["recharge"] + grown["subsoil"], atol=1e-8)
+
+
+def test_the_daily_maximum_comes_from_the_same_years():
+    base = record()
+    rng = np.random.default_rng(3)
+    rec = replace(base, tmax=base.tas + 0.1 * rng.standard_normal(base.tas.shape))
+    picks = draw(0, 76, 60)[None]
+    w = Weather(TAS, PR, PET, rec, picks, np.zeros(3, int), ["simple", "off", "water"], tmax=TAS + 4)
+    y = w.year(5)
+    np.testing.assert_allclose(y["tmax"][0], TAS + 4 + rec.tmax[picks[0, 5]])
+    np.testing.assert_array_equal(y["tmax"][1:], np.stack([TAS + 4] * 2))
+    with pytest.raises(ValueError, match="tmax"):
+        Weather(TAS, PR, PET, base, picks, np.zeros(1, int), ["simple"], tmax=TAS)

@@ -19,7 +19,8 @@ def _trend(x: np.ndarray) -> np.ndarray:
     return x.mean(0) + np.tensordot(t, x, 1) / (t @ t) * t.reshape(-1, *[1] * (x.ndim - 1))
 
 
-LEVELS = {"off": (), "simple": ("tas", "pr", "pet"), "heat": ("tas",), "water": ("pr", "pet")}
+LEVELS = {"off": (), "simple": ("tas", "pr", "pet", "tmax"), "heat": ("tas", "tmax"), "water": ("pr", "pet")}
+ADDED = ("tas", "tmax")
 
 
 @dataclass
@@ -30,19 +31,21 @@ class Record:
     tas: np.ndarray  # degC, added
     pr: np.ndarray  # multiplied
     pet: np.ndarray  # multiplied
+    tmax: np.ndarray | None = None  # degC, added: monthly mean of the daily maximum
 
     @classmethod
     def of(cls, series: list[dict]) -> Record:
-        """From one dict a place with 'years', 'tas', 'pr' and 'pet' (years, 12)."""
+        """From one dict a place with 'years', 'tas', 'pr', 'pet' and perhaps 'tmax' (years, 12)."""
         years = series[0]["years"]
         if any(not np.array_equal(s["years"], years) for s in series):
             raise ValueError("places must share the record's years")
-        x = {k: np.stack([s[k] for s in series], 1).astype(float) for k in ("tas", "pr", "pet")}
+        x = {k: np.stack([s[k] for s in series], 1).astype(float) for k in ("tas", "pr", "pet", "tmax") if k in series[0]}
         for k, v in x.items():
             if not np.isfinite(v).all():
                 raise ValueError(f"the record has gaps in {k}")
         ratio = {k: x[k] / np.maximum(_trend(x[k]), 1e-3) for k in ("pr", "pet")}
-        return cls(np.asarray(years), x["tas"] - _trend(x["tas"]), *(ratio[k] / ratio[k].mean(0) for k in ("pr", "pet")))
+        return cls(np.asarray(years), x["tas"] - _trend(x["tas"]), *(ratio[k] / ratio[k].mean(0) for k in ("pr", "pet")),
+                   x["tmax"] - _trend(x["tmax"]) if "tmax" in x else None)
 
 
 def draw(seed: int, n: int, years: int, block: int = 1) -> np.ndarray:
@@ -72,9 +75,12 @@ class Weather:
     picks: np.ndarray
     sequence: np.ndarray
     level: list[str]
+    tmax: np.ndarray | None = None  # given only if wanted; its departures are of the same years
 
     def __post_init__(self):
-        self._on = {k: np.array([k in LEVELS[v] for v in self.level]) for k in ("tas", "pr", "pet")}
+        self._on = {k: np.array([k in LEVELS[v] for v in self.level]) for k in ("tas", "pr", "pet", "tmax") if getattr(self, k) is not None}
+        if self.tmax is not None and self.record.tmax is None:
+            raise ValueError("the record has no tmax")
 
     def year(self, y: int) -> dict[str, np.ndarray]:
         """(runs, places, 12) each."""
@@ -82,7 +88,7 @@ class Weather:
         for k, on in self._on.items():
             out[k] = np.repeat(getattr(self, k)[None], len(on), 0).astype(float)
             d = getattr(self.record, k)[rec[on]]
-            out[k][on] = out[k][on] + d if k == "tas" else out[k][on] * d
+            out[k][on] = out[k][on] + d if k in ADDED else out[k][on] * d
         return out
 
 

@@ -1,7 +1,7 @@
 """Which water and weather switches change the trees? Runs every combination on every place and seed as one batch.
 
 uv run --with-editable <weald> python experiments/switches.py out/e1/run --stores out/e1 [--places a,b] [--seeds 5] [--years 800]
-    [--spec experiments/parts.yaml] [--trees individuals]
+    [--spec experiments/parts.yaml] [--trees individuals] [--limits yearly]
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 yearly_limits: np.ndarray | None = None):
+                 yearly: bool = False):
         self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
         self.j, self.h = np.nonzero(engine.places.area >= min_area)
@@ -69,9 +69,9 @@ class WoldGround:
                "scour": np.broadcast_to([k["scour"] for k in c], engine.places.area.shape)}
         self.fixed = {k: self._columns(v[self.j, self.h])[..., None] for k, v in per.items()}
         self.elevation = self._columns(fields["elevation"][self.j])
-        t = self.w.tas[self.j][:, None]  # weald's temperature limits were fitted to the average year
+        t = self.w.tas[self.j][:, None]
         self.limits = self._limits(np.broadcast_to(t, (*self.shape, 12)))
-        self.yearly = np.zeros(self.shape[1], bool) if yearly_limits is None else yearly_limits
+        self.yearly = yearly  # what weald's temperature limits see: each year, or the average year most were fitted to
         self.year, self.now, self.spent = None, None, 0.0
         self.index, self.wetness, self.stopped = [], [], []
 
@@ -95,7 +95,7 @@ class WoldGround:
             out = self.e.year(climate)
             f = {k: np.moveaxis(v[:, self.j], 0, 1) for k, v in climate.items()}
             t = f["tas"]
-            f |= {k: np.where(self.yearly, v, self.limits[k]) for k, v in self._limits(t).items()}
+            f |= self._limits(t) if self.yearly else self.limits
             f |= {"gdd55": (np.maximum(t - weald_water.TM_DTT, 0) * MONTH_DAYS).sum(-1)}
             out["wetness"] = np.where(self.fixed_wetness, self.e.places.wetness, out["wetness"])
             stand = {k: out[k][:, self.j, self.h].T for k in ("index", "wetness")}
@@ -116,7 +116,12 @@ class WoldGround:
         self.e.accept(cover)
 
 
-def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min):
+# What weald's temperature limits see. average: the average year. yearly: each year, weald taking long means where a limit
+# is defined on one, and for lime's warm-summer rule. yearly_seed: that rule sees each year too, a bracket.
+LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average"}, "yearly_seed": {"climate": "yearly", "seed_warmth": "year"}}
+
+
+def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -133,13 +138,13 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), np.array([r.get("limits") == "yearly" for r in runs])), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly), cases
 
 
-def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int):
+def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int, **config):
     """Ten-year means of basal area, m2/ha: (decades, stands, runs, taxa). And over the last years, the basal area
     that met a drought which stopped its growth, and all of it: each year's trees against that year's drought."""
-    run = runner(trees, ground, lib=lib, observe="stand", seed_rain=rain, chunk=1)
+    run = runner(trees, ground, lib=lib, observe="stand", seed_rain=rain, chunk=1, **config)
     out, state, before, stopped, stood = [], None, 0.0, 0.0, 0.0
     for y in range(0, years, 10):
         state, raw, area = run.run(range(y, y + 10), seed=1, state=state)
@@ -232,6 +237,7 @@ def main():
     ap.add_argument("--years", type=int)
     ap.add_argument("--taxa", default="british15+riparian")
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
+    ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
     a = ap.parse_args()
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
     if "extends" in spec:
@@ -246,8 +252,8 @@ def main():
     tables, times = [], {}
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha)
-        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"])
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average")
+        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
         tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
         np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
@@ -258,7 +264,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

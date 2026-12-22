@@ -1,16 +1,14 @@
 # What inside each switch does the work. Levels beyond the main experiment; read against the first level of each.
 extends: switches.yaml
-factors: {weather: [], soil: [], table: [], canopy: [], wetness: [], limits: []}
-cases:  # weather, soil, table, canopy, wetness (own, or fixed at the class value), and
-        # temperature limits: average, as weald fitted them, or yearly, which counts some variability twice
-  - [off, simple, off, off, own, average]
-  - [heat, simple, off, off, own, average]
-  - [water, simple, off, off, own, average]
-  - [simple, simple, off, off, own, average]
-  - [simple, simple, off, off, own, yearly]
-  - [simple, fine, off, off, own, average]       # the same store without ForClim's monthly step
-  - [simple, detailed, off, off, own, average]
-  - [simple, simple, simple, off, own, average]
-  - [simple, simple, simple, off, fixed, average]
-  - [simple, simple, off, on, own, average]
-  - [simple, simple, off, grass, own, average]
+factors: {weather: [], soil: [], table: [], canopy: [], wetness: []}
+cases:  # weather, soil, table, canopy, wetness (own, or fixed at the class value)
+  - [off, simple, off, off, own]
+  - [heat, simple, off, off, own]
+  - [water, simple, off, off, own]
+  - [simple, simple, off, off, own]
+  - [simple, fine, off, off, own]       # the same store without ForClim's monthly step
+  - [simple, detailed, off, off, own]
+  - [simple, simple, simple, off, own]
+  - [simple, simple, simple, off, fixed]
+  - [simple, simple, off, on, own]
+  - [simple, simple, off, grass, own]

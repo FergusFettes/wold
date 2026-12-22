@@ -64,12 +64,12 @@ def _download(lon: float, lat: float, out) -> None:
 
 
 def terraclimate(raw: Raw, lon: float, lat: float) -> dict[str, np.ndarray]:
-    """'years', and (years, 12) arrays: 'tas' degC (mean of the daily extremes), 'pr' mm, 'srad' W/m2 and
+    """'years', and (years, 12) arrays: 'tas' degC (mean of the daily extremes), 'tmax' degC (mean daily maximum), 'pr' mm, 'srad' W/m2 and
     'pet' mm (Penman-Monteith reference), at the nearest land node, about 4 km apart."""
     rel = f"terraclimate/{lat:.3f}_{lon:.3f}.csv"
     p = raw.get("terraclimate", rel) if raw.exists(rel) else raw.add(
         "terraclimate", rel, TERRACLIMATE.format("{" + ",".join(VARIABLES) + "}"), lambda tmp: _download(lon, lat, tmp))
     a = np.genfromtxt(p, delimiter=",", names=True)
     c = {k: a[k].reshape(-1, 12) for k in ("year", *VARIABLES)}
-    return {"years": c["year"][:, 0].astype(int), "tas": (c["tmax"] + c["tmin"]) / 2, "pr": c["ppt"],
+    return {"years": c["year"][:, 0].astype(int), "tas": (c["tmax"] + c["tmin"]) / 2, "tmax": c["tmax"], "pr": c["ppt"],
             "srad": c["srad"], "pet": c["pet"]}
