@@ -217,7 +217,21 @@ $$\text{height} = z - z_c + H\,\max(1 - W/r,\ 0)$$
 
 Mapped water keeps the terrain's own height. The class limits in 7.2 still use the uncorrected $z - z_c$.
 
-**What it leaves out:** each habitat has one mean height, though its ground varies (`GAP 1`).
+**What it leaves out:** each habitat has one mean height, though its ground varies. We split each habitat into height bands of equal area and ran the water again, without trees (`experiments/height_bands.py`). The bar was set first: a change of 5 points or more in the share of area and years too dry for oak and ash, or for alder.
+
+- *30 of 34 habitats do not move.* On most slopes no band reaches the water; on most low ground every band is wet enough.
+- *Four move, all through alder's limit:*
+
+| Habitat | Years too dry for alder, one height | 20 bands |
+|---|---|---|
+| Holkham, lower slope | 78 % | 61 % |
+| Thursley, lower slope | 66 % | 53 % |
+| Newark, floodplain | 25 % | 18 % |
+| Wicken, floodplain | 0 % | 6 % |
+
+- *Oak and ash move most at Holkham's lower slope,* from 25 to 19 %.
+- *We had expected low ground to come out drier and slopes not to move.* That was right only at Wicken.
+- *The bands share one flat water table.* A real one rises under higher ground, so the driest bands are probably too dry. Bands also cannot show what 50 m terrain misses (`GAP 1`).
 
 ### 7.4 Canopy, rain and snow
 
@@ -336,7 +350,7 @@ It is good for the three larger rivers and half the mapped width or a little mor
 - Wet, base-poor ground turns acid as it should: 4.0 to 4.8 at Ennerdale and Glen Affric, whichever tree stands there.
 - **Lowland sand fails.** Thursley ends at 6.1 under pine. British heath soils measure 4 to 5. We added nothing to rescue it (`experiments/acidity.py`, `GAP 13`).
 
-**Wicken Fen fails.** The model has no wet ground there: the surface stands 1.8 m over the water and no roots reach it.
+**Wicken Fen fails.** The surface stands 1.8 m over the water on average and no roots reach it. With height bands, the lowest twentieth of the ground is 0.3 m over the water, but still only 7 % of roots are in it.
 - *It is not only drainage.* With drainage to the stream switched off, the model's table falls further, to more than 4 m below the stream, because nothing refills it. Rain is 557 mm a year and potential evaporation 649.
 - *In reality* the fen is drying too: summer lows are 0.20 to 0.45 m below those of 1928 to 1931, and ditches supply under 10 % of summer input in most years (McCartney and de la Hera 2004, abstract).
 - *What the model lacks:* water levels held by people, peat's own storage and conductivity (it is treated as silt loam), and an impermeable base close under the peat. We have not tested which matters most, and set no number to make it wet (`GAP 5`).
@@ -385,7 +399,7 @@ Read these as "dry years cost forest in the dry lowlands and on thin soils", not
 
 - **More than half the rules, numbers and lookup tables are assumed.** Section 7 counts them. Some sit inside functions (`GAP 17`).
 - **Ground is static.** Rivers do not move, peat does not grow, soil does not form. Terrain is today's, whatever the period of the climate.
-- **The average hides the wet and dry ends of each habitat.** One height and one soil depth stand for each habitat in a square kilometre.
+- **One height and one soil depth stand for each habitat in a square kilometre.** For height this matters in 4 habitats of 34 (section 7.3). For soil depth we have not looked.
 - **Places were chosen, not sampled.** Twelve cells cannot speak for Britain.
 - **No animals and no people**, by design.
 

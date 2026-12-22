@@ -21,7 +21,8 @@ from cut_off import CONTEXT
 from holds import sourced
 from pyproj import Transformer
 
-from wold import cut, habitat
+from wold import habitat
+from wold.cut import _pixel_grid, _pixels, climate_fields, plan_sources
 from wold.engine import Engine, Places, Record, Weather
 from wold.engine.site import read
 from wold.grid import Grid
@@ -36,13 +37,13 @@ def pixels(raw, root, name, x, y):
     """Height and area by habitat of the 50 m pixels in the cell at (x, y), cut as its store was."""
     m = load_manifest(root / name, "open")
     g = Grid(m["crs"], m["res"], *m["bounds"])
-    _, plan = cut.plan_sources(g, m["region"], None)
+    _, plan = plan_sources(g, m["region"], None)
     raw.reach = g
-    clim, _ = cut.climate_fields(raw, g, plan)
-    fine, f, halo = cut._pixel_grid(g, "os_terrain50")
+    clim, _ = climate_fields(raw, g, plan)
+    fine, f, halo = _pixel_grid(g, "os_terrain50")
     runoff = np.pad(habitat.runoff(clim["pr"], clim["pet"]), halo, mode="edge")
     context = Grid(g.crs, 1000, *CONTEXT[name]) if name in CONTEXT else None
-    px, _, _ = cut._pixels(raw, fine, f, halo, plan, "os_terrain50", context, runoff, m["water"], m["floodplain"], m["heights"])
+    px, _, _ = _pixels(raw, fine, f, halo, plan, "os_terrain50", context, runoff, m["water"], m["floodplain"], m["heights"])
     r, c = int((g.ymax - y) // g.res) * f, int((x - g.xmin) // g.res) * f
     s = slice(r, r + f), slice(c, c + f)
     rest = (1 - px.water - px.bank)[s].ravel()
@@ -97,6 +98,7 @@ def main():
             top, sub = sourced(p, f, j)
             e.cap_top[j], e.cap[j] = np.repeat(top, n), np.repeat(top + sub, n)
         e.state["soil"][0], e.state["subsoil"][0] = e.cap_top, e.cap - e.cap_top
+        e.start = e.stored()
         done = [e.year(w.year(y)) for y in range(years)]
         assert np.abs(e.residual()).max() < 1e-6
         ix, wet = (np.stack([d[k][0] for d in done]).reshape(years, J, H, n) for k in ("index", "wetness"))
