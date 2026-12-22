@@ -21,7 +21,7 @@ ARMS = {"monthly": ("simple", "detailed"), "converged": ("fine", "detailed"), "s
 
 
 def arms(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
-    if len(spec["factors"]["soil"]) == 2:
+    if len(spec["factors"].get("soil", [])) != 3:
         return effects(d, spec).assign(arm="monthly")
     return pd.concat([effects(d[d["soil"].isin(two)], spec | {"factors": spec["factors"] | {"soil": list(two)}}).assign(arm=arm)
                       for arm, two in ARMS.items()], ignore_index=True)
@@ -68,6 +68,7 @@ def summary(e: pd.DataFrame) -> pd.DataFrame:
 
 def verdicts(root: Path) -> tuple[pd.DataFrame, dict]:
     spec = json.loads((root / "run.json").read_text())["spec"]
+    spec["factors"] = {k: v for k, v in spec["factors"].items() if len(v) > 1}
     e = judge(arms(pd.read_csv(root / "table.csv", keep_default_na=False, na_values={"value": [""]}), spec), spec["matters"])
     e.to_csv(root / "effects.csv", index=False)
     s = summary(e)

@@ -35,7 +35,7 @@ from wold.sources.records import terraclimate
 HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
-SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5"), "cold": ("t_cold",), "warm": ("t_warm",)}
+SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
 MAX_COLUMNS = 100_000
 
 
@@ -99,6 +99,8 @@ class WoldGround:
             t = f["tas"]
             f |= self._limits(t) if self.yearly else self.limits
             f |= {"gdd55": (np.maximum(t - weald_water.TM_DTT, 0) * MONTH_DAYS).sum(-1)}
+            if "tmax" in f:
+                f["tx_flower"] = f.pop("tmax")[..., 6:8].mean(-1)
             out["wetness"] = np.where(self.fixed_wetness, self.e.places.wetness, out["wetness"])
             stand = {k: out[k][:, self.j, self.h].T for k in ("index", "wetness")}
             f |= {"aet_pet_tm": stand["index"][..., None], "wetness": stand["wetness"][..., None], "moisture": stand["index"],
@@ -106,7 +108,7 @@ class WoldGround:
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
             for signal, to, source in self.hold:
-                for k in SIGNALS[signal]:
+                for k in f.keys() & SIGNALS[signal]:
                     f[k] = np.array(f[k])
                     f[k][:, to] = f[k][:, source]
             self.index.append(f["moisture"].astype("float32"))
@@ -123,8 +125,10 @@ class WoldGround:
 
 
 # What weald's temperature limits see. average: the average year. yearly: each year, weald taking long means where a limit
-# is defined on one, and for lime's warm-summer rule. yearly_seed: that rule sees each year too, a bracket.
-LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average"}, "yearly_seed": {"climate": "yearly", "seed_warmth": "year"}}
+# is defined on one, and for lime's warm-summer rule. yearly_seed: that rule sees each year too, a bracket. pigott: lime's
+# seed set instead follows each July and August's daily maximum.
+LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average"}, "yearly_seed": {"climate": "yearly", "seed_warmth": "year"},
+          "pigott": {"climate": "yearly", "seed_warmth": "pigott"}}
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False):
@@ -134,13 +138,15 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     places, fields = read([stores / p[0] for p in points], points)
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     raw = Raw.default()
-    record = Record.of([terraclimate(raw, *to.transform(x, y)) for _, x, y in points])
+    series = [terraclimate(raw, *to.transform(x, y)) for _, x, y in points]
+    record = Record.of(series)
+    tmax = fields["tas"] + np.stack([(s["tmax"] - s["tas"]).mean(0) for s in series])
     cases = [tuple(c) for c in spec.get("cases") or itertools.product(*spec["factors"].values())]
     runs = [dict(zip(spec["factors"], c, strict=True)) | {"seed": s, "patch": k}
             for c in cases for s in range(seeds) for k in range(spec["patches"])]
     picks = np.stack([draw(s + 1, len(record.years), years, spec["block"]) for s in range(seeds)])
     weather = Weather(fields["tas"], fields["pr"], fields["pet"], record, picks,
-                      np.array([r["seed"] for r in runs]), [r["weather"] for r in runs])
+                      np.array([r["seed"] for r in runs]), [r["weather"] for r in runs], tmax=tmax)
     hold = held(runs)
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
