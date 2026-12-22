@@ -20,14 +20,15 @@ def places() -> list[tuple]:
     return [(r["name"], float(r["x"]), float(r["y"])) for r in csv.DictReader(open(HERE / "places.csv"))]
 
 
-def sourced(places, fields, j: int, chalk: bool = True, **how) -> tuple[np.ndarray, np.ndarray]:
-    """mm in the topsoil and below it, by habitat. `chalk`: on chalk, what lies under the topsoil is chalk, not silt loam."""
+def sourced(places, fields, j: int, chalk: bool = True, deepest: float = np.inf, **how) -> tuple[np.ndarray, np.ndarray]:
+    """mm in the topsoil and below it, by habitat. `chalk`: on chalk, what lies under the topsoil is chalk, not silt loam.
+    `deepest`: no water is counted below this, m."""
     chalk = chalk and fields["rock"][j] == "chalk"
     out = []
     for h in range(len(places.habitats)):
         t = places.texture[j][h]
         bare = chalk and t == "silt_loam" and places.habitats[h] not in ("riverbank", "floodplain")
-        out.append(available_water(t, places.soil_depth[j, h], on_chalk=bare, **how))
+        out.append(available_water(t, min(places.soil_depth[j, h], deepest), on_chalk=bare, **how))
     return tuple(np.array(v) for v in zip(*out, strict=True))
 
 

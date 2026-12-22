@@ -2,7 +2,7 @@
 
 uv run --with-editable <weald> python experiments/storage.py upland --stores out/e1
 --factors takes multiples of the engine's storage, or measured values by soil structure: poor, moderate, good, and
-silt, which is moderate with silt loam where the others put chalk under a chalk topsoil.
+silt, which is moderate with silt loam where the others put chalk under a chalk topsoil. moderate@1.1 counts no water below 1.1 m.
 
 First the drought index of each habitat against the limits of the main trees, then the trees, as individuals."""
 
@@ -15,6 +15,7 @@ from holds import places, sourced
 from switches import HERE, LIMITS, SUPPLY, grow, setup
 from weald.taxa.library import load
 
+from wold.engine.params import VALUE
 from wold.engine.site import read
 
 SHOW = ("elm", "ash", "alder", "oak", "birch", "pine")
@@ -26,7 +27,12 @@ def scaled(spec, place, stores, alpha, factor):
     e = ground.e
     if isinstance(factor, str):
         _, fields = read([stores / place], [q for q in places() if q[0] == place])
-        how = {"structure": "moderate", "chalk": False} if factor == "silt" else {"structure": factor}
+        kind, _, deepest = factor.partition("@")
+        how = {"structure": "moderate", "chalk": False} if kind == "silt" else {"structure": kind}
+        if deepest:
+            how["deepest"] = float(deepest)
+            cm = 100 * np.minimum(e.places.soil_depth, float(deepest))
+            e.top_roots = (1 - VALUE["root_beta"] ** np.minimum(cm, 100 * e.top_m)) / (1 - VALUE["root_beta"] ** np.maximum(cm, 1e-4))
         top, sub = (v[None] for v in sourced(e.places, fields, 0, **how))
     else:
         top, sub = e.cap_top * factor, (e.cap - e.cap_top) * factor
@@ -44,7 +50,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("place")
     ap.add_argument("--stores", type=Path, required=True)
-    ap.add_argument("--factors", type=lambda s: [v if v in ("poor", "moderate", "good", "silt") else float(v) for v in s.split(",")], default=[1.0, 1.5, 2.0])
+    ap.add_argument("--factors", type=lambda s: [v if v.split("@")[0] in ("poor", "moderate", "good", "silt") else float(v) for v in s.split(",")], default=[1.0, 1.5, 2.0])
     a = ap.parse_args()
     spec = yaml.load((HERE / "switches.yaml").read_text(), Loader=yaml.BaseLoader)
     spec |= {"block": int(spec["block"]), "min_area": float(spec["min_area"]), "patches": int(spec["patches"]),
