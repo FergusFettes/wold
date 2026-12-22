@@ -1,0 +1,13 @@
+# Uneven ground in fen and carr: sizes and first test, fixed before anything is built. Heights are above the flat floor
+mounds:  # height m, share of the ground; the rest is flat
+  low: {height: 0.275, share: 0.35}   # Petushikha, Russia, alder stem mounds 0.20 to 0.35 m on 35 % (Forests 12, 496, p. 4)
+  high: {height: 0.40, share: 0.15}   # height: Kampinos, Poland, mean of 23 chosen hummocks, base not stated (Olejniczak 2011, p. 38). Share: alder hummocks 14.6 % of a 1 ha map, Bryansk (Evstigneev and Gornova 2017)
+  not used: up to 0.5 to 0.7 m in Tver and up to 1.2 m in Bryansk, which are greatest heights
+notes:
+  - no source measures both height and share but Petushikha. The high case joins two woods
+  - alders build these mounds themselves over time. Fixed mounds from year 1 are a simplification that helps the first trees
+  - in both Russian woods the trees stand on the mounds, few or none in the hollows
+test: Coolhembos, Belgium, uncut since 1987 at the latest, once coppice, trees of 5 cm and over. Water a few cm above ground in winter, about 0.20 m below in summer
+  # The only unused stand with water for both seasons, so it is opened first and alone. Its age is not known
+  # Petushikha is also the site of two of the sealed studies, so those cannot fully test mounds measured there
+order: weald first shows whether alder is thin at its best wetness too. If it is, mounds are not built
