@@ -36,7 +36,7 @@ from wold.sources.records import terraclimate
 HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
-SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
+SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5", "tas"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
 MAX_COLUMNS = 100_000
 
 
