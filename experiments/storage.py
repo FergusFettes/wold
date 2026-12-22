@@ -51,10 +51,11 @@ def main():
     ap.add_argument("place")
     ap.add_argument("--stores", type=Path, required=True)
     ap.add_argument("--factors", type=lambda s: [v if v.split("@")[0] in ("poor", "moderate", "good", "silt") else float(v) for v in s.split(",")], default=[1.0, 1.5, 2.0])
+    ap.add_argument("--table", choices=("off", "simple"), default="off", help="the water table, in every run")
     a = ap.parse_args()
     spec = yaml.load((HERE / "switches.yaml").read_text(), Loader=yaml.BaseLoader)
     spec |= {"block": int(spec["block"]), "min_area": float(spec["min_area"]), "patches": int(spec["patches"]),
-             "cases": [[w, soil, "off", "off"] for soil in spec["factors"]["soil"] for w in ("off", "simple")]}
+             "cases": [[w, soil, a.table, "off"] for soil in spec["factors"]["soil"] for w in ("off", "simple")]}
     lib = load("british15+riparian")
     alpha = 1 - np.asarray(lib.arrays(["kdrtol"])["kdrtol"])
     limit = dict(zip(lib.names, alpha.ravel(), strict=True))
