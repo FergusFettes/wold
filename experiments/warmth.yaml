@@ -42,3 +42,10 @@ factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
 #   Ennerdale (no beech, pine)            elm and oak lead; 36 / 28 m2/ha
 #   Ingleborough, Moor House (the same)   birch, hazel, rowan, willow and juniper; under 16 m2/ha. Birch leads at neither with plentiful seed
 #   Knepp and Thursley (no pine)          lime leads at Knepp (over 35 %), beech at Thursley
+#   Found, plentiful / scarce
+#   Glen Affric    pine 35, oak 19, yew 15 / pine 29, yew 22, elm 18; 39 / 25 m2/ha. As expected
+#   Carrifran      oak 37, yew 24, ash 16 / elm 28, oak 27, yew 24; 30 / 20 m2/ha. Oak leads only with plentiful seed
+#   Ennerdale      elm 31 / 53 %, oak 29 / 7; 36 / 28 m2/ha. As expected
+#   Ingleborough   hazel 23, birch 19, aspen 13 / juniper 26, birch 21, hazel 16; 14 / 7 m2/ha. As expected
+#   Knepp          lime 38 / 45, beech 33 / 16. As expected
+#   Thursley       beech 33 and lime 32, level / lime 28, oak 21. Beech does not lead with scarce seed
