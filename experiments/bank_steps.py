@@ -43,7 +43,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--years", type=int)
     a = ap.parse_args()
-    plan = yaml.safe_load((HERE / "bank_steps.yaml").read_text().replace("table: off", "table: 'off'"))
+    plan = yaml.safe_load((HERE / "bank_steps.yaml").read_text())
     run, years = plan["runs"][a.run], a.years or plan["years"]
     last = min(plan["last"], years // 2)
     cases = {k: v for k, v in (plan["steps"] | plan["around"]).items() if k not in run.get("leave_out", ())}
@@ -79,7 +79,7 @@ def report(d: pd.DataFrame, cases: list[str]):
     for c in cases:
         t, x, y = total.loc[c], loss.loc[c], v.loc[(c, "yearly")].mean()
         share = (y / y.sum()).reindex(list(TAXA))
-        print(f"  {c:13s} average {t['average'].mean():5.1f} +-{t['average'].std() * T95:.1f} m2/ha, yearly {t['yearly'].mean():5.1f} +-{t['yearly'].std() * T95:.1f}, "
+        print(f"  {c:36s} average {t['average'].mean():5.1f} +-{t['average'].std() * T95:.1f} m2/ha, yearly {t['yearly'].mean():5.1f} +-{t['yearly'].std() * T95:.1f}, "
               f"dry years {x.mean():+5.1f} +-{x.std() * T95:.1f} ({x.mean() / t['average'].mean():+.0%}); share with yearly weather: "
               + ", ".join(f"{k} {s:.0%}" for k, s in share.items() if s >= 0.02 or k in TAXA[:2]))
 

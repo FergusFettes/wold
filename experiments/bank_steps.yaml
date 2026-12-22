@@ -22,13 +22,21 @@
 #   - +1+2 lowers bank basal area
 #   - +1+2 or +1+2+3 changes a stand off the bank
 #   - water unaccounted for passes 1e-6 mm
+# Changed on 2026-12-22 after two short trials on Newark's bank (20 and 100 years), before any full run. The predictions above stand.
+#   - Newark and Glen Affric are cut with their whole catchments; their windows had cut off the Trent (344 of 7914 km2) and the Affric.
+#     Newark's bank is 2.85 m over the water, not the 1.10 m the trials used. Its floodplain is 4.06 m, not 3.08, so its share of years
+#     too dry for alder goes from 8 to 25 %, and `known already` no longer holds there: +1 may add to Newark's whole-cell loss.
+#   - The trials showed flood days moving the bank more than scour does, against the second prediction.
+#   - Flood harm with a threshold is new. weald sees flood_days / 60; 60 clip((d - 20) / 40, 0, 1) makes harm start at 20 days, the least that
+#     kills oak, ash and elm wood in the Environment Agency's 2009 flood storage report, table 4.1. So 2, 10 and 12 days are passed
+#     as 0, and 40 as 30: these are not day counts. Agreed with weald-v0.
 soil: detailed
 storage: moderate      # measured values, as in E1's last runs
 years: 800
 last: 200
 block: 1
 min_area: 0.01
-stores: {old: out/e1, new: out/e1-water}
+stores: {old: out/e1, new: out/e1-river}
 steps:                 # store, water table, then values that differ from the store's class values
   old: {store: old, table: simple, riverbank: {scour: 0.03, flood_days: 40}}
   "+1": {store: new, table: river, riverbank: {scour: 0.03, flood_days: 40}}
@@ -39,9 +47,11 @@ around:                # the ranges of the sources, one at a time from +1+2+3
   active bend: {store: new, table: river, riverbank: {scour: 0.03, flood_days: 2}}
   scour low: {store: new, table: river, riverbank: {scour: 0.001, flood_days: 2}}
   scour high: {store: new, table: river, riverbank: {scour: 0.007, flood_days: 2}}
-  flood none: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 0}}
+  flood none or threshold at 2 and 12: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 0}}
+  threshold at 40: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 30}}
   flood 12: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 12}}
   floodplain 2: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 2}, floodplain: {flood_days: 2}}
+  threshold on both: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 0}, floodplain: {flood_days: 0}}
 runs:                  # patches are 30 m x 30 m stands of each habitat, per seed; five seeds
   bank: {places: [dry_riverbank, pinewood_glen, upland], habitats: [riverbank], patches: 20, min_area: 0.0}
-  cells: {places: [dry_riverbank, coast, sandy_heath, fen], patches: 4, leave_out: [heights only, active bend, scour low, scour high, flood none, flood 12]}
+  cells: {places: [dry_riverbank, coast, sandy_heath, fen], patches: 4, leave_out: [heights only, active bend, scour low, scour high, flood none or threshold at 2 and 12, threshold at 40, flood 12]}

@@ -17,7 +17,6 @@ from wold.engine.site import read
 from wold.sources import Raw
 from wold.sources.records import terraclimate
 
-
 def main():
     with (Path(__file__).parent / "places.csv").open() as fh:
         points = [(r["name"], float(r["x"]), float(r["y"])) for r in csv.DictReader(fh)]
@@ -35,14 +34,13 @@ def main():
         years = [e.year(w.year(y)) for y in range(n)]
         out[name] = p, np.stack([y["index"][0] for y in years]), np.stack([y["wetness"][0] for y in years])
     old, new = out["old"], out["new"]
-    print("height m over the water | years with an index of 0.75 or less, where oak and ash stop | share of roots under water")
+    print("height m over the water | years with an index of 0.75 or less, where oak and ash stop | of 0.92 or less, where alder stops | share of roots under water")
     for j, place in enumerate(old[0].names):
-        np.testing.assert_array_equal(old[0].area[j], new[0].area[j])
-        for h, kind in enumerate(old[0].habitats):
-            if old[0].area[j, h] > 0 and kind in ("riverbank", "floodplain", "valley_floor", "lower_slope"):
-                a, b = ([v[0].height[j, h], (v[1][:, j, h] <= 0.75).mean(), v[2][:, j, h].mean()] for v in (old, new))
-                print(f"{place:14s} {kind:13s} area {old[0].area[j, h]:.3f} | {a[0]:5.2f} -> {b[0]:5.2f} | {a[1]:4.0%} -> {b[1]:4.0%} | {a[2]:.2f} -> {b[2]:.2f}")
 
+        for h, kind in enumerate(old[0].habitats):
+            if max(old[0].area[j, h], new[0].area[j, h]) > 0 and kind in ("riverbank", "floodplain", "valley_floor", "lower_slope"):
+                a, b = ([v[0].height[j, h], (v[1][:, j, h] <= 0.75).mean(), (v[1][:, j, h] <= 0.92).mean(), v[2][:, j, h].mean()] for v in (old, new))
+                print(f"{place:14s} {kind:13s} area {old[0].area[j, h]:.3f} -> {new[0].area[j, h]:.3f} | {a[0]:5.2f} -> {b[0]:5.2f} | {a[1]:4.0%} -> {b[1]:4.0%} | {a[2]:4.0%} -> {b[2]:4.0%} | {a[3]:.2f} -> {b[3]:.2f}")
 
 if __name__ == "__main__":
     main()
