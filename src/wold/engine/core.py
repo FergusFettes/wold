@@ -48,7 +48,7 @@ class Places:
     height: np.ndarray  # over the stream, m
     wetness: np.ndarray  # the fixed value
     texture: np.ndarray  # names
-    near: np.ndarray | None = None  # (places,), share of the land that water from the stream reaches; all of it if not given
+    near: np.ndarray | None = None  # (places,) or (runs, places), share of the land that water from the stream reaches; all of it if not given
     base: np.ndarray | None = None  # (places, habitats), depth (m) of a floor that holds water up; 0 for none
     held_yield: np.ndarray | None = None  # specific yield of the ground over that floor
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
@@ -147,7 +147,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                     was = table[r, j] + gain
                     table[r, j], out = eq.table(table[r, j], gain, top_table[j], days * dt, recession)
                     if limited and out < 0:
-                        out = max(near[j] * out, -max(left, 0.0))
+                        out = max(near[r, j] * out, -max(left, 0.0))
                         table[r, j], left = was - out, left + out
                 else:
                     out = gain
@@ -254,7 +254,7 @@ class Engine:
         _month(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], p.area, np.array([h == BANK for h in p.habitats]), p.height, self.cap, self.cap_top, p.soil_depth, self._hyd,
                self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
                demand, self.top_roots, VALUE["root_beta"], VALUE["recession_days"], DAYS, *f.values(), flux,
-               np.ones(shape[1]) if p.near is None else np.ascontiguousarray(p.near, float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
+               np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
                self._base, self._held_yield, self._seep)
         self.books[..., :4] += flux
         f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)

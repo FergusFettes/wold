@@ -1,19 +1,18 @@
 """A river that rises and falls with the month's flow, against one that stands still, under its bank. The engine alone.
 
-uv run python experiments/river_stage.py out/e1-water     (WOLD_RAW_PATH set; Newark and Glen Affric with their context)
+uv run python experiments/river_stage.py out/e1-river     (WOLD_RAW_PATH set)
 
 Level over mean flow = d ((Q / Qmean)^0.4 - 1), 0.4 as in Leopold and Maddock 1953, p. 9. d is the depth at mean flow for which the river reaches the bank
-top at five times its mean flow, wold's ratio of bankfull to mean: d = H / (5^0.4 - 1). Q is stream_limit.py's monthly runoff of the box round the river."""
+top at five times its mean flow, wold's ratio of bankfull to mean: d = H / (5^0.4 - 1). Q is stream.py's monthly runoff of the box round the river."""
 
 import csv
 import sys
 from pathlib import Path
 
 import numpy as np
-from cut_off import CONTEXT
 from holds import sourced
 from pyproj import Transformer
-from stream_limit import runoff
+from stream import runoff
 
 from wold.engine import Engine, Record, Weather
 from wold.engine.site import read
@@ -27,8 +26,8 @@ F = 0.4
 def main():
     raw = Raw.default(download=False)
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in csv.DictReader((Path(__file__).parent / "places.csv").open())]
-    root = lambda n: Path("out/e1-river") if n in CONTEXT else Path(sys.argv[1])  # noqa: E731
-    p, f = read([root(q[0]) / q[0] for q in points], points)
+    stores = Path(sys.argv[1])
+    p, f = read([stores / q[0] for q in points], points)
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     record = Record.of([terraclimate(raw, *to.transform(x, y)) for _, x, y in points])
     n, bank = len(record.years), p.habitats.index("riverbank")
@@ -39,7 +38,7 @@ def main():
         top, sub = sourced(p, f, j)
         e.cap_top[j], e.cap[j] = top, top + sub
         if p.area[j, bank] > 0:
-            month = 12 * runoff(root(q[0]), q[0], record, j)
+            month = 12 * runoff(stores / q[0], q[0], record, j)[:n]
             stage[:, 1, j] = p.height[j, bank] / (P["bankfull_x_mean"] ** F - 1) * (month**F - 1)
     e.state["soil"][:], e.state["subsoil"][:] = e.cap_top, e.cap - e.cap_top
     e.start = e.stored()

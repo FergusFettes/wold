@@ -265,7 +265,7 @@ $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, tabl
 
 **The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`).
 
-**A limit can be switched on** (level `limited`; not the default). The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
+**A limit can be switched on** (level `limited`), and new runs with trees use it. The drought losses in section 10 do not: they had the stream without limit. The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
 
 | Place | No limit | Limited | Years too dry for alder | Lent, mm a year |
 |---|---:|---:|---:|---:|
@@ -378,10 +378,11 @@ It is good for the three larger rivers and half the mapped width or a little mor
 | Ingleborough | 5 to 19 % | off |
 | Ennerdale; Moor House | no clear loss | off |
 
-Dry years cost forest in the dry lowlands and on thin soils. The sizes are uncertain, for three reasons:
+Dry years cost forest in the dry lowlands and on thin soils. The sizes are uncertain, for four reasons:
 
 - *The growth rule.* In weald, 76 to 81 % of the basal area of closed forest is trees stuck at the largest diameter its growth rule allows (weald's native pinewoods report, section 4). Every basal-area figure in this section depends on that rule.
 - *Deaths of slow-growing trees.* These runs use a hazard of 0.368 a year. The weald paper uses 0.459, which reads ForClim's 0.368 as a yearly probability (Bugmann 1996, p. 2059).
+- *The stream.* It lent water without limit in these runs (section 7.6). That holds down Holkham's 7 to 9 %, and it is why Wicken showed no loss. With the limit, years too dry for alder rise from 22 to 47 % at Holkham and from 0 to 59 % at Wicken.
 - *Height over the water.* These runs count heights from the ground of the stream's pixel, not from its water. They also use a bank scour of 0.03 a year and 40 bank flood days. For low ground at Knepp, Thursley and Holkham, the heights of section 7.3 leave the share of years too dry for oak and ash unchanged (`experiments/bank_checks.py`).
 
 Three places are left out. At Newark, the floodplain stands 3.1 m over the water in these runs and 4.1 m by section 7.3, which raises the years too dry for alder from 8 to 25 %. At Glen Affric the sign depends on the seed supply. Wicken is not a fen in the model.

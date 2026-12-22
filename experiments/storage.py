@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 from holds import places, sourced
+from stream import REACH
 from switches import HERE, LIMITS, SUPPLY, grow, setup
 from weald.taxa.library import load
 
@@ -51,7 +52,7 @@ def main():
     ap.add_argument("place")
     ap.add_argument("--stores", type=Path, required=True)
     ap.add_argument("--factors", type=lambda s: [v if v.split("@")[0] in ("poor", "moderate", "good", "silt") else float(v) for v in s.split(",")], default=[1.0, 1.5, 2.0])
-    ap.add_argument("--table", choices=("off", "simple"), default="off", help="the water table, in every run")
+    ap.add_argument("--table", choices=("off", "simple", "river", *REACH), default="limited", help="the water table, in every run")
     a = ap.parse_args()
     spec = yaml.load((HERE / "switches.yaml").read_text(), Loader=yaml.BaseLoader)
     spec |= {"block": int(spec["block"]), "min_area": float(spec["min_area"]), "patches": int(spec["patches"]),

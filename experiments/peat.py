@@ -1,6 +1,6 @@
 """Peat with its own storage, yield, conductivity and a floor that holds water up, one at a time, at Wicken Fen and Moor House. No trees.
 
-uv run python experiments/peat.py out/e1-river out/gaps/streams     (WOLD_RAW_PATH set; the second folder is stream_limit.py's)
+uv run python experiments/peat.py out/e1-river     (WOLD_RAW_PATH set, after stream_limit.py)
 
 Measured values: storage 33 % by volume, humified peat (JP069 table 14). Yield 0.12 at Wicken from the water table's response to rain (Gilman et al. 1992,
 CEH report; Peacock et al. 2019 use the same); 0.075 at Moor House, the middle of 0.05 to 0.10 for strongly humified peat (Price et al. 2003, as given in the
@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 from holds import sourced
 from pyproj import Transformer
+from stream import CACHE
 
 from wold.engine import Engine, Places, Record, Weather
 from wold.engine.site import read
@@ -50,7 +51,7 @@ def main():
     J, H = p.area.shape
     far = []
     for q in points:
-        z = np.load(Path(sys.argv[2]) / f"{q[0]}.npz")
+        z = np.load(CACHE / f"{q[0]}.npz")
         far.append(float((np.minimum(z["d"], 5000) * z["a"]).sum() / z["a"].sum()))
     print(f"mean distance to a channel, m: {', '.join(f'{q[0]} {x:.0f}' for q, x in zip(points, far, strict=True))}; {n} recorded years, {record.years[0]} to {record.years[-1]}")
     for cover in ("grass", "forest"):

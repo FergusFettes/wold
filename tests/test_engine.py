@@ -160,6 +160,7 @@ def test_the_river_holds_the_water_under_its_bank():
 
 def test_a_limited_stream_lends_what_it_carries_to_the_land_it_reaches():
     p, w = replace(PLACES, near=np.ones(3)), weather([-1] * 4)
+    with_share = Engine(replace(PLACES, near=np.array([[1.0] * 3, [0.0] * 3])), ["simple"] * 2, ["limited"] * 2, ["off"] * 2)
     e = Engine(p, ["simple"] * 4, ["river", "limited", "limited", "limited"], ["off"] * 4)
     lent = np.zeros((4, 3))
     for y in range(20):
@@ -174,6 +175,9 @@ def test_a_limited_stream_lends_what_it_carries_to_the_land_it_reaches():
     assert np.abs(e.residual()).max() < 1e-8
     np.testing.assert_allclose(e.state["table"][0], e.state["table"][1])  # with nothing to limit, the river as it was
     assert lent[0].max() > lent[2].max() > 0
+    with_share.state["table"][:] = -50.0
+    with_share.month(*(np.zeros((2, 3)) for _ in range(3)))
+    assert np.all(with_share.state["table"][0] > -50.0) and np.all(with_share.state["table"][1] == -50.0)  # the share is each run's own
 
 
 def test_a_floor_holds_water_up_until_the_ground_is_full():

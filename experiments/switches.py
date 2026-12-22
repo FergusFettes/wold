@@ -20,6 +20,7 @@ import pandas as pd
 import weald
 import yaml
 from pyproj import Transformer
+from stream import REACH, beside, near
 from weald.bench.common import SEED_RAIN, runner
 from weald.core.model import RAW
 from weald.ground.contract import Grid, SiteClass
@@ -57,7 +58,8 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None):
+                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None):
+        self.flows = flows  # what each place's stream carries, mm: (recorded years and the average one, places, 12)
         self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
         self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
@@ -87,6 +89,12 @@ class WoldGround:
     def _limits(t):
         return {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5.0, 0) * MONTH_DAYS).sum(-1)}
 
+    def _stream(self, year):
+        if self.flows is None:
+            return {}
+        w = self.w
+        return {"flow": self.flows[np.where([v == "off" for v in w.level], -1, w.picks[w.sequence, year])]}
+
     def static(self):
         d = self.fixed["soil_depth"][..., 0]
         return {"elevation": self.elevation, "soil_depth": d, "base_status": self.fixed["base_status"][..., 0],
@@ -97,7 +105,7 @@ class WoldGround:
         if years.start != self.year:
             t0 = time.perf_counter()
             climate = self.w.year(years.start)
-            out = self.e.year(climate)
+            out = self.e.year(climate | self._stream(years.start))
             f = {k: np.moveaxis(v[:, self.j], 0, 1) for k, v in climate.items()}
             t = f["tas"]
             f |= self._limits(t) if self.limits_yearly else self.limits
@@ -155,10 +163,16 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     weather = Weather(fields["tas"], fields["pr"], fields["pet"], record, picks,
                       np.array([r["seed"] for r in runs]), [r["weather"] for r in runs], tmax=tmax)
     hold = held(runs)
-    engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
+    flows, tables = None, [r["table"] for r in runs]
+    if limited := REACH.keys() & set(tables):
+        distances, land, flows = zip(*(beside(raw, stores / q[0], q, record, j) for j, q in enumerate(points)), strict=True)
+        flows, bare = np.stack(flows, 1), Engine(places, ["off"], ["off"], ["off"])
+        share = {k: near(bare, distances, land, REACH[k])[0] for k in limited}
+        places.near = np.stack([share.get(t, np.ones(len(points))) for t in tables])
+    engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs])
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats")), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows), cases
 
 
 def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:
@@ -249,7 +263,7 @@ def costs(ground: WoldGround, spec: dict, years: int = 20) -> dict[str, float]:
     out = {}
     climate = [{k: v[:100] for k, v in ground.w.year(y).items()} for y in range(years)]
     n = len(climate[0]["tas"])
-    for name, level in [("down", {}), ("soil: fine", {"soil": "fine"}), ("soil: detailed", {"soil": "detailed"}), ("table: simple", {"table": "simple"}),
+    for name, level in [("down", {}), ("soil: fine", {"soil": "fine"}), ("soil: detailed", {"soil": "detailed"}), ("table: river", {"table": "river"}),
                         ("canopy: on", {"canopy": "on"})]:
         e = Engine(ground.e.places, *([v] * n for v in (down | level).values()))
         e.year(climate[0])

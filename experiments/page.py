@@ -16,7 +16,7 @@ SWITCH = {"weather": "Yearly weather", "soil": "Two soil layers", "table": "Wate
 KIND = {"basal_area": "Basal area", "share": "Species shares", "species": "Number of species", "growth_stops": "Drought stops growth"}
 # Soil layers are judged against the finely stepped single store, so the month's own error is not counted as theirs.
 ARMS = {(soil, arm + dry): "dry" if dry else "all" for soil, arm in ((True, "converged"), (False, "monthly")) for dry in ("", ", yearly weather")}
-SETUPS = [("off", "off", "Average year"), ("simple", "off", "Yearly weather"), ("simple", "simple", "Yearly weather and water table")]
+SETUPS = [("off", "off", "Average year"), ("simple", "off", "Yearly weather"), ("simple", "limited", "Yearly weather and water table")]
 TREES = {"Lime": ["lime"], "Ash": ["ash"], "Elm": ["elm"], "Pine": ["pine"], "Aspen": ["aspen"], "Alder and willows": ["alder", "willow", "white_willow"],
          "Birch": ["birch"]}
 
