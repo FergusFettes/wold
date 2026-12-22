@@ -4,6 +4,9 @@ docs/tile-format.md."""
 from __future__ import annotations
 
 import json
+import shutil
+import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -21,6 +24,24 @@ FORMAT = "wold-tiles/2"
 
 def is_remote(root) -> bool:
     return str(root).startswith(("http://", "https://"))
+
+
+@contextmanager
+def replacing(root: Path):
+    """A directory to build a store in. It takes the place of `root` only if the block finishes."""
+    root.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{root.name}-new-", dir=root.parent))
+    tmp.chmod(0o755)
+    try:
+        yield tmp
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    old = tmp.with_name(tmp.name.replace("-new-", "-old-"))
+    if root.exists():
+        root.rename(old)
+    tmp.rename(root)
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def write_block(root: Path, group: str, row: int, col: int, grid: Grid, bands: list[tuple[str, np.ndarray]]) -> dict:

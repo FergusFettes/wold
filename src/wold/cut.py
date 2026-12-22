@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import math
-import shutil
 import time
 from importlib.metadata import version
 from pathlib import Path
@@ -337,8 +336,6 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
             raise FileExistsError(f"{root} is not empty and is not a wold store")
         if not overwrite:
             raise FileExistsError(f"{root} already holds a store; pass overwrite to replace it")
-        shutil.rmtree(root)
-    root.mkdir(parents=True, exist_ok=True)
 
     raw.reach = grid
     raw.used.clear()
@@ -404,13 +401,6 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
                                             "sources": {}, "note": "no substrate source selected for this box"}
         groups["habitat"] = [{"field": f"{k}[class]", "index": i} for k in h for i in range(len(classes))]
 
-    written = []
-    for r, c, rs, cs, g in wins:
-        for group, bands in groups.items():
-            layers = [(b["field"] if b["index"] is None else f"{b['field']}.{b['index']}",
-                       full[b["field"]][rs, cs] if b["index"] is None else full[b["field"]][rs, cs, b["index"]]) for b in bands]
-            written.append(store.write_block(root, group, r, c, g, layers))
-
     ids = {s for v in used_by.values() for s in v}
     if unlisted := {s for s, files in raw.used.items() if files} - ids:
         raise RuntimeError(f"files of {sorted(unlisted)} were read but no field names them, so LICENCE.md would be wrong")
@@ -425,9 +415,15 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
         "habitat_params": {k: {"value": v, "source": s} for k, (v, s) in habitat.PARAMS.items()} if habitat_preset else None,
         "sources": {s: {"title": v["title"], "version": v["version"], "licence": v["licence"], "notes": v.get("notes", ""),
                         "files": raw.used.get(s, {})} for s, v in used.items()},
-        "blocks": written,
+        "blocks": [],
     }
-    (root / "LICENCE.md").write_text(licence.report(used, used_by, profile))
-    (root / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
-    card.write(root)
+    with store.replacing(root) as new:
+        for r, c, rs, cs, g in wins:
+            for group, bands in groups.items():
+                layers = [(b["field"] if b["index"] is None else f"{b['field']}.{b['index']}",
+                           full[b["field"]][rs, cs] if b["index"] is None else full[b["field"]][rs, cs, b["index"]]) for b in bands]
+                manifest["blocks"].append(store.write_block(new, group, r, c, g, layers))
+        (new / "LICENCE.md").write_text(licence.report(used, used_by, profile))
+        (new / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
+        card.write(new)
     return manifest | {"seconds": round(time.perf_counter() - t0, 2)}

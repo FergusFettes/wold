@@ -3,13 +3,26 @@
 
 import numpy as np
 import pytest
-from conftest import BOX, tif
+from conftest import BOX, X0, Y0, tif
 
 import wold
+from wold import store
+from wold.cut import cut
 from wold.grid import Grid
 from wold.sources import ChecksumError, ground
 
 BNG = "EPSG:27700"
+SMALL = Grid(BNG, 1000, X0 + 6000, Y0 + 8000, X0 + 9000, Y0 + 11_000)
+
+
+def test_a_failed_cut_keeps_the_old_store(raw, tmp_path, monkeypatch):
+    cut(SMALL, "open", tmp_path / "out", raw)
+    before = {p.relative_to(tmp_path): p.read_bytes() for p in (tmp_path / "out").rglob("*") if p.is_file()}
+    monkeypatch.setattr(store, "write_block", lambda *a: (_ for _ in ()).throw(OSError("disk full")))
+    with pytest.raises(OSError):
+        cut(SMALL, "open", tmp_path / "out", raw, overwrite=True)
+    assert before == {p.relative_to(tmp_path): p.read_bytes() for p in (tmp_path / "out").rglob("*") if p.is_file()}
+    assert [p.name for p in (tmp_path / "out").iterdir()] == ["open"]
 
 
 def test_a_new_download_must_match_the_recorded_checksum(raw):
