@@ -271,7 +271,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
         for cached in (_uk, _bgs, _lakes, _all_links):  # routing needs the memory
             cached.cache_clear()
         say("source layers")
-        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px)
+        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say)
         wet_area = habitat.drained_km2(wet_z, res * k_wet, wet_course) if k_wet > 1 else None
         out = {}
         for r in range(0, grid.shape[0], block):

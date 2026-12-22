@@ -9,9 +9,11 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import numba
 import numpy as np
 import pyflwdir
 from affine import Affine
+from pyflwdir import dem
 from scipy import ndimage
 
 from .grid import Grid, block_mean, blocks
@@ -88,6 +90,10 @@ def channel_width(flow_mm_km2):
 
 def carve(z: np.ndarray, courses: np.ndarray | None) -> np.ndarray:
     return z if courses is None else np.where(courses, z - P["river_carve_m"], z)
+
+
+# pyflwdir runs these two loops over every pixel in plain Python.
+_hand, _floodplains = numba.njit(dem.height_above_nearest_drain), numba.njit(dem.floodplains)
 
 
 def _flow(z: np.ndarray, res: float):
@@ -257,7 +263,7 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
 
     zf = np.where(land, z, NODATA).astype("float32")
     drain = channel | (water & land)
-    hand = np.asarray(flw.hand(drain, zf), "float32")
+    hand = _hand(flw.idxs_ds, flw.idxs_seq, drain.ravel(), zf.ravel()).reshape(z.shape).astype("float32")
     # Slopes that leave the box before meeting a channel: height above the lowest point they reach.
     lost = land & (hand == NODATA)
     if lost.any():
@@ -268,8 +274,8 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
     else:
-        flood = np.asarray(flw.floodplains(zf, uparea=np.where(land, upa, NODATA), upa_min=P["floodplain_min_km2"],
-                                           b=P["floodplain_b"])) == 1
+        flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(land, upa, NODATA).ravel(),
+                             P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape) == 1
     return Routing(count, flow, hand, flood, channel)
 
 

@@ -96,10 +96,10 @@ def basin_groups(d8: np.ndarray, layers: Layers, group_px: int) -> list:
     return ndimage.find_objects(label)
 
 
-def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, log=print) -> None:
+def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, stage=None) -> None:
     """Fill the routing layers. Needs `z`, `water`, `dug`, `course` and geology in `layers`;
     `runoff` is per cell of `f` pixels and `share(window)` gives channel starts."""
-    res, stage = grid.res, stages(log)
+    res, stage = grid.res, stage or stages()
 
     def say(what):
         layers.release()
