@@ -34,3 +34,11 @@ factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
 #   no-beech-reset60    wrong: birch 6 / 6 to 10 %. Pine still leads with 51 to 78 %
 #   So pine keeps birch down even in young stands, and birch makes little wood alone
 #   dry years           real weather against average: the change under A and old is within 3 points with plentiful seed (3.4 at Ingleborough), but at Carrifran with scarce seed the loss is 13 % under A and 23 % under old
+#
+# Native species only, set A. Ranges from palimpsest's table (Plant Atlas 2020: beech in south-east England and south-east Wales, lime in England and Wales,
+# pine in the Highlands, the rest everywhere). At these places each is wholly in or out, so a species is left out, not thinned. Written before any was run
+#   Glen Affric (no beech, lime)          the no-beech run again, since lime was absent: pine leads, about 36 / 30 %
+#   Carrifran (no beech, lime, pine)      oak leads over yew and elm, near no-beech-no-pine: 33 / 28 %
+#   Ennerdale (no beech, pine)            elm and oak lead; 36 / 28 m2/ha
+#   Ingleborough, Moor House (the same)   birch, hazel, rowan, willow and juniper; under 16 m2/ha. Birch leads at neither with plentiful seed
+#   Knepp and Thursley (no pine)          lime leads at Knepp (over 35 %), beech at Thursley
