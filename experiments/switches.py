@@ -55,13 +55,14 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = ()):
+                 yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None):
         self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
         self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
-        self.j, self.h = np.nonzero(engine.places.area >= min_area)
-        self.shape = (len(self.j), engine.runs)
         habitats = len(engine.places.habitats)
+        keep = [only is None or h in only for h in engine.places.habitats]
+        self.j, self.h = np.nonzero((engine.places.area >= min_area) & keep)
+        self.shape = (len(self.j), engine.runs)
         ids = (np.asarray(rows)[self.j] * habitats + self.h)[:, None] * MAX_COLUMNS + np.asarray(columns)
         self.grid = SameDraws(*self.shape, CELL_M, ids=ids.astype(np.uint32))
         self.classes = (SiteClass("stand"),)
@@ -151,7 +152,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats")), cases
 
 
 def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:

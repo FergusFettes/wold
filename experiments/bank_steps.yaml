@@ -1,0 +1,47 @@
+# The three riverbank changes, and what is expected of them. Written on 2026-12-22, before any tree was grown on the new values.
+#
+# old     heights from the ground of the stream's pixel, one shared level, bank scour 0.03, bank flood days 40
+# +1      heights from the water, the river's fixed level under the bank
+# +1+2    and bank scour 0.003
+# +1+2+3  and bank flood days 2
+#
+# Known already, from the engine alone (bank_checks.py): at the twelve places the share of years too dry for oak and ash does not
+# change on any low ground, and the fen's roots reach no water before or after.
+#
+# Expected
+#   +1      Bank basal area moves by under 10 % at all three places; the bank's dry-year loss shrinks or stays. Whole cells: loss
+#           within 2 points of old at Newark, coast, Thursley and fen.
+#   +1+2    The largest step. With weald's reset of 1 in 300 years, a stand is cleared every 160 years on average, not every 30. Bank
+#           basal area rises by 30 to 100 %. White willow, a pioneer, loses share. Other ground is unchanged to the last digit.
+#   +1+2+3  Taxa that flooding harmed gain; alder and white willow lose share; basal area rises by under 15 %. Less white willow on
+#           dry banks than before is the likely result, and is reported as it comes.
+#
+# Wrong, and to be explained before anything is reported
+#   - old does not repeat E1 at Newark: 31.9 m2/ha in the average year, -3.6 with yearly weather (whole cell, detailed, seed always)
+#   - +1 makes the bank lose more in dry years
+#   - +1+2 lowers bank basal area
+#   - +1+2 or +1+2+3 changes a stand off the bank
+#   - water unaccounted for passes 1e-6 mm
+soil: detailed
+storage: moderate      # measured values, as in E1's last runs
+years: 800
+last: 200
+block: 1
+min_area: 0.01
+stores: {old: out/e1, new: out/e1-water}
+steps:                 # store, water table, then values that differ from the store's class values
+  old: {store: old, table: simple, riverbank: {scour: 0.03, flood_days: 40}}
+  "+1": {store: new, table: river, riverbank: {scour: 0.03, flood_days: 40}}
+  "+1+2": {store: new, table: river, riverbank: {scour: 0.003, flood_days: 40}}
+  "+1+2+3": {store: new, table: river, riverbank: {scour: 0.003, flood_days: 2}}
+around:                # the ranges of the sources, one at a time from +1+2+3
+  heights only: {store: new, table: simple, riverbank: {scour: 0.003, flood_days: 2}}
+  active bend: {store: new, table: river, riverbank: {scour: 0.03, flood_days: 2}}
+  scour low: {store: new, table: river, riverbank: {scour: 0.001, flood_days: 2}}
+  scour high: {store: new, table: river, riverbank: {scour: 0.007, flood_days: 2}}
+  flood none: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 0}}
+  flood 12: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 12}}
+  floodplain 2: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 2}, floodplain: {flood_days: 2}}
+runs:                  # patches are 30 m x 30 m stands of each habitat, per seed; five seeds
+  bank: {places: [dry_riverbank, pinewood_glen, upland], habitats: [riverbank], patches: 20, min_area: 0.0}
+  cells: {places: [dry_riverbank, coast, sandy_heath, fen], patches: 4, leave_out: [heights only, active bend, scour low, scour high, flood none, flood 12]}
