@@ -166,18 +166,21 @@ def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, 
         share = end / np.maximum(total, 1e-9)[..., None]
         span = min(10, len(series) // 2)
         century = np.stack([series[i:i + span].sum(-1).mean(0) for i in range(len(series) - span + 1)])
-        late = century[-len(century) * 3 // 8:]
-        band = np.maximum(spec["settle_band"] * total, 2 * late.std(0))
-        off = np.abs(century - total) > band
-        settled = np.where(off.any(0), (len(off) - np.argmax(off[::-1], 0)) * 10, 0)
+        settled = settling(century, total, spec["settle_band"])
         halted = place(stopped).sum(-1) / np.maximum(place(stood).sum(-1), 1e-9)
-        table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "growth_stops": halted,
+        table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "unsettled": np.isnan(settled), "growth_stops": halted,
                  "index_mean": place(index.mean(0)), "index_sd": place(index.std(0)), "wetness": place(wet)}
         table |= {f"share_{t}": share[..., k] for k, t in enumerate(taxa)}
         for what, v in table.items():
             for (c, case), s in itertools.product(enumerate(cases), range(seeds)):
                 rows.append((name, *case, s, what, float(v[c, s])))
     return pd.DataFrame(rows, columns=["place", *spec["factors"], "seed", "outcome", "value"])
+
+
+def settling(century, final, band: float):
+    """Years until every later century stays within the band; nan if the last one is outside it."""
+    off = np.abs(century - final) > band * final
+    return np.where(off[-1], np.nan, np.where(off.any(0), (len(off) - np.argmax(off[::-1], 0)) * 10, 0))
 
 
 def drift(ground: WoldGround, years: int, last: int) -> pd.DataFrame:

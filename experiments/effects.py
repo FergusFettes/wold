@@ -15,6 +15,16 @@ import pandas as pd
 from scipy.stats import t as student
 
 RELATIVE = {"basal_area"}
+# The simple store steps by the month, as ForClim's does. `converged` puts the finely stepped store in its place, so
+# what the month alone does cannot pass for an effect of soil layers.
+ARMS = {"monthly": ("simple", "detailed"), "converged": ("fine", "detailed"), "step": ("simple", "fine")}
+
+
+def arms(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    if len(spec["factors"]["soil"]) == 2:
+        return effects(d, spec).assign(arm="monthly")
+    return pd.concat([effects(d[d["soil"].isin(two)], spec | {"factors": spec["factors"] | {"soil": list(two)}}).assign(arm=arm)
+                      for arm, two in ARMS.items()], ignore_index=True)
 
 
 def effects(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
@@ -27,7 +37,7 @@ def effects(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
     rows = []
     for term in terms:
         x = d["value"] * np.prod([s[f] for f in term], axis=0)
-        by = x.groupby([d["supply"], d["place"], d["outcome"], d["seed"]]).mean().unstack() * 2
+        by = x.groupby([d["supply"], d["place"], d["outcome"], d["seed"]]).agg(lambda v: v.mean(skipna=False)).unstack() * 2
         n = by.shape[1]
         half = by.std(axis=1, ddof=1) / np.sqrt(n) * student.ppf(0.975, n - 1) if n > 1 else by.mean(axis=1) * np.nan
         rows.append(pd.DataFrame({"effect": by.mean(axis=1), "half": half}).assign(switch=" x ".join(term)))
@@ -52,20 +62,20 @@ def summary(e: pd.DataFrame) -> pd.DataFrame:
     """One verdict a supply, place, switch and kind of outcome; for shares, any one species is enough."""
     rank = {"no": 0, "unclear": 1, "matters": 2}
     e = e.assign(rank=e["verdict"].map(rank), size=e["effect"].abs())
-    top = e.sort_values(["rank", "size"]).groupby(["supply", "switch", "place", "kind"], sort=False).tail(1)
-    return top[["supply", "switch", "place", "kind", "outcome", "effect", "half", "verdict"]].sort_values(["supply", "switch", "kind", "place"])
+    top = e.sort_values(["rank", "size"]).groupby(["arm", "supply", "switch", "place", "kind"], sort=False).tail(1)
+    return top[["arm", "supply", "switch", "place", "kind", "outcome", "effect", "half", "verdict"]].sort_values(["arm", "supply", "switch", "kind", "place"])
 
 
 def main():
     root = Path(sys.argv[1])
     spec = json.loads((root / "run.json").read_text())["spec"]
     d = pd.read_csv(root / "table.csv", keep_default_na=False)
-    e = judge(effects(d, spec), spec["matters"])
+    e = judge(arms(d, spec), spec["matters"])
     e.to_csv(root / "effects.csv", index=False)
     s = summary(e)
     s.to_csv(root / "verdicts.csv", index=False)
     order = [" x ".join(t) for n in (1, 2) for t in itertools.combinations(spec["factors"], n)]
-    print(s.groupby(["supply", "kind", "switch"])["verdict"].value_counts().unstack(fill_value=0).reindex(order, level=2).to_string())
+    print(s.groupby(["arm", "supply", "kind", "switch"])["verdict"].value_counts().unstack(fill_value=0).reindex(order, level=3).to_string())
 
 
 if __name__ == "__main__":

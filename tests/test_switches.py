@@ -75,3 +75,11 @@ def test_a_drought_counts_only_the_trees_it_met(whole):
     finally:
         switches.runner = old
     assert stopped.item() == 0 and stood.item() == pytest.approx(1e4 * years / 2)
+
+
+def test_settling_needs_the_last_century_and_a_band_that_does_not_widen():
+    late = np.array([10.0] * 70 + [100.0])
+    assert np.isnan(switches.settling(late[:, None], np.array([10.0]), 0.05)[0])
+    shift = np.array([10.0] * 60 + [30.0] * 11)
+    assert switches.settling(shift[:, None], np.array([30.0]), 0.05)[0] == 600
+    assert switches.settling(np.full((71, 1), 10.0), np.array([10.0]), 0.05)[0] == 0
