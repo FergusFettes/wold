@@ -1,0 +1,11 @@
+# Wicken's alder carr beside measured ones. Written before their basal areas were opened; chosen on water and age alone
+# Chosen: 38 plots on flat ground in 31 alder swamps, south Sweden (Darell and Cronberg 2011). Meadows left 70 to 100 years ago, little logged. Standing water at its spring highest: 6.7 cm, mean
+#   Second, no water level given: Walenbos, Belgium, once coppice, trees over 5 cm. For the record only
+model:  # season ramp, water within 0.3 m counts as wet, plentiful seed, years 70 to 100, m2/ha
+  40 mm a month: {british15: 0, with riparian: 5.4}    # at the surface in winter, 0.12 m down in summer. Nearest to the measured spring water
+  20 mm a month: {british15: 4.6, with riparian: 8}    # 0.16 m down in winter, 0.24 m in summer
+pass: the measured mean within a third of the model's. Nearer to 0 than to 4.6 favours 40 mm
+known already:
+  - alder woods stand there, so a bare 40 mm run fails if their summers are as wet as its own. Their summer water was not measured
+  - the climate is Wicken's, not Sweden's, and wold's ground is flat, where real carr has mounds
+expected: measured well above both, over 15 m2/ha, so the model fails
