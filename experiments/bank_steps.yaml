@@ -8,6 +8,9 @@
 # Known already, from the engine alone (bank_checks.py): at the twelve places the share of years too dry for oak and ash does not
 # change on any low ground, and the fen's roots reach no water before or after.
 #
+# Which weald: one version for every step, old included: the newest once its growth rule is settled. The earlier drought runs are
+# repeated on the same version, and their old results are not compared with these. The expected sizes below were written for 1181d94.
+#
 # Expected
 #   +1      Bank basal area moves by under 10 % at all three places; the bank's dry-year loss shrinks or stays. Whole cells: loss
 #           within 2 points of old at Newark, coast, Thursley and fen.
@@ -17,7 +20,8 @@
 #           dry banks than before is the likely result, and is reported as it comes.
 #
 # Wrong, and to be explained before anything is reported
-#   - old does not repeat E1 at Newark: 31.9 m2/ha in the average year, -3.6 with yearly weather (whole cell, detailed, seed always)
+#   - old, on the weald of the earlier drought runs (1181d94), does not repeat E1 at Newark: 31.9 m2/ha in the average year, -3.6
+#     with yearly weather (whole cell, detailed, seed always). This checks the set-up only. On a newer weald the numbers differ.
 #   - +1 makes the bank lose more in dry years
 #   - +1+2 lowers bank basal area
 #   - +1+2 or +1+2+3 changes a stand off the bank
