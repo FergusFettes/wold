@@ -354,6 +354,8 @@ constants:
   recession_days: {status: published, read: secondhand}
   co2_air: {status: published, read: none}
   uptake_half: {status: adapted, read: source}
+implied:    # numbers a library or a formula sets without saying so
+  floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}

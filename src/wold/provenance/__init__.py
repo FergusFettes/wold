@@ -73,7 +73,7 @@ def constants() -> list[dict]:
             status = {"prior": "prior", "chosen": "prior", "measured": "measured"}.get(first, "published")
             read = "none" if status == "prior" else rec["default_read"][name]
             out.append({"name": k, "value": value, "status": r.get("status", status), "read": r.get("read", read), "source": source})
-    return out
+    return out + [{"name": k, **r} for k, r in records()["implied"].items()]
 
 
 def missing() -> dict[str, list[str]]:
@@ -96,7 +96,7 @@ def missing() -> dict[str, list[str]]:
         "records of no constant": sorted(set(rec["constants"]) - names - {"default_read"}),
         "bad status": sorted(k for part in ("rules", "tables") for k, r in rec[part].items() if r.get("status") not in STATUSES or r.get("read", "none") not in READ)
         + [c["name"] for c in constants() if c["status"] not in STATUSES or c["read"] not in READ],
-        "priors recorded as something else": sorted(c["name"] for c in constants() if said[c["name"]].startswith("prior") and c["status"] != "prior"),
+        "priors recorded as something else": sorted(c["name"] for c in constants() if said.get(c["name"], "").startswith("prior") and c["status"] != "prior"),
     }
 
 
