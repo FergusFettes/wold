@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from wold.engine import Engine
-from wold.engine.chemistry import Chemistry
+from wold.engine.chemistry import STAGNANT, Chemistry
 from wold.engine.core import Places
 from wold.engine.params import CHEM
 from wold.engine.site import read
@@ -64,6 +64,12 @@ def drainage(places: Places, fields: dict, years: int = 20) -> np.ndarray:
             m = e.year(climate, keep=True)["months"]
         out.append(np.stack([m["passed"].sum(-1)[0], m["recharge"].sum(-1)[0]], -1))
     return np.stack(out) / 1000
+
+
+def largest(places: Places) -> tuple[Places, np.ndarray]:
+    """Only each place's largest habitat, the one reported, and which it is."""
+    big = places.area.argmax(1)
+    return replace(places, area=np.eye(places.area.shape[1])[big]), big
 
 
 def lean(c: Chemistry, what: str | None):
@@ -121,6 +127,7 @@ def main():
     rows = list(csv.DictReader(open(HERE / "places.csv")))
     places, f = read([a.stores / r["name"] for r in rows], [(r["name"], float(r["x"]), float(r["y"])) for r in rows])
     drain = drainage(places, f)
+    places, big = largest(places)
     runs = list(itertools.product(COVERS, RAIN))
     use = np.array([{"grass": 1, "bare": 2}.get(c, 0) for c, _ in runs])
     wet = np.array([r for _, r in runs])
@@ -143,9 +150,11 @@ def main():
     t0 = time.perf_counter()
     c, keep, gone = grow(at=(1, 100, 300, 1000, 2000, 4000, a.years))
     print(f"{a.years} years x {len(runs)} runs x {len(rows)} places: {time.perf_counter() - t0:.1f} s; "
-          f"bases unaccounted for {np.abs(c.residual()).max():.1e} eq/m2")
-    big = places.area.argmax(1)  # the place's largest habitat
-    table = [(places.names[j], places.habitats[h], rocks[j], covers[j], *runs[r], y, float(water[r, j, h, 0]), float(ph[r, j, h, 0]), float(ph[r, j, h, 1]),
+          f"bases unaccounted for {np.abs(c.residual()).max():.1e}, solver left over {c.unsolved.max():.1e} eq/m2; most held {np.nanmax(c.base_saturation):.3f} of capacity")
+    for j, h in enumerate(big):
+        if (water[:, j, h] < STAGNANT).any():
+            print(f"{places.names[j]}: too little drainage below the top layer for its pH to mean anything; left blank")
+    table = [(places.names[j], places.habitats[h], rocks[j], covers[j], *runs[r], y, float(water[r, j, h, 0]), float(ph[r, j, h, 0]), float(ph[r, j, h, 1]) if water[r, j, h, 1] >= STAGNANT else np.nan,
               float(bs[r, j, h, 0]), gone[r, j, h, 0], gone[r, j, h, 1])
              for y, (ph, bs) in keep.items() for r in range(len(runs)) for j, h in enumerate(big)]
     pd.DataFrame(table, columns=["place", "habitat", "rock", "cover", "litter", "rain", "year", "drainage_m", "ph_top", "ph_sub", "saturation_top",
@@ -159,10 +168,11 @@ def main():
     for what in LEANS:
         c, *_ = grow(what)
         ph, bs = c.ph[:, here, big, 0], c.base_saturation[:, here, big, 0]
-        weak += [(what or "as sourced", places.names[j], ph[rains[1], j], np.ptp(ph[trees, j]), np.ptp(ph[rains, j]), np.ptp(bs[trees, j]), np.ptp(bs[rains, j]))
+        weak += [(what or "as sourced", places.names[j], ph[rains[1], j], np.ptp(ph[trees, j]), ph[trees[0], j] - ph[trees[-1], j], np.ptp(ph[rains, j]), np.ptp(bs[trees, j]), np.ptp(bs[rains, j]))
                  for j in here]
-    weak = pd.DataFrame(weak, columns=["constant", "place", "ph_beech", "ph_litter", "ph_rain", "saturation_litter", "saturation_rain"])
+    weak = pd.DataFrame(weak, columns=["constant", "place", "ph_beech", "ph_litter", "lime_less_pine", "ph_rain", "saturation_litter", "saturation_rain"])
     weak.to_csv(a.out / "weak.csv", index=False)
+    print(weak.pivot_table(index="place", columns="constant", values="lime_less_pine", sort=False)[["as sourced", "carbon same at every pH", "carbon down", "carbon up"]].round(2).to_string())
     print(weak.groupby("constant", sort=False).median(numeric_only=True).round(2).to_string())
 
 

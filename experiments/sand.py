@@ -7,13 +7,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from acidity import COVERS, HERE, drainage, garden
+from acidity import COVERS, HERE, drainage, garden, largest
 
-from wold.engine.chemistry import Chemistry
+from wold.engine.chemistry import FLUXES, Chemistry, carriers
+from wold.engine.params import CHEM
 from wold.engine.site import read
 
 PLACES = ("sandy_heath", "pinewood_glen", "wet_west")
@@ -34,7 +36,7 @@ CAUSES = {
     "nitrate, 1.4 kg N/ha": WEAK | {"acid": 0.01},
     "150 years of acid rain": WEAK | {"rain": 0.1},
     "roots only in the top": WEAK | {"shallow": True},
-    "both that evidence supports": STRONG | {"age": True},
+    "both of those with a source": STRONG | {"age": True},
     "both, and acid rain": STRONG | {"age": True, "rain": 0.1},
 }
 
@@ -72,7 +74,17 @@ def main():
     rows = [r for r in csv.DictReader(open(HERE / "places.csv")) if r["name"] in PLACES]
     places, f = read([a.stores / r["name"] for r in rows], [(r["name"], float(r["x"]), float(r["y"])) for r in rows])
     water = drainage(places, f)[[{"grass": 1, "bare": 2}.get(k, 0) for k in PLANTS]]
-    big, here, table = places.area.argmax(1), np.arange(len(rows)), []
+    places, big = largest(places)
+    here, table = np.arange(len(rows)), []
+    c, kept = grow(places, f, water, **STRONG, steps=(100, 1000, YEARS))
+    budget = []
+    for y, (ph, bs, last) in kept.items():
+        for (r, k), (j, h), n in itertools.product(enumerate(PLANTS), zip(here, big, strict=True), (0, 1)):
+            q = water[r, j, h, n]
+            budget.append((places.names[j], k, y, ("top", "below")[n], q, ph[r, j, h, n], bs[r, j, h, n], *last[r, j, h, n],
+                           CHEM["deposition"][0] if n == 0 else 0.0, *(q * v for v in carriers(ph[r, j, h, n], *c.props[j, h, n, :9]))))
+    pd.DataFrame(budget, columns=["place", "plants", "year", "layer", "drainage_m", "ph", "saturation", *FLUXES, "from_air", "bicarbonate",
+                                  "organic", "hydrogen", "aluminium"]).to_csv(a.out / "budget.csv", index=False)
     for cause, how in CAUSES.items():
         c, _ = grow(places, f, water, **how)
         for way, ph in (("soil water", c.ph), ("water", c.measured("water")), ("cacl2", c.measured("cacl2"))):
