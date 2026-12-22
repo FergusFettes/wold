@@ -66,16 +66,30 @@ def summary(e: pd.DataFrame) -> pd.DataFrame:
     return top[["arm", "supply", "switch", "place", "kind", "outcome", "effect", "half", "verdict"]].sort_values(["arm", "supply", "switch", "kind", "place"])
 
 
-def main():
-    root = Path(sys.argv[1])
+def verdicts(root: Path) -> tuple[pd.DataFrame, dict]:
     spec = json.loads((root / "run.json").read_text())["spec"]
-    d = pd.read_csv(root / "table.csv", keep_default_na=False)
-    e = judge(arms(d, spec), spec["matters"])
+    e = judge(arms(pd.read_csv(root / "table.csv", keep_default_na=False, na_values={"value": [""]}), spec), spec["matters"])
     e.to_csv(root / "effects.csv", index=False)
     s = summary(e)
     s.to_csv(root / "verdicts.csv", index=False)
+    return s, spec
+
+
+def main():
+    """One run, or two of the same design (bins, individuals): a verdict is firm where both give it, in the same direction."""
+    roots = [Path(a) for a in sys.argv[1:]]
+    s, spec = verdicts(roots[0])
     order = [" x ".join(t) for n in (1, 2) for t in itertools.combinations(spec["factors"], n)]
     print(s.groupby(["arm", "supply", "kind", "switch"])["verdict"].value_counts().unstack(fill_value=0).reindex(order, level=3).to_string())
+    if len(roots) > 1:
+        keys = ["arm", "supply", "switch", "place", "kind"]
+        both = s.merge(verdicts(roots[1])[0], on=keys, suffixes=("", "_2"))
+        same = (both["verdict"] == both["verdict_2"]) & (both["verdict"] != "unclear")
+        way = (both["outcome"] == both["outcome_2"]) & (np.sign(both["effect"]) == np.sign(both["effect_2"]))
+        both["firm"] = same & (way | (both["verdict"] == "no"))
+        both.to_csv(roots[1] / "agreement.csv", index=False)
+        print("\nfirm verdicts, of all, on the places both grew")
+        print(both.groupby(["arm", "kind", "switch"])["firm"].agg(["sum", "size"]).reindex(order, level=2).to_string())
 
 
 if __name__ == "__main__":
