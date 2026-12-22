@@ -45,6 +45,7 @@
 | bog_held | 0.33 | published | source | JP069 2025 table 14: water a humified peat holds for plants, share of its volume |
 | bog_yield | 0.17 | published | source | van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat |
 | bog_k | 0.038016 | adapted | source | Morris et al. 2022 model 1, blanket peat at 0.5 m; 0.15 g/cm3 and von Post 7 are priors; mm a day |
+| rain_mm_h | 1.4 | published | secondhand | Calder and Newson 1979, in IH's report to the Water Resources Board p. 44: mean intensity of rain in the uplands; sets how long leaves are wet |
 | open_demand | 0.4 | prior | none | prior: water demand of open ground over that of a closed canopy, weald's value |
 | top_m | 0.2 | published | source | the mineral layer Reich et al. 2005 sampled |
 | k1kh | 0.02 | published | source | VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm |

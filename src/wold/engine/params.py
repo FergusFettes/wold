@@ -28,6 +28,7 @@ P = {
     "bog_yield": (0.17, "van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat"),
     "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1, blanket peat at 0.5 m; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
     # canopies
+    "rain_mm_h": (1.4, "Calder and Newson 1979, in IH's report to the Water Resources Board p. 44: mean intensity of rain in the uplands; sets how long leaves are wet"),
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
 }
 VALUE = {k: v[0] for k, v in P.items()}
@@ -73,6 +74,13 @@ CANOPY = {
     "grass": (0.0, 1.0),  # no interception; potential evaporation is defined for short grass
     "bare": (0.0, VALUE["open_demand"]),
 }
+
+# Closed forest by type of tree: rain caught in leaf and bare, as a share, and what its leaves draw over what short grass does.
+LEAVES = {
+    "conifer": (0.325, 0.325, 0.65),
+    "broadleaf": (0.22, 0.135, 0.69),
+}
+IN_LEAF = (4, 10)  # May to October, months from 0
 
 # ---- chemistry ----------------------------------------------------------------------------------
 # VSD: Posch and Reinds 2003 (RIVM 259101012). MM: UNECE Mapping Manual 2004, ch. 5.3. RT: Reinds, Thomas et al. 2021

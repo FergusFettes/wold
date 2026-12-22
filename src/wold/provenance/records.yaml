@@ -245,6 +245,13 @@ rules:
     cite: ''
     read: none
     how: the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity
+  forest by type of tree:
+    code: [engine.core.Engine._leaves]
+    equation: 'caught = share x rain; wanted = share of grass x potential evaporation x (1 - rain / (1.4 mm/h x hours in the month))'
+    status: published
+    cite: 'Calder and Newson 1979, in IH report N014726CR pp. 23, 44 to 45'
+    read: secondhand
+    how: an option, off by default. The daily rule used over a month
   rise from the water table:
     code: [engine.water.rise_max, engine.core._month]
     equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
@@ -411,6 +418,8 @@ tables:     # lookup tables and single constants in the modules
   engine.params.ROCK_TEXTURE: {status: prior, cite: '', what: texture of each rock}
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}
   engine.params.FIXED_INDEX: {status: prior, cite: '', what: drought index where soil water is off}
+  engine.params.LEAVES: {status: published, read: secondhand, cite: 'Forest Research 2005 (FCIN065) pp. 1 to 5; Plynlimon data review 2000-2009 p. 5; Herbst et al. 2008; Gerrits 2010 p. 40', what: 'conifer: rain caught, middle of 30 to 35 % above 1000 mm. Broadleaf: mean of mixed wood in southern England (29 % in leaf, 20 bare) and beech in Luxembourg (15, 7). Drawn: middle of the yearly range at 1000 mm over that of grass (325, 345 and 500 mm)'}
+  engine.params.IN_LEAF: {status: prior, cite: '', what: months broadleaves are in leaf}
   engine.params.CANOPY: {status: prior, cite: '', what: cover and demand of fixed canopies}
   engine.params.ORGANIC: {status: published, cite: 'UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47', what: organic acid groups and strength}
   engine.params.EXCHANGE: {status: published, cite: 'Posch and Reinds 2003 tables 4, 16, 17', what: 'Gapon and aluminium constants by soil group'}

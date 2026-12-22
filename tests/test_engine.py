@@ -251,6 +251,27 @@ def test_open_bog_holds_its_water_and_nothing_else_changes():
         Engine(replace(p, to_channel=None), ["detailed"], ["river"], ["off"], cover="grass")
 
 
+def test_forest_by_type_adds_wet_leaves_to_what_it_draws():
+    def yearly(cover, wet=1.0):
+        e = Engine(PLACES, ["detailed"], ["off"], ["off"], cover=cover)
+        climate = {"tas": TAS[None], "pr": wet * PR[None], "pet": PET[None]}
+        for _ in range(10):
+            e.year(climate)
+        before = e.books.copy()
+        e.year(climate)
+        assert np.abs(e.residual()).max() < 1e-8
+        return (e.books - before)[0]
+
+    rain, caught, drawn = yearly("conifer", 3.0)[:, :3].T
+    np.testing.assert_allclose(caught, 0.325 * rain)
+    dry = 1 - np.minimum(3 * PR / (1.4 * 24 * 30.5), 1)
+    assert (drawn <= 0.65 * (dry * PET).sum(-1) + 1e-6).all() and (drawn > 0).all()
+    leafy = yearly("broadleaf", 3.0)
+    assert (leafy[:, 1] < caught).all() and (leafy[:, 1] > 0.135 * rain).all()
+    with pytest.raises(ValueError, match="fixed canopies"):
+        Engine(PLACES, ["detailed"], ["off"], ["on"], cover="conifer")
+
+
 def test_a_river_that_rises_wets_its_bank():
     w, e = weather([-1] * 2), Engine(PLACES, ["simple"] * 2, ["river"] * 2, ["off"] * 2)
     stage = np.zeros((2, 3, 12))

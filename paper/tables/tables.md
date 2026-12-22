@@ -7,6 +7,8 @@
 | engine.params.ROCK_TEXTURE | texture of each rock | prior |  | in the code |
 | engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | silt_loam |
 | engine.params.FIXED_INDEX | drought index where soil water is off | prior |  | in the code |
+| engine.params.LEAVES | conifer: rain caught, middle of 30 to 35 % above 1000 mm. Broadleaf: mean of mixed wood in southern England (29 % in leaf, 20 bare) and beech in Luxembourg (15, 7). Drawn: middle of the yearly range at 1000 mm over that of grass (325, 345 and 500 mm) | published | Forest Research 2005 (FCIN065) pp. 1 to 5; Plynlimon data review 2000-2009 p. 5; Herbst et al. 2008; Gerrits 2010 p. 40 | in the code |
+| engine.params.IN_LEAF | months broadleaves are in leaf | prior |  | in the code |
 | engine.params.CANOPY | cover and demand of fixed canopies | prior |  | in the code |
 | engine.params.ORGANIC | organic acid groups and strength | published | UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47 | in the code |
 | engine.params.EXCHANGE | Gapon and aluminium constants by soil group | published | Posch and Reinds 2003 tables 4, 16, 17 | in the code |

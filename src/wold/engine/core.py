@@ -25,7 +25,7 @@ import numba as nb
 import numpy as np
 
 from . import water as eq
-from .params import CANOPY, DAYS, FIXED_INDEX, TEXTURES, VALUE
+from .params import CANOPY, DAYS, FIXED_INDEX, IN_LEAF, LEAVES, TEXTURES, VALUE
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
@@ -204,13 +204,15 @@ class Engine:
     soil: np.ndarray | list[str]
     table: np.ndarray | list[str]
     canopy: np.ndarray | list[str]
-    cover: str = "forest"
+    cover: str = "forest"  # what stands where `canopy` is off: a key of CANOPY, or conifer or broadleaf of LEAVES
     steps: dict = field(default_factory=lambda: dict(STEPS))
     top_m: float = VALUE["top_m"]  # the top of two layers
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
 
     def __post_init__(self):
         self.runs = len(self.soil)
+        if self.cover in LEAVES and any(c != "off" for c in self.canopy):
+            raise ValueError("conifer and broadleaf are fixed canopies: they cannot take crown cover from outside")
         self.boggy, p = self._boggy()
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -302,17 +304,25 @@ class Engine:
 
     # ---- steps -----------------------------------------------------------------------------------
 
+    def _leaves(self, pr, pet, leafed: bool):
+        """Rain caught and what is wanted by a forest of one type. Wet leaves lose water on top of what the tree draws, and it draws nothing
+        while they are wet. The demand is raised by the catch because the step takes the catch off it."""
+        full, bare, draws = LEAVES[self.cover]
+        catch = full if leafed else bare
+        dry = 1.0 - np.minimum(pr / (VALUE["rain_mm_h"] * 24 * DAYS), 1.0)
+        return catch, draws * dry * pet + catch * pr
+
     def _canopy(self):
         """Share of rain caught, and demand over a closed forest's. Cover from outside counts as crown cover."""
-        cover, demand = CANOPY[self.cover]
+        cover, demand = CANOPY.get(self.cover, CANOPY["forest"])
         fed = self._fed[:, None, None]
         c = np.clip(self._in("cover", np.where(fed, self.seen, cover)), 0.0, 1.0)
         d = np.where(fed | ("cover" in self.supply) | ("cover" in self.scale), self._open + (1.0 - self._open) * c, demand)
         return VALUE["interception"] * c, d
 
-    def month(self, tas, pr, pet, flow=np.inf, stage=0.0) -> dict[str, np.ndarray]:
+    def month(self, tas, pr, pet, flow=np.inf, stage=0.0, leafed=True) -> dict[str, np.ndarray]:
         """One month from (runs, places) climate, what the stream carries (mm over the place's
-        land) and how high the river under a bank stands over its mean (m). Returns what each habitat drew, wanted, took from the water
+        land), how high the river under a bank stands over its mean (m), and whether broadleaves are in leaf. Returns what each habitat drew, wanted, took from the water
         table and drained (mm), what its leaves caught, what passed and was drawn from the top layer (nan unless the
         soil has two), and the share of its roots under water."""
         shape = self.seen.shape
@@ -321,6 +331,9 @@ class Engine:
         flux = np.zeros((*shape[:2], 4))
         tas, pr, pet = (np.ascontiguousarray(self._in(k, np.asarray(v, float))) for k, v in (("tas", tas), ("pr", pr), ("pet", pet)))
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
+        if self.cover in LEAVES:
+            share, pet = self._leaves(pr, pet, leafed)
+            catch, demand, pet = np.full(shape, share), np.ones(shape), np.ascontiguousarray(pet)
         index = self._in("index", np.broadcast_to([FIXED_INDEX[h] for h in p.habitats], shape))
         _month(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], p.area, np.array([h == BANK for h in p.habitats]), p.height, self.cap, self.cap_top, p.soil_depth, self._hyd,
                self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
@@ -339,7 +352,7 @@ class Engine:
         months = []
         for m in range(12):
             t = self._in("tas", climate["tas"][..., m])
-            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0))))
+            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0))), leafed=IN_LEAF[0] <= m < IN_LEAF[1])
             on = (t >= VALUE["grow_t"])[..., None]
             e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
             if keep:
