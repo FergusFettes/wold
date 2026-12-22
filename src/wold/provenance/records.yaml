@@ -16,7 +16,7 @@ rules:
     status: prior
     cite: landsim, rule t0
     read: source
-    how: shape from landsim, whose own scale differs; the largest depth is assumed. Mapped depth to bedrock caps the cell's field, not the classes'
+    how: shape from landsim, whose own scale differs; the largest depth is assumed. A mapped depth to bedrock caps it
   yearly runoff:
     code: [habitat.runoff]
     equation: 'Q = P - P / (1 + (P / PET)^n)^(1/n)'
@@ -97,7 +97,7 @@ rules:
     status: prior
     cite: bands follow the idea of Swenson et al. 2019
     read: unread
-    how: classes use the terrain's height over the stream, not the corrected one
+    how: classes use the terrain's height over the stream, not its height over the water
   narrow mapped water:
     code: [habitat.narrow_water, habitat.joined_rivers]
     equation: 'banks only beside water under river_max_width_m wide that a channel meets'
