@@ -95,3 +95,17 @@ def test_holding_every_signal_gives_the_average_years_trees_and_holding_one_does
     assert not np.array_equal(of(cases[1]), of(cases[0]))
     for c in cases[3:5]:
         assert not np.array_equal(of(c), of(cases[1]))
+
+
+@pytest.mark.parametrize("limits", ["average", "yearly"])
+def test_weald_refuses_to_run_years_in_bulk(whole, limits):
+    from weald.run import runner
+
+    if "yearly" not in Path(runner.__file__).read_text().split("def __init__")[1][:400]:
+        pytest.skip("this weald has no guard")
+    g = whole[0]
+    g.limits_yearly = limits == "yearly"
+    for chunk in (10, 2):
+        with pytest.raises(ValueError, match="chunk=1"):
+            switches.runner("bins", g, lib=LIB, observe="stand", seed_rain=0.02, chunk=chunk)
+    switches.runner("bins", g, lib=LIB, observe="stand", seed_rain=0.02, chunk=1)

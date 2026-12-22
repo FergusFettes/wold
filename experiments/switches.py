@@ -53,9 +53,11 @@ class SameDraws(Grid):
 class WoldGround:
     """wold's engine as weald's ground. A row is one habitat of one place, a column one run of the engine."""
 
+    yearly = True  # weald then refuses any chunk but 1: a year's water waits for the crowns of the year before
+
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None):
+                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None):
         self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
         self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
@@ -74,7 +76,7 @@ class WoldGround:
         self.elevation = self._columns(fields["elevation"][self.j])
         t = self.w.tas[self.j][:, None]
         self.limits = self._limits(np.broadcast_to(t, (*self.shape, 12)))
-        self.yearly = yearly  # what weald's temperature limits see: each year, or the average year most were fitted to
+        self.limits_yearly = limits_yearly  # what weald's temperature limits see: each year, or the average year most were fitted to
         self.year, self.now, self.spent = None, None, 0.0
         self.index, self.wetness, self.stopped = [], [], []
 
@@ -98,7 +100,7 @@ class WoldGround:
             out = self.e.year(climate)
             f = {k: np.moveaxis(v[:, self.j], 0, 1) for k, v in climate.items()}
             t = f["tas"]
-            f |= self._limits(t) if self.yearly else self.limits
+            f |= self._limits(t) if self.limits_yearly else self.limits
             f |= {"gdd55": (np.maximum(t - weald_water.TM_DTT, 0) * MONTH_DAYS).sum(-1)}
             if "tmax" in f:
                 f["tx_flower"] = f.pop("tmax")[..., 6:8].mean(-1)
