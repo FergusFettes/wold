@@ -232,6 +232,9 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             px.new(k, bool)
         for k in ("bedrock", "superficial"):  # 255 is off the map
             px.new(k, "uint8")[:] = 255
+        k_wet = habitat.wetness_step(f, res)
+        if k_wet > 1:  # wetness averages the terrain first, and then needs its own whole-area drainage
+            wet_z, wet_course = np.full((ny // k_wet, nx // k_wet), np.nan), np.zeros((ny // k_wet, nx // k_wet), bool)
         for core, _, _ in split.squares(fine.shape, block * f):
             r, c = core
             g = object.__new__(Grid)
@@ -248,6 +251,10 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             m = halo * f
             y, x = np.arange(r.start, r.stop), np.arange(c.start, c.stop)
             inside = np.ix_((y >= m) & (y < ny - m), (x >= m) & (x < nx - m))
+            if k_wet > 1:
+                wr, wc = (slice(s.start // k_wet, s.stop // k_wet) for s in core)
+                wet_z[wr, wc] = block_mean(i["z"], k_wet)
+                wet_course[wr, wc] = blocks(i["course"], k_wet).any(-1)
             for k, v in i["removed"].items():
                 tally["water"][k] = tally["water"].get(k, 0) + int(v[inside].sum())
             px.release()
@@ -265,6 +272,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             cached.cache_clear()
         say("source layers")
         split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px)
+        wet_area = habitat.drained_km2(wet_z, res * k_wet, wet_course) if k_wet > 1 else None
         out = {}
         for r in range(0, grid.shape[0], block):
             for c in range(0, grid.shape[1], block):
@@ -275,7 +283,8 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                 water, rt = np.asarray(px.water[w]), split.routing(px, w)
                 q = runoff[r:r1 + 2 * halo, c:c1 + 2 * halo].repeat(f, 0).repeat(f, 1)
                 wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
-                                      np.asarray(px.course[w]), rt.count * (res * res / 1e6))
+                                      area_km2=rt.count * (res * res / 1e6) if wet_area is None else
+                                      wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
                 p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet)
                 core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})

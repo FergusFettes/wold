@@ -3,16 +3,21 @@
 
 import numpy as np
 import pytest
-from conftest import BOX, X0, Y0, tif
+from conftest import BOX, X0, Y0, height, tif
 
 import wold
 from wold import store
-from wold.cut import cut
+from wold.cut import cut, habitats, plan_sources
 from wold.grid import Grid
-from wold.sources import ChecksumError, ground
+from wold.sources import ChecksumError, ground, terrain
 
 BNG = "EPSG:27700"
 SMALL = Grid(BNG, 1000, X0 + 6000, Y0 + 8000, X0 + 9000, Y0 + 11_000)
+
+
+def fine_terrain(raw, g):
+    x, y = np.meshgrid(g.xmin + (np.arange(g.shape[1]) + 0.5) * g.res, g.ymax - (np.arange(g.shape[0]) + 0.5) * g.res)
+    return height(x, y) + np.sin(x / 130) * np.cos(y / 170)
 
 
 def test_a_failed_cut_keeps_the_old_store(raw, tmp_path, monkeypatch):
@@ -23,6 +28,17 @@ def test_a_failed_cut_keeps_the_old_store(raw, tmp_path, monkeypatch):
         cut(SMALL, "open", tmp_path / "out", raw, overwrite=True)
     assert before == {p.relative_to(tmp_path): p.read_bytes() for p in (tmp_path / "out").rglob("*") if p.is_file()}
     assert [p.name for p in (tmp_path / "out").iterdir()] == ["open"]
+
+
+def test_split_equals_whole_on_fine_terrain(raw, tmp_path, monkeypatch):
+    monkeypatch.setitem(terrain.ELEVATION, "ea_lidar", fine_terrain)
+    box = Grid(BNG, 1000, X0 + 5000, Y0 + 7000, X0 + 13_000, Y0 + 13_000)
+    _, plan = plan_sources(box, None, None)
+    rain = 200 + 7 * np.arange(48.0).reshape(6, 8)
+    a, _ = habitats(raw, box, plan, "mosaic", terrain="ea_lidar", runoff=rain)
+    b, _ = habitats(raw, box, plan, "mosaic", terrain="ea_lidar", runoff=rain, scratch=tmp_path, group_px=256, block=3)
+    for k in a:
+        np.testing.assert_array_equal(a[k], b[k], err_msg=k)
 
 
 def test_a_new_download_must_match_the_recorded_checksum(raw):

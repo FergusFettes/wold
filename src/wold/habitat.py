@@ -200,22 +200,29 @@ def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.nd
     return joined[lab]
 
 
+def wetness_step(cell: int, res: float) -> int:
+    """How many pixels along a side wetness averages. It divides the cell, so the result does not depend on the box."""
+    return min((n for n in range(1, cell + 1) if cell % n == 0), key=lambda n: abs(math.log(n * res / P["wetness_pixel_m"])))
+
+
+def drained_km2(z: np.ndarray, res: float, courses: np.ndarray | None = None) -> np.ndarray:
+    return _flow(carve(z, courses), res).accuflux(np.where(np.isfinite(z), 1.0, 0.0)) * (res * res / 1e6)
+
+
 def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None, courses: np.ndarray | None = None,
             area_km2: np.ndarray | None = None) -> np.ndarray:
     """Share of the soil that is saturated in an average year: recharge from upslope over what the slope
     can carry, R a / (T tan slope), at most 1 (O'Loughlin 1986; Montgomery and Dietrich 1994).
-    `area_km2` is the drained area if already known; it is used when no averaging is needed.
-    `cell` is the pixels along a tile cell: averaging divides it, so the result does not depend on the box. Runoff may vary by pixel; each uses its own."""
-    cell = cell or math.gcd(*z.shape)
-    k = min((n for n in range(1, cell + 1) if cell % n == 0), key=lambda n: abs(math.log(n * res / P["wetness_pixel_m"])))
+    `cell` is the pixels along a tile cell. `area_km2` is the drained area, if known, on terrain averaged
+    by `wetness_step`. Runoff may vary by pixel; each uses its own."""
+    k = wetness_step(cell or math.gcd(*z.shape), res)
     t, q = (np.broadcast_to(np.asarray(v, "float64"), z.shape) for v in (trans, runoff_mm))
     if k > 1:
         z, t, q, res = block_mean(z, k), block_mean(t, k), block_mean(q, k), res * k
         courses = None if courses is None else blocks(courses, k).any(-1)
-        area_km2 = None
     land = np.isfinite(z)
     if area_km2 is None:
-        area_km2 = _flow(carve(z, courses), res).accuflux(np.where(land, 1.0, 0.0)) * (res * res / 1e6)
+        area_km2 = drained_km2(z, res, courses)
     a = area_km2 * 1e6 / res
     fall = np.maximum(np.tan(np.radians(np.nan_to_num(slope_deg(z, res)[0]))), P["wet_slope_floor"])
     w = np.where(land, np.minimum(q / 1000 / 365.25 * a / (t * fall), 1.0), 1.0)
@@ -335,7 +342,7 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
-                  None if rivers else rt.count * (res * res / 1e6))
+                  None if rivers or wetness_step(cell or math.gcd(*z.shape), res) > 1 else rt.count * (res * res / 1e6))
     return pixel_shares(z, res, mapped, rt, river, wet)
 
 
