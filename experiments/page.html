@@ -82,7 +82,7 @@ const W = D.words; $("title").textContent = W.title; for (const t of W.lede) add
 for (const i of [1, 2, 3, 4, 5]) $("w" + i).textContent = W["part" + i];
 for (const k in D.kinds) add($("kind"), "option", { value: k }, D.kinds[k]);
 const show = (k, e) => e == null ? "–" : k == "basal_area" ? (e > 0 ? "+" : "−") + Math.abs(100 * e).toFixed(0) + "%" : k == "share" || k == "growth_stops" ? (e > 0 ? "+" : "−") + Math.abs(100 * e).toFixed(0) : (e > 0 ? "+" : "−") + Math.abs(e).toFixed(k == "species" ? 1 : 0);
-const units = { basal_area: "% of basal area", share: "percentage points, for the species that moves most", species: "species", growth_stops: "percentage points of basal area", settle_years: "years" };
+const units = { basal_area: "% of basal area", share: "percentage points, for the species that moves most", species: "species", growth_stops: "percentage points of basal area" };
 function heat() {
   const k = $("kind").value, s = $("supply").value, t = $("heat"), one = $("trees").value == "individuals"; t.replaceChildren();
   const cells = D.cells.filter(c => c.k == k && c.s == s && c.a == $("arm").value), by = {}; for (const c of cells) by[c.w + c.p] = c;
@@ -96,10 +96,10 @@ function heat() {
       const c = by[w + p]; if (!c) { add(r, "td", { class: "no" }, "–"); continue; }
       const td = add(r, "td", { tabindex: 0, class: c.v }, c.v == "no" ? "·" : show(k, c.e) + (c.v == "unclear" ? "?" : "") + (one && c.f ? " ✓" : ""));
       if (c.v == "matters") td.style.background = `rgba(var(--${c.e > 0 ? "up" : "down"}),${(0.18 + 0.42 * Math.abs(c.e) / top).toFixed(2)})`;
-      hover(td, `${name}, ${nice(p)}\n${c.e == null ? "not settled in some runs" : show(k, c.e) + (c.h == null ? "" : " ± " + show(k, c.h).slice(1))}${k == "share" ? "\n" + nice(c.o.slice(6)) : ""}\n${{ matters: "Matters", no: "Does not matter", unclear: "Unclear" }[c.v]}${c.f == null ? "" : c.f ? "\nIndividuals agree" : "\nIndividuals do not confirm it"}`);
+      hover(td, `${name}, ${nice(p)}\n${c.e == null ? "no value" : show(k, c.e) + (c.h == null ? "" : " ± " + show(k, c.h).slice(1))}${k == "share" ? "\n" + nice(c.o.slice(6)) : ""}\n${{ matters: "Matters", no: "Does not matter", unclear: "Unclear" }[c.v]}${c.f == null ? "" : c.f ? "\nIndividuals agree" : "\nIndividuals do not confirm it"}`);
     }
   });
-  $("note1").textContent = `In ${units[k]}. Each effect is the average over the other switches; a pair's is how much one changes the other's effect. ± is the 95 % interval over five seeds.` + (one ? " ✓ marks a verdict that bins and individuals share." : "");
+  $("note1").textContent = `In ${units[k]}. Each effect is the average over the other switches; a pair's is how much one changes the other's effect. Basal area: yearly weather against the average year's forest, other rows against the mean of the two settings. Soil layers against one store in the same fine steps. Yearly weather only was looked at after the averages, so treat it as a finding to retest. ± is the 95 % interval over five seeds.` + (one ? " ✓ marks a firm verdict: bins and individuals both say it matters, for the same outcome and direction, or both say it does not." : "");
 }
 const keys = (el, list) => { el.replaceChildren(); for (const [c, t] of list) add(el, "span", { style: `--k:${c}` }, t); };
 keys($("hkey"), [["rgba(var(--up),.5)", "raises it, enough to matter"], ["rgba(var(--down),.5)", "lowers it, enough to matter"], ["var(--mid)", "? unclear"], ["transparent", "· does not matter"]]);

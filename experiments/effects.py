@@ -15,6 +15,7 @@ import pandas as pd
 from scipy.stats import t as student
 
 RELATIVE = {"basal_area"}
+UNJUDGED = {"settle_years"}  # missing wherever a run has not settled, which is not at random
 # The simple store steps by the month, as ForClim's does. `converged` puts the finely stepped store in its place, so
 # what the month alone does cannot pass for an effect of soil layers.
 ARMS = {"monthly": ("simple", "detailed"), "converged": ("fine", "detailed"), "step": ("simple", "fine")}
@@ -42,8 +43,8 @@ def effects(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
     for term in terms:
         x = d["value"] * np.prod([s[f] for f in term], axis=0)
         by = x.groupby([d["supply"], d["place"], d["outcome"], d["seed"]]).agg(lambda v: v.mean(skipna=False)).unstack() * 2
-        n = by.shape[1]
-        half = by.std(axis=1, ddof=1) / np.sqrt(n) * student.ppf(0.975, n - 1) if n > 1 else by.mean(axis=1) * np.nan
+        n = by.notna().sum(axis=1)
+        half = by.std(axis=1, ddof=1) / np.sqrt(n) * student.ppf(0.975, (n - 1).where(n > 1))
         rows.append(pd.DataFrame({"effect": by.mean(axis=1), "half": half}).assign(switch=" x ".join(term)))
     out = pd.concat(rows).reset_index()
     level = d.groupby(["supply", "place", "outcome"])["value"].mean().rename("level").reset_index()
@@ -55,7 +56,7 @@ def effects(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
 
 def judge(e: pd.DataFrame, bars: dict) -> pd.DataFrame:
     kind = e["outcome"].where(~e["outcome"].str.startswith("share_"), "share")
-    bar = kind.map(bars)
+    bar = kind.map({k: v for k, v in bars.items() if k not in UNJUDGED})
     e = e.assign(kind=kind, bar=bar)[bar.notna()]
     size = e["effect"].abs()
     e["verdict"] = np.select([(size >= e["bar"]) & (size > e["half"]), size + e["half"] < e["bar"]], ["matters", "no"], "unclear")
