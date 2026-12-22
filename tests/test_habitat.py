@@ -83,6 +83,13 @@ def test_only_the_riverbank_takes_other_values():
         habitat.classes(wetness=1)
 
 
+def test_bank_and_floodplain_flood_together_unless_told_otherwise():
+    assert habitat.CLASSES[habitat.FLOODPLAIN]["flood_days"] == habitat.CLASSES[habitat.BANK]["flood_days"]
+    old = habitat.classes(floodplain_flood_days=10.0)
+    assert old[habitat.FLOODPLAIN]["flood_days"] == 10
+    assert [c for k, c in enumerate(old) if k != habitat.FLOODPLAIN] == [c for k, c in enumerate(habitat.CLASSES) if k != habitat.FLOODPLAIN]
+
+
 def test_wide_water_gets_no_riverbank():
     z = valley()
     lake = np.zeros(F.shape, bool)

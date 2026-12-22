@@ -249,12 +249,13 @@ with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et
 | Habitat | Flood days a year | Scour, chance a year | Basis |
 |---|---|---|---|
 | riverbank | 2 | 0.003 | see below |
-| floodplain | 10 | 0.002 | priors |
+| floodplain | 2 | 0.002 | flood days as the bank; scour a prior |
 | steep | 0 | 0.005 | prior |
 | other land | 0 | 0 | prior |
 
 - *Bank scour.* Janes et al. (2017) mapped erosion over up to 150 years. As a yearly chance of losing a bank stand it comes to 0.0012 to 0.0046.
 - *Bank flood days.* British rivers top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959; `GAP 7`).
+- *Floodplain flood days.* The land beside a river floods when the river tops its bank, so the floodplain takes the bank's number. Days with water left standing in hollows are not counted (`GAP 23`).
 
 ### 7.3 Height over the water
 

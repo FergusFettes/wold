@@ -53,12 +53,13 @@ P = {k: v[0] for k, v in PARAMS.items()}
 # The classes' own wetness is the default; per-cell wetness follows from `wetness()`.
 # Riverbank scour: ground lost to the river, 0.0012 to 0.0046 a year in seven English and Welsh catchments (Janes et al.
 # 2017, eroded area by channel length and width, over banks one channel width wide on each side); 0.03 fits only an actively moving bend.
-# Riverbank flood days are for the top of the bank: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11.
+# Flood days: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11 (Nixon 1959, secondhand). The bank top and
+# the floodplain both flood then; water that stands in hollows afterwards is not counted.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
 CLASSES = [
     dict(name="water", wetness=1.0, treeless=True, flood_days=365.0, soil_depth=None, scour=0.0),
     dict(name="riverbank", wetness=0.3, treeless=False, flood_days=2.0, soil_depth=1.5, scour=0.003),
-    dict(name="floodplain", wetness=0.4, treeless=False, flood_days=10.0, soil_depth=1.5, scour=0.002),
+    dict(name="floodplain", wetness=0.4, treeless=False, flood_days=2.0, soil_depth=1.5, scour=0.002),
     dict(name="valley_floor", wetness=0.5, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
     dict(name="lower_slope", wetness=0.15, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
     dict(name="mid_slope", wetness=0.05, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
@@ -73,11 +74,12 @@ HEIGHTS = ("water", "ground")
 NODATA = -9999.0
 
 
-def classes(**bank) -> list[dict]:
-    """The classes, with other values for the riverbank: `scour`, `flood_days`."""
+def classes(floodplain_flood_days: float | None = None, **bank) -> list[dict]:
+    """The classes, with other values for the riverbank (`scour`, `flood_days`) or the floodplain's flood days."""
     if unknown := bank.keys() - {"scour", "flood_days"}:
         raise ValueError(f"only the riverbank's scour and flood_days can be set, not {sorted(unknown)}")
-    return [c | bank if c["name"] == "riverbank" else dict(c) for c in CLASSES]
+    other = {"riverbank": bank, "floodplain": {} if floodplain_flood_days is None else {"flood_days": floodplain_flood_days}}
+    return [c | other.get(c["name"], {}) for c in CLASSES]
 
 
 def slope_deg(z: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
