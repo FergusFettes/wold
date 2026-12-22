@@ -1,0 +1,8 @@
+# Balquhidder: Kirkton (conifer forest) against Monachyle (moor), water balance 1983-89. Written before the measured balance was opened; the source was found and
+# sealed by a helper that gave no figure. Neither stream is among landsim's gauges.
+predicted:  # catchment_pair.py, mm a year, forest cover 40 %
+  one rule for all trees: {Kirkton: 694, Monachyle: 550, difference: 144}
+  by type of tree: {Kirkton: 754, Monachyle: 550, difference: 204}
+judge: the difference in yearly evaporation, rain less streamflow, over the published years. A rule passes within 50 mm a year; if both pass the nearer is better supported
+second reading: the share of rain caught in the forest plot, 0.30 and 0.325
+known weakness: moor is run as grass at potential evaporation; heather is published to use less. So both catchments may be too thirsty while the difference holds
