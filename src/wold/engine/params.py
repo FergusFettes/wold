@@ -73,17 +73,21 @@ CHEM = {
     "co2_air": (2.8e-4, "carbon dioxide before 1750, atm (ice cores)"),
     "co2_top": (10.0, "MM p. V-26, after Bouten et al. 1987: 5-15 times the air in the E layer"),
     "co2_sub": (17.5, "MM p. V-26, after Bouten et al. 1987: 15-20 times the air in the B layer"),
-    "acid_groups": (0.023, "RT section 3.2.3, after Santore et al. 1995: acid groups, mol per mol of dissolved carbon"),
-    "pk_organic": (4.5, "MM p. V-27: strength of dissolved organic acids"),
     "weather_kelvin": (3600.0, "MM eq. 5.39, after Sverdrup 1990"),
     "uptake_half": (0.005, "MM p. V-23: plants take no calcium below 5 meq/m3; here half their fill at that (prior shape)"),
-    "deposition": (0.01, "prior: bases in rain and dust beyond sea salt, before industry, eq/m2 a year"),
-    "sea_salt": (0.02, "prior: calcium, magnesium and potassium of sea salt in British rain, eq/m3"),
+    "field_water": (0.2, "prior: water in a field-moist soil, l/kg, for turning pH into its laboratory value"),
+    "deposition": (0.01, "prior: bases in rain and dust beyond sea salt, before industry, eq/m2 a year; Glensaugh had 0.015 in 1993-2007 (Stutter et al. 2011)"),
+    "sea_salt": (0.02, "prior: calcium, magnesium and potassium of sea salt in British rain, eq/m3; Glensaugh 0.019"),
     "carbon_top": (3.0, "prior: organic carbon of the top layer, %"),
     "carbon_sub": (0.7, "prior: organic carbon below, %"),
     "carbon_peat": (40.0, "prior: organic carbon of peat, %"),
     "ph_at_0": (3.5, "prior: pH where base status is 0, for the level `off`"),
     "ph_at_1": (7.5, "prior: pH where base status is 1, for the level `off`"),
+}
+# Acid groups of dissolved organic matter, mol per mol of carbon, and pK = a + b pH + c pH2.
+ORGANIC = {
+    "santore": (0.023, 4.5, 0.0, 0.0),  # RT section 3.2.3, after Santore et al. 1995; pK: MM p. V-27
+    "oliver": (0.120, 0.96, 0.90, -0.039),  # MM eq. 5.47, after Oliver et al. 1983
 }
 # VSD tables 16 and 17 (log Gapon constants of H and Al against bases) and table 4 (log K and exponent of aluminium).
 # Top: 0-30 cm, aluminium at 10-30 cm. Below: 30-60 cm (loess 60-100 cm), aluminium at 30-100 cm.

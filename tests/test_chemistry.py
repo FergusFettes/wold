@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from test_engine import PLACES
 
-from wold.engine.chemistry import Chemistry, calcite_ph
-from wold.engine.params import EXCHANGE
+from wold.engine.chemistry import Chemistry, calcite_ph, organic
+from wold.engine.params import EXCHANGE, ORGANIC
 
 LITTER = np.array([0.0, 0.05, 0.35])
 N = len(PLACES.names)
@@ -58,3 +58,14 @@ def test_off_holds_ph_at_the_base_status():
     c = soil(level="off", base_status=b)
     assert np.allclose(c.year(RAIN, DRAIN)["ph"], 4.5)
     assert set(EXCHANGE) == {"sand", "loess", "clay", "peat"}
+
+
+# Stutter et al. 2011, table 3: O-horizon water of two Scottish podzols. H uM; Na, K, Ca, Mg, Al, NO3-N, Cl, SO4-S, carbon mg/l.
+@pytest.mark.parametrize("h,na,k,ca,mg,al,no3,cl,so4,doc", [(75.89, 4.95, 0.58, 0.30, 0.40, 0.61, 0.03, 6.79, 1.13, 18.04),
+                                                          (65.05, 4.53, 0.85, 0.79, 0.57, 0.75, 0.05, 6.63, 1.21, 17.44)])
+def test_organic_charge_closes_the_balance_of_measured_soil_water(h, na, k, ca, mg, al, no3, cl, so4, doc):
+    ph = 6 - np.log10(h)
+    gap = h / 1000 + na / 22.99 + k / 39.1 + ca / 20.04 + mg / 12.15 - no3 / 14 - cl / 35.45 - so4 / 16.03
+    charge = {name: organic(ph, doc - 54.02 + 6.67 * ph, *m) for name, m in ORGANIC.items()}
+    assert gap * 0.9 < charge["oliver"] < gap + 3 * al / 26.98
+    assert charge["santore"] < gap / 5

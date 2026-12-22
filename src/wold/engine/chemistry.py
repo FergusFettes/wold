@@ -14,23 +14,35 @@ import numba as nb
 import numpy as np
 
 from .core import Places
-from .params import CHEM, COVER_TEXTURE, EXCHANGE, SOIL_GROUP, TEXTURE_CLASS, VALUE, WEATHERING
+from .params import CHEM, COVER_TEXTURE, EXCHANGE, ORGANIC, SOIL_GROUP, TEXTURE_CLASS, VALUE, WEATHERING
 
 LAYERS = ("top", "sub")
 STORES = ("bases", "carbonate", "plants")
-FLUXES = ("weathered", "deposited", "leached", "edited")
+FLUXES = ("weathered", "arrived", "taken", "leached", "dissolved")  # by layer; `arrived`: litter and air, or the layer above
 _C = {k: v[0] for k, v in CHEM.items()}
-_K1KH, _M, _K_ORG, _UPTAKE_HALF = _C["k1kh"], _C["acid_groups"], 10 ** (3 - _C["pk_organic"]), _C["uptake_half"]
+_K1KH, _UPTAKE_HALF = _C["k1kh"], _C["uptake_half"]
 _DEPOSITION = _C["deposition"]
 LOW, HIGH = 2.0, 9.5
 
 
 @nb.njit(cache=True)
-def alkalinity(ph, co2, doc_a, kal, al_n):
+def organic(ph, doc_a, groups, pk0, pk1, pk2):
+    """Charge of dissolved organic matter, eq/m3. Its strength may shift with pH: pK = pk0 + pk1 pH + pk2 pH2."""
+    doc = max(54.02 + doc_a - 6.67 * ph, 0.0) / 12
+    return groups * doc / (1 + 10.0 ** (pk0 + pk1 * ph + pk2 * ph * ph - ph))
+
+
+@nb.njit(cache=True)
+def alkalinity(ph, co2, doc_a, kal, al_n, groups, pk0, pk1, pk2):
     """Bases that water at this pH carries beyond sea salt, eq/m3: bicarbonate and organic anions less H and Al."""
     h = 10.0 ** (3 - ph)
-    doc = max(54.02 + doc_a - 6.67 * ph, 0.0) / 12
-    return _K1KH * co2 / h + _M * doc * _K_ORG / (_K_ORG + h) - h - 3 * 10.0 ** (3 + kal - al_n * ph)
+    return _K1KH * co2 / h + organic(ph, doc_a, groups, pk0, pk1, pk2) - h - 3 * 10.0 ** (3 + kal - al_n * ph)
+
+
+def carriers(ph, co2, doc_a, kal, al_n, *acid):
+    """The parts of `alkalinity`, eq/m3: bicarbonate, organic anions, H and Al."""
+    h = 10.0 ** (3 - ph)
+    return _K1KH * co2 / h, organic(ph, doc_a, *acid), h, 3 * 10.0 ** (3 + kal - al_n * ph)
 
 
 @nb.njit(cache=True)
@@ -42,8 +54,8 @@ def saturation(ph, bases, kh, k_al, kal, al_n):
 
 @nb.njit(cache=True)
 def _held(ph, salt, q, cec, want, s):
-    co2, doc_a, kal, al_n, kh, k_al = s
-    c = max(alkalinity(ph, co2, doc_a, kal, al_n) + salt, 1e-6)
+    co2, doc_a, kal, al_n, groups, pk0, pk1, pk2, kh, k_al = s
+    c = max(alkalinity(ph, co2, doc_a, kal, al_n, groups, pk0, pk1, pk2) + salt, 1e-6)
     held = cec * saturation(ph, c, kh, k_al, kal, al_n)
     taken = want * c / (c + _UPTAKE_HALF)
     return held, q * c, taken
@@ -89,7 +101,8 @@ def _step(bases, carb, plants, ph, base_sat, area, cec, props, weather, roots, l
                 salt_flux = salt_in[r, j] * dt
                 come = litter + _DEPOSITION * dt  # bases arriving from above; those of sea salt pass through
                 for k in range(2):
-                    s = (props[j, h, k, 0], props[j, h, k, 1], props[j, h, k, 2], props[j, h, k, 3], props[j, h, k, 4], props[j, h, k, 5])
+                    x = props[j, h, k]
+                    s = (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9])
                     q = max(drain[r, j, h, k] * dt, 1e-6)
                     salt = (salt_flux + acid[r] * dt) / q
                     wish = want[r, j, h] * roots[k] * dt
@@ -110,16 +123,19 @@ def _step(bases, carb, plants, ph, base_sat, area, cec, props, weather, roots, l
                     plants[r, j, h] += taken
                     ph[r, j, h, k] = at
                     base_sat[r, j, h, k] = min(held / cec[j, h, k], 1.0)
+                    f = flux[r, j, h, k]
+                    f[0] += fresh
+                    f[1] += come
+                    f[2] += taken
                     come = out - salt_flux
-                    flux[r, j, h, 0] += fresh
-                flux[r, j, h, 1] += _DEPOSITION * dt
-                flux[r, j, h, 2] += come
+                    f[3] += come
+                    f[4] += dissolved
 
 
-def _soil(places: Places, rocks: list[str], covers: list[str]):
+def _soil(places: Places, rocks: list[str], covers: list[str], organic_acids: str):
     """Per place, habitat and layer: exchange capacity (eq/m2), constants, weathering per m, layer depth, bulk density."""
     shape = (*places.area.shape, 2)
-    cec, props, weather, mass = np.zeros(shape), np.zeros((*shape, 6)), np.zeros(shape), np.zeros(shape)
+    cec, props, weather, mass = np.zeros(shape), np.zeros((*shape, 10)), np.zeros(shape), np.zeros(shape)
     thick = np.stack([np.minimum(_C["top_m"], places.soil_depth), np.maximum(places.soil_depth - _C["top_m"], 0.05)], -1)
     for (j, h, k) in np.ndindex(shape):
         tex = places.texture[j, h]
@@ -132,7 +148,7 @@ def _soil(places: Places, rocks: list[str], covers: list[str]):
         mass[j, h, k] = rho * 1000 * thick[j, h, k]
         cec[j, h, k] = max(meq, 5.0) * mass[j, h, k] / 1000
         kh, k_al, kal, al_n = EXCHANGE[group][k]
-        props[j, h, k] = (_C["co2_air"] * _C["co2_top" if k == 0 else "co2_sub"], {1: 0.0, 2: -12.7, 3: -8.1}.get(cls, -11.8), kal, al_n, kh, k_al)
+        props[j, h, k] = (_C["co2_air"] * _C["co2_top" if k == 0 else "co2_sub"], {1: 0.0, 2: -12.7, 3: -8.1}.get(cls, -11.8), kal, al_n, *ORGANIC[organic_acids], kh, k_al)
         source = "organic" if peat else WEATHERING["parent"].get(covers[j]) or WEATHERING["parent"].get(rocks[j], "intermediate")
         wrc = 1 if source == "organic" else WEATHERING["class"][source][cls - 1]
         weather[j, h, k] = 500 * (wrc - 0.5) * (0.70 if cls == 1 else 0.85) / 1e4 * thick[j, h, k]
@@ -154,13 +170,14 @@ class Chemistry:
     start: float = 1.0  # share of exchange sites holding bases
     acid: np.ndarray | None = None
     level: str = "simple"
+    organic_acids: str = "oliver"  # or "santore": a tenth of the charge at pH 4, too little for measured soil water
     base_status: np.ndarray | None = None
 
     def __post_init__(self):
         if self.level not in ("off", "simple"):
             raise ValueError(f"unknown level {self.level!r}")
         p, runs = self.places, len(self.litter)
-        self.cec, self.props, weather, mass = _soil(p, self.rocks, self.covers)
+        self.cec, self.props, weather, mass = _soil(p, self.rocks, self.covers, self.organic_acids)
         a = _C["weather_kelvin"]
         self.weather = weather * np.exp(a / 281 - a / (273 + np.asarray(self.tas)))[:, None, None]
         self.limit = np.array([[[calcite_ph(self.props[j, h, k, 0], self.tas[j]) for k in range(2)] for h in range(p.area.shape[1])]
@@ -178,7 +195,8 @@ class Chemistry:
         if self.level == "off":
             b = np.full(p.area.shape, 0.5) if self.base_status is None else self.base_status
             self.ph[:] = (_C["ph_at_0"] + (_C["ph_at_1"] - _C["ph_at_0"]) * b)[..., None]
-        self.books = np.zeros((*shape[:3], len(FLUXES)))
+        self.books = np.zeros((*shape[:3], 3))  # weathered and deposited, leached, edited
+        self.last = np.zeros((*shape, len(FLUXES)))  # the past year's flows, eq/m2
         self.log: list[tuple] = []
         self.opening = self.stored()
 
@@ -192,7 +210,7 @@ class Chemistry:
             new = np.minimum(new, np.maximum(self.cec, s))
         moved = new - s
         self.state[store] = np.ascontiguousarray(new)
-        self.books[..., 3] += moved if store == "plants" else moved.sum(-1)
+        self.books[..., 2] += moved if store == "plants" else moved.sum(-1)
         self.log.append((store, why, moved))
         return moved
 
@@ -200,13 +218,37 @@ class Chemistry:
         """One year from rain (runs, places; m) and water leaving each layer (runs, places, habitats, layers; m).
         Returns pH and base saturation, by layer."""
         if self.level == "simple":
-            s, flux = self.state, np.zeros((*self.want.shape, 3))
+            s, flux = self.state, np.zeros(self.last.shape)
             args = [np.ascontiguousarray(np.asarray(v, float)) for v in (rain * _C["sea_salt"], self.acid, self.want, drain)]
             for _ in range(steps):
                 _step(s["bases"], s["carbonate"], s["plants"], self.ph, self.base_saturation, self.places.area, self.cec, self.props,
                       self.weather, self.roots, self.limit, *args, 1.0 / steps, flux)
-            self.books[..., :3] += flux
+            self.books[..., 0] += flux[..., 0].sum(-1) + _DEPOSITION * (self.places.area > 0)
+            self.books[..., 1] += flux[..., 1, 3]
+            self.last = flux
+            q = np.maximum(drain, 1e-6)
+            self.leaving = (flux[..., 3] + (rain * _C["sea_salt"])[..., None, None]) / q  # bases in the water, eq/m3
         return {"ph": self.ph, "base_saturation": self.base_saturation}
+
+    def measured(self, way: str = "water") -> np.ndarray:
+        """pH as a laboratory finds it, 2.5 l to 1 kg of dry soil, open to the air: in `water`, or in `cacl2` at
+        10 mol/m3. The exchanger is taken to hold its base saturation while its water is diluted or salted."""
+        thin = _C["field_water"] / 2.5
+        out = np.full(self.ph.shape, np.nan)
+        for i in np.ndindex(out.shape):
+            if not np.isfinite(self.ph[i]):
+                continue
+            _, doc_a, kal, al_n, groups, *pk, kh, k_al = self.props[i[1:]]
+            old = alkalinity(self.ph[i], *self.props[i[1:]][:8])
+            anions = max(self.leaving[i] - old, 0.0) * thin + (20.0 if way == "cacl2" else 0.0)
+            doc = max(54.02 + doc_a - 6.67 * self.ph[i], 0.0)
+            lo, hi = LOW, HIGH
+            for _ in range(40):
+                mid = 0.5 * (lo + hi)
+                c = alkalinity(mid, _C["co2_air"], doc - 54.02 + 6.67 * mid, kal, al_n, groups * thin, *pk) + anions
+                lo, hi = (mid, hi) if saturation(mid, max(c, 1e-6), kh, k_al, kal, al_n) < self.base_saturation[i] else (lo, mid)
+            out[i] = 0.5 * (lo + hi)
+        return out
 
     def stored(self) -> np.ndarray:
         s = self.state
@@ -214,6 +256,5 @@ class Chemistry:
 
     def residual(self) -> np.ndarray:
         """Bases unaccounted for since the start, eq/m2 (runs, places, habitats); sea salt passes through and is left out."""
-        weathered, deposited, leached, edited = np.moveaxis(self.books, -1, 0)
-        on = self.places.area > 0
-        return (weathered + deposited + edited - leached - (self.stored() - self.opening)) * on
+        came, leached, edited = np.moveaxis(self.books, -1, 0)
+        return (came + edited - leached - (self.stored() - self.opening)) * (self.places.area > 0)

@@ -46,7 +46,7 @@ def garden(acid: float) -> pd.DataFrame:
     for _ in range(30):
         c.year(np.full((n, 1), 0.55), np.broadcast_to([0.30, 0.15], (n, 1, 1, 2)))
     seen = np.array(list(GARDEN.values()))
-    return pd.DataFrame({"species": list(GARDEN), "acid": acid, "ph": c.ph[:, 0, 0, 0], "ph_seen": seen[:, 2],
+    return pd.DataFrame({"species": list(GARDEN), "acid": acid, "ph": c.ph[:, 0, 0, 0], "ph_water": c.measured()[:, 0, 0, 0], "ph_seen": seen[:, 2],
                          "saturation": 100 * c.base_saturation[:, 0, 0, 0], "saturation_seen": seen[:, 3]})
 
 
@@ -69,7 +69,7 @@ def lean(c: Chemistry, what: str | None):
     up = 1 if way == "up" else -1
     if name == "exchange":  # H and Al constants together, one standard deviation
         sd = np.array([[EXCHANGE_SD[SOIL_GROUP[t]] for t in row] for row in c.places.texture])
-        c.props[..., 4:6] += up * sd[:, :, None, :]
+        c.props[..., 8:10] += up * sd[:, :, None, :]
     elif name == "weathering":
         c.weather *= 2.0**up
     elif name == "co2":
@@ -86,12 +86,12 @@ LEANS = [None, *(f"{k} {w}" for k in ("exchange", "weathering", "co2", "carbon")
 def carbonate_ages() -> pd.DataFrame:
     """Years for 0.3 m of drainage a year to clear the top 0.2 m, and the depth cleared in 11,000 years."""
     from wold.engine.chemistry import alkalinity, calcite_ph
-    from wold.engine.params import CHEM
+    from wold.engine.params import CHEM, ORGANIC
     out = []
     for name, share in (("dune sand 1 %", 0.01), ("dune sand 5 %", 0.05), ("loess 15 %", 0.15), ("till 10 %", 0.10), ("till 30 %", 0.30)):
         for times in (5, 10, 17.5):
             co2 = CHEM["co2_air"][0] * times
-            grams = 0.3 * alkalinity(calcite_ph(co2, 9.0), co2, 0.0, 2.37, 1.88) * 50.04
+            grams = 0.3 * alkalinity(calcite_ph(co2, 9.0), co2, 0.0, 2.37, 1.88, *ORGANIC["santore"]) * 50.04
             per_m = share * 1.5e6
             out.append((name, times, grams, 0.2 * per_m / grams, 11000 * grams / per_m))
     return pd.DataFrame(out, columns=["ground", "co2_times_air", "g_m2_a_year", "years_top_20cm", "metres_in_11000_years"])
