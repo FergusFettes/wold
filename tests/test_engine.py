@@ -251,6 +251,18 @@ def test_open_bog_holds_its_water_and_nothing_else_changes():
         Engine(replace(p, to_channel=None), ["detailed"], ["river"], ["off"], cover="grass")
 
 
+def test_the_years_water_depth_is_by_month_and_explains_the_wetness():
+    e = Engine(PLACES, ["detailed"] * 2, ["river", "off"], ["off"] * 2)
+    w = weather([-1, -1])
+    for y in range(5):
+        out = e.year(w.year(y), keep=True)
+    deep, there = out["water_depth"], PLACES.area > 0
+    assert deep.shape == (2, *PLACES.area.shape, 12)
+    assert np.isnan(deep[1]).all() and np.isnan(deep[0][~there]).all() and (deep[0][there] >= 0).all()
+    wet = out["months"]["wet"][0][there]
+    assert (wet >= 0.966 ** (100 * deep[0][there]) - 1e-9).all()  # the mean of a curve that bends up lies on or above it
+
+
 def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carries():
     plain = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"])
     p = replace(plain, fen=np.array([True, False, False]))

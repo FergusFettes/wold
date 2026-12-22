@@ -82,7 +82,7 @@ The eight habitats are open water, riverbank, floodplain, valley floor, lower, m
       - *two layers* (`detailed`): add the rain to the top layer; pass what is over its capacity to the layer below, and drain what is over capacity there; only then let roots draw, from the top layer first.
    4. Let water rise to meet demand the soil did not.
    5. Add all habitats' drainage to the shared table, less what rose. Let the table drain to the stream, and send there anything that would lift the table above its cap (section 7.6).
-3. At the year's end return, for each habitat, the drought index and the wetness, both over months of 5.5 °C or more.
+3. At the year's end return, for each habitat, the drought index and the wetness, both over months of 5.5 °C or more. Also the depth of the water below the surface in each month.
 
 Habitats are treated in turn, but all see the table as it stood at the start of the step, so their order does not matter.
 

@@ -117,6 +117,7 @@ class WoldGround:
             f |= {"aet_pet_tm": stand["index"][..., None], "wetness": stand["wetness"][..., None], "moisture": stand["index"],
                   "site_fraction": np.ones((*self.shape, 1)), "soil_maturity": np.full(self.shape, 1000.0),
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
+            f["water_depth"] = np.moveaxis(out["water_depth"][:, self.j, self.h], 0, 1)[..., None, :]  # m below the surface, by month
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
             for signal, to, source in self.hold:
                 for k in f.keys() & SIGNALS[signal]:

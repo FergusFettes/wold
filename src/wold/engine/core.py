@@ -99,7 +99,7 @@ def _shed(held, days, base, sy, loose):
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss, feed):
+           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss, feed):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -108,6 +108,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
             left, limited = purse[r, j], table_level[r] == 3
             for h in range(H):
                 wet[r, j, h] = 0.0
+                deep[r, j, h] = 0.0 if table_level[r] > 0 and area[j, h] > 0 else np.nan
                 evap[r, j, h] = want[r, j, h] = risen[r, j, h] = recharge[r, j, h] = 0.0
                 caught[r, j, h] = 0.0
                 passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
@@ -133,6 +134,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         if river and limited:
                             reach = min(reach, max(left, 0.0) / a)
                         wet[r, j, h] += beta ** (100 * below) * dt
+                        deep[r, j, h] += below * dt
                     c, q = catch[r, j, h], demand[r, j, h]
                     if moss[j, h] and base[j, h] > 0 and table_level[r] > 0 and not river and below > _MOSS_DRY_M:
                         q *= _MOSS_DRY
@@ -344,10 +346,10 @@ class Engine:
         """One month from (runs, places) climate, what the stream carries (mm over the place's
         land) and how high the river under a bank stands over its mean (m). Returns what each habitat drew, wanted, took from the water
         table and drained (mm), what its leaves caught, what passed and was drawn from the top layer (nan unless the
-        soil has two), and the share of its roots under water."""
+        soil has two), the share of its roots under water, and how deep the water lies (m; nan without a water table)."""
         shape = self.seen.shape
         s, p = self.state, self.places
-        f = {k: np.zeros(shape) for k in ("wet", "evap", "want", "risen", "recharge", "caught", "passed", "drawn_top")}
+        f = {k: np.zeros(shape) for k in ("wet", "deep", "evap", "want", "risen", "recharge", "caught", "passed", "drawn_top")}
         flux = np.zeros((*shape[:2], 4))
         tas, pr, pet = (np.ascontiguousarray(self._in(k, np.asarray(v, float))) for k, v in (("tas", tas), ("pr", pr), ("pet", pet)))
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
@@ -363,22 +365,24 @@ class Engine:
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
         """Twelve months from (runs, places, 12) climate, with `flow` and `stage` as `month` takes them. Returns, by habitat, `index` (water drawn over
-        water wanted) and `wetness`, both over months of 5.5 degC or more."""
+        water wanted) and `wetness`, both over months of 5.5 degC or more; and `water_depth`, m below the surface in each of the
+        twelve months, the mean over the month: 0 at the surface, nan without a water table or without ground."""
         shape = self.seen.shape
         e, d, w, n = np.zeros(shape), np.zeros(shape), np.zeros(shape), np.zeros((*shape[:2], 1))
-        months = []
+        months, deep = [], np.empty((*shape, 12))
         for m in range(12):
             t = self._in("tas", climate["tas"][..., m])
             f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0))))
             on = (t >= VALUE["grow_t"])[..., None]
             e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
+            deep[..., m] = f["deep"]
             if keep:
                 months.append(f | {k: v.copy() for k, v in self.state.items()})
         fixed = np.broadcast_to([FIXED_INDEX[h] for h in self.places.habitats], shape)
         index = np.where(d > 0, np.minimum(e / np.maximum(d, 1e-9), 1.0), 1.0)
         index = np.where((self._soil == 0)[:, None, None], self._in("index", fixed), index)
         wet = np.where((self._table > 0)[:, None, None], w / np.maximum(n, 1), self.places.wetness)
-        out = {"index": index, "wetness": np.clip(self._in("wetness", wet), 0.0, 1.0)}
+        out = {"index": index, "wetness": np.clip(self._in("wetness", wet), 0.0, 1.0), "water_depth": deep}
         if keep:
             out["months"] = {k: np.stack([f[k] for f in months], -1) for k in months[0]}
         return out
