@@ -49,3 +49,4 @@ factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
 #   Ingleborough   hazel 23, birch 19, aspen 13 / juniper 26, birch 21, hazel 16; 14 / 7 m2/ha. As expected
 #   Knepp          lime 38 / 45, beech 33 / 16. As expected
 #   Thursley       beech 33 and lime 32, level / lime 28, oak 21. Beech does not lead with scarce seed
+#   Without yew in Scotland, where its place is disputed (palimpsest's later table). Expected: Carrifran oak and elm gain most, Affric pine and oak; wood within 10 %
