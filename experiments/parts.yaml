@@ -6,6 +6,8 @@ cases:  # weather, soil, table, canopy, and wetness: own, or fixed at the class 
   - [heat, simple, off, off, own]
   - [water, simple, off, off, own]
   - [simple, simple, off, off, own]
+  - [simple, fine, off, off, own]       # the same store without ForClim's monthly step
+  - [simple, detailed, off, off, own]
   - [simple, simple, simple, off, own]
   - [simple, simple, simple, off, fixed]
   - [simple, simple, off, on, own]

@@ -1,0 +1,77 @@
+"""The experiment runner, on made-up places. Needs weald: uv run --with-editable <weald> pytest tests/test_switches.py"""
+
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("weald.ground.tiles", reason="needs a weald with a tile reader")
+sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
+import switches  # noqa: E402
+from test_engine import PET, PLACES, PR, TAS, record  # noqa: E402
+from weald.taxa.library import load  # noqa: E402
+
+from wold.engine import Engine, Weather, draw  # noqa: E402
+
+LIB = load("british15+riparian")
+ALPHA = 1 - np.asarray(LIB.arrays(["kdrtol"])["kdrtol"])
+CASES = [("off", "simple", "off", "off"), ("simple", "simple", "simple", "on"), ("simple", "detailed", "off", "on")]
+YEARS = 40
+
+
+def grow(places, cases, seeds, patches=2):
+    runs = [(c, s, k) for c in cases for s in seeds for k in range(patches)]
+    p = replace(PLACES, **{k: getattr(PLACES, k)[places] for k in ("area", "soil_depth", "height", "wetness", "texture")},
+                names=[PLACES.names[j] for j in places])
+    rec = record()
+    rec = replace(rec, **{k: getattr(rec, k)[:, places] for k in ("tas", "pr", "pet")})
+    weather = Weather(TAS[places], PR[places], PET[places], rec, np.stack([draw(s + 1, 76, YEARS) for s in range(max(seeds) + 1)]),
+                      np.array([s for _, s, _ in runs]), [c[0] for c, *_ in runs])
+    engine = Engine(p, *([c[i] for c, *_ in runs] for i in (1, 2, 3)))
+    fields = {"classes": [dict(flood_days=0.0, scour=0.0)] * 4, "base_status[class]": np.full(p.area.shape, 0.5),
+              "elevation": np.zeros(len(places))}
+    g = switches.WoldGround(engine, weather, fields, 0.01, places, [s * 100 + k for _, s, k in runs], ALPHA, np.zeros(len(runs), bool))
+    ba, stopped, stood = switches.grow(g, LIB, YEARS, 0.02, "bins", 20)
+    return g, runs, ba, stopped, stood
+
+
+@pytest.fixture(scope="module")
+def whole():
+    return grow([0, 1, 2], CASES, [0, 1])
+
+
+@pytest.mark.parametrize("places,cases,seeds", [([0, 1, 2], CASES, [1]), ([1], CASES, [0, 1]), ([2, 0], CASES[1:], [0, 1])])
+def test_any_subset_grows_the_same_trees(whole, places, cases, seeds):
+    g, runs, ba, *_ = whole
+    h, some, part, *_ = grow(places, cases, seeds)
+    rows = [next(i for i in range(len(g.j)) if (g.j[i], g.h[i]) == (places[j], k)) for j, k in zip(h.j, h.h, strict=True)]
+    assert part.max() > 0
+    np.testing.assert_array_equal(part, ba[:, rows][:, :, [runs.index(r) for r in some]])
+
+
+def test_a_drought_counts_only_the_trees_it_met(whole):
+    _, _, ba, stopped, stood = whole
+    assert np.all(stopped <= stood) and stopped.max() > 0
+
+    class Ground:
+        stopped = []
+
+    g, years = Ground(), 20
+
+    class Run:
+        """Trees stand in the even years only; droughts come in the years after none stood."""
+
+        def run(self, span, seed, state):
+            raw = np.zeros((len(span), 1, 1, 1, 1, len(switches.RAW)))
+            raw[::2, ..., switches.RAW.index("ba")] = 1.0
+            g.stopped += [np.full((1, 1, 1), y % 2 == 0) for y in span]
+            return state, raw, np.ones((len(span), 1, 1, 1))
+
+    old, switches.runner = switches.runner, lambda *a, **k: Run()
+    try:
+        _, stopped, stood = switches.grow(g, None, years, 0.0, "bins", years)
+    finally:
+        switches.runner = old
+    assert stopped.item() == 0 and stood.item() == pytest.approx(1e4 * years / 2)

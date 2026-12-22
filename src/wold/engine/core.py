@@ -1,7 +1,8 @@
 """State, fluxes and the stepper. Arrays are (run, place, habitat); every run may use other levels.
 
 Levels of each process, `off` being a stated stand-in:
-  soil    off: a fixed index per habitat; simple: one monthly store; detailed: two layers
+  soil    off: a fixed index per habitat; simple: one store stepped by the month, as ForClim does; fine: the
+          same store in short steps; detailed: two layers, in short steps
   table   off: fixed wetness per habitat; simple: one level per place that feeds roots within reach
   canopy  off: the fixed canopy named by `cover`; on: crown cover as last given to `accept`, with bare ground
           between crowns; grass: the same with grass between them
@@ -21,10 +22,10 @@ import numpy as np
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, TEXTURES, VALUE
 
-SOIL = ("off", "simple", "detailed")
+SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple")
 FEEDBACK = {"off": None, "on": "bare", "grass": "grass"}  # what lies between crowns
-STEPS = {"off": 1, "simple": 1, "detailed": 20}  # steps a month
+STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
 FLUXES = ("rain", "intercepted", "evaporated", "stream", "edited")  # mm over the place's land
@@ -73,7 +74,7 @@ def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, t
                         d = q * max(e0 - pi, 0.0)
                         e = min(index[r, j, h] * d, p - pi)
                         rise, drain = 0.0, p - pi - e
-                    elif how == 1:
+                    elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
                             soil[r, j, h], snow[r, j, h], p, e0, tas[r, j], c, q, cap[j, h], reach, dt)
                     else:
@@ -120,14 +121,14 @@ class Engine:
         self._hyd = hyd[..., [2, 0, 1]]
         self._yield = (hyd[..., 3] * p.area).sum(-1)
         self._top = 1000 * self._yield * (p.area * p.height).sum(-1)  # the whole place saturated
-        two = self._soil == 2
+        two = self._two = self._soil == SOIL.index("detailed")
         self.state = {
-            "soil": np.where(two[:, None, None], self.cap_top, np.where((self._soil == 1)[:, None, None], self.cap, 0.0)),
+            "soil": np.where(two[:, None, None], self.cap_top, np.where(self._soil[:, None, None] > 0, self.cap, 0.0)),
             "subsoil": np.where(two[:, None, None], self.cap - self.cap_top, 0.0),
             "snow": np.zeros(shape), "table": np.zeros(shape[:2]),
         }
         self.state = {k: np.ascontiguousarray(v, float).copy() for k, v in self.state.items()}
-        self.seen = np.ones(shape)
+        self.seen = np.zeros(shape)  # no crowns until `accept` says otherwise
         self.supply: dict[str, np.ndarray] = {}
         self.scale: dict[str, np.ndarray] = {}
         self.log: list[tuple] = []
@@ -149,8 +150,8 @@ class Engine:
         s = self.state[store]
         new = s + change
         if store != "table":
-            on = {"soil": self._soil > 0, "subsoil": self._soil == 2, "snow": self._soil > 0}[store][:, None, None]
-            full = {"soil": np.where((self._soil == 2)[:, None, None], self.cap_top, self.cap),
+            on = {"soil": self._soil > 0, "subsoil": self._two, "snow": self._soil > 0}[store][:, None, None]
+            full = {"soil": np.where(self._two[:, None, None], self.cap_top, self.cap),
                     "subsoil": self.cap - self.cap_top, "snow": np.inf}[store]
             new = np.where(on & (self.places.area > 0), np.clip(new, 0.0, np.maximum(full, s)), s)
         else:

@@ -35,28 +35,32 @@ from wold.sources.records import terraclimate
 HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
+MAX_COLUMNS = 100_000
 
 
 @dataclass(frozen=True)
 class SameDraws(Grid):
-    """A column is a case, seed and patch. Cases share the random draws of their seed and patch."""
+    """Random draws belong to a place, habitat, seed and patch, so cases share them, and a run gives the same
+    whatever else is in its batch."""
 
-    per_case: int = 1
+    ids: np.ndarray | None = None
 
     def global_cells(self):
-        return (np.arange(self.ny)[:, None] * self.per_case + np.arange(self.nx) % self.per_case).astype(np.uint32)
+        return self.ids
 
 
 class WoldGround:
     """wold's engine as weald's ground. A row is one habitat of one place, a column one run of the engine."""
 
-    def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, per_case: int, alpha_min: np.ndarray,
-                 count_from: int, fixed_wetness: np.ndarray):
-        self.e, self.w, self.alpha, self.count_from = engine, weather, alpha_min, count_from
+    def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
+                 alpha_min: np.ndarray, fixed_wetness: np.ndarray):
+        self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
         self.j, self.h = np.nonzero(engine.places.area >= min_area)
         self.shape = (len(self.j), engine.runs)
-        self.grid = SameDraws(*self.shape, CELL_M, per_case=per_case)
+        habitats = len(engine.places.habitats)
+        ids = (np.asarray(rows)[self.j] * habitats + self.h)[:, None] * MAX_COLUMNS + np.asarray(columns)
+        self.grid = SameDraws(*self.shape, CELL_M, ids=ids.astype(np.uint32))
         self.classes = (SiteClass("stand"),)
         c = fields["classes"]
         per = {"soil_depth": engine.places.soil_depth, "base_status": np.nan_to_num(fields["base_status[class]"], nan=0.5),
@@ -65,7 +69,7 @@ class WoldGround:
         self.fixed = {k: self._columns(v[self.j, self.h])[..., None] for k, v in per.items()}
         self.elevation = self._columns(fields["elevation"][self.j])
         self.year, self.now, self.spent = None, None, 0.0
-        self.index, self.stops, self.wet = [], np.zeros((*self.shape, len(alpha_min))), np.zeros(self.shape)
+        self.index, self.wetness, self.stopped = [], [], []
 
     def _columns(self, v):
         return np.repeat(np.asarray(v, float)[:, None], self.shape[1], 1)
@@ -92,9 +96,8 @@ class WoldGround:
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
             self.index.append(stand["index"].astype("float32"))
-            if years.start >= self.count_from:  # years of drought that stops growth, and waterlogging, at the end
-                self.stops += stand["index"][..., None] <= self.alpha
-                self.wet += stand["wetness"]
+            self.wetness.append(stand["wetness"].astype("float32"))
+            self.stopped.append(stand["index"][..., None] <= self.alpha)  # where weald's drought factor is zero
             self.year, self.now = years.start, {k: np.asarray(v)[None] for k, v in f.items()}
             self.spent += time.perf_counter() - t0
         return self.now
@@ -106,39 +109,48 @@ class WoldGround:
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min):
-    rows = [r for r in csv.DictReader(open(HERE / "places.csv")) if names is None or r["name"] in names]
+    everywhere = list(csv.DictReader(open(HERE / "places.csv")))
+    rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points)
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     raw = Raw.default()
     record = Record.of([terraclimate(raw, *to.transform(x, y)) for _, x, y in points])
     cases = [tuple(c) for c in spec.get("cases") or itertools.product(*spec["factors"].values())]
-    per = seeds * spec["patches"]
-    runs = [dict(zip(spec["factors"], c, strict=True)) | {"seed": s} for c in cases for s in range(seeds) for _ in range(spec["patches"])]
+    runs = [dict(zip(spec["factors"], c, strict=True)) | {"seed": s, "patch": k}
+            for c in cases for s in range(seeds) for k in range(spec["patches"])]
     picks = np.stack([draw(s + 1, len(record.years), years, spec["block"]) for s in range(seeds)])
     weather = Weather(fields["tas"], fields["pr"], fields["pet"], record, picks,
                       np.array([r["seed"] for r in runs]), [r["weather"] for r in runs])
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
-    return WoldGround(engine, weather, fields, spec["min_area"], per, alpha_min, years - spec["last"],
+    return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
+                      [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
                       np.array([r.get("wetness") == "fixed" for r in runs])), cases
 
 
-def grow(ground: WoldGround, lib, years: int, rain: float, trees: str) -> np.ndarray:
-    """Ten-year means of basal area, m2/ha: (decades, stands, runs, taxa)."""
+def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int):
+    """Ten-year means of basal area, m2/ha: (decades, stands, runs, taxa). And over the last years, the basal area
+    that met a drought which stopped its growth, and all of it: each year's trees against that year's drought."""
     run = runner(trees, ground, lib=lib, observe="stand", seed_rain=rain, chunk=1)
-    out, state = [], None
+    out, state, before, stopped, stood = [], None, 0.0, 0.0, 0.0
     for y in range(0, years, 10):
         state, raw, area = run.run(range(y, y + 10), seed=1, state=state)
-        out.append((raw[..., 0, :, RAW.index("ba")] / area[..., 0][..., None]).mean(0).astype("float32") * 1e4)
-    return np.stack(out)
+        ba = raw[..., 0, :, RAW.index("ba")] / area[..., 0][..., None] * 1e4
+        start = np.concatenate([np.broadcast_to(before, ba[:1].shape), ba[:-1]])  # what stood as the year began
+        before = ba[-1:]
+        if y >= years - last:
+            stopped, stood = stopped + (start * np.stack(ground.stopped)).sum(0), stood + start.sum(0)
+        ground.stopped.clear()
+        out.append(ba.mean(0).astype("float32"))
+    return np.stack(out), stopped, stood
 
 
-def outcomes(ba, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
+def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
     """One row a place, case, seed and outcome. Habitats are weighted by area, patches averaged."""
     p, rows = ground.e.places, []
     shape = (len(cases), seeds, spec["patches"])
-    index = np.stack(ground.index[-spec["last"]:])
-    n, stops, wet = spec["last"] // 10, ground.stops / spec["last"], ground.wet / spec["last"]
+    index, wet = np.stack(ground.index[-spec["last"]:]), np.mean(ground.wetness[-spec["last"]:], 0)
+    n = spec["last"] // 10
     for j, name in enumerate(p.names):
         on = ground.j == j
         a = p.area[j, ground.h[on]]
@@ -154,9 +166,11 @@ def outcomes(ba, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.Data
         share = end / np.maximum(total, 1e-9)[..., None]
         span = min(10, len(series) // 2)
         century = np.stack([series[i:i + span].sum(-1).mean(0) for i in range(len(series) - span + 1)])
-        near = np.abs(century - total) <= spec["settle_band"] * np.maximum(total, 1e-9)
-        settled = np.where(near.any(0), np.argmax(near, 0) * 10, years)
-        halted = (place(stops * ba[-n:].mean(0)) / np.maximum(end, 1e-9) * share).sum(-1)
+        late = century[-len(century) * 3 // 8:]
+        band = np.maximum(spec["settle_band"] * total, 2 * late.std(0))
+        off = np.abs(century - total) > band
+        settled = np.where(off.any(0), (len(off) - np.argmax(off[::-1], 0)) * 10, 0)
+        halted = place(stopped).sum(-1) / np.maximum(place(stood).sum(-1), 1e-9)
         table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "growth_stops": halted,
                  "index_mean": place(index.mean(0)), "index_sd": place(index.std(0)), "wetness": place(wet)}
         table |= {f"share_{t}": share[..., k] for k, t in enumerate(taxa)}
@@ -191,10 +205,10 @@ def main():
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
         ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha)
-        ba = grow(ground, lib, years, rain, a.trees)
+        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
-        tables.append(outcomes(ba, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
-        np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stops=ground.stops, index=np.stack(ground.index), wet=ground.wet, place=ground.j,
+        tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
+        np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
                             habitat=ground.h, area=ground.e.places.area, taxa=lib.names)
         worst = float(np.abs(ground.e.residual()).max())
         print(f"{supply}: {ground.shape[0]} stands x {ground.shape[1]} runs, {times[supply]['total_s']:.0f} s, of which water "

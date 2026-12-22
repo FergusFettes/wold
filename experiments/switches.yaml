@@ -9,7 +9,8 @@ patches: 4            # stands of 30 m x 30 m of each habitat, per seed
 min_area: 0.01        # habitats under this share of a place's land carry no trees
 block: 1              # recorded years drawn in runs of this many
 last: 200             # years at the end that outcomes average over
-settle_band: 0.05     # settled from the first century whose basal area is this close to the final mean
+settle_band: 0.05     # settled once every later century's basal area stays this close to the final mean, or within
+                      # twice the scatter of the last three eighths of the run where that is wider
 species_floor: 0.01   # share of basal area at which a species counts as present
 # A switch matters at a place if its effect, averaged over the other switches, is at least this big and its 95 %
 # interval over seeds leaves out zero. It does not matter if the whole interval is smaller than this. Otherwise unclear.
@@ -18,4 +19,4 @@ matters:
   share: 0.10         # any one species' share of basal area
   species: 1.0        # species present
   settle_years: 100
-  growth_stops: 0.05  # share of years in which drought stops growth, averaged over the trees standing there
+  growth_stops: 0.05  # share of standing basal area, over the years, that meets a drought which stops its growth

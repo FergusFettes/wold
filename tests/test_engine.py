@@ -55,9 +55,10 @@ def test_water_balance_closes_for_every_combination(cover):
     assert np.abs(e.residual()).max() < 1e-7
     assert all(np.isfinite(v).all() and v.min() >= 0 and v.max() <= 1 for v in out.values())
     assert min(e.state[k].min() for k in ("soil", "subsoil", "snow")) >= 0
-    one, _ = run([c for c in CASES if c[2] == "off"], weather([0] * 6), 5, cover=None)
+    fixed = [c for c in CASES if c[2] == "off"]
+    one, _ = run(fixed, weather([0] * len(fixed)), 5, cover=None)
     one.cover = cover
-    one.year(weather([0] * 6).year(6))
+    one.year(weather([0] * len(fixed)).year(6))
     assert np.abs(one.residual()).max() < 1e-8
 
 
@@ -73,8 +74,9 @@ def test_a_run_gives_the_same_bits_alone_and_in_any_batch():
 
 
 # Largest change in one year's index when the step is halved: where the store holds a month's largest draw, and
-# on thinner soil. The simple store steps by the month because ForClim's does, and this is what that costs.
-@pytest.mark.parametrize("level,deep,thin", [("simple", 0.06, 0.16), ("detailed", 0.01, 0.01)])
+# on thinner soil. The simple store steps by the month because ForClim's does, and this is what that costs. Real
+# places can exceed it: 0.17 on 0.27 m of soil at Ingleborough. `fine` is the same store without that cost.
+@pytest.mark.parametrize("level,deep,thin", [("simple", 0.06, 0.16), ("fine", 0.01, 0.01), ("detailed", 0.01, 0.01)])
 def test_halving_the_time_step(level, deep, thin):
     cases = [(level, t, "off") for t in TABLE]
     a = run(cases, weather([0, 0]), 40)[1]["index"]
