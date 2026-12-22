@@ -149,12 +149,51 @@ def test_a_water_table_within_reach_meets_demand():
 
 
 def test_the_river_holds_the_water_under_its_bank():
-    e, out = run([("simple", t, "off") for t in TABLE], weather([-1] * 3), 20)
+    e, out = run([("simple", t, "off") for t in TABLE[:3]], weather([-1] * 3), 20)
     bank, others, last = 1, 2, {k: v[-1] for k, v in out.items()}
     assert np.all(last["index"][2][:, bank] > 0.99) and np.all(last["index"][0][[0, 2], bank] < 0.99)
     np.testing.assert_allclose(last["wetness"][2][:, bank], VALUE["root_beta"] ** (100 * PLACES.height[:, bank]))
     assert np.all(last["wetness"][1][1, bank] > last["wetness"][2][1, bank])  # rain lifts the shared level above the river
     assert abs(last["index"][1][0, others] - last["index"][2][0, others]) < 0.01
+    assert np.abs(e.residual()).max() < 1e-8
+
+
+def test_a_limited_stream_lends_what_it_carries_to_the_land_it_reaches():
+    p, w = replace(PLACES, near=np.ones(3)), weather([-1] * 4)
+    e = Engine(p, ["simple"] * 4, ["river", "limited", "limited", "limited"], ["off"] * 4)
+    lent = np.zeros((4, 3))
+    for y in range(20):
+        c = w.year(y)
+        for m in range(12):
+            flow = np.array([np.inf, np.inf, 2.0, 0.0])[:, None]
+            before = e.books[..., 3].copy()
+            e.month(*(c[k][..., m] for k in ("tas", "pr", "pet")), flow=np.broadcast_to(flow, (4, 3)))
+            now = np.maximum(before - e.books[..., 3], 0)
+            assert np.all(now[2] <= 2.0 + 1e-9) and np.all(now[3] == 0)
+            lent += now
+    assert np.abs(e.residual()).max() < 1e-8
+    np.testing.assert_allclose(e.state["table"][0], e.state["table"][1])  # with nothing to limit, the river as it was
+    assert lent[0].max() > lent[2].max() > 0
+
+
+def test_a_floor_holds_water_up_until_the_ground_is_full():
+    held = replace(PLACES, base=np.where(PLACES.area > 0, 1.0, 0.0), held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), 1e6))
+    w = weather([-1] * 3)
+    for soil in ("simple", "detailed"):
+        a, b = (Engine(p, [soil] * 3, ["simple"] * 3, ["off"] * 3) for p in (PLACES, held))
+        for y in range(20):
+            before, now = a.year(w.year(y)), b.year(w.year(y))
+        assert np.abs(b.residual()).max() < 1e-8 and b.state["held"].min() >= 0 and b.state["held"].max() <= 100 + 1e-9
+        assert np.all(now["wetness"][:, 1, 2:] > before["wetness"][:, 1, 2:])  # the wet place's slopes now stand in water
+
+
+def test_a_river_that_rises_wets_its_bank():
+    w, e = weather([-1] * 2), Engine(PLACES, ["simple"] * 2, ["river"] * 2, ["off"] * 2)
+    stage = np.zeros((2, 3, 12))
+    stage[1] = 0.3
+    out = e.year(w.year(0) | {"stage": stage})
+    assert np.all(out["wetness"][1, :, 1] > out["wetness"][0, :, 1])
+    np.testing.assert_allclose(out["wetness"][1, :2, 1], VALUE["root_beta"] ** (100 * (PLACES.height[:2, 1] - 0.3)))
     assert np.abs(e.residual()).max() < 1e-8
 
 

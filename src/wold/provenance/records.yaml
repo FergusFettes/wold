@@ -209,7 +209,21 @@ rules:
     status: adapted
     cite: Brutsaert 2008
     read: secondhand
-    how: one level a place. Below stream level the stream feeds the ground without limit
+    how: one level a place. Below stream level the stream feeds the ground, without limit unless the level is limited
+  stream lends what it carries:
+    code: [engine.core._month]
+    equation: 'lent = min(near S / recession_days, flow left this month), S below the stream; the bank takes its share of the flow first'
+    status: prior
+    cite: ''
+    read: none
+    how: level limited, not the default. The flow and the share of land near the stream come from outside
+  floor that holds water up:
+    code: [engine.core._month]
+    equation: 'held += drainage - rise - held (1 - exp(-days / seep_days)), at most 1000 Sy base; soil below its surface is refilled from it'
+    status: prior
+    cite: ''
+    read: none
+    how: only where a place gives a depth for the floor; none does by default. What passes the ground surface runs off
   rise from the water table:
     code: [engine.water.rise_max, engine.core._month]
     equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
@@ -219,11 +233,11 @@ rules:
     how: the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil
   river under the bank:
     code: [engine.core._month]
-    equation: 'level = 0 under the riverbank'
+    equation: 'level = stage under the riverbank, 0 unless given'
     status: prior
     cite: ''
     read: none
-    how: level river. The bank draws on and drains to a river that never moves
+    how: level river. The bank draws on and drains to the river. A monthly stage can be passed in; nothing does so by default
   roots under water:
     code: [engine.core._month]
     equation: 'wetness = root_beta^(100 z), z the depth to water'
