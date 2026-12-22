@@ -1,0 +1,14 @@
+# weald's limits on wet ground (weald bbd1196, wet_rule limits) at Wicken and Knepp. Written before any run.
+# weald counts April-to-September months whose mean water depth over ten years is within --wet-depth, 30.5 days each, against each species' limit:
+# beech 3 days, oak about 10, ash about 20, alder about 150, white willow over 183. Over the limit no seedling enters; with adults on, up to a tenth of trees die a year.
+# Runs: fen supply 10, 20, 40 mm a month; depth 0.2, 0.3, 0.5 m; adults on and off with british15; adults on with the riparian species too. Plentiful seed, 2 flood days.
+#
+# Water at Wicken, June to August mean (fens.py): 0.70, 0.30 and 0.14 m
+# Expected
+#   Wicken, 10 mm: no change at any depth. Lime and beech lead
+#   Wicken, 20 mm: wet in some months at 0.3 and in most at 0.5. Beech and oak go; alder leads at 0.3 or 0.5
+#   Wicken, 40 mm: saturated all summer at every depth. No british15 tree enters, for alder's limit is under a full season. White willow alone with the riparian species
+#   Knepp: slopes unchanged. The floodplain, 13 % of the ground, loses beech and oak only if its water is that near; basal area of the place within 10 %
+#   Adults off gives nearly the same end state, for a cleared stand has to be entered anew
+extends: switches.yaml
+factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
