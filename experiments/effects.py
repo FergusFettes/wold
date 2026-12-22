@@ -1,0 +1,72 @@
+"""Effects of each switch and pair from switches.py's table, judged by the spec's rule.
+
+uv run python experiments/effects.py out/e1/run
+"""
+
+from __future__ import annotations
+
+import itertools
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import t as student
+
+RELATIVE = {"basal_area"}
+
+
+def effects(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    """One row a supply, place, outcome and switch (or pair): the mean over the other switches, and half the width of
+    its 95 % interval over seeds. An effect is the upper level less the lower; a pair's is half the change one makes to the other's."""
+    names = list(spec["factors"])
+    sign = {f: {lo: -1, hi: 1} for f, (lo, hi) in spec["factors"].items()}
+    terms = [(f,) for f in names] + list(itertools.combinations(names, 2))
+    s = {f: d[f].map(sign[f]) for f in names}
+    rows = []
+    for term in terms:
+        x = d["value"] * np.prod([s[f] for f in term], axis=0)
+        by = x.groupby([d["supply"], d["place"], d["outcome"], d["seed"]]).mean().unstack() * 2
+        n = by.shape[1]
+        half = by.std(axis=1, ddof=1) / np.sqrt(n) * student.ppf(0.975, n - 1) if n > 1 else by.mean(axis=1) * np.nan
+        rows.append(pd.DataFrame({"effect": by.mean(axis=1), "half": half}).assign(switch=" x ".join(term)))
+    out = pd.concat(rows).reset_index()
+    level = d.groupby(["supply", "place", "outcome"])["value"].mean().rename("level").reset_index()
+    out = out.merge(level)
+    rel = out["outcome"].isin(RELATIVE)
+    out.loc[rel, ["effect", "half"]] = out.loc[rel, ["effect", "half"]].div(out.loc[rel, "level"].clip(lower=1e-9), axis=0)
+    return out
+
+
+def judge(e: pd.DataFrame, bars: dict) -> pd.DataFrame:
+    kind = e["outcome"].where(~e["outcome"].str.startswith("share_"), "share")
+    bar = kind.map(bars)
+    e = e.assign(kind=kind, bar=bar)[bar.notna()]
+    size = e["effect"].abs()
+    e["verdict"] = np.select([(size >= e["bar"]) & (size > e["half"]), size + e["half"] < e["bar"]], ["matters", "no"], "unclear")
+    return e
+
+
+def summary(e: pd.DataFrame) -> pd.DataFrame:
+    """One verdict a supply, place, switch and kind of outcome; for shares, any one species is enough."""
+    rank = {"no": 0, "unclear": 1, "matters": 2}
+    e = e.assign(rank=e["verdict"].map(rank), size=e["effect"].abs())
+    top = e.sort_values(["rank", "size"]).groupby(["supply", "switch", "place", "kind"], sort=False).tail(1)
+    return top[["supply", "switch", "place", "kind", "outcome", "effect", "half", "verdict"]].sort_values(["supply", "switch", "kind", "place"])
+
+
+def main():
+    root = Path(sys.argv[1])
+    spec = json.loads((root / "run.json").read_text())["spec"]
+    d = pd.read_csv(root / "table.csv", keep_default_na=False)
+    e = judge(effects(d, spec), spec["matters"])
+    e.to_csv(root / "effects.csv", index=False)
+    s = summary(e)
+    s.to_csv(root / "verdicts.csv", index=False)
+    order = [" x ".join(t) for n in (1, 2) for t in itertools.combinations(spec["factors"], n)]
+    print(s.groupby(["supply", "kind", "switch"])["verdict"].value_counts().unstack(fill_value=0).reindex(order, level=2).to_string())
+
+
+if __name__ == "__main__":
+    main()

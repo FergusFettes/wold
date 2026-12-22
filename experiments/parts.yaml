@@ -1,0 +1,12 @@
+# What inside each switch does the work. Levels beyond the main experiment; read against the first level of each.
+extends: switches.yaml
+factors: {weather: [], soil: [], table: [], canopy: [], wetness: []}
+cases:  # weather, soil, table, canopy, and wetness: own, or fixed at the class value
+  - [off, simple, off, off, own]
+  - [heat, simple, off, off, own]
+  - [water, simple, off, off, own]
+  - [simple, simple, off, off, own]
+  - [simple, simple, simple, off, own]
+  - [simple, simple, simple, off, fixed]
+  - [simple, simple, off, on, own]
+  - [simple, simple, off, grass, own]

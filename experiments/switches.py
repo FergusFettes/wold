@@ -1,6 +1,7 @@
 """Which water and weather switches change the trees? Runs every combination on every place and seed as one batch.
 
 uv run --with-editable <weald> python experiments/switches.py out/e1/run --stores out/e1 [--places a,b] [--seeds 5] [--years 800]
+    [--spec experiments/parts.yaml] [--trees individuals]
 """
 
 from __future__ import annotations
@@ -50,8 +51,9 @@ class WoldGround:
     """wold's engine as weald's ground. A row is one habitat of one place, a column one run of the engine."""
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, per_case: int, alpha_min: np.ndarray,
-                 count_from: int):
+                 count_from: int, fixed_wetness: np.ndarray):
         self.e, self.w, self.alpha, self.count_from = engine, weather, alpha_min, count_from
+        self.fixed_wetness = fixed_wetness[:, None, None]
         self.j, self.h = np.nonzero(engine.places.area >= min_area)
         self.shape = (len(self.j), engine.runs)
         self.grid = SameDraws(*self.shape, CELL_M, per_case=per_case)
@@ -77,12 +79,13 @@ class WoldGround:
         assert len(years) == 1
         if years.start != self.year:
             t0 = time.perf_counter()
-            climate = self.w.year(years.start, self.e.runs)
+            climate = self.w.year(years.start)
             out = self.e.year(climate)
             f = {k: np.moveaxis(v[:, self.j], 0, 1) for k, v in climate.items()}
             t = f["tas"]
             f |= {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5.0, 0) * MONTH_DAYS).sum(-1),
                   "gdd55": (np.maximum(t - weald_water.TM_DTT, 0) * MONTH_DAYS).sum(-1)}
+            out["wetness"] = np.where(self.fixed_wetness, self.e.places.wetness, out["wetness"])
             stand = {k: out[k][:, self.j, self.h].T for k in ("index", "wetness")}
             f |= {"aet_pet_tm": stand["index"][..., None], "wetness": stand["wetness"][..., None], "moisture": stand["index"],
                   "site_fraction": np.ones((*self.shape, 1)), "soil_maturity": np.full(self.shape, 1000.0),
@@ -109,19 +112,20 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     raw = Raw.default()
     record = Record.of([terraclimate(raw, *to.transform(x, y)) for _, x, y in points])
-    cases = list(itertools.product(*spec["factors"].values()))
+    cases = [tuple(c) for c in spec.get("cases") or itertools.product(*spec["factors"].values())]
     per = seeds * spec["patches"]
     runs = [dict(zip(spec["factors"], c, strict=True)) | {"seed": s} for c in cases for s in range(seeds) for _ in range(spec["patches"])]
     picks = np.stack([draw(s + 1, len(record.years), years, spec["block"]) for s in range(seeds)])
     weather = Weather(fields["tas"], fields["pr"], fields["pet"], record, picks,
-                      np.array([r["seed"] if r["weather"] == "simple" else -1 for r in runs]))
+                      np.array([r["seed"] for r in runs]), [r["weather"] for r in runs])
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
-    return WoldGround(engine, weather, fields, spec["min_area"], per, alpha_min, years - spec["last"]), cases
+    return WoldGround(engine, weather, fields, spec["min_area"], per, alpha_min, years - spec["last"],
+                      np.array([r.get("wetness") == "fixed" for r in runs])), cases
 
 
-def grow(ground: WoldGround, lib, years: int, rain: float) -> np.ndarray:
+def grow(ground: WoldGround, lib, years: int, rain: float, trees: str) -> np.ndarray:
     """Ten-year means of basal area, m2/ha: (decades, stands, runs, taxa)."""
-    run = runner("bins", ground, lib=lib, observe="stand", seed_rain=rain, chunk=1)
+    run = runner(trees, ground, lib=lib, observe="stand", seed_rain=rain, chunk=1)
     out, state = [], None
     for y in range(0, years, 10):
         state, raw, area = run.run(range(y, y + 10), seed=1, state=state)
@@ -129,7 +133,7 @@ def grow(ground: WoldGround, lib, years: int, rain: float) -> np.ndarray:
     return np.stack(out)
 
 
-def outcomes(ba, ground: WoldGround, spec, cases, seeds, taxa) -> pd.DataFrame:
+def outcomes(ba, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
     """One row a place, case, seed and outcome. Habitats are weighted by area, patches averaged."""
     p, rows = ground.e.places, []
     shape = (len(cases), seeds, spec["patches"])
@@ -150,8 +154,8 @@ def outcomes(ba, ground: WoldGround, spec, cases, seeds, taxa) -> pd.DataFrame:
         share = end / np.maximum(total, 1e-9)[..., None]
         span = min(10, len(series) // 2)
         century = np.stack([series[i:i + span].sum(-1).mean(0) for i in range(len(series) - span + 1)])
-        off = np.abs(century - century[-1]) > spec["settle_band"] * np.maximum(century[-1], 1e-9)
-        settled = np.where(off.any(0), (len(off) - np.argmax(off[::-1], 0)) * 10, 0)
+        near = np.abs(century - total) <= spec["settle_band"] * np.maximum(total, 1e-9)
+        settled = np.where(near.any(0), np.argmax(near, 0) * 10, years)
         halted = (place(stops * ba[-n:].mean(0)) / np.maximum(end, 1e-9) * share).sum(-1)
         table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "growth_stops": halted,
                  "index_mean": place(index.mean(0)), "index_sd": place(index.std(0)), "wetness": place(wet)}
@@ -171,9 +175,12 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--years", type=int)
     ap.add_argument("--taxa", default="british15+riparian")
+    ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     a = ap.parse_args()
-    spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)
-    spec = {k: v if isinstance(v, dict) else float(v) if "." in v else int(v) for k, v in spec.items()}
+    spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
+    if "extends" in spec:
+        spec = yaml.load((a.spec.parent / spec.pop("extends")).read_text(), Loader=yaml.BaseLoader) | spec
+    spec = {k: v if isinstance(v, (dict, list)) else float(v) if "." in v else int(v) for k, v in spec.items()}
     spec["matters"] = {k: float(v) for k, v in spec["matters"].items()}
     years = a.years or spec["years"]
     spec["last"] = min(spec["last"], years // 2)
@@ -184,9 +191,9 @@ def main():
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
         ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha)
-        ba = grow(ground, lib, years, rain)
+        ba = grow(ground, lib, years, rain, a.trees)
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
-        tables.append(outcomes(ba, ground, spec, cases, a.seeds, lib.names).assign(supply=supply))
+        tables.append(outcomes(ba, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
         np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stops=ground.stops, index=np.stack(ground.index), wet=ground.wet, place=ground.j,
                             habitat=ground.h, area=ground.e.places.area, taxa=lib.names)
         worst = float(np.abs(ground.e.residual()).max())
@@ -194,7 +201,7 @@ def main():
               f"{times[supply]['water_s']:.0f} s; water unaccounted for {worst:.1e} mm", flush=True)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "seconds": times, "wold": sha(HERE),
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "seconds": times, "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 
 
