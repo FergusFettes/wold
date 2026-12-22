@@ -138,7 +138,9 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points)
     if spec.get("areas"):  # habitat areas from another cut of the same places
-        places.area = read([Path(spec["areas"]) / p[0] for p in points], points)[0].area
+        other = read([Path(spec["areas"]) / p[0] for p in points], points)[0]
+        places.height = np.where(places.area > 0, places.height, other.height)  # a class the store lacks has no height of its own
+        places.area = other.area
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     raw = Raw.default()
     series = [terraclimate(raw, *to.transform(x, y)) for _, x, y in points]

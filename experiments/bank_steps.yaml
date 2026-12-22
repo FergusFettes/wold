@@ -56,5 +56,5 @@ around:                # the ranges of the sources, one at a time from +1+2+3
   threshold on both: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 0}, floodplain: {flood_days: 0}}
 runs:                  # patches are 30 m x 30 m stands of each habitat, per seed; five seeds
   bank: {places: [dry_riverbank, pinewood_glen, upland], habitats: [riverbank], patches: 20, min_area: 0.0}
-  newark_old_areas: {places: [dry_riverbank], patches: 4, areas: out/e1, leave_out: [heights only, active bend, scour low, scour high, flood none or threshold at 2 and 12, threshold at 40, flood 12]}
+  newark_old_areas: {places: [dry_riverbank], patches: 4, areas: out/e1-water, leave_out: [heights only, active bend, scour low, scour high, flood none or threshold at 2 and 12, threshold at 40, flood 12]}
   cells: {places: [dry_riverbank, coast, sandy_heath, fen], patches: 4, leave_out: [heights only, active bend, scour low, scour high, flood none or threshold at 2 and 12, threshold at 40, flood 12]}
