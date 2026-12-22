@@ -265,7 +265,7 @@ $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, tabl
 
 **The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`).
 
-**A limit can be switched on** (level `limited`), and new runs with trees use it. The drought losses in section 10 do not: they had the stream without limit. The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
+**A limit can be switched on** (level `limited`), and the runs with trees use it. The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
 
 | Place | No limit | Limited | Years too dry for alder | Lent, mm a year |
 |---|---:|---:|---:|---:|
@@ -383,43 +383,49 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 **The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
 
-**Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere (`GAP 15`), and the effect of bank height, scour and flood days on trees.
+**Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).
 
 ## 10. What moves the result
 
-**Do dry years change the forest?** Twelve places, individual trees, 800 years, five seeds, real year-to-year weather against the average year. Soil storage is from measurements. Ranges span three soil levels and two seed supplies (`experiments/storage.py`).
+**Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
 
-| Place | Loss of basal area | Water table |
+| Place | Plentiful | Scarce | Soil storage; weald |
+|---|---:|---:|---|
+| Knepp (clay) | +2 ± 4 % | -8 ± 9 % | measured; candidate-2 |
+| Bradfield (dry east) | +2 ± 3 % | -8 ± 8 % | measured; candidate-2 |
+| Martin Down (chalk) | -5 ± 1 % | -2 ± 12 % | measured; candidate-2 |
+| Thursley | 0 ± 2 % | -4 ± 7 % | measured; candidate-2 |
+| Newark | -11 ± 2 % | -6 ± 1 % | assumed; candidate-1 |
+| Carrifran | -5 ± 2 % | -6 ± 9 % | assumed; candidate-1 |
+| Glen Affric | -2 ± 6 % | -4 ± 6 % | assumed; candidate-1 |
+| Ennerdale | 0 ± 3 % | +3 ± 3 % | assumed; candidate-1 |
+
+The first four use two soil layers and a water table (`experiments/storage.py`). The others average over the other switches (`experiments/switches.py`).
+
+**Dry years change which trees grow more than how much wood stands.** On dry ground drought stops the growth of oak and ash in a sixth to a quarter of years. The trees left standing make most of the wood up. On clay lime gains 14 to 15 points of share under both seed supplies; oak loses 10 with plentiful seed and elm 11 with scarce. Two limits:
+
+- *Trees.* These figures depend on weald's rules for growth and thinning more than on wold's water. With an earlier weald, whose trees stopped at a size set by a height curve, the same weather cost 7 to 39 % of the basal area at the first six places.
+- *Low ground.* Flood harm holds down the forest at Newark, and its size has no source.
+
+**Water choices move basal area only on low ground** (`experiments/switches.py`):
+
+| Choice | Newark | Six other places |
 |---|---|---|
-| Carrifran | 19 to 39 % | off |
-| Bradfield (dry east) | 17 to 26 % | off |
-| Knepp (clay) | 12 to 23 % | on |
-| Martin Down (chalk) | 24 to 30 % with chalk below the topsoil, 7 to 17 % with silt loam | off |
-| Thursley | 8 to 11 % | on |
-| Holkham (coast) | 7 to 9 % | on |
-| Ingleborough | 5 to 19 % | off |
-| Ennerdale; Moor House | no clear loss | off |
+| Water table on or off | +27 % / +22 % | 6 % or less |
+| Crown cover fed back | +17 % / +10 % | 6 % or less |
+| Two layers or one | +3 % / +2 % | 2 % or less |
+| Monthly or finer steps | 1 % or less | 2 % or less |
 
-Dry years cost forest in the dry lowlands and on thin soils. The sizes are uncertain, for four reasons:
+**Floods decide what grows by the river** (`experiments/bank_steps.py`; yearly weather, seed plentiful and scarce, m² a hectare). Harm to trees by the day is weald's rule, and has no source.
 
-- *The growth rule.* In weald, 76 to 81 % of the basal area of closed forest is trees stuck at the largest diameter its growth rule allows (weald's native pinewoods report, section 4). Every basal-area figure in this section depends on that rule.
-- *Deaths of slow-growing trees.* These runs use a hazard of 0.368 a year. The weald paper uses 0.459, which reads ForClim's 0.368 as a yearly probability (Bugmann 1996, p. 2059).
-- *The stream.* It lent water without limit in these runs (section 7.6). That holds down Holkham's 7 to 9 %, and it is why Wicken showed no loss. With the limit, years too dry for alder rise from 22 to 47 % at Holkham and from 0 to 59 % at Wicken.
-- *Height over the water.* These runs count heights from the ground of the stream's pixel, not from its water. They also use a bank scour of 0.03 a year and 40 bank flood days. For low ground at Knepp, Thursley and Holkham, the heights of section 7.3 leave the share of years too dry for oak and ash unchanged (`experiments/bank_checks.py`).
+| Riverbank | Newark | Glen Affric | Carrifran |
+|---|---:|---:|---:|
+| 40 flood days, scour 0.003 a year | 3.6 / 4.8 | 1.5 / 2.9 | 2.3 / 3.5 |
+| 12 flood days | 12.3 / 14.0 | 7.8 / 10.3 | 9.2 / 10.0 |
+| 2 flood days | 29.7 / 31.6 | 22.4 / 26.1 | 26.6 / 28.8 |
+| no flood harm | 37.0 / 38.1 | 36.4 / 44.2 | 37.3 / 42.7 |
 
-Three places are left out. At Newark, the floodplain stands 3.1 m over the water in these runs and 4.1 m by section 7.3, which raises the years too dry for alder from 8 to 25 %. At Glen Affric the sign depends on the seed supply. Wicken is not a fen in the model.
-
-**Dry years do not clearly change the leading species.** No change appears both when weald groups trees in height bins and when it follows individual trees (`experiments/switches.py`).
-
-**Which choices move basal area most** (`experiments/switches.py`, `experiments/storage.py`):
-
-| Choice | Effect |
-|---|---|
-| Water table on or off | cuts the drought loss to between a half and a quarter on wet ground |
-| Water a soil holds, 150 to 300 mm a metre | moves the loss at Carrifran from 47 to 25 %, and on clay from 25 to 11 %, with one monthly store and scarce seed |
-| Two layers or one | up to 19 %, in dry places |
-| Monthly or finer steps | up to 15 %, at worst |
-| Crown cover fed back | up to 43 % on wet ground if gaps are bare, almost nothing if they are grassy |
+Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a year.
 
 ## 11. Limits
 
