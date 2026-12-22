@@ -2,7 +2,7 @@
 
 uv run python experiments/fens.py <store of the fen cell>     (WOLD_RAW_PATH set)
 
-Wicken's cell stands in for Chippenham Fen, 10 km away on the same peat: its ground and average climate, with the year-to-year weather of Chippenham's own place.
+Wicken's cell stands in for Chippenham Fen, 10 km away, in its ground and its weather, 1950 on.
 Nothing measured at Wicken is used. Depths are month ends, m below ground; summer is June to August, winter December to February."""
 
 import sys
@@ -37,9 +37,9 @@ def depths(p, f, record, supply, cover):
 
 
 def main():
-    at = SPEC["building"]["chippenham"]
-    p, f = read([Path(sys.argv[1])], [("fen", 555500, 270500)])
-    record = Record.of([terraclimate(Raw.default(download=False), *Transformer.from_crs(27700, 4326, always_xy=True).transform(at["x"], at["y"]))])
+    at, cell = SPEC["building"]["chippenham"], (555500, 270500)
+    p, f = read([Path(sys.argv[1])], [("fen", *cell)])
+    record = Record.of([terraclimate(Raw.default(download=False), *Transformer.from_crs(27700, 4326, always_xy=True).transform(*cell))])
     print(f"published: winter {at['winter_m']}, summer mean {at['summer_mean_m']}, falls to {at['falls_to_m']}\n")
     print("cover   supply, mm a month   winter   summer mean   lowest in a year: median, range")
     for cover in ("grass", "forest"):

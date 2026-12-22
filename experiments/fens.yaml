@@ -12,3 +12,18 @@ pass:
   form: at Chippenham, under grass or forest, the measured winter level and summer mean both lie inside what supplies of 0 to 40 mm a month give, to 0.10 m
 wrong, and to be explained first: water unaccounted for above 1e-6 mm; a table that never refills in winter
 supplies_mm_a_month: [0, 5, 10, 20, 40]
+found:  # fens.py, forest; grass is within 0.03 m of it at every supply but none. m below ground: winter, summer mean, median lowest of a year
+  0: [1.50, 1.50, 1.50]
+  5: [1.18, 1.19, 1.50]
+  10: [0.63, 0.70, 0.82]
+  20: [0.13, 0.30, 0.41]
+  40: [0.00, 0.14, 0.18]
+  form: passes. Chippenham's 0.05 and 0.43 lie between the supplies of 10 and 40
+  supply 0: wrong. Rain (557 mm) falls short of evaporation demand (649 mm), so no water is left to refill the ground, even in winter
+trees:  # Wicken's cell, 800 years, 5 seeds of 4 stands, yearly weather, table limited, flood days 2, weald-candidate-2. Written before the runs
+  expected:
+    - no fen (as before): 25 to 35 m2/ha, few alder or willow
+    - supply 10: the water is too deep to matter, 0.7 m in summer. Oak, lime or pine still lead
+    - supply 20: alder and willows gain; oak and lime fall below half
+    - supply 40: alder and white willow lead; oak, beech and lime under 10 % together; 15 to 30 m2/ha
+  pass: at 20 and 40, alder and willows hold more than half of the basal area, and oak, beech and lime under 10 %

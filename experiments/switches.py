@@ -142,11 +142,14 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
           "pigott": {"climate": "yearly", "seed_warmth": "pigott"}}
 
 
-def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False):
+def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, fen_supply: float | None = None, flood_days: float | None = None):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points)
+    if flood_days is not None:
+        fields["classes"] = [c | {"flood_days": flood_days} if c["name"] in ("riverbank", "floodplain") else c for c in fields["classes"]]
+    fen = {} if fen_supply is None else {"fen": fen_supply >= 0, "fen_supply_mm": max(fen_supply, 0.0)}
     if spec.get("areas"):  # habitat areas from another cut of the same places
         other = read([Path(spec["areas"]) / p[0] for p in points], points)[0]
         places.height = np.where(places.area > 0, places.height, other.height)  # a class the store lacks has no height of its own
@@ -169,7 +172,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
         flows, bare = np.stack(flows, 1), Engine(places, ["off"], ["off"], ["off"])
         share = {k: near(bare, distances, land, REACH[k])[0] for k in limited}
         places.near = np.stack([share.get(t, np.ones(len(points))) for t in tables])
-    engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs])
+    engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs], **fen)
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
                       np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows), cases
@@ -283,6 +286,8 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--years", type=int)
     ap.add_argument("--taxa", default="british15+riparian")
+    ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month; negative for no fen: its peat drains to the stream")
+    ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
     a = ap.parse_args()
@@ -299,7 +304,7 @@ def main():
     tables, times = [], {}
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average")
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", a.fen_supply, a.flood_days)
         ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
         tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
@@ -311,7 +316,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

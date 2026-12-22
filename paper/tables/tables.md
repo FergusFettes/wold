@@ -1,6 +1,7 @@
 | table | what | status | source | value |
 |---|---|---|---|---|
 | habitat.CLASSES | wetness, flood days, soil depth and scour by class | prior | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand | in the code |
+| engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | in the code |
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | 30.5 |
 | engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29 | in the code |
 | engine.params.COVER_TEXTURE | texture of each cover | prior |  | in the code |

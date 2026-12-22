@@ -245,6 +245,13 @@ rules:
     cite: ''
     read: none
     how: the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity
+  fen:
+    code: [engine.core.Engine._fenny]
+    equation: 'low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room'
+    status: prior
+    cite: 'Environment Agency 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61'
+    read: secondhand
+    how: the default, under any cover, where a water table is on. Water over the surface runs off
   rise from the water table:
     code: [engine.water.rise_max, engine.core._month]
     equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
@@ -407,6 +414,7 @@ implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
+  engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}

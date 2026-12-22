@@ -257,7 +257,7 @@ def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carrie
     w = weather([-1])
 
     def after(places, table="limited", flow=np.inf, **how):
-        e = Engine(places, ["detailed"], [table], ["on"], **how)
+        e = Engine(places, ["detailed"], [table], ["off"], **how)
         for y in range(5):
             out = e.year(w.year(y) | {"flow": np.full((1, 3, 12), flow)})
         assert np.abs(e.residual()).max() < 1e-8
@@ -266,8 +266,8 @@ def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carrie
     (e, fed), (_, dry) = after(p, fen_supply_mm=20.0), after(plain)
     assert np.argwhere(e.fenny).tolist() == [[0, 2]]
     assert fed[0, 2] > dry[0, 2] and np.array_equal(fed[1:], dry[1:])
-    held = [after(p, fen_supply_mm=mm, flow=flow)[0].state["held"][0, 0, 2] for mm, flow in ((20.0, np.inf), (0.0, np.inf), (20.0, 0.0))]
-    assert held[0] > held[1] == held[2]
+    wet = [after(p, fen_supply_mm=mm, flow=flow)[1][0, 2] for mm, flow in ((20.0, np.inf), (0.0, np.inf), (20.0, 0.0))]
+    assert wet[0] > wet[1] == wet[2]
     for how in ({"fen": False}, {"table": "off"}):
         assert not after(p, **how)[0].fenny.any()
         assert np.array_equal(after(p, **how)[1], after(plain, **{k: v for k, v in how.items() if k != "fen"})[1])
