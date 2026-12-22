@@ -1,0 +1,7 @@
+# fen_wet.yaml's fen with its supply given in full, whatever the local stream carries, as in fens.py. Written before the runs.
+# Mean depth June to August 0.24 m at 20 mm a month and 0.12 m at 40; with the stream's limit it is 0.65 and 0.35 m, for the stream carries about 9 mm a month in summer
+# Expected, water within 0.3 m counted as wet, adults on
+#   20 mm: alder over half of the wood with british15, beech and oak under 5 % each
+#   40 mm: wet all six months nearly every year, so no british15 tree can enter: under 2 m2/ha. White willow over 80 % when added
+extends: switches.yaml
+factors: {weather: [simple], soil: [detailed], table: [river], canopy: [off]}

@@ -10,5 +10,12 @@
 #   Wicken, 40 mm: saturated all summer at every depth. No british15 tree enters, for alder's limit is under a full season. White willow alone with the riparian species
 #   Knepp: slopes unchanged. The floodplain, 13 % of the ground, loses beech and oak only if its water is that near; basal area of the place within 10 %
 #   Adults off gives nearly the same end state, for a cleared stand has to be entered anew
+# Found (fen_wet.py). The stream's limit binds: water lay 1.36, 0.65 and 0.35 m down in June to August at 10, 20 and 40 mm, not the 0.70, 0.30 and 0.14 above
+#   Wicken, 10 mm: right. Beech and lime lead at every depth; 35 to 43 m2/ha
+#   Wicken, 20 mm: alder leads at 0.5 only (44 %; 12 m2/ha)
+#   Wicken, 40 mm: alder leads at every depth with adults on: 61, 89 and 97 %, 11, 9 and 5 m2/ha. "Nothing enters" was wrong, for the summers were drier than expected
+#     White willow joins with 23, 31 and 59 %. Oak, beech and lime together: 15, 5 and under 1 %
+#   Adults off: wrong. Beech, lime and oak still lead except at 40 mm and 0.5 m: they enter in dry spells and then stay for centuries
+#   Knepp: no change, within 1 m2/ha
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
