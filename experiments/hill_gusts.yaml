@@ -10,3 +10,4 @@ expected:
   - slope and flat differ little between 300 and 500 m, where all five masts stand. Only low stations and summits can part them
 choose: the rule with the smallest root mean square of log(rule / measured) over the kept stations above 200 m on open ground. If two are within 0.02, keep the one with the smaller error at the building stations
 too few: under four such stations, no rule is chosen and the default stays, marked unsupported on hills
+found: one usable station above 200 m in the open (Cairn Gorm summit, 2.5 minutes of gusts in every 30). Under four, so no rule is chosen. The station stays unread
