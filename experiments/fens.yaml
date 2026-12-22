@@ -27,3 +27,11 @@ trees:  # Wicken's cell, 800 years, 5 seeds of 4 stands, yearly weather, table l
     - supply 20: alder and willows gain; oak and lime fall below half
     - supply 40: alder and white willow lead; oak, beech and lime under 10 % together; 15 to 30 m2/ha
   pass: at 20 and 40, alder and willows hold more than half of the basal area, and oak, beech and lime under 10 %
+  found:  # switches.py, share of basal area, plentiful / scarce seed. None of the runs with a supply had settled in every seed
+    no fen: 30 / 21 m2/ha. Alder and willows 0 / 0 %, oak, beech and lime 58 / 40 %
+    supply 10: 34 / 27 m2/ha. Alder and willows 2 / 1 %, oak, beech and lime 59 / 40 %
+    supply 20: 37 / 26 m2/ha. Alder 1 / 2 %; lime, beech and oak 55 / 39 %
+    supply 40: 35 / 26 m2/ha. Alder 1 / 3 %; lime, beech and oak 52 / 41 %
+    result: fails at 20 and 40. More water made more wood, by ending drought
+    why: weald's wetness slows growth and does nothing else. It kills no tree and stops no seedling; only flood days kill
+    every root in water all year (wetness set to 1, supply 40): 29 / 20 m2/ha. Alder and willows 12 / 11 %; lime, elm, pine and ash still lead. So no supply can make alder carr with this rule
