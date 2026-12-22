@@ -1,0 +1,3 @@
+# warmth.yaml's runs in the average year's weather, every year alike.
+extends: switches.yaml
+factors: {weather: [off], soil: [detailed], table: [limited], canopy: [off]}

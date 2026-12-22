@@ -1,4 +1,4 @@
-# weald's warmth rules on five hill places and two low ones, reset disturbance, no storms. weald-candidate-3, each with --limits yearly and average:
+# weald's warmth rules on five hill places and two low ones, reset disturbance, no storms. weald-candidate-3:
 #   A    forclim1994      ForClim 1994's degree days and limits (weald's default)
 #   B    forclim1994_sum  the same degree days, Huber 2019's limits
 #   old  forclim          plain degree days, Huber 2019's limits (candidate-2)
@@ -13,5 +13,12 @@
 #   - Ennerdale and Carrifran, A: lime loses at least half of its share; beech gains most
 #   - Knepp and Thursley: basal area within 5 %; lime loses 3 to 10 points
 #   - dry years: the change in basal area at each place moves by under 3 points between A and old
+#   The last is tested by warmth_steady.yaml, the same runs in average weather: --limits average changes only the temperatures that weald's limits see
+#
+# Found (warmth.py), plentiful / scarce seed
+#   - Glen Affric, A: no lime. Beech 49 / 27 %, then pine 21 / 24, oak 11, elm 6 / 12. B: lime 34 / 5 %
+#   - Ingleborough and Moor House, A: no lime, elm or oak. Beech leads with plentiful seed (57 %) over pine (34 to 36); pine with scarce seed (58 to 60). Birch only 1 to 3 %. 1.7 to 7 m2/ha more than the old rule
+#   - Ennerdale and Carrifran, A: lime 36 to 7 % and 44 to 1 %, plentiful. Beech gains most
+#   - Knepp: lime 44 to 32 %, 12 points, more than expected. Thursley: 29 to 20 %. Basal area within 3 % at both
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
