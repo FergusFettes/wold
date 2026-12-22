@@ -6,7 +6,7 @@ set -euo pipefail
 out=$1 weald=$2
 some=clay,sandy_heath,wet_west,dry_riverbank,pinewood_glen,upland,chalk
 run() { nice -n 10 uv run --with-editable "$weald" python experiments/switches.py "$@" --stores out/e1-river; }
-export NUMBA_NUM_THREADS=${NUMBA_NUM_THREADS:-6}
+export NUMBA_NUM_THREADS=${NUMBA_NUM_THREADS:-6}  # and NPROC to cap the trees' threads
 run "$out/individuals" --trees individuals --places "$some"
 run "$out/limits" --trees individuals --places clay,upland,pinewood_glen --spec experiments/limits.yaml
 run "$out/bins"

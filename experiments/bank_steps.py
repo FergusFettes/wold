@@ -72,7 +72,8 @@ def main():
 
 
 def report(d: pd.DataFrame, cases: list[str]):
-    d = d.assign(ba=d["ba"] * d["area"] / d.drop_duplicates("habitat")["area"].sum())
+    ground = d.drop_duplicates(["case", "habitat"]).groupby("case")["area"].sum()  # stores differ in their areas
+    d = d.assign(ba=d["ba"] * d["area"] / d["case"].map(ground))
     v = d.pivot_table(index=["case", "weather", "seed"], columns="taxon", values="ba", aggfunc="sum")
     total = v.sum(axis=1).unstack("weather")
     loss = total["yearly"] - total["average"]

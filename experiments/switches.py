@@ -12,7 +12,7 @@ import itertools
 import json
 import subprocess
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -265,7 +265,7 @@ def costs(ground: WoldGround, spec: dict, years: int = 20) -> dict[str, float]:
     n = len(climate[0]["tas"])
     for name, level in [("down", {}), ("soil: fine", {"soil": "fine"}), ("soil: detailed", {"soil": "detailed"}), ("table: river", {"table": "river"}),
                         ("canopy: on", {"canopy": "on"})]:
-        e = Engine(ground.e.places, *([v] * n for v in (down | level).values()))
+        e = Engine(replace(ground.e.places, near=None), *([v] * n for v in (down | level).values()))
         e.year(climate[0])
         t0 = time.perf_counter()
         for c in climate:
