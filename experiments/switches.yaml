@@ -1,4 +1,10 @@
 # The experiment, and what counts as mattering. Fixed on 2026-12-22, before the full run, after a small one to check the machinery.
+# Rerun on weald-candidate-1 (71c3966), with the low ground's new heights. Expected, written before any run on it longer than 60 years:
+#   - yearly weather lowers basal area by 10 % or more at clay, dry_east, chalk, dry_riverbank and upland; not at wet_west or pennine_moor
+#   - the water table matters at fen, coast, dry_riverbank and sandy_heath, and nowhere else
+#   - no change of leader from yearly weather appears in both bins and individuals
+#   - canopy feedback matters at fewer places than before, since darker crowns leave less bare ground
+# Wrong, and to be explained first: water unaccounted for above 1e-6 mm; bins and individuals of one setup over 5 m2/ha apart on average.
 factors:  # name: [lower level, upper level]
   weather: [off, simple]
   soil: [simple, fine, detailed]  # fine: the simple store without ForClim's monthly step

@@ -9,8 +9,16 @@
 # Known already, from the engine alone (bank_checks.py): at the twelve places the share of years too dry for oak and ash does not
 # change on any low ground, and the fen's roots reach no water before or after.
 #
-# Which weald: one version for every step, old included: the newest once its growth rule is settled. The earlier drought runs are
-# repeated on the same version, and their old results are not compared with these. The expected sizes below were written for 1181d94.
+# Which weald: tag weald-candidate-1 (71c3966) for every step, old included. The earlier drought runs are repeated on it, and their old
+# results are not compared with these. The expected sizes below were written for 1181d94; what the new version changes is next.
+#
+# Expected on weald-candidate-1, written before any run on it longer than 60 years. It has diameter growth and darker, self-thinning
+# crowns, so forests are lighter in basal area and slower to fill.
+#   - The directions below stand, with one change: the trials showed flood days moving the bank more than scour, so +1+2+3 is expected to
+#     raise bank basal area by more than +1+2 does.
+#   - Scour's gain is larger than it was with height growth, since a cleared stand takes longer to regain its basal area: +1+2 above 30 %.
+#   - Dry-year loss, as a share, is no smaller than before: diameter growth has no height cap to catch up to.
+#   - `old does not repeat E1` below is a check of 1181d94 only and does not apply here.
 #
 # Expected
 #   +1      Bank basal area moves by under 10 % at all three places; the bank's dry-year loss shrinks or stays. Whole cells: loss
