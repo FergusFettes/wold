@@ -1,0 +1,17 @@
+# weald's warmth rules on five hill places and two low ones, reset disturbance, no storms. weald-candidate-3, each with --limits yearly and average:
+#   A    forclim1994      ForClim 1994's degree days and limits (weald's default)
+#   B    forclim1994_sum  the same degree days, Huber 2019's limits
+#   old  forclim          plain degree days, Huber 2019's limits (candidate-2)
+#
+# Known before any tree was grown. Degree days in the average year, old rule and new, and what A shuts out:
+#   Glen Affric 895 / 1230: lime (needs 1339). Ingleborough 695 / 1008 and Moor House 686 / 990: oak, elm, lime, yew, white willow. Elsewhere nothing
+#   B shuts out only oak and yew, on the two Pennine places
+#
+# Expected, plentiful seed
+#   - Glen Affric, A: lime under 2 %, let in by odd warm years. Beech or elm leads. B: lime over 10 %
+#   - Ingleborough and Moor House, A: no lime, elm or oak over 1 %. Beech leads, with pine and birch. More wood than the old rule, which shut nearly all out
+#   - Ennerdale and Carrifran, A: lime loses at least half of its share; beech gains most
+#   - Knepp and Thursley: basal area within 5 %; lime loses 3 to 10 points
+#   - dry years: the change in basal area at each place moves by under 3 points between A and old
+extends: switches.yaml
+factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
