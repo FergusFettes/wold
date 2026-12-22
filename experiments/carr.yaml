@@ -9,3 +9,13 @@ known already:
   - alder woods stand there, so a bare 40 mm run fails if their summers are as wet as its own. Their summer water was not measured
   - the climate is Wicken's, not Sweden's, and wold's ground is flat, where real carr has mounds
 expected: measured well above both, over 15 m2/ha, so the model fails
+measured:  # m2/ha
+  south Sweden, flat ground, 38 plots: {total: 48.0, alder: 41.2, spruce: 3.2, birch: 2.8, ash: 0.3}
+  Walenbos, 2001, two transects: {total: [33.8, 29.1], alder share: [0.29, 0.38]}  # one with 41 % planted poplar
+  Ireland, alder wet woodland, trees over 7 cm: {total: 38.9}  # partly on mineral soil
+result: fails, by ten times or more. Alder leads as it should (86 % measured), but the wood is far too thin at both supplies, as expected
+notes:
+  - all three sources lie between 29 and 48, so this is not one odd site
+  - alder must stand, unharmed, where the rule kills it. Its limit, the ramp, and flat ground are all suspect; this test cannot tell them apart
+  - mounds under alder at Petushikha, Russia, stand 0.20 to 0.35 m above the flat and cover 35 % of it (Forests 12, 496, p. 4). wold has none
+  - no second try on these stands
