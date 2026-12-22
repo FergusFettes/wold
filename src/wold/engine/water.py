@@ -1,0 +1,88 @@
+"""Water equations for one habitat, one step, as scalars. Depths are mm over the habitat, dt is in months.
+
+A soil step takes the month's rain, potential evaporation and temperature and returns the new stores,
+and what was intercepted, drawn by plants, wanted by plants, risen from the water table and drained.
+"""
+
+import math
+
+import numba as nb
+
+from .params import DAYS, VALUE
+
+CW, T_SNOW, T_RAIN, MELT = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t", "melt_mm_dd"))
+GROW_T, EASY = VALUE["grow_t"], VALUE["easy_share"]
+
+
+@nb.njit(cache=True)
+def rise_max(depth, ks, bubbling, lam):
+    """Fastest steady rise (mm a day) from a water table `depth` m below the roots into dry soil, for
+    K = Ks / (1 + (h / hb)^n), n = 2 + 3 lam: the solution of Gardner 1958, at most Ks."""
+    if depth <= 0:
+        return math.inf
+    n = 2 + 3 * lam
+    a = math.pi / n
+    return min(ks, ks * (a / math.sin(a) * bubbling / depth) ** n)
+
+
+@nb.njit(cache=True)
+def _snow(snow, p, t, dt, melt_below):
+    fall = p * min(max((T_RAIN - t) / (T_RAIN - T_SNOW), 0.0), 1.0)
+    melt = min(max(MELT * (t - T_SNOW) * DAYS * dt, 0.0), snow) if t < melt_below else snow
+    return snow + fall - melt, p - fall + melt
+
+
+@nb.njit(cache=True)
+def simple(w, snow, p, pet, t, catch, demand, cap, reach, dt):
+    """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
+    demand the store does not."""
+    pi = catch * p
+    d = demand * max(pet - pi, 0.0)
+    e = min(CW * dt * w / max(cap, 1e-9), d)
+    snow, wet = _snow(snow, p - pi, t, dt, GROW_T)
+    w1 = w + wet - e
+    drain = max(w1 - cap, 0.0)
+    w1 = min(w1, cap)
+    if w1 < 0:
+        e, w1 = e + w1, 0.0
+    rise = min(reach, d - e)
+    return w1, 0.0, snow, pi, e + rise, d, rise, drain
+
+
+@nb.njit(cache=True)
+def _layer(w, cap, d):
+    """What is left after drawing d, or less once the layer is under (1 - EASY) of its capacity. Implicit,
+    so any step is stable."""
+    dry = (1 - EASY) * cap
+    return w - d if w - d >= dry else w * dry / (dry + d)
+
+
+@nb.njit(cache=True)
+def detailed(w, sub, snow, p, pet, t, catch, demand, cap, cap_top, top_roots, reach, dt):
+    """Two layers. Roots draw first on the top one by their share there, then on the one below."""
+    pi = catch * p
+    d = demand * max(pet - pi, 0.0)
+    cap_sub = cap - cap_top
+    snow, wet = _snow(snow, p - pi, t, dt, GROW_T)
+    w = w + wet
+    spill = max(w - cap_top, 0.0)
+    w -= spill
+    sub += spill
+    drain = max(sub - cap_sub, 0.0)
+    sub -= drain
+    w1 = _layer(w, cap_top, d * top_roots)
+    e = w - w1
+    s1 = _layer(sub, cap_sub, d - e)
+    e += sub - s1
+    rise = min(reach, max(d - e, 0.0))
+    return w1, s1, snow, pi, e + rise, d, rise, drain
+
+
+@nb.njit(cache=True)
+def table(store, gain, top, days, recession):
+    """The store above stream level (mm over the cell; below zero the stream feeds the ground), drained
+    in proportion to itself, exactly for a steady gain. Returns it and what reached the stream."""
+    k = math.exp(-days / recession)
+    s = store * k + gain * recession / days * (1 - k)
+    s = min(s, top)
+    return s, store + gain - s

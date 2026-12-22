@@ -1,0 +1,43 @@
+"""Places for the engine: single cells of tile stores."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+import wold
+
+from .core import Places
+from .params import COVER_TEXTURE, RIVER_LAID, ROCK_TEXTURE
+
+
+def texture(rock: str, cover: str, habitat: str) -> str:
+    if habitat in ("riverbank", "floodplain"):
+        return RIVER_LAID
+    return COVER_TEXTURE.get(cover) or ROCK_TEXTURE[rock]
+
+
+def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open") -> tuple[Places, dict]:
+    """The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
+    has no soil and is left out of the areas."""
+    rows, out = [], []
+    for root, (name, x, y) in zip(stores, points, strict=True):
+        m = wold.manifest(root, profile)
+        res = m["res"]
+        x0, y0 = math.floor(x / res) * res, math.floor(y / res) * res
+        f = {k: v[0, 0] for k, v in wold.fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
+        if "height_over_stream[class]" not in f:
+            raise ValueError(f"{root}: no height_over_stream[class]; cut the store again")
+        classes = m["classes"]
+        area = np.where([c["treeless"] for c in classes], 0.0, f["site_fraction[class]"])
+        if not area.sum() > 0:
+            raise ValueError(f"{name}: no land in the cell")
+        rock, cover = (m["fields"][k]["enum"][int(np.nan_to_num(f[k]))] for k in ("bedrock_class", "superficial_class"))
+        rows.append((area / area.sum(), f["soil_depth[class]"], f["height_over_stream[class]"], [c["wetness"] for c in classes],
+                     [texture(rock, cover, c["name"]) for c in classes]))
+        out.append(f | {"rock": rock, "cover": cover})
+    area, depth, height, wet, tex = (np.stack(v) for v in zip(*rows, strict=True))
+    fields = {k: np.stack([np.asarray(f[k]) for f in out]) for k in out[0] if all(k in f for f in out)}
+    return Places([p[0] for p in points], [c["name"] for c in classes], area.astype(float), depth.astype(float),
+                  height.astype(float), wet.astype(float), tex), fields | {"classes": classes}

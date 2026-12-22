@@ -10,6 +10,7 @@ import pytest
 from conftest import BOX
 
 import wold
+from wold.engine.params import VALUE
 
 contract = pytest.importorskip("weald.ground.contract")
 from weald.ground import synthetic  # noqa: E402
@@ -34,10 +35,11 @@ class TileGround:
     def forcing(self, years):
         f, n = self.f, len(self.classes)
         pet = f["pet"]
-        d = synthetic.drivers_from_monthly(f["tas"], f["pr"], pet, synthetic.AWC_PER_M * f["soil_depth"])
+        d = synthetic.drivers_from_monthly(f["tas"], f["pr"], pet, VALUE["awc_mm_m"] * f["soil_depth"])
         top, sub = water.two_layer(f["pr"][..., None, :], pet[..., None, :], f["soil_depth[class]"])
         bundle = {k: np.broadcast_to([getattr(c, k) for c in self.classes], (*self.grid.shape, n)) for k in ("flood_days", "scour")}
         d |= bundle | {"tas": f["tas"], "pr": f["pr"], "pet": pet, "swc_top": top, "swc_sub": sub,
+                       "aet_pet_tm": np.ones(f["site_fraction[class]"].shape),
                        "site_fraction": f["site_fraction[class]"], "soil_depth": f["soil_depth[class]"],
                        "base_status": f["base_status[class]"]}
         return {k: np.stack([np.asarray(v)] * len(years)) for k, v in d.items()}
