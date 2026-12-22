@@ -22,3 +22,9 @@
 #   - Knepp: lime 44 to 32 %, 12 points, more than expected. Thursley: 29 to 20 %. Basal area within 3 % at both
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
+
+# Without beech, set A. Written before any was run. Every species is given seed everywhere, so these ask what the climate allows, not what arrived
+#   no-beech            pine leads the two Pennine places (over 60 %), birch still under 5 %. Affric: pine or elm leads. Carrifran and Ennerdale: elm leads. No lime anywhere it was absent. Basal area within 15 %
+#   no-beech-no-pine    the Pennines: birch gains but does not pass half; ash and rowan share the rest
+#   no-beech-reset60    stands cleared every 60 years on average, not 300: birch over 10 % on the Pennines, pine still first
+#   Why birch is expected to stay low: it needs the most light of all (dies below 0.40 of full light; pine 0.35) and grows to 25 m under pine's 30, so pine overtops it from the first cohort

@@ -285,6 +285,8 @@ def main():
     ap.add_argument("--taxa", default="british15+riparian")
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
+    ap.add_argument("--without", type=lambda s: s.split(","), default=[], help="taxa left out of the library")
+    ap.add_argument("--reset-years", type=float, help="mean years between clearings of a stand, in place of weald's own")
     ap.add_argument("--gdd-scale", help="weald's rule for warmth, in place of its default")
     a = ap.parse_args()
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
@@ -296,12 +298,15 @@ def main():
     spec["last"] = min(spec["last"], years // 2)
     a.out.mkdir(parents=True, exist_ok=True)
     lib = load(a.taxa)
+    if set(a.without) - set(lib.names):
+        ap.error(f"--without: not in {a.taxa}: {sorted(set(a.without) - set(lib.names))}")
+    lib = lib.subset([n for n in lib.names if n not in a.without])
     alpha = 1 - np.asarray(lib.arrays(["kdrtol"])["kdrtol"])
     tables, times = [], {}
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
         ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average")
-        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], **({} if a.gdd_scale is None else {"gdd_scale": a.gdd_scale}), **LIMITS[a.limits])
+        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], **{k: v for k, v in {"gdd_scale": a.gdd_scale, "disturbance_interval": a.reset_years}.items() if v is not None}, **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
         tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
         np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
@@ -312,7 +317,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "gdd_scale": a.gdd_scale, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 
