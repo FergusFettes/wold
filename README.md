@@ -55,6 +55,9 @@ tile = wold.fetch((480000, 418000, 490000, 428000), profile="open", root="out/hu
 are checked on use. Downloads go to `data/raw/` and their checksums to `data/raw.lock.yaml`. HadUK-Grid, OS
 Terrain 50, OS VectorMap, BGS and HydroLAKES are read from local copies and never downloaded.
 
+**Licences.** The code is under [Apache 2.0](LICENSE). That does not cover the tiles: each store carries its own terms and
+credits in its `LICENCE.md`, which follow from the data it was cut from.
+
 **A profile limits the inputs; it is not the output licence.** `open` allows open, attribution and share-alike sources. `noncommercial` swaps share-alike for
 non-commercial. `everything` allows any one of them. No profile lets share-alike meet a non-commercial source, or
 two different share-alike licences meet, in one output. The output licence follows from the sources a cut really

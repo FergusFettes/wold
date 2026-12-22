@@ -3,6 +3,8 @@ name = "wold"
 version = "0.1.0"
 description = "Cuts licence-clean ground tiles and habitat classes for any bounding box"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "Fergus Fettes", email = "18656755+FergusFettes@users.noreply.github.com" }
 ]
