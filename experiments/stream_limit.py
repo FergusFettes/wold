@@ -42,7 +42,7 @@ def main():
     w = Weather(f["tas"], f["pr"], f["pet"], record, np.arange(years)[None], np.zeros(1, int), ["simple"])
 
     def engine(place, level, cover="forest"):
-        e = Engine(place, ["detailed"], [level], ["off"], cover=cover)
+        e = Engine(place, ["detailed"], [level], ["off"], cover=cover, bog=False)
         for j in range(J):
             top, sub = sourced(p, f, j)
             e.cap_top[j], e.cap[j] = top, top + sub

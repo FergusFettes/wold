@@ -38,5 +38,9 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
         out.append(f | {"rock": rock, "cover": cover})
     area, depth, height, wet, tex = (np.stack(v) for v in zip(*rows, strict=True))
     fields = {k: np.stack([np.asarray(f[k]) for f in out]) for k in out[0] if all(k in f for f in out)}
+    # A bog lives on rain alone, so it needs more rain than evaporation; other peat is fen. Prior.
+    bog = np.zeros(len(points), bool)
+    if "pr" in fields and "pet" in fields:
+        bog = (fields["cover"] == "peat") & (fields["pr"].sum(-1) > fields["pet"].sum(-1))
     return Places([p[0] for p in points], [c["name"] for c in classes], area.astype(float), depth.astype(float),
-                  height.astype(float), wet.astype(float), tex), fields | {"classes": classes}
+                  height.astype(float), wet.astype(float), tex, bog=bog), fields | {"classes": classes}

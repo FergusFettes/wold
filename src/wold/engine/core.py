@@ -19,7 +19,7 @@ multiply what goes into a process.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numba as nb
 import numpy as np
@@ -55,6 +55,8 @@ class Places:
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
     loose: np.ndarray | None = None  # (places, habitats), metres water in loose surface peat runs to a channel; 0 for no loose peat. Needs a floor
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
+    bog: np.ndarray | None = None  # (places,), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
+    to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
 
 
 @nb.njit(cache=True)
@@ -205,10 +207,11 @@ class Engine:
     cover: str = "forest"
     steps: dict = field(default_factory=lambda: dict(STEPS))
     top_m: float = VALUE["top_m"]  # the top of two layers
+    bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
 
     def __post_init__(self):
-        p = self.places
         self.runs = len(self.soil)
+        self.boggy, p = self._boggy()
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
         self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
@@ -216,10 +219,13 @@ class Engine:
         shape = (self.runs, *p.area.shape)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
         self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, self.top_m)
+        self.cap[self.boggy] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
+        self.cap_top[self.boggy] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
         beta = VALUE["root_beta"]
         self.top_roots = (1 - beta ** (100 * np.minimum(p.soil_depth, self.top_m))) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
         hyd = np.array([[TEXTURES[t] for t in row] for row in p.texture])
         self._hyd = hyd[..., [2, 0, 1]]
+        self._hyd[self.boggy, :, 0] = VALUE["bog_k"]
         self._yield = (hyd[..., 3] * p.area).sum(-1)
         self._top = 1000 * self._yield * (p.area * p.height).sum(-1)  # the whole place saturated
         two = self._two = self._soil == SOIL.index("detailed")
@@ -243,6 +249,25 @@ class Engine:
         self.books = np.zeros((*shape[:2], len(FLUXES)))
         self.start = self.stored()
         self.last = {}
+
+    def _boggy(self) -> tuple[np.ndarray, Places]:
+        """Which places are treated as open bog, and the places with what holds their water up. None under trees, without a
+        water table in every run, or where the caller describes a floor."""
+        p = self.places
+        none = np.zeros(len(p.names), bool)
+        treeless = self.cover == "grass" and all(c == "off" for c in self.canopy)
+        if not self.bog or p.bog is None or p.base is not None or not treeless or any(t == "off" for t in self.table):
+            return none, p
+        on = np.asarray(p.bog, bool)
+        if not on.any():
+            return none, p
+        far = np.full(len(on), np.nan) if p.to_channel is None else np.asarray(p.to_channel, float)
+        if not np.all(far[on] > 0):
+            raise ValueError("open bog needs `to_channel`, its mean distance to a channel; or pass bog=False")
+        far = np.where(on, far, 1.0)[:, None]
+        base = np.where(on[:, None] & (p.area > 0) & (np.array(p.habitats) != BANK), p.soil_depth, 0.0)
+        deep = 4 * VALUE["bog_yield"] * far**2 / (math.pi**2 * VALUE["bog_k"] / 1000 * np.where(p.soil_depth > 0, p.soil_depth, 1.0))
+        return on, replace(p, base=base, held_yield=np.full(p.area.shape, VALUE["bog_yield"]), seep_days=deep, loose=np.where(base > 0, far, 0.0), moss=base > 0)
 
     # ---- from outside ----------------------------------------------------------------------------
 

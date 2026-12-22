@@ -223,7 +223,7 @@ rules:
     status: prior
     cite: ''
     read: none
-    how: only where a place gives a depth for the floor; none does by default. What passes the ground surface runs off
+    how: only where a place gives a depth for the floor, or is open bog. What passes the ground surface runs off
   loose surface peat:
     code: [engine.core._full, engine.core._depth, engine.core._shed, engine.core._month, engine.core.Engine.water_depth]
     equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 X^2)'
@@ -238,6 +238,13 @@ rules:
     cite: Schouwenaars 1990
     read: secondhand
     how: only over a floor, and only where a place says its cover is moss. A single step, from a lysimeter test on Sphagnum papillosum
+  what counts as open bog:
+    code: [engine.site.read, engine.core.Engine._boggy]
+    equation: 'peat on the map, and rain > potential evaporation in the average year; no trees, and a water table in every run'
+    status: prior
+    cite: ''
+    read: none
+    how: the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity
   rise from the water table:
     code: [engine.water.rise_max, engine.core._month]
     equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
@@ -383,6 +390,9 @@ constants:
   bank_top_exponent: {status: measured, read: source}
   root_beta: {status: published, read: source}
   recession_days: {status: published, read: secondhand}
+  bog_held: {status: published, read: source}
+  bog_yield: {status: published, read: source}
+  bog_k: {status: adapted, read: source}
   loose_yield: {status: published, read: source}
   loose_m: {status: published, read: source}
   loose_flow: {status: adapted, read: source}

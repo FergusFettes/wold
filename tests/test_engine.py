@@ -228,6 +228,29 @@ def test_bog_moss_evaporates_less_over_a_deep_table():
         Engine(replace(PLACES, moss=on > 0), ["simple"], ["simple"], ["off"])
 
 
+def test_open_bog_holds_its_water_and_nothing_else_changes():
+    p = replace(PLACES, bog=np.array([False, True, False]), to_channel=np.array([np.nan, 300.0, np.nan]))
+    w = weather([-1])
+
+    def after(places, table="river", canopy="off", **how):
+        e = Engine(places, ["detailed"], [table], [canopy], **how)
+        for y in range(5):
+            out = e.year(w.year(y))
+        assert np.abs(e.residual()).max() < 1e-8
+        return e, out["wetness"][0]
+
+    (e, new), (_, old) = after(p, cover="grass"), after(PLACES, cover="grass")
+    assert e.boggy.tolist() == [False, True, False]
+    assert new[1, 2] > old[1, 2] and np.array_equal(new[[0, 2]], old[[0, 2]])
+    np.testing.assert_allclose(e.cap[1], 1000 * VALUE["bog_held"] * PLACES.soil_depth[1])
+    for how in ({"cover": "grass", "bog": False}, {"cover": "forest"}, {"cover": "grass", "canopy": "on"}, {"cover": "grass", "table": "off"}):
+        assert not after(p, **how)[0].boggy.any()
+        plain = {k: v for k, v in how.items() if k != "bog"}
+        assert np.array_equal(after(p, **how)[1], after(PLACES, **plain)[1])
+    with pytest.raises(ValueError, match="to_channel"):
+        Engine(replace(p, to_channel=None), ["detailed"], ["river"], ["off"], cover="grass")
+
+
 def test_a_river_that_rises_wets_its_bank():
     w, e = weather([-1] * 2), Engine(PLACES, ["simple"] * 2, ["river"] * 2, ["off"] * 2)
     stage = np.zeros((2, 3, 12))

@@ -24,6 +24,9 @@ P = {
     "loose_fade": (14.1, "the same: fall of that logarithm per m of depth to water, median"),
     "moss_dry_m": (0.15, "Schouwenaars 1990, in van der Schaaf 1999 section 2.4: depth to water beyond which Sphagnum evaporates less"),
     "moss_dry": (0.70, "the same: 20 to 40 % less; the middle"),
+    "bog_held": (0.33, "JP069 2025 table 14: water a humified peat holds for plants, share of its volume"),
+    "bog_yield": (0.17, "van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat"),
+    "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1, blanket peat at 0.5 m; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
     # canopies
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
 }
