@@ -80,8 +80,8 @@ def test_a_run_gives_the_same_bits_alone_and_in_any_batch():
 @pytest.mark.parametrize("level,deep,thin", [("simple", 0.06, 0.16), ("fine", 0.01, 0.01), ("detailed", 0.01, 0.01)])
 def test_halving_the_time_step(level, deep, thin):
     cases = [(level, t, "off") for t in TABLE]
-    a = run(cases, weather([0, 0]), 40)[1]["index"]
-    b = run(cases, weather([0, 0]), 40, steps=STEPS | {level: 2 * STEPS[level]})[1]["index"]
+    a = run(cases, weather([0] * len(cases)), 40)[1]["index"]
+    b = run(cases, weather([0] * len(cases)), 40, steps=STEPS | {level: 2 * STEPS[level]})[1]["index"]
     holds = VALUE["awc_mm_m"] * PLACES.soil_depth >= VALUE["supply_max_mm"]
     gap, land = np.abs(a - b), PLACES.area > 0
     assert gap[..., land & holds].max() < deep and gap[..., land & ~holds].max() < thin
@@ -146,6 +146,16 @@ def test_a_water_table_within_reach_meets_demand():
     assert fed[0, 1] > dry[0, 1] + 0.02 and fed[0, 1] > 0.99
     assert abs(fed[0, 2] - dry[0, 2]) < 1e-3  # the table is 14 m down
     assert out["wetness"][-1, 1, 2, 1] > out["wetness"][-1, 1, 0, 1] > out["wetness"][-1, 1, 0, 2]
+
+
+def test_the_river_holds_the_water_under_its_bank():
+    e, out = run([("simple", t, "off") for t in TABLE], weather([-1] * 3), 20)
+    bank, others, last = 1, 2, {k: v[-1] for k, v in out.items()}
+    assert np.all(last["index"][2][:, bank] > 0.99) and np.all(last["index"][0][[0, 2], bank] < 0.99)
+    np.testing.assert_allclose(last["wetness"][2][:, bank], VALUE["root_beta"] ** (100 * PLACES.height[:, bank]))
+    assert np.all(last["wetness"][1][1, bank] > last["wetness"][2][1, bank])  # rain lifts the shared level above the river
+    assert abs(last["index"][1][0, others] - last["index"][2][0, others]) < 0.01
+    assert np.abs(e.residual()).max() < 1e-8
 
 
 def test_grass_between_crowns_uses_the_water_bare_ground_leaves():

@@ -3,7 +3,8 @@
 Levels of each process, `off` being a stated stand-in:
   soil    off: a fixed index per habitat; simple: one store stepped by the month, as ForClim does; fine: the
           same store in short steps; detailed: two layers, in short steps
-  table   off: fixed wetness per habitat; simple: one level per place that feeds roots within reach
+  table   off: fixed wetness per habitat; simple: one level per place that feeds roots within reach; river: the
+          same, but water under the riverbank stands at the river's fixed level, drawn from and drained to the river
   canopy  off: the fixed canopy named by `cover`; on: crown cover as last given to `accept`, with bare ground
           between crowns; grass: the same with grass between them
 Weather comes in from outside (`weather.py`).
@@ -23,7 +24,8 @@ from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, TEXTURES, VALUE
 
 SOIL = ("off", "simple", "fine", "detailed")
-TABLE = ("off", "simple")
+TABLE = ("off", "simple", "river")
+BANK = "riverbank"
 FEEDBACK = {"off": None, "on": "bare", "grass": "grass"}  # what lies between crowns
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
@@ -45,7 +47,7 @@ class Places:
 
 
 @nb.njit(cache=True, parallel=True, nogil=True)
-def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
+def _month(soil, sub, snow, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
            steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux):
     R, L, H = soil.shape
     for r in nb.prange(R):
@@ -58,15 +60,17 @@ def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, t
                 caught[r, j, h] = 0.0
                 passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
             for _ in range(n):
-                gain = 0.0
+                gain, straight = 0.0, 0.0
                 for h in range(H):
                     a = area[j, h]
                     if a <= 0:
                         continue
                     p, e0 = pr[r, j] * dt, pet[r, j] * dt
                     reach, below = 0.0, 0.0
-                    if table_level[r] == 1:
-                        below = max(height[j, h] - table[r, j] / (1000 * sy[j]), 0.0)
+                    river = table_level[r] == 2 and by_river[h]
+                    if table_level[r] > 0:
+                        level = 0.0 if river else table[r, j] / (1000 * sy[j])
+                        below = max(height[j, h] - level, 0.0)
                         k, hb, lam = hyd[j, h]
                         reach = eq.rise_max(below - depth[j, h], k, hb, lam) * days * dt
                         wet[r, j, h] += beta ** (100 * below) * dt
@@ -90,15 +94,18 @@ def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, t
                     want[r, j, h] += d
                     risen[r, j, h] += rise
                     recharge[r, j, h] += drain
-                    gain += a * (drain - rise)
+                    if river:
+                        straight += a * (drain - rise)
+                    else:
+                        gain += a * (drain - rise)
                     flux[r, j, 0] += a * p
                     flux[r, j, 1] += a * pi
                     flux[r, j, 2] += a * e
-                if table_level[r] == 1:
+                if table_level[r] > 0:
                     table[r, j], out = eq.table(table[r, j], gain, top_table[j], days * dt, recession)
                 else:
                     out = gain
-                flux[r, j, 3] += out
+                flux[r, j, 3] += out + straight
 
 
 @dataclass
@@ -161,7 +168,7 @@ class Engine:
                     "subsoil": self.cap - self.cap_top, "snow": np.inf}[store]
             new = np.where(on & (self.places.area > 0), np.clip(new, 0.0, np.maximum(full, s)), s)
         else:
-            new = np.where((self._table == 1)[:, None], np.minimum(new, np.maximum(self._top, s)), s)
+            new = np.where((self._table > 0)[:, None], np.minimum(new, np.maximum(self._top, s)), s)
         moved = new - s
         self.state[store] = np.ascontiguousarray(new)
         self.books[..., FLUXES.index("edited")] += moved if store == "table" else (moved * self.places.area).sum(-1)
@@ -194,11 +201,11 @@ class Engine:
         tas, pr, pet = (np.ascontiguousarray(self._in(k, np.asarray(v, float))) for k, v in (("tas", tas), ("pr", pr), ("pet", pet)))
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
         index = self._in("index", np.broadcast_to([FIXED_INDEX[h] for h in p.habitats], shape))
-        _month(s["soil"], s["subsoil"], s["snow"], s["table"], p.area, p.height, self.cap, self.cap_top, p.soil_depth, self._hyd,
+        _month(s["soil"], s["subsoil"], s["snow"], s["table"], p.area, np.array([h == BANK for h in p.habitats]), p.height, self.cap, self.cap_top, p.soil_depth, self._hyd,
                self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
                demand, self.top_roots, VALUE["root_beta"], VALUE["recession_days"], DAYS, *f.values(), flux)
         self.books[..., :4] += flux
-        f["wet"] = np.where((self._table == 1)[:, None, None], f["wet"], p.wetness)
+        f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
         return f
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
@@ -217,7 +224,7 @@ class Engine:
         fixed = np.broadcast_to([FIXED_INDEX[h] for h in self.places.habitats], shape)
         index = np.where(d > 0, np.minimum(e / np.maximum(d, 1e-9), 1.0), 1.0)
         index = np.where((self._soil == 0)[:, None, None], self._in("index", fixed), index)
-        wet = np.where((self._table == 1)[:, None, None], w / np.maximum(n, 1), self.places.wetness)
+        wet = np.where((self._table > 0)[:, None, None], w / np.maximum(n, 1), self.places.wetness)
         out = {"index": index, "wetness": np.clip(self._in("wetness", wet), 0.0, 1.0)}
         if keep:
             out["months"] = {k: np.stack([f[k] for f in months], -1) for k in months[0]}

@@ -26,7 +26,7 @@ from .grid import Grid
 
 GROUP_PX = 4096  # basins draining out within one square of this size are routed together
 MARGIN_PX = 40
-ROUTED = ("count", "flow", "hand", "flood", "channel")
+ROUTED = ("count", "flow", "hand", "flood", "channel", "drop")
 
 
 def stages(log=print):
@@ -115,7 +115,7 @@ def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_
     boxes = basin_groups(d8, layers, group_px)
     say(f"{len(boxes)} basin groups, largest window {max((s[0].stop - s[0].start) * (s[1].stop - s[1].start) for s in boxes if s) / 1e6:.0f} M pixels")
 
-    for k, dtype in (("count", "float64"), ("flow", "float64"), ("hand", "float32"), ("flood", bool), ("channel", bool)):
+    for k, dtype in (("count", "float64"), ("flow", "float64"), ("hand", "float32"), ("flood", bool), ("channel", bool), ("drop", "float32")):
         layers.new(k, dtype)
     for i, w in enumerate(boxes, 1):
         if w is None:

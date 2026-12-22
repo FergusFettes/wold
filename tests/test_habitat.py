@@ -52,6 +52,28 @@ def test_bands_rise_from_the_stream_and_cliffs_are_steep():
     assert (px.hand[250, 151:270] >= px.hand[250, 150]).all()
 
 
+def test_heights_count_from_the_water_or_the_ground():
+    n = np.zeros(F.shape, bool)
+    old, new = (habitat.classify(valley(), F, n, 300.0, heights=k) for k in ("ground", "water"))
+    np.testing.assert_array_equal(old.kind, new.kind)
+    np.testing.assert_array_equal(old.height, old.hand)
+    gap = (new.height - old.height)[100:290, 130:170]
+    wide = habitat.channel_width(3.0 * 1.5 * 300)  # the valley drains 1.5 km by 3
+    assert 0 < gap.min() and gap.max() <= habitat.bank_top(wide)
+    on = new.bank > 0
+    assert np.all((new.bank_height[on] > 0.45) & (new.bank_height[on] < 1))
+    lake = n.copy()
+    lake[:, 140:161] = True  # mapped water is already at its own height
+    a, b = (habitat.classify(valley(), F, lake, 300.0, heights=k) for k in ("ground", "water"))
+    np.testing.assert_array_equal(a.height[100:200, 100:139], b.height[100:200, 100:139])
+
+
+def test_a_bank_is_as_high_over_the_water_as_banks_of_its_width():
+    seen = {2: 0.53, 4.5: 1.00, 8.5: 1.27, 17: 1.75, 34: 2.45, 80: 3.25}  # River Habitat Survey medians, sites not fitted to
+    for width, height in seen.items():
+        assert 0.5 < habitat.bank_top(width) / height < 2
+
+
 def test_wide_water_gets_no_riverbank():
     z = valley()
     lake = np.zeros(F.shape, bool)

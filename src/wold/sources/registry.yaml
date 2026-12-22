@@ -640,3 +640,17 @@ sources:
     notes: Used to check the engine's soil water, in experiments/moisture_check.py. Not shipped, and nothing is fitted to it.
     doi: 10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31
     files: []
+  rhs:
+    title: River Habitat Survey, survey details and summary results
+    version: Environment Agency download, 2025-10-03
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3
+      url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+      attribution: '© Environment Agency copyright and/or database right. All rights reserved.'
+      verified: '2026-12-22: data.gov.uk lists it under the Open Government Licence, with no public access constraints'
+    notes: Gives the height of river banks by channel width, in experiments/bank_height.py. The survey itself is not shipped.
+    files:
+    - path: rhs/rhs_survey_details.zip
+      url: https://environment.data.gov.uk/api/file/download?fileDataSetId=2a863fb9-2b20-4eca-8688-c5c9e6e4a485&fileName=River_Habitat_Survey_-_Survey_Details_and_Summary_Results_(2).zip
+      sha256: a2107140fba5baba9d51c56623ea01f90ae4d7e6efcee43ec4913f37c0108d39

@@ -56,7 +56,7 @@ HABITAT = {
     "soil_depth[class]": ("m", "class mean; the bundle's value where the class sets one"),
     "base_status[class]": ("0-1", "class mean"),
     "wetness_rescaled[class]": ("0-1", "wetness[class] times one national factor, so Britain averages what the class values give"),
-    "height_over_stream[class]": ("m", "class mean of the height above the stream each pixel drains to; optional"),
+    "height_over_stream[class]": ("m", "class mean height over the water of the stream each pixel drains to; for the riverbank, of the bank top; optional"),
     "wetness[class]": ("0-1", "class mean of the saturated share of the soil, R a / (T tan slope); fixed for water and riverbank"),
 }
 
@@ -170,7 +170,7 @@ def _share(ground: dict | None, shape) -> np.ndarray:
 
 def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
              runoff: np.ndarray | None = None, water_mode: str = "present", flood_rule: str = "path",
-             scratch=None, group_px: int = split.GROUP_PX, block: int = 128) -> tuple[dict, dict]:
+             scratch=None, group_px: int = split.GROUP_PX, block: int = 128, heights: str = "water") -> tuple[dict, dict]:
     """Habitat fields for a box, and diagnostics. Terrain is read one kilometre past the box.
     `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside.
     `runoff` is mm a year per cell. `scratch` is a directory: with it, basins are routed in turn."""
@@ -180,11 +180,11 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
         runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
     runoff = np.pad(runoff, halo, mode="edge")
     if scratch is None:
-        h, tally = _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule)
+        h, tally = _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights)
     else:
         if context is not None or flood_rule != "path":
             raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
-        h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block)
+        h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights)
     ha, n = fine.res**2 / 1e4, grid.shape[0] * grid.shape[1] * f * f
     diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": round(float(runoff.mean()), 1),
             "missing_terrain": tally["missing"] / n, "largest_catchment_km2": tally["largest"],
@@ -202,7 +202,7 @@ def _tally(z, area, water, removed) -> dict:
             "water": {"kept": int(water.sum())} | {k: int(v.sum()) for k, v in removed.items()}}
 
 
-def _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule) -> tuple[dict, dict]:
+def _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights) -> tuple[dict, dict]:
     i = _inputs(raw, fine, plan, terrain, water_mode)
     ground, rivers = i["ground"], None
     if context is not None:
@@ -214,14 +214,14 @@ def _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood
         rivers = habitat.context_rivers(ELEVATION["os_terrain50"](raw, c), c, chalk, river_courses(raw, c), wide)
     px = habitat.classify(
         i["z"], fine, i["water"], runoff.repeat(f, 0).repeat(f, 1), rivers, share=_share(ground, fine.shape), dug=i["dug"],
-        trans=transmissivity(ground) if ground else None, flood_rule=flood_rule, cell=f, courses=i["course"])
+        trans=transmissivity(ground) if ground else None, flood_rule=flood_rule, cell=f, courses=i["course"], heights=heights)
     core = (slice(halo * f, -halo * f),) * 2
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
     h = habitat.summarise(px, f, ground["base_status"][core] if ground else None)
     return h, _tally(i["z"][core], px.area_km2, i["water"][core], {k: v[core] for k, v in i["removed"].items()})
 
 
-def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block) -> tuple[dict, dict]:
+def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights) -> tuple[dict, dict]:
     ny, nx = fine.shape
     res, geology = fine.res, bool(plan["substrate"])
     tally = {"missing": 0, "largest": 0.0, "water": {"kept": 0}}
@@ -286,7 +286,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                 wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
                                       area_km2=rt.count * (res * res / 1e6) if wet_area is None else
                                       wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
-                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet)
+                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, heights)
                 core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
                 h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology)
@@ -320,7 +320,7 @@ def _windows(grid: Grid, block: int):
 def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
-        floodplain: str = "path", scratch=None) -> dict:
+        floodplain: str = "path", scratch=None, heights: str = "water") -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
@@ -331,6 +331,8 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
         raise ValueError(f"unknown water mode {water!r}; choose from {WATER_MODES}")
     if floodplain not in FLOOD_RULES:
         raise ValueError(f"unknown floodplain rule {floodplain!r}; choose from {FLOOD_RULES}")
+    if heights not in habitat.HEIGHTS:
+        raise ValueError(f"unknown heights {heights!r}; choose from {habitat.HEIGHTS}")
     also = WATER_NEEDS.get((plan["water"][0], water), []) if plan["water"] else []
     if context is not None:
         also = sorted({*also, "os_open_rivers", "os_terrain50"})
@@ -399,7 +401,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     classes, diag = [], None
     if habitat_preset:
         runoff = habitat.runoff(full["pr"], full["pet"])
-        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch)
+        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights)
         diag["preset"], classes = habitat_preset, habitat.CLASSES
         src = {diag["terrain"]: 1.0} | {s: 1.0 for s in plan["water"]} | ({"os_terrain50": 1.0} if context is not None else {})
         src |= {s: 1.0 for s in plan["climate"] if s in fields["pr"]["sources"]}
@@ -421,6 +423,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     licence.check(lic, profile)
     manifest = {
         "format": store.FORMAT, "wold": version("wold"), "profile": profile, "region": region, "water": water, "floodplain": floodplain if habitat_preset else None,
+        "heights": heights if habitat_preset else None,
         "licence": licence.output_licence(lic), "crs": grid.crs, "res": grid.res, "bounds": list(grid.bounds),
         "shape": list(grid.shape), "lattice": grid.lattice, "block_cells": block, "fields": fields, "groups": groups,
         "classes": classes, "habitat": diag,

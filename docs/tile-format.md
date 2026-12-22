@@ -24,7 +24,7 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 | Key | Meaning |
 |---|---|
 | `format`, `wold`, `profile`, `region` | Format version, package version, licence profile, source set |
-| `water`, `floodplain` | Water mode (`present` or `natural`) and floodplain rule (`path` or `level`) of this cut |
+| `water`, `floodplain`, `heights` | Water mode (`present` or `natural`), floodplain rule (`path` or `level`) and what heights over the stream count from (`water` or `ground`; absent means `ground`) in this cut |
 | `licence` | `name`, `redistribute` (true, false or `non-commercial only`), the sources that force it, and `restrictions`: terms a source's own licence adds |
 | `crs`, `res`, `bounds`, `shape` | EPSG code, cell size in metres, `[xmin, ymin, xmax, ymax]`, `[rows, cols]` |
 | `lattice` | `y0`, `x0`, `NY`, `NX`: pass straight to weald's `Grid`, so random draws do not depend on the box |
@@ -59,6 +59,7 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `site_fraction[class]` | 1 | classes | sums to 1 in every cell |
 | `soil_depth[class]`, `base_status[class]` | m, 0-1 | classes | override the class bundle. A class absent from a cell carries the cell mean |
 
+| `height_over_stream[class]` | m | classes | mean height over the water of the stream each pixel drains to. A channel narrower than its pixel has its water one bank height below the pixel's ground. The riverbank has the height of its bank top, `0.497 W^0.421` for a channel `W` m wide, from River Habitat Survey |
 | `wetness[class]` | 0-1 | classes | saturated share of the soil, below. Water and riverbank keep their class value |
 | `wetness_rescaled[class]` | 0-1 | classes | the same times 0.1967, so that Britain averages what the class values give (0.105). A class no longer averages its own value |
 

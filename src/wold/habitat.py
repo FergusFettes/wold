@@ -31,6 +31,10 @@ PARAMS = {
     "river_burn_km2": (10.0, "prior: rivers at least this large take their course from the context terrain"),
     "bankfull_x_mean": (5.0, "prior (landsim priors/rivers.yaml): bankfull over mean flow, British rivers"),
     "width_coef": (3.33, "Hey and Thorne 1986: bankfull width = a Q^0.5, a = 4.33 grassy to 2.34 wooded banks"),
+    "bank_top_coef": (0.497, "measured: height of the bank top over the water = a W^b, m, on 1355 of the least modified River Habitat Survey sites; "
+                      "70 to 89 % of the others fall within a factor of 2 (experiments/bank_height.py)"),
+    "bank_top_exponent": (0.421, "measured: as bank_top_coef"),
+    "bank_top_min_width_m": (1.0, "prior: a narrower channel has the banks of one this wide"),
     "bank_widths": (1.0, "prior: riverbank strip as a multiple of channel width, each side"),
     "bank_min_m": (5.0, "prior: narrowest strip, about one tree crown"),
     "bank_max_m": (30.0, "prior: widest strip"),
@@ -61,6 +65,8 @@ CLASSES = [
 NAMES = [c["name"] for c in CLASSES]
 WATER, BANK, FLOODPLAIN, FLOOR, LOWER, MID, UPPER, STEEP = range(8)
 PRESETS = ("tile", "mosaic")
+# What heights over the stream count from: the water, or the ground of the stream's own pixel, which on coarse terrain is mostly bank.
+HEIGHTS = ("water", "ground")
 NODATA = -9999.0
 
 
@@ -88,8 +94,23 @@ def channel_width(flow_mm_km2):
     return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * np.maximum(flow_mm_km2, 0) * 1e3 / 31_556_952)
 
 
+def bank_top(width):
+    """Height of the bank top over the water (m) beside a channel of bankfull `width`, m. The water is as River Habitat
+    Survey finds it on the day, which it asks not to be in spate."""
+    return P["bank_top_coef"] * np.maximum(width, P["bank_top_min_width_m"]) ** P["bank_top_exponent"]
+
+
 def carve(z: np.ndarray, courses: np.ndarray | None) -> np.ndarray:
     return z if courses is None else np.where(courses, z - P["river_carve_m"], z)
+
+
+@numba.njit
+def _carry(idxs_ds, seq, drain, value):
+    """Each pixel's value at the drain it reaches; 0 where it reaches none."""
+    out = np.zeros(value.size, value.dtype)
+    for i in seq:
+        out[i] = value[i] if drain[i] else out[idxs_ds[i]] if idxs_ds[i] != i else 0
+    return out
 
 
 # pyflwdir runs these two loops over every pixel in plain Python.
@@ -189,6 +210,8 @@ class Pixels:
     hand: np.ndarray
     area_km2: np.ndarray
     wetness: np.ndarray
+    height: np.ndarray  # over the water, m
+    bank_height: np.ndarray  # of the bank top over the water, m
 
 
 def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.ndarray:
@@ -244,6 +267,7 @@ class Routing:
     hand: np.ndarray  # height above the stream it drains to, m
     flood: np.ndarray
     channel: np.ndarray
+    drop: np.ndarray  # from the ground of that stream's pixel to its water, m
 
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
@@ -271,12 +295,16 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
         basin = np.asarray(flw.basins()).astype(int)
         hand[lost] = (zf - np.r_[np.float32(0), outlet][np.clip(basin, 0, len(outlet))])[lost]
     hand = np.where(land, np.maximum(hand, 0), 0).astype("float32")
+    # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
+    width = channel_width(flow)
+    under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / res, 0), 0).astype("float32")
+    drop = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), under.ravel()).reshape(z.shape)
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
     else:
         flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(land, upa, NODATA).ravel(),
                              P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape) == 1
-    return Routing(count, flow, hand, flood, channel)
+    return Routing(count, flow, hand, flood, channel, drop)
 
 
 def narrow_water(mapped: np.ndarray, channel: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray]:
@@ -298,12 +326,12 @@ def joined_rivers(narrow: np.ndarray, met: np.ndarray) -> np.ndarray:
     return keep[lab]
 
 
-def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray) -> Pixels:
-    """Classes and strips. A pixel depends on nothing further than one kilometre away."""
+def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray, heights: str = "water") -> Pixels:
+    """Classes and strips. Classes follow the shape of the ground, whatever `heights` counts from. A pixel depends on nothing further than one kilometre away."""
     upa, channel = rt.count * (res * res / 1e6), rt.channel
     width = channel_width(rt.flow)
     half = res / 2
-    bank = np.zeros(z.shape)
+    bank, beside = np.zeros(z.shape), np.zeros(z.shape)  # beside: width of the channel the bank belongs to
     wshare = mapped.astype(float)
 
     def strip(w):
@@ -317,24 +345,28 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
         w = ndimage.maximum_filter(np.where(channel, width, 0), size=2 * max(1, round(100 / res)) + 1)[tuple(idx)]
         d = d * res - half
         bank = np.where(mapped, 0, _overlap(d, half, 0.0, strip(w)))
+        beside = np.where(bank > 0, w, 0)
     if line.any():
         d, idx = ndimage.distance_transform_edt(~line, return_indices=True)
         w = width[tuple(idx)]
         d = d * res
         wshare = np.maximum(wshare, _overlap(d, half, 0.0, w / 2))
-        bank = np.maximum(bank, _overlap(d, half, w / 2, w / 2 + strip(w)))
+        own = _overlap(d, half, w / 2, w / 2 + strip(w))
+        beside = np.where(own > bank, w, beside)
+        bank = np.maximum(bank, own)
     bank = np.minimum(bank, 1 - wshare)
 
     slope = np.nan_to_num(slope_deg(z, res)[0])
     kind = FLOOR + np.digitize(rt.hand, P["band_edges_m"])
     kind = np.where(rt.flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    return Pixels(wshare, bank, kind, slope, rt.hand, upa, wet)
+    over = (rt.hand + rt.drop, bank_top(beside)) if heights == "water" else (rt.hand, rt.hand)
+    return Pixels(wshare, bank, kind, slope, rt.hand, upa, wet, *over)
 
 
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
-             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None) -> Pixels:
+             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water") -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
     rivers for water to follow. `runoff_mm` is one number or one per pixel."""
@@ -349,7 +381,7 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
                   None if rivers or wetness_step(cell or math.gcd(*z.shape), res) > 1 else rt.count * (res * res / 1e6))
-    return pixel_shares(z, res, mapped, rt, river, wet)
+    return pixel_shares(z, res, mapped, rt, river, wet, heights)
 
 
 def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False) -> dict[str, np.ndarray]:
@@ -380,7 +412,10 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
     for k in (WATER, BANK):  # a bank stands above the channel whose drained area its pixels carry
         wet[..., k] = CLASSES[k]["wetness"]
     out["wetness"] = wet
-    out["height_over_stream"] = per_class(px.hand)
+    out["height_over_stream"] = per_class(px.height)
+    n = blocks(px.bank, f).sum(-1)
+    out["height_over_stream"][..., BANK] = np.where(n > 0, blocks(px.bank * px.bank_height, f).sum(-1) / np.maximum(n, 1e-12),
+                                                    out["height_over_stream"][..., BANK])
     out["wetness_rescaled"] = np.where(np.isin(np.arange(len(CLASSES)), (WATER, BANK)), wet, wet * P["wetness_rescale"])
     if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
