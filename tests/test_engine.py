@@ -33,9 +33,10 @@ def record(years=76, places=3):
                        "pr": rain[:, j], "pet": 50 + rng.normal(0, 8, (years, 12))} for j in range(places)])
 
 
-def weather(sequence, years=60, block=1):
-    rec = record()
-    return Weather(TAS, PR, PET, rec, np.stack([draw(s, 76, years, block) for s in range(3)]), np.asarray(sequence))
+def weather(sequence, years=60):
+    """One run a sequence; -1 is the average year."""
+    picks = np.stack([draw(s, 76, years) for s in range(3)])
+    return Weather(TAS, PR, PET, record(), picks, np.maximum(sequence, 0), ["off" if s < 0 else "simple" for s in sequence])
 
 
 def run(cases, w, years, cover=None, **kw):
@@ -44,7 +45,7 @@ def run(cases, w, years, cover=None, **kw):
     for y in range(years):
         if cover is not None:
             e.accept(cover[:, None, None] if np.ndim(cover) == 1 else cover)
-        out.append(e.year(w.year(y, e.runs)))
+        out.append(e.year(w.year(y)))
     return e, {k: np.stack([o[k] for o in out]) for k in ("index", "wetness")}
 
 
@@ -56,7 +57,7 @@ def test_water_balance_closes_for_every_combination(cover):
     assert min(e.state[k].min() for k in ("soil", "subsoil", "snow")) >= 0
     one, _ = run([c for c in CASES if c[2] == "off"], weather([0] * 6), 5, cover=None)
     one.cover = cover
-    one.year(weather([0] * 6).year(6, 6))
+    one.year(weather([0] * 6).year(6))
     assert np.abs(one.residual()).max() < 1e-8
 
 
@@ -88,8 +89,8 @@ def test_an_edit_moves_water_and_the_books_still_close():
     w = weather([0] * 4)
     e = Engine(PLACES, ["simple", "detailed", "simple", "off"], ["simple", "simple", "off", "simple"], ["off"] * 4)
     for y in range(3):
-        e.year(w.year(y, 4))
-    climate = {k: v[..., 6] for k, v in w.year(3, 4).items()}
+        e.year(w.year(y))
+    climate = {k: v[..., 6] for k, v in w.year(3).items()}
     e.month(**climate)
     before = e.stored()
     took = e.edit("soil", -30.0, "drained")
@@ -108,7 +109,7 @@ def test_inputs_can_be_supplied_or_scaled_from_outside():
     base = run(case, w, 3)[1]["index"]
     e = Engine(PLACES, *zip(*case, strict=True))
     e.scale["pr"], e.supply["wetness"] = 0.7, 0.9
-    out = [e.year(w.year(y, 1)) for y in range(3)]
+    out = [e.year(w.year(y)) for y in range(3)]
     assert out[-1]["index"][0, 0, 2] < base[-1, 0, 0, 2]
     assert np.all(out[-1]["wetness"] == 0.9) and np.abs(e.residual()).max() < 1e-8
 
@@ -118,12 +119,13 @@ def test_weather_keeps_every_months_mean_and_shares_the_year():
     for block in (1, 5):
         picks = draw(3, 76, 76 * 4, block)
         assert np.all(np.bincount(picks) == 4)
-        w = Weather(TAS, PR, PET, rec, picks[None], np.array([0, -1]))
-        drawn = [w.year(y, 2) for y in range(76 * 4)]
+        w = Weather(TAS, PR, PET, rec, picks[None], np.zeros(4, int), ["simple", "off", "heat", "water"])
+        drawn = [w.year(y) for y in range(76 * 4)]
         for k, mean in (("tas", TAS), ("pr", PR), ("pet", PET)):
             x = np.stack([d[k] for d in drawn])
             np.testing.assert_allclose(x[:, 0].mean(0), mean, rtol=1e-10)
             assert np.array_equal(x[:, 1], np.broadcast_to(mean, x[:, 1].shape)) and x[:, 0].std() > x[:, 1].std()
+            assert np.array_equal(x[:, 2], x[:, 0 if k == "tas" else 1]) and np.array_equal(x[:, 3], x[:, 1 if k == "tas" else 0])
     assert np.array_equal(draw(3, 76, 50), draw(3, 76, 200)[:50])
 
 
@@ -141,6 +143,15 @@ def test_a_water_table_within_reach_meets_demand():
     assert fed[0, 1] > dry[0, 1] + 0.02 and fed[0, 1] > 0.99
     assert abs(fed[0, 2] - dry[0, 2]) < 1e-3  # the table is 14 m down
     assert out["wetness"][-1, 1, 2, 1] > out["wetness"][-1, 1, 0, 1] > out["wetness"][-1, 1, 0, 2]
+
+
+def test_grass_between_crowns_uses_the_water_bare_ground_leaves():
+    cases = [("simple", "off", c) for c in ("off", "on", "grass")]
+    _, out = run(cases, weather([0] * 3), 40, cover=np.full(3, 0.4))
+    closed, bare, grass = out["index"][5:, :, 0, 2].mean(0)
+    assert closed < grass < bare
+    full = run(cases, weather([0] * 3), 10, cover=np.ones(3))[1]["index"]
+    assert np.array_equal(full[:, 0], full[:, 1]) and np.array_equal(full[:, 0], full[:, 2])
 
 
 def test_rise_falls_with_depth_and_is_exact_for_gardners_soil():
@@ -163,9 +174,9 @@ def test_the_simple_store_is_forclims():
     if not hasattr(water, "forclim_bucket"):
         pytest.skip("this weald has no ForClim bucket")
     e = Engine(PLACES, ["simple"], ["off"], ["off"])
-    w = Weather(TAS, PR, PET)
+    w = weather([-1])
     for y in range(2):
-        out = e.year(w.year(y, 1))
+        out = e.year(w.year(y))
     cap = VALUE["awc_mm_m"] * PLACES.soil_depth
     two = [np.stack([a, a], -2)[:, None] for a in (PR, PET, TAS)]
     theirs = water.forclim_bucket(*two, cap)

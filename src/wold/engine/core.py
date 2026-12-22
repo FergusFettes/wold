@@ -3,7 +3,8 @@
 Levels of each process, `off` being a stated stand-in:
   soil    off: a fixed index per habitat; simple: one monthly store; detailed: two layers
   table   off: fixed wetness per habitat; simple: one level per place that feeds roots within reach
-  canopy  off: the fixed canopy named by `cover`; on: what `accept` was last given
+  canopy  off: the fixed canopy named by `cover`; on: crown cover as last given to `accept`, with bare ground
+          between crowns; grass: the same with grass between them
 Weather comes in from outside (`weather.py`).
 
 Between steps `edit` changes a store and books the water moved; `supply` and `scale` replace or
@@ -22,7 +23,7 @@ from .params import CANOPY, DAYS, FIXED_INDEX, TEXTURES, VALUE
 
 SOIL = ("off", "simple", "detailed")
 TABLE = ("off", "simple")
-FEEDBACK = ("off", "on")
+FEEDBACK = {"off": None, "on": "bare", "grass": "grass"}  # what lies between crowns
 STEPS = {"off": 1, "simple": 1, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
@@ -102,13 +103,13 @@ class Engine:
     canopy: np.ndarray | list[str]
     cover: str = "forest"
     steps: dict = field(default_factory=lambda: dict(STEPS))
-    open_ground: str = "bare"  # what lies between crowns when the canopy feeds back
 
     def __post_init__(self):
         p = self.places
         self.runs = len(self.soil)
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
-        self._fed = np.array([FEEDBACK.index(x) for x in self.canopy], bool)
+        self._fed = np.array([x != "off" for x in self.canopy])
+        self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
         self._steps = np.array([self.steps[x] for x in self.soil])
         shape = (self.runs, *p.area.shape)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
@@ -168,12 +169,11 @@ class Engine:
     # ---- steps -----------------------------------------------------------------------------------
 
     def _canopy(self):
+        """Share of rain caught, and demand over a closed forest's. Cover from outside counts as crown cover."""
         cover, demand = CANOPY[self.cover]
-        open_cover, open_demand = CANOPY[self.open_ground]
-        c = np.clip(self._in("cover", np.where(self._fed[:, None, None], self.seen, cover)), 0.0, 1.0)
-        fed = self._fed[:, None, None] | ("cover" in self.supply) | ("cover" in self.scale)
-        d = np.where(fed, open_demand + (1.0 - open_demand) * c, demand)
-        c = np.where(fed, open_cover + (1.0 - open_cover) * c, c)
+        fed = self._fed[:, None, None]
+        c = np.clip(self._in("cover", np.where(fed, self.seen, cover)), 0.0, 1.0)
+        d = np.where(fed | ("cover" in self.supply) | ("cover" in self.scale), self._open + (1.0 - self._open) * c, demand)
         return VALUE["interception"] * c, d
 
     def month(self, tas, pr, pet) -> dict[str, np.ndarray]:

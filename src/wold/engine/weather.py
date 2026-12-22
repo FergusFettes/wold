@@ -1,4 +1,5 @@
-"""Weather: the average year repeated (`off`), or recorded years drawn again (`simple`).
+"""Weather: the average year repeated (`off`), or recorded years drawn again (`simple`). `heat` and `water`
+draw the same years but let only temperature, or only rain and potential evaporation, depart.
 
 A drawn year keeps its twelve months together and is the same year at every place. The record gives
 only departures: added for temperature, multiplied for rain and potential evaporation. Each calendar
@@ -16,6 +17,9 @@ import numpy as np
 def _trend(x: np.ndarray) -> np.ndarray:
     t = np.arange(len(x)) - (len(x) - 1) / 2
     return x.mean(0) + np.tensordot(t, x, 1) / (t @ t) * t.reshape(-1, *[1] * (x.ndim - 1))
+
+
+LEVELS = {"off": (), "simple": ("tas", "pr", "pet"), "heat": ("tas",), "water": ("pr", "pet")}
 
 
 @dataclass
@@ -57,27 +61,27 @@ def draw(seed: int, n: int, years: int, block: int = 1) -> np.ndarray:
 
 @dataclass
 class Weather:
-    """The climate of each run and place. `tas`, `pr`, `pet` are average years (places, 12). `vary` picks
-    what departs from them; `picks` (sequences, years) says which recorded year it is, and `sequence`
-    which of them a run follows, -1 for the average year."""
+    """The climate of each run and place. `tas`, `pr`, `pet` are average years (places, 12). `level` names
+    each run's level; `picks` (sequences, years) says which recorded year it is, and `sequence` which of
+    them a run follows."""
 
     tas: np.ndarray
     pr: np.ndarray
     pet: np.ndarray
-    record: Record | None = None
-    picks: np.ndarray | None = None
-    sequence: np.ndarray | None = None
-    vary: tuple[str, ...] = ("tas", "pr", "pet")
+    record: Record
+    picks: np.ndarray
+    sequence: np.ndarray
+    level: list[str]
 
-    def year(self, y: int, runs: int) -> dict[str, np.ndarray]:
+    def __post_init__(self):
+        self._on = {k: np.array([k in LEVELS[v] for v in self.level]) for k in ("tas", "pr", "pet")}
+
+    def year(self, y: int) -> dict[str, np.ndarray]:
         """(runs, places, 12) each."""
-        out = {k: np.repeat(getattr(self, k)[None], runs, 0).astype(float) for k in ("tas", "pr", "pet")}
-        if self.record is None or self.sequence is None:
-            return out
-        on = self.sequence >= 0
-        rec = self.picks[self.sequence[on], y]
-        for k in self.vary:
-            d = getattr(self.record, k)[rec]
+        out, rec = {}, self.picks[self.sequence, y]
+        for k, on in self._on.items():
+            out[k] = np.repeat(getattr(self, k)[None], len(on), 0).astype(float)
+            d = getattr(self.record, k)[rec[on]]
             out[k][on] = out[k][on] + d if k == "tas" else out[k][on] * d
         return out
 
