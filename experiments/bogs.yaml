@@ -28,3 +28,19 @@ measured:  # m below ground
   whim: {mean: 0.106, median: 0.081, from: 'monthly means of the logger, 235 months with at least half their readings (bogs_score.py)'}
   whixall: {median: about 0.10, share_within_0.10_m: 0.53, from: 'figs 2.3.7 and 2.3.8: in the middle one of 97 dipwells, water is within 0.10 m of the surface, or over it, 53 % of the time, read from the coloured area'}
   whitendale: {mean: 0.102, from: 'table A5.4, DN, mean of ten years, 0.061 to 0.165'}
+second:  # loose surface peat and moss that dries, built on the three sites above. One test, on the next bogs the search found; no second go at these
+  portmoak: {kind: raised, x: 317900, y: 701400, years: [2003, 2023], plot: 'average of all dipwells; a former conifer plantation, cleared, dammed and reprofiled; wells moved about 2015', source: 'Portmoak Community Woodland, ecology page, water table graph'}
+  cross_lochs: {kind: blanket, x: 285160, y: 944184, years: [2008, 2013], plot: near-natural, source: 'Levy and Gray 2015, Environmental Research Letters 10, 094019, figs 1 and 4'}
+  auchencorth: {kind: blanket, x: 322156, y: 656135, years: [2007, 2013], plot: '3 km from Whim, so nearly the same weather', source: 'Helfter et al. 2015, Biogeosciences 12, results and table 2'}
+second_passed_over: {may_moss: its paper could not be fetched, so its levels cannot be read}
+second_predicted:  # out/gaps/bogs-second.txt, m below ground, month ends; written before any level at these three was read
+  judged: loose and moss
+  portmoak: {mean: 0.15, median: 0.11, lowest_in_a_year: 0.31}
+  cross_lochs: {mean: 0.07, median: 0.03, lowest_in_a_year: 0.24}
+  auchencorth: {mean: 0.12, median: 0.10, lowest_in_a_year: 0.20}
+  floor_alone_mean: {portmoak: 0.22, cross_lochs: 0.11, auchencorth: 0.13}
+second_pass:
+  level: the predicted mean (median where only that is published) is within 0.10 m of the measured one at all three
+  timing: the mean lowest level of a year is within 0.15 m of the measured one wherever a year's lowest can be read
+  against: a guess of 0.10 m everywhere, and the floor alone; reported, and not part of passing
+  note: the map gives Portmoak gravel and Auchencorth till; both are run as peat, 1.5 and 1.4 m deep

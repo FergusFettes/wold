@@ -35,6 +35,12 @@ top_m,0.3,prior,none,"prior: thickness of the top layer, the value weald uses"
 root_beta,0.966,published,source,"Jackson et al. 1996 table 1, temperate deciduous forest: share of roots above d cm is 1 - beta^d"
 easy_share,0.5,prior,none,prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7)
 recession_days,45.0,published,secondhand,"Brutsaert 2008: storage time scale of low flows, 45 +- 15 days"
+loose_yield,0.4,published,source,"van der Schaaf 1999 section 6.2.4: storage coefficient at the top of little humified peat, without pools"
+loose_m,0.15,published,source,van der Schaaf 1999 p. 158: depth by which it falls to that of the peat below
+loose_flow,2.91,adapted,source,"van der Schaaf 1999 table D.1 and D.2: log10 of side-flow with water at the surface, m2 a day, median of 35 sites on two Irish raised bogs"
+loose_fade,14.1,adapted,source,"the same: fall of that logarithm per m of depth to water, median"
+moss_dry_m,0.15,published,secondhand,"Schouwenaars 1990, in van der Schaaf 1999 section 2.4: depth to water beyond which Sphagnum evaporates less"
+moss_dry,0.7,adapted,secondhand,the same: 20 to 40 % less; the middle
 open_demand,0.4,prior,none,"prior: water demand of open ground over that of a closed canopy, weald's value"
 top_m,0.2,published,source,the mineral layer Reich et al. 2005 sampled
 k1kh,0.02,published,source,"VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm"

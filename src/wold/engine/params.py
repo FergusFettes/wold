@@ -17,6 +17,13 @@ P = {
     "easy_share": (0.5, "prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7)"),
     # water table
     "recession_days": (45.0, "Brutsaert 2008: storage time scale of low flows, 45 +- 15 days"),
+    # loose surface peat and open bog
+    "loose_yield": (0.40, "van der Schaaf 1999 section 6.2.4: storage coefficient at the top of little humified peat, without pools"),
+    "loose_m": (0.15, "van der Schaaf 1999 p. 158: depth by which it falls to that of the peat below"),
+    "loose_flow": (2.91, "van der Schaaf 1999 table D.1 and D.2: log10 of side-flow with water at the surface, m2 a day, median of 35 sites on two Irish raised bogs"),
+    "loose_fade": (14.1, "the same: fall of that logarithm per m of depth to water, median"),
+    "moss_dry_m": (0.15, "Schouwenaars 1990, in van der Schaaf 1999 section 2.4: depth to water beyond which Sphagnum evaporates less"),
+    "moss_dry": (0.70, "the same: 20 to 40 % less; the middle"),
     # canopies
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
 }

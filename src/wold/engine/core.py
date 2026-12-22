@@ -31,6 +31,7 @@ SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
 BANK = "riverbank"
 FEEDBACK = {"off": None, "on": "bare", "grass": "grass"}  # what lies between crowns
+_LOOSE_YIELD, _LOOSE_M, _LOOSE_FLOW, _LOOSE_FADE, _MOSS_DRY_M, _MOSS_DRY = (VALUE[k] for k in ("loose_yield", "loose_m", "loose_flow", "loose_fade", "moss_dry_m", "moss_dry"))
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
@@ -52,11 +53,48 @@ class Places:
     base: np.ndarray | None = None  # (places, habitats), depth (m) of a floor that holds water up; 0 for none
     held_yield: np.ndarray | None = None  # specific yield of the ground over that floor
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
+    loose: np.ndarray | None = None  # (places, habitats), metres water in loose surface peat runs to a channel; 0 for no loose peat. Needs a floor
+    moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
+
+
+@nb.njit(cache=True)
+def _full(base, sy, loose):
+    """Water (mm) held over a floor when the ground is full."""
+    zl = min(_LOOSE_M, base) if loose > 0 else 0.0
+    return 1000 * (sy * base + (_LOOSE_YIELD - sy) * (zl - zl * zl / (2 * _LOOSE_M)))
+
+
+@nb.njit(cache=True)
+def _depth(held, base, sy, loose):
+    """Depth (m) to the water that `held` mm makes over a floor. Yield falls in a line through the loose peat, then stays."""
+    short = max(_full(base, sy, loose) - held, 0.0) / 1000
+    if loose <= 0:
+        return base - held / (1000 * sy)
+    fall = (_LOOSE_YIELD - sy) / (2 * _LOOSE_M)
+    top = _LOOSE_YIELD * _LOOSE_M - fall * _LOOSE_M**2
+    if short >= top:
+        return min(_LOOSE_M + (short - top) / sy, base)
+    return min((_LOOSE_YIELD - math.sqrt(max(_LOOSE_YIELD**2 - 4 * fall * short, 0.0))) / (2 * fall), base)
+
+
+@nb.njit(cache=True)
+def _shed(held, days, base, sy, loose):
+    """Water (mm) that runs sideways through loose peat in `days`. Flow falls so fast with depth that no step may take over 1 mm."""
+    start = held
+    while days > 0 and held > 0:
+        z = _depth(held, base, sy, loose)
+        a_day = 1000 * (base - z) * math.pi**2 * 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z) / (4 * loose**2)
+        if a_day * days <= 1.0:
+            held -= min(a_day * days, held)
+            break
+        held -= min(1.0, held)
+        days -= 1.0 / a_day
+    return start - held
 
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep):
+           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -82,7 +120,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         below = max(height[j, h] - level, 0.0)
                         perched = base[j, h] > 0 and not river and held[r, j, h] > 0
                         if perched:
-                            below = min(below, base[j, h] - held[r, j, h] / (1000 * held_yield[j, h]))
+                            below = min(below, _depth(held[r, j, h], base[j, h], held_yield[j, h], loose[j, h]))
                         k, hb, lam = hyd[j, h]
                         reach = eq.rise_max(below - depth[j, h], k, hb, lam) * days * dt
                         if perched:
@@ -91,6 +129,8 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                             reach = min(reach, max(left, 0.0) / a)
                         wet[r, j, h] += beta ** (100 * below) * dt
                     c, q = catch[r, j, h], demand[r, j, h]
+                    if moss[j, h] and base[j, h] > 0 and table_level[r] > 0 and not river and below > _MOSS_DRY_M:
+                        q *= _MOSS_DRY
                     if how == 0:
                         pi = c * p
                         d = q * max(e0 - pi, 0.0)
@@ -109,8 +149,8 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         # The floor takes the soil's drainage; what the soil under this water lacks, it takes back.
                         x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
                         out_of_table = 0.0 if perched else rise
-                        full = 1000 * held_yield[j, h] * base[j, h]
-                        under = max(depth[j, h] - (base[j, h] - x / (1000 * held_yield[j, h])), 0.0)
+                        full = _full(base[j, h], held_yield[j, h], loose[j, h])
+                        under = max(depth[j, h] - _depth(x, base[j, h], held_yield[j, h], loose[j, h]), 0.0)
                         if how == 3:
                             low = depth[j, h] * (1 - cap_top[j, h] / max(cap[j, h], 1e-9))  # the share of the depth below the top layer
                             low = max(low, 1e-9)
@@ -126,6 +166,8 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                             x -= up
                         over = max(x - full, 0.0)  # at the surface; it runs off
                         leak = (x - over) * (1 - math.exp(-days * dt / seep[j, h]))
+                        if loose[j, h] > 0:
+                            leak += _shed(x - over - leak, days * dt, base[j, h], held_yield[j, h], loose[j, h])
                         held[r, j, h] = x - over - leak
                         flux[r, j, 3] += a * over
                         gain += a * (leak - out_of_table)
@@ -190,6 +232,10 @@ class Engine:
         none = np.zeros(shape[1:])
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
+        self._loose = none.copy() if p.loose is None else np.ascontiguousarray(p.loose, float)
+        self._moss = np.zeros(none.shape, bool) if p.moss is None else np.ascontiguousarray(p.moss, bool)
+        if ((self._loose > 0) | self._moss)[(self._base <= 0) & (p.area > 0)].any():
+            raise ValueError("loose peat and bog moss need a floor that holds water up")
         self.seen = np.zeros(shape)  # no crowns until `accept` says otherwise
         self.supply: dict[str, np.ndarray] = {}
         self.scale: dict[str, np.ndarray] = {}
@@ -255,7 +301,7 @@ class Engine:
                self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
                demand, self.top_roots, VALUE["root_beta"], VALUE["recession_days"], DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
-               self._base, self._held_yield, self._seep)
+               self._base, self._held_yield, self._seep, self._loose, self._moss)
         self.books[..., :4] += flux
         f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
         return f
@@ -281,6 +327,10 @@ class Engine:
         if keep:
             out["months"] = {k: np.stack([f[k] for f in months], -1) for k in months[0]}
         return out
+
+    def water_depth(self, held: np.ndarray) -> np.ndarray:
+        """Depth (m) to water held over the floors: `held` is (places, habitats) mm."""
+        return np.array([[_depth(held[j, h], self._base[j, h], self._held_yield[j, h], self._loose[j, h]) for h in range(held.shape[1])] for j in range(held.shape[0])])
 
     # ---- books -----------------------------------------------------------------------------------
 

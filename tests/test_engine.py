@@ -8,7 +8,7 @@ import pytest
 
 from wold.engine import Engine, Places, Record, Weather, draw, spells
 from wold.engine import water as eq
-from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE
+from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import P, TEXTURES, VALUE
 
 PLACES = Places(
@@ -189,6 +189,43 @@ def test_a_floor_holds_water_up_until_the_ground_is_full():
             before, now = a.year(w.year(y)), b.year(w.year(y))
         assert np.abs(b.residual()).max() < 1e-8 and b.state["held"].min() >= 0 and b.state["held"].max() <= 100 + 1e-9
         assert np.all(now["wetness"][:, 1, 2:] > before["wetness"][:, 1, 2:])  # the wet place's slopes now stand in water
+
+
+def test_loose_peat_stores_more_and_sheds_water_fast_only_near_the_surface():
+    deep, sy = 1.5, 0.1
+    full = _full(deep, sy, 200.0)
+    z = np.linspace(0, deep, 400)
+    by_yield = np.trapezoid(np.interp(z, [0, VALUE["loose_m"]], [VALUE["loose_yield"], sy]), z)
+    assert full == pytest.approx(1000 * by_yield, rel=1e-3) and _full(deep, sy, 0.0) == pytest.approx(150)
+    held = np.linspace(0, full, 50)
+    depth = np.array([_depth(x, deep, sy, 200.0) for x in held])
+    assert depth[0] == pytest.approx(deep) and depth[-1] == pytest.approx(0, abs=1e-9) and np.all(np.diff(depth) < 0)
+    on = np.where(PLACES.area > 0, 1.0, 0.0)
+    floor = replace(PLACES, base=on * deep, held_yield=np.full((3, 4), sy), seep_days=np.full((3, 4), 1e9))
+    peat = replace(floor, loose=on * 200.0)
+    drop = []
+    for p in (floor, peat):
+        e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass")
+        e.state["held"][0] = np.where(on > 0, _full(deep, sy, 0.0 if p.loose is None else 200.0), 0)
+        e.start = e.stored()
+        e.month(np.full((1, 3), 10.0), np.zeros((1, 3)), np.zeros((1, 3)))
+        assert np.abs(e.residual()).max() < 1e-8
+        drop.append(e.water_depth(e.state["held"][0])[1, 2])
+    assert drop[0] == pytest.approx(0, abs=1e-3) and 0.03 < drop[1] < 0.3
+
+
+def test_bog_moss_evaporates_less_over_a_deep_table():
+    on = np.where(PLACES.area > 0, 1.0, 0.0)
+    floor = replace(PLACES, base=on, held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), 1e9))
+    dry, same = [], []
+    for p in (floor, replace(floor, moss=on > 0)):
+        for start, out in ((0.0, dry), (100.0, same)):
+            e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass")
+            e.state["held"][0] = on * start
+            out.append(e.month(np.full((1, 3), 10.0), np.full((1, 3), 5.0), np.full((1, 3), 10.0))["want"][0, 1, 2])
+    assert dry[1] == pytest.approx(VALUE["moss_dry"] * dry[0]) and same[1] == pytest.approx(same[0])
+    with pytest.raises(ValueError, match="need a floor"):
+        Engine(replace(PLACES, moss=on > 0), ["simple"], ["simple"], ["off"])
 
 
 def test_a_river_that_rises_wets_its_bank():

@@ -1,9 +1,10 @@
 """A floor that holds water up, at bogs picked by bogs.yaml's rule: what the model says of the water table, before the published levels are read. No trees.
 
-uv run python experiments/bogs.py out/bogs     (WOLD_RAW_PATH set; stores cut by cut_places.sh)
+uv run python experiments/bogs.py out/bogs [sites]     (WOLD_RAW_PATH set; stores cut by cut_places.sh; `sites` or `second`, a block of bogs.yaml)
 
-As at Moor House in peat.py: the floor is at the foot of the soil, water over it drains sideways in 4 S X^2 / (pi^2 K D) days, and nothing is fitted. Two
-soils: silt loam as in the engine, and peat's measured storage, yield and conductivity. Vegetation is open. The model steps by the month, so a share of
+As at Moor House in peat.py: the floor is at the foot of the soil, water over it drains sideways in 4 S X^2 / (pi^2 K D) days, and nothing is fitted. Soils:
+silt loam as in the engine; peat's measured storage, yield and conductivity; and on top of those, loose surface peat and bog moss that evaporates less over a
+deep table, singly and together. With loose peat the yield below it is 0.17 (van der Schaaf 1999: 0.15 to 0.20). Vegetation is open. The model steps by the month, so a share of
 time is a share of month ends. Depth is that of the habitat the plot lies in if the site gives one, else of the habitat that fills most of the cell."""
 
 import csv
@@ -24,12 +25,13 @@ from wold.sources import Raw
 from wold.sources.records import terraclimate
 
 AS = PEAT["pennine_moor"]
+SOILS = {"no floor": "", "floor": "f", "floor and peat": "fp", "moss": "fpm", "loose": "fpl", "loose and moss": "fplm"}
 
 
 def main():
     root = Path(sys.argv[1])
     raw = Raw.default(download=False)
-    sites = yaml.safe_load((Path(__file__).parent / "bogs.yaml").read_text())["sites"]
+    sites = yaml.safe_load((Path(__file__).parent / "bogs.yaml").read_text())[sys.argv[2] if len(sys.argv) > 2 else "sites"]
     points = [(k, float(s["x"]), float(s["y"])) for k, s in sites.items()]
     p, f = read([root / q[0] for q in points], points)
     to = Transformer.from_crs(27700, 4326, always_xy=True)
@@ -46,11 +48,12 @@ def main():
         z = np.load(saved)
         far[j] = (np.minimum(z["d"], 5000) * z["a"]).sum() / z["a"].sum()
     rows = []
-    for soil in ("no floor", "floor", "floor and peat"):
-        peat, base = soil == "floor and peat", np.where((p.area > 0) & ~bank & (soil != "no floor"), p.soil_depth, 0)
-        sy, k = (AS["yield"], AS["k"]) if peat else (0.08, 312.0)
+    for soil, has in SOILS.items():
+        peat, base = "p" in has, np.where((p.area > 0) & ~bank & ("f" in has), p.soil_depth, 0)
+        sy, k = (0.17 if "l" in has else AS["yield"], AS["k"]) if peat else (0.08, 312.0)
         seep = 4 * sy * far[:, None] ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 0.1))
-        e = Engine(Places(p.names, p.habitats, p.area, p.soil_depth, p.height, p.wetness, p.texture, base=base, held_yield=np.full((J, H), sy), seep_days=seep),
+        e = Engine(Places(p.names, p.habitats, p.area, p.soil_depth, p.height, p.wetness, p.texture, base=base, held_yield=np.full((J, H), sy), seep_days=seep,
+                          loose=np.where(base > 0, far[:, None], 0) if "l" in has else None, moss=(base > 0) if "m" in has else None),
                    ["detailed"], ["river"], ["off"], cover="grass")
         for j in range(J):
             top, sub = sourced(p, f, j)
@@ -65,7 +68,7 @@ def main():
             o = e.year(w.year(y % n), keep=True)["months"]
             if y >= 0:
                 d = np.maximum(p.height[..., None] - o["table"][0, :, None] / (1000 * e._yield[:, None, None]), 0)
-                depth.append(np.where((base[..., None] > 0) & (o["held"][0] > 0), np.minimum(d, base[..., None] - o["held"][0] / (1000 * sy)), d))
+                depth.append(np.where((base[..., None] > 0) & (o["held"][0] > 0), np.minimum(d, np.stack([e.water_depth(o["held"][0, ..., m]) if has else d[..., m] for m in range(12)], -1)), d))
         assert np.abs(e.residual()).max() < 1e-6
         depth = np.stack(depth)  # years, places, habitats, months
         print(f"\n{soil}: water table, m below ground, month ends")
@@ -77,7 +80,7 @@ def main():
                   f"mean {d.mean():.2f}, median {np.median(d):.2f}, lowest in a year {np.median(d.max(1)):.2f} ({d.max(1).min():.2f} to {d.max(1).max():.2f}); "
                   f"within 0.05 m {(d <= .05).mean():.0%}, 0.10 m {(d <= .1).mean():.0%}, 0.20 m {(d <= .2).mean():.0%}")
             rows += [(name, soil, int(record.years[i]), m + 1, round(float(depth[i, j, h, m]), 3)) for i in range(n) for m in range(12)]
-    with (root / "levels.csv").open("w", newline="") as fh:
+    with (root / ("levels.csv" if len(sys.argv) < 3 else f"levels-{sys.argv[2]}.csv")).open("w", newline="") as fh:
         csv.writer(fh).writerows([("site", "soil", "year", "month", "depth_m"), *rows])
 
 
