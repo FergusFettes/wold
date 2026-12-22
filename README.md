@@ -28,6 +28,9 @@ tile = wold.fetch((575000, 5180000, 585000, 5190000), profile="open", root="out/
 tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 ```
 
+**Engine.** `wold.engine` steps soil water, snow and a water table by the month, and soil acidity by the year, on cells of a store.
+It is described, with its gaps, in [paper/methods.md](paper/methods.md). `wold provenance DIR` writes tables of every rule and number with its source.
+
 ## Use
 
 Cuts of Britain need raw files prepared by hand, below. weald's own check on a tile runs if weald is there:
@@ -74,7 +77,7 @@ are deleted: Britain needs about 12 GB there.
 **Habitats.** Eight classes: water, riverbank, floodplain, valley floor, lower, mid and upper slope, steep ground.
 `mosaic` keeps all their shares; `tile` gives each cell its largest class. Thresholds and their sources are in
 `habitat.PARAMS`. The riverbank strip is one channel width each side, 5 to 30 m, along channels draining 1 km² or
-more (16 km² on bare chalk). **That rule is a prior**; only the channel width has a source (Hey and Thorne 1986).
+more (16 km² on bare chalk). **That rule is a prior**; only the channel width (Hey and Thorne 1986) and the height of the bank (River Habitat Survey) have a source.
 
 Known limits:
 
@@ -86,6 +89,7 @@ Known limits:
 - Climate is the 1981-2010 average year.
 - Windows is not supported.
 - Copernicus heights include trees and buildings.
-- Outside Britain there is no geology, and rivers entering the box carry no water from beyond it.
+- Outside Britain there is no geology.
+- Rivers entering the box carry no water from beyond it, so they come out too small, unless `--context` gives a wider box that holds their catchment.
 
 Design: [docs/architecture/index.html](docs/architecture/index.html), where the package is still called geo.

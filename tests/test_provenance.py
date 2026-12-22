@@ -1,3 +1,5 @@
+import re
+import runpy
 from pathlib import Path
 
 from wold import provenance
@@ -11,3 +13,14 @@ def test_the_papers_tables_are_the_codes(tmp_path):
     provenance.write(tmp_path)
     for f in tmp_path.iterdir():
         assert f.read_text() == (Path(__file__).parents[1] / "paper" / "tables" / f.name).read_text(), f"{f.name}: run `wold provenance paper/tables`"
+
+
+def test_the_paper_is_built_and_every_gap_is_logged():
+    root = Path(__file__).parents[1]
+    paper = runpy.run_path(str(root / "scripts" / "paper.py"))
+    text = (root / "paper" / "methods.md").read_text()
+    assert paper["build"]() == text, "run scripts/paper.py"
+    used, logged = (set(re.findall(r"GAP (\d+)", t)) for t in (text, (root / "paper" / "gaps.md").read_text()))
+    assert used == logged
+    for script in set(re.findall(r"experiments/[a-z_]+\.(?:py|sh|yaml)", text)):
+        assert (root / script).exists(), script
