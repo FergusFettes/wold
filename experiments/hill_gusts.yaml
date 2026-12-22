@@ -11,3 +11,8 @@ expected:
 choose: the rule with the smallest root mean square of log(rule / measured) over the kept stations above 200 m on open ground. If two are within 0.02, keep the one with the smaller error at the building stations
 too few: under four such stations, no rule is chosen and the default stays, marked unsupported on hills
 found: one usable station above 200 m in the open (Cairn Gorm summit, 2.5 minutes of gusts in every 30). Under four, so no rule is chosen. The station stays unread
+second try:  # NOAA's open hourly and daily weather reports, written before any was downloaded
+  years: a station counts with at least 15 years, each with reports on 80 % of its days from October to March
+  gust50: Gumbel by L-moments through the highest gust of each July-to-June year
+  method test: Eskdalemuir and Tiree, whose 50-year gusts are known (44.1 and 51.1 m/s, read off a published curve). Both must come within 10 %, or the source is dropped before any hill is scored
+  choice: as above, four open stations above 200 m or no rule. Cairn Gorm's summit counts once, from whichever record has more years
