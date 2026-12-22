@@ -184,3 +184,17 @@ def test_the_simple_store_is_forclims():
     theirs = water.forclim_bucket(*two, cap)
     ok = PLACES.area > 0
     np.testing.assert_allclose(out["index"][0][ok], theirs[ok], rtol=1e-12)
+
+
+@pytest.mark.parametrize("cover", ["off", "grass", "on"])
+def test_each_layer_balances(cover):
+    """Rain = caught by leaves + drawn from the top + passed down + change in the top layer; and so for the layer below."""
+    e, w = Engine(PLACES, ["detailed"], ["off"], [cover]), weather([0])
+    on = PLACES.area > 0
+    for y in range(3):
+        c, before = w.year(y), {k: v.copy() for k, v in e.state.items()}
+        m = {k: v.sum(-1)[0][on] for k, v in e.year(c, keep=True)["months"].items() if k not in ("wet", *before)}
+        rain = np.broadcast_to(c["pr"].sum(-1)[0][:, None], on.shape)[on]
+        grown = {k: (e.state[k] - before[k])[0][on] for k in ("soil", "subsoil", "snow")}
+        np.testing.assert_allclose(rain, m["caught"] + m["drawn_top"] + m["passed"] + grown["soil"] + grown["snow"], atol=1e-8)
+        np.testing.assert_allclose(m["passed"], m["evap"] - m["drawn_top"] + m["recharge"] + grown["subsoil"], atol=1e-8)

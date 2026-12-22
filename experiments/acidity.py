@@ -11,6 +11,7 @@ import argparse
 import csv
 import itertools
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -19,10 +20,11 @@ import pandas as pd
 from wold.engine import Engine
 from wold.engine.chemistry import Chemistry
 from wold.engine.core import Places
-from wold.engine.params import VALUE
+from wold.engine.params import CHEM
 from wold.engine.site import read
 
 HERE = Path(__file__).parent
+TOP_M = CHEM["top_m"][0]
 # Reich et al. 2005, table 1 and 2, 0-20 cm: litter kg/ha a year, its calcium mg/g; pH, base saturation %.
 GARDEN = {"small-leaved lime": (2901, 22.4, 4.64, 53.2), "sycamore": (3715, 20.5, 4.36, 51.0), "Norway maple": (2801, 19.0, 4.99, 47.9),
           "beech": (3091, 12.7, 4.14, 40.1), "silver birch": (2559, 12.6, 4.55, 35.5), "silver fir": (802, 12.5, 4.12, 46.8),
@@ -51,15 +53,17 @@ def garden(acid: float) -> pd.DataFrame:
 
 
 def drainage(places: Places, fields: dict, years: int = 20) -> np.ndarray:
-    """Water leaving each layer in an average year, m, under forest, grass and bare ground."""
-    e = Engine(places, ["simple"] * 3, ["off"] * 3, ["off", "grass", "on"])
-    climate = {k: np.broadcast_to(fields[k], (3, *fields[k].shape)) for k in ("tas", "pr", "pet")}
-    for _ in range(years):
-        out = e.year(climate, keep=True)
-    below = out["months"]["recharge"].sum(-1)
-    used = np.maximum(fields["pr"].sum(-1)[None, :, None] - below, 0)
-    deep = VALUE["root_beta"] ** 20
-    return np.stack([below + deep * used, below], -1) / 1000
+    """Water leaving each layer in an average year, m, under forest, grass and bare ground, from the two-layer store.
+    Bare ground has no roots: it dries from its top layer only, so what leaves that leaves the soil."""
+    thin = replace(places, soil_depth=np.minimum(places.soil_depth, TOP_M))
+    out = []
+    for p, cover in ((places, "off"), (places, "grass"), (thin, "on")):
+        e = Engine(p, ["detailed"], ["off"], [cover], top_m=TOP_M)
+        climate = {k: fields[k][None] for k in ("tas", "pr", "pet")}
+        for _ in range(years):
+            m = e.year(climate, keep=True)["months"]
+        out.append(np.stack([m["passed"].sum(-1)[0], m["recharge"].sum(-1)[0]], -1))
+    return np.stack(out) / 1000
 
 
 def lean(c: Chemistry, what: str | None):
@@ -69,29 +73,33 @@ def lean(c: Chemistry, what: str | None):
     up = 1 if way == "up" else -1
     if name == "exchange":  # H and Al constants together, one standard deviation
         sd = np.array([[EXCHANGE_SD[SOIL_GROUP[t]] for t in row] for row in c.places.texture])
-        c.props[..., 8:10] += up * sd[:, :, None, :]
+        c.props[..., 9:11] += up * sd[:, :, None, :]
     elif name == "weathering":
         c.weather *= 2.0**up
     elif name == "co2":
         c.props[..., 0] *= 2.0**up
+        c.set_limit()
+    elif what == "carbon same at every pH":  # as at pH 5
+        c.props[..., 1] -= 5 * c.props[..., 2]
+        c.props[..., 2] = 0
     elif name == "carbon":  # dissolved organic carbon, mg/l
         c.props[..., 1] += up * 20
     elif name:
         raise ValueError(what)
 
 
-LEANS = [None, *(f"{k} {w}" for k in ("exchange", "weathering", "co2", "carbon") for w in ("down", "up"))]
+LEANS = [None, *(f"{k} {w}" for k in ("exchange", "weathering", "co2", "carbon") for w in ("down", "up")), "carbon same at every pH"]
 
 
 def carbonate_ages() -> pd.DataFrame:
     """Years for 0.3 m of drainage a year to clear the top 0.2 m, and the depth cleared in 11,000 years."""
     from wold.engine.chemistry import alkalinity, calcite_ph
-    from wold.engine.params import CHEM, ORGANIC
+    from wold.engine.params import ORGANIC
     out = []
     for name, share in (("dune sand 1 %", 0.01), ("dune sand 5 %", 0.05), ("loess 15 %", 0.15), ("till 10 %", 0.10), ("till 30 %", 0.30)):
         for times in (5, 10, 17.5):
             co2 = CHEM["co2_air"][0] * times
-            grams = 0.3 * alkalinity(calcite_ph(co2, 9.0), co2, 0.0, 2.37, 1.88, *ORGANIC["santore"]) * 50.04
+            grams = 0.3 * alkalinity(calcite_ph(co2, 9.0), co2, 54.02, 6.67, 2.37, 1.88, *ORGANIC["santore"]) * 50.04
             per_m = share * 1.5e6
             out.append((name, times, grams, 0.2 * per_m / grams, 11000 * grams / per_m))
     return pd.DataFrame(out, columns=["ground", "co2_times_air", "g_m2_a_year", "years_top_20cm", "metres_in_11000_years"])

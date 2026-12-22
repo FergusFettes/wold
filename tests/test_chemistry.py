@@ -60,12 +60,38 @@ def test_off_holds_ph_at_the_base_status():
     assert set(EXCHANGE) == {"sand", "loess", "clay", "peat"}
 
 
-# Stutter et al. 2011, table 3: O-horizon water of two Scottish podzols. H uM; Na, K, Ca, Mg, Al, NO3-N, Cl, SO4-S, carbon mg/l.
+# Stutter et al. 2011, table 3: medians of soil water at three Scottish and Pennine sites. H uM; Na, K, Ca, Mg, Al,
+# NO3-N, Cl, SO4-S, carbon mg/l. Medians of separate series, so their charge need not balance exactly; iron left out.
 @pytest.mark.parametrize("h,na,k,ca,mg,al,no3,cl,so4,doc", [(75.89, 4.95, 0.58, 0.30, 0.40, 0.61, 0.03, 6.79, 1.13, 18.04),
                                                           (65.05, 4.53, 0.85, 0.79, 0.57, 0.75, 0.05, 6.63, 1.21, 17.44)])
-def test_organic_charge_closes_the_balance_of_measured_soil_water(h, na, k, ca, mg, al, no3, cl, so4, doc):
+def test_organic_charge_at_measured_carbon_suits_podzol_water(h, na, k, ca, mg, al, no3, cl, so4, doc):
+    """Chose between two published models; not an independent check, nor one of how much carbon is dissolved."""
     ph = 6 - np.log10(h)
     gap = h / 1000 + na / 22.99 + k / 39.1 + ca / 20.04 + mg / 12.15 - no3 / 14 - cl / 35.45 - so4 / 16.03
-    charge = {name: organic(ph, doc - 54.02 + 6.67 * ph, *m) for name, m in ORGANIC.items()}
+    charge = {name: organic(ph, doc, 0.0, *m) for name, m in ORGANIC.items()}
     assert gap * 0.9 < charge["oliver"] < gap + 3 * al / 26.98
     assert charge["santore"] < gap / 5
+
+
+@pytest.mark.parametrize("carbonate", [0.0, 0.01])
+def test_solver_closes_and_no_layer_holds_more_than_it_can(carbonate):
+    c = soil(carbonate=np.full((N, 2), carbonate))
+    for _ in range(1500):
+        c.year(RAIN, DRAIN)
+    assert c.unsolved.max() < 1e-8
+    assert c.base_saturation.max() <= 1 + 1e-12 and not c.stagnant.any()
+
+
+def test_without_drainage_nothing_leaves_and_the_layer_is_flagged():
+    c, still = soil(carbonate=np.zeros((N, 2))), DRAIN * [1.0, 0.0]
+    for _ in range(3000):
+        c.year(RAIN, still)
+    on = PLACES.area > 0
+    assert np.all(c.stagnant[:, on][..., 1]) and not c.stagnant[..., 0].any()
+    assert np.all(c.last[..., 1, 3] == 0)
+    assert np.all(c.base_saturation <= 1 + 1e-12) and np.nanmax(c.ph) <= c.limit.max() + 1e-9
+    assert np.abs(c.residual()).max() < 1e-7 and c.unsolved.max() < 1e-8
+
+
+def test_measured_works_at_every_level():
+    assert np.isfinite(soil(level="off").measured()[:, PLACES.area > 0]).any()

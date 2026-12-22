@@ -23,26 +23,28 @@ _C = {k: v[0] for k, v in CHEM.items()}
 _K1KH, _UPTAKE_HALF = _C["k1kh"], _C["uptake_half"]
 _DEPOSITION = _C["deposition"]
 LOW, HIGH = 2.0, 9.5
+STAGNANT = 0.01  # m a year; with less drainage nothing leaves a layer, and the chemistry is out of its depth
 
 
 @nb.njit(cache=True)
-def organic(ph, doc_a, groups, pk0, pk1, pk2):
-    """Charge of dissolved organic matter, eq/m3. Its strength may shift with pH: pK = pk0 + pk1 pH + pk2 pH2."""
-    doc = max(54.02 + doc_a - 6.67 * ph, 0.0) / 12
+def organic(ph, doc_a, doc_b, groups, pk0, pk1, pk2):
+    """Charge of dissolved organic matter, eq/m3. Its strength may shift with pH: pK = pk0 + pk1 pH + pk2 pH2.
+    Dissolved carbon is doc_a - doc_b pH, mg/l."""
+    doc = max(doc_a - doc_b * ph, 0.0) / 12
     return groups * doc / (1 + 10.0 ** (pk0 + pk1 * ph + pk2 * ph * ph - ph))
 
 
 @nb.njit(cache=True)
-def alkalinity(ph, co2, doc_a, kal, al_n, groups, pk0, pk1, pk2):
+def alkalinity(ph, co2, doc_a, doc_b, kal, al_n, groups, pk0, pk1, pk2):
     """Bases that water at this pH carries beyond sea salt, eq/m3: bicarbonate and organic anions less H and Al."""
     h = 10.0 ** (3 - ph)
-    return _K1KH * co2 / h + organic(ph, doc_a, groups, pk0, pk1, pk2) - h - 3 * 10.0 ** (3 + kal - al_n * ph)
+    return _K1KH * co2 / h + organic(ph, doc_a, doc_b, groups, pk0, pk1, pk2) - h - 3 * 10.0 ** (3 + kal - al_n * ph)
 
 
-def carriers(ph, co2, doc_a, kal, al_n, *acid):
+def carriers(ph, co2, doc_a, doc_b, kal, al_n, *acid):
     """The parts of `alkalinity`, eq/m3: bicarbonate, organic anions, H and Al."""
     h = 10.0 ** (3 - ph)
-    return _K1KH * co2 / h, organic(ph, doc_a, *acid), h, 3 * 10.0 ** (3 + kal - al_n * ph)
+    return _K1KH * co2 / h, organic(ph, doc_a, doc_b, *acid), h, 3 * 10.0 ** (3 + kal - al_n * ph)
 
 
 @nb.njit(cache=True)
@@ -54,8 +56,8 @@ def saturation(ph, bases, kh, k_al, kal, al_n):
 
 @nb.njit(cache=True)
 def _held(ph, salt, q, cec, want, s):
-    co2, doc_a, kal, al_n, groups, pk0, pk1, pk2, kh, k_al = s
-    c = max(alkalinity(ph, co2, doc_a, kal, al_n, groups, pk0, pk1, pk2) + salt, 1e-6)
+    co2, doc_a, doc_b, kal, al_n, groups, pk0, pk1, pk2, kh, k_al = s
+    c = max(alkalinity(ph, co2, doc_a, doc_b, kal, al_n, groups, pk0, pk1, pk2) + salt, 1e-6)
     held = cec * saturation(ph, c, kh, k_al, kal, al_n)
     taken = want * c / (c + _UPTAKE_HALF)
     return held, q * c, taken
@@ -89,7 +91,7 @@ def calcite_ph(co2, celsius):
 
 
 @nb.njit(cache=True, parallel=True)
-def _step(bases, carb, plants, ph, base_sat, area, cec, props, weather, roots, limit, salt_in, acid, want, drain, dt, flux):
+def _step(bases, carb, plants, ph, base_sat, area, cec, props, weather, roots, limit, salt_in, acid, want, drain, dt, flux, unsolved):
     R, L, H, _ = bases.shape
     for r in nb.prange(R):
         for j in range(L):
@@ -102,32 +104,34 @@ def _step(bases, carb, plants, ph, base_sat, area, cec, props, weather, roots, l
                 come = litter + _DEPOSITION * dt  # bases arriving from above; those of sea salt pass through
                 for k in range(2):
                     x = props[j, h, k]
-                    s = (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9])
-                    q = max(drain[r, j, h, k] * dt, 1e-6)
-                    salt = (salt_flux + acid[r] * dt) / q
+                    s = (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10])
+                    flows = drain[r, j, h, k] >= STAGNANT
+                    q = drain[r, j, h, k] * dt if flows else 0.0
+                    salt = (salt_flux + acid[r] * dt) / q if flows else 0.0
                     wish = want[r, j, h] * roots[k] * dt
                     fresh = weather[j, h, k] * dt
-                    have = bases[r, j, h, k] + come + salt_flux + fresh
-                    dissolved, at = 0.0, 0.0
-                    if carb[r, j, h, k] > 0:
-                        at = limit[j, h, k]
-                        held, out, taken = _held(at, salt, q, cec[j, h, k], wish, s)
-                        dissolved = min(held + out + taken - have, carb[r, j, h, k])  # below zero, calcite forms
-                        have += dissolved
-                    if carb[r, j, h, k] <= 0 or dissolved >= carb[r, j, h, k]:
-                        at = _solve(have, salt, q, cec[j, h, k], wish, s, HIGH)
+                    passing = salt_flux if flows else 0.0
+                    have = bases[r, j, h, k] + come + passing + fresh
+                    at = limit[j, h, k]  # soil never passes calcite's pH: bases beyond it form calcite
+                    held, out, taken = _held(at, salt, q, cec[j, h, k], wish, s)
+                    dissolved = held + out + taken - have
+                    if dissolved > carb[r, j, h, k]:
+                        dissolved = carb[r, j, h, k]
+                        at = _solve(have + dissolved, salt, q, cec[j, h, k], wish, s, at)
+                    have += dissolved
                     carb[r, j, h, k] -= dissolved
                     held, out, taken = _held(at, salt, q, cec[j, h, k], wish, s)
-                    held = have - out - taken  # what rounding leaves stays on the soil
+                    unsolved[r, j, h, k] = max(unsolved[r, j, h, k], abs(have - out - taken - held))
+                    held = have - out - taken  # what the solver leaves over stays on the soil, and is reported
                     bases[r, j, h, k] = held
                     plants[r, j, h] += taken
                     ph[r, j, h, k] = at
-                    base_sat[r, j, h, k] = min(held / cec[j, h, k], 1.0)
+                    base_sat[r, j, h, k] = held / cec[j, h, k]
                     f = flux[r, j, h, k]
                     f[0] += fresh
                     f[1] += come
                     f[2] += taken
-                    come = out - salt_flux
+                    come = out - passing
                     f[3] += come
                     f[4] += dissolved
 
@@ -135,7 +139,7 @@ def _step(bases, carb, plants, ph, base_sat, area, cec, props, weather, roots, l
 def _soil(places: Places, rocks: list[str], covers: list[str], organic_acids: str):
     """Per place, habitat and layer: exchange capacity (eq/m2), constants, weathering per m, layer depth, bulk density."""
     shape = (*places.area.shape, 2)
-    cec, props, weather, mass = np.zeros(shape), np.zeros((*shape, 10)), np.zeros(shape), np.zeros(shape)
+    cec, props, weather, mass = np.zeros(shape), np.zeros((*shape, 11)), np.zeros(shape), np.zeros(shape)
     thick = np.stack([np.minimum(_C["top_m"], places.soil_depth), np.maximum(places.soil_depth - _C["top_m"], 0.05)], -1)
     for (j, h, k) in np.ndindex(shape):
         tex = places.texture[j, h]
@@ -148,7 +152,7 @@ def _soil(places: Places, rocks: list[str], covers: list[str], organic_acids: st
         mass[j, h, k] = rho * 1000 * thick[j, h, k]
         cec[j, h, k] = max(meq, 5.0) * mass[j, h, k] / 1000
         kh, k_al, kal, al_n = EXCHANGE[group][k]
-        props[j, h, k] = (_C["co2_air"] * _C["co2_top" if k == 0 else "co2_sub"], {1: 0.0, 2: -12.7, 3: -8.1}.get(cls, -11.8), kal, al_n, *ORGANIC[organic_acids], kh, k_al)
+        props[j, h, k] = (_C["co2_air"] * _C["co2_top" if k == 0 else "co2_sub"], 54.02 + {1: 0.0, 2: -12.7, 3: -8.1}.get(cls, -11.8), 6.67, kal, al_n, *ORGANIC[organic_acids], kh, k_al)
         source = "organic" if peat else WEATHERING["parent"].get(covers[j]) or WEATHERING["parent"].get(rocks[j], "intermediate")
         wrc = 1 if source == "organic" else WEATHERING["class"][source][cls - 1]
         weather[j, h, k] = 500 * (wrc - 0.5) * (0.70 if cls == 1 else 0.85) / 1e4 * thick[j, h, k]
@@ -180,8 +184,7 @@ class Chemistry:
         self.cec, self.props, weather, mass = _soil(p, self.rocks, self.covers, self.organic_acids)
         a = _C["weather_kelvin"]
         self.weather = weather * np.exp(a / 281 - a / (273 + np.asarray(self.tas)))[:, None, None]
-        self.limit = np.array([[[calcite_ph(self.props[j, h, k, 0], self.tas[j]) for k in range(2)] for h in range(p.area.shape[1])]
-                               for j in range(len(p.names))])
+        self.set_limit()
         shape = (runs, *self.cec.shape)
         self.want = np.broadcast_to(np.asarray(self.litter, float).reshape(runs, *np.shape(self.litter)[1:] or (1, 1)), shape[:3]).copy()
         self.acid = np.zeros(runs) if self.acid is None else np.asarray(self.acid, float)
@@ -196,9 +199,15 @@ class Chemistry:
             b = np.full(p.area.shape, 0.5) if self.base_status is None else self.base_status
             self.ph[:] = (_C["ph_at_0"] + (_C["ph_at_1"] - _C["ph_at_0"]) * b)[..., None]
         self.books = np.zeros((*shape[:3], 3))  # weathered and deposited, leached, edited
+        self.leaving, self.unsolved = np.zeros(shape), np.zeros(shape)
+        self.stagnant = np.zeros(shape, bool)  # layers with too little drainage for their pH to mean anything
         self.last = np.zeros((*shape, len(FLUXES)))  # the past year's flows, eq/m2
         self.log: list[tuple] = []
         self.opening = self.stored()
+
+    def set_limit(self) -> None:
+        """The pH of calcite, after soil CO2 changes."""
+        self.limit = np.vectorize(calcite_ph)(self.props[..., 0], np.asarray(self.tas, float)[:, None, None])
 
     def edit(self, store: str, change, why: str) -> np.ndarray:
         """Add bases (eq/m2; negative takes them) to a store. None goes below empty. Returns, books and logs what moved."""
@@ -222,30 +231,32 @@ class Chemistry:
             args = [np.ascontiguousarray(np.asarray(v, float)) for v in (rain * _C["sea_salt"], self.acid, self.want, drain)]
             for _ in range(steps):
                 _step(s["bases"], s["carbonate"], s["plants"], self.ph, self.base_saturation, self.places.area, self.cec, self.props,
-                      self.weather, self.roots, self.limit, *args, 1.0 / steps, flux)
+                      self.weather, self.roots, self.limit, *args, 1.0 / steps, flux, self.unsolved)
             self.books[..., 0] += flux[..., 0].sum(-1) + _DEPOSITION * (self.places.area > 0)
             self.books[..., 1] += flux[..., 1, 3]
             self.last = flux
-            q = np.maximum(drain, 1e-6)
-            self.leaving = (flux[..., 3] + (rain * _C["sea_salt"])[..., None, None]) / q  # bases in the water, eq/m3
+            self.stagnant = (np.asarray(drain) < STAGNANT) & (self.places.area > 0)[..., None]
+            salt = (rain * _C["sea_salt"])[..., None, None]
+            self.leaving = np.where(drain >= STAGNANT, (flux[..., 3] + salt) / np.maximum(drain, STAGNANT), 0.0)  # bases in the water, eq/m3
         return {"ph": self.ph, "base_saturation": self.base_saturation}
 
     def measured(self, way: str = "water") -> np.ndarray:
         """pH as a laboratory finds it, 2.5 l to 1 kg of dry soil, open to the air: in `water`, or in `cacl2` at
-        10 mol/m3. The exchanger is taken to hold its base saturation while its water is diluted or salted."""
+        10 mol/m3. A sensitivity, not a prediction: the exchanger is taken to hold its base saturation while its
+        water is diluted or salted, so the bases are not conserved."""
         thin = _C["field_water"] / 2.5
         out = np.full(self.ph.shape, np.nan)
         for i in np.ndindex(out.shape):
             if not np.isfinite(self.ph[i]):
                 continue
-            _, doc_a, kal, al_n, groups, *pk, kh, k_al = self.props[i[1:]]
-            old = alkalinity(self.ph[i], *self.props[i[1:]][:8])
+            _, doc_a, doc_b, kal, al_n, groups, *pk, kh, k_al = self.props[i[1:]]
+            old = alkalinity(self.ph[i], *self.props[i[1:]][:9])
             anions = max(self.leaving[i] - old, 0.0) * thin + (20.0 if way == "cacl2" else 0.0)
-            doc = max(54.02 + doc_a - 6.67 * self.ph[i], 0.0)
+            doc = max(doc_a - doc_b * self.ph[i], 0.0)
             lo, hi = LOW, HIGH
             for _ in range(40):
                 mid = 0.5 * (lo + hi)
-                c = alkalinity(mid, _C["co2_air"], doc - 54.02 + 6.67 * mid, kal, al_n, groups * thin, *pk) + anions
+                c = alkalinity(mid, _C["co2_air"], doc, 0.0, kal, al_n, groups * thin, *pk) + anions
                 lo, hi = (mid, hi) if saturation(mid, max(c, 1e-6), kh, k_al, kal, al_n) < self.base_saturation[i] else (lo, mid)
             out[i] = 0.5 * (lo + hi)
         return out

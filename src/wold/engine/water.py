@@ -1,7 +1,8 @@
 """Water equations for one habitat, one step, as scalars. Depths are mm over the habitat, dt is in months.
 
 A soil step takes the month's rain, potential evaporation and temperature and returns the new stores,
-and what was intercepted, drawn by plants, wanted by plants, risen from the water table and drained.
+and what was intercepted, drawn by plants, wanted by plants, risen from the water table and drained. The
+two-layer store also returns what passed from the top layer to the one below, and what was drawn from the top.
 """
 
 import math
@@ -75,7 +76,7 @@ def detailed(w, sub, snow, p, pet, t, catch, demand, cap, cap_top, top_roots, re
     s1 = _layer(sub, cap_sub, d - e)
     e += sub - s1
     rise = min(reach, max(d - e, 0.0))
-    return w1, s1, snow, pi, e + rise, d, rise, drain
+    return w1, s1, snow, pi, e + rise, d, rise, drain, spill, w - w1
 
 
 @nb.njit(cache=True)

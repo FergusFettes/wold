@@ -46,7 +46,7 @@ class Places:
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, flux):
+           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -55,6 +55,8 @@ def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, t
             for h in range(H):
                 wet[r, j, h] = 0.0
                 evap[r, j, h] = want[r, j, h] = risen[r, j, h] = recharge[r, j, h] = 0.0
+                caught[r, j, h] = 0.0
+                passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
             for _ in range(n):
                 gain = 0.0
                 for h in range(H):
@@ -78,9 +80,12 @@ def _month(soil, sub, snow, table, area, height, cap, cap_top, depth, hyd, sy, t
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
                             soil[r, j, h], snow[r, j, h], p, e0, tas[r, j], c, q, cap[j, h], reach, dt)
                     else:
-                        soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain = eq.detailed(
+                        soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
                             soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, tas[r, j], c, q, cap[j, h], cap_top[j, h],
                             top_roots[j, h], reach, dt)
+                        passed[r, j, h] += spill
+                        drawn_top[r, j, h] += top
+                    caught[r, j, h] += pi
                     evap[r, j, h] += e
                     want[r, j, h] += d
                     risen[r, j, h] += rise
@@ -104,6 +109,7 @@ class Engine:
     canopy: np.ndarray | list[str]
     cover: str = "forest"
     steps: dict = field(default_factory=lambda: dict(STEPS))
+    top_m: float = VALUE["top_m"]  # the top of two layers
 
     def __post_init__(self):
         p = self.places
@@ -114,9 +120,9 @@ class Engine:
         self._steps = np.array([self.steps[x] for x in self.soil])
         shape = (self.runs, *p.area.shape)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
-        self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, VALUE["top_m"])
+        self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, self.top_m)
         beta = VALUE["root_beta"]
-        self.top_roots = (1 - beta ** (100 * np.minimum(p.soil_depth, VALUE["top_m"]))) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
+        self.top_roots = (1 - beta ** (100 * np.minimum(p.soil_depth, self.top_m))) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
         hyd = np.array([[TEXTURES[t] for t in row] for row in p.texture])
         self._hyd = hyd[..., [2, 0, 1]]
         self._yield = (hyd[..., 3] * p.area).sum(-1)
@@ -179,10 +185,11 @@ class Engine:
 
     def month(self, tas, pr, pet) -> dict[str, np.ndarray]:
         """One month from (runs, places) climate. Returns what each habitat drew, wanted, took from the water
-        table and drained (mm), and the share of its roots under water."""
+        table and drained (mm), what its leaves caught, what passed and was drawn from the top layer (nan unless the
+        soil has two), and the share of its roots under water."""
         shape = self.seen.shape
         s, p = self.state, self.places
-        f = {k: np.zeros(shape) for k in ("wet", "evap", "want", "risen", "recharge")}
+        f = {k: np.zeros(shape) for k in ("wet", "evap", "want", "risen", "recharge", "caught", "passed", "drawn_top")}
         flux = np.zeros((*shape[:2], 4))
         tas, pr, pet = (np.ascontiguousarray(self._in(k, np.asarray(v, float))) for k, v in (("tas", tas), ("pr", pr), ("pet", pet)))
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
