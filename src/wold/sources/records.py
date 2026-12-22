@@ -1,0 +1,75 @@
+"""Year-by-year climate at single points."""
+
+from __future__ import annotations
+
+import csv
+import re
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+
+import numpy as np
+import requests
+
+from . import AGENT, Raw
+
+TERRACLIMATE = "http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{}_1950_CurrentYear_GLOBE.nc"
+VARIABLES = ("tmax", "tmin", "ppt", "srad", "pet")
+FIRST_YEAR = 1950
+REACH = 3  # nodes to look outward for land when the nearest is sea
+
+
+def _ask(var: str, what: str, kind: str = "ascii") -> str:
+    r = requests.get(f"{TERRACLIMATE.format(var)}.{kind}" + (f"?{what}" if what else ""), headers=AGENT, timeout=120)
+    r.raise_for_status()
+    return r.text
+
+
+@lru_cache(maxsize=1)
+def _axes() -> tuple[np.ndarray, np.ndarray, int]:
+    def axis(name):
+        return np.array(_ask("ppt", name).split(f"{name}[")[-1].split("\n", 1)[1].replace("\n", " ").split(","), float)
+
+    return axis("lat"), axis("lon"), len(axis("time"))
+
+
+@lru_cache(maxsize=None)
+def _packing(var: str) -> tuple[float, float, int]:
+    text = _ask(var, "", "das").split(f"    {var} {{")[1].split("}")[0]
+    return tuple(float(re.search(rf"\b{k} (\S+);", text).group(1)) for k in ("scale_factor", "add_offset", "_FillValue"))
+
+
+def _series(var: str, i: int, j: int, n: int) -> np.ndarray:
+    text = _ask(var, f"{var}.{var}[0:1:{n - 1}][{i}:1:{i}][{j}:1:{j}]")
+    v = np.array([float(x) for x in re.findall(r"^\[\d+\]\[0\], (\S+)$", text, re.M)])
+    if len(v) != n:
+        raise ValueError(f"terraclimate {var}: {len(v)} months, expected {n}")
+    scale, offset, fill = _packing(var)
+    return np.where(v == fill, np.nan, v * scale + offset)
+
+
+def _download(lon: float, lat: float, out) -> None:
+    lats, lons, n = _axes()
+    n -= n % 12
+    i0, j0 = int(np.abs(lats - lat).argmin()), int(np.abs(lons - lon).argmin())
+    near = sorted(((i, j) for i in range(i0 - REACH, i0 + REACH + 1) for j in range(j0 - REACH, j0 + REACH + 1)),
+                  key=lambda p: np.hypot(lats[p[0]] - lat, (lons[p[1]] - lon) * np.cos(np.radians(lat))))
+    i, j = next(p for p in near if np.isfinite(_series("ppt", *p, 12)).all())
+    with ThreadPoolExecutor(3) as ex:
+        cols = list(ex.map(lambda v: _series(v, i, j, n), VARIABLES))
+    with open(out, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["year", "month", *VARIABLES, "node_lat", "node_lon"])
+        for k in range(n):
+            w.writerow([FIRST_YEAR + k // 12, k % 12 + 1, *[f"{c[k]:.2f}" for c in cols], f"{lats[i]:.5f}", f"{lons[j]:.5f}"])
+
+
+def terraclimate(raw: Raw, lon: float, lat: float) -> dict[str, np.ndarray]:
+    """'years', and (years, 12) arrays: 'tas' degC (mean of the daily extremes), 'pr' mm, 'srad' W/m2 and
+    'pet' mm (Penman-Monteith reference), at the nearest land node, about 4 km apart."""
+    rel = f"terraclimate/{lat:.3f}_{lon:.3f}.csv"
+    p = raw.get("terraclimate", rel) if raw.exists(rel) else raw.add(
+        "terraclimate", rel, TERRACLIMATE.format("{" + ",".join(VARIABLES) + "}"), lambda tmp: _download(lon, lat, tmp))
+    a = np.genfromtxt(p, delimiter=",", names=True)
+    c = {k: a[k].reshape(-1, 12) for k in ("year", *VARIABLES)}
+    return {"years": c["year"][:, 0].astype(int), "tas": (c["tmax"] + c["tmin"]) / 2, "pr": c["ppt"],
+            "srad": c["srad"], "pet": c["pet"]}

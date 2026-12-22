@@ -1453,3 +1453,8 @@ os_open_rivers/oprvrs_gpkg_gb.zip:
   sha256: abc676f979424772a9f52525b6acb30e1ae8ff6baa178e89c72a8a17e4f80678
   source: os_open_rivers
   url: https://api.os.uk/downloads/v1/products/OpenRivers/downloads?area=GB&format=GeoPackage&redirect
+terraclimate/50.972_-0.356.csv:
+  bytes: 51076
+  sha256: 253066e8a4ba6a126b30d71397189b676fa19502a2e6a9f8df39c380cdcdf9e9
+  source: terraclimate
+  url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
