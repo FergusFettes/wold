@@ -395,15 +395,16 @@ DEPTH = {"bgs_sdtm": bgs_sdtm, "soilgrids2017_depth": soilgrids2017_depth}
 
 
 def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid):
-    """A local crop that covers the grid, or a new one named by the box it was cut for: the whole cut
-    (`raw.reach`) if the grid is one block of it."""
-    if raw.exists(rel) and rasters.covers(p := raw.get(source, rel), grid):
-        return p
-    grid = raw.reach or grid
+    """The local copy if it covers the whole cut (`raw.reach`), else a crop made for the cut and named by
+    its box. A grid outside the cut stands for itself."""
+    r = raw.reach
+    if r is not None and r.crs == grid.crs and box(*r.bounds).covers(box(*grid.bounds)):
+        grid = r
+    if (p := raw.find(rel)) and rasters.covers(p, grid):
+        return raw.get(source, rel)
     stem, name = rel.rsplit("/", 1)
     key = "_".join(f"{v:.0f}" for v in grid.bounds)
     mine = f"{stem}/{grid.crs.replace(':', '')}_{key}/{name}"
-    raw.used.get(source, {}).pop(rel, None)
     if raw.exists(mine):
         return raw.get(source, mine)
     return raw.add(source, mine, url, lambda tmp: rasters.crop_remote(url, grid, tmp))

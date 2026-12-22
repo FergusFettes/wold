@@ -99,8 +99,12 @@ class Raw:
             seen = self._lock_seen = (key, _load(self._lock_path) or {})
         return seen[1]
 
+    def find(self, rel: str) -> Path | None:
+        """Where a file is, without checking it or counting it as used."""
+        return next((d / rel for d in self.dirs if (d / rel).exists()), None)
+
     def exists(self, rel: str) -> bool:
-        return any((d / rel).exists() for d in self.dirs)
+        return self.find(rel) is not None
 
     def get(self, source: str, rel: str) -> Path:
         """The verified local file for a path relative to a raw directory."""
