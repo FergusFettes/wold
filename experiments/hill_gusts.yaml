@@ -16,3 +16,4 @@ second try:  # NOAA's open hourly and daily weather reports, written before any 
   gust50: Gumbel by L-moments through the highest gust of each July-to-June year
   method test: Eskdalemuir and Tiree, whose 50-year gusts are known (44.1 and 51.1 m/s, read off a published curve). Both must come within 10 %, or the source is dropped before any hill is scored
   choice: as above, four open stations above 200 m or no rule. Cairn Gorm's summit counts once, from whichever record has more years
+  found: Eskdalemuir 44.1 (0 %), Tiree 44.7 (-13 %). Tiree fails, so the source is dropped and no hill station was read. Eskdalemuir's yearly highest gusts drop from 1994, which suggests that what was reported changed
