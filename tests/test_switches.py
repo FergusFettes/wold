@@ -21,7 +21,7 @@ CASES = [("off", "simple", "off", "off"), ("simple", "simple", "simple", "on"), 
 YEARS = 40
 
 
-def grow(places, cases, seeds, patches=2):
+def grow(places, cases, seeds, patches=2, **climate):
     runs = [(c, s, k) for c in cases for s in seeds for k in range(patches)]
     p = replace(PLACES, **{k: getattr(PLACES, k)[places] for k in ("area", "soil_depth", "height", "wetness", "texture")},
                 names=[PLACES.names[j] for j in places])
@@ -32,8 +32,9 @@ def grow(places, cases, seeds, patches=2):
     engine = Engine(p, *([c[i] for c, *_ in runs] for i in (1, 2, 3)))
     fields = {"classes": [dict(flood_days=0.0, scour=0.0)] * 4, "base_status[class]": np.full(p.area.shape, 0.5),
               "elevation": np.zeros(len(places))}
-    g = switches.WoldGround(engine, weather, fields, 0.01, places, [s * 100 + k for _, s, k in runs], ALPHA, np.zeros(len(runs), bool))
-    ba, stopped, stood = switches.grow(g, LIB, YEARS, 0.02, "bins", 20)
+    g = switches.WoldGround(engine, weather, fields, 0.01, places, [s * 100 + k for _, s, k in runs], ALPHA, np.zeros(len(runs), bool), bool(climate),
+                            switches.held([dict(zip(("weather", "soil", "table", "canopy", "hold"), c, strict=False)) | {"seed": s, "patch": k} for c, s, k in runs]))
+    ba, stopped, stood = switches.grow(g, LIB, YEARS, 0.02, "bins", 20, **climate)
     return g, runs, ba, stopped, stood
 
 
@@ -83,3 +84,14 @@ def test_settling_needs_the_last_century_and_a_band_that_does_not_widen():
     shift = np.array([10.0] * 60 + [30.0] * 11)
     assert switches.settling(shift[:, None], np.array([30.0]), 0.05)[0] == 600
     assert switches.settling(np.full((71, 1), 10.0), np.array([10.0]), 0.05)[0] == 0
+
+
+def test_holding_every_signal_gives_the_average_years_trees_and_holding_one_does_not():
+    at = ("simple", "off", "off")
+    cases = [("off", *at, "none"), ("simple", *at, "none"), ("simple", *at, "drought+degree_days+cold+warm"), *(("simple", *at, k) for k in switches.SIGNALS)]
+    _, runs, ba, *_ = grow([0, 1, 2], cases, [0], **switches.LIMITS["yearly"])
+    of = lambda c: ba[:, :, [i for i, r in enumerate(runs) if r[0] == c]]  # noqa: E731
+    np.testing.assert_array_equal(of(cases[2]), of(cases[0]))
+    assert not np.array_equal(of(cases[1]), of(cases[0]))
+    for c in cases[3:5]:
+        assert not np.array_equal(of(c), of(cases[1]))

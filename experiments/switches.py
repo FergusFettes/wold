@@ -35,6 +35,7 @@ from wold.sources.records import terraclimate
 HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
+SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5"), "cold": ("t_cold",), "warm": ("t_warm",)}
 MAX_COLUMNS = 100_000
 
 
@@ -54,7 +55,8 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 yearly: bool = False):
+                 yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = ()):
+        self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
         self.e, self.w, self.alpha = engine, weather, alpha_min
         self.fixed_wetness = fixed_wetness[:, None, None]
         self.j, self.h = np.nonzero(engine.places.area >= min_area)
@@ -103,9 +105,13 @@ class WoldGround:
                   "site_fraction": np.ones((*self.shape, 1)), "soil_maturity": np.full(self.shape, 1000.0),
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
-            self.index.append(stand["index"].astype("float32"))
+            for signal, to, source in self.hold:
+                for k in SIGNALS[signal]:
+                    f[k] = np.array(f[k])
+                    f[k][:, to] = f[k][:, source]
+            self.index.append(f["moisture"].astype("float32"))
             self.wetness.append(stand["wetness"].astype("float32"))
-            self.stopped.append(stand["index"][..., None] <= self.alpha)  # where weald's drought factor is zero
+            self.stopped.append(f["moisture"][..., None] <= self.alpha)  # where weald's drought factor is zero
             self.year, self.now = years.start, {k: np.asarray(v)[None] for k, v in f.items()}
             self.spent += time.perf_counter() - t0
         return self.now
@@ -135,10 +141,24 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     picks = np.stack([draw(s + 1, len(record.years), years, spec["block"]) for s in range(seeds)])
     weather = Weather(fields["tas"], fields["pr"], fields["pet"], record, picks,
                       np.array([r["seed"] for r in runs]), [r["weather"] for r in runs])
+    hold = held(runs)
     engine = Engine(places, *([r[k] for r in runs] for k in ("soil", "table", "canopy")))
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold), cases
+
+
+def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """Runs told to hold a signal take it from the run that differs only in having the average year's weather."""
+    key = lambda r, **new: tuple(sorted((r | new).items()))  # noqa: E731
+    at = {key(r): i for i, r in enumerate(runs)}
+    out = []
+    for signal in SIGNALS:
+        to = [i for i, r in enumerate(runs) if signal in r.get("hold", "none").split("+")]
+        if to:
+            assert all(runs[i]["canopy"] == "off" for i in to), "with canopy feedback the twin's water depends on its own trees"
+            out.append((signal, np.array(to), np.array([at[key(runs[i], weather="off", hold="none")] for i in to])))
+    return out
 
 
 def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int, **config):

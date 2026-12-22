@@ -1,0 +1,15 @@
+# Which signal of the yearly weather moves the trees? Each is held at its average year in turn, then left to vary alone.
+extends: switches.yaml
+factors: {weather: [], soil: [], table: [], canopy: [], hold: []}
+cases:  # weather, soil, table, canopy, signals held at the average year
+  - [off, simple, off, off, none]
+  - [simple, simple, off, off, none]
+  - [simple, simple, off, off, drought]
+  - [simple, simple, off, off, degree_days]
+  - [simple, simple, off, off, cold]
+  - [simple, simple, off, off, warm]
+  - [simple, simple, off, off, degree_days+cold+warm]
+  - [simple, simple, off, off, drought+cold+warm]
+  - [simple, simple, off, off, drought+degree_days+warm]
+  - [simple, simple, off, off, drought+degree_days+cold]
+  - [simple, simple, off, off, drought+degree_days+cold+warm]
