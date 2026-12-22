@@ -63,3 +63,46 @@ CANOPY = {
     "grass": (0.0, 1.0),  # no interception; potential evaporation is defined for short grass
     "bare": (0.0, VALUE["open_demand"]),
 }
+
+# ---- chemistry ----------------------------------------------------------------------------------
+# VSD: Posch and Reinds 2003 (RIVM 259101012). MM: UNECE Mapping Manual 2004, ch. 5.3. RT: Reinds, Thomas et al. 2021
+# (UBA Dokumentationen 03/2021).
+CHEM = {
+    "top_m": (0.2, "the mineral layer Reich et al. 2005 sampled"),
+    "k1kh": (0.02, "VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm"),
+    "co2_air": (2.8e-4, "carbon dioxide before 1750, atm (ice cores)"),
+    "co2_top": (10.0, "MM p. V-26, after Bouten et al. 1987: 5-15 times the air in the E layer"),
+    "co2_sub": (17.5, "MM p. V-26, after Bouten et al. 1987: 15-20 times the air in the B layer"),
+    "acid_groups": (0.023, "RT section 3.2.3, after Santore et al. 1995: acid groups, mol per mol of dissolved carbon"),
+    "pk_organic": (4.5, "MM p. V-27: strength of dissolved organic acids"),
+    "weather_kelvin": (3600.0, "MM eq. 5.39, after Sverdrup 1990"),
+    "uptake_half": (0.005, "MM p. V-23: plants take no calcium below 5 meq/m3; here half their fill at that (prior shape)"),
+    "deposition": (0.01, "prior: bases in rain and dust beyond sea salt, before industry, eq/m2 a year"),
+    "sea_salt": (0.02, "prior: calcium, magnesium and potassium of sea salt in British rain, eq/m3"),
+    "carbon_top": (3.0, "prior: organic carbon of the top layer, %"),
+    "carbon_sub": (0.7, "prior: organic carbon below, %"),
+    "carbon_peat": (40.0, "prior: organic carbon of peat, %"),
+    "ph_at_0": (3.5, "prior: pH where base status is 0, for the level `off`"),
+    "ph_at_1": (7.5, "prior: pH where base status is 1, for the level `off`"),
+}
+# VSD tables 16 and 17 (log Gapon constants of H and Al against bases) and table 4 (log K and exponent of aluminium).
+# Top: 0-30 cm, aluminium at 10-30 cm. Below: 30-60 cm (loess 60-100 cm), aluminium at 30-100 cm.
+EXCHANGE = {
+    "sand": ((3.253, 0.607, 2.37, 1.88), (3.662, 0.819, 5.20, 2.51)),
+    "loess": ((3.170, 0.221, 3.29, 1.90), (3.232, 0.390, 4.55, 2.17)),
+    "clay": ((3.620, -0.609, 7.88, 2.65), (3.521, -1.476, 7.88, 2.65)),
+    "peat": ((2.773, -0.247, -1.06, 1.31), (2.944, -0.740, -1.06, 1.31)),
+}
+EXCHANGE_SD = {"sand": (0.311, 0.472), "loess": (0.206, 0.647), "clay": (0.530, 0.731), "peat": (0.190, 0.404)}  # 0-30 cm
+SOIL_GROUP = {"sand": "sand", "loamy_sand": "sand", "sandy_loam": "sand", "loam": "clay", "silt_loam": "loess", "clay_loam": "clay",
+              "silty_clay": "clay", "clay": "clay"}
+# VSD table 5: texture class and its average clay, %. Which class each texture falls in follows its definition.
+TEXTURE_CLASS = {"sand": (1, 6.0), "loamy_sand": (1, 6.0), "sandy_loam": (1, 6.0), "loam": (2, 20.0), "silt_loam": (3, 20.0),
+                 "clay_loam": (2, 20.0), "silty_clay": (4, 45.0), "clay": (4, 45.0)}
+# MM tables 5.13 and 5.14: weathering class by parent material and texture class 1-5.
+WEATHERING = {
+    "class": {"acidic": (1, 3, 3, 6, 6), "intermediate": (2, 4, 4, 6, 6), "basic": (2, 5, 5, 6, 6)},
+    "parent": {"glaciofluvial_sand_gravel": "acidic", "blown_sand": "acidic", "river_terrace": "acidic", "sandstone": "acidic",
+               "conglomerate_breccia": "acidic", "felsic_igneous": "acidic", "metamorphic_psammite_quartzite": "acidic",
+               "gneiss_migmatite": "acidic", "unconsolidated_tertiary": "acidic", "mafic_igneous": "basic", "volcaniclastic": "basic"},
+}
