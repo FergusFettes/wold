@@ -23,8 +23,12 @@ ARMS = {"monthly": ("simple", "detailed"), "converged": ("fine", "detailed"), "s
 def arms(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
     if len(spec["factors"].get("soil", [])) != 3:
         return effects(d, spec).assign(arm="monthly")
-    return pd.concat([effects(d[d["soil"].isin(two)], spec | {"factors": spec["factors"] | {"soil": list(two)}}).assign(arm=arm)
-                      for arm, two in ARMS.items()], ignore_index=True)
+    of = lambda d, two, drop=(): effects(d[d["soil"].isin(two)], spec | {"factors": {k: v for k, v in (spec["factors"] | {"soil": list(two)}).items() if k not in drop}})  # noqa: E731
+    out = [of(d, two).assign(arm=arm) for arm, two in ARMS.items()]
+    if spec["factors"].get("weather") == ["off", "simple"]:  # each switch again with yearly weather alone, not averaged with the average year
+        dry = d[d["weather"] == "simple"]
+        out += [of(dry, ARMS[arm], ("weather",)).assign(arm=f"{arm}, yearly weather") for arm in ("monthly", "converged")]
+    return pd.concat(out, ignore_index=True)
 
 
 def effects(d: pd.DataFrame, spec: dict) -> pd.DataFrame:
@@ -81,7 +85,7 @@ def main():
     roots = [Path(a) for a in sys.argv[1:]]
     s, spec = verdicts(roots[0])
     order = [" x ".join(t) for n in (1, 2) for t in itertools.combinations(spec["factors"], n)]
-    print(s.groupby(["arm", "supply", "kind", "switch"])["verdict"].value_counts().unstack(fill_value=0).reindex(order, level=3).to_string())
+    print(s.groupby(["arm", "supply", "kind", "switch"])["verdict"].value_counts().unstack(fill_value=0).reindex(order, level=3).dropna(how="all").to_string())
     if len(roots) > 1:
         keys = ["arm", "supply", "switch", "place", "kind"]
         both = s.merge(verdicts(roots[1])[0], on=keys, suffixes=("", "_2"))

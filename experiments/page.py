@@ -14,6 +14,7 @@ import pandas as pd
 HERE = Path(__file__).parent
 SWITCH = {"weather": "Yearly weather", "soil": "Two soil layers", "table": "Water table", "canopy": "Canopy feeds back"}
 KIND = {"basal_area": "Basal area", "share": "Species shares", "species": "Number of species", "growth_stops": "Drought stops growth", "settle_years": "Years to settle"}
+ARMS = {"monthly": "all", "monthly, yearly weather": "dry"}
 SETUPS = [("off", "off", "Average year"), ("simple", "off", "Yearly weather"), ("simple", "simple", "Yearly weather and water table")]
 TREES = {"Lime": ["lime"], "Ash": ["ash"], "Elm": ["elm"], "Pine": ["pine"], "Aspen": ["aspen"], "Alder and willows": ["alder", "willow", "white_willow"],
          "Birch": ["birch"]}
@@ -31,15 +32,15 @@ def main():
     ap.add_argument("--words", type=Path, required=True, help="title, lede and a paragraph for each part")
     a = ap.parse_args()
     v = pd.read_csv(a.root / "bins" / "verdicts.csv")
-    v = v[v["arm"] == "monthly"]
+    v = v[v["arm"].isin(ARMS)]
     firm = pd.read_csv(a.root / "individuals" / "agreement.csv")
-    firm = firm[firm["arm"] == "monthly"].set_index(["supply", "switch", "place", "kind"])["firm"].to_dict()
+    firm = firm[firm["arm"].isin(ARMS)].set_index(["arm", "supply", "switch", "place", "kind"])["firm"].to_dict()
     name = lambda s: " × ".join(SWITCH[x] if i == 0 else SWITCH[x].lower() for i, x in enumerate(s.split(" x ")))  # noqa: E731
     order = [s for s in dict.fromkeys(v["switch"]) if " x " not in s]
     order = [s for s in SWITCH if s in order] + sorted(s for s in dict.fromkeys(v["switch"]) if " x " in s)
     places = json.loads(v["place"].drop_duplicates().to_json(orient="values"))
-    cells = [{"s": r.supply, "w": order.index(r.switch), "p": r.place, "k": r.kind, "o": r.outcome, "e": None if pd.isna(r.effect) else round(r.effect, 3),
-              "h": None if pd.isna(r.half) else round(r.half, 3), "v": r.verdict, "f": firm.get((r.supply, r.switch, r.place, r.kind))} for r in v.itertuples()]
+    cells = [{"a": ARMS[r.arm], "s": r.supply, "w": order.index(r.switch), "p": r.place, "k": r.kind, "o": r.outcome, "e": None if pd.isna(r.effect) else round(r.effect, 3),
+              "h": None if pd.isna(r.half) else round(r.half, 3), "v": r.verdict, "f": firm.get((r.arm, r.supply, r.switch, r.place, r.kind))} for r in v.itertuples()]
     ba, share = [], []
     for trees in ("bins", "individuals"):
         d = table(a.root / trees)

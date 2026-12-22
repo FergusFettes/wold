@@ -53,7 +53,7 @@ details { margin-top:12px; font-size:14px; } details table { border-spacing:0; }
 <label>Trees held as<select id="trees"><option value="bins">height bins, 12 places</option><option value="individuals">individuals, 7 places</option></select></label>
 </div>
 <h2>What each switch changes</h2><p id="w1"></p>
-<p><label>Outcome<select id="kind"></select></label></p>
+<p class="controls" style="margin:0;position:static"><label>Outcome<select id="kind"></select></label> <label>Averaged over<select id="arm"><option value="all">average-year and yearly weather</option><option value="dry">yearly weather only</option></select></label></p>
 <div class="card"><div class="key" id="hkey"></div><table class="heat" id="heat"></table></div>
 <p class="soft" id="note1"></p>
 <h2>How much forest stands</h2><p id="w2"></p>
@@ -85,11 +85,12 @@ const show = (k, e) => e == null ? "–" : k == "basal_area" ? (e > 0 ? "+" : "�
 const units = { basal_area: "% of basal area", share: "percentage points, for the species that moves most", species: "species", growth_stops: "percentage points of basal area", settle_years: "years" };
 function heat() {
   const k = $("kind").value, s = $("supply").value, t = $("heat"), one = $("trees").value == "individuals"; t.replaceChildren();
-  const cells = D.cells.filter(c => c.k == k && c.s == s), by = {}; for (const c of cells) by[c.w + c.p] = c;
+  const cells = D.cells.filter(c => c.k == k && c.s == s && c.a == $("arm").value), by = {}; for (const c of cells) by[c.w + c.p] = c;
   const places = D.places.filter(p => !one || D.cells.some(c => c.p == p && c.f != null));
   const h = add(add(t, "thead"), "tr"); add(h, "th", {}, ""); for (const p of places) add(h, "th", { scope: "col" }, nice(p));
   const body = add(t, "tbody"), top = Math.max(...cells.filter(c => c.v == "matters").map(c => Math.abs(c.e)), 1e-9);
   D.switches.forEach((name, w) => {
+    if (!cells.some(c => c.w == w)) return;
     const r = add(body, "tr", w == 4 ? { class: "pairs" } : {}); add(r, "th", { scope: "row" }, name);
     for (const p of places) {
       const c = by[w + p]; if (!c) { add(r, "td", { class: "no" }, "–"); continue; }
@@ -145,7 +146,7 @@ function signals() {
       el("line", { x1: x(r.e - r.h), x2: x(r.e + r.h), y1: y, y2: y, stroke: "var(--ink)", "stroke-width": 1.5 });
       hover(el("rect", { x: 0, y: y - 14, width: 330, height: 28, fill: "transparent" }), `${nice(p)}, ${names[k].toLowerCase()}\n${r.e > 0 ? "+" : "−"}${Math.abs(r.e).toFixed(1)} ± ${r.h.toFixed(1)} m²/ha\n${r.t}`); }); }
 }
-const draw = () => { signals(); heat(); forest(); winners(); }; for (const i of ["supply", "trees", "kind"]) $(i).addEventListener("change", draw); draw();
+const draw = () => { signals(); heat(); forest(); winners(); }; for (const i of ["supply", "trees", "kind", "arm"]) $(i).addEventListener("change", draw); draw();
 </script>
 </body>
 </html>
