@@ -251,6 +251,28 @@ def test_open_bog_holds_its_water_and_nothing_else_changes():
         Engine(replace(p, to_channel=None), ["detailed"], ["river"], ["off"], cover="grass")
 
 
+def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carries():
+    plain = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"])
+    p = replace(plain, fen=np.array([True, False, False]))
+    w = weather([-1])
+
+    def after(places, table="limited", flow=np.inf, **how):
+        e = Engine(places, ["detailed"], [table], ["on"], **how)
+        for y in range(5):
+            out = e.year(w.year(y) | {"flow": np.full((1, 3, 12), flow)})
+        assert np.abs(e.residual()).max() < 1e-8
+        return e, out["wetness"][0]
+
+    (e, fed), (_, dry) = after(p, fen_supply_mm=20.0), after(plain)
+    assert np.argwhere(e.fenny).tolist() == [[0, 2]]
+    assert fed[0, 2] > dry[0, 2] and np.array_equal(fed[1:], dry[1:])
+    held = [after(p, fen_supply_mm=mm, flow=flow)[0].state["held"][0, 0, 2] for mm, flow in ((20.0, np.inf), (0.0, np.inf), (20.0, 0.0))]
+    assert held[0] > held[1] == held[2]
+    for how in ({"fen": False}, {"table": "off"}):
+        assert not after(p, **how)[0].fenny.any()
+        assert np.array_equal(after(p, **how)[1], after(plain, **{k: v for k, v in how.items() if k != "fen"})[1])
+
+
 def test_a_river_that_rises_wets_its_bank():
     w, e = weather([-1] * 2), Engine(PLACES, ["simple"] * 2, ["river"] * 2, ["off"] * 2)
     stage = np.zeros((2, 3, 12))

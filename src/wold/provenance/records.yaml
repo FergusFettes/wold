@@ -392,6 +392,8 @@ constants:
   recession_days: {status: published, read: secondhand}
   bog_held: {status: published, read: source}
   bog_yield: {status: published, read: source}
+  fen_yield: {status: published, read: secondhand}
+  fen_supply_mm: {status: published, read: secondhand}
   bog_k: {status: adapted, read: source}
   loose_yield: {status: published, read: source}
   loose_m: {status: published, read: source}

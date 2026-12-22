@@ -30,6 +30,7 @@ from .params import CANOPY, DAYS, FIXED_INDEX, TEXTURES, VALUE
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
 BANK = "riverbank"
+FEN_GROUND = ("floodplain", "valley_floor")
 FEEDBACK = {"off": None, "on": "bare", "grass": "grass"}  # what lies between crowns
 _LOOSE_YIELD, _LOOSE_M, _LOOSE_FLOW, _LOOSE_FADE, _MOSS_DRY_M, _MOSS_DRY = (VALUE[k] for k in ("loose_yield", "loose_m", "loose_flow", "loose_fade", "moss_dry_m", "moss_dry"))
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
@@ -57,6 +58,8 @@ class Places:
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
     bog: np.ndarray | None = None  # (places,), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
+    fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
+    feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
 
 
 @nb.njit(cache=True)
@@ -96,7 +99,7 @@ def _shed(held, days, base, sy, loose):
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss):
+           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss, feed):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -152,6 +155,13 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
                         out_of_table = 0.0 if perched else rise
                         full = _full(base[j, h], held_yield[j, h], loose[j, h])
+                        if feed[j, h] > 0:
+                            given = min(feed[j, h] * dt, max(full - x, 0.0))
+                            if limited:
+                                given = min(given, max(left, 0.0) / a)
+                                left -= a * given
+                            x += given
+                            straight -= a * given
                         under = max(depth[j, h] - _depth(x, base[j, h], held_yield[j, h], loose[j, h]), 0.0)
                         if how == 3:
                             low = depth[j, h] * (1 - cap_top[j, h] / max(cap[j, h], 1e-9))  # the share of the depth below the top layer
@@ -208,10 +218,13 @@ class Engine:
     steps: dict = field(default_factory=lambda: dict(STEPS))
     top_m: float = VALUE["top_m"]  # the top of two layers
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
+    fen: bool = True  # fen peat does too, under any cover, and is fed; False treats it as silt loam that drains to the stream
+    fen_supply_mm: float = VALUE["fen_supply_mm"]
 
     def __post_init__(self):
         self.runs = len(self.soil)
         self.boggy, p = self._boggy()
+        self.fenny, p = self._fenny(p)
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
         self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
@@ -219,8 +232,9 @@ class Engine:
         shape = (self.runs, *p.area.shape)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
         self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, self.top_m)
-        self.cap[self.boggy] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
-        self.cap_top[self.boggy] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
+        for peat in (np.broadcast_to(self.boggy[:, None], self.cap.shape), self.fenny):
+            self.cap[peat] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
+            self.cap_top[peat] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
         beta = VALUE["root_beta"]
         self.top_roots = (1 - beta ** (100 * np.minimum(p.soil_depth, self.top_m))) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
         hyd = np.array([[TEXTURES[t] for t in row] for row in p.texture])
@@ -239,6 +253,7 @@ class Engine:
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
         self._loose = none.copy() if p.loose is None else np.ascontiguousarray(p.loose, float)
+        self._feed = none.copy() if p.feed is None else np.ascontiguousarray(p.feed, float)
         self._moss = np.zeros(none.shape, bool) if p.moss is None else np.ascontiguousarray(p.moss, bool)
         if ((self._loose > 0) | self._moss)[(self._base <= 0) & (p.area > 0)].any():
             raise ValueError("loose peat and bog moss need a floor that holds water up")
@@ -268,6 +283,21 @@ class Engine:
         base = np.where(on[:, None] & (p.area > 0) & (np.array(p.habitats) != BANK), p.soil_depth, 0.0)
         deep = 4 * VALUE["bog_yield"] * far**2 / (math.pi**2 * VALUE["bog_k"] / 1000 * np.where(p.soil_depth > 0, p.soil_depth, 1.0))
         return on, replace(p, base=base, held_yield=np.full(p.area.shape, VALUE["bog_yield"]), seep_days=deep, loose=np.where(base > 0, far, 0.0), moss=base > 0)
+
+    def _fenny(self, p: Places) -> tuple[np.ndarray, Places]:
+        """Which ground is treated as fen, (places, habitats), and the places with its floor and its water. Low ground on fen peat, but
+        not the bank; none without a water table in every run."""
+        none = np.zeros(p.area.shape, bool)
+        if not self.fen or p.fen is None or any(t == "off" for t in self.table):
+            return none, p
+        on = np.asarray(p.fen, bool)[:, None] & np.isin(p.habitats, FEN_GROUND) & (p.area > 0)
+        if not on.any():
+            return none, p
+        was = {k: np.full(on.shape, fill) if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0), ("feed", p.feed, 0.0))}
+        if (was["base"][on] > 0).any():
+            return none, p  # the caller, or the bog rule, has described this floor
+        new = {"base": p.soil_depth, "held_yield": VALUE["fen_yield"], "seep_days": np.inf, "feed": self.fen_supply_mm}
+        return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 
     # ---- from outside ----------------------------------------------------------------------------
 
@@ -326,7 +356,7 @@ class Engine:
                self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
                demand, self.top_roots, VALUE["root_beta"], VALUE["recession_days"], DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
-               self._base, self._held_yield, self._seep, self._loose, self._moss)
+               self._base, self._held_yield, self._seep, self._loose, self._moss, self._feed)
         self.books[..., :4] += flux
         f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
         return f
