@@ -28,3 +28,9 @@ factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
 #   no-beech-no-pine    the Pennines: birch gains but does not pass half; ash and rowan share the rest
 #   no-beech-reset60    stands cleared every 60 years on average, not 300: birch over 10 % on the Pennines, pine still first
 #   Why birch is expected to stay low: it needs the most light of all (dies below 0.40 of full light; pine 0.35) and grows to 25 m under pine's 30, so pine overtops it from the first cohort
+#   Found, plentiful / scarce seed (warmth.py)
+#   no-beech            right on the Pennines (pine 75 to 79 / 82 %, birch 3 to 5 %), Affric (pine 36 / 30 %) and Ennerdale (elm 25 / 40 %, level with oak when plentiful). Wrong at Carrifran, where pine leads (29 / 30 %) over yew and oak
+#   no-beech-no-pine    birch 19 to 21 / 22 to 33 %, beside hazel, juniper, willow, rowan and aspen, not ash. Only 14 to 15 / 7 to 9 m2/ha
+#   no-beech-reset60    wrong: birch 6 / 6 to 10 %. Pine still leads with 51 to 78 %
+#   So pine keeps birch down even in young stands, and birch makes little wood alone
+#   dry years           real weather against average: the change under A and old is within 3 points with plentiful seed (3.4 at Ingleborough), but at Carrifran with scarce seed the loss is 13 % under A and 23 % under old
