@@ -1,12 +1,13 @@
 """Failed, empty and fine-terrain cuts, and what a store says about itself."""
 
+import json
 
 import numpy as np
 import pytest
 from conftest import BOX, X0, Y0, height, tif
 
 import wold
-from wold import store
+from wold import card, store
 from wold.cut import cut, habitats, plan_sources
 from wold.grid import Grid
 from wold.sources import ChecksumError, ground, terrain
@@ -63,6 +64,18 @@ def test_a_box_of_sea_can_be_cut(raw, tmp_path, preset):
     t = wold.fetch(sea.bounds, "open", tmp_path / "out", verify=True)
     assert (t.fields["land_fraction"] == 0).all() and m["fields"]["land_fraction"]["status"] == "present"
     assert np.isfinite(t.fields["tas"]).all()
+
+
+def test_card_describes_the_cut_it_belongs_to(raw, tmp_path, monkeypatch):
+    m = cut(SMALL, "everything", tmp_path / "old", raw, use={"climate": ["chelsa_trace21k"]}, habitat_preset="mosaic")
+    text = (tmp_path / "old/everything/CARD.md").read_text()
+    assert "11.7 ka BP" in text and "1981-2010" not in text.split("## Known faults")[1]
+    assert "Terrain pixels are 50 m" in text
+    m = json.loads(json.dumps(m))
+    m["habitat"]["pixel_m"] = 10.0
+    assert "Terrain pixels are 10 m" in card.render(m)
+    m["habitat"] = None
+    assert "Terrain pixels" not in card.render(m)
 
 
 def test_every_crop_that_was_read_is_recorded(raw, tmp_path, monkeypatch):

@@ -44,21 +44,34 @@ def priors(field: str, water: str) -> tuple[int, list[str]]:
     return n, out
 
 
-FAULTS = [
-    "Climate is one average year, 1981-2010. Terrain, coast and geology are today's.",
-    "Water drains across the sea where OS Terrain 50 has sea tiles, so drained areas offshore mean nothing.",
-    "Straight floodplain edges remain on drained flats, because the rule follows flow paths and those follow ditches.",
-    "The level of `wetness[class]` rests on assumed transmissivities. `wetness_rescaled[class]` keeps the pattern at the level of the class values, which are assumed too.",
-    "Wetness ignores drains.",
-    "On bare chalk about half the channels still have no mapped water beside them on the Berkshire and Marlborough Downs.",
-    "Soil depth and base status come from rules, not a soil survey.",
-    "Terrain pixels are 50 m, so channels and strips are placed no better than that; their areas are exact.",
-]
-NATURAL_FAULTS = [
-    "Dug water is recognised by name, form and shape. Unnamed natural pools in lowlands are lost, and unnamed upland reservoirs may stay.",
-    "Removed reservoirs leave their flat surface as land. Old river courses are not restored.",
-]
-BRITAIN = "Britain only: Northern Ireland, the Isle of Man and the Channel Islands have no terrain here and read as sea."
+def faults(m: dict) -> list[str]:
+    period = sorted({p for v in m["fields"].values() for p in v.get("period", [])})
+    out = [f"Climate is one average year ({', '.join(period)}). Terrain, coast and geology are today's.",
+           "Soil depth and base status come from rules, not a soil survey."]
+    hab, britain = m["habitat"], m["region"] == "britain"
+    if hab:
+        out += [f"Terrain pixels are {hab['pixel_m']:.0f} m, so channels and strips are placed no better than that; their areas are exact.",
+                "The level of `wetness[class]` rests on assumed transmissivities. `wetness_rescaled[class]` keeps the pattern at the level of the class values, which are assumed too.",
+                "Wetness ignores drains."]
+        if hab["terrain"] == "os_terrain50":
+            out.append("Water drains across the sea where OS Terrain 50 has sea tiles, so drained areas offshore mean nothing.")
+        if britain:
+            out += ["Straight floodplain edges remain on drained flats, because the rule follows flow paths and those follow ditches.",
+                    "On bare chalk about half the channels still have no mapped water beside them on the Berkshire and Marlborough Downs."]
+            if m["water"] == "present":
+                out.append("Drainage ditches count as rivers and get a riverbank.")
+        else:
+            out.append("Rivers bring no water from outside the box.")
+    if "copernicus_glo30" in m["sources"]:
+        out.append("Terrain heights include trees and buildings.")
+    if m["fields"]["base_status"]["status"] == "missing":
+        out.append("There is no geology.")
+    if m["water"] == "natural" and britain:
+        out += ["Dug water is recognised by name, form and shape. Unnamed natural pools in lowlands are lost, and unnamed upland reservoirs may stay.",
+                "Removed reservoirs leave their flat surface as land. Old river courses are not restored."]
+    if britain:
+        out.append("Britain only: Northern Ireland, the Isle of Man and the Channel Islands have no terrain here and read as sea.")
+    return out
 
 
 def render(m: dict) -> str:
@@ -90,11 +103,7 @@ def render(m: dict) -> str:
     lines += ["", "## Priors", "", *detail, "", "## Sources", "", "| Source | Version | Licence |", "|---|---|---|"]
     lines += [f"| {v['title']} (`{s}`) | {v['version']} | {v['licence']['name']} |" for s, v in m["sources"].items()]
     lines += ["", "Attribution:", "", *[f"- {v['licence']['attribution']}" for v in m["sources"].values()], "", "## Known faults", ""]
-    faults = FAULTS + (NATURAL_FAULTS if m["water"] == "natural" else ["Drainage ditches count as rivers and get a riverbank."])
-    if m["region"] == "britain":
-        lines += [f"- {t}" for t in [*faults, BRITAIN]]
-    else:
-        lines += [f"- {FAULTS[0]}", "- Terrain heights include trees and buildings.", "- There is no geology, and rivers bring no water from outside the box."]
+    lines += [f"- {t}" for t in faults(m)]
     return "\n".join(lines) + "\n"
 
 
