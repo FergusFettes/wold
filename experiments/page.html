@@ -50,7 +50,7 @@ details { margin-top:12px; font-size:14px; } details table { border-spacing:0; }
 <h1 id="title"></h1><div id="lede" class="lede"></div>
 <div class="controls">
 <label>Seed supply<select id="supply"><option value="sparse">0.02, at every place</option><option value="always">unlimited</option></select></label>
-<label>Trees held as<select id="trees"><option value="bins">height bins, 12 places</option><option value="individuals">individuals, 4 places</option></select></label>
+<label>Trees held as<select id="trees"><option value="bins">height bins, 12 places</option><option value="individuals">individuals, 7 places</option></select></label>
 </div>
 <h2>What each switch changes</h2><p id="w1"></p>
 <p><label>Outcome<select id="kind"></select></label></p>
@@ -60,6 +60,9 @@ details { margin-top:12px; font-size:14px; } details table { border-spacing:0; }
 <div class="card"><div class="key" id="bkey"></div><div id="dots"></div><details><summary>As a table</summary><div id="dtable"></div></details></div>
 <h2>Which trees win</h2><p id="w3"></p>
 <div class="card"><div class="key" id="skey"></div><div class="multi" id="multi"></div><details><summary>As a table</summary><div id="stable"></div></details></div>
+<h2>Drought, warmth or cold?</h2><p id="w5"></p>
+<div class="card"><div class="multi" id="signals"></div></div>
+<p class="soft">Change in basal area against the average year, m² per hectare, trees as individuals. The line is the 95 % interval over five seeds.</p>
 <h2>What the switches cost</h2><p id="w4"></p>
 <div class="card"><table class="plain" id="cost"></table></div>
 <p class="soft" id="foot"></p>
@@ -76,7 +79,7 @@ function hover(el, text) {
 }
 function add(parent, tag, props = {}, text) { const e = document.createElement(tag); for (const k in props) e.setAttribute(k, props[k]); if (text != null) e.textContent = text; parent.append(e); return e; }
 const W = D.words; $("title").textContent = W.title; for (const t of W.lede) add($("lede"), "p", {}, t);
-for (const i of [1, 2, 3, 4]) $("w" + i).textContent = W["part" + i];
+for (const i of [1, 2, 3, 4, 5]) $("w" + i).textContent = W["part" + i];
 for (const k in D.kinds) add($("kind"), "option", { value: k }, D.kinds[k]);
 const show = (k, e) => e == null ? "–" : k == "basal_area" ? (e > 0 ? "+" : "−") + Math.abs(100 * e).toFixed(0) + "%" : k == "share" || k == "growth_stops" ? (e > 0 ? "+" : "−") + Math.abs(100 * e).toFixed(0) : (e > 0 ? "+" : "−") + Math.abs(e).toFixed(k == "species" ? 1 : 0);
 const units = { basal_area: "% of basal area", share: "percentage points, for the species that moves most", species: "species", growth_stops: "percentage points of basal area", settle_years: "years" };
@@ -129,7 +132,20 @@ const label = { down: "Average soil store, nothing else", "soil: fine": "The sam
 const ct = $("cost"), hr = add(ct, "tr"); for (const x of ["Switch", "Milliseconds a year, 100 runs × 12 places"]) add(hr, "th", {}, x);
 for (const k in D.cost) { const r = add(ct, "tr"); add(r, "td", {}, label[k] ?? k); add(r, "td", {}, D.cost[k].toFixed(2)); }
 $("foot").textContent = `wold ${D.sha.wold}, weald ${D.sha.weald}. ${W.foot}`;
-const draw = () => { heat(); forest(); winners(); }; for (const i of ["supply", "trees", "kind"]) $(i).addEventListener("change", draw); draw();
+function signals() {
+  const s = $("supply").value, box = $("signals"), rows = D.signals.filter(r => r.s == s), names = { all: "All of the weather", drought: "Drought alone", degree_days: "Growing-season warmth alone", cold: "Coldest month alone", warm: "Warmest month alone" };
+  const max = Math.max(...rows.map(r => Math.abs(r.e) + r.h)), ns = "http://www.w3.org/2000/svg", x = v => 235 + v / max * 80; box.replaceChildren();
+  for (const p of [...new Set(rows.map(r => r.p))]) { const d = add(box, "div"); add(d, "h3", {}, nice(p));
+    const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 330 150"); svg.style.minWidth = 0; svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${nice(p)}: change in basal area by signal`); d.append(svg);
+    const el = (n, q, t) => { const e = document.createElementNS(ns, n); for (const k in q) e.setAttribute(k, q[k]); if (t != null) e.textContent = t; svg.append(e); return e; };
+    el("line", { x1: x(0), x2: x(0), y1: 0, y2: 150, stroke: "var(--line)" });
+    Object.keys(names).forEach((k, i) => { const r = rows.find(r => r.p == p && r.k == k), y = 15 + 30 * i; if (!r) return;
+      el("text", { x: 0, y: y - 1, class: "name", style: "font-size:11px" }, names[k].replace(" alone", "")); el("text", { x: 0, y: y + 11, style: "font-size:11px" }, (r.e > 0 ? "+" : "−") + Math.abs(r.e).toFixed(1));
+      el("rect", { x: Math.min(x(0), x(r.e)), width: Math.max(Math.abs(x(r.e) - x(0)), 1), y: y - 6, height: 12, rx: 2, fill: `rgb(var(--${r.e > 0 ? "up" : "down"}))` });
+      el("line", { x1: x(r.e - r.h), x2: x(r.e + r.h), y1: y, y2: y, stroke: "var(--ink)", "stroke-width": 1.5 });
+      hover(el("rect", { x: 0, y: y - 14, width: 330, height: 28, fill: "transparent" }), `${nice(p)}, ${names[k].toLowerCase()}\n${r.e > 0 ? "+" : "−"}${Math.abs(r.e).toFixed(1)} ± ${r.h.toFixed(1)} m²/ha\n${r.t}`); }); }
+}
+const draw = () => { signals(); heat(); forest(); winners(); }; for (const i of ["supply", "trees", "kind"]) $(i).addEventListener("change", draw); draw();
 </script>
 </body>
 </html>

@@ -51,8 +51,13 @@ def main():
             for (s, p), r in m.iterrows():
                 parts = [round(float(sum(r.get(f"share_{k}", 0.0) for k in ks)), 3) for ks in TREES.values()]
                 share.append({"t": trees, "s": s, "p": p, "i": i, "v": [*parts, round(max(1 - sum(parts), 0), 3)]})
+    g = pd.read_csv(a.root / "limits" / "signals.csv")
+    g = g.assign(k=g["varies"].replace("drought+degree_days+cold+warm", "all"))
+    trees = [c for c in g.columns if c not in ("place", "supply", "varies", "k", "all", "interval", "growth_stops")]
+    signals = [{"p": r["place"], "s": r["supply"], "k": r["k"], "e": round(r["all"], 2), "h": round(r["interval"], 2),
+                "t": ", ".join(f"{t} {x:+.1f}" for t, x in r[trees].astype(float).sort_values(key=abs, ascending=False).head(3).items())} for _, r in g.iterrows()]
     run = json.loads((a.root / "bins" / "run.json").read_text())
-    data = {"words": json.loads(a.words.read_text()), "switches": [name(s) for s in order], "kinds": KIND, "places": places, "cells": cells, "ba": ba, "share": share,
+    data = {"words": json.loads(a.words.read_text()), "switches": [name(s) for s in order], "kinds": KIND, "places": places, "cells": cells, "ba": ba, "share": share, "signals": signals,
             "setups": [s[2] for s in SETUPS], "trees": [*TREES, "Other"], "cost": run["ms_a_year_per_100_runs"], "seconds": run["seconds"],
             "sha": {"wold": run["wold"], "weald": run["weald"]}, "bars": run["spec"]["matters"]}
     a.out.write_text((HERE / "page.html").read_text().replace("__DATA__", json.dumps(data).replace("</", "<\\/")))
