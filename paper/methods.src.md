@@ -196,7 +196,9 @@ $$H = 0.497\,W^{0.421}, \qquad W \ge 1$$
 - *Data:* 2,703 surveys where both bank tops are where the river spills out and people have changed the channel little. The line is fitted to 1,355 of them.
 - *Test:* on the other 1,348, 70 to 89 % lie within a factor of 2, in every class of width.
 - *Why not a formula:* Nixon's, with flow at a fifth of bankfull, puts only 21 % within a factor of 2 for channels under 3 m wide, and 83 % above 50 m.
-- *What "water" means:* the level on the day of survey. If surveyors went out when rivers were low, $H$ is too large measured from mean flow. By how much is unknown (`GAP 1`).
+- *What "water" means:* the level on the day of survey. 92 % of the surveys were made between May and October, and the manual asks for low, clear water, so $H$ is probably too large measured from mean flow.
+- *No correction is made*, because the surveys cannot give one. If the season set the water, depth would follow the flow expected for the month with a slope near 0.4 (Leopold and Maddock 1953). Across 17,500 surveys the slope is 0.01 ± 0.01. At 452 sites surveyed more than once it is 0.07 ± 0.06.
+- *The error is bounded.* Had the survey met half the mean flow, $H$ would be 5 to 7 % too large; at a fifth of it, 14 to 20 % (`experiments/bank_level.py`, `GAP 1`).
 
 **Other ground.** For a pixel at height $z$ whose water runs to a channel pixel at $z_c$, with pixel size $r$:
 
@@ -261,7 +263,20 @@ $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, tabl
 
 **The table has a cap**, where the whole place would be saturated: $S \le 1000\,S_y \sum_h a_h z_h$, with $a_h$ a habitat's share of the land and $z_h$ its height over the stream. What would lift it further goes to the stream in the same step. The cap uses the mean height, so low ground can be under water while the table is still below it.
 
-**The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`). `GAP 2`.
+**The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`).
+
+**A limit can be switched on** (level `limited`; not the default). The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
+
+| Place | No limit | Limited | Years too dry for alder | Lent, mm a year |
+|---|---:|---:|---:|---:|
+| Wicken | 1.00 | 0.84 | 0 to 59 % | 100 to 10 |
+| Holkham | 0.95 | 0.90 | 22 to 47 % | 41 to 0 |
+| Newark | 0.95 | 0.93 | 26 to 33 % | 47 to 39 |
+
+- The other nine places do not change.
+- *Distance does the work, not flow.* The stream's own flow binds only at Wicken, where alone it lowers the index to 0.97.
+- *Halving or doubling $L$* gives 0.83 to 0.89 at Wicken and 0.91 to 0.94 at Newark.
+- With the limit, the one shared table falls 3 to 5 m below the stream at Wicken and Holkham. No level has been measured against it (`GAP 2`).
 
 **Rise.** Water rises from the table to the foot of the soil, $z$ m above it, at no more than (Gardner 1958):
 
@@ -269,7 +284,7 @@ $$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 
 
 $K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture comes from a lookup on rock type (`GAP 9`). Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
 
-**River under the bank** (level `river`). Under the riverbank the water stands at the river's level, whatever the shared table does. The bank draws from the river and drains to it. The river does not rise or fall with the season (`GAP 7`).
+**River under the bank** (level `river`). Under the riverbank the water stands at the river's level, whatever the shared table does. The bank draws from the river and drains to it. By default the river does not rise or fall with the season. A monthly level can be given instead. With one made from runoff, seven banks were tested without trees: six stay fully supplied, and at Newark, where the bank is 2.9 m high, a third of years become too dry for alder. Summer flow in that test comes from one 45-day store with no deep groundwater, so summer levels are probably too low (`experiments/river_stage.py`, `GAP 7`).
 
 **Wetness** is the share of roots below the water: $0.966^{100 z}$, where $z$ is here the depth of the water in m. weald reads it as waterlogging. In wold, waterlogged roots still draw water at the full rate.
 
@@ -339,7 +354,10 @@ It is good for the three larger rivers and half the mapped width or a little mor
 **Wicken Fen fails.** The surface stands 1.8 m over the water on average and no roots reach it. With height bands, the lowest twentieth of the ground is 0.3 m over the water, but still only 7 % of roots are in it.
 - *It is not only drainage.* With drainage to the stream switched off, the model's table falls further, to more than 4 m below the stream, because nothing refills it. Rain is 557 mm a year and potential evaporation 649.
 - *In reality* the fen is drying too: summer lows are 0.20 to 0.45 m below those of 1928 to 1931, and ditches supply under 10 % of summer input in most years (McCartney and de la Hera 2004).
-- *What the model lacks:* water levels held by people, peat's own storage and conductivity (it is treated as silt loam), and an impermeable base close under the peat. Which matters most is untested (`GAP 4`).
+- *Peat's own properties do not mend it.* Measured storage (33 % by volume), yield (0.12), conductivity and a floor under the peat were added one at a time and together, none of them by default. The lowest level of the year stays 1.9 to 2.0 m down. Published lows are 0.83, 0.30 and 0.50 m for 2013 to 2015, with flooding in winter (Peacock et al. 2019).
+- *Why:* the model's river stands 1.8 m below the fen, and rain is less than evaporation, so no water is left over for the floor to hold. The fen needs water held near its surface, and a source for it (`GAP 4`).
+
+**Moor House is mended by a floor.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
 
 **The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
 
@@ -390,6 +408,6 @@ Three places are left out. At Newark, the floodplain stands 3.1 m over the water
 
 ## References
 
-*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Grimm et al. 2020. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Stutter et al. 2011. UBA 03/2021.
+*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Grimm et al. 2020. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Morris et al. 2022, model 1. Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Gilman et al. 1992, section 3.2. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021.
 
 *Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985.
