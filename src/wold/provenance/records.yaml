@@ -65,9 +65,9 @@ rules:
     code: [habitat.route]
     equation: 'flooded where the height over the river <= area^floodplain_b'
     status: adapted
-    cite: Nardi et al. 2019 (GFPLAIN), through pyflwdir
-    read: unread
-    how: the source's law has a coefficient, h = a A^b; pyflwdir's form has none
+    cite: Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir
+    read: source
+    how: the source gives h in proportion to A^b with b = 0.30 and names no coefficient; pyflwdir takes 1, in m and km2. That is 15 m for the Trent at Newark
   floodplain by level:
     code: [habitat.flood_by_level]
     equation: 'z <= z(river) + area^floodplain_b, and joined to the river'
@@ -345,7 +345,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
 constants:
   default_read: {PARAMS: none, P: secondhand, CHEM: source}
   width_coef: {status: published, read: secondhand}
-  floodplain_b: {status: adapted, read: unread}
+  floodplain_b: {status: published, read: source}
   evaporation_exponent: {status: published, read: unread}
   soil_slope_deg: {status: prior, read: source}
   bank_top_coef: {status: measured, read: source}

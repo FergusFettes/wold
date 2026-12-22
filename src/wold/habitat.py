@@ -40,7 +40,7 @@ PARAMS = {
     "bank_max_m": (30.0, "prior: widest strip"),
     "river_max_width_m": (200.0, "prior: mapped water wider than this is a lake or estuary and gets no riverbank"),
     "floodplain_min_km2": (10.0, "prior: smallest drained area with a floodplain"),
-    "floodplain_b": (0.3, "pyflwdir default, after Nardi et al. 2019 (GFPLAIN): flood depth = area^b, m and km2"),
+    "floodplain_b": (0.3, "Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's"),
     "steep_deg": (30.0, "prior: near the angle of repose of loose debris"),
     "band_edges_m": ((2.0, 10.0, 40.0), "prior: height above the nearest stream; bands follow the idea of Swenson et al. 2019"),
     "evaporation_exponent": (2.0, "Turc 1954, Pike 1964: yearly evaporation = P / (1 + (P / PET)^n)^(1/n), PET Thornthwaite and Mather"),
