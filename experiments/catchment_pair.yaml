@@ -6,3 +6,15 @@ predicted:  # catchment_pair.py, mm a year, forest cover 40 %
 judge: the difference in yearly evaporation, rain less streamflow, over the published years. A rule passes within 50 mm a year; if both pass the nearer is better supported
 second reading: the share of rain caught in the forest plot, 0.30 and 0.325
 known weakness: moor is run as grass at potential evaporation; heather is published to use less. So both catchments may be too thirsty while the difference holds
+measured:  # Johnson 1995, IH Report 116 tables 7 and 13, mean of 1983 to 1989, mm a year
+  Kirkton: {rain: 2354, evaporation: 423}
+  Monachyle: {rain: 2770, evaporation: 621}
+  difference: -198
+  caught in the forest plot: 0.28 of rain over 33 months (0.34 in summer, 0.26 in winter)
+result: both rules fail, by 342 and 402 mm a year, and in sign. One rule for all trees is the nearer on both readings, so it stays the default
+notes:
+  - the caught share is right to 2 points with one rule, 4.5 with the other. It is the catchments' totals that are wrong
+  - Kirkton's forest was felled from 1986, but in 1983 to 1985 too it lost 196 mm a year less than the moor
+  - the report puts the difference down largely to where plants grow by height, and to more rain at Monachyle, and says the two compare directly only under like rain
+  - wold's moor loses 550 whatever the plant or the height; measured moor lost 621
+  - no second try at this site
