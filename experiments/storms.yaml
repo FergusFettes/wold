@@ -1,4 +1,4 @@
-# Storms in place of the 300-year reset, on the twelve places. Run once with each of --disturbance reset; storm; storm --storm-adapt 1.
+# Storms in place of the 300-year reset, on the twelve places. Run once with each of --disturbance reset; storm; storm --storm-adapt 0, 0.5 and 1.
 #
 # Known before any tree was grown (storm_loss.py): tall trees felled a year with a fixed start of 30 m/s are 0.05 to 0.16 % in the lowlands,
 # 1.7 % at Ennerdale, 4 at Carrifran, 7 to 10 at Glen Affric, Moor House and Ingleborough. With the start following the place's wind (adapt 1) they are
@@ -8,6 +8,8 @@
 #   - lowlands, either way: basal area up 5 to 20 % on the reset, since storms take less; shade-tolerant trees gain share
 #   - hills, fixed start: basal area falls by more than half at Glen Affric, Moor House and Ingleborough, and by 20 to 60 % at Carrifran
 #   - hills, adapt 1: basal area up, as in the lowlands
+#   - adapt 0.5, added after storm_rates.py set the rule beside five planted forests and before any run was read: hills lose 0.7 to 2.3 % a year, so
+#     basal area falls by 10 to 40 % at Glen Affric, Moor House and Ingleborough, less at Carrifran and Ennerdale
 # Wrong, and to be explained first: a lowland place that differs between the two starts; storms raising losses of trees under 5 m.
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
