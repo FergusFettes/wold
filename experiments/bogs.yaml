@@ -7,3 +7,20 @@ rule:
   order: years of record, longest first; then the earlier publication
   picks: the first blanket bog; the first raised bog; then the next of either kind more than 100 km from both
   not used: landsim's peat map, its held-out sites and its sea-level points
+# Found by an agent that reported places, years and documents, and no levels. Coordinates are British National Grid, m.
+sites:
+  whim: {kind: blanket, x: 320315, y: 653212, years: [2003, 2023], plot: by the weather mast, source: 'Leeson et al. 2025, doi 10.5285/ba9ecad2-1740-41e6-8f73-b308340d49fe'}
+  whixall: {kind: raised, x: 348500, y: 336500, years: [1994, 2021], plot: 'median of all Canal and Railway dipwells; the moss was cut, drained and later dammed. Place read off a map', source: 'Laing 2023, Marches Mosses BogLIFE final monitoring report, figs 2.3.5 to 2.3.8'}
+  whitendale: {kind: blanket, x: 367255, y: 454381, years: [2012, 2021], plot: uncut heather (DN), source: 'Heinemeyer 2023, Peatland-ES-UK 10-year report, table A5.4'}
+passed_over:
+  portmoak: 47 km from Whim
+  may_moss: about as long a record as Whitendale's, published later, and its paper could not be fetched
+predicted:  # out/gaps/bogs.txt, m below ground, month ends; written before any level was read
+  floor: {whim: {mean: 0.19, median: 0.00, lowest_in_a_year: 0.56}, whixall: {mean: 0.62, median: 0.62, lowest_in_a_year: 0.92}, whitendale: {mean: 0.04, median: 0.00, lowest_in_a_year: 0.19}}
+  floor_and_peat: {whim: {mean: 0.17, median: 0.00, lowest_in_a_year: 0.49}, whixall: {mean: 0.54, median: 0.54, lowest_in_a_year: 0.71}, whitendale: {mean: 0.04, median: 0.00, lowest_in_a_year: 0.20}}
+  no_floor_mean: {whim: 16.45, whixall: 1.11, whitendale: 163.11}
+pass:
+  level: the predicted mean (median where only that is published) is within 0.10 m of the measured one
+  timing: at Whim, monthly means against month ends rank together at 0.7 or better
+  verdict: the floor alone is judged; the peat soil is a second reading. All three must pass for the floor to become a default on peat
+  against: a guess of 0.10 m everywhere, which the model must beat on mean error to be worth having
