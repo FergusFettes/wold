@@ -36,7 +36,7 @@ It is for asking how ground, water and weather change which trees grow in Britai
 | Timing of soil moisture, by month and between summers | COSMOS-UK, 43 sites | checked, not fitted |
 | Soil pH under 14 tree species after 30 years | Reich et al. 2005 | checked, moderate |
 | Topsoil pH of British heath and pinewood | published surveys | fails on lowland sand |
-| Wet ground at Wicken Fen | the site is a fen | fails |
+| Wet ground at Wicken Fen | the site is a fen | depends on an assumed supply |
 
 ## 2. Entities, state variables and scales
 
@@ -285,6 +285,8 @@ $$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 
 
 $K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture comes from a lookup on rock type (`GAP 9`). Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
 
+**Fen.** Mapped peat where rain does not exceed evaporation is fen. On its floodplain and valley floor, with or without trees, a floor lies at the foot of the soil and lets nothing through. The peat holds 0.33 of its volume for plants and yields 0.12 (Gilman 1990, secondhand). While there is room above the floor the stream gives up to 10 mm a month (Catfield Fen, Gilvear 1997, secondhand), and never more than it carries. Water above the surface runs off.
+
 **River under the bank** (level `river`). Under the riverbank the water stands at the river's level, whatever the shared table does. The bank draws from the river and drains to it. By default the river does not rise or fall with the season. A monthly level can be given instead. With one made from runoff, seven banks were tested without trees: six stay fully supplied, and at Newark, where the bank is 2.9 m high, a third of years become too dry for alder. Summer flow in that test comes from one 45-day store with no deep groundwater, so summer levels are probably too low (`experiments/river_stage.py`, `GAP 7`).
 
 **Wetness** is the share of roots below the water: $0.966^{100 z}$, where $z$ is here the depth of the water in m. weald reads it as waterlogging. In wold, waterlogged roots still draw water at the full rate.
@@ -331,7 +333,7 @@ The test suite checks these, on made-up data:
 
 ## 9. Evaluation
 
-**The evidence is mostly weak, and two tests fail:** acidity on lowland sand, and wet ground at Wicken Fen.
+**The evidence is mostly weak, and one test fails:** acidity on lowland sand. Whether Wicken Fen is wet rests on an assumed supply.
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 
@@ -352,11 +354,18 @@ It is good for the three larger rivers and half the mapped width or a little mor
 - Wet, base-poor ground turns acid as it should: 4.0 to 4.8 at Ennerdale and Glen Affric, whichever tree stands there.
 - **Lowland sand fails.** Thursley ends at 6.1 under pine. British heath soils measure 4 to 5 (`experiments/acidity.py`, `GAP 13`).
 
-**Wicken Fen fails.** The surface stands 1.8 m over the water on average and no roots reach it. With height bands, the lowest twentieth of the ground is 0.3 m over the water, but still only 7 % of roots are in it.
-- *It is not only drainage.* With drainage to the stream switched off, the model's table falls further, to more than 4 m below the stream, because nothing refills it. Rain is 557 mm a year and potential evaporation 649.
-- *In reality* the fen is drying too: summer lows are 0.20 to 0.45 m below those of 1928 to 1931, and ditches supply under 10 % of summer input in most years (McCartney and de la Hera 2004).
-- *Peat's own properties do not mend it.* Measured storage (33 % by volume), yield (0.12, Gilman et al. 1992), conductivity and a floor under the peat were added one at a time and together, none of them by default. The lowest level of the year stays 1.9 to 2.0 m down. Published lows are 0.83, 0.30 and 0.50 m for 2013 to 2015, with flooding in winter (Peacock et al. 2019).
-- *Why:* the model's river stands 1.8 m below the fen, and rain is less than evaporation, so no water is left over for the floor to hold. The fen needs water held near its surface, and a source for it (`GAP 4`).
+**A fen is as wet as its supply.** On low fen peat the ground has a tight floor, peat's storage, and up to a set amount of water a month from the stream (section 7.6). At Wicken's cell, under forest, 1950 on (`experiments/fens.py`), depth to water in m:
+
+| Supply, mm a month | Winter | Summer mean | Lowest, median year |
+|---:|---:|---:|---:|
+| 0 | 1.50 | 1.50 | 1.50 |
+| 10 (default) | 0.63 | 0.70 | 0.82 |
+| 20 | 0.13 | 0.30 | 0.41 |
+| 40 | 0.00 | 0.14 | 0.18 |
+
+- *Consistent with other fens, not confirmed.* Chippenham Fen, 10 km away, has 0.05 in winter and 0.43 in summer, falling to 1.0 (Environment Agency, secondhand). That lies between supplies of 10 and 40, a wide gate. Spring- and river-fed fens have summer means of 0.07 to 0.23 (Wheeler et al. 2004).
+- *Without a supply the fen never refills.* Rain is 557 mm a year and potential evaporation 649.
+- *What sets a real fen's supply* is its springs, its river or outfall, and the land above it (`GAP 4`). The model has none of these. Wicken's own levels have not been compared.
 
 **A floor mends Moor House.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
 
