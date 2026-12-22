@@ -50,3 +50,4 @@ factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
 #   Knepp          lime 38 / 45, beech 33 / 16. As expected
 #   Thursley       beech 33 and lime 32, level / lime 28, oak 21. Beech does not lead with scarce seed
 #   Without yew in Scotland, where its place is disputed (palimpsest's later table). Expected: Carrifran oak and elm gain most, Affric pine and oak; wood within 10 %
+#   Found: Affric pine 38 / 36, oak 20 / 12, elm 15 / 24. Carrifran oak 39 / 34, elm 23 / 37, ash 22 / 15. Wood within 10 %, as expected; Affric's scarce-seed gain goes to pine and elm, not oak
