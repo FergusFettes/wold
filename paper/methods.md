@@ -200,9 +200,9 @@ Every rule and number in the modelling code has a record of its source and a sta
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 1 | 15 | 10 | 19 |
+| rules | 1 | 15 | 10 | 20 |
 | constants | 4 | 22 | 5 | 31 |
-| tables | 0 | 10 | 1 | 28 |
+| tables | 0 | 10 | 1 | 31 |
 
 Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.
 
@@ -385,6 +385,8 @@ A solver finds the pH at which held, drained and taken bases add up. **What we a
 **Organic acids** follow Oliver et al. (1983; Mapping Manual 2004, eq. 5.47). A second set (Santore) carries a tenth of the charge at pH 4. We chose Oliver's because it fits soil water from two Scottish podzols. That is a choice on two sites, not a validation.
 
 *What it leaves out:* podzol formation, humus build-up, nitrogen, and any effect on the trees. The carbonic acid constant is fixed at 8 °C, while calcite's follows the site's temperature (`GAP 13`).
+
+**Nitrogen is a fixed table, not a process.** For ground never farmed, wold gives a low, middle and high supply (kg N/ha a year) by kind of ground (`params.NITROGEN`). The middles are 60 on sand, 80 on chalk and till, 90 on limestone, clay and hard rock, 120 on river-laid ground, 85 in fen and 10 on bog. Only sand and hard rock rest on two or more measured woods; most of the others are guesses. Nitrogen from polluted air is not added (`GAP 24`).
 
 ## 8. Verification
 
