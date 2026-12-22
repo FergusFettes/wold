@@ -44,3 +44,7 @@ second_pass:
   timing: the mean lowest level of a year is within 0.15 m of the measured one wherever a year's lowest can be read
   against: a guess of 0.10 m everywhere, and the floor alone; reported, and not part of passing
   note: the map gives Portmoak gravel and Auchencorth till; both are run as peat, 1.5 and 1.4 m deep
+second_measured:  # m below ground. Lowest by year: at Portmoak the lowest visit, at the others the lowest day
+  portmoak: {mean: 0.22, lowest: {2003: 0.51, 2004: 0.41, 2005: 0.22, 2006: 0.35, 2007: 0.31, 2008: 0.26, 2009: 0.28, 2010: 0.29, 2011: 0.18, 2012: 0.23, 2013: 0.35, 2016: 0.19, 2017: 0.33, 2018: 0.49, 2019: 0.23, 2021: 0.36, 2022: 0.59, 2023: 0.31}, from: read off the group's graph; 2014, 2015 and 2020 have too few visits}
+  cross_lochs: {mean: 0.076, lowest: {2008: 0.29, 2009: 0.18, 2010: 0.23, 2011: 0.13, 2012: 0.13, 2013: 0.14}, from: green line of fig. 1, read by colour}
+  auchencorth: {mean: 0.035, lowest: {2008: 0.20, 2010: 0.36, 2013: 0.49}, from: 'text p. 1804 to 1805, table 2; only dry spells are listed. Within 0.04 m in 50 of 81 months'}

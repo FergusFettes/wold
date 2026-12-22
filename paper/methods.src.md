@@ -359,19 +359,26 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 **A floor mends Moor House.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
 
-**The floor does not carry over to other bogs.** Three more British bogs were chosen by a rule, and the model's levels and a pass mark were fixed, before their published levels were read (`experiments/bogs.yaml`).
+**Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
-| Bog | Measured depth of water | With the floor | Without |
-|---|---|---|---|
-| Whim, blanket, 2003 to 2023 | mean 0.11 m | 0.19 m | 16 m |
-| Whitendale, blanket, 2012 to 2022 | mean 0.10 m | 0.04 m | 163 m |
-| Whixall, raised, 1994 to 2021 | middle dipwell about 0.10 m | 0.62 m | 1.1 m |
+| Bog | Measured mean | Floor alone | Floor, loose peat and moss | Lowest of a year: measured | Floor alone | With loose peat and moss |
+|---|---|---|---|---|---|---|
+| *First set* | | | | | | |
+| Whim, blanket | 0.11 | 0.19 | 0.09 | | 0.56 | 0.29 |
+| Whitendale, blanket | 0.10 | 0.04 | 0.04 | | 0.19 | 0.13 |
+| Whixall, raised | about 0.10 (middle) | 0.62 | 0.18 | | 0.92 | 0.37 |
+| *Second set* | | | | | | |
+| Portmoak, raised | 0.22 | 0.22 | 0.15 | 0.33 | 0.59 | 0.31 |
+| Cross Lochs, blanket | 0.08 | 0.11 | 0.07 | 0.18 | 0.46 | 0.25 |
+| Auchencorth, blanket | 0.04 | 0.13 | 0.12 | 0.35 | 0.61 | 0.30 |
 
-- *The mark:* within 0.10 m at all three, and a rank correlation of 0.7 or better with Whim's months. Whixall fails, and the correlation is 0.69. A guess of 0.10 m everywhere beats the model.
-- *Where it goes wrong:* summer. At Whim the model falls to 0.35 m from June to August, against 0.17 m measured; winter agrees. At Whixall rain exceeds evaporation by only 90 mm a year, and the model's table does not recover by spring.
-- *Likely cause, not tested:* the top of a bog stores far more water per metre than the deep peat the model uses, and a bog evaporates less as its table falls (`GAP 4`).
-- *Limits:* Whixall was cut, drained and later dammed. Its position is read off a map and its levels off two small figures. Whim is one logger; Whitendale's is a mean of yearly means.
-- *Sources:* Leeson et al. 2025, Heinemeyer 2023 table A5.4, Laing 2023 figures 2.3.7 and 2.3.8 (`bogs.py`, `bogs_score.py`).
+- *The floor alone fails.* It misses the raised bog Whixall by half a metre, and in summer its table falls about twice too far everywhere.
+- *Two things were added,* each a switch, off by default. **Loose surface peat** yields 0.40 at the surface, falling to that of the peat below at 0.15 m, and lets water run off sideways fast when the table is high (van der Schaaf 1999, Irish raised bogs). **Bog moss** evaporates 30 % less when water is more than 0.15 m down (Schouwenaars 1990, through van der Schaaf). No number was fitted, but both were chosen knowing how the floor missed the first set; only the second set tests them.
+- *Together they pass on the second set:* means within 0.10 m and yearly lows within 0.15 m at all three.
+- *The gain is in dry summers, not in the mean.* On the second set the mean error is 0.05 m with or without them, and 0.07 m for a guess of 0.10 m everywhere.
+- *The loose peat sheds too much near channels.* At Auchencorth water is within 0.04 m of the surface in 62 % of months and never in the model; at Whixall within 0.10 m 53 % of the time, and 2 % in the model. The head that drives the flow is probably too large.
+- *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat. Several levels are read off figures.
+- *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
 
 **The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
 
@@ -423,6 +430,6 @@ Three places are left out. At Newark, the floodplain stands 3.1 m over the water
 
 ## References
 
-*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021.
+*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D.
 
-*Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985.
+*Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985.
