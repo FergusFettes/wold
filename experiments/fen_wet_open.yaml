@@ -3,5 +3,6 @@
 # Expected, water within 0.3 m counted as wet, adults on
 #   20 mm: alder over half of the wood with british15, beech and oak under 5 % each
 #   40 mm: wet all six months nearly every year, so no british15 tree can enter: under 2 m2/ha. White willow over 80 % when added
+# Found: all as expected. 20 mm: alder alone, 8 m2/ha; with the riparian species 11, alder 64 % and white willow 36. 40 mm: bare; with the riparian species 7 m2/ha of white willow. Knepp unchanged
 extends: switches.yaml
 factors: {weather: [simple], soil: [detailed], table: [river], canopy: [off]}
