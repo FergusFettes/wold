@@ -28,7 +28,7 @@ from weald.ground.synthetic import MONTH_DAYS
 from weald.processes import water as weald_water
 from weald.taxa.library import load
 
-from wold.engine import Engine, Record, Weather, draw
+from wold.engine import Engine, Record, Weather, draw, storm
 from wold.engine.site import read
 from wold.sources import Raw
 from wold.sources.records import terraclimate
@@ -58,7 +58,7 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None):
+                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None, points=None):
         self.flows = flows  # what each place's stream carries, mm: (recorded years and the average one, places, 12)
         self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
         self.e, self.w, self.alpha = engine, weather, alpha_min
@@ -67,6 +67,14 @@ class WoldGround:
         keep = [only is None or h in only for h in engine.places.habitats]
         self.j, self.h = np.nonzero((engine.places.area >= min_area) & keep)
         self.shape = (len(self.j), engine.runs)
+        self.gust = None
+        if points is not None:  # each year's strongest gust: (stands, runs, years)
+            x, y = np.array([q[1:] for q in points], float).T
+            p = engine.places
+            high = storm.heights(fields["elevation"], p.height, p.area)
+            rare = np.stack([storm.rarity(int(s), weather.picks.shape[1]) for s in range(1, len(weather.picks) + 1)])
+            fifty = storm.fifty_year_gust(x[:, None], y[:, None], high)[self.j, self.h]
+            self.gust = storm.gust(fifty[:, None, None], rare[weather.sequence][None])
         ids = (np.asarray(rows)[self.j] * habitats + self.h)[:, None] * MAX_COLUMNS + np.asarray(columns)
         self.grid = SameDraws(*self.shape, CELL_M, ids=ids.astype(np.uint32))
         self.classes = (SiteClass("stand"),)
@@ -117,6 +125,8 @@ class WoldGround:
             f |= {"aet_pet_tm": stand["index"][..., None], "wetness": stand["wetness"][..., None], "moisture": stand["index"],
                   "site_fraction": np.ones((*self.shape, 1)), "soil_maturity": np.full(self.shape, 1000.0),
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
+            if self.gust is not None:
+                f["gust"] = self.gust[..., years.start][..., None]
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
             for signal, to, source in self.hold:
                 for k in f.keys() & SIGNALS[signal]:
@@ -142,7 +152,7 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
           "pigott": {"climate": "yearly", "seed_warmth": "pigott"}}
 
 
-def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False):
+def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -172,7 +182,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs])
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows, points if storms else None), cases
 
 
 def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:
@@ -285,7 +295,9 @@ def main():
     ap.add_argument("--taxa", default="british15+riparian")
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
+    ap.add_argument("--disturbance", default="reset", help="weald's: none, reset, or storm, which the ground's yearly gusts drive")
     a = ap.parse_args()
+    storms = "storm" in a.disturbance
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
     if "extends" in spec:
         spec = yaml.load((a.spec.parent / spec.pop("extends")).read_text(), Loader=yaml.BaseLoader) | spec
@@ -299,8 +311,8 @@ def main():
     tables, times = [], {}
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average")
-        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], **LIMITS[a.limits])
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms)
+        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance, **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
         tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
         np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
@@ -311,7 +323,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "disturbance": a.disturbance, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

@@ -29,6 +29,10 @@ P = {
     "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1, blanket peat at 0.5 m; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
     # canopies
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
+    # storms
+    "gust_factor": (1.52, "EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean"),
+    "gust_height": (0.001, "UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea"),
+    "gust_spread": (0.075, "measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust"),
 }
 VALUE = {k: v[0] for k, v in P.items()}
 

@@ -12,7 +12,7 @@ import yaml
 
 STATUSES = ("measured", "published", "adapted", "prior")
 READ = ("source", "secondhand", "unread", "none")
-MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.params",
+MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.storm", "engine.params",
            "sources.ground", "sources.climate")
 SOURCED = {"PARAMS": "habitat", "P": "engine.params", "CHEM": "engine.params"}  # name: (value, source) each
 # Names, indices, paths and copies of recorded numbers.

@@ -21,6 +21,8 @@
 | engine.storage.HARD_STONE | water in hard stone | published | JP069 table 15 | 1.0 |
 | engine.storage.CHALK | water in chalk stone | published | JP069 table 15 | 10.0 |
 | engine.weather.LEVELS | what each weather level lets vary | prior |  | in the code |
+| engine.storm.WIND_MAP | 50-year 10-minute mean wind at sea level, m/s | published | SCI P394 figure 5.1, read by eye to about 0.3 m/s | in the code |
+| engine.storm.GRID_M | spacing of the wind map, m | published | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | 0.01 |
 | sources.ground.DUG | names of dug channels | prior |  | in the code |
 | sources.ground.DUG_POOL | names of dug pools | prior |  | in the code |

@@ -339,6 +339,28 @@ rules:
     read: none
     how: a sensitivity, for comparison with measured pH
     numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
+  strongest gust in 50 years:
+    code: [engine.storm.fifty_year_gust, engine.storm.region]
+    equation: 'G50 = gust_factor * v_map(x, y) * (1 + gust_height * height)'
+    status: adapted
+    cite: SCI P394 (UK National Annex to BS EN 1991-1-4)
+    read: source
+    how: a rule for buildings used for trees; shelter by hills and open coasts are left out
+  strongest gust of a year:
+    code: [engine.storm.gust, engine.storm.rarity]
+    equation: 'G = G50 * (1 + gust_spread * (y(p) - y(0.98))), y(p) = -ln(-ln p), p uniform, one a year for the map'
+    status: measured
+    cite: Forestry Commission Bulletin 114, figure 2.12
+    read: source
+    how: a Gumbel curve fitted to three stations' curves read by eye
+    numbers: {50: years between passings of the reference gust}
+  height of a habitat for wind:
+    code: [engine.storm.heights]
+    equation: 'height = elevation + h_over_stream - area mean of h_over_stream'
+    status: prior
+    cite: ''
+    read: none
+    how: takes a cell's streams to lie at one level
 plumbing:   # code that moves, reads or checks data and holds no rule
   - habitat._flow
   - habitat.classify
@@ -425,6 +447,8 @@ tables:     # lookup tables and single constants in the modules
   engine.storage.HARD_STONE: {status: published, cite: 'JP069 table 15', what: water in hard stone}
   engine.storage.CHALK: {status: published, cite: 'JP069 table 15', what: water in chalk stone}
   engine.weather.LEVELS: {status: prior, cite: '', what: what each weather level lets vary}
+  engine.storm.WIND_MAP: {status: published, cite: 'SCI P394 figure 5.1, read by eye to about 0.3 m/s', what: '50-year 10-minute mean wind at sea level, m/s'}
+  engine.storm.GRID_M: {status: published, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
   sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
   sources.ground.DUG_POOL: {status: prior, cite: '', what: names of dug pools}
