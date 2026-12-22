@@ -24,7 +24,7 @@ def ground(plan, run, place, cases, years, alpha):
     """Stands of one place under every case of one store, each in the average year and with yearly weather."""
     tables = [c["table"] for c in cases.values()]
     spec = {"factors": dict.fromkeys(("weather", "soil", "table", "canopy")), "block": plan["block"], "patches": run["patches"],
-            "min_area": run.get("min_area", plan["min_area"]), "habitats": run.get("habitats"),
+            "min_area": run.get("min_area", plan["min_area"]), "habitats": run.get("habitats"), "areas": run.get("areas") and HERE.parent / run["areas"],
             "cases": [[w, plan["soil"], t, "off"] for t in tables for w in ("off", "simple")]}
     store = HERE.parent / plan["stores"][next(iter(cases.values()))["store"]]
     g = scaled(spec, place, store, alpha, plan["storage"])

@@ -137,6 +137,8 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points)
+    if spec.get("areas"):  # habitat areas from another cut of the same places
+        places.area = read([Path(spec["areas"]) / p[0] for p in points], points)[0].area
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     raw = Raw.default()
     series = [terraclimate(raw, *to.transform(x, y)) for _, x, y in points]

@@ -30,6 +30,8 @@
 #   - Flood harm with a threshold is new. weald sees flood_days / 60; 60 clip((d - 20) / 40, 0, 1) makes harm start at 20 days, the least that
 #     kills oak, ash and elm wood in the Environment Agency's 2009 flood storage report, table 4.1. So 2, 10 and 12 days are passed
 #     as 0, and 40 as 30: these are not day counts. Agreed with weald-v0.
+#   - newark_old_areas: the floodplain rule floods the whole Trent 15 m deep and takes nearly all of the cell, so this run keeps the old
+#     areas and changes only heights. It is the test of +1 on Newark's whole cell.
 soil: detailed
 storage: moderate      # measured values, as in E1's last runs
 years: 800
@@ -54,4 +56,5 @@ around:                # the ranges of the sources, one at a time from +1+2+3
   threshold on both: {store: new, table: river, riverbank: {scour: 0.003, flood_days: 0}, floodplain: {flood_days: 0}}
 runs:                  # patches are 30 m x 30 m stands of each habitat, per seed; five seeds
   bank: {places: [dry_riverbank, pinewood_glen, upland], habitats: [riverbank], patches: 20, min_area: 0.0}
+  newark_old_areas: {places: [dry_riverbank], patches: 4, areas: out/e1, leave_out: [heights only, active bend, scour low, scour high, flood none or threshold at 2 and 12, threshold at 40, flood 12]}
   cells: {places: [dry_riverbank, coast, sandy_heath, fen], patches: 4, leave_out: [heights only, active bend, scour low, scour high, flood none or threshold at 2 and 12, threshold at 40, flood 12]}
