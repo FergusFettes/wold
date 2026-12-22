@@ -640,6 +640,43 @@ sources:
     notes: Used to check the engine's soil water, in experiments/moisture_check.py. Not shipped, and nothing is fitted to it.
     doi: 10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31
     files: []
+  meteoswiss_normals:
+    title: MeteoSwiss climate normals on a 1 km grid, temperature and precipitation, 1961-1990 and 1991-2020
+    version: gridmch 7.34.0, written 2026-01-12
+    licence:
+      class: open-attrib
+      name: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+      attribution: 'Source: MeteoSwiss'
+      verified: '2026-12-22: the data.geo.admin.ch catalogue gives CC-BY for ch.meteoschweiz.ogd-climate-normals-grid; it does not name a version'
+    notes: Used by experiments/swiss.py only. Not shipped.
+    files:
+    - path: meteoswiss/rnormm6190_ch01r.swiss.lv95_19610101000000_19611201000000.nc
+      url: https://data.geo.admin.ch/ch.meteoschweiz.ogd-climate-normals-grid/ch/ogd-climate-normals-grid.rnormm6190_ch01r.swiss.lv95_19610101000000_19611201000000.nc
+      sha256: 7b67dc63de7b59e557dfacb52bb66f944e48429e37430d9738aec37a8325d741
+    - path: meteoswiss/rnormm9120_ch01r.swiss.lv95_19910101000000_19911201000000.nc
+      url: https://data.geo.admin.ch/ch.meteoschweiz.ogd-climate-normals-grid/ch/ogd-climate-normals-grid.rnormm9120_ch01r.swiss.lv95_19910101000000_19911201000000.nc
+      sha256: 66a078232fdc24eec6023b430f318ce685d0469fc20dbbd0a4cfefb51f3946cc
+    - path: meteoswiss/tnormm6190_ch01r.swiss.lv95_19610101000000_19611201000000.nc
+      url: https://data.geo.admin.ch/ch.meteoschweiz.ogd-climate-normals-grid/ch/ogd-climate-normals-grid.tnormm6190_ch01r.swiss.lv95_19610101000000_19611201000000.nc
+      sha256: 18e3276bf45816430c362f3a9effe8ec190960b538ad706e19996e4c756c4f21
+    - path: meteoswiss/tnormm9120_ch01r.swiss.lv95_19910101000000_19911201000000.nc
+      url: https://data.geo.admin.ch/ch.meteoschweiz.ogd-climate-normals-grid/ch/ogd-climate-normals-grid.tnormm9120_ch01r.swiss.lv95_19910101000000_19911201000000.nc
+      sha256: c626227816a895d1cf1b2fd58ba5d2c7430f10de9197ce672d7bfc648d1bcce1
+  dhm25_200m:
+    title: DHM25 / 200 m, height model of Switzerland
+    version: swisstopo download, 2026-12-22
+    licence:
+      class: open-attrib
+      name: swisstopo terms of use for free geodata (OGD), 1.3.2021
+      url: https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+      attribution: '©swisstopo'
+      verified: '2026-12-22: license.txt in the zip allows use, sharing, change and commercial use, with the source named'
+    notes: Used by experiments/swiss.py only. Not shipped.
+    files:
+    - path: dhm25/dhm200.zip
+      url: https://data.geo.admin.ch/ch.swisstopo.digitales-hoehenmodell_25/data.zip
+      sha256: 9d283f198f829202e09859954d54553001f7ff1a79e3614ad47ac9cd98641887
   rhs:
     title: River Habitat Survey, survey details and summary results
     version: Environment Agency download, 2025-10-03
