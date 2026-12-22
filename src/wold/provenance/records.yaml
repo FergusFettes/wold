@@ -331,7 +331,6 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.ground._network
   - sources.ground._drained_length
   - sources.ground.cut_off
-  - cut._pixels
   - sources.ground._lakes
   - sources.ground._hydrolakes
   - sources.ground.hydrolakes

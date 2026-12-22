@@ -13,7 +13,17 @@ Marks used here. `GAP n` points to an entry in [gaps.md](gaps.md): something we 
 
 ## Introduction
 
-*(To be written by the orchestrating author.)*
+**A model forest is only as good as the ground it stands on.** Many forest models give each site a climate and a store of soil water. The ground between two sites can still differ more than their climates do. In one square kilometre of Britain, a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees.
+
+**wold describes that ground, and how water moves through it from month to month.** It turns maps of terrain, rock, rivers and climate into square cells, each split into up to eight habitats. It then follows the water: rain, snow, leaves, soil, roots, the water table, and what the river takes or lends. A separate forest model, weald, grows the trees. The two can run apart or together.
+
+**The question behind it is how much of this detail trees need.** Detail costs little computer time here: water is about a tenth of a run with trees. What it costs is assumptions, since each new part needs numbers that somebody has to find or guess. So the soil, the water table and the crowns' effect on water can each be switched off or run at one or more levels of detail, and the effect on the forest measured. A part that changes nothing, anywhere, can be left out. A part that matters only on wet ground can be kept for wet ground.
+
+**We want it for two jobs.** The first is to help people think about restoring woodland on real land. The second is to run Britain's landscape forward from the end of the last ice age and compare it with what pollen and peat record. The second is the harder test, because the answers are already in the ground.
+
+**It is not ready for either.** More than half its rules and numbers are assumptions, two of its tests fail, and no result here has yet been confirmed with a sound rule for how trees grow. This paper sets out what the model does, where each part came from, and where it is weak, so that others can check it and so that we can.
+
+**How to read it.** Section 3 walks through one simulated year, and is the best place to start. Section 7 gives every rule. Section 9 says how the model compares with measurements, and section 11 where it should not be trusted.
 
 ## 1. Purpose and patterns
 
@@ -79,9 +89,11 @@ The eight habitats are open water, riverbank, floodplain, valley floor, lower, m
 2. For each month, 20 times (once at the level `simple`):
    1. For each habitat, find the depth to water from the table as it stands, and how fast water can rise from there.
    2. Take off rain caught by leaves. Split the rest into rain and snow. Melt snow.
-   3. Fill the soil, let the roots draw, and pass on what drains.
+   3. Fill, draw and drain the soil, in an order that depends on the level:
+      - *one store* (`simple`, `fine`): set what roots draw from the water held before this step's rain; add the rain and take the draw; then drain what is over capacity;
+      - *two layers* (`detailed`): add the rain to the top layer; pass what is over its capacity to the layer below, and drain what is over capacity there; only then let roots draw, from the top layer first.
    4. Let water rise to meet demand the soil did not.
-   5. Add all habitats' drainage to the shared table, less what rose. Let the table drain to the stream.
+   5. Add all habitats' drainage to the shared table, less what rose. Let the table drain to the stream, and send there anything that would lift the table above its cap (section 7.6).
 3. At the year's end return, for each habitat, the drought index and the wetness, both over months of 5.5 °C or more.
 
 Habitats are treated in turn, but all see the table as it stood at the start of the step, so their order does not matter.
@@ -188,7 +200,7 @@ A wold test checks that the two ForClim one-layer buckets agree, in the average 
 
 Every raw file is checked against a recorded sha256. `wold sources` lists versions and licences.
 
-**Windows.** Each place was cut in a 21 km window with one more kilometre around it. Rivers that rise outside a window are cut off by it. This affects two of twelve places: Newark (344 of the Trent's 7,914 km²) and Glen Affric. Both are now cut with their upstream land included (`experiments/cut_rivers.sh`).
+**Windows.** Each place was cut in a 21 km window with one more kilometre around it. Rivers that rise outside a window are cut off by it. This affects two of twelve places: Newark (344 of the Trent's 7,914 km²) and Glen Affric. Both are now cut with their upstream land included (`experiments/cut_rivers.sh`). `wold cut` now warns when a mapped river in the cut loses more than a tenth of its upstream channels, by length in OS Open Rivers. At the twelve places it picks out these two and no other (`experiments/cut_off.py`). It works only in Britain.
 
 **How drawn weather is made.** Let $x_{ym}$ be the record in year $y$, month $m$, and $\hat x_{ym}$ its straight-line trend. Then
 
@@ -205,7 +217,7 @@ with evaporation treated as rain is. $\bar T_m$ and $\bar P_m$ are the average c
 |---|---|---|---|---|
 | rules | 1 | 15 | 8 | 16 |
 | constants | 4 | 17 | 1 | 31 |
-| tables | 0 | 10 | 1 | 27 |
+| tables | 0 | 10 | 1 | 28 |
 
 The column `read` in those tables says whether we read the source itself. Many we did not (`GAP 18`).
 
@@ -298,9 +310,9 @@ $I$ is rain caught, lost at once; $D$ is what plants want to draw. The 0.3 is Fo
 
 $$E = \min\!\left(120\,\frac{W_s}{W_{max}},\ D\right), \qquad W_s \leftarrow \min(W_s + P - I - E,\ W_{max})$$
 
-$W_s$ is water in the soil and $E$ what roots draw, mm a month. The excess drains. Source: Bugmann (1996, pp. 2060 to 2061). A test holds it to weald's own copy within 1 part in 10¹².
+$W_s$ is water in the soil and $E$ what roots draw, mm a month. Roots draw from what was held before the step's rain; the excess then drains. Source: Bugmann (1996, pp. 2060 to 2061). A test holds it to weald's own copy within 1 part in 10¹².
 
-**Two layers** (`detailed`, 20 steps) split the store at 0.3 m. The top layer is asked for the share of demand that matches its share of roots. The layer below is asked for whatever is still wanted. Each gives all that is asked until half empty, then less in proportion to what is left. For a layer of capacity $K$ holding $w$, asked for $d$:
+**Two layers** (`detailed`, 20 steps) split the store at 0.3 m. Rain fills them and drains through before roots draw. The top layer is asked for the share of demand that matches its share of roots. The layer below is asked for whatever is still wanted. Each gives all that is asked until half empty, then less in proportion to what is left. For a layer of capacity $K$ holding $w$, asked for $d$:
 
 $$w' = \begin{cases} w - d & \text{if } w - d \ge K/2 \\ w\,\dfrac{K/2}{K/2 + d} & \text{otherwise} \end{cases}$$
 
@@ -308,7 +320,7 @@ The layer thickness, the half and the order of drawing are priors. The share of 
 
 **How much a soil holds.** The default is 150 mm a metre (prior). The final drought runs use measured values by texture instead (Agricultural Land Classification JP069, 2025, table 14), at moderate structure and without stones. `GAP 7`.
 
-**Soil depth** (m) falls with slope $s$ in degrees: $1.5\,e^{-s/20}$. Both the form and the 1.5 are priors. Riverbank and floodplain are 1.5 m. No soil survey is behind this (`GAP 8`).
+**Soil depth** (m) falls with slope $s$ in degrees: $1.5\,e^{-s/20}$. Both the form and the 1.5 are priors. Riverbank and floodplain are 1.5 m. Where a map of depth to rock is supplied, no habitat's soil is deeper than it; no run here used one. No soil survey is behind this (`GAP 8`).
 
 **Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more (Bugmann 1996, eq. 6). weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
 
@@ -319,6 +331,8 @@ The layer thickness, the half and the order of drawing are priors. The share of 
 $$\frac{dS}{dt} = G - \frac{S}{45\ \text{days}}, \qquad \text{level} = \frac{S}{1000\,S_y}$$
 
 $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, table 29). The 45 days is Brutsaert's (2008) figure, secondhand, given as 45 ± 15. The step is solved exactly.
+
+**The table has a cap**, where the whole place would be saturated: $S \le 1000\,S_y \sum_h a_h z_h$, with $a_h$ a habitat's share of the land and $z_h$ its height over the stream. What would lift it further goes to the stream in the same step. The cap uses the mean height, so low ground can be under water while the table is still below it.
 
 **The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`). `GAP 3`.
 

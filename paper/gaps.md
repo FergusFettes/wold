@@ -11,7 +11,7 @@ What we could not justify, and what would settle it. The first five worry us mos
 | **GAP 5** | **Wet peat is not wet.** Peat has silt loam's texture, storage and yield. No held water levels, no impermeable base, no drains or pumps. | Fens, bogs and drained fenland are wrong, so nothing can be said about alder carr there. | A peat class with measured properties; a base under the soil; a water level that can be set. | Wicken: no roots reach water. Drainage alone is not the cause (section 9). |
 | GAP 6 | The river under a bank never moves. Flood days are one number, 2, from a secondhand figure (0.4 to 11). | Banks are dry in summer and drowned in winter. Chalk streams hardly flood; flashy ones do often. | A monthly stage from runoff and flow regime. | Two trials of 20 and 100 years, on a bank height since corrected, suggest flood days matter more than scour. Not yet run properly. |
 | GAP 7 | Water a soil holds: default 150 mm a metre is assumed; the measured table has no scatter and no forest soils; stones unknown. | It moves the drought loss as much as the choice of soil model. | Measured profiles under old woodland, with stones. Carrifran is a candidate. | Carrifran 47 to 25 %, clay 25 to 11 % (E1, one monthly store, 150 to 300 mm). |
-| GAP 8 | Soil depth: 1.5 m falling with slope. No survey. Mapped depth to rock, where asked for, limits the cell's field but **not** the habitats'. | Sets storage everywhere, above all in the hills. The second part looks like a bug, dormant in every run here because no depth source was used. | An open depth or stoniness map; apply the limit to habitats. | Unknown. |
+| GAP 8 | Soil depth: 1.5 m falling with slope. No survey. A map of depth to rock can now limit it, but the British one gives the thickness of loose deposits, not soil, in whole metres. It is 0 in 3 % of its hexagons, where soil would vanish. | Sets storage everywhere, above all in the hills. | An open map of soil depth or stoniness. | Unknown. |
 | GAP 9 | Texture from rock type, by lookup. Banks and floodplains are always silt loam. | Sets rise from the water table: from 1 m, silt loam lifts 8 mm a day, clay 2.5, sand 0.2. | Soil texture maps, or National Soil Map if licensed. | Unknown. |
 | GAP 10 | Rise never refills the soil, and waterlogging never slows evaporation. | Soils near water may dry too soon; wet ground may draw too much. | A two-way exchange between table and soil, against a groundwater site. | Unknown. |
 | GAP 11 | Leaves may catch more rain than the air could evaporate. | Too little drainage in the wet west. Real wet canopies do exceed Thornthwaite's figure, so the size of the error is unclear. | Interception measurements from upland forest. | 282 to 335 mm a year at four wet places, 194 at Carrifran (`water_budget.py`). |
@@ -27,6 +27,9 @@ What we could not justify, and what would settle it. The first five worry us mos
 ## Where the code and older documents disagree
 
 - The tile format did not list `height_over_stream`. Fixed.
+- Mapped depth to rock limited a cell's soil but not its habitats', which are what the engine and weald use. Fixed. No run here had used such a map.
+- A cut said nothing when its window cut a river off from its catchment. It now warns.
+- The first draft of this paper gave one order of soil steps for all levels, and left out the water table's cap. Corrected.
 - The README did not mention the engine or the acidity model, and called the channel width the only sourced part of the riverbank. Fixed.
 - The first E1 report quoted losses with the water table off for wet places. Corrected there; only the corrected figures are used here.
 - weald's reports on native pinewoods used wold's weather alone; weald computed its own soil water there. The boundary section says so.
