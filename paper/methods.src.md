@@ -402,9 +402,9 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 The first four use two soil layers and a water table (`experiments/storage.py`). The others average over the other switches (`experiments/switches.py`).
 
-**Dry years change which trees grow more than how much wood stands.** On dry ground drought stops the growth of oak and ash in a sixth to a quarter of years. The trees left standing make most of the wood up. On clay lime gains 14 to 15 points of share under both seed supplies; oak loses 10 with plentiful seed and elm 11 with scarce. Two limits:
+**Dry years change which trees grow more than how much wood stands.** On dry ground drought stops the growth of oak and ash in a sixth to a quarter of years. The trees left standing make most of the wood up. On clay lime gains, and oak or elm loses, by 10 to 15 points of share. How much depends on the warmth each species needs, which weald is revising. Two limits:
 
-- *Trees.* These figures depend on weald's rules for growth and thinning more than on wold's water. With an earlier weald, whose trees stopped at a size set by a height curve, the same weather cost 7 to 39 % of the basal area at the first six places.
+- *Trees.* These figures depend on weald's rules for growth and thinning more than on wold's water.
 - *Low ground.* Flood harm holds down the forest at Newark, and its size has no source.
 
 **Water choices move basal area only on low ground** (`experiments/switches.py`):
