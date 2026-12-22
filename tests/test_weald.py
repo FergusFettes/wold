@@ -18,7 +18,9 @@ from weald.processes import water  # noqa: E402
 
 class TileGround:
     def __init__(self, tile):
-        f, lat = tile.fields, tile.grid.lattice
+        f, lat = dict(tile.fields), tile.grid.lattice
+        for k in ("base_status", "base_status[class]"):  # no geology outside Britain
+            f.setdefault(k, np.full(f["site_fraction[class]"].shape[:3 if "class" in k else 2], 0.5))
         land = f["land_fraction"] >= 0.5
         self.grid = contract.Grid(*tile.grid.shape, tile.grid.res, land=land, y0=lat["y0"], x0=lat["x0"],
                                   NY=lat["NY"], NX=lat["NX"])
