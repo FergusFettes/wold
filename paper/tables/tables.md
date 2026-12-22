@@ -1,0 +1,40 @@
+| table | what | status | source | value |
+|---|---|---|---|---|
+| habitat.CLASSES | wetness, flood days, soil depth and scour by class | prior | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand | in the code |
+| engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | 30.5 |
+| engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29 | in the code |
+| engine.params.COVER_TEXTURE | texture of each cover | prior |  | in the code |
+| engine.params.ROCK_TEXTURE | texture of each rock | prior |  | in the code |
+| engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | silt_loam |
+| engine.params.FIXED_INDEX | drought index where soil water is off | prior |  | in the code |
+| engine.params.CANOPY | cover and demand of fixed canopies | prior |  | in the code |
+| engine.params.ORGANIC | organic acid groups and strength | published | UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47 | in the code |
+| engine.params.EXCHANGE | Gapon and aluminium constants by soil group | published | Posch and Reinds 2003 tables 4, 16, 17 | in the code |
+| engine.params.EXCHANGE_SD | their scatter | published | Posch and Reinds 2003 tables 16, 17 | in the code |
+| engine.params.SOIL_GROUP | soil group of each texture | prior |  | in the code |
+| engine.params.TEXTURE_CLASS | texture class and clay | published | Posch and Reinds 2003 table 5 | in the code |
+| engine.params.WEATHERING | weathering class by parent material | published | Mapping Manual tables 5.13, 5.14 | in the code |
+| engine.core.STEPS | steps a month of each soil level | prior |  | in the code |
+| engine.storage.TOPSOIL_M | topsoil depth | prior |  | 0.3 |
+| engine.storage.TABLE | available water by texture and structure | published | JP069 table 14 | in the code |
+| engine.storage.COARSE | soils whose subsoil counts a fifth less | published | JP069 p. 52 | in the code |
+| engine.storage.HARD_STONE | water in hard stone | published | JP069 table 15 | 1.0 |
+| engine.storage.CHALK | water in chalk stone | published | JP069 table 15 | 10.0 |
+| engine.weather.LEVELS | what each weather level lets vary | prior |  | in the code |
+| engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | 0.01 |
+| sources.ground.DUG | names of dug channels | prior |  | in the code |
+| sources.ground.DUG_POOL | names of dug pools | prior |  | in the code |
+| sources.ground.NATURAL_POOL | names of natural pools | prior |  | in the code |
+| sources.ground.STRAIGHT | length over distance below which an unnamed channel is dug | prior |  | 1.02 |
+| sources.ground.LINK_SHARE | share of a water area's length on a natural river | prior |  | 0.2 |
+| sources.ground.NAME_REACH_M | how near a name must be, m | prior |  | 100.0 |
+| sources.ground.DITCH_REACH_M | reach of a mapped ditch, m | prior |  | 20.0 |
+| sources.ground.LINK_REACH_M | reach of a dug river link, m | prior |  | 75.0 |
+| sources.ground.POOL_WIDTH_M | width that tells a pool from a channel, m | prior |  | 15.0 |
+| sources.ground.CHANNEL_ASPECT | length over width of a channel | prior |  | 20.0 |
+| sources.ground.TARN_RELIEF_M | relief around a tarn, m | prior |  | 100.0 |
+| sources.ground.BEDROCK_RULES | keywords of bedrock | prior | landsim | in the code |
+| sources.ground.SUPERFICIAL_RULES | keywords of cover | prior | landsim | in the code |
+| sources.ground.BEDROCK_BASE | base status of each rock | prior | landsim | in the code |
+| sources.ground.SUPERFICIAL_BASE | base status of each cover | prior | landsim | in the code |
+| sources.ground.TIGHT_COVER | covers that drain slowly | prior |  | in the code |

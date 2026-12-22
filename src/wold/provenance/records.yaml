@@ -1,0 +1,395 @@
+# Every rule, number and lookup table that shapes a result, joined to the live code by __init__.py.
+# status: measured (fitted to data here), published (as the source has it), adapted (changed from the source), prior (assumed).
+# read:   source (read there), secondhand (as quoted by another), unread (search results or an abstract only), none (nothing to read).
+# numbers: literals inside the function that are part of the rule. A test finds those that no rule names.
+rules:
+  slope:
+    code: [habitat.slope_deg]
+    equation: 'slope = atan(sqrt((dz/dx)^2 + (dz/dy)^2)), central differences'
+    status: published
+    cite: standard
+    read: none
+    how: slope of each fine pixel
+  soil depth by slope:
+    code: [habitat.soil_depth]
+    equation: 'depth = soil_max_m * exp(-slope / soil_slope_deg)'
+    status: prior
+    cite: landsim, rule t0
+    read: source
+    how: shape from landsim, whose own scale differs; the largest depth is assumed. Mapped depth to bedrock caps the cell's field, not the classes'
+  yearly runoff:
+    code: [habitat.runoff]
+    equation: 'Q = P - P / (1 + (P / PET)^n)^(1/n)'
+    status: published
+    cite: Turc 1954; Pike 1964
+    read: unread
+    how: sizes rivers and wetness only; the engine has its own water balance
+  channel width:
+    code: [habitat.channel_width]
+    equation: 'W = width_coef * sqrt(bankfull_x_mean * Q_mean)'
+    status: adapted
+    cite: Hey and Thorne 1986
+    read: secondhand
+    how: bankfull flow is taken as a fixed multiple of the mean
+    numbers: {31556952: seconds in a year}
+  bank height:
+    code: [habitat.bank_top]
+    equation: 'H = bank_top_coef * max(W, bank_top_min_width_m)^bank_top_exponent'
+    status: measured
+    cite: River Habitat Survey (Environment Agency)
+    read: source
+    how: fitted in experiments/bank_height.py to half the least modified sites, tested on the rest
+  height over the water:
+    code: [habitat._carry, habitat.route]
+    equation: 'height = z - z(channel pixel) + H * max(1 - W / pixel, 0)'
+    status: adapted
+    cite: Nobre et al. 2016 (height above nearest drainage)
+    read: unread
+    how: a channel narrower than its pixel lies one bank height below the pixel's ground; mapped water is at the terrain's height
+  where channels begin:
+    code: [habitat.channel_share]
+    equation: 'channel where the sum upstream of area / threshold(ground) reaches 1'
+    status: prior
+    cite: threshold on chalk measured on OS Open Rivers
+    read: none
+    how: chalk starts channels later than other rock
+  water follows mapped rivers:
+    code: [habitat.carve, habitat.context_rivers, habitat._burn]
+    equation: 'z - river_carve_m on mapped courses, for routing only'
+    status: prior
+    cite: ''
+    read: none
+    how: keeps rivers on flat land in their beds
+    numbers: {300.0: 'runoff where none is given, mm', 0.01: 'fall along a burnt course, m a m'}
+  floodplain by flow path:
+    code: [habitat.route]
+    equation: 'flooded where the height over the river <= area^floodplain_b'
+    status: adapted
+    cite: Nardi et al. 2019 (GFPLAIN), through pyflwdir
+    read: unread
+    how: the source's law has a coefficient, h = a A^b; pyflwdir's form has none
+  floodplain by level:
+    code: [habitat.flood_by_level]
+    equation: 'z <= z(river) + area^floodplain_b, and joined to the river'
+    status: prior
+    cite: ''
+    read: none
+    how: an option; a ditch cannot divert it
+  wetness of a slope:
+    code: [habitat.wetness, habitat.wetness_step, habitat.drained_km2]
+    equation: 'w = min(R a / (T tan(slope)), 1)'
+    status: published
+    cite: O'Loughlin 1986; Montgomery and Dietrich 1994
+    read: unread
+    how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
+    numbers: {365.25: days in a year}
+  strips of water and bank:
+    code: [habitat._overlap, habitat.pixel_shares]
+    equation: 'bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side'
+    status: prior
+    cite: ''
+    read: none
+    how: a strip narrower than a pixel keeps its true area
+    numbers: {150: 'm; a large unmapped channel this near a mapped river is that river', 100: 'm; a mapped river takes the widest channel this near'}
+  habitat classes:
+    code: [habitat.pixel_shares, habitat.classes]
+    equation: 'steep, else floodplain, else by height over the stream in band_edges_m'
+    status: prior
+    cite: bands follow the idea of Swenson et al. 2019
+    read: unread
+    how: classes use the terrain's height over the stream, not the corrected one
+  narrow mapped water:
+    code: [habitat.narrow_water, habitat.joined_rivers]
+    equation: 'banks only beside water under river_max_width_m wide that a channel meets'
+    status: prior
+    cite: ''
+    read: none
+    how: lakes and estuaries get no riverbank
+    numbers: {1.5: reach of a wide core, 100: 'm; how near a channel must pass'}
+  cell means by class:
+    code: [habitat.summarise, habitat.to_tile]
+    equation: 'area-weighted mean over the pixels of a class'
+    status: prior
+    cite: ''
+    read: none
+    how: a class has one condition per cell; the spread inside it is lost
+  water without what people dug:
+    code: [sources.ground.os_vmd_natural, sources.ground._sinuosity, sources.ground._relief, sources.ground._links, sources.ground._all_links, sources.ground.hydrolakes_natural]
+    equation: 'keep water on a natural river link, a natural lake, or a compact pool with a natural name or among hills'
+    status: prior
+    cite: OS VectorMap District, OS Open Rivers, OS Open Names, HydroLAKES
+    read: source
+    how: an option (water=natural), used for every experiment here
+    numbers: {600: 'm, margin of the relief window', 11: 'pixels, relief window of 1 km'}
+  geology classes:
+    code: [sources.ground.classify, sources.ground.classify_bedrock]
+    equation: 'first keyword found in the BGS description'
+    status: prior
+    cite: landsim
+    read: source
+    how: ordered keyword rules
+    numbers: {7: class of coal-bearing rock}
+  base status:
+    code: [sources.ground.base_status]
+    equation: 'b = 0.5 bedrock + 0.5 cover; bedrock alone where there is no cover'
+    status: prior
+    cite: landsim
+    read: source
+    how: a 0 to 1 score by rock and cover, not a measurement
+  transmissivity:
+    code: [sources.ground.transmissivity, sources.ground.bare_chalk]
+    equation: 'by cover, else bedrock: 100, 20, 10 or 5 m2 a day'
+    status: prior
+    cite: ''
+    read: none
+    how: only the order of the materials is argued for
+    numbers: {100.0: 'chalk and limestone, m2 a day', 20.0: 'sandstone, sand and gravel', 6: rock class, 15: rock class, 8: cover class}
+  potential evaporation:
+    code: [sources.climate.thornthwaite, sources.climate.day_length]
+    equation: 'PET = 16 (10 T / I)^a * day length / 12 * days / 30, I = sum (T / 5)^1.514'
+    status: published
+    cite: Thornthwaite 1948; Thornthwaite and Mather 1957; Willmott et al. 1985 above 26.5 degC; FAO-56 eqs. 24, 25, 34
+    read: unread
+    how: day length read in FAO-56; the rest from search results
+    numbers: {1.514: Thornthwaite, 6.75e-07: Thornthwaite, 7.71e-05: Thornthwaite, 0.01792: Thornthwaite, 0.49239: Thornthwaite, 16: Thornthwaite, 26.5: 'degC, Willmott',
+              415.85: Willmott, 32.24: Willmott, 0.43: Willmott, 30: days in the standard month, 0.409: FAO-56 eq. 24, 1.39: FAO-56 eq. 24, 365: days, 24: hours}
+  potential evaporation from the daily range:
+    code: [sources.climate.hargreaves, sources.climate.extraterrestrial]
+    equation: 'PET = 0.0023 (T + 17.8) sqrt(Tmax - Tmin) 0.408 Ra'
+    status: published
+    cite: Hargreaves and Samani 1985; FAO-56 eqs. 21-25, 52
+    read: secondhand
+    how: an option; eq. 52 is read in FAO-56
+    numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
+  drawn weather:
+    code: [engine.weather.draw, engine.weather._trend, engine.weather.Record.of, engine.weather.Weather.year, engine.weather.Weather.__post_init__]
+    equation: 'T = T_mean + dT(year); P = P_mean * rP(year); PET = PET_mean * rPET(year)'
+    status: adapted
+    cite: TerraClimate (Abatzoglou et al. 2018)
+    read: source
+    how: whole recorded years dealt out without repeats, each month's trend removed. TerraClimate's PET is Penman-Monteith; its ratios are put on a Thornthwaite mean
+  canopy, rain caught and demand:
+    code: [engine.core.Engine._canopy, engine.water.simple, engine.water.detailed]
+    equation: 'I = interception * c * P; D = d * max(PET - I, 0); d = open_demand + (1 - open_demand) c'
+    status: adapted
+    cite: ForClim, Huber 2019 ch. 2; Bugmann 1996
+    read: secondhand
+    how: the sources have a closed canopy; the share for open ground is ours. Rain caught is lost whether or not PET allows it
+  snow:
+    code: [engine.water._snow]
+    equation: 'all snow at -1 degC or below, all rain at 3 or above; melt 0.5 mm a degree-day above -1'
+    status: published
+    cite: ForClim, Huber 2019 ch. 2
+    read: secondhand
+    how: whatever is left melts in the first month of 5.5 degC or more
+  one soil store:
+    code: [engine.water.simple]
+    equation: 'E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)'
+    status: published
+    cite: Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9
+    read: secondhand
+    how: levels simple (a month at a step, as the source) and fine (20 steps)
+  two soil layers:
+    code: [engine.water.detailed, engine.water._layer]
+    equation: 'each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots'
+    status: prior
+    cite: shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996
+    read: secondhand
+    how: level detailed, 20 steps a month; what the top cannot give is asked of the layer below
+  drought index:
+    code: [engine.core.Engine.year]
+    equation: 'index = sum(E) / sum(D) over months of 5.5 degC or more'
+    status: published
+    cite: Bugmann 1996 eq. 6
+    read: source
+    how: the water that rises from the table counts as drawn
+  water table:
+    code: [engine.water.table, engine.core._month]
+    equation: 'dS/dt = gain - S / recession_days; level over the stream = S / (1000 Sy)'
+    status: adapted
+    cite: Brutsaert 2008
+    read: secondhand
+    how: one level a place. Below stream level the stream feeds the ground without limit
+  rise from the water table:
+    code: [engine.water.rise_max, engine.core._month]
+    equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
+    status: published
+    cite: Gardner 1958
+    read: unread
+    how: the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil
+  river under the bank:
+    code: [engine.core._month]
+    equation: 'level = 0 under the riverbank'
+    status: prior
+    cite: ''
+    read: none
+    how: level river. The bank draws on and drains to a river that never moves
+  roots under water:
+    code: [engine.core._month]
+    equation: 'wetness = root_beta^(100 z), z the depth to water'
+    status: adapted
+    cite: Jackson et al. 1996 table 1
+    read: source
+    how: the share of roots below the water table stands for waterlogging; it does not slow evaporation
+  water a soil holds:
+    code: [engine.storage.available_water]
+    equation: 'mm = 10 (percent (1 - stones) + hard_stone stones) depth'
+    status: published
+    cite: Agricultural Land Classification JP069, 2025, tables 14 and 15
+    read: source
+    how: used by the final drought runs. The engine's default is awc_mm_m
+    numbers: {0.8: 'coarse subsoils count a fifth less, p. 52'}
+  soil texture:
+    code: [engine.site.texture]
+    equation: 'by cover, else rock; riverbank and floodplain silt loam'
+    status: prior
+    cite: ''
+    read: none
+    how: peat is given the texture of silt loam
+  organic acids:
+    code: [engine.chemistry.organic]
+    equation: 'A = m DOC / (1 + 10^(pK - pH)), pK = a + b pH + c pH^2'
+    status: published
+    cite: Mapping Manual eq. 5.47 after Oliver et al. 1983; or Santore et al. 1995
+    read: source
+    how: two sets of constants; oliver is the default
+    numbers: {12: g of carbon a mol}
+  bases carried by water:
+    code: [engine.chemistry.alkalinity, engine.chemistry.carriers]
+    equation: 'BC = HCO3 + organic anions - H - Al, plus sea salt and strong acid'
+    status: published
+    cite: VSD, Posch and Reinds 2003
+    read: source
+    how: the carbonic constant is for 8 degC at every place
+  exchange sites:
+    code: [engine.chemistry.saturation, engine.chemistry._held, engine.chemistry._solve]
+    equation: 'BS = 1 / (1 + (K_H [H] + K_Al [Al]^(1/3)) / sqrt([BC]))  (Gapon)'
+    status: published
+    cite: VSD, Posch and Reinds 2003
+    read: source
+    how: the pH at which held, leached and taken bases add up, by bisection
+    numbers: {2000: eq of a divalent base a mol times l in a m3, 48: halvings}
+  calcite:
+    code: [engine.chemistry.calcite_ph]
+    equation: 'soil pH never passes that of water in balance with calcite'
+    status: published
+    cite: Plummer and Busenberg 1982
+    read: secondhand
+    how: constants read in PHREEQC's wateq4f.dat
+    numbers: {0.01985076: P&B, 0.03252849: P&B, 0.06091964: P&B, 0.077993: P&B, 38.92561: P&B, 40.45154: P&B, 71.595: P&B, 107.8871: P&B, 108.3865: P&B, 126.8339: P&B,
+              171.9065: P&B, 273.15: degC to K, 356.3094: P&B, 2839.319: P&B, 5151.79: P&B, 6919.53: P&B, 21834.37: P&B, 563713.9: P&B, 669365: P&B, 1684915: P&B}
+  soil chemistry of a texture:
+    code: [engine.chemistry._soil]
+    equation: 'density and exchange capacity from clay and carbon; weathering = 500 (class - 0.5)'
+    status: published
+    cite: VSD; UBA 03/2021 eqs. 3.7-3.10; Mapping Manual tables 5.13, 5.14
+    read: source
+    how: carbon by layer is assumed
+    numbers: {0.0015: density, 0.05: 'density; also thinnest lower layer, m', 0.0814: density, 0.337: density, 0.44: exchange capacity, 0.625: density, 0.7: 'weathering, coarse soil',
+              0.725: density, 0.85: 'weathering, other soils', 1.55: density, 5.1: exchange capacity, 5.9: exchange capacity, 6.5: 'pH of the capacity', 6.67: 'dissolved carbon, per pH',
+              8.1: 'dissolved carbon, by texture', 11.8: 'dissolved carbon, by texture', 12.7: 'dissolved carbon, by texture', 15: '% carbon', 54.02: 'dissolved carbon, mg/l', 500: weathering, 11: length of an array}
+  a year of soil chemistry:
+    code: [engine.chemistry._step, engine.chemistry.Chemistry.__post_init__, engine.chemistry.Chemistry.year, engine.chemistry.Chemistry.set_limit]
+    equation: 'bases + litter + air + weathering + dissolved calcite = held + leached + taken'
+    status: adapted
+    cite: VSD, Posch and Reinds 2003
+    read: source
+    how: litter, uptake, carbonate and two layers are added. Not coupled to the trees
+    numbers: {6: index, 7: index, 8: index, 9: index, 50.04: g of calcite an equivalent, 281: 'K, weathering reference', 273: degC to K}
+  pH a laboratory finds:
+    code: [engine.chemistry.Chemistry.measured]
+    equation: 'pH after diluting soil water to 2.5 l a kg, base saturation held'
+    status: prior
+    cite: ''
+    read: none
+    how: a sensitivity, for comparison with measured pH
+    numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
+plumbing:   # code that moves, reads or checks data and holds no rule
+  - habitat._flow
+  - habitat.classify
+  - habitat.environments
+  - engine.core.Engine.__post_init__
+  - engine.core.Engine.accept
+  - engine.core.Engine.edit
+  - engine.core.Engine._in
+  - engine.core.Engine.month
+  - engine.core.Engine.stored
+  - engine.core.Engine.residual
+  - engine.weather.spells
+  - engine.site.read
+  - engine.chemistry.Chemistry.edit
+  - engine.chemistry.Chemistry.stored
+  - engine.chemistry.Chemistry.residual
+  - sources.ground._rasterize
+  - sources.ground._rings
+  - sources.ground._burn
+  - sources.ground._vmd
+  - sources.ground.os_vmd
+  - sources.ground._water_names
+  - sources.ground._tile20
+  - sources.ground.river_courses
+  - sources.ground._lakes
+  - sources.ground._hydrolakes
+  - sources.ground.hydrolakes
+  - sources.ground._bgs
+  - sources.ground.bgs625k
+  - sources.ground.bgs_sdtm
+  - sources.ground.soilgrids2017_depth
+  - sources.ground.cropped
+  - sources.climate._uk
+  - sources.climate.hadukgrid
+  - sources.climate.chelsa_v21
+  - sources.climate.chelsa_trace21k
+# Constants with a source beside them in the code (PARAMS, P, CHEM) take their status from it: `prior`, `measured` or `chosen`
+# (counted as a prior), else published. Here is only what that cannot tell.
+constants:
+  default_read: {PARAMS: none, P: secondhand, CHEM: source}
+  width_coef: {status: published, read: secondhand}
+  floodplain_b: {status: adapted, read: unread}
+  evaporation_exponent: {status: published, read: unread}
+  soil_slope_deg: {status: prior, read: source}
+  bank_top_coef: {status: measured, read: source}
+  bank_top_exponent: {status: measured, read: source}
+  root_beta: {status: published, read: source}
+  recession_days: {status: published, read: secondhand}
+  co2_air: {status: published, read: none}
+  uptake_half: {status: adapted, read: source}
+tables:     # lookup tables and single constants in the modules
+  habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
+  engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
+  engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
+  engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}
+  engine.params.ROCK_TEXTURE: {status: prior, cite: '', what: texture of each rock}
+  engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}
+  engine.params.FIXED_INDEX: {status: prior, cite: '', what: drought index where soil water is off}
+  engine.params.CANOPY: {status: prior, cite: '', what: cover and demand of fixed canopies}
+  engine.params.ORGANIC: {status: published, cite: 'UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47', what: organic acid groups and strength}
+  engine.params.EXCHANGE: {status: published, cite: 'Posch and Reinds 2003 tables 4, 16, 17', what: 'Gapon and aluminium constants by soil group'}
+  engine.params.EXCHANGE_SD: {status: published, cite: 'Posch and Reinds 2003 tables 16, 17', what: their scatter}
+  engine.params.SOIL_GROUP: {status: prior, cite: '', what: soil group of each texture}
+  engine.params.TEXTURE_CLASS: {status: published, cite: 'Posch and Reinds 2003 table 5', what: texture class and clay}
+  engine.params.WEATHERING: {status: published, cite: 'Mapping Manual tables 5.13, 5.14', what: weathering class by parent material}
+  engine.core.STEPS: {status: prior, cite: '', what: steps a month of each soil level}
+  engine.storage.TOPSOIL_M: {status: prior, cite: '', what: topsoil depth}
+  engine.storage.TABLE: {status: published, cite: 'JP069 table 14', what: available water by texture and structure}
+  engine.storage.COARSE: {status: published, cite: 'JP069 p. 52', what: soils whose subsoil counts a fifth less}
+  engine.storage.HARD_STONE: {status: published, cite: 'JP069 table 15', what: water in hard stone}
+  engine.storage.CHALK: {status: published, cite: 'JP069 table 15', what: water in chalk stone}
+  engine.weather.LEVELS: {status: prior, cite: '', what: what each weather level lets vary}
+  engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
+  sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
+  sources.ground.DUG_POOL: {status: prior, cite: '', what: names of dug pools}
+  sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
+  sources.ground.STRAIGHT: {status: prior, cite: '', what: length over distance below which an unnamed channel is dug}
+  sources.ground.LINK_SHARE: {status: prior, cite: '', what: share of a water area's length on a natural river}
+  sources.ground.NAME_REACH_M: {status: prior, cite: '', what: 'how near a name must be, m'}
+  sources.ground.DITCH_REACH_M: {status: prior, cite: '', what: 'reach of a mapped ditch, m'}
+  sources.ground.LINK_REACH_M: {status: prior, cite: '', what: 'reach of a dug river link, m'}
+  sources.ground.POOL_WIDTH_M: {status: prior, cite: '', what: 'width that tells a pool from a channel, m'}
+  sources.ground.CHANNEL_ASPECT: {status: prior, cite: '', what: length over width of a channel}
+  sources.ground.TARN_RELIEF_M: {status: prior, cite: '', what: 'relief around a tarn, m'}
+  sources.ground.BEDROCK_RULES: {status: prior, cite: landsim, what: keywords of bedrock}
+  sources.ground.SUPERFICIAL_RULES: {status: prior, cite: landsim, what: keywords of cover}
+  sources.ground.BEDROCK_BASE: {status: prior, cite: landsim, what: base status of each rock}
+  sources.ground.SUPERFICIAL_BASE: {status: prior, cite: landsim, what: base status of each cover}
+  sources.ground.TIGHT_COVER: {status: prior, cite: '', what: covers that drain slowly}

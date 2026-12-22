@@ -1,0 +1,53 @@
+name,value,status,read,source
+channel_min_km2,1.0,prior,none,prior: smallest drained area that holds a channel
+channel_chalk_km2,16.0,measured,none,"measured: median area drained by natural OS Open Rivers heads on bare chalk (17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1"
+wet_slope_floor,0.001,prior,none,prior: gentlest slope that still drains
+wetness_rescale,0.1967,measured,none,"measured: class wetness over per-cell wetness, both averaged over the land of Britain (0.105 / 0.535, natural water). One number for every cut, so a cell does not depend on its box"
+wetness_pixel_m,50.0,prior,none,"chosen: a / tan(slope) depends on pixel size, so terrain is averaged to the nearest size that divides a cell"
+river_carve_m,30.0,prior,none,"prior: depth mapped rivers are cut into the terrain for routing only, so flats drain along them"
+transmissivity_unknown,10.0,prior,none,prior: m2/day where there is no geology
+river_burn_km2,10.0,prior,none,prior: rivers at least this large take their course from the context terrain
+bankfull_x_mean,5.0,prior,none,"prior (landsim priors/rivers.yaml): bankfull over mean flow, British rivers"
+width_coef,3.33,published,secondhand,"Hey and Thorne 1986: bankfull width = a Q^0.5, a = 4.33 grassy to 2.34 wooded banks"
+bank_top_coef,0.497,measured,source,"measured: height of the bank top over the water = a W^b, m, on 1355 of the least modified River Habitat Survey sites; 70 to 89 % of the others fall within a factor of 2 (experiments/bank_height.py)"
+bank_top_exponent,0.421,measured,source,measured: as bank_top_coef
+bank_top_min_width_m,1.0,prior,none,prior: a narrower channel has the banks of one this wide
+bank_widths,1.0,prior,none,"prior: riverbank strip as a multiple of channel width, each side"
+bank_min_m,5.0,prior,none,"prior: narrowest strip, about one tree crown"
+bank_max_m,30.0,prior,none,prior: widest strip
+river_max_width_m,200.0,prior,none,prior: mapped water wider than this is a lake or estuary and gets no riverbank
+floodplain_min_km2,10.0,prior,none,prior: smallest drained area with a floodplain
+floodplain_b,0.3,adapted,unread,"pyflwdir default, after Nardi et al. 2019 (GFPLAIN): flood depth = area^b, m and km2"
+steep_deg,30.0,prior,none,prior: near the angle of repose of loose debris
+band_edges_m,"(2.0, 10.0, 40.0)",prior,none,prior: height above the nearest stream; bands follow the idea of Swenson et al. 2019
+evaporation_exponent,2.0,published,unread,"Turc 1954, Pike 1964: yearly evaporation = P / (1 + (P / PET)^n)^(1/n), PET Thornthwaite and Mather"
+runoff_unknown_mm,300.0,prior,none,prior: yearly runoff where there is no climate
+soil_max_m,1.5,prior,none,prior: deepest rooted soil
+soil_slope_deg,20.0,prior,source,landsim t0 rule: depth falls as exp(-slope/20)
+supply_max_mm,120.0,published,secondhand,"ForClim kCw: evaporation from a full store, mm a month"
+interception,0.3,published,secondhand,ForClim kIcpt: share of rain and snow caught by a closed canopy
+grow_t,5.5,published,secondhand,"ForClim kDTT: months at least this warm count in the soil-water index, degC"
+snow_t,-1.0,published,secondhand,"ForClim: all snow at or below, degC"
+rain_t,3.0,published,secondhand,"ForClim: all rain at or above, degC"
+melt_mm_dd,0.5,published,secondhand,"ForClim: snowmelt, mm a degree-day"
+awc_mm_m,150.0,prior,none,"prior: water a metre of soil holds for plants, the value weald uses"
+top_m,0.3,prior,none,"prior: thickness of the top layer, the value weald uses"
+root_beta,0.966,published,source,"Jackson et al. 1996 table 1, temperate deciduous forest: share of roots above d cm is 1 - beta^d"
+easy_share,0.5,prior,none,prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7)
+recession_days,45.0,published,secondhand,"Brutsaert 2008: storage time scale of low flows, 45 +- 15 days"
+open_demand,0.4,prior,none,"prior: water demand of open ground over that of a closed canopy, weald's value"
+top_m,0.2,published,source,the mineral layer Reich et al. 2005 sampled
+k1kh,0.02,published,source,"VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm"
+co2_air,0.00028,published,none,"carbon dioxide before 1750, atm (ice cores)"
+co2_top,10.0,published,source,"MM p. V-26, after Bouten et al. 1987: 5-15 times the air in the E layer"
+co2_sub,17.5,published,source,"MM p. V-26, after Bouten et al. 1987: 15-20 times the air in the B layer"
+weather_kelvin,3600.0,published,source,"MM eq. 5.39, after Sverdrup 1990"
+uptake_half,0.005,adapted,source,MM p. V-23: plants take no calcium below 5 meq/m3; here half their fill at that (prior shape)
+field_water,0.2,prior,none,"prior: water in a field-moist soil, l/kg, for turning pH into its laboratory value"
+deposition,0.01,prior,none,"prior: bases in rain and dust beyond sea salt, before industry, eq/m2 a year; Glensaugh had 0.015 in 1993-2007 (Stutter et al. 2011)"
+sea_salt,0.02,prior,none,"prior: calcium, magnesium and potassium of sea salt in British rain, eq/m3; Glensaugh 0.019"
+carbon_top,3.0,prior,none,"prior: organic carbon of the top layer, %"
+carbon_sub,0.7,prior,none,"prior: organic carbon below, %"
+carbon_peat,40.0,prior,none,"prior: organic carbon of peat, %"
+ph_at_0,3.5,prior,none,"prior: pH where base status is 0, for the level `off`"
+ph_at_1,7.5,prior,none,"prior: pH where base status is 1, for the level `off`"

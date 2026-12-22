@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from .cut import ADAPTERS, FLOOD_RULES, REGIONS, WATER_MODES, cut
 from .grid import Grid, utm_grid
@@ -38,7 +39,15 @@ def main(argv=None) -> None:
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
     sub.add_parser("sources", help="list the source registry")
+    p = sub.add_parser("provenance", help="write tables of every rule and number, with status and source")
+    p.add_argument("out")
     a = ap.parse_args(argv)
+
+    if a.cmd == "provenance":
+        from .provenance import write
+
+        write(Path(a.out))
+        return
 
     if a.cmd == "sources":
         for s, v in load_registry().items():
