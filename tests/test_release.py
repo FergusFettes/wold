@@ -56,6 +56,15 @@ def test_a_new_download_must_match_the_recorded_checksum(raw):
     assert raw.add("chelsa_v21", "x/a.tif", "http://example.invalid", write("one")).read_text() == "one"
 
 
+@pytest.mark.parametrize("preset", [None, "mosaic"])
+def test_a_box_of_sea_can_be_cut(raw, tmp_path, preset):
+    sea = Grid(BNG, 1000, X0 + 2000, Y0 + 2000, X0 + 5000, Y0 + 4000)
+    m = cut(sea, "open", tmp_path / "out", raw, habitat_preset=preset)
+    t = wold.fetch(sea.bounds, "open", tmp_path / "out", verify=True)
+    assert (t.fields["land_fraction"] == 0).all() and m["fields"]["land_fraction"]["status"] == "present"
+    assert np.isfinite(t.fields["tas"]).all()
+
+
 def test_every_crop_that_was_read_is_recorded(raw, tmp_path, monkeypatch):
     """The local crop covers the first block and not the second."""
     west = Grid(BNG, 1000, BOX.xmin, BOX.ymin, BOX.xmin + 5000, BOX.ymax)
@@ -74,3 +83,9 @@ def test_every_crop_that_was_read_is_recorded(raw, tmp_path, monkeypatch):
     wide = Grid(BNG, 1000, BOX.xmin - 50_000, BOX.ymin, BOX.xmax, BOX.ymax)
     ground.cropped(raw, "chelsa_v21", "chelsa_v21/pr_01.tif", url, wide)
     assert calls[-1] == wide
+
+
+def test_a_box_without_terrain_says_so(raw, tmp_path):
+    with pytest.raises(ValueError, match="no terrain"):
+        cut(Grid(BNG, 1000, X0 + 60_000, Y0, X0 + 63_000, Y0 + 3000), "open", tmp_path / "out", raw)
+    assert not (tmp_path / "out/open").exists()

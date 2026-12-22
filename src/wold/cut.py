@@ -357,11 +357,13 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
         for (_, _, rs, cs, _), (p, _) in zip(wins, parts, strict=True):
             a[rs, cs] = p[k]
         full[k] = a
+    if not np.isfinite(full["elevation"]).any():
+        raise ValueError(f"no terrain in {grid.bounds} from {plan['elevation']}: nothing to cut")
     land = full["land_fraction"] >= 0.5
     fields, used_by = {}, {}
 
     def declare(name, group, units, note, valid, sources, **extra):
-        cover = float(valid[land].mean()) if land.any() else 0.0
+        cover = float((valid[land] if land.any() else valid).mean())
         fields[name] = {"group": group, "units": units, "status": "present" if cover == 1 else "partial" if cover else "missing",
                         "land_coverage": round(cover, 6), "land_cells_missing": int((land & ~valid).sum()),
                         "blocks_with_gaps": [f"{r:04d}_{c:04d}" for r, c, rs, cs, _ in wins if (land & ~valid)[rs, cs].any()],
