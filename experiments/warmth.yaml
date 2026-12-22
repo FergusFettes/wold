@@ -35,7 +35,7 @@ factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
 #   So pine keeps birch down even in young stands, and birch makes little wood alone
 #   dry years           real weather against average: the change under A and old is within 3 points with plentiful seed (3.4 at Ingleborough), but at Carrifran with scarce seed the loss is 13 % under A and 23 % under old
 #
-# Native species only, set A. Ranges from palimpsest's table (Plant Atlas 2020: beech in south-east England and south-east Wales, lime in England and Wales,
+# Today's native ranges, set A: only species native to the place now. Ranges from palimpsest's table (Plant Atlas 2020: beech in south-east England and south-east Wales, lime in England and Wales,
 # pine in the Highlands, the rest everywhere). At these places each is wholly in or out, so a species is left out, not thinned. Written before any was run
 #   Glen Affric (no beech, lime)          the no-beech run again, since lime was absent: pine leads, about 36 / 30 %
 #   Carrifran (no beech, lime, pine)      oak leads over yew and elm, near no-beech-no-pine: 33 / 28 %
