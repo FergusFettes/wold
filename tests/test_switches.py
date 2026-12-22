@@ -39,7 +39,7 @@ def ground(places, cases, seeds, patches=2, limits_yearly=False, points=None):
 
 def grow(places, cases, seeds, patches=2, **climate):
     g, runs = ground(places, cases, seeds, patches, bool(climate))
-    ba, stopped, stood = switches.grow(g, LIB, YEARS, 0.02, "bins", 20, **climate)
+    ba, stopped, stood, opened = switches.grow(g, LIB, YEARS, 0.02, "bins", 20, **climate)
     return g, runs, ba, stopped, stood
 
 
@@ -77,7 +77,7 @@ def test_a_drought_counts_only_the_trees_it_met(whole):
 
     old, switches.runner = switches.runner, lambda *a, **k: Run()
     try:
-        _, stopped, stood = switches.grow(g, None, years, 0.0, "bins", years)
+        _, stopped, stood, _ = switches.grow(g, None, years, 0.0, "bins", years)
     finally:
         switches.runner = old
     assert stopped.item() == 0 and stood.item() == pytest.approx(1e4 * years / 2)

@@ -36,6 +36,7 @@ from wold.sources.records import terraclimate
 HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
+OPENED, STOOD = 0.5, 10.0  # a patch opens in a year when it loses more than this share of at least this much basal area, m2/ha
 SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
 MAX_COLUMNS = 100_000
 
@@ -201,9 +202,10 @@ def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:
 
 def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int, **config):
     """Ten-year means of basal area, m2/ha: (decades, stands, runs, taxa). And over the last years, the basal area
-    that met a drought which stopped its growth, and all of it: each year's trees against that year's drought."""
+    that met a drought which stopped its growth, and all of it: each year's trees against that year's drought. And the
+    share of those years in which the patch opened."""
     run = runner(trees, ground, lib=lib, observe="stand", seed_rain=rain, chunk=1, **config)
-    out, state, before, stopped, stood = [], None, 0.0, 0.0, 0.0
+    out, state, before, stopped, stood, opened = [], None, 0.0, 0.0, 0.0, 0.0
     for y in range(0, years, 10):
         state, raw, area = run.run(range(y, y + 10), seed=1, state=state)
         ba = raw[..., 0, :, RAW.index("ba")] / area[..., 0][..., None] * 1e4
@@ -211,12 +213,14 @@ def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int
         before = ba[-1:]
         if y >= years - last:
             stopped, stood = stopped + (start * np.stack(ground.stopped)).sum(0), stood + start.sum(0)
+            was = start.sum(-1)
+            opened = opened + ((was >= STOOD) & (ba.sum(-1) < OPENED * was)).sum(0) / last
         ground.stopped.clear()
         out.append(ba.mean(0).astype("float32"))
-    return np.stack(out), stopped, stood
+    return np.stack(out), stopped, stood, opened
 
 
-def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
+def outcomes(ba, stopped, stood, opened, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
     """One row a place, case, seed and outcome. Habitats are weighted by area, patches averaged."""
     p, rows = ground.e.places, []
     shape = (len(cases), seeds, spec["patches"])
@@ -239,7 +243,7 @@ def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, 
         century = np.stack([series[i:i + span].sum(-1).mean(0) for i in range(len(series) - span + 1)])
         settled = settling(century, total, spec["settle_band"])
         halted = place(stopped).sum(-1) / np.maximum(place(stood).sum(-1), 1e-9)
-        table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "unsettled": np.isnan(settled), "growth_stops": halted,
+        table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "unsettled": np.isnan(settled), "growth_stops": halted, "opened": place(opened),
                  "index_mean": place(index.mean(0)), "index_sd": place(index.std(0)), "wetness": place(wet)}
         table |= {f"share_{t}": share[..., k] for k, t in enumerate(taxa)}
         for what, v in table.items():
@@ -314,10 +318,10 @@ def main():
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
         ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms)
-        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance, **({} if a.storm_adapt is None else {"storm_adapt": a.storm_adapt}), **LIMITS[a.limits])
+        ba, stopped, stood, opened = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance, **({} if a.storm_adapt is None else {"storm_adapt": a.storm_adapt}), **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
-        tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
-        np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
+        tables.append(outcomes(ba, stopped, stood, opened, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
+        np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, opened=opened, index=np.stack(ground.index), place=ground.j,
                             habitat=ground.h, area=ground.e.places.area, taxa=lib.names)
         worst = float(np.abs(ground.e.residual()).max())
         print(f"{supply}: {ground.shape[0]} stands x {ground.shape[1]} runs, {times[supply]['total_s']:.0f} s, of which water "
