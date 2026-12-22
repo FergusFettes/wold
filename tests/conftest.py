@@ -83,7 +83,8 @@ def raw_dir(tmp_path_factory):
         "data/SE/SE_SurfaceWater_Line": gpd.GeoDataFrame({"a": [1]}, geometry=[LineString([(X0 + 7000, Y0 + 7000), (X0 + 7000, Y0 + 7900)])], crs=bng),
         "data/SE/SE_TidalWater": gpd.GeoDataFrame({"a": [1]}, geometry=[box(X0, Y0, X0 + N, Y0 + 5500)], crs=bng)})
     links = gpd.GeoDataFrame(
-        {"form": ["inlandRiver", "canal"], "watercourse_name": ["River Made", None]}, crs=bng,
+        {"form": ["inlandRiver", "canal"], "watercourse_name": ["River Made", None], "start_node": ["source", "c"], "end_node": ["sea", "d"],
+         "flow_direction": "in direction", "length": [13_900.0, 2000.0]}, crs=bng,
         geometry=[LineString([(X0 + 10_000 + 60 * np.sin(k), Y0 + 19_900 - 200 * k) for k in range(70)]),
                   LineString([(X0 + 12_020, Y0 + 9000), (X0 + 12_020, Y0 + 11_000)])])
     (d / "os_open_rivers").mkdir()

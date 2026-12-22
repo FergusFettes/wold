@@ -12,6 +12,7 @@ from conftest import BOX, height
 import wold
 from wold.cut import cut
 from wold.grid import Grid, utm_grid
+from wold.sources.ground import _drained_length, cut_off
 
 
 def same(a, b):
@@ -141,3 +142,28 @@ def test_weald_is_not_a_runtime_dependency():
     uses = re.compile(r"^\s*(import|from)\s+weald\b|import_module\(.weald|__import__\(.weald", re.M)
     assert uses.search("    from weald.core import x") and not uses.search("# as in weald")
     assert not [p for p in src.rglob("*.py") if uses.search(p.read_text())]
+
+
+def test_mapped_rock_limits_the_soil_of_every_habitat(raw, tmp_path):
+    cut(BOX, "noncommercial", tmp_path / "rock", raw, use={"depth": ["bgs_sdtm"]}, habitat_preset="mosaic")
+    cut(BOX, "noncommercial", tmp_path / "none", raw, habitat_preset="mosaic")
+    a, b = (wold.fetch(BOX.bounds, "noncommercial", tmp_path / k).fields for k in ("rock", "none"))
+    rock, soil, before = a["depth_to_bedrock"][..., None], a["soil_depth[class]"], b["soil_depth[class]"]
+    assert (before > rock).any()
+    np.testing.assert_allclose(soil, np.minimum(before, rock), rtol=1e-6)
+
+
+def test_a_river_cut_off_by_the_window_is_reported(raw, tmp_path):
+    a, b = np.array([0, 1, 1, 2]), np.array([1, 2, 3, 3])  # a river that parts and joins
+    km = np.array([4.0, 1.0, 1.0, 1.0])[:, None]
+    np.testing.assert_allclose(_drained_length(a, b, km)[:, 0], [4, 3, 3, 4])
+
+    south = Grid(BOX.crs, 1000, 409_000, 407_000, 411_000, 409_000)
+    share, name = cut_off(raw, south, (400_000, 400_000, 420_000, 420_000))
+    assert np.nanmax(share) == 0 and name == ""
+    share, name = cut_off(raw, south, (400_000, 400_000, 420_000, 415_000))
+    assert np.nanmax(share) == 1 and name == "River Made"
+    with pytest.warns(UserWarning, match="River Made"):
+        m = cut(BOX, "open", tmp_path / "cut", raw, habitat_preset="mosaic")
+    assert m["habitat"]["cut_off_rivers"]["cells"] > 0
+    assert "cut off from part of its catchment" in (tmp_path / "cut/open/CARD.md").read_text()

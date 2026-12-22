@@ -328,6 +328,10 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.ground._water_names
   - sources.ground._tile20
   - sources.ground.river_courses
+  - sources.ground._network
+  - sources.ground._drained_length
+  - sources.ground.cut_off
+  - cut._pixels
   - sources.ground._lakes
   - sources.ground._hydrolakes
   - sources.ground.hydrolakes
@@ -384,6 +388,7 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
   sources.ground.STRAIGHT: {status: prior, cite: '', what: length over distance below which an unnamed channel is dug}
   sources.ground.LINK_SHARE: {status: prior, cite: '', what: share of a water area's length on a natural river}
+  sources.ground.CUT_SHARE: {status: prior, cite: '', what: 'share of its channels upstream a river may lose at the edge of a cut before a warning; changes no field'}
   sources.ground.NAME_REACH_M: {status: prior, cite: '', what: 'how near a name must be, m'}
   sources.ground.DITCH_REACH_M: {status: prior, cite: '', what: 'reach of a mapped ditch, m'}
   sources.ground.LINK_REACH_M: {status: prior, cite: '', what: 'reach of a dug river link, m'}

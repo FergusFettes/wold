@@ -82,6 +82,7 @@ DUG = (r"\b(?:Drain|Dyke|Dike|Lode|Leam|Cut|Canal|Sewer|Navigation|Rhyne|Goit|Ca
        r"Hundred Foot|Relief Channel|Feeder)\b|^New ")
 STRAIGHT = 1.02
 LINK_SHARE = 0.2
+CUT_SHARE = 0.1  # prior: a river that loses more than this of its channels upstream is reported
 
 
 def _vmd(raw: Raw, grid: Grid, layer: str) -> gpd.GeoDataFrame:
@@ -157,6 +158,56 @@ def _links(raw: Raw, bounds) -> tuple[np.ndarray, np.ndarray]:
     tree, dug = _all_links(str(raw.fetch_url("os_open_rivers", RIVERS, RIVERS_URL).resolve()))
     hit = np.sort(tree.query(box(*bounds)))
     return tree.geometries[hit], dug[hit]
+
+
+@lru_cache(maxsize=1)
+def _network(path: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Of every link, in the order of `_all_links`: the node it leaves, the node it reaches, its length (km) and its name."""
+    t = gpd.read_file(f"/vsizip/{path}/Data/oprvrs_gb.gpkg", layer="watercourse_link", ignore_geometry=True,
+                      columns=["start_node", "end_node", "flow_direction", "length", "watercourse_name"])
+    back = (t["flow_direction"] == "in opposite direction").to_numpy()
+    ends = pd.factorize(pd.concat([t["start_node"], t["end_node"]]))[0].reshape(2, -1)
+    a, b = np.where(back, ends[::-1], ends)
+    return a, b, t["length"].to_numpy(float) / 1000, t["watercourse_name"].fillna("").to_numpy(str)
+
+
+def _drained_length(a: np.ndarray, b: np.ndarray, own: np.ndarray) -> np.ndarray:
+    """`own` summed over each link and all that flows into it. Where a river parts, its branches share."""
+    n = int(max(a.max(), b.max())) + 1
+    parts, due, at = np.bincount(a, minlength=n), np.bincount(b, minlength=n), np.zeros((n, own.shape[1]))
+    order, out = np.argsort(a, kind="stable"), own.copy()
+    first = np.r_[0, np.cumsum(parts)]
+    ready = list(np.flatnonzero(due == 0))
+    while ready:
+        k = ready.pop()
+        for i in order[first[k]:first[k + 1]]:
+            out[i] += at[k] / parts[k]
+            at[b[i]] += out[i]
+            due[b[i]] -= 1
+            if due[b[i]] == 0:
+                ready.append(b[i])
+    return out
+
+
+def cut_off(raw: Raw, grid: Grid, seen) -> tuple[np.ndarray, str]:
+    """For the largest river in each cell, the share of its channels upstream that lies outside the box `seen`
+    (nan where no river runs), and the name of the largest river that loses more than CUT_SHARE."""
+    path = str(raw.fetch_url("os_open_rivers", RIVERS, RIVERS_URL).resolve())
+    tree, _ = _all_links(path)
+    a, b, km, name = _network(path)
+    inside = np.zeros(len(km), bool)
+    inside[tree.query(box(*seen), predicate="contains")] = True
+    total, lost = _drained_length(a, b, np.stack([km, np.where(inside, 0.0, km)], -1)).T
+    share, here = lost / np.maximum(total, 1e-9), tree.query(box(*grid.bounds), predicate="intersects")
+    ny, nx = grid.shape
+    x, y = grid.xmin + np.arange(nx) * grid.res, grid.ymax - np.arange(1, ny + 1) * grid.res
+    xx, yy = (v.ravel() for v in np.meshgrid(x, y))
+    i, cell = shapely.STRtree(shapely.box(xx, yy, xx + grid.res, yy + grid.res)).query(tree.geometries[here], predicate="intersects")
+    order = np.argsort(total[here[i]], kind="stable")  # the largest is written last
+    out = np.full(ny * nx, np.nan)
+    out[cell[order]] = share[here[i]][order]
+    bad = here[share[here] > CUT_SHARE]
+    return out.reshape(ny, nx), str(name[bad[total[bad].argmax()]] or "unnamed") if len(bad) else ""
 
 
 def river_courses(raw: Raw, grid: Grid) -> np.ndarray:

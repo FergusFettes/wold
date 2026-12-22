@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import time
+import warnings
 from importlib.metadata import version
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from .grid import Grid, block_mean, blocks
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
-    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, _all_links, _bgs, _lakes, bare_chalk, base_status, river_courses, transmissivity,
+    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, CUT_SHARE, _all_links, _bgs, _lakes, _network, bare_chalk, base_status, cut_off, river_courses, transmissivity,
 )
 from .sources.terrain import ELEVATION, NATIVE_M
 
@@ -53,7 +54,7 @@ FLOOD_RULES = ("path", "level")
 PRIOR = {"soil_depth", "base_status"}
 HABITAT = {
     "site_fraction[class]": ("1", "share of the cell in each habitat class; sums to 1"),
-    "soil_depth[class]": ("m", "class mean; the bundle's value where the class sets one"),
+    "soil_depth[class]": ("m", "class mean; the bundle's value where the class sets one; no deeper than depth_to_bedrock where that is supplied"),
     "base_status[class]": ("0-1", "class mean"),
     "wetness_rescaled[class]": ("0-1", "wetness[class] times one national factor, so Britain averages what the class values give"),
     "height_over_stream[class]": ("m", "class mean height over the water of the stream each pixel drains to; for the riverbank, of the bank top; optional"),
@@ -189,6 +190,13 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
     diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": round(float(runoff.mean()), 1),
             "missing_terrain": tally["missing"] / n, "largest_catchment_km2": tally["largest"],
             "mapped_water_ha": {k: round(v * ha, 1) for k, v in tally["water"].items()}}
+    if plan["water"] == ["os_vmd"]:
+        lost, name = cut_off(raw, grid, (context or fine).bounds)
+        n_lost = int((lost > CUT_SHARE).sum())
+        diag["cut_off_rivers"] = {"cells": n_lost, "largest": name, "largest_share_lost": round(float(np.nanmax(lost)), 3) if np.isfinite(lost).any() else 0.0}
+        if n_lost:
+            warnings.warn(f"{n_lost} of {lost.size} cells hold a river cut off from more than {CUT_SHARE:.0%} of its channels upstream (largest: {name}). "
+                          "It comes out too small. Give a wider box with --context.", stacklevel=2)
     mosaic = habitat.environments(h["site_fraction"], h.get("base_status"))
     if preset == "tile":
         h = habitat.to_tile(h)
@@ -202,7 +210,8 @@ def _tally(z, area, water, removed) -> dict:
             "water": {"kept": int(water.sum())} | {k: int(v.sum()) for k, v in removed.items()}}
 
 
-def _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights) -> tuple[dict, dict]:
+def _pixels(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights):
+    """Classified pixels without the margin, the raw layers they came from and the window that drops the margin."""
     i = _inputs(raw, fine, plan, terrain, water_mode)
     ground, rivers = i["ground"], None
     if context is not None:
@@ -217,6 +226,12 @@ def _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood
         trans=transmissivity(ground) if ground else None, flood_rule=flood_rule, cell=f, courses=i["course"], heights=heights)
     core = (slice(halo * f, -halo * f),) * 2
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
+    return px, i, core
+
+
+def _whole(raw, fine, f, *how) -> tuple[dict, dict]:
+    px, i, core = _pixels(raw, fine, f, *how)
+    ground = i["ground"]
     h = habitat.summarise(px, f, ground["base_status"][core] if ground else None)
     return h, _tally(i["z"][core], px.area_km2, i["water"][core], {k: v[core] for k, v in i["removed"].items()})
 
@@ -269,7 +284,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             return {k: np.where(off, np.nan, v) for k, v in (
                 ("bedrock_class", b), ("superficial_class", s), ("base_status", base_status(b, s)))}
 
-        for cached in (_uk, _bgs, _lakes, _all_links):  # routing needs the memory
+        for cached in (_uk, _bgs, _lakes, _all_links, _network):  # routing needs the memory
             cached.cache_clear()
         say("source layers")
         split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say)
@@ -402,13 +417,15 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
     if habitat_preset:
         runoff = habitat.runoff(full["pr"], full["pet"])
         h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights)
+        if "depth_to_bedrock" in full:
+            h["soil_depth"] = np.fmin(h["soil_depth"], full["depth_to_bedrock"][..., None])
         diag["preset"], classes = habitat_preset, habitat.classes(**(bank or {}))
         src = {diag["terrain"]: 1.0} | {s: 1.0 for s in plan["water"]} | ({"os_terrain50": 1.0} if context is not None else {})
         src |= {s: 1.0 for s in plan["climate"] if s in fields["pr"]["sources"]}
         for k, v in h.items():
             name = f"{k}[class]"
             full[name] = v
-            extra = {s: 1.0 for s in plan["substrate"]}
+            extra = {s: 1.0 for s in plan["substrate"] + (plan["depth"] if k == "soil_depth" else [])}
             declare(name, "habitat", *HABITAT[name], np.isfinite(v).all(-1), src | extra, confidence="prior")
         if "base_status[class]" not in full:
             fields["base_status[class]"] = {"group": "habitat", "units": "0-1", "status": "missing", "land_coverage": 0.0,

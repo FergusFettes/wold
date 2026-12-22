@@ -67,6 +67,8 @@ def faults(m: dict) -> list[str]:
         out.append("Terrain heights include trees and buildings.")
     if m["fields"]["base_status"]["status"] == "missing":
         out.append("There is no geology.")
+    if hab and (cut := hab.get("cut_off_rivers", {}).get("cells")):
+        out.append(f"{cut} cells hold a river cut off from part of its catchment by the edge of the cut, so it comes out too small.")
     if m["water"] == "natural" and britain:
         out += ["Dug water is recognised by name, form and shape. Unnamed natural pools in lowlands are lost, and unnamed upland reservoirs may stay.",
                 "Removed reservoirs leave their flat surface as land. Old river courses are not restored."]

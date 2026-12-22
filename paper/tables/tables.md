@@ -27,6 +27,7 @@
 | sources.ground.NATURAL_POOL | names of natural pools | prior |  | in the code |
 | sources.ground.STRAIGHT | length over distance below which an unnamed channel is dug | prior |  | 1.02 |
 | sources.ground.LINK_SHARE | share of a water area's length on a natural river | prior |  | 0.2 |
+| sources.ground.CUT_SHARE | share of its channels upstream a river may lose at the edge of a cut before a warning; changes no field | prior |  | 0.1 |
 | sources.ground.NAME_REACH_M | how near a name must be, m | prior |  | 100.0 |
 | sources.ground.DITCH_REACH_M | reach of a mapped ditch, m | prior |  | 20.0 |
 | sources.ground.LINK_REACH_M | reach of a dug river link, m | prior |  | 75.0 |
