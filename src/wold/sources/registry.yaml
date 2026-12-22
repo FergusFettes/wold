@@ -626,3 +626,17 @@ sources:
     notes: Year-to-year changes come from ERA5 anomalies laid on CHELSA averages, so they are smoother in space than 4 km. Used
       for its variability only.
     files: []
+  cosmos_uk:
+    title: 'COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data'
+    version: read from the COSMOS-UK API 1.3.8, 2015-2022
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3
+      url: https://eidc.ac.uk/licences/ogl/plain
+      attribution: 'Contains data supplied by UK Centre for Ecology & Hydrology. Stanley et al. 2026, Daily and sub-daily
+        hydrometeorological and soil moisture data (2013-2025) [COSMOS-UK], doi 10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31'
+      verified: "2026-12-22: the EIDC record of the dataset says 'available under the terms of the Open Government Licence'; the
+        record of the API, which wold read, states no licence"
+    notes: Used to check the engine's soil water, in experiments/moisture_check.py. Not shipped, and nothing is fitted to it.
+    doi: 10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31
+    files: []
