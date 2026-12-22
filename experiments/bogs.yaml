@@ -24,3 +24,7 @@ pass:
   timing: at Whim, monthly means against month ends rank together at 0.7 or better
   verdict: the floor alone is judged; the peat soil is a second reading. All three must pass for the floor to become a default on peat
   against: a guess of 0.10 m everywhere, which the model must beat on mean error to be worth having
+measured:  # m below ground
+  whim: {mean: 0.106, median: 0.081, from: 'monthly means of the logger, 235 months with at least half their readings (bogs_score.py)'}
+  whixall: {median: about 0.10, share_within_0.10_m: 0.53, from: 'figs 2.3.7 and 2.3.8: in the middle one of 97 dipwells, water is within 0.10 m of the surface, or over it, 53 % of the time, read from the coloured area'}
+  whitendale: {mean: 0.102, from: 'table A5.4, DN, mean of ten years, 0.061 to 0.165'}

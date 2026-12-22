@@ -357,7 +357,21 @@ It is good for the three larger rivers and half the mapped width or a little mor
 - *Peat's own properties do not mend it.* Measured storage (33 % by volume), yield (0.12, Gilman et al. 1992), conductivity and a floor under the peat were added one at a time and together, none of them by default. The lowest level of the year stays 1.9 to 2.0 m down. Published lows are 0.83, 0.30 and 0.50 m for 2013 to 2015, with flooding in winter (Peacock et al. 2019).
 - *Why:* the model's river stands 1.8 m below the fen, and rain is less than evaporation, so no water is left over for the floor to hold. The fen needs water held near its surface, and a source for it (`GAP 4`).
 
-**Moor House is mended by a floor.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
+**A floor mends Moor House.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
+
+**The floor does not carry over to other bogs.** Three more British bogs were chosen by a rule, and the model's levels and a pass mark were fixed, before their published levels were read (`experiments/bogs.yaml`).
+
+| Bog | Measured depth of water | With the floor | Without |
+|---|---|---|---|
+| Whim, blanket, 2003 to 2023 | mean 0.11 m | 0.19 m | 16 m |
+| Whitendale, blanket, 2012 to 2022 | mean 0.10 m | 0.04 m | 163 m |
+| Whixall, raised, 1994 to 2021 | middle dipwell about 0.10 m | 0.62 m | 1.1 m |
+
+- *The mark:* within 0.10 m at all three, and a rank correlation of 0.7 or better with Whim's months. Whixall fails, and the correlation is 0.69. A guess of 0.10 m everywhere beats the model.
+- *Where it goes wrong:* summer. At Whim the model falls to 0.35 m from June to August, against 0.17 m measured; winter agrees. At Whixall rain exceeds evaporation by only 90 mm a year, and the model's table does not recover by spring.
+- *Likely cause, not tested:* the top of a bog stores far more water per metre than the deep peat the model uses, and a bog evaporates less as its table falls (`GAP 4`).
+- *Limits:* Whixall was cut, drained and later dammed. Its position is read off a map and its levels off two small figures. Whim is one logger; Whitendale's is a mean of yearly means.
+- *Sources:* Leeson et al. 2025, Heinemeyer 2023 table A5.4, Laing 2023 figures 2.3.7 and 2.3.8 (`bogs.py`, `bogs_score.py`).
 
 **The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
 
@@ -409,6 +423,6 @@ Three places are left out. At Newark, the floodplain stands 3.1 m over the water
 
 ## References
 
-*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021.
+*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021.
 
 *Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985.
