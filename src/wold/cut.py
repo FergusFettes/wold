@@ -273,12 +273,21 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
         say("source layers")
         split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px)
         wet_area = habitat.drained_km2(wet_z, res * k_wet, wet_course) if k_wet > 1 else None
-        out = {}
+        out, block = {}, min(block, 32)  # small blocks leave out more sea
         for r in range(0, grid.shape[0], block):
             for c in range(0, grid.shape[1], block):
                 r1, c1 = min(r + block, grid.shape[0]), min(c + block, grid.shape[1])
                 # One halo of real pixels round the block; the box's own halo makes it always exist.
                 w = slice(r * f, (r1 + 2 * halo) * f), slice(c * f, (c1 + 2 * halo) * f)
+                core = (slice(halo * f, -halo * f),) * 2
+                if not np.isfinite(px.z[w]).any() and (not geology or (px.bedrock[w] == 255).all()):
+                    n = (r1 - r) * (c1 - c) * f * f
+                    tally["missing"] += n
+                    tally["water"]["kept"] += int(px.water[w][core].sum())
+                    for k, v in habitat.open_sea(r1 - r, c1 - c).items():
+                        if k != "base_status" or geology:
+                            out.setdefault(k, np.full((*grid.shape, v.shape[-1]), np.nan))[r:r1, c:c1] = v
+                    continue
                 z, gr = np.asarray(px.z[w], "float64"), ground(w)
                 water, rt = np.asarray(px.water[w]), split.routing(px, w)
                 q = runoff[r:r1 + 2 * halo, c:c1 + 2 * halo].repeat(f, 0).repeat(f, 1)
@@ -286,7 +295,6 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                                       area_km2=rt.count * (res * res / 1e6) if wet_area is None else
                                       wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
                 p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet)
-                core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
                 h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology)
                 for k, v in h.items():

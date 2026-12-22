@@ -360,6 +360,9 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
         ok = np.isfinite(v)
         cols = []
         for s in share:
+            if not s.any():
+                cols.append(cell)
+                continue
             w = np.where(ok, s, 0)
             n = blocks(w, f).sum(-1)
             cols.append(np.where(n > 0, blocks(w * np.where(ok, v, 0), f).sum(-1) / np.maximum(n, 1e-12), cell))
@@ -378,6 +381,13 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
     if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
     return out
+
+
+def open_sea(ny: int, nx: int) -> dict[str, np.ndarray]:
+    """What `summarise` gives for cells with neither terrain nor geology."""
+    one = np.zeros((1, 1))
+    cell = summarise(Pixels(one + 1, one, one.astype(int) + FLOOR, one, one, one, one + 1), 1, one + np.nan, keep_empty=True)
+    return {k: np.broadcast_to(v, (ny, nx, v.shape[-1])) for k, v in cell.items()}
 
 
 def to_tile(h: dict[str, np.ndarray]) -> dict[str, np.ndarray]:

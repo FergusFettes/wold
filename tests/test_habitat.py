@@ -81,3 +81,13 @@ def test_conditions_are_finite_where_a_class_has_area(store):
     assert np.isfinite(f["soil_depth[class]"][on]).all()
     assert np.isfinite(f["base_status[class]"][on]).all()
     assert (f["soil_depth[class]"][..., habitat.STEEP][on[..., habitat.STEEP]] < 0.6).any()
+
+
+def test_open_sea_is_what_the_long_way_gives():
+    z = np.full((120, 120), np.nan)
+    p = habitat.classify(np.where(np.arange(120) < 60, 5.0, z), Grid("EPSG:27700", 50, 0, 0, 6000, 6000), np.zeros(z.shape, bool), 300, cell=20)
+    far = habitat.summarise(habitat.Pixels(**{k: v[:, 100:] for k, v in vars(p).items()}), 20, z[:, 100:], keep_empty=True)
+    sea = habitat.open_sea(6, 1)
+    assert far.keys() == sea.keys()
+    for k in sea:
+        np.testing.assert_array_equal(far[k], sea[k], err_msg=k)
