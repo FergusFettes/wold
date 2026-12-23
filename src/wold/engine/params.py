@@ -9,7 +9,10 @@ P = {
     "grow_t": (5.5, "ForClim kDTT: months at least this warm count in the soil-water index, degC"),
     "snow_t": (-1.0, "ForClim: all snow at or below, degC"),
     "rain_t": (3.0, "ForClim: all rain at or above, degC"),
-    "melt_mm_dd": (0.5, "ForClim: snowmelt, mm a degree-day"),
+    "melt_mm_dd": (0.5, "ForClim, the old melt rule: mm a degree-day over snow_t on monthly means; fitted to western American snow on 1 April"),
+    "melt_open": (3.51, "Kuusisto 1980: snowmelt in the open, mm a degree-day over 0 degC, mean of 12 Finnish stations"),
+    "melt_shade": (1.6, "Kuusisto 1980: melt lost under a closed canopy, mm a degree-day; 0.16 for each tenth of cover"),
+    "day_spread": (2.7, "measured: standard deviation of daily means within a month, November to February, central England 1961 on (HadCET), degC"),
     "awc_mm_m": (150.0, "prior: water a metre of soil holds for plants, the value weald uses"),
     # two layers
     "top_m": (0.3, "prior: thickness of the top layer, the value weald uses"),

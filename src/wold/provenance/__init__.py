@@ -19,7 +19,7 @@ SOURCED = {"PARAMS": "habitat", "P": "engine.params", "CHEM": "engine.params"}  
 NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "NODATA"},
     "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES"},
-    "engine.water": {"CW", "T_SNOW", "T_RAIN", "MELT", "GROW_T", "EASY"},
+    "engine.water": {"CW", "T_SNOW", "T_RAIN", "EASY", "MELT_RULES"},
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES"},
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},

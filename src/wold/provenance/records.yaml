@@ -192,11 +192,26 @@ rules:
     how: the sources have a closed canopy; the share for open ground is ours. Rain caught is lost whether or not PET allows it
   snow:
     code: [engine.water._snow]
-    equation: 'all snow at -1 degC or below, all rain at 3 or above; melt 0.5 mm a degree-day above -1'
+    equation: 'all snow at -1 degC or below, all rain at 3 or above; melts what the melt rule allows'
     status: published
     cite: ForClim, Huber 2019 ch. 2
     read: secondhand
-    how: whatever is left melts in the first month of 5.5 degC or more
+    how: ForClim's limits
+  worse years than recorded:
+    code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
+    equation: 'a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record''s L-moments'
+    status: prior
+    cite: ''
+    read: none
+    how: 'an option, off. It failed on the build spans (experiments/worse_years.yaml)'
+    numbers: {0.5772156649: Euler's constant, 11: December, 8: end of summer, 9: October or end of September, 2000: points of the mean over a rank, 7: marks the random stream}
+  snowmelt:
+    code: [engine.water.thaw, engine.water._below]
+    equation: 'M = (melt_open - melt_shade * canopy) * days * E[max(T, 0)], T normal round the month with spread day_spread'
+    status: published
+    cite: Kuusisto 1980
+    read: secondhand
+    how: 'the old rule, melt="forclim": 0.5 mm a degree-day over -1 degC, and all that is left from 5.5 degC (Huber 2019)'
   one soil store:
     code: [engine.water.simple]
     equation: 'E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)'
@@ -493,6 +508,8 @@ tables:     # lookup tables and single constants in the modules
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
   engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
+  engine.weather.TAIL_SHAPES: {status: prior, cite: '', what: 'low, working and high shape of the tail, for rain and for warmth'}
+  engine.weather.TAIL_SHARE: {status: prior, cite: '', what: share of years that may come back stronger}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}
   engine.params.ROCK_TEXTURE: {status: prior, cite: '', what: texture of each rock}
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}

@@ -395,3 +395,12 @@ def test_wet_winters_bring_the_floods():
 def test_topsoil_takes_the_coarse_end_where_it_is_wet():
     assert named("clay_loam", "sandy_loam", 1200.0) == "sandy_loam" and named("clay_loam", "sandy_loam", 600.0) == "clay_loam"
     assert named("unknown", "unknown", 1200.0) is None  # the lookup by cover and rock then stands
+
+
+def test_snow_melts_at_the_measured_rate_and_a_little_in_the_frost():
+    a_month = 30.5
+    assert eq.thaw(12.0, 0.0) == pytest.approx(3.51 * 12 * a_month, rel=1e-3) and eq.thaw(12.0, 1.0) == pytest.approx((3.51 - 1.6) * 12 * a_month, rel=1e-3)
+    assert 0 < eq.thaw(-3.0, 0.0) < eq.thaw(0.0, 0.0) == pytest.approx(3.51 * a_month * VALUE["day_spread"] / np.sqrt(2 * np.pi))
+    assert eq.thaw(1.0, 0.7, "forclim") == pytest.approx(0.5 * 2 * a_month) and np.isinf(eq.thaw(5.5, 0.0, "forclim"))
+    with pytest.raises(ValueError, match="melt rule"):
+        eq.thaw(1.0, 0.0, "fast")

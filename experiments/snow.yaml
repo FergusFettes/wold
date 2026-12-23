@@ -20,3 +20,13 @@ expected:
   - all gauges, the middle error 1.24. Basins with winters over 2.6 degC do not move by more than 0.02
   - low and high cannot be told apart by the gauges
   - soil water in the hills is lower in May and June, and higher from December to March
+result:
+  build gauges, 195: # winter over summer flow; the old rule gives the same figures as experiments/river_snow.py on wights' branch
+    coldest tenth: 1.40 times out to 1.27. Over what is seen, 0.77 to 1.18, so now a little too much in winter
+    Findhorn, seen 2.73: 1.00 to 2.39. Low 1.74, high 2.92. Without the hidden thaws 1.31, so they do most of it
+    all gauges, the middle: 1.260 to 1.240. Basins over 2.6 degC, the middle unmoved, but single ones by up to 21 %, against 2 % expected
+  low and high: 1.241 and 1.238 over all. In the coldest tenth low is worse, 1.38, and high the same, 1.28
+  test gauges: left to check 3.2, so that they are looked at once
+  hills, average year (experiments/snow_hills.py): at 600 to 800 m the snow under grass is gone in April, not May; above 800 m in May, not June
+  soil water: the same to 1 mm at every height and month from January to July. The change I expected in it was wrong. Drought index the same
+  not checked: days of lying snow, which need a login; single years, where a dry spring after snow might differ

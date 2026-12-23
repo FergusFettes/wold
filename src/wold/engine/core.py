@@ -100,7 +100,7 @@ def _shed(held, days, base, sy, loose):
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, tas, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss, feed):
+           steps, pr, pet, tas, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss, feed):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -146,10 +146,10 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         rise, drain = 0.0, p - pi - e
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, tas[r, j], c, q, cap[j, h], reach, dt)
+                            soil[r, j, h], snow[r, j, h], p, e0, tas[r, j], thaw[r, j, h], c, q, cap[j, h], reach, dt)
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
-                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, tas[r, j], c, q, cap[j, h], cap_top[j, h],
+                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, tas[r, j], thaw[r, j, h], c, q, cap[j, h], cap_top[j, h],
                             top_roots[j, h], reach, dt)
                         passed[r, j, h] += spill
                         drawn_top[r, j, h] += top
@@ -223,6 +223,7 @@ class Engine:
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
     fen: bool = False  # true: fen peat does too, under any cover, and is fed; false: it is silt loam that drains to the stream
     fen_supply_mm: float = VALUE["fen_supply_mm"]
+    melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
 
     def __post_init__(self):
@@ -361,9 +362,11 @@ class Engine:
         flux = np.zeros((*shape[:2], 4))
         tas, pr, pet = (np.ascontiguousarray(self._in(k, np.asarray(v, float))) for k, v in (("tas", tas), ("pr", pr), ("pet", pet)))
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
+        trees = catch / VALUE["interception"]
+        thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[..., None], trees, self.melt), shape))
         index = self._in("index", np.broadcast_to([FIXED_INDEX[h] for h in p.habitats], shape))
         _month(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], p.area, np.array([h == BANK for h in p.habitats]), p.height, self.cap, self.cap_top, p.soil_depth, self._hyd,
-               self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
+               self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, thaw, catch,
                demand, self.top_roots, VALUE["root_beta"], self._recession, DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
                self._base, self._held_yield, self._seep, self._loose, self._moss, self._feed)

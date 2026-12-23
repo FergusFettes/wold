@@ -5,6 +5,8 @@
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | 30.5 |
 | engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29 | in the code |
 | engine.params.COARSE_RAIN_MM | yearly rain above which topsoil takes the coarsest texture named, mm | measured |  | 800.0 |
+| engine.weather.TAIL_SHAPES | low, working and high shape of the tail, for rain and for warmth | prior |  | in the code |
+| engine.weather.TAIL_SHARE | share of years that may come back stronger | prior |  | 0.05 |
 | engine.params.COVER_TEXTURE | texture of each cover | prior |  | in the code |
 | engine.params.ROCK_TEXTURE | texture of each rock | prior |  | in the code |
 | engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | silt_loam |
