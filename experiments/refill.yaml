@@ -1,0 +1,10 @@
+# Why wold's floodplains refill too slowly after a dry summer: a budget before any new rule. Written before it is run
+why: "at Hunworth the meadow stood full every winter with its river shut out. wold without floods left it at 1.26 m in the winter after a dry summer"
+sites: "six places of the bench with floodplain or fen. No new measured level is opened; Hunworth and Wicken are read already"
+counted, mm over the floodplain, October to March, middle year and the dry year of ten:
+  lacks: "what soil and the ground above the floor want on 1 October"
+  rain: "rain less what grass drinks to 31 March"
+  hill: "all the water the square's ground beyond the floodplain sends to the stream in the same months, spread over the floodplain. The most there could be"
+  hill, by conductivity: "what silt loam 1.5 m deep could carry through the foot of the slope at 156 mm a day, for the slope's own fall"
+what is not new: "seepage at the foot of permeable slopes was tried as a map of fen and dropped (seepage.yaml): it put wet ground in worse places. Here the place is known to be floodplain, and only the amount is asked"
+expected: "rain fills about half of what is lacking in a middle winter and a quarter in a dry one; the hill has several times what is missing, but silt can carry a tenth of it"
