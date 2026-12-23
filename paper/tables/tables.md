@@ -48,10 +48,6 @@
 | sources.ground.NATURAL_POOL | names of natural pools | prior |  | in the code |
 | sources.ground.STRAIGHT | length over distance below which an unnamed channel is dug | prior |  | 1.02 |
 | sources.ground.LINK_SHARE | share of a water area's length on a natural river | prior |  | 0.2 |
-| sources.ground.D8 | codes of the eight flow directions | plumbing |  | in the code |
-| sources.ground.STEPS | the eight neighbours of a pixel | plumbing |  | in the code |
-| habitat.BEDS | names of the rules for the level of a river pixel | plumbing |  | in the code |
-| habitat.FOLLOW | names of the rules for which way rivers run | identity |  | in the code |
 | sources.ground.RISE_M_KM | rise of a mapped river from the sea, m a km, for the order of routing only | prior |  | 0.002 |
 | sources.ground.LIFT_M | m that other land is raised over mapped rivers, for routing only | prior |  | 30.0 |
 | sources.ground.AGAINST_M | m that running against an arrow of the map costs, a thousand kilometres of river | prior |  | 2.0 |

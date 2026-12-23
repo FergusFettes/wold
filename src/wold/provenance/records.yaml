@@ -601,7 +601,6 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
   sources.ground.STRAIGHT: {status: prior, cite: '', what: length over distance below which an unnamed channel is dug}
   sources.ground.LINK_SHARE: {status: prior, cite: '', what: share of a water area's length on a natural river}
-  habitat.FOLLOW: {status: identity, cite: '', what: names of the rules for which way rivers run}
   sources.ground.RISE_M_KM: {status: prior, cite: '', what: 'rise of a mapped river from the sea, m a km, for the order of routing only'}
   sources.ground.LIFT_M: {status: prior, cite: '', what: 'm that other land is raised over mapped rivers, for routing only'}
   sources.ground.AGAINST_M: {status: prior, cite: '', what: 'm that running against an arrow of the map costs, a thousand kilometres of river'}
