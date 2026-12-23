@@ -1,0 +1,11 @@
+question: How much of a floodplain lies below its river's bank, and by how much, so that it holds winter's flood into spring
+why: wold gives a floodplain one height over its river. Low ground behind the bank could stand wet where the mean does not (wet_ground.yaml, arriving_water.yaml)
+data: "the 125 build squares of 1 km of England's lidar, ground at 10 m (ground.yaml). Test squares are not read"
+measured: >  # backswamps.py
+  Plain - ground within 500 m of a channel that drains 20 km2 or more and under 3 m over its water. Bank - the middle height of the ground 10 to 40 m from the river, by reach of 200 m.
+  Below the bank, the depth of each plain pixel under it. Closed - what would stay behind as standing water if the river fell - the depth of the hollow with no way out at 10 m
+expected, before any is read:
+  - 40 to 50 % of the plain lies below the bank, 0.3 m under it in the middle; a tenth of the plain over 0.8 m under
+  - closed hollows are few, 2 to 5 % of the plain and 0.2 m deep, as ditches cut them
+  - low ground and wide rivers have the most, chalk the least
+care: today's plains are ploughed, drained and embanked. A bank thrown up for a flood wall counts as bank here, which makes the plain behind look lower
