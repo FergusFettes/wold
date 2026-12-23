@@ -1,0 +1,13 @@
+# Card 2.5: how deep is the peat? Written before any depth is read
+data: "England's peat depth survey (Natural England, EPM_Peat_Depth_Survey_v1, Open Government Licence v3), 3,086 probes. For scoring; build squares may set a rule"
+what a probe gives: "depth of organic soil in centimetres, whether the ground looked peaty, and whether the bottom was reached. 321 did not reach it, so their depth is a least value"
+where probes lie: "in 163 squares of 1 km only, chosen where peat was known or looked for, many of them on tight grids. They say how deep peat is where it is, not how much of England is peat"
+left out: "probes in landsim's holdout catchments or off its land, 358"
+split: "whole 10 km squares, 45 build, 45 test, 10 sealed, wold.cards.deal with the seed 'peat depth'. Sealed depths are not in the file"
+votes: "each 1 km square has one vote, shared among its probes, or a few thick grids would decide"
+wold today: "gives peat no depth of its own: a bog's soil is as deep as slope allows, at most 1.5 m"
+baseline to beat: "one middle depth for each kind of bog, set on build"
+expected of the probes, build:
+  depth: "middle 0.6 m; a quarter under 0.3, a tenth over 2.5"
+  bottom not reached: "mostly over 2 m, where the probe ran out"
+  neighbours: "0.25 m apart in the middle at under 100 m, 0.4 m at 200 to 400 m, 0.5 at 1 to 3 km. So no map can be much better than 0.3"
