@@ -49,8 +49,10 @@ faults of the fourth cut, found by its neighbour wights on the Spey: >
     now leads to the next of its own river, and a pixel that two rivers share is the larger one's
 fifth network, result: >  # britain-280331b6; the network before the arrows is britain-terrain
   Loch Ericht runs to the Tay; the Spey at Boat o' Brig drains 2,891 km2, from 2,903 before the arrows. Trent at Keadby 90.6 m3/s. Build gauges off their area by over 10 %:
-  6 of 195, from 5. 3.13 0.964, and 0.981 join the right next river, from 0.967. 3.1 to 3.4 as before within 0.01. Against the arrow 0.05 % over 10 m3/s but 0.58 % of all, over the mark: of 834 km, 799 are arrows that
-  lead nowhere, as on the Wissey and Little Ouse, where the map points up from the Great Ouse. Earlier networks lost those rivers to the next channel, and the check did not see it.
+  6 of 195, from 5. 3.13 0.964, and 0.981 join the right next river, from 0.967. 3.1 to 3.4 as before within 0.01. Against the arrow 0.05 % over 10 m3/s but 0.58 % of all, over the mark.
+  Of those 654 km, 398 are arrows that lead nowhere, judged from the map alone (checks/c3_15_arrows.py leads_on); without them 0.23 %. Ten of 140 drawn at random, seed 315,
+  all point uphill, by 3 to 37 m, to a spot that arrows enter and none leaves: Wilson Brook, Wanless Water, River Frome, Luggie Water, Foxton Brook, Clifton Brook,
+  River Lumburn, Marbury Brook and two unnamed. What stays is mostly dug: Maxey Cut, the New River, and the Maun
   No natural river runs uphill over the ground; leats and an aqueduct do, with under 10 km of ditch each, so steep land needs no rule of its own
 to see such faults: "network_change.py lists every branch over 10 km2 whose land changed by 20 km2 or 5 % between two networks"
 left out: the habitat fields of the store in use are still cut by the terrain alone, so their streams on flat land may drain to the wrong river

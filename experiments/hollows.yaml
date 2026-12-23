@@ -1,0 +1,15 @@
+question: Does a closed hollow on a floodplain stand wet through summer on winter's water alone
+source: "backswamps.yaml - 8 % of a plain is closed hollows, 0.21 m deep in the middle; low ground 11 %, chalk 5, other rivers 9. England's build lidar"
+rule, off by default: >
+  A share of each floodplain, 0.08, is a habitat of its own, taken from the floodplain's area. It has the plain's soil, and stands as deep under the plain as the hollow is deep, 0.21 m.
+  It has the held floodplain's floor. Water over its full soil stands on it, up to the hollow's depth, and only what is over that runs off. What runs off the rest of the plain
+  passes through it on the way to the river. Standing water evaporates at the full demand.
+  Nothing is fitted. The share and the depth are measured; the rest is the held floodplain's
+way back: the default, no hollows
+expected, before it is built:  # grass, the five wide plains and 150 squares of arriving_water.yaml
+  mean year: "full by the end of March on nine squares in ten. Water stands on it to July, and in September lies 0.3 to 0.8 m down, where the plain's lies 1.0 to 2.0"
+  dry tenth of years: "dry by June, 1 m down in September"
+  water within 0.3 m of the surface, mean of April to September: "on half to two thirds of hollows, against under a quarter of plains"
+mark: "within 0.3 m of the surface through April to September of the mean year on over half of the squares, and books that close"
+judged further: "weald's floodplain bench, and wet woodland on the habitat map's build squares by pixel. A 50 m map cannot say where a hollow is, so placement within a plain cannot be tested"
+care: "today's hollows are what ploughing and filling have left"

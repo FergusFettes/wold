@@ -505,3 +505,49 @@ def test_ground_by_the_sea_drains_no_lower_than_the_sea():
     assert deep[True][0] == pytest.approx(2.7, abs=0.02)  # 2 m over the stream, which stands 0.7 m over the sea
     assert deep[True][1] == deep[False][1]
     assert deep[True][2] == pytest.approx(0, abs=0.02)  # under the sea: full to the top, and no higher
+
+
+def _levels(runs=3):
+    return ["detailed", "simple", "fine"][:runs], ["limited", "simple", "river"][:runs], ["off"] * runs
+
+
+def _run(e, years=2):
+    n = (e.runs, len(PLACES.names), 12)
+    c = {"tas": np.broadcast_to(8 - 6 * np.cos(np.arange(12) / 6 * np.pi), n), "pr": np.full(n, 80.0), "pet": np.full(n, 45.0), "flow": np.full(n, 20.0)}
+    return [e.year(c) for _ in range(years)][-1]
+
+
+def test_ground_given_again_changes_nothing():
+    a, b = Engine(PLACES, *_levels()), Engine(PLACES, *_levels())
+    _run(a), _run(b)
+    b.reshape(soil_depth=PLACES.soil_depth, height=PLACES.height)
+    one, two = _run(a), _run(b)
+    for k in one:
+        np.testing.assert_array_equal(one[k], two[k])
+
+
+def test_each_run_can_have_its_own_ground():
+    """Every run on its own ground gives what it gives alone on that ground."""
+    e = Engine(PLACES, *_levels())
+    thin = np.stack([PLACES.soil_depth * k for k in (1.0, 0.5, 0.8)])
+    e.reshape(soil_depth=thin)
+    out = _run(e)
+    for r in range(3):
+        alone = Engine(replace(PLACES, soil_depth=thin[r]), *([v[r]] for v in _levels()))
+        for k, v in _run(alone).items():
+            np.testing.assert_allclose(out[k][r], v[0], rtol=1e-12, atol=1e-12)
+    assert e.cap.shape == (3, *PLACES.area.shape) and np.abs(e.residual()).max() < 1e-8
+
+
+def test_changing_the_ground_loses_no_water():
+    e = Engine(PLACES, *_levels())
+    _run(e)
+    area = PLACES.area[:, ::-1] / PLACES.area.sum(1, keepdims=True)
+    for change in ({"soil_depth": PLACES.soil_depth * 0.3}, {"height": PLACES.height * 0.1}, {"area": area}, {"soil_depth": PLACES.soil_depth * 2}):
+        e.reshape(**change)
+        assert np.abs(e.residual()).max() < 1e-8
+        assert (e.state["soil"] <= e.cap + 1e-9).all() and (e.state["table"] <= e._top + 1e-9).all()
+        _run(e, 1)
+        assert np.abs(e.residual()).max() < 1e-8
+    with pytest.raises(ValueError, match="unknown ground"):
+        e.reshape(depth=1.0)

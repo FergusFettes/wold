@@ -11,3 +11,20 @@ expected, before the national cut:
   - height over the stream, 1.6's build half, 0.70 to 0.74 m from 0.76 if read from the store's rule
   - weald's bench - dry places as they are; places on floodplains move by less than 10 % in basal area, but for squares whose river was a wrong one
   - peak memory 6 to 8 GB, scratch under 7 GB
+result, gb-01851de against gb-d2f7cd1:  # store_change.py, floodplain_silt.py; memory 9.7 GB (6 to 8 foretold), disk never under 14 GB free
+  moved: "2.9 % of the land changes habitat (1 to 2 foretold), 1.5 % of all cells by over a tenth. Floodplain 10.1 to 9.2 % of land, valley floor 4.3 to 4.8"
+  against mapped river silt, by 1 km: "correlation 0.584 from 0.588 over Britain; Humber and Trent 0.564 from 0.542; Fens 0.460 from 0.474; Thames 0.464 from 0.520"
+  so: "worse along the Thames. Not handed on"
+floods that back up:  # written before it is built
+  cause: "each stream that drains 10 km2 or more sets its own flood level. Such streams now keep their own courses beside a great river, so land behind them is judged by their small floods and not by its"
+  rule: "a stream takes the higher of two levels: its own flood, and that of the river it leads to. No new number. Way back: wold cut --backwater no"
+  expected: "Thames 0.52 or better, Britain 0.60, floodplain back to 10 % of land; of the floodplain a little less is silt"
+  mark: "correlation with mapped silt over Britain, and on the Thames, no lower than the store in use"
+  result: "FAIL on the Thames, not cut for Britain: correlation 0.450, against 0.462 without it and 0.523 with the old lines. It finds more silt (77 % from 62) by calling 22.9 % of the land floodplain, and only 27 % of that is silt. Stays off"
+which rule moved the Thames, by 1 km:  # four cuts of one box: correlation, floodplain share, silt on it, of it silt
+  lines as the terrain lets them: [0.523, 0.162, 0.707, 0.348]  # the same with even beds and with pixel beds
+  lines as the arrows say: [0.462, 0.148, 0.624, 0.338]  # the same with even beds and with pixel beds
+  so: "all of the loss comes from following the arrows, none from the evened beds"
+the seam at 450 km: "a box cut whole and the banded store agree in every pixel from 425 to 525 km north"
+checks on the new store: "2.2, 2.5 and 4.1 score as on the old: 0.317 and 0.834, 1.65, 0"
+taken: "2026-12-23. The great rivers run right, at the cost of a worse floodplain on the Thames"

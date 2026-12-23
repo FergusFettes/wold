@@ -1,0 +1,46 @@
+question: Does water that comes up at the foot of permeable slopes lie where fen is mapped off peat
+rule: >  # seepage.py, 50 m, along the terrain's own flow paths. No number is new
+  Rain that passes the soil on permeable ground goes under it, as ground water; on tight ground it runs off. Permeable is the rock or cover to which wold gives 20 m2 a day or more.
+  A pixel can carry its transmissivity times its slope times its width. What it cannot carry comes up there.
+  What comes up wets that pixel and then those below it on the way to a stream, each taking the summer's shortfall of rain, until it is used up or reaches the stream
+inputs: transmissivity and rock classes of sources.ground (priors, from landsim), terrain 50 m, rain and potential evaporation of the store. Recharge is the year's rain less potential evaporation, at an even pace
+scored: as wet_ground.yaml, on the 670 build squares, by 1 km square. Caught is the share of mapped fen's area off peat that fits in the square's wet land
+mark, written before the run: >
+  half of fen off peat caught, and more than the lowest ground of the same area catches. This is the mark of wet_ground.yaml.
+  Short of it the rule stays off, unless with wold's wet ground of today it beats the lowest ground of the joint area by 5 points: then it goes to weald's bench as an option
+expected:
+  - seepage wets 4 to 8 % of the land and catches 25 to 35 % of fen off peat; the lowest ground of the same area catches 20 to 30 %
+  - upland flushes least, as hard rock is tight in the map; lowland fen most
+  - half is not reached, so it fails the mark but beats the lowest ground
+result by the score as written:  # seepage.py score, 670 build squares
+  seepage alone: "3.7 % of land wet; 35 % of fen off peat caught, lowest ground of the same area 20 %. Lowland fen 43 and 20, flush 23 and 16, reedbed 48 and 33"
+  with today's wet ground: "13.3 %; 61 and 56 %"
+the score is at fault:  # found after it, by a control it lacked
+  "Fen squares hold 3 ha of fen in the middle, so any rule that wets a little of every square catches it. The same wet land spread evenly over all squares catches 43 % for
+  seepage and 76 % for both; dealt at random among squares 28 and 42 %. Seepage wets 4.7 ha of a fen square and 3.7 of any square. So 61 % is no pass, and the lowest ground was too weak a rival"
+second score, by 50 m pixel, build squares:  # written before it is run
+  lift: share of mapped fen off peat that the rule wets, over the share of all land off peat in the same 10 km squares that it wets. 1 is no skill
+  against: the lowest ground over the stream, by pixel, of the same area; and the same seepage rule told nothing of rock (one conductivity, recharge everywhere)
+  mark: lift over that of the lowest ground, and over that of the rule without rock
+  expected: "seepage 2 to 3; lowest ground 3 to 4; without rock 2. So rock adds a little and height over the stream wins. FAIL"
+result, by pixel, build:  # seepage.py pixels. 25 million pixels of land off peat, 56 thousand of fen
+  seepage: "3.8 % of land wet. Lift 2.22; lowland fen 2.89, flush 1.24, reedbed 2.27"
+  lowest ground of the same area: "0.85; lowland fen 1.11, flush 0.06, reedbed 1.87"
+  without rock: "1.37, but it wets 16.9 % of the land, so the two are not matched for area"
+  verdict: "PASS of this second mark, where a FAIL was foretold"
+  corrected: "this first read 2.65 for the lowest ground, and so FAIL. 11.7 % of land lies within 0.05 m of its stream's level, and all the fen there was counted against 3.8 % of the land"
+  strongest rival: "bands of height picked by where the fens themselves lie would reach 2.99. No rule may be made that way, but it shows how much height alone could tell: more than this rule does"
+one more look, build:  # seepage.py pixels, second table
+  question: "at the same height over the stream, is fen commoner where the rule has water coming up? If so the two belong together"
+  expected: "lift under 1.3 within 0.5 m of the stream; 1.5 to 2.5 from 2 m up, where springs are"
+result, at one height over the stream, build:  # 0-0.5, 0.5-2, 2-5, 5-10, over 10 m; lift within each step
+  seepage: "all fen 3.30, 1.45, 1.55, 2.09, 2.01. Lowland fen over 10 m up 2.85; flush there 1.60"
+  without rock: "0.74, 1.12, 1.38, 2.07, 2.31. It finds more flushes, 2.4 to 2.8, and less fen on low ground"
+  against the forecast: "wrong at the foot, 3.3 where under 1.3 was foretold; right higher up"
+  where fen is: "45 % of mapped fen off peat lies over 10 m above its stream, where height over the stream is blind"
+  so: "the rule holds something that height does not. Rock is what makes it work near the stream; on the hill the shape of the ground is enough"
+next, joined with wold's own wet ground, by pixel, build:  # needs the habitat of each pixel, kept by the next cut (scripts/cut_kinds.py)
+  question: "is wold's wet ground, by the held floodplain, fen, hill peat and sea floor, better placed with seepage than without, and than the lowest ground of the same area"
+  mark: "joined, a lift over the lowest ground of the joint area and over wold's without seepage. Then it goes to weald's bench as an option"
+  expected: "wold today 1.5, joined 1.7, lowest ground of 13 % of the land 0.9. PASS"
+  also shown: "the bands of height picked on the answer, for the same area"

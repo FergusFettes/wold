@@ -22,6 +22,9 @@ prediction:
   - FAIL. wold catches under a third of fen off peat, because springs and seepage at the foot of slopes are not in it
   - on peat it catches more than half
   - the simplest rule catches more, and calls three times as much land wet
+void: >
+  Every figure below for fen, reedbed, rush pasture and marsh off peat, and what is said of one rule picking better or worse than another. A square holds 3 ha of fen in the middle,
+  so a rule is paid for wetting a little of every square: the same area spread evenly catches 76 %, more than any rule here. Scored again by 50 m pixel in seepage.yaml
 result, build:  # wet_ground.py on 670 squares of 10 km, wold 48d1950 and after. Bogs were given their mean distance to a channel, which the engine asks for
   land wold keeps wet: "3.0 % of the land. The lowest ground of the same area lies within 0.94 m of the stream"
   fen on peat: "83 % caught, lowest ground 39 %. 2,055 ha"

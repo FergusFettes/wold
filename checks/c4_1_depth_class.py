@@ -18,7 +18,7 @@ CHECK = dict(
     expected="deep right 0.85-0.95, shallow right 0.10-0.30, gleyed not predicted (0); FAIL. Peat (added after the class choice, before any run): right 0.4-0.7",
     levels=["standard"], minutes=5,
 )
-STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).resolve().parents[1] / "out/gb-d2f7cd1/natural"))
+STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).resolve().parents[1] / "out/gb-01851de/natural"))
 SHALLOW_M = 1.0
 MIN_N = 10  # no score for a class with fewer profiles  # WRB Leptic: continuous rock starting within 100 cm
 SHALLOW = ("leptosol", "leptic", "lithic", "lithosol", "ranker", "rendzina")

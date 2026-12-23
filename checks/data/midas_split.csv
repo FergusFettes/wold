@@ -1,0 +1,1631 @@
+src_id,county,file,name,x,y,height_m,first,last,sets,place,part
+00003,shetland,fair-isle,FAIR ISLE,421033,1071176,57.0,1983,2025,mean-wind daily-weather daily-temperature,00003,build
+00004,shetland,sumburgh,SUMBURGH,439344,1110638,7.0,1971,1997,mean-wind,00004,build
+00007,shetland,collafirth,COLLAFIRTH,433522,1183424,228.0,1963,1991,daily-weather,00007,test
+00009,shetland,lerwick,LERWICK,445369,1139666,82.0,1957,2025,mean-wind daily-weather daily-temperature,00009,build
+00010,shetland,sella-ness,SELLA NESS,439828,1173908,7.0,1979,2019,mean-wind,00010,test
+00012,shetland,baltasound-no-2,BALTASOUND NO 2,462464,1207759,15.0,1992,2025,mean-wind daily-weather daily-temperature,00012,build
+00013,shetland,baltasound,BALTASOUND,460699,1208954,24.0,1914,1995,daily-weather daily-temperature,00012,build
+00017,orkney,sule-skerry,SULE SKERRY,262271,1024157,12.0,1997,2019,mean-wind,00017,build
+00019,orkney,rackwick,RACKWICK,320121,999231,18.0,1987,2008,daily-weather daily-temperature,00019,test
+00020,orkney,stenness,STENNESS,329799,1011182,23.0,1947,1975,daily-weather,00020,test
+00023,orkney,kirkwall,KIRKWALL,348264,1007659,26.0,1957,2025,mean-wind daily-weather daily-temperature,00023,build
+00026,caithness,dounreay,DOUNREAY,298977,966975,21.0,1959,1983,daily-weather daily-temperature,00026,test
+00032,caithness,wick-airport,WICK AIRPORT,336488,952263,36.0,1957,2025,mean-wind daily-weather daily-temperature,00032,sealed
+00036,sutherland,duartmore-bridge,DUARTMORE BRIDGE,220015,937484,30.0,1980,2000,mean-wind daily-weather daily-temperature,00036,build
+00037,sutherland,cape-wrath,CAPE WRATH,225904,974683,112.0,1957,1997,daily-weather daily-temperature,00037,build
+00038,sutherland,achfary,ACHFARY,229262,939526,46.0,1946,2025,daily-weather daily-temperature,00036,build
+00040,sutherland,cassley,CASSLEY,239686,923148,99.0,1961,2011,daily-weather daily-temperature,00040,test
+00043,sutherland,lairg-no-2,LAIRG NO 2,257913,905848,91.0,1971,2000,daily-weather daily-temperature,00043,test
+00044,sutherland,altnaharra-no-2,ALTNAHARRA NO 2,256931,935861,81.0,1993,2025,mean-wind daily-weather daily-temperature,00044,test
+00048,sutherland,kinbrace-hatchery,"KINBRACE, HATCHERY",287227,928416,103.0,1979,2025,mean-wind daily-weather daily-temperature,00048,build
+00049,sutherland,achentoul-no-2,ACHENTOUL NO 2,287310,935432,137.0,1946,1971,daily-weather,00048,build
+00050,sutherland,strathy-east,STRATHY EAST,284208,965380,68.0,1993,2025,daily-weather daily-temperature,00050,build
+00052,ross-and-cromarty,aultbea-no-2,AULTBEA NO 2,184568,891290,11.0,1991,2025,mean-wind daily-weather daily-temperature,00052,build
+00054,western-isles,stornoway-airport,STORNOWAY AIRPORT,146424,933047,15.0,1957,2025,mean-wind daily-weather daily-temperature,00054,test
+00057,ross-and-cromarty,duirinish,DUIRINISH,177623,831536,18.0,1969,2001,mean-wind,00057,test
+00058,ross-and-cromarty,diabaig,DIABAIG,179371,860334,60.0,1977,2010,daily-weather daily-temperature,00058,test
+00060,ross-and-cromarty,poolewe,POOLEWE,186146,881835,6.0,1963,2025,daily-weather daily-temperature,00052,build
+00063,ross-and-cromarty,inverpolly,INVERPOLLY,207396,913434,14.0,1963,1998,daily-weather daily-temperature,00063,test
+00064,ross-and-cromarty,plockton,PLOCKTON,180252,833290,12.0,1979,2019,daily-weather daily-temperature,00057,test
+00065,ross-and-cromarty,achnashellach,ACHNASHELLACH,203811,849153,67.0,1926,1982,daily-weather daily-temperature,00065,test
+00066,ross-and-cromarty,kinlochewe,KINLOCHEWE,202621,862926,25.0,1954,2025,daily-weather daily-temperature,00066,build
+00067,ross-and-cromarty,loch-glascarnoch,LOCH GLASCARNOCH,227695,874266,269.0,1993,2025,mean-wind daily-weather daily-temperature,00067,test
+00068,ross-and-cromarty,knockanrock,KNOCKANROCK,218706,908777,244.0,1967,1999,daily-weather daily-temperature,00068,test
+00070,ross-and-cromarty,strathconon,STRATHCONON,232927,855097,107.0,1961,1981,daily-weather,00070,sealed
+00074,ross-and-cromarty,dingwall,DINGWALL,253864,859303,7.0,1983,2006,daily-weather daily-temperature,00074,build
+00076,ross-and-cromarty,fortrose,FORTROSE,274926,855701,5.0,1926,1994,daily-weather daily-temperature,00076,build
+00079,ross-and-cromarty,tain-range,TAIN RANGE,283252,882745,4.0,1992,2025,mean-wind daily-weather daily-temperature,00079,test
+00084,western-isles,benbecula-airport,BENBECULA AIRPORT,78180,855487,6.0,1957,1996,mean-wind daily-weather daily-temperature,00084,test
+00089,inverness-shire,rhum-kinloch,RHUM: KINLOCH,140165,799584,5.0,1957,2010,daily-weather daily-temperature,00089,test
+00090,inverness-shire,skye-prabost,SKYE: PRABOST,141959,850042,67.0,1959,1989,mean-wind daily-weather daily-temperature,00090,build
+00092,inverness-shire,inverailort,INVERAILORT,176444,781625,2.0,1982,2015,daily-weather daily-temperature,00092,sealed
+00095,inverness-shire,eilanreach,EILANREACH,180817,817866,8.0,1982,2004,daily-weather daily-temperature,00095,build
+00096,inverness-shire,onich,ONICH,202815,763345,15.0,1926,1995,daily-weather daily-temperature,00096,build
+00101,inverness-shire,corpach,CORPACH,208012,776370,8.0,1952,1980,daily-weather,00101,build
+00102,inverness-shire,kiltarlity,KILTARLITY,250169,840160,75.0,1985,2011,daily-weather daily-temperature,00102,test
+00103,inverness-shire,aonach-mor,AONACH MOR,218905,773988,1130.0,1992,2025,mean-wind daily-weather daily-temperature,00103,test
+00105,inverness-shire,tulloch-bridge,TULLOCH BRIDGE,235027,778334,249.0,1991,2025,mean-wind daily-weather daily-temperature,00105,test
+00106,inverness-shire,fort-augustus-no-2,FORT AUGUSTUS NO 2,235618,808511,42.0,1969,1989,mean-wind,00106,build
+00107,inverness-shire,fort-augustus,FORT AUGUSTUS,238125,809081,21.0,1914,1997,daily-weather daily-temperature,00106,build
+00110,inverness-shire,lentran,LENTRAN,257737,843454,146.0,1975,2011,daily-weather daily-temperature,00102,test
+00111,inverness-shire,dalwhinnie-no-2,DALWHINNIE NO 2,263936,785421,351.0,1978,2001,mean-wind daily-weather daily-temperature daily-rain,00111,build
+00113,inverness-shire,aviemore,AVIEMORE,289671,814284,228.0,1983,2025,mean-wind daily-weather daily-temperature,00113,build
+00114,inverness-shire,drumnadrochit,DRUMNADROCHIT,250426,829119,53.0,1990,2011,daily-weather daily-temperature,00114,build
+00115,inverness-shire,inverness,INVERNESS,266892,846153,4.0,1957,2014,daily-weather daily-temperature,00115,test
+00116,inverness-shire,dalcross,DALCROSS,276671,852083,11.0,1969,1994,mean-wind,00076,build
+00117,inverness-shire,cairngorm-summit,CAIRNGORM SUMMIT,300604,803982,1237.0,1992,2025,mean-wind daily-weather daily-temperature,00117,sealed
+00118,inverness-shire,cairngorm-chairlift,CAIRNGORM CHAIRLIFT,299076,805913,663.0,1981,2025,daily-weather daily-temperature daily-rain,00117,sealed
+00119,inverness-shire,coire-cas-sheiling,COIRE CAS SHEILING,299486,805346,762.0,1965,1973,daily-rain,00117,sealed
+00120,inverness-shire,cairngorm,CAIRNGORM,300504,804876,1090.0,1969,2001,mean-wind daily-rain,00117,sealed
+00121,inverness-shire,achnagoichan,ACHNAGOICHAN,291324,808226,305.0,1954,1984,daily-weather daily-temperature daily-rain,00121,build
+00122,inverness-shire,glenmore-lodge,GLENMORE LODGE,298616,809376,337.0,1949,1980,daily-weather daily-temperature daily-rain,00117,sealed
+00123,inverness-shire,tomatin,TOMATIN,279296,829391,311.0,1973,1992,daily-weather daily-temperature daily-rain,00123,test
+00124,inverness-shire,moy,MOY,276488,834153,305.0,1969,1971,daily-weather daily-temperature daily-rain,00124,test
+00126,nairnshire,nairn,NAIRN,286925,856797,8.0,1931,1998,daily-weather daily-temperature,00126,test
+00127,moray-in-grampian-region,forres-no-2,FORRES NO 2,303917,859477,5.0,1976,2002,daily-weather daily-temperature,00127,test
+00130,moray-in-highland-region,grantown-on-spey,GRANTOWN-ON-SPEY,303419,828305,220.0,1966,2007,daily-weather daily-temperature,00130,build
+00132,moray-in-grampian-region,kinloss,KINLOSS,306801,862750,5.0,1959,2025,mean-wind daily-weather daily-temperature,00127,test
+00137,moray-in-grampian-region,lossiemouth,LOSSIEMOUTH,321269,869792,7.0,1969,2025,mean-wind daily-weather daily-temperature,00137,build
+00138,banffshire,gordon-castle,GORDON CASTLE,334991,859526,32.0,1908,1975,daily-weather daily-temperature,00138,build
+00139,banffshire,clashnoir,CLASHNOIR,322509,821997,338.0,1977,1981,mean-wind daily-weather daily-temperature daily-rain,00139,test
+00140,banffshire,glenlivet,GLENLIVET,319171,830079,213.0,1946,2008,daily-weather daily-temperature,00140,build
+00141,banffshire,keith,KEITH,343307,851830,106.0,1973,1995,daily-weather daily-temperature,00141,test
+00142,banffshire,banff-golf-club,"BANFF, GOLF CLUB",369012,863576,15.0,1989,2025,daily-weather daily-temperature,00142,build
+00143,banffshire,banff-no-2,BANFF NO 2,368901,864690,24.0,1960,1988,daily-weather daily-temperature,00142,build
+00144,aberdeenshire,corgarff-castle-lodge,"CORGARFF, CASTLE LODGE",325710,808910,400.0,1994,1999,daily-weather daily-temperature daily-rain,00144,build
+00145,aberdeenshire,cairnwell,CAIRNWELL,313497,777301,928.0,1994,2025,mean-wind daily-weather daily-temperature,00145,test
+00147,aberdeenshire,braemar,BRAEMAR,315188,791408,339.0,1917,2005,daily-weather daily-temperature daily-rain,00147,build
+00148,aberdeenshire,balmoral,BALMORAL,326060,794651,283.0,1918,2013,daily-weather daily-temperature,00148,build
+00150,aberdeenshire,aboyne-no-2,ABOYNE NO 2,349113,798645,140.0,1992,2025,mean-wind daily-weather daily-temperature,00150,build
+00151,aberdeenshire,dinnet,DINNET,344616,802377,177.0,1962,1982,daily-weather daily-temperature,00150,build
+00156,aberdeenshire,gartly,GARTLY,352296,832341,146.0,1968,1987,daily-temperature,00156,test
+00158,aberdeenshire,inverurie-no-2,INVERURIE NO 2,377908,820433,54.0,1967,1992,daily-weather daily-temperature,00158,build
+00159,aberdeenshire,fyvie-castle,FYVIE CASTLE,376689,839254,55.0,1946,2011,daily-weather daily-temperature,00159,test
+00160,aberdeenshire,craibstone,CRAIBSTONE,387103,810708,102.0,1931,2011,daily-weather daily-temperature,00160,build
+00161,aberdeenshire,dyce,DYCE,387714,812710,65.0,1957,2025,mean-wind daily-weather daily-temperature,00160,build
+00163,aberdeenshire,aberdeen-mannofield-resr,"ABERDEEN, MANNOFIELD RESR",391623,804128,52.0,1959,2008,daily-weather daily-temperature,00160,build
+00166,aberdeenshire,fraserburgh,FRASERBURGH,399920,867464,18.0,1969,1990,mean-wind daily-weather daily-temperature,00166,test
+00167,aberdeenshire,culterty-no-2,CULTERTY NO 2,399918,826050,3.0,1976,1999,daily-weather daily-temperature,00167,sealed
+00168,aberdeenshire,forehill,FOREHILL,409447,846211,41.0,1977,2010,daily-weather daily-temperature,00168,sealed
+00170,aberdeenshire,peterhead-harbour,PETERHEAD HARBOUR,413643,845777,15.0,1979,2021,mean-wind,00168,sealed
+00176,kincardineshire,durris,DURRIS,375577,793506,107.0,1988,2025,daily-weather daily-temperature,00176,test
+00177,kincardineshire,inverbervie-no-2,INVERBERVIE NO 2,383875,773427,134.0,1992,2025,mean-wind daily-weather daily-temperature,00177,build
+00178,kincardineshire,stonehaven,STONEHAVEN,387513,786439,4.0,1959,1985,daily-weather daily-temperature,00178,test
+00181,angus,mylnefield,MYLNEFIELD,334153,729830,26.0,1959,2001,mean-wind daily-weather daily-temperature,00181,build
+00183,angus,dundee,DUNDEE,342186,731271,45.0,1959,1996,daily-weather daily-temperature,00181,build
+00187,angus,whitehillocks,WHITEHILLOCKS,344861,779773,258.0,1962,2013,daily-weather daily-temperature,00187,test
+00191,angus,arbroath,ARBROATH,364881,741151,29.0,1914,1994,daily-weather daily-temperature,00191,build
+00193,angus,montrose,MONTROSE,370680,761700,55.0,1960,1992,daily-weather daily-temperature,00193,test
+00195,perthshire-in-central-region,tyndrum-no-3,TYNDRUM NO 3,235956,728375,168.0,1990,2011,daily-weather daily-temperature,00195,sealed
+00196,perthshire-in-tayside-region,loch-rannoch-power-house,LOCH RANNOCH POWER HOUSE,253057,758273,206.0,1967,2002,daily-weather,00196,build
+00197,perthshire-in-central-region,aberfoyle,ABERFOYLE,253025,700455,28.0,1968,2001,daily-weather daily-temperature,00197,build
+00199,perthshire-in-central-region,loch-venachar,LOCH VENACHAR,259809,706465,84.0,1954,2006,daily-weather daily-temperature,00197,build
+00201,perthshire-in-central-region,balquhidder-no-2,BALQUHIDDER NO 2,251988,720654,136.0,1951,1992,daily-weather,00201,test
+00205,perthshire-in-tayside-region,ardtalnaig,ARDTALNAIG,270187,739328,130.0,1971,2001,mean-wind daily-weather daily-temperature,00205,build
+00208,perthshire-in-tayside-region,drummond-castle,DRUMMOND CASTLE,284063,717764,113.0,1970,2001,mean-wind daily-weather daily-temperature,00208,build
+00209,perthshire-in-tayside-region,tummel-bridge,TUMMEL BRIDGE,276979,758951,148.0,1969,1992,mean-wind,00209,sealed
+00212,perthshire-in-tayside-region,strathallan-airfield,STRATHALLAN AIRFIELD,293177,716189,35.0,1992,2025,mean-wind daily-weather daily-temperature,00208,build
+00214,perthshire-in-tayside-region,faskally,FASKALLY,291767,759879,94.0,1959,2025,daily-weather daily-temperature,00214,test
+00215,perthshire-in-tayside-region,fealar-lodge,FEALAR LODGE,300880,780032,560.0,1987,1996,daily-weather daily-temperature daily-rain,00215,test
+00218,perthshire-in-tayside-region,ashintully-castle,ASHINTULLY CASTLE,310106,761338,341.0,1967,1976,daily-weather daily-temperature daily-rain,00218,build
+00219,perthshire-in-tayside-region,kindrogan,KINDROGAN,305489,762888,259.0,1972,2019,daily-weather daily-temperature,00218,build
+00220,perthshire-in-tayside-region,strathallan-school,STRATHALLAN SCHOOL,309002,718493,41.0,1968,2007,daily-weather daily-temperature,00220,sealed
+00221,perthshire-in-tayside-region,perth,PERTH,310107,723926,23.0,1959,1979,daily-weather daily-temperature,00220,sealed
+00225,perthshire-in-tayside-region,glenshee-lodge,GLENSHEE LODGE,313312,768397,335.0,1954,1967,daily-weather daily-temperature daily-rain,00225,test
+00226,kinross-shire,kinross,KINROSS,312461,703278,116.0,1967,2025,daily-weather daily-temperature,00226,build
+00227,fife,pitreavie-no-2,PITREAVIE NO 2,311709,684812,40.0,1961,1985,daily-weather daily-temperature,00227,build
+00228,fife,braefoot-bay,BRAEFOOT BAY,317865,684133,43.0,1986,2008,daily-weather daily-temperature,00227,build
+00232,fife,cupar-elmwood-ag-college,"CUPAR, ELMWOOD AG COLLEGE",336266,714545,42.0,1973,2018,daily-weather daily-temperature,00232,test
+00235,fife,leuchars,LEUCHARS,346861,720856,10.0,1957,2025,mean-wind daily-weather daily-temperature,00235,build
+00237,fife,belliston,BELLISTON,350760,705448,82.0,1979,2001,mean-wind daily-weather daily-temperature,00237,test
+00238,fife,st-andrews,ST ANDREWS,350272,716696,18.0,1959,1984,daily-weather daily-temperature,00235,build
+00239,fife,fife-ness,FIFE NESS,363814,709769,12.0,1984,2007,daily-weather daily-temperature,00239,build
+00241,west-lothian-in-lothian-region,livingston-no-2,LIVINGSTON NO 2,303498,665949,125.0,1969,1995,daily-weather daily-temperature,00241,sealed
+00243,midlothian-in-lothian-region,forth-road-bridge,FORTH ROAD BRIDGE,312475,679563,72.0,1969,1993,mean-wind,00227,build
+00246,midlothian-in-lothian-region,turnhouse,TURNHOUSE,315921,673928,35.0,1957,1999,mean-wind daily-weather daily-temperature,00246,build
+00247,midlothian-in-lothian-region,edinburgh-east-craigs,"EDINBURGH, EAST CRAIGS",318475,673545,61.0,1959,2001,mean-wind daily-weather daily-temperature,00246,build
+00249,midlothian-in-lothian-region,penicuik,PENICUIK,323161,659544,185.0,1946,2022,daily-weather daily-temperature,00249,sealed
+00250,midlothian-in-lothian-region,bush-house,BUSH HOUSE,324486,663639,184.0,1962,1999,mean-wind daily-weather daily-temperature,00249,sealed
+00251,midlothian-in-lothian-region,edinburgh-blackford-hill,"EDINBURGH, BLACKFORD HILL",325671,670632,134.0,1976,2015,mean-wind daily-weather daily-temperature,00251,build
+00253,midlothian-in-lothian-region,edinburgh-royal-botanic-garden-no-2,"EDINBURGH, ROYAL BOTANIC GARDEN NO 2",324444,675552,28.0,1939,2014,daily-weather daily-temperature,00251,build
+00260,east-lothian,north-berwick,NORTH BERWICK,355509,685248,16.0,1926,1963,daily-weather daily-temperature,00260,build
+00262,east-lothian,nunraw-abbey,NUNRAW ABBEY,359351,669961,197.0,1979,2001,mean-wind daily-weather daily-temperature,00262,sealed
+00263,east-lothian,haddington,HADDINGTON,353211,674364,41.0,1982,2001,daily-weather daily-temperature,00263,test
+00264,east-lothian,dunbar,DUNBAR,367171,679132,23.0,1967,2001,mean-wind daily-weather daily-temperature,00264,build
+00267,berwickshire,blythe,BLYTHE,358530,649488,262.0,1973,2014,daily-weather daily-temperature,00267,test
+00268,berwickshire,charterhall,CHARTERHALL,375906,646241,115.0,1987,2025,mean-wind daily-weather daily-temperature,00268,test
+00269,berwickshire,marchmont,MARCHMONT,374285,648365,152.0,1914,1980,daily-weather daily-temperature,00268,test
+00270,berwickshire,whitchester,WHITCHESTER,372092,658952,255.0,1946,1989,daily-weather daily-temperature,00270,build
+00272,berwickshire,st-abbs-head,ST ABBS HEAD,391410,669332,75.0,1957,1992,daily-weather daily-temperature,00272,build
+00273,peebleshire,stanhope-farm,STANHOPE FARM,312281,629580,226.0,1959,1988,mean-wind daily-weather daily-temperature,00273,test
+00274,peebleshire,blyth-bridge,BLYTH BRIDGE,314126,646354,253.0,1959,2006,daily-weather daily-temperature,00274,build
+00275,peebleshire,west-linton,WEST LINTON,314992,652015,244.0,1959,1995,daily-weather daily-temperature,00274,build
+00278,peebleshire,glentress,GLENTRESS,328413,639750,165.0,1959,1998,daily-weather daily-temperature,00278,build
+00279,selkirkshire,bowhill,BOWHILL,342924,627849,168.0,1959,2025,daily-weather daily-temperature,00279,test
+00281,selkirkshire,galashiels,GALASHIELS,347953,636691,198.0,1967,2010,daily-weather daily-temperature,00281,build
+00284,roxburghshire,greycrook,GREYCROOK,359926,630554,76.0,1975,2001,mean-wind daily-weather daily-temperature,00284,sealed
+00285,roxburghshire,carterhouse,CARTERHOUSE,367194,607233,308.0,1997,1997,mean-wind daily-weather daily-temperature daily-rain,00285,build
+00286,roxburghshire,floors-castle,FLOORS CASTLE,370611,634476,59.0,1952,2025,daily-weather daily-temperature,00286,test
+00287,roxburghshire,kelso,KELSO,373573,634568,34.0,1966,2003,daily-weather daily-temperature,00286,test
+00288,roxburghshire,sourhope,SOURHOPE,384485,620159,221.0,1954,2004,daily-weather daily-temperature,00288,build
+00289,northumberland,kielder-castle,KIELDER CASTLE,363212,593464,201.0,1959,2013,daily-weather daily-temperature,00289,test
+00293,northumberland,redesdale,REDESDALE,383380,595456,235.0,1970,2006,daily-weather daily-temperature,00293,test
+00295,northumberland,high-hayrake,HIGH HAYRAKE,383393,547826,400.0,1992,1995,daily-weather daily-temperature daily-rain,00295,test
+00296,northumberland,haydon-bridge-no-2,HAYDON BRIDGE NO 2,383904,564628,82.0,1959,2000,daily-weather daily-temperature,00296,test
+00300,northumberland,wallington,WALLINGTON,403603,584409,150.0,1994,2025,daily-weather daily-temperature,00300,test
+00307,tyne-and-wear,newcastle-weather-centre,NEWCASTLE WEATHER CENTRE,425829,564784,52.0,1978,2005,mean-wind daily-weather daily-temperature,00307,test
+00309,northumberland,lynemouth,LYNEMOUTH,429186,589733,22.0,1971,1998,mean-wind,00309,test
+00310,northumberland,morpeth-cockle-park,"MORPETH, COCKLE PARK",420142,590907,95.0,1897,2025,daily-weather daily-temperature,00309,test
+00313,tyne-and-wear,tynemouth,TYNEMOUTH,437376,569428,33.0,1957,2001,daily-weather daily-temperature,00313,build
+00315,northumberland,boulmer,BOULMER,425354,614193,23.0,1975,2025,mean-wind daily-weather daily-temperature,00315,build
+00318,durham,westgate-no-2,WESTGATE NO 2,391535,538456,333.0,1993,2013,daily-weather daily-temperature daily-rain,00318,test
+00319,durham,boltshope-park,BOLTSHOPE PARK,394315,547354,434.0,1994,2007,daily-weather daily-temperature daily-rain,00319,build
+00322,durham,low-etherley,LOW ETHERLEY,416873,528909,162.0,1974,1995,daily-weather daily-temperature,00322,test
+00326,durham,durham,DURHAM,426734,541531,102.0,1970,2009,mean-wind daily-weather daily-temperature,00326,test
+00330,tyne-and-wear,south-shields,SOUTH SHIELDS,437326,567758,5.0,1970,1992,mean-wind,00313,build
+00331,cleveland,hartburn-grange,HARTBURN GRANGE,440709,518488,31.0,1969,1990,daily-weather daily-temperature,00331,sealed
+00336,cleveland,hartlepool,HARTLEPOOL,451091,532726,9.0,1959,1985,daily-weather daily-temperature,00336,test
+00339,north-yorkshire,bainbridge,BAINBRIDGE,393526,490271,210.0,1991,2011,daily-weather daily-temperature,00339,test
+00342,north-yorkshire,dishforth-airfield,DISHFORTH AIRFIELD,438386,471176,33.0,1993,2016,mean-wind daily-weather daily-temperature,00342,test
+00346,north-yorkshire,linton-on-ouse,LINTON ON OUSE,449142,461263,14.0,1974,2021,mean-wind daily-weather daily-temperature,00346,test
+00347,cleveland,carlton-in-cleveland,CARLTON-IN-CLEVELAND,450831,503901,103.0,1991,2025,daily-weather daily-temperature,00347,build
+00351,north-yorkshire,ampleforth,AMPLEFORTH,459786,478859,95.0,1923,1971,daily-weather daily-temperature,00351,sealed
+00356,north-yorkshire,pickering,PICKERING,479529,484165,44.0,1962,1984,daily-weather daily-temperature,00356,test
+00358,north-yorkshire,fylingdales,FYLINGDALES,486397,496754,262.0,1987,2025,mean-wind daily-weather daily-temperature,00358,build
+00359,north-yorkshire,whitby,WHITBY,489121,510385,41.0,1976,2025,daily-weather daily-temperature,00359,test
+00360,north-yorkshire,scarborough,SCARBOROUGH,502791,487519,110.0,1987,2011,daily-weather daily-temperature,00360,test
+00361,north-yorkshire,scarborough-town-hall,"SCARBOROUGH, TOWN HALL",504398,488446,36.0,1930,1971,daily-weather daily-temperature,00360,test
+00363,north-yorkshire,silpho-moor,SILPHO MOOR,495673,494601,203.0,1959,1986,daily-weather daily-temperature,00358,build
+00364,north-yorkshire,whitby-coastguard,WHITBY COASTGUARD,490397,511412,60.0,1961,2002,daily-weather daily-temperature,00359,test
+00367,north-yorkshire,high-mowthorpe,HIGH MOWTHORPE,488824,468530,175.0,1959,2016,daily-weather daily-temperature,00367,test
+00369,humberside,hull,HULL,508357,430100,2.0,1903,2010,daily-weather daily-temperature,00369,build
+00370,humberside,leconfield,LECONFIELD,502529,443213,7.0,1959,2025,mean-wind daily-weather daily-temperature,00370,build
+00373,humberside,bridlington-mrsc,BRIDLINGTON MRSC,519388,467993,15.0,1990,2025,mean-wind daily-weather daily-temperature,00373,test
+00374,humberside,bridlington,BRIDLINGTON,517278,468607,48.0,1959,1980,daily-weather daily-temperature,00373,test
+00376,humberside,kilnsea,KILNSEA,541702,416070,12.0,1957,1976,daily-weather daily-temperature,00376,build
+00381,lincolnshire,scampton,SCAMPTON,496849,379878,57.0,1974,2022,mean-wind daily-weather daily-temperature,00381,build
+00382,humberside,normanby-hall,NORMANBY HALL,488763,416444,47.0,1993,2025,daily-temperature,00382,test
+00384,lincolnshire,waddington,WADDINGTON,498818,365229,68.0,1969,2025,mean-wind daily-weather daily-temperature,00384,test
+00385,lincolnshire,lincoln,LINCOLN,496211,371852,6.0,1959,1982,daily-weather daily-temperature,00384,test
+00386,lincolnshire,cranwell,CRANWELL,500422,349237,63.0,1971,2025,mean-wind daily-weather daily-temperature,00386,build
+00390,lincolnshire,gibraltar-point,GIBRALTAR POINT,555511,357828,3.0,1987,2025,daily-weather daily-temperature,00390,build
+00392,lincolnshire,kirton-horticulture,"KIRTON, HORTICULTURE",529940,339480,4.0,1974,2009,daily-weather daily-temperature,00392,build
+00393,lincolnshire,coningsby,CONINGSBY,522439,356759,6.0,1969,2025,mean-wind daily-weather daily-temperature,00393,build
+00394,lincolnshire,binbrook,BINBROOK,519515,395753,108.0,1966,1988,mean-wind daily-weather daily-temperature,00394,test
+00395,lincolnshire,holbeach-no-2,HOLBEACH NO 2,544062,332757,3.0,1992,2025,mean-wind daily-weather daily-temperature,00395,test
+00396,lincolnshire,driby,DRIBY,538678,374455,41.0,1979,1998,daily-temperature,00396,test
+00398,humberside,cleethorpes,CLEETHORPES,531404,407979,7.0,1959,1981,daily-weather daily-temperature,00398,build
+00399,humberside,cleethorpes-haverstoe-park,"CLEETHORPES, HAVERSTOE PARK",530615,407734,7.0,1981,2003,daily-weather daily-temperature,00398,build
+00403,lincolnshire,skegness,SKEGNESS,556992,363777,6.0,1904,2017,daily-weather daily-temperature,00390,build
+00405,lincolnshire,donna-nook-no-2,DONNA NOOK NO 2,542990,399743,8.0,1993,2025,mean-wind daily-weather daily-temperature,00405,build
+00406,norfolk,terrington-st-clement,TERRINGTON ST CLEMENT,554542,318830,2.0,1959,2007,daily-weather daily-temperature,00406,test
+00407,norfolk,denver,DENVER,559044,300939,3.0,1978,2025,daily-weather daily-temperature,00407,build
+00409,norfolk,marham,MARHAM,573678,309009,21.0,1969,2025,mean-wind daily-weather daily-temperature,00409,test
+00411,norfolk,hunstanton-no-2,HUNSTANTON NO 2,567982,342325,15.0,1988,2009,daily-weather daily-temperature,00411,build
+00412,norfolk,santon-downham-grimes-graves,"SANTON DOWNHAM, GRIMES GRAVES",581284,290132,24.0,1959,1988,daily-weather daily-temperature,00412,build
+00413,suffolk,santon-downham,SANTON DOWNHAM,581570,287916,6.0,1988,2016,daily-weather daily-temperature,00412,build
+00421,norfolk,weybourne,WEYBOURNE,609840,343630,21.0,1992,2025,mean-wind daily-weather daily-temperature,00421,build
+00422,norfolk,morley-st-botolph,MORLEY ST BOTOLPH,606117,299579,46.0,1968,2005,daily-weather daily-temperature,00422,test
+00426,norfolk,cromer,CROMER,621267,342470,37.0,1902,2016,daily-weather daily-temperature,00426,sealed
+00429,norfolk,coltishall,COLTISHALL,626217,322976,17.0,1962,2006,mean-wind daily-weather daily-temperature,00429,build
+00432,norfolk,gorleston,GORLESTON,653390,303695,4.0,1957,2016,mean-wind daily-weather daily-temperature,00432,build
+00433,norfolk,hemsby,HEMSBY,649286,316192,13.0,1978,2001,mean-wind daily-weather daily-temperature,00433,build
+00434,suffolk,mildenhall,MILDENHALL,568314,277757,5.0,1949,1969,mean-wind daily-weather daily-temperature,00434,test
+00435,suffolk,brooms-barn,BROOMS BARN,575218,265638,75.0,1964,2016,daily-weather daily-temperature,00435,test
+00436,suffolk,cavendish,CAVENDISH,580134,246886,55.0,1977,2020,daily-weather daily-temperature,00436,test
+00438,suffolk,honington,HONINGTON,588802,274936,51.0,1969,2003,mean-wind daily-weather daily-temperature,00438,build
+00439,suffolk,east-bergholt,EAST BERGHOLT,607795,233374,7.0,1959,2025,daily-weather daily-temperature,00439,build
+00440,suffolk,wattisham,WATTISHAM,602519,251423,89.0,1969,2025,mean-wind daily-weather daily-temperature,00440,test
+00442,suffolk,charsfield,CHARSFIELD,624428,256709,49.0,1992,2011,daily-weather daily-temperature,00442,test
+00444,suffolk,levington,LEVINGTON,624090,239871,22.0,1977,1996,daily-weather daily-temperature,00444,test
+00445,suffolk,westleton,WESTLETON,647276,267158,10.0,1988,2015,daily-weather daily-temperature,00445,test
+00449,suffolk,lowestoft,LOWESTOFT,654270,294600,25.0,1901,2003,daily-weather daily-temperature,00432,build
+00451,cambridgeshire,boxworth-samson-field,"BOXWORTH, SAMSON FIELD",534373,263247,53.0,1977,1998,daily-weather daily-temperature,00451,test
+00452,cambridgeshire,mepal,MEPAL,542900,282519,-2.0,1967,2005,daily-weather daily-temperature,00452,test
+00453,cambridgeshire,march,MARCH,542011,296741,2.0,1970,2002,daily-weather daily-temperature,00453,test
+00454,cambridgeshire,cambridge-botanic-garden,"CAMBRIDGE, BOTANIC GARDEN",545617,257221,13.0,1911,2025,daily-weather daily-temperature,00454,sealed
+00455,cambridgeshire,cambridge-niab,"CAMBRIDGE, NIAB",543471,262835,26.0,1959,2011,daily-weather daily-temperature,00454,sealed
+00456,cambridgeshire,monks-wood,MONKS WOOD,520039,279683,41.0,1994,2025,mean-wind daily-weather daily-temperature,00456,sealed
+00457,cambridgeshire,wyton,WYTON,528410,274552,40.0,1976,1995,mean-wind daily-weather daily-temperature,00456,sealed
+00458,bedfordshire,woburn,WOBURN,496453,235994,89.0,1904,2025,daily-weather daily-temperature,00458,build
+00461,bedfordshire,bedford,BEDFORD,504942,259865,85.0,1970,2025,mean-wind daily-weather daily-temperature,00461,sealed
+00464,bedfordshire,silsoe,SILSOE,509227,235812,59.0,1959,1999,daily-weather daily-temperature,00464,build
+00465,bedfordshire,cardington,CARDINGTON,508174,246360,27.0,1957,1987,mean-wind daily-weather daily-temperature,00465,test
+00466,bedfordshire,luton,LUTON,511809,221626,158.0,1967,1989,daily-weather daily-temperature,00466,build
+00469,hertfordshire,aldenham-school-no-2,ALDENHAM SCHOOL NO 2,515742,197236,91.0,1964,2007,daily-weather daily-temperature,00469,test
+00470,hertfordshire,garston-building-research,"GARSTON, BUILDING RESEARCH ",512324,201610,78.0,1961,1982,daily-weather daily-temperature,00469,test
+00471,hertfordshire,rothamsted,ROTHAMSTED,513167,213312,128.0,1969,2001,mean-wind daily-weather daily-temperature,00471,build
+00472,hertfordshire,st-albans-oaklands,"ST ALBANS, OAKLANDS",518264,207754,80.0,1959,1984,daily-weather daily-temperature,00471,build
+00474,hertfordshire,letchworth,LETCHWORTH,520792,234632,59.0,1960,1979,daily-temperature,00474,test
+00476,hertfordshire,stanstead-abbots,STANSTEAD ABBOTS,538917,210173,30.0,1959,1993,daily-weather daily-temperature,00476,build
+00477,hertfordshire,hoddesdon,HODDESDON,536904,210563,43.0,1959,1988,daily-weather daily-temperature,00476,build
+00481,essex,high-beach,HIGH BEACH,541256,198108,110.0,1978,2013,daily-weather daily-temperature,00481,test
+00483,essex,harlow,HARLOW,547067,210071,79.0,1964,1983,daily-weather daily-temperature,00483,build
+00484,essex,stansted,STANSTED,553107,222606,101.0,1959,1997,mean-wind daily-weather daily-temperature,00484,build
+00487,essex,writtle,WRITTLE,567829,206713,32.0,1959,2016,daily-weather daily-temperature,00487,build
+00490,essex,rettendon,RETTENDON,578966,196742,19.0,1987,2008,daily-weather daily-temperature,00490,build
+00496,essex,southend-southchurch-park,"SOUTHEND, SOUTHCHURCH PARK",590005,185008,4.0,1971,2005,daily-weather daily-temperature,00496,test
+00497,essex,shoeburyness,SHOEBURYNESS,594769,185745,2.0,1957,1981,mean-wind daily-weather daily-temperature,00496,test
+00498,essex,shoeburyness-landwick,"SHOEBURYNESS, LANDWICK",596078,187800,2.0,1981,2025,mean-wind daily-weather daily-temperature,00496,test
+00500,essex,colchester-severalls-lane,"COLCHESTER, SEVERALLS LANE",601325,228320,46.0,1986,2005,daily-weather,00439,build
+00502,essex,clacton-on-sea,CLACTON-ON-SEA,617223,214281,16.0,1959,1995,daily-weather daily-temperature,00502,build
+00504,essex,walton-on-the-naze,WALTON-ON-THE-NAZE,625975,222465,5.0,1990,2015,mean-wind,00504,build
+00506,west-yorkshire,holme-moss,HOLME MOSS,409576,404048,520.0,1984,1995,daily-weather daily-temperature daily-rain,00506,build
+00507,lancashire,slaidburn,SLAIDBURN,371575,454749,192.0,1959,1996,daily-weather daily-temperature,00507,build
+00509,north-yorkshire,malham-tarn,MALHAM TARN,389373,467135,381.0,1982,1995,mean-wind daily-weather daily-temperature daily-rain,00509,build
+00513,west-yorkshire,bingley-no-2,"BINGLEY, NO 2",408855,434976,262.0,1972,2025,mean-wind daily-weather daily-temperature,00513,test
+00515,west-yorkshire,huddersfield-oakes,"HUDDERSFIELD, OAKES",411333,417736,232.0,1957,1986,daily-weather daily-temperature,00515,sealed
+00516,west-yorkshire,bradford,BRADFORD,414978,435325,134.0,1908,2013,daily-weather daily-temperature,00513,test
+00517,west-yorkshire,ilkley-no-2,ILKLEY NO 2,412509,447891,84.0,1959,1986,daily-weather daily-temperature,00517,build
+00521,west-yorkshire,emley-moor,EMLEY MOOR,422260,412991,259.0,1984,2010,daily-weather daily-temperature,00521,test
+00524,north-yorkshire,harrogate,HARROGATE,430306,457764,66.0,1959,2003,daily-weather daily-temperature,00524,build
+00525,south-yorkshire,sheffield,SHEFFIELD,433956,387248,131.0,1959,1985,mean-wind daily-weather daily-temperature,00525,build
+00527,south-yorkshire,high-bradfield,HIGH BRADFIELD,427736,392993,395.0,1975,2018,mean-wind,00527,build
+00529,west-yorkshire,ryhill,RYHILL,440175,414778,78.0,1994,2025,daily-temperature,00529,test
+00532,west-yorkshire,pontefract,PONTEFRACT,445273,421055,78.0,1959,1981,daily-weather daily-temperature,00529,test
+00533,north-yorkshire,church-fenton,CHURCH FENTON,452810,438047,8.0,1969,2013,mean-wind daily-weather daily-temperature,00533,build
+00534,west-yorkshire,bramham,BRAMHAM,444878,441636,54.0,1994,2025,mean-wind daily-weather daily-temperature,00534,test
+00535,north-yorkshire,cawood,CAWOOD,456177,437196,6.0,1959,2025,daily-weather daily-temperature,00533,build
+00536,north-yorkshire,askham-bryan,ASKHAM BRYAN,455065,447754,32.0,1959,2005,daily-weather daily-temperature,00536,build
+00539,derbyshire,buxton,BUXTON,405835,373447,307.0,1889,2025,daily-weather daily-temperature daily-rain,00539,build
+00542,derbyshire,coton-in-the-elms,COTON-IN-THE-ELMS,424337,315546,85.0,1991,2011,daily-weather daily-temperature,00542,test
+00545,derbyshire,barbrook,BARBROOK,428163,376864,323.0,1978,1979,mean-wind daily-weather daily-temperature daily-rain,00545,sealed
+00549,derbyshire,ashover-no-2,ASHOVER NO 2,434865,362890,178.0,1967,2015,daily-weather daily-temperature,00549,test
+00550,derbyshire,derby,DERBY,435928,336754,48.0,1959,1978,daily-weather daily-temperature,00550,test
+00551,derbyshire,morley,MORLEY,438456,340111,105.0,1959,2006,daily-weather daily-temperature,00550,test
+00552,derbyshire,wingerworth-no-2,WINGERWORTH NO 2,437845,366473,115.0,1968,1991,daily-weather daily-temperature,00549,test
+00554,nottinghamshire,sutton-bonington,SUTTON BONINGTON,450554,326761,43.0,1994,2025,mean-wind daily-weather daily-temperature,00554,test
+00556,nottinghamshire,nottingham-watnall,"NOTTINGHAM, WATNALL",450357,345672,117.0,1957,2025,mean-wind daily-weather daily-temperature,00556,test
+00558,nottinghamshire,mansfield-no-2,MANSFIELD NO 2,454268,361847,114.0,1959,1987,daily-weather daily-temperature,00558,build
+00559,nottinghamshire,nottingham,NOTTINGHAM,456872,339514,59.0,1924,1982,daily-weather daily-temperature,00556,test
+00561,nottinghamshire,warsop,WARSOP,459118,369915,46.0,1959,2000,daily-weather daily-temperature,00558,build
+00562,south-yorkshire,finningley,FINNINGLEY,465927,398933,10.0,1958,1995,mean-wind daily-weather daily-temperature,00562,sealed
+00569,leicestershire,newtown-linford,NEWTOWN LINFORD,453032,309543,119.0,1959,2002,daily-weather daily-temperature,00569,build
+00575,leicestershire,caldecott-p-sta,CALDECOTT P STA,486454,293220,53.0,1959,1994,daily-weather daily-temperature,00575,build
+00576,leicestershire,cottesmore,COTTESMORE,490862,315220,136.0,1988,2011,mean-wind daily-weather daily-temperature,00576,test
+00578,northamptonshire,northampton-moulton-park,"NORTHAMPTON, MOULTON PARK",476448,264573,127.0,1976,2011,daily-weather daily-temperature,00578,test
+00580,northamptonshire,raunds,RAUNDS,499093,272095,59.0,1959,1992,daily-weather daily-temperature,00580,build
+00581,cambridgeshire,marholm,MARHOLM,514480,302030,21.0,1965,2003,daily-weather daily-temperature,00581,build
+00583,cambridgeshire,wittering,WITTERING,503829,302682,74.0,1957,2025,mean-wind daily-weather daily-temperature,00583,test
+00585,west-midlands,birmingham-king-edwards-school,"BIRMINGHAM, KING EDWARDS SCHOOL",405126,283451,137.0,1959,1986,daily-weather daily-temperature,00585,build
+00586,west-midlands,winterbourne-university-of-birmingham,"WINTERBOURNE, UNIVERSITY OF BIRMINGHAM",405262,284008,130.0,1988,2012,daily-weather daily-temperature,00585,build
+00589,warwickshire,luddington,LUDDINGTON,416715,252777,56.0,1968,1989,daily-weather daily-temperature,00589,sealed
+00590,warwickshire,stratford-upon-avon,STRATFORD-UPON-AVON,416366,254889,49.0,1959,2001,daily-weather daily-temperature,00589,sealed
+00592,warwickshire,shipston-on-stour,SHIPSTON-ON-STOUR,421280,240670,111.0,1959,1982,daily-weather daily-temperature,00592,build
+00593,west-midlands,elmdon,ELMDON,417630,283925,96.0,1949,1999,mean-wind daily-weather daily-temperature,00593,test
+00595,warwickshire,church-lawford,CHURCH LAWFORD,445657,273648,107.0,1992,2025,mean-wind daily-weather daily-temperature,00595,build
+00596,warwickshire,wellesbourne,WELLESBOURNE,427090,256493,47.0,1959,2025,daily-weather daily-temperature,00596,test
+00599,warwickshire,moreton-morrell,MORETON MORRELL,430583,255290,85.0,1959,1988,daily-weather daily-temperature,00596,test
+00604,warwickshire,rugby,RUGBY,450684,274921,117.0,1969,1994,mean-wind daily-weather daily-temperature,00595,build
+00605,oxfordshire,brize-norton,BRIZE NORTON,429224,206674,82.0,1968,2025,mean-wind daily-weather daily-temperature,00605,sealed
+00606,oxfordshire,oxford,OXFORD,450893,207180,63.0,1971,2005,mean-wind daily-weather daily-temperature,00606,test
+00607,oxfordshire,south-newington,SOUTH NEWINGTON,440878,233450,105.0,1994,2025,daily-temperature,00607,test
+00609,oxfordshire,shirburn-model-farm,SHIRBURN MODEL FARM,469530,197169,108.0,1968,2025,daily-weather daily-temperature,00609,test
+00613,oxfordshire,benson,BENSON,462474,191626,57.0,1974,2025,mean-wind daily-weather daily-temperature,00613,build
+00615,buckinghamshire,medmenham-water-research,"MEDMENHAM, WATER RESEARCH",480532,183872,30.0,1962,1981,daily-weather daily-temperature,00615,build
+00616,buckinghamshire,grendon-underwood,GRENDON UNDERWOOD,467817,221618,67.0,1964,2000,daily-weather daily-temperature,00616,build
+00618,buckinghamshire,aylesbury,AYLESBURY,484094,211518,96.0,1959,1985,daily-weather daily-temperature,00618,build
+00622,staffordshire,keele,KEELE,381976,344665,179.0,1970,2000,mean-wind daily-weather daily-temperature,00622,build
+00623,staffordshire,oaken,OAKEN,385679,303048,125.0,1959,1982,daily-weather daily-temperature,00623,test
+00625,staffordshire,stone-no-2,STONE NO 2,387783,332076,107.0,1959,1990,daily-weather daily-temperature,00625,sealed
+00626,staffordshire,penkridge,PENKRIDGE,391988,311599,101.0,1959,2004,daily-weather daily-temperature,00626,test
+00627,staffordshire,cellarhead,CELLARHEAD,394398,349195,228.0,1977,1997,mean-wind,00627,test
+00628,staffordshire,ipstones-edge,IPSTONES EDGE,403382,350973,340.0,1994,2025,daily-weather daily-temperature daily-rain,00628,sealed
+00629,west-midlands,walsall,WALSALL,405718,301027,163.0,1959,1999,daily-weather daily-temperature,00629,test
+00630,staffordshire,onecote,ONECOTE,403511,357648,411.0,1959,1969,daily-weather daily-temperature daily-rain,00630,test
+00632,shropshire,oswestry,OSWESTRY,327918,329484,174.0,1959,1982,daily-weather daily-temperature,00632,sealed
+00634,shropshire,pennerley,PENNERLEY,335739,299557,357.0,1988,2011,daily-weather daily-temperature daily-rain,00634,build
+00636,shropshire,edge,EDGE,339851,308850,126.0,1988,2022,daily-weather daily-temperature,00636,build
+00638,shropshire,preston-montford,PRESTON MONTFORD,343231,314483,71.0,1976,2025,daily-weather daily-temperature,00636,build
+00640,shropshire,shrewsbury-monkmoor-s-wks,"SHREWSBURY, MONKMOOR S WKS",351597,313614,55.0,1959,1983,daily-weather daily-temperature,00640,sealed
+00643,shropshire,shawbury,SHAWBURY,355257,322145,72.0,1980,2025,mean-wind daily-weather daily-temperature,00640,sealed
+00645,shropshire,clee-hill,CLEE HILL,359884,277940,504.0,1966,1971,daily-weather daily-temperature daily-rain,00645,build
+00651,shropshire,newport-salop,NEWPORT (SALOP),371226,320132,66.0,1928,2011,daily-weather daily-temperature,00651,sealed
+00653,hereford-and-worcester,malvern,MALVERN,379005,246120,62.0,1912,2008,daily-weather daily-temperature,00653,build
+00657,hereford-and-worcester,pershore,PERSHORE,397291,249969,35.0,1957,2025,mean-wind daily-weather daily-temperature,00657,test
+00658,hereford-and-worcester,pershore-college,PERSHORE COLLEGE,395987,244631,37.0,1959,2011,daily-weather daily-temperature,00657,test
+00660,hereford-and-worcester,astwood-bank,ASTWOOD BANK,404535,261093,137.0,1976,2011,daily-weather daily-temperature,00660,test
+00663,west-midlands,halesowen,HALESOWEN,394930,282228,153.0,1980,2001,mean-wind daily-weather daily-temperature,00663,test
+00664,hereford-and-worcester,madley,MADLEY,342332,237289,78.0,1984,2004,daily-weather daily-temperature,00664,build
+00666,hereford-and-worcester,lyonshall,LYONSHALL,333480,257646,164.0,1959,2014,daily-weather daily-temperature,00666,build
+00668,hereford-and-worcester,bromyard-batchley-farm,"BROMYARD, BATCHLEY FARM",359990,257472,250.0,1983,2015,daily-weather daily-temperature,00668,test
+00669,hereford-and-worcester,shobdon-airfield,SHOBDON AIRFIELD,339601,260905,99.0,1992,2025,mean-wind daily-weather daily-temperature,00666,build
+00670,hereford-and-worcester,great-malvern,GREAT MALVERN,379146,247009,44.0,1983,2008,daily-weather daily-temperature,00653,build
+00671,hereford-and-worcester,ross-on-wye,ROSS-ON-WYE,359787,223770,67.0,1970,2025,mean-wind daily-weather daily-temperature,00671,test
+00673,hereford-and-worcester,preston-wynne,PRESTON WYNNE,356419,247602,84.0,1959,1999,daily-weather daily-temperature,00673,test
+00674,avon,avonmouth,AVONMOUTH,350333,178807,9.0,1970,2021,mean-wind daily-weather,00674,test
+00675,avon,bristol-weather-centre,BRISTOL WEATHER CENTRE,358405,172840,42.0,1981,2001,mean-wind daily-weather daily-temperature,00675,build
+00676,avon,filton,FILTON,360064,180501,59.0,1957,2018,daily-weather daily-temperature,00674,test
+00677,avon,oldbury-on-severn,OLDBURY-ON-SEVERN,361073,194396,10.0,1984,2004,mean-wind,00677,build
+00687,gloucestershire,cheltenham,CHELTENHAM,394592,221831,65.0,1900,2001,daily-weather daily-temperature,00687,build
+00688,gloucestershire,cirencester,CIRENCESTER,400373,201140,133.0,1959,2025,daily-weather daily-temperature,00688,build
+00691,gloucestershire,westonbirt,WESTONBIRT,384792,189819,135.0,1983,2011,daily-weather daily-temperature,00691,build
+00692,gloucestershire,little-rissington,LITTLE RISSINGTON,421238,218091,210.0,1974,2025,mean-wind daily-weather daily-temperature,00692,test
+00694,greater-london,kensington-palace,KENSINGTON PALACE,525924,180121,25.0,1959,1978,daily-weather daily-temperature,00694,build
+00695,greater-london,hampstead,HAMPSTEAD,526258,186249,137.0,1910,2011,daily-weather daily-temperature,00694,build
+00697,greater-london,london-st-jamess-park,"LONDON, ST JAMES'S PARK",529813,180108,5.0,1912,2011,daily-weather daily-temperature,00694,build
+00707,greater-london,greenwich,GREENWICH,538703,177560,7.0,1948,1997,daily-weather daily-temperature,00707,build
+00708,greater-london,heathrow,HEATHROW,507528,176695,24.0,1949,2025,mean-wind daily-weather daily-temperature,00708,sealed
+00709,greater-london,northolt,NORTHOLT,509859,184533,33.0,1979,2025,mean-wind daily-weather daily-temperature,00709,test
+00710,greater-london,northwood,NORTHWOOD,509428,191644,85.0,1987,2015,daily-weather daily-temperature,00709,test
+00711,greater-london,hampton-w-wks,HAMPTON W WKS,512901,169357,12.0,1959,2016,daily-weather daily-temperature,00708,sealed
+00712,greater-london,wealdstone,WEALDSTONE,514389,189751,53.0,1959,1982,daily-weather,00709,test
+00714,greater-london,southgate,SOUTHGATE,529911,195244,67.0,1959,1987,daily-weather daily-temperature,00714,build
+00718,surrey,merrist-wood,MERRIST WOOD,496499,153668,51.0,1973,1997,daily-weather daily-temperature,00718,sealed
+00719,surrey,wisley,WISLEY,506319,157979,38.0,1994,2025,mean-wind daily-weather daily-temperature,00719,build
+00720,surrey,mickleham,MICKLEHAM,517249,152654,55.0,1954,2025,daily-weather daily-temperature,00720,test
+00721,greater-london,kew,KEW,517069,175681,5.0,1957,1981,mean-wind daily-temperature,00721,build
+00723,greater-london,kew-gardens,KEW GARDENS,518561,177274,6.0,1981,2025,mean-wind daily-weather daily-temperature,00721,build
+00725,west-sussex,gatwick,GATWICK,526477,140745,59.0,1958,1998,mean-wind daily-weather daily-temperature,00725,build
+00726,greater-london,kenley-airfield,KENLEY AIRFIELD,533102,157826,170.0,1991,2025,mean-wind daily-weather daily-temperature,00726,build
+00728,greater-london,waddon,WADDON,531411,163902,59.0,1959,1985,daily-weather daily-temperature,00726,build
+00730,kent,edenbridge,EDENBRIDGE,549248,147142,45.0,1973,2025,daily-weather daily-temperature,00730,test
+00731,greater-london,bromley,BROMLEY,540116,169141,65.0,1959,1980,daily-weather daily-temperature,00707,build
+00738,kent,hadlow-college,HADLOW COLLEGE,562802,149669,27.0,1966,1994,daily-weather daily-temperature,00738,build
+00742,kent,goudhurst,GOUDHURST,572422,133731,85.0,1959,2011,daily-weather daily-temperature,00742,test
+00743,kent,langdon-bay,LANGDON BAY,633976,142506,117.0,1985,2025,mean-wind daily-weather daily-temperature,00743,test
+00744,kent,east-malling,EAST MALLING,570800,157164,33.0,1978,2025,mean-wind daily-weather daily-temperature,00744,test
+00746,kent,ulcombe,ULCOMBE,584271,147500,47.0,1973,1996,daily-weather daily-temperature,00746,sealed
+00747,kent,charing,CHARING,594470,147876,91.0,1980,2002,daily-weather daily-temperature,00747,build
+00748,kent,gillingham-no-2,GILLINGHAM NO 2,578476,169226,3.0,1959,1980,daily-weather daily-temperature,00748,build
+00752,kent,sheerness,SHEERNESS,590775,175573,25.0,1989,2008,mean-wind,00752,test
+00757,kent,faversham,FAVERSHAM,600740,159253,46.0,1959,2025,daily-weather daily-temperature,00757,build
+00758,kent,dungeness,DUNGENESS,609017,116822,6.0,1957,1986,mean-wind daily-weather daily-temperature,00758,build
+00760,kent,wye,WYE,605910,146986,56.0,1959,2006,daily-weather daily-temperature,00760,build
+00762,kent,folkestone-fairway-avenue,"FOLKESTONE, FAIRWAY AVENUE",621391,136937,31.0,1972,2003,daily-weather daily-temperature,00762,test
+00763,kent,folkestone,FOLKESTONE,622704,135769,39.0,1908,1971,daily-weather daily-temperature,00762,test
+00765,kent,herne-bay-no-2,HERNE BAY NO 2,618364,166768,40.0,1985,2006,daily-temperature,00765,build
+00767,kent,elmstone-no-2,ELMSTONE NO 2,626306,160654,5.0,1972,1994,daily-weather daily-temperature,00767,test
+00770,kent,dover,DOVER,632013,140969,6.0,1918,1976,daily-weather daily-temperature,00743,test
+00772,kent,dover-rms,DOVER (RMS),632721,143897,123.0,1959,1979,daily-weather daily-temperature,00743,test
+00775,kent,manston,MANSTON,632340,166160,49.0,1961,2025,mean-wind daily-weather daily-temperature,00775,test
+00777,kent,margate-north-down,"MARGATE, NORTH DOWN",638082,170213,42.0,1988,2008,daily-weather daily-temperature,00775,test
+00778,kent,margate,MARGATE,636773,171377,16.0,1892,1988,daily-weather daily-temperature,00775,test
+00779,west-sussex,thorney-island,THORNEY ISLAND,476041,102270,4.0,1957,2025,mean-wind daily-weather daily-temperature,00779,build
+00782,west-sussex,bognor-regis,BOGNOR REGIS,493366,98881,7.0,1901,2025,daily-weather daily-temperature,00782,test
+00787,west-sussex,rustington,RUSTINGTON,504488,103430,3.0,1960,1995,daily-weather daily-temperature,00787,build
+00793,west-sussex,worthing,WORTHING,515974,103451,2.0,1971,1993,daily-weather daily-temperature,00793,test
+00795,west-sussex,shoreham-airport,SHOREHAM AIRPORT,520227,105439,2.0,1997,2025,mean-wind daily-weather daily-temperature,00793,test
+00797,east-sussex,brighton,BRIGHTON,531324,104038,10.0,1959,1981,daily-weather daily-temperature,00797,build
+00803,east-sussex,plumpton,PLUMPTON,535726,113608,76.0,1969,2001,mean-wind daily-weather daily-temperature,00803,test
+00807,east-sussex,east-hoathly,EAST HOATHLY,550902,114361,38.0,1963,1992,daily-weather daily-temperature,00807,build
+00808,east-sussex,eastbourne,EASTBOURNE,561118,97974,15.0,1887,2025,daily-weather daily-temperature,00808,test
+00811,east-sussex,herstmonceux-west-end,"HERSTMONCEUX, WEST END",563056,112725,52.0,1993,2025,mean-wind daily-weather daily-temperature,00811,build
+00812,east-sussex,bexhill,BEXHILL,573590,107167,4.0,1923,2012,daily-weather daily-temperature,00812,build
+00818,east-sussex,hastings,HASTINGS,580983,109423,45.0,1930,2025,daily-weather daily-temperature,00812,build
+00819,berkshire,lambourn,LAMBOURN,435473,181689,192.0,1973,1996,daily-weather daily-temperature,00819,build
+00820,oxfordshire,letcombe-regis,LETCOMBE REGIS,438005,186267,107.0,1960,1984,daily-weather daily-temperature,00819,build
+00822,oxfordshire,abingdon,ABINGDON,447933,199143,69.0,1957,1976,mean-wind,00606,test
+00825,oxfordshire,wallingford,WALLINGFORD,461528,189724,47.0,1960,2025,daily-weather daily-temperature,00613,build
+00830,berkshire,reading-university-whiteknights,"READING UNIVERSITY, WHITEKNIGHTS",473909,171869,66.0,1968,2025,daily-weather daily-temperature,00830,sealed
+00838,berkshire,bracknell-beaufort-park,"BRACKNELL, BEAUFORT PARK",484567,166361,74.0,1971,2003,daily-weather daily-temperature,00838,test
+00840,dorset,bournemouth,BOURNEMOUTH,408213,91937,40.0,1914,1978,daily-weather daily-temperature,00840,test
+00842,dorset,hurn,HURN,411659,97726,10.0,1957,2025,mean-wind daily-weather daily-temperature,00840,test
+00843,dorset,bournemouth-kings-park,"BOURNEMOUTH, KINGS PARK",412517,92724,27.0,1982,2025,daily-weather daily-temperature,00840,test
+00844,hampshire,ibsley,IBSLEY,416135,109415,27.0,1992,2018,daily-weather daily-temperature,00844,sealed
+00845,dorset,christchurch,CHRISTCHURCH,415407,93844,4.0,1959,2004,daily-weather daily-temperature,00840,test
+00846,hampshire,everton,EVERTON,430084,93685,16.0,1959,2003,daily-weather daily-temperature,00846,test
+00847,hampshire,middle-wallop,MIDDLE WALLOP,430173,139059,90.0,1973,2025,mean-wind daily-weather daily-temperature,00847,build
+00848,hampshire,southampton-mayflower-park,"SOUTHAMPTON, MAYFLOWER PARK",441587,111224,3.0,1970,1999,daily-weather daily-temperature,00848,test
+00849,hampshire,southampton-east-park,"SOUTHAMPTON, EAST PARK",441934,111894,20.0,1895,1969,daily-weather daily-temperature,00848,test
+00850,hampshire,southampton,SOUTHAMPTON,442007,111449,19.0,1974,2000,daily-weather daily-temperature,00848,test
+00852,hampshire,leckford,LECKFORD,439218,136228,117.0,1959,2012,daily-weather daily-temperature,00847,build
+00855,hampshire,otterbourne-w-wks,OTTERBOURNE W WKS,446751,123501,34.0,1979,2011,daily-weather daily-temperature,00855,build
+00856,hampshire,winchester,WINCHESTER,447469,129402,82.0,1959,1978,daily-weather daily-temperature,00855,build
+00858,hampshire,solent,SOLENT,455690,101235,9.0,1973,2015,mean-wind daily-weather daily-temperature,00858,test
+00859,hampshire,martyr-worthy,MARTYR WORTHY,451698,134002,85.0,1959,1998,daily-weather daily-temperature,00859,build
+00862,hampshire,odiham,ODIHAM,473746,149397,118.0,1991,2025,mean-wind daily-weather daily-temperature,00862,build
+00863,hampshire,hayling-island,HAYLING ISLAND,471578,98871,4.0,1959,2025,daily-weather daily-temperature,00779,build
+00865,hampshire,butser-windmill-hill,"BUTSER, WINDMILL HILL",472038,116561,92.0,1990,2009,daily-weather daily-temperature,00865,test
+00867,hampshire,long-sutton,LONG SUTTON,474835,146521,145.0,1959,2001,daily-weather daily-temperature,00862,build
+00868,hampshire,alice-holt-lodge,ALICE HOLT LODGE,480484,142713,115.0,1959,2016,daily-weather daily-temperature,00862,build
+00869,hampshire,south-farnborough,SOUTH FARNBOROUGH,485676,154143,65.0,1957,2022,mean-wind daily-weather daily-temperature,00869,test
+00876,isle-of-wight,wight-st-catherines-point,WIGHT: ST CATHERINES POINT,449875,75376,20.0,1997,2025,mean-wind daily-weather daily-temperature,00876,build
+00877,isle-of-wight,wight-ventnor-park,WIGHT: VENTNOR PARK,455803,77326,60.0,1959,2025,daily-weather daily-temperature,00876,build
+00878,isle-of-wight,wight-shanklin,WIGHT: SHANKLIN,458030,80797,55.0,1959,2025,daily-weather daily-temperature,00876,build
+00879,isle-of-wight,wight-sandown,WIGHT: SANDOWN,460391,84605,4.0,1959,1997,daily-weather daily-temperature,00879,test
+00880,isle-of-wight,wight-ryde,WIGHT: RYDE,459591,92826,4.0,1959,1998,daily-weather daily-temperature,00879,test
+00883,wiltshire,lacock,LACOCK,392102,170228,49.0,1959,2025,daily-weather daily-temperature,00883,build
+00886,wiltshire,lyneham,LYNEHAM,400652,178229,145.0,1976,2021,mean-wind daily-weather daily-temperature,00886,test
+00888,wiltshire,larkhill,LARKHILL,413651,144772,132.0,1957,2025,mean-wind daily-weather daily-temperature,00888,build
+00889,wiltshire,boscombe-down,BOSCOMBE DOWN,417229,140334,126.0,1957,2025,mean-wind daily-weather daily-temperature,00889,test
+00890,wiltshire,upavon,UPAVON,415716,154787,179.0,1957,1988,daily-weather daily-temperature,00890,sealed
+00891,wiltshire,marlborough,MARLBOROUGH,418525,168587,129.0,1889,1996,daily-weather daily-temperature,00891,build
+00892,wiltshire,porton,PORTON,421020,136567,111.0,1922,1980,daily-weather daily-temperature,00889,test
+00897,argyll-in-strathclyde-region,rhuvaal,RHUVAAL,142482,679127,20.0,1957,1981,daily-weather daily-temperature,00897,test
+00899,argyll-in-strathclyde-region,colonsay,COLONSAY,138305,695895,35.0,1949,1989,daily-weather daily-temperature,00899,test
+00900,argyll-in-strathclyde-region,aros,AROS,155330,745320,37.0,1967,1996,daily-weather daily-temperature,00900,test
+00904,argyll-in-strathclyde-region,craighouse,CRAIGHOUSE,152693,667149,4.0,1964,1986,daily-weather daily-temperature,00904,test
+00908,argyll-in-strathclyde-region,machrihanish,MACHRIHANISH,166258,622564,10.0,1965,2025,mean-wind daily-weather daily-temperature,00908,test
+00911,argyll-in-strathclyde-region,achaglachgach,ACHAGLACHGACH,181291,664271,12.0,1959,1978,daily-weather daily-temperature,00911,test
+00915,argyll-in-strathclyde-region,lochgilphead,LOCHGILPHEAD,186531,687647,6.0,1985,2021,daily-weather daily-temperature,00915,test
+00918,argyll-in-strathclyde-region,dunstaffnage,DUNSTAFFNAGE,188096,733956,3.0,1973,2025,mean-wind daily-weather daily-temperature,00918,test
+00925,argyll-in-strathclyde-region,benmore-forestry-school,"BENMORE, FORESTRY SCHOOL",213823,685264,14.0,1932,1965,daily-weather daily-temperature,00925,build
+00926,argyll-in-strathclyde-region,benmore-younger-botanic-garden,"BENMORE, YOUNGER BOTANIC GARDEN",214091,685698,12.0,1960,2025,daily-weather daily-temperature,00925,build
+00935,buteshire,arran-kildonan,ARRAN: KILDONAN,203504,620852,18.0,1965,1987,daily-weather daily-temperature,00935,sealed
+00937,buteshire,arran-brodick-castle,ARRAN: BRODICK CASTLE,201353,637668,15.0,1965,2024,daily-weather daily-temperature,00937,sealed
+00939,buteshire,bute-rothesay,BUTE: ROTHESAY,208238,664889,43.0,1959,2012,daily-weather daily-temperature,00939,test
+00940,buteshire,gt-cumbrae-millport,GT CUMBRAE: MILLPORT,217582,654456,5.0,1954,2011,daily-weather daily-temperature,00940,build
+00944,dunbartonshire,helensburgh-no-2,HELENSBURGH NO 2,230298,683690,96.0,1970,2002,daily-weather daily-temperature,00944,test
+00946,dunbartonshire,sloy,SLOY,232074,709806,12.0,1965,2006,daily-temperature,00946,test
+00948,dunbartonshire,blairlinnans,BLAIRLINNANS,240709,685075,132.0,1982,2001,mean-wind,00948,test
+00949,dunbartonshire,gartocharn-portnellan-farm,"GARTOCHARN, PORTNELLAN FARM",240214,686876,40.0,1993,2025,daily-weather daily-temperature,00948,test
+00950,stirling-in-central-region,arrochymore,ARROCHYMORE,241520,691841,30.0,1972,1991,daily-weather daily-temperature,00948,test
+00952,dunbartonshire,inchterf,INCHTERF,267805,675914,40.0,1973,1992,mean-wind,00952,test
+00954,stirling-in-central-region,mugdock-park,MUGDOCK PARK,254691,678007,165.0,1990,2024,daily-weather daily-temperature,00954,test
+00955,stirling-in-central-region,earls-hill,EARLS HILL,272482,688247,335.0,1961,1980,daily-weather daily-temperature daily-rain,00955,build
+00957,stirling-in-central-region,stirling-batterflats,"STIRLING, BATTERFLATS",278583,692525,38.0,1960,1982,daily-weather daily-temperature,00957,test
+00959,stirling-in-central-region,parkhead-stirling-university,"PARKHEAD, STIRLING UNIVERSITY",281626,696783,35.0,1971,2004,daily-weather daily-temperature,00957,test
+00960,stirling-in-central-region,falkirk-s-wks,"FALKIRK, S WKS",290198,681967,3.0,1967,2000,daily-weather daily-temperature,00960,test
+00963,stirling-in-central-region,grangemouth-refinery,GRANGEMOUTH REFINERY,294973,680846,2.0,1972,2025,daily-weather daily-temperature,00960,test
+00965,renfrewshire,greenock,GREENOCK,227418,675671,61.0,1959,1986,daily-weather daily-temperature,00944,test
+00966,renfrewshire,greenock-port,GREENOCK PORT,227484,677339,2.0,1972,2003,mean-wind,00944,test
+00967,renfrewshire,uplawmoor,UPLAWMOOR,243185,655239,128.0,1951,1996,daily-weather daily-temperature,00967,build
+00968,renfrewshire,paisley,PAISLEY,247888,663983,32.0,1914,2011,daily-weather daily-temperature,00968,build
+00970,renfrewshire,renfrew,RENFREW,250790,666333,8.0,1945,1966,daily-weather daily-temperature,00968,build
+00971,renfrewshire,abbotsinch,ABBOTSINCH,247982,666653,5.0,1966,1999,mean-wind daily-weather daily-temperature,00968,build
+00972,renfrewshire,pollok-country-park,POLLOK COUNTRY PARK,255075,661509,16.0,1991,2024,daily-weather daily-temperature,00968,build
+00973,lanarkshire,drumclog,DRUMCLOG,261516,639245,227.0,1983,2008,daily-weather daily-temperature,00973,test
+00977,lanarkshire,glasgow-springburn,"GLASGOW, SPRINGBURN",260820,668560,107.0,1959,1997,daily-weather daily-temperature,00977,build
+00978,lanarkshire,east-kilbride-no-2,EAST KILBRIDE NO 2,263788,653430,178.0,1971,2005,mean-wind daily-weather daily-temperature,00978,test
+00980,lanarkshire,motherwell-strathclyde-park,"MOTHERWELL, STRATHCLYDE PARK",273238,656596,22.0,1979,2025,daily-weather daily-temperature,00980,build
+00981,lanarkshire,coatbridge,COATBRIDGE,271397,664335,66.0,1959,1986,daily-weather daily-temperature,00980,build
+00982,lanarkshire,salsburgh,SALSBURGH,282744,664680,277.0,1980,2025,mean-wind daily-weather daily-temperature,00982,test
+00983,lanarkshire,leadhills,LEADHILLS,288684,614974,393.0,1953,2019,daily-weather daily-temperature daily-rain,00983,build
+00984,lanarkshire,lowther-hill,LOWTHER HILL,289021,610735,754.0,1974,1990,mean-wind daily-weather daily-temperature,00983,build
+00986,lanarkshire,crawfordjohn,CRAWFORDJOHN,287899,623901,274.0,1961,1982,daily-weather daily-temperature,00986,test
+00987,lanarkshire,drumalbin,DRUMALBIN,290790,638415,245.0,1991,2025,mean-wind daily-weather daily-temperature,00987,test
+00989,lanarkshire,lanark,LANARK,287517,643397,152.0,1964,1983,daily-weather daily-temperature,00987,test
+00991,lanarkshire,carnwath,CARNWATH,297403,646382,208.0,1959,2006,daily-weather daily-temperature,00991,build
+00992,lanarkshire,camps-resr,CAMPS RESR,299689,622614,295.0,1964,1999,daily-weather daily-temperature,00992,test
+00994,ayrshire,girvan,GIRVAN,218467,598034,8.0,1968,2012,daily-weather daily-temperature,00994,test
+00996,ayrshire,hunterston-no-3,HUNTERSTON NO 3,218335,651415,8.0,1969,1992,mean-wind daily-weather daily-temperature,00940,build
+00999,ayrshire,culzean-castle,CULZEAN CASTLE,223143,609878,42.0,1991,2017,daily-weather daily-temperature,00999,test
+01005,ayrshire,auchincruive,AUCHINCRUIVE,237986,623344,48.0,1973,1993,mean-wind daily-weather daily-temperature,01005,test
+01006,ayrshire,prestwick-no-2,PRESTWICK NO 2,236885,626059,16.0,1957,1993,mean-wind daily-weather daily-temperature,01005,test
+01007,ayrshire,prestwick-gannet,"PRESTWICK, GANNET",236879,627619,27.0,1996,2025,mean-wind daily-weather daily-temperature,01005,test
+01008,ayrshire,dalry,DALRY,229306,650525,33.0,1981,2005,daily-weather daily-temperature,01008,test
+01012,ayrshire,cumnock,CUMNOCK,256286,620034,99.0,1973,2004,daily-weather daily-temperature,01012,build
+01013,ayrshire,saughall,SAUGHALL,259849,636403,221.0,1988,2008,mean-wind daily-weather daily-temperature,00973,test
+01015,kirkcudbrightshire,dumfries-drungans,"DUMFRIES, DRUNGANS",295013,574516,16.0,1972,2004,mean-wind daily-temperature,01015,build
+01017,dumfriesshire,dumfries,DUMFRIES,298212,574664,49.0,1978,1998,mean-wind daily-weather daily-temperature,01015,build
+01018,dumfriesshire,auchen-castle,AUCHEN CASTLE,306075,604883,184.0,1971,1994,daily-weather daily-temperature,01018,build
+01020,dumfriesshire,chapel-cross,CHAPEL CROSS,322207,569284,92.0,1979,2003,mean-wind,01020,build
+01023,dumfriesshire,eskdalemuir,ESKDALEMUIR,323488,602654,236.0,1957,2025,mean-wind daily-weather daily-temperature,01023,build
+01024,kirkcudbrightshire,bargrennan,BARGRENNAN,236092,578855,110.0,1959,1997,daily-weather daily-temperature,01024,build
+01025,kirkcudbrightshire,palnure-no-2,PALNURE NO 2,245185,564606,15.0,1959,1985,daily-weather daily-temperature,01025,test
+01026,kirkcudbrightshire,clatteringshaws-no-2,CLATTERINGSHAWS NO 2,255425,577962,178.0,1965,2003,mean-wind daily-weather daily-temperature,01026,build
+01027,kirkcudbrightshire,glenlee,GLENLEE,260679,580468,55.0,1959,2013,daily-weather daily-temperature,01026,build
+01028,kirkcudbrightshire,dundeugh,DUNDEUGH,259826,587845,119.0,1959,1981,daily-weather daily-temperature,01028,build
+01033,kirkcudbrightshire,dundrennan,DUNDRENNAN,271026,547196,113.0,1991,2025,mean-wind daily-weather daily-temperature,01033,test
+01034,kirkcudbrightshire,glenlochar-barrage,GLENLOCHAR BARRAGE,273191,564616,47.0,1959,1997,daily-weather daily-temperature,01034,test
+01035,kirkcudbrightshire,threave,THREAVE,275134,560776,73.0,1961,2025,daily-weather daily-temperature,01034,test
+01039,wigtownshire,west-freugh,WEST FREUGH,211715,555527,11.0,1969,2025,mean-wind daily-weather daily-temperature,01039,build
+01040,wigtownshire,penwhirn,PENWHIRN,212677,569303,166.0,1959,1997,daily-weather daily-temperature,01040,test
+01041,wigtownshire,mull-of-galloway,MULL OF GALLOWAY,215704,530404,78.0,1957,1988,daily-weather daily-temperature,01041,build
+01042,wigtownshire,creebridge,CREEBRIDGE,241631,565622,18.0,1986,2005,daily-temperature,01025,test
+01051,cumbria,sellafield,SELLAFIELD,302690,503211,13.0,1970,1996,mean-wind daily-weather,01051,test
+01054,cumbria,eskmeals,ESKMEALS,308525,493073,8.0,1979,2001,mean-wind daily-weather daily-temperature,01054,build
+01055,cumbria,st-bees-head-no-2,ST BEES HEAD NO 2,295555,514834,125.0,1992,2025,mean-wind daily-weather daily-temperature,01055,test
+01060,cumbria,keswick,KESWICK,325377,524931,88.0,1992,2025,mean-wind daily-weather daily-temperature,01060,test
+01061,cumbria,aspatria,ASPATRIA,315430,542247,62.0,1979,2003,daily-weather daily-temperature,01061,build
+01066,cumbria,drumburgh,DRUMBURGH,325895,560205,7.0,1994,2019,daily-weather daily-temperature,01020,build
+01067,cumbria,blencathra,BLENCATHRA,330295,525521,250.0,1992,2011,daily-weather daily-temperature,01060,test
+01070,cumbria,carlisle,CARLISLE,338330,560351,28.0,1961,2008,mean-wind daily-weather daily-temperature,01070,build
+01073,cumbria,newton-rigg,NEWTON RIGG,349277,530833,169.0,1906,2011,daily-weather daily-temperature,01073,build
+01074,cumbria,warcop-range,WARCOP RANGE,373398,519721,227.0,1992,2025,mean-wind daily-weather daily-temperature,01074,build
+01076,cumbria,spadeadam-no-2,SPADEADAM NO 2,364703,572974,285.0,1993,2025,mean-wind daily-weather daily-temperature,01076,test
+01078,cumbria,walney-island,WALNEY ISLAND,317883,470636,15.0,1992,2025,mean-wind daily-weather daily-temperature,01078,test
+01080,cumbria,levens-hall,LEVENS HALL,349416,485094,7.0,1992,2011,daily-weather daily-temperature,01080,build
+01083,cumbria,shap,SHAP,355737,512069,263.0,1992,2025,mean-wind daily-weather daily-temperature,01083,test
+01084,cumbria,great-dun-fell,GREAT DUN FELL,371086,532198,847.0,1964,2004,mean-wind daily-weather daily-temperature daily-rain,01084,test
+01085,cumbria,great-dun-fell-no-2,GREAT DUN FELL NO 2,371021,532199,847.0,1994,2025,mean-wind daily-weather daily-temperature,01084,test
+01086,cumbria,moor-house,MOOR HOUSE,375796,532838,556.0,1970,1980,mean-wind daily-weather daily-temperature daily-rain,01084,test
+01087,cumbria,widdybank-fell,WIDDYBANK FELL,381778,529806,513.0,1994,1995,mean-wind daily-weather daily-temperature daily-rain,01087,test
+01090,lancashire,blackpool-squires-gate,"BLACKPOOL, SQUIRES GATE",331691,431574,10.0,1957,2025,mean-wind daily-weather daily-temperature,01090,build
+01093,merseyside,aigburth-rtc,AIGBURTH (RTC),338404,385192,12.0,1970,1993,mean-wind daily-weather daily-temperature,01093,build
+01095,merseyside,southport,SOUTHPORT,337082,420705,5.0,1959,1985,daily-temperature,01095,build
+01098,lancashire,fleetwood,FLEETWOOD,333315,448242,19.0,1970,1992,mean-wind,01098,test
+01100,cumbria,grizedale,GRIZEDALE,333714,494086,91.0,1960,2007,daily-weather daily-temperature,01100,build
+01101,merseyside,speke,SPEKE,343691,382011,22.0,1957,1977,mean-wind daily-temperature,01093,build
+01103,lancashire,lathom-park,LATHOM PARK,345993,408577,55.0,1965,1997,daily-weather daily-temperature,01103,sealed
+01104,lancashire,kirkham,KIRKHAM,341418,434558,24.0,1959,1980,daily-temperature,01104,build
+01105,lancashire,hazelrigg,HAZELRIGG,349313,457832,95.0,1976,2025,daily-weather daily-temperature,01105,test
+01111,lancashire,preston-moor-park,"PRESTON, MOOR PARK",353634,431082,33.0,1959,2016,daily-weather daily-temperature,01111,test
+01112,lancashire,myerscough,MYERSCOUGH,349644,440025,14.0,1987,2016,daily-weather daily-temperature,01111,test
+01113,lancashire,heysham,HEYSHAM,340679,459159,9.0,1978,2000,mean-wind,01105,test
+01115,lancashire,winter-hill,WINTER HILL,365971,414509,440.0,1995,2012,mean-wind,01115,test
+01117,greater-manchester,bolton,BOLTON,372369,411574,107.0,1916,1960,daily-weather daily-temperature,01117,build
+01118,lancashire,darwen,DARWEN,368730,421611,221.0,1921,1963,daily-temperature,01115,test
+01119,lancashire,stonyhurst,STONYHURST,369174,438853,115.0,1905,2011,daily-weather daily-temperature,01119,test
+01120,greater-manchester,manchester-weather-centre,MANCHESTER WEATHER CENTRE,383905,398503,69.0,1961,1986,mean-wind,01120,build
+01122,lancashire,helmshore,HELMSHORE,377375,420448,260.0,1959,1981,daily-temperature,01122,build
+01125,greater-manchester,rochdale,ROCHDALE,388254,412509,110.0,1947,2025,daily-weather daily-temperature,01125,build
+01127,merseyside,west-kirby-park,WEST KIRBY PARK,321585,386553,7.0,1959,1979,daily-weather daily-temperature,01127,test
+01128,merseyside,bidston,BIDSTON,328621,389780,60.0,1930,2001,daily-weather daily-temperature,01127,test
+01130,cheshire,ness-gardens,NESS GARDENS,330274,375513,38.0,1965,2011,daily-weather daily-temperature,01130,sealed
+01132,cheshire,nantwich-reaseheath-hall,"NANTWICH, REASEHEATH HALL",364866,354439,40.0,1988,2011,daily-weather daily-temperature,01132,test
+01134,cheshire,knutsford,KNUTSFORD,375572,378291,65.0,1960,2000,daily-weather daily-temperature,01134,build
+01135,greater-manchester,ringway,RINGWAY,381394,384383,69.0,1949,2004,mean-wind daily-weather daily-temperature,01134,build
+01136,cheshire,macclesfield,MACCLESFIELD,391026,374231,143.0,1925,2005,daily-weather daily-temperature,01136,build
+01137,clwyd,rhyl-no-2,RHYL NO 2,299435,374618,77.0,1992,2025,mean-wind daily-weather daily-temperature,01137,test
+01139,clwyd,rhyl,RHYL,300097,380725,9.0,1911,1982,daily-weather daily-temperature,01137,test
+01141,clwyd,prestatyn,PRESTATYN,306088,383719,4.0,1959,2025,daily-weather daily-temperature,01141,test
+01142,clwyd,moel-y-crio,MOEL-Y-CRIO,319373,369899,263.0,1985,2005,daily-weather daily-temperature,01142,sealed
+01143,clwyd,hawarden-bridge,HAWARDEN BRIDGE,331386,369377,5.0,1924,2004,daily-weather daily-temperature,01143,sealed
+01144,clwyd,hawarden-airport,HAWARDEN AIRPORT,334193,364664,11.0,1992,2025,mean-wind daily-weather daily-temperature,01143,sealed
+01145,gwynedd,valley,VALLEY,230913,375889,10.0,1957,2025,mean-wind daily-weather daily-temperature,01145,build
+01148,clwyd,betws-y-coed,BETWS-Y-COED,280241,357031,22.0,1976,2024,daily-weather daily-temperature,01148,test
+01149,clwyd,colwyn-bay,COLWYN BAY,285780,378487,36.0,1929,2025,daily-weather daily-temperature,01149,build
+01153,clwyd,ruthin,RUTHIN,313288,358433,82.0,1959,2009,daily-weather daily-temperature,01153,build
+01154,clwyd,loggerheads-colomendy-centre,"LOGGERHEADS, COLOMENDY CENTRE",320042,361987,225.0,1960,2004,daily-weather daily-temperature,01153,build
+01155,clwyd,llanarmon-dyffryn-ceiriog,LLANARMON DYFFRYN CEIRIOG,315584,332799,265.0,1986,2025,daily-weather daily-temperature,01155,test
+01156,clwyd,bwlchgwyn,BWLCHGWYN,323630,352026,386.0,1959,1983,daily-weather daily-temperature daily-rain,01156,sealed
+01160,gwynedd,botwnnog,BOTWNNOG,226233,331291,34.0,1960,1994,daily-weather daily-temperature,01160,build
+01161,gwynedd,aberdaron,ABERDARON,215266,324793,86.0,1993,2025,mean-wind daily-weather daily-temperature,01161,test
+01164,gwynedd,dinorwic-no-2,DINORWIC NO 2,259101,362727,333.0,1992,2025,daily-weather daily-temperature daily-rain,01164,test
+01165,gwynedd,pen-y-ffridd,PEN-Y-FFRIDD,256182,370272,86.0,1959,1997,daily-weather daily-temperature,01165,build
+01166,gwynedd,porthmadog,PORTHMADOG,254994,337467,7.0,1993,2025,daily-temperature,01166,test
+01167,gwynedd,snowdon-summit,SNOWDON SUMMIT,260932,354324,1040.0,1997,2000,mean-wind daily-weather daily-temperature daily-rain,01164,test
+01169,gwynedd,aber,ABER,265009,372797,18.0,1959,1982,daily-weather daily-temperature,01165,build
+01170,gwynedd,aber-no-2,ABER NO 2,265619,373114,15.0,1983,2002,daily-weather daily-temperature,01165,build
+01171,gwynedd,capel-curig-no-3,CAPEL CURIG NO 3,270122,356960,216.0,1993,2025,mean-wind daily-weather daily-temperature,01171,build
+01172,gwynedd,llandudno,LLANDUDNO,277729,381804,4.0,1880,1967,daily-weather daily-temperature,01149,build
+01173,gwynedd,arthog-fegla-fach-farm,"ARTHOG, FEGLA FACH FARM",263994,315277,7.0,1988,2022,daily-weather daily-temperature,01173,build
+01174,gwynedd,llyn-stwlan,LLYN STWLAN,266483,344148,505.0,1959,1964,daily-weather daily-temperature daily-rain,01174,sealed
+01176,gwynedd,trawsfynydd,TRAWSFYNYDD,269500,338945,193.0,1970,1998,mean-wind daily-weather daily-temperature,01174,sealed
+01179,gwynedd,nantmor,NANTMOR,260362,346214,49.0,1983,2002,daily-weather daily-temperature,01179,test
+01180,gwynedd,bala,BALA,293569,335683,163.0,1975,2025,mean-wind daily-weather daily-temperature,01180,build
+01182,clwyd,corwen,CORWEN,304818,339787,144.0,1959,1982,daily-weather daily-temperature,01182,test
+01183,clwyd,cynwyd,CYNWYD,305566,340218,227.0,1983,2003,daily-weather daily-temperature,01182,test
+01185,powys-north,machynlleth,MACHYNLLETH,275337,304288,76.0,1986,2020,daily-weather daily-temperature,01185,test
+01187,powys-north,moel-cynnedd,MOEL CYNNEDD,284292,287708,358.0,1994,1999,mean-wind daily-weather daily-temperature daily-rain,01187,build
+01188,powys-north,llanfair-caereinion,LLANFAIR CAEREINION,313281,305579,243.0,1977,2006,daily-weather daily-temperature,01188,build
+01189,powys-north,lake-vyrnwy,LAKE VYRNWY,301704,318818,303.0,1959,1985,daily-weather daily-temperature daily-rain,01189,test
+01190,powys-north,lake-vyrnwy-no-2,LAKE VYRNWY NO 2,301229,318717,360.0,1994,2025,mean-wind daily-weather daily-temperature daily-rain,01189,test
+01191,powys-north,llanwddyn-cwm-cownwy,"LLANWDDYN, CWM COWNWY",300874,317834,235.0,1988,2025,daily-weather daily-temperature,01189,test
+01198,dyfed,aberporth,ABERPORTH,224157,252196,133.0,1957,2025,mean-wind daily-weather daily-temperature,01198,build
+01204,dyfed,swyddffynnon,SWYDDFFYNNON,269363,265490,178.0,1959,2011,daily-weather daily-temperature,01204,build
+01205,dyfed,gogerddan,GOGERDDAN,262765,283478,31.0,1959,2021,daily-weather daily-temperature,01205,build
+01209,dyfed,trawsgoed,TRAWSGOED,267396,273556,63.0,1992,2025,mean-wind daily-weather daily-temperature,01204,build
+01211,dyfed,cwmystwyth,CWMYSTWYTH,277314,274968,301.0,1994,1999,mean-wind daily-weather daily-temperature daily-rain,01211,build
+01212,dyfed,skokholm-island,SKOKHOLM ISLAND,173788,205219,34.0,1964,2003,daily-weather daily-temperature,01212,build
+01214,dyfed,dale-fort,DALE FORT,182300,205178,33.0,1959,2025,daily-weather daily-temperature,01214,test
+01215,dyfed,milford-haven-conservancy-board,MILFORD HAVEN CONSERVANCY BOARD,189167,205554,44.0,1969,2025,mean-wind daily-weather daily-temperature,01214,test
+01216,dyfed,brawdy,BRAWDY,185078,224774,111.0,1969,1992,mean-wind,01216,sealed
+01217,dyfed,orielton,ORIELTON,195339,199063,60.0,1964,2020,daily-weather daily-temperature,01217,build
+01220,dyfed,haverfordwest,HAVERFORDWEST,195515,215315,41.0,1930,1965,daily-weather daily-temperature,01220,test
+01221,dyfed,scolton-country-park,SCOLTON COUNTRY PARK,198889,221973,75.0,1989,2011,daily-weather daily-temperature,01220,test
+01222,dyfed,tenby,TENBY,212903,200162,13.0,1915,2025,daily-weather daily-temperature,01222,test
+01223,dyfed,whitechurch,WHITECHURCH,216148,235673,129.0,1975,2010,daily-weather daily-temperature,01223,build
+01225,dyfed,st-clears-salem-road,"ST CLEARS, SALEM ROAD",228323,217872,40.0,1989,2013,daily-weather daily-temperature,01225,build
+01226,dyfed,pembrey-sands,PEMBREY SANDS,236573,204349,3.0,1993,2025,mean-wind daily-weather daily-temperature,01226,sealed
+01227,dyfed,saron,SARON,237449,237605,152.0,1988,2025,daily-weather daily-temperature,01227,build
+01229,dyfed,carmarthen,CARMARTHEN,241234,218337,15.0,1962,1984,daily-weather daily-temperature,01229,test
+01231,dyfed,llandeilo,LLANDEILO,259685,219901,80.0,1994,2013,daily-weather daily-temperature,01231,build
+01232,dyfed,esgairwen-uchaf,ESGAIRWEN-UCHAF,260879,245354,332.0,1969,1977,daily-weather daily-temperature daily-rain,01232,test
+01233,powys-south,bronydd-mawr,BRONYDD-MAWR,288176,230756,330.0,1994,2001,mean-wind daily-weather daily-temperature daily-rain,01233,test
+01235,dyfed,trecastle,TRECASTLE,283122,229203,312.0,1984,1988,daily-weather daily-temperature,01233,test
+01238,powys-south,llysdinam,LLYSDINAM,300897,258526,196.0,1988,2011,daily-weather daily-temperature,01238,test
+01239,powys-south,cefn-llech,CEFN-LLECH,295486,277331,317.0,1998,1998,mean-wind daily-weather daily-temperature daily-rain,01239,test
+01240,powys-south,cenarth,CENARTH,295688,277215,308.0,1976,1980,daily-weather daily-temperature daily-rain,01239,test
+01243,powys-south,velindre,VELINDRE,318655,237064,152.0,1982,2020,daily-weather daily-temperature,01243,build
+01245,powys-south,llangunllo-cefnsuran,"LLANGUNLLO, CEFNSURAN",322892,271039,310.0,1989,2025,daily-weather daily-temperature daily-rain,01245,test
+01247,mid-glamorgan,llwyn-on-resr,LLWYN-ON RESR,301125,211235,235.0,1959,1979,daily-weather daily-temperature,01247,build
+01248,powys-south,brecon-beacons-storey-arms,"BRECON BEACONS, STOREY ARMS",298275,220415,445.0,1987,1991,daily-weather daily-temperature daily-rain,01248,test
+01249,powys-south,libanus,LIBANUS,297703,226101,331.0,1995,2001,mean-wind daily-weather daily-temperature daily-rain,01248,test
+01252,gwent,llangenny,LLANGENNY,324068,218400,122.0,1973,1994,daily-weather daily-temperature,01252,test
+01255,west-glamorgan,mumbles-head,MUMBLES HEAD,262722,187098,44.0,1998,2024,mean-wind daily-weather daily-temperature,01255,test
+01256,west-glamorgan,penmaen,PENMAEN,253133,188925,87.0,1968,2009,daily-weather daily-temperature,01256,build
+01257,west-glamorgan,swansea-victoria-park,"SWANSEA, VICTORIA PARK",264248,192287,8.0,1909,2001,daily-weather daily-temperature,01255,test
+01258,west-glamorgan,port-talbot,PORT TALBOT,278526,186806,5.0,1959,1979,daily-weather daily-temperature,01258,build
+01259,west-glamorgan,neath,NEATH,271473,195771,62.0,1959,1995,daily-weather daily-temperature,01259,test
+01260,west-glamorgan,rhiwfawr,RHIWFAWR,273430,210299,310.0,1991,1996,daily-weather daily-temperature daily-rain,01260,build
+01261,mid-glamorgan,porthcawl,PORTHCAWL,282185,177150,6.0,1959,1998,daily-weather daily-temperature,01261,build
+01267,south-glamorgan,rhoose,RHOOSE,306603,167743,65.0,1957,1998,mean-wind daily-weather daily-temperature,01267,build
+01268,mid-glamorgan,cilfynydd,CILFYNYDD,309990,193825,194.0,1974,1996,mean-wind daily-weather daily-temperature,01268,build
+01269,mid-glamorgan,cwmbargoed,CWMBARGOED,308070,206208,372.0,1981,1993,daily-weather daily-temperature daily-rain,01269,build
+01270,south-glamorgan,flat-holm,FLAT HOLM,321939,165037,15.0,1994,2013,daily-weather daily-temperature,01270,test
+01271,south-glamorgan,cardiff-weather-centre,CARDIFF WEATHER CENTRE,318218,176108,52.0,1982,2006,daily-weather daily-temperature,01271,test
+01272,south-glamorgan,cardiff-bute-park,"CARDIFF, BUTE PARK",317542,177232,9.0,1977,2011,daily-weather daily-temperature,01271,test
+01273,south-glamorgan,cardiff,CARDIFF,319520,179314,62.0,1913,1976,daily-weather daily-temperature,01271,test
+01274,gwent,tredegar,TREDEGAR,314118,208548,313.0,1959,1974,daily-weather daily-temperature daily-rain,01269,build
+01275,gwent,tredegar-bryn-bach-park,"TREDEGAR, BRYN BACH PARK",312079,210364,380.0,1994,1995,mean-wind daily-weather daily-temperature daily-rain,01269,build
+01276,gwent,tredegar-bryn-bach-park-no-2,"TREDEGAR, BRYN BACH PARK NO 2",312629,210243,360.0,1995,1999,mean-wind daily-weather daily-temperature daily-rain,01269,build
+01279,gwent,usk,USK,336948,201981,19.0,1959,2010,daily-weather daily-temperature,01279,build
+01280,gwent,penhow,PENHOW,341170,190695,100.0,1994,2013,daily-weather daily-temperature,01280,test
+01282,gwent,crumbland-plantation,CRUMBLAND PLANTATION,347387,202417,245.0,1959,1982,daily-weather daily-temperature,01282,build
+01283,gwent,llanishen,LLANISHEN,348574,203628,180.0,1989,2009,daily-weather daily-temperature,01282,build
+01284,somerset,hawkridge,HAWKRIDGE,287675,132746,314.0,1959,1992,daily-weather daily-temperature daily-rain,01284,test
+01285,somerset,liscombe,LISCOMBE,287405,133197,348.0,1993,2025,mean-wind daily-weather daily-temperature daily-rain,01284,test
+01286,somerset,simonsbath,SIMONSBATH,278232,139413,381.0,1989,1992,daily-weather daily-temperature daily-rain,01286,test
+01287,somerset,exton,EXTON,296105,133793,335.0,1973,1987,daily-weather daily-temperature daily-rain,01287,build
+01290,somerset,nettlecombe-birds-hill,"NETTLECOMBE, BIRDS HILL",305677,136278,271.0,1971,2011,daily-weather daily-temperature,01290,sealed
+01291,somerset,nettlecombe,NETTLECOMBE,305634,137725,96.0,1968,2025,daily-weather daily-temperature,01290,sealed
+01293,somerset,cannington,CANNINGTON,325541,139845,25.0,1959,2005,daily-weather daily-temperature,01293,build
+01302,somerset,yeovilton,YEOVILTON,354982,123154,20.0,1964,2025,mean-wind daily-weather daily-temperature,01302,sealed
+01304,somerset,rodney-stoke,RODNEY STOKE,348866,150126,40.0,1964,2018,daily-weather daily-temperature,01304,build
+01305,avon,long-ashton,LONG ASHTON,353582,169767,51.0,1920,2001,daily-weather daily-temperature,00675,build
+01308,somerset,downside-abbey,DOWNSIDE ABBEY,365413,150766,183.0,1970,2000,daily-weather daily-temperature,01308,sealed
+01309,somerset,wincanton,WINCANTON,370380,128603,113.0,1962,1982,daily-weather daily-temperature,01309,sealed
+01311,avon,bath-beechen-cliff-school,"BATH, BEECHEN CLIFF SCHOOL",375107,163721,114.0,1959,2005,daily-weather daily-temperature,01311,sealed
+01312,avon,bath,BATH,375393,165277,20.0,1904,1963,daily-weather daily-temperature,01311,sealed
+01314,dorset,weymouth-wyke-regis,"WEYMOUTH, WYKE REGIS",366334,77361,33.0,1993,2015,daily-weather daily-temperature,01314,test
+01315,dorset,weymouth-westham,"WEYMOUTH, WESTHAM",366065,79587,21.0,1970,1993,daily-weather daily-temperature,01314,test
+01317,dorset,lower-kingcombe,LOWER KINGCOMBE,355406,99017,122.0,1990,2009,daily-weather daily-temperature,01317,build
+01319,dorset,isle-of-portland,ISLE OF PORTLAND,367770,69235,52.0,1969,2025,mean-wind daily-weather daily-temperature,01319,sealed
+01320,dorset,weymouth,WEYMOUTH,367619,79132,5.0,1948,1969,daily-weather daily-temperature,01314,test
+01322,dorset,winfrith,WINFRITH,382010,86958,26.0,1962,1993,daily-weather daily-temperature,01322,sealed
+01324,dorset,fontmell-magna,FONTMELL MAGNA,387101,116857,90.0,1988,2024,daily-weather daily-temperature,01324,test
+01326,dorset,swanage,SWANAGE,402997,79366,10.0,1931,2011,daily-weather daily-temperature,01326,test
+01328,dorset,poole-s-wks,POOLE S WKS,400520,93822,5.0,1963,2013,daily-weather daily-temperature,01328,sealed
+01332,devon,hartland-point,HARTLAND POINT,223071,127547,95.0,1957,1983,daily-weather daily-temperature,01332,test
+01336,devon,plymouth-mountbatten,"PLYMOUTH, MOUNTBATTEN",249215,52717,50.0,1949,2025,mean-wind daily-weather daily-temperature,01336,build
+01337,devon,plymouth-hoe,PLYMOUTH HOE,247818,53647,36.0,1959,1980,daily-weather daily-temperature,01336,build
+01343,devon,saunton-sands,SAUNTON SANDS,244579,137761,15.0,1989,2011,daily-weather daily-temperature,01343,test
+01344,devon,north-hessary-tor,NORTH HESSARY TOR,257765,74065,510.0,1997,2005,mean-wind daily-weather daily-temperature daily-rain,01344,test
+01345,devon,okehampton-east-okement-farm,"OKEHAMPTON, EAST OKEMENT FARM",260489,91127,408.0,1993,1995,mean-wind daily-weather daily-temperature daily-rain,01345,build
+01346,devon,chivenor,CHIVENOR,249594,134385,6.0,1957,2025,mean-wind daily-weather daily-temperature,01343,test
+01348,devon,ilfracombe,ILFRACOMBE,252012,147780,8.0,1930,1991,daily-weather daily-temperature,01348,build
+01350,devon,princetown-prison,"PRINCETOWN, PRISON",258331,74050,453.0,1998,1998,mean-wind daily-weather daily-temperature daily-rain,01344,test
+01351,devon,okehampton,OKEHAMPTON,258486,92850,372.0,1977,1989,daily-weather daily-temperature daily-rain,01345,build
+01352,devon,north-wyke,NORTH WYKE,265832,98330,177.0,1994,2025,mean-wind daily-weather daily-temperature,01352,test
+01353,devon,burrington-common-head,"BURRINGTON, COMMON HEAD",260470,116720,199.0,1977,1999,mean-wind,01353,build
+01362,devon,slapton,SLAPTON,282423,44977,32.0,1960,2025,daily-weather daily-temperature,01362,test
+01366,devon,bovey-tracey-yarner-wood-no-2,"BOVEY TRACEY, YARNER WOOD NO 2",278561,78327,198.0,1977,2008,daily-weather daily-temperature,01366,build
+01367,devon,berry-head,BERRY HEAD,294624,56511,58.0,1993,2025,mean-wind,01367,build
+01369,devon,torquay-abbey-park,"TORQUAY, ABBEY PARK",290725,63932,15.0,1930,2005,daily-weather daily-temperature,01367,build
+01371,devon,teignmouth,TEIGNMOUTH,294169,72760,3.0,1910,2025,daily-weather daily-temperature,01371,test
+01372,devon,starcross,STARCROSS,297189,82155,9.0,1959,1990,daily-weather daily-temperature,01372,sealed
+01376,devon,exmouth-salterton-road,"EXMOUTH, SALTERTON ROAD",301488,81294,59.0,1930,1990,daily-weather daily-temperature,01372,sealed
+01378,devon,exeter-airport,EXETER AIRPORT,300091,93334,27.0,1970,1991,mean-wind daily-weather daily-temperature,01378,test
+01379,devon,sidmouth,SIDMOUTH,312488,87438,10.0,1926,2017,daily-weather daily-temperature,01379,test
+01382,devon,hemyock,HEMYOCK,313829,112887,168.0,1978,2025,daily-weather daily-temperature,01382,build
+01383,devon,dunkeswell-aerodrome,DUNKESWELL AERODROME,312823,107454,252.0,1991,2025,mean-wind daily-weather daily-temperature,01382,build
+01385,isles-of-scilly,scilly-st-marys,SCILLY: ST MARYS,91299,12080,51.0,1957,1981,mean-wind daily-weather daily-temperature,01385,test
+01386,isles-of-scilly,scilly-st-marys-airport,SCILLY: ST MARYS AIRPORT,91712,10496,31.0,1991,2025,mean-wind daily-weather daily-temperature,01385,test
+01388,cornwall,gwennap-head,GWENNAP HEAD,136516,21701,66.0,1971,1992,mean-wind daily-weather daily-temperature,01388,test
+01389,cornwall,penzance-penlee-gardens,"PENZANCE, PENLEE GARDENS",146823,30226,19.0,1912,2003,daily-weather daily-temperature,01389,test
+01390,cornwall,gulval,GULVAL,148612,31701,15.0,1959,1982,daily-weather daily-temperature,01389,test
+01393,cornwall,culdrose,CULDROSE,167099,25515,76.0,1977,2025,mean-wind daily-weather daily-temperature,01393,test
+01395,cornwall,camborne,CAMBORNE,162686,40634,87.0,1978,2025,mean-wind daily-weather daily-temperature,01395,build
+01396,cornwall,rosewarne,ROSEWARNE,164284,41231,76.0,1959,1989,daily-weather daily-temperature,01395,build
+01397,cornwall,lizard,LIZARD,170026,11913,73.0,1964,1992,daily-weather daily-temperature,01397,build
+01399,cornwall,falmouth,FALMOUTH,180214,32530,51.0,1916,1995,daily-weather daily-temperature,01399,test
+01402,cornwall,newquay,NEWQUAY,181196,61442,53.0,1920,1982,daily-weather daily-temperature,01402,test
+01405,cornwall,st-mawgan,ST MAWGAN,187213,64202,103.0,1957,2008,mean-wind daily-weather daily-temperature,01402,test
+01412,cornwall,treknow,TREKNOW,205321,86547,100.0,1992,2025,daily-weather daily-temperature,01412,build
+01413,cornwall,fowey,FOWEY,212022,52127,75.0,1959,1991,daily-weather daily-temperature,01413,test
+01415,cornwall,cardinham-bodmin,"CARDINHAM, BODMIN",210965,70310,200.0,1991,2025,mean-wind daily-weather daily-temperature,01415,test
+01417,cornwall,bastreet,BASTREET,224377,76523,233.0,1974,2004,daily-weather daily-temperature,01417,test
+01418,cornwall,bude,BUDE,220795,106364,15.0,1913,2025,daily-weather daily-temperature,01418,test
+01420,cornwall,north-tamerton,NORTH TAMERTON,231722,97651,100.0,1994,2014,daily-weather daily-temperature,01420,test
+01650,northumberland,blindburn,BLINDBURN,382868,610927,307.0,1964,1995,daily-rain,01650,test
+01652,northumberland,uswayford,USWAYFORD,388705,614470,375.0,1952,1977,daily-rain,01652,build
+01728,northumberland,carter,CARTER,370546,605985,351.0,1967,2025,daily-rain,00285,build
+01732,northumberland,upper-coomsdon,UPPER COOMSDON,370527,603202,393.0,1967,1998,daily-rain,00285,build
+01739,northumberland,upper-chattlehope-burn-no-3,UPPER CHATTLEHOPE BURN NO 3,371409,602195,381.0,1977,1998,daily-rain,00285,build
+01742,northumberland,chattlehope-no-2,CHATTLEHOPE NO 2,373503,602071,366.0,1967,1998,daily-rain,00285,build
+01772,cumbria,garrigill,GARRIGILL,373196,540197,555.0,1970,1970,daily-rain,01772,build
+01773,cumbria,hartside,HARTSIDE,366840,542243,503.0,1969,2025,daily-rain,01773,build
+01775,cumbria,alston,ALSTON,372012,546325,314.0,1959,1970,daily-rain,01775,test
+01778,cumbria,nenthead-fairhill,"NENTHEAD, FAIRHILL",378490,543619,503.0,1970,1977,daily-rain,01772,build
+01779,cumbria,nenthead,NENTHEAD,377720,543845,439.0,1961,1967,daily-rain,01772,build
+01780,cumbria,alston-no-2,ALSTON NO 2,371825,547328,320.0,1973,1984,daily-rain,01775,test
+01787,northumberland,wolf-hills,WOLF HILLS,372795,558784,311.0,1968,1980,daily-rain,01787,build
+01792,northumberland,carrshield,CARRSHIELD,379611,549734,355.0,1992,2025,daily-rain,01775,test
+01793,northumberland,high-greenleycleugh,HIGH GREENLEYCLEUGH,378912,551295,366.0,1970,1974,daily-rain,01775,test
+01796,northumberland,allenheads,ALLENHEADS,386020,545258,411.0,1961,1984,daily-rain,00295,test
+01798,northumberland,allenheads-allen-lodge,"ALLENHEADS, ALLEN LODGE",385828,545593,412.0,1991,2025,daily-rain,00295,test
+01805,northumberland,ladle-wells,LADLE WELLS,387518,552487,381.0,1961,1998,daily-rain,00295,test
+01822,northumberland,quickcleugh,QUICKCLEUGH,388919,547921,421.0,1961,2014,daily-rain,00295,test
+01826,durham,crosshill,CROSSHILL,394124,548356,354.0,1961,1967,daily-rain,00319,build
+01827,durham,boltshope,BOLTSHOPE,394828,546797,381.0,1961,1991,daily-rain,00319,build
+01828,durham,presser-villa,PRESSER VILLA,395986,547797,397.0,1961,2025,daily-rain,00319,build
+01830,northumberland,birkside-northumberland,BIRKSIDE (NORTHUMBERLAND),394961,550692,332.0,1961,2025,daily-rain,00319,build
+01831,northumberland,pennypie,PENNYPIE,395092,552249,387.0,1961,1962,daily-rain,00319,build
+01832,northumberland,pennypie-house,PENNYPIE HOUSE,395027,551582,335.0,1962,1967,daily-rain,00319,build
+01839,durham,belmount,BELMOUNT,397271,547574,384.0,1961,1961,daily-rain,00319,build
+01841,durham,feldon-burn,FELDON BURN,399969,546126,375.0,1961,2025,daily-rain,01841,test
+01845,durham,hisehope-resr,HISEHOPE RESR,402412,546127,349.0,1950,1977,daily-rain,01841,test
+01846,durham,smiddy-shaw-resr,SMIDDY SHAW RESR,404018,546239,332.0,1961,2015,daily-rain,01841,test
+01884,durham,burnhope-resr,BURNHOPE RESR,384971,539252,354.0,1923,2025,daily-rain,00318,test
+01886,durham,ireshopeburn,IRESHOPEBURN,386125,537913,434.0,1975,1995,daily-rain,00318,test
+01890,durham,rookhope-nurseries,ROOKHOPE NURSERIES,393280,543016,332.0,1977,2025,daily-rain,00318,test
+01891,durham,rookhope,ROOKHOPE,393794,542458,334.0,1961,1976,daily-rain,00318,test
+01896,durham,pawlaw-pike,PAWLAW PIKE,399131,532105,497.0,1969,2025,daily-rain,01896,build
+01897,durham,waskerley-no-3-park-head,"WASKERLEY NO 3, PARK HEAD",400420,543344,436.0,1961,2025,daily-rain,01841,test
+01898,durham,waskerley-resr,WASKERLEY RESR,402284,544458,359.0,1895,2025,daily-rain,01841,test
+01899,durham,waskerley-no-1-meeting-slack,"WASKERLEY, NO 1, MEETING SLACK",402605,545125,401.0,1961,2025,daily-rain,01841,test
+01912,durham,woolly-hill,WOOLLY HILL,404424,524874,358.0,1968,1987,daily-rain,01912,sealed
+01965,durham,cow-green-resr-no-2,COW GREEN RESR NO 2,380880,530922,501.0,1970,1970,daily-rain,01087,test
+01967,durham,cow-green-resr-no-1,COW GREEN RESR NO 1,381646,529027,494.0,1969,2025,daily-rain,01087,test
+01968,durham,greenhills-farm,GREENHILLS FARM,383851,532023,444.0,1964,2025,daily-rain,01087,test
+01969,durham,peghorn-lodge,PEGHORN LODGE,383074,531247,437.0,1962,1964,daily-rain,01087,test
+01975,durham,lunehead-farm,LUNEHEAD FARM,385620,520667,389.0,1976,1991,daily-rain,01975,test
+01976,durham,grains-o-beck,GRAINS O BECK,386524,520664,383.0,1993,1994,daily-rain,01975,test
+01978,durham,fishlake,FISHLAKE,385109,522783,458.0,1961,1976,daily-rain,01975,test
+01981,durham,selset-resr,SELSET RESR,391891,521764,329.0,1961,2025,daily-rain,01975,test
+01985,durham,eggleston,EGGLESTON,401132,522870,308.0,1956,1965,daily-rain,01912,sealed
+01988,durham,balderhead-embankment,BALDERHEAD EMBANKMENT,392920,518758,343.0,1966,2025,daily-rain,01975,test
+01989,durham,blackton-resr,BLACKTON RESR,392984,518201,337.0,1965,1966,daily-rain,01975,test
+01999,durham,old-spital-farm,OLD SPITAL FARM,390967,512196,418.0,1963,2025,daily-rain,01999,build
+02000,durham,spittal-lodge,SPITTAL LODGE,392716,512304,393.0,1966,1979,daily-rain,01999,build
+02001,durham,tan-hill,TAN HILL,390178,506634,539.0,1968,2025,daily-rain,01999,build
+02002,durham,bar-gap-farm,BAR GAP FARM,396017,510742,374.0,1961,1996,daily-rain,02002,build
+02003,durham,bowes-old-moss,"BOWES, OLD MOSS",398221,513968,335.0,1977,1979,daily-rain,02002,build
+02005,durham,bowes,BOWES,398609,513856,331.0,1962,1967,daily-rain,02002,build
+02008,durham,arkengarthdale-stang-forest,"ARKENGARTHDALE, STANG FOREST",402431,508961,325.0,1974,1991,daily-rain,02002,build
+02194,north-yorkshire,shaws-youth-hostel,SHAWS YOUTH HOSTEL,379621,494652,381.0,1967,1968,daily-rain,02194,test
+02195,north-yorkshire,moorland-cottage,MOORLAND COTTAGE,380716,492311,343.0,1936,2016,daily-rain,02194,test
+02196,north-yorkshire,top-widdale,TOP WIDDALE,379640,484192,434.0,1967,2025,daily-rain,02196,build
+02198,north-yorkshire,top-snaizeholme,TOP SNAIZEHOLME,383090,483511,577.0,1977,2025,daily-rain,02196,build
+02201,north-yorkshire,snaizeholme-mirk-pot,"SNAIZEHOLME, MIRK POT",382778,487073,314.0,1969,1969,daily-rain,02196,build
+02202,north-yorkshire,mirk-pot-farm,MIRK POT FARM,382777,486961,312.0,1968,1978,daily-rain,02196,build
+02208,north-yorkshire,stalling-busk-raydale-cottage,"STALLING BUSK, RAYDALE COTTAGE",391631,485935,320.0,1970,2019,daily-rain,00339,test
+02241,north-yorkshire,hambleton-hill,HAMBLETON HILL,416034,473048,337.0,1973,2025,daily-rain,02241,build
+02243,north-yorkshire,stone-and-ears-wham,STONE AND EARS WHAM,416810,475053,341.0,1973,1976,daily-rain,02241,build
+02256,north-yorkshire,keld,KELD,389257,501073,331.0,1961,2025,daily-rain,02256,test
+02262,north-yorkshire,whaw,WHAW,398606,504955,398.0,1971,1976,daily-rain,02002,build
+02320,north-yorkshire,west-houses,WEST HOUSES,404274,476582,355.0,1961,1975,daily-rain,02320,test
+02322,north-yorkshire,scar-house-resr,SCAR HOUSE RESR,406559,476585,335.0,1961,2025,daily-rain,02320,test
+02333,north-yorkshire,backstean-gill,BACKSTEAN GILL,405781,472356,374.0,1961,2025,daily-rain,02320,test
+02336,north-yorkshire,busker-beck,BUSKER BECK,406823,474138,343.0,1961,1975,daily-rain,02320,test
+02376,north-yorkshire,beckermonds,BECKERMONDS,387382,480381,315.0,1980,2025,daily-rain,02196,build
+02377,north-yorkshire,low-greenfield,LOW GREENFIELD,384773,480167,371.0,1972,1980,daily-rain,02196,build
+02382,north-yorkshire,fountains-fell,FOUNTAINS FELL,386964,470925,657.0,1963,2020,daily-rain,00509,build
+02396,north-yorkshire,jack-hole,JACK HOLE,408863,465685,402.0,1966,2009,daily-rain,02396,test
+02399,north-yorkshire,upper-barden-resr-no-2,UPPER BARDEN RESR NO 2,401605,457777,325.0,1979,2025,daily-rain,02399,build
+02413,north-yorkshire,high-house,HIGH HOUSE,413717,461135,326.0,1963,1977,daily-rain,02396,test
+02447,north-yorkshire,cold-moor,COLD MOOR,455071,502058,323.0,1973,2025,daily-rain,00347,build
+02462,north-yorkshire,farndale-no-13,FARNDALE NO 13,467377,499551,322.0,1961,2025,daily-rain,02462,build
+02503,north-yorkshire,malham-lee-gate-house,"MALHAM, LEE GATE HOUSE",392704,464347,378.0,1961,1986,daily-rain,00509,build
+02515,north-yorkshire,bank-newton-no-2,BANK NEWTON NO 2,391309,453335,128.0,2006,2025,daily-weather daily-temperature,02515,test
+02529,lancashire,watersheddles-resr,WATERSHEDDLES RESR,396939,437973,341.0,1961,2025,daily-rain,02529,test
+02530,west-yorkshire,oldfield-filters,OLDFIELD FILTERS,400295,437861,307.0,1961,1977,daily-rain,02529,test
+02532,west-yorkshire,harbour-lodge,HARBOUR LODGE,399571,435302,355.0,1961,1976,daily-rain,02529,test
+02547,west-yorkshire,thornton-moor-filters,THORNTON MOOR FILTERS,405104,433413,363.0,1961,1977,daily-rain,02547,test
+02548,west-yorkshire,thornton-moor-resr,THORNTON MOOR RESR,405104,433413,373.0,1991,2025,daily-rain,02547,test
+02550,west-yorkshire,stubden-resr,STUBDEN RESR,405697,433191,326.0,1961,1975,daily-rain,02547,test
+02558,west-yorkshire,thornton-cemetery,THORNTON CEMETERY,408793,432973,306.0,1961,1983,daily-rain,00513,test
+02597,west-yorkshire,warland-resr,WARLAND RESR,395409,421508,379.0,1961,1981,daily-rain,02597,build
+02598,west-yorkshire,ramsden-clough-resr,RAMSDEN CLOUGH RESR,391446,421402,303.0,1961,2025,daily-rain,02598,test
+02599,west-yorkshire,ramsden-hill,RAMSDEN HILL,391710,420846,404.0,1973,1983,daily-rain,02598,test
+02601,west-yorkshire,reaps-moss,REAPS MOSS,389667,422852,378.0,1973,1973,daily-rain,02598,test
+02606,west-yorkshire,walshaw-dean-no-5,WALSHAW DEAN NO 5,395817,434747,434.0,1973,1973,daily-rain,02606,build
+02607,west-yorkshire,walshaw-dean-no-3,WALSHAW DEAN NO 3,396212,434413,317.0,1973,1973,daily-rain,02606,build
+02608,west-yorkshire,walshaw-dean-lodge,WALSHAW DEAN LODGE,396343,433523,317.0,1961,2025,daily-rain,02606,build
+02612,west-yorkshire,widdop-resr-no-2,WIDDOP RESR NO 2,393115,433082,325.0,1961,1977,daily-rain,02606,build
+02613,west-yorkshire,widdop-resr-no-5,WIDDOP RESR NO 5,394171,434749,390.0,1973,1973,daily-rain,02606,build
+02614,west-yorkshire,gorple-resr-no-3,GORPLE RESR NO 3,391794,431081,354.0,1973,1973,daily-rain,02606,build
+02615,west-yorkshire,gorple-res-no-2,GORPLE RES NO 2,392979,430078,389.0,1973,1973,daily-rain,02606,build
+02616,west-yorkshire,gorple-resr,GORPLE RESR,394562,431300,308.0,1961,2025,daily-rain,02606,build
+02618,west-yorkshire,coppy,COPPY,395682,430520,346.0,1973,1973,daily-rain,02606,build
+02620,west-yorkshire,whiteholme,WHITEHOLME,397521,420283,377.0,1961,1982,daily-rain,02597,build
+02621,west-yorkshire,byron-edge,BYRON EDGE,397323,419170,382.0,1961,1982,daily-rain,02597,build
+02622,west-yorkshire,turvin-no-1,TURVIN NO 1,398380,419726,366.0,1963,1977,daily-rain,02597,build
+02623,west-yorkshire,turvin-no-2,TURVIN NO 2,399767,421394,304.0,1973,1985,daily-rain,02597,build
+02624,west-yorkshire,warland-drain,WARLAND DRAIN,397126,421729,381.0,1961,1964,daily-rain,02597,build
+02627,west-yorkshire,warley-moor,WARLEY MOOR,403195,431186,404.0,1973,1973,daily-rain,02547,test
+02628,west-yorkshire,midgley-moor,MIDGLEY MOOR,401613,430629,411.0,1973,1973,daily-rain,02547,test
+02629,west-yorkshire,castle-carr,CASTLE CARR,402603,429739,323.0,1961,1973,daily-rain,02547,test
+02630,west-yorkshire,rishworth-drain,RISHWORTH DRAIN,398115,417612,387.0,1961,2025,daily-rain,02597,build
+02631,west-yorkshire,soyland-moor,SOYLAND MOOR,398181,417946,371.0,1973,1977,daily-rain,02597,build
+02634,west-yorkshire,manshead,MANSHEAD,400428,419837,373.0,1973,1977,daily-rain,02597,build
+02635,west-yorkshire,greystones,GREYSTONES,400230,417945,363.0,1965,1977,daily-rain,02597,build
+02639,west-yorkshire,linsgreave,LINSGREAVE,398576,414274,385.0,1973,1984,daily-rain,02639,build
+02640,west-yorkshire,waystone-drain,WAYSTONE DRAIN,399833,414830,366.0,1973,1977,daily-rain,02639,build
+02641,west-yorkshire,green-withens-resr,GREEN WITHENS RESR,398974,416610,367.0,1961,1977,daily-rain,02597,build
+02642,west-yorkshire,great-wolden-edge-no-1,GREAT WOLDEN EDGE NO 1,399635,415609,346.0,1961,2010,daily-rain,02639,build
+02644,west-yorkshire,long-clough,LONG CLOUGH,401684,415609,308.0,1973,1976,daily-rain,00515,sealed
+02645,west-yorkshire,lodge-hole,LODGE HOLE,402280,414497,442.0,1972,2025,daily-rain,00515,sealed
+02646,west-yorkshire,pike-end,PIKE END,401684,416833,373.0,1973,1977,daily-rain,00515,sealed
+02647,west-yorkshire,rishworth-lodge-no-2,RISHWORTH LODGE NO 2,402213,416500,312.0,1970,1977,daily-rain,00515,sealed
+02648,west-yorkshire,upper-moss,UPPER MOSS,402676,415832,305.0,1973,1977,daily-rain,00515,sealed
+02651,west-yorkshire,ringstone-resr,RINGSTONE RESR,405054,417837,310.0,1961,2025,daily-rain,00515,sealed
+02654,west-yorkshire,ovenden-moor,OVENDEN MOOR,404908,431633,419.0,1973,1973,daily-rain,02547,test
+02655,west-yorkshire,halifax-ogden-resr-no-3,"HALIFAX, OGDEN RESR NO 3",406622,430745,302.0,1978,1988,daily-rain,02547,test
+02656,west-yorkshire,halifax-ogden-resr-no-2,"HALIFAX, OGDEN RESR NO 2",406227,430633,302.0,1961,1978,daily-rain,02547,test
+02664,west-yorkshire,deanhead-resr,DEANHEAD RESR,403933,415054,307.0,1963,1984,daily-rain,00515,sealed
+02666,west-yorkshire,redbrook-resr,REDBROOK RESR,402613,409602,360.0,1961,2000,daily-rain,02666,build
+02668,west-yorkshire,wessenden-head-no-2,WESSENDEN HEAD NO 2,407317,407604,415.0,1990,2025,daily-rain,02666,build
+02669,west-yorkshire,wessenden-head,WESSENDEN HEAD,406919,407826,366.0,1973,1991,daily-rain,02666,build
+02670,west-yorkshire,holly-bank-moss,HOLLY BANK MOSS,406389,408159,325.0,1973,1977,daily-rain,02666,build
+02672,west-yorkshire,butterly-moss,BUTTERLY MOSS,404732,409603,338.0,1973,1977,daily-rain,02666,build
+02673,west-yorkshire,bobus-no-2,BOBUS NO 2,403275,409936,360.0,1981,2007,daily-rain,02666,build
+02674,west-yorkshire,bobus,BOBUS,403474,409714,366.0,1973,1981,daily-rain,02666,build
+02675,west-yorkshire,deerhill,DEERHILL,406980,411275,350.0,1963,1977,daily-rain,02666,build
+02681,west-yorkshire,great-heys,GREAT HEYS,410371,404161,366.0,1961,1977,daily-rain,00506,build
+02683,west-yorkshire,yateholme,YATEHOLME,411100,404274,308.0,1961,1984,daily-rain,00506,build
+02684,west-yorkshire,hey-springs,HEY SPRINGS,411696,404609,335.0,1961,1977,daily-rain,00506,build
+02692,west-yorkshire,snape-resr,SNAPE RESR,411487,408725,328.0,1961,1967,daily-rain,00506,build
+02697,west-yorkshire,harden-moss,HARDEN MOSS,409832,408610,369.0,1973,1976,daily-rain,00506,build
+02734,south-yorkshire,dunford-bridge-resr,DUNFORD BRIDGE RESR,415083,402282,329.0,1961,1975,daily-rain,02734,build
+02736,south-yorkshire,harden,HARDEN,415013,403617,367.0,1961,1984,daily-rain,02734,build
+02738,south-yorkshire,winscar-resr,WINSCAR RESR,415546,402728,330.0,1985,2025,daily-rain,02734,build
+02741,south-yorkshire,woodland-clough-no-11,WOODLAND CLOUGH NO 11,415355,400169,448.0,1961,2018,daily-rain,02734,build
+02742,south-yorkshire,dunford-bridge-stoney-gate,"DUNFORD BRIDGE, STONEY GATE",415681,402061,332.0,1961,1977,daily-rain,02734,build
+02743,south-yorkshire,long-grain,LONG GRAIN,416609,401953,343.0,1973,1975,daily-rain,02734,build
+02745,south-yorkshire,town-brook-intake,TOWN BROOK INTAKE,417730,403737,315.0,1973,1975,daily-rain,02734,build
+02748,south-yorkshire,broadstone-resr,BROADSTONE RESR,419510,406192,314.0,1961,1970,daily-rain,00521,test
+02762,south-yorkshire,swinden-lodge-no-1,SWINDEN LODGE NO 1,418868,400849,315.0,1961,1985,daily-rain,02762,test
+02771,south-yorkshire,barnside,BARNSIDE,422926,398419,305.0,1961,1966,daily-rain,02762,test
+02789,south-yorkshire,broadcar,BROADCAR,422300,390406,306.0,1979,1984,daily-rain,00527,build
+02803,south-yorkshire,black-clough,BLACK CLOUGH,423511,387519,358.0,1961,2025,daily-rain,00527,build
+02807,south-yorkshire,redmires-filters-no-2,REDMIRES FILTERS NO 2,426648,385644,305.0,1972,2025,daily-rain,00545,sealed
+02808,south-yorkshire,redmires-resr,REDMIRES RESR,426181,385753,338.0,1961,1972,daily-rain,00545,sealed
+02809,south-yorkshire,redmires-resr-no-3,REDMIRES RESR NO 3,426714,385645,338.0,1961,1971,daily-rain,00545,sealed
+03132,derbyshire,wallnook,WALLNOOK,403369,369218,482.0,1973,1975,daily-rain,00539,build
+03134,staffordshire,colshaw,COLSHAW,404171,367883,431.0,1973,1975,daily-rain,00539,build
+03135,derbyshire,brand-top,BRAND TOP,404304,368662,424.0,1973,1975,daily-rain,00539,build
+03136,derbyshire,booth,BOOTH,405574,367996,373.0,1973,1975,daily-rain,00539,build
+03137,staffordshire,willshaw,WILLSHAW,405108,366438,405.0,1973,1975,daily-rain,00539,build
+03138,staffordshire,moorside-no-2,MOORSIDE NO 2,405308,366994,332.0,1973,1975,daily-rain,00539,build
+03143,staffordshire,earl-sterndale,EARL STERNDALE,408915,367222,320.0,1973,1975,daily-rain,03143,build
+03144,derbyshire,pilsbury-lodge-farm,PILSBURY LODGE FARM,412597,363893,351.0,1973,1977,daily-rain,03143,build
+03145,derbyshire,biggin-school,BIGGIN SCHOOL,415620,359340,302.0,1961,1977,daily-rain,03145,build
+03148,derbyshire,barrowmoor-lower-house,"BARROWMOOR, LOWER HOUSE",406514,364437,320.0,1969,1974,daily-rain,03143,build
+03149,derbyshire,longnor-top-farm,"LONGNOR, TOP FARM",410593,363554,331.0,1971,1984,daily-rain,03143,build
+03150,staffordshire,oxbatch-noon-sun-farm,"OXBATCH, NOON SUN FARM",404778,361988,427.0,1975,1975,daily-rain,00630,test
+03154,staffordshire,averhillside-farm,AVERHILLSIDE FARM,406520,359876,369.0,1973,1975,daily-rain,00630,test
+03155,staffordshire,wettonmill-farm,WETTONMILL FARM,409471,356098,360.0,1976,1983,daily-rain,00628,sealed
+03156,staffordshire,butterton-malbon-house-farm,"BUTTERTON, MALBON HOUSE FARM",406190,356427,360.0,1973,1982,daily-rain,00628,sealed
+03253,derbyshire,featherbed-top,FEATHERBED TOP,408934,392810,507.0,1961,2025,daily-rain,03253,build
+03255,derbyshire,snake-inn,SNAKE INN,411198,390478,314.0,1961,1968,daily-rain,03255,sealed
+03257,derbyshire,wood-cottage,WOOD COTTAGE,412863,389592,310.0,1972,2010,daily-rain,03255,sealed
+03259,derbyshire,blackden-view-farm,BLACKDEN VIEW FARM,413328,389705,316.0,1970,1972,daily-rain,03255,sealed
+03274,derbyshire,upper-booth-grain-clough,"UPPER BOOTH, GRAIN CLOUGH",409613,385357,304.0,1961,2000,daily-rain,03255,sealed
+03287,derbyshire,great-hucklow-school,GREAT HUCKLOW SCHOOL,417826,378038,323.0,1971,1990,daily-rain,03287,build
+03288,derbyshire,great-hucklow,GREAT HUCKLOW,418025,378261,396.0,1968,1972,daily-rain,03287,build
+03300,south-yorkshire,upper-burbage-no-2,UPPER BURBAGE NO 2,426530,382862,411.0,1961,2025,daily-rain,00545,sealed
+03302,south-yorkshire,parsons-house,PARSONS HOUSE,427073,380974,398.0,1961,1976,daily-rain,00545,sealed
+03303,south-yorkshire,parsons-house-no-2,PARSONS HOUSE NO 2,427341,380753,379.0,1978,2025,daily-rain,00545,sealed
+03319,derbyshire,portobello-bar,PORTOBELLO BAR,403167,371220,466.0,1963,1964,daily-rain,00539,build
+03320,derbyshire,burbage-edge,BURBAGE EDGE,403500,372778,405.0,1963,1964,daily-rain,00539,build
+03324,derbyshire,stanley-moor,STANLEY MOOR,405303,371444,351.0,1902,1970,daily-rain,00539,build
+03325,derbyshire,ladmanlow,LADMANLOW,404368,371666,389.0,1993,2006,daily-rain,00539,build
+03326,derbyshire,stanley-moor-no-2,STANLEY MOOR NO 2,405103,371444,351.0,1973,1993,daily-rain,00539,build
+03327,derbyshire,leap-edge,LEAP EDGE,404304,369552,453.0,1973,1975,daily-rain,00539,build
+03331,derbyshire,peak-dale,PEAK DALE,408431,376344,350.0,1992,2002,daily-rain,03331,build
+03332,derbyshire,priestcliffe-ditch,PRIESTCLIFFE DITCH,412977,371904,328.0,1973,1974,daily-rain,03287,build
+03335,derbyshire,peak-forest-conies-farm,"PEAK FOREST, CONIES FARM",411756,380022,329.0,1977,2007,daily-rain,03287,build
+03336,derbyshire,peak-forest-dam-hall,"PEAK FOREST, DAM HALL",411491,379354,312.0,1972,1979,daily-rain,03287,build
+03337,derbyshire,peak-forest,PEAK FOREST,411091,379242,320.0,1961,1976,daily-rain,03287,build
+03341,derbyshire,hargatewall,HARGATEWALL,411768,375238,347.0,1988,2024,daily-rain,03287,build
+03342,derbyshire,whiterake,WHITERAKE,414293,378138,372.0,1973,1984,daily-rain,03287,build
+03366,derbyshire,ashover-wire-stones,"ASHOVER, WIRE STONES",432120,363427,317.0,1969,1974,daily-rain,00549,test
+03381,derbyshire,middleton-top,MIDDLETON TOP,427554,355166,303.0,1980,2025,daily-rain,03381,test
+03805,lincolnshire,tetford,TETFORD,532928,374737,59.0,1999,2025,daily-weather daily-temperature,00396,test
+08177,somerset,blackpitts-gate,BLACKPITTS GATE,276400,141794,410.0,1973,2025,daily-rain,08177,test
+08178,somerset,wellshead,WELLSHEAD,282348,141877,422.0,1968,2025,daily-rain,08177,test
+08179,somerset,exford-south-almsworthy,"EXFORD, SOUTH ALMSWORTHY",285180,140255,396.0,1987,1990,daily-rain,08179,test
+08187,somerset,brompton-regis-gutterhole,"BROMPTON REGIS, GUTTERHOLE",294033,131832,320.0,1968,2025,daily-rain,01287,build
+08190,somerset,goosemoor,GOOSEMOOR,295786,135356,369.0,1963,1968,daily-rain,08190,test
+08191,somerset,pinkworthy-farm,PINKWORTHY FARM,272188,141229,398.0,1961,1961,daily-rain,08191,test
+08193,somerset,great-vintcombe-lower,"GREAT VINTCOMBE, LOWER",273129,139648,392.0,1962,1995,daily-rain,08191,test
+08194,somerset,simonsbath-lodge,SIMONSBATH LODGE,277178,139216,320.0,1961,1966,daily-rain,01286,test
+08195,somerset,winstitchen,WINSTITCHEN,278429,138853,369.0,1968,1980,daily-rain,01286,test
+08196,somerset,honeymead,HONEYMEAD,279699,139268,375.0,1961,2018,daily-rain,01286,test
+08198,somerset,kinsford-gate,KINSFORD GATE,274452,136500,457.0,1995,2025,daily-rain,01286,test
+08199,somerset,long-holcombe,LONG HOLCOMBE,276947,135439,397.0,1992,2025,daily-rain,01286,test
+08201,somerset,simonsbath-thornmead,"SIMONSBATH, THORNMEAD",280585,138246,387.0,1963,1967,daily-rain,01286,test
+08203,somerset,hawkridge-withypool-cross,"HAWKRIDGE, WITHYPOOL CROSS",284911,131361,319.0,1968,2025,daily-rain,01284,test
+08204,somerset,hawkridge-huntercombe,"HAWKRIDGE, HUNTERCOMBE",285124,131467,341.0,1981,1984,daily-rain,01284,test
+08207,somerset,sandyway-border-farm,"SANDYWAY, BORDER FARM",279416,133155,389.0,1987,1995,daily-rain,01286,test
+08231,devon,huntsham,HUNTSHAM,299090,118048,237.0,2006,2025,daily-weather daily-temperature,08231,sealed
+08332,devon,winneys-down,WINNEYS DOWN,262173,82626,535.0,1991,2025,daily-rain,08332,sealed
+08333,devon,varracombe,VARRACOMBE,261878,84859,549.0,1981,1997,daily-rain,08332,sealed
+08335,devon,gallaven-mire,GALLAVEN MIRE,263102,88387,450.0,1981,2007,daily-rain,08332,sealed
+08341,devon,white-ridge,WHITE RIDGE,265069,82439,488.0,1961,2025,daily-rain,08332,sealed
+08343,devon,hurston-ridge,HURSTON RIDGE,266920,82837,418.0,1961,2025,daily-rain,08332,sealed
+08345,devon,thornworthy-down-no-2,THORNWORTHY DOWN NO 2,266399,84631,354.0,1961,2001,daily-rain,08332,sealed
+08347,devon,metherall,METHERALL,267168,84277,360.0,1961,2011,daily-rain,08332,sealed
+08348,devon,fernworthy-house,FERNWORTHY HOUSE,267307,84162,352.0,1972,2000,daily-rain,08332,sealed
+08349,devon,thornworthy,THORNWORTHY,267115,84946,358.0,1916,2004,daily-rain,08332,sealed
+08350,devon,teignworthy,TEIGNWORTHY,267626,85601,308.0,1961,1977,daily-rain,08332,sealed
+08379,devon,heatree,HEATREE,272670,80692,337.0,1966,1982,daily-rain,08379,build
+08410,devon,cut-hill,CUT HILL,259986,82907,594.0,1976,2025,daily-rain,08332,sealed
+08411,devon,sandy-hole,SANDY HOLE,261218,81316,518.0,1980,1996,daily-rain,08332,sealed
+08412,devon,archerton,ARCHERTON,263712,79248,393.0,1982,1998,daily-rain,08412,build
+08413,devon,postbridge,POSTBRIDGE,265326,78650,361.0,1963,1976,daily-rain,08412,build
+08414,devon,bellever-wild-goose,"BELLEVER, WILD GOOSE",267608,76478,323.0,1981,1982,daily-rain,08379,build
+08415,devon,poundsgate-sherwell,"POUNDSGATE, SHERWELL",267945,75802,320.0,1988,2012,daily-rain,08379,build
+08416,devon,dartmeet-rogues-roost,"DARTMEET, ROGUES ROOST",267716,75140,312.0,1983,1985,daily-rain,08379,build
+08417,devon,flat-tor,FLAT TOR,260068,80679,533.0,1983,2020,daily-rain,08332,sealed
+08418,devon,white-tor,WHITE TOR,261722,78966,500.0,1991,1996,daily-rain,08412,build
+08420,devon,beardown-hill,BEARDOWN HILL,260601,76771,482.0,1961,2025,daily-rain,01344,test
+08423,devon,cowsic-valley,COWSIC VALLEY,259469,76801,412.0,1973,2025,daily-rain,01344,test
+08424,devon,mis-tor,MIS TOR,256911,76536,472.0,1981,1996,daily-rain,08424,test
+08427,devon,dartmoor-training-centre,DARTMOOR TRAINING CENTRE,262724,73933,320.0,2003,2025,daily-rain,01344,test
+08429,devon,cherrybrook-hotel,CHERRYBROOK HOTEL,262209,75949,386.0,1971,2018,daily-rain,01344,test
+08430,devon,strane-valley,STRANE VALLEY,261597,71515,360.0,1961,1978,daily-rain,01344,test
+08431,devon,fox-tor,FOX TOR,261993,70392,354.0,1961,1978,daily-rain,01344,test
+08432,devon,swincombe,SWINCOMBE,263309,71915,317.0,1961,2019,daily-rain,01344,test
+08437,devon,headland-warren,HEADLAND WARREN,269350,80996,380.0,1983,2007,daily-rain,08379,build
+08444,devon,buckland-in-moor,BUCKLAND IN MOOR,272432,73800,305.0,1987,1992,daily-rain,08379,build
+08452,devon,ryders-hill,RYDERS HILL,266084,69507,500.0,1982,2025,daily-rain,08452,test
+08483,devon,avon-head,AVON HEAD,264882,69649,463.0,1978,1998,daily-rain,08452,test
+08484,devon,huntingdon-warren,HUNTINGDON WARREN,266323,67721,440.0,1991,2019,daily-rain,08452,test
+08485,devon,white-barrow,WHITE BARROW,265909,65395,445.0,1991,2025,daily-rain,08452,test
+08486,devon,avon-dam,AVON DAM,267955,64898,312.0,1963,2025,daily-rain,08452,test
+08504,devon,erme-intake-no-2,ERME INTAKE NO 2,263717,63004,335.0,1985,2010,daily-rain,08452,test
+08532,devon,princetown-north-hessary,"PRINCETOWN, NORTH HESSARY",258532,73599,427.0,1961,2008,daily-rain,01344,test
+08533,devon,double-waters,DOUBLE WATERS,257717,72286,355.0,1961,2025,daily-rain,01344,test
+08535,devon,siwards-cross,SIWARDS CROSS,259568,69900,360.0,1961,2014,daily-rain,01344,test
+08561,devon,amicombe-brook,AMICOMBE BROOK,258033,83961,445.0,1979,2018,daily-rain,08332,sealed
+08562,devon,rattlebrook-head,RATTLEBROOK HEAD,255782,87027,534.0,1974,2024,daily-rain,01345,build
+08563,devon,willsworthy-intake,WILLSWORTHY INTAKE,254421,83837,404.0,1994,1996,daily-rain,08424,test
+08564,devon,blackdown-wheal-jewell-resr,"BLACKDOWN, WHEAL JEWELL RESR",252230,81451,320.0,1974,2025,daily-rain,08424,test
+08567,devon,langstone-moor,LANGSTONE MOOR,254836,78374,411.0,1980,2025,daily-rain,08424,test
+08577,devon,walkham-head-no-2,WALKHAM HEAD NO 2,257152,80202,485.0,1979,2018,daily-rain,08424,test
+08611,devon,prewley-w-wks,PREWLEY W WKS,254831,90947,322.0,1961,2025,daily-rain,01345,build
+08637,cornwall,caradon-hill,CARADON HILL,227307,70749,369.0,1966,1990,daily-rain,01417,test
+08845,devon,brim-brook,BRIM BROOK,258680,86947,471.0,1981,1996,daily-rain,01345,build
+08850,devon,okement-valley,OKEMENT VALLEY,260803,89672,399.0,1980,2019,daily-rain,01345,build
+08851,devon,high-willhays,HIGH WILLHAYS,258381,88958,571.0,1974,2025,daily-rain,01345,build
+08853,devon,belstone-resr,BELSTONE RESR,261680,93432,338.0,1967,2007,daily-rain,01345,build
+08882,devon,taw-head,TAW HEAD,260870,86889,518.0,1976,2025,daily-rain,08332,sealed
+08883,devon,taw-marsh,TAW MARSH,262116,91195,357.0,1963,1967,daily-rain,01345,build
+08884,devon,belstone-irishmans-wall,"BELSTONE, IRISHMANS WALL",261921,91868,363.0,1978,1999,daily-rain,01345,build
+08927,devon,north-molton-ridge,NORTH MOLTON RIDGE,277924,132300,419.0,1988,2025,daily-rain,01286,test
+08992,devon,withycombe-ridge,WITHYCOMBE RIDGE,277109,145115,408.0,1973,2002,daily-rain,08177,test
+08996,somerset,oareford,OAREFORD,281182,145909,343.0,1977,2025,daily-rain,08177,test
+09003,somerset,chains-barrow,CHAINS BARROW,273399,142089,484.0,1961,2025,daily-rain,08191,test
+09004,devon,longstone-barrow,LONGSTONE BARROW,270901,142930,472.0,1961,2025,daily-rain,08191,test
+09005,devon,woolhanger,WOOLHANGER,269775,145407,312.0,1968,1981,daily-rain,08191,test
+09016,somerset,nutscale-resr,NUTSCALE RESR,286228,143347,305.0,1961,1995,daily-rain,08179,test
+09018,somerset,west-dunkery-no-2,WEST DUNKERY NO 2,287452,141762,515.0,2015,2025,daily-rain,08179,test
+09019,somerset,west-dunkery,WEST DUNKERY,288011,141750,482.0,1966,1966,daily-rain,08179,test
+09039,somerset,lype-hill,LYPE HILL,295391,136588,402.0,1964,1964,daily-rain,08190,test
+09043,somerset,sminhayes-farm,SMINHAYES FARM,301380,134913,351.0,1964,1978,daily-rain,01290,sealed
+09044,somerset,brendon-hill,BRENDON HILL,302067,134232,386.0,1968,2005,daily-rain,01290,sealed
+09045,somerset,treborough,TREBOROUGH,301616,136243,340.0,1982,2010,daily-rain,01290,sealed
+09177,somerset,sedgeborough-farm,SEDGEBOROUGH FARM,305402,132723,329.0,1961,2006,daily-rain,01290,sealed
+09649,powys-north,carreg-wen,CARREG WEN,282884,288521,576.0,1973,2004,daily-rain,01187,build
+09653,powys-north,esgair-y-maesnant,ESGAIR-Y-MAESNANT,283105,286401,475.0,1973,1978,daily-rain,01187,build
+09658,powys-north,garth-fawr,GARTH-FAWR,299606,279025,366.0,1962,2025,daily-rain,01239,test
+09661,powys-north,bryn-y-fedwen,BRYN-Y-FEDWEN,283654,295179,509.0,1971,2005,daily-rain,09661,build
+09664,powys-north,dol-bachog,DOL BACHOG,288368,293623,314.0,1962,2012,daily-rain,09661,build
+09666,powys-north,waun-llwyd-barcud,"WAUN-LLWYD, BARCUD",284167,291050,422.0,1971,2005,daily-rain,09661,build
+09686,powys-north,dolfor,DOLFOR,310164,286943,312.0,1976,2006,daily-rain,09686,test
+09727,powys-north,pen-bryn-y-fawnog-yr-eithin,"PEN BRYN-Y-FAWNOG, YR EITHIN",295531,326848,488.0,1979,2003,daily-rain,09727,test
+09729,powys-north,gadfa-no-2,GADFA NO 2,292695,323572,480.0,1990,2025,daily-rain,09729,test
+09730,powys-north,gadfa,GADFA,292823,323235,464.0,1990,1990,daily-rain,09729,test
+09740,powys-north,afon-cedig-hen-eglwys,"AFON CEDIG, HEN EGLWYS",299276,325434,433.0,1961,2003,daily-rain,09727,test
+09742,powys-north,bryn-gwyn,BRYN GWYN,299965,319633,400.0,1961,2025,daily-rain,01189,test
+09747,powys-north,glasgwm-tyn-y-ffridd,"GLASGWM, TYN-Y-FFRIDD",304184,321328,308.0,1968,1968,daily-rain,01189,test
+09755,powys-north,cerniau,CERNIAU,295115,316953,354.0,1963,1968,daily-rain,09755,test
+09756,powys-north,pennant-twrch,PENNANT TWRCH,296502,315477,309.0,1963,1966,daily-rain,09755,test
+09788,powys-north,penygwely-resr-ty-uchaf,PENYGWELY RESR TY-UCHAF,322100,332022,351.0,1988,2025,daily-rain,00632,sealed
+09789,powys,pen-y-gwely-resr-no-1,PEN Y GWELY RESR NO 1,321971,332358,340.0,1961,1976,daily-rain,00632,sealed
+09790,powys,pen-y-gwely-resr-no-2,PEN Y GWELY RESR NO 2,322169,332132,322.0,1961,1988,daily-rain,00632,sealed
+10034,powys-north,anchor,ANCHOR,317209,285706,381.0,1961,1983,daily-rain,10034,build
+10035,powys-south,warren-hill,WARREN HILL,315033,277733,392.0,1961,1978,daily-rain,10035,build
+10040,shropshire,bettws-y-crwyn,BETTWS-Y-CRWYN,320332,281315,396.0,1981,2025,daily-rain,10034,build
+10041,shropshire,two-crosses,TWO CROSSES,323815,286600,434.0,1961,1999,daily-rain,10034,build
+10057,shropshire,shelve-no-2,SHELVE NO 2,333630,298918,344.0,1972,1984,daily-rain,00634,build
+10058,shropshire,shelve,SHELVE,333697,298917,343.0,1964,1968,daily-rain,00634,build
+10059,shropshire,ratlinghope-coates,"RATLINGHOPE, COATES",339346,295395,333.0,1968,2008,daily-rain,00634,build
+10165,west-midlands,coventry-city-hospital,"COVENTRY, CITY HOSPITAL",433698,279670,85.0,1911,1950,daily-weather daily-temperature,10165,test
+10268,gloucestershire,winchcombe-sudeley-castle,"WINCHCOMBE, SUDELEY CASTLE",403258,227724,112.0,2001,2025,daily-temperature,10268,test
+10419,powys-north,watershed,WATERSHED,282700,286522,478.0,1973,1975,daily-rain,01187,build
+10421,powys-north,esgair-y-maen,ESGAIR Y MAEN,281111,285447,502.0,1975,1978,daily-rain,01187,build
+10422,powys-north,eisteddfa-gurig,EISTEDDFA GURIG,280290,285245,529.0,1975,1975,daily-rain,01187,build
+10423,powys-north,llechwedd-hirgoed-cefn-brwyn,"LLECHWEDD HIRGOED, CEFN-BRWYN",282569,283854,358.0,1973,1999,daily-rain,01187,build
+10424,powys-north,cefn-brwyn,CEFN-BRWYN,282974,283733,343.0,1963,1983,daily-rain,01187,build
+10425,powys-north,manod,MANOD,283970,282708,320.0,1961,1988,daily-rain,01187,build
+10429,powys-north,pant-mawr,PANT MAWR,283081,282507,335.0,1961,1976,daily-rain,01187,build
+10435,powys-south,cwm-derw,CWM DERW,303072,278733,404.0,1968,1983,daily-rain,01239,test
+10436,powys-south,pant-y-dwr,PANT-Y-DWR,299602,275465,311.0,1973,1983,daily-rain,01239,test
+10445,powys-north,bod-talog,BOD-TALOG,286782,274853,381.0,1961,1984,daily-rain,10445,test
+10448,dyfed,abergwngu-no-2,ABERGWNGU NO 2,287021,273401,362.0,1961,2005,daily-rain,10445,test
+10452,powys-south,tynant,TYNANT,289952,267325,311.0,1961,2025,daily-rain,10452,test
+10453,powys-south,pen-y-garreg,PEN-Y-GARREG,292492,268048,466.0,1961,1997,daily-rain,10452,test
+10469,powys-south,ciloerwynt,CILOERWYNT,288217,263024,319.0,1995,2025,daily-rain,10452,test
+10480,powys-south,lower-camnant,LOWER CAMNANT,308593,282855,338.0,1968,1971,daily-rain,09686,test
+10481,powys-south,pen-ithon,PEN-ITHON,307272,281322,366.0,1961,1963,daily-rain,09686,test
+10482,powys-south,bryngydfa,BRYNGYDFA,311696,281463,389.0,1979,1984,daily-rain,09686,test
+10488,powys-south,brynmelyn,BRYNMELYN,315380,274166,362.0,1968,1978,daily-rain,10035,build
+10502,powys-south,llanerch-yrfa,LLANERCH-YRFA,283600,255453,326.0,1961,2025,daily-rain,10502,build
+10516,powys-south,ty-bach,TY-BACH,294519,257545,344.0,1968,1969,daily-rain,01238,test
+10579,powys-south,bleddfa-forest,BLEDDFA FOREST,318804,266988,365.0,1992,1994,daily-rain,10579,test
+10582,powys-south,cwmygerwyn,CWMYGERWYN,319694,267196,335.0,1968,1975,daily-rain,10579,test
+10583,powys-south,cascob,CASCOB,322810,265812,305.0,1961,1968,daily-rain,10579,test
+10585,powys-south,llanfihangel-nant-melan,LLANFIHANGEL-NANT-MELAN,316691,259013,366.0,1961,1961,daily-rain,10579,test
+10586,powys-south,the-folly,THE FOLLY,318524,258315,305.0,1973,1976,daily-rain,10579,test
+10654,hereford-and-worcester,ross-on-wye-craig,"ROSS-ON-WYE, CRAIG",359930,224436,65.0,1877,1930,daily-temperature,00671,test
+10668,hereford-and-worcester,llanrosser,LLANROSSER,328688,238022,343.0,1961,1984,daily-rain,10668,test
+10669,hereford-and-worcester,blackhill-farm,BLACKHILL FARM,329081,231898,305.0,1973,1990,daily-rain,10668,test
+10671,powys-south,blaen-bwch,BLAEN-BWCH,324139,232194,411.0,1961,2008,daily-rain,10668,test
+10724,dyfed,upper-usk,UPPER USK,282913,229096,311.0,1961,1965,daily-rain,01233,test
+10728,powys-south,trinant-intake,TRINANT INTAKE,283629,224406,361.0,1974,1977,daily-rain,10728,build
+10732,powys-south,swansea-w-wks-cray-resr-no-2,"SWANSEA W WKS, CRAY RESR NO 2",288025,220968,311.0,1963,1963,daily-rain,10728,build
+10735,powys-south,cray-resr,CRAY RESR,288667,221955,315.0,1961,1969,daily-rain,10728,build
+10736,powys-south,cray-resr-no-2,CRAY RESR NO 2,288667,221955,315.0,1962,1999,daily-rain,10728,build
+10739,powys-south,ffynnon-y-gwyddau,FFYNNON-Y-GWYDDAU,286319,224678,366.0,1972,1976,daily-rain,10728,build
+10755,powys-south,forest-lodge,FOREST LODGE,296084,224354,354.0,1970,1976,daily-rain,01248,test
+10761,powys-south,merthyr-cynog,MERTHYR CYNOG,298694,237652,311.0,1971,1973,daily-rain,10761,test
+10766,powys-south,brecon-mountain-centre,"BRECON, MOUNTAIN CENTRE",297774,226211,335.0,1967,1980,daily-rain,01248,test
+10774,powys-south,pant-y-celyn-farm,PANT-Y-CELYN FARM,299873,241634,320.0,1964,1966,daily-rain,10761,test
+10784,powys-south,bailea,BAILEA,303991,223974,305.0,1970,1970,daily-rain,10784,sealed
+10789,powys-south,blaen-caer-fanell,BLAEN-CAER-FANELL,305821,218821,483.0,1977,1996,daily-rain,10784,sealed
+10794,powys-south,darren-fawr-no-3,DARREN FAWR NO 3,308468,216658,357.0,1973,1974,daily-rain,10784,sealed
+10795,powys-south,talybont-resr-rhyd-y-bine,"TALYBONT RESR, RHYD-Y-BINE",309071,219540,373.0,1973,1974,daily-rain,10784,sealed
+10798,powys-south,craig-pwllfa-no-2,CRAIG PWLLFA NO 2,307366,220461,533.0,1973,1974,daily-rain,10784,sealed
+10799,powys-south,cefnbach,CEFNBACH,307996,221006,385.0,1973,1974,daily-rain,10784,sealed
+10800,powys-south,nant-y-llanerch,NANT-Y-LLANERCH,308482,221220,307.0,1973,1973,daily-rain,10784,sealed
+10806,powys-south,claisfer,CLAISFER,314274,217668,312.0,1976,1979,daily-rain,10806,build
+10818,powys-south,grwyne-fawr,GRWYNE FAWR,323291,230649,545.0,1961,1980,daily-rain,10668,test
+10819,powys-south,grwyne-fawr-bungalow,"GRWYNE FAWR, BUNGALOW",324580,229517,434.0,1961,1983,daily-rain,10668,test
+10821,powys-south,nant-y-bedd,NANT-Y-BEDD,325569,226721,320.0,1971,1983,daily-rain,01252,test
+10826,powys-south,tal-y-maes,TAL-Y-MAES,322601,225987,381.0,1961,2025,daily-rain,01252,test
+10830,gwent,brynmawr-craig-dhu,"BRYNMAWR, CRAIG DHU",320807,212555,301.0,1975,1984,daily-rain,10830,build
+10859,gwent,waun-afon-llanelly-hill,"WAUN AFON, LLANELLY HILL",322501,210637,427.0,1973,1976,daily-rain,10830,build
+10879,powys-south,llangynidr-no-2,LLANGYNIDR NO 2,315112,214316,448.0,1961,1981,daily-rain,10806,build
+10880,powys-south,llangynidr-no-3,LLANGYNIDR NO 3,314971,214096,447.0,1961,1977,daily-rain,10806,build
+10881,powys-south,llangynidr-no-1,LLANGYNIDR NO 1,315520,213976,418.0,1961,1981,daily-rain,10806,build
+10882,powys-south,carno-north,CARNO NORTH,316001,213857,433.0,1961,1981,daily-rain,10806,build
+10883,gwent,carno-west,CARNO WEST,315576,213196,430.0,1961,1976,daily-rain,10806,build
+10884,gwent,carno-east,CARNO EAST,316476,213404,411.0,1961,1976,daily-rain,10806,build
+10885,gwent,carno-resr,CARNO RESR,316195,213075,400.0,1985,2025,daily-rain,10806,build
+10886,gwent,carno-south,CARNO SOUTH,316398,212849,385.0,1961,1985,daily-rain,10806,build
+10888,gwent,blaen-y-cwm-resr-no-2,BLAEN-Y-CWM RESR NO 2,317292,212723,402.0,1970,1984,daily-rain,10806,build
+10889,gwent,blaen-y-cwm-resr,BLAEN-Y-CWM RESR,317427,212498,408.0,1961,1974,daily-rain,10806,build
+10895,gwent,brynmawr,BRYNMAWR,318524,212146,404.0,1970,1981,daily-rain,10830,build
+10898,gwent,cwmtillery-resr,CWMTILLERY RESR,322098,206861,339.0,1961,2025,daily-rain,10898,build
+10900,gwent,llanhilleth-pen-y-fan-w-wks,"LLANHILLETH, PEN-Y-FAN W WKS",319799,201224,312.0,1962,1985,daily-rain,10898,build
+10904,gwent,nant-y-bwch-w-wks,NANT-Y-BWCH W WKS,313200,211345,351.0,1961,1984,daily-rain,01269,build
+10907,gwent,georgetown-w-wks,GEORGETOWN W WKS,314877,208536,344.0,1961,1992,daily-rain,01269,build
+10915,mid-glamorgan,rhymney-bridge-resr,RHYMNEY BRIDGE RESR,310484,209947,332.0,1961,2025,daily-rain,01269,build
+10924,powys-south,blaen-taf-fawr,BLAEN TAF FAWR,299177,220731,511.0,1973,1973,daily-rain,01248,test
+10925,powys-south,storey-arms-field,STOREY ARMS FIELD,298610,219963,436.0,1961,1974,daily-rain,01248,test
+10926,powys-south,beacons-resr,BEACONS RESR,298732,219182,414.0,1901,1984,daily-rain,01248,test
+10927,powys-south,nant-penig,NANT PENIG,297697,219092,610.0,1973,1973,daily-rain,01248,test
+10929,mid-glamorgan,cantref-resr,CANTREF RESR,299690,215380,327.0,1909,1995,daily-rain,10929,test
+10931,powys-south,llysiog,LLYSIOG,301473,214900,329.0,1973,1973,daily-rain,01247,build
+10932,mid-glamorgan,garw-nant,GARW-NANT,299369,213161,335.0,1973,1973,daily-rain,01247,build
+10933,mid-glamorgan,cefn-gougarn,CEFN GOUGARN,298578,214957,415.0,1973,1973,daily-rain,10929,test
+10935,mid-glamorgan,nant-gwineu,NANT GWINEU,301716,213226,366.0,1973,1973,daily-rain,01247,build
+10937,mid-glamorgan,nant-ffynnon-no-2,NANT FFYNNON NO 2,298929,211835,396.0,1973,1973,daily-rain,01247,build
+10953,powys-south,neuadd-resr-no-11a,NEUADD RESR NO 11A,303264,218425,463.0,1961,2014,daily-rain,10784,sealed
+10956,powys-south,neuadd-resr,NEUADD RESR,302776,218101,437.0,1961,1984,daily-rain,10784,sealed
+10959,powys-south,pentwyn-resr-no-15,PENTWYN RESR NO 15,305601,214486,341.0,1961,1984,daily-rain,01247,build
+10960,powys-south,pontsticill-w-wks-upper,"PONTSTICILL W WKS, UPPER",305827,211812,348.0,1992,2025,daily-rain,01247,build
+10962,mid-glamorgan,pontsticill-no-12a,PONTSTICILL NO 12A,306030,211586,315.0,1961,1973,daily-rain,01247,build
+10963,mid-glamorgan,pontsticill-w-wks-no-12a,PONTSTICILL W WKS NO 12A,306028,211475,302.0,1976,1992,daily-rain,01247,build
+10969,mid-glamorgan,dowlais-filters,DOWLAIS FILTERS,306613,209572,379.0,1961,1968,daily-rain,01269,build
+10970,mid-glamorgan,dowlais,DOWLAIS,306389,208686,328.0,1961,1963,daily-rain,01269,build
+10971,mid-glamorgan,dowlais-gwernllwyn,"DOWLAIS, GWERNLLWYN",306791,208011,326.0,1961,1965,daily-rain,01269,build
+10972,mid-glamorgan,dowlais-gwernllwyn-no-2,"DOWLAIS, GWERNLLWYN NO 2",306793,208123,328.0,1963,1984,daily-rain,01269,build
+10995,mid-glamorgan,lluest-wen-resr,LLUEST WEN RESR,294987,201457,390.0,1961,1971,daily-rain,10995,build
+10996,mid-glamorgan,lluest-wen-filters,LLUEST WEN FILTERS,295678,201443,366.0,1961,1974,daily-rain,10995,build
+10997,mid-glamorgan,castell-nos-resr,CASTELL NOS RESR,296411,200093,323.0,1961,1971,daily-rain,10995,build
+11055,powys-south,ystradfellte-resr,YSTRADFELLTE RESR,294490,217267,343.0,1961,2004,daily-rain,10929,test
+11056,powys-south,ystradfellte,YSTRADFELLTE,294016,214384,306.0,1994,2025,daily-rain,10929,test
+11057,powys-south,twyn-gareg,TWYN GAREG,298405,216630,458.0,1973,1973,daily-rain,10929,test
+11060,mid-glamorgan,llyn-fawr-resr-no-1,LLYN FAWR RESR NO 1,291990,203523,341.0,1961,2009,daily-rain,10995,build
+11107,dyfed,dolgoch,DOLGOCH,280608,256192,302.0,1967,1967,daily-rain,10502,build
+11110,dyfed,nant-y-maen,NANT-Y-MAEN,276215,258303,393.0,1965,2025,daily-rain,10502,build
+11111,dyfed,maesglas,MAESGLAS,277311,255605,344.0,1967,1987,daily-rain,10502,build
+11112,dyfed,nant-llwyd,NANT LLWYD,278189,252356,366.0,1967,1967,daily-rain,10502,build
+11126,dyfed,waen-sychlwch,WAEN SYCHLWCH,280409,222145,502.0,1971,1994,daily-rain,10728,build
+11127,dyfed,nant-coch,NANT COCH,280366,223259,357.0,1961,1971,daily-rain,10728,build
+11169,dyfed,tenby-priory,"TENBY, PRIORY",213533,200362,20.0,1897,1957,daily-weather daily-temperature,01222,test
+11183,dyfed,pantmaenog,PANTMAENOG,208271,231070,350.0,1977,1983,daily-rain,01223,build
+11221,dyfed,teifi-resr,TEIFI RESR,278435,267929,415.0,1984,2001,daily-rain,01211,build
+11270,dyfed,nant-y-moch-upper,"NANT-Y-MOCH, UPPER",276383,286677,380.0,1985,2000,daily-rain,11270,sealed
+11271,dyfed,nant-y-moch,NANT-Y-MOCH,276326,287124,323.0,1961,1962,daily-rain,11270,sealed
+11278,dyfed,craigypistyll,CRAIGYPISTYLL,271932,285456,310.0,1984,1999,daily-rain,11270,sealed
+11289,powys-north,dylife,DYLIFE,285529,294134,411.0,1966,1969,daily-rain,09661,build
+11315,gwynedd,cadair-idris-llyn-cau-no-2,"CADAIR IDRIS, LLYN CAU NO 2",272369,312490,382.0,1993,2002,daily-rain,01185,test
+11331,gwynedd,cae-r-defaid,CAE R DEFAID,279748,323765,358.0,1972,2025,daily-rain,11331,build
+11340,gwynedd,llyn-bodlyn,LLYN BODLYN,264577,324054,384.0,1966,1999,daily-rain,01173,build
+11342,gwynedd,llyn-eiddew-bach,LLYN EIDDEW BACH,264466,334520,375.0,1966,2005,daily-rain,01166,test
+11353,gwynedd,llyn-morwynion,LLYN MORWYNION,273418,342180,386.0,1987,2005,daily-rain,01174,sealed
+11355,gwynedd,oakeley-quarry,OAKELEY QUARRY,269311,346853,335.0,1961,1970,daily-rain,01174,sealed
+11371,gwynedd,crib-goch,CRIB GOCH,262158,354956,713.0,1961,2020,daily-rain,01164,test
+11372,gwynedd,delta,DELTA,262339,354283,437.0,1961,2005,daily-rain,01164,test
+11375,gwynedd,llyn-llydaw,LLYN LLYDAW,263768,355022,488.0,1961,1995,daily-rain,01164,test
+11376,gwynedd,llydaw-intake,LLYDAW INTAKE,263625,354692,451.0,1961,1988,daily-rain,01164,test
+11424,gwynedd,pen-y-pass,PEN-Y-PASS,264725,355663,366.0,1976,1983,daily-rain,01164,test
+11432,gwynedd,marchlyn-bach,MARCHLYN BACH,260773,362678,472.0,1966,1997,daily-rain,01164,test
+11477,gwynedd,marchlyn-mawr-no-1,MARCHLYN MAWR NO 1,261572,362543,585.0,1974,1982,daily-rain,01164,test
+11478,gwynedd,marchlyn-mawr-no-2,MARCHLYN MAWR NO 2,261228,362219,593.0,1974,1982,daily-rain,01164,test
+11488,gwynedd,ysbyty-ifan-w-wks,YSBYTY-IFAN W WKS,281029,345547,392.0,1964,2025,daily-rain,11488,build
+11493,gwynedd,glasfryn,GLASFRYN,292699,350948,305.0,1969,1978,daily-rain,11493,test
+11505,gwynedd,llwyn-cowlyd,LLWYN COWLYD,271499,360819,408.0,1978,1978,daily-rain,01171,build
+11517,gwynedd,cowlyd,COWLYD,273780,363541,351.0,1968,1994,daily-rain,01171,build
+11519,gwynedd,llyn-eigiau,LLYN EIGIAU,272409,364802,379.0,1961,1994,daily-rain,01171,build
+11538,clwyd,rhoslydan,RHOSLYDAN,316083,349815,312.0,1963,1969,daily-rain,01156,sealed
+11545,clwyd,clocaenog-nilig-farm,"CLOCAENOG, NILIG FARM",302503,354857,343.0,1967,1968,daily-rain,11545,test
+11547,clwyd,foel-fach,FOEL FACH,306677,352437,305.0,1961,1963,daily-rain,11545,test
+11556,clwyd,bylchau-mymydd-y-grug,"BYLCHAU, MYMYDD-Y-GRUG",297584,362972,320.0,1980,1983,daily-rain,11556,build
+11568,clwyd,hafotty-bennett-roadside,"HAFOTTY BENNETT, ROADSIDE",283413,368973,336.0,1964,1983,daily-rain,11568,build
+11571,clwyd,cesyg-aled,CESYG ALED,291396,358546,363.0,1977,1983,daily-rain,11556,build
+11573,clwyd,bylchau-churchyard,"BYLCHAU, CHURCHYARD",296975,362651,302.0,1961,1979,daily-rain,11556,build
+11603,gwynedd,nant-y-barcud,NANT-Y-BARCUD,288419,325338,351.0,1965,1965,daily-rain,09729,test
+11606,gwynedd,arenig,ARENIG,283896,339133,411.0,1973,1986,daily-rain,11488,build
+11608,gwynedd,craig-nant,CRAIG NANT,283906,342361,314.0,1962,1963,daily-rain,11488,build
+11609,gwynedd,cynefail,CYNEFAIL,284170,342132,312.0,1973,1977,daily-rain,11488,build
+11613,gwynedd,afon-mynach,AFON MYNACH,289780,343558,365.0,1961,1969,daily-rain,11613,test
+11614,gwynedd,hafod-y-bryn,HAFOD Y BRYN,291732,343736,343.0,1972,1981,daily-rain,11613,test
+11636,clwyd,alwen-dam,ALWEN DAM,295489,352779,362.0,1925,1971,daily-rain,11493,test
+11637,clwyd,hafod-y-llan-isaf,HAFOD-Y-LLAN-ISAF,295826,352883,360.0,1961,1977,daily-rain,11493,test
+11638,clwyd,llyn-bran,LLYN BRAN,296033,359333,435.0,1961,2004,daily-rain,11556,build
+11642,clwyd,brenig-weir,BRENIG WEIR,297389,353851,325.0,1973,1974,daily-rain,11493,test
+11649,clwyd,cwm-main,CWM MAIN,292798,346383,320.0,1972,1974,daily-rain,11613,test
+11650,gwynedd,hafotty-carrig,HAFOTTY CARRIG,293469,346368,351.0,1967,1970,daily-rain,11613,test
+11651,clwyd,llangwm-cwm-llan,"LLANGWM, CWM LLAN",296216,342970,366.0,1965,1967,daily-rain,11613,test
+11669,clwyd,blaen-cwm-llawenog,BLAEN CWM LLAWENOG,310367,334562,396.0,1968,1968,daily-rain,01155,test
+11671,clwyd,glyn-ceiriog-plas-nantyr-no-2,"GLYN CEIRIOG, PLAS NANTYR NO 2",315326,337255,358.0,1967,1969,daily-rain,01155,test
+11701,clwyd,pendinas-resr,PENDINAS RESR,323695,351913,381.0,1961,1985,daily-rain,01156,sealed
+11713,clwyd,pendinas-house,PENDINAS HOUSE,323702,352358,335.0,1990,2021,daily-rain,01156,sealed
+11714,clwyd,nant-y-ffrith-resr,NANT-Y-FFRITH RESR,324319,353239,315.0,1961,2025,daily-rain,01156,sealed
+11855,derbyshire,goytsclough,GOYTSCLOUGH,401098,373333,358.0,1961,1969,daily-rain,00539,build
+11858,derbyshire,longhill,LONGHILL,403098,375225,434.0,1961,2025,daily-rain,00539,build
+11867,derbyshire,chapel-resr,CHAPEL RESR,406894,379345,347.0,2006,2025,daily-rain,03331,build
+11872,derbyshire,oaken-clough,OAKEN CLOUGH,406485,386020,381.0,1961,2025,daily-rain,03255,sealed
+11886,derbyshire,longside-moss,LONGSIDE MOSS,413031,400941,451.0,1950,2024,daily-rain,02734,build
+11901,derbyshire,clough-edge,CLOUGH EDGE,406204,397144,443.0,1950,2014,daily-rain,03253,build
+11908,derbyshire,boar-flat,BOAR FLAT,401889,400256,343.0,1950,2016,daily-rain,11908,test
+11916,derbyshire,glossop-snake-road,"GLOSSOP, SNAKE ROAD",408270,392475,495.0,1984,2014,daily-rain,03253,build
+11923,greater-manchester,new-years-bridge,NEW YEARS BRIDGE,398575,410714,301.0,1961,1965,daily-rain,02639,build
+11924,greater-manchester,ox-hey-no-2,OX HEY NO 2,398575,410380,311.0,1965,1983,daily-rain,02639,build
+11925,greater-manchester,ox-hey,OX HEY,398509,410380,314.0,1961,1966,daily-rain,02639,build
+11936,greater-manchester,upperwood-moor,UPPERWOOD MOOR,402946,406376,463.0,1965,2025,daily-rain,11908,test
+11939,greater-manchester,ashway-moss,ASHWAY MOSS,403212,404596,482.0,1970,1981,daily-rain,11908,test
+11941,greater-manchester,chew-resr,CHEW RESR,404607,402038,502.0,1970,1981,daily-rain,11908,test
+11942,greater-manchester,chew-blindstones,"CHEW, BLINDSTONES",403811,401370,532.0,1963,1970,daily-rain,11908,test
+11943,greater-manchester,chew-sluice,CHEW SLUICE,403678,402927,509.0,1970,1981,daily-rain,11908,test
+11944,greater-manchester,chew-mount-resr,CHEW MOUNT RESR,403413,402037,481.0,1961,2025,daily-rain,11908,test
+11945,greater-manchester,chew-great-gruff,CHEW-GREAT-GRUFF,403215,401258,503.0,1970,1970,daily-rain,11908,test
+11948,greater-manchester,swineshaw-moor,SWINESHAW MOOR,401026,400812,408.0,1968,1968,daily-rain,11908,test
+11980,lancashire,weir-irwell-springs,"WEIR, IRWELL SPRINGS",387363,425306,314.0,1985,2017,daily-rain,11980,build
+11982,lancashire,bacup-stake-brook,"BACUP, STAKE BROOK",387295,424750,343.0,1961,2025,daily-rain,11980,build
+11985,lancashire,cragg-resr,CRAGG RESR,384705,419751,404.0,1961,1965,daily-rain,01125,build
+11987,lancashire,clough-bottom-resr,CLOUGH BOTTOM RESR,384530,426872,312.0,1961,1993,daily-rain,11980,build
+11993,lancashire,greenfold-resr-no-2,GREENFOLD RESR NO 2,382880,426433,312.0,1961,1965,daily-rain,11980,build
+11994,lancashire,greenfold-resr-no-1,GREENFOLD RESR NO 1,382285,426101,305.0,1961,1981,daily-rain,11980,build
+12008,lancashire,scout-moor-resr-no-3b,SCOUT MOOR RESR NO 3B,382789,419757,404.0,1965,1983,daily-rain,01125,build
+12009,lancashire,scout-moor-resr-no-2,SCOUT MOOR RESR NO 2,382392,419536,389.0,1961,1965,daily-rain,01125,build
+12026,greater-manchester,blackstone-edge-resr,BLACKSTONE EDGE RESR,396793,417835,375.0,1961,2025,daily-rain,02597,build
+12027,greater-manchester,broadhead,BROADHEAD,396925,417056,404.0,1961,1983,daily-rain,02597,build
+12048,greater-manchester,naden-higher-hill,"NADEN, HIGHER HILL",383643,418419,445.0,1990,2022,daily-rain,01125,build
+12065,lancashire,cranberry-moss,CRANBERRY MOSS,371157,419036,306.0,1961,2025,daily-rain,01115,test
+12070,lancashire,uglow,UGLOW,374868,421017,332.0,1961,2001,daily-rain,01122,build
+12237,lancashire,scotchmans-post,SCOTCHMANS POST,366038,414731,447.0,1979,2024,daily-rain,01115,test
+12264,lancashire,horden-stoops,HORDEN STOOPS,364985,415406,325.0,1979,1983,daily-rain,01115,test
+12267,lancashire,great-hill,GREAT HILL,364615,418970,378.0,1979,1983,daily-rain,01115,test
+12283,north-yorkshire,far-gearstones,FAR GEARSTONES,378318,480193,314.0,1992,2025,daily-rain,12283,build
+12285,north-yorkshire,high-birkwith,HIGH BIRKWITH,380129,476846,305.0,1975,2025,daily-rain,12283,build
+12317,lancashire,red-syke-no-36,RED SYKE NO 36,368532,460443,393.0,1957,2025,daily-rain,00507,build
+12318,lancashire,white-hill-no-30,WHITE HILL NO 30,367732,458446,521.0,1957,2000,daily-rain,00507,build
+12350,lancashire,baxton-fell,BAXTON FELL,366535,456118,425.0,1961,2006,daily-rain,00507,build
+12371,lancashire,holdron-moss,HOLDRON MOSS,360592,451046,396.0,1973,1974,daily-rain,12371,build
+12372,lancashire,hareden-fell-birch-bank,"HAREDEN FELL, BIRCH BANK",361825,449256,396.0,1971,1974,daily-rain,12371,build
+12382,lancashire,causeway-side,CAUSEWAY SIDE,389022,429307,338.0,1973,2021,daily-rain,11980,build
+12387,lancashire,entwistle-moor-top,ENTWISTLE MOOR TOP,390678,433531,379.0,1973,1983,daily-rain,02606,build
+12388,lancashire,rams-clough-head,RAMS CLOUGH HEAD,390281,432642,377.0,1973,1977,daily-rain,02606,build
+12396,lancashire,buttock,BUTTOCK,380694,440126,358.0,1961,2025,daily-rain,12396,build
+12402,lancashire,trawden,TRAWDEN,393253,437421,326.0,1978,2025,daily-rain,02529,test
+12410,lancashire,coldwell-resr-no-3,COLDWELL RESR NO 3,390090,435646,323.0,1961,1983,daily-rain,02606,build
+12458,lancashire,pimms,PIMMS,365214,419521,301.0,1979,2012,daily-rain,01115,test
+12487,lancashire,hare-syke,HARE SYKE,359929,457839,494.0,1961,1998,daily-rain,12487,build
+12521,cumbria,kelleth-rigg,KELLETH RIGG,366441,505635,305.0,1970,2025,daily-rain,12521,build
+12527,cumbria,borrowdale-crookdale-bridge,"BORROWDALE, CROOKDALE BRIDGE",354896,505623,337.0,1970,2006,daily-rain,01083,test
+12534,cumbria,shaking-moss,SHAKING MOSS,378493,489650,539.0,1977,2025,daily-rain,02194,test
+12545,cumbria,gawthrop-south-lords-land,"GAWTHROP, SOUTH LORDS LAND",368450,486704,305.0,1979,2025,daily-rain,12545,build
+12551,cumbria,casterton-fell-no-2,CASTERTON FELL NO 2,365608,481049,355.0,1992,2025,daily-rain,12545,build
+12552,north-yorkshire,ingleton-ellerbeck,"INGLETON, ELLERBECK",372895,478441,366.0,1986,2025,daily-rain,12283,build
+12553,north-yorkshire,ingleton-low-scales,"INGLETON, LOW SCALES",373477,477548,314.0,1985,1996,daily-rain,12283,build
+12561,north-yorkshire,clapham-crummack,"CLAPHAM, CRUMMACK",377037,471965,360.0,1971,2025,daily-rain,12283,build
+12577,lancashire,high-salter,HIGH SALTER,361603,462054,302.0,1978,2025,daily-rain,12487,build
+12580,lancashire,brownley-hill,BROWNLEY HILL,356337,459096,433.0,1983,2017,daily-rain,12487,build
+12658,cumbria,wrynose-pass,WRYNOSE PASS,327810,503189,508.0,1983,1999,daily-rain,12658,test
+12755,cumbria,seathwaite-tarn,SEATHWAITE TARN,324940,498339,378.0,1973,2025,daily-rain,12658,test
+12783,cumbria,great-borne,GREAT BORNE,311983,517158,408.0,1983,1999,daily-rain,12783,build
+12797,cumbria,styhead-no-1,STYHEAD NO 1,323134,510723,335.0,1937,2025,daily-rain,12797,test
+12807,cumbria,honister-pass,HONISTER PASS,322534,513515,358.0,1970,2025,daily-rain,12797,test
+12823,cumbria,birkside-cumbria,BIRKSIDE (CUMBRIA),333668,513228,641.0,1961,2025,daily-rain,12823,sealed
+12825,cumbria,ullscarf,ULLSCARF,330023,512058,650.0,1961,2005,daily-rain,12823,sealed
+12826,cumbria,brown-rigg,BROWN RIGG,330775,514607,445.0,1961,2025,daily-rain,12823,sealed
+12830,cumbria,brown-cove,BROWN COVE,332998,516131,636.0,1961,2025,daily-rain,12823,sealed
+12838,cumbria,groove-beck,GROOVE BECK,337484,522300,398.0,1978,2001,daily-rain,12838,test
+12850,cumbria,coledale-beck,COLEDALE BECK,319625,521134,435.0,1994,1994,daily-rain,12783,build
+12867,cumbria,fleetwith-pike,FLEETWITH PIKE,320798,514213,622.0,1991,1992,daily-rain,12797,test
+12870,cumbria,bleaberry-tarn,BLEABERRY TARN,316675,515400,506.0,1979,1984,daily-rain,12783,build
+12893,cumbria,sandale-bbc-transmitter,"SANDALE, BBC TRANSMITTER",326721,540046,363.0,1968,2004,daily-rain,12893,test
+12916,cumbria,aisgill-moor,AISGILL MOOR,377874,496329,360.0,1973,2025,daily-rain,02194,test
+12925,cumbria,barras-station,BARRAS STATION,384491,512103,343.0,1970,2025,daily-rain,12925,build
+12928,cumbria,swindale-head-house,SWINDALE HEAD HOUSE,381729,517565,396.0,1970,1980,daily-rain,12925,build
+12929,cumbria,stainmore-well-head,"STAINMORE, WELL HEAD",381400,516343,310.0,1980,2024,daily-rain,12925,build
+12955,cumbria,greenside-mine,GREENSIDE MINE,336382,517418,335.0,1961,1962,daily-rain,12838,test
+12968,cumbria,wasdale-pike,WASDALE PIKE,353694,508529,564.0,1961,2006,daily-rain,01083,test
+12975,cumbria,mosedale-cottage,MOSEDALE COTTAGE,349556,509463,440.0,1961,2025,daily-rain,12975,build
+12981,cumbria,blea-water,BLEA WATER,345554,510844,427.0,1961,2025,daily-rain,12975,build
+12996,cumbria,kidmoor-no-2,KIDMOOR NO 2,347920,519386,335.0,1972,2006,daily-rain,12996,build
+13007,cumbria,gamblesby-twotop-hill,"GAMBLESBY, TWOTOP HILL",363418,540712,506.0,1974,1974,daily-rain,01773,build
+13046,cumbria,carrock-mine,CARROCK MINE,332088,533062,385.0,1974,2025,daily-rain,12893,test
+13048,cumbria,carrock-beck,CARROCK BECK,334698,535249,308.0,1974,1979,daily-rain,12893,test
+13049,cumbria,calebreck-hall,CALEBRECK HALL,334579,535918,305.0,1991,2025,daily-rain,12893,test
+13116,dumfriesshire,mid-height,MID HEIGHT,318318,601189,335.0,1970,2004,daily-rain,01023,build
+13171,dumfriesshire,cornal-burn,CORNAL BURN,313031,603627,335.0,1992,2001,daily-rain,01018,build
+13180,dumfriesshire,forest-of-ae-glenkiln-lochan,"FOREST OF AE, GLENKILN LOCHAN",302282,594055,315.0,1988,2006,daily-rain,13180,test
+13200,ayrshire,green-burn,GREEN BURN,263308,603550,431.0,1961,2002,daily-rain,13200,build
+13204,ayrshire,afton-filters-no-4,AFTON FILTERS NO 4,262972,605008,389.0,1961,1984,daily-rain,13200,build
+13208,dumfriesshire,wanlockhead,WANLOCKHEAD,286121,613815,343.0,1991,2025,daily-rain,00983,build
+13210,dumfriesshire,poltallan-burn,POLTALLAN BURN,269205,607492,472.0,1961,2000,daily-rain,13200,build
+13211,dumfriesshire,euchan-bank,"EUCHAN, BANK",270507,606451,329.0,1961,1962,daily-rain,13200,build
+13251,kirkcudbrightshire,upper-black-laggan,UPPER BLACK LAGGAN,247588,576776,408.0,1986,2025,daily-rain,13251,build
+13286,kirkcudbrightshire,blaree-burn,BLAREE BURN,251089,589689,384.0,1975,1995,daily-rain,01028,build
+13288,kirkcudbrightshire,craigrine-lane-mannoch,"CRAIGRINE, LANE MANNOCH",252505,588193,330.0,1988,2025,daily-rain,01028,build
+13289,kirkcudbrightshire,loch-dungeon,LOCH DUNGEON,251506,584997,343.0,1967,2025,daily-rain,01028,build
+13290,kirkcudbrightshire,forrest-lodge,FORREST LODGE,255384,586539,152.0,1954,2005,daily-weather,01028,build
+13298,kirkcudbrightshire,barwhillanty-house,BARWHILLANTY HOUSE,272402,570652,125.0,1999,2025,daily-weather daily-temperature,13298,test
+13305,kirkcudbrightshire,loch-fleet-craigwhinnie,"LOCH FLEET, CRAIGWHINNIE",255673,569824,340.0,1985,1995,daily-rain,13305,test
+13319,kirkcudbrightshire,craignarget,CRAIGNARGET,251685,571180,370.0,1992,1997,daily-rain,13305,test
+13343,wigtownshire,logan-botanic-garden,LOGAN BOTANIC GARDEN,209685,542464,27.0,2000,2025,daily-weather daily-temperature,13343,build
+13360,ayrshire,loch-bradan-no-4,LOCH BRADAN NO 4,243728,597850,308.0,1977,1993,daily-rain,13360,test
+13363,ayrshire,loch-bradan-no-3,LOCH BRADAN NO 3,243620,598411,311.0,1962,1970,daily-rain,13360,test
+13403,ayrshire,hillhead-water-tank,HILLHEAD WATER TANK,249417,628284,172.0,1946,1981,daily-weather,13403,test
+13455,ayrshire,rye-water,RYE WATER,225224,658487,315.0,1961,1998,daily-rain,01008,test
+13457,ayrshire,catburn,CATBURN,225497,655913,309.0,1961,2000,daily-rain,01008,test
+13459,ayrshire,routdane-burn,ROUTDANE BURN,226621,657317,318.0,1961,1998,daily-rain,01008,test
+13467,ayrshire,dalry-bradshaw,"DALRY, BRADSHAW",223906,653860,320.0,1961,1998,daily-rain,01008,test
+13500,ayrshire,knockencorsan,KNOCKENCORSAN,224591,667650,317.0,1961,1998,daily-rain,13500,build
+13514,lanarkshire,thick-cleuch,THICK CLEUCH,295219,602121,457.0,1961,1998,daily-rain,13514,build
+13515,lanarkshire,daerhead,DAERHEAD,296383,602985,397.0,1961,1964,daily-rain,13514,build
+13518,lanarkshire,new-kirkhope,NEW KIRKHOPE,296316,605547,357.0,1961,2000,daily-rain,13514,build
+13519,lanarkshire,new-crookburn,NEW CROOKBURN,296572,605652,354.0,1961,1998,daily-rain,13514,build
+13523,lanarkshire,white-burn,WHITE BURN,299691,606025,381.0,1961,2001,daily-rain,13514,build
+13524,lanarkshire,sweetshaw-burn,SWEETSHAW BURN,298299,608952,351.0,1961,1973,daily-rain,13514,build
+13527,lanarkshire,potrenick-burn,POTRENICK BURN,293379,610070,306.0,1961,2001,daily-rain,13514,build
+13529,lanarkshire,risingclaw,RISINGCLAW,303613,619965,480.0,1961,2000,daily-rain,00992,test
+13530,lanarkshire,peat-rig-no-2,PEAT RIG NO 2,301294,620908,427.0,1961,1998,daily-rain,00992,test
+13531,lanarkshire,whitecamp,WHITECAMP,302887,621429,358.0,1961,1998,daily-rain,00992,test
+13533,lanarkshire,hillshaw,HILLSHAW,304170,625186,549.0,1961,2000,daily-rain,00992,test
+13538,lanarkshire,auchandaff,AUCHANDAFF,278219,623603,358.0,1961,1988,daily-rain,00986,test
+13539,lanarkshire,stonehill,STONEHILL,283789,621447,305.0,1968,1968,daily-rain,00986,test
+13543,lanarkshire,coulter-resr,COULTER RESR,303529,627649,347.0,1971,2025,daily-rain,00992,test
+13545,lanarkshire,cowgill-resr-no-2,COWGILL RESR NO 2,300793,629492,302.0,1970,2000,daily-rain,00992,test
+13569,lanarkshire,dunside-resr,DUNSIDE RESR,274817,637284,308.0,1916,1961,daily-rain,13569,build
+13570,lanarkshire,dunside-resr-no-2,DUNSIDE RESR NO 2,274814,637173,305.0,1961,2003,daily-rain,13569,build
+13580,lanarkshire,distinkhorn,DISTINKHORN,258730,632986,386.0,1989,2025,daily-rain,00973,test
+13638,lanarkshire,glasgow-old-observatory,"GLASGOW, OLD OBSERVATORY",256520,667253,55.0,1857,1876,daily-temperature,00977,build
+13642,renfrewshire,calder-water-barytes-mine,"CALDER WATER, BARYTES MINE",228309,665050,307.0,1961,2002,daily-rain,13500,build
+13644,renfrewshire,queenside-loch,QUEENSIDE LOCH,229409,664337,384.0,1961,2002,daily-rain,13500,build
+13660,renfrewshire,creuch-hill,CREUCH HILL,226704,668791,411.0,1961,1998,daily-rain,13500,build
+13680,renfrewshire,south-moorhouse-w-wks,SOUTH MOORHOUSE W WKS,252591,651122,227.0,1949,1989,daily-weather,13680,build
+13713,perthshire-in-central-region,allt-nan-caorrunn-no-2,ALLT NAN CAORRUNN NO 2,227735,722126,341.0,1967,2012,daily-rain,13713,test
+13716,perthshire-in-central-region,lairig-arnan-no-2,"LAIRIG, ARNAN NO 2",229617,718150,340.0,1961,2012,daily-rain,13713,test
+13723,dunbartonshire,allt-a-chnoic,ALLT A CHNOIC,225659,713741,411.0,1961,2013,daily-rain,13723,test
+13725,dunbartonshire,sloy-main-adit-no-2,SLOY MAIN ADIT NO 2,229433,710468,204.0,1968,2005,daily-weather,00946,test
+13726,argyll-in-strathclyde-region,beinn-ime-south-no-2,"BEINN IME, SOUTH NO 2",226847,707898,381.0,1961,2012,daily-rain,00946,test
+13731,stirling-in-central-region,corriearklet,CORRIEARKLET,238219,709903,290.0,1955,1994,daily-weather,13731,test
+13821,argyll-in-strathclyde-region,allt-uaine,ALLT UAINE,226302,711263,342.0,1961,2012,daily-rain,13723,test
+13822,argyll-in-strathclyde-region,allt-uaine-no-2,ALLT UAINE NO 2,226178,711268,338.0,1977,1977,daily-rain,13723,test
+13823,argyll-in-strathclyde-region,upper-glen-fyne-no-2,UPPER GLEN FYNE NO 2,221716,721706,335.0,1967,2012,daily-rain,13823,build
+13825,argyll-in-strathclyde-region,allt-na-lairige,ALLT NA LAIRIGE,225115,717107,328.0,1977,2025,daily-rain,13713,test
+13828,argyll-in-strathclyde-region,clachan-power-station,CLACHAN POWER STATION,219433,713109,8.0,1947,1976,daily-weather,13723,test
+13830,argyll-in-strathclyde-region,shira-main-dam,SHIRA MAIN DAM,216028,720388,351.0,1961,2025,daily-rain,13823,build
+13836,argyll-in-strathclyde-region,beinn-bhreac-loch-awe,"BEINN BHREAC, LOCH AWE",202129,710422,427.0,1963,1997,daily-rain,13836,build
+13846,buteshire,arran-maol-donn,ARRAN: MAOL DONN,201102,640466,320.0,1966,1996,daily-rain,00937,sealed
+13939,argyll-in-strathclyde-region,ben-cruachan,BEN CRUACHAN,208136,729320,420.0,1961,2025,daily-rain,13939,build
+13944,argyll-in-strathclyde-region,inverawe-house,INVERAWE HOUSE,202125,731604,23.0,1967,2001,daily-weather,13939,build
+13953,argyll-in-highland-region,black-corries,BLACK CORRIES,229915,756139,361.0,1963,1975,daily-rain,13953,build
+13955,argyll-in-highland-region,altnafeadh,ALTNAFEADH,222073,756464,312.0,1961,1976,daily-rain,13955,test
+13956,argyll-in-strathclyde-region,dalness,DALNESS,216874,751226,73.0,1957,1976,daily-weather,13956,build
+13990,argyll-in-highland-region,blackwater-dam-south-no-2,"BLACKWATER DAM, SOUTH NO 2",224498,760151,315.0,1961,1962,daily-rain,13955,test
+13991,argyll-in-highland-region,blackwater-dam-south,"BLACKWATER DAM, SOUTH",224498,760151,335.0,1905,1985,daily-rain,13955,test
+13992,inverness-shire,loch-eilde-beg,LOCH EILDE BEG,225079,765254,343.0,1961,2007,daily-rain,13992,build
+13994,inverness-shire,loch-eilde-mhor-no-2,LOCH EILDE MHOR NO 2,221745,763165,344.0,1961,2007,daily-rain,13955,test
+14003,inverness-shire,allt-coire-a-bhinnean,ALLT COIRE A BHINNEAN,223823,768873,405.0,1969,1996,daily-rain,13992,build
+14018,inverness-shire,loch-pattack,LOCH PATTACK,254180,779847,433.0,1961,1999,daily-rain,14018,test
+14020,inverness-shire,corrour-lodge,CORROUR LODGE,241173,769849,390.0,1993,2004,daily-rain,14020,test
+14025,inverness-shire,fersit,FERSIT,235084,778220,259.0,1954,2002,daily-weather,00105,test
+14040,inverness-shire,fort-william-factory,"FORT WILLIAM, FACTORY",213028,775139,23.0,1949,1994,daily-weather,00101,build
+14093,ross-and-cromarty,achnagart,ACHNAGART,196114,815072,15.0,2003,2025,daily-temperature,14093,test
+14112,ross-and-cromarty,bealach-na-ba,BEALACH NA BA,178684,841072,384.0,1971,1998,daily-rain,14112,test
+14132,ross-and-cromarty,loch-gleann-na-muice,LOCH GLEANN NA MUICE,206280,868102,316.0,1961,2004,daily-rain,00066,build
+14169,inverness-shire,rhum-coire-dubh,RHUM: COIRE DUBH,138886,797655,320.0,1961,2013,daily-rain,00089,test
+14171,inverness-shire,rhum-hallival,RHUM: HALLIVAL,139680,796712,457.0,1986,2003,daily-rain,00089,test
+14274,ross-and-cromarty,glackour,GLACKOUR,219096,882001,20.0,1946,1976,daily-weather,14274,test
+14275,ross-and-cromarty,strone-nea,STRONE NEA,220388,884284,366.0,1961,1994,daily-rain,14274,test
+14395,shetland,shetland-mossy-hill,SHETLAND: MOSSY HILL,439576,1120330,229.0,1963,1991,daily-weather,00004,build
+14444,sutherland,dunrobin-castle-gardens,DUNROBIN CASTLE GARDENS,285196,900735,6.0,2001,2025,daily-weather daily-temperature,14444,sealed
+14457,sutherland,ben-more-assynt,BEN MORE ASSYNT,231187,918596,350.0,1982,2000,daily-rain,00040,test
+14466,sutherland,maovally,MAOVALLY,238252,921200,410.0,1979,2012,daily-rain,00040,test
+14488,ross-and-cromarty,gleann-beag,GLEANN BEAG,233568,883605,335.0,1963,2025,daily-rain,14488,test
+14507,ross-and-cromarty,loch-bad-a-bhathaich,LOCH BAD A BHATHAICH,254223,879125,317.0,1965,2004,daily-rain,14507,test
+14508,ross-and-cromarty,ardross-glensax-no-2,"ARDROSS, GLENSAX NO 2",262911,873805,180.0,1946,1993,daily-weather,14508,build
+14555,ross-and-cromarty,dubh-choille-no-2,DUBH CHOILLE NO 2,239687,868421,351.0,1963,2003,daily-rain,14555,sealed
+14560,ross-and-cromarty,fairburn-house,FAIRBURN HOUSE,245480,852816,152.0,1946,1977,daily-weather,14560,build
+14661,inverness-shire,bhlaraidh-headpond-no-2,BHLARAIDH HEADPOND NO 2,235591,818431,375.0,1977,2013,daily-rain,14661,test
+14662,inverness-shire,loch-a-chrathaich,LOCH A CHRATHAICH,236714,820838,536.0,1961,2012,daily-rain,14661,test
+14669,inverness-shire,sronlairig-lodge,SRONLAIRIG LODGE,253495,806946,358.0,1961,2005,daily-rain,14669,sealed
+14682,inverness-shire,glenurquhart-forest,GLENURQUHART FOREST,242692,828629,305.0,1961,2009,daily-rain,00114,build
+14713,inverness-shire,coignafearn-lodge,COIGNAFEARN LODGE,268119,815253,445.0,1961,1967,daily-rain,14713,build
+14714,inverness-shire,coignafearn,COIGNAFEARN,270917,817727,380.0,1989,2025,daily-rain,14713,build
+14717,inverness-shire,dalmigavie-lodge,DALMIGAVIE LODGE,275318,823383,351.0,1961,1963,daily-rain,00123,test
+14718,inverness-shire,garbole,GARBOLE,275643,824153,340.0,1984,2012,daily-rain,00123,test
+14721,inverness-shire,kyllachy,KYLLACHY,279026,826391,328.0,1967,1976,daily-rain,00123,test
+14726,nairnshire,ardclach-glenferness,"ARDCLACH, GLENFERNESS",293618,842804,213.0,1946,1978,daily-weather,14726,build
+14734,moray-in-highland-region,lochindorb-lodge,LOCHINDORB LODGE,296912,835369,305.0,1964,1984,daily-rain,14726,build
+14736,moray-in-highland-region,lochindorb,LOCHINDORB,297035,835477,305.0,1989,2006,daily-rain,14726,build
+14752,moray-in-grampian-region,glenlatterach-filters,GLENLATTERACH FILTERS,320017,854672,151.0,1969,1991,daily-weather,14752,test
+14753,moray-in-grampian-region,loch-romach,LOCH ROMACH,307328,851824,155.0,1970,1989,daily-weather,14753,test
+14765,inverness-shire,glenshero,GLENSHERO,256340,792919,268.0,1946,1994,daily-weather,14765,sealed
+14769,inverness-shire,dalwhinnie-stores,DALWHINNIE STORES,263467,784100,361.0,1967,2007,daily-weather daily-rain,00111,build
+14771,inverness-shire,crubenmore,CRUBENMORE,268110,792193,305.0,1974,1979,daily-rain,00111,build
+14776,inverness-shire,gaick-lodge,GAICK LODGE,275609,784833,436.0,1961,2003,daily-rain,14776,test
+14777,inverness-shire,tromie-dam,TROMIE DAM,276256,788155,436.0,1961,2025,daily-rain,14776,test
+14780,inverness-shire,glenfeshie-lodge-carnachuin,"GLENFESHIE LODGE, CARNACHUIN",284572,794041,357.0,1961,1999,daily-rain,14780,build
+14784,inverness-shire,glen-einich,GLEN EINICH,292576,802847,475.0,1961,2005,daily-rain,00121,build
+14786,inverness-shire,loch-morlich-no-2,LOCH MORLICH NO 2,297896,809617,324.0,1980,1992,daily-rain,00117,sealed
+14787,inverness-shire,loch-morlich-no-1,LOCH MORLICH NO 1,297777,809731,327.0,1961,1980,daily-rain,00117,sealed
+14792,inverness-shire,dorback,DORBACK,306152,818775,365.0,1994,2014,daily-rain,00130,build
+14808,banffshire,tomintoul-no-3,TOMINTOUL NO 3,316390,817663,340.0,1982,1990,daily-rain,00139,test
+14809,banffshire,tomintoul-st-micheals-centre,"TOMINTOUL, ST MICHEALS CENTRE",316889,818432,355.0,1993,1996,daily-rain,00139,test
+14810,banffshire,tomintoul-no-4,TOMINTOUL NO 4,316891,818543,350.0,1991,1993,daily-rain,00139,test
+14811,banffshire,tomintoul-no-2,TOMINTOUL NO 2,317309,818312,355.0,1979,1981,daily-rain,00139,test
+14812,banffshire,tomintoul,TOMINTOUL,317072,818540,347.0,1971,1979,daily-rain,00139,test
+14813,banffshire,the-bochel,THE BOCHEL,322408,823001,305.0,1968,2004,daily-rain,00139,test
+14823,banffshire,rochomie-resr,ROCHOMIE RESR,344064,863288,94.0,1969,1992,daily-weather,00138,build
+14832,banffshire,the-buck,THE BUCK,339673,824603,372.0,1964,1965,daily-rain,14832,build
+14835,banffshire,cabrach-lodge,CABRACH LODGE,339098,826504,341.0,1978,1994,daily-rain,14832,build
+14837,banffshire,aldivalloch,ALDIVALLOCH,335905,826442,358.0,1964,1968,daily-rain,14837,test
+14839,banffshire,cabrach-no-2,CABRACH NO 2,338926,827064,317.0,1961,1980,daily-rain,14832,build
+14842,banffshire,black-water,BLACK WATER,332570,828722,457.0,1964,1995,daily-rain,14837,test
+14844,aberdeenshire,bruntland,BRUNTLAND,344900,827981,329.0,1966,1971,daily-rain,14832,build
+14847,aberdeenshire,clashindarroch-forest,CLASHINDARROCH FOREST,345905,835650,309.0,1968,1997,daily-rain,00156,test
+14850,banffshire,drummuir-castle,DRUMMUIR CASTLE,337202,844125,189.0,1946,1993,daily-weather,00141,test
+14893,aberdeenshire,culchavie,CULCHAVIE,319229,808475,478.0,1972,2018,daily-rain,00144,build
+14895,aberdeenshire,ernan-shiel,ERNAN SHIEL,327110,812782,486.0,1972,1998,daily-rain,00144,build
+14896,aberdeenshire,edinglassie-house,EDINGLASSIE HOUSE,332784,812351,358.0,1967,2000,daily-rain,14896,test
+14900,aberdeenshire,deskryshiel,DESKRYSHIEL,340673,810448,353.0,1972,2025,daily-rain,14900,sealed
+14901,aberdeenshire,glenbuchat-lodge,GLENBUCHAT LODGE,333311,818800,381.0,1964,2006,daily-rain,14896,test
+14902,aberdeenshire,rinmore,RINMORE,341373,817119,320.0,1964,1966,daily-rain,14896,test
+14931,aberdeenshire,derry-lodge-no-2,DERRY LODGE NO 2,303624,793220,427.0,1954,1984,daily-weather daily-rain,14931,sealed
+14933,aberdeenshire,beinn-bhreac-cairngorms,"BEINN BHREAC, CAIRNGORMS",305772,796845,884.0,1918,1967,daily-rain,14931,sealed
+14934,aberdeenshire,meall-an-lundain,MEALL AN LUNDAIN,305383,795740,686.0,1968,1979,daily-rain,14931,sealed
+14935,aberdeenshire,inverey,INVEREY,308884,789315,347.0,1992,2025,daily-rain,14931,sealed
+14938,aberdeenshire,braemar-irrigation-farm,BRAEMAR IRRIGATION FARM,314777,792084,323.0,1961,2004,daily-rain,00147,build
+14939,aberdeenshire,danzig-shiel,DANZIG SHIEL,320212,790417,320.0,1971,1997,daily-rain,00147,build
+14942,aberdeenshire,gairnshiel-lodge,GAIRNSHIEL LODGE,329502,800715,335.0,1961,2025,daily-rain,00148,build
+14944,aberdeenshire,spittal-of-glenmuick,SPITTAL OF GLENMUICK,330879,785104,412.0,1983,2009,daily-rain,14944,test
+14945,aberdeenshire,alltnaguibhsaich,ALLTNAGUIBHSAICH,329793,785679,418.0,1918,1983,daily-rain,14944,test
+14946,aberdeenshire,inchnabobart,INCHNABOBART,330980,787552,387.0,1961,1971,daily-rain,14944,test
+14952,aberdeenshire,morven,MORVEN,339271,805570,522.0,1973,2020,daily-rain,14900,sealed
+14997,kincardineshire,goyle-hill,GOYLE HILL,368633,782309,427.0,1968,2006,daily-rain,14997,build
+15003,angus,glen-lee,GLEN LEE,337396,781549,471.0,1961,2003,daily-rain,00187,test
+15080,perthshire-in-central-region,auchlyne-west,AUCHLYNE WEST,248636,730688,427.0,1961,2012,daily-rain,15080,test
+15087,perthshire-in-central-region,ben-challum-no-2,BEN CHALLUM NO 2,240224,733448,383.0,1979,2012,daily-rain,00195,sealed
+15091,perthshire-in-central-region,lairig-nan-lunn,LAIRIG NAN LUNN,244805,738960,524.0,1961,2012,daily-rain,15091,build
+15103,perthshire-in-central-region,lochan-breachlaich,LOCHAN BREACHLAICH,261742,731465,442.0,1977,2025,daily-rain,15103,build
+15105,perthshire-in-tayside-region,lawers-dam-no-2,LAWERS DAM NO 2,259779,739216,512.0,1982,2006,daily-rain,15105,sealed
+15106,perthshire-in-tayside-region,lawers-dam,LAWERS DAM,259714,739107,515.0,1977,1982,daily-rain,15105,sealed
+15107,perthshire-in-tayside-region,allt-a-mhoirneas,ALLT A MHOIRNEAS,260364,738305,457.0,1977,2009,daily-rain,15105,sealed
+15116,perthshire-in-tayside-region,beinn-bhreac-loch-tay,"BEINN BHREAC, LOCH TAY",271618,739842,518.0,1966,2007,daily-rain,00205,build
+15118,perthshire-in-tayside-region,auch-allt-tarabhan,"AUCH, ALLT TARABHAN ",237129,739584,366.0,1961,2012,daily-rain,15091,build
+15124,perthshire-in-tayside-region,lubreoch-dam-no-2,LUBREOCH DAM NO 2,245891,741706,312.0,1964,1976,daily-weather daily-rain,15091,build
+15132,perthshire-in-tayside-region,giorra-dam,GIORRA DAM,251040,746311,419.0,1977,2009,daily-rain,15132,build
+15139,perthshire-in-tayside-region,gleann-da-eigg-no-2,GLEANN DA EIGG NO 2,259564,742008,605.0,1979,2012,daily-rain,15105,sealed
+15153,perthshire-in-tayside-region,loch-rannoch-station,LOCH RANNOCH STATION,242370,757769,297.0,1969,2000,mean-wind,15153,test
+15157,perthshire-in-tayside-region,ericht-dam-no-2,ERICHT DAM NO 2,250820,762585,358.0,1977,2025,daily-rain,00196,build
+15158,perthshire-in-tayside-region,ericht-dam-no-1,ERICHT DAM NO 1,251076,762911,365.0,1961,1978,daily-rain,00196,build
+15161,perthshire-in-tayside-region,allt-a-chreagain-odhair,ALLT A CHREAGAIN ODHAIR,261870,763432,427.0,1975,2003,daily-rain,15161,build
+15163,perthshire-in-tayside-region,allt-na-bogair,ALLT NA BOGAIR,259589,753816,390.0,1961,2006,daily-rain,15163,sealed
+15170,perthshire-in-tayside-region,fincastle-house,FINCASTLE HOUSE,286870,762236,302.0,1961,2024,daily-rain,00214,test
+15172,perthshire-in-tayside-region,garry-tunnel-intake,GARRY TUNNEL INTAKE,262457,770096,421.0,1967,2012,daily-rain,15161,build
+15175,perthshire-in-tayside-region,allt-dubhaig,ALLT DUBHAIG,264192,772713,416.0,1961,2025,daily-rain,15161,build
+15177,perthshire-in-tayside-region,edendon-bridge,EDENDON BRIDGE,271517,770588,317.0,1968,1974,daily-rain,15177,test
+15178,perthshire-in-tayside-region,sronphadruig-lodge,SRONPHADRUIG LODGE,271415,779168,497.0,1961,2012,daily-rain,15178,sealed
+15179,perthshire-in-tayside-region,dalnacardoch-lodge,DALNACARDOCH LODGE,272120,770346,320.0,1974,2003,daily-rain,15177,test
+15180,perthshire-in-tayside-region,dalnacardoch,DALNACARDOCH,272697,767210,434.0,1977,1978,daily-rain,15177,test
+15186,perthshire-in-tayside-region,bruar-intake,BRUAR INTAKE,282324,772497,381.0,1961,2012,daily-rain,15186,test
+15187,perthshire-in-tayside-region,blair-castle,BLAIR CASTLE,286416,765812,137.0,1954,1977,daily-weather,00214,test
+15190,perthshire-in-tayside-region,forest-lodge-no-2,FOREST LODGE NO 2,293175,774209,305.0,1974,1999,daily-rain,00215,test
+15198,perthshire-in-tayside-region,lochan-oisinneach-mor,LOCHAN OISINNEACH MOR,302597,754268,427.0,1961,2000,daily-rain,15198,build
+15199,perthshire-in-tayside-region,capel-hill-west,CAPEL HILL WEST,302911,751922,354.0,1961,2000,daily-rain,15198,build
+15201,perthshire-in-tayside-region,craigvinean-forest,CRAIGVINEAN FOREST,299441,742761,351.0,1968,2018,daily-rain,15201,build
+15205,perthshire-in-tayside-region,scotston,SCOTSTON,290584,742648,351.0,1974,1983,daily-rain,15201,build
+15213,angus,the-linns,THE LINNS,319887,770381,396.0,1961,2000,daily-rain,00225,test
+15219,angus,glen-damff,GLEN DAMFF,324858,764944,351.0,1961,2011,daily-rain,15219,test
+15220,angus,barney,BARNEY,325384,763599,345.0,1961,2005,daily-rain,15219,test
+15221,angus,glenhead,GLENHEAD,327300,764790,366.0,1961,2005,daily-rain,15219,test
+15222,angus,clintlaw,CLINTLAW,325776,761588,317.0,1961,2005,daily-rain,15219,test
+15229,angus,glendye,GLENDYE,329578,762079,320.0,1961,2005,daily-rain,15219,test
+15230,angus,longdrum,LONGDRUM,327800,761886,319.0,1961,2005,daily-rain,15219,test
+15249,perthshire-in-tayside-region,dalhenzean-lodge,DALHENZEAN LODGE,313108,767399,335.0,1980,2016,daily-rain,00225,test
+15256,perthshire-in-tayside-region,loch-benachally,LOCH BENACHALLY,307831,749696,308.0,1977,2001,daily-rain,15198,build
+15257,perthshire-in-tayside-region,loch-benachally-south,LOCH BENACHALLY SOUTH,307818,749139,323.0,1961,2001,daily-rain,15198,build
+15265,perthshire-in-tayside-region,capel-hill-north,CAPEL HILL NORTH,303800,753238,411.0,1961,2000,daily-rain,15198,build
+15276,perthshire-in-tayside-region,almond-intake,ALMOND INTAKE,275798,733368,375.0,1961,2012,daily-rain,15276,build
+15278,perthshire-in-tayside-region,auchnafree-lodge,AUCHNAFREE LODGE,281908,733638,305.0,1972,2008,daily-rain,15276,build
+15282,perthshire-in-tayside-region,fendoch-burn-no-2,FENDOCH BURN NO 2,288805,728774,396.0,1974,2001,daily-rain,15282,build
+15300,perthshire-in-tayside-region,glen-beich,GLEN BEICH,264959,727908,450.0,1979,2012,daily-rain,15103,build
+15306,perthshire-in-tayside-region,ben-vorlich,BEN VORLICH,264787,716663,433.0,1961,2017,daily-rain,15306,test
+15317,perthshire-in-tayside-region,lednock-power-station,LEDNOCK POWER STATION,269790,730430,356.0,1982,2012,daily-rain,15317,sealed
+15319,perthshire-in-tayside-region,lednock-dam,LEDNOCK DAM,273003,728550,347.0,1967,1976,daily-weather daily-rain,15317,sealed
+15322,perthshire-in-tayside-region,monzievaird,MONZIEVAIRD,278673,726156,369.0,1974,2003,daily-rain,15322,test
+15323,perthshire-in-tayside-region,strowan,STROWAN,281181,725306,372.0,1974,2003,daily-rain,15322,test
+15334,perthshire-in-tayside-region,turret-dam,TURRET DAM,282196,726280,341.0,1961,1962,daily-rain,15322,test
+15338,perthshire-in-tayside-region,barvick-burn,BARVICK BURN,283877,726790,378.0,1974,2003,daily-rain,15322,test
+15343,perthshire-in-tayside-region,cnoc-beithe,CNOC BEITHE,286723,727047,393.0,1974,2003,daily-rain,15282,build
+15360,perthshire-in-tayside-region,chapel-burn,CHAPEL BURN,305772,709433,308.0,1961,2004,daily-rain,15360,sealed
+15381,fife,auchtermuchty-rossie,"AUCHTERMUCHTY, ROSSIE",325650,712491,75.0,1997,2025,daily-weather daily-temperature,15381,build
+15408,perthshire-in-tayside-region,littlerig,LITTLERIG,301316,706973,320.0,1965,1966,daily-rain,15360,sealed
+15451,stirling-in-central-region,achaidh-burn,ACHAIDH BURN,236887,704271,366.0,1961,1993,daily-rain,15451,test
+15459,stirling-in-central-region,beinn-a-bhan-no-2,BEINN A BHAN NO 2,240020,701701,457.0,1962,1994,daily-rain,15451,test
+15460,stirling-in-central-region,beinn-a-bhan,BEINN A BHAN,239905,701928,457.0,1961,1964,daily-rain,15451,test
+15462,perthshire-in-central-region,beinn-uamha-no-2,BEINN UAMHA NO 2,238898,706534,450.0,1994,2006,daily-rain,15451,test
+15465,perthshire-in-central-region,couligartan-no-2,COULIGARTAN NO 2,245391,700724,49.0,1955,2007,daily-weather,15451,test
+15497,perthshire-in-central-region,monachyle-burn,MONACHYLE BURN,248001,725029,412.0,1981,1984,daily-rain,00201,test
+15499,perthshire-in-central-region,monachyle-burn-no-2,MONACHYLE BURN NO 2,247304,722825,310.0,1986,1997,daily-rain,00201,test
+15507,perthshire-in-central-region,meall-reamhar-no-3,MEALL REAMHAR NO 3,252120,722655,533.0,1982,1999,daily-rain,00201,test
+15519,perthshire-in-central-region,glengyle,GLENGYLE,238783,713335,116.0,1955,1994,daily-weather,13731,test
+15523,stirling-in-central-region,stronachlachar,STRONACHLACHAR,240221,710384,117.0,1955,1998,daily-weather,13731,test
+15531,perthshire-in-central-region,glen-finglas,GLEN FINGLAS,249028,712180,335.0,1961,2010,daily-rain,15531,test
+15535,perthshire-in-central-region,brig-o-turk,BRIG O TURK,253724,706335,84.0,1954,1994,daily-weather,00197,build
+15555,perthshire-in-tayside-region,carim-lodge,CARIM LODGE,286380,704895,332.0,1982,1990,daily-rain,15555,build
+15584,clackmannanshire,burnfoot-burn,BURNFOOT BURN,290685,703446,401.0,1961,2004,daily-rain,15555,build
+15590,perthshire-in-tayside-region,frandy-burn,FRANDY BURN,293346,703156,319.0,1961,2004,daily-rain,15555,build
+15712,midlothian-in-lothian-region,edinburgh-essex-road,"EDINBURGH, ESSEX ROAD",318017,675780,26.0,1961,1983,daily-weather,00246,build
+15757,peebleshire,north-esk-resr,NORTH ESK RESR,315418,657795,351.0,1926,1973,daily-rain,15757,build
+15779,midlothian-in-lothian-region,bowbate-no-2,BOWBATE NO 2,329562,648526,387.0,1977,2022,daily-rain,15779,test
+15783,peebleshire,portmore-resr-no-3,PORTMORE RESR NO 3,326079,650587,317.0,1971,1976,daily-rain,15779,test
+15784,peebleshire,portmore-resr,PORTMORE RESR,326018,650700,305.0,1958,1994,daily-weather daily-rain,15779,test
+15845,east-lothian,west-hopes-no-2,WEST HOPES NO 2,355083,662211,247.0,1957,2003,daily-weather,00262,sealed
+15860,east-lothian,white-castle,WHITE CASTLE,361899,668379,301.0,1977,2001,daily-rain,00262,sealed
+15888,peebleshire,fruid-farm,FRUID FARM,310726,618257,314.0,1961,2003,daily-rain,15888,build
+15890,peebleshire,brawns-dod,BRAWNS DOD,310308,619490,472.0,1961,2002,daily-rain,15888,build
+15893,peebleshire,fruid-dam,FRUID DAM,308875,620521,312.0,1964,2003,daily-rain,15888,build
+15894,peebleshire,menzion-burn,MENZION BURN,311631,619240,436.0,1966,2000,daily-rain,15888,build
+15897,peebleshire,quarter-hill,QUARTER HILL,309695,623510,365.0,1961,1992,daily-rain,15888,build
+15918,peebleshire,baddinsgill-resr,BADDINSGILL RESR,312611,655402,335.0,1968,1994,daily-weather daily-rain,15757,build
+15938,selkirkshire,caddonhead,CADDONHEAD,340077,641133,320.0,1961,2005,daily-rain,00281,build
+15950,selkirkshire,megget-head,MEGGET HEAD,315187,619949,451.0,1961,2002,daily-rain,15888,build
+15973,berwickshire,scoured-rig,SCOURED RIG,358364,651827,360.0,1966,2014,daily-rain,00267,test
+16001,roxburghshire,shiringscleuch-no-2,SHIRINGSCLEUCH NO 2,335796,615147,317.0,1970,2003,daily-rain,16001,build
+16026,northumberland,low-bleakhope,LOW BLEAKHOPE,393390,615350,305.0,1973,1995,daily-rain,01652,build
+16031,northumberland,chillingham-barns,CHILLINGHAM BARNS,405274,626255,70.0,1998,2025,daily-temperature,16031,build
+16043,northumberland,goldscleugh,GOLDSCLEUGH,391381,623256,305.0,1964,2025,daily-rain,00288,build
+16055,east-lothian,hungry-snout,HUNGRY SNOUT,366487,663332,218.0,1957,1994,daily-weather,00270,build
+16582,northumberland,blacklot,BLACKLOT,383716,548270,415.0,1995,1995,daily-weather daily-temperature daily-rain,00295,test
+16588,kent,gravesend-broadness,"GRAVESEND, BROADNESS",560631,176424,3.0,1995,2018,mean-wind daily-weather daily-temperature,16588,test
+16589,northumberland,redesdale-camp,REDESDALE CAMP,382377,599021,211.0,1997,2025,mean-wind daily-weather daily-temperature,00293,test
+16592,durham,forest-in-teesdale,FOREST-IN-TEESDALE,387196,529453,372.0,1946,1979,daily-rain,01087,test
+16596,north-yorkshire,topcliffe,TOPCLIFFE,439887,478978,25.0,1997,2025,mean-wind daily-weather daily-temperature,00342,test
+16609,kirkcudbrightshire,loch-fleet-south,"LOCH FLEET, SOUTH",256110,569476,338.0,1995,1999,daily-rain,13305,test
+16611,powys-south,sennybridge-no-2,SENNYBRIDGE NO 2,289382,241745,307.0,1995,2025,mean-wind daily-weather daily-temperature daily-rain,16611,build
+16628,durham,ireshopeburn-high-greenwell,"IRESHOPEBURN, HIGH GREENWELL",385998,538248,385.0,1995,2002,daily-rain,00318,test
+16660,ross-and-cromarty,ratagan,RATAGAN,191984,819628,4.0,1969,1989,daily-weather,14093,test
+16672,inverness-shire,dalwhinnie,DALWHINNIE,263793,784758,358.0,1961,1961,daily-rain,00111,build
+16676,banffshire,glenlivet-clashnoir,"GLENLIVET, CLASHNOIR",322272,822224,331.0,1957,1961,daily-weather daily-temperature daily-rain,00139,test
+16710,staffordshire,flash,FLASH,402969,367549,472.0,1961,1966,daily-rain,00539,build
+16725,lincolnshire,wainfleet-no-2,WAINFLEET NO 2,552188,356942,3.0,1996,2025,mean-wind daily-weather daily-temperature,00390,build
+16769,west-sussex,wiggonholt,WIGGONHOLT,505913,116475,28.0,1995,2021,daily-weather daily-temperature,16769,test
+16820,dyfed,aberystwyth-corporation-yard,"ABERYSTWYTH, CORPORATION YARD",258418,281375,4.0,1912,1980,daily-weather daily-temperature,01205,build
+16831,clwyd,colwyn-bay-council-offices,"COLWYN BAY, COUNCIL OFFICES",284791,378956,25.0,1908,1929,daily-weather daily-temperature,01149,build
+16843,staffordshire,flash-northfield,"FLASH, NORTHFIELD",402502,367103,450.0,1976,1979,daily-rain,00539,build
+16848,north-yorkshire,ribblehead,RIBBLEHEAD,376615,478866,312.0,1961,1971,daily-rain,12283,build
+16851,lancashire,morecambe-no-2,MORECAMBE NO 2,343827,464795,7.0,1994,2025,daily-weather daily-temperature,01105,test
+17176,buckinghamshire,high-wycombe-hqair,"HIGH WYCOMBE, HQAIR",482577,198811,204.0,1995,2022,mean-wind daily-weather daily-temperature,17176,test
+17182,durham,copley,COPLEY,408427,525436,253.0,1995,2025,daily-weather daily-temperature,01912,sealed
+17183,durham,hunt-hall-farm,HUNT HALL FARM,385329,530572,370.0,1995,2001,mean-wind daily-weather daily-temperature daily-rain,01087,test
+17189,perthshire-in-tayside-region,dall-rannoch-school,"DALL, RANNOCH SCHOOL",259372,756497,230.0,1961,2003,daily-weather daily-temperature,15163,sealed
+17210,clwyd,alwen,ALWEN,295958,352769,345.0,1959,2025,daily-weather daily-temperature daily-rain,11493,test
+17224,isle-of-wight,wight-needles-old-battery,WIGHT: NEEDLES OLD BATTERY,429569,84897,80.0,1996,2025,mean-wind,00846,test
+17309,merseyside,crosby,CROSBY,329912,400554,9.0,1996,2025,mean-wind daily-weather daily-temperature,17309,test
+17310,kincardineshire,fettercairn-glensaugh-no-2,"FETTERCAIRN, GLENSAUGH NO 2",367078,778091,171.0,1948,2025,daily-weather daily-temperature,14997,build
+17314,north-yorkshire,leeming,LEEMING,430492,489143,33.0,1965,2025,mean-wind daily-weather daily-temperature,17314,sealed
+17336,perthshire-in-central-region,glen-ogle,GLEN OGLE,257001,728058,564.0,1996,2022,mean-wind daily-weather daily-temperature,15103,build
+17344,cleveland,loftus,LOFTUS,473554,519234,158.0,1996,2025,mean-wind daily-weather daily-temperature,17344,test
+18903,western-isles,south-uist-range,SOUTH UIST RANGE,76310,842553,4.0,1996,2025,mean-wind daily-weather daily-temperature,18903,build
+18974,argyll-in-strathclyde-region,tiree,TIREE,99757,744893,13.0,1957,2025,mean-wind daily-weather daily-temperature,18974,build
+18975,kincardineshire,mongour,MONGOUR,376469,790161,315.0,1996,2025,daily-rain,00176,test
+18985,west-lothian-in-lothian-region,livingston-mill,LIVINGSTON MILL,303393,666842,108.0,1996,2022,daily-weather daily-temperature,00241,sealed
+19009,powys-north,pant-mawr-no-2,PANT MAWR NO 2,284440,282474,310.0,1996,2025,daily-rain,01187,build
+19144,greater-london,london-weather-centre,LONDON WEATHER CENTRE,531083,182032,43.0,1969,2001,mean-wind daily-weather daily-temperature,00694,build
+19148,buteshire,arran-cnocan-burn,ARRAN: CNOCAN BURN,200059,639733,330.0,1997,2013,daily-rain,00937,sealed
+19159,berkshire,upper-lambourn,UPPER LAMBOURN,431389,180216,142.0,1997,2017,daily-temperature,00819,build
+19172,western-isles,skye-lusa,SKYE: LUSA,170612,824894,18.0,1997,2017,mean-wind daily-weather daily-temperature,19172,test
+19175,somerset,hawkridge-post-office,HAWKRIDGE POST OFFICE,286020,130780,305.0,1997,2025,daily-rain,01284,test
+19187,warwickshire,coleshill,COLESHILL,421083,286942,96.0,1997,2025,mean-wind daily-weather daily-temperature,00593,test
+19188,essex,andrewsfield,ANDREWSFIELD,568742,224778,87.0,1997,2025,mean-wind daily-weather daily-temperature,19188,build
+19193,nairnshire,cawdor-castle-no-2,CAWDOR CASTLE NO 2,284877,849948,60.0,1997,2025,daily-weather daily-temperature,00126,test
+19203,cumbria,bridgefoot,BRIDGEFOOT,305955,529189,49.0,1997,2025,daily-temperature,19203,build
+19204,nottinghamshire,gringley-on-the-hill,GRINGLEY-ON-THE-HILL,474289,390489,68.0,1998,2025,daily-temperature,19204,build
+19206,south-glamorgan,st-athan,ST ATHAN,299864,168316,49.0,1997,2025,mean-wind daily-weather daily-temperature,01267,build
+19211,western-isles,harris-quidnish,HARRIS: QUIDNISH,109013,887240,13.0,1998,2025,daily-temperature,19211,build
+19259,dumfriesshire,dumfries-crichton-royal-no-2,"DUMFRIES, CRICHTON ROYAL NO 2",298572,573654,50.0,1997,2024,daily-weather daily-temperature,01015,build
+19260,midlothian-in-lothian-region,edinburgh-gogarbank,"EDINBURGH, GOGARBANK",316121,671364,57.0,1998,2025,mean-wind daily-weather daily-temperature,00246,build
+23417,argyll-in-strathclyde-region,islay-port-ellen,ISLAY: PORT ELLEN,132937,651248,17.0,1998,2025,mean-wind daily-weather daily-temperature,23417,test
+23450,east-sussex,wych-cross,WYCH CROSS,542547,131595,200.0,1998,2021,daily-weather daily-temperature,23450,test
+23458,argyll-in-strathclyde-region,jura-beinn-an-oir,JURA : BEINN AN OIR,148509,675089,312.0,1998,2025,daily-rain,00897,test
+23777,kincardineshire,crathes-no-2,CRATHES NO 2,375779,796844,60.0,1979,2005,daily-weather,00176,test
+23780,kinross-shire,loch-leven,LOCH LEVEN,315784,698758,122.0,1968,1989,daily-weather,00226,build
+23943,perthshire-in-tayside-region,spittal-of-glenshee,SPITTAL OF GLENSHEE,314698,764471,308.0,1998,1998,daily-weather daily-temperature daily-rain,00225,test
+24102,west-midlands,coventry-coundon,"COVENTRY, COUNDON",431650,280769,119.0,2001,2025,mean-wind daily-weather daily-temperature,10165,test
+24125,renfrewshire,glasgow-bishopton,"GLASGOW, BISHOPTON",241819,671108,59.0,1999,2025,mean-wind daily-weather daily-temperature,24125,build
+24218,gloucestershire,hartpury-college,HARTPURY COLLEGE,378631,222875,41.0,1998,2025,daily-weather daily-temperature,24218,build
+24219,norfolk,mannington-hall,MANNINGTON HALL,614186,332123,30.0,1999,2024,daily-weather daily-temperature,24219,test
+24780,devon,postbridge-fairholm,"POSTBRIDGE, FAIRHOLM",265853,79860,390.0,1999,2025,daily-rain,08412,build
+24793,cumbria,alston-springhouse-park,"ALSTON, SPRINGHOUSE PARK",370726,546333,320.0,1998,2019,daily-weather daily-temperature daily-rain,01775,test
+24802,shropshire,crossways,CROSSWAYS,320474,285875,415.0,1999,2007,daily-rain,10034,build
+24954,durham,killhope-head,KILLHOPE HEAD,380674,543052,550.0,1999,2007,daily-rain,01772,build
+24996,hereford-and-worcester,hereford-credenhill,"HEREFORD, CREDENHILL",345136,242708,76.0,1999,2025,mean-wind daily-weather daily-temperature,00664,build
+25003,ross-and-cromarty,bealach-mheinnidh,BEALACH MHEINNIDH,195790,873415,420.0,1999,2002,daily-rain,25003,test
+25048,powys-south,bwlch-y-sarnau,BWLCH Y SARNAU,302990,274618,395.0,2000,2025,daily-rain,01239,test
+25060,cumbria,wrynose-pass-no-2,WRYNOSE PASS NO 2,327870,502855,393.0,1999,2025,daily-rain,12658,test
+25315,orkney,orkney-loch-of-hundland,ORKNEY: LOCH OF HUNDLAND,329721,1025663,28.0,1999,2025,daily-weather daily-temperature,25315,test
+25318,lancashire,darwen-no-2,DARWEN NO 2,366875,420844,310.0,2000,2015,daily-weather daily-temperature daily-rain,01115,test
+25328,derbyshire,buxton-cat-and-fiddle,"BUXTON, CAT AND FIDDLE",400164,371886,515.0,1999,2025,daily-rain,00539,build
+25354,devon,hayford,HAYFORD,268505,66999,308.0,2000,2003,daily-rain,08452,test
+25618,cumbria,brampton-no-3,BRAMPTON NO 3,353004,560284,117.0,2001,2025,daily-weather daily-temperature,25618,test
+25619,peebleshire,menzion-burn-no-2,MENZION BURN NO 2,312072,619120,490.0,2000,2003,daily-rain,15888,build
+25726,north-yorkshire,pateley-bridge-ravens-nest,"PATELEY BRIDGE, RAVENS NEST",415084,463809,259.0,2000,2025,daily-temperature,02396,test
+30010,banffshire,tomintoul-no-5,TOMINTOUL NO 5,317188,818315,358.0,2000,2004,daily-rain,00139,test
+30105,cumbria,bampton-moorahill-farm,"BAMPTON, MOORAHILL FARM",349458,518144,320.0,2000,2025,daily-rain,12996,build
+30209,cumbria,high-row,HIGH ROW,338649,522395,421.0,2001,2025,daily-rain,12838,test
+30255,perthshire-in-tayside-region,foss-mine,FOSS MINE,281693,754471,628.0,2001,2020,daily-rain,00209,sealed
+30262,somerset,wilmersham-farm,WILMERSHAM FARM,287426,143765,310.0,2001,2014,daily-rain,08179,test
+30270,ross-and-cromarty,bealach-na-ba-no-2,BEALACH NA BA NO 2,178576,842417,773.0,2001,2025,mean-wind daily-weather daily-temperature,14112,test
+30476,norfolk,houghton-hall,HOUGHTON HALL,578785,328459,65.0,2001,2025,daily-temperature,30476,test
+30523,northumberland,albemarle,ALBEMARLE,407643,569502,142.0,2003,2025,mean-wind daily-weather daily-temperature,30523,build
+30527,gwynedd,arenig-no-2,ARENIG NO 2,283630,339251,360.0,1986,2025,daily-rain,11488,build
+30529,leicestershire,market-bosworth-bosworth-park,"MARKET BOSWORTH, BOSWORTH PARK",440985,302975,129.0,2002,2025,daily-temperature,30529,build
+30620,surrey,charlwood,CHARLWOOD,523981,139795,67.0,2002,2025,mean-wind daily-weather daily-temperature,00725,build
+30684,cumbria,garrigill-noonstones-hill,"GARRIGILL, NOONSTONES HILL",375440,538627,481.0,2002,2025,daily-rain,01772,build
+30690,staffordshire,leek-thorncliffe,"LEEK, THORNCLIFFE",401369,358982,298.0,2002,2025,mean-wind daily-weather daily-temperature,00630,test
+30738,powys-north,old-hall-pant-yr-esgair,"OLD HALL, PANT-YR-ESGAIR",287423,284964,323.0,2003,2018,daily-rain,01187,build
+30748,devon,brendon-common,BRENDON COMMON,276480,145130,397.0,2002,2025,daily-rain,08177,test
+30750,north-yorkshire,ravensworth,RAVENSWORTH,414226,508648,124.0,2002,2024,daily-temperature,30750,sealed
+30805,inverness-shire,strathdearn-dalarossie,"STRATHDEARN, DALAROSSIE",277096,824332,325.0,2002,2010,daily-weather daily-temperature daily-rain,00123,test
+30833,aberdeenshire,lecht-ski-centre,LECHT SKI CENTRE,324637,813049,630.0,2003,2025,daily-rain,00144,build
+55533,durham,eggleston-folly-house,"EGGLESTON, FOLLY HOUSE",400938,523426,308.0,2004,2025,daily-rain,01912,sealed
+55670,west-yorkshire,great-wolden-edge-no-2,GREAT WOLDEN EDGE NO 2,399767,415498,340.0,2005,2025,daily-rain,02639,build
+55749,north-yorkshire,ivelet-grainsholme-farm,"IVELET, GRAINSHOLME FARM",393213,498283,330.0,2004,2025,daily-rain,02256,test
+55827,aberdeenshire,braemar-no-2,BRAEMAR NO 2,315260,791963,327.0,2005,2025,daily-weather daily-temperature daily-rain,00147,build
+55849,inverness-shire,loch-ossian-youth-hostel,LOCH OSSIAN YOUTH HOSTEL,237087,766998,385.0,2005,2011,daily-rain,14020,test
+55899,cumbria,demings-moss,DEMINGS MOSS,355424,506508,420.0,2005,2025,daily-rain,01083,test
+55920,derbyshire,longcliffe,LONGCLIFFE,422933,355253,340.0,2006,2025,daily-rain,03381,test
+55921,powys-south,rhos-y-meirch,RHOS-Y-MEIRCH,327984,269738,330.0,2006,2025,daily-rain,01245,test
+55934,west-yorkshire,lothersdale-proctor-heights,"LOTHERSDALE, PROCTOR HEIGHTS",393594,446099,361.0,2006,2025,daily-rain,02515,test
+55948,lancashire,baxton-fell-no2,BAXTON FELL NO2,367848,456331,395.0,2006,2025,daily-rain,00507,build
+56024,west-yorkshire,warland-resr-no2,WARLAND RESR NO2,395804,420618,367.0,2006,2025,daily-rain,02597,build
+56043,powys,beudyhir,BEUDYHIR,304151,302524,312.0,2006,2025,daily-rain,01188,build
+56044,powys,vyrnwy,VYRNWY,301569,318821,303.0,2006,2025,daily-rain,01189,test
+56070,moray-in-highland-region,lochindorb-north,LOCHINDORB NORTH,298401,837225,310.0,2006,2025,daily-rain,14726,build
+56106,devon,rival-tor,RIVAL TOR,264441,88241,420.0,2007,2025,daily-rain,08332,sealed
+56157,powys,break-your-neck-falls,BREAK YOUR NECK FALLS,318074,259991,368.0,2007,2025,daily-rain,10579,test
+56159,powys,upper-chapel,UPPER CHAPEL,300910,242058,321.0,2007,2025,daily-rain,10761,test
+56221,cumbria,nenthead-mill-cottage,"NENTHEAD, MILL COTTAGE",378361,543397,456.0,2007,2016,daily-rain,01772,build
+56230,western-isles,barra-borve,BARRA: BORVE,65347,801272,9.0,1997,2017,daily-weather,56230,build
+56640,aberdeenshire,spittal-of-glenmuick-no-2,SPITTAL OF GLENMUICK NO 2,330633,784997,407.0,2009,2025,daily-rain,14944,test
+56684,moray-in-grampian-region,inverharroch,INVERHARROCH,337840,830866,315.0,2010,2015,daily-rain,14837,test
+56698,devon,princetown-prison-no-2,"PRINCETOWN, PRISON NO 2",258476,74157,420.0,2009,2025,daily-rain,01344,test
+56791,aberdeenshire,derry-lodge-no-3,DERRY LODGE NO 3,303748,793328,422.0,2010,2025,daily-rain,14931,sealed
+56902,shropshire,asterton,ASTERTON,340247,291490,415.0,2010,2025,daily-rain,00634,build
+57026,somerset,brendon-hill-farm,BRENDON HILL FARM,292757,137866,360.0,2011,2025,daily-rain,08190,test
+57038,devon,bellever-dartmoor,BELLEVER DARTMOOR,265654,77640,320.0,2011,2025,daily-rain,08412,build
+57056,cardiganshire,penuwch-resr,PENUWCH RESR,258979,262882,320.0,2012,2025,daily-rain,57056,test
+57127,hampshire,liss-princes-marsh,"LISS, PRINCES MARSH",477223,126980,320.0,2012,2025,daily-rain,57127,sealed
+61763,mid-glamorgan,blaen-ogwr,BLAEN OGWR,294557,194123,527.0,2013,2025,daily-rain,10995,build
+61771,carmarthenshire,rhosymryson,RHOSYMRYSON,246079,250132,322.0,2013,2025,daily-rain,61771,build
+61865,aberdeenshire,tillypronie,TILLYPRONIE,343475,807514,345.0,1906,1912,daily-temperature,14900,sealed
+61993,somerset,lucott-farm,LUCOTT FARM,287453,144989,320.0,2015,2025,daily-rain,08179,test
+62033,north-yorkshire,middlesmoor,MIDDLESMOOR,409043,474253,310.0,2015,2020,daily-weather daily-temperature daily-rain,02320,test
+62052,west-yorkshire,thornton-moor-resr-wgh,THORNTON MOOR RESR WGH,405104,433413,373.0,2015,2019,daily-rain,02547,test
+62132,somerset,haddon-hill,HADDON HILL,297679,128421,320.0,2017,2025,daily-rain,01287,build
+62214,inverness-shire,tomatin-no-2,TOMATIN NO 2,278995,829400,310.0,2020,2025,daily-rain,00123,test
+62231,gwent,tredegar-bryn-bach-park-no-3,"TREDEGAR, BRYN BACH PARK NO 3",312408,209468,409.0,2022,2022,daily-temperature,01269,build
+62252,aberdeenshire,braemar-castle-cottage,"BRAEMAR, CASTLE COTTAGE",315204,792187,323.0,2022,2025,daily-rain,00147,build
+62301,highland,cairngorm-jeans-hut,"CAIRNGORM, JEAN'S HUT",299365,805349,740.0,2023,2025,daily-rain,00117,sealed
+62302,inverness-shire,seilich-dam,SEILICH DAM,276381,788263,426.0,2023,2025,daily-rain,14776,test
+62311,inverness-shire,dalwhinnie-sepa,DALWHINNIE SEPA,263936,785421,354.0,2023,2025,daily-rain,00111,build
+62316,cumbria,glenridding-greenside-mines,GLENRIDDING GREENSIDE MINES,336448,517529,330.0,2023,2025,daily-rain,12838,test
+62328,gwent,nantyglo,NANTYGLO,318357,210369,395.0,2024,2025,daily-temperature,10830,build
+62343,banffshire,tomintoul-no-6,TOMINTOUL NO 6,316907,819323,320.0,2025,2025,daily-weather daily-temperature daily-rain,00139,test
+62363,cornwall,kitty-tor,KITTY TOR,256357,87345,555.0,2025,2025,daily-rain,01345,build

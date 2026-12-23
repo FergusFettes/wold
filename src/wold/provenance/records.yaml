@@ -489,6 +489,9 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - habitat.classify
   - habitat.environments
   - engine.core.Engine.__post_init__
+  - engine.core.Engine._derive
+  - engine.core.Engine.reshape
+  - engine.core._look
   - engine.core.Engine.accept
   - engine.core.Engine.edit
   - engine.core.Engine._in
