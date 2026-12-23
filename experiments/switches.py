@@ -29,14 +29,15 @@ from weald.ground.synthetic import MONTH_DAYS
 from weald.processes import water as weald_water
 from weald.taxa.library import load
 
-from wold.engine import Engine, Record, Weather, draw
-from wold.engine.site import read
+from wold.engine import Engine, Record, Weather, draw, storm
+from wold.engine.site import nitrogen, read
 from wold.sources import Raw
 from wold.sources.records import terraclimate
 
 HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
+OPENED, STOOD = 0.5, 10.0  # a patch opens in a year when it loses more than this share of at least this much basal area, m2/ha
 SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5", "tas"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
 MAX_COLUMNS = 100_000
 
@@ -59,7 +60,7 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None):
+                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None, points=None):
         self.flows = flows  # what each place's stream carries, mm: (recorded years and the average one, places, 12)
         self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
         self.e, self.w, self.alpha = engine, weather, alpha_min
@@ -72,10 +73,20 @@ class WoldGround:
         self.grid = SameDraws(*self.shape, CELL_M, ids=ids.astype(np.uint32))
         self.classes = (SiteClass("stand"),)
         c = fields["classes"]
+        self.covers, self.rocks = fields["cover"], fields["rock"]
         per = {"soil_depth": engine.places.soil_depth, "base_status": np.nan_to_num(fields["base_status[class]"], nan=0.5),
                "flood_days": np.broadcast_to([k["flood_days"] for k in c], engine.places.area.shape),
                "scour": np.broadcast_to([k["scour"] for k in c], engine.places.area.shape)}
         self.fixed = {k: self._columns(v[self.j, self.h])[..., None] for k, v in per.items()}
+        self.gust = None
+        if points is not None:  # each year's strongest gust: (stands, runs, years)
+            x, y = np.array([q[1:] for q in points], float).T
+            p = engine.places
+            high = storm.heights(fields["elevation"], p.height, p.area)
+            rare = np.stack([storm.rarity(int(s), weather.picks.shape[1]) for s in range(1, len(weather.picks) + 1)])
+            fifty = storm.fifty_year_gust(x[:, None], y[:, None], high)[self.j, self.h]
+            self.gust = storm.gust(fifty[:, None, None], rare[weather.sequence][None])
+            self.fixed["gust_50"] = self._columns(fifty)[..., None]
         self.elevation = self._columns(fields["elevation"][self.j])
         t = self.w.tas[self.j][:, None]
         self.limits = self._limits(np.broadcast_to(t, (*self.shape, 12)))
@@ -121,6 +132,8 @@ class WoldGround:
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
             self.depths.append(np.moveaxis(out["water_depth"][:, self.j, self.h], 0, 1))
             f["water_depth"] = np.mean(self.depths, 0)[..., None, :]  # m below the surface by month, mean of the last ten years
+            if self.gust is not None:
+                f["gust"] = self.gust[..., years.start][..., None]
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
             for signal, to, source in self.hold:
                 for k in f.keys() & SIGNALS[signal]:
@@ -146,7 +159,8 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
           "pigott": {"climate": "yearly", "seed_warmth": "pigott"}}
 
 
-def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, fen_supply: float | None = None, flood_days: float | None = None):
+def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
+          fen_supply: float | None = None, flood_days: float | None = None):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -179,7 +193,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs], **fen)
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows, points if storms else None), cases
 
 
 def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:
@@ -197,9 +211,10 @@ def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:
 
 def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int, **config):
     """Ten-year means of basal area, m2/ha: (decades, stands, runs, taxa). And over the last years, the basal area
-    that met a drought which stopped its growth, and all of it: each year's trees against that year's drought."""
+    that met a drought which stopped its growth, and all of it: each year's trees against that year's drought. And the
+    share of those years in which the patch opened."""
     run = runner(trees, ground, lib=lib, observe="stand", seed_rain=rain, chunk=1, **config)
-    out, state, before, stopped, stood = [], None, 0.0, 0.0, 0.0
+    out, state, before, stopped, stood, opened = [], None, 0.0, 0.0, 0.0, 0.0
     for y in range(0, years, 10):
         state, raw, area = run.run(range(y, y + 10), seed=1, state=state)
         ba = raw[..., 0, :, RAW.index("ba")] / area[..., 0][..., None] * 1e4
@@ -207,12 +222,14 @@ def grow(ground: WoldGround, lib, years: int, rain: float, trees: str, last: int
         before = ba[-1:]
         if y >= years - last:
             stopped, stood = stopped + (start * np.stack(ground.stopped)).sum(0), stood + start.sum(0)
+            was = start.sum(-1)
+            opened = opened + ((was >= STOOD) & (ba.sum(-1) < OPENED * was)).sum(0) / last
         ground.stopped.clear()
         out.append(ba.mean(0).astype("float32"))
-    return np.stack(out), stopped, stood
+    return np.stack(out), stopped, stood, opened
 
 
-def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
+def outcomes(ba, stopped, stood, opened, ground: WoldGround, spec, cases, seeds, years, taxa) -> pd.DataFrame:
     """One row a place, case, seed and outcome. Habitats are weighted by area, patches averaged."""
     p, rows = ground.e.places, []
     shape = (len(cases), seeds, spec["patches"])
@@ -235,7 +252,7 @@ def outcomes(ba, stopped, stood, ground: WoldGround, spec, cases, seeds, years, 
         century = np.stack([series[i:i + span].sum(-1).mean(0) for i in range(len(series) - span + 1)])
         settled = settling(century, total, spec["settle_band"])
         halted = place(stopped).sum(-1) / np.maximum(place(stood).sum(-1), 1e-9)
-        table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "unsettled": np.isnan(settled), "growth_stops": halted,
+        table = {"basal_area": total, "species": (share >= spec["species_floor"]).sum(-1), "settle_years": settled, "unsettled": np.isnan(settled), "growth_stops": halted, "opened": place(opened),
                  "index_mean": place(index.mean(0)), "index_sd": place(index.std(0)), "wetness": place(wet)}
         table |= {f"share_{t}": share[..., k] for k, t in enumerate(taxa)}
         for what, v in table.items():
@@ -297,10 +314,14 @@ def main():
     ap.add_argument("--wet-depth", type=float, help="turns on weald's limits on wet ground: water within this depth, m, counts as saturated")
     ap.add_argument("--wet-spares-adults", action="store_true", help="wet ground then bars seedlings and kills no grown tree")
     ap.add_argument("--supply", choices=list(SUPPLY), help="one seed supply instead of both")
+    ap.add_argument("--disturbance", default="reset", help="weald's: none, reset, or storm, which the ground's yearly gusts drive")
+    ap.add_argument("--storm-adapt", type=float, help="weald's storm_adapt: how far the gust that fells trees follows the place's 50-year gust, 0 to 1")
     ap.add_argument("--without", type=lambda s: s.split(","), default=[], help="taxa left out of the library")
     ap.add_argument("--reset-years", type=float, help="mean years between clearings of a stand, in place of weald's own")
+    ap.add_argument("--nitrogen", choices=("low", "middle", "high"), help="give weald nitrogen by kind of ground; needs a weald that has the rule")
     ap.add_argument("--gdd-scale", help="weald's rule for warmth, in place of its default")
     a = ap.parse_args()
+    storms = "storm" in a.disturbance
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
     if "extends" in spec:
         spec = yaml.load((a.spec.parent / spec.pop("extends")).read_text(), Loader=yaml.BaseLoader) | spec
@@ -322,11 +343,16 @@ def main():
         if a.supply not in (None, supply):
             continue
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", a.fen_supply, a.flood_days)
-        ba, stopped, stood = grow(ground, lib, years, rain, a.trees, spec["last"], **config, **LIMITS[a.limits])
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days)
+        if a.nitrogen:
+            n = nitrogen(ground.e.places, ground.covers, ground.rocks)[..., ("low", "middle", "high").index(a.nitrogen)]
+            ground.fixed["n_avail"] = ground._columns(n[ground.j, ground.h])[..., None]
+        options = config | {"fertility": a.nitrogen and "forclim1994", "storm_adapt": a.storm_adapt}
+        ba, stopped, stood, opened = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance,
+                                          **{k: v for k, v in options.items() if v is not None}, **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
-        tables.append(outcomes(ba, stopped, stood, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
-        np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, index=np.stack(ground.index), place=ground.j,
+        tables.append(outcomes(ba, stopped, stood, opened, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
+        np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, opened=opened, index=np.stack(ground.index), place=ground.j,
                             habitat=ground.h, area=ground.e.places.area, taxa=lib.names)
         worst = float(np.abs(ground.e.residual()).max())
         print(f"{supply}: {ground.shape[0]} stands x {ground.shape[1]} runs, {times[supply]['total_s']:.0f} s, of which water "
@@ -334,7 +360,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "weald_config": config, "without": a.without, "reset_years": a.reset_years, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

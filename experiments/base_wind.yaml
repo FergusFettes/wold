@@ -1,0 +1,15 @@
+# Britain's 50-year gust on low open ground, from ERA5 set right by German stations. Written before any ERA5 gust was read, but for one test of the service (Wicken, 14 to 17 October 1987)
+source: ERA5 daily highest gust at 10 m, 0.25 degree cells, October to March of 1995 to 2019, through Open-Meteo's archive (CC BY 4.0, free for non-commercial use, no login)
+set right by: six German lowland stations with 25 of those winters, from north to south. Median over winters of station over ERA5, both at 10 m; one number for all
+fifty: Gumbel by L-moments over the 25 winters
+ask:
+  - does it match Larkhill, Eskdalemuir and Tiree, whose curves are published? Each within 10 %, or it is not used
+  - what single number must the wind map be raised by, once height above the sea is taken out? Median over Wicken, Newark, Holkham and Knepp and the three stations
+then: G50 = 1.52 x map x that number x the hill's shape (hill_pairs.yaml), beside Quine's five masts. Those are already seen, so this is a check on a rule not fitted to them, not a blind test
+expected:
+  - stations over ERA5, 1.0 to 1.1
+  - Larkhill and Eskdalemuir within 10 %; Tiree too calm, since its cell is part sea and part island
+  - the map must be raised by 1.05 to 1.15. The map was brought down to sea level by the altitude rule, so without that rule it is too low for real ground
+  - Quine's masts within 15 %, none more than 25 % too strong
+kept shut: Cairn Gorm's summit, for the final British check
+second look: XWS storm footprints (CC BY 4.0) at the same British places, five storms, against ERA5 as set right

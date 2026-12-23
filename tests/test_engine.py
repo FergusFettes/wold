@@ -9,7 +9,8 @@ import pytest
 from wold.engine import Engine, Places, Record, Weather, draw, spells
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
-from wold.engine.params import P, TEXTURES, VALUE
+from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
+from wold.engine.site import nitrogen
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -269,7 +270,7 @@ def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carrie
     w = weather([-1])
 
     def after(places, table="limited", flow=np.inf, **how):
-        e = Engine(places, ["detailed"], [table], ["off"], **how)
+        e = Engine(places, ["detailed"], [table], ["off"], **{"fen": True} | how)
         for y in range(5):
             out = e.year(w.year(y) | {"flow": np.full((1, 3, 12), flow)})
         assert np.abs(e.residual()).max() < 1e-8
@@ -283,6 +284,16 @@ def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carrie
     for how in ({"fen": False}, {"table": "off"}):
         assert not after(p, **how)[0].fenny.any()
         assert np.array_equal(after(p, **how)[1], after(plain, **{k: v for k, v in how.items() if k != "fen"})[1])
+
+
+def test_nitrogen_follows_the_ground():
+    p = replace(PLACES, bog=np.array([False, True, False]))
+    n = nitrogen(p, ["none_mapped", "peat", "till"], ["sandstone", "chalk", "chalk"])
+    assert n.shape == (*p.area.shape, 3) and (np.diff(n) > 0).all()
+    slope, bank = p.habitats.index("mid_slope"), p.habitats.index("riverbank")
+    assert n[:, slope, 1].tolist() == [60, 10, 80] and n[:, bank, 1].tolist() == [120, 10, 120]
+    from wold.sources.ground import BEDROCK, SUPERFICIAL  # every class a map can hold is placed, or is unknown by intent
+    assert set(NITROGEN_ROCK) <= set(BEDROCK) and set(NITROGEN_COVER) <= set(SUPERFICIAL)
 
 
 def test_a_river_that_rises_wets_its_bank():

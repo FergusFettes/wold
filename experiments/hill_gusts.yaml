@@ -1,0 +1,19 @@
+# How the 50-year gust grows with height. Written before the stations kept aside were opened; hill_gusts.py scores them.
+# Gust = 1.52 x the wind map x the rule. A is metres above the sea.
+building: Quine's five masts (storm_masts.py), and Larkhill, Eskdalemuir and Tiree (gusts.py)
+rules:
+  design: {offset: 1.0, slope: 0.001}    # the building code's allowance, the default so far
+  slope: {offset: 1.0, slope: 0.0003}    # least squares through the five masts; 0.0002 to 0.0004 leaving one out
+  flat: {offset: 1.13, slope: 0.0}       # height does nothing, and the map is too calm everywhere
+expected:
+  - design is too strong at most stations above 300 m
+  - slope and flat differ little between 300 and 500 m, where all five masts stand. Only low stations and summits can part them
+choose: the rule with the smallest root mean square of log(rule / measured) over the kept stations above 200 m on open ground. If two are within 0.02, keep the one with the smaller error at the building stations
+too few: under four such stations, no rule is chosen and the default stays, marked unsupported on hills
+found: one usable station above 200 m in the open (Cairn Gorm summit, 2.5 minutes of gusts in every 30). Under four, so no rule is chosen. The station stays unread
+second try:  # NOAA's open hourly and daily weather reports, written before any was downloaded
+  years: a station counts with at least 15 years, each with reports on 80 % of its days from October to March
+  gust50: Gumbel by L-moments through the highest gust of each July-to-June year
+  method test: Eskdalemuir and Tiree, whose 50-year gusts are known (44.1 and 51.1 m/s, read off a published curve). Both must come within 10 %, or the source is dropped before any hill is scored
+  choice: as above, four open stations above 200 m or no rule. Cairn Gorm's summit counts once, from whichever record has more years
+  found: Eskdalemuir 44.1 (0 %), Tiree 44.7 (-13 %). Tiree fails, so the source is dropped and no hill station was read. Eskdalemuir's yearly highest gusts drop from 1994, which suggests that what was reported changed

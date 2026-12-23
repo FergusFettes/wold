@@ -1,0 +1,95 @@
+"""The strongest 3-second gust of each year, m/s at 10 m over open ground.
+
+One draw a year covers the whole map: it says how rare that year's worst storm is. Each place turns it into a gust by its
+region and its height above the sea. No wind direction, shelter by hills, or link with that year's rain. For a map
+some tens of kilometres across; a storm that strikes one end of Britain and spares the other needs footprints.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .params import VALUE
+
+# 50-year 10-minute mean wind, m/s, at 10 m over open ground at sea level, at each corner of the National Grid's 100 km
+# squares: rows from northing 0 to 1200 km, columns from easting 0 to 600 km. Read by eye, to about 0.3, off the wind map
+# of the UK National Annex to BS EN 1991-1-4 as SCI P394 figure 5.1 prints it.
+WIND_MAP = np.array([
+    [26.0, 25.0, 24.1, 23.0, 22.4, 22.2, 22.7],
+    [25.6, 24.65, 24.0, 22.8, 21.9, 21.8, 22.0],
+    [25.3, 24.7, 24.0, 22.75, 21.6, 21.5, 22.0],
+    [25.3, 24.8, 24.15, 22.9, 21.8, 21.7, 22.0],
+    [25.6, 25.4, 24.9, 23.6, 22.5, 22.2, 22.3],
+    [26.2, 26.0, 25.3, 24.3, 23.35, 22.95, 23.1],
+    [27.5, 26.7, 25.9, 24.6, 24.05, 23.9, 24.0],
+    [28.6, 28.1, 26.5, 24.95, 24.75, 25.05, 25.05],
+    [30.2, 29.45, 27.6, 26.3, 25.9, 26.6, 26.6],
+    [30.8, 30.0, 28.7, 27.5, 27.45, 27.8, 27.8],
+    [30.8, 30.2, 29.35, 29.0, 28.9, 28.75, 28.75],
+    [31.0, 30.6, 30.0, 30.0, 29.95, 29.95, 29.95],
+    [31.5, 31.3, 31.1, 30.7, 30.6, 30.5, 30.5],
+])  # fmt: skip
+GRID_M = 100_000
+STORM_WINDS = (180, 210, 240, 270, 300, 330)  # degrees the wind comes from
+HILL_REACH_M = 25_000
+
+
+def region(x, y) -> np.ndarray:
+    """The map's wind at a place on the British National Grid (m), linear between corners."""
+    x, y = np.broadcast_arrays(np.asarray(x, float) / GRID_M, np.asarray(y, float) / GRID_M)
+    rows, columns = WIND_MAP.shape
+    if not np.all((x >= 0) & (x <= columns - 1) & (y >= 0) & (y <= rows - 1)):
+        raise ValueError("storms are built for Great Britain only: a place lies off the National Grid")
+    i, j = np.minimum(y.astype(int), rows - 2), np.minimum(x.astype(int), columns - 2)
+    v, u = y - i, x - j
+    return ((1 - v) * ((1 - u) * WIND_MAP[i, j] + u * WIND_MAP[i, j + 1])
+            + v * ((1 - u) * WIND_MAP[i + 1, j] + u * WIND_MAP[i + 1, j + 1]))
+
+
+def fifty_year_gust(x, y, height) -> np.ndarray:
+    """The gust passed on average once in 50 years, `height` metres above the sea."""
+    height = np.maximum(np.asarray(height, float), 0.0)
+    return VALUE["gust_factor"] * region(x, y) * (1 + VALUE["gust_height"] * height)
+
+
+def lift(z, step: float) -> np.ndarray:
+    """How far each square of a height map stands into the wind: the share a hill adds to it, before the wind's shear near the
+    ground doubles that. Linear theory: the map filtered by (k.w)^2 / |k|, mean over the storm winds. h / L at the crest of a
+    ridge h / (1 + (x / L)^2), 0.79 h / L on a round hill. `z` in metres on square cells, north up, with 25 km of land or
+    sea all round the squares that are wanted; cells of 500 m at most."""
+    z = np.asarray(z, float)
+    if min(z.shape) * step < 2 * HILL_REACH_M:
+        raise ValueError(f"the height map must reach {HILL_REACH_M / 1000:.0f} km each way")
+    edge = [np.hanning(n + 2)[1:-1] ** 0.25 for n in z.shape]  # to nothing at the border, flat within
+    ky, kx = np.meshgrid(-2 * np.pi * np.fft.fftfreq(z.shape[0], step), 2 * np.pi * np.fft.fftfreq(z.shape[1], step), indexing="ij")
+    size = np.hypot(kx, ky)
+    size[0, 0] = 1.0
+    along = np.mean([(kx * np.sin(a) + ky * np.cos(a)) ** 2 for a in np.radians(STORM_WINDS)], 0)
+    return np.fft.ifft2(np.fft.fft2((z - z.mean()) * np.outer(*edge)) * along / size).real
+
+
+def on_hill(lift) -> np.ndarray:
+    """The gust on a hill over that on flat land. The hill adds the same speed to the gust as to the mean wind, and no place
+    is calmer than flat land."""
+    shake = VALUE["gust_shake"]
+    return (np.clip(VALUE["hill_shear"] * np.asarray(lift, float), 0.0, VALUE["hill_most"]) + 1 + shake) / (1 + shake)
+
+
+def rarity(seed: int, years: int) -> np.ndarray:
+    """How rare each model year's worst storm is: its place, 0 to 1, among all years. Drawn apart from the weather."""
+    return np.random.default_rng([seed, *b"storm"]).random(years)
+
+
+def gust(fifty, rare) -> np.ndarray:
+    """That year's strongest gust from the 50-year one: a Gumbel curve whose scale is a fixed share of the 50-year gust."""
+    wait = lambda p: -np.log(-np.log(p))  # noqa: E731
+    return np.asarray(fifty) * (1 + VALUE["gust_spread"] * (wait(np.asarray(rare)) - wait(1 - 1 / 50)))
+
+
+def heights(elevation, over_stream, area) -> np.ndarray:
+    """Height above the sea of each habitat of a place: the cell's mean, moved by how far the habitat stands above or below
+    the cell's mean height over its streams. Arrays are (places,) and (places, habitats); a missing habitat gets the mean."""
+    area = np.asarray(area, float)
+    over = np.where((area > 0) & np.isfinite(over_stream), over_stream, 0.0)
+    mean = (over * area).sum(-1, keepdims=True) / area.sum(-1, keepdims=True)
+    return np.asarray(elevation, float)[..., None] + np.where(area > 0, over - mean, 0.0)

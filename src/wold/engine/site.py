@@ -8,13 +8,22 @@ import numpy as np
 
 from ..store import fetch, load_manifest
 from .core import Places
-from .params import COVER_TEXTURE, RIVER_LAID, ROCK_TEXTURE
+from .params import COVER_TEXTURE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, RIVER_LAID, ROCK_TEXTURE
 
 
 def texture(rock: str, cover: str, habitat: str) -> str:
     if habitat in ("riverbank", "floodplain"):
         return RIVER_LAID
     return COVER_TEXTURE.get(cover) or ROCK_TEXTURE[rock]
+
+
+def nitrogen(p: Places, covers, rocks) -> np.ndarray:
+    """Nitrogen plants can take up on ground never farmed, kg N/ha a year: (places, habitats, 3), low, middle and high."""
+    def kind(j, habitat):
+        if covers[j] == "peat":
+            return "bog" if p.bog is not None and p.bog[j] else "fen"
+        return "river" if habitat in ("riverbank", "floodplain") else NITROGEN_COVER.get(covers[j]) or NITROGEN_ROCK.get(rocks[j], "unknown")
+    return np.array([[NITROGEN[kind(j, h)] for h in p.habitats] for j in range(len(p.names))], float)
 
 
 def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open") -> tuple[Places, dict]:

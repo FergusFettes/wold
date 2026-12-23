@@ -220,7 +220,7 @@ class Engine:
     steps: dict = field(default_factory=lambda: dict(STEPS))
     top_m: float = VALUE["top_m"]  # the top of two layers
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
-    fen: bool = True  # fen peat does too, under any cover, and is fed; False treats it as silt loam that drains to the stream
+    fen: bool = False  # true: fen peat does too, under any cover, and is fed; false: it is silt loam that drains to the stream
     fen_supply_mm: float = VALUE["fen_supply_mm"]
 
     def __post_init__(self):

@@ -31,7 +31,7 @@ def main(argv=None) -> None:
                    help="heights over the stream count from its water, or from the ground of its pixel as before 2026-12-22")
     c.add_argument("--bank-scour", type=float, help="yearly chance that the river clears a riverbank stand; 0.03 before 2026-12-22")
     c.add_argument("--bank-flood-days", type=float, help="days a year that the bank top is under water; 40 before 2026-12-22")
-    c.add_argument("--floodplain-flood-days", type=float, help="days a year that the floodplain is under water; 10 before 2026-12-23")
+    c.add_argument("--floodplain-flood-days", type=float, help="days a year that the floodplain is under water, in place of 10")
     c.add_argument("--terrain", help="fine terrain for habitats, if not the elevation source")
     c.add_argument("--context", nargs=4, type=float, metavar=("XMIN", "YMIN", "XMAX", "YMAX"),
                    help="wider British box whose rivers flow into this one")
@@ -42,7 +42,18 @@ def main(argv=None) -> None:
     sub.add_parser("sources", help="list the source registry")
     p = sub.add_parser("provenance", help="write tables of every rule and number, with status and source")
     p.add_argument("out")
+    k = sub.add_parser("cards", help="run the checks and print the scorecards")
+    k.add_argument("only", nargs="*", help="cards or checks, such as 5 or 5.5; all if left out")
+    k.add_argument("--slow", action="store_true", help="also run checks of over a minute")
+    k.add_argument("--no-save", action="store_true", help="do not add to checks/results")
+    k.add_argument("--release", action="store_true", help="also open the sealed parts: for a release only")
+    k.add_argument("--checks", type=Path, default=Path("checks"))
     a = ap.parse_args(argv)
+
+    if a.cmd == "cards":
+        from .cards import cards
+
+        sys.exit(cards(a.checks.resolve(), a.only, a.slow, not a.no_save, a.release))
 
     if a.cmd == "provenance":
         from .provenance import write

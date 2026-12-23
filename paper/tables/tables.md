@@ -8,6 +8,9 @@
 | engine.params.ROCK_TEXTURE | texture of each rock | prior |  | in the code |
 | engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | silt_loam |
 | engine.params.FIXED_INDEX | drought index where soil water is off | prior |  | in the code |
+| engine.params.NITROGEN | nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found | prior |  | in the code |
+| engine.params.NITROGEN_ROCK | which ground a rock counts as for nitrogen | prior |  | in the code |
+| engine.params.NITROGEN_COVER | which ground a surface layer counts as for nitrogen | prior |  | in the code |
 | engine.params.CANOPY | cover and demand of fixed canopies | prior |  | in the code |
 | engine.params.ORGANIC | organic acid groups and strength | published | UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47 | in the code |
 | engine.params.EXCHANGE | Gapon and aluminium constants by soil group | published | Posch and Reinds 2003 tables 4, 16, 17 | in the code |
@@ -22,6 +25,10 @@
 | engine.storage.HARD_STONE | water in hard stone | published | JP069 table 15 | 1.0 |
 | engine.storage.CHALK | water in chalk stone | published | JP069 table 15 | 10.0 |
 | engine.weather.LEVELS | what each weather level lets vary | prior |  | in the code |
+| engine.storm.WIND_MAP | 50-year 10-minute mean wind at sea level, m/s | published | SCI P394 figure 5.1, read by eye to about 0.3 m/s | in the code |
+| engine.storm.STORM_WINDS | where storm winds come from, degrees: south through west to north-west | prior |  | in the code |
+| engine.storm.HILL_REACH_M | land needed round a place to work out how far it stands into the wind, m | prior |  | 25000 |
+| engine.storm.GRID_M | spacing of the wind map, m | published | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | 0.01 |
 | sources.ground.DUG | names of dug channels | prior |  | in the code |
 | sources.ground.DUG_POOL | names of dug pools | prior |  | in the code |

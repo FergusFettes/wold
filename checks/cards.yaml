@@ -1,0 +1,111 @@
+# Every check there should be. A file c<card>_<number>_<name>.py in this folder answers one
+0:
+  title: The machine
+  checks:
+    "0.1": {title: "No water, soil bases or sediment goes missing", for: GPAC, when: now}
+    "0.2": {title: "Same run gives the same answer, alone, in a batch or cut in pieces; a river cut from a box carries the same flow as in the national run", for: GPAC, when: now}
+    "0.3": {title: "Smaller cells or shorter steps do not change the answer", for: GPAC, when: next}
+    "0.4": {title: "Every number has a source or is marked as assumed; share measured, published and assumed is reported", for: GPAC, when: now}
+    "0.5": {title: "Licence follows from the data used", for: GPAC, when: now}
+    "0.6": {title: "One command prints every card, with what got better or worse", for: GPAC, when: now}
+    "0.7": {title: "What each level of detail costs and what it gets wrong", for: GPAC, when: now}
+1:
+  title: Ground
+  checks:
+    "1.1": {title: "Heights, without weirs, banks, quarries and trees", for: GPAC, when: next}
+    "1.2": {title: "Slope and roughness at 50 m, and how much is lost at 250 m and 1 km", for: PAC, when: next}
+    "1.3": {title: "Habitat areas: bank, floodplain, slopes", for: PA, when: next}
+    "1.4": {title: "Rock and loose cover under the soil", for: GPC, when: later}
+    "1.5": {title: "Landslips, scree and gullies", for: GAC, when: later}
+2:
+  title: Still water and wet ground
+  checks:
+    "2.1": {title: "Open bog water level", for: GP, when: now}
+    "2.2": {title: "Which ground is bog or fen", for: GPA, when: next}
+    "2.3": {title: "Fen water level, and where its water comes from", for: P, when: next}
+    "2.4": {title: "Water table elsewhere: summer, winter, and days above 0.3 m", for: PC, when: now}
+    "2.5": {title: "Peat depth, from maps", for: GPC, when: next}
+    "2.6": {title: "Lakes: outline, depth, level by season", for: GAC, when: later}
+    "2.7": {title: "Springs and summer drinking water", for: AC, when: later}
+    "2.8": {title: "Soft ground: where a hoof, foot or cart sinks", for: AC, when: next}
+    "2.9": {title: "Water left standing after rain on clay", for: PAC, when: later}
+3:
+  title: Rivers
+  checks:
+    "3.1": {title: "Yearly flow", for: GPAC, when: now}
+    "3.2": {title: "Winter against summer", for: PAC, when: now}
+    "3.3": {title: "Width", for: PAC, when: now}
+    "3.4": {title: "Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data", for: AC, when: now}
+    "3.5": {title: "Speed", for: AC, when: next}
+    "3.6": {title: "Bank height", for: PA, when: now}
+    "3.7": {title: "Flood days, depth and season", for: PAC, when: later}
+    "3.8": {title: "River bed: gravel, sand, mud, rock", for: AC, when: next}
+    "3.9": {title: "Rivers as they were before weirs, cuts and drains", for: GAC, when: next}
+    "3.10": {title: "Tidal reach", for: PC, when: later}
+    "3.11": {title: "Ice, and rivers that dry up", for: AC, when: later}
+    "3.12": {title: "Wandering channels, cut-offs, islands", for: GP, when: later}
+    "3.13": {title: "Rivers in the right place, joined in the right order", for: GAC, when: now}
+    "3.14": {title: "Low flow against high within a season: movers wait for a low day", for: AC, when: next}
+4:
+  title: Soil
+  checks:
+    "4.1": {title: "Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4", for: GPC, when: now}
+    "4.2": {title: "Stones and texture", for: PC, when: next}
+    "4.3": {title: "Water it holds", for: P, when: next}
+    "4.4": {title: "Moisture through the year", for: P, when: now}
+    "4.5a": {title: "Rooting depth: the least of what the species does, the soil and the summer water", for: P, when: now}
+    "4.5b": {title: "Uprooting: force per weight of stem, by species and soil", for: P, when: next}
+    "4.6": {title: "Acidity", for: PC, when: next}
+    "4.7": {title: "Nitrogen and phosphorus", for: PAC, when: later}
+    "4.8": {title: "Carbon and humus", for: GPC, when: later}
+    "4.9": {title: "Water lost by a forested catchment, and by an open one, each on its own, with weald's real leaves", for: PC, when: next}
+5:
+  title: Weather and storms
+  checks:
+    "5.1": {title: "Month by month, and year to year", for: PA, when: next}
+    "5.2": {title: "Runs of dry or cold years", for: PA, when: next}
+    "5.3": {title: "Hills: warmth, rain, frost", for: PA, when: later}
+    "5.4": {title: "Strongest gust, lowland", for: PC, when: now}
+    "5.5": {title: "Strongest gust, hills", for: PC, when: now}
+    "5.6": {title: "Size and track of storms", for: P, when: later}
+    "5.7": {title: "Snow: depth and days lying", for: PAC, when: next}
+    "5.8": {title: "Shelter in valleys, and frost hollows", for: PA, when: next}
+6:
+  title: Moving through it
+  checks:
+    "6.1": {title: "Finds known passes", for: AC, when: now}
+    "6.2": {title: "How unequal traffic is", for: AC, when: next}
+    "6.3": {title: "Old ways through hills", for: C, when: next}
+    "6.4": {title: "Deer crossings and corridors", for: A, when: next}
+    "6.5": {title: "Fords, one best crossing per reach", for: AC, when: now}
+    "6.6": {title: "How far up each boat gets", for: C, when: next}
+    "6.7": {title: "Where cargo changes boats", for: C, when: next}
+    "6.8": {title: "Portages between rivers", for: C, when: later}
+    "6.9": {title: "Bridging points", for: C, when: later}
+    "6.10": {title: "Harbours and landing beaches", for: C, when: later}
+    "6.11": {title: "Holds at 50, 100 and 250 m", for: AC, when: now}
+    "6.12": {title: "Holds when the box doubles", for: AC, when: now}
+7:
+  title: Living off it
+  checks:
+    "7.1": {title: "Farm land", for: C, when: later}
+    "7.2": {title: "Water power", for: C, when: later}
+    "7.3": {title: "Safe, dry ground to build on, near water", for: C, when: later}
+    "7.4": {title: "Wells: depth to water", for: C, when: later}
+    "7.5": {title: "Stone, clay, flint, salt, coal, ores", for: C, when: later}
+    "7.6": {title: "What people do back: drains, ploughing, erosion, silt", for: GPC, when: later}
+8:
+  title: Deep history
+  checks:
+    "8.1": {title: "Starting land surface", for: G, when: later}
+    "8.2": {title: "Sea level and rebound", for: GC, when: later}
+    "8.3": {title: "When Britain became an island", for: GAC, when: later}
+    "8.4": {title: "Where peat forms", for: GP, when: later}
+    "8.5": {title: "When peat began", for: GP, when: later}
+    "8.6": {title: "How fast peat grew, and how deep it got", for: GP, when: later}
+    "8.7": {title: "Lakes that lasted, and lakes that filled in", for: GA, when: later}
+    "8.8": {title: "The Fens: sea, silt and peat in turn", for: GPC, when: later}
+    "8.9": {title: "Soil forming and leaching", for: GP, when: later}
+    "8.10": {title: "Rivers cutting, filling and moving", for: GAC, when: later}
+    "8.11": {title: "Storminess over time", for: P, when: later}
+    "8.12": {title: "Arrives at today", for: GPAC, when: later}

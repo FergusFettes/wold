@@ -1,0 +1,57 @@
+import numpy as np
+import pytest
+
+from wold.engine import storm
+
+# Forestry Commission Bulletin 114 fig. 2.12 (read by eye) and its text, p. 14: years between passings of a gust, m/s
+STATIONS = {
+    "Larkhill": ((413500, 144800, 122), [(35, 8.6), (40.2, 49), (42.1, 90)]),
+    "Eskdalemuir": ((323500, 602600, 259), [(35, 4), (40, 14.5), (45, 58)]),
+    "Tiree": ((99900, 744600, 13), [(40, 3), (45, 11), (49, 31)]),
+}
+
+
+@pytest.mark.parametrize("name", STATIONS)
+def test_gusts_are_near_three_stations(name):
+    place, points = STATIONS[name]
+    for speed, years in points:
+        assert storm.gust(storm.fifty_year_gust(*place), 1 - 1 / years) == pytest.approx(speed, rel=0.15)
+
+
+def test_the_50_year_gust_is_passed_once_in_50_years():
+    fifty = storm.fifty_year_gust(450_000, 200_000, 100)
+    g = storm.gust(fifty, storm.rarity(1, 200_000))
+    assert (g > fifty).mean() == pytest.approx(1 / 50, rel=0.05)
+    assert (g > 0).all()
+
+
+def test_map_grows_north_and_west_and_stops_at_its_edge():
+    assert storm.region(500_000, 200_000) == 21.5  # a corner is the table's own value
+    assert storm.region(450_000, 180_000) < storm.region(250_000, 660_000) < storm.region(440_000, 1_140_000)
+    assert storm.region(600_000, 1_200_000) == 30.5
+    with pytest.raises(ValueError, match="National Grid"):
+        storm.region(-1, 200_000)
+
+
+def test_one_storm_strikes_the_whole_map_and_hills_get_more():
+    fifty = storm.fifty_year_gust(np.array([315_000, 316_000]), 612_000, np.array([150, 600]))
+    g = storm.gust(fifty[:, None], storm.rarity(3, 500))
+    assert (np.argsort(g[0]) == np.argsort(g[1])).all() and (g[1] > g[0]).all()
+    assert (storm.rarity(3, 500) == storm.rarity(3, 500)).all() and (storm.rarity(3, 500) != storm.rarity(4, 500)).any()
+    assert (storm.rarity(3, 100) == storm.rarity(3, 500)[:100]).all()
+
+
+def test_habitat_heights_keep_the_cells_mean():
+    area = np.array([[0.25, 0.75, 0.0]])
+    h = storm.heights([300.0], np.array([[4.0, 100.0, np.nan]]), area)
+    assert (h * area).sum() == pytest.approx(300) and h[0, 1] - h[0, 0] == 96 and h[0, 2] == 300
+
+
+def test_a_hill_gains_what_was_measured_over_hills():
+    x = (np.arange(501) - 250) * 100.0
+    ridge, round_hill = (storm.lift(100 / (1 + d2 / 1000**2), 100)[250, 250] / 0.1 for d2 in (np.tile(x**2, (501, 1)), x**2 + x[:, None] ** 2))
+    west = np.mean(np.sin(np.radians(storm.STORM_WINDS)) ** 2)
+    assert ridge == pytest.approx(west, abs=0.01) and round_hill == pytest.approx(0.785, abs=0.01)
+    assert storm.on_hill([-0.3, 0.0, 9.0]) == pytest.approx([1, 1, 1 + 1.2 / 1.566], abs=1e-3)
+    with pytest.raises(ValueError, match="25 km"):
+        storm.lift(np.zeros((100, 100)), 100)

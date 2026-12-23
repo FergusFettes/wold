@@ -143,6 +143,7 @@ There are two couplings. They differ in who owns soil water and whether anything
 | flood days, scour, wetness | wold (class bundle, fixed) | wold (fixed) |
 | soil depth, base status | wold (fixed) | wold (fixed) |
 | trees, crown cover | weald | weald, handed to wold each year |
+| the year's strongest gust | none | wold, by habitat, sent as `gust`, with the place's 50-year gust as `gust_50`, when a run asks for storms; which trees fall is weald's |
 | river level | none | wold, fixed at the water level of bank surveys, under the riverbank only (`table=river`) |
 | soil pH and bases, humus, nutrients, a changing river stage | nobody | nobody; wold's chemistry runs alone, with prescribed litter |
 
@@ -200,9 +201,9 @@ Every rule and number in the modelling code has a record of its source and a sta
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 1 | 15 | 10 | 20 |
-| constants | 4 | 24 | 5 | 31 |
-| tables | 0 | 10 | 1 | 29 |
+| rules | 2 | 15 | 12 | 22 |
+| constants | 5 | 29 | 5 | 31 |
+| tables | 0 | 12 | 1 | 34 |
 
 Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.
 
@@ -249,13 +250,13 @@ with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et
 | Habitat | Flood days a year | Scour, chance a year | Basis |
 |---|---|---|---|
 | riverbank | 2 | 0.003 | see below |
-| floodplain | 2 | 0.002 | flood days as the bank; scour a prior |
+| floodplain | 10 | 0.002 | priors |
 | steep | 0 | 0.005 | prior |
 | other land | 0 | 0 | prior |
 
 - *Bank scour.* Janes et al. (2017) mapped erosion over up to 150 years. As a yearly chance of losing a bank stand it comes to 0.0012 to 0.0046.
 - *Bank flood days.* British rivers top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959; `GAP 7`).
-- *Floodplain flood days.* The land beside a river floods when the river tops its bank, so the floodplain takes the bank's number. Days with water left standing in hollows are not counted (`GAP 23`).
+- *Floodplain flood days.* Ten has no source. The land beside a river floods when the river tops its bank, which would make it 2, and stores can be cut with that instead. Days with water left standing in hollows are not counted (`GAP 23`).
 
 ### 7.3 Height over the water
 
@@ -356,7 +357,7 @@ $$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 
 
 $K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture comes from a lookup on rock type (`GAP 9`). Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
 
-**Fen.** Mapped peat where rain does not exceed evaporation is fen. On its floodplain and valley floor, with or without trees, a floor lies at the foot of the soil and lets nothing through. The peat holds 0.33 of its volume for plants and yields 0.12 (Gilman 1990, secondhand). While there is room above the floor the stream gives up to 10 mm a month (Catfield Fen, Gilvear 1997, secondhand), and never more than it carries. Water above the surface runs off.
+**Fen, an option that is off by default.** Mapped peat where rain does not exceed evaporation is fen. On its floodplain and valley floor, with or without trees, a floor lies at the foot of the soil and lets nothing through. The peat holds 0.33 of its volume for plants and yields 0.12 (Gilman 1990, secondhand). While there is room above the floor the stream gives up to 10 mm a month (Catfield Fen, Gilvear 1997, secondhand), and never more than it carries. Water above the surface runs off. Without the option fen peat is silt loam that drains to the stream. It waits for a rule in weald for trees on wet ground: without one, a wet fen grows beech and lime.
 
 **River under the bank** (level `river`). Under the riverbank the water stands at the river's level, whatever the shared table does. The bank draws from the river and drains to it. By default the river does not rise or fall with the season. A monthly level can be given instead. With one made from runoff, seven banks were tested without trees: six stay fully supplied, and at Newark, where the bank is 2.9 m high, a third of years become too dry for alder. Summer flow in that test comes from one 45-day store with no deep groundwater, so summer levels are probably too low (`experiments/river_stage.py`, `GAP 7`).
 
@@ -388,6 +389,29 @@ A solver finds the pH at which held, drained and taken bases add up. **What we a
 **Organic acids** follow Oliver et al. (1983; Mapping Manual 2004, eq. 5.47). A second set (Santore) carries a tenth of the charge at pH 4. We chose Oliver's because it fits soil water from two Scottish podzols. That is a choice on two sites, not a validation.
 
 *What it leaves out:* podzol formation, humus build-up, nitrogen, and any effect on the trees. The carbonic acid constant is fixed at 8 °C, while calcite's follows the site's temperature (`GAP 13`).
+
+**Nitrogen is a fixed table, not a process.** For ground never farmed, wold gives a low, middle and high supply (kg N/ha a year) by kind of ground (`params.NITROGEN`). The middles are 60 on sand, 80 on chalk and till, 90 on limestone, clay and hard rock, 120 on river-laid ground, 85 in fen and 10 on bog. Only sand and hard rock rest on two or more measured woods; most of the others are guesses. Nitrogen from polluted air is not added (`GAP 24`).
+
+### 7.9 The year's strongest gust
+
+**One storm a year strikes the whole map.** The gust is the strongest 3-second one of the year, at 10 m over open ground. A place's 50-year gust is
+
+$$G_{50} = 1.52\; v(x, y)\,(1 + 0.001\,A)$$
+
+$v$ is the UK wind map's 50-year 10-minute mean at sea level, 21.5 m/s around Oxford and 30 in Shetland, read by eye at the corners of the 100 km grid (SCI P394, figure 5.1). 1.52 turns that mean into a gust over open country (EN 1991-1-4). $A$ is height above the sea in metres, taken for each habitat in a cell.
+
+Each year draws one number $p$, evenly from 0 to 1, for all places at once:
+
+$$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln(-\ln p)$$
+
+0.075 is fitted to the curves of three stations in Forestry Commission Bulletin 114, figure 2.12, read by eye. They give 0.071 to 0.080.
+
+**On hills this is too strong.** Against pairs of German hill and lowland stations it gives 28 % too much wind above 700 m. There, height above the sea adds nothing by itself; standing above the land around does. The hill's shape alone, with nothing fitted, is right on average and typically 11 % out on 14 hills kept back (`experiments/hill_pairs.yaml`). It is not the default until the wind on Britain's low ground is reset to go with it, so no hill storm is quoted here.
+
+*What it leaves out:*
+- Shelter by hills, open coasts and wind direction (`GAP 21`). A deep glen gets its height's wind.
+- Any link between a year's storm and its rain.
+- The size of a storm (`GAP 22`). One draw suits a map some tens of kilometres across, not all of Britain.
 
 ## 8. Verification
 
@@ -465,6 +489,16 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 **The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
 
+**Yearly gusts, against three stations** (`experiments/gusts.py`). The size of the gusts is not fitted to them; the spread from year to year is.
+
+| Station | Published, m/s | Model |
+|---|---|---|
+| Larkhill, southern lowland | 35 every 9 years, 42 every 90 | 8 % low |
+| Eskdalemuir, southern uplands | 35 every 4 years, 45 every 58 | 5 to 7 % high |
+| Tiree, western coast | 40 every 3 years, 49 every 31 | 13 to 14 % low |
+
+The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figure shows about 9.
+
 **Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).
 
 ## 10. What moves the result
@@ -519,6 +553,6 @@ Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a y
 
 ## References
 
-*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. Environment Agency 2009, flood storage report, table 4.1. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D.
+*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D.
 
 *Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985.

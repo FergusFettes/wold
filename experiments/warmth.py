@@ -33,7 +33,7 @@ if __name__ == "__main__":
                 share = d[d.index.str.startswith("share_")].mean(axis=1).sort_values(ascending=False)
                 ba = d.loc["basal_area"]
                 print(f"  {place:14s} {r:17s} {ba.mean():5.1f} ({ba.std():3.1f}) {d.loc['unsettled'].mean():4.1f}  "
-                      + ", ".join(f"{k[6:]} {100 * v:.0f}" for k, v in share[:7].items()) + " | " + ", ".join(f"{t} {100 * share['share_' + t]:.1f}" for t in ("birch", "lime", "elm", "oak")))
+                      + ", ".join(f"{k[6:]} {100 * v:.0f}" for k, v in share[:7].items()) + " | " + ", ".join(f"{t} {100 * share.get('share_' + t, 0):.1f}" for t in ("birch", "lime", "elm", "oak")))
     if steady:
         print("\nreal weather against the average year every year: change in basal area, %, mean and 95 % range over pairs of seeds")
         for supply in ("always", "sparse"):

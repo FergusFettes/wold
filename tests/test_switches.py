@@ -21,7 +21,7 @@ CASES = [("off", "simple", "off", "off"), ("simple", "simple", "simple", "on"), 
 YEARS = 40
 
 
-def grow(places, cases, seeds, patches=2, **climate):
+def ground(places, cases, seeds, patches=2, limits_yearly=False, points=None):
     runs = [(c, s, k) for c in cases for s in seeds for k in range(patches)]
     p = replace(PLACES, **{k: getattr(PLACES, k)[places] for k in ("area", "soil_depth", "height", "wetness", "texture")},
                 names=[PLACES.names[j] for j in places])
@@ -32,9 +32,14 @@ def grow(places, cases, seeds, patches=2, **climate):
     engine = Engine(p, *([c[i] for c, *_ in runs] for i in (1, 2, 3)))
     fields = {"classes": [dict(flood_days=0.0, scour=0.0)] * 4, "base_status[class]": np.full(p.area.shape, 0.5),
               "elevation": np.zeros(len(places))}
-    g = switches.WoldGround(engine, weather, fields, 0.01, places, [s * 100 + k for _, s, k in runs], ALPHA, np.zeros(len(runs), bool), bool(climate),
-                            switches.held([dict(zip(("weather", "soil", "table", "canopy", "hold"), c, strict=False)) | {"seed": s, "patch": k} for c, s, k in runs]))
-    ba, stopped, stood = switches.grow(g, LIB, YEARS, 0.02, "bins", 20, **climate)
+    g = switches.WoldGround(engine, weather, fields, 0.01, places, [s * 100 + k for _, s, k in runs], ALPHA, np.zeros(len(runs), bool), limits_yearly,
+                            switches.held([dict(zip(("weather", "soil", "table", "canopy", "hold"), c, strict=False)) | {"seed": s, "patch": k} for c, s, k in runs]), points=points)
+    return g, runs
+
+
+def grow(places, cases, seeds, patches=2, **climate):
+    g, runs = ground(places, cases, seeds, patches, bool(climate))
+    ba, stopped, stood, opened = switches.grow(g, LIB, YEARS, 0.02, "bins", 20, **climate)
     return g, runs, ba, stopped, stood
 
 
@@ -72,7 +77,7 @@ def test_a_drought_counts_only_the_trees_it_met(whole):
 
     old, switches.runner = switches.runner, lambda *a, **k: Run()
     try:
-        _, stopped, stood = switches.grow(g, None, years, 0.0, "bins", years)
+        _, stopped, stood, _ = switches.grow(g, None, years, 0.0, "bins", years)
     finally:
         switches.runner = old
     assert stopped.item() == 0 and stood.item() == pytest.approx(1e4 * years / 2)
@@ -109,3 +114,16 @@ def test_weald_refuses_to_run_years_in_bulk(whole, limits):
         with pytest.raises(ValueError, match="chunk=1"):
             switches.runner("bins", g, lib=LIB, observe="stand", seed_rain=0.02, chunk=chunk)
     switches.runner("bins", g, lib=LIB, observe="stand", seed_rain=0.02, chunk=1)
+
+
+def test_gusts_reach_the_forest_only_when_asked():
+    calm, _ = ground([0, 1], CASES, [0, 1])
+    windy, runs = ground([0, 1], CASES, [0, 1], points=[("a", 450_000, 200_000), ("b", 220_000, 820_000)])
+    assert "gust" not in calm.forcing(range(0, 1))
+    f = windy.forcing(range(0, 1))
+    assert f["gust"].shape == f["gust_50"].shape == (1, *windy.shape, 1)
+    share = f["gust"][0, ..., 0] / f["gust_50"][0, ..., 0]
+    seeds = np.array([s for _, s, _ in runs])
+    for s in (0, 1):  # one storm for every place of a seed
+        assert np.ptp(share[:, seeds == s]) < 1e-12
+    assert (f["gust_50"] == f["gust_50"][:, :, :1]).all()

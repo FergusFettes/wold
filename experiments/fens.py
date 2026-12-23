@@ -25,7 +25,7 @@ def depths(p, f, record, supply, cover):
     """(years, months) for the fen's floodplain."""
     n, h = len(record.years), p.habitats.index("floodplain")
     w = Weather(f["tas"], f["pr"], f["pet"], record, np.arange(n)[None], np.zeros(1, int), ["simple"])
-    e = Engine(p, ["detailed"], ["river"], ["off"], cover=cover, fen_supply_mm=supply)
+    e = Engine(p, ["detailed"], ["river"], ["off"], cover=cover, fen=True, fen_supply_mm=supply)
     assert e.fenny[0, h]
     out = []
     for y in range(-SETTLE, n):
