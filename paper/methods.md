@@ -203,7 +203,7 @@ Every rule and number in the modelling code has a record of its source and a sta
 |---|---|---|---|---|
 | rules | 2 | 15 | 12 | 22 |
 | constants | 5 | 29 | 5 | 31 |
-| tables | 0 | 12 | 1 | 34 |
+| tables | 1 | 12 | 1 | 34 |
 
 Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.
 
