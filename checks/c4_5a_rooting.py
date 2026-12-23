@@ -26,12 +26,12 @@ def _f(x):
 def run(level, data):
     split = {r["place"]: r["split"] for r in csv.DictReader(open(data.file("rsip_nweurope_split.csv"), encoding="utf-8"))}
     rows = [r for r in csv.DictReader(open(data.file("rsip_nweurope_trees.csv"), encoding="utf-8")) if np.isfinite(_f(r["Dr"]))]
-    build = [r for r in rows if split[r["place"]] == "build" and not _f(r["Hs"]) < 2]
+    build = [r for r in rows if split.get(r["place"]) == "build" and not _f(r["Hs"]) < 2]
     sp, genus = {}, {}
     for r in build:
         sp.setdefault(r["Species"], []).append(_f(r["Dr"]))
         genus.setdefault(r["Species"].split()[0], []).append(_f(r["Dr"]))
-    test = [r for r in rows if split[r["place"]] == "test"]
+    test = [r for r in rows if split.get(r["place"]) == "test"]
     pred_sp, pred, seen = [], [], []
     for r in test:
         s = sp.get(r["Species"]) or genus.get(r["Species"].split()[0])
