@@ -15,3 +15,12 @@ test gauges, bars written before the look:  # one look at the frozen rule beside
     autumn: "within 0.3 months"
     year: "within a tenth at 48 % or more of rivers, and better than the rule in use"
   expected: "each month 0.12 to 0.135; winter over summer 1.20 to 1.25; wet hills 1.13 to 1.18; autumn 0.1 to 0.25 early; year within a tenth at 50 to 58 %. Under 800 mm worse than now on winter over summer, 2.0 to 2.6"
+result, 198 test gauges, one look at a9d0db4, rule in use to new:  # every bar holds
+  each month: "0.243 to 0.110 of the mean flow out. PASS"
+  winter over summer: "1.209 to 1.207 out, within 1.5 at 74 to 82 %. PASS, by nothing in the middle river"
+  wet hills: "over 1,500 mm 1.131 to 1.120. PASS"
+  autumn: "0.68 months late to 0.01 early. PASS"
+  year: "within a tenth at 36 to 54 % of rivers; middle miss 91 to 66 mm; over 1,500 mm 19 to 52 %. PASS"
+  worse: "under 800 mm, 31 gauges, towns among them: winter over summer 1.46 to 1.56 out, year within a tenth 39 to 35 %. Its months are nearer, 0.361 to 0.206. Less bad than the 2.0 to 2.6 expected"
+  chalk: "17 gauges, better: 1.77 to 1.58 out, though it now swings too little, 0.69"
+these test gauges: "looked at once more; read before for older rules"
