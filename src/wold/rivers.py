@@ -322,16 +322,8 @@ def directions(z, courses) -> np.ndarray:
     (`sources.ground.river_levels`), nan elsewhere; then they run the way the map says."""
     from pyflwdir import dem
 
-    from .sources.ground import LIFT_M
-
-    land = np.isfinite(z)
-    burnt = np.where(land, z, habitat.NODATA).astype("float32")
-    if courses.dtype == bool:
-        burnt[courses & land] -= habitat.P["river_carve_m"]
-    else:
-        burnt[land] += LIFT_M
-        on = land & np.isfinite(courses)
-        burnt[on] = courses[on]
+    burnt = habitat.carve(np.asarray(z, "float32"), courses)
+    burnt = np.where(np.isfinite(burnt), burnt, habitat.NODATA).astype("float32")
     return dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
 
 

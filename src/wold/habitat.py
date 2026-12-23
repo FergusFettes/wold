@@ -34,6 +34,8 @@ PARAMS = {
     "bank_top_coef": (0.497, "measured: height of the bank top over the water = a W^b, m, on 1355 of the least modified River Habitat Survey sites; "
                       "70 to 89 % of the others fall within a factor of 2 (experiments/bank_height.py)"),
     "bank_top_exponent": (0.421, "measured: as bank_top_coef"),
+    "bed_reach_m": (250.0, "prior: a river's level is the median ground of its pixels this far up and down it. On 125 squares of lidar the middle river pixel then "
+                         "misses by 0.63 m and not 0.76 (experiments/ground.yaml)"),
     "bank_top_min_width_m": (1.0, "prior: a narrower channel has the banks of one this wide"),
     "bank_widths": (1.0, "prior: riverbank strip as a multiple of channel width, each side"),
     "bank_min_m": (5.0, "prior: narrowest strip, about one tree crown"),
@@ -72,6 +74,8 @@ WATER, BANK, FLOODPLAIN, FLOOR, LOWER, MID, UPPER, STEEP = range(8)
 PRESETS = ("tile", "mosaic")
 # What heights over the stream count from: the water, or the ground of the stream's own pixel, which on coarse terrain is mostly bank.
 HEIGHTS = ("water", "ground")
+BEDS = ("even", "pixel")  # the level of a river pixel: evened along the river, or its own
+FOLLOW = ("arrows", "terrain")  # which way mapped rivers run: as the map says, or as the terrain lets them
 NODATA = -9999.0
 
 
@@ -114,7 +118,42 @@ def bank_top(width):
 
 
 def carve(z: np.ndarray, courses: np.ndarray | None) -> np.ndarray:
-    return z if courses is None else np.where(courses, z - P["river_carve_m"], z)
+    """Terrain to route water over. `courses` marks mapped rivers, or gives the level of each to route by (`sources.ground.river_levels`)."""
+    if courses is None:
+        return z
+    if courses.dtype == bool:
+        return np.where(courses, z - P["river_carve_m"], z)
+    out = z + np.asarray(P["river_carve_m"], z.dtype)
+    on = np.isfinite(courses) & np.isfinite(z)
+    out[on] = courses[on]
+    return out
+
+
+@numba.njit
+def _even(idxs_ds, channel, area, z, reach):
+    """Ground of each channel pixel as the median of up to `reach` channel pixels up and as many down the largest river through it.
+    As many each way: a bed that only falls keeps its own ground, however steep."""
+    n = z.size
+    up, most = np.full(n, -1, np.int64), np.zeros(n)
+    for i in range(n):
+        d = idxs_ds[i]
+        if channel[i] and d >= 0 and d != i and area[i] > most[d]:
+            up[d], most[d] = i, area[i]
+    out, seen = z.copy(), np.empty(2 * reach + 1)
+    for i in range(n):
+        if not channel[i]:
+            continue
+        seen[0], k = z[i], 1
+        above = below = i
+        for _ in range(reach):
+            above, d = up[above], idxs_ds[below]
+            if above < 0 or d < 0 or d == below or not channel[d]:
+                break
+            below = d
+            seen[k], seen[k + 1] = z[above], z[below]
+            k += 2
+        out[i] = np.median(seen[:k])
+    return out
 
 
 @numba.njit
@@ -285,7 +324,7 @@ class Routing:
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
           dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
-          flood_rule: str = "path") -> Routing:
+          flood_rule: str = "path", beds: str = "even") -> Routing:
     """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
     sixteenths, so they are exact in any order."""
     land, km2 = np.isfinite(z), res * res / 1e6
@@ -311,6 +350,8 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
     width = channel_width(flow)
     under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / res, 0), 0).astype("float32")
+    if beds == "even":  # the pixel of a narrow river holds bank, bridge or slope as it falls; its neighbours along the river say the same less by chance
+        under += (zf - _even(flw.idxs_ds, channel.ravel(), upa.ravel(), zf.ravel(), max(round(P["bed_reach_m"] / res), 1)).reshape(z.shape)) * channel
     drop = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), under.ravel()).reshape(z.shape)
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
@@ -373,23 +414,24 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
     kind = FLOOR + np.digitize(rt.hand, P["band_edges_m"])
     kind = np.where(rt.flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    over = (rt.hand + rt.drop, bank_top(beside)) if heights == "water" else (rt.hand, rt.hand)
+    over = (np.maximum(rt.hand + rt.drop, 0), bank_top(beside)) if heights == "water" else (rt.hand, rt.hand)
     return Pixels(wshare, bank, kind, slope, rt.hand, upa, wet, *over)
 
 
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
-             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water") -> Pixels:
+             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water",
+             levels: np.ndarray | None = None, beds: str = "even") -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
-    rivers for water to follow. `runoff_mm` is one number or one per pixel."""
+    rivers for water to follow, `levels` which way too (`sources.ground.river_levels`). `beds` "pixel" takes each river pixel's own ground. `runoff_mm` is one number or one per pixel."""
     res, inflow, inq = grid.res, None, None
     if rivers:
         zb, inflow, inq = _burn(z, grid, rivers)
     else:
-        zb = carve(z, courses)
+        zb = carve(z, courses if levels is None else levels)
     rt = route(_flow(zb, res), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
-               runoff_mm, dug, inflow, inq, flood_rule)
+               runoff_mm, dug, inflow, inq, flood_rule, beds)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
