@@ -1,0 +1,8 @@
+# With rain that swings as gauges do, does wold's ground dry too far in summer? Written before the run
+asked: "weald's fen lost alder, 15 to 11 % and at Swaton 58 to 27, when the Met Office's rain came in"
+wells: "Wicken's, April 2010 to March 2011, spent as a test; and the build wells of 2.4 that stand under 3 m over the nearest stream, in squares with a floodplain, not likely pumped (floodplain_water.yaml), 1991 to 2020 in their own years"
+how compared: "the head in rock may not be the water a root meets, so not how deep but how far one summer differs from another: the spread of a well's June to September means, and how far the five deepest summers lie under its middle one"
+expected:
+  Wicken: "summer 2010 0.53 m with the old rain, 0.48 measured; 0.55 to 0.65 with the new"
+  floodplain wells: "wold's summers spread 0.5 to 0.7 of the wells' with the old rain and 0.6 to 0.8 with the new. So against these wells it dries too little from year to year, not too far"
+  so: "if that holds, alder's loss is not the wells' to mend; it lies in how weald reads the depth, or in the fen's fixed 10 mm a month"
