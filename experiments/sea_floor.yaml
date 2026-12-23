@@ -1,0 +1,23 @@
+# Low ground by the sea cannot drain below it. Written before the run
+fault: "at the coast square, Holkham, summer water under grass lies 4.2 m down, though the ground stands 2.3 m over the sea (held_fen.py)"
+cause: "its stream stands at 0.12 m, about sea level, but is a kilometre off, so level `limited` lets almost none of its water through. The sea is never short"
+rule: "where the tide reaches, the water table falls no lower than the sea; what that takes, the sea gives. Never over the surface"
+sea level: "0 m over Ordnance Datum, which is the mean sea level at Newlyn, 1915 to 1921 (Ordnance Survey, https://www.ordnancesurvey.co.uk/blog/ordnance-datum-newlyn-100-years-old). The sea has risen since, so this is a little low"
+how far inland: "squares that touch the sea or tidal water (OS VectorMap), and squares whose surface deposit is mapped as marine or estuarine (BGS 1 to 625,000): ground the tide laid. Walls, pumps and sluices are not looked at, so land won from the sea counts as open to it"
+left out: "salt, the rise and fall of the tide, and floods by the sea. A real marsh is salt and is wetted from above at spring tides; this ground is wetted from below with fresh water"
+new numbers: none
+expected:
+  coast, grass, summer: "2.2 to 2.3 m, from 4.2; index 0.93 to 0.98, from 0.91"
+  coast, grass, held floodplain: "no change to 0.1 m: held water stands over the table"
+  Wicken, Swaton, dry riverbank: no change, unless mapped as laid by the tide
+  Britain: "under 5 % of squares touched, and well under half of those changed, as most stand high over the sea"
+changed before the result counted:
+  how far inland: "the 1 to 625,000 geology has no marine or estuarine class, so no square was reached that way. In its place: squares that hold tidal water, and squares whose ground is on the mean under the sea, which only walls and pumps keep dry"
+  height of the sea: "a square's mean height counts its tidal water, which set the sea 0.7 to 8 m too high against the ground. Now the mean is spread over the land's share, and on squares with tidal water the sea never stands over the stream. Against the 50 m ground of 244 coastal squares it is within 0.5 m on 80 % (sea_pixels.py): Norfolk 0.93, Argyll 0.85, Essex 0.78, Humber 0.62"
+result:  # sea_level.py, 76 recorded years less the first ten, streams that run short
+  coast, grass: "April to September 2.55 m, from 4.07; deepest 2.86, from 5.44; index 1.00, from 0.93. Missed the forecast by 0.25 m: the ground stands 2.86 m over the sea, not 2.3"
+  coast, grass, held floodplain: "1.11 m, as before; deepest 2.86, from 6.09; index 0.98, from 0.92"
+  Wicken, Swaton, dry riverbank: not reached, no change
+  Britain: "the tide reaches 21,112 squares, 8.8 % of those with land; 704 of them hold no tidal water and lie under the sea behind walls, 496 of these on peat. On 7.5 % the stream stands less than 5 m over the sea, so the floor can matter. 881 are full to the top, as their ground lies under the sea (sea_squares.py). Missed the forecast of under 5 %"
+  not reached: "1,968 squares under 2 m but over the sea, with no tidal water in them, such as Wicken"
+state: "off. Joins the wet-ground change"

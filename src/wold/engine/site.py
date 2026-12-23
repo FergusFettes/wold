@@ -113,6 +113,13 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
     if "pr" in fields and "pet" in fields:
         bog = (fields["cover"] == "peat") & (fields["pr"].sum(-1) > fields["pet"].sum(-1))
         fen = (fields["cover"] == "peat") & ~bog
+    # Ordnance Datum is the mean sea level at Newlyn, 1915 to 1921. The tide reaches squares that hold tidal water, and squares under the sea, which
+    # only walls and pumps keep dry. `elevation` counts the tidal water, at about 0 m, with the land. Where it lies, the stream runs out at the sea.
+    sea = None
+    if {"elevation", "land_fraction"} <= set(fields):
+        land, stands = fields["land_fraction"], (area * height).sum(-1)
+        under = stands - fields["elevation"] / np.where(land > 0, land, np.nan)
+        sea = np.where(land < 1, np.minimum(under, 0.0), np.where(fields["elevation"] < 0, under, np.nan))
     if peat_rule == "hill":
         share = hill_peat(fields["pr"].sum(-1) - fields["pet"].sum(-1), fields["slope"])
         on = np.stack([_peaty(share[j], area[j], fields["wetness[class]"][j], [c["name"] for c in classes]) for j in range(len(names))])
@@ -120,4 +127,4 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
         tex = np.where(on, COVER_TEXTURE["peat"], tex)
         bog = bog[:, None] | on
     return Places(names, [c["name"] for c in classes], area.astype(float), depth.astype(float),
-                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, rock=[str(k) for k in fields["rock"]]), fields | {"classes": classes}
+                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, sea=sea, rock=[str(k) for k in fields["rock"]]), fields | {"classes": classes}

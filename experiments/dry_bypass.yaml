@@ -1,0 +1,16 @@
+# Rain that runs past dry soil: is there a measured share for each soil? A reading, no run
+question: "what share of rain passes the root zone while the soil is still short of water, by soil"
+answer: "none found that covers the soils by one method under natural rain. Stopped; no rule"
+read:
+  sand, field lysimeter under crops: "1 to 6 % of rain, 2 to 10 % of what drains (Stumpp and Maloszewski 2010, as told by Shajari et al. 2020)"
+  sandy gravel and clayey sandy silt, lysimeters under maize: "13 and 11 % of the tracer that moved, from a model of water isotopes (Shajari et al. 2020, https://doi.org/10.1111/gwat.12970). The two soils hardly differ"
+  loam, under 2 % of what the drains carry: "Everts and Kanwar 1990, as told by Shajari et al. 2020"
+  silt loam and silty clay loam: "11 to 51 % of storm flow in drains, by rain intensity (Stone and Wilson 2006, as told by Shajari et al. 2020)"
+  heavy clay, cores 0.2 m long: "5.2 of 10 mm put on at 13 mm an hour (Booltink and Bouma, in Booltink's thesis, https://edepot.wur.nl/201748)"
+  clay loam under grass, cores: "45 % on dry soil and 70 % on moist, at 20 and 35 mm an hour (van Stiphout et al. 1987, https://doi.org/10.1016/0022-1694(87)90111-9, from a search result, not read)"
+why these do not make a rule:
+  - "the clays were watered at 13 to 35 mm an hour in short cores. Most British rain is far gentler, and what leaves a 0.2 m core has not left the root zone"
+  - "the lysimeter shares are of water that moved fast, whether the soil was dry or full. wold needs the share while it is dry"
+  - "one in two says more passes when the soil is moist, so a share for dry soil cannot be taken from the rest"
+what would settle it: "drains or lysimeters read each day beside soil water, on two or more soils, from August to December. Brimstone Farm (clay, Oxfordshire) and Rothamsted's drain gauges are the likeliest; neither was opened"
+stays: "wold lets no rain past until the soil is full. Its autumn water rises late on fen and clay (fen_autumn.yaml)"
