@@ -75,7 +75,7 @@ def _run(path: Path, level: str, folder: Path, part: str) -> dict:
     t = time.perf_counter()
     try:
         data = Data(folder, part)
-        out = dict(load(path).run(level, data))
+        out = json.loads(json.dumps(load(path).run(level, data), default=lambda v: v.item()))  # numpy numbers to plain ones
         out["state"] = state(out)
         out["read"] = data.used()
     except FileNotFoundError as e:
