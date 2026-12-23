@@ -1,0 +1,19 @@
+# Hunworth Meadow, River Glaven, Norfolk: does a river that floods its plain give the plain's water. Bars frozen before any level was read
+why: "the one look at an unread floodplain (Clilverd et al. 2013). The flood rule was checked at Wicken only for blunders"
+read before: "the site section and the heads of tables and figures. Chalk under till, 1 to 2 m of sandy silt alluvium, 660 mm of rain, a grazed meadow 40 to 80 m wide between a hillside and the river, banked until March 2009, a ditch along it that is blocked. Four or five wells in each of three lines, February 2007 to August 2010"
+rule: "flood_soak.yaml: whole country's winters, 2.2 days a year, new evaporation, the floodplain as wold draws it with its own soil and seepage (743 days). Banks shut the river out until March 2009"
+wold: "the floodplain's mean depth. Compared with the mean of the wells on the meadow, leaving out any on the bank or the hillside"
+forecast, m under the ground:
+  June to September: {2007: 0.16, 2008: 0.82, 2009: 0.68}
+  December to February: {2007/08: 0.06, 2008/09: 0.06, 2009/10: 0.41}
+  without any flood: {summer 2009: 0.84, winter 2009/10: 1.26}
+  usual year, river open: {summer: 0.69, winter: 0.17}
+  usual year, river shut out: {summer: 0.92, winter: 0.71}
+bars:
+  1: "winters: the mean of those the paper gives within 0.20 m"
+  2: "summers: the mean of those the paper gives within 0.25 m"
+  3: "after the banks went, winter 2009/10 is nearer the run with floods than the run without"
+  4: "summer 2007, the wet one, is the wettest of the three summers and by 0.2 m or more"
+shown beside, no bar: "the meadow's own width of 60 m, which seeps in 249 days, and the old evaporation"
+doubts: "the hillside may feed the meadow, which wold does not know. If the river there never floods, bar 3 fails for the place and not the rule, and is then said to be so"
+looks: 1
