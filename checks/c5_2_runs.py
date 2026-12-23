@@ -1,4 +1,4 @@
-"""5.2 Runs of dry and of cold years against rain and warmth in England since 1766 (experiments/runs.yaml)."""
+"""5.2 Runs of dry and of cold years, dry winters and long droughts against rain and warmth in England since 1766 (experiments/runs.yaml)."""
 
 import numpy as np
 
@@ -40,6 +40,22 @@ def runs(x) -> float:
     return float((low[2:] & low[1:-1] & low[:-2]).mean())
 
 
+def by_month(months, first: int) -> np.ndarray:
+    """A span's months, (years, 12), each over the mean of that calendar month in the 31 years round it."""
+    return np.array([months[y] / np.mean([months[q] for q in range(y - ROUND, y + ROUND + 1) if q in months], 0) for y in range(first, first + SPAN)])
+
+
+def droughts(m) -> dict[str, float]:
+    """Dry winters, and the driest totals of many months, of years laid end to end."""
+    m = m.ravel()
+    winter = m[9:-3].reshape(-1, 12)[:, :6].mean(1)
+    out = {"winters clump": clump(winter), "winters runs": runs(winter)}
+    for n in (18, 24, 36):
+        total = np.convolve(m, np.ones(n) / n, "valid")
+        out |= {f"{n} months lowest": float(total.min()), f"{n} months 1 in 20": float(np.quantile(total, 0.05))}
+    return out
+
+
 def score(records, part: str, block: int):
     out, inside = {}, {}
     for kind, months in records.items():
@@ -51,6 +67,13 @@ def score(records, part: str, block: int):
                 made = np.mean([[f(x[draw(s, SPAN, SPAN, block)]) for s in range(400)] for x in spans], 0)
                 inside[k] = bool(np.quantile(made, 0.05) <= seen <= np.quantile(made, 0.95))
                 out |= {k: float(seen), f"{k} wold": float(made.mean())}
+    spans = [by_month(records["rain"], y) for y in SPANS[part]]
+    seen = [droughts(x) for x in spans]
+    deals = [[droughts(x[draw(s, SPAN, SPAN, block)]) for s in range(400)] for x in spans]
+    for k in seen[0]:
+        made = np.mean([[d[k] for d in v] for v in deals], 0)
+        out |= {k: float(np.mean([v[k] for v in seen])), f"{k} wold": float(made.mean())}
+        inside[k] = bool(np.quantile(made, 0.05) <= out[k] <= np.quantile(made, 0.95))
     return out, inside
 
 
@@ -58,6 +81,6 @@ def run(level, data):
     records = {"rain": monthly(data.file("hadewp_monthly.txt")), "warmth": monthly(data.file("hadcet_monthly.txt"))}
     (_, apart), (out, inside) = (score(records, data.part, b) for b in (1, BLOCK))
     lost = [k for k, ok in inside.items() if not ok]
-    return dict(value=float(np.mean(list(inside.values()))), unit="share of 8 measures within wold's spread", better="higher", n=len(inside), passed=not lost,
+    return dict(value=float(np.mean(list(inside.values()))), unit="share of 16 measures within wold's spread", better="higher", n=len(inside), passed=not lost,
                 baseline=float(np.mean(list(apart.values()))), parts=out,
                 note=f"years dealt in runs of {BLOCK}, an option that is off by default" + "".join(f"; outside: {k} {out[k]:.2f}, wold {out[k + ' wold']:.2f}" for k in lost))
