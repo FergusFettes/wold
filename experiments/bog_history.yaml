@@ -38,3 +38,13 @@ result, trees till the square is a bog:
   why: "a closed wood takes 120 mm a year more than grass, by catching 30 % of rain. It takes it in winter, when these squares are full and shed 660 mm. In summer what it catches it does not drink, so the water stands as deep as under grass"
   forecast wrong: "it said a tenth to a quarter would never begin, and that wood drinks more than grass. In wold both may draw all the air asks for"
   not in it: "wood that grows on the bog itself, litter unlike moss, and the summers' deeper roots"
+young soil that ages:  # written before the run
+  rule: "each square's soil starts full of bases, with lime where drift or rock has it, and wold's chemistry runs it down with the square's own water. Till its water is under pH 5.0, or 0.3 m of peat lies over it, sedge litter gathers in place of bog moss. Sedge litter rots at 0.57 a year at first and not 0.22 (Frolking et al. 2010, table 1); it grows as much"
+  pH 5.0: "the middle of 4.1 to 6.0, the water of ground between fen and bog in the Lake District (Gorham 1966 preprint, p. 6)"
+  0.3 m: "wold's root layer, a prior: over it plants feed on rain"
+  two rocks: "bases from rock as wold has them, and at 18 meq/m2 a year from every rock but limestone and chalk, as measured in Scotland"
+  built on: "soils of known age (soils_of_age.yaml). Nothing here has seen a peat date"
+  expected start: "100 to 300 years later at the middle, of the 4,400 to 5,400 it must lose. FAIL. Sedge peat gathers as fast as moss where water stands at the surface, and most of these squares are that"
+  expected order: "rank likeness of places' first bogs and oldest dates 0.2 before, 0.3 after; no better than luck among 12"
+  expected where: "finds 80 %, right 43 % with wold's rock; 85 and 41 with the Scottish"
+  expected depth: "a twentieth less"
