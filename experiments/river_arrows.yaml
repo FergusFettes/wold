@@ -1,0 +1,16 @@
+question: Do wold's rivers run the way the map says?
+found by: a neighbour of the model, palimpsest, on the lower Trent. At West Stockwith it turns up the Idle and reaches the Humber by the Don
+why: >
+  Mapped rivers were all cut 30 m into the terrain, and the ground then filled from the sea. A river that lies under the level it runs out at is
+  filled flat, so on low ground nothing says which way it runs. OS Open Rivers gives the direction of all but 55 of its 193,722 links
+data: OS Open Rivers, Open Government Licence v3
+count before: >  # links over 300 m, not canals, both ends within 75 m of a channel. River length that runs against its arrow
+  1.24 % where the mean flow is under 0.1 m3/s, 0.89 % to 1, 1.64 % to 10, 2.91 % over 10 (177 of 6,097 km). Witham, Dee, Idle, Trent, Humber lead
+rule: >
+  A mapped river pixel stands at a level that rises from the sea along the arrows, a millimetre a pixel, and all other ground 30 m higher than it is.
+  Where water parts, it takes the shortest way. Canals count ten times their length. A river that ends inland starts from the ground there
+prediction, before any run:
+  - against the arrow falls under 0.3 % of length in every class of flow, and under 0.5 % over 10 m3/s
+  - the lower Trent carries 90 to 120 m3/s at Gainsborough and at Keadby
+  - 3.1 (drained area) stays at 0.96 to 0.98, or gains a little on rivers of low ground; no more than 5 gauges of the build half change by over 10 %
+  - 3.2 to 3.4 (season and floods) move by less than 0.02
