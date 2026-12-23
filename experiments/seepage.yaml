@@ -24,10 +24,12 @@ second score, by 50 m pixel, build squares:  # written before it is run
   mark: lift over that of the lowest ground, and over that of the rule without rock
   expected: "seepage 2 to 3; lowest ground 3 to 4; without rock 2. So rock adds a little and height over the stream wins. FAIL"
 result, by pixel, build:  # seepage.py pixels. 25 million pixels of land off peat, 56 thousand of fen
-  seepage: "3.8 % of land wet. Lift 2.22, lowest ground of the same area 2.65. Lowland fen 2.89 and 3.47, flush 1.24 and 0.18, reedbed 2.27 and 5.83"
-  without rock: "16.9 % of land wet, lift 1.37; lowest ground of that area 1.27"
-  verdict: "FAIL, as foretold. The rule stays off and is not built"
-  note: "the lowest ground here is what lies at its stream's own level, under 0.05 m over it. It finds reedbeds and lowland fens, and no upland flushes at all"
+  seepage: "3.8 % of land wet. Lift 2.22; lowland fen 2.89, flush 1.24, reedbed 2.27"
+  lowest ground of the same area: "0.85; lowland fen 1.11, flush 0.06, reedbed 1.87"
+  without rock: "1.37, but it wets 16.9 % of the land, so the two are not matched for area"
+  verdict: "PASS of this second mark, where a FAIL was foretold"
+  corrected: "this first read 2.65 for the lowest ground, and so FAIL. 11.7 % of land lies within 0.05 m of its stream's level, and all the fen there was counted against 3.8 % of the land"
+  strongest rival: "bands of height picked by where the fens themselves lie would reach 2.99. No rule may be made that way, but it shows how much height alone could tell: more than this rule does"
 one more look, build:  # seepage.py pixels, second table
   question: "at the same height over the stream, is fen commoner where the rule has water coming up? If so the two belong together"
   expected: "lift under 1.3 within 0.5 m of the stream; 1.5 to 2.5 from 2 m up, where springs are"
@@ -40,4 +42,5 @@ result, at one height over the stream, build:  # 0-0.5, 0.5-2, 2-5, 5-10, over 1
 next, joined with wold's own wet ground, by pixel, build:  # needs the habitat of each pixel, kept by the next cut (scripts/cut_kinds.py)
   question: "is wold's wet ground, by the held floodplain, fen, hill peat and sea floor, better placed with seepage than without, and than the lowest ground of the same area"
   mark: "joined, a lift over the lowest ground of the joint area and over wold's without seepage. Then it goes to weald's bench as an option"
-  expected: "wold today 1.5, joined 1.7, lowest ground of 13 % of the land 1.5. A narrow PASS"
+  expected: "wold today 1.5, joined 1.7, lowest ground of 13 % of the land 0.9. PASS"
+  also shown: "the bands of height picked on the answer, for the same area"

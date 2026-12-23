@@ -123,12 +123,12 @@ def pixels(store: str, most: str = "999") -> None:
     total["all fen"] = total["fen"] + total["flush"] + total["reed"]
     land = total["land"]
     m = 2 + len(HAND)
-    low = np.cumsum(land[3:m]) / land[0]
+    low = np.r_[0, np.cumsum(land[3:m])] / land[0]
     print(f"{'':14s}{'wet land':>9s}  lift, and by the lowest ground of the same area: " + ", ".join(k for k in total if k != "land"))
     for i, rule in enumerate(("seepage", "without rock"), 1):
         cost = land[i] / land[0]
-        out = [f"{v[i] / v[0] / cost:.2f} {np.interp(cost, low, np.cumsum(v[3:m]) / v[0]) / cost:.2f}" for name, v in total.items() if name != "land"]
-        print(f"{rule:14s}{cost:9.1%}  " + " | ".join(out), f"  lowest ground: under {np.interp(cost, low, np.r_[HAND[1:-1], 20]):.2f} m")
+        out = [f"{v[i] / v[0] / cost:.2f} {np.interp(cost, low, np.r_[0, np.cumsum(v[3:m])] / v[0]) / cost:.2f}" for name, v in total.items() if name != "land"]
+        print(f"{rule:14s}{cost:9.1%}  " + " | ".join(out), f"  lowest ground: under {np.interp(cost, low, np.r_[HAND[:-1], 20]):.2f} m")
     print("at one height over the stream, m: " + "  ".join(f"{a:g}-{b:g}" for a, b in zip(STEPS, STEPS[1:], strict=False)))
     at = lambda v: np.add.reduceat(v[3:m], np.searchsorted(HAND, STEPS[:-1] - 1e-9))  # noqa: E731
     k = len(STEPS) - 1
