@@ -31,6 +31,7 @@ def run(level, data):
 - A check scores wold's own code: import it, do not copy it. It may not change wold.
 - Seeds are fixed, so the same code gives the same number.
 - Data in `checks/data` must be small, open, and named with its source in `licence`.
+- Data that may not be passed on stays out of git. Read it with `data.raw` from the ignored raw folder, so the check prints NOT RUN without it. This holds for the National River Flow Archive; put "Data from the UK National River Flow Archive" in `licence`.
 - No deleting with wildcards. Runs of over 10 seconds go through the shared queue.
 
 ## Splitting data
