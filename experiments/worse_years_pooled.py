@@ -37,7 +37,7 @@ def factors(seen: Record, picks: np.ndarray, shapes, unsure: bool) -> np.ndarray
     return out
 
 
-def foretell(seen: Record, unseen: Record, tally: dict) -> None:
+def foretell(seen: Record, unseen: Record, tally: dict, misses: dict) -> None:
     real, n = worst(unseen.tas[:, 0], unseen.pr[:, 0]), len(seen.years)
     picks = np.stack([draw(s + 1, n, len(unseen.years)) for s in range(DEALS)])
     print(f"\n{unseen.years[0]}-{unseen.years[-1]} from {n} years")
@@ -48,21 +48,26 @@ def foretell(seen: Record, unseen: Record, tally: dict) -> None:
         low, mid, high = np.quantile(made, [0.05, 0.5, 0.95], axis=0)
         inside = (real >= low) & (real <= high)
         tally.setdefault(rule, []).append(inside)
+        s = np.sort(made, 0)  # continuous ranked probability score: how far off and how loose, lower is better
+        weigh = (2 * np.arange(1, DEALS + 1) - DEALS - 1)[:, None]
+        misses.setdefault(rule, []).append(np.abs(made - real).mean(0) - (weigh * s).sum(0) / DEALS**2)
         print(f"  {rule:14s}" + "  ".join(f"{k}: {real[i]:.2f} in {low[i]:.2f}..{high[i]:.2f} {'yes' if inside[i] else 'NO'}" for i, k in enumerate(NAMES)))
 
 
 def main(part: str) -> None:
     a, b = (span(y) for y in SPANS["build"])
     whole = Record(np.r_[a.years, b.years], np.r_[a.tas, b.tas], np.r_[a.pr, b.pr], np.r_[a.pet, b.pet])
-    tally = {}
+    tally, misses = {}, {}
     if part == "build":
         for block in np.array_split(np.arange(len(whole.years)), 5):
             on = np.zeros(len(whole.years), bool)
             on[block] = True
-            foretell(part_of(whole, ~on), part_of(whole, on), tally)
+            foretell(part_of(whole, ~on), part_of(whole, on), tally, misses)
     else:
         for y in SPANS["test"]:
-            foretell(whole, span(y), tally)
+            foretell(whole, span(y), tally, misses)
+    for k, v in misses.items():
+        print(f"  miss {k:14s}" + "  ".join(f"{n} {x:.3f}" for n, x in zip(NAMES, np.mean(v, 0), strict=True)))
     print({k: f"{int(np.sum(v))} of {np.size(v)}" for k, v in tally.items()})
 
 

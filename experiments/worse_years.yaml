@@ -27,3 +27,10 @@ second try:  # experiments/worse_years_pooled.py. Written before the run
   check on build: five blocks of 26 years, each foretold from the other 104. Twenty worsts; a true nine tenths holds 18, and 15 or fewer has odds of 4 in 100
   pass on build: 16 or more of 20 with the working shape, and more than no stretching. Then the test spans once, from all 130 years, by the mark above
   expected: no stretching 13 of 20, working 17
+second result, build:
+  held: none 15 of 20, low 17, working 20, high 18. It passes, but 20 where 18 is due says the ranges are too wide
+  how loose: miss by continuous ranked probability, driest summer half: none 0.053, low 0.053, working 0.070, high 0.091; coldest winter 0.53, 0.48, 0.41, 0.48; hottest summer 0.28, 0.23, 0.27, 0.38
+  fault: working lets a driest summer half in 26 years fall to a sixth of its normal rain, one time in twenty. The curve is of all years, not of yearly worsts, and shape 0 is too long a tail for half a year's rain
+  so: rain's shapes move to -0.2, -0.1 and 0, as warmth's. Chosen on build
+third run, expected: working 18 of 20, and it misses by no more than none in all four
+test, once, if the third run holds: eight worsts, two spans of 65 years. Expected 7 of 8 held by working, 5 by none

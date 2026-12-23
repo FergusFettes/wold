@@ -64,7 +64,7 @@ def draw(seed: int, n: int, years: int, block: int = 1) -> np.ndarray:
 
 
 # Tail shapes tried for rain and for warmth (generalised extreme value, positive for a long tail), and the share of years stretched. Priors.
-TAIL_SHAPES = {"low": (-0.1, -0.2), "working": (0.0, -0.1), "high": (0.1, 0.0)}
+TAIL_SHAPES = {"low": (-0.2, -0.2), "working": (-0.1, -0.1), "high": (0.0, 0.0)}
 TAIL_SHARE = 0.05
 
 
