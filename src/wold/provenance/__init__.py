@@ -17,14 +17,14 @@ MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.s
 SOURCED = {"PARAMS": "habitat", "P": "engine.params", "CHEM": "engine.params"}  # name: (value, source) each
 # Names, indices, paths and copies of recorded numbers.
 NOT_RULES = {
-    "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "NODATA"},
+    "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "BEDS", "FOLLOW", "NODATA"},
     "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES"},
     "engine.water": {"CW", "T_SNOW", "T_RAIN", "EASY", "MELT_RULES"},
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES"},
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
-                       "SUBSTRATE", "SDTM", "BDTICM", "DEPTH"},
+                       "SUBSTRATE", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }
 PLAIN = {0, 1, 2, 3, 4, 5, 10, 0.5, 100, 1000, 12, 1e6, 1e4, 1e-3, 1e-6, 1e-9, 1e-12}  # units, indices, halves and guards against zero

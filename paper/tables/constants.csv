@@ -11,6 +11,7 @@ bankfull_x_mean,5.0,prior,none,"prior (landsim priors/rivers.yaml): bankfull ove
 width_coef,3.33,published,secondhand,"Hey and Thorne 1986: bankfull width = a Q^0.5, a = 4.33 grassy to 2.34 wooded banks"
 bank_top_coef,0.497,measured,source,"measured: height of the bank top over the water = a W^b, m, on 1355 of the least modified River Habitat Survey sites; 70 to 89 % of the others fall within a factor of 2 (experiments/bank_height.py)"
 bank_top_exponent,0.421,measured,source,measured: as bank_top_coef
+bed_reach_m,250.0,prior,none,prior: a river's level is the median ground of its pixels this far up and down it. On 125 squares of lidar the middle river pixel then misses by 0.63 m and not 0.76 (experiments/ground.yaml)
 bank_top_min_width_m,1.0,prior,none,prior: a narrower channel has the banks of one this wide
 bank_widths,1.0,prior,none,"prior: riverbank strip as a multiple of channel width, each side"
 bank_min_m,5.0,prior,none,"prior: narrowest strip, about one tree crown"

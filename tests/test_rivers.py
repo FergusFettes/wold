@@ -189,3 +189,12 @@ def test_a_river_grows_all_the_way_down():
     level = climb(a, b, km, {2: 0.0, 6: 1.0, 4: 0.0})
     ahead, size, carried = larger(a, b, km, km, km + 2, level, {6: 2})
     assert ahead.all() and size.tolist() == [1, 5, 2, 3, 2] and carried[2] == 10
+
+
+def test_a_slanting_river_steps_from_corner_to_corner():
+    from wold.sources.ground import straight
+
+    r, c = np.array([0, 0, 1, 1, 2, 2, 2, 2]), np.array([0, 1, 1, 2, 2, 3, 4, 5])
+    keep = straight(np.zeros(8, int), r, c)
+    assert list(zip(r[keep], c[keep], strict=True)) == [(0, 0), (1, 1), (2, 2), (2, 3), (2, 4), (2, 5)]
+    assert straight(np.array([0, 0, 1, 1]), np.array([0, 0, 1, 1]), np.array([0, 1, 1, 2])).all()  # two lines

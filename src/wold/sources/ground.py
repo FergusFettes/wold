@@ -304,6 +304,17 @@ def _steps(line, forward, spacing: float):
     return i, k, shapely.get_coordinates(shapely.line_interpolate_point(line[i], np.where(forward[i], k, 1 - k), normalized=True))
 
 
+def straight(i: np.ndarray, r: np.ndarray, c: np.ndarray) -> np.ndarray:
+    """Which pixels of lines `i` to keep so that a slanting line steps from corner to corner: a pixel entered along a row and left along a column, or the
+    other way, is left out, and of such pixels in a row every second one."""
+    dr, dc = np.diff(r), np.diff(c)
+    turn = np.zeros(len(r), bool)
+    turn[1:-1] = (np.diff(i)[1:] == 0) & (np.diff(i)[:-1] == 0) & (np.abs(dr[:-1]) + np.abs(dc[:-1]) == 1) & (np.abs(dr[1:]) + np.abs(dc[1:]) == 1) & (dr[:-1] * dr[1:] + dc[:-1] * dc[1:] == 0)
+    k = np.arange(len(r))
+    before = np.maximum.accumulate(np.where(turn, -1, k))  # the last pixel that is no turn
+    return ~turn | ((k - before) % 2 == 0)
+
+
 def larger(a: np.ndarray, b: np.ndarray, km: np.ndarray, cost: np.ndarray, back_cost: np.ndarray, level: np.ndarray, onward: dict[int, int]):
     """Whether each link flows from `a` to `b`, and the length of river it carries, its own with it. All that meets at a node leaves by the least way down;
     `onward` leads from an end to the node it goes on to. A river grows all the way down, so no two can lead into each other."""
@@ -400,6 +411,7 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
         np.minimum.at(out, r[ok] * nx + c[ok], v[ok].astype("float32"))
         new = np.r_[True, (np.diff(i) != 0) | (np.diff(r) != 0) | (np.diff(c) != 0)] & ok
         i, r, c, s = i[new], r[new], c[new], s[new].astype("float32")
+        i, r, c, s = (q[straight(i, r, c)] for q in (i, r, c, s))
         on = np.r_[(np.diff(i) == 0) & (np.abs(np.diff(r)) <= 1) & (np.abs(np.diff(c)) <= 1), False]
         code = D8[(np.r_[np.diff(r), 0][on] + 1), (np.r_[np.diff(c), 0][on] + 1)]
         cell, s = (r * nx + c)[on], s[on]
