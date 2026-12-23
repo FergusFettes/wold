@@ -6,7 +6,8 @@ climate:
   evaporation: "wold's own, times the change in FAO-56 grass evaporation worked from the model's warmth, damp, cloud and wind. Today's sun is used: the stronger summer sun of the early years is left out, some 7 % in July, which makes the early summers too wet"
   year 0: "the model is tied to 1901 to 1930, wold's averages to 1981 to 2010. The step between, by month and place, is taken from HadUK-Grid's own years. landsim took them as one"
   swing: "drawn wet and dry months on top, as before"
-dates: "61 points in 38 places of 10 km in Britain, dealt 45/45/10 by place from where they lie: 31 points to build, 26 to test, 4 sealed. landsim has scored all of them and its findings are known here: its bogs begin 3,800 years too early at the middle, of which young dates and a core against a whole square explain about half"
+dates: "50 points in 31 places of 10 km in Britain, dealt 45/45/10 by place from where they lie. landsim has scored all of them and its findings are known here: its bogs begin 3,800 years too early at the middle, of which young dates and a core against a whole square explain about half"
+irish dates: "closed. The first deal let 11 Irish points in, as the store has climate for Ireland. One run read the ages of those in the build part into its middle and quarter figures, and printed site names, no single age. That run's figures on dates are thrown away, the points are out of the list, and the British places kept their parts"
 yardsticks: "the same number of the rainiest squares, for where bogs lie; one age for all the dates, their own middle, for when"
 expected, open ground:
   how it goes: "the early years are 1 to 2 degrees colder and as wet, so less rots and less evaporates. Nothing keeps a wet hill from starting"
@@ -22,3 +23,18 @@ expected, trees till the square is a bog:
   Britain: "right rises by 3 to 8 points, as the driest squares fall out, and then it beats rain by a little"
   depth: "unchanged where a bog begins"
   so: "I expect trees not to be the cause of the early start"
+result:  # bog_history.py; build parts of the peat maps, the probes and the British dates (43 dates in 12 places)
+  where, 400 squares: "finds 87 %, right 40 %; as many of the rainiest squares 80 and 37. Today's climate throughout: 77 and 38, a tie. Ahead of rain by a little"
+  start: "73 % of bogs begin in the first 500 years. The model leads the dates by 5,400 years at the middle, 2,300 to 6,700; 4,400 for a place's first bog against its oldest date. FAIL, and worse than the 4,000 foretold"
+  one age for all the dates: "misses them by 2,300 years on average, the model by 4,900. It follows them with 0.20. It knows nothing of when"
+  dated squares that are bogs: "35 of 43, as foretold"
+  depth, hill peat mapped: "1.5 m, quarters 1.1 to 2.0; today's climate throughout 3.1; probes 0.68. FAIL, but half of what it was, where a tenth less was foretold"
+  depth, other hills: "1.6 m on the 16 of 35 that are bogs, probes 0.23. FAIL"
+  what halved it: "the climate of 1901 to 1930 held throughout gives 2.1 m: 0.7 degrees cooler and a tenth less rain in the north than 1981 to 2010 take off a third. The older centuries take off the rest"
+  low ground: "0 of 8 squares start, 1.6 m probed"
+  rate: "0.10 m a thousand years over a bog's life, 0.11 since the dates. The dated spots have no depths; the probes' middle over the dates' middle is 0.68 m in 6,200 years, also 0.11. Different squares, so only a hint: hills start too early more than they grow too fast"
+result, trees till the square is a bog:
+  start and depth: "the same as on open ground to within a hundred years and a centimetre. Trees are not the cause at wold's rates"
+  why: "a closed wood takes 120 mm a year more than grass, by catching 30 % of rain. It takes it in winter, when these squares are full and shed 660 mm. In summer what it catches it does not drink, so the water stands as deep as under grass"
+  forecast wrong: "it said a tenth to a quarter would never begin, and that wood drinks more than grass. In wold both may draw all the air asks for"
+  not in it: "wood that grows on the bog itself, litter unlike moss, and the summers' deeper roots"
