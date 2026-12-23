@@ -19,6 +19,7 @@ CHECK = dict(
     levels=["standard"], minutes=5,
 )
 TOP_CM = 30
+MIN_N = 10  # no score for a class with fewer profiles
 STONY = 15.0
 COARSE = {"sand", "loamy_sand", "sandy_loam"}
 FINE = {"clay_loam", "silty_clay_loam", "sandy_clay_loam", "clay", "silty_clay", "sandy_clay"}
@@ -71,7 +72,7 @@ def run(level, data):
     prof = {r["profile_id"]: r for r in csv.DictReader(open(data.file("wosis_gb_profiles.csv"))) if part.get(r["site_id"]) == data.part}
     top = topsoil(data.file("wosis_gb_layers.csv"), prof.keys())
     to = Transformer.from_crs(4326, 27700, always_xy=True)
-    seen, pred, stones = [], [], []
+    seen, pred, stones, survey = [], [], [], []
     for pid, t in top.items():
         x, y = to.transform(float(prof[pid]["longitude"]), float(prof[pid]["latitude"]))
         try:
@@ -84,11 +85,25 @@ def run(level, data):
             s = t["clay"] + t["sand"] + t["silt"]
             seen.append(group(usda(*(100 * t[k] / s for k in ("clay", "sand", "silt")))))
             pred.append(group(pl.texture[0][int(np.argmax(pl.area[0]))]))
-    seen, pred = np.array(seen), np.array(pred)
-    right = {c: float(np.mean(pred[seen == c] == c)) if (seen == c).any() else float("nan") for c in ("coarse", "medium", "fine")}
-    common = max(right, key=lambda c: (seen == c).sum())
-    v = min(x for x in right.values() if x == x)
-    return dict(value=v, unit="worst class right", better="higher", baseline=min(1.0 if c == common else 0.0 for c in right),
-                passed=v >= 2 / 3, partial=True, n=len(seen),
-                parts=right | {f"n_{c}": int((seen == c).sum()) for c in right} | {"stony_share": float(np.mean(stones)) if stones else float("nan"), "n_stones": len(stones)},
-                note="wold has no stones; stony (>=15 % by volume in 0-30 cm) is always missed")
+            survey.append("scotland" if prof[pid]["dataset_code"] == "GB-SCT-NSIS1" else "other")
+    seen, pred, survey = np.array(seen), np.array(pred), np.array(survey)
+    classes = ("coarse", "medium", "fine")
+    parts = {}
+    for sv in ("all", "scotland", "other"):
+        m = np.ones(len(seen), bool) if sv == "all" else survey == sv
+        for c in classes:
+            k = m & (seen == c)
+            parts[f"{sv}_{c}"] = float(np.mean(pred[k] == c)) if k.sum() >= MIN_N else None
+            parts[f"{sv}_n_{c}"] = int(k.sum())
+        if m.any():
+            common = max(classes, key=lambda c: (seen[m] == c).sum())
+            parts[f"{sv}_right"] = float(np.mean(pred[m] == seen[m]))
+            parts[f"{sv}_right_commonest"] = float(np.mean(seen[m] == common))
+    scored = [parts[f"all_{c}"] for c in classes if parts[f"all_{c}"] is not None]
+    v = min(scored)
+    parts |= {"stony_share": float(np.mean(stones)) if len(stones) >= MIN_N else None, "n_stones": len(stones)}
+    verdict = "beats" if parts["all_right"] > parts["all_right_commonest"] else "does not beat"
+    return dict(value=v, unit="worst class right (classes of 10 or more)", better="higher", baseline=0.0, passed=v >= 2 / 3,
+                partial=True, n=len(seen), parts=parts,
+                note=f"overall {verdict} always the commonest class ({parts['all_right']:.2f} against {parts['all_right_commonest']:.2f}); "
+                     f"{int((survey == 'scotland').sum())} of {len(seen)} profiles are Scotland's NSIS (sandy); FOREGS and GEMAS lack sand; wold has no stones")
