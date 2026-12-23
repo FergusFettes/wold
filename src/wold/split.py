@@ -96,7 +96,7 @@ def basin_groups(d8: np.ndarray, layers: Layers, group_px: int) -> list:
     return ndimage.find_objects(label)
 
 
-def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, stage=None) -> None:
+def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, stage=None, beds: str = "even") -> None:
     """Fill the routing layers. Needs `z`, `water`, `dug`, `course` and geology in `layers`;
     `runoff` is per cell of `f` pixels and `share(window)` gives channel starts."""
     res, stage = grid.res, stage or stages()
@@ -107,10 +107,18 @@ def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_
 
     layers.release()
     burnt = np.where(np.isfinite(layers.z), layers.z, habitat.NODATA).astype("float32")
-    np.subtract(burnt, np.float32(habitat.P["river_carve_m"]), out=burnt, where=np.asarray(layers.course) & (burnt != habitat.NODATA))
+    land, deep = burnt != habitat.NODATA, np.float32(habitat.P["river_carve_m"])
+    if hasattr(layers, "level"):  # as habitat.carve, in place
+        np.add(burnt, deep, out=burnt, where=land)
+        np.copyto(burnt, layers.level, where=land & np.isfinite(layers.level))
+    else:
+        np.subtract(burnt, deep, out=burnt, where=np.asarray(layers.course) & land)
+    del land
     layers.release()
     d8 = dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
     del burnt
+    if hasattr(layers, "level"):
+        habitat.steer(d8, layers.z, layers)
     say("flow directions")
     boxes = basin_groups(d8, layers, group_px)
     say(f"{len(boxes)} basin groups, largest window {max((s[0].stop - s[0].start) * (s[1].stop - s[1].start) for s in boxes if s) / 1e6:.0f} M pixels")
@@ -125,7 +133,7 @@ def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_
                                   transform=Affine(res, 0, 0, 0, -res, 0))
         q = runoff[np.ix_(np.arange(w[0].start, w[0].stop) // f, np.arange(w[1].start, w[1].stop) // f)]
         rt = habitat.route(flw, np.where(mine, layers.z[w], np.nan).astype("float64"), res, layers.water[w], share(w), q,
-                           layers.dug[w])
+                           layers.dug[w], beds=beds)
         for k in ROUTED:
             getattr(layers, k)[w][mine] = getattr(rt, k)[mine]
         del flw, rt, mine

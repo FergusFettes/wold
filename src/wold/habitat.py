@@ -34,6 +34,8 @@ PARAMS = {
     "bank_top_coef": (0.497, "measured: height of the bank top over the water = a W^b, m, on 1355 of the least modified River Habitat Survey sites; "
                       "70 to 89 % of the others fall within a factor of 2 (experiments/bank_height.py)"),
     "bank_top_exponent": (0.421, "measured: as bank_top_coef"),
+    "bed_reach_m": (250.0, "prior: a river's level is the median ground of its pixels this far up and down it. On 125 squares of lidar the middle river pixel then "
+                         "misses by 0.63 m and not 0.76 (experiments/ground.yaml)"),
     "bank_top_min_width_m": (1.0, "prior: a narrower channel has the banks of one this wide"),
     "bank_widths": (1.0, "prior: riverbank strip as a multiple of channel width, each side"),
     "bank_min_m": (5.0, "prior: narrowest strip, about one tree crown"),
@@ -72,6 +74,8 @@ WATER, BANK, FLOODPLAIN, FLOOR, LOWER, MID, UPPER, STEEP = range(8)
 PRESETS = ("tile", "mosaic")
 # What heights over the stream count from: the water, or the ground of the stream's own pixel, which on coarse terrain is mostly bank.
 HEIGHTS = ("water", "ground")
+BEDS = ("even", "pixel")  # the level of a river pixel: evened along the river, or its own
+FOLLOW = ("arrows", "terrain")  # which way mapped rivers run: as the map says, or as the terrain lets them
 NODATA = -9999.0
 
 
@@ -113,8 +117,43 @@ def bank_top(width):
     return P["bank_top_coef"] * np.maximum(width, P["bank_top_min_width_m"]) ** P["bank_top_exponent"]
 
 
-def carve(z: np.ndarray, courses: np.ndarray | None) -> np.ndarray:
-    return z if courses is None else np.where(courses, z - P["river_carve_m"], z)
+def carve(z: np.ndarray, courses) -> np.ndarray:
+    """Terrain to route water over. `courses` marks mapped rivers, or is the `Ways` they run (`sources.ground.river_ways`)."""
+    if courses is None:
+        return z
+    if not hasattr(courses, "level"):
+        return np.where(courses, z - P["river_carve_m"], z)
+    out = z + np.asarray(P["river_carve_m"], z.dtype)
+    on = np.isfinite(courses.level) & np.isfinite(z)
+    out[on] = courses.level[on]
+    return out
+
+
+@numba.njit
+def _even(idxs_ds, channel, area, z, reach):
+    """Ground of each channel pixel as the median of up to `reach` channel pixels up and as many down the largest river through it.
+    As many each way: a bed that only falls keeps its own ground, however steep."""
+    n = z.size
+    up, most = np.full(n, -1, np.int64), np.zeros(n)
+    for i in range(n):
+        d = idxs_ds[i]
+        if channel[i] and d >= 0 and d != i and area[i] > most[d]:
+            up[d], most[d] = i, area[i]
+    out, seen = z.copy(), np.empty(2 * reach + 1)
+    for i in range(n):
+        if not channel[i]:
+            continue
+        seen[0], k = z[i], 1
+        above = below = i
+        for _ in range(reach):
+            above, d = up[above], idxs_ds[below]
+            if above < 0 or d < 0 or d == below or not channel[d]:
+                break
+            below = d
+            seen[k], seen[k + 1] = z[above], z[below]
+            k += 2
+        out[i] = np.median(seen[:k])
+    return out
 
 
 @numba.njit
@@ -130,7 +169,56 @@ def _carry(idxs_ds, seq, drain, value):
 _hand, _floodplains = numba.njit(dem.height_above_nearest_drain), numba.njit(dem.floodplains)
 
 
-def _flow(z: np.ndarray, res: float):
+@numba.njit
+def _circles(d8, dr, dc):
+    """One pixel of each circle that the codes run in, as flat indices."""
+    ny, nx = d8.shape
+    seen, out = np.zeros(ny * nx, np.uint8), []
+    for start in range(ny * nx):
+        i = start
+        while seen[i] == 0:
+            seen[i] = 1
+            code = d8[i // nx, i % nx]
+            if code == 0 or code == 247:
+                break
+            r, c = i // nx + dr[code], i % nx + dc[code]
+            if not (0 <= r < ny and 0 <= c < nx):
+                break
+            i = r * nx + c
+            if seen[i] == 1:
+                out.append(i)
+        i = start
+        while seen[i] == 1:
+            seen[i] = 2
+            code = d8[i // nx, i % nx]
+            if code == 0 or code == 247:
+                break
+            r, c = i // nx + dr[code], i % nx + dc[code]
+            if not (0 <= r < ny and 0 <= c < nx):
+                break
+            i = r * nx + c
+    return out
+
+
+def steer(d8: np.ndarray, z: np.ndarray, ways) -> np.ndarray:
+    """Flow directions, changed in place: each mapped river pixel (`sources.ground.river_ways`) leads to the next of its own river, and water stops at the open sea,
+    where it would else run on along the coast till one mouth drains half a country. Where a river's end spills back to its own upper course, it stops."""
+    land = d8 != 247
+    on = land & (ways.to != 255)
+    d8[on] = ways.to[on]
+    d8[land & (ways.level == 0) & ~(z > 0)] = 0
+    dr, dc = np.zeros(256, np.int64), np.zeros(256, np.int64)
+    for code, step in {1: (0, 1), 2: (1, 1), 4: (1, 0), 8: (1, -1), 16: (0, -1), 32: (-1, -1), 64: (-1, 0), 128: (-1, 1)}.items():
+        dr[code], dc[code] = step
+    d8.flat[np.array(_circles(d8, dr, dc), np.int64)] = 0
+    return d8
+
+
+def _flow(z: np.ndarray, res: float, ways=None):
+    """`z` as `carve` leaves it."""
+    if hasattr(ways, "level"):
+        d8 = pyflwdir.dem.fill_depressions(np.where(np.isfinite(z), z, NODATA).astype("float32"), nodata=NODATA)[1]
+        return pyflwdir.from_array(steer(d8, z, ways), ftype="d8", check_ftype=False, transform=Affine(res, 0, 0, 0, -res, 0), latlon=False)
     return pyflwdir.from_dem(np.where(np.isfinite(z), z, NODATA).astype("float32"), nodata=NODATA,
                              transform=Affine(res, 0, 0, 0, -res, 0), latlon=False)
 
@@ -152,7 +240,7 @@ def context_rivers(z: np.ndarray, grid: Grid, share: np.ndarray | None = None,
                    courses: np.ndarray | None = None, runoff_mm=300.0) -> Rivers:
     """`courses` marks mapped rivers. Without them a flat below sea level is crossed by the straight
     lines that pit filling draws."""
-    flw = _flow(carve(z, courses), grid.res)
+    flw = _flow(carve(z, courses), grid.res, courses)
     upa = flw.upstream_area("km2")
     flow = flw.accuflux(np.where(np.isfinite(z), runoff_mm, 0.0) * (grid.res**2 / 1e6))
     on = upa >= P["river_burn_km2"]
@@ -285,7 +373,7 @@ class Routing:
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
           dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
-          flood_rule: str = "path") -> Routing:
+          flood_rule: str = "path", beds: str = "even") -> Routing:
     """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
     sixteenths, so they are exact in any order."""
     land, km2 = np.isfinite(z), res * res / 1e6
@@ -311,6 +399,8 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
     width = channel_width(flow)
     under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / res, 0), 0).astype("float32")
+    if beds == "even":  # the pixel of a narrow river holds bank, bridge or slope as it falls; its neighbours along the river say the same less by chance
+        under += (zf - _even(flw.idxs_ds, channel.ravel(), upa.ravel(), zf.ravel(), max(round(P["bed_reach_m"] / res), 1)).reshape(z.shape)) * channel
     drop = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), under.ravel()).reshape(z.shape)
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
@@ -373,23 +463,24 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
     kind = FLOOR + np.digitize(rt.hand, P["band_edges_m"])
     kind = np.where(rt.flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    over = (rt.hand + rt.drop, bank_top(beside)) if heights == "water" else (rt.hand, rt.hand)
+    over = (np.maximum(rt.hand + rt.drop, 0), bank_top(beside)) if heights == "water" else (rt.hand, rt.hand)
     return Pixels(wshare, bank, kind, slope, rt.hand, upa, wet, *over)
 
 
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
-             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water") -> Pixels:
+             flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water",
+             ways=None, beds: str = "even") -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
-    rivers for water to follow. `runoff_mm` is one number or one per pixel."""
+    rivers for water to follow, `ways` in place of `courses` which way too (`sources.ground.river_ways`). `beds` "pixel" takes each river pixel's own ground. `runoff_mm` is one number or one per pixel."""
     res, inflow, inq = grid.res, None, None
     if rivers:
         zb, inflow, inq = _burn(z, grid, rivers)
     else:
-        zb = carve(z, courses)
-    rt = route(_flow(zb, res), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
-               runoff_mm, dug, inflow, inq, flood_rule)
+        zb = carve(z, courses if ways is None else ways)
+    rt = route(_flow(zb, res, None if rivers else ways), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
+               runoff_mm, dug, inflow, inq, flood_rule, beds)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,

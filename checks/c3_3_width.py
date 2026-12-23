@@ -11,7 +11,7 @@ from rivers_data import SURVEY_LICENCE, by_area, factor, in_month, network, surv
 from wold import rivers  # noqa: E402
 
 CHECK = dict(
-    id="3.3", mark="70 % within a factor of 1.5", data=["checks/data/river_survey*.csv", "out/rivers/britain.npz"],
+    id="3.3", mark="70 % within a factor of 1.5", data=["checks/data/river_survey*.csv", "checks/data/network.txt"],
     licence=SURVEY_LICENCE,
     kind="split", parts=["build", "test", "sealed"], expected="FAIL: 50 to 65 %, bankfull 60 to 70 %. The survey day's flow is not known, and summer flow comes out low. With the measured width rule: FAIL, 58 to 65 %", levels=["full"], minutes=1,
 )

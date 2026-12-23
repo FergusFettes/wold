@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from rivers_data import LICENCE, factor, gauges, network  # noqa: E402
 
 CHECK = dict(
-    id="3.1", mark="95 % within a factor of 2", data=["checks/data/river_gauges.csv", "out/rivers/britain.npz"], licence=LICENCE,
+    id="3.1", mark="95 % within a factor of 2", data=["checks/data/river_gauges.csv", "checks/data/network.txt"], licence=LICENCE,
     kind="split", parts=["build", "test", "sealed"], expected="92 to 97 %, on average 5 to 10 % too high; the same runoff everywhere gives about 75 %", levels=["full"], minutes=1,
 )
 

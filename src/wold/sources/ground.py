@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 import zipfile
 from functools import lru_cache
+from typing import NamedTuple
 
 import geopandas as gpd
+import numba
 import numpy as np
 import pandas as pd
 import shapely
@@ -168,7 +170,8 @@ CANAL_WEIGHT = 10.0  # a river leaves by a canal only if its own way is ten time
 SEA_WIDE_M = 500.0  # low ground is sea in blocks this wide,
 SEA_KM2 = 25.0  # joined over this much
 GAP_M = 500.0  # a river that ends inland goes on over a gap this wide to one that reaches the sea
-SEA_REACH_M = 3000.0  # a river that ends this near the sea reaches it
+SEA_REACH_M = 3000.0  # a river that ends this near the sea reaches it,
+FIRTH_REACH_M = 15000.0  # or this near if the map calls it tidal and 50 m pixels show no low water all the way
 
 
 @lru_cache(maxsize=1)
@@ -221,6 +224,53 @@ def cut_off(raw: Raw, grid: Grid, seen) -> tuple[np.ndarray, str]:
     return out.reshape(ny, nx), str(name[bad[total[bad].argmax()]] or "unnamed") if len(bad) else ""
 
 
+STEPS = np.array([(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)])
+
+
+@numba.njit
+def _tide(low, sea):
+    """For each low pixel that joins the sea through others, which of STEPS leads nearer to it; -1 elsewhere."""
+    ny, nx = low.shape
+    to, n = np.full((ny, nx), -1, np.int8), 0
+    for r in range(ny):
+        for c in range(nx):
+            n += low[r, c] and not sea[r, c]
+    queue, n = np.empty(n, np.int64), 0
+    for r in range(ny):
+        for c in range(nx):
+            if low[r, c] and not sea[r, c]:
+                for k in range(4):
+                    y, x = r + STEPS[k, 0], c + STEPS[k, 1]
+                    if 0 <= y < ny and 0 <= x < nx and sea[y, x]:
+                        to[r, c] = k
+                        queue[n] = r * nx + c
+                        n += 1
+                        break
+    i = 0
+    while i < n:
+        r, c = queue[i] // nx, queue[i] % nx
+        i += 1
+        for k in range(8):
+            y, x = r - STEPS[k, 0], c - STEPS[k, 1]
+            if 0 <= y < ny and 0 <= x < nx and low[y, x] and not sea[y, x] and to[y, x] < 0:
+                to[y, x] = k
+                queue[n] = y * nx + x
+                n += 1
+    return to
+
+
+def tideways(low: np.ndarray, sea: np.ndarray, tips: np.ndarray) -> list[np.ndarray]:
+    """The way through low water from each tip, a pixel's flat index, to the open sea; empty where there is none."""
+    to, nx, ways = _tide(low, sea), low.shape[1], []
+    for k in tips.tolist():
+        way, (r, c) = [k], divmod(k, nx)
+        while to[r, c] >= 0:
+            r, c = (int(v) for v in STEPS[to[r, c]] + (r, c))
+            way.append(r * nx + c)
+        ways.append(np.array(way if len(way) > 1 else [], np.int64))
+    return ways
+
+
 def climb(a: np.ndarray, b: np.ndarray, rise: np.ndarray, start: dict[int, float]) -> np.ndarray:
     """The level of each node: that of the end it leads to by the least rise, plus the rise. Links run from `a` to `b`, and against that
     for AGAINST_M more; `start` gives the level of each end. inf where a node is joined to no end."""
@@ -237,9 +287,62 @@ def climb(a: np.ndarray, b: np.ndarray, rise: np.ndarray, start: dict[int, float
     return dijkstra(coo_matrix((w[least], (to[least], frm[least])), shape=(n + 1, n + 1)).tocsr(), indices=n)[:n] + low
 
 
-def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
-    """Levels to route mapped rivers by, m, 0 on the open sea and nan elsewhere: they rise from the sea along the map's arrows, by RISE_M_KM. `z` is the terrain.
-    An arrow is crossed only where water has no other way out: some point wrong. A river that ends inland starts at the ground there, lifted as the rest of the land is (`rivers.directions`)."""
+D8 = np.array([[32, 64, 128], [16, 255, 1], [8, 4, 2]], "uint8")  # the code of a step (down, right), each -1 to 1
+
+
+class Ways(NamedTuple):
+    """How mapped rivers run over a grid."""
+
+    level: np.ndarray  # to route by, m: 0 on the open sea, nan off the rivers
+    to: np.ndarray  # D8 code of the next pixel of the same river, 255 where there is none
+
+
+def _steps(line, forward, spacing: float):
+    """Points along each line, in the way it flows, `spacing` m apart or less: which line each is of, and x and y."""
+    n = np.maximum(np.ceil(shapely.length(line) / spacing).astype(int), 1)
+    i = np.repeat(np.arange(len(line)), n + 1)
+    k = (np.arange(len(i)) - np.repeat(np.cumsum(n + 1) - n - 1, n + 1)) / n[i]
+    return i, k, shapely.get_coordinates(shapely.line_interpolate_point(line[i], np.where(forward[i], k, 1 - k), normalized=True))
+
+
+def straight(i: np.ndarray, r: np.ndarray, c: np.ndarray) -> np.ndarray:
+    """Which pixels of lines `i` to keep so that a slanting line steps from corner to corner: a pixel entered along a row and left along a column, or the
+    other way, is left out, and of such pixels in a row every second one."""
+    dr, dc = np.diff(r), np.diff(c)
+    turn = np.zeros(len(r), bool)
+    turn[1:-1] = (np.diff(i)[1:] == 0) & (np.diff(i)[:-1] == 0) & (np.abs(dr[:-1]) + np.abs(dc[:-1]) == 1) & (np.abs(dr[1:]) + np.abs(dc[1:]) == 1) & (dr[:-1] * dr[1:] + dc[:-1] * dc[1:] == 0)
+    k = np.arange(len(r))
+    before = np.maximum.accumulate(np.where(turn, -1, k))  # the last pixel that is no turn
+    return ~turn | ((k - before) % 2 == 0)
+
+
+def larger(a: np.ndarray, b: np.ndarray, km: np.ndarray, cost: np.ndarray, back_cost: np.ndarray, level: np.ndarray, onward: dict[int, int]):
+    """Whether each link flows from `a` to `b`, and the length of river it carries, its own with it. All that meets at a node leaves by the least way down;
+    `onward` leads from an end to the link it goes on to, over a gap. A river grows all the way down, so no two can lead into each other."""
+    ahead = level[b] < level[a]
+    u, v, w = np.where(ahead, a, b), np.where(ahead, b, a), np.where(ahead, cost, back_cost)
+    order = np.lexsort((level[v] + w, u))
+    first = np.r_[True, np.diff(u[order]) != 0]
+    leaves = np.zeros(len(a), bool)
+    leaves[order[first]] = True
+    carried, size, more = np.zeros(level.size), np.zeros(len(a)), np.zeros(len(a))
+    top = np.where(np.isfinite(level), level, -1.0)
+    out = np.split(order, np.flatnonzero(first)[1:])
+    of = {int(u[k[0]]): k for k in out}
+    for node in np.argsort(-top, kind="stable").tolist():
+        for k in of.get(node, ()):
+            size[k] = km[k] + more[k] + (carried[node] if leaves[k] else 0.0)
+            carried[v[k]] += size[k]
+        if node in onward:
+            more[onward[node]] += carried[node]
+    return ahead, size, carried
+
+
+def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
+    """Mapped rivers to route by. Levels rise from the sea along the map's arrows, by RISE_M_KM; `z` is the terrain. An arrow is crossed only where water has no
+    other way out: some point wrong. A tidal river that the map ends in a firth or estuary starts as high as its way through low water to the open sea is long.
+    Another river that ends inland starts at the ground there, lifted as the rest of the land is (`habitat.carve`). Each river pixel leads to the next of its
+    own river; where two share a pixel it is the larger one's, so a ditch beside a river or an aqueduct over it takes nothing from it."""
     from scipy.ndimage import binary_dilation, label
     from scipy.spatial import cKDTree
 
@@ -250,7 +353,7 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
     back = (form["flow_direction"] == "in opposite direction").to_numpy()
     line = tree.geometries
     first, last = (shapely.get_coordinates(shapely.get_point(line, k)) for k in (0, -1))
-    first, last = np.where(back[:, None], last, first), np.where(back[:, None], first, last)
+    last = np.where(back[:, None], first, last)
     rise = RISE_M_KM * np.maximum(km, 1e-3) * np.where(form["form"] == "canal", CANAL_WEIGHT, 1.0)
 
     ny, nx = grid.shape
@@ -266,53 +369,79 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
     ends = np.flatnonzero(~np.isin(b, a))
     r, c = at(last[ends])
     inside = (r >= 0) & (r < ny) & (c >= 0) & (c < nx)
-    start, joins = {}, []
+    down = RISE_M_KM * grid.res / 1000
+    tidal = ends[inside & (form["form"].to_numpy()[ends] == "tidalRiver")]
+    tr, tc = at(last[tidal])
+    tide = tideways(pad[:ny, :nx], sea.repeat(f, 0).repeat(f, 1)[:ny, :nx], tr * nx + tc)
+    tide = {int(e): w for e, w in zip(tidal, tide, strict=True) if len(w)}
+    start, joins, salt = {}, {}, set(tidal.tolist())
     near = np.full(len(ends), np.inf)
     if len(shore):
         near, k = cKDTree(shore).query(np.stack([r, c], 1))
-    for j, e in enumerate(ends):
+    for j, e in enumerate(ends.tolist()):
         if not inside[j]:
             start[int(b[e])] = 0.0
-        elif near[j] * grid.res <= SEA_REACH_M:
-            start[int(b[e])] = 0.0
+        elif e in tide:
+            start[int(b[e])] = down * len(tide[e])
+        elif near[j] * grid.res <= (FIRTH_REACH_M if e in salt else SEA_REACH_M):
+            start[int(b[e])] = down * near[j]
             y, x = shore[k[j]]
-            joins.append(shapely.linestrings([last[e], (grid.xmin + (x + 0.5) * grid.res, grid.ymax - (y + 0.5) * grid.res)]))
+            joins[e] = shapely.linestrings([last[e], (grid.xmin + (x + 0.5) * grid.res, grid.ymax - (y + 0.5) * grid.res)])
         else:
             ground = z[r[j], c[j]]
             start[int(b[e])] = LIFT_M + (float(ground) if np.isfinite(ground) else 0.0)
-    level = climb(a, b, rise, start)
-    # A drain that stops at a pump, or a gap in the map: on to the nearest river that does reach the sea.
-    wet, dry, gaps = np.flatnonzero(level[b] < LIFT_M / 2), ends[inside & (level[b[ends]] >= LIFT_M / 2)], []
-    if len(wet) and len(dry):
+    level, onward = climb(a, b, rise, start), {}
+    # A drain that stops at a pump, or a gap in the map: on to the nearest river that does reach the sea. One river may be cut several times.
+    while True:
+        wet, dry = np.flatnonzero(level[b] < LIFT_M / 2), ends[inside & (level[b[ends]] >= LIFT_M / 2)]
+        if not len(wet) or not len(dry):
+            break
         tip = shapely.points(last[dry])
         (j, k), far = shapely.STRtree(line[wet]).query_nearest(tip, max_distance=GAP_M, return_distance=True, all_matches=False)
-        dry, to = dry[j], wet[k]
-        start |= dict(zip(b[dry].tolist(), (level[a[to]] + RISE_M_KM * far / 1000).tolist(), strict=True))
-        gaps = shapely.shortest_line(tip[j], line[to])
+        if not len(j):
+            break
+        e, to = dry[j], wet[k]
+        start |= dict(zip(b[e].tolist(), (np.maximum(level[a[to]], level[b[to]]) + RISE_M_KM * np.maximum(far, 1) / 1000).tolist(), strict=True))
+        joins |= dict(zip(e.tolist(), shapely.shortest_line(tip[j], line[to]), strict=True))
+        onward |= dict(zip(b[e].tolist(), to.tolist(), strict=True))
         level = climb(a, b, rise, start)
+    natural = np.where(form["form"] == "canal", 1e-3, np.maximum(km, 1e-3))  # so a canal keeps a pixel from no river but by the rivers it carries
+    ahead, size, carried = larger(a, b, natural, rise, rise + AGAINST_M, level, onward)
 
-    out = np.full(ny * nx, np.inf, "float32")
-    here = np.sort(tree.query(box(*grid.bounds)))
-    steps = np.maximum(np.ceil(shapely.length(line[here]) / (grid.res / 10)).astype(int), 1)
-    for part in np.array_split(np.arange(len(here)), max(len(here) // 20_000, 1)):
-        i = np.repeat(here[part], steps[part] + 1)
-        k = np.concatenate([np.arange(n + 1) for n in steps[part]]) / np.repeat(steps[part], steps[part] + 1)
-        p = shapely.get_coordinates(shapely.line_interpolate_point(line[i], k, normalized=True))
-        done = np.where(back[i], 1 - k, k)
-        v = np.minimum(level[b[i]] + rise[i] * (1 - done), level[a[i]] + (rise[i] + AGAINST_M) * done)
-        r, c = at(p)
+    out, most, to = np.full(ny * nx, np.inf, "float32"), np.zeros(ny * nx, "float32"), np.full(ny * nx, 255, "uint8")
+
+    def paint(i, r, c, v, s):
+        """Pixels r, c in the order they flow, each of line i, at level v, the line carrying s."""
         ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx) & np.isfinite(v)
+        if not ok.any():
+            return
         np.minimum.at(out, r[ok] * nx + c[ok], v[ok].astype("float32"))
-    out = out.reshape(ny, nx)
-    for g, v in zip(gaps, level[b[dry]] if len(gaps) else [], strict=True):
-        r, c = at(shapely.get_coordinates(shapely.line_interpolate_point(g, np.linspace(0, 1, max(int(g.length // 10), 1) + 1), normalized=True)))
-        ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx)
-        out[r[ok], c[ok]] = np.minimum(out[r[ok], c[ok]], v)
-    if joins:
-        out = np.where(_rasterize([(g, 1) for g in joins], grid, all_touched=True) > 0, np.minimum(out, 0), out)
-    wide = binary_dilation(sea).repeat(f, 0).repeat(f, 1)[:ny, :nx]
-    out[wide & ~(z > 0)] = 0  # and the low ground next to it
-    return np.where(np.isfinite(out), out, np.nan).astype("float32")
+        new = np.r_[True, (np.diff(i) != 0) | (np.diff(r) != 0) | (np.diff(c) != 0)] & ok
+        i, r, c, s = i[new], r[new], c[new], s[new].astype("float32")
+        i, r, c, s = (q[straight(i, r, c)] for q in (i, r, c, s))
+        on = np.r_[(np.diff(i) == 0) & (np.abs(np.diff(r)) <= 1) & (np.abs(np.diff(c)) <= 1), False]
+        code = D8[(np.r_[np.diff(r), 0][on] + 1), (np.r_[np.diff(c), 0][on] + 1)]
+        cell, s = (r * nx + c)[on], s[on]
+        np.maximum.at(most, cell, s)
+        won = s >= most[cell]
+        to[cell[won]] = code[won]
+
+    here = np.sort(tree.query(box(*grid.bounds)))
+    for part in np.array_split(here, max(len(here) // 20_000, 1)):
+        i, k, p = _steps(line[part], ahead[part] ^ back[part], grid.res / 10)
+        n = part[i]
+        u, v = np.where(ahead[n], a[n], b[n]), np.where(ahead[n], b[n], a[n])
+        over = np.where(ahead[n], 0.0, AGAINST_M)
+        paint(n, *at(p), np.minimum(level[v] + (rise[n] + over) * (1 - k), level[u] + (rise[n] + AGAINST_M - over) * k), size[n])
+    for e, way in tide.items():
+        paint(np.zeros(len(way), int), *np.divmod(way, nx), down * np.arange(len(way), 0, -1), np.full(len(way), carried[b[e]] + 1))
+    for e, g in joins.items():
+        i, k, p = _steps(np.array([g]), np.array([True]), grid.res / 10)
+        paint(i, *at(p), np.full(len(k), max(level[b[e]], down)), np.full(len(k), carried[b[e]] + 1))
+    out, to = out.reshape(ny, nx), to.reshape(ny, nx)
+    wide = binary_dilation(sea).repeat(f, 0).repeat(f, 1)[:ny, :nx] & ~(z > 0)  # and the low ground next to it
+    out[wide], to[wide] = 0, 255
+    return Ways(np.where(np.isfinite(out), out, np.nan).astype("float32"), to)
 
 
 def river_courses(raw: Raw, grid: Grid) -> np.ndarray:

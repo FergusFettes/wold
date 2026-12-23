@@ -10,7 +10,7 @@ from rivers_data import LICENCE, factor, gauges, months, network  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
 CHECK = dict(
-    id="3.2", mark="the middle river within a factor of 1.3, and two in three within 1.5", data=["checks/data/river_gauges.csv", "out/rivers/britain.npz"], licence=LICENCE,
+    id="3.2", mark="the middle river within a factor of 1.3, and two in three within 1.5", data=["checks/data/river_gauges.csv", "checks/data/network.txt"], licence=LICENCE,
     kind="split", parts=["build", "test", "sealed"], expected="FAIL: about 2 to 3 times too large, worst on chalk. Written after seeing one box, where February was 14 times September. With water waiting in the rock: 1.25 to 1.35, on the edge", levels=["full"], minutes=1,
 )
 

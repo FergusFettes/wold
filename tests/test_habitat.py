@@ -118,3 +118,13 @@ def test_conditions_are_finite_where_a_class_has_area(store):
     assert np.isfinite(f["soil_depth[class]"][on]).all()
     assert np.isfinite(f["base_status[class]"][on]).all()
     assert (f["soil_depth[class]"][..., habitat.STEEP][on[..., habitat.STEEP]] < 0.6).any()
+
+
+def test_a_bump_on_the_river_is_evened_and_a_steep_bed_is_not():
+    z = 100 - 5.0 * np.arange(20)
+    down, on = np.r_[np.arange(1, 20), 19], np.ones(20, bool)
+    even = lambda ground: habitat._even(down, on, np.arange(1.0, 21), ground, 5)  # noqa: E731
+    np.testing.assert_array_equal(even(z), z)
+    bump = z.copy()
+    bump[10] += 12
+    assert abs(even(bump) - z).max() <= 5

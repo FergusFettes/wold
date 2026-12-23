@@ -1,5 +1,7 @@
 """Rivers on made-up ground."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -119,6 +121,12 @@ def test_rivers_rise_from_the_sea_along_the_arrows():
     np.testing.assert_allclose(wrong, [2 + AGAINST_M, 1 + AGAINST_M, 0])
 
 
+def ways(levels, to=None):
+    from wold.sources.ground import Ways
+
+    return Ways(levels, np.full(levels.shape, 255, "uint8") if to is None else to)
+
+
 def test_levels_turn_a_river_that_flat_ground_would_not():
     z = np.ones((7, 40))
     z[:, 0] = 0.0  # the sea lies west, and lower ground opens to the east
@@ -127,5 +135,66 @@ def test_levels_turn_a_river_that_flat_ground_would_not():
     levels[3, 1:39] = 0.001 * np.arange(1, 39)
     levels[z <= 0] = 0
     west, east = 16, 1
-    assert (rivers.directions(z, levels)[3, 2:38] == west).all()
+    assert (rivers.directions(z, ways(levels))[3, 2:38] == west).all()
     assert (rivers.directions(z, levels > 0)[3, 2:38] == east).all()
+
+
+def test_a_network_is_named_by_what_it_holds(net):
+    n = net[2]
+    assert n.name() == replace(n).name() != replace(n, z=n.z + 1).name()
+
+
+def test_a_firth_leads_to_the_sea():
+    from wold.sources.ground import tideways
+
+    low, sea = np.zeros((5, 12), bool), np.zeros((5, 12), bool)
+    sea[:, :2] = low[:, :2] = low[2, 2:9] = low[4, 11] = True
+    way, pool, land = tideways(low, sea, np.array([2 * 12 + 8, 4 * 12 + 11, 0 * 12 + 6]))
+    assert way.tolist() == [2 * 12 + c for c in range(8, 0, -1)] and not len(pool) and not len(land)
+
+
+def test_water_stops_at_the_open_sea():
+    z = np.ones((9, 40))
+    z[:, :5] = 0.0
+    levels = np.full(z.shape, np.nan, "float32")
+    levels[2, 5:] = levels[6, 5:] = 0.001 * np.arange(1, 36)
+    levels[z <= 0] = 0
+    d8 = rivers.directions(z, ways(levels))
+    assert (d8[:, :5] == 0).all() and (d8[2, 6:] == 16).all() and (d8[6, 6:] == 16).all()
+
+
+def test_a_river_keeps_its_bed_beside_a_lower_ditch():
+    z = np.ones((9, 40))
+    z[:, 0] = 0.0
+    levels, to = np.full(z.shape, np.nan, "float32"), np.full(z.shape, 255, "uint8")
+    levels[3, 1:] = 0.01 + 0.001 * np.arange(39)
+    levels[4, 1:20] = 0.001 * np.arange(1, 20)
+    levels[:, 0] = 0
+    assert rivers.directions(z, ways(levels))[3, 20] != 16  # by level alone it slips into the ditch
+    to[3, 1:] = to[4, 1:20] = 16
+    d8 = rivers.directions(z, ways(levels, to))
+    assert (d8[3, 1:] == 16).all() and (d8[4, 1:20] == 16).all()
+
+
+def test_directions_hold_no_circle():
+    d8 = np.array([[1, 4], [64, 16]], "uint8")
+    habitat.steer(d8, np.ones((2, 2)), ways(np.full((2, 2), np.nan, "float32")))
+    assert (d8 == 0).sum() == 1
+
+
+def test_a_river_grows_all_the_way_down():
+    from wold.sources.ground import climb, larger
+
+    a, b, km = np.array([0, 1, 1, 3, 5]), np.array([1, 2, 3, 2, 6]), np.array([1.0, 5.0, 1.0, 1.0, 2.0])  # 1 parts and joins again at 2; 6 goes on to the way from 3 to 2
+    level = climb(a, b, km, {2: 0.0, 6: 1.5, 4: 0.0})
+    ahead, size, carried = larger(a, b, km, km, km + 2, level, {6: 3})
+    assert ahead.all() and size.tolist() == [1, 5, 2, 5, 2] and carried[2] == 10
+
+
+def test_a_slanting_river_steps_from_corner_to_corner():
+    from wold.sources.ground import straight
+
+    r, c = np.array([0, 0, 1, 1, 2, 2, 2, 2]), np.array([0, 1, 1, 2, 2, 3, 4, 5])
+    keep = straight(np.zeros(8, int), r, c)
+    assert list(zip(r[keep], c[keep], strict=True)) == [(0, 0), (1, 1), (2, 2), (2, 3), (2, 4), (2, 5)]
+    assert straight(np.array([0, 0, 1, 1]), np.array([0, 0, 1, 1]), np.array([0, 1, 1, 2])).all()  # two lines

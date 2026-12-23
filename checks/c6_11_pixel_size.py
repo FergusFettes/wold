@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from gates_data import BOX, by_luck, same_stretch, shared, top20  # noqa: E402
 
 CHECK = dict(
-    id="6.11", mark="15 of the top 20 gates on the same stretch, at 100 and at 250 m against 50 m", data=["out/rivers/britain.npz"],
+    id="6.11", mark="15 of the top 20 gates on the same stretch, at 100 and at 250 m against 50 m", data=["checks/data/network.txt"],
     licence="Open Government Licence v3 (OS Terrain 50, Open Rivers, VectorMap; HadUK-Grid)", kind="open",
     expected="FAIL: 12 to 16 of 20 at 100 m, 5 to 10 at 250 m, where a waded river joins an unwadeable one in one cell. Written after one look at 100 m, which showed one valley counted ten times; the tool now merges those. Third run, after a score of 0 and a small box: 3 to 6 by the old rule; by stretch 11 to 15 at 100 m, 7 to 11 at 250 m: FAIL. Fourth, with steepness and 32 directions, which bring the traffic of pixel sizes closer: 12 to 16 at 100 m, 7 to 11 at 250 m, still FAIL", levels=["full"], minutes=3,
 )

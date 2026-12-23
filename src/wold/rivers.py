@@ -3,12 +3,13 @@
 Yearly flow is `habitat.runoff` summed down the river. The engine shares it over the months. Depth and speed follow from
 any flow handed in, so a flood, a dry week or another century works the same way. The climate is HadUK-Grid's mean of 1981 to 2010.
 
-    python -m wold.rivers out/rivers/britain.npz        all of Great Britain, about 9 GB of memory
+    python -m wold.rivers out/rivers                    all of Great Britain, as britain-<name by content>.npz; about 10 GB of memory
     python -m wold.rivers FILE XMIN YMIN XMAX YMAX      a box; rivers that rise outside it come out too small
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from dataclasses import dataclass, fields
@@ -243,6 +244,13 @@ class Network:
     def _mean(self, flow):
         return self.mean[:, None] if flow is None or np.ndim(flow) == 2 else self.mean
 
+    def name(self) -> str:
+        """Eight letters that change when any line, bed or flow does."""
+        h = hashlib.sha256()
+        for f in fields(self):
+            h.update(np.ascontiguousarray(getattr(self, f.name)).tobytes())
+        return h.hexdigest()[:8]
+
     def save(self, path):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -318,21 +326,14 @@ def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off") -> np.ndar
 
 
 def directions(z, courses) -> np.ndarray:
-    """Which way each pixel drains (D8 codes), mapped rivers first. `courses` marks them, or gives the level of each to route by
-    (`sources.ground.river_levels`), nan elsewhere; then they run the way the map says."""
+    """Which way each pixel drains (D8 codes), mapped rivers first. `courses` marks them, or is the `Ways` they run
+    (`sources.ground.river_ways`)."""
     from pyflwdir import dem
 
-    from .sources.ground import LIFT_M
-
-    land = np.isfinite(z)
-    burnt = np.where(land, z, habitat.NODATA).astype("float32")
-    if courses.dtype == bool:
-        burnt[courses & land] -= habitat.P["river_carve_m"]
-    else:
-        burnt[land] += LIFT_M
-        on = land & np.isfinite(courses)
-        burnt[on] = courses[on]
-    return dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
+    burnt = habitat.carve(np.asarray(z, "float32"), courses)
+    burnt = np.where(np.isfinite(burnt), burnt, habitat.NODATA).astype("float32")
+    d8 = dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
+    return habitat.steer(d8, z, courses) if hasattr(courses, "level") else d8
 
 
 def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) -> Network:
@@ -367,7 +368,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     `waits` "twice" is the older rule for how long water takes to reach the river. `follow` "terrain" cuts every mapped river equally deep, as before
     2026-12-23, and low rivers may then run against the map's arrows."""
     from .cut import climate_fields, plan_sources
-    from .sources.ground import bare_chalk, bgs625k, river_courses, river_levels
+    from .sources.ground import bare_chalk, bgs625k, river_courses, river_ways
     from .sources.terrain import os_terrain50
     from .split import stages
 
@@ -390,7 +391,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     say("terrain")
     courses = river_courses(raw, fine)
     if kept is None or not kept.exists():
-        d8 = directions(z, river_levels(raw, fine, z) if follow == "arrows" else courses)
+        d8 = directions(z, river_ways(raw, fine, z) if follow == "arrows" else courses)
         if kept is not None:
             np.save(kept, d8)
     else:
@@ -407,8 +408,16 @@ def main():
 
     box = tuple(int(v) for v in sys.argv[2:]) or BRITAIN
     out = Path(sys.argv[1])
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy")).save(out)
+    if out.suffix == ".npz":
+        if out.exists():
+            sys.exit(f"{out} exists, and others may be reading it. Give another name")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        return cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy")).save(out)
+    n = cut(Raw.default(download=False), box)
+    out /= f"{'britain' if box == BRITAIN else 'box'}-{n.name()}.npz"
+    if not out.exists():
+        n.save(out)
+    print(out.name)
 
 
 if __name__ == "__main__":

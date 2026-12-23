@@ -36,4 +36,21 @@ fourth cut, result: >  # the default from 23 December 2026. The old network is o
   Against the arrow 0.34 % of all and 0.08 % over 10 m3/s. Trent at Keadby 90.5 m3/s. 3.13 0.958, and 0.967 join the right next river, from 0.943.
   3.1 build 0.949 and test 0.965, 3.2 1.26 and 1.22, 3.3 0.656 and 0.621, 3.4 0.423 and 0.451. The forecast holds
   Worse - 1.6 on test, 0.813 m from 0.733, though better on build, 0.723 from 0.758. One gauge on the build half, 47015, now drains 0.90 of its area, from 1.01
-left out: the habitat fields of the store are still cut by the terrain alone, so their streams on flat land may drain to the wrong river
+faults of the fourth cut, found by its neighbour wights on the Spey: >
+  Loch Ericht drained north to the Truim and gave the Spey 110 km2 that belong to the Tay. The map's arrows are right there. Five faults of the rule, all mended
+  - the map ends the Tay, Ribble, Lochy, Awe, Beauly, Kyle of Sutherland and others at the head of a firth, more than 3 km from the open sea. The rule took them
+    for rivers that end inland and set them some 30 m up, so their upper waters crossed arrows to other rivers. A tidal end now starts as high as its way through low water to the sea is long
+  - rivers that reached the sea ran on along the coast, and one mouth drained 140,000 km2. The network before 23 December did the same, up to 27,000. Water now stops at the open sea
+  - the map breaks some rivers off for some 30 m, a few of them twice: the Nene, Thames, Medway, Great Ouse. Only the lowest break was closed, so the Nene above Northampton
+    left by the Grand Union Canal for the Tove. All breaks are now closed, one after another
+  - a canal's own length made it the larger where it met a river. Now only the river it carries counts. To make canals dearer instead sent Manchester's Tame over the
+    Pennines, as the Mersey does run through the Ship Canal
+  - a level holds no river in its bed where another line, a few millimetres lower, lies in the next pixel. The Pinn lost half its basin to a ditch. Each river pixel
+    now leads to the next of its own river, and a pixel that two rivers share is the larger one's
+fifth network, result: >  # britain-280331b6; the network before the arrows is britain-terrain
+  Loch Ericht runs to the Tay; the Spey at Boat o' Brig drains 2,891 km2, from 2,903 before the arrows. Trent at Keadby 90.6 m3/s. Build gauges off their area by over 10 %:
+  6 of 195, from 5. 3.13 0.964, and 0.981 join the right next river, from 0.967. 3.1 to 3.4 as before within 0.01. Against the arrow 0.05 % over 10 m3/s but 0.58 % of all, over the mark: of 834 km, 799 are arrows that
+  lead nowhere, as on the Wissey and Little Ouse, where the map points up from the Great Ouse. Earlier networks lost those rivers to the next channel, and the check did not see it.
+  No natural river runs uphill over the ground; leats and an aqueduct do, with under 10 km of ditch each, so steep land needs no rule of its own
+to see such faults: "network_change.py lists every branch over 10 km2 whose land changed by 20 km2 or 5 % between two networks"
+left out: the habitat fields of the store in use are still cut by the terrain alone, so their streams on flat land may drain to the wrong river
