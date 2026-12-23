@@ -39,3 +39,9 @@ result:  # rock_water.py, rock_water_place.py, rock_water_rivers.py; build wells
   shallow wells: height over stream at the well's own pixel less depth, middle error 1.16 m, by its square 1.56 m. The pass mark is 0.5
   rivers, basins left out: the wells' memories 1.29 out, 47 days everywhere 1.29, one number for every river 1.30. 1.35 expected
   chalk rivers, only 10: worse with the wells' 180 days, 2.19 out against 1.61. Wells and rivers do not agree on one chalk store
+
+in the engine: Engine(rock_table=True), off by default. Expected, written before the first run
+  the check from now on: likely pumped wells left out, each well at its own height over the nearest channel (wells_place.csv)
+  build: swing within 1.5 about 27 % of deeper wells, from 20 with soil; shallow middle error 1.2 m, about the same as now
+  test: swing 25 %, shallow 1.4 m. Fails both ways
+  side effect feared: a low yield lifts the table four to eight times as far, so riverbank, floodplain and lower slopes on chalk, limestone and clay rocks go wet in winter

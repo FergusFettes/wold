@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "checks"))
-from c2_4_water_table import summary  # noqa: E402
+from c2_4_water_table import pumped, summary  # noqa: E402
 
 from wold.engine import Engine, Places, Record, Weather  # noqa: E402
 
@@ -45,16 +45,6 @@ def store(r, days) -> np.ndarray:
         s = s * k + r[:, i] * days / MONTH * (1 - k)
         out[:, i] = s
     return out
-
-
-def pumped(level) -> np.ndarray:
-    """Likely pumped or otherwise not free, by the record's shape alone."""
-    year = np.nanmean(level - np.nanmean(level, -1, keepdims=True), 1)
-    late = np.isin(np.nanargmax(np.where(np.isnan(year), -np.inf, year), 1), [6, 7, 8, 9, 10])
-    each = np.nanmean(level, -1)
-    t = np.arange(each.shape[1])
-    drift = np.array([abs(np.polyfit(t[~np.isnan(v)], v[~np.isnan(v)], 1)[0]) * np.ptp(t[~np.isnan(v)]) for v in each])
-    return late | (drift > 2 * summary(level)[2])
 
 
 def main():

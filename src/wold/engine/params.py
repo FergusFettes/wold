@@ -79,6 +79,13 @@ NITROGEN = {
     "sand": (30, 60, 100), "hard": (50, 90, 150), "chalk": (40, 80, 130), "limestone": (50, 90, 140), "clay": (50, 90, 140), "till": (40, 80, 120),
     "river": (60, 120, 200), "fen": (40, 85, 130), "bog": (0, 10, 30), "unknown": (40, 80, 140),
 }
+# The ground water of each rock: days its store takes to run down, and the share of the rock that drains. Fitted to the timing and the size of the
+# yearly swing in 334 wells (experiments/rock_water.py). Rock with no wells of its own keeps the soil's yield and `recession_days`.
+ROCK_WATER = {
+    "chalk": (180.0, 0.041), "limestone": (60.0, 0.025), "sandstone": (120.0, 0.086), "conglomerate_breccia": (120.0, 0.086),
+    "unconsolidated_tertiary": (180.0, 0.074), "mudstone_shale": (90.0, 0.024), "siltstone_heterolithic": (90.0, 0.024),
+    "coal_bearing": (90.0, 0.024), "evaporite_bearing": (90.0, 0.024),
+}
 NITROGEN_ROCK = {
     "chalk": "chalk", "limestone": "limestone", "sandstone": "sand", "conglomerate_breccia": "sand", "unconsolidated_tertiary": "sand",
     "mudstone_shale": "clay", "siltstone_heterolithic": "clay", "coal_bearing": "clay", "evaporite_bearing": "clay", "felsic_igneous": "hard",

@@ -53,4 +53,4 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
         bog = (fields["cover"] == "peat") & (fields["pr"].sum(-1) > fields["pet"].sum(-1))
         fen = (fields["cover"] == "peat") & ~bog
     return Places([p[0] for p in points], [c["name"] for c in classes], area.astype(float), depth.astype(float),
-                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen), fields | {"classes": classes}
+                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, rock=[str(k) for k in fields["rock"]]), fields | {"classes": classes}
