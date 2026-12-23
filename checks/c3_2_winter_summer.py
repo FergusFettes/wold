@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from rivers_data import LICENCE, factor, gauges, network  # noqa: E402
+from rivers_data import LICENCE, factor, gauges, months, network  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
 CHECK = dict(
@@ -23,6 +23,8 @@ def run(level, data):
         model[part] = n.flow[at][:, [11, 0, 1]].mean(1) / n.flow[at][:, 5:8].mean(1)
     miss = factor(model[data.part], seen[data.part])
     one = factor(np.median(seen["build"]), seen[data.part])  # the same ratio everywhere
+    real, own = months(data.part, g["id"]), n.flow[at]
+    out = None if real is None else float(np.nanmedian(np.abs(own / own.mean(1, keepdims=True) - real / real.mean(1, keepdims=True)).mean(1)))
     middle, within = float(np.median(miss)), float((miss <= 1.5).mean())
     return dict(value=middle, unit="times out, middle river", n=len(miss), baseline=float(np.median(one)), passed=middle <= 1.3 and within >= 2 / 3,
-                parts={"within_1.5": within, "middle_model_over_seen": float(np.median(model[data.part] / seen[data.part])), "rank_correlation": float(spearmanr(model[data.part], seen[data.part])[0])})
+                parts={"within_1.5": within, "each_month_out_by_share_of_mean": out, "middle_model_over_seen": float(np.median(model[data.part] / seen[data.part])), "rank_correlation": float(spearmanr(model[data.part], seen[data.part])[0])})

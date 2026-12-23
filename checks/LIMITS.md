@@ -19,6 +19,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | A fen's supply is the same every month of every year | A failed spring | 2.3 |
 | Steep ground starts at 30 degrees, and habitats at 2, 10 and 40 m over the stream; soil depth is fixed | Erosion and build-up; ground that is in between | 4.1 |
 | No place is calmer than flat land | Sheltered valleys: storms there are too many, not too few | 5.8 |
+| Every stream's dry months are the country's: no stream runs dry before another, and what one square takes the next still has | Winterbournes and small streams that stop in summer; long droughts down one river | 3.2 |
 
 Cut-offs that stay:
 

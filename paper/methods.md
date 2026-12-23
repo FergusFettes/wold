@@ -351,6 +351,8 @@ $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, tabl
 - *Halving or doubling $L$* gives 0.83 to 0.89 at Wicken and 0.91 to 0.94 at Newark.
 - With the limit, the one shared table falls 3 to 5 m below the stream at Wicken and Holkham. No level has been measured against it (`GAP 2`).
 
+**Over a whole map**, the streams are read off the national river lines, with channels people dug left out (`wold.engine.stream`). The ground of each square kilometre may draw on the largest stream beside it. At 13 places this gives the share of land fed to within 0.05 of routing each place's basin by itself, and the same flow at 10 of them (`experiments/square_streams.py`). It differs in flow at Wicken, 2.8 times as much, at Newark, 12 times, and on the chalk, 0.8 times. Flow swings with the year's weather as it does for the country as a whole: in the driest month of twenty it is 0.20 of the mean, where 36 gauges have 0.16 to 0.19 (`experiments/dry_months.py`). What one square takes is not missed by the next downstream.
+
 **Rise.** Water rises from the table to the foot of the soil, $z$ m above it, at no more than (Gardner 1958):
 
 $$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 2 + 3\lambda, \quad q \le K_s$$

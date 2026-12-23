@@ -40,9 +40,9 @@ km2, ids = d["km2"][k].astype(float), [str(int(i)) for i in d["id"][k]]
 real = np.array([float(rows[i]["djf_q"]) / float(rows[i]["jja_q"]) for i in ids])
 ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
 tas, pr, pet = (np.nan_to_num(d[c].astype(float)) for c in ("tas", "pr", "pet"))
-q = np.where(ok[:, None], rivers.monthly_runoff(tas, pr, pet), 25.0)
-share = np.array(list(rivers.WAITS.values()))[rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])][:, None]
-f = km2 @ ((1 - share) * q + share * rivers.wait(q, rivers.P["wait_days"]))
+q = np.where(ok[:, None], rivers.monthly_runoff(tas, pr, pet, table="simple"), 25.0)
+share = np.array(list(rivers.TWICE.values()))[rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])][:, None]
+f = km2 @ ((1 - share) * q + share * rivers.wait(q, rivers.TWICE_DAYS))
 model = f[:, [11, 0, 1]].mean(1) / f[:, 5:8].mean(1)
 cold = km2 @ tas[:, [11, 0, 1]].mean(1) / km2.sum(1)
 miss = np.exp(np.abs(np.log(model / real)))

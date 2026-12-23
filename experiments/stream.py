@@ -18,7 +18,8 @@ from height_bands import pixels
 from scipy import ndimage
 
 from wold import habitat
-from wold.engine import Engine, Places, Record, Weather
+from wold.engine import Engine, Record
+from wold.engine.stream import flow_swing, reach, some
 from wold.grid import Grid
 from wold.sources import Raw
 from wold.sources.ground import cut_off
@@ -26,7 +27,6 @@ from wold.store import fetch, load_manifest
 
 NATION = Path("out/gb/natural")
 CACHE = Path(os.environ.get("WOLD_STREAMS", "~/.cache/wold/streams")).expanduser()
-DEEP_M, SEASON_D = 5.0, 183.0  # prior: ground the water spreads through, and for how long
 HALVES = [40_000, 80_000, 120_000]  # m, tried in turn. Under 40 km the edge of the box turns the drainage of flat fens
 WIDEST = HALVES[-1]
 REACH = {"limited": 1.0, "limited_half": 0.5, "limited_double": 2.0}  # levels of the experiments, as multiples of the reach
@@ -72,23 +72,9 @@ def runoff(store, name, record, j):
     n = load_manifest(NATION, "open")["bounds"]
     x0, y0, x1, y1 = max(x0, n[0]), max(y0, n[1]), min(x1, n[2]), min(y1, n[3])
     t = fetch([x0, y0, x1, y1], "open", NATION).fields
-    land = np.argwhere(np.isfinite(t["pr"]).all(-1) & np.isfinite(t["pet"]).all(-1) & (t["land_fraction"] > 0.5))
-    pick = land[np.unique(np.linspace(0, len(land) - 1, 100).round().astype(int))]
+    pick = some(np.isfinite(t["pr"]).all(-1) & np.isfinite(t["pet"]).all(-1) & (t["land_fraction"] > 0.5))
     c = {k: t[k][pick[:, 0], pick[:, 1]].astype(float) for k in ("tas", "pr", "pet")}
-    N, years = len(pick), len(record.years)
-    one = np.ones((N, 1))
-    same = Record(record.years, *(np.repeat(getattr(record, k)[:, [j]], N, 1) for k in ("tas", "pr", "pet")))
-    w = Weather(c["tas"], c["pr"], c["pet"], same, np.arange(years)[None], np.zeros(2, int), ["simple", "off"])
-    e = Engine(Places([str(i) for i in range(N)], ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((N, 1), "silt_loam")), ["fine"] * 2, ["simple"] * 2, ["off"] * 2, cover="grass")
-    out = np.zeros((2, years, 12))
-    for y in range(-3, years):  # three years to settle
-        year = w.year(max(y, 0))
-        for month in range(12):
-            before = e.books[..., 3].copy()
-            e.month(*(year[k][..., month] for k in ("tas", "pr", "pet")))
-            if y >= 0:
-                out[:, y, month] = (e.books[..., 3] - before).mean(1)
-    return np.concatenate([out[0], out[1, -1:]]) / out[0].sum(1).mean()
+    return flow_swing(c["tas"], c["pr"], c["pet"], Record(record.years, *(getattr(record, k)[:, [j]] for k in ("tas", "pr", "pet"))))
 
 
 def kept(store, q) -> Path:
@@ -111,9 +97,8 @@ def beside(raw, store, q, record, j):
 
 def near(e: Engine, distances: list, land: list, times: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
     """Share of each place's land its stream feeds: the mean of exp(-distance / L), L = sqrt(K D t / yield). And L, m."""
-    k = (e._hyd[..., 0] * e.places.area).sum(-1) / 1000
-    reach = times * np.sqrt(k * DEEP_M * SEASON_D / e._yield)
-    return np.array([(np.exp(-d / max(x, 1e-6)) * a).sum() / a.sum() for d, a, x in zip(distances, land, reach, strict=True)]), reach
+    far = times * reach(e.places)
+    return np.array([(np.exp(-d / max(x, 1e-6)) * a).sum() / a.sum() for d, a, x in zip(distances, land, far, strict=True)]), far
 
 
 if __name__ == "__main__":

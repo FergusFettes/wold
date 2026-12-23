@@ -1,0 +1,139 @@
+"""What the streams of a square can lend to the ground beside them, for the table level `limited`, read off the national river lines.
+
+The lines (wold.rivers) hold every channel of Great Britain at 50 m with its flow, so nothing is routed here. They follow today's mapped
+channels; those people dug are left out. A stream is counted by the square kilometre, as in the runs on single places: the ground of one
+square kilometre may draw on the largest stream beside it, and what one square takes is not missed by the next downstream."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage
+
+from ..grid import Grid
+from ..store import fetch, load_manifest
+from .core import Engine
+from .site import Places
+from .weather import Record, Weather
+
+DEEP_M, SEASON_D = 5.0, 183.0  # prior: ground the water spreads through, and for how long
+PIXEL_M, SQUARE_M, FAR_M = 50, 1000, 5000  # the lines' pixels; land that shares a stream; prior: streams further off are not looked for
+WEST, NORTH, ACROSS = 0, 1_230_000, 13_200  # the lines' grid (rivers.BRITAIN)
+
+
+@dataclass
+class Streams:
+    near: np.ndarray  # (cells,), share of each cell's land behind the bank that its stream feeds
+    flow: np.ndarray  # (recorded years and the average one, streams, 12), mm over a square kilometre
+    index: np.ndarray  # (cells,), which stream is each cell's
+
+
+def reach(places: Places) -> np.ndarray:
+    """How far (m) water spreads from a stream into each place's ground in a season: sqrt(K D t / yield)."""
+    e = Engine(places, ["off"], ["off"], ["off"])
+    k = (e._hyd[..., 0] * places.area).sum(-1) / 1000
+    return np.sqrt(k * DEEP_M * SEASON_D / e._yield)
+
+
+def flow_swing(tas, pr, pet, record: Record) -> np.ndarray:
+    """Runoff of some cells together, (years + 1, 12), over that of their mean year. The last row is the average year's. `record` has one place."""
+    n, years = len(tas), len(record.years)
+    one = np.ones((n, 1))
+    same = Record(record.years, *(np.repeat(getattr(record, k)[:, :1], n, 1) for k in ("tas", "pr", "pet")))
+    w = Weather(tas, pr, pet, same, np.arange(years)[None], np.zeros(2, int), ["simple", "off"])
+    e = Engine(Places([str(i) for i in range(n)], ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam")), ["fine"] * 2, ["simple"] * 2, ["off"] * 2, cover="grass")
+    out = np.zeros((2, years, 12))
+    for y in range(-3, years):  # three years to settle
+        year = w.year(max(y, 0))
+        for month in range(12):
+            before = e.books[..., 3].copy()
+            e.month(*(year[k][..., month] for k in ("tas", "pr", "pet")))
+            if y >= 0:
+                out[:, y, month] = (e.books[..., 3] - before).mean(1)
+    return np.concatenate([out[0], out[1, -1:]]) / out[0].sum(1).mean()
+
+
+def some(ok: np.ndarray, most: int = 100) -> np.ndarray:
+    """(n, 2) rows and columns of up to `most` of the cells marked `ok`, spread evenly."""
+    land = np.argwhere(ok)
+    return land[np.unique(np.linspace(0, len(land) - 1, most).round().astype(int))]
+
+
+def beside(lines: Path, raw, bounds) -> tuple[np.ndarray, np.ndarray]:
+    """For the 50 m pixels of a box, north first: distance (m) to the nearest natural channel, and that channel's mean flow (m3/s).
+    Where none lies within FAR_M: infinity and 0. `raw` finds OS Open Rivers, which says what was dug."""
+    from ..sources.ground import _links, _rasterize
+
+    x0, y0, x1, y1 = (round(v / PIXEL_M) for v in bounds)
+    pad = FAR_M // PIXEL_M
+    top, left = NORTH // PIXEL_M - y1 - pad, x0 - WEST // PIXEL_M - pad
+    shape = y1 - y0 + 2 * pad, x1 - x0 + 2 * pad
+    with np.load(lines) as z:
+        r, c = np.divmod(z["cell"], ACROSS)
+        on = (r >= top) & (r < top + shape[0]) & (c >= left) & (c < left + shape[1])
+        flow = np.zeros(shape)
+        flow[r[on] - top, c[on] - left] = z["flow"][on].mean(1)
+    grid = Grid("EPSG:27700", PIXEL_M, *(PIXEL_M * v for v in (x0 - pad, y0 - pad, x1 + pad, y1 + pad)))
+    line, dug = _links(raw, grid.bounds)
+    drawn = lambda which: _rasterize([(v, 1) for v in line[which]], grid, all_touched=True) > 0 if which.any() else np.zeros(shape, bool)  # noqa: E731
+    flow[drawn(dug) & ~drawn(~dug)] = 0
+    inner = slice(pad, -pad), slice(pad, -pad)
+    if not flow.any():
+        return np.full(shape, np.inf, "float32")[inner], np.zeros(shape, "float32")[inner]
+    d, at = ndimage.distance_transform_edt(flow == 0, return_indices=True)
+    d, q = PIXEL_M * d[inner], flow[tuple(at)][inner]
+    return np.where(d <= FAR_M, d, np.inf).astype("float32"), np.where(d <= FAR_M, q, 0).astype("float32")
+
+
+def limits(places: Places, bounds, res: float, rows, columns, record: Record, lines: Path, nation: Path, raw, cache: Path | None = None) -> Streams:
+    """The streams of many cells of one box. `places` is what `read_cells` gave for `rows` and `columns`, which count cells of `res` metres from
+    the north-west corner of `bounds`; `record` has one place, so all streams have their dry years together. `lines` is the file of
+    python -m wold.rivers. How the flow swings is that of `nation`, a national store, under the record's weather. Its own
+    land would leave a stream of the dry east with 0.02 of its mean flow in the driest month of twenty, where gauges have 0.19 and the
+    whole country gives 0.20 (experiments/dry_months.py). With `cache`, a folder, what is read off the lines is kept there.
+
+    For an Engine: places.near = s.near, and each month flow = s.flow[year][s.index]."""
+    if res % PIXEL_M or SQUARE_M % res:
+        raise ValueError(f"cells must be a whole number of {PIXEL_M} m pixels and fit in {SQUARE_M} m, not {res}")
+    if any(v % SQUARE_M for v in bounds):
+        out = [math.floor(v / SQUARE_M) * SQUARE_M for v in bounds[:2]] + [math.ceil(v / SQUARE_M) * SQUARE_M for v in bounds[2:]]
+    else:
+        out = list(bounds)
+    lines = Path(lines)
+    if not lines.exists():
+        raise FileNotFoundError(f"{lines}: the national river lines, python -m wold.rivers")
+    says = [out, lines.stat().st_size, lines.stat().st_mtime_ns, FAR_M]
+    saved = Path(cache) / f"streams-{hashlib.sha256(json.dumps([float(v) for v in says[0]] + says[1:]).encode()).hexdigest()[:12]}.npz" if cache else None
+    if saved and saved.exists():
+        with np.load(saved) as z:
+            d, q = z["d"], z["q"]
+    else:
+        d, q = beside(lines, raw, out)
+        if saved:
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=saved.parent, suffix=".npz", delete=False) as f:
+                np.savez_compressed(f, d=d, q=q)
+            os.replace(f.name, saved)
+    f, k = round(res / PIXEL_M), SQUARE_M // PIXEL_M
+    r = np.asarray(rows) * f + round((out[3] - bounds[3]) / PIXEL_M)
+    c = np.asarray(columns) * f + round((bounds[0] - out[0]) / PIXEL_M)
+    far = reach(places)
+    at = np.arange(f)
+    here = d[r[:, None, None] + at[:, None], c[:, None, None] + at]  # (cells, f, f)
+    share = np.exp(-here / np.maximum(far, 1e-6)[:, None, None]).mean((1, 2))
+    bank = places.area[:, [h == "riverbank" for h in places.habitats]].sum(1)  # watered by itself, and the nearest ground of all
+    share = np.maximum(share - bank, 0) / np.maximum(1 - bank, 1e-6)
+    most = q.reshape(q.shape[0] // k, k, q.shape[1] // k, k).max((1, 3))
+    square, index = np.unique(r // k * most.shape[1] + c // k, return_inverse=True)
+    t = fetch(load_manifest(nation, "open")["bounds"], "open", nation).fields
+    pick = some(np.isfinite(t["pr"]).all(-1) & np.isfinite(t["pet"]).all(-1) & (t["land_fraction"] > 0.5))
+    months = flow_swing(*(t[v][pick[:, 0], pick[:, 1]].astype(float) for v in ("tas", "pr", "pet")), record)
+    mm = most.ravel()[square] * 31_557_600 / 1000  # m3/s, as mm a year over a square kilometre
+    return Streams(share, mm[:, None] * months[:, None, :], index)

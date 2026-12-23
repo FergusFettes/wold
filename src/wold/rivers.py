@@ -36,12 +36,15 @@ PARAMS = {
     "slope_min_m": (1000.0, "prior (landsim): and over no less than this, above the noise of OS Terrain 50"),
     "slope_max_m": (10_000.0, "prior (landsim): and no more"),
     "slope_floor": (1e-5, "prior (landsim): flat and tidal reaches"),
-    "wait_days": (47.0, "measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges (experiments/river_season.py). On basins left out, "
-                  "the middle river is 1.28 times out and 68 % are within 1.5. Brutsaert 2008 gives 45 +- 15 days for low flows"),
+    "wait_days": (97.0, "measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). "
+                  "On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out"),
 }
 P = {k: v[0] for k, v in PARAMS.items()}
 # Share of the runoff that waits in the ground before it reaches the river, by what it drains through. Fitted with wait_days.
-WAITS = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
+WAITS = {"chalk": 1.0, "limestone": 0.86, "sand and sandstone": 0.90, "other": 0.77}
+# The rule before 2026-12-23: water passed the engine's water table first and then waited again, so the whole year ran a month late.
+TWICE = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
+TWICE_DAYS = 47.0
 
 
 @nb.njit(cache=True)
@@ -295,13 +298,14 @@ def ashore(n: Network, courses) -> Network:
     return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
 
 
-def monthly_runoff(tas, pr, pet, settle: int = 3) -> np.ndarray:
-    """Runoff of each cell by month, mm, (cells, 12): the engine's share of the year for each month, times the year's `habitat.runoff`."""
+def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off") -> np.ndarray:
+    """Water that leaves the soil of each cell by month, mm, (cells, 12): the engine's share of the year for each month, times the year's
+    `habitat.runoff`. With the engine's `table` "simple" it has waited there already."""
     from .engine import Engine, Places
 
     one = np.ones((len(tas), 1))
     p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"))
-    e = Engine(p, ["fine"], ["simple"], ["off"], cover="grass")
+    e = Engine(p, ["fine"], [table], ["off"], cover="grass")
     out = np.zeros((len(tas), 12))
     for _ in range(settle + 1):
         for m in range(12):
@@ -349,23 +353,27 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
                    tuple(bounds), complete)
 
 
-def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None) -> Network:
+def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "once") -> Network:
     """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
-    the flow directions in, the slow part: with it, a second run for new weather is quick."""
+    the flow directions in, the slow part: with it, a second run for new weather is quick.
+    `waits` "twice" is the older rule for how long water takes to reach the river."""
     from .cut import climate_fields, plan_sources
     from .sources.ground import bare_chalk, bgs625k, river_courses
     from .sources.terrain import os_terrain50
     from .split import stages
 
+    if waits not in ("once", "twice"):
+        raise ValueError(f"waits is once or twice, not {waits!r}")
+    table, shares, days = ("off", WAITS, P["wait_days"]) if waits == "once" else ("simple", TWICE, TWICE_DAYS)
     say = stages(log)
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
     clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1])
     ok = np.isfinite(clim["pr"]).all(-1) & np.isfinite(clim["pet"]).all(-1) & np.isfinite(clim["tas"]).all(-1)
     runoff = np.full((*cells.shape, 12), habitat.P["runoff_unknown_mm"] / 12)
-    runoff[ok] = monthly_runoff(*(clim[k][ok].astype(float) for k in ("tas", "pr", "pet")))
+    runoff[ok] = monthly_runoff(*(clim[k][ok].astype(float) for k in ("tas", "pr", "pet")), table=table)
     rock = bgs625k(raw, cells)
-    share = np.array(list(WAITS.values()))[waiting_rock(rock["bedrock_class"], rock["superficial_class"])][..., None]
-    runoff = (1 - share) * runoff + share * wait(runoff, P["wait_days"])
+    share = np.array(list(shares.values()))[waiting_rock(rock["bedrock_class"], rock["superficial_class"])][..., None]
+    runoff = (1 - share) * runoff + share * wait(runoff, days)
     say("runoff by month")
     z = os_terrain50(raw, fine).astype("float32")
     say("terrain")

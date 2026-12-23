@@ -11,3 +11,33 @@ means:
   late everywhere by over 0.3: "the fault is general"
   late on clay only: "it is the soils that crack"
   not late: "it is the fen's own"
+result, build:  # 195 gauges, months late, middle
+  all: "1.08 in the average year, 1.14 through recorded years. The forecast of 0.3 was far too small"
+  groups: "chalk 0; every other rock 0.9 to 1.2; under 800 mm of rain 1.5, over 1,500 1.2. So late in the wet west too, where soil is seldom dry"
+  spring: "late as well: in the wet west April has 1.27 of the mean flow, the gauges 0.67"
+cause: "wold's river rule waits twice. Water passes the engine's own water table, 45 days, and then a part of it waits 47 more (rivers.monthly_runoff, rivers.wait). Without the first: wet west 0.2 early, middling rain 0.2 early, under 800 mm 0.6 late"
+next, before it is run:
+  trial: "one wait. The shares that wait and the days fitted again to winter over summer flow of the build gauges, by the same rule as before, a sixth of the basins left out at a time"
+  expected: "within 0.3 months in all but the dry east; winter over summer no worse than the 1.28 of the double wait, on basins left out"
+result, one wait, build:  # basins left out of the fit; the double wait was fitted to all of them
+  months late: "0.39 in the middle, from 1.08. Wet west 0.45, middling rain 0.23, under 800 mm 0.81, chalk 0.71 early"
+  winter over summer: "1.26 times out in the middle, within 1.5 for 69 %. The double wait on basins left out: 1.28 and 68 % (river_season.py). Fitted to all, 76 % and 77 %. So nothing is lost"
+  each month's flow: "0.22 of the mean flow out in the middle river, from 0.37"
+  through recorded years: "0.38 late, 1.23 out, 73 %, each month 0.19 out"
+  prediction: "right on winter over summer; the wet west and limestone stay later than the 0.3 hoped for"
+  fit: "the average year: chalk 1.0, limestone 0.86, sand and sandstone 0.90, other 0.77 of the water waits, 97 days"
+does soil that must fill first show in rivers: "perhaps, and only in the dry east, 0.7 to 0.8 months late. Not a general fault. On clay and till under 1,000 mm, 0.5"
+seen in passing: "a score of winter over summer cannot see a whole year shifted by a month; each month's flow can"
+which rivers it gets wrong: "those that swing most, winter 4.5 times summer or more, come out too even (0.65 of what is seen), and those that swing least, under 2, too uneven (2.5 times). Both rules do this. Four kinds of rock do not tell a flashy river from a ground-fed one, least of all in 'sand and sandstone'"
+made the rule, 2026-12-23, and foretold for the test half:  # before the network was cut again
+  3.1 yearly flow, 3.13 places: "unchanged, to the last figure"
+  3.2 winter over summer: "1.26 in the middle, within 1.5 for 68 %; each month 0.24 of the mean flow out, where the double wait would give 0.37"
+  3.3 width: "0.60 to 0.64, from 0.617"
+  3.4 summer depth: "0.38 to 0.44, from 0.419"
+  6.11 and 6.12: "within 2 gates of 13, 7 and 11, 16"
+result, test:  # once, 2026-12-23; these gauges had been read six times before, for the same score under the older rule
+  3.2: "1.21 in the middle, from 1.26; within 1.5 for 74 %; each month 0.24 of the mean flow out. PASS on build and test"
+  3.3: "0.622, from 0.617"
+  3.4: "0.450, from 0.419: a little better than foretold"
+  3.1 and 3.13: "3.1 as before; 3.13 not touched, as only the months of the network differ from the old one"
+  6.11 and 6.12: "15 and 9, from 13 and 7; 9, and 15 with 10 km round the box, from 11 and 16. As foretold, all within 2"
