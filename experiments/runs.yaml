@@ -11,3 +11,10 @@ expected:
   - rain: clump 0.9 to 1.2 and runs as in wold. English summers are close to independent
   - warmth: clump 1.2 to 1.6, outside wold's spread for the whole year
   - so the first step matters more for cold runs than for droughts, and the tail beyond the record matters more than either
+
+build:  # c5_2_runs.py; clump and runs, record against single years dealt at random
+  rain is as expected: summer half 0.93 against 0.93, year 0.79 against 0.94. English years are independent, or slightly the other way
+  warmth of the year: clump 1.19 against 0.94, three cold years in a row 9 % against 3 %. The summer half shows little of it
+  years dealt in runs of 3, 5, 8 and 13: warmth clump 1.15, 1.21, 1.20, 1.26; cold runs 6, 7, 8 and 8 %; rain no worse with any
+chosen before the test spans were read: runs of 5, the shortest whose clump reaches the record's
+expected of the test spans: single years fail on the year's warmth; runs of 5 pass on all eight
