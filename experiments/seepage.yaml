@@ -23,3 +23,11 @@ second score, by 50 m pixel, build squares:  # written before it is run
   against: the lowest ground over the stream, by pixel, of the same area; and the same seepage rule told nothing of rock (one conductivity, recharge everywhere)
   mark: lift over that of the lowest ground, and over that of the rule without rock
   expected: "seepage 2 to 3; lowest ground 3 to 4; without rock 2. So rock adds a little and height over the stream wins. FAIL"
+result, by pixel, build:  # seepage.py pixels. 25 million pixels of land off peat, 56 thousand of fen
+  seepage: "3.8 % of land wet. Lift 2.22, lowest ground of the same area 2.65. Lowland fen 2.89 and 3.47, flush 1.24 and 0.18, reedbed 2.27 and 5.83"
+  without rock: "16.9 % of land wet, lift 1.37; lowest ground of that area 1.27"
+  verdict: "FAIL, as foretold. The rule stays off and is not built"
+  note: "the lowest ground here is what lies at its stream's own level, under 0.05 m over it. It finds reedbeds and lowland fens, and no upland flushes at all"
+one more look, build:  # seepage.py pixels, second table
+  question: "at the same height over the stream, is fen commoner where the rule has water coming up? If so the two belong together"
+  expected: "lift under 1.3 within 0.5 m of the stream; 1.5 to 2.5 from 2 m up, where springs are"
