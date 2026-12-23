@@ -85,8 +85,21 @@ def test_water_waits_once():
     q, late = rivers.monthly_runoff(tas, pr, pet), rivers.monthly_runoff(tas, pr, pet, table="simple")
     angle = lambda v: np.angle((v * np.exp(2j * np.pi * m / 12)).sum()) * 6 / np.pi  # noqa: E731
     assert 0.5 < angle(late) - angle(q) < 2
-    with pytest.raises(ValueError, match="once or twice"):
+    with pytest.raises(ValueError, match="recorded, once, twice"):
         rivers.cut(None, waits="thrice")
+
+
+def test_recorded_years_give_the_average_year_when_none_differs():
+    """Wet and dry years by turns let more water go than an average year: a dry soil cannot give what it lacks."""
+    m = np.arange(12)
+    tas = np.repeat(9 - 6 * np.cos((m + 0.5) / 6 * np.pi)[None], 3, 0)
+    pr, pet = np.full((3, 12), 60.0), np.maximum(7 * tas, 2)
+    at, same = np.array([0, 1, 1]), {"tas": np.zeros((4, 2, 12)), "pr": np.ones((4, 2, 12)), "pet": np.ones((4, 2, 12))}
+    np.testing.assert_allclose(rivers.soil_runoff(tas, pr, pet, years=(at, same)), rivers.soil_runoff(tas, pr, pet), rtol=1e-3)
+    swing = same | {"pr": np.ones((4, 2, 12))}
+    swing["pr"][:, 0] = np.array([0.5, 1.5, 0.5, 1.5])[:, None]
+    q = rivers.soil_runoff(tas, pr, pet, years=(at, swing)).sum(1)
+    assert q[0] > q[1] + 5 and q[1] == pytest.approx(q[2])
 
 
 def test_rivers_end_at_the_coast_but_not_in_the_fens(net):

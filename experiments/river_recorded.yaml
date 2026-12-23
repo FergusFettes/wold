@@ -1,0 +1,17 @@
+# The river map on thirty recorded years, 1981 to 2010, all from the Met Office's grids, with evaporation from sun, damp, wind and warmth
+what changed since river_refit.yaml: "each year's departure in rain, warmth, sun, damp and wind comes from the Met Office's 5 km grid at each square, not from the nearest of 171 kept TerraClimate points; and the soil is run square by square, as the map does it, not on a basin's mean weather. The waits were fitted again, months and seasons together, towns left out. Not a forecast: the build numbers were seen first"
+fit, 168 build gauges: "chalk 1.0, limestone 0.51, sand and sandstone 0.52, the rest 0.36; 122 days. Frozen as rivers.RECORDED"
+build, 195 gauges, rule in use to new with basins left out:
+  winter over summer: "1.264 to 1.208 out; over 1,500 mm 1.160 to 1.152; 800 to 1,500 1.261 to 1.205; chalk 1.45 to 1.62; under 800 mm, towns among them, 1.62 to 2.42, WORSE"
+  each month: "0.224 to 0.121 of the mean flow out; over 1,500 mm 0.215 to 0.096"
+  autumn: "0.48 months late to 0.13 early"
+  yearly flow: "within a tenth at 39 to 56 %; over 1,500 mm 41 to 69 %"
+the waiver: "not needed after all: wet hills are no worse"
+test gauges, bars written before the look:  # one look at the frozen rule beside the rule in use; 198 gauges, read before for older rules. No notes on towns were fetched for them, so towns stay in
+  must hold, or the rule stays off:
+    each month: "no more than 0.15 of the mean flow out, and better than the rule in use"
+    winter over summer: "no worse than the rule in use, over all"
+    wet hills: "over 1,500 mm, winter over summer no more than 0.05 worse than the rule in use"
+    autumn: "within 0.3 months"
+    year: "within a tenth at 48 % or more of rivers, and better than the rule in use"
+  expected: "each month 0.12 to 0.135; winter over summer 1.20 to 1.25; wet hills 1.13 to 1.18; autumn 0.1 to 0.25 early; year within a tenth at 50 to 58 %. Under 800 mm worse than now on winter over summer, 2.0 to 2.6"

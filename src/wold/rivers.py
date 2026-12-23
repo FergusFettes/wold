@@ -19,7 +19,7 @@ import numba as nb
 import numpy as np
 
 from . import habitat
-from .grid import Grid
+from .grid import Grid, block_mean
 
 RES = 50.0
 BRITAIN = (0, 0, 660_000, 1_230_000)
@@ -43,6 +43,10 @@ PARAMS = {
 P = {k: v[0] for k, v in PARAMS.items()}
 # Share of the runoff that waits in the ground before it reaches the river, by what it drains through. Fitted with wait_days.
 WAITS = {"chalk": 1.0, "limestone": 0.86, "sand and sandstone": 0.90, "other": 0.77}
+# The same shares and days, where water leaves the soil by thirty recorded years on evaporation from sun, damp, wind and warmth
+# (experiments/river_recorded.yaml).
+RECORDED = {"chalk": 1.0, "limestone": 0.51, "sand and sandstone": 0.52, "other": 0.36}
+RECORDED_DAYS = 122.0
 # The rule before 2026-12-23: water passed the engine's water table first and then waited again, so the whole year ran a month late.
 TWICE = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
 TWICE_DAYS = 47.0
@@ -306,23 +310,36 @@ def ashore(n: Network, courses) -> Network:
     return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
 
 
-def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off", **rules) -> np.ndarray:
-    """Water that leaves the soil of each cell by month, mm, (cells, 12): the engine's share of the year for each month, times the year's
-    `habitat.runoff`. With the engine's `table` "simple" it has waited there already. `rules` are the engine's own settings."""
+def soil_runoff(tas, pr, pet, years: tuple | None = None, settle: int = 3, table: str = "off", **rules) -> np.ndarray:
+    """Water that leaves the soil of each cell by month, mm, (cells, 12), by the engine under grass: in the average year, or as the mean of
+    `years`, the pair `sources.records.haduk_years` gives. With the engine's `table` "simple" it has waited there already."""
     from .engine import Engine, Places
 
     one = np.ones((len(tas), 1))
     p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"))
     e = Engine(p, ["fine"], [table], ["off"], cover="grass", **rules)
-    out = np.zeros((len(tas), 12))
-    for _ in range(settle + 1):
+    out, at, off = np.zeros((len(tas), 12)), *(years or (None, None))
+    n = 1 if off is None else len(off["tas"])
+    for y in range(-settle, n):
         for m in range(12):
+            t, r, d = tas[:, m], pr[:, m], pet[:, m]
+            if off is not None:
+                t, r, d = t + off["tas"][max(y, 0)][at, m], r * off["pr"][max(y, 0)][at, m], d * off["pet"][max(y, 0)][at, m]
             before = e.books[0, :, 3].copy()
-            e.month(tas[None, :, m], pr[None, :, m], pet[None, :, m])
-            out[:, m] = e.books[0, :, 3] - before
-    year = out.sum(1, keepdims=True)
-    share = np.where(year > 0, out / np.maximum(year, 1e-9), 1 / 12)
-    return share * habitat.runoff(pr, pet)[:, None]
+            e.month(t[None], r[None], d[None])
+            if y >= 0:
+                out[:, m] += (e.books[0, :, 3] - before) / n
+    return out
+
+
+def monthly_runoff(tas, pr, pet, **how) -> np.ndarray:
+    """The months of `soil_runoff`, scaled to the year's `habitat.runoff`, which is nearer the gauges (experiments/two_balances.yaml)."""
+    return to_year(soil_runoff(tas, pr, pet, **how), habitat.runoff(pr, pet))
+
+
+def to_year(months, year) -> np.ndarray:
+    total = months.sum(1, keepdims=True)
+    return np.where(total > 0, months / np.maximum(total, 1e-9), 1 / 12) * year[:, None]
 
 
 def directions(z, courses) -> np.ndarray:
@@ -365,30 +382,44 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
 def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "once", follow: str = "arrows") -> Network:
     """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
     the flow directions in, the slow part: with it, a second run for new weather is quick.
-    `waits` "twice" is the older rule for how long water takes to reach the river. `follow` "terrain" cuts every mapped river equally deep, as before
+    `waits` "recorded" runs the thirty years 1981 to 2010 on evaporation from sun, damp, wind and warmth; "once" one average year on evaporation
+    from warmth; "twice" is the older rule for how long water takes to reach the river. `follow` "terrain" cuts every mapped river equally deep, as before
     2026-12-23, and low rivers may then run against the map's arrows."""
     from .cut import climate_fields, plan_sources
+    from .sources.climate import sunny
     from .sources.ground import bare_chalk, bgs625k, river_courses, river_ways
+    from .sources.records import haduk_years
     from .sources.terrain import os_terrain50
     from .split import stages
 
-    if waits not in ("once", "twice"):
-        raise ValueError(f"waits is once or twice, not {waits!r}")
+    rules = {"recorded": ("off", RECORDED, RECORDED_DAYS), "once": ("off", WAITS, P["wait_days"]), "twice": ("simple", TWICE, TWICE_DAYS)}
+    if waits not in rules:
+        raise ValueError(f"waits is one of {', '.join(rules)}, not {waits!r}")
     if follow not in ("arrows", "terrain"):
         raise ValueError(f"follow is arrows or terrain, not {follow!r}")
-    table, shares, days = ("off", WAITS, P["wait_days"]) if waits == "once" else ("simple", TWICE, TWICE_DAYS)
+    table, shares, days = rules[waits]
     say = stages(log)
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
+    z = os_terrain50(raw, fine).astype("float32")
+    say("terrain")
     clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1])
+    years = None
+    if waits == "recorded":
+        clim["pet"] = sunny(raw, cells, block_mean(np.nan_to_num(z).astype(float), round(1000 / RES)))
     ok = np.isfinite(clim["pr"]).all(-1) & np.isfinite(clim["pet"]).all(-1) & np.isfinite(clim["tas"]).all(-1)
+    if waits == "recorded":
+        row, col = np.nonzero(ok)
+        years = haduk_years(raw, bounds[0] + 1000 * col + 500.0, bounds[3] - 1000 * row - 500.0, clim["dtr"][ok].astype(float))
     runoff = np.full((*cells.shape, 12), habitat.P["runoff_unknown_mm"] / 12)
-    runoff[ok] = monthly_runoff(*(clim[k][ok].astype(float) for k in ("tas", "pr", "pet")), table=table)
+    air = [clim[k][ok].astype(float) for k in ("tas", "pr", "pet")]
+    soil, whole = soil_runoff(*air, table=table, years=years), habitat.runoff(*air[1:])
+    runoff[ok] = to_year(soil, whole)
+    more = whole - soil.sum(1)
+    say(f"the engine's soil loses {np.mean(more):+.0f} mm a year more than the river map's formula, {np.percentile(more, 10):+.0f} to {np.percentile(more, 90):+.0f} in eight squares of ten")
     rock = bgs625k(raw, cells)
     share = np.array(list(shares.values()))[waiting_rock(rock["bedrock_class"], rock["superficial_class"])][..., None]
     runoff = (1 - share) * runoff + share * wait(runoff, days)
     say("runoff by month")
-    z = os_terrain50(raw, fine).astype("float32")
-    say("terrain")
     courses = river_courses(raw, fine)
     if kept is None or not kept.exists():
         d8 = directions(z, river_ways(raw, fine, z) if follow == "arrows" else courses)

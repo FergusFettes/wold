@@ -10,6 +10,7 @@ from functools import lru_cache
 import h5py
 import numpy as np
 import requests
+from scipy.spatial import cKDTree
 
 from . import AGENT, Raw
 
@@ -17,6 +18,7 @@ TERRACLIMATE = "http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_ter
 VARIABLES = ("tmax", "tmin", "ppt", "srad", "pet")
 FIRST_YEAR = 1950
 GRID_REACH_M = 15_000  # three cells of the 5 km grid
+ISLAND_REACH_M = 75_000  # St Kilda and Lundy are not on the 5 km grid, and take the good and bad years of the nearest coast
 REACH = 3  # nodes to look outward for land when the nearest is sea
 
 
@@ -92,3 +94,31 @@ def haduk_rain(raw: Raw, x: float, y: float, first: int = FIRST_YEAR, last: int 
                     raise ValueError(f"no land of the Met Office's grid within {GRID_REACH_M / 1000:.0f} km of {x:.0f}, {y:.0f}")
             out.append(v[(slice(None), *at)].astype(float))
     return {"years": np.arange(first, last + 1), "pr": np.stack(out)}
+
+
+def haduk_years(raw: Raw, x: np.ndarray, y: np.ndarray, dtr: np.ndarray, first: int = 1981, last: int = 2010) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """How each year differs from the average of all of them on the Met Office's 5 km grid. Each point's place on that grid, its nearest land; and 'tas', degC over
+    the average, and 'pr' and 'pet' as shares of it, (years, places, 12). `pet` is `climate.penman_monteith` at sea level under `dtr`, the average
+    daily range at the points, K."""
+    from pyproj import Transformer
+
+    from .climate import DAYS, penman_monteith
+
+    v = {}
+    for name in ("tas", "rainfall", "sun", "pv", "sfcWind"):
+        for year in range(first, last + 1):
+            with h5py.File(raw.get("hadukgrid_monthly", f"ceda/haduk-5km/{name}/{name}_hadukgrid_uk_5km_mon_{year}01-{year}12.nc")) as f:
+                e, n, a = f["projection_x_coordinate"][:], f["projection_y_coordinate"][:], f[name][:].astype(float)
+            v.setdefault(name, []).append(np.where(np.abs(a) < 1e10, a, np.nan))
+    v = {k: np.stack(a) for k, a in v.items()}  # (years, 12, north, east)
+    land = np.argwhere(np.all([np.isfinite(a).all((0, 1)) for a in v.values()], 0))
+    far, at = cKDTree(np.c_[e[land[:, 1]], n[land[:, 0]]]).query(np.c_[x, y])
+    if far.max() > ISLAND_REACH_M:
+        raise ValueError(f"no land of the Met Office's grid within {ISLAND_REACH_M / 1000:.0f} km of {(far > ISLAND_REACH_M).sum()} points")
+    used, first_of, at = np.unique(at, return_index=True, return_inverse=True)
+    row, col = land[used].T
+    v = {k: np.moveaxis(a[:, :, row, col], 1, 2) for k, a in v.items()}
+    lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(e[col], n[row])[1]
+    pet = penman_monteith(v["tas"], dtr[first_of], v["sun"] / DAYS, v["pv"] / 10, v["sfcWind"], lat, np.zeros(len(used)))
+    share = lambda a: a / np.maximum(a.mean(0), 1e-9)  # noqa: E731
+    return at, {"tas": v["tas"] - v["tas"].mean(0), "pr": share(v["rainfall"]), "pet": share(pet)}

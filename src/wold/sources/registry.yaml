@@ -893,6 +893,366 @@ sources:
     - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202501-202512.nc
       url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202501-202512.nc
       sha256: 1837a294e360a5ca59456e66f0fb845fbe163c1059b1fc7761fb40f3bc292a3e
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198101-198112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198101-198112.nc
+      sha256: 56f4d95b657171ffac3421e24180bc14050ded09cee545ee8f9db614e101f955
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198201-198212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198201-198212.nc
+      sha256: 6d41832764b5f277742723c9716c5b0af6b852a7504749b6429bb19618cdc7f9
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198301-198312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198301-198312.nc
+      sha256: 8e5343e60788fb6ae7ef27aadc44b5b2e8e57bf5167f3e22357ad9939560bbd4
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198401-198412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198401-198412.nc
+      sha256: 9af90dc3453ec0db91a71d86b05d184d581d1fbf6ead1c902daffe41364bcae1
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198501-198512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198501-198512.nc
+      sha256: b113b7f1fae1aee79eff985eae15321018e32e0d24c483bc4e333f26d202ee8c
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198601-198612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198601-198612.nc
+      sha256: 834f6993fb73d6d7a6b48af2e9b2880bac08e1a1846821df79ac52b12fd0b6c1
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198701-198712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198701-198712.nc
+      sha256: 903fb4be02b0fc9af6ebce03472e60a60634619accf9cc195c30e1cb512a09e0
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198801-198812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198801-198812.nc
+      sha256: 3f8c588f01cd3b1c4418f21c1c5a9cdfd67dabe5210cb42f0a4ded147d10fe68
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_198901-198912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_198901-198912.nc
+      sha256: 469bad44ef9138e487afa902b378a098477bbd7bb6b5d867156aa0bdb7af7811
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199001-199012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199001-199012.nc
+      sha256: 72fc4ebc8a5b5e42a83516c2e1b99b401a47e6f4719571b18f14d53016b41b60
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199101-199112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199101-199112.nc
+      sha256: 97fc770cd69d2c0e88ab6d018a7e08f9b034b1d836c3addd7b1b7a589aa6dc0d
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199201-199212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199201-199212.nc
+      sha256: cdf2632271ff59ae59d233314cd343b136352e11f599cacd7f2fa7e4b9781eb9
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199301-199312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199301-199312.nc
+      sha256: a8e148cfa91b1abbc76d633f621a9ce5483904ead4bfaea0eea31f12ee588403
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199401-199412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199401-199412.nc
+      sha256: 88d12995312c2eccde34ea535709bdc9c54cbe47f34678ae7740edcb639e0faa
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199501-199512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199501-199512.nc
+      sha256: aae67ac1f5bde9adcc6f48799f0f233791960d12cd0277b869a59475c8da2e87
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199601-199612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199601-199612.nc
+      sha256: b4385d2936bde8f29ea0a4cd097e56fcbdebcc2db6a33c5353bcacbff3345dbd
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199701-199712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199701-199712.nc
+      sha256: 8c6e0149d196077cc9f9961422419c0a49d16be7a42725fac2c12b9a38d74c53
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199801-199812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199801-199812.nc
+      sha256: f40fd621bdb7fb6856e31e867407a14187dbcf596c42760b588b5eddddc92585
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_199901-199912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_199901-199912.nc
+      sha256: e23230e1c85c3ca6b7fcc5fd68d701d74dbe1250a44e414e63cb8a0e2cb4f6e2
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200001-200012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200001-200012.nc
+      sha256: 4731bac9205260cac32d0f0d6382db7353d017532c8985c9a22851c81667ce78
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200101-200112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200101-200112.nc
+      sha256: 0330d8ab191aa4d08a0527bf56e92238da40eb2d449ad0aad97292dc6cf4fd1a
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200201-200212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200201-200212.nc
+      sha256: 5076bdf90c73049ea275327bd773d382f791aacae2bad9020e06ef90fae10932
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200301-200312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200301-200312.nc
+      sha256: 592813b2c657932f094ce2f512720f3b7f3350636b6ea177686e7784b6d55b27
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200401-200412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200401-200412.nc
+      sha256: 385208a6ce71ffcbbf28a05edd2231f7e2d8f0ce293039eb5434574192541cc2
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200501-200512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200501-200512.nc
+      sha256: fd1c773f6652ec50e5499a5acb6888d8b3b081fb5511c56ad47e4105057334cb
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200601-200612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200601-200612.nc
+      sha256: 896eab52358987e67e63a526245de1c600dc96debaed67ba946696751bb0f06f
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200701-200712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200701-200712.nc
+      sha256: 12d8b8b01100627d5c682de2481dab139aeb688b2685ae98d77a5d195ddc96ff
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200801-200812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200801-200812.nc
+      sha256: 1a340ae9978469567f07fe5a0de6c37b4dd017d189f25a2b0d4c06230fe98259
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_200901-200912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_200901-200912.nc
+      sha256: 5ac7aef836b307bfd1031919ee90f8a71a0b317b39a446b9a2e47b4bccad6d4d
+    - path: ceda/haduk-5km/tas/tas_hadukgrid_uk_5km_mon_201001-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/tas/mon/v20260512/tas_hadukgrid_uk_5km_mon_201001-201012.nc
+      sha256: 881d04c36716715ef09b9c655a17ffc66305d5a51d964931cccc3e15743c2bd5
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198101-198112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198101-198112.nc
+      sha256: 5233f9d1eb6bd773b302aba0d36606ccf356fbf11b773657ac4986c015800e99
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198201-198212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198201-198212.nc
+      sha256: d71750f193bb5aaf5e58ea2a744b5c2f957d7c039773bdfe6ca0de834a4e88df
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198301-198312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198301-198312.nc
+      sha256: a4d696b8da03fab3d98db6a23fd27fd29c41b290ad8902723954af4105ab612c
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198401-198412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198401-198412.nc
+      sha256: 410177f97704060d1128138435f2e3b3056127882a8ce84ded7731f35d7d450a
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198501-198512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198501-198512.nc
+      sha256: 37c3b0206a507c03860acbad804ca5af07dca9a5aaa7b726716793e83aba308d
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198601-198612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198601-198612.nc
+      sha256: f478faf1385aa2c80c16fa9efa2ab83e0fa93faaf8dd8b370ee0a5a11e882578
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198701-198712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198701-198712.nc
+      sha256: 64ce1581eb32cbd487b850e6c04c47cc8d978a9fc6d52ccf5fd53a0d38e0725c
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198801-198812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198801-198812.nc
+      sha256: d166942fd52cdb60cf075fcf868769a2a40a92ad9932cadfa47f5c529d40f4e7
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_198901-198912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_198901-198912.nc
+      sha256: 081d202da87b7992c7a10fa3ddf6f33d943c0f17b1a752979d2fc2d8dafc6947
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199001-199012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199001-199012.nc
+      sha256: 3a91f8a772f298d52d107da6cc8ee7b2866988e8573f7a0f160d315144590e4d
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199101-199112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199101-199112.nc
+      sha256: 04951104da7ddc2f4ed413e2ca432f3ae30869f044da34dc135c00106c443139
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199201-199212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199201-199212.nc
+      sha256: f236e8ca7729212fb9e522bad108eeeeccaae279125deece16e5feacc1c60552
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199301-199312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199301-199312.nc
+      sha256: e3f4f49cd37b566abb382f898d3316947af0d5c70c5f68504978ad47a2c97119
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199401-199412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199401-199412.nc
+      sha256: b68447d75af66e8fb8180fe5fb7534900785948ee5ffad82a7acda4d643ac9ee
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199501-199512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199501-199512.nc
+      sha256: d6eacf2d594a8ef273486b949b4423be3b54060c249dd0ad184bf12ae112f57c
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199601-199612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199601-199612.nc
+      sha256: da732ad9b7fd72621b5ec0132a05a034fb042e5aa7956245a277602fb77c4bcc
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199701-199712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199701-199712.nc
+      sha256: 3122c3d4ea51fca090f3f388894a3bd63a136049d36bf9d6e4637e3f2bf3e323
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199801-199812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199801-199812.nc
+      sha256: dd5b6f818d5d23154ce7749f0204637731bec5cde4a5cacaf9093b33959bc1fa
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_199901-199912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_199901-199912.nc
+      sha256: 432d7fe048c48b4377e589a7afee2fbdadc86e9e83b2aaffb9da47e29e2d6949
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200001-200012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200001-200012.nc
+      sha256: 8c944f147731f56ee54bf10bf3921fde5025adade8f2de7593b72a267ed1ccd8
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200101-200112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200101-200112.nc
+      sha256: 428edb8877998df078126a9b8f53331e07e145694a84487baa190ce61315a611
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200201-200212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200201-200212.nc
+      sha256: 74e7ef729a0ff61dc26edd9034a3eda9ef558a0705acc77f0b01c79717f67ed5
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200301-200312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200301-200312.nc
+      sha256: 44dc0fdcd436fa01259d1372769275f20c4e9b778ed98595c788f620418417a3
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200401-200412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200401-200412.nc
+      sha256: 10d5a098f9e57c1aec41ef784fc1bde1f6bf329ae0b146992508cf6188b45079
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200501-200512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200501-200512.nc
+      sha256: cb266fa95d8b08196955eea09af96b626ccf61837d23619b0b7e84bda3d8424d
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200601-200612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200601-200612.nc
+      sha256: c4ca451d506bdd0388c1ffc8f0909122341e9825af7285eaf392a033ef50dceb
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200701-200712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200701-200712.nc
+      sha256: 00ba0b0db8e9e452540ed92118917aaf079f55aca6ae0d02d36eb637fac81317
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200801-200812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200801-200812.nc
+      sha256: 76a86f101f95329f8e0c9760c5cfb9805c888cfc7cf60b8eeb227a924ae63269
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_200901-200912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_200901-200912.nc
+      sha256: 2ab56fd6b9d3b2dce9ce91e695298af6f8fa48ef008e053fcbff3a3054e93b6d
+    - path: ceda/haduk-5km/sun/sun_hadukgrid_uk_5km_mon_201001-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sun/mon/v20260512/sun_hadukgrid_uk_5km_mon_201001-201012.nc
+      sha256: 5b10b5034436727e62ac1054b22c17e0d46aab1658035706abac18f94ac7aa20
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198101-198112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198101-198112.nc
+      sha256: 1d56c55dbbdd8544bd153bf216d2acaadf4d39b9891c248f82df690ec58b0d88
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198201-198212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198201-198212.nc
+      sha256: 3e5f4859c29141f224bc337428a3838ec059bef3202bb14bc826318404209be5
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198301-198312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198301-198312.nc
+      sha256: 29ecf41b17e3b5cd78d4a2b824a92ecc2732649c2cf39ad049e762508646ff2b
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198401-198412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198401-198412.nc
+      sha256: b7a2647366cf04596e33ac523d22ed8ea095312e2e7aa62ac097a4d04c6226d8
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198501-198512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198501-198512.nc
+      sha256: 02e043048ae88058abd5787e6efaa71c053c360350083a2babf120859e416dec
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198601-198612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198601-198612.nc
+      sha256: 8f8ec62ea51a30d8f6e6668324e59b4dfffc8c3a733a62e90c9b5956ec09efc3
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198701-198712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198701-198712.nc
+      sha256: 99f70d5564409c5b2320ed1ea26173cd152e2b4ceff952261a7fb671742ba7de
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198801-198812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198801-198812.nc
+      sha256: d71ac9739e0a4a5d927aefbf95e060d9ffbf6102eb1128eec14f245ddf49f039
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_198901-198912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_198901-198912.nc
+      sha256: 96b1ab399843b9e6193308de07dc51edbd50b57310a023c3b649faad08a17664
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199001-199012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199001-199012.nc
+      sha256: 804c70fef7c32b0ebb629c2ec4a64a378cc7b410463bc322e066270858b265cb
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199101-199112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199101-199112.nc
+      sha256: 42aeefff1131fe012daf5e49f00312ec0cd97d8c1d376132aa0eac071be57e34
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199201-199212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199201-199212.nc
+      sha256: 4251c2592d70a0fdcb6958ccb6a9270a4edf170080f607254d4734c4a98bea99
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199301-199312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199301-199312.nc
+      sha256: c9137a3915843fde7d8cbbdc62cab69ee8ea57ed73a54f1e60d75ace873a2fde
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199401-199412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199401-199412.nc
+      sha256: fc2368af9203509bb7c617e2fc9d666582405edd3b4499a059fe35da9f78b25d
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199501-199512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199501-199512.nc
+      sha256: 845b4fe0372fbb01c88807d00c5bbe4d342dd92d1f30c169b301abdb75f31dc5
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199601-199612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199601-199612.nc
+      sha256: aadfa65de2c2ea529e85b1d224eab936397698831eaefb8aa22b135c63c1afa4
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199701-199712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199701-199712.nc
+      sha256: e255e21218b46893059ddb281063aa091860e9f39e73fe9e1d313a570a1c847d
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199801-199812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199801-199812.nc
+      sha256: 9559aca8e9ad9407f9b635e413d80cea8bdcc0cbb1f79ba91f6d78c4ac154251
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_199901-199912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_199901-199912.nc
+      sha256: fbe56256f9df394241626fd09e1692623e0f8bfa467ec95a9e06081a67634937
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200001-200012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200001-200012.nc
+      sha256: 1a1ee19e40b5f0cf36ce6218719f9db078f347b977c29fd7dc0be81d139b5aa9
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200101-200112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200101-200112.nc
+      sha256: a30cf4464d2f1f50c7e443af501be4ff8e66f9ce86051122e8b0bf3e4a5d17ad
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200201-200212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200201-200212.nc
+      sha256: 0e090d81300be4e47d602cb983cb38233b6194dd9690247fcdb41ddb0c72a038
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200301-200312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200301-200312.nc
+      sha256: a1bca07cbf982aa43598a776dd86807e2b4a95dffaadef9819107444cae6b5f7
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200401-200412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200401-200412.nc
+      sha256: 1851867cb64ce8ee448099e5bd497ec107245031fd1b69ce9f50eb671590a81c
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200501-200512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200501-200512.nc
+      sha256: c3b425acce88e2e1f56e5c24a8bde9568c2ec54f65e2dd93f2eb04b108635d2d
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200601-200612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200601-200612.nc
+      sha256: bc934b31605fa40cb8adea4bb2553e97b05aa1ae2b7005a721e1e8c68ee6117a
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200701-200712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200701-200712.nc
+      sha256: a1997a307ea6507d39f9b64400a9d02459c562aed251cdac6716b261fa3b5c3e
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200801-200812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200801-200812.nc
+      sha256: a8a1db44c006611b4cd4ac008cd36ad8c1e01b04cf01f5fda3c40fe51b51d8bd
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_200901-200912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_200901-200912.nc
+      sha256: 7d601403cb02a9a328afa889dcb39743187c427c6d2343328c0e83d2de59ff4f
+    - path: ceda/haduk-5km/pv/pv_hadukgrid_uk_5km_mon_201001-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/pv/mon/v20260512/pv_hadukgrid_uk_5km_mon_201001-201012.nc
+      sha256: 7c846d55f602f4735775b973f4bba0735fe002fea66ae320837d4e2f3922bd04
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198101-198112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198101-198112.nc
+      sha256: ec3981753af9648c287ec2fb87bd321198db158f9c5453c1af8aaea0dc11a931
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198201-198212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198201-198212.nc
+      sha256: 9c0258a02c28e917be20f601e97466c9b46be0732e9a529a079865a8b25db77a
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198301-198312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198301-198312.nc
+      sha256: 9d3f642946d1c889d09dad6970b975c7d1aa90ba107522bc4e5e4c6c049df894
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198401-198412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198401-198412.nc
+      sha256: 5d2ca1f0be9ab122cf81e16053cf5be77cc479c432592242eedd0e2f00f7be77
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198501-198512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198501-198512.nc
+      sha256: 2cb2fd8e25012a38f7c6ba38dc7de159d695acc242ce0f5edca861a158d1b328
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198601-198612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198601-198612.nc
+      sha256: 2414f7bbafd6e9880d13793cf8bffbf054935221be6d81e26062d3d9d7c267ce
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198701-198712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198701-198712.nc
+      sha256: 7fb279cfec54d4037116951c4278e196235de3ca10b0a386a4cc67a8f653b5aa
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198801-198812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198801-198812.nc
+      sha256: 6ff799381daaa9a6c8e247e9ebff3e077f3efb19c877d4e035d0023114f4f2b1
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_198901-198912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_198901-198912.nc
+      sha256: 4ab315c683cad26a9172da0f6eb431a8224b9d97a5fb81847875dfc0df2377c5
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199001-199012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199001-199012.nc
+      sha256: bb60ddad2e456697a6c1668d8ff0d8fc25bd4c552f05551746f573b552287ded
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199101-199112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199101-199112.nc
+      sha256: 5571a479b1ebfcc1aac5671798fe40c08e216caf9dde312a50edaf78a1b06ee9
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199201-199212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199201-199212.nc
+      sha256: 298f44087fe318615aac8edb8e6adc9eba7c05da63fe95abc520d45351e08bd6
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199301-199312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199301-199312.nc
+      sha256: b4ea2b06dd46fcc8b1291c0442f9370dccd70ea0581c35b58d3097d32afde1f4
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199401-199412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199401-199412.nc
+      sha256: ab218c082b384b96d2846d7e2c861d5003b7c5a3ec334310a36cd8564246b97f
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199501-199512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199501-199512.nc
+      sha256: 2cc6bcc5f6d9955dce39d1b89bfe96e5cb400ccafeb82fa6612572aaddb5b367
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199601-199612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199601-199612.nc
+      sha256: 6a5c05ed4514243258dc91716ac169e304f2de3d6a352c40e02957fd9708b2e9
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199701-199712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199701-199712.nc
+      sha256: 89cb3062463c09835baf92e5138c413605246c75cfaa00a0d2ae3467f2088aae
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199801-199812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199801-199812.nc
+      sha256: 398781ad6d6153088417f4f70017843afc3721f78c306b50ad0afc4abb92a85a
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_199901-199912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_199901-199912.nc
+      sha256: 1f9537729e3b82479321bea17a5a5a078b4b5e8fb5411abb3474804c59569600
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200001-200012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200001-200012.nc
+      sha256: 416c255baa2cdf35416f5bf9bce2d037352ddf02bad9546b903648e5e021359c
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200101-200112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200101-200112.nc
+      sha256: 51e250e98dfa2bef6df169dcd849867e9b59172d52a5481e5d7844c34136422a
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200201-200212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200201-200212.nc
+      sha256: 6f437dc71ebc683ab80fbe24ac9812e87bab3ce870db4f261f4586c659e5f4ef
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200301-200312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200301-200312.nc
+      sha256: 7b5a1d52c3b29298f2905e230565cf120b52f47b1b02b5c6643da023390f303f
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200401-200412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200401-200412.nc
+      sha256: 9e7aef83db32a2ec0ba4a0b779660ed70dff7ee3142a289d98a9449fc7515840
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200501-200512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200501-200512.nc
+      sha256: 66f43e336d8d30d8fa361580ba7a586954724e098f2d35c5ab8c8dd34de8b01a
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200601-200612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200601-200612.nc
+      sha256: 8443a87c34f0b6e64ed82a85a79c6f321aaf4021b1a7b7dc4adf74b4cdde5eea
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200701-200712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200701-200712.nc
+      sha256: 49f4778ebf5e55159ddcaf6cea9554380c74c8b12ee97e96ef37e52ed10699ad
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200801-200812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200801-200812.nc
+      sha256: 56af9f8e81830ff039e555f2fe23be48fb961b15bea769b0e8136a5555eed397
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_200901-200912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_200901-200912.nc
+      sha256: 08d9c9883bf70eae922cea20ca2c1e9804c96280972035384efba2441a5a8032
+    - path: ceda/haduk-5km/sfcWind/sfcWind_hadukgrid_uk_5km_mon_201001-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/sfcWind/mon/v20260512/sfcWind_hadukgrid_uk_5km_mon_201001-201012.nc
+      sha256: 5d98e31300692427e840716ed1701ae561f1fa74e60a5b80be36c616e8ffe656
   terraclimate:
     title: 'TerraClimate v1.1: monthly climate, about 4 km, 1950 to last year'
     version: v1.1, aggregated files issued 2026-11-14
