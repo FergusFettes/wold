@@ -423,6 +423,20 @@ $$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln
 - Any link between a year's storm and its rain.
 - The size of a storm (`GAP 22`). One draw suits a map some tens of kilometres across, not all of Britain.
 
+### 7.10 Peat that grows (runs through time, in `experiments/`)
+
+**The ground can change during a run.** Area, soil depth, height, texture, distance to a channel and what is bog are the engine's state (`Engine.ground`). `reshape` changes them between steps. Each habitat keeps its water; what the new ground cannot hold runs off and is booked.
+
+**Growth.** Bog plants make 60.06 T^1.134 g/m² a year, T the mean temperature in °C, a fit at Moor House (Swinnen et al. 2019). Litter rots slower the more of it has rotted, dm/dt = −k m²/m₀, with k = 0.22 a year (Frolking et al. 2010). What reaches water z below the surface is P exp(−k d z / P), with P the year's litter and d = 50 kg/m³ its density. Under water peat rots at 10⁻⁴ a year (Clymo 1984). Dry peat rots at 2.15 % a year at 10 °C. Both rates move with temperature as in Swinnen et al. Peat weighs 128 kg/m³.
+
+**Start.** A square begins as 0.5 m of mineral soil, its texture that of the rock or drift, and with no peat. Where the ground can carry away less than rain leaves over from evaporation, the soil has a floor at its foot and water stands on it. A square is bog from 0.1 m of peat. Bogs drain down their slope as well as to the stream.
+
+**The slow clock.** Water runs month by month for three years in every ten, and the peat then moves ten years at once. The litter of the three years is averaged, not their water. Litter falls off so fast with depth that wet years bring most of it, and an average water depth loses a tenth of the peat. Done this way ten years at once is within 0.6 % of every year for the middle square and 3 % for the worst (`experiments/bog_growth.yaml`).
+
+**Climate.** Each month's change since then comes from a climate model's snapshots every thousand years (Beyer et al. 2020), with straight lines between, laid on today's averages by way of the measured step from 1901–1930 to 1981–2010. Wet and dry months are drawn on top.
+
+**What it shows.** On hills with mapped peat it grows 1.5 m where probes find 0.68 m. Its bogs begin 5,400 years before the dated bases of the same squares. It finds 87 % of mapped peat and is right 40 % of the time; the same number of the rainiest squares gives 80 and 37 %. It starts no bog on low ground, where peat is 1.6 m deep, since water that stands up from rivers and the sea is not in it. Trees standing until a bog begins change neither start nor depth (`experiments/bog_history.yaml`).
+
 ## 8. Verification
 
 The test suite checks these, on made-up data:
@@ -556,13 +570,13 @@ Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a y
 ## 11. Limits
 
 - **More than half the rules, numbers and lookup tables are assumed.** Section 7 counts them. Some sit inside functions (`GAP 17`).
-- **Ground is static.** Rivers do not move, peat does not grow, soil does not form. Terrain is today's, whatever the period of the climate.
+- **Ground is static in runs with weald.** Rivers do not move, peat does not grow (section 7.10 grows it by itself, too early and too deep), soil does not form. Terrain is today's, whatever the period of the climate.
 - **One height and one soil depth stand for each habitat in a square kilometre.** For height this matters in 4 habitats of 34 (section 7.3). For soil depth it is untested.
 - **Places were chosen, not sampled.** Twelve cells cannot speak for Britain.
 - **No animals and no people**, by design.
 
 ## References
 
-*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D. Petit and Pauquet 1997. Spencer 2016, sections 5.1 and 5.5. House et al. 2016, Boxford groundwater levels, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6. Stutter et al. 2026, riparian water tables, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2.
+*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D. Petit and Pauquet 1997. Spencer 2016, sections 5.1 and 5.5. House et al. 2016, Boxford groundwater levels, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6. Stutter et al. 2026, riparian water tables, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2. Frolking et al. 2010, Earth System Dynamics 1. Swinnen et al. 2019, Biogeosciences 16.
 
-*Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).
+*Cited through other works:* Beyer, Krapp and Manica 2020. Brutsaert 2008. Clymo 1984. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).
