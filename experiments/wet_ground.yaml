@@ -29,3 +29,12 @@ result, build:  # wet_ground.py on 670 squares of 10 km, wold 48d1950 and after.
   rush pasture off peat: "8 %, lowest ground 16 %"
   grazing marsh off peat: "3 %, lowest ground 24 %; 97 % of it lies on bank, floodplain or valley floor"
   against the forecast: "all three right in kind. All low ground catches 65 % of fen off peat"
+rules built and off, build:  # wet_rules.py. Fen off peat caught, then by the lowest ground of the same area
+  today: "3.0 % of land wet; 10 and 16 %"
+  held floodplain: "7.3 %; 26 and 36 %. Reedbed 34 and 60, lowland fen 31 and 40"
+  hill peat: "4.7 %; 24 and 24 %. Upland flush 45 and 18"
+  held floodplain and hill peat: "8.9 %; 40 and 40 %"
+  with the fen rule and the sea floor too: "9.9 %; 40 and 44 %. Neither adds fen off peat: one acts on peat, the other reaches no higher than the sea"
+  so: "hill peat finds upland flushes the shape of the ground does not. The held floodplain gains only by calling more land wet, and picks it worse than height over the stream does"
+  still missed: "60 % of fen off peat. It lies in pieces of about 3 ha to a square, half of it lowland fen in the middle at 43 m and off the floodplain: springs and seepage, which wold does not have"
+state: "no rule meets the mark. The test half is not fetched"
