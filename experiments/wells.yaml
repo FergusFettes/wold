@@ -18,3 +18,9 @@ expected:
   - on chalk and limestone the measured swing is metres and wold's is decimetres: wold drains rock with soil's yield and with one 45-day memory
   - on gravel by rivers the swing is within a factor of 1.5 at about half the wells
   - at shallow wells the middle error is about 1 m, most of it from placing the well over its stream
+result:  # checks/c2_4_water_table.py; 410 build wells, 416 test
+  shallow wells: middle error 1.48 m on build, 2.29 m on test. The simplest rule, one depth for all, 0.71 and 0.83. On build wold is 1.2 m too deep
+  deeper wells: swing within a factor of 1.5 at 21 and 17 %, simplest rule 22 %. Middle swing 1.5 and 1.9 m, wold 0.57 m
+  build, by rock: chalk swings 1.9 m against 0.8, limestone 2.9 against 0.8, mudstone 2.6 against 1.0, sandstone 0.8 against 0.5, young sands 0.7 against 0.3
+  against what was expected: fails on both, as foretold. The gap is about threefold rather than tenfold, and it is on every rock
+  what follows: yield and memory must come from the rock, not the topsoil. Fit on the build wells, together with the 47 days the rivers ask for
