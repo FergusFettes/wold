@@ -39,3 +39,10 @@ rain on cold days, result:  # day_rain.py; 19 build stations, 301 to 520 m
 third rule, before it is run:
   days: "the second rule, with each day's rain laid by that table, read between its steps, and the month's total kept. Nothing fitted to days with snow lying"
   expected: "1.0 to 1.2 under 200 m, 1.1 to 1.3 from 200 to 400 m, 1.7 to 2.0 over 400 m. So low ground may pass and high ground fails, as nothing blows snow away"
+third rule, result, build:
+  days, middle ratio to the grid: "0.90 under 200 m, 1.19 from 200 to 400 m, 1.91 over 400 m, from 1.40, 1.50 and 2.20. PASS, PASS, FAIL, so 5.7 is not met"
+  tenths: "0.65 to 1.23, 0.82 to 1.63, 1.37 to 2.37"
+  from place to place and winter to winter: "0.94 and 0.86"
+  by a month's mean: "at 3 degC 5.3 days against 3.9, at 0 degC 21.9 against 13.5, at -3 29.2 against 26.6. Too many in cold months, which only hills have"
+  over 400 m: "the grid counts a day when snow covers more than half the ground at 9 o'clock. Wind strips hills, and the rule knows no wind. The grid itself is drawn from few high stations. Which of the two is not known"
+  verdict: "not in the engine yet. Test squares not read"

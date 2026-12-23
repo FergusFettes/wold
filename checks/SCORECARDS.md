@@ -123,7 +123,7 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 | 5.4 | Strongest gust, lowland | P C | station yearly gusts | *1-in-10 and 1-in-50 within 10 %* | PART, on a branch | now |
 | 5.5 | Strongest gust, hills | P C | German hills; MIDAS | *typical error under 12 %, mean within 5 %* | PART: a new rule using each hill's shape passes on 14 German hills held back (average error 0, typical 11 %). On the 4 British build hills with whole winters it FAILS: error 0.166, 11 % too calm, 14 % at Lowther Hill (`experiments/british_hills.yaml`). Too few to choose a rule by; the test hills are unopened | next |
 | 5.6 | Size and track of storms | P | storm catalogue | *area hit within a third* | NONE | later |
-| 5.7 | Snow: depth and days lying | P A C | station records (?) | *days within a quarter* | FAIL on build, 22 squares of 100 km, days only: 0.25 of the grid's days under 200 m, 0.50 to 400 m, 1.46 above. The rule sees a month's mean and not its cold spells. With drawn days (tried, not in the engine) 1.40, 1.50 and 2.20: the pattern better, the days too many | next |
+| 5.7 | Snow: depth and days lying | P A C | station records (?) | *days within a quarter* | FAIL on build, 22 squares of 100 km, days only: 0.25 of the grid's days under 200 m, 0.50 to 400 m, 1.46 above. The rule sees a month's mean and not its cold spells. With drawn days, and less rain on the cold ones as MIDAS measures (tried, not in the engine), 0.90, 1.19 and 1.91: good to 400 m, too many above | next |
 | 5.8 | Shelter in valleys, and frost hollows | P A | German valley stations; frost (?) | *as 5.5* | valleys 1 to 15 % too windy; frost NONE | next |
 
 ## Card 6. Moving through it
