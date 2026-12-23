@@ -488,3 +488,20 @@ def test_the_streams_of_a_square_are_read_off_the_national_lines(tmp_path, monke
     assert fine.near.mean() == pytest.approx(s.near[1], rel=1e-3)
     again = cut(1000, [0, 0, 1], [0, 3, 3])
     np.testing.assert_array_equal(again.near, s.near)
+
+
+def test_ground_by_the_sea_drains_no_lower_than_the_sea():
+    one, dry = np.ones((3, 1)), {"tas": np.full((2, 3, 12), 18.0), "pr": np.zeros((2, 3, 12)), "pet": np.full((2, 3, 12), 90.0), "flow": np.zeros((2, 3, 12))}
+    p = Places(["shore", "inland", "sunk"], ["floodplain"], one, 1.5 * one, 2 * one, 0 * one, np.full((3, 1), "silt_loam"),
+               near=np.zeros(3), sea=np.array([-0.7, np.nan, 5.0]))
+    deep = {}
+    for floor in (False, True):
+        e = Engine(p, ["simple", "simple"], ["limited", "off"], ["grass", "grass"], sea_floor=floor)
+        for _ in range(6):
+            o = e.year(dry)
+        deep[floor] = o["water_depth"][0, :, 0, -1]
+        np.testing.assert_allclose(e.residual(), 0, atol=1e-6)
+    assert (deep[False] > 2.75).all()
+    assert deep[True][0] == pytest.approx(2.7, abs=0.02)  # 2 m over the stream, which stands 0.7 m over the sea
+    assert deep[True][1] == deep[False][1]
+    assert deep[True][2] == pytest.approx(0, abs=0.02)  # under the sea: full to the top, and no higher
