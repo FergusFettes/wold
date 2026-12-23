@@ -1,0 +1,28 @@
+# A water table by rock. Written before any fit. Build wells only (wells.yaml); the test wells are scored once, by checks/c2_4
+fault: every rock drains with its topsoil's yield and one memory of 45 days, and the table swings a third of what wells show
+rule to try:
+  two: numbers for each kind of rock
+  # memory, days: how fast the store above the stream runs down. From the timing of the wells' months alone, which yield does not touch
+  # yield, share of the rock that drains: from the size of the swing, once the memory is set
+how:
+  store: wold's own monthly recharge at each well's cell feeds one store, S' = R - S / memory; level = S / yield
+  # memory is the one whose months follow the well's best: middle correlation over the wells of that rock, on a grid of 10 to 1000 days
+  # yield then makes the middle of modelled over measured swing 1
+kinds: chalk, limestone, sandstone, mudstone and other clay rocks, young sands, hard rock. A kind with under 15 build wells takes all wells' numbers
+cover: thick clayey drift slows recharge; not covered
+compare: wights' 47 days, fitted to rivers, and published yields, chalk about 0.01, limestone 0.01 to 0.05, sandstone 0.1 to 0.15 (from memory, to be looked up before any is quoted)
+expected:
+  memory: chalk 100 to 250 days, limestone 30 to 80, sandstone over 300, clays under 60
+  yield: chalk 0.01 to 0.03, limestone 0.02 to 0.04, sandstone 0.05 to 0.15, clays 0.02 to 0.05
+  swing within a factor of 1.5: about 40 % of deeper wells against 21 % now. Still short of 2 in 3, since wells near a stream swing less than wells on a hill
+  middle correlation of months: from about 0.4 now to 0.6
+not mended by this: how deep the table lies at a shallow well
+
+asked for by the orchestrator, before any fit:
+  start: published storage for each rock, looked up first
+  well's own height: datum less the water level of the nearest channel pixel of wights' network (50 m, 1 km2 drained or more), in place of its square's mean
+  likely pumped: by the record's shape alone, never by how wold does. Left out where the average year is highest in July to November, or the drift over the record is over twice the yearly swing. Scores are given with and without them
+  expected of these: a tenth of the wells go; shallow wells' middle error falls from 1.5 to about 1 m
+rivers:
+  what: the same store under wights' build gauges
+  expected: winter over summer flow, the middle river from 1.7 out to about 1.35, no better than wights' 1.28 fitted to those rivers alone
