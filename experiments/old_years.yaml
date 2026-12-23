@@ -11,14 +11,15 @@ compared: each station's departures, months before 1950, against those laid over
 simplest rule: the national departure itself, everywhere the same
 pass: rain and warmth of summer halves and winters follow the station better than the simplest rule, and their spread is within a fifth of it, at two stations in three
 expected:
-  - warmth, correlation 0.9 in England, 0.75 in the Northern Isles
-  - summer half's rain 0.8 in England, 0.4 in north and west Scotland, where England's rain says little
-  - spread within a fifth nearly everywhere. The simplest rule has too little spread of rain, by a quarter or more
-  - so it passes on spread, and ties with the simplest rule on following
+  note 14: "- warmth, correlation 0.9 in England, 0.75 in the Northern Isles"
+  note 15: "- summer half's rain 0.8 in England, 0.4 in north and west Scotland, where England's rain says little"
+  note 16: "- spread within a fifth nearly everywhere. The simplest rule has too little spread of rain, by a quarter or more"
+  note 17: "- so it passes on spread, and ties with the simplest rule on following"
 known faults of the old figures: rain gauges before about 1870 missed snow, so early winters may be too dry. To read up on before the default is judged
 cold test later: central England temperature 1659 to 1765 is unread
-first result, build stations: FAIL
-  follows the station, laid then plain national figure, in the middle, summer warmth 0.86, 0.89; winter warmth 0.92, 0.93; summer half's rain 0.64, 0.69; winter rain 0.58, 0.70
+first result, build stations:
+  verdict: "FAIL"
+  note 21: "follows the station, laid then plain national figure, in the middle, summer warmth 0.86, 0.89; winter warmth 0.92, 0.93; summer half's rain 0.64, 0.69; winter rain 0.58, 0.70"
   held spread: "within a fifth 75, 75, 62 and 62 % of stations; national 100, 75, 62 and 62"
   why: each month borrows its local part from another year, so a place's dry month is no longer followed by its dry month. And England's rain says little in Scotland, 0.08 at Eskdalemuir in summer
   test stations: not fetched
@@ -28,7 +29,8 @@ second try, before the run:
   care: the districts' figures are made partly from these very stations, so following them is easier than it was. The spread is the harder test
   mark: at two stations in three, spread within a fifth, and following no more than 0.05 behind the plain district figure. For all four seasons
   expected: summer half's rain follows at 0.8, winter 0.8; spread within a fifth at 7 of 8. It passes
-second result, build stations: FAIL
+second result, build stations:
+  verdict: "FAIL"
   meets the mark: summer warmth 6 of 8, winter warmth 5, summer half's rain 0, winter rain 0
   follows, laid then plain district figure: 0.93, 0.96; 0.96, 0.98; 0.76, 0.87; 0.76, 0.87
   spread within a fifth: laid 7, 6, 2, 4 of 8; plain 8, 8, 4, 4
@@ -46,14 +48,16 @@ rule, frozen: a place's years 1884 to 1949 are its district's departures, rain a
 test stations, before they are fetched:
   mark: before 1950 the district figure follows within 0.05 of the present record since 1950, or better, and its spread is no more than 0.05 further from 1, middle of seven stations, for all four seasons
   expected: it passes three of four. Winter rain is the doubtful one, as four of the seven stand on the west coast or in the far north
-result, test stations, looked at once: FAIL, two seasons of four. The plan expected three
+result, test stations, looked at once:
+  verdict: "FAIL, two seasons of four. The plan expected three"
   warm summer: "meets. Follows 0.95 against 0.98, spread 1.03 against 0.98"
   wet summer half: "meets. Follows 0.81 against 0.84, spread 0.84 against 0.80"
   warm winter: "fails on spread, 1.14 against 1.00. On coasts the sea tempers winters, up to 1.39 at one"
   wet winter: "fails on following, 0.78 against 0.92. One station 0.48"
   spent: all fifteen stations
-worth, by ten districts:  # old_years_worst.py
+worth, by ten districts:
+  verdict: " # old_years_worst.py"
   worst year is before 1950 in: "driest summer half 4 of 10, driest 18 months 4, hottest summer 3, coldest winter none"
   how much worse: "at most 0.08 of normal rain in a summer half (south-east England, 1921) and 0.05 over 18 months"
   so: "the premise was mostly wrong. Since 1950 there have been 1959, 1963, 1975 to 1976, 1995, 2010 and, by these figures, 2026. Years before 1884, such as the winter of 1740, may differ and exist only as national figures"
-  verdict: "not built in. It fails its mark and would add little"
+  what now: "not built in. It fails its mark and would add little"
