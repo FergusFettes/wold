@@ -31,6 +31,10 @@ def run(level, data):
     for r in build:
         sp.setdefault(r["Species"], []).append(_f(r["Dr"]))
         genus.setdefault(r["Species"].split()[0], []).append(_f(r["Dr"]))
+    same = {}
+    for r in build:
+        same.setdefault((r["Species"], r["place"]), []).append(_f(r["Dr"]))
+    near = [abs(np.log(v[i] / np.median(v[:i] + v[i + 1:]))) <= np.log(1.5) for v in same.values() if len(v) > 1 for i in range(len(v))]
     test = [r for r in rows if split.get(r["place"]) == "test"]
     pred_sp, pred, seen = [], [], []
     for r in test:
@@ -44,5 +48,5 @@ def run(level, data):
     within = lambda p: float(np.mean(np.abs(np.log(np.asarray(p) / np.asarray(seen))) <= np.log(1.5)))  # noqa: E731
     v, b = within(pred), within(pred_sp)
     return dict(value=v, unit="share within 1.5x", better="higher", baseline=b, passed=v >= 2 / 3, part=True, n=len(seen),
-                parts={"places": len({r["place"] for r in test})},
-                note="species median (build places) capped by Fan et al.'s modelled water table; the soil-depth leg waits for 4.1")
+                parts={"places": len({r["place"] for r in test}), "ceiling": float(np.mean(near)), "ceiling_n": len(near)},
+                note="ceiling: trees of one species at one build place against each other. Species median (build places) capped by Fan et al.'s modelled water table; the soil-depth leg waits for 4.1")
