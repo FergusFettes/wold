@@ -563,3 +563,26 @@ def test_a_slope_drains_a_bog_and_flat_ground_is_as_it_was():
         assert np.abs(e.residual()).max() < 1e-7
     np.testing.assert_array_equal(out[None], out[0.0])
     assert (out[0.1] > out[0.0]).all()
+
+
+def test_soil_over_full_ground_holds_water_and_a_slope_lets_it_go():
+    tight = np.array([[False, False, True, False]] * 3)
+    level = {}
+    for name, how in (("open", {}), ("flat", {"tight": tight}), ("steep", {"tight": tight, "slope": np.full(PLACES.area.shape, 0.3)})):
+        e = Engine(replace(PLACES, to_channel=np.full(3, 30.0), **how), *_levels(), cover="grass")
+        level[name] = _run(e)["water_depth"][0, 1, 2].mean()
+        assert np.abs(e.residual()).max() < 1e-7
+    assert level["flat"] < level["steep"] < level["open"]
+
+
+def test_ground_can_become_a_bog_and_stop_being_one():
+    p = replace(PLACES, to_channel=np.full(3, 200.0), bog=np.zeros(3, bool))
+    e = Engine(p, *_levels(), cover="grass")
+    assert not e.boggy.any()
+    on = np.zeros((3, *PLACES.area.shape), bool)
+    on[1, 1, 2] = True
+    e.reshape(bog=on)
+    assert np.argwhere(e.boggy).tolist() == [[1, 1, 2]]
+    _run(e)
+    e.reshape(bog=np.zeros(3, bool))
+    assert not e.boggy.any() and np.abs(e.residual()).max() < 1e-7

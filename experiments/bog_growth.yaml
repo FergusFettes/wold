@@ -61,3 +61,11 @@ cause b, a square becomes a bog only when its own water makes it one:  # written
     400 squares over Britain, build squares of the peat maps: "bog on 45 % of them where the maps have peat on 17: finds 85 % of mapped peat, 35 % right. Chance is 17"
     why too many: "landsim found the same: three cells of peat for each one mapped, begun in the first century. Trees, which drink and catch rain, are not here"
   marks: "mapped hill peat within a factor of 2 of the probes; and over Britain finds 80 % and is right on twice the share of chance"
+result of b:  # bog_start.py, wet and dry months of 0.3 where a was run with 0.12, so the depths of a and b are not matched
+  probed squares: "16 of 48 become bogs, a half to two thirds foretold; 4 of the 5 with mapped hill peat, and none of the 8 on low ground, where 1.6 m is probed"
+  depth: "mapped hill peat 4.1 m, quarters 3.2 to 5.8, against 0.68 probed. FAIL, and deeper than foretold"
+  Britain, 400 squares: "bogs on 35 %, peat mapped on 17. Finds 77 %, right 38 %. FAIL by a little on what it finds, PASS on being right twice as often as chance"
+  yardstick: "as many of the squares with most rain over evaporation: finds 77 %, right 38 %. So the ground's own water adds nothing yet to rain alone"
+  start: "three quarters of the bogs begin in the first century, as in landsim. Today's climate from year one gives no reason to wait"
+  depth tells nothing apart: "3.4 m on mapped peat, 4.2 m where none is mapped"
+cause c, the mound that drains itself: "in every run above: the loose peat sheds more the higher the bog stands over its foot, and so does the deep peat. It slows the bogs and does not stop them at 2 m"

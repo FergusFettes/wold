@@ -59,6 +59,7 @@ class Places:
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
     loose: np.ndarray | None = None  # (places, habitats), metres water in loose surface peat runs to a channel; 0 for no loose peat. Needs a floor
     slope: np.ndarray | None = None  # (places, habitats), rise over run of the ground; drains loose peat. Flat if not given
+    tight: np.ndarray | None = None  # (places, habitats), true where what lies under the soil cannot carry the rain away, so that water stands on it. Needs `to_channel`
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
     bog: np.ndarray | None = None  # (places,) or (places, habitats), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
@@ -77,6 +78,7 @@ class Ground:
     height: np.ndarray
     texture: np.ndarray
     to_channel: np.ndarray | None = None  # (places,) or (runs, places)
+    bog: np.ndarray | None = None
 
 
 GROUND = tuple(f.name for f in fields(Ground))
@@ -289,6 +291,7 @@ class Engine:
         self.boggy, p = self._boggy(p)
         self.fenny, p = self._fenny(p)
         self.silty, p = self._silty(p)
+        p = self._full_below(p)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
         self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, self.top_m)
         for peat in (self.boggy, self.fenny):
@@ -331,6 +334,8 @@ class Engine:
         new = {k: getattr(self.ground, k) for k in GROUND} | ground
         flat = {k: self.places.area.shape[: 1 if k == "to_channel" else 2] for k in GROUND}
         new = {k: v if v is None else np.asarray(v) for k, v in new.items()}
+        if new["bog"] is not None and new["bog"].ndim == 1:
+            new["bog"] = np.broadcast_to(new["bog"][:, None], flat["bog"])
         if any(v is not None and v.ndim > len(flat[k]) for k, v in new.items()):
             new = {k: v if v is None else np.broadcast_to(v, (self.runs, *flat[k])) for k, v in new.items()}
         was = self.stored()
@@ -352,7 +357,7 @@ class Engine:
         if not self.bog or p.bog is None or p.base is not None or not treeless or any(t == "off" for t in self.table):
             return none, p
         on = np.asarray(p.bog, bool)
-        on = np.broadcast_to(on if on.ndim == 2 else on[:, None], none.shape).copy()
+        on = np.broadcast_to(on if on.ndim > 1 else on[:, None], none.shape).copy()
         places = on.any(-1)
         if not on.any():
             return none, p
@@ -391,6 +396,22 @@ class Engine:
         days = 4 * sy * (1000 * p.area / 2) ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 1e-6))
         new = {"base": p.soil_depth, "held_yield": sy, "seep_days": np.maximum(days, 1e-3)}
         return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
+
+    def _full_below(self, p: Places) -> Places:
+        """Mineral soil over ground too full to take its water, where nothing else holds water up: a floor at its foot. Water leaves through the soil,
+        as from a mound between two streams and down the slope."""
+        if p.tight is None or any(t == "off" for t in self.table):
+            return p
+        none = np.zeros(p.area.shape)
+        was = {k: none + fill if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0))}
+        on = np.asarray(p.tight, bool) & (p.area > 0) & (was["base"] <= 0)
+        k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
+        far = np.asarray(p.to_channel, float)[..., None]
+        if not (np.broadcast_to(far, none.shape)[on] > 0).all():
+            raise ValueError("tight ground needs `to_channel`, its mean distance to a channel")
+        a_day = k / 1000 * (math.pi**2 * np.maximum(p.soil_depth, 1e-6) / (4 * far**2) + (none if p.slope is None else p.slope) / (2 * far)) / sy
+        new = {"base": p.soil_depth, "held_yield": sy, "seep_days": 1 / a_day}
+        return replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 
     # ---- from outside ----------------------------------------------------------------------------
 
