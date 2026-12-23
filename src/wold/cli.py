@@ -41,7 +41,18 @@ def main(argv=None) -> None:
     sub.add_parser("sources", help="list the source registry")
     p = sub.add_parser("provenance", help="write tables of every rule and number, with status and source")
     p.add_argument("out")
+    k = sub.add_parser("cards", help="run the checks and print the scorecards")
+    k.add_argument("only", nargs="*", help="cards or checks, such as 5 or 5.5; all if left out")
+    k.add_argument("--slow", action="store_true", help="also run checks of over a minute")
+    k.add_argument("--no-save", action="store_true", help="do not add to checks/results")
+    k.add_argument("--release", action="store_true", help="also open the sealed parts: for a release only")
+    k.add_argument("--checks", type=Path, default=Path("checks"))
     a = ap.parse_args(argv)
+
+    if a.cmd == "cards":
+        from .cards import cards
+
+        sys.exit(cards(a.checks.resolve(), a.only, a.slow, not a.no_save, a.release))
 
     if a.cmd == "provenance":
         from .provenance import write

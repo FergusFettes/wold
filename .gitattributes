@@ -1,0 +1,2 @@
+checks/results/*.jsonl merge=union
+checks/results/looks.txt merge=union

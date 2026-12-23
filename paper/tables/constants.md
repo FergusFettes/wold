@@ -48,6 +48,9 @@
 | open_demand | 0.4 | prior | none | prior: water demand of open ground over that of a closed canopy, weald's value |
 | gust_factor | 1.52 | published | secondhand | EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean |
 | gust_height | 0.001 | published | secondhand | UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea |
+| gust_shake | 0.566 | published | secondhand | UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground |
+| hill_shear | 2.0 | published | secondhand | Taylor and Lee 1984, as revised in 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
+| hill_most | 1.2 | published | secondhand | Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 20): probable upper bound of the share gained |
 | gust_spread | 0.075 | measured | secondhand | measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust |
 | top_m | 0.2 | published | source | the mineral layer Reich et al. 2005 sampled |
 | k1kh | 0.02 | published | source | VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm |

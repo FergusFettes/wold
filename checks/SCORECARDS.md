@@ -1,0 +1,206 @@
+# wold scorecards: the full set
+
+Draft 3, with the comments of wold, weald, wights and palimpsest, 23 December 2026. This is the long-term list. Most of it is not being worked on yet.
+
+## How it is laid out
+
+Cards are by subject, because rivers and soil serve everyone and should be scored once. Each check is tagged with who needs it, so the same command can print your four tiers:
+
+- **G** basic geology · **P** plants · **A** animals · **C** people and trade
+
+**When:** *now*, *next*, *later*. **State:** PASS, PART, FAIL, UNTESTED (exists, never compared), NONE (not built). "landsim" means the result is the old simulator's.
+Pass marks in *italics* are proposals. (?) means access and licence are not yet checked.
+
+**Two modes, one engine**
+
+| Mode | Starts from | Used for |
+|---|---|---|
+| **Maps** | today's terrain, soils, peat, rivers and lakes | present-day work; nearly everything so far |
+| **History** | bare ground after the ice, 11,700 years ago | growing peat, soil, lakes and coast |
+
+**The maps mode is the final exam for the history mode:** run forward to today, history should arrive at the peat, soils and coast on the maps. It may never read those maps on the way.
+
+## Levels of detail
+
+**Speed is not a score.** Each level reports time, memory and its error on every card, side by side. Nobody has to make a level faster, and no rule is dropped to save time.
+
+| Level | For | Judged by |
+|---|---|---|
+| **Quick** | the viewer, first looks, many tries | how far it drifts from Full, card by card |
+| **Standard** | everyday results | the cards |
+| **Full** | questions that need it, however slow | the cards; the other two are checked against it |
+
+- A question names the cheapest level that has been shown to answer it. If none has, it runs at Full.
+- If Quick and Full disagree on a check, that check is marked "needs Full". That is a finding, not a fault.
+- A rule belongs to a level because of what it adds, with the evidence written down.
+- The levels are per subject: rivers can run at Full while soil runs at Quick.
+
+## Card 0. The machine
+
+| # | Check | Pass mark | State | When |
+|---|---|---|---|---|
+| 0.1 | No water, soil bases or sediment goes missing | to rounding | PASS for water and bases | now |
+| 0.2 | Same run gives the same answer, alone, in a batch or cut in pieces; a river cut from a box carries the same flow as in the national run | exact | PASS, rivers not yet tested | now |
+| 0.3 | Smaller cells or shorter steps do not change the answer | *under 5 % on each card's main number* | PART: time steps only | next |
+| 0.4 | Every number has a source or is marked as assumed; share measured, published and assumed is reported | all | PASS, though more than half are assumed | now |
+| 0.5 | Licence follows from the data used | all | PASS | now |
+| 0.6 | One command prints every card, with what got better or worse | exists | NONE | now |
+| 0.7 | What each level of detail costs and what it gets wrong | *none: reported, never passed or failed* | NONE | now |
+
+## Card 1. Ground
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 1.1 | Heights, without weirs, banks, quarries and trees | G P A C | lidar in England | *within 1 m on flat land* | UNTESTED | next |
+| 1.2 | Slope and roughness at 50 m, and how much is lost at 250 m and 1 km | P A C | lidar | *report the loss* | UNTESTED | next |
+| 1.3 | Habitat areas: bank, floodplain, slopes | P A | river sediments on the geology map; flood zones only as a comparison, being modelled | *area within a quarter* | UNTESTED; the floodplain rule gives the Trent a 15 m flood | next |
+| 1.4 | Rock and loose cover under the soil | G P C | borehole logs (?) | *right class 4 in 5* | UNTESTED | later |
+| 1.5 | Landslips, scree and gullies | G A C | mapped landslides (?) | *better than slope alone* | NONE | later |
+
+## Card 2. Still water and wet ground
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 2.1 | Open bog water level | G P | six British bogs, all now used | mean within 0.10 m, yearly low within 0.15 m | PASS, no test left: a new rule needs new bogs | now |
+| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | PART: two of the six test bogs are missed | next |
+| 2.3 | Fen water level, and where its water comes from | P | Wicken, Chippenham | *summer and winter level within 0.15 m* | PART, on a branch: summer right, winter 0.4 m too dry with a real stream's supply | next |
+| 2.4 | Water table elsewhere: summer, winter, and days above 0.3 m | P C | Environment Agency groundwater stations, pumped ones left out | *within 0.5 m where it lies under 3 m down; elsewhere the yearly swing within a factor of 1.5* | UNTESTED | now |
+| 2.5 | Peat depth, from maps | G P C | England's field survey of depth (on disk); Scottish probes (?) | *middle error under 0.5 m* | UNTESTED | next |
+| 2.6 | Lakes: outline, depth, level by season | G A C | lake surveys (?) | *volume within a factor of 1.5* | copied from maps, UNTESTED | later |
+| 2.7 | Springs and summer drinking water | A C | mapped springs, perennial streams | *9 in 10 mapped streams run* | NONE | later |
+| 2.8 | Soft ground: where a hoof, foot or cart sinks | A C | to find | to set | NONE | next |
+| 2.9 | Water left standing after rain on clay | P A C | to find | to set | NONE | later |
+
+## Card 3. Rivers
+
+On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boats. Scored once, used by every other card. Output: rivers as linked lines with flow, width, depth and speed by month.
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 3.1 | Yearly flow | G P A C | 458 gauges | 95 % within a factor of 2 | landsim PASS; wold UNTESTED | now |
+| 3.2 | Winter against summer | P A C | same gauges | *ratio within 1.3* | landsim FAIL: 1.7 times too small; wold UNTESTED | now |
+| 3.3 | Width | P A C | River Habitat Survey, half kept back | *70 % within a factor of 1.5* | tried at only 5 places | now |
+| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3 | *70 % within a factor of 1.5* | UNTESTED | now |
+| 3.5 | Speed | A C | gaugings of flow and area (?) | *70 % within a factor of 1.5* | landsim looks too fast on the lower Trent and Ouse | next |
+| 3.6 | Bank height | P A | same survey | 70 % within a factor of 2 | PASS, 70 to 89 % | now |
+| 3.7 | Flood days, depth and season | P A C | 554 gauges with a bankfull flow | *days within a factor of 2* | UNTESTED: one number everywhere, so no floodplain forest can be trusted | now, after 3.2 |
+| 3.8 | River bed: gravel, sand, mud, rock | A C | River Habitat Survey spot checks (another file, to fetch) | *right class 2 in 3* | NONE | next |
+| 3.9 | Rivers as they were before weirs, cuts and drains | G A C | old maps, medieval river heads | see 6.6 | PART: weirs flattened, drains not | next |
+| 3.10 | Tidal reach | P C | recorded limits (?) | *within 5 km* | UNTESTED | later |
+| 3.11 | Ice, and rivers that dry up | A C | station and gauge records (?) | *days within a quarter* | NONE | later |
+| 3.12 | Wandering channels, cut-offs, islands | G P | old maps against new (?) | *movement a year within a factor of 2* | NONE | later |
+| 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | UNTESTED; tests snapping only, as mapped rivers steer the routing | now |
+| 3.14 | Low flow against high within a season: movers wait for a low day | A C | gauge flow records | *ratio within 1.5* | NONE | next |
+
+## Card 4. Soil
+
+Shared with weald: wold owns the ground, weald sends litter and says how deep each tree would root.
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 4.1 | Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4 | G P C | national soil profiles (?), BGS soil depth layer | *2 in 3 within a factor of 1.5* | UNTESTED: assumed 1.5 m, thinner on slopes | now |
+| 4.2 | Stones and texture | P C | profiles (?) | *right class 2 in 3* | UNTESTED: looked up from rock | next |
+| 4.3 | Water it holds | P | profiles under old woods (?) | *within a quarter* | PART: measured tables used, no forest soils | next |
+| 4.4 | Moisture through the year | P | 43 COSMOS-UK stations | *0.9 for the yearly cycle, 0.7 between summers* | PASS: 0.94 and 0.75 | now |
+| 4.5a | Rooting depth: the least of what the species does, the soil and the summer water | P | measured roots on shallow and wet soils (?) | *2 in 3 within a factor of 1.5* | UNTESTED | now |
+| 4.5b | Uprooting: force per weight of stem, by species and soil | P | mapped storm damage, 1987 or later (?) | *better than gust alone* | UNTESTED; only 4 broadleaves measured | next |
+| 4.6 | Acidity | P C | 14-species trial, lowland heath | *within 0.5 pH* | PART: lowland sand 1 to 2 too high | next |
+| 4.7 | Nitrogen and phosphorus | P A C | few field measurements | none possible yet | mostly guesses | later |
+| 4.8 | Carbon and humus | G P C | national soil survey (?) | *within a third* | NONE | later |
+| 4.9 | Water lost by a forested catchment, and by an open one, each on its own, with weald's real leaves | P C | Balquhidder, Plynlimon, others | *each within 100 mm* | FAIL: Balquhidder's forest 271 mm too much, its moor 71 too little (passes) | next |
+
+## Card 5. Weather and storms
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 5.1 | Month by month, and year to year | P A | station records | *spread between years within a tenth* | PART: built from records | next |
+| 5.2 | Runs of dry or cold years | P A | long records | *as common as measured* | FAIL expected: years are dealt at random, so long droughts are too rare | next |
+| 5.3 | Hills: warmth, rain, frost | P A | hill stations (?) | *within 0.5 °C* | UNTESTED | later |
+| 5.4 | Strongest gust, lowland | P C | station yearly gusts | *1-in-10 and 1-in-50 within 10 %* | PART, on a branch | now |
+| 5.5 | Strongest gust, hills | P C | German hills now, British later | *typical error under 12 %, mean within 5 %* | PART: a new rule using each hill's shape passes on 14 German hills held back (average error 0, typical 11 %). Not yet joined to a British base wind, nor tried on British hills | now |
+| 5.6 | Size and track of storms | P | storm catalogue | *area hit within a third* | NONE | later |
+| 5.7 | Snow: depth and days lying | P A C | station records (?) | *days within a quarter* | UNTESTED | next |
+| 5.8 | Shelter in valleys, and frost hollows | P A | German valley stations; frost (?) | *as 5.5* | valleys 1 to 15 % too windy; frost NONE | next |
+
+## Card 6. Moving through it
+
+Shared with wights, and later with a people package.
+
+| Who | Owns | Is scored on |
+|---|---|---|
+| **wold** | the ground: slope, river depth and speed, soft ground, snow; and the tool that finds choke points | 6.1, 6.8, 6.11, 6.12: right about the place, whoever is moving |
+| **wights** | the animal: what each kind of ground costs it, when it swims, why it sets out, how herds use paths | 6.4, and 6.2 for deer |
+| **people package** (later; wights stands in with a simple walker) | walkers, carts, boats, trade | 6.3, 6.5, 6.6, 6.7, 6.9, 6.10, and 6.2 for people |
+
+A failure must be traceable: run the check with measured river depths in place of wold's. If it then passes, the ground was wrong; if not, the mover was.
+
+The question is where movement piles up, not only where it is possible. Someone can climb over a Scottish mountain; nearly everyone goes round.
+
+**The machinery**
+1. **wold describes the ground** at 50 m: slope in each direction, river depth and speed by season, soft ground, snow. weald adds how thick the plants are.
+2. **The mover brings its own costs.** wights has a table for deer; a people package has one for walkers, carts and boats. wold knows none of them.
+3. **One tool sends many movers between many places**, under three rules: everyone takes the cheapest way; they spread out by chance; and something between, with one dial. Cheapest-way alone overstates choke points and pure chance hides them.
+4. **It returns three things**, with mover, season, rule and start points named: a traffic map; a ranked list of gates (passes, fords, gaps, narrows) by how much longer journeys get when one is shut; and one number for how unequal traffic is, the share carried by the busiest 1 % of ground.
+
+**The trap:** averaging hides passes. A gap 200 m wide vanishes at 1 km, so every result is run at 50, 100 and 250 m and must hold.
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 6.1 | Finds known passes | A C | names such as *bealach*, *hause*, *pass*, *gap* in OS Open Names | *3 times better than random saddles* | NONE | now |
+| 6.2 | How unequal traffic is | A C | deer tracks (?), path counts (?) | *busiest 1 % carries the measured share, within a third* | NONE | next |
+| 6.3 | Old ways through hills | C | drove roads, Roman and military roads (?) | *half within 1 km, against random routes* | NONE | next |
+| 6.4 | Deer crossings and corridors | A | 294 tracked red deer, Norway; Scottish road collisions | *better than distance alone* | NONE: deer jump in straight lines today | next |
+| 6.5 | Fords, one best crossing per reach | A C | 1,114 *ford* and *rhyd* names | *finds more than random crossings do* | landsim FAIL: weak signal | now |
+| 6.6 | How far up each boat gets | C | 57 medieval river heads | *70 % within 10 km*; may need 3.9 first | landsim FAIL: 47 %; 70 to 195 km short on the Thames, Severn and Trent | next |
+| 6.7 | Where cargo changes boats | C | London, Glasgow, York, Bawtry, *and 20 more ports* | *3 in 4 within 5 km* | landsim: 2 of 4 | next |
+| 6.8 | Portages between rivers | C | *tarbert* names (?) | *better than random necks* | NONE | later |
+| 6.9 | Bridging points | C | medieval bridges (?) | *better than random* | NONE | later |
+| 6.10 | Harbours and landing beaches | C | recorded ports (?) | *2 in 3 found* | NONE | later |
+| 6.11 | Holds at 50, 100 and 250 m | A C | itself | *15 of the top 20 gates, each within 250 m* | NONE | now |
+| 6.12 | Holds when the box doubles | A C | itself | *15 of the top 20; report the margin needed* | NONE | now |
+
+## Card 7. Living off it
+
+wold says what the ground offers. A people package decides what to do with it.
+
+| # | Check | For | Against | Pass mark | State | When |
+|---|---|---|---|---|---|---|
+| 7.1 | Farm land | C | Agricultural Land Classification | *right grade or one off, 4 in 5* | NONE | later |
+| 7.2 | Water power | C | Domesday mills (?) | *better than random streams* | NONE | later |
+| 7.3 | Safe, dry ground to build on, near water | C | old village sites (?) | *better than random* | NONE | later |
+| 7.4 | Wells: depth to water | C | boreholes (?) | see 2.4 | NONE | later |
+| 7.5 | Stone, clay, flint, salt, coal, ores | C | mines and quarries (?) | *3 in 4 on the right rock* | NONE | later |
+| 7.6 | What people do back: drains, ploughing, erosion, silt | G P C | dated floodplain silts (?) | to set | NONE | later |
+
+## Card 8. Deep history
+
+Nothing here is being worked on. It is listed so today's choices do not shut it out.
+
+| # | Check | For | Against | Pass mark | State |
+|---|---|---|---|---|---|
+| 8.1 | Starting land surface | G | itself: today's deposits taken off | no pits or steps left | landsim built it |
+| 8.2 | Sea level and rebound | G C | dated sea-level points, **never tuned on** | *70 % of marine, 90 % of land points* | landsim PART: 48 % and 94 % |
+| 8.3 | When Britain became an island | G A C | dated evidence | *in the published range* | landsim has it, reported only |
+| 8.4 | Where peat forms | G P | national peat maps | 80 % found, 70 % right | landsim PASS: 82 % and 72 % |
+| 8.5 | When peat began | G P | dated peat bases | median within 500 years | landsim FAIL: about 3,800 years early |
+| 8.6 | How fast peat grew, and how deep it got | G P | dated peat cores (?), 2.5 | *middle error under 0.5 m* | UNTESTED |
+| 8.7 | Lakes that lasted, and lakes that filled in | G A | big lakes; seven dated ancient lakes | *5 of 6; 4 of 7* | landsim FAIL: 0 of 6, 0 of 7. A fix giving 5 of 6 waits |
+| 8.8 | The Fens: sea, silt and peat in turn | G P C | mapped silt and peat | to set | landsim FAIL: the silt Fens stay under the sea |
+| 8.9 | Soil forming and leaching | G P | dated buried soils (?) | to set | NONE |
+| 8.10 | Rivers cutting, filling and moving | G A C | river sediments, dated terraces (?) | to set | NONE |
+| 8.11 | Storminess over time | P | Outer Hebrides bog sand | right order of stormy periods | designed |
+| 8.12 | **Arrives at today** | G P A C | cards 1 to 5 in maps mode | *error at most 1.5 times that of maps mode* | NONE |
+
+**What maps mode must not shut out:** soil and peat depth must be able to change during a run; rivers must be able to be worked out again when the ground moves; climate and sea level come in by year; nothing may assume the present coast.
+
+## Rules
+
+- A known failure stays on its card.
+- **Data is split 45 / 45 / 10**, by whole places (catchments, regions, animals), fixed before any value is read:
+  - *build* 45 %: look, fit, plot, as often as you like;
+  - *test* 45 %: scored on every run, never fitted to, never browsed value by value. The number of looks is counted and printed;
+  - *sealed* 10 %: opened only for a release or a claim we publish. The result is kept whatever it says.
+- Under about 30 places, 10 % is too few to mean anything: split half build, half test, seal nothing, and say so. Sets already split another way stay as they are.
+- Never tune to a test. Never tune at all to the sea-level points, landsim's peat-map holdout or Ireland.
+- "Better than random" is worked out with a random set of the same kind: random saddles, not random ground.
+- Landsim's tests move to wold with the code they belong to.
