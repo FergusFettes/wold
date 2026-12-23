@@ -15,6 +15,7 @@ result, gb-01851de against gb-d2f7cd1:  # store_change.py, floodplain_silt.py; m
   moved: "2.9 % of the land changes habitat (1 to 2 foretold), 1.5 % of all cells by over a tenth. Floodplain 10.1 to 9.2 % of land, valley floor 4.3 to 4.8"
   against mapped river silt, by 1 km: "correlation 0.584 from 0.588 over Britain; Humber and Trent 0.564 from 0.542; Fens 0.460 from 0.474; Thames 0.464 from 0.520"
   so: "worse along the Thames. Not handed on"
+also different, found later: "floodplains carry 2.2 flood days a year in gb-01851de, today's default, and 10 in gb-d2f7cd1, whose record was edited by hand. experiments/switches.py puts 2.2 in either way; whoever reads the store itself sees the change"
 floods that back up:  # written before it is built
   cause: "each stream that drains 10 km2 or more sets its own flood level. Such streams now keep their own courses beside a great river, so land behind them is judged by their small floods and not by its"
   rule: "a stream takes the higher of two levels: its own flood, and that of the river it leads to. No new number. Way back: wold cut --backwater no"
