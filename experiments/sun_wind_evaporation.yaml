@@ -1,0 +1,11 @@
+# Potential evaporation from sun, damp, wind and warmth, by the month. Written before the grids were opened
+form: "short grass with water enough, FAO Irrigation and Drainage Paper 56, equation 6 (Penman-Monteith; Allen et al. 1998), monthly. Sunshine hours to radiation by the paper's 0.25 and 0.50 where nothing is measured; wind from 10 m to 2 m by its 0.748; damp from the grid's vapour pressure. Every number is the paper's; none is fitted"
+data: "HadUK-Grid averages of 1981 to 2010 at 1 km: warmth, highest, lowest, sunshine, vapour pressure, wind. Met Office, Open Government Licence v3; may ship with credit"
+scored on: "the 50 COSMOS-UK stations as before. The Met Office's 5 km grids of the same months, 2015 to 2025, where the station has them, so that years match; then the 1 km averages by themselves, as wold would use them, against the station's own years"
+marks: "each band of height within 10 % by the year; the middle station's months each within 15 % from March to October; spread between stations under Hargreaves' 6 %. To be used it must beat Hargreaves on two of the three and fail none"
+care: "the stations' own sum is worked out by much the same formula from their own weather. This tests whether the grids carry the weather, not whether the formula is right about grass"
+expected:
+  bands: "0.98 to 1.05 low, 1.00 to 1.08 over 200 m, as gridded wind and sun miss hill cloud"
+  months: "within 10 % from March to October; winter up to 30 % out, on little water"
+  spread: "5 %"
+  over 1500 mm: "wold's year falls from about 600 mm to 500"
