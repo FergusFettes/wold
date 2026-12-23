@@ -1,4 +1,4 @@
-hold: The Priority Habitats Inventory is closed to wold until Fergus opens it, since landsim scores itself on it. Do not fetch, read or score. The split's file says which squares were fetched before it closed, and the five whose size was seen.
+opened: 23 December 2026, by Fergus, for local use. It had been shut as landsim scores itself on it. The forecast and the score below were written before. Build squares first; the test half is fetched only when a rule is ready
 question: Does wold put shallow water where England's surviving fen, reedbed and wet pasture are mapped?
 why: wells are dug where water is deep and useful, so they say little of wet ground (check 2.4 found 7 of 23 wet wells)
 data: >
@@ -22,3 +22,10 @@ prediction:
   - FAIL. wold catches under a third of fen off peat, because springs and seepage at the foot of slopes are not in it
   - on peat it catches more than half
   - the simplest rule catches more, and calls three times as much land wet
+result, build:  # wet_ground.py on 670 squares of 10 km, wold 48d1950 and after. Bogs were given their mean distance to a channel, which the engine asks for
+  land wold keeps wet: "3.0 % of the land. The lowest ground of the same area lies within 0.94 m of the stream"
+  fen on peat: "83 % caught, lowest ground 39 %. 2,055 ha"
+  fen off peat: "10 % caught, lowest ground 16 %. 14,286 ha. FAIL, as foretold: under a third"
+  rush pasture off peat: "8 %, lowest ground 16 %"
+  grazing marsh off peat: "3 %, lowest ground 24 %; 97 % of it lies on bank, floodplain or valley floor"
+  against the forecast: "all three right in kind. All low ground catches 65 % of fen off peat"

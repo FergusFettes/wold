@@ -1,8 +1,8 @@
 """Mapped fen, reedbed and wet pasture in England by 1 km square, hectares (wet_ground.yaml). Sealed squares are never asked for.
 
 uv run python experiments/wet_ground_fetch.py deal     # the split, from the outline of England alone
-uv run python experiments/wet_ground_fetch.py fetch    # build and test squares, into data/raw/phi_wet_5m
-uv run python experiments/wet_ground_fetch.py pack     # checks/data/wet_ground.npz"""
+uv run python experiments/wet_ground_fetch.py fetch build|test    # into data/raw/phi_wet_5m
+uv run python experiments/wet_ground_fetch.py pack build|test     # checks/data/wet_ground_PART.npz"""
 
 import csv
 import json
@@ -60,15 +60,12 @@ def fetch(square: str) -> None:
     part.rename(to)
 
 
-def pack() -> None:
-    parts = split()
+def pack(which: str) -> None:
     out = {k: np.zeros((1230, 660), "float32") for k in KINDS}
-    part = np.zeros((1230, 660), "uint8")  # 1 build, 2 test, 3 sealed; row 0 in the north
-    for square, name in parts.items():
+    dealt = np.zeros((1230, 660), bool)  # row 0 in the north
+    for square in (k for k, v in split().items() if v == which):
         e, n = (int(v) * 10 for v in square.split("_"))
-        part[1230 - n - 10:1230 - n, e:e + 10] = 1 + ("build", "test", "sealed").index(name)
-        if name not in PARTS:
-            continue
+        dealt[1230 - n - 10:1230 - n, e:e + 10] = True
         for f in json.loads((RAW / f"{square}.geojson").read_text())["features"]:
             if f["geometry"] is None:  # smaller than the simplification
                 continue
@@ -80,12 +77,12 @@ def pack() -> None:
                     for k, words in KINDS.items():
                         if words.lower() in f["properties"]["MainHabs"].lower():
                             out[k][1229 - y, x] += area
-    np.savez_compressed(ROOT / "checks/data/wet_ground.npz", part=part, **out)
+    np.savez_compressed(ROOT / f"checks/data/wet_ground_{which}.npz", dealt=dealt, **out)
 
 
 if __name__ == "__main__":
-    if sys.argv[1] != "deal":
-        sys.exit("closed: see `hold` in wet_ground.yaml")
+    if sys.argv[1] != "deal" and sys.argv[2] not in PARTS:
+        sys.exit("one of build, test; sealed squares are never asked for")
     if sys.argv[1] == "deal":
         england = gpd.read_file(ROOT / "data/raw/ons/england_buc.geojson").geometry.union_all()
         squares = [f"{e}_{n}" for e in range(66) for n in range(123) if england.intersects(box(e * 1e4, n * 1e4, e * 1e4 + 1e4, n * 1e4 + 1e4))]
@@ -94,6 +91,6 @@ if __name__ == "__main__":
     elif sys.argv[1] == "fetch":
         RAW.mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor(2) as pool:
-            list(pool.map(fetch, [k for k, v in split().items() if v in PARTS]))
+            list(pool.map(fetch, [k for k, v in split().items() if v == sys.argv[2]]))
     else:
-        pack()
+        pack(sys.argv[2])
