@@ -25,6 +25,8 @@
 | engine.storage.CHALK | water in chalk stone | published | JP069 table 15 | 10.0 |
 | engine.weather.LEVELS | what each weather level lets vary | prior |  | in the code |
 | engine.storm.WIND_MAP | 50-year 10-minute mean wind at sea level, m/s | published | SCI P394 figure 5.1, read by eye to about 0.3 m/s | in the code |
+| engine.storm.STORM_WINDS | where storm winds come from, degrees: south through west to north-west | prior |  | in the code |
+| engine.storm.HILL_REACH_M | land needed round a place to work out how far it stands into the wind, m | prior |  | 25000 |
 | engine.storm.GRID_M | spacing of the wind map, m | published | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | 0.01 |
 | sources.ground.DUG | names of dug channels | prior |  | in the code |

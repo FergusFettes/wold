@@ -45,3 +45,13 @@ def test_habitat_heights_keep_the_cells_mean():
     area = np.array([[0.25, 0.75, 0.0]])
     h = storm.heights([300.0], np.array([[4.0, 100.0, np.nan]]), area)
     assert (h * area).sum() == pytest.approx(300) and h[0, 1] - h[0, 0] == 96 and h[0, 2] == 300
+
+
+def test_a_hill_gains_what_was_measured_over_hills():
+    x = (np.arange(501) - 250) * 100.0
+    ridge, round_hill = (storm.lift(100 / (1 + d2 / 1000**2), 100)[250, 250] / 0.1 for d2 in (np.tile(x**2, (501, 1)), x**2 + x[:, None] ** 2))
+    west = np.mean(np.sin(np.radians(storm.STORM_WINDS)) ** 2)
+    assert ridge == pytest.approx(west, abs=0.01) and round_hill == pytest.approx(0.785, abs=0.01)
+    assert storm.on_hill([-0.3, 0.0, 9.0]) == pytest.approx([1, 1, 1 + 1.2 / 1.566], abs=1e-3)
+    with pytest.raises(ValueError, match="25 km"):
+        storm.lift(np.zeros((100, 100)), 100)

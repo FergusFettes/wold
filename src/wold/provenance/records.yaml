@@ -353,6 +353,14 @@ rules:
     cite: SCI P394 (UK National Annex to BS EN 1991-1-4)
     read: source
     how: a rule for buildings used for trees; shelter by hills and open coasts are left out
+  gust on a hill:
+    code: [engine.storm.lift, engine.storm.on_hill]
+    equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
+    status: adapted
+    cite: Taylor and Lee 1984
+    read: source
+    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Not used by default. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
+    numbers: {0.25: 'taper of the height map near its border'}
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]
     equation: 'G = G50 * (1 + gust_spread * (y(p) - y(0.98))), y(p) = -ln(-ln p), p uniform, one a year for the map'
@@ -458,6 +466,8 @@ tables:     # lookup tables and single constants in the modules
   engine.storage.CHALK: {status: published, cite: 'JP069 table 15', what: water in chalk stone}
   engine.weather.LEVELS: {status: prior, cite: '', what: what each weather level lets vary}
   engine.storm.WIND_MAP: {status: published, cite: 'SCI P394 figure 5.1, read by eye to about 0.3 m/s', what: '50-year 10-minute mean wind at sea level, m/s'}
+  engine.storm.STORM_WINDS: {status: prior, cite: '', what: 'where storm winds come from, degrees: south through west to north-west'}
+  engine.storm.HILL_REACH_M: {status: prior, cite: '', what: 'land needed round a place to work out how far it stands into the wind, m'}
   engine.storm.GRID_M: {status: published, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
   sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
