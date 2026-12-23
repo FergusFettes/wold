@@ -13,7 +13,7 @@ from wold.engine import site
 CHECK = dict(
     id="4.1", mark="right class 2 in 3, in each class", data=["checks/data/wosis_gb_*.csv"],
     licence="WoSIS 2023-12 (ISRIC): GB-SCT-NSIS1, EU-FOREGS, EU-GEMAS, WD-ISIS CC BY 4.0; WD-WISE, WD-eSOTER CC BY 3.0; "
-            "EU-SPADE CC BY-NC 4.0, scored only, never an input",
+            "EU-SPADE CC BY-NC 4.0: scored here only, never an input, not to be shipped",
     kind="split", parts=["build", "test", "sealed"],
     expected="deep right 0.85-0.95, shallow right 0.10-0.30, gleyed not predicted (0); FAIL. Peat (added after the class choice, before any run): right 0.4-0.7",
     levels=["standard"], minutes=5,
@@ -49,14 +49,17 @@ def run(level, data):
         if c is None:  # unnamed profiles are left out, never counted as deep
             continue
         x, y = to.transform(float(r["longitude"]), float(r["latitude"]))
-        seen.append(c); pts.append((r["profile_id"], x, y))
+        seen.append(c)
+        pts.append((r["profile_id"], x, y))
     keep, depth, peat = [], [], []
     for k, p in enumerate(pts):
         try:
             pl, f = site.read([STORE], [p])
         except ValueError:  # no land in the cell
             continue
-        keep.append(k); depth.append(float(np.average(pl.soil_depth[0], weights=pl.area[0]))); peat.append(f["cover"][0] == "peat")
+        keep.append(k)
+        depth.append(float(np.average(pl.soil_depth[0], weights=pl.area[0])))
+        peat.append(f["cover"][0] == "peat")
     seen = np.array(seen)[keep]
     pred = np.where(peat, "peat", np.where(np.array(depth) < SHALLOW_M, "shallow", "deep"))
     right = {c: float(np.mean(pred[seen == c] == c)) if (seen == c).any() else float("nan") for c in ("shallow", "gleyed", "peat", "deep")}
