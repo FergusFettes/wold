@@ -164,7 +164,8 @@ def _links(raw: Raw, bounds) -> tuple[np.ndarray, np.ndarray]:
 RISE_M_KM = 0.02  # 1 mm a pixel of 50 m, so that all of Britain's rivers lie within LIFT_M of the sea
 LIFT_M = 30.0  # what other land is raised by, as deep as mapped rivers were cut before
 CANAL_WEIGHT = 10.0  # a river leaves by a canal only if its own way is ten times longer
-SEA_KM2 = 25.0  # low ground joined over this much is sea
+SEA_WIDE_M = 500.0  # low ground is sea in blocks this wide,
+SEA_KM2 = 25.0  # joined over this much
 SEA_REACH_M = 3000.0  # a river that ends this near the sea reaches it
 
 
@@ -267,13 +268,14 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
 
     ny, nx = grid.shape
     at = lambda p: (np.floor((grid.ymax - p[:, 1]) / grid.res).astype(int), np.floor((p[:, 0] - grid.xmin) / grid.res).astype(int))  # noqa: E731
-    low = ~np.isfinite(z) | (z <= 0)
+    f = round(SEA_WIDE_M / grid.res)  # sea is wide low water: a tidal river is not
+    pad = np.pad(~np.isfinite(z) | (z <= 0), ((0, -ny % f), (0, -nx % f)), constant_values=True)
+    low = pad.reshape(pad.shape[0] // f, f, -1, f).all((1, 3))
     part, count = label(low)
-    size = np.bincount(part.ravel(), minlength=count + 1) * grid.res**2 / 1e6
+    size = np.bincount(part.ravel(), minlength=count + 1) * SEA_WIDE_M**2 / 1e6
     size[0] = 0
     sea = (size >= SEA_KM2)[part]
-    del part
-    shore = np.argwhere(sea & binary_dilation(~sea))
+    shore = np.argwhere(sea & binary_dilation(~sea)) * f + f // 2
     ends = np.flatnonzero(~np.isin(b, a))
     r, c = at(last[ends])
     inside = (r >= 0) & (r < ny) & (c >= 0) & (c < nx)
