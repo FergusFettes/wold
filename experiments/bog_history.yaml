@@ -62,3 +62,8 @@ low ground against the sea, looked at before building:
   ice-6g licence: "the page asks for citation and states no licence. Unverified: cannot ship yet"
   what is missing: "the ground before the peat and silt. A fen fills up to its water, so its depth is how far the old ground lay under today's. The one map of thickness on disk (BGS, not for commerce) counts all that lies over rock, 36 to 55 m in the Broads, most of it older than the ice's end"
   so: "when low ground turns wet can be foretold and tested; how deep its peat is cannot, without that ground. Not built"
+starts by century, before it is drawn:  # bog_curve.py; no further cause for hills until this score stands
+  score: "of the build places, the share whose first bog has begun by each age, against the share whose oldest date has passed; the same for every dated square; and the largest gap between the two curves. The band is that of 8 draws of weather, with soil from the first year"
+  chance: "the gap that two draws of as many dates from one curve would show, one time in twenty, by shuffling the places"
+  Craggie Basin: "one square with 8 dates over 5,000 years. Within one climate the model can give one start, so the spread of those dates is what a square rule must leave out"
+  expected: "nine in ten of the model's starts lie before 9,000 years ago, a quarter of the dates do. Gap 0.6 to 0.7, chance 0.5; the band of the weather is under 0.1 wide"
