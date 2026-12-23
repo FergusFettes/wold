@@ -67,3 +67,10 @@ starts by century, before it is drawn:  # bog_curve.py; no further cause for hil
   chance: "the gap that two draws of as many dates from one curve would show, one time in twenty, by shuffling the places"
   Craggie Basin: "one square with 8 dates over 5,000 years. Within one climate the model can give one start, so the spread of those dates is what a square rule must leave out"
   expected: "nine in ten of the model's starts lie before 9,000 years ago, a quarter of the dates do. Gap 0.6 to 0.7, chance 0.5; the band of the weather is under 0.1 wide"
+starts by century, result, build:  # bog_curve.py; 14 places, bogs in 12 in all 8 draws
+  gap: "0.92, in every draw; 0.49 is what luck gives one time in twenty. FAIL, and worse than the 0.6 to 0.7 foretold"
+  the curves: "by 11,000 years ago 0.92 of the model's bogs have begun and none of the dated; by 8,000 half of the dated; by 5,000 0.79"
+  band: "the weather moves the model's curve by 0.08 at 11,500 years ago and by nothing after"
+  one square: "10 dates over 4,400 years, spread 1,280 years against 2,670 for all dates. So about half of the spread is there within one square and one climate"
+  what it says: "in the model nearly every bog begins as soon as the ice age ends. In the dates they begin over 8,000 years. No draw of weather makes that spread, and neither did trees or the age of the soil"
+  care: "14 places. A date under peat is the start at that core, and the deepest peat is not always the one dated, so the first start may be older than the oldest date"
