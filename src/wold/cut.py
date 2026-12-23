@@ -56,7 +56,7 @@ CLIMATE_FIELDS = {
     "rsds": ("MJ/m2/day", "sunshine reaching a level surface, monthly mean"),
 }
 WATER_MODES = ("present", "natural")
-FLOOD_RULES = ("path", "level")
+FLOOD_RULES = ("path", "level", "backwater")
 PRIOR = {"soil_depth", "base_status"}
 HABITAT = {
     "site_fraction[class]": ("1", "share of the cell in each habitat class; sums to 1"),
@@ -229,13 +229,13 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
     if scratch is None:
         h, tally = _whole(raw, fine, f, _on_pixels(up, grid, f), halo, plan, terrain, context, runoff, water_mode, flood_rule, heights, follow, beds)
     else:
-        if context is not None or flood_rule != "path":
-            raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
+        if context is not None or flood_rule == "level":
+            raise ValueError("a cut split by basin takes no context box and not the level floodplain rule")
         how = (water_mode, scratch, group_px, block, heights)
         if bands:
-            h, tally = _in_bands(raw, grid, halo, plan, terrain, runoff, bands, *how, follow, beds)
+            h, tally = _in_bands(raw, grid, halo, plan, terrain, runoff, bands, *how, follow, beds, flood_rule)
         else:
-            h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, *how, up, follow, beds)
+            h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, *how, up, follow, beds, flood_rule)
     ha, n = fine.res**2 / 1e4, grid.shape[0] * grid.shape[1] * f * f
     diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": round(float(runoff.mean()), 1),
             "missing_terrain": tally["missing"] / n, "largest_catchment_km2": tally["largest"],
@@ -295,7 +295,7 @@ def _whole(raw, fine, f, up, *how) -> tuple[dict, dict]:
 BAND_REACH_M = 100_000.0
 
 
-def _in_bands(raw, grid, halo, plan, terrain, runoff, bands, water_mode, scratch, group_px, block, heights, follow, beds) -> tuple[dict, dict]:
+def _in_bands(raw, grid, halo, plan, terrain, runoff, bands, water_mode, scratch, group_px, block, heights, follow, beds, flood_rule) -> tuple[dict, dict]:
     """`_by_basin` on each band with BAND_REACH_M more on either side, which must hold the whole basin of every river in the band."""
     edge = [0, *(round((grid.ymax - y) / grid.res) for y in sorted(bands, reverse=True)), grid.shape[0]]
     reach, out, tally = round(BAND_REACH_M / grid.res), {}, {"missing": 0, "largest": 0.0, "water": {}}
@@ -309,7 +309,7 @@ def _in_bands(raw, grid, halo, plan, terrain, runoff, bands, water_mode, scratch
     for a, b, p, q in parts:
         g = rows(p, q)
         fine, f, _ = _pixel_grid(g, terrain)
-        h, t = _by_basin(raw, g, fine, f, halo, plan, terrain, runoff[p:q + 2 * halo], water_mode, scratch, group_px, block, heights, hill_lift(raw, g), follow, beds,
+        h, t = _by_basin(raw, g, fine, f, halo, plan, terrain, runoff[p:q + 2 * halo], water_mode, scratch, group_px, block, heights, hill_lift(raw, g), follow, beds, flood_rule,
                          keep=(a - p, b - p))
         for k, v in h.items():
             out.setdefault(k, np.full((*grid.shape, v.shape[-1]), np.nan))[a:b] = v[a - p:b - p]
@@ -320,7 +320,7 @@ def _in_bands(raw, grid, halo, plan, terrain, runoff, bands, water_mode, scratch
     return out, tally
 
 
-def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights, up, follow, beds, keep=None) -> tuple[dict, dict]:
+def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights, up, follow, beds, flood_rule, keep=None) -> tuple[dict, dict]:
     """`keep`: the first and last row of cells to work out, if not all."""
     ny, nx = fine.shape
     res, geology = fine.res, bool(plan["substrate"])
@@ -376,7 +376,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
         for cached in (_uk, _bgs, _lakes, _all_links, _network):  # routing needs the memory
             cached.cache_clear()
         say("source layers")
-        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say, beds)
+        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say, beds, flood_rule)
         wet_area = habitat.drained_km2(wet_z, res * k_wet, wet_course) if k_wet > 1 else None
         out = {}
         for r in range(top, end, block):

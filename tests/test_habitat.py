@@ -128,3 +128,35 @@ def test_a_bump_on_the_river_is_evened_and_a_steep_bed_is_not():
     bump = z.copy()
     bump[10] += 12
     assert abs(even(bump) - z).max() <= 5
+
+
+def test_a_great_rivers_flood_backs_up_a_stream_beside_it():
+    """A stream of 12 km2 (1) joins a river of 10,000 km2 (0) and runs across its plain; 2 and 3 are ground beside the stream, 4 beyond the river's flood."""
+    from pyflwdir import dem
+
+    down, z = np.array([0, 0, 1, 2, 3]), np.array([0.0, 1.0, 4.5, 14.0, 17.0])
+    area, up = np.array([1e4, 12.0, 0.01, 0.005, 0.0025]), np.arange(5)
+    river, stream = 1e4**0.3, 1 + 12**0.3
+    assert stream < z[2] < z[3] < river < z[4]
+    assert habitat._backed(down, up, z, area, 10.0, 0.3).tolist() == [True, True, True, True, False]
+    assert dem.floodplains(down, up, z.astype("float32"), area, 10.0, 0.3).tolist() == [1, 1, 0, 0, 0]
+
+
+def test_backwater_only_adds_and_adds_nothing_in_steep_land():
+    rng = np.random.default_rng(3)
+    from pyflwdir import dem
+
+    n = 400
+    down = np.r_[0, [rng.integers(max(i - 6, 0), i) for i in range(1, n)]]
+    z = np.zeros(n)
+    for i in range(1, n):
+        z[i] = z[down[i]] + rng.random() * 3
+    area = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        area[i] += 1
+        if i:
+            area[down[i]] += area[i]
+    was, now = dem.floodplains(down, np.arange(n), z.astype("float32"), area, 10.0, 0.3) == 1, habitat._backed(down, np.arange(n), z, area, 10.0, 0.3)
+    assert not (was & ~now).any()  # it only adds
+    steep = z * 100
+    assert (habitat._backed(down, np.arange(n), steep, area, 10.0, 0.3) == (dem.floodplains(down, np.arange(n), steep.astype("float32"), area, 10.0, 0.3) == 1)).all()

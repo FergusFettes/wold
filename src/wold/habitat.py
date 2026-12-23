@@ -165,6 +165,20 @@ def _carry(idxs_ds, seq, drain, value):
     return out
 
 
+@numba.njit
+def _backed(idxs_ds, seq, z, area, smallest, power):
+    """Floodplain by flow paths, as pyflwdir's `floodplains`: ground no higher than the flood of the river it drains to, which stands area^power over the bed of
+    each river that drains `smallest` km2. Here a river also takes the flood of the one it leads to where that stands higher, as water backs up it."""
+    level, on = np.full(z.size, -np.inf), np.zeros(z.size, np.bool_)
+    for i in seq:  # up from the sea
+        below = level[idxs_ds[i]] if idxs_ds[i] != i and on[idxs_ds[i]] else -np.inf
+        if area[i] >= smallest:
+            level[i], on[i] = max(z[i] + area[i] ** power, below), True
+        elif z[i] <= below:
+            level[i], on[i] = below, True
+    return on
+
+
 # pyflwdir runs these two loops over every pixel in plain Python.
 _hand, _floodplains = numba.njit(dem.height_above_nearest_drain), numba.njit(dem.floodplains)
 
@@ -404,6 +418,8 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     drop = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), under.ravel()).reshape(z.shape)
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
+    elif flood_rule == "backwater":
+        flood = _backed(flw.idxs_ds, flw.idxs_seq, zf.ravel().astype("float64"), np.where(land, upa, -1.0).ravel(), P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape)
     else:
         flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(land, upa, NODATA).ravel(),
                              P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape) == 1
