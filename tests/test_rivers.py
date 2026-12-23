@@ -129,3 +129,12 @@ def test_levels_turn_a_river_that_flat_ground_would_not():
     west, east = 16, 1
     assert (rivers.directions(z, levels)[3, 2:38] == west).all()
     assert (rivers.directions(z, levels > 0)[3, 2:38] == east).all()
+
+
+def test_a_firth_leads_to_the_sea():
+    from wold.sources.ground import tideways
+
+    low, sea = np.zeros((5, 12), bool), np.zeros((5, 12), bool)
+    sea[:, :2] = low[:, :2] = low[2, 2:9] = low[4, 11] = True
+    way, pool, land = tideways(low, sea, np.array([2 * 12 + 8, 4 * 12 + 11, 0 * 12 + 6]))
+    assert way.tolist() == [2 * 12 + c for c in range(8, 0, -1)] and not len(pool) and not len(land)
