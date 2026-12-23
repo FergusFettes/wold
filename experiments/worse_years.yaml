@@ -34,3 +34,10 @@ second result, build:
   so: rain's shapes move to -0.2, -0.1 and 0, as warmth's. Chosen on build
 third run, expected: working 18 of 20, and it misses by no more than none in all four
 test, once, if the third run holds: eight worsts, two spans of 65 years. Expected 7 of 8 held by working, 5 by none
+third result, build: held none 15 of 20, low 17, working 20, high 19. Working misses by no more than none in all four, and by a fifth less for cold winters
+test, looked at once, two spans of 65 years:
+  held: none 6 of 8, low 6, working 7, high 3
+  the one working missed: the driest summer half of 1766 to 1830 was milder, 0.69 of normal, than the 0.24 to 0.60 foretold
+  how loose: driest summer half none 0.055, working 0.128, worse; driest 18 months 0.017, 0.014; coldest winter 0.66, 0.48; hottest summer level
+  verdict: FAIL by the mark, which wants all eight. Stretching helps cold winters and makes dry summers too dry. It stays off
+  the test spans are spent for this rule. Another try needs other long records

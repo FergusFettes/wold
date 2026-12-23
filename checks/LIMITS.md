@@ -7,6 +7,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | Weather is dealt from 76 recorded years (1950 on), each used once before any comes again | Any year worse than those on record; runs of dry or cold years, except by luck | 5.2 |
 | The average climate is today's in every century | Cold and warm centuries | history |
 | Bank and floodplain flood 2 and 10 days, every year alike; above the flood line never | The hundred-year flood, and years without one. Gauges say 2.2 days on the floodplain, more after wet winters (`--gauged-floods`). Off: weald's woods there turn to beech, as the 10 days stand in for wet roots | 3.7 |
+| One water table under a square | Two: the head in the rock, which boreholes show, and the water in a river's silt, which roots meet. On floodplains the boreholes cannot say which wold has (experiments/floodplain_water.yaml) | 2.4 |
 | Water left standing in hollows after a flood or rain has no days of its own | Wet hollows that stay under water for weeks; nothing measured to set it by | 2.9 |
 | Rivers, lakes and coast stay where they are | New bars, cut-offs, filled lakes: fresh bare ground | 3.12 |
 | Landslips and avalanches never happen; scour is zero away from rivers | Fresh ground on slopes | none yet |
