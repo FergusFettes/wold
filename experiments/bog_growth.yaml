@@ -44,3 +44,9 @@ cause a, slope drains the peat:  # written before it is built. Second rule kept 
   expected: "water 0.03 to 0.06 m lower on slopes over 3 degrees, and three to four times less litter reaching it. Mapped hill peat 1.5 to 2.5 m from 5.9; low flat squares unchanged to 5 %; places under 3 degrees 3 to 4 m"
   mark: "mapped hill peat within a factor of 2 of the build probes, 0.68 m. A FAIL is likely, as the start is still the first year"
   shown: "hills and low ground apart, with the spread of both the grown and the probed. Build probes only"
+result of a:  # bog_growth.py slowing slope
+  hills, peat mapped: "5 squares, 3.1 m, quarters 1.7 to 3.4, from 5.9; 81 probes, 0.68 m, quarters 0.2 to 0.8. FAIL, and deeper than foretold"
+  hills, none mapped: "35 squares, 2.8 to 3.8 m; probes 0.13 to 0.28, thin organic soil and mostly no bog"
+  low ground: "2 squares, 1.8 m; probes 2.1, quarters 0.2 to 3.0"
+  growth: "0.56 mm a year at first, 0.13 at last; 49 g/m2 a year reaches the water, well inside Clymo's 36 to 78"
+  so: "slope is kept: it halves the hills and brings the rate of growth into line. What is left is that every square is a bog, and from year one"
