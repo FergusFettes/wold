@@ -19,3 +19,12 @@ cause: "wold's river rule waits twice. Water passes the engine's own water table
 next, before it is run:
   trial: "one wait. The shares that wait and the days fitted again to winter over summer flow of the build gauges, by the same rule as before, a sixth of the basins left out at a time"
   expected: "within 0.3 months in all but the dry east; winter over summer no worse than the 1.28 of the double wait, on basins left out"
+result, one wait, build:  # basins left out of the fit; the double wait was fitted to all of them
+  months late: "0.39 in the middle, from 1.08. Wet west 0.45, middling rain 0.23, under 800 mm 0.81, chalk 0.71 early"
+  winter over summer: "1.26 times out in the middle, from 1.25; within 1.5 for 69 %, from 77"
+  each month's flow: "0.22 of the mean flow out in the middle river, from 0.37"
+  through recorded years: "0.38 late, 1.23 out, 73 %, each month 0.19 out"
+  prediction: "right on winter over summer; the wet west and limestone stay later than the 0.3 hoped for"
+  fit: "the average year: chalk 1.0, limestone 0.86, sand and sandstone 0.90, other 0.77 of the water waits, 97 days"
+does soil that must fill first show in rivers: "perhaps, and only in the dry east, 0.7 to 0.8 months late. Not a general fault. On clay and till under 1,000 mm, 0.5"
+seen in passing: "a score of winter over summer cannot see a whole year shifted by a month; each month's flow can"
