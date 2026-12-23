@@ -21,3 +21,13 @@ cause 2, water held in the silt:  # experiments/silt_water.py. Written before th
   measured: Boxford 0.18, 0.11; Robberby 0.3, 0.15; Tarland 0.9, 0.7
   so: Robberby mended, Boxford half mended as the rock feeds it, Tarland too wet in winter, as its silt lies on gravel or is drained
   fail if: the mean miss over the six numbers is not under half of today's
+result, cause 2, build:  # silt_water.py
+  summer then winter, m: Boxford 0.86, 1.04; Robberby 0.60, 0.03; Tarland 0.47, 0.15
+  mean miss over the six: 1.20 m today, 0.50 held. It passes. With L at 50 m 0.54, at 300 m 0.48, so the width hardly matters
+  worse: Tarland's winter, 0.15 where 0.7 is measured. Today's rule has 1.00
+  Boxford: still 0.7 to 0.9 too deep, as nothing feeds it from the chalk
+test, before the levels are read. The rule is frozen as silt_water.held, no number changed:
+  Invercauld: today 3.36, 2.44; held 0.51, 0.10. Expected measured 0.8, 0.6, as its layers are little gleyed and its river is quick
+  Carlisle: today 2.70, 2.05; held 0.48, 0.02. Expected measured 0.8, 0.4
+  Dun Fell: no floodplain, so the rule says nothing. Reported only
+  pass if: the mean miss over the four numbers is under half of today's
