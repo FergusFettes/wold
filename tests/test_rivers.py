@@ -122,7 +122,7 @@ def test_levels_turn_a_river_that_flat_ground_would_not():
     z[:, 0] = 0.0  # the sea lies west, and lower ground opens to the east
     z[:, 39] = -1.0
     levels = np.full(z.shape, np.nan, "float32")
-    levels[3, :36] = 0.001 * np.arange(36)
-    codes = rivers.directions(z, levels)
-    assert (codes[3, 2:35] == 16).all()  # west
-    assert (rivers.directions(z, np.isfinite(levels))[3, 20:35] != 16).any()
+    levels[3, 1:39] = 0.001 * np.arange(1, 39)
+    west, east = 16, 1
+    assert (rivers.directions(z, levels)[3, 2:38] == west).all()
+    assert (rivers.directions(z, np.isfinite(levels))[3, 2:38] == east).all()
