@@ -1,0 +1,13 @@
+# Does wold's soil go sour at the pace of soils whose age is known? Written before the run. No peat date is in it
+soils:
+  Sustenpass: "Swiss moraines of granite and gneiss, 30 to 10,000 years, 0 to 2 degC, 1,700 to 2,000 mm. Musso et al. 2022, Geosciences 12, 99, table 1 (CC BY). pH in CaCl2 of the upper 0.2 m or so"
+  Klausenpass: "the same paper's moraines of limestone, 110 to 13,500 years, 2 degC, 2,000 mm; fresh till is 55 % carbonate at the top, 24 % after 160 years"
+  Glen Feshie: "Cairngorm river terraces, 80 to 13,000 years. Bain et al. 1993, Geoderma 57: base saturation % of the Ah layer = 3.372 + 22.612 exp(-0.0007365 t). Read in the abstract alone, off a third party's copy"
+  use: "to build with: these soils may be fitted to if the chemistry fails, the peat dates never"
+runs: "the chemistry as it stands, grass, top layer 0.2 m of 0.5, all sites full of bases at the start, and carbonate as in the youngest soil. Water leaving: rain less 300 mm on the Alps; 0.6 m at Glen Feshie, whose rain the abstract does not give, with 0.3 and 0.9 beside it"
+left out: "stones, 60 to 80 % of these moraines, and none in wold: true soils hold a third of the bases and should sour faster"
+expected:
+  Sustenpass: "6.0 at 30 years (seen 6.1), 4.6 at 160 (4.7 and 5.5), 4.2 at 3,000 (4.6 and 5.0), 4.1 at 10,000 (3.4 and 3.6). Within 0.7 but for the oldest, whose top is peaty"
+  Klausenpass: "lime gone from the top between 500 and 2,000 years; seen between 160 and 4,900. Then 5.0, seen 4.5 to 6.6"
+  Glen Feshie: "from 25 % to under 10 % within 500 years, where the curve takes 1,650. Too fast by three"
+mark: "typical miss under 0.7 pH; lime gone in the right span; the time for Feshie's fall within a factor of 2"
