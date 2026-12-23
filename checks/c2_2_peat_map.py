@@ -7,7 +7,7 @@ import numpy as np
 
 from wold.store import fetch, load_manifest
 
-STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-7b9c022/natural"))
+STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-d2f7cd1/natural"))
 CHECK = dict(
     id="2.2", mark="finds 80 % of mapped peat squares, and 70 % of those it names are mapped", data=["checks/data/peat_map.npz", "a 1 km cut of Britain"],
     licence="Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute), Welsh Government (deep peat)",
