@@ -301,7 +301,7 @@ def _steps(line, forward, spacing: float):
     """Points along each line, in the way it flows, `spacing` m apart or less: which line each is of, and x and y."""
     n = np.maximum(np.ceil(shapely.length(line) / spacing).astype(int), 1)
     i = np.repeat(np.arange(len(line)), n + 1)
-    k = (np.arange(len(i)) - np.repeat(np.r_[0, np.cumsum(n + 1)[:-1]], n + 1)) / n[i]
+    k = (np.arange(len(i)) - np.repeat(np.cumsum(n + 1) - n - 1, n + 1)) / n[i]
     return i, k, shapely.get_coordinates(shapely.line_interpolate_point(line[i], np.where(forward[i], k, 1 - k), normalized=True))
 
 
@@ -413,6 +413,8 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
     def paint(i, r, c, v, s):
         """Pixels r, c in the order they flow, each of line i, at level v, the line carrying s."""
         ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx) & np.isfinite(v)
+        if not ok.any():
+            return
         np.minimum.at(out, r[ok] * nx + c[ok], v[ok].astype("float32"))
         new = np.r_[True, (np.diff(i) != 0) | (np.diff(r) != 0) | (np.diff(c) != 0)] & ok
         i, r, c, s = i[new], r[new], c[new], s[new].astype("float32")
