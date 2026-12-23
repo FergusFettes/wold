@@ -160,8 +160,8 @@ The question is where movement piles up, not only where it is possible. Someone 
 | 6.8 | Portages between rivers | C | *tarbert* names (?) | *better than random necks* | NONE | later |
 | 6.9 | Bridging points | C | medieval bridges (?) | *better than random* | NONE | later |
 | 6.10 | Harbours and landing beaches | C | recorded ports (?) | *2 in 3 found* | NONE | later |
-| 6.11 | Holds at 50, 100 and 250 m | A C | itself | *15 of the top 20 gates on the same stretch: half the shorter one within 250 m of the other* | FAIL: 15 of 20 at 100 m, 9 at 250 m; luck gives 0.4 | now |
-| 6.12 | Holds when the box doubles | A C | itself | *15 of the top 20 on the same stretch; report the margin needed* | FAIL: 9 of 20. With 10 km of land counted round the box, 15; luck gives 0.6. So gate maps count 10 km round them | now |
+| 6.11 | Holds at 50, 100 and 250 m | A C | itself | *15 of the top 20 gates on the same stretch: half the shorter one within 250 m of the other* | FAIL: 14 of 20 at 100 m, 12 at 250 m; luck gives 0.6 | now |
+| 6.12 | Holds when the box doubles | A C | itself | *15 of the top 20 on the same stretch; report the margin needed* | FAIL: 8 of 20. With 10 km of land counted round the box, 14, one short; luck gives 0.7. Gate maps count 10 km round them | now |
 
 ## Card 7. Living off it
 
