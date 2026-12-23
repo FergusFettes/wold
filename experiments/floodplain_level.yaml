@@ -63,3 +63,10 @@ way out by the nearest channel, sized and dropped:  # arithmetic from the four s
   chalk, Upavon: "214 m for 183; 17 years for 13"
   sand, Dirtness: "767 m for 500; 223 years for 95"
   so: "no help, and slower on two of four. Channels here are those with 1 km2 or more above them; ditches and creeks are finer than the map. Water in this ground leaves by plants and over the surface, whichever length is taken"
+fens and coast under grass, weald's own set-up, tree cover held at a half:  # wold's drought index, 1 is no drought; summer depth in m
+  Wicken: "bare 1.00 and 1.8 m; grass 0.84 and 4.9; held 0.84 and 3.7; fen rule 0.98 and 0.6"
+  Swaton: "bare 1.00 and 0.9; grass 1.00 and 1.5; held 0.98 and 1.1; fen rule 1.00 and 0.4"
+  coast: "bare 1.00 and 2.0; grass 0.91 and 4.2; held 0.91 and 1.3; the fen rule does not reach it, as it is not peat"
+  dry riverbank: "bare 0.99 and 4.0; grass 0.89 and 4.2; held 0.92 and 2.5"
+  so: "the held rule does reach them, as their ground is floodplain by class, but where grass drinks more than it rains it only keeps what fell. Fens stay wet by water from outside, which the fen rule gives: 10 mm a month, from one site, secondhand"
+  missing: "a coastal marsh has no water from sea or ditch"

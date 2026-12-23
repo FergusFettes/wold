@@ -1,0 +1,96 @@
+"""Rivers on made-up ground."""
+
+import numpy as np
+import pytest
+
+from wold import habitat, rivers
+
+
+def valley(n=120):
+    """A valley falling south, with a side stream from the east half way down."""
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    z = 200 - 0.5 * y + 0.4 * np.abs(x - 40)
+    return z + 0.05 * np.random.default_rng(0).random(z.shape)
+
+
+@pytest.fixture(scope="module")
+def net():
+    z = valley()
+    runoff = np.ones((12, 6, 6)) * (50 + 40 * np.cos(np.arange(12) / 6 * np.pi))[:, None, None]
+    return z, runoff, rivers.network(z, rivers.directions(z, np.zeros(z.shape, bool)), runoff, (0, 0, 6000, 6000), 20)
+
+
+def test_all_rain_that_runs_off_arrives(net):
+    _, runoff, n = net
+    out = n.flow[n.down < 0].sum(0)
+    ground = n.area_km2[n.down < 0].sum()
+    np.testing.assert_allclose(out, runoff[:, 0, 0] / 1e3 * ground * 1e6 / (rivers.YEAR_S / 12), rtol=1e-5)
+    assert ground > 0.8 * 36
+
+
+def test_same_as_the_routing_of_habitats(net):
+    z, runoff, n = net
+    flw = habitat._flow(z, rivers.RES)
+    np.testing.assert_allclose(n.area_km2, flw.upstream_area("km2").ravel()[n.cell], rtol=1e-5)
+    np.testing.assert_allclose(n.mean * rivers.YEAR_S / 1e3, runoff[:, 0, 0].sum() * n.area_km2, rtol=1e-4)
+
+
+def test_rivers_run_down_and_grow(net):
+    _, _, n = net
+    on = n.down >= 0
+    assert (n.down[on] > np.flatnonzero(on)).all()
+    assert (n.z[n.down[on]] <= n.z[on]).all() and (n.area_km2[n.down[on]] > n.area_km2[on]).all()
+    joins = np.bincount(n.down[on], minlength=n.cell.size) > 1
+    assert (n.reach[n.down[on]] == n.reach[on])[~joins[n.down[on]]].all()
+
+
+def test_width_depth_and_speed_carry_the_flow(net):
+    n = net[2]
+    np.testing.assert_allclose(n.width() * n.depth() * n.speed(), n.flow, rtol=1e-4)
+    flood = 20 * n.mean
+    assert (n.depth(flood) > n.depth().max(1)).all() and (n.speed(flood) > n.speed().max(1)).all()
+    assert n.depth(0 * n.mean).max() == 0
+
+
+def test_saved_and_loaded(net, tmp_path):
+    n = net[2]
+    n.save(tmp_path / "a.npz")
+    m = rivers.Network.load(tmp_path / "a.npz")
+    assert m.bounds == n.bounds and all(np.array_equal(getattr(m, k), getattr(n, k)) for k in ("cell", "down", "flow", "z", "reach"))
+
+
+def test_months_add_up_to_the_year():
+    m = np.arange(12)
+    tas = 9 - 6 * np.cos((m + 0.5) / 6 * np.pi)
+    pr, pet = np.array([np.full(12, 100.0), np.full(12, 50.0)]), np.array([np.maximum(6 * tas, 2)] * 2)
+    q = rivers.monthly_runoff(np.array([tas, tas]), pr, pet)
+    np.testing.assert_allclose(q.sum(1), habitat.runoff(pr, pet))
+    assert (q[:, [0, 1, 11]].mean(1) > q[:, 5:8].mean(1)).all()
+
+
+def test_waiting_keeps_the_year_and_flattens_the_season():
+    q = 50 + 40 * np.cos(np.arange(12) / 6 * np.pi)
+    late = rivers.wait(q, 60)
+    assert late.sum() == pytest.approx(q.sum()) and np.ptp(late) < 0.8 * np.ptp(q) and late.argmax() > q.argmax()
+    np.testing.assert_allclose(rivers.wait(q, 0.1), q)
+
+
+def test_rivers_end_at_the_coast_but_not_in_the_fens(net):
+    z = valley()
+    z -= z[100].min()  # the south end lies under sea level
+    d8 = rivers.directions(z, np.zeros(z.shape, bool))
+    n = rivers.network(z, d8, net[1], (0, 0, 6000, 6000), 20)
+    none = rivers.ashore(n, np.zeros(z.shape, bool))
+    assert none.cell.size < n.cell.size and none.floor[none.down < 0].min() > 0 and (none.down[none.down >= 0] > np.flatnonzero(none.down >= 0)).all()
+    mapped = np.zeros(z.shape, bool)
+    mapped.flat[n.cell] = True
+    assert np.array_equal(rivers.ashore(n, mapped).down, n.down)
+
+
+def test_channels_start_lower_down_on_bare_chalk():
+    z = np.add.outer(np.arange(400, 0, -1.0), np.abs(np.arange(60) - 30.0)).astype("float32")  # one straight valley, 50 m pixels
+    d8 = rivers.directions(z, np.zeros(z.shape, bool))
+    runoff = np.full((12, 20, 3), 50.0)
+    first = lambda chalk: rivers.network(z, d8, runoff, (0, 0, 3000, 20_000), 20, chalk=np.full((20, 3), chalk)).area_km2.min()  # noqa: E731
+    assert first(False) == pytest.approx(habitat.P["channel_min_km2"], abs=0.2)
+    assert first(True) == pytest.approx(habitat.P["channel_chalk_km2"], abs=0.5)

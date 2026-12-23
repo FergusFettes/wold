@@ -1,0 +1,396 @@
+"""Rivers as linked lines: flow by month, width, depth and speed on the 50 m routing.
+
+Yearly flow is `habitat.runoff` summed down the river. The engine shares it over the months. Depth and speed follow from
+any flow handed in, so a flood, a dry week or another century works the same way. The climate is HadUK-Grid's mean of 1981 to 2010.
+
+    python -m wold.rivers out/rivers/britain.npz        all of Great Britain, about 9 GB of memory
+    python -m wold.rivers FILE XMIN YMIN XMAX YMAX      a box; rivers that rise outside it come out too small
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass, fields
+from pathlib import Path
+
+import numba as nb
+import numpy as np
+
+from . import habitat
+from .grid import Grid
+
+RES = 50.0
+BRITAIN = (0, 0, 660_000, 1_230_000)
+YEAR_S = 31_556_952.0
+PARAMS = {
+    "station_width_exp": (0.26, "Leopold and Maddock 1953, USGS PP 252: width at one place grows as flow^0.26"),
+    "station_depth_exp": (0.40, "Leopold and Maddock 1953: and depth as flow^0.40"),
+    "width_at_mean": (8.04, "measured: water width, m, at a mean flow of 1 m3/s. 984 of the least modified River Habitat Survey sites, England (Environment Agency, OGL v3; experiments/river_size.py). On land left out 62 % are within 1.5"),
+    "width_exp": (0.458, "measured: as width_at_mean"),
+    "run_at_mean": (0.273, "measured: same sites, May to September. On land left out 41 % are within 1.5; two surveys of one site agree so on 63 %"),
+    "depth_exp": (0.209, "measured: as run_at_mean"),
+    "depth_slope_exp": (-0.120, "measured: as run_at_mean"),
+    "riffle_share": (0.50, "measured: as run_at_mean; depth on a riffle over that of a run in a river of the same size and slope"),
+    "slope_widths": (50.0, "prior (landsim priors/rivers.yaml, 20 to 100): slope is taken over this many bankfull widths, several riffles and pools"),
+    "slope_min_m": (1000.0, "prior (landsim): and over no less than this, above the noise of OS Terrain 50"),
+    "slope_max_m": (10_000.0, "prior (landsim): and no more"),
+    "slope_floor": (1e-5, "prior (landsim): flat and tidal reaches"),
+    "wait_days": (47.0, "measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges (experiments/river_season.py). On basins left out, "
+                  "the middle river is 1.28 times out and 68 % are within 1.5. Brutsaert 2008 gives 45 +- 15 days for low flows"),
+}
+P = {k: v[0] for k, v in PARAMS.items()}
+# Share of the runoff that waits in the ground before it reaches the river, by what it drains through. Fitted with wait_days.
+WAITS = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
+
+
+@nb.njit(cache=True)
+def _links(d8, keep):
+    """For the kept pixels, numbered along the grid: the number of the pixel downstream, -1 where the river leaves."""
+    ny, nx = d8.shape
+    number = np.full(ny * nx, -1, np.int32)
+    cells = np.flatnonzero(keep.ravel())
+    for i in range(cells.size):
+        number[cells[i]] = i
+    down = np.full(cells.size, -1, np.int32)
+    for i in range(cells.size):
+        r, c = cells[i] // nx, cells[i] % nx
+        dr, dc = _to(d8[r, c])
+        if (dr or dc) and 0 <= r + dr < ny and 0 <= c + dc < nx:
+            down[i] = number[(r + dr) * nx + c + dc]
+    return cells, down
+
+
+@nb.njit(cache=True, inline="always")
+def _to(code):
+    if code == 1: return 0, 1  # noqa: E701
+    if code == 2: return 1, 1  # noqa: E701
+    if code == 4: return 1, 0  # noqa: E701
+    if code == 8: return 1, -1  # noqa: E701
+    if code == 16: return 0, -1  # noqa: E701
+    if code == 32: return -1, -1  # noqa: E701
+    if code == 64: return -1, 0  # noqa: E701
+    if code == 128: return -1, 1  # noqa: E701
+    return 0, 0
+
+
+@nb.njit(cache=True)
+def _gather(d8, land, layer, f):
+    """`layer` (cells of f pixels) summed down the rivers, each pixel with its own, and the number of pixels reached. Pixels with
+    nothing upstream start, and each is passed on once all that drain to it are in."""
+    ny, nx = d8.shape
+    waits = np.zeros((ny, nx), np.uint8)
+    for r in range(ny):
+        for c in range(nx):
+            dr, dc = _to(d8[r, c])
+            if land[r, c] and (dr or dc) and 0 <= r + dr < ny and 0 <= c + dc < nx:
+                waits[r + dr, c + dc] += 1
+    total = np.zeros((ny, nx))
+    done = 0
+    for r0 in range(ny):
+        for c0 in range(nx):
+            if not land[r0, c0] or waits[r0, c0] != 0:
+                continue
+            r, c = r0, c0
+            while True:
+                waits[r, c] = 255  # taken
+                done += 1
+                total[r, c] += layer[r // f, c // f]
+                dr, dc = _to(d8[r, c])
+                if not (dr or dc) or not (0 <= r + dr < ny and 0 <= c + dc < nx) or not land[r + dr, c + dc]:
+                    break
+                n, m = r + dr, c + dc
+                total[n, m] += total[r, c]
+                waits[n, m] -= 1
+                if waits[n, m] != 0:
+                    break
+                r, c = n, m
+    return total, done
+
+
+@nb.njit(cache=True)
+def _order(down):
+    """Pixel numbers with each before the one downstream of it."""
+    n = down.size
+    waits = np.zeros(n, np.int32)
+    for i in range(n):
+        if down[i] >= 0:
+            waits[down[i]] += 1
+    out, q = np.empty(n, np.int32), 0
+    for i in range(n):
+        if waits[i] == 0:
+            out[q] = i
+            q += 1
+    a = 0
+    while a < q:
+        d = down[out[a]]
+        a += 1
+        if d >= 0:
+            waits[d] -= 1
+            if waits[d] == 0:
+                out[q] = d
+                q += 1
+    return out[:q]
+
+
+@nb.njit(cache=True)
+def carve(down, z):
+    """A bed that never rises downstream. Pixels are in order, upstream first (landsim rivers.py)."""
+    out = z.copy()
+    for i in range(out.size):
+        if down[i] >= 0 and out[down[i]] > out[i]:
+            out[down[i]] = out[i]
+    return out
+
+
+@nb.njit(cache=True)
+def _slope(cell, down, z, nx, res, span, floor):
+    out = np.empty(cell.size, np.float32)
+    for i in range(cell.size):
+        j, far = i, 0.0
+        while far < span[i] and down[j] >= 0:
+            a, b = cell[j], cell[down[j]]
+            far += res if (a // nx == b // nx or a % nx == b % nx) else res * np.sqrt(2.0)
+            j = down[j]
+        out[i] = max((z[i] - z[j]) / far, floor) if far > 0 else floor
+    return out
+
+
+@nb.njit(cache=True)
+def _reach(down):
+    """A number for each stretch between two joins."""
+    n = down.size
+    into = np.zeros(n, np.int32)
+    for i in range(n):
+        if down[i] >= 0:
+            into[down[i]] += 1
+    out, last = np.full(n, -1, np.int32), 0
+    for i in range(n):
+        if out[i] < 0:
+            out[i] = last
+            last += 1
+        d = down[i]
+        if d >= 0 and into[d] == 1:
+            out[d] = out[i]
+    return out
+
+
+def width(flow, mean):
+    """Water width (m) at `flow`, m3/s, of a river whose mean flow is `mean`."""
+    mean = np.maximum(mean, 1e-9)
+    return P["width_at_mean"] * mean ** P["width_exp"] * (np.maximum(flow, 0) / mean) ** P["station_width_exp"]
+
+
+def depth(flow, mean, slope, at: str = "run"):
+    """Depth (m) of the water along a `run`, or over the nearest `riffle`, the shallow place between two of them."""
+    mean = np.maximum(mean, 1e-9)
+    d = P["run_at_mean"] * mean ** P["depth_exp"] * slope ** P["depth_slope_exp"] * (np.maximum(flow, 0) / mean) ** P["station_depth_exp"]
+    return d * {"run": 1.0, "riffle": P["riffle_share"]}[at]
+
+
+def speed(flow, mean, slope, at: str = "run"):
+    """Mean speed, m/s: the flow over width and depth."""
+    a = width(flow, mean) * depth(flow, mean, slope, at)
+    return np.where(a > 0, flow / np.maximum(a, 1e-12), 0.0)
+
+
+@dataclass
+class Network:
+    """Channel pixels, each before the one downstream of it."""
+
+    cell: np.ndarray  # flat index on the grid of `bounds` at RES
+    down: np.ndarray  # index into these arrays, -1 where the river leaves
+    area_km2: np.ndarray
+    z: np.ndarray  # water surface, m, never rising downstream
+    floor: np.ndarray  # the terrain as given at the same pixel, m: on 50 m pixels wider than the river, mostly its bank
+    slope: np.ndarray
+    reach: np.ndarray
+    flow: np.ndarray  # (n, 12) mean of each month of an average year of 1981 to 2010, m3/s
+    bounds: tuple
+    complete: bool = True  # False if rivers may enter the box from outside
+
+    @property
+    def shape(self):
+        x0, y0, x1, y1 = self.bounds
+        return round((y1 - y0) / RES), round((x1 - x0) / RES)
+
+    @property
+    def mean(self):
+        return self.flow.mean(1)
+
+    @property
+    def x(self):
+        return self.bounds[0] + (self.cell % self.shape[1] + 0.5) * RES
+
+    @property
+    def y(self):
+        return self.bounds[3] - (self.cell // self.shape[1] + 0.5) * RES
+
+    def width(self, flow=None):
+        return width(self.flow if flow is None else flow, self._mean(flow))
+
+    def depth(self, flow=None, at: str = "run"):
+        m = self._mean(flow)
+        return depth(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at)
+
+    def speed(self, flow=None, at: str = "run"):
+        m = self._mean(flow)
+        return speed(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at)
+
+    def _mean(self, flow):
+        return self.mean[:, None] if flow is None or np.ndim(flow) == 2 else self.mean
+
+    def save(self, path):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(path, **{f.name: getattr(self, f.name) for f in fields(self) if f.name not in ("bounds", "complete")},
+                            about=json.dumps({"bounds": self.bounds, "complete": self.complete, "params": PARAMS}))
+
+    @classmethod
+    def load(cls, path):
+        with np.load(path) as z:
+            about = json.loads(str(z["about"]))
+            return cls(**{k: z[k] for k in z.files if k != "about"}, bounds=tuple(about["bounds"]), complete=about["complete"])
+
+
+def waiting_rock(bedrock, superficial) -> np.ndarray:
+    """Which of WAITS each cell's rock and loose cover (classes of sources.ground) belongs to."""
+    bed, sup = np.nan_to_num(bedrock).astype(int), np.nan_to_num(superficial).astype(int)
+    return np.select([bed == 1, bed == 2, np.isin(bed, (3, 6, 15)) | np.isin(sup, (2, 5, 8, 10))], [0, 1, 2], 3)
+
+
+def wait(monthly, days):
+    """`monthly` (..., 12) after a store that empties by 1 - exp(-t / days), in an average year repeated for ever. The year's sum is kept."""
+    r = np.exp(-365.25 / 12 / days)
+    return sum((1 - r) * r**k * np.roll(monthly, k, -1) for k in range(12)) / (1 - r**12)
+
+
+@nb.njit(cache=True)
+def _at_sea(down, open_, most):
+    """Pixels on a run of `most` or more that are all `open_`, or on a shorter one that ends the river."""
+    n = down.size
+    above, below = np.zeros(n, np.int32), np.zeros(n, np.int32)  # length of the run up to and from each pixel, itself counted in both
+    for i in range(n):
+        if open_[i]:
+            above[i] += 1
+            if down[i] >= 0:
+                above[down[i]] = max(above[down[i]], above[i])
+        else:
+            above[i] = 0
+    for i in range(n - 1, -1, -1):
+        if open_[i]:
+            below[i] = most if down[i] < 0 else min(1 + below[down[i]], most)
+    return open_ & (above + below > most)
+
+
+def ashore(n: Network, courses) -> Network:
+    """The network without its ends at sea. The terrain holds the sea as flat ground at or under 0 m, and rivers run on over it. A kilometre or more
+    at or under 0 m with no mapped river beside it is sea, as is any such end. Drained land under sea level keeps its mapped rivers."""
+    from scipy.ndimage import binary_dilation
+
+    near = binary_dilation(courses, np.ones((3, 3), bool)).ravel()[n.cell]
+    keep = ~_at_sea(n.down, (n.floor <= 0) & ~near, round(1000 / RES))
+    number = np.where(keep, np.cumsum(keep) - 1, -1).astype(np.int32)
+    down = np.where(n.down >= 0, number[n.down], -1)[keep].astype(np.int32)
+    return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
+
+
+def monthly_runoff(tas, pr, pet, settle: int = 3) -> np.ndarray:
+    """Runoff of each cell by month, mm, (cells, 12): the engine's share of the year for each month, times the year's `habitat.runoff`."""
+    from .engine import Engine, Places
+
+    one = np.ones((len(tas), 1))
+    p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"))
+    e = Engine(p, ["fine"], ["simple"], ["off"], cover="grass")
+    out = np.zeros((len(tas), 12))
+    for _ in range(settle + 1):
+        for m in range(12):
+            before = e.books[0, :, 3].copy()
+            e.month(tas[None, :, m], pr[None, :, m], pet[None, :, m])
+            out[:, m] = e.books[0, :, 3] - before
+    year = out.sum(1, keepdims=True)
+    share = np.where(year > 0, out / np.maximum(year, 1e-9), 1 / 12)
+    return share * habitat.runoff(pr, pet)[:, None]
+
+
+def directions(z, courses) -> np.ndarray:
+    """Which way each pixel drains (D8 codes), mapped rivers first."""
+    from pyflwdir import dem
+
+    land = np.isfinite(z)
+    burnt = np.where(land, z, habitat.NODATA).astype("float32")
+    burnt[courses & land] -= habitat.P["river_carve_m"]
+    return dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
+
+
+def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) -> Network:
+    """z and `directions` on RES pixels; `runoff` mm a month, (12, cells down, cells across), cells of f pixels. `chalk`: which
+    cells are bare chalk, where channels start lower down (habitat.channel_share)."""
+    land = np.isfinite(z)
+    count, done = _gather(d8, land, np.ones(runoff.shape[1:]), f)
+    if done != land.sum():
+        raise ValueError("the flow directions hold a loop")
+    km2 = RES * RES / 1e6
+    share = habitat.channel_share(np.zeros(runoff.shape[1:], bool) if chalk is None else chalk)
+    cell, down = _links(d8, _gather(d8, land, share * km2, f)[0] >= 1 - 1e-9)
+    area = count.ravel()[cell] * km2
+    del count
+    flow = np.stack([_gather(d8, land, layer, f)[0].ravel()[cell] for layer in runoff.astype("float64")], 1) * (RES * RES / 1e3 / (YEAR_S / 12))
+    del d8
+    o = _order(down)
+    where = np.empty(o.size, np.int32)
+    where[o] = np.arange(o.size)
+    cell, down, area, flow = cell[o], np.where(down[o] >= 0, where[down[o]], -1).astype(np.int32), area[o], flow[o]
+    raw = z.ravel()[cell].astype("float64")
+    bed = carve(down, raw)
+    span = np.clip(P["slope_widths"] * habitat.P["width_coef"] * np.sqrt(habitat.P["bankfull_x_mean"] * flow.mean(1)), P["slope_min_m"], P["slope_max_m"])
+    nx = z.shape[1]
+    return Network(cell, down, area.astype("float32"), bed.astype("float32"), raw.astype("float32"), _slope(cell, down, bed, nx, RES, span, P["slope_floor"]), _reach(down), flow.astype("float32"),
+                   tuple(bounds), complete)
+
+
+def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None) -> Network:
+    """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
+    the flow directions in, the slow part: with it, a second run for new weather is quick."""
+    from .cut import climate_fields, plan_sources
+    from .sources.ground import bare_chalk, bgs625k, river_courses
+    from .sources.terrain import os_terrain50
+    from .split import stages
+
+    say = stages(log)
+    fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
+    clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1])
+    ok = np.isfinite(clim["pr"]).all(-1) & np.isfinite(clim["pet"]).all(-1) & np.isfinite(clim["tas"]).all(-1)
+    runoff = np.full((*cells.shape, 12), habitat.P["runoff_unknown_mm"] / 12)
+    runoff[ok] = monthly_runoff(*(clim[k][ok].astype(float) for k in ("tas", "pr", "pet")))
+    rock = bgs625k(raw, cells)
+    share = np.array(list(WAITS.values()))[waiting_rock(rock["bedrock_class"], rock["superficial_class"])][..., None]
+    runoff = (1 - share) * runoff + share * wait(runoff, P["wait_days"])
+    say("runoff by month")
+    z = os_terrain50(raw, fine).astype("float32")
+    say("terrain")
+    courses = river_courses(raw, fine)
+    if kept is None or not kept.exists():
+        d8 = directions(z, courses)
+        if kept is not None:
+            np.save(kept, d8)
+    else:
+        d8 = np.load(kept)
+    say("flow directions")
+    n = network(z, d8, np.moveaxis(runoff, -1, 0), bounds, round(1000 / RES), complete=tuple(bounds) == BRITAIN, chalk=bare_chalk(rock))
+    n = ashore(n, courses)
+    say(f"{n.cell.size} channel pixels")
+    return n
+
+
+def main():
+    from .sources import Raw
+
+    box = tuple(int(v) for v in sys.argv[2:]) or BRITAIN
+    out = Path(sys.argv[1])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy")).save(out)
+
+
+if __name__ == "__main__":
+    main()
