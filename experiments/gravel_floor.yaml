@@ -1,0 +1,19 @@
+# Water that comes up, or goes down, through the floor of a floodplain with permeable ground under it. Written before it is built
+why: "wold's floodplains go into winter too dry (refill.yaml), and at Boxford the head in the gravel stands within 0.02 to 0.10 m of the water in the peat over it, summer and winter (river_soil_water.yaml)"
+rule:
+  where: "floodplain and riverside fen whose rock is chalk, limestone, sandstone, conglomerate or young sand, or whose mapped cover is sand, gravel or river terrace. On clay, mudstone and hard rock nothing changes: gravel hidden under silt there is not on the map, and is said to be missing"
+  flow: "conductivity of the soil times the difference of heads over the floor's depth, up or down, solved within the step. Up, it is taken from the stream and no more than it carries; down, it goes to the stream"
+  head: "the river's level. Bare of banks, dredging and mills, a river fills its bed to the plain at bankfull, 5 times its mean flow (habitat.P). Its level at any other flow is by depth as flow to the 0.4 (rivers.P), with depth at mean flow from its size and slope. So the plain stands d (5^0.4 - f^0.4) over the river, d the mean depth, f flow over its mean: 0.90 d at mean flow, 1.15 d at half"
+  damped: "the head in the gravel follows the river late, by 4 S b2 / (pi2 T), b half the plain's width. S 0.2; T 300 m2 a day, a prior, 100 to 1,000 shown"
+  the hill: "its own head, higher than the river's, is left out. So this is the low case away from the river"
+  silt: "conductivity 156 mm a day as the table has it, and a low run at 10, the least of most at Hunworth"
+  replaces: "the fen's 10 mm a month, where the ground below is permeable. Elsewhere it stays"
+  for history: "the depth of today's bed is not used, so nothing of dredging or cutting down enters. Rivers that have cut down since are not known"
+different from what was ruled out: "sideways exchange through tens of metres of silt or peat. This goes through 1.5 m of it, upright"
+building sites, all read already: "Boxford, Hunworth, Wicken (mudstone below: must not change)"
+expected, m, new evaporation, open grass, no flood:
+  hunworth: "river 0.28 m3/s. Plain 0.4 m over the river at mean flow, 0.5 in summer. Summers near 0.5, winters 0.25; the well had 0.10, 0.33, 0.57 and 0.04 to 0.10. October 2009 0.6 in place of 1.42"
+  boxford: "summer 0.7, winter 0.5, against 0.18 and 0.11: too deep, as a chalk river swings less than the country does. Better than today's 2.06 and 1.42"
+  low silt: "within 0.1 m of the high run in winter, 0.2 deeper in summer"
+  winters too dry: "a floor that lets water down can hold the plain off the surface in wet winters. This is the likely loss"
+the one test: "Yarnton, on gravel. Not opened until this is frozen and weald's bench finds the woods no worse"
