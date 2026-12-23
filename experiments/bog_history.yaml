@@ -97,3 +97,12 @@ peat that spreads from wet ground, written before it is built:  # bog_spread.py
     inside a square: "Craggie Basin's 10 dates have a spread of 1,280 years; the model's at the same spots and over the whole square"
     map: "share of the square under bog against the mapped, and the squares half under bog against as many of the rainiest"
   expected: "a third to a half of wet hill ground is full from the first year, so still too early: gap 0.5 to 0.7. Spread inside the square 1,500 to 3,000 years. Rank among places 0.0 to 0.3. On the map no better than rain in finding, but too much bog: 1.3 to 2 times the mapped share"
+peat that spreads, result:  # bog_spread.py; 14 build places, 43 dates
+  curve: "gap 0.71 with fines and 0.67 by slope alone, from 0.92; luck 0.50. FAIL, as foretold, and better. 0.64 of places have a bog by 11,000 years ago (dates 0.00), 0.79 by 8,000 (0.50), all by 6,000 (0.64)"
+  order: "rank 0.34 and 0.48 among places, from -0.24; 14 places, so luck gives that much one time in four to ten"
+  inside Craggie Basin's square: "starts spread over 3,100 years on its whole ground, where the 10 dates spread 1,280. At the dated spots themselves the model starts all at once: they lie together, on ground that is full from the first year"
+  map: "87 % of ground ends as bog, 66 % by slope alone; 18 % is mapped. FAIL, far worse than foretold and worse than rain: likeness of shares -0.08 against 0.53"
+  why: "the licence to creep, more rain than evaporation, holds in nearly all of Britain. Drained ground beside a wet hollow is dry however much it rains"
+creep where wold's water can keep peat, written before it is run:
+  licence: "a square lets peat creep only in the times when the run by squares (out/bog-history-trees.npz) has a bog there: its own water, on its own rock and slope. Nothing else changes, and nothing is fitted"
+  expected: "the map comes back to 30 to 37 % of squares, right 40 to 45 %; share of ground 25 to 33 % bog, likeness of shares 0.4 to 0.5, near rain's. The curve no better, 0.65 to 0.75, as the dated squares nearly all are bogs from the start"
