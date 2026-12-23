@@ -1,0 +1,12 @@
+# Rain year by year from the Met Office's own grid, in place of TerraClimate. Written before any of its values are read
+why: "wold's rain swings 0.80 of a gauge's in summer halves and 0.85 in winters (rain_swing.yaml), as TerraClimate lays a station grid half a degree wide over a fine map of averages"
+source: "HadUK-Grid v1.3.2.ceda, monthly rain at 5 km, 1950 to 2025 of 1836 to 2025. Met Office, Open Government Licence v3 (its own readme). A layer made from it can ship, with its citation"
+use: "only each month's rain over the usual for that month. The mean stays wold's own, and warmth and evaporation stay TerraClimate's, of the same real years"
+stations: "the 15 old Met Office stations of rain_stretch.py, 8 build and 7 test. The grid is made from gauges, these most likely among them, so this shows that the grid holds a gauge's swing and is read rightly. It is no test of skill"
+care: "in rough hills few gauges stand, and the grid is smooth there too. MIDAS hill gauges can show that later"
+squares: "the grid is an input wherever wold runs. The deal of 100 km squares is for scoring only, and sealed squares are not scored"
+expected:
+  build and test stations: "spread 0.97 in summer halves and 0.98 in winters, 0.90 to 1.03 at single stations; follows them 0.98"
+  driest five summer halves: "within 0.02 of the gauge's; TerraClimate is 0.05 too wet"
+  drought in runs: "grass's five worst years fall by about 0.05, as with the stretch"
+mark: "5.1: spread between years within a tenth, both halves, at the middle test station, and nearer 1 than TerraClimate at 12 of the 15"
