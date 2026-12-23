@@ -79,10 +79,10 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
-| 3.1 | Yearly flow | G P A C | 458 gauges | 95 % within a factor of 2 | landsim PASS; wold UNTESTED | now |
-| 3.2 | Winter against summer | P A C | same gauges | *ratio within 1.3* | landsim FAIL: 1.7 times too small; wold UNTESTED | now |
-| 3.3 | Width | P A C | River Habitat Survey, half kept back. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *70 % within a factor of 1.5* | tried at only 5 places | now |
-| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *50 % within a factor of 1.5, and better than one line in drained area (40 %)* (was 70 %; set after the first score of 32 %). Two surveys of one site agree at 63 %, from 27 sites | FAIL: 42 % | now |
+| 3.1 | Yearly flow | G P A C | 458 gauges | 95 % within a factor of 2 | FAIL by a hair on build, PASS on test: 94.9 and 96.5 % within a factor of 2 | now |
+| 3.2 | Winter against summer | P A C | same gauges | *ratio within 1.3* | PART: 1.24 on build, within the mark, 1.26 on test in the middle. landsim was 1.7 times out | now |
+| 3.3 | Width | P A C | River Habitat Survey, half kept back. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *70 % within a factor of 1.5* | FAIL: 64 % on build, 62 on test within a factor of 1.5 | now |
+| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *50 % within a factor of 1.5, and better than one line in drained area (40 %)* (was 70 %; set after the first score of 32 %). Two surveys of one site agree at 63 %, from 27 sites | FAIL: 40 % on build, 42 on test | now |
 | 3.5 | Speed | A C | gaugings of flow and area (?) | *70 % within a factor of 1.5* | landsim looks too fast on the lower Trent and Ouse | next |
 | 3.6 | Bank height | P A | same survey | 70 % within a factor of 2 | PASS, 70 to 89 % | now |
 | 3.7 | Flood days and season | P A C | 230 English gauges, daily flows; the bank at the flood passed in two years of three | days a year beat one number's middle error by a fifth; winter share within 0.1 | FAIL: a rule from chalk and the river's seasons does no better than one number, 1.51 times out against 1.48. Its chalk term came from nine rivers in one corner, and failed on twenty elsewhere. Rivers stand over their banks 2.4 days a year, nine tenths of it in October to March; the 10 days wold gives every floodplain is right within 2 at 9 % of rivers, 2.2 days at 76 %. It cannot see how often banks are topped, set by definition, nor how far or how deep the water spreads | now |
@@ -91,7 +91,7 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 | 3.10 | Tidal reach | P C | recorded limits (?) | *within 5 km* | UNTESTED | later |
 | 3.11 | Ice, and rivers that dry up | A C | station and gauge records (?) | *days within a quarter* | NONE | later |
 | 3.12 | Wandering channels, cut-offs, islands | G P | old maps against new (?) | *movement a year within a factor of 2* | NONE | later |
-| 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | UNTESTED; tests snapping only, as mapped rivers steer the routing | now |
+| 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | PASS: 95.9 %. It tests snapping only, as mapped rivers steer the routing | now |
 | 3.14 | Low flow against high within a season: movers wait for a low day | A C | gauge flow records | *ratio within 1.5* | NONE | next |
 
 ## Card 4. Soil
@@ -101,8 +101,8 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
 | 4.1 | Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4 | G P C | national soil profiles (?), BGS soil depth layer | *2 in 3 within a factor of 1.5* | FAIL on a class check, 1,446 sites: deep 0.86 right and peat 0.88 on test, gleyed 0: wold has no gleyed layer, the second commonest class | now |
-| 4.2 | Stones and texture | P C | profiles (?) | *right class 2 in 3* | FAIL: coarse 0.35, medium 0.17, fine 0.31 right on test. Four in five measured topsoils are sandy; wold's lookup from rock calls most of them loam or clay loam. No stones and no gleyed layer yet | next |
-| 4.3 | Water it holds | P | profiles under old woods (?) | *within a quarter* | PART: measured tables used, no forest soils | next |
+| 4.2 | Stones and texture | P C | profiles (?) | *right class 2 in 3* | FAIL: coarse 0.84, medium 0.42, fine 0.35 right on test, 0.74 in all, with the texture the soil map names. The lookup from rock had 0.35, 0.17, 0.31 and 0.33. Always saying coarse gives 0.79, as four in five measured topsoils are sandy. Every texture holds the same water, so trees do not feel this yet (4.3). No stones and no gleyed layer yet | next |
+| 4.3 | Water it holds | P | profiles under old woods (?) | *within a quarter* | PART: every soil holds 150 mm a metre. On 20 measured profiles (Britain, Netherlands, Germany, France, Sweden; build half) that is 40 mm out in the middle, three tables by texture 44, 53 and 60, so texture is not used. The measured middle is 160. Test half unread; no forest soils | next |
 | 4.4 | Moisture through the year | P | 43 COSMOS-UK stations | *0.9 for the yearly cycle, 0.7 between summers* | PASS: 0.94 and 0.75 | now |
 | 4.5a | Rooting depth: the least of what the species does, the soil and the summer water | P | measured roots on shallow and wet soils (?) | *half within a factor of 1.5, and 10 points above the species median alone* (was 2 in 3, changed after the first result: 0.39 on test against 0.37) | FAIL: 0.39 on test, 0.37 for species alone; same-place ceiling 0.65 | now |
 | 4.5b | Uprooting: force per weight of stem, by species and soil | P | mapped storm damage, 1987 or later (?) | *better than gust alone* | UNTESTED; only 4 broadleaves measured | next |
@@ -158,8 +158,8 @@ The question is where movement piles up, not only where it is possible. Someone 
 | 6.8 | Portages between rivers | C | *tarbert* names (?) | *better than random necks* | NONE | later |
 | 6.9 | Bridging points | C | medieval bridges (?) | *better than random* | NONE | later |
 | 6.10 | Harbours and landing beaches | C | recorded ports (?) | *2 in 3 found* | NONE | later |
-| 6.11 | Holds at 50, 100 and 250 m | A C | itself | *15 of the top 20 gates, each within 250 m* | NONE | now |
-| 6.12 | Holds when the box doubles | A C | itself | *15 of the top 20; report the margin needed* | NONE | now |
+| 6.11 | Holds at 50, 100 and 250 m | A C | itself | *15 of the top 20 gates on the same stretch: half the shorter one within 250 m of the other* | FAIL: 13 of 20 at 100 m, 7 at 250 m; luck gives 0.4 | now |
+| 6.12 | Holds when the box doubles | A C | itself | *15 of the top 20 on the same stretch; report the margin needed* | FAIL: 11 of 20. With 10 km of land counted round the box, 16; luck gives 0.8. So gate maps count 10 km round them | now |
 
 ## Card 7. Living off it
 

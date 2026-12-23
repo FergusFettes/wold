@@ -1,0 +1,32 @@
+# Does texture tell how much water a soil holds better than one number? Written before any measured value is fetched
+data: "WoSIS (ISRIC), water held at 33 and 1500 kPa in the same layer, with its sand, clay and carbon. 153 layers of 43 profiles in Britain, the Netherlands, Germany, France and Sweden; under CC BY 3.0 and 4.0 but for SPADE's, which are for scoring only"
+why abroad: "only 9 British layers have both limits. The other countries are the nearest with any"
+split: "whole profiles, 45 build, 45 test, 10 sealed, wold.cards.deal with the seed 'water held'. Sealed values are never written down"
+measured: "water between the two limits, mm a metre of fine earth. Each profile one vote"
+rules:
+  flat: "150 mm, today's"
+  class: "Saxton and Rawls 2006 at the middle of each texture class and 2.5 % organic matter: the only form a map can feed"
+  own: "the same equations with the layer's own sand, clay and carbon: the best the equations could do"
+care: "the equations were set on American farm soils. At 33 kPa a sand has already lost water that roots use, so sands may read low; British practice takes 5 or 10 kPa"
+nothing is fitted: "so build and test differ only in when they are read"
+expected:
+  build: "middle miss: flat 45 mm, class 35, own 30. Sands hold 70 to 90 where class says 50 to 60"
+  test: "class beats flat by 5 mm or more, or it stops here"
+stones: "the maps wold reads carry no stone share, so none is taken off. Stones by volume would take off their share"
+peat: "keeps its own number, bog_held"
+result, build:  # water_held.py, 71 layers of 20 profiles
+  middle miss: "flat 40 mm, class 44, own 53; mean miss 70, 77 and 85. Texture does not beat one number. FAIL, and it stops here"
+  leans: "all three read low, flat by 25 mm, class by 50. The measured middle is 160 mm"
+  by class, measured against the equations: "sand 50 and 46; sandy loam 140 and 98; loam 120 and 142; silt loam 160 and 204; clay loam 160 and 134; clay 180 and 107; silty clay 225 and 139"
+  so: "clays and sandy loams hold more here than the American equations say. Only sand stands far from 150, and that is two profiles"
+  own: "worse than class, so the layer's own sand, clay and carbon help no more"
+  care: "values are whole per cents of volume, so steps of 10 mm; layers of one class run from 70 to 390"
+test: "not read. It is kept for a better rule"
+prediction: "wrong: class was to beat flat by 10 mm"
+a fourth rule, before it is scored:  # wold had it already, in engine.storage, and it was missed above
+  british: "Agricultural Land Classification table 14, about 3,600 undisturbed cores of over 1,000 British profiles, topsoil and subsoil by texture, moderate structure"
+  care: "its wet limit is 5 kPa, 10 in sands, not 33, so it counts water the measured values here leave out, and should read high by 20 to 50 mm"
+  expected: "leans +20 mm; middle miss 40, no better than flat on these layers. The test is unfair to it, whichever way it falls"
+result, british, build:  # 71 layers
+  score: "middle miss 60 mm, mean 72, leans -7. It does not beat flat"
+  prediction: "wrong on the lean, which was to be high. So flat stands against three tables"

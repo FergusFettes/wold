@@ -361,7 +361,7 @@ rules:
     status: measured
     cite: ''
     read: none
-    how: an option. Chosen on soil profiles
+    how: 'the default. Chosen on soil profiles; on others the right group for 0.74, the lookup 0.33 (check 4.2)'
   organic acids:
     code: [engine.chemistry.organic]
     equation: 'A = m DOC / (1 + 10^(pK - pH)), pK = a + b pH + c pH^2'
