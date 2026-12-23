@@ -59,3 +59,7 @@ which way the depth is wrong, build wells:  # rock_water_depth.py, rock_water_ch
   cause: the nearest channel is often a dry valley. Measured from channels that drain 10 km2 or more, chalk's table sits at the channel, middle -0.1 m. At 1 km2 it is 7.6 m below, at 30 km2 4.4 m above
   same test, others: young sands cross near 10 km2, limestone near 2, sandstone and mudstone at 1 or less
   next, after floods: streams hold the table up only where they run all year, a drained area by rock. Seen on build before it was thought of, so its proof is the test wells
+
+struck:  # measured from another network's streams, not wold's; see the correction in channel_months.yaml
+  figures: every shallow error and depth class in this file, for soil and for rock alike, and the claim that streams start at 1 km2 on chalk in wold
+  stands: memories, yields, swings, the 37 % of neighbours, the rivers' result, and what the table by rock does to wetness

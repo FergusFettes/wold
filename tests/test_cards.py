@@ -1,5 +1,7 @@
 import subprocess
+from pathlib import Path
 
+import numpy as np
 import pytest
 
 from wold import cards
@@ -70,3 +72,11 @@ def test_the_real_checks_load_and_are_listed():
     root = cards.Path(__file__).parents[1] / "checks"
     listed = {i for c in cards.yaml.safe_load((root / "cards.yaml").read_text()).values() for i in c["checks"]}
     assert {cards.load(p).CHECK["id"] for p in root.glob("c*_*.py")} <= listed
+
+
+def test_wells_are_measured_from_the_stream_the_engine_drains_to(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[1] / "checks")
+    from c2_4_water_table import over_stream
+
+    d = {"cell_height": np.array([100.0]), "area": np.array([[0.25, 0.75]]), "height": np.array([[0.0, 20.0]])}
+    assert over_stream(d, np.array([95.0])) == pytest.approx([10.0])  # the stream lies at 85 m

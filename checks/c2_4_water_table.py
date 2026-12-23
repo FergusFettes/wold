@@ -43,6 +43,11 @@ def pumped(level) -> np.ndarray:
     return late | (drift > 2 * summary(level)[2])
 
 
+def over_stream(d, datum) -> np.ndarray:
+    """The well over the stream the engine drains to: the square's height less its habitats' mean height over that stream, both from the store."""
+    return np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)
+
+
 def compare(data, rock_table: bool = False):
     """Per well of the part: measured and modelled depths (summer, winter) and swing."""
     at = {r["id"]: r for r in csv.DictReader(open(data.file("wells.csv")))}
@@ -52,7 +57,7 @@ def compare(data, rock_table: bool = False):
         raise FileNotFoundError(f"no {data.part} wells fetched")
     d = {k: d[k] if k in ("habitats", "years") or k.startswith("year_") else d[k][on] for k in d.files}
     datum = np.array([float(at[i]["datum"]) for i in d["id"]])
-    over = np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)  # over wold's own stream, at the well itself
+    over = over_stream(d, datum)
     with np.errstate(all="ignore"):
         seen = summary(d["level"].astype(float))
         made = summary(np.where(np.isnan(d["level"]), np.nan, modelled(d, rock_table=rock_table)))  # the same months
@@ -73,7 +78,7 @@ def score(data, rock_table: bool, mapped: bool) -> dict:
     place = {r["id"]: r for r in csv.DictReader(open(data.file("wells_place.csv")))}
     river = np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]])
     datum = np.array([float(r["datum"]) for r in (at[i] for i in d["id"])])
-    own = np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)
+    own = over_stream(d, datum)
     full = np.where((~np.isnan(d["level"])).sum(-1, keepdims=True) >= 8, d["level"].astype(float), np.nan)
     ok = ~pumped(full) & ~np.isnan(river)
     summer = np.maximum(guess[:, 0] + (river - own if mapped else 0.0), 0.0)

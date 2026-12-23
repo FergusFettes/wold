@@ -35,9 +35,13 @@ result on test, third look, 330 wells:
   swing by rock with both: 0.74 to 0.86 of measured on chalk, limestone, sandstone and young sands, 1.75 on clay rocks. As it stands 0.25 to 0.78
   still wrong: wet wells. 23 on test, 5 found, and 12 to 15 % right when wold says wet
 
-correction: # the base above was not wold
-  what was wrong: 'as it stands' measured the wells from wights' river network, whose valleys start at 1 km2 on every rock. wold's cutter already starts streams on bare chalk at 16 km2
+correction:  # every figure above for 'as it stands' or 'nearest valley' is struck, since it was not wold
+  what was wrong: the wells were measured the wells from wights' river network, whose valleys start at 1 km2 on every rock. wold's cutter already starts streams on bare chalk at 16 km2
   build, from wold's own stream: 79 % right, mapped rivers 80 %, always deep 77 %. So mapped rivers gain wold nothing, and the fault named at the top is wights' network's
   table by rock, from wold's own stream: 74 % right, so it mends the swing and costs depth
 expected on test, fourth look, only to score wold itself:
   - as it stands 72 %, by rock 68 %, mapped rivers 73 % as before
+result on test, fourth look:
+  as it stands: 73 % right, always deep 75 %. Wet wells found 7 of 23, right 23 % of the time when wold says wet
+  mapped rivers: 73 %, so no gain
+  table by rock: 68 %. Swing 0.74 to 0.86 of measured on four rocks and 1.75 on clay rocks, against 0.25 to 0.78 as it stands
