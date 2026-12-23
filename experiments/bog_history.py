@@ -1,46 +1,79 @@
 """Bogs through 11,700 years, from bare mineral soil, on open ground and under closed wood until a square is a bog (bog_history.yaml).
 
-uv run python experiments/bog_history.py STORE LINES BASES.csv [today | 1900s]     a minute; the last word holds one climate throughout.
+uv run python experiments/bog_history.py STORE LINES BASES.csv [trees | soil] [today | 1900s]     two minutes. trees: open ground
+against closed wood. soil: soil that ages before moss can grow. The last word holds one climate throughout.
 Scores the build part only: of the peat maps, the probes and the dated bases."""
 
 import csv
 import sys
+from dataclasses import replace
 
 import numpy as np
-from bog_growth import BRITAIN, DENSITY, OXIC, ROTS, WATER_YEARS, passed, warmth
-from bog_start import BOG_M, LITTER_M, SOIL_M, places
+from acidity import CARBONATE
+from bog_growth import BRITAIN, DENSITY, FRESH, LITTER_K, OXIC, ROTS, WATER_YEARS, made, warmth
+from bog_start import BOG_M, LAID, LITTER_M, SOIL_M, places
 from past_climate import Past
 from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
+from scipy.stats import spearmanr
 from wet_ground import ROOT
 
 from wold.engine import Engine
-from wold.engine.params import CANOPY, COVER_TEXTURE
+from wold.engine.chemistry import Chemistry
+from wold.engine.params import CANOPY, CHEM, COVER_TEXTURE
+from wold.sources.ground import BEDROCK, SUPERFICIAL
 from wold.store import fetch
 
-START, EVERY, COVERS = 11_700, 10, ("open ground", "closed wood")
+START, EVERY = 11_700, 10
+# What each run is: crowns until a square is bog, and what the rock gives a soil that ages (None: moss from the first year)
+TREES = {"open ground": (0.0, None), "closed wood": (1.0, None)}
+SOIL = {"moss from the first year": (0.0, None), "soil that ages, wold's rock": (0.0, "wold"), "soil that ages, Scottish rates": (0.0, "scottish")}
+SOUR_PH, SEDGE_K, SCOTTISH = 5.0, 0.57, 0.018  # Gorham 1966; Frolking et al. 2010, a year; Bain and Langan 1995, eq/m2 a year
 
 
-def grow(p, climate, rot=ROTS["clymo"], seed=0, spread=0.3):
+def soils(store, at, p, tas):
+    """The chemistry of each square's mineral soil, full of bases, with lime by drift and rock."""
+    f = fetch(BRITAIN, "open", store).fields
+    rock, drift = ([names[int(v)] for v in np.nan_to_num(f[k][at[:, 0], at[:, 1]])] for names, k in ((BEDROCK, "bedrock_class"), (SUPERFICIAL, "superficial_class")))
+    drift = [SUPERFICIAL[0] if v in LAID else v for v in drift]
+    lime = np.array([CARBONATE.get(d, CARBONATE.get(r, 0.0)) for r, d in zip(rock, drift, strict=True)]) / 100
+    def one(rates):
+        c = Chemistry(p, rock, drift, tas, np.array([0.08]), np.repeat(lime[:, None], 2, 1))
+        if rates == "scottish":
+            limy = np.array(["lime" in r or "chalk" in r for r in rock])
+            c.weather = np.where(limy[:, None, None], c.weather, c.weather / c.weather.sum(-1, keepdims=True) * SCOTTISH)
+        return c
+    return one
+
+
+def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spread=0.3):
     """Peat, m, at every hundred years from the start: (times, covers, places). `climate(age)` gives the averages of a time."""
-    n = len(COVERS)
-    e = Engine(p, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass")
+    n, wood, aged = len(runs), np.array([v[0] for v in runs.values()])[:, None], {i: soil(v[1]) for i, v in enumerate(runs.values()) if v[1]}
+    e = Engine(p, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", top_m=CHEM["top_m"][0] if aged else top_m)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand, as cover given from outside takes bare ground
     peat, rng, out = np.zeros((n, len(p.names))), np.random.default_rng(seed), []
-    wood = np.array([0.0, 1.0])[:, None]
     shape = (n, len(p.names), 1)
     for age in range(START, 0, -EVERY):
         k = climate(age)
         tas = k["tas"].mean(-1)
         e.supply["cover"] = np.broadcast_to(np.where(peat >= BOG_M, 0.0, wood)[..., None], shape)
-        z = []
+        z, left, sedge = [], [], np.zeros(peat.shape, bool)
         for _ in range(WATER_YEARS):
             wet = np.exp(rng.normal(0, spread, 12) - spread**2 / 2)
             year = {v: np.broadcast_to(k[v] * (wet if v == "pr" else 1), (n, *k[v].shape)) for v in k}
-            z.append(e.year(year)["water_depth"][:, :, 0].mean(-1))
+            y = e.year(year, keep=bool(aged))
+            z.append(y["water_depth"][:, :, 0].mean(-1))
+            if aged:
+                left.append(np.stack([y["months"][q].sum(-1) for q in ("passed", "recharge")], -1) / 1000)
         z = np.stack(z)
         rots = np.where(z > np.maximum(peat, LITTER_M), OXIC, rot).mean(0) * warmth(tas)
-        gain = passed(z, tas).mean(0) / DENSITY
+        for i, c in aged.items():
+            raw = peat[i] < LITTER_M  # deeper peat has cut the roots off from the soil
+            for _ in range(EVERY):
+                c.year(k["pr"].sum(-1)[None] / 1000, np.mean(left, 0)[i][None])
+            sedge[i] = raw & ~(c.ph[0, :, 0, 0] < SOUR_PH)
+        litter = made(tas) * DENSITY
+        gain = (litter * np.exp(-np.where(sedge, SEDGE_K, LITTER_K) * FRESH * z / np.maximum(litter, 1e-9))).mean(0) / DENSITY
         peat = np.maximum(peat * np.exp(-rots * EVERY) + gain * -np.expm1(-rots * EVERY) / rots, 0)
         bog = peat >= BOG_M
         e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], bog=bog[..., None],
@@ -61,7 +94,7 @@ def found(a, mapped):
     return f"finds {(a & mapped).sum() / mapped.sum():.0%}, right {(a & mapped).sum() / max(a.sum(), 1):.0%}"
 
 
-def main(store: str, lines: str, bases: str, fixed: str = "") -> None:
+def main(store: str, lines: str, bases: str, what: str = "trees", fixed: str = "") -> None:
     f = fetch(BRITAIN, "open", store).fields
     m = np.load(ROOT / "checks/data/peat_map.npz")
     ok = np.argwhere((m["part"] == 1) & np.isfinite(f["pr"].sum(-1)) & np.isfinite(f["slope"]) & (f["site_fraction[class]"][..., 1:].sum(-1) > 0.5))
@@ -81,13 +114,14 @@ def main(store: str, lines: str, bases: str, fixed: str = "") -> None:
     at = np.r_[britain, np.c_[1229 - km[:, 1], km[:, 0]], spot]
     cut = np.cumsum([len(britain), len(km)])
     p, k = places(store, at[:, 0], at[:, 1], lines)
+    runs = {"trees": TREES, "soil": SOIL}[what]
     past = Past(k, at[:, 1] * 1000 + 500.0, (1229 - at[:, 0]) * 1000 + 500.0)
-    peat, lost = grow(p, {"": past.at, "today": lambda _: k, "1900s": lambda _: past.at(0)}[fixed])
-    np.savez_compressed(ROOT / f"out/bog-history{'-' * bool(fixed) + fixed}.npz", peat=peat.astype("f4"), at=at, cut=cut)
+    peat, lost = grow(p, {"": past.at, "today": lambda _: k, "1900s": lambda _: past.at(0)}[fixed], runs, soils(store, at, replace(p, bog=None, tight=None), k["tas"].mean(-1)))
+    np.savez_compressed(ROOT / f"out/bog-history-{what}{'-' * bool(fixed) + fixed}.npz", peat=peat.astype("f4"), at=at, cut=cut)
     print("climate of", f"{fixed} throughout" if fixed else "each age", f"| water lost {lost:.0e} mm")
     g = ground(store, km[:, 0] * 1000 + 500, km[:, 1] * 1000 + 500)
     mapped, spare = m["percent"][britain[:, 0], britain[:, 1]] >= 50, k["pr"].sum(-1) - k["pet"].sum(-1)
-    for c, cover in enumerate(COVERS):
+    for c, cover in enumerate(runs):
         a, b, s = np.split(peat[:, c], cut, axis=1)
         first, bog = begun(a), a[-1] >= BOG_M
         wettest = spare[: cut[0]] >= np.sort(spare[: cut[0]])[-max(bog.sum(), 1)]
@@ -106,6 +140,8 @@ def main(store: str, lines: str, bases: str, fixed: str = "") -> None:
         ok = is_bog & np.isfinite(first)
         old = [np.nanmax(first[where == q]) - age[where == q].max() for q in np.unique(where[is_bog])]
         print(f"    the first bog of a place against its oldest date: leads by {np.percentile(old, [25, 50, 75]).round(-2)}")
+        rank = spearmanr([np.nanmax(first[where == q]) for q in np.unique(where[is_bog])], [age[where == q].max() for q in np.unique(where[is_bog])])
+        print(f"    order among {len(old)} places: rank likeness {rank.statistic:.2f}, chance of as much by luck {rank.pvalue:.2f}")
         r = np.corrcoef(first[ok], age[ok])[0, 1] if ok.sum() > 2 and first[ok].std() else np.nan
         since = np.array([s[-1, i] - s[min(max(int((START - age[i]) // 100), 0), len(s) - 1), i] for i in np.flatnonzero(is_bog)]) / age[is_bog] * 1000
         print(f"    follows the dates {r:.2f} | m per thousand years: whole life {np.median(s[-1][is_bog] / first[is_bog] * 1000):.2f}, since the date {np.median(since):.2f}")
@@ -114,4 +150,4 @@ def main(store: str, lines: str, bases: str, fixed: str = "") -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])

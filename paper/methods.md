@@ -181,7 +181,8 @@ A wold test checks that the two ForClim one-layer buckets agree, in the average 
 | water, rivers, names of water | OS VectorMap District, Open Rivers, Open Names; HydroLAKES |
 | rock and its cover | BGS Geology 625k |
 | average climate, 1981 to 2010 | HadUK-Grid 1 km; CHELSA 2.1 where it has none, and for sunshine |
-| year-to-year departures, 1950 to 2025 (76 years) | TerraClimate, about 4 km |
+| year-to-year departures of rain, 1950 to 2025 (76 years) | HadUK-Grid monthly, 5 km |
+| year-to-year departures of warmth and evaporation, the same years | TerraClimate, about 4 km |
 
 Every raw file is checked against a recorded sha256. `wold sources` lists versions and licences.
 
@@ -192,6 +193,8 @@ Every raw file is checked against a recorded sha256. `wold sources` lists versio
 $$T = \bar T_m + (x_{ym} - \hat x_{ym}), \qquad P = \bar P_m \, \frac{x_{ym}/\hat x_{ym}}{\langle x_m/\hat x_m \rangle},$$
 
 with evaporation treated as rain is. $\bar T_m$ and $\bar P_m$ are the average climate above. Departures average to nothing, so variability does not shift the mean. A year keeps its twelve months. Years are dealt in runs of five that follow each other in the record, so that cold years clump as they do in the long English series. All 76 are dealt out before any comes again.
+
+**Rain swings as gauges do.** At seven British stations held back, the grid's half-year rain has 0.97 to 0.99 of the gauge's spread between years; TerraClimate's has 0.80 to 0.87 (`experiments/rain_grid.py`). These gauges are probably among those the grid is made from.
 
 *What this leaves out:* dry years do not cluster more than by chance (`GAP 16`). TerraClimate's evaporation is Penman-Monteith, and its ratios are put on a Thornthwaite mean (`GAP 12`).
 

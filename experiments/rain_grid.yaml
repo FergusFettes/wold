@@ -15,4 +15,5 @@ result:  # rain_grid.py
   build stations: "0.97 and 0.97; TerraClimate 0.79 and 0.82"
   driest five halves, test: "0.002 and 0.003 too wet; TerraClimate 0.053 and 0.035"
   nearer 1 than TerraClimate in both halves: "14 of the 15"
-  verdict: "PASS, as foretold. An option, `--rain-grid`, off until weald has benched it"
+  verdict: "PASS, as foretold. The default since weald's bench of 2026-12-23; the old rain is `--rain terraclimate`"
+weald's bench of it: "no worse overall. Lost: alder in the fen 15 to 11 %, at Swaton under sparse seed 58 to 27; beech on uplands 34 to 25. Gained: beech on dry chalk 38 to 17, in the dry east 16 to 7"

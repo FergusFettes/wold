@@ -16,6 +16,7 @@ from . import AGENT, Raw
 TERRACLIMATE = "http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{}_1950_CurrentYear_GLOBE.nc"
 VARIABLES = ("tmax", "tmin", "ppt", "srad", "pet")
 FIRST_YEAR = 1950
+GRID_REACH_M = 15_000  # three cells of the 5 km grid
 REACH = 3  # nodes to look outward for land when the nearest is sea
 
 
@@ -87,5 +88,7 @@ def haduk_rain(raw: Raw, x: float, y: float, first: int = FIRST_YEAR, last: int 
                 land = np.abs(np.nan_to_num(v[0], nan=1e20)) < 1e10
                 far = np.where(land, np.hypot(*np.meshgrid(f["projection_x_coordinate"][:] - x, f["projection_y_coordinate"][:] - y)), np.inf)
                 at = np.unravel_index(far.argmin(), far.shape)
+                if far[at] > GRID_REACH_M:
+                    raise ValueError(f"no land of the Met Office's grid within {GRID_REACH_M / 1000:.0f} km of {x:.0f}, {y:.0f}")
             out.append(v[(slice(None), *at)].astype(float))
     return {"years": np.arange(first, last + 1), "pr": np.stack(out)}

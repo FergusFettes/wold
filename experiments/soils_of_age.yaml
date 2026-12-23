@@ -15,6 +15,6 @@ result:  # soils_of_age.py
   pH in CaCl2: "FAIL: typical miss 1.8, down to 2.7 where no soil goes. The conversion from soil water to a laboratory's CaCl2 breaks when few bases are left; the soil water itself stays at 4.0 and up"
   in water instead: "granite with 1.55 m of water a year 6.6 at 30 years, 4.8 from 160 on. Damma, granite in Switzerland, 0 to 150 years and its old sites beside: 6.2 to 4.0 in water (Bernasconi et al. 2011, p. 8). So the pace is right where water is plenty"
   lime: "gone from Klausenpass's top after 630 years, 220 with stones; seen between 160 and 4,900. PASS"
-  Glen Feshie: "67 % of sites hold bases at 80 years where 25 % were found, and under 10 % by 450 years where the curve takes 1,650. FAIL, as foretold. With half the water it never falls under 50 %"
+  Glen Feshie: "base saturation 67 % at 80 years where 25 % was found, and under 10 % by 450 years where the curve takes 1,650. FAIL, as foretold. With half the water it never falls under 50 %"
   what it says for bogs: "wet ground on hard rock is sour in one to five centuries, by the soils and by the model. Only limy ground takes thousands of years"
 rock that feeds the soil: "wold gives a loam on slate 74 meq/m2 a year from 0.5 m. Scottish catchments gave 12 to 24 of all bases a year since the ice (Bain and Langan 1995, abstract), and slate and schist no more than granite. So wold keeps slate soils sweet when they should sour. To be tried at 18"
