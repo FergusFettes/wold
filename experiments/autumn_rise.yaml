@@ -11,3 +11,11 @@ means:
   late everywhere by over 0.3: "the fault is general"
   late on clay only: "it is the soils that crack"
   not late: "it is the fen's own"
+result, build:  # 195 gauges, months late, middle
+  all: "1.08 in the average year, 1.14 through recorded years. The forecast of 0.3 was far too small"
+  groups: "chalk 0; every other rock 0.9 to 1.2; under 800 mm of rain 1.5, over 1,500 1.2. So late in the wet west too, where soil is seldom dry"
+  spring: "late as well: in the wet west April has 1.27 of the mean flow, the gauges 0.67"
+cause: "wold's river rule waits twice. Water passes the engine's own water table, 45 days, and then a part of it waits 47 more (rivers.monthly_runoff, rivers.wait). Without the first: wet west 0.2 early, middling rain 0.2 early, under 800 mm 0.6 late"
+next, before it is run:
+  trial: "one wait. The shares that wait and the days fitted again to winter over summer flow of the build gauges, by the same rule as before, a sixth of the basins left out at a time"
+  expected: "within 0.3 months in all but the dry east; winter over summer no worse than the 1.28 of the double wait, on basins left out"
