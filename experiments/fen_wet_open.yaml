@@ -1,0 +1,17 @@
+# fen_wet.yaml's fen with its supply given in full, whatever the local stream carries, as in fens.py. Written before the runs.
+# Mean depth June to August 0.24 m at 20 mm a month and 0.12 m at 40; with the stream's limit it is 0.65 and 0.35 m, for the stream carries about 9 mm a month in summer
+# Expected, water within 0.3 m counted as wet, adults on
+#   20 mm: alder over half of the wood with british15, beech and oak under 5 % each
+#   40 mm: wet all six months nearly every year, so no british15 tree can enter: under 2 m2/ha. White willow over 80 % when added
+# Found: all as expected. 20 mm: alder alone, 8 m2/ha; with the riparian species 11, alder 64 % and white willow 36. 40 mm: bare; with the riparian species 7 m2/ha of white willow. Knepp unchanged
+# Again on weald c0bd3b3, where wet ground kills up to 0.24 a year, from alder drowned by beavers at Bialowieza (Boczon et al. 2009, weald's reading), not 0.1. Written before the runs
+#   20 mm: still alder alone, 4 to 7 m2/ha; with the riparian species 6 to 10, alder losing share to white willow
+#   40 mm: bare; white willow alone, 3 to 6 m2/ha. Knepp within 1 m2/ha
+#   Found: 20 mm, alder alone, 8.1 m2/ha; with the riparian species 10.9, alder 64 % and white willow 36. 40 mm, bare; with them 6.7, white willow alone. Knepp unchanged
+#   So hardly thinner than at 0.1: thinner than I expected at 20 mm was wrong, both ways
+# Again on weald fae6d11, where the killing reaches 0.24 a year for every species when the ground is wet all season (wet_ramp season), not at twice its limit (double, the runs above). Written before the runs
+#   20 mm: alder alone still, 3 to 7 m2/ha; with the riparian species 6 to 10, white willow over 40 %
+#   40 mm: bare; white willow alone, within 1 m2/ha of 6.7, for its limit is past the season. Knepp within 1 m2/ha
+#   Found: all as expected. 20 mm, alder alone, 6.2 m2/ha; with the riparian species 9.7, white willow 44 %. 40 mm, bare; with them 6.7. Knepp unchanged
+extends: switches.yaml
+factors: {weather: [simple], soil: [detailed], table: [river], canopy: [off]}

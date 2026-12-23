@@ -1,0 +1,37 @@
+# Does the fen hold water as fens do? Written before the model was run on any fen.
+building:  # used to choose nothing but whether the form is right; the supply is shown across its range, not picked
+  chippenham: {x: 564800, y: 269700, winter_m: 0.05, summer_mean_m: 0.43, falls_to_m: 1.0, kind: 'mostly rain, with dykes; managed fen, meadow and wood',
+               source: 'White 1996 and Mason 1990 in Environment Agency wetland framework, Eastern England, p. 60; secondhand. Place read off a map'}
+  spring_and_river_fens: {summer_mean_m: [0.07, 0.23], source: 'Wheeler et al. 2004, pp. 40 to 61: M13, PPc and S24 fens. The S24 mean may hold Wicken'}
+kept: Wicken Fen's dipwell and ditch levels. Not read. Seen before - in an abstract, ditches under 10 % of summer input and summer lows 0.20 to 0.45 m below 1928 to 1931
+expected:  # by hand, from a summer shortfall near 250 mm and a yield of 0.12 with soil water besides
+  chippenham, supply 0: winter within 0.10 m of the surface in most years; the summer mean 0.5 to 0.9 m down under forest, 0.4 to 0.7 under grass
+  chippenham, supply 10: 0.1 to 0.2 m higher
+  chippenham, supply 40: summer mean within 0.3 m
+pass:
+  form: at Chippenham, under grass or forest, the measured winter level and summer mean both lie inside what supplies of 0 to 40 mm a month give, to 0.10 m
+wrong, and to be explained first: water unaccounted for above 1e-6 mm; a table that never refills in winter
+supplies_mm_a_month: [0, 5, 10, 20, 40]
+found:  # fens.py, forest; grass is within 0.03 m of it at every supply but none. m below ground: winter, summer mean, median lowest of a year
+  0: [1.50, 1.50, 1.50]
+  5: [1.18, 1.19, 1.50]
+  10: [0.63, 0.70, 0.82]
+  20: [0.13, 0.30, 0.41]
+  40: [0.00, 0.14, 0.18]
+  form: passes. Chippenham's 0.05 and 0.43 lie between the supplies of 10 and 40
+  supply 0: wrong. Rain (557 mm) falls short of evaporation demand (649 mm), so no water is left to refill the ground, even in winter
+trees:  # Wicken's cell, 800 years, 5 seeds of 4 stands, yearly weather, table limited, flood days 2, weald-candidate-2. Written before the runs
+  expected:
+    - no fen (as before): 25 to 35 m2/ha, few alder or willow
+    - supply 10: the water is too deep to matter, 0.7 m in summer. Oak, lime or pine still lead
+    - supply 20: alder and willows gain; oak and lime fall below half
+    - supply 40: alder and white willow lead; oak, beech and lime under 10 % together; 15 to 30 m2/ha
+  pass: at 20 and 40, alder and willows hold more than half of the basal area, and oak, beech and lime under 10 %
+  found:  # switches.py, share of basal area, plentiful / scarce seed. None of the runs with a supply had settled in every seed
+    no fen: 30 / 21 m2/ha. Alder and willows 0 / 0 %, oak, beech and lime 58 / 40 %
+    supply 10: 34 / 27 m2/ha. Alder and willows 2 / 1 %, oak, beech and lime 59 / 40 %
+    supply 20: 37 / 26 m2/ha. Alder 1 / 2 %; lime, beech and oak 55 / 39 %
+    supply 40: 35 / 26 m2/ha. Alder 1 / 3 %; lime, beech and oak 52 / 41 %
+    result: fails at 20 and 40. More water made more wood, by ending drought
+    why: weald's wetness slows growth and does nothing else. It kills no tree and stops no seedling; only flood days kill
+    every root in water all year (wetness set to 1, supply 40): 29 / 20 m2/ha. Alder and willows 12 / 11 %; lime, elm, pine and ash still lead. So no supply can make alder carr with this rule
