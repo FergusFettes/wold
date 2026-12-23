@@ -28,3 +28,12 @@ second try, before the run:
   care: the districts' figures are made partly from these very stations, so following them is easier than it was. The spread is the harder test
   mark: at two stations in three, spread within a fifth, and following no more than 0.05 behind the plain district figure. For all four seasons
   expected: summer half's rain follows at 0.8, winter 0.8; spread within a fifth at 7 of 8. It passes
+second result, build stations: FAIL
+  meets the mark: summer warmth 6 of 8, winter warmth 5, summer half's rain 0, winter rain 0
+  follows, laid then plain district figure: 0.93, 0.96; 0.96, 0.98; 0.76, 0.87; 0.76, 0.87
+  spread within a fifth: laid 7, 6, 2, 4 of 8; plain 8, 8, 4, 4
+  why: a borrowed local part is noise. The plain district figure is the better rule
+third step, a yardstick before any more rules:
+  ask: how well does wold's present record, TerraClimate's node at the place, follow the same stations since 1950, and with what spread
+  expected: follows 0.95 for warmth and 0.9 for rain; rain's spread 0.85, so part of what is missing is in the present record too
+  then: if the plain district figure before 1950 is within 0.05 of that in following, and in spread, it may stand beside the present record
