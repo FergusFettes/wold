@@ -1,4 +1,4 @@
-hold: The Priority Habitats Inventory is closed to wold until Fergus opens it, since landsim scores itself on it. Do not fetch, read or score.
+hold: The Priority Habitats Inventory is closed to wold until Fergus opens it, since landsim scores itself on it. Do not fetch, read or score. The split's file says which squares were fetched before it closed, and the five whose size was seen.
 question: Does wold put shallow water where England's surviving fen, reedbed and wet pasture are mapped?
 why: wells are dug where water is deep and useful, so they say little of wet ground (check 2.4 found 7 of 23 wet wells)
 data: >
