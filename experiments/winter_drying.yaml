@@ -1,0 +1,11 @@
+# How fast topsoil gives up water on dry winter days, tight ground against free. Written before any daily value was read
+data: "COSMOS-UK daily rain, evaporation, water content and the depth it is sensed to, 2015 to 2025, from its open service. EIDC says Open Government Licence. Its monthly water content has been scored before (card 4.4), so this builds and proves nothing"
+measure: "November to March, spells of 4 days or more with under 0.5 mm a day that follow 5 mm or more in the two days before. Loss each day of the water in the sensed depth, less potential evaporation, averaged by day of the spell. Peat and organic soils left out; stations with 10 spells or more"
+ground: "tight share by the station's cover or rock, from the build pits (perched.py). The stations' own profiles are not used, as the service names only mineral or organic"
+asks:
+  leak: "on ground likely tight, is loss past the first day near 0, as 0.04 mm a day would give, or several mm, as 4 to 120 would?"
+  full: "do stations on likely tight ground stay nearer their wettest twentieth all winter?"
+limits: "sensed to 10 to 30 cm, so this is the topsoil. A free soil too stops draining after two or three days, at what it can hold. Loss sideways and down look the same. So a small loss does not prove a tight layer; a large loss late in a spell would speak against one"
+expected:
+  all: "2 to 4 mm on day one, 1 on day three"
+  by tight share: "rank likeness with loss on days 2 to 4 of -0.1 to -0.3; with nearness to full +0.2 to +0.4. Too weak to choose a leak by, as one square's cover is a poor guide to one field"
