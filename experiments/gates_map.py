@@ -71,7 +71,7 @@ def draw(path, waits=None):
     blue = LinearSegmentedColormap.from_list("b", ["#9ec5f4", "#256abf", "#0d366b"])
     m = MARGIN // RES
     core, ext = (slice(m, -m), slice(m, -m)), [v / 1000 for v in (BOX[0], BOX[2], BOX[1], BOX[3])]
-    fig, axes = plt.subplots(2, 3, figsize=(16, 11.6), dpi=130, facecolor=paper, sharex=True, sharey=True, layout="constrained")
+    fig, axes = plt.subplots(2, 3, figsize=(16, 12.8), dpi=130, facecolor=paper, sharex=True, sharey=True, layout="constrained")
     for row, month in zip(axes, MONTHS, strict=True):
         for ax, (wader, (deep, push)) in zip(row, WADERS.items(), strict=True):
             d = np.load(f"out/gates/{month}_{wader}.npz")
@@ -97,12 +97,14 @@ def draw(path, waits=None):
             ax.set_xlim(ext[:2])
             ax.set_ylim(ext[2:])
             ax.tick_params(colors=soft, labelsize=8)
-            ax.set_title(f"{month}, {wader} wader (to {deep} m, {push} m²/s)\ngate 1: {d['share'][0]:.0%} of ways, {d['detour'][0] / 1000:.1f} km further if shut. At the month's mean flow no way for {float(d['cut']):.0%} of pairs{told.get(month, {}).get(wader, '')}", loc="left", fontsize=9.5, color=ink)
+            wait = told.get(month, {}).get(wader, "").strip().replace(", middle day", ",\nmiddle day")
+            ax.set_title(f"{month}, {wader} wader (to {deep} m, {push} m²/s)", loc="left", fontsize=10.5, color=ink, pad=54 if wait else 30)
+            ax.text(0, 1.01, f"gate 1: {d['share'][0]:.0%} of ways, {d['detour'][0] / 1000:.1f} km further if shut\nat mean flow no way for {float(d['cut']):.0%} of pairs" + (f"\n{wait}" if wait else ""), transform=ax.transAxes, va="bottom", fontsize=8.5, color=soft)
     bar = fig.colorbar(im, ax=axes, fraction=0.02, pad=0.01, label="share of all ways that pass")
     bar.ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}" if v >= 0.01 else f"{v:.1%}")
     bar.ax.yaxis.set_minor_formatter("")
     fig.suptitle("Where ways on foot gather, Strathspey and the Cairngorms", x=0.01, ha="left", fontsize=15, color=ink)
-    fig.supxlabel("Orange: the six gates that cost most when shut, 1 first, each along the stretch on which it can be shut (its number moved inward if its middle is off the map). Dark grey: water too deep or fast for that wader at the month's mean flow, or open water; most rivers open on low days, see the wait. Triangles: named passes, with their share of ways.\n"
+    fig.supxlabel("Orange: the six gates that cost most when shut, 1 first, each along the stretch on which it can be shut (its number moved inward if its middle is off the map).\nDark grey: water too deep or fast for that wader at the month's mean flow, or open water; most rivers open on low days, see the wait. Triangles: named passes, with their share of ways.\n"
                   "Cheapest walks between the lowest dry spots of 5 km squares, to 10 km outside the map; climb, steepness, peat and wading counted. All wading limits are assumed. No bridges or boats. Axes: km on the national grid.\n"
                   "Contains OS data © Crown copyright 2026. Contains British Geological Survey materials © UKRI. HadUK-Grid © Met Office.", fontsize=8, color=soft, x=0.01, ha="left")
     fig.savefig(path)
