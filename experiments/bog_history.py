@@ -11,8 +11,9 @@ from dataclasses import replace
 import numpy as np
 from acidity import CARBONATE
 from bog_growth import BRITAIN, DENSITY, FRESH, LITTER_K, OXIC, ROTS, WATER_YEARS, made, warmth
-from bog_start import BOG_M, LAID, LITTER_M, SOIL_M, places
+from bog_start import BOG_M, LITTER_M, SOIL_M, places
 from past_climate import Past
+from past_ground import before
 from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
 from scipy.stats import spearmanr
@@ -33,9 +34,8 @@ SOUR_PH, SEDGE_K, SCOTTISH = 5.0, 0.57, 0.018  # Gorham 1966; Frolking et al. 20
 
 def soils(store, at, p, tas):
     """The chemistry of each square's mineral soil, full of bases, with lime by drift and rock."""
-    f = fetch(BRITAIN, "open", store).fields
+    f = before(store)
     rock, drift = ([names[int(v)] for v in np.nan_to_num(f[k][at[:, 0], at[:, 1]])] for names, k in ((BEDROCK, "bedrock_class"), (SUPERFICIAL, "superficial_class")))
-    drift = [SUPERFICIAL[0] if v in LAID else v for v in drift]
     lime = np.array([CARBONATE.get(d, CARBONATE.get(r, 0.0)) for r, d in zip(rock, drift, strict=True)]) / 100
     def one(rates):
         c = Chemistry(p, rock, drift, tas, np.array([0.08]), np.repeat(lime[:, None], 2, 1))
