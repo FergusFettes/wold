@@ -1,10 +1,11 @@
 """A bog grown from bare ground on wold's own water, today's climate (bog_growth.yaml).
 
-uv run python experiments/bog_growth.py STORE LINES [slowing]     about a minute"""
+uv run python experiments/bog_growth.py STORE LINES [slowing [slope]]     about a minute"""
 
 import sys
 
 import numpy as np
+from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
 from wet_ground import to_channel
 
@@ -49,14 +50,14 @@ def slowing(depth, water, tas, rot, years):
     return np.maximum(depth * np.exp(-k * years) + gain * -np.expm1(-k * years) / k, 0.0)
 
 
-def places(store, x, y, lines):
+def places(store, x, y, lines, sloping=False):
     """Flat tight ground in the climate of the cells at x, y, and nothing said of its peat or soil."""
     f = fetch(BRITAIN, "open", store).fields
     r, c = 1229 - (y // 1000).astype(int), (x // 1000).astype(int)
     k, one = {v: f[v][r, c].astype(float) for v in ("tas", "pr", "pet")}, np.ones((len(r), 1))
     far = to_channel(lines, np.c_[r, c])
     p = Places([f"{a}_{b}" for a, b in zip(r, c, strict=True)], ["lower_slope"], one, one * TIGHT_M, one * 5.0, one * 0, np.full((len(r), 1), "silt_loam"),
-               bog=np.ones(len(r), bool), to_channel=far)
+               bog=np.ones(len(r), bool), to_channel=far, slope=np.tan(np.radians(f["slope"][r, c].astype(float)))[:, None] if sloping else None)
     return p, k
 
 
@@ -80,22 +81,22 @@ def grow(p, k, rots, every, last=LAST, seed=0, keep=100, spread=0.12, rule=grown
     return np.stack(out), np.stack(down), e
 
 
-def main(store: str, lines: str, rule: str = "grown") -> None:
+def main(store: str, lines: str, rule: str = "grown", *causes: str) -> None:
     d = np.load(OUT)
     on = (d["part"] == 1) & np.isfinite(d["depth"])
     x, y, z, w = d["x"][on], d["y"][on], d["depth"][on], weights(d, on)
     km = np.unique(np.c_[x // 1000, y // 1000], axis=0)
-    p, k = places(store, km[:, 0] * 1000 + 500, km[:, 1] * 1000 + 500, lines)
+    p, k = places(store, km[:, 0] * 1000 + 500, km[:, 1] * 1000 + 500, lines, "slope" in causes)
     spare = k["pr"].sum(-1) - k["pet"].sum(-1)
     m = np.isfinite(spare) & (spare > 0) & np.isfinite(p.to_channel)
     print(f"{m.sum()} of {len(m)} squares of 1 km have more rain than evaporation and a channel")
-    p = Places([n for n, a in zip(p.names, m, strict=True) if a], p.habitats, *(getattr(p, v)[m] for v in ("area", "soil_depth", "height", "wetness", "texture")), bog=p.bog[m], to_channel=p.to_channel[m])
+    p = Places([n for n, a in zip(p.names, m, strict=True) if a], p.habitats, *(getattr(p, v)[m] for v in ("area", "soil_depth", "height", "wetness", "texture")), bog=p.bog[m], to_channel=p.to_channel[m], slope=None if p.slope is None else p.slope[m])
     k = {v: a[m] for v, a in k.items()}
     peat, down, e = grow(p, k, list(ROTS.values()), 10, rule={"grown": grown, "slowing": slowing}[rule])
     print("water lost:", float(np.abs(e.residual()).max()))
-    f = fetch(BRITAIN, "open", store).fields
-    r, c = 1229 - (km[m, 1]).astype(int), km[m, 0].astype(int)
-    low = f["elevation"][r, c] < 10
+    g = ground(store, km[m, 0] * 1000 + 500, km[m, 1] * 1000 + 500)
+    low, tan = g["elevation"] < 10, g["slope"]
+    kinds = {"low ground": low, "hills, peat mapped": ~low & g["mapped"], "hills, none mapped, under 3 degrees": ~low & ~g["mapped"] & (tan < 3), "hills, none mapped, steeper": ~low & ~g["mapped"] & (tan >= 3)}
     for i, name in enumerate(ROTS):
         print(f"\n{name}: depth, m, at 500, 1000, 2000, 5000 and {LAST} years, by quarter of the places")
         for t in (500, 1000, 2000, 5000, LAST):
@@ -104,10 +105,12 @@ def main(store: str, lines: str, rule: str = "grown") -> None:
         rate = [1000 * float(np.median(peat[b, i] - peat[a, i])) / (100 * (b - a)) for a, b in ((0, 5), (-6, -1))]
         print("mm a year at first and last:", np.round(rate, 2), "| litter reaching the water, g/m2 a year:", np.round(1000 * np.percentile(passed(down[-1, i], k["tas"].mean(-1)), [25, 50, 75])))
         print("still growing, mm a year:", round(float(np.median(peat[-1, i] - peat[-6, i]) / 0.5), 3))
-        for kind, sel in (("low ground", low), ("hills", ~low)):
-            own = [np.isin(x // 1000 * 10_000 + y // 1000, km[m][sel][:, 0] * 10_000 + km[m][sel][:, 1]) & (z >= 0.1)][0]
-            print(f"  {kind}: {sel.sum()} squares, grown {np.median(peat[-1, i][sel]) if sel.any() else np.nan:.2f} m, probed {middle(z[own], w[own]) if own.any() else np.nan:.2f}")
+        for kind, sel in kinds.items():
+            own = np.isin(x // 1000 * 10_000 + y // 1000, km[m][sel][:, 0] * 10_000 + km[m][sel][:, 1]) & (z >= 0.1)
+            if sel.any():
+                print(f"  {kind}: {sel.sum()} squares; quarters grown", np.round(np.percentile(peat[-1, i][sel], [25, 50, 75]), 2), "water", np.round(np.median(down[-1, i][sel]), 2),
+                      f"| {own.sum()} probes, middle {middle(z[own], w[own]):.2f}, quarters {np.round(np.percentile(z[own], [25, 75]), 2)}" if own.any() else "")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:])

@@ -38,3 +38,9 @@ result of the second rule, the same places:  # bog_growth.py slowing
   slow clock: "ground every 10 years against every year: 0.3 to 0.6 % off at the middle place, 3 % at the worst, in weather with wet and dry months. PASS, once each year's litter is averaged and not the water: averaged water lost a tenth of the peat and whole bogs at the edge, as the wet years bring most of it"
   luck of the weather: "four runs year by year agree within 1 %"
   still wrong: "every place is flat, tight and a bog from the first year. Slope drains nothing here, no bog starts late, and none is cut, burnt or washed away"
+cause a, slope drains the peat:  # written before it is built. Second rule kept as it is
+  rule: "the loose surface peat also sheds T tan(s) / L, T its side-flow at the water's depth, s the square's mean slope, L the length of the slope, twice the mean distance to a channel. Darcy's law; no new number. Off unless a place gives its slope"
+  sizes: "on 4.7 degrees and 600 m of slope, water 0.1 m down: 4.3 mm a day by the slope and 0.9 by a mound of 1 m. So on hills the slope does most of the draining"
+  expected: "water 0.03 to 0.06 m lower on slopes over 3 degrees, and three to four times less litter reaching it. Mapped hill peat 1.5 to 2.5 m from 5.9; low flat squares unchanged to 5 %; places under 3 degrees 3 to 4 m"
+  mark: "mapped hill peat within a factor of 2 of the build probes, 0.68 m. A FAIL is likely, as the start is still the first year"
+  shown: "hills and low ground apart, with the spread of both the grown and the probed. Build probes only"

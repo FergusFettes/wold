@@ -58,6 +58,7 @@ class Places:
     held_yield: np.ndarray | None = None  # specific yield of the ground over that floor
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
     loose: np.ndarray | None = None  # (places, habitats), metres water in loose surface peat runs to a channel; 0 for no loose peat. Needs a floor
+    slope: np.ndarray | None = None  # (places, habitats), rise over run of the ground; drains loose peat. Flat if not given
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
     bog: np.ndarray | None = None  # (places,) or (places, habitats), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
@@ -108,12 +109,14 @@ def _depth(held, base, sy, loose):
 
 
 @nb.njit(cache=True)
-def _shed(held, days, base, sy, loose):
-    """Water (mm) that runs sideways through loose peat in `days`. Flow falls so fast with depth that no step may take over 1 mm."""
+def _shed(held, days, base, sy, loose, fall):
+    """Water (mm) that runs sideways through loose peat in `days`, off the mound it stands in and down a slope that drops `fall` for each metre squared. Flow falls so fast with depth that no step may take over 1 mm."""
     start = held
     while days > 0 and held > 0:
         z = _depth(held, base, sy, loose)
         a_day = 1000 * (base - z) * math.pi**2 * 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z) / (4 * loose**2)
+        if fall > 0:
+            a_day += 1000 * fall * 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z)
         if a_day * days <= 1.0:
             held -= min(a_day * days, held)
             break
@@ -124,7 +127,7 @@ def _shed(held, days, base, sy, loose):
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, tas, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, moss, feed, sea):
+           steps, pr, pet, tas, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -207,7 +210,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         over = max(x - full, 0.0)  # at the surface; it runs off
                         leak = (x - over) * (1 - math.exp(-days * dt / seep[g, j, h]))
                         if loose[g, j, h] > 0:
-                            leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                            leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                         held[r, j, h] = x - over - leak
                         flux[r, j, 3] += a * over
                         gain += a * (leak - out_of_table)
@@ -309,6 +312,9 @@ class Engine:
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
         self._loose = none.copy() if p.loose is None else np.ascontiguousarray(p.loose, float)
+        self._fall = none.copy()  # slope over its length, which is twice the mean distance to a channel
+        if p.slope is not None:
+            self._fall = np.where(self._loose > 0, np.broadcast_to(p.slope, none.shape) / np.where(self._loose > 0, 2 * self._loose, 1.0), 0.0)
         self._sea = np.full(self._yield.shape, -np.inf)
         if self.sea_floor and p.sea is not None:  # mm in the table; the sea stands no higher than the ground
             self._sea = np.where(np.isfinite(p.sea), np.minimum(1000 * self._yield * np.nan_to_num(p.sea), self._top), -np.inf)
@@ -447,7 +453,7 @@ class Engine:
                self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, thaw, catch,
                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
-               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._moss, self._feed)), by_place(self._sea))
+               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea))
         self.books[..., :4] += flux
         f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
         return f

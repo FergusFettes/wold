@@ -551,3 +551,15 @@ def test_changing_the_ground_loses_no_water():
         assert np.abs(e.residual()).max() < 1e-8
     with pytest.raises(ValueError, match="unknown ground"):
         e.reshape(depth=1.0)
+
+
+def test_a_slope_drains_a_bog_and_flat_ground_is_as_it_was():
+    p = replace(PLACES, bog=np.array([False, True, False]), to_channel=np.full(3, 200.0))
+    how = dict(cover="grass")
+    out = {}
+    for s in (None, 0.0, 0.1):
+        e = Engine(p if s is None else replace(p, slope=np.full(PLACES.area.shape, s)), *_levels(), **how)
+        out[s] = _run(e)["water_depth"][:, 1, 2].mean(-1)
+        assert np.abs(e.residual()).max() < 1e-7
+    np.testing.assert_array_equal(out[None], out[0.0])
+    assert (out[0.1] > out[0.0]).all()
