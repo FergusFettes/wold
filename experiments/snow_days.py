@@ -96,8 +96,8 @@ def main(folder: str, part: str, how: str = "") -> None:
         noise = drawn(len(t))
         v = noise.reshape(-1, 31)
         print(f"drawn days keep {(v[:, 1:] * v[:, :-1]).sum() / (v[:, 1:] ** 2).sum():.2f} from one to the next")
-        n = np.array([[31, 28 + (y % 4 == 0), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] for y in YEARS]).ravel()
-        mine = lying_by_day(t, p, noise, n, SPREAD, VALUE["melt_open"], T_SNOW, T_RAIN, LEAST_MM).reshape(tas.shape)
+        length = np.array([[31, 28 + (y % 4 == 0), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] for y in YEARS]).ravel()
+        mine = lying_by_day(t, p, noise, length, SPREAD, VALUE["melt_open"], T_SNOW, T_RAIN, LEAST_MM).reshape(tas.shape)
     else:
         mine = lying(t, p).reshape(tas.shape)
     ok = np.isfinite(seen) & np.isfinite(mine)

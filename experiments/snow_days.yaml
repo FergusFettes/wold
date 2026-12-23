@@ -21,3 +21,9 @@ second rule, before it is run:
   expected under 200 m: "0.6 to 0.9 of the grid's days, from 0.25"
   expected 200 to 400 m: "0.8 to 1.1"
   expected over 400 m: "1.2 to 1.4, still too many, since evenly spread rain keeps feeding snow and wind takes none away"
+second rule, result, build:
+  days, middle ratio to the grid: "1.40 under 200 m, 1.50 from 200 to 400 m, 2.20 over 400 m. FAIL, now too many"
+  from place to place and winter to winter: "0.94 and 0.87, from 0.86 and 0.82"
+  by a month's mean: "at 3 degC 7.4 days against 3.9, at 0 degC 23 against 13.5. Half too many nearly everywhere, so one thing is off and not the pattern"
+  suspected: "rain laid evenly on the days. Cold winter days bring less of it than mild ones, and it comes in bursts. MIDAS daily rain beside daily warmth can measure both at build stations"
+  verdict: "not taken into the engine; test squares not read"
