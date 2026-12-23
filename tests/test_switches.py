@@ -21,7 +21,7 @@ CASES = [("off", "simple", "off", "off"), ("simple", "simple", "simple", "on"), 
 YEARS = 40
 
 
-def ground(places, cases, seeds, patches=2, limits_yearly=False, points=None):
+def ground(places, cases, seeds, patches=2, limits_yearly=False, points=None, **more):
     runs = [(c, s, k) for c in cases for s in seeds for k in range(patches)]
     p = replace(PLACES, **{k: getattr(PLACES, k)[places] for k in ("area", "soil_depth", "height", "wetness", "texture")},
                 names=[PLACES.names[j] for j in places])
@@ -31,9 +31,9 @@ def ground(places, cases, seeds, patches=2, limits_yearly=False, points=None):
                       np.array([s for _, s, _ in runs]), [c[0] for c, *_ in runs])
     engine = Engine(p, *([c[i] for c, *_ in runs] for i in (1, 2, 3)))
     fields = {"classes": [dict(flood_days=0.0, scour=0.0)] * 4, "base_status[class]": np.full(p.area.shape, 0.5),
-              "elevation": np.zeros(len(places))}
+              "elevation": np.zeros(len(places)), "cover": ["none"] * len(places), "rock": ["chalk"] * len(places), "hill_lift[class]": np.tile([0.0, 0.0, 0.1, 0.3], (len(places), 1))}
     g = switches.WoldGround(engine, weather, fields, 0.01, places, [s * 100 + k for _, s, k in runs], ALPHA, np.zeros(len(runs), bool), limits_yearly,
-                            switches.held([dict(zip(("weather", "soil", "table", "canopy", "hold"), c, strict=False)) | {"seed": s, "patch": k} for c, s, k in runs]), points=points)
+                            switches.held([dict(zip(("weather", "soil", "table", "canopy", "hold"), c, strict=False)) | {"seed": s, "patch": k} for c, s, k in runs]), points=points, **more)
     return g, runs
 
 
@@ -127,3 +127,12 @@ def test_gusts_reach_the_forest_only_when_asked():
     for s in (0, 1):  # one storm for every place of a seed
         assert np.ptp(share[:, seeds == s]) < 1e-12
     assert (f["gust_50"] == f["gust_50"][:, :, :1]).all()
+
+
+def test_flood_days_follow_the_winters_and_keep_their_mean():
+    g, runs = ground([0, 1], CASES, [0], patches=1, flood_years=True)
+    g.fixed["flood_days"] = np.full_like(g.fixed["flood_days"], 2.0)
+    days = np.stack([g.forcing(range(y, y + 1))["flood_days"][0, ..., 0] for y in range(YEARS)])
+    average = [c[0] == "off" for c, *_ in runs]
+    assert (days[:, :, average] == 2).all() and days[:, :, ~np.array(average)].std() > 0.2
+    assert g.floods.mean(0) == pytest.approx(1)

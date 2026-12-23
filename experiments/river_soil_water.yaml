@@ -1,0 +1,34 @@
+# Water in the soil beside rivers, against water in the rock. Written before any level is read
+sets:
+  boxford: {what: 'levels in peat, gravel and chalk at the same spots of one riverside wetland on the Lambourn, 2012 to 2015', doi: 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6, licence: Open Government Licence, use: building data only}
+  riparian: {what: 'soil tubes about 1 m deep, six at each of six river sites, hourly, 2023 to 2025', doi: 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2, licence: Open Government Licence}
+split of riparian: drawn at random by pairs before any level was read. Build Tarland, Robberby and Allt Roy; test Invercauld, Carlisle and Dun Fell. Allt Roy and Dun Fell are upland headwaters, the rest floodplains
+seen before the split: the notes and the table of tubes, with ground heights and soil layers. Nearly every layer is marked as gleyed. No level
+places: no coordinates are published with the data. Boxford's are 51.445 N, 1.384 W
+measured: depth to water under the ground, May to September and December to February; share of the summer within 0.3 m and 0.5 m of the ground; days with water over the ground
+expected at Boxford:
+  peat: summer 0.25 m deep in the middle, winter 0.05 m
+  chalk and gravel: heads within 0.1 m of the peat's, as the rock feeds this wetland from below. So here the rock would say what roots meet
+  wold: summer 0.5 m or deeper on the square's floodplain and valley floor, about twice as deep as measured
+result, boxford:  # boxford_levels.py, boxford_wold.py
+  peat, 15 tubes: summer 0.18 m deep in the middle, winter 0.11. Within 0.3 m of the ground 86 % of the summer. Water over the ground about 108 days a year, tube by tube
+  gravel under it: summer 0.21, winter 0.13. The two heads are 0.02 to 0.10 m apart, and chalk's lies within 0.02 m of both at the one spot where all three can be compared
+  wold's floodplain there: summer 2.06 m, winter 1.42. FAIL, ten times too deep. With the table by rock 0.05 and -0.75, far too high in winter
+  prediction: right that rock and soil water agree here. wold is much worse than expected
+  why: wold holds the river at low water, a bank's height under the ground, and puts this floodplain 2.2 m over it. The Lambourn is a chalk river, steady and level with its meadows
+next, the three riparian build sites, before their levels are read:
+  known from the notes: floodplain ground stands about 1 to 2 m over the river gauge's zero, at Tarland and Robberby
+  expected: Tarland and Robberby summer 0.8 m deep, winter 0.4, one fifth of the summer within 0.5 m. So rivers that swing drain their banks as wold says, and Boxford is a matter of chalk
+  Allt Roy: summer 0.3 m, winter 0.15, peaty gley fed from the hill
+result, riparian build sites:  # riparian_levels.py, riparian_wold.py. Six tubes a site, not independent: some are a neighbour's record shifted
+  Tarland: summer 0.69 to 1.11 m deep, winter 0.46 to 1.02. Hardly ever within 0.5 m
+  Robberby: summer 0.22 to 0.41 m, winter 0.04 to 0.26. Within 0.5 m for 72 % of the summer or more
+  Allt Roy: summer 0.27 to 0.71 m, winter 0.09 to 0.59
+  ground over the river in summer: Tarland 1.0 to 2.0 m, Robberby 0.7 to 1.2
+  wold, floodplain squares near, at the same height: Tarland summer 1.69 m, winter 1.00 in the middle of 22; Robberby 1.88 and 0.80 of 33. The sites' own squares are not known
+  prediction: Tarland right, Robberby far wetter than expected, Allt Roy deeper
+what follows:
+  - at all three floodplains measured, soil water in summer is nearer the ground than in wold, by about 0.8, 1.6 and 1.9 m
+  - two causes to part. wold's floodplains stand 1.8 to 2.2 m over their stream, against 0.7 to 2.0 measured here. And soil water stands above the river, by up to 0.9 m on summer average, where wold lets the table fall to it
+  - the boreholes could not show this. Their middle was 2.67 m
+test sites: Invercauld, Carlisle, Dun Fell. Not read

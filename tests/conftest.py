@@ -104,6 +104,10 @@ def raw_dir(tmp_path_factory):
                      crs=bng).to_crs("EPSG:4326").to_file(d / "bgs/superficial625k.geojson", driver="GeoJSON")
     shapes(d / "bgs_sdtm/BGS_SDTM_GB_Open_V2_colour_lookup.zip", {"BGS_SDTM_GB_Open_V2_4326": gpd.GeoDataFrame(
         {"ODM_MEAN": [0.4, 12.0]}, geometry=[west, east], crs=bng).to_crs("EPSG:4326")})
+    soils = gpd.GeoDataFrame({"SOIL_TEX": ["CLAYEY LOAM TO SANDY LOAM", "PEAT"]}, geometry=[west, east], crs=bng)
+    shapes(d / "bgs_spmm/spmm_1km.zip", {"SoilParentMateriall_V1_portal1km": soils})
+    gley = {f"{k}{i}": [0.0] if k == "PCENT" else [""] for i in range(1, 9) for k in ("PCENT", "MSG13_")} | {"PCENT1": [30.0], "MSG13_1": ["Gleys"], "PCENT2": [70.0], "MSG13_2": ["Podzols"]}
+    shapes(d / "hutton/soils250k_v1_4.zip", {"Hutton_Soils_250K_v1.4/qmsoils_UCSS_v1_3": gpd.GeoDataFrame(gley, geometry=[west], crs=bng)})
     # Climate. HadUK-Grid stops at x = +14 km, so CHELSA fills the rest.
     x = X0 + 500 + 1000 * np.arange(20.0)
     y = Y0 + 500 + 1000 * np.arange(20.0)

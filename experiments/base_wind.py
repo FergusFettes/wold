@@ -53,13 +53,13 @@ def main(folder: Path):
         base = 1.52 * float(storm.region(x, y))
         seen = np.mean([g / float(storm.gust(1.0, 1 - 1 / t)) for g, t in STATIONS[n][1]]) if n in STATIONS else np.nan
         need.append(here / base / float(H.shape(np.array(s), top=1.2)))
-        print(f"{n:14s} {here:14.1f} {seen:18.1f} {here / seen - 1:+5.0%} {base:10.1f} {need[-1]:18.2f} {float(storm.fifty_year_gust(x, y, z)):24.1f}   ({z:.0f} m, lift {s:+.2f})")
+        print(f"{n:14s} {here:14.1f} {seen:18.1f} {here / seen - 1:+5.0%} {base:10.1f} {need[-1]:18.2f} {float(storm.fifty_year_gust_by_altitude(x, y, z)):24.1f}   ({z:.0f} m, lift {s:+.2f})")
     c = float(np.median(need))
     print(f"map must rise by {c:.3f}\n\nplace           height   lift   measured    present rule    map x {c:.2f} x shape")
     for n, (x, y, z, seen) in [(n, v[:4]) for n, v in SITES.items()] + [(n, (*p, float(np.mean([g / float(storm.gust(1.0, 1 - 1 / t)) for g, t in q])))) for n, (p, q) in STATIONS.items()]:
         s, ground = british_lift(raw, x, y)
         new = 1.52 * float(storm.region(x, y)) * c * float(H.shape(np.array(s), top=1.2))
-        old = float(storm.fifty_year_gust(x, y, z))
+        old = float(storm.fifty_year_gust_by_altitude(x, y, z))
         print(f"{n:14s} {z:4.0f} ({ground:.0f}) {s:+.2f} {seen:9.1f} {old:10.1f} {old / seen - 1:+5.0%} {new:12.1f} {new / seen - 1:+5.0%}")
 
 

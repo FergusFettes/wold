@@ -9,7 +9,10 @@ P = {
     "grow_t": (5.5, "ForClim kDTT: months at least this warm count in the soil-water index, degC"),
     "snow_t": (-1.0, "ForClim: all snow at or below, degC"),
     "rain_t": (3.0, "ForClim: all rain at or above, degC"),
-    "melt_mm_dd": (0.5, "ForClim: snowmelt, mm a degree-day"),
+    "melt_mm_dd": (0.5, "ForClim, the old melt rule: mm a degree-day over snow_t on monthly means; fitted to western American snow on 1 April"),
+    "melt_open": (3.51, "Kuusisto 1980: snowmelt in the open, mm a degree-day over 0 degC, mean of 12 Finnish stations"),
+    "melt_shade": (1.6, "Kuusisto 1980: melt lost under a closed canopy, mm a degree-day; 0.16 for each tenth of cover"),
+    "day_spread": (2.7, "measured: standard deviation of daily means within a month, November to February, central England 1961 on (HadCET), degC"),
     "awc_mm_m": (150.0, "prior: water a metre of soil holds for plants, the value weald uses"),
     # two layers
     "top_m": (0.3, "prior: thickness of the top layer, the value weald uses"),
@@ -34,10 +37,12 @@ P = {
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
     # storms
     "gust_factor": (1.52, "EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean"),
+    "gust_rise": (1.04, "measured: ERA5 set right by 7 of 14 coastal stations asks for 1.04 times the UK map, 1.10 on the outer west coast (experiments/sea_wind.yaml)"),
     "gust_height": (0.001, "UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea"),
     "gust_shake": (0.566, "UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground"),
     "hill_shear": (2.0, "Taylor and Lee 1984, as revised in 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill"),
     "hill_most": (1.2, "Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 20): probable upper bound of the share gained"),
+    "flood_power": (3.0, "measured: days over a natural bank go as the winter's flow over its mean to this power, 139 English gauges (experiments/floods_years.py)"),
     "gust_spread": (0.075, "measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust"),
 }
 VALUE = {k: v[0] for k, v in P.items()}
@@ -72,6 +77,14 @@ ROCK_TEXTURE = {
     "unconsolidated_tertiary": "sandy_loam",
 }
 RIVER_LAID = "silt_loam"  # prior: riverbanks and floodplains, whatever the cell's main cover
+
+# Hill peat beside what the geology maps: the share of a square rises from none to all as yearly rain over evaporation goes from the first to
+# the second, mm, and falls from all to none over these mean slopes, degrees. Chosen on build squares of the peat maps (experiments/peat_map.yaml).
+HILL_PEAT_MM = (800.0, 1200.0)
+HILL_PEAT_SLOPE = (8.0, 16.0)
+
+# Yearly rain, mm, above which topsoil takes the coarsest texture the soil parent material map names, not the first. Partly a stand-in for Scotland.
+COARSE_RAIN_MM = 800.0
 
 # Nitrogen plants can take up, kg N/ha a year on ground never farmed: low, middle, high. Air pollution's share is not added. Sand and hard rock rest on
 # measured woods in the Low Countries, the Ardennes and France; the rest are guesses.

@@ -34,7 +34,7 @@ def main():
     print("station       years   published   model, m/s")
     for name, (place, points) in STATIONS.items():
         for speed, years in points:
-            g = float(storm.gust(storm.fifty_year_gust(*place), 1 - 1 / years))
+            g = float(storm.gust(storm.fifty_year_gust_by_altitude(*place), 1 - 1 / years))
             print(f"{name:12s} {years:6.1f} {speed:10.1f} {g:9.1f}  {g / speed - 1:+.0%}")
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in csv.DictReader(open(Path(__file__).parent / "places.csv"))]
     places, fields = read([a.stores / q[0] for q in points], points)
@@ -42,7 +42,7 @@ def main():
     print("\nplace           height, m    50-year gust   years between gusts of " + " and ".join(f"{g} m/s" for g in GUSTS) + ", over its habitats")
     for j, (name, x, y) in enumerate(points):
         h = high[j][places.area[j] >= 0.01]
-        fifty = storm.fifty_year_gust(x, y, np.array([h.min(), h.max()]))
+        fifty = storm.fifty_year_gust_by_altitude(x, y, np.array([h.min(), h.max()]))
         often = "   ".join("{:6.1f} to {:4.1f}".format(*(float(years_between(f, g)) for f in fifty)) for g in GUSTS)
         print(f"{name:14s} {h.min():4.0f} to {h.max():4.0f}   {fifty[0]:.0f} to {fifty[1]:.0f}      {often}")
 

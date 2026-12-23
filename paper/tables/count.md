@@ -1,5 +1,5 @@
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 2 | 15 | 12 | 22 |
-| constants | 5 | 29 | 5 | 31 |
-| tables | 1 | 12 | 1 | 34 |
+| rules | 5 | 17 | 14 | 23 |
+| constants | 8 | 31 | 5 | 31 |
+| tables | 5 | 12 | 1 | 37 |

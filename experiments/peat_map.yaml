@@ -14,3 +14,39 @@ result:  # checks/c2_2_peat_map.py on the store cut at 7b9c022
   test: finds 32 %, 83 % right; north and south alike, 32 and 30 %. The simplest rule finds 18 %, 47 % right
   against what was expected: far fewer found than the half foretold. 17 % of the land is mapped as peat and wold names 7 %
   what follows: hill peat is missing from the geology map wold reads, so two thirds of peat ground is treated as mineral soil. A rule from wetness and slope is needed, built on the build squares only
+against landsim:  # its published 82 % found and 72 % right are not on this check's terms
+  its way of scoring: peat from a quarter of a square, and a match in any of the four squares beside counts (water/validate.py)
+  wold scored that way, build squares: finds 37 %, 97 % right. The simplest rule finds 20 %, 90 % right
+  its rule: not a rule to copy but the end of a Holocene run, in which peat starts and grows. No finished run is on this machine
+landsim's peat on the same squares:  # written before scoring. experiments/peat_landsim.py, the last frame of its reference run
+  peat there: its top deposit is peat thicker than 0.5 m, its own way of counting; and any peat at all, shown beside it
+  kinds: the maps do not part them, so squares are sorted by land. Dry country, rain at most evaporation, mostly fen; wet and under 200 m, mostly raised bog; wet and higher, mostly blanket bog
+  expected: on our ruler it finds about 65 % and is 55 % right, against wold's 25 and 81 on build. It finds most of the blanket bog and little of the fen. Peat by either finds about 70 %
+  result, build:  # found, right. Our ruler; then landsim's
+    wold: 25, 81 %; 37, 97 %
+    landsim: 56, 44 %; 79, 71 %, near its published 82 and 72
+    wettest ground, as much land as landsim names: 58, 46 %; 61, 79 %
+    wold's geology and the wettest ground together, 24 % of land: 73, 51 %; 81, 81 %
+    by kind, our ruler, found: dry country wold 86, landsim 81 %; wet and low 30, 53 %; wet and high 20, 58 %
+  what follows: landsim's run finds twice what the geology map does, but on our ruler more of what it names is wrong than right. Naming as much of the wettest land does as well. A simple rule on top of the geology is the way
+hill peat, a rule from the build squares:
+  rule: peat where the geology maps it, or where rain exceeds evaporation by 1,000 mm a year and the square's mean slope is under 12 degrees
+  tried on build: five amounts of rain by five slopes. 57 % found, 62 % right. A looser one, 600 mm, finds 73 and is 44 % right
+  ceiling: a fitted curve on 20 layers of the 1 km map, whole 100 km squares left out, reaches 66 and 66 %. The mark of 80 and 70 is out of reach of these layers
+  expected on test: 57 % found and 62 % right, each within 6. FAIL by the mark, but better than wold's 32 and 83 for the ground found. landsim 56 and 44, each within 6
+  result, test, looked at once:
+    hill rule: 60 % found, 68 % right, 15 % of land against 17 mapped. Found as expected, right a hair above the range. FAIL by the mark
+    landsim: 59 and 46 % on our ruler, as expected; 84 and 71 % on its own
+    wold as it is: 32 and 83 %
+  open: whether the engine should use it. It would turn hill ground into bog where no trees stand, and change its soil under trees
+hill peat by region:  # experiments/peat_hill.py, build squares only; expected before the run
+  expected: 1,000 mm holds in Wales and the Lakes, finds under half in the Pennines and on Dartmoor, whose peat stands in drier hills
+  soft edges: a share of the square, rising with rain over evaporation from 800 to 1,200 mm and falling with slope from 8 to 16 degrees. Expected to score within 2 points of the step at a half, and to miss the mapped share by less
+  result, build, found and right at a half:
+    by region, the step: 'Dartmoor 79, 91 %; Wales 85, 12; Lakes 51, 49; Pennines 44, 89; Southern Uplands 59, 52; Highlands west 64, 75 and east 55, 82; Lewis and Harris 63, 96'
+    best edge: by region it runs from 200 mm on Lewis to 1,400 in Wales; 1,000 is best on Dartmoor, in the Lakes and over all. Dartmoor I had wrong, Pennines right
+    Wales: its map holds deep peat only, where England's holds peaty soil of any depth, so the rule is judged harder there. How much of the 12 % is that is not known
+    soft edges: 56, 63 % against 57, 62 for the step. The mapped share is missed by 0.13 against 0.14
+  in the engine: read(peat_rule="hill"), off. The share falls on whole habitats, the wettest first, so it still moves in steps of a habitat
+  best these layers gave: 66 and 66 %, beside the mark of 80 and 70
+  not judged here: when peat began and how it spread, which landsim's run is for

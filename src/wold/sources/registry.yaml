@@ -181,6 +181,20 @@ sources:
     - path: copernicus_glo30/Copernicus_DSM_COG_10_N60_00_E006_00_DEM.tif
       url: https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N60_00_E006_00_DEM/Copernicus_DSM_COG_10_N60_00_E006_00_DEM.tif
       sha256: 8a51a4d211336e0d474c1eef969647256fe67a436779f8f48e1bb6e683b4326e
+  bgs_spmm:
+    title: BGS Soil Parent Material Model, 1 km
+    version: V1, 2014
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3
+      url: https://www.bgs.ac.uk/datasets/soil-parent-material-model/
+      attribution: Contains British Geological Survey materials (c) UKRI 2026
+      verified: '2026-12-23: the 1 km version is offered under the OGL with acknowledgement of BGS'
+    notes: What each 1 km square's soil forms from. Its SOIL_TEX names a range of textures, not one.
+    files:
+    - path: bgs_spmm/spmm_1km.zip
+      url: https://www.bgs.ac.uk/?wpdmdl=72034
+      sha256: f7128e004cb24096c973bb8b4dbf86275dd09ab40c84c36461bf1223296291b0
   bgs625k:
     title: BGS Geology 625k bedrock and superficial
     version: 625k bedrock v5.17, superficial v1.10 (as served by ogcapi.bgs.ac.uk)
@@ -531,6 +545,22 @@ sources:
     - path: chelsa_trace21k/t-117/tasmin_12.tif
       url: https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmin/CHELSA_TraCE21k_tasmin_12_-117_V1.0.tif
       sha256: e9bf96459bedbaccbf72ad06d796163e3ed95bf702099ecbb13467ee34cbd902
+  hutton_soils250k:
+    title: National Soil Map of Scotland, 1:250,000
+    version: v1.4
+    licence:
+      class: share-alike
+      name: James Hutton Institute Open Data Licence
+      url: https://www.hutton.ac.uk/soil-maps/
+      attribution: 'Soil Survey of Scotland Staff (1981) Soil maps of Scotland at a scale of 1:250 000. Macaulay Institute for Soil Research, Aberdeen. (c) The James Hutton Institute'
+      verified: '2026-12-23, by weald: any use, passed on only on equivalent terms (1.4); tell soils@hutton.ac.uk of derived data (4.2)'
+      terms:
+      - tell the James Hutton Institute of data derived from its map before passing it on
+    notes: Used only when asked for, so that a build without it stays possible.
+    files:
+    - path: hutton/soils250k_v1_4.zip
+      url: https://www.hutton.ac.uk/sites/default/files/files/soils/downloads/Hutton_Soils250K_v1_4.zip
+      sha256: 521c09f594aab384aaac64777463e01c9ab505ed087f3eb21e1e221111ce0c60
   soilgrids2017_depth:
     title: SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM)
     version: '2017-03-10'

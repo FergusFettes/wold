@@ -19,6 +19,7 @@ PRIORS = {
     "soil_depth[class]": (("soil_max_m",), {}),
     "base_status[class]": ((), {"lookup values, 16 bedrock and 12 superficial classes": 28, "weight of cover against bedrock": 1}),
     "height_over_stream[class]": ((*_CHANNEL, *_WIDTH, "river_carve_m", "bank_top_min_width_m"), {}),
+    "hill_lift[class]": ((*_CHANNEL, "floodplain_min_km2", "steep_deg", "band_edges_m"), {}),
     "wetness[class]": (("wet_slope_floor", "river_carve_m"), {"transmissivity by geology": 4, "fixed values for water and riverbank": 2}),
     "wetness_rescaled[class]": (("wet_slope_floor", "river_carve_m"),
                                 {"transmissivity by geology": 4, "class wetness values, which set its level": 8}),

@@ -33,7 +33,7 @@ def main():
     how = (0, 0.5, 1)
     print("place          50-year gust   % of tall trees felled a year at a = " + ", ".join(map(str, how)))
     for j, (name, x, y) in enumerate(points):
-        fifty = storm.fifty_year_gust(x, y, high[j])
+        fifty = storm.fifty_year_gust_by_altitude(x, y, high[j])
         rate = [sum(w * chance(storm.gust(f, p), f, k).mean() for w, f in zip(places.area[j], fifty, strict=True) if w > 0) for k in how]
         print(f"{name:14s} {places.area[j] @ fifty:8.1f}      " + "   ".join(f"{100 * r:6.2f}" for r in rate))
 

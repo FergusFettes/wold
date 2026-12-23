@@ -4,6 +4,12 @@
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | in the code |
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | 30.5 |
 | engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29 | in the code |
+| habitat.GAUGED_FLOOD_DAYS | floodplain flood days a year, the middle of 139 English gauges; an option (experiments/floods.yaml) | measured |  | 2.2 |
+| engine.params.HILL_PEAT_MM | rain over evaporation, mm a year, where hill peat begins and covers all | measured |  | in the code |
+| engine.params.HILL_PEAT_SLOPE | mean slope, degrees, where hill peat starts to fail and ends | measured |  | in the code |
+| engine.params.COARSE_RAIN_MM | yearly rain above which topsoil takes the coarsest texture named, mm | measured |  | 800.0 |
+| engine.weather.TAIL_SHAPES | low, working and high shape of the tail, for rain and for warmth | prior |  | in the code |
+| engine.weather.TAIL_SHARE | share of years that may come back stronger | prior |  | 0.05 |
 | engine.params.COVER_TEXTURE | texture of each cover | prior |  | in the code |
 | engine.params.ROCK_TEXTURE | texture of each rock | prior |  | in the code |
 | engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | silt_loam |
@@ -31,6 +37,7 @@
 | engine.storm.HILL_REACH_M | land needed round a place to work out how far it stands into the wind, m | prior |  | 25000 |
 | engine.storm.GRID_M | spacing of the wind map, m | published | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | 0.01 |
+| sources.ground.SPMM_NAMES | the texture class each name on the map stands for | prior |  | in the code |
 | sources.ground.DUG | names of dug channels | prior |  | in the code |
 | sources.ground.DUG_POOL | names of dug pools | prior |  | in the code |
 | sources.ground.NATURAL_POOL | names of natural pools | prior |  | in the code |

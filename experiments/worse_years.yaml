@@ -16,3 +16,28 @@ expected:
   - no stretching foretells the worst of 65 other years too mild in about two cases of three
   - the three shapes cannot be told apart by 260 years. They stay a range, not an answer
 what it will do to forests: not guessed here; weald's limits decide it
+result:  # experiments/worse_years.py build
+  build: of eight worsts (four kinds, two spans of 65 years, each foretelling the other) no stretching holds 2 inside its middle nine tenths, low 2, working 4, high 5. FAIL
+  why: one span's worst cold winter is -4.2 degC and the other's -3.0. 65 years do not say how bad the worst is, and every deal holds the record's own worst year again
+  test: not looked at
+second try:  # experiments/worse_years_pooled.py. Written before the run
+  tail: from all the build years at once, 130 of them, not one span of 65
+  unsure: each deal draws its own tail. The curve is fitted to the years drawn again with repeats, so what the years leave unknown shows as spread between runs
+  size: a year in the worst twentieth takes its size from that curve at a random place in its rank, not from its own size, so the record's own worst does not come back every time
+  check on build: "five blocks of 26 years, each foretold from the other 104. Twenty worsts; a true nine tenths holds 18, and 15 or fewer has odds of 4 in 100"
+  pass on build: "16 or more of 20 with the working shape, and more than no stretching. Then the test spans once, from all 130 years, by the mark above"
+  expected: "no stretching 13 of 20, working 17"
+second result, build:
+  held: "none 15 of 20, low 17, working 20, high 18. It passes, but 20 where 18 is due says the ranges are too wide"
+  how loose: "miss by continuous ranked probability, driest summer half: none 0.053, low 0.053, working 0.070, high 0.091; coldest winter 0.53, 0.48, 0.41, 0.48; hottest summer 0.28, 0.23, 0.27, 0.38"
+  fault: "working lets a driest summer half in 26 years fall to a sixth of its normal rain, one time in twenty. The curve is of all years, not of yearly worsts, and shape 0 is too long a tail for half a year's rain"
+  so: "rain's shapes move to -0.2, -0.1 and 0, as warmth's. Chosen on build"
+third run, expected: working 18 of 20, and it misses by no more than none in all four
+test, once, if the third run holds: eight worsts, two spans of 65 years. Expected 7 of 8 held by working, 5 by none
+third result, build: held none 15 of 20, low 17, working 20, high 19. Working misses by no more than none in all four, and by a fifth less for cold winters
+test, looked at once, two spans of 65 years:
+  held: "none 6 of 8, low 6, working 7, high 3"
+  the one working missed: "driest summer half. That of 1766 to 1830 was milder, 0.69 of normal, than the 0.24 to 0.60 foretold"
+  how loose: "driest summer half none 0.055, working 0.128, worse; driest 18 months 0.017, 0.014; coldest winter 0.66, 0.48; hottest summer level"
+  verdict: "FAIL by the mark, which wants all eight. Stretching helps cold winters and makes dry summers too dry. It stays off"
+  spent: the test spans are spent for this rule. Another try needs other long records

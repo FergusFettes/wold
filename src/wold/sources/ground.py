@@ -445,6 +445,64 @@ def soilgrids2017_depth(raw: Raw, grid: Grid) -> np.ndarray:
 DEPTH = {"bgs_sdtm": bgs_sdtm, "soilgrids2017_depth": soilgrids2017_depth}
 
 
+# ---- soil ---------------------------------------------------------------------------------------
+
+SPMM, SPMM_URL = "bgs_spmm/spmm_1km.zip", "https://www.bgs.ac.uk/?wpdmdl=72034"
+HUTTON = "hutton/soils250k_v1_4.zip"
+HUTTON_URL = "https://www.hutton.ac.uk/sites/default/files/files/soils/downloads/Hutton_Soils250K_v1_4.zip"
+SOIL_TEXTURE = ("unknown", "sand", "sandy_loam", "loam", "silt_loam", "clay_loam", "clay")  # coarsest first
+SPMM_NAMES = {"SAND": "sand", "SANDY LOAM": "sandy_loam", "SANDY": "sandy_loam", "LOAM": "loam", "SILTY LOAM": "silt_loam", "SILTY": "silt_loam", "SILT": "silt_loam",
+              "CLAYEY LOAM": "clay_loam", "CLAY": "clay", "CLAYEY": "clay"}
+
+
+def named_textures(text: str) -> list[int]:
+    """The classes of SOIL_TEXTURE that a range such as 'CLAYEY LOAM TO SANDY LOAM' names, in its order. None for peat or varied ground."""
+    text = str(text).upper()
+    if "PEAT" in text or "VARIED" in text:
+        return []
+    parts = text.replace(" OR ", " TO ").replace(" AND ", " TO ").split(" TO ")
+    names = (p.replace("CHALKY,", "").replace("CHALKY", "").split(",")[0].strip() for p in parts)
+    return [SOIL_TEXTURE.index(SPMM_NAMES[n]) for n in names if n in SPMM_NAMES]
+
+
+def _centres(g, grid: Grid, columns: list[str]) -> list[np.ndarray]:
+    """Columns of the polygon holding each cell's centre."""
+    ny, nx = grid.shape
+    xx, yy = np.meshgrid(grid.xmin + (np.arange(nx) + 0.5) * grid.res, grid.ymax - (np.arange(ny) + 0.5) * grid.res)
+    point, poly = shapely.STRtree(g.geometry.values).query(shapely.points(xx.ravel(), yy.ravel()), predicate="intersects")
+    first = np.unique(point, return_index=True)[1]
+    out = []
+    for c in columns:
+        v = np.full(ny * nx, np.nan)
+        v[point[first]] = g[c].to_numpy(float)[poly[first]]
+        out.append(v.reshape(ny, nx))
+    return out
+
+
+def bgs_spmm(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    """The first and the coarsest topsoil texture named at each cell's centre, and whether clay is named at all."""
+    p = raw.fetch_url("bgs_spmm", SPMM, SPMM_URL)
+    g = gpd.read_file(f"/vsizip/{p.resolve()}/SoilParentMateriall_V1_portal1km.shp", bbox=grid.bounds, columns=["SOIL_TEX"])
+    text = g["SOIL_TEX"].fillna("").astype(str)
+    named = {t: named_textures(t) for t in text.unique()}
+    g["first"], g["coarsest"] = text.map(lambda t: (named[t] or [0])[0]), text.map(lambda t: min(named[t] or [0]))
+    g["clay"] = text.str.upper().str.contains("CLAY").astype(float)
+    return dict(zip(("texture_first", "texture_coarsest", "clay_named"), _centres(g, grid, ["first", "coarsest", "clay"]), strict=True))
+
+
+def hutton_soils250k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    """Share of the map unit at each cell's centre that is gley soil, in the 2013 classification. Scotland only."""
+    p = raw.fetch_url("hutton_soils250k", HUTTON, HUTTON_URL)
+    parts = range(1, 9)
+    g = gpd.read_file(f"/vsizip/{p.resolve()}/Hutton_Soils_250K_v1.4/qmsoils_UCSS_v1_3.shp", bbox=grid.bounds,
+                      columns=[f"{k}{i}" for i in parts for k in ("PCENT", "MSG13_")])
+    g["gley"] = sum(g[f"PCENT{i}"].astype(float).fillna(0) * (g[f"MSG13_{i}"] == "Gleys") for i in parts) / 100
+    return {"gleyed_share": _centres(g, grid, ["gley"])[0]}
+
+
+SOIL = {"bgs_spmm": bgs_spmm, "hutton_soils250k": hutton_soils250k}
+
+
 def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid):
     """The local copy if it covers the whole cut (`raw.reach`), else a crop made for the cut and named by
     its box. A grid outside the cut stands for itself."""

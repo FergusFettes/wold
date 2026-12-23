@@ -136,6 +136,21 @@ rules:
     cite: landsim
     read: source
     how: a 0 to 1 score by rock and cover, not a measurement
+  named soil textures:
+    code: [sources.ground.named_textures, sources.ground.bgs_spmm]
+    equation: 'the first and the coarsest texture in the range the map names; peat and varied ground give none'
+    status: adapted
+    cite: British Geological Survey, Soil Parent Material Model 1 km
+    read: source
+    how: the map names a range for what the soil forms from. Which end to use is a rule of the engine
+  gleyed share:
+    code: [sources.ground.hutton_soils250k]
+    equation: 'sum over the unit''s eight parts of the percentage that is Gleys'
+    status: published
+    cite: Soil Survey of Scotland Staff 1981
+    read: source
+    how: 2013 classification. Scotland only, and only when asked for
+    numbers: {8: parts of a map unit, 9: one past the last part}
   transmissivity:
     code: [sources.ground.transmissivity, sources.ground.bare_chalk]
     equation: 'by cover, else bedrock: 100, 20, 10 or 5 m2 a day'
@@ -177,11 +192,26 @@ rules:
     how: the sources have a closed canopy; the share for open ground is ours. Rain caught is lost whether or not PET allows it
   snow:
     code: [engine.water._snow]
-    equation: 'all snow at -1 degC or below, all rain at 3 or above; melt 0.5 mm a degree-day above -1'
+    equation: 'all snow at -1 degC or below, all rain at 3 or above; melts what the melt rule allows'
     status: published
     cite: ForClim, Huber 2019 ch. 2
     read: secondhand
-    how: whatever is left melts in the first month of 5.5 degC or more
+    how: ForClim's limits
+  worse years than recorded:
+    code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
+    equation: 'a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record''s L-moments'
+    status: prior
+    cite: ''
+    read: none
+    how: 'an option, off. It failed on build and test spans (experiments/worse_years.yaml)'
+    numbers: {0.5772156649: Euler's constant, 11: December, 8: end of summer, 9: October or end of September, 2000: points of the mean over a rank, 7: marks the random stream}
+  snowmelt:
+    code: [engine.water.thaw, engine.water._below]
+    equation: 'M = (melt_open - melt_shade * canopy) * days * E[max(T, 0)], T normal round the month with spread day_spread'
+    status: published
+    cite: Kuusisto 1980
+    read: secondhand
+    how: 'the old rule, melt="forclim": 0.5 mm a degree-day over -1 degC, and all that is left from 5.5 degC (Huber 2019)'
   one soil store:
     code: [engine.water.simple]
     equation: 'E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)'
@@ -239,7 +269,7 @@ rules:
     read: secondhand
     how: only over a floor, and only where a place says its cover is moss. A single step, from a lysimeter test on Sphagnum papillosum
   what counts as open bog:
-    code: [engine.site.read, engine.core.Engine._boggy]
+    code: [engine.site._places, engine.core.Engine._boggy]
     equation: 'peat on the map, and rain > potential evaporation in the average year; no trees, and a water table in every run'
     status: prior
     cite: ''
@@ -295,6 +325,20 @@ rules:
     cite: ''
     read: none
     how: peat is given the texture of silt loam
+  hill peat:
+    code: [engine.site.hill_peat, engine.site._peaty]
+    equation: 'share = clip((rain - evaporation - 800) / 400) * clip((16 - slope) / 8), on whole habitats, wettest first'
+    status: measured
+    cite: ''
+    read: none
+    how: 'an option, off. Chosen on build squares of the peat maps; as a step it finds 60 % and is 68 % right on test (experiments/peat_map.yaml)'
+  soil texture as named:
+    code: [engine.site.named]
+    equation: 'the coarsest texture named where yearly rain > COARSE_RAIN_MM, else the first; the lookup where none is named'
+    status: measured
+    cite: ''
+    read: none
+    how: an option. Chosen on soil profiles
   organic acids:
     code: [engine.chemistry.organic]
     equation: 'A = m DOC / (1 + 10^(pK - pH)), pK = a + b pH + c pH^2'
@@ -355,18 +399,32 @@ rules:
     numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
   strongest gust in 50 years:
     code: [engine.storm.fifty_year_gust, engine.storm.region]
+    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift)'
+    status: adapted
+    cite: SCI P394 (UK National Annex to BS EN 1991-1-4)
+    read: source
+    how: a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter behind hills and open coasts are left out
+  strongest gust in 50 years, by altitude:
+    code: [engine.storm.fifty_year_gust_by_altitude]
     equation: 'G50 = gust_factor * v_map(x, y) * (1 + gust_height * height)'
     status: adapted
     cite: SCI P394 (UK National Annex to BS EN 1991-1-4)
     read: source
-    how: a rule for buildings used for trees; shelter by hills and open coasts are left out
+    how: an option. 28 % too strong above 700 m in Germany (experiments/hill_pairs.yaml)
+  flood days of each year:
+    code: [engine.flood.flood_years]
+    equation: 'd = d_mean * F^flood_power / mean(F^flood_power), F the flow of October to March'
+    status: measured
+    cite: ''
+    read: none
+    how: an option. Fitted to 139 English gauges and not tested on others
   gust on a hill:
     code: [engine.storm.lift, engine.storm.on_hill]
     equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
     status: adapted
     cite: Taylor and Lee 1984
     read: source
-    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Not used by default. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
+    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
     numbers: {0.25: 'taper of the height map near its border'}
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]
@@ -396,10 +454,12 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.core.Engine.residual
   - engine.weather.spells
   - engine.site.read
+  - engine.site.read_cells
   - engine.chemistry.Chemistry.edit
   - engine.chemistry.Chemistry.stored
   - engine.chemistry.Chemistry.residual
   - sources.ground._rasterize
+  - sources.ground._centres
   - sources.ground._rings
   - sources.ground._burn
   - sources.ground._vmd
@@ -454,6 +514,12 @@ tables:     # lookup tables and single constants in the modules
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
+  habitat.GAUGED_FLOOD_DAYS: {status: measured, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges; an option (experiments/floods.yaml)'}
+  engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
+  engine.params.HILL_PEAT_SLOPE: {status: measured, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
+  engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
+  engine.weather.TAIL_SHAPES: {status: prior, cite: '', what: 'low, working and high shape of the tail, for rain and for warmth'}
+  engine.weather.TAIL_SHARE: {status: prior, cite: '', what: share of years that may come back stronger}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}
   engine.params.ROCK_TEXTURE: {status: prior, cite: '', what: texture of each rock}
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}
@@ -481,6 +547,7 @@ tables:     # lookup tables and single constants in the modules
   engine.storm.HILL_REACH_M: {status: prior, cite: '', what: 'land needed round a place to work out how far it stands into the wind, m'}
   engine.storm.GRID_M: {status: published, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
+  sources.ground.SPMM_NAMES: {status: prior, cite: '', what: 'the texture class each name on the map stands for'}
   sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
   sources.ground.DUG_POOL: {status: prior, cite: '', what: names of dug pools}
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}

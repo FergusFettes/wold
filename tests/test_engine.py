@@ -6,11 +6,11 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from wold.engine import Engine, Places, Record, Weather, draw, spells
+from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
-from wold.engine.site import nitrogen
+from wold.engine.site import _peaty, hill_peat, named, nitrogen
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -241,7 +241,7 @@ def test_open_bog_holds_its_water_and_nothing_else_changes():
         return e, out["wetness"][0]
 
     (e, new), (_, old) = after(p, cover="grass"), after(PLACES, cover="grass")
-    assert e.boggy.tolist() == [False, True, False]
+    assert e.boggy.any(1).tolist() == [False, True, False]
     assert new[1, 2] > old[1, 2] and np.array_equal(new[[0, 2]], old[[0, 2]])
     np.testing.assert_allclose(e.cap[1], 1000 * VALUE["bog_held"] * PLACES.soil_depth[1])
     for how in ({"cover": "grass", "bog": False}, {"cover": "forest"}, {"cover": "grass", "canopy": "on"}, {"cover": "grass", "table": "off"}):
@@ -385,3 +385,44 @@ def test_a_table_by_rock_swings_further_in_tighter_rock():
     assert level(rock)[2] == pytest.approx(level(soil)[2])  # no wells in this rock: unchanged
     with pytest.raises(ValueError, match="rock"):
         Engine(replace(p, rock=None), ["fine"], ["simple"], ["off"], rock_table=True)
+
+
+def test_wet_winters_bring_the_floods():
+    f = flood_years([[1.0, 1.0, 2.0], [0.0, 0.0, 0.0]])
+    assert f[0] == pytest.approx([0.3, 0.3, 2.4]) and f.mean(1) == pytest.approx([1, 1])  # no river: the same every year
+
+
+def test_topsoil_takes_the_coarse_end_where_it_is_wet():
+    assert named("clay_loam", "sandy_loam", 1200.0) == "sandy_loam" and named("clay_loam", "sandy_loam", 600.0) == "clay_loam"
+    assert named("unknown", "unknown", 1200.0) is None  # the lookup by cover and rock then stands
+
+
+def test_snow_melts_at_the_measured_rate_and_a_little_in_the_frost():
+    a_month = 30.5
+    assert eq.thaw(12.0, 0.0) == pytest.approx(3.51 * 12 * a_month, rel=1e-3) and eq.thaw(12.0, 1.0) == pytest.approx((3.51 - 1.6) * 12 * a_month, rel=1e-3)
+    assert 0 < eq.thaw(-3.0, 0.0) < eq.thaw(0.0, 0.0) == pytest.approx(3.51 * a_month * VALUE["day_spread"] / np.sqrt(2 * np.pi))
+    assert eq.thaw(1.0, 0.7, "forclim") == pytest.approx(0.5 * 2 * a_month) and np.isinf(eq.thaw(5.5, 0.0, "forclim"))
+    with pytest.raises(ValueError, match="melt rule"):
+        eq.thaw(1.0, 0.0, "fast")
+
+
+def test_hill_peat_comes_in_by_degrees_and_stays_off_the_river_and_the_steep():
+    assert list(hill_peat([700.0, 1000.0, 1300.0, 1300.0, 1300.0], [5.0, 5.0, 5.0, 12.0, 20.0])) == pytest.approx([0, 0.5, 1, 0.5, 0])
+    habitats, area, wet = ["riverbank", "valley_floor", "upper_slope", "steep"], np.array([0.1, 0.3, 0.4, 0.2]), np.array([0.9, 0.5, 0.1, 0.0])
+    peat = [list(_peaty(s, area, wet, habitats)) for s in (0.0, 0.2, 0.6)]
+    assert peat == [[False] * 4, [False, True, False, False], [False, True, True, False]]
+
+
+def test_bog_on_some_habitats_matches_bog_on_the_whole_place_there():
+    far = replace(PLACES, bog=np.ones(3, bool), to_channel=np.full(3, 200.0))
+    whole = Engine(far, ["detailed"], ["simple"], ["off"], cover="grass")
+    same = Engine(replace(far, bog=np.ones(PLACES.area.shape, bool)), ["detailed"], ["simple"], ["off"], cover="grass")
+    some = np.zeros(PLACES.area.shape, bool)
+    some[:, -1] = True
+    part = Engine(replace(far, bog=some), ["detailed"], ["simple"], ["off"], cover="grass")
+    for e in (whole, same, part):
+        for m in range(12):
+            e.month(TAS[None, :, m], PR[None, :, m], PET[None, :, m])
+        assert np.abs(e.residual()).max() < 1e-8
+    np.testing.assert_array_equal(whole.state["held"], same.state["held"])
+    assert (part.boggy == some).all() and not part.state["held"][..., :-1].any()

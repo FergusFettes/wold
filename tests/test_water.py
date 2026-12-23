@@ -7,6 +7,7 @@ from conftest import BOX, WATERS, X0, Y0
 from wold import habitat
 from wold.cut import cut
 from wold.grid import Grid
+from wold.store import fetch
 from wold.sources.climate import day_length, extraterrestrial, hargreaves, thornthwaite
 from wold.sources.ground import os_vmd, os_vmd_natural
 
@@ -149,3 +150,38 @@ def test_height_over_the_stream_rises_from_the_valley_floor(store):
     h, share = f["height_over_stream[class]"], f["site_fraction[class]"]
     floor, lower, mid = ((h[..., k] * share[..., k]).sum() / share[..., k].sum() for k in (3, 4, 5))
     assert 0 <= floor < lower < mid
+
+
+def test_named_textures_and_gley_reach_the_store(raw, tmp_path):
+    from wold.sources.ground import SOIL_TEXTURE, named_textures
+
+    assert [SOIL_TEXTURE[k] for k in named_textures("CLAYEY LOAM TO SANDY LOAM")] == ["clay_loam", "sandy_loam"]
+    assert named_textures("PEAT") == named_textures("VARIED") == []
+    m = cut(BOX, "open", tmp_path / "a", raw, habitat_preset="mosaic", block=5)
+    assert m["fields"]["gleyed_share"]["status"] == "missing" and "Hutton" not in m["licence"]["name"]
+    f = fetch(BOX.bounds, root=tmp_path / "a").fields
+    west = [SOIL_TEXTURE[int(f[k][0, 0])] for k in ("texture_first", "texture_coarsest")]
+    assert west == ["clay_loam", "sandy_loam"] and f["clay_named"][0, 0] == 1 and f["texture_first"][0, -1] == 0
+    m = cut(BOX, "open", tmp_path / "b", raw, use={"soil": ["bgs_spmm", "hutton_soils250k"]})
+    assert "Hutton" in m["licence"]["name"] and m["licence"]["restrictions"]
+    assert fetch(BOX.bounds, root=tmp_path / "b").fields["gleyed_share"][0, 0] == pytest.approx(0.3)
+
+
+def test_hill_lift_is_the_same_when_basins_are_cut_in_turn(raw, tmp_path):
+    for name, scratch in (("whole", None), ("parts", tmp_path)):
+        cut(BOX, "open", tmp_path / name, raw, habitat_preset="mosaic", block=5, scratch=scratch)
+    a, b = (fetch(BOX.bounds, root=tmp_path / k).fields["hill_lift[class]"] for k in ("whole", "parts"))
+    assert np.nanmax(np.abs(a)) > 0.01 and np.allclose(a, b, equal_nan=True)
+
+
+def test_many_cells_read_as_one_by_one(store):
+    from wold.engine.site import read, read_cells
+
+    root = store[0]
+    x0, _, _, y1 = BOX.bounds
+    at = [(3, 7), (9, 10)]
+    one, f = read([root] * 2, [(str(k), x0 + (j + 0.5) * BOX.res, y1 - (i + 0.5) * BOX.res) for k, (i, j) in enumerate(at)])
+    many, g = read_cells(root, BOX.bounds, *zip(*at, strict=True))
+    for k in ("area", "height", "soil_depth", "texture", "fen"):
+        np.testing.assert_array_equal(getattr(one, k), getattr(many, k))
+    np.testing.assert_array_equal(f["pr"], g["pr"])

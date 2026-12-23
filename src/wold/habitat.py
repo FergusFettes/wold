@@ -53,9 +53,10 @@ P = {k: v[0] for k, v in PARAMS.items()}
 # The classes' own wetness is the default; per-cell wetness follows from `wetness()`.
 # Riverbank scour: ground lost to the river, 0.0012 to 0.0046 a year in seven English and Welsh catchments (Janes et al.
 # 2017, eroded area by channel length and width, over banks one channel width wide on each side); 0.03 fits only an actively moving bend.
-# Flood days: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11 (Nixon 1959, secondhand). The floodplain's 10
-# has no source.
+# Flood days: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11 (Nixon 1959, secondhand). The floodplain's
+# 10 has no source. Gauges give 2.2 (GAUGED_FLOOD_DAYS), but weald then grows beech and hardly any alder there: the 10 stands in for wet roots.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
+GAUGED_FLOOD_DAYS = 2.2  # the middle of 139 English gauges, over the flood passed in two years of three (experiments/floods.yaml)
 CLASSES = [
     dict(name="water", wetness=1.0, treeless=True, flood_days=365.0, soil_depth=None, scour=0.0),
     dict(name="riverbank", wetness=0.3, treeless=False, flood_days=2.0, soil_depth=1.5, scour=0.003),
@@ -396,9 +397,9 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     return pixel_shares(z, res, mapped, rt, river, wet, heights)
 
 
-def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False) -> dict[str, np.ndarray]:
+def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False, up: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """Fractions and per-class conditions, arrays (ny, nx, classes), from f x f pixels a cell.
-    A class absent from a cell carries the cell's mean condition."""
+    `up` is `storm.lift` at each pixel. A class absent from a cell carries the cell's mean condition."""
     rest = 1 - px.water - px.bank
     share = np.stack([px.water, px.bank] + [np.where(px.kind == k, rest, 0) for k in range(2, len(CLASSES))])
     frac = np.stack([blocks(s, f).mean(-1) for s in share], -1)
@@ -431,6 +432,8 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
     out["wetness_rescaled"] = np.where(np.isin(np.arange(len(CLASSES)), (WATER, BANK)), wet, wet * P["wetness_rescale"])
     if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
+    if up is not None:
+        out["hill_lift"] = per_class(up)
     return out
 
 

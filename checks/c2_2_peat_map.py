@@ -7,13 +7,14 @@ import numpy as np
 
 from wold.store import fetch, load_manifest
 
-STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-7b9c022/natural"))
+STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-d2f7cd1/natural"))
 CHECK = dict(
     id="2.2", mark="finds 80 % of mapped peat squares, and 70 % of those it names are mapped", data=["checks/data/peat_map.npz", "a 1 km cut of Britain"],
     licence="Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute), Welsh Government (deep peat)",
     kind="split", parts=["build", "test"], expected="fails: finds about half, 75 % right (experiments/peat_map.yaml)", levels=["full"], minutes=1,
 )
 PARTS = {"build": 1, "test": 2}
+HILL_MM, HILL_SLOPE = 1000, 12  # hill peat: rain over evaporation, mm a year, and the slope it stays on; chosen on build (experiments/peat_map.yaml)
 
 
 def run(level, data):
@@ -24,14 +25,16 @@ def run(level, data):
     named = np.nan_to_num(cover) == m["fields"]["superficial_class"]["enum"].index("peat")
     spare = f["pr"].sum(-1) - f["pet"].sum(-1)
     on = (d["part"] == PARTS[data.part]) & np.isfinite(spare)
+    hill = (named | ((spare > HILL_MM) & (f["slope"] < HILL_SLOPE)))[on]
     mapped, named, spare = d["percent"][on] >= 50, named[on], spare[on]
     score = lambda a: (float((a & mapped).sum() / mapped.sum()), float((a & mapped).sum() / max(a.sum(), 1)))  # noqa: E731
     wettest = np.zeros(on.sum(), bool)
     wettest[np.argsort(-spare)[: named.sum()]] = True
     (found, right), (easy, easy_right) = score(named), score(wettest)
+    hill_found, hill_right = score(hill)
     north = np.nonzero(on)[0] < 1230 - 540  # over Scotland and the far north of England
     part = lambda q: float((named & mapped & q).sum() / max((mapped & q).sum(), 1))  # noqa: E731
     return dict(value=found, unit="share of mapped peat found", better="higher", n=int(mapped.sum()), baseline=easy, passed=found >= 0.8 and right >= 0.7,
                 parts={"right": right, "right_simplest_rule": easy_right, "found_north_of_540_km": part(north), "found_south": part(~north),
-                       "land_mapped_peat": float(mapped.mean()), "land_named_peat": float(named.mean())},
+                       "hill_rule_found": hill_found, "hill_rule_right": hill_right, "land_hill_rule": float(hill.mean()), "land_mapped_peat": float(mapped.mean()), "land_named_peat": float(named.mean())},
                 note=f"{right:.0%} of the squares it names are mapped (simplest rule {easy_right:.0%}); bog and fen are not told apart by the maps")

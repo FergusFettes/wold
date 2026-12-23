@@ -31,7 +31,7 @@ def main(argv=None) -> None:
                    help="heights over the stream count from its water, or from the ground of its pixel as before 2026-12-22")
     c.add_argument("--bank-scour", type=float, help="yearly chance that the river clears a riverbank stand; 0.03 before 2026-12-22")
     c.add_argument("--bank-flood-days", type=float, help="days a year that the bank top is under water; 40 before 2026-12-22")
-    c.add_argument("--floodplain-flood-days", type=float, help="days a year that the floodplain is under water, in place of 10")
+    c.add_argument("--floodplain-flood-days", type=float, help="days a year that the floodplain is under water, in place of 10; gauges say 2.2")
     c.add_argument("--terrain", help="fine terrain for habitats, if not the elevation source")
     c.add_argument("--context", nargs=4, type=float, metavar=("XMIN", "YMIN", "XMAX", "YMAX"),
                    help="wider British box whose rivers flow into this one")

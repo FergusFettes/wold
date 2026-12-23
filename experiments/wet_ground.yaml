@@ -1,0 +1,24 @@
+hold: The Priority Habitats Inventory is closed to wold until Fergus opens it, since landsim scores itself on it. Do not fetch, read or score. The split's file says which squares were fetched before it closed, and the five whose size was seen.
+question: Does wold put shallow water where England's surviving fen, reedbed and wet pasture are mapped?
+why: wells are dug where water is deep and useful, so they say little of wet ground (check 2.4 found 7 of 23 wet wells)
+data: >
+  Natural England, Priority Habitats Inventory (England), feature service, field MainHabs. Lowland fens, upland flushes fens and swamps, reedbeds, purple moor grass and
+  rush pastures, coastal and floodplain grazing marsh. Open Government Licence v3, as the service's own record says.
+  England's outline: Office for National Statistics, Countries December 2023, ultra generalised, Open Government Licence v3.
+split: >
+  10 km squares of the National Grid with land in England, dealt by wold.cards.deal before any feature is read: 45 % build, 45 % test, 10 % sealed.
+  Sealed squares are not fetched.
+what it can and cannot show:
+  - Mapped fen is wet. Ground without mapped fen may be dry, or drained. So wold is never marked down for wet ground where no fen is mapped.
+  - Fen means lowland fen, upland flush and reedbed. Rush pasture is damp, not always wet, and is reported by itself.
+  - Grazing marsh is often drained and embanked. It is reported by itself and does not count for the mark.
+  - Fen on mapped peat uses a map wold already reads. Fen off peat is scored by itself.
+score: >
+  By 1 km square. Land counts as wet where water stands within 0.5 m of the surface on the average of April to September. Caught: the share of
+  mapped fen's area that fits in the square's wet land. Cost: the share of all land wold calls wet.
+simplest rule: the ground lowest over the stream is wet, as much of it as wold calls wet. Every bank, floodplain and valley floor is shown beside it
+mark: catches at least half the mapped fen off peat, and more than the simplest rule does when that rule is cut down to call as much land wet
+prediction:
+  - FAIL. wold catches under a third of fen off peat, because springs and seepage at the foot of slopes are not in it
+  - on peat it catches more than half
+  - the simplest rule catches more, and calls three times as much land wet
