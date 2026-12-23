@@ -6,7 +6,8 @@ kept: wells with 8 months or more in each of 5 years or more
 measured:
   depth: datum less level, m, mean of June to September and of December to March
   swing: highest less lowest month of a year, median over years, m
-wold: the store at 1 km, natural water, forest off, soil "detailed", table "simple", the years 1991 to 2020 as recorded
+wold:
+  run: the store at 1 km, natural water, forest off, soil "detailed", table "simple", the years 1991 to 2020 as recorded
   level: the table's height over the stream, store / yield, from the engine
   place: the well stands over the stream by its datum less (cell mean height less mean height over the stream), never under zero
 pass: middle error of depth under 0.5 m where the measured depth is under 3 m; elsewhere the swing within a factor of 1.5 at 2 wells in 3
