@@ -1,0 +1,15 @@
+# The river's waiting rule fitted to every month, not to two seasons. Written before the run
+found: "a control in perched.yaml, 40 % of the water barred from waiting in every basin, gave months 0.134 of the mean flow out from 0.189. The rule by rock could have chosen the same shares and days itself. It did not, as winter over summer is much the same for a large share waiting 86 days and a smaller one waiting 164"
+so: "no new part. The same four shares and one wait, 195 build gauges, fitted to the logs of all twelve months over the yearly mean. Scored on basins left out of the fit, a sixth at a time"
+also run: "the same with the wait free by rock, chalk and limestone apart from the rest: one number more"
+bars, on basins left out:
+  each month: "no more than 0.15 of the mean flow out, from 0.189"
+  winter over summer: "no worse than 1.25 in the middle and 72 % within 1.5, from 1.228 and 73"
+  autumn: "within 0.15 months, from 0.38 late"
+  by group: "no rock group's winter over summer worse by more than 0.05"
+expected:
+  fit: "shares 0.4 to 0.7, chalk near 0.9; 130 to 200 days"
+  each month: "0.13 to 0.14, passes"
+  winter over summer: "1.24 to 1.27, on the line"
+  two waits: "chalk 200 days or more, the rest 120; little gained in all, chalk better"
+if it passes: "one look at the test gauges, which have been read before for this score, then the rule changes and the network is cut again. If only months and autumn pass, it goes to the orchestrator with both numbers"
