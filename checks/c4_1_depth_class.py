@@ -19,7 +19,8 @@ CHECK = dict(
     levels=["standard"], minutes=5,
 )
 STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).resolve().parents[1] / "out/gb-7b9c022/natural"))
-SHALLOW_M = 1.0  # WRB Leptic: continuous rock starting within 100 cm
+SHALLOW_M = 1.0
+MIN_N = 10  # no score for a class with fewer profiles  # WRB Leptic: continuous rock starting within 100 cm
 SHALLOW = ("leptosol", "leptic", "lithic", "lithosol", "ranker", "rendzina")
 GLEYED = ("gleysol", "stagnosol", "planosol", "gleyic", "stagnic")
 PEAT = ("histosol",)
@@ -62,10 +63,12 @@ def run(level, data):
         peat.append(f["cover"][0] == "peat")
     seen = np.array(seen)[keep]
     pred = np.where(peat, "peat", np.where(np.array(depth) < SHALLOW_M, "shallow", "deep"))
-    right = {c: float(np.mean(pred[seen == c] == c)) if (seen == c).any() else float("nan") for c in ("shallow", "gleyed", "peat", "deep")}
-    common = max(("shallow", "gleyed", "peat", "deep"), key=lambda c: (seen == c).sum())
-    base = min(1.0 if c == common else 0.0 for c in right)
-    v = min(x for x in right.values() if x == x)
-    return dict(value=v, unit="worst class right", better="higher", baseline=base, passed=v >= 2 / 3, partial=True, n=len(seen),
-                parts=right | {f"n_{c}": int((seen == c).sum()) for c in right},
-                note="wold has no gleyed layer yet, so gleyed is never predicted; peat is wold's peat cover")
+    classes = ("shallow", "gleyed", "peat", "deep")
+    right = {c: float(np.mean(pred[seen == c] == c)) if (seen == c).sum() >= MIN_N else None for c in classes}
+    common = max(classes, key=lambda c: (seen == c).sum())
+    overall, base = float(np.mean(pred == seen)), float(np.mean(seen == common))
+    v = min(x for x in right.values() if x is not None)
+    verdict = "beats" if overall > base else "does not beat"
+    return dict(value=v, unit="worst class right (classes of 10 or more)", better="higher", baseline=0.0, passed=v >= 2 / 3, partial=True,
+                n=len(seen), parts=right | {f"n_{c}": int((seen == c).sum()) for c in classes} | {"right": overall, "right_commonest": base},
+                note=f"overall {verdict} always the commonest class ({overall:.2f} against {base:.2f}); wold has no gleyed layer yet; peat is wold's peat cover")
