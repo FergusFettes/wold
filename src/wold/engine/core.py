@@ -32,6 +32,7 @@ from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, TEXTURES, VALUE
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
 BANK = "riverbank"
+FLOODED = (BANK, "floodplain")  # ground a river in flood reaches
 FEN_GROUND = ("floodplain", "valley_floor")
 FEEDBACK = {"off": None, "on": "grass", "grass": "grass", "bare": "bare"}  # what lies between crowns
 _LOOSE_YIELD, _LOOSE_M, _LOOSE_FLOW, _LOOSE_FADE, _MOSS_DRY_M, _MOSS_DRY = (VALUE[k] for k in ("loose_yield", "loose_m", "loose_flow", "loose_fade", "moss_dry_m", "moss_dry"))
@@ -491,11 +492,27 @@ class Engine:
         d = np.where(fed | ("cover" in self.supply) | ("cover" in self.scale), self._open + (1.0 - self._open) * c, demand)
         return VALUE["interception"] * c, d
 
-    def month(self, tas, pr, pet, flow=np.inf, stage=0.0) -> dict[str, np.ndarray]:
+    def soak(self, days) -> np.ndarray:
+        """A river over its banks for `days` (runs, places) fills the soil of `FLOODED` ground from the top, no faster than wet soil takes water in, then the
+        water held over its floor. Returns what went in, mm by habitat, and books it as taken from the river."""
+        s, on = self.state, np.isin(self.places.habitats, FLOODED) & (self.ground.area > 0) & (self._soil > 0)[:, None, None]
+        enters = np.where(on, np.broadcast_to(days, self.seen.shape[:2])[..., None] * self._hyd[..., 0], 0.0)
+        gone, two = np.zeros(self.seen.shape), self._two[:, None, None]
+        held = np.where(self._base > 0, np.vectorize(_full)(self._base, self._held_yield, self._loose), 0.0)
+        for k, full in (("soil", np.where(two, self.cap_top, self.cap)), ("subsoil", np.where(two, self.cap - self.cap_top, 0.0)), ("held", np.where(self._table[:, None, None] > 0, held, 0.0))):
+            x = np.minimum(np.maximum(full - s[k], 0.0), enters - gone)
+            s[k] = np.ascontiguousarray(s[k] + x)
+            gone += x
+        self.books[..., FLUXES.index("stream")] -= (gone * self.ground.area).sum(-1)
+        return gone
+
+    def month(self, tas, pr, pet, flow=np.inf, stage=0.0, flooded=None) -> dict[str, np.ndarray]:
         """One month from (runs, places) climate, what the stream carries (mm over the place's
-        land) and how high the river under a bank stands over its mean (m). Returns what each habitat drew, wanted, took from the water
+        land), how high the river under a bank stands over its mean (m) and the days it is over its banks, for `soak`. Returns what each habitat drew, wanted, took from the water
         table and drained (mm), what its leaves caught, what passed and was drawn from the top layer (nan unless the
         soil has two), the share of its roots under water, and how deep the water lies (m; nan without a water table)."""
+        if flooded is not None:
+            self.soak(flooded)
         shape = self.seen.shape
         s, p, g = self.state, self.places, self.ground
         by_habitat, by_place = (lambda v: np.ascontiguousarray(v).reshape(-1, *self.places.area.shape, *np.shape(v)[np.ndim(g.area):])), lambda v: np.ascontiguousarray(v).reshape(-1, shape[1])
@@ -517,7 +534,7 @@ class Engine:
         return f
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
-        """Twelve months from (runs, places, 12) climate, with `flow` and `stage` as `month` takes them. Returns, by habitat, `index` (water drawn over
+        """Twelve months from (runs, places, 12) climate, with `flow`, `stage` and `flooded` as `month` takes them. Returns, by habitat, `index` (water drawn over
         water wanted) and `wetness`, both over months of 5.5 degC or more; and `water_depth`, m below the surface in each of the
         twelve months, the mean over the month: 0 at the surface, nan without a water table or without ground."""
         shape = self.seen.shape
@@ -525,7 +542,7 @@ class Engine:
         months, deep = [], np.empty((*shape, 12))
         for m in range(12):
             t = self._in("tas", climate["tas"][..., m])
-            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0))))
+            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0), ("flooded", None))))
             on = (t >= VALUE["grow_t"])[..., None]
             e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
             deep[..., m] = f["deep"]

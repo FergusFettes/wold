@@ -9,6 +9,7 @@ import pytest
 from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells, swing
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
+from wold.engine.flood import flood_months
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
 from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
 
@@ -157,6 +158,33 @@ def test_the_river_holds_the_water_under_its_bank():
     assert np.all(last["wetness"][1][1, bank] > last["wetness"][2][1, bank])  # rain lifts the shared level above the river
     assert abs(last["index"][1][0, others] - last["index"][2][0, others]) < 0.01
     assert np.abs(e.residual()).max() < 1e-8
+
+
+@pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_a_flood_fills_the_soil_no_faster_than_it_drinks_and_the_books_close(level):
+    p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], base=np.array([[0, 0, 1.2, 0]] * 3), held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), np.inf))
+    e = Engine(p, [level], ["simple"], ["off"], cover="grass", fen=False, held_floodplain=False)
+    for m in (5, 6, 7):
+        e.month(TAS[None, :, m], PR[None, :, m] * 0.2, PET[None, :, m])
+    was = {k: e.state[k].copy() for k in ("soil", "subsoil", "held")}
+    lacked = e.cap - was["soil"] - was["subsoil"]
+    little = e.soak(np.array([[0.1, 0.0, 0.1]]))
+    assert little[0, 0, 2] == pytest.approx(0.1 * e._hyd[0, 2, 0]) and little[0, 1].max() == 0
+    assert little[..., [0, 3]].max() == 0  # neither open water nor the hillside
+    much = little + e.soak(np.full((1, 3), 30.0))
+    np.testing.assert_allclose(much[0, :2, 2], lacked[0, :2, 2] + 120 - was["held"][0, :2, 2])  # soil, then 1.2 m of ground at a yield of 0.1
+    np.testing.assert_allclose(much[0, :2, 1], lacked[0, :2, 1])
+    np.testing.assert_allclose(e.residual(), 0, atol=1e-9)
+
+
+def test_flood_days_by_month_keep_the_mean_the_dry_winter_and_the_great_flood():
+    q = np.random.default_rng(3).gamma(2.0, 20.0, (300, 2, 12)) * (1 + 0.6 * np.cos(MONTH / 6 * np.pi))
+    d = flood_months(q)
+    np.testing.assert_allclose(d.sum(-1).mean(0), 1)
+    np.testing.assert_allclose(d[..., [0, 1, 2, 9, 10, 11]].sum(-1).mean(0), 0.89)
+    year = d.sum(-1)
+    assert np.quantile(year, 0.1) < 0.3 and year.max() > 4
+    assert flood_months(np.zeros((2, 1, 12))).sum() == pytest.approx(2)
 
 
 def test_a_limited_stream_lends_what_it_carries_to_the_land_it_reaches():

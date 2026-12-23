@@ -1,0 +1,10 @@
+# A river over its banks fills the soil of floodplain and riverbank. Written before any run of it
+why: "wold puts tree roots under flood water and gives the soil none of it. A fen full once each winter comes right at Wicken in every season (fen_feed.yaml)"
+rule:
+  days: "2.2 a year at the middle English gauge, each year by the cube of its October to March flow over the mean, 0.89 of them in those months, each month by the cube of its flow. The gauged numbers, unchanged (floods.yaml). Dry winters give next to none and great ones many times more"
+  water: "enters at the wet soil's own conductivity, 156 mm a day in silt loam, until the soil and the water over the floor are full. Taken from the river's flow in the books"
+  where: "riverbank and floodplain only. Fens beyond a flood's reach get nothing: 72 of Britain's 1,383 fen squares have no floodplain, and 132 of the 1,261 km2 of low fen ground are valley floor"
+  fitted: "nothing"
+  not in it: "how much of the floodplain is under water at a given flood: all of it, each time. Water that stands in hollows after. Banks built by people"
+blunder check at Wicken, new evaporation, open grass, as if it had a wild river:
+  expected: "between the two trials: winter 0.18 to 0.30 m, summer 0.42 to 0.50, lowest 0.68 to 0.80; a third of winters hardly filled"
