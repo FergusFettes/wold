@@ -52,3 +52,10 @@ engine result:  # checks/c2_4 and rock_water_wet.py. 334 build wells and 349 tes
   read with care: the soil rule's shallow error on test fell from 2.29 to 1.81 m because the check changed (own height, wells screened), not the model
   side effect, as feared: chalk floodplain wetness 0.02 to 0.28 and valley floor 0.07 to 0.43; sandstone valley floor 0.06 to 0.27. Slopes stay dry, and the drought index does not move
   verdict: fails either way. Better than soil on three of four counts and worse on one, so it stays an option until wet ground on chalk is checked against something
+
+which way the depth is wrong, build wells:  # rock_water_depth.py, rock_water_channel.py
+  classes, summer table under 1 m, 1 to 3, deeper: soil finds 60, 39 and 73 %, and is right when it says so 18, 38 and 90 %. By rock 65, 30, 69 and 15, 33, 89
+  fault: wold calls three to four times as many wells wet as are. On chalk the table lies 8 m below the nearest channel, on young sands and limestone 3 to 4 m, on sandstone and mudstone at it
+  cause: the nearest channel is often a dry valley. Measured from channels that drain 10 km2 or more, chalk's table sits at the channel, middle -0.1 m. At 1 km2 it is 7.6 m below, at 30 km2 4.4 m above
+  same test, others: young sands cross near 10 km2, limestone near 2, sandstone and mudstone at 1 or less
+  next, after floods: streams hold the table up only where they run all year, a drained area by rock. Seen on build before it was thought of, so its proof is the test wells
