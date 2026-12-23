@@ -19,3 +19,10 @@ at the gauges, written before it is run:  # dry_east.py with this evaporation
   asks: "the engine's yearly loss against rain less flow, 195 build gauges, nothing else changed"
   expected: "over 1,500 mm of rain, 176 mm too much falls to 70 to 100; 800 to 1,500, 70 to 20 to 45; under 800, 29 to 0 to 25. What is left on wet hills is within what gauges miss of rain"
   winter over summer: "wold's swing grows a little less in the west, as autumn dries less. No better than now within 0.03, as the waits were fitted to the old evaporation"
+result, gauges:  # sun_wind_evaporation.py; 195 build gauges
+  over 1,500 mm: "107 mm too much from 176; 70 to 100 foretold, so a little short. Asked for 499 mm where Thornthwaite asks 586"
+  800 to 1,500: "42 from 70, as foretold"
+  under 800: "45 from 29; the 12 basins without towns 3, as before. Worse with towns in, which pass more rain than soil does. FAIL to the letter"
+  yearly flow: "within a tenth of the gauge's at 48 % of rivers from 32; middle miss 81 mm from 101. Hargreaves 33 % and 98"
+  winter over summer: "over 1,500 mm 1.33 out from 1.28, worse than the 0.03 allowed; 800 to 1,500 1.29 from 1.32. The waits were fitted to the old form and must be fitted again, on all twelve months"
+  so: "the best form on yearly water by far, and the only one of the three that is right on hills. The 107 mm left is no more than gauges on hills miss of rain, 10 % of 1,900 mm being 190"
