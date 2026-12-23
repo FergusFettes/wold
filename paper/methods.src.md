@@ -149,7 +149,7 @@ $$PET_m = 16 \left(\frac{10\,T_m}{I}\right)^{a} \frac{L_m}{12}\frac{d_m}{30}, \q
 
 $T_m$ is the month's mean temperature (°C, not below 0), $L_m$ day length in hours, $d_m$ days in the month, and $a$ a cubic in $I$. It knows nothing of wind, humidity or sunshine.
 
-**Flow directions** come from the terrain with mapped rivers lowered by 30 m (prior), for routing only. This keeps rivers on flat land in their beds.
+**Flow directions** come from the terrain with mapped rivers lowered by 30 m (prior), for routing only. This keeps rivers on flat land in their beds, but does not say which way they run there. In the national river lines they run by the arrows of OS Open Rivers: a mapped river's level rises from the sea along them, and to cross an arrow costs as much as 1,000 km, so water does so only where it has no other way out (`experiments/river_arrows.yaml`). The habitat fields are still cut by the terrain alone.
 
 **Channels** begin where 1 km² drains to a point, or 16 km² on bare chalk. The first is a prior. The second is the median for natural river heads on chalk in OS Open Rivers.
 

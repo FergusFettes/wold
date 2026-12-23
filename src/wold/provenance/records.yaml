@@ -61,6 +61,14 @@ rules:
     read: none
     how: keeps rivers on flat land in their beds
     numbers: {300.0: 'runoff where none is given, mm', 0.01: 'fall along a burnt course, m a m'}
+  national rivers by the map's arrows:
+    code: [sources.ground.climb, sources.ground.river_levels]
+    equation: 'a mapped river stands at the level of its end plus 2 mm a km, ten times that by canal, and 2 m to run against an arrow; other land 30 m higher'
+    status: prior
+    cite: ''
+    read: none
+    how: for the national river lines only, and for routing, never as a height. Water takes the way of least rise, which is the shortest with the arrows (experiments/river_arrows.yaml)
+    numbers: {20000: links worked at a time}
   floodplain by flow path:
     code: [habitat.route]
     equation: 'flooded where the height over the river <= area^floodplain_b'
@@ -581,6 +589,14 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
   sources.ground.STRAIGHT: {status: prior, cite: '', what: length over distance below which an unnamed channel is dug}
   sources.ground.LINK_SHARE: {status: prior, cite: '', what: share of a water area's length on a natural river}
+  sources.ground.RISE_M_KM: {status: prior, cite: '', what: 'rise of a mapped river from the sea, m a km, for the order of routing only'}
+  sources.ground.LIFT_M: {status: prior, cite: '', what: 'm that other land is raised over mapped rivers, for routing only'}
+  sources.ground.AGAINST_M: {status: prior, cite: '', what: 'm that running against an arrow of the map costs, a thousand kilometres of river'}
+  sources.ground.CANAL_WEIGHT: {status: prior, cite: '', what: 'times its length that a canal counts'}
+  sources.ground.GAP_M: {status: prior, cite: '', what: 'gap, m, that a river ending inland crosses to one that reaches the sea'}
+  sources.ground.SEA_WIDE_M: {status: prior, cite: '', what: 'width, m, over which low ground is sea and not tidal river'}
+  sources.ground.SEA_KM2: {status: prior, cite: '', what: 'size, km2, over which such ground is sea'}
+  sources.ground.SEA_REACH_M: {status: prior, cite: '', what: 'm from the sea within which a river that ends has reached it'}
   sources.ground.CUT_SHARE: {status: prior, cite: '', what: 'share of its channels upstream a river may lose at the edge of a cut before a warning; changes no field'}
   sources.ground.NAME_REACH_M: {status: prior, cite: '', what: 'how near a name must be, m'}
   sources.ground.DITCH_REACH_M: {status: prior, cite: '', what: 'reach of a mapped ditch, m'}

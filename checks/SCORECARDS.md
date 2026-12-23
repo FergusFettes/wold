@@ -93,6 +93,7 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 | 3.11 | Ice, and rivers that dry up | A C | station and gauge records (?) | *days within a quarter* | NONE | later |
 | 3.12 | Wandering channels, cut-offs, islands | G P | old maps against new (?) | *movement a year within a factor of 2* | NONE | later |
 | 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | PASS: 95.9 %. It tests snapping only, as mapped rivers steer the routing | now |
+| 3.15 | Rivers run the way the map says | G A C | the arrows of OS Open Rivers | *under 0.5 % of length against its arrow, of all and of rivers over 10 m3/s* | RESULT | now |
 | 3.14 | Low flow against high within a season: movers wait for a low day | A C | gauge flow records | *ratio within 1.5* | NONE | next |
 
 ## Card 4. Soil

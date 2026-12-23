@@ -30,5 +30,5 @@ what the third cut got wrong:
   - drained fen at or under 0 m was not raised with the rest of the land, so water crossed fields there and not by the drains
   - some of the map's arrows are wrong. Three links meet on the upper Trent, Goyt and Dane and all point in, which shut those rivers off from the sea
   - to leave out canals that carry no river gained nothing, and is dropped
-  on two test boxes: "river over 10 km2 off the map, before, and now: Midlands 0.65 and 0.69 %; Fens and the Wash 7.6 and 8.6"
+test boxes: "river over 10 km2 off the map, before, and now: Midlands 0.65 and 0.69 %; Fens and the Wash 7.6 and 8.6"
 fourth cut, expected: 3.13 at 0.955 or more; against the arrow under 0.4 %, as wrong arrows now count against it; the rest as in the third
