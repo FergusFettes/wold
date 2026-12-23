@@ -10,7 +10,7 @@ import numpy as np
 import wicken
 from wet_ground import ROOT
 
-from wold.engine import Record
+from wold.engine import Engine, Places, Record, Weather
 from wold.sources import Raw
 from wold.sources.records import haduk_rain
 
@@ -42,6 +42,15 @@ def fens(store):
         print(f"  Wicken, {name:13s} summer 2010 {d[y, 5:8].mean():.2f} m (measured 0.48) | summers since 1991: middle {np.median(s[years >= 1991]):.2f}, five deepest {np.sort(s[years >= 1991])[-5:].mean():.2f}")
 
 
+def floodplain(d, h, rock):
+    """Depth to the water of the floodplain itself, m, (wells, years, months) under grass: what its plants meet, held apart from the square's table."""
+    p = Places([str(i) for i in d["id"]], [str(v) for v in d["habitats"]], *(d[k] for k in ("area", "soil_depth", "height", "wetness", "texture")), bog=d["bog"], fen=d["fen"], rock=[str(r) for r in d["rock"]])
+    r = Record(d["years"], *(d[f"year_{k}"][:, d["weather"]].astype(float) for k in ("tas", "pr", "pet")))
+    e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", rock_table=rock)
+    weather = Weather(*(d[k].astype(float) for k in ("tas", "pr", "pet")), r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])
+    return np.stack([e.year(weather.year(y))["water_depth"][0, :, h] for y in range(len(r.years))][1:], 1)
+
+
 def main(store: str) -> None:
     fens(store)
     at, place = ({r["id"]: r for r in csv.DictReader(open(ROOT / f"checks/data/{f}"))} for f in ("wells.csv", "wells_place.csv"))
@@ -64,6 +73,8 @@ def main(store: str) -> None:
         for rock in (False, True):
             m = c24.modelled(d | own | {"year_pr": pr}, rock_table=rock)
             ours[name + (", by rock" if rock else "")] = np.where(np.isnan(level), np.nan, m)
+            own_water = -floodplain(d | own | {"year_pr": pr}, h, rock)
+            ours[name + (", by rock" if rock else "") + ", own water"] = np.where(np.isnan(level), np.nan, own_water)
     def yearly(v):
         s = np.where(whole, np.nanmean(v[..., SUMMER], -1), np.nan)[good]
         return s - np.nanmedian(s, 1, keepdims=True)

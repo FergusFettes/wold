@@ -9,7 +9,11 @@ expected:
 result:  # dry_summers.py
   Wicken, summer 2010: "0.53 m with the old rain, 0.55 with the new, 0.48 measured"
   Wicken's droughts: "the five deepest summers since 1991 go from 1.06 to 1.12 m, the middle one from 0.55 to 0.56. No well of ours has read a fen in such a summer"
-  57 floodplain wells: "a summer's spread is 0.57 m measured, 0.06 with the old rain and 0.08 with the new: a tenth and a sixth of the well's. The driest sixth lies 0.86 m under the middle, wold's 0.07. FAIL the other way: far too steady, more than foretold"
-  with a table by rock, an option: "0.56 and 0.59 m; driest sixth 0.76 and 0.91. The Met Office's rain with that table has the wells' swing (0.91 of it) and their droughts"
-  so: "these wells do not say that wold's low ground dries too far. The new rain makes a dry summer 6 cm deeper in the fen, so alder there stands close to a line that weald draws"
+  57 floodplain wells: "a summer's spread is 0.57 m measured; the water of wold's own floodplain, which its plants meet, 0.31 with the old rain and 0.34 with the new, 0.64 of the well's. The driest sixth lies 0.86 m under the middle, wold's 0.55. Too steady by a third, as foretold"
+  the square's shared table: "0.06 and 0.08 m. Floodplain water is held apart from it, so it is not what these wells should be laid beside"
+  with a table by rock, an option: "floodplain water 0.54 m, driest sixth 1.00: near the wells' spread, its droughts a little too deep"
+  so: "these wells do not say that wold's floodplains dry too far. The new rain brings them nearer the wells. It makes a dry summer 6 cm deeper in the fen, so alder there stands close to a line that weald draws"
   care: "most of the 57 stand on chalk, and read the head in the rock"
+table by rock on weald's sixteen places:  # tree-lib/tree-round/05-rock-table.md, 2 seeds, year 300
+  what moves: "water rises on hard and mixed rock, for the rock drains slower than the soil did: Pennine moor 5.1 to 0.7 m deep in summer and basal area 39 to 29; clay 7.2 to 5.2 m; sandy heath under sparse seed 2 to 13 % alder, basal area 40 to 28. Seven places do not move, chalk's floodplain among them"
+  verdict: "off. Its gain on floodplains is small, and nothing measured says that a moor's water stands at 0.7 m"
