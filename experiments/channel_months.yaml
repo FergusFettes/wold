@@ -22,3 +22,10 @@ result, build wells only:  # channel_months.py, channel_mapped.py
   chalk: the table now lies 1 m over the river, not 8 m under the valley
   care: 20 wet wells in all, so those shares are loose. The 31 wells with no river bed found within 200 m are left out of both
   not covered: months. The map shows no difference between a winter stream and one that runs all year
+
+the check's new score, build:  # checks/c2_4
+  as it stands: 67 % right, always deep 77 %, swing by rock 0.26 to 0.61 of measured
+  mapped rivers: 80 %. With the table by rock too, 77 %, and swing 0.58 (clay rocks) to 1.35 (young sands)
+expected on test, third look, written before it:
+  - as it stands 65 %, mapped rivers 77 %, both 75 %, always deep about 75 %
+  - swing by rock with both, 0.5 to 1.4, clay rocks out of range, so nothing passes

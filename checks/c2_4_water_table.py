@@ -8,10 +8,10 @@ import numpy as np
 from wold.engine import Engine, Places, Record, Weather
 
 CHECK = dict(
-    id="2.4", mark="middle error under 0.5 m where the table lies under 3 m down; elsewhere the yearly swing within a factor of 1.5 at 2 wells in 3",
-    data=["checks/data/wells.npz", "checks/data/wells.csv"],
+    id="2.4", mark="summer table under 1 m, 1 to 3 m or deeper: right more often than always saying the commonest; middle yearly swing of each rock with ten wells or more within a factor of 1.5",
+    data=["checks/data/wells.npz", "checks/data/wells.csv", "checks/data/wells_place.csv"],
     licence="Open Government Licence v3, Environment Agency (levels) and Met Office HadUK-Grid (climate); TerraClimate, CC BY 4.0 (years)",
-    kind="split", parts=["build", "test", "sealed"], expected="fails on both counts: rock is drained as if it were soil (experiments/wells.yaml)", levels=["full"], minutes=1,
+    kind="split", parts=["build", "test", "sealed"], expected="fails as it stands; mapped rivers and the table by rock together about level with the commonest class (experiments/channel_months.yaml)", levels=["full"], minutes=1,
 )
 SUMMER, WINTER = [5, 6, 7, 8], [11, 0, 1, 2]
 
@@ -61,25 +61,42 @@ def compare(data, rock_table: bool = False):
     return d, np.stack([datum - seen[0], datum - seen[1]], 1), depth(over, made), seen[2], made[2]
 
 
-def score(data, rock_table: bool) -> dict:
-    """Over the wells whose record does not look pumped."""
+SWING_ROCKS = {"chalk": ["chalk"], "limestone": ["limestone"], "sandstone": ["sandstone", "conglomerate_breccia"], "young_sands": ["unconsolidated_tertiary"],
+               "clay_rocks": ["mudstone_shale", "siltstone_heterolithic", "coal_bearing", "evaporite_bearing"]}
+CLASSES = ("under_1m", "1_to_3m", "deeper")
+
+
+def score(data, rock_table: bool, mapped: bool) -> dict:
+    """Over the wells whose record does not look pumped and whose nearest mapped river has a bed: the class of the summer table's depth, and the
+    middle yearly swing by rock. `mapped` measures from that river, else from the nearest valley of 1 km2."""
     d, depth, guess, swing, swung = compare(data, rock_table)
+    place = {r["id"]: r for r in csv.DictReader(open(data.file("wells_place.csv")))}
+    river = np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]])
+    valley = np.array([float(place[i]["over_stream_m"]) for i in d["id"]])
     full = np.where((~np.isnan(d["level"])).sum(-1, keepdims=True) >= 8, d["level"].astype(float), np.nan)
-    free = ~pumped(full)
-    depth, guess, swing, swung = (v[free] for v in (depth, guess, swing, swung))
-    low = depth.mean(1) < 3
-    near = lambda a: float((np.abs(np.log(np.maximum(a, 0.01) / swing[~low])) < np.log(1.5)).mean())  # noqa: E731
-    return {"wells": int(low.size), "left_out": int((~free).sum()), "shallow_wells": int(low.sum()), "shallow_error_m": float(np.median(np.abs(guess[low] - depth[low]))),
-            "one_depth_error_m": float(np.median(np.abs(depth[low] - np.median(depth[low], 0)))), "swing_within_1.5": near(swung[~low]),
-            "one_swing_within_1.5": near(np.median(swing[~low])), "swing_measured_m": float(np.median(swing[~low])), "swing_wold_m": float(np.median(swung[~low]))}
+    ok = ~pumped(full) & ~np.isnan(river)
+    summer = np.maximum(guess[:, 0] + (river - valley if mapped else 0.0), 0.0)
+    seen, made = np.digitize(depth[ok, 0], [1, 3]), np.digitize(summer[ok], [1, 3])
+    rock = d["rock"][ok].astype(str)
+    out = {"wells": int(ok.sum()), "right": float(np.mean(seen == made)), "commonest": float(np.bincount(seen).max() / len(seen))}
+    for k, name in enumerate(CLASSES):
+        out |= {f"{name}_wells": int((seen == k).sum()), f"{name}_found": float(np.mean(made[seen == k] == k)), f"{name}_said": int((made == k).sum()),
+                f"{name}_right_when_said": float(np.mean(seen[made == k] == k)) if (made == k).any() else None}
+    for name, kinds in SWING_ROCKS.items():
+        q = np.isin(rock, kinds)
+        if q.sum() >= 10:
+            out |= {f"swing_{name}": float(np.median(swung[ok][q]) / np.median(swing[ok][q]))}
+    return out
 
 
 def run(level, data):
     with np.errstate(all="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        s, rock = score(data, False), score(data, True)
-    keep = ("shallow_error_m", "swing_within_1.5", "swing_wold_m")
-    return dict(value=s["shallow_error_m"], unit="m, middle error of depth at shallow wells", n=s["wells"], baseline=s["one_depth_error_m"],
-                passed=s["shallow_error_m"] < 0.5 and s["swing_within_1.5"] >= 2 / 3, parts=s | {f"by_rock_{k}": rock[k] for k in keep},
-                note=f"swing within a factor of 1.5 at {s['swing_within_1.5']:.0%} of deeper wells, one number {s['one_swing_within_1.5']:.0%}; with the table by rock, an option, "
-                     f"{rock['shallow_error_m']:.2f} m and {rock['swing_within_1.5']:.0%}. {s['left_out']} likely pumped wells left out")
+        now, new = score(data, False, False), score(data, True, True)
+        river = score(data, False, True)
+    fair = lambda s: all(1 / 1.5 <= v <= 1.5 for k, v in s.items() if k.startswith("swing_"))  # noqa: E731
+    good = lambda s: s["right"] > s["commonest"] and fair(s)  # noqa: E731
+    said = lambda s: f"{s['right']:.0%} right, swing by rock {min(v for k, v in s.items() if k.startswith('swing_')):.2f} to {max(v for k, v in s.items() if k.startswith('swing_')):.2f} of measured"  # noqa: E731
+    return dict(value=now["right"], unit="share of wells in the right class of summer depth", better="higher", n=now["wells"], baseline=now["commonest"], passed=good(now),
+                parts=now | {f"river_{k}": v for k, v in river.items()} | {f"both_{k}": v for k, v in new.items()},
+                note=f"as it stands: {said(now)}. From mapped rivers: {said(river)}. With the table by rock too: {said(new)}{', which passes' if good(new) else ''}")
