@@ -23,3 +23,5 @@ Hargreaves at the same stations, written before it is run:
   why: "the rule is in wold's code and needs only the day's highest and lowest warmth, which hold some of the cloud. Those grids are on disk"
   expected: "yearly, 1.05 of the station under 100 m and 1.05 to 1.10 over 200 m, where the day's range is small; months nearer than Thornthwaite's, within 15 % from March to October. Better than Thornthwaite on hills, not as good as a form that sees damp and wind"
   mark: "every band within 10 % by the year, and the middle station's months within 15 % from April to September"
+  result: "1.08, 1.05, 1.07 and 1.07 of the station's year in the four bands of height; over 1,500 mm of rain, 3 stations, 1.15. The spread between stations 6 % from Thornthwaite's 11. By month 1.03, 1.11, 1.15, 1.17, 1.10 and 1.06 from April to September. The yearly mark PASSES, the monthly FAILS in July by 2 points"
+  so: "one bias everywhere in place of two, and hills no longer stand out. Still 7 % too much"

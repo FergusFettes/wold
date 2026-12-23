@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from pyproj import Transformer
 
-from wold.sources.climate import thornthwaite
+from wold.sources.climate import hargreaves, thornthwaite
 
 BASE = "https://cosmos-api.ceh.ac.uk/collections/1D/locations"
 YEARS = np.arange(2015, 2026)
@@ -26,18 +26,18 @@ def ask(url: str) -> bytes:
         return r.read()
 
 
-def monthly(name: str, folder: Path) -> dict[str, np.ndarray] | None:
+def monthly(name: str, folder: Path, names: tuple = ("ta", "pe", "precip")) -> dict[str, np.ndarray] | None:
     """(years, 12) of warmth, degC, and of evaporation and rain, mm a day. None where the service fails twice."""
     p = folder / f"{name}.json"
     for _ in range(2):
         if not p.exists():
             try:
-                p.write_bytes(ask(f"{BASE}/{name}?datetime=2015-01-01T00:00:00Z/2025-12-31T00:00:00Z&parameter-name=ta,pe,precip"))
+                p.write_bytes(ask(f"{BASE}/{name}?datetime=2015-01-01T00:00:00Z/2025-12-31T00:00:00Z&parameter-name=" + ",".join(names)))
             except urllib.error.HTTPError as no:
                 print(f"{name}: {no}")
     if not p.exists():
         return None
-    out = {k: np.full((len(YEARS), 12), np.nan) for k in ("ta", "pe", "precip")}
+    out = {k: np.full((len(YEARS), 12), np.nan) for k in names}
     for c in json.loads(p.read_text())["coverages"]:
         for k, v in c["ranges"].items():
             s = pd.Series(np.array(v["values"], float), pd.to_datetime(c["domain"]["axes"]["t"]["values"])).dropna()
@@ -61,7 +61,8 @@ def grid_rain(ceda: Path, x, y) -> np.ndarray:
 
 def main(ceda: str, cache: str) -> None:
     folder = Path(cache)
-    folder.mkdir(parents=True, exist_ok=True)
+    for p in (folder, folder.with_name(folder.name + "-range")):
+        p.mkdir(parents=True, exist_ok=True)
     sites = [q for q in json.loads(ask(BASE))["features"] if {"ta", "pe", "precip"} <= set(q["properties"]["parameter-name"])]
     with ThreadPoolExecutor(4) as ex:
         got = list(ex.map(lambda q: monthly(q["id"], folder), sites))
@@ -85,6 +86,18 @@ def main(ceda: str, cache: str) -> None:
         if s.any():
             a, b = wold[s], real[s]
             print(f"  {t:15s} {s.sum():2d}: yearly, station {np.median(b.sum(1)):.0f} mm, wold {np.median(a.sum(1)):.0f}, wold over station {np.median(a.sum(1) / b.sum(1)):.2f} (quarters {np.percentile(a.sum(1) / b.sum(1), 25):.2f}, {np.percentile(a.sum(1) / b.sum(1), 75):.2f}); April to September {np.median(a[:, warm].sum(1) / b[:, warm].sum(1)):.2f}, October to March {np.median(a[:, cold].sum(1) / b[:, cold].sum(1)):.2f}; grid rain over station {np.median(ratio[s]):.2f} ({ratio[s].min():.2f} to {ratio[s].max():.2f})")
+    with ThreadPoolExecutor(4) as ex:
+        range_ = list(ex.map(lambda q: monthly(q["id"], folder.with_name(folder.name + "-range"), ("ta_max", "ta_min")), sites))
+    top, low = (np.stack([np.full((len(YEARS), 12), np.nan) if g is None else g[k] for g in range_]) for k in ("ta_max", "ta_min"))
+    har = hargreaves(ta, np.nanmean(np.where(both, top - low, np.nan), 1), lat)
+    fine = ok & np.isfinite(har).all(1)
+    print(f"Hargreaves, {fine.sum()} stations")
+    for t, s in (("under 100 m", z < 100), ("100 to 200", (z >= 100) & (z < 200)), ("200 to 300", (z >= 200) & (z < 300)), ("over 300", z >= 300), ("over 1500 mm", wet >= 1500)):
+        s = s & fine
+        r = har[s].sum(1) / real[s].sum(1)
+        print(f"  {t:15s} {s.sum():2d}: over station {np.median(r):.2f} (quarters {np.percentile(r, 25):.2f}, {np.percentile(r, 75):.2f}); April to September {np.median(har[s][:, warm].sum(1) / real[s][:, warm].sum(1)):.2f}, October to March {np.median(har[s][:, cold].sum(1) / real[s][:, cold].sum(1)):.2f}")
+    print("  by month:", " ".join(f"{v:.2f}" for v in np.median(har[fine] / real[fine], 0)))
+    print(f"  spread of yearly miss over all stations: Thornthwaite {np.std(np.log(wold[fine].sum(1) / real[fine].sum(1))):.3f}, Hargreaves {np.std(np.log(har[fine].sum(1) / real[fine].sum(1))):.3f}")
     print("  by month, wold over station, middle station:", " ".join(f"{v:.2f}" for v in np.median(wold[ok] / real[ok], 0)))
     print("  highest and wettest stations: id, height, grid rain, station's evaporation, wold's, grid rain over station")
     for i in np.argsort(-z)[:12]:
