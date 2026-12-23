@@ -36,3 +36,10 @@ def test_history_runs_take_their_ground_by_that_door():
         for name in functions:
             body = re.search(rf"^def {name}\(.*?(?=^\S|\Z)", text, re.S | re.M).group()
             assert "fetch(" not in body and "read(" not in body and "np.load(" not in body, f"{script}: {name} opens layers of its own"
+
+
+def test_history_runs_open_no_soil_survey():
+    """The soil map, the pits and the borings of LandIS show today's soil, clay washed down since the ice among it."""
+    for script in ("past_ground.py", "bog_start.py", "bog_history.py", "bog_spread.py"):
+        text = (HERE / script).read_text().lower()
+        assert not [w for w in ("landis", "nationalsoilmap", "natmap", "auger", "nsisite", "nsiprofile", "nsifeatures", "soilseries", "horizon") if w in text], script
