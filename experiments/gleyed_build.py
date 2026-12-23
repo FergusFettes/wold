@@ -9,11 +9,15 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
+from wold.grid import Grid
+from wold.sources import Raw
+from wold.sources.ground import hutton_soils250k
 from wold.store import fetch, load_manifest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "checks"))
 from c4_1_depth_class import soil_class  # noqa: E402
 
+HALF = 0.5  # prior: gleyed where most of the map unit is
 DATA = Path(__file__).parents[1] / "checks/data"
 
 
@@ -28,16 +32,42 @@ def sites(store: str, part: str) -> dict:
     ok = (kind != "") & (kind != "peat") & (r >= 0) & (r < 1230) & (c >= 0) & (c < 660)
     ok[ok] = np.isfinite(f["elevation"][r[ok], c[ok]])
     r, c = r[ok], c[ok]
+    grid = Grid("EPSG:27700", 1000, 0, 520_000, 470_000, 1_230_000)  # Scotland, and a strip of England where it is empty
+    share = np.full(len(r), np.nan)
+    north = (r < 710) & (c < 470)
+    share[north] = hutton_soils250k(Raw.default(download=False), grid)["gleyed_share"][r[north], c[north]]
     out = {k: np.asarray(f[k][r, c], float) for k in ("slope", "elevation", "texture_first", "clay_named", "superficial_class", "bedrock_class", "base_status")}
     pr, pet = f["pr"][r, c], f["pet"][r, c]
     winter = [0, 1, 2, 9, 10, 11]
     names = {k: m["fields"][k]["enum"] for k in ("texture_first", "superficial_class", "bedrock_class")}
-    return out | {"gleyed": kind[ok] == "gleyed", "spare": (pr - pet).sum(-1), "winter": (pr - pet)[:, winter].sum(-1), "scotland": np.array(y)[ok] > 580_000, "names": names}
+    return out | {"share": share, "gleyed": kind[ok] == "gleyed", "spare": (pr - pet).sum(-1), "winter": (pr - pet)[:, winter].sum(-1), "scotland": np.array(y)[ok] > 580_000, "names": names}
+
+
+def rules(s: dict) -> dict[str, np.ndarray]:
+    """Gleyed or not, by each rule. Heavy: clay or clay loam named first. Lime: chalk or limestone with nothing mapped on it. Cover: till or river mud."""
+    name = {k: np.array([s["names"][k][int(np.nan_to_num(v))] for v in s[k]]) for k in s["names"]}
+    heavy, bare = np.isin(name["texture_first"], ("clay", "clay_loam")), name["superficial_class"] == "none_mapped"
+    lime = np.isin(name["bedrock_class"], ("chalk", "limestone")) & bare
+    cover = np.isin(name["superficial_class"], ("till", "alluvium"))
+    a, b, mapped = heavy & ~lime, (heavy | cover) & ~lime, np.isfinite(s["share"])
+    out = {"heavy, not bare lime": a, "heavy or cover, not bare lime": b}
+    return out | {f"{k}; Scotland by its map": np.where(mapped, s["share"] >= HALF, v) for k, v in out.items()}
+
+
+def score(g: np.ndarray, said: np.ndarray) -> str:
+    return f"finds {said[g].mean():.2f} of {g.sum()} gleyed, leaves alone {(~said[~g]).mean():.2f} of {(~g).sum()} others, right when it says so {g[said].mean() if said.any() else np.nan:.2f}"
 
 
 def main(store: str, part: str) -> None:
     s = sites(store, part)
     g = s["gleyed"]
+    for k, said in rules(s).items():
+        print(f"{k:55s}", score(g, said))
+    for k, q in {"Scotland, by its map": np.isfinite(s["share"]), "elsewhere": ~np.isfinite(s["share"])}.items():
+        if q.any():
+            print(f"   {k}: {q.sum()} sites;", *(f"{n}: {score(g[q], v[q])}\n      " for n, v in rules(s).items() if g[q].any()))
+    if part != "build":
+        return
     print(len(g), "sites,", int(g.sum()), "gleyed; north of 580 km", int(s["scotland"].sum()), "of which gleyed", int((g & s["scotland"]).sum()))
     for k in ("texture_first", "superficial_class", "bedrock_class"):
         print(k)
