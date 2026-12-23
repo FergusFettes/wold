@@ -11,7 +11,7 @@ CHECK = dict(
     id="2.4", mark="summer table under 1 m, 1 to 3 m or deeper: right more often than always saying the commonest; middle yearly swing of each rock with ten wells or more within a factor of 1.5",
     data=["checks/data/wells.npz", "checks/data/wells.csv", "checks/data/wells_place.csv"],
     licence="Open Government Licence v3, Environment Agency (levels) and Met Office HadUK-Grid (climate); TerraClimate, CC BY 4.0 (years)",
-    kind="split", parts=["build", "test", "sealed"], expected="fails as it stands; mapped rivers and the table by rock together about level with the commonest class (experiments/channel_months.yaml)", levels=["full"], minutes=1,
+    kind="split", parts=["build", "test", "sealed"], expected="fails as it stands; a table by rock mends the swing (experiments/channel_months.yaml)", levels=["full"], minutes=1,
 )
 SUMMER, WINTER = [5, 6, 7, 8], [11, 0, 1, 2]
 
@@ -52,8 +52,7 @@ def compare(data, rock_table: bool = False):
         raise FileNotFoundError(f"no {data.part} wells fetched")
     d = {k: d[k] if k in ("habitats", "years") or k.startswith("year_") else d[k][on] for k in d.files}
     datum = np.array([float(at[i]["datum"]) for i in d["id"]])
-    place = {r["id"]: float(r["over_stream_m"]) for r in csv.DictReader(open(data.file("wells_place.csv")))}
-    over = np.array([place[i] for i in d["id"]])  # over the nearest channel, at the well itself (experiments/wells_place.py)
+    over = np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)  # over wold's own stream, at the well itself
     with np.errstate(all="ignore"):
         seen = summary(d["level"].astype(float))
         made = summary(np.where(np.isnan(d["level"]), np.nan, modelled(d, rock_table=rock_table)))  # the same months
@@ -68,14 +67,16 @@ CLASSES = ("under_1m", "1_to_3m", "deeper")
 
 def score(data, rock_table: bool, mapped: bool) -> dict:
     """Over the wells whose record does not look pumped and whose nearest mapped river has a bed: the class of the summer table's depth, and the
-    middle yearly swing by rock. `mapped` measures from that river, else from the nearest valley of 1 km2."""
+    middle yearly swing by rock. `mapped` measures from that river, else from wold's own stream."""
     d, depth, guess, swing, swung = compare(data, rock_table)
+    at = {r["id"]: r for r in csv.DictReader(open(data.file("wells.csv")))}
     place = {r["id"]: r for r in csv.DictReader(open(data.file("wells_place.csv")))}
     river = np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]])
-    valley = np.array([float(place[i]["over_stream_m"]) for i in d["id"]])
+    datum = np.array([float(r["datum"]) for r in (at[i] for i in d["id"])])
+    own = np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)
     full = np.where((~np.isnan(d["level"])).sum(-1, keepdims=True) >= 8, d["level"].astype(float), np.nan)
     ok = ~pumped(full) & ~np.isnan(river)
-    summer = np.maximum(guess[:, 0] + (river - valley if mapped else 0.0), 0.0)
+    summer = np.maximum(guess[:, 0] + (river - own if mapped else 0.0), 0.0)
     seen, made = np.digitize(depth[ok, 0], [1, 3]), np.digitize(summer[ok], [1, 3])
     rock = d["rock"][ok].astype(str)
     out = {"wells": int(ok.sum()), "right": float(np.mean(seen == made)), "commonest": float(np.bincount(seen).max() / len(seen))}
@@ -92,11 +93,11 @@ def score(data, rock_table: bool, mapped: bool) -> dict:
 def run(level, data):
     with np.errstate(all="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        now, new = score(data, False, False), score(data, True, True)
+        now, new = score(data, False, False), score(data, True, False)
         river = score(data, False, True)
     fair = lambda s: all(1 / 1.5 <= v <= 1.5 for k, v in s.items() if k.startswith("swing_"))  # noqa: E731
     good = lambda s: s["right"] > s["commonest"] and fair(s)  # noqa: E731
     said = lambda s: f"{s['right']:.0%} right, swing by rock {min(v for k, v in s.items() if k.startswith('swing_')):.2f} to {max(v for k, v in s.items() if k.startswith('swing_')):.2f} of measured"  # noqa: E731
     return dict(value=now["right"], unit="share of wells in the right class of summer depth", better="higher", n=now["wells"], baseline=now["commonest"], passed=good(now),
-                parts=now | {f"river_{k}": v for k, v in river.items()} | {f"both_{k}": v for k, v in new.items()},
-                note=f"as it stands: {said(now)}. From mapped rivers: {said(river)}. With the table by rock too: {said(new)}{', which passes' if good(new) else ''}")
+                parts=now | {f"river_{k}": v for k, v in river.items()} | {f"by_rock_{k}": v for k, v in new.items()},
+                note=f"as it stands: {said(now)}. From mapped rivers: {said(river)}. With the table by rock: {said(new)}{', which passes' if good(new) else ''}")
