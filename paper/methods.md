@@ -262,7 +262,7 @@ with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et
 
 **This sets how far roots are from the water table.** On 50 m terrain the pixel that holds a small stream is mostly bank, so its height is not the water's. Heights are therefore counted from water that lies one bank height below that pixel's ground.
 
-**Bank height**, $H$ in m over the water, is a line fitted to the River Habitat Survey (`experiments/bank_height.py`):
+**Bank height**, $H$ in m over the water, is a line fitted to the River Habitat Survey (`experiments/bank_height.py`). The survey itself says its dimensions are context for habitat surveys and should not be used for other purposes, so this is a rough guide:
 
 $$H = 0.497\,W^{0.421}, \qquad W \ge 1$$
 

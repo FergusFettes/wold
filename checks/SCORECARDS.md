@@ -79,8 +79,8 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 |---|---|---|---|---|---|---|
 | 3.1 | Yearly flow | G P A C | 458 gauges | 95 % within a factor of 2 | landsim PASS; wold UNTESTED | now |
 | 3.2 | Winter against summer | P A C | same gauges | *ratio within 1.3* | landsim FAIL: 1.7 times too small; wold UNTESTED | now |
-| 3.3 | Width | P A C | River Habitat Survey, half kept back | *70 % within a factor of 1.5* | tried at only 5 places | now |
-| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3 | *50 % within a factor of 1.5, and better than one line in drained area (40 %)* (was 70 %; set after the first score of 32 %). Two surveys of one site agree at 63 %, from 27 sites | FAIL: 42 % | now |
+| 3.3 | Width | P A C | River Habitat Survey, half kept back. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *70 % within a factor of 1.5* | tried at only 5 places | now |
+| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *50 % within a factor of 1.5, and better than one line in drained area (40 %)* (was 70 %; set after the first score of 32 %). Two surveys of one site agree at 63 %, from 27 sites | FAIL: 42 % | now |
 | 3.5 | Speed | A C | gaugings of flow and area (?) | *70 % within a factor of 1.5* | landsim looks too fast on the lower Trent and Ouse | next |
 | 3.6 | Bank height | P A | same survey | 70 % within a factor of 2 | PASS, 70 to 89 % | now |
 | 3.7 | Flood days, depth and season | P A C | 554 gauges with a bankfull flow | *days within a factor of 2* | UNTESTED: one number everywhere, so no floodplain forest can be trusted | now, after 3.2 |
