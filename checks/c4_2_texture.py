@@ -13,7 +13,7 @@ from c4_1_depth_class import STORE
 
 CHECK = dict(
     id="4.2", mark="right class 2 in 3, in each class", data=["checks/data/wosis_gb_*.csv"],
-    licence="WoSIS 2023-12 (ISRIC): CC BY 3.0/4.0 sets; EU-SPADE CC BY-NC 4.0, scored only",
+    licence="WoSIS 2023-12 (ISRIC): CC BY 3.0/4.0 sets; EU-SPADE CC BY-NC 4.0: scored here only, never an input, not to be shipped",
     kind="split", parts=["build", "test", "sealed"],
     expected="coarse right 0.2-0.4, medium 0.3-0.5, fine 0.4-0.6; worst 0.2-0.35; FAIL. Stony share (>15 % stones) 0.2-0.4, all missed",
     levels=["standard"], minutes=5,
@@ -26,15 +26,24 @@ FINE = {"clay_loam", "silty_clay_loam", "sandy_clay_loam", "clay", "silty_clay",
 
 def usda(clay, sand, silt):
     """USDA texture class from percentages."""
-    if silt + 1.5 * clay < 15: return "sand"
-    if silt + 2 * clay < 30: return "loamy_sand"
-    if clay >= 40: return "clay" if silt < 40 and sand <= 45 else "silty_clay" if silt >= 40 else "sandy_clay"
-    if clay >= 35 and sand > 45: return "sandy_clay"
-    if clay >= 27: return "silty_clay_loam" if sand <= 20 else "clay_loam" if sand <= 45 else "sandy_clay_loam"
-    if clay >= 20 and sand > 45 and silt < 28: return "sandy_clay_loam"
-    if silt >= 80 and clay < 12: return "silt"
-    if silt >= 50: return "silt_loam"
-    if clay >= 7 and silt >= 28 and sand <= 52: return "loam"
+    if silt + 1.5 * clay < 15:
+        return "sand"
+    if silt + 2 * clay < 30:
+        return "loamy_sand"
+    if clay >= 40:
+        return "clay" if silt < 40 and sand <= 45 else "silty_clay" if silt >= 40 else "sandy_clay"
+    if clay >= 35 and sand > 45:
+        return "sandy_clay"
+    if clay >= 27:
+        return "silty_clay_loam" if sand <= 20 else "clay_loam" if sand <= 45 else "sandy_clay_loam"
+    if clay >= 20 and sand > 45 and silt < 28:
+        return "sandy_clay_loam"
+    if silt >= 80 and clay < 12:
+        return "silt"
+    if silt >= 50:
+        return "silt_loam"
+    if clay >= 7 and silt >= 28 and sand <= 52:
+        return "loam"
     return "sandy_loam"
 
 
@@ -49,7 +58,9 @@ def topsoil(path, ids):
             continue
         lo, hi = float(r["upper_depth"] or 0), min(float(r["lower_depth"] or 0), TOP_CM)
         if hi > lo:
-            a = acc[r["profile_id"]][r["property"]]; a[0] += float(r["value_avg"]) * (hi - lo); a[1] += hi - lo
+            a = acc[r["profile_id"]][r["property"]]
+            a[0] += float(r["value_avg"]) * (hi - lo)
+            a[1] += hi - lo
     return {p: {k: s / w for k, (s, w) in v.items()} for p, v in acc.items()}
 
 
