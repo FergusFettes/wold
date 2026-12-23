@@ -18,7 +18,7 @@ expected:
 known faults of the old figures: rain gauges before about 1870 missed snow, so early winters may be too dry. To read up on before the default is judged
 cold test later: central England temperature 1659 to 1765 is unread
 first result, build stations: FAIL
-  follows the station, laid then plain national figure, middle: summer warmth 0.86, 0.89; winter warmth 0.92, 0.93; summer half's rain 0.64, 0.69; winter rain 0.58, 0.70
+  follows the station, laid then plain national figure, in the middle, summer warmth 0.86, 0.89; winter warmth 0.92, 0.93; summer half's rain 0.64, 0.69; winter rain 0.58, 0.70
   spread within a fifth: 75, 75, 62 and 62 % of stations; national 100, 75, 62 and 62 %
   why: each month borrows its local part from another year, so a place's dry month is no longer followed by its dry month. And England's rain says little in Scotland, 0.08 at Eskdalemuir in summer
   test stations: not fetched
@@ -37,3 +37,12 @@ third step, a yardstick before any more rules:
   ask: how well does wold's present record, TerraClimate's node at the place, follow the same stations since 1950, and with what spread
   expected: follows 0.95 for warmth and 0.9 for rain; rain's spread 0.85, so part of what is missing is in the present record too
   then: if the plain district figure before 1950 is within 0.05 of that in following, and in spread, it may stand beside the present record
+third result, build stations:
+  since 1950: wold's present record follows 0.96, 0.98, 0.83 and 0.88 (warm summer, warm winter, wet summer half, wet winter), with spread 1.00, 1.04, 0.79 and 0.84
+  before 1950: the plain district figure follows 0.96, 0.98, 0.87 and 0.87, with spread 0.94, 0.96, 0.85 and 0.84
+  so: old years by district are as good as the years wold uses now. Mark met on all four
+  found beside it: rain swings a fifth too little in wold's present record, summer and winter, against the gauges
+rule, frozen: a place's years 1884 to 1949 are its district's departures, rain as a ratio and warmth in degC. Years since 1950 stay as they are. 142 years in all
+test stations, before they are fetched:
+  mark: before 1950 the district figure follows within 0.05 of the present record since 1950, or better, and its spread is no more than 0.05 further from 1, middle of seven stations, for all four seasons
+  expected: it passes three of four. Winter rain is the doubtful one, as four of the seven stand on the west coast or in the far north
