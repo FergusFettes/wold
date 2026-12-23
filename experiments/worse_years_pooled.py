@@ -39,7 +39,7 @@ def factors(seen: Record, picks: np.ndarray, shapes, unsure: bool) -> np.ndarray
 
 def foretell(seen: Record, unseen: Record, tally: dict, misses: dict) -> None:
     real, n = worst(unseen.tas[:, 0], unseen.pr[:, 0]), len(seen.years)
-    picks = np.stack([draw(s + 1, n, len(unseen.years)) for s in range(DEALS)])
+    picks = np.stack([draw(s + 1, n, len(unseen.years), 1) for s in range(DEALS)])
     print(f"\n{unseen.years[0]}-{unseen.years[-1]} from {n} years")
     rules = {"none": None} | {f"{k}, sure": (v, False) for k, v in TAIL_SHAPES.items() if k == "working"} | {k: (v, True) for k, v in TAIL_SHAPES.items()}
     for rule, how in rules.items():

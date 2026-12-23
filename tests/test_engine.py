@@ -37,7 +37,7 @@ def record(years=76, places=3):
 
 def weather(sequence, years=60):
     """One run a sequence; -1 is the average year."""
-    picks = np.stack([draw(s, 76, years) for s in range(3)])
+    picks = np.stack([draw(s, 76, years, 1) for s in range(3)])  # the bounds below are for these years
     return Weather(TAS, PR, PET, record(), picks, np.maximum(sequence, 0), ["off" if s < 0 else "simple" for s in sequence])
 
 
@@ -426,3 +426,13 @@ def test_bog_on_some_habitats_matches_bog_on_the_whole_place_there():
         assert np.abs(e.residual()).max() < 1e-8
     np.testing.assert_array_equal(whole.state["held"], same.state["held"])
     assert (part.boggy == some).all() and not part.state["held"][..., :-1].any()
+
+
+def test_a_held_floodplain_is_wetter_there_and_closes_its_books():
+    h = int(np.argmax(PLACES.height.max(0)))  # ground well over its stream
+    places = replace(PLACES, habitats=["floodplain" if i == h else k for i, k in enumerate(PLACES.habitats)])
+    free, kept = (Engine(places, ["detailed"], ["simple"], ["off"], held_floodplain=v) for v in (False, True))
+    out = [[e.year(w.year(y))["water_depth"] for y in range(5)][-1] for e in (free, kept) for w in [weather([0], 5)]]
+    on = PLACES.area[:, h] > 0
+    assert (out[1][0, on, h].mean(-1) < out[0][0, on, h].mean(-1)).all()
+    assert np.abs(kept.residual()).max() < 1e-8 and not kept.silty[:, [i for i in range(len(PLACES.habitats)) if i != h]].any()

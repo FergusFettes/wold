@@ -49,7 +49,10 @@ class Record:
                    x["tmax"] - _trend(x["tmax"]) if "tmax" in x else None)
 
 
-def draw(seed: int, n: int, years: int, block: int = 1) -> np.ndarray:
+RUN_OF_YEARS = 5  # recorded years dealt together, so that cold years come in runs as they do (checks/c5_2_runs.py)
+
+
+def draw(seed: int, n: int, years: int, block: int = RUN_OF_YEARS) -> np.ndarray:
     """Which recorded year each of `years` model years is. The record is cut into runs of `block` years,
     dealt out in random order, all of them before any comes again; so every recorded year is used
     equally often. The cuts start at a new year in each deal."""

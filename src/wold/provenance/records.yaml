@@ -182,7 +182,7 @@ rules:
     status: adapted
     cite: TerraClimate (Abatzoglou et al. 2018)
     read: source
-    how: whole recorded years dealt out without repeats, each month's trend removed. TerraClimate's PET is Penman-Monteith; its ratios are put on a Thornthwaite mean
+    how: runs of five recorded years dealt out without repeats, each month's trend removed. TerraClimate's PET is Penman-Monteith; its ratios are put on a Thornthwaite mean
   canopy, rain caught and demand:
     code: [engine.core.Engine._canopy, engine.water.simple, engine.water.detailed]
     equation: 'I = interception * c * P; D = d * max(PET - I, 0); d = open_demand + (1 - open_demand) c'
@@ -325,6 +325,14 @@ rules:
     cite: ''
     read: none
     how: peat is given the texture of silt loam
+  held floodplain water:
+    code: [engine.core.Engine._silty]
+    equation: 'a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the floodplain of a 1 km square, D the soil'
+    status: adapted
+    cite: ''
+    read: none
+    how: 'an option, off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
+    numbers: {4: of the drainage time, 1000: m of river in a square of 1 km}
   hill peat:
     code: [engine.site.hill_peat, engine.site._peaty]
     equation: 'share = clip((rain - evaporation - 800) / 400) * clip((16 - slope) / 8), on whole habitats, wettest first'
@@ -518,6 +526,7 @@ tables:     # lookup tables and single constants in the modules
   engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
   engine.params.HILL_PEAT_SLOPE: {status: measured, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
   engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
+  engine.weather.RUN_OF_YEARS: {status: measured, cite: '', what: 'recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2'}
   engine.weather.TAIL_SHAPES: {status: prior, cite: '', what: 'low, working and high shape of the tail, for rain and for warmth'}
   engine.weather.TAIL_SHARE: {status: prior, cite: '', what: share of years that may come back stronger}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}

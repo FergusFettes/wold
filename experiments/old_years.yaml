@@ -1,0 +1,59 @@
+# Weather dealt from the real years since 1766, not only the 76 since 1950. Written before any station is read
+why: the driest and coldest years of the last 260 are not among the last 76, and drawing a curve past them failed twice (worse_years.yaml)
+national figures: England and Wales rain and central England temperature, month by month, each against the 31 years round it
+laid over a place:
+  like month: for each old month, the modern month of the same name whose rain and warmth over the country are nearest. The place takes what it had then
+  then: what the difference in the national figures is worth there, by a line fitted to the place's 76 years. Evaporation follows the same way
+  numbers: none chosen. Two lines a month at each place, fitted
+tested on: old station records of the Met Office, months before 1950, which nothing here is fitted to. Open Government Licence, no login
+split: by station, drawn at random before any is read. Build Armagh, Durham, Eskdalemuir, Lerwick, Lowestoft, Nairn, Oxford, Sheffield; test Bradford, Ross-on-Wye, Southampton, Stornoway, Tiree, Valley, Wick
+compared: each station's departures, months before 1950, against those laid over its square
+simplest rule: the national departure itself, everywhere the same
+pass: rain and warmth of summer halves and winters follow the station better than the simplest rule, and their spread is within a fifth of it, at two stations in three
+expected:
+  - warmth, correlation 0.9 in England, 0.75 in the Northern Isles
+  - summer half's rain 0.8 in England, 0.4 in north and west Scotland, where England's rain says little
+  - spread within a fifth nearly everywhere. The simplest rule has too little spread of rain, by a quarter or more
+  - so it passes on spread, and ties with the simplest rule on following
+known faults of the old figures: rain gauges before about 1870 missed snow, so early winters may be too dry. To read up on before the default is judged
+cold test later: central England temperature 1659 to 1765 is unread
+first result, build stations: FAIL
+  follows the station, laid then plain national figure, in the middle, summer warmth 0.86, 0.89; winter warmth 0.92, 0.93; summer half's rain 0.64, 0.69; winter rain 0.58, 0.70
+  held spread: "within a fifth 75, 75, 62 and 62 % of stations; national 100, 75, 62 and 62"
+  why: each month borrows its local part from another year, so a place's dry month is no longer followed by its dry month. And England's rain says little in Scotland, 0.08 at Eskdalemuir in summer
+  test stations: not fetched
+second try, before the run:
+  figures by district: the Met Office's ten climate districts, rain from 1836 and warmth from 1884, open and without login. So the pool is 1884 to 2025, 142 real years for every part of Britain, and the years before 1884 stay out
+  like half-year, not like month: the local part comes from one modern year for April to September and one for the rest, so its months belong together
+  care: the districts' figures are made partly from these very stations, so following them is easier than it was. The spread is the harder test
+  mark: at two stations in three, spread within a fifth, and following no more than 0.05 behind the plain district figure. For all four seasons
+  expected: summer half's rain follows at 0.8, winter 0.8; spread within a fifth at 7 of 8. It passes
+second result, build stations: FAIL
+  meets the mark: summer warmth 6 of 8, winter warmth 5, summer half's rain 0, winter rain 0
+  follows, laid then plain district figure: 0.93, 0.96; 0.96, 0.98; 0.76, 0.87; 0.76, 0.87
+  spread within a fifth: laid 7, 6, 2, 4 of 8; plain 8, 8, 4, 4
+  why: a borrowed local part is noise. The plain district figure is the better rule
+third step, a yardstick before any more rules:
+  ask: how well does wold's present record, TerraClimate's node at the place, follow the same stations since 1950, and with what spread
+  expected: follows 0.95 for warmth and 0.9 for rain; rain's spread 0.85, so part of what is missing is in the present record too
+  then: if the plain district figure before 1950 is within 0.05 of that in following, and in spread, it may stand beside the present record
+third result, build stations:
+  since 1950: wold's present record follows 0.96, 0.98, 0.83 and 0.88 (warm summer, warm winter, wet summer half, wet winter), with spread 1.00, 1.04, 0.79 and 0.84
+  before 1950: the plain district figure follows 0.96, 0.98, 0.87 and 0.87, with spread 0.94, 0.96, 0.85 and 0.84
+  so: old years by district are as good as the years wold uses now. Mark met on all four
+  found beside it: rain swings a fifth too little in wold's present record, summer and winter, against the gauges
+rule, frozen: a place's years 1884 to 1949 are its district's departures, rain as a ratio and warmth in degC. Years since 1950 stay as they are. 142 years in all
+test stations, before they are fetched:
+  mark: before 1950 the district figure follows within 0.05 of the present record since 1950, or better, and its spread is no more than 0.05 further from 1, middle of seven stations, for all four seasons
+  expected: it passes three of four. Winter rain is the doubtful one, as four of the seven stand on the west coast or in the far north
+result, test stations, looked at once: FAIL, two seasons of four. The plan expected three
+  warm summer: "meets. Follows 0.95 against 0.98, spread 1.03 against 0.98"
+  wet summer half: "meets. Follows 0.81 against 0.84, spread 0.84 against 0.80"
+  warm winter: "fails on spread, 1.14 against 1.00. On coasts the sea tempers winters, up to 1.39 at one"
+  wet winter: "fails on following, 0.78 against 0.92. One station 0.48"
+  spent: all fifteen stations
+worth, by ten districts:  # old_years_worst.py
+  worst year is before 1950 in: "driest summer half 4 of 10, driest 18 months 4, hottest summer 3, coldest winter none"
+  how much worse: "at most 0.08 of normal rain in a summer half (south-east England, 1921) and 0.05 over 18 months"
+  so: "the premise was mostly wrong. Since 1950 there have been 1959, 1963, 1975 to 1976, 1995, 2010 and, by these figures, 2026. Years before 1884, such as the winter of 1740, may differ and exist only as national figures"
+  verdict: "not built in. It fails its mark and would add little"

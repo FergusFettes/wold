@@ -83,4 +83,4 @@ def run(level, data):
     lost = [k for k, ok in inside.items() if not ok]
     return dict(value=float(np.mean(list(inside.values()))), unit="share of 16 measures within wold's spread", better="higher", n=len(inside), passed=not lost,
                 baseline=float(np.mean(list(apart.values()))), parts=out,
-                note=f"years dealt in runs of {BLOCK}, an option that is off by default" + "".join(f"; outside: {k} {out[k]:.2f}, wold {out[k + ' wold']:.2f}" for k in lost))
+                note=f"years dealt in runs of {BLOCK}, as wold deals them" + "".join(f"; outside: {k} {out[k]:.2f}, wold {out[k + ' wold']:.2f}" for k in lost))

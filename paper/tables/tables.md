@@ -8,6 +8,7 @@
 | engine.params.HILL_PEAT_MM | rain over evaporation, mm a year, where hill peat begins and covers all | measured |  | in the code |
 | engine.params.HILL_PEAT_SLOPE | mean slope, degrees, where hill peat starts to fail and ends | measured |  | in the code |
 | engine.params.COARSE_RAIN_MM | yearly rain above which topsoil takes the coarsest texture named, mm | measured |  | 800.0 |
+| engine.weather.RUN_OF_YEARS | recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2 | measured |  | 5 |
 | engine.weather.TAIL_SHAPES | low, working and high shape of the tail, for rain and for warmth | prior |  | in the code |
 | engine.weather.TAIL_SHARE | share of years that may come back stronger | prior |  | 0.05 |
 | engine.params.COVER_TEXTURE | texture of each cover | prior |  | in the code |
