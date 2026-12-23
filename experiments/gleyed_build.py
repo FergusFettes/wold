@@ -28,23 +28,17 @@ def sites(store: str, part: str) -> dict:
     ok = (kind != "") & (kind != "peat") & (r >= 0) & (r < 1230) & (c >= 0) & (c < 660)
     ok[ok] = np.isfinite(f["elevation"][r[ok], c[ok]])
     r, c = r[ok], c[ok]
-    out = {k: np.asarray(f[k][r, c], float) for k in ("slope", "elevation", "gleyed_share", "texture_first", "clay_named", "superficial_class", "bedrock_class", "base_status")}
+    out = {k: np.asarray(f[k][r, c], float) for k in ("slope", "elevation", "texture_first", "clay_named", "superficial_class", "bedrock_class", "base_status")}
     pr, pet = f["pr"][r, c], f["pet"][r, c]
     winter = [0, 1, 2, 9, 10, 11]
     names = {k: m["fields"][k]["enum"] for k in ("texture_first", "superficial_class", "bedrock_class")}
-    return out | {"gleyed": kind[ok] == "gleyed", "spare": (pr - pet).sum(-1), "winter": (pr - pet)[:, winter].sum(-1), "scotland": y_north(y, ok), "names": names}
-
-
-def y_north(y, ok):
-    return np.array(y)[ok] > 580_000
+    return out | {"gleyed": kind[ok] == "gleyed", "spare": (pr - pet).sum(-1), "winter": (pr - pet)[:, winter].sum(-1), "scotland": np.array(y)[ok] > 580_000, "names": names}
 
 
 def main(store: str, part: str) -> None:
     s = sites(store, part)
     g = s["gleyed"]
     print(len(g), "sites,", int(g.sum()), "gleyed; north of 580 km", int(s["scotland"].sum()), "of which gleyed", int((g & s["scotland"]).sum()))
-    known = np.isfinite(s["gleyed_share"])
-    print("gleyed_share known at", int(known.sum()), "| gleyed where share is half or more", g[known & (s["gleyed_share"] >= 0.5)].mean().round(2), int((known & (s["gleyed_share"] >= 0.5)).sum()), "| less", g[known & (s["gleyed_share"] < 0.5)].mean().round(2))
     for k in ("texture_first", "superficial_class", "bedrock_class"):
         print(k)
         for v in np.unique(s[k][np.isfinite(s[k])]):
