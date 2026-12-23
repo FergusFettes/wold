@@ -48,3 +48,11 @@ why held winters are too wet:  # arithmetic only, no run and no change to the ru
   not done: "a higher K, which would be tuning, or a leak downward, which no site is left to test"
   fresh sites, levels unread: "Hunworth Meadow, Norfolk (Clilverd et al. 2013, doi 10.1080/02626667.2013.774089) and Yarnton Mead, Oxford (core.ac.uk/download/51917.pdf). Both pages refuse automated reading"
   matters for: "winter only. weald's wet limit reads April to September, where the held rule misses by 0.3 m at the two test sites"
+held water with weald's trees:  # weald's run on four squares, then experiments/held_cover.py
+  found: "at the surface all year, 0.00 to 0.02 m, on clay, fen, chalk and sand. The tubes have 0.2 to 1.1 m"
+  not the engine alone: "under grass or closed forest the same squares lie at 0.5 to 2.1 m in summer"
+  cause: "between crowns the coupled runs have bare ground, which asks 0.4 of a forest's water, a prior. Wet ground thins the trees, thin trees drink less, the ground gets wetter. With no trees it lies at 0.00 to 0.02 m, as weald found; at 0.7 cover 0.3 to 0.6"
+  with grass between crowns, a level the engine has: "0.5 to 1.2 m whatever the trees do. Potential evaporation is defined for short grass, and wet ground without trees is not bare"
+  second cause: "half the floodplain's width as the way out gives 16 to 95 years to drain on these wide plains, so nothing leaves sideways. Real plains have creeks and old channels"
+  third: "days under flood add no water to the soil"
+  sand: "Dirtness is mapped as river silt on its surface, so sand is not what the water stands in"
