@@ -9,3 +9,8 @@ limits: "sensed to 10 to 30 cm, so this is the topsoil. A free soil too stops dr
 expected:
   all: "2 to 4 mm on day one, 1 on day three"
   by tight share: "rank likeness with loss on days 2 to 4 of -0.1 to -0.3; with nearness to full +0.2 to +0.4. Too weak to choose a leak by, as one square's cover is a poor guide to one field"
+result:  # winter_drying.py; 33 stations, 10 to 37 spells each, sensed to 15 cm
+  all: "0.7 mm on day one, 0.1 on day two, then a little under nothing: potential evaporation is more than such days take. Less than foretold"
+  by tight share: "likeness with loss on days 2 to 4 -0.43, as much by luck 1 % of the time; stronger than foretold. Under 0.25 tight, 5 stations, +0.27 mm a day; the other 28, -0.15"
+  nearness to full: "no likeness, -0.16. Winter stands at 0.89 to 0.90 of the wettest twentieth on every kind of ground. Foretold +0.2 to +0.4: FAIL"
+  so: "topsoil on likely tight ground gives up nothing after the first dry day, and on chalk and hard rock about 0.3 mm a day goes on. That fits a tight layer, and also fits a finer soil that has reached what it can hold. The topsoil does not stand fuller in winter there. It does not choose the leak"
