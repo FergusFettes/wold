@@ -13,3 +13,11 @@ result, cause 1:  # bank_by_rock.py, 2,684 surveys whose square has a mapped roc
   on the test half: the middle miss falls from a factor of 1.50 to 1.48, on chalk from 1.80 to 1.69. Banks on one rock differ among themselves far more than rocks do
   at Boxford: the bank falls from 1.3 to about 0.9 m, so the ground comes 0.4 m nearer the river, of a fault of 1.9
   so: a small part. The rest is water that stands in the ground above the river
+cause 2, water held in the silt:  # experiments/silt_water.py. Written before the run
+  rule: under a floodplain the soil has a floor at its foot, as open bog has. Water over it leaves only sideways to the river, in a time 4 Sy L^2 / (pi^2 K D)
+  numbers: none new. Sy and K are those the engine gives the texture; D is the soil's depth, 1.5 m; L is half the floodplain's width, its share of the square over one kilometre of river
+  time: a year or more for silt loam at 100 m, so ground fills in winter and is drawn down by plants in summer
+  expected, summer then winter, m: Boxford 0.6, 0.05; Robberby 0.5, 0.05; Tarland 0.5, 0.05
+  measured: Boxford 0.18, 0.11; Robberby 0.3, 0.15; Tarland 0.9, 0.7
+  so: Robberby mended, Boxford half mended as the rock feeds it, Tarland too wet in winter, as its silt lies on gravel or is drained
+  fail if: the mean miss over the six numbers is not under half of today's

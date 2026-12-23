@@ -191,7 +191,7 @@ Every raw file is checked against a recorded sha256. `wold sources` lists versio
 
 $$T = \bar T_m + (x_{ym} - \hat x_{ym}), \qquad P = \bar P_m \, \frac{x_{ym}/\hat x_{ym}}{\langle x_m/\hat x_m \rangle},$$
 
-with evaporation treated as rain is. $\bar T_m$ and $\bar P_m$ are the average climate above. Departures average to nothing, so variability does not shift the mean. A year keeps its twelve months. All 76 years are dealt out before any comes again.
+with evaporation treated as rain is. $\bar T_m$ and $\bar P_m$ are the average climate above. Departures average to nothing, so variability does not shift the mean. A year keeps its twelve months. Years are dealt in runs of five that follow each other in the record, so that cold years clump as they do in the long English series. All 76 are dealt out before any comes again.
 
 *What this leaves out:* dry years do not cluster more than by chance (`GAP 16`). TerraClimate's evaporation is Penman-Monteith, and its ratios are put on a Thornthwaite mean (`GAP 12`).
 
@@ -203,7 +203,7 @@ Every rule and number in the modelling code has a record of its source and a sta
 |---|---|---|---|---|
 | rules | 5 | 17 | 14 | 23 |
 | constants | 8 | 31 | 5 | 31 |
-| tables | 5 | 12 | 1 | 37 |
+| tables | 6 | 12 | 1 | 37 |
 
 Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.
 

@@ -45,7 +45,7 @@ def main(part: str) -> None:
     for seen, unseen in ((a, b), (b, a)):
         real = worst(unseen.tas[:, 0], unseen.pr[:, 0])
         n, years = len(seen.years), len(unseen.years)
-        picks = np.stack([draw(s + 1, n, years) for s in range(DEALS)])
+        picks = np.stack([draw(s + 1, n, years, 1) for s in range(DEALS)])
         print(f"\nfrom {seen.years[0]}-{seen.years[-1]}, the worst of {unseen.years[0]}-{unseen.years[-1]}")
         for rule in ("none", *TAIL_SHAPES):
             f = np.ones(picks.shape) if rule == "none" else stretch(seen, picks, TAIL_SHAPES[rule])

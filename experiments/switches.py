@@ -338,6 +338,7 @@ def main():
     ap.add_argument("--taxa", default="british15+riparian")
     ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month; negative for no fen: its peat drains to the stream")
     ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
+    ap.add_argument("--block", type=int, help="recorded years dealt together, in place of the plan's; 1 deals each year alone")
     ap.add_argument("--gauged-floods", action="store_true", help="the floodplain floods 2.2 days in the mean year, as gauges show, more after wet winters; the bank keeps its days")
     ap.add_argument("--flood-years", action="store_true", help="flood days follow each winter's flow, in place of the same every year")
     ap.add_argument("--wind", choices=("hill", "altitude"), default="hill", help="altitude is the building code's rule, the default before 2026-12-23")
@@ -360,6 +361,8 @@ def main():
     if "extends" in spec:
         spec = yaml.load((a.spec.parent / spec.pop("extends")).read_text(), Loader=yaml.BaseLoader) | spec
     spec = {k: v if isinstance(v, (dict, list)) else float(v) if "." in v else int(v) for k, v in spec.items()}
+    if a.block is not None:
+        spec["block"] = a.block
     spec["matters"] = {k: float(v) for k, v in spec["matters"].items()}
     years = a.years or spec["years"]
     spec["last"] = min(spec["last"], years // 2)

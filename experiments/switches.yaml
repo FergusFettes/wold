@@ -13,7 +13,7 @@ factors:  # name: [lower level, upper level]
 years: 800
 patches: 4            # stands of 30 m x 30 m of each habitat, per seed
 min_area: 0.01        # habitats under this share of a place's land carry no trees
-block: 1              # recorded years drawn in runs of this many
+block: 5              # recorded years drawn in runs of this many
 last: 200             # years at the end that outcomes average over
 settle_band: 0.05     # settled once every later century's basal area stays this close to the final mean; a run whose
                       # last century is outside it has not settled, and has no settling time

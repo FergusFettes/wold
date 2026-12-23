@@ -182,7 +182,7 @@ rules:
     status: adapted
     cite: TerraClimate (Abatzoglou et al. 2018)
     read: source
-    how: whole recorded years dealt out without repeats, each month's trend removed. TerraClimate's PET is Penman-Monteith; its ratios are put on a Thornthwaite mean
+    how: runs of five recorded years dealt out without repeats, each month's trend removed. TerraClimate's PET is Penman-Monteith; its ratios are put on a Thornthwaite mean
   canopy, rain caught and demand:
     code: [engine.core.Engine._canopy, engine.water.simple, engine.water.detailed]
     equation: 'I = interception * c * P; D = d * max(PET - I, 0); d = open_demand + (1 - open_demand) c'
@@ -518,6 +518,7 @@ tables:     # lookup tables and single constants in the modules
   engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
   engine.params.HILL_PEAT_SLOPE: {status: measured, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
   engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
+  engine.weather.RUN_OF_YEARS: {status: measured, cite: '', what: 'recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2'}
   engine.weather.TAIL_SHAPES: {status: prior, cite: '', what: 'low, working and high shape of the tail, for rain and for warmth'}
   engine.weather.TAIL_SHARE: {status: prior, cite: '', what: share of years that may come back stronger}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}
