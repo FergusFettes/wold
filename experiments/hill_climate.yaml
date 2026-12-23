@@ -9,3 +9,10 @@ expected:
   by height: "miss follows the station's height over its square's at -0.005 to -0.007 degC a metre"
   rain: "over 200 m the middle miss is 5 %, 85 % within 15 %. The grid runs low by up to 5 % on the highest"
   frost: "wold has none to test: it keeps months, and no night"
+result, build stations:  # hill_climate.py
+  warmth: "55 stations. Within 0.5 degC at all 49 under 400 m and at 4 of 6 over it; middle miss 0.03, 0.07 and 0.07 degC in the three bands"
+  by height: "0.0058 degC warmer for each metre a station stands over its square. Lowther Hill, 134 m over: 0.82 too warm. Glen Ogle, 87 m under: 0.67 too cold"
+  rain: "45 stations over 200 m, all within 10 %, middle miss 1 to 2 %. No low build station has whole rain records here. The grid does not run low on the highest: +1 % over 400 m"
+  so: "wold uses the grid rightly. Inside a square of 1 km the hilltop is as warm as the foot. The snow lying too long over 400 m, and the coldest rivers, do not come from wrong warmth or rain at these heights"
+  care: "the stations helped to draw the grid. Hills with no station stay untested"
+  test part: "not read"
