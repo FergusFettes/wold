@@ -204,8 +204,8 @@ Every rule and number in the modelling code has a record of its source and a sta
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 7 | 17 | 16 | 25 |
-| constants | 8 | 31 | 5 | 32 |
+| rules | 7 | 17 | 17 | 25 |
+| constants | 9 | 31 | 5 | 32 |
 | tables | 9 | 12 | 2 | 46 |
 
 Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.

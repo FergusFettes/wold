@@ -1,6 +1,6 @@
 """Water equations for one habitat, one step, as scalars. Depths are mm over the habitat, dt is in months.
 
-A soil step takes the month's rain, potential evaporation, temperature and the snow it can melt and returns the new stores,
+A soil step takes the month's rain, potential evaporation, the share that falls as snow and the snow it can melt and returns the new stores,
 and what was intercepted, drawn by plants, wanted by plants, risen from the water table and drained. The
 two-layer store also returns what passed from the top layer to the one below, and what was drawn from the top.
 """
@@ -46,26 +46,48 @@ def thaw(t, canopy, rule: str = "degree_days"):
     return (VALUE["melt_open"] - VALUE["melt_shade"] * canopy) * np.maximum(warm, 0.0) * DAYS
 
 
+SNOW_RULES = ("drawn_days", "month_mean")
+
+
+def snow_share(t, rule: str = "drawn_days"):
+    """Share of the rain of a month at mean temperature `t` that falls as snow: all of a day's at -1 degC and none at 3.
+
+    drawn_days: days lie normally round the month's mean, and a day's rain grows in step with its warmth, so that a mild month has
+    some snow and a cold one some rain.
+    month_mean: the same limits on the month's mean, as in ForClim. The default before 2026-12-24."""
+    t = np.asarray(t, float)
+    if rule == "month_mean":
+        return np.clip((T_RAIN - t) / (T_RAIN - T_SNOW), 0.0, 1.0)
+    if rule != "drawn_days":
+        raise ValueError(f"unknown snow rule {rule!r}; choose from {SNOW_RULES}")
+    s = VALUE["day_spread"]
+    warm, cold = (T_RAIN - t) / s, (T_SNOW - t) / s
+    under = lambda z: s * (z * _below(z) + np.exp(-(z**2) / 2) / math.sqrt(2 * math.pi))  # noqa: E731
+    even = under(warm) - under(cold)
+    fewer = VALUE["rain_warmth"] * s**2 * (_below(warm) - _below(cold))
+    return np.clip((even - fewer) / (T_RAIN - T_SNOW), 0.0, 1.0)
+
+
 def _below(z):
     """Share of a normal distribution under z."""
     return np.vectorize(math.erfc, otypes=[float])(-z / math.sqrt(2)) / 2
 
 
 @nb.njit(cache=True)
-def _snow(snow, p, t, dt, thaw):
-    fall = p * min(max((T_RAIN - t) / (T_RAIN - T_SNOW), 0.0), 1.0)
+def _snow(snow, p, white, dt, thaw):
+    fall = p * white
     melt = min(thaw * dt, snow)
     return snow + fall - melt, p - fall + melt
 
 
 @nb.njit(cache=True)
-def simple(w, snow, p, pet, t, thaw, catch, demand, cap, reach, dt):
+def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt):
     """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
     demand the store does not."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     e = min(CW * dt * w / max(cap, 1e-9), d)
-    snow, wet = _snow(snow, p - pi, t, dt, thaw)
+    snow, wet = _snow(snow, p - pi, white, dt, thaw)
     w1 = w + wet - e
     drain = max(w1 - cap, 0.0)
     w1 = min(w1, cap)
@@ -84,12 +106,12 @@ def _layer(w, cap, d):
 
 
 @nb.njit(cache=True)
-def detailed(w, sub, snow, p, pet, t, thaw, catch, demand, cap, cap_top, top_roots, reach, dt):
+def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt):
     """Two layers. Roots draw first on the top one by their share there, then on the one below."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     cap_sub = cap - cap_top
-    snow, wet = _snow(snow, p - pi, t, dt, thaw)
+    snow, wet = _snow(snow, p - pi, white, dt, thaw)
     w = w + wet
     spill = max(w - cap_top, 0.0)
     w -= spill

@@ -46,3 +46,11 @@ third rule, result, build:
   by a month's mean: "at 3 degC 5.3 days against 3.9, at 0 degC 21.9 against 13.5, at -3 29.2 against 26.6. Too many in cold months, which only hills have"
   over 400 m: "the grid counts a day when snow covers more than half the ground at 9 o'clock. Wind strips hills, and the rule knows no wind. The grid itself is drawn from few high stations. Which of the two is not known"
   verdict: "not in the engine yet. Test squares not read"
+in the engine, as months:  # Engine(snow="drawn_days"), water.snow_share
+  form: "the share of a month's rain that falls as snow is the mean over days laid normally round the month's mean, with rain growing 13 % for each degC (one line through the eight steps of day_rain.py). A closed formula; within 0.005 of the table"
+  against drawn days, 530 build cells: "snowfall the same, 21, 122 and 326 mm a year in the three bands, where the old rule has 7, 87 and 348. Snow left at a month's end over 400 m is 20 mm, drawn days 32, old rule 45: cold spells keep snow that a month's mean melts"
+  fewer hills' snow: "still too much over 400 m by 5.7, and that is not mended here"
+rivers, before they are run:  # snow_rivers.py, build gauges
+  the coldest tenth: "model over seen rises by 0.02 to 0.10, as snow leaves in the winter it fell"
+  others: "nothing moves by 0.02"
+  Findhorn: "2.39 to about 2.5, seen 2.73"

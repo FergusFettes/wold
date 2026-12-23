@@ -306,14 +306,14 @@ def ashore(n: Network, courses) -> Network:
     return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
 
 
-def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off") -> np.ndarray:
+def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off", **rules) -> np.ndarray:
     """Water that leaves the soil of each cell by month, mm, (cells, 12): the engine's share of the year for each month, times the year's
-    `habitat.runoff`. With the engine's `table` "simple" it has waited there already."""
+    `habitat.runoff`. With the engine's `table` "simple" it has waited there already. `rules` are the engine's own settings."""
     from .engine import Engine, Places
 
     one = np.ones((len(tas), 1))
     p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"))
-    e = Engine(p, ["fine"], [table], ["off"], cover="grass")
+    e = Engine(p, ["fine"], [table], ["off"], cover="grass", **rules)
     out = np.zeros((len(tas), 12))
     for _ in range(settle + 1):
         for m in range(12):
