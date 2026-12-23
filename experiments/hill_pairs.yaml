@@ -32,3 +32,11 @@ expected:
 doubts:
   - trees and buildings round each mast are not known
   - the best-known summits' record gusts are common knowledge, so the author is not wholly blind to them
+found on the build half:  # 25 stations; root mean square log error, each massif left out in turn
+  present rule: 0.239, and 29 % too strong on hills above 700 m, 50 to 80 % on high level ground
+  altitude alone, fitted: 0.148, at 0.0003 a metre
+  the code read properly: 0.276. Its altitude term is what is wrong; fitted, that term falls to nothing
+  hill's shape alone: 0.105 with the code's cap of 0.6 on what a hill adds, 0.099 with 1.2, Taylor and Lee's upper bound. Nothing fitted
+added after the build half was seen: the cap of 1.2, and shape alone
+chosen: shape alone, cap 1.2, before the test half was opened
+expected of it on the test half: hills' error 0.12 to 0.14, so the first pass mark may be missed; mean within 0.05; the four highest summits 5 to 20 % too calm; far better than the present rule

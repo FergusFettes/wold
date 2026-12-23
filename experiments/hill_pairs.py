@@ -35,6 +35,9 @@ RULES = {  # parameters start at the published value; each takes z, base, lift
     "site altitude, fitted": ((0.001,), lambda z, b, s, p: 1 + p * z),
     "code: foot + shape": ((), lambda z, b, s: (1 + 0.001 * b) * shape(s)),
     "foot fitted + shape": ((0.001,), lambda z, b, s, p: (1 + p * b) * shape(s)),
+    "same, cap 1.2": ((0.001,), lambda z, b, s, p: (1 + p * b) * shape(s, top=1.2)),
+    "shape alone": ((), lambda z, b, s: shape(s)),
+    "shape alone, cap 1.2": ((), lambda z, b, s: shape(s, top=1.2)),
     "foot + shape, both fitted": ((0.001, 2.0), lambda z, b, s, p, q: (1 + p * b) * shape(s, q)),
     "same, with shelter": ((0.001, 2.0), lambda z, b, s, p, q: (1 + p * b) * shape(s, q, -0.5)),
 }
@@ -92,7 +95,7 @@ def main(folder: Path, half: str):
         miss = lambda p, on: np.array([said(f, p, r[0], r[3]) - r[4] for r, k in zip(rows, on, strict=True) if k])  # noqa: B023, E731
         if half == "build" and start:
             solve = lambda on: least_squares(lambda p: miss(p, on), start, x_scale=np.abs(start)).x  # noqa: B023, E731
-            pars[name] = list(solve(fit))
+            pars[name] = solve(fit).tolist()
             cv = []
             for h in sorted({r[2] for r in rows if r[1] != "lowland"}):
                 out = np.array([r[2] == h for r in rows]) & fit
