@@ -201,7 +201,7 @@ Every rule and number in the modelling code has a record of its source and a sta
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 5 | 17 | 14 | 23 |
+| rules | 5 | 17 | 15 | 23 |
 | constants | 8 | 31 | 5 | 31 |
 | tables | 6 | 12 | 1 | 37 |
 
@@ -356,6 +356,8 @@ $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, tabl
 $$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 2 + 3\lambda, \quad q \le K_s$$
 
 $K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture comes from a lookup on rock type (`GAP 9`). Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
+
+**Held floodplain water, an option that is off by default** (`held_floodplain`). As it stands, a floodplain's soil drains to a table that falls to the stream. Soil tubes at five floodplains (House et al. 2016; Stutter et al. 2026) show summer water 0.2 to 0.9 m under the ground, and wold's default puts it 1.7 to 3.4 m down (`experiments/floodplain_level.yaml`). With the option, floodplain soil has a floor at its foot. Water over it leaves only sideways, in a time of $4 S_y L^2 / (\pi^2 K D)$, where $L$ is half the floodplain's width along one kilometre of river and $D$ the soil's depth. $S_y$ and $K$ are those of the soil's texture, so no number is fitted. At two floodplains not used in choosing the rule, the mean miss is 0.36 m, against 2.0 m by default. It is too wet in winter at three of the five, by 0.35 to 0.55 m. wold's figures are for floodplain squares near four of the sites, whose own coordinates are not published.
 
 **Fen, an option that is off by default.** Mapped peat where rain does not exceed evaporation is fen. On its floodplain and valley floor, with or without trees, a floor lies at the foot of the soil and lets nothing through. The peat holds 0.33 of its volume for plants and yields 0.12 (Gilman 1990, secondhand). While there is room above the floor the stream gives up to 10 mm a month (Catfield Fen, Gilvear 1997, secondhand), and never more than it carries. Water above the surface runs off. Without the option fen peat is silt loam that drains to the stream. It waits for a rule in weald for trees on wet ground: without one, a wet fen grows beech and lime.
 
@@ -555,6 +557,6 @@ Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a y
 
 ## References
 
-*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D. Petit and Pauquet 1997. Spencer 2016, sections 5.1 and 5.5.
+*Consulted directly:* Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. FAO-56, chapter 3. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D. Petit and Pauquet 1997. Spencer 2016, sections 5.1 and 5.5. House et al. 2016, Boxford groundwater levels, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6. Stutter et al. 2026, riparian water tables, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2.
 
 *Cited through other works:* Brutsaert 2008. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).

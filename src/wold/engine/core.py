@@ -223,6 +223,7 @@ class Engine:
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
     fen: bool = False  # true: fen peat does too, under any cover, and is fed; false: it is silt loam that drains to the stream
     fen_supply_mm: float = VALUE["fen_supply_mm"]
+    held_floodplain: bool = False  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
 
@@ -230,6 +231,7 @@ class Engine:
         self.runs = len(self.soil)
         self.boggy, p = self._boggy()
         self.fenny, p = self._fenny(p)
+        self.silty, p = self._silty(p)
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
         self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
@@ -310,6 +312,19 @@ class Engine:
         if (was["base"][on] > 0).any():
             return none, p  # the caller, or the bog rule, has described this floor
         new = {"base": p.soil_depth, "held_yield": VALUE["fen_yield"], "seep_days": np.inf, "feed": self.fen_supply_mm}
+        return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
+
+    def _silty(self, p: Places) -> tuple[np.ndarray, Places]:
+        """Floodplain soil that holds its water, (places, habitats), and the places with its floor. Bog, fen and floors the caller gives come
+        first. The floodplain is taken to lie along one kilometre of river, half on each side, so a place is a square of 1 km."""
+        none = np.zeros(p.area.shape, bool)
+        if not self.held_floodplain or any(t == "off" for t in self.table):
+            return none, p
+        was = {k: np.full(none.shape, fill) if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0))}
+        on = (np.array(p.habitats) == "floodplain") & (p.area > 0) & (was["base"] <= 0)
+        k, sy = (np.array([[TEXTURES[t][i] for t in row] for row in p.texture]) for i in (2, 3))
+        days = 4 * sy * (1000 * p.area / 2) ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 1e-6))
+        new = {"base": p.soil_depth, "held_yield": sy, "seep_days": np.maximum(days, 1e-3)}
         return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 
     # ---- from outside ----------------------------------------------------------------------------

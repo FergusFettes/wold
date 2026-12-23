@@ -31,3 +31,11 @@ test, before the levels are read. The rule is frozen as silt_water.held, no numb
   Carlisle: today 2.70, 2.05; held 0.48, 0.02. Expected measured 0.8, 0.4
   Dun Fell: no floodplain, so the rule says nothing. Reported only
   pass if: the mean miss over the four numbers is under half of today's
+result, cause 2, test, looked at once:  # middle of six tubes a site
+  Invercauld: measured 0.77, 0.64; held 0.51, 0.10; today 3.36, 2.44
+  Carlisle: measured 0.78, 0.37; held 0.48, 0.02; today 2.70, 2.05
+  Dun Fell: measured 0.20, 0.19 on a wet hillside; no rule
+  mean miss: today 2.00 m, held 0.36. It passes
+  worse: held is too wet at both, by 0.3 m in summer and 0.4 to 0.5 in winter. Over all five floodplains, winter is right only at Robberby
+  care: wold's figures are the middle of floodplain squares near by, not the sites' own, except at Boxford
+  spent: all three test sites
