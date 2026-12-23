@@ -34,3 +34,8 @@ hill peat, a rule from the build squares:
   tried on build: five amounts of rain by five slopes. 57 % found, 62 % right. A looser one, 600 mm, finds 73 and is 44 % right
   ceiling: a fitted curve on 20 layers of the 1 km map, whole 100 km squares left out, reaches 66 and 66 %. The mark of 80 and 70 is out of reach of these layers
   expected on test: 57 % found and 62 % right, each within 6. FAIL by the mark, but better than wold's 32 and 83 for the ground found. landsim 56 and 44, each within 6
+  result, test, looked at once:
+    hill rule: 60 % found, 68 % right, 15 % of land against 17 mapped. Found as expected, right a hair above the range. FAIL by the mark
+    landsim: 59 and 46 % on our ruler, as expected; 84 and 71 % on its own
+    wold as it is: 32 and 83 %
+  open: whether the engine should use it. It would turn hill ground into bog where no trees stand, and change its soil under trees
