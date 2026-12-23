@@ -30,13 +30,18 @@ def main(frame: str, store: str, part: str = "build") -> None:
     rules["both"] = rules["wold"] & rules["landsim"]
     spare = f["pr"].sum(-1) - f["pet"].sum(-1)
     on = (d["part"] == {"build": 1, "test": 2}[part]) & np.isfinite(spare)
+    for name in ("landsim", "either"):  # the simplest rule: as much land, where rain most exceeds evaporation
+        wettest = np.zeros(on.shape, bool)
+        wettest.ravel()[np.argsort(np.where(on, -spare, np.inf), None)[: (rules[name] & on).sum()]] = True
+        rules[f"wettest, as {name}"] = wettest
+        rules[f"wold or wettest, {name}"] = wettest | rules["wold"]
     kinds = {"dry country": spare <= 0, "wet, low": (spare > 0) & (f["elevation"] < 200), "wet, high": (spare > 0) & (f["elevation"] >= 200)}
     for title, mapped, near in (("half of a square, the square itself", d["percent"] >= 50, lambda a: a), ("a quarter, or a square beside", d["percent"] >= 25, binary_dilation)):
         print(f"\n{part}: {title}; {(mapped & on).sum()} mapped, " + ", ".join(f"{k} {(mapped & on & v).sum()}" for k, v in kinds.items()))
         for name, a in rules.items():
             a, o = a & on, mapped & on
             hit, right = o & near(a), a & near(o)
-            print(f"  {name:18s} found {hit.sum() / o.sum():4.0%}  right {right.sum() / a.sum():4.0%}  names {a.sum() / on.sum():4.0%} of land | found, right: "
+            print(f"  {name:25s} found {hit.sum() / o.sum():4.0%}  right {right.sum() / a.sum():4.0%}  names {a.sum() / on.sum():4.0%} of land | found, right: "
                   + "; ".join(f"{k} {(hit & v).sum() / max((o & v).sum(), 1):.0%}, {(right & v).sum() / max((a & v).sum(), 1):.0%}" for k, v in kinds.items()))
 
 
