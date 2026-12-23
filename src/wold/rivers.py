@@ -332,7 +332,11 @@ def directions(z, courses) -> np.ndarray:
 
     burnt = habitat.carve(np.asarray(z, "float32"), courses)
     burnt = np.where(np.isfinite(burnt), burnt, habitat.NODATA).astype("float32")
-    return dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
+    d8 = dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
+    sea = habitat.open_sea(z, courses)
+    if sea is not None:
+        d8[sea & (d8 != 247)] = 0
+    return d8
 
 
 def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) -> Network:

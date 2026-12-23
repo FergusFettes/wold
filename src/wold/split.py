@@ -117,6 +117,8 @@ def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_
     layers.release()
     d8 = dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
     del burnt
+    if hasattr(layers, "level"):
+        d8[habitat.open_sea(np.asarray(layers.z), np.asarray(layers.level)) & (d8 != 247)] = 0
     say("flow directions")
     boxes = basin_groups(d8, layers, group_px)
     say(f"{len(boxes)} basin groups, largest window {max((s[0].stop - s[0].start) * (s[1].stop - s[1].start) for s in boxes if s) / 1e6:.0f} M pixels")

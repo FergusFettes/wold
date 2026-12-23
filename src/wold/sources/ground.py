@@ -222,30 +222,36 @@ def cut_off(raw: Raw, grid: Grid, seen) -> tuple[np.ndarray, str]:
     return out.reshape(ny, nx), str(name[bad[total[bad].argmax()]] or "unnamed") if len(bad) else ""
 
 
+STEPS = np.array([(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)])
+
+
 @numba.njit
 def _tide(low, sea):
-    """For each low pixel that joins the sea through others, the neighbour a step nearer to it; -1 elsewhere."""
+    """For each low pixel that joins the sea through others, which of STEPS leads nearer to it; -1 elsewhere."""
     ny, nx = low.shape
-    to = np.full(ny * nx, -1, np.int64)
-    queue, n = np.empty(low.sum() + 1, np.int64), 0
+    to, n = np.full((ny, nx), -1, np.int8), 0
+    for r in range(ny):
+        for c in range(nx):
+            n += low[r, c] and not sea[r, c]
+    queue, n = np.empty(n, np.int64), 0
     for r in range(ny):
         for c in range(nx):
             if low[r, c] and not sea[r, c]:
-                for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
-                    y, x = r + dr, c + dc
+                for k in range(4):
+                    y, x = r + STEPS[k, 0], c + STEPS[k, 1]
                     if 0 <= y < ny and 0 <= x < nx and sea[y, x]:
-                        to[r * nx + c] = y * nx + x
+                        to[r, c] = k
                         queue[n] = r * nx + c
                         n += 1
                         break
     i = 0
     while i < n:
-        at = queue[i]
+        r, c = queue[i] // nx, queue[i] % nx
         i += 1
-        for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
-            y, x = at // nx + dr, at % nx + dc
-            if 0 <= y < ny and 0 <= x < nx and low[y, x] and not sea[y, x] and to[y * nx + x] < 0:
-                to[y * nx + x] = at
+        for k in range(8):
+            y, x = r - STEPS[k, 0], c - STEPS[k, 1]
+            if 0 <= y < ny and 0 <= x < nx and low[y, x] and not sea[y, x] and to[y, x] < 0:
+                to[y, x] = k
                 queue[n] = y * nx + x
                 n += 1
     return to
@@ -253,11 +259,12 @@ def _tide(low, sea):
 
 def tideways(low: np.ndarray, sea: np.ndarray, tips: np.ndarray) -> list[np.ndarray]:
     """The way through low water from each tip, a pixel's flat index, to the open sea; empty where there is none."""
-    to, ways = _tide(low, sea), []
+    to, nx, ways = _tide(low, sea), low.shape[1], []
     for k in tips.tolist():
-        way = [k]
-        while to[way[-1]] >= 0:
-            way.append(int(to[way[-1]]))
+        way, (r, c) = [k], divmod(k, nx)
+        while to[r, c] >= 0:
+            r, c = (int(v) for v in STEPS[to[r, c]] + (r, c))
+            way.append(r * nx + c)
         ways.append(np.array(way if len(way) > 1 else [], np.int64))
     return ways
 

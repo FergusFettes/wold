@@ -145,3 +145,13 @@ def test_a_firth_leads_to_the_sea():
     sea[:, :2] = low[:, :2] = low[2, 2:9] = low[4, 11] = True
     way, pool, land = tideways(low, sea, np.array([2 * 12 + 8, 4 * 12 + 11, 0 * 12 + 6]))
     assert way.tolist() == [2 * 12 + c for c in range(8, 0, -1)] and not len(pool) and not len(land)
+
+
+def test_water_stops_at_the_open_sea():
+    z = np.ones((9, 40))
+    z[:, :5] = 0.0
+    levels = np.full(z.shape, np.nan, "float32")
+    levels[2, 5:] = levels[6, 5:] = 0.001 * np.arange(1, 36)
+    levels[z <= 0] = 0
+    d8 = rivers.directions(z, levels)
+    assert (d8[:, :5] == 0).all() and (d8[2, 6:] == 16).all() and (d8[6, 6:] == 16).all()

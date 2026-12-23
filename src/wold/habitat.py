@@ -169,7 +169,16 @@ def _carry(idxs_ds, seq, drain, value):
 _hand, _floodplains = numba.njit(dem.height_above_nearest_drain), numba.njit(dem.floodplains)
 
 
-def _flow(z: np.ndarray, res: float):
+def open_sea(z: np.ndarray, levels: np.ndarray | None) -> np.ndarray | None:
+    """Pixels where rivers have reached the sea (`sources.ground.river_levels`): water stops there. Else it runs on along the coast and one mouth drains half a country."""
+    return None if levels is None or levels.dtype == bool else (levels == 0) & ~(z > 0)
+
+
+def _flow(z: np.ndarray, res: float, sea: np.ndarray | None = None):
+    if sea is not None:
+        d8 = pyflwdir.dem.fill_depressions(np.where(np.isfinite(z), z, NODATA).astype("float32"), nodata=NODATA)[1]
+        d8[sea & (d8 != 247)] = 0
+        return pyflwdir.from_array(d8, ftype="d8", check_ftype=False, transform=Affine(res, 0, 0, 0, -res, 0), latlon=False)
     return pyflwdir.from_dem(np.where(np.isfinite(z), z, NODATA).astype("float32"), nodata=NODATA,
                              transform=Affine(res, 0, 0, 0, -res, 0), latlon=False)
 
@@ -191,7 +200,7 @@ def context_rivers(z: np.ndarray, grid: Grid, share: np.ndarray | None = None,
                    courses: np.ndarray | None = None, runoff_mm=300.0) -> Rivers:
     """`courses` marks mapped rivers. Without them a flat below sea level is crossed by the straight
     lines that pit filling draws."""
-    flw = _flow(carve(z, courses), grid.res)
+    flw = _flow(carve(z, courses), grid.res, open_sea(z, courses))
     upa = flw.upstream_area("km2")
     flow = flw.accuflux(np.where(np.isfinite(z), runoff_mm, 0.0) * (grid.res**2 / 1e6))
     on = upa >= P["river_burn_km2"]
@@ -430,7 +439,7 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
         zb, inflow, inq = _burn(z, grid, rivers)
     else:
         zb = carve(z, courses if levels is None else levels)
-    rt = route(_flow(zb, res), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
+    rt = route(_flow(zb, res, None if rivers else open_sea(z, levels)), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
                runoff_mm, dug, inflow, inq, flood_rule, beds)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))

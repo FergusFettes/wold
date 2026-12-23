@@ -26,8 +26,8 @@ def main(old: str, new: str) -> None:
     nx = round((x1 - x0) / RES)
     xy = lambda c: (int(x0 + (c % nx + 0.5) * RES), int(y1 - (c // nx + 0.5) * RES))  # noqa: E731
     both, i, j = np.intersect1d(a.cell, b.cell, return_indices=True)
-    gain = b.area[j].astype(float) - a.area[i]
-    big = (np.abs(gain) >= LEAST_KM2) & (np.abs(gain) >= LEAST_SHARE * np.minimum(a.area[i], b.area[j]))
+    gain = b.area_km2[j].astype(float) - a.area_km2[i]
+    big = (np.abs(gain) >= LEAST_KM2) & (np.abs(gain) >= LEAST_SHARE * np.minimum(a.area_km2[i], b.area_km2[j]))
     print(f"{both.size} pixels in both; {big.sum()} changed by {LEAST_KM2:g} km2 and {LEAST_SHARE:.0%}")
     # A changed pixel starts a run where the pixel above it on neither network changed by nearly as much.
     at = np.full(a.cell.size, 0.0)
@@ -39,7 +39,7 @@ def main(old: str, new: str) -> None:
     np.maximum.at(above, d[ok & same], np.abs(at[ok & same]))
     head = big & (above[i] < 0.5 * np.abs(gain))
     ea, eb = a.cell[outlets(a)][i], b.cell[outlets(b)][j]
-    rows = [(abs(gain[k]), gain[k], a.area[i[k]], both[k], ea[k], eb[k]) for k in np.flatnonzero(head)]
+    rows = [(abs(gain[k]), gain[k], a.area_km2[i[k]], both[k], ea[k], eb[k]) for k in np.flatnonzero(head)]
     rows.sort(reverse=True)
     print(f"{len(rows)} places where it begins: change km2, area before, place, mouth before, mouth after")
     for _, g, before, c, p, q in rows:
