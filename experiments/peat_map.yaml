@@ -28,5 +28,9 @@ landsim's peat on the same squares:  # written before scoring. experiments/peat_
     wettest ground, as much land as landsim names: 58, 46 %; 61, 79 %
     wold's geology and the wettest ground together, 24 % of land: 73, 51 %; 81, 81 %
     by kind, our ruler, found: dry country wold 86, landsim 81 %; wet and low 30, 53 %; wet and high 20, 58 %
-  what follows: landsim's run finds twice what the geology map does, and names twice as much ground wrongly as rightly found there. The square that is wettest by climate does as well. A simple rule on top of the geology is the way
-  test: not looked at. It waits for the rule, so that the squares are read once
+  what follows: landsim's run finds twice what the geology map does, but on our ruler more of what it names is wrong than right. Naming as much of the wettest land does as well. A simple rule on top of the geology is the way
+hill peat, a rule from the build squares:
+  rule: peat where the geology maps it, or where rain exceeds evaporation by 1,000 mm a year and the square's mean slope is under 12 degrees
+  tried on build: five amounts of rain by five slopes. 57 % found, 62 % right. A looser one, 600 mm, finds 73 and is 44 % right
+  ceiling: a fitted curve on 20 layers of the 1 km map, whole 100 km squares left out, reaches 66 and 66 %. The mark of 80 and 70 is out of reach of these layers
+  expected on test: 57 % found and 62 % right, each within 6. FAIL by the mark, but better than wold's 32 and 83 for the ground found. landsim 56 and 44, each within 6
