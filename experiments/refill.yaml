@@ -1,6 +1,6 @@
 # Why wold's floodplains refill too slowly after a dry summer: a budget before any new rule. Written before it is run
 why: "at Hunworth the meadow stood full every winter with its river shut out. wold without floods left it at 1.26 m in the winter after a dry summer"
-sites: "six places of the bench with floodplain or fen. No new measured level is opened; Hunworth and Wicken are read already"
+sites: "five places of the bench with floodplain or fen. No new measured level is opened; Hunworth and Wicken are read already"
 counted, mm over the floodplain, October to March, middle year and the dry year of ten:
   lacks: "what soil and the ground above the floor want on 1 October"
   rain: "rain less what grass drinks to 31 March"
@@ -8,3 +8,14 @@ counted, mm over the floodplain, October to March, middle year and the dry year 
   hill, by conductivity: "what silt loam 1.5 m deep could carry through the foot of the slope at 156 mm a day, for the slope's own fall"
 what is not new: "seepage at the foot of permeable slopes was tried as a map of fen and dropped (seepage.yaml): it put wet ground in worse places. Here the place is known to be floodplain, and only the amount is asked"
 expected: "rain fills about half of what is lacking in a middle winter and a quarter in a dry one; the hill has several times what is missing, but silt can carry a tenth of it"
+outcome, mm, middle year and dry year of ten:
+  lacks on 1 October: "191 to 251 in the middle, up to 469"
+  rain left over by April: "119 to 130 at four places, half to two thirds of what is lacking; 277 at fp_chalk, enough. In the dry year 38 to 63, and 179"
+  hill: "wrong. Only fp_chalk has a hill in its square that sends much, 285. fp_clay's sends 13, the other three have next to none. Silt would carry 1 to 10"
+  end of March: "deeper than 0.3 m in 21 to 80 % of years"
+  care: "only the hill within the square kilometre is counted, not what comes down the valley under the ground"
+Hunworth, month by month, no flood:  # read already, so it may build
+  - "at the end of September 2009 wold lacks 269 mm, 156 in the soil and 113 over the floor, and stands at 1.18 m, 1.42 in October. The well stood at 0.73 m at its lowest"
+  - "rain less grass from October to February gives about 280 mm, so wold fills by the end of February and is at 0.22 m in March. The well was near the surface in January"
+  - "so the winter is not slow in itself. wold enters it too dry"
+idea, not tested: "the floor under a floodplain is shut in wold. At Hunworth gravel lies under 0.8 to 2 m of silt, and the paper has the river standing slightly over the meadow's water in dry summers. Water could come up through the floor from gravel that river and hill keep full. The way is up through a metre of silt, not sideways through tens of metres of it, which was ruled out"

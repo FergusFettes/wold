@@ -2,10 +2,8 @@
 
 uv run python experiments/refill.py STORE     WOLD_RAW_PATH set"""
 
-import csv
 import sys
 from dataclasses import replace
-from pathlib import Path
 
 import numpy as np
 from pyproj import Transformer
@@ -18,16 +16,15 @@ from wold.sources import Raw
 from wold.sources.climate import sunny
 from wold.sources.records import haduk_rain, terraclimate
 
-WHERE = ("fen", "fen_swaton", "bure", "fp_chalk", "fp_sand", "fp_clay")
+WHERE = {"fen": (555500, 270500), "fen_swaton": (516275, 336285), "fp_chalk": (413670, 155000), "fp_sand": (474955, 409795), "fp_clay": (515405, 309305)}  # weald's bench
 SETTLE = 5
 np.set_printoptions(linewidth=200, suppress=True)
 
 
 def main(store: str) -> None:
     raw = Raw.default(download=False)
-    spots = {r["name"]: (float(r["x"]), float(r["y"])) for r in csv.DictReader(open(Path(__file__).with_name("places.csv"))) if r["name"] in WHERE}
     print("mm over the floodplain, October to March: middle year, and the year of ten with least rain left over")
-    for name, (x, y) in spots.items():
+    for name, (x, y) in WHERE.items():
         p, g = read([store], [(name, x, y)])
         s, rain = terraclimate(raw, *Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)), haduk_rain(raw, x, y)
         both = np.intersect1d(s["years"], rain["years"])
@@ -60,7 +57,7 @@ def main(store: str) -> None:
         lacks = np.maximum(cap - full[:-1, 8], 0)
         winter = lambda v: v[:-1, 9:].sum(1) + v[1:, :3].sum(1)  # noqa: E731
         r, u = winter(left), winter(sent) / max(a, 1e-6)
-        fall = float((p.slope[0, off] * p.area[0, off]).sum() / own) if own > 0 else 0.0
+        fall = float(np.tan(np.radians(g["slope"][0])))
         carried = 0.156 * 1.5 * fall * 2 * 1000 / max(a * 1e6, 1) * 1000 * 182  # both sides of a kilometre of valley
         dry = np.argsort(r)[len(r) // 10]
         say = lambda v: f"{np.median(v):5.0f} {v[dry]:5.0f}"  # noqa: E731
