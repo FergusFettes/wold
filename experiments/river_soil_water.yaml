@@ -10,3 +10,13 @@ expected at Boxford:
   peat: summer 0.25 m deep in the middle, winter 0.05 m
   chalk and gravel: heads within 0.1 m of the peat's, as the rock feeds this wetland from below. So here the rock would say what roots meet
   wold: summer 0.5 m or deeper on the square's floodplain and valley floor, about twice as deep as measured
+result, boxford:  # boxford_levels.py, boxford_wold.py
+  peat, 15 tubes: summer 0.18 m deep in the middle, winter 0.11. Within 0.3 m of the ground 86 % of the summer. Water over the ground about 108 days a year, tube by tube
+  gravel under it: summer 0.21, winter 0.13. The two heads are 0.02 to 0.10 m apart, and chalk's lies within 0.02 m of both at the one spot where all three can be compared
+  wold's floodplain there: summer 2.06 m, winter 1.42. FAIL, ten times too deep. With the table by rock 0.05 and -0.75, far too high in winter
+  prediction: right that rock and soil water agree here. wold is much worse than expected
+  why: wold holds the river at low water, a bank's height under the ground, and puts this floodplain 2.2 m over it. The Lambourn is a chalk river, steady and level with its meadows
+next, the three riparian build sites, before their levels are read:
+  known from the notes: floodplain ground stands about 1 to 2 m over the river gauge's zero, at Tarland and Robberby
+  expected: Tarland and Robberby summer 0.8 m deep, winter 0.4, one fifth of the summer within 0.5 m. So rivers that swing drain their banks as wold says, and Boxford is a matter of chalk
+  Allt Roy: summer 0.3 m, winter 0.15, peaty gley fed from the hill
