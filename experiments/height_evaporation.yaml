@@ -10,3 +10,12 @@ expected:
   winter: "wold 30 to 60 % too low in winter, 10 % too high in summer"
   rain: "station gauges within 5 % of the grid at all heights"
   so: "neither explains 176 mm. The rest is soil and plants on hills: wold's grass takes all that is asked wherever soil is wet, where measured rough grass and heather take 0.7 to 0.8 of it"
+result:  # height_evaporation.py; 50 stations, one failed at the service
+  low: "under 100 m wold gives 0.95 of the station's yearly sum, 100 to 200 m 0.97. As foretold"
+  high: "200 to 300 m 1.17, over 300 m 1.18; where rain is over 1,500 mm, 3 stations, 1.20. Foretold 0 to 10 %: FAIL, twice as much. At Plynlimon 578 mm for the station's 442, at Moor House 579 for 459"
+  season: "January to April too low, 0.68 to 0.94, October to December too high by 40 %, July to September by 7 to 14. Thornthwaite runs behind the sun, as warmth does"
+  rain: "the grid gives 1.03 to 1.09 of the station's rain in every band, single stations 0.68 to 1.20. The grid does not read low against gauges on hills"
+  what gauges miss: "a usual gauge on an exposed hill caught 23 % less than one sunk in a pit, 9 % less at a low site (Pollock et al. 2018, abstract, https://doi.org/10.1029/2017WR022421). At 1,900 mm, 10 to 23 % missed is 200 to 570 mm: more than the whole gap. So the basins' yearly loss on wet hills is not known well enough to judge by"
+  so: "the stations' own evaporation is the better judge there, as it leaves rain out. It asks 80 to 140 mm a year less on hills than wold does: about half of the 176, sure; the other half may be rain the gauges missed"
+  grass on hills: "at Plynlimon the grass basin lost about what potential evaporation asks (Hudson et al. 1997, abstract, https://hess.copernicus.org/articles/1/409/1997/). So no cut for rough grass beyond this"
+next: "a form that sees sun, damp and wind, by the month, from the Met Office's grids; for old climates, which hold only warmth and rain, today's ratio of that form to Thornthwaite, square by square and month by month"
