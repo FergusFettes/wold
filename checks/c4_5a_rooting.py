@@ -1,0 +1,48 @@
+"""4.5a Rooting depth of trees, the least of species, soil and summer water, against measured roots (RSIP) at
+north-west European places kept back by a hash of the place name. Species depths come from the build places only."""
+
+import csv
+
+import numpy as np
+
+from wold.rooting import rooting_depth
+
+CHECK = dict(
+    id="4.5a", mark="2 in 3 within a factor of 1.5", data=["checks/data/rsip_nweurope_*.csv"],
+    licence="CC0 1.0, Tumber-Dávila et al. 2022, Rooting Systems of Individual Plants (Harvard Forest HF426)",
+    kind="kept",
+    expected="species alone 35-50 % within 1.5x; with the water table 0-10 points more; FAIL against 2 in 3",
+    levels=["quick", "standard", "full"], minutes=1,
+)
+
+
+def _f(x):
+    try:
+        return float(x)
+    except ValueError:
+        return np.nan
+
+
+def run(level, data):
+    split = {r["place"]: r["split"] for r in csv.DictReader(open(data.file("rsip_nweurope_split.csv"), encoding="utf-8"))}
+    rows = [r for r in csv.DictReader(open(data.file("rsip_nweurope_trees.csv"), encoding="utf-8")) if np.isfinite(_f(r["Dr"]))]
+    build = [r for r in rows if split[r["place"]] == "build" and not _f(r["Hs"]) < 2]
+    sp, genus = {}, {}
+    for r in build:
+        sp.setdefault(r["Species"], []).append(_f(r["Dr"]))
+        genus.setdefault(r["Species"].split()[0], []).append(_f(r["Dr"]))
+    test = [r for r in rows if split[r["place"]] == "test"]
+    pred_sp, pred, seen = [], [], []
+    for r in test:
+        s = sp.get(r["Species"]) or genus.get(r["Species"].split()[0])
+        if not s:
+            continue
+        d = float(np.median(s))
+        pred_sp.append(d)
+        pred.append(float(rooting_depth(d, np.nan, _f(r["Water_Table_Depth_Fan"]))))
+        seen.append(_f(r["Dr"]))
+    within = lambda p: float(np.mean(np.abs(np.log(np.asarray(p) / np.asarray(seen))) <= np.log(1.5)))  # noqa: E731
+    v, b = within(pred), within(pred_sp)
+    return dict(value=v, unit="share within 1.5x", better="higher", baseline=b, passed=v >= 2 / 3, part=True, n=len(seen),
+                parts={"places": len({r["place"] for r in test})},
+                note="species median (build places) capped by Fan et al.'s modelled water table; the soil-depth leg waits for 4.1")
