@@ -10,3 +10,9 @@ expected:
   driest five summer halves: "within 0.02 of the gauge's; TerraClimate is 0.05 too wet"
   drought in runs: "grass's five worst years fall by about 0.05, as with the stretch"
 mark: "5.1: spread between years within a tenth, both halves, at the middle test station, and nearer 1 than TerraClimate at 12 of the 15"
+result:  # rain_grid.py
+  test stations: "spread 0.97 in summer halves, 0.99 in winters, 0.96 to 1.00 at single stations; follows them 0.99. TerraClimate 0.80 and 0.87"
+  build stations: "0.97 and 0.97; TerraClimate 0.79 and 0.82"
+  driest five halves, test: "0.002 and 0.003 too wet; TerraClimate 0.053 and 0.035"
+  nearer 1 than TerraClimate in both halves: "14 of the 15"
+  verdict: "PASS, as foretold. An option, `--rain-grid`, off until weald has benched it"

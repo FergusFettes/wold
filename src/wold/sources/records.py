@@ -7,6 +7,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
+import h5py
 import numpy as np
 import requests
 
@@ -73,3 +74,18 @@ def terraclimate(raw: Raw, lon: float, lat: float) -> dict[str, np.ndarray]:
     c = {k: a[k].reshape(-1, 12) for k in ("year", *VARIABLES)}
     return {"years": c["year"][:, 0].astype(int), "tas": (c["tmax"] + c["tmin"]) / 2, "tmax": c["tmax"], "pr": c["ppt"],
             "srad": c["srad"], "pet": c["pet"]}
+
+
+def haduk_rain(raw: Raw, x: float, y: float, first: int = FIRST_YEAR, last: int = 2025) -> dict[str, np.ndarray]:
+    """'years', and 'pr', mm, (years, 12): the Met Office's 5 km grid at the land cell nearest to a National Grid point. It swings from year to year
+    as gauges do, where TerraClimate has about 0.8 of it (experiments/rain_grid.yaml)."""
+    out, at = [], None
+    for year in range(first, last + 1):
+        with h5py.File(raw.get("hadukgrid_monthly", f"ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_{year}01-{year}12.nc")) as f:
+            v = f["rainfall"]
+            if at is None:
+                land = np.abs(np.nan_to_num(v[0], nan=1e20)) < 1e10
+                far = np.where(land, np.hypot(*np.meshgrid(f["projection_x_coordinate"][:] - x, f["projection_y_coordinate"][:] - y)), np.inf)
+                at = np.unravel_index(far.argmin(), far.shape)
+            out.append(v[(slice(None), *at)].astype(float))
+    return {"years": np.arange(first, last + 1), "pr": np.stack(out)}

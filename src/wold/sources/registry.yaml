@@ -643,6 +643,247 @@ sources:
       verified: '2026-12-21: licence.txt in the download says ''Your use of OS OpenData is subject to the terms
         at http://os.uk/opendata/licence'', and ordnancesurvey.co.uk/opendata/licence redirects to the Open Government Licence v3.0'
     files: []
+  hadukgrid_monthly:
+    title: 'HadUK-Grid v1.3.2.ceda: monthly rain at 5 km, 1950 to 2025'
+    version: v1.3.2.ceda, files of 2026-05-12
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3
+      url: http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+      attribution: 'Met Office: HadUK-Grid Gridded Climate Observations on a 5km grid over the UK, v1.3.2.ceda (1836-2025). NERC EDS Centre for
+        Environmental Data Analysis. Contains public sector information licensed under the Open Government Licence v3.0'
+      verified: '2026-12-23: 00README_catalogue_and_licence.txt beside the files names the Open Government Licence v3 and
+        asks for the citation on catalogue.ceda.ac.uk/uuid/a7947ae607fd4be8994b940eebca8872'
+    notes: Needs a CEDA login to fetch. Used for rain's changes from year to year only.
+    files:
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195001-195012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195001-195012.nc
+      sha256: ec523432af7468627a1d4b53d6aab0193b884458d0913e982cdcfe7cc3f64ce0
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195101-195112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195101-195112.nc
+      sha256: 2c50de4ff82837863427e4570038203bf670ad8468c86e7d4df89f9be0ff0185
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195201-195212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195201-195212.nc
+      sha256: 83c7bbbc1a3e4a0c6c158151e43702a43e6ea638c56f28a14cfb135ef59c761f
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195301-195312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195301-195312.nc
+      sha256: 2cd6c77d35df1da5abe8791438bed297e23ddb4fb80e57fd0e40d5719b34766e
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195401-195412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195401-195412.nc
+      sha256: 11baf5d04430ef90281b74046b6a0a2d5b4d5e351f76307d283511e8cfcb2907
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195501-195512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195501-195512.nc
+      sha256: 0b08902d3c2198ea5a6cea2d1fae01eece6b4813cafa1684e286629a74c9e8ef
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195601-195612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195601-195612.nc
+      sha256: c8770a34d594c0f05c2041b7fd4dc8480c047205d680a432639022c4091f1116
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195701-195712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195701-195712.nc
+      sha256: 79fc2ae3490e33d432777f7ca5546e1d9968e712ffde90f7e6335eeb92fd12c7
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195801-195812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195801-195812.nc
+      sha256: dc7880d1a5db12796081487c3ca15a9af295cf99b7928d2582c1aedd377ae698
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_195901-195912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_195901-195912.nc
+      sha256: 6dbf62ab708e972539cc2e415b97464dce462529a503d7d92f5cefe985d9c1de
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196001-196012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196001-196012.nc
+      sha256: 335306b45d7d34427173b071ae9df995b0dd2c61fb92ed63a04aca4f2bfa8351
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196101-196112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196101-196112.nc
+      sha256: 93d9a27229707e22d27d69cb8560b028c0b912d14e7f98e39abc531e0f6e656b
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196201-196212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196201-196212.nc
+      sha256: d40427f1bdb728f916feaff496267895d7909fcc8c1b85b66cb9457381d888d9
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196301-196312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196301-196312.nc
+      sha256: 3c9b10e0af93a6b4b831f60e96f311fad1906bc10e493c68c39fdac5d4a69f8e
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196401-196412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196401-196412.nc
+      sha256: 90eec97d1a77835bd9bb41f8402319df455668cc25bbe7dbee71df258e3c1a8e
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196501-196512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196501-196512.nc
+      sha256: 2209044bbbb4a6af313cd64ed804ef7346d15216addb118b63731fed170a5bc5
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196601-196612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196601-196612.nc
+      sha256: 58c5c1b826e3eb8772cec383fa7666c3c556f15bf6e03e5eccc06ea1c9e4c642
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196701-196712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196701-196712.nc
+      sha256: ec91ae0c8e209f71b1858c249cc15f68d8b646976e2cf42210e57eb556b27be3
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196801-196812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196801-196812.nc
+      sha256: e1f5fb6d48c62207ba097ced235f857dae4bd2f2d258458348524787f7797927
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_196901-196912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_196901-196912.nc
+      sha256: 4fd1e616452e76084ee4ca65c76da9d96713664df2841232d7c5318b368780ae
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197001-197012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197001-197012.nc
+      sha256: 594d4e4512e0e3217ea9086e22677f3e8b80a3d7081064541d5f49619da5f2c0
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197101-197112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197101-197112.nc
+      sha256: 41abb9f0623be339a7ceae0c04857d668a2828f9e9d0df5258c45eeb0954ab8a
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197201-197212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197201-197212.nc
+      sha256: db940ccb88d2ff837c8ff9847a1217e9c5a5da33b543a04ac433747bb539a722
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197301-197312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197301-197312.nc
+      sha256: 0b01cdae347f71273a8b86035449a6936eff4db446ad0248cad82533cab34070
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197401-197412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197401-197412.nc
+      sha256: 2af21a3dd303eda1932b1af6c72514735d6a0096a39f417120324c0503199def
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197501-197512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197501-197512.nc
+      sha256: 41892a229db9e7eb54479bfcad073603cdf8ec81657a0b4f508fabba378c777a
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197601-197612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197601-197612.nc
+      sha256: 0cf80c046ebd49c9508efb16cc0ee9f50df2a897d8c079178e854e16f1ec7ecb
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197701-197712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197701-197712.nc
+      sha256: a915f88b6d2d23ee56aa8c8315150d996f829d3b51ef4940e888606622dac16a
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197801-197812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197801-197812.nc
+      sha256: fea3dafcc1fbc3f6953ae67433b090b7eb45901478b7de7d6ec5412dea6d3ae5
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_197901-197912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_197901-197912.nc
+      sha256: a40a7adba30ccc17dde71aee4e86c327c67911ac07a832fadf5421119585d994
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198001-198012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198001-198012.nc
+      sha256: 584f8cf2f8594976a12101f76a56359c549bfea2093e732c797b3053d71e79b1
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198101-198112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198101-198112.nc
+      sha256: 446b27b84096640f42f228fef71900604065086375d82cf77dd381de4a205f2a
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198201-198212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198201-198212.nc
+      sha256: acc53904d7376e656d07d8b0383e17b10003c9aea1c6a34c13ef3df6603b22ce
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198301-198312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198301-198312.nc
+      sha256: fd044e1599ab52e02f3994ebc1ee7b47637d540cfa4b102ed918205b7f5e54a4
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198401-198412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198401-198412.nc
+      sha256: 209c6c6e4db10049afafcdb58951049cbaf9e73b04c7ccbc9e7b4d108f009a66
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198501-198512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198501-198512.nc
+      sha256: 5573f0dc8ebf79b66fc6cdc0015f2e228a33f08b1e352ebf66ff02c3316ee284
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198601-198612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198601-198612.nc
+      sha256: 7cb716ee07b14fe5541b53e10bda81aef461a0265baa84fc81e5a48860fd607f
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198701-198712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198701-198712.nc
+      sha256: 3ed236381a39f439beb0a56cd83a96b68e3ada71d3280f8d6cd9bd9beb4e7c6c
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198801-198812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198801-198812.nc
+      sha256: cc6aef8460eaeb8a756bc998139853422965f9c5fd43843f91c31bb849305d5b
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_198901-198912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_198901-198912.nc
+      sha256: e99f4b7844fade1495e9917d99a719d6006098df4b5e58cc677f7f7ead72efec
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199001-199012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199001-199012.nc
+      sha256: 9a579fe8abd15383cbe60cd358d30f6e095cff68298704496fab1976d53f2a59
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199101-199112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199101-199112.nc
+      sha256: 9962eed275d505ad3b54792ae9e53b3162afffcb6068c5a816f9fb23f77581dc
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199201-199212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199201-199212.nc
+      sha256: b12e9bea3feb81fa2ea0ce7328681c925ba373e8e72da1efc521413dba728e9e
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199301-199312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199301-199312.nc
+      sha256: efb014e7f42df8f05f86693b646cbfdf9e7c2a7d04ddc31da179f682680671d4
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199401-199412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199401-199412.nc
+      sha256: 4e75dffb3b66960c4c5d212ebca528389444191c23f57dba4c028a79d7023d77
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199501-199512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199501-199512.nc
+      sha256: 53ee4a6af0a30a8f14874bec8fc4d6d2f4ee656bc4c4edd0dd2f3f45c0f85e26
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199601-199612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199601-199612.nc
+      sha256: c0ce42929c6b972bf3285dccd8cfba6e476eecf29f8ce3e8d4110fb7cdea670c
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199701-199712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199701-199712.nc
+      sha256: 074406b71bc95ad1728d35a1fa69244c9c84d90c862897792b9838d815698a86
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199801-199812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199801-199812.nc
+      sha256: 50bd19dd3ad5e6a52f6eace67b5418ce986dd89fd7ae8cfb93eb64bffdf4523e
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_199901-199912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_199901-199912.nc
+      sha256: b16339d5be992d1e9f65d6398efe09d7d9de7fcc5d5387b16cf42e9dea95ff55
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200001-200012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200001-200012.nc
+      sha256: 5a12919192d3213d4f4abc996d1c6729601950c2f2c66d09162919bd939c0630
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200101-200112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200101-200112.nc
+      sha256: 77339c1ccabec7c6842652dee527ddd6b3d428573cab6aa11e74670ff929ee77
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200201-200212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200201-200212.nc
+      sha256: 750a0c317d76067320431e25b905c098c4031f58ad23b3029ad7f2c3961a8aba
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200301-200312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200301-200312.nc
+      sha256: b2360d339da510698b92c7848aa983f88ab95e60790a5394334a5a9aa332c40b
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200401-200412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200401-200412.nc
+      sha256: c726e445c0438598003b3797be7ea39b7b229d66bdde5e18b14f87849b14a918
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200501-200512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200501-200512.nc
+      sha256: b7ba25dceb95181bae661455f4eb811e607546894d6a0d2fd64a738703204dd2
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200601-200612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200601-200612.nc
+      sha256: f351a167e3fdabffbd217f80e72f282790c6466bf67e6e276c95e4836157d53c
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200701-200712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200701-200712.nc
+      sha256: a36a61e8d6cc83c25c9d3093be684e8c1569e1e031b9d3c5c60d68e72fe236e9
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200801-200812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200801-200812.nc
+      sha256: 093d29ee48aded2b0d0ee2c108e9eadf4874c6508b5ffa817f87cba805bc8c6f
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_200901-200912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_200901-200912.nc
+      sha256: 325e1eba2cbdae480591084ebdcb0567893665ade8610ad3ac6da1d3369dc50b
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201001-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201001-201012.nc
+      sha256: 1e98799eb7c1d7ee501dbe2118240baba1088d5f0a5b8829f258b7aeac93c93a
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201101-201112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201101-201112.nc
+      sha256: 3c76dcddc257a4024d701571167e7586e8db56adace0e438f26f6c04db1d70bb
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201201-201212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201201-201212.nc
+      sha256: f7cca9182113d46e4e634c5c52013d22bce196187b8a06e7d69ce600357d38d2
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201301-201312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201301-201312.nc
+      sha256: 2f8eceb3c737a0bfd961bed6cea6aae70a92e3ec2997cd5701be53860997c910
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201401-201412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201401-201412.nc
+      sha256: 32f3544da9fcc2ddb8e3fca8c252394280efe8d0ce1c34b91dd1531e4cf3b920
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201501-201512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201501-201512.nc
+      sha256: b3f98d84c8cbcf26e416eeb4d5792be211e1d126d9a347bff0b5321d13a344b4
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201601-201612.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201601-201612.nc
+      sha256: d57110bc010d8b0bce454e5f980d8f74ac780d3912534d4392e49b00b387d457
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201701-201712.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201701-201712.nc
+      sha256: 528f86aa3eef21d7d1a7f5819ecaf3bd1ee67e64725d2fd756cf1bc7b2908811
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201801-201812.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201801-201812.nc
+      sha256: 4982cc11a90aca485ab81c87a00ab99e5d3c1b9619fa8d75cc9c4561240f44ce
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_201901-201912.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_201901-201912.nc
+      sha256: 0163bdeee526d3d8d89a7a6f9557326683002374be8a7d21d02c5bafbf146650
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202001-202012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202001-202012.nc
+      sha256: 5e3899c07fef5989d78966bdf5f13ef2183d65fe17a5e552deca8bf83e86c1dd
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202101-202112.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202101-202112.nc
+      sha256: d555c1698b1fb060feaabb1d8ced3d63811448c4338fa415cfddf5313b0080dd
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202201-202212.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202201-202212.nc
+      sha256: 3b85511868ecc3deac9719aa7fe619d19f9fc27e67a5b363006a34688ec48395
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202301-202312.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202301-202312.nc
+      sha256: 8765e53a1170e1e8a54167fc71d393ccb00a62bf635f133cc026551eb40077ed
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202401-202412.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202401-202412.nc
+      sha256: 2c36a105f8ce03eb5d974a0fa1659ba2946760d392093f2b07dac4c7999edf3c
+    - path: ceda/haduk-5km/rainfall/rainfall_hadukgrid_uk_5km_mon_202501-202512.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/5km/rainfall/mon/v20260512/rainfall_hadukgrid_uk_5km_mon_202501-202512.nc
+      sha256: 1837a294e360a5ca59456e66f0fb845fbe163c1059b1fc7761fb40f3bc292a3e
   terraclimate:
     title: 'TerraClimate v1.1: monthly climate, about 4 km, 1950 to last year'
     version: v1.1, aggregated files issued 2026-11-14
