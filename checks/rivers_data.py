@@ -58,6 +58,17 @@ def gauges(data, n: Network, part: str) -> tuple[dict, np.ndarray, int]:
     return {k: v[on] for k, v in g.items()}, at[on], len(rows)
 
 
+def months(part: str, ids) -> np.ndarray | None:
+    """Mean flow of each calendar month at the gauges, (gauges, 12), or None without the archive's file (experiments/monthly_flows.py)."""
+    path = FLOWS / f"monthly_{part}.csv"
+    if not path.exists():
+        return None
+    total = {}
+    for r in csv.DictReader(open(path)):
+        total.setdefault((int(r["id"]), int(r["month"][5:]) - 1), []).append(float(r["m3s"]))
+    return np.array([[np.mean(total.get((int(i), m), np.nan)) for m in range(12)] for i in ids])
+
+
 def factor(model, seen) -> np.ndarray:
     """How many times too large or too small, always 1 or more."""
     return np.exp(np.abs(np.log(np.asarray(model) / np.asarray(seen))))

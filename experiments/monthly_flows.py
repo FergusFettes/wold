@@ -1,8 +1,9 @@
-"""Mean flow by calendar month and year, of the build gauges only, from the National River Flow Archive's open service.
+"""Flow of each month on record, of the build and the test gauges, from the National River Flow Archive's open service.
 
 uv run python experiments/monthly_flows.py
 
-Written to data/raw/nrfa, which git ignores: the archive's terms do not let its flows be passed on, nor kept from the service for over 30 days."""
+Written to data/raw/nrfa, which git ignores: the archive's terms do not let its flows be passed on, nor kept from the service for over 30 days.
+Fetched on 2026-12-23: delete by 2027-01-22, or fetch again."""
 
 import csv
 import json
@@ -21,13 +22,13 @@ def one(gauge: str) -> list[tuple]:
 
 
 def main() -> None:
-    build = [r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"]
-    with ThreadPoolExecutor(2) as pool:
-        rows = [x for got in pool.map(one, build) for x in got]
-    out = ROOT / "data/raw/nrfa/monthly_build.csv"
-    with out.open("w", newline="") as f:
-        csv.writer(f).writerows([("id", "month", "m3s"), *rows])
-    print(len(build), "gauges,", len(rows), "months")
+    for part in ("build", "test"):
+        ids = [r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == part]
+        with ThreadPoolExecutor(2) as pool:
+            rows = [x for got in pool.map(one, ids) for x in got]
+        with (ROOT / f"data/raw/nrfa/monthly_{part}.csv").open("w", newline="") as f:
+            csv.writer(f).writerows([("id", "month", "m3s"), *rows])
+        print(part, len(ids), "gauges,", len(rows), "months")
 
 
 if __name__ == "__main__":

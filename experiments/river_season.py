@@ -23,7 +23,7 @@ seen = {c: np.array([float(r[c]) for r in g]) for c in ("mean_q", "jja_q", "djf_
 basin = np.array([str(int(r["id"]) // 1000) for r in g])
 ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
 tas, pr, pet = (np.nan_to_num(d[c].astype(float)) for c in ("tas", "pr", "pet"))
-q = np.where(ok[:, None], rivers.monthly_runoff(tas, pr, pet), 25.0)
+q = np.where(ok[:, None], rivers.monthly_runoff(tas, pr, pet, table="simple"), 25.0)
 GROUPS = tuple(rivers.WAITS)
 N = len(GROUPS)
 group = rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])

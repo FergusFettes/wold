@@ -75,6 +75,18 @@ def test_waiting_keeps_the_year_and_flattens_the_season():
     np.testing.assert_allclose(rivers.wait(q, 0.1), q)
 
 
+def test_water_waits_once():
+    """The engine's own water table would make it wait again, and the year run late."""
+    m = np.arange(12)
+    tas = 9 - 6 * np.cos((m + 0.5) / 6 * np.pi)[None]
+    pr, pet = np.full((1, 12), 120.0), np.maximum(6 * tas, 2)
+    q, late = rivers.monthly_runoff(tas, pr, pet), rivers.monthly_runoff(tas, pr, pet, table="simple")
+    angle = lambda v: np.angle((v * np.exp(2j * np.pi * m / 12)).sum()) * 6 / np.pi  # noqa: E731
+    assert 0.5 < angle(late) - angle(q) < 2
+    with pytest.raises(ValueError, match="once or twice"):
+        rivers.cut(None, waits="thrice")
+
+
 def test_rivers_end_at_the_coast_but_not_in_the_fens(net):
     z = valley()
     z -= z[100].min()  # the south end lies under sea level
