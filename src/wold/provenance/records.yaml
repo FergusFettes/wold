@@ -305,6 +305,14 @@ rules:
     read: none
     how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance
     numbers: {4: of the drainage time, 1000: mm in a metre}
+  tight layer in the subsoil:
+    code: [engine.core.Engine._perching, engine.core.Engine._slab]
+    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope'
+    status: adapted
+    cite: ''
+    read: none
+    how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one
+    numbers: {4: of the drainage time, 1000: mm in a metre}
   fen:
     code: [engine.core.Engine._fenny]
     equation: 'low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room'
@@ -507,6 +515,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.core.Engine._derive
   - engine.core.Engine.reshape
   - engine.core._look
+  - engine.core._fixed
   - engine.core.Engine.accept
   - engine.core.Engine.edit
   - engine.core.Engine._in
@@ -516,6 +525,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.weather.spells
   - engine.site.read
   - engine.site.read_cells
+  - engine.site.parted
   - engine.chemistry.Chemistry.edit
   - engine.chemistry.Chemistry.stored
   - engine.chemistry.Chemistry.residual

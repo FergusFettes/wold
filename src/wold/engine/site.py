@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+from dataclasses import fields as members
+from dataclasses import replace
 
 import numpy as np
 
 from ..store import fetch, load_manifest
-from .core import Places
+from .core import BANK, Places
 from .params import COARSE_RAIN_MM, COVER_TEXTURE, HILL_PEAT_MM, HILL_PEAT_SLOPE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, PEAT_DEPTH, PEAT_LOW, RIVER_LAID, ROCK_TEXTURE
 
 
@@ -81,6 +83,30 @@ def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
     m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
     return _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
+
+
+def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
+    """The places with each kind of dry land split in free ground and tight ground side by side. Each part is its share of that land, (places,), the
+    depth (m) of the layer that lets little water down, and the mm a day it does let down. Names of tight ground end in `, tight 1` and on.
+    Riverbank, floodplain, bog and fen stay whole."""
+    shares = np.stack([np.broadcast_to(s, len(p.names)) for s, _, _ in parts])
+    if (shares < 0).any() or (shares.sum(0) > 1 + 1e-9).any():
+        raise ValueError("shares of tight ground must lie in 0 to 1 and add up to no more than 1")
+    wet = np.zeros(len(p.names), bool)
+    for peat in (p.bog, p.fen):
+        if peat is not None:
+            wet |= np.asarray(peat, bool).reshape(len(p.names), -1).any(1)
+    dry = ~np.isin(p.habitats, (BANK, "floodplain")) & ~wet[:, None]
+    share = np.where(dry, shares[..., None], 0.0)
+    out = {}
+    for f in members(p):
+        v = getattr(p, f.name)
+        if isinstance(v, np.ndarray) and v.shape == p.area.shape:
+            out[f.name] = np.concatenate([v] * (len(parts) + 1), 1)
+    out["area"] = np.concatenate([p.area * (1 - share.sum(0)), *(p.area * s for s in share)], 1)
+    layer = lambda k: np.concatenate([np.zeros(p.area.shape), *(np.where(dry, q[k], 0.0) for q in parts)], 1)  # noqa: E731
+    names = p.habitats + [f"{h}, tight {i + 1}" for i in range(len(parts)) for h in p.habitats]
+    return replace(p, **out, habitats=names, perch=layer(1), perch_leak=layer(2))
 
 
 def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:

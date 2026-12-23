@@ -10,7 +10,7 @@ from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spel
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
-from wold.engine.site import _peaty, hill_peat, named, nitrogen, peat_depth
+from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -586,3 +586,30 @@ def test_ground_can_become_a_bog_and_stop_being_one():
     _run(e)
     e.reshape(bog=np.zeros(3, bool))
     assert not e.boggy.any() and np.abs(e.residual()).max() < 1e-7
+
+
+def test_a_tight_layer_holds_winter_water_over_a_dry_rock_and_a_leaky_one_does_not():
+    p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05))
+    level = {}
+    for leak in (0.04, 200.0):
+        q = parted(p, [(np.array([0.5, 0.5, 0.5]), 0.3, leak)])
+        assert q.area.sum(1) == pytest.approx(1) and len(q.habitats) == 8 and (q.area[:, 5] == 0).all()
+        e = Engine(q, *_levels(), cover="grass")
+        out = _run(e)["water_depth"][0]
+        level[leak] = out[1, 6].min()
+        assert np.abs(e.residual()).max() < 1e-7
+        assert out[1, 2].min() > 1 and np.isfinite(out[1, 6]).all()
+    assert level[0.04] < 0.3 and level[200.0] > 1
+
+
+def test_no_tight_ground_changes_nothing():
+    p = replace(PLACES, to_channel=np.full(3, 200.0))
+    a, b = (_run(Engine(q, *_levels(), cover="grass")) for q in (p, parted(p, [(np.zeros(3), 0.3, 0.04)])))
+    np.testing.assert_allclose(b["water_depth"][:, :, :4], a["water_depth"], atol=1e-12)
+
+
+def test_tight_ground_must_say_how_it_leaks():
+    with pytest.raises(ValueError, match="perch_leak"):
+        Engine(replace(PLACES, perch=np.full(PLACES.area.shape, 0.3)), *_levels(), cover="grass")
+    with pytest.raises(ValueError, match="shares"):
+        parted(PLACES, [(np.full(3, 0.6), 0.3, 1.0), (np.full(3, 0.6), 0.3, 1.0)])
