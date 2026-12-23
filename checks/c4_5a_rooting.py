@@ -10,7 +10,7 @@ from wold.rooting import rooting_depth
 CHECK = dict(
     id="4.5a", mark="2 in 3 within a factor of 1.5", data=["checks/data/rsip_nweurope_*.csv"],
     licence="CC0 1.0, Tumber-Dávila et al. 2022, Rooting Systems of Individual Plants (Harvard Forest HF426)",
-    kind="kept",
+    kind="kept", opened="2026-12-23",
     expected="species alone 35-50 % within 1.5x; with the water table 0-10 points more; FAIL against 2 in 3",
     levels=["quick", "standard", "full"], minutes=1,
 )
