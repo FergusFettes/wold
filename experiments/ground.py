@@ -74,6 +74,11 @@ def main(path: str, lines: str) -> None:
         say("ground, wold less lidar", flat("ours") - flat("lidar"))
         say("river level, wold less lidar", flat("water") - flat("seen"))
         say("  as terrain, no bank taken off", flat("floor") - flat("seen"))
+        if len(flat("r")):
+            pix = np.concatenate([s["lidar"][s["r"], s["c"]] for s in S])
+            say("  of it, the survey", flat("floor") - pix)
+            say("  the 50 m pixel, over the water", pix - flat("seen"))
+            say("  the bank wold takes off", flat("floor") - flat("water"))
         ours, true = (np.concatenate([over_river(s, s[w], s[g]).ravel() for s in S]) for w, g in (("water", "ours"), ("seen", "lidar")))
         say("height over the river", ours - true)
         near = np.isfinite(ours) & np.isfinite(true)

@@ -46,7 +46,7 @@ def today(x: int, y: int) -> np.ndarray:
             time.sleep(int(wait) if wait.isdigit() else 15 * 2**min(turn, 3))
     if z.shape != (500, 500):
         raise ValueError(f"{x} {y}: {z.shape}")
-    return np.where(np.abs(z) > 5000, np.nan, z)
+    return np.where((np.abs(z) > 5000) | (z == 0), np.nan, z)  # outside England the service answers 0
 
 
 def before(x: int, y: int) -> np.ndarray:
@@ -78,7 +78,7 @@ def main(part: str, out: str) -> None:
                 np.savez_compressed(one, *a)
             with np.load(one) as f:
                 a = [f[k] for k in f.files]
-            if a:
+            if a and np.mean(np.nan_to_num(a[0]) == 0) <= 1 - WHOLE:
                 got += 1
                 keep.append((kind, x, y, *a))
         print(f"{kind}: {got} squares of {asked} asked for", flush=True)
