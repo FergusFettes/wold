@@ -252,6 +252,40 @@ def test_open_bog_holds_its_water_and_nothing_else_changes():
         Engine(replace(p, to_channel=None), ["detailed"], ["river"], ["off"], cover="grass")
 
 
+def test_the_years_water_depth_is_by_month_and_explains_the_wetness():
+    e = Engine(PLACES, ["detailed"] * 2, ["river", "off"], ["off"] * 2)
+    w = weather([-1, -1])
+    for y in range(5):
+        out = e.year(w.year(y), keep=True)
+    deep, there = out["water_depth"], PLACES.area > 0
+    assert deep.shape == (2, *PLACES.area.shape, 12)
+    assert np.isnan(deep[1]).all() and np.isnan(deep[0][~there]).all() and (deep[0][there] >= 0).all()
+    wet = out["months"]["wet"][0][there]
+    assert (wet >= 0.966 ** (100 * deep[0][there]) - 1e-9).all()  # the mean of a curve that bends up lies on or above it
+
+
+def test_a_fen_holds_water_under_trees_and_is_fed_no_more_than_the_stream_carries():
+    plain = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"])
+    p = replace(plain, fen=np.array([True, False, False]))
+    w = weather([-1])
+
+    def after(places, table="limited", flow=np.inf, **how):
+        e = Engine(places, ["detailed"], [table], ["off"], **{"fen": True} | how)
+        for y in range(5):
+            out = e.year(w.year(y) | {"flow": np.full((1, 3, 12), flow)})
+        assert np.abs(e.residual()).max() < 1e-8
+        return e, out["wetness"][0]
+
+    (e, fed), (_, dry) = after(p, fen_supply_mm=20.0), after(plain)
+    assert np.argwhere(e.fenny).tolist() == [[0, 2]]
+    assert fed[0, 2] > dry[0, 2] and np.array_equal(fed[1:], dry[1:])
+    wet = [after(p, fen_supply_mm=mm, flow=flow)[1][0, 2] for mm, flow in ((20.0, np.inf), (0.0, np.inf), (20.0, 0.0))]
+    assert wet[0] > wet[1] == wet[2]
+    for how in ({"fen": False}, {"table": "off"}):
+        assert not after(p, **how)[0].fenny.any()
+        assert np.array_equal(after(p, **how)[1], after(plain, **{k: v for k, v in how.items() if k != "fen"})[1])
+
+
 def test_nitrogen_follows_the_ground():
     p = replace(PLACES, bog=np.array([False, True, False]))
     n = nitrogen(p, ["none_mapped", "peat", "till"], ["sandstone", "chalk", "chalk"])

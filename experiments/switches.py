@@ -12,6 +12,7 @@ import itertools
 import json
 import subprocess
 import time
+from collections import deque
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -92,6 +93,7 @@ class WoldGround:
         self.limits_yearly = limits_yearly  # what weald's temperature limits see: each year, or the average year most were fitted to
         self.year, self.now, self.spent = None, None, 0.0
         self.index, self.wetness, self.stopped = [], [], []
+        self.depths = deque(maxlen=10)
 
     def _columns(self, v):
         return np.repeat(np.asarray(v, float)[:, None], self.shape[1], 1)
@@ -128,6 +130,8 @@ class WoldGround:
             f |= {"aet_pet_tm": stand["index"][..., None], "wetness": stand["wetness"][..., None], "moisture": stand["index"],
                   "site_fraction": np.ones((*self.shape, 1)), "soil_maturity": np.full(self.shape, 1000.0),
                   "canopy_loss": np.zeros(self.shape)} | self.fixed
+            self.depths.append(np.moveaxis(out["water_depth"][:, self.j, self.h], 0, 1))
+            f["water_depth"] = np.mean(self.depths, 0)[..., None, :]  # m below the surface by month, mean of the last ten years
             if self.gust is not None:
                 f["gust"] = self.gust[..., years.start][..., None]
             f["swc_top"] = f["swc_sub"] = np.zeros((*self.shape, 1, 12))
@@ -155,11 +159,15 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
           "pigott": {"climate": "yearly", "seed_warmth": "pigott"}}
 
 
-def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False):
+def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
+          fen_supply: float | None = None, flood_days: float | None = None):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points)
+    if flood_days is not None:
+        fields["classes"] = [c | {"flood_days": flood_days} if c["name"] in ("riverbank", "floodplain") else c for c in fields["classes"]]
+    fen = {} if fen_supply is None else {"fen": fen_supply >= 0, "fen_supply_mm": max(fen_supply, 0.0)}
     if spec.get("areas"):  # habitat areas from another cut of the same places
         other = read([Path(spec["areas"]) / p[0] for p in points], points)[0]
         places.height = np.where(places.area > 0, places.height, other.height)  # a class the store lacks has no height of its own
@@ -182,7 +190,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
         flows, bare = np.stack(flows, 1), Engine(places, ["off"], ["off"], ["off"])
         share = {k: near(bare, distances, land, REACH[k])[0] for k in limited}
         places.near = np.stack([share.get(t, np.ones(len(points))) for t in tables])
-    engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs])
+    engine = Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs], **fen)
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
                       np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows, points if storms else None), cases
@@ -299,8 +307,13 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--years", type=int)
     ap.add_argument("--taxa", default="british15+riparian")
+    ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month; negative for no fen: its peat drains to the stream")
+    ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
+    ap.add_argument("--wet-depth", type=float, help="turns on weald's limits on wet ground: water within this depth, m, counts as saturated")
+    ap.add_argument("--wet-spares-adults", action="store_true", help="wet ground then bars seedlings and kills no grown tree")
+    ap.add_argument("--supply", choices=list(SUPPLY), help="one seed supply instead of both")
     ap.add_argument("--disturbance", default="reset", help="weald's: none, reset, or storm, which the ground's yearly gusts drive")
     ap.add_argument("--storm-adapt", type=float, help="weald's storm_adapt: how far the gust that fells trees follows the place's 50-year gust, 0 to 1")
     ap.add_argument("--without", type=lambda s: s.split(","), default=[], help="taxa left out of the library")
@@ -322,14 +335,19 @@ def main():
         ap.error(f"--without: not in {a.taxa}: {sorted(set(a.without) - set(lib.names))}")
     lib = lib.subset([n for n in lib.names if n not in a.without])
     alpha = 1 - np.asarray(lib.arrays(["kdrtol"])["kdrtol"])
+    config = {k: v for k, v in {"gdd_scale": a.gdd_scale, "disturbance_interval": a.reset_years}.items() if v is not None}
+    if a.wet_depth is not None:
+        config |= {"wet_rule": "limits", "wet_depth": a.wet_depth, "wet_adults": not a.wet_spares_adults}
     tables, times = [], {}
     for supply, rain in SUPPLY.items():
+        if a.supply not in (None, supply):
+            continue
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms)
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days)
         if a.nitrogen:
             n = nitrogen(ground.e.places, ground.covers, ground.rocks)[..., ("low", "middle", "high").index(a.nitrogen)]
             ground.fixed["n_avail"] = ground._columns(n[ground.j, ground.h])[..., None]
-        options = {"fertility": a.nitrogen and "forclim1994", "gdd_scale": a.gdd_scale, "disturbance_interval": a.reset_years, "storm_adapt": a.storm_adapt}
+        options = config | {"fertility": a.nitrogen and "forclim1994", "storm_adapt": a.storm_adapt}
         ba, stopped, stood, opened = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance,
                                           **{k: v for k, v in options.items() if v is not None}, **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
@@ -342,7 +360,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

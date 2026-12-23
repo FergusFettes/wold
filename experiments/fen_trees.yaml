@@ -1,0 +1,3 @@
+# One setup, yearly weather, for the trees of the fen. What is expected is in fens.yaml.
+extends: switches.yaml
+factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}

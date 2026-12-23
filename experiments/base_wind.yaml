@@ -13,3 +13,16 @@ expected:
   - Quine's masts within 15 %, none more than 25 % too strong
 kept shut: Cairn Gorm's summit, for the final British check
 second look: XWS storm footprints (CC BY 4.0) at the same British places, five storms, against ERA5 as set right
+
+result:  # base_wind.py, 2026-12-23
+  stations over ERA5: 0.93 to 1.02, one number 0.950, against 1.0 to 1.1 expected
+  gate: FAILS. ERA5 x 0.950 is 15 % too calm at Larkhill, 18 % at Eskdalemuir and 11 % at Tiree, so it is not used
+  rise it would have given: 1.04, and 1.05 to 1.15 was expected
+  what the three stations ask of the map, with the hill's shape: 1.12 to 1.14 more than that, so about 1.17
+  Quine's masts at a rise of 1.04: +5, +14, +7, +2 and +29 %; under the altitude rule +14, +21, +30, +25 and +47 %
+second look:  # XWS footprints (CC BY 4.0, Met Office, University of Reading and University of Exeter); 1987, Daria, Lothar, Kyrill, Xaver at seven places
+  over ERA5 x 0.950, middle of 35: raw 0.96, corrected by stations 1.04. Two sources agree, and neither explains the stations
+  # 1987 to 2013 against station curves drawn from older records: a change in the climate, in the masts or in how gusts were read could each make the gap
+hill storms: years between gusts of 40 m/s in the middle of the cell, at a rise of 1.04 and of 1.17 (hill_storms.py)
+  # wet_west 91, 20; upland 74 to 5, 17 to 2; pennine_moor 117 to 65, 25 to 15; pinewood_glen 17 to 11, 5 to 4. Not to be quoted: the low ground's 12 % moves them three- to fivefold
+decision: the map and the altitude rule stay the default. The hill's shape waits for Britain's own low stations (MIDAS, behind a login)

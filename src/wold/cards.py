@@ -57,6 +57,8 @@ def deal(places, seed: str) -> dict[str, str]:
 def load(path: Path):
     spec = importlib.util.spec_from_file_location(path.stem, path)
     m = importlib.util.module_from_spec(spec)
+    if str(path.parent) not in sys.path:  # checks may share helpers
+        sys.path.insert(0, str(path.parent))
     spec.loader.exec_module(m)
     c = m.CHECK
     if miss := NEEDED - c.keys():
