@@ -1,0 +1,14 @@
+# wold's winter water against gleyed soil in 2,700 pits. Written after reading the fields' meanings, before any value
+data: "National Soil Inventory of England and Wales, pits on a 5 km grid, 1978 to 1983. Data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence. May ship with that credit"
+split: "by squares of 20 km, 45/45/10, by the orchestrator before anything was read. Build only here. The LandIS soil map is not an input of wold; if it ever becomes one, it shows soils under the test pits"
+fields: "DGLEY, cm to a gleyed horizon, 999 for none. DSPL, cm to a layer that lets effectively no water down, 999 for none"
+target: "gleyed within 40 cm, the depth soil surveyors use for wetness classes. Peat soils left out, as are made ground and disturbed pits"
+wold's: "the share of a pit's square kilometre, without open water, whose water stands within 0.4 m from December to March of the average year, under grass, default engine"
+rivals: "clay or clay loam off bare lime (gleyed.yaml); rain less evaporation; the two ranked together. A rule that only ties with one of them has earned nothing"
+score: "the chance that a gleyed pit ranks over one that is not (0.5 is luck). Then as a class: the share found, and the share of others left alone"
+expected:
+  gleyed: "35 to 45 % of pits"
+  wold: "0.53 to 0.60. It finds under 20 % of the gleyed"
+  heavy: "0.62 to 0.68"
+  rain: "0.50 to 0.55"
+  why: "most gley in England stands on slowly permeable subsoil, where water perches over dry rock. wold has one water table by square and none that perches. I expect two thirds or more of the gleyed pits to have such a layer, and wold's water there to lie metres down"
