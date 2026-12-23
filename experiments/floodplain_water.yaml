@@ -8,3 +8,13 @@ expected:
   wold: summer 1.5 m, winter 1.0 m. As it drains to the stream, it lies near the floodplain's own height over that stream, 1.9 m in the middle
   so: about right in depth, and too deep to keep beech out all the same. What wold lacks is water standing in the topsoil, not a higher table
 result:
+  wells: 68 free of 76; 40 stand on chalk
+  under 3 m over the stream, 68 wells, middle depth, summer and winter, m: measured 2.67, 2.15; wold 1.87, 1.44; with the table by rock 1.33, 1.06
+  share within 0.5 m of the ground in summer: measured 12 %, wold 0 %, by rock 18 %
+  within 1 m in summer: measured 16 %, wold 1 %, by rock 38 %
+  well by well: no skill, rank correlation 0.09
+  prediction: wrong for the wells, 1 m deeper than expected; near for wold, 0.4 m deeper
+what follows:
+  - wold's table is not too deep in the middle against these wells. It is all too alike, and never within 0.5 m of the ground in summer, where one well in eight is
+  - a quarter of these wells have water over 7 m down beside a stream. That is the head in the rock, not the water in the river's silt, so the wells cannot say what roots meet
+  - whether the topsoil stands wet is still open. It needs shallow tubes in alluvium, or the map of wet ground
