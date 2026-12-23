@@ -106,3 +106,11 @@ peat that spreads, result:  # bog_spread.py; 14 build places, 43 dates
 creep where wold's water can keep peat, written before it is run:
   licence: "a square lets peat creep only in the times when the run by squares (out/bog-history-trees.npz) has a bog there: its own water, on its own rock and slope. Nothing else changes, and nothing is fitted"
   expected: "the map comes back to 30 to 37 % of squares, right 40 to 45 %; share of ground 25 to 33 % bog, likeness of shares 0.4 to 0.5, near rain's. The curve no better, 0.65 to 0.75, as the dated squares nearly all are bogs from the start"
+creep where wold's water can keep peat, result:  # bog_spread.py with bog-history-trees.npz
+  map: "30 % of ground bog, 32 % of squares half bog; finds 75 %, right 41 %, and the same number of the rainiest squares 75 and 41: a tie. Likeness of shares 0.51, of rain 0.50. As foretold"
+  curve: "gap 0.67 with fines, 0.70 by slope alone; luck 0.49 and 0.51. As foretold, FAIL"
+  order: "0.16 and 0.26. Luck"
+peat depth inside a square, written before it is run:  # bog_spread.py probes; the build probes, which have no dates
+  asks: "does peat lie deeper where the model's bog began earlier, spot by spot within a square? Slope is shown beside it, as creep follows slope and may add nothing to it"
+  depth by age: "what the square's own run had grown by that many years after its start"
+  expected: "rank likeness inside squares 0.1 to 0.3 for age and as much for flatness. Middle depth on mapped hill peat falls from 1.5 to 0.9 to 1.2 m, probes 0.68"

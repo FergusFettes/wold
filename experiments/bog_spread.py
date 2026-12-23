@@ -1,6 +1,6 @@
 """Peat that starts where the ground stands full and creeps from there over the slopes, on 50 m ground (bog_history.yaml).
 
-uv run python experiments/bog_spread.py STORE BASES.csv [RUN.npz]     about a minute. Build places only; writes out/bog-spread.npz
+uv run python experiments/bog_spread.py STORE BASES.csv [RUN.npz] | probes STORE RUN.npz     about a minute. Build places only; writes out/bog-spread.npz
 
 RUN.npz, of bog_history.py: peat then creeps in a square only while that run has a bog there; without it, while rain exceeds evaporation"""
 
@@ -13,9 +13,12 @@ from bog_curve import AGES, curve, gap
 from bog_start import BOG_M
 from past_climate import Past
 from past_ground import before
+from peat_depth_build import ground
+from peat_probes import OUT, middle, weights
 from pyproj import Transformer
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
+from scipy.stats import spearmanr
 from wet_ground import ROOT
 
 from wold import habitat
@@ -84,7 +87,7 @@ def one(job):
 
 
 def main(store: str, bases: str, run: str = "") -> None:
-    f, raw, deal = before(store), Raw.default(download=False), {(r["lon"], r["lat"]): r for r in csv.DictReader(open(ROOT / "checks/data/peat_bases_split.csv"))}
+    f, deal = before(store), {(r["lon"], r["lat"]): r for r in csv.DictReader(open(ROOT / "checks/data/peat_bases_split.csv"))}
     dated = [(float(q["x"]), float(q["y"]), int(q["place"]), float(r["age_cal_bp"])) for r in csv.DictReader(open(bases)) if (q := deal.get((r["lon"], r["lat"]))) and q["part"] == "build"]
     m = np.load(ROOT / "checks/data/peat_map.npz")
     ok = np.argwhere((m["part"] == 1) & np.isfinite(f["pr"].sum(-1)) & np.isfinite(f["slope"]) & (f["land_fraction"] > 0.5))
@@ -142,5 +145,50 @@ def main(store: str, bases: str, run: str = "") -> None:
         print(f"  map: {share.mean():.0%} of ground bog, {mapped.mean():.0%} mapped; squares half bog {bog.mean():.0%}: {says(bog)} | rainiest {says(rainy)}; likeness of shares {np.corrcoef(share, mapped)[0, 1]:.2f}, of rain {np.corrcoef(np.clip(rain, 0, None), mapped)[0, 1]:.2f}")
 
 
+
+def probes(store: str, run: str) -> None:
+    """Peat at the build probes against the age the creep gives their spot, inside each square."""
+    f, held, d = before(store), np.load(run), np.load(OUT)
+    at = held["at"][held["cut"][0]: held["cut"][1]]
+    k = slice(held["cut"][0], held["cut"][1])
+    peat = held["peat"][:, 0, k].astype(float)
+    now = {v: f[v][at[:, 0], at[:, 1]].astype(float) for v in ("tas", "pr", "pet")}
+    x, y = at[:, 1] * 1000 + 500.0, (1229 - at[:, 0]) * 1000 + 500.0
+    past, lat = Past(now, x, y), Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)[1]
+    spare = np.stack([(c["pr"] - c["pet"]).sum(-1) for c in map(past.at, range(START, -1, -STEP))])
+    spare = np.where(peat[np.minimum(np.arange(len(spare)), len(peat) - 1)] >= BOG_M, spare, 0)
+    jobs = []
+    for i, (r, c) in enumerate(at):
+        near = np.ix_(np.clip(np.arange(r - 2, r + 3), 0, 1229), np.clip(np.arange(c - 2, c + 3), 0, 659))
+        jobs.append((r, c, {v: np.nan_to_num(f[v][near]).astype(int) for v in ("bedrock_class", "superficial_class")}, spare[:, i], lat[i]))
+    with ProcessPoolExecutor(3) as ex:
+        got = list(ex.map(one, jobs, chunksize=4))
+    on = (d["part"] == 1) & np.isfinite(d["depth"])
+    px, py, depth, w = d["x"][on], d["y"][on], d["depth"][on], weights(d, on)
+    g = ground(store, x, y)
+    for name, which in (("with fines", 0), ("slope alone", 1)):
+        rank, flat, one_each, grown, real, mass, bare = [], [], [], [], [], [], []
+        for i, (r, c) in enumerate(at):
+            mine = (px // 1000 == c) & (py // 1000 == 1229 - r)
+            row, col = ((1000 - py[mine] % 1000) // RES).astype(int) % 20, (px[mine] % 1000 // RES).astype(int)
+            age, steep, z = got[i][0][which][row, col], got[i][2][row, col], depth[mine]
+            begun = np.argmax(peat[:, i] >= BOG_M) if (peat[:, i] >= BOG_M).any() else 0
+            made = np.where(np.isfinite(age), peat[np.minimum(begun + np.nan_to_num(age // STEP).astype(int), len(peat) - 1), i], 0)
+            if g["elevation"][i] >= 10 and g["mapped"][i]:
+                grown.append(made), real.append(z), mass.append(w[mine])
+            if mine.sum() >= 8 and np.ptp(z) > 0:
+                a = np.nan_to_num(age)
+                if np.ptp(a) > 0:
+                    rank.append(spearmanr(a, z).statistic)
+                    flat.append(spearmanr(-steep, z).statistic)
+                    one_each.append(mine.sum())
+            bare.append((np.isnan(age).sum(), (np.isnan(age) & (z < 0.1)).sum(), (z < 0.1).sum(), len(z)))
+        bare = np.array(bare).sum(0)
+        print(f"{name}: {len(rank)} squares with 8 probes or more, {sum(one_each)} probes: rank likeness of depth inside a square, age {np.average(rank, weights=one_each):.2f} (quarters {np.percentile(rank, [25, 75]).round(2)}), flatness {np.average(flat, weights=one_each):.2f}")
+        q = np.concatenate(real)
+        print(f"  hills with peat mapped, {len(q)} probes: grown {middle(np.concatenate(grown), np.concatenate(mass)):.2f} m, quarters {np.percentile(np.concatenate(grown), [25, 75]).round(2)}; probed {middle(q, np.concatenate(mass)):.2f}, {np.percentile(q, [25, 75]).round(2)}")
+        print(f"  spots with no bog in the model: {bare[0]} of {bare[3]}; {bare[1] / max(bare[0], 1):.0%} of them have under 0.1 m, {bare[2] / bare[3]:.0%} of all")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    probes(*sys.argv[2:4]) if sys.argv[1] == "probes" else main(*sys.argv[1:4])
