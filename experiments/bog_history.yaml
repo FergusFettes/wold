@@ -1,0 +1,24 @@
+# Bogs through 11,700 years of changing climate, after bog_growth.yaml. Written before any dated base is read
+climate:
+  source: "Beyer, Krapp and Manica 2020 (Scientific Data 7, 236): HadCM3 snapshots every thousand years, half a degree wide, by month. Read from landsim's copy"
+  licence: "the paper is CC BY 4.0; the data page gives landsim no licence and refuses an automated reader. Unverified: nothing built on it ships until someone reads that page"
+  use: "each month's change against the model's own year 0, added to warmth and multiplied into rain, smoothed over 60 km. Straight lines between the thousand years, so centuries as such are not in it, nor the cold spell of 8,200 years ago"
+  evaporation: "wold's own, times the change in FAO-56 grass evaporation worked from the model's warmth, damp, cloud and wind. Today's sun is used: the stronger summer sun of the early years is left out, some 7 % in July, which makes the early summers too wet"
+  year 0: "the model is tied to 1901 to 1930, wold's averages to 1981 to 2010. The step between, by month and place, is taken from HadUK-Grid's own years. landsim took them as one"
+  swing: "drawn wet and dry months on top, as before"
+dates: "61 points in 38 places of 10 km in Britain, dealt 45/45/10 by place from where they lie: 31 points to build, 26 to test, 4 sealed. landsim has scored all of them and its findings are known here: its bogs begin 3,800 years too early at the middle, of which young dates and a core against a whole square explain about half"
+yardsticks: "the same number of the rainiest squares, for where bogs lie; one age for all the dates, their own middle, for when"
+expected, open ground:
+  how it goes: "the early years are 1 to 2 degrees colder and as wet, so less rots and less evaporates. Nothing keeps a wet hill from starting"
+  start: "half the bogs and more begin within 500 years. At the dated squares that are bogs the model leads the dates by 4,000 years at the middle, 3,000 to 6,000. FAIL"
+  share of dated squares that become bogs: "eight in ten"
+  depth: "within a tenth of today's-climate runs: 3 m where hill peat is mapped. FAIL"
+  Britain: "finds 75 to 80 %, right 38 to 42 %, a tie with rain"
+  rate: "0.27 m a thousand years at dated squares, from the date on, if the date is taken as the start"
+expected, trees till the square is a bog:
+  why landsim's failed: "at its dated squares rain was three times evaporation and more, so a fifth of it caught left the ground full. Its canopy also stood at zero wherever bog already was, so it could hardly act"
+  what is different here: "the wood stands from year one on ground that is not yet bog, and it drinks as well as catches. A square is full or not by its own slope and rock, so there is a margin for trees to tip"
+  start: "a tenth to a quarter of the bogs never begin; those that do begin 0 to 300 years later at the middle. The lead over the dates shrinks by under 500 years"
+  Britain: "right rises by 3 to 8 points, as the driest squares fall out, and then it beats rain by a little"
+  depth: "unchanged where a bog begins"
+  so: "I expect trees not to be the cause of the early start"
