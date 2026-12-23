@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells
+from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells, swing
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
@@ -436,3 +436,11 @@ def test_a_held_floodplain_is_wetter_there_and_closes_its_books():
     on = PLACES.area[:, h] > 0
     assert (out[1][0, on, h].mean(-1) < out[0][0, on, h].mean(-1)).all()
     assert np.abs(kept.residual()).max() < 1e-8 and not kept.silty[:, [i for i in range(len(PLACES.habitats)) if i != h]].any()
+
+
+def test_a_wider_swing_of_rain_keeps_every_months_mean():
+    rec = record()
+    wide = swing(rec)
+    np.testing.assert_allclose(wide.pr.mean(0), rec.pr.mean(0), rtol=1e-12)
+    assert (wide.pr >= 0).all() and 1.15 < wide.pr[:, 0, 3:9].mean(1).std() / rec.pr[:, 0, 3:9].mean(1).std() < 1.3
+    assert wide.tas is rec.tas and np.allclose(swing(rec, (1, 1)).pr, rec.pr)

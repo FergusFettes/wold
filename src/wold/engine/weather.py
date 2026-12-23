@@ -10,7 +10,7 @@ the mean.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -49,7 +49,16 @@ class Record:
                    x["tmax"] - _trend(x["tmax"]) if "tmax" in x else None)
 
 
+# What rain's departures are multiplied by, April to September and October to March, so that a square's rain swings as a gauge's does.
+RAIN_SWING = (1.27, 1.23)
 RUN_OF_YEARS = 5  # recorded years dealt together, so that cold years come in runs as they do (checks/c5_2_runs.py)
+
+
+def swing(record: Record, by: tuple[float, float] = RAIN_SWING) -> Record:
+    """The record with its rain's departures stretched, no month under zero, and each calendar month's mean kept."""
+    k = np.where((np.arange(12) >= 3) & (np.arange(12) < 9), *by)
+    pr = np.maximum(1 + (record.pr - 1) * k, 0.0)
+    return replace(record, pr=pr * record.pr.mean(0) / pr.mean(0))
 
 
 def draw(seed: int, n: int, years: int, block: int = RUN_OF_YEARS) -> np.ndarray:

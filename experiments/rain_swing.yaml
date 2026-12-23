@@ -1,0 +1,35 @@
+# Does wold's rain swing too little from year to year? Written before the grid is fetched
+seen: "against 15 gauges since 1950, wold's rain has 0.79 to 0.80 of their spread in summer halves and 0.84 to 0.85 in winters (old_years.yaml)"
+source: TerraClimate, which lays the monthly departures of a coarse station grid, half a degree wide, over a fine map of averages
+like with like: wold's source averaged over a Met Office district against that district's own open rain figures, 1950 to 2025
+split: by district at random. Build East Anglia, eastern and western Scotland, Midlands, Northern Ireland; test the other five
+care: the district's own shape is not at hand, so the source is averaged over a box inside it, every 25 km
+expected:
+  district means: "spread 0.95 to 1.00 of the district's, summer and winter. So the source is right for wide areas"
+  single places: "0.8 of a gauge, as seen. The missing swing is local, since the coarse grid cannot hold it"
+  size of it: "a square of 1 km swings nearly as a gauge does, so most of the fifth is a fault for wold, not fair smoothing"
+  if so: the cure is a finer source. A stretch alone would make whole districts swing too much
+result, build districts:  # rain_swing.py
+  district means: "spread 0.91 of the district's in summer halves, 0.94 in winters; follows 0.93 and 0.95. A little lower than expected"
+  single nodes: "swing as much as the whole district's mean does, 1.00. A gauge swings about a fifth more than that"
+  so: "of the missing fifth, about 0.07 is there over whole districts, and the rest is local swing that a grid half a degree wide cannot hold"
+stretch, before it is tried:
+  rule: "each month's rain departure times one number for April to September and one for October to March, no month below zero, then each calendar month's mean set back to 1"
+  set on: "the eight build stations, as the middle ratio of a gauge's spread to the source's"
+  tested on: "the seven test stations, and the five test districts for the wide part. The stations' present swing was seen before, so only what the stretch does to dry extremes is new there"
+  expected: "about 1.25 and 1.2. Test spread within 0.08 of 1 in both halves. The mean of the five driest summer halves comes within 0.03 of the gauge's; it is now about 0.07 too wet"
+  worse: "whole districts then swing 0.15 too much, since every square moves with its neighbours"
+  care: "a gauge that was moved or misread swings more than its square, so the stretch may be a little large"
+result, stretch:  # rain_stretch.py, rain_swing.py
+  numbers: "1.27 for April to September, 1.23 for October to March"
+  test stations: "spread 0.80 to 1.01 in summer halves, 0.87 to 1.06 in winter halves; both within 0.08, as asked"
+  driest five summer halves, test: "0.053 too wet before, 0.032 too dry after; 0.03 was asked, so it misses by a hair. Winter 0.035 too wet, then 0.024 too dry"
+  test districts: "the source over whole districts 0.91 and 0.98; northern Scotland's summers 0.83"
+  worse: "at stations where the swing was right already it is now up to a fifth too large"
+what it does to drought, before the run:  # rain_drought.py
+  expected: "the yearly drought index, middle of squares: dry country's mean falls by 0.01, its five worst years by 0.04; wet country under 0.01 in both"
+what it does to drought, result:  # 156 squares, no trees, 76 years in order
+  grass, mean index: "0.908 to 0.895 in dry country, 0.910 to 0.895 between, 0.965 to 0.952 in wet"
+  grass, five worst years: "0.737 to 0.691, 0.715 to 0.665, 0.812 to 0.758"
+  closed canopy, five worst years: "0.689 to 0.645, 0.654 to 0.601, 0.752 to 0.690"
+  so: "the worst years lose about 0.05 everywhere, wet country as much as dry, where under 0.01 was expected"
