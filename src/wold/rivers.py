@@ -329,7 +329,7 @@ def directions(z, courses) -> np.ndarray:
     if courses.dtype == bool:
         burnt[courses & land] -= habitat.P["river_carve_m"]
     else:
-        burnt[land & (z > 0)] += LIFT_M
+        burnt[land] += LIFT_M
         on = land & np.isfinite(courses)
         burnt[on] = courses[on]
     return dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]

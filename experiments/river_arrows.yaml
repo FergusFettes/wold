@@ -7,8 +7,9 @@ data: OS Open Rivers, Open Government Licence v3
 count before: >  # links over 300 m, not canals, both ends within 75 m of a channel. River length that runs against its arrow
   1.24 % where the mean flow is under 0.1 m3/s, 0.89 % to 1, 1.64 % to 10, 2.91 % over 10 (177 of 6,097 km). Witham, Dee, Idle, Trent, Humber lead
 rule: >
-  A mapped river pixel stands at a level that rises from the sea along the arrows, a millimetre a pixel, and all other ground 30 m higher than it is.
-  Where water parts, it takes the shortest way. Canals count ten times their length. A river that ends inland starts from the ground there
+  A mapped river stands at a level that rises from the sea along the arrows, a tenth of a millimetre a pixel, and all other land 30 m higher than it is.
+  Where water parts, it takes the shortest way. Canals count ten times their length. To run against an arrow counts as 1,000 km, so it happens only where
+  there is no other way out. A river that ends inland goes on to the nearest that reaches the sea, if within 500 m, or else starts from the ground there
 prediction, before any run:
   - against the arrow falls under 0.3 % of length in every class of flow, and under 0.5 % over 10 m3/s
   - the lower Trent carries 90 to 120 m3/s at Gainsborough and at Keadby
@@ -22,3 +23,12 @@ second cut: "0.28 % of all and 0.88 % over 10 m3/s: canals were not the fault. T
 why the Thames turned: >
   The tidal Thames stands at sea level on the terrain, so it counted as sea, and a stub of river by Richmond as its outlet. Upstream of it the levels no longer rose.
   Now only low ground 500 m wide is sea. On test boxes the Thames at Kingston, the Dee at Chester and the Witham at Boston drain what they should
+third cut: >  # one pass of the checks, test halves included
+  Against the arrow 0.22 % of all, 0.22 % over 10 m3/s; Trent at Keadby 89.8 m3/s; all 195 build gauges kept. 3.1 build 0.949, test 0.960; 3.2 1.26 and 1.21;
+  3.3 0.656 and 0.62; 3.4 0.424 and 0.45. But 3.13 fell to 0.949 from 0.959, under its mark
+what the third cut got wrong:
+  - drained fen at or under 0 m was not raised with the rest of the land, so water crossed fields there and not by the drains
+  - some of the map's arrows are wrong. Three links meet on the upper Trent, Goyt and Dane and all point in, which shut those rivers off from the sea
+  - to leave out canals that carry no river gained nothing, and is dropped
+  on two test boxes: "river over 10 km2 off the map, before, and now: Midlands 0.65 and 0.69 %; Fens and the Wash 7.6 and 8.6"
+fourth cut, expected: 3.13 at 0.955 or more; against the arrow under 0.4 %, as wrong arrows now count against it; the rest as in the third

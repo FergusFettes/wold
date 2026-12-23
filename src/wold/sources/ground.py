@@ -161,11 +161,13 @@ def _links(raw: Raw, bounds) -> tuple[np.ndarray, np.ndarray]:
 
 
 # How mapped rivers are levelled for routing (`river_levels`). None changes a height in the output.
-RISE_M_KM = 0.02  # 1 mm a pixel of 50 m, so that all of Britain's rivers lie within LIFT_M of the sea
+RISE_M_KM = 0.002  # a tenth of a millimetre a pixel of 50 m: a river that runs 100 km by ship canal still lies far under LIFT_M
 LIFT_M = 30.0  # what other land is raised by, as deep as mapped rivers were cut before
+AGAINST_M = 2.0  # to run against an arrow counts as a thousand kilometres
 CANAL_WEIGHT = 10.0  # a river leaves by a canal only if its own way is ten times longer
 SEA_WIDE_M = 500.0  # low ground is sea in blocks this wide,
 SEA_KM2 = 25.0  # joined over this much
+GAP_M = 500.0  # a river that ends inland goes on over a gap this wide to one that reaches the sea
 SEA_REACH_M = 3000.0  # a river that ends this near the sea reaches it
 
 
@@ -220,38 +222,24 @@ def cut_off(raw: Raw, grid: Grid, seen) -> tuple[np.ndarray, str]:
 
 
 def climb(a: np.ndarray, b: np.ndarray, rise: np.ndarray, start: dict[int, float]) -> np.ndarray:
-    """The level of each node: that of the end it leads to by the least rise, plus the rise. Links run from `a` to `b`; `start` gives
-    the level of each end. inf where a node leads to no end."""
+    """The level of each node: that of the end it leads to by the least rise, plus the rise. Links run from `a` to `b`, and against that
+    for AGAINST_M more; `start` gives the level of each end. inf where a node is joined to no end."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import dijkstra
 
     n = int(max(a.max(), b.max())) + 1
-    order = np.argsort(rise, kind="stable")[::-1]  # of links that join the same two nodes the last, the least, is kept
-    link = dict(zip(zip(b[order].tolist(), a[order].tolist(), strict=True), rise[order].tolist(), strict=True))
-    link |= {(n, k): v for k, v in start.items()}
-    to, frm = np.array(list(link)).T
     low = min(start.values(), default=0.0) - 1.0  # a weight of nought would be no link
-    w = np.array(list(link.values())) - np.where(to == n, low, 0.0)
-    return dijkstra(coo_matrix((w, (to, frm)), shape=(n + 1, n + 1)).tocsr(), indices=n)[:n] + low
-
-
-def carries(a: np.ndarray, b: np.ndarray, rise: np.ndarray, level: np.ndarray, river: np.ndarray) -> np.ndarray:
-    """Links that are rivers, or that a river leaves by on its least rise to its end."""
-    way = np.isfinite(level[a]) & (np.abs(level[b] + rise - level[a]) < 1e-9)
-    first = np.full(len(level), -1)
-    first[a[way]] = np.flatnonzero(way)
-    out, todo = river.copy(), list(np.unique(b[river]))
-    while todo:
-        k = first[todo.pop()]
-        if k >= 0 and not out[k]:
-            out[k] = True
-            todo.append(b[k])
-    return out
+    to = np.concatenate([b, a, np.full(len(start), n)])
+    frm = np.concatenate([a, b, np.fromiter(start, int, len(start))])
+    w = np.concatenate([rise, rise + AGAINST_M, np.fromiter(start.values(), float, len(start)) - low])
+    least = np.lexsort((w, frm, to))  # of links that join the same two nodes, the least
+    least = least[np.r_[True, (np.diff(to[least]) != 0) | (np.diff(frm[least]) != 0)]]
+    return dijkstra(coo_matrix((w[least], (to[least], frm[least])), shape=(n + 1, n + 1)).tocsr(), indices=n)[:n] + low
 
 
 def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
-    """Levels to route mapped rivers by, m, nan off them: they rise from the sea along the map's arrows, by RISE_M_KM. `z` is the terrain.
-    Canals count only where a river leaves by one. A river that ends inland starts at the ground there, lifted as the rest of the land is (`rivers.directions`)."""
+    """Levels to route mapped rivers by, m, 0 on the open sea and nan elsewhere: they rise from the sea along the map's arrows, by RISE_M_KM. `z` is the terrain.
+    An arrow is crossed only where water has no other way out: some point wrong. A river that ends inland starts at the ground there, lifted as the rest of the land is (`rivers.directions`)."""
     from scipy.ndimage import binary_dilation, label
     from scipy.spatial import cKDTree
 
@@ -263,8 +251,7 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
     line = tree.geometries
     first, last = (shapely.get_coordinates(shapely.get_point(line, k)) for k in (0, -1))
     first, last = np.where(back[:, None], last, first), np.where(back[:, None], first, last)
-    canal = (form["form"] == "canal").to_numpy()
-    rise = RISE_M_KM * np.maximum(km, 1e-3) * np.where(canal, CANAL_WEIGHT, 1.0)
+    rise = RISE_M_KM * np.maximum(km, 1e-3) * np.where(form["form"] == "canal", CANAL_WEIGHT, 1.0)
 
     ny, nx = grid.shape
     at = lambda p: (np.floor((grid.ymax - p[:, 1]) / grid.res).astype(int), np.floor((p[:, 0] - grid.xmin) / grid.res).astype(int))  # noqa: E731
@@ -294,23 +281,37 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
             ground = z[r[j], c[j]]
             start[int(b[e])] = LIFT_M + (float(ground) if np.isfinite(ground) else 0.0)
     level = climb(a, b, rise, start)
+    # A drain that stops at a pump, or a gap in the map: on to the nearest river that does reach the sea.
+    wet, dry, gaps = np.flatnonzero(level[b] < LIFT_M / 2), ends[inside & (level[b[ends]] >= LIFT_M / 2)], []
+    if len(wet) and len(dry):
+        tip = shapely.points(last[dry])
+        (j, k), far = shapely.STRtree(line[wet]).query_nearest(tip, max_distance=GAP_M, return_distance=True, all_matches=False)
+        dry, to = dry[j], wet[k]
+        start |= dict(zip(b[dry].tolist(), (level[a[to]] + RISE_M_KM * far / 1000).tolist(), strict=True))
+        gaps = shapely.shortest_line(tip[j], line[to])
+        level = climb(a, b, rise, start)
 
     out = np.full(ny * nx, np.inf, "float32")
     here = np.sort(tree.query(box(*grid.bounds)))
-    here = here[carries(a, b, rise, level, ~canal)[here]]
     steps = np.maximum(np.ceil(shapely.length(line[here]) / (grid.res / 10)).astype(int), 1)
     for part in np.array_split(np.arange(len(here)), max(len(here) // 20_000, 1)):
         i = np.repeat(here[part], steps[part] + 1)
         k = np.concatenate([np.arange(n + 1) for n in steps[part]]) / np.repeat(steps[part], steps[part] + 1)
         p = shapely.get_coordinates(shapely.line_interpolate_point(line[i], k, normalized=True))
         done = np.where(back[i], 1 - k, k)
-        v = level[b[i]] + rise[i] * (1 - done)
+        v = np.minimum(level[b[i]] + rise[i] * (1 - done), level[a[i]] + (rise[i] + AGAINST_M) * done)
         r, c = at(p)
         ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx) & np.isfinite(v)
         np.minimum.at(out, r[ok] * nx + c[ok], v[ok].astype("float32"))
     out = out.reshape(ny, nx)
+    for g, v in zip(gaps, level[b[dry]] if len(gaps) else [], strict=True):
+        r, c = at(shapely.get_coordinates(shapely.line_interpolate_point(g, np.linspace(0, 1, max(int(g.length // 10), 1) + 1), normalized=True)))
+        ok = (r >= 0) & (r < ny) & (c >= 0) & (c < nx)
+        out[r[ok], c[ok]] = np.minimum(out[r[ok], c[ok]], v)
     if joins:
         out = np.where(_rasterize([(g, 1) for g in joins], grid, all_touched=True) > 0, np.minimum(out, 0), out)
+    wide = binary_dilation(sea).repeat(f, 0).repeat(f, 1)[:ny, :nx]
+    out[wide & ~(z > 0)] = 0  # and the low ground next to it
     return np.where(np.isfinite(out), out, np.nan).astype("float32")
 
 
