@@ -30,3 +30,9 @@ a fourth rule, before it is scored:  # wold had it already, in engine.storage, a
 result, british, build:  # 71 layers
   score: "middle miss 60 mm, mean 72, leans -7. It does not beat flat"
   prediction: "wrong on the lean, which was to be high. So flat stands against three tables"
+the fifth and last, before it is scored:
+  european: "Toth et al. 2015, field capacity and wilting point from sand, clay and carbon, by the authors' own coefficients (euptf, PTF09 and PTF12). Wet limit 33 kPa, as the values here"
+  own and class: "with the layer's own figures; and at the middle of each texture class with 1.5 % carbon, the only form a map can feed"
+  overlap: "it was made on EU-HYDI, collected by 29 institutes, German and Dutch among them. Whether these WoSIS profiles are in it cannot be told, so the comparison may flatter it"
+  expected: "own 38 mm, class 42. Close either way"
+  then: "if neither beats 40 it is closed and the test half stays shut"
