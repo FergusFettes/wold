@@ -5,11 +5,9 @@ uv run python experiments/dry_summers.py STORE     about a minute"""
 import csv
 import importlib.util
 import sys
-import warnings
 
 import numpy as np
 import wicken
-from pyproj import Transformer
 from wet_ground import ROOT
 
 from wold.engine import Record
@@ -46,10 +44,36 @@ def fens(store):
 
 def main(store: str) -> None:
     fens(store)
-    d = {k: v for k, v in np.load(ROOT / "checks/data/wells.npz").items()}
-    meta = {r["id"]: r for r in csv.DictReader(open(ROOT / "checks/data/wells.csv"))}
-    place = {r["id"]: r for r in csv.DictReader(open(ROOT / "checks/data/wells_place.csv"))}
-    print(list(d), list(next(iter(meta.values()))), list(next(iter(place.values()))))
+    at, place = ({r["id"]: r for r in csv.DictReader(open(ROOT / f"checks/data/{f}"))} for f in ("wells.csv", "wells_place.csv"))
+    d = dict(np.load(ROOT / "checks/data/wells.npz"))
+    h = list(d["habitats"]).index("floodplain")
+    over, away = (np.array([float(place[i][k] or "nan") if i in place else np.nan for i in d["id"]]) for k in ("over_stream_m", "stream_away_m"))
+    on = np.array([at[i]["part"] == "build" for i in d["id"]]) & (d["area"][:, h] > 0) & (over < 3) & (away < 250)
+    d = {k: d[k] if k in ("habitats", "years") or k.startswith("year_") else d[k][on] for k in d}
+    level = d["level"].astype(float)
+    whole = np.isfinite(level[..., SUMMER]).sum(-1) >= 3
+    full = np.where((~np.isnan(level)).sum(-1, keepdims=True) >= 8, level, np.nan)
+    good = ~c24.pumped(full) & ~np.isnan(full).all((1, 2)) & (whole.sum(1) >= 15)
+    raw = Raw.default(download=False)
+    met = np.stack([departures(haduk_rain(raw, float(at[i]["x"]), float(at[i]["y"]), int(d["years"][0]), int(d["years"][-1]))["pr"]) for i in d["id"]], 1)
+    own = {k: d[k][:, d["weather"]] for k in d if k.startswith("year_")} | {"weather": np.arange(on.sum())}
+    level = np.where(np.isfinite(level), level, np.nan)
+    print(f"  {good.sum()} wells on floodplains with 15 summers or more")
+    ours = {}
+    for name, pr in (("TerraClimate", own["year_pr"]), ("Met Office", met.astype("float32"))):
+        for rock in (False, True):
+            m = c24.modelled(d | own | {"year_pr": pr}, rock_table=rock)
+            ours[name + (", by rock" if rock else "")] = np.where(np.isnan(level), np.nan, m)
+    def yearly(v):
+        s = np.where(whole, np.nanmean(v[..., SUMMER], -1), np.nan)[good]
+        return s - np.nanmedian(s, 1, keepdims=True)
+    seen = yearly(level)
+    dry = lambda s: np.array([np.sort(v[np.isfinite(v)])[: max(int(np.isfinite(v).sum() * 0.17), 1)].mean() for v in s])  # noqa: E731
+    print(f"  measured: a summer's spread {np.median(np.nanstd(seen, 1)):.2f} m, driest sixth {np.median(dry(seen)):.2f} m under the middle")
+    for name, m in ours.items():
+        y = yearly(m)
+        like = [np.corrcoef(a[k], b[k])[0, 1] for a, b in zip(seen, y, strict=True) if (k := np.isfinite(a) & np.isfinite(b)).sum() > 10]
+        print(f"  {name:22s} spread {np.median(np.nanstd(y, 1)):.2f} m, over the well's {np.median(np.nanstd(y, 1) / np.nanstd(seen, 1)):.2f}; driest sixth {np.median(dry(y)):.2f} m; follows {np.median(like):.2f}")
 
 
 if __name__ == "__main__":
