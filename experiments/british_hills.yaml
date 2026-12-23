@@ -16,6 +16,6 @@ result, build stations:  # british_hills.py; 32 stations with a whole winter, 22
   by hill: "gust over the neighbours', then shape and code: Sennybridge 0.91, 1.01, 1.16; High Bradfield 1.38, 1.17, 1.34; Glen Ogle 1.45, 1.15, 1.60; Lowther Hill 1.56, 1.35, 1.73"
   Lowther Hill: "the rule is 14 % too calm there; the opposite was foretold"
   low stations: "0.071 against each other"
-  care: "8 of the 12 build hills lack four whole winters shared with a lowland neighbour. Two of the four have one or two neighbours. Masts' heights are not known. Four hills choose no rule: the default stays, which passed on 14 German hills"
+  care: "of the 12 build hills 7 report no gust and Carterhouse has 438 hours; the daily files hold none. Two of the four have one or two neighbours. Masts' heights are not known. Four hills choose no rule: the default stays, which passed on 14 German hills"
   left out: "Coltishall and Gorleston, east of the wind map's last corner"
   test half: "not opened"
