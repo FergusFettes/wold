@@ -36,3 +36,7 @@ the fifth and last, before it is scored:
   overlap: "it was made on EU-HYDI, collected by 29 institutes, German and Dutch among them. Whether these WoSIS profiles are in it cannot be told, so the comparison may flatter it"
   expected: "own 38 mm, class 42. Close either way"
   then: "if neither beats 40 it is closed and the test half stays shut"
+result, european, build:
+  score: "own 49 mm, its class 52, against 40 for flat; means 70 and 75 against 70"
+  prediction: "both worse than foretold"
+  so: "closed. 150 mm a metre stays for every texture, against five rules from four sources. The test half was never opened"

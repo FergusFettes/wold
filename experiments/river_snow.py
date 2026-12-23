@@ -13,7 +13,7 @@ Right: the cold basins gain, the mild ones do not move, the Findhorn comes above
 the coldest tenth was 1.4 times out, not two. The Findhorn is still short of 2.73, so slow melt is a part of its trouble and not the whole.
 
 wold then changed the engine: Engine(melt="degree_days") at a measured rate, counting thaws that a month's mean hides, brings the Findhorn to 2.39. This script sets
-the old rule's number and runs only on commits before that change (rivers-2 at f9b6d65)."""
+the old rule's number; it cannot be run on the present code."""
 
 import csv
 import os
