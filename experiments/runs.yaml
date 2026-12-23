@@ -1,0 +1,13 @@
+# Card 5.2: do dry years and cold years follow each other as often in wold as in England? Written before either record was read
+data: Central England Temperature, monthly from 1659 (Manley 1974; Parker et al. 1992), and England and Wales rainfall, monthly from 1766 (Wigley and Jones 1987; Alexander and Jones 2001). Met Office Hadley Centre, Open Government Licence v3
+split: 1766 to 2025 in four spans of 65 years. Build 1831 to 1895 and 1961 to 2025; test 1766 to 1830 and 1896 to 1960. Too few to seal any
+slow change taken out: each year less (warmth) or over (rain) the mean of the 31 years round it, so that only runs of a few years are left
+measured, for rain and warmth of April to September and of the whole year:
+  clump: variance of five-year means times five, over the variance of single years. 1 where years are independent
+  runs: how often three years in a row are all in the driest (or coldest) third. 1 in 27 where years are independent
+wold: 76 years dealt in random order, every one before any comes again. The same measures on 400 deals
+pass: the record's clump and runs lie within the middle nine tenths of wold's own spread over 65 years
+expected:
+  - rain: clump 0.9 to 1.2 and runs as in wold. English summers are close to independent
+  - warmth: clump 1.2 to 1.6, outside wold's spread for the whole year
+  - so the first step matters more for cold runs than for droughts, and the tail beyond the record matters more than either
