@@ -39,3 +39,20 @@ result, cause 2, test, looked at once:  # middle of six tubes a site
   worse: held is too wet at both, by 0.3 m in summer and 0.4 to 0.5 in winter. Over all five floodplains, winter is right only at Robberby
   care: wold's figures are the middle of floodplain squares near by, not the sites' own, except at Boxford
   spent: all three test sites
+why held winters are too wet:  # arithmetic only, no run and no change to the rule
+  idea: "the engine's K for silt loam, 0.16 m a day, is from texture; grassland in the field has cracks and root holes, so it might drain faster"
+  field value: "grazed grassland at Eddleston, 37.6 mm an hour or 0.9 m a day at 4 to 15 cm, about four times less at 15 to 25 cm (Archer et al., nora.nerc.ac.uk/id/eprint/19834, middle values read against a storm line in the text)"
+  so: "under the top hand's breadth, field and texture agree, 0.2 m a day"
+  winter rain to carry: "2 mm a day over 50 m to the river needs 11 m of head at 0.16 m a day, and 2 m at 0.9. The silt is 1.5 m deep. One metre of head needs 1.7 m a day at 50 m, 15 m a day at 150 m"
+  so sideways flow through silt cannot give the winters measured: "water at Tarland, Invercauld and Carlisle must leave some other way: down into gravel, by drains, or by creeks. Nothing measured here says which"
+  not done: "a higher K, which would be tuning, or a leak downward, which no site is left to test"
+  fresh sites, levels unread: "Hunworth Meadow, Norfolk (Clilverd et al. 2013, doi 10.1080/02626667.2013.774089) and Yarnton Mead, Oxford (core.ac.uk/download/51917.pdf). Both pages refuse automated reading"
+  matters for: "winter only. weald's wet limit reads April to September, where the held rule misses by 0.3 m at the two test sites"
+held water with weald's trees:  # weald's run on four squares, then experiments/held_cover.py
+  found: "at the surface all year, 0.00 to 0.02 m, on clay, fen, chalk and sand. The tubes have 0.2 to 1.1 m"
+  not the engine alone: "under grass or closed forest the same squares lie at 0.5 to 2.1 m in summer"
+  cause: "between crowns the coupled runs have bare ground, which asks 0.4 of a forest's water, a prior. Wet ground thins the trees, thin trees drink less, the ground gets wetter. With no trees it lies at 0.00 to 0.02 m, as weald found; at 0.7 cover 0.3 to 0.6"
+  with grass between crowns, a level the engine has: "0.5 to 1.2 m whatever the trees do. Potential evaporation is defined for short grass, and wet ground without trees is not bare"
+  second cause: "half the floodplain's width as the way out gives 16 to 95 years to drain on these wide plains, so nothing leaves sideways. Real plains have creeks and old channels"
+  third: "days under flood add no water to the soil"
+  sand: "Dirtness is mapped as river silt on its surface, so sand is not what the water stands in"

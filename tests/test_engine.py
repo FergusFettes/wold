@@ -10,7 +10,7 @@ from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spel
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
-from wold.engine.site import _peaty, hill_peat, named, nitrogen
+from wold.engine.site import _peaty, hill_peat, named, nitrogen, peat_depth
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -444,3 +444,7 @@ def test_a_wider_swing_of_rain_keeps_every_months_mean():
     np.testing.assert_allclose(wide.pr.mean(0), rec.pr.mean(0), rtol=1e-12)
     assert (wide.pr >= 0).all() and 1.15 < wide.pr[:, 0, 3:9].mean(1).std() / rec.pr[:, 0, 3:9].mean(1).std() < 1.3
     assert wide.tas is rec.tas and np.allclose(swing(rec, (1, 1)).pr, rec.pr)
+
+
+def test_peat_is_deepest_by_the_sea_and_thin_off_the_mapped_bogs():
+    np.testing.assert_array_equal(peat_depth([2.0, 400.0, 400.0], [False, True, False]), [1.6, 0.65, 0.2])

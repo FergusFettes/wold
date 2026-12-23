@@ -33,17 +33,17 @@ from wold.store import load_manifest
 NUMBERS = (1, 3, 20)
 
 
-def pixels(raw, root, name, x, y):
-    """Height and area by habitat of the 50 m pixels in the cell at (x, y), cut as its store was."""
+def pixels(raw, root, name, x, y, bounds=None, heights=None):
+    """Height and area by habitat of the 50 m pixels in the cell at (x, y), cut as its store was, or in a smaller box of it."""
     m = load_manifest(root / name, "open")
-    g = Grid(m["crs"], m["res"], *m["bounds"])
+    g = Grid(m["crs"], m["res"], *(bounds or m["bounds"]))
     _, plan = plan_sources(g, m["region"], None)
     raw.reach = g
     clim, _ = climate_fields(raw, g, plan)
     fine, f, halo = _pixel_grid(g, "os_terrain50")
     runoff = np.pad(habitat.runoff(clim["pr"], clim["pet"]), halo, mode="edge")
     context = Grid(g.crs, 1000, *CONTEXT[name]) if name in CONTEXT else None
-    px, _, _ = _pixels(raw, fine, f, halo, plan, "os_terrain50", context, runoff, m["water"], m["floodplain"], m["heights"])
+    px, _, _ = _pixels(raw, fine, f, halo, plan, "os_terrain50", context, runoff, m["water"], m["floodplain"], heights or m["heights"])
     r, c = int((g.ymax - y) // g.res) * f, int((x - g.xmin) // g.res) * f
     s = slice(r, r + f), slice(c, c + f)
     rest = (1 - px.water - px.bank)[s].ravel()

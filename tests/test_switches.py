@@ -136,3 +136,10 @@ def test_flood_days_follow_the_winters_and_keep_their_mean():
     average = [c[0] == "off" for c, *_ in runs]
     assert (days[:, :, average] == 2).all() and days[:, :, ~np.array(average)].std() > 0.2
     assert g.floods.mean(0) == pytest.approx(1)
+
+
+def test_flood_years_do_not_depend_on_what_each_run_takes_from_the_stream():
+    p, rec = PLACES, record()
+    w = Weather(TAS, PR, PET, rec, np.zeros((1, 1), int), np.zeros(1, int), ["simple"])
+    by_run = np.full((8, len(p.names)), 0.5)
+    np.testing.assert_array_equal(switches.floods(replace(p, near=by_run), w), switches.floods(p, w))
