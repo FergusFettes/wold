@@ -1,0 +1,14 @@
+question: Does water that comes up at the foot of permeable slopes lie where fen is mapped off peat
+rule: >  # seepage.py, 50 m, along the terrain's own flow paths. No number is new
+  Rain that passes the soil on permeable ground goes under it, as ground water; on tight ground it runs off. Permeable is the rock or cover to which wold gives 20 m2 a day or more.
+  A pixel can carry its transmissivity times its slope times its width. What it cannot carry comes up there.
+  What comes up wets that pixel and then those below it on the way to a stream, each taking the summer's shortfall of rain, until it is used up or reaches the stream
+inputs: transmissivity and rock classes of sources.ground (priors, from landsim), terrain 50 m, rain and potential evaporation of the store. Recharge is the year's rain less potential evaporation, at an even pace
+scored: as wet_ground.yaml, on the 670 build squares, by 1 km square. Caught is the share of mapped fen's area off peat that fits in the square's wet land
+mark, written before the run: >
+  half of fen off peat caught, and more than the lowest ground of the same area catches. This is the mark of wet_ground.yaml.
+  Short of it the rule stays off, unless with wold's wet ground of today it beats the lowest ground of the joint area by 5 points: then it goes to weald's bench as an option
+expected:
+  - seepage wets 4 to 8 % of the land and catches 25 to 35 % of fen off peat; the lowest ground of the same area catches 20 to 30 %
+  - upland flushes least, as hard rock is tight in the map; lowland fen most
+  - half is not reached, so it fails the mark but beats the lowest ground
