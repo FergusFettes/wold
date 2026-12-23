@@ -1,0 +1,11 @@
+# Are rivers flashier where the pits say the subsoil is tight? Written before any daily flow was fetched
+data: "National River Flow Archive, mean flow of each day, the 195 build gauges only, 2000 to 2024. Kept out of git, not passed on, deleted by 2027-01-22"
+asks: "of the map of tight ground (perched.py), not of wold's flows: wold steps by the month and has no flashiness to score"
+measures:
+  flashiness: "the sum of changes from day to day over the sum of flow (Baker et al. 2004, from memory)"
+  slow share: "flow under a line through the turning points of five-day lows, over all flow: the base flow index (Institute of Hydrology 1980, from memory)"
+rivals: "what is known already: the share of chalk and limestone, yearly rain, the basin's area and its mean slope. Tight share must add to a straight-line fit on these, on basins left out, a sixth at a time"
+bars: "likeness of what the rivals leave over with tight share at least 0.25 in the right sense, flashier and with less slow flow; and the error on basins left out smaller for both measures"
+expected:
+  alone: "tight share with slow share -0.4 to -0.5, mostly chalk"
+  over the rivals: "-0.2 to -0.35 for slow share, 0.1 to 0.25 for flashiness. Passes on slow share, fails on flashiness"
