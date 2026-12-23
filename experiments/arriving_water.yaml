@@ -1,0 +1,17 @@
+question: Which water reaches a floodplain's soil in summer, and how much of the 190 mm by which grass wants more than it rains
+sized, nothing built: >  # arriving_water.py, each an upper bound
+  floods that soak in: days over the bank in April to September, each filling all the room the soil and silt have, over the whole plain
+  seepage from uphill: all the ground water that leaves the square's higher land in April to September, spread over its floodplain
+  the river: what its banks can feed to the plain at a steady pace, through silt alone and through gravel under it, with the water drawn down 1 m; and what can rise from a table at river level to the roots
+  what the engine has now: how the 190 mm is met, from soil, from water held in the silt, and from the table
+places: the five wide plains of grass_water.py, and 150 squares with floodplain on a tenth of the land or more, drawn at random, in the mean year
+expected, before the run:
+  floods: under 25 mm a summer everywhere. 2.2 days a year, one in nine of them in summer
+  seepage: nothing to speak of on the five wide plains, where little land is higher; 50 to 300 mm on the middle square, so this is the largest water for most valleys
+  river through silt: under 15 mm, a strip some 20 m wide
+  river through gravel: enough for the whole demand on plains up to a km or two wide
+  rise: over 1 mm a day if the river lies under 1.5 m below the ground on silt, next to nothing at 3 m
+  now: soil gives over half of the 190, the table under a fifth
+measured elsewhere: >  # Gardner 1991-92, Institute of Hydrology, https://nora.nerc.ac.uk/id/eprint/15356/1/N015356CR.pdf, summary and sections 5.1.4
+  ground water met 36 % of evaporation in spring 1991 at Yarnton Mead, alluvium on gravel, and under 4 % at Howbery, where water lies deeper
+care: that report also gives Yarnton's water depths for the springs of 1990 and 1991, which were read by mistake. Yarnton's levels in those springs can no longer serve as a blind test; the later ones are unread
