@@ -1,0 +1,10 @@
+# Is the water under wold's floodplains as shallow as measured? Written before any level is compared. Build wells only (wells.yaml)
+why: with 2.2 flood days, as gauged, weald's floodplain woods turn to beech, so the water table must keep the ground wet
+wells: in a square with a floodplain, under 3 m over the nearest stream and within 250 m of it, and not likely pumped. About 70. Stricter, under 1.5 m, beside it
+compared: depth of the table, summer (June to September) and winter (December to March). wold's is that of the floodplain habitat of the square, under grass, in the same months
+care: boreholes are drilled for supply and often into the rock below, so a head may not be the water a root meets. Dug or shallow tubes in alluvium are few
+expected:
+  measured: summer 1.6 m, winter 1.0 m in the middle
+  wold: summer 1.5 m, winter 1.0 m. As it drains to the stream, it lies near the floodplain's own height over that stream, 1.9 m in the middle
+  so: about right in depth, and too deep to keep beech out all the same. What wold lacks is water standing in the topsoil, not a higher table
+result:
