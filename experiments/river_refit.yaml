@@ -14,3 +14,13 @@ expected:
   each month: "0.15 to 0.17. Autumn 0.1 to 0.3 late. Both pass"
   chalk: "still the worst, 1.7 to 2.2; seven or so basins"
 if it passes: "one look at the test gauges with the old rule beside it, then rule and evaporation change together"
+mistake in the bars, found on the first run: "1.23, 0.189 and 0.38 were not the rule in use. They were a fresh fit of it, on recorded years and the old evaporation. The river map runs one average year, and its waits were fitted to that. There the rule in use is 1.246 out, 0.221 by month and 0.43 months late. sun_wind_evaporation.yaml put recorded years through waits fitted to an average one, so its winter over summer, 1.28 to 1.33 on wet hills, is not a fair figure for either"
+first run, recorded years, basins left out: "months and seasons 1.235 out, 0.122 by month, autumn 0.14 early; over 1,500 mm 1.19; chalk 1.71 where the old rule, wrongly fed, gave 1.37"
+second run: "both kinds of weather beside the rule in use on its own terms. Written after the first run was seen, so it is a comparison and no longer a forecast"
+result, build, basins left out:  # river_refit.py and river_months.py; the old rule fitted afresh without each basin, average year and old evaporation, against months and seasons together on recorded years and the new evaporation
+  winter over summer: "1.260 to 1.235 over all. Over 1,500 mm 1.152 to 1.193: WORSE, FAIL of the orchestrator's condition. Chalk 1.77 to 1.71, limestone 1.16 to 1.16, sand and sandstone 1.23 to 1.22, the rest 1.27 to 1.24"
+  each month: "0.224 to 0.122 of the mean flow out; over 1,500 mm 0.196 to 0.104"
+  autumn: "0.39 months late to 0.14 early; over 1,500 mm 0.45 late to 0.03 early"
+  fit to all: "chalk 1.0, limestone 0.56, sand and sandstone 0.54, the rest 0.41; 127 days"
+  average year with the new evaporation: "1.293, 0.146 and 0.23 early: worse on seasons than the rule in use. The gain needs recorded years, so the map would have to run them"
+not done: "no look at the test gauges, and no change to the rule. A wet hill's months are much nearer, its winter over summer a little further: 0.86 of the gauge's swing where it was 0.89"
