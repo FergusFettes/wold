@@ -7,3 +7,9 @@ expected:
   winter: "0.44 to 0.36 in the wells' year; the usual year 0.54 to 0.48. Nearer, and still a fail"
   lowest month: "August for September. Right for the first time"
 how it is read: "if summer goes wrong by more than winter comes right, the new form is not wrong of itself, as it holds at 50 stations; then something in the fen rule was leaning on the old one, the supply of 10 mm a month first"
+result:  # fen_evaporation.py; old form to new, open grass
+  wells' year: "summer 0.55 to 0.57 m, the wells 0.48: within 0.15 either way. Winter 0.44 to 0.43, the wells 0.11. Lowest 0.77 in September both times, theirs 0.66 in August; no rise in September either way"
+  usual year: "summer 0.51 to 0.57, Godwin 0.33. Winter 0.54 to 0.52, Godwin 0.12. Lowest 0.84 to 0.92, Godwin 0.40"
+  under half tree cover: "summer 0.55 to 0.70 in the wells' year, 0.51 to 0.61 in the usual one. No level under trees has been read to judge it by"
+  against the forecast: "summer drier, as foretold, by 0.02 to 0.06. Winter hardly nearer and the lowest month not mended: FAIL"
+so: "the new form does not make the fen wrong; it adds 0.02 to 0.06 m to a fen that was too dry already, by 0.1 to 0.2 in summer and 0.3 to 0.4 in winter. The fault is that the rule refills too late, or is fed too little. Its supply, 10 mm a month, is one secondhand figure for another fen, run from 0 to 40"
