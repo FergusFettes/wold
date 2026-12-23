@@ -1,0 +1,11 @@
+# The hill rule for gusts on British hills, by MIDAS wind stations. Written before any British station's gust is read
+data: "MIDAS Open 202607, hourly wind with each hour's strongest gust, 1949 to 2025. Open Government Licence v3. Build stations of midas_split.csv only; Cairn Gorm and the other sealed ones stay shut"
+measure: "as for Germany (hill_pairs.yaml): for each winter, October to March, with nine hours in ten reported, the log of the hill's strongest gust over a lowland neighbour's; middle over at least 4 shared winters, mean over up to 5 neighbours within 150 km. Lowland is under 200 m and a lift that adds less than 5 %. Hill is 250 m or more"
+rule: "wold's default, untouched: the hill's lift from OS Terrain 50 on 250 m squares, with the map's wind at both places. Beside it the code's 0.1 % a metre, and no rule"
+place: "stations are given to about 100 m. Of the nine squares round a station the one nearest its height is taken"
+not known: "masts' heights and what stands about them. The Met Office's rule is 10 m over open ground, which hills often break"
+expected:
+  error: "0.14, over the mark of 0.12, for want of masts; Germany gave 0.109"
+  mean: "within 0.05"
+  the code: "0.25, and 15 to 25 % too strong"
+  Lowther Hill: "754 m with radar domes beside the mast: 10 to 20 % calmer than the rule"
