@@ -215,7 +215,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
 def floods(places, weather) -> np.ndarray:
     """Each recorded year's flood days over their mean, (years, places): from what the engine's ground sends the river in October to
     March, under grass, the recorded years run in order."""
-    e, r = Engine(replace(places, near=None), ["detailed"], ["simple"], ["off"], cover="grass"), weather.record
+    e, r = Engine(replace(places, near=None), ["detailed"], ["simple"], ["off"], cover="grass", bog=False), weather.record  # as under trees, where bog has no floor
     plain = Weather(weather.tas, weather.pr, weather.pet, r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])
     out = np.zeros((len(r.years), len(places.names)))
     for y in range(-1, len(r.years)):  # the first year twice, to settle

@@ -143,3 +143,9 @@ def test_flood_years_do_not_depend_on_what_each_run_takes_from_the_stream():
     w = Weather(TAS, PR, PET, rec, np.zeros((1, 1), int), np.zeros(1, int), ["simple"])
     by_run = np.full((8, len(p.names)), 0.5)
     np.testing.assert_array_equal(switches.floods(replace(p, near=by_run), w), switches.floods(p, w))
+
+
+def test_flood_years_on_a_bog_are_those_of_its_ground_under_trees():
+    w = Weather(TAS, PR, PET, record(), np.zeros((1, 1), int), np.zeros(1, int), ["simple"])
+    bog = replace(PLACES, bog=np.array([False, True, False]))
+    np.testing.assert_array_equal(switches.floods(bog, w), switches.floods(PLACES, w))
