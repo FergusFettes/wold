@@ -1,0 +1,9 @@
+# The ground of the Fens before their peat and silt, off a printed map
+source: "Payne and others 2025, Antiquity, figure 4 (10.15184/aqy.2025.10236): hexagons drawn from over 2,700 borehole logs. Creative Commons Attribution 4.0. What is made from it may ship, with their names"
+ground today: "wold's store. Its lidar and OS heights are open"
+how: "the class of each hexagon by its colour. The picture is placed on the National Grid, scale and corner, where old ground and fill together best give today's ground. Then the old ground is what both panels allow"
+result:  # fen_floor.py; 6,280 squares of 1 km, 4,107 under 5 m today
+  placing: "65.4 m a pixel; five starts end within 400 m of each other. Moved by 5 km any way, the squares under 5 m that agree fall from 24 to 18 to 21 %, so the low ground itself places it weakly; all squares fall from 32 to 16 to 19 %"
+  agreement: "under 5 m, old ground and fill make today's ground within 1 m in 47 % of squares and 2 m in 65 %"
+  error: "old ground known to 1.4 m either side at the middle square and 4.8 m at nine in ten. Classes are 1 to 7 m wide"
+rules for use: "depth of peat in the Fens is then given and is never scored. Only when a square turned wet, and in what order"
