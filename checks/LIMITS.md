@@ -16,6 +16,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | Snow falls and melts by a month's mean: a month over 3 degC has none | Cold spells in mild months: a quarter of the days that snow lies on low ground, and half too many over 400 m (`experiments/snow_days.yaml`) | 5.7 |
 | Bank and floodplain flood about 2 days a year. The floodplain's days follow each winter's flow only in runs with weald; above the flood line it never floods | The hundred-year flood | 3.7 |
 | One water table under a square | The head in the rock and the water in a river's silt may differ. Not shown where tested: at Boxford they agree within 0.1 m (experiments/river_soil_water.yaml). Soil water beside three rivers lies 0.8 to 1.9 m nearer the ground than wold's | 2.4 |
+| No water perches on tight subsoil. A square has one water table, in the rock | Four in ten soils of England and Wales: 38 % of 2,531 pits have such a layer, 31 cm down, and wold's winter water there is 14 m down. Wet winters and shallow roots on till and mudstone (`experiments/pits_gley.yaml`) | 4.1, 2.4 |
 | No water rises into a floodplain from the rock below | Chalk valleys fed by springs: Boxford's soil water stays 0.7 to 0.9 m nearer the ground than wold's | 2.4 |
 | Water left standing in hollows after a flood or rain has no days of its own | Wet hollows that stay under water for weeks; nothing measured to set it by | 2.9 |
 | Rivers, lakes and coast stay where they are | New bars, cut-offs, filled lakes: fresh bare ground | 3.12 |

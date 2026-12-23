@@ -12,3 +12,12 @@ expected:
   heavy: "0.62 to 0.68"
   rain: "0.50 to 0.55"
   why: "most gley in England stands on slowly permeable subsoil, where water perches over dry rock. wold has one water table by square and none that perches. I expect two thirds or more of the gleyed pits to have such a layer, and wold's water there to lie metres down"
+result, build:  # pits_gley.py; 2,531 pits, 107 on peat and 92 on made or disturbed ground left out
+  gleyed: "42 % within 40 cm, 55 % at some depth"
+  wold: "0.51 by the share of the square that is wet in winter: luck. It finds 16 % of the gleyed at best. By mean depth of its winter water 0.62, no better than flatness, 0.61 by the square and 0.64 by the pit's own slope. FAIL, as foretold"
+  rivals: "clay off bare lime 0.60, finds 46 %, leaves 73 % alone; rain less evaporation 0.46, as most gley lies in the dry midlands and east; the two together 0.55"
+  why: "a layer that lets no water down lies under 64 % of the gleyed and 19 % of the others. By itself it ranks them at 0.72, better than all wold knows. Over it wold's water lies 14 m down in winter at the middle square"
+  where the layer is: "in 38 % of all pits, 31 cm down at the middle, quarters 24 and 48. Till 0.60, coal rock 0.54, clay loam 0.49, loam 0.47, mudstone 0.44, chalk 0.19, sand 0.25, hard rock 0.08. Clay as wold names it only 0.38, so the texture map is a weak guide: 0.57"
+  rain matters little: "over the layer 66, 70 and 77 % are gleyed from the driest third to the wettest. Two in three even where it is dry"
+  care: "a tight layer is judged by eye, by the same surveyor on the same day as the gley, so the two are not independent. Drained fields keep old gley, so gley shows past wetness as well as present"
+next: "water that perches over a tight subsoil, as a share of each kind of cover by the build pits, off until benched"
