@@ -40,3 +40,9 @@ found on the build half:  # 25 stations; root mean square log error, each massif
 added after the build half was seen: the cap of 1.2, and shape alone
 chosen: shape alone, cap 1.2, before the test half was opened
 expected of it on the test half: hills' error 0.12 to 0.14, so the first pass mark may be missed; mean within 0.05; the four highest summits 5 to 20 % too calm; far better than the present rule
+test half, opened once:  # 14 hills, 8 uplands, 5 valleys
+  passes: hills' error 0.109, mean 1 % too strong; above 700 m, mean exact
+  present rule on the same hills: 0.256, 23 % too strong; above 700 m, 28 %
+  uplands and valleys: valleys 1 to 15 % too windy, since no shelter is allowed. High level ground within 12 %, where the present rule is up to 46 % too strong
+  worst: Kleiner Feldberg in the Taunus, 30 % too strong. A wooded summit is one possible reason, not checked
+  the 1.2 cap against the code's 0.6: 0.109 against 0.113, too close to call
