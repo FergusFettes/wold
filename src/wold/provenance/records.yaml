@@ -310,6 +310,13 @@ rules:
     cite: ''
     read: none
     how: peat is given the texture of silt loam
+  soil texture as named:
+    code: [engine.site.named]
+    equation: 'the coarsest texture named where yearly rain > COARSE_RAIN_MM, else the first; the lookup where none is named'
+    status: measured
+    cite: ''
+    read: none
+    how: an option. Chosen on soil profiles
   organic acids:
     code: [engine.chemistry.organic]
     equation: 'A = m DOC / (1 + 10^(pK - pH)), pK = a + b pH + c pH^2'
@@ -370,11 +377,25 @@ rules:
     numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
   strongest gust in 50 years:
     code: [engine.storm.fifty_year_gust, engine.storm.region]
+    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift)'
+    status: adapted
+    cite: SCI P394 (UK National Annex to BS EN 1991-1-4)
+    read: source
+    how: a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter behind hills and open coasts are left out
+  strongest gust in 50 years, by altitude:
+    code: [engine.storm.fifty_year_gust_by_altitude]
     equation: 'G50 = gust_factor * v_map(x, y) * (1 + gust_height * height)'
     status: adapted
     cite: SCI P394 (UK National Annex to BS EN 1991-1-4)
     read: source
-    how: a rule for buildings used for trees; shelter by hills and open coasts are left out
+    how: an option. 28 % too strong above 700 m in Germany (experiments/hill_pairs.yaml)
+  flood days of each year:
+    code: [engine.flood.flood_years]
+    equation: 'd = d_mean * F^flood_power / mean(F^flood_power), F the flow of October to March'
+    status: measured
+    cite: ''
+    read: none
+    how: an option. Fitted to 139 English gauges and not tested on others
   gust on a hill:
     code: [engine.storm.lift, engine.storm.on_hill]
     equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
@@ -470,6 +491,7 @@ tables:     # lookup tables and single constants in the modules
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
+  engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}
   engine.params.ROCK_TEXTURE: {status: prior, cite: '', what: texture of each rock}
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}

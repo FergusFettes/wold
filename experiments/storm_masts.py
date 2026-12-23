@@ -22,7 +22,7 @@ P = (np.arange(200_000) + 0.5) / 200_000
 if __name__ == "__main__":
     print("site        mast, m   measured   map    map/measured   stands, m   map there   measured loss, % a year   rule at a = 0, 0.25, 0.5, 0.75, 1")
     for name, (x, y, z, seen, stands, lost) in SITES.items():
-        at = lambda h: float(storm.fifty_year_gust(np.array([x]), np.array([y]), np.array([float(h)]))[0])  # noqa: B023, E731
+        at = lambda h: float(storm.fifty_year_gust_by_altitude(np.array([x]), np.array([y]), np.array([float(h)]))[0])  # noqa: B023, E731
         line = f"{name:11s} {z:6d} {seen:10.1f} {at(z):7.1f} {at(z) / seen:10.2f}"
         rule = lambda g: "  ".join(f"{100 * chance(storm.gust(g, P), g, a).mean():.2f}" for a in (0, 0.25, 0.5, 0.75, 1))  # noqa: E731
         g = at(np.mean(stands))

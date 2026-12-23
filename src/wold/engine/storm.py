@@ -1,7 +1,7 @@
 """The strongest 3-second gust of each year, m/s at 10 m over open ground.
 
 One draw a year covers the whole map: it says how rare that year's worst storm is. Each place turns it into a gust by its
-region and its height above the sea. No wind direction, shelter by hills, or link with that year's rain. For a map
+region and by how far its ground stands into the wind. No wind direction, shelter by hills, or link with that year's rain. For a map
 some tens of kilometres across; a storm that strikes one end of Britain and spares the other needs footprints.
 """
 
@@ -46,8 +46,14 @@ def region(x, y) -> np.ndarray:
             + v * ((1 - u) * WIND_MAP[i + 1, j] + u * WIND_MAP[i + 1, j + 1]))
 
 
-def fifty_year_gust(x, y, height) -> np.ndarray:
-    """The gust passed on average once in 50 years, `height` metres above the sea."""
+def fifty_year_gust(x, y, lift, rise: float = VALUE["gust_rise"]) -> np.ndarray:
+    """The gust passed on average once in 50 years where the ground stands `lift` into the wind (`lift`, a store's hill_lift).
+    `rise` is the wind over low ground against the UK map."""
+    return VALUE["gust_factor"] * rise * region(x, y) * on_hill(lift)
+
+
+def fifty_year_gust_by_altitude(x, y, height) -> np.ndarray:
+    """The same by the UK building code's rule: a tenth of a per cent more for each metre above the sea. The default before 2026-12-23."""
     height = np.maximum(np.asarray(height, float), 0.0)
     return VALUE["gust_factor"] * region(x, y) * (1 + VALUE["gust_height"] * height)
 

@@ -33,7 +33,7 @@ def main():
     print("place          m     least to most   30 m/s       40 m/s                                                                      30 m/s            40 m/s")
     for j, (name, x, y) in enumerate(points):
         h = high[j][places.area[j] >= 0.01]
-        old = storm.fifty_year_gust(x, y, np.array([h.min(), h.max()]))
+        old = storm.fifty_year_gust_by_altitude(x, y, np.array([h.min(), h.max()]))
         x0, y0 = (int(v // 1000) * 1000 for v in (x, y))
         z = np.nan_to_num(os_terrain50(raw, Grid("EPSG:27700", STEP, x0 - HALF, y0 - HALF, x0 + 1000 + HALF, y0 + 1000 + HALF)))
         k = round(HALF / STEP)

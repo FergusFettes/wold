@@ -184,7 +184,7 @@ with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et
 
 - *Bank scour.* Janes et al. (2017) mapped erosion over up to 150 years. As a yearly chance of losing a bank stand it comes to 0.0012 to 0.0046.
 - *Bank flood days.* British rivers top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959; `GAP 7`).
-- *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). Days with water left standing in hollows are not counted (`GAP 23`).
+- *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). As an option, each year's days follow the cube of the river's flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). Days with water left standing in hollows are not counted (`GAP 23`).
 
 ### 7.3 Height over the water
 
@@ -324,9 +324,9 @@ A solver finds the pH at which held, drained and taken bases add up. **What we a
 
 **One storm a year strikes the whole map.** The gust is the strongest 3-second one of the year, at 10 m over open ground. A place's 50-year gust is
 
-$$G_{50} = 1.52\; v(x, y)\,(1 + 0.001\,A)$$
+$$G_{50} = 1.52 \times 1.04\; v(x, y)\,\frac{1 + g + 0.566}{1 + 0.566}$$
 
-$v$ is the UK wind map's 50-year 10-minute mean at sea level, 21.5 m/s around Oxford and 30 in Shetland, read by eye at the corners of the 100 km grid (SCI P394, figure 5.1). 1.52 turns that mean into a gust over open country (EN 1991-1-4). $A$ is height above the sea in metres, taken for each habitat in a cell.
+$v$ is the UK wind map's 50-year 10-minute mean at sea level, 21.5 m/s around Oxford and 30 in Shetland, read by eye at the corners of the 100 km grid (SCI P394, figure 5.1). 1.52 turns that mean into a gust over open country (EN 1991-1-4). 1.04 is what ERA5, set right by German stations, asks for over the map. $g$ is how much faster the mean wind blows for the shape of the ground, taken for each habitat in a cell: zero on flat land and in valleys, and at most 1.2. 0.566 is the part of a gust that comes from turbulence, which a hill does not raise.
 
 Each year draws one number $p$, evenly from 0 to 1, for all places at once:
 
@@ -334,10 +334,12 @@ $$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln
 
 0.075 is fitted to the curves of three stations in Forestry Commission Bulletin 114, figure 2.12, read by eye. They give 0.071 to 0.080.
 
-**On hills this is too strong.** Against pairs of German hill and lowland stations it gives 28 % too much wind above 700 m. There, height above the sea adds nothing by itself; standing above the land around does. The hill's shape alone, with nothing fitted, is right on average and typically 11 % out on 14 hills kept back (`experiments/hill_pairs.yaml`). It is not the default yet, because the wind on Britain's low ground must be reset to go with it. ERA5, set right by German stations, asks for 4 % more than the map; the curves of Larkhill, Eskdalemuir and Tiree ask for about 17 % (`experiments/base_wind.yaml`). Fourteen Dutch and Irish stations by the sea side with ERA5: they are 0.98 to 1.00 of it (`experiments/sea_wind.yaml`). So we take the 4 %, and the three curves, read by eye from an older figure, stay unexplained. On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5. Between 4 and 17 %, the years between damaging gusts on a hill change three- to fivefold (`experiments/hill_storms.py`).
+**Height above the sea adds nothing by itself.** What counts is standing above the land around. Against pairs of German hill and lowland stations the building code's rule, 0.1 % more wind for each metre of altitude, gives 28 % too much above 700 m. The hill's shape alone, with nothing fitted, is right on average and typically 11 % out on 14 hills kept back (`experiments/hill_pairs.yaml`). The code's rule stays as an option.
+
+**The wind over low ground is the weak part.** The curves of Larkhill, Eskdalemuir and Tiree, read by eye from an older figure, are 10 to 13 % windier than the model (`checks/c5_4_low_gusts.py`). The code's rule comes closer at the two inland ones. Fourteen Dutch and Irish stations by the sea side with ERA5: they are 0.98 to 1.00 of it (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher. Between 4 and 17 % over the map, the years between damaging gusts on a hill change three- to fivefold (`experiments/hill_storms.py`).
 
 *What it leaves out:*
-- Shelter by hills, open coasts and wind direction (`GAP 21`). A deep glen gets its height's wind.
+- Shelter behind hills, open coasts and wind direction (`GAP 21`). A deep glen gets the wind of flat land.
 - Any link between a year's storm and its rain.
 - The size of a storm (`GAP 22`). One draw suits a map some tens of kilometres across, not all of Britain.
 

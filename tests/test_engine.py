@@ -6,11 +6,11 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from wold.engine import Engine, Places, Record, Weather, draw, spells
+from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
-from wold.engine.site import nitrogen
+from wold.engine.site import named, nitrogen
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -385,3 +385,13 @@ def test_a_table_by_rock_swings_further_in_tighter_rock():
     assert level(rock)[2] == pytest.approx(level(soil)[2])  # no wells in this rock: unchanged
     with pytest.raises(ValueError, match="rock"):
         Engine(replace(p, rock=None), ["fine"], ["simple"], ["off"], rock_table=True)
+
+
+def test_wet_winters_bring_the_floods():
+    f = flood_years([[1.0, 1.0, 2.0], [0.0, 0.0, 0.0]])
+    assert f[0] == pytest.approx([0.3, 0.3, 2.4]) and f.mean(1) == pytest.approx([1, 1])  # no river: the same every year
+
+
+def test_topsoil_takes_the_coarse_end_where_it_is_wet():
+    assert named("clay_loam", "sandy_loam", 1200.0) == "sandy_loam" and named("clay_loam", "sandy_loam", 600.0) == "clay_loam"
+    assert named("unknown", "unknown", 1200.0) is None  # the lookup by cover and rock then stands

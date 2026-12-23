@@ -12,7 +12,7 @@ import yaml
 
 STATUSES = ("measured", "published", "adapted", "prior")
 READ = ("source", "secondhand", "unread", "none")
-MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.storm", "engine.params",
+MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.storm", "engine.flood", "engine.params",
            "sources.ground", "sources.climate")
 SOURCED = {"PARAMS": "habitat", "P": "engine.params", "CHEM": "engine.params"}  # name: (value, source) each
 # Names, indices, paths and copies of recorded numbers.
@@ -20,7 +20,7 @@ NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "NODATA"},
     "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES"},
     "engine.water": {"CW", "T_SNOW", "T_RAIN", "MELT", "GROW_T", "EASY"},
-    "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"},
+    "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES"},
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",

@@ -3,6 +3,7 @@ habitat.CLASSES,"wetness, flood days, soil depth and scour by class",prior,"bank
 engine.core.FEN_GROUND,habitats that count as fen where the map has fen peat,prior,,in the code
 engine.params.DAYS,days a month in the engine,published,Huber 2019 ch. 2,30.5
 engine.params.TEXTURES,"bubbling pressure, pore index, conductivity, specific yield",adapted,"Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29",in the code
+engine.params.COARSE_RAIN_MM,"yearly rain above which topsoil takes the coarsest texture named, mm",measured,,800.0
 engine.params.COVER_TEXTURE,texture of each cover,prior,,in the code
 engine.params.ROCK_TEXTURE,texture of each rock,prior,,in the code
 engine.params.RIVER_LAID,texture of banks and floodplains,prior,,silt_loam

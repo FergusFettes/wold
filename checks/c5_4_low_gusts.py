@@ -6,13 +6,13 @@ from wold.engine import storm
 
 CHECK = dict(
     id="5.4", mark="1-in-10 and 1-in-50 within 10 % at each station", data=["a figure read by eye"],
-    licence="numbers read from Forestry Commission Bulletin 114, figure 2.12", kind="spent", expected="fails at Tiree, about 14 % too calm", levels=["full"], minutes=1,
+    licence="numbers read from Forestry Commission Bulletin 114, figure 2.12", kind="spent", expected="fails by a little: about 13 % at Eskdalemuir, as the rule by altitude did at Tiree", levels=["full"], minutes=1,
 )
-# easting, northing, height m; then gust m/s and years between passings
+# easting, northing, hill lift (wold.cut.hill_lift, 200 m squares); then gust m/s and years between passings
 STATIONS = {
-    "Larkhill": ((413500, 144800, 122), [(35, 8.6), (40.2, 49), (42.1, 90)]),
-    "Eskdalemuir": ((323500, 602600, 259), [(35, 4), (40, 14.5), (45, 58)]),
-    "Tiree": ((99900, 744600, 13), [(40, 3), (45, 11), (49, 31)]),
+    "Larkhill": ((413500, 144800, 0.024), [(35, 8.6), (40.2, 49), (42.1, 90)]),
+    "Eskdalemuir": ((323500, 602600, -0.043), [(35, 4), (40, 14.5), (45, 58)]),
+    "Tiree": ((99900, 744600, 0.003), [(40, 3), (45, 11), (49, 31)]),
 }
 
 

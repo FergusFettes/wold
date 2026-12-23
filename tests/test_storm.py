@@ -15,11 +15,11 @@ STATIONS = {
 def test_gusts_are_near_three_stations(name):
     place, points = STATIONS[name]
     for speed, years in points:
-        assert storm.gust(storm.fifty_year_gust(*place), 1 - 1 / years) == pytest.approx(speed, rel=0.15)
+        assert storm.gust(storm.fifty_year_gust_by_altitude(*place), 1 - 1 / years) == pytest.approx(speed, rel=0.15)
 
 
 def test_the_50_year_gust_is_passed_once_in_50_years():
-    fifty = storm.fifty_year_gust(450_000, 200_000, 100)
+    fifty = storm.fifty_year_gust(450_000, 200_000, 0.05)
     g = storm.gust(fifty, storm.rarity(1, 200_000))
     assert (g > fifty).mean() == pytest.approx(1 / 50, rel=0.05)
     assert (g > 0).all()
@@ -34,7 +34,7 @@ def test_map_grows_north_and_west_and_stops_at_its_edge():
 
 
 def test_one_storm_strikes_the_whole_map_and_hills_get_more():
-    fifty = storm.fifty_year_gust(np.array([315_000, 316_000]), 612_000, np.array([150, 600]))
+    fifty = storm.fifty_year_gust(np.array([315_000, 316_000]), 612_000, np.array([-0.1, 0.2]))
     g = storm.gust(fifty[:, None], storm.rarity(3, 500))
     assert (np.argsort(g[0]) == np.argsort(g[1])).all() and (g[1] > g[0]).all()
     assert (storm.rarity(3, 500) == storm.rarity(3, 500)).all() and (storm.rarity(3, 500) != storm.rarity(4, 500)).any()
@@ -55,3 +55,10 @@ def test_a_hill_gains_what_was_measured_over_hills():
     assert storm.on_hill([-0.3, 0.0, 9.0]) == pytest.approx([1, 1, 1 + 1.2 / 1.566], abs=1e-3)
     with pytest.raises(ValueError, match="25 km"):
         storm.lift(np.zeros((100, 100)), 100)
+
+
+def test_height_alone_adds_no_wind_and_the_old_rule_keeps_its_name():
+    flat = storm.fifty_year_gust(450_000, 200_000, 0.0)
+    assert flat == pytest.approx(1.52 * 1.04 * storm.region(450_000, 200_000)) and storm.fifty_year_gust(450_000, 200_000, -0.3) == flat
+    assert storm.fifty_year_gust_by_altitude(450_000, 200_000, 500) == pytest.approx(1.52 * 1.5 * storm.region(450_000, 200_000))
+    assert storm.fifty_year_gust(450_000, 200_000, 0.0, rise=1.04 * 1.1) == pytest.approx(1.1 * flat)
