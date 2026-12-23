@@ -17,3 +17,14 @@ bars:
 shown beside, no bar: "the meadow's own width of 60 m, which seeps in 249 days, and the old evaporation"
 doubts: "the hillside may feed the meadow, which wold does not know. If the river there never floods, bar 3 fails for the place and not the rule, and is then said to be so"
 looks: 1
+outcome:
+  read: "summers from the text, winters by eye from figure 3b, good to 0.03 m. Depths are given for one well only, called representative (1.6): the furthest from the river, at the wet end of the meadow, by the foot of the hillside. The other wells are given as heights over the sea, not used"
+  measured: {summer 2007: 0.10, summer 2008: 0.33, summer 2009: 0.57, winter 2007/08: 0.04, winter 2008/09: 0.04, winter 2009/10: 0.10}
+  bar 1: "pass. Winters 0.18 m against 0.06"
+  bar 2: "pass, just. Summers 0.55 m against 0.33; 2008 is 0.49 too deep"
+  bar 3: "pass by the letter, 0.41 against 1.26 without floods, measured 0.10. NOT for the reason: the meadow was full by January 2010, and the one flood after the banks went was a day in February. Rain filled it, or the hillside"
+  bar 4: "pass. 2007 wettest, by 0.23 m measured and 0.52 in wold"
+  says: "with its river shut out the meadow still stood at the surface every winter. wold without floods leaves it at 1.26 m after a dry summer. So the flood gives about the right winter water, and in part it stands in for something wold lacks on floodplains: a quicker refill by rain, or water from the hillside"
+  floods there: "14 in ten years over the bank as it is now, a day each: 1.4 days a year against wold's 2.2. But 11 of the 14 in summer and autumn, where wold puts 0.89 in October to March"
+  soil there: "sandy loam, 0.16 m a day in the mean, most of it 0.01 to 0.08. wold has silt loam at 0.156"
+  spent: "Hunworth is read. No second look for this or another rule. Yarnton stays shut"
