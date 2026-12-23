@@ -448,3 +448,43 @@ def test_a_wider_swing_of_rain_keeps_every_months_mean():
 
 def test_peat_is_deepest_by_the_sea_and_thin_off_the_mapped_bogs():
     np.testing.assert_array_equal(peat_depth([2.0, 400.0, 400.0], [False, True, False]), [1.6, 0.65, 0.2])
+
+
+def test_the_streams_of_a_square_are_read_off_the_national_lines(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import shapely
+
+    from wold.engine import stream
+    from wold.sources import ground
+
+    # Two rivers from north to south, 50 m wide, at 500 m and 3,500 m from the west edge of a box of 2 by 4 km; the first was dug by people.
+    west, north, down = 400_000, 300_000, np.arange(-20, 60)
+    row = (stream.NORTH - north) // 50 + down
+    cell = np.concatenate([row * stream.ACROSS + west // 50 + 10, row * stream.ACROSS + west // 50 + 70])
+    flow = np.repeat([[5.0], [0.002]], len(down), 0) * np.ones(12)
+    np.savez(tmp_path / "lines.npz", cell=cell, flow=flow)
+    dug = shapely.LineString([(west + 525, north + 900), (west + 525, north - 2900)])
+    monkeypatch.setattr(ground, "_links", lambda raw, bounds: (np.array([dug]), np.array([True])))
+    land = np.ones((10, 10, 12))
+    monkeypatch.setattr(stream, "load_manifest", lambda *a: {"bounds": [0, 0, 1, 1]})
+    monkeypatch.setattr(stream, "fetch", lambda *a: SimpleNamespace(fields={"tas": 9 * land, "pr": 80 * land, "pet": 45 * land, "land_fraction": land[..., 0]}))
+    years = np.arange(1990, 1996)
+    record = Record(years, *(np.ones((len(years), 1, 12)) * v for v in (9.0, 80.0, 45.0)))
+    record.pr[2] *= 0.3  # a dry year
+
+    def cut(res, rows, columns):
+        n, one = len(rows), np.ones((len(rows), 1))
+        p = Places([str(i) for i in range(n)], ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"))
+        return stream.limits(p, [west, north - 2000, west + 4000, north], res, rows, columns, record, tmp_path / "lines.npz", tmp_path, None, tmp_path / "kept")
+
+    s = cut(1000, [0, 0, 1], [0, 3, 3])
+    assert s.flow.shape == (len(years) + 1, 3, 12)
+    assert s.near[0] < 1e-6 < s.near[1]  # the dug channel feeds nothing; the other its own cell
+    np.testing.assert_allclose(s.flow[:-1, s.index[1]].sum(-1).mean(), 0.002 * 31_557_600 / 1000, rtol=1e-3)
+    assert s.flow[2].sum() < 0.6 * s.flow[1].sum()
+    fine = cut(100, np.repeat(np.arange(10), 10), 30 + np.tile(np.arange(10), 10))
+    assert set(fine.index) == {0} and fine.flow.shape[1] == 1  # a hundred small cells share one stream
+    assert fine.near.mean() == pytest.approx(s.near[1], rel=1e-3)
+    again = cut(1000, [0, 0, 1], [0, 3, 3])
+    np.testing.assert_array_equal(again.near, s.near)
