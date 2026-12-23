@@ -9,6 +9,7 @@ the mean.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -62,6 +63,54 @@ def draw(seed: int, n: int, years: int, block: int = 1) -> np.ndarray:
     return np.concatenate(out)[:years]
 
 
+# Tail shapes tried for rain and for warmth (generalised extreme value, positive for a long tail), and the share of years stretched. Priors.
+TAIL_SHAPES = {"low": (-0.1, -0.2), "working": (0.0, -0.1), "high": (0.1, 0.0)}
+TAIL_SHARE = 0.05
+
+
+def severity(record: Record) -> dict[str, np.ndarray]:
+    """How bad each recorded year is in five ways, the mean of all places, larger for worse, zero on average."""
+    rain, warm = record.pr.mean(1), record.tas.mean(1)
+    winter, half = [0, 1, 11], [0, 1, 2, 9, 10, 11]
+    out = {"dry summer": -rain[:, 3:9].mean(1), "wet winter": rain[:, half].mean(1), "dry winter": -rain[:, half].mean(1),
+           "hot summer": warm[:, 5:8].mean(1), "cold winter": -warm[:, winter].mean(1)}
+    return {k: v - v.mean() for k, v in out.items()}
+
+
+def _curve(x: np.ndarray, shape: float):
+    """Quantiles of the generalised extreme value curve of this shape with the L-moments of `x`."""
+    x, n = np.sort(x), len(x)
+    spread = 2 * (np.arange(n) * x).sum() / (n * (n - 1)) - x.mean()
+    if abs(shape) < 1e-6:
+        scale = spread / math.log(2)
+        return lambda p: x.mean() - 0.5772156649 * scale - scale * np.log(-np.log(p))
+    g = math.gamma(1 - shape)
+    scale = spread * shape / (g * (2**shape - 1))
+    return lambda p: x.mean() + scale * ((-np.log(p)) ** -shape - g) / shape
+
+
+def stretch(record: Record, picks: np.ndarray, shapes: tuple[float, float], seed: int = 0) -> np.ndarray:
+    """What each dealt year's departures are multiplied by, the shape of `picks`. A year among the worst twentieth in any of five ways is
+    dealt stronger or milder: its rank covers 1/n of the curve fitted to that way of being bad, and each deal falls somewhere in it. The
+    factor averages 1 over that stretch, so the average year stays. All of a year's weather is stretched by the one factor."""
+    bad, n = severity(record), len(record.years)
+    rank = {k: np.argsort(np.argsort(v)) for k, v in bad.items()}
+    worst = np.array(list(rank)).take(np.argmax(np.stack(list(rank.values())), 0))
+    grid = (np.arange(2000) + 0.5) / 2000
+    u = np.stack([np.random.default_rng([seed, 7, i]).random(picks.shape[1]) for i in range(len(picks))])
+    out = np.ones(picks.shape)
+    for year in range(n):
+        k = worst[year]
+        r = rank[k][year]
+        if r < n - round(TAIL_SHARE * n):
+            continue
+        q = _curve(bad[k], shapes[k in ("hot summer", "cold winter")])
+        mean = q((r + grid) / n).mean()
+        at = picks == year
+        out[at] = np.maximum(q((r + u[at]) / n) / mean, 0.0)
+    return out
+
+
 @dataclass
 class Weather:
     """The climate of each run and place. `tas`, `pr`, `pet` are average years (places, 12). `level` names
@@ -76,6 +125,8 @@ class Weather:
     sequence: np.ndarray
     level: list[str]
     tmax: np.ndarray | None = None  # given only if wanted; its departures are of the same years
+    stretch: np.ndarray | None = None  # the shape of `picks`: what each dealt year's departures are multiplied by; all 1 if not given
+    drift: dict[str, np.ndarray] | None = None  # by field, a shift of the mean in each model year: degC added, or a share multiplied; none if not given
 
     def __post_init__(self):
         self._on = {k: np.array([k in LEVELS[v] for v in self.level]) for k in ("tas", "pr", "pet", "tmax") if getattr(self, k) is not None}
@@ -88,7 +139,12 @@ class Weather:
         for k, on in self._on.items():
             out[k] = np.repeat(getattr(self, k)[None], len(on), 0).astype(float)
             d = getattr(self.record, k)[rec[on]]
+            if self.stretch is not None:
+                f = self.stretch[self.sequence[on], y][:, None, None]
+                d = d * f if k in ADDED else np.maximum(1 + (d - 1) * f, 0.0)
             out[k][on] = out[k][on] + d if k in ADDED else out[k][on] * d
+            if self.drift is not None and k in self.drift:
+                out[k] = out[k] + self.drift[k][y] if k in ADDED else out[k] * self.drift[k][y]
         return out
 
 
