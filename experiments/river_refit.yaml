@@ -1,0 +1,16 @@
+# The river's waiting rule fitted again on evaporation from sun, damp, wind and warmth. Written before the run
+why: "on the new evaporation the old waits leave winter over summer 1.33 out over 1,500 mm of rain, from 1.28 (sun_wind_evaporation.yaml). They were fitted to water leaving the soil by the old form"
+what is different from river_months.yaml, which failed: "the water that enters the rule; basins a tenth or more built up are left out of the fit, though scored; and the fit asks for all twelve months and for winter over summer at once, each weighing the same, where the last asked for months alone"
+rule: "unchanged: a share for each of four rock groups and one wait. Fits left out by whole basins, a sixth at a time"
+candidate: "months and seasons together. Fits to either alone are shown beside it, and are not chosen from"
+bars, on basins left out, against the rule and evaporation in use:
+  winter over summer: "no worse than 1.23 over all; no worse than 1.28 over 1,500 mm, the orchestrator's condition"
+  each month: "no worse than 0.189 of the mean flow out"
+  autumn: "no later than 0.38 months"
+  by rock: "no group's winter over summer worse by more than 0.05"
+expected:
+  shares: "lower than now, as too much waits: chalk 0.9, limestone 0.7, sand 0.7, the rest 0.6; 100 to 180 days"
+  winter over summer: "1.23 to 1.26 over all, 1.22 to 1.28 over 1,500 mm. On the line for all, passes for wet hills"
+  each month: "0.15 to 0.17. Autumn 0.1 to 0.3 late. Both pass"
+  chalk: "still the worst, 1.7 to 2.2; seven or so basins"
+if it passes: "one look at the test gauges with the old rule beside it, then rule and evaporation change together"
