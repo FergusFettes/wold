@@ -31,6 +31,7 @@
 | engine.storm.HILL_REACH_M | land needed round a place to work out how far it stands into the wind, m | prior |  | 25000 |
 | engine.storm.GRID_M | spacing of the wind map, m | published | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | 0.01 |
+| sources.ground.SPMM_NAMES | the texture class each name on the map stands for | prior |  | in the code |
 | sources.ground.DUG | names of dug channels | prior |  | in the code |
 | sources.ground.DUG_POOL | names of dug pools | prior |  | in the code |
 | sources.ground.NATURAL_POOL | names of natural pools | prior |  | in the code |

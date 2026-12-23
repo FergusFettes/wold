@@ -23,7 +23,7 @@ NOT_RULES = {
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"},
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
-    "sources.ground": {"TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
+    "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
                        "SUBSTRATE", "SDTM", "BDTICM", "DEPTH"},
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }

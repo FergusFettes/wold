@@ -136,6 +136,21 @@ rules:
     cite: landsim
     read: source
     how: a 0 to 1 score by rock and cover, not a measurement
+  named soil textures:
+    code: [sources.ground.named_textures, sources.ground.bgs_spmm]
+    equation: 'the first and the coarsest texture in the range the map names; peat and varied ground give none'
+    status: adapted
+    cite: British Geological Survey, Soil Parent Material Model 1 km
+    read: source
+    how: the map names a range for what the soil forms from. Which end to use is a rule of the engine
+  gleyed share:
+    code: [sources.ground.hutton_soils250k]
+    equation: 'sum over the unit''s eight parts of the percentage that is Gleys'
+    status: published
+    cite: Soil Survey of Scotland Staff 1981
+    read: source
+    how: 2013 classification. Scotland only, and only when asked for
+    numbers: {8: parts of a map unit, 9: one past the last part}
   transmissivity:
     code: [sources.ground.transmissivity, sources.ground.bare_chalk]
     equation: 'by cover, else bedrock: 100, 20, 10 or 5 m2 a day'
@@ -366,7 +381,7 @@ rules:
     status: adapted
     cite: Taylor and Lee 1984
     read: source
-    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Not used by default. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
+    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
     numbers: {0.25: 'taper of the height map near its border'}
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]
@@ -400,6 +415,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.chemistry.Chemistry.stored
   - engine.chemistry.Chemistry.residual
   - sources.ground._rasterize
+  - sources.ground._centres
   - sources.ground._rings
   - sources.ground._burn
   - sources.ground._vmd
@@ -481,6 +497,7 @@ tables:     # lookup tables and single constants in the modules
   engine.storm.HILL_REACH_M: {status: prior, cite: '', what: 'land needed round a place to work out how far it stands into the wind, m'}
   engine.storm.GRID_M: {status: published, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
+  sources.ground.SPMM_NAMES: {status: prior, cite: '', what: 'the texture class each name on the map stands for'}
   sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
   sources.ground.DUG_POOL: {status: prior, cite: '', what: names of dug pools}
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
