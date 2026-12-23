@@ -22,7 +22,7 @@ from wold.cards import deal
 ROOT = Path(__file__).parents[1]
 SPLIT, RAW = ROOT / "checks/data/wet_ground_split.csv", ROOT / "data/raw/phi_wet"
 URL = "https://services.arcgis.com/JJzESW51TqeY9uat/ArcGIS/rest/services/Priority_Habitats_Inventory_England/FeatureServer/0/query"
-KINDS = {"fen": "Lowland fens", "reed": "Reedbeds", "rush": "Purple moor grass and rush pastures", "marsh": "Coastal and floodplain grazing marsh"}
+KINDS = {"fen": "Lowland fens", "flush": "Upland flushes fens and swamps", "reed": "Reedbeds", "rush": "Purple moor grass and rush pastures", "marsh": "Coastal and floodplain grazing marsh"}
 PARTS = ("build", "test")
 PAGE = 1000
 
