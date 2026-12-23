@@ -66,13 +66,13 @@ def main(folder: Path):
         group.setdefault(r["group"][0], r["group"])
     for kind in ("hill", "valley", "upland", "lowland"):
         g = sorted((zlib.crc32(f"{SPEC['seed']}{i}".encode()), i) for i, v in group.items() if v[1] == kind)
-        half = {i: "build" if k % 2 == 0 else "test" for k, (_, i) in enumerate(g)}
+        half = {i: "both" if kind == "lowland" else "build" if k % 2 == 0 else "test" for k, (_, i) in enumerate(g)}
         for r in out:
             if r["kind"] == kind:
                 r["half"] = half[r["group"][0]]
     for r in out:
         r["group"] = r["group"][0]
-        mates = sorted((far(r, q), q["id"]) for q in low if q is not r and q["half"] == r["half"] and len(years[r["id"]] & years[q["id"]]) >= SPEC["winters"])
+        mates = sorted((far(r, q), q["id"]) for q in low if q is not r and len(years[r["id"]] & years[q["id"]]) >= SPEC["winters"])
         r["mates"] = " ".join([i for d, i in mates if d <= SPEC["mate_km"]][: SPEC["mates"]])
     out = [r for r in out if len(r["mates"].split()) >= SPEC["fewest_mates"]]
     with open(folder / "stations.csv", "w", newline="") as f:
@@ -80,9 +80,10 @@ def main(folder: Path):
         w.writeheader()
         w.writerows(out)
     for kind in ("hill", "valley", "upland", "lowland"):
-        for half in ("build", "test"):
+        for half in ("build", "test", "both"):
             q = [r for r in out if r["kind"] == kind and r["half"] == half]
-            print(f"{kind:8s} {half:5s} {len(q):3d}  " + (", ".join(f"{r['name'][:18]} {r['z']:.0f}/{r['base']:.0f} {r['lift']:.2f}/{r['lift_1km']:.2f}" for r in q) if kind != "lowland" else ""))
+            if q:
+                print(f"{kind:8s} {half:5s} {len(q):3d}  " + (", ".join(f"{r['name'][:18]} {r['z']:.0f}/{r['base']:.0f} {r['lift']:.2f}/{r['lift_1km']:.2f}" for r in q) if kind != "lowland" else ""))
 
 
 if __name__ == "__main__":

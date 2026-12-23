@@ -17,7 +17,7 @@ kinds:  # height is above the mean of the land within 5 km
   hill: 40 m or more above
   valley: 40 m or more below
   upland: neither, where the land is above 450 m
-halves: stations of one kind within 25 km of each other stay together; groups are shuffled and dealt in turn. Hills are only paired with lowland stations of their own half
+halves: stations of one kind within 25 km of each other stay together; groups are shuffled and dealt in turn. Lowland stations serve both halves; only the hills, valleys and uplands of the test half are kept shut
 rules: in hill_pairs.py. The three with nothing fitted are the present rule, no rule, and the building code read properly (altitude of the foot, plus the hill's shape)
 choose: the lowest error on the build half with each massif left out in turn. Within 0.01, the one with fewer fitted numbers
 pass:  # on the test half, opened once, for the chosen rule

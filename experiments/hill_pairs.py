@@ -68,7 +68,7 @@ def fifty(x):
 
 
 def main(folder: Path, half: str):
-    at = {r["id"]: r for r in csv.DictReader(open(folder / "stations.csv")) if r["half"] == half}
+    at = {r["id"]: r for r in csv.DictReader(open(folder / "stations.csv")) if r["half"] in (half, "both")}
     MASTS.update({s["id"]: s["mast"] for s in json.loads((folder / "usable.json").read_text())})
     g = {i: gusts(folder, i) for i in at}
     col = lambda i, k: float(at[i][k])  # noqa: E731
