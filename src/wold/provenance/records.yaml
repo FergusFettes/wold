@@ -459,6 +459,7 @@ tables:     # lookup tables and single constants in the modules
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}
   engine.params.FIXED_INDEX: {status: prior, cite: '', what: drought index where soil water is off}
   engine.params.NITROGEN: {status: prior, cite: '', what: 'nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found'}
+  engine.params.FLOOD: {status: measured, cite: Environment Agency Hydrology API, what: "days a year over the flood passed in two years of three, fitted to 139 build gauges"}
   engine.params.ROCK_WATER: {status: measured, cite: Environment Agency Hydrology API, what: "memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997"}
   engine.params.NITROGEN_ROCK: {status: prior, cite: '', what: which ground a rock counts as for nitrogen}
   engine.params.NITROGEN_COVER: {status: prior, cite: '', what: which ground a surface layer counts as for nitrogen}

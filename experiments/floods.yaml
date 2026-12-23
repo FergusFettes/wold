@@ -39,3 +39,13 @@ expected of it:
   build areas left out: middle error a third less than one number. Days grow with area and most with chalk, 2 on small clay rivers to 10 on chalk
   test: beats one number by a fifth, just. Winter share within 0.03
   floodplain in wold: from 10 days to about 2.5, and up to 10 beside chalk rivers
+
+fit, 139 build gauges, whole areas left out in turn:  # floods_rule.py
+  rule as written: no better than one number, middle factor 1.47 for both. Area does nothing. Chalk rivers do flood for longer, 9.4 days against 2, but are 9 of 139
+  what works: how far the modelled river swings through the year, highest month over lowest. Rivers of dry country swing most and stand over their banks longest
+  chosen on build: log days = -0.002 + 1.473 chalk share + 0.276 log(highest month / lowest). Middle error 0.77 of one number's, better in 14 of 20 areas
+  constants: longest flood 0.51 of the yearly days, wettest year of ten 2.5 times the mean, winter share 0.89
+expected on test, written before it is read:
+  - middle error about 0.85 of one number's, so likely short of the fifth
+  - winter share within 0.03, longest flood within 2 at three gauges in four
+  - chalk rivers still too few days

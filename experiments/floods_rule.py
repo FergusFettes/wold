@@ -51,3 +51,16 @@ print("longest over yearly days", np.quantile(longest / days, [0.1, 0.5, 0.9]).r
 for name, q in (("chalk over half", chalk > 0.5), ("other water-bearing over half", other > 0.5), ("neither, under 100 km2", (chalk + other < 0.3) & (km2 < 100)), ("neither, over 100", (chalk + other < 0.3) & (km2 >= 100))):
     if q.sum():
         print(f"{name:32s}{q.sum():4d}  days {np.quantile(days[q], [0.25, 0.5, 0.75]).round(1)}  longest {np.median(longest[q]):.1f}")
+
+swing, runoff = np.log(months.max(1) / months.min(1)), np.log(col("mean_flow") * 31557.6 / km2)
+print("\nafter the first look: chosen on build, so only the test can prove them. Mean factor beside the middle one")
+more = {"one number": [one], "chalk": [one, chalk], "model's months": [one, swing], "runoff": [one, runoff], "chalk, months": [one, chalk, swing], "chalk, runoff": [one, chalk, runoff]}
+for name, X in more.items():
+    X = np.stack(X, 1)
+    p = left_out(X)
+    e = np.abs(y - p)
+    each = [np.median(np.abs(y - left_out(X))[area == a]) - np.median(np.abs(y - left_out(np.stack([one], 1)))[area == a]) for a in np.unique(area)]
+    print(f"{name:16s} middle {np.exp(np.median(e)):.2f} ({np.median(e) / base:.2f} of one number's), mean {np.exp(e.mean()):.2f}, within 2 {np.mean(e < np.log(2)):.0%}, better in {np.sum(np.array(each) < 0)} of {len(each)} areas"
+          f"   chalk rivers' middle {np.exp(np.median(e[chalk > 0.5])):.2f}   {fit(X, np.ones(len(y), bool)).round(3)}")
+rank = lambda a, b: np.corrcoef(a.argsort().argsort(), b.argsort().argsort())[0, 1]  # noqa: E731
+print("rank of days with runoff", rank(y, runoff).round(2), "with the model's months", rank(y, swing).round(2), "; runoff with months", rank(runoff, swing).round(2))

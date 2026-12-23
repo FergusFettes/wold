@@ -86,6 +86,9 @@ ROCK_WATER = {
     "unconsolidated_tertiary": (180.0, 0.074), "mudstone_shale": (90.0, 0.024), "siltstone_heterolithic": (90.0, 0.024),
     "coal_bearing": (90.0, 0.024), "evaporite_bearing": (90.0, 0.024),
 }
+# Days a year over a river's natural bank: log days = days + chalk x share of the basin on chalk + swing x log(highest month / lowest). The rest are shares
+# or multiples of those days. Fitted to 139 English gauges (experiments/floods_rule.py).
+FLOOD = {"days": -0.002, "chalk": 1.473, "swing": 0.276, "longest": 0.51, "wet_year": 2.5, "winter": 0.89}
 NITROGEN_ROCK = {
     "chalk": "chalk", "limestone": "limestone", "sandstone": "sand", "conglomerate_breccia": "sand", "unconsolidated_tertiary": "sand",
     "mudstone_shale": "clay", "siltstone_heterolithic": "clay", "coal_bearing": "clay", "evaporite_bearing": "clay", "felsic_igneous": "hard",
