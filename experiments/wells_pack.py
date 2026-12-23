@@ -49,7 +49,14 @@ def main(folder: Path, store: str):
     raw, to = Raw.default(), Transformer.from_crs(27700, 4326, always_xy=True)
     square = [(int(float(rows[k]["x"]) // WEATHER_M), int(float(rows[k]["y"]) // WEATHER_M)) for k in keep]
     names = sorted(set(square))
-    r = Record.of([terraclimate(raw, *to.transform((a + 0.5) * WEATHER_M, (b + 0.5) * WEATHER_M)) for a, b in names])
+    found = []
+    for a, b in names:
+        try:
+            found.append(terraclimate(raw, *to.transform((a + 0.5) * WEATHER_M, (b + 0.5) * WEATHER_M)))
+        except StopIteration:  # the middle of the square is out at sea: use a well in it
+            w = rows[keep[square.index((a, b))]]
+            found.append(terraclimate(raw, *to.transform(float(w["x"]), float(w["y"]))))
+    r = Record.of(found)
     on = np.isin(r.years, [YEARS[0] - 1, *YEARS])  # a year before, to settle
     np.savez_compressed(
         DATA / "wells.npz", id=[rows[k]["id"] for k in keep], level=np.array([level[k] for k in keep], "float32"), habitats=places[0].habitats,
