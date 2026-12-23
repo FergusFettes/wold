@@ -1,6 +1,6 @@
-"""Fetch MIDAS Open station records (Met Office, Open Government Licence v3), build and test places only, each year's file checked by size and gzipped.
+"""Fetch MIDAS Open station records (Met Office, Open Government Licence v3), build and test places, each year's file checked by size and gzipped.
 
-uv run python scripts/fetch_midas.py OUT [--dry]     needs a CEDA token in ~/.config/ceda/token, which goes to curl on a pipe; stops under 10 GB free"""
+uv run python scripts/fetch_midas.py OUT [--dry] [--sealed]     --sealed takes the sealed places alone, for a folder nobody opens; needs a CEDA token in ~/.config/ceda/token, which goes to curl on a pipe; stops under 10 GB free"""
 
 import csv
 import gzip
@@ -17,8 +17,8 @@ TAKE = {"mean-wind": 60, "daily-weather": 60, "daily-temperature": 60, "daily-ra
 HILL_M, RAIN_YEARS, RAIN_TAKE, FREE_GB = 300, 30, 80, 10
 
 
-def chosen() -> list[tuple[str, dict]]:
-    rows, out = [r for r in csv.DictReader(open(ROOT / "checks/data/midas_split.csv")) if r["part"] != "sealed" and "moor-house" not in r["file"]], []
+def chosen(kept: bool) -> list[tuple[str, dict]]:
+    rows, out = [r for r in csv.DictReader(open(ROOT / "checks/data/midas_split.csv")) if (r["part"] == "sealed") == kept and "moor-house" not in r["file"]], []
     long = lambda r: (int(r["first"]) - int(r["last"]), r["src_id"])  # noqa: E731
     for name, low in TAKE.items():
         have = [r for r in rows if name in r["sets"].split()]
@@ -28,7 +28,7 @@ def chosen() -> list[tuple[str, dict]]:
             more = [r for r in hills if r["src_id"] not in other and -long(r)[0] >= RAIN_YEARS]
             hills, rest, low = [r for r in hills if r["src_id"] in other], more, RAIN_TAKE
         out += [(name, r) for r in hills]
-        for part in ("build", "test"):
+        for part in ("sealed",) if kept else ("build", "test"):
             out += [(name, r) for r in sorted((r for r in rest if r["part"] == part), key=long)[: low // 2]]
     return out
 
@@ -41,8 +41,8 @@ def listing(path: str) -> list[dict]:
         return []
 
 
-def main(out: Path, dry: bool) -> None:
-    plan = chosen()
+def main(out: Path, dry: bool, kept: bool) -> None:
+    plan = chosen(kept)
     print({n: (sum(a == n for a, _ in plan), sum(int(r["last"]) - int(r["first"]) + 1 for a, r in plan if a == n)) for n in TAKE}, "stations and years", flush=True)
     if dry:
         return
@@ -72,4 +72,4 @@ def main(out: Path, dry: bool) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), "--dry" in sys.argv)
+    main(Path(sys.argv[1]), "--dry" in sys.argv, "--sealed" in sys.argv)
