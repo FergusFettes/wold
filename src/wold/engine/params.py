@@ -78,6 +78,11 @@ ROCK_TEXTURE = {
 }
 RIVER_LAID = "silt_loam"  # prior: riverbanks and floodplains, whatever the cell's main cover
 
+# Hill peat beside what the geology maps: the share of a square rises from none to all as yearly rain over evaporation goes from the first to
+# the second, mm, and falls from all to none over these mean slopes, degrees. Chosen on build squares of the peat maps (experiments/peat_map.yaml).
+HILL_PEAT_MM = (800.0, 1200.0)
+HILL_PEAT_SLOPE = (8.0, 16.0)
+
 # Yearly rain, mm, above which topsoil takes the coarsest texture the soil parent material map names, not the first. Partly a stand-in for Scotland.
 COARSE_RAIN_MM = 800.0
 

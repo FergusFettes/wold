@@ -39,6 +39,14 @@ hill peat, a rule from the build squares:
     landsim: 59 and 46 % on our ruler, as expected; 84 and 71 % on its own
     wold as it is: 32 and 83 %
   open: whether the engine should use it. It would turn hill ground into bog where no trees stand, and change its soil under trees
-hill peat by region, and with soft edges:  # experiments/peat_hill.py, build squares only; expected before the run
+hill peat by region:  # experiments/peat_hill.py, build squares only; expected before the run
   expected: 1,000 mm holds in Wales and the Lakes, finds under half in the Pennines and on Dartmoor, whose peat stands in drier hills
   soft edges: a share of the square, rising with rain over evaporation from 800 to 1,200 mm and falling with slope from 8 to 16 degrees. Expected to score within 2 points of the step at a half, and to miss the mapped share by less
+  result, build, found and right at a half:
+    by region, the step: 'Dartmoor 79, 91 %; Wales 85, 12; Lakes 51, 49; Pennines 44, 89; Southern Uplands 59, 52; Highlands west 64, 75 and east 55, 82; Lewis and Harris 63, 96'
+    best edge: by region it runs from 200 mm on Lewis to 1,400 in Wales; 1,000 is best on Dartmoor, in the Lakes and over all. Dartmoor I had wrong, Pennines right
+    Wales: its map holds deep peat only, where England's holds peaty soil of any depth, so the rule is judged harder there. How much of the 12 % is that is not known
+    soft edges: 56, 63 % against 57, 62 for the step. The mapped share is missed by 0.13 against 0.14
+  in the engine: read(peat_rule="hill"), off. The share falls on whole habitats, the wettest first, so it still moves in steps of a habitat
+  best these layers gave: 66 and 66 %, beside the mark of 80 and 70
+  not judged here: when peat began and how it spread, which landsim's run is for

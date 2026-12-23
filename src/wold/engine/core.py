@@ -56,7 +56,7 @@ class Places:
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
     loose: np.ndarray | None = None  # (places, habitats), metres water in loose surface peat runs to a channel; 0 for no loose peat. Needs a floor
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
-    bog: np.ndarray | None = None  # (places,), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
+    bog: np.ndarray | None = None  # (places,) or (places, habitats), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
     fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
     feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
@@ -237,14 +237,14 @@ class Engine:
         shape = (self.runs, *p.area.shape)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
         self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, self.top_m)
-        for peat in (np.broadcast_to(self.boggy[:, None], self.cap.shape), self.fenny):
+        for peat in (self.boggy, self.fenny):
             self.cap[peat] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
             self.cap_top[peat] *= 1000 * VALUE["bog_held"] / VALUE["awc_mm_m"]
         beta = VALUE["root_beta"]
         self.top_roots = (1 - beta ** (100 * np.minimum(p.soil_depth, self.top_m))) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
         hyd = np.array([[TEXTURES[t] for t in row] for row in p.texture])
         self._hyd = hyd[..., [2, 0, 1]]
-        self._hyd[self.boggy, :, 0] = VALUE["bog_k"]
+        self._hyd[self.boggy, 0] = VALUE["bog_k"]
         self._yield = (hyd[..., 3] * p.area).sum(-1)
         self._recession = np.full(len(p.names), VALUE["recession_days"])
         if self.rock_table:
@@ -277,21 +277,23 @@ class Engine:
         self.last = {}
 
     def _boggy(self) -> tuple[np.ndarray, Places]:
-        """Which places are treated as open bog, and the places with what holds their water up. None under trees, without a
+        """Which ground is treated as open bog, (places, habitats), and the places with what holds their water up. None under trees, without a
         water table in every run, or where the caller describes a floor."""
         p = self.places
-        none = np.zeros(len(p.names), bool)
+        none = np.zeros(p.area.shape, bool)
         treeless = self.cover == "grass" and all(c == "off" for c in self.canopy)
         if not self.bog or p.bog is None or p.base is not None or not treeless or any(t == "off" for t in self.table):
             return none, p
         on = np.asarray(p.bog, bool)
+        on = np.broadcast_to(on if on.ndim == 2 else on[:, None], none.shape).copy()
+        places = on.any(1)
         if not on.any():
             return none, p
         far = np.full(len(on), np.nan) if p.to_channel is None else np.asarray(p.to_channel, float)
-        if not np.all(far[on] > 0):
+        if not np.all(far[places] > 0):
             raise ValueError("open bog needs `to_channel`, its mean distance to a channel; or pass bog=False")
-        far = np.where(on, far, 1.0)[:, None]
-        base = np.where(on[:, None] & (p.area > 0) & (np.array(p.habitats) != BANK), p.soil_depth, 0.0)
+        far = np.where(places, far, 1.0)[:, None]
+        base = np.where(on & (p.area > 0) & (np.array(p.habitats) != BANK), p.soil_depth, 0.0)
         deep = 4 * VALUE["bog_yield"] * far**2 / (math.pi**2 * VALUE["bog_k"] / 1000 * np.where(p.soil_depth > 0, p.soil_depth, 1.0))
         return on, replace(p, base=base, held_yield=np.full(p.area.shape, VALUE["bog_yield"]), seep_days=deep, loose=np.where(base > 0, far, 0.0), moss=base > 0)
 

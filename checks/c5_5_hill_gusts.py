@@ -30,4 +30,4 @@ def run(level, data):
     rms, mean = ({k: float(f(v)) for k, v in miss.items()} for f in (lambda v: np.sqrt(np.mean(np.square(v))), np.mean))
     return dict(value=rms["shape"], unit="log error", n=len(miss["shape"]), baseline=rms["altitude"], passed=rms["shape"] < 0.12 and abs(mean["shape"]) < 0.05,
                 parts={"mean": mean["shape"], "worst": float(np.max(np.abs(miss["shape"])))},
-                note="the rule by the hill's shape, which is not wold's default yet; the altitude rule is. No British hill tried")
+                note="the rule by the hill's shape, wold's default. No British hill tried")

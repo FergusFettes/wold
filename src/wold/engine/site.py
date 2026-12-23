@@ -8,7 +8,7 @@ import numpy as np
 
 from ..store import fetch, load_manifest
 from .core import Places
-from .params import COARSE_RAIN_MM, COVER_TEXTURE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, RIVER_LAID, ROCK_TEXTURE
+from .params import COARSE_RAIN_MM, COVER_TEXTURE, HILL_PEAT_MM, HILL_PEAT_SLOPE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, RIVER_LAID, ROCK_TEXTURE
 
 
 def texture(rock: str, cover: str, habitat: str) -> str:
@@ -20,13 +20,33 @@ def texture(rock: str, cover: str, habitat: str) -> str:
 def nitrogen(p: Places, covers, rocks) -> np.ndarray:
     """Nitrogen plants can take up on ground never farmed, kg N/ha a year: (places, habitats, 3), low, middle and high."""
     def kind(j, habitat):
+        if p.bog is not None and np.ndim(p.bog) == 2 and p.bog[j, p.habitats.index(habitat)]:
+            return "bog"
         if covers[j] == "peat":
-            return "bog" if p.bog is not None and p.bog[j] else "fen"
+            return "bog" if p.bog is not None and np.any(p.bog[j]) else "fen"
         return "river" if habitat in ("riverbank", "floodplain") else NITROGEN_COVER.get(covers[j]) or NITROGEN_ROCK.get(rocks[j], "unknown")
     return np.array([[NITROGEN[kind(j, h)] for h in p.habitats] for j in range(len(p.names))], float)
 
 
 TEXTURE_RULES = ("lookup", "named")
+PEAT_RULES = ("mapped", "hill")
+
+
+def hill_peat(spare, slope) -> np.ndarray:
+    """Share of a square that is hill peat, from yearly rain over evaporation, mm, and its mean slope, degrees."""
+    (dry, wet), (flat, steep) = HILL_PEAT_MM, HILL_PEAT_SLOPE
+    return np.clip((np.asarray(spare, float) - dry) / (wet - dry), 0, 1) * np.clip((steep - np.asarray(slope, float)) / (steep - flat), 0, 1)
+
+
+def _peaty(share: float, area: np.ndarray, wetness: np.ndarray, habitats: list[str]) -> np.ndarray:
+    """Which habitats that share of the land falls on: whole ones, the wettest first, off the river's ground and the steep."""
+    out, filled = np.zeros(len(habitats), bool), 0.0
+    for h in np.argsort(-np.nan_to_num(wetness), kind="stable"):
+        if habitats[h] in ("riverbank", "floodplain", "steep") or not area[h] > 0:
+            continue
+        out[h] = filled + area[h] / 2 < share
+        filled += area[h]
+    return out
 
 
 def named(first: str, coarsest: str, rain: float) -> str | None:
@@ -35,9 +55,10 @@ def named(first: str, coarsest: str, rain: float) -> str | None:
     return None if k == "unknown" else k
 
 
-def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "lookup") -> tuple[Places, dict]:
+def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "lookup", peat_rule: str = "mapped") -> tuple[Places, dict]:
     """`texture_rule` says where topsoil texture comes from: "lookup", by cover and rock, or "named", by the soil parent material map
     with the lookup for what it leaves out. Riverbanks and floodplains are river-laid under both.
+    `peat_rule` "hill" adds the peat that `hill_peat` expects to what the geology maps.
 
     The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
     has no soil and is left out of the areas."""
@@ -48,18 +69,20 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
             x0, y0 = math.floor(x / res) * res, math.floor(y / res) * res
             yield root, name, m, {k: v[0, 0] for k, v in fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
 
-    return _places(cells(), texture_rule)
+    return _places(cells(), texture_rule, peat_rule)
 
 
-def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "lookup") -> tuple[Places, dict]:
+def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "lookup", peat_rule: str = "mapped") -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
     m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
-    return _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule)
+    return _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
 
 
-def _places(cells, texture_rule: str) -> tuple[Places, dict]:
+def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
     if texture_rule not in TEXTURE_RULES:
         raise ValueError(f"unknown texture rule {texture_rule!r}; choose from {TEXTURE_RULES}")
+    if peat_rule not in PEAT_RULES:
+        raise ValueError(f"unknown peat rule {peat_rule!r}; choose from {PEAT_RULES}")
     rows, out, names = [], [], []
     for root, name, m, f in cells:
         names.append(name)
@@ -85,5 +108,11 @@ def _places(cells, texture_rule: str) -> tuple[Places, dict]:
     if "pr" in fields and "pet" in fields:
         bog = (fields["cover"] == "peat") & (fields["pr"].sum(-1) > fields["pet"].sum(-1))
         fen = (fields["cover"] == "peat") & ~bog
+    if peat_rule == "hill":
+        share = hill_peat(fields["pr"].sum(-1) - fields["pet"].sum(-1), fields["slope"])
+        on = np.stack([_peaty(share[j], area[j], fields["wetness[class]"][j], [c["name"] for c in classes]) for j in range(len(names))])
+        on &= (fields["cover"] != "peat")[:, None]
+        tex = np.where(on, COVER_TEXTURE["peat"], tex)
+        bog = bog[:, None] | on
     return Places(names, [c["name"] for c in classes], area.astype(float), depth.astype(float),
                   height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, rock=[str(k) for k in fields["rock"]]), fields | {"classes": classes}
