@@ -1,0 +1,15 @@
+# Wicken Fen's dipwells, kept unread for this. Written before any measured level was looked for
+question: "does the fen rule, fed 10 mm a month (one site, secondhand), hold Wicken's water where it stood, under grass?"
+rule: "fen peat over a floor at its base, no way out below, 10 mm a month from outside. Engine alone, recorded years 1950 to 2025, wicken.py"
+foretold:  # m below ground, month ends; median of the years. Open grass; half tree cover is within 0.03
+  summer mean, June to August: 0.51
+  winter mean, December to February: 0.54
+  lowest of a year: "0.83; nine years in ten between 0.55 and 1.42 or shallower"
+  highest of a year: 0.20
+  by year: "wicken.py prints summer and winter of each year from 1980. Deepest summers 1990, 1992, 1997 near 1.2; shallowest 1987, 0.05"
+  grass without the rule: "summer 1.93, winter 1.85"
+seen before: "in an abstract, summer lows 0.20 to 0.45 m below those of 1928 to 1931. Chippenham Fen nearby: winter 0.05, summer mean 0.43, falls to 1.0"
+pass: "median summer and median winter each within 0.15 m of the measured, wells away from the pumped edge. Card 2.3's mark"
+what I expect to be found: "summer passes. Winter fails: the real fen stands within 0.2 m of the surface, and the rule is 0.3 to 0.4 too dry, as a steady feed cannot fill in winter what grass took in summer"
+care: "today's fen stands above drained land and loses water to it, so the levels of 1928 to 1931 are the fairer ones for a land without drains"
+then: "no supply is tuned to it, whatever it says. The supply stays provisional"
