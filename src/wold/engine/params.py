@@ -80,6 +80,8 @@ RIVER_LAID = "silt_loam"  # prior: riverbanks and floodplains, whatever the cell
 
 # Hill peat beside what the geology maps: the share of a square rises from none to all as yearly rain over evaporation goes from the first to
 # the second, mm, and falls from all to none over these mean slopes, degrees. Chosen on build squares of the peat maps (experiments/peat_map.yaml).
+# Depth of peat where there is any, m: on ground under 10 m above the sea, where the geology maps peat above that, and elsewhere.
+PEAT_DEPTH, PEAT_LOW = (1.6, 0.65, 0.2), 10.0
 HILL_PEAT_MM = (800.0, 1200.0)
 HILL_PEAT_SLOPE = (8.0, 16.0)
 

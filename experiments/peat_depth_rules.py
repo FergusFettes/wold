@@ -56,7 +56,7 @@ def main(store: str, part: str) -> None:
     if part == "test":
         z, w, g, short, sq, p = take(2)
     print(part, len(z), "probes,", len(set(sq)), "squares of 10 km,", round(w.sum()), "of 1 km; kinds low, hill peat, rest:", np.round(np.bincount(kinds(g), w, 3), 1))
-    for rule in "ABC":
+    for rule in "ABC" if part == "build" else "AB":
         numbers, s = fit(rule, build[0], build[1], build[2])
         if part == "test":
             says = say(numbers, s, g)

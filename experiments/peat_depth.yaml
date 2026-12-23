@@ -32,3 +32,10 @@ result, build, each 10 km square left out in turn:  # 419 probes, 23 squares of 
   B: "1.6 m on low ground, 0.65 on hill peat, 0.2 elsewhere; ratio 2.05, error 0.17 m, 48 % within a factor of 2"
   C: "ratio 1.98. It gains 0.07 where 0.1 was asked, so it is dropped"
   neighbours: "ratio 1.52, about what a perfect map at 1 km could reach"
+result, test, looked at once:  # 1,229 probes, 24 squares of 10 km, 56 of 1 km
+  A: "ratio 1.79, error 0.14 m, 58 % within a factor of 2"
+  B: "ratio 1.65, error 0.12 m, 62 % within a factor of 2. It passes both marks"
+  neighbours: "ratio 1.73, so B errs no more than one probe does for the next"
+  by kind: "low ground 2.52, hill peat 2.03, the rest 1.54. The gain over one depth is all but wholly on low ground, 5.18 to 2.52"
+  weak: "deep lowland peat is known only to a factor of 2.5, and only 7 and 4 squares of 1 km hold low ground and hill peat. Most votes are thin organic soil, not bog"
+  slope: "not taken, so not read on test"

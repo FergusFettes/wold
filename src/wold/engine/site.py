@@ -8,7 +8,7 @@ import numpy as np
 
 from ..store import fetch, load_manifest
 from .core import Places
-from .params import COARSE_RAIN_MM, COVER_TEXTURE, HILL_PEAT_MM, HILL_PEAT_SLOPE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, RIVER_LAID, ROCK_TEXTURE
+from .params import COARSE_RAIN_MM, COVER_TEXTURE, HILL_PEAT_MM, HILL_PEAT_SLOPE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, PEAT_DEPTH, PEAT_LOW, RIVER_LAID, ROCK_TEXTURE
 
 
 def texture(rock: str, cover: str, habitat: str) -> str:
@@ -36,6 +36,11 @@ def hill_peat(spare, slope) -> np.ndarray:
     """Share of a square that is hill peat, from yearly rain over evaporation, mm, and its mean slope, degrees."""
     (dry, wet), (flat, steep) = HILL_PEAT_MM, HILL_PEAT_SLOPE
     return np.clip((np.asarray(spare, float) - dry) / (wet - dry), 0, 1) * np.clip((steep - np.asarray(slope, float)) / (steep - flat), 0, 1)
+
+
+def peat_depth(elevation, mapped) -> np.ndarray:
+    """Depth, m, of the peat on a square that has some: from its height over the sea, m, and whether the geology maps it as peat."""
+    return np.asarray(PEAT_DEPTH)[np.where(np.asarray(elevation) < PEAT_LOW, 0, np.where(mapped, 1, 2))]
 
 
 def _peaty(share: float, area: np.ndarray, wetness: np.ndarray, habitats: list[str]) -> np.ndarray:
