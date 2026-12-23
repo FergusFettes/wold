@@ -11,3 +11,11 @@ what each answer would mean:
   the test half must fall on the same side, or it is open
 expected: about 1.0 in the Netherlands, 1.05 in Ireland, 1.02 for all. So the old curves are the odd ones out
 known weakness: the Irish stations stand on the outer coast, as Tiree does; Larkhill and Eskdalemuir are inland, so an answer by the sea says little of them
+licence of Met Eireann's data: CC BY 4.0, by its open data page
+
+result:  # sea_wind.py, 2026-12-23
+  build: 0.98 (50-year 0.96). Dutch 0.98, Irish 0.99
+  test: 1.00 (50-year 0.99). Dutch 0.96, Irish 1.09
+  answer: ERA5 is right by the sea too, so by the rule above the old British curves are the odd ones out and the map's rise is 1.04
+  what it does not settle: the outer Atlantic coast. Of four Irish stations, Malin Head and Belmullet are 1.08 to 1.10, Shannon 1.05 and Valentia 0.92. Tiree is such a place, and there the wind may be up to 10 % stronger
+  # Larkhill and Eskdalemuir stay 11 to 12 % under their curves with nothing here to explain it but the curves' age and the reading by eye
