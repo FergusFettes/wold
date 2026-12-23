@@ -14,3 +14,7 @@ result:  # checks/c2_2_peat_map.py on the store cut at 7b9c022
   test: finds 32 %, 83 % right; north and south alike, 32 and 30 %. The simplest rule finds 18 %, 47 % right
   against what was expected: far fewer found than the half foretold. 17 % of the land is mapped as peat and wold names 7 %
   what follows: hill peat is missing from the geology map wold reads, so two thirds of peat ground is treated as mineral soil. A rule from wetness and slope is needed, built on the build squares only
+against landsim:  # its published 82 % found and 72 % right are not on this check's terms
+  its way of scoring: peat from a quarter of a square, and a match in any of the four squares beside counts (water/validate.py)
+  wold scored that way, build squares: finds 37 %, 97 % right. The simplest rule finds 20 %, 90 % right
+  its rule: not a rule to copy but the end of a Holocene run, in which peat starts and grows. No finished run is on this machine
