@@ -36,5 +36,6 @@ def run(level, data):
     part = lambda q: float((named & mapped & q).sum() / max((mapped & q).sum(), 1))  # noqa: E731
     return dict(value=found, unit="share of mapped peat found", better="higher", n=int(mapped.sum()), baseline=easy, passed=found >= 0.8 and right >= 0.7,
                 parts={"right": right, "right_simplest_rule": easy_right, "found_north_of_540_km": part(north), "found_south": part(~north),
+                       "found_by_chance": float(named.mean()), "right_by_chance": float(mapped.mean()),  # as many squares, drawn anywhere
                        "hill_rule_found": hill_found, "hill_rule_right": hill_right, "land_hill_rule": float(hill.mean()), "land_mapped_peat": float(mapped.mean()), "land_named_peat": float(named.mean())},
-                note=f"{right:.0%} of the squares it names are mapped (simplest rule {easy_right:.0%}); bog and fen are not told apart by the maps")
+                note=f"{right:.0%} of the squares it names are mapped (simplest rule {easy_right:.0%}, by chance {mapped.mean():.0%}); bog and fen are not told apart by the maps")
