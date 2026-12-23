@@ -318,12 +318,20 @@ def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off") -> np.ndar
 
 
 def directions(z, courses) -> np.ndarray:
-    """Which way each pixel drains (D8 codes), mapped rivers first."""
+    """Which way each pixel drains (D8 codes), mapped rivers first. `courses` marks them, or gives the level of each to route by
+    (`sources.ground.river_levels`), nan elsewhere; then they run the way the map says."""
     from pyflwdir import dem
+
+    from .sources.ground import LIFT_M
 
     land = np.isfinite(z)
     burnt = np.where(land, z, habitat.NODATA).astype("float32")
-    burnt[courses & land] -= habitat.P["river_carve_m"]
+    if courses.dtype == bool:
+        burnt[courses & land] -= habitat.P["river_carve_m"]
+    else:
+        burnt[land] += LIFT_M
+        on = land & np.isfinite(courses)
+        burnt[on] = courses[on]
     return dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
 
 
@@ -353,17 +361,20 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
                    tuple(bounds), complete)
 
 
-def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "once") -> Network:
+def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "once", follow: str = "arrows") -> Network:
     """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
     the flow directions in, the slow part: with it, a second run for new weather is quick.
-    `waits` "twice" is the older rule for how long water takes to reach the river."""
+    `waits` "twice" is the older rule for how long water takes to reach the river. `follow` "terrain" cuts every mapped river equally deep, as before
+    2026-12-23, and low rivers may then run against the map's arrows."""
     from .cut import climate_fields, plan_sources
-    from .sources.ground import bare_chalk, bgs625k, river_courses
+    from .sources.ground import bare_chalk, bgs625k, river_courses, river_levels
     from .sources.terrain import os_terrain50
     from .split import stages
 
     if waits not in ("once", "twice"):
         raise ValueError(f"waits is once or twice, not {waits!r}")
+    if follow not in ("arrows", "terrain"):
+        raise ValueError(f"follow is arrows or terrain, not {follow!r}")
     table, shares, days = ("off", WAITS, P["wait_days"]) if waits == "once" else ("simple", TWICE, TWICE_DAYS)
     say = stages(log)
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
@@ -379,7 +390,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     say("terrain")
     courses = river_courses(raw, fine)
     if kept is None or not kept.exists():
-        d8 = directions(z, courses)
+        d8 = directions(z, river_levels(raw, fine, z) if follow == "arrows" else courses)
         if kept is not None:
             np.save(kept, d8)
     else:

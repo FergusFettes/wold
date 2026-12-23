@@ -106,3 +106,26 @@ def test_channels_start_lower_down_on_bare_chalk():
     first = lambda chalk: rivers.network(z, d8, runoff, (0, 0, 3000, 20_000), 20, chalk=np.full((20, 3), chalk)).area_km2.min()  # noqa: E731
     assert first(False) == pytest.approx(habitat.P["channel_min_km2"], abs=0.2)
     assert first(True) == pytest.approx(habitat.P["channel_chalk_km2"], abs=0.5)
+
+
+def test_rivers_rise_from_the_sea_along_the_arrows():
+    from wold.sources.ground import AGAINST_M, climb
+
+    a, b = np.array([0, 1, 1, 3, 5, 2]), np.array([1, 2, 3, 2, 6, 7])  # 1 parts and joins again at 2; 6 ends inland
+    level = climb(a, b, np.array([1.0, 5.0, 1.0, 1.0, 2.0, 1.0]), {7: 0.0, 6: 40.0})
+    np.testing.assert_allclose(level[[0, 1, 2, 3, 5, 6, 7]], [4, 3, 1, 2, 42, 40, 0])
+    assert np.isinf(level[4])
+    wrong = climb(np.array([0, 2]), np.array([1, 1]), np.array([1.0, 1.0]), {2: 0.0})  # both arrows point at 1, and the sea is at 2
+    np.testing.assert_allclose(wrong, [2 + AGAINST_M, 1 + AGAINST_M, 0])
+
+
+def test_levels_turn_a_river_that_flat_ground_would_not():
+    z = np.ones((7, 40))
+    z[:, 0] = 0.0  # the sea lies west, and lower ground opens to the east
+    z[:, 39] = -1.0
+    levels = np.full(z.shape, np.nan, "float32")
+    levels[3, 1:39] = 0.001 * np.arange(1, 39)
+    levels[z <= 0] = 0
+    west, east = 16, 1
+    assert (rivers.directions(z, levels)[3, 2:38] == west).all()
+    assert (rivers.directions(z, levels > 0)[3, 2:38] == east).all()

@@ -47,6 +47,14 @@ sources.ground.DUG_POOL,names of dug pools,prior,,in the code
 sources.ground.NATURAL_POOL,names of natural pools,prior,,in the code
 sources.ground.STRAIGHT,length over distance below which an unnamed channel is dug,prior,,1.02
 sources.ground.LINK_SHARE,share of a water area's length on a natural river,prior,,0.2
+sources.ground.RISE_M_KM,"rise of a mapped river from the sea, m a km, for the order of routing only",prior,,0.002
+sources.ground.LIFT_M,"m that other land is raised over mapped rivers, for routing only",prior,,30.0
+sources.ground.AGAINST_M,"m that running against an arrow of the map costs, a thousand kilometres of river",prior,,2.0
+sources.ground.CANAL_WEIGHT,times its length that a canal counts,prior,,10.0
+sources.ground.GAP_M,"gap, m, that a river ending inland crosses to one that reaches the sea",prior,,500.0
+sources.ground.SEA_WIDE_M,"width, m, over which low ground is sea and not tidal river",prior,,500.0
+sources.ground.SEA_KM2,"size, km2, over which such ground is sea",prior,,25.0
+sources.ground.SEA_REACH_M,m from the sea within which a river that ends has reached it,prior,,3000.0
 sources.ground.CUT_SHARE,share of its channels upstream a river may lose at the edge of a cut before a warning; changes no field,prior,,0.1
 sources.ground.NAME_REACH_M,"how near a name must be, m",prior,,100.0
 sources.ground.DITCH_REACH_M,"reach of a mapped ditch, m",prior,,20.0

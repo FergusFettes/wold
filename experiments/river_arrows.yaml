@@ -1,0 +1,39 @@
+question: Do wold's rivers run the way the map says?
+found by: a neighbour of the model, palimpsest, on the lower Trent. At West Stockwith it turns up the Idle and reaches the Humber by the Don
+why: >
+  Mapped rivers were all cut 30 m into the terrain, and the ground then filled from the sea. A river that lies under the level it runs out at is
+  filled flat, so on low ground nothing says which way it runs. OS Open Rivers gives the direction of all but 55 of its 193,722 links
+data: OS Open Rivers, Open Government Licence v3
+count before: >  # links over 300 m, not canals, both ends within 75 m of a channel. River length that runs against its arrow
+  1.24 % where the mean flow is under 0.1 m3/s, 0.89 % to 1, 1.64 % to 10, 2.91 % over 10 (177 of 6,097 km). Witham, Dee, Idle, Trent, Humber lead
+rule: >
+  A mapped river stands at a level that rises from the sea along the arrows, a tenth of a millimetre a pixel, and all other land 30 m higher than it is.
+  Where water parts, it takes the shortest way. Canals count ten times their length. To run against an arrow counts as 1,000 km, so it happens only where
+  there is no other way out. A river that ends inland goes on to the nearest that reaches the sea, if within 500 m, or else starts from the ground there
+prediction, before any run:
+  - against the arrow falls under 0.3 % of length in every class of flow, and under 0.5 % over 10 m3/s
+  - the lower Trent carries 90 to 120 m3/s at Gainsborough and at Keadby
+  - 3.1 (drained area) stays at 0.96 to 0.98, or gains a little on rivers of low ground; no more than 5 gauges of the build half change by over 10 %
+  - 3.2 to 3.4 (season and floods) move by less than 0.02
+first cut: >  # britain-arrows, every canal cut as a river is
+  Against the arrow 0.28 % of all length and 0.96 % over 10 m3/s. Trent at Keadby 90 m3/s, from 2. Three build gauges by the Colne lost their basin.
+  What was left lay beside canals: Colne, Pinn, Goyt, Wincham Brook, Semington Brook. A river next to a canal that stands lower slips into it
+second rule: canals are cut only where a river leaves by one. Expected - over 10 m3/s under 0.5 %, and the three gauges back
+second cut: "0.28 % of all and 0.88 % over 10 m3/s: canals were not the fault. The whole Thames turned up the Colne and Pinn at Staines"
+why the Thames turned: >
+  The tidal Thames stands at sea level on the terrain, so it counted as sea, and a stub of river by Richmond as its outlet. Upstream of it the levels no longer rose.
+  Now only low ground 500 m wide is sea. On test boxes the Thames at Kingston, the Dee at Chester and the Witham at Boston drain what they should
+third cut: >  # one pass of the checks, test halves included
+  Against the arrow 0.22 % of all, 0.22 % over 10 m3/s; Trent at Keadby 89.8 m3/s; all 195 build gauges kept. 3.1 build 0.949, test 0.960; 3.2 1.26 and 1.21;
+  3.3 0.656 and 0.62; 3.4 0.424 and 0.45. But 3.13 fell to 0.949 from 0.959, under its mark
+what the third cut got wrong:
+  - drained fen at or under 0 m was not raised with the rest of the land, so water crossed fields there and not by the drains
+  - some of the map's arrows are wrong. Three links meet on the upper Trent, Goyt and Dane and all point in, which shut those rivers off from the sea
+  - to leave out canals that carry no river gained nothing, and is dropped
+test boxes: "river over 10 km2 off the map, before, and now: Midlands 0.65 and 0.69 %; Fens and the Wash 7.6 and 8.6"
+fourth cut, expected: 3.13 at 0.955 or more; against the arrow under 0.4 %, as wrong arrows now count against it; the rest as in the third
+fourth cut, result: >  # the default from 23 December 2026. The old network is out/rivers/britain-terrain.npz
+  Against the arrow 0.34 % of all and 0.08 % over 10 m3/s. Trent at Keadby 90.5 m3/s. 3.13 0.958, and 0.967 join the right next river, from 0.943.
+  3.1 build 0.949 and test 0.965, 3.2 1.26 and 1.22, 3.3 0.656 and 0.621, 3.4 0.423 and 0.451. The forecast holds
+  Worse - 1.6 on test, 0.813 m from 0.733, though better on build, 0.723 from 0.758. One gauge on the build half, 47015, now drains 0.90 of its area, from 1.01
+left out: the habitat fields of the store are still cut by the terrain alone, so their streams on flat land may drain to the wrong river
