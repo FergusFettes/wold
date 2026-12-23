@@ -56,7 +56,7 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 | 1.3 | Habitat areas: bank, floodplain, slopes | P A | river sediments on the geology map; flood zones only as a comparison, being modelled | *area within a quarter* | UNTESTED; the floodplain rule gives the Trent a 15 m flood | next |
 | 1.4 | Rock and loose cover under the soil | G P C | borehole logs (?) | *right class 4 in 5* | UNTESTED | later |
 | 1.5 | Landslips, scree and gullies | G A C | mapped landslides (?) | *better than slope alone* | NONE | later |
-| 1.6 | Level of the river beside the ground | P A C | the same lidar | *middle river pixel within 0.5 m, what lidar at 50 m gives* | FAIL: 0.73 m on test, 0.76 on build; without our bank rule 1.26. Evening the terrain along the river gives 0.63 on build | now |
+| 1.6 | Level of the river beside the ground | P A C | the same lidar | *middle river pixel within 0.5 m, what lidar at 50 m gives* | FAIL: 0.81 m on test, 0.72 on build; without our bank rule 1.24. Evening the terrain along the river helps on build, not yet built | now |
 
 ## Card 2. Still water and wet ground
 
@@ -92,8 +92,8 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 | 3.10 | Tidal reach | P C | recorded limits (?) | *within 5 km* | UNTESTED | later |
 | 3.11 | Ice, and rivers that dry up | A C | station and gauge records (?) | *days within a quarter* | NONE | later |
 | 3.12 | Wandering channels, cut-offs, islands | G P | old maps against new (?) | *movement a year within a factor of 2* | NONE | later |
-| 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | PASS: 95.9 %. It tests snapping only, as mapped rivers steer the routing | now |
-| 3.15 | Rivers run the way the map says | G A C | the arrows of OS Open Rivers | *under 0.5 % of length against its arrow, of all and of rivers over 10 m3/s* | RESULT | now |
+| 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | PASS: 95.8 %; 96.7 % of rivers join the right next one. It tests snapping only, as mapped rivers steer the routing | now |
+| 3.15 | Rivers run the way the map says | G A C | the arrows of OS Open Rivers | *under 0.5 % of length against its arrow, of all and of rivers over 10 m3/s* | PASS: 0.34 % of all, 0.08 % of large rivers; before the arrows steered the routing 1.2 and 2.9 % | now |
 | 3.14 | Low flow against high within a season: movers wait for a low day | A C | gauge flow records | *ratio within 1.5* | NONE | next |
 
 ## Card 4. Soil
