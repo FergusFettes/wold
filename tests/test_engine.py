@@ -10,7 +10,7 @@ from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spel
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
-from wold.engine.site import _peaty, hill_peat, named, nitrogen
+from wold.engine.site import _peaty, hill_peat, named, nitrogen, peat_depth
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
