@@ -18,3 +18,7 @@ against landsim:  # its published 82 % found and 72 % right are not on this chec
   its way of scoring: peat from a quarter of a square, and a match in any of the four squares beside counts (water/validate.py)
   wold scored that way, build squares: finds 37 %, 97 % right. The simplest rule finds 20 %, 90 % right
   its rule: not a rule to copy but the end of a Holocene run, in which peat starts and grows. No finished run is on this machine
+landsim's peat on the same squares:  # written before scoring. experiments/peat_landsim.py, the last frame of its reference run
+  peat there: its top deposit is peat thicker than 0.5 m, its own way of counting; and any peat at all, shown beside it
+  kinds: the maps do not part them, so squares are sorted by land. Dry country, rain at most evaporation, mostly fen; wet and under 200 m, mostly raised bog; wet and higher, mostly blanket bog
+  expected: on our ruler it finds about 65 % and is 55 % right, against wold's 25 and 81 on build. It finds most of the blanket bog and little of the fen. Peat by either finds about 70 %
