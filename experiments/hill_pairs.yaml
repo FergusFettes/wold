@@ -1,0 +1,34 @@
+# How much windier hills are, from pairs of German stations. Written before any gust was read
+base_radius_m: 5000
+winds_from: [180, 210, 240, 270, 300, 330]
+south_limit: 47.85  # no Alps
+top_m: 1500         # Feldberg and Arber are rounded, if higher than Britain
+winters: 15         # in common, October to March from 1990, nine days in ten reported
+mates: 5
+fewest_mates: 3
+mate_km: 150
+group_km: 25
+seed: 20261223
+data: DWD Climate Data Center, daily climate observations (KL), historical, 270 wind stations fetched 2026-12-23. CC BY 4.0. Copernicus GLO-90 heights
+steady: mast 8 to 30 m high, its height within 1 m and its place within 1 km over each winter used. Every gust is taken to 10 m on open ground (EN 1991-1-4)
+measure: for each winter, log of the station's highest gust over a lowland neighbour's; median over winters, mean over neighbours. The 50-year ratio is shown beside it
+kinds:  # height is above the mean of the land within 5 km
+  lowland: below 450 m, within 15 m of the land about it, relief under 35 m
+  hill: 40 m or more above
+  valley: 40 m or more below
+  upland: neither, where the land is above 450 m
+halves: stations of one kind within 25 km of each other stay together; groups are shuffled and dealt in turn. Hills are only paired with lowland stations of their own half
+rules: in hill_pairs.py. The three with nothing fitted are the present rule, no rule, and the building code read properly (altitude of the foot, plus the hill's shape)
+choose: the lowest error on the build half with each massif left out in turn. Within 0.01, the one with fewer fitted numbers
+pass:  # on the test half, opened once, for the chosen rule
+  hills: root mean square log error under 0.12, and mean within 0.05 either way
+  better: than the present rule on the same hills
+expected:
+  - the present rule is too strong on hills above 700 m by 20 to 40 %
+  - the code read properly is within 10 % on average there
+  - fitted, altitude alone needs about 0.0004, near Quine's 0.0003
+  - lowland stations scatter by about 0.10 among themselves, which no rule can beat
+  - valleys are calmer than any rule without shelter says
+doubts:
+  - trees and buildings round each mast are not known
+  - the best-known summits' record gusts are common knowledge, so the author is not wholly blind to them
