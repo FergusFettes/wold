@@ -114,3 +114,8 @@ peat depth inside a square, written before it is run:  # bog_spread.py probes; t
   asks: "does peat lie deeper where the model's bog began earlier, spot by spot within a square? Slope is shown beside it, as creep follows slope and may add nothing to it"
   depth by age: "what the square's own run had grown by that many years after its start"
   expected: "rank likeness inside squares 0.1 to 0.3 for age and as much for flatness. Middle depth on mapped hill peat falls from 1.5 to 0.9 to 1.2 m, probes 0.68"
+peat depth inside a square, result:  # 15 squares, 327 build probes
+  likeness: "0.06 for the age of the start, quarters -0.09 and 0.16; 0.07 for flatness. FAIL. On 50 m ground neither says where peat lies deep"
+  hills, peat mapped: "0.37 m at the middle probe from 1.5, probed 0.65; but quarters 0 and 2.2 against 0.19 and 0.78. The middle is near by mixing none with too much. FAIL on spread"
+  spots left without a bog: "33 % of them have under 0.1 m of peat, 35 % of all probes. The model's edge of the bog is no edge in the ground"
+  verdict on creep: "it brings starts nearer the dates, gap 0.92 to 0.67, and gives no better map, order or depth than before. Kept as an experiment, not in the engine"
