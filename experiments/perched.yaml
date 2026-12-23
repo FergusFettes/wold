@@ -1,0 +1,19 @@
+# Water that perches on tight subsoil. Written before it is built
+why: "38 % of the build pits have a layer that lets effectively no water down, 31 cm deep at the middle, and wold's winter water there lies 14 m down (pits_gley.yaml)"
+rule:
+  ground: "each kind of land on a hill or terrace, not floodplain, riverbank, bog or fen, splits in a free part and tight parts that lie side by side. The tight share comes from the build pits by cover, or by rock where no cover is mapped. The tight share has its layer at three depths in equal parts, the middles of the thirds of the build pits' depths"
+  water: "what the soil passes stands on the layer. It leaks down to the water table at a fixed rate, seeps sideways to the stream through the soil by the rule of a slab beside a stream, and runs off when it reaches the surface. Roots drink from it"
+  not in it: "cracks that open in dry summers, field drains, storms within a month, clay washed down over thousands of years. Tight ground born with its cover is not yet told apart from that clay, so history must not use this"
+leak: # nothing fitted: both ends of what is measured are run
+  formula refused: "LandIS conductivities are worked out from texture, not measured; the file names no unit"
+  loose end: "13 tills in Morayshire, in place, Guelph permeameter: 1.2 to 1300 mm a day, 27 at the middle (MacDonald et al. 2012, table 1). Weathered till in Iowa, in wells, 7 to 43 mm a day, mean 10 (Iowa Geological Survey 2007, TIS 51, p. 19). Run at the middles of the thirds of the 13"
+  tight end: "unweathered till below it, in wells, 0.02 to 0.26 mm a day, mean 0.04 (the same page). Run at 0.04"
+  refused by the sites: "Danish and Shropshire papers, two theses and reports. Brimstone Farm stays shut"
+exam 1, pits: "gleyed within 40 cm, chance that a gleyed pit ranks over another. Shares learnt on one half of the 20 km squares and scored on the other, both ways round. Marks to beat: the tight share alone, 0.62 for wold's mean winter water, 0.64 for the pit's own slope. If wold only ties with the share alone, its water has earned nothing here"
+exam 2, rivers: "build gauges, where nobody judged a layer by eye. Where a basin's tight share is high its water should not wait: rivers there should swing more between winter and summer than the rule by four rocks gives them, and rise sooner. Rank likeness of tight share with the miss in winter over summer, and with months late. Then the waiting share is cut by the tight share, no number fitted, and the miss counted again"
+expected:
+  pits, tight end: "0.66 to 0.69, and the share alone 0.66 to 0.68. A tie: it is the map that knows, not the water"
+  pits, loose end: "0.60 to 0.64. Two of the three rates pass all winter's rain, so little perches"
+  winter water on tight ground, tight end: "within 0.2 m of the surface from December to March, gone below the layer by July"
+  rivers, swing: "likeness 0.2 to 0.4. Winter over summer 1.24 times out from 1.26, as chalk is known already"
+  rivers, autumn: "no sooner, within 0.1 month. The soil must fill first either way"
