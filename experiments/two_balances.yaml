@@ -6,3 +6,9 @@ expected:
   map's formula, new air: "too much flow, as less is asked: 35 to 45 %"
   engine, average year: "loses more than recorded years do by 10 to 30 mm, as an average summer has no dry month"
 use: "if the engine on recorded years and new air is no worse than the map's formula as it is, the map can be fed by the engine and the formula goes"
+result, 195 build gauges, yearly flow within a tenth and the middle miss:  # two_balances.py
+  map's formula: "39 % and 86 mm on the old air; 56 % and 68 mm on the new. It does better on the new air, not worse: FAIL of the forecast"
+  engine, recorded years: "32 % and 101 mm; 48 % and 81 mm"
+  engine, average year: "22 % and 121 mm; 38 % and 92 mm. It loses 25 to 30 mm more than recorded years, as foretold"
+  over 1,500 mm, new air: "the formula 94 mm too little flow, the engine 107"
+so: "the engine on new air beats the formula as it is, so it could feed the map; but the formula on new air is nearer still. The map keeps the formula, takes the new air, and every build prints the engine's yearly loss beside it. The engine takes 26 mm a year more than the formula"
