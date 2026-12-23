@@ -12,3 +12,14 @@ expected:
   - seepage wets 4 to 8 % of the land and catches 25 to 35 % of fen off peat; the lowest ground of the same area catches 20 to 30 %
   - upland flushes least, as hard rock is tight in the map; lowland fen most
   - half is not reached, so it fails the mark but beats the lowest ground
+result by the score as written:  # seepage.py score, 670 build squares
+  seepage alone: "3.7 % of land wet; 35 % of fen off peat caught, lowest ground of the same area 20 %. Lowland fen 43 and 20, flush 23 and 16, reedbed 48 and 33"
+  with today's wet ground: "13.3 %; 61 and 56 %"
+the score is at fault:  # found after it, by a control it lacked
+  "Fen squares hold 3 ha of fen in the middle, so any rule that wets a little of every square catches it. The same wet land spread evenly over all squares catches 43 % for
+  seepage and 76 % for both; dealt at random among squares 28 and 42 %. Seepage wets 4.7 ha of a fen square and 3.7 of any square. So 61 % is no pass, and the lowest ground was too weak a rival"
+second score, by 50 m pixel, build squares:  # written before it is run
+  lift: share of mapped fen off peat that the rule wets, over the share of all land off peat in the same 10 km squares that it wets. 1 is no skill
+  against: the lowest ground over the stream, by pixel, of the same area; and the same seepage rule told nothing of rock (one conductivity, recharge everywhere)
+  mark: lift over that of the lowest ground, and over that of the rule without rock
+  expected: "seepage 2 to 3; lowest ground 3 to 4; without rock 2. So rock adds a little and height over the stream wins. FAIL"
