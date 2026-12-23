@@ -20,3 +20,15 @@ next, the three riparian build sites, before their levels are read:
   known from the notes: floodplain ground stands about 1 to 2 m over the river gauge's zero, at Tarland and Robberby
   expected: Tarland and Robberby summer 0.8 m deep, winter 0.4, one fifth of the summer within 0.5 m. So rivers that swing drain their banks as wold says, and Boxford is a matter of chalk
   Allt Roy: summer 0.3 m, winter 0.15, peaty gley fed from the hill
+result, riparian build sites:  # riparian_levels.py, riparian_wold.py. Six tubes a site, not independent: some are a neighbour's record shifted
+  Tarland: summer 0.69 to 1.11 m deep, winter 0.46 to 1.02. Hardly ever within 0.5 m
+  Robberby: summer 0.22 to 0.41 m, winter 0.04 to 0.26. Within 0.5 m for 72 % of the summer or more
+  Allt Roy: summer 0.27 to 0.71 m, winter 0.09 to 0.59
+  ground over the river in summer: Tarland 1.0 to 2.0 m, Robberby 0.7 to 1.2
+  wold, floodplain squares near, at the same height: Tarland summer 1.69 m, winter 1.00 in the middle of 22; Robberby 1.88 and 0.80 of 33. The sites' own squares are not known
+  prediction: Tarland right, Robberby far wetter than expected, Allt Roy deeper
+what follows:
+  - at all three floodplains measured, soil water in summer is nearer the ground than in wold, by about 0.8, 1.6 and 1.9 m
+  - two causes to part. wold's floodplains stand 1.8 to 2.2 m over their stream, against 0.7 to 2.0 measured here. And soil water stands above the river, by up to 0.9 m on summer average, where wold lets the table fall to it
+  - the boreholes could not show this. Their middle was 2.67 m
+test sites: Invercauld, Carlisle, Dun Fell. Not read
