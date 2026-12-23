@@ -53,13 +53,13 @@ P = {k: v[0] for k, v in PARAMS.items()}
 # The classes' own wetness is the default; per-cell wetness follows from `wetness()`.
 # Riverbank scour: ground lost to the river, 0.0012 to 0.0046 a year in seven English and Welsh catchments (Janes et al.
 # 2017, eroded area by channel length and width, over banks one channel width wide on each side); 0.03 fits only an actively moving bend.
-# Flood days: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11 (Nixon 1959, secondhand). The floodplain's 10
-# has no source.
+# Flood days: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11 (Nixon 1959, secondhand). The floodplain's
+# 2.2 is the middle of 139 English gauges over the flood passed in two years of three (experiments/floods.yaml); it was 10 before 2026-12-23.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
 CLASSES = [
     dict(name="water", wetness=1.0, treeless=True, flood_days=365.0, soil_depth=None, scour=0.0),
     dict(name="riverbank", wetness=0.3, treeless=False, flood_days=2.0, soil_depth=1.5, scour=0.003),
-    dict(name="floodplain", wetness=0.4, treeless=False, flood_days=10.0, soil_depth=1.5, scour=0.002),
+    dict(name="floodplain", wetness=0.4, treeless=False, flood_days=2.2, soil_depth=1.5, scour=0.002),
     dict(name="valley_floor", wetness=0.5, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
     dict(name="lower_slope", wetness=0.15, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),
     dict(name="mid_slope", wetness=0.05, treeless=False, flood_days=0.0, soil_depth=None, scour=0.0),

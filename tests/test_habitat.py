@@ -84,8 +84,8 @@ def test_only_the_riverbank_takes_other_values():
 
 
 def test_the_floodplain_takes_other_flood_days():
-    old = habitat.classes(floodplain_flood_days=2.0)
-    assert old[habitat.FLOODPLAIN]["flood_days"] == 2 and habitat.CLASSES[habitat.FLOODPLAIN]["flood_days"] == 10
+    old = habitat.classes(floodplain_flood_days=10.0)
+    assert old[habitat.FLOODPLAIN]["flood_days"] == 10 and habitat.CLASSES[habitat.FLOODPLAIN]["flood_days"] == 2.2
     assert [c for k, c in enumerate(old) if k != habitat.FLOODPLAIN] == [c for k, c in enumerate(habitat.CLASSES) if k != habitat.FLOODPLAIN]
 
 
