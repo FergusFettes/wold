@@ -19,7 +19,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | Reservoirs are left out of the natural water, and with them the lakes that stood there before the dam | Loch Ericht and Thirlmere are dry ground. Old outlines or levels would mend it, as from the Bathymetrical Survey of the Scottish lochs | later |
 | Landslips and avalanches never happen; scour is zero away from rivers | Fresh ground on slopes | none yet |
 | Bog and fen are where today's map has peat, yes or no | Peat starting, spreading, bursting or drying | 8.6 |
-| Wet ground is fed only by its own rain, its stream and, on fen peat, a set 10 mm a month. No springs, and no seepage at the foot of slopes | Most small fens off peat. How many wold keeps wet is not known yet (experiments/seepage.yaml) | 2.2 |
+| Wet ground is fed only by its own rain, its stream and, on fen peat, a set 10 mm a month. No springs, and no seepage at the foot of slopes | Most small fens off peat: by 50 m pixel wold wets 27 % of them on 6.5 % of the land, 4 % by default. Seepage placed by rock was tried and made the placing worse (experiments/seepage.yaml) | 2.2 |
 | A fen's supply is the same every month of every year | A failed spring | 2.3 |
 | Steep ground starts at 30 degrees, and habitats at 2, 10 and 40 m over the stream; soil depth is fixed | Erosion and build-up; ground that is in between | 4.1 |
 | No place is calmer than flat land | Sheltered valleys: storms there are too many, not too few | 5.8 |
