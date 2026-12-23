@@ -26,3 +26,16 @@ asked for by the orchestrator, before any fit:
 rivers:
   what: the same store under wights' build gauges
   expected: winter over summer flow, the middle river from 1.7 out to about 1.35, no better than wights' 1.28 fitted to those rivers alone
+
+result:  # rock_water.py, rock_water_place.py, rock_water_rivers.py; build wells and build gauges only, test wells not scored yet
+  left out as likely pumped: 76 of 410, 19 %, twice what was expected
+  memory, days: chalk 180, limestone 60, sandstone 120 (300 expected), clay rocks 90, young sands 180
+  follows the months, middle correlation: chalk 0.69, limestone 0.60, clay rocks 0.59, sandstone 0.52, young sands 0.47. At 45 days 0.59, 0.58, 0.56, 0.49, 0.31
+  yield: chalk 0.041, limestone 0.025, sandstone 0.086, clay rocks 0.024, young sands 0.074
+  against published: limestone and sandstone lie inside Allen et al. 1997; chalk is two to three times their 0.01 to 0.03
+  swing within 1.5, deeper wells: 30 % on the wells it was fitted to, 26 % on squares left out. One number 20 %. 40 % expected
+  place between stream and ridge: does not explain the swing. A curve that rises to the ridge does worse than a flat one, 20 % against 26
+  neighbours: two wells on one rock in one 10 km square agree within 1.5 in 37 % of 94 pairs. Rock and place at this grain cannot reach the card's 2 in 3
+  shallow wells: height over stream at the well's own pixel less depth, middle error 1.16 m, by its square 1.56 m. The pass mark is 0.5
+  rivers, basins left out: the wells' memories 1.29 out, 47 days everywhere 1.29, one number for every river 1.30. 1.35 expected
+  chalk rivers, only 10: worse with the wells' 180 days, 2.19 out against 1.61. Wells and rivers do not agree on one chalk store
