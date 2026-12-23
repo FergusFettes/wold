@@ -178,13 +178,13 @@ with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et
 | Habitat | Flood days a year | Scour, chance a year | Basis |
 |---|---|---|---|
 | riverbank | 2 | 0.003 | see below |
-| floodplain | 2.2 | 0.002 | days see below, scour a prior |
+| floodplain | 10 | 0.002 | priors, see below |
 | steep | 0 | 0.005 | prior |
 | other land | 0 | 0 | prior |
 
 - *Bank scour.* Janes et al. (2017) mapped erosion over up to 150 years. As a yearly chance of losing a bank stand it comes to 0.0012 to 0.0046.
 - *Bank flood days.* British rivers top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959; `GAP 7`).
-- *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). As an option, each year's days follow the cube of the river's flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). Days with water left standing in hollows are not counted (`GAP 23`).
+- *Floodplain flood days.* Ten has no source, and is too many days of flood. The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). As an option, each year's days follow the cube of the river's flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). With 2.2 days the tree model weald grows woods of nearly twice the basal area on four English floodplains, led by beech, and alder falls to 1 to 2 %. So the ten days stand in for wet roots, which that run did not count otherwise, and they stay the default until the water table of floodplains is right. Days with water left standing in hollows are not counted (`GAP 23`).
 
 ### 7.3 Height over the water
 
