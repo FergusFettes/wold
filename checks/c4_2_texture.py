@@ -1,6 +1,6 @@
 """4.2 Topsoil texture group (coarse, medium, fine) and stoniness, from WoSIS British profiles (0-30 cm, layer-weighted),
 against the texture wold gives the profile cell's largest habitat, by its default rule and by the names on the
-soil parent material map (`named_...`). wold has no stones, so stony ground is reported apart."""
+soil parent material map (`lookup_...`). wold has no stones, so stony ground is reported apart."""
 
 import csv
 from collections import defaultdict
@@ -73,7 +73,7 @@ def run(level, data):
     prof = {r["profile_id"]: r for r in csv.DictReader(open(data.file("wosis_gb_profiles.csv"))) if part.get(r["site_id"]) == data.part}
     top = topsoil(data.file("wosis_gb_layers.csv"), prof.keys())
     to = Transformer.from_crs(4326, 27700, always_xy=True)
-    seen, pred, by_name, stones, survey = [], [], [], [], []
+    seen, pred, by_lookup, stones, survey = [], [], [], [], []
     for pid, t in top.items():
         x, y = to.transform(float(prof[pid]["longitude"]), float(prof[pid]["latitude"]))
         try:
@@ -86,9 +86,9 @@ def run(level, data):
             s = t["clay"] + t["sand"] + t["silt"]
             seen.append(group(usda(*(100 * t[k] / s for k in ("clay", "sand", "silt")))))
             pred.append(group(pl.texture[0][int(np.argmax(pl.area[0]))]))
-            by_name.append(group(site.read([STORE], [(pid, x, y)], texture_rule="named")[0].texture[0][int(np.argmax(pl.area[0]))]))
+            by_lookup.append(group(site.read([STORE], [(pid, x, y)], texture_rule="lookup")[0].texture[0][int(np.argmax(pl.area[0]))]))
             survey.append("scotland" if prof[pid]["dataset_code"] == "GB-SCT-NSIS1" else "other")
-    seen, pred, by_name, survey = (np.array(v) for v in (seen, pred, by_name, survey))
+    seen, pred, by_lookup, survey = (np.array(v) for v in (seen, pred, by_lookup, survey))
     classes = ("coarse", "medium", "fine")
     parts = {}
     for sv in ("all", "scotland", "other"):
@@ -96,12 +96,12 @@ def run(level, data):
         for c in classes:
             k = m & (seen == c)
             parts[f"{sv}_{c}"] = float(np.mean(pred[k] == c)) if k.sum() >= MIN_N else None
-            parts[f"named_{sv}_{c}"] = float(np.mean(by_name[k] == c)) if k.sum() >= MIN_N else None
+            parts[f"lookup_{sv}_{c}"] = float(np.mean(by_lookup[k] == c)) if k.sum() >= MIN_N else None
             parts[f"{sv}_n_{c}"] = int(k.sum())
         if m.any():
             common = max(classes, key=lambda c: (seen[m] == c).sum())
             parts[f"{sv}_right"] = float(np.mean(pred[m] == seen[m]))
-            parts[f"named_{sv}_right"] = float(np.mean(by_name[m] == seen[m]))
+            parts[f"lookup_{sv}_right"] = float(np.mean(by_lookup[m] == seen[m]))
             parts[f"{sv}_right_commonest"] = float(np.mean(seen[m] == common))
     scored = [parts[f"all_{c}"] for c in classes if parts[f"all_{c}"] is not None]
     v = min(scored)

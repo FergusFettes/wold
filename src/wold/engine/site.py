@@ -60,9 +60,9 @@ def named(first: str, coarsest: str, rain: float) -> str | None:
     return None if k == "unknown" else k
 
 
-def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "lookup", peat_rule: str = "mapped") -> tuple[Places, dict]:
-    """`texture_rule` says where topsoil texture comes from: "lookup", by cover and rock, or "named", by the soil parent material map
-    with the lookup for what it leaves out. Riverbanks and floodplains are river-laid under both.
+def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
+    """`texture_rule` says where topsoil texture comes from: "named", by the soil parent material map with the lookup for what it
+    leaves out, or "lookup", by cover and rock alone. Riverbanks and floodplains are river-laid under both.
     `peat_rule` "hill" adds the peat that `hill_peat` expects to what the geology maps.
 
     The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
@@ -77,7 +77,7 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
     return _places(cells(), texture_rule, peat_rule)
 
 
-def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "lookup", peat_rule: str = "mapped") -> tuple[Places, dict]:
+def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
     m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
     return _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
@@ -101,7 +101,7 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
         own = None
         if texture_rule == "named":
             if "texture_first" not in f:
-                raise ValueError(f"{root}: no texture_first; cut the store again")
+                raise ValueError(f"{root}: no texture_first; cut the store again, or ask for texture_rule='lookup'")
             own = named(*(m["fields"][k]["enum"][int(np.nan_to_num(f[k]))] for k in ("texture_first", "texture_coarsest")), float(np.sum(f["pr"])))
         rows.append((area / area.sum(), f["soil_depth[class]"], f["height_over_stream[class]"], [c["wetness"] for c in classes],
                      [own if own and c["name"] not in ("riverbank", "floodplain") else texture(rock, cover, c["name"]) for c in classes]))

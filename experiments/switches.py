@@ -170,7 +170,7 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
-          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "lookup", peat_rule: str = "mapped", gauged_floods: bool = False, held_floodplain: bool = False, rain_swing: bool = False):
+          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool = False, held_floodplain: bool = False, rain_swing: bool = False):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -347,7 +347,7 @@ def main():
     ap.add_argument("--gauged-floods", action="store_true", help="the floodplain floods 2.2 days in the mean year, as gauges show, more after wet winters; the bank keeps its days")
     ap.add_argument("--flood-years", action="store_true", help="flood days follow each winter's flow, in place of the same every year")
     ap.add_argument("--wind", choices=("hill", "altitude"), default="hill", help="altitude is the building code's rule, the default before 2026-12-23")
-    ap.add_argument("--texture", choices=TEXTURE_RULES, default="lookup", help="named takes topsoil from the soil parent material map")
+    ap.add_argument("--texture", choices=TEXTURE_RULES, default="named", help="named takes topsoil from the soil parent material map; lookup, from rock and cover, was the rule before 2026-12-23")
     ap.add_argument("--peat", choices=PEAT_RULES, default="mapped", help="hill adds peat where rain far exceeds evaporation and the ground is not steep")
     ap.add_argument("--trees", choices=("bins", "individuals"), default="bins")
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
