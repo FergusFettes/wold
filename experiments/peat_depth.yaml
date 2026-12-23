@@ -27,3 +27,8 @@ rules, before they are scored:  # peat_depth_rules.py
   height of 10 m: "chosen after the build depths were seen, from a gap in the squares' heights between 5 and 32 m"
   expected: "left-out build, ratio: A 2.3, B 1.9, C 1.85. Test, B: middle error 0.25 m, ratio 2.0. Neighbours 200 m to 1 km apart: ratio 1.5"
   pass: "test ratio of B under 2, and under A's. C is taken only if it beats B by 0.1 on build and is no worse on test"
+result, build, each 10 km square left out in turn:  # 419 probes, 23 squares of 10 km, 39 of 1 km
+  A: "0.28 m; ratio 2.33, error 0.20 m"
+  B: "1.6 m on low ground, 0.65 on hill peat, 0.2 elsewhere; ratio 2.05, error 0.17 m, 48 % within a factor of 2"
+  C: "ratio 1.98. It gains 0.07 where 0.1 was asked, so it is dropped"
+  neighbours: "ratio 1.52, about what a perfect map at 1 km could reach"
