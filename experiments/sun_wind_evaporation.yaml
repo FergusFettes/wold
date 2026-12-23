@@ -9,3 +9,13 @@ expected:
   months: "within 10 % from March to October; winter up to 30 % out, on little water"
   spread: "5 %"
   over 1500 mm: "wold's year falls from about 600 mm to 500"
+result, stations:  # height_evaporation.py; 50 stations; the 1 km averages as wold would use them, and in brackets the 5 km grids of the same months
+  bands: "0.93, 0.94, 1.04 and 0.99 of the station's year from low to high; 1.01 over 1,500 mm of rain (0.99, 0.98, 1.03, 1.00; 1.03). PASS. Hargreaves 1.08, 1.05, 1.07, 1.07; 1.15. Thornthwaite 0.95, 0.97, 1.17, 1.18; 1.20"
+  months: "March to October 0.90 to 1.02 (0.98 to 1.04). PASS; Hargreaves reaches 1.17. December 0.71 and January 0.82, on little water"
+  spread: "6.5 % (6.1) beside Hargreaves' 6.4. A tie, and short of the 6 % set"
+  so: "beats Hargreaves on two of three, and misses the third by half a point. The averages are 5 % low on low ground as 2015 to 2025 were warmer and sunnier than 1981 to 2010; with the years matched that goes"
+  reading of the mark: "'fail none' is not met to the letter. Whether a tie on spread stands in the way is the orchestrator's to say"
+at the gauges, written before it is run:  # dry_east.py with this evaporation
+  asks: "the engine's yearly loss against rain less flow, 195 build gauges, nothing else changed"
+  expected: "over 1,500 mm of rain, 176 mm too much falls to 70 to 100; 800 to 1,500, 70 to 20 to 45; under 800, 29 to 0 to 25. What is left on wet hills is within what gauges miss of rain"
+  winter over summer: "wold's swing grows a little less in the west, as autumn dries less. No better than now within 0.03, as the waits were fitted to the old evaporation"

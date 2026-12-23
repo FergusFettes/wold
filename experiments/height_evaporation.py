@@ -65,7 +65,7 @@ def physical(ceda: Path, x, y, z, lat, both) -> dict[str, np.ndarray]:
     def look(path, name):
         with h5py.File(path) as f:
             e, n = f["projection_x_coordinate"][:], f["projection_y_coordinate"][:]
-            r, c = (np.abs(k[:, None] - v[None]).argmin(1) for k, v in ((n, y), (e, x)))
+            r, c = (np.abs(k[:, None] - v[None]).argmin(0) for k, v in ((n, y), (e, x)))
             v = f[name][:].astype(float)[:, r, c].T
         return np.where(np.abs(v) < 1e10, v, np.nan)
 
