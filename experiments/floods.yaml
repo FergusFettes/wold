@@ -1,0 +1,18 @@
+# Card 3.7: how many days a year a river tops its bank, by how much and in which season. Written before any daily flow was read
+data:
+  flows: Environment Agency Hydrology API, daily mean flow. Open Government Licence v3, no login. England only
+  bankfull: the National River Flow Archive's bankfull flow at each gauge, as landsim already holds it. Its terms forbid passing the data on and storing it over 30 days, so no value goes in the repo until that is settled
+split: whole hydrometric areas, wold.cards.deal with the seed "floods"; under 30 areas, half and half
+measured: days a year over bankfull, share of them in October to March, share of years with none, and the days in the wettest year of ten
+rule:
+  flow of a day: lognormal about the month's flow, which wights' rivers give. Its spread within a month from the share of flow that comes from the ground (chalk narrow, clay wide), fitted on build
+  bank: the flow that fills the channel, the size of the flood passed every other year or so, fitted on build as a multiple of the mean flow by the same share. 5 for every river today
+  years: the engine's own months for that year, so a wet year floods more and a dry year may not flood at all
+  water over the floodplain: depth from flow over bankfull; how long hollows hold it has no data (GAP 23)
+simplest rule: the build rivers' middle number of days everywhere. wold today has 2 at the bank, 10 on the floodplain, every year alike
+pass: days within a factor of 2 at 2 gauges in 3, and better than the simplest rule
+expected:
+  - middle river 1 to 3 days a year, nine in ten of them in winter; chalk rivers near 0, clay and hill rivers 3 to 8
+  - 2 to 4 years in 10 have none, which wold cannot show today
+  - the rule gets about half the gauges within a factor of 2, so it fails the mark but beats one number for all
+  - days over bankfull are few, so a gauge with 30 years is itself uncertain by about a third
