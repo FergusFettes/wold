@@ -9,7 +9,8 @@ import pytest
 from wold.engine import Engine, Places, Record, Weather, draw, spells
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
-from wold.engine.params import P, TEXTURES, VALUE
+from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
+from wold.engine.site import nitrogen
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -249,6 +250,16 @@ def test_open_bog_holds_its_water_and_nothing_else_changes():
         assert np.array_equal(after(p, **how)[1], after(PLACES, **plain)[1])
     with pytest.raises(ValueError, match="to_channel"):
         Engine(replace(p, to_channel=None), ["detailed"], ["river"], ["off"], cover="grass")
+
+
+def test_nitrogen_follows_the_ground():
+    p = replace(PLACES, bog=np.array([False, True, False]))
+    n = nitrogen(p, ["none_mapped", "peat", "till"], ["sandstone", "chalk", "chalk"])
+    assert n.shape == (*p.area.shape, 3) and (np.diff(n) > 0).all()
+    slope, bank = p.habitats.index("mid_slope"), p.habitats.index("riverbank")
+    assert n[:, slope, 1].tolist() == [60, 10, 80] and n[:, bank, 1].tolist() == [120, 10, 120]
+    from wold.sources.ground import BEDROCK, SUPERFICIAL  # every class a map can hold is placed, or is unknown by intent
+    assert set(NITROGEN_ROCK) <= set(BEDROCK) and set(NITROGEN_COVER) <= set(SUPERFICIAL)
 
 
 def test_a_river_that_rises_wets_its_bank():

@@ -29,7 +29,7 @@ from weald.processes import water as weald_water
 from weald.taxa.library import load
 
 from wold.engine import Engine, Record, Weather, draw, storm
-from wold.engine.site import read
+from wold.engine.site import nitrogen, read
 from wold.sources import Raw
 from wold.sources.records import terraclimate
 
@@ -37,7 +37,7 @@ HERE = Path(__file__).parent
 SUPPLY = {"always": SEED_RAIN, "sparse": 0.02}
 CELL_M = 30
 OPENED, STOOD = 0.5, 10.0  # a patch opens in a year when it loses more than this share of at least this much basal area, m2/ha
-SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
+SIGNALS = {"drought": ("aet_pet_tm", "moisture"), "degree_days": ("gdd55", "gdd5", "tas"), "cold": ("t_cold",), "warm": ("t_warm", "tx_flower")}
 MAX_COLUMNS = 100_000
 
 
@@ -72,6 +72,7 @@ class WoldGround:
         self.grid = SameDraws(*self.shape, CELL_M, ids=ids.astype(np.uint32))
         self.classes = (SiteClass("stand"),)
         c = fields["classes"]
+        self.covers, self.rocks = fields["cover"], fields["rock"]
         per = {"soil_depth": engine.places.soil_depth, "base_status": np.nan_to_num(fields["base_status[class]"], nan=0.5),
                "flood_days": np.broadcast_to([k["flood_days"] for k in c], engine.places.area.shape),
                "scour": np.broadcast_to([k["scour"] for k in c], engine.places.area.shape)}
@@ -302,6 +303,10 @@ def main():
     ap.add_argument("--limits", choices=list(LIMITS), default="yearly")
     ap.add_argument("--disturbance", default="reset", help="weald's: none, reset, or storm, which the ground's yearly gusts drive")
     ap.add_argument("--storm-adapt", type=float, help="weald's storm_adapt: how far the gust that fells trees follows the place's 50-year gust, 0 to 1")
+    ap.add_argument("--without", type=lambda s: s.split(","), default=[], help="taxa left out of the library")
+    ap.add_argument("--reset-years", type=float, help="mean years between clearings of a stand, in place of weald's own")
+    ap.add_argument("--nitrogen", choices=("low", "middle", "high"), help="give weald nitrogen by kind of ground; needs a weald that has the rule")
+    ap.add_argument("--gdd-scale", help="weald's rule for warmth, in place of its default")
     a = ap.parse_args()
     storms = "storm" in a.disturbance
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
@@ -313,12 +318,20 @@ def main():
     spec["last"] = min(spec["last"], years // 2)
     a.out.mkdir(parents=True, exist_ok=True)
     lib = load(a.taxa)
+    if set(a.without) - set(lib.names):
+        ap.error(f"--without: not in {a.taxa}: {sorted(set(a.without) - set(lib.names))}")
+    lib = lib.subset([n for n in lib.names if n not in a.without])
     alpha = 1 - np.asarray(lib.arrays(["kdrtol"])["kdrtol"])
     tables, times = [], {}
     for supply, rain in SUPPLY.items():
         t0 = time.perf_counter()
         ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms)
-        ba, stopped, stood, opened = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance, **({} if a.storm_adapt is None else {"storm_adapt": a.storm_adapt}), **LIMITS[a.limits])
+        if a.nitrogen:
+            n = nitrogen(ground.e.places, ground.covers, ground.rocks)[..., ("low", "middle", "high").index(a.nitrogen)]
+            ground.fixed["n_avail"] = ground._columns(n[ground.j, ground.h])[..., None]
+        options = {"fertility": a.nitrogen and "forclim1994", "gdd_scale": a.gdd_scale, "disturbance_interval": a.reset_years, "storm_adapt": a.storm_adapt}
+        ba, stopped, stood, opened = grow(ground, lib, years, rain, a.trees, spec["last"], disturbance=a.disturbance,
+                                          **{k: v for k, v in options.items() if v is not None}, **LIMITS[a.limits])
         times[supply] = {"total_s": time.perf_counter() - t0, "water_s": ground.spent}
         tables.append(outcomes(ba, stopped, stood, opened, ground, spec, cases, a.seeds, years, lib.names).assign(supply=supply))
         np.savez_compressed(a.out / f"{supply}.npz", ba=ba, stopped=stopped, stood=stood, opened=opened, index=np.stack(ground.index), place=ground.j,
@@ -329,7 +342,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

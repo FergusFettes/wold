@@ -67,6 +67,22 @@ ROCK_TEXTURE = {
 }
 RIVER_LAID = "silt_loam"  # prior: riverbanks and floodplains, whatever the cell's main cover
 
+# Nitrogen plants can take up, kg N/ha a year on ground never farmed: low, middle, high. Air pollution's share is not added. Sand and hard rock rest on
+# measured woods in the Low Countries, the Ardennes and France; the rest are guesses.
+NITROGEN = {
+    "sand": (30, 60, 100), "hard": (50, 90, 150), "chalk": (40, 80, 130), "limestone": (50, 90, 140), "clay": (50, 90, 140), "till": (40, 80, 120),
+    "river": (60, 120, 200), "fen": (40, 85, 130), "bog": (0, 10, 30), "unknown": (40, 80, 140),
+}
+NITROGEN_ROCK = {
+    "chalk": "chalk", "limestone": "limestone", "sandstone": "sand", "conglomerate_breccia": "sand", "unconsolidated_tertiary": "sand",
+    "mudstone_shale": "clay", "siltstone_heterolithic": "clay", "coal_bearing": "clay", "evaporite_bearing": "clay", "felsic_igneous": "hard",
+    "mafic_igneous": "hard", "volcaniclastic": "hard", "metamorphic_psammite_quartzite": "hard", "metamorphic_pelite_schist": "hard", "gneiss_migmatite": "hard",
+}
+NITROGEN_COVER = {
+    "till": "till", "other_diamicton": "till", "glaciofluvial_sand_gravel": "sand", "river_terrace": "sand", "blown_sand": "sand",
+    "raised_beach_marine_terrace": "sand", "glaciolacustrine": "clay", "lacustrine": "clay", "marine_estuarine": "clay", "alluvium": "river", "peat": "fen",
+}
+
 # Stand-in for soil water when the process is off, by habitat: share of demand met. All priors.
 FIXED_INDEX = {"water": 1.0, "riverbank": 1.0, "floodplain": 1.0, "valley_floor": 1.0, "lower_slope": 0.9,
                "mid_slope": 0.9, "upper_slope": 0.9, "steep": 0.8}

@@ -1,0 +1,53 @@
+# weald's warmth rules on five hill places and two low ones, reset disturbance, no storms. weald-candidate-3:
+#   A    forclim1994      ForClim 1994's degree days and limits (weald's default)
+#   B    forclim1994_sum  the same degree days, Huber 2019's limits
+#   old  forclim          plain degree days, Huber 2019's limits (candidate-2)
+#
+# Known before any tree was grown. Degree days in the average year, old rule and new, and what A shuts out:
+#   Glen Affric 895 / 1230: lime (needs 1339). Ingleborough 695 / 1008 and Moor House 686 / 990: oak, elm, lime, yew, white willow. Elsewhere nothing
+#   B shuts out only oak and yew, on the two Pennine places
+#
+# Expected, plentiful seed
+#   - Glen Affric, A: lime under 2 %, let in by odd warm years. Beech or elm leads. B: lime over 10 %
+#   - Ingleborough and Moor House, A: no lime, elm or oak over 1 %. Beech leads, with pine and birch. More wood than the old rule, which shut nearly all out
+#   - Ennerdale and Carrifran, A: lime loses at least half of its share; beech gains most
+#   - Knepp and Thursley: basal area within 5 %; lime loses 3 to 10 points
+#   - dry years: the change in basal area at each place moves by under 3 points between A and old
+#   The last is tested by warmth_steady.yaml, the same runs in average weather: --limits average changes only the temperatures that weald's limits see
+#
+# Found (warmth.py), plentiful / scarce seed
+#   - Glen Affric, A: no lime. Beech 49 / 27 %, then pine 21 / 24, oak 11, elm 6 / 12. B: lime 34 / 5 %
+#   - Ingleborough and Moor House, A: no lime, elm or oak. Beech leads with plentiful seed (57 %) over pine (34 to 36); pine with scarce seed (58 to 60). Birch only 1 to 3 %. 1.7 to 7 m2/ha more than the old rule
+#   - Ennerdale and Carrifran, A: lime 36 to 7 % and 44 to 1 %, plentiful. Beech gains most
+#   - Knepp: lime 44 to 32 %, 12 points, more than expected. Thursley: 29 to 20 %. Basal area within 3 % at both
+extends: switches.yaml
+factors: {weather: [simple], soil: [detailed], table: [limited], canopy: [off]}
+
+# Without beech, set A. Written before any was run. Every species is given seed everywhere, so these ask what the climate allows, not what arrived
+#   no-beech            pine leads the two Pennine places (over 60 %), birch still under 5 %. Affric: pine or elm leads. Carrifran and Ennerdale: elm leads. No lime anywhere it was absent. Basal area within 15 %
+#   no-beech-no-pine    the Pennines: birch gains but does not pass half; ash and rowan share the rest
+#   no-beech-reset60    stands cleared every 60 years on average, not 300: birch over 10 % on the Pennines, pine still first
+#   Why birch is expected to stay low: it needs the most light of all (dies below 0.40 of full light; pine 0.35) and grows to 25 m under pine's 30, so pine overtops it from the first cohort
+#   Found, plentiful / scarce seed (warmth.py)
+#   no-beech            right on the Pennines (pine 75 to 79 / 82 %, birch 3 to 5 %), Affric (pine 36 / 30 %) and Ennerdale (elm 25 / 40 %, level with oak when plentiful). Wrong at Carrifran, where pine leads (29 / 30 %) over yew and oak
+#   no-beech-no-pine    birch 19 to 21 / 22 to 33 %, beside hazel, juniper, willow, rowan and aspen, not ash. Only 14 to 15 / 7 to 9 m2/ha
+#   no-beech-reset60    wrong: birch 6 / 6 to 10 %. Pine still leads with 51 to 78 %
+#   So pine keeps birch down even in young stands, and birch makes little wood alone
+#   dry years           real weather against average: the change under A and old is within 3 points with plentiful seed (3.4 at Ingleborough), but at Carrifran with scarce seed the loss is 13 % under A and 23 % under old
+#
+# Today's native ranges, set A: only species native to the place now. Ranges from palimpsest's table (Plant Atlas 2020: beech in south-east England and south-east Wales, lime in England and Wales,
+# pine in the Highlands, the rest everywhere). At these places each is wholly in or out, so a species is left out, not thinned. Written before any was run
+#   Glen Affric (no beech, lime)          the no-beech run again, since lime was absent: pine leads, about 36 / 30 %
+#   Carrifran (no beech, lime, pine)      oak leads over yew and elm, near no-beech-no-pine: 33 / 28 %
+#   Ennerdale (no beech, pine)            elm and oak lead; 36 / 28 m2/ha
+#   Ingleborough, Moor House (the same)   birch, hazel, rowan, willow and juniper; under 16 m2/ha. Birch leads at neither with plentiful seed
+#   Knepp and Thursley (no pine)          lime leads at Knepp (over 35 %), beech at Thursley
+#   Found, plentiful / scarce
+#   Glen Affric    pine 35, oak 19, yew 15 / pine 29, yew 22, elm 18; 39 / 25 m2/ha. As expected
+#   Carrifran      oak 37, yew 24, ash 16 / elm 28, oak 27, yew 24; 30 / 20 m2/ha. Oak leads only with plentiful seed
+#   Ennerdale      elm 31 / 53 %, oak 29 / 7; 36 / 28 m2/ha. As expected
+#   Ingleborough   hazel 23, birch 19, aspen 13 / juniper 26, birch 21, hazel 16; 14 / 7 m2/ha. As expected
+#   Knepp          lime 38 / 45, beech 33 / 16. As expected
+#   Thursley       beech 33 and lime 32, level / lime 28, oak 21. Beech does not lead with scarce seed
+#   Without yew in Scotland, where its place is disputed (palimpsest's later table). Expected: Carrifran oak and elm gain most, Affric pine and oak; wood within 10 %
+#   Found: Affric pine 38 / 36, oak 20 / 12, elm 15 / 24. Carrifran oak 39 / 34, elm 23 / 37, ash 22 / 15. Wood within 10 %, as expected; Affric's scarce-seed gain goes to pine and elm, not oak

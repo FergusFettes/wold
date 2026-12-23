@@ -7,6 +7,9 @@
 | engine.params.ROCK_TEXTURE | texture of each rock | prior |  | in the code |
 | engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | silt_loam |
 | engine.params.FIXED_INDEX | drought index where soil water is off | prior |  | in the code |
+| engine.params.NITROGEN | nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found | prior |  | in the code |
+| engine.params.NITROGEN_ROCK | which ground a rock counts as for nitrogen | prior |  | in the code |
+| engine.params.NITROGEN_COVER | which ground a surface layer counts as for nitrogen | prior |  | in the code |
 | engine.params.CANOPY | cover and demand of fixed canopies | prior |  | in the code |
 | engine.params.ORGANIC | organic acid groups and strength | published | UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47 | in the code |
 | engine.params.EXCHANGE | Gapon and aluminium constants by soil group | published | Posch and Reinds 2003 tables 4, 16, 17 | in the code |
