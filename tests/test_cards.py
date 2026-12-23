@@ -1,0 +1,72 @@
+import subprocess
+
+import pytest
+
+from wold import cards
+
+HEAD = 'CHECK = dict(id="{i}", mark="m", data=[], licence="none", kind="{kind}", expected="e", levels=["full"], minutes={minutes}{more})\n'
+LIST = '0:\n  title: T\n  checks:\n' + "".join(f'    "0.{k}": {{title: "check {k}", for: GP, when: now}}\n' for k in range(1, 9))
+
+
+@pytest.fixture
+def folder(tmp_path):
+    (tmp_path / "cards.yaml").write_text(LIST)
+    git = lambda *a: subprocess.run(["git", "-C", tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)  # noqa: E731
+    git("init", "-q")
+
+    def add(i, body, kind="open", minutes=1, more="", commit=False):
+        (tmp_path / f"c{i.replace('.', '_')}_x.py").write_text(HEAD.format(i=i, kind=kind, minutes=minutes, more=more) + f"def run(level, data):\n    {body}\n")
+        if commit:
+            git("add", "-A")
+            git("commit", "-qm", "c")
+
+    return tmp_path, add
+
+
+def test_states(folder, capsys):
+    root, add = folder
+    add("0.1", "return dict(value=1.0, passed=True, baseline=2.0)")
+    add("0.2", "return dict(value=3.0, passed=True, baseline=2.0)")
+    add("0.3", "data.file('none.csv')")
+    add("0.4", "1 / 0")
+    add("0.5", "return dict(value=1.0, passed=None)", kind="look")
+    add("0.6", "return dict(value=1.0, passed=True)", kind="split", more=', parts=["sealed"]')
+    add("0.7", "return dict(value=1.0, passed=True)", minutes=5)
+    assert cards.cards(root) == 1
+    text = capsys.readouterr().out
+    got = {ln.split()[0]: ln[8:16].strip() for ln in text.splitlines() if ln.startswith("  0.")}
+    assert got == {"0.1": "PASS", "0.2": "PART", "0.3": "NOT RUN", "0.4": "BROKEN", "0.5": "REPORT", "0.6": "SHUT", "0.7": "NOT RUN"}
+    assert "no check yet: 0.8" in text and "ZeroDivisionError" in text
+    assert sorted(p.name for p in (root / "results").iterdir()) == ["0.1.jsonl", "0.2.jsonl", "0.5.jsonl"]
+
+
+def test_results_are_added_never_rewritten_and_looks_are_counted(folder, capsys):
+    root, add = folder
+    more = ', parts=["build", "test"]'
+    body = "return dict(value={'build': 0.5, 'test': %s}[data.part], passed=%s)"
+    add("0.6", body % (1.0, True), kind="split", more=more)
+    assert cards.cards(root) == 0
+    first = (root / "results/0.6.jsonl").read_text()
+    add("0.6", body % (1.0, True), kind="split", more=more, commit=True)
+    cards.cards(root)
+    assert (root / "results/0.6.jsonl").read_text() == first and len(cards.results(root, "0.6")) == 2
+    add("0.6", body % (2.0, False), kind="split", more=more)
+    capsys.readouterr()
+    cards.cards(root, save=False)
+    text = capsys.readouterr().out
+    assert "0.6 full test: FAIL, WORSE, was 1" in text and "looked at 2 times" in text and (root / "results/0.6.jsonl").read_text() == first
+    cards.cards(root)
+    assert (root / "results/0.6.jsonl").read_text().startswith(first) and len(cards.results(root, "0.6")) == 4
+
+
+def test_deal_keeps_whole_places_and_seals_only_when_there_are_enough():
+    many, few = cards.deal(range(200), "a"), cards.deal(range(20), "a")
+    count = lambda d: [sum(v == p for v in d.values()) for p in cards.PARTS]  # noqa: E731
+    assert count(many) == [90, 90, 20] and count(few) == [10, 10, 0]
+    assert many == cards.deal(reversed(range(200)), "a") != cards.deal(range(200), "b")
+
+
+def test_the_real_checks_load_and_are_listed():
+    root = cards.Path(__file__).parents[1] / "checks"
+    listed = {i for c in cards.yaml.safe_load((root / "cards.yaml").read_text()).values() for i in c["checks"]}
+    assert {cards.load(p).CHECK["id"] for p in root.glob("c*_*.py")} <= listed
