@@ -31,3 +31,10 @@ second rule, litter that rots slower the more it has rotted:  # written before i
   expected: "at 0.1 m of water 75 g/m2 a year, 0.6 mm; at 0.15 m, 28 g. Water sinks as peat deepens, so the bog slows itself: 2.5 to 4 m after 11,700 years, slowing but not stopped. Too deep for hill peat by 4 times, near the deep lowland bogs"
   what depth cannot tell: "a hill bog that began 5,000 years ago, was cut or burnt, is thin for reasons not in this run. The rate of growth is the fairer test"
   mark: "input to the deep peat within 36 to 78 g/m2 a year at the middle place; growth slowing to under a third of its first rate; slow clock as before"
+result of the second rule, the same places:  # bog_growth.py slowing
+  litter reaching the water: "76 g/m2 a year at the middle place, 54 to 95 over the middle half. PASS, at the top edge"
+  slowing: "1.55 mm a year in the first 500 years, 0.15 in the last. PASS. It does not stop"
+  depth: "5.2 m in the middle, 3.7 to 6.9 over the middle half; 2.5 to 4 foretold. On hills far over the probes: 5.9 m against 0.68 on mapped hill peat. Two low squares, 1.9 against 2.1. FAIL"
+  slow clock: "ground every 10 years against every year: 0.3 to 0.6 % off at the middle place, 3 % at the worst, in weather with wet and dry months. PASS, once each year's litter is averaged and not the water: averaged water lost a tenth of the peat and whole bogs at the edge, as the wet years bring most of it"
+  luck of the weather: "four runs year by year agree within 1 %"
+  still wrong: "every place is flat, tight and a bog from the first year. Slope drains nothing here, no bog starts late, and none is cut, burnt or washed away"

@@ -42,9 +42,10 @@ def passed(water, tas):
 
 
 def slowing(depth, water, tas, rot, years):
-    """As `grown`, with litter that rots slower the more it has rotted. Peat over the water wastes at the rate of the oldest litter there."""
+    """As `grown`, with litter that rots slower the more it has rotted. `water` has years first: the litter is averaged, not the water,
+    for it falls off so fast with depth that the wet years bring most of it."""
     k = rot * warmth(tas)
-    gain = passed(water, tas) / DENSITY
+    gain = passed(water, tas).mean(0) / DENSITY
     return np.maximum(depth * np.exp(-k * years) + gain * -np.expm1(-k * years) / k, 0.0)
 
 
@@ -71,12 +72,11 @@ def grow(p, k, rots, every, last=LAST, seed=0, keep=100, spread=0.12, rule=grown
             wet = np.exp(rng.normal(0, spread, 12) - spread**2 / 2)  # the same swing for every place and run
             c = {v: np.broadcast_to(k[v] * (wet if v == "pr" else 1), (n, *k[v].shape)) for v in k}
             z.append(e.year(c)["water_depth"][:, :, 0].mean(-1))
-        z = np.mean(z, 0)
-        peat = rule(peat, z, tas, rot, every)
+        peat = rule(peat, np.stack(z) if rule is slowing else np.mean(z, 0), tas, rot, every)
         e.reshape(soil_depth=np.maximum(peat, TIGHT_M)[..., None])
         if (t // every) % max(keep // every, 1) == 0:
             out.append(peat)
-            down.append(z)
+            down.append(np.mean(z, 0))
     return np.stack(out), np.stack(down), e
 
 
