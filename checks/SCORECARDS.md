@@ -62,7 +62,7 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
 | 2.1 | Open bog water level | G P | six British bogs, all now used | mean within 0.10 m, yearly low within 0.15 m | PASS, no test left: a new rule needs new bogs | now |
-| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | PART: two of the six test bogs are missed | next |
+| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | FAIL: finds 32 %, though 83 % of what it names is right. The geology map leaves out most hill peat | next |
 | 2.3 | Fen water level, and where its water comes from | P | Wicken, Chippenham | *summer and winter level within 0.15 m* | PART, on a branch: summer right, winter 0.4 m too dry with a real stream's supply | next |
 | 2.4 | Water table elsewhere: summer, winter, and days above 0.3 m | P C | Environment Agency groundwater stations, pumped ones left out | *within 0.5 m where it lies under 3 m down; elsewhere the yearly swing within a factor of 1.5* | UNTESTED | now |
 | 2.5 | Peat depth, from maps | G P C | England's field survey of depth (on disk); Scottish probes (?) | *middle error under 0.5 m* | UNTESTED | next |
