@@ -149,3 +149,25 @@ def test_flood_years_on_a_bog_are_those_of_its_ground_under_trees():
     w = Weather(TAS, PR, PET, record(), np.zeros((1, 1), int), np.zeros(1, int), ["simple"])
     bog = replace(PLACES, bog=np.array([False, True, False]))
     np.testing.assert_array_equal(switches.floods(bog, w), switches.floods(PLACES, w))
+
+
+def test_the_trees_drought_index_can_come_from_the_old_evaporation():
+    """Two engines under one stand of trees: the index is the second's, the water the first's. With the same weather in both nothing changes."""
+    def run(first, second):
+        g, _ = ground([0, 1], CASES[1:], [0])
+        def pair(pet):
+            w = g.w
+            return Weather(w.tas, w.pr, pet, w.record, w.picks, w.sequence, w.level)
+        g.w = pair(PET[[0, 1]] * first)
+        if second is not None:
+            twin, _ = ground([0, 1], CASES[1:], [0])
+            g.dry = (twin.e, pair(PET[[0, 1]] * second))
+        ba, *_ = switches.grow(g, LIB, 12, 0.02, "bins", 20)
+        return ba, np.stack(g.index), np.stack(g.wetness)
+
+    plain, same = run(1.0, None), run(1.0, 1.0)
+    for a, b in zip(plain, same, strict=True):
+        np.testing.assert_array_equal(a, b)
+    split, both = run(0.8, 1.0), run(0.8, None)
+    assert split[1].mean() < both[1].mean()  # the old form asks for more, so its index is the drier
+    np.testing.assert_allclose(split[2][0], both[2][0])  # the first year, before the trees differ

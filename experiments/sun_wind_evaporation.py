@@ -10,28 +10,20 @@ import numpy as np
 from autumn_rise import nearest, runoff, seen, winter
 from daily_flows import places
 from past_ground import BRITAIN
-from pyproj import Transformer
 from river_months import flow
 from wet_ground import ROOT
 
 from wold import rivers
 from wold.grid import Grid
-from wold.sources import Raw, rasters
-from wold.sources.climate import DAYS, _uk, hargreaves, penman_monteith
+from wold.sources import Raw
+from wold.sources.climate import DAYS, sunny
 from wold.store import fetch
 
 
 def forms(raw: Raw, f) -> dict[str, np.ndarray]:
     """Potential evaporation of Great Britain, (1230, 660, 12), mm a month, on the averages of 1981 to 2010."""
-    grid, v = Grid("EPSG:27700", 1000.0, *BRITAIN), {}
-    for k in ("tas", "tasmax", "tasmin", "sun", "pv", "sfcWind"):
-        a, t, _ = _uk(str(raw.get("hadukgrid", f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc")), k)
-        v[k] = np.stack([rasters.warp(m.astype(float), t, "EPSG:27700", grid, "average") for m in a], -1)
-    e, n = np.meshgrid(np.arange(660) * 1000 + 500, (1229 - np.arange(1230)) * 1000 + 500)
-    lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(e, n)[1]
-    span = v["tasmax"] - v["tasmin"]
-    return {"Thornthwaite, as now": f["pet"].astype(float), "Hargreaves": hargreaves(v["tas"], span, lat),
-            "FAO 56": penman_monteith(v["tas"], span, v["sun"] / DAYS, v["pv"] / 10, v["sfcWind"], lat, np.nan_to_num(f["elevation"].astype(float)))}
+    grid = Grid("EPSG:27700", 1000.0, *BRITAIN)
+    return {"Thornthwaite, as now": f["pet"].astype(float), "Hargreaves": f["pet_hargreaves"].astype(float), "FAO 56": sunny(raw, grid, np.nan_to_num(f["elevation"].astype(float)))}
 
 
 def main(store: str, path: str) -> None:

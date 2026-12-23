@@ -268,6 +268,15 @@ sources:
     - path: hadukgrid/rainfall_hadukgrid_uk_1km_mon-30y_198101-201012.nc
       url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/rainfall/mon-30y/v20240514/rainfall_hadukgrid_uk_1km_mon-30y_198101-201012.nc
       sha256: e7b5b27df1922cc3d8c967b46a625af7fcdd43474c5cb956d25a2c6cf00536eb
+    - path: hadukgrid/sun_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/sun/mon-30y/v20240514/sun_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: 328c44e84e535de84ddf44cee449bb35660d29c15b46106f0693b464591fcb94
+    - path: hadukgrid/pv_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/pv/mon-30y/v20240514/pv_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: 0dfe94b1a0e7899a2df865c88f860a2506f1ab2ea49b7bb1fe6f989f957839a5
+    - path: hadukgrid/sfcWind_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      url: https://dap.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.0.ceda/1km/sfcWind/mon-30y/v20240514/sfcWind_hadukgrid_uk_1km_mon-30y_198101-201012.nc
+      sha256: d39fdd9bbc6460c939dd6d2ccd9fa3a3d540106e7c5b64643dd01af021f47cd0
   chelsa_v21:
     title: CHELSA v2.1 monthly climatologies 1981-2010 (tas, tasmin, tasmax, pr, rsds)
     version: V.2.1, 1981-2010

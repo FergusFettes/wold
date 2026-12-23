@@ -17,7 +17,7 @@ from .ground import cropped
 HADUK = {"tas": "tas", "pr": "rainfall", "tasmin": "tasmin", "tasmax": "tasmax"}
 
 
-@lru_cache(maxsize=len(HADUK))
+@lru_cache(maxsize=len(HADUK) + 3)
 def _uk(path: str, name: str) -> tuple[np.ndarray, Affine, float]:
     """One variable for the whole UK, north up."""
     import xarray as xr
@@ -132,6 +132,16 @@ def penman_monteith(tas, dtr, sun, damp, wind, lat_deg, elevation) -> np.ndarray
     short = np.maximum((steam(high) + steam(low)) / 2 - damp, 0)
     day = (0.408 * rise * (0.77 * light - lost - into_ground) + dry * 900 / (tas + 273) * u2 * short) / (rise + dry * (1 + 0.34 * u2))
     return np.maximum(day, 0) * DAYS
+
+
+def sunny(raw: Raw, grid: Grid, elevation: np.ndarray) -> np.ndarray:
+    """Potential evaporation by `penman_monteith`, mm/month, (ny, nx, 12), on the Met Office's averages of 1981 to 2010. NaN off the United Kingdom's land."""
+    v = {}
+    for k in ("tas", "tasmax", "tasmin", "sun", "pv", "sfcWind"):
+        a, t, res = _uk(str(raw.get("hadukgrid", f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc")), k)
+        method = "average" if grid.res >= res else "bilinear"
+        v[k] = np.stack([rasters.warp(m.astype(float), t, "EPSG:27700", grid, method) for m in a], -1)
+    return penman_monteith(v["tas"], v["tasmax"] - v["tasmin"], v["sun"] / DAYS, v["pv"] / 10, v["sfcWind"], grid.latitudes(), elevation)
 
 
 CLIMATE = {"hadukgrid": hadukgrid, "chelsa_v21": chelsa_v21, "chelsa_trace21k": chelsa_trace21k}

@@ -26,3 +26,8 @@ result, gauges:  # sun_wind_evaporation.py; 195 build gauges
   yearly flow: "within a tenth of the gauge's at 48 % of rivers from 32; middle miss 81 mm from 101. Hargreaves 33 % and 98"
   winter over summer: "over 1,500 mm 1.33 out from 1.28, worse than the 0.03 allowed; 800 to 1,500 1.29 from 1.32. The waits were fitted to the old form and must be fitted again, on all twelve months"
   so: "the best form on yearly water by far, and the only one of the three that is right on hills. The 107 mm left is no more than gauges on hills miss of rain, 10 % of 1,900 mm being 190"
+dry years:  # thirsty_years.py; the bench's places, April to September, each place against its own common year
+  how a year differs: "each drawn year multiplies the average month by TerraClimate's departure, which has its own sun, damp and wind from 1950 on. The Met Office's years are used only to check it: sun from 1910, vapour pressure from 1961, wind from 1969"
+  1969 to 2025, all held: "likeness 0.90 in the middle place, 0.79 in the least. Summers spread 0.064 by the new form, 0.079 by TerraClimate"
+  1950 to 1960, sun and warmth of the year, average damp and wind: "likeness 0.86. 1959 asks 1.19 of a common summer by the new form and 1.20 by TerraClimate, 1955 1.09 and 1.13, 1976 1.14 and 1.15"
+  so: "a dry year of the 1950s keeps its thirst. TerraClimate swings a little more than the Met Office's grids do, in 1995, 2018 and 2022 by 0.03 to 0.04. The daily range is the average one in every year of the new form, which may damp it"
