@@ -47,7 +47,7 @@ def grow(p, k, rot=ROTS["clymo"], every=10, last=LAST, seed=0, spread=0.3, keep=
         gain = passed(z, tas).mean(0) / DENSITY
         peat = np.maximum(peat * np.exp(-rots * every) + gain * -np.expm1(-rots * every) / rots, 0)
         bog = peat >= BOG_M
-        e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[:, None], bog=bog)
+        e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[:, None], bog=bog, texture=np.where(bog[:, None], COVER_TEXTURE["peat"], p.texture))
         if (t // every) % max(keep // every, 1) == 0:
             out.append(peat)
             down.append(z.mean(0))
