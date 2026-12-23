@@ -172,7 +172,7 @@ RAIN = ("haduk", "terraclimate")
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
-          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True, rain: str = "haduk"):
+          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True, rain: str = "haduk", rock_table: bool = False):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -183,7 +183,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     if flood_days is not None:
         fields["classes"] = [c | {"flood_days": flood_days} if c["name"] in ("riverbank", "floodplain") else c for c in fields["classes"]]
     fen = {} if fen_supply is None else {"fen": fen_supply >= 0, "fen_supply_mm": max(fen_supply, 0.0)}
-    fen |= {"held_floodplain": held_floodplain, "sea_floor": sea_floor}
+    fen |= {"held_floodplain": held_floodplain, "sea_floor": sea_floor, "rock_table": rock_table}
     if spec.get("areas"):  # habitat areas from another cut of the same places
         other = read([Path(spec["areas"]) / p[0] for p in points], points)[0]
         places.height = np.where(places.area > 0, places.height, other.height)  # a class the store lacks has no height of its own
@@ -352,6 +352,7 @@ def main():
     ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month, 10 unless given; negative for no fen: its peat drains to the stream")
     ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
     ap.add_argument("--rain", choices=RAIN, default="haduk", help="whose rain says how one year differs from another: the Met Office's 5 km grid, or TerraClimate as before 2026-12-23")
+    ap.add_argument("--rock-table", action="store_true", help="the water table drains and swings by the rock under it, by nine kinds of rock, and not by the soil")
     ap.add_argument("--rain-swing", action="store_true", help="rain swings from year to year as gauges do, by a stretch of its departures")
     ap.add_argument("--held-floodplain", action=argparse.BooleanOptionalAction, default=True, help="floodplain soil keeps its water, which leaves only sideways to the river")
     ap.add_argument("--sea-floor", action=argparse.BooleanOptionalAction, default=True, help="where the tide reaches, the water table falls no lower than the sea")
@@ -398,7 +399,7 @@ def main():
         if a.supply not in (None, supply):
             continue
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days, a.wind, a.flood_years, a.texture, a.peat, a.gauged_floods, a.held_floodplain, a.rain_swing, a.sea_floor, a.rain)
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days, a.wind, a.flood_years, a.texture, a.peat, a.gauged_floods, a.held_floodplain, a.rain_swing, a.sea_floor, a.rain, a.rock_table)
         if a.nitrogen:
             n = nitrogen(ground.e.places, ground.covers, ground.rocks)[..., ("low", "middle", "high").index(a.nitrogen)]
             ground.fixed["n_avail"] = ground._columns(n[ground.j, ground.h])[..., None]
@@ -415,7 +416,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "wind": a.wind, "flood_years": a.flood_years, "texture": a.texture, "peat": a.peat, "gauged_floods": a.gauged_floods, "held_floodplain": a.held_floodplain, "rain_swing": a.rain_swing, "rain": a.rain, "sea_floor": a.sea_floor, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "wind": a.wind, "flood_years": a.flood_years, "texture": a.texture, "peat": a.peat, "gauged_floods": a.gauged_floods, "held_floodplain": a.held_floodplain, "rain_swing": a.rain_swing, "rain": a.rain, "rock_table": a.rock_table, "sea_floor": a.sea_floor, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 
