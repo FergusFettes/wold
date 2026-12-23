@@ -40,8 +40,15 @@ result:  # rock_water.py, rock_water_place.py, rock_water_rivers.py; build wells
   rivers, basins left out: the wells' memories 1.29 out, 47 days everywhere 1.29, one number for every river 1.30. 1.35 expected
   chalk rivers, only 10: worse with the wells' 180 days, 2.19 out against 1.61. Wells and rivers do not agree on one chalk store
 
-in the engine: Engine(rock_table=True), off by default. Expected, written before the first run
+in the engine, expected before the first run:  # Engine(rock_table=True), off by default
   the check from now on: likely pumped wells left out, each well at its own height over the nearest channel (wells_place.csv)
   build: swing within 1.5 about 27 % of deeper wells, from 20 with soil; shallow middle error 1.2 m, about the same as now
   test: swing 25 %, shallow 1.4 m. Fails both ways
   side effect feared: a low yield lifts the table four to eight times as far, so riverbank, floodplain and lower slopes on chalk, limestone and clay rocks go wet in winter
+
+engine result:  # checks/c2_4 and rock_water_wet.py. 334 build wells and 349 test wells left after the screen
+  build: deeper swing within 1.5 at 20 % with soil, 28 % by rock, one number 20 %. Shallow error 1.20 m with soil, 1.40 by rock, one depth 0.67
+  test, one look: deeper swing 13 % with soil, 30 % by rock, one number 28 %. Shallow error 1.81 m with soil, 1.57 by rock, one depth 0.76. Middle swing 2.5 m measured, 0.6 soil, 1.9 rock
+  read with care: the soil rule's shallow error on test fell from 2.29 to 1.81 m because the check changed (own height, wells screened), not the model
+  side effect, as feared: chalk floodplain wetness 0.02 to 0.28 and valley floor 0.07 to 0.43; sandstone valley floor 0.06 to 0.27. Slopes stay dry, and the drought index does not move
+  verdict: fails either way. Better than soil on three of four counts and worse on one, so it stays an option until wet ground on chalk is checked against something
