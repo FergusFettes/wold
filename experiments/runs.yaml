@@ -18,3 +18,5 @@ build:  # c5_2_runs.py; clump and runs, record against single years dealt at ran
   years dealt in runs of 3, 5, 8 and 13: warmth clump 1.15, 1.21, 1.20, 1.26; cold runs 6, 7, 8 and 8 %; rain no worse with any
 chosen before the test spans were read: runs of 5, the shortest whose clump reaches the record's
 expected of the test spans: single years fail on the year's warmth; runs of 5 pass on all eight
+test: runs of 5 pass on all eight; single years fail on one
+  # weak support for the change itself: in the test spans the year's warmth clumps only 1.06, and three cold years come 4 % of the time, so single years would nearly do
