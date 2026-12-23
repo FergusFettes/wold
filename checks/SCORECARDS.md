@@ -117,13 +117,13 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
-| 5.1 | Month by month, and year to year | P A | station records | *spread between years within a tenth* | PART: built from records | next |
+| 5.1 | Month by month, and year to year | P A | station records | *spread between years within a tenth* | PART: built from records. Year to year PASS with the Met Office's own grid for rain (`--rain-grid`, off till benched): 0.97 and 0.99 of a gauge's spread at 7 test stations; 0.80 and 0.87 without | next |
 | 5.2 | Runs of dry or cold years | P A | Central England Temperature and England and Wales rain, 1766 on | *five-year clumping and three-year runs within the middle nine tenths of wold's* (was 'as common as measured') | PASS: years are dealt in runs of five. Dry summers and winters are no more clumped than chance; cold years are. The driest 18, 24 and 36 months match. Droughts of one region are hidden in this record, and years worse than the record still never come | now |
 | 5.3 | Hills: warmth, rain, frost | P A | hill stations (?) | *within 0.5 °C* | UNTESTED | later |
 | 5.4 | Strongest gust, lowland | P C | station yearly gusts | *1-in-10 and 1-in-50 within 10 %* | PART, on a branch | now |
 | 5.5 | Strongest gust, hills | P C | German hills now, British later | *typical error under 12 %, mean within 5 %* | PART: a new rule using each hill's shape passes on 14 German hills held back (average error 0, typical 11 %). Off by default: the sources disagree by 12 % on Britain's low ground, and no British hill has been tried | now |
 | 5.6 | Size and track of storms | P | storm catalogue | *area hit within a third* | NONE | later |
-| 5.7 | Snow: depth and days lying | P A C | station records (?) | *days within a quarter* | UNTESTED | next |
+| 5.7 | Snow: depth and days lying | P A C | station records (?) | *days within a quarter* | FAIL on build, 22 squares of 100 km, days only: 0.25 of the grid's days under 200 m, 0.50 to 400 m, 1.46 above. The rule sees a month's mean and not its cold spells | next |
 | 5.8 | Shelter in valleys, and frost hollows | P A | German valley stations; frost (?) | *as 5.5* | valleys 1 to 15 % too windy; frost NONE | next |
 
 ## Card 6. Moving through it
@@ -185,8 +185,8 @@ Nothing here is being worked on. It is listed so today's choices do not shut it 
 | 8.1 | Starting land surface | G | itself: today's deposits taken off | no pits or steps left | landsim built it |
 | 8.2 | Sea level and rebound | G C | dated sea-level points, **never tuned on** | *70 % of marine, 90 % of land points* | landsim PART: 48 % and 94 % |
 | 8.3 | When Britain became an island | G A C | dated evidence | *in the published range* | landsim has it, reported only |
-| 8.4 | Where peat forms | G P | national peat maps | 80 % found, 70 % right | landsim PASS: 82 % and 72 % |
-| 8.5 | When peat began | G P | dated peat bases | median within 500 years | landsim FAIL: about 3,800 years early |
+| 8.4 | Where peat forms | G P | national peat maps | 80 % found, 70 % right | landsim PASS: 82 % and 72 %; wold on 400 build squares, bogs only, climate in thousand-year snapshots: finds 87 %, 40 % right, where as many of the rainiest squares find 80 and 37. FAIL |
+| 8.5 | When peat began | G P | dated peat bases | median within 500 years | landsim FAIL: about 3,800 years early; wold on 43 build dates, climate in thousand-year snapshots: 5,400 years early, 4,400 against each place's oldest. FAIL |
 | 8.6 | How fast peat grew, and how deep it got | G P | dated peat cores (?), 2.5 | *middle error under 0.5 m* | UNTESTED |
 | 8.7 | Lakes that lasted, and lakes that filled in | G A | big lakes; seven dated ancient lakes | *5 of 6; 4 of 7* | landsim FAIL: 0 of 6, 0 of 7. A fix giving 5 of 6 waits |
 | 8.8 | The Fens: sea, silt and peat in turn | G P C | mapped silt and peat | to set | landsim FAIL: the silt Fens stay under the sea |

@@ -1,7 +1,7 @@
 # How many days snow lies (check 5.7). Written before any value of the snow grid is read
 data: "HadUK-Grid v1.3.2.ceda at 5 km, 1971 to 2025: days a month with snow on more than half the ground at 9 o'clock, with the same grid's warmth and rain. Open Government Licence v3"
 split: "100 km squares by haduk_split.csv: 22 build, 23 test, 5 sealed. Test is read once, when the build part is done"
-rule: "wold's own, untouched. Rain falls as snow by the month's mean, all of it at -1 degC and none at 5.5 (ForClim); it melts by day-degrees over 0 (Kuusisto 1980). A month is taken in 20 steps, and snow lies for the share of a step that the melt needs to clear it. No new number"
+rule: "wold's own, untouched. Rain falls as snow by the month's mean, all of it at -1 degC and none at 3 (ForClim); it melts by day-degrees over 0 (Kuusisto 1980). A month is taken in 20 steps, and snow lies for the share of a step that the melt needs to clear it. No new number"
 what it tests: "the snow rule alone, since warmth and rain come from the same grid. Not wold's warmth on hills"
 care: "the grid is drawn from stations, few of them high. A thin fall that covers half the ground counts as a day; the rule knows water and not cover"
 expected:
@@ -10,3 +10,8 @@ expected:
   over 400 m: "within a quarter"
   from place to place: "0.9 or better; from winter to winter at one place 0.8"
 mark: "5.7: the middle cell's yearly days within a quarter, under 200 m, 200 to 400 and over 400 m each"
+result, build:  # 3,893 cells
+  days, middle ratio to the grid: "0.25 under 200 m (1.6 days a year against 7.1), 0.50 from 200 to 400 m (14 against 27), 1.46 over 400 m (61 against 43). FAIL in all three"
+  from place to place and winter to winter: "0.86 and 0.82; the pattern is right and the days are not"
+  why: "a month at 3 degC has 3.9 days with snow in the grid and 0.7 in the rule, a month at -1 has 18 and 25. Snow falls in the cold spells of a mild month, and goes in the mild spells of a cold one. The melt already knows how days spread round the month's mean; the snowfall does not, and neither knows that cold days come together"
+next: "days drawn round the month's mean with the measured spread and their measured persistence, from MIDAS build stations. Nothing fitted to snow"

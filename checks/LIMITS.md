@@ -9,7 +9,9 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | Low ground by the sea drains to its river as any other does, but its water falls no lower than mean sea level | Coastal marsh and its woods: no salt, no tide that comes and goes, no flood by the sea, and no creeks in low ground a square or more behind the shore | 2.3 |
 | No rain passes the soil until the soil is full | Early rise of water tables and streams in autumn, everywhere. At Wicken the wells rose 0.3 m in September 2010, wold's 0.08. Cracks and roots let rain past dry soil; no measured share by soil found (`experiments/dry_bypass.yaml`) | 2.3, 2.4 |
 | Grass drinks all that the air can take until its rooted soil holds under half of its water | Summer thrift, in droughts everywhere: German wet meadows fell to 0.81 to 0.85 of reference in dry 2018, wold's floodplain grass stays at 0.96 to 1.00 on three of four. Some 75 to 95 mm too much in such a summer (experiments/grass_water.yaml) | 2.3 |
-| The average climate is today's in every century | Cold and warm centuries | history |
+| The average climate is today's in every century, but for the growing bogs. Theirs is a climate model's snapshot every thousand years with straight lines between | Cold and warm centuries, the cold spell 8,200 years ago, sharp shifts, runs of dry decades: the fat tails of history | history |
+| Growing bogs begin on any wet ground within a century, as moss litter gathers at a bog's full rate on raw soil | Bogs 5,400 years older than their dates, and twice as deep on hills; none on low ground, where rivers and sea do not back water up (`experiments/bog_history.yaml`) | 8.4, 8.5 |
+| Snow falls and melts by a month's mean: a month over 3 degC has none | Cold spells in mild months: a quarter of the days that snow lies on low ground, and half too many over 400 m (`experiments/snow_days.yaml`) | 5.7 |
 | Bank and floodplain flood about 2 days a year. The floodplain's days follow each winter's flow only in runs with weald; above the flood line it never floods | The hundred-year flood | 3.7 |
 | One water table under a square | The head in the rock and the water in a river's silt may differ. Not shown where tested: at Boxford they agree within 0.1 m (experiments/river_soil_water.yaml). Soil water beside three rivers lies 0.8 to 1.9 m nearer the ground than wold's | 2.4 |
 | No water rises into a floodplain from the rock below | Chalk valleys fed by springs: Boxford's soil water stays 0.7 to 0.9 m nearer the ground than wold's | 2.4 |
@@ -24,6 +26,10 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | Steep ground starts at 30 degrees, and habitats at 2, 10 and 40 m over the stream; soil depth is fixed | Erosion and build-up; ground that is in between | 4.1 |
 | No place is calmer than flat land | Sheltered valleys: storms there are too many, not too few | 5.8 |
 | Every stream's dry months are the country's: no stream runs dry before another, and what one square takes the next still has | Winterbournes and small streams that stop in summer; long droughts down one river | 3.2 |
+
+Closed data that was touched:
+
+- Irish peat dates, 2026-12-23: 11 Irish points stood in the first deal of the dated bases, since the national store has climate for Ireland. One run read the ages at the 4 in the build part into its middle and quarter figures. Those figures are thrown away, and the points are out of the list. The other 7 were not read.
 
 Cut-offs that stay:
 
