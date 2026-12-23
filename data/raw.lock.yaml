@@ -1618,6 +1618,66 @@ chelsa_v21/EPSG27700_394000_109000_415000_130000/rsds_12.tif:
   sha256: 472312a72590318ca424aee9d52c54505ce31c06a57e6884da9aa94f9a83886c
   source: chelsa_v21
   url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_12_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_01.tif:
+  bytes: 68527
+  sha256: 356761b463940dadd7dcd5692a0d70bcc3c6bfaf697d5e2698f09e9eb71b4e51
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_01_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_02.tif:
+  bytes: 73673
+  sha256: a5bb9a639640a301404479897f21ec39b13c40ec54790353fc62a2e2685a126b
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_02_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_03.tif:
+  bytes: 79530
+  sha256: 4ad569405e9749f2397a7c2b34257048d51d243995d92ccbb840fcc09c5815c9
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_03_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_04.tif:
+  bytes: 82421
+  sha256: c807fc8a4015d91472655e00c88615eb97fd2011360d9f3a35261146ee22c437
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_04_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_05.tif:
+  bytes: 82577
+  sha256: 1f8545e1910e73ab8ea42ee6e5ea369cad219395cce3d585173dbd84bfab4c2f
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_05_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_06.tif:
+  bytes: 82807
+  sha256: 74dfef0ce823f6118909f045c8db44d765799df25e3f7b0479b461f98c12be78
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_06_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_07.tif:
+  bytes: 81944
+  sha256: 02eb4ef9dcf53a363a9027832de0e75580847b6e25b6f280060e1261269c26b0
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_07_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_08.tif:
+  bytes: 82420
+  sha256: 4167c1d7d6c4541d0d6ce4526f19370f7f976072e74ec23a4a470c90d81dd433
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_08_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_09.tif:
+  bytes: 78835
+  sha256: 8350be0f895c0b7256b54412f935fbdb6300f4615ae1d0e6c5ddd75c94bfb2ee
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_09_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_10.tif:
+  bytes: 76256
+  sha256: 596ace493fcce715254da48891c3375c02d0200799c316639192a0d619b46ed6
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_10_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_11.tif:
+  bytes: 70923
+  sha256: 4e67f7df5477fd1e2e4fa2c1939e48cdba910266ccf15e0ada862a7c9dfc5366
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_11_V.2.1.tif
+chelsa_v21/EPSG27700_395000_270000_556000_431000/rsds_12.tif:
+  bytes: 66105
+  sha256: b579a7c3dfe08a6d2ec90a6d04c64fe941bd378374056e0d4bb15c3b90c0d900
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_12_V.2.1.tif
 chelsa_v21/EPSG27700_410000_168000_420000_178000/rsds_01.tif:
   bytes: 1185
   sha256: 06c0a6d6c332d5a483f8cce67728829172b3c8448e978a4ccb2b832e88837b23
@@ -2456,6 +2516,66 @@ chelsa_v21/EPSG27700_506000_326000_527000_347000/rsds_11.tif:
 chelsa_v21/EPSG27700_506000_326000_527000_347000/rsds_12.tif:
   bytes: 1666
   sha256: ac96e8dc2899d7bb5f0ac540d51c2858381b7fad61a3a54595a4b9081541ab78
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_12_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_01.tif:
+  bytes: 17765
+  sha256: f224b482b2d18d181d17f1c93bce9e55b3aad38f10e1f1357cb015288fe1f28f
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_01_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_02.tif:
+  bytes: 19611
+  sha256: e29682ae2157dafea1c048ddad2e13121c0d4cbe04377e21e969f7ac182c9650
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_02_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_03.tif:
+  bytes: 21069
+  sha256: 80b1d267e138c069b5c54a5353dfdb2ce0d15c1fd47d962282c3d01b617fcb79
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_03_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_04.tif:
+  bytes: 22099
+  sha256: 670549fda585691e7cee34f373ee63eeec2b923949f3740b5e847651256083bf
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_04_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_05.tif:
+  bytes: 22201
+  sha256: fb3df50dcb922c66e9928123e40085b98c2da77bc2fa6ef4b67ebf7b2810125a
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_05_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_06.tif:
+  bytes: 22230
+  sha256: 47461a748f7aedcbdfbb7e1acb7c65a21847c195a4933205017c055bbc57de7c
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_06_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_07.tif:
+  bytes: 22390
+  sha256: b060b20a51f18572d53b9309626d628faee2da5ce3fbb018d72f918a2dbbdf81
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_07_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_08.tif:
+  bytes: 22230
+  sha256: 3c9acc78ade2436b1d5cfec006f3f3437dd268b318e8b702ff000a40b1dc91e3
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_08_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_09.tif:
+  bytes: 21099
+  sha256: 80ce849e7232f9dea5e13ed0628bf26340614f697813022e8f9d299ebb1c4d2e
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_09_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_10.tif:
+  bytes: 20223
+  sha256: 929b6e59124c08bb0de942ad178b9fe34dfc69d8ca77210f941826607d3e085f
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_10_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_11.tif:
+  bytes: 18575
+  sha256: db8467fd89f56bc661e6c3ab9e3ddd510c1beb410b9e6a6534c73c8fdebab739
+  source: chelsa_v21
+  url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_11_V.2.1.tif
+chelsa_v21/EPSG27700_515000_230000_596000_311000/rsds_12.tif:
+  bytes: 16886
+  sha256: 63ea7b6657a69426ebc94458e798cff000c223e1d135938145811e3f1dbfc27e
   source: chelsa_v21
   url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/rsds/CHELSA_rsds_1981-2010_12_V.2.1.tif
 chelsa_v21/EPSG27700_515000_284000_518000_294000/rsds_01.tif:
@@ -3846,6 +3966,11 @@ terraclimate/52.822_-2.372.csv:
 terraclimate/52.861_-1.127.csv:
   bytes: 50859
   sha256: db435a31271bbedb8412a8b8b6ab4a7eab0f73d4ad5a9c5deb06695e414b3a43
+  source: terraclimate
+  url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
+terraclimate/52.922_-0.300.csv:
+  bytes: 50900
+  sha256: 53e5c1a348c62c33ae163545ef01c3048bc71e9f11b7be998d5cafb29b39dd5c
   source: terraclimate
   url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
 terraclimate/52.923_-2.767.csv:

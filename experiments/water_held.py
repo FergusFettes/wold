@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from wold.cards import deal
+from wold.engine.storage import available_water
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "checks"))
 from c4_2_texture import usda  # noqa: E402
@@ -91,9 +92,11 @@ def main(part: str) -> None:
         return v[o][np.searchsorted(np.cumsum(w[o]), w.sum() / 2)]
 
     z = held[ok]
+    top = (np.array([float(r["upper"]) for r in rows]) < 30).astype(bool)
+    british = np.array([float(available_water(k, 0.3)[0]) / 0.3 if t else float(available_water(k, 1.3)[1]) for k, t in zip(names, top, strict=True)])
     print(f"measured, middle {middle(z):.0f}")
-    for title, says in (("flat", np.full(len(z), 150.0)), ("class", np.array([table[k] for k in names])[ok]), ("own", 1000 * (wet - dry)[ok])):
-        print(f"  {title:6s} middle miss {middle(np.abs(says - z)):4.0f} mm, mean {np.average(np.abs(says - z), weights=w):4.0f}; leans {np.average(says - z, weights=w):+4.0f}")
+    for title, says in (("flat", np.full(len(z), 150.0)), ("class", np.array([table[k] for k in names])[ok]), ("own", 1000 * (wet - dry)[ok]), ("british", british[ok])):
+        print(f"  {title:8s} middle miss {middle(np.abs(says - z)):4.0f} mm, mean {np.average(np.abs(says - z), weights=w):4.0f}; leans {np.average(says - z, weights=w):+4.0f}")
     for k in sorted(set(names[ok])):
         q = names[ok] == k
         print(f"    {k:11s}{q.sum():3d} layers {len(set(who[ok][q])):2d} profiles: measured {np.median(z[q]):4.0f} ({z[q].min():.0f} to {z[q].max():.0f}), class says {table[k]:.0f}; at 33 kPa {np.median(n['wv0033'][ok][q]):.0f} %, at 1500 {np.median(n['wv1500'][ok][q]):.0f} %")

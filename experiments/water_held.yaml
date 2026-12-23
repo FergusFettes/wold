@@ -23,3 +23,7 @@ result, build:  # water_held.py, 71 layers of 20 profiles
   care: "values are whole per cents of volume, so steps of 10 mm; layers of one class run from 70 to 390"
 test: "not read. It is kept for a better rule"
 prediction: "wrong: class was to beat flat by 10 mm"
+a fourth rule, before it is scored:  # wold had it already, in engine.storage, and it was missed above
+  british: "Agricultural Land Classification table 14, about 3,600 undisturbed cores of over 1,000 British profiles, topsoil and subsoil by texture, moderate structure"
+  care: "its wet limit is 5 kPa, 10 in sands, not 33, so it counts water the measured values here leave out, and should read high by 20 to 50 mm"
+  expected: "leans +20 mm; middle miss 40, no better than flat on these layers. The test is unfair to it, whichever way it falls"
