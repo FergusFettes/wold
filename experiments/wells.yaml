@@ -8,7 +8,7 @@ measured:
   swing: highest less lowest month of a year, median over years, m
 wold: the store at 1 km, natural water, forest off, soil "detailed", table "simple", the years 1991 to 2020 as recorded
   level: the table's height over the stream, store / yield, from the engine
-  the well stands over the stream by its datum less (cell mean height less mean height over the stream), never under zero
+  place: the well stands over the stream by its datum less (cell mean height less mean height over the stream), never under zero
 pass: middle error of depth under 0.5 m where the measured depth is under 3 m; elsewhere the swing within a factor of 1.5 at 2 wells in 3
 simplest rule: the middle depth, or the middle swing, of the build wells
 not possible: the service does not say which wells stand near a pump. Pumping lowers and swings a table, so some of the gap is not wold's
