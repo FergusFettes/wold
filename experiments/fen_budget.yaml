@@ -1,0 +1,12 @@
+# The fen's water as a budget, month by month: which term is far from measured fens? Wicken, fen rule, open grass, mean of 1950 to 2025
+asked by: "the orchestrator: water stands 0.52 m down in winter where 0.12 is measured, so water must be leaving that should stay"
+found:  # fen_budget.py, new evaporation; the old one gives nearly the same
+  leaving: "nothing drains and nothing leaks. The floor is shut and water goes only by spilling at the surface, at most 31 mm a year. Not the fault"
+  the year: "rain 557 mm, grass drinks 649: 92 mm short. The feed, 10 mm a month, brings 91 net. So the fen only just breaks even, and fills to within 0.1 m of the surface in 42 % of years. The wells stood 0.11 m down in winter"
+  the winter: "October to March rain beats grass by 154 mm and the feed adds 38. Of these 192 mm the soil takes about 107 and the water below about 58"
+  storage: "between March, 0.37 m, and September, 0.79 m, the store changes by 173 mm: 41 mm for each 10 cm, 0.41 of the volume. Measured yield of fen peat is 0.10 to 0.14, secondhand. wold gives the water below that yield and lets the soil above it dry as well"
+two faults, and they lean on each other:
+  storage three times too large: "so a winter's surplus lifts the water too little. With the measured yield alone the same 192 mm would lift it over a metre"
+  supply too small and too even: "with storage put right by itself, summer's want of about 200 mm would drop the water 1.5 m, where the wells fell 0.5. A real fen is fed more when it lies low: a stream or ditch that stands higher than the fen's water pushes more in, and drains it when it is lower"
+care: "a budget, not a test. The size of the soil's part in the storage is not measured here. The wells' own year gives 0.2 for the autumn rise and about 0.4 for the summer fall, if nothing but rain and grass moved them (fen_autumn.yaml), which is what an inflow in summer looks like"
+next: "an exchange with the river or ditch by the difference in level, through peat of measured conductivity, in place of the even feed; and storage above a near water table by the peat's own drying curve. Numbers from sources, none from Wicken. To be checked on other fens and floodplains"
