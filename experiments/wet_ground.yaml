@@ -38,3 +38,8 @@ rules built and off, build:  # wet_rules.py. Fen off peat caught, then by the lo
   so: "hill peat finds upland flushes the shape of the ground does not. The held floodplain gains only by calling more land wet, and picks it worse than height over the stream does"
   still missed: "60 % of fen off peat. It lies in pieces of about 3 ha to a square, half of it lowland fen in the middle at 43 m and off the floodplain: springs and seepage, which wold does not have"
 state: "no rule meets the mark. The test half is not fetched"
+held water by height over the stream, build:  # a look, from the runs of wet_rules.py, no change to the engine
+  idea: "low hollows wet, levees dry: the floor holds water only where the floodplain stands less than its soil's depth, 1.5 m, over the stream. No new number"
+  result: "land wet 4.2 %; fen off peat 16 %, the lowest ground 22 %. Limits from 0.75 to 3 m all do worse than the lowest ground. On grazing marsh it draws level at 2 m, 38 and 39 %"
+  so: "where water is held is not the fault. The middle reedbed gets 18 mm less rain than it could evaporate, so held rain is drunk by summer. Low ground must be given water from uphill or from the river"
+  height within a square: "one mean for all its floodplain. The middle floodplain stands 1.7 m over the stream, a tenth of it under 0.9. Hollows inside a square are not seen"
