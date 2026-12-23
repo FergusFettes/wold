@@ -1,0 +1,8 @@
+# Two yearly balances: the river map's, from rain and evaporation of the year by one formula, and the engine's soil. Written before the run
+asks: "which is nearer the build gauges' yearly flow, on the old evaporation and the new"
+known already: "the engine on recorded years: within a tenth at 32 % of rivers on the old evaporation, 48 % on the new"
+expected:
+  map's formula, old air: "within a tenth at 45 to 50 %. Its exponent was fitted on that air, to gauges"
+  map's formula, new air: "too much flow, as less is asked: 35 to 45 %"
+  engine, average year: "loses more than recorded years do by 10 to 30 mm, as an average summer has no dry month"
+use: "if the engine on recorded years and new air is no worse than the map's formula as it is, the map can be fed by the engine and the formula goes"
