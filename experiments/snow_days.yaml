@@ -15,3 +15,9 @@ result, build:  # 3,893 cells
   from place to place and winter to winter: "0.86 and 0.82; the pattern is right and the days are not"
   why: "a month at 3 degC has 3.9 days with snow in the grid and 0.7 in the rule, a month at -1 has 18 and 25. Snow falls in the cold spells of a mild month, and goes in the mild spells of a cold one. The melt already knows how days spread round the month's mean; the snowfall does not, and neither knows that cold days come together"
 next: "days drawn round the month's mean with the measured spread and their measured persistence, from MIDAS build stations. Nothing fitted to snow"
+second rule, before it is run:
+  days: "each day's warmth is the month's mean and a spread of 2.70 degC, 0.70 of which is left the next day (day_spread.py, 19 MIDAS build stations). Rain falls evenly on the days, as snow by the same two limits, -1 and 3 degC, now on the day's warmth. Melt by the day. A day counts when 1 mm of water lies as snow, about 1 cm (prior)"
+  not fitted: "nothing here is set on days with snow lying"
+  expected under 200 m: "0.6 to 0.9 of the grid's days, from 0.25"
+  expected 200 to 400 m: "0.8 to 1.1"
+  expected over 400 m: "1.2 to 1.4, still too many, since evenly spread rain keeps feeding snow and wind takes none away"
