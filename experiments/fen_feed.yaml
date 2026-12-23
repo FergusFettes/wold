@@ -1,0 +1,13 @@
+# What can feed a fen: a stream through its peat, or floods? Arithmetic and two trials before anything is built. Written before the run
+sources, all from Cranfield's review for the Environment Agency and Defra (https://assets.publishing.service.gov.uk/media/6a7ae8ce347b198efd290e83/Lowland_agricultural_peat_characteristics_which_influence_peat_hydrology_-_literature_review.pdf), secondhand as it quotes others:
+  conductivity: "fen peat in East Anglia, medians: 4.84e-5 m/s where untouched, 4.2 m a day; 4.18e-6 where drained a little, 0.36 (Morris et al. 2022, p. 27)"
+  yield: "0.104 to 0.143, West Sedgemoor, from the rise of wells after rain (Gilman et al. 1990, p. 24). 12 mm of rise for a mm of rain on a drained peat grassland, 6 on a rewetted sedge fen, so 0.08 and 0.17 (Ahmad et al. 2020)"
+  reach of a ditch: "half its effect is gone 9 m away, 5 to 26 (p. 17)"
+stream through the peat, by Hooghoudt's steady rule: "q = 8 K D dh / L^2 for peat D thick between streams L apart. With D 1.5 m and the stream 0.5 m higher"
+floods: "gauged rivers leave their banks about 10 days a year (habitat.GAUGED_FLOOD_DAYS), mostly in winter. A fen under water is full. wold floods the trees' roots on those days and gives the soil none of the water"
+trials at Wicken's square: "the fen rule as it is, new evaporation, open grass; soil and held water set to full on 1 January in every year, and in every second year"
+expected:
+  stream: "over 10 mm a month only where streams lie within 100 to 350 m of each other; a wide fen's middle gets under 1. So my own proposal, exchange with the stream, feeds ditched fens and not wild ones"
+  flooded each year: "winter mean 0.15 to 0.25 m, summer 0.40 to 0.48, lowest 0.65 to 0.75. All near what was measured"
+  every second year: "winter about 0.3, summer 0.5"
+care: "Wicken is banked and does not flood now. Agreement there would show that a full fen in winter puts summer right, not that floods fill it"
