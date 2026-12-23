@@ -13,3 +13,9 @@ blunder check at Wicken, new evaporation, open grass, as if it had a wild river:
   old evaporation: "0.15, 0.40 and 0.71"
   years: "0.16 to 10.6 flood days, the wettest of ten 1.8 times the mean where the gauges give 2.5, and no year with none. The basin's years differ too little; a gauge near by would give more dry winters"
   to look at: "--flood-years, on by default in the bench, still uses the square's own runoff for the trees' flood days. In dry places it gives most years none and a few very many. Not changed here"
+whose winters:
+  correction: "`stream.runoff` gives every stream the whole country's seasons, chosen because that fits the driest months of gauges (dry_months.py). The figures 'with the basin's flow' above are therefore Britain's. Floods need a choice of their own"
+  asked: "whose October to March flow, year by year, comes nearest the build flood gauges' own: the whole country's, the basin's by the same rule, or the basin's with rock that waits as in the river lines (rivers.RECORDED)"
+  score: "middle size of error of a year's flood days over their mean (the cube), and the wettest year of ten, measured flow against each"
+  expected: "the country is too tame, the basin alone too wild in the dry east, the basin with waits nearest"
+  then: "the best is taken for floods as it stands; nothing is fitted"
