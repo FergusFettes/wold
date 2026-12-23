@@ -109,12 +109,15 @@ def test_channels_start_lower_down_on_bare_chalk():
 
 
 def test_rivers_rise_from_the_sea_along_the_arrows():
-    from wold.sources.ground import climb
+    from wold.sources.ground import carries, climb
 
     a, b = np.array([0, 1, 1, 3, 5]), np.array([1, 2, 3, 2, 6])  # 1 parts and joins again at 2; 6 ends inland
     level = climb(a, b, np.array([1.0, 5.0, 1.0, 1.0, 2.0]), {2: 0.0, 6: 40.0})
     np.testing.assert_allclose(level[[0, 1, 2, 3, 5, 6]], [3, 2, 0, 1, 42, 40])
     assert np.isinf(level[4])
+    rise = np.array([1.0, 5.0, 1.0, 1.0, 2.0])
+    dug = np.array([False, True, True, True, True])  # the river from 0 to 1 goes on by the canals through 3, not by the one straight to 2
+    np.testing.assert_array_equal(carries(a, b, rise, level, ~dug), [True, False, True, True, False])
 
 
 def test_levels_turn_a_river_that_flat_ground_would_not():

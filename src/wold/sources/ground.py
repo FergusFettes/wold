@@ -234,9 +234,23 @@ def climb(a: np.ndarray, b: np.ndarray, rise: np.ndarray, start: dict[int, float
     return dijkstra(coo_matrix((w, (to, frm)), shape=(n + 1, n + 1)).tocsr(), indices=n)[:n] + low
 
 
+def carries(a: np.ndarray, b: np.ndarray, rise: np.ndarray, level: np.ndarray, river: np.ndarray) -> np.ndarray:
+    """Links that are rivers, or that a river leaves by on its least rise to its end."""
+    way = np.isfinite(level[a]) & (np.abs(level[b] + rise - level[a]) < 1e-9)
+    first = np.full(len(level), -1)
+    first[a[way]] = np.flatnonzero(way)
+    out, todo = river.copy(), list(np.unique(b[river]))
+    while todo:
+        k = first[todo.pop()]
+        if k >= 0 and not out[k]:
+            out[k] = True
+            todo.append(b[k])
+    return out
+
+
 def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
     """Levels to route mapped rivers by, m, nan off them: they rise from the sea along the map's arrows, by RISE_M_KM. `z` is the terrain.
-    A river that ends inland starts at the ground there, lifted as the rest of the land is (`rivers.directions`)."""
+    Canals count only where a river leaves by one. A river that ends inland starts at the ground there, lifted as the rest of the land is (`rivers.directions`)."""
     from scipy.ndimage import binary_dilation, label
     from scipy.spatial import cKDTree
 
@@ -248,7 +262,8 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
     line = tree.geometries
     first, last = (shapely.get_coordinates(shapely.get_point(line, k)) for k in (0, -1))
     first, last = np.where(back[:, None], last, first), np.where(back[:, None], first, last)
-    rise = RISE_M_KM * np.maximum(km, 1e-3) * np.where(form["form"] == "canal", CANAL_WEIGHT, 1.0)
+    canal = (form["form"] == "canal").to_numpy()
+    rise = RISE_M_KM * np.maximum(km, 1e-3) * np.where(canal, CANAL_WEIGHT, 1.0)
 
     ny, nx = grid.shape
     at = lambda p: (np.floor((grid.ymax - p[:, 1]) / grid.res).astype(int), np.floor((p[:, 0] - grid.xmin) / grid.res).astype(int))  # noqa: E731
@@ -280,6 +295,7 @@ def river_levels(raw: Raw, grid: Grid, z: np.ndarray) -> np.ndarray:
 
     out = np.full(ny * nx, np.inf, "float32")
     here = np.sort(tree.query(box(*grid.bounds)))
+    here = here[carries(a, b, rise, level, ~canal)[here]]
     steps = np.maximum(np.ceil(shapely.length(line[here]) / (grid.res / 10)).astype(int), 1)
     for part in np.array_split(np.arange(len(here)), max(len(here) // 20_000, 1)):
         i = np.repeat(here[part], steps[part] + 1)
