@@ -2,7 +2,8 @@ question: Does wold put shallow water where England's surviving fen, reedbed and
 why: wells are dug where water is deep and useful, so they say little of wet ground (check 2.4 found 7 of 23 wet wells)
 data: >
   Natural England, Priority Habitats Inventory (England), feature service, field MainHabs. Lowland fens, reedbeds, purple moor grass and
-  rush pastures, coastal and floodplain grazing marsh. Licence to be confirmed from the dataset's own licence file before a feature is fetched.
+  rush pastures, coastal and floodplain grazing marsh. Open Government Licence v3, as the service's own record says.
+  England's outline: Office for National Statistics, Countries December 2023, ultra generalised, Open Government Licence v3.
 split: >
   10 km squares of the National Grid with land in England, dealt by wold.cards.deal before any feature is read: 45 % build, 45 % test, 10 % sealed.
   Sealed squares are not fetched.
