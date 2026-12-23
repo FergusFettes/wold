@@ -20,3 +20,10 @@ result:  # experiments/worse_years.py build
   build: of eight worsts (four kinds, two spans of 65 years, each foretelling the other) no stretching holds 2 inside its middle nine tenths, low 2, working 4, high 5. FAIL
   why: one span's worst cold winter is -4.2 degC and the other's -3.0. 65 years do not say how bad the worst is, and every deal holds the record's own worst year again
   test: not looked at
+second try:  # experiments/worse_years_pooled.py. Written before the run
+  tail from all the build years at once, 130 of them, not one span of 65
+  each deal draws its own tail: the curve is fitted to the years drawn again with repeats, so what the years leave unknown shows as spread between runs
+  a year in the worst twentieth takes its size from that curve at a random place in its rank, not from its own size, so the record's own worst does not come back every time
+  check on build: five blocks of 26 years, each foretold from the other 104. Twenty worsts; a true nine tenths holds 18, and 15 or fewer has odds of 4 in 100
+  pass on build: 16 or more of 20 with the working shape, and more than no stretching. Then the test spans once, from all 130 years, by the mark above
+  expected: no stretching 13 of 20, working 17
