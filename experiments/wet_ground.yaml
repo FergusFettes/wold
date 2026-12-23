@@ -15,7 +15,7 @@ what it can and cannot show:
 score: >
   By 1 km square. Land counts as wet where water stands within 0.5 m of the surface on the average of April to September. Caught: the share of
   mapped fen's area that fits in the square's wet land. Cost: the share of all land wold calls wet.
-simplest rule: every floodplain and valley floor is wet
+simplest rule: the ground lowest over the stream is wet, as much of it as wold calls wet. Every bank, floodplain and valley floor is shown beside it
 mark: catches at least half the mapped fen off peat, and more than the simplest rule does when that rule is cut down to call as much land wet
 prediction:
   - FAIL. wold catches under a third of fen off peat, because springs and seepage at the foot of slopes are not in it

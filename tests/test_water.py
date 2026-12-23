@@ -172,3 +172,16 @@ def test_hill_lift_is_the_same_when_basins_are_cut_in_turn(raw, tmp_path):
         cut(BOX, "open", tmp_path / name, raw, habitat_preset="mosaic", block=5, scratch=scratch)
     a, b = (fetch(BOX.bounds, root=tmp_path / k).fields["hill_lift[class]"] for k in ("whole", "parts"))
     assert np.nanmax(np.abs(a)) > 0.01 and np.allclose(a, b, equal_nan=True)
+
+
+def test_many_cells_read_as_one_by_one(store):
+    from wold.engine.site import read, read_cells
+
+    root = store[0]
+    x0, _, _, y1 = BOX.bounds
+    at = [(3, 7), (12, 15)]
+    one, f = read([root] * 2, [(str(k), x0 + (j + 0.5) * BOX.res, y1 - (i + 0.5) * BOX.res) for k, (i, j) in enumerate(at)])
+    many, g = read_cells(root, BOX.bounds, *zip(*at, strict=True))
+    for k in ("area", "height", "soil_depth", "texture", "fen"):
+        np.testing.assert_array_equal(getattr(one, k), getattr(many, k))
+    np.testing.assert_array_equal(f["pr"], g["pr"])

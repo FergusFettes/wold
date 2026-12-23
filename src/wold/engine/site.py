@@ -41,14 +41,28 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
 
     The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
     has no soil and is left out of the areas."""
+    def cells():
+        for root, (name, x, y) in zip(stores, points, strict=True):
+            m = load_manifest(root, profile)
+            res = m["res"]
+            x0, y0 = math.floor(x / res) * res, math.floor(y / res) * res
+            yield root, name, m, {k: v[0, 0] for k, v in fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
+
+    return _places(cells(), texture_rule)
+
+
+def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "lookup") -> tuple[Places, dict]:
+    """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
+    m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
+    return _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule)
+
+
+def _places(cells, texture_rule: str) -> tuple[Places, dict]:
     if texture_rule not in TEXTURE_RULES:
         raise ValueError(f"unknown texture rule {texture_rule!r}; choose from {TEXTURE_RULES}")
-    rows, out = [], []
-    for root, (name, x, y) in zip(stores, points, strict=True):
-        m = load_manifest(root, profile)
-        res = m["res"]
-        x0, y0 = math.floor(x / res) * res, math.floor(y / res) * res
-        f = {k: v[0, 0] for k, v in fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
+    rows, out, names = [], [], []
+    for root, name, m, f in cells:
+        names.append(name)
         if "height_over_stream[class]" not in f:
             raise ValueError(f"{root}: no height_over_stream[class]; cut the store again")
         classes = m["classes"]
@@ -67,9 +81,9 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
     area, depth, height, wet, tex = (np.stack(v) for v in zip(*rows, strict=True))
     fields = {k: np.stack([np.asarray(f[k]) for f in out]) for k in out[0] if all(k in f for f in out)}
     # A bog lives on rain alone, so it needs more rain than evaporation; other peat is fen. Prior.
-    bog, fen = np.zeros(len(points), bool), np.zeros(len(points), bool)
+    bog, fen = np.zeros(len(names), bool), np.zeros(len(names), bool)
     if "pr" in fields and "pet" in fields:
         bog = (fields["cover"] == "peat") & (fields["pr"].sum(-1) > fields["pet"].sum(-1))
         fen = (fields["cover"] == "peat") & ~bog
-    return Places([p[0] for p in points], [c["name"] for c in classes], area.astype(float), depth.astype(float),
+    return Places(names, [c["name"] for c in classes], area.astype(float), depth.astype(float),
                   height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, rock=[str(k) for k in fields["rock"]]), fields | {"classes": classes}

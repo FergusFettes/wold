@@ -254,7 +254,7 @@ rules:
     read: secondhand
     how: only over a floor, and only where a place says its cover is moss. A single step, from a lysimeter test on Sphagnum papillosum
   what counts as open bog:
-    code: [engine.site.read, engine.core.Engine._boggy]
+    code: [engine.site._places, engine.core.Engine._boggy]
     equation: 'peat on the map, and rain > potential evaporation in the average year; no trees, and a water table in every run'
     status: prior
     cite: ''
@@ -432,6 +432,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.core.Engine.residual
   - engine.weather.spells
   - engine.site.read
+  - engine.site.read_cells
   - engine.chemistry.Chemistry.edit
   - engine.chemistry.Chemistry.stored
   - engine.chemistry.Chemistry.residual
