@@ -7,3 +7,15 @@ result:  # fen_floor.py; 6,280 squares of 1 km, 4,107 under 5 m today
   agreement: "under 5 m, old ground and fill make today's ground within 1 m in 47 % of squares and 2 m in 65 %"
   error: "old ground known to 1.4 m either side at the middle square and 4.8 m at nine in ten. Classes are 1 to 7 m wide"
 rules for use: "depth of peat in the Fens is then given and is never scored. Only when a square turned wet, and in what order"
+when the Fens turned wet, frozen before HOLSEA is read:  # fen_drown.py
+  form: "water cannot fall under the nearest sea. A square first turns wet when its old ground is no longer above the water. The sea stands where ICE-6G (VM5a) puts it, every 500 years, less than today. Two waters: mean sea, and mean high water of springs in the Wash as today (NOC tide atlas, Williams and others 2024). Nothing fitted"
+  the forecast for a square: "halfway between the two dates, as rivers back up behind high water and drain at low"
+  left out: "peat grown on ground that rain or springs keep wet before the sea comes; tides that were smaller in older seas; 0.2 m between Ordnance Datum and today's mean sea; the ground's own sinking under its load"
+  licences: "ICE-6G states none, the atlas not checked by me: local use, cannot ship"
+frozen:
+  file: "out/fen-drown.csv, 4,090 squares, sha256 begins 60e49819a08e61a8. Not in git, as ICE-6G states no licence"
+  waters: "springs 3.26 m over mean sea. The sea 7.2 m under today's 7,000 years ago, 2.6 at 5,000, 0.9 at 3,000"
+  share of squares wet: "8 % by 8,000 years ago, 24 % by 7,000, 39 % by 6,000, 53 % by 5,000, 62 % by 4,000. By springs alone 10, 33, 59, 77 and 85; by mean sea 1, 17, 33, 43 and 53"
+  a flaw kept: "a quarter of the squares lie over today's mean sea. For them the late date is taken as today, so their forecast is half their early one, and little more than a guess"
+  build dates: "4 with a height and an age, one of them a base. All four fall between the two waters or on their edge: Spalding 6,300 to 6,730 (7,420 and 6,660), Foulmire 4,840 to 5,280 (5,700 and 1,560), Midville 3,980 to 4,400 (6,120 and 3,590), Horbling 2,960 to 3,380 (5,290 and never). No blunder, and too few and too wide for more"
+  exam: "HOLSEA's own points, one look, run by the orchestrator when Fergus agrees. Score the dates of basal peat at their own heights against the two waters, the order among places, and the squares' forecast"
