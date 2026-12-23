@@ -56,3 +56,10 @@ held water with weald's trees:  # weald's run on four squares, then experiments/
   second cause: "half the floodplain's width as the way out gives 16 to 95 years to drain on these wide plains, so nothing leaves sideways. Real plains have creeks and old channels"
   third: "days under flood add no water to the soil"
   sand: "Dirtness is mapped as river silt on its surface, so sand is not what the water stands in"
+way out by the nearest channel, sized and dropped:  # arithmetic from the four squares' 50 m river cuts, no run
+  length: "twice the mean distance of floodplain ground to its nearest channel, against half the floodplain's width now"
+  clay, Deeping Gate: "218 m for 247; 18 years to drain for 23"
+  fen, Swaton: "293 m for 489; 33 years for 91"
+  chalk, Upavon: "214 m for 183; 17 years for 13"
+  sand, Dirtness: "767 m for 500; 223 years for 95"
+  so: "no help, and slower on two of four. Channels here are those with 1 km2 or more above them; ditches and creeks are finer than the map. Water in this ground leaves by plants and over the surface, whichever length is taken"
