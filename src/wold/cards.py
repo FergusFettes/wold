@@ -209,7 +209,7 @@ def show(root: Path, listed: dict, found: dict, out: dict, want) -> None:
         for i, c in card["checks"].items():
             mine = sorted((k for k in out if k[0] == i), key=rank)
             told = [k for k in mine if k[2] in ("", "test")]  # the build part never speaks for a check
-            for t in c["for"] if want(i) else "":
+            for t in c["for"] if want(i) and "where" not in c else "":
                 s = out[told[-1]]["state"] if told else "NONE"
                 tally[t][s] = tally[t].get(s, 0) + 1
             for k in mine:
@@ -223,7 +223,9 @@ def show(root: Path, listed: dict, found: dict, out: dict, want) -> None:
                          f"looked at {r['looks']} times" if r.get("looks", 1) > 1 else "", r.get("note", ""),
                          f"run {r['date']}" if r.get("old") else f"{r['seconds']:.0f} s, {r['peak_mb']} MB" if "seconds" in r else ""]
                 rows.append(f"  {i:5s} {r['state']:8s} {c['title'][:52]:52s} {' '.join(filter(None, k[1:])):14s} " + "; ".join(x for x in notes if x))
-        rest = [i for i in card["checks"] if want(i) and not any(k[0] == i for k in out)]
+            if want(i) and "where" in c and not mine:
+                rows.append(f"  {i:5s} {'-':8s} {c['title'][:52]:52s} scored in {c['where']}")
+        rest = [i for i, c in card["checks"].items() if want(i) and "where" not in c and not any(k[0] == i for k in out)]
         if rows or rest:
             print("\n".join([f"\n{n}. {card['title']}", *rows, *([f"  no check yet: {', '.join(rest)}"] if rest else [])]))
     print("\nWho it serves")
