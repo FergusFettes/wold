@@ -19,3 +19,7 @@ result:  # height_evaporation.py; 50 stations, one failed at the service
   so: "the stations' own evaporation is the better judge there, as it leaves rain out. It asks 80 to 140 mm a year less on hills than wold does: about half of the 176, sure; the other half may be rain the gauges missed"
   grass on hills: "at Plynlimon the grass basin lost about what potential evaporation asks (Hudson et al. 1997, abstract, https://hess.copernicus.org/articles/1/409/1997/). So no cut for rough grass beyond this"
 next: "a form that sees sun, damp and wind, by the month, from the Met Office's grids; for old climates, which hold only warmth and rain, today's ratio of that form to Thornthwaite, square by square and month by month"
+Hargreaves at the same stations, written before it is run:
+  why: "the rule is in wold's code and needs only the day's highest and lowest warmth, which hold some of the cloud. Those grids are on disk"
+  expected: "yearly, 1.05 of the station under 100 m and 1.05 to 1.10 over 200 m, where the day's range is small; months nearer than Thornthwaite's, within 15 % from March to October. Better than Thornthwaite on hills, not as good as a form that sees damp and wind"
+  mark: "every band within 10 % by the year, and the middle station's months within 15 % from April to September"
