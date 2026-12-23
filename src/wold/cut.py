@@ -17,7 +17,7 @@ from .engine.storm import HILL_REACH_M, lift
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
-    BEDROCK, DEPTH, SOIL, SOIL_TEXTURE, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, CUT_SHARE, _all_links, _bgs, _lakes, _network, bare_chalk, base_status, cut_off, river_courses, river_levels, transmissivity,
+    BEDROCK, DEPTH, SOIL, SOIL_TEXTURE, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, CUT_SHARE, _all_links, _bgs, _lakes, _network, bare_chalk, base_status, cut_off, river_courses, river_ways, Ways, transmissivity,
 )
 from .sources.terrain import ELEVATION, NATIVE_M
 
@@ -254,8 +254,8 @@ def _tally(z, area, water, removed) -> dict:
             "water": {"kept": int(water.sum())} | {k: int(v.sum()) for k, v in removed.items()}}
 
 
-def _levels(raw, grid, z, plan, follow) -> np.ndarray | None:
-    return river_levels(raw, grid, z) if follow == "arrows" and plan["water"] == ["os_vmd"] else None
+def _ways(raw, grid, z, plan, follow) -> Ways | None:
+    return river_ways(raw, grid, z) if follow == "arrows" and plan["water"] == ["os_vmd"] else None
 
 
 def _pixels(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights, follow, beds):
@@ -269,11 +269,11 @@ def _pixels(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, floo
         clim, _ = climate_fields(raw, cells, plan)
         wide = habitat.runoff(clim["pr"], clim["pet"]).repeat(20, 0).repeat(20, 1)
         wide_z = ELEVATION["os_terrain50"](raw, c)
-        rivers = habitat.context_rivers(wide_z, c, chalk, river_levels(raw, c, wide_z) if follow == "arrows" else river_courses(raw, c), wide)
+        rivers = habitat.context_rivers(wide_z, c, chalk, river_ways(raw, c, wide_z) if follow == "arrows" else river_courses(raw, c), wide)
     px = habitat.classify(
         i["z"], fine, i["water"], runoff.repeat(f, 0).repeat(f, 1), rivers, share=_share(ground, fine.shape), dug=i["dug"],
         trans=transmissivity(ground) if ground else None, flood_rule=flood_rule, cell=f, courses=i["course"], heights=heights,
-        levels=None if rivers else _levels(raw, fine, i["z"], plan, follow), beds=beds)
+        ways=None if rivers else _ways(raw, fine, i["z"], plan, follow), beds=beds)
     core = (slice(halo * f, -halo * f),) * 2
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
     return px, i, core
@@ -334,9 +334,9 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             return {k: np.where(off, np.nan, v) for k, v in (
                 ("bedrock_class", b), ("superficial_class", s), ("base_status", base_status(b, s)))}
 
-        if (levels := _levels(raw, fine, np.asarray(px.z), plan, follow)) is not None:
-            px.new("level", "float32")[:] = levels
-            del levels
+        if (ways := _ways(raw, fine, np.asarray(px.z), plan, follow)) is not None:
+            px.new("level", "float32")[:], px.new("to", "uint8")[:] = ways
+            del ways
         for cached in (_uk, _bgs, _lakes, _all_links, _network):  # routing needs the memory
             cached.cache_clear()
         say("source layers")

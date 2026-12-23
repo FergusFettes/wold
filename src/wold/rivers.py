@@ -326,17 +326,14 @@ def monthly_runoff(tas, pr, pet, settle: int = 3, table: str = "off") -> np.ndar
 
 
 def directions(z, courses) -> np.ndarray:
-    """Which way each pixel drains (D8 codes), mapped rivers first. `courses` marks them, or gives the level of each to route by
-    (`sources.ground.river_levels`), nan elsewhere; then they run the way the map says."""
+    """Which way each pixel drains (D8 codes), mapped rivers first. `courses` marks them, or is the `Ways` they run
+    (`sources.ground.river_ways`)."""
     from pyflwdir import dem
 
     burnt = habitat.carve(np.asarray(z, "float32"), courses)
     burnt = np.where(np.isfinite(burnt), burnt, habitat.NODATA).astype("float32")
     d8 = dem.fill_depressions(burnt, nodata=habitat.NODATA)[1]
-    sea = habitat.open_sea(z, courses)
-    if sea is not None:
-        d8[sea & (d8 != 247)] = 0
-    return d8
+    return habitat.steer(d8, z, courses) if hasattr(courses, "level") else d8
 
 
 def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) -> Network:
@@ -371,7 +368,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     `waits` "twice" is the older rule for how long water takes to reach the river. `follow` "terrain" cuts every mapped river equally deep, as before
     2026-12-23, and low rivers may then run against the map's arrows."""
     from .cut import climate_fields, plan_sources
-    from .sources.ground import bare_chalk, bgs625k, river_courses, river_levels
+    from .sources.ground import bare_chalk, bgs625k, river_courses, river_ways
     from .sources.terrain import os_terrain50
     from .split import stages
 
@@ -394,7 +391,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     say("terrain")
     courses = river_courses(raw, fine)
     if kept is None or not kept.exists():
-        d8 = directions(z, river_levels(raw, fine, z) if follow == "arrows" else courses)
+        d8 = directions(z, river_ways(raw, fine, z) if follow == "arrows" else courses)
         if kept is not None:
             np.save(kept, d8)
     else:
