@@ -1,6 +1,8 @@
 """Days with snow lying, wold's snow rule against HadUK-Grid (snow_days.yaml).
 
-uv run python experiments/snow_days.py HADUK_5KM_FOLDER build|test [days]     `days` draws each day's warmth round the month's mean"""
+uv run python experiments/snow_days.py HADUK_5KM_FOLDER build|test [days|rain]
+
+`days` draws each day's warmth round the month's mean; `rain` lays less of the month's rain on its cold days as well"""
 
 import csv
 import sys
@@ -15,6 +17,10 @@ from wold.engine.water import T_RAIN, T_SNOW, thaw
 
 ROOT, YEARS, STEPS = Path(__file__).parents[1], range(1971, 2026), 20
 SPREAD, RAW, LEAST_MM = 2.70, 0.77, 1.0  # day_spread.py: 0.77 leaves 0.70 from day to day within a month; the least is a prior, about 1 cm
+
+# day_rain.py: a day's rain over the month's mean day, by its warmth over the month's mean, degC
+OFF = np.array([-5.5, -3.75, -2.25, -0.75, 0.75, 2.25, 3.75, 5.5])
+SHARE = np.array([0.35, 0.48, 0.70, 0.88, 1.11, 1.32, 1.49, 1.63])
 
 
 def cells(folder: Path, part: str):
@@ -57,8 +63,8 @@ def winter(v):
 
 
 @nb.njit(parallel=True, cache=True)
-def lying_by_day(tas, pr, noise, days, spread, melt, low, high, least):
-    """As `lying`, on drawn days: noise is (members, months, 31), of unit spread."""
+def lying_by_day(tas, pr, noise, share, days, spread, melt, low, high, least):
+    """As `lying`, on drawn days: noise is (members, months, 31), of unit spread, and share each day's part of the month's rain."""
     months, cells = tas.shape
     out = np.zeros((months, cells))
     for c in nb.prange(cells):
@@ -68,7 +74,7 @@ def lying_by_day(tas, pr, noise, days, spread, melt, low, high, least):
                 n = days[k]
                 for d in range(n):
                     t = tas[k, c] + spread * noise[m, k, d]
-                    snow += pr[k, c] / n * min(max((high - t) / (high - low), 0.0), 1.0)
+                    snow += pr[k, c] * share[m, k, d] * min(max((high - t) / (high - low), 0.0), 1.0)
                     snow = max(snow - melt * max(t, 0.0), 0.0)
                     out[k, c] += (snow >= least) / noise.shape[0]
     return out
@@ -92,12 +98,15 @@ def main(folder: str, part: str, how: str = "") -> None:
     at, e, n = cells(folder, part)
     tas, pr, seen = (read(folder, k, at) for k in ("tas", "rainfall", "snowLying"))
     t, p = tas.reshape(-1, len(e)), pr.reshape(-1, len(e))
-    if how == "days":
+    if how in ("days", "rain"):
         noise = drawn(len(t))
         v = noise.reshape(-1, 31)
         print(f"drawn days keep {(v[:, 1:] * v[:, :-1]).sum() / (v[:, 1:] ** 2).sum():.2f} from one to the next")
         length = np.array([[31, 28 + (y % 4 == 0), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] for y in YEARS]).ravel()
-        mine = lying_by_day(t, p, noise, length, SPREAD, VALUE["melt_open"], T_SNOW, T_RAIN, LEAST_MM).reshape(tas.shape)
+        share = np.interp(SPREAD * noise, OFF, SHARE) if how == "rain" else np.ones_like(noise)
+        share[:, np.arange(31) >= length[:, None]] = 0
+        share /= share.sum(-1, keepdims=True)
+        mine = lying_by_day(t, p, noise, share, length, SPREAD, VALUE["melt_open"], T_SNOW, T_RAIN, LEAST_MM).reshape(tas.shape)
     else:
         mine = lying(t, p).reshape(tas.shape)
     ok = np.isfinite(seen) & np.isfinite(mine)
