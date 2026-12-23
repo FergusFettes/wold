@@ -370,3 +370,18 @@ def test_the_daily_maximum_comes_from_the_same_years():
     np.testing.assert_array_equal(y["tmax"][1:], np.stack([TAS + 4] * 2))
     with pytest.raises(ValueError, match="tmax"):
         Weather(TAS, PR, PET, base, picks, np.zeros(1, int), ["simple"], tmax=TAS)
+
+
+def test_a_table_by_rock_swings_further_in_tighter_rock():
+    one = np.ones((3, 1))
+    p = Places(list("abc"), ["mid_slope"], one, one, 50 * one, 0 * one, np.full((3, 1), "silt_loam"), rock=["chalk", "sandstone", "gneiss_migmatite"])
+    make = lambda rock_table: Engine(p, ["fine"], ["simple"], ["off"], cover="grass", rock_table=rock_table)  # noqa: E731
+    soil, rock = make(False), make(True)
+    for m in range(24):
+        for e in (soil, rock):
+            e.month(np.full((1, 3), 8.0), np.full((1, 3), 140.0 if m % 12 < 6 else 20.0), np.full((1, 3), 40.0))
+    level = lambda e: e.state["table"][0] / 1000 / e._yield  # noqa: E731
+    assert level(rock)[0] > level(rock)[1] > level(soil)[1]
+    assert level(rock)[2] == pytest.approx(level(soil)[2])  # no wells in this rock: unchanged
+    with pytest.raises(ValueError, match="rock"):
+        Engine(replace(p, rock=None), ["fine"], ["simple"], ["off"], rock_table=True)

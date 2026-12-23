@@ -1,0 +1,37 @@
+# Card 5.2: do dry years and cold years follow each other as often in wold as in England? Written before either record was read
+data: Central England Temperature, monthly from 1659 (Manley 1974; Parker et al. 1992), and England and Wales rainfall, monthly from 1766 (Wigley and Jones 1987; Alexander and Jones 2001). Met Office Hadley Centre, Open Government Licence v3
+split: 1766 to 2025 in four spans of 65 years. Build 1831 to 1895 and 1961 to 2025; test 1766 to 1830 and 1896 to 1960. Too few to seal any
+slow change taken out: each year less (warmth) or over (rain) the mean of the 31 years round it, so that only runs of a few years are left
+measured, for rain and warmth of April to September and of the whole year:
+  clump: variance of five-year means times five, over the variance of single years. 1 where years are independent
+  runs: how often three years in a row are all in the driest (or coldest) third. 1 in 27 where years are independent
+wold: 76 years dealt in random order, every one before any comes again. The same measures on 400 deals
+pass: the record's clump and runs lie within the middle nine tenths of wold's own spread over 65 years
+expected:
+  - rain: clump 0.9 to 1.2 and runs as in wold. English summers are close to independent
+  - warmth: clump 1.2 to 1.6, outside wold's spread for the whole year
+  - so the first step matters more for cold runs than for droughts, and the tail beyond the record matters more than either
+
+build:  # c5_2_runs.py; clump and runs, record against single years dealt at random
+  rain is as expected: summer half 0.93 against 0.93, year 0.79 against 0.94. English years are independent, or slightly the other way
+  warmth of the year: clump 1.19 against 0.94, three cold years in a row 9 % against 3 %. The summer half shows little of it
+  years dealt in runs of 3, 5, 8 and 13: warmth clump 1.15, 1.21, 1.20, 1.26; cold runs 6, 7, 8 and 8 %; rain no worse with any
+chosen before the test spans were read: runs of 5, the shortest whose clump reaches the record's
+expected of the test spans: single years fail on the year's warmth; runs of 5 pass on all eight
+test: runs of 5 pass on all eight; single years fail on one
+  # weak support for the change itself: in the test spans the year's warmth clumps only 1.06, and three cold years come 4 % of the time, so single years would nearly do
+
+winters and long droughts:  # asked for after the above; the rain of winters and of many months together had not been looked at
+  months: each over the mean of that calendar month in the 31 years round it. wold deals whole calendar years, so its winters may join two years that never met
+  measured: clump and three-year runs of October to March; the lowest total of 18, 24 and 36 months in a span, and the level a twentieth of such totals fall under, all as a share of the mean
+  pass: as above, within the middle nine tenths of wold's
+  expected:
+    - winters are independent, clump 0.9 to 1.1, and wold matches with single years or runs of five
+    - 18 months, as in wold. 24 and 36 months, the record's lowest is 0.01 to 0.03 lower than wold's, still inside its spread
+    - single years and runs of five differ by less than 0.01
+  not covered: England and Wales together hide droughts of one region
+  build:  # record, single years, runs of five
+    winters: clump 0.76, 0.88, 0.81; three dry in a row 4.0, 3.5, 3.7 %
+    lowest 18 months: 0.685, 0.732, 0.694 of the mean. Single years are too mild and outside wold's spread, since a winter cut at New Year loses its drought
+    lowest 24 and 36 months: 0.757, 0.773, 0.760 and 0.824, 0.821, 0.822
+  test: runs of five pass on all sixteen; lowest 18, 24 and 36 months 0.712, 0.774 and 0.838 against wold's 0.713, 0.772 and 0.834. Single years fail only on summers' clump, not on droughts

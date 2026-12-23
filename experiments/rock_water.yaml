@@ -1,0 +1,65 @@
+# A water table by rock. Written before any fit. Build wells only (wells.yaml); the test wells are scored once, by checks/c2_4
+fault: every rock drains with its topsoil's yield and one memory of 45 days, and the table swings a third of what wells show
+rule to try:
+  two: numbers for each kind of rock
+  # memory, days: how fast the store above the stream runs down. From the timing of the wells' months alone, which yield does not touch
+  # yield, share of the rock that drains: from the size of the swing, once the memory is set
+how:
+  store: wold's own monthly recharge at each well's cell feeds one store, S' = R - S / memory; level = S / yield
+  # memory is the one whose months follow the well's best: middle correlation over the wells of that rock, on a grid of 10 to 1000 days
+  # yield then makes the middle of modelled over measured swing 1
+kinds: chalk, limestone, sandstone, mudstone and other clay rocks, young sands, hard rock. A kind with under 15 build wells takes all wells' numbers
+cover: thick clayey drift slows recharge; not covered
+compare: wights' 47 days, fitted to rivers, and published yields, chalk about 0.01, limestone 0.01 to 0.05, sandstone 0.1 to 0.15 (from memory, to be looked up before any is quoted)
+expected:
+  memory: chalk 100 to 250 days, limestone 30 to 80, sandstone over 300, clays under 60
+  yield: chalk 0.01 to 0.03, limestone 0.02 to 0.04, sandstone 0.05 to 0.15, clays 0.02 to 0.05
+  swing within a factor of 1.5: about 40 % of deeper wells against 21 % now. Still short of 2 in 3, since wells near a stream swing less than wells on a hill
+  middle correlation of months: from about 0.4 now to 0.6
+not mended by this: how deep the table lies at a shallow well
+
+asked for by the orchestrator, before any fit:
+  start: published storage for each rock, looked up first
+  well's own height: datum less the water level of the nearest channel pixel of wights' network (50 m, 1 km2 drained or more), in place of its square's mean
+  likely pumped: by the record's shape alone, never by how wold does. Left out where the average year is highest in July to November, or the drift over the record is over twice the yearly swing. Scores are given with and without them
+  expected of these: a tenth of the wells go; shallow wells' middle error falls from 1.5 to about 1 m
+rivers:
+  what: the same store under wights' build gauges
+  expected: winter over summer flow, the middle river from 1.7 out to about 1.35, no better than wights' 1.28 fitted to those rivers alone
+
+result:  # rock_water.py, rock_water_place.py, rock_water_rivers.py; build wells and build gauges only, test wells not scored yet
+  left out as likely pumped: 76 of 410, 19 %, twice what was expected
+  memory, days: chalk 180, limestone 60, sandstone 120 (300 expected), clay rocks 90, young sands 180
+  follows the months, middle correlation: chalk 0.69, limestone 0.60, clay rocks 0.59, sandstone 0.52, young sands 0.47. At 45 days 0.59, 0.58, 0.56, 0.49, 0.31
+  yield: chalk 0.041, limestone 0.025, sandstone 0.086, clay rocks 0.024, young sands 0.074
+  against published: limestone and sandstone lie inside Allen et al. 1997; chalk is two to three times their 0.01 to 0.03
+  swing within 1.5, deeper wells: 30 % on the wells it was fitted to, 26 % on squares left out. One number 20 %. 40 % expected
+  place between stream and ridge: does not explain the swing. A curve that rises to the ridge does worse than a flat one, 20 % against 26
+  neighbours: two wells on one rock in one 10 km square agree within 1.5 in 37 % of 94 pairs. Rock and place at this grain cannot reach the card's 2 in 3
+  shallow wells: height over stream at the well's own pixel less depth, middle error 1.16 m, by its square 1.56 m. The pass mark is 0.5
+  rivers, basins left out: the wells' memories 1.29 out, 47 days everywhere 1.29, one number for every river 1.30. 1.35 expected
+  chalk rivers, only 10: worse with the wells' 180 days, 2.19 out against 1.61. Wells and rivers do not agree on one chalk store
+
+in the engine, expected before the first run:  # Engine(rock_table=True), off by default
+  the check from now on: likely pumped wells left out, each well at its own height over the nearest channel (wells_place.csv)
+  build: swing within 1.5 about 27 % of deeper wells, from 20 with soil; shallow middle error 1.2 m, about the same as now
+  test: swing 25 %, shallow 1.4 m. Fails both ways
+  side effect feared: a low yield lifts the table four to eight times as far, so riverbank, floodplain and lower slopes on chalk, limestone and clay rocks go wet in winter
+
+engine result:  # checks/c2_4 and rock_water_wet.py. 334 build wells and 349 test wells left after the screen
+  build: deeper swing within 1.5 at 20 % with soil, 28 % by rock, one number 20 %. Shallow error 1.20 m with soil, 1.40 by rock, one depth 0.67
+  test, one look: deeper swing 13 % with soil, 30 % by rock, one number 28 %. Shallow error 1.81 m with soil, 1.57 by rock, one depth 0.76. Middle swing 2.5 m measured, 0.6 soil, 1.9 rock
+  read with care: the soil rule's shallow error on test fell from 2.29 to 1.81 m because the check changed (own height, wells screened), not the model
+  side effect, as feared: chalk floodplain wetness 0.02 to 0.28 and valley floor 0.07 to 0.43; sandstone valley floor 0.06 to 0.27. Slopes stay dry, and the drought index does not move
+  verdict: fails either way. Better than soil on three of four counts and worse on one, so it stays an option until wet ground on chalk is checked against something
+
+which way the depth is wrong, build wells:  # rock_water_depth.py, rock_water_channel.py
+  classes, summer table under 1 m, 1 to 3, deeper: soil finds 60, 39 and 73 %, and is right when it says so 18, 38 and 90 %. By rock 65, 30, 69 and 15, 33, 89
+  fault: wold calls three to four times as many wells wet as are. On chalk the table lies 8 m below the nearest channel, on young sands and limestone 3 to 4 m, on sandstone and mudstone at it
+  cause: the nearest channel is often a dry valley. Measured from channels that drain 10 km2 or more, chalk's table sits at the channel, middle -0.1 m. At 1 km2 it is 7.6 m below, at 30 km2 4.4 m above
+  same test, others: young sands cross near 10 km2, limestone near 2, sandstone and mudstone at 1 or less
+  next, after floods: streams hold the table up only where they run all year, a drained area by rock. Seen on build before it was thought of, so its proof is the test wells
+
+struck:  # measured from another network's streams, not wold's; see the correction in channel_months.yaml
+  figures: every shallow error and depth class in this file, for soil and for rock alike, and the claim that streams start at 1 km2 on chalk in wold
+  stands: memories, yields, swings, the 37 % of neighbours, the rivers' result, and what the table by rock does to wetness

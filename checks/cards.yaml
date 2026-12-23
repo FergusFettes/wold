@@ -38,7 +38,7 @@
     "3.4": {title: "Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data", for: AC, when: now}
     "3.5": {title: "Speed", for: AC, when: next}
     "3.6": {title: "Bank height", for: PA, when: now}
-    "3.7": {title: "Flood days, depth and season", for: PAC, when: later}
+    "3.7": {title: "Flood days and season", for: PAC, when: now}
     "3.8": {title: "River bed: gravel, sand, mud, rock", for: AC, when: next}
     "3.9": {title: "Rivers as they were before weirs, cuts and drains", for: GAC, when: next}
     "3.10": {title: "Tidal reach", for: PC, when: later}

@@ -1,0 +1,65 @@
+# Card 3.7: how many days a year a river tops its bank, by how much and in which season. Written before any daily flow was read
+data:
+  flows: Environment Agency Hydrology API, daily mean flow. Open Government Licence v3, no login. England only
+  bankfull: the National River Flow Archive's bankfull flow at each gauge, from its open web service. Its terms forbid passing the data on and storing it over 30 days, so no value goes in the repo until that is settled
+split: whole hydrometric areas. One dealt for the river checks keeps its part, the rest are dealt with the seed "floods" (floods_fetch.py)
+measured: days a year over bankfull, share of them in October to March, share of years with none, and the days in the wettest year of ten
+rule:
+  flow of a day: lognormal about the month's flow, which wights' rivers give. Its spread within a month from the share of flow that comes from the ground (chalk narrow, clay wide), fitted on build
+  bank: the flow that fills the channel, the size of the flood passed every other year or so, fitted on build as a multiple of the mean flow by the same share. 5 for every river today
+  years: the engine's own months for that year, so a wet year floods more and a dry year may not flood at all
+  water over the floodplain: depth from flow over bankfull; how long hollows hold it has no data (GAP 23)
+simplest rule: the build rivers' middle number of days everywhere. wold today has 2 at the bank, 10 on the floodplain, every year alike
+pass: days within a factor of 2 at 2 gauges in 3, and better than the simplest rule
+expected:
+  - middle river 1 to 3 days a year, nine in ten of them in winter; chalk rivers near 0, clay and hill rivers 3 to 8
+  - 2 to 4 years in 10 have none, which wold cannot show today
+  - the rule gets about half the gauges within a factor of 2, so it fails the mark but beats one number for all
+  - days over bankfull are few, so a gauge with 30 years is itself uncertain by about a third
+
+first look, 51 build gauges, test unread:  # floods_seen.py
+  fault: bankfull at the gauges is not a natural river's bank. 61 % of gauges never topped it in 15 to 30 years, and the middle one is 2.2 times the usual yearly highest day. Gauges stand where the river keeps to its bed, often between raised banks
+  against what was expected: 1 to 3 days a year at the middle river. Found 0
+  so: the rule as planned would fit flood walls. Proposed in its place, the bank stands at the flood passed in two years of three (1.5 years), a rule of thumb for natural rivers, to be sourced before use
+  on that bank: 2.5 days a year at the middle gauge, 1.5 to 6.7 for the middle eight in ten; 87 % of them in October to March; one number for all is within 2 at 73 %
+  and: steady rivers flood for longer, rank -0.42 with the spread of flow within a month
+
+settled with the orchestrator, test unread:
+  bank: the flood passed in two years of three. Leopold and others, secondhand in Petit and Pauquet 1997, who find an average of 1.5 years but over 2 for rivers fed by ground water, and about 1 for small rivers on tight rock
+  outside support: Nixon 1959, England and Wales, bankfull passed 0.46 % of the time, 1.7 days a year (secondhand, Irish review 2013). The gauges here give 2.4
+  mark: beats one number's middle error on test by a fifth, and the winter share within 0.1
+  cannot be seen by this check: how often banks are topped, fixed by definition; how far and how deep the water spreads. Daily means miss short peaks on small steep rivers
+  also given: the longest unbroken flood of a year, and how years differ
+rule, written before the fit:
+  days a year over the bank: log days = a + b log area + c chalk share + d other water-bearing rock share. Four numbers, build gauges, whole areas left out in turn
+  longest flood: a fixed share of the yearly days, one number
+  season: winter share, one number, since it hardly varies
+  wet year of ten: a fixed multiple of the mean, one number
+expected of it:
+  build areas left out: middle error a third less than one number. Days grow with area and most with chalk, 2 on small clay rivers to 10 on chalk
+  test: beats one number by a fifth, just. Winter share within 0.03
+  floodplain in wold: from 10 days to about 2.5, and up to 10 beside chalk rivers
+
+fit, 139 build gauges, whole areas left out in turn:  # floods_rule.py
+  rule as written: no better than one number, middle factor 1.47 for both. Area does nothing. Chalk rivers do flood for longer, 9.4 days against 2, but are 9 of 139
+  what works: how far the modelled river swings through the year, highest month over lowest. Rivers of dry country swing most and stand over their banks longest
+  chosen on build: log days = -0.002 + 1.473 chalk share + 0.276 log(highest month / lowest). Middle error 0.77 of one number's, better in 14 of 20 areas
+  constants: longest flood 0.51 of the yearly days, wettest year of ten 2.5 times the mean, winter share 0.89
+expected on test, written before it is read:
+  - middle error about 0.85 of one number's, so likely short of the fifth
+  - winter share within 0.03, longest flood within 2 at three gauges in four
+  - chalk rivers still too few days
+result on test, one look, 89 gauges:  # checks/c3_7
+  outcome: fails, 1.51 times out against 1.48 for one number, 1.05 of its error. Expected 0.85
+  why: the chalk term came from 9 rivers in a few neighbouring areas. 20 chalk rivers of the test flood 2.9 days a year, not the 8.8 the rule says
+  held: middle river 2.4 days, winter share within 0.05. Longest flood within 2 at 67 %, 75 expected
+  what stands: one number, the build rivers' 2.2 days, is within 2 at 76 %. wold's 10 days is within 2 at 9 %
+  left alone: not refitted, since that would be tuning to the test
+
+between years, 3791 gauge years of the build part:  # floods_years.py
+  days over their mean: a third of years have none, one in ten 2.6 times, one in fifty 4.3 times
+  rule: days of a year = 2.2 x (that winter's flow over its mean) cubed. The power is the one number fitted
+  how well: one year in fifty 4.1 times. Mean size of error 0.59 of the mean, one number 0.90. Rank 0.64
+  misses: it never says none; under 0.6 of the mean flow it gives a fifth of a day or less
+  not proven: the test gauges have not been read for this
+  goes in: with the recut, driven by wold's own winters, so wet years flood and dry ones do not

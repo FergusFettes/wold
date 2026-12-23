@@ -9,3 +9,8 @@ expected:
   - fails. wold finds about half, since the 1:625,000 geology leaves out peat under about 1 m, and most hill peat in England is thinner
   - 75 % of what it names is right
   - Scotland and England are alike; Wales is worst
+result:  # checks/c2_2_peat_map.py on the store cut at 7b9c022
+  build: finds 25 %, 81 % right
+  test: finds 32 %, 83 % right; north and south alike, 32 and 30 %. The simplest rule finds 18 %, 47 % right
+  against what was expected: far fewer found than the half foretold. 17 % of the land is mapped as peat and wold names 7 %
+  what follows: hill peat is missing from the geology map wold reads, so two thirds of peat ground is treated as mineral soil. A rule from wetness and slope is needed, built on the build squares only

@@ -1,0 +1,18 @@
+# Card 5.2, second step: years beyond the record. Written before anything is built or fitted
+need: a thousand-year run should meet its thousand-year drought, winter and flood. Dealt years stop at the worst of 76
+rule to try:
+  idea: when a recorded year is dealt, its departure from the average may be stretched
+  # month by month, rain, warmth, evaporation and gust of the year stretched together by one factor, so a rare year is a stronger version of one that happened
+  factor: 1 for most years. For the recorded year's rank in the tail, drawn so that the seasons' extremes follow a fitted curve past the record
+  tail's shape: low, working and high (generalised extreme value shape -0.2, -0.1 and 0 for warmth; -0.1, 0 and 0.1 for rain). Priors until fitted on the build spans
+  bounds: rain never under zero; nothing else is capped
+  off: the factor is always 1
+drift: a yearly shift in the mean of warmth, rain and evaporation, zero today. For history mode
+test: draw 76-year records out of the long ones' build spans, stretch, and foretell the worst of the other years. Then the test spans, once
+measured: the driest summer half-year, the driest 18 months, the coldest winter and the hottest summer of each span outside the 76 years used
+simplest rule: no stretching
+pass: the worst seen in 65 unseen years lies within the middle nine tenths of 65-year worsts foretold, for all four; and no stretching does worse
+expected:
+  - no stretching foretells the worst of 65 other years too mild in about two cases of three
+  - the three shapes cannot be told apart by 260 years. They stay a range, not an answer
+what it will do to forests: not guessed here; weald's limits decide it

@@ -1,0 +1,47 @@
+# Which channels carry water all year, which in winter only, and which are dry valleys. One field for each channel cell, months of water. Before any fit
+fault: channels start at about 1 km2 everywhere, and the water table is measured from them. On chalk the measured table lies 7.6 m under those channels
+rule to try:
+  mean: the table stands under the bed by k x log10(A / area drained), for each rock its own A, and one k for all
+  season: it rises and falls by the rock's own swing, highest in March, lowest in September
+  months: a channel carries water in the months the table reaches its bed
+  numbers: five sizes and one k. The swing comes from the wells of that rock
+  table elsewhere: height over the nearest channel that runs all year, in place of the nearest channel
+fitted on: build wells within 500 m of a channel, middle table under or over its bed by size of the channel
+seen already: chalk and young sands cross near 10 km2, limestone near 2, sandstone and mudstone at 1 or under, so those are not predictions
+expected:
+  - k 6 to 10 m for a tenfold drained area on chalk. One k for all rocks will fit the others worse
+  - on chalk, channels of 1 to 5 km2 dry all year, about 5 to 15 with water in winter only, over 20 all year
+  - build wells under 1 m, 1 to 3, deeper, wold right when it says under 1 m, from 18 % to 35 %
+  - the share of all wells in the right class from 66 % to about 75, still no better than always saying deep, 77 %
+second check, not the wells: mapped heads of streams or springs, if open. To look for. Mapped streams stand at their winter length, so they test the winter end only
+
+result, build wells only:  # channel_months.py, channel_mapped.py
+  sizes fitted by rock: fail. k 6.8 m, but chalk's bed is met only at 164 km2, and wells left out are right at 78 %, always deep 77 %. It finds 15 % of the wet wells, 60 % before. Too dry
+  what works, with nothing fitted: measure from the nearest river on OS Open Rivers, which leaves dry valleys out
+  score: right class at 81 % of 303 wells, nearest valley 67 %, always deep 77 %. Right when it says wet 29 %, was 18. Finds 32 % of the wet wells, was 58
+  chalk: the table now lies 1 m over the river, not 8 m under the valley
+  care: 20 wet wells in all, so those shares are loose. The 31 wells with no river bed found within 200 m are left out of both
+  not covered: months. The map shows no difference between a winter stream and one that runs all year
+
+the check's new score, build:  # checks/c2_4
+  as it stands: 67 % right, always deep 77 %, swing by rock 0.26 to 0.61 of measured
+  mapped rivers: 80 %. With the table by rock too, 77 %, and swing 0.58 (clay rocks) to 1.35 (young sands)
+expected on test, third look, written before it:
+  - as it stands 65 %, mapped rivers 77 %, both 75 %, always deep about 75 %
+  - swing by rock with both, 0.5 to 1.4, clay rocks out of range, so nothing passes
+result on test, third look, 330 wells:
+  outcome: fails. As it stands 62 % right, mapped rivers 73 %, both 72 %, always deep 75 %
+  gain holds: eleven points from mapped rivers, thirteen on build. No number was fitted for it
+  swing by rock with both: 0.74 to 0.86 of measured on chalk, limestone, sandstone and young sands, 1.75 on clay rocks. As it stands 0.25 to 0.78
+  still wrong: wet wells. 23 on test, 5 found, and 12 to 15 % right when wold says wet
+
+correction:  # every figure above for 'as it stands' or 'nearest valley' is struck, since it was not wold
+  what was wrong: the wells were measured the wells from wights' river network, whose valleys start at 1 km2 on every rock. wold's cutter already starts streams on bare chalk at 16 km2
+  build, from wold's own stream: 79 % right, mapped rivers 80 %, always deep 77 %. So mapped rivers gain wold nothing, and the fault named at the top is wights' network's
+  table by rock, from wold's own stream: 74 % right, so it mends the swing and costs depth
+expected on test, fourth look, only to score wold itself:
+  - as it stands 72 %, by rock 68 %, mapped rivers 73 % as before
+result on test, fourth look:
+  as it stands: 73 % right, always deep 75 %. Wet wells found 7 of 23, right 23 % of the time when wold says wet
+  mapped rivers: 73 %, so no gain
+  table by rock: 68 %. Swing 0.74 to 0.86 of measured on four rocks and 1.75 on clay rocks, against 0.25 to 0.78 as it stands

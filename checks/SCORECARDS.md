@@ -62,14 +62,16 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
 | 2.1 | Open bog water level | G P | six British bogs, all now used | mean within 0.10 m, yearly low within 0.15 m | PASS, no test left: a new rule needs new bogs | now |
-| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | PART: two of the six test bogs are missed | next |
+| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | FAIL: finds 32 %, though 83 % of what it names is right. The geology map leaves out most hill peat | next |
 | 2.3 | Fen water level, and where its water comes from | P | Wicken, Chippenham | *summer and winter level within 0.15 m* | PART, on a branch: summer right, winter 0.4 m too dry with a real stream's supply | next |
-| 2.4 | Water table elsewhere: summer, winter, and days above 0.3 m | P C | Environment Agency groundwater stations, pumped ones left out | *within 0.5 m where it lies under 3 m down; elsewhere the yearly swing within a factor of 1.5* | UNTESTED | now |
+| 2.4 | Water table elsewhere: how deep in summer, and how far it swings in a year | P C | Environment Agency boreholes, 330 test wells, likely pumped ones left out | summer table under 1 m, 1 to 3 m or deeper: right more often than always saying the commonest; middle yearly swing of each rock within a factor of 1.5 | FAIL: 73 % right against 75 % for always saying deep, and swings a quarter to three quarters of those measured. A table by rock, an option, puts the swing within the mark on four rocks of five but the class falls to 68 %. Wet ground is mostly missed, 7 of 23 wells, and wells are dug where water is deep, so it needs other data. Old mark, swing within 1.5 at 2 wells in 3: 13 %, 30 % by rock, where neighbouring wells agree at 37 %. Test looked at four times, the last only to mend the check, which had measured from another network's streams | now |
 | 2.5 | Peat depth, from maps | G P C | England's field survey of depth (on disk); Scottish probes (?) | *middle error under 0.5 m* | UNTESTED | next |
 | 2.6 | Lakes: outline, depth, level by season | G A C | lake surveys (?) | *volume within a factor of 1.5* | copied from maps, UNTESTED | later |
 | 2.7 | Springs and summer drinking water | A C | mapped springs, perennial streams | *9 in 10 mapped streams run* | NONE | later |
 | 2.8 | Soft ground: where a hoof, foot or cart sinks | A C | to find | to set | NONE | next |
 | 2.9 | Water left standing after rain on clay | P A C | to find | to set | NONE | later |
+
+Until 2.4 passes, treat any result that rests on wet ground, or on summer drought eased by ground water, away from bogs as shaky.
 
 ## Card 3. Rivers
 
@@ -79,11 +81,11 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 |---|---|---|---|---|---|---|
 | 3.1 | Yearly flow | G P A C | 458 gauges | 95 % within a factor of 2 | landsim PASS; wold UNTESTED | now |
 | 3.2 | Winter against summer | P A C | same gauges | *ratio within 1.3* | landsim FAIL: 1.7 times too small; wold UNTESTED | now |
-| 3.3 | Width | P A C | River Habitat Survey, half kept back | *70 % within a factor of 1.5* | tried at only 5 places | now |
-| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3 | *70 % within a factor of 1.5* | UNTESTED | now |
+| 3.3 | Width | P A C | River Habitat Survey, half kept back. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *70 % within a factor of 1.5* | tried at only 5 places | now |
+| 3.4 | Summer depth. One cross-section a site, scored by where it was measured. Winter depth has no data | A C | same survey, same split as 3.3. The survey says its dimensions are context for habitat surveys and should not be used for other purposes | *50 % within a factor of 1.5, and better than one line in drained area (40 %)* (was 70 %; set after the first score of 32 %). Two surveys of one site agree at 63 %, from 27 sites | FAIL: 42 % | now |
 | 3.5 | Speed | A C | gaugings of flow and area (?) | *70 % within a factor of 1.5* | landsim looks too fast on the lower Trent and Ouse | next |
 | 3.6 | Bank height | P A | same survey | 70 % within a factor of 2 | PASS, 70 to 89 % | now |
-| 3.7 | Flood days, depth and season | P A C | 554 gauges with a bankfull flow | *days within a factor of 2* | UNTESTED: one number everywhere, so no floodplain forest can be trusted | now, after 3.2 |
+| 3.7 | Flood days and season | P A C | 230 English gauges, daily flows; the bank at the flood passed in two years of three | days a year beat one number's middle error by a fifth; winter share within 0.1 | FAIL: a rule from chalk and the river's seasons does no better than one number, 1.51 times out against 1.48. Its chalk term came from nine rivers in one corner, and failed on twenty elsewhere. Rivers stand over their banks 2.4 days a year, nine tenths of it in October to March; the 10 days wold gives every floodplain is right within 2 at 9 % of rivers, 2.2 days at 76 %. It cannot see how often banks are topped, set by definition, nor how far or how deep the water spreads | now |
 | 3.8 | River bed: gravel, sand, mud, rock | A C | River Habitat Survey spot checks (another file, to fetch) | *right class 2 in 3* | NONE | next |
 | 3.9 | Rivers as they were before weirs, cuts and drains | G A C | old maps, medieval river heads | see 6.6 | PART: weirs flattened, drains not | next |
 | 3.10 | Tidal reach | P C | recorded limits (?) | *within 5 km* | UNTESTED | later |
@@ -98,8 +100,8 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
-| 4.1 | Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4 | G P C | national soil profiles (?), BGS soil depth layer | *2 in 3 within a factor of 1.5* | UNTESTED: assumed 1.5 m, thinner on slopes | now |
-| 4.2 | Stones and texture | P C | profiles (?) | *right class 2 in 3* | UNTESTED: looked up from rock | next |
+| 4.1 | Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4 | G P C | national soil profiles (?), BGS soil depth layer | *2 in 3 within a factor of 1.5* | FAIL on a class check, 1,446 sites: deep 0.86 right and peat 0.88 on test, gleyed 0: wold has no gleyed layer, the second commonest class | now |
+| 4.2 | Stones and texture | P C | profiles (?) | *right class 2 in 3* | FAIL: coarse 0.35, medium 0.17, fine 0.31 right on test. Four in five measured topsoils are sandy; wold's lookup from rock calls most of them loam or clay loam. No stones and no gleyed layer yet | next |
 | 4.3 | Water it holds | P | profiles under old woods (?) | *within a quarter* | PART: measured tables used, no forest soils | next |
 | 4.4 | Moisture through the year | P | 43 COSMOS-UK stations | *0.9 for the yearly cycle, 0.7 between summers* | PASS: 0.94 and 0.75 | now |
 | 4.5a | Rooting depth: the least of what the species does, the soil and the summer water | P | measured roots on shallow and wet soils (?) | *half within a factor of 1.5, and 10 points above the species median alone* (was 2 in 3, changed after the first result: 0.39 on test against 0.37) | FAIL: 0.39 on test, 0.37 for species alone; same-place ceiling 0.65 | now |
@@ -114,7 +116,7 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
 | 5.1 | Month by month, and year to year | P A | station records | *spread between years within a tenth* | PART: built from records | next |
-| 5.2 | Runs of dry or cold years | P A | long records | *as common as measured* | FAIL expected: years are dealt at random, so long droughts are too rare | next |
+| 5.2 | Runs of dry or cold years | P A | Central England Temperature and England and Wales rain, 1766 on | *five-year clumping and three-year runs within the middle nine tenths of wold's* (was 'as common as measured') | PASS as an option: years dealt in runs of five. Dry summers and winters are no more clumped than chance; cold years are. The driest 18, 24 and 36 months match. Droughts of one region are hidden in this record, and years worse than the record still never come | now |
 | 5.3 | Hills: warmth, rain, frost | P A | hill stations (?) | *within 0.5 °C* | UNTESTED | later |
 | 5.4 | Strongest gust, lowland | P C | station yearly gusts | *1-in-10 and 1-in-50 within 10 %* | PART, on a branch | now |
 | 5.5 | Strongest gust, hills | P C | German hills now, British later | *typical error under 12 %, mean within 5 %* | PART: a new rule using each hill's shape passes on 14 German hills held back (average error 0, typical 11 %). Off by default: the sources disagree by 12 % on Britain's low ground, and no British hill has been tried | now |

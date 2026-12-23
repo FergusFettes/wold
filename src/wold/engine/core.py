@@ -25,7 +25,7 @@ import numba as nb
 import numpy as np
 
 from . import water as eq
-from .params import CANOPY, DAYS, FIXED_INDEX, TEXTURES, VALUE
+from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, TEXTURES, VALUE
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
@@ -60,6 +60,7 @@ class Places:
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
     fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
     feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
+    rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
 
 
 @nb.njit(cache=True)
@@ -201,7 +202,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                     flux[r, j, 2] += a * e
                 if table_level[r] > 0:
                     was = table[r, j] + gain
-                    table[r, j], out = eq.table(table[r, j], gain, top_table[j], days * dt, recession)
+                    table[r, j], out = eq.table(table[r, j], gain, top_table[j], days * dt, recession[j])
                     if limited and out < 0:
                         out = max(near[r, j] * out, -max(left, 0.0))
                         table[r, j], left = was - out, left + out
@@ -222,6 +223,7 @@ class Engine:
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
     fen: bool = False  # true: fen peat does too, under any cover, and is fed; false: it is silt loam that drains to the stream
     fen_supply_mm: float = VALUE["fen_supply_mm"]
+    rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
 
     def __post_init__(self):
         self.runs = len(self.soil)
@@ -243,6 +245,12 @@ class Engine:
         self._hyd = hyd[..., [2, 0, 1]]
         self._hyd[self.boggy, :, 0] = VALUE["bog_k"]
         self._yield = (hyd[..., 3] * p.area).sum(-1)
+        self._recession = np.full(len(p.names), VALUE["recession_days"])
+        if self.rock_table:
+            if p.rock is None:
+                raise ValueError("a water table by rock needs `rock` in the places")
+            for j, rock in enumerate(p.rock):
+                self._recession[j], self._yield[j] = ROCK_WATER.get(rock, (self._recession[j], self._yield[j]))
         self._top = 1000 * self._yield * (p.area * p.height).sum(-1)  # the whole place saturated
         two = self._two = self._soil == SOIL.index("detailed")
         self.state = {
@@ -356,7 +364,7 @@ class Engine:
         index = self._in("index", np.broadcast_to([FIXED_INDEX[h] for h in p.habitats], shape))
         _month(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], p.area, np.array([h == BANK for h in p.habitats]), p.height, self.cap, self.cap_top, p.soil_depth, self._hyd,
                self._yield, self._top, self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, tas, catch,
-               demand, self.top_roots, VALUE["root_beta"], VALUE["recession_days"], DAYS, *f.values(), flux,
+               demand, self.top_roots, VALUE["root_beta"], self._recession, DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
                self._base, self._held_yield, self._seep, self._loose, self._moss, self._feed)
         self.books[..., :4] += flux
