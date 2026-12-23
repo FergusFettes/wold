@@ -4,4 +4,4 @@ from .core import Engine, Places
 from .flood import flood_years
 from .weather import Record, Weather, draw, spells, swing
 
-__all__ = ["Engine", "Places", "Record", "Weather", "draw", "flood_years", "spells"]
+__all__ = ["Engine", "Places", "Record", "Weather", "draw", "flood_years", "spells", "swing"]

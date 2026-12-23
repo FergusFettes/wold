@@ -28,3 +28,8 @@ result, stretch:  # rain_stretch.py, rain_swing.py
   worse: "at stations where the swing was right already it is now up to a fifth too large"
 what it does to drought, before the run:  # rain_drought.py
   expected: "the yearly drought index, middle of squares: dry country's mean falls by 0.01, its five worst years by 0.04; wet country under 0.01 in both"
+what it does to drought, result:  # 156 squares, no trees, 76 years in order
+  grass, mean index: "0.908 to 0.895 in dry country, 0.910 to 0.895 between, 0.965 to 0.952 in wet"
+  grass, five worst years: "0.737 to 0.691, 0.715 to 0.665, 0.812 to 0.758"
+  closed canopy, five worst years: "0.689 to 0.645, 0.654 to 0.601, 0.752 to 0.690"
+  so: "the worst years lose about 0.05 everywhere, wet country as much as dry, where under 0.01 was expected"

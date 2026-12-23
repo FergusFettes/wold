@@ -19,7 +19,7 @@ GROUPS = ((0, 700), (700, 1000), (1000, 9999))
 def main(store: str) -> None:
     raw, points, series = Raw.default(), [], []
     to = Transformer.from_crs(4326, 27700, always_xy=True)
-    for root in raw.roots if hasattr(raw, "roots") else [raw.root]:
+    for root in raw.dirs:
         for f in sorted((root / "terraclimate").glob("*.csv")):
             lat, lon = map(float, re.fullmatch(r"(-?[\d.]+)_(-?[\d.]+)", f.stem).groups())
             x, y = to.transform(lon, lat)
