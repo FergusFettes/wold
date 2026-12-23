@@ -1,0 +1,16 @@
+# Does texture tell how much water a soil holds better than one number? Written before any measured value is fetched
+data: "WoSIS (ISRIC), water held at 33 and 1500 kPa in the same layer, with its sand, clay and carbon. 153 layers of 43 profiles in Britain, the Netherlands, Germany, France and Sweden; under CC BY 3.0 and 4.0 but for SPADE's, which are for scoring only"
+why abroad: "only 9 British layers have both limits. The other countries are the nearest with any"
+split: "whole profiles, 45 build, 45 test, 10 sealed, wold.cards.deal with the seed 'water held'. Sealed values are never written down"
+measured: "water between the two limits, mm a metre of fine earth. Each profile one vote"
+rules:
+  flat: "150 mm, today's"
+  class: "Saxton and Rawls 2006 at the middle of each texture class and 2.5 % organic matter: the only form a map can feed"
+  own: "the same equations with the layer's own sand, clay and carbon: the best the equations could do"
+care: "the equations were set on American farm soils. At 33 kPa a sand has already lost water that roots use, so sands may read low; British practice takes 5 or 10 kPa"
+nothing is fitted: "so build and test differ only in when they are read"
+expected:
+  build: "middle miss: flat 45 mm, class 35, own 30. Sands hold 70 to 90 where class says 50 to 60"
+  test: "class beats flat by 5 mm or more, or it stops here"
+stones: "the maps wold reads carry no stone share, so none is taken off. Stones by volume would take off their share"
+peat: "keeps its own number, bog_held"
