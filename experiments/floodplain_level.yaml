@@ -7,3 +7,9 @@ cause 1, how far the ground stands over the river:
   expected: chalk's banks half as high as the line, others within 10 % of it
 cause 2, water held in the silt over the river: after cause 1 is settled
 judged on: the three build sites, summer and winter, then Invercauld, Carlisle and Dun Fell once
+result, cause 1:  # bank_by_rock.py, 2,684 surveys whose square has a mapped rock
+  bank over the line, fitting half and test half: chalk 0.67 and 0.67; mudstone 1.16 and 1.19; sandstone 1.08 and 1.11; limestone 0.94 and 0.86; young sands and clays 0.84 and 0.89
+  prediction: chalk's banks are lower, but by a third, not a half. Mudstone is outside the 10 % expected
+  on the test half: the middle miss falls from a factor of 1.50 to 1.48, on chalk from 1.80 to 1.69. Banks on one rock differ among themselves far more than rocks do
+  at Boxford: the bank falls from 1.3 to about 0.9 m, so the ground comes 0.4 m nearer the river, of a fault of 1.9
+  so: a small part. The rest is water that stands in the ground above the river
