@@ -1,0 +1,12 @@
+# Is wold's potential evaporation too high on wet hills? Written before any yearly sum was read
+found: "the engine loses 29 mm a year more than basins under 800 mm of rain, 176 more over 1,500 (dry_east.yaml)"
+wold's: "potential evaporation from monthly warmth and latitude alone (Thornthwaite 1948). It sees no wind, damp air or cloud"
+measured by: "COSMOS-UK, all stations, 2015 to 2025: daily potential evaporation the service reckons from each station's own sun, wind, warmth and damp, and daily warmth. Open Government Licence. Seen so far: its winter days in dry spells only (winter_drying.yaml)"
+measure: "yearly sum over calendar months with 20 days or more, wold's rule on the station's own warmth in the same months, against the station's sum. By height and by rain. Then the summer half and the winter half"
+rain: "station rain of each month against the Met Office's 5 km grid of the same month, by height: a grid that reads low on hills would be the other explanation"
+expected:
+  low, under 200 m: "wold within 5 %, as Thornthwaite was made for such places"
+  high, over 300 m: "wold 0 to 10 % over the station: damp and cloud against wind. So 20 to 50 mm of the 176, not all"
+  winter: "wold 30 to 60 % too low in winter, 10 % too high in summer"
+  rain: "station gauges within 5 % of the grid at all heights"
+  so: "neither explains 176 mm. The rest is soil and plants on hills: wold's grass takes all that is asked wherever soil is wet, where measured rough grass and heather take 0.7 to 0.8 of it"
