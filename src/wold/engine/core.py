@@ -8,8 +8,8 @@ Levels of each process, `off` being a stated stand-in:
           drained to the river;
           limited: as river, but the stream lends at most what it carries that month (`flow`), and only the share of
           the place `near` it is fed
-  canopy  off: the fixed canopy named by `cover`; on: crown cover as last given to `accept`, with bare ground
-          between crowns; grass: the same with grass between them
+  canopy  off: the fixed canopy named by `cover`; on: crown cover as last given to `accept`, with grass
+          between crowns; grass: the same; bare: the same with bare ground between them, `on` before 2026-12-23
 Weather comes in from outside (`weather.py`).
 
 Between steps `edit` changes a store and books the water moved; `supply` and `scale` replace or
@@ -31,8 +31,9 @@ SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
 BANK = "riverbank"
 FEN_GROUND = ("floodplain", "valley_floor")
-FEEDBACK = {"off": None, "on": "bare", "grass": "grass"}  # what lies between crowns
+FEEDBACK = {"off": None, "on": "grass", "grass": "grass", "bare": "bare"}  # what lies between crowns
 _LOOSE_YIELD, _LOOSE_M, _LOOSE_FLOW, _LOOSE_FADE, _MOSS_DRY_M, _MOSS_DRY = (VALUE[k] for k in ("loose_yield", "loose_m", "loose_flow", "loose_fade", "moss_dry_m", "moss_dry"))
+DRY_GROUND = {"fen": False, "held_floodplain": False, "sea_floor": False}  # options of `Engine`: the default before 2026-12-23, to go with canopy `bare`
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
@@ -225,10 +226,10 @@ class Engine:
     steps: dict = field(default_factory=lambda: dict(STEPS))
     top_m: float = VALUE["top_m"]  # the top of two layers
     bog: bool = True  # open bog holds its water up; False treats its peat as silt loam with nothing under it
-    fen: bool = False  # true: fen peat does too, under any cover, and is fed; false: it is silt loam that drains to the stream
+    fen: bool = True  # true: fen peat does too, under any cover, and is fed; false: it is silt loam that drains to the stream
     fen_supply_mm: float = VALUE["fen_supply_mm"]
-    held_floodplain: bool = False  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
-    sea_floor: bool = False  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
+    held_floodplain: bool = True  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
+    sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
 

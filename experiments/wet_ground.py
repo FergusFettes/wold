@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from wold.engine import Engine, Record, Weather
+from wold.engine import DRY_GROUND, Engine, Record, Weather
 from wold.engine.site import read_cells
 
 ROOT = Path(__file__).parents[1]
@@ -22,7 +22,7 @@ KINDS = {"fen": ("fen", "flush", "reed"), "rush pasture": ("rush",), "grazing ma
 def summer_depth(places, fields, table: str = "simple") -> np.ndarray:
     """Mean depth to water from April to September of the average year, m, (places, habitats), under grass."""
     climate = {k: fields[k].astype(float) for k in ("tas", "pr", "pet")}
-    e = Engine(places, ["detailed"], [table], ["off"], cover="grass")
+    e = Engine(places, ["detailed"], [table], ["off"], cover="grass", **DRY_GROUND)
     r = Record(np.arange(1), *(climate[k][None] for k in ("tas", "pr", "pet")))
     w = Weather(*climate.values(), r, np.zeros((1, 1), int), np.zeros(1, int), ["off"])
     for _ in range(YEARS):

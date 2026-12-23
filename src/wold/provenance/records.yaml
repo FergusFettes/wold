@@ -281,7 +281,7 @@ rules:
     status: prior
     cite: 'Environment Agency 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61'
     read: secondhand
-    how: 'an option, off by default: without a rule for trees on wet ground it grows beech and lime. Any cover, where a water table is on. Water over the surface runs off'
+    how: 'the default; `fen=False` turns it off. Any cover, where a water table is on. Water over the surface runs off'
   nitrogen by ground:
     code: [engine.site.nitrogen]
     equation: 'low, middle and high for the surface layer, or for the rock where none is mapped; river-laid on banks and floodplains; peat by whether it is bog'
@@ -339,7 +339,7 @@ rules:
     status: adapted
     cite: ''
     read: none
-    how: 'an option, off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
+    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
     numbers: {4: of the drainage time, 1000: m of river in a square of 1 km}
   hill peat:
     code: [engine.site.hill_peat, engine.site._peaty]
@@ -534,10 +534,11 @@ implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
+  engine.core.DRY_GROUND: {status: adapted, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
-  habitat.GAUGED_FLOOD_DAYS: {status: measured, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges; an option (experiments/floods.yaml)'}
+  habitat.GAUGED_FLOOD_DAYS: {status: measured, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml)'}
   engine.params.PEAT_DEPTH: {status: measured, cite: '', what: 'depth of peat by kind of ground, m (experiments/peat_depth.yaml)'}
   engine.params.PEAT_LOW: {status: measured, cite: '', what: 'height, m, under which peat is taken for deep lowland peat'}
   engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}

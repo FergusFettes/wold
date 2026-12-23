@@ -8,13 +8,13 @@ from dataclasses import replace
 import numpy as np
 from wet_ground import BOUNDS, ROOT, SAMPLE, SUMMER, WET_M, YEARS, to_channel
 
-from wold.engine import Engine, Record, Weather
+from wold.engine import DRY_GROUND, Engine, Record, Weather
 from wold.engine.site import read_cells
 from wold.store import fetch
 
 HELD = {"held_floodplain": True}
 CASES = {
-    "today": ("mapped", {}), "held floodplain": ("mapped", HELD), "hill peat": ("hill", {}), "held, hill peat": ("hill", HELD),
+    "soil drains to the stream": ("mapped", {}), "held floodplain": ("mapped", HELD), "hill peat": ("hill", {}), "held, hill peat": ("hill", HELD),
     "held, hill peat, fen, sea": ("hill", HELD | {"fen": True, "sea_floor": True}),
 }
 
@@ -22,7 +22,7 @@ CASES = {
 def look(store, lines, at, peat_rule, options):
     p, g = read_cells(store, BOUNDS, *at.T, peat_rule=peat_rule)
     c = {k: g[k].astype(float) for k in ("tas", "pr", "pet")}
-    e = Engine(replace(p, to_channel=to_channel(lines, at)), ["detailed"], ["simple"], ["off"], cover="grass", **options)
+    e = Engine(replace(p, to_channel=to_channel(lines, at)), ["detailed"], ["simple"], ["off"], cover="grass", **(DRY_GROUND | options))
     w = Weather(*c.values(), Record(np.arange(1), *(v[None] for v in c.values())), np.zeros((1, 1), int), np.zeros(1, int), ["off"])
     for _ in range(YEARS):
         deep = e.year(w.year(0))["water_depth"][0]
