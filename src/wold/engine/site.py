@@ -118,7 +118,7 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
     sea = None
     if {"elevation", "land_fraction"} <= set(fields):
         land, stands = fields["land_fraction"], (area * height).sum(-1)
-        under = stands - fields["elevation"] / np.maximum(land, 0.01)
+        under = stands - fields["elevation"] / np.where(land > 0, land, np.nan)
         sea = np.where(land < 1, np.minimum(under, 0.0), np.where(fields["elevation"] < 0, under, np.nan))
     if peat_rule == "hill":
         share = hill_peat(fields["pr"].sum(-1) - fields["pet"].sum(-1), fields["slope"])
