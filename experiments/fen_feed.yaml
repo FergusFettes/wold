@@ -11,3 +11,12 @@ expected:
   flooded each year: "winter mean 0.15 to 0.25 m, summer 0.40 to 0.48, lowest 0.65 to 0.75. All near what was measured"
   every second year: "winter about 0.3, summer 0.5"
 care: "Wicken is banked and does not flood now. Agreement there would show that a full fen in winter puts summer right, not that floods fill it"
+result:  # fen_feed.py; new evaporation, median year
+  stream: "10 mm a month where streams lie 276 m apart in untouched peat, 81 m in peat drained a little. At 1 km, 0.8 and 0.1 mm. As foretold: it feeds ditched fens and a strip by the river, not a wild fen's middle"
+  as it is: "winter 0.52, summer 0.57, lowest 0.92"
+  full each 1 January: "winter 0.14, summer 0.41, lowest 0.66 m. Measured: winter 0.11 and 0.12, summer 0.48 and 0.33, lowest 0.66 and 0.40. All three as foretold or better"
+  every second January: "winter 0.18, summer 0.46, lowest 0.71; winter wetter than the 0.3 foretold, as one filling lasts into the next year"
+  old evaporation: "full each January 0.15, 0.39, 0.73"
+so: "what the fen lacked is winter water from outside, not a summer feed. wold already floods its trees' roots on about 10 days a year and gives the soil none of it. An exchange with the stream is not built"
+storage: "left as it is. With a full spring the fall by September is 0.55 to 0.6 m on a want near 200 mm, 0.35 of the volume, and that is near what the wells did. The 0.10 to 0.14 of Somerset is the rise after rain, which need not be the fall under a thirsty sward. The budget's word 'three times too large' was too strong"
+not a test: "Wicken is banked and no longer floods; what fills it each winter was not looked up. The rule must be judged on fens and floodplains that do flood"
