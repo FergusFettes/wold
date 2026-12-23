@@ -6,14 +6,24 @@ import csv
 
 import numpy as np
 
-from wold.engine.flood import flood_days
-
 CHECK = dict(
     id="3.7", mark="middle error of days a year at least a fifth under one number's; winter share within 0.1", data=["checks/data/flood_days.csv", "checks/data/flood_basins.csv"],
     licence="Open Government Licence v3, Environment Agency (flows) and British Geological Survey (rock)", kind="split", parts=["build", "test", "sealed"],
     expected="beats one number by about 15 %, short of the fifth (experiments/floods.yaml)", levels=["full"], minutes=1,
 )
 WOLD_TODAY = 10.0  # days, every floodplain
+# log days = days + chalk x share of the basin on chalk + swing x log(highest month / lowest); the rest are shares or multiples of those days.
+# Fitted to 139 build gauges (experiments/floods_rule.py). It loses to one number on the test gauges, so the engine does not use it.
+FLOOD = {"days": -0.002, "chalk": 1.473, "swing": 0.276, "longest": 0.51, "wet_year": 2.5, "winter": 0.89}
+
+
+def flood_days(chalk, months) -> dict:
+    """Days a year over the bank from the share of the basin on chalk and the river's months (..., 12) in an average year. Also the longest
+    unbroken flood in an average year, the days in the wettest year of ten, and the share of days in October to March."""
+    months = np.asarray(months, float)
+    swing = np.log(months.max(-1) / np.maximum(months.min(-1), 1e-9))
+    days = np.exp(FLOOD["days"] + FLOOD["chalk"] * np.asarray(chalk, float) + FLOOD["swing"] * swing)
+    return {"days": days, "longest": FLOOD["longest"] * days, "wet_year": FLOOD["wet_year"] * days, "winter": np.full(days.shape, FLOOD["winter"])}
 
 
 def run(level, data):

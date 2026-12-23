@@ -49,3 +49,9 @@ expected on test, written before it is read:
   - middle error about 0.85 of one number's, so likely short of the fifth
   - winter share within 0.03, longest flood within 2 at three gauges in four
   - chalk rivers still too few days
+result on test, one look, 89 gauges:  # checks/c3_7
+  fail: 1.51 times out against 1.48 for one number, 1.05 of its error. Expected 0.85
+  why: the chalk term came from 9 rivers in a few neighbouring areas. 20 chalk rivers of the test flood 2.9 days a year, not the 8.8 the rule says
+  held: middle river 2.4 days, winter share within 0.05. Longest flood within 2 at 67 %, 75 expected
+  what stands: one number, the build rivers' 2.2 days, is within 2 at 76 %. wold's 10 days is within 2 at 9 %
+  not refitted, since that would be tuning to the test
