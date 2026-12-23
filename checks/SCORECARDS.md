@@ -206,3 +206,20 @@ Nothing here is being worked on. It is listed so today's choices do not shut it 
 - Never tune to a test. Never tune at all to the sea-level points, landsim's peat-map holdout or Ireland.
 - "Better than random" is worked out with a random set of the same kind: random saddles, not random ground.
 - Landsim's tests move to wold with the code they belong to.
+
+## Tests left in wold's own cards
+
+What could still judge a new rule fairly. "Shut" data is not opened before a rule and a forecast are committed.
+
+| # | Still unread | Used up |
+|---|---|---|
+| 2.1 | none | six British bogs |
+| 2.2 | none open to us: Priority Habitats of Natural England waits for permission | peat map, test squares |
+| 2.3 | floodplain meadows only: Hunworth, Yarnton Mead | Wicken, Chippenham |
+| 2.4 | sealed wells, for a release | test wells |
+| 2.5 | sealed squares, for a release | test squares, once |
+| 4.1 | gleyed soil: 41 test sites, no rule tried on them | rock and peat classes |
+| 4.2 | sealed profiles, for a release | test profiles, once for each of two rules |
+| 4.3 | 19 test profiles of water held | build half, five rules |
+| 5.2 | 22 of 37 old weather stations | 15 stations, five districts, long records |
+| 5.5 | Cairn Gorm's summit, kept for the final British check | German hills and coasts |
