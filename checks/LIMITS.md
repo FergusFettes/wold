@@ -5,6 +5,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | Cut-off | What it shuts out | Card |
 |---|---|---|
 | Weather is dealt from 76 recorded years (1950 on), each used once before any comes again | Any year worse than those on record; dry or cold spells that would need more than five years to follow on | 5.2 |
+| Rain swings from year to year by 0.8 of what gauges show in summer, 0.87 in winter | The depth of real droughts. `--rain-swing` (off) mends it for a single wood; neighbouring squares then move together too much, so districts swing 0.15 too far | 5.2 |
 | The average climate is today's in every century | Cold and warm centuries | history |
 | Bank and floodplain flood 2 and 10 days, every year alike; above the flood line never | The hundred-year flood, and years without one. Gauges say 2.2 days on the floodplain, more after wet winters (`--gauged-floods`). Off: weald's woods there turn to beech, as the 10 days stand in for wet roots | 3.7 |
 | One water table under a square | The head in the rock and the water in a river's silt may differ. Not shown where tested: at Boxford they agree within 0.1 m (experiments/river_soil_water.yaml). Soil water beside three rivers lies 0.8 to 1.9 m nearer the ground than wold's | 2.4 |
