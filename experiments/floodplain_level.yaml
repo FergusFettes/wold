@@ -46,7 +46,7 @@ why held winters are too wet:  # arithmetic only, no run and no change to the ru
   winter rain to carry: "2 mm a day over 50 m to the river needs 11 m of head at 0.16 m a day, and 2 m at 0.9. The silt is 1.5 m deep. One metre of head needs 1.7 m a day at 50 m, 15 m a day at 150 m"
   so sideways flow through silt cannot give the winters measured: "water at Tarland, Invercauld and Carlisle must leave some other way: down into gravel, by drains, or by creeks. Nothing measured here says which"
   not done: "a higher K, which would be tuning, or a leak downward, which no site is left to test"
-  fresh sites, levels unread: "Hunworth Meadow, Norfolk (Clilverd et al. 2013, doi 10.1080/02626667.2013.774089) and Yarnton Mead, Oxford (core.ac.uk/download/51917.pdf). Both pages refuse automated reading"
+  fresh sites, levels unread but for two springs at Yarnton (arriving_water.yaml): "Hunworth Meadow, Norfolk (Clilverd et al. 2013, doi 10.1080/02626667.2013.774089) and Yarnton Mead, Oxford (core.ac.uk/download/51917.pdf). Both pages refuse automated reading"
   matters for: "winter only. weald's wet limit reads April to September, where the held rule misses by 0.3 m at the two test sites"
 held water with weald's trees:  # weald's run on four squares, then experiments/held_cover.py
   found: "at the surface all year, 0.00 to 0.02 m, on clay, fen, chalk and sand. The tubes have 0.2 to 1.1 m"

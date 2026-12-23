@@ -15,3 +15,15 @@ expected, before the run:
 measured elsewhere: >  # Gardner 1991-92, Institute of Hydrology, https://nora.nerc.ac.uk/id/eprint/15356/1/N015356CR.pdf, summary and sections 5.1.4
   ground water met 36 % of evaporation in spring 1991 at Yarnton Mead, alluvium on gravel, and under 4 % at Howbery, where water lies deeper
 care: that report also gives Yarnton's water depths for the springs of 1990 and 1991, which were read by mistake. Yarnton's levels in those springs can no longer serve as a blind test; the later ones are unread
+result, mm from April to September in the mean year:  # the Great Ouse square has no floodplain in this store
+  wide plains, Humber, Trent, Thames, Severn: "short of rain 186, 192, 210, 200. Now met by soil 141, 163, 170, 165; by water held in the silt 0, 4, 5, 36; from the table 45, 14, 42, 0"
+  most each water could add there: "floods 21 to 25; uphill 33, 4, 625, 6; river through silt 22, 13, all, 16; river through gravel, all"
+  150 squares, a quarter, the middle, three quarters: "short 114, 174, 198; floods 18, 23, 25; uphill 19, 73, 255; river through silt 12, 20, 42; river through gravel, all"
+  forecasts: floods and uphill as expected; the river through silt, 20 mm, over the 15 expected; the table gives 24 % at the Humber, over a fifth
+what it says:
+  - the grass does not go thirsty. It drinks its full want, five parts in six out of the soil, and the water falls 1 to 2.5 m as it does. What is missing is not a drink but a level
+  - floods cannot hold a summer level. Nine in ten flood days fall in winter, when the ground is full
+  - the river, through gravel, can feed any plain, but only up to its own level, 1.4 to 2.6 m under the ground on half of the squares. It stops the fall and wets nothing
+  - only water from higher ground can stand near the surface in summer. A quarter of the squares have over 250 mm of it to hand, enough to cover the shortfall; wide plains have next to none of their own
+  - so the first rule to build is seepage at the foot of the slope. The wide plains of the Humber and Trent will stay dry in summer by it, unless water comes from beyond the square
+care: all figures are most, not likely. Ground water may pass under the plain in gravel or leave by ditches and springs above it. The gravel's conductivity, 50 to 500 m a day, is a prior
