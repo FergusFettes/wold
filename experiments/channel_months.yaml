@@ -14,3 +14,11 @@ expected:
   - build wells under 1 m, 1 to 3, deeper, wold right when it says under 1 m, from 18 % to 35 %
   - the share of all wells in the right class from 66 % to about 75, still no better than always saying deep, 77 %
 second check, not the wells: mapped heads of streams or springs, if open. To look for. Mapped streams stand at their winter length, so they test the winter end only
+
+result, build wells only:  # channel_months.py, channel_mapped.py
+  sizes fitted by rock: fail. k 6.8 m, but chalk's bed is met only at 164 km2, and wells left out are right at 78 %, always deep 77 %. It finds 15 % of the wet wells, 60 % before. Too dry
+  what works, with nothing fitted: measure from the nearest river on OS Open Rivers, which leaves dry valleys out
+  score: right class at 81 % of 303 wells, nearest valley 67 %, always deep 77 %. Right when it says wet 29 %, was 18. Finds 32 % of the wet wells, was 58
+  chalk: the table now lies 1 m over the river, not 8 m under the valley
+  care: 20 wet wells in all, so those shares are loose. The 31 wells with no river bed found within 200 m are left out of both
+  not covered: months. The map shows no difference between a winter stream and one that runs all year
