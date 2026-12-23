@@ -54,3 +54,10 @@ rivers, before they are run:  # snow_rivers.py, build gauges
   the coldest tenth: "model over seen rises by 0.02 to 0.10, as snow leaves in the winter it fell"
   others: "nothing moves by 0.02"
   Findhorn: "2.39 to about 2.5, seen 2.73"
+rivers, result:  # 195 build gauges
+  all: "1.238 times out at the middle, from 1.240. 175 basins do not move"
+  the coldest tenth: "model over seen 1.29, from 1.18, and 1.290 times out, from 1.272. Worse, the way foretold and by more"
+  Findhorn: "3.08, from 2.39; seen 2.73"
+  why: "winters send too much water in the coldest basins under either rule, and this one keeps less snow for spring. The part of a month's cold spells that keeps snow to its end is missing"
+  floods: "the flood rule reads no snow, so it does not change"
+  verdict: "right for how much snow falls, not for when it leaves. An option, off"
