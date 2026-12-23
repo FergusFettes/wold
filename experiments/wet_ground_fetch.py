@@ -84,6 +84,8 @@ def pack() -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] != "deal":
+        sys.exit("closed: see `hold` in wet_ground.yaml")
     if sys.argv[1] == "deal":
         england = gpd.read_file(ROOT / "data/raw/ons/england_buc.geojson").geometry.union_all()
         squares = [f"{e}_{n}" for e in range(66) for n in range(123) if england.intersects(box(e * 1e4, n * 1e4, e * 1e4 + 1e4, n * 1e4 + 1e4))]

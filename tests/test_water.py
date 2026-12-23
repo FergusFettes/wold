@@ -179,7 +179,7 @@ def test_many_cells_read_as_one_by_one(store):
 
     root = store[0]
     x0, _, _, y1 = BOX.bounds
-    at = [(3, 7), (12, 15)]
+    at = [(3, 7), (9, 10)]
     one, f = read([root] * 2, [(str(k), x0 + (j + 0.5) * BOX.res, y1 - (i + 0.5) * BOX.res) for k, (i, j) in enumerate(at)])
     many, g = read_cells(root, BOX.bounds, *zip(*at, strict=True))
     for k in ("area", "height", "soil_depth", "texture", "fen"):
