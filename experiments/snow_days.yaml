@@ -27,3 +27,6 @@ second rule, result, build:
   by a month's mean: "at 3 degC 7.4 days against 3.9, at 0 degC 23 against 13.5. Half too many nearly everywhere, so one thing is off and not the pattern"
   suspected: "rain laid evenly on the days. Cold winter days bring less of it than mild ones, and it comes in bursts. MIDAS daily rain beside daily warmth can measure both at build stations"
   verdict: "not taken into the engine; test squares not read"
+rain on cold days, before it is read:  # day_rain.py; MIDAS build stations with daily rain and daily warmth, November to March
+  measure: "in months with 28 days of both, a day's rain over the month's mean day, by how far the day's warmth lies from the month's mean; the share of days with 0.2 mm or more and how much more it rains on them, the same way; and how far wet days come together"
+  expected: "days 3 degC and more under the month's mean bring 0.4 to 0.6 of the mean day's rain, days as far over it 1.3 to 1.5. The share of the month's rain that falls as snow, by the same two limits, is 0.6 to 0.75 of what evenly laid rain gives"
