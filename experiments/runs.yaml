@@ -30,3 +30,8 @@ winters and long droughts:  # asked for after the above; the rain of winters and
     - 18 months, as in wold. 24 and 36 months, the record's lowest is 0.01 to 0.03 lower than wold's, still inside its spread
     - single years and runs of five differ by less than 0.01
   not covered: England and Wales together hide droughts of one region
+  build:  # record, single years, runs of five
+    winters: clump 0.76, 0.88, 0.81; three dry in a row 4.0, 3.5, 3.7 %
+    lowest 18 months: 0.685, 0.732, 0.694 of the mean. Single years are too mild and outside wold's spread, since a winter cut at New Year loses its drought
+    lowest 24 and 36 months: 0.757, 0.773, 0.760 and 0.824, 0.821, 0.822
+  test: runs of five pass on all sixteen; lowest 18, 24 and 36 months 0.712, 0.774 and 0.838 against wold's 0.713, 0.772 and 0.834. Single years fail only on summers' clump, not on droughts

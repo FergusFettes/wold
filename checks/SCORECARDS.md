@@ -114,7 +114,7 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
 | 5.1 | Month by month, and year to year | P A | station records | *spread between years within a tenth* | PART: built from records | next |
-| 5.2 | Runs of dry or cold years | P A | Central England Temperature and England and Wales rain, 1766 on | *five-year clumping and three-year runs within the middle nine tenths of wold's* (was 'as common as measured') | PASS as an option: years dealt in runs of five. Dry summers are no more clumped than chance; cold years are. Years worse than the record still never come | now |
+| 5.2 | Runs of dry or cold years | P A | Central England Temperature and England and Wales rain, 1766 on | *five-year clumping and three-year runs within the middle nine tenths of wold's* (was 'as common as measured') | PASS as an option: years dealt in runs of five. Dry summers and winters are no more clumped than chance; cold years are. The driest 18, 24 and 36 months match. Droughts of one region are hidden in this record, and years worse than the record still never come | now |
 | 5.3 | Hills: warmth, rain, frost | P A | hill stations (?) | *within 0.5 °C* | UNTESTED | later |
 | 5.4 | Strongest gust, lowland | P C | station yearly gusts | *1-in-10 and 1-in-50 within 10 %* | PART, on a branch | now |
 | 5.5 | Strongest gust, hills | P C | German hills now, British later | *typical error under 12 %, mean within 5 %* | PART: a new rule using each hill's shape passes on 14 German hills held back (average error 0, typical 11 %). Off by default: the sources disagree by 12 % on Britain's low ground, and no British hill has been tried | now |
