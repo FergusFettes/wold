@@ -1,0 +1,11 @@
+# Warmth and rain on high ground (card 5.3). Written before any station is laid beside the store
+data: "MIDAS Open 202607 daily warmth and rain, build stations of midas_split.csv. Open Government Licence v3"
+wold's: "the store's monthly averages of 1981 to 2010, HadUK-Grid at 1 km"
+not independent: "the Met Office drew that grid through these stations and others, with height as a guide. So this shows whether wold's square of 1 km is the station's own ground and what a hill inside a square loses. It cannot show the grid is right on hills with no station"
+measure: "a station's months, each less the same month of the 5 km grid, averaged over all it has (5 years or more), and put on that grid's 1981 to 2010. Warmth is the mean of a day's highest and lowest, over months with 25 days. Rain is a ratio of sums, over months read every day"
+bands: "under 200 m, 200 to 400, over 400"
+expected:
+  warmth: "over 200 m the middle miss is 0.15 degC and 95 % lie within 0.5. The worst are stations far over or under their square's mean height"
+  by height: "miss follows the station's height over its square's at -0.005 to -0.007 degC a metre"
+  rain: "over 200 m the middle miss is 5 %, 85 % within 15 %. The grid runs low by up to 5 % on the highest"
+  frost: "wold has none to test: it keeps months, and no night"
