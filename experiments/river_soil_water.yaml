@@ -1,0 +1,12 @@
+# Water in the soil beside rivers, against water in the rock. Written before any level is read
+sets:
+  boxford: {what: 'levels in peat, gravel and chalk at the same spots of one riverside wetland on the Lambourn, 2012 to 2015', doi: 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6, licence: Open Government Licence, use: building data only}
+  riparian: {what: 'soil tubes about 1 m deep, six at each of six river sites, hourly, 2023 to 2025', doi: 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2, licence: Open Government Licence}
+split of riparian: drawn at random by pairs before any level was read. Build Tarland, Robberby and Allt Roy; test Invercauld, Carlisle and Dun Fell. Allt Roy and Dun Fell are upland headwaters, the rest floodplains
+seen before the split: the notes and the table of tubes, with ground heights and soil layers. Nearly every layer is marked as gleyed. No level
+places: no coordinates are published with the data. Boxford's are 51.445 N, 1.384 W
+measured: depth to water under the ground, May to September and December to February; share of the summer within 0.3 m and 0.5 m of the ground; days with water over the ground
+expected at Boxford:
+  peat: summer 0.25 m deep in the middle, winter 0.05 m
+  chalk and gravel: heads within 0.1 m of the peat's, as the rock feeds this wetland from below. So here the rock would say what roots meet
+  wold: summer 0.5 m or deeper on the square's floodplain and valley floor, about twice as deep as measured
