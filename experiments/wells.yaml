@@ -1,0 +1,19 @@
+# Card 2.4: the water table away from bogs, against English boreholes. Written before any level was read
+data: Environment Agency Hydrology API, hand-dipped groundwater levels, 1991 to 2020. Open Government Licence v3, no login
+split: whole 10 km squares, dealt by wold.cards.deal with the seed "wells". Wells of the sealed squares are not fetched
+taken: at most two wells a square, in the order of a fixed shuffle; open or closed; with a stated datum over zero
+kept: wells with 8 months or more in each of 5 years or more
+measured:
+  depth: datum less level, m, mean of June to September and of December to March
+  swing: highest less lowest month of a year, median over years, m
+wold: the store at 1 km, natural water, forest off, soil "detailed", table "simple", the years 1991 to 2020 as recorded
+  level: the table's height over the stream, store / yield, from the engine
+  the well stands over the stream by its datum less (cell mean height less mean height over the stream), never under zero
+pass: middle error of depth under 0.5 m where the measured depth is under 3 m; elsewhere the swing within a factor of 1.5 at 2 wells in 3
+simplest rule: the middle depth, or the middle swing, of the build wells
+not possible: the service does not say which wells stand near a pump. Pumping lowers and swings a table, so some of the gap is not wold's
+expected:
+  - fails on both counts
+  - on chalk and limestone the measured swing is metres and wold's is decimetres: wold drains rock with soil's yield and with one 45-day memory
+  - on gravel by rivers the swing is within a factor of 1.5 at about half the wells
+  - at shallow wells the middle error is about 1 m, most of it from placing the well over its stream
