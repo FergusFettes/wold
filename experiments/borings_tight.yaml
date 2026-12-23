@@ -1,0 +1,18 @@
+# The share and depth of tight ground by cover, from the Soil Survey's auger borings. Written before a row was read; only the field names have been
+data: "LandIS auger borings, 140,902 in England and Wales, build part by 20 km square, the deal the pits have. Open Licence. Data originated from the Cranfield University, Land Information System LandIS Portal"
+the catch: "the borings have no field for a layer that lets no water down. The pits have one, DSPL, judged by eye. A boring gives depth, texture and mottles of each layer, and the soil's subgroup, so tightness must be read from signs"
+signs, fixed now:
+  texture: "the shallowest layer under the topsoil, 25 cm or deeper, of clay, silty clay or sandy clay, with one no lighter below it as far as the boring goes. Says nothing of water"
+  class: "subgroups of stagnogley (7.1), stagnohumic gley (7.2) and the stagnogleyic subgroups of brown earths (5.42, 5.72). The surveyors' own word for water held up by the subsoil"
+  mottles: "not used as a sign. They are the gley that the rule is judged on"
+first, on the build pits alone, which have DSPL and the signs both: "how well each sign finds the pits' tight layer: its share right and the depth beside DSPL. A sign is used on the borings only if it ranks the pits' tight layer at 0.75 or better and its share by cover is within 0.10 of DSPL's in till, mudstone and coal rock"
+then: "share and depth by cover from the borings, each 20 km square counting once, as borings lie in clusters where a sheet was surveyed. A cover needs 10 squares"
+independence: "class rests on gley as well as on tightness, so shares made with it may not be scored on the pits' gley as if apart from it. Texture may. The national soil map was drawn by the same surveyors and is not used here"
+expected:
+  texture: "ranks the pits' tight layer at 0.65 to 0.72 and fails the bar. Till is often clay loam, which it misses, and clay over chalk can drain"
+  class: "0.80 to 0.88, passes"
+  shares by class: "till 0.50 to 0.65, coal rock 0.45 to 0.60, mudstone 0.40 to 0.55, chalk under 0.15, hard rock under 0.10; within 0.08 of the pits' in most covers"
+  squares: "the borings touch fewer than half the build squares, thick in the Midlands and the north-west, thin in Wales"
+  use: "narrower shares for covers the pits hardly sample, not a better rank for gley"
+history: "not for history: clay washed down since the ice is in it (tests/test_past_ground.py)"
+when: "after evaporation is switched and the bogs are run once more"
