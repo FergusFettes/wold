@@ -37,11 +37,14 @@ fourth cut, result: >  # the default from 23 December 2026. The old network is o
   3.1 build 0.949 and test 0.965, 3.2 1.26 and 1.22, 3.3 0.656 and 0.621, 3.4 0.423 and 0.451. The forecast holds
   Worse - 1.6 on test, 0.813 m from 0.733, though better on build, 0.723 from 0.758. One gauge on the build half, 47015, now drains 0.90 of its area, from 1.01
 faults of the fourth cut, found by its neighbour wights on the Spey: >
-  Loch Ericht drained north to the Truim and gave the Spey 110 km2 that belong to the Tay. The map's arrows are right there. Four faults of the rule, all mended
+  Loch Ericht drained north to the Truim and gave the Spey 110 km2 that belong to the Tay. The map's arrows are right there. Five faults of the rule, all mended
   - the map ends the Tay, Ribble, Lochy, Awe, Beauly, Kyle of Sutherland and others at the head of a firth, more than 3 km from the open sea. The rule took them
     for rivers that end inland and set them some 30 m up, so their upper waters crossed arrows to other rivers. A tidal end now starts as high as its way through low water to the sea is long
   - rivers that reached the sea ran on along the coast, and one mouth drained 140,000 km2. The network before 23 December did the same, up to 27,000. Water now stops at the open sea
-  - canals over watersheds drew rivers off, the Nene above Northampton to the Tove. A kilometre of canal now counts as an arrow crossed
+  - the map breaks some rivers off for some 30 m, a few of them twice: the Nene, Thames, Medway, Great Ouse. Only the lowest break was closed, so the Nene above Northampton
+    left by the Grand Union Canal for the Tove. All breaks are now closed, one after another
+  - a canal's own length made it the larger where it met a river. Now only the river it carries counts. To make canals dearer instead sent Manchester's Tame over the
+    Pennines, as the Mersey does run through the Ship Canal
   - a level holds no river in its bed where another line, a few millimetres lower, lies in the next pixel. The Pinn lost half its basin to a ditch. Each river pixel
     now leads to the next of its own river, and a pixel that two rivers share is the larger one's
 to see such faults: "network_change.py lists every branch over 10 km2 whose land changed by 20 km2 or 5 % between two networks"

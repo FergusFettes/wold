@@ -166,11 +166,12 @@ def _links(raw: Raw, bounds) -> tuple[np.ndarray, np.ndarray]:
 RISE_M_KM = 0.002  # a tenth of a millimetre a pixel of 50 m: a river that runs 100 km by ship canal still lies far under LIFT_M
 LIFT_M = 30.0  # what other land is raised by, as deep as mapped rivers were cut before
 AGAINST_M = 2.0  # to run against an arrow counts as a thousand kilometres
-CANAL_WEIGHT = 1000.0  # a kilometre of canal counts as an arrow crossed: canals climb over watersheds by locks, and rivers must not follow
+CANAL_WEIGHT = 10.0  # a river leaves by a canal only if its own way is ten times longer
 SEA_WIDE_M = 500.0  # low ground is sea in blocks this wide,
 SEA_KM2 = 25.0  # joined over this much
 GAP_M = 500.0  # a river that ends inland goes on over a gap this wide to one that reaches the sea
-SEA_REACH_M = 3000.0  # a river that ends this near the sea reaches it
+SEA_REACH_M = 3000.0  # a river that ends this near the sea reaches it,
+FIRTH_REACH_M = 15000.0  # or this near if the map calls it tidal and 50 m pixels show no low water all the way
 
 
 @lru_cache(maxsize=1)
@@ -373,7 +374,7 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
     tr, tc = at(last[tidal])
     tide = tideways(pad[:ny, :nx], sea.repeat(f, 0).repeat(f, 1)[:ny, :nx], tr * nx + tc)
     tide = {int(e): w for e, w in zip(tidal, tide, strict=True) if len(w)}
-    start, joins = {}, {}
+    start, joins, salt = {}, {}, set(tidal.tolist())
     near = np.full(len(ends), np.inf)
     if len(shore):
         near, k = cKDTree(shore).query(np.stack([r, c], 1))
@@ -382,26 +383,31 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
             start[int(b[e])] = 0.0
         elif e in tide:
             start[int(b[e])] = down * len(tide[e])
-        elif near[j] * grid.res <= SEA_REACH_M:
-            start[int(b[e])] = 0.0
+        elif near[j] * grid.res <= (FIRTH_REACH_M if e in salt else SEA_REACH_M):
+            start[int(b[e])] = down * near[j]
             y, x = shore[k[j]]
             joins[e] = shapely.linestrings([last[e], (grid.xmin + (x + 0.5) * grid.res, grid.ymax - (y + 0.5) * grid.res)])
         else:
             ground = z[r[j], c[j]]
             start[int(b[e])] = LIFT_M + (float(ground) if np.isfinite(ground) else 0.0)
-    level = climb(a, b, rise, start)
-    # A drain that stops at a pump, or a gap in the map: on to the nearest river that does reach the sea.
-    wet, dry, onward = np.flatnonzero(level[b] < LIFT_M / 2), ends[inside & (level[b[ends]] >= LIFT_M / 2)], {}
-    if len(wet) and len(dry):
+    level, onward = climb(a, b, rise, start), {}
+    # A drain that stops at a pump, or a gap in the map: on to the nearest river that does reach the sea. One river may be cut several times.
+    while True:
+        wet, dry = np.flatnonzero(level[b] < LIFT_M / 2), ends[inside & (level[b[ends]] >= LIFT_M / 2)]
+        if not len(wet) or not len(dry):
+            break
         tip = shapely.points(last[dry])
         (j, k), far = shapely.STRtree(line[wet]).query_nearest(tip, max_distance=GAP_M, return_distance=True, all_matches=False)
-        dry, to = dry[j], wet[k]
-        start |= dict(zip(b[dry].tolist(), (level[a[to]] + RISE_M_KM * far / 1000).tolist(), strict=True))
-        joins |= dict(zip(dry.tolist(), shapely.shortest_line(tip[j], line[to]), strict=True))
+        if not len(j):
+            break
+        e, to = dry[j], wet[k]
+        upto = np.where(level[a[to]] < level[b[to]], a[to], b[to])  # the lower end, for what the river carries there
+        start |= dict(zip(b[e].tolist(), (np.maximum(level[a[to]], level[b[to]]) + RISE_M_KM * np.maximum(far, 1) / 1000).tolist(), strict=True))
+        joins |= dict(zip(e.tolist(), shapely.shortest_line(tip[j], line[to]), strict=True))
+        onward |= dict(zip(b[e].tolist(), upto.tolist(), strict=True))
         level = climb(a, b, rise, start)
-        lower = np.where(level[a[to]] < level[b[to]], a[to], b[to])
-        onward = {int(p): int(q) for p, q in zip(b[dry], lower, strict=True) if level[q] < level[p]}
-    ahead, size, carried = larger(a, b, km, rise, rise + AGAINST_M, level, onward)
+    natural = np.where(form["form"] == "canal", 1e-3, np.maximum(km, 1e-3))  # so a canal keeps a pixel from no river but by the rivers it carries
+    ahead, size, carried = larger(a, b, natural, rise, rise + AGAINST_M, level, onward)
 
     out, most, to = np.full(ny * nx, np.inf, "float32"), np.zeros(ny * nx, "float32"), np.full(ny * nx, 255, "uint8")
 

@@ -70,7 +70,7 @@ rules:
     how: a pixel of a narrow river may hold a bank, a bridge or a slope; checked on 125 squares of lidar (experiments/ground.yaml)
   national rivers by the map's arrows:
     code: [sources.ground.climb, sources.ground.larger, sources.ground.tideways, sources.ground.river_ways]
-    equation: 'a mapped river stands at the level of its end plus 2 mm a km, a thousand times that by canal, and 2 m to run against an arrow; other land 30 m higher. Each river pixel leads to the next of its own river, a shared one of the larger. Water stops at the open sea'
+    equation: 'a mapped river stands at the level of its end plus 2 mm a km, ten times that by canal, and 2 m to run against an arrow; other land 30 m higher. Each river pixel leads to the next of its own river, a shared one of the larger. Water stops at the open sea'
     status: prior
     cite: ''
     read: none
@@ -609,6 +609,7 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.SEA_WIDE_M: {status: prior, cite: '', what: 'width, m, over which low ground is sea and not tidal river'}
   sources.ground.SEA_KM2: {status: prior, cite: '', what: 'size, km2, over which such ground is sea'}
   sources.ground.SEA_REACH_M: {status: prior, cite: '', what: 'm from the sea within which a river that ends has reached it'}
+  sources.ground.FIRTH_REACH_M: {status: prior, cite: '', what: 'the same for a tidal river whose way over low water 50 m pixels do not show'}
   sources.ground.CUT_SHARE: {status: prior, cite: '', what: 'share of its channels upstream a river may lose at the edge of a cut before a warning; changes no field'}
   sources.ground.NAME_REACH_M: {status: prior, cite: '', what: 'how near a name must be, m'}
   sources.ground.DITCH_REACH_M: {status: prior, cite: '', what: 'reach of a mapped ditch, m'}
