@@ -1,0 +1,11 @@
+# Card 2.2: which ground is peat, against the soil surveys' maps. Written before the maps were read
+data: landsim's 1 km share of mapped peat (sim, peat_obs). England Peat Map, peaty soil of any depth (Natural England 2025); Carbon and Peatland 2016, classes 1, 2 and 5 (NatureScot); deep peat (Welsh Government). All Open Government Licence v3. For scoring only, never an input
+left out: landsim's holdout catchments, drawn by its own code; cells its mask calls sea, Ireland or Man
+split: whole 20 km squares, wold.cards.deal with the seed "peat". Sealed squares are blanked in the file
+rule: a square kilometre is peat in the maps at a half or more, and in wold where its surface layer is peat (bog and fen together; the maps do not part them)
+pass: wold finds 80 % of the mapped squares, and 70 % of those it names are mapped
+simplest rule: as many squares as wold names, taking those where rain most exceeds evaporation
+expected:
+  - fails. wold finds about half, since the 1:625,000 geology leaves out peat under about 1 m, and most hill peat in England is thinner
+  - 75 % of what it names is right
+  - Scotland and England are alike; Wales is worst
