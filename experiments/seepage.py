@@ -25,7 +25,7 @@ from wold.store import fetch
 
 RES, BLOCK, MARGIN, SEASON, DAYS = 50, 50_000, 10_000, slice(3, 9), 183
 PERMEABLE, PEAT = 20.0, 6
-STEPS = np.array([0, 0.5, 2, 5, 10, 20, np.inf])  # m over the stream
+STEPS = np.array([0, 0.5, 2, 5, 10, np.inf])  # m over the stream
 HAND = np.r_[np.arange(0, 20, 0.05), np.inf]
 
 
@@ -112,13 +112,14 @@ def count(corner, store: str):
     return {name: [v.sum(), *(int((v & w).sum()) for w in wet.values()), *np.histogram(hand[v], HAND)[0], *(q for w in wet.values() for q in np.histogram(hand[v & w], STEPS)[0])] for name, v in kinds.items()}
 
 
-def pixels(store: str) -> None:
-    corners = sorted({(int(q.split("_")[0]) * 10_000 // BLOCK * BLOCK, int(q.split("_")[1]) * 10_000 // BLOCK * BLOCK) for q, v in split().items() if v == "build"})
+def pixels(store: str, most: str = "999") -> None:
+    corners = sorted({(int(q.split("_")[0]) * 10_000 // BLOCK * BLOCK, int(q.split("_")[1]) * 10_000 // BLOCK * BLOCK) for q, v in split().items() if v == "build"})[-int(most) :]
     total = {}
     with ProcessPoolExecutor(2) as pool:
         for got in pool.map(partial(count, store=store), corners):
             for name, v in got.items():
                 total[name] = total.get(name, 0) + np.array(v, float)
+    np.savez(ROOT / "out/probe/seep-counts.npz", **total)
     total["all fen"] = total["fen"] + total["flush"] + total["reed"]
     land = total["land"]
     m = 2 + len(HAND)
@@ -129,7 +130,7 @@ def pixels(store: str) -> None:
         out = [f"{v[i] / v[0] / cost:.2f} {np.interp(cost, low, np.cumsum(v[3:m]) / v[0]) / cost:.2f}" for name, v in total.items() if name != "land"]
         print(f"{rule:14s}{cost:9.1%}  " + " | ".join(out), f"  lowest ground: under {np.interp(cost, low, np.r_[HAND[1:-1], 20]):.2f} m")
     print("at one height over the stream, m: " + "  ".join(f"{a:g}-{b:g}" for a, b in zip(STEPS, STEPS[1:], strict=False)))
-    at = lambda v: np.add.reduceat(v[3:m], np.searchsorted(HAND, STEPS[:-1]))  # noqa: E731
+    at = lambda v: np.add.reduceat(v[3:m], np.searchsorted(HAND, STEPS[:-1] - 1e-9))  # noqa: E731
     k = len(STEPS) - 1
     for i, rule in enumerate(("seepage", "without rock")):
         w = np.s_[m + i * k : m + (i + 1) * k]
