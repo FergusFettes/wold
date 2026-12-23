@@ -496,7 +496,7 @@ rules:
     cite: ''
     read: none
     how: an option. Days a year and winter's share are measured at 139 English gauges; that a month counts by the same power as a year is assumed
-    numbers: {12: months}
+    numbers: {12: months, 9: 'October, counted from 0', 10: November, 11: December}
   water a flood leaves in the soil:
     code: [engine.core.Engine.soak]
     equation: 'in = min(K d, what soil and the water over the floor lack)'
@@ -537,6 +537,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - habitat.classify
   - habitat.environments
   - engine.core.Engine.__post_init__
+  - engine.flood.river
   - engine.core.Engine._derive
   - engine.core.Engine.reshape
   - engine.core._look
@@ -609,6 +610,7 @@ tables:     # lookup tables and single constants in the modules
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
   engine.core.DRY_GROUND: {status: adapted, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
+  engine.core.FLOODED: {status: prior, cite: '', what: 'habitats a river in flood reaches'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
   habitat.GAUGED_FLOOD_DAYS: {status: measured, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml)'}

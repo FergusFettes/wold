@@ -29,8 +29,8 @@ from weald.ground.synthetic import MONTH_DAYS
 from weald.processes import water as weald_water
 from weald.taxa.library import load
 
-from wold.engine import DRY_GROUND, Engine, Record, Weather, draw, storm, swing
-from wold.engine.flood import flood_months
+from wold.engine import Engine, Record, Weather, draw, storm, swing
+from wold.engine.flood import flood_months, river
 from wold.engine.flood import flood_years as over_years
 from wold.engine.site import PEAT_RULES, TEXTURE_RULES, nitrogen, read
 from wold.grid import Grid as MapGrid
@@ -69,7 +69,9 @@ class WoldGround:
         self.dry = dry  # a second engine and its weather, for the drought index alone
         self.soaked = None  # days the river is over its banks, (recorded years and the average one, places, 12)
         if soak:
-            each = GAUGED_FLOOD_DAYS * flood_months(river(engine.places, weather))
+            if flows is None:
+                raise ValueError("a flood that soaks the soil needs the stream beside each place: a table level of `limited`")
+            each = GAUGED_FLOOD_DAYS * flood_months(flows[:-1])
             self.soaked = np.concatenate([each, each.mean(0, keepdims=True)])
         self.flows = flows  # what each place's stream carries, mm: (recorded years and the average one, places, 12)
         self.hold = hold  # signal, the runs that see its average year, and the runs they take it from
@@ -253,21 +255,6 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
 def floods(places, weather) -> np.ndarray:
     """Each recorded year's flood days over their mean, (years, places), from the river's October to March."""
     return over_years(river(places, weather)[..., [0, 1, 2, 9, 10, 11]].sum(-1), 0)
-
-
-def river(places, weather) -> np.ndarray:
-    """What the engine's ground sends the river, mm, (years, places, 12), under grass, the recorded years run in order."""
-    e, r = Engine(replace(places, near=None), ["detailed"], ["simple"], ["off"], cover="grass", bog=False, **DRY_GROUND), weather.record
-    plain = Weather(weather.tas, weather.pr, weather.pet, r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])
-    out = np.zeros((len(r.years), len(places.names), 12))
-    for y in range(-1, len(r.years)):  # the first year twice, to settle
-        c = plain.year(max(y, 0))
-        for m in range(12):
-            before = e.books[0, :, 3].copy()
-            e.month(*(c[k][..., m] for k in ("tas", "pr", "pet")))
-            if y >= 0:
-                out[y, :, m] = e.books[0, :, 3] - before
-    return out
 
 
 def held(runs: list[dict]) -> list[tuple[str, np.ndarray, np.ndarray]]:

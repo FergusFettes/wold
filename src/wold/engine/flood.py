@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from .params import VALUE
@@ -26,3 +28,21 @@ def flood_months(flow) -> np.ndarray:
         total = w.sum(0)
         out[on] = part * year * np.divide(w, total, out=np.full_like(w, 1 / on.sum()), where=total > 0)
     return np.moveaxis(out, 0, -1)
+
+
+def river(places, weather) -> np.ndarray:
+    """What a place's own ground sends the river, mm, (years, places, 12), under grass, the recorded years run in order."""
+    from .core import DRY_GROUND, Engine
+    from .weather import Weather
+
+    e, r = Engine(replace(places, near=None), ["detailed"], ["simple"], ["off"], cover="grass", bog=False, **DRY_GROUND), weather.record
+    plain = Weather(weather.tas, weather.pr, weather.pet, r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])
+    out = np.zeros((len(r.years), len(places.names), 12))
+    for y in range(-1, len(r.years)):  # the first year twice, to settle
+        c = plain.year(max(y, 0))
+        for m in range(12):
+            before = e.books[0, :, 3].copy()
+            e.month(*(c[k][..., m] for k in ("tas", "pr", "pet")))
+            if y >= 0:
+                out[y, :, m] = e.books[0, :, 3] - before
+    return out

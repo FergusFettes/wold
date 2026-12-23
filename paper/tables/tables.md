@@ -3,6 +3,7 @@
 | habitat.CLASSES | wetness, flood days, soil depth and scour by class | prior | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand | in the code |
 | engine.core.DRY_GROUND | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 | adapted |  | in the code |
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | in the code |
+| engine.core.FLOODED | habitats a river in flood reaches | prior |  | in the code |
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | 30.5 |
 | engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29 | in the code |
 | habitat.GAUGED_FLOOD_DAYS | floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml) | measured |  | 2.2 |
