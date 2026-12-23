@@ -1,0 +1,9 @@
+# Floodplain water, mended one cause at a time. Written before each run
+fault: soil water beside three rivers lies 0.8 to 1.9 m nearer the ground than wold's (river_soil_water.yaml)
+cause 1, how far the ground stands over the river:
+  wold: a bank height from one line for all rivers, plus the ground's own rise over the channel. At Boxford 1.3 and 0.9 m
+  idea: rivers fed by rock swing little and cut low banks. The River Habitat Survey can say, on 2,703 surveys, with the split it already has, half to fit and half to test
+  rule to try: the same line times one number for chalk and one for all other rock
+  expected: chalk's banks half as high as the line, others within 10 % of it
+cause 2, water held in the silt over the river: after cause 1 is settled
+judged on: the three build sites, summer and winter, then Invercauld, Carlisle and Dun Fell once
