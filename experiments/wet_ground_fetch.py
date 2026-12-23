@@ -1,7 +1,7 @@
 """Mapped fen, reedbed and wet pasture in England by 1 km square, hectares (wet_ground.yaml). Sealed squares are never asked for.
 
 uv run python experiments/wet_ground_fetch.py deal     # the split, from the outline of England alone
-uv run python experiments/wet_ground_fetch.py fetch    # build and test squares, into data/raw/phi_wet
+uv run python experiments/wet_ground_fetch.py fetch    # build and test squares, into data/raw/phi_wet_5m
 uv run python experiments/wet_ground_fetch.py pack     # checks/data/wet_ground.npz"""
 
 import csv
@@ -20,11 +20,12 @@ from shapely.geometry import box
 from wold.cards import deal
 
 ROOT = Path(__file__).parents[1]
-SPLIT, RAW = ROOT / "checks/data/wet_ground_split.csv", ROOT / "data/raw/phi_wet"
+SPLIT, RAW = ROOT / "checks/data/wet_ground_split.csv", ROOT / "data/raw/phi_wet_5m"
 URL = "https://services.arcgis.com/JJzESW51TqeY9uat/ArcGIS/rest/services/Priority_Habitats_Inventory_England/FeatureServer/0/query"
 KINDS = {"fen": "Lowland fens", "flush": "Upland flushes fens and swamps", "reed": "Reedbeds", "rush": "Purple moor grass and rush pastures", "marsh": "Coastal and floodplain grazing marsh"}
 PARTS = ("build", "test")
 PAGE = 1000
+OFFSET_M = 5  # outlines simplified by the service
 
 
 def split() -> dict[str, str]:
@@ -50,7 +51,7 @@ def fetch(square: str) -> None:
     features = []
     while True:
         got = ask(where=where, geometry=f"{e + 1},{n + 1},{e + 9999},{n + 9999}", geometryType="esriGeometryEnvelope", inSR=27700, outSR=27700,
-                  spatialRel="esriSpatialRelIntersects", outFields="MainHabs", orderByFields="OBJECTID", resultOffset=len(features), resultRecordCount=PAGE)["features"]
+                  spatialRel="esriSpatialRelIntersects", outFields="MainHabs", maxAllowableOffset=OFFSET_M, geometryPrecision=0, orderByFields="OBJECTID", resultOffset=len(features), resultRecordCount=PAGE)["features"]
         features += got
         if len(got) < PAGE:
             break
@@ -69,6 +70,8 @@ def pack() -> None:
         if name not in PARTS:
             continue
         for f in json.loads((RAW / f"{square}.geojson").read_text())["features"]:
+            if f["geometry"] is None:  # smaller than the simplification
+                continue
             shape = shapely.make_valid(shapely.geometry.shape(f["geometry"]))
             x0, y0, x1, y1 = shape.bounds
             for y in range(max(int(y0 // 1000), n), min(int(y1 // 1000), n + 9) + 1):
