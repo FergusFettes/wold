@@ -29,3 +29,8 @@ the check's new score, build:  # checks/c2_4
 expected on test, third look, written before it:
   - as it stands 65 %, mapped rivers 77 %, both 75 %, always deep about 75 %
   - swing by rock with both, 0.5 to 1.4, clay rocks out of range, so nothing passes
+result on test, third look, 330 wells:
+  outcome: fails. As it stands 62 % right, mapped rivers 73 %, both 72 %, always deep 75 %
+  gain holds: eleven points from mapped rivers, thirteen on build. No number was fitted for it
+  swing by rock with both: 0.74 to 0.86 of measured on chalk, limestone, sandstone and young sands, 1.75 on clay rocks. As it stands 0.25 to 0.78
+  still wrong: wet wells. 23 on test, 5 found, and 12 to 15 % right when wold says wet
