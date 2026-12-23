@@ -44,3 +44,13 @@ next, joined with wold's own wet ground, by pixel, build:  # needs the habitat o
   mark: "joined, a lift over the lowest ground of the joint area and over wold's without seepage. Then it goes to weald's bench as an option"
   expected: "wold today 1.5, joined 1.7, lowest ground of 13 % of the land 0.9. PASS"
   also shown: "the bands of height picked on the answer, for the same area"
+result, joined, by pixel, build:  # wet_pixels.py on the store gb-01851de. 22.2 million pixels of land off peat, 55 thousand of fen; lift over all fen, and the lowest ground of the same area
+  wold today, soil drains to the stream: [4.85, 3.86]  # wets 0.8 % of the land
+  held floodplain: [3.03, 3.22]  # 4.8 %
+  hill peat: [6.57, 3.86]  # 2.4 %
+  held floodplain, hill peat, fen and sea floor: [4.15, 3.06]  # 6.5 %; holds 27 % of the fen
+  the same and seepage: [3.27, 2.86]  # 9.9 %; holds 32 %
+  seepage alone: [2.14, 3.38]  # 3.9 %
+  verdict: "FAIL. Seepage beats the lowest ground when joined, but makes wold's wet ground worse placed, 3.27 from 4.15. Not built"
+the second score is void: "it counted open water as land: 2.9 million pixels, 11.7 % of all, at no height over the stream and with no fen. So the lowest ground read 0.85 where it is 3.4, and the PASS of the second mark was a FAIL, as first foretold. The lifts at 0 to 0.5 m over the stream are void too"
+what it says of the rules that are off: "hill peat is well placed, 6.57 against 3.86, nearly all of it on flushes, 13.0. The held floodplain is no better placed than the lowest ground, 3.03 against 3.22; it stands on the wells"
