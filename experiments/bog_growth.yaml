@@ -50,3 +50,14 @@ result of a:  # bog_growth.py slowing slope
   low ground: "2 squares, 1.8 m; probes 2.1, quarters 0.2 to 3.0"
   growth: "0.56 mm a year at first, 0.13 at last; 49 g/m2 a year reaches the water, well inside Clymo's 36 to 78"
   so: "slope is kept: it halves the hills and brings the rate of growth into line. What is left is that every square is a bog, and from year one"
+cause b, a square becomes a bog only when its own water makes it one:  # written before it is built. Second rule and slope kept
+  ground at the start: "0.5 m of mineral soil (Swinnen et al. 2019), its texture by what lies under it, with no peat"
+  what holds water up: "ground that cannot carry the rain sideways: where T tan(s) / L, T the transmissivity wold gives its rock or drift, s the slope, L the slope's length, is less than rain less evaporation, water stands on the foot of the soil and leaves only through the soil, as a mound and down the slope. Elsewhere it sinks. No new number"
+  start: "litter gathers in the mineral soil by the same rule as in peat; at the worth of 0.1 m of peat (Swinnen et al. 2019) the ground takes on the ways of a bog, and loses them if it falls below"
+  dry years: "in a year when the water stands under all the peat, all of it rots at the rate of peat in air, 2.15 % at 10 degC (Swinnen et al. 2019)"
+  measured till: "0.027 m a day in the middle, under 0.001 to 1 (MacDonald et al. 2012, Morayshire, 38 sites of all deposits). That passes ten times the rain left over, so tight till alone does not hold water up; ground too full to drain does"
+  expected:
+    probed squares: "half to two thirds of the 48 become bogs; those with mapped hill peat all do, by 1,000 years. Their depth hardly changes: 2.5 to 3 m from 3.1. FAIL on depth"
+    400 squares over Britain, build squares of the peat maps: "bog on 45 % of them where the maps have peat on 17: finds 85 % of mapped peat, 35 % right. Chance is 17"
+    why too many: "landsim found the same: three cells of peat for each one mapped, begun in the first century. Trees, which drink and catch rain, are not here"
+  marks: "mapped hill peat within a factor of 2 of the probes; and over Britain finds 80 % and is right on twice the share of chance"
