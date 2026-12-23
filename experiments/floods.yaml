@@ -1,8 +1,8 @@
 # Card 3.7: how many days a year a river tops its bank, by how much and in which season. Written before any daily flow was read
 data:
   flows: Environment Agency Hydrology API, daily mean flow. Open Government Licence v3, no login. England only
-  bankfull: the National River Flow Archive's bankfull flow at each gauge, as landsim already holds it. Its terms forbid passing the data on and storing it over 30 days, so no value goes in the repo until that is settled
-split: whole hydrometric areas, wold.cards.deal with the seed "floods"; under 30 areas, half and half
+  bankfull: the National River Flow Archive's bankfull flow at each gauge, from its open web service. Its terms forbid passing the data on and storing it over 30 days, so no value goes in the repo until that is settled
+split: whole hydrometric areas. One dealt for the river checks keeps its part, the rest are dealt with the seed "floods" (floods_fetch.py)
 measured: days a year over bankfull, share of them in October to March, share of years with none, and the days in the wettest year of ten
 rule:
   flow of a day: lognormal about the month's flow, which wights' rivers give. Its spread within a month from the share of flow that comes from the ground (chalk narrow, clay wide), fitted on build

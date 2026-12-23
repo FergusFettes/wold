@@ -23,7 +23,7 @@ for name, b in boxes.items():
 
     # runoff stays at its fallback: it sets channel width, not height
     H = {t: habitats(raw, g, plan, "mosaic", t, water_mode="natural")[0] for t in ("os_terrain50", "ea_lidar")}
-    a, l = H["os_terrain50"], H["ea_lidar"]
+    a, l = H["os_terrain50"], H["ea_lidar"]  # noqa: E741
     print(f"\n{name}: {g.shape[0] * g.shape[1]} cells")
     for k in range(1, 6):
         fa, fl = a["site_fraction"][..., k], l["site_fraction"][..., k]
