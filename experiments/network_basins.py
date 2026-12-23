@@ -3,6 +3,7 @@
 uv run python experiments/network_basins.py OLD NEW     some seconds; pieces over 15 km2 that rise over 8 m, the largest first"""
 
 import sys
+import numba
 import numpy as np
 import shapely
 from wold.rivers import Network
@@ -20,7 +21,6 @@ def own(n):
     return o
 
 
-import numba
 
 
 @numba.njit
