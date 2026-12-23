@@ -18,7 +18,7 @@ CHECK = dict(
     expected="deep right 0.85-0.95, shallow right 0.10-0.30, gleyed not predicted (0); FAIL",
     levels=["standard"], minutes=5,
 )
-STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).resolve().parents[1] / "out/gb/natural"))
+STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).resolve().parents[1] / "out/gb-7b9c022/natural"))
 SHALLOW_M = 1.0  # WRB Leptic: continuous rock starting within 100 cm
 SHALLOW = ("leptosol", "leptic", "lithic", "lithosol", "ranker", "rendzina")
 GLEYED = ("gleysol", "stagnosol", "planosol", "gleyic", "stagnic")
@@ -38,8 +38,8 @@ def soil_class(r):
 
 
 def run(level, data):
-    if not (STORE / "manifest.json").exists() and not any(STORE.glob("*")):
-        raise FileNotFoundError(str(STORE))
+    if not (STORE / "open" / "manifest.json").exists():
+        raise FileNotFoundError(str(STORE / "open" / "manifest.json"))
     part = {r["site_id"]: r["part"] for r in csv.DictReader(open(data.file("wosis_gb_split.csv")))}
     rows = [r for r in csv.DictReader(open(data.file("wosis_gb_profiles.csv"))) if part.get(r["site_id"]) == data.part]
     to = Transformer.from_crs(4326, 27700, always_xy=True)
