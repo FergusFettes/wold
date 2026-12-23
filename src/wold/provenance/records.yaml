@@ -203,7 +203,7 @@ rules:
     status: prior
     cite: ''
     read: none
-    how: 'an option, off. It failed on the build spans (experiments/worse_years.yaml)'
+    how: 'an option, off. It failed on build and test spans (experiments/worse_years.yaml)'
     numbers: {0.5772156649: Euler's constant, 11: December, 8: end of summer, 9: October or end of September, 2000: points of the mean over a rank, 7: marks the random stream}
   snowmelt:
     code: [engine.water.thaw, engine.water._below]
@@ -514,6 +514,7 @@ tables:     # lookup tables and single constants in the modules
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
+  habitat.GAUGED_FLOOD_DAYS: {status: measured, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges; an option (experiments/floods.yaml)'}
   engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
   engine.params.HILL_PEAT_SLOPE: {status: measured, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
   engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
