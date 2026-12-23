@@ -1,0 +1,5 @@
+# Which rivers flood in summer. Written before the run
+why: "at Hunworth, 115 km2 on chalk in Norfolk, 11 of 14 high flows came in summer and autumn. wold puts 0.89 of flood days in October to March everywhere"
+asked: "does the winter share of the days over the natural bank go with the size of the basin, at the build flood gauges"
+expected: "yes, weakly: 0.8 under 50 km2, 0.93 over 1,000. Days counted by the day miss a storm that is over in hours, so small basins are understated"
+then: "a rule by size only if the smallest fifth differs from the largest by 0.1 or more; tested on the test gauges once"
