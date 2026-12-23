@@ -1,0 +1,14 @@
+# Why wold's rivers swing too much under 800 mm of rain. Written before any station's notes or the yearly balance was read
+seen: "30 build gauges under 800 mm: winter over summer 1.6 to 2.1 times out, wold's swing 1.2 to 1.9 times the gauge's, by every rule for the wait (river_months.yaml)"
+first ask: "is it people? Pumps, dams and sewage works steady a summer flow, and no soil rule should learn that"
+sorting: "by the National River Flow Archive's codes of what affects runoff at each station, and its mark for the UK Benchmark Network. Undisturbed: marked N, or a benchmark station. Effluent (E) apart, as it adds water in summer"
+second ask: "the yearly balance, which needs no rule for waiting: rain less gauged flow against rain less wold's runoff, mm a year, in the recorded years. The gauge's side also holds water pumped away or passed under the gauge, and faults of the rain"
+measures: "bias of winter over summer, wold over gauge, middle of each group, by the rule as it is, recorded years; mean yearly loss, mm"
+expected:
+  numbers: "of the 30, about 10 undisturbed. landsim chose all 440 gauges as near natural by some rule, so few will be heavily altered"
+  swing: "undisturbed 1.3 times too much, the others 1.6; with effluent 1.8. So people are half of it"
+  yearly loss: "within 30 mm on undisturbed ones; wold's loss 20 mm more than the gauge's, as its grass drinks at the full rate in dry years where meadows fell to 0.81 to 0.85 (grass_water.yaml)"
+  and if so: "20 to 40 mm too much taken in summer and autumn is a tenth to a third of runoff there, 150 to 250 mm, and enough to dry a summer flow"
+means:
+  undisturbed ones as far out as the rest: "wold's soil or grass is at fault"
+  undisturbed ones right: "leave the soil alone, and take the altered gauges out of fits"
