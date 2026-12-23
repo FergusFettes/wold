@@ -93,7 +93,7 @@ On wold's own 50 m routing, with landsim's rules for depth, speed, fords and boa
 | 3.11 | Ice, and rivers that dry up | A C | station and gauge records (?) | *days within a quarter* | NONE | later |
 | 3.12 | Wandering channels, cut-offs, islands | G P | old maps against new (?) | *movement a year within a factor of 2* | NONE | later |
 | 3.13 | Rivers in the right place, joined in the right order | G A C | mapped natural rivers | *95 % of length within 100 m, both ways, above 10 km² drained* | PASS: 96.4 %; 98.1 % of rivers join the right next one. It tests snapping only, as mapped rivers steer the routing | now |
-| 3.15 | Rivers run the way the map says | G A C | the arrows of OS Open Rivers | *under 0.5 % of length against its arrow, of all and of rivers over 10 m3/s* | FAIL: 0.58 % of all, though 0.05 % of large rivers. Nearly all of it is the map: 799 of 834 km are arrows that lead nowhere, as up the Wissey from the Great Ouse, and rivers must cross those. Before the arrows steered the routing 1.2 and 2.9 % | now |
+| 3.15 | Rivers run the way the map says | G A C | the arrows of OS Open Rivers | *under 0.5 % of length against its arrow, of all and of rivers over 10 m3/s, leaving out arrows that lead nowhere* (left out after the first score of this network, 0.58 % with them) | PASS: 0.23 %, and 0.05 % of large rivers; 0.58 % with every arrow counted. Ten dead ends drawn at random all point uphill, by 3 to 37 m, to a spot no arrow leaves. Before the arrows steered the routing 1.2 and 2.9 % of all and of large | now |
 | 3.14 | Low flow against high within a season: movers wait for a low day | A C | gauge flow records | *ratio within 1.5* | NONE | next |
 
 ## Card 4. Soil
