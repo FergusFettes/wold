@@ -51,11 +51,12 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
-| 1.1 | Heights, without weirs, banks, quarries and trees | G P A C | lidar in England | *within 1 m on flat land* | UNTESTED | next |
-| 1.2 | Slope and roughness at 50 m, and how much is lost at 250 m and 1 km | P A C | lidar | *report the loss* | UNTESTED | next |
+| 1.1 | Heights, without weirs, banks, quarries and trees | G P A C | England's open lidar at 2 m, 250 squares of 1 km | *9 low pixels in 10 within 1 m* | PASS: 0.94 on the test half, 0.91 on build | now |
+| 1.2 | Slope and roughness at 50 m, and how much is lost at 250 m and 1 km | P A C | the same lidar | *mean slope at 50 m within a tenth on every kind of ground; report the loss* | FAIL: low ground 1.17 times too steep on test, 1.21 on build | now |
 | 1.3 | Habitat areas: bank, floodplain, slopes | P A | river sediments on the geology map; flood zones only as a comparison, being modelled | *area within a quarter* | UNTESTED; the floodplain rule gives the Trent a 15 m flood | next |
 | 1.4 | Rock and loose cover under the soil | G P C | borehole logs (?) | *right class 4 in 5* | UNTESTED | later |
 | 1.5 | Landslips, scree and gullies | G A C | mapped landslides (?) | *better than slope alone* | NONE | later |
+| 1.6 | Level of the river beside the ground | P A C | the same lidar | *middle river pixel within 0.5 m, what lidar at 50 m gives* | FAIL: 0.73 m on test, 0.76 on build; without our bank rule 1.26. Evening the terrain along the river gives 0.63 on build | now |
 
 ## Card 2. Still water and wet ground
 

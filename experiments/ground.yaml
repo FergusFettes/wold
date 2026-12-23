@@ -35,3 +35,7 @@ expected, test:  # before any test lidar is fetched
   1.1: "0.87 to 0.95 on low ground, PASS; hills 0.75 to 0.87"
   1.2: "low ground 1.1 to 1.3 times too steep, FAIL; the rest within 0.06"
   1.6: "0.65 to 0.9 m, FAIL; evened 0.55 to 0.75, and better than now"
+result, test:  # wold cards 1.1 1.2 1.6, read once, 125 squares of 1 km, 23 December 2026
+  1.1: "0.937 of low pixels within 1 m, PASS. Forecast 0.87 to 0.95"
+  1.2: "1.17 times too steep on low ground, FAIL. Forecast 1.1 to 1.3, FAIL"
+  1.6: "0.733 m, simplest rule 1.26, FAIL. Forecast 0.65 to 0.9, FAIL"
