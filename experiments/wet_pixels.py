@@ -46,7 +46,7 @@ def count(corner, store: str, kinds: str, wet: dict):
 
 def main(store: str, kinds: str, lines: str) -> None:
     f, d = fetch(BOUNDS, "open", store).fields, np.load(ROOT / "checks/data/wet_ground_build.npz")["dealt"]
-    at = np.argwhere(d & np.isfinite(f["pr"].sum(-1)) & np.isfinite(f["site_fraction[class]"]).all(-1))
+    at = np.argwhere(d & np.isfinite(f["pr"].sum(-1)) & (f["site_fraction[class]"][..., 1:].sum(-1) > 0))  # all finite, and not all water
     wet = {}
     for case, name in SHOWN.items():
         layer = np.zeros((1230, 660, 8), bool)

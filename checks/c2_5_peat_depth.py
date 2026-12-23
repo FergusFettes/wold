@@ -8,7 +8,7 @@ import numpy as np
 from wold.engine.site import peat_depth
 from wold.store import fetch, load_manifest
 
-STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-d2f7cd1/natural"))
+STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-01851de/natural"))
 CHECK = dict(
     id="2.5", mark="middle error under a factor of 2, and under that of one depth for all", data=["checks/data/peat_depth.npz", "a 1 km cut of Britain"],
     licence="Open Government Licence v3: Natural England, EPM Peat Depth Survey v1", kind="split", parts=["build", "test"],

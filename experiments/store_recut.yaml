@@ -26,3 +26,5 @@ which rule moved the Thames, by 1 km:  # four cuts of one box: correlation, floo
   lines as the arrows say: [0.462, 0.148, 0.624, 0.338]  # the same with even beds and with pixel beds
   so: "all of the loss comes from following the arrows, none from the evened beds"
 the seam at 450 km: "a box cut whole and the banded store agree in every pixel from 425 to 525 km north"
+checks on the new store: "2.2, 2.5 and 4.1 score as on the old: 0.317 and 0.834, 1.65, 0"
+taken: "2026-12-23. The great rivers run right, at the cost of a worse floodplain on the Thames"
