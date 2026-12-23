@@ -1,0 +1,19 @@
+# Weather dealt from the real years since 1766, not only the 76 since 1950. Written before any station is read
+why: the driest and coldest years of the last 260 are not among the last 76, and drawing a curve past them failed twice (worse_years.yaml)
+national figures: England and Wales rain and central England temperature, month by month, each against the 31 years round it
+laid over a place:
+  like month: for each old month, the modern month of the same name whose rain and warmth over the country are nearest. The place takes what it had then
+  then: what the difference in the national figures is worth there, by a line fitted to the place's 76 years. Evaporation follows the same way
+  numbers: none chosen. Two lines a month at each place, fitted
+tested on: old station records of the Met Office, months before 1950, which nothing here is fitted to. Open Government Licence, no login
+split: by station, drawn at random before any is read. Build Armagh, Durham, Eskdalemuir, Lerwick, Lowestoft, Nairn, Oxford, Sheffield; test Bradford, Ross-on-Wye, Southampton, Stornoway, Tiree, Valley, Wick
+compared: each station's departures, months before 1950, against those laid over its square
+simplest rule: the national departure itself, everywhere the same
+pass: rain and warmth of summer halves and winters follow the station better than the simplest rule, and their spread is within a fifth of it, at two stations in three
+expected:
+  - warmth, correlation 0.9 in England, 0.75 in the Northern Isles
+  - summer half's rain 0.8 in England, 0.4 in north and west Scotland, where England's rain says little
+  - spread within a fifth nearly everywhere. The simplest rule has too little spread of rain, by a quarter or more
+  - so it passes on spread, and ties with the simplest rule on following
+known faults of the old figures: rain gauges before about 1870 missed snow, so early winters may be too dry. To read up on before the default is judged
+cold test later: central England temperature 1659 to 1765 is unread
