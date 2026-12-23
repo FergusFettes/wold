@@ -1,0 +1,19 @@
+# Does a wet hollow that starts bare grow a bog of the right depth, and stop? Written before the rule is built
+rule: "each year peat gains what plants grow and loses what rots: fast above the water, slowly below it. The water is wold's own, month by month, on the peat as deep as it now is"
+growth: "60.06 T^1.134 g/m2 a year, T the year's mean in degC, from Moor House (Garnett 1998, in Swinnen et al. 2019 eq. 7, secondhand)"
+rot above the water: "2.15 % a year at 10 degC, Q10 of 2.2 over 5 degC and 3.7 under (Swinnen et al. 2019, table 1 and section 2.3.2); others give 1 to 5"
+rot below the water, two cases:
+  dee: "0.24 % a year at 10 degC, which Swinnen et al. fitted to 56 slopes of the upper Dee. They call it high: it also stands for peat washed or slid away"
+  clymo: "0.01 % a year (Clymo 1984, 0.0065 to 0.055 over five bogs; secondhand, from landsim's priors)"
+density: "0.128 g/cm3, 35 samples of the Dee (Swinnen et al. 2019)"
+start: "0.3 m of soil over a tight floor, as the topsoil that must fill with litter first; no peat"
+places: "the build squares of the peat probes where rain exceeds evaporation. The run is not told their peat, soil or cover"
+known beforehand: "the probes' build depths: 1.6 m in the middle on low ground, 0.65 on mapped hill peat, 0.2 elsewhere. Eight dates of peat at Geldie and Bynack were seen in the paper's table"
+not in it: "trees, fire, cutting, slides, fen peat and ground that is not tight"
+expected:
+  water: "0.10 to 0.20 m down over the year"
+  dee: "stops at 0.8 to 1.4 m within 2,000 years. Right in the middle for hill peat to a factor of 2, half the depth of low bogs"
+  clymo: "still growing after 11,700 years, 4 to 8 m deep: too deep nearly everywhere"
+  what stops it: "rot in the whole depth, not water. The side-flow through deep peat is too small to dry it"
+  weak point: "0.05 m in the water changes growth by a third, so a small fault in the water is a large one in depth"
+marks: "middle depth within a factor of 2 of the probes on hill peat; growth under 0.05 mm a year at 11,700 years; ground of 10 years a step within 5 % of every year in turn"
