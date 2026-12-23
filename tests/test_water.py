@@ -8,7 +8,7 @@ from wold import habitat
 from wold.cut import cut
 from wold.grid import Grid
 from wold.store import fetch
-from wold.sources.climate import day_length, extraterrestrial, hargreaves, thornthwaite
+from wold.sources.climate import day_length, extraterrestrial, hargreaves, penman_monteith, thornthwaite
 from wold.sources.ground import os_vmd, os_vmd_natural
 
 F = Grid("EPSG:27700", 10, X0 + 4000, Y0 + 6000, X0 + 14_000, Y0 + 16_000)
@@ -105,6 +105,16 @@ def test_evaporation_matches_the_worked_examples_in_fao56():
     assert extraterrestrial(np.array(-20.0), np.array([246.0]))[0] == pytest.approx(32.2, abs=0.1)
     july = hargreaves(np.full(12, 20.7), np.full(12, 11.8), np.array(45.72))[6] / 31
     assert july == pytest.approx(5.0, abs=0.1)
+
+
+def test_penman_monteith_gives_faos_worked_month():
+    """FAO-56, example 17: Bangkok in April, 5.72 mm a day. Its heat into the ground comes from March alone: 0.14 for a rise of 1 degree."""
+    tas = np.full(12, 30.2)
+    tas[2], tas[4] = 29.2, 31.2
+    ten = 2.0 / (4.87 / np.log(67.8 * 10 - 5.42))
+    got = penman_monteith(tas, np.full(12, 9.2), np.full(12, 8.5), np.full(12, 2.85), np.full(12, ten), np.array(13 + 44 / 60), np.array(2.0))
+    assert got[3] / 30 == pytest.approx(5.72, abs=0.03)
+    assert penman_monteith(tas - 40, np.full(12, 5.0), np.zeros(12), np.full(12, 0.3), np.zeros(12), np.array(60.0), np.array(500.0)).min() >= 0
 
 
 def test_thornthwaite():

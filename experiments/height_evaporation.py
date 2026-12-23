@@ -14,9 +14,10 @@ import numpy as np
 import pandas as pd
 from pyproj import Transformer
 
-from wold.sources.climate import hargreaves, thornthwaite
+from wold.sources.climate import hargreaves, penman_monteith, thornthwaite
 
 BASE = "https://cosmos-api.ceh.ac.uk/collections/1D/locations"
+OLD = Path.home() / "worldtree/personal/sim/data/raw/hadukgrid"
 YEARS = np.arange(2015, 2026)
 LENGTH = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 
@@ -59,6 +60,24 @@ def grid_rain(ceda: Path, x, y) -> np.ndarray:
     return np.stack(out).transpose(2, 0, 1)
 
 
+def physical(ceda: Path, x, y, z, lat, both) -> dict[str, np.ndarray]:
+    """FAO's form at each station: on the 5 km grids of the months the station has, with the day's range from the averages; and on the 1 km averages alone."""
+    def look(path, name):
+        with h5py.File(path) as f:
+            e, n = f["projection_x_coordinate"][:], f["projection_y_coordinate"][:]
+            r, c = (np.abs(k[:, None] - v[None]).argmin(1) for k, v in ((n, y), (e, x)))
+            v = f[name][:].astype(float)[:, r, c].T
+        return np.where(np.abs(v) < 1e10, v, np.nan)
+
+    base = {k: look(ceda.parent / f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc", k) if (ceda.parent / f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc").exists()
+            else look(OLD / f"{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc", k) for k in ("tas", "tasmax", "tasmin", "sun", "pv", "sfcWind")}
+    span = base["tasmax"] - base["tasmin"]
+    out = {"FAO 56, averages, 1 km": penman_monteith(base["tas"], span, base["sun"] / LENGTH, base["pv"] / 10, base["sfcWind"], lat, z)}
+    years = {k: np.stack([look(ceda / f"haduk-5km/{k}/{k}_hadukgrid_uk_5km_mon_{q}01-{q}12.nc", k) for q in YEARS], 1) for k in ("tas", "sun", "pv", "sfcWind")}
+    m = {k: np.nanmean(np.where(both, v, np.nan), 1) for k, v in years.items()}
+    return out | {"FAO 56, same months, 5 km": penman_monteith(m["tas"], span, m["sun"] / LENGTH, m["pv"] / 10, m["sfcWind"], lat, z)}
+
+
 def main(ceda: str, cache: str) -> None:
     folder = Path(cache)
     for p in (folder, folder.with_name(folder.name + "-range")):
@@ -98,6 +117,13 @@ def main(ceda: str, cache: str) -> None:
         print(f"  {t:15s} {s.sum():2d}: over station {np.median(r):.2f} (quarters {np.percentile(r, 25):.2f}, {np.percentile(r, 75):.2f}); April to September {np.median(har[s][:, warm].sum(1) / real[s][:, warm].sum(1)):.2f}, October to March {np.median(har[s][:, cold].sum(1) / real[s][:, cold].sum(1)):.2f}")
     print("  by month:", " ".join(f"{v:.2f}" for v in np.median(har[fine] / real[fine], 0)))
     print(f"  spread of yearly miss over all stations: Thornthwaite {np.std(np.log(wold[fine].sum(1) / real[fine].sum(1))):.3f}, Hargreaves {np.std(np.log(har[fine].sum(1) / real[fine].sum(1))):.3f}")
+    how = {"Thornthwaite": wold, "Hargreaves": har} | physical(Path(ceda), x, y, z, lat, both)
+    high = {"under 100 m": z < 100, "100 to 200": (z >= 100) & (z < 200), "200 to 300": (z >= 200) & (z < 300), "over 300": z >= 300, "over 1500 mm": wet >= 1500}
+    all_ = ok & np.all([np.isfinite(v).all(1) for v in how.values()], 0)
+    print(f"all forms, {all_.sum()} stations: over the station's year, middle of each band;  months, middle station;  spread")
+    for t, v in how.items():
+        r = v.sum(1) / real.sum(1)
+        print(f"  {t:26s}", " ".join(f"{k} {np.median(r[all_ & s]):.2f}," for k, s in high.items()), "|", " ".join(f"{q:.2f}" for q in np.median(v[all_] / real[all_], 0)), f"| {np.std(np.log(r[all_])):.3f}")
     print("  by month, wold over station, middle station:", " ".join(f"{v:.2f}" for v in np.median(wold[ok] / real[ok], 0)))
     print("  highest and wettest stations: id, height, grid rain, station's evaporation, wold's, grid rain over station")
     for i in np.argsort(-z)[:12]:

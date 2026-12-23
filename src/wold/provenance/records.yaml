@@ -191,6 +191,16 @@ rules:
     read: secondhand
     how: an option; eq. 52 is read in FAO-56
     numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
+  potential evaporation from sun, damp and wind:
+    code: [sources.climate.penman_monteith, sources.climate.steam]
+    equation: 'PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month'
+    status: published
+    cite: 'Allen et al. 1998, FAO Irrigation and Drainage Paper 56, eqs. 6 to 8, 11 to 13, 35, 37 to 40, 43 and 47'
+    read: source
+    how: an option, not yet used. The paper's page shows its equations as pictures, so the numbers are checked by its worked example 17, which the code repeats. The share of clear sky is held over 0.3, for months with hardly any sun
+    numbers: {0.6108: eq. 11, 17.27: eq. 11, 237.3: eq. 11, 0.25: eq. 35, 0.5: eq. 35, 0.75: eq. 37, 2.0e-05: eq. 37, 0.77: 'eq. 38, grass sends back 0.23', 4.903e-09: eq. 39, 273.16: eq. 39, 0.34: 'eqs. 39 and 6', 0.14: eq. 39,
+              1.35: eq. 39, 0.35: eq. 39, 0.3: 'prior, least share of clear sky', 0.07: eq. 43, 4.87: eq. 47, 67.8: eq. 47, 5.42: eq. 47, 10: 'm, height of the wind', 4098: eq. 13, 0.000665: eq. 8, 101.3: eq. 7, 293: eq. 7,
+              0.0065: eq. 7, 5.26: eq. 7, 0.408: eq. 20, 900: eq. 6, 273: eq. 6}
   drawn weather:
     code: [engine.weather.draw, engine.weather._trend, engine.weather.Record.of, engine.weather.Weather.year, engine.weather.Weather.__post_init__]
     equation: 'T = T_mean + dT(year); P = P_mean * rP(year); PET = PET_mean * rPET(year)'

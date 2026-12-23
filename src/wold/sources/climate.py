@@ -112,5 +112,27 @@ def hargreaves(tas: np.ndarray, dtr: np.ndarray, lat_deg: np.ndarray) -> np.ndar
     return per_day * DAYS
 
 
+def steam(t: np.ndarray) -> np.ndarray:
+    """Vapour pressure of air that can hold no more, kPa (FAO-56 eq. 11)."""
+    return 0.6108 * np.exp(17.27 * t / (t + 237.3))
+
+
+def penman_monteith(tas, dtr, sun, damp, wind, lat_deg, elevation) -> np.ndarray:
+    """Potential evaporation of a short grass with water enough, mm/month, (..., 12) (FAO-56 eq. 6, by the month). `tas` degC, `dtr` K,
+    `sun` hours of bright sunshine a day, `damp` vapour pressure, kPa, `wind` m/s at 10 m, `elevation` m."""
+    high, low, up = tas + dtr / 2, tas - dtr / 2, np.asarray(elevation, float)[..., None]
+    ra = extraterrestrial(lat_deg)
+    light = (0.25 + 0.50 * np.clip(sun / day_length(lat_deg), 0, 1)) * ra
+    clear = np.clip(light / ((0.75 + 2e-5 * up) * ra), 0.3, 1)
+    lost = 4.903e-9 * ((high + 273.16) ** 4 + (low + 273.16) ** 4) / 2 * (0.34 - 0.14 * np.sqrt(np.maximum(damp, 0))) * (1.35 * clear - 0.35)
+    into_ground = 0.07 * (np.roll(tas, -1, -1) - np.roll(tas, 1, -1))
+    u2 = wind * 4.87 / np.log(67.8 * 10 - 5.42)
+    rise = 4098 * steam(tas) / (tas + 237.3) ** 2
+    dry = 0.665e-3 * 101.3 * ((293 - 0.0065 * up) / 293) ** 5.26
+    short = np.maximum((steam(high) + steam(low)) / 2 - damp, 0)
+    day = (0.408 * rise * (0.77 * light - lost - into_ground) + dry * 900 / (tas + 273) * u2 * short) / (rise + dry * (1 + 0.34 * u2))
+    return np.maximum(day, 0) * DAYS
+
+
 CLIMATE = {"hadukgrid": hadukgrid, "chelsa_v21": chelsa_v21, "chelsa_trace21k": chelsa_trace21k}
 PERIOD = {"hadukgrid": "1981-2010", "chelsa_v21": "1981-2010", "chelsa_trace21k": "11.7 ka BP"}
