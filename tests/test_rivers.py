@@ -185,10 +185,10 @@ def test_directions_hold_no_circle():
 def test_a_river_grows_all_the_way_down():
     from wold.sources.ground import climb, larger
 
-    a, b, km = np.array([0, 1, 1, 3, 5]), np.array([1, 2, 3, 2, 6]), np.array([1.0, 5.0, 1.0, 1.0, 2.0])  # 1 parts and joins again at 2; 6 goes on to 2
-    level = climb(a, b, km, {2: 0.0, 6: 1.0, 4: 0.0})
-    ahead, size, carried = larger(a, b, km, km, km + 2, level, {6: 2})
-    assert ahead.all() and size.tolist() == [1, 5, 2, 3, 2] and carried[2] == 10
+    a, b, km = np.array([0, 1, 1, 3, 5]), np.array([1, 2, 3, 2, 6]), np.array([1.0, 5.0, 1.0, 1.0, 2.0])  # 1 parts and joins again at 2; 6 goes on to the way from 3 to 2
+    level = climb(a, b, km, {2: 0.0, 6: 1.5, 4: 0.0})
+    ahead, size, carried = larger(a, b, km, km, km + 2, level, {6: 3})
+    assert ahead.all() and size.tolist() == [1, 5, 2, 5, 2] and carried[2] == 10
 
 
 def test_a_slanting_river_steps_from_corner_to_corner():

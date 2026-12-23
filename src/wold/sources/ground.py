@@ -318,23 +318,23 @@ def straight(i: np.ndarray, r: np.ndarray, c: np.ndarray) -> np.ndarray:
 
 def larger(a: np.ndarray, b: np.ndarray, km: np.ndarray, cost: np.ndarray, back_cost: np.ndarray, level: np.ndarray, onward: dict[int, int]):
     """Whether each link flows from `a` to `b`, and the length of river it carries, its own with it. All that meets at a node leaves by the least way down;
-    `onward` leads from an end to the node it goes on to. A river grows all the way down, so no two can lead into each other."""
+    `onward` leads from an end to the link it goes on to, over a gap. A river grows all the way down, so no two can lead into each other."""
     ahead = level[b] < level[a]
     u, v, w = np.where(ahead, a, b), np.where(ahead, b, a), np.where(ahead, cost, back_cost)
     order = np.lexsort((level[v] + w, u))
     first = np.r_[True, np.diff(u[order]) != 0]
     leaves = np.zeros(len(a), bool)
     leaves[order[first]] = True
-    carried, size = np.zeros(level.size), np.zeros(len(a))
+    carried, size, more = np.zeros(level.size), np.zeros(len(a)), np.zeros(len(a))
     top = np.where(np.isfinite(level), level, -1.0)
     out = np.split(order, np.flatnonzero(first)[1:])
     of = {int(u[k[0]]): k for k in out}
     for node in np.argsort(-top, kind="stable").tolist():
         for k in of.get(node, ()):
-            size[k] = km[k] + (carried[node] if leaves[k] else 0.0)
+            size[k] = km[k] + more[k] + (carried[node] if leaves[k] else 0.0)
             carried[v[k]] += size[k]
         if node in onward:
-            carried[onward[node]] += carried[node]
+            more[onward[node]] += carried[node]
     return ahead, size, carried
 
 
@@ -401,10 +401,9 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
         if not len(j):
             break
         e, to = dry[j], wet[k]
-        upto = np.where(level[a[to]] < level[b[to]], a[to], b[to])  # the lower end, for what the river carries there
         start |= dict(zip(b[e].tolist(), (np.maximum(level[a[to]], level[b[to]]) + RISE_M_KM * np.maximum(far, 1) / 1000).tolist(), strict=True))
         joins |= dict(zip(e.tolist(), shapely.shortest_line(tip[j], line[to]), strict=True))
-        onward |= dict(zip(b[e].tolist(), upto.tolist(), strict=True))
+        onward |= dict(zip(b[e].tolist(), to.tolist(), strict=True))
         level = climb(a, b, rise, start)
     natural = np.where(form["form"] == "canal", 1e-3, np.maximum(km, 1e-3))  # so a canal keeps a pixel from no river but by the rivers it carries
     ahead, size, carried = larger(a, b, natural, rise, rise + AGAINST_M, level, onward)
