@@ -396,9 +396,9 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     return pixel_shares(z, res, mapped, rt, river, wet, heights)
 
 
-def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False) -> dict[str, np.ndarray]:
+def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False, up: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """Fractions and per-class conditions, arrays (ny, nx, classes), from f x f pixels a cell.
-    A class absent from a cell carries the cell's mean condition."""
+    `up` is `storm.lift` at each pixel. A class absent from a cell carries the cell's mean condition."""
     rest = 1 - px.water - px.bank
     share = np.stack([px.water, px.bank] + [np.where(px.kind == k, rest, 0) for k in range(2, len(CLASSES))])
     frac = np.stack([blocks(s, f).mean(-1) for s in share], -1)
@@ -431,6 +431,8 @@ def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = Fa
     out["wetness_rescaled"] = np.where(np.isin(np.arange(len(CLASSES)), (WATER, BANK)), wet, wet * P["wetness_rescale"])
     if base is not None and (keep_empty or np.isfinite(base).any()):
         out["base_status"] = per_class(base)
+    if up is not None:
+        out["hill_lift"] = per_class(up)
     return out
 
 

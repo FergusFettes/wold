@@ -13,21 +13,22 @@ import numpy as np
 
 from . import card, habitat, licence, split, store
 from .grid import Grid, block_mean, blocks
+from .engine.storm import HILL_REACH_M, lift
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
-    BEDROCK, DEPTH, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, CUT_SHARE, _all_links, _bgs, _lakes, _network, bare_chalk, base_status, cut_off, river_courses, transmissivity,
+    BEDROCK, DEPTH, SOIL, SOIL_TEXTURE, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, CUT_SHARE, _all_links, _bgs, _lakes, _network, bare_chalk, base_status, cut_off, river_courses, transmissivity,
 )
 from .sources.terrain import ELEVATION, NATIVE_M
 
 # Ordered source ids per variable; a later source fills cells the earlier ones leave empty.
 REGIONS = {
     "britain": {"elevation": ["os_terrain50"], "water": ["os_vmd"], "substrate": ["bgs625k"],
-                "climate": ["hadukgrid", "chelsa_v21"], "depth": []},
+                "climate": ["hadukgrid", "chelsa_v21"], "depth": [], "soil": ["bgs_spmm"]},
     "global": {"elevation": ["copernicus_glo30"], "water": ["hydrolakes"], "substrate": [],
-               "climate": ["chelsa_v21"], "depth": []},
+               "climate": ["chelsa_v21"], "depth": [], "soil": []},
 }
-ADAPTERS = {"elevation": ELEVATION, "water": WATER, "substrate": SUBSTRATE, "climate": CLIMATE, "depth": DEPTH}
+ADAPTERS = {"elevation": ELEVATION, "water": WATER, "substrate": SUBSTRATE, "climate": CLIMATE, "depth": DEPTH, "soil": SOIL}
 
 STATIC = {
     "elevation": ("m", "mean of the fine terrain"),
@@ -40,6 +41,10 @@ STATIC = {
     "base_status": ("0-1", "0 acid to 1 calcareous; landsim's lookup on bedrock and superficial class"),
     "depth_to_bedrock": ("m", "thickness of loose material over rock"),
     "soil_depth": ("m", "1.5 exp(-slope/20 deg), no deeper than depth_to_bedrock where that is supplied"),
+    "texture_first": ("enum", "topsoil texture named first for the ground the soil forms from"),
+    "texture_coarsest": ("enum", "coarsest topsoil texture named for that ground"),
+    "clay_named": ("0-1", "1 where clay is among the textures named"),
+    "gleyed_share": ("1", "share of the soil map unit that is gley soil, kept wet long enough to lose its rust colour"),
 }
 CLIMATE_FIELDS = {
     "tas": ("degC", "monthly mean"),
@@ -58,6 +63,7 @@ HABITAT = {
     "base_status[class]": ("0-1", "class mean"),
     "wetness_rescaled[class]": ("0-1", "wetness[class] times one national factor, so Britain averages what the class values give"),
     "height_over_stream[class]": ("m", "class mean height over the water of the stream each pixel drains to; for the riverbank, of the bank top; optional"),
+    "hill_lift[class]": ("1", "class mean of how far the ground stands into the wind (wold.engine.storm.lift), on a 200 m grid; optional"),
     "wetness[class]": ("0-1", "class mean of the saturated share of the soil, R a / (T tan slope); fixed for water and riverbank"),
 }
 
@@ -127,6 +133,10 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple
         out["soil_depth"] = np.fmin(out["soil_depth"], np.where(np.isfinite(out["soil_depth"]), d, np.nan))
         by["soil_depth"] |= dby
 
+    for sid in plan.get("soil", []):
+        for k, v in SOIL[sid](raw, g).items():
+            out[k], by[k] = v, {sid: np.isfinite(v)}
+
     clim, cby = climate_fields(raw, g, plan)
     return out | clim, by | cby
 
@@ -165,6 +175,38 @@ def _inputs(raw: Raw, fine: Grid, plan: dict, terrain: str, water_mode: str) -> 
             "ground": ground, "removed": {k: v for k, v in mask.items() if k.startswith("removed_")}}
 
 
+LIFT_M = 200.0
+
+
+def hill_lift(raw: Raw, grid: Grid) -> np.ndarray | None:
+    """`storm.lift` on LIFT_M squares over a British box, sea and gaps at 0 m; None elsewhere, where the storm winds are not known."""
+    if grid.crs != "EPSG:27700":
+        return None
+    pad = math.ceil(HILL_REACH_M / LIFT_M) * LIFT_M
+    x0, y0, x1, y1 = (math.floor(grid.xmin / LIFT_M) * LIFT_M, math.floor(grid.ymin / LIFT_M) * LIFT_M, math.ceil(grid.xmax / LIFT_M) * LIFT_M, math.ceil(grid.ymax / LIFT_M) * LIFT_M)
+    wide = Grid(grid.crs, LIFT_M, x0 - pad, y0 - pad, x1 + pad, y1 + pad)
+    z, step = np.zeros(wide.shape), round(100_000 / LIFT_M)  # read in squares: the 50 m map of a country does not fit in memory
+    for r in range(0, z.shape[0], step):
+        for c in range(0, z.shape[1], step):
+            r1, c1 = min(r + step, z.shape[0]), min(c + step, z.shape[1])
+            part = Grid(grid.crs, LIFT_M, wide.xmin + c * LIFT_M, wide.ymax - r1 * LIFT_M, wide.xmin + c1 * LIFT_M, wide.ymax - r * LIFT_M)
+            z[r:r1, c:c1] = np.nan_to_num(ELEVATION["os_terrain50"](raw, part))
+    up = lift(z, LIFT_M)
+    n = round(pad / LIFT_M)
+    return up[n:-n, n:-n]
+
+
+def _on_pixels(up: np.ndarray | None, grid: Grid, f: int, rows=slice(None), cols=slice(None)) -> np.ndarray | None:
+    """`hill_lift(grid)` at each pixel, f to a cell, of the cells in `rows` and `cols`."""
+    if up is None:
+        return None
+    res = grid.res / f
+    left, top = math.floor(grid.xmin / LIFT_M) * LIFT_M, math.ceil(grid.ymax / LIFT_M) * LIFT_M
+    y, x = (np.arange(n)[s].repeat(f) * f + np.tile(np.arange(f), len(range(n)[s])) + 0.5 for n, s in zip(grid.shape, (rows, cols), strict=True))
+    r, c = ((top - grid.ymax + y * res) // LIFT_M).astype(int), ((grid.xmin - left + x * res) // LIFT_M).astype(int)
+    return up[np.ix_(r, c)]
+
+
 def _share(ground: dict | None, shape) -> np.ndarray:
     return habitat.channel_share(np.zeros(shape, bool) if ground is None else bare_chalk(ground))
 
@@ -180,12 +222,13 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
     if runoff is None:
         runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
     runoff = np.pad(runoff, halo, mode="edge")
+    up = hill_lift(raw, grid)
     if scratch is None:
-        h, tally = _whole(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights)
+        h, tally = _whole(raw, fine, f, _on_pixels(up, grid, f), halo, plan, terrain, context, runoff, water_mode, flood_rule, heights)
     else:
         if context is not None or flood_rule != "path":
             raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
-        h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights)
+        h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights, up)
     ha, n = fine.res**2 / 1e4, grid.shape[0] * grid.shape[1] * f * f
     diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": round(float(runoff.mean()), 1),
             "missing_terrain": tally["missing"] / n, "largest_catchment_km2": tally["largest"],
@@ -229,14 +272,14 @@ def _pixels(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, floo
     return px, i, core
 
 
-def _whole(raw, fine, f, *how) -> tuple[dict, dict]:
+def _whole(raw, fine, f, up, *how) -> tuple[dict, dict]:
     px, i, core = _pixels(raw, fine, f, *how)
     ground = i["ground"]
-    h = habitat.summarise(px, f, ground["base_status"][core] if ground else None)
+    h = habitat.summarise(px, f, ground["base_status"][core] if ground else None, up=up)
     return h, _tally(i["z"][core], px.area_km2, i["water"][core], {k: v[core] for k, v in i["removed"].items()})
 
 
-def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights) -> tuple[dict, dict]:
+def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights, up) -> tuple[dict, dict]:
     ny, nx = fine.shape
     res, geology = fine.res, bool(plan["substrate"])
     tally = {"missing": 0, "largest": 0.0, "water": {"kept": 0}}
@@ -304,7 +347,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                 p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, heights)
                 core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
-                h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology)
+                h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology, _on_pixels(up, grid, f, slice(r, r1), slice(c, c1)))
                 for k, v in h.items():
                     out.setdefault(k, np.full((*grid.shape, v.shape[-1]), np.nan))[r:r1, c:c1] = v
                 t = _tally(z[core], p.area_km2, water[core], {})
@@ -403,6 +446,8 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
             extra = {"confidence": "prior"} if k in PRIOR else {}
             if k.endswith("_class"):
                 extra["enum"] = BEDROCK if k == "bedrock_class" else SUPERFICIAL
+            if k.startswith("texture_"):
+                extra["enum"] = SOIL_TEXTURE
             declare(k, "static", *STATIC[k], ok, share, **extra)
     for k, (units, note) in (STATIC | CLIMATE_FIELDS).items():
         if k not in names:
