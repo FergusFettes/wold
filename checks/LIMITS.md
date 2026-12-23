@@ -15,6 +15,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | No water rises into a floodplain from the rock below | Chalk valleys fed by springs: Boxford's soil water stays 0.7 to 0.9 m nearer the ground than wold's | 2.4 |
 | Water left standing in hollows after a flood or rain has no days of its own | Wet hollows that stay under water for weeks; nothing measured to set it by | 2.9 |
 | Rivers, lakes and coast stay where they are | New bars, cut-offs, filled lakes: fresh bare ground | 3.12 |
+| Land beside a great river is judged by the flood of the small stream it drains to | Floodplain too narrow along the Thames: it holds 62 % of the mapped river silt, 71 % by the older river lines. Letting the great flood back up the streams finds 77 %, but names far too much land | 1.3 |
 | Reservoirs are left out of the natural water, and with them the lakes that stood there before the dam | Loch Ericht and Thirlmere are dry ground. Old outlines or levels would mend it, as from the Bathymetrical Survey of the Scottish lochs | later |
 | Landslips and avalanches never happen; scour is zero away from rivers | Fresh ground on slopes | none yet |
 | Bog and fen are where today's map has peat, yes or no | Peat starting, spreading, bursting or drying | 8.6 |
