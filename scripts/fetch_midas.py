@@ -57,7 +57,7 @@ def main(out: Path, dry: bool, kept: bool) -> None:
         if want:
             token = (Path.home() / ".config/ceda/token").read_text().strip()
             conf = f'header = "Authorization: Bearer {token}"\n' + "".join(f'url = "https://dap.ceda.ac.uk{path}/{x["name"]}?download=1"\noutput = "{to / x["name"]}"\n' for x in want)
-            subprocess.run(["curl", "-sS", "--fail", "-A", "wold", "--parallel", "--parallel-max", "4", "--retry", "3", "--max-time", "900", "-K", "-"], input=conf, text=True, check=False)
+            subprocess.run(["curl", "-sS", "--fail", "-A", "wold", "--parallel", "--parallel-max", "2", "--retry", "6", "--retry-delay", "5", "--max-time", "900", "-K", "-"], input=conf, text=True, check=False)
         bad = 0
         for x in want:
             f = to / x["name"]
