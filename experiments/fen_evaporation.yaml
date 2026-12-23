@@ -1,0 +1,9 @@
+# Is the fen's drying under evaporation from sun, damp, wind and warmth right? Written before the run
+why: "weald's bench: with the new form on soil the fens' summer water lies 0.04 to 0.12 m deeper and alder halves. The form asks the same of the year at the fen, 656 mm for 649, but 37 mm more from March to June and 20 less from September to November. The trees' own second engine plays no part: it gives the drought index only"
+test: "Wicken Fen's measured levels, already spent as a test and open for building (wicken.yaml), by the fen rule under open grass; only the evaporation changes. Nothing is fitted"
+measured: "wells April 2010 to March 2011: summer mean 0.48 m, winter 0.11, lowest 0.66 in August, 0.3 m of rise in September. Godwin's usual year 1928 to 1930: summer 0.33, winter 0.12, lowest 0.40"
+expected:
+  summer: "0.53 to about 0.60 in the wells' year; the usual year 0.51 to 0.58. Further from both, the wells still within 0.15"
+  winter: "0.44 to 0.36 in the wells' year; the usual year 0.54 to 0.48. Nearer, and still a fail"
+  lowest month: "August for September. Right for the first time"
+how it is read: "if summer goes wrong by more than winter comes right, the new form is not wrong of itself, as it holds at 50 stations; then something in the fen rule was leaning on the old one, the supply of 10 mm a month first"
