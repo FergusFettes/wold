@@ -9,3 +9,13 @@ expected:
   mean: "within 0.05"
   the code: "0.25, and 15 to 25 % too strong"
   Lowther Hill: "754 m with radar domes beside the mast: 10 to 20 % calmer than the rule"
+result, build stations:  # british_hills.py; 32 stations with a whole winter, 22 low ones with neighbours, 4 hills
+  verdict: "FAIL, on 4 hills. Error 0.166 and mean 11 % too calm, where 0.14 and 5 % were foretold"
+  the code: "error 0.140, 10 % too strong; better here than the hill's shape, and not the 0.25 foretold"
+  no rule: "error 0.323"
+  by hill: "gust over the neighbours', then shape and code: Sennybridge 0.91, 1.01, 1.16; High Bradfield 1.38, 1.17, 1.34; Glen Ogle 1.45, 1.15, 1.60; Lowther Hill 1.56, 1.35, 1.73"
+  Lowther Hill: "the rule is 14 % too calm there; the opposite was foretold"
+  low stations: "0.071 against each other"
+  care: "8 of the 12 build hills lack four whole winters shared with a lowland neighbour. Two of the four have one or two neighbours. Masts' heights are not known. Four hills choose no rule: the default stays, which passed on 14 German hills"
+  left out: "Coltishall and Gorleston, east of the wind map's last corner"
+  test half: "not opened"
