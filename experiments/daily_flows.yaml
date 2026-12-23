@@ -9,3 +9,9 @@ bars: "likeness of what the rivals leave over with tight share at least 0.25 in 
 expected:
   alone: "tight share with slow share -0.4 to -0.5, mostly chalk"
   over the rivals: "-0.2 to -0.35 for slow share, 0.1 to 0.25 for flashiness. Passes on slow share, fails on flashiness"
+result, build:  # daily_flows.py; 174 of 195 gauges with 60 % of days
+  alone: "slow share -0.41, flashiness +0.39"
+  over the rivals: "slow share -0.31, nine in ten of redrawn basins -0.50 to -0.08; flashiness +0.29, 0.10 to 0.45. Error on basins left out 0.155 from 0.162, and 0.554 from 0.573. PASS on both; foretold on slow share only"
+  without chalk or limestone: "130 gauges, -0.17 and +0.18, and redrawn basins reach nought. Not shown there by itself"
+  so: "where the pits find tight subsoil, rivers run off faster and keep less slow flow, beyond what lime, rain, area and slope say. The map is borne out by something no surveyor judged. It adds little, 3 to 4 % less error, and does not say how fast a layer leaks"
+  beside perched.yaml: "there such rivers swing less between seasons than wold's rule gives. Both can hold: quick by the day, even by the season"
