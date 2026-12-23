@@ -6,7 +6,8 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 |---|---|---|
 | Weather is dealt from 76 recorded years (1950 on), each used once before any comes again | Any year worse than those on record; runs of dry or cold years, except by luck | 5.2 |
 | The average climate is today's in every century | Cold and warm centuries | history |
-| Bank and floodplain flood 2 and 10 days, every year alike; above the flood line never | The hundred-year flood, and years without one | 3.7 |
+| Bank and floodplain flood 2 and 10 days, every year alike; above the flood line never | The hundred-year flood, and years without one. Next, with the recut: 2.2 days times the cube of the winter's flow over its mean | 3.7 |
+| Water left standing in hollows after a flood or rain has no days of its own | Wet hollows that stay under water for weeks; nothing measured to set it by | 2.9 |
 | Rivers, lakes and coast stay where they are | New bars, cut-offs, filled lakes: fresh bare ground | 3.12 |
 | Landslips and avalanches never happen; scour is zero away from rivers | Fresh ground on slopes | none yet |
 | Bog and fen are where today's map has peat, yes or no | Peat starting, spreading, bursting or drying | 8.6 |

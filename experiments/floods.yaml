@@ -55,3 +55,11 @@ result on test, one look, 89 gauges:  # checks/c3_7
   held: middle river 2.4 days, winter share within 0.05. Longest flood within 2 at 67 %, 75 expected
   what stands: one number, the build rivers' 2.2 days, is within 2 at 76 %. wold's 10 days is within 2 at 9 %
   left alone: not refitted, since that would be tuning to the test
+
+between years, 3791 gauge years of the build part:  # floods_years.py
+  days over their mean: a third of years have none, one in ten 2.6 times, one in fifty 4.3 times
+  rule: days of a year = 2.2 x (that winter's flow over its mean) cubed. The power is the one number fitted
+  how well: one year in fifty 4.1 times. Mean size of error 0.59 of the mean, one number 0.90. Rank 0.64
+  misses: it never says none; under 0.6 of the mean flow it gives a fifth of a day or less
+  not proven: the test gauges have not been read for this
+  goes in: with the recut, driven by wold's own winters, so wet years flood and dry ones do not

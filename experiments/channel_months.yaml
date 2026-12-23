@@ -1,0 +1,16 @@
+# Which channels carry water all year, which in winter only, and which are dry valleys. One field for each channel cell, months of water. Before any fit
+fault: channels start at about 1 km2 everywhere, and the water table is measured from them. On chalk the measured table lies 7.6 m under those channels
+rule to try:
+  mean: the table stands under the bed by k x log10(A / area drained), for each rock its own A, and one k for all
+  season: it rises and falls by the rock's own swing, highest in March, lowest in September
+  months: a channel carries water in the months the table reaches its bed
+  numbers: five sizes and one k. The swing comes from the wells of that rock
+  table elsewhere: height over the nearest channel that runs all year, in place of the nearest channel
+fitted on: build wells within 500 m of a channel, middle table under or over its bed by size of the channel
+seen already: chalk and young sands cross near 10 km2, limestone near 2, sandstone and mudstone at 1 or under, so those are not predictions
+expected:
+  - k 6 to 10 m for a tenfold drained area on chalk. One k for all rocks will fit the others worse
+  - on chalk, channels of 1 to 5 km2 dry all year, about 5 to 15 with water in winter only, over 20 all year
+  - build wells under 1 m, 1 to 3, deeper, wold right when it says under 1 m, from 18 % to 35 %
+  - the share of all wells in the right class from 66 % to about 75, still no better than always saying deep, 77 %
+second check, not the wells: mapped heads of streams or springs, if open. To look for. Mapped streams stand at their winter length, so they test the winter end only
