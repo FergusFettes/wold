@@ -1,0 +1,13 @@
+question: What changes when the habitat store follows the map's rivers and evens their beds?
+rule: >
+  Rivers of the store run as those of britain-280331b6 do (river_arrows.yaml), and the level of a river is the median ground of its pixels up to 250 m
+  up and down it. Way back: wold cut --follow terrain --beds pixel
+how: "Great Britain in three bands parted at northings 450 and 820 km, each with 100 km more on either side, which holds the whole of every river in it; one band's pixel layers on disk at a time"
+trial, the Ouse and the western Fens, 90 by 100 km: >  # store_change.py
+  4.7 % of the land changes habitat, and 9 % of the cells by over a tenth. Floodplain 34.5 to 32.7 %, valley floor 5.9 to 7.5
+expected, before the national cut:
+  - 1 to 2 % of the land changes habitat, most of it in the Fens, the Humber levels and Somerset
+  - floodplain of the whole country falls by 0.2 to 0.6 points and valley floor gains it
+  - height over the stream, 1.6's build half, 0.70 to 0.74 m from 0.76 if read from the store's rule
+  - weald's bench - dry places as they are; places on floodplains move by less than 10 % in basal area, but for squares whose river was a wrong one
+  - peak memory 6 to 8 GB, scratch under 7 GB
