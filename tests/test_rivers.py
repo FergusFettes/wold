@@ -1,5 +1,7 @@
 """Rivers on made-up ground."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -129,6 +131,11 @@ def test_levels_turn_a_river_that_flat_ground_would_not():
     west, east = 16, 1
     assert (rivers.directions(z, levels)[3, 2:38] == west).all()
     assert (rivers.directions(z, levels > 0)[3, 2:38] == east).all()
+
+
+def test_a_network_is_named_by_what_it_holds(net):
+    n = net[2]
+    assert n.name() == replace(n).name() != replace(n, z=n.z + 1).name()
 
 
 def test_a_firth_leads_to_the_sea():

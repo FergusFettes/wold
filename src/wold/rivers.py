@@ -3,12 +3,13 @@
 Yearly flow is `habitat.runoff` summed down the river. The engine shares it over the months. Depth and speed follow from
 any flow handed in, so a flood, a dry week or another century works the same way. The climate is HadUK-Grid's mean of 1981 to 2010.
 
-    python -m wold.rivers out/rivers/britain.npz        all of Great Britain, about 9 GB of memory
+    python -m wold.rivers out/rivers                    all of Great Britain, as britain-<name by content>.npz; about 10 GB of memory
     python -m wold.rivers FILE XMIN YMIN XMAX YMAX      a box; rivers that rise outside it come out too small
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from dataclasses import dataclass, fields
@@ -243,6 +244,13 @@ class Network:
     def _mean(self, flow):
         return self.mean[:, None] if flow is None or np.ndim(flow) == 2 else self.mean
 
+    def name(self) -> str:
+        """Eight letters that change when any line, bed or flow does."""
+        h = hashlib.sha256()
+        for f in fields(self):
+            h.update(np.ascontiguousarray(getattr(self, f.name)).tobytes())
+        return h.hexdigest()[:8]
+
     def save(self, path):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -399,8 +407,16 @@ def main():
 
     box = tuple(int(v) for v in sys.argv[2:]) or BRITAIN
     out = Path(sys.argv[1])
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy")).save(out)
+    if out.suffix == ".npz":
+        if out.exists():
+            sys.exit(f"{out} exists, and others may be reading it. Give another name")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        return cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy")).save(out)
+    n = cut(Raw.default(download=False), box)
+    out /= f"{'britain' if box == BRITAIN else 'box'}-{n.name()}.npz"
+    if not out.exists():
+        n.save(out)
+    print(out.name)
 
 
 if __name__ == "__main__":

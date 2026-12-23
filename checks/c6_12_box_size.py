@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from gates_data import BOX, by_luck, same_stretch, shared, top20  # noqa: E402
 
 CHECK = dict(
-    id="6.12", mark="15 of the top 20 gates of a 40 km box, on the same stretch, when the box is 80 km", data=["out/rivers/britain.npz"],
+    id="6.12", mark="15 of the top 20 gates of a 40 km box, on the same stretch, when the box is 80 km", data=["checks/data/network.txt"],
     licence="Open Government Licence v3 (OS Terrain 50, Open Rivers, VectorMap; HadUK-Grid)", kind="open",
     expected="FAIL without a margin: 8 to 14 of 20. With 10 km of margin 15 or more. By stretch, with steepness and 32 directions: 9 to 14 without, 15 to 18 with 10 km", levels=["full"], minutes=30,
 )

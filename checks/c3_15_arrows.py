@@ -12,7 +12,7 @@ from wold.sources import Raw
 from wold.sources.ground import RIVERS, RIVERS_URL
 
 CHECK = dict(
-    id="3.15", mark="under 0.5 % of length against the arrow where the mean flow is over 10 m3/s, and under 0.5 % of all", data=["os_open_rivers", "out/rivers/britain.npz"],
+    id="3.15", mark="under 0.5 % of length against the arrow where the mean flow is over 10 m3/s, and under 0.5 % of all", data=["os_open_rivers", "checks/data/network.txt"],
     licence="Open Government Licence v3 (Ordnance Survey Open Rivers, Terrain 50)", kind="open", levels=["full"], minutes=1,
     expected="passes once rivers are routed by the arrows: under 0.3 % in every class",
 )

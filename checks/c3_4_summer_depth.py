@@ -14,7 +14,7 @@ from rivers_data import SURVEY_LICENCE, by_area, factor, in_month, network, surv
 from wold import rivers  # noqa: E402
 
 CHECK = dict(
-    id="3.4", mark="50 % within a factor of 1.5, and better than one line in drained area", data=["checks/data/river_survey*.csv", "out/rivers/britain.npz"],
+    id="3.4", mark="50 % within a factor of 1.5, and better than one line in drained area", data=["checks/data/river_survey*.csv", "checks/data/network.txt"],
     licence=SURVEY_LICENCE,
     kind="split", parts=["build", "test", "sealed"], expected="FAIL: 35 to 50 %. A pixel's depth is a stretch's, a riffle's is shallower and a pool's deeper. With riffles and runs apart: FAIL, 37 to 43 %", levels=["full"], minutes=1,
 )

@@ -9,7 +9,8 @@ from scipy.spatial import cKDTree
 
 from wold.rivers import Network
 
-NETWORK = Path(__file__).parents[1] / "out/rivers/britain.npz"  # python -m wold.rivers out/rivers/britain.npz
+# checks/data/network.txt names the national network in use, by its content: python -m wold.rivers out/rivers makes one and prints its name.
+NETWORK = Path(__file__).parents[1] / "out/rivers" / (Path(__file__).parent / "data/network.txt").read_text().strip()
 LICENCE = "Data from the UK National River Flow Archive, under its own terms: not to be passed on; Open Government Licence v3 (land, rivers, weather)"
 # The survey's page says its dimensions "are intended to provide context for these habitat surveys. They should not be used for other purposes."
 SURVEY_LICENCE = "Open Government Licence v3 (River Habitat Survey, © Environment Agency copyright and/or database right 2025; land, rivers, weather)"
@@ -29,7 +30,7 @@ def _rows(data, name: str, part: str, value: str) -> list[dict]:
 @lru_cache(maxsize=1)
 def network() -> Network:
     if not NETWORK.exists():
-        raise FileNotFoundError(f"{NETWORK}: run python -m wold.rivers {NETWORK}")
+        raise FileNotFoundError(f"{NETWORK}: run python -m wold.rivers {NETWORK.parent}")
     return Network.load(NETWORK)
 
 

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from ground_data import KINDS, beside, river  # noqa: E402
 
 CHECK = dict(
-    id="1.6", mark="the middle river pixel within 0.5 m, what lidar at the same 50 m gives by the same rule", data=["checks/data/ground_*.npz", "os_terrain50", "out/rivers/britain.npz"],
+    id="1.6", mark="the middle river pixel within 0.5 m, what lidar at the same 50 m gives by the same rule", data=["checks/data/ground_*.npz", "os_terrain50", "checks/data/network.txt"],
     licence="Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50, Open Rivers; HadUK-Grid)", kind="split", parts=["build", "test", "sealed"],
     levels=["full"], minutes=1, expected="FAIL on test: 0.65 to 0.9 m; with the terrain evened along the river 0.55 to 0.75. Written after build, before any test lidar was fetched",
 )

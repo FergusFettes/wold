@@ -1,16 +1,16 @@
 """What the ground checks share: wold's terrain and rivers over the lidar squares of experiments/split_ground.py."""
 
-from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+
+from rivers_data import NETWORK
 
 from wold.grid import Grid
 from wold.habitat import bank_top, channel_width, slope_deg
 from wold.rivers import YEAR_S, Network
 from wold.sources.terrain import os_terrain50
 
-LINES = Path(__file__).resolve().parents[1] / "out/rivers/britain.npz"
 RIVER_KM2, BESIDE_M = 20.0, 250.0
 KINDS = ("low", "chalk river", "river", "hill", "other")
 EVEN = 5  # pixels up and down the river
@@ -53,7 +53,7 @@ def evened(net: Network, at: np.ndarray) -> np.ndarray:
 def river(data) -> list[dict]:
     """For each square with a channel that drains RIVER_KM2: ground and water by wold and by lidar. The lidar's water is the lowest point in the
     channel pixel and the eight round it, as our line may lie a pixel off; that reads 0.1 to 0.2 m low where a river falls."""
-    d, net, out = lidar(data), Network.load(LINES), []
+    d, net, out = lidar(data), Network.load(NETWORK), []
     row, col = np.divmod(net.cell, net.shape[1])
     for i, (x, y) in enumerate(zip(d["x"].astype(int), d["y"].astype(int), strict=True)):
         r0, c0 = (1_230_000 - y - 1000) // 50, x // 50

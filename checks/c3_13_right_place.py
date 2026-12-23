@@ -21,7 +21,7 @@ from wold.sources.ground import (  # noqa: E402
 
 NEAR_M, KM2, PER_KM2 = 100.0, 10.0, 1.5
 CHECK = dict(
-    id="3.13", mark="95 % of length within 100 m, both ways, above 10 km2 drained", data=["out/rivers/britain.npz"],
+    id="3.13", mark="95 % of length within 100 m, both ways, above 10 km2 drained", data=["checks/data/network.txt"],
     licence="Open Government Licence v3 (OS Open Rivers, OS Terrain 50)", kind="open",
     expected="PASS: 97 to 99 % both ways; 95 to 98 % of mapped rivers run into the right next one. After the first look, 74 % one way because rivers ran on over the sea, and cutting them there: 95 to 97 %", levels=["full"], minutes=1,
 )
