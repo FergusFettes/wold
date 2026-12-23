@@ -51,18 +51,19 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
-| 1.1 | Heights, without weirs, banks, quarries and trees | G P A C | lidar in England | *within 1 m on flat land* | UNTESTED | next |
-| 1.2 | Slope and roughness at 50 m, and how much is lost at 250 m and 1 km | P A C | lidar | *report the loss* | UNTESTED | next |
+| 1.1 | Heights, without weirs, banks, quarries and trees | G P A C | England's open lidar at 2 m, 250 squares of 1 km | *9 low pixels in 10 within 1 m* | PASS: 0.94 on the test half, 0.91 on build | now |
+| 1.2 | Slope and roughness at 50 m, and how much is lost at 250 m and 1 km | P A C | the same lidar | *mean slope at 50 m within a tenth on every kind of ground; report the loss* | FAIL: low ground 1.17 times too steep on test, 1.21 on build | now |
 | 1.3 | Habitat areas: bank, floodplain, slopes | P A | river sediments on the geology map; flood zones only as a comparison, being modelled | *area within a quarter* | UNTESTED; the floodplain rule gives the Trent a 15 m flood | next |
 | 1.4 | Rock and loose cover under the soil | G P C | borehole logs (?) | *right class 4 in 5* | UNTESTED | later |
 | 1.5 | Landslips, scree and gullies | G A C | mapped landslides (?) | *better than slope alone* | NONE | later |
+| 1.6 | Level of the river beside the ground | P A C | the same lidar | *middle river pixel within 0.5 m, what lidar at 50 m gives* | FAIL: 0.73 m on test, 0.76 on build; without our bank rule 1.26. Evening the terrain along the river gives 0.63 on build | now |
 
 ## Card 2. Still water and wet ground
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
 | 2.1 | Open bog water level | G P | six British bogs, all now used | mean within 0.10 m, yearly low within 0.15 m | PASS, no test left: a new rule needs new bogs | now |
-| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | FAIL: finds 32 %, 83 % right. With the hill-peat rule (off) 60 and 68 %. Best those layers gave on build: 66 and 66. landsim's run: 59 and 46. Yardstick: the same amount of the wettest land, 65 and 50. The maps differ: Wales draws deep peat only, England any peaty soil | next |
+| 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | FAIL: finds 32 %, 83 % right. With the hill-peat rule (off) 60 and 68 %. Best those layers gave on build: 66 and 66. landsim's run: 59 and 46. Yardstick: the same amount of the wettest land, 65 and 50. The maps differ: Wales draws deep peat only, England any peaty soil. Fen off peat, against England's Priority Habitats, build half: FAIL, 26 % kept wet in summer with the held floodplain, the lowest ground of the same area 36 (experiments/wet_ground.yaml) | next |
 | 2.3 | Fen water level, and where its water comes from | P | Wicken, Chippenham | *summer and winter level within 0.15 m* | FAIL in winter. Wicken, foretold, then read once: April 2010 to March 2011 summer 0.53 m against 0.48, winter 0.44 against 0.11. The soil must fill before any rain passes to the water, so the autumn rise is late; rain running past by cracks and roots is the candidate, and needs a measured share (experiments/fen_autumn.yaml). Without the rule grass drinks it down to 1.9 m. Wicken is spent (experiments/wicken.yaml) | next |
 | 2.4 | Water table elsewhere: how deep in summer, and how far it swings in a year | P C | Environment Agency boreholes, 330 test wells, likely pumped ones left out | summer table under 1 m, 1 to 3 m or deeper: right more often than always saying the commonest; middle yearly swing of each rock within a factor of 1.5 | FAIL: 73 % right against 75 % for always saying deep, and swings a quarter to three quarters of those measured. A table by rock, an option, puts the swing within the mark on four rocks of five but the class falls to 68 %. Wet ground is mostly missed, 7 of 23 wells, and wells are dug where water is deep, so it needs other data. Old mark, swing within 1.5 at 2 wells in 3: 13 %, 30 % by rock, where neighbouring wells agree at 37 %. Test looked at four times, the last only to mend the check, which had measured from another network's streams | now |
 | 2.5 | Peat depth, from maps | G P C | England's field survey of depth, 26 test squares of 10 km | *proposed: middle error under a factor of 2, and under that of one depth for all.* The old mark, 0.5 m, asks nothing, as most probed peat is thin | PASS, by a little: a factor of 1.65 (one depth 1.79; two probes near each other 1.73). Low ground, where peat is deep, 2.5 | done |
@@ -214,7 +215,7 @@ What could still judge a new rule fairly. "Shut" data is not opened before a rul
 | # | Still unread | Used up |
 |---|---|---|
 | 2.1 | none | six British bogs |
-| 2.2 | none open to us: Priority Habitats of Natural England waits for permission | peat map, test squares |
+| 2.2 | Priority Habitats of Natural England: test half not fetched, sealed never | peat map, test squares |
 | 2.3 | floodplain meadows only: Hunworth, Yarnton Mead | Wicken, Chippenham |
 | 2.4 | sealed wells, for a release | test wells |
 | 2.5 | sealed squares, for a release | test squares, once |

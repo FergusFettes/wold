@@ -307,7 +307,7 @@ def test_a_river_that_rises_wets_its_bank():
 
 
 def test_grass_between_crowns_uses_the_water_bare_ground_leaves():
-    cases = [("simple", "off", c) for c in ("off", "on", "grass")]
+    cases = [("simple", "off", c) for c in ("off", "bare", "on")]
     _, out = run(cases, weather([0] * 3), 40, cover=np.full(3, 0.4))
     closed, bare, grass = out["index"][5:, :, 0, 2].mean(0)
     assert closed < grass < bare
@@ -345,7 +345,7 @@ def test_the_simple_store_is_forclims():
     np.testing.assert_allclose(out["index"][0][ok], theirs[ok], rtol=1e-12)
 
 
-@pytest.mark.parametrize("cover", ["off", "grass", "on"])
+@pytest.mark.parametrize("cover", ["off", "on", "bare"])
 def test_each_layer_balances(cover):
     """Rain = caught by leaves + drawn from the top + passed down + change in the top layer; and so for the layer below."""
     e, w = Engine(PLACES, ["detailed"], ["off"], [cover]), weather([0])

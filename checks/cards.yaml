@@ -12,11 +12,12 @@
 1:
   title: Ground
   checks:
-    "1.1": {title: "Heights, without weirs, banks, quarries and trees", for: GPAC, when: next}
-    "1.2": {title: "Slope and roughness at 50 m, and how much is lost at 250 m and 1 km", for: PAC, when: next}
+    "1.1": {title: "Heights, without weirs, banks, quarries and trees", for: GPAC, when: now}
+    "1.2": {title: "Slope and roughness at 50 m, and how much is lost at 250 m and 1 km", for: PAC, when: now}
     "1.3": {title: "Habitat areas: bank, floodplain, slopes", for: PA, when: next}
     "1.4": {title: "Rock and loose cover under the soil", for: GPC, when: later}
     "1.5": {title: "Landslips, scree and gullies", for: GAC, when: later}
+    "1.6": {title: "Level of the river beside the ground", for: PAC, when: now}
 2:
   title: Still water and wet ground
   checks:

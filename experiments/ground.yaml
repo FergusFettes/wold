@@ -1,0 +1,41 @@
+# Card 1, the ground: heights, slope and habitat areas against England's lidar. Written before any new lidar is read
+truth: "Environment Agency lidar composite, bare ground, 2 m (Open Government Licence v3). Squares and split: split_ground.py"
+seen before: "20 squares of 10 km, at 10 m, in earlier work on the Lakes, the Humber, the Kennet and the fen edge. All go to the build half"
+asked:
+  ground: "wold's 50 m pixel against the mean of the lidar in it, by kind of ground"
+  river level: "the terrain wold gives a channel pixel against the water's height in the lidar there"
+  height over the river: "ground less river level, for pixels within 250 m of a channel that drains 20 km2 or more. What the engine's floodplain water stands on"
+  slope: "at 50 m on both maps; then the lidar's slope at 10 m, which feet and roots feel, against the 50 m one"
+marks: "from two lidar maps of the same ground flown at different times, the composite of 2022 and today's"
+expected:
+  ground: "wold within 1 m on 85 to 95 % of low pixels, middle miss 0.3 to 0.5 m; hills middle miss 1.5 to 3 m"
+  river level: "wold 1 to 2 m too high, as a 50 m pixel is mostly bank; more on small rivers and least on wide ones"
+  height over the river: "so 1 to 2 m too small near rivers. On chalk less, as chalk banks are low"
+  slope at 50 m: "right within a fifth on hills; on flat ground too smooth"
+  slope at 10 m: "one and a half times the 50 m slope on hills, twice or more on low ground"
+  which source: "the 50 m pixel more than the survey behind it: lidar averaged to 50 m makes the same fault at the river"
+marks: 
+  two honest maps: "not to be had. The composite of 2022 and today's are the same survey to the last digit on all 125 build squares. The Agency holds every survey to 0.15 m (its dataset pages), so two surveys differ by about 0.2 m"
+  ground: "nine low pixels in ten within 1 m, as the card had it"
+  river level: "0.5 m in the middle: what lidar averaged to the same 50 m gives by the same rule, 0.47"
+  slope: "within a tenth on every kind of ground. Chosen, no source"
+result, build:  # 125 squares, 25 of each kind; ground.py, then checks 1.1, 1.2, 1.6
+  squares: "outside England the service answers 0, not nothing, so 22 squares in Wales and Scotland came in as flat sea. Dropped, and the next in the fixed order taken"
+  ground: "middle miss 0.26 to 0.42 m, hills the most; within 1 m on 91 % of low pixels, 81 % on hills. Better on hills than foretold"
+  river level: "0.76 m out in the middle: chalk 0.54, other rivers 1.06, low ground 1.35. As foretold it leans high, but by 0.3 m, not 1 to 2, as the bank rule takes most of it off"
+  causes: "the 50 m pixel stands 0.95 m over the water on chalk, 1.2 to 1.5 elsewhere; wold takes off 0.9 to 1.0. The survey is right on chalk to 0.4 m, 0.7 to 0.9 on other rivers, and lies 0.6 m low on the largest"
+  which source: "both. Lidar at 50 m would still miss by 0.47; the rest is the survey"
+  banks too high on chalk: "not seen here. wold's height over the river on chalk is 4.03 m, lidar's 4.13"
+  height over the river: "0.78 m out in the middle within 250 m of a river"
+  slope at 50 m: "right within 4 % but on low ground, where wold is 1.2 times too steep: noise of the survey, not too smooth as foretold"
+  slope at 10 m: "1.06 times the 50 m slope on hills, 1.1 to 1.3 elsewhere, 1.7 on low ground. Less than foretold"
+  reading the water: "as the lowest point of nine pixels it leans 0.1 to 0.2 m low where a river falls"
+a mend, on build: "take the terrain at a river pixel as the median of five pixels up and five down the river. Level 0.63 m out from 0.76; hills 0.43 from 0.81, rivers 0.87 from 1.06, chalk 0.44 from 0.54, low ground no better. Eleven pixels did better than five; no longer stretch was tried. The network's own water, which never rises, did worse, 0.86"
+expected, test:  # before any test lidar is fetched
+  1.1: "0.87 to 0.95 on low ground, PASS; hills 0.75 to 0.87"
+  1.2: "low ground 1.1 to 1.3 times too steep, FAIL; the rest within 0.06"
+  1.6: "0.65 to 0.9 m, FAIL; evened 0.55 to 0.75, and better than now"
+result, test:  # wold cards 1.1 1.2 1.6, read once, 125 squares of 1 km, 23 December 2026
+  1.1: "0.937 of low pixels within 1 m, PASS. Forecast 0.87 to 0.95"
+  1.2: "1.17 times too steep on low ground, FAIL. Forecast 1.1 to 1.3, FAIL"
+  1.6: "0.733 m, simplest rule 1.26, FAIL. Forecast 0.65 to 0.9, FAIL"

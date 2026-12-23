@@ -29,7 +29,7 @@ from weald.ground.synthetic import MONTH_DAYS
 from weald.processes import water as weald_water
 from weald.taxa.library import load
 
-from wold.engine import Engine, Record, Weather, draw, storm, swing
+from wold.engine import DRY_GROUND, Engine, Record, Weather, draw, storm, swing
 from wold.engine.flood import flood_years as over_years
 from wold.engine.site import PEAT_RULES, TEXTURE_RULES, nitrogen, read
 from wold.habitat import GAUGED_FLOOD_DAYS
@@ -170,12 +170,12 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
-          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool = False, held_floodplain: bool = False, rain_swing: bool = False, sea_floor: bool = False):
+          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points, texture_rule=texture_rule, peat_rule=peat_rule)
-    if gauged_floods:
+    if flood_days is None if gauged_floods is None else gauged_floods:
         flood_years = True
         fields["classes"] = [c | {"flood_days": GAUGED_FLOOD_DAYS} if c["name"] == "floodplain" else c for c in fields["classes"]]
     if flood_days is not None:
@@ -215,7 +215,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
 def floods(places, weather) -> np.ndarray:
     """Each recorded year's flood days over their mean, (years, places): from what the engine's ground sends the river in October to
     March, under grass, the recorded years run in order."""
-    e, r = Engine(replace(places, near=None), ["detailed"], ["simple"], ["off"], cover="grass"), weather.record
+    e, r = Engine(replace(places, near=None), ["detailed"], ["simple"], ["off"], cover="grass", bog=False, **DRY_GROUND), weather.record
     plain = Weather(weather.tas, weather.pr, weather.pet, r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])
     out = np.zeros((len(r.years), len(places.names)))
     for y in range(-1, len(r.years)):  # the first year twice, to settle
@@ -339,13 +339,13 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--years", type=int)
     ap.add_argument("--taxa", default="british15+riparian")
-    ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month; negative for no fen: its peat drains to the stream")
+    ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month, 10 unless given; negative for no fen: its peat drains to the stream")
     ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
     ap.add_argument("--rain-swing", action="store_true", help="rain swings from year to year as gauges do, by a stretch of its departures")
-    ap.add_argument("--held-floodplain", action="store_true", help="floodplain soil keeps its water, which leaves only sideways to the river")
-    ap.add_argument("--sea-floor", action="store_true", help="where the tide reaches, the water table falls no lower than the sea")
+    ap.add_argument("--held-floodplain", action=argparse.BooleanOptionalAction, default=True, help="floodplain soil keeps its water, which leaves only sideways to the river")
+    ap.add_argument("--sea-floor", action=argparse.BooleanOptionalAction, default=True, help="where the tide reaches, the water table falls no lower than the sea")
     ap.add_argument("--block", type=int, help="recorded years dealt together, in place of the plan's; 1 deals each year alone")
-    ap.add_argument("--gauged-floods", action="store_true", help="the floodplain floods 2.2 days in the mean year, as gauges show, more after wet winters; the bank keeps its days")
+    ap.add_argument("--gauged-floods", action=argparse.BooleanOptionalAction, help="the floodplain floods 2.2 days in the mean year, as gauges show, more after wet winters; the bank keeps its days. The default, unless --flood-days is given")
     ap.add_argument("--flood-years", action="store_true", help="flood days follow each winter's flow, in place of the same every year")
     ap.add_argument("--wind", choices=("hill", "altitude"), default="hill", help="altitude is the building code's rule, the default before 2026-12-23")
     ap.add_argument("--texture", choices=TEXTURE_RULES, default="named", help="named takes topsoil from the soil parent material map; lookup, from rock and cover, was the rule before 2026-12-23")
@@ -362,6 +362,7 @@ def main():
     ap.add_argument("--nitrogen", choices=("low", "middle", "high"), help="give weald nitrogen by kind of ground; needs a weald that has the rule")
     ap.add_argument("--gdd-scale", help="weald's rule for warmth, in place of its default")
     a = ap.parse_args()
+    a.gauged_floods = a.flood_days is None if a.gauged_floods is None else a.gauged_floods
     storms = "storm" in a.disturbance
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
     if "extends" in spec:

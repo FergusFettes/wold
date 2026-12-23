@@ -1,4 +1,4 @@
-hold: The Priority Habitats Inventory is closed to wold until Fergus opens it, since landsim scores itself on it. Do not fetch, read or score. The split's file says which squares were fetched before it closed, and the five whose size was seen.
+opened: 23 December 2026, by Fergus, for local use. It had been shut as landsim scores itself on it. The forecast and the score below were written before. Build squares first; the test half is fetched only when a rule is ready
 question: Does wold put shallow water where England's surviving fen, reedbed and wet pasture are mapped?
 why: wells are dug where water is deep and useful, so they say little of wet ground (check 2.4 found 7 of 23 wet wells)
 data: >
@@ -22,3 +22,24 @@ prediction:
   - FAIL. wold catches under a third of fen off peat, because springs and seepage at the foot of slopes are not in it
   - on peat it catches more than half
   - the simplest rule catches more, and calls three times as much land wet
+result, build:  # wet_ground.py on 670 squares of 10 km, wold 48d1950 and after. Bogs were given their mean distance to a channel, which the engine asks for
+  land wold keeps wet: "3.0 % of the land. The lowest ground of the same area lies within 0.94 m of the stream"
+  fen on peat: "83 % caught, lowest ground 39 %. 2,055 ha"
+  fen off peat: "10 % caught, lowest ground 16 %. 14,286 ha. FAIL, as foretold: under a third"
+  rush pasture off peat: "8 %, lowest ground 16 %"
+  grazing marsh off peat: "3 %, lowest ground 24 %; 97 % of it lies on bank, floodplain or valley floor"
+  against the forecast: "all three right in kind. All low ground catches 65 % of fen off peat"
+rules built and off, build:  # wet_rules.py. Fen off peat caught, then by the lowest ground of the same area
+  today: "3.0 % of land wet; 10 and 16 %"
+  held floodplain: "7.3 %; 26 and 36 %. Reedbed 34 and 60, lowland fen 31 and 40"
+  hill peat: "4.7 %; 24 and 24 %. Upland flush 45 and 18"
+  held floodplain and hill peat: "8.9 %; 40 and 40 %"
+  with the fen rule and the sea floor too: "9.9 %; 40 and 44 %. Neither adds fen off peat: one acts on peat, the other reaches no higher than the sea"
+  so: "hill peat finds upland flushes the shape of the ground does not. The held floodplain gains only by calling more land wet, and picks it worse than height over the stream does"
+  still missed: "60 % of fen off peat. It lies in pieces of about 3 ha to a square, half of it lowland fen in the middle at 43 m and off the floodplain: springs and seepage, which wold does not have"
+state: "no rule meets the mark. The test half is not fetched"
+held water by height over the stream, build:  # a look, from the runs of wet_rules.py, no change to the engine
+  idea: "low hollows wet, levees dry: the floor holds water only where the floodplain stands less than its soil's depth, 1.5 m, over the stream. No new number"
+  result: "land wet 4.2 %; fen off peat 16 %, the lowest ground 22 %. Limits from 0.75 to 3 m all do worse than the lowest ground. On grazing marsh it draws level at 2 m, 38 and 39 %"
+  so: "where water is held is not the fault. The middle reedbed gets 18 mm less rain than it could evaporate, so held rain is drunk by summer. Low ground must be given water from uphill or from the river"
+  height within a square: "one mean for all its floodplain. The middle floodplain stands 1.7 m over the stream, a tenth of it under 0.9. Hollows inside a square are not seen"

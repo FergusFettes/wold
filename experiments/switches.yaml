@@ -9,7 +9,7 @@ factors:  # name: [lower level, upper level]
   weather: [off, simple]
   soil: [simple, fine, detailed]  # fine: the simple store without ForClim's monthly step
   table: [off, limited]  # also limited_half and limited_double, the stream's reach, and river, a stream that lends without limit
-  canopy: [off, on]
+  canopy: [off, on]     # on: grass between crowns; bare, bare ground, was `on` before 2026-12-23
 years: 800
 patches: 4            # stands of 30 m x 30 m of each habitat, per seed
 min_area: 0.01        # habitats under this share of a place's land carry no trees
