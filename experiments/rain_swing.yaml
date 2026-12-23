@@ -20,3 +20,11 @@ stretch, before it is tried:
   expected: "about 1.25 and 1.2. Test spread within 0.08 of 1 in both halves. The mean of the five driest summer halves comes within 0.03 of the gauge's; it is now about 0.07 too wet"
   worse: "whole districts then swing 0.15 too much, since every square moves with its neighbours"
   care: "a gauge that was moved or misread swings more than its square, so the stretch may be a little large"
+result, stretch:  # rain_stretch.py, rain_swing.py
+  numbers: "1.27 for April to September, 1.23 for October to March"
+  test stations: "spread 0.80 to 1.01 in summer halves, 0.87 to 1.06 in winter halves; both within 0.08, as asked"
+  driest five summer halves, test: "0.053 too wet before, 0.032 too dry after; 0.03 was asked, so it misses by a hair. Winter 0.035 too wet, then 0.024 too dry"
+  test districts: "the source over whole districts 0.91 and 0.98; northern Scotland's summers 0.83"
+  worse: "at stations where the swing was right already it is now up to a fifth too large"
+what it does to drought, before the run:  # rain_drought.py
+  expected: "the yearly drought index, middle of squares: dry country's mean falls by 0.01, its five worst years by 0.04; wet country under 0.01 in both"

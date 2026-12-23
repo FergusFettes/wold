@@ -325,6 +325,14 @@ rules:
     cite: ''
     read: none
     how: peat is given the texture of silt loam
+  rain that swings as gauges do:
+    code: [engine.weather.swing]
+    equation: 'r = max(1 + k (r - 1), 0), then each calendar month set back to its mean; k = 1.27 April to September, 1.23 October to March'
+    status: measured
+    cite: ''
+    read: none
+    how: 'an option, off. Set on 8 old Met Office stations; on 7 others the spread is 1.01 and 1.06 of the gauge, from 0.80 and 0.87 (experiments/rain_swing.yaml)'
+    numbers: {12: months, 3: April, 9: end of September}
   held floodplain water:
     code: [engine.core.Engine._silty]
     equation: 'a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the floodplain of a 1 km square, D the soil'
@@ -526,6 +534,7 @@ tables:     # lookup tables and single constants in the modules
   engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
   engine.params.HILL_PEAT_SLOPE: {status: measured, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
   engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
+  engine.weather.RAIN_SWING: {status: measured, cite: '', what: 'stretch of rain departures by half-year, an option (experiments/rain_stretch.py)'}
   engine.weather.RUN_OF_YEARS: {status: measured, cite: '', what: 'recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2'}
   engine.weather.TAIL_SHAPES: {status: prior, cite: '', what: 'low, working and high shape of the tail, for rain and for warmth'}
   engine.weather.TAIL_SHARE: {status: prior, cite: '', what: share of years that may come back stronger}

@@ -29,7 +29,7 @@ from weald.ground.synthetic import MONTH_DAYS
 from weald.processes import water as weald_water
 from weald.taxa.library import load
 
-from wold.engine import Engine, Record, Weather, draw, storm
+from wold.engine import Engine, Record, Weather, draw, storm, swing
 from wold.engine.flood import flood_years as over_years
 from wold.engine.site import PEAT_RULES, TEXTURE_RULES, nitrogen, read
 from wold.habitat import GAUGED_FLOOD_DAYS
@@ -170,7 +170,7 @@ LIMITS = {"average": {}, "yearly": {"climate": "yearly", "seed_warmth": "average
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
-          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "lookup", peat_rule: str = "mapped", gauged_floods: bool = False, held_floodplain: bool = False):
+          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "lookup", peat_rule: str = "mapped", gauged_floods: bool = False, held_floodplain: bool = False, rain_swing: bool = False):
     everywhere = list(csv.DictReader(open(HERE / "places.csv")))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -190,6 +190,8 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
     raw = Raw.default()
     series = [terraclimate(raw, *to.transform(x, y)) for _, x, y in points]
     record = Record.of(series)
+    if rain_swing:
+        record = swing(record)
     tmax = fields["tas"] + np.stack([(s["tmax"] - s["tas"]).mean(0) for s in series])
     cases = [tuple(c) for c in spec.get("cases") or itertools.product(*spec["factors"].values())]
     runs = [dict(zip(spec["factors"], c, strict=True)) | {"seed": s, "patch": k}
@@ -339,6 +341,7 @@ def main():
     ap.add_argument("--taxa", default="british15+riparian")
     ap.add_argument("--fen-supply", type=float, help="water a fen gets, mm a month; negative for no fen: its peat drains to the stream")
     ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
+    ap.add_argument("--rain-swing", action="store_true", help="rain swings from year to year as gauges do, by a stretch of its departures")
     ap.add_argument("--held-floodplain", action="store_true", help="floodplain soil keeps its water, which leaves only sideways to the river")
     ap.add_argument("--block", type=int, help="recorded years dealt together, in place of the plan's; 1 deals each year alone")
     ap.add_argument("--gauged-floods", action="store_true", help="the floodplain floods 2.2 days in the mean year, as gauges show, more after wet winters; the bank keeps its days")
@@ -382,7 +385,7 @@ def main():
         if a.supply not in (None, supply):
             continue
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days, a.wind, a.flood_years, a.texture, a.peat, a.gauged_floods, a.held_floodplain)
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days, a.wind, a.flood_years, a.texture, a.peat, a.gauged_floods, a.held_floodplain, a.rain_swing)
         if a.nitrogen:
             n = nitrogen(ground.e.places, ground.covers, ground.rocks)[..., ("low", "middle", "high").index(a.nitrogen)]
             ground.fixed["n_avail"] = ground._columns(n[ground.j, ground.h])[..., None]
@@ -399,7 +402,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "wind": a.wind, "flood_years": a.flood_years, "texture": a.texture, "peat": a.peat, "gauged_floods": a.gauged_floods, "held_floodplain": a.held_floodplain, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "wind": a.wind, "flood_years": a.flood_years, "texture": a.texture, "peat": a.peat, "gauged_floods": a.gauged_floods, "held_floodplain": a.held_floodplain, "rain_swing": a.rain_swing, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 
