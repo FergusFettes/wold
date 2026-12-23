@@ -5,7 +5,7 @@ as run, weald's levels, tree cover 0.8, lower slope:  # experiments/texture_stor
   Glen Affric: "sandy loam by lookup, sand by name; 0.95 m, 142 mm under both; drought index 0.973 under both"
   Knepp: "clay, silt loam; 1.42 m, 212 mm under both; 0.901 and 0.906"
   Thursley: "sandy loam, clay loam; 1.39 m, 209 mm under both; 0.890 and 0.894"
-if the store followed texture, sized only:  # water between -33 and -1500 kPa after Rawls, Brakensiek and Saxton 1982, quoted from memory and not yet checked against the paper
+if the store followed texture, sized only:  # water between -33 and -1500 kPa after Rawls, Brakensiek and Saxton 1982, quoted from memory. Measured soils do not bear such a table out: water_held.yaml
   Glen Affric: "106 mm by lookup, 55 by name; five worst years 0.77 to 0.70 and 0.56"
   Knepp: "176 and 279 mm; 0.64 to 0.59, 0.65 to 0.73"
   Thursley: "156 and 169 mm; 0.63 to 0.55, 0.64 to 0.58"

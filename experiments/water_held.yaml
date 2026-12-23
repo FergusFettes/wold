@@ -14,3 +14,12 @@ expected:
   test: "class beats flat by 5 mm or more, or it stops here"
 stones: "the maps wold reads carry no stone share, so none is taken off. Stones by volume would take off their share"
 peat: "keeps its own number, bog_held"
+result, build:  # water_held.py, 71 layers of 20 profiles
+  middle miss: "flat 40 mm, class 44, own 53; mean miss 70, 77 and 85. Texture does not beat one number. FAIL, and it stops here"
+  leans: "all three read low, flat by 25 mm, class by 50. The measured middle is 160 mm"
+  by class, measured against the equations: "sand 50 and 46; sandy loam 140 and 98; loam 120 and 142; silt loam 160 and 204; clay loam 160 and 134; clay 180 and 107; silty clay 225 and 139"
+  so: "clays and sandy loams hold more here than the American equations say. Only sand stands far from 150, and that is two profiles"
+  own: "worse than class, so the layer's own sand, clay and carbon help no more"
+  care: "values are whole per cents of volume, so steps of 10 mm; layers of one class run from 70 to 390"
+test: "not read. It is kept for a better rule"
+prediction: "wrong: class was to beat flat by 10 mm"

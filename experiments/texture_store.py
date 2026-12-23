@@ -14,7 +14,7 @@ from wold.sources import Raw
 from wold.sources.records import terraclimate
 
 PLACES = [("Glen Affric", 219500, 823500), ("Knepp", 515500, 120500), ("Thursley", 490500, 141500)]
-# Water held between -33 and -1500 kPa, mm a metre: Rawls, Brakensiek and Saxton 1982
+# Water held between -33 and -1500 kPa, mm a metre: Rawls, Brakensiek and Saxton 1982, from memory: for size only
 HOLDS = {"sand": 58, "loamy_sand": 70, "sandy_loam": 112, "loam": 153, "silt_loam": 197, "clay_loam": 121, "silty_clay": 137, "clay": 124}
 
 
