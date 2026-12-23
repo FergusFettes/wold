@@ -12,3 +12,12 @@ expected:
 means:
   undisturbed ones as far out as the rest: "wold's soil or grass is at fault"
   undisturbed ones right: "leave the soil alone, and take the altered gauges out of fits"
+result, build:  # dry_east.py; 195 gauges, 30 under 800 mm
+  sorting: "landsim had kept only gauges marked N or with no code, so pumped and fed rivers were gone already. 11 of the 30 are marked, 2 in the Benchmark Network. But the marks do not count towns: 18 of the 30 basins are a tenth or more built up, one of them 90 %"
+  swing, by the marks: "undisturbed 1.12 times the gauge's, no code 1.28; 1.57 and 1.61 out. The marks do not explain it"
+  swing, towns apart: "towns 1.31 too much; country on chalk or lime 1.17, 6 gauges; other country 0.46, 6 gauges, on clay: far too little. Three faults of different sign, not one. This sorting was made after the numbers were seen"
+  yearly loss, under 800 mm: "wold's 510 mm, the gauges' 473; at the middle river wold takes 29 mm more, 28 on undisturbed ones. As foretold in size, but quarters run from -19 to +104"
+  not foretold: "the extra loss grows with rain: 70 mm at 800 to 1,500 and 176 over 1,500, where the gauges lose 384 mm and wold 564. The same on undisturbed rivers, 77 and 178. The dry east is where wold's yearly balance is best"
+  tight ground again, towns left out: "country without chalk or lime, 121 gauges: likeness of tight share with swing missed -0.40. perched.yaml's failure is not the towns' doing"
+so: "no reason to blame grass in the dry east. Leave towns out of the next fit of the wait. The large fault is the engine's yearly loss in the wet west"
+care: "a rain grid that reads low on hills would look the same, as less rain in means less loss seen. The gauges' years and the grid's 1981 to 2010 are not the same years"
