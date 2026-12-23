@@ -491,12 +491,12 @@ rules:
     how: an option. Fitted to 139 English gauges and not tested on others
   flood days of each month:
     code: [engine.flood.flood_months]
-    equation: 'd(y, m) = d(y) (flood_winter w_m in October to March, 1 - flood_winter in the rest), w_m = F_m^flood_power over its sum in that half'
+    equation: 'd(y, m) = d(y) (flood_winter w_m in October to March, 1 - flood_winter in the rest), w_m = F_m^flood_power over its sum in that half; y from October'
     status: adapted
     cite: ''
     read: none
     how: an option. Days a year and winter's share are measured at 139 English gauges; that a month counts by the same power as a year is assumed
-    numbers: {12: months, 9: 'October, counted from 0', 10: November, 11: December}
+    numbers: {12: months, 9: 'October, counted from 0', 6: 'a winter, October to March'}
   water a flood leaves in the soil:
     code: [engine.core.Engine.soak]
     equation: 'in = min(K d, what soil and the water over the floor lack)'

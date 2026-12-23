@@ -182,7 +182,10 @@ def test_flood_days_by_month_keep_the_mean_the_dry_winter_and_the_great_flood():
     d = flood_months(q)
     np.testing.assert_allclose(d.sum(-1).mean(0), 1)
     np.testing.assert_allclose(d[..., [0, 1, 2, 9, 10, 11]].sum(-1).mean(0), 0.89)
-    year = d.sum(-1)
+    winter = lambda v: v[:-1, :, 9:].sum(-1) + v[1:, :, :3].sum(-1)  # noqa: E731
+    f = winter(q) ** VALUE["flood_power"]
+    np.testing.assert_allclose(winter(d) / winter(d).mean(0), f / f.mean(0), rtol=0.02)  # a winter is October to March, not cut at New Year
+    year = winter(d) / 0.89
     assert np.quantile(year, 0.1) < 0.3 and year.max() > 4
     assert flood_months(np.zeros((2, 1, 12))).sum() == pytest.approx(2)
 

@@ -22,7 +22,7 @@ def main(store: str) -> None:
     n, h = len(rec.years), p.habitats.index("floodplain")
     for air, pet in {"warmth": g["pet"], "sun": new}.items():
         w = Weather(g["tas"], g["pr"], pet, rec, np.arange(n)[None], np.zeros(1, int), ["simple"])
-        for whose, q in {"the square's own": river(p, w), "the basin's": stream.runoff(Path(store), "fen", rec, 0)[:-1, None]}.items():
+        for whose, q in {"the square's own": river(p, w), "the stream's": stream.runoff(Path(store), "fen", rec, 0)[:-1, None]}.items():
             days = GAUGED_FLOOD_DAYS * flood_months(q)  # (years, 1, 12)
             year = days.sum((1, 2))
             print(f"{air}: flood days a year by {whose} flow {np.percentile(year, [0, 10, 33, 50, 67, 90, 100]).round(2)}, by month {days.mean((0, 1)).round(2)}")

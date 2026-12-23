@@ -66,34 +66,6 @@ def some(ok: np.ndarray, most: int = 100) -> np.ndarray:
     return land[np.unique(np.linspace(0, len(land) - 1, most).round().astype(int))]
 
 
-@nb.njit(cache=True)
-def _above(down: np.ndarray, start: int) -> np.ndarray:
-    """Marks a channel pixel and all that run into it. Every pixel stands before the one downstream of it."""
-    on = np.zeros(down.size, np.bool_)
-    on[start] = True
-    for i in range(start - 1, -1, -1):
-        on[i] = down[i] >= 0 and on[down[i]]
-    return on
-
-
-def basin(net, x: float, y: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The land that drains to the largest river in the square kilometre of a point: rows from the north, columns and km2 of its squares.
-    `net` is a `rivers.Network` of all Great Britain."""
-    if not net.complete:
-        raise ValueError("a basin needs a network that no river enters from outside")
-    west, _, _, north = net.bounds
-    row, col = np.divmod(net.cell, net.shape[1])
-    per = round(1000 / PIXEL_M)
-    here = np.flatnonzero((row // per == int((north - y) // 1000)) & (col // per == int((x - west) // 1000)))
-    if not here.size:
-        raise ValueError(f"no river in the square of {x:.0f}, {y:.0f}")
-    own = net.area_km2.astype(float)
-    np.subtract.at(own, net.down[net.down >= 0], net.area_km2[net.down >= 0].astype(float))
-    on = _above(net.down, int(here[net.mean[here].argmax()]))
-    squares, at = np.unique(row[on] // per * 100_000 + col[on] // per, return_inverse=True)
-    return squares // 100_000, squares % 100_000, np.bincount(at, own[on])
-
-
 def beside(lines: Path, raw, bounds) -> tuple[np.ndarray, np.ndarray]:
     """For the 50 m pixels of a box, north first: distance (m) to the nearest natural channel, and that channel's mean flow (m3/s).
     Where none lies within FAR_M: infinity and 0. `raw` finds OS Open Rivers, which says what was dug."""
