@@ -18,8 +18,8 @@ expected:
   - days over bankfull are few, so a gauge with 30 years is itself uncertain by about a third
 
 first look, 51 build gauges, test unread:  # floods_seen.py
-  bankfull at the gauges is not a natural river's bank: 61 % of gauges never topped it in 15 to 30 years, and the middle one is 2.2 times the usual yearly highest day. Gauges stand where the river keeps to its bed, often between raised banks
-  expected 1 to 3 days a year at the middle river, found 0
-  so the rule as planned would fit flood walls. Proposed in its place: the bank stands at the flood passed in two years of three (1.5 years), a rule of thumb for natural rivers, to be sourced before use
+  fault: bankfull at the gauges is not a natural river's bank. 61 % of gauges never topped it in 15 to 30 years, and the middle one is 2.2 times the usual yearly highest day. Gauges stand where the river keeps to its bed, often between raised banks
+  against what was expected: 1 to 3 days a year at the middle river. Found 0
+  so: the rule as planned would fit flood walls. Proposed in its place, the bank stands at the flood passed in two years of three (1.5 years), a rule of thumb for natural rivers, to be sourced before use
   on that bank: 2.5 days a year at the middle gauge, 1.5 to 6.7 for the middle eight in ten; 87 % of them in October to March; one number for all is within 2 at 73 %
-  steady rivers flood for longer, rank -0.42 with the spread of flow within a month
+  and: steady rivers flood for longer, rank -0.42 with the spread of flow within a month
