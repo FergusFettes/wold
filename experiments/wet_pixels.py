@@ -19,6 +19,25 @@ from wold.store import fetch
 SHOWN = {"soil drains to the stream": "off", "held floodplain": "held floodplain", "hill peat": "hill peat", "held, hill peat, fen, sea": "all together"}
 
 
+def land_of(z, kind, channel, peat):
+    """Ground that can be judged: not water, not missing, not a stream, not on mapped peat. `kind` is wold's habitat, 0 for water and 255 for none."""
+    return np.isfinite(z) & (kind > 0) & (kind < 255) & ~channel & ~peat
+
+
+def tally(on, rules, truth, hand) -> dict:
+    """For the land and for each true kind of wet ground on it: pixels, pixels each rule wets, and a histogram of height over the stream."""
+    return {name: np.r_[v.sum(), [(v & w).sum() for w in rules.values()], np.histogram(np.clip(hand[v], HAND[0], HAND[-1]), HAND)[0]].astype(float)
+            for name, v in ({"land": on} | {k: v & on for k, v in truth.items()}).items()}
+
+
+def lift(total: dict, kind: str, i: int, n: int) -> tuple[float, float]:
+    """Of `n` rules, how many times better rule `i` finds a kind than wet land dealt at random; and the same for the lowest ground of its area."""
+    land, v = total["land"], total[kind]
+    a = land[1 + i] / land[0]
+    low = np.interp(a, np.r_[0, np.cumsum(land[1 + n :])] / land[0], np.r_[0, np.cumsum(v[1 + n :])] / v[0])
+    return v[1 + i] / v[0] / a, low / a
+
+
 def count(corner, store: str, kinds: str, wet: dict):
     e, n = corner
     grid, z, flw, channel, t, slope, recharge, need = ground(corner, store)
@@ -29,19 +48,17 @@ def count(corner, store: str, kinds: str, wet: dict):
         x, y = (int(v) * k for v in q.split("_"))
         r0, c0 = int((grid.ymax - y - k) // RES), int((x - grid.xmin) // RES)
         on[r0 : r0 + k // RES, c0 : c0 + k // RES] = True
-    on &= np.isfinite(z) & ~channel & (bgs625k(Raw.default(download=False), grid)["superficial_class"] != PEAT)
     r0, c0 = int((1_230_000 - grid.ymax) // RES), int(grid.xmin // RES)
     kind = np.asarray(np.load(kinds, mmap_mode="r")[r0 : r0 + z.shape[0], c0 : c0 + z.shape[1]])
     r, c = np.divmod(np.arange(z.size).reshape(z.shape), z.shape[1])
     r, c = (r + r0) // (1000 // RES), (c + c0) // (1000 // RES)
-    on &= (kind > 0) & (kind < 255)
+    on &= land_of(z, kind, channel, bgs625k(Raw.default(download=False), grid)["superficial_class"] == PEAT)
     kind = np.minimum(kind, 7)
     seep = spread(flw, t * slope * RES, np.where(t >= PERMEABLE, recharge, 0), need, channel)
     rules = {name: v[r, c, kind] for name, v in wet.items()}
     rules |= {"seepage": seep} | {f"{name} + seepage": v | seep for name, v in rules.items()}
-    hand = np.clip(flw.hand(channel, np.nan_to_num(z).astype("float32")), 0, 1e6)
-    seen = {"land": on} | {q: v & on for q, v in fens(grid, squares).items()}
-    return {name: np.r_[v.sum(), [(v & w).sum() for w in rules.values()], np.histogram(hand[v], HAND)[0]].astype(float) for name, v in seen.items()}, list(rules)
+    hand = flw.hand(channel, np.nan_to_num(z).astype("float32"))
+    return tally(on, rules, fens(grid, squares), hand), list(rules)
 
 
 def main(store: str, kinds: str, lines: str) -> None:
@@ -60,12 +77,11 @@ def main(store: str, kinds: str, lines: str) -> None:
                 total[name] = total.get(name, 0) + v
     np.savez(ROOT / "out/probe/wet-pixels.npz", names=names, **total)
     total["all fen"] = total["fen"] + total["flush"] + total["reed"]
-    land, m = total["land"], 1 + len(names)
-    share = lambda v, a: np.interp(a, np.r_[0, np.cumsum(land[m:])] / land[0], np.r_[0, np.cumsum(v[m:])] / v[0]) / a  # noqa: E731
-    print(f"{'':32s}{'land wet':>9s}   share of all fen on it   lift, and of the lowest ground of the same area: " + ", ".join(k for k in total if k != "land"))
-    for i, name in enumerate(names, 1):
-        a = land[i] / land[0]
-        print(f"{name:32s}{a:9.1%}{total['all fen'][i] / total['all fen'][0]:13.0%}{'':14s}" + " | ".join(f"{v[i] / v[0] / a:.2f} {share(v, a):.2f}" for k, v in total.items() if k != "land"))
+    kinds, n, land = [k for k in total if k != "land"], len(names), total["land"]
+    print(f"{'':32s}{'land wet':>9s}   share of all fen on it   lift, and of the lowest ground of the same area: " + ", ".join(kinds))
+    for i, name in enumerate(names):
+        pairs = " | ".join("{:.2f} {:.2f}".format(*lift(total, k, i, n)) for k in kinds)
+        print(f"{name:32s}{land[1 + i] / land[0]:9.1%}{total['all fen'][1 + i] / total['all fen'][0]:13.0%}{'':14s}{pairs}")
 
 
 if __name__ == "__main__":
