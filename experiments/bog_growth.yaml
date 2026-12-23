@@ -17,3 +17,17 @@ expected:
   what stops it: "rot in the whole depth, not water. The side-flow through deep peat is too small to dry it"
   weak point: "0.05 m in the water changes growth by a third, so a small fault in the water is a large one in depth"
 marks: "middle depth within a factor of 2 of the probes on hill peat; growth under 0.05 mm a year at 11,700 years; ground of 10 years a step within 5 % of every year in turn"
+result, 42 squares of 1 km:  # bog_growth.py
+  water: "0.07 to 0.16 m down over the year, at the middle half of the places"
+  dee: "1.57 m, reached within 2,000 years. On the 5 squares with mapped hill peat 1.74 m, against 0.68 probed: over the factor of 2. FAIL"
+  clymo: "17 m and still growing 0.6 mm a year. FAIL"
+  slow clock: "in weather that is the same every year, ground moved every 10 years is within 0.3 % of every year in turn, every 50 within 1.3 %. With wet and dry months the middle place is within 3 %, but some places at the edge of a bog end 60 to 90 % off: a run of luck there decides whether a bog starts. FAIL there"
+  why: "at 0.1 m of water 250 g/m2 a year passes to the deep peat, where Clymo 1984 found 36 to 78 in five bogs. The Dee's fast slow-rot is what hides it"
+second rule, litter that rots slower the more it has rotted:  # written before it is run, after the first was seen
+  rule: "dm/dt = -k m^2 / m0 (Frolking et al. 2010, table 1). Litter piles up over the water, so what reaches it is P exp(-k d z / P): P growth, d the density of fresh peat, z depth to water. No new freedom: every number is published"
+  k: "0.22 a year, the mean of its six bog plants, each weighted by its growth"
+  d: "50 kg/m3, its least density"
+  below the water: "clymo, 0.01 % a year"
+  expected: "at 0.1 m of water 75 g/m2 a year, 0.6 mm; at 0.15 m, 28 g. Water sinks as peat deepens, so the bog slows itself: 2.5 to 4 m after 11,700 years, slowing but not stopped. Too deep for hill peat by 4 times, near the deep lowland bogs"
+  what depth cannot tell: "a hill bog that began 5,000 years ago, was cut or burnt, is thin for reasons not in this run. The rate of growth is the fairer test"
+  mark: "input to the deep peat within 36 to 78 g/m2 a year at the middle place; growth slowing to under a third of its first rate; slow clock as before"
