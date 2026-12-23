@@ -31,3 +31,13 @@ result, by pixel, build:  # seepage.py pixels. 25 million pixels of land off pea
 one more look, build:  # seepage.py pixels, second table
   question: "at the same height over the stream, is fen commoner where the rule has water coming up? If so the two belong together"
   expected: "lift under 1.3 within 0.5 m of the stream; 1.5 to 2.5 from 2 m up, where springs are"
+result, at one height over the stream, build:  # 0-0.5, 0.5-2, 2-5, 5-10, over 10 m; lift within each step
+  seepage: "all fen 3.30, 1.45, 1.55, 2.09, 2.01. Lowland fen over 10 m up 2.85; flush there 1.60"
+  without rock: "0.74, 1.12, 1.38, 2.07, 2.31. It finds more flushes, 2.4 to 2.8, and less fen on low ground"
+  against the forecast: "wrong at the foot, 3.3 where under 1.3 was foretold; right higher up"
+  where fen is: "45 % of mapped fen off peat lies over 10 m above its stream, where height over the stream is blind"
+  so: "the rule holds something that height does not. Rock is what makes it work near the stream; on the hill the shape of the ground is enough"
+next, joined with wold's own wet ground, by pixel, build:  # needs the habitat of each pixel, kept by the next cut (scripts/cut_kinds.py)
+  question: "is wold's wet ground, by the held floodplain, fen, hill peat and sea floor, better placed with seepage than without, and than the lowest ground of the same area"
+  mark: "joined, a lift over the lowest ground of the joint area and over wold's without seepage. Then it goes to weald's bench as an option"
+  expected: "wold today 1.5, joined 1.7, lowest ground of 13 % of the land 1.5. A narrow PASS"
