@@ -174,6 +174,16 @@ def test_hill_lift_is_the_same_when_basins_are_cut_in_turn(raw, tmp_path):
     assert np.nanmax(np.abs(a)) > 0.01 and np.allclose(a, b, equal_nan=True)
 
 
+def test_bands_give_the_same_as_the_whole(raw, tmp_path):
+    y = BOX.ymax - 7 * BOX.res
+    for name, bands in (("whole", ()), ("bands", (y,))):
+        cut(BOX, "open", tmp_path / name, raw, habitat_preset="mosaic", block=5, scratch=tmp_path, bands=bands)
+    a, b = (fetch(BOX.bounds, root=tmp_path / k).fields for k in ("whole", "bands"))
+    assert a.keys() == b.keys()
+    for k in a:
+        np.testing.assert_allclose(a[k], b[k], err_msg=k)
+
+
 def test_many_cells_read_as_one_by_one(store):
     from wold.engine.site import read, read_cells
 

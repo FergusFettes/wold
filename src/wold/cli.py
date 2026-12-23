@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .cut import ADAPTERS, FLOOD_RULES, REGIONS, WATER_MODES, cut
 from .grid import Grid, utm_grid
-from .habitat import HEIGHTS, PRESETS
+from .habitat import BEDS, FOLLOW, HEIGHTS, PRESETS
 from .licence import PROFILES, LicenceError
 from .sources import Raw, load_registry
 
@@ -37,6 +37,9 @@ def main(argv=None) -> None:
                    help="wider British box whose rivers flow into this one")
     c.add_argument("--block", type=int, default=256, help="cells along a block edge")
     c.add_argument("--split", metavar="DIR", help="route river basins in turn, with pixel layers in this scratch directory")
+    c.add_argument("--bands", metavar="NORTHING[,NORTHING]", help="with --split, cut the box in bands parted here, each by itself; rivers may not reach 100 km past a band")
+    c.add_argument("--follow", choices=FOLLOW, default="arrows", help="which way mapped rivers run in Great Britain: as the map says, or as the terrain lets them, as before 2026-12-23")
+    c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
     sub.add_parser("sources", help="list the source registry")
@@ -70,7 +73,8 @@ def main(argv=None) -> None:
         use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
         m = cut(grid, a.profile, a.out, Raw.default(download=not a.no_download), a.region, use, a.habitats, a.terrain,
                 Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite, a.water, a.floodplain, a.split, a.heights,
-            {k: v for k, v in {"scour": a.bank_scour, "flood_days": a.bank_flood_days, "floodplain_flood_days": a.floodplain_flood_days}.items() if v is not None})
+            {k: v for k, v in {"scour": a.bank_scour, "flood_days": a.bank_flood_days, "floodplain_flood_days": a.floodplain_flood_days}.items() if v is not None},
+                a.follow, a.beds, tuple(float(v) for v in a.bands.split(",")) if a.bands else ())
     except (LicenceError, ValueError, FileExistsError) as e:
         sys.exit(f"wold: {e}")
     size = sum(b["bytes"] for b in m["blocks"])
