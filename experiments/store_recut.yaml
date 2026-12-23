@@ -20,3 +20,9 @@ floods that back up:  # written before it is built
   rule: "a stream takes the higher of two levels: its own flood, and that of the river it leads to. No new number. Way back: wold cut --backwater no"
   expected: "Thames 0.52 or better, Britain 0.60, floodplain back to 10 % of land; of the floodplain a little less is silt"
   mark: "correlation with mapped silt over Britain, and on the Thames, no lower than the store in use"
+  result: "FAIL on the Thames, not cut for Britain: correlation 0.450, against 0.462 without it and 0.523 with the old lines. It finds more silt (77 % from 62) by calling 22.9 % of the land floodplain, and only 27 % of that is silt. Stays off"
+which rule moved the Thames, by 1 km:  # four cuts of one box: correlation, floodplain share, silt on it, of it silt
+  lines as the terrain lets them: [0.523, 0.162, 0.707, 0.348]  # the same with even beds and with pixel beds
+  lines as the arrows say: [0.462, 0.148, 0.624, 0.338]  # the same with even beds and with pixel beds
+  so: "all of the loss comes from following the arrows, none from the evened beds"
+the seam at 450 km: "a box cut whole and the banded store agree in every pixel from 425 to 525 km north"
