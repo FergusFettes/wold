@@ -25,7 +25,7 @@ def folder(tmp_path):
 
 def test_states(folder, capsys):
     root, add = folder
-    add("0.1", "return dict(value=1.0, passed=True, baseline=2.0)")
+    add("0.1", "import numpy as np; return dict(value=np.float32(1), passed=np.bool_(True), baseline=2.0)")
     add("0.2", "return dict(value=3.0, passed=True, baseline=2.0)")
     add("0.3", "data.file('none.csv')")
     add("0.4", "1 / 0")

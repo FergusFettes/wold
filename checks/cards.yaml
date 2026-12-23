@@ -54,7 +54,7 @@
     "4.3": {title: "Water it holds", for: P, when: next}
     "4.4": {title: "Moisture through the year", for: P, when: now}
     "4.5a": {title: "Rooting depth: the least of what the species does, the soil and the summer water", for: P, when: now}
-    "4.5b": {title: "Uprooting: force per weight of stem, by species and soil", for: P, when: next}
+    "4.5b": {title: "Uprooting: force per weight of stem, by species and soil", for: P, when: next, where: "weald (checks/c4_5b_felling.py)"}
     "4.6": {title: "Acidity", for: PC, when: next}
     "4.7": {title: "Nitrogen and phosphorus", for: PAC, when: later}
     "4.8": {title: "Carbon and humus", for: GPC, when: later}

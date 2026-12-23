@@ -1,0 +1,15 @@
+id,name,lat,lon,height_m,winters,part
+IE1575,Malin Head,55.372,-7.339,20.0,25,test
+IE2275,Valentia Observatory,51.938,-10.241,24.0,25,build
+IE2375,Belmullet,54.228,-10.007,9.0,25,test
+IE518,Shannon Airport,52.69,-8.918,15.0,25,build
+NL235,De Kooy Airport,52.928,4.781,1.2,25,test
+NL240,Schiphol Airport,52.318,4.79,-3.3,25,test
+NL242,Vlieland Vliehors,53.241,4.921,10.8,24,test
+NL251,Hoorn Terschelling,53.392,5.346,0.7,25,test
+NL267,Stavoren,52.898,5.384,-1.3,24,build
+NL270,Leeuwarden Airport,53.224,5.752,1.2,25,build
+NL277,Lauwersoog,53.413,6.2,2.9,25,build
+NL286,Nieuw Beerta,53.196,7.15,-0.2,25,build
+NL319,Westdorpe,51.226,3.861,1.7,25,build
+NL344,Rotterdam Airport,51.962,4.447,-4.3,25,test

@@ -1,0 +1,1005 @@
+id,name,x,y,datum,deep,aquifer,square,part,measure
+000cee27-182a-40f3-b0e9-9728b572b012,North Street,601378,158324,62.01,,,60_15,build,000cee27-182a-40f3-b0e9-9728b572b012-gw-dipped-i-mAOD-qualified
+00a3f2dc-c993-481a-8b79-18675fdee3b0,Little Ness,341515,320105,86.52,,,34_32,build,00a3f2dc-c993-481a-8b79-18675fdee3b0-gw-dipped-i-mAOD-qualified
+00ab66cb-97f4-465d-8464-78971714e050,Neylands Farm,538051,134071,90.26,,,53_13,build,00ab66cb-97f4-465d-8464-78971714e050-gw-dipped-i-mAOD-qualified
+00dfd46d-cb66-4b37-af43-0f1298782424,Woolgarston,393635,314145,98.79,,,39_31,build,00dfd46d-cb66-4b37-af43-0f1298782424-gw-dipped-i-mAOD-qualified
+01389a05-bf8c-41e6-9f4e-cc344af947f3,Wribbenhall,379555,275845,35.41,,,37_27,build,01389a05-bf8c-41e6-9f4e-cc344af947f3-gw-dipped-i-mAOD-qualified
+0191143e-dc2e-416a-ae20-3c5d3b8783ba,Kirkby in Ashfield,449015,356045,167.32,,,44_35,test,0191143e-dc2e-416a-ae20-3c5d3b8783ba-gw-dipped-i-mAOD-qualified
+01da4995-a821-43de-b233-24687cc55136,Grace Avenue North Hykeham,493495,367095,8.91,,Superficial Sands and Gravels,49_36,test,01da4995-a821-43de-b233-24687cc55136-gw-dipped-i-mAOD-qualified
+01e2532a-1f3d-45db-a9a3-f6667b446ab0,Wilgate Green,599994,156917,71.67,,,59_15,test,01e2532a-1f3d-45db-a9a3-f6667b446ab0-gw-dipped-i-mAOD-qualified
+0204d7d7-dc98-452c-b361-c6ee1fe946f7,Lodge Lane,358005,397645,42.08,,,35_39,test,0204d7d7-dc98-452c-b361-c6ee1fe946f7-gw-dipped-i-mAOD-qualified
+0239b742-9636-4092-8ecd-485dbb4bc7d3_90115405,Upavon Deep,413670,155000,91.47,49.6,Chalk,41_15,build,0239b742-9636-4092-8ecd-485dbb4bc7d3_90115405-gw-dipped-i-mAOD-qualified
+0239b742-9636-4092-8ecd-485dbb4bc7d3_90115406,Upavaon Shallow,413650,155000,91.77,19.79,Chalk,41_15,build,0239b742-9636-4092-8ecd-485dbb4bc7d3_90115406-gw-dipped-i-mAOD-qualified
+02ab2960-3d4c-4c0f-8cf8-818f8ebe3a8d,Bowring Park,342455,390305,29.31,,,34_39,test,02ab2960-3d4c-4c0f-8cf8-818f8ebe3a8d-gw-dipped-i-mAOD-qualified
+02f4a7e5-ae7f-44c7-9a68-520644ad29ad,Little Hormeadbury Farm,539940,229140,105.62,27.0,Chalk,53_22,test,02f4a7e5-ae7f-44c7-9a68-520644ad29ad-gw-dipped-i-mAOD-qualified
+02f97ee3-a843-4db3-a34d-62988f679994,White Floods Stoke,441995,151072,86.41,9.59,Chalk Group (undivided),44_15,sealed,02f97ee3-a843-4db3-a34d-62988f679994-gw-dipped-i-mAOD-qualified
+034e91a3-01c2-425d-958d-2badc27d1056,Bishops Sutton,461048,132026,80.27,13.9,Newhaven Chalk Member,46_13,build,034e91a3-01c2-425d-958d-2badc27d1056-gw-dipped-i-mAOD-qualified
+036836dd-0eb4-4b78-b716-73416a513eff,Kempsford,416505,197635,76.22,114.0,Great Oolite,41_19,sealed,036836dd-0eb4-4b78-b716-73416a513eff-gw-dipped-i-mAOD-qualified
+037dbdec-e19c-4cff-b2e9-3fe5b8d0abd2,Bletchingdon,450485,217315,93.74,91.0,Great Oolite and Inferior Oolite,45_21,test,037dbdec-e19c-4cff-b2e9-3fe5b8d0abd2-gw-dipped-i-mAOD-qualified
+039c56e3-19c5-4090-a4ea-909690d90822,Irstead gravel,637732,320410,1.59,,,63_32,build,039c56e3-19c5-4090-a4ea-909690d90822-gw-dipped-i-mAOD-qualified
+039cc482-c917-4774-adc5-1e57afd15638_TA05NEN0RD,North End Stream North,502231,458262,17.73,,RD,50_45,build,039cc482-c917-4774-adc5-1e57afd15638_TA05NEN0RD-gw-dipped-i-mAOD-qualified
+039cc482-c917-4774-adc5-1e57afd15638_TA05NES0RD,North End Stream South,502289,458234,17.66,,RD,50_45,build,039cc482-c917-4774-adc5-1e57afd15638_TA05NES0RD-gw-dipped-i-mAOD-qualified
+03af12e4-32de-4521-8094-303c5cc093ec,Wetwang,495770,459389,42.59,,CC,49_45,test,03af12e4-32de-4521-8094-303c5cc093ec-gw-dipped-i-mAOD-qualified
+03b58571-e70a-492f-8caf-9638d787b6df,Lower Beeding,523470,127695,90.31,6.0,Wealden Group (Sands and Clays),52_12,sealed,03b58571-e70a-492f-8caf-9638d787b6df-gw-dipped-i-mAOD-qualified
+03fd33ac-d0b4-4038-8613-a84af1b0b29a,Kew Gardens,432175,163426,134.62,17.0,Upper Greensand,43_16,build,03fd33ac-d0b4-4038-8613-a84af1b0b29a-gw-dipped-i-mAOD-qualified
+04380c87-809b-470a-bc10-b627d80e3a54,East Dean Down,556409,97729,77.71,101.0,Chalk Group (undivided),55_9,build,04380c87-809b-470a-bc10-b627d80e3a54-gw-dipped-i-mAOD-qualified
+04738b53-b5f6-4a86-b767-d15d149010d0,Itteringham,613040,332152,47.07,,,61_33,build,04738b53-b5f6-4a86-b767-d15d149010d0-gw-dipped-i-mAOD-qualified
+04af9f40-75db-45d3-98e1-ab959f63fe31,Pedlinge Farm,614038,135187,74.44,,,61_13,sealed,04af9f40-75db-45d3-98e1-ab959f63fe31-gw-dipped-i-mAOD-qualified
+051f8a62-7bbf-4589-bf15-89652f15bfd1,Stokehill Farm,439355,151355,161.51,107.6,Chalk Group (undivided),43_15,build,051f8a62-7bbf-4589-bf15-89652f15bfd1-gw-dipped-i-mAOD-qualified
+05c36ec4-fef7-44a9-ac50-4f77c4870e29,Elm Cottage,633677,244220,20.97,,,63_24,build,05c36ec4-fef7-44a9-ac50-4f77c4870e29-gw-dipped-i-mAOD-qualified
+05ceed28-6698-43a4-b75c-4cf9ccbe447d,St Marys School,497442,208926,110.03,21.0,Chalk,49_20,build,05ceed28-6698-43a4-b75c-4cf9ccbe447d-gw-dipped-i-mAOD-qualified
+063af116-5713-42d8-aaf8-743d57b323e6,Gomeldon Seaford,418293,136088,61.73,35.0,Chalk,41_13,test,063af116-5713-42d8-aaf8-743d57b323e6-gw-dipped-i-mAOD-qualified
+064a3158-30c0-4613-883d-99683d9c1b67,Kighill,455665,353355,130.15,,,45_35,build,064a3158-30c0-4613-883d-99683d9c1b67-gw-dipped-i-mAOD-qualified
+06cbd0a6-1a36-4798-8918-e1d5fdae1884,Fouralls,367925,332175,115.72,,,36_33,sealed,06cbd0a6-1a36-4798-8918-e1d5fdae1884-gw-dipped-i-mAOD-qualified
+06ed8e74-4dce-4c53-9e96-141be3e7b7a0_1012GW,Swynerton B,386747,337956,108.35,,,38_33,build,06ed8e74-4dce-4c53-9e96-141be3e7b7a0_1012GW-gw-dipped-i-mAOD-qualified
+073cf321-1a9a-47dd-b750-0ca8527b493e,Ashmoor Common,384987,246949,14.74,,,38_24,test,073cf321-1a9a-47dd-b750-0ca8527b493e-gw-dipped-i-mAOD-qualified
+07407add-66c0-4ce4-b9f5-8995a52eafeb,Prowdes,552228,137037,55.35,,,55_13,test,07407add-66c0-4ce4-b9f5-8995a52eafeb-gw-dipped-i-mAOD-qualified
+07be36e9-be15-4926-b56c-68171005ef7f,Calledge drove,572680,284406,2.01,,,57_28,sealed,07be36e9-be15-4926-b56c-68171005ef7f-gw-dipped-i-mAOD-qualified
+07f93722-1279-4be4-96d4-e1d82925628a_TL31_181,Amwell 1,538060,212160,30.21,15.0,Chalk,53_21,build,07f93722-1279-4be4-96d4-e1d82925628a_TL31_181-gw-dipped-i-mAOD-qualified
+0804f8f7-9034-4ad5-bc9f-7e291a103c16,Lower Rock Farm,352925,359515,45.25,,,35_35,test,0804f8f7-9034-4ad5-bc9f-7e291a103c16-gw-dipped-i-mAOD-qualified
+084c853f-748c-4567-9f1b-ce27fc46ec15,Friary Wonersh,503085,146525,101.26,47.0,Lower Greensand,50_14,test,084c853f-748c-4567-9f1b-ce27fc46ec15-gw-dipped-i-mAOD-qualified
+0867f032-b72f-460a-a1b9-b53d2062f3ff,Deeping Gate,515405,309305,5.65,46.0,Lincolnshire Limestone,51_30,build,0867f032-b72f-460a-a1b9-b53d2062f3ff-gw-dipped-i-mAOD-qualified
+087fe918-5442-4cf3-8adb-355b55334664,Minety Road,404186,192900,83.73,,Pleistocene Sands and Gravels,40_19,test,087fe918-5442-4cf3-8adb-355b55334664-gw-dipped-i-mAOD-qualified
+08aa5e1f-eca9-494d-9b59-6d649a4bdb95,Riseholme,498905,375335,33.88,17.12,Lincolnshire Limestone,49_37,build,08aa5e1f-eca9-494d-9b59-6d649a4bdb95-gw-dipped-i-mAOD-qualified
+08ac97c9-d8f4-49ed-ac5b-271d245cf662,Dares Brewery,407585,285185,110.37,,,40_28,build,08ac97c9-d8f4-49ed-ac5b-271d245cf662-gw-dipped-i-mAOD-qualified
+08dc7281-7977-497f-bd4c-db76b04dbe15,Telscombe,540772,104189,58.29,121.92,Chalk Group (undivided),54_10,test,08dc7281-7977-497f-bd4c-db76b04dbe15-gw-dipped-i-mAOD-qualified
+08fa8b0e-864b-46e5-846c-9cd8e5c90351,Cowburns,436085,291055,82.11,,,43_29,test,08fa8b0e-864b-46e5-846c-9cd8e5c90351-gw-dipped-i-mAOD-qualified
+08fe16af-e0c8-4949-be06-9749d498393e,Whitlands,330507,91412,159.75,,,33_9,build,08fe16af-e0c8-4949-be06-9749d498393e-gw-dipped-i-mAOD-qualified
+0911fbf8-855e-4f10-9ab6-b2e063b6d48b,Beech Cottage Hunton,447316,139765,68.12,8.4,Newhaven Chalk Member,44_13,test,0911fbf8-855e-4f10-9ab6-b2e063b6d48b-gw-dipped-i-mAOD-qualified
+0933baf4-df12-4b87-af8a-bab13cce785e,Brickhouse Farm,568828,123806,55.57,,,56_12,test,0933baf4-df12-4b87-af8a-bab13cce785e-gw-dipped-i-mAOD-qualified
+0951d99b-099f-4ef2-b8bd-0f4e06e22fa2,Bovingdon Green,501189,202831,156.57,58.6,Chalk,50_20,build,0951d99b-099f-4ef2-b8bd-0f4e06e22fa2-gw-dipped-i-mAOD-qualified
+097e5707-0df7-463e-9ba1-b61f17942374,Harby,486955,370505,5.76,,Superficial Sands and Gravels,48_37,build,097e5707-0df7-463e-9ba1-b61f17942374-gw-dipped-i-mAOD-qualified
+09aa7089-0e70-4a40-8716-2bf57a1aa706,Damgate Lane 1,640913,309568,1.65,,,64_30,test,09aa7089-0e70-4a40-8716-2bf57a1aa706-gw-dipped-i-mAOD-qualified
+09ce1fe7-a39d-444b-9c7e-51a841e3d1f3,Lydeards Hill,317966,134021,344.56,128.0,Old Red Sandstone,31_13,build,09ce1fe7-a39d-444b-9c7e-51a841e3d1f3-gw-dipped-i-mAOD-qualified
+09ced2a9-19d5-4045-9718-6cb62d13c4d4,Allnuts Hospital,465705,179435,121.97,70.0,Chalk,46_17,test,09ced2a9-19d5-4045-9718-6cb62d13c4d4-gw-dipped-i-mAOD-qualified
+09f4fe18-9e44-408e-b8cf-90bc3fa0da43,Stanton Hill,447965,360215,176.31,,,44_36,test,09f4fe18-9e44-408e-b8cf-90bc3fa0da43-gw-dipped-i-mAOD-qualified
+0a10bfe9-cff2-4534-9cac-ceb16c6dadc3,Northdown,559119,121857,181.39,,,55_12,test,0a10bfe9-cff2-4534-9cac-ceb16c6dadc3-gw-dipped-i-mAOD-qualified
+0a9fd349-f3b6-4d37-b192-660f46e82a21,Ashton Keynes,406390,193184,89.01,141.0,Great Oolite,40_19,test,0a9fd349-f3b6-4d37-b192-660f46e82a21-gw-dipped-i-mAOD-qualified
+0add5bd1-0ba0-4594-ad69-3ced9008e380,Oxton Hill,464905,351705,120.97,,,46_35,test,0add5bd1-0ba0-4594-ad69-3ced9008e380-gw-dipped-i-mAOD-qualified
+0b065184-ce80-4e46-a9e8-4ab5c29cd118,Heath Barn,385665,282125,57.64,,,38_28,test,0b065184-ce80-4e46-a9e8-4ab5c29cd118-gw-dipped-i-mAOD-qualified
+0b22919b-a181-4a1e-a3c0-bc8293acd01d,Owletts,566495,168737,92.38,,,56_16,build,0b22919b-a181-4a1e-a3c0-bc8293acd01d-gw-dipped-i-mAOD-qualified
+0bb25cd3-56c6-4746-bb91-f1f7a8709d30_SY19G049,Alfington 2,311125,97442,52.7,,,31_9,sealed,0bb25cd3-56c6-4746-bb91-f1f7a8709d30_SY19G049-gw-dipped-i-mAOD-qualified
+0bd46812-10d3-4309-a451-9e18467ca3d4,Normanhurst Tower,571094,115069,109.82,58.04,Wealden Group (Sands and Clays),57_11,build,0bd46812-10d3-4309-a451-9e18467ca3d4-gw-dipped-i-mAOD-qualified
+0bd73513-200d-46b2-ba96-7e6a385bd693,South Angle Farm,558312,273216,3.57,,,55_27,sealed,0bd73513-200d-46b2-ba96-7e6a385bd693-gw-dipped-i-mAOD-qualified
+0bddab87-0d13-4061-b4bd-d6226eec49ed,Broadhalfpenny Down,467650,116480,116.52,86.0,Seaford Chalk Member,46_11,build,0bddab87-0d13-4061-b4bd-d6226eec49ed-gw-dipped-i-mAOD-qualified
+0bf4804f-62ca-480b-b1f3-794448a68660,Mytton,343885,317035,57.05,,,34_31,build,0bf4804f-62ca-480b-b1f3-794448a68660-gw-dipped-i-mAOD-qualified
+0cc5628d-f4e1-4b5d-b1bb-14ac797d6314_0576GW,New Road Shallow,396305,270275,82.5,,,39_27,test,0cc5628d-f4e1-4b5d-b1bb-14ac797d6314_0576GW-gw-dipped-i-mAOD-qualified
+0cf28ac3-2e62-418f-b0ee-55b631f2c637,Marlpit Lane,448315,370935,171.77,,,44_37,test,0cf28ac3-2e62-418f-b0ee-55b631f2c637-gw-dipped-i-mAOD-qualified
+0d0e93e9-907c-4a5c-84a6-2bc5469d5ab3,Hazelwood Cottage,589670,149272,109.16,,,58_14,test,0d0e93e9-907c-4a5c-84a6-2bc5469d5ab3-gw-dipped-i-mAOD-qualified
+0d13a50b-56be-4e30-acfb-5ecb5d7004da,St James Well,512055,145405,177.6,44.0,Lower Greensand,51_14,test,0d13a50b-56be-4e30-acfb-5ecb5d7004da-gw-dipped-i-mAOD-qualified
+0d243292-f20b-4c82-b46e-953e2cef9d50_SE45GHM0SS,Green Hammerton S,446203,457372,19.23,,SS,44_45,test,0d243292-f20b-4c82-b46e-953e2cef9d50_SE45GHM0SS-gw-dipped-i-mAOD-qualified
+0d2f9041-1995-4008-a19c-44c3145d3cc9,Hartley Court Farm,470340,168850,39.59,73.0,Chalk,47_16,test,0d2f9041-1995-4008-a19c-44c3145d3cc9-gw-dipped-i-mAOD-qualified
+0d948711-1e98-4448-9953-4dfe780f91d0,Poplars Nursery,502304,230189,86.41,51.8,,50_23,test,0d948711-1e98-4448-9953-4dfe780f91d0-gw-dipped-i-mAOD-qualified
+0dc90b10-f926-4b33-9d0f-d65993156e82,Kings Wood,440604,219308,132.19,50.0,Great Oolite,44_21,sealed,0dc90b10-f926-4b33-9d0f-d65993156e82-gw-dipped-i-mAOD-qualified
+0ddec1d7-05d8-4bdd-ba23-471ae42b793a,Hill Farm Lewknor,472225,196855,151.86,30.48,Chalk,47_19,build,0ddec1d7-05d8-4bdd-ba23-471ae42b793a-gw-dipped-i-mAOD-qualified
+0e888174-47dc-43a4-ab27-7b6e6afc1aee,Hoover Building,516730,182960,21.55,137.16,Chalk,51_18,test,0e888174-47dc-43a4-ab27-7b6e6afc1aee-gw-dipped-i-mAOD-qualified
+0ea0d807-cfa7-4aa3-88c1-d20bbfdf5587,Weelsby,529085,406825,11.1,81.2,Lincolnshire Chalk,52_40,test,0ea0d807-cfa7-4aa3-88c1-d20bbfdf5587-gw-dipped-i-mAOD-qualified
+0faca2a4-9349-4f2c-b4a7-824a49ec974d,Needham Green,555775,215756,85.41,146.0,Chalk,55_21,build,0faca2a4-9349-4f2c-b4a7-824a49ec974d-gw-dipped-i-mAOD-qualified
+0fc37196-a03a-47fe-ba75-e74aef7e0616,Hucklow,417775,377625,301.75,,,41_37,build,0fc37196-a03a-47fe-ba75-e74aef7e0616-gw-dipped-i-mAOD-qualified
+0fc9018e-272f-45f2-99a0-632568b8168a_8055GW,Lichfield 7,411645,309774,83.21,,,41_30,test,0fc9018e-272f-45f2-99a0-632568b8168a_8055GW-gw-dipped-i-mAOD-qualified
+100bc36d-14a9-4128-85c7-46616da9d10d,Claredown farm,577800,244710,48.77,,,57_24,build,100bc36d-14a9-4128-85c7-46616da9d10d-gw-dipped-i-mAOD-qualified
+1029fb14-8a8f-4770-abc0-bf7d0ee6acec,Wallend,592920,171010,4.37,,,59_17,build,1029fb14-8a8f-4770-abc0-bf7d0ee6acec-gw-dipped-i-mAOD-qualified
+106782c5-cbd7-46eb-a6be-4d2bd1ef3f61,Nine Yews,403713,113630,97.63,45.0,Chalk,40_11,test,106782c5-cbd7-46eb-a6be-4d2bd1ef3f61-gw-dipped-i-mAOD-qualified
+106eba51-be7c-4e32-a450-ad6d6ab0585b,Pavilion 1,388885,278625,76.32,,,38_27,test,106eba51-be7c-4e32-a450-ad6d6ab0585b-gw-dipped-i-mAOD-qualified
+110adf16-9916-4704-baee-9decf1bbac7b,Dirtness,474955,409795,3.13,,,47_40,build,110adf16-9916-4704-baee-9decf1bbac7b-gw-dipped-i-mAOD-qualified
+111a72c1-f36c-43f0-8626-ab07a182112e,Dean Farm,397850,115180,72.72,4.7,Chalk,39_11,build,111a72c1-f36c-43f0-8626-ab07a182112e-gw-dipped-i-mAOD-qualified
+113a3766-8edd-43d1-9294-9e74ff93435a,Bowater,338055,376765,18.55,,,33_37,test,113a3766-8edd-43d1-9294-9e74ff93435a-gw-dipped-i-mAOD-qualified
+116a291f-930d-4751-bd4c-cc2fcfd398c2,Lund Wold House,494776,448078,69.99,,CC,49_44,build,116a291f-930d-4751-bd4c-cc2fcfd398c2-gw-dipped-i-mAOD-qualified
+1172d0ea-af94-4a8f-818b-924c0eb77845_SE4040472647,Studforth,440404,472647,18.71,,SS,44_47,test,1172d0ea-af94-4a8f-818b-924c0eb77845_SE4040472647-gw-dipped-i-mAOD-qualified
+1195e380-62a2-48ae-9693-4591841697b3,Spittle house,389765,377685,97.19,,,38_37,build,1195e380-62a2-48ae-9693-4591841697b3-gw-dipped-i-mAOD-qualified
+1197ac40-8c21-42e0-8b62-b5e61703433c,Littlecote Park Farm,430060,169400,163.49,91.0,Chalk,43_16,build,1197ac40-8c21-42e0-8b62-b5e61703433c-gw-dipped-i-mAOD-qualified
+11b61791-8783-4889-b640-616ff642d634,Southey Barton,308856,113414,99.57,,,30_11,sealed,11b61791-8783-4889-b640-616ff642d634-gw-dipped-i-mAOD-qualified
+11bfa266-137d-434a-aa76-f613928861f8_SE63HMB0RD,Hemingborough Drift,467339,431356,7.78,,RD,46_43,build,11bfa266-137d-434a-aa76-f613928861f8_SE63HMB0RD-gw-dipped-i-mAOD-qualified
+11c7268c-550f-4952-91ba-965460022ffd,Whiteladies,577570,344052,11.26,,,57_34,sealed,11c7268c-550f-4952-91ba-965460022ffd-gw-dipped-i-mAOD-qualified
+123d6f46-e79d-494f-9d17-9bed70ca2970,North Elkington,530285,390665,89.06,,Lincolnshire Chalk,53_39,test,123d6f46-e79d-494f-9d17-9bed70ca2970-gw-dipped-i-mAOD-qualified
+127f1d91-079f-4b7a-9999-3b6e46d404b6,Yatesbury,406590,171730,168.32,27.0,Chalk,40_17,test,127f1d91-079f-4b7a-9999-3b6e46d404b6-gw-dipped-i-mAOD-qualified
+12c43f5f-f590-4158-862c-18322aafb206,Mablethorpe,550005,383125,2.82,,Lincolnshire Chalk,55_38,build,12c43f5f-f590-4158-862c-18322aafb206-gw-dipped-i-mAOD-qualified
+12fe6c6f-9eb4-4731-90c3-94560697db30,Rats Pen Lane Carstone,539435,382445,16.15,40.0,Carstone Formation,53_38,test,12fe6c6f-9eb4-4731-90c3-94560697db30-gw-dipped-i-mAOD-qualified
+134be9b6-a321-40db-8e4b-4807ca17ad6e,Conyer Farm,596989,163608,2.24,,,59_16,test,134be9b6-a321-40db-8e4b-4807ca17ad6e-gw-dipped-i-mAOD-qualified
+13689359-7f71-4144-8b3d-867820b0a1b8,Moundsmere Manor,462555,143381,163.65,76.09,Newhaven Chalk Member,46_14,build,13689359-7f71-4144-8b3d-867820b0a1b8-gw-dipped-i-mAOD-qualified
+13c02973-8551-4e2b-a597-010d90fd8dc4,Upperton Croft,465795,193765,104.07,24.39,Chalk,46_19,build,13c02973-8551-4e2b-a597-010d90fd8dc4-gw-dipped-i-mAOD-qualified
+13e00d34-d686-41f2-a4c3-89868c305e9d,Rookdale,491269,472084,83.02,,CC,49_47,sealed,13e00d34-d686-41f2-a4c3-89868c305e9d-gw-dipped-i-mAOD-qualified
+1482a324-6f94-4243-8646-f2a81f9bd9a0,Plantation House,606321,156838,83.23,,,60_15,build,1482a324-6f94-4243-8646-f2a81f9bd9a0-gw-dipped-i-mAOD-qualified
+149446b9-58b0-44d5-afa5-c6f7b8c9c873,Woore,373135,342345,148.26,,,37_34,build,149446b9-58b0-44d5-afa5-c6f7b8c9c873-gw-dipped-i-mAOD-qualified
+1495a14c-d5d6-40fc-8af5-bde4773e781d,North Plantation,578560,259851,107.05,,,57_25,build,1495a14c-d5d6-40fc-8af5-bde4773e781d-gw-dipped-i-mAOD-qualified
+14963da2-ceac-4888-9716-55477cc59756,Twinwoods,502618,254777,76.17,,,50_25,build,14963da2-ceac-4888-9716-55477cc59756-gw-dipped-i-mAOD-qualified
+14bcc9eb-254d-4241-af65-4d10aa172349,Shell Depot,534768,241057,58.24,,,53_24,test,14bcc9eb-254d-4241-af65-4d10aa172349-gw-dipped-i-mAOD-qualified
+14dae14f-e6d5-4eda-97f1-a55c3ed2e52b,Woodside Quendon,552281,231059,68.7,,,55_23,build,14dae14f-e6d5-4eda-97f1-a55c3ed2e52b-gw-dipped-i-mAOD-qualified
+15f7e17e-e414-4547-aa73-94179b1e3b1e,Ellesmere Port,339385,375965,31.62,,,33_37,test,15f7e17e-e414-4547-aa73-94179b1e3b1e-gw-dipped-i-mAOD-qualified
+167597ca-6650-4f86-893b-8c375737c41a,Howe Chase,581230,231780,66.75,,,58_23,test,167597ca-6650-4f86-893b-8c375737c41a-gw-dipped-i-mAOD-qualified
+16a976a7-5906-4fd1-ae52-de65140dfd66_91486338,Atworth 4,385886,166396,75.99,53.5,Great Oolite,38_16,test,16a976a7-5906-4fd1-ae52-de65140dfd66_91486338-gw-dipped-i-mAOD-qualified
+17448fb0-a38c-4c61-9297-ac3afddfd0b2,New Buildings,384085,85589,32.95,34.3,Chalk,38_8,test,17448fb0-a38c-4c61-9297-ac3afddfd0b2-gw-dipped-i-mAOD-qualified
+1757c7ee-b4fe-4f6c-b5e3-ea67febd6cf1,Shatcombe Lane,354998,94857,235.08,90.0,Chalk,35_9,build,1757c7ee-b4fe-4f6c-b5e3-ea67febd6cf1-gw-dipped-i-mAOD-qualified
+176d2b27-19f6-46fb-b33f-9244146b3762,Bradmer Hill,458115,366355,99.44,,,45_36,test,176d2b27-19f6-46fb-b33f-9244146b3762-gw-dipped-i-mAOD-qualified
+17e3e2b7-d62d-4001-a9cc-f015ad94e13f,Haymans Farm,385685,376365,147.21,,,38_37,build,17e3e2b7-d62d-4001-a9cc-f015ad94e13f-gw-dipped-i-mAOD-qualified
+183f356d-c3b7-4d7d-bd77-b3bb2acfac19,Stroud 3,472255,123605,81.92,107.88,Hythe Formation (Lower Greensand),47_12,test,183f356d-c3b7-4d7d-bd77-b3bb2acfac19-gw-dipped-i-mAOD-qualified
+18a95e87-7937-4b7c-b605-d6659868d66a,Summerville Cottage,373065,229375,43.04,,,37_22,sealed,18a95e87-7937-4b7c-b605-d6659868d66a-gw-dipped-i-mAOD-qualified
+192a9f65-67dc-418d-9bbe-391a543f0966,Ringmer Gote Farm,545079,111760,19.75,3.9,Chalk Group (undivided),54_11,build,192a9f65-67dc-418d-9bbe-391a543f0966-gw-dipped-i-mAOD-qualified
+193a3097-3b30-4b9a-904c-06ef7e6d69b7,Keepers Wood,494320,122810,91.46,35.8,Hythe Formation (Lower Greensand),49_12,build,193a3097-3b30-4b9a-904c-06ef7e6d69b7-gw-dipped-i-mAOD-qualified
+19a4c6d0-5c79-4a12-acd3-59bc3dd61aa7,Whiteways Lodge,500125,110785,104.61,115.0,Chalk Group (undivided),50_11,build,19a4c6d0-5c79-4a12-acd3-59bc3dd61aa7-gw-dipped-i-mAOD-qualified
+1a11d846-5f84-4fab-8b42-09c62efdaed9,Pincheon Green,465715,417600,3.75,,SS,46_41,build,1a11d846-5f84-4fab-8b42-09c62efdaed9-gw-dipped-i-mAOD-qualified
+1a248fbb-2df3-45f4-ae1f-f352fb96816a,Kellys Café,439488,465767,24.75,,SS,43_46,build,1a248fbb-2df3-45f4-ae1f-f352fb96816a-gw-dipped-i-mAOD-qualified
+1a586881-1346-43fa-a5c4-a97d4585c0ae,Greenbank,639007,291964,13.33,,,63_29,build,1a586881-1346-43fa-a5c4-a97d4585c0ae-gw-dipped-i-mAOD-qualified
+1a5aaf13-afc5-40d7-b8c9-f30cf44ce10b,Stillingfleet,460228,440685,11.7,,SS,46_44,build,1a5aaf13-afc5-40d7-b8c9-f30cf44ce10b-gw-dipped-i-mAOD-qualified
+1a831f5f-d451-4ed2-887a-5d2e4a5aa61a,Wykeham 1,496929,483556,46.96,,CO,49_48,test,1a831f5f-d451-4ed2-887a-5d2e4a5aa61a-gw-dipped-i-mAOD-qualified
+1afbdc89-5363-4764-8891-660d13043429,Duckington Grange,348702,351874,87.6,,,34_35,build,1afbdc89-5363-4764-8891-660d13043429-gw-dipped-i-mAOD-qualified
+1b59ba50-097b-4575-b29a-16cff6c9b69e,Spelsbury,434975,221835,126.1,23.0,Inferior Oolite,43_22,test,1b59ba50-097b-4575-b29a-16cff6c9b69e-gw-dipped-i-mAOD-qualified
+1b80651b-539a-42e5-aee2-b876dde28789,Baydon Hole,429571,178713,166.9,81.0,Chalk,42_17,build,1b80651b-539a-42e5-aee2-b876dde28789-gw-dipped-i-mAOD-qualified
+1b9933dc-3a50-4f44-a7fd-8ea18edcdd97_8_899,Kirkby Wetlands 2,522135,361785,14.93,,Superficial Sands and Gravels,52_36,test,1b9933dc-3a50-4f44-a7fd-8ea18edcdd97_8_899-gw-dipped-i-mAOD-qualified
+1b9933dc-3a50-4f44-a7fd-8ea18edcdd97_8_901,Kirkby Moor Farm,522355,362345,21.67,,Superficial Sands and Gravels,52_36,test,1b9933dc-3a50-4f44-a7fd-8ea18edcdd97_8_901-gw-dipped-i-mAOD-qualified
+1bdec1e5-00b2-4552-8037-67cbe048b482,Faulkners Bottom,535165,112200,173.88,150.0,Chalk Group (undivided),53_11,sealed,1bdec1e5-00b2-4552-8037-67cbe048b482-gw-dipped-i-mAOD-qualified
+1c36c3d4-274e-4d21-b428-ae8cb386e7a9_245412009,Tangmere Road Shallow,490055,105745,13.39,5.0,Lambeth Group Sands (undivided),49_10,test,1c36c3d4-274e-4d21-b428-ae8cb386e7a9_245412009-gw-dipped-i-mAOD-qualified
+1cc3b5e7-6520-43bc-bafb-6160c941f556,Coombe House,534450,164480,97.59,,,53_16,build,1cc3b5e7-6520-43bc-bafb-6160c941f556-gw-dipped-i-mAOD-qualified
+1d15b566-a17b-4c36-9c2a-b99b9d4b7e6b,Cliff Farm,467825,346875,20.27,,,46_34,sealed,1d15b566-a17b-4c36-9c2a-b99b9d4b7e6b-gw-dipped-i-mAOD-qualified
+1dff4067-bf17-4077-90db-42c921ee8239,Brook Farm Thurrock,565488,180135,16.3,,,56_18,sealed,1dff4067-bf17-4077-90db-42c921ee8239-gw-dipped-i-mAOD-qualified
+1f46803f-638c-4e7c-957e-0e4467ebbdcd,Fawley Green,475615,186915,149.09,103.03,Chalk,47_18,test,1f46803f-638c-4e7c-957e-0e4467ebbdcd-gw-dipped-i-mAOD-qualified
+1f9b2082-1958-4859-9fe9-b86acf0f3902,Charity Farm,426375,296995,128.96,,,42_29,test,1f9b2082-1958-4859-9fe9-b86acf0f3902-gw-dipped-i-mAOD-qualified
+1fb06d7a-b5e8-40ab-b176-37d77ce1d953,Pickford Green,427701,281508,116.55,,,42_28,test,1fb06d7a-b5e8-40ab-b176-37d77ce1d953-gw-dipped-i-mAOD-qualified
+200d43b6-967a-49c2-b1d4-121c4b97dfcc,Upper Tean,400765,339725,133.81,,,40_33,build,200d43b6-967a-49c2-b1d4-121c4b97dfcc-gw-dipped-i-mAOD-qualified
+205ca18c-4dd1-4b1f-aaa9-0883bb05c992,Boxted,582677,251260,42.85,,,58_25,build,205ca18c-4dd1-4b1f-aaa9-0883bb05c992-gw-dipped-i-mAOD-qualified
+20673cda-5b8d-4798-82e4-f5a969888437,West End Cottage,403410,164286,139.81,7.6,Chalk,40_16,test,20673cda-5b8d-4798-82e4-f5a969888437-gw-dipped-i-mAOD-qualified
+20b5dc9a-3930-4641-9d1a-004775735ffc,Sharstead Farm,577589,163996,77.7,,,57_16,sealed,20b5dc9a-3930-4641-9d1a-004775735ffc-gw-dipped-i-mAOD-qualified
+20cec488-9272-448e-8d10-163988d7250d,Highcliffe Farm,408195,371355,335.0,,,40_37,build,20cec488-9272-448e-8d10-163988d7250d-gw-dipped-i-mAOD-qualified
+21fe74b6-a20c-451b-8ad7-38c15aa4f73a,Rushgreen,607102,271041,58.01,,,60_27,build,21fe74b6-a20c-451b-8ad7-38c15aa4f73a-gw-dipped-i-mAOD-qualified
+227525fb-aa1b-4ada-aadf-27f21d8554b3,Red House,579730,116545,40.02,,,57_11,build,227525fb-aa1b-4ada-aadf-27f21d8554b3-gw-dipped-i-mAOD-qualified
+2290d891-44ce-49dc-abcf-f19a83d53044,Martinstown,365161,88822,77.33,9.2,Chalk,36_8,build,2290d891-44ce-49dc-abcf-f19a83d53044-gw-dipped-i-mAOD-qualified
+22b62901-7393-4123-b457-9b48604d7b6b_3025GW,Old River Bed,349385,314965,50.73,,,34_31,build,22b62901-7393-4123-b457-9b48604d7b6b_3025GW-gw-dipped-i-mAOD-qualified
+22fbb33e-d8e3-4e04-bdcd-24561722e0b0,Brookside Blewbury,452805,185805,65.04,3.0,Chalk,45_18,build,22fbb33e-d8e3-4e04-bdcd-24561722e0b0-gw-dipped-i-mAOD-qualified
+2345b82e-79e7-4c88-acf8-847b11e8e3c9,Westwood,502009,437969,48.37,,CC,50_43,build,2345b82e-79e7-4c88-acf8-847b11e8e3c9-gw-dipped-i-mAOD-qualified
+235ba806-c525-433a-b72c-1945d924b24e,Pack Lane Kempshott,460505,150585,107.69,20.0,Chalk,46_15,test,235ba806-c525-433a-b72c-1945d924b24e-gw-dipped-i-mAOD-qualified
+236b60d9-ba4a-4fd3-9471-03792fa2a060,Manor Farm Crimplesham,565419,303647,25.14,,,56_30,build,236b60d9-ba4a-4fd3-9471-03792fa2a060-gw-dipped-i-mAOD-qualified
+2388e170-7cf7-4b00-9ca4-59f42ef87a37,Offley Hill,515161,227573,102.29,,,51_22,sealed,2388e170-7cf7-4b00-9ca4-59f42ef87a37-gw-dipped-i-mAOD-qualified
+238c6751-5d30-47a2-b3a6-dff0a9033199_SE45PB02SS,Pool Bridge Bottom,448231,456619,12.44,,SS,44_45,test,238c6751-5d30-47a2-b3a6-dff0a9033199_SE45PB02SS-gw-dipped-i-mAOD-qualified
+239b6f47-e7fc-4ba4-87a2-44c4ed6dab86,Repton Park,431325,323985,116.95,,,43_32,test,239b6f47-e7fc-4ba4-87a2-44c4ed6dab86-gw-dipped-i-mAOD-qualified
+2435702c-423e-401d-a35c-957de714efd8_0469GW,Norton 17A,390035,280985,111.28,,,39_28,build,2435702c-423e-401d-a35c-957de714efd8_0469GW-gw-dipped-i-mAOD-qualified
+2435702c-423e-401d-a35c-957de714efd8_0471GW,Norton 17C,390035,280985,111.28,,,39_28,build,2435702c-423e-401d-a35c-957de714efd8_0471GW-gw-dipped-i-mAOD-qualified
+24aba096-bd39-49b7-b04a-6ea517b307d5,Shrodells Hospital,510583,195751,72.24,103.63,Chalk,51_19,test,24aba096-bd39-49b7-b04a-6ea517b307d5-gw-dipped-i-mAOD-qualified
+24dc5ca7-c3e4-409f-a9ea-5828686fcbd5,Boundary farm,608542,266463,64.19,,,60_26,build,24dc5ca7-c3e4-409f-a9ea-5828686fcbd5-gw-dipped-i-mAOD-qualified
+25057d09-fa5d-445e-a65f-d1418a5b3883,Snailwell Road,565400,268138,23.61,,,56_26,test,25057d09-fa5d-445e-a65f-d1418a5b3883-gw-dipped-i-mAOD-qualified
+251f0124-44e3-4428-8cac-9f1c838d06dd_1755GW,Manton Lodge deep,462935,377295,58.48,,,46_37,build,251f0124-44e3-4428-8cac-9f1c838d06dd_1755GW-gw-dipped-i-mAOD-qualified
+2578a2c1-caa2-4644-9489-e3f60bc8160f,Etton Wold House,494609,442896,55.16,,CC,49_44,build,2578a2c1-caa2-4644-9489-e3f60bc8160f-gw-dipped-i-mAOD-qualified
+2584495c-79d5-45ed-9212-82cf9b260d60_6_095,Hogsthorpe,553475,373645,2.2,,Lincolnshire Chalk,55_37,test,2584495c-79d5-45ed-9212-82cf9b260d60_6_095-gw-dipped-i-mAOD-qualified
+25a0a854-6cc6-4fda-9096-7b12d1ed5aa2,Nympsfield,380402,200181,216.93,,,38_20,test,25a0a854-6cc6-4fda-9096-7b12d1ed5aa2-gw-dipped-i-mAOD-qualified
+262fe6bc-6bde-4fc3-a56e-99847260e328,Serlby Park,463335,389875,11.15,,,46_38,test,262fe6bc-6bde-4fc3-a56e-99847260e328-gw-dipped-i-mAOD-qualified
+264468cd-dbc6-421e-8b20-2a10e6a7fbd1,Dryham North Cave,487499,432648,6.8,,RD,48_43,test,264468cd-dbc6-421e-8b20-2a10e6a7fbd1-gw-dipped-i-mAOD-qualified
+27b16db4-646d-4fa3-b088-e5d50cc57f26,Harrol Edge,352155,375305,152.7,,,35_37,build,27b16db4-646d-4fa3-b088-e5d50cc57f26-gw-dipped-i-mAOD-qualified
+27f5573c-c70b-4ca5-97ca-1c9ad3e0a14c,Laurel Farm,631480,236780,19.47,,,63_23,test,27f5573c-c70b-4ca5-97ca-1c9ad3e0a14c-gw-dipped-i-mAOD-qualified
+28188508-9171-4398-bc25-10b70bab10e7,Alciston,550640,105680,48.59,10.2,Lower Greensand Group (undivided),55_10,test,28188508-9171-4398-bc25-10b70bab10e7-gw-dipped-i-mAOD-qualified
+2849e521-2c90-4b22-8118-e66ddc1a134d,Westwell,421650,209780,130.45,52.0,Inferior Oolite,42_20,test,2849e521-2c90-4b22-8118-e66ddc1a134d-gw-dipped-i-mAOD-qualified
+287c142f-b7b8-4e03-ac34-dd1c74dc9386,Branston Moor,505445,367745,17.59,56.35,Lincolnshire Limestone,50_36,build,287c142f-b7b8-4e03-ac34-dd1c74dc9386-gw-dipped-i-mAOD-qualified
+288d84b9-c96e-4e08-b3ec-9591e931690d,Scopwick,506395,357885,19.14,,Lincolnshire Limestone,50_35,build,288d84b9-c96e-4e08-b3ec-9591e931690d-gw-dipped-i-mAOD-qualified
+28ab07b8-85ba-49d0-ba29-15cfbcb922c2,Hellingly,559960,113304,54.63,23.0,Wealden Group (Sands and Clays),55_11,test,28ab07b8-85ba-49d0-ba29-15cfbcb922c2-gw-dipped-i-mAOD-qualified
+28aee684-566e-41ac-900d-f1e2cd0329e8,Robins Lodge,586345,296271,35.43,,,58_29,build,28aee684-566e-41ac-900d-f1e2cd0329e8-gw-dipped-i-mAOD-qualified
+28bb160a-5b04-40b8-9c41-1914e98a97e1,Salletts,622880,297441,23.18,,,62_29,test,28bb160a-5b04-40b8-9c41-1914e98a97e1-gw-dipped-i-mAOD-qualified
+28e7976b-4a2b-4614-9cf2-d2be11a0fd5c_SE29GTL0RD,Great Langton Drift,429265,495814,34.59,,RD,42_49,test,28e7976b-4a2b-4614-9cf2-d2be11a0fd5c_SE29GTL0RD-gw-dipped-i-mAOD-qualified
+293f5e00-6a62-43b2-83d2-e31eb7a928ff_1230GW,Summerfield Park,404335,287405,156.23,,,40_28,build,293f5e00-6a62-43b2-83d2-e31eb7a928ff_1230GW-gw-dipped-i-mAOD-qualified
+2993deb4-5549-43f4-971d-2c42d4ded3ba,Havenhills,373615,303335,97.78,,,37_30,build,2993deb4-5549-43f4-971d-2c42d4ded3ba-gw-dipped-i-mAOD-qualified
+29e0bd5d-0ffd-47b5-8503-6405de21802e,Abrahams Cottage,439447,125369,56.24,21.9,Spetisbury Chalk Member,43_12,build,29e0bd5d-0ffd-47b5-8503-6405de21802e-gw-dipped-i-mAOD-qualified
+29e842d2-a69f-49a9-a313-61b24b464c04,Upper Hill Farm,459155,116855,92.81,49.4,Lewes Nodular Chalk Member,45_11,build,29e842d2-a69f-49a9-a313-61b24b464c04-gw-dipped-i-mAOD-qualified
+29e8aa13-1bab-4d08-aced-db6a19bc22cd,North Leigh,439155,213075,124.96,121.0,Great Oolite,43_21,test,29e8aa13-1bab-4d08-aced-db6a19bc22cd-gw-dipped-i-mAOD-qualified
+29f4c41d-70bc-460b-8135-f167b0269176,Orby,547715,367255,11.85,58.6,Spilsby Sandstone,54_36,test,29f4c41d-70bc-460b-8135-f167b0269176-gw-dipped-i-mAOD-qualified
+2a0b4f8d-7e68-4f29-bb61-5c25d8e62f3d,Holly House,593630,313120,53.76,,,59_31,test,2a0b4f8d-7e68-4f29-bb61-5c25d8e62f3d-gw-dipped-i-mAOD-qualified
+2a3cb376-eebd-4404-a0ff-970c6f45fb62,Silver Street,401685,189635,120.22,142.0,Great Oolite,40_18,sealed,2a3cb376-eebd-4404-a0ff-970c6f45fb62-gw-dipped-i-mAOD-qualified
+2a59c22e-b852-40fb-9e78-64fb8cabd206,Tattershall 2,522435,359805,11.58,,Superficial Sands and Gravels,52_35,test,2a59c22e-b852-40fb-9e78-64fb8cabd206-gw-dipped-i-mAOD-qualified
+2a5dd70d-52b1-4c00-bf20-1028b59326d1,Croxton Heath,589145,288195,38.41,,,58_28,test,2a5dd70d-52b1-4c00-bf20-1028b59326d1-gw-dipped-i-mAOD-qualified
+2a660ce4-5609-4e6f-bdad-b1899ef9413a,Woolhampton,457435,166235,93.7,74.0,Chalk,45_16,sealed,2a660ce4-5609-4e6f-bdad-b1899ef9413a-gw-dipped-i-mAOD-qualified
+2a777f0d-e452-4bdc-a223-e7ce1f2dd4a3,Alvescot Great Oolite,427215,206345,86.31,50.0,Great Oolite,42_20,test,2a777f0d-e452-4bdc-a223-e7ce1f2dd4a3-gw-dipped-i-mAOD-qualified
+2a9a9c7d-09a6-47b9-b17c-91969ca8c460,Herrings Farm,566590,118030,120.37,11.0,Wealden Group (Sands and Clays),56_11,test,2a9a9c7d-09a6-47b9-b17c-91969ca8c460-gw-dipped-i-mAOD-qualified
+2aaef0fb-67a9-42c0-a2b8-ffcf283d3f62_SE72KLT2SS,Knedlington Bottom,473646,428434,3.49,,SS,47_42,test,2aaef0fb-67a9-42c0-a2b8-ffcf283d3f62_SE72KLT2SS-gw-dipped-i-mAOD-qualified
+2b3ede87-c5a3-454b-8fca-0666e7359abe,Danes Hill,467365,386475,12.17,,,46_38,test,2b3ede87-c5a3-454b-8fca-0666e7359abe-gw-dipped-i-mAOD-qualified
+2b5ffb11-7685-423b-8f00-366510cdcdca,Bere Down,384631,96943,86.94,47.7,Chalk,38_9,sealed,2b5ffb11-7685-423b-8f00-366510cdcdca-gw-dipped-i-mAOD-qualified
+2b682b4f-0398-460e-8903-49d6d90c6eee_90114304,Figheldean Shallow,415674,146792,78.4,20.0,Chalk,41_14,build,2b682b4f-0398-460e-8903-49d6d90c6eee_90114304-gw-dipped-i-mAOD-qualified
+2c761d40-9b3c-434b-8914-30c2e99744a9,New Barn Farmington,414675,214053,185.76,70.0,Inferior Oolite,41_21,build,2c761d40-9b3c-434b-8914-30c2e99744a9-gw-dipped-i-mAOD-qualified
+2d866667-aa0c-4965-a045-5316df28cf9b_TA06BB04CC,Bracey Bridge,507758,462193,18.97,,CC,50_46,test,2d866667-aa0c-4965-a045-5316df28cf9b_TA06BB04CC-gw-dipped-i-mAOD-qualified
+2d866667-aa0c-4965-a045-5316df28cf9b_TA06BBD0RD,Bracey Bridge Drift,507701,462199,17.64,,RD,50_46,test,2d866667-aa0c-4965-a045-5316df28cf9b_TA06BBD0RD-gw-dipped-i-mAOD-qualified
+2dba783b-aca7-4581-9691-fc12690d7e8c,Martinscroft,365725,388925,11.22,,,36_38,build,2dba783b-aca7-4581-9691-fc12690d7e8c-gw-dipped-i-mAOD-qualified
+2dcd1509-8291-4cc1-b952-0f719c6e43f9,West Dean 3,552986,99263,13.49,24.99,Chalk Group (undivided),55_9,build,2dcd1509-8291-4cc1-b952-0f719c6e43f9-gw-dipped-i-mAOD-qualified
+2e010737-f478-43a3-9555-59d21e803d7a,Clement Street,554105,170672,23.39,,,55_17,test,2e010737-f478-43a3-9555-59d21e803d7a-gw-dipped-i-mAOD-qualified
+2efa50ea-dea3-4eaa-a0a8-7d7c26f683a6,Riby Crossroads,518485,408285,23.25,,Superficial Sands and Gravels,51_40,build,2efa50ea-dea3-4eaa-a0a8-7d7c26f683a6-gw-dipped-i-mAOD-qualified
+2f3c5868-8c62-4dd8-b0ed-c277596758ec,Hodhill Farm,452085,366355,121.67,,,45_36,test,2f3c5868-8c62-4dd8-b0ed-c277596758ec-gw-dipped-i-mAOD-qualified
+2f71728b-64fa-48f3-b31b-4a07e4b0dfcb,Summerdown Farm,421899,155400,145.29,20.2,Chalk,42_15,test,2f71728b-64fa-48f3-b31b-4a07e4b0dfcb-gw-dipped-i-mAOD-qualified
+2fc6e774-bfb6-44ed-93fb-9d02d6531efe,Chevening Kitchen Garden,548415,157727,111.96,,,54_15,sealed,2fc6e774-bfb6-44ed-93fb-9d02d6531efe-gw-dipped-i-mAOD-qualified
+3004364e-95d1-40ed-a739-a3ee6e9254ae,kimberley,606380,303560,34.22,,,60_30,test,3004364e-95d1-40ed-a739-a3ee6e9254ae-gw-dipped-i-mAOD-qualified
+302d18f3-0732-4376-a4fe-35913539309d,Chalfont St Peter,500079,191108,62.96,24.0,Chalk,50_19,test,302d18f3-0732-4376-a4fe-35913539309d-gw-dipped-i-mAOD-qualified
+305950df-7d74-46b3-ba0f-7d1caab9c73f,Cave Gate,538900,232760,104.59,20.97,Chalk,53_23,build,305950df-7d74-46b3-ba0f-7d1caab9c73f-gw-dipped-i-mAOD-qualified
+3144889d-9e93-46ee-9bf9-dd45759851c8,Lydds House Yatts,481534,488982,151.28,,CO,48_48,test,3144889d-9e93-46ee-9bf9-dd45759851c8-gw-dipped-i-mAOD-qualified
+3175b87a-fb61-46c7-a5e9-26665b3e5a8e,Pit King Farm,445380,171128,98.52,11.0,Chalk,44_17,build,3175b87a-fb61-46c7-a5e9-26665b3e5a8e-gw-dipped-i-mAOD-qualified
+318d7311-b8c2-4ab8-ae86-5bfc056331f2,Abbots Clough,348905,373095,24.23,,,34_37,build,318d7311-b8c2-4ab8-ae86-5bfc056331f2-gw-dipped-i-mAOD-qualified
+31a10c41-a044-43c6-b758-bc57a5b28283,Whitcombe Down,370777,86659,76.83,51.5,Chalk,37_8,build,31a10c41-a044-43c6-b758-bc57a5b28283-gw-dipped-i-mAOD-qualified
+31cd3f57-cdc8-4e5a-80d2-14edbea14c40,Portsdown,466505,106505,98.56,110.0,Portsdown Chalk Member,46_10,test,31cd3f57-cdc8-4e5a-80d2-14edbea14c40-gw-dipped-i-mAOD-qualified
+324f63de-e118-4b6b-bb02-a70e21aa54dd,Barnsheath Farm,432835,310105,82.96,,,43_31,test,324f63de-e118-4b6b-bb02-a70e21aa54dd-gw-dipped-i-mAOD-qualified
+3335e750-8b05-4eff-a0bc-e06f9f9226dc_441325004,Lullingstone,553496,164800,53.26,,,55_16,build,3335e750-8b05-4eff-a0bc-e06f9f9226dc_441325004-gw-dipped-i-mAOD-qualified
+336fa66d-b8f8-4a06-9674-6281b44df3d9,Thornwood common,546317,205512,89.89,192.0,Chalk,54_20,build,336fa66d-b8f8-4a06-9674-6281b44df3d9-gw-dipped-i-mAOD-qualified
+3371ea6d-1b50-4e6e-b3d5-bb88cb6ca903,Cambridge Road,553847,248319,33.99,,,55_24,test,3371ea6d-1b50-4e6e-b3d5-bb88cb6ca903-gw-dipped-i-mAOD-qualified
+337898a0-276c-4b71-978b-471f88ede575,Rectory Farm,546105,250196,18.35,23.0,,54_25,test,337898a0-276c-4b71-978b-471f88ede575-gw-dipped-i-mAOD-qualified
+33a81a06-26af-44bd-8e51-d5881804a740,Kiln Barn Well,571354,156528,41.86,,,57_15,test,33a81a06-26af-44bd-8e51-d5881804a740-gw-dipped-i-mAOD-qualified
+33bd4b8a-0f31-4ea2-8e96-9b829deef938,Fulbourn Valley Farm,552084,253436,28.57,,,55_25,test,33bd4b8a-0f31-4ea2-8e96-9b829deef938-gw-dipped-i-mAOD-qualified
+342671cc-7801-4e3f-a85d-ff30db9de697,Shottesbrooke Park,484125,177305,37.16,24.4,Chalk,48_17,sealed,342671cc-7801-4e3f-a85d-ff30db9de697-gw-dipped-i-mAOD-qualified
+342c2cc1-36eb-453e-8b33-3e0ec00af8a5,Cranwich Road,579925,293545,21.29,,,57_29,test,342c2cc1-36eb-453e-8b33-3e0ec00af8a5-gw-dipped-i-mAOD-qualified
+3469e259-a652-4906-8900-48fed3def954,Stubbers Green,405125,307385,142.85,,,40_30,test,3469e259-a652-4906-8900-48fed3def954-gw-dipped-i-mAOD-qualified
+34f82188-337e-4e35-8be7-0bd2f52290c3,Brooks End,629363,167872,4.1,,,62_16,sealed,34f82188-337e-4e35-8be7-0bd2f52290c3-gw-dipped-i-mAOD-qualified
+35be1d75-1fca-4907-9f86-a5a501781926,St. Lawrence Laundry,615641,156674,36.37,,,61_15,sealed,35be1d75-1fca-4907-9f86-a5a501781926-gw-dipped-i-mAOD-qualified
+362cad28-f22f-4198-87eb-b4a5d28f9d79,Boxiron Plantation,578997,316697,46.28,,,57_31,sealed,362cad28-f22f-4198-87eb-b4a5d28f9d79-gw-dipped-i-mAOD-qualified
+364852fa-dae5-4668-998c-b300d113983f,Castle Farm Arkendale,438221,458289,44.15,,ML,43_45,test,364852fa-dae5-4668-998c-b300d113983f-gw-dipped-i-mAOD-qualified
+369483ae-c8d6-4917-8b4f-766d82077e0e,Millington,484660,453885,98.69,,CC,48_45,build,369483ae-c8d6-4917-8b4f-766d82077e0e-gw-dipped-i-mAOD-qualified
+36a8d593-47ea-4ecc-9746-da6064c755c6,Little Wymondley,522119,227130,84.32,,,52_22,build,36a8d593-47ea-4ecc-9746-da6064c755c6-gw-dipped-i-mAOD-qualified
+36e04db3-ee0f-4be4-9262-61afa88c6c04,Sankyn Green,379395,264685,64.04,,,37_26,build,36e04db3-ee0f-4be4-9262-61afa88c6c04-gw-dipped-i-mAOD-qualified
+36ea6843-3b75-425a-b9bb-97c536fd89ea,Frith Cottage,491690,138410,118.72,28.0,Lower Greensand,49_13,test,36ea6843-3b75-425a-b9bb-97c536fd89ea-gw-dipped-i-mAOD-qualified
+3718cd66-b81d-4a04-8f08-c0c1b3e855cf,Bimbo Farm,441601,439799,86.34,,MG,44_43,test,3718cd66-b81d-4a04-8f08-c0c1b3e855cf-gw-dipped-i-mAOD-qualified
+37535f55-0453-47e8-a1e4-75536febc9fc,Bicester,457138,223879,86.04,43.0,Great Oolite and Inferior Oolite,45_22,sealed,37535f55-0453-47e8-a1e4-75536febc9fc-gw-dipped-i-mAOD-qualified
+37f3a9df-1ea1-41b1-8e48-882fc525ea5f,Hindolveston,604500,329600,56.39,,,60_32,test,37f3a9df-1ea1-41b1-8e48-882fc525ea5f-gw-dipped-i-mAOD-qualified
+3854c1a4-817d-4d0a-a24f-ec17291fb42c,Chicheley Gardens,514024,191246,69.96,83.0,Chalk,51_19,test,3854c1a4-817d-4d0a-a24f-ec17291fb42c-gw-dipped-i-mAOD-qualified
+385b6df1-1793-4752-aa43-1cd9b637a90e,Jolly Common Lane Huttoft,552265,376585,2.4,79.6,Lincolnshire Chalk,55_37,test,385b6df1-1793-4752-aa43-1cd9b637a90e-gw-dipped-i-mAOD-qualified
+3883b8e3-cd93-40ec-99a1-4b5402f43bfc,Whitwell,429750,498638,44.13,,SS,42_49,test,3883b8e3-cd93-40ec-99a1-4b5402f43bfc-gw-dipped-i-mAOD-qualified
+38c6f7d6-b493-4761-bae2-e50243f75789,Heathcote,365385,328345,74.38,,,36_32,test,38c6f7d6-b493-4761-bae2-e50243f75789-gw-dipped-i-mAOD-qualified
+395bde20-bfd5-46fb-b079-c1f6eb83076e,Melton Bottom,497969,427848,43.02,,CC,49_42,build,395bde20-bfd5-46fb-b079-c1f6eb83076e-gw-dipped-i-mAOD-qualified
+3970f65f-750f-41ec-a831-4353ed8a07d1,Hayton,472005,385445,7.31,,,47_38,build,3970f65f-750f-41ec-a831-4353ed8a07d1-gw-dipped-i-mAOD-qualified
+39cc4c4d-daf5-47df-92fa-2f14d163c87a,Clotton,352805,363605,44.51,,,35_36,test,39cc4c4d-daf5-47df-92fa-2f14d163c87a-gw-dipped-i-mAOD-qualified
+3a6d79f3-f860-4d13-b831-1b07fa219a51,Simmonds Hole,573518,175505,5.14,,,57_17,test,3a6d79f3-f860-4d13-b831-1b07fa219a51-gw-dipped-i-mAOD-qualified
+3a9317a1-7eaa-4539-9bdd-8a187ff17c0d,East Leake,455875,328555,79.89,,,45_32,test,3a9317a1-7eaa-4539-9bdd-8a187ff17c0d-gw-dipped-i-mAOD-qualified
+3ab91697-148c-42f2-a16a-ca97dd0d15a7,Boiling Wells South Rauceby,504315,345355,18.6,12.0,Lincolnshire Limestone,50_34,test,3ab91697-148c-42f2-a16a-ca97dd0d15a7-gw-dipped-i-mAOD-qualified
+3ad1ec01-9ec3-49d7-8f5b-69709c722d92,Lower Pond Street,545965,237903,90.13,,,54_23,test,3ad1ec01-9ec3-49d7-8f5b-69709c722d92-gw-dipped-i-mAOD-qualified
+3afaec3d-a2fa-4946-85ed-48481fe15b6a,Water Tower Stondon,514446,235817,79.6,,,51_23,sealed,3afaec3d-a2fa-4946-85ed-48481fe15b6a-gw-dipped-i-mAOD-qualified
+3b604eeb-b8d4-4ceb-bb09-659806a4085c,Stratfield Saye,466865,161425,61.84,152.0,Chalk,46_16,build,3b604eeb-b8d4-4ceb-bb09-659806a4085c-gw-dipped-i-mAOD-qualified
+3b8108f2-a14e-4dd7-a009-ec8b866b21ce,Turville Park,473958,191080,188.67,105.7,Chalk,47_19,build,3b8108f2-a14e-4dd7-a009-ec8b866b21ce-gw-dipped-i-mAOD-qualified
+3bbd8e2a-4ca9-40f0-b0df-96fdbde40516,Wrinsted Court Farm,589929,155935,120.87,,,58_15,build,3bbd8e2a-4ca9-40f0-b0df-96fdbde40516-gw-dipped-i-mAOD-qualified
+3bcbe579-e8f2-4f3d-9e56-d11780ca5f2b,Asthall Barrow Farm,428955,210655,98.42,,Great Oolite,42_21,build,3bcbe579-e8f2-4f3d-9e56-d11780ca5f2b-gw-dipped-i-mAOD-qualified
+3be42f47-3652-49c3-9f55-d041c7327ac8,North Somercotes,541935,397865,3.08,,Lincolnshire Chalk,54_39,test,3be42f47-3652-49c3-9f55-d041c7327ac8-gw-dipped-i-mAOD-qualified
+3c28d090-17ec-4ee5-b080-d4a42acd280c,Leighton Road,491161,223154,88.08,,,49_22,build,3c28d090-17ec-4ee5-b080-d4a42acd280c-gw-dipped-i-mAOD-qualified
+3ca6ead3-fe86-40b3-88b1-2e2759658579,Mill Hill,391455,385185,87.11,,,39_38,test,3ca6ead3-fe86-40b3-88b1-2e2759658579-gw-dipped-i-mAOD-qualified
+3cadbba8-7fa6-4159-abc6-dee4af80d511,Rough Close,392725,339005,212.79,,,39_33,build,3cadbba8-7fa6-4159-abc6-dee4af80d511-gw-dipped-i-mAOD-qualified
+3cc48e8d-88b0-4d1f-ae73-2d8fe099dfdf,Wangford,575677,283589,8.42,,,57_28,sealed,3cc48e8d-88b0-4d1f-ae73-2d8fe099dfdf-gw-dipped-i-mAOD-qualified
+3d453fea-af1d-4626-b601-a2ea535d3f0e,Shalford,573815,226609,50.16,,,57_22,build,3d453fea-af1d-4626-b601-a2ea535d3f0e-gw-dipped-i-mAOD-qualified
+3ddc9611-e1ee-4cf2-9061-341103419d9f,Perching Hill Barn,524130,110333,107.08,100.0,Chalk Group (undivided),52_11,build,3ddc9611-e1ee-4cf2-9061-341103419d9f-gw-dipped-i-mAOD-qualified
+3dff70f3-b4fe-48ff-890f-b9d5b0191e17,Cullpeppers Dish,381460,92494,83.72,69.25,Chalk,38_9,sealed,3dff70f3-b4fe-48ff-890f-b9d5b0191e17-gw-dipped-i-mAOD-qualified
+3e8f502d-9c61-4b26-9310-9600f352ae3e,Furzenhall,519146,246373,28.07,,,51_24,sealed,3e8f502d-9c61-4b26-9310-9600f352ae3e-gw-dipped-i-mAOD-qualified
+3ea42614-4399-467d-9108-4fce6cd7459e,Edgefield,609553,333650,57.3,,,60_33,test,3ea42614-4399-467d-9108-4fce6cd7459e-gw-dipped-i-mAOD-qualified
+3f89690f-fd40-40fe-a900-2b239f8125f5,Burwell west,535185,379535,73.39,,Lincolnshire Chalk,53_37,build,3f89690f-fd40-40fe-a900-2b239f8125f5-gw-dipped-i-mAOD-qualified
+4017f053-ecb6-4743-b5e3-dc3f25b880c9,Cambridge Road Orwell,535241,250230,28.18,43.98,,53_25,test,4017f053-ecb6-4743-b5e3-dc3f25b880c9-gw-dipped-i-mAOD-qualified
+4038beea-46ff-4a02-ac8f-c3bcf1077e7e,Ford Farm Cottages,471835,149655,85.01,5.0,Chalk,47_14,build,4038beea-46ff-4a02-ac8f-c3bcf1077e7e-gw-dipped-i-mAOD-qualified
+403c64d7-5ef6-492d-850a-73237e84d779,Adder Bottom,525462,109983,123.08,150.0,Chalk Group (undivided),52_10,build,403c64d7-5ef6-492d-850a-73237e84d779-gw-dipped-i-mAOD-qualified
+408c78e1-2523-4eab-ad2d-9971c975c49e,Garboldisham,599829,283266,40.85,,,59_28,build,408c78e1-2523-4eab-ad2d-9971c975c49e-gw-dipped-i-mAOD-qualified
+4140fb27-e376-4691-9588-eb247e8c34fa,Headley Park Pit,480425,138285,77.83,19.0,"Lower Greensand, Folkestone Formation",48_13,sealed,4140fb27-e376-4691-9588-eb247e8c34fa-gw-dipped-i-mAOD-qualified
+420e9f6b-3cdf-4a67-b98e-599f82aadc20,Greendown Farm,434975,183725,197.71,,Chalk,43_18,test,420e9f6b-3cdf-4a67-b98e-599f82aadc20-gw-dipped-i-mAOD-qualified
+4221c95e-964e-457e-ab09-2ab4b9a8fe80,Dumpling Green,601262,311840,37.7,,,60_31,build,4221c95e-964e-457e-ab09-2ab4b9a8fe80-gw-dipped-i-mAOD-qualified
+424162b4-c5ea-407d-a31c-0cd90739cb2e,Snettisham,569006,334752,33.53,,,56_33,build,424162b4-c5ea-407d-a31c-0cd90739cb2e-gw-dipped-i-mAOD-qualified
+42823a3d-9931-4366-9ca6-560c776861f2,Greatwell,310230,93968,60.1,,,31_9,sealed,42823a3d-9931-4366-9ca6-560c776861f2-gw-dipped-i-mAOD-qualified
+4294b42c-cbdb-4acb-8f37-1ac0a4c48514,Chidham Manor Farm,478615,103455,4.11,5.06,Chalk Group (undivided),47_10,build,4294b42c-cbdb-4acb-8f37-1ac0a4c48514-gw-dipped-i-mAOD-qualified
+430a2d81-da5d-454a-8a49-f2626671fca4,Cherry Tree,471545,410005,3.42,,,47_41,build,430a2d81-da5d-454a-8a49-f2626671fca4-gw-dipped-i-mAOD-qualified
+4313798c-8674-46ac-bb3c-5361f839188f,Elsham,504755,412365,69.25,39.4,Elsham Sandstone,50_41,test,4313798c-8674-46ac-bb3c-5361f839188f-gw-dipped-i-mAOD-qualified
+4376dcc7-4e17-4c5e-97b4-09447b688ec9,River Bank,553399,268792,1.22,,,55_26,build,4376dcc7-4e17-4c5e-97b4-09447b688ec9-gw-dipped-i-mAOD-qualified
+43a50822-cc04-4bd4-a8f4-b9b2a86b8e9b,Charterhouse,496370,145150,96.31,53.0,Lower Greensand,49_14,build,43a50822-cc04-4bd4-a8f4-b9b2a86b8e9b-gw-dipped-i-mAOD-qualified
+44233755-cebe-4bdc-bc54-2c7eaa0da285_1050GW,Cat and Kittens Lane,392285,305005,111.71,,,39_30,test,44233755-cebe-4bdc-bc54-2c7eaa0da285_1050GW-gw-dipped-i-mAOD-qualified
+449b584d-d279-4d3f-b83a-1815febd8e8f,West Acre,397799,105402,35.22,4.9,Chalk,39_10,build,449b584d-d279-4d3f-b83a-1815febd8e8f-gw-dipped-i-mAOD-qualified
+452beebb-ca1a-402a-bb46-230466c4a124,Park Farm West Wycombe,483855,194305,69.98,25.4,Chalk,48_19,test,452beebb-ca1a-402a-bb46-230466c4a124-gw-dipped-i-mAOD-qualified
+452e58ab-76d9-4a84-84ff-9cf7fd98bd11,Broadstairs Memorial,639184,168034,38.98,,,63_16,build,452e58ab-76d9-4a84-84ff-9cf7fd98bd11-gw-dipped-i-mAOD-qualified
+45396c0b-7cb7-466e-920c-1c6e89cbbb8d,Park House,551377,133923,110.31,,,55_13,test,45396c0b-7cb7-466e-920c-1c6e89cbbb8d-gw-dipped-i-mAOD-qualified
+457093ef-ac0a-491d-811f-64f6463a16a0,Ingleby,434675,326585,74.58,,,43_32,test,457093ef-ac0a-491d-811f-64f6463a16a0-gw-dipped-i-mAOD-qualified
+45a709bb-eac2-4649-87f9-36dcd60c7f0e,Great Tey,588949,226510,68.62,,,58_22,build,45a709bb-eac2-4649-87f9-36dcd60c7f0e-gw-dipped-i-mAOD-qualified
+45bcd1d4-2097-4df2-817d-03ee83eafdc3_SE53SST0ML,Sherburn Limestone,452770,433241,8.25,,ML,45_43,test,45bcd1d4-2097-4df2-817d-03ee83eafdc3_SE53SST0ML-gw-dipped-i-mAOD-qualified
+462acf15-06ee-40bc-baee-4652ad52b7c3,Low Mowthorpe,489301,467098,108.99,,CC,48_46,sealed,462acf15-06ee-40bc-baee-4652ad52b7c3-gw-dipped-i-mAOD-qualified
+462bbd56-d13f-4e03-8477-2bd870c662b9_SE37RT00RD,Rainton Drift,437462,475079,28.4,,RD,43_47,build,462bbd56-d13f-4e03-8477-2bd870c662b9_SE37RT00RD-gw-dipped-i-mAOD-qualified
+4677b69a-95c8-4fc7-b3e4-53bb6c76594c,Cotton Edmunds,346515,365655,29.76,,,34_36,test,4677b69a-95c8-4fc7-b3e4-53bb6c76594c-gw-dipped-i-mAOD-qualified
+46c2f508-898a-49cd-ad67-ba21a713ad7a,Wath Quarry 2,468036,474647,63.57,,CO,46_47,build,46c2f508-898a-49cd-ad67-ba21a713ad7a-gw-dipped-i-mAOD-qualified
+46cd3479-8290-4dfd-b0f0-d3177811601e_5014GW,Sansaw Heath East,351555,321955,77.02,,,35_32,test,46cd3479-8290-4dfd-b0f0-d3177811601e_5014GW-gw-dipped-i-mAOD-qualified
+46cd3479-8290-4dfd-b0f0-d3177811601e_5015GW,Sansaw Heath West,351525,321955,76.51,,,35_32,test,46cd3479-8290-4dfd-b0f0-d3177811601e_5015GW-gw-dipped-i-mAOD-qualified
+46d272ea-9ab3-4285-8b84-861e77ff97bd,Starveall,399455,139314,92.18,18.8,Chalk,39_13,test,46d272ea-9ab3-4285-8b84-861e77ff97bd-gw-dipped-i-mAOD-qualified
+46f425ca-96f2-4200-87bc-4e651cb7b708,Dane End,533230,221090,69.05,80.0,Chalk,53_22,test,46f425ca-96f2-4200-87bc-4e651cb7b708-gw-dipped-i-mAOD-qualified
+47159292-8ffc-4d45-b688-55bf33166125_SY08G155,East Budleigh 5,306780,83787,12.22,,,30_8,build,47159292-8ffc-4d45-b688-55bf33166125_SY08G155-gw-dipped-i-mAOD-qualified
+472a870d-46b9-447b-9914-88ec776ad75f,Burghfield Water Tower,464615,165865,96.2,154.0,Upper Chalk,46_16,build,472a870d-46b9-447b-9914-88ec776ad75f-gw-dipped-i-mAOD-qualified
+475e5a0e-6e68-4628-b6c9-76e7dec624fc,Washingborough Garage,502535,370975,2.39,,Lincolnshire Limestone,50_37,test,475e5a0e-6e68-4628-b6c9-76e7dec624fc-gw-dipped-i-mAOD-qualified
+47950d9b-0e6e-49bd-b91b-314465833a80,Blackmore Farm,426835,151855,133.84,50.9,Seaford Chalk Member,42_15,test,47950d9b-0e6e-49bd-b91b-314465833a80-gw-dipped-i-mAOD-qualified
+47a1e64f-a5b7-4f66-8d71-4253d2bd1a20,Laggots Farm,438064,198698,94.49,24.0,Corallian Group,43_19,test,47a1e64f-a5b7-4f66-8d71-4253d2bd1a20-gw-dipped-i-mAOD-qualified
+47c904e1-d53e-4c60-a326-aee09219ece2_1211GW,Newton Regis,428175,307385,78.47,,,42_30,sealed,47c904e1-d53e-4c60-a326-aee09219ece2_1211GW-gw-dipped-i-mAOD-qualified
+48155bd1-6945-417c-8f60-f0617ba8a41b,Redbourne Village,497225,398725,15.0,23.77,Lincolnshire Limestone,49_39,build,48155bd1-6945-417c-8f60-f0617ba8a41b-gw-dipped-i-mAOD-qualified
+481f7d33-e9d0-4616-b944-26e112c9500b,Hurstmere School,547246,173338,24.48,,,54_17,build,481f7d33-e9d0-4616-b944-26e112c9500b-gw-dipped-i-mAOD-qualified
+482e9c0f-e1a7-4eb5-8eed-eaf5129f1414,Liphook Golf Club,483465,129525,118.4,40.0,"Lower Greensand, Hythe Formation",48_12,test,482e9c0f-e1a7-4eb5-8eed-eaf5129f1414-gw-dipped-i-mAOD-qualified
+48677fbe-359c-4f24-b753-44dca072760e,Mapperley,458695,343105,129.55,,,45_34,build,48677fbe-359c-4f24-b753-44dca072760e-gw-dipped-i-mAOD-qualified
+48e6c607-9a8a-40ee-9afe-4505853ae79d,The Birches,544440,133240,109.97,,,54_13,test,48e6c607-9a8a-40ee-9afe-4505853ae79d-gw-dipped-i-mAOD-qualified
+4933085b-e103-4f00-ae45-d95f8f20bc87,Oak Ash,442715,177455,170.33,95.0,Chalk,44_17,build,4933085b-e103-4f00-ae45-d95f8f20bc87-gw-dipped-i-mAOD-qualified
+49a79d85-4068-4210-91cf-9c4014d38039,Rew Corner,363775,89419,85.24,44.8,Chalk,36_8,build,49a79d85-4068-4210-91cf-9c4014d38039-gw-dipped-i-mAOD-qualified
+49aff263-5a76-4df4-910b-f33b78d01692,Garton Wold,498163,462247,48.98,,CC,49_46,test,49aff263-5a76-4df4-910b-f33b78d01692-gw-dipped-i-mAOD-qualified
+49b43b86-1f00-4df0-b7e0-d16e1e0aab6a,Lynstead,594652,160394,36.09,,,59_16,test,49b43b86-1f00-4df0-b7e0-d16e1e0aab6a-gw-dipped-i-mAOD-qualified
+49d9bb1c-aa47-421d-8e99-593cd76ed625,Old Foundry Cottages,411329,127124,78.37,33.0,Chalk,41_12,build,49d9bb1c-aa47-421d-8e99-593cd76ed625-gw-dipped-i-mAOD-qualified
+4a16916e-7fe7-412b-b99b-3f88027f27e7,Lower Basildon,461025,178755,54.65,66.0,Chalk,46_17,test,4a16916e-7fe7-412b-b99b-3f88027f27e7-gw-dipped-i-mAOD-qualified
+4a510fa5-99f1-4d47-801d-f089c436331c,Alcester Road,419274,255129,41.02,,,41_25,build,4a510fa5-99f1-4d47-801d-f089c436331c-gw-dipped-i-mAOD-qualified
+4a854eb5-c5c0-414c-8715-cebd4085ca89,Cundall Sandstone,442090,472497,18.55,,SS,44_47,test,4a854eb5-c5c0-414c-8715-cebd4085ca89-gw-dipped-i-mAOD-qualified
+4aef1ea8-70ab-44fe-a383-0d0967bddd81,Lower Farm,559258,256047,57.65,,,55_25,test,4aef1ea8-70ab-44fe-a383-0d0967bddd81-gw-dipped-i-mAOD-qualified
+4b3c8667-219e-4ece-b652-1b0f9d54916f,Booton,611130,322890,25.37,,,61_32,build,4b3c8667-219e-4ece-b652-1b0f9d54916f-gw-dipped-i-mAOD-qualified
+4b704cc9-dfdd-4f8f-8b10-23dea1d4fae3,Norton Lane Thurlby,488165,360985,16.23,,Superficial Sands and Gravels,48_36,build,4b704cc9-dfdd-4f8f-8b10-23dea1d4fae3-gw-dipped-i-mAOD-qualified
+4b71e95d-9eaa-47d1-9a64-13be4b28e042,Howdales,541595,390845,2.24,24.4,Lincolnshire Chalk,54_39,test,4b71e95d-9eaa-47d1-9a64-13be4b28e042-gw-dipped-i-mAOD-qualified
+4b92059c-195c-43bc-b22d-804281059921,Swallowfield,472450,164550,45.77,100.0,Chalk,47_16,test,4b92059c-195c-43bc-b22d-804281059921-gw-dipped-i-mAOD-qualified
+4bc7d597-f8cb-4cdc-9bf6-4e65f51a2b8e,Quarrendon Mill,497540,196320,84.52,23.0,Chalk,49_19,test,4bc7d597-f8cb-4cdc-9bf6-4e65f51a2b8e-gw-dipped-i-mAOD-qualified
+4be2c2bf-7ead-4414-b130-8cbbf8463937,Bigmoor,428085,374605,263.9,,,42_37,test,4be2c2bf-7ead-4414-b130-8cbbf8463937-gw-dipped-i-mAOD-qualified
+4bfa00f8-d9de-4be6-8fec-2ff30a8275f7,Brimpsfield,392715,212128,263.72,,,39_21,build,4bfa00f8-d9de-4be6-8fec-2ff30a8275f7-gw-dipped-i-mAOD-qualified
+4c32d389-eac8-440a-b29e-6665027d8483_2155GW,Tunstall 3,363865,326425,67.29,,,36_32,test,4c32d389-eac8-440a-b29e-6665027d8483_2155GW-gw-dipped-i-mAOD-qualified
+4c83045b-ee78-4b7f-a452-2d5c329e5459,Bourne Park Ipswich,615852,242128,6.56,55.48,Chalk,61_24,build,4c83045b-ee78-4b7f-a452-2d5c329e5459-gw-dipped-i-mAOD-qualified
+4cc973f4-f93e-43aa-9082-7ef593f54977,Damerham,410773,115946,51.58,30.0,Chalk,41_11,build,4cc973f4-f93e-43aa-9082-7ef593f54977-gw-dipped-i-mAOD-qualified
+4ccd8d77-abc2-4387-86e7-49b2a8367eca,Brighton Preston Park North,530254,106555,26.55,92.0,Chalk Group (undivided),53_10,test,4ccd8d77-abc2-4387-86e7-49b2a8367eca-gw-dipped-i-mAOD-qualified
+4cce511b-508d-4f29-9632-9f358228adea,Oakhill,365301,146439,240.1,25.0,Old Red Sandstone,36_14,build,4cce511b-508d-4f29-9632-9f358228adea-gw-dipped-i-mAOD-qualified
+4cddf8df-6e75-4916-a6e6-71e7c102842c,Trout Inn,422331,199093,71.4,78.0,Great Oolite,42_19,test,4cddf8df-6e75-4916-a6e6-71e7c102842c-gw-dipped-i-mAOD-qualified
+4d09973d-6987-4d79-8ede-01b928cc5eee,Sunnyside Over Wallop,428255,139755,92.65,22.0,Seaford Chalk Member,42_13,test,4d09973d-6987-4d79-8ede-01b928cc5eee-gw-dipped-i-mAOD-qualified
+4d8133c0-8b09-4b46-a5dd-0dddb934e16c,Stirling Corner,521045,195133,116.03,160.0,Chalk,52_19,test,4d8133c0-8b09-4b46-a5dd-0dddb934e16c-gw-dipped-i-mAOD-qualified
+4d8731fa-0d21-4060-9c16-11e4184fd148,Takeley,558871,219869,84.81,130.0,Chalk,55_21,build,4d8731fa-0d21-4060-9c16-11e4184fd148-gw-dipped-i-mAOD-qualified
+4d907bca-5cc7-4214-8614-dcf7efe475dc,Linger Hill Plantation,597048,292139,30.02,,,59_29,test,4d907bca-5cc7-4214-8614-dcf7efe475dc-gw-dipped-i-mAOD-qualified
+4d9bcde9-32fb-4eed-894b-674d154ebe40,Oad Street,587023,162251,73.04,,,58_16,build,4d9bcde9-32fb-4eed-894b-674d154ebe40-gw-dipped-i-mAOD-qualified
+4da27260-97f8-4302-ac91-83e08984752a,Woodhouse Grange,467845,407095,4.35,,,46_40,build,4da27260-97f8-4302-ac91-83e08984752a-gw-dipped-i-mAOD-qualified
+4db8e613-59b9-4c1e-bf1d-3f1478ea6d1d,Rockley Cottage,446295,202405,108.42,10.0,Corallian Group,44_20,test,4db8e613-59b9-4c1e-bf1d-3f1478ea6d1d-gw-dipped-i-mAOD-qualified
+4dcf486b-f8b3-4701-960f-9041a1b8fbb4,Sedgeford,571006,337418,30.22,,,57_33,test,4dcf486b-f8b3-4701-960f-9041a1b8fbb4-gw-dipped-i-mAOD-qualified
+4de09663-64f9-4cd0-899d-216815a0014d,Tormarton,378360,176820,139.06,58.0,Inferior Oolite,37_17,test,4de09663-64f9-4cd0-899d-216815a0014d-gw-dipped-i-mAOD-qualified
+4fc3742d-cbc2-4aba-bd57-cc878fc30fdd,Thriplow Road,543806,248739,16.81,,,54_24,test,4fc3742d-cbc2-4aba-bd57-cc878fc30fdd-gw-dipped-i-mAOD-qualified
+4fd27c57-63da-4a52-b32d-9f0ea1862ca1,Linton Lock,450027,460361,10.34,,SS,45_46,test,4fd27c57-63da-4a52-b32d-9f0ea1862ca1-gw-dipped-i-mAOD-qualified
+501e35a8-366e-4d66-b9fa-139c7317f11b,Northlands,498661,438281,67.86,,CC,49_43,sealed,501e35a8-366e-4d66-b9fa-139c7317f11b-gw-dipped-i-mAOD-qualified
+5026ea7a-324f-40aa-bca1-58c8f8fa1c49,Harting Common,480165,126125,107.29,38.5,Hythe Formation (Lower Greensand),48_12,test,5026ea7a-324f-40aa-bca1-58c8f8fa1c49-gw-dipped-i-mAOD-qualified
+50409c7d-ac48-4a3e-9769-b4db4699191c,Winshill West,425975,323485,63.99,,,42_32,build,50409c7d-ac48-4a3e-9769-b4db4699191c-gw-dipped-i-mAOD-qualified
+508db46d-ca53-4af3-955a-b961abfdbc9b,Glebe Farm Chitterne,398824,143816,100.27,18.7,Chalk,39_14,test,508db46d-ca53-4af3-955a-b961abfdbc9b-gw-dipped-i-mAOD-qualified
+50bc6ae7-f429-494f-a6bb-916cd75be3be,Hotham Carrs,486207,434092,4.01,,RD,48_43,test,50bc6ae7-f429-494f-a6bb-916cd75be3be-gw-dipped-i-mAOD-qualified
+50c54481-07bf-4ee2-9299-cbda9ab6f139,The Old Vicarage,569376,330692,28.79,,,56_33,build,50c54481-07bf-4ee2-9299-cbda9ab6f139-gw-dipped-i-mAOD-qualified
+50cf10db-a4b8-463b-9740-67a7605199d4,Pine Avenue,579114,304442,35.51,,,57_30,sealed,50cf10db-a4b8-463b-9740-67a7605199d4-gw-dipped-i-mAOD-qualified
+51009fa4-d996-4dca-ba45-63a1cc9a5a0a,Forest of Bere Farm,440216,129747,99.58,61.1,Seaford Chalk Member,44_12,build,51009fa4-d996-4dca-ba45-63a1cc9a5a0a-gw-dipped-i-mAOD-qualified
+513871d5-fefb-4ff8-a833-367464342ba2,Bully Hill,517345,392025,140.29,42.16,Spilsby Sandstone,51_39,build,513871d5-fefb-4ff8-a833-367464342ba2-gw-dipped-i-mAOD-qualified
+520bd595-b36f-4a40-a613-1fd7941ae0b1,Lower Field Farm,408430,203670,122.37,61.0,Great Oolite,40_20,test,520bd595-b36f-4a40-a613-1fd7941ae0b1-gw-dipped-i-mAOD-qualified
+52b41557-e3bd-4d93-b596-67e6ab392905,Valley Farm,575415,324804,53.35,,,57_32,build,52b41557-e3bd-4d93-b596-67e6ab392905-gw-dipped-i-mAOD-qualified
+52fc8310-1d63-4856-b24b-133ff0751168,Brockford green Road,612680,266480,53.33,,,61_26,build,52fc8310-1d63-4856-b24b-133ff0751168-gw-dipped-i-mAOD-qualified
+53191e1f-35e6-448d-96e3-b622345a2081_SJ66_28,Nursery Track,360055,368743,71.27,,,36_36,test,53191e1f-35e6-448d-96e3-b622345a2081_SJ66_28-gw-dipped-i-mAOD-qualified
+532f52db-23a1-4090-9cb9-c9bdb30daf81,Smallburgh Fen,632594,324442,3.79,,,63_32,build,532f52db-23a1-4090-9cb9-c9bdb30daf81-gw-dipped-i-mAOD-qualified
+5330fef4-9f81-42f8-b8ea-839daaf43a6a,The Nook,384350,265202,45.7,,,38_26,test,5330fef4-9f81-42f8-b8ea-839daaf43a6a-gw-dipped-i-mAOD-qualified
+53aad76b-6d76-43b2-bfe5-23751dbc87d0,Cockley Cley Copse,579672,303892,35.16,,,57_30,sealed,53aad76b-6d76-43b2-bfe5-23751dbc87d0-gw-dipped-i-mAOD-qualified
+549d623d-b031-4c58-bb06-a07de8588b14,Stewarts Farm,551984,201580,58.13,201.0,Chalk,55_20,test,549d623d-b031-4c58-bb06-a07de8588b14-gw-dipped-i-mAOD-qualified
+54b2134c-ce9f-4d69-a27c-ecff59da1b96,Uxbridge Road Slough,498885,180095,28.41,350.0,Lower Greensand,49_18,test,54b2134c-ce9f-4d69-a27c-ecff59da1b96-gw-dipped-i-mAOD-qualified
+553c9883-8fc0-44be-8d03-5191641876b2,Pinsley Lodge,463735,107585,46.44,50.0,Chalk Group (undivided),46_10,test,553c9883-8fc0-44be-8d03-5191641876b2-gw-dipped-i-mAOD-qualified
+5583edf6-0fd7-4fff-bb24-93728c98656f,Woodlands,345395,388165,10.85,,,34_38,test,5583edf6-0fd7-4fff-bb24-93728c98656f-gw-dipped-i-mAOD-qualified
+55c24adc-8f28-49ad-aa28-814e8310eac9,Cowfold,472765,157005,65.55,166.0,Chalk,47_15,test,55c24adc-8f28-49ad-aa28-814e8310eac9-gw-dipped-i-mAOD-qualified
+55c50330-73dc-49e1-904b-af863515f92f_NX91_126B,Moor Platts Farm B,298545,510555,71.73,55.0,St Bees Sandstone,29_51,build,55c50330-73dc-49e1-904b-af863515f92f_NX91_126B-gw-dipped-i-mAOD-qualified
+55c50330-73dc-49e1-904b-af863515f92f_NX91_126D,Moor Platts Farm D,298545,510555,71.73,117.0,St Bees Sandstone,29_51,build,55c50330-73dc-49e1-904b-af863515f92f_NX91_126D-gw-dipped-i-mAOD-qualified
+55f89848-9032-4a62-884c-776367b841b3,Hayton Hill,473725,385305,62.61,,,47_38,build,55f89848-9032-4a62-884c-776367b841b3-gw-dipped-i-mAOD-qualified
+5607fc3e-329f-45f3-aada-34e545c3390a,Whitwick,443065,315815,139.35,,,44_31,build,5607fc3e-329f-45f3-aada-34e545c3390a-gw-dipped-i-mAOD-qualified
+56104429-a23b-42d2-9fc2-ed1aa6c15ba6,Horningsea Road,549314,262357,8.39,,,54_26,build,56104429-a23b-42d2-9fc2-ed1aa6c15ba6-gw-dipped-i-mAOD-qualified
+562d4d42-1783-4fba-a2be-b755caabd08f,Sherston,385823,185675,94.44,27.0,Great Oolite,38_18,test,562d4d42-1783-4fba-a2be-b755caabd08f-gw-dipped-i-mAOD-qualified
+569357f0-f904-45e0-a423-88665fd47cd0,Minchinhampton,388935,199025,167.04,,,38_19,test,569357f0-f904-45e0-a423-88665fd47cd0-gw-dipped-i-mAOD-qualified
+56eb0d2b-741f-4809-a549-238842eb6dbd,Uffcott,412207,177282,189.69,70.0,Chalk,41_17,build,56eb0d2b-741f-4809-a549-238842eb6dbd-gw-dipped-i-mAOD-qualified
+56f59bdc-6d85-4cea-aeab-4904474f5996,Mouldsworth,350545,371155,52.93,,,35_37,build,56f59bdc-6d85-4cea-aeab-4904474f5996-gw-dipped-i-mAOD-qualified
+575c51f9-da94-4d03-9aee-e8e211341ac4,Mustard Pot Hall,614729,275194,41.39,,,61_27,test,575c51f9-da94-4d03-9aee-e8e211341ac4-gw-dipped-i-mAOD-qualified
+578dfa1f-20cc-4417-9800-f98c60bf623f,EMRS 17,570964,157381,26.07,,,57_15,test,578dfa1f-20cc-4417-9800-f98c60bf623f-gw-dipped-i-mAOD-qualified
+57905dea-0bd1-4711-a90e-595bdb882690,Beaulieu,440064,103217,37.77,60.55,Chalk Group (undivided),44_10,test,57905dea-0bd1-4711-a90e-595bdb882690-gw-dipped-i-mAOD-qualified
+57a8277a-ac72-4298-b387-501c70e2e228,Parsons,363845,116739,67.21,36.4,Inferior Oolite,36_11,test,57a8277a-ac72-4298-b387-501c70e2e228-gw-dipped-i-mAOD-qualified
+57b5b660-eea4-4592-9401-cac802c08ed6,Oak Hill,586679,165523,18.09,,,58_16,build,57b5b660-eea4-4592-9401-cac802c08ed6-gw-dipped-i-mAOD-qualified
+5805f3cb-f7af-472f-add7-6db8d34aacce,Christchurch Park,616480,244910,15.67,,,61_24,build,5805f3cb-f7af-472f-add7-6db8d34aacce-gw-dipped-i-mAOD-qualified
+581de0ee-2ff9-4036-947c-97e63ea58825,Swallowholes,499018,485246,35.31,,CO,49_48,test,581de0ee-2ff9-4036-947c-97e63ea58825-gw-dipped-i-mAOD-qualified
+5852df4d-b7da-4af7-a422-1ad4b28d5332,Sproxton,462352,481645,71.28,,CO,46_48,test,5852df4d-b7da-4af7-a422-1ad4b28d5332-gw-dipped-i-mAOD-qualified
+58531430-e064-4f67-9d8e-84d9bb338943,Bicknor Park,584996,157720,157.29,,,58_15,build,58531430-e064-4f67-9d8e-84d9bb338943-gw-dipped-i-mAOD-qualified
+5891bdb1-7a7b-4165-94a7-b041f29efbef,Bull I th thorne,412785,366555,356.38,,,41_36,test,5891bdb1-7a7b-4165-94a7-b041f29efbef-gw-dipped-i-mAOD-qualified
+58cd56cc-2a41-4037-b7d7-a3b49a640ac5,Dudswell,496590,209682,114.59,20.5,Chalk,49_20,build,58cd56cc-2a41-4037-b7d7-a3b49a640ac5-gw-dipped-i-mAOD-qualified
+58ff276d-c13e-4132-ab4b-b179ada36c9a_SE62WRF2RD,Weeland Road Drift 2,460423,423834,5.67,,RD,46_42,build,58ff276d-c13e-4132-ab4b-b179ada36c9a_SE62WRF2RD-gw-dipped-i-mAOD-qualified
+59498cf5-6855-4b37-b3ef-817b1bf97182,Mace Farm,544973,160614,169.94,,,54_16,test,59498cf5-6855-4b37-b3ef-817b1bf97182-gw-dipped-i-mAOD-qualified
+59619d61-c4ad-4a0e-9182-70c16b00229e,Lindholme Hall,470905,406305,5.25,,,47_40,build,59619d61-c4ad-4a0e-9182-70c16b00229e-gw-dipped-i-mAOD-qualified
+598bbe57-16c9-48ff-a389-c027072c0f5b,Burton Penwardine,512765,343135,8.91,92.6,Lincolnshire Limestone,51_34,build,598bbe57-16c9-48ff-a389-c027072c0f5b-gw-dipped-i-mAOD-qualified
+5a53710f-297b-4588-b7aa-0ad5e993e003,Bottom House farm,498300,195340,78.68,23.0,Chalk,49_19,test,5a53710f-297b-4588-b7aa-0ad5e993e003-gw-dipped-i-mAOD-qualified
+5aa0528d-67f7-4594-998e-4d9b118214d9,Hibaldstow,496135,403075,25.54,15.6,Lincolnshire Limestone,49_40,test,5aa0528d-67f7-4594-998e-4d9b118214d9-gw-dipped-i-mAOD-qualified
+5b557053-8510-4173-96eb-b8e89c07e766,Spring Farm,470355,338015,32.76,,,47_33,build,5b557053-8510-4173-96eb-b8e89c07e766-gw-dipped-i-mAOD-qualified
+5bdcd238-08e1-4458-87a0-2fbb89005cd5,Sherburn Quarry 3,448976,432699,32.23,,ML,44_43,test,5bdcd238-08e1-4458-87a0-2fbb89005cd5-gw-dipped-i-mAOD-qualified
+5bde5ad0-1df6-4649-9b8a-a2eadf5ba660,North Marden,480775,116135,133.28,48.45,Chalk Group (undivided),48_11,build,5bde5ad0-1df6-4649-9b8a-a2eadf5ba660-gw-dipped-i-mAOD-qualified
+5c128550-4ed5-4c73-9fed-bf42608b0d04,Westfield Farm Norton,452162,415252,27.56,,ML,45_41,test,5c128550-4ed5-4c73-9fed-bf42608b0d04-gw-dipped-i-mAOD-qualified
+5c349761-9008-4312-b9c7-6b16967ffd81,Tollgate Farm,599741,301449,52.59,,,59_30,test,5c349761-9008-4312-b9c7-6b16967ffd81-gw-dipped-i-mAOD-qualified
+5c381d65-34b6-467e-9190-9c7da542583c,Granham Farm,418175,167485,165.26,142.0,Chak,41_16,test,5c381d65-34b6-467e-9190-9c7da542583c-gw-dipped-i-mAOD-qualified
+5c7c3674-2933-469b-a770-f7fbb851b8ff,Longdon on Tern,361515,315975,55.79,,,36_31,test,5c7c3674-2933-469b-a770-f7fbb851b8ff-gw-dipped-i-mAOD-qualified
+5c85c4fd-b1a0-42ce-a358-1eeea48649b4_8002GW,Cottam Deep,481305,379405,7.95,,,48_37,build,5c85c4fd-b1a0-42ce-a358-1eeea48649b4_8002GW-gw-dipped-i-mAOD-qualified
+5c932b26-490b-49f6-817b-ed5e2d7eea2b,Park Farm Ousden,572834,259670,81.41,,,57_25,build,5c932b26-490b-49f6-817b-ed5e2d7eea2b-gw-dipped-i-mAOD-qualified
+5cc6623a-bf5a-4364-991a-654946c8a2e1,Bole Ings,480505,388525,3.65,,,48_38,test,5cc6623a-bf5a-4364-991a-654946c8a2e1-gw-dipped-i-mAOD-qualified
+5ccb873e-ccea-40f4-8de4-af0cfe3cd737,Peak Forest,412015,378805,342.02,,,41_37,build,5ccb873e-ccea-40f4-8de4-af0cfe3cd737-gw-dipped-i-mAOD-qualified
+5d07689a-799e-4371-8c2e-db00ecdf69c0,Freckenham Road,567377,272459,13.83,,,56_27,test,5d07689a-799e-4371-8c2e-db00ecdf69c0-gw-dipped-i-mAOD-qualified
+5d4b1373-82f9-4467-b4a9-7c433bb0b036,Stafford Lodge,395145,324675,94.55,,,39_32,build,5d4b1373-82f9-4467-b4a9-7c433bb0b036-gw-dipped-i-mAOD-qualified
+5d52a28d-3e4e-4e5d-9c82-3e3469715d21,North Ormsby,527695,392985,74.76,,Lincolnshire Chalk,52_39,build,5d52a28d-3e4e-4e5d-9c82-3e3469715d21-gw-dipped-i-mAOD-qualified
+5d6dabeb-f76e-4e0e-ba27-0539c381a134_2021GW,Lower Frankton,336675,331265,80.36,,,33_33,test,5d6dabeb-f76e-4e0e-ba27-0539c381a134_2021GW-gw-dipped-i-mAOD-qualified
+5d8300dc-489e-4216-8e98-ad6b01966061,Elverland,597910,158540,84.51,,,59_15,test,5d8300dc-489e-4216-8e98-ad6b01966061-gw-dipped-i-mAOD-qualified
+5db00059-f876-4b40-96a8-627351cc9068,Old Primary School,585796,336080,23.41,,,58_33,test,5db00059-f876-4b40-96a8-627351cc9068-gw-dipped-i-mAOD-qualified
+5db063d3-149d-44e4-ac94-6a84b7a7cca6_SE72AMY0SS,Airmyn Sandstone,471139,425086,3.46,,SS,47_42,test,5db063d3-149d-44e4-ac94-6a84b7a7cca6_SE72AMY0SS-gw-dipped-i-mAOD-qualified
+5dd5f448-b5c5-4e33-a8e1-fb9dcfb4a8f3_TM26_3236,Earl Soham,623259,262717,27.38,,,62_26,build,5dd5f448-b5c5-4e33-a8e1-fb9dcfb4a8f3_TM26_3236-gw-dipped-i-mAOD-qualified
+5dd785c0-0969-4399-b36a-ad3cd663dc10,Hanthorpe,507965,323865,25.8,47.2,Lincolnshire Limestone,50_32,build,5dd785c0-0969-4399-b36a-ad3cd663dc10-gw-dipped-i-mAOD-qualified
+5dec7605-d73e-457a-9176-d8c952a0dbc9_TA04HHM0RD,Hempholme Drift,509498,449458,1.61,,RD,50_44,test,5dec7605-d73e-457a-9176-d8c952a0dbc9_TA04HHM0RD-gw-dipped-i-mAOD-qualified
+5ded4634-c78c-48df-b824-fcdddc44650e,Frith Farm,631670,143580,113.17,,,63_14,build,5ded4634-c78c-48df-b824-fcdddc44650e-gw-dipped-i-mAOD-qualified
+5eca5d6e-9f67-4af5-bff8-57f58da78e30,Bedale,424578,485125,73.62,,ML,42_48,sealed,5eca5d6e-9f67-4af5-bff8-57f58da78e30-gw-dipped-i-mAOD-qualified
+5f1ad9ed-45ff-42fc-b97d-aaff93de1ef0,Leagrave Common,505675,224613,116.63,176.78,Greensand,50_22,sealed,5f1ad9ed-45ff-42fc-b97d-aaff93de1ef0-gw-dipped-i-mAOD-qualified
+5f328a3e-53b5-47ac-a5bd-e0272db370ef,Shelton under Harley,382225,339355,127.55,,,38_33,build,5f328a3e-53b5-47ac-a5bd-e0272db370ef-gw-dipped-i-mAOD-qualified
+5f4ffbc6-ca7b-43a0-b768-e777469c2395,Kings Somborne,435756,130753,33.65,15.0,Newhaven Chalk Member,43_13,sealed,5f4ffbc6-ca7b-43a0-b768-e777469c2395-gw-dipped-i-mAOD-qualified
+5f950a61-49c2-4aac-a612-ccc753416207,Holt Farm,414765,235425,257.4,,,41_23,test,5f950a61-49c2-4aac-a612-ccc753416207-gw-dipped-i-mAOD-qualified
+5f9e9076-b537-428c-8f88-6750a9fa8903,Campdenhill Farm,414935,236635,225.49,,,41_23,test,5f9e9076-b537-428c-8f88-6750a9fa8903-gw-dipped-i-mAOD-qualified
+601551ad-3362-47c4-8f7d-82ccae962f19,Scamblesby,529005,378385,79.45,35.3,Spilsby Sandstone,52_37,build,601551ad-3362-47c4-8f7d-82ccae962f19-gw-dipped-i-mAOD-qualified
+603aa1b6-0170-43ed-8aa8-33e2005ebf11,Red Gowt Hogsthorpe,553595,369075,2.23,124.0,Spilsby Sandstone,55_36,build,603aa1b6-0170-43ed-8aa8-33e2005ebf11-gw-dipped-i-mAOD-qualified
+603ec6e7-83fe-403c-a534-b06118e4ecc5_SU37_62A,North Farm A Upper Greensands,433193,179725,127.82,130.0,Upper Greensand,43_17,build,603ec6e7-83fe-403c-a534-b06118e4ecc5_SU37_62A-gw-dipped-i-mAOD-qualified
+60cb422a-12e0-4b83-94aa-a8a4c175fd30,The Lyth,341135,333615,103.93,,,34_33,build,60cb422a-12e0-4b83-94aa-a8a4c175fd30-gw-dipped-i-mAOD-qualified
+6107a2a2-6415-407e-9865-7ce11389a19e,Buxton Heath,617220,321530,33.29,,,61_32,build,6107a2a2-6415-407e-9865-7ce11389a19e-gw-dipped-i-mAOD-qualified
+6112b5e7-b3ef-4da0-a4a6-13a34fed6b03,Weir Brook,335005,324295,78.45,,,33_32,build,6112b5e7-b3ef-4da0-a4a6-13a34fed6b03-gw-dipped-i-mAOD-qualified
+614b0d21-b4c6-4640-8814-7d200002debb,Blowing Stone Cottage,432320,187560,127.5,18.0,Upper Greensand,43_18,test,614b0d21-b4c6-4640-8814-7d200002debb-gw-dipped-i-mAOD-qualified
+61642e10-cc74-48e4-9763-8f0cb7c17760,Apes Down,445491,87220,65.95,101.0,Chalk Group (undivided),44_8,test,61642e10-cc74-48e4-9763-8f0cb7c17760-gw-dipped-i-mAOD-qualified
+61f9b05c-1752-4bcf-94cb-67b4c536381e,Westerley,505649,194842,68.53,26.5,Chalk,50_19,test,61f9b05c-1752-4bcf-94cb-67b4c536381e-gw-dipped-i-mAOD-qualified
+6201a282-d943-40ab-8f0e-80262dfe655e,The Grange Barn,611868,262563,46.65,,,61_26,build,6201a282-d943-40ab-8f0e-80262dfe655e-gw-dipped-i-mAOD-qualified
+623bfe4f-3d9e-4310-8933-80fc091c510c,Crichel Chitterwood,396079,108528,96.59,100.0,Chalk,39_10,build,623bfe4f-3d9e-4310-8933-80fc091c510c-gw-dipped-i-mAOD-qualified
+623f0afe-fc07-4834-9f6f-99d2959e3d5e_142204710,Lone Farm Near,453581,134276,81.99,60.0,Seaford Chalk Member,45_13,test,623f0afe-fc07-4834-9f6f-99d2959e3d5e_142204710-gw-dipped-i-mAOD-qualified
+62d005cc-fcda-4d67-8bba-67463b25376e,Turnworth,381559,108649,160.54,100.0,Chalk,38_10,sealed,62d005cc-fcda-4d67-8bba-67463b25376e-gw-dipped-i-mAOD-qualified
+62ff7df7-6c26-44dc-b8ef-0123689ff5b3,Riverhead,550649,156385,79.42,,,55_15,build,62ff7df7-6c26-44dc-b8ef-0123689ff5b3-gw-dipped-i-mAOD-qualified
+6338d0ee-6a39-4d9f-8781-ccdef4ea2df3,Hall Farf Fen,648197,317237,1.88,,,64_31,test,6338d0ee-6a39-4d9f-8781-ccdef4ea2df3-gw-dipped-i-mAOD-qualified
+63481815-a9d3-432e-a0e3-e5b297008edb,Chipley,311702,125300,89.92,109.7,Otter Sandstone,31_12,test,63481815-a9d3-432e-a0e3-e5b297008edb-gw-dipped-i-mAOD-qualified
+63b675c7-3f8c-470f-8bbf-c405689efbb1_TA02ALYTCC,Anlaby Top,503305,427903,7.05,,CC,50_42,build,63b675c7-3f8c-470f-8bbf-c405689efbb1_TA02ALYTCC-gw-dipped-i-mAOD-qualified
+64744eb1-37bf-4f34-96a6-e1bf1d1b6094,Goxhill Haven,511985,425405,3.01,90.4,Lincolnshire Chalk,51_42,build,64744eb1-37bf-4f34-96a6-e1bf1d1b6094-gw-dipped-i-mAOD-qualified
+647e698e-95db-4442-939f-7c3352b363c2,Leys Farm,594544,302930,80.61,,,59_30,test,647e698e-95db-4442-939f-7c3352b363c2-gw-dipped-i-mAOD-qualified
+64b9b8fa-d8e1-41df-9fe1-acc1be6b02bb,White Cottage,563975,235655,69.27,21.71,chalk,56_23,sealed,64b9b8fa-d8e1-41df-9fe1-acc1be6b02bb-gw-dipped-i-mAOD-qualified
+64e788c1-aa2f-4812-80ea-625857b6f80a,Braydon Hook,421605,167355,150.56,26.0,Chalk,42_16,test,64e788c1-aa2f-4812-80ea-625857b6f80a-gw-dipped-i-mAOD-qualified
+650599ba-29fa-4cdd-a932-e19959aa2a13,Kings Coppice,358045,396795,38.48,,,35_39,test,650599ba-29fa-4cdd-a932-e19959aa2a13-gw-dipped-i-mAOD-qualified
+65e8c95d-ac56-4ddf-bae9-3ff7f13d851c,Glaven Bridge,604260,343810,3.61,,,60_34,test,65e8c95d-ac56-4ddf-bae9-3ff7f13d851c-gw-dipped-i-mAOD-qualified
+664df96e-d57c-438b-a2b7-6bff661c68bc,Chessell,439855,85385,98.84,69.0,Chalk Group (undivided),43_8,build,664df96e-d57c-438b-a2b7-6bff661c68bc-gw-dipped-i-mAOD-qualified
+668c13a3-489b-42de-b1db-a1ff877df768,Barton le Street,472329,474168,40.39,,CO,47_47,test,668c13a3-489b-42de-b1db-a1ff877df768-gw-dipped-i-mAOD-qualified
+66caada4-aab4-415a-9eba-1e21dfdaee6e_90898244,Brokenborough 3,391400,189300,75.08,101.0,Inferior Oolite,39_18,build,66caada4-aab4-415a-9eba-1e21dfdaee6e_90898244-gw-dipped-i-mAOD-qualified
+66caada4-aab4-415a-9eba-1e21dfdaee6e_91498242,Brokenborough 2,391401,189301,74.96,45.9,Great Oolite,39_18,build,66caada4-aab4-415a-9eba-1e21dfdaee6e_91498242-gw-dipped-i-mAOD-qualified
+6700d605-19c5-40e5-8bf9-d4a152fb1ce5,Brassington,422285,354145,257.49,,,42_35,sealed,6700d605-19c5-40e5-8bf9-d4a152fb1ce5-gw-dipped-i-mAOD-qualified
+6755de02-8e7d-4520-b452-a4622ee2e018,Deeping St Nicholas,522295,317985,3.52,111.5,Lincolnshire Limestone,52_31,test,6755de02-8e7d-4520-b452-a4622ee2e018-gw-dipped-i-mAOD-qualified
+6774e873-b9a6-441f-86f1-2d889dd1e07c,Bushy Bottom,523534,109306,75.58,75.0,Chalk Group (undivided),52_10,build,6774e873-b9a6-441f-86f1-2d889dd1e07c-gw-dipped-i-mAOD-qualified
+67906420-4356-4298-b472-8e5b0bc0614f,Yewlands,544306,128816,121.52,,,54_12,build,67906420-4356-4298-b472-8e5b0bc0614f-gw-dipped-i-mAOD-qualified
+67ad79a5-20ab-4d19-81f2-2e4ddbff3538,Hollow Lane,624313,299522,12.59,,,62_29,test,67ad79a5-20ab-4d19-81f2-2e4ddbff3538-gw-dipped-i-mAOD-qualified
+67ae4b98-ca8f-48c1-8ded-091cde1bb391,Knaves Acre,556213,118826,86.68,15.2,Wealden Group (Sands and Clays),55_11,test,67ae4b98-ca8f-48c1-8ded-091cde1bb391-gw-dipped-i-mAOD-qualified
+67c1c6de-4ad2-4636-ab5a-e0857ba15ec1,Chilgrove House,483527,114384,77.74,43.16,Chalk Group (undivided),48_11,build,67c1c6de-4ad2-4636-ab5a-e0857ba15ec1-gw-dipped-i-mAOD-qualified
+6819547e-c40c-4a60-af77-1c1df8a87cfe,Highfield Farm,532398,240510,61.68,,,53_24,test,6819547e-c40c-4a60-af77-1c1df8a87cfe-gw-dipped-i-mAOD-qualified
+68306c27-266d-4ffe-bf98-77c07a7ab507,Findon North Farm,511935,110715,84.5,76.0,Chalk Group (undivided),51_11,build,68306c27-266d-4ffe-bf98-77c07a7ab507-gw-dipped-i-mAOD-qualified
+6857fd53-b4fa-4871-8a02-19a32297d594,Frome,377287,149764,58.79,25.1,Inferor Oolite & Lias Group & Old Red Sandstone,37_14,test,6857fd53-b4fa-4871-8a02-19a32297d594-gw-dipped-i-mAOD-qualified
+68bcbd8b-90a7-4111-a258-86fa846afb14,Weeting,579298,291312,33.75,,,57_29,test,68bcbd8b-90a7-4111-a258-86fa846afb14-gw-dipped-i-mAOD-qualified
+69cd213f-b368-4f91-9c14-c534256646ce,Langton,538925,370405,27.21,11.0,Spilsby Sandstone,53_37,build,69cd213f-b368-4f91-9c14-c534256646ce-gw-dipped-i-mAOD-qualified
+69d7a11a-f777-4047-b29a-7b9ca107b37c,Manor Farm Bradley,523925,406725,20.64,,Lincolnshire Chalk,52_40,test,69d7a11a-f777-4047-b29a-7b9ca107b37c-gw-dipped-i-mAOD-qualified
+6a30a04f-f976-4544-8da9-deced6c83580,Fringford,460435,228545,111.88,28.0,Great Oolite,46_22,test,6a30a04f-f976-4544-8da9-deced6c83580-gw-dipped-i-mAOD-qualified
+6a4eea14-01ac-4f4f-996c-87977678d66d,Thorpe on the Hill,489605,366055,14.2,,Superficial Sands and Gravels,48_36,build,6a4eea14-01ac-4f4f-996c-87977678d66d-gw-dipped-i-mAOD-qualified
+6a7b10c4-88ad-4475-8577-2c5d9de97576,Rougham Place,592057,262988,63.88,,,59_26,test,6a7b10c4-88ad-4475-8577-2c5d9de97576-gw-dipped-i-mAOD-qualified
+6abc3e6d-da2a-4bbd-910f-9698fe420419_TQ26_143A,Beddington Chalk,529825,166225,34.41,,,52_16,sealed,6abc3e6d-da2a-4bbd-910f-9698fe420419_TQ26_143A-gw-dipped-i-mAOD-qualified
+6abc3e6d-da2a-4bbd-910f-9698fe420419_TQ26_143BL,Beddington Lower Sand,529825,166225,34.21,,,52_16,sealed,6abc3e6d-da2a-4bbd-910f-9698fe420419_TQ26_143BL-gw-dipped-i-mAOD-qualified
+6ac3e70c-c0cd-4b3d-8e76-2213fc1909eb,Poplar Farm,565198,227026,81.02,110.0,Chalk,56_22,test,6ac3e70c-c0cd-4b3d-8e76-2213fc1909eb-gw-dipped-i-mAOD-qualified
+6ad0690f-c0c9-4587-aa54-63c893f97c03,Upper Campsfield Farm,446580,216540,82.93,48.0,Great Oolite,44_21,sealed,6ad0690f-c0c9-4587-aa54-63c893f97c03-gw-dipped-i-mAOD-qualified
+6afd43a2-f083-4b13-9ae5-2356e0e6fe63,Rectory Road,579800,225190,67.36,103.65,Chalk,57_22,build,6afd43a2-f083-4b13-9ae5-2356e0e6fe63-gw-dipped-i-mAOD-qualified
+6b89e5b7-b65a-4fd0-adc0-67bdaf8c3c1e_1197GW,Park House Deep,411375,296485,113.75,,,41_29,test,6b89e5b7-b65a-4fd0-adc0-67bdaf8c3c1e_1197GW-gw-dipped-i-mAOD-qualified
+6c204335-8147-4f7f-a834-b051f27a5a0c_244150008,Pulborough Brooks 11,506014,117983,3.32,,Lower Greensand Group (undivided),50_11,build,6c204335-8147-4f7f-a834-b051f27a5a0c_244150008-gw-dipped-i-mAOD-qualified
+6ce8f192-97cf-491c-bf18-6f955e849715,Halifax Thrum Hall,407601,425301,228.36,,MG,40_42,sealed,6ce8f192-97cf-491c-bf18-6f955e849715-gw-dipped-i-mAOD-qualified
+6d258a84-605a-4093-a1ac-6bbb8576a588,Wrestlingworth Plantation,524469,248441,71.96,,,52_24,build,6d258a84-605a-4093-a1ac-6bbb8576a588-gw-dipped-i-mAOD-qualified
+6d92c418-9269-4514-81ae-cc57a4bc4c96,Stores Cottage,371695,219735,66.4,,,37_21,test,6d92c418-9269-4514-81ae-cc57a4bc4c96-gw-dipped-i-mAOD-qualified
+6e0185e7-aaf1-4382-8956-1fce171d410b,Graylingwell Farm,487229,106593,22.06,9.8,Chalk Group (undivided),48_10,build,6e0185e7-aaf1-4382-8956-1fce171d410b-gw-dipped-i-mAOD-qualified
+6ea4ec77-6484-4688-a0c8-da4e16f06ef0_TQ48_72D,Crossness Chalk,548249,180601,1.15,,,54_18,test,6ea4ec77-6484-4688-a0c8-da4e16f06ef0_TQ48_72D-gw-dipped-i-mAOD-qualified
+6f286a38-b5ea-4180-9d07-8965d9182ebc,Kelham Hills,475925,356865,56.01,,,47_35,sealed,6f286a38-b5ea-4180-9d07-8965d9182ebc-gw-dipped-i-mAOD-qualified
+70073f33-1550-404a-85ca-e1bc6b476e21,Vicarage Farm,558418,262932,29.04,,,55_26,build,70073f33-1550-404a-85ca-e1bc6b476e21-gw-dipped-i-mAOD-qualified
+706f6c26-53ea-4585-a47a-956023d162d8,Orcheston Down,404230,146363,93.08,26.0,Chalk,40_14,test,706f6c26-53ea-4585-a47a-956023d162d8-gw-dipped-i-mAOD-qualified
+7070d94b-ad34-4d25-b110-5153bd77db60,Shutt Lane,378585,333005,134.13,,,37_33,test,7070d94b-ad34-4d25-b110-5153bd77db60-gw-dipped-i-mAOD-qualified
+707cedfb-1d7f-4329-8018-cfb16ea62812,Edgeworth,394145,205985,216.54,,,39_20,build,707cedfb-1d7f-4329-8018-cfb16ea62812-gw-dipped-i-mAOD-qualified
+70b35094-d342-4a50-82b1-c8487f92c7e3,Dencher Wood,496605,110305,81.39,85.0,Chalk Group (undivided),49_11,build,70b35094-d342-4a50-82b1-c8487f92c7e3-gw-dipped-i-mAOD-qualified
+70ea537d-ab3f-4a0a-958b-d64174339728,Charleston Bottom,555077,100881,95.42,106.07,Chalk Group (undivided),55_10,test,70ea537d-ab3f-4a0a-958b-d64174339728-gw-dipped-i-mAOD-qualified
+70fda763-9d16-4af9-984a-ff3bfbc32e4c,Ashington Jinkes Farm,511805,115445,46.63,14.77,Hythe Formation (Lower Greensand),51_11,build,70fda763-9d16-4af9-984a-ff3bfbc32e4c-gw-dipped-i-mAOD-qualified
+71045dee-f9fb-4fe3-9e09-d06d0b274263,Glebe Farm,652462,288250,17.47,,,65_28,test,71045dee-f9fb-4fe3-9e09-d06d0b274263-gw-dipped-i-mAOD-qualified
+71631757-92b4-4238-ab48-baf5a27e35f7,Hollybush Farm,501420,209970,120.17,35.66,Chalk,50_20,build,71631757-92b4-4238-ab48-baf5a27e35f7-gw-dipped-i-mAOD-qualified
+71795a1b-b4d8-4269-a59c-36c6397e89a3,Stevington Belt,499558,252766,42.66,,,49_25,test,71795a1b-b4d8-4269-a59c-36c6397e89a3-gw-dipped-i-mAOD-qualified
+71b9d4f0-1c29-47b1-8cc5-409cde9ad94f,Langley Street,637003,302042,0.33,,,63_30,build,71b9d4f0-1c29-47b1-8cc5-409cde9ad94f-gw-dipped-i-mAOD-qualified
+71c2486c-22cc-46c9-8504-ba3307ae2328,Immingham,521285,414955,4.12,89.4,Lincolnshire Chalk,52_41,test,71c2486c-22cc-46c9-8504-ba3307ae2328-gw-dipped-i-mAOD-qualified
+71d9c731-a3ef-46d7-93a7-10b8b88efae2,Paddock Bridge,333905,332925,91.77,,,33_33,test,71d9c731-a3ef-46d7-93a7-10b8b88efae2-gw-dipped-i-mAOD-qualified
+722018ba-3640-48ae-bc63-e44aa5b2b99f,The Barracks,446625,181565,150.6,116.0,Chalk,44_18,test,722018ba-3640-48ae-bc63-e44aa5b2b99f-gw-dipped-i-mAOD-qualified
+72c4286f-54bc-4662-a024-2cfed38614c6,Mimram 5,521560,216650,70.73,35.1,Chalk,52_21,build,72c4286f-54bc-4662-a024-2cfed38614c6-gw-dipped-i-mAOD-qualified
+72c5b4d2-2381-4c35-ae70-8794d66e37f4,Chammens Hill,359125,96474,177.28,80.0,Upper Greensand,35_9,build,72c5b4d2-2381-4c35-ae70-8794d66e37f4-gw-dipped-i-mAOD-qualified
+73143b66-c57a-4024-8471-c9ea4a864e63,Claxby,544995,371185,47.46,,Lincolnshire Chalk,54_37,build,73143b66-c57a-4024-8471-c9ea4a864e63-gw-dipped-i-mAOD-qualified
+73c00f35-aded-4c7f-b409-f9d2a8b6688f,Hall Gardens,450715,337235,79.08,,,45_33,test,73c00f35-aded-4c7f-b409-f9d2a8b6688f-gw-dipped-i-mAOD-qualified
+73f09b62-95bf-4fe5-829b-a9e1719f4777,Bitchfield,498485,328575,69.16,51.0,Lincolnshire Limestone,49_32,build,73f09b62-95bf-4fe5-829b-a9e1719f4777-gw-dipped-i-mAOD-qualified
+7410f4d6-6721-44ca-b09a-9164b3d6436b,Solent Business Park,453231,109335,15.23,89.0,Lewes Nodular Chalk Member,45_10,test,7410f4d6-6721-44ca-b09a-9164b3d6436b-gw-dipped-i-mAOD-qualified
+74417f0f-f730-4da6-a7b1-4f1ca16f90d3,Patterdown,390751,171344,53.8,89.6,Great Oolite & Fuller's Earth,39_17,build,74417f0f-f730-4da6-a7b1-4f1ca16f90d3-gw-dipped-i-mAOD-qualified
+746e666e-6641-43d8-96b6-d8a760fb705c,Bagnor Manor,444882,169724,86.48,30.0,Chalk,44_16,test,746e666e-6641-43d8-96b6-d8a760fb705c-gw-dipped-i-mAOD-qualified
+7477e564-c0d0-4cfd-b0f1-c94b406f823b,Coxs 6,359625,310855,77.9,,,35_31,build,7477e564-c0d0-4cfd-b0f1-c94b406f823b-gw-dipped-i-mAOD-qualified
+748eba36-9fec-4fdc-ba0e-8a6dfaf7089b,Cherrington,366695,319735,61.92,,,36_31,test,748eba36-9fec-4fdc-ba0e-8a6dfaf7089b-gw-dipped-i-mAOD-qualified
+74978a8a-71e3-4c75-8ac3-550fdbe11922,School Lane,557690,167110,104.65,,,55_16,build,74978a8a-71e3-4c75-8ac3-550fdbe11922-gw-dipped-i-mAOD-qualified
+751e0b39-f04b-4082-9cca-13cdbdff804a,Brocton Park Farm,395495,320105,115.87,,,39_32,build,751e0b39-f04b-4082-9cca-13cdbdff804a-gw-dipped-i-mAOD-qualified
+753ca2e5-e727-481d-b08c-951debc9bd29,The Hall Brinton,603791,335836,44.6,,,60_33,test,753ca2e5-e727-481d-b08c-951debc9bd29-gw-dipped-i-mAOD-qualified
+75d2ef3c-2f6e-464b-b767-04af62439e68,Crostwick Marsh,626279,316569,2.56,,,62_31,test,75d2ef3c-2f6e-464b-b767-04af62439e68-gw-dipped-i-mAOD-qualified
+769e1029-fb18-4504-893a-e9141d48d320,Shipstones Brewery,455575,342015,37.23,,,45_34,build,769e1029-fb18-4504-893a-e9141d48d320-gw-dipped-i-mAOD-qualified
+77045350-727c-4bba-8383-35f90086156f,Stubbings,484945,181495,69.19,45.72,Chalk,48_18,test,77045350-727c-4bba-8383-35f90086156f-gw-dipped-i-mAOD-qualified
+772a0da8-e31e-4b59-a16e-bfd543a9a8a3,Westoe Farm,560132,245034,62.68,,,56_24,build,772a0da8-e31e-4b59-a16e-bfd543a9a8a3-gw-dipped-i-mAOD-qualified
+777735ab-0ea1-4b96-8016-464a2f662629,Newfield Farm Pimperne,390234,110309,65.64,40.0,Chalk,39_11,build,777735ab-0ea1-4b96-8016-464a2f662629-gw-dipped-i-mAOD-qualified
+78086386-f120-4a25-a258-ca6582b8742b,Windmill Barrow,393744,97579,58.9,50.5,Chalk,39_9,test,78086386-f120-4a25-a258-ca6582b8742b-gw-dipped-i-mAOD-qualified
+782c670d-8e0e-457e-bbd5-87d477577ff2,Firle Village,546645,107637,23.36,6.0,West Melbury Marly Chalk,54_10,test,782c670d-8e0e-457e-bbd5-87d477577ff2-gw-dipped-i-mAOD-qualified
+783d5069-b1f0-4808-9491-9fd345afd03c,New House Farm,347205,368455,20.95,,,34_36,test,783d5069-b1f0-4808-9491-9fd345afd03c-gw-dipped-i-mAOD-qualified
+785e2787-7195-43a8-9b36-e0d6d08dc9e1,Hill Farm,593268,247808,72.07,,,59_24,build,785e2787-7195-43a8-9b36-e0d6d08dc9e1-gw-dipped-i-mAOD-qualified
+78c43624-0cfa-4da7-9be5-71cb500b041d,Coven Lane,389865,304415,105.61,,,38_30,test,78c43624-0cfa-4da7-9be5-71cb500b041d-gw-dipped-i-mAOD-qualified
+793cf4ba-e73b-4db0-8f81-7a14d8d81e58,High Eggborough,457478,421839,10.8,,SS,45_42,build,793cf4ba-e73b-4db0-8f81-7a14d8d81e58-gw-dipped-i-mAOD-qualified
+795af752-f558-4101-95a6-399e9e1aeba0,Bass Charrington,447756,443533,26.29,,ML,44_44,test,795af752-f558-4101-95a6-399e9e1aeba0-gw-dipped-i-mAOD-qualified
+796250ec-41e5-4428-8c02-3a910d6f608a,Catshill,395765,273845,121.34,,,39_27,test,796250ec-41e5-4428-8c02-3a910d6f608a-gw-dipped-i-mAOD-qualified
+79656fa0-b7d2-4428-9b62-1037f30f54c3,Wilsford Heath,498295,341675,88.1,34.8,Lincolnshire Limestone,49_34,test,79656fa0-b7d2-4428-9b62-1037f30f54c3-gw-dipped-i-mAOD-qualified
+7982fec4-ffd8-424f-b198-af6b58e9796c,Trafalgar square,529974,180507,12.89,120.7,Chalk,52_18,build,7982fec4-ffd8-424f-b198-af6b58e9796c-gw-dipped-i-mAOD-qualified
+799b6ed6-26ea-43c6-b7cb-340401c23fe3,Gosmore,518675,227596,79.02,,,51_22,sealed,799b6ed6-26ea-43c6-b7cb-340401c23fe3-gw-dipped-i-mAOD-qualified
+79d6e2d3-e12a-4eb6-a5d3-aa7929bef84d,Milston Drove,418328,146420,132.83,75.0,Chalk,41_14,build,79d6e2d3-e12a-4eb6-a5d3-aa7929bef84d-gw-dipped-i-mAOD-qualified
+7aab8ccc-0cdb-46ae-be92-d448da1497b5,Howbery,461785,189885,50.08,30.0,Upper Greensand,46_18,test,7aab8ccc-0cdb-46ae-be92-d448da1497b5-gw-dipped-i-mAOD-qualified
+7ac8d47f-02a6-4bdd-a0db-e4604930b47c,Calvesleys Farm,456280,175344,121.74,,Chalk,45_17,sealed,7ac8d47f-02a6-4bdd-a0db-e4604930b47c-gw-dipped-i-mAOD-qualified
+7af3c227-b034-45c2-bc86-9c685b0500e4,Hatchley Lane,451689,120341,40.23,40.0,Lambeth Group Sands (undivided),45_12,build,7af3c227-b034-45c2-bc86-9c685b0500e4-gw-dipped-i-mAOD-qualified
+7b79f68d-c449-47fb-9ef4-6a4c336d230b,Naphens Farm,577902,279029,48.93,,,57_27,build,7b79f68d-c449-47fb-9ef4-6a4c336d230b-gw-dipped-i-mAOD-qualified
+7b841dd8-1745-4d34-8c30-242c531c12b2_1200GW,Weeford Flats Shallow,414375,304615,96.21,,,41_30,test,7b841dd8-1745-4d34-8c30-242c531c12b2_1200GW-gw-dipped-i-mAOD-qualified
+7b891f83-384b-4de8-bf7f-0285159f1186,Garston,340605,384255,21.16,,,34_38,test,7b891f83-384b-4de8-bf7f-0285159f1186-gw-dipped-i-mAOD-qualified
+7b8a91e3-6c6f-4cd5-ade4-16427b50b942,Eastry,630430,153340,18.94,,,63_15,test,7b8a91e3-6c6f-4cd5-ade4-16427b50b942-gw-dipped-i-mAOD-qualified
+7c0944f3-d66e-45c4-9cdd-8fa230c9ffd6,Elloughton,493890,428182,15.14,,JK,49_42,build,7c0944f3-d66e-45c4-9cdd-8fa230c9ffd6-gw-dipped-i-mAOD-qualified
+7c9c05a0-ba9f-4bcc-84b1-830ad1fdf7d8,Beech Tree Cottage,418457,129299,81.12,31.1,Spetisbury Chalk Member,41_12,build,7c9c05a0-ba9f-4bcc-84b1-830ad1fdf7d8-gw-dipped-i-mAOD-qualified
+7cd246a8-5642-40f1-acb6-221513d4dec2_142207939,Crabwood Deep,443455,129225,117.82,100.0,Chalk Group (undivided),44_12,build,7cd246a8-5642-40f1-acb6-221513d4dec2_142207939-gw-dipped-i-mAOD-qualified
+7cf8196e-301b-477a-ab0d-4d343350b14d,Grimsthorpe Park,504635,320385,36.02,17.5,Lincolnshire Limestone,50_32,build,7cf8196e-301b-477a-ab0d-4d343350b14d-gw-dipped-i-mAOD-qualified
+7d73034a-bbef-440a-a856-97282f6c157b,Cromer Road,616459,342217,36.11,,,61_34,sealed,7d73034a-bbef-440a-a856-97282f6c157b-gw-dipped-i-mAOD-qualified
+7db3ccec-4974-414e-bc22-03a58d3b542e,Burlington,377905,311595,99.6,,,37_31,test,7db3ccec-4974-414e-bc22-03a58d3b542e-gw-dipped-i-mAOD-qualified
+7dc54173-3bca-4c5f-83ab-ea1d67871895,Ingoldmells,555675,367865,2.25,,Lincolnshire Chalk,55_36,build,7dc54173-3bca-4c5f-83ab-ea1d67871895-gw-dipped-i-mAOD-qualified
+7e17e6aa-a529-4d9b-b963-73bc29e2bf13,Marrs Cross,363126,100233,121.01,20.0,Chalk & Upper Greensand,36_10,test,7e17e6aa-a529-4d9b-b963-73bc29e2bf13-gw-dipped-i-mAOD-qualified
+7e8aba72-e78c-4698-aa3c-f9d304ed5522,Welton le Wold,525655,386005,139.6,,Lincolnshire Chalk,52_38,build,7e8aba72-e78c-4698-aa3c-f9d304ed5522-gw-dipped-i-mAOD-qualified
+7e936570-54cc-4a55-9a28-6d4e9c62b296,Three Barrows,405795,167455,169.32,129.0,Chalk,40_16,test,7e936570-54cc-4a55-9a28-6d4e9c62b296-gw-dipped-i-mAOD-qualified
+7eb58543-8e4c-4a0c-b125-8aa7da1511d4,Badlingham,567282,270541,17.51,,,56_27,test,7eb58543-8e4c-4a0c-b125-8aa7da1511d4-gw-dipped-i-mAOD-qualified
+7ef0b785-df23-4f0b-b8c7-eac0882e749f,Brightstone,443300,84200,187.44,150.0,Chalk Group (undivided),44_8,test,7ef0b785-df23-4f0b-b8c7-eac0882e749f-gw-dipped-i-mAOD-qualified
+7f8cf983-71f2-46ab-b4ec-ce597d951fb4,Tank Hall,573361,265052,58.74,,,57_26,build,7f8cf983-71f2-46ab-b4ec-ce597d951fb4-gw-dipped-i-mAOD-qualified
+80050671-cfa6-4959-86fb-6db8ec262a93_SE18FH00MG,Finghall Millstone Grit,417468,489412,152.69,,MG,41_48,build,80050671-cfa6-4959-86fb-6db8ec262a93_SE18FH00MG-gw-dipped-i-mAOD-qualified
+80050671-cfa6-4959-86fb-6db8ec262a93_SE18FH01RD,Finghall Drift,417468,489412,152.69,,RD,41_48,build,80050671-cfa6-4959-86fb-6db8ec262a93_SE18FH01RD-gw-dipped-i-mAOD-qualified
+806c1879-7173-457d-93a3-37444bc9060a,Stratton Audley,460560,226430,120.42,39.0,Inferior Oolite,46_22,test,806c1879-7173-457d-93a3-37444bc9060a-gw-dipped-i-mAOD-qualified
+808c67d8-049b-4bd1-ad1b-d3164970d6cd,Manor Farm Codford,397640,142283,88.1,,Chalk,39_14,test,808c67d8-049b-4bd1-ad1b-d3164970d6cd-gw-dipped-i-mAOD-qualified
+80c7b2ef-a540-458e-b200-1c4b4422ccce,Tiddington,422592,255936,41.91,,,42_25,build,80c7b2ef-a540-458e-b200-1c4b4422ccce-gw-dipped-i-mAOD-qualified
+80dd80f5-ec1f-4671-b2ef-1b63fa38e2e9,Lower Green,589419,259628,72.28,,,58_25,build,80dd80f5-ec1f-4671-b2ef-1b63fa38e2e9-gw-dipped-i-mAOD-qualified
+811d9a8f-67ac-475f-b939-b85cd323afa1,Cheveley Park,566892,260641,97.73,,,56_26,test,811d9a8f-67ac-475f-b939-b85cd323afa1-gw-dipped-i-mAOD-qualified
+814c9091-9ccc-4512-93ab-5fd08df8d2a0,Beenham,459335,169345,100.39,144.0,Chalk,45_16,sealed,814c9091-9ccc-4512-93ab-5fd08df8d2a0-gw-dipped-i-mAOD-qualified
+81a8fc18-8dcf-4452-9563-eecd308351cd,Parrs Barn,460000,125150,149.5,87.1,Newhaven Chalk Member,46_12,test,81a8fc18-8dcf-4452-9563-eecd308351cd-gw-dipped-i-mAOD-qualified
+820a6c3b-fef6-488f-b6e3-9b46215a3298,Beadlam Grange,464176,484258,60.08,,CO,46_48,test,820a6c3b-fef6-488f-b6e3-9b46215a3298-gw-dipped-i-mAOD-qualified
+82278f94-a213-47cc-a948-edf82a8c1c63,East Farm,587342,278990,36.78,,,58_27,build,82278f94-a213-47cc-a948-edf82a8c1c63-gw-dipped-i-mAOD-qualified
+823db21f-7ba7-46e8-a6ce-09a29d62c62a,Whitewebbs,531830,199830,36.84,34.6,Chalk,53_19,build,823db21f-7ba7-46e8-a6ce-09a29d62c62a-gw-dipped-i-mAOD-qualified
+82e74547-4868-4894-bbc3-fb1389b743a7,Willowgarth Pond,438864,480446,26.03,,RD,43_48,build,82e74547-4868-4894-bbc3-fb1389b743a7-gw-dipped-i-mAOD-qualified
+82e97740-2b36-482b-a769-d35184923100,Fenn Green Farm,377155,283255,125.66,,,37_28,build,82e97740-2b36-482b-a769-d35184923100-gw-dipped-i-mAOD-qualified
+82f8c28d-b1a6-401e-8f48-00ba96c1fc78,Bembridge Fort,462605,85905,103.03,104.0,Chalk Group (undivided),46_8,test,82f8c28d-b1a6-401e-8f48-00ba96c1fc78-gw-dipped-i-mAOD-qualified
+831d54b7-5578-464e-bab8-d15e5acecf78,Kersey,600365,244360,27.23,,,60_24,test,831d54b7-5578-464e-bab8-d15e5acecf78-gw-dipped-i-mAOD-qualified
+84772966-d88a-4f52-86f3-7b33c587fd0c,Coppins,503540,182000,50.81,104.85,Chalk,50_18,build,84772966-d88a-4f52-86f3-7b33c587fd0c-gw-dipped-i-mAOD-qualified
+84e022aa-ded4-4bb8-9d73-be161b08a6c9,Woodbastwick Hall,633455,316065,3.07,,,63_31,test,84e022aa-ded4-4bb8-9d73-be161b08a6c9-gw-dipped-i-mAOD-qualified
+84ef621a-0d0a-41b3-ab5d-4ae637423076,Bures Water Tower,590159,231045,73.19,,,59_23,build,84ef621a-0d0a-41b3-ab5d-4ae637423076-gw-dipped-i-mAOD-qualified
+84f8a537-ab6d-4c3f-90fa-5b7e9dbc1f99,Careby,502675,315495,36.29,,Lincolnshire Limestone,50_31,test,84f8a537-ab6d-4c3f-90fa-5b7e9dbc1f99-gw-dipped-i-mAOD-qualified
+84fb3247-7188-4c1b-9d50-eef7b5053400_90887433,Biddestone 3,387019,172876,106.82,110.0,Inferior Oolite,38_17,build,84fb3247-7188-4c1b-9d50-eef7b5053400_90887433-gw-dipped-i-mAOD-qualified
+84fb3247-7188-4c1b-9d50-eef7b5053400_91487434,Biddestone 2,387048,172874,106.72,45.0,Great Oolite,38_17,build,84fb3247-7188-4c1b-9d50-eef7b5053400_91487434-gw-dipped-i-mAOD-qualified
+8521d2f9-b23c-4e79-9f75-cbe94571bbeb,Mid Comp Farm,563456,156631,109.04,,,56_15,build,8521d2f9-b23c-4e79-9f75-cbe94571bbeb-gw-dipped-i-mAOD-qualified
+853a6f8b-f5e3-4335-abfb-4593bf1a7066,Ashley Gardens,529329,179090,9.83,152.0,Chalk,52_17,build,853a6f8b-f5e3-4335-abfb-4593bf1a7066-gw-dipped-i-mAOD-qualified
+8556bfb6-91ef-4307-b906-9577abb37f70,Gamston,470355,376585,25.46,,,47_37,test,8556bfb6-91ef-4307-b906-9577abb37f70-gw-dipped-i-mAOD-qualified
+85676d59-fd55-4795-8fa8-5f2f50a24405,Longsite Lane,386945,384475,78.07,,,38_38,sealed,85676d59-fd55-4795-8fa8-5f2f50a24405-gw-dipped-i-mAOD-qualified
+8594ffab-e6e7-4d3c-a29f-087e5f849baa,Thursley,490685,140695,64.2,20.0,"Lower Greensand, Folkestone Formation",49_14,build,8594ffab-e6e7-4d3c-a29f-087e5f849baa-gw-dipped-i-mAOD-qualified
+85c18fe0-e876-448a-9aea-f937e58ddbc4,Meridian,461405,349185,57.9,,,46_34,sealed,85c18fe0-e876-448a-9aea-f937e58ddbc4-gw-dipped-i-mAOD-qualified
+85c271f9-2fda-4d43-ac2b-da472140608b,Fulstow,533225,395935,8.38,105.0,Lincolnshire Chalk,53_39,test,85c271f9-2fda-4d43-ac2b-da472140608b-gw-dipped-i-mAOD-qualified
+85f1918d-c392-4670-8075-e88298e6f067,Easinghope Farm,374412,257253,96.36,,,37_25,test,85f1918d-c392-4670-8075-e88298e6f067-gw-dipped-i-mAOD-qualified
+86898eb4-3185-49b8-8a1c-ede9915161cf,Swaton Fen,516275,336285,2.38,,Lincolnshire Limestone,51_33,build,86898eb4-3185-49b8-8a1c-ede9915161cf-gw-dipped-i-mAOD-qualified
+868d70c0-103e-4099-8301-c4bbbee2556d,Morestead Hill,450824,125741,63.28,33.2,Seaford Chalk Member,45_12,build,868d70c0-103e-4099-8301-c4bbbee2556d-gw-dipped-i-mAOD-qualified
+86aadbb5-aaab-4588-ab1a-0ddda8ad45ba,Warren Farm,451585,142555,103.76,31.85,Lewes Nodular Chalk Member,45_14,sealed,86aadbb5-aaab-4588-ab1a-0ddda8ad45ba-gw-dipped-i-mAOD-qualified
+872faee6-a160-4535-a0ad-803cbac23e3d,Old Hall Farm Woodford,389135,381595,78.07,,,38_38,sealed,872faee6-a160-4535-a0ad-803cbac23e3d-gw-dipped-i-mAOD-qualified
+8730b0fa-4d19-4b85-a5cf-48477310e550,High School,384465,397785,39.69,,,38_39,build,8730b0fa-4d19-4b85-a5cf-48477310e550-gw-dipped-i-mAOD-qualified
+8790fd90-fa1c-49e5-835b-23d67b220a8c,Ermine Street Appleby,495005,414325,14.51,,Lincolnshire Limestone,49_41,build,8790fd90-fa1c-49e5-835b-23d67b220a8c-gw-dipped-i-mAOD-qualified
+87c5ac4e-020f-4916-9179-ba1bc5b0ee45,Erlands House,479355,149885,91.25,7.0,Chalk,47_14,build,87c5ac4e-020f-4916-9179-ba1bc5b0ee45-gw-dipped-i-mAOD-qualified
+87da83ba-a068-4af1-a42f-1e89f8c34fe9,Woodingdean,534916,105095,84.13,115.7,Chalk Group (undivided),53_10,test,87da83ba-a068-4af1-a42f-1e89f8c34fe9-gw-dipped-i-mAOD-qualified
+87e638ba-2718-489e-9832-007dae52049b,Macaroni Wood,418025,204515,109.74,57.0,Great Oolite,41_20,test,87e638ba-2718-489e-9832-007dae52049b-gw-dipped-i-mAOD-qualified
+8830647b-79d5-4028-a9aa-fa0069a237ca,Rose and Crown,533630,159240,87.81,,,53_15,test,8830647b-79d5-4028-a9aa-fa0069a237ca-gw-dipped-i-mAOD-qualified
+886fc764-141b-4be7-bab2-b20e8f7ddc8c,Burton Shutts,425395,344315,154.84,,,42_34,test,886fc764-141b-4be7-bab2-b20e8f7ddc8c-gw-dipped-i-mAOD-qualified
+8916b073-c6fc-4b26-b843-e883c0964aa3,Compton,477551,114895,81.37,53.95,Chalk Group (undivided),47_11,build,8916b073-c6fc-4b26-b843-e883c0964aa3-gw-dipped-i-mAOD-qualified
+892ed11f-eaf5-4281-980c-9565753d2035,Pinnegar Bottom,396585,195155,106.36,44.0,Great Oolite,39_19,sealed,892ed11f-eaf5-4281-980c-9565753d2035-gw-dipped-i-mAOD-qualified
+8a075860-823e-4df1-a8bf-ec5c269ef3b9,Fairfield Nursery,518824,245735,26.31,,,51_24,sealed,8a075860-823e-4df1-a8bf-ec5c269ef3b9-gw-dipped-i-mAOD-qualified
+8a1de60c-53e7-4baa-a936-5c64f06885ec,Alstonfield,412925,355465,280.25,,,41_35,test,8a1de60c-53e7-4baa-a936-5c64f06885ec-gw-dipped-i-mAOD-qualified
+8a2a6401-5da5-4fc6-9402-347a2ff851ff,Hollycroft Drift,504379,437457,7.35,,RD,50_43,build,8a2a6401-5da5-4fc6-9402-347a2ff851ff-gw-dipped-i-mAOD-qualified
+8b09d48a-87ed-40b9-b039-0f6988e61606,Grange Farm Pimhill,348395,320155,111.26,,,34_32,build,8b09d48a-87ed-40b9-b039-0f6988e61606-gw-dipped-i-mAOD-qualified
+8b0dcf92-5644-41c9-a743-b72f0e0192f6,Wick Down,413185,174495,266.26,151.0,Chalk,41_17,build,8b0dcf92-5644-41c9-a743-b72f0e0192f6-gw-dipped-i-mAOD-qualified
+8bab0426-aa1d-4ecb-8edb-80a8cf0be705,Strubby,545455,381985,6.38,38.0,Lincolnshire Chalk,54_38,build,8bab0426-aa1d-4ecb-8edb-80a8cf0be705-gw-dipped-i-mAOD-qualified
+8bb14cc8-7a70-4c4e-aded-090d8071fcb6,The Holt,516974,219645,138.15,55.2,Chalk,51_21,test,8bb14cc8-7a70-4c4e-aded-090d8071fcb6-gw-dipped-i-mAOD-qualified
+8c53eb1b-3916-4069-b19d-44ce6d6da122,Victory Quarry,407505,376915,355.2,,,40_37,build,8c53eb1b-3916-4069-b19d-44ce6d6da122-gw-dipped-i-mAOD-qualified
+8c71acb3-2f7b-4417-8557-68e6578df074,Denham,503410,185860,40.69,116.0,Chalk,50_18,build,8c71acb3-2f7b-4417-8557-68e6578df074-gw-dipped-i-mAOD-qualified
+8cb668f7-7ed0-43de-8a62-ed7660d92e8a,Thoresthorpe,546035,377715,6.94,44.5,Lincolnshire Chalk,54_37,build,8cb668f7-7ed0-43de-8a62-ed7660d92e8a-gw-dipped-i-mAOD-qualified
+8d056433-7621-46f3-8ceb-9edf41522a4f,Ashby de la Zouche,435165,317815,142.05,,,43_31,test,8d056433-7621-46f3-8ceb-9edf41522a4f-gw-dipped-i-mAOD-qualified
+8d21b25f-9c8d-452a-b616-9309ea0e15d5,Summergate Lane,548655,364605,4.26,87.0,Spilsby Sandstone,54_36,test,8d21b25f-9c8d-452a-b616-9309ea0e15d5-gw-dipped-i-mAOD-qualified
+8d8ccc17-cc87-4c2d-997e-17c19fcde713,Whistley Green,479215,173705,37.96,91.0,Chalk,47_17,test,8d8ccc17-cc87-4c2d-997e-17c19fcde713-gw-dipped-i-mAOD-qualified
+8d9e2dad-6eee-4ed5-8e66-fcea2a65a843,Alne Sandy Lane,450249,466040,18.76,,SS,45_46,test,8d9e2dad-6eee-4ed5-8e66-fcea2a65a843-gw-dipped-i-mAOD-qualified
+8dd399df-3d2a-4545-b13c-208b012685be,Washpit Farm,581321,319657,80.36,,,58_31,sealed,8dd399df-3d2a-4545-b13c-208b012685be-gw-dipped-i-mAOD-qualified
+8e40aec5-ee85-4aa8-b7a6-3adb991d0a19,Polhampton Lodge Cottage,451355,154955,138.35,46.02,Chalk Group (undivided),45_15,build,8e40aec5-ee85-4aa8-b7a6-3adb991d0a19-gw-dipped-i-mAOD-qualified
+8e80ea7a-e549-47bc-9cd1-669473ad93cc,Keepers Lodge,566057,312819,3.04,,,56_31,test,8e80ea7a-e549-47bc-9cd1-669473ad93cc-gw-dipped-i-mAOD-qualified
+8e969947-f58c-4635-9db9-e754946d0668,Longwall Cottage,458692,190689,54.61,11.0,Upper Greensand,45_19,build,8e969947-f58c-4635-9db9-e754946d0668-gw-dipped-i-mAOD-qualified
+8f4618a9-0bc3-4491-8226-64ec6705350c,Furnace Grange,384495,296555,90.56,,,38_29,test,8f4618a9-0bc3-4491-8226-64ec6705350c-gw-dipped-i-mAOD-qualified
+8fa73630-d0c9-45ed-93a5-812a5841dc66,High Up Farm,397335,358135,177.73,,,39_35,build,8fa73630-d0c9-45ed-93a5-812a5841dc66-gw-dipped-i-mAOD-qualified
+8fdf13b9-9729-4012-a59c-ef55240acf99,West Luttons,493146,469251,84.97,,CC,49_46,test,8fdf13b9-9729-4012-a59c-ef55240acf99-gw-dipped-i-mAOD-qualified
+8fed84ff-5bc2-49a5-9dc2-988565ab7fe9,Foxhall,623170,243350,10.3,,,62_24,build,8fed84ff-5bc2-49a5-9dc2-988565ab7fe9-gw-dipped-i-mAOD-qualified
+9041e5a0-44f1-4cd3-8e86-b697a5b2abc8,Hazlewood Common,643377,258811,17.89,,,64_25,build,9041e5a0-44f1-4cd3-8e86-b697a5b2abc8-gw-dipped-i-mAOD-qualified
+91e6ce0c-16c3-4061-8150-0647ed603f87,East Street,630368,158751,17.25,,,63_15,test,91e6ce0c-16c3-4061-8150-0647ed603f87-gw-dipped-i-mAOD-qualified
+9315edcd-905f-4fd8-b339-04bb9f1f48f9,Ryton,372895,231995,43.74,,,37_23,build,9315edcd-905f-4fd8-b339-04bb9f1f48f9-gw-dipped-i-mAOD-qualified
+9320c227-9181-464d-ba5a-0ffaa25990f2,Morris Dancers,464465,372575,54.83,,,46_37,build,9320c227-9181-464d-ba5a-0ffaa25990f2-gw-dipped-i-mAOD-qualified
+93999644-b077-423c-b12c-ead6ee747acf,Dalehead Farm,420776,368997,154.55,,,42_36,build,93999644-b077-423c-b12c-ead6ee747acf-gw-dipped-i-mAOD-qualified
+93a5f8c8-2d84-4635-a337-18a196154c7a,Quay Lane,648488,278002,11.49,12.4,Crag,64_27,build,93a5f8c8-2d84-4635-a337-18a196154c7a-gw-dipped-i-mAOD-qualified
+942fb681-8d6d-4ccb-84bd-352997892c7c,Hamsey Place Farm,541193,112242,9.09,8.0,Chalk Group (undivided),54_11,build,942fb681-8d6d-4ccb-84bd-352997892c7c-gw-dipped-i-mAOD-qualified
+947b5ab1-dcbe-45d6-abbe-6b39968816aa,Hambleden,478640,186078,40.95,30.48,Chalk,47_18,test,947b5ab1-dcbe-45d6-abbe-6b39968816aa-gw-dipped-i-mAOD-qualified
+948db2f9-e0a2-415f-9d54-bddb5cb7e6e9,Orchard House,616519,292530,27.73,,,61_29,test,948db2f9-e0a2-415f-9d54-bddb5cb7e6e9-gw-dipped-i-mAOD-qualified
+9496292a-dfd2-400b-9ef4-21af30708620,Hampshire Bowman,457779,118438,55.0,15.4,Lewes Nodular Chalk Member,45_11,build,9496292a-dfd2-400b-9ef4-21af30708620-gw-dipped-i-mAOD-qualified
+950c5b6e-64ec-4eea-ab4f-017c8bef6e52,Kingscote,381085,196695,228.02,,,38_19,test,950c5b6e-64ec-4eea-ab4f-017c8bef6e52-gw-dipped-i-mAOD-qualified
+956ba21a-55a1-4bc4-a324-412023076b22,Tittleshall,588914,320980,63.87,,,58_32,test,956ba21a-55a1-4bc4-a324-412023076b22-gw-dipped-i-mAOD-qualified
+95877977-32c5-4955-9505-b9aeb4124899,Grayshott,487155,135115,171.3,16.0,Lower Greensand,48_13,sealed,95877977-32c5-4955-9505-b9aeb4124899-gw-dipped-i-mAOD-qualified
+95921afd-59db-4552-a9bb-320d5e64c07f,Brook Cottage,569461,222287,80.24,,,56_22,test,95921afd-59db-4552-a9bb-320d5e64c07f-gw-dipped-i-mAOD-qualified
+95bdc495-3a8a-4420-8505-eff72503b1c0,Crawley Mill,433805,211695,88.21,34.0,Inferior Oolite,43_21,test,95bdc495-3a8a-4420-8505-eff72503b1c0-gw-dipped-i-mAOD-qualified
+95db48ec-a923-48ac-ac07-eac7a92aa476,Oxley,391685,300545,121.92,,,39_30,test,95db48ec-a923-48ac-ac07-eac7a92aa476-gw-dipped-i-mAOD-qualified
+966d9211-24c3-4c2d-a81e-c64180c2a985,Robin Hood Pub,523560,219123,126.37,59.28,Chalk,52_21,build,966d9211-24c3-4c2d-a81e-c64180c2a985-gw-dipped-i-mAOD-qualified
+973cca71-0fe9-48aa-b7eb-9497510f6383,East Wick Farm,418765,164245,165.34,78.0,Upper Greensand,41_16,test,973cca71-0fe9-48aa-b7eb-9497510f6383-gw-dipped-i-mAOD-qualified
+977d11d8-1ea7-4c70-b479-d9fddfc0be02,The Hollies,609623,265794,55.0,,,60_26,build,977d11d8-1ea7-4c70-b479-d9fddfc0be02-gw-dipped-i-mAOD-qualified
+97850153-03b6-4abf-a3d2-991ce2ee5837,Lodge Farm,582296,285649,39.78,,,58_28,test,97850153-03b6-4abf-a3d2-991ce2ee5837-gw-dipped-i-mAOD-qualified
+979ce358-6345-4345-bb75-8219d93ae03d,Gorhambury,511006,207646,128.88,47.2,Chalk,51_20,build,979ce358-6345-4345-bb75-8219d93ae03d-gw-dipped-i-mAOD-qualified
+97b82dfb-fe18-4a5d-b31e-9def7a545e91,Hillington,572527,325570,28.72,,,57_32,build,97b82dfb-fe18-4a5d-b31e-9def7a545e91-gw-dipped-i-mAOD-qualified
+9827a7b2-0597-45b2-816e-d1b90f2e6fc0,Shaftenhoe,541494,237696,91.83,,,54_23,test,9827a7b2-0597-45b2-816e-d1b90f2e6fc0-gw-dipped-i-mAOD-qualified
+9868a20c-895d-4225-90ff-b1b0406e2e7e,Chute Standen,430919,153705,157.49,53.0,Seaford Chalk Member,43_15,build,9868a20c-895d-4225-90ff-b1b0406e2e7e-gw-dipped-i-mAOD-qualified
+98b37a90-c00a-4424-acf5-697e6b321183,Bartlow junction,558975,246733,61.21,,,55_24,test,98b37a90-c00a-4424-acf5-697e6b321183-gw-dipped-i-mAOD-qualified
+98cff8ef-caed-451b-85e9-e4060bc44d66,Brading,460105,86805,96.36,105.0,Chalk Group (undivided),46_8,test,98cff8ef-caed-451b-85e9-e4060bc44d66-gw-dipped-i-mAOD-qualified
+99411a51-ad71-4a2e-8876-df435a1d7ac7_SE55MMP1SS,Moor Monkton Top,452558,457436,12.49,,SS,45_45,test,99411a51-ad71-4a2e-8876-df435a1d7ac7_SE55MMP1SS-gw-dipped-i-mAOD-qualified
+994cbc14-0a4a-4ef6-b0fe-6a4462204bfd,FAARN COMBE A,431070,178045,141.56,115.0,Upper Greensand,43_17,build,994cbc14-0a4a-4ef6-b0fe-6a4462204bfd-gw-dipped-i-mAOD-qualified
+995ca9a8-3dac-4e18-be65-9273a7bb0390,Great Ryburg,596150,327339,32.23,28.97,Chalk,59_32,build,995ca9a8-3dac-4e18-be65-9273a7bb0390-gw-dipped-i-mAOD-qualified
+9a224fb5-9cd7-408e-af44-2cba633980dd,Cannop Cross,360905,211655,78.29,,,36_21,sealed,9a224fb5-9cd7-408e-af44-2cba633980dd-gw-dipped-i-mAOD-qualified
+9a4b3f3a-6418-49b8-aa48-7ee377d26d7c,Robinsons End,431755,291065,141.47,,,43_29,test,9a4b3f3a-6418-49b8-aa48-7ee377d26d7c-gw-dipped-i-mAOD-qualified
+9aa4a4f2-2b35-4f95-9a4a-16fce4545057,Whitters Copse,490665,124365,127.21,45.4,Hythe Formation (Lower Greensand),49_12,build,9aa4a4f2-2b35-4f95-9a4a-16fce4545057-gw-dipped-i-mAOD-qualified
+9adbd1d5-96aa-4eb6-b578-b9e4de87aee7,Pipstile Farm Uphampton,383541,264701,67.77,,,38_26,test,9adbd1d5-96aa-4eb6-b578-b9e4de87aee7-gw-dipped-i-mAOD-qualified
+9af667ed-fda2-4047-ba88-85cbf61f8ca6,Squirrels Corner,402463,115033,97.53,40.0,Chalk,40_11,test,9af667ed-fda2-4047-ba88-85cbf61f8ca6-gw-dipped-i-mAOD-qualified
+9b5b8e5b-578c-4ba9-90f2-0f097a2e9310_0494GW,Iverley Lane Upper,388345,280105,90.22,,,38_28,test,9b5b8e5b-578c-4ba9-90f2-0f097a2e9310_0494GW-gw-dipped-i-mAOD-qualified
+9b624934-5a09-4c2f-9c77-c1591f1bfd21,Romford,549650,193430,36.88,150.0,Chalk,54_19,test,9b624934-5a09-4c2f-9c77-c1591f1bfd21-gw-dipped-i-mAOD-qualified
+9ba5452b-fb7e-49e2-9278-035d422e4249,"The Flashes, Folkestone Formation",486748,140135,60.4,76.0,"Lower Greensand, Folkestone Formation",48_14,sealed,9ba5452b-fb7e-49e2-9278-035d422e4249-gw-dipped-i-mAOD-qualified
+9ba5452b-fb7e-49e2-9278-035d422e4249_SU84_53B,"The Flashes, Hythe Formation",486747,140155,60.32,180.0,"Lower Greensand, Hythe Formation",48_14,sealed,9ba5452b-fb7e-49e2-9278-035d422e4249_SU84_53B-gw-dipped-i-mAOD-qualified
+9bc47189-39b2-4fc9-bac9-696ef504b358,West Tytherley,427288,129080,62.7,19.2,Chalk Group (undivided),42_12,test,9bc47189-39b2-4fc9-bac9-696ef504b358-gw-dipped-i-mAOD-qualified
+9bfc76dc-4813-494e-a551-b0dc8ef70042,West Stourmouth,625064,162957,2.97,,,62_16,sealed,9bfc76dc-4813-494e-a551-b0dc8ef70042-gw-dipped-i-mAOD-qualified
+9bfddfd8-5936-4513-9acc-76ece0272d07_TL31_173,Amwell 9,537370,213170,31.7,15.0,Chalk,53_21,build,9bfddfd8-5936-4513-9acc-76ece0272d07_TL31_173-gw-dipped-i-mAOD-qualified
+9c05cd86-875d-44b7-96fe-d30954c52977_90102105,Hut and Lodge Farm,404342,122490,170.69,81.4,Chalk,40_12,build,9c05cd86-875d-44b7-96fe-d30954c52977_90102105-gw-dipped-i-mAOD-qualified
+9c3674ba-efd5-4ab1-bd26-9e96e053b0fe,Bicker,524675,338415,2.92,,Lincolnshire Limestone,52_33,test,9c3674ba-efd5-4ab1-bd26-9e96e053b0fe-gw-dipped-i-mAOD-qualified
+9c808c22-b0bd-45e0-90d4-b704e2141252,Hillpool,389555,276055,93.58,,,38_27,test,9c808c22-b0bd-45e0-90d4-b704e2141252-gw-dipped-i-mAOD-qualified
+9c954398-4894-4874-a9c1-295205a7e30f,Pitton Lodge,420739,130739,74.22,20.7,Lewes Nodular Chalk Member,42_13,test,9c954398-4894-4874-a9c1-295205a7e30f-gw-dipped-i-mAOD-qualified
+9d469dd1-fcdc-4df2-b42a-f39039235dca,Oughtrington Lane,369605,387325,29.73,,,36_38,build,9d469dd1-fcdc-4df2-b42a-f39039235dca-gw-dipped-i-mAOD-qualified
+9d6f390a-0062-40e9-883c-958343dc8ce0,Ivy Farm,430805,276665,97.11,,,43_27,build,9d6f390a-0062-40e9-883c-958343dc8ce0-gw-dipped-i-mAOD-qualified
+9d91f19f-567a-4286-a378-ecc7c2553223,Kingstanding,547250,129880,202.8,,,54_12,build,9d91f19f-567a-4286-a378-ecc7c2553223-gw-dipped-i-mAOD-qualified
+9d95ed6d-194e-4131-bc98-61f04ec42a41,High Laver House,552816,208137,63.41,61.0,Chalk,55_20,test,9d95ed6d-194e-4131-bc98-61f04ec42a41-gw-dipped-i-mAOD-qualified
+9e4b7eba-22ec-4a4f-840f-7fd092d50cd9,Brick House Farm,446427,441784,54.2,,ML,44_44,test,9e4b7eba-22ec-4a4f-840f-7fd092d50cd9-gw-dipped-i-mAOD-qualified
+9e51ef2b-35cc-4d81-bdc4-7e7b2d4e1e2f,Mission,468545,395125,7.62,,,46_39,test,9e51ef2b-35cc-4d81-bdc4-7e7b2d4e1e2f-gw-dipped-i-mAOD-qualified
+9e6686ea-fb50-41f6-9713-157477227488,Whitwell Highwood,451455,376595,128.45,,,45_37,test,9e6686ea-fb50-41f6-9713-157477227488-gw-dipped-i-mAOD-qualified
+9e96a7b9-2426-416b-954e-3bfd2dec9941,Woolverton 2,379066,153069,53.7,104.0,Inferior Oolite,37_15,test,9e96a7b9-2426-416b-954e-3bfd2dec9941-gw-dipped-i-mAOD-qualified
+9eaa9d56-ef35-4029-972b-404da217bf90,Teddington,516838,171678,8.45,,,51_17,test,9eaa9d56-ef35-4029-972b-404da217bf90-gw-dipped-i-mAOD-qualified
+9f108ad0-5712-4047-a776-cfdde34f04dd,Little Witley,378375,263555,74.28,,,37_26,build,9f108ad0-5712-4047-a776-cfdde34f04dd-gw-dipped-i-mAOD-qualified
+9f23a496-24bc-43b0-8f2b-01b4bddff5e0,Plaistowes Farm,512008,204631,97.96,28.75,Chalk,51_20,build,9f23a496-24bc-43b0-8f2b-01b4bddff5e0-gw-dipped-i-mAOD-qualified
+9f4c54e4-3189-46ec-aa74-9d5ee580eb86_TL30_240,Old nazeing Road A,537990,206201,25.18,20.0,Gravel,53_20,sealed,9f4c54e4-3189-46ec-aa74-9d5ee580eb86_TL30_240-gw-dipped-i-mAOD-qualified
+9f4c54e4-3189-46ec-aa74-9d5ee580eb86_TL30_241,Old Nazeing Road B,537990,206201,25.18,20.0,Chalk,53_20,sealed,9f4c54e4-3189-46ec-aa74-9d5ee580eb86_TL30_241-gw-dipped-i-mAOD-qualified
+a046a68b-26a9-4032-a811-89fff2f032f2,Waltham Well Cottage,610938,148896,145.55,,,61_14,test,a046a68b-26a9-4032-a811-89fff2f032f2-gw-dipped-i-mAOD-qualified
+a057761f-e18e-4cad-84d4-9458edc182ef,Barton Hill Farm,509422,228539,150.66,,Chalk,50_22,sealed,a057761f-e18e-4cad-84d4-9458edc182ef-gw-dipped-i-mAOD-qualified
+a0698c71-d90d-46a1-a37e-4c9b84e027f8,Gobions Wood,524940,203960,110.99,89.0,Chalk,52_20,build,a0698c71-d90d-46a1-a37e-4c9b84e027f8-gw-dipped-i-mAOD-qualified
+a13114a3-afdb-4a6e-a4c3-e60095a144f7,My Lords Farm,602885,285894,54.16,,,60_28,test,a13114a3-afdb-4a6e-a4c3-e60095a144f7-gw-dipped-i-mAOD-qualified
+a16ae387-8931-44c9-95a8-b2efba08ccaf,Kilkenny Cottages,413570,208800,127.94,8.0,Great Oolite,41_20,test,a16ae387-8931-44c9-95a8-b2efba08ccaf-gw-dipped-i-mAOD-qualified
+a19e6c9e-30a7-4aef-996b-58c6ccd99a62,Beech Tree Cottage,550218,154034,135.0,,,55_15,build,a19e6c9e-30a7-4aef-996b-58c6ccd99a62-gw-dipped-i-mAOD-qualified
+a1cf4fe1-35b9-4859-b30e-da7eea860d7b,North End,600601,291877,35.51,,,60_29,build,a1cf4fe1-35b9-4859-b30e-da7eea860d7b-gw-dipped-i-mAOD-qualified
+a1efa2a0-1b7f-49cc-b190-9adcf42a2d4d,Park Farm Lingley Green,355235,389545,19.56,,,35_38,test,a1efa2a0-1b7f-49cc-b190-9adcf42a2d4d-gw-dipped-i-mAOD-qualified
+a255ee0a-bd73-4ce9-8e90-9ec6636c6e4c,The Lodge Nocton,505345,363625,32.46,16.4,Lincolnshire Limestone,50_36,build,a255ee0a-bd73-4ce9-8e90-9ec6636c6e4c-gw-dipped-i-mAOD-qualified
+a266a58f-77df-4f9e-97b8-d739dc7e7231,Threekingham,509315,336015,27.18,56.0,Lincolnshire Limestone,50_33,build,a266a58f-77df-4f9e-97b8-d739dc7e7231-gw-dipped-i-mAOD-qualified
+a266c489-3988-4bcf-b1e1-96170832c325_3_031,Wilds Lodge,497685,308035,48.97,,Lincolnshire Limestone,49_30,test,a266c489-3988-4bcf-b1e1-96170832c325_3_031-gw-dipped-i-mAOD-qualified
+a2c64310-68bf-42c1-a14e-cfcd43164c73,Sennotts Farm,539118,123336,36.47,6.7,Wealden Group (Sands and Clays),53_12,build,a2c64310-68bf-42c1-a14e-cfcd43164c73-gw-dipped-i-mAOD-qualified
+a2e1a19e-0bab-4bdf-be11-6b4ca166954f,Manor Farm Woodmancott,456460,142520,136.86,50.3,Chalk Group (undivided),45_14,sealed,a2e1a19e-0bab-4bdf-be11-6b4ca166954f-gw-dipped-i-mAOD-qualified
+a31b2c63-694b-40b2-9eef-c76041da95a3,Myrtle Grove,508908,109241,69.45,133.0,Chalk Group (undivided),50_10,test,a31b2c63-694b-40b2-9eef-c76041da95a3-gw-dipped-i-mAOD-qualified
+a33d4506-23d7-4f52-8c7d-8b269f1683d9,Abbots Farm,575580,261351,98.53,,,57_26,build,a33d4506-23d7-4f52-8c7d-8b269f1683d9-gw-dipped-i-mAOD-qualified
+a3ee1834-3da5-415e-a6ba-97ca5c1a535c,Brier Holme Carr,467845,410605,2.56,,,46_41,build,a3ee1834-3da5-415e-a6ba-97ca5c1a535c-gw-dipped-i-mAOD-qualified
+a46b1e55-ca3f-4420-9e74-fd0224d96099,Croftsmill Bridge,330575,324955,74.3,,,33_32,build,a46b1e55-ca3f-4420-9e74-fd0224d96099-gw-dipped-i-mAOD-qualified
+a4b12b29-58c5-4b41-b67d-9bdb60dcf0e5,Rats Pen Lane Chalk,539445,382465,15.91,27.0,Lincolnshire Chalk,53_38,test,a4b12b29-58c5-4b41-b67d-9bdb60dcf0e5-gw-dipped-i-mAOD-qualified
+a4e61bfa-33b2-4bdb-a43c-fbcaa4703430,Harfield Easton,451255,130855,62.98,20.06,Chalk Group (undivided),45_13,test,a4e61bfa-33b2-4bdb-a43c-fbcaa4703430-gw-dipped-i-mAOD-qualified
+a4e6fde6-775e-4179-be78-79a5e1f67c7e,Flegis Court,622947,139906,144.28,,,62_13,build,a4e6fde6-775e-4179-be78-79a5e1f67c7e-gw-dipped-i-mAOD-qualified
+a58db53f-c356-4f43-8937-2e6e4010d12c,Chatham Plantation,585312,337790,18.24,,,58_33,test,a58db53f-c356-4f43-8937-2e6e4010d12c-gw-dipped-i-mAOD-qualified
+a5ab96ce-58e5-4994-b303-1c5caf14c604,The Spinney,616935,311005,17.92,,,61_31,test,a5ab96ce-58e5-4994-b303-1c5caf14c604-gw-dipped-i-mAOD-qualified
+a5c1cbcc-6f80-4955-8493-2119358dd7b0,Strides Farm Cottage,428836,129733,62.06,22.47,Spetisbury Chalk Member,42_12,test,a5c1cbcc-6f80-4955-8493-2119358dd7b0-gw-dipped-i-mAOD-qualified
+a5f72860-8710-42fc-b72d-bcd4e36824a1,Cuffer Lane,608451,291264,54.11,,,60_29,build,a5f72860-8710-42fc-b72d-bcd4e36824a1-gw-dipped-i-mAOD-qualified
+a64b0b0b-9e96-4737-86d7-78a3cb56de98,Blatchbridge,376825,145787,92.21,30.0,Fuller's Earth,37_14,test,a64b0b0b-9e96-4737-86d7-78a3cb56de98-gw-dipped-i-mAOD-qualified
+a65c175a-bae8-427a-822d-896ed2d53c58_SP91_31,Coldharbour Farm,498750,211230,175.41,96.93,Chalk,49_21,build,a65c175a-bae8-427a-822d-896ed2d53c58_SP91_31-gw-dipped-i-mAOD-qualified
+a6f27eee-44fa-4bc7-9ffc-283f9a4b93d5,Parsonage Farm Bramdean,463255,128155,102.47,25.93,Seaford Chalk Member,46_12,test,a6f27eee-44fa-4bc7-9ffc-283f9a4b93d5-gw-dipped-i-mAOD-qualified
+a71223d4-2fdb-48db-a20f-d1906446e1ca_TQ25_98,Betchworth Folkestone,521020,150800,96.16,,,52_15,sealed,a71223d4-2fdb-48db-a20f-d1906446e1ca_TQ25_98-gw-dipped-i-mAOD-qualified
+a72c6412-4d9c-406d-80c5-27ca3bd1e1b8,Sheepwash Lane,465515,110595,40.4,150.0,Chalk Group (undivided),46_11,build,a72c6412-4d9c-406d-80c5-27ca3bd1e1b8-gw-dipped-i-mAOD-qualified
+a7406e78-cf0b-41ab-90d0-0c416dad7b12,Stubwood Well,409715,340005,129.11,,,40_34,build,a7406e78-cf0b-41ab-90d0-0c416dad7b12-gw-dipped-i-mAOD-qualified
+a7444654-d091-4251-9ea2-944135b04692,Much Hadham,542612,218286,58.14,70.0,Chalk,54_21,test,a7444654-d091-4251-9ea2-944135b04692-gw-dipped-i-mAOD-qualified
+a7d7e9a8-2734-4ecb-9091-7c44ecd39aaa,Stoke Holy Cross,623275,302005,9.04,,,62_30,test,a7d7e9a8-2734-4ecb-9091-7c44ecd39aaa-gw-dipped-i-mAOD-qualified
+a7fb2a14-f105-4dfb-a5bf-2aafe3795e71,Albany Park,502967,177054,19.9,3.4,Gravel,50_17,build,a7fb2a14-f105-4dfb-a5bf-2aafe3795e71-gw-dipped-i-mAOD-qualified
+a816e900-7f76-46a9-8a50-57618be615e6,Mill Lane Boyton,637848,247067,14.14,,,63_24,build,a816e900-7f76-46a9-8a50-57618be615e6-gw-dipped-i-mAOD-qualified
+a817ded0-6c4b-419c-8fab-fe960b7a62f1,Martins Nest Farm,599337,276382,35.31,,,59_27,build,a817ded0-6c4b-419c-8fab-fe960b7a62f1-gw-dipped-i-mAOD-qualified
+a82f22dd-ce56-47dd-9e00-1920d1a9895d,Woodland Lodge,566345,320073,8.43,,,56_32,build,a82f22dd-ce56-47dd-9e00-1920d1a9895d-gw-dipped-i-mAOD-qualified
+a88bbeeb-b8fb-4976-a81a-8f9ea653afd3,Broughton Hall,376695,333945,162.34,,,37_33,test,a88bbeeb-b8fb-4976-a81a-8f9ea653afd3-gw-dipped-i-mAOD-qualified
+a8adf2a3-045e-49c9-989e-da9efdf7fb61,Hill Top Farm,429013,451669,154.1,,MG,42_45,sealed,a8adf2a3-045e-49c9-989e-da9efdf7fb61-gw-dipped-i-mAOD-qualified
+a8c57c07-a2de-4dc9-88c5-953b3c176cb7,Crudwell,395655,192785,94.96,52.0,Great Oolite,39_19,sealed,a8c57c07-a2de-4dc9-88c5-953b3c176cb7-gw-dipped-i-mAOD-qualified
+a928f4d4-36e0-466d-a6e0-2d1866a31972,Churton,341957,356451,24.89,,,34_35,build,a928f4d4-36e0-466d-a6e0-2d1866a31972-gw-dipped-i-mAOD-qualified
+a9399bf1-1b76-4bb1-8415-eb2e79c19604,Oxtalls Farm,392285,201345,176.29,129.0,Inferior Oolite,39_20,build,a9399bf1-1b76-4bb1-8415-eb2e79c19604-gw-dipped-i-mAOD-qualified
+a99f5e09-94d1-4cc6-807a-54d4298f4466,Micklin Farm,444365,319575,71.44,,,44_31,build,a99f5e09-94d1-4cc6-807a-54d4298f4466-gw-dipped-i-mAOD-qualified
+a9be3b82-4f95-4294-921d-0f06ac5c9089,Claverley Well,377335,293135,91.42,,,37_29,build,a9be3b82-4f95-4294-921d-0f06ac5c9089-gw-dipped-i-mAOD-qualified
+aa2877d2-732e-4ea0-8eb8-9e8466f35162,Harestock Corner,446019,131303,87.49,50.0,Seaford Chalk Member,44_13,test,aa2877d2-732e-4ea0-8eb8-9e8466f35162-gw-dipped-i-mAOD-qualified
+aa417fe4-1fc6-4ddb-ba08-ba9e74b94f76,Spratts Green,620030,326067,24.05,,,62_32,build,aa417fe4-1fc6-4ddb-ba08-ba9e74b94f76-gw-dipped-i-mAOD-qualified
+aa563fb6-9379-4b93-91ae-452f33348c6b,Dedham,606992,232702,3.5,,,60_23,test,aa563fb6-9379-4b93-91ae-452f33348c6b-gw-dipped-i-mAOD-qualified
+aa848a47-3ae3-413c-b3eb-dcf4bb4a3be5,Gnosall,380865,320535,97.76,,,38_32,test,aa848a47-3ae3-413c-b3eb-dcf4bb4a3be5-gw-dipped-i-mAOD-qualified
+aaa67d6a-2179-45ba-a1a4-258abef61796,Lyndhurst,430800,107988,37.24,45.5,Barton Sands Group (undivided),43_10,test,aaa67d6a-2179-45ba-a1a4-258abef61796-gw-dipped-i-mAOD-qualified
+aacf1e9b-5a58-41bc-b51a-4fb67cbbb41b,Woodlands Park,488467,203308,136.01,23.0,Chalk,48_20,test,aacf1e9b-5a58-41bc-b51a-4fb67cbbb41b-gw-dipped-i-mAOD-qualified
+ab71e677-ccb0-4cc9-9dbc-6f8e1453eda4,Burton,350565,364645,40.2,,,35_36,test,ab71e677-ccb0-4cc9-9dbc-6f8e1453eda4-gw-dipped-i-mAOD-qualified
+ac3cfe10-9bef-40cc-88d4-41ef8380824f,Church Road Little Thurlow,568002,251200,69.68,,,56_25,test,ac3cfe10-9bef-40cc-88d4-41ef8380824f-gw-dipped-i-mAOD-qualified
+ac782258-32ea-4796-b492-9305aa3a8581,Adelaide House,532870,180640,3.05,127.1,Chalk,53_18,test,ac782258-32ea-4796-b492-9305aa3a8581-gw-dipped-i-mAOD-qualified
+ac8e8f42-ec01-4f05-8993-a0ef6c24dbfd,Brandeston Road,623245,262735,27.71,,,62_26,build,ac8e8f42-ec01-4f05-8993-a0ef6c24dbfd-gw-dipped-i-mAOD-qualified
+ace4c039-beca-4a57-823b-8520c579c504,Shortheath Pond,477560,136820,73.5,,"Lower Greensand, Folkestone Formation",47_13,build,ace4c039-beca-4a57-823b-8520c579c504-gw-dipped-i-mAOD-qualified
+aceec793-17e8-4757-963c-2a03da979fa7,Denstroude Farm,608947,160855,59.56,,,60_16,build,aceec793-17e8-4757-963c-2a03da979fa7-gw-dipped-i-mAOD-qualified
+ad79fa6c-1911-4600-af0c-0c6f9d410df2,Moddershall,393115,336615,199.71,,,39_33,build,ad79fa6c-1911-4600-af0c-0c6f9d410df2-gw-dipped-i-mAOD-qualified
+aded6ffd-1b3c-4fce-ad90-ec995a90a2a7_2_536,Walcot,511685,355775,5.66,92.61,Lincolnshire Limestone,51_35,test,aded6ffd-1b3c-4fce-ad90-ec995a90a2a7_2_536-gw-dipped-i-mAOD-qualified
+ae6bea7e-b99c-4ed1-a321-edf4f8107cba,Lancing College,519850,105990,12.55,30.48,Chalk Group (undivided),51_10,build,ae6bea7e-b99c-4ed1-a321-edf4f8107cba-gw-dipped-i-mAOD-qualified
+ae720538-3bde-453b-b67f-558a629e19a1,Broken Green,541379,222637,113.35,115.0,Chalk,54_22,test,ae720538-3bde-453b-b67f-558a629e19a1-gw-dipped-i-mAOD-qualified
+af29418b-900e-4ee3-be4b-1a11e894fd91,Norwich Lane,595578,279202,39.1,,,59_27,build,af29418b-900e-4ee3-be4b-1a11e894fd91-gw-dipped-i-mAOD-qualified
+af34c699-8ab6-4f6b-be10-11feb49e8087,Ticehurst Grange,561993,122809,155.28,,,56_12,test,af34c699-8ab6-4f6b-be10-11feb49e8087-gw-dipped-i-mAOD-qualified
+aff23d31-5f6a-43d5-a683-b68c24026b14,Middle Harling,598956,285441,19.96,,,59_28,build,aff23d31-5f6a-43d5-a683-b68c24026b14-gw-dipped-i-mAOD-qualified
+b0d3c781-cc60-4b32-b34f-8eb1ddf0576f,Ripon,431780,472686,30.1,,RD,43_47,build,b0d3c781-cc60-4b32-b34f-8eb1ddf0576f-gw-dipped-i-mAOD-qualified
+b126af0b-d485-414f-b65c-9dcd3b291c75,Matlaske Road,613043,332148,47.06,72.0,Chalk,61_33,build,b126af0b-d485-414f-b65c-9dcd3b291c75-gw-dipped-i-mAOD-qualified
+b13119ce-520a-4fc1-b891-e0b6628c13da,Laverton 2,376222,153306,96.78,74.0,Inferior Oolite,37_15,test,b13119ce-520a-4fc1-b891-e0b6628c13da-gw-dipped-i-mAOD-qualified
+b17c9d5f-abca-4009-b00b-21775864de19,Lady Lane,603510,243250,50.59,,,60_24,test,b17c9d5f-abca-4009-b00b-21775864de19-gw-dipped-i-mAOD-qualified
+b1a6d79d-3f0a-45cf-bb4a-b0dfad6a9319,Marley Bottom,380807,83725,56.8,46.0,Chalk,38_8,test,b1a6d79d-3f0a-45cf-bb4a-b0dfad6a9319-gw-dipped-i-mAOD-qualified
+b1efc233-016d-45b4-a58e-f8795b694075,Button Fen,568982,309796,6.45,,,56_30,build,b1efc233-016d-45b4-a58e-f8795b694075-gw-dipped-i-mAOD-qualified
+b212f526-a2f3-4f92-9c1a-6fc7f3bcc57e,Salutation Inn,457135,339595,30.71,,,45_33,test,b212f526-a2f3-4f92-9c1a-6fc7f3bcc57e-gw-dipped-i-mAOD-qualified
+b2161897-2dcf-424b-83d1-272eb1ad8ae2,Lower Farm Buckland,534570,233890,113.02,91.44,Chalk,53_23,build,b2161897-2dcf-424b-83d1-272eb1ad8ae2-gw-dipped-i-mAOD-qualified
+b3221fe3-dfbb-47e0-9c3a-892c9abe10b5,Maplestead,582849,234359,89.02,150.0,Chalk,58_23,test,b3221fe3-dfbb-47e0-9c3a-892c9abe10b5-gw-dipped-i-mAOD-qualified
+b3272d5b-f4fd-48eb-8bc7-67c102d65943,Haggis Farm,541666,256737,17.09,,,54_25,test,b3272d5b-f4fd-48eb-8bc7-67c102d65943-gw-dipped-i-mAOD-qualified
+b34aee74-6a3a-4543-a0b6-9a2250cdf38a,Amotherby,475345,473167,45.57,,CO,47_47,test,b34aee74-6a3a-4543-a0b6-9a2250cdf38a-gw-dipped-i-mAOD-qualified
+b34d256c-aa38-4482-9ee9-dcc6e6ba4db2_SE38SH07RD,Sandhutton 7,437736,482155,30.29,,RD,43_48,build,b34d256c-aa38-4482-9ee9-dcc6e6ba4db2_SE38SH07RD-gw-dipped-i-mAOD-qualified
+b38a9343-5ecf-4c7c-ba10-6dd91b41765e,Chesterton,377515,297385,76.68,,,37_29,build,b38a9343-5ecf-4c7c-ba10-6dd91b41765e-gw-dipped-i-mAOD-qualified
+b3f5bbe1-8408-42c5-bbc9-e6e44c1ae354,North Rauceby,500915,346135,77.96,,Lincolnshire Limestone,50_34,test,b3f5bbe1-8408-42c5-bbc9-e6e44c1ae354-gw-dipped-i-mAOD-qualified
+b3f8302f-d3ed-4a74-8ef5-2c2f87490473,Lowgate Balne,459149,418024,5.4,,SS,45_41,test,b3f8302f-d3ed-4a74-8ef5-2c2f87490473-gw-dipped-i-mAOD-qualified
+b40df322-959a-43fb-a928-9f17b6aefbe2,Ashill,308909,111826,109.69,,,30_11,sealed,b40df322-959a-43fb-a928-9f17b6aefbe2-gw-dipped-i-mAOD-qualified
+b5199d39-f76c-45b3-89eb-372c1fcf1780,EggingtonCreamery,426105,329695,53.39,,,42_32,build,b5199d39-f76c-45b3-89eb-372c1fcf1780-gw-dipped-i-mAOD-qualified
+b51a06cc-f602-46c3-a309-271663872d8d,Westley Road,582423,264088,55.81,,,58_26,test,b51a06cc-f602-46c3-a309-271663872d8d-gw-dipped-i-mAOD-qualified
+b5826888-4016-4bbf-b193-c45eadf4eeee,Lower Chance Farm,451969,182722,105.36,88.39,Chalk,45_18,build,b5826888-4016-4bbf-b193-c45eadf4eeee-gw-dipped-i-mAOD-qualified
+b610d286-a0a4-492c-9aec-05abb0c95992,Sandy Lane,430025,338395,97.1,,,43_33,sealed,b610d286-a0a4-492c-9aec-05abb0c95992-gw-dipped-i-mAOD-qualified
+b636bad7-7e94-40be-8b9a-3b5654040a71,Edes Barn Cottage,521255,155661,115.0,,,52_15,sealed,b636bad7-7e94-40be-8b9a-3b5654040a71-gw-dipped-i-mAOD-qualified
+b6903d27-0109-41bb-998a-d1be49ddf6b0,Royle Farm,425435,318985,62.0,,,42_31,sealed,b6903d27-0109-41bb-998a-d1be49ddf6b0-gw-dipped-i-mAOD-qualified
+b6b1ca58-6549-46fe-b148-204f3b50086e,Croham Cottage,533940,163840,80.52,,,53_16,build,b6b1ca58-6549-46fe-b148-204f3b50086e-gw-dipped-i-mAOD-qualified
+b72ed2c4-bcf0-4416-95d7-b35e8c008690,Fleete Court Farm,634741,167225,50.51,,,63_16,build,b72ed2c4-bcf0-4416-95d7-b35e8c008690-gw-dipped-i-mAOD-qualified
+b78d818a-7953-4e67-ba1e-a6da2a27c2b7,Higham Mill,572288,171659,56.71,,,57_17,test,b78d818a-7953-4e67-ba1e-a6da2a27c2b7-gw-dipped-i-mAOD-qualified
+b7a142a7-87d3-49ae-b9af-5f8580e93435,Potterfen Drove,570641,279452,5.4,,,57_27,build,b7a142a7-87d3-49ae-b9af-5f8580e93435-gw-dipped-i-mAOD-qualified
+b7ab93ae-a2ef-47b1-bbc9-c046bea42f04,Branton Green,444510,462273,22.22,,SS,44_46,build,b7ab93ae-a2ef-47b1-bbc9-c046bea42f04-gw-dipped-i-mAOD-qualified
+b7b57b43-a450-4f2f-ad5c-a4b9bf249a4d,Croxton Park Bescaby,481575,326195,158.41,,,48_32,test,b7b57b43-a450-4f2f-ad5c-a4b9bf249a4d-gw-dipped-i-mAOD-qualified
+b7cbf826-d82d-4f02-baa2-97c862f5e2c8,Rookwood,615590,291760,32.34,,,61_29,test,b7cbf826-d82d-4f02-baa2-97c862f5e2c8-gw-dipped-i-mAOD-qualified
+b7ce09cd-ebd1-4ca5-90fe-4b8675706c12,Marshalls Quarry,465815,407825,13.15,,,46_40,build,b7ce09cd-ebd1-4ca5-90fe-4b8675706c12-gw-dipped-i-mAOD-qualified
+b7efbed9-a749-4f18-b6bd-6dff178d5a85,Ray Farm,486785,190355,73.8,33.0,Chalk,48_19,test,b7efbed9-a749-4f18-b6bd-6dff178d5a85-gw-dipped-i-mAOD-qualified
+b88fbadd-768f-4fef-abc7-bdc587bd5574,Doghouse Grove,587028,248040,80.71,,,58_24,test,b88fbadd-768f-4fef-abc7-bdc587bd5574-gw-dipped-i-mAOD-qualified
+b8a738b8-cea4-4bbc-a8ef-0f218cdc5d65,River Cottage,618650,146611,70.52,,,61_14,test,b8a738b8-cea4-4bbc-a8ef-0f218cdc5d65-gw-dipped-i-mAOD-qualified
+b8f08dd5-c101-4894-9c3e-adc278283f1a,Winslade Farm,465665,148295,129.36,55.0,Chalk,46_14,build,b8f08dd5-c101-4894-9c3e-adc278283f1a-gw-dipped-i-mAOD-qualified
+b91aed64-bd88-4f8a-a9e0-20514ba0abfa,Grafton Lock,427205,199295,69.94,127.0,Great Oolite,42_19,test,b91aed64-bd88-4f8a-a9e0-20514ba0abfa-gw-dipped-i-mAOD-qualified
+b9846ffb-dae3-4cc2-9df9-321136bf30cb,New House Farm Chartham,613164,154883,84.38,,,61_15,sealed,b9846ffb-dae3-4cc2-9df9-321136bf30cb-gw-dipped-i-mAOD-qualified
+ba5516f7-c255-4bab-8120-6ae7a29a08fc,Bromborough,335085,381185,38.77,,,33_38,build,ba5516f7-c255-4bab-8120-6ae7a29a08fc-gw-dipped-i-mAOD-qualified
+ba713eda-5155-41a5-9a4b-42e5e02d1151,North Thoresby,529955,398605,11.31,,Lincolnshire Chalk,52_39,build,ba713eda-5155-41a5-9a4b-42e5e02d1151-gw-dipped-i-mAOD-qualified
+badafc19-220c-49c5-8b95-34881102efbd,Little Bullington,445711,142264,80.77,27.4,Lewes Nodular Chalk Member,44_14,build,badafc19-220c-49c5-8b95-34881102efbd-gw-dipped-i-mAOD-qualified
+bb36d385-dd0a-48a9-bf79-c201dec2daaa,Halling,570511,164282,4.97,,,57_16,sealed,bb36d385-dd0a-48a9-bf79-c201dec2daaa-gw-dipped-i-mAOD-qualified
+bc7dc227-87eb-4455-a844-0ad7a04fe234,Maharajas Well,467865,184125,175.07,105.46,Chalk,46_18,test,bc7dc227-87eb-4455-a844-0ad7a04fe234-gw-dipped-i-mAOD-qualified
+bcd61bff-aec2-46b8-9310-dbcbbca8b5d3,Markway,424635,102875,51.9,20.0,Barton Sands Group (undivided),42_10,test,bcd61bff-aec2-46b8-9310-dbcbbca8b5d3-gw-dipped-i-mAOD-qualified
+bd94c08c-097d-4f61-8467-12a87d183ae6,Court House Green,435245,281065,94.1,,,43_28,test,bd94c08c-097d-4f61-8467-12a87d183ae6-gw-dipped-i-mAOD-qualified
+bdd911fd-29bf-467d-81dd-4a05ae372ff6,Knighton Eastwood,457405,87305,47.25,76.0,Chalk Group (undivided),45_8,test,bdd911fd-29bf-467d-81dd-4a05ae372ff6-gw-dipped-i-mAOD-qualified
+be75949f-4213-4388-bc34-a9b0a09c2912,Rodbridge Corner,585718,243969,30.65,,,58_24,test,be75949f-4213-4388-bc34-a9b0a09c2912-gw-dipped-i-mAOD-qualified
+bf146067-0cc4-436d-88f4-19f487a7af2c,Banterwick Barn,451345,177565,109.27,37.0,Chalk,45_17,sealed,bf146067-0cc4-436d-88f4-19f487a7af2c-gw-dipped-i-mAOD-qualified
+bfa9e3a4-0616-4794-a439-c4a465fc80b7,Furlyns,341442,104956,106.67,,,34_10,test,bfa9e3a4-0616-4794-a439-c4a465fc80b7-gw-dipped-i-mAOD-qualified
+c01bc394-1799-4788-a558-6309722ee0a1,Norton Grange Farm,492965,106705,19.64,50.0,Chalk Group (undivided),49_10,test,c01bc394-1799-4788-a558-6309722ee0a1-gw-dipped-i-mAOD-qualified
+c0237f7d-dbce-4557-be69-c3aa2bc9b1f2,Berwick House Farm,407199,139101,67.98,15.0,Chalk,40_13,build,c0237f7d-dbce-4557-be69-c3aa2bc9b1f2-gw-dipped-i-mAOD-qualified
+c0375fc0-94b1-40a2-931a-ddc9ada50cef,Landcroft Farm,409425,359255,255.03,,,40_35,test,c0375fc0-94b1-40a2-931a-ddc9ada50cef-gw-dipped-i-mAOD-qualified
+c0875c73-beb0-415b-920d-7b27d4619c5e,Winterbourne Bassett,408821,175671,190.25,205.0,Chalk,40_17,test,c0875c73-beb0-415b-920d-7b27d4619c5e-gw-dipped-i-mAOD-qualified
+c0b95730-05b2-4a48-8bf7-90d9b1d51fbd,Pitstone Green Farm,493712,215638,110.14,,,49_21,build,c0b95730-05b2-4a48-8bf7-90d9b1d51fbd-gw-dipped-i-mAOD-qualified
+c0b9a375-f97e-4621-a467-f570228f833b,Brewery Farm,615791,254118,39.05,,,61_25,test,c0b9a375-f97e-4621-a467-f570228f833b-gw-dipped-i-mAOD-qualified
+c15d3f87-66ae-4101-b1f3-17dd308f083c,Little Grange Farm,398505,340645,175.25,,,39_34,build,c15d3f87-66ae-4101-b1f3-17dd308f083c-gw-dipped-i-mAOD-qualified
+c192a0e3-aec7-48ff-a286-705e515972cb,Saughall Massie,324315,388455,14.52,,,32_38,sealed,c192a0e3-aec7-48ff-a286-705e515972cb-gw-dipped-i-mAOD-qualified
+c1d22432-a56b-4344-8c11-6bc2c4f51823,Trimworth Manor,606187,149744,30.48,,,60_14,build,c1d22432-a56b-4344-8c11-6bc2c4f51823-gw-dipped-i-mAOD-qualified
+c38586d4-2498-4448-95cc-dcaa97719acb,Bromley,540350,171320,72.76,,,54_17,build,c38586d4-2498-4448-95cc-dcaa97719acb-gw-dipped-i-mAOD-qualified
+c3b07895-2498-463a-858c-9d9022c29aaf,Glebe Cottages,605871,229409,37.42,,,60_22,build,c3b07895-2498-463a-858c-9d9022c29aaf-gw-dipped-i-mAOD-qualified
+c408be3a-bdbd-4a50-b29d-3e0503548c39,Smelting Mill,406085,343255,103.92,,,40_34,build,c408be3a-bdbd-4a50-b29d-3e0503548c39-gw-dipped-i-mAOD-qualified
+c46540dd-4fa0-49fa-b536-0e54b4bf64c1,Hambledon School,496755,138955,103.54,12.0,Lower Greensand,49_13,test,c46540dd-4fa0-49fa-b536-0e54b4bf64c1-gw-dipped-i-mAOD-qualified
+c4d7f6ca-9a16-47de-bcd1-be75cc129aa5,Holly Lodge,455474,355836,146.57,,,45_35,build,c4d7f6ca-9a16-47de-bcd1-be75cc129aa5-gw-dipped-i-mAOD-qualified
+c55baef9-b9e7-4d82-96e9-887fd3e09473,Slough Grand Union,497975,180755,29.98,315.0,Lower Greensand,49_18,test,c55baef9-b9e7-4d82-96e9-887fd3e09473-gw-dipped-i-mAOD-qualified
+c56a8022-f588-4a94-9454-03eb5fe791af,Great Milton,463037,202790,82.31,10.3,Corallian Group,46_20,build,c56a8022-f588-4a94-9454-03eb5fe791af-gw-dipped-i-mAOD-qualified
+c590c8e0-e1c4-4797-8176-fa8f5471bb66,Little Cressingham,586570,300410,31.66,,,58_30,test,c590c8e0-e1c4-4797-8176-fa8f5471bb66-gw-dipped-i-mAOD-qualified
+c5aea743-bd33-4a5d-af3f-29801fd84cd1,Mill Cottage Ewhurst,507895,142605,221.99,59.0,Lower Greensand,50_14,test,c5aea743-bd33-4a5d-af3f-29801fd84cd1-gw-dipped-i-mAOD-qualified
+c66d8576-a3a5-459d-8b1e-568403693d77,Dow Lane Crostwick,626286,316630,2.07,,,62_31,test,c66d8576-a3a5-459d-8b1e-568403693d77-gw-dipped-i-mAOD-qualified
+c6ff8db0-81e2-46a7-8c61-84bbb3537284,Jockey Green,428615,164055,128.32,11.0,Chalk,42_16,test,c6ff8db0-81e2-46a7-8c61-84bbb3537284-gw-dipped-i-mAOD-qualified
+c71d869e-58fc-4c10-9f53-f407b279a2df,Padgate,362935,390155,11.21,,,36_39,test,c71d869e-58fc-4c10-9f53-f407b279a2df-gw-dipped-i-mAOD-qualified
+c7b74773-5a60-499d-b55a-7c0ba7bc8e3f,Drakelow East,424705,319895,50.91,,,42_31,sealed,c7b74773-5a60-499d-b55a-7c0ba7bc8e3f-gw-dipped-i-mAOD-qualified
+c7bdb82e-c8df-4c4b-8f8c-56044172a0d8_7_024,Jaques Keelby,514910,410270,27.86,,,51_41,build,c7bdb82e-c8df-4c4b-8f8c-56044172a0d8_7_024-gw-dipped-i-mAOD-qualified
+c80a1d8e-8c0d-4547-85c5-dc70147c2cd6,Ponyfield,466175,397145,8.68,,,46_39,test,c80a1d8e-8c0d-4547-85c5-dc70147c2cd6-gw-dipped-i-mAOD-qualified
+c80c08db-53a4-4a26-b856-90f2f3d3cd0a,Oddo House,421825,360715,280.55,,,42_36,build,c80c08db-53a4-4a26-b856-90f2f3d3cd0a-gw-dipped-i-mAOD-qualified
+c84410fa-4b84-4d5c-af92-5e173dfcf808,Warlaby Nook,435299,490365,43.36,,SS,43_49,build,c84410fa-4b84-4d5c-af92-5e173dfcf808-gw-dipped-i-mAOD-qualified
+c879f45b-a192-463b-82cc-6137fb580d32,East Halton,513965,422615,2.65,113.4,Lincolnshire Chalk,51_42,build,c879f45b-a192-463b-82cc-6137fb580d32-gw-dipped-i-mAOD-qualified
+c8aec11c-1792-4b33-87bc-e761caa4db35,Beckley,456815,209895,121.52,25.0,Corallian Group,45_20,build,c8aec11c-1792-4b33-87bc-e761caa4db35-gw-dipped-i-mAOD-qualified
+c8f50c25-cd7e-411d-81b3-29c8c54dacfc,Stainton Littlewood,455515,394285,74.14,,,45_39,build,c8f50c25-cd7e-411d-81b3-29c8c54dacfc-gw-dipped-i-mAOD-qualified
+c99ae209-19b3-4c62-a84d-3f0945e30a1f,Hulls Mill Farm,579360,233219,42.67,,,57_23,test,c99ae209-19b3-4c62-a84d-3f0945e30a1f-gw-dipped-i-mAOD-qualified
+c9d0231b-6005-4675-89ed-5eb8f3fd8388,Tattershall 3,522155,359705,11.47,,Superficial Sands and Gravels,52_35,test,c9d0231b-6005-4675-89ed-5eb8f3fd8388-gw-dipped-i-mAOD-qualified
+c9fc9e3d-5dc6-4675-80e8-fffb7e139717,Ravensbourne,538905,170295,31.7,,,53_17,build,c9fc9e3d-5dc6-4675-80e8-fffb7e139717-gw-dipped-i-mAOD-qualified
+ca2c8471-2cae-4b80-8382-09a8f01afd19,Daisy Bank,497649,257357,53.29,,,49_25,test,ca2c8471-2cae-4b80-8382-09a8f01afd19-gw-dipped-i-mAOD-qualified
+ca3d0164-ee1d-444e-bc6c-04d600498b61,Oxford,454968,202040,63.34,9.29,Corallian Group,45_20,build,ca3d0164-ee1d-444e-bc6c-04d600498b61-gw-dipped-i-mAOD-qualified
+ca66bef8-51d4-46ae-b52e-efc89386df1d,Skippers Lane,564321,248478,105.3,,,56_24,build,ca66bef8-51d4-46ae-b52e-efc89386df1d-gw-dipped-i-mAOD-qualified
+cac07555-40b3-4e0a-aac8-af1d87e9b312,Hatley Park,527548,250966,76.47,,,52_25,build,cac07555-40b3-4e0a-aac8-af1d87e9b312-gw-dipped-i-mAOD-qualified
+cb16cb21-dbaa-476e-bad2-14e89714b1aa,Asgarby West,510905,345285,8.23,99.0,Lincolnshire Limestone,51_34,build,cb16cb21-dbaa-476e-bad2-14e89714b1aa-gw-dipped-i-mAOD-qualified
+cb3a226a-784d-4d64-a0fb-e75f91618e9c,Bootle,334955,398635,24.48,,,33_39,build,cb3a226a-784d-4d64-a0fb-e75f91618e9c-gw-dipped-i-mAOD-qualified
+cc99f59e-0697-4d4b-b7c1-77935966a9c5,Bishops Offley,378355,329905,99.41,,,37_32,build,cc99f59e-0697-4d4b-b7c1-77935966a9c5-gw-dipped-i-mAOD-qualified
+cd10d1b8-ad73-4e8e-887b-ac3e69f19a6a,Rooks Farm,470625,399765,1.32,,,47_39,build,cd10d1b8-ad73-4e8e-887b-ac3e69f19a6a-gw-dipped-i-mAOD-qualified
+cd9cb942-b601-4772-8e20-c5c1d4aedeef,Came Estate Dairy,371067,89099,51.92,4.5,Chalk,37_8,build,cd9cb942-b601-4772-8e20-c5c1d4aedeef-gw-dipped-i-mAOD-qualified
+cde03eaa-7e08-4671-bd76-293b9580d6e2,Thurning Road,604500,329590,56.4,92.6,Chalk,60_32,test,cde03eaa-7e08-4671-bd76-293b9580d6e2-gw-dipped-i-mAOD-qualified
+cdeb1295-4d2b-4b22-b879-927468130f27,Sutton Courtenay,449885,193485,53.71,61.0,Corallian Group,44_19,test,cdeb1295-4d2b-4b22-b879-927468130f27-gw-dipped-i-mAOD-qualified
+cdf886d8-3fe8-4c86-9f1f-f04b4c4cc1aa,Ashwell,529025,240625,56.98,,,52_24,build,cdf886d8-3fe8-4c86-9f1f-f04b4c4cc1aa-gw-dipped-i-mAOD-qualified
+ce8cf0d5-73e8-436e-b13c-dac85cec8100,Barton upon Humber,504005,422425,3.66,,Lincolnshire Chalk,50_42,build,ce8cf0d5-73e8-436e-b13c-dac85cec8100-gw-dipped-i-mAOD-qualified
+cec5a271-6063-4c0e-80ca-4f237c9ad379,Bush Farm,556194,184006,21.32,182.88,Chalk,55_18,build,cec5a271-6063-4c0e-80ca-4f237c9ad379-gw-dipped-i-mAOD-qualified
+cedb29cf-9145-4033-9d8d-44ea9134ad4e,Earl,536100,178800,1.73,,,53_17,build,cedb29cf-9145-4033-9d8d-44ea9134ad4e-gw-dipped-i-mAOD-qualified
+cf0db80a-b20c-4332-a13a-cced75c3c11b,Cuckoo Lodge,591599,341350,47.13,,,59_34,test,cf0db80a-b20c-4332-a13a-cced75c3c11b-gw-dipped-i-mAOD-qualified
+cf1a505b-7924-44ab-9ba6-b792851a5383,Brightwalton Common,442605,180645,196.6,106.0,Chalk,44_18,test,cf1a505b-7924-44ab-9ba6-b792851a5383-gw-dipped-i-mAOD-qualified
+cf44d3d3-6c85-4bcd-999a-67130243f4a4,Donington,522215,336235,3.07,112.0,Lincolnshire Limestone,52_33,test,cf44d3d3-6c85-4bcd-999a-67130243f4a4-gw-dipped-i-mAOD-qualified
+cfb02fa5-d87b-495e-ba8d-2b7b21885ebc_SE62CWB2SS,Carlton Hirst Road 2,464422,423714,3.44,,SS,46_42,build,cfb02fa5-d87b-495e-ba8d-2b7b21885ebc_SE62CWB2SS-gw-dipped-i-mAOD-qualified
+cfb5681d-e56d-42ec-bcfd-6adf20aa9988,Great Limber,510585,407145,74.08,,Lincolnshire Chalk,51_40,build,cfb5681d-e56d-42ec-bcfd-6adf20aa9988-gw-dipped-i-mAOD-qualified
+cfff0592-e083-46d0-ac22-9447b4569fba,Battlies,589895,264684,58.9,,,58_26,test,cfff0592-e083-46d0-ac22-9447b4569fba-gw-dipped-i-mAOD-qualified
+d012e909-5e20-4381-82f6-5c0ac3de499f,Frampton House 2,362602,94677,79.3,4.7,Chalk,36_9,build,d012e909-5e20-4381-82f6-5c0ac3de499f-gw-dipped-i-mAOD-qualified
+d0274fd3-b675-455f-a7f9-04cd917f8ba6,Northcoates Airfield,536495,402465,2.94,90.8,Lincolnshire Chalk,53_40,build,d0274fd3-b675-455f-a7f9-04cd917f8ba6-gw-dipped-i-mAOD-qualified
+d03537a3-b88b-40b7-8d96-3a51b9587570,Codsall,388455,303585,102.83,,,38_30,test,d03537a3-b88b-40b7-8d96-3a51b9587570-gw-dipped-i-mAOD-qualified
+d057bdb0-09f3-4410-9f4f-d3037bb54c93,Frying pan Lodge,580005,291384,33.46,,,58_29,build,d057bdb0-09f3-4410-9f4f-d3037bb54c93-gw-dipped-i-mAOD-qualified
+d069a6a2-06fe-407d-95ed-7e5eb09bcf35,Bircham Newton,577299,334187,74.24,,,57_33,test,d069a6a2-06fe-407d-95ed-7e5eb09bcf35-gw-dipped-i-mAOD-qualified
+d0afde89-0b81-46cb-99f6-641213fe2330,Elsenham Nurseries,553205,227554,89.07,,,55_22,test,d0afde89-0b81-46cb-99f6-641213fe2330-gw-dipped-i-mAOD-qualified
+d15ea0ea-9c08-4ded-98e7-f5eeb2164dbe,South Killingholme,512985,415875,8.86,141.5,Elsham Sandstone,51_41,build,d15ea0ea-9c08-4ded-98e7-f5eeb2164dbe-gw-dipped-i-mAOD-qualified
+d16c16ab-ded5-4eb6-ae69-a5a4f57e27af,Hemsby,647933,316837,0.69,,,64_31,test,d16c16ab-ded5-4eb6-ae69-a5a4f57e27af-gw-dipped-i-mAOD-qualified
+d1851fb7-7e6e-4abf-b6c7-a33c916780f2,Lawn Cottage Buriton,474405,120365,91.38,29.2,Portsdown Chalk Member,47_12,test,d1851fb7-7e6e-4abf-b6c7-a33c916780f2-gw-dipped-i-mAOD-qualified
+d22fca77-9aac-4d3c-9dad-ef32b9446c19,Willow Farm,599297,264884,66.0,,,59_26,test,d22fca77-9aac-4d3c-9dad-ef32b9446c19-gw-dipped-i-mAOD-qualified
+d236a6fa-85c0-403a-8481-0f5e2d9c7b7e,Lawford House Farm,609261,230101,33.85,,,60_23,test,d236a6fa-85c0-403a-8481-0f5e2d9c7b7e-gw-dipped-i-mAOD-qualified
+d23ab0b1-be55-4f7d-8361-3022986bdf9f,Coldham,595230,145772,67.69,,,59_14,build,d23ab0b1-be55-4f7d-8361-3022986bdf9f-gw-dipped-i-mAOD-qualified
+d2a3b5b4-c9fe-4e81-9e5f-32cade59b140,Acres Down,426755,109725,77.65,30.0,Barton Sands Group (undivided),42_10,test,d2a3b5b4-c9fe-4e81-9e5f-32cade59b140-gw-dipped-i-mAOD-qualified
+d2b80357-5bc1-4f0c-844c-fe649ee4fd2a,Birkholme South,497175,323195,79.83,,Lincolnshire Limestone,49_32,build,d2b80357-5bc1-4f0c-844c-fe649ee4fd2a-gw-dipped-i-mAOD-qualified
+d381c5f1-f7b6-4577-8811-a0d769cc46b4,Patching Pond,508625,105555,25.4,70.0,Chalk Group (undivided),50_10,test,d381c5f1-f7b6-4577-8811-a0d769cc46b4-gw-dipped-i-mAOD-qualified
+d3919c65-86c4-47af-9a87-85a69ebbe060,Church Farm Ryarsh,567246,159050,33.71,,,56_15,build,d3919c65-86c4-47af-9a87-85a69ebbe060-gw-dipped-i-mAOD-qualified
+d3e05235-64a2-4722-87cb-c600d7b745a6,Marsh Benham,442635,168294,102.73,141.0,Chalk,44_16,test,d3e05235-64a2-4722-87cb-c600d7b745a6-gw-dipped-i-mAOD-qualified
+d3e1fabe-3c4b-421b-a6a5-456719badbdb,Cosford,379765,304205,87.47,,,37_30,build,d3e1fabe-3c4b-421b-a6a5-456719badbdb-gw-dipped-i-mAOD-qualified
+d40b35ea-17ec-46a4-a744-6d851fe5ec86,Corporals Belt,646877,261150,6.63,,,64_26,build,d40b35ea-17ec-46a4-a744-6d851fe5ec86-gw-dipped-i-mAOD-qualified
+d40f1957-fd73-42b5-b27f-3c502853546a,Hanson Causeway South,419281,199444,75.08,,Pleistocene Sands and Gravels,41_19,sealed,d40f1957-fd73-42b5-b27f-3c502853546a-gw-dipped-i-mAOD-qualified
+d4142347-a4c1-481d-a755-dbc3ef1cd575,West Lodge,371299,97799,85.54,30.0,Chalk,37_9,build,d4142347-a4c1-481d-a755-dbc3ef1cd575-gw-dipped-i-mAOD-qualified
+d42cba29-6a42-4ed3-9b66-e55655ac0446,Spanby,509885,338185,10.29,78.17,Lincolnshire Limestone,50_33,build,d42cba29-6a42-4ed3-9b66-e55655ac0446-gw-dipped-i-mAOD-qualified
+d432e07c-df09-4c29-987a-cefe16db7154,Slough Farm,604921,227489,34.18,,,60_22,build,d432e07c-df09-4c29-987a-cefe16db7154-gw-dipped-i-mAOD-qualified
+d43e7f24-e457-4d53-9f05-e58eb639bc40,Dibden,440695,105515,39.62,45.0,Barton Sands Group (undivided),44_10,test,d43e7f24-e457-4d53-9f05-e58eb639bc40-gw-dipped-i-mAOD-qualified
+d485cf72-1bf7-4fb2-b577-08604a64168d,Stanford Rivers,554500,199810,37.81,182.3,Chalk,55_19,build,d485cf72-1bf7-4fb2-b577-08604a64168d-gw-dipped-i-mAOD-qualified
+d4d623ef-6162-4ea2-a708-e01cb926540c,Fox Farm,414670,227860,186.31,27.0,Inferior Oolite,41_22,test,d4d623ef-6162-4ea2-a708-e01cb926540c-gw-dipped-i-mAOD-qualified
+d4e9e6cf-0d64-48aa-923d-41e30bb44a17,The Green Mellis,610169,274642,50.78,,,61_27,test,d4e9e6cf-0d64-48aa-923d-41e30bb44a17-gw-dipped-i-mAOD-qualified
+d520b7ed-05d0-4609-b5e6-34b9f2019f93,Winterbourne Houghton,381449,104179,116.3,21.0,Chalk,38_10,sealed,d520b7ed-05d0-4609-b5e6-34b9f2019f93-gw-dipped-i-mAOD-qualified
+d53f5f7a-3e7e-4fa0-971b-d4783948904d_SJ58_115,Norton,355908,381666,30.36,,,35_38,test,d53f5f7a-3e7e-4fa0-971b-d4783948904d_SJ58_115-gw-dipped-i-mAOD-qualified
+d5ee1270-d41e-4c35-87ea-ac63397e6532,Druce,374483,95227,62.05,10.9,Chalk,37_9,build,d5ee1270-d41e-4c35-87ea-ac63397e6532-gw-dipped-i-mAOD-qualified
+d610abf3-55ba-41c5-aa19-71c45b11c79d,Damgate Lane 2,640912,309568,1.66,,,64_30,test,d610abf3-55ba-41c5-aa19-71c45b11c79d-gw-dipped-i-mAOD-qualified
+d6c2f7f0-bb0e-4111-a07a-940c2d586bb2,Clap Gate Cottage,446155,152255,101.59,20.1,Chalk Group (undivided),44_15,sealed,d6c2f7f0-bb0e-4111-a07a-940c2d586bb2-gw-dipped-i-mAOD-qualified
+d6c7d559-d560-423b-ac98-73f6db4ef268_342843003,Stumblewood A,540123,130835,90.19,50.0,Wealden Group (Sands and Clays),54_13,test,d6c7d559-d560-423b-ac98-73f6db4ef268_342843003-gw-dipped-i-mAOD-qualified
+d7009239-e75c-4423-a05d-eae267160e11,Model Farm,469590,197102,108.26,24.38,Upper Greensand,46_19,build,d7009239-e75c-4423-a05d-eae267160e11-gw-dipped-i-mAOD-qualified
+d709c281-bc4e-4fe3-93b2-c6eccdf0e4dc,Gomeldon Lewes,418290,136086,61.47,75.0,Chalk,41_13,test,d709c281-bc4e-4fe3-93b2-c6eccdf0e4dc-gw-dipped-i-mAOD-qualified
+d82b35e3-ae5c-4173-9cf3-221bcb221fa8,Waters Down Farm,433655,138055,74.31,35.11,Seaford Chalk Member,43_13,sealed,d82b35e3-ae5c-4173-9cf3-221bcb221fa8-gw-dipped-i-mAOD-qualified
+d8463e91-308b-43e8-a61b-8328a8e16bd4,Studham,503140,215900,158.92,90.0,Chalk,50_21,test,d8463e91-308b-43e8-a61b-8328a8e16bd4-gw-dipped-i-mAOD-qualified
+d87568e4-90a9-4c7c-9b57-d66a398c640f,Goodworth Clatford,436005,140335,73.44,46.0,Chalk Group (undivided),43_14,build,d87568e4-90a9-4c7c-9b57-d66a398c640f-gw-dipped-i-mAOD-qualified
+d898703a-cbd5-4b7d-99ec-5450cb8f0cd3,Alpheton,590300,250600,78.27,,Chalk,59_25,build,d898703a-cbd5-4b7d-99ec-5450cb8f0cd3-gw-dipped-i-mAOD-qualified
+d8ac2595-499d-4855-bca0-ae0c608f6453,Barrow Cross Roads,506085,419395,28.49,50.0,Lincolnshire Chalk,50_41,test,d8ac2595-499d-4855-bca0-ae0c608f6453-gw-dipped-i-mAOD-qualified
+d8e1d1a1-a525-4700-96d2-9f070200b22f,Woodgreen,419210,116518,99.51,55.5,Tertiary Deposits,41_11,build,d8e1d1a1-a525-4700-96d2-9f070200b22f-gw-dipped-i-mAOD-qualified
+d93ce273-d0d9-4dd0-892b-84937ea34012,Silverlake Farm,361458,115435,54.16,,Inferior Oolite,36_11,test,d93ce273-d0d9-4dd0-892b-84937ea34012-gw-dipped-i-mAOD-qualified
+d95226f3-ad4c-4ee1-9c33-9196c5ced323,Shaddelons House,597435,234545,22.87,,,59_23,build,d95226f3-ad4c-4ee1-9c33-9196c5ced323-gw-dipped-i-mAOD-qualified
+d9812ac7-9df2-40db-8d59-ea3d083536ad,Brick  Kiln Barns,555158,237027,90.03,,,55_23,build,d9812ac7-9df2-40db-8d59-ea3d083536ad-gw-dipped-i-mAOD-qualified
+d9bcdad0-5117-4d28-9059-93066a59d584,Hawes Green,623562,300292,10.82,,,62_30,test,d9bcdad0-5117-4d28-9059-93066a59d584-gw-dipped-i-mAOD-qualified
+da309054-7693-454f-a194-239221c69f97,Wilmington Grammar,552461,172312,25.54,,,55_17,test,da309054-7693-454f-a194-239221c69f97-gw-dipped-i-mAOD-qualified
+da310a7b-1bde-4cf3-bdec-f0f1f3e2433a,Thompson,591765,296814,52.61,,,59_29,test,da310a7b-1bde-4cf3-bdec-f0f1f3e2433a-gw-dipped-i-mAOD-qualified
+da83d576-a748-4fc1-878f-14c8a87906d1,Crowsley Lodge,472695,179695,74.36,38.0,Chalk,47_17,test,da83d576-a748-4fc1-878f-14c8a87906d1-gw-dipped-i-mAOD-qualified
+dae44533-b902-44f5-8792-25492acb9f37,Westlands,537877,256043,28.83,,,53_25,test,dae44533-b902-44f5-8792-25492acb9f37-gw-dipped-i-mAOD-qualified
+db1d776d-2226-4979-8b90-733c0f352d32_441414004,Tollgate,564245,171712,29.02,,,56_17,build,db1d776d-2226-4979-8b90-733c0f352d32_441414004-gw-dipped-i-mAOD-qualified
+dba3b887-d206-419d-8639-b5e716c3c127,Drill Hall Adastral,582250,309302,64.62,,,58_30,test,dba3b887-d206-419d-8639-b5e716c3c127-gw-dipped-i-mAOD-qualified
+dbdf8b2e-7908-4158-8e48-b1731f811c72_644602018,Silver Dyke Chalk,620949,156972,11.27,,,62_15,build,dbdf8b2e-7908-4158-8e48-b1731f811c72_644602018-gw-dipped-i-mAOD-qualified
+dc2a5673-4620-40a3-8f56-c30557c52b1d,Pashley Farm,570359,129219,90.86,,,57_12,build,dc2a5673-4620-40a3-8f56-c30557c52b1d-gw-dipped-i-mAOD-qualified
+dc54f2f5-16d6-4e68-9767-976b495848ab,St Johns Ravenscroft,615715,215745,17.31,,,61_21,build,dc54f2f5-16d6-4e68-9767-976b495848ab-gw-dipped-i-mAOD-qualified
+dc6134b6-3a36-4cd2-a352-bd861565dd19,Monkton Farleigh,381204,165090,116.45,43.0,Great Oolite,38_16,test,dc6134b6-3a36-4cd2-a352-bd861565dd19-gw-dipped-i-mAOD-qualified
+dd1d72ee-f8e6-4d1a-8439-fda3890e98e2,Windsor Road,500050,174076,16.69,8.0,Gravel,50_17,build,dd1d72ee-f8e6-4d1a-8439-fda3890e98e2-gw-dipped-i-mAOD-qualified
+dd47043b-5c70-466b-9ec5-a74fe7748847_644019005,Minnis Lane Gravel,629090,143540,25.15,,,62_14,build,dd47043b-5c70-466b-9ec5-a74fe7748847_644019005-gw-dipped-i-mAOD-qualified
+dd77569a-2622-4850-adee-6fc985b48be5,Chappel Viaduct,589635,228235,21.56,,,58_22,build,dd77569a-2622-4850-adee-6fc985b48be5-gw-dipped-i-mAOD-qualified
+de10a81d-c2e7-4324-8848-112fc79b48e2,St Marys Farm Falmer,534709,110485,96.71,150.0,Chalk Group (undivided),53_11,sealed,de10a81d-c2e7-4324-8848-112fc79b48e2-gw-dipped-i-mAOD-qualified
+de4993ba-c8af-4694-a261-6c22d5ce5026,Southfleet 37,561829,173900,3.61,,,56_17,build,de4993ba-c8af-4694-a261-6c22d5ce5026-gw-dipped-i-mAOD-qualified
+dfbedf26-c12f-40e0-9169-b0107f985524,Cromwell Terrace,557468,270582,8.23,,,55_27,sealed,dfbedf26-c12f-40e0-9169-b0107f985524-gw-dipped-i-mAOD-qualified
+e003a4ac-45ea-4142-b0a7-253011f33164,Lodge Farm Thelnetham,601285,277705,30.94,,,60_27,build,e003a4ac-45ea-4142-b0a7-253011f33164-gw-dipped-i-mAOD-qualified
+e02f29c5-dcd8-47e8-be21-36c6b60d43f5,Glentworth,495555,389465,52.78,14.8,Lincolnshire Limestone,49_38,test,e02f29c5-dcd8-47e8-be21-36c6b60d43f5-gw-dipped-i-mAOD-qualified
+e0878c24-d93f-47be-9bbf-8e6d7b318f84,Unwins Farm,543728,264673,8.81,,,54_26,build,e0878c24-d93f-47be-9bbf-8e6d7b318f84-gw-dipped-i-mAOD-qualified
+e142d8d4-849d-4ea5-83e9-8c17b15ef6d5,Baileys Down,438175,127435,88.13,59.1,Seaford Chalk Member,43_12,build,e142d8d4-849d-4ea5-83e9-8c17b15ef6d5-gw-dipped-i-mAOD-qualified
+e16e88aa-4c1c-41f4-bcdb-47a36595c587,Folly Lane Claxton,633916,302799,2.02,,,63_30,build,e16e88aa-4c1c-41f4-bcdb-47a36595c587-gw-dipped-i-mAOD-qualified
+e16efe2f-9cd4-401a-86d8-b48d6ab21b62,Stoke by Clare,574611,244214,50.8,,,57_24,build,e16efe2f-9cd4-401a-86d8-b48d6ab21b62-gw-dipped-i-mAOD-qualified
+e181af82-7082-4424-a3d8-ddb2026d467c,Great Easton,559680,224940,77.63,,,55_22,test,e181af82-7082-4424-a3d8-ddb2026d467c-gw-dipped-i-mAOD-qualified
+e1dcbc4a-2cc1-432c-b6a5-5d59bd7d9aea,Gallows Hall,562960,236248,72.72,,,56_23,sealed,e1dcbc4a-2cc1-432c-b6a5-5d59bd7d9aea-gw-dipped-i-mAOD-qualified
+e20bf859-87b6-4596-a190-dffca0b345ed,Moor Hall Golf Course,412375,297735,138.05,,,41_29,test,e20bf859-87b6-4596-a190-dffca0b345ed-gw-dipped-i-mAOD-qualified
+e2133a51-dda5-44b8-993b-6a50be10c4cf,Cissbury Ring,513965,108505,129.11,130.0,Chalk Group (undivided),51_10,build,e2133a51-dda5-44b8-993b-6a50be10c4cf-gw-dipped-i-mAOD-qualified
+e2342844-b8fe-4bd6-bfe7-15204b05f629,Eastrop Park,464965,152365,77.37,362.0,Lower Greensand,46_15,test,e2342844-b8fe-4bd6-bfe7-15204b05f629-gw-dipped-i-mAOD-qualified
+e24baca7-6b37-48b7-abef-daca8c356abb_SE52WRJ1SS,Weeland 1,459908,423338,7.01,,SS,45_42,build,e24baca7-6b37-48b7-abef-daca8c356abb_SE52WRJ1SS-gw-dipped-i-mAOD-qualified
+e2d969d6-8fb1-45b3-a968-3c4cd6386a9f,Harlow,544949,212362,46.74,103.0,Chalk,54_21,test,e2d969d6-8fb1-45b3-a968-3c4cd6386a9f-gw-dipped-i-mAOD-qualified
+e2e6bcf8-8ff9-47e6-a189-a44e3a0e9ce6,Hatford,432855,195865,100.09,25.0,Corallian Group,43_19,test,e2e6bcf8-8ff9-47e6-a189-a44e3a0e9ce6-gw-dipped-i-mAOD-qualified
+e2ebb731-3ef2-49a2-b8f5-9145416fd6c8,Thuxton House,604062,306222,36.42,,,60_30,test,e2ebb731-3ef2-49a2-b8f5-9145416fd6c8-gw-dipped-i-mAOD-qualified
+e36a9534-c3b6-41c6-b6bc-4e8052052300,Luxborough Lane,542330,192680,15.19,115.7,Chalk,54_19,test,e36a9534-c3b6-41c6-b6bc-4e8052052300-gw-dipped-i-mAOD-qualified
+e3707aa4-56f0-4d95-8125-6a7926f4b13b,Sallowvallets,360698,213477,113.12,,,36_21,sealed,e3707aa4-56f0-4d95-8125-6a7926f4b13b-gw-dipped-i-mAOD-qualified
+e3f19226-8f17-4d25-a880-9c384032b746,Stretton,494505,316085,103.74,24.0,Lincolnshire Limestone,49_31,build,e3f19226-8f17-4d25-a880-9c384032b746-gw-dipped-i-mAOD-qualified
+e45e171d-e5e5-449e-beaa-d1958437ee6a,Kirton Crossroads,627555,239058,24.56,,,62_23,test,e45e171d-e5e5-449e-beaa-d1958437ee6a-gw-dipped-i-mAOD-qualified
+e471ecc9-e5fa-4cb4-8f8d-ed27f9fdbd45,Eve Stud,566175,258171,114.6,,,56_25,test,e471ecc9-e5fa-4cb4-8f8d-ed27f9fdbd45-gw-dipped-i-mAOD-qualified
+e4914c7b-4b44-4b6b-a89b-03c1bec70212,Oakhill 1,365650,147870,159.88,50.7,Carboniferous Limestone,36_14,build,e4914c7b-4b44-4b6b-a89b-03c1bec70212-gw-dipped-i-mAOD-qualified
+e4b324b5-60f9-48c2-9d64-d89d22a5305e,Luton,512724,219863,154.56,103.5,Chalk,51_21,test,e4b324b5-60f9-48c2-9d64-d89d22a5305e-gw-dipped-i-mAOD-qualified
+e51977b3-3636-44a1-ba32-28c925007b76_SJ47_64,Stanlow,343095,376205,7.01,,,34_37,build,e51977b3-3636-44a1-ba32-28c925007b76_SJ47_64-gw-dipped-i-mAOD-qualified
+e5605604-469b-46e8-a297-e1ca9270d57d,Pig Bush,436244,104992,24.82,40.0,Becton Sands Formation,43_10,test,e5605604-469b-46e8-a297-e1ca9270d57d-gw-dipped-i-mAOD-qualified
+e5640d49-fa60-4e9b-b065-bacf81f42f9d,Lambly Hill,500235,168545,31.06,434.95,Lower Greensand,50_16,build,e5640d49-fa60-4e9b-b065-bacf81f42f9d-gw-dipped-i-mAOD-qualified
+e62a8c48-6bc6-43a5-8d37-afbd56eaf4b0,Prebendal Farm,425905,181815,183.78,95.0,Chalk,42_18,build,e62a8c48-6bc6-43a5-8d37-afbd56eaf4b0-gw-dipped-i-mAOD-qualified
+e6a82749-7fc5-4488-8e8b-7db5e940d0fc,Castlethorpe Bridge Broughton,498905,408765,1.52,42.37,Lincolnshire Limestone,49_40,test,e6a82749-7fc5-4488-8e8b-7db5e940d0fc-gw-dipped-i-mAOD-qualified
+e6f17456-e561-45b1-8fbe-a920ca0c1fb7,Kingsley 1,478014,137240,75.6,,,47_13,build,e6f17456-e561-45b1-8fbe-a920ca0c1fb7-gw-dipped-i-mAOD-qualified
+e70dc09a-d82d-449a-b2fe-ad3cfa6f74c5,Tresillian,529927,236255,89.8,,,52_23,test,e70dc09a-d82d-449a-b2fe-ad3cfa6f74c5-gw-dipped-i-mAOD-qualified
+e7303e9f-bd48-49b2-8a88-f36087c4eebc,The Cinques,528613,239120,58.54,,,52_23,test,e7303e9f-bd48-49b2-8a88-f36087c4eebc-gw-dipped-i-mAOD-qualified
+e7a8d607-a71e-439f-85f7-37617b19f564,Stanmoor Hall,545393,248320,30.3,,,54_24,test,e7a8d607-a71e-439f-85f7-37617b19f564-gw-dipped-i-mAOD-qualified
+e7b49df4-43bf-46fe-95d2-205bb07094d3,Wickham Lane,621914,158529,5.72,,,62_15,build,e7b49df4-43bf-46fe-95d2-205bb07094d3-gw-dipped-i-mAOD-qualified
+e8167d6c-8206-4716-b2f8-5a2dedefe925,West Down Farm,562633,166029,103.87,,,56_16,build,e8167d6c-8206-4716-b2f8-5a2dedefe925-gw-dipped-i-mAOD-qualified
+e81b6424-57ce-49de-aff2-4bd6fb984c94,Berden Hall,546694,229548,108.87,40.53,Chalk,54_22,test,e81b6424-57ce-49de-aff2-4bd6fb984c94-gw-dipped-i-mAOD-qualified
+e88c6c9a-f3e4-4659-a2aa-fe12e309aed2,Nor Hill,381095,299785,94.9,,,38_29,test,e88c6c9a-f3e4-4659-a2aa-fe12e309aed2-gw-dipped-i-mAOD-qualified
+e89f4737-6ae6-4f90-baf5-0c6da06a9d4c,Church Lane Aldringham,645341,260620,13.37,,,64_26,build,e89f4737-6ae6-4f90-baf5-0c6da06a9d4c-gw-dipped-i-mAOD-qualified
+e8a90292-b300-4db4-881c-95676d9018f9,Shillingthorpe 1,507365,311205,15.77,,Lincolnshire Limestone,50_31,test,e8a90292-b300-4db4-881c-95676d9018f9-gw-dipped-i-mAOD-qualified
+e8ab4bfb-f876-40fb-abc2-9dbd733b444a,Dial Farm,612021,256193,64.57,,,61_25,test,e8ab4bfb-f876-40fb-abc2-9dbd733b444a-gw-dipped-i-mAOD-qualified
+e8d64459-6ddb-4af8-835a-783905958a51,Roud,451475,79785,41.98,31.72,Lower Greensand Group (undivided),45_7,test,e8d64459-6ddb-4af8-835a-783905958a51-gw-dipped-i-mAOD-qualified
+e9271797-c6dc-4a05-a3c1-5ca58c95edf2,Clapham Green Farm,423762,458607,140.96,,MG,42_45,sealed,e9271797-c6dc-4a05-a3c1-5ca58c95edf2-gw-dipped-i-mAOD-qualified
+e934ef33-0348-4a2f-9893-5d185924bfac_SE53RT03RD,Ryther Drift,455345,439356,7.05,,RD,45_43,test,e934ef33-0348-4a2f-9893-5d185924bfac_SE53RT03RD-gw-dipped-i-mAOD-qualified
+e9d08c2f-e8b3-4f60-895c-9acd9cfe9cf6,Lower Road Chinnor,475215,201245,112.13,11.28,Upper Greensand,47_20,test,e9d08c2f-e8b3-4f60-895c-9acd9cfe9cf6-gw-dipped-i-mAOD-qualified
+e9e8ce7d-cb0b-41f1-8304-7f8504287840,Branscombe Lane,295544,79377,31.08,,,29_7,build,e9e8ce7d-cb0b-41f1-8304-7f8504287840-gw-dipped-i-mAOD-qualified
+ea01b2f1-7541-4f1d-a711-97391d88e96b,West Burton Hill,498945,113285,132.25,119.0,Chalk Group (undivided),49_11,build,ea01b2f1-7541-4f1d-a711-97391d88e96b-gw-dipped-i-mAOD-qualified
+ea1f0731-3190-4941-a2b9-7652c356b7c5,Withington,358055,312875,52.9,,,35_31,build,ea1f0731-3190-4941-a2b9-7652c356b7c5-gw-dipped-i-mAOD-qualified
+ea3f4e97-ca4b-4442-acfe-e79cceec408a,Great Thorns Farm,578769,310332,67.99,,,57_31,sealed,ea3f4e97-ca4b-4442-acfe-e79cceec408a-gw-dipped-i-mAOD-qualified
+ea5b7683-bd0d-4552-96d3-abab1d1e52c4,Longdown Farm,483473,204416,190.49,50.0,Chalk,48_20,test,ea5b7683-bd0d-4552-96d3-abab1d1e52c4-gw-dipped-i-mAOD-qualified
+ea6fe910-b23d-4d92-9f14-b9718ce30fce,Barcombe Farm,369922,103216,127.58,11.0,Chalk,36_10,test,ea6fe910-b23d-4d92-9f14-b9718ce30fce-gw-dipped-i-mAOD-qualified
+eaa1a321-57ea-4138-a785-af6a81d01382,Watton at Stone,529102,220042,59.92,23.5,Chalk,52_22,build,eaa1a321-57ea-4138-a785-af6a81d01382-gw-dipped-i-mAOD-qualified
+eb3d8518-95cc-400d-a833-61ce166022d8,Meres Farm,558044,125336,57.5,,,55_12,test,eb3d8518-95cc-400d-a833-61ce166022d8-gw-dipped-i-mAOD-qualified
+eb938228-e4ce-475b-8afb-165eafcd4711,Palgrave Hall,583298,313693,85.47,,,58_31,sealed,eb938228-e4ce-475b-8afb-165eafcd4711-gw-dipped-i-mAOD-qualified
+ebdaca36-f761-4e78-b39e-f14b543f6bb9,Well Cottage Ide Hill,548527,151996,197.22,,,54_15,sealed,ebdaca36-f761-4e78-b39e-f14b543f6bb9-gw-dipped-i-mAOD-qualified
+ed1650f5-e6f2-45f3-9d84-5df329d60f68,Riccal Approach,462824,438861,10.0,,SS,46_43,build,ed1650f5-e6f2-45f3-9d84-5df329d60f68-gw-dipped-i-mAOD-qualified
+ed4fb8d8-918a-4dc7-95a4-53e1dd35e7a6_1812GW,Oxton Bogs 33,461495,351265,52.53,,,46_35,test,ed4fb8d8-918a-4dc7-95a4-53e1dd35e7a6_1812GW-gw-dipped-i-mAOD-qualified
+ed8447b1-3faf-4abc-9329-8ab84c030ddc,Richmond Park,520385,172632,27.89,,,52_17,build,ed8447b1-3faf-4abc-9329-8ab84c030ddc-gw-dipped-i-mAOD-qualified
+edd77864-5201-4205-8bf5-e21773e59c79,Radford,433265,280855,98.5,,,43_28,test,edd77864-5201-4205-8bf5-e21773e59c79-gw-dipped-i-mAOD-qualified
+ee074709-ea0b-4af9-b497-a66077e4293b,Newgate,607760,144780,78.27,,,60_14,build,ee074709-ea0b-4af9-b497-a66077e4293b-gw-dipped-i-mAOD-qualified
+ee09511c-dc22-4768-a85e-67498b1a6056,Hall Farm Euston,589228,277884,21.99,,,58_27,build,ee09511c-dc22-4768-a85e-67498b1a6056-gw-dipped-i-mAOD-qualified
+ee7ab8dc-64ee-49cb-a2b1-e4b6af302c26,Green Lane Dumpling Green,601185,311825,39.83,,,60_31,build,ee7ab8dc-64ee-49cb-a2b1-e4b6af302c26-gw-dipped-i-mAOD-qualified
+ee927f23-0f89-4140-baf4-23418fd4a298,Fowley Common,366925,396205,17.72,,,36_39,test,ee927f23-0f89-4140-baf4-23418fd4a298-gw-dipped-i-mAOD-qualified
+eeca5d11-7581-4008-91a5-3aaf969e7c68,Sweeps Lane,547809,167934,57.18,,,54_16,test,eeca5d11-7581-4008-91a5-3aaf969e7c68-gw-dipped-i-mAOD-qualified
+ef302596-1ece-4a4c-89bf-3a0999168834,Shacklewell Hollow Pond,497675,308035,45.79,,Superficial Sands and Gravels,49_30,test,ef302596-1ece-4a4c-89bf-3a0999168834-gw-dipped-i-mAOD-qualified
+ef3801bd-ca25-4955-b626-4f195e4f157a,Upgate Common,614960,318020,23.46,,,61_31,test,ef3801bd-ca25-4955-b626-4f195e4f157a-gw-dipped-i-mAOD-qualified
+efb58ee8-7eb5-4d89-8d2d-9aca8f5c4ea4,Wrington,347556,163486,95.54,90.0,Carboniferous Limestone,34_16,build,efb58ee8-7eb5-4d89-8d2d-9aca8f5c4ea4-gw-dipped-i-mAOD-qualified
+efd3410d-714e-4a1e-b8ea-715feda78f0b,Pickworth Plain,497435,312335,79.37,22.0,Lincolnshire Limestone,49_31,build,efd3410d-714e-4a1e-b8ea-715feda78f0b-gw-dipped-i-mAOD-qualified
+eff335b3-3df1-4402-8a40-4107e63fb457,High View Kimpton,428401,147621,107.48,29.1,Lewes Nodular Chalk Member,42_14,build,eff335b3-3df1-4402-8a40-4107e63fb457-gw-dipped-i-mAOD-qualified
+eff335b3-3df1-4402-8a40-4107e63fb457_141806364,Kimpton Down Farm,426706,147379,102.37,22.7,Chalk Group (undivided),42_14,build,eff335b3-3df1-4402-8a40-4107e63fb457_141806364-gw-dipped-i-mAOD-qualified
+f023c35e-8d18-4046-a9f7-882494a83344,Uppark Deerkeepers,477825,116540,105.9,38.02,Chalk Group (undivided),47_11,build,f023c35e-8d18-4046-a9f7-882494a83344-gw-dipped-i-mAOD-qualified
+f0319d3e-38eb-4c85-9d19-e65896affe30,Woldingham Golf Club,535919,157497,123.59,,,53_15,test,f0319d3e-38eb-4c85-9d19-e65896affe30-gw-dipped-i-mAOD-qualified
+f033779e-2675-4b1a-8f61-df7f00511b7b,Humberston,531895,406245,5.43,,Lincolnshire Chalk,53_40,build,f033779e-2675-4b1a-8f61-df7f00511b7b-gw-dipped-i-mAOD-qualified
+f03c80d7-85a8-4a71-9663-9be4365e12c9,Liverpool Victoria,530429,181673,18.7,137.16,Chalk,53_18,test,f03c80d7-85a8-4a71-9663-9be4365e12c9-gw-dipped-i-mAOD-qualified
+f2161a8e-8e99-43d1-b674-4160792a992f,Willow House Farm,599308,240055,65.5,,,59_24,build,f2161a8e-8e99-43d1-b674-4160792a992f-gw-dipped-i-mAOD-qualified
+f2773266-b1dc-40f9-bac6-d71a78162d51,Beach Road,636677,144228,29.02,,,63_14,build,f2773266-b1dc-40f9-bac6-d71a78162d51-gw-dipped-i-mAOD-qualified
+f300b7d6-ed9b-4b63-817e-ee9c9b9e4aa3,Barnsley Park,408210,206030,146.28,73.0,Inferior Oolite,40_20,test,f300b7d6-ed9b-4b63-817e-ee9c9b9e4aa3-gw-dipped-i-mAOD-qualified
+f318d2e0-adad-4f00-9c45-7a7d4bcab6f2,Oakley Recreation Ground,500690,253394,39.7,,,50_25,build,f318d2e0-adad-4f00-9c45-7a7d4bcab6f2-gw-dipped-i-mAOD-qualified
+f3b92aed-6e0b-434d-94e8-7da7fbb89719,Edge Lane,384935,209705,174.32,,,38_20,test,f3b92aed-6e0b-434d-94e8-7da7fbb89719-gw-dipped-i-mAOD-qualified
+f47590ca-05b4-4510-9128-a195c80e7cbb,Weaverthorpe Slack,496647,472707,93.3,,CC,49_47,sealed,f47590ca-05b4-4510-9128-a195c80e7cbb-gw-dipped-i-mAOD-qualified
+f4803586-8936-45d9-9a7c-798aed87f90f,Brand Green,374055,228235,70.81,,,37_22,sealed,f4803586-8936-45d9-9a7c-798aed87f90f-gw-dipped-i-mAOD-qualified
+f48290a2-6d8b-4a2f-985a-7b6b0a90d890,Kynock Press,407955,290685,93.4,,,40_29,build,f48290a2-6d8b-4a2f-985a-7b6b0a90d890-gw-dipped-i-mAOD-qualified
+f4849d04-203b-4edd-840e-8e5bb7185eb8,Goodwood Golf Course,488115,109985,89.25,100.0,Chalk Group (undivided),48_10,build,f4849d04-203b-4edd-840e-8e5bb7185eb8-gw-dipped-i-mAOD-qualified
+f4e921e3-2253-4872-9b58-332a175c1f72_SE46ABI2SS,Aldborough Ings 70,441172,466874,13.88,,SS,44_46,build,f4e921e3-2253-4872-9b58-332a175c1f72_SE46ABI2SS-gw-dipped-i-mAOD-qualified
+f4f9e29a-67e5-43a6-a9dc-e9fc88ef73a4,Wrelton Paddock,476580,485934,41.55,,CO,47_48,test,f4f9e29a-67e5-43a6-a9dc-e9fc88ef73a4-gw-dipped-i-mAOD-qualified
+f536a9db-9c4b-47be-a46d-f387707ba004,Hall Farm Kettlebaston,596525,250255,65.55,,,59_25,build,f536a9db-9c4b-47be-a46d-f387707ba004-gw-dipped-i-mAOD-qualified
+f56bcdea-cec6-445f-858e-7eb3e28c13e1,Black Hall Farm,427625,287725,117.4,,,42_28,test,f56bcdea-cec6-445f-858e-7eb3e28c13e1-gw-dipped-i-mAOD-qualified
+f5878de6-68b5-4ba1-bbe2-df49b589e5a9,Wanborough Plain B Chalk,421725,180605,210.12,79.0,Chalk,42_18,build,f5878de6-68b5-4ba1-bbe2-df49b589e5a9-gw-dipped-i-mAOD-qualified
+f5cb7870-5d84-4de5-8a8d-93678c4a2e80,Welton,502495,380435,15.35,16.5,Lincolnshire Limestone,50_38,build,f5cb7870-5d84-4de5-8a8d-93678c4a2e80-gw-dipped-i-mAOD-qualified
+f60d5f80-3310-42a6-bab9-4e377d55a0cc,Knights Enham,436155,148055,82.6,23.3,Chalk Group (undivided),43_14,build,f60d5f80-3310-42a6-bab9-4e377d55a0cc-gw-dipped-i-mAOD-qualified
+f660c9be-942b-4769-af11-356d170bd032,Routh High Farm,509406,444019,1.66,,CC,50_44,test,f660c9be-942b-4769-af11-356d170bd032-gw-dipped-i-mAOD-qualified
+f67fc3dd-0d96-4241-9594-3e058920853f,Red Bank,384315,399445,36.56,,,38_39,build,f67fc3dd-0d96-4241-9594-3e058920853f-gw-dipped-i-mAOD-qualified
+f68fd16b-8e3e-41ee-a25f-af6b20074a89,Cheswell,372725,317065,75.44,,,37_31,test,f68fd16b-8e3e-41ee-a25f-af6b20074a89-gw-dipped-i-mAOD-qualified
+f69fa542-c6b5-4f69-a699-6910be57ad24,Merstone Manor,451905,85255,21.94,50.0,Lower Greensand Group (undivided),45_8,test,f69fa542-c6b5-4f69-a699-6910be57ad24-gw-dipped-i-mAOD-qualified
+f6bf3048-69cd-4be9-9a11-d7ee3193e611,Rabley Wood,420305,170545,154.99,120.0,Chalk,42_17,build,f6bf3048-69cd-4be9-9a11-d7ee3193e611-gw-dipped-i-mAOD-qualified
+f749b253-35ce-4c5f-b1c9-04d401d7e95c,Luccombe Copse,457605,78905,137.54,55.0,Chalk Group (undivided),45_7,test,f749b253-35ce-4c5f-b1c9-04d401d7e95c-gw-dipped-i-mAOD-qualified
+f799c903-2d61-499f-adac-667508ca4acd,The Old Station,593230,336904,31.3,,,59_33,test,f799c903-2d61-499f-adac-667508ca4acd-gw-dipped-i-mAOD-qualified
+f7d5347e-2c9b-4c8c-88ff-d92d1aad15ab,Beeding Hill,521730,110030,142.89,132.0,Chalk Group (undivided),52_11,build,f7d5347e-2c9b-4c8c-88ff-d92d1aad15ab-gw-dipped-i-mAOD-qualified
+f82ba163-ca3a-40fc-ad35-6636073427a4,Harewood Forest,440719,146179,114.33,53.0,Chalk Group (undivided),44_14,build,f82ba163-ca3a-40fc-ad35-6636073427a4-gw-dipped-i-mAOD-qualified
+f82c277a-c6ba-4958-bb71-329665646448,Brocton Nature Reserve,397185,319125,128.96,,,39_31,build,f82c277a-c6ba-4958-bb71-329665646448-gw-dipped-i-mAOD-qualified
+f87d78df-65c1-4067-8b11-8fc2b2b6fc0e,IBM Greenford,515650,183850,30.4,121.92,Chalk,51_18,test,f87d78df-65c1-4067-8b11-8fc2b2b6fc0e-gw-dipped-i-mAOD-qualified
+f89d8bb3-224c-4f38-9950-081c124a386c,Notgrove Road Cold Aston,412380,219920,219.6,86.0,Inferior Oolite,41_21,build,f89d8bb3-224c-4f38-9950-081c124a386c-gw-dipped-i-mAOD-qualified
+f9048153-122e-4039-ac4a-5107f2c7fdae_SE55UPP2SS,Upper Poppleton Middle,455205,454957,16.54,,SS,45_45,test,f9048153-122e-4039-ac4a-5107f2c7fdae_SE55UPP2SS-gw-dipped-i-mAOD-qualified
+f92a55b0-283d-45a4-88e2-5d62723cc880,Norbury Junction,379428,322385,85.36,,,37_32,build,f92a55b0-283d-45a4-88e2-5d62723cc880-gw-dipped-i-mAOD-qualified
+f94a1d6a-e589-4f4a-bc8b-7cebfeb2385a,Marcham,446515,197425,59.67,9.0,Corallian Group,44_19,test,f94a1d6a-e589-4f4a-bc8b-7cebfeb2385a-gw-dipped-i-mAOD-qualified
+f94f106f-6582-4eb7-a4ca-325f3d18abb8,Holly Farm Lakes,638462,313706,0.67,,,63_31,test,f94f106f-6582-4eb7-a4ca-325f3d18abb8-gw-dipped-i-mAOD-qualified
+f98d9b7a-8e69-41f9-918c-6d2c75fd0b86,Grange de Lings,498005,378175,48.21,19.7,Lincolnshire Limestone,49_37,build,f98d9b7a-8e69-41f9-918c-6d2c75fd0b86-gw-dipped-i-mAOD-qualified
+f9cc3bda-049f-4893-a30c-a7ea3f41336a,Field Barn Farm,451945,157315,111.49,9.0,Chalk,45_15,build,f9cc3bda-049f-4893-a30c-a7ea3f41336a-gw-dipped-i-mAOD-qualified
+f9dc2012-2d21-4936-aa2d-4f24eb5d871a,Potterells Farm,523480,205120,87.67,31.7,Chalk,52_20,build,f9dc2012-2d21-4936-aa2d-4f24eb5d871a-gw-dipped-i-mAOD-qualified
+fa42aca0-a612-4218-b4cf-c4787b580a6e,Theddlethorpe,546725,385885,2.15,,Lincolnshire Chalk,54_38,build,fa42aca0-a612-4218-b4cf-c4787b580a6e-gw-dipped-i-mAOD-qualified
+fa48a89b-19cb-4d55-87b5-4762ad5ff6ba,Atcham,354235,309205,47.26,,,35_30,build,fa48a89b-19cb-4d55-87b5-4762ad5ff6ba-gw-dipped-i-mAOD-qualified
+fa73ed91-8755-409b-b0a1-d62f4caf2341,Brock Cottage,496495,163345,46.86,54.0,Bagshot Formation,49_16,build,fa73ed91-8755-409b-b0a1-d62f4caf2341-gw-dipped-i-mAOD-qualified
+fad7a8c6-a330-44a3-befa-55b60b8d55d2,Kirkburn,498238,455196,20.34,,CC,49_45,test,fad7a8c6-a330-44a3-befa-55b60b8d55d2-gw-dipped-i-mAOD-qualified
+fb18ce5b-b478-4f9b-a8b4-99f9290744a6,Smersole,622057,143596,145.05,,,62_14,build,fb18ce5b-b478-4f9b-a8b4-99f9290744a6-gw-dipped-i-mAOD-qualified
+fb24f586-a45b-42c1-a056-256c46255faa,Spridlington,498975,383875,34.76,21.72,Lincolnshire Limestone,49_38,test,fb24f586-a45b-42c1-a056-256c46255faa-gw-dipped-i-mAOD-qualified
+fb3a7adf-ae40-4a9f-ad3f-55b3e4d5c6b7,Turnpike Farm,504170,219760,150.77,53.64,Chalk,50_21,test,fb3a7adf-ae40-4a9f-ad3f-55b3e4d5c6b7-gw-dipped-i-mAOD-qualified
+fb49a5c6-ee48-4553-8a46-b6f1972d6c7d,Little Weighton,498728,433854,68.54,,CC,49_43,sealed,fb49a5c6-ee48-4553-8a46-b6f1972d6c7d-gw-dipped-i-mAOD-qualified
+fb67c816-2aae-4c64-b6f8-695b15e2843d,Felmingham,625605,329335,21.74,,,62_32,build,fb67c816-2aae-4c64-b6f8-695b15e2843d-gw-dipped-i-mAOD-qualified
+fb760dad-1b13-46a7-8b5f-c2f8e43d6abf,Hawthorn Road Reepham,502495,373225,25.59,47.0,Lincolnshire Limestone,50_37,test,fb760dad-1b13-46a7-8b5f-c2f8e43d6abf-gw-dipped-i-mAOD-qualified
+fbbd588c-d601-417d-96ac-2a8d7fa76a8c,Keld Knowle,475822,485562,52.37,,CO,47_48,test,fbbd588c-d601-417d-96ac-2a8d7fa76a8c-gw-dipped-i-mAOD-qualified
+fc0c72da-94d3-4417-8264-510993d66b5a,Leziate Drove Grimston,569732,321014,10.87,,,56_32,build,fc0c72da-94d3-4417-8264-510993d66b5a-gw-dipped-i-mAOD-qualified
+fc2ee80e-3f4b-4720-9cfb-bfe9e1d4bc20,Warbleton Tilement Farm,560900,117343,78.46,18.5,Wealden Group (Sands and Clays),56_11,test,fc2ee80e-3f4b-4720-9cfb-bfe9e1d4bc20-gw-dipped-i-mAOD-qualified
+fc4a2e5b-faa3-4e2d-8ddb-75735580d673,West End Lane,463755,136015,132.65,100.6,,46_13,build,fc4a2e5b-faa3-4e2d-8ddb-75735580d673-gw-dipped-i-mAOD-qualified
+fc65aea3-31a6-4452-a4e8-f44bcc088744,Neasden,520570,186000,32.36,94.79,Chalk,52_18,build,fc65aea3-31a6-4452-a4e8-f44bcc088744-gw-dipped-i-mAOD-qualified
+fc6eb12d-3c11-4428-9c5a-c37f00bbddaa,Broadway Lane,601620,280454,38.58,,,60_28,test,fc6eb12d-3c11-4428-9c5a-c37f00bbddaa-gw-dipped-i-mAOD-qualified
+fc74be2e-dd2e-4eb8-ae22-7226de865c16,Scarning Fen,598118,312183,44.77,,,59_31,test,fc74be2e-dd2e-4eb8-ae22-7226de865c16-gw-dipped-i-mAOD-qualified
+fc9d4a55-b1e5-4cbc-af66-616e6be417e3,Beckton,545020,182100,5.13,155.0,Chalk,54_18,test,fc9d4a55-b1e5-4cbc-af66-616e6be417e3-gw-dipped-i-mAOD-qualified
+fd5341e6-8810-496f-954d-87c40e0fef52,Scruton Village,430005,492407,34.69,,SS,43_49,build,fd5341e6-8810-496f-954d-87c40e0fef52-gw-dipped-i-mAOD-qualified
+fe597120-67e6-42a3-9bf6-0a0a41f77fad,Jannaways Land,471625,150185,81.1,5.0,Chalk,47_15,test,fe597120-67e6-42a3-9bf6-0a0a41f77fad-gw-dipped-i-mAOD-qualified
+fe5cae55-9aed-48e9-8f95-49fe4a23815f_SY08G149,Bicton 1,307767,86052,22.44,,,30_8,build,fe5cae55-9aed-48e9-8f95-49fe4a23815f_SY08G149-gw-dipped-i-mAOD-qualified
+fe62e45b-e49c-41f2-82bf-dc715a1c571c,Leeds Trident,428456,434151,31.15,,CM,42_43,test,fe62e45b-e49c-41f2-82bf-dc715a1c571c-gw-dipped-i-mAOD-qualified
+fe9b5a97-5c96-4d35-b968-91cefcf5f46c,Duchess Plantation,458175,375245,88.62,,,45_37,test,fe9b5a97-5c96-4d35-b968-91cefcf5f46c-gw-dipped-i-mAOD-qualified
+feb10d4c-73c1-4def-b6b8-c86824337325,Fosse Farm,397025,210385,246.24,13.0,Great Oolite,39_21,build,feb10d4c-73c1-4def-b6b8-c86824337325-gw-dipped-i-mAOD-qualified
+fed0858c-1659-491d-a8f6-7dfc5584b9bf,Leiston,646118,259734,2.92,,,64_25,build,fed0858c-1659-491d-a8f6-7dfc5584b9bf-gw-dipped-i-mAOD-qualified
+ff0dd675-9937-42a2-a75c-5df6e369004b_3_032,Sutton Top Field Spinney,509075,300045,22.18,,Lincolnshire Limestone,50_30,test,ff0dd675-9937-42a2-a75c-5df6e369004b_3_032-gw-dipped-i-mAOD-qualified
+ff0dd675-9937-42a2-a75c-5df6e369004b_3_034,Sutton Heath Road,509035,300235,23.58,,Lincolnshire Limestone,50_30,test,ff0dd675-9937-42a2-a75c-5df6e369004b_3_034-gw-dipped-i-mAOD-qualified

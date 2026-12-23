@@ -1,0 +1,21 @@
+# Is ERA5 too calm on open ground by the sea? Written before any Dutch or Irish gust, or ERA5 at those places, was read
+stations: ground under 30 m with a gust on 165 days or more in at least 24 of the winters (October to March) of 1995 to 2019. Ten Dutch, four Irish
+left out unseen: IJmuiden, Hoek van Holland and Vlissingen, whose masts are not 10 m by memory of KNMI's station notes (not checked), and poles standing in the sea
+data: KNMI daily highest gust, FXX (CC0 by KNMI's own statement); Met Eireann daily data, highest gust in knots (licence to be read); ERA5 as in base_wind.yaml
+split: half build, half test within each country, wold.cards.deal with the seed "sea"
+number: median over winters of station over ERA5, then the middle of the stations. The 50-year ratio beside it. Germany's low ground gave 0.95
+what each answer would mean:
+  1.10 or more on the build half: ERA5 is too calm by the sea and the British gap is real. The map rises by 1.04 x number / 0.95, and Larkhill, Eskdalemuir and Tiree must then each come within 10 %
+  1.05 or less: ERA5 is right by the sea too, and the old British curves are the odd ones out. The rise is 1.04
+  between: open. Storms are given as a low and a high case, 1.04 and 1.17, never one number
+  test half: must fall on the same side, or it is open
+expected: about 1.0 in the Netherlands, 1.05 in Ireland, 1.02 for all. So the old curves are the odd ones out
+known weakness: the Irish stations stand on the outer coast, as Tiree does; Larkhill and Eskdalemuir are inland, so an answer by the sea says little of them
+licence of Met Eireann's data: CC BY 4.0, by its open data page
+
+result:  # sea_wind.py, 2026-12-23
+  build: 0.98 (50-year 0.96). Dutch 0.98, Irish 0.99
+  test: 1.00 (50-year 0.99). Dutch 0.96, Irish 1.09
+  answer: ERA5 is right by the sea too, so by the rule above the old British curves are the odd ones out and the map's rise is 1.04
+  what it does not settle: the outer Atlantic coast. Of four Irish stations, Malin Head and Belmullet are 1.08 to 1.10, Shannon 1.05 and Valentia 0.92. Tiree is such a place, and there the wind may be up to 10 % stronger
+  # Larkhill and Eskdalemuir stay 11 to 12 % under their curves with nothing here to explain it but the curves' age and the reading by eye
