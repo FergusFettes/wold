@@ -1,0 +1,13 @@
+# In which month do rivers start to rise in autumn, wold against the gauges? A look on build gauges, no new rule
+question: "wold lets no rain pass until the soil is full. If that is wrong everywhere, its rivers rise late everywhere; if only where soils crack, late on clay"
+measure: "mean flow of each calendar month, then the time at which it climbs half way from its lowest month to its highest, in months. wold's less the gauge's"
+groups: "by the rock and cover that lead in the basin, and by rain"
+expected:  # written before any monthly flow was fetched
+  all: "wold late by 0.3 months in the middle"
+  clay and till: "late by 0.5 to 1"
+  chalk: "within 0.5 either way: there the rock's delay rules"
+  wet west, over 1,500 mm of rain: "within 0.2, as the soil is never far from full"
+means:
+  late everywhere by over 0.3: "the fault is general"
+  late on clay only: "it is the soils that crack"
+  not late: "it is the fen's own"

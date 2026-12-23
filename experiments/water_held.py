@@ -59,7 +59,15 @@ def saxton(sand, clay, om):
     return b + 1.283 * b**2 - 0.374 * b - 0.015, a + 0.14 * a - 0.02
 
 
-def by_class(om: float = ORGANIC) -> dict[str, float]:
+def toth(sand, clay, oc):
+    """Water at 33 and 1500 kPa, by volume: Toth et al. 2015, PTF09 and PTF12 as in the authors' euptf. All in %."""
+    silt, r = 100 - sand - clay, 1 / (oc + 1)
+    wet = 0.24492111 - 0.18865123 * r + 0.0045269154 * clay + 0.0015353851 * silt + 0.0014424744 * r * silt - 5.1105632e-05 * clay * silt + 0.00086761934 * r * clay
+    dry = 0.098776351 + 0.0021270765 * clay - 0.0008365778 * silt - 0.07669914 * r + 3.8528396e-05 * clay * silt + 0.0023295246 * clay * r + 0.00094979441 * silt * r
+    return wet, dry
+
+
+def by_class(rule=lambda sand, clay: saxton(sand, clay, ORGANIC)) -> dict[str, float]:
     """mm a metre at the middle of each texture class of wold's."""
     at = [(c + 0.5, s + 0.5, 99 - c - s) for c in range(100) for s in range(100 - c)]
     names = np.array([AS_WOLD.get(u := usda(c, s, z), u) for c, s, z in at])
@@ -67,8 +75,8 @@ def by_class(om: float = ORGANIC) -> dict[str, float]:
     out = {}
     for n in sorted(set(names)):
         clay, sand = at[names == n][:, :2].mean(0)
-        wet, dry = saxton(sand, clay, om)
-        out[n] = float(1000 * (wet - dry))
+        wet, dry = rule(sand, clay)
+        out[str(n)] = float(1000 * (wet - dry))
     return out
 
 
@@ -94,9 +102,12 @@ def main(part: str) -> None:
     z = held[ok]
     top = (np.array([float(r["upper"]) for r in rows]) < 30).astype(bool)
     british = np.array([float(available_water(k, 0.3)[0]) / 0.3 if t else float(available_water(k, 1.3)[1]) for k, t in zip(names, top, strict=True)])
+    euro = by_class(lambda s, c: toth(100 * s, 100 * c, 1.5))
+    print("European, by class:", {k: round(v) for k, v in euro.items()})
+    ew, ed = toth(sand, clay, np.where(np.isfinite(n["orgc"]), n["orgc"] / 10, 1.5))
     print(f"measured, middle {middle(z):.0f}")
-    for title, says in (("flat", np.full(len(z), 150.0)), ("class", np.array([table[k] for k in names])[ok]), ("own", 1000 * (wet - dry)[ok]), ("british", british[ok])):
-        print(f"  {title:8s} middle miss {middle(np.abs(says - z)):4.0f} mm, mean {np.average(np.abs(says - z), weights=w):4.0f}; leans {np.average(says - z, weights=w):+4.0f}")
+    for title, says in (("flat", np.full(len(z), 150.0)), ("class", np.array([table[k] for k in names])[ok]), ("own", 1000 * (wet - dry)[ok]), ("british", british[ok]), ("european", 1000 * (ew - ed)[ok]), ("its class", np.array([euro[k] for k in names])[ok])):
+        print(f"  {title:10s} middle miss {middle(np.abs(says - z)):4.0f} mm, mean {np.average(np.abs(says - z), weights=w):4.0f}; leans {np.average(says - z, weights=w):+4.0f}")
     for k in sorted(set(names[ok])):
         q = names[ok] == k
         print(f"    {k:11s}{q.sum():3d} layers {len(set(who[ok][q])):2d} profiles: measured {np.median(z[q]):4.0f} ({z[q].min():.0f} to {z[q].max():.0f}), class says {table[k]:.0f}; at 33 kPa {np.median(n['wv0033'][ok][q]):.0f} %, at 1500 {np.median(n['wv1500'][ok][q]):.0f} %")

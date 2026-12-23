@@ -63,7 +63,7 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 |---|---|---|---|---|---|---|
 | 2.1 | Open bog water level | G P | six British bogs, all now used | mean within 0.10 m, yearly low within 0.15 m | PASS, no test left: a new rule needs new bogs | now |
 | 2.2 | Which ground is bog or fen | G P A | England Peat Map, outside landsim's holdout, for scoring only | *finds 80 %, 70 % right* | FAIL: finds 32 %, 83 % right. With the hill-peat rule (off) 60 and 68 %. Best those layers gave on build: 66 and 66. landsim's run: 59 and 46. Yardstick: the same amount of the wettest land, 65 and 50. The maps differ: Wales draws deep peat only, England any peaty soil | next |
-| 2.3 | Fen water level, and where its water comes from | P | Wicken, Chippenham | *summer and winter level within 0.15 m* | PART, on a branch: summer right, winter 0.4 m too dry with a real stream's supply | next |
+| 2.3 | Fen water level, and where its water comes from | P | Wicken, Chippenham | *summer and winter level within 0.15 m* | FAIL in winter. Wicken, foretold, then read once: April 2010 to March 2011 summer 0.53 m against 0.48, winter 0.44 against 0.11. The soil must fill before any rain passes to the water, so the autumn rise is late; rain running past by cracks and roots is the candidate, and needs a measured share (experiments/fen_autumn.yaml). Without the rule grass drinks it down to 1.9 m. Wicken is spent (experiments/wicken.yaml) | next |
 | 2.4 | Water table elsewhere: how deep in summer, and how far it swings in a year | P C | Environment Agency boreholes, 330 test wells, likely pumped ones left out | summer table under 1 m, 1 to 3 m or deeper: right more often than always saying the commonest; middle yearly swing of each rock within a factor of 1.5 | FAIL: 73 % right against 75 % for always saying deep, and swings a quarter to three quarters of those measured. A table by rock, an option, puts the swing within the mark on four rocks of five but the class falls to 68 %. Wet ground is mostly missed, 7 of 23 wells, and wells are dug where water is deep, so it needs other data. Old mark, swing within 1.5 at 2 wells in 3: 13 %, 30 % by rock, where neighbouring wells agree at 37 %. Test looked at four times, the last only to mend the check, which had measured from another network's streams | now |
 | 2.5 | Peat depth, from maps | G P C | England's field survey of depth, 26 test squares of 10 km | *proposed: middle error under a factor of 2, and under that of one depth for all.* The old mark, 0.5 m, asks nothing, as most probed peat is thin | PASS, by a little: a factor of 1.65 (one depth 1.79; two probes near each other 1.73). Low ground, where peat is deep, 2.5 | done |
 | 2.6 | Lakes: outline, depth, level by season | G A C | lake surveys (?) | *volume within a factor of 1.5* | copied from maps, UNTESTED | later |
@@ -100,9 +100,9 @@ Shared with weald: wold owns the ground, weald sends litter and says how deep ea
 
 | # | Check | For | Against | Pass mark | State | When |
 |---|---|---|---|---|---|---|
-| 4.1 | Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4 | G P C | national soil profiles (?), BGS soil depth layer | *2 in 3 within a factor of 1.5* | FAIL on a class check, 1,446 sites: deep 0.86 right and peat 0.88 on test, gleyed 0: wold has no gleyed layer, the second commonest class | now |
+| 4.1 | Depth to rock, and to a hard or gleyed layer, as two numbers. The third limit, summer water, is 2.4 | G P C | national soil profiles (?), BGS soil depth layer | *2 in 3 within a factor of 1.5* | FAIL on a class check, 1,446 sites: deep 0.86 right and peat 0.88 on test, gleyed 0: wold has no gleyed layer, the second commonest class. Clay and clay loam off bare lime, the best of four rules, finds 0.54 of the gleyed and leaves 0.77 of the others alone on build: short of the mark there, so no layer is built and no rule has met the test (experiments/gleyed.yaml) | now |
 | 4.2 | Stones and texture | P C | profiles (?) | *right class 2 in 3* | FAIL: coarse 0.84, medium 0.42, fine 0.35 right on test, 0.74 in all, with the texture the soil map names. The lookup from rock had 0.35, 0.17, 0.31 and 0.33. Always saying coarse gives 0.79, as four in five measured topsoils are sandy. Every texture holds the same water, so trees do not feel this yet (4.3). No stones and no gleyed layer yet | next |
-| 4.3 | Water it holds | P | profiles under old woods (?) | *within a quarter* | PART: every soil holds 150 mm a metre. On 20 measured profiles (Britain, Netherlands, Germany, France, Sweden; build half) that is 40 mm out in the middle, three tables by texture 44, 53 and 60, so texture is not used. The measured middle is 160. Test half unread; no forest soils | next |
+| 4.3 | Water it holds | P | profiles under old woods (?) | *within a quarter* | PART: every soil holds 150 mm a metre. On 20 measured profiles (Britain, Netherlands, Germany, France, Sweden; build half) that is 40 mm out in the middle, five rules by texture, American, British and European, 44 to 60, so texture is not used. The measured middle is 160. Test half unread; no forest soils | next |
 | 4.4 | Moisture through the year | P | 43 COSMOS-UK stations | *0.9 for the yearly cycle, 0.7 between summers* | PASS: 0.94 and 0.75 | now |
 | 4.5a | Rooting depth: the least of what the species does, the soil and the summer water | P | measured roots on shallow and wet soils (?) | *half within a factor of 1.5, and 10 points above the species median alone* (was 2 in 3, changed after the first result: 0.39 on test against 0.37) | FAIL: 0.39 on test, 0.37 for species alone; same-place ceiling 0.65 | now |
 | 4.5b | Uprooting: force per weight of stem, by species and soil | P | mapped storm damage, 1987 or later (?) | *better than gust alone* | UNTESTED; only 4 broadleaves measured | next |
@@ -206,3 +206,20 @@ Nothing here is being worked on. It is listed so today's choices do not shut it 
 - Never tune to a test. Never tune at all to the sea-level points, landsim's peat-map holdout or Ireland.
 - "Better than random" is worked out with a random set of the same kind: random saddles, not random ground.
 - Landsim's tests move to wold with the code they belong to.
+
+## Tests left in wold's own cards
+
+What could still judge a new rule fairly. "Shut" data is not opened before a rule and a forecast are committed.
+
+| # | Still unread | Used up |
+|---|---|---|
+| 2.1 | none | six British bogs |
+| 2.2 | none open to us: Priority Habitats of Natural England waits for permission | peat map, test squares |
+| 2.3 | floodplain meadows only: Hunworth, Yarnton Mead | Wicken, Chippenham |
+| 2.4 | sealed wells, for a release | test wells |
+| 2.5 | sealed squares, for a release | test squares, once |
+| 4.1 | gleyed soil: 41 test sites, no rule tried on them | rock and peat classes |
+| 4.2 | sealed profiles, for a release | test profiles, once for each of two rules |
+| 4.3 | 19 test profiles of water held | build half, five rules |
+| 5.2 | 22 of 37 old weather stations | 15 stations, five districts, long records |
+| 5.5 | Cairn Gorm's summit, kept for the final British check | German hills and coasts |

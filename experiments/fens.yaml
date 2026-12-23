@@ -3,7 +3,7 @@ building:  # used to choose nothing but whether the form is right; the supply is
   chippenham: {x: 564800, y: 269700, winter_m: 0.05, summer_mean_m: 0.43, falls_to_m: 1.0, kind: 'mostly rain, with dykes; managed fen, meadow and wood',
                source: 'White 1996 and Mason 1990 in Environment Agency wetland framework, Eastern England, p. 60; secondhand. Place read off a map'}
   spring_and_river_fens: {summer_mean_m: [0.07, 0.23], source: 'Wheeler et al. 2004, pp. 40 to 61: M13, PPc and S24 fens. The S24 mean may hold Wicken'}
-kept: Wicken Fen's dipwell and ditch levels. Not read. Seen before - in an abstract, ditches under 10 % of summer input and summer lows 0.20 to 0.45 m below 1928 to 1931
+kept: Wicken Fen's dipwell and ditch levels. Read since, once, in wicken.yaml. Seen before - in an abstract, ditches under 10 % of summer input and summer lows 0.20 to 0.45 m below 1928 to 1931
 expected:  # by hand, from a summer shortfall near 250 mm and a yield of 0.12 with soil water besides
   chippenham, supply 0: winter within 0.10 m of the surface in most years; the summer mean 0.5 to 0.9 m down under forest, 0.4 to 0.7 under grass
   chippenham, supply 10: 0.1 to 0.2 m higher

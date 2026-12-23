@@ -1,0 +1,27 @@
+# Wicken Fen's dipwells, kept unread for this. Written before any measured level was looked for
+question: "does the fen rule, fed 10 mm a month (one site, secondhand), hold Wicken's water where it stood, under grass?"
+rule: "fen peat over a floor at its base, no way out below, 10 mm a month from outside. Engine alone, recorded years 1950 to 2025, wicken.py"
+foretold:  # m below ground, month ends; median of the years. Open grass; half tree cover is within 0.03
+  summer mean, June to August: 0.51
+  winter mean, December to February: 0.54
+  lowest of a year: "0.83; nine years in ten between 0.55 and 1.42 or shallower"
+  highest of a year: 0.20
+  by year: "wicken.py prints summer and winter of each year from 1980. Deepest summers 1990, 1992, 1997 near 1.2; shallowest 1987, 0.05"
+  grass without the rule: "summer 1.93, winter 1.85"
+seen before: "in an abstract, summer lows 0.20 to 0.45 m below those of 1928 to 1931. Chippenham Fen nearby: winter 0.05, summer mean 0.43, falls to 1.0"
+pass: "median summer and median winter each within 0.15 m of the measured, wells away from the pumped edge. Card 2.3's mark"
+what I expect to be found: "summer passes. Winter fails: the real fen stands within 0.2 m of the surface, and the rule is 0.3 to 0.4 too dry, as a steady feed cannot fill in winter what grass took in summer"
+care: "today's fen stands above drained land and loses water to it, so the levels of 1928 to 1931 are the fairer ones for a land without drains"
+then: "no supply is tuned to it, whatever it says. The supply stays provisional"
+measured:  # opened once, 2026-12-23, after the forecast was committed
+  wells 2010-11: "13 wells, monthly, April 2010 to March 2011: summer mean 0.48, winter 0.11, lowest 0.66 in August. Read by eye off fig. 6d, to 0.02 (https://doi.org/10.1007/s11273-017-9550-2)"
+  Godwin 1931: "his curve of the usual year, 1928 to 1930: summer mean near 0.33, winter near 0.12, lowest 0.40. Read off fig. 29 of the Anglesey Wetlands Study, secondhand (https://nora.nerc.ac.uk/id/eprint/14718/)"
+  recorders 1984-86: "bh 18, 19, 21, table 4, with the ground at 1.95 m, stated for bh 19 only: yearly lowest 0.59 to 0.92, middle 0.80; winter highest within 0.11 of the surface (https://nora.nerc.ac.uk/id/eprint/9193/)"
+result:  # rule, 10 mm a month, open grass
+  same twelve months: "summer 0.53 against 0.48: PASS. Winter 0.44 against 0.11: FAIL"
+  usual year against Godwin's: "summer 0.51 against 0.33, 0.18 out: just FAIL. Winter 0.54 against 0.12: FAIL"
+  yearly lowest: "1984 to 1986: 0.57 to 0.67, the wells 0.59 to 0.92"
+  so: "FAIL, as expected, in winter. In summer the rule is far nearer than grass without it, 1.93"
+where it goes wrong: "it refills too late. The wells rose 0.3 m in September 2010, after a wet August; wold's rose 0.08. Its lowest month is September, theirs August. Godwin lays the autumn rise to plants that stop drinking; wold's grass drinks on. A lead, not a finding"
+answer: "not the plants. Sedge, wet grass and reeds drink on in autumn, and the water to fill the fen is there in wold: its soil takes it first (fen_autumn.yaml)"
+spent: "Wicken's levels. No supply was tuned to them"

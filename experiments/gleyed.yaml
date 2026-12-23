@@ -1,0 +1,15 @@
+# Which soils are gleyed, wet long enough each year to lose their rust colour. wold names none; it is the second commonest class of card 4.1
+built on: "105 named profiles of the build half, 26 of them gleyed, by the ground of their square kilometre (gleyed_build.py)"
+seen on build: "clay loam 0.45 gleyed, till 0.35, river mud 0.33, chalk 0.13, limestone 0. Slope, height and spare rain say little"
+rules:
+  heavy: "clay or clay loam named by the soil parent material map, unless on bare chalk or limestone"
+  heavy or cover: "that, or till or river mud"
+  Scotland by its map: "gleyed where at least half of the Hutton Institute's map unit is gley; elsewhere as above. The half is set beforehand, as 15 sites are too few to choose it"
+choice: "the best mean of gleyed found and others left alone, on build; within 0.02 the simpler rule"
+result, build:  # gleyed found, others left alone
+  heavy: "0.54 of 26, 0.77 of 79; right 0.44 of the times it says gleyed, where one site in four is"
+  heavy or cover: "0.65 and 0.61"
+  Scotland by its map: "0.42 and 0.77, with heavy elsewhere. In its 18 sites the map finds 2 of 6 gleyed, the texture rule 5 of 6. Too few to judge the map by"
+  chosen: "heavy, not bare lime"
+  so: "it knows something, but misses two in three on the very sites it was chosen on. Stopped there: no layer built, and the test half not scored"
+why it is hard: "one profile against a square kilometre. Gley lies in the hollows and flats of a field, and the soil maps name what a soil is made of, not how wet it lies"
