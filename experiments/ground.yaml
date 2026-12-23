@@ -1,0 +1,16 @@
+# Card 1, the ground: heights, slope and habitat areas against England's lidar. Written before any new lidar is read
+truth: "Environment Agency lidar composite, bare ground, 2 m (Open Government Licence v3). Squares and split: split_ground.py"
+seen before: "20 squares of 10 km, at 10 m, in earlier work on the Lakes, the Humber, the Kennet and the fen edge. All go to the build half"
+asked:
+  ground: "wold's 50 m pixel against the mean of the lidar in it, by kind of ground"
+  river level: "the terrain wold gives a channel pixel against the water's height in the lidar there"
+  height over the river: "ground less river level, for pixels within 250 m of a channel that drains 20 km2 or more. What the engine's floodplain water stands on"
+  slope: "at 50 m on both maps; then the lidar's slope at 10 m, which feet and roots feel, against the 50 m one"
+marks: "from two lidar maps of the same ground flown at different times, the composite of 2022 and today's"
+expected:
+  ground: "wold within 1 m on 85 to 95 % of low pixels, middle miss 0.3 to 0.5 m; hills middle miss 1.5 to 3 m"
+  river level: "wold 1 to 2 m too high, as a 50 m pixel is mostly bank; more on small rivers and least on wide ones"
+  height over the river: "so 1 to 2 m too small near rivers. On chalk less, as chalk banks are low"
+  slope at 50 m: "right within a fifth on hills; on flat ground too smooth"
+  slope at 10 m: "one and a half times the 50 m slope on hills, twice or more on low ground"
+  which source: "the 50 m pixel more than the survey behind it: lidar averaged to 50 m makes the same fault at the river"
