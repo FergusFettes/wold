@@ -15,7 +15,7 @@ def ground(monkeypatch):
     share = np.tile([0.1, 0.3, 0.6], (2, 3, 1))
     share[1, 2] = [1, 0, 0]
     f = {"site_fraction[class]": share, "pr": np.full((2, 3, 12), 60.0), "pet": np.full((2, 3, 12), 55.0), "tas": np.full((2, 3, 12), 9.0), "elevation": np.arange(6.0).reshape(2, 3),
-         "soil_depth[class]": np.ones((2, 3, 3)), "base_status[class]": np.full((2, 3, 3), 0.4)}  # fmt: skip
+         "soil_depth[class]": np.ones((2, 3, 3)), "base_status[class]": np.full((2, 3, 3), 0.4), "hill_lift[class]": np.tile([0.0, 0.0, 0.1], (2, 3, 1))}  # fmt: skip
 
     def read(store, bounds, r, c):
         one = np.ones((len(r), 3))
@@ -172,3 +172,15 @@ def test_the_average_climate_moves_once_a_century(monkeypatch):
     monkeypatch.setattr(exchange, "box", lambda *a: lambda age: asked.append(age) or {"tas": np.full((2, 3, 12), age / 100)})
     base = exchange.aged("store", None, (np.array([0, 1]), np.array([2, 0])), 9000)
     assert [base(y)["tas"][0, 0] for y in (0, 99, 100, 101)] == [90, 90, 89, 89] and asked == [9000, 8900] and base(0)["tas"].shape == (2, 12)
+
+
+def test_storms_differ_each_year_and_change_nothing_else(ground):
+    calm, blown = ground(5), ground(5, storms=3, worked=2)
+    b = blown.forcing(range(5))
+    assert "gust" not in calm.forcing(range(5)) and b["gust"].shape == b["gust_50"].shape == (5, 2, 3, 3)
+    assert len(np.unique(b["gust"][:, 0, 0, 1])) == 5 and (np.ptp(b["gust_50"], 0) == 0).all()  # though two years' water stand for all five
+    assert (b["gust"][:, 0, :, 2] > b["gust"][:, 0, :, 1]).all() and b["gust"][:, 1, 2].max() == 0  # the hill blows harder; no gust at sea
+    again = ground(1, storms=3)
+    assert np.array_equal(np.concatenate([again.forcing(range(y, y + 1))["gust"] for y in range(5)]), b["gust"])
+    still = ground(5, worked=2).forcing(range(5))
+    assert all(np.array_equal(v, b[k]) for k, v in still.items())

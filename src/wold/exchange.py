@@ -12,7 +12,7 @@ from pathlib import Path
 import numba as nb
 import numpy as np
 
-from .engine import Engine
+from .engine import Engine, storm
 from .engine.core import FLOODED
 from .engine.params import CANOPY, COVER_TEXTURE, DAYS, VALUE
 from .engine.site import read_cells
@@ -98,9 +98,11 @@ class MapGround:
     that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. `worked`: the years
     of each century that are worked; the rest are those again, in the same order, with the crowns they had.
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
-    water of open bog whatever stands on it; a fen lies on the floodplain."""
+    water of open bog whatever stands on it; a fen lies on the floodplain.
+    `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
+    the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, **engine):
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -149,6 +151,14 @@ class MapGround:
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
+        self.storms, self.fifty = storms, None
+        if storms is not None:
+            if "hill_lift[class]" not in f:
+                raise ValueError("the store has no hill lift: cut it again")
+            top, right = (storm.GRID_M * (n - 1) for n in storm.WIND_MAP.shape)
+            x, y = west + (self.at[1] + x0 + 0.5) * CELL_M, north - (self.at[0] + y0 + 0.5) * CELL_M
+            self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]))
+            self.slow["gust_50"] = self._lay(self.fifty)
         self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
 
     @property
@@ -241,6 +251,10 @@ class MapGround:
                  "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": mean}
         return {k: self._lay(v) for k, v in cells.items()}, self.slow
 
+    def _blown(self, year: int) -> dict[str, np.ndarray]:
+        """The year's strongest gust. Its own in every year, whichever year's water stands for it."""
+        return {} if self.storms is None else {"gust": self._lay(storm.gust(self.fifty, storm.rarity(self.storms, year + 1)[year]))}
+
     def forcing(self, years: range, part: tuple = (...,), slow: bool = True) -> dict[str, np.ndarray]:
         """Fields of each year, years first. Years are worked once, in order; a new block takes up the crowns handed back since the last.
         `part`: only these rows and columns of the window. Without `slow`, only what a year's weather changes; `ground` has the rest."""
@@ -258,7 +272,7 @@ class MapGround:
         for y in years:
             if y not in self.done:
                 self.done[y], self.last = self._again(y), y
-        rows = [self.done[y][0] | (self.done[y][1] if slow else {}) for y in years]
+        rows = [self.done[y][0] | self._blown(y) | (self.done[y][1] if slow else {}) for y in years]
         return {k: np.stack([f[k][part] for f in rows]) for k in rows[0]}
 
     def ground(self, year: int, part: tuple = (...,)) -> dict[str, np.ndarray]:
