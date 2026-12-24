@@ -1,0 +1,13 @@
+question: Which river does each small cell drain to, and how much does it carry?
+why: "at 50 m most cells hold no channel. wold-engine lends a floodplain the water of its square's stream, and such a cell has none to borrow from"
+rule: >  # wold cut --more streams, boxes only
+  A cell that holds a channel or mapped water has its own stream: the largest mean flow among those pixels. Any other takes the stream of the cell where most of its pixels first meet a channel or
+  water on their way down. stream_east and stream_south count the cells to it, stream_flow is its flow in m3/s; all cells that name one cell share one flow. Not known where the way leaves the
+  margin of 1 km
+test:  # cell_streams.py, the four boxes at 50 m
+  - "at least 98 % of land cells name a stream"
+  - "every cell that is named names itself"
+  - "a stream is never higher than the cell that drains to it, by the cells' mean heights, in 95 % or more of cells"
+  - "the largest flow in the box within 10 % of the national river lines' largest there"
+expected, before it is built: "all pass but perhaps the last on the Humber, where the lines follow the recorded network and the box carries rivers in from 15 km only: the Trent or Ouse would come out far too small"
+not told: "the river that floods a plain. A cell beside a ditch names the ditch"
