@@ -30,3 +30,10 @@ result, a century's step:  # squares, warmth and sun; bogs in the truth 32.8 and
 steps in a month, forecast:  # peat_nation.py clock IN.npz month, against 20 steps in the same weather
   4 steps, the month's mean level: "passes the same marks, at a third of the time"
   2 steps: "fails on the share of bogs"
+steps in a month, result:  # against 20 steps in the same weather, bogs 32.8 and 39.5 %
+  10 steps: "+0.2 and +0.3 points of bogs, 99.8 % alike; depth 12 % off at the middle, 23 % at nine in ten"
+  4 steps: "-2.0 and -0.7, 97.9 %; depth 37 % off, 62 % at nine in ten; start 460 years off. Fails, and the forecast was wrong"
+  2 steps: "-6.0 and -3.7, 95.1 %; depth 57 % off"
+  why: "coarse steps let water stand a little lower, and litter near the water is lost by the centimetre"
+  used: "20 steps, so 25 core hours for both arms and the fens: 2 hours on 14 threads, not landsim's 30 minutes"
+  still to see: "whether 20 is fine enough itself: 40 and 80 on the same squares"

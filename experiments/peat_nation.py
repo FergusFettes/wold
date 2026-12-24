@@ -2,7 +2,7 @@
 
 uv run python experiments/peat_nation.py prepare STORE LINES IN.npz     WOLD_RAW_PATH set; what the run reads, with no raw map in it
 uv run python experiments/peat_nation.py clock IN.npz century|month     ground moved every century against every ten years, 400 squares
-uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES   both arms, bogs and fens"""
+uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS   both arms, bogs and fens"""
 
 import sys
 import time
@@ -18,7 +18,8 @@ from past_ground import BRITAIN
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from wold.engine import Engine, Places
-from wold.engine.params import CANOPY, COVER_TEXTURE, STEPS
+from wold.engine.core import STEPS
+from wold.engine.params import CANOPY, COVER_TEXTURE
 from wold.grid import Grid
 from wold.sources import Raw
 from wold.sources.climate import sunny
@@ -65,12 +66,12 @@ def take(z, s):
     return p, at
 
 
-def fens(p, climate, every=EVERY, years=YEARS, seed=0, spread=0.3):
+def fens(p, climate, every=EVERY, years=YEARS, seed=0, spread=0.3, **engine):
     """Peat, m, on floodplain that is fen from the start: (times, arms, places). As `bog_history.grow`, with sedge litter and the fen rule's
     floor and feed; over REACH_M of peat it is a bog, and sheds water down the slope of its own dome."""
     n, shape = 2, (len(p.names), 1)
     q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"), to_channel=p.to_channel, fen=np.ones(shape[0], bool), bog=np.zeros(shape, bool), slope=np.zeros(shape))
-    e = Engine(q, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", sea_floor=False)
+    e = Engine(q, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", sea_floor=False, **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])
     peat, rng, out = np.zeros((n, shape[0])), np.random.default_rng(seed), []
     for age in range(START, 0, -every):
@@ -96,23 +97,23 @@ RUNS = {"warmth": (0.0, None), "sun": (0.0, None)}
 
 
 def one(args):
-    path, s = args
+    path, s, steps = args
     z = np.load(path)
     p, at = take(z, s)
-    bog, lost = grow(p, at, RUNS, every=EVERY, water_years=YEARS)
+    bog, lost = grow(p, at, RUNS, every=EVERY, water_years=YEARS, **month(steps))
     f, plain = np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
     if len(plain):
         q, at = take(z, s[plain])
-        f[:, :, plain] = fens(q, at)
+        f[:, :, plain] = fens(q, at, **month(steps))
     return s, bog.astype("f4"), f, lost
 
 
-def run(path: str, out: str, processes: str) -> None:
+def run(path: str, out: str, processes: str, steps: str) -> None:
     n, t = len(np.load(path)["at"]), time.time()
     order = np.random.default_rng(0).permutation(n)
     peat = {k: np.zeros((START // 100, 2, n), "f4") for k in ("bog", "fen")}
     with ProcessPoolExecutor(int(processes)) as pool:
-        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK])) for j in range(0, n, BLOCK)])):
+        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK]), int(steps)) for j in range(0, n, BLOCK)])):
             assert lost < 1e-6
             peat["bog"][..., s], peat["fen"][..., s] = b, f
             if i % 40 == 0:
@@ -124,7 +125,7 @@ def run(path: str, out: str, processes: str) -> None:
 
 def month(steps):
     """The engine's options for a month in `steps` steps."""
-    return {} if steps == 20 else {"steps": STEPS | {"detailed": steps, "simple": steps}, "level": "mean"}
+    return {"steps": STEPS | {"detailed": steps, "simple": steps}, "level": "mean" if steps < 20 else "start"}
 
 
 def timed(args):
@@ -136,6 +137,7 @@ def timed(args):
 
 CLOCKS = {  # years between moves of the ground, years of water at each, weather, steps a month; the first is the truth
     "century": ((10, 10, 0, 20), (10, 10, 1, 20), (10, 3, 0, 20), (100, 20, 0, 20), (100, 10, 0, 20), (100, 10, 1, 20), (100, 5, 0, 20)),
+    "finer": ((100, 20, 0, 40), (100, 20, 0, 20), (100, 20, 0, 80)),
     "month": ((100, 20, 0, 20), (100, 20, 0, 10), (100, 20, 0, 4), (100, 20, 0, 2), (100, 20, 1, 4)),
 }
 
