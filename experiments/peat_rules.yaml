@@ -39,3 +39,10 @@ roots:  # written before it is built, after the fens were seen to fail
     fens: "0.1 m of peat on 70 to 95 % of floodplains, 2 to 5 m in the middle; the deepest tenth 5 to 8 m. The dry east may again have too much"
     bogs: "on 29 to 32 % of squares for 28; hill bogs 0.4 to 0.7 m for 0.24; finds 75 to 78, right 37 to 40, so ahead of the wettest squares by less than before"
     start: "earlier again, by a few hundred years"
+  result, 1,200 build squares:
+    bogs: "on 30.8 % of squares; finds 77, right 38; the wettest 74 and 37. As foretold, and still ahead of them. Of peat over 0.5 m: finds 73, right 40"
+    depth: "hills steeper than 3 degrees 1.17 m in the middle for 0.24, where 0.4 to 0.7 was foretold and the probes have 0.2 to 0.8. FAILED: too deep again, without cutting, burning or washing away in the run"
+    fens: "on every floodplain, 2.1 m in the middle, 4.8 at the deepest tenth. Depth as foretold, extent over it: FAILED. Any floodplain handed to the fen rule now becomes a fen, so where fens lie is for the water to say"
+    start: "11,100 years ago in the middle, 500 earlier"
+    Granlund: "3 bogs on flat ground under 1,000 mm, none over the ceiling"
+  so: "an option, `roots`, off. It is the whole of Frolking's rule and the half without it cannot grow a fen; but hill peat is nearer the probes without it"

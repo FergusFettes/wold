@@ -77,3 +77,15 @@ def test_a_boxs_climate_is_the_same_at_any_cell_size_and_between_ages(monkeypatc
     assert coarse["tas"].shape == (2, 4, 12)
     assert np.allclose(fine["tas"].reshape(2, 10, 4, 10, 12).mean((1, 3)), coarse["tas"])
     assert np.allclose(coarse["tas"][0, 0], 5 + 2.5 + 3.305 + 5.115) and np.allclose(coarse["pr"][0, 0], 5 * (2.5 + 3.305 + 5.115))
+
+
+def test_roots_rot_from_where_they_are_put():
+    from wold.history import peat as P
+
+    x = np.linspace(0, 6, 600_001) + 5e-6
+    way = lambda z: np.where(x < z, z - x + 0.09, 0.09 * np.exp(-(x - z) / 0.3))  # noqa: E731
+    for rate in (5.0, 24.0, 40.0):
+        for z in (0.0, 0.05, 0.3):
+            left, deep = np.exp(-rate * way(z)), max(z, P.ROOTS_M)
+            assert np.isclose(P._roots(rate, np.array(z), True), (left * np.exp(-x / P.ROOTS_E)).mean() * 6 / P.ROOTS_E, rtol=2e-3)
+            assert np.isclose(P._roots(rate, np.array(z), False), left[x < deep].mean(), rtol=2e-3)

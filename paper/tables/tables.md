@@ -16,6 +16,10 @@
 | history.peat.OXIC | rot a year in air at 10 degC | published | Swinnen et al. 2019 | 0.0215 |
 | history.peat.DROWNED | rot of litter at the water, over its best rate | published | Frolking et al. 2010, table 2 | 0.3 |
 | history.peat.FADE_M | m under the water in which that rot falls by e | published | Frolking et al. 2010, table 2 | 0.3 |
+| history.peat.SEDGE_ROOTS | share of sedge growth under ground | published | Frolking et al. 2010, table 1 | 0.8 |
+| history.peat.BOG_ROOTS | share of bog growth that is the roots of sedges, and of shrubs and forbs; its six plants weighted by growth | published | Frolking et al. 2010, table 1 | in the code |
+| history.peat.ROOTS_E | m in which sedge roots thin by e; 80 % in the top 0.3 m | published | Frolking et al. 2010, section 2.1 | 0.18640048036788354 |
+| history.peat.ROOTS_M | least depth other roots are spread over, m | published | Frolking et al. 2010, section 2.1 | 0.2 |
 | history.peat.ROT | rot a year in water at 10 degC | published | Clymo 1984, secondhand | 0.0001 |
 | history.peat.LITTER_K | first rot of bog plants' litter, a year | published | Frolking et al. 2010, table 1 | 0.22 |
 | history.peat.SEDGE_K | first rot of sedges' litter, a year | published | Frolking et al. 2010, table 1 | 0.57 |

@@ -687,6 +687,14 @@ rules:
     read: source
     numbers: {0.06006: 'Swinnen et al. 2019', 1.134: 'Swinnen et al. 2019', -4: 'Swinnen et al. 2019', 2.2: 'Swinnen et al. 2019', -0.5: 'Swinnen et al. 2019', 3.7: 'Swinnen et al. 2019'}
     how: 'thickens peat between moves of the ground. Keeps too much litter where water stands within 5 cm of the surface (experiments/peat_nation.yaml)'
+  litter under water and as roots:
+    code: [history.peat._roots, history.peat.thicken]
+    equation: 'litter kept: P exp(-k d (z + 0.3 x 0.3) / P); a root put x under the surface has z - x + 0.09 m still to go, or 0.09 exp(-(x - z) / 0.3) under the water'
+    status: adapted
+    cite: 'Frolking et al. 2010, equations 7 and 9, tables 1 and 2, section 2.1'
+    read: source
+    numbers: {1.0e-6: 'keeps a division from nought'}
+    how: 'options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole'
   bogs and fens through time:
     code: [history.peat.bogs, history.peat.fens, history.peat.ground, history.peat.weather, history.peat._kept]
     equation: 'every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time'
@@ -819,6 +827,10 @@ tables:     # lookup tables and single constants in the modules
   history.peat.OXIC: {status: published, cite: 'Swinnen et al. 2019', what: 'rot a year in air at 10 degC'}
   history.peat.DROWNED: {status: published, cite: 'Frolking et al. 2010, table 2', read: source, what: 'rot of litter at the water, over its best rate'}
   history.peat.FADE_M: {status: published, cite: 'Frolking et al. 2010, table 2', read: source, what: 'm under the water in which that rot falls by e'}
+  history.peat.SEDGE_ROOTS: {status: published, cite: 'Frolking et al. 2010, table 1', read: source, what: 'share of sedge growth under ground'}
+  history.peat.BOG_ROOTS: {status: published, cite: 'Frolking et al. 2010, table 1', read: source, what: 'share of bog growth that is the roots of sedges, and of shrubs and forbs; its six plants weighted by growth'}
+  history.peat.ROOTS_E: {status: published, cite: 'Frolking et al. 2010, section 2.1', read: source, what: 'm in which sedge roots thin by e; 80 % in the top 0.3 m'}
+  history.peat.ROOTS_M: {status: published, cite: 'Frolking et al. 2010, section 2.1', read: source, what: 'least depth other roots are spread over, m'}
   history.peat.ROT: {status: published, cite: 'Clymo 1984, secondhand', what: 'rot a year in water at 10 degC'}
   history.peat.LITTER_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of bog plants' litter, a year"}
   history.peat.SEDGE_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of sedges' litter, a year"}
