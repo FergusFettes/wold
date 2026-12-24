@@ -24,11 +24,11 @@ There are two couplings. They differ in who owns soil water and whether anything
 
 `WoldGround` (wold `experiments/switches.py`) wraps wold's engine.
 
-- **What wold owns:** the year's weather, soil water, snow and the water table.
+- **What wold owns:** the year's weather, soil water, snow and the water table, which floodplain, fen, bog and coast hold up by rules of their own.
 - **Habitat rows.** Each row of the grid is one habitat of one place, so the site fraction is 1. Areas are applied afterwards.
 - **Each year, in this order:**
   1. weald asks for `forcing(y)`.
-  2. wold draws year $y$'s weather and steps its water for 12 months. The crown cover it uses is the one weald handed over at the end of $y-1$, zero in the first year. wold uses that cover only when its canopy switch is `on` (bare ground between crowns) or `grass` (grass between them). When it is `off`, the default, wold assumes a closed canopy.
+  2. wold draws year $y$'s weather and steps its water for 12 months. The crown cover it uses is the one weald handed over at the end of $y-1$, zero in the first year. wold uses that cover only when its canopy switch is `on` (bare ground between crowns) or `grass` (grass between them). Runs with trees use `on`. When it is `off`, wold assumes a closed canopy.
   3. wold hands over, per habitat:
      - the drought index as `aet_pet_tm`, and the same values as `moisture`: water drawn over water wanted, in months at or above 5.5 °C;
      - wetness; the month's temperature, precipitation and PET;

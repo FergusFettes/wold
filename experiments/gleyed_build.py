@@ -24,7 +24,8 @@ DATA = Path(__file__).parents[1] / "checks/data"
 def sites(store: str, part: str) -> dict:
     """Class of each named profile, and the ground of its square kilometre. Peat is left out, as wold names it apart."""
     parts = {r["site_id"]: r["part"] for r in csv.DictReader(open(DATA / "wosis_gb_split.csv"))}
-    rows = [r for r in csv.DictReader(open(DATA / "wosis_gb_profiles.csv")) if parts.get(r["site_id"]) == part]
+    spade = Path("data/raw/wosis_spade/wosis_gb_profiles.csv")  # CC BY-NC, not in git
+    rows = [r for f in (DATA / "wosis_gb_profiles.csv", spade) for r in csv.DictReader(open(f)) if parts.get(r["site_id"]) == part]
     kind = np.array([soil_class(r) or "" for r in rows])
     x, y = Transformer.from_crs(4326, 27700, always_xy=True).transform([float(r["longitude"]) for r in rows], [float(r["latitude"]) for r in rows])
     f, m = fetch([0, 0, 660_000, 1_230_000], "open", store).fields, load_manifest(store, "open")

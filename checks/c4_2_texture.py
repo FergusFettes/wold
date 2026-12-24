@@ -8,6 +8,7 @@ from collections import defaultdict
 import numpy as np
 from pyproj import Transformer
 
+import wosis
 from wold.engine import site
 
 from c4_1_depth_class import STORE
@@ -53,9 +54,9 @@ def group(t):
     return "coarse" if t in COARSE else "fine" if t in FINE else "medium"
 
 
-def topsoil(path, ids):
+def topsoil(rows, ids):
     acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
-    for r in csv.DictReader(open(path)):
+    for r in rows:
         if r["profile_id"] not in ids or not r["value_avg"]:
             continue
         lo, hi = float(r["upper_depth"] or 0), min(float(r["lower_depth"] or 0), TOP_CM)
@@ -70,8 +71,8 @@ def run(level, data):
     if not (STORE / "open" / "manifest.json").exists():
         raise FileNotFoundError(str(STORE / "open" / "manifest.json"))
     part = {r["site_id"]: r["part"] for r in csv.DictReader(open(data.file("wosis_gb_split.csv")))}
-    prof = {r["profile_id"]: r for r in csv.DictReader(open(data.file("wosis_gb_profiles.csv"))) if part.get(r["site_id"]) == data.part}
-    top = topsoil(data.file("wosis_gb_layers.csv"), prof.keys())
+    prof = {r["profile_id"]: r for r in wosis.rows(data, "wosis_gb_profiles.csv") if part.get(r["site_id"]) == data.part}
+    top = topsoil(wosis.rows(data, "wosis_gb_layers.csv"), prof.keys())
     to = Transformer.from_crs(4326, 27700, always_xy=True)
     seen, pred, by_lookup, stones, survey = [], [], [], [], []
     for pid, t in top.items():

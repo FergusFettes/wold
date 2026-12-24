@@ -59,6 +59,8 @@
 | gust_shake | 0.566 | published | secondhand | UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground |
 | hill_shear | 2.0 | published | secondhand | Taylor and Lee 1984, as revised in 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
 | hill_most | 1.2 | published | secondhand | Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 20): probable upper bound of the share gained |
+| gravel_yield | 0.2 | prior | none | prior: specific yield of sand and gravel under a floodplain |
+| gravel_transmits | 300.0 | prior | none | prior: m2 a day, some 3 m of gravel at 100 m a day; 100 to 1,000 shown (experiments/gravel_floor.yaml) |
 | flood_winter | 0.89 | measured | secondhand | measured: share of the days over a natural bank that fall in October to March, 139 English gauges (experiments/floods.yaml) |
 | flood_power | 3.0 | measured | secondhand | measured: days over a natural bank go as the winter's flow over its mean to this power, 139 English gauges (experiments/floods_years.py) |
 | gust_spread | 0.075 | measured | secondhand | measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust |

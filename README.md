@@ -10,7 +10,8 @@ Needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux (file l
 ```sh
 git clone git@github.com:FergusFettes/wold.git && cd wold
 uv sync
-uv run pytest                      # made-up data, no downloads
+uv run pytest                      # made-up data, no downloads; about two minutes
+uv run --with-editable ../weald pytest tests/test_switches.py tests/test_weald.py   # with weald beside it
 ```
 
 To use it in another project: `uv add git+ssh://git@github.com/FergusFettes/wold`.
@@ -29,7 +30,33 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 ```
 
 **Engine.** `wold.engine` steps soil water, snow and a water table by the month, and soil acidity by the year, on cells of a store.
-It is described, with its gaps, in [paper/methods.md](paper/methods.md). `wold provenance DIR` writes tables of every rule and number with its source.
+`experiments/switches.py` runs it with weald's trees.
+
+## Where things are
+
+| | |
+|---|---|
+| What the model does, its scores, what was tried and left off, what each default cost | [paper/methods.md](paper/methods.md), built from `methods.src.md` by `uv run python scripts/paper.py` |
+| What it lacks | [paper/gaps.md](paper/gaps.md) |
+| Every rule and number, with its source | [paper/tables](paper/tables), written by `uv run wold provenance paper/tables` from `src/wold/provenance/records.yaml` |
+| Scores against measurements | [checks/SCORECARDS.md](checks/SCORECARDS.md); `uv run wold cards 2.5` runs one card. Many need data in `data/raw` that is not in git |
+| Each experiment: its forecast, marks and result | `experiments/*.yaml`, with the script of the same name |
+| Data sets, licences and checksums | `src/wold/sources/registry.yaml`, `data/raw.lock.yaml` |
+| Which places are building, test or sealed | `checks/data/*_split.csv` |
+
+## Logging experiments
+
+A commit that states, settles or withdraws an experiment ends with a block, forecast and result in separate commits:
+
+```
+Experiment: flood-soak
+Verdict: forecast | adopted | off | failed | open | withdrawn
+Finding: one line, with the number and what it is held against
+Relies-on: other-experiment, weald:its-experiment
+Replaces: older-experiment
+```
+
+A correction is a new commit with a new block (`git commit --allow-empty`), never an edit.
 
 ## Use
 
@@ -61,6 +88,9 @@ Terrain 50, OS VectorMap, BGS and HydroLAKES are read from local copies and neve
 **Licences.** The code is under [Apache 2.0](LICENSE). That does not cover the tiles: each store carries its own terms and
 credits in its `LICENCE.md`, which follow from the data it was cut from.
 
+**Before this repository is opened to anyone else, its history must be cleaned or a fresh one begun.** Commits of 23 December 2026
+hold 98 soil profiles of EU-SPADE (CC BY-NC 4.0), since moved to `data/raw/wosis_spade`, and a file with a home folder's path.
+
 **A profile limits the inputs; it is not the output licence.** `open` allows open, attribution and share-alike sources. `noncommercial` swaps share-alike for
 non-commercial. `everything` allows any one of them. No profile lets share-alike meet a non-commercial source, or
 two different share-alike licences meet, in one output. The output licence follows from the sources a cut really
@@ -86,7 +116,7 @@ Known limits:
 - Floodplains on drained flats keep some straight edges. `--floodplain level` removes most of them, but it is not
   better everywhere, so it is not the default.
 - The level of `wetness` rests on assumed transmissivities. Its pattern is better founded.
-- Climate is the 1981-2010 average year.
+- A store holds the average year of 1981 to 2010. The engine draws other years from records when it runs.
 - Windows is not supported.
 - Copernicus heights include trees and buildings.
 - Outside Britain there is no geology.

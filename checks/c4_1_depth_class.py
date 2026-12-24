@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
+import wosis
 from wold.engine import site
 
 CHECK = dict(
@@ -42,7 +43,7 @@ def run(level, data):
     if not (STORE / "open" / "manifest.json").exists():
         raise FileNotFoundError(str(STORE / "open" / "manifest.json"))
     part = {r["site_id"]: r["part"] for r in csv.DictReader(open(data.file("wosis_gb_split.csv")))}
-    rows = [r for r in csv.DictReader(open(data.file("wosis_gb_profiles.csv"))) if part.get(r["site_id"]) == data.part]
+    rows = [r for r in wosis.rows(data, "wosis_gb_profiles.csv") if part.get(r["site_id"]) == data.part]
     to = Transformer.from_crs(4326, 27700, always_xy=True)
     seen, pts = [], []
     for r in rows:
