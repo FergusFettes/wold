@@ -24,3 +24,14 @@ result:  # 150 building squares of each kind, floodplain over a tenth; litter un
   Scotland: "where none is mapped 35 to 83 %, begun 9,600 years ago, for little before 5,000 foretold: FAILED. No silt settles there and no salt keeps peat off"
   above 10 m, out of the sea's reach: "no square changes with the sea; 28 to 27 % by the two-way trade with the river"
   so: "the sea brings the fens of the dry east. They come thousands of years late, as the run starts on ground that has the silt and peat of 8,000 years in it already. That ground, and silt, come next"
+silt and the ground before:  # written before they were built
+  silt: "ground under the river's level near the sea fills with silt towards it, at 5 mm a year at the river's mouth, less by e for each 25 km up the river (priors, landsim's). Where silt keeps up there is marsh and no peat that century; where it does not, reeds and sedge lay peat on what is left"
+  two grounds, by name:
+    today: "today's ground and beds: blind, and the one that is scored"
+    before: "ground and beds lower by what was laid since: in the Fens off Payne et al. 2025 (CC BY 4.0, experiments/fen_floor.py), elsewhere under 20 m by what the drift map names, 2 m for peat and 3 for alluvium (priors, landsim's class averages). For the living world. Place and depth in the lowlands are given by it and are never scored"
+  expected, today's ground, dry, under 10 m:
+    peat mapped: "57 % falls to 45 to 55"
+    none mapped: "37 % falls to 20 to 30: the silt lands are nearer the sea"
+    start: "no earlier"
+  expected, ground before, dry, under 10 m: "peat on 60 to 80 % of all; begun 6,500 to 5,000 years ago in the middle; 2 to 4 m thick with the silt, a third of it peat"
+  expected, Scotland, none mapped: "83 % falls to under 60"
