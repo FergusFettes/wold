@@ -16,3 +16,8 @@ result, whole basins:  # fens_networks.py
 the case where it can matter, a box that cuts rivers:  # written before it ran; the same bar for harm
   run: "the same years on the box of the Fens alone, 60 by 70 km, with the Ouse, Nene, Welland and Witham coming in from outside; 5 km of its rim not told"
   expected: "taken from streams 15 % less; summer water 0.05 m deeper on other floodplain and nothing on fen; drought index 0.01 lower, 0.02 in the driest fifth. No harm"
+result, the Fens cut out:
+  taken from streams, June to September: "1.90 m3/s on both; 3.47 and 3.48 in the driest fifth of years"
+  summer water, recorded less in use: "-0.0002 m on fen, 0.0001 on other floodplain; within 0.0008 in the driest fifth. Drought index within 0.0001"
+  so: "NO HARM, a five-hundredth of the bar. The great rivers bring far more than the squares they pass can take, so a quarter less of it is not felt, and squares off the rivers never see it. 0.05 m was foretold: too much"
+beside it, a thing to look at: "under trees summer water lies 3.8 m down on the Fens' peat and 2.5 on other floodplain there, where measured fens have 0.07 to 0.43. These runs have no sea, which holds the rivers up there"
