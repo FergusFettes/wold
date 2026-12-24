@@ -43,3 +43,11 @@ the river's level:  # found by wold-engine's water test, experiments/cell_size.y
   cause, supposed: "a river pixel holds bank as well as water, and the rule takes off the bank's height by the share of the pixel that is bank. On smoothed ground it reckoned with pixels of 12.5 m, but the heights are still 50 m apart and hold as much bank as before"
   mend, before it is run: "the share is reckoned over 50 m on smoothed ground, as steepness is"
   expected: "floodplain height within 0.1 m of the 100 m cut on the Humber and within 0.2 in Breckland. Against lidar within 250 m of rivers of 20 km2 the 100 m cut is nearer than the 50 m one is today, and the mended one as near as it, to 0.1 m"
+  result: "FAILED. Rannoch closes, 1.39 to 1.62 m for 1.61; the Humber goes only from 1.35 to 1.37 and Breckland from 2.21 to 2.35. The mend is kept, as the share of bank follows the heights and not the pixel, but it was the lesser cause"
+  causes, by parts:  # the ground is the same to 0.02 m in both
+    Humber: "the river's own ground lies 0.19 m higher, 0.29 where both name one stream: smoothing fills the notch a narrow river lies in"
+    Breckland: "on finer pixels the way down meets a smaller stream first, 18 km2 for 27 in the middle, and less bank is taken off a small one"
+  against lidar, on ground both call floodplain within 250 m of large rivers:  # fine_rivers.py; m over the river in the middle, and how far out in the middle
+    Humber, lidar 1.92: {100 m: [2.28, 0.87], 50 m: [1.41, 0.66]}
+    Breckland, lidar 1.97: {100 m: [2.05, 0.50], 50 m: [1.84, 0.48]}
+  so: "neither is the truer: 100 m stands too high and 50 m too low, and square by square both miss by 0.5 to 0.9 m. Cells of 50 m are for looking at. Water and trees are run at 100 m or more until the heights come from lidar"

@@ -417,9 +417,9 @@ class Routing:
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
           dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
-          flood_rule: str = "path", beds: str = "even") -> Routing:
+          flood_rule: str = "path", beds: str = "even", over: int = 1) -> Routing:
     """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
-    sixteenths, so they are exact in any order."""
+    sixteenths, so they are exact in any order. The heights in `z` are `over` pixels apart, if smoothed."""
     land, km2 = np.isfinite(z), res * res / 1e6
     zero = 0.0
     count = np.where(land, flw.accuflux(np.where(land, 1.0 + (zero if inflow is None else inflow / km2), 0.0)), 0.0)
@@ -442,7 +442,7 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     hand = np.where(land, np.maximum(hand, 0), 0).astype("float32")
     # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
     width = channel_width(flow)
-    under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / res, 0), 0).astype("float32")
+    under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / (res * over), 0), 0).astype("float32")
     if beds == "even":  # the pixel of a narrow river holds bank, bridge or slope as it falls; its neighbours along the river say the same less by chance
         under += (zf - _even(flw.idxs_ds, channel.ravel(), upa.ravel(), zf.ravel(), max(round(P["bed_reach_m"] / res), 1)).reshape(z.shape)) * channel
     drop = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), under.ravel()).reshape(z.shape)
@@ -524,7 +524,7 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     else:
         zb = carve(z, courses if ways is None else ways)
     rt = route(_flow(zb, res, None if rivers else ways), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
-               runoff_mm, dug, inflow, inq, flood_rule, beds)
+               runoff_mm, dug, inflow, inq, flood_rule, beds, over)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
