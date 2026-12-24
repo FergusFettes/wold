@@ -13,7 +13,7 @@ import yaml
 STATUSES = ("measured", "published", "adapted", "prior")
 READ = ("source", "secondhand", "unread", "none")
 MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.storm", "engine.flood", "engine.params",
-           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "exchange", "settings")
+           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "exchange", "settings")
 SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHEM"), ("rivers", "PARAMS"), ("gates", "PARAMS"))  # (value, source) by name in each
 # Names, indices, paths and copies of recorded numbers.
 NOT_RULES = {

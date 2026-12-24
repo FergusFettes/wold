@@ -5,15 +5,19 @@ each year with its own weather, dryness and wetness. Only the crowns' effect on 
 
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 
 from .engine import Engine
-from .engine.params import DAYS, VALUE
+from .engine.core import FLOODED
+from .engine.params import CANOPY, COVER_TEXTURE, DAYS, VALUE
 from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
+from .history.grown import Grown, some
+from .history.peat import BOG_M, SOIL_M
+from .history.peat import ground as peaty
 from .sources import Raw
 from .sources.records import haduk_years
 from .store import fetch, load_manifest
@@ -70,9 +74,10 @@ class Kind:
 class MapGround:
     """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
-    asked for at once."""
+    asked for at once. `grown`: peat and sea that change each century, in place of today's peat. A bog covers its square but for the bank and the floodplain and keeps the
+    water of open bog whatever stands on it; a fen lies on the floodplain."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 1, **engine):
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 1, grown: Grown | None = None, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -86,7 +91,17 @@ class MapGround:
         self.grid = Window(*land.shape, y0, x0, int((north - south) // CELL_M), int((east - west) // CELL_M), land)
         self.block, self.at, self.weather = block, np.nonzero(land), weather
         p, self.fields = read_cells(store, bounds, *self.at)
-        self.engine = Engine(p, ["simple"], ["simple"], ["on"], steps={"simple": water_steps, "detailed": water_steps}, level="start" if water_steps == 1 else "mean", **engine)
+        how = {"steps": {"simple": water_steps, "detailed": water_steps}, "level": "start" if water_steps == 1 else "mean"}
+        self.grown, self.age, self.head = grown, None, None
+        if grown is not None:
+            low = np.array(p.habitats) == "floodplain"
+            p = replace(p, bog=np.zeros(p.area.shape, bool), fen=np.zeros(len(p.names), bool))
+            self.low, self.bare = low, (p.soil_depth.copy(), p.texture.copy())
+            self.under_bog = ~np.isin(p.habitats, FLOODED) & np.array(dry)
+            self.bogs = np.flatnonzero((grown.bog >= BOG_M).any(0))
+            self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
+            self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
+        self.engine = Engine(p, ["simple"], ["simple"], ["on"], **how, **engine)
         water = np.zeros((*land.shape, len(self.classes)))  # open sea and squares without data are water
         water[..., dry.index(False)] = 1
         self.share = np.where(land[..., None], share / np.maximum(share.sum(-1, keepdims=True), 1e-9), water).astype("f4")
@@ -113,10 +128,46 @@ class MapGround:
         deep, base = ((self.slow[k] * by_land).sum(-1) for k in ("soil_depth", "base_status"))
         return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)}
 
+    def _turn(self, year: int) -> None:
+        """Bring peat and sea to the century of `year`."""
+        age = self.grown.century(year)
+        if age == self.age:
+            return
+        self.age = age
+        bog, fen, over = self.grown.at(age)
+        self.wet, on = bog >= BOG_M, (fen >= BOG_M)[:, None] & self.low
+        depth, texture = np.where(on, np.maximum(fen[:, None], self.bare[0]), self.bare[0]), np.where(on, COVER_TEXTURE["peat"], self.bare[1])
+        if over is not None:
+            self.drowned = over < 0
+            self.head = np.repeat(np.maximum(over, 0)[None, :, None], 12, 2)
+            self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over))
+        self.engine.reshape(soil_depth=depth, texture=texture)
+        peat = bog[self.bogs]
+        self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
+        depth = np.where(self.wet[:, None] & self.under_bog, np.maximum(bog[:, None], depth), depth)
+        self.slow = self.slow | {"soil_depth": self._lay(depth)}
+
+    def _with_peat(self, out: dict, w: dict) -> dict:
+        """The water of open bog in place of the wood's where a bog lies, and the river's own where it stands over the floodplain."""
+        mire = self.mire.year({k: np.asarray(v, float)[None, self.bogs] for k, v in w.items()})
+        here = self.wet[self.bogs]
+        cells = self.bogs[here]
+        for k, v in out.items():
+            v[np.ix_(cells, np.flatnonzero(self.under_bog))] = mire[k][0][here]
+        if self.head is not None:
+            j = np.flatnonzero(self.drowned)
+            h = int(np.flatnonzero(self.low)[0])
+            out["water_depth"][j, h], out["wetness"][j, h] = 0.0, 1.0
+        return out
+
     def _year(self, year: int) -> dict[str, np.ndarray]:
         f = self.fields
+        if self.grown is not None:
+            self._turn(year)
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, self.at[0] + self.grid.y0, self.at[1] + self.grid.x0)
-        out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()}).items()}
+        out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})).items()}
+        if self.grown is not None:
+            out = self._with_peat(out, w)
         t, area = w["tas"], self.engine.places.area
         self.levels.append(np.nan_to_num(out["water_depth"], nan=ROOTED_M * 2).astype("f4"))
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,

@@ -26,8 +26,8 @@ def ground(monkeypatch):
     monkeypatch.setattr(exchange, "load_manifest", lambda *a: {"bounds": [0, 0, 9000, 8000], "res": 1000, "classes": kinds})
     monkeypatch.setattr(exchange, "fetch", lambda *a: types.SimpleNamespace(fields=f))
     monkeypatch.setattr(exchange, "read_cells", read)
-    wet = np.random.default_rng(3).lognormal(0, 0.5, (40, 12))
-    return lambda block: exchange.MapGround("store", (2000, 4000, 5000, 6000), block, lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)})
+    wet = np.random.default_rng(3).lognormal(0, 0.5, (120, 12))
+    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block, lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
 
 
 def crowns(v):
@@ -80,3 +80,32 @@ def test_dealt_years_are_whole_years_of_the_whole_country(monkeypatch):
     assert np.array_equal(years[7]["pr"][0], years[7]["pr"][2]) and not np.allclose(years[7]["pr"][0], years[7]["pr"][1])
     with pytest.raises(ValueError, match="other cells"):
         w(0, rows + 1, columns)
+
+
+def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeypatch, ground):
+    """The first square becomes a bog in the second century, the second is drowned by the sea in it; the rest stay as they were."""
+    from wold.history.grown import Grown
+
+    n, one = 5, np.ones((5, 1))
+    open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
+    bog, fen = np.zeros((2, n)), np.zeros((2, n))
+    bog[1, 0], fen[1, 2] = 1.5, 0.8
+
+    def sea(age):
+        return np.where((np.arange(n) == 1) & (age <= 900), 2.0, 0.0)
+
+    slow = Grown(1000, np.array([1000, 900]), bog, fen, open_, sea, np.full(n, 0.5))
+    assert [slow.century(y) for y in (0, 99, 100, 199, 200)] == [1000, 1000, 900, 900, 800]
+    plain, grown = ground(5), ground(5, grown=slow)
+    a, b = ({} for _ in range(2))
+    for g, got in ((plain, a), (grown, b)):
+        for y in range(80, 120, 5):
+            got[y] = g.forcing(range(y, y + 5))
+            g.accept(y + 4, crowns(0.5))
+    first, last = b[80], b[115]
+    np.testing.assert_allclose(first["wetness"], a[80]["wetness"])
+    assert first["soil_depth"][0, 0, 0, 2] < 1 and last["soil_depth"][0, 0, 0, 2] == 1.5 and last["soil_depth"][0, 0, 2, 1] == pytest.approx(0.8)
+    assert last["water_depth"][-1, 0, 0, 2].mean() < 0.5 < a[115]["water_depth"][-1, 0, 0, 2].mean()
+    assert (last["wetness"][:, 0, 1, 1] == 1).all()
+    np.testing.assert_allclose(last["wetness"][:, 1], a[115]["wetness"][:, 1])
+    assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6

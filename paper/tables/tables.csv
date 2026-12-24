@@ -27,6 +27,7 @@ history.peat.LITTER_M,"m, the depth litter gathers in",published,Swinnen et al. 
 history.peat.BOG_M,m of peat that makes a bog,published,Swinnen et al. 2019,0.1
 history.peat.DEEP_M,m of water in which reeds and sedges still lay peat,prior,"landsim priors/water.yaml, 1 to 2.5",2.0
 settings.NAMED,"quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)",measured,,in the code
+history.grown.CENTURY,years between moves of peat and sea under the trees,prior,own,100
 exchange.CELL_M,"m, a cell of the national map",prior,own,1000
 exchange.LEVEL_YEARS,years over which trees meet the mean water level,prior,own,10
 exchange.RECORD,first and last recorded year dealt from,prior,Met Office HadUK-Grid,in the code
