@@ -14,7 +14,7 @@ So each is of several cores, and its age is the middle of them.
 uv run python experiments/bog_mark.py squares IN.npz BASES.csv BASES.npz PLACES.npz       what mark 1 and mark 2 read, each with 50 squares of the kept runs
 uv run python experiments/bog_mark.py same NEW.npz KEPT.npz                               stops where a run grown on them is not the run that was named
 uv run python experiments/bog_mark.py time BASES.npz NATION.npz NAME=RUN.npz ...          mark 1; NAME=NATION.npz for the national run itself
-uv run python experiments/bog_mark.py place PLACES.npz NATION.npz FIRST NAME=RUN.npz ...  mark 2, for runs that pass mark 1 and for `now`; FIRST is the first century printed by mark 1"""
+uv run python experiments/bog_mark.py place PLACES.npz NATION.npz NAME=RUN.npz ...        mark 2, for runs that pass mark 1 and for `now`"""
 
 import csv
 import sys
@@ -132,11 +132,12 @@ def rain_rule(rain, k):
     return lambda q: (q > limit) + tied * (q == limit)
 
 
-def where(z, peat, latest, rng):
+def where(z, peat, rng):
     """Mark 2: the dated peats."""
+    assert len(peat) == START // 100
     s, use = z["square"], (z["near"] >= 0).any(1)
-    late = use & (z["date"] > latest)
-    use &= ~late
+    before = use & (z["date"] > START)  # older than the first century that a run holds, peat or none: START for every run
+    use &= ~before
     k = np.clip((START - 1 - z["date"]) // 100, 0, len(peat) - 1).astype(int)  # the century a date falls in
     hit, back, rain_hit, rain_back = np.full((4, len(use)), np.nan)
     for i in np.flatnonzero(use):
@@ -159,7 +160,7 @@ def where(z, peat, latest, rng):
     gain, over = ranged(h - b), ranged(h - q)
     word = "PASS" if over[1] > 0 else "worse than rain" if over[2] < 0 else "not shown to beat rain"
     print(f"  PLACE {word}: over rain {over[0]:+.3f} [{over[1]:+.3f} {over[2]:+.3f}]; gain {gain[0]:+.3f} [{gain[1]:+.3f} {gain[2]:+.3f}], {'better than chance' if gain[1] > 0 else 'not shown better than chance'}")
-    print(f"     hits {h.mean():.3f}, background {b.mean():.3f}, rain's hits {q.mean():.3f}; {use.sum()} records, {len(names)} places, {len(blocks)} blocks; {late.sum()} records older than {latest:.0f} left out")
+    print(f"     hits {h.mean():.3f}, background {b.mean():.3f}, rain's hits {q.mean():.3f}; {use.sum()} records, {len(names)} places, {len(blocks)} blocks; {before.sum()} records from before the runs begin, {START}, left out")
 
 
 def runs_of(where_file, nation, runs):
@@ -179,7 +180,6 @@ def alone(fen, z, squares):
 
 
 def mark_1(where_file, nation, *runs):
-    begun = []
     for z, name, title, peat, fen in runs_of(where_file, nation, runs):
         print(f"{name}, {title}")
         time(z, start(peat), np.random.default_rng(1))
@@ -187,15 +187,13 @@ def mark_1(where_file, nation, *runs):
             print(" by the oldest core of each base, shown and never passed")
             time(z | {"base_age": z["base_oldest"]}, start(peat), np.random.default_rng(1))
         print(f"     peat today by fen alone near {alone(fen, z, z['base'])} of 27 bases")
-        begun.append(MIDDLE[0] + 50 if title != "the mark" else MIDDLE[(peat >= BOG_M).any(1).argmax()] + 50)
     print("0.1 m of peat takes time to gather, so a start lies somewhat after the first peat, by the same rule for every run")
-    print(f"FIRST century with peat, the latest of the runs, begins {min(begun)}")
 
 
-def mark_2(where_file, nation, first, *runs):
+def mark_2(where_file, nation, *runs):
     for z, name, title, peat, fen in runs_of(where_file, nation, runs):
         print(f"{name}, {title}")
-        where(z, peat, float(first), np.random.default_rng(1))
+        where(z, peat, np.random.default_rng(1))
         print(f"     peat today by fen alone near {alone(fen, z, z['near'])} records, on {int(fen[np.isin(z['square'], z['points'])].sum())} background squares")
 
 

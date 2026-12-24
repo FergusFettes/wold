@@ -64,6 +64,17 @@ def test_place_passes_what_rain_cannot_do(capsys, kind, word):
     rain = rng.uniform(800, 2500, len(s))
     has = {"right": np.isin(s, near) | (rng.random(len(s)) < 0.2), "rain": rain > 1800, "everywhere": np.ones(len(s), bool), "nowhere": np.zeros(len(s), bool)}[kind]
     z = {"square": s, "near": near, "points": points, "rain": rain, "date": np.full(n, 5000), "place": np.arange(n), "x": rng.uniform(1e5, 6e5, n), "y": rng.uniform(1e5, 9e5, n)}
-    bog_mark.where(z, grown(np.where(has, 9000, 0)), 11_700, np.random.default_rng(1))
+    bog_mark.where(z, grown(np.where(has, 9000, 0)), np.random.default_rng(1))
     out = capsys.readouterr().out
     assert word in out
+
+
+def test_a_run_whose_peat_comes_late_loses_by_it_and_no_record_is_left_out(capsys):
+    rng, n = np.random.default_rng(2), 40
+    s = np.arange(n * 59)
+    z = {"square": s, "near": s[: n * 9].reshape(n, 9), "points": s[n * 9 :].reshape(n, 50), "rain": rng.uniform(800, 2500, len(s)), "date": np.r_[np.full(20, 11_000), np.full(19, 3000), 11_800],
+         "place": np.arange(n), "x": rng.uniform(1e5, 6e5, n), "y": rng.uniform(1e5, 9e5, n)}
+    bog_mark.where(z, grown(np.where(np.isin(s, z["near"]), 5000, 0)), np.random.default_rng(1))
+    out = capsys.readouterr().out
+    assert "39 records, 39 places" in out and "1 records from before" in out  # 11,800 alone is older than any run
+    assert "hits 0.487" in out  # 19 of 39: the twenty old records count as misses
