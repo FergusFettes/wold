@@ -179,3 +179,31 @@ the flat ground by the warmth of July, a look at build squares after the run:
   on till: "the bog grown follows the map at 0.05"
   what it may be: "peat rots faster and plants use more water where summers are warm, and wold has the first already, weakly; or warm flat land is farmed land, and the map lacks what was ploughed. The map cannot tell the two apart. The dated bases and the pollen could"
   not to be done: "no limit on July is set from these squares. A published one is asked for, with how it was found, since one drawn from where British bogs are would be this map over again"
+  a published limit, not used: "blanket bog where the warmest month is under 14.5 C (Gallego-Sala and Prentice 2013, p. 152, from the librarian's reading). It was set on a world map of blanket bog with Britain in it, so its likeness to the squares above is no support. The same page says Sphagnum is damaged over 15 C, from an earlier
+    paper; a limit measured on the plant could be used"
+how wold's peat answers to warmth, read from the code after the look above, nothing changed:
+  growth: "litter rises with the year's mean warmth, 3.6 mm of peat a year at 6 C and 5.7 at 9"
+  rot: "peat under water rots faster with warmth, by 2.2 for 10 degrees. Fresh litter at the surface rots at one speed in any warmth, and that is where most of it goes"
+  together: "after 10,000 years with the water 10 cm down, 1.3 m at 6 C and 4.3 at 9. Warm ground gets the deepest peat, as on dry flat till, where wold has 3 m"
+  with fresh litter's rot warmed by the same curve, from 10 C: "2.3 m at 6 C and 5.0 at 9: the rise falls from 3.4 times to 2.1, and does not turn"
+  so: "one thing is missing and it bears on depth more than on where bogs lie, for a bog counts from 0.1 m. It waits for measured rates of litter against warmth, and for the warmth that the published rate of 0.22 belongs to"
+a limit measured on moss, written before it is held against the map:
+  source: "Bragazza 2008, 20 bogs in the Italian Alps after the summer of 2003, from the librarian's reading: moss on hummocks died where rain over warmth, mean of May to September, was under 6.5 mm a degree, and had not come back after 4 years"
+  used so: "where the usual summer is under 6.5, moss would be killed about every second year, so no bog of moss could form. Nothing is fitted. The usual summer is of 1991 to 2020 or as the store has it"
+  expected: "of flat squares with over 400 mm to spare 60 % are under 6.5, with 10 % mapped there and 70 over it. By rank 0.55 with mapped peat, where rain to spare has 0.34 and July -0.61"
+  and against it: "bogs of the English and Welsh lowlands stand in drier summers, so 25 % of dated peats lie under 6.5"
+  dropped as a limit if: "more than 15 % of the 164 dated peats lie under it, whatever the map says"
+result of the moss limit:
+  map: "35 % of flat squares are under 6.5 (foretold 60), with 6 % mapped under it and 49 over (10 and 70). By rank 0.51 with mapped peat (0.55), July -0.61, rain to spare 0.34. wold grows bog on 26 and 65 %"
+  dated peats: "21 % lie under it by the wettest of nine squares, 26 by the middle one (foretold 25); the bar was 15"
+  their number: "207 here, all with land in the nine squares; the 164 of the scores above are those where the run as it is now grows bog"
+  so: "DROPPED as a limit: a fifth of the dated bogs stand where it allows none. It killed hummock moss in one dry summer; bogs of wetter hollows, or fed by ground water at first, live on. Dry summers may still slow growth by degrees, which needs growth measured against water and warmth, and not this number bent to fit"
+what is measured of litter, moss and warmth, from the librarian's reading:
+  the published rates: "Frolking 2010 leaves warmth out and says so; its rates are of litter bags with no warmth given, and the model was run for Mer Bleue, Ottawa. 0.22 a year is the mean of six bog plants by their growth; Sphagnum is 0.06 to 0.13, sedge and shrub 0.32, herbs 0.57"
+  litter against warmth: "forest-floor mosses in jars at 5 and 18 C for 959 days: 1.24 times for 10 degrees on all mass lost (Biogeosciences 15, 6731). Sphagnum about 1.2 and other bog plants 1.5 to 1.85 between 10 and 20 C, from search pages only, still to be read"
+  growth: "four Sphagna under glass from 11.2 to 21.4 C, never short of water, grew more all the way (Breeuwer 2008). So warmth by itself does not stop moss, and growth that rises with it is not the fault"
+  so: "the warming of all litter by 2.2 tried above is too strong for moss. What is left to tell cool summers from warm ones is drying, by way of the water and not of the warmth"
+is it the water, looked at on the same flat squares:
+  May to September, July at 12-13, 13-14, 14-15 and over 15 C: "rain 418, 459, 470 and 415 mm; asked for by the air 423, 425, 432 and 439; months short of rain 2.8, 2.3, 2.3 and 3.1"
+  so: "by the climate wold is given, cool flats are as dry in summer as warm ones, so its water cannot tell them apart, and no rule of drying would without other weather. Two things are left: the air's demand is truly further apart than this, or warm flats lost their peat, or never got it, to farming. The first can be held against measured
+    evaporation; the second not against this map"
