@@ -38,3 +38,8 @@ small classes all move one way, by the same reviewer:  # % of the box, 1 km then
   so: "about a quarter of the valley ground goes to lower slope and bank, and the Humber's miss is that drift and not chance. Alder and fen stand there. Harmless to look at; before trees are grown at 50 m, say what it does to them"
   ways to a hollow: "Lakes, middle: 61 m at 1 km, 50 at 100 m, 66 at 50 m"
 lidar under 50 m: "mean wetness of cells of 50, 40 and 20 m was 0.515, 0.484 and 0.378; now 0.515 at all three. Steep on lidar is over 10 m and on Terrain 50 over 50 m: do not compare the two"
+the river's level:  # found by wold-engine's water test, experiments/cell_size.yaml
+  fault: "at 50 m the floodplain stands 1.35 m over its river on the Humber where 100 m and 1 km have 1.55, and 2.21 for 2.76 in Breckland. Its water comes 0.20 and 0.24 m nearer the surface"
+  cause, supposed: "a river pixel holds bank as well as water, and the rule takes off the bank's height by the share of the pixel that is bank. On smoothed ground it reckoned with pixels of 12.5 m, but the heights are still 50 m apart and hold as much bank as before"
+  mend, before it is run: "the share is reckoned over 50 m on smoothed ground, as steepness is"
+  expected: "floodplain height within 0.1 m of the 100 m cut on the Humber and within 0.2 in Breckland. Against lidar within 250 m of rivers of 20 km2 the 100 m cut is nearer than the 50 m one is today, and the mended one as near as it, to 0.1 m"
