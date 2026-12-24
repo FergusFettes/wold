@@ -696,12 +696,12 @@ rules:
     numbers: {1.0e-6: 'keeps a division from nought'}
     how: 'options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole'
   water for trees on a map:
-    code: [exchange.Window.global_cells, exchange.Window.cell_area, exchange.Window.shape, exchange.Window.land_mask, exchange.MapGround.__init__, exchange.MapGround.yearly, exchange.MapGround._lay, exchange.MapGround.static, exchange.MapGround._year, exchange.MapGround.forcing, exchange.MapGround.accept]
+    code: [exchange.Window.global_cells, exchange.Window.cell_area, exchange.Window.shape, exchange.Window.land_mask, exchange.MapGround.__init__, exchange.MapGround.yearly, exchange.MapGround._lay, exchange.MapGround.static, exchange.MapGround._year, exchange.MapGround.forcing, exchange.MapGround.accept, exchange.Dealt.__init__, exchange.Dealt.__call__]
     equation: 'years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC'
     status: adapted
     cite: "weald's ground contract"
     read: source
-    numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought'}
+    numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
     how: 'ground for a tree model over a window of the national map'
   the sea behind the rivers:
     code: [history.sea.Behind.__init__, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.laid_since, history.sea.levels]
@@ -856,6 +856,8 @@ tables:     # lookup tables and single constants in the modules
   history.peat.DEEP_M: {status: prior, cite: 'landsim priors/water.yaml, 1 to 2.5', what: 'm of water in which reeds and sedges still lay peat'}
   exchange.CELL_M: {status: prior, cite: own, what: 'm, a cell of the national map'}
   exchange.LEVEL_YEARS: {status: prior, cite: own, what: 'years over which trees meet the mean water level'}
+  exchange.RECORD: {status: prior, cite: 'Met Office HadUK-Grid', what: 'first and last recorded year dealt from'}
+  exchange.OUTLIER_M: {status: prior, cite: own, what: 'm, how far the outermost islands may take their good and bad years from'}
   exchange.ROOTED_M: {status: prior, cite: weald, what: 'm of soil that holds water for trees'}
   history.sea.KYR: {status: published, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}
   history.sea.SPRING: {status: adapted, cite: 'landsim, from the NOC tide atlas between Humber and Norfolk', what: "half a spring tide over the height of the moon's tide"}

@@ -65,3 +65,18 @@ def test_no_more_years_than_the_block_and_none_left_out(ground):
     g.forcing(range(0, 2))
     with pytest.raises(ValueError, match="follow each other"):
         g.forcing(range(3, 5))
+
+
+def test_dealt_years_are_whole_years_of_the_whole_country(monkeypatch):
+    """Two squares far apart meet the same recorded year, each as it fell there, and the years' mean is the climate they are laid on."""
+    n, rng = 40, np.random.default_rng(1)
+    v = {k: rng.normal(size=(n, 2, 12)) if k == "tas" else rng.lognormal(0, 0.2, (n, 2, 12)) for k in ("tas", "pr", "pet")}
+    monkeypatch.setattr(exchange, "haduk_years", lambda raw, x, y, dtr, first, last, reach: (np.array([1, 0, 1]), v))
+    base = {"tas": np.full((3, 12), 8.0), "pr": np.full((3, 12), 70.0), "pet": np.full((3, 12), 40.0)}
+    rows, columns = np.array([5, 900, 6]), np.array([100, 300, 100])
+    w = exchange.Dealt(None, rows, columns, None, lambda year: base, 80, seed=2)
+    years = [w(y, rows, columns) for y in range(40)]
+    assert np.allclose(np.mean([y["pr"] for y in years], 0), 70) and np.allclose(np.mean([y["tas"] for y in years], 0), 8)
+    assert np.array_equal(years[7]["pr"][0], years[7]["pr"][2]) and not np.allclose(years[7]["pr"][0], years[7]["pr"][1])
+    with pytest.raises(ValueError, match="other cells"):
+        w(0, rows + 1, columns)

@@ -13,10 +13,15 @@ import numpy as np
 from .engine import Engine
 from .engine.params import DAYS, VALUE
 from .engine.site import read_cells
+from .engine.weather import RUN_OF_YEARS, _trend, draw
+from .sources import Raw
+from .sources.records import haduk_years
 from .store import fetch, load_manifest
 
 CELL_M = 1000
 LEVEL_YEARS = 10  # the trees meet the mean water level of this many years
+RECORD = (1971, 2010)  # recorded years to deal from; every field the Met Office's grid needs for evaporation has them
+OUTLIER_M = 150_000.0  # how far the outermost islands may take their good and bad years from
 ROOTED_M = 1.5  # soil deeper than this holds no more water for trees
 
 
@@ -137,3 +142,21 @@ class MapGround:
     def accept(self, year: int, fields: dict[str, np.ndarray]) -> None:
         """What the trees hand back at the end of a year: crown cover, (rows, columns, classes)."""
         self.crowns.append(np.asarray(fields["crown_cover"], "f4"))
+
+
+class Dealt:
+    """Weather for `MapGround`: recorded years, whole for all Britain, so that a drought lies where it lay. They are dealt in runs of RUN_OF_YEARS from `seed`
+    and laid on the average climate `base(year)`, a dict of (cells, 12), at the cells `rows` and `columns` of the national map. `dtr` is the average daily range there, K."""
+
+    def __init__(self, raw: Raw, rows, columns, dtr, base: Callable, years: int, seed: int = 0, north: int = 1230):
+        self.cells, self.base = (np.asarray(rows), np.asarray(columns)), base
+        self.at, v = haduk_years(raw, (self.cells[1] + 0.5) * CELL_M, (north - self.cells[0] - 0.5) * CELL_M, dtr, *RECORD, OUTLIER_M)
+        ratio = {k: v[k] / np.maximum(_trend(v[k]), 1e-3) for k in ("pr", "pet")}
+        self.swing = {"tas": v["tas"] - _trend(v["tas"])} | {k: r / r.mean(0) for k, r in ratio.items()}
+        self.years = draw(seed, RECORD[1] - RECORD[0] + 1, years, RUN_OF_YEARS)
+
+    def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
+        if not (np.array_equal(rows, self.cells[0]) and np.array_equal(columns, self.cells[1])):
+            raise ValueError("this weather was made for other cells")
+        now, k = self.base(year), self.years[year]
+        return {"tas": now["tas"] + self.swing["tas"][k][self.at], "pr": now["pr"] * self.swing["pr"][k][self.at], "pet": now["pet"] * self.swing["pet"][k][self.at]}

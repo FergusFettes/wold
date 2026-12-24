@@ -96,7 +96,7 @@ def haduk_rain(raw: Raw, x: float, y: float, first: int = FIRST_YEAR, last: int 
     return {"years": np.arange(first, last + 1), "pr": np.stack(out)}
 
 
-def haduk_years(raw: Raw, x: np.ndarray, y: np.ndarray, dtr: np.ndarray, first: int = 1981, last: int = 2010) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+def haduk_years(raw: Raw, x: np.ndarray, y: np.ndarray, dtr: np.ndarray, first: int = 1981, last: int = 2010, reach: float = ISLAND_REACH_M) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """How each year differs from the average of all of them on the Met Office's 5 km grid. Each point's place on that grid, its nearest land; and 'tas', degC over
     the average, and 'pr' and 'pet' as shares of it, (years, places, 12). `pet` is `climate.penman_monteith` at sea level under `dtr`, the average
     daily range at the points, K."""
@@ -113,8 +113,8 @@ def haduk_years(raw: Raw, x: np.ndarray, y: np.ndarray, dtr: np.ndarray, first: 
     v = {k: np.stack(a) for k, a in v.items()}  # (years, 12, north, east)
     land = np.argwhere(np.all([np.isfinite(a).all((0, 1)) for a in v.values()], 0))
     far, at = cKDTree(np.c_[e[land[:, 1]], n[land[:, 0]]]).query(np.c_[x, y])
-    if far.max() > ISLAND_REACH_M:
-        raise ValueError(f"no land of the Met Office's grid within {ISLAND_REACH_M / 1000:.0f} km of {(far > ISLAND_REACH_M).sum()} points")
+    if far.max() > reach:
+        raise ValueError(f"no land of the Met Office's grid within {reach / 1000:.0f} km of {(far > reach).sum()} points, the farthest {far.max() / 1000:.0f} km")
     used, first_of, at = np.unique(at, return_index=True, return_inverse=True)
     row, col = land[used].T
     v = {k: np.moveaxis(a[:, :, row, col], 1, 2) for k, a in v.items()}
