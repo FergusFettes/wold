@@ -1,6 +1,6 @@
 """The national peat runs as files palimpsest plays, one an evaporation.
 
-uv run python experiments/peat_play.py WOLD.npz HISTORY.py FOLDER       HISTORY.py is palimpsest's src/palimpsest/history.py"""
+uv run python experiments/peat_play.py WOLD.npz HISTORY.py FOLDER [NAME "what sets this run apart"]       HISTORY.py is palimpsest's src/palimpsest/history.py"""
 
 import importlib.util
 import subprocess
@@ -18,7 +18,28 @@ KINDS = {"labels": ["None", "Fen", "Raised bog", "Blanket bog", "Carr", "Marsh",
 FEN, BLANKET = 1, 3
 
 
-def main(run: str, history: str, folder: str) -> None:
+LEAST_KM2 = 25
+
+
+def first_bogs(z, a: int) -> list[dict]:
+    """The century in which bogs first cover LEAST_KM2 of each 100 km square, at the middle of them."""
+    deep = z["bog"][:, a] >= 100 * BOG_M
+    north, east = (1229 - z["at"][:, 0]) + 0.5, z["at"][:, 1] + 0.5
+    of, rows = (north // 100).astype(int) * 10 + (east // 100).astype(int), []
+    for k in np.unique(of):
+        here = np.flatnonzero(of == k)
+        many = deep[:, here].sum(1)
+        if many.max() < LEAST_KM2:
+            continue
+        t = int((many >= LEAST_KM2).argmax())
+        on = here[deep[t, here]]
+        near = on[np.argmin(np.hypot(north[on] - np.median(north[on]), east[on] - np.median(east[on])))]
+        rows.append({"bp": int(z["age"][t]), "east": float(1000 * east[near]), "north": float(1000 * north[near]), "kind": "first bogs of a 100 km square",
+                     "text": f"Bogs reach {int(many[t])} km² here, the first in this 100 km square", "km2": float(many[t])})
+    return rows
+
+
+def main(run: str, history: str, folder: str, name: str = "", apart: str = "") -> None:
     spec = importlib.util.spec_from_file_location("history", history)
     h = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(h)
@@ -31,12 +52,13 @@ def main(run: str, history: str, folder: str) -> None:
     for a, arm in enumerate(z["arms"]):
         bog, fen = (z[k][:, a][:, order] for k in ("bog", "fen"))
         kind = np.where(bog >= 100 * BOG_M, BLANKET, np.where(fen >= 100 * BOG_M, FEN, 0)).astype("u1")
-        with h.Writer(Path(folder) / f"wold-peat-{arm}.npz", years_bp=z["age"], land=np.broadcast_to(land, (len(z["age"]), *land.shape)), west=0, north=1_230_000, cell_m=1000,
-                      title=f"wold's peat, {NAMES[str(arm)]}", credit=f"wold {commit}, experiments/peat_nation.py; monthly rain swings by numpy default_rng(0), one draw of twelve a sampled year, twenty years a century, the same over all Britain; no recorded years", faults=FAULTS) as w:
+        with h.Writer(Path(folder) / f"wold-peat-{name}{arm}.npz", years_bp=z["age"], land=np.broadcast_to(land, (len(z["age"]), *land.shape)), west=0, north=1_230_000, cell_m=1000,
+                      title=f"wold's peat, {NAMES[str(arm)]}{apart and ", " + apart}", credit=f"wold {commit}, experiments/peat_nation.py; monthly rain swings by numpy default_rng(0), one draw of twelve a sampled year, twenty years a century, the same over all Britain; no recorded years", faults=FAULTS) as w:
             w.layer(np.maximum(bog, fen), key="peat_depth", label="Peat depth", **depth)
             w.layer(bog, key="peat_bog", label="Bog peat, over the whole square", **depth)
             w.layer(fen, key="peat_fen", label="Fen peat, on the floodplain only", **depth)
             w.layer(kind, key="wetland", label="Kind of wetland", group="Peat and water", **KINDS)
+            w.events(first_bogs(z, a))
         print(arm, "written")
 
 

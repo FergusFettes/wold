@@ -51,3 +51,11 @@ third run, expected:  # as the second, and litter that rots on under water (peat
   bogs: "on 27 to 32 % of squares, for about 34; 0.5 m in the middle, for 1.6; begun 10,800 years ago in the middle"
   maps, build squares: "strict ruler: finds 66 to 72 %, right 38 to 42 %, and 1 to 4 points better on both than as many of the wettest squares"
   Granlund's ceiling: "under 1 in 20 of bogs on ground under 1 degree stand over it; in the second run more than half"
+result, the first national run:  # 239,521 squares, both evaporations, 89 minutes on 14 threads; peat_beside.py. Land only where landsim has land too
+  bogs today: "warmth 35 % of squares, 1.93 m in the middle; 36 to 42 % and 1.3 to 1.6 m foretold, so FAILED on both by a little. Sun 41 %, as foretold, 1.96 m: no tenth deeper. landsim 27 % and 2.58 m, 21 % foretold"
+  through time: "wold 30 % of land 11,000 years ago, 34 at 9,000, 35 today; landsim 20, 22 and 27. All peat 218 km3 of bog and 42 of fen by warmth; landsim 142"
+  start: "half of the bogs within 100 years and nine in ten within 2,500; landsim 400 and 7,000. As foretold, wrong"
+  fens: "0.1 m on 81 % of squares with floodplain. Under 800 mm of rain on 38 % below 10 m and 73 % above, where a quarter was foretold: FAILED"
+  maps, build squares, strict ruler: "warmth finds 80 %, right 38; as many of the wettest 81 and 39. Sun 84 and 35; the wettest 88 and 37. landsim 59 and 39; the wettest 66 and 44. So the plain run knows no more than the rain"
+  landsim's ruler: "warmth 91 and 64; the wettest 84 and 67. landsim 82 and 64; the wettest 69 and 75"
+  likeness: "peat in both on 20 % of squares, wold alone 15, landsim alone 7. Where both have it their depths run against each other, -0.24: wold's is deep on low wet ground and thin on hills, landsim's the other way"

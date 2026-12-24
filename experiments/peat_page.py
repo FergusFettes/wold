@@ -1,0 +1,65 @@
+"""The page of wold's peat beside landsim's, from peat_beside.py's figures.
+
+uv run python experiments/peat_page.py FIGURES.json OUT.html"""
+
+import json
+import sys
+from pathlib import Path
+
+RUNS = {"warmth": "first run", "sun": "by sun", "level warmth": "corrected", "litter warmth": "litter mended"}
+WHY = {
+    "under 10 m, under 800 mm": "Fenland and other low coasts. landsim lets the sea and the ground water rise and pond there; wold has neither, and grows fens only on today’s floodplains, drawn apart from bogs.",
+    "10 to 200 m, under 800 mm": "Both agree: hardly any.",
+    "under 200 m, 800 to 1,200 mm": "wold holds water up wherever the ground cannot carry the spare rain away. landsim asks for rain 1.8 times the evaporation.",
+    "under 200 m, wetter": "The same rule on wetter ground; and in the first run wold’s litter stops rotting once it is under water, so bogs run deep.",
+    "over 200 m, under 1,200 mm": "Drier hills: wold’s peat sheds water down its slope and stays thinner.",
+    "over 200 m, 1,200 to 2,000 mm": "Nearly the same ground. wold’s peat loses water down the slope, landsim’s does not: half the depth.",
+    "over 200 m, wetter": "Steep wet hills. landsim lets no peat start on ground steeper than its limit; wold only slows it.",
+}
+
+
+def pct(v):
+    return f"{100 * v:.0f} %"
+
+
+def main(figures: str, out: str) -> None:
+    d = json.loads(Path(figures).read_text())
+    arms, now, score = d["arms"], d["table"][-1], d["scores"]
+    last = [a for a in arms if a != "sun"][-1]
+    s, old = score[last]["wold's bogs"], score[last]["landsim's peat"]
+    wet = score[last]["the wettest squares, as many as wold's bogs"]
+    lede = (f"wold’s bogs cover {pct(now[last][0])} of the land today, {now[last][1]:.1f} m deep in the middle; landsim’s peat {pct(now['landsim'][0])}, {now['landsim'][1]:.1f} m. "
+            f"Against the peat maps wold finds {pct(s[0])} of the peat and is right on {pct(s[1])}; landsim {pct(old[0])} and {pct(old[1])}. As many of the wettest squares would give {pct(wet[0])} and {pct(wet[1])}"
+            + (", so where the bogs lie is mostly the rain." if wet[0] >= s[0] else ", so wold’s own water adds a little to what rain alone tells."))
+    d["headline"] = last
+    rows = "".join(
+        f"<tr><td>{n[0].upper() + n[1:]}</td><td>{next(iter(v.values()))[0]:,}</td><td>{pct(v[last][3])}</td><td>{v[last][4]:.1f}</td>"
+        + "".join(f"<td>{pct(v[a][1])}</td><td>{v[a][2]:.1f}</td>" if v[a][1] >= 0.01 else "<td>0 %</td><td>–</td>" for a in arms) + f"<td class=why>{WHY[n]}</td></tr>"
+        for n, v in d["where"].items())
+    where = "<table><tr><th>Land, by height and yearly rain</th><th>km²</th><th>landsim</th><th>depth, m</th>" + "".join(f"<th>wold bogs, {RUNS[a]}</th><th>depth, m</th>" for a in arms) + f"<th style='text-align:left'>What does it</th></tr>{rows}</table>"
+    ways = [("landsim", score[last]["landsim's peat"]), ("the wettest squares, as many as landsim’s", score[last]["the wettest squares, as many as landsim's peat"])]
+    for a in arms:
+        ways += [(f"wold, {RUNS[a]}", score[a]["wold's bogs"]), ("the wettest squares, as many as wold’s", score[a]["the wettest squares, as many as wold's bogs"])]
+    rulers = ("<table><tr><th>Against the peat maps</th><th>finds</th><th>right</th><th>landsim’s ruler: finds</th><th>right</th></tr>"
+              + "".join(f"<tr><td>{n}</td>" + "".join(f"<td>{pct(x)}</td>" for x in v) + "</tr>" for n, v in ways) + "</table>")
+    faults = "<ul>" + "".join(f"<li>{t}</li>" for t in [
+        f"<b>Bogs start too early.</b> Half of wold’s begin within {11700 - d['begun'][last][1]:.0f} years of the start, landsim’s within {11700 - d['begun']['landsim'][1]:.0f}. Dated peat across Britain starts over thousands of years.",
+        "<b>First run: too thin by an eighth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter does not go on rotting under water, so flat wet ground grows 5 to 20 m.",
+        "<b>Wet hills are on the old evaporation</b> in the default run: too little is lost there. The run by sun, damp and wind is the other choice.",
+        "<b>Fens lie where today’s floodplains are: that is given, not found,</b> and nothing is scored with it. Each is also given 10 mm of ground water a month, so nearly every floodplain grows a fen, in dry country too, though its summer water there is too deep.",
+        "<b>Not in wold:</b> the rising sea and the land lost to it, silt, lakes, trees, fire, cutting and draining, Ireland. landsim’s Ireland is drawn and not scored.",
+    ]) + "</ul>"
+    how = ("<p>Both models grow their peat, from bare ground 11,700 years ago; neither copies it from a map of peat. wold takes one flat piece of ground a square kilometre, its rock, slope and today’s rivers; the climate of each "
+           "thousand years; and works the water of twenty sampled years a century, twenty steps a month. The peat maps are used here on 45 % of the country, the part kept for building. A square is mapped as peat where half of it is; "
+           "landsim’s own ruler takes a quarter of a square and lets a neighbour count, which flatters everyone.</p>" + f"<div class=scroll>{rulers}</div>"
+           + "<p class=soft>Peat maps: Natural England 2025, NatureScot (Carbon and Peatland 2016, James Hutton Institute) and the Welsh Government, Open Government Licence v3. The climate through time is from Beyer et al. 2020, whose licence is not yet checked: do not pass this page on.</p>")
+    page = Path(__file__).with_name("pages") / "peat.html"
+    text = page.read_text()
+    for k, v in {"__LEDE__": lede, "__FAULTS__": faults, "__WHERE__": where, "__HOW__": how, "__DATA__": json.dumps({k: d[k] for k in ("ages", "arms", "headline", "frames", "table", "shape", "step")})}.items():
+        assert text.count(k) == 1, k
+        text = text.replace(k, v)
+    Path(out).write_text(text)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

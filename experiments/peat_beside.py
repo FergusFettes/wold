@@ -1,8 +1,8 @@
 """wold's peat beside landsim's run50: figures by thousand years, and the frames of the page (peat_nation.yaml).
 
-uv run --with zarr --with pillow python experiments/peat_beside.py WOLD.npz RUN50.zarr STORE OUT.json [SECOND.npz]
+uv run --with zarr --with pillow python experiments/peat_beside.py WOLD.npz RUN50.zarr STORE OUT.json [NAME=MORE.npz ...]
 
-SECOND is a run of the corrected water; its evaporations are shown as "level warmth" and so on."""
+The evaporations of a run given a name are shown as "NAME warmth" and so on."""
 
 import base64
 import io
@@ -39,18 +39,19 @@ def ruler(named, percent, least, reach):
     return float((wide(named) & mapped).sum() / mapped.sum()), float((named & wide(mapped)).sum() / max(named.sum(), 1))
 
 
-def runs(first: str, second: str | None) -> dict:
-    """The arms of one run, or of two side by side."""
+def runs(first: str, more: tuple[str, ...]) -> dict:
+    """The arms of one run, or of several side by side."""
     z = dict(np.load(first))
-    if second:
-        y = np.load(second)
+    for one in more:
+        name, path = one.split("=", 1)
+        y = np.load(path)
         assert np.array_equal(z["at"], y["at"]) and np.array_equal(z["age"], y["age"])
-        z |= {"arms": [*z["arms"], *(f"level {a}" for a in y["arms"])]} | {k: np.concatenate([z[k], y[k]], 1) for k in ("bog", "fen")}
+        z |= {"arms": [*z["arms"], *(f"{name} {a}" for a in y["arms"])]} | {k: np.concatenate([z[k], y[k]], 1) for k in ("bog", "fen")}
     return z
 
 
-def main(run: str, old: str, store: str, out: str, second: str | None = None) -> None:
-    z, g = runs(run, second), zarr.open_group(old, mode="r")
+def main(run: str, old: str, store: str, out: str, *more: str) -> None:
+    z, g = runs(run, more), zarr.open_group(old, mode="r")
     at, f = z["at"], fetch(BRITAIN, "open", store).fields
     now = np.zeros(SHAPE, bool)
     now[at[:, 0], at[:, 1]] = True
