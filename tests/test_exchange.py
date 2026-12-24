@@ -132,6 +132,11 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     rest = grown.grid.land[..., None] & ~bog
     np.testing.assert_array_equal(last["base_status"][0][rest], a[115]["base_status"][0][rest])
     assert "n_avail" not in a[115] and ground(5, grown=slow, nitrogen="high").bog_nitrogen == 30
+    wet = ground(5, grown=slow, bog_soil=False)
+    for y in range(80, 120, 5):
+        f = wet.forcing(range(y, y + 5))
+        wet.accept(y + 4, crowns(0.5))
+    assert (f["n_avail"][:, wet.grid.land] == 1e6).all() and np.array_equal(f["base_status"][:, wet.grid.land], a[115]["base_status"][:, wet.grid.land]) and np.array_equal(f["water_depth"], last["water_depth"])
     with pytest.raises(ValueError, match="low, middle, high"):
         ground(5, grown=slow, nitrogen="some")
     np.testing.assert_allclose(last["wetness"][:, 1], a[115]["wetness"][:, 1])

@@ -106,13 +106,14 @@ class MapGround:
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain. Under a bog that grew, trees meet the acidity of peat and, as `n_avail`, kg N/ha a year, a bog's `nitrogen`: "low", "middle"
     or "high". Elsewhere `n_avail` is AMPLE: nothing is said of it.
+    Without `bog_soil` trees on a bog that grew meet its water alone, and the rock's acidity: to tell what the soil does.
     With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
     in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -150,6 +151,7 @@ class MapGround:
         self.parted = grown is not None and grown.way is not None
         if nitrogen not in NITROGEN_LEVELS:
             raise ValueError(f"nitrogen is one of {', '.join(NITROGEN_LEVELS)}, not {nitrogen!r}")
+        self.bog_soil = bog_soil
         self.bog_nitrogen = NITROGEN["bog"][NITROGEN_LEVELS.index(nitrogen)]
         if not 0 < worked <= 100 or held < 1:
             raise ValueError("a century has 1 to 100 years to work, and is held for at least itself")
@@ -291,8 +293,8 @@ class MapGround:
         if self.parted:
             mire, depth = np.zeros((len(bog), len(self.classes)), bool), np.c_[depth, np.maximum(bog, self.slope_soil)]
             mire[:, -1] = True
-        self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire, PEAT_BASE, self.rock_base)),
-                                 "n_avail": self._lay(np.where(mire, self.bog_nitrogen, AMPLE))}
+        self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire & self.bog_soil, PEAT_BASE, self.rock_base)),
+                                 "n_avail": self._lay(np.where(mire & self.bog_soil, self.bog_nitrogen, AMPLE))}
         if self.under is not None:
             coast, window = self.under
             sea = np.zeros(len(self.classes), "f4")

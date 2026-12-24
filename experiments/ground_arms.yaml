@@ -1,0 +1,15 @@
+# The ground's parts, one change at a time from the usual, for weald's "which part matters most" on the frozen transect. ground_arms.py makes each
+usual: "climate hadcm3; bogs of nation-washes-3.0 with their soil; four water steps a month; rivers that lend no more than comes down; level the mean of ten years"
+arms:  # climate: `model` of exchange.aged, or `today` for no change at all. bog none: no bog ever, fens and sea kept. mapground: options of MapGround
+  usual: {}
+  climate fine: {climate: hadcm3_fine}
+  climate trace: {climate: trace}
+  climate today: {climate: today}
+  no bog: {bog: none}
+  bog wet only: {mapground: {bog_soil: false}}
+  bog poorer: {mapground: {nitrogen: low}}
+  bog richer: {mapground: {nitrogen: high}}
+  one step: {water_steps: 1}
+  no limit: {rivers: false}
+where: "all but trace may start at any age; trace is refused before 6,000 years ago. A fourth climate, trace_ii, states no licence: on this machine only, nothing derived from it shown"
+to come: "the working bog set, as a file with parts, once the class is checked and the boxes are grown"
