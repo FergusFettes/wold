@@ -24,6 +24,7 @@ from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
     BEDROCK,
     CUT_SHARE,
+    DAMMED,
     DEPTH,
     DRIFT_UNITS,
     ROCK_UNITS,
@@ -64,6 +65,7 @@ STATIC = {
     "aspect": ("deg", "downslope direction of the mean gradient, clockwise from north"),
     "land_fraction": ("1", "share of the cell that is not sea or tidal water"),
     "open_water_fraction": ("1", "share of the cell under mapped inland water, under the cut's water mode"),
+    "dammed_lake": ("enum", "natural lake that a dam changed, given back. Its size is surveyed about 1904, good to a quarter: lochs drawn by lot missed the mark set against today's map twice (experiments/dammed_lakes.yaml). In a raised reservoir its shore is a guess. Not for scoring lakes or water"),
     "bedrock_class": ("enum", "most common bedrock class"),
     "superficial_class": ("enum", "most common superficial deposit class"),
     "base_status": ("0-1", "0 acid to 1 calcareous; looked up on bedrock and superficial class"),
@@ -84,9 +86,9 @@ CLIMATE_FIELDS = {
     "dtr": ("K", "mean daily maximum less mean daily minimum"),
     "rsds": ("MJ/m2/day", "sunshine reaching a level surface, monthly mean"),
 }
-WATER_MODES = ("present", "natural")
+WATER_MODES = ("present", "natural", "wild")
 FLOOD_RULES = ("path", "level")
-PRIOR = {"soil_depth", "base_status"}
+PRIOR = {"soil_depth", "base_status", "dammed_lake"}
 HABITAT = {
     "site_fraction[class]": ("1", "share of the cell in each habitat class; sums to 1"),
     "soil_depth[class]": ("m", "class mean; the bundle's value where the class sets one; no deeper than depth_to_bedrock where that is supplied"),
@@ -194,6 +196,10 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: b
     if "inland" in mask:
         out["open_water_fraction"] = blocks((mask["inland"] & ~tidal).astype(float), f).mean(-1)
         by["open_water_fraction"] = {plan["water"][0]: np.ones(g.shape, bool)}
+
+    if "dammed_lake" in mask:
+        out["dammed_lake"] = blocks(mask["dammed_lake"], f).max(-1).astype(float)
+        by["dammed_lake"] = {"lochs_1910": np.ones(g.shape, bool)}
 
     if plan["substrate"]:
         fs = max(1, math.ceil(g.res / 200))
@@ -625,13 +631,15 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
             extra = {"confidence": "prior"} if k in PRIOR else {}
             if k.endswith("_class"):
                 extra["enum"] = BEDROCK if k == "bedrock_class" else SUPERFICIAL
+            if k == "dammed_lake":
+                extra["enum"] = DAMMED
             if k.endswith("_unit"):
                 extra["enum"] = ROCK_UNITS if k == "rock_unit" else DRIFT_UNITS
             if k.startswith("texture_"):
                 extra["enum"] = SOIL_TEXTURE
             declare(k, "static", *STATIC[k], ok, share, **extra)
     for k, (units, note) in (STATIC | CLIMATE_FIELDS).items():
-        if k not in names and ("units" in more or not k.endswith("_unit")):
+        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake"):
             fields[k] = {"group": "static" if k in STATIC else "climate", "units": units, "status": "missing", "land_coverage": 0.0, "sources": {},
                          "note": f"no source selected for this box: {note}"}
 

@@ -219,3 +219,29 @@ def test_cells_of_a_land_without_geology_are_read(raw, tmp_path):
     cut(BOX, "open", tmp_path, raw, habitat_preset="mosaic", block=5, use={"substrate": [], "soil": []})
     p, f = read_cells(tmp_path, BOX.bounds, [3, 9], [7, 10])
     assert p.rock == ["unknown"] * 2 and not p.bog.any() and not p.fen.any() and set(p.texture.ravel()) == {"loam", "silt_loam"}
+
+
+def test_wild_water_is_natural_water_where_no_lake_was_dammed(raw):
+    from wold.sources.ground import os_vmd_natural, os_vmd_wild
+
+    g = BOX.refine(20)
+    a, b = os_vmd_natural(raw, g), os_vmd_wild(raw, g)
+    assert not b.pop("dammed_lake").any() and all(np.array_equal(a[k], b[k]) for k in a | b)
+
+
+def test_a_dammed_lake_shrinks_to_its_heart():
+    import shapely
+
+    from wold.sources.ground import heart
+
+    wide, narrow = shapely.box(0, 0, 4000, 2000), shapely.box(4000, 900, 9000, 1100)
+    got = heart(shapely.union_all([wide, narrow]), 3.0)
+    assert got.area / 1e6 == pytest.approx(3.0, rel=1e-3) and wide.contains(got)
+
+
+def test_the_table_of_dammed_lakes_is_whole():
+    from wold.sources.ground import _dammed
+
+    lakes = _dammed()
+    assert len(lakes) == 25 and [k for k, v in lakes.items() if v["km2"] is None] == ["Thirlmere"]
+    assert all(0.3 < (v["km2"] or 1) < 40 and 180_000 < v["at"][0] < 360_000 and 500_000 < v["at"][1] < 930_000 for v in lakes.values())

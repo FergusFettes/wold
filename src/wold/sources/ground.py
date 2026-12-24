@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 import warnings
 import zipfile
 from functools import lru_cache
+from pathlib import Path
 from typing import NamedTuple
 
 import geopandas as gpd
@@ -13,6 +15,7 @@ import numba
 import numpy as np
 import pandas as pd
 import shapely
+import yaml
 from affine import Affine
 from rasterio.features import rasterize
 from scipy import ndimage
@@ -88,9 +91,12 @@ CUT_SHARE = 0.1  # prior: a river that loses more than this of its channels upst
 
 
 def _vmd(raw: Raw, grid: Grid, layer: str) -> gpd.GeoDataFrame:
+    return _vmd_of(raw.get("os_vmd", VMD), grid, layer)
+
+
+def _vmd_of(p: Path, grid: Grid, layer: str) -> gpd.GeoDataFrame:
     from .terrain import _os_letters
 
-    p = raw.get("os_vmd", VMD)
     with zipfile.ZipFile(p) as z:
         names = z.namelist()
     squares = {_os_letters(e, n) for e in np.arange(grid.xmin // 1e5 * 1e5, grid.xmax, 1e5)
@@ -561,10 +567,80 @@ def hydrolakes_natural(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     return {"inland": _burn(g[~dam], grid) > 0, "removed_reservoir": _burn(g[dam], grid) > 0}
 
 
-WATER = {"os_vmd": {"present": os_vmd, "natural": os_vmd_natural},
-         "hydrolakes": {"present": hydrolakes, "natural": hydrolakes_natural}}
+DAMMED = ("none", "surveyed_about_1904", "surveyed_about_1904_shore_guessed", "size_not_surveyed")
+SAME_LAKE = 0.9  # a lake that held this share of today's reservoir keeps today's outline
+LAKE_BOX_M = 22_000.0  # a reservoir is looked for whole this far round its lake
+LAKE_NEAR_M = 2500.0
+
+
+@lru_cache(maxsize=1)
+def _dammed() -> dict[str, dict]:
+    return yaml.safe_load(Path(__file__).with_name("lakes.yaml").read_text())["lakes"]
+
+
+def heart(poly, km2: float):
+    """The one piece of `poly` furthest from its shore that is `km2` large: what is left when the shore moves in as far as that takes."""
+    def left(d):
+        return max(shapely.get_parts(poly.buffer(-d)), key=lambda p: p.area, default=shapely.Polygon())
+
+    lo, hi = 0.0, math.sqrt(poly.area)
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if left(mid).area > km2 * 1e6 else (lo, mid)
+    return min((left(lo), left(hi)), key=lambda p: abs(p.area / 1e6 - km2))
+
+
+@lru_cache(maxsize=64)
+def _lake_before(vmd: Path, name: str):
+    """A lake of lakes.yaml as large as it was before its dam, and its code in DAMMED. None if the map has no water there."""
+    v = _dammed()[name]
+    x, y = v["at"]
+    r = LAKE_BOX_M
+    water = np.asarray(_vmd_of(vmd, Grid("EPSG:27700", 1000.0, *(1000 * round(c / 1000) for c in (x - r, y - r, x + r, y + r))), "SurfaceWater_Area").geometry.values)
+    if not len(water):
+        return None
+    tree = shapely.STRtree(water)
+    near = tree.query(shapely.Point(x, y), predicate="dwithin", distance=LAKE_NEAR_M)
+    if not len(near):
+        return None
+    mine, new = set(), {int(near[np.argmax(shapely.area(water[near]))])}
+    while new:  # the map cuts a lake at the edge of its squares
+        mine |= new
+        new = set(tree.query(water[list(new)], predicate="intersects")[1].tolist()) - mine
+    whole = shapely.union_all(water[sorted(mine)])
+    for other, w in _dammed().items():  # two lakes under one reservoir: each has the half nearer to it
+        px, py = w["at"]
+        if other != name and whole.dwithin(shapely.Point(px, py), LAKE_NEAR_M) and math.hypot(px - x, py - y) < r:
+            dx, dy = px - x, py - y
+            mx, my, n = (x + px) / 2, (y + py) / 2, math.hypot(dx, dy)
+            ux, uy, far = dx / n, dy / n, 4 * r
+            a, b = (mx - uy * far, my + ux * far), (mx + uy * far, my - ux * far)
+            whole = whole.intersection(shapely.Polygon([a, b, (b[0] - ux * far, b[1] - uy * far), (a[0] - ux * far, a[1] - uy * far)]))
+    if v["km2"] is None:
+        return whole, DAMMED.index("size_not_surveyed")
+    if v["km2"] >= SAME_LAKE * whole.area / 1e6:
+        return whole, DAMMED.index("surveyed_about_1904")
+    return heart(whole, v["km2"]), DAMMED.index("surveyed_about_1904_shore_guessed")
+
+
+def os_vmd_wild(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    """`os_vmd_natural` with the natural lakes that a dam changed given back, as large as they were before it (lakes.yaml). 'dammed_lake' holds their code in DAMMED."""
+    out = os_vmd_natural(raw, grid)
+    code, vmd = np.zeros(grid.shape, "uint8"), raw.get("os_vmd", VMD)
+    x0, y0, x1, y1 = grid.bounds
+    for name, v in _dammed().items():
+        x, y = v["at"]
+        if x0 - LAKE_BOX_M <= x <= x1 + LAKE_BOX_M and y0 - LAKE_BOX_M <= y <= y1 + LAKE_BOX_M and (lake := _lake_before(vmd, name)):
+            code = np.where(_rasterize([(lake[0], 1)], grid) > 0, lake[1], code)
+    code = np.where(out["removed_reservoir"], code, 0)
+    return out | {"inland": out["inland"] | (code > 0), "removed_reservoir": out["removed_reservoir"] & (code == 0), "dammed_lake": code}
+
+
+WATER = {"os_vmd": {"present": os_vmd, "natural": os_vmd_natural, "wild": os_vmd_wild},
+         "hydrolakes": {"present": hydrolakes, "natural": hydrolakes_natural, "wild": hydrolakes_natural}}
 # Further sources a water mode reads.
 WATER_NEEDS = {("os_vmd", "present"): ["os_open_rivers"], ("os_vmd", "natural"): ["os_open_rivers", "os_open_names", "hydrolakes", "os_terrain50"]}
+WATER_NEEDS["os_vmd", "wild"] = [*WATER_NEEDS["os_vmd", "natural"], "lochs_1910"]
 
 # ---- geology ------------------------------------------------------------------------------------
 

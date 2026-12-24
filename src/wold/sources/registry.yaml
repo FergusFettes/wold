@@ -660,6 +660,18 @@ sources:
         at http://os.uk/opendata/licence'', and ordnancesurvey.co.uk/opendata/licence redirects to the Open Government Licence v3.0'
     notes: 'Generalised network: small headwater streams are left out.'
     files: []
+  lochs_1910:
+    title: Bathymetrical Survey of the Scottish Fresh-Water Lochs, areas of lakes before their dams, read by hand
+    had: in the package, sources/lakes.yaml
+    version: Murray and Pullar 1910, volume 2, surveyed 1902 to 1904; Haweswater from a survey of 1894
+    licence:
+      class: open
+      name: public domain
+      url: https://creativecommons.org/publicdomain/mark/1.0/
+      attribution: Murray, J. and Pullar, L. (1910) Bathymetrical Survey of the Scottish Fresh-Water Lochs, volume 2. Edinburgh, Challenger Office
+      verified: '2026-12-24: published 1910 and marked not in copyright by the Biodiversity Heritage Library'
+    notes: The numbers are in the package, sources/lakes.yaml. Good to about a quarter. Not for scoring.
+    files: []
   os_open_names:
     title: OS Open Names (named places; here, names of water bodies)
     had: command

@@ -84,6 +84,7 @@ Does not stop a build.
 
 - BGS Geology 625k bedrock and superficial
 - BGS Soil Parent Material Model, 1 km
+- Bathymetrical Survey of the Scottish Fresh-Water Lochs, areas of lakes before their dams, read by hand
 - CHELSA v2.1 monthly climatologies 1981-2010 (tas, tasmin, tasmax, pr, rsds)
 - CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM
 - COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data
