@@ -10,7 +10,7 @@ import numpy as np
 
 from ..store import fetch, load_manifest
 from .core import BANK, Places
-from .params import COARSE_RAIN_MM, COVER_TEXTURE, HILL_PEAT_MM, HILL_PEAT_SLOPE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, PEAT_DEPTH, PEAT_LOW, RIVER_LAID, ROCK_TEXTURE
+from .params import COARSE_RAIN_MM, COVER_TEXTURE, HILL_PEAT_MM, HILL_PEAT_SLOPE, NITROGEN, NITROGEN_COVER, NITROGEN_ROCK, PEAT_DEPTH, PEAT_LOW, RIVER_LAID, ROCK_TEXTURE, SQUARE_M
 
 
 def texture(rock: str, cover: str, habitat: str) -> str:
@@ -74,15 +74,41 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
             m = load_manifest(root, profile)
             res = m["res"]
             x0, y0 = math.floor(x / res) * res, math.floor(y / res) * res
+            if res < SQUARE_M:
+                b = m["bounds"]
+                around = [max(math.floor(x / SQUARE_M) * SQUARE_M, b[0]), max(math.floor(y / SQUARE_M) * SQUARE_M, b[1])]
+                around += [min(around[0] // SQUARE_M * SQUARE_M + SQUARE_M, b[2]), min(around[1] // SQUARE_M * SQUARE_M + SQUARE_M, b[3])]
+                wide.append(plain_width(fetch(around, profile, root).fields["site_fraction[class]"], m, res, around)[0, 0])
             yield root, name, m, {k: v[0, 0] for k, v in fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
 
-    return _places(cells(), texture_rule, peat_rule)
+    wide = []
+    p, f = _places(cells(), texture_rule, peat_rule)
+    if wide and len(wide) != len(points):
+        raise ValueError(f"stores of cells under {SQUARE_M} m and of larger ones cannot be read together")
+    return (replace(p, plain_m=np.array(wide)) if wide else p), f
+
+
+def plain_width(share, manifest, res: float, bounds) -> np.ndarray:
+    """Width of the floodplain along its stream, m, for each cell of `bounds`: its share of the land of the whole square of SQUARE_M the cell lies in, one
+    stream to a square. `share` is site_fraction[class], (rows, columns, classes)."""
+    names = [c["name"] for c in manifest["classes"]]
+    plain, land = share[..., names.index("floodplain")], share[..., [not c["treeless"] for c in manifest["classes"]]].sum(-1)
+    row = ((bounds[3] - (np.arange(share.shape[0]) + 0.5) * res) // SQUARE_M).astype(int)
+    col = ((bounds[0] + (np.arange(share.shape[1]) + 0.5) * res) // SQUARE_M).astype(int)
+    r, c = np.unique(row, return_inverse=True)[1], np.unique(col, return_inverse=True)[1]
+    total = np.zeros((2, r.max() + 1, c.max() + 1))
+    for i, v in enumerate((plain, land)):
+        np.add.at(total[i], (r[:, None], c[None]), np.nan_to_num(v))
+    return SQUARE_M * (total[0] / np.maximum(total[1], 1e-9))[r[:, None], c[None]]
 
 
 def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
     m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
-    return _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
+    p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
+    if m["res"] >= SQUARE_M:
+        return p, f
+    return replace(p, plain_m=plain_width(fields["site_fraction[class]"], m, m["res"], bounds)[np.asarray(rows), np.asarray(columns)]), f
 
 
 def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:

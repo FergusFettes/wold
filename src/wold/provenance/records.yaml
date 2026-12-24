@@ -382,13 +382,13 @@ rules:
     how: 'an option, off. Set on 8 old Met Office stations; on 7 others the spread is 1.01 and 1.06 of the gauge, from 0.80 and 0.87 (experiments/rain_swing.yaml)'
     numbers: {12: months, 3: April, 9: end of September}
   held floodplain water:
-    code: [engine.core.Engine._silty]
-    equation: 'a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the floodplain of a 1 km square, D the soil'
+    code: [engine.core.Engine._silty, engine.site.plain_width]
+    equation: 'a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the width of the floodplain, D the soil. The width is the share of floodplain in the 1 km square round the cell, one stream to a square'
     status: adapted
     cite: ''
     read: none
     how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
-    numbers: {4: of the drainage time, 1000: m of river in a square of 1 km}
+    numbers: {4: of the drainage time}
   hill peat:
     code: [engine.site.hill_peat, engine.site._peaty]
     equation: 'share = clip((rain - evaporation - 800) / 400) * clip((16 - slope) / 8), on whole habitats, wettest first'
@@ -738,6 +738,7 @@ constants:
 implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
+  engine.params.SQUARE_M: {status: prior, cite: '', what: 'm, side of the square of land that shares one stream'}
   rivers.RES: {status: prior, cite: 'OS Terrain 50', what: 'm, pixel of the river routing'}
   rivers.YEAR_S: {status: published, cite: standard, what: 'seconds in a year'}
   rivers.WAITS: {status: measured, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}

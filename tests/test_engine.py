@@ -694,3 +694,17 @@ def test_a_bog_beside_a_fen_leaves_the_fen_its_rule():
     alone, beside = (Engine(replace(p, bog=np.array(b)), ["simple"], ["simple"], ["off"], cover="grass") for b in ([False] * 3, [False, True, False]))
     assert alone.fenny.all() and beside.fenny[..., 0].ravel().tolist() == [True, False, True] and beside.boggy[..., 0].ravel().tolist() == [False, True, False]
     np.testing.assert_array_equal(alone._feed.ravel()[[0, 2]], beside._feed.ravel()[[0, 2]])
+
+
+def test_a_fine_cell_takes_its_floodplains_width_from_the_square_it_lies_in():
+    from wold.engine.site import plain_width
+
+    m = {"classes": [{"name": "water", "treeless": True}, {"name": "floodplain", "treeless": False}, {"name": "mid_slope", "treeless": False}]}
+    share = np.zeros((4, 8, 3))
+    share[..., 2] = 1
+    share[1, :4] = [0, 1, 0]  # a quarter of the first square
+    np.testing.assert_allclose(plain_width(share, m, 250.0, [0, 0, 2000, 1000]), np.r_[np.full(4, 250.0), np.zeros(4)][None].repeat(4, 0))
+    p = Places(["whole"], ["floodplain", "mid_slope"], np.array([[0.25, 0.75]]), np.ones((1, 2)), np.array([[1.0, 5.0]]), np.zeros((1, 2)), np.array([["clay"] * 2]))
+    same, wide = (Engine(q, ["simple"], ["limited"], ["off"]) for q in (p, replace(p, plain_m=np.array([500.0]))))
+    np.testing.assert_allclose(Engine(replace(p, plain_m=np.array([250.0])), ["simple"], ["limited"], ["off"])._seep, same._seep)
+    np.testing.assert_allclose(wide._seep[0, 0], 4 * same._seep[0, 0])

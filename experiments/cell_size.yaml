@@ -1,0 +1,6 @@
+# Does the size of a cell change how much water a year moves? cell_size.py: 8 by 8 km of the Humber's plain and of the Lake District, cut at 1 km, 250 m and 100 m from the same maps
+found: "the engine took a floodplain to be its share of one kilometre wide, whatever the cell. The kilometre is not the cell but the land that shares one stream, so a cell of 100 m that is all floodplain was given a plain 1 km wide. A cell under 1 km now takes the width from the whole square it lies in; cells of 1 km are the same to the bit"
+result:  # average year, grass, 4 steps a month; bogs left out, as their distance to a channel is not read here
+  water: "evaporation and what reaches streams differ by under 5 mm a year between 1 km and 100 m, 0.2 % of the Lake District's rain"
+  floodplain level: "within 0.08 m in summer and 0.04 in winter"
+  the new width: "moves the level by 0.02 m at most"

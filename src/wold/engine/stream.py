@@ -22,12 +22,12 @@ from ..store import fetch, load_manifest
 from ..habitat import P as BED
 from ..rivers import P as RIVER
 from .core import Engine
-from .params import DAYS, VALUE
+from .params import DAYS, SQUARE_M, VALUE
 from .site import Places
 from .weather import Record, Weather
 
 DEEP_M, SEASON_D = 5.0, 183.0  # prior: ground the water spreads through, and for how long
-PIXEL_M, SQUARE_M, FAR_M = 50, 1000, 5000  # the lines' pixels; land that shares a stream; prior: streams further off are not looked for
+PIXEL_M, FAR_M = 50, 5000  # the lines' pixels; prior: streams further off are not looked for
 WEST, NORTH, ACROSS = 0, 1_230_000, 13_200  # the lines' grid (rivers.BRITAIN)
 
 

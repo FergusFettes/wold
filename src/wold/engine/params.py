@@ -116,6 +116,7 @@ NITROGEN_COVER = {
 }
 
 # Stand-in for soil water when the process is off, by habitat: share of demand met. All priors.
+SQUARE_M = 1000  # land that shares a stream
 FIXED_INDEX = {"water": 1.0, "riverbank": 1.0, "floodplain": 1.0, "valley_floor": 1.0, "lower_slope": 0.9,
                "mid_slope": 0.9, "upper_slope": 0.9, "steep": 0.8}
 

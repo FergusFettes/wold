@@ -1,4 +1,5 @@
 table,what,status,source,value
+engine.params.SQUARE_M,"m, side of the square of land that shares one stream",prior,,1000
 rivers.RES,"m, pixel of the river routing",prior,OS Terrain 50,50.0
 rivers.YEAR_S,seconds in a year,published,standard,31556952.0
 rivers.WAITS,"share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)",measured,,in the code

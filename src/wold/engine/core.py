@@ -27,7 +27,7 @@ import numba as nb
 import numpy as np
 
 from . import water as eq
-from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, TEXTURES, VALUE
+from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited")
@@ -69,6 +69,7 @@ class Places:
     fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
     feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
     through: np.ndarray | None = None  # (places, habitats), mm a day that wet soil lets up or down through a floor with permeable ground below; 0 for shut
+    plain_m: np.ndarray | None = None  # (places,), width of the floodplain along its stream, m. Its share of SQUARE_M if not given, which is right only for cells of that size
     sea: np.ndarray | None = None  # (places,), height of the sea over the stream, m, where the tide reaches; nan elsewhere
     rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
 
@@ -430,14 +431,15 @@ class Engine:
 
     def _silty(self, p: Places) -> tuple[np.ndarray, Places]:
         """Floodplain soil that holds its water, (places, habitats), and the places with its floor. Bog, fen and floors the caller gives come
-        first. The floodplain is taken to lie along one kilometre of river, half on each side, so a place is a square of 1 km."""
+        first. The floodplain lies half on each side of its stream and is `plain_m` wide."""
         none = np.zeros(p.area.shape, bool)
         if not self.held_floodplain or any(t == "off" for t in self.table):
             return none, p
         was = {k: np.full(none.shape, fill) if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0))}
         on = (np.array(p.habitats) == "floodplain") & (p.area > 0) & (was["base"] <= 0)
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
-        days = 4 * sy * (1000 * p.area / 2) ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 1e-6))
+        wide = SQUARE_M * p.area if p.plain_m is None else np.asarray(p.plain_m, float)[:, None]
+        days = 4 * sy * (wide / 2) ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 1e-6))
         new = {"base": p.soil_depth, "held_yield": sy, "seep_days": np.maximum(days, 1e-3)}
         return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 
