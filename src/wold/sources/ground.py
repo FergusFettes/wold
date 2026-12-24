@@ -662,6 +662,77 @@ def transmissivity(s: dict[str, np.ndarray]) -> np.ndarray:
 
 # ---- depth to bedrock ---------------------------------------------------------------------------
 
+# Rock and drift told apart by how they carry water, for `flows`. The codes of BEDROCK and SUPERFICIAL come first and mean what they mean there.
+ROCK_UNITS = (*BEDROCK, "permo_triassic_sandstone", "mercia_mudstone", "millstone_grit", "old_red_scotland", "old_red_wales", "older_hard_rock", "torridonian", "moine", "dalradian", "tertiary_clay")
+DRIFT_UNITS = (*SUPERFICIAL, "brickearth")
+LAID_ROCK = ("sandstone", "conglomerate_breccia", "mudstone_shale", "siltstone_heterolithic")
+# unit, pattern in the name BGS gives the rock, pattern in its youngest period, classes it may come from (none: any). First match wins.
+UNIT_RULES = (
+    ("millstone_grit", "^MILLSTONE GRIT", "", ()),
+    ("permo_triassic_sandstone", "", "PERMIAN|TRIASSIC", ("sandstone", "conglomerate_breccia")),
+    ("mercia_mudstone", "^(TRIASSIC|MERCIA)", "", ("mudstone_shale",)),
+    ("old_red_scotland", "^(ARBUTHNOTT|STRATHMORE|STRATHEDEN|LANARK|RESTON|(LOWER|MIDDLE|UPPER) OLD RED)", "", LAID_ROCK),
+    ("old_red_wales", "^(PRIDOLI|LOWER DEVONIAN|RED BAY)", "", LAID_ROCK),
+    ("old_red_wales", "", "DEVONIAN", ("sandstone", "conglomerate_breccia")),
+    ("torridonian", "^(TORRIDON|SLEAT|STOER)", "", ()),
+    ("moine", "^(MOINE|MORAR|GLENFINNAN|LOCH EIL)", "", ()),
+    ("dalradian", "^(GRAMPIAN|APPIN|ARGYLL|SOUTHERN HIGHLAND)", "", ("metamorphic_psammite_quartzite", "metamorphic_pelite_schist")),
+    ("older_hard_rock", "", "CAMBRIAN|ORDOVICIAN|SILURIAN", LAID_ROCK),
+    ("tertiary_clay", "^(THAMES|LOUGH NEAGH)", "", ()),
+)
+# Transmissivity, m2 a day. Medians of pumped holes, which are sunk where water is hoped for, so they lean high.
+ROCK_FLOW = {
+    "unknown": 5.0, "chalk": 100.0, "limestone": 100.0, "sandstone": 20.0, "mudstone_shale": 5.0, "siltstone_heterolithic": 5.0, "conglomerate_breccia": 20.0,
+    "coal_bearing": 5.0, "evaporite_bearing": 5.0, "felsic_igneous": 4.4, "mafic_igneous": 4.4, "volcaniclastic": 4.4, "metamorphic_psammite_quartzite": 5.0,
+    "metamorphic_pelite_schist": 5.0, "gneiss_migmatite": 0.2, "unconsolidated_tertiary": 20.0, "permo_triassic_sandstone": 206.0, "mercia_mudstone": 17.5, "millstone_grit": 26.0,
+    "old_red_scotland": 61.0, "old_red_wales": 14.3, "older_hard_rock": 18.7, "torridonian": 16.0, "moine": 0.2, "dalradian": 1.4, "tertiary_clay": 5.0,
+}
+# Conductivity of drift, m a day: low, middle and high.
+DRIFT_FLOW = {
+    "till": (0.006, 0.027, 0.10), "glaciofluvial_sand_gravel": (0.9, 3.4, 6.2), "raised_beach_marine_terrace": (0.9, 1.7, 3.0), "blown_sand": (4.4, 8.6, 9.5),
+    "river_terrace": (0.9, 3.4, 6.2), "glaciolacustrine": (0.004, 0.04, 0.4), "lacustrine": (0.004, 0.04, 0.4), "marine_estuarine": (0.004, 0.04, 0.4), "alluvium": (0.1, 1.0, 10.0),
+    "peat": (0.05, 0.5, 5.0), "head_colluvium": (0.05, 0.5, 5.0), "other_diamicton": (0.006, 0.027, 0.10), "brickearth": (0.01, 0.1, 1.0),
+}
+WET_DRIFT_M = 10.0
+LEVELS = ("low", "middle", "high")
+
+
+def rock_unit(lex: str, period: str, cls: int) -> int:
+    """The unit of ROCK_UNITS a rock belongs to, by its name, its youngest period and its class in BEDROCK; the class itself where no rule fits."""
+    lex, period = lex.upper(), period.upper()
+    return next((ROCK_UNITS.index(u) for u, name, age, of in UNIT_RULES if re.search(name, lex) and re.search(age, period) and (not of or BEDROCK[cls] in of)), cls)
+
+
+def drift_unit(lex: str, cls: int) -> int:
+    """The unit of DRIFT_UNITS: as `cls`, its class in SUPERFICIAL, but for river terraces and brickearth, which the classes take for glacial gravel and for none."""
+    lex = lex.upper()
+    return DRIFT_UNITS.index("river_terrace" if "RIVER TERRACE" in lex else "brickearth" if "BRICKEARTH" in lex else SUPERFICIAL[cls])
+
+
+def bgs625k_units(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
+    """Rock and drift unit per pixel, codes of ROCK_UNITS and DRIFT_UNITS. NaN off the bedrock map."""
+    out = {}
+    for kind, name in (("bedrock", "rock_unit"), ("superficial", "drift_unit")):
+        path = str(raw.get("bgs625k", f"bgs/{kind}625k.geojson"))
+        cls, g = _bgs(path, grid.crs, kind), gpd.read_file(path, ignore_geometry=True)
+        text = {c: g[c].fillna("").astype(str) if c in g else pd.Series("", g.index) for c in ("lex_d", "min_period")}
+        unit = ([rock_unit(x, p, c) for x, p, c in zip(text["lex_d"], text["min_period"], cls["cls"], strict=True)] if kind == "bedrock"
+                else [drift_unit(x, c) for x, c in zip(text["lex_d"], cls["cls"], strict=True)])
+        g = cls.assign(unit=unit)
+        g = g[g.intersects(box(*grid.bounds))]
+        if kind == "bedrock":
+            mapped = _burn(g, grid) > 0
+        out[name] = _burn(g[g["unit"] > 0], grid, g["unit"][g["unit"] > 0]).astype(int)
+    return {k: np.where(mapped, v, np.nan) for k, v in out.items()}
+
+
+def flows(rock: np.ndarray, drift: np.ndarray, level: str = "middle") -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """What rock and drift carry: transmissivity of the drift and of the rock below it, m2 a day, and how fast the drift lets water down, m a day, inf where there is none.
+    `rock` and `drift` are codes of ROCK_UNITS and DRIFT_UNITS, or of BEDROCK and SUPERFICIAL; `level` is for the drift. `transmissivity` is the older rule, by cover else rock."""
+    k = np.array([DRIFT_FLOW.get(n, (np.inf,) * 3)[LEVELS.index(level)] for n in DRIFT_UNITS])[drift]
+    return np.where(np.isfinite(k), k * WET_DRIFT_M, 0.0), np.array([ROCK_FLOW[n] for n in ROCK_UNITS])[rock], k
+
+
 SDTM = "bgs_sdtm/BGS_SDTM_GB_Open_V2_colour_lookup.zip"
 
 
