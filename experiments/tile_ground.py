@@ -14,10 +14,10 @@ from wold.sources import Raw
 TILE = (320000, 540000, 370000, 590000)
 
 
-def tile(store, inputs, run, start: int, years: int, block: int = 1, water_steps: int = 4) -> MapGround:
+def tile(store, inputs, run, start: int, years: int, block: int = 1, water_steps: int = 4, rivers=None) -> MapGround:
     rows, columns = (g := MapGround(store, TILE)).at[0] + g.grid.y0, g.at[1] + g.grid.x0
     weather = Dealt(Raw.default(download=False), rows, columns, g.fields["dtr"], aged(store, TILE, g.at, start), years)
-    return MapGround(store, TILE, block, weather, water_steps, Grown.read(inputs, run, rows, columns, start))
+    return MapGround(store, TILE, block, weather, water_steps, Grown.read(inputs, run, rows, columns, start), rivers)
 
 
 def main(store, inputs, run, start: str, years: str) -> None:

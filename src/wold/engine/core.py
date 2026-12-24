@@ -377,6 +377,7 @@ class Engine:
         self.books = np.zeros((*shape[:2], len(FLUXES)))
         self.start = self.stored()
         self.last = {}
+        self.sent = np.zeros((*shape[:2], 0))  # what each place gave its stream less what it took, mm over its land in each month last run
         self.free = np.zeros(shape[1], bool)  # places whose stream has no limit, for the sea or a greater river stands in it
         if self.net_land is None:
             self.net_land = np.ones(shape[1])
@@ -639,6 +640,7 @@ class Engine:
             work(np.arange(shape[1]), flow)
         else:
             self._down(work, flow, gave)
+        self.sent = gave
         self.books[..., :4] += flux
         return f, sums, grows, water
 

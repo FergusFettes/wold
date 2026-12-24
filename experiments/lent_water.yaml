@@ -23,3 +23,11 @@ the pass down the river:  # written before it is built
     Thames clays, Norfolk: "summer taking falls by a third to a half; the drought index of the floodplain by 0.01 to 0.03"
     the Fens: "summer taking falls by two thirds or more, and the floodplain's drought index by 0.05 to 0.15; more in the driest fifth of summers"
     cost: "under a tenth more time"
+the pass down the river, result:  # experiments/river_pass.py, 15 recorded years from 1971 to 2010, whole basins, mapped peat and no sea; without a limit, then with the pass
+  balance: "closes to 1e-10 mm in every square"
+  Wales, the Highlands, the tile: "drought index within 0.001 in every class. Held"
+  the Fens: "summer taking 11.5 to 1.7 m3/s, in the driest fifth of years 25.1 to 2.2; the floodplain's drought index 0.992 to 0.929 and 0.977 to 0.812. Held. The valley floor loses as much, 0.986 to 0.907, not foretold"
+  Thames below Oxford, Norfolk: "summer taking 3.9 to 1.1 and 1.9 to 0.3 m3/s, a fall of 70 to 85 % where a third to a half was foretold: FAILED. Floodplain's drought index 0.017 and 0.015 lower, held; 0.050 and 0.063 in the driest fifth"
+  cost: "a fifth more time in Wales to twice as much in the south-east, which has the longest rivers: FAILED"
+  the loss: "the Fens' floodplain is within 0.3 m of the surface in winter on 4 % of its ground, for 21 %. 53 % of it lies in squares that drain less than 5 km2, which a great river beside them cannot reach, for a river is one square wide. In a run with the sea in it the limit is lifted where the sea holds rivers up: 50 % of the Fens' floodplain 3,000 years ago, 80 % today, none before 6,000"
+  so: "joined runs take it (`MapGround(rivers=...)`), as summers in the lowland east had water that was not there. A river's reach over a wide flat plain is what is left of GAP 27"

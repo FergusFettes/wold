@@ -18,7 +18,7 @@ SETTLE, COVER, SUMMER = 5, 0.9, slice(5, 9)
 def run(store, lines, box, weather, years, arm):
     """Yearly drought index and wetness by class, and what the ground gave its streams, (years, cells, ...)."""
     g = MapGround(store, box, 1, weather, 4, rivers=None if arm == "no limit" else lines)
-    out, t = {"aet_pet_tm": [], "wetness": []}, 0.0
+    out, t = {"aet_pet_tm": [], "wetness": [], "sent": [], "winter": []}, 0.0
     cover = {"crown_cover": np.full((*g.grid.shape, len(g.classes)), COVER, "f4")}
     for y in range(SETTLE + years):
         at = time.time()
@@ -26,8 +26,10 @@ def run(store, lines, box, weather, years, arm):
         t += time.time() - at
         g.accept(y, cover)
         if y >= SETTLE:
-            for k, v in out.items():
-                v.append(f[k][0][g.at])
+            for k in ("aet_pet_tm", "wetness"):
+                out[k].append(f[k][0][g.at])
+            out["sent"].append(g.engine.sent[0].copy())
+            out["winter"].append(g.levels[-1][..., [11, 0, 1]].mean(-1))
     return g, {k: np.stack(v) for k, v in out.items()}, t / (SETTLE + years)
 
 
@@ -48,6 +50,10 @@ def main(store, lines, name, years="20"):
     for part, b in ({"all": box} | PARTS.get(name, {})).items():
         s = np.flatnonzero((x > b[0]) & (x < b[2]) & (y > b[1]) & (y < b[3]))
         dry = np.argsort(rain[:, s].mean(1))[: max(years // 5, 1)]
+        for a, (h, v, _) in got.items():
+            took = -np.minimum(v["sent"][:, s][..., SUMMER], 0).sum(-1) * h.share[g.at][s][:, [not k.treeless for k in g.classes]].sum(-1)  # mm over each km2
+            print(f"  {part}, {a}: takes {took.sum(1).mean() / 122 / 86.4:.1f} m3/s from June to September, {took[dry].sum(1).mean() / 122 / 86.4:.1f} in the driest fifth of years; "
+                  f"floodplain within 0.3 m of the surface in winter on {(low[s, names.index('floodplain')] * (v['winter'][:, s, names.index('floodplain')] < 0.3)).sum(1).mean() / low[s, names.index('floodplain')].sum():.0%}")
         print(f"  {part}, {len(s):,} squares; drought index, all years and driest fifth, and wetness")
         for c in (i for i, k in enumerate(g.classes) if not k.treeless):
             w = low[s, c]
