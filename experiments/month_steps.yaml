@@ -1,0 +1,11 @@
+# How finely must a month be cut for ground that holds water? Written before the better step is built. Twenty steps are the truth here; no measured level is used
+found: "one step a month reads the level as the month begins, before the month's rain and thirst, and right after a flood has filled the ground (gravel_floor.yaml)"
+better single step, `Engine(level="mean")`:
+  order: "the soil takes back from the floor's water what it lacks first; then the fen's feed and the open floor act on what is left"
+  level: "roots under water and the depth reported are the month's mean, not its start: end + (start - end) w, w = 1/a - 1/(e^a - 1), where a is the share per month at which water leaves or comes through the floor and sideways. w is a half where nothing leaves and falls to 0 where it leaves in days"
+  the rise from the water into the soil: "still reckoned from the start of the month"
+places: "120 squares of the national store with floodplain and 60 of fen, drawn by a fixed seed; recorded years 1990 to 2025 after five to settle; open grass and closed wood; floor shut, floor open where the map has permeable ground, each with and without soaking floods"
+scored: "against twenty steps: the usual summer and winter depth, the yearly drought index and the share of roots under water"
+pass: "the middle place within 0.03 m and nine in ten within 0.10 m in both seasons, and the index within 0.02 at nine in ten"
+expected: "one step as now: middle 0.08 m, nine in ten within 0.25. The better step: middle 0.03, nine in ten 0.10, a bare pass; worst in the open floor's summers and in months of flood. Two and four steps with it: 0.02 and 0.01"
+cost, expected: "water is under a tenth of a run with trees. All Britain, 230,000 squares of some 4 habitats, 0.1 s a year with one step and 1.5 s with twenty on 8 threads; 10,000 years 20 minutes and 4 hours"
