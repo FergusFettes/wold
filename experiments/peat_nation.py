@@ -76,7 +76,7 @@ def run(path: str, out: str, processes: str, steps: str) -> None:
 
 def month(steps):
     """The engine's options for a month in `steps` steps."""
-    return {"steps": STEPS | {"detailed": steps, "simple": steps}, "level": "mean" if steps < 20 else "start"}
+    return {"steps": STEPS | {"detailed": steps, "simple": steps}, "level": "mean", "free_steps": 1}  # peat_speed.yaml
 
 
 def timed(args):

@@ -35,6 +35,7 @@ BANK = "riverbank"
 FLOODED = (BANK, "floodplain")  # ground a river in flood reaches
 FEN_GROUND = ("floodplain", "valley_floor")
 FEEDBACK = {"off": None, "on": "grass", "grass": "grass", "bare": "bare"}  # what lies between crowns
+SHED_MM = 5.0  # the longest single move of water out of loose peat; experiments/peat_speed.yaml
 _LOOSE_YIELD, _LOOSE_M, _LOOSE_FLOW, _LOOSE_FADE, _MOSS_DRY_M, _MOSS_DRY = (VALUE[k] for k in ("loose_yield", "loose_m", "loose_flow", "loose_fade", "moss_dry_m", "moss_dry"))
 DRY_GROUND = {"fen": False, "held_floodplain": False, "sea_floor": False}  # options of `Engine`: the default before 2026-12-23, to go with canopy `bare`
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
@@ -126,20 +127,37 @@ def _under(short, base, sy):
 
 
 @nb.njit(cache=True)
+def _log1p(x):
+    """ln(1 + x) for x of 0 or more, by a short series while it is within 1 in 2,000."""
+    return x * (6 + x) / (6 + 4 * x) if x < 0.4 else math.log1p(x)
+
+
+@nb.njit(cache=True)
 def _shed(held, days, base, sy, loose, fall):
-    """Water (mm) that runs sideways through loose peat in `days`, off the mound it stands in and down a slope that drops `fall` for each metre squared. Flow falls so fast with depth that no step may take over 1 mm."""
+    """Water (mm) that runs sideways through loose peat in `days`, off the mound it stands in and down a slope that drops `fall` for each metre squared.
+    Flow falls away by a power of depth, so each move of up to `SHED_MM` is summed along that curve, with the peat's yield half way down the move."""
     start, full = held, _full(base, sy, loose)
+    slope, fade = (_LOOSE_YIELD - sy) / _LOOSE_M, _LOOSE_FADE * math.log(10)
+    most = 1000 * 10**_LOOSE_FLOW
     while days > 0 and held > 0:
         z = _under(max(full - held, 0.0) / 1000, base, sy)
-        flow = 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z)
-        a_day = 1000 * (base - z) * math.pi**2 * flow / (4 * loose**2)
-        if fall > 0:
-            a_day += 1000 * fall * flow
-        if a_day * days <= 1.0:
-            held -= min(a_day * days, held)
+        flow = most * math.exp(-fade * z)
+        mound = flow * math.pi**2 / (4 * loose**2)
+        a_day = (base - z) * mound + max(fall, 0.0) * flow
+        if a_day <= 0:
             break
-        held -= min(1.0, held)
-        days -= 1.0 / a_day
+        store = 1000 * (_LOOSE_YIELD - slope * z if z < _LOOSE_M else sy)  # mm for each metre the water falls
+        curve = (fade + mound / a_day) / store
+        move = min(_log1p(curve * a_day * days) / curve, SHED_MM, held)
+        if z < _LOOSE_M:
+            curve = (fade + mound / a_day) / max(store - 500 * slope * move / store, 1000 * sy)
+        move = _log1p(curve * a_day * days) / curve
+        if move <= SHED_MM:
+            held -= min(move, held)
+            break
+        move = min(SHED_MM, held)
+        held -= move
+        days -= math.expm1(curve * move) / (curve * a_day)
     return start - held
 
 
@@ -254,6 +272,7 @@ def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, 
                         down = min(sink[g, j, h] * days * dt, x - over)
                         leak = (x - over - down) * shut[h]
                         if loose[g, j, h] > 0:
+                            full_to = _depth(x - over - leak, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
                             leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                         held[r, j, h] = x - over - leak - down
                         if mean:
@@ -262,6 +281,9 @@ def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, 
                                 ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
                             gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
                             w = 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
+                            if loose[g, j, h] > 0:  # from the level just wetted down to the one just shed, along the curve that it sheds by
+                                y = _LOOSE_FADE * math.log(10) * max(ends - full_to, 0.0)
+                                below, w = min(full_to, ends), 0.5 if y < 1e-3 else 1 / y - 1 / math.expm1(y)
                             wet[r, j, h] += (beta ** (100 * ends) * (1 - w) + beta ** (100 * below) * w) * dt
                             deep[r, j, h] += (ends + (below - ends) * w) * dt
                         flux[r, j, 3] += a * over

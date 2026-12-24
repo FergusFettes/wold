@@ -10,3 +10,22 @@ expected:  # written before either ran with the new shedding
   free ground: "bogs alike on every square, as no bog starts on ground that drains; time down by a quarter again"
   fewer steps with the new shedding: "no gain in truth: ten steps still 12 % off in depth, as that comes from a tenth of a month's rain meeting full peat at once"
   whole country: "sampled years, both arms, from about 98 minutes on the box to about 40"
+result:  # peat_speed.py, 300 squares, against the engine as it was; times best of several in turn on one thread
+  shed in curves: "bogs alike on every square; peat 3.7 % thicker in the middle, 5.4 % at nine in ten, toward the truth of finer steps. No faster: a move costs three times as much as before and most steps needed few. Time FAILED, truth gained: kept"
+  free ground at one step: "bogs alike on every square, depth the same; a quarter less time. Kept for peat runs"
+  each flow worked out once: "a tenth less time, to the bit"
+  the year in the compiled loop: "5 to 10 % of a year at one step"
+  snow's normal curve compiled: "to the bit; a year at one step 1.56 s for the country, from 1.75"
+  a step now: "115 billionths of a second for a bog, 41 of them its shedding; no part left that is large alone. What is left to cut is the number of steps"
+level read over the shedding:  # written before it was built
+  why: "the level of a step is read as it begins, straight after the last one's shedding: the driest moment. So peat rots too long, and the fewer the steps the thinner it is. The mean between a level just wetted and one just shed follows from the same curve: with y = c times the fall, the mean lies 1 + 1/(e^y - 1) - 1/y of the way down"
+  how: "`Engine(level='mean')`, which until now left out what loose peat sheds"
+  expected: "against 80 steps: 20 steps from 7 % too thin to within 2 % in the middle, 10 within 3, 5 within 8; bogs alike on 99.5 % at 5 steps. If so 5 steps serve a peat run, a third of the time"
+result, level read over the shedding:  # 100 squares, 11,700 years, new shedding, one step on free ground; depth against 80 steps read the same way
+  20 steps read as the step begins: "12.3 % too thin in the middle, 28 % at nine in ten: this is how the first national run was read"
+  20 steps, the mean: "0.6 % too thin, 4.7 % at nine in ten; bogs alike on every square"
+  10 steps, the mean: "4.1 % and 16 %; alike 99.5 %"
+  5 steps: "12.4 % and 48 %; alike 97.0 %. FAILED against 8 % and 99.5 %"
+  3 steps: "24 % and 70 %; alike 96.5 %"
+  processor seconds: "29.1 for 80 steps, 8.9, 5.7, 3.8 and 2.8"
+so: "a peat run takes 20 steps with the mean level and one on free ground; 10 for a quick one"

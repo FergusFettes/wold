@@ -68,9 +68,10 @@ def snow_share(t, rule: str = "drawn_days"):
     return np.clip((even - fewer) / (T_RAIN - T_SNOW), 0.0, 1.0)
 
 
+@nb.vectorize(["f8(f8)"], cache=True)
 def _below(z):
     """Share of a normal distribution under z."""
-    return np.vectorize(math.erfc, otypes=[float])(-z / math.sqrt(2)) / 2
+    return math.erfc(-z / math.sqrt(2)) / 2
 
 
 @nb.njit(cache=True)

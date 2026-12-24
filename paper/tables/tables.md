@@ -102,3 +102,4 @@
 | sources.ground.BEDROCK_BASE | base status of each rock | prior | landsim | in the code |
 | sources.ground.SUPERFICIAL_BASE | base status of each cover | prior | landsim | in the code |
 | sources.ground.TIGHT_COVER | covers that drain slowly | prior |  | in the code |
+| engine.core.SHED_MM | longest single move of water out of loose peat, mm; a numerical step | prior | experiments/peat_speed.yaml | 5.0 |
