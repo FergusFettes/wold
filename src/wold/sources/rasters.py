@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import numpy as np
 import rasterio
 from affine import Affine
+from rasterio.errors import RasterioIOError
 from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 
@@ -60,14 +62,23 @@ def read(path: Path, grid: Grid, method: str = "average", nodata: tuple = (), sc
     return warp(a * scale + offset, t, crs, grid, method)
 
 
-def crop_remote(url: str, grid: Grid, out: Path) -> None:
-    """Copy the part of a remote raster under the grid into a local GeoTIFF, values untouched."""
-    with rasterio.Env(**GDAL_HTTP), rasterio.open(f"/vsicurl/{url}") as src:
-        w = _window(src, grid)
-        if w is None:
-            raise ValueError(f"{url} does not cover {grid.bounds}")
-        prof = dict(driver="GTiff", dtype=src.dtypes[0], count=1, width=w.width, height=w.height,
-                    crs=src.crs, transform=src.window_transform(w), nodata=src.nodata, compress="deflate")
-        a = src.read(1, window=w)
+def crop_remote(url: str, grid: Grid, out: Path, tries: int = 5) -> None:
+    """Copy the part of a remote raster under the grid into a local GeoTIFF, values untouched. A line that drops can leave a file open without its projection, so what breaks is read afresh."""
+    for left in reversed(range(tries)):
+        try:
+            with rasterio.Env(**GDAL_HTTP, CPL_VSIL_CURL_NON_CACHED="/vsicurl/"), rasterio.open(f"/vsicurl/{url}") as src:
+                if src.crs is None:
+                    raise RasterioIOError(f"{url}: the file came without its projection")
+                w = _window(src, grid)
+                if w is None:
+                    raise ValueError(f"{url} does not cover {grid.bounds}")
+                prof = dict(driver="GTiff", dtype=src.dtypes[0], count=1, width=w.width, height=w.height,
+                            crs=src.crs, transform=src.window_transform(w), nodata=src.nodata, compress="deflate")
+                a = src.read(1, window=w)
+            break
+        except RasterioIOError:
+            if not left:
+                raise
+            time.sleep(2)
     with rasterio.open(out, "w", **prof) as dst:
         dst.write(a, 1)
