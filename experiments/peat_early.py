@@ -1,6 +1,6 @@
 """Why bogs begin too early and lie on steep ground (peat_early.yaml): the sample's squares with more ways for water to leave a slope.
 
-uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [sample|scout|dates [CLOGS]]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "scout" 500 of them, "dates" the squares round dated peats; CLOGS years in which side-flow falls by e to SIDE
+uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [sample|scout|dates [CLOGS [STREAMS]]]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "scout" 500 of them, "dates" the squares round dated peats; CLOGS years in which side-flow falls by e to SIDE; STREAMS mapped, or m2 of area x slope squared where a hollow begins
 uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against
 uv run python experiments/peat_early.py intime NAME=OUT.npz ...     runs of the squares round dated peats"""
 
@@ -9,11 +9,13 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import peat_dates
 import peat_sample
+import peat_streams
 from scipy.stats import rankdata
 
 from wold.engine import Engine
@@ -69,7 +71,7 @@ class Sloping(Engine):
 
 
 def one(args):
-    path, s, below, side, clogs, clayey = args
+    path, s, below, side, clogs, clayey, far = args
     how = {
         "below": None if below is None else below[:, None],
         "clogs": clogs,
@@ -88,6 +90,8 @@ def one(args):
     )
     with np.load(path) as z:
         p, at = nation.take(z, s)
+    if far is not None:
+        p = replace(p, to_channel=far)
     bog, lost = peat.bogs(
         p,
         lambda age: {v: a[:1] if v == "pet" else a for v, a in at(age).items()},
@@ -111,7 +115,17 @@ def under(path, store, s):
     )
 
 
-def run(path, store, out, processes, below, side, where="sample", clogs="0"):
+def run(
+    path,
+    store,
+    out,
+    processes,
+    below,
+    side,
+    where="sample",
+    clogs="0",
+    streams="mapped",
+):
     t = time.time()
     if where == "dates":
         r = peat_dates.records()
@@ -123,6 +137,11 @@ def run(path, store, out, processes, below, side, where="sample", clogs="0"):
         s = np.sort(np.random.default_rng(1).permutation(s)[:500])
     carried = under(path, store, s) if int(below) else None
     r, c = np.load(path)["at"][s].T
+    far = (
+        None
+        if streams == "mapped"
+        else peat_streams.hollows(np.load(path)["at"][s])[0][f"C {streams}"]
+    )
     clayey = np.isin(
         np.nan_to_num(before(store)["superficial_class"][r, c]).astype(int),
         [SUPERFICIAL.index(k) for k in CLAYEY],
@@ -147,6 +166,7 @@ def run(path, store, out, processes, below, side, where="sample", clogs="0"):
                         side,
                         float(clogs),
                         clayey[i],
+                        None if far is None else far[i],
                     )
                     for i in parts
                 ],
@@ -268,7 +288,10 @@ def bases(path, store, table):
         before(store)["superficial_class"][at[s, 0], at[s, 1]]
     ).astype(int)
     clayey = np.isin(kinds, [SUPERFICIAL.index(k) for k in CLAYEY])
-    names = sorted({v[1] for v in rows})
+    names, hollow = (
+        sorted({v[1] for v in rows}),
+        peat_streams.hollows(at[s])[0]["C 2000"],
+    )
     old = np.array([max(v[2] for v in rows if v[1] == n) for n in names])
     print(
         f"{len(rows)} dates, {len(names)} places, {len(s)} squares; slopes {np.degrees(np.arctan(tan[s])).round()}"
@@ -282,8 +305,11 @@ def bases(path, store, table):
         ("1.6", "1.6", 5000),
         ("6", "6", 5000),
         ("12.4", "12.4", 5000),
+        ("6, C 2000", "6", 5000),
     ):
-        d = one((path, s, None, side, clogs, clayey))[1]
+        d = one((path, s, None, side, clogs, clayey, hollow if "C" in name else None))[
+            1
+        ]
         start = np.where(d[-1] >= BOG_M, START - 100 * (d >= BOG_M).argmax(0), np.nan)
         first = np.array(
             [

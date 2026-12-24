@@ -38,7 +38,6 @@ WAYS |= {
     f"C {m2:g}": (lambda tan, m2=m2: m2 / 1e4 / np.maximum(tan, 0.01) ** 2)
     for m2 in FALLS
 }
-OUT = Path(__file__).parents[1] / "out-box/peat-streams.npz"
 STEPS = {
     1: (0, 1),
     2: (1, 1),
@@ -72,6 +71,34 @@ def gathered(d8, z):
     return flat.reshape(z.shape)
 
 
+def hollows(at):
+    """Mean distance, m, from the ground of each square to where a channel begins, and km of hollows in it, for each of WAYS."""
+    dem = os_terrain50(
+        Raw.default(download=False), Grid("EPSG:27700", float(RES), *BRITAIN)
+    ).astype("f4")
+    dist, dense = ({n: np.full(len(at), np.nan) for n in WAYS} for _ in range(2))
+    for i, (r, c) in enumerate(at):
+        a, b = max(r * 20 - PAD, 0), max(c * 20 - PAD, 0)
+        w = np.nan_to_num(dem[a : r * 20 + 20 + PAD, b : c * 20 + 20 + PAD])
+        dy, dx = np.gradient(w, RES)
+        up, steep = (
+            gathered(directions(w, np.zeros(w.shape, bool)), w) * RES**2 / 1e4,
+            np.hypot(dx, dy),
+        )
+        me = (slice(r * 20 - a, r * 20 - a + 20), slice(c * 20 - b, c * 20 - b + 20))
+        for name, need in WAYS.items():
+            hollow = up >= need(steep)
+            dense[name][i] = (
+                hollow[me].sum() * RES * 1.2 / 1000
+            )  # a step from pixel to pixel is 1.2 of them long, straight and slanting together
+            dist[name][i] = (
+                RES * np.maximum(distance_transform_edt(~hollow)[me], 0.5).mean()
+                if hollow.any()
+                else RES * PAD
+            )
+    return dist, dense
+
+
 def main(path):
     z = np.load(path)
     s = np.load(Path(__file__).with_name("peat_sample.npz"))["square"]
@@ -82,31 +109,7 @@ def main(path):
         (z["k_pr"][s] - z["k_pet"][s]).sum(1) / 365.25,
         _look(z["p_texture"][s], (2,))[..., 0, 0],
     )
-    dem = os_terrain50(
-        Raw.default(download=False), Grid("EPSG:27700", float(RES), *BRITAIN)
-    ).astype("f4")
-    dist, dense = ({n: np.full(len(s), np.nan) for n in WAYS} for _ in range(2))
-    for i, (r, c) in enumerate(at):
-        a, b = max(r * 20 - PAD, 0), max(c * 20 - PAD, 0)
-        w = np.nan_to_num(dem[a : r * 20 + 20 + PAD, b : c * 20 + 20 + PAD])
-        dy, dx = np.gradient(w, RES)
-        up, steep, me = (
-            gathered(directions(w, np.zeros(w.shape, bool)), w) * RES**2 / 1e4,
-            np.hypot(dx, dy),
-            (slice(r * 20 - a, r * 20 - a + 20), slice(c * 20 - b, c * 20 - b + 20)),
-        )
-        for name, need in WAYS.items():
-            hollow = up >= need(steep)
-            dense[name][i] = (
-                hollow[me].sum() * RES * 1.2 / 1000
-            )  # km in a square; a step is 1.2 pixels long, straight and slanting together
-            if hollow.any():
-                dist[name][i] = (
-                    RES * np.maximum(distance_transform_edt(~hollow)[me], 0.5).mean()
-                )
-    np.savez_compressed(
-        OUT, square=s, **{k.replace(" ", ""): v for k, v in dist.items()}
-    )
+    dist, dense = hollows(at)
     deg, one = np.degrees(np.arctan(tan)), np.ones(len(s), bool)
     print(
         f"{len(s)} wet tight squares; {np.sum(deg < GENTLE)} under {GENTLE} degrees, {np.sum(deg >= STEEP)} over {STEEP}"
