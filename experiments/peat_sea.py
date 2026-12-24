@@ -6,13 +6,12 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from peat_nation import month, take
+from peat_nation import ground_before, month, take
 from peat_rules import BOG_M, BRITAIN, ROOT, START
 
 from wold.history.peat import fens
-from wold.history.sea import behind, laid_since
+from wold.history.sea import behind
 from wold.sources import Raw
-from wold.sources.ground import SUPERFICIAL
 from wold.store import fetch, load_manifest
 
 RULES = {"drowned": True, "roots": True, "told": False}
@@ -44,10 +43,7 @@ def main(path: str, store: str, lines: str, many: str, floor: str) -> None:
              "the sea reaches, wetter, peat mapped": ok & held & (rain >= 800) & some & ~north, "the sea reaches, wetter, none mapped": ok & held & (rain >= 800) & ~some & ~north,
              "Scotland, the sea reaches, peat mapped": ok & held & north & some, "Scotland, the sea reaches, none mapped": ok & held & north & ~some,
              "the sea never reaches, over 10 m": ok & ~held & (high >= 10)}
-    old, fen = np.load(floor), np.full(f["elevation"].shape, np.nan)
-    fen[np.ix_(1229 - old["north"].astype(int) // 1000, old["east"].astype(int) // 1000)] = old["ground"]
-    drift = np.array(SUPERFICIAL)[np.nan_to_num(f["superficial_class"]).astype(int)]
-    lower = laid_since(drift, f["elevation"], f["elevation"] - fen)
+    lower = ground_before(f, floor)
     low = lower[at[:, 0], at[:, 1]]
     print("ground before under today's, dry squares under 10 m, tenths:", np.percentile(low[(high < 10) & (rain < 800)], [10, 50, 90]).round(1))
     rng = np.random.default_rng(2)

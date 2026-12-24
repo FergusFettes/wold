@@ -1,7 +1,7 @@
 """wold's peat over all Britain, 11,700 years at 1 km (peat_nation.yaml).
 
 uv run python experiments/peat_nation.py prepare STORE LINES IN.npz     WOLD_RAW_PATH set; what the run reads, with no raw map in it
-uv run python experiments/peat_nation.py sea STORE LINES IN.npz OUT.npz   IN with the sea behind the rivers, for a run with "sea" among its rules
+uv run python experiments/peat_nation.py sea STORE LINES IN.npz OUT.npz [FLOOR.npz]   IN with the sea behind the rivers, for a run with "sea" among its rules. FLOOR, from fen_floor.py: on the ground as it was, given and never scored in the lowlands
 uv run python experiments/peat_nation.py clock IN.npz century|month     ground moved every century against every ten years, 400 squares
 uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS [ARMS RULES]   bogs and fens; the standard rules need the sea"""
 
@@ -17,11 +17,12 @@ from wold.grid import Grid
 from wold.history.climate import Past, lattice
 from wold.history.guard import BRITAIN
 from wold.history.peat import BOG_M, RULES, START, bogs, fens
-from wold.history.sea import Behind, behind
+from wold.history.sea import Behind, behind, laid_since
 from wold.history.start import places
 from wold.settings import NAMED
 from wold.sources import Raw
 from wold.sources.climate import sunny
+from wold.sources.ground import SUPERFICIAL
 from wold.store import fetch
 
 BLOCK, FLOODPLAIN = 500, 2  # squares a process takes at once
@@ -42,11 +43,19 @@ def prepare(store: str, lines: str, out: str) -> None:
     print(f"{len(at):,} squares; {lost.sum()} without the grids of sun and wind take Thornthwaite's evaporation; floodplain on {(share[at[:, 0], at[:, 1], FLOODPLAIN] > 0.01).mean():.0%}")
 
 
-def sea(store: str, lines: str, path: str, out: str) -> None:
+def ground_before(fields, floor: str) -> np.ndarray:
+    """How far (m) each square of the map lay under today's: the Fens by `floor` (fen_floor.py), other low ground by its drift."""
+    old, fen = np.load(floor), np.full(fields["elevation"].shape, np.nan)
+    fen[np.ix_(1229 - old["north"].astype(int) // 1000, old["east"].astype(int) // 1000)] = old["ground"]
+    return laid_since(np.array(SUPERFICIAL)[np.nan_to_num(fields["superficial_class"]).astype(int)], fields["elevation"], fields["elevation"] - fen)
+
+
+def sea(store: str, lines: str, path: str, out: str, floor: str = "") -> None:
     z, f = dict(np.load(path)), fetch(BRITAIN, "open", store).fields
-    b = behind(lines, Raw.default(download=False), z["at"])
+    lower = ground_before(f, floor) if floor else np.zeros(f["elevation"].shape)
+    b = behind(lines, Raw.default(download=False), z["at"], lower=lower)
     height = np.nan_to_num(f["height_over_stream[class]"][z["at"][:, 0], z["at"][:, 1], FLOODPLAIN])
-    np.savez_compressed(out, **z, s_height=height.astype("f4"), **{f"s_{k}": v.astype("f4") for k, v in vars(b).items()})
+    np.savez_compressed(out, **z, s_height=height.astype("f4"), s_lower=lower[z["at"][:, 0], z["at"][:, 1]].astype("f4"), **{f"s_{k}": v.astype("f4") for k, v in vars(b).items()})
     print(f"the sea reaches {np.mean(np.max([b(a) for a in range(0, START, 500)], 0) > 0):.0%} of squares at some time")
 
 

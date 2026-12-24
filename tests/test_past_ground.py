@@ -135,8 +135,8 @@ def test_what_was_laid_since_comes_off_low_ground_only():
     from wold.history.sea import laid_since
 
     drift, high = np.array(["peat", "peat", "till", "alluvium"]), np.array([3.0, 300, 3, 3])
-    assert laid_since(drift, high).tolist() == [2, 0, 0, 3]
-    assert laid_since(drift, high, np.array([5, np.nan, -1, np.nan])).tolist() == [5, 0, 0, 3]
+    assert laid_since(drift, high).tolist() == [1, 0, 0, 6] and laid_since(drift, high + 5).tolist() == [1, 0, 0, 1]
+    assert laid_since(drift, high, np.array([5, np.nan, -1, np.nan])).tolist() == [5, 0, 0, 6]
 
 
 def test_the_sea_takes_only_ground_it_can_reach():

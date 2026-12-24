@@ -16,7 +16,7 @@ DATA = "paltide/paltide.domain.v2.npz"  # PALTIDE cut to the seas around Britain
 KYR = np.arange(14)
 SPRING = 1.34  # half a spring tide over the height of the moon's tide
 SILT_M, SILT_E_M = 0.005, 25_000.0  # prior: silt laid a year at a river's mouth, m, and how far up the river that falls by e, m
-LAID_M, LAID_UNDER_M = {"peat": 2.0, "alluvium": 3.0, "marine_estuarine": 5.0}, 20.0  # prior: what was laid since the ice where the drift map names it, m, and the height below which it is taken off
+LAID_M = {"peat": ((20.0, 1.0),), "alluvium": ((5.0, 6.0), (20.0, 1.0))}  # by drift: ground under so many m has so many m laid on it since the ice; the middle squares of the Fens, Payne et al. 2025. The national map of drift counts tidal silt as alluvium
 POND = 0.5  # prior: where a fresh river stands at the coast, between mean sea level and high water of springs
 
 
@@ -78,8 +78,9 @@ def laid_since(drift, elevation, fens=None) -> np.ndarray:
     """How far (m) the ground of 11,700 years ago lay under today's: what LAID_M has for the `drift` (names) of low squares, or `fens`, today's ground less
     the old, where it is a number. Read off today's maps: a run on it is given where, and how deep, peat can lie in the lowlands."""
     out = np.zeros(np.shape(elevation))
-    for name, deep in LAID_M.items():
-        out[(np.asarray(drift) == name) & (np.asarray(elevation) < LAID_UNDER_M)] = deep
+    for name, steps in LAID_M.items():
+        for under, deep in reversed(steps):
+            out[(np.asarray(drift) == name) & (np.asarray(elevation) < under)] = deep
     return out if fens is None else np.where(np.isfinite(fens), np.maximum(fens, 0), out)
 
 

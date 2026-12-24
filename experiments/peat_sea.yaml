@@ -40,3 +40,8 @@ silt and the ground before:  # written before they were built
     Scotland, none mapped: "39 %, under 60 foretold, and 37 without the sea"
     the lesson: "silt keeps up with the sea as far as 50 km inland at these rates, as the sea has risen under 2 mm a year for 5,000 years. The rates are guesses and decide it. Not fitted: measured rates of silt come first"
   result, ground before, not scored: "peat on 51 and 26 % of the same squares, 60 to 80 foretold; begun 3,000 years ago in the middle, 6,500 to 5,000 foretold: FAILED on both, for the same silt"
+what was laid since the ice, by class:  # for the ground before; it was 2 m for peat, 3 for alluvium and 5 for tidal silt, landsim's priors
+  measured: "today's ground less the old in the Fens (Payne et al. 2025), middle squares: alluvium 4 m under 2 m of height and 8 from 2 to 5, so 6; 1 above that; peat 1 at every height. Tenths run from 0.4 to 15 m on the alluvium"
+  the class of tidal silt: "names no square: the national map of drift counts it as alluvium"
+  room for it: "all drift, by the thickness model of the BGS, is 14 to 15 m at the middle square of alluvium under 5 m outside the Fens, and 7 m at peat under 2 m. The model holds older drift as well, so it can only refuse, and does not. Used for nothing else"
+  still a guess: "that other estuaries and levels filled as the Fens did"

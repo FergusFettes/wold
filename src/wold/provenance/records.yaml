@@ -866,8 +866,7 @@ tables:     # lookup tables and single constants in the modules
   history.sea.SPRING: {status: adapted, cite: 'landsim, from the NOC tide atlas between Humber and Norfolk', what: "half a spring tide over the height of the moon's tide"}
   history.sea.SILT_M: {status: prior, cite: 'landsim priors/water.yaml, 2 to 10 mm', what: "silt laid a year at a river's mouth, m"}
   history.sea.SILT_E_M: {status: prior, cite: 'landsim priors/water.yaml, the reach of its tide, 10 to 60 km', what: 'how far up the river silt falls by e, m'}
-  history.sea.LAID_M: {status: prior, cite: 'landsim build/strip.py', what: 'm of peat and silt laid since the ice where the drift map names it'}
-  history.sea.LAID_UNDER_M: {status: prior, cite: 'landsim build/strip.py', what: 'm, the height below which that is taken off'}
+  history.sea.LAID_M: {status: measured, cite: 'Payne et al. 2025, figure 4', read: source, what: 'by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere'}
   history.sea.POND: {status: prior, cite: 'landsim priors/water.yaml, 0 to 1', what: 'where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)'}
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
