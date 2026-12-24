@@ -11,6 +11,7 @@ from wold.sources.ground import (
     SUPERFICIAL,
     drift_unit,
     flows,
+    part_till,
     rock_unit,
     transmissivity,
 )
@@ -56,3 +57,10 @@ def test_flows():
     with pytest.raises(ValueError):
         flows(rock, drift, "most")
     assert transmissivity({"bedrock_class": rock, "superficial_class": drift})[0, 1] == 5
+
+
+def test_clayey_till_and_banded_clay():
+    till, clayey, lake = (DRIFT_UNITS.index(n) for n in ("till", "clayey_till", "lacustrine"))
+    assert part_till(np.array([till, till, till, lake]), np.array([0, 2, 3, 5])).tolist() == [till, till, clayey, lake]
+    side, _, down = flows(np.zeros(3, int), np.array([till, clayey, lake]))
+    assert down[2] < down[1] < down[0] and side[2] / 10 > 50 * down[2]
