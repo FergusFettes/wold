@@ -24,3 +24,8 @@ outcome, first run, no flood:
   what decides: "only the head below. Silt at 10 or 156 mm a day, gravel of 100 or 1,000 m2 a day change nothing over 0.05 m, so neither prior matters. The plain stands at the river's level within days"
   verdict: "not frozen, not for a bench. The head is too low"
 next, the head: "bankfull is taken as 5 times mean flow everywhere, a prior. Chalk rivers swing less. Measured at the 141 build flood gauges: the flood passed in two years of three over the mean flow, by the share of chalk and by the steadiness of flow. Expected: 2.5 to 3 where chalk is over half the basin, 7 to 10 elsewhere. Then the head is reckoned again with that, nothing fitted to the sites"
+bankfull over mean flow, measured:  # bankfull_ratio.py, 141 build gauges
+  middle: "7.3; chalk under 5 % of the basin 7.7, over 60 % 3.2 (8 gauges, 1.8 to 9.3). As expected"
+  plain over the river, in depths at mean flow: "summer and winter: chalk rivers 0.80 and 0.44, the rest 1.50 and 1.03. The prior of 5 gives 0.9 at mean flow"
+  at the sites, by hand: "Hunworth summer 0.38, winter 0.21 m; Boxford 0.50 and 0.27. Nearer than the run, still under the water measured: Boxford 0.18 and 0.11"
+  elsewhere: "with the measured ratio, plains off chalk stand further over their river than the prior has them. An open floor on sandstone and terrace gravel would drain them more"
