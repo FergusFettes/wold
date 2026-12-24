@@ -33,7 +33,7 @@ def years(name, raw):
 def run(p, g, land, t, one, table):
     """Per year and month: evaporation, water lent and shed, mm over the land; and each habitat's water table by place."""
     n = len(one["years"])
-    e = Engine(replace(p, near=t.near if table == "limited" else None), ["simple"], [table], ["off"], cover="grass", steps={"simple": 4}, level="mean")
+    e = Engine(replace(p, near=t.near if table == "limited" else None), ["simple"], [table], ["off"], cover="grass", bog=False, steps={"simple": 4}, level="mean")
     w = Weather(g["tas"], g["pr"], g["pet"], Record.of([one] * len(p.names)), np.arange(n)[None], np.zeros(1, int), ["simple"])
     flux, deep, by, start = np.zeros((n, 12, 3)), np.zeros((n, *p.area.shape)), land / land.sum(), time.time()
     dry, gone = [FLUXES.index(k) for k in ("intercepted", "evaporated")], FLUXES.index("stream")
