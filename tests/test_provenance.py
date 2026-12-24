@@ -24,3 +24,9 @@ def test_the_paper_is_built_and_every_gap_is_logged():
     assert used == logged
     for script in set(re.findall(r"experiments/[a-z_]+\.(?:py|sh|yaml)", text)):
         assert (root / script).exists(), script
+
+
+def test_every_module_is_walked_or_says_why_not():
+    root = Path(provenance.__file__).parents[1]
+    here = {".".join(p.relative_to(root).with_suffix("").parts).removesuffix(".__init__") for p in root.rglob("*.py")} - {"__init__"}
+    assert here == set(provenance.MODULES) | set(provenance.NO_RULES) and not set(provenance.MODULES) & set(provenance.NO_RULES)

@@ -19,7 +19,7 @@ import numba as nb
 import numpy as np
 
 from . import habitat
-from .grid import YEAR_S, Grid, block_mean
+from .grid import YEAR_DAYS, YEAR_S, Grid, block_mean
 
 RES = 50.0
 BRITAIN = (0, 0, 660_000, 1_230_000)
@@ -275,7 +275,7 @@ def waiting_rock(bedrock, superficial) -> np.ndarray:
 
 def wait(monthly, days):
     """`monthly` (..., 12) after a store that empties by 1 - exp(-t / days), in an average year repeated for ever. The year's sum is kept."""
-    r = np.exp(-365.25 / 12 / days)
+    r = np.exp(-YEAR_DAYS / 12 / days)
     return sum((1 - r) * r**k * np.roll(monthly, k, -1) for k in range(12)) / (1 - r**12)
 
 

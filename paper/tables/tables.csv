@@ -141,3 +141,13 @@ sources.ground.BEDROCK_BASE,base status of each rock,prior,landsim,in the code
 sources.ground.SUPERFICIAL_BASE,base status of each cover,prior,landsim,in the code
 sources.ground.TIGHT_COVER,covers that drain slowly,prior,,in the code
 engine.core.SHED_MM,"longest single move of water out of loose peat, mm; a numerical step",prior,experiments/peat_speed.yaml,5.0
+engine.stream.DEEP_M,m of ground that water spreads through from a stream,prior,,5.0
+engine.stream.SEASON_D,days it spreads for,prior,,183.0
+engine.stream.FAR_M,"m, streams further off are not looked for",prior,,5000
+cut.LIFT_M,"m, side of the squares on which the lift of wind over hills is worked out",prior,,200.0
+cut.BAND_REACH_M,"m more on either side when a box is cut in bands; checked against the rivers, so changes no result",prior,,100000.0
+cut.REGIONS,"which sources a box in Britain, or elsewhere, is cut from if not told",prior,own,in the code
+split.MARGIN_PX,pixels of margin round a square of terrain; changes no result,prior,,40
+split.GROUP_PX,"pixels, basins that drain out within one such square go together; changes no result",prior,,4096
+grid.YEAR_S,"s in a year, for flow",published,"the Gregorian year, 365.2425 days",31556952.0
+grid.YEAR_DAYS,"days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it",published,the Julian year,365.25

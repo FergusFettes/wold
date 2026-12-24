@@ -5,6 +5,7 @@ from scipy.spatial import cKDTree
 
 from ..engine import Places
 from ..engine.params import COVER_TEXTURE, ROCK_TEXTURE
+from ..grid import YEAR_DAYS
 from ..sources.ground import BEDROCK, SUPERFICIAL, transmissivity
 from .guard import before
 from .peat import SOIL_M
@@ -31,7 +32,7 @@ def places(store, r, c, lines):
     bed, sup = (np.nan_to_num(f[v][r, c]).astype(int) for v in ("bedrock_class", "superficial_class"))
     tex = np.array([COVER_TEXTURE.get(SUPERFICIAL[s]) or ROCK_TEXTURE[BEDROCK[b]] for s, b in zip(sup, bed, strict=True)])[:, None]
     far, tan, one = to_channel(lines, np.c_[r, c]), np.tan(np.radians(f["slope"][r, c].astype(float))), np.ones((len(r), 1))
-    spare = (k["pr"].sum(-1) - k["pet"].sum(-1)) / 365.25 / 1000
+    spare = (k["pr"].sum(-1) - k["pet"].sum(-1)) / YEAR_DAYS / 1000
     tight = transmissivity({"bedrock_class": bed, "superficial_class": sup}) * tan / (2 * far) < spare
     return Places([f"{a}_{b}" for a, b in zip(r, c, strict=True)], ["lower_slope"], one, one * SOIL_M, one * 5.0, one * 0, tex,
                   bog=np.zeros(len(r), bool), to_channel=far, slope=tan[:, None], tight=tight[:, None]), k

@@ -16,7 +16,7 @@ from affine import Affine
 from pyflwdir import dem
 from scipy import ndimage
 
-from .grid import YEAR_S, Grid, block_mean, blocks
+from .grid import YEAR_DAYS, YEAR_S, Grid, block_mean, blocks
 
 PARAMS = {
     "channel_min_km2": (1.0, "prior: smallest drained area that holds a channel"),
@@ -355,7 +355,7 @@ def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None
         area_km2 = drained_km2(z, res, courses)
     a = area_km2 * 1e6 / res
     fall = np.maximum(np.tan(np.radians(np.nan_to_num(slope_deg(z, res)[0]))), P["wet_slope_floor"])
-    w = np.where(land, np.minimum(q / 1000 / 365.25 * a / (t * fall), 1.0), 1.0)
+    w = np.where(land, np.minimum(q / 1000 / YEAR_DAYS * a / (t * fall), 1.0), 1.0)
     return w.repeat(k, 0).repeat(k, 1)
 
 

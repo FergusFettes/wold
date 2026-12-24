@@ -96,7 +96,6 @@ rules:
     cite: O'Loughlin 1986; Montgomery and Dietrich 1994
     read: unread
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
-    numbers: {365.25: days in a year}
   strips of water and bank:
     code: [habitat._overlap, habitat.pixel_shares]
     equation: 'bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side'
@@ -590,7 +589,7 @@ rules:
     status: measured
     cite: 'a linear store, standard; shares and days fitted to 195 near-natural gauges (experiments/autumn_rise.py). Which rock is which: own grouping of BGS 625k classes'
     read: none
-    numbers: {365.25: 'days a year', 6: 'class of rock', 15: 'class of rock', 8: 'class of loose cover'}
+    numbers: {6: 'class of rock', 15: 'class of rock', 8: 'class of loose cover'}
     how: summer flow of rivers on chalk, sand and limestone
   rivers end at the shore:
     code: [rivers.ashore, rivers._at_sea]
@@ -684,7 +683,6 @@ rules:
     status: adapted
     cite: "Swinnen et al. 2019 for the soil; tight ground from Darcy's law, own"
     read: source
-    numbers: {365.25: 'days a year'}
     how: what bogs start on
   distance to a channel:
     code: [history.start.to_channel]
@@ -750,6 +748,35 @@ rules:
     read: none
     how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says'
 
+  ground a stream feeds:
+    code: [engine.stream.reach, engine.stream.limits]
+    equation: 'L = sqrt(K * DEEP_M * SEASON_D / yield); near = mean over 50 m pixels of exp(-distance to the nearest stream / L), less the riverbank share'
+    status: prior
+    cite: own; the reach of a change of level in ground of diffusivity K D / S after time t
+    read: none
+    how: the share of the land that may draw on its stream, at the levels limited and lent
+  seasons of a stream:
+    code: [engine.stream.flow_swing]
+    equation: 'flow of a month = mean flow of the lines * runoff of 100 squares spread over the country that month / their mean, three years to settle'
+    status: measured
+    cite: experiments/dry_months.py
+    read: none
+    how: one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer
+  ground water under a plain:
+    code: [engine.stream.under_plain, engine.stream.lag]
+    equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
+    status: published
+    cite: 'the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml'
+    read: none
+    how: only for an open floor over gravel, which is off
+  one value for a cell:
+    code: [cut.ground_block, cut._mode, cut.hill_lift]
+    equation: 'means of the fine terrain; geology by the commonest class of 200 m squares, the first of a tie; soil no deeper than a mapped depth to bedrock'
+    status: prior
+    cite: own
+    read: none
+    numbers: {200: 'm, squares in which geology is read', 360: degrees, 1.0e+05: 'm, the squares a country is read in; changes no result'}
+    how: static fields of a cell
 plumbing:   # code that moves, reads or checks data and holds no rule
   - rivers._to
   - rivers._reach
@@ -839,6 +866,56 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - settings.mark
   - settings.read
   - settings.save
+  - card.faults
+  - card.priors
+  - card.render
+  - card.write
+  - cut.Rules.__post_init__
+  - cut._by_basin
+  - cut._first
+  - cut._in_bands
+  - cut._inputs
+  - cut._on_pixels
+  - cut._pixel_grid
+  - cut._pixels
+  - cut._share
+  - cut._tally
+  - cut._ways
+  - cut._whole
+  - cut._windows
+  - cut.climate_fields
+  - cut.cut
+  - cut.habitats
+  - cut.plan_sources
+  - cut.recut
+  - engine.stream.beside
+  - engine.stream.some
+  - grid.Grid.__post_init__
+  - grid.Grid.bounds
+  - grid.Grid.latitudes
+  - grid.Grid.lattice
+  - grid.Grid.lonlat_bounds
+  - grid.Grid.refine
+  - grid.Grid.shape
+  - grid.Grid.transform
+  - grid.block_mean
+  - grid.blocks
+  - grid.utm_grid
+  - sources.terrain._ea_tile
+  - sources.terrain._os_letters
+  - sources.terrain.copernicus_glo30
+  - sources.terrain.ea_lidar
+  - sources.terrain.os_square
+  - sources.terrain.os_terrain50
+  - split.Layers.__init__
+  - split.Layers.new
+  - split.Layers.release
+  - split.basin_groups
+  - split.pixels
+  - split.routing
+  - split.scratch
+  - split.squares
+  - split.stages
 # Constants with a source beside them in the code (PARAMS, P, CHEM) take their status from it: `prior`, `measured` or `chosen`
 # (counted as a prior), else published. Here is only what that cannot tell.
 constants:
@@ -1009,3 +1086,13 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.SUPERFICIAL_BASE: {status: prior, cite: landsim, what: base status of each cover}
   sources.ground.TIGHT_COVER: {status: prior, cite: '', what: covers that drain slowly}
   engine.core.SHED_MM: {status: prior, cite: experiments/peat_speed.yaml, what: 'longest single move of water out of loose peat, mm; a numerical step'}
+  engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}
+  engine.stream.SEASON_D: {status: prior, cite: '', what: 'days it spreads for'}
+  engine.stream.FAR_M: {status: prior, cite: '', what: 'm, streams further off are not looked for'}
+  cut.LIFT_M: {status: prior, cite: '', what: 'm, side of the squares on which the lift of wind over hills is worked out'}
+  cut.BAND_REACH_M: {status: prior, cite: '', what: 'm more on either side when a box is cut in bands; checked against the rivers, so changes no result'}
+  cut.REGIONS: {status: prior, cite: own, what: 'which sources a box in Britain, or elsewhere, is cut from if not told'}
+  split.MARGIN_PX: {status: prior, cite: '', what: 'pixels of margin round a square of terrain; changes no result'}
+  split.GROUP_PX: {status: prior, cite: '', what: 'pixels, basins that drain out within one such square go together; changes no result'}
+  grid.YEAR_S: {status: published, cite: 'the Gregorian year, 365.2425 days', what: 's in a year, for flow'}
+  grid.YEAR_DAYS: {status: published, cite: 'the Julian year', what: 'days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it'}

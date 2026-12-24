@@ -5,7 +5,12 @@ from pathlib import Path
 from .walk import READ, STATUSES, Book
 
 MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.storm", "engine.flood", "engine.params",
-           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "exchange", "rivernet", "settings")
+           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "exchange", "rivernet", "settings",
+           "engine.stream", "cut", "split", "grid", "card", "sources.terrain")
+NO_RULES = {  # modules not walked, and why
+    "cards": "keeps scores", "cli": "hands on what it is told", "licence": "sorts licences", "release": "lays out files and draws the card's picture", "store": "writes and reads files",
+    "sources": "finds and fetches files", "sources.rasters": "reads a window of a raster", "engine": "names only", "history": "names only", "provenance": "this", "provenance.walk": "this",
+}
 SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHEM"), ("rivers", "PARAMS"), ("gates", "PARAMS"))  # (value, source) by name in each
 # Names, indices, paths and copies of recorded numbers.
 NOT_RULES = {
@@ -22,6 +27,8 @@ NOT_RULES = {
     "sources.records": {"TERRACLIMATE", "VARIABLES", "FIRST_YEAR"},
     "rivers": {"PARAMS", "P", "BRITAIN"}, "gates": {"PARAMS", "P", "STEPS"},
     "history.peat": {"RULES"}, "history.guard": {"BRITAIN"}, "history.climate": {"STEP", "DATA"}, "history.sea": {"DATA"}, "history.coast": {"FLOOR"}, "history.start": {"LINES_ACROSS", "LINES_M"},
+    "engine.stream": {"PIXEL_M", "WEST", "NORTH", "ACROSS"}, "split": {"ROUTED"}, "grid": {"LATTICE_EXTENTS", "UTM_EXTENT"}, "card": {"PRIORS", "CLASS_KEYS"},
+    "cut": {"ADAPTERS", "STATIC", "CLIMATE_FIELDS", "WATER_MODES", "FLOOD_RULES", "PRIOR", "HABITAT"}, "sources.terrain": {"LETTERS", "TERRAIN50", "GLO30", "EA", "ELEVATION", "NATIVE_M"},
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }
 
