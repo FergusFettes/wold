@@ -35,3 +35,19 @@ expected, share of wet squares with bog, now 91, 86, 80, 80 and 86 % from flat t
   start: "the middle start of bogs that stay moves by less than 500 years under any arm: a fixed soil is wet enough from the first or never. So this mends where, and not when"
   dated peats still in time (peat_dates.py): "both arms lose 3 to 8 points, for bogs that ought to be there"
 bar: "both is taken on if bogs on the steepest squares fall under 40 % of them, right on the map rises beyond its range, and dated peats in time stay within 5 points. Else off, with what failed written down"
+result:  # peat_early.py score and intime; ranges from drawing whole 50 km blocks again; runs of 2 to 6 minutes, two processes
+  wet squares with bog, flat to steep, mapped 54, 52, 45, 32 and 13 %:
+    now: "92, 88, 80, 78 and 84"
+    under: "38, 24, 18, 19 and 28"
+    cores x 6: "92, 87, 79, 78 and 83"
+    hillslope: "60, 43, 34, 38 and 51"
+    under and hillslope: "24, 13, 7, 6 and 5"
+  right on the map, and the same number of the rainiest squares: "now 42.5 and 42.3; under 58.8 and 52.7; cores x 6 42.8 and 42.3; hillslope 51.4 and 51.2; both 64.6 and 43.9, over rain by 10 to 30"
+  bogs found: "now 74 %, under 25, cores x 6 73, hillslope 41, both 13"
+  middle start: "11,200 years ago now, 10,300, 11,100, 9,900 and 9,700. Bogs that stay begin 500 years later by under, 1,100 by hillslope, 1,600 by both; a tenth of them 9,000 and more"
+  dated peats, 164 records with a bog now: "in time 90 % now, 23 % with both; 66 % have no bog left"
+  the bar: "steep squares and the map pass, the dated peats fail by 67 points. FAIL. Off"
+  forecasts wrong: "how much each arm takes, by two to four times; that under would take little, when it took the most; that starts would hardly move. Right: cores x 6 does nothing"
+  what it says: "a hillside that drains as measured is too dry for most of the bogs that Britain has, dated ones among them. Wold has bogs in the right places because its soils drain a hundred times too slowly from the first day.
+    So soils that drain when young and close up later, by iron pans, clay and clogged pores, are no longer ruled out: they would keep bogs, and begin them late. That is the next cause to try"
+  what it rests on: "5 m2 a day for every tight rock and drift, a prior that served only as a bar till now; and one Sardinian hillside"

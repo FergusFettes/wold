@@ -1,7 +1,8 @@
 """Why bogs begin too early and lie on steep ground (peat_early.yaml): the sample's squares with more ways for water to leave a slope.
 
 uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [dates]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "dates": the squares round dated peats
-uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against"""
+uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against
+uv run python experiments/peat_early.py intime NAME=OUT.npz ...     runs of the squares round dated peats"""
 
 import json
 import sys
@@ -57,7 +58,13 @@ def one(args):
     )
     with np.load(path) as z:
         p, at = nation.take(z, s)
-    bog, lost = peat.bogs(p, lambda age: {v: a[:1] if v == "pet" else a for v, a in at(age).items()}, 1, **nation.month(20), washes=WASHED)
+    bog, lost = peat.bogs(
+        p,
+        lambda age: {v: a[:1] if v == "pet" else a for v, a in at(age).items()},
+        1,
+        **nation.month(20),
+        washes=WASHED,
+    )
     return s, bog[:, 0].astype("f4"), lost
 
 
@@ -173,5 +180,22 @@ def score(path, *arms):
         first = first or (bog, start, right)
 
 
+def intime(*arms):
+    """Of the dated peats with a bog of the first arm on one of their nine squares today, those whose bog had begun by the date."""
+    r, begun = peat_dates.records(), {}
+    age = peat_dates.calendar(r["oldest_uncal"])
+    for name, file in (a.split("=") for a in arms):
+        z = np.load(file)
+        begun[name] = peat_dates.begun(
+            {"peat": z["bog"], "near": z["near"], "square": z["square"]}
+        )
+    has = next(iter(begun.values())) >= 0
+    for name, start in begun.items():
+        s, d = start[has], age[has]
+        print(
+            f"{name}: of {has.sum()} records in time {100 * np.mean(s >= d):.1f} %, late {100 * np.mean((s >= 0) & (s < d)):.1f}, no bog {100 * np.mean(s < 0):.1f}"
+        )
+
+
 if __name__ == "__main__":
-    {"run": run, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"run": run, "score": score, "intime": intime}[sys.argv[1]](*sys.argv[2:])
