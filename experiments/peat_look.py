@@ -37,14 +37,26 @@ def main(run: str, old: str, store: str, part: str) -> None:
     for name, v in ways.items():
         a, b = ruler(lay(v) > 0, lay(mapped), 50, 0), ruler(lay(v) > 0, lay(mapped), 25, 1)
         print(f"  {name}: finds {a[0]:.1%}, right {a[1]:.1%}; on landsim's ruler {b[0]:.1%} and {b[1]:.1%}")
-    # the margin over the rain, with whole blocks drawn again
+    # each margin, with whole blocks drawn again
     block, true = (at[:, 0] // SIDE) * 100 + at[:, 1] // SIDE, mapped >= 50
     names, of = np.unique(block[on], return_inverse=True)
     count = lambda v: np.bincount(of, v[on], len(names))  # noqa: E731
-    sums = [(count(ways[k] & true), count(ways[k])) for k in ("wold", "as many of the wettest")]
+    hit, named = ({k: count(v & w) for k, v in ways.items()} for w in (true, on))
     draw = np.random.default_rng(0).integers(len(names), size=(DRAWS, len(names)))
-    gain = np.subtract(*(hit[draw].sum(1) / named[draw].sum(1) for hit, named in sums))
-    print(f"  right more often than the wettest by {np.subtract(*(h.sum() / n.sum() for h, n in sums)):+.1%}; nine in ten draws of {len(names)} blocks of {SIDE} km lie from {np.percentile(gain, 5):+.1%} to {np.percentile(gain, 95):+.1%}")
+
+    def margin(what, a, b, over):
+        by = lambda k, d: hit[k][d].sum(-1) / over[k][d].sum(-1)  # noqa: E731
+        whole = np.arange(len(names))
+        low, high = np.percentile(by(a, draw) - by(b, draw), [5, 95])
+        word = "tie" if low <= 0 <= high else "more" if low > 0 else "less"
+        print(f"  {a} {what} than {b} by {by(a, whole) - by(b, whole):+.1%}; nine in ten draws of {len(names)} blocks of {SIDE} km lie from {low:+.1%} to {high:+.1%}: {word}")
+
+    mires = dict.fromkeys(ways, count(true))
+    for other in ("as many of the wettest", "landsim"):
+        margin("finds more", "wold", other, mires)
+        margin("is right more often", "wold", other, named)
+    margin("finds more", "as many of the wettest", "landsim", mires)
+    margin("is right more often", "as many of the wettest", "landsim", named)
 
 
 if __name__ == "__main__":
