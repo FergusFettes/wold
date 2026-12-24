@@ -9,3 +9,6 @@ marks, written before the run:  # against the 1 km cut, at 100 m and at 50 m
   cost: "at most 1 ms a cell and year and 3 GB for 10,000 cells"
 expected: "year and cost pass. 100 m passes all. 50 m passes with the heights of 1 km, and misses by 0.2 m as cut"
 would park it: "a miss at 50 m that stays with the heights of 1 km"
+short start, the Humber at 100 m:
+  limited: "MISSES before 50 m is tried: floodplain 2.27 m down in summer for 1.82, lent 6.5 mm for 13.8. Both cuts feed 0.09 of the floodplain, so the cheap check passed and told nothing: a square of 1 km gives every part 0.09 of its need, small cells give a few parts all of it and the rest none, and what is fed already takes no more"
+  so: "that rule is not one that sizes can share. Joined runs do not use it: under `lent` the whole floodplain may draw on the river, up to what it carries. The same marks are put to `lent`, on all four boxes"
