@@ -36,12 +36,24 @@ def one(args):
     return peat_early.one(args[1:])
 
 
+def ready(path, store, parts, units, s):
+    """All that the growing reads of the squares `s` beside the file `path`, by name, (squares, parts); clayey is (squares,)."""
+    way, tan, tight, there = ground(path, parts, units, s)
+    at = np.load(path)["at"][s]
+    kinds = np.nan_to_num(before(store)["superficial_class"][at[:, 0], at[:, 1]]).astype(int)
+    return {"way": way, "tan": tan, "tight": tight, "there": there, "clayey": np.isin(kinds, [SUPERFICIAL.index(k) for k in peat_early.CLAYEY])}
+
+
 def grow(path, store, parts, units, s, processes, plants=False):
     """Peat, m, (centuries, squares, parts), and the parts' ways and slopes."""
-    way, tan, tight, there = ground(path, parts, units, s)
-    at, many = np.load(path)["at"][s], way.shape[1]
-    kinds = np.nan_to_num(before(store)["superficial_class"][at[:, 0], at[:, 1]]).astype(int)
-    clayey = np.repeat(np.isin(kinds, [SUPERFICIAL.index(k) for k in peat_early.CLAYEY]), many)
+    k = ready(path, store, parts, units, s)
+    return grow_ready(path, k, s, processes, plants), k["way"], k["tan"]
+
+
+def grow_ready(path, k, s, processes, plants=False):
+    """`grow` from what `ready` gave, with no store."""
+    way, tan, tight, there, many = k["way"], k["tan"], k["tight"], k["there"], k["way"].shape[1]
+    clayey = np.repeat(k["clayey"], many)
     each, far, on = np.repeat(s, many), np.stack([way.ravel(), tan.ravel()], 1), np.flatnonzero(there.ravel())
     bits = np.array_split(np.random.default_rng(0).permutation(on), 4 * processes)
     bog = np.zeros((peat.START // 100, len(each)), "f4")
@@ -49,7 +61,7 @@ def grow(path, store, parts, units, s, processes, plants=False):
         for i, (_, b, lost) in zip(bits, pool.map(one, [(plants, path, each[i], None, SIDE, CLOGS, clayey[i], far[i], tight.ravel()[i]) for i in bits]), strict=True):
             assert lost < 1e-6 and np.isfinite(b).all()
             bog[:, i] = b
-    return bog.reshape(len(bog), len(s), many), way, tan
+    return bog.reshape(len(bog), len(s), many)
 
 
 def main(path, store, parts, units, out, processes, where, plants=""):
