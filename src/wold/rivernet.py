@@ -41,19 +41,34 @@ def lots(down) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate(order), np.cumsum(ends)
 
 
-def shares(net: Net, n: int) -> tuple[np.ndarray, np.ndarray]:
-    """Whole rivers dealt out in `n` shares of about as many squares, the longest first to the least full: the squares, each after all that feed it, and where each share starts and ends."""
-    mouth = np.arange(len(net.down))
+def feeders(net: Net) -> tuple[np.ndarray, np.ndarray]:
+    """The squares whose water comes straight to each: those of square j are at `starts[j]` to `starts[j + 1]`, always in one order."""
+    fed = net.order[net.down[net.order] >= 0]
+    return fed[np.argsort(net.down[fed], kind="stable")], np.r_[0, np.cumsum(np.bincount(net.down[fed], minlength=len(net.down)))]
+
+
+def pieces(net: Net, n: int) -> list[list[np.ndarray]]:
+    """Two rounds of work that can go side by side within a round: first about `n` pieces of whole rivers and side streams, none much larger than the rest,
+    then what is left of each long river, its main stem. Squares of a piece come after all that feed them."""
+    down, size = net.down, np.ones(len(net.down), int)
+    for j in net.order:
+        if down[j] >= 0:
+            size[down[j]] += size[j]
+    small, top = size <= max(len(down) // n, 1), np.arange(len(down))
     for j in net.order[::-1]:
-        if net.down[j] >= 0:
-            mouth[j] = mouth[net.down[j]]
-    size, of, full = np.bincount(mouth, minlength=len(mouth)), np.zeros(len(mouth), int), [(0, i) for i in range(n)]
-    for m in np.argsort(-size, kind="stable")[: (size > 0).sum()]:
-        k, i = heappop(full)
-        of[m] = i
-        heappush(full, (k + int(size[m]), i))
-    mine = of[mouth[net.order]]
-    return net.order[np.argsort(mine, kind="stable")], np.r_[0, np.cumsum(np.bincount(mine, minlength=n))]
+        if down[j] >= 0 and small[down[j]] == small[j]:
+            top[j] = top[down[j]]
+    rounds = []
+    for these in (net.order[small[net.order]], net.order[~small[net.order]]):
+        heads, count = np.unique(top[these], return_counts=True)
+        of, full = np.zeros(len(down), int), [(0, i) for i in range(min(n, len(heads)))]
+        for k in np.argsort(-count, kind="stable"):
+            held, i = heappop(full)
+            of[heads[k]] = i
+            heappush(full, (held + int(count[k]), i))
+        mine = of[top[these]]
+        rounds.append([these[mine == i] for i in range(len(full))])
+    return rounds
 
 
 def _beside(rows, columns, height, at, wide, to, dry) -> None:

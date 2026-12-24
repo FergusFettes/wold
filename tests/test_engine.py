@@ -734,3 +734,38 @@ def test_a_river_carries_down_what_the_hills_do_not_use_and_no_more():
     sent = (got[:, 3] * land).sum()
     kept = ((e.stored() - e.start)[0] * land).sum()
     assert sent > 0 and np.isclose(((got[:, 0] - got[:, 1] - got[:, 2]) * land).sum(), sent + kept)
+
+
+def test_a_river_cut_in_pieces_gives_the_same_water_on_any_number_of_threads(monkeypatch):
+    import wold.engine.core as core
+    from wold.rivernet import feeders, pieces
+
+    rng, n = np.random.default_rng(5), 300
+    down = np.array([-1 if i % 97 == 0 else rng.integers(max(i - 9, 0), i) for i in range(n)])  # three rivers
+    net = Net(down, *lots(down), np.zeros((n, 12)))
+    fed, starts = feeders(net)
+    assert all((down[fed[starts[j] : starts[j + 1]]] == j).all() for j in range(n)) and len(fed) == (down >= 0).sum()
+    for cut in (1, 4, 50):
+        first, last = pieces(net, cut)
+        assert np.array_equal(np.sort(np.concatenate([*first, *last])), np.arange(n))
+        assert max(map(len, first)) <= 2 * max(n // cut, 1)
+        done = np.zeros(n, bool)
+        for part in (first, last):
+            before = done.copy()
+            for piece in part:
+                here = before.copy()
+                for j in piece:
+                    assert here[fed[starts[j] : starts[j + 1]]].all()  # by the round before or in this piece
+                    here[j] = True
+                done[piece] = True
+    one = np.ones((n, 2))
+    p = Places([str(i) for i in range(n)], ["lower_slope", "floodplain"], one * [0.5, 0.5], one, one * [0.5, 0.1], 0 * one, np.full((n, 2), "loam"))
+    year = {"tas": np.full((1, n, 12), 14.0), "pr": rng.uniform(0, 200, (1, n, 12)), "pet": np.full((1, n, 12), 90.0)}
+    got = []
+    for size in (1, 8):
+        monkeypatch.setattr(core, "PIECES", size)
+        e = Engine(p, ["simple"], ["lent"], ["off"], net=net, net_land=rng.permutation(n) * 0 + 1.0)
+        e.year(year)
+        got.append((e.year(year), e.sent, e.books))
+    a, b = got
+    assert all(np.array_equal(a[0][k], b[0][k]) for k in a[0]) and np.array_equal(a[1], b[1]) and np.array_equal(a[2], b[2])
