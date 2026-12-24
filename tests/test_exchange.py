@@ -136,6 +136,12 @@ def test_the_years_not_worked_are_the_worked_ones_again(ground):
         np.testing.assert_array_equal(a[9][k], a[1][k])
         np.testing.assert_array_equal(a[8][k], a[0][k])
     assert g.kept_of == 1 and len(g.kept) == 20
+    h = ground(10, held=2)
+    c = [h.forcing(range(y, y + 10)) for y in range(0, 200, 10)]
+    for k in c[0]:
+        np.testing.assert_array_equal(c[3][k], b[3][k])
+        np.testing.assert_array_equal(c[13][k], c[3][k])
+    assert h.kept_of == 0 and len(h.kept) == 100
     with pytest.raises(ValueError, match="1 to 100"):
         ground(1, worked=0)
 

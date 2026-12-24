@@ -1,7 +1,7 @@
 """Fewer worked years a century, judged by the trees (experiments/worked_years.yaml). Needs weald beside wold; WOLD_RAW_PATH set.
 
-uv run --with ~/worldtree/personal/weald python experiments/worked_years.py run STORE IN.npz RUN.npz LINES OUT.npz WORKED DEAL [YEARS=1000]
-uv run python experiments/worked_years.py compare FOLDER     of files named WORKED-DEAL.npz"""
+uv run --with ~/worldtree/personal/weald python experiments/worked_years.py run STORE IN.npz RUN.npz LINES OUT.npz WORKED DEAL [YEARS=1000] [START=6000] [HELD=1]
+uv run python experiments/worked_years.py compare FOLDER     of files named WORKED-DEAL.npz; for held centuries, WORKED is the years worked in a hundred"""
 
 import json
 import sys
@@ -10,17 +10,17 @@ from pathlib import Path
 
 import numpy as np
 
-START, MEET, KM = 6000, 10, 10  # years ago, years, km a side of the squares compared
+MEET, KM = 10, 10  # years, km a side of the squares compared
 
 
-def run(store, inputs, grown, lines, out, worked, deal, years="1000"):
+def run(store, inputs, grown, lines, out, worked, deal, years="1000", start="6000", held="1"):
     from tile_ground import tile
     from weald.bench.common import runner
     from weald.core.model import RAW
     from weald.taxa.library import load
 
     years, water, t = int(years), [0.0], time.time()
-    g = tile(store, inputs, grown, START, years, MEET, 4, lines, int(deal), int(worked))
+    g = tile(store, inputs, grown, int(start), years, MEET, 4, lines, int(deal), int(worked), int(held))
     inner = g.forcing
 
     def forcing(*a, **k):
@@ -42,7 +42,7 @@ def run(store, inputs, grown, lines, out, worked, deal, years="1000"):
         ca.append(last[..., RAW.index("ca")].sum(-2))
     took = time.time() - t
     np.savez_compressed(out, ba=np.array(ba, "f4"), ca=np.array(ca, "f4"), land=g.grid.land, taxa=np.asarray(lib.names))
-    print(json.dumps({"worked": worked, "deal": deal, "made": round(made), "s a year": round(took / years, 4), "of it water": round(water[0] / years, 4)}))
+    print(json.dumps({"worked": worked, "held": held, "deal": deal, "made": round(made), "s a year": round(took / years, 4), "of it water": round(water[0] / years, 4)}))
 
 
 def blocks(v, land):
