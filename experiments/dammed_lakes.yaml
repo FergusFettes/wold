@@ -11,3 +11,9 @@ tests, none chosen by:
   the store: "each lake of the hand table holds its area before the dam within 10 % in open_water_fraction; no other field moves but near those lakes and on rivers through them"
   where in the reservoir the small lake lay: "not tested by any of this. A guess, and marked so"
 expected: "some 130 km2 of the 489 come back as water"
+first test, first run: "missed: 29 % within 5 %, 44 % within 15 %, middle 1.18. Each loch was taken for the largest water within 1.5 km of its place, so Loch Kemp was Loch Ness and a tarn Loch Assynt. The fault is the matching. Now a loch is the water on which the map writes its name, within 5 km of its place; that looks at no area. The mark stays"
+the shut test of old lakes: "the librarian matched the names alone: none of the 24 is in it"
+first test, by name:  # dammed_lakes.py, 116 lochs
+  result: "FAILS. Mapped over surveyed area 1.05 at the middle loch, 41 % within 5 %, 59 % within 15 %; the mark was 5 % and nine in ten within 15 %"
+  what the misses are: "lochs the map joins in one water (Assynt with Awe, Ba with Laidon, Veyatie, Beoraid with Morar); dams the lake map does not list (Calder, Ken, Breaclaich); and a row of the script-read table that gives Loch Cluanie's 704 acres to the Loch of Clunie, though marked usable. Where the map writes one name only, 84 lochs: middle 1.02, 75 % within 15 %. Seen after, so no pass"
+  so: "by the rule written first, nothing is built on this. It tried the script-read table; the mend rests on the 24 read by hand, which it does not reach. They need a test of their own: undammed lochs read by hand the same way"
