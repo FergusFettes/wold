@@ -65,6 +65,8 @@ def main(table: str) -> None:
     print(f"mapped over surveyed area: {q}; within 5 % {np.mean(np.abs(ratio[ok] - 1) < 0.05):.0%}, within 15 % {np.mean(np.abs(ratio[ok] - 1) < 0.15):.0%}")
     one = ok & alone
     print(f"of these, water with one name on it, {one.sum()}: middle {np.median(ratio[one]):.3f}; within 5 % {np.mean(np.abs(ratio[one] - 1) < 0.05):.0%}, within 15 % {np.mean(np.abs(ratio[one] - 1) < 0.15):.0%}")
+    lot = np.sort(np.random.default_rng(1910).choice(np.flatnonzero(one & (area >= 0.3)), 15, replace=False))
+    print("by lot, 0.3 km2 or more, to be read by hand:", "; ".join(f"{rows[i]['name']} ({rows[i]['grid_1km']}, {rows[i]['basin']})" for i in lot))
     for i in np.flatnonzero(ok & (np.abs(ratio - 1) >= 0.15)):
         print(f"  {rows[i]['name'][:30]:31}{rows[i]['grid_1km']}  surveyed {area[i]:6.2f}  mapped {found[i]:6.2f} km2")
 
