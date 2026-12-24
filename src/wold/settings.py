@@ -59,6 +59,8 @@ def mark(x) -> str:
                 h.update(hashlib.file_digest(f, "sha256").digest())
         elif is_dataclass(v):
             for f in fields(v):
+                if f.metadata.get("new") and getattr(v, f.name) is None:
+                    continue  # so that what was marked before the field was there keeps its mark
                 h.update(f.name.encode())
                 add(getattr(v, f.name))
         elif isinstance(v, dict):

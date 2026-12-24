@@ -107,7 +107,7 @@ class MapGround:
     water of open bog whatever stands on it; a fen lies on the floodplain. Under a bog that grew, trees meet the acidity of peat and, as `n_avail`, kg N/ha a year, a bog's `nitrogen`: "low", "middle"
     or "high". Elsewhere `n_avail` is AMPLE: nothing is said of it.
     With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
-    in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two. `site_fraction` then changes with the century.
+    in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
@@ -236,6 +236,10 @@ class MapGround:
         self.rock_base = np.c_[self.rock_base, np.full(len(self.rock_base), PEAT_BASE)]
         for k in ("flood_days", "scour"):
             self.slow[k] = np.concatenate([self.slow[k], np.zeros((*self.grid.shape, 1), "f4")], -1)
+        self.slope_soil = np.where(self.slopes > 0, (self.bare[0] * of).sum(1), SOIL_M)
+        for k, v in (("soil_depth", self.slope_soil), ("base_status", np.full(len(self.slopes), PEAT_BASE))):
+            self.slow[k] = np.concatenate([self.slow[k], self._lay(v[:, None])], -1)
+        self.slow["site_fraction"] = self.share
         if self.fifty is not None:
             self.fifty = np.c_[self.fifty, np.where(self.slopes > 0, (self.fifty * of).sum(1), self.fifty.mean(1))]
             self.slow["gust_50"] = self._lay(self.fifty)
@@ -257,7 +261,8 @@ class MapGround:
         self.share = np.concatenate([left, (self.land_share * self.under_bog).sum(-1, keepdims=True) * gone[..., None]], -1).astype("f4")
         self.slow = self.slow | {"site_fraction": self.share}
         b = self.bogs
-        self.mire.places = replace(self.mire.places, to_channel=self.grown.way[b, i[b]], slope=self.grown.tan[b, i[b]][:, None])
+        self.mire.places = replace(self.mire.places, slope=self.grown.tan[b, i[b]][:, None])
+        self.mire.reshape(to_channel=self.grown.way[b, i[b]])
         return peat
 
     def _turn(self, year: int) -> None:
@@ -284,7 +289,7 @@ class MapGround:
         self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
         mire = self.wet[:, None] & self.under_bog
         if self.parted:
-            mire, depth = np.zeros((len(bog), len(self.classes)), bool), np.c_[depth, np.where(self.wet, bog, SOIL_M)]
+            mire, depth = np.zeros((len(bog), len(self.classes)), bool), np.c_[depth, np.maximum(bog, self.slope_soil)]
             mire[:, -1] = True
         self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire, PEAT_BASE, self.rock_base)),
                                  "n_avail": self._lay(np.where(mire, self.bog_nitrogen, AMPLE))}

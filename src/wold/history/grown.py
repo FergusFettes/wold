@@ -1,7 +1,7 @@
 """Peat already grown, and the sea behind the rivers, as ground for a run with trees (`wold.exchange.MapGround`). Slow ground keeps its own clock, a century;
 the trees do not change it."""
 
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -43,8 +43,8 @@ class Grown:
     open: Places
     sea: Behind | None = None
     height: np.ndarray | None = None
-    way: np.ndarray | None = None
-    tan: np.ndarray | None = None
+    way: np.ndarray | None = field(default=None, metadata={"new": True})
+    tan: np.ndarray | None = field(default=None, metadata={"new": True})
 
     @classmethod
     def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":

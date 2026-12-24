@@ -175,17 +175,40 @@ def test_no_peat_in_any_part_is_no_bog(ground):
         np.testing.assert_allclose(b[k] if k == "moisture" else np.delete(b[k], -1, 3 if k != "water_depth" else 3), a[k], rtol=1e-5)
 
 
-def test_five_equal_parts_give_the_bog_of_one_whole_square(ground):
-    """The water, peat and nitrogen of the class are those a whole square had."""
+@pytest.mark.parametrize(("tan", "peat"), [(0.01, 1.5), (0.1, 0.3), (0.3, 0.12)])
+def test_the_class_has_the_water_a_whole_square_of_its_middle_part_would_have(ground, tan, peat):
     from dataclasses import replace
 
-    new = parted(np.full((1, 5, 5), 1.5))
-    old = replace(new, bog=new.bog[..., 0], way=None, tan=None, open=replace(new.open, to_channel=np.full(5, 300.0)))
-    a, b = (ground(1, grown=v).forcing(range(1)) for v in (old, new))
-    y, x = np.nonzero(b["site_fraction"][0][..., -1] > 0)
-    h = np.flatnonzero(a["n_avail"][0, y[0], x[0]] < 1e5)[0]
-    for k in ("water_depth", "wetness", "aet_pet_tm", "soil_depth", "base_status", "n_avail"):
-        np.testing.assert_allclose(b[k][0, y, x, -1], a[k][0, y, x, h], rtol=1e-6)
+    ways = np.array([30.0, 60, 300, 700, 1500])
+    new = replace(parted(np.full((1, 5, 5), peat)), way=np.tile(ways, (5, 1)), tan=np.full((5, 5), tan))
+    level = {}
+    for way in (30.0, 300.0):
+        old = replace(new, bog=new.bog[..., 0], way=None, tan=None, open=replace(new.open, to_channel=np.full(5, way), slope=np.full((5, 1), tan)))
+        a, b = ground(1, grown=old), ground(1, grown=new)
+        for y in range(30):
+            f, q = (g.forcing(range(y, y + 1)) for g in (a, b))
+            for g in (a, b):
+                g.accept(y, {"crown_cover": np.full((*g.grid.shape, len(g.classes)), 0.5)})
+        r, c = np.nonzero(q["site_fraction"][0][..., -1] > 0)
+        h = np.flatnonzero(f["n_avail"][0, r[0], c[0]] < 1e5)[0]
+        level[way] = f["water_depth"][0, r, c, h]
+        if way == 300:  # the third of five
+            for k in ("water_depth", "wetness", "aet_pet_tm", "soil_depth", "base_status", "n_avail"):
+                np.testing.assert_allclose(q[k][0, r, c, -1], f[k][0, r, c, h], rtol=1e-5)
+    assert tan < 0.1 or not np.allclose(level[30.0], level[300.0], rtol=1e-2)
+
+
+def test_the_still_fields_are_there_before_the_first_year(ground):
+    plain, g = ground(1).static(), ground(1, grown=parted(np.ones((1, 5, 5)))).static()
+    assert all(np.array_equal(plain[k], g[k]) for k in plain)
+
+
+def test_a_run_kept_before_bog_had_parts_knows_its_ground_again():
+    from dataclasses import replace
+
+    whole = replace(parted(np.ones((1, 5, 5))), bog=np.ones((1, 5)), way=None, tan=None)
+    assert exchange.mark(whole) == "a7d745d3149acb55"
+    assert exchange.mark(parted(np.ones((1, 5, 5)))) != "a7d745d3149acb55"
 
 
 def test_a_part_of_bog_does_not_come_and_go():
