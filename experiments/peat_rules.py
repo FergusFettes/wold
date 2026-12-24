@@ -52,8 +52,9 @@ def main(path: str, store: str, old: str, many: str, *rules: str) -> None:
     built = np.flatnonzero(m["part"][at[:, 0], at[:, 1]] == 1)
     s = np.sort(built[np.random.default_rng(1).permutation(len(built))[: int(many)]])
     mapped = m["percent"][at[s, 0], at[s, 1]] >= 50
-    wet = np.sort(s[z["floodplain"][s] > 0.01][:150])
-    print(f"{len(s)} build squares, peat mapped on {mapped.mean():.0%}; {len(wet)} with floodplain")
+    wet = s[z["floodplain"][s] > 0.01]
+    some, dry = m["percent"][at[wet, 0], at[wet, 1]] >= 10, rain[wet] < 800
+    print(f"{len(s)} build squares, peat mapped on {mapped.mean():.0%}; {len(wet)} with floodplain, {dry.sum()} of them under 800 mm; a tenth of the square mapped as peat on {some[dry].mean():.0%} of these and {some[~dry].mean():.0%} of the others")
     found = lambda a: f"finds {(a & mapped).sum() / mapped.sum():.0%}, right {(a & mapped).sum() / max(a.sum(), 1):.0%}"  # noqa: E731
     wettest = lambda a: spare[s] >= np.sort(spare[s])[-max(a.sum(), 1)]  # noqa: E731
     flat = lambda d: over(d, rain[s], v["slope"][s], z["p_to_channel"][s])  # noqa: E731
@@ -69,7 +70,7 @@ def main(path: str, store: str, old: str, many: str, *rules: str) -> None:
             begun = START - 100 * (1 + (depth >= BOG_M).argmax(0)[ever])
             print(f"\n{rule}: bogs on {bog.mean():.1%}; {found(bog)}; as many of the wettest: {found(wettest(bog))}; bogs over 0.5 m: {found(depth[-1] > 0.5)}")
             print(f"  begun, years ago, tenths: {np.percentile(begun, [90, 50, 10]).round().tolist()}; land with bog 9,000, 6,000 and 3,000 years ago: {[f'{(depth[(START - a) // 100 - 1] >= BOG_M).mean():.0%}' for a in (9000, 6000, 3000)]}")
-            print(f"  fens: {np.mean(low[-1] >= BOG_M):.0%} of floodplains, tenths of depth {np.percentile(low[-1], [10, 50, 90]).round(2).tolist()} m")
+            print(f"  fens: {np.mean(low[-1] >= BOG_M):.0%} of floodplains, tenths of depth {np.percentile(low[-1], [10, 50, 90]).round(2).tolist()} m; {', '.join(f"{n}: on {np.mean(low[-1][k] >= BOG_M):.0%}, {np.mean(low[-1][k & some] >= BOG_M):.0%} where a tenth is mapped" for n, k in (("under 800 mm", dry), ("wetter", ~dry)))}")
             print(f"  {flat(depth[-1])}")
             for name, kind in KINDS.items():
                 k = kind(v["elevation"][s], rain[s], v["slope"][s])

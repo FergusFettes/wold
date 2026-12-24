@@ -46,3 +46,8 @@ roots:  # written before it is built, after the fens were seen to fail
     start: "11,100 years ago in the middle, 500 earlier"
     Granlund: "3 bogs on flat ground under 1,000 mm, none over the ceiling"
   so: "an option, `roots`, off. It is the whole of Frolking's rule and the half without it cannot grow a fen; but hill peat is nearer the probes without it"
+where fens lie, from the water:  # landsim's second idea, in wold's own rules. Written before it is built
+  found: "the fen rule gives every floodplain 10 mm of ground water a month (one Norfolk fen, Gilvear 1997) and lets none leave. Without the gift, 14 % of floodplains under 800 mm of rain grow peat for 100; a tenth of the square is mapped as peat on 8 %. In wetter country it makes no odds, 99 % for 100, with 30 % mapped: the floor there has no way out"
+  rule: "a floodplain starts as any floodplain of wold does: its soil holds water over a floor, which leaves sideways to the river in a time set by its width, depth and soil. No fen is named and no water given. Where peat gathers by itself there is a fen, `fens(told=False)`"
+  missing: "ground water that does come up, on chalk and gravel; floods; the river's own level, which rises with the sea and with its silt; silt that buries peat. landsim has all but the first in some form"
+  expected: "under 800 mm on 2 to 10 % of floodplains, wetter on 40 to 80 %, more where peat is mapped than where it is not. Depth half of what it was, as water leaves. The great fens of the dry east will not be there: theirs is ground water and a rising sea"
