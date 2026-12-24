@@ -1369,3 +1369,35 @@ sources:
     - path: rhs/rhs_survey_details.zip
       url: https://environment.data.gov.uk/api/file/download?fileDataSetId=2a863fb9-2b20-4eca-8688-c5c9e6e4a485&fileName=River_Habitat_Survey_-_Survey_Details_and_Summary_Results_(2).zip
       sha256: a2107140fba5baba9d51c56623ea01f90ae4d7e6efcee43ec4913f37c0108d39
+  emodnet_geology:
+    title: EMODnet Geology, seabed substrate and sea-floor geology
+    version: read by web feature service, 2026-12
+    licence:
+      class: licensed-no-redistribution
+      name: CC BY 4.0 by default, its providers' own terms not yet read
+      url: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
+      attribution: EMODnet Geology, owned by the EU and licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license
+      verified: '2026-12-24: the terms page. Closed here until the terms of the providers behind the British waters are read'
+    notes: Drift of the drowned land, by way of landsim's store. Only stores made by history.drowned hold anything of it.
+  gebco2024:
+    title: GEBCO 2024 Grid, sea floor heights
+    version: GEBCO_2024, 15 arc-seconds
+    licence:
+      class: open-attrib
+      name: public domain, with acknowledgement
+      url: https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use
+      attribution: GEBCO Compilation Group (2024) GEBCO 2024 Grid (doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f)
+      verified: "2026-12-24: the terms page: 'The GEBCO Grid is placed in the public domain and may be used free of charge'"
+      terms:
+      - Not to be used in a way that suggests any official status, or for navigation.
+    notes: Laid by hand under gebco2024/. Heights of the drowned land and the coast through time.
+  landis_public:
+    title: LandIS Portal, public data (soil map, pits and borings of England and Wales)
+    version: portal of March 2026, read December 2026
+    licence:
+      class: open-attrib
+      name: LandIS EULA of 1 March 2026, Open Licence (clauses 3.1 and 3.2)
+      url: https://tinyurl.com/2r7tcrnm
+      attribution: Data originated from the Cranfield University, Land Information System LandIS® Portal [source data file name] as Public Data 2026, subject to the Open Licence
+      verified: "2026-12-24: clauses 3.1 to 3.4 read. Public Data may be copied, published, adapted and sold with the credit; Restricted Access Data may not be passed on"
+    notes: For scoring only. Nothing shipped holds it.

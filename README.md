@@ -40,6 +40,7 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 | Every rule and number, with its source | [paper/tables](paper/tables), written by `uv run wold provenance paper/tables` from `src/wold/provenance/records.yaml` |
 | Scores against measurements | [checks/SCORECARDS.md](checks/SCORECARDS.md); `uv run wold cards 2.5` runs one card. Many need data in `data/raw` that is not in git |
 | Each experiment: its forecast, marks and result | `experiments/*.yaml`, with the script of the same name |
+| What stands between the data and a release | [docs/release-blockers.md](docs/release-blockers.md). `wold release build` lays a store out as a data hub expects, `wold release check` says what is wrong with it |
 | Data sets, licences and checksums | `src/wold/sources/registry.yaml`, `data/raw.lock.yaml` |
 | Which places are building, test or sealed | `checks/data/*_split.csv` |
 

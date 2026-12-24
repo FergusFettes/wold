@@ -12,6 +12,11 @@ from .sources import Raw, load_registry
 
 
 def main(argv=None) -> None:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["release"]:
+        from .release import main as release
+
+        sys.exit(release(argv[1:]))
     ap = argparse.ArgumentParser(prog="wold")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("cut", help="write a tile store for a box")
@@ -42,6 +47,7 @@ def main(argv=None) -> None:
     c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
+    sub.add_parser("release", help="lay out, check and describe a dataset release: wold release -h", add_help=False)
     sub.add_parser("sources", help="list the source registry")
     p = sub.add_parser("provenance", help="write tables of every rule and number, with status and source")
     p.add_argument("out")

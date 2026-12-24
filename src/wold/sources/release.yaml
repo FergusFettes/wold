@@ -1,0 +1,65 @@
+# What stands between each source and a release, beyond its licence class. `order` 1 is the quickest to clear. `stops`: nothing with this source in it is built for release.
+# `wold release blockers docs/release-blockers.md` writes the page.
+sources:
+  landis_public:
+    order: 1
+    stops: true
+    words: '"In respect of Public Data, you are free to: (a) copy, publish, distribute and transmit the Public Data; (b) adapt the Public Data; (c) exploit the Public Data commercially and non-commercially" (3.1). Of restricted data: "must not publish, disseminate, transmit or otherwise make it available to any third party" (3.3 b).'
+    where: LandIS EULA, 1 March 2026
+    holds: No store or table to be released. It only scores.
+    clears: A line that every file used was open to a public user, not a privileged one; then the file's name goes into the credit.
+  hutton_soils250k:
+    order: 2
+    stops: true
+    words: '"You agree to let the Institute know of any data which have been created by you using the Data including (without limitation) any adaptation of the Data [...] by email to: soils@hutton.ac.uk" (4.2). "If you make the Data available to third parties, you will do so on licence terms equivalent to the provisions of this EULA" (1.4).'
+    where: James Hutton Institute Open Data Licence, UK-201704253.3
+    holds: Stores cut with the Scottish soil map, by name only. Not today's national store.
+    clears: The email of clause 4.2, drafted for Fergus to send. A release with it then goes in a share-alike folder of its own, under the same terms.
+  soilgrids2017_depth:
+    order: 3
+    stops: true
+    words: 'The metadata name "ODbL v1.0" but link to the page of the DbCL 1.0.'
+    where: ISRIC metadata record f36117ea-9be5-4afd-bb7d-7a3e77bf392a
+    holds: Stores cut with depth to rock outside Britain, by name only. Not today's national store.
+    clears: A message to ISRIC asking which of the two holds, or leaving the layer out.
+  emodnet_geology:
+    order: 4
+    stops: true
+    words: '"Unless indicated otherwise, data products created by EMODnet are owned by the EU and therefore licensed under" CC BY 4.0. "[C]onsult any use restrictions or licences of individual data originators, as noted in the metadata."'
+    where: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
+    holds: The drowned land of the national stores named "drowned", and all runs on it. Not today's land.
+    clears: Reading the metadata of the products used and naming the providers in British waters. The Geology page itself states no licence.
+  bgs_sdtm:
+    order: 5
+    stops: true
+    words: 'Not allowed without permission: to make the material available to a third party "by submitting it to a hosted AI service, in circumstances where that third party is permitted to retain it for, or use it in, training or developing its models", nor to use it "to train, fine-tune, pre-train or otherwise develop an artificial-intelligence or machine-learning model [...] that will be accessible to any third party".'
+    where: BGS Non-Commercial Use Licence v1.0, https://data.bgs.ac.uk/licences/bgs-non-commercial-licence/version/1/
+    holds: Stores cut with the thickness of loose ground, by name only. Not today's national store.
+    clears: Permission from BGS for a hub that serves machine learning, or leaving the layer out. A letter is drafted. If allowed, it goes in a non-commercial folder of its own.
+  trace21k_ii:
+    order: 6
+    stops: true
+    words: None. The makers' pages, the paper's data statement and OSF NUQ2K state no terms.
+    where: https://trace-21k.nelson.wisc.edu/portal.html
+    holds: Runs with the climate `trace_ii`. No store.
+    clears: An answer from its makers. A letter is drafted.
+  chelsa_trace21k:
+    order: 7
+    stops: false
+    words: The record's licence field says CC BY-SA 4.0; its description says CC BY 2.0. The stricter is followed.
+    where: EnviDat, doi:10.16904/envidat.211
+    holds: Runs with the climate `trace`. No store. The climate through time that wold uses by default is Beyer et al. 2020, CC BY 4.0, and is clear.
+    clears: Nothing is needed so long as it stays in a share-alike folder of its own.
+other:
+- what: The author line
+  order: 1
+  words: The card may name no person until Fergus approves a line.
+  clears: A name, or none, given as `--author` to `wold release build`.
+- what: Whether to publish, and under which name on the hub
+  order: 1
+  words: Publishing is Fergus's own act; no command here does it for anyone else.
+  clears: Fergus, by hand.
+- what: The repository's history, if the code is opened with the data
+  order: 8
+  words: Old commits hold 98 soil profiles under CC BY-NC, home folders and a work address.
+  clears: A cleaned or a fresh history, and Fergus's choice of code licence. The data can go without the code.
