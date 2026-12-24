@@ -6,9 +6,10 @@ import sys
 from dataclasses import replace
 
 import numpy as np
-from wet_ground import BOUNDS, ROOT, SAMPLE, SUMMER, WET_M, YEARS, to_channel
+from wet_ground import BOUNDS, ROOT, SAMPLE, SUMMER, WET_M, YEARS
 
 from wold.engine import DRY_GROUND, Engine, Record, Weather
+from wold.history.start import to_channel
 from wold.engine.site import read_cells
 from wold.store import fetch
 

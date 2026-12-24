@@ -7,28 +7,22 @@ uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS   bo
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 
 import numpy as np
-from bog_growth import DENSITY, FRESH, LITTER_K, OXIC, ROTS, made, warmth
-from bog_history import SEDGE_K, START, grow
-from bog_start import BOG_M, LITTER_M, SOIL_M, places
-from past_climate import KYR, Past, changes
-from past_ground import BRITAIN
-from scipy.ndimage import distance_transform_edt, map_coordinates
 
-from wold.engine import Engine, Places
+from wold.engine import Places
 from wold.engine.core import STEPS
-from wold.engine.params import CANOPY, COVER_TEXTURE
 from wold.grid import Grid
+from wold.history.climate import Past, lattice
+from wold.history.guard import BRITAIN
+from wold.history.peat import BOG_M, START, bogs, fens
+from wold.history.start import places
 from wold.sources import Raw
 from wold.sources.climate import sunny
 from wold.store import fetch
 
-COARSE, BLOCK = 20_000, 500  # m between points where the climate's change is worked out; squares a process takes at once
-EVERY, YEARS = 100, 20  # the ground moves once a century, by the water of twenty of its years
-FLOODPLAIN = 2
-REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, and lives on rain as a bog
+BLOCK, FLOODPLAIN = 500, 2  # squares a process takes at once
+ARMS = ["warmth", "sun"]
 KEYS = ("area", "soil_depth", "height", "wetness", "to_channel", "slope", "tight", "texture")
 
 
@@ -40,71 +34,28 @@ def prepare(store: str, lines: str, out: str) -> None:
     sun = sunny(raw, Grid("EPSG:27700", 1000.0, *BRITAIN), np.nan_to_num(f["elevation"].astype(float)))[at[:, 0], at[:, 1]]
     lost = ~np.isfinite(sun).all(-1)
     sun[lost] = k["pet"][lost]
-    gx, gy = (np.arange(0, m + COARSE, COARSE, float) for m in (BRITAIN[2], BRITAIN[3]))
-    x, y = (v.ravel() for v in np.meshgrid(gx, gy))
-    warm, rain, pet = (v.reshape(*v.shape[:2], len(gy), len(gx)) for v in changes(x, y, raw))
-    far = ~np.isfinite(np.stack([warm, rain, pet])).all((0, 1, 2))  # out at sea, beyond the model's land
-    near = distance_transform_edt(far, return_distances=False, return_indices=True)
-    warm, rain, pet = (v[..., near[0], near[1]] for v in (warm, rain, pet))
     np.savez_compressed(out, at=at, **{f"p_{n}": getattr(p, n) for n in KEYS}, **{f"k_{n}": v.astype("f4") for n, v in k.items()}, k_sun=sun.astype("f4"),
-                        warm=warm, rain=rain, evap=pet, floodplain=np.nan_to_num(share[at[:, 0], at[:, 1], FLOODPLAIN]))
+                        change=lattice(BRITAIN, raw), floodplain=np.nan_to_num(share[at[:, 0], at[:, 1], FLOODPLAIN]))
     print(f"{len(at):,} squares; {lost.sum()} without the grids of sun and wind take Thornthwaite's evaporation; floodplain on {(share[at[:, 0], at[:, 1], FLOODPLAIN] > 0.01).mean():.0%}")
 
 
 def take(z, s):
     """The ground and climate of squares `s`: Places, and `at(age)` giving climate by arm (warmth, sun), (2, places, 12)."""
     p = Places([str(i) for i in s], ["lower_slope"], bog=np.zeros(len(s), bool), **{n: z[f"p_{n}"][s] for n in KEYS})
-    past = Past.__new__(Past)
-    rows, cols = ((1229 - z["at"][s, 0]) * 1000 + 500) / COARSE, (z["at"][s, 1] * 1000 + 500) / COARSE
-    grid = lambda v: np.array([[map_coordinates(v[a, m], [rows, cols], order=1, mode="nearest") for m in range(12)] for a in range(len(KYR))])  # noqa: E731
-    past.warm, past.rain, past.pet = grid(z["warm"]), grid(z["rain"]), grid(z["evap"])
-    past.now = {"tas": z["k_tas"][s].astype(float), "pr": z["k_pr"][s].astype(float), "pet": np.stack([z["k_pet"][s], z["k_sun"][s]]).astype(float)}
-
-    def at(age):
-        return {n: np.broadcast_to(v, (2, len(s), 12)) for n, v in past.at(age).items()}
-
-    return p, at
-
-
-def fens(p, climate, every=EVERY, years=YEARS, seed=0, spread=0.3, **engine):
-    """Peat, m, on floodplain that is fen from the start: (times, arms, places). As `bog_history.grow`, with sedge litter and the fen rule's
-    floor and feed; over REACH_M of peat it is a bog, and sheds water down the slope of its own dome."""
-    n, shape = 2, (len(p.names), 1)
-    q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"), to_channel=p.to_channel, fen=np.ones(shape[0], bool), bog=np.zeros(shape, bool), slope=np.zeros(shape))
-    e = Engine(q, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", sea_floor=False, **engine)
-    e._open = np.full_like(e._open, CANOPY["grass"][1])
-    peat, rng, out = np.zeros((n, shape[0])), np.random.default_rng(seed), []
-    for age in range(START, 0, -every):
-        k = climate(age)
-        tas, z = k["tas"].mean(-1), []
-        for _ in range(years):
-            wet = np.exp(rng.normal(0, spread, 12) - spread**2 / 2)
-            z.append(e.year({v: k[v] * (wet if v == "pr" else 1) for v in k})["water_depth"][:, :, 0].mean(-1))
-        z = np.stack(z)
-        rots = np.where(z > np.maximum(peat, LITTER_M), OXIC, ROTS["clymo"]).mean(0) * warmth(tas)
-        litter = made(tas) * DENSITY
-        gain = (litter * np.exp(-np.where(peat >= REACH_M, LITTER_K, SEDGE_K) * FRESH * z / np.maximum(litter, 1e-9))).mean(0) / DENSITY
-        peat = np.maximum(peat * np.exp(-rots * every) + gain * -np.expm1(-rots * every) / rots, 0)
-        bog = peat >= BOG_M
-        e.places = replace(e.places, slope=(np.maximum(peat - REACH_M, 0) / (2 * p.to_channel))[..., None])
-        e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], texture=np.where(bog[..., None], COVER_TEXTURE["peat"], "silt_loam"), bog=(peat >= REACH_M)[..., None])
-        if (age - every) % 100 == 0:
-            out.append(peat)
-    return np.stack(out)
-
-
-RUNS = {"warmth": (0.0, None), "sun": (0.0, None)}
+    now = {"tas": z["k_tas"][s].astype(float), "pr": z["k_pr"][s].astype(float), "pet": np.stack([z["k_pet"][s], z["k_sun"][s]]).astype(float)}
+    change = z["change"] if "change" in z else np.stack([z["warm"], z["rain"], z["evap"]])
+    return p, Past(now, z["at"][s, 1] * 1000 + 500, (1229 - z["at"][s, 0]) * 1000 + 500, change).at
 
 
 def one(args):
     path, s, steps = args
     z = np.load(path)
     p, at = take(z, s)
-    bog, lost = grow(p, at, RUNS, every=EVERY, water_years=YEARS, **month(steps))
+    bog, lost = bogs(p, at, len(ARMS), **month(steps))
     f, plain = np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
     if len(plain):
         q, at = take(z, s[plain])
-        f[:, :, plain] = fens(q, at, **month(steps))
+        f[:, :, plain] = fens(q, at, len(ARMS), **month(steps))
     return s, bog.astype("f4"), f, lost
 
 
@@ -119,7 +70,7 @@ def run(path: str, out: str, processes: str, steps: str) -> None:
             if i % 40 == 0:
                 print(f"{i * BLOCK:,} of {n:,} squares, {time.time() - t:.0f} s", flush=True)
     z = np.load(path)
-    np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=list(RUNS), age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
+    np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=ARMS, age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
     print(f"done in {time.time() - t:.0f} s")
 
 
@@ -132,7 +83,7 @@ def timed(args):
     path, every, years, seed, steps = args
     z, t = np.load(path), time.time()
     p, at = take(z, np.sort(np.random.default_rng(3).permutation(len(z["at"]))[:400]))
-    return grow(p, at, RUNS, every=every, water_years=years, seed=seed, **month(steps))[0], time.time() - t
+    return bogs(p, at, len(ARMS), every, years, seed, **month(steps))[0], time.time() - t
 
 
 CLOCKS = {  # years between moves of the ground, years of water at each, weather, steps a month; the first is the truth

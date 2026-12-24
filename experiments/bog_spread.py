@@ -11,8 +11,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from bog_curve import AGES, curve, gap
 from bog_start import BOG_M
-from past_climate import Past
-from past_ground import before
+from wold.history.climate import Past
+from wold.history.guard import before
 from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
 from pyproj import Transformer

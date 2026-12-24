@@ -75,7 +75,7 @@ def main(path: str) -> None:
 
 def tight_share(d, share, store: str, landis: str) -> np.ndarray:
     """The share of each basin with a tight subsoil, by the build pits (perched.py)."""
-    from past_ground import BRITAIN
+    from wold.history.guard import BRITAIN
     from perched import by_pit, ground, kept, kind, shares
 
     from wold.sources.ground import BEDROCK, SUPERFICIAL

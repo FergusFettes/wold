@@ -8,7 +8,7 @@ import sys
 import numpy as np
 from bog_history import TREES, begun, grow
 from bog_start import places
-from past_climate import Past
+from wold.history.climate import Past
 from wet_ground import ROOT
 
 from wold.store import fetch

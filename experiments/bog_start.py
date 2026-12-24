@@ -6,29 +6,16 @@ import sys
 
 import numpy as np
 from bog_growth import BRITAIN, DENSITY, LAST, OXIC, ROTS, WATER_YEARS, passed, warmth
-from past_ground import before
+from wold.history.peat import BOG_M, LITTER_M, SOIL_M
+from wold.history.start import places
 from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
-from wet_ground import ROOT, to_channel
+from wet_ground import ROOT
 
-from wold.engine import Engine, Places
-from wold.engine.params import COVER_TEXTURE, ROCK_TEXTURE
-from wold.sources.ground import BEDROCK, SUPERFICIAL, transmissivity
+from wold.engine import Engine
+from wold.engine.params import COVER_TEXTURE
 from wold.store import fetch
 
-SOIL_M, LITTER_M, BOG_M = 0.5, 0.3, 0.1  # Swinnen et al. 2019: soil at the start, the depth litter gathers in, and the peat that makes a bog
-
-
-def places(store, r, c, lines):
-    f = before(store)
-    k = {v: f[v][r, c].astype(float) for v in ("tas", "pr", "pet")}
-    bed, sup = (np.nan_to_num(f[v][r, c]).astype(int) for v in ("bedrock_class", "superficial_class"))
-    tex = np.array([COVER_TEXTURE.get(SUPERFICIAL[s]) or ROCK_TEXTURE[BEDROCK[b]] for s, b in zip(sup, bed, strict=True)])[:, None]
-    far, tan, one = to_channel(lines, np.c_[r, c]), np.tan(np.radians(f["slope"][r, c].astype(float))), np.ones((len(r), 1))
-    spare = (k["pr"].sum(-1) - k["pet"].sum(-1)) / 365.25 / 1000
-    tight = transmissivity({"bedrock_class": bed, "superficial_class": sup}) * tan / (2 * far) < spare
-    return Places([f"{a}_{b}" for a, b in zip(r, c, strict=True)], ["lower_slope"], one, one * SOIL_M, one * 5.0, one * 0, tex,
-                  bog=np.zeros(len(r), bool), to_channel=far, slope=tan[:, None], tight=tight[:, None]), k
 
 
 def grow(p, k, rot=ROTS["clymo"], every=10, last=LAST, seed=0, spread=0.3, keep=100):

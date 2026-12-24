@@ -1,20 +1,20 @@
-"""Each month's climate at points through the last 12,000 years (bog_history.yaml). Heights and rivers are not in it.
+"""Each month's climate at points through the last 12,000 years (experiments/bog_history.yaml). Heights and rivers are not in it.
 
 HadCM3 snapshots every thousand years (Beyer et al. 2020) as changes from the model's own year 0, on wold's averages, by way of the step from
-1901-1930 to 1981-2010 in HadUK-Grid."""
+1901-1930 to 1981-2010 in HadUK-Grid. The licence of the snapshots is unverified: nothing built on them may be passed on until it is."""
 
 from pathlib import Path
 
 import h5py
 import numpy as np
 from pyproj import Transformer
+from scipy.ndimage import distance_transform_edt, map_coordinates
 
-from wold.engine.params import DAYS
-from wold.sources import Raw
+from ..sources import Raw
 
 KYR = np.arange(13)
-SMOOTH_M, REACH_M = 60_000, 200_000  # prior: a little over one cell of the model
-STEP = Path(__file__).parents[1] / "out/modern-step.npz"
+SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
+STEP = Path("out/modern-step.npz")  # under the folder the run starts in
 DATA = "beyer2020/LateQuaternary_Environment.nc"
 MONTH_DAY = np.array([15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349])
 
@@ -87,11 +87,28 @@ def changes(x, y, raw: Raw | None = None):
     return warm, rain, pet / grass_evaporation(now, at["relative_humidity"][0], at["cloudiness"][0], at["wind_speed"][0], lat)
 
 
-class Past:
-    """wold's averages, (places, 12) by name, moved to any age in years before 1950."""
+def lattice(bounds, raw: Raw | None = None):
+    """`changes` on points COARSE_M apart over `bounds`, (3, 13, 12, points north, points east), from the south-west corner. Points at sea beyond the model's
+    land take the nearest that has any."""
+    gx, gy = (np.arange(a, b + COARSE_M, COARSE_M, float) for a, b in ((bounds[0], bounds[2]), (bounds[1], bounds[3])))
+    x, y = (v.ravel() for v in np.meshgrid(gx, gy))
+    with np.errstate(invalid="ignore"):
+        v = np.stack([a.reshape(*a.shape[:2], len(gy), len(gx)) for a in changes(x, y, raw)])
+    near = distance_transform_edt(~np.isfinite(v).all((0, 1, 2)), return_distances=False, return_indices=True)
+    return v[..., near[0], near[1]]
 
-    def __init__(self, now: dict, x, y):
-        self.now, (self.warm, self.rain, self.pet) = now, changes(x, y)
+
+class Past:
+    """wold's averages, (..., places, 12) by name, moved to any age in years before 1950. The changes are worked out at each point, or read off
+    a `lattice` whose south-west corner is `corner`."""
+
+    def __init__(self, now: dict, x, y, coarse=None, corner=(0.0, 0.0)):
+        self.now = now
+        if coarse is None:
+            self.warm, self.rain, self.pet = changes(x, y)
+        else:
+            at = [(np.asarray(y) - corner[1]) / COARSE_M, (np.asarray(x) - corner[0]) / COARSE_M]
+            self.warm, self.rain, self.pet = (np.array([[map_coordinates(m, at, order=1, mode="nearest") for m in a] for a in v]) for v in coarse)
 
     def at(self, age: float) -> dict:
         j = min(int(age // 1000), len(KYR) - 2)
@@ -99,9 +116,3 @@ class Past:
         warm, rain, pet = ((v[j] * (1 - a) + v[j + 1] * a).T for v in (self.warm, self.rain, self.pet))
         return {"tas": self.now["tas"] + warm, "pr": self.now["pr"] * rain, "pet": self.now["pet"] * pet}
 
-
-if __name__ == "__main__":
-    warm, rain, pet = changes(np.array([250_000.0, 300_000, 400_000, 540_000]), np.array([850_000.0, 650_000, 390_000, 280_000]))
-    print("north Scotland, south Scotland, Peak, Fens; by thousand years ago")
-    for t in KYR:
-        print(t, "warmth", (warm[t] * DAYS[:, None]).sum(0).round(1) / 365 if np.ndim(DAYS) else warm[t].mean(0).round(1), "July", warm[t][6].round(1), "rain", rain[t].mean(0).round(2), "evaporation, summer", pet[t][3:9].mean(0).round(2))

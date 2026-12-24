@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from wold.sources.ground import SUPERFICIAL
-from wold.store import fetch
+from ..sources.ground import SUPERFICIAL
+from ..store import fetch
 
 BRITAIN = [0, 0, 660_000, 1_230_000]
 MAY = {"tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds", "bedrock_class", "superficial_class", "slope", "aspect", "land_fraction", "hill_lift[class]"}

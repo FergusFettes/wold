@@ -631,6 +631,69 @@ rules:
     read: none
     how: how deep a tree roots, for a plant model that asks
 
+  what a run through history may read:
+    code: [history.guard.Before.__init__, history.guard.Before.__missing__, history.guard.Before.get, history.guard.before]
+    equation: 'climate, rock, drift less what was laid since the ice, slope, aspect and land; any other layer is an error'
+    status: prior
+    cite: own
+    read: none
+    how: keeps today's peat, soil, silt and floodplain from the runs that should arrive at them
+  climate of each thousand years:
+    code: [history.climate.changes, history.climate.lattice, history.climate._weights, history.climate.Past.__init__, history.climate.Past.at]
+    equation: "today's averages + (T - T0), * P / P0, * E / E0, from model snapshots 1,000 years apart, straight lines between, smoothed over 60 km"
+    status: published
+    cite: 'Beyer, Krapp and Manica 2020, HadCM3; the change laid on local averages is the usual delta method'
+    read: source
+    numbers: {4326: 'code of a coordinate system', 27700: 'code of a coordinate system', 48: 'edge of the box read, degrees', 62: 'edge of the box read, degrees', 1.0e+20: 'marks a missing value', 1.0e+10: 'marks a missing value', -1000: 'years'}
+    how: warmth, rain and evaporation of any age. The licence of the snapshots is unverified
+  from the early 1900s to now:
+    code: [history.climate.modern_step]
+    equation: 'mean of 1901 to 1930 against 1981 to 2010, by month'
+    status: measured
+    cite: 'HadUK-Grid 5 km, Hollis et al. 2019'
+    read: source
+    numbers: {1901: year, 1981: year, 30: years, 1.0e+20: 'marks a missing value', 1.0e+10: 'marks a missing value'}
+    how: "the model's year 0 is not today's averages"
+  evaporation of another climate:
+    code: [history.climate.grass_evaporation]
+    equation: 'FAO-56 Penman-Monteith at sea level, sunshine as 1 - cloud'
+    status: published
+    cite: 'Allen et al. 1998'
+    read: source
+    numbers: {365: 'days a year', 0.409: 'FAO-56 eq. 24', 1.39: 'FAO-56 eq. 24', 0.033: 'FAO-56 eq. 23', 24: 'FAO-56 eq. 21', 60: 'FAO-56 eq. 21', 0.082: 'FAO-56 eq. 21', 0.6108: 'FAO-56 eq. 11', 17.27: 'FAO-56 eq. 11', 237.3: 'FAO-56 eq. 11', 0.77: 'FAO-56 eq. 38', 0.25: 'FAO-56 eq. 35', 4.903e-9: 'FAO-56 eq. 39', 273.16: 'FAO-56 eq. 39', 0.34: 'FAO-56 eqs. 39 and 6', 0.14: 'FAO-56 eq. 39', 0.9: 'share of clear sky from sunshine', 0.1: 'share of clear sky from sunshine', 4098: 'FAO-56 eq. 13', 0.0673: 'FAO-56 eq. 8 at sea level', 0.408: 'FAO-56 eq. 6', 900: 'FAO-56 eq. 6', 273: 'FAO-56 eq. 6', 0.05: 'mm a day, a floor'}
+    how: read only as a ratio of two climates
+  ground at the start:
+    code: [history.start.places]
+    equation: 'one flat piece a square on 0.5 m of soil, texture by drift or rock; tight where T tan(slope) / 2L is less than rain less evaporation'
+    status: adapted
+    cite: "Swinnen et al. 2019 for the soil; tight ground from Darcy's law, own"
+    read: source
+    numbers: {365.25: 'days a year'}
+    how: what bogs start on
+  distance to a channel:
+    code: [history.start.to_channel]
+    equation: 'mean over 25 points of a square of the distance to the nearest mapped channel'
+    status: adapted
+    cite: own
+    read: none
+    numbers: {200: 'm between points', 25: ''}
+    how: "how far a bog's water runs. The rivers are today's"
+  growth of peat:
+    code: [history.peat.made, history.peat.warmth, history.peat.thicken]
+    equation: 'made = 0.06006 T^1.134; reaches the water: P exp(-k d z / P); rots by OXIC above the water and ROT in it, both with warmth'
+    status: published
+    cite: 'Swinnen et al. 2019 for growth, rot in air and warmth; Frolking et al. 2010 for litter; Clymo 1984, secondhand, for rot in water'
+    read: source
+    numbers: {0.06006: 'Swinnen et al. 2019', 1.134: 'Swinnen et al. 2019', -4: 'Swinnen et al. 2019', 2.2: 'Swinnen et al. 2019', -0.5: 'Swinnen et al. 2019', 3.7: 'Swinnen et al. 2019'}
+    how: 'thickens peat between moves of the ground. Keeps too much litter where water stands within 5 cm of the surface (experiments/peat_nation.yaml)'
+  bogs and fens through time:
+    code: [history.peat.bogs, history.peat.fens, history.peat.ground, history.peat.weather, history.peat._kept]
+    equation: 'every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time'
+    status: adapted
+    cite: own
+    read: none
+    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says'
+
 plumbing:   # code that moves, reads or checks data and holds no rule
   - rivers._to
   - rivers._reach
@@ -739,6 +802,27 @@ implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
   engine.params.SQUARE_M: {status: prior, cite: '', what: 'm, side of the square of land that shares one stream'}
+  history.climate.KYR: {status: published, cite: 'Beyer et al. 2020', what: 'thousands of years before 1950 of the snapshots'}
+  history.climate.SMOOTH_M: {status: prior, cite: '', what: "m, how far the model's change is smoothed"}
+  history.climate.REACH_M: {status: prior, cite: '', what: 'm, how far a point looks for the model'}
+  history.climate.COARSE_M: {status: prior, cite: '', what: 'm between the points where the change is worked out'}
+  history.climate.MONTH_DAY: {status: published, cite: 'middle day of each month', what: 'day of the year'}
+  history.guard.MAY: {status: prior, cite: own, what: 'layers a run through history may read'}
+  history.guard.LAID: {status: prior, cite: own, what: 'drift laid since the ice, taken off the map'}
+  history.peat.START: {status: published, cite: 'start of the Holocene', what: 'years before 1950'}
+  history.peat.DENSITY: {status: published, cite: '35 samples of the Dee, Swinnen et al. 2019', what: 'kg/m3 of peat'}
+  history.peat.FRESH: {status: published, cite: 'Frolking et al. 2010', what: 'kg/m3 of fresh litter, the least of theirs'}
+  history.peat.OXIC: {status: published, cite: 'Swinnen et al. 2019', what: 'rot a year in air at 10 degC'}
+  history.peat.ROT: {status: published, cite: 'Clymo 1984, secondhand', what: 'rot a year in water at 10 degC'}
+  history.peat.LITTER_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of bog plants' litter, a year"}
+  history.peat.SEDGE_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of sedges' litter, a year"}
+  history.peat.SOIL_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of soil at the start'}
+  history.peat.LITTER_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm, the depth litter gathers in'}
+  history.peat.BOG_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
+  history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
+  history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
+  history.peat.EVERY: {status: measured, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
+  history.peat.YEARS: {status: measured, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
   rivers.RES: {status: prior, cite: 'OS Terrain 50', what: 'm, pixel of the river routing'}
   rivers.YEAR_S: {status: published, cite: standard, what: 'seconds in a year'}
   rivers.WAITS: {status: measured, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}

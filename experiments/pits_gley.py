@@ -8,9 +8,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-from past_ground import BRITAIN
+from wold.history.guard import BRITAIN
+from wold.history.start import to_channel
 from scipy.stats import rankdata
-from wet_ground import to_channel
 
 from wold.engine import Engine, Record, Weather
 from wold.engine.site import read_cells

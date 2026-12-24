@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from bog_start import BOG_M
+
+from wold.history.peat import BOG_M
 
 FAULTS = ("Bogs begin thousands of years too early, and flat wet ground grows 5 to 20 m of peat. Fens are grown only on today's floodplains, which are given. "
           "Their summer water is too deep under dry skies. The coast, silt, lakes, cutting and draining are not in it, nor is Ireland.")

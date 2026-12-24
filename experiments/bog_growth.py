@@ -7,25 +7,15 @@ import sys
 import numpy as np
 from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
-from wet_ground import to_channel
 
 from wold.engine import Engine, Places
+from wold.history.peat import DENSITY, FRESH, LITTER_K, OXIC, made, warmth
+from wold.history.start import to_channel
 from wold.store import fetch
 
-DENSITY, TIGHT_M, WATER_YEARS, LAST = 128.0, 0.3, 3, 11_700  # kg/m3, m, years of water before the ground moves, years
-OXIC, ROTS = 0.0215, {"dee": 0.0024, "clymo": 1e-4}  # a year at 10 degC, above and below the water
-LITTER_K, FRESH = 0.22, 50.0  # a year; kg/m3
+TIGHT_M, WATER_YEARS, LAST = 0.3, 3, 11_700  # m, years of water before the ground moves, years
+ROTS = {"dee": 0.0024, "clymo": 1e-4}  # a year at 10 degC, below the water
 BRITAIN = [0, 0, 660_000, 1_230_000]
-
-
-def made(tas):
-    """Peat plants add, m a year, from the year's mean warmth."""
-    return 0.06006 * np.maximum(tas, 0) ** 1.134 / DENSITY
-
-
-def warmth(tas):
-    """Rot over that at 10 degC."""
-    return np.where(tas < -4, 0, np.where(tas > 5, 2.2 ** ((tas - 10) / 10), 2.2**-0.5 * 3.7 ** ((tas - 5) / 10)))
 
 
 def grown(depth, water, tas, rot, years):

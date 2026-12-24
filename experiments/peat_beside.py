@@ -11,6 +11,7 @@ import numpy as np
 import zarr
 from bog_growth import BRITAIN
 from PIL import Image
+from scipy.ndimage import binary_dilation
 from wet_ground import ROOT
 
 from wold.store import fetch
@@ -27,6 +28,13 @@ def picture(depth, land):
     b = io.BytesIO()
     Image.fromarray(v).save(b, "PNG", optimize=True)
     return base64.b64encode(b.getvalue()).decode()
+
+
+def ruler(named, percent, least, reach):
+    """Share of the mapped squares found, and of the named ones right: a square is mapped with `least` percent of peat, and one within `reach` squares will do."""
+    mapped = percent >= least
+    wide = lambda a: binary_dilation(a, iterations=reach) if reach else a  # noqa: E731
+    return float((wide(named) & mapped).sum() / mapped.sum()), float((named & wide(mapped)).sum() / max(named.sum(), 1))
 
 
 def main(run: str, old: str, store: str, out: str) -> None:
@@ -56,7 +64,7 @@ def main(run: str, old: str, store: str, out: str) -> None:
     old_now, kind = g["peat_depth"][i][rows, cols][at[:, 0], at[:, 1]] / 100, g["wetland_type"][i][rows, cols][at[:, 0], at[:, 1]]
     ok, rain, high, slope = kind != SEA, f["pr"][at[:, 0], at[:, 1]].sum(-1), f["elevation"][at[:, 0], at[:, 1]], f["slope"][at[:, 0], at[:, 1]]
     m = np.load(ROOT / "checks/data/peat_map.npz")
-    where = {}
+    where, scores = {}, {}
     for a, arm in enumerate(z["arms"]):
         bog, fen = z["bog"][-1, a] / 100, z["fen"][-1, a] / 100
         new = np.where(bog >= DEEP, bog, 0)
@@ -68,15 +76,21 @@ def main(run: str, old: str, store: str, out: str) -> None:
             where.setdefault(name, {})[str(arm)] = row
             print(f"  {name:30s} {row[0]:7,d} squares: wold {row[1]:.0%}, {row[2]:.2f} m; landsim {row[3]:.0%}, {row[4]:.2f} m; slope {row[5]:.1f}; fen peat on {row[6]:.0%} of squares with floodplain")
         built = (m["part"][at[:, 0], at[:, 1]] == 1) & ok
-        seen = m["percent"][at[:, 0], at[:, 1]] >= 50
-        for name, v in (("wold", new), ("landsim", old_now)):
-            print(f"  peat maps, build squares: {name} finds {((v >= DEEP) & seen & built).sum() / (seen & built).sum():.0%}, right {((v >= DEEP) & seen & built).sum() / ((v >= DEEP) & built).sum():.0%}")
+        spare = rain - f["pet"][at[:, 0], at[:, 1]].sum(-1)
+        most = lambda n: built & (spare >= np.sort(spare[built])[-n])  # noqa: E731
+        ways = {"wold's bogs": new >= DEEP, "landsim's peat": old_now >= DEEP}
+        ways |= {f"the wettest squares, as many as {k}": most(int((v & built).sum())) for k, v in ways.items()}
+        scores.setdefault(str(arm), {})
+        for name, v in ways.items():
+            out_ = [*ruler(lay(v & built) > 0, lay(m["percent"][at[:, 0], at[:, 1]] * built), 50, 0), *ruler(lay(v & built) > 0, lay(m["percent"][at[:, 0], at[:, 1]] * built), 25, 1)]
+            scores[str(arm)][name] = out_
+            print(f"  peat maps, build squares: {name}: finds {out_[0]:.0%}, right {out_[1]:.0%}; on landsim's ruler {out_[2]:.0%} and {out_[3]:.0%}")
     begun = lambda v: np.where((v >= DEEP).any(0), np.array(ages)[(v >= DEEP).argmax(0)], -1)  # noqa: E731
     first = {str(arm): begun(z["bog"][:, a] / 100) for a, arm in enumerate(z["arms"])}
     old_all = np.stack([g["peat_depth"][years.index(y)][rows, cols][at[:, 0], at[:, 1]] / 100 for y in ages])
     first["landsim"] = begun(old_all)
     print("\nhow long ago peat first reached 0.1 m, tenths of the squares that ever do:", {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()})
-    json.dump({"ages": AGES, "frames": frames, "table": table, "where": where, "shape": SHAPE, "step": STEP}, open(out, "w"))
+    json.dump({"ages": AGES, "frames": frames, "table": table, "where": where, "scores": scores, "begun": {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()}, "shape": SHAPE, "step": STEP}, open(out, "w"))
 
 
 if __name__ == "__main__":

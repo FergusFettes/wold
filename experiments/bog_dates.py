@@ -9,7 +9,7 @@ from dataclasses import replace
 import numpy as np
 from bog_history import BOG_M, SOIL, TREES, begun, grow, soils
 from bog_start import places
-from past_climate import Past
+from wold.history.climate import Past
 from scipy.stats import spearmanr
 from wet_ground import ROOT
 

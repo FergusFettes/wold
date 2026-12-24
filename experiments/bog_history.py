@@ -10,10 +10,9 @@ from dataclasses import replace
 
 import numpy as np
 from acidity import CARBONATE
-from bog_growth import BRITAIN, DENSITY, FRESH, LITTER_K, OXIC, ROTS, WATER_YEARS, made, warmth
-from bog_start import BOG_M, LITTER_M, SOIL_M, places
-from past_climate import Past
-from past_ground import before
+from bog_growth import BRITAIN, ROTS, WATER_YEARS
+from wold.history.climate import Past
+from wold.history.guard import before
 from peat_depth_build import ground
 from peat_probes import OUT, middle, weights
 from scipy.stats import spearmanr
@@ -22,14 +21,16 @@ from wet_ground import ROOT
 from wold.engine import Engine
 from wold.engine.chemistry import Chemistry
 from wold.engine.params import CANOPY, CHEM, COVER_TEXTURE
+from wold.history.peat import BOG_M, LITTER_M, SOIL_M, START, thicken
+from wold.history.start import places
 from wold.sources.ground import BEDROCK, SUPERFICIAL
 from wold.store import fetch
 
-START, EVERY = 11_700, 10
+EVERY = 10
 # What each run is: crowns until a square is bog, and what the rock gives a soil that ages (None: moss from the first year)
 TREES = {"open ground": (0.0, None), "closed wood": (1.0, None)}
 SOIL = {"moss from the first year": (0.0, None), "soil that ages, wold's rock": (0.0, "wold"), "soil that ages, Scottish rates": (0.0, "scottish")}
-SOUR_PH, SEDGE_K, SCOTTISH = 5.0, 0.57, 0.018  # Gorham 1966; Frolking et al. 2010, a year; Bain and Langan 1995, eq/m2 a year
+SOUR_PH, SCOTTISH = 5.0, 0.018  # Gorham 1966; Bain and Langan 1995, eq/m2 a year
 
 
 def soils(store, at, p, tas):
@@ -66,15 +67,12 @@ def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spre
             if aged:
                 left.append(np.stack([y["months"][q].sum(-1) for q in ("passed", "recharge")], -1) / 1000)
         z = np.stack(z)
-        rots = np.where(z > np.maximum(peat, LITTER_M), OXIC, rot).mean(0) * warmth(tas)
         for i, c in aged.items():
             raw = peat[i] < LITTER_M  # deeper peat has cut the roots off from the soil
             for _ in range(every):
                 c.year(k["pr"].sum(-1)[None] / 1000, np.mean(left, 0)[i][None])
             sedge[i] = raw & ~(c.ph[0, :, 0, 0] < SOUR_PH)
-        litter = made(tas) * DENSITY
-        gain = (litter * np.exp(-np.where(sedge, SEDGE_K, LITTER_K) * FRESH * z / np.maximum(litter, 1e-9))).mean(0) / DENSITY
-        peat = np.maximum(peat * np.exp(-rots * every) + gain * -np.expm1(-rots * every) / rots, 0)
+        peat = thicken(peat, z, tas, every, sedge, rot)
         bog = peat >= BOG_M
         e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], bog=bog[..., None],
                   texture=np.where(bog[..., None], COVER_TEXTURE["peat"], p.texture))

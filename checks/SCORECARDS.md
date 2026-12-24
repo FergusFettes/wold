@@ -58,7 +58,7 @@ Costs are for all Britain at 1 km, 239,521 squares, one thread of a laptop under
 | How often the ground is moved, for peat | 10 years, 100 years | a quarter of the time at 100 | With 20 years of water a century: 99.4 % of squares alike, nine depths in ten within 6 % | Yes | same |
 | Years of water worked a century, for peat | 5, 10, 20, 30, 100 | in proportion | Bogs 4 to 5 points too many at 5, 1 to 2 at 10, under 0.5 at 20 | Yes, to 20 | same |
 | Size of a cell, for water | 100 m, 250 m, 1 km | 100, 16 and 1 times the cells | Evaporation and flow within 5 mm a year; floodplain water within 0.08 m | Yes, for the year's water. Not tried for peat, bogs or trees | `experiments/cell_size.yaml` |
-| Climate through time | 1 snapshot in 1,000 years, joined by straight lines | 2 s, then 0.04 s an age | No finer one to hold it against | untested | `experiments/past_climate.py` |
+| Climate through time | 1 snapshot in 1,000 years, joined by straight lines | 2 s, then 0.04 s an age | No finer one to hold it against | untested | `src/wold/history/climate.py` |
 | Size of a pixel, for choke points | 50, 100, 250 m | | see check 6.11 | see check 6.11 | `checks/c6_11_pixel_size.py` |
 
 

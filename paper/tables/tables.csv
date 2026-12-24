@@ -1,5 +1,26 @@
 table,what,status,source,value
 engine.params.SQUARE_M,"m, side of the square of land that shares one stream",prior,,1000
+history.climate.KYR,thousands of years before 1950 of the snapshots,published,Beyer et al. 2020,in the code
+history.climate.SMOOTH_M,"m, how far the model's change is smoothed",prior,,60000
+history.climate.REACH_M,"m, how far a point looks for the model",prior,,200000
+history.climate.COARSE_M,m between the points where the change is worked out,prior,,20000
+history.climate.MONTH_DAY,day of the year,published,middle day of each month,in the code
+history.guard.MAY,layers a run through history may read,prior,own,in the code
+history.guard.LAID,"drift laid since the ice, taken off the map",prior,own,in the code
+history.peat.START,years before 1950,published,start of the Holocene,11700
+history.peat.DENSITY,kg/m3 of peat,published,"35 samples of the Dee, Swinnen et al. 2019",128.0
+history.peat.FRESH,"kg/m3 of fresh litter, the least of theirs",published,Frolking et al. 2010,50.0
+history.peat.OXIC,rot a year in air at 10 degC,published,Swinnen et al. 2019,0.0215
+history.peat.ROT,rot a year in water at 10 degC,published,"Clymo 1984, secondhand",0.0001
+history.peat.LITTER_K,"first rot of bog plants' litter, a year",published,"Frolking et al. 2010, table 1",0.22
+history.peat.SEDGE_K,"first rot of sedges' litter, a year",published,"Frolking et al. 2010, table 1",0.57
+history.peat.SOIL_M,m of soil at the start,published,Swinnen et al. 2019,0.5
+history.peat.LITTER_M,"m, the depth litter gathers in",published,Swinnen et al. 2019,0.3
+history.peat.BOG_M,m of peat that makes a bog,published,Swinnen et al. 2019,0.1
+history.peat.REACH_M,m of peat over which a fen lives on rain,prior,,1.0
+history.peat.SPREAD,"swing of a month's rain, of its log",prior,,0.3
+history.peat.EVERY,years between moves of the ground (experiments/peat_nation.yaml),measured,,100
+history.peat.YEARS,years of water worked for each move (experiments/peat_nation.yaml),measured,,20
 rivers.RES,"m, pixel of the river routing",prior,OS Terrain 50,50.0
 rivers.YEAR_S,seconds in a year,published,standard,31556952.0
 rivers.WAITS,"share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)",measured,,in the code

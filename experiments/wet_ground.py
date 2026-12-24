@@ -7,10 +7,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from wold.engine import DRY_GROUND, Engine, Record, Weather
 from wold.engine.site import read_cells
+from wold.history.start import to_channel
 
 ROOT = Path(__file__).parents[1]
 BOUNDS = [0, 0, 660_000, 1_230_000]
@@ -28,16 +28,6 @@ def summer_depth(places, fields, table: str = "simple") -> np.ndarray:
     for _ in range(YEARS):
         deep = e.year(w.year(0))["water_depth"][0]
     return deep[..., SUMMER].mean(-1)
-
-
-def to_channel(lines: str, at: np.ndarray) -> np.ndarray:
-    """Mean distance (m) from 25 points of each square to the nearest channel of the national lines."""
-    with np.load(lines) as z:
-        r, c = np.divmod(z["cell"], 13_200)
-    k = np.arange(100, 1000, 200)
-    dy, dx = (v.ravel() for v in np.meshgrid(k, k, indexing="ij"))
-    points = np.stack([(at[:, 1, None] * 1000 + dx).ravel(), (at[:, 0, None] * 1000 + dy).ravel()], 1)
-    return cKDTree(np.stack([c * 50 + 25, r * 50 + 25], 1)).query(points)[0].reshape(len(at), -1).mean(1)
 
 
 def main(store: str, lines: str) -> None:
