@@ -6,6 +6,7 @@ each year with its own weather, dryness and wetness. Only the crowns' effect on 
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,8 @@ from .engine.core import FLOODED
 from .engine.params import CANOPY, COVER_TEXTURE, DAYS, VALUE
 from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
-from .history.grown import Grown, some
+from .history.climate import box
+from .history.grown import CENTURY, Grown, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .sources import Raw
@@ -193,6 +195,17 @@ class MapGround:
     def accept(self, year: int, fields: dict[str, np.ndarray]) -> None:
         """What the trees hand back at the end of a year: crown cover, (rows, columns, classes)."""
         self.crowns.append(np.asarray(fields["crown_cover"], "f4"))
+
+
+def aged(store, bounds, at, start: int, raw: Raw | None = None) -> Callable:
+    """`base` for `Dealt`: the average climate of each century at the land cells `at` of a window, where year 0 of the run is `start` years before 1950."""
+    climate = box(store, bounds, raw)
+
+    @lru_cache(2)
+    def of(age):
+        return {k: v[at] for k, v in climate(age).items()}
+
+    return lambda year: of(max(start - year // CENTURY * CENTURY, 0))
 
 
 class Dealt:

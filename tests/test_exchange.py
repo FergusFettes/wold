@@ -109,3 +109,10 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     assert (last["wetness"][:, 0, 1, 1] == 1).all()
     np.testing.assert_allclose(last["wetness"][:, 1], a[115]["wetness"][:, 1])
     assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6
+
+
+def test_the_average_climate_moves_once_a_century(monkeypatch):
+    asked = []
+    monkeypatch.setattr(exchange, "box", lambda *a: lambda age: asked.append(age) or {"tas": np.full((2, 3, 12), age / 100)})
+    base = exchange.aged("store", None, (np.array([0, 1]), np.array([2, 0])), 9000)
+    assert [base(y)["tas"][0, 0] for y in (0, 99, 100, 101)] == [90, 90, 89, 89] and asked == [9000, 8900] and base(0)["tas"].shape == (2, 12)
