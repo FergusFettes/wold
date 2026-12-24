@@ -18,7 +18,7 @@ SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHE
 # Names, indices, paths and copies of recorded numbers.
 NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "BEDS", "FOLLOW", "NODATA"},
-    "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES", "GROUND", "_WORTH_A_THREAD"},
+    "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES", "GROUND"},
     "engine.water": {"CW", "T_SNOW", "T_RAIN", "EASY", "MELT_RULES", "SNOW_RULES"},
     "rivernet": {"PIXEL_M", "ACROSS", "NORTH"},
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES"},

@@ -43,7 +43,6 @@ DRY_GROUND = {"fen": False, "held_floodplain": False, "sea_floor": False}  # opt
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
-_WORTH_A_THREAD = 200  # places; fewer are done sooner than another thread wakes. Changes no result
 FLUXES = ("rain", "intercepted", "evaporated", "stream", "edited")  # mm over the place's land
 
 
@@ -647,17 +646,15 @@ class Engine:
     def _down(self, work, flow, gave) -> None:
         """The months of every place from the hills to the sea, each with the water that those above it have sent down its stream, beside the `flow` from elsewhere.
         What a place does not take goes on. `free` places take what they want."""
-        n, land, threads = self.net, self.net_land, nb.get_num_threads()
+        n, land = self.net, self.net_land
         for first, last in zip(np.r_[0, n.ends[:-1]], n.ends, strict=True):
             here = n.order[first:last]
             has = flow[:, here]
             flow[:, here[self.free[here]]] = np.inf
-            nb.set_num_threads(min(threads, 1 + len(here) * self.runs // _WORTH_A_THREAD))
             work(here)
             on = n.down[here] >= 0
             to = n.down[here[on]]
             np.add.at(flow, (slice(None), to), np.maximum(has + gave[:, here], 0)[:, on] * (land[here[on]] / land[to])[None, :, None])
-        nb.set_num_threads(threads)
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
         """Twelve months from (runs, places, 12) climate, with `flow`, `stage`, `flooded` and `head` as `month` takes them. Returns, by habitat, `index` (water drawn over
