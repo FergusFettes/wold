@@ -17,6 +17,10 @@ def main(argv=None) -> None:
         from .release import main as release
 
         sys.exit(release(argv[1:]))
+    if argv[:1] == ["peat"]:
+        from .history.nation import main as peat
+
+        return peat(argv[1:])
     if argv[:1] == ["raw"]:
         from .sources.fetching import main as raw_maps
 
@@ -57,6 +61,7 @@ def main(argv=None) -> None:
     r.add_argument("--profile", choices=sorted(PROFILES), default="open")
     r.add_argument("--split", metavar="DIR", help="scratch directory, if the store was cut basin by basin")
     r.add_argument("--no-download", action="store_true")
+    sub.add_parser("peat", help="grow the peat of all Britain through 11,700 years: wold peat says how", add_help=False)
     sub.add_parser("release", help="lay out, check and describe a dataset release: wold release -h", add_help=False)
     sub.add_parser("raw", help="which raw maps are here, and the fetching of the open ones: wold raw -h", add_help=False)
     sub.add_parser("sources", help="list the source registry")

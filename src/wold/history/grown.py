@@ -34,7 +34,7 @@ class Grown:
 
     @classmethod
     def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":
-        """From the two files of experiments/peat_nation.py, at squares of the national map. `bare`: squares they do not cover have no peat, and no sea behind
+        """From the two files of `wold peat` (history.nation), at squares of the national map. `bare`: squares they do not cover have no peat, and no sea behind
         their rivers, in place of an error."""
         with np.load(inputs) as z, np.load(run) as r:
             of = {(int(a), int(b)): i for i, (a, b) in enumerate(z["at"])}

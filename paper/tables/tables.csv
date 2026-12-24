@@ -151,3 +151,4 @@ split.MARGIN_PX,pixels of margin round a square of terrain; changes no result,pr
 split.GROUP_PX,"pixels, basins that drain out within one such square go together; changes no result",prior,,4096
 grid.YEAR_S,"s in a year, for flow",published,"the Gregorian year, 365.2425 days",31556952.0
 grid.YEAR_DAYS,"days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it",published,the Julian year,365.25
+history.nation.BLOCK,squares a process takes at once; changes no result,prior,,500

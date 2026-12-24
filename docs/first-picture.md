@@ -19,7 +19,7 @@ uv run wold cut --bbox 480000 418000 490000 428000 --res 500 --habitats mosaic -
 uv run --with matplotlib python scripts/picture.py out/humber out/humber.png
 ```
 
-`wold raw` alone lists every map, how large it is, and how it is had. Those it cannot fetch are had by hand, with the reason beside them. Leave out `--use climate=chelsa_v21` once HadUK-Grid is
+The BGS geology comes page by page from a slow server and can take twenty minutes. `wold raw` alone lists every map, how large it is, and how it is had. Those it cannot fetch are had by hand, with the reason beside them. Leave out `--use climate=chelsa_v21` once HadUK-Grid is
 there, which is the better climate for Britain and needs a free account at CEDA. Raw maps may also lie elsewhere: `export WOLD_RAW_PATH=/one/folder:/another`.
 
 Next: [what a program may use](public.md), [how wold is built](architecture.md), [the tile format](tile-format.md).

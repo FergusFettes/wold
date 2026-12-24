@@ -916,6 +916,15 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - split.scratch
   - split.squares
   - split.stages
+  - history.nation.climate
+  - history.nation.ground_before
+  - history.nation.main
+  - history.nation.month
+  - history.nation.one
+  - history.nation.prepare
+  - history.nation.run
+  - history.nation.sea
+  - history.nation.take
 # Constants with a source beside them in the code (PARAMS, P, CHEM) take their status from it: `prior`, `measured` or `chosen`
 # (counted as a prior), else published. Here is only what that cannot tell.
 constants:
@@ -1096,3 +1105,4 @@ tables:     # lookup tables and single constants in the modules
   split.GROUP_PX: {status: prior, cite: '', what: 'pixels, basins that drain out within one such square go together; changes no result'}
   grid.YEAR_S: {status: published, cite: 'the Gregorian year, 365.2425 days', what: 's in a year, for flow'}
   grid.YEAR_DAYS: {status: published, cite: 'the Julian year', what: 'days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it'}
+  history.nation.BLOCK: {status: prior, cite: '', what: 'squares a process takes at once; changes no result'}

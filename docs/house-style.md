@@ -9,7 +9,7 @@ How wold is kept, so that weald, wights and palimpsest can be kept alike. Copy w
 | `src/<package>/` | the library. It imports no sister package. What others need of it is at the top level |
 | `tests/` | made-up data only: a fresh clone passes with `uv sync && uv run pytest`, no downloads |
 | `checks/` | scores against measurements: `cards.yaml`, `about.yaml`, `c<card>_<number>_<name>.py`, `data/`, `results/` |
-| `experiments/` | records of what was run, a script and a `.yaml` of the same name. Kept as they ran |
+| `experiments/` | records of what was run, a script and a `.yaml` of the same name. Kept as they ran, under the names that commits give them. What a sister package or a second kind of run needs moves into the library, and the old file calls it. What imports a sister package stays |
 | `docs/architecture.md` | how it is built now: one flow with named arrows, one table that names every module (a test holds it to the code), the rules that hold throughout |
 | `docs/first-picture.md` | from a clone to a picture in three commands, tried in an empty folder. What can be fetched is fetched by a command, the rest is named with its reason |
 | `docs/public.md` | everything the top level offers, each name in one line, with an example that runs |
@@ -70,3 +70,5 @@ They are not a package of their own: some 350 lines do not earn one, and leaning
 - Types throughout: over a hundred complaints inside wold, nearly all about options passed on as a dictionary, and no fault among those read.
 - Loading modules only when asked for: the first import already needs most of them.
 - Warnings on every deep import: the names did not move.
+- Clearing out `experiments/`: 313 files, 60 of which lend a few lines to another. They are records, and none is imported by the library or by a sister package.
+- Path edits in `checks/` and `experiments/`: they let one file run by itself. Tests have none.

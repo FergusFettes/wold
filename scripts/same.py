@@ -61,13 +61,11 @@ def nation():
 
 def peat():
     """Today's depth of bogs and fens on 150 squares, grown over 11,700 years with the sea."""
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
-    import peat_nation
-
+    from wold.history import nation
     from wold.history.peat import RULES
 
     s = np.sort(np.random.default_rng(5).permutation(len(np.load(SQUARES)["at"]))[:150])
-    _, bog, fen, lost = peat_nation.one((SQUARES, s, 20, 2, RULES["standard"]))
+    _, bog, fen, lost = nation.one((SQUARES, s, 20, 2, RULES["standard"]))
     return {"bog": bog[::20], "fen": fen[::20], "bog now": bog[-1], "fen now": fen[-1], "lost": np.array(lost)}
 
 

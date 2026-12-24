@@ -52,7 +52,7 @@ year["water_depth"]                         # m, (runs, places, habitats, months
 |---|---|
 | `MapGround` | a window of a national store as weald's ground, meeting the trees every so many years |
 | `Dealt`, `aged` | recorded years laid on an average climate; that average, century by century |
-| `Grown` | peat and sea that change with the centuries |
+| `Grown` | peat and sea that change with the centuries, from the files of `wold peat` |
 
 ## Rivers, storms, ways
 
