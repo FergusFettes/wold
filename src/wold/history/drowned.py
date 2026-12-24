@@ -18,7 +18,8 @@ LOW_M = 100.0  # prior: the lowland that lends its slopes
 NEAREST = 30  # prior: a square draws its lender from so many of the nearest slope
 BORROWED = ("slope", "aspect", "texture_first", "texture_coarsest", "clay_named", "soil_depth", "base_status", "bedrock_class", "site_fraction[class]", "soil_depth[class]", "wetness[class]",
             "height_over_stream[class]", "wetness_rescaled[class]", "base_status[class]", "hill_lift[class]")  # fmt: skip
-CLIMATE, SET = ("tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds"), ("elevation", "land_fraction", "open_water_fraction", "superficial_class")
+ALSO = ("rock_unit", "drift_unit", "part_to_hollow", "part_drain", "part_slope")  # borrowed too, from a store that has them
+CLIMATE, SET = ("tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds"), ("elevation", "land_fraction", "open_water_fraction", "superficial_class", "dammed_lake")
 
 UNITS, UNITS_LAYER, MATERIAL, THICKNESS = "bgs_offshore/offshore_quaternary_250k.gpkg", "Offshore_Quaternary_250k_v1", "bgs/offshore_quaternary.geojson", "bgs/offshore_quaternary_thickness.geojson"
 ICE_CLAY, TILL, SAND, BARE = (SUPERFICIAL.index(k) for k in ("glaciolacustrine", "till", "glaciofluvial_sand_gravel", "none_mapped"))
@@ -92,13 +93,13 @@ def lenders(gone, drift, slope, elevation, land, cells) -> np.ndarray:
 
 def fill(fields: dict, gone, height, drift, slope, cells) -> dict:
     """A store's fields with the squares `gone` made land: `height` m, `drift` as numbers of the store's list, and the climate of the nearest land."""
-    if odd := set(fields) - {*BORROWED, *CLIMATE, *SET}:
+    if odd := set(fields) - {*BORROWED, *ALSO, *CLIMATE, *SET}:
         raise ValueError(f"nothing is known of {sorted(odd)} on the drowned land: take a store without them")
     land = np.nan_to_num(fields["land_fraction"]) >= 0.5
     whole = land & (np.nan_to_num(fields["open_water_fraction"]) < 0.5)
     at = lenders(gone, np.where(gone, drift, fields["superficial_class"]), slope, np.nan_to_num(fields["elevation"]), whole, cells)
     out = {k: v.copy() for k, v in fields.items()}
-    for k in BORROWED:
+    for k in (*BORROWED, *(k for k in ALSO if k in fields)):
         v = fields[k]
         out[k][gone] = v.reshape(-1, *v.shape[2:])[at]
     near = distance_transform_edt(~(whole & np.isfinite(fields["pr"]).all(-1)), return_indices=True)[1][:, gone]
@@ -106,6 +107,11 @@ def fill(fields: dict, gone, height, drift, slope, cells) -> dict:
         out[k][gone] = fields[k][tuple(near)]
     out["elevation"][gone], out["land_fraction"][gone], out["open_water_fraction"][gone] = height[gone], 1.0, out["site_fraction[class]"][gone][:, 0]
     out["superficial_class"][gone] = drift[gone]
+    if "drift_unit" in fields:  # the units begin with the classes, in one order
+        strange = fields["superficial_class"].ravel()[at] != drift[gone]
+        out["drift_unit"][gone] = np.where(strange, drift[gone], out["drift_unit"][gone])
+    if "dammed_lake" in fields:
+        out["dammed_lake"][gone] = 0
     return out
 
 
