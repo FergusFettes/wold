@@ -3,6 +3,7 @@
 uv run python experiments/river_networks.py BASINS.npz NAME=NETWORK.npz ...     half a minute; the archive's flows in data/raw/nrfa"""
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -52,9 +53,16 @@ def main(basins: str, *named: str) -> None:
             miss[name] = {"each month": s["month"], "winter over summer": np.abs(s["swing"]), "year": np.abs(np.log(year(v[on]) / year(seen[on]))), "June to September": np.abs(np.log(v[on][:, SUMMER].sum(1) / seen[on][:, SUMMER].sum(1))),
                           "summer bias": np.log(v[on][:, SUMMER].sum(1) / seen[on][:, SUMMER].sum(1))}  # fmt: skip
     sets = {"all": rain[on] > 0, "under 800 mm": rain[on] < 800, "800 to 1500": (rain[on] >= 800) & (rain[on] < 1500), "over 1500": rain[on] >= 1500}
+    note = json.loads((RAW / "notes_build.json").read_text())
+    said = lambda k: np.array([str(note[r["id"]].get(k) or "") for r in rows])[on]  # noqa: E731
+    town = np.array([float(v or 0) for v in said("lcm2015-built-up-areas")])
+    dry, free = rain[on] < 800, said("factors-affecting-runoff") == "N"
+    sets |= {"dry, marked natural": dry & free, "dry, not so marked": dry & ~free, "dry, benchmark": dry & (said("benchmark") == "True"), "dry, towns under a tenth": dry & (town < 0.1), "dry, towns a tenth or more": dry & (town >= 0.1), "dry, natural and towns under a tenth": dry & free & (town < 0.1), "dry, natural but towns a tenth or more": dry & free & (town >= 0.1)}
     shown = lambda k, v: np.median(v) if k == "each month" else np.exp(np.median(v))  # noqa: E731
     for t, m in sets.items():
         print(f"{t}, {m.sum()}")
+        if m.sum() < 3:
+            continue
         areas = [np.flatnonzero(m & (basin[on] == a)) for a in np.unique(basin[on][m])]
         for k in miss[first]:
             line = "  ".join(f"{name} {shown(k, v[k][m]):.3f}" for name, v in miss.items())
