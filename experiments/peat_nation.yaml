@@ -132,6 +132,9 @@ the one look at the test squares:  # written before it; experiments/peat_look.py
     holds: "finds and right each within 4 points of the build squares"
     earns its place: "right at least 1 point more often than as many of the wettest squares, strict ruler. Less is a tie with the rain, and is called so"
     against landsim: "better on both counts, strict ruler"
+    each outcome against landsim: >  # written before the look, strict ruler
+      Finds more and is right more often: wold places bogs better. Finds more but is right less often, or the same: it only names more ground, and no better is claimed. Right more often but finds less: it
+      is the more careful, not the better. Worse on both: landsim is better, and that is said. A lead that the wettest squares also have, taken in wold's number, is the rain's and not wold's
     what it can tell: "on the build squares the fourth run's margin over the wettest is 0.6 points, and nine in ten draws of 50 km blocks lie from -2.3 to +3.6. So one look can show a rule far better or worse than the rain, not one a point better. A margin whose range spans nought is no proof, whichever side of the bar it falls"
   the mark of check 2.2: "80 and 70 stays, and will be missed: a history that names a third of the land cannot be right on 70 %"
   after it: "no rule or rate is changed for what it shows; these squares are then spent for history"
