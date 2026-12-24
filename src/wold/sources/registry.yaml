@@ -1359,6 +1359,19 @@ sources:
     notes: Sixteen cells about Britain, 12,050 BP to 2000, read off the makers' time series page by experiments/trace2_fetch.py. The model's North Sea is land at every date.
     doi: 10.1038/s41558-022-01328-2
     files: []
+  bridge_hadcm3:
+    title: "HadCM3's own mean months every thousand years since 12,000 BP, three sets of runs, 3.75 by 2.5 degrees, from BRIDGE, Bristol"
+    had: 'no licence is stated: for the machine of whoever fetches it, with experiments/bridge_gather.py'
+    version: files read on 24 December 2026
+    licence:
+      class: licensed-no-redistribution
+      name: none stated
+      url: https://www.paleo.bristol.ac.uk/ummodel/scripts/papers/Singarayer_and_Valdes_2010.html
+      attribution: 'Singarayer, J.S. and Valdes, P.J. (2010) High-latitude climate sensitivity to ice-sheet forcing over the last 120 kyr. Quat. Sci. Rev. 29, 43-55'
+      verified: "2026-12-24: no terms on its makers' pages or in their guide, which offer the files for one's own analysis. On this machine only; nothing made from it leaves it"
+    notes: Mean months of warmth, rain, damp and cloud, one file a run and month. The nine cells of land about Britain are gathered in one small file by experiments/bridge_gather.py.
+    doi: 10.1016/j.quascirev.2009.10.011
+    files: []
   cosmos_uk:
     title: 'COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data'
     had: 'experiments/moisture_check.py reads it off its open service'

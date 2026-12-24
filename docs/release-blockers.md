@@ -57,6 +57,15 @@ Stops any build that holds it.
 - What holds it: Stores cut with the thickness of loose ground, by name only. Not today's national store.
 - What would clear it: Permission from BGS for a hub that serves machine learning, or leaving the layer out. A letter is drafted. If allowed, it goes in a non-commercial folder of its own.
 
+## HadCM3's own mean months every thousand years since 12,000 BP, three sets of runs, 3.75 by 2.5 degrees, from BRIDGE, Bristol (`bridge_hadcm3`)
+
+Stops any build that holds it.
+
+- What was found: None. The makers' pages and guide state no terms.
+- Where: https://www.paleo.bristol.ac.uk/ummodel/scripts/papers/Singarayer_and_Valdes_2010.html
+- What holds it: Runs with the climates `hadcm3_raw`, `hadcm3_raw_fixed` and `hadcm3_raw_plants`. No store.
+- What would clear it: An answer from its makers. A letter is drafted.
+
 ## TraCE-21K-II: climate of the last 21,000 years by month, 3.75 degrees, without fresh water put in the sea through the Holocene (`trace21k_ii`)
 
 Stops any build that holds it.

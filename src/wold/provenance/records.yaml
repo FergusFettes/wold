@@ -717,6 +717,14 @@ rules:
     read: source
     numbers: {273.15: 'K at 0 degC', 1000: 'mm to the metre', 86400: 'seconds a day', 365: 'days a year', 100: 'years between dates; and per cent', 12: 'months a year', 10: 'centuries in a thousand years', 0.049: '1901, thousands of years before 1950', 0.019: 'the end of 1930, thousands of years before 1950', 4.87: 'FAO-56 eq. 47', 67.8: 'FAO-56 eq. 47', 5.42: 'FAO-56 eq. 47', 27700: 'the National Grid', 4326: 'latitude and longitude'}
     how: 'the climate named trace_ii, off unless asked for, on the machine that read it only'
+  climate of each thousand years by HadCM3's own months:
+    code: [history.climate._raw_changes]
+    equation: "today's averages + (T - T0), * P / P0, * E / E0, each date less the model's own year 0; damp and cloud moved by their change, wind held; from cells 3.75 by 2.5 degrees weighted by nearness"
+    status: published
+    cite: 'Singarayer and Valdes 2010; Davies-Barnard et al. 2017; HadCM3; the change laid on local averages is the usual delta method'
+    read: secondhand
+    numbers: {27700: 'the National Grid', 4326: 'latitude and longitude', 100: 'per cent', 1.0e+20: 'marks a blank', 1.0e+10: 'marks a blank'}
+    how: 'the climates named hadcm3_raw, hadcm3_raw_fixed and hadcm3_raw_plants, off unless asked for, on the machine that read them only'
   from the early 1900s to now:
     code: [history.climate.modern_step]
     equation: 'mean of 1901 to 1930 against 1981 to 2010, by month'

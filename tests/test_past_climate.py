@@ -58,3 +58,24 @@ def test_trace_ii_takes_centuries_of_cells_that_have_every_variable(tmp_path, mo
     la, lo, land, v = climate._trace_ii(Folder)
     assert lo.tolist() == [0.0] and land.tolist() == [0.5]
     assert v["temperature"].shape == (4, 12, 1) and np.allclose(v["temperature"][:, 0, 0] + 273.15, [283, 281, 280, 283])
+
+
+def test_raw_months_move_todays_by_the_models_own_change_alone(tmp_path, monkeypatch):
+    x, y, months = np.array([600_000.0]), np.array([280_000.0]), np.ones((13, 12, 2))
+    cells = {"latitude": np.array([52.5, 52.5]), "longitude": np.array([0.0, -3.75])}
+    tas = 10 + np.arange(13)[:, None, None] * months / 10
+    (tmp_path / "bridge_hadcm3").mkdir()
+    np.savez(tmp_path / climate.BRIDGE, **cells, **{"hadcm3_raw/temperature": tas, "hadcm3_raw/precipitation": 50 + 10 * tas, "hadcm3_raw/relative_humidity": 80 * months, "hadcm3_raw/cloudiness": 60 * months})
+    monkeypatch.setattr(climate, "modern_step", lambda raw, x, y: (np.zeros((12, 1)), np.ones((12, 1))))
+    held = dict(zip(climate.MODEL, (12.0, 60.0, 82.0, 70.0, 3.0), strict=True))
+    monkeypatch.setattr(climate, "_snapshots", lambda raw: (np.array([52.25, 52.75]), np.array([0.25, 0.75]), {k: np.full((13, 12, 2, 2), v) for k, v in held.items()}))
+
+    class Folder:
+        find = staticmethod(lambda rel: p if (p := tmp_path / rel).exists() else None)
+
+    warm, rain, pet = climate.changes(x, y, Folder, "hadcm3_raw")
+    assert np.allclose(warm[:, 3, 0], np.arange(13) / 10) and np.allclose(rain[12], 162 / 150)
+    assert np.allclose(pet[0], 1) and (np.diff(pet[:, 6, 0]) > 0).all()
+    (tmp_path / climate.BRIDGE).unlink()
+    with pytest.raises(FileNotFoundError, match="bridge_gather"):
+        climate.changes(x, y, Folder, "hadcm3_raw")

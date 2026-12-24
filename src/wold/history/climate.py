@@ -7,7 +7,11 @@ By name, `trace`: CHELSA-TraCE21k (Karger et al. 2023, doi 10.16904/envidat.211)
 Its winters before 6,000 BP are far too cold, by fresh water the run put in the sea (He & Clark 2022; experiments/trace_climate.yaml).
 
 By name, `trace_ii`: the same model run again without that water (He & Clark 2022, doi 10.1038/s41558-022-01328-2), every century. No licence is stated: it and
-what is made from it stay on the machine that read it."""
+what is made from it stay on the machine that read it.
+
+By name, `hadcm3_raw`, `hadcm3_raw_fixed` and `hadcm3_raw_plants`: HadCM3's own mean months every thousand years, with no correction but the one step above
+(Singarayer & Valdes 2010, doi 10.1016/j.quascirev.2009.10.011, and two sets of Davies-Barnard et al. 2017, with fixed and with changing plants). No licence is
+stated: as `trace_ii`."""
 
 from pathlib import Path
 
@@ -23,11 +27,13 @@ from ..store import fetch
 
 KYR = np.arange(13)
 FINE_KYR = np.array([0, 3, 6, 8, 10, 12])  # the dates whose values are HadAM3H's; between them the release has HadCM3 with a correction borrowed from other dates
-MODELS = ("hadcm3", "hadcm3_fine", "trace", "trace_ii")  # fine: only FINE_KYR, straight lines between
+BRIDGE_SETS = ("hadcm3_raw", "hadcm3_raw_fixed", "hadcm3_raw_plants")
+MODELS = ("hadcm3", "hadcm3_fine", "trace", "trace_ii", *BRIDGE_SETS)  # fine: only FINE_KYR, straight lines between
 LAST_BP = 12_000
 TRACE = "chelsa_trace21k"  # a folder of one file a century (experiments/trace_fetch.py)
 TRACE_II = "trace21k_ii"  # a folder of one file a cell and variable (experiments/trace2_fetch.py)
-CELL_M = 200_000  # prior: how far a cell of TraCE's second run, 3.75 degrees wide, is spread
+BRIDGE = "bridge_hadcm3/britain.npz"  # one small file (experiments/bridge_gather.py)
+CELL_M = 200_000  # prior: how far a cell 3.75 degrees wide is spread, of TraCE's second run or of HadCM3's own months
 LEVEL_M = 62.0  # height of its lowest level, 992.6 hPa where the ground has 1,000
 SHORE_M = 10_000  # prior: how far from a square of today's land a pixel of TraCE may lie and still count as land
 SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
@@ -194,6 +200,27 @@ def _trace_ii_changes(x, y, raw: Raw):
     return tas[:-1] - tas[-1] + dt, pr[:-1] / pr[-1] * wet, np.moveaxis(pet, 1, 0)
 
 
+def _raw_changes(x, y, raw: Raw, model: str):
+    """`changes` by HadCM3's own months, (13, 12, points): each date less the model's year 0, laid on the year 0 of the release. Wind is held."""
+    path = raw.find(BRIDGE)
+    if path is None:
+        raise FileNotFoundError(f"no {BRIDGE}: experiments/bridge_gather.py makes it")
+    lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
+    dt, wet = modern_step(raw, x, y)
+    project = Transformer.from_crs(4326, 27700, always_xy=True).transform
+    with np.load(path) as f:
+        w = _weights(*project(f["longitude"], f["latitude"]), x, y, CELL_M, np.inf)
+        tas, pr, damp, cloud = (f[f"{model}/{n}"] @ w for n in MODEL[:4])
+    la, lo, v = _snapshots(raw)
+    ga, go = np.meshgrid(la, lo, indexing="ij")
+    has = np.all([(np.abs(np.nan_to_num(v[k][0], nan=1e20)) < 1e10).all(0) for k in MODEL], 0)
+    near = _weights(*project(go[has], ga[has]), x, y)
+    tas0, _, damp0, cloud0, wind = ((v[k][0][:, has] @ near)[:, None] for k in MODEL)
+    warm, damp, cloud = (np.moveaxis(a - a[0], 0, 1) for a in (tas, damp, cloud))
+    pet = grass_evaporation(tas0 + warm, np.clip(damp0 + damp, 0, 100), np.clip(cloud0 + cloud, 0, 100), wind, lat) / grass_evaporation(tas0 - dt[:, None], damp0, cloud0, wind, lat)
+    return tas - tas[0] + dt, pr / pr[0] * wet, np.moveaxis(pet, 1, 0)
+
+
 def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):
     """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points),
     or of each century by `trace` and `trace_ii`, (121, 12, points). `model` is one of MODELS.
@@ -205,6 +232,8 @@ def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):
         return _trace_changes(x, y, raw)
     if model == "trace_ii":
         return _trace_ii_changes(x, y, raw)
+    if model in BRIDGE_SETS:
+        return _raw_changes(x, y, raw, model)
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     la, lo, v = _snapshots(raw)
     has = np.all([(np.abs(np.nan_to_num(a, nan=1e20)) < 1e10).all(1) for a in v.values()], 0)  # (13, latitudes, longitudes)

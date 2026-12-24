@@ -43,6 +43,13 @@ sources:
     where: https://trace-21k.nelson.wisc.edu/portal.html
     holds: Runs with the climate `trace_ii`. No store.
     clears: An answer from its makers. A letter is drafted.
+  bridge_hadcm3:
+    order: 6
+    stops: true
+    words: None. The makers' pages and guide state no terms.
+    where: https://www.paleo.bristol.ac.uk/ummodel/scripts/papers/Singarayer_and_Valdes_2010.html
+    holds: Runs with the climates `hadcm3_raw`, `hadcm3_raw_fixed` and `hadcm3_raw_plants`. No store.
+    clears: An answer from its makers. A letter is drafted.
   chelsa_trace21k:
     order: 7
     stops: false

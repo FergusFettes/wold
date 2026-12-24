@@ -1,6 +1,6 @@
 """The usual air of the past against the finer model's dates alone, on records that are not pollen (finer_air.yaml).
 
-uv run python experiments/finer_air.py STORE TEMP12K_FOLDER     seconds; WOLD_RAW_PATH set"""
+uv run python experiments/finer_air.py STORE TEMP12K_FOLDER [AIR]     seconds; WOLD_RAW_PATH set. AIR: another of climate.MODELS in place of the finer (raw_air.yaml)"""
 
 import sys
 from pathlib import Path
@@ -24,13 +24,13 @@ def read(path: Path) -> np.ndarray:
     return v[(v[:, 0] < 11_700) & (np.abs(v[:, 1]) < 100)]
 
 
-def main(store: str, folder: str) -> None:
+def main(store: str, folder: str, other: str = AIRS[1]) -> None:
     f, early = fetch(BRITAIN, "open", store).fields, yaml.safe_load(Path(__file__).with_name("early_air.yaml").read_text())["records"]
 
     def past(at):
         r, c = 1229 - at[1] // 1000, at[0] // 1000
         now = {k: f[k][[r], [c]].astype(float) for k in ("tas", "pr", "pet")}
-        air = [Past(now, np.array([float(at[0])]), np.array([float(at[1])]), model=m) for m in AIRS]
+        air = [Past(now, np.array([float(at[0])]), np.array([float(at[1])]), model=m) for m in (AIRS[0], other)]
         return lambda what, ages: np.array([[what({k: np.asarray(v)[0] for k, v in p.at(max(a, 0)).items()}) for a in ages] for p in air])
 
     july, year = (lambda v: v["tas"].max()), (lambda v: v["tas"].mean())
@@ -57,15 +57,15 @@ def main(store: str, folder: str) -> None:
         n = len(core)
         a = off(np.arange(n))
         more = [np.diff(off(rng.integers(n, size=n)))[0] for _ in range(1000)]
-        print(f"{name:24s} {n:3d} samples: usual {a[0]:.2f} C, finer dates {a[1]:.2f}; finer less usual {a[1] - a[0]:+.2f} ({np.quantile(more, 0.05):+.2f} to {np.quantile(more, 0.95):+.2f})")
+        print(f"{name:24s} {n:3d} samples: usual {a[0]:.2f} C, other {a[1]:.2f}; other less usual {a[1] - a[0]:+.2f} ({np.quantile(more, 0.05):+.2f} to {np.quantile(more, 0.95):+.2f})")
     k = early["Folkestone"]
     for what, pick in (("warmest", np.max), ("coldest", np.min)):
         got, (low, high) = past(k["at"])(lambda v, pick=pick: pick(v["tas"]), k["BP"]), np.array(k[what]).T
-        print(f"Folkestone, {what}: inside the beetles' range, usual and finer", ((got >= low) & (got <= high)).sum(1), "of", len(low), got.round(1).tolist())
+        print(f"Folkestone, {what}: inside the beetles' range, usual and other", ((got >= low) & (got <= high)).sum(1), "of", len(low), got.round(1).tolist())
     for name, at, first, last in (("Kent", early["Wateringbury"]["at"], 11_000, 8000), ("Hawes Water", early["Hawes Water"]["at"], 10_000, 6000)):
         ages = np.arange(last, first + 1, 500)
         got, now, wetter = past(at)(spare, ages), past(at)(spare, [0]), past(at)(spare, [8000, 7500])
-        print(f"{name}, dry {first} to {last} BP: drier than 0 BP at, usual and finer", (got < now).sum(1), "of", len(ages), "; from 8,000 to 7,500 BP", np.diff(wetter)[:, 0].round(), "mm")
+        print(f"{name}, dry {first} to {last} BP: drier than 0 BP at, usual and other", (got < now).sum(1), "of", len(ages), "; from 8,000 to 7,500 BP", np.diff(wetter)[:, 0].round(), "mm")
 
 
 if __name__ == "__main__":
