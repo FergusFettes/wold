@@ -9,3 +9,13 @@ scored: "against twenty steps: the usual summer and winter depth, the yearly dro
 pass: "the middle place within 0.03 m and nine in ten within 0.10 m in both seasons, and the index within 0.02 at nine in ten"
 expected: "one step as now: middle 0.08 m, nine in ten within 0.25. The better step: middle 0.03, nine in ten 0.10, a bare pass; worst in the open floor's summers and in months of flood. Two and four steps with it: 0.02 and 0.01"
 cost, expected: "water is under a tenth of a run with trees. All Britain, 230,000 squares of some 4 habitats, 0.1 s a year with one step and 1.5 s with twenty on 8 threads; 10,000 years 20 minutes and 4 hours"
+result:  # month_steps.py; 153 squares, 33 of fen; miss at the middle place and at nine in ten, summer then winter, m
+  one step, as now: "shut floor 0.12 and 0.78, 0.13 and 0.39; open floor with floods 0.08 and 0.26, 0.20 and 0.32"
+  better single step: "shut 0.13 and 0.50, 0.05 and 0.31; open with floods 0.03 and 0.15, 0.05 and 0.29. FAIL: three marks of four missed. It mends the flood that counted as a month, and little else, as a month's rain and thirst still meet at once"
+  two steps, mean: "shut 0.05 and 0.21, 0.02 and 0.16; open with floods 0.02 and 0.10, 0.03 and 0.20"
+  four steps, mean: "shut 0.02 and 0.11, 0.01 and 0.08; open with floods 0.01 and 0.04, 0.02 and 0.12. Drought index within 0.013 at nine in ten"
+  four steps, as now: "shut 0.02 and 0.17, 0.02 and 0.11; open with floods 0.02 and 0.11, 0.04 and 0.07"
+  drought index: "one step is 0.055 out at nine in ten, two 0.03, four 0.013"
+cost, result:  # national_cost.py; 239,521 squares, 4.1 habitats each, one run, so one thread; the laptop under a load of 30
+  seconds a year: "1.8, 2.8, 4.4, 7.6 and 16.6 for 1, 2, 4, 10 and 20 steps. 10,000 years in 5, 8, 12, 21 and 46 hours on one thread. Far over the forecast, which took 8 threads for granted: the engine shares out runs, not places. Cut in blocks of places it shares out evenly"
+so: "four steps a month with the month's mean level, `--water-steps 4`. The default stays at one until trees are run on it"

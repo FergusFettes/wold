@@ -138,7 +138,7 @@ def _shed(held, days, base, sy, loose, fall):
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head):
+           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head, mean):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -173,8 +173,9 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                             reach = min(reach, held[r, j, h])
                         if river and limited:
                             reach = min(reach, max(left, 0.0) / a)
-                        wet[r, j, h] += beta ** (100 * below) * dt
-                        deep[r, j, h] += below * dt
+                        if not (mean and base[g, j, h] > 0 and not river):
+                            wet[r, j, h] += beta ** (100 * below) * dt
+                            deep[r, j, h] += below * dt
                     c, q = catch[r, j, h], demand[r, j, h]
                     if moss[g, j, h] and base[g, j, h] > 0 and table_level[r] > 0 and not river and below > _MOSS_DRY_M:
                         q *= _MOSS_DRY
@@ -197,6 +198,11 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
                         out_of_table = 0.0 if perched else rise
                         full = _full(base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                        if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
+                            under = max(depth[g, j, h] - _depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                            up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                            soil[r, j, h] += up
+                            x -= up
                         if feed[g, j, h] > 0:
                             given = min(feed[g, j, h] * dt, max(full - x, 0.0))
                             if limited:
@@ -233,6 +239,14 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         if loose[g, j, h] > 0:
                             leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                         held[r, j, h] = x - over - leak - down
+                        if mean:
+                            ends = max(height[g, j, h] - table[r, j] / (1000 * sy[g, j]), 0.0)
+                            if held[r, j, h] > 0:
+                                ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
+                            gone = days * dt * ((through[g, j, h] / full if head[r, j] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
+                            w = 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
+                            wet[r, j, h] += (beta ** (100 * ends) * (1 - w) + beta ** (100 * below) * w) * dt
+                            deep[r, j, h] += (ends + (below - ends) * w) * dt
                         flux[r, j, 3] += a * over
                         if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the stream, not the table
                             straight += a * leak
@@ -283,10 +297,13 @@ class Engine:
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     snow: str = "month_mean"  # or "drawn_days"
+    level: str = "start"  # the water level over a floor that a month's roots meet: as the month begins, or "mean", the month's mean
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
+        if self.level not in ("start", "mean"):
+            raise ValueError(f"no water level {self.level!r}: start or mean")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -541,7 +558,7 @@ class Engine:
                self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, np.ascontiguousarray(eq.snow_share(tas, self.snow)), thaw, catch,
                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
-               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea), by_habitat(self._sink), by_habitat(self._through), np.ascontiguousarray(np.broadcast_to(head, shape[:2]), float))
+               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea), by_habitat(self._sink), by_habitat(self._through), np.ascontiguousarray(np.broadcast_to(head, shape[:2]), float), self.level == "mean")
         self.books[..., :4] += flux
         f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
         return f

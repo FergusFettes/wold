@@ -670,3 +670,20 @@ def test_tight_ground_must_say_how_it_leaks():
         Engine(replace(PLACES, perch=np.full(PLACES.area.shape, 0.3)), *_levels(), cover="grass")
     with pytest.raises(ValueError, match="shares"):
         parted(PLACES, [(np.full(3, 0.6), 0.3, 1.0), (np.full(3, 0.6), 0.3, 1.0)])
+
+
+def test_the_months_mean_level_loses_no_water_and_nears_many_steps():
+    """Ground that holds water, one step a month: read as the month's mean its level lies nearer that of twenty steps once a flood drains through an open floor."""
+    p = replace(PLACES, base=np.full(PLACES.area.shape, 1.2), held_yield=np.full(PLACES.area.shape, 0.1), seep_days=np.full(PLACES.area.shape, 200.0), through=np.full(PLACES.area.shape, 150.0))
+    def run(level, steps):
+        e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass", level=level, steps=STEPS | {"simple": steps})
+        c = {"tas": TAS[None], "pr": PR[None], "pet": PET[None], "head": np.full((1, 3, 12), 0.6), "flooded": np.full((1, 3, 12), 1.0)}
+        for _ in range(3):
+            y = e.year(c)
+        assert np.abs(e.residual()).max() < 1e-9
+        return y["water_depth"]
+    truth, now, mean = run("start", 20), run("start", 1), run("mean", 1)
+    on = np.isfinite(truth)
+    assert np.abs(mean - truth)[on].mean() < 0.5 * np.abs(now - truth)[on].mean()
+    with pytest.raises(ValueError, match="level"):
+        Engine(p, ["simple"], ["simple"], ["off"], level="end")
