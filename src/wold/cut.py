@@ -48,7 +48,7 @@ from .sources.ground import (
     river_ways,
     transmissivity,
 )
-from .sources.terrain import ELEVATION, NATIVE_M
+from .sources.terrain import ELEVATION, HOLDS_M, NATIVE_M
 
 # Ordered source ids per variable; a later source fills cells the earlier ones leave empty.
 REGIONS = {
@@ -105,7 +105,15 @@ PARTS = {
     "part_drain": ("1/m", "mean of slope over that way in each fifth"),
     "part_slope": ("1", "mean slope of each fifth, rise over run"),
 }
-MORE = ("units", "parts")
+STREAMS = {
+    "stream_east": ("cells", "how far east of the cell the stream lies that it drains to: 0 with stream_south 0 if it holds one. Channels and mapped water as habitats has them; a cell by a ditch names the ditch, not the river that floods it"),
+    "stream_south": ("cells", "how far south; may lie outside the box. nan where the way down meets no stream within a kilometre of the box"),
+    "stream_flow": ("m3/s", "mean flow of that stream, the largest in its cell, from runoff as habitats takes it; the same for all cells that name it"),
+    "next_east": ("cells", "for cells with a stream of their own: how far east the next such cell lies that this stream runs into. nan elsewhere, and where the stream ends or leaves the box and its margin of a kilometre"),
+    "next_south": ("cells", "how far south the next one lies"),
+}
+MORE = ("units", "parts", "streams")
+MARGIN_M, STREAMS_MARGIN_M = 1000, 5000  # fine ground about a box; the least with which its streams are the same wherever its edge lies
 
 
 @dataclass(frozen=True)
@@ -118,6 +126,7 @@ class Rules:
     follow: str = "arrows"
     beds: str = "even"
     parts: bool = False  # each cell's free ground in fifths by its drainage, `habitat.fifths`
+    streams: bool = False  # which cell's stream each cell drains to, `habitat.cell_streams`
 
     def __post_init__(self):
         for name, value, known in (("water mode", self.water, WATER_MODES), ("floodplain rule", self.floodplain, FLOOD_RULES), ("heights", self.heights, habitat.HEIGHTS),
@@ -248,13 +257,24 @@ def climate_fields(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
     return out, by
 
 
-def _pixel_grid(grid: Grid, terrain: str) -> tuple[Grid, int, int]:
-    """The fine grid, one kilometre wider than the box, its pixels per cell and its margin in cells."""
+def _pixel_grid(grid: Grid, terrain: str, margin: float = MARGIN_M) -> tuple[Grid, int, int]:
+    """The fine grid, `margin` m wider than the box on each side, its pixels per cell and its margin in cells."""
     f = round(grid.res / NATIVE_M[terrain])
     if f < 2:
         raise ValueError(f"{terrain} is too coarse to divide a {grid.res} m cell")
-    halo = math.ceil(1000 / grid.res)
+    halo, w = math.ceil(margin / grid.res), habitat.P["wetness_pixel_m"]
+    if grid.res < w:  # such cells share squares of that size, on the national grid
+        n = w * f / grid.res
+        if abs(n - round(n)) > 1e-9 or halo * grid.res % w:
+            raise ValueError(f"cells of {grid.res:g} m on {terrain} do not share squares of {w:g} m evenly; try 25 m")
+        if any(v % w for v in grid.bounds):
+            raise ValueError(f"cells under {w:g} m share their wetness: give a box with its edges on whole {w:g} m")
     return grid.refine(f, pad_cells=halo), f, halo
+
+
+def _over(terrain: str, fine: Grid) -> int:
+    """Pixels to either side over which steepness is measured, so that a class means the same whatever the cell."""
+    return max(1, round(HOLDS_M.get(terrain, fine.res) / fine.res))
 
 
 def _inputs(raw: Raw, fine: Grid, plan: dict, terrain: str, water_mode: str) -> dict:
@@ -307,21 +327,26 @@ def _share(ground: dict | None, shape) -> np.ndarray:
 def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
              runoff: np.ndarray | None = None, water_mode: str = "present", flood_rule: str = "path",
              scratch=None, group_px: int = split.GROUP_PX, block: int = 128, heights: str = "water",
-             follow: str = "arrows", beds: str = "even", bands=(), parts: bool = False) -> tuple[dict, dict]:
-    """Habitat fields for a box, and diagnostics. Terrain is read one kilometre past the box.
+             follow: str = "arrows", beds: str = "even", bands=(), parts: bool = False, streams: bool = False, margin: float = MARGIN_M) -> tuple[dict, dict]:
+    """Habitat fields for a box, and diagnostics. Terrain is read `margin` m past the box.
     `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside.
-    `runoff` is mm a year per cell. `scratch` is a directory: with it, basins are routed in turn,
+    `runoff` is mm a year per cell; the margin takes the edge's, unless it covers the margin too. `scratch` is a directory: with it, basins are routed in turn,
     and `bands`, northings, part the box so that each band is cut by itself: less memory and scratch."""
     terrain = terrain or plan["elevation"][0]
-    fine, f, halo = _pixel_grid(grid, terrain)
+    fine, f, halo = _pixel_grid(grid, terrain, margin)
     if runoff is None:
         runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
-    runoff = np.pad(runoff, halo, mode="edge")
-    rules, box = Rules(water_mode, flood_rule, heights, follow, beds, parts), Box(grid, fine, f, halo, plan, terrain, runoff)
+    if runoff.shape == grid.shape:
+        runoff = np.pad(runoff, halo, mode="edge")
+    rules, box = Rules(water_mode, flood_rule, heights, follow, beds, parts, streams), Box(grid, fine, f, halo, plan, terrain, runoff)
     up = hill_lift(raw, grid)
     if scratch is None:
         h, tally = _whole(raw, box, rules, _on_pixels(up, grid, f), context)
     else:
+        if grid.res < habitat.P["wetness_pixel_m"]:
+            raise ValueError("a cut split by basin takes cells of 50 m or more")
+        if streams:
+            raise ValueError("a cut split by basin does not name streams")
         if context is not None or flood_rule != "path":
             raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
         how = Parts(scratch, group_px, block)
@@ -337,7 +362,7 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
         if n_lost:
             warnings.warn(f"{n_lost} of {lost.size} cells hold a river cut off from more than {CUT_SHARE:.0%} of its channels upstream (largest: {name}). "
                           "It comes out too small. Give a wider box with --context.", stacklevel=2)
-    fifths = {k: h.pop(k) for k in PARTS if k in h}
+    fifths = {k: h.pop(k) for k in (*PARTS, *STREAMS) if k in h}
     mosaic = habitat.environments(h["site_fraction"], h.get("base_status"))
     if preset == "tile":
         h = habitat.to_tile(h)
@@ -371,13 +396,15 @@ def _pixels(raw: Raw, box: Box, rules: Rules, context: Grid | None):
     px = habitat.classify(
         i["z"], fine, i["water"], runoff.repeat(f, 0).repeat(f, 1), rivers, share=_share(ground, fine.shape), dug=i["dug"],
         trans=transmissivity(ground) if ground else None, flood_rule=rules.floodplain, cell=f, courses=i["course"], heights=rules.heights,
-        ways=None if rivers else _ways(raw, fine, i["z"], plan, rules.follow), beds=rules.beds)
+        ways=None if rivers else _ways(raw, fine, i["z"], plan, rules.follow), beds=rules.beds, over=_over(terrain, fine), streams=rules.streams)
     core = (slice(halo * f, -halo * f),) * 2
     fifths = {}
     if rules.parts:
         channel = habitat.hollows(i["z"], i["water"], _natural(i), px.area_km2, fine.res)
         fifths = {k: v[halo:-halo, halo:-halo] for k, v in habitat.fifths(i["z"], habitat.free_share(px), channel, fine.res, f).items()}
-    px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
+    if rules.streams:
+        fifths |= {k: v[halo:-halo, halo:-halo] for k, v in habitat.cell_streams(px.meets, px.flow, px.down, f).items()}
+    px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items() if v is not None})
     return px, i, core, fifths
 
 
@@ -506,9 +533,9 @@ def _by_basin(raw: Raw, box: Box, rules: Rules, how: Parts, up: np.ndarray | Non
                 wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
                                       area_km2=rt.count * (res * res / 1e6) if wet_area is None else
                                       wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
-                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights)
+                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights, _over(terrain, fine))
                 core = (slice(halo * f, -halo * f),) * 2
-                p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
+                p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items() if v is not None})
                 free = habitat.free_share(p) if rules.parts else None
                 h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology, _on_pixels(up, grid, f, slice(r, r1), slice(c, c1)))
                 if rules.parts:
@@ -562,7 +589,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
         floodplain: str = "path", scratch: str | Path | None = None, heights: str = "water", bank: dict | None = None,
-        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = (), more: Sequence[str] = ()) -> dict:
+        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = (), more: Sequence[str] = (), margin: float = MARGIN_M) -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
@@ -571,8 +598,12 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         raise ValueError(f"unknown habitat preset {habitat_preset!r}; choose from {habitat.PRESETS}")
     if odd := set(more) - set(MORE):
         raise ValueError(f"nothing called {sorted(odd)} to add; choose from {MORE}")
-    if "parts" in more and not habitat_preset:
-        raise ValueError("parts need habitats")
+    if {"parts", "streams"} & set(more) and not habitat_preset:
+        raise ValueError("parts and streams need habitats")
+    if margin < MARGIN_M or (scratch is not None and margin != MARGIN_M):
+        raise ValueError(f"the margin is {MARGIN_M} m or more, and no other in a cut split by basin")
+    if "streams" in more and scratch is None and margin < STREAMS_MARGIN_M:
+        raise ValueError(f"with less fine ground about the box its streams change as the box is moved: give a margin of {STREAMS_MARGIN_M} m or more")
     Rules(water, floodplain, heights, follow, beds)  # says at once if there is no such rule
     also = WATER_NEEDS.get((plan["water"][0], water), []) if plan["water"] else []
     if context is not None:
@@ -580,7 +611,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     wanted = {s for ids in plan.values() for s in ids} | set(also)
     if habitat_preset:
         wanted |= {terrain} if terrain else set()
-        wanted |= {"os_terrain50"} if context is not None else set()
+        wanted |= {"os_terrain50"} if context is not None or grid.crs == "EPSG:27700" else set()
     licence.check({s: raw.registry[s]["licence"] for s in wanted}, profile)
 
     root = Path(out) / profile
@@ -591,7 +622,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
             raise FileExistsError(f"{root} already holds a store; pass overwrite to replace it")
 
     call = {"region": region, "use": use or {}, "habitat_preset": habitat_preset, "terrain": terrain, "context": context and {"crs": context.crs, "res": context.res, "bounds": list(context.bounds)}, "block": block,
-            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "bands": list(bands), "by_basin": scratch is not None, "more": sorted(more)}  # fmt: skip
+            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "bands": list(bands), "by_basin": scratch is not None, "more": sorted(more), "margin": margin}  # fmt: skip
     raw.reach = grid
     raw.used.clear()
     wins = list(_windows(grid, block))
@@ -650,7 +681,13 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     classes, diag = [], None
     if habitat_preset:
         runoff = habitat.runoff(full["pr"], full["pet"])
-        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights, follow=follow, beds=beds, bands=bands, parts="parts" in more)
+        if margin > MARGIN_M:  # its own rain, or flows would change with the edge
+            n = math.ceil(margin / grid.res)
+            about, _ = climate_fields(raw, grid.refine(1, pad_cells=n), plan)
+            about = habitat.runoff(about["pr"], about["pet"])
+            about[n:-n, n:-n], runoff = runoff, about
+        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights, follow=follow, beds=beds, bands=bands, parts="parts" in more, streams="streams" in more, margin=margin)
+        named = {k: h.pop(k) for k in STREAMS if k in h}
         fifths = {k: h.pop(k) for k in PARTS if k in h}
         if "depth_to_bedrock" in full:
             h["soil_depth"] = np.fmin(h["soil_depth"], full["depth_to_bedrock"][..., None])
@@ -660,7 +697,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         for k, v in h.items():
             name = f"{k}[class]"
             full[name] = v
-            extra = {s: 1.0 for s in plan["substrate"] + (plan["depth"] if k == "soil_depth" else [])}
+            extra = {s: 1.0 for s in plan["substrate"] + (plan["depth"] if k == "soil_depth" else []) + (["os_terrain50"] if k == "hill_lift" else [])}
             declare(name, "habitat", *HABITAT[name], np.isfinite(v).all(-1), src | extra, confidence="prior")
         if "base_status[class]" not in full:
             fields["base_status[class]"] = {"group": "habitat", "units": "0-1", "status": "missing", "land_coverage": 0.0,
@@ -671,6 +708,12 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
             used_by[k] = sorted({*src, *also})
         if fifths:
             groups["parts"] = [{"field": k, "index": i} for k in fifths for i in range(fifths[k].shape[-1])]
+        for k, v in named.items():
+            full[k] = v
+            declare(k, "streams", *STREAMS[k], np.isfinite(v), src, confidence="prior")
+            used_by[k] = sorted({*src, *also})
+        if named:
+            groups["streams"] = [{"field": k, "index": None} for k in named]
         groups["habitat"] = [{"field": f"{k}[class]", "index": i} for k in h for i in range(len(classes))]
 
     ids = {s for v in used_by.values() for s in v}

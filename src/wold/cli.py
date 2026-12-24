@@ -4,7 +4,16 @@ import argparse
 import sys
 from pathlib import Path
 
-from .cut import ADAPTERS, FLOOD_RULES, REGIONS, WATER_MODES, cut, recut
+from .cut import (
+    ADAPTERS,
+    FLOOD_RULES,
+    MARGIN_M,
+    REGIONS,
+    STREAMS_MARGIN_M,
+    WATER_MODES,
+    cut,
+    recut,
+)
 from .grid import Grid, utm_grid
 from .habitat import BEDS, FOLLOW, HEIGHTS, PRESETS
 from .licence import PROFILES, LicenceError
@@ -53,7 +62,8 @@ def main(argv=None) -> None:
     c.add_argument("--bands", metavar="NORTHING[,NORTHING]", help="with --split, cut the box in bands parted here, each by itself; rivers may not reach 100 km past a band")
     c.add_argument("--follow", choices=FOLLOW, default="arrows", help="which way mapped rivers run in Great Britain: as the map says, or as the terrain lets them, as before 2026-12-23")
     c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
-    c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. parts: each cell's free ground in fifths by its drainage")
+    c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. parts: each cell's free ground in fifths by its drainage. streams: which cell's stream each cell drains to, and its flow; boxes only")
+    c.add_argument("--margin", type=float, default=MARGIN_M, metavar="M", help=f"fine ground read about the box, m; streams need {STREAMS_MARGIN_M} or more")
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
     r = sub.add_parser("recut", help="cut a store again by the settings in its manifest, and say what differs")
@@ -103,7 +113,7 @@ def main(argv=None) -> None:
         use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
         m = cut(
             grid, a.profile, a.out, Raw.default(download=not a.no_download), region=a.region, use=use, habitat_preset=a.habitats, terrain=a.terrain, context=Grid(grid.crs, 50, *a.context) if a.context else None,
-            block=a.block, overwrite=a.overwrite, water=a.water, floodplain=a.floodplain, heights=a.heights, follow=a.follow, beds=a.beds, scratch=a.split, bands=tuple(float(v) for v in a.bands.split(",")) if a.bands else (), more=tuple(v for v in a.more.split(",") if v),
+            block=a.block, overwrite=a.overwrite, water=a.water, floodplain=a.floodplain, heights=a.heights, follow=a.follow, beds=a.beds, scratch=a.split, bands=tuple(float(v) for v in a.bands.split(",")) if a.bands else (), more=tuple(v for v in a.more.split(",") if v), margin=a.margin,
             bank={k: v for k, v in {"scour": a.bank_scour, "flood_days": a.bank_flood_days, "floodplain_flood_days": a.floodplain_flood_days}.items() if v is not None},
         )  # fmt: skip
     except (LicenceError, ValueError, FileExistsError) as e:

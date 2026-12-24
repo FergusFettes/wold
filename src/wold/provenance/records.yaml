@@ -96,6 +96,14 @@ rules:
     cite: O'Loughlin 1986; Montgomery and Dietrich 1994
     read: unread
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
+  the stream of a small cell:
+    code: [habitat.cell_streams, habitat._next_cells]
+    equation: "its own channel or water; else the cell where most of its pixels first meet one on their way down"
+    status: prior
+    cite: ''
+    read: none
+    how: experiments/cell_streams.yaml. The largest flow in a cell stands for it. A cell by a ditch names the ditch
+    numbers: {}
   five parts of a square:
     code: [habitat.fifths, habitat.hollows, habitat.free_share]
     equation: 'ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2'
@@ -180,6 +188,14 @@ rules:
     read: none
     how: only the order of the materials is argued for
     numbers: {100.0: 'chalk and limestone, m2 a day', 20.0: 'sandstone, sand and gravel', 6: rock class, 15: rock class, 8: cover class}
+  smoothed heights:
+    code: [sources.terrain.os_terrain50_smooth, cut._over]
+    equation: "cubic spline through heights 50 m apart, read at the middle of each pixel"
+    status: measured
+    cite: ''
+    read: none
+    how: against lidar at 25 m on two build squares nearer than the 50 m squares and than straight lines between them, but for flat ground, where nothing helps (experiments/fine_cuts.yaml)
+    numbers: {50: 'm, between heights', 1000: 'm of margin, past which the edge is not felt', 3: cubic}
   natural lakes that a dam changed:
     code: [sources.ground.os_vmd_wild, sources.ground._lake_before, sources.ground._dammed, sources.ground.heart, sources.ground._vmd_of]
     equation: "today's reservoir, its shore moved in evenly until the surveyed area is left"
@@ -949,6 +965,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.terrain.ea_lidar
   - sources.terrain.os_square
   - sources.terrain.os_terrain50
+  - sources.terrain._terrain50
   - split.Layers.__init__
   - split.Layers.new
   - split.Layers.release
@@ -1158,6 +1175,8 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.SAME_LAKE: {status: prior, cite: '', what: "share of today's reservoir over which a lake keeps today's outline"}
   sources.ground.LAKE_BOX_M: {status: prior, cite: '', what: 'm round a lake in which its reservoir is looked for whole; changes no result'}
   sources.ground.LAKE_NEAR_M: {status: prior, cite: '', what: 'm from its point within which a lake is looked for'}
+  cut.MARGIN_M: {status: prior, cite: own, what: 'm of fine ground read about a box'}
+  cut.STREAMS_MARGIN_M: {status: measured, cite: own, what: 'm of fine ground about a box that names streams: experiments/cell_streams.yaml, does it hang on where the box lies'}
   cut.LIFT_M: {status: prior, cite: '', what: 'm, side of the squares on which the lift of wind over hills is worked out'}
   cut.BAND_REACH_M: {status: prior, cite: '', what: 'm more on either side when a box is cut in bands; checked against the rivers, so changes no result'}
   cut.REGIONS: {status: prior, cite: own, what: 'which sources a box in Britain, or elsewhere, is cut from if not told'}

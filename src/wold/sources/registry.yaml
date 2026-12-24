@@ -15,6 +15,21 @@ sources:
     - path: os_terrain50/terr50_gagg_gb.zip
       url: https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect
       sha256: d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7
+  os_terrain50_smooth:
+    title: OS Terrain 50, smoothed by wold to pixels of 12.5 m
+    had: 'the file of os_terrain50: wold raw os_terrain50'
+    version: OS Downloads API, Terrain50 GB
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.ordnancesurvey.co.uk/products/os-terrain-50
+      attribution: Contains OS data © Crown copyright and database right 2026
+      verified: '2026-12-12: OS OpenData, OGL v3'
+    notes: A cubic spline through heights 50 m apart. No new shape, whatever the size of the cell.
+    files:
+    - path: os_terrain50/terr50_gagg_gb.zip
+      url: https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect
+      sha256: d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7
   copernicus_glo30:
     title: Copernicus DEM GLO-30 Public (1 arc-second DSM)
     had: cut
@@ -1422,10 +1437,10 @@ sources:
     version: read by web feature service, 2026-12
     licence:
       class: licensed-no-redistribution
-      name: CC BY 4.0 by default, its providers' own terms not yet read
+      name: CC BY 4.0 by default; the British shapes of its Quaternary map say all rights reserved
       url: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
       attribution: EMODnet Geology, owned by the EU and licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license
-      verified: '2026-12-24: the terms page. Closed here until the terms of the providers behind the British waters are read'
+      verified: '2026-12-24: the terms page, the records of the layers, and the provider and copyright named on each shape in British waters. Closed here: BGS gives nearly all of them and reserves its rights'
     notes: Drift of the drowned land, by way of landsim's store. Only stores made by history.drowned hold anything of it.
   gebco2024:
     title: GEBCO 2024 Grid, sea floor heights

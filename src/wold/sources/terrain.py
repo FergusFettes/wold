@@ -12,6 +12,7 @@ import rasterio
 from affine import Affine
 from rasterio.enums import Resampling
 from rasterio.warp import reproject
+from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from ..grid import Grid, block_mean
 from . import Raw
@@ -41,12 +42,36 @@ def os_terrain50(raw: Raw, grid: Grid) -> np.ndarray:
     """50 m bare-earth DTM of Great Britain on a British National Grid, bilinear if finer."""
     if grid.crs != "EPSG:27700":
         raise ValueError("os_terrain50 needs EPSG:27700")
-    # Native 50 m mosaic over the box, then resampled if the grid is not 50 m.
-    pad = 100
+    z, x0, y1 = _terrain50(raw, "os_terrain50", grid, 100)
+    if grid.res == 50 and grid.xmin % 50 == 0 and grid.ymin % 50 == 0:
+        r, c = round((y1 - grid.ymax) / 50), round((grid.xmin - x0) / 50)
+        return z[r:r + grid.shape[0], c:c + grid.shape[1]]
+    method = "bilinear" if grid.res <= 50 else "average"
+    return warp(z, Affine(50, 0, x0, 0, -50, y1), grid.crs, grid, method)
+
+
+def os_terrain50_smooth(raw: Raw, grid: Grid) -> np.ndarray:
+    """OS Terrain 50 on finer pixels, by a cubic spline through its heights. It adds no shape that the 50 m map lacks."""
+    if grid.crs != "EPSG:27700" or grid.res > 50:
+        raise ValueError("os_terrain50_smooth needs EPSG:27700 and pixels of 50 m or less")
+    z, x0, y1 = _terrain50(raw, "os_terrain50_smooth", grid, 1000)  # so wide that the edge is not felt
+    sea = ~np.isfinite(z)
+    if sea.all():
+        return np.full(grid.shape, np.nan)
+    if sea.any():
+        z = z[tuple(distance_transform_edt(sea, return_distances=False, return_indices=True))]
+    ny, nx = grid.shape
+    r, c = (y1 - grid.ymax + (np.arange(ny) + 0.5) * grid.res) / 50, (grid.xmin - x0 + (np.arange(nx) + 0.5) * grid.res) / 50
+    out = map_coordinates(z, np.meshgrid(r - 0.5, c - 0.5, indexing="ij"), order=3, mode="nearest")
+    return np.where(sea[np.ix_(r.astype(int), c.astype(int))], np.nan, out)
+
+
+def _terrain50(raw: Raw, source: str, grid: Grid, pad: int) -> tuple[np.ndarray, int, int]:
+    """The 50 m squares over a box and `pad` m more, nan where the map has none, and their left and top edge."""
     x0, y0 = (math.floor(v / 50) * 50 - pad for v in (grid.xmin, grid.ymin))
     x1, y1 = (math.ceil(v / 50) * 50 + pad for v in (grid.xmax, grid.ymax))
     z = np.full((round((y1 - y0) / 50), round((x1 - x0) / 50)), np.nan)
-    with zipfile.ZipFile(raw.get("os_terrain50", TERRAIN50)) as outer:
+    with zipfile.ZipFile(raw.get(source, TERRAIN50)) as outer:
         for name in outer.namelist():
             if not name.endswith(".zip"):
                 continue
@@ -62,11 +87,7 @@ def os_terrain50(raw: Raw, grid: Grid) -> np.ndarray:
             r1, c1 = max(r, 0), max(c, 0)
             r2, c2 = min(r + t.shape[0], z.shape[0]), min(c + t.shape[1], z.shape[1])
             z[r1:r2, c1:c2] = t[r1 - r:r2 - r, c1 - c:c2 - c]
-    if grid.res == 50 and grid.xmin % 50 == 0 and grid.ymin % 50 == 0:
-        r, c = round((y1 - grid.ymax) / 50), round((grid.xmin - x0) / 50)
-        return z[r:r + grid.shape[0], c:c + grid.shape[1]]
-    method = "bilinear" if grid.res <= 50 else "average"
-    return warp(z, Affine(50, 0, x0, 0, -50, y1), grid.crs, grid, method)
+    return z, x0, y1
 
 
 GLO30 = "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com"
@@ -145,5 +166,6 @@ def _ea_tile(url: str, e: int, n: int, out) -> None:
         dst.write(np.where(np.isfinite(z), z, -9999).astype("float32"), 1)
 
 
-ELEVATION = {"os_terrain50": os_terrain50, "copernicus_glo30": copernicus_glo30, "ea_lidar": ea_lidar}
-NATIVE_M = {"os_terrain50": 50.0, "copernicus_glo30": 30.0, "ea_lidar": 10.0}
+ELEVATION = {"os_terrain50": os_terrain50, "os_terrain50_smooth": os_terrain50_smooth, "copernicus_glo30": copernicus_glo30, "ea_lidar": ea_lidar}
+HOLDS_M = {"os_terrain50_smooth": 50.0}  # how far apart its heights were measured, where that is more than a pixel
+NATIVE_M = {"os_terrain50": 50.0, "os_terrain50_smooth": 12.5, "copernicus_glo30": 30.0, "ea_lidar": 10.0}

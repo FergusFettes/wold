@@ -1,0 +1,38 @@
+question: Which river does each small cell drain to, and how much does it carry?
+why: "at 50 m most cells hold no channel. wold-engine lends a floodplain the water of its square's stream, and such a cell has none to borrow from"
+rule: >  # wold cut --more streams, boxes only
+  A cell that holds a channel or mapped water has its own stream: the largest mean flow among those pixels. Any other takes the stream of the cell where most of its pixels first meet a channel or
+  water on their way down. stream_east and stream_south count the cells to it, stream_flow is its flow in m3/s; all cells that name one cell share one flow. Not known where the way leaves the
+  margin of 1 km
+test:  # cell_streams.py, the four boxes at 50 m
+  - "at least 98 % of land cells name a stream"
+  - "every cell that is named names itself"
+  - "a stream is never higher than the cell that drains to it, by the cells' mean heights, in 95 % or more of cells"
+  - "the largest flow in the box within 10 % of the national river lines' largest there"
+expected, before it is built: "all pass but perhaps the last on the Humber, where the lines follow the recorded network and the box carries rivers in from 15 km only: the Trent or Ouse would come out far too small"
+not told: "the river that floods a plain. A cell beside a ditch names the ditch"
+first result, rivers from 15 km about:
+  named: "98.1 to 100 % of land. 3 to 4 % of cells hold a stream; the middle way to it is 510 to 710 m. Passes"
+  names itself: "all, and the flow is one. Passes"
+  not higher: "99.7 % or more, but 92.1 on the Humber: FAILS there. Its ditches cross ground flatter than the map's error"
+  largest flow: "1.02 of the lines' in the Lakes and Rannoch; 0.66 in Breckland and 0.01 on the Humber, where the Ouse is lost: FAILS on both"
+second run, before it is run: "the same with a wider box that holds the whole basin of each river: the Humber 160 by 220 km, Breckland 65 by 50. Expected: within 10 % on both, at under a minute and 4 GB"
+second result: "Humber 135 m3/s where the lines have 144, 0.94; Breckland 1.00. Passes. 72 and 63 s on a busy machine, 3.7 and 1.9 GB"
+so: "built, by name. Fifteen of sixteen tests pass; the Humber's 92.1 % of streams no higher than their cell stays a miss"
+use: "the wider box must hold the whole basin of the rivers that cross the cells, or their flow comes out small; the cut warns of it"
+where a stream goes next:  # asked by wold-engine, written before it is run
+  rule: "a cell with a stream of its own names the next such cell its largest stream runs into, next_east and next_south. The store then needs no file of national lines"
+  expected: "95 % or more of stream cells name a next one, flow never falls along a step, no ring, and a step is 1 cell in 95 % or more"
+  first run: "flow fell along 0.4 to 1.4 % of steps in three boxes: the way down crossed a cell that has a stream without being in it. Now it must be in the stream"
+  result: "99.8 % or more name a next one and flow never falls. Steps of one cell: 97.3 % in the Lakes, 96.5 Rannoch, 92.8 Humber, 90.9 Breckland: FAILS on two. The long ones, up to 109 cells, run where the way down leaves the stream for a dug channel and comes back"
+does it hang on where the box lies:  # shared-reviewer, 24 December 2026; the cure written before it is run
+  found: "yes. A box of 5 km moved by 1 km each way, both with the same wider box: of the 4 km they share, 98.3 % of cells name the same stream in the Lakes, 98.6 Rannoch, 94.5 Humber, 80.5 Breckland; two thirds of the Humber's flows are more than 20 % off. Rivers of the wider box are handed to the fine pixels 1 km out, and a stream comes in by another way when that edge moves"
+  cure: "--margin, metres of fine ground about the box, 1000 as before. Streams ask for 5000 or more, and are refused without"
+  expected: "stream and next cell the same in 99 % or more in all four boxes, flow within 5 %, shares of ground within 0.05 in 99 %. Under a minute and a half a box"
+  other boxes: "every small box with a wider one has this at 1 km: in Breckland at 100 m, 9 % of cells move a share by over 0.05. Left as it is, by name"
+  result:  # the four boxes at 50 m and each moved by 1 km; 12 s a cut
+    streams and next cells: "the same in all cells of all four boxes. PASSES"
+    flow: "within 5 % in all cells of the Lakes, Humber (worst 3.2) and Breckland (0.6), and in 98 % of Rannoch's, worst 15 %: FAILS there"
+    shares of ground: "within 0.05 in 99.4 % or more. PASSES"
+    on the way: "with 5 km alone a quarter of the Humber's flows were still over 5 % off, as the ground about the box took the rain of its edge. A margin over 1 km now has its own rain"
+    the four boxes cut anew: "every land cell names a stream; largest flow 0.94 to 1.05 of the national lines; streams no higher than their cell 91.8 % on the Humber, as before a miss"

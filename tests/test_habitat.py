@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pytest
 from conftest import BOX
@@ -173,3 +175,45 @@ def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw):
     for k in ("part_to_hollow", "part_drain", "part_slope"):
         assert one.fields[k].shape == (*BOX.shape, 5) and np.allclose(one.fields[k], two.fields[k], rtol=1e-4, equal_nan=True), k
     assert a["fields"]["rock_unit"]["enum"][-1] == "soft_clay"
+
+
+def test_a_cell_names_the_stream_it_drains_to():
+    """A channel down the third column of cells, all ground falling to it; the last row of pixels meets nothing."""
+    f, n = 2, 8
+    row, col = np.mgrid[0:n, 0:n]
+    meets = row * n + 5
+    meets[6:] = -1
+    flow = np.where(col == 5, 1.0 + row, 0.1)
+    here = row * n + col
+    down = np.where(col == 5, here + n, here)
+    down[-1, 5] = -1
+    got = habitat.cell_streams(meets, flow, down, f)
+    assert (got["next_south"][:2, 2] == 1).all() and (got["next_east"][:2, 2] == 0).all()
+    assert np.isnan(got["next_south"][2, 2]) and np.isnan(got["next_south"][:, [0, 1, 3]]).all()
+    assert (got["stream_east"][:3] == np.array([2, 1, 0, -1])).all() and (got["stream_south"][:3] == 0).all()
+    assert (got["stream_flow"][:3] == np.array([[2.0], [4.0], [6.0]])).all()
+    assert np.isnan(got["stream_flow"][3]).all()
+
+
+def test_streams_are_the_same_wherever_the_box_lies(raw, tmp_path, monkeypatch):
+    """On nearly flat ground, where a stream can come in by many ways."""
+    from conftest import X0, Y0
+
+    c = sys.modules["wold.cut"]
+    from wold.store import fetch
+
+    def plain(_, grid):
+        x, y = np.meshgrid(grid.xmin + (np.arange(grid.shape[1]) + 0.5) * grid.res - X0, grid.ymax - (np.arange(grid.shape[0]) + 0.5) * grid.res - Y0)
+        return 5 + y / 4000 + 0.8 * np.sin(x / 310 + y / 900) + 0.6 * np.sin(y / 270 - x / 700)
+
+    for k in ("os_terrain50", "os_terrain50_smooth"):
+        monkeypatch.setitem(c.ELEVATION, k, plain)
+    both = (X0 + 8500, Y0 + 8500, X0 + 11_000, Y0 + 11_000)
+    one, two = (X0 + 8000, Y0 + 8000, X0 + 11_000, Y0 + 11_000), (X0 + 8500, Y0 + 8500, X0 + 11_500, Y0 + 11_500)
+    how = dict(habitat_preset="mosaic", terrain="os_terrain50_smooth", more=("streams",), context=Grid("EPSG:27700", 50, X0, Y0, X0 + 20_000, Y0 + 20_000))
+    with pytest.raises(ValueError, match="margin"):
+        c.cut(Grid("EPSG:27700", 100, *one), "open", tmp_path / "x", raw, **how)
+    a, b = (c.cut(Grid("EPSG:27700", 100, *v), "open", tmp_path / k, raw, margin=5000, **how) and fetch(both, "open", tmp_path / k).fields for k, v in (("a", one), ("b", two)))
+    assert np.isfinite(a["stream_flow"]).mean() > 0.9
+    for k in c.STREAMS:
+        assert np.isclose(a[k], b[k], rtol=0.05, equal_nan=True).mean() > 0.99, k

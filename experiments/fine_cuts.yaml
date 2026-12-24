@@ -1,0 +1,53 @@
+question: Can the ground be cut at 50 m, so that a view may zoom that far, without moving what the land is?
+why: "OS Terrain 50 has a height every 50 m and a cell needs two pixels to a side, so 100 m is the finest today"
+rule:  # tree-lib/reports/fine-cuts-design.md
+  heights: "a cubic spline through the 50 m heights, in pixels of 12.5 m, by name: --terrain os_terrain50_smooth. Today's stays the default. It adds no shape that the 50 m map lacks"
+  wetness: "always over 50 m, on squares of the national grid, which cells of 25 m share. Cells of 50 m and more take the code they took"
+tried and left: "a spline bent until each 50 m square kept its mean. On two build squares (NY31, SE82) it is further from lidar than the plain one: 0.84 and 0.39 m in the middle against 0.68 and 0.37, and its slopes too"
+test:  # fine_cuts.py: palimpsest's four boxes of 5 km, at 50 and 100 m and 1 km, natural water, rivers from 15 km about
+  habitats: "each class's share of the box within 2 points of the 1 km cut"
+  wetness: "mean of the box within 5 % of the 1 km cut"
+  lidar: "height and slope at 25 m, middle miss no worse than the 50 m map's own squares. Lakes, Humber and Breckland, build squares all; Rannoch has no lidar"
+  cells of 25 m: "wetness within 5 % too, told but not asked for"
+expected, before the cuts:
+  - "habitats pass: no class over 1.5 points, the most on the Humber between valley floor and lower slope"
+  - "wetness passes in the Lakes, Rannoch and Breckland, within 3 %. The Humber is the risk: 0.855 to 0.903 in the trial, 5.6 %"
+  - "lidar passes: the Lakes 3.3 m to 0.7, the Humber as it was, Breckland as it was"
+  - "a box takes under 10 s"
+first result: "FAILED on two of eight: habitats in the Lakes, 2.6 points of upper slope gone to steep, and on the Humber, 2.04 of valley floor gone to lower slope. Wetness within 2.6 % in all four, lidar passes in all three"
+why the Lakes: "steep is 30 degrees or more on pixels of 50 m, and finer pixels are steeper: 15.4 % of the box at 12.5 m, 13.1 at 50 m. The ground does the same: lidar has 13.0 % at 50 m, 15.5 at 20 m, 16.9 at 10 m. So the class changes its meaning with the pixel"
+mend, before it is run: "steepness on smoothed ground is measured over the 50 m between the map's heights, at every pixel. Expected: the Lakes pass with 1 point or less, the Humber stays at its 2.04, which is a miss and is left as one"
+result, after the mend:  # furthest class in points against the 1 km cut, and wetness; cells of 25 m give the same as 50
+  lakes: "0.7 points, wetness +1.8 %"
+  humber: "2.04 points, valley floor to lower slope: FAILS by 0.04. Wetness +2.6 %"
+  breckland: "0.5 points, +0.3 %"
+  rannoch: "0.6 points, +1.8 %"
+  lidar, height and slope out in the middle: "Lakes 0.89 m and 1.08 degrees from 2.92 and 1.54; Humber 0.38 and 0.19 from 0.39 and 0.20; Breckland 0.32 and 0.25 from 0.41 and 0.27. Passes"
+  cost: "4 s a box once the maps are read"
+so: "seven of eight pass. Built by name, off by default; cells of 100 m and 1 km are as they were"
+the steep ground a 50 m map hides: "lidar finds 2.5 points more of the Lakes box over 30 degrees at 20 m than at 50 m. A fine cell does not show it, so that steep means the same at every size"
+still missing: "a field that names the river each cell drains to and its flow, which wold-engine needs before cells of 50 m run; its own test of water lost and shed, experiments/cell_size.py"
+three boxes not seen before, run by shared-reviewer after the mend:  # 50 m against 1 km, points and wetness
+  Snowdon: "0.8, +1.7 %"
+  Glen Coe, 54 % steep: "0.6, +1.9 %"
+  Dartmoor: "0.4, +0.5 %"
+small classes all move one way, by the same reviewer:  # % of the box, 1 km then 50 m
+  valley floor: {Lakes: [2.0, 1.6], Snowdon: [1.2, 0.9], Glen Coe: [1.1, 0.7], Dartmoor: [3.1, 2.8]}
+  floodplain: {Glen Coe: [1.8, 1.3], Dartmoor: [1.7, 1.3]}
+  riverbank: "0.3 to 0.4, 0.4 to 0.6, 0.6 to 0.9"
+  so: "about a quarter of the valley ground goes to lower slope and bank, and the Humber's miss is that drift and not chance. Alder and fen stand there. Harmless to look at; before trees are grown at 50 m, say what it does to them"
+  ways to a hollow: "Lakes, middle: 61 m at 1 km, 50 at 100 m, 66 at 50 m"
+lidar under 50 m: "mean wetness of cells of 50, 40 and 20 m was 0.515, 0.484 and 0.378; now 0.515 at all three. Steep on lidar is over 10 m and on Terrain 50 over 50 m: do not compare the two"
+the river's level:  # found by wold-engine's water test, experiments/cell_size.yaml
+  fault: "at 50 m the floodplain stands 1.35 m over its river on the Humber where 100 m and 1 km have 1.55, and 2.21 for 2.76 in Breckland. Its water comes 0.20 and 0.24 m nearer the surface"
+  cause, supposed: "a river pixel holds bank as well as water, and the rule takes off the bank's height by the share of the pixel that is bank. On smoothed ground it reckoned with pixels of 12.5 m, but the heights are still 50 m apart and hold as much bank as before"
+  mend, before it is run: "the share is reckoned over 50 m on smoothed ground, as steepness is"
+  expected: "floodplain height within 0.1 m of the 100 m cut on the Humber and within 0.2 in Breckland. Against lidar within 250 m of rivers of 20 km2 the 100 m cut is nearer than the 50 m one is today, and the mended one as near as it, to 0.1 m"
+  result: "FAILED. Rannoch closes, 1.39 to 1.62 m for 1.61; the Humber goes only from 1.35 to 1.37 and Breckland from 2.21 to 2.35. The mend is kept, as the share of bank follows the heights and not the pixel, but it was the lesser cause"
+  causes, by parts:  # the ground is the same to 0.02 m in both
+    Humber: "the river's own ground lies 0.19 m higher, 0.29 where both name one stream: smoothing fills the notch a narrow river lies in"
+    Breckland: "on finer pixels the way down meets a smaller stream first, 18 km2 for 27 in the middle, and less bank is taken off a small one"
+  against lidar, on ground both call floodplain within 250 m of large rivers:  # fine_rivers.py; m over the river in the middle, and how far out in the middle
+    Humber, lidar 1.92: {100 m: [2.28, 0.87], 50 m: [1.41, 0.66]}
+    Breckland, lidar 1.97: {100 m: [2.05, 0.50], 50 m: [1.84, 0.48]}
+  so: "neither is the truer: 100 m stands too high and 50 m too low, and square by square both miss by 0.5 to 0.9 m. Cells of 50 m are for looking at. Water and trees are run at 100 m or more until the heights come from lidar"
