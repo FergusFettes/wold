@@ -1,0 +1,17 @@
+# The usual air (hadcm3, a snapshot each thousand years) against the finer dates alone (hadcm3_fine: 0, 3, 6, 8, 10 and 12 thousand years, straight lines between), on every record open to wold that is not pollen. Written before finer_air.py was run
+why: "between the finer model's dates the release borrows a correction from other dates, and 1,000 and 7,000 BP stand off by 1.1 and 1.5 C in July (past_summers.yaml). In Kent the finer dates had the sign of the dry time right where the usual air had not (early_air.yaml)"
+seen before: "Hawes Water, Folkestone, Wateringbury and Church Stretton under both airs, in early_air.yaml. The northern midges under both too, in the first look at TraCE, though not scored against each other. So this is a sum over places already looked at, not a blind test; half the records are kept and stay shut"
+records:
+  warm: "midges of Lochnagar (two cores as one place), Talkin Tarn and Bigland Tarn, all samples after 11,700 BP (Temp12k, Kaufman et al. 2020); Hawes Water's eight readings; the year's warmth of Wateringbury's lime; Folkestone's beetles, inside or out"
+  dry: "Wateringbury's magnesium: dry from 11,000 to 8,000 BP, wetter by 7,500. Hawes Water's level: low from 9,960 to 6,000 BP (Jones et al. 2011, abstract)"
+score:
+  warm: "at each place the root of the mean square of ours less the record's, each from its own mean over the same samples, so by shape. The finer dates' less the usual's, with 90 % range by drawing the samples again, 1,000 times"
+  dry: "of the dates by five hundreds in the dry time, the share at which the year's rain less evaporation is under that of 0 BP; and whether 7,500 is wetter than 8,000 BP, in Kent"
+marks: # all for a change of the usual air to be brought to the reviewer
+  warm, better or level everywhere: "the finer dates no worse than the usual air by over 0.1 C at any place; a date outside Folkestone's beetles in neither more often"
+  dry: "no lower share at either place, and higher at one"
+expected:
+  warm: "within 0.1 C at every place, either way: all the airs lie nearer each other than the midges' error of 1 C. Lochnagar has the most samples about 7,000 BP and may go against the finer dates by 0.05"
+  dry: "Kent 7 of 7 for the finer dates, 2 or 3 of 7 for the usual; Hawes Water 8 or 9 of 9 for both"
+  so: "level on warmth, better on dryness: the marks met by a small thing at one place, and by the weakness of the rest"
+what it cannot say: "whether a true short swing is lost. Only a record good to under 1 C at 7,000 BP in the south-east could, and there is none"
