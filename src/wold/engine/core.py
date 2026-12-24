@@ -70,6 +70,7 @@ class Places:
     fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
     feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
     through: np.ndarray | None = None  # (places, habitats), mm a day that wet soil lets up or down through a floor with permeable ground below; 0 for shut
+    both_ways: np.ndarray | None = None  # (places,), true where the held floodplain trades water with its river, towards the river's level that `head` gives, in place of draining to it
     plain_m: np.ndarray | None = None  # (places,), width of the floodplain along its stream, m. Its share of SQUARE_M if not given, which is right only for cells of that size
     sea: np.ndarray | None = None  # (places,), height of the sea over the stream, m, where the tide reaches; nan elsewhere
     rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
@@ -488,6 +489,11 @@ class Engine:
         wide = SQUARE_M * p.area if p.plain_m is None else np.asarray(p.plain_m, float)[:, None]
         days = 4 * sy * (wide / 2) ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 1e-6))
         new = {"base": p.soil_depth, "held_yield": sy, "seep_days": np.maximum(days, 1e-3)}
+        if p.both_ways is not None:
+            both = on & np.asarray(p.both_ways, bool)[:, None]
+            was["through"] = np.zeros(none.shape) if p.through is None else p.through
+            new["through"] = np.where(both, 1000 * sy * p.soil_depth / new["seep_days"], was["through"])
+            new["seep_days"] = np.where(both, np.inf, new["seep_days"])
         return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 
     def _full_below(self, p: Places) -> Places:

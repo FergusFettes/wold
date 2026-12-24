@@ -695,6 +695,14 @@ rules:
     read: source
     numbers: {1.0e-6: 'keeps a division from nought'}
     how: 'options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole'
+  the sea behind the rivers:
+    code: [history.sea.Behind.__init__, history.sea.Behind.__call__, history.sea.levels]
+    equation: "level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below"
+    status: adapted
+    cite: 'Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage'
+    read: none
+    numbers: {0.5: 'middle of a pixel', 1.0e+3: 'metres in a kilometre', 1230: 'rows of the national grid', 660: 'its columns', 27700: 'the national grid', 4326: 'latitude and longitude'}
+    how: "an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them"
   bogs and fens through time:
     code: [history.peat.bogs, history.peat.fens, history.peat.ground, history.peat.weather, history.peat._kept]
     equation: 'every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time'
@@ -837,6 +845,10 @@ tables:     # lookup tables and single constants in the modules
   history.peat.SOIL_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of soil at the start'}
   history.peat.LITTER_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm, the depth litter gathers in'}
   history.peat.BOG_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
+  history.peat.DEEP_M: {status: prior, cite: 'landsim priors/water.yaml, 1 to 2.5', what: 'm of water in which reeds and sedges still lay peat'}
+  history.sea.KYR: {status: published, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}
+  history.sea.SPRING: {status: adapted, cite: 'landsim, from the NOC tide atlas between Humber and Norfolk', what: "half a spring tide over the height of the moon's tide"}
+  history.sea.POND: {status: prior, cite: 'landsim priors/water.yaml, 0 to 1', what: 'where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)'}
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
   history.peat.EVERY: {status: measured, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}

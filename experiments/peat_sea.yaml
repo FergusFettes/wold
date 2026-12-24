@@ -15,3 +15,12 @@ expected:
   depth there: "1 to 2 m in the middle"
   Scotland's carses, the sea above today's 8,000 to 3,000 years ago: "peat over ground the sea had held; in the rule under water over 2 m deep for some of that time, so little peat before 5,000"
   above 10 m: "nothing changes on 99 squares in 100"
+result:  # 150 building squares of each kind, floodplain over a tenth; litter under water and as roots
+  under 10 m, dry, peat mapped: "peat on 57 %, 50 to 70 foretold; 0 % without the sea"
+  under 10 m, dry, none mapped: "37 %, 25 to 45 foretold; 0 % without"
+  depth there: "1.46 m in the middle where peat is mapped, 1 to 2 foretold, and 0.6 m where none is"
+  start there: "2,300 years ago in the middle, 4,000 at the earliest tenth, for 4,000 to 3,000 foretold: FAILED"
+  wetter: "91 % before and after where peat is mapped, 71 to 87 % where none is"
+  Scotland: "where none is mapped 35 to 83 %, begun 9,600 years ago, for little before 5,000 foretold: FAILED. No silt settles there and no salt keeps peat off"
+  above 10 m, out of the sea's reach: "no square changes with the sea; 28 to 27 % by the two-way trade with the river"
+  so: "the sea brings the fens of the dry east. They come thousands of years late, as the run starts on ground that has the silt and peat of 8,000 years in it already. That ground, and silt, come next"

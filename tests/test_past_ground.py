@@ -89,3 +89,28 @@ def test_roots_rot_from_where_they_are_put():
             left, deep = np.exp(-rate * way(z)), max(z, P.ROOTS_M)
             assert np.isclose(P._roots(rate, np.array(z), True), (left * np.exp(-x / P.ROOTS_E)).mean() * 6 / P.ROOTS_E, rtol=2e-3)
             assert np.isclose(P._roots(rate, np.array(z), False), left[x < deep].mean(), rtol=2e-3)
+
+
+def test_the_sea_backs_up_rivers_whose_beds_lie_below_it_all_the_way(tmp_path, monkeypatch):
+    """Four river pixels a kilometre apart, west to east, out to sea in the west. The third is a sill."""
+    from wold.history import sea
+
+    at = np.array([[1229, 0], [1229, 1], [1229, 2], [1229, 3], [1228, 3]])
+    np.savez(tmp_path / "lines.npz", cell=24_599 * 13_200 + np.arange(4) * 20, down=np.array([-1, 0, 1, 2]), z=np.array([-3.0, -1, 2, 1], "f4"))
+    monkeypatch.setattr(sea, "levels", lambda raw, x, y: np.repeat(np.arange(14.0)[:, None], len(x), 1))
+    b = sea.Behind(tmp_path / "lines.npz", None, at)
+    assert b.sill.tolist() == [-3, -1, 2, 2, 2] and (b.x == 25).all() and (b.y == 25).all()
+    assert np.allclose(b(0), [3, 1, 0, 0, 0]) and np.allclose(b(1500), [4.5, 2.5, 0, 0, 0]) and np.allclose(b(2500), [5.5, 3.5, 0.5, 1.5, 1.5])
+
+
+def test_fens_follow_the_rivers_level():
+    """In a dry country a floodplain lays no peat over a low river, lays it where the river stands a little over it, and none under deep water."""
+    from wold.history.peat import fens
+
+    one = np.ones((3, 1))
+    p = Places(list("abc"), ["floodplain"], one, one * 0.5, one * 0, one * 0.4, np.full((3, 1), "silt_loam"), to_channel=np.full(3, 250.0), plain_m=np.full(3, 300.0))
+    warm = np.array([4, 4, 6, 9, 12, 15, 17, 16, 14, 11, 7, 4], float)
+    pet = np.array([10, 15, 35, 55, 85, 100, 105, 90, 60, 35, 15, 10], float)
+    year = {k: np.broadcast_to(v, (1, 3, 12)) for k, v in {"tas": warm, "pr": np.full(12, 48.0), "pet": pet}.items()}
+    d = fens(p, lambda age: year, every=500, years=2, told=False, drowned=True, roots=True, height=2.0, river=lambda age: np.array([0.0, 2.2, 9.0]), steps={"simple": 10, "detailed": 10}, level="mean")[-1, 0]
+    assert d[0] < 0.05 and d[1] > 0.3 and d[2] == 0

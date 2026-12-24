@@ -48,6 +48,7 @@ def main(figures: str, out: str) -> None:
         "<b>Wet hills are on the old evaporation</b> in the default run: too little is lost there. The run by sun, damp and wind is the other choice.",
         "<b>Fens lie where today’s floodplains are: that is given, not found,</b> and nothing is scored with it. Each is also given 10 mm of ground water a month, so nearly every floodplain grows a fen, in dry country too, though its summer water there is too deep.",
         "<b>Not in wold:</b> the rising sea and the land lost to it, silt, lakes, trees, fire, cutting and draining, Ireland. landsim’s Ireland is drawn and not scored.",
+        "<b>landsim’s start is not blind.</b> Its old ground is today’s less the mapped thickness of silt and peat laid since, so its deep peat in Fenland fills a hole dug from the geological map. wold starts on today’s ground.",
     ]) + "</ul>"
     how = ("<p>Both models grow their peat, from bare ground 11,700 years ago; neither copies it from a map of peat. wold takes one flat piece of ground a square kilometre, its rock, slope and today’s rivers; the climate of each "
            "thousand years; and works the water of twenty sampled years a century, twenty steps a month. The peat maps are used here on 45 % of the country, the part kept for building. A square is mapped as peat where half of it is; "
