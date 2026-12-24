@@ -16,7 +16,7 @@ import peat_sample
 from wold.engine import Engine
 from wold.history import nation, peat
 from wold.history.guard import before
-from wold.history.peat import BOG_M, RULES, START, WASHED
+from wold.history.peat import BOG_M, START, WASHED
 from wold.sources.ground import transmissivity
 
 SLOPES = (0, 5, 10, 15, 20, 90)
@@ -55,10 +55,10 @@ def one(args):
         (Sloping,),
         how | {"side": k if not isinstance(k, str) else float(k[1:])},
     )
-    _, bog, _, lost = nation.one(
-        (path, s, 20, 1, RULES["standard"] | {"washes": WASHED})
-    )
-    return s, bog[:, 0], lost
+    with np.load(path) as z:
+        p, at = nation.take(z, s)
+    bog, lost = peat.bogs(p, lambda age: {v: a[:1] if v == "pet" else a for v, a in at(age).items()}, 1, **nation.month(20), washes=WASHED)
+    return s, bog[:, 0].astype("f4"), lost
 
 
 def under(path, store, s):
@@ -143,10 +143,13 @@ def score(path, *arms):
         name, file = a.split("=")
         d = np.load(file)["bog"]
         bog, start = d[-1] >= BOG_M, START - 100 * (d >= BOG_M).argmax(0)
-        right = lambda q, b=bog: 100 * mapped[q][b[q]].mean()  # noqa: E731
-        rain = lambda q, b=bog: (
-            100 * mapped[q][np.argsort(-spare[q])[: b[q].sum()]].mean()
-        )  # noqa: E731
+
+        def right(q, b=bog):
+            return 100 * mapped[q][b[q]].mean()
+
+        def rain(q, b=bog):
+            return 100 * mapped[q][np.argsort(-spare[q])[: b[q].sum()]].mean()
+
         every = np.arange(len(s))
         print(
             f"{name}: bogs {100 * bog.mean():.1f} % of squares; right {right(every):.1f}, the rainiest {rain(every):.1f}, over them {ranged(lambda q: right(q) - rain(q), blocks).round(1)}; finds {100 * bog[mapped].mean():.0f} %"
