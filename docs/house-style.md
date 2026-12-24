@@ -61,6 +61,11 @@ They are not a package of their own: some 350 lines do not earn one, and leaning
 
 `[tool.ruff.lint]` and `.pre-commit-config.yaml` are copied from wold. No line length. `experiments/` and `checks/` are held to the basic rules only, since they are records. Hooks: ruff, types of the public face, no file over 1 MB.
 
+`.github/workflows/quick.yaml` runs lint, types and all tests on made-up data: 4 minutes a run. A push starts nothing. It runs once a night after a day with commits, on pull requests and by hand, about 120 of the
+free minutes a month. The long suite and the proof of sameness stay on the laptop, before each commit.
+
+Coverage was measured once, on 24 December 2026: 75 % of lines, and more in truth, for compiled kernels are not seen. No target.
+
 ## Proof of sameness
 
 `scripts/same.py` runs a handful of small pieces that between them touch every module, hashes each field, and names what differs. It takes under a minute. Every commit that is meant to change form only keeps every hash; a commit meant to change results writes new ones and says so. Show once that it can fail: move one constant by a part in a billion.
