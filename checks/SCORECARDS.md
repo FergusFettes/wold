@@ -53,12 +53,15 @@ Costs are for all Britain at 1 km, 239,521 squares, one thread of a laptop under
 
 | Setting | Tried | Cost | Off by | Can it go coarse? | From |
 |---|---|---|---|---|---|
-| Steps in a month, for the water of present-day ground (`--water-steps`) | 1, 2, 4, 10, 20 | 1.8, 2.8, 4.4, 7.6, 16.6 s a year | Summer water at nine places in ten: 0.78, 0.21, 0.11 m for 1, 2 and 4 steps; drought index 0.055, 0.03, 0.013 | Yes, to 4 with the month's mean level. One step is wrong on ground that holds water | `experiments/month_steps.yaml` |
-| Steps in a month, for growing peat | 2, 4, 10, 20, 40, 80 | in proportion | Depth at the middle bog, against 20 steps: 57, 37, 12 % too thin at 2, 4 and 10; 20 is itself 7 % under 40 and 10 % under 80. Where bogs lie: 95.1, 97.9, 99.8 % of squares alike at 2, 4, 10 | No. Extent can take 10, depth cannot | `experiments/peat_nation.yaml` |
+| Steps in a month, for the water of present-day ground (`--water-steps`) | 1, 2, 4, 10, 20 | 1.6, 2.2, 3.3, –, 11.6 s a year | Summer water at nine places in ten: 0.78, 0.21, 0.11 m for 1, 2 and 4 steps; drought index 0.055, 0.03, 0.013 | Yes, to 4 with the month's mean level. One step is wrong on ground that holds water | `experiments/month_steps.yaml` |
+| Steps in a month, for growing peat, the level read as the month's mean | 3, 5, 10, 20, 80 | 2.8, 3.8, 5.7, 8.9, 29 s for 100 squares and 11,700 years | Depth at the middle bog against 80: 24, 12, 4, 0.6 % too thin; at nine bogs in ten 70, 48, 16, 5 %. Where bogs lie: 96.5, 97.0, 99.5 % alike, all at 20 | To 10 for a quick look; 20 otherwise | `experiments/peat_speed.yaml` |
+| The same, the level read as the step begins (the first national run) | 20 | as above | 12 % too thin in the middle, 28 % at nine in ten | No: use the mean | same |
+| One step a month on ground where nothing holds water up, for growing peat | 1, 20 | a quarter less time | None: bogs and depths the same on 300 squares | Yes | same |
 | How often the ground is moved, for peat | 10 years, 100 years | a quarter of the time at 100 | With 20 years of water a century: 99.4 % of squares alike, nine depths in ten within 6 % | Yes | same |
 | Years of water worked a century, for peat | 5, 10, 20, 30, 100 | in proportion | Bogs 4 to 5 points too many at 5, 1 to 2 at 10, under 0.5 at 20 | Yes, to 20 | same |
 | Size of a cell, for water | 100 m, 250 m, 1 km | 100, 16 and 1 times the cells | Evaporation and flow within 5 mm a year; floodplain water within 0.08 m | Yes, for the year's water. Not tried for peat, bogs or trees | `experiments/cell_size.yaml` |
 | Climate through time | 1 snapshot in 1,000 years, joined by straight lines | 2 s, then 0.04 s an age | No finer one to hold it against | untested | `src/wold/history/climate.py` |
+| Years between meetings of trees and water (`wold.exchange`) | 1, 10 | the country's water 1 s a year on every thread of a laptop, with its weather 1.2 s | Fields alike once crowns are alike. With trees: weald's test, to come | untested | `tests/test_exchange.py` |
 | Size of a pixel, for choke points | 50, 100, 250 m | | see check 6.11 | see check 6.11 | `checks/c6_11_pixel_size.py` |
 
 

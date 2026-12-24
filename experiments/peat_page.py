@@ -8,7 +8,7 @@ from pathlib import Path
 
 RUNS = {"warmth": "first run", "sun": "by sun", "level warmth": "corrected", "litter warmth": "litter mended"}
 WHY = {
-    "under 10 m, under 800 mm": "Fenland and other low coasts. landsim lets the sea and the ground water rise and pond there; wold has neither, and grows fens only on today’s floodplains, drawn apart from bogs.",
+    "under 10 m, under 800 mm": "Fenland and other low coasts. landsim’s part is half given: its ground there is dug by the mapped thickness of silt and peat. Then it lets the sea and the ground water rise and pond; wold has neither, and grows fens only on today’s floodplains, drawn apart from bogs.",
     "10 to 200 m, under 800 mm": "Both agree: hardly any.",
     "under 200 m, 800 to 1,200 mm": "wold holds water up wherever the ground cannot carry the spare rain away. landsim asks for rain 1.8 times the evaporation.",
     "under 200 m, wetter": "The same rule on wetter ground; and in the first run wold’s litter stops rotting once it is under water, so bogs run deep.",
@@ -37,7 +37,7 @@ def main(figures: str, out: str) -> None:
         + "".join(f"<td>{pct(v[a][1])}</td><td>{v[a][2]:.1f}</td>" if v[a][1] >= 0.01 else "<td>0 %</td><td>–</td>" for a in arms) + f"<td class=why>{WHY[n]}</td></tr>"
         for n, v in d["where"].items())
     where = "<table><tr><th>Land, by height and yearly rain</th><th>km²</th><th>landsim</th><th>depth, m</th>" + "".join(f"<th>wold bogs, {RUNS[a]}</th><th>depth, m</th>" for a in arms) + f"<th style='text-align:left'>What does it</th></tr>{rows}</table>"
-    ways = [("landsim", score[last]["landsim's peat"]), ("the wettest squares, as many as landsim’s", score[last]["the wettest squares, as many as landsim's peat"])]
+    ways = [("landsim, half given in the lowlands", score[last]["landsim's peat"]), ("the wettest squares, as many as landsim’s", score[last]["the wettest squares, as many as landsim's peat"])]
     for a in arms:
         ways += [(f"wold, {RUNS[a]}", score[a]["wold's bogs"]), ("the wettest squares, as many as wold’s", score[a]["the wettest squares, as many as wold's bogs"])]
     rulers = ("<table><tr><th>Against the peat maps</th><th>finds</th><th>right</th><th>landsim’s ruler: finds</th><th>right</th></tr>"
