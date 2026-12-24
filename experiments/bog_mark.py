@@ -1,5 +1,16 @@
 """The mark for bog dates (mark-bog-dates.md, by the librarian) on runs through history. Build records and bases only.
 
+Runs scored before on the same bases, by other measures: now, clog, pair and parts. On the dated peats, by an older mark: those and ground. fifths on neither.
+
+Six of the 27 bases have more than one date. In all six the source gives each date a core or site of its own, and says no more:
+  place 8    Robinson's Moss; Tintwistle Knarr
+  place 11   Fleet Moss; Thorton Mire
+  place 17   Carneddau 3; 5
+  place 22   Pen Rhiw CAR26 MonolithH; Pen Rhiw Wen Mon M CAR14
+  place 25   Round Loch of Glen Head 522; 526; S11; S14; S18 A; U12; U16; U18; U6; U9
+  place 32   Cross Lochs 1; 2; 3; 4
+So each is of several cores, and its age is the middle of them.
+
 uv run python experiments/bog_mark.py squares IN.npz BASES.csv BASES.npz PLACES.npz       what mark 1 and mark 2 read, each with 50 squares of the kept runs
 uv run python experiments/bog_mark.py same NEW.npz KEPT.npz                               stops where a run grown on them is not the run that was named
 uv run python experiments/bog_mark.py time BASES.npz NATION.npz NAME=RUN.npz ...          mark 1; NAME=NATION.npz for the national run itself
@@ -177,6 +188,7 @@ def mark_1(where_file, nation, *runs):
             time(z | {"base_age": z["base_oldest"]}, start(peat), np.random.default_rng(1))
         print(f"     peat today by fen alone near {alone(fen, z, z['base'])} of 27 bases")
         begun.append(MIDDLE[0] + 50 if title != "the mark" else MIDDLE[(peat >= BOG_M).any(1).argmax()] + 50)
+    print("0.1 m of peat takes time to gather, so a start lies somewhat after the first peat, by the same rule for every run")
     print(f"FIRST century with peat, the latest of the runs, begins {min(begun)}")
 
 
