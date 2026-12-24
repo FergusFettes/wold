@@ -18,7 +18,20 @@ what others say of it:
   pollen climates: "a fall of 0.6 to 0.9 C there. They rest on British pollen, so they cannot be used to judge woods"
 judgement:
   - "warmer and drier than today: likely, on both sides. By how much is not known in the south-east; no independent record there was found"
-  - "2.7 C and a sixth less rain, arriving and leaving within a thousand years, is more than any other record at hand shows, and its size is that of the model's chance from one thirty years to the next: 1,000 BP stands out by 1.1"
+  - "2.7 C and a sixth less rain, arriving and leaving within a thousand years, is more than any other record at hand shows"
   - "so a wood that dies at 7,000 BP in the south-east is no proof against the tree rules, and one that lives is no proof for them"
 reach of it: "wold's own runs through time use the same snapshots, peat's too"
 not settled: "whether to smooth the thousand years. That is a choice about forcing for all runs, not made here"
+is it chance:  # past_chance.py
+  measured: "over the box a real July differs from the next by 1.20 C (142 years, trend off, no memory from year to year), so a thirty-year mean wanders 0.22 and stands 0.27 from the mean of two others. Rain 21 mm a year, 12 in May to August"
+  7,000 BP: "July is 1.5 C from its neighbours, over five times that; rain 68 mm, three times; May to August 34 mm, nearly three times. 1,000 BP's 1.1 C is four times"
+  so: "not the luck of thirty years, unless the model's summers vary far more than Britain's, which was not checked. Smoothing cannot be called taking out noise, and chance gives no width for it"
+  what else could: "each thousand years is a run of its own (landsim's study says so of the thirty years; the rest is my reading): its own coast and ice, changed in steps, an ocean not yet settled, or a slow swing of the ocean caught at one phase. Which, is not known here"
+  odd: "the model's own July at 7,000 BP is 2.8 C up and its June 0.6 down; the year as a whole is 0.1 cooler than year 0"
+other climates over three south-eastern points, July C at 8,000, 7,000 and 6,000 BP:  # landsim's sources_points.csv: Thames, Lincoln, Essex
+  HadCM3: "18.1, 19.1, 17.1; rain 572, 545, 646 mm"
+  TraCE: "16.0, 15.9, 15.9; rain 587, 584, 595. No warm summer at all,"
+  Erb 2022 and Osman 2021: "19.6 and 19.3 at 7,000. Yearly means only: landsim lends them HadCM3's months and rain, so they are no second opinion on July. Erb's year is 0.6 C warmer than year 0 at 7,000, the most at 6,000. It takes in 8 pollen sites about Britain and the chironomids, so it cannot judge woods"
+  from pollen: "15.9, 17.4, 16.6; rain 670, 637, 672. Cannot judge woods"
+  so: "of the two degrees between 7,000 and 6,000 BP, TraCE has none and pollen 0.8; 1.2 to 2.0 C is HadCM3's alone"
+second choice: "TraCE, by CHELSA: monthly warmth and rain each century, on landsim's disk, CC BY-SA 4.0: what is made from it must carry the same licence. Another model, not a record. AWI-ESM (Zenodo 24361770 and 24362042, monthly, 78 GB) is larger than a download allowed without asking"
