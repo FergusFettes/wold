@@ -60,3 +60,10 @@ two thresholds:  # landsim's third idea: rain must be 1.8 times evaporation to s
   question: "does wold's water already make peat harder to start than to keep? Then no threshold is to be added"
   test: "the same squares begun with 1 m of peat 11,700 years ago, for bare soil. Bogs that last to today only when given are ground that keeps peat and cannot start it"
   expected: "a gap, but a small one: bogs on 4 to 8 more squares in a hundred, nearly all on tight ground with rain 1.3 to 2 times evaporation. On ground that drains the metre rots away within 2,000 years"
+  result, 800 build squares:  # litter under water and as roots
+    bogs: "on 31 % from bare soil and 98 % from a metre of peat. FAILED by ten times: 66 more squares in a hundred, for 4 to 8"
+    by rain over evaporation, tight ground, from bare soil: "2 % at 1 to 1.3, 6 at 1.3 to 1.6, 34 at 1.6 to 2, 83 at 2 to 3, all above"
+    from a metre of peat: "79 % where evaporation is over the rain, 100 % elsewhere, on ground that drains as on tight. After 2,000 years none is lost"
+  so:
+    no threshold is to be added: "wold's own water puts the start near twice the evaporation, where landsim's prior has 1.8"
+    a fault: "peat once there will not go. Its foot is shut whatever lies below, and by the conductivity of blanket peat it would pass 14 mm a year at most. Raised bogs of the dry east (Thorne, Holme Fen) do live near 0.9; blankets on gravel do not. Loss by drying, burning and washing away is not in wold. A run through history does not meet this from bare soil, but peat that spread, or a start with peat, would"
