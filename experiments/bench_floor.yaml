@@ -11,3 +11,10 @@ then: "if no worse, the floor may face Yarnton, once"
 four steps on every other place, expected:  # bench_steps.sh, written before it is run; weald fd820d2, which keeps the wet limits the forecasts above were made on
   dry places: "basal area within 1 m2/ha and no share moved by 5 points at chalk, clay, dry_east, limestone, sandy_heath, upland, pinewood_glen, wet_west; coast within 3 and 10"
   so: "if that holds and the fens go as above, four steps a month become the default for water under trees"
+result, wet places:  # weald 3a3e412 and fd820d2, alike to the last figure; basal area m2/ha and alder share, seed everywhere, then local seed only
+  one step to four: "fen 21.0 and 0.11 to 13.8 and 0.37, local 11.2 to 6.3; fen_swaton 13.7 and 0.38 to 11.4 and 0.54, local 3.5 to 2.7; fp_chalk 12.6 and 0.43 to 14.9 and 0.55; fp_clay, fp_sand and dry_riverbank within 1.5. As foretold; the fens' woods are thin"
+  open floor: "fp_clay 41.6 to 43.1, fp_sand 34.9 to 36.9: not thinner, as was foretold. fp_chalk 14.9 to 42.3, alder 0.55 to 0.00, beech first: the wet wood of a chalk valley becomes dry forest"
+  soaking on the open floor: "no change over 0.5 m2/ha at the three open places, seed everywhere. On floors still shut it thins fens to 9 to 10 m2/ha"
+  weald f2540ad: "its wet limits had changed unannounced, so fens there carry oak and lime at 34 m2/ha; mended in fd820d2. Not used for the verdict"
+verdict: "the bar as written is met, since no place loses basal area against four steps. It was the wrong bar: it does not see a wet wood turned dry. By what the coupling brief fears, wet ground tipped the other way, this is worse. The open floor stays off and Yarnton stays shut"
+likely fault: "the river at Upavon counts as flashy, its basin only 16 % chalk, so its plain stands 0.75 to 1.2 m over the ground water. Much of the rest is sandstone, which feeds rivers as evenly. Boxford was too dry by the rule as well, 0.49 m for 0.18 in summer. To try first: bankfull by all rock that feeds rivers slowly, measured at the build gauges as before"
