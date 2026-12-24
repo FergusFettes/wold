@@ -20,3 +20,13 @@ changed after a trial of 60 squares, before any national run:
   rule: "over 1 m of peat, a prior near the height of a river's bank, a fen stands over the water that feeds it, and goes on as a bog: no feed, moss litter, water shed through loose peat and down the slope of its own dome"
   still wrong, left as it is: "flat ground under much rain grows 5 to 20 m, bogs and raised fens alike: loose peat sheds the rain with water 3 to 5 cm down, and litter so near the water is mostly kept"
   forecast corrected: "fens in the dry east are not nearly none: 0.1 m or more on a quarter of the trial's floodplains under 700 mm, at most 1.2 m; on all of them over 700 mm"
+result, a century's step:  # squares, warmth and sun; bogs in the truth 32.8 and 39.2 %
+  other weather, every ten years: "bogs +0.0 and +0.3 points, 99.6 % alike, nine in ten depths within 1.2 %"
+  20 years a century: "+0.0 and +0.3, 99.4 %, 5.7 %. Passes"
+  10 years a century: "+2.0 and +1.3, 98.4 %, 6.8 %; in other weather +1.0 and +1.0, 99.0 %, 4.9 %. Fails the share of bogs"
+  5 years a century: "+4.0 and +4.6, 95.8 %, 13.5 %. Fails"
+  why: "too few years make more bogs, not fewer: some centuries draw a wet handful, and a bog once begun mostly stays. Forecast wrong on ten"
+  used: "20 years a century"
+steps in a month, forecast:  # peat_nation.py clock IN.npz month, against 20 steps in the same weather
+  4 steps, the month's mean level: "passes the same marks, at a third of the time"
+  2 steps: "fails on the share of bogs"

@@ -46,10 +46,10 @@ def soils(store, at, p, tas):
     return one
 
 
-def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spread=0.3, every=EVERY, water_years=WATER_YEARS):
+def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spread=0.3, every=EVERY, water_years=WATER_YEARS, **engine):
     """Peat, m, at every hundred years from the start: (times, covers, places). `climate(age)` gives the averages of a time, for all runs or by run. The ground moves every `every` years, by `water_years` years of water."""
     n, wood, aged = len(runs), np.array([v[0] for v in runs.values()])[:, None], {i: soil(v[1]) for i, v in enumerate(runs.values()) if v[1]}
-    e = Engine(p, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", top_m=CHEM["top_m"][0] if aged else top_m)
+    e = Engine(p, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", top_m=CHEM["top_m"][0] if aged else top_m, **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand, as cover given from outside takes bare ground
     peat, rng, out = np.zeros((n, len(p.names))), np.random.default_rng(seed), []
     shape = (n, len(p.names), 1)

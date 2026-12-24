@@ -1,7 +1,7 @@
 """wold's peat over all Britain, 11,700 years at 1 km (peat_nation.yaml).
 
 uv run python experiments/peat_nation.py prepare STORE LINES IN.npz     WOLD_RAW_PATH set; what the run reads, with no raw map in it
-uv run python experiments/peat_nation.py clock IN.npz                   ground moved every century against every ten years, 400 squares
+uv run python experiments/peat_nation.py clock IN.npz century|month     ground moved every century against every ten years, 400 squares
 uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES   both arms, bogs and fens"""
 
 import sys
@@ -18,14 +18,14 @@ from past_ground import BRITAIN
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from wold.engine import Engine, Places
-from wold.engine.params import CANOPY, COVER_TEXTURE
+from wold.engine.params import CANOPY, COVER_TEXTURE, STEPS
 from wold.grid import Grid
 from wold.sources import Raw
 from wold.sources.climate import sunny
 from wold.store import fetch
 
 COARSE, BLOCK = 20_000, 500  # m between points where the climate's change is worked out; squares a process takes at once
-EVERY, YEARS = 100, 10  # the ground moves once a century, by the water of ten of its years
+EVERY, YEARS = 100, 20  # the ground moves once a century, by the water of twenty of its years
 FLOODPLAIN = 2
 REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, and lives on rain as a bog
 KEYS = ("area", "soil_depth", "height", "wetness", "to_channel", "slope", "tight", "texture")
@@ -122,23 +122,34 @@ def run(path: str, out: str, processes: str) -> None:
     print(f"done in {time.time() - t:.0f} s")
 
 
+def month(steps):
+    """The engine's options for a month in `steps` steps."""
+    return {} if steps == 20 else {"steps": STEPS | {"detailed": steps, "simple": steps}, "level": "mean"}
+
+
 def timed(args):
-    path, every, years, seed = args
+    path, every, years, seed, steps = args
     z, t = np.load(path), time.time()
     p, at = take(z, np.sort(np.random.default_rng(3).permutation(len(z["at"]))[:400]))
-    return grow(p, at, RUNS, every=every, water_years=years, seed=seed)[0], time.time() - t
+    return grow(p, at, RUNS, every=every, water_years=years, seed=seed, **month(steps))[0], time.time() - t
 
 
-def clock(path: str) -> None:
-    ways = [(path, *w) for w in ((10, 10, 0), (10, 10, 1), (10, 3, 0), (100, 20, 0), (100, 10, 0), (100, 10, 1), (100, 5, 0))]
+CLOCKS = {  # years between moves of the ground, years of water at each, weather, steps a month; the first is the truth
+    "century": ((10, 10, 0, 20), (10, 10, 1, 20), (10, 3, 0, 20), (100, 20, 0, 20), (100, 10, 0, 20), (100, 10, 1, 20), (100, 5, 0, 20)),
+    "month": ((100, 20, 0, 20), (100, 20, 0, 10), (100, 20, 0, 4), (100, 20, 0, 2), (100, 20, 1, 4)),
+}
+
+
+def clock(path: str, which: str) -> None:
+    ways = [(path, *w) for w in CLOCKS[which]]
     with ProcessPoolExecutor(len(ways)) as pool:
         got = list(pool.map(timed, ways))
     truth = got[0][0]
-    for (_, every, years, seed), (peat, s) in zip(ways, got, strict=True):
+    for (_, every, years, seed, steps), (peat, s) in zip(ways, got, strict=True):
         a, b = peat[-1] >= BOG_M, truth[-1] >= BOG_M
         both, first = a & b, lambda v: START - 100 * (v >= BOG_M).argmax(0)
         off = np.abs(peat[-1][both] / truth[-1][both] - 1)
-        print(f"every {every}, {years} years of water, weather {seed}: {s:.0f} s; bogs {a.mean(1).round(3)} for {b.mean(1).round(3)}, alike {np.mean(a == b):.1%}; depth {np.median(peat[-1][a]):.2f} m, off by {np.median(off):.1%}, nine in ten under {np.quantile(off, 0.9):.1%}; start off by {np.quantile(np.abs(first(peat) - first(truth))[both], 0.9):.0f} years at nine in ten", flush=True)
+        print(f"every {every}, {years} years of water, weather {seed}, {steps} steps a month: {s:.0f} s; bogs {a.mean(1).round(3)} for {b.mean(1).round(3)}, alike {np.mean(a == b):.1%}; depth {np.median(peat[-1][a]):.2f} m, off by {np.median(off):.1%}, nine in ten under {np.quantile(off, 0.9):.1%}; start off by {np.quantile(np.abs(first(peat) - first(truth))[both], 0.9):.0f} years at nine in ten", flush=True)
 
 
 if __name__ == "__main__":
