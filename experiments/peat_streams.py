@@ -71,6 +71,24 @@ def gathered(d8, z):
     return flat.reshape(z.shape)
 
 
+def parts(at, many, m2=2000):
+    """Each square cut in `many` equal parts by slope over distance to a hollow: that distance, m, and the slope that gives the part its drainage, (squares, parts)."""
+    dem = os_terrain50(Raw.default(download=False), Grid("EPSG:27700", float(RES), *BRITAIN)).astype("f4")
+    far, tan = np.zeros((2, len(at), many))
+    for i, (r, c) in enumerate(at):
+        a, b = max(r * 20 - PAD, 0), max(c * 20 - PAD, 0)
+        w = np.nan_to_num(dem[a : r * 20 + 20 + PAD, b : c * 20 + 20 + PAD])
+        dy, dx = np.gradient(w, RES)
+        steep, me = np.hypot(dx, dy), (slice(r * 20 - a, r * 20 - a + 20), slice(c * 20 - b, c * 20 - b + 20))
+        hollow = gathered(directions(w, np.zeros(w.shape, bool)), w) * RES**2 >= m2 / np.maximum(steep, 0.01) ** 2
+        way = RES * np.maximum(distance_transform_edt(~hollow), 0.5) if hollow.any() else np.full(w.shape, float(RES * PAD))
+        drains, way = (steep / way)[me].ravel(), way[me].ravel()
+        cut = np.array_split(np.argsort(drains), many)
+        far[i] = [way[k].mean() for k in cut]
+        tan[i] = [drains[k].mean() for k in cut] * far[i]
+    return far, tan
+
+
 def hollows(at):
     """Mean distance, m, from the ground of each square to where a channel begins, and km of hollows in it, for each of WAYS."""
     dem = os_terrain50(

@@ -138,3 +138,14 @@ result of the pair:  # one pass; 7,971 squares and the 164 records; the scout pa
   against what a rule must do: "steep from gentle, yes; late starts, yes, by the middle; peat still there where it is dated, no, 65 of 85 %; places apart, no, neither ages nor rain beaten. FAIL. Off, and kept as the best so far"
   what is left: "a square is one piece at its mean slope. A square of 12 degrees with a flat top has no bog at all here, and one of 5 with a steep side is bog all over. Dated peats and mapped ones lie on the flat part. The next thing is each square in parts,
     by the slope and the way to a hollow of its own 50 m ground: the bog's share of a square, wanted for the trees as well"
+the square in parts, written before it is run:  # peat_early.py, PARTS 5, with the pair's rules
+  how: "the 400 spots of 50 m in a square are ranked by slope over distance to a hollow, the one thing by which they drain, and cut in five equal parts. Each grows its own bog, with the square's rain, rock and soil. Water does not pass from one part
+    to the next: a debt"
+  scores: "a square's share under bog is what its parts say; it is a bog square at half or more, as the map's are. For a dated peat any part of the nine squares counts, as a core is put where the peat is. That is easier to meet than before, so the
+    same ease is given to the run as it is now, where nothing changes"
+  expected, wet squares half under bog, under 5 to over 20 degrees: "82, 66, 42, 25 and 12 %: near the pair's"
+  mean share under bog there: "78, 62, 45, 32 and 22 %, against the map's own mean shares"
+  bogs found, right, and the rainiest: "56, 50 and 48 %"
+  dated peats in time: "82 %, no bog at all 3; from 65 and 12"
+  bases: "a bog in 12 of 14 places, gap 0.4"
+  first check: "500 squares, 2,500 parts. All is run once if the mean shares over 15 degrees stay under 40 % and squares found stay over 50"

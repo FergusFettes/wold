@@ -91,7 +91,7 @@ def one(args):
     with np.load(path) as z:
         p, at = nation.take(z, s)
     if far is not None:
-        p = replace(p, to_channel=far)
+        p = replace(p, to_channel=far[:, 0], **({"slope": far[:, 1:]} if far.shape[1] > 1 else {}))
     bog, lost = peat.bogs(
         p,
         lambda age: {v: a[:1] if v == "pet" else a for v, a in at(age).items()},
@@ -166,7 +166,7 @@ def run(
                         side,
                         float(clogs),
                         clayey[i],
-                        None if far is None else far[i],
+                        None if far is None else far[i][:, None],
                     )
                     for i in parts
                 ],
@@ -307,7 +307,7 @@ def bases(path, store, table):
         ("12.4", "12.4", 5000),
         ("6, C 2000", "6", 5000),
     ):
-        d = one((path, s, None, side, clogs, clayey, hollow if "C" in name else None))[
+        d = one((path, s, None, side, clogs, clayey, hollow[:, None] if "C" in name else None))[
             1
         ]
         start = np.where(d[-1] >= BOG_M, START - 100 * (d >= BOG_M).argmax(0), np.nan)
