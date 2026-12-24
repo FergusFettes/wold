@@ -7,9 +7,15 @@ from conftest import BOX, WATERS, X0, Y0
 from wold import habitat
 from wold.cut import cut
 from wold.grid import Grid
-from wold.store import fetch
-from wold.sources.climate import day_length, extraterrestrial, hargreaves, penman_monteith, thornthwaite
+from wold.sources.climate import (
+    day_length,
+    extraterrestrial,
+    hargreaves,
+    penman_monteith,
+    thornthwaite,
+)
 from wold.sources.ground import os_vmd, os_vmd_natural
+from wold.store import fetch
 
 F = Grid("EPSG:27700", 10, X0 + 4000, Y0 + 6000, X0 + 14_000, Y0 + 16_000)
 
@@ -56,7 +62,7 @@ def test_flats_drain_along_mapped_rivers():
     course = x == 120
 
     def on_course(**kw):
-        x, y = (np.concatenate(v) for v in zip(*[p[:2] for p in habitat.context_rivers(z, g, **kw).paths]))
+        x, y = (np.concatenate(v) for v in zip(*[p[:2] for p in habitat.context_rivers(z, g, **kw).paths], strict=True))
         flat = (y < 5000) & (y > 500)
         return (np.abs(x - 120.5 * 50)[flat] < 60).mean()
 

@@ -13,12 +13,31 @@ from pathlib import Path
 import numpy as np
 
 from . import card, habitat, licence, split, store
-from .grid import Grid, block_mean, blocks
 from .engine.storm import HILL_REACH_M, lift
+from .grid import Grid, block_mean, blocks
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
-    BEDROCK, DEPTH, SOIL, SOIL_TEXTURE, SUBSTRATE, SUPERFICIAL, WATER, WATER_NEEDS, CUT_SHARE, _all_links, _bgs, _lakes, _network, bare_chalk, base_status, cut_off, river_courses, river_ways, Ways, transmissivity,
+    BEDROCK,
+    CUT_SHARE,
+    DEPTH,
+    SOIL,
+    SOIL_TEXTURE,
+    SUBSTRATE,
+    SUPERFICIAL,
+    WATER,
+    WATER_NEEDS,
+    Ways,
+    _all_links,
+    _bgs,
+    _lakes,
+    _network,
+    bare_chalk,
+    base_status,
+    cut_off,
+    river_courses,
+    river_ways,
+    transmissivity,
 )
 from .sources.terrain import ELEVATION, NATIVE_M
 
@@ -485,7 +504,7 @@ def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | Non
 
     for k in names:
         share = {}
-        for (_, _, rs, cs, _), (_, by) in zip(wins, parts, strict=True):
+        for _, by in parts:
             for s, m in by[k].items():
                 share[s] = share.get(s, 0) + int(m.sum())
         share = {s: round(n / land.size, 6) for s, n in share.items() if n}

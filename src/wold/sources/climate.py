@@ -3,7 +3,6 @@ minimum) K, and 'rsds' (sunshine at the surface) MJ/m2/day where the source has 
 
 from __future__ import annotations
 
-
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 

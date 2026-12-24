@@ -14,7 +14,16 @@ import numba as nb
 import numpy as np
 
 from .core import Places
-from .params import CHEM, COVER_TEXTURE, EXCHANGE, ORGANIC, SOIL_GROUP, TEXTURE_CLASS, VALUE, WEATHERING
+from .params import (
+    CHEM,
+    COVER_TEXTURE,
+    EXCHANGE,
+    ORGANIC,
+    SOIL_GROUP,
+    TEXTURE_CLASS,
+    VALUE,
+    WEATHERING,
+)
 
 LAYERS = ("top", "sub")
 STORES = ("bases", "carbonate", "plants")

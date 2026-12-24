@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import re
 from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
+from functools import cache, lru_cache
 
 import h5py
 import numpy as np
@@ -36,7 +36,7 @@ def _axes() -> tuple[np.ndarray, np.ndarray, int]:
     return axis("lat"), axis("lon"), len(axis("time"))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _packing(var: str) -> tuple[float, float, int]:
     text = _ask(var, "", "das").split(f"    {var} {{")[1].split("}")[0]
     return tuple(float(re.search(rf"\b{k} (\S+);", text).group(1)) for k in ("scale_factor", "add_offset", "_FillValue"))

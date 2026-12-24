@@ -1,0 +1,12 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types: [python]
+      - id: large-files
+        name: no file over 1 MB
+        entry: python3 -c "import os, sys; big = [f for f in sys.argv[1:] if os.path.getsize(f) > 1_000_000]; print(*big, sep='\n'); sys.exit(bool(big))"
+        language: system

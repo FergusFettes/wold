@@ -56,7 +56,7 @@ def test_real_tile_passes_check_ground(path):
     bounds = [float(v) for v in box.split(",")] if box else json.loads((pathlib.Path(path) / "open/manifest.json").read_text())["bounds"]
     g = TileGround(wold.fetch(bounds, "open", path))
     for water_owner in ("supplied", "tracked"):
-        contract.check_ground(g, contract.Ownership(soil="tracked", water=water_owner), range(0, 10))
+        contract.check_ground(g, contract.Ownership(soil="tracked", water=water_owner), range(10))
     assert all(np.isfinite(v).all() for v in g.forcing(range(1)).values())
 
 
@@ -64,8 +64,8 @@ def test_cut_tile_passes_check_ground(store):
     root, *_ = store
     g = TileGround(wold.fetch(BOX.bounds, "open", root))
     assert isinstance(g, contract.Ground)
-    contract.check_ground(g, contract.Ownership(soil="tracked", water="supplied"), range(0, 10))
-    contract.check_ground(g, contract.Ownership(soil="tracked", water="tracked"), range(0, 10))
+    contract.check_ground(g, contract.Ownership(soil="tracked", water="supplied"), range(10))
+    contract.check_ground(g, contract.Ownership(soil="tracked", water="tracked"), range(10))
     f = g.forcing(range(2))
     assert f["site_fraction"].shape == (2, *BOX.shape, len(g.classes))
     assert all(np.isfinite(v).all() for v in f.values())

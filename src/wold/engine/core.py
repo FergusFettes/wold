@@ -656,7 +656,7 @@ class Engine:
             if len(work) == 1:
                 _months(*given, *work[0])
             else:
-                deque(_pool(nb.get_num_threads(), os.getpid()).map(lambda w: _months(*given, *w), work), 0)  # noqa: B023
+                deque(_pool(nb.get_num_threads(), os.getpid()).map(lambda w: _months(*given, *w), work), 0)
         self.sent = gave
         self.books[..., :4] += flux
         return f, sums, grows, water

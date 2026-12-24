@@ -37,7 +37,7 @@ def crowns(v):
 def test_a_window_keeps_its_place_on_the_map(ground):
     g = ground(1)
     assert g.grid.global_cells().tolist() == [[20, 21, 22], [29, 30, 31]] and g.grid.land.sum() == 5 and g.yearly and not ground(5).yearly
-    f = g.forcing(range(0, 1))
+    f = g.forcing(range(1))
     assert np.allclose(f["site_fraction"].sum(-1), 1) and f["site_fraction"][0, 1, 2].tolist() == [1, 0, 0]
     assert all(v.dtype == np.float32 and v.shape[:3] == (1, 2, 3) for v in f.values())
 
@@ -78,8 +78,8 @@ def test_a_country_may_be_worked_in_parts_a_year_at_a_time(ground):
 def test_no_more_years_than_the_block_and_none_left_out(ground):
     g = ground(5)
     with pytest.raises(ValueError, match="meet every 5"):
-        g.forcing(range(0, 6))
-    g.forcing(range(0, 2))
+        g.forcing(range(6))
+    g.forcing(range(2))
     with pytest.raises(ValueError, match="follow each other"):
         g.forcing(range(3, 5))
 

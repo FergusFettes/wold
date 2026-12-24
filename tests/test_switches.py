@@ -1,6 +1,5 @@
 """The experiment runner, on made-up places. Needs weald: uv run --with-editable <weald> pytest tests/test_switches.py"""
 
-import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -8,12 +7,11 @@ import numpy as np
 import pytest
 
 pytest.importorskip("weald.ground.tiles", reason="needs a weald with a tile reader")
-sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
-import switches  # noqa: E402
-from test_engine import PET, PLACES, PR, TAS, record  # noqa: E402
-from weald.taxa.library import load  # noqa: E402
+import switches
+from test_engine import PET, PLACES, PR, TAS, record
+from weald.taxa.library import load
 
-from wold.engine import Engine, Weather, draw  # noqa: E402
+from wold.engine import Engine, Weather, draw
 
 LIB = load("british15+riparian")
 ALPHA = 1 - np.asarray(LIB.arrays(["kdrtol"])["kdrtol"])
@@ -119,8 +117,8 @@ def test_weald_refuses_to_run_years_in_bulk(whole, limits):
 def test_gusts_reach_the_forest_only_when_asked():
     calm, _ = ground([0, 1], CASES, [0, 1])
     windy, runs = ground([0, 1], CASES, [0, 1], points=[("a", 450_000, 200_000), ("b", 220_000, 820_000)])
-    assert "gust" not in calm.forcing(range(0, 1))
-    f = windy.forcing(range(0, 1))
+    assert "gust" not in calm.forcing(range(1))
+    f = windy.forcing(range(1))
     assert f["gust"].shape == f["gust_50"].shape == (1, *windy.shape, 1)
     share = f["gust"][0, ..., 0] / f["gust_50"][0, ..., 0]
     seeds = np.array([s for _, s, _ in runs])

@@ -7,13 +7,22 @@ import numpy as np
 import pytest
 
 from wold import grid
-from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells, swing
+from wold.engine import (
+    Engine,
+    Places,
+    Record,
+    Weather,
+    draw,
+    flood_years,
+    spells,
+    swing,
+)
 from wold.engine import water as eq
-from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
+from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full
 from wold.engine.flood import flood_months
-from wold.engine.stream import lag, under_plain
-from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
+from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, TEXTURES, VALUE, P
 from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
+from wold.engine.stream import lag, under_plain
 from wold.rivernet import Net, lots
 
 PLACES = Places(
@@ -351,7 +360,10 @@ def test_nitrogen_follows_the_ground():
     assert n.shape == (*p.area.shape, 3) and (np.diff(n) > 0).all()
     slope, bank = p.habitats.index("mid_slope"), p.habitats.index("riverbank")
     assert n[:, slope, 1].tolist() == [60, 10, 80] and n[:, bank, 1].tolist() == [120, 10, 120]
-    from wold.sources.ground import BEDROCK, SUPERFICIAL  # every class a map can hold is placed, or is unknown by intent
+    from wold.sources.ground import (  # every class a map can hold is placed, or is unknown by intent
+        BEDROCK,
+        SUPERFICIAL,
+    )
     assert set(NITROGEN_ROCK) <= set(BEDROCK) and set(NITROGEN_COVER) <= set(SUPERFICIAL)
 
 

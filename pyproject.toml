@@ -31,7 +31,21 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "ruff>=0.17.8",
 ]
 
 [project.scripts]
 wold = "wold.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["experiments", "checks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "PIE", "RUF100"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# records of what was run, kept as they ran
+"experiments/*" = ["I", "B", "PIE", "RUF100"]
+"checks/*" = ["I", "B", "PIE", "RUF100"]

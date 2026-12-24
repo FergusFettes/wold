@@ -1,12 +1,8 @@
 """The scorer of wet ground, on a made map whose answer is worked out by hand."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
-from wet_pixels import land_of, lift, tally  # noqa: E402
+from wet_pixels import land_of, lift, tally
 
 
 def made():

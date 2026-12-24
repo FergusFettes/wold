@@ -18,9 +18,9 @@ import numpy as np
 from scipy import ndimage
 
 from ..grid import YEAR_S, Grid
-from ..store import fetch, load_manifest
 from ..habitat import P as BED
 from ..rivers import P as RIVER
+from ..store import fetch, load_manifest
 from .core import Engine
 from .params import DAYS, SQUARE_M, VALUE
 from .site import Places

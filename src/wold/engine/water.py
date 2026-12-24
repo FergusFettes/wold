@@ -8,7 +8,6 @@ two-layer store also returns what passed from the top layer to the one below, an
 import math
 
 import numba as nb
-
 import numpy as np
 
 from .params import DAYS, VALUE

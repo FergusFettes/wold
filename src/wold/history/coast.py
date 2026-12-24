@@ -6,7 +6,12 @@ import numpy as np
 import rasterio
 from pyproj import Transformer
 from rasterio.warp import Resampling, reproject
-from scipy.ndimage import binary_dilation, distance_transform_edt, label, map_coordinates
+from scipy.ndimage import (
+    binary_dilation,
+    distance_transform_edt,
+    label,
+    map_coordinates,
+)
 
 from ..sources import Raw
 from .sea import DATA, KYR

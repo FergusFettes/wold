@@ -13,13 +13,12 @@ import numpy as np
 import pandas as pd
 import shapely
 from affine import Affine
-from scipy import ndimage
 from rasterio.features import rasterize
+from scipy import ndimage
 from shapely.geometry import box
 
 from ..grid import Grid
 from . import Raw, rasters
-
 
 TILE_M = 100_000
 

@@ -63,6 +63,7 @@ def peat():
     """Today's depth of bogs and fens on 150 squares, grown over 11,700 years with the sea."""
     sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
     import peat_nation
+
     from wold.history.peat import RULES
 
     s = np.sort(np.random.default_rng(5).permutation(len(np.load(SQUARES)["at"]))[:150])
@@ -145,7 +146,7 @@ def site():
         ("mean level", "simple", "simple", "on", {"level": "mean"}), ("drains", "simple", "simple", "on", {"bog": False, "fen": False, "held_floodplain": False}),
         ("rock", "simple", "simple", "on", {"rock_table": True}), ("forclim", "simple", "simple", "on", {"melt": "forclim"}), ("drawn days", "simple", "simple", "on", {"snow": "drawn_days"})):  # fmt: skip
         e = Engine(p, [soil], [table], [canopy], **how)
-        for year in range(3):
+        for _ in range(3):
             got = e.year(climate)
         out |= {f"{name} {k}": v for k, v in got.items()} | {f"{name} stored": e.stored()}
     n = len(p.names)

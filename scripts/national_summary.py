@@ -16,7 +16,10 @@ def squares(f, land, n=10):
     """Share of each class over the land cells of every n x n square with at least half its cells on land."""
     ny, nx = land.shape[0] // n, land.shape[1] // n
     f, w = f[: ny * n, : nx * n], land[: ny * n, : nx * n]
-    cut = lambda a: a.reshape(ny, n, nx, n, -1).sum((1, 3))
+
+    def cut(a):
+        return a.reshape(ny, n, nx, n, -1).sum((1, 3))
+
     cells = cut(w[..., None].astype(float))
     share = cut(np.where(w[..., None], f, 0)) / np.maximum(cells, 1)
     return np.where(cells >= n * n / 2, share, np.nan)
@@ -40,8 +43,8 @@ def main(paths):
         eff = np.exp(-(np.where(s > 0, s * np.log(np.where(s > 0, s, 1)), 0)).sum(-1))
         km2 = np.where(land[..., None], f, 0).sum((0, 1)) * (m["res"] / 1000) ** 2
         rows[m["water"]] = {
-            "land_cells": int(land.sum()), "area_km2": dict(zip(names, km2.round(0).tolist())),
-            "area_pct": dict(zip(names, (100 * km2 / land.sum()).round(2).tolist())),
+            "land_cells": int(land.sum()), "area_km2": dict(zip(names, km2.round(0).tolist(), strict=True)),
+            "area_pct": dict(zip(names, (100 * km2 / land.sum()).round(2).tolist(), strict=True)),
             "classes_per_cell": round(float((f > 0.01).sum(-1)[land].mean()), 2),
             "squares": int(ok.sum()), "classes_per_square": {int(k): int((count == k).sum()) for k in range(1, 9)},
             "any_area_per_square": round(float((s > 0).sum(-1)[ok].mean()), 2),

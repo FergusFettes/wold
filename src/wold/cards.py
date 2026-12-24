@@ -149,7 +149,7 @@ def look(root: Path, i: str, part: str, code: str) -> int:
 def _code(*paths: Path) -> str:
     """One mark for all the code that made a score."""
     h = hashlib.sha256()
-    for p in sorted(q for p in paths for q in (p.rglob("*") if p.is_dir() else [p])):
+    for p in sorted(q for path in paths for q in (path.rglob("*") if path.is_dir() else [path])):
         if p.suffix in (".py", ".yaml"):
             h.update(p.name.encode() + p.read_bytes())
     return h.hexdigest()[:10]
