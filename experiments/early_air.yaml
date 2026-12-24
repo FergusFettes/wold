@@ -1,0 +1,19 @@
+# Is our air of 11,000 to 8,000 BP right for trees in England. Marks and forecast written before any record was gathered for it
+why: "weald grows far too much oak at 9,500 to 8,500 BP at one Breckland mere, and hazel is crowded out. Oak may come too early for want of cold, late frost or drought in our air; or the fault is seed and spread"
+judged by: "records that are not made of pollen: midges for the warmest month, beetles for the warmest and the coldest, lake levels and isotopes for wet and dry. A climate read from pollen would go in a circle. No date of any tree is used"
+known before: "three northern lakes with midges, two of them thin at these dates (trace_climate.yaml); Hawes Water, Lancashire, low from 9,960 to 6,000 BP (past_summers.yaml). England south of the Lakes: nothing at hand"
+what our air says, HadCM3, the one in use:  # early_air.py; the mean year
+  Breckland at 0, 8000, 8500, 9000, 9500, 10000 and 11000 BP: {warmest C: [15.6, 17.2, 16.8, 16.5, 16.6, 16.6, 15.9], coldest C: [3.3, 2.9, 2.1, 1.3, 1.4, 1.3, 0.1], April C: [7.2, 5.4, 5.8, 6.2, 5.9, 5.7, 6.2], day-degrees over 5 C: [1523, 1488, 1434, 1383, 1390, 1401, 1225], rain less evaporation May to August mm: [-129, -214, -144, -75, -139, -202, -81]}
+  over England: "warmest month 0 to 2 C over that of 0 BP in the south and level with it in the north from 10,000 BP on; coldest 1 to 2 C under; April 1 to 2 C under; day-degrees 80 to 93 % of 0 BP's from 10,000 BP, about 80 % at 11,000. A dip in summer warmth at 9,000 lies on a date whose values are borrowed (past_summers.yaml)"
+marks:
+  warmest month: "in each 500 years with two places or more, ours less the record's, both from today at the place; right if within 1.0 C at the middle place. If only the record's own later level can be used, that is said"
+  coldest month: "ours inside the beetles' range in half the windows or more"
+  wet or dry: "sign only: a lake lower than now where our May to August balance is under that of 0 BP, in two places of three"
+  late frost: "no record is looked for in hope; April and May are told as our air has them"
+  enough to judge: "three places in England for the warmest month, two for the coldest. Fewer, and the answer is not known for that season"
+expected:
+  warmest month: "RIGHT within 1.0 C from 10,000 to 8,000 BP; at 11,000 ours is too warm by 0.5 to 1.5"
+  coldest month: "inside the beetles' range, which is wide, 5 C or more. It will not decide"
+  dry: "same sign at Hawes Water; England's south will have one lake or none"
+  oak: "the air will not be enough to explain it: with 1,390 day-degrees and a coldest month of 1.4 C at 9,500 BP Breckland is warmer than much of today's Scotland where oak grows. A summer 1 C cooler takes about 150 day-degrees and would not shut oak out either"
+drop it if: "fewer than three places in England are found for any season"

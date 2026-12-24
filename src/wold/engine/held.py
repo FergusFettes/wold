@@ -27,8 +27,9 @@ def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, su
     """The share, 0 to 1, of each place's ground that a tight subsoil keeps wet in winter: where either its subsoil, or the drift under that, or the rock where no
     drift is mapped, lets down less than the spare rain of December to March, by the spread of conductivities measured in each. Without `subsoil`, by the ground below alone. `drift` and `rock`: a store's `drift_unit` and `rock_unit`, NaN where unmapped; `pr`, `pet`: (..., 12), mm a month.
     For ground off bogs, floodplains and riverbanks, whose water the engine tells. nan where neither drift nor rock is known, or no climate.
-    A map of tight ground, not of wet winters: with one rain everywhere it finds gleyed pits as well, so it must not be read as telling wet times or places from dry. A low estimate: 0.25 of ground, where
-    0.42 of pits in England and Wales are gleyed. It gives mudstone too much, 0.49 for 0.31. Scotland is not judged."""
+    A map of tight ground, not of wet winters: with one rain everywhere it finds gleyed pits as well, so it must not be read as telling wet times or places from dry. Low on average in England and Wales, not everywhere: 0.25 of ground, where
+    0.42 of pits in England and Wales are gleyed. It gives mudstone too much, 0.49 for 0.31. Scotland is not judged,
+    and the lower layer of plain till stands on 13 tests in Morayshire."""
     drift, rock = (np.array(names)[np.nan_to_num(np.asarray(v, float)).astype(int)] for names, v in ((DRIFT_UNITS, drift), (ROCK_UNITS, rock)))
     unit = np.where(drift == "none_mapped", rock, drift)
     spare = (np.asarray(pr, float) - np.asarray(pet, float))[..., WINTER].sum(-1) / (DAYS * len(WINTER)) / 1000
