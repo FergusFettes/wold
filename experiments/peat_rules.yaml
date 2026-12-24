@@ -51,3 +51,8 @@ where fens lie, from the water:  # landsim's second idea, in wold's own rules. W
   rule: "a floodplain starts as any floodplain of wold does: its soil holds water over a floor, which leaves sideways to the river in a time set by its width, depth and soil. No fen is named and no water given. Where peat gathers by itself there is a fen, `fens(told=False)`"
   missing: "ground water that does come up, on chalk and gravel; floods; the river's own level, which rises with the sea and with its silt; silt that buries peat. landsim has all but the first in some form"
   expected: "under 800 mm on 2 to 10 % of floodplains, wetter on 40 to 80 %, more where peat is mapped than where it is not. Depth half of what it was, as water leaves. The great fens of the dry east will not be there: theirs is ground water and a rising sea"
+  result, 1,000 build squares, 305 with floodplain:  # with litter under water and as roots
+    told and fed, as now: "peat on every one, 2.2 m in the middle"
+    told and not fed: "14 % under 800 mm, 99 % above"
+    left to the water: "1 % under 800 mm, 2 to 10 foretold; 77 % above, 40 to 80 foretold, and 95 % where a tenth of the square is mapped as peat. The deepest tenth 5 m"
+    so: "the water of an ordinary floodplain sorts wet country a little and leaves the dry east without its fens: there ground water, a rising sea and silt must be added. The gift of 10 mm to all is no answer. Off, as is the fen rule's place in a run through history to be judged when the sea rises in wold"

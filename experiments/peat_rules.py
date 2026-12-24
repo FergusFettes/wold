@@ -41,7 +41,10 @@ def one(args):
     p, at = take(np.load(path), s)
     first = lambda age: {k: v[:1] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
     options = json.loads(rule) | month(20)
-    return fens(p, first, **options) if wet else bogs(p, first, **options)[0]
+    if wet:
+        return fens(p, first, **options)
+    options.pop("told", None)  # of fens alone
+    return bogs(p, first, **options)[0]
 
 
 def main(path: str, store: str, old: str, many: str, *rules: str) -> None:

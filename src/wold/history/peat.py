@@ -97,12 +97,13 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     return np.stack(out), float(np.abs(e.residual()).max())
 
 
-def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, **engine):
+def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, told: bool = True, **engine):
     """As `bogs`, on floodplain that is fen from the start: sedge litter, and the engine's fen rule for its floor and its feed. Peat over REACH_M goes
-    on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say."""
+    on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say, or with `told`
+    false the water's: the ground starts as any floodplain, `plain_m` wide, that drains to its river and is given nothing."""
     shape = (len(p.names), 1)
     q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"),
-               to_channel=p.to_channel, fen=np.ones(shape[0], bool), bog=np.zeros(shape, bool), slope=np.zeros(shape))
+               to_channel=p.to_channel, fen=np.full(shape[0], told), plain_m=p.plain_m, bog=np.zeros(shape, bool), slope=np.zeros(shape))
     e = Engine(q, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", sea_floor=False, **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])
     peat, rng, out = np.zeros((runs, shape[0])), np.random.default_rng(seed), []

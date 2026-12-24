@@ -42,7 +42,7 @@ def prepare(store: str, lines: str, out: str) -> None:
 
 def take(z, s):
     """The ground and climate of squares `s`: Places, and `at(age)` giving climate by arm (warmth, sun), (2, places, 12)."""
-    p = Places([str(i) for i in s], ["lower_slope"], bog=np.zeros(len(s), bool), **{n: z[f"p_{n}"][s] for n in KEYS})
+    p = Places([str(i) for i in s], ["lower_slope"], bog=np.zeros(len(s), bool), plain_m=1000 * z["floodplain"][s], **{n: z[f"p_{n}"][s] for n in KEYS})
     now = {"tas": z["k_tas"][s].astype(float), "pr": z["k_pr"][s].astype(float), "pet": np.stack([z["k_pet"][s], z["k_sun"][s]]).astype(float)}
     change = z["change"] if "change" in z else np.stack([z["warm"], z["rain"], z["evap"]])
     return p, Past(now, z["at"][s, 1] * 1000 + 500, (1229 - z["at"][s, 0]) * 1000 + 500, change).at
