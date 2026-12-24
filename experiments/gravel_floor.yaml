@@ -52,3 +52,5 @@ stands: "frozen and off. Waits for a bench with trees at four steps or more; Yar
 bankfull by all rock that feeds rivers slowly, before it is measured:  # after weald's bench, bench_floor.yaml
   asked: "at Upavon the basin is 16 % chalk and mostly other slow rock. Do rivers off limestone, sandstone and sand swing as little as chalk rivers?"
   expected: "partly: basins over 60 % slow rock of any kind but under 10 % chalk have bankfull 5 to 6 times the mean flow, against 7.7 without slow rock and 3.2 on chalk. That would bring Upavon's ground water up by 0.1 m or so of its 0.75 to 1.2, too little to save the alder"
+  result: "wrong. Under 10 % chalk, bankfull is 6.8, 7.4, 9.0 and 8.9 times the mean as slow rock grows from none to over 60 % of the basin, 42, 26, 18 and 34 gauges. Only chalk calms a river. Steadiness of flow tells far more, 10.2 to 4.0, but needs a gauge"
+  so: "no better head from rock. The floor stays off as it is, with no next try"
