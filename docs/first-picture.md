@@ -8,7 +8,7 @@ uv run wold cut --crs EPSG:32632 --bbox 575000 5180000 585000 5190000 --res 500 
 uv run --with matplotlib python scripts/picture.py out/first out/first.png
 ```
 
-The second line fetches about 80 MB of terrain and climate for ten kilometres round Davos and cuts it; the third draws its heights, its habitats, and how deep the water lies month by month.
+The second line takes a few minutes, for it fetches about 80 MB of terrain and climate for ten kilometres round Davos, and cuts it; the third draws its heights, its habitats, and how deep the water lies month by month.
 `--use water=` leaves lakes out, whose file is large.
 
 ## A piece of Britain

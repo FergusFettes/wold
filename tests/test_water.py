@@ -211,3 +211,11 @@ def test_many_cells_read_as_one_by_one(store):
     for k in ("area", "height", "soil_depth", "texture", "fen"):
         np.testing.assert_array_equal(getattr(one, k), getattr(many, k))
     np.testing.assert_array_equal(f["pr"], g["pr"])
+
+
+def test_cells_of_a_land_without_geology_are_read(raw, tmp_path):
+    from wold.engine.site import read_cells
+
+    cut(BOX, "open", tmp_path, raw, habitat_preset="mosaic", block=5, use={"substrate": [], "soil": []})
+    p, f = read_cells(tmp_path, BOX.bounds, [3, 9], [7, 10])
+    assert p.rock == ["unknown"] * 2 and not p.bog.any() and not p.fen.any() and set(p.texture.ravel()) == {"loam", "silt_loam"}

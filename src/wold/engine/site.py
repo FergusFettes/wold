@@ -164,12 +164,13 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
         area = np.where([c["treeless"] for c in classes], 0.0, f["site_fraction[class]"])
         if not area.sum() > 0:
             raise ValueError(f"{name}: no land in the cell")
-        rock, cover = (m["fields"][k]["enum"][int(np.nan_to_num(f[k]))] for k in ("bedrock_class", "superficial_class"))
+        called = lambda k, m=m, f=f: m["fields"][k]["enum"][int(np.nan_to_num(f[k]))] if k in f else "unknown"  # noqa: E731, a store of a land with no such map
+        rock, cover = called("bedrock_class"), called("superficial_class")
         own = None
         if texture_rule == "named":
-            if "texture_first" not in f:
+            if "texture_first" not in m["fields"]:
                 raise ValueError(f"{root}: no texture_first; cut the store again, or ask for texture_rule='lookup'")
-            own = named(*(m["fields"][k]["enum"][int(np.nan_to_num(f[k]))] for k in ("texture_first", "texture_coarsest")), float(np.sum(f["pr"])))
+            own = named(called("texture_first"), called("texture_coarsest"), float(np.sum(f["pr"])))
         rows.append((area / area.sum(), f["soil_depth[class]"], f["height_over_stream[class]"], [c["wetness"] for c in classes],
                      [own if own and c["name"] not in ("riverbank", "floodplain") else texture(rock, cover, c["name"]) for c in classes]))
         out.append(f | {"rock": rock, "cover": cover})
