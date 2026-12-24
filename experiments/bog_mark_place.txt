@@ -1,0 +1,6 @@
+script at 04521d9, mark 2a14a725, readings e8bdebc8; clog, pair, parts, ground and fifths failed mark 1: mark 2 not worked
+slot.py: waiting for a free slot or memory
+now, the mark
+  PLACE not shown to beat rain: over rain -0.017 [-0.120 +0.088]; gain +0.050 [-0.043 +0.141], not shown better than chance
+     hits 0.407, background 0.356, rain's hits 0.424; 202 records, 75 places, 46 blocks; 5 records from before the runs begin, 11700, left out
+     peat today by fen alone near 3 records, on 47 background squares
