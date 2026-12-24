@@ -23,3 +23,6 @@ result under `lent`:  # 1 km cut against 100 m and 50 m with the heights of 1 km
 cause, found by cell_alone.py: "habitats of one square share a water table, so its valley floor is fed by its slopes. In small cells those slopes are other cells. A 1 km square with each habitat run by itself loses its valley water in the same way: Humber 1.69 to 2.13 m down, Breckland 1.45 to 1.60, where 50 m cells give 2.13 and 1.59"
 verdict: "PARKED. Under 1 km the ground water must pass from cell to cell, which is new science, and the floodplains wait for heights from lidar"
 meanwhile: "a view at 50 m can lay the water of the 1 km square on its cells, each kind of ground by its own level. Totals are then right by the way it is made, for no more time"
+by the square, a forecast:  # wold.squares: fine cells put together into square kilometres, the water worked there and laid back, each kind of ground by its own level
+  expected: "the same marks pass at 100 m; at 50 m too, but for floodplains by the 0.15 to 0.17 m that the cut's own heights bring. The year within 3 mm. Time that of the 1 km cut"
+  what it cannot show: "two patches of one kind in a square have one level; a hollow in a floodplain is no wetter than the rest of it"

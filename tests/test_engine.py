@@ -793,3 +793,61 @@ def test_a_bare_engine_runs_the_adopted_water_under_trees():
     standard = NAMED["standard"]
     assert STEPS["simple"] == standard.water_steps
     assert {f.name: f.default for f in fields(Engine)}["level"] == standard.water()["level"]
+
+
+def fine_box(rng, n=30):
+    """Cells of 100 m over 3 km by 2 km and a bit, some without a kind of ground, some all lake."""
+    r, c = (v.ravel() for v in np.indices((20, n)))
+    keep = rng.random(len(r)) > 0.1
+    r, c = r[keep], c[keep]
+    kinds = ["riverbank", "floodplain", "valley_floor", "upper_slope"]
+    area = rng.random((len(r), 4)) * (rng.random((len(r), 4)) > 0.5) + [0, 0, 0, 1e-3]
+    area /= area.sum(1, keepdims=True)
+    one = np.ones_like(area)
+    p = Places([str(i) for i in range(len(r))], kinds, area, one * [0.5, 1.5, 0.8, 0.6], np.where(area > 0, rng.uniform(0.5, 6, area.shape), np.nan), 0.3 * one,
+               np.where(rng.random(area.shape) > 0.3, "loam", "clay"), bog=np.zeros(len(r), bool), fen=np.zeros(len(r), bool), rock=["chalk"] * len(r))
+    return p, rng.uniform(0.2, 1, len(r)), r, c
+
+
+def test_fine_cells_worked_by_the_square_add_up_to_it():
+    from wold.engine.squares import squares
+
+    rng = np.random.default_rng(5)
+    p, land, r, c = fine_box(rng)
+    s = squares(p, land, [400_000, 300_000, 403_000, 302_000], 100, r, c)
+    assert len(s.places.names) == 6 and s.places.rock == ["chalk"] * 6 and s.of[0] == 0 and s.of[-1] == 5
+    np.testing.assert_allclose(s.places.area.sum(1), 1)
+    whole = np.bincount(s.of, land)
+    e = Engine(s.places, ["simple"], ["simple"], ["on"])
+    crowns = rng.random(p.area.shape)
+    e.accept(s.cover(crowns[None]))
+    weather = {k: np.broadcast_to(v, (1, len(r), 12)) for k, v in (("tas", 9.0), ("pr", 70.0), ("pet", 45.0))}
+    out = e.year({k: s.climate(v[0])[None] for k, v in weather.items()})
+
+    def adds_up(fine, square):
+        fine, square = (np.nan_to_num(v).reshape(*v.shape[:2], -1) for v in (fine, square))
+        cells = (fine * (p.area * land[:, None])[..., None]).sum(1)
+        np.testing.assert_allclose(np.stack([np.bincount(s.of, v) for v in cells.T], 1), (square * s.places.area[..., None]).sum(1) * whole[:, None], rtol=1e-9)
+
+    adds_up(crowns, e.seen[0])
+    for k in ("index", "wetness", "water_depth"):
+        on = s.lay(out[k])[0]
+        assert np.array_equal(np.isnan(on).reshape(*p.area.shape, -1)[..., 0], p.area == 0)
+        adds_up(on, out[k][0])
+
+
+def test_a_square_cut_in_like_pieces_is_the_square():
+    from wold.engine.squares import squares
+
+    one = np.ones((1, 3))
+    whole = Places(["a"], ["floodplain", "valley_floor", "upper_slope"], one * [0.2, 0.3, 0.5], one, one * [1, 2, 20], 0.3 * one, np.full((1, 3), "loam"), bog=np.zeros(1, bool), sea=np.array([np.nan]))
+    kind = np.repeat([0, 1, 2], [20, 30, 50])
+    many = Places([str(i) for i in range(100)], whole.habitats, np.eye(3)[kind], np.repeat(one, 100, 0), np.repeat(one * [1, 2, 20], 100, 0), np.full((100, 3), 0.3), np.full((100, 3), "loam"),
+                  bog=np.zeros(100, bool), sea=np.full(100, np.nan), plain_m=np.full(100, 200.0))
+    s = squares(many, np.ones(100), [0, 0, 1000, 1000], 100, *np.divmod(np.arange(100), 10))
+    dry = {"tas": np.full((1, 1, 12), 12.0), "pr": np.full((1, 1, 12), 90.0), "pet": np.full((1, 1, 12), 60.0)}
+    a, b = (Engine(p, ["simple"], ["simple"], ["grass"], cover="grass").year(dry)["water_depth"] for p in (whole, s.places))
+    np.testing.assert_allclose(a, b, rtol=1e-9)
+    np.testing.assert_allclose(s.lay(b)[0, np.arange(100), kind], a[0, 0, kind], rtol=1e-9)
+    with pytest.raises(ValueError, match="must fit"):
+        squares(many, np.ones(100), [0, 0, 1000, 1000], 300, *np.divmod(np.arange(100), 10))

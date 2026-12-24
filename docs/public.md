@@ -40,6 +40,7 @@ year["water_depth"]                         # m, (runs, places, habitats, months
 | `Places`, `read_cells` | the ground of the places to be worked; read from cells of a store |
 | `Engine` | soil water, snow and the water table by the month |
 | `limits` | how much each place's stream can give it |
+| `squares`, `Squares` | cells under 1 km worked as the square kilometres they lie in, and the water laid back on them. Run them no other way: ground water does not pass between cells |
 | `runoff` | what a year's rain leaves over, mm |
 | `Record`, `Weather`, `draw` | recorded weather; years dealt from it; which years are dealt |
 | `DRY_GROUND` | options of `Engine` that let all low ground drain, as before 23 December 2026 |

@@ -428,6 +428,14 @@ rules:
     read: none
     how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
     numbers: {4: of the drainage time}
+  fine cells by the square:
+    code: [engine.squares.Squares._sum, engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]
+    equation: 'ground of each kind in a square is the mean of its cells by area, texture and rock the commonest, bog and fen what most of the land is; each cell has the water that its kind of ground has in the square'
+    status: prior
+    cite: ''
+    read: none
+    how: 'ground water passes between the kinds of ground of one square and not from place to place: worked by themselves, cells of 100 m dry a valley floor by 0.34 m (experiments/cell_rivers.yaml)'
+    numbers: {0.5: most of the land, 1.0e-30: keeps zero out of a division}
   hill peat:
     code: [engine.site.hill_peat, engine.site._peaty]
     equation: 'share = clip((rain - evaporation - 800) / 400) * clip((16 - slope) / 8), on whole habitats, wettest first'

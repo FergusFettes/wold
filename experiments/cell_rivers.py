@@ -1,6 +1,6 @@
 """Water lent by rivers to cells of 1 km, 100 m and 50 m cut from the same maps, over recorded years (cell_rivers.yaml). A cell draws on the largest natural river in its square kilometre.
 
-uv run python experiments/cell_rivers.py FOLDER NATION LINES NAMES [SIZES [TABLE]]     TABLE limited, or lent as in joined runs; WOLD_RAW_PATH set; FOLDER holds NAME-1000m and so on; a minute a box"""
+uv run python experiments/cell_rivers.py FOLDER NATION LINES NAMES [SIZES [TABLE]]     the last arm works fine cells by the square; TABLE limited, or lent as in joined runs; WOLD_RAW_PATH set; FOLDER holds NAME-1000m and so on; a minute a box"""
 
 import resource
 import sys
@@ -14,6 +14,7 @@ from pyproj import Transformer
 from wold.engine import Engine, Record, Weather
 from wold.engine.core import FLUXES
 from wold.engine.site import read_cells
+from wold.engine.squares import squares
 from wold.engine.stream import limits
 from wold.sources import Raw
 from wold.sources.records import haduk_rain, terraclimate
@@ -74,9 +75,18 @@ def main(folder, nation, lines, names, sizes="1000,100,50", table="limited"):
                     if stands[h] > 0:
                         x[:, p.habitats.index(h)] *= high[h] / stands[h]
                 arms["heights of 1 km"] = replace(p, height=x)
+                s = squares(p, land, box, res, r, c)
+                arms["by the square"] = s.places
             for arm, q in arms.items():
-                flux, deep, took = run(q, g, land, t, one, table)
+                if arm == "by the square":
+                    air = {k: s.climate(g[k]) for k in ("tas", "pr", "pet")}
+                    of = limits(q, s.bounds, 1000, s.rows, s.columns, Record.of([one]), Path(lines), Path(nation), raw)
+                    flux, deep, took = run(q, air, np.bincount(s.of, land), of, one, table)
+                else:
+                    flux, deep, took = run(q, g, land, t, one, table)
                 thirsty = np.argsort(flux[:, SUMMER, 1].sum(1) - flux[:, SUMMER, 2].sum(1))[-max(len(flux) // 5, 1) :]
+                if arm == "by the square":
+                    deep = s.lay(deep[None].transpose(0, 2, 3, 1))[0].transpose(2, 0, 1)
                 line = [f"{name:10s}{res:5d} m, {arm:16s}{len(r):6,d} cells: evaporated {flux[..., 0].sum(1).mean():.0f}, lent in summer {flux[:, SUMMER, 1].sum(1).mean():.1f}, shed {(flux[..., 2] - flux[..., 1]).sum(1).mean():.0f} mm"]
                 for h, w in low.items():
                     d = deep[:, :, p.habitats.index(h)]

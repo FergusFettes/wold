@@ -7,6 +7,7 @@ from .cut import ADAPTERS, climate_fields, cut, plan_sources, recut
 from .engine import DRY_GROUND, Engine, Places, Record, Weather, draw, storm
 from .engine.params import VALUE
 from .engine.site import read_cells
+from .engine.squares import Squares, squares
 from .engine.stream import limits
 from .exchange import Dealt, MapGround, aged
 from .grid import Grid, utm_grid
@@ -19,6 +20,6 @@ from .sources.records import haduk_rain, terraclimate
 from .store import Tile, fetch, load_manifest
 
 __all__ = [
-    "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "GAUGED_FLOOD_DAYS", "Grid", "Grown", "LicenceError", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Tile", "VALUE", "Weather", "aged",
-    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "storm", "terraclimate", "utm_grid",
+    "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "GAUGED_FLOOD_DAYS", "Grid", "Grown", "LicenceError", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Squares", "Tile", "VALUE", "Weather", "aged",
+    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "squares", "storm", "terraclimate", "utm_grid",
 ]  # fmt: skip
