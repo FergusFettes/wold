@@ -11,9 +11,9 @@ WHY = {
     "under 10 m, under 800 mm": "Fenland and other low coasts. landsim’s part is half given: its ground there is dug by the mapped thickness of silt and peat. Then it lets the sea and the ground water rise and pond; wold has neither, and grows fens only on today’s floodplains, drawn apart from bogs.",
     "10 to 200 m, under 800 mm": "Both agree: hardly any.",
     "under 200 m, 800 to 1,200 mm": "wold holds water up wherever the ground cannot carry the spare rain away. landsim asks for rain 1.8 times the evaporation.",
-    "under 200 m, wetter": "The same rule on wetter ground; and until it is mended wold’s litter stops rotting once it is under water, so bogs run deep.",
+    "under 200 m, wetter": "The same rule on wetter ground. In wold’s first runs litter stopped rotting once under water, so bogs ran deep; with that mended they are thinner than landsim’s.",
     "over 200 m, under 1,200 mm": "Drier hills: wold’s peat sheds water down its slope and stays thinner.",
-    "over 200 m, 1,200 to 2,000 mm": "Nearly the same ground. wold’s peat loses water down the slope, landsim’s does not: half the depth.",
+    "over 200 m, 1,200 to 2,000 mm": "Nearly the same ground. wold’s peat loses water down the slope, landsim’s does not. With litter rotting under water, a tenth of landsim’s depth.",
     "over 200 m, wetter": "Steep wet hills. landsim lets no peat start on ground steeper than its limit; wold only slows it.",
 }
 
@@ -44,9 +44,10 @@ def main(figures: str, out: str) -> None:
               + "".join(f"<tr><td>{n}</td>" + "".join(f"<td>{pct(x)}</td>" for x in v) + "</tr>" for n, v in ways) + "</table>")
     faults = "<ul>" + "".join(f"<li>{t}</li>" for t in [
         f"<b>Bogs start too early.</b> Half of wold’s begin within {11700 - d['begun'][last][1]:.0f} years of the start, landsim’s within {11700 - d['begun']['landsim'][1]:.0f}. Dated peat across Britain starts over thousands of years.",
-        f"<b>First run: too thin by a sixth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter does not go on rotting under water, so flat wet ground grows 5 to 20 m, and {d['deepest']['warmth']:.0f} m in the deepest square.",
+        f"<b>First run: too thin by a sixth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter did not go on rotting under water, so flat wet ground grew 5 to 20 m, and {d['deepest']['warmth']:.0f} m in the deepest square.",
+        "<b>Litter mended: hills nearer the probes, fens gone.</b> Hill bogs are 0.2 m deep in the middle, at the thin end of what probes find. The dry east loses its fens: all litter is laid on the surface, where sedges put four fifths of theirs under ground as roots.",
         "<b>Wet hills are on the old evaporation</b> in the default run: too little is lost there. The run by sun, damp and wind is the other choice.",
-        "<b>Fens lie where today’s floodplains are: that is given, not found,</b> and nothing is scored with it. Each is also given 10 mm of ground water a month, so nearly every floodplain grows a fen, in dry country too, though its summer water there is too deep.",
+        "<b>Fens lie where today’s floodplains are: that is given, not found,</b> and nothing is scored with it. Each is also given 10 mm of ground water a month, so in the first runs nearly every floodplain grows a fen, in dry country too.",
         "<b>Not in wold:</b> the rising sea and the land lost to it, silt, lakes, trees, fire, cutting and draining, Ireland. landsim’s Ireland is drawn and not scored.",
         "<b>landsim’s start is not blind.</b> Its old ground is today’s less the mapped thickness of silt and peat laid since, so its deep peat in Fenland fills a hole dug from the geological map. wold starts on today’s ground.",
     ]) + "</ul>"

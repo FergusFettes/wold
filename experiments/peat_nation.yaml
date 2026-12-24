@@ -70,3 +70,10 @@ result, the second run:  # the corrected water, evaporation from warmth
   fens: "0.5 % thicker, as foretold"
   cost: "2014 s, 34 minutes, on 14 threads of a box shared with others; 25 to 40 foretold. landsim's water takes about 30"
   scores: "as the first run's to the point: 80 % found, 38 right; the wettest squares 81 and 39"
+result, the third run:  # litter that rots on under water
+  bogs: "on 26.9 % of squares, 27 to 32 foretold: just under. 0.46 m in the middle and begun 10,500 years ago, 0.5 and 10,800 foretold. All bog peat 49 km3, for 251"
+  maps, build squares: "finds 72 %, right 44, where 38 to 42 was foretold; as many of the wettest squares 70 and 42. So 2 points better than the rain on both, where the runs before were a point worse. landsim 59 and 39. On landsim's ruler 84 and 72, the wettest 73 and 73"
+  Granlund's ceiling: "3 % of 501 bogs on ground under 1 degree with under 1,000 mm of rain stand over it, under 5 foretold; 40 % of 967 in the second run, not the more than half said there"
+  depth: "hill bogs 0.23 m in the middle, for 1.43; the probes have 0.2 to 0.8. Where wold and landsim both have peat their depths still run against each other, -0.31"
+  lost: "fens: on 22 % of squares with floodplain, for 81, and on none under 800 mm of rain. The Fens are bare. Litter as roots, in the fourth run, is for that"
+  cost: "1775 s, 30 minutes, on 14 threads"
