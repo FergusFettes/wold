@@ -9,6 +9,8 @@ import numpy as np
 from affine import Affine
 from pyproj import CRS, Transformer
 
+YEAR_S = 31_556_952.0  # a year of 365.2425 days
+
 # Parent extents (xmin, ymin, xmax, ymax), m. Britain matches landsim's national window, so cell
 # ids agree with national runs. Other CRSs fall back to one UTM zone.
 LATTICE_EXTENTS = {"EPSG:27700": (-250_000, -60_000, 850_000, 1_240_000)}

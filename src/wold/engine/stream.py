@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage
 
-from ..grid import Grid
+from ..grid import YEAR_S, Grid
 from ..store import fetch, load_manifest
 from ..habitat import P as BED
 from ..rivers import P as RIVER
@@ -138,7 +138,7 @@ def limits(places: Places, bounds, res: float, rows, columns, record: Record, li
     t = fetch(load_manifest(nation, "open")["bounds"], "open", nation).fields
     pick = some(np.isfinite(t["pr"]).all(-1) & np.isfinite(t["pet"]).all(-1) & (t["land_fraction"] > 0.5))
     months = flow_swing(*(t[v][pick[:, 0], pick[:, 1]].astype(float) for v in ("tas", "pr", "pet")), record)
-    mm = most.ravel()[square] * 31_557_600 / 1000  # m3/s, as mm a year over a square kilometre
+    mm = most.ravel()[square] * YEAR_S / 1000  # m3/s, as mm a year over a square kilometre
     return Streams(share, mm[:, None] * months[:, None, :], index)
 
 

@@ -16,7 +16,7 @@ from affine import Affine
 from pyflwdir import dem
 from scipy import ndimage
 
-from .grid import Grid, block_mean, blocks
+from .grid import YEAR_S, Grid, block_mean, blocks
 
 PARAMS = {
     "channel_min_km2": (1.0, "prior: smallest drained area that holds a channel"),
@@ -108,7 +108,7 @@ def runoff(pr: np.ndarray, pet: np.ndarray) -> np.ndarray:
 
 def channel_width(flow_mm_km2):
     """Bankfull width (m) from the mean flow, given as yearly runoff (mm) times area (km2)."""
-    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * np.maximum(flow_mm_km2, 0) * 1e3 / 31_556_952)
+    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * np.maximum(flow_mm_km2, 0) * 1e3 / YEAR_S)
 
 
 def bank_top(width):

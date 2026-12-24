@@ -47,7 +47,6 @@ history.peat.SPREAD,"swing of a month's rain, of its log",prior,,0.3
 history.peat.EVERY,years between moves of the ground (experiments/peat_nation.yaml),measured,,100
 history.peat.YEARS,years of water worked for each move (experiments/peat_nation.yaml),measured,,20
 rivers.RES,"m, pixel of the river routing",prior,OS Terrain 50,50.0
-rivers.YEAR_S,seconds in a year,published,standard,31556952.0
 rivers.WAITS,"share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)",measured,,in the code
 rivers.RECORDED,the same shares under thirty recorded years (experiments/river_recorded.yaml),measured,,in the code
 rivers.RECORDED_DAYS,days of that wait (experiments/river_recorded.yaml),measured,,122.0

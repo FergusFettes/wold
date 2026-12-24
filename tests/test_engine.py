@@ -6,6 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
+from wold import grid
 from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spells, swing
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
@@ -538,7 +539,7 @@ def test_the_streams_of_a_square_are_read_off_the_national_lines(tmp_path, monke
     s = cut(1000, [0, 0, 1], [0, 3, 3])
     assert s.flow.shape == (len(years) + 1, 3, 12)
     assert s.near[0] < 1e-6 < s.near[1]  # the dug channel feeds nothing; the other its own cell
-    np.testing.assert_allclose(s.flow[:-1, s.index[1]].sum(-1).mean(), 0.002 * 31_557_600 / 1000, rtol=1e-3)
+    np.testing.assert_allclose(s.flow[:-1, s.index[1]].sum(-1).mean(), 0.002 * grid.YEAR_S / 1000, rtol=1e-3)
     assert s.flow[2].sum() < 0.6 * s.flow[1].sum()
     fine = cut(100, np.repeat(np.arange(10), 10), 30 + np.tile(np.arange(10), 10))
     assert set(fine.index) == {0} and fine.flow.shape[1] == 1  # a hundred small cells share one stream

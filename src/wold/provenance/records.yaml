@@ -31,7 +31,6 @@ rules:
     cite: Hey and Thorne 1986
     read: secondhand
     how: bankfull flow is taken as a fixed multiple of the mean
-    numbers: {31556952: seconds in a year}
   bank height:
     code: [habitat.bank_top]
     equation: 'H = bank_top_coef * max(W, bank_top_min_width_m)^bank_top_exponent'
@@ -875,7 +874,6 @@ tables:     # lookup tables and single constants in the modules
   history.peat.EVERY: {status: measured, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
   history.peat.YEARS: {status: measured, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
   rivers.RES: {status: prior, cite: 'OS Terrain 50', what: 'm, pixel of the river routing'}
-  rivers.YEAR_S: {status: published, cite: standard, what: 'seconds in a year'}
   rivers.WAITS: {status: measured, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}
   rivers.RECORDED: {status: measured, cite: '', what: 'the same shares under thirty recorded years (experiments/river_recorded.yaml)'}
   rivers.RECORDED_DAYS: {status: measured, cite: '', what: 'days of that wait (experiments/river_recorded.yaml)'}

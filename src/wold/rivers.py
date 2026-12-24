@@ -19,11 +19,10 @@ import numba as nb
 import numpy as np
 
 from . import habitat
-from .grid import Grid, block_mean
+from .grid import YEAR_S, Grid, block_mean
 
 RES = 50.0
 BRITAIN = (0, 0, 660_000, 1_230_000)
-YEAR_S = 31_556_952.0
 PARAMS = {
     "station_width_exp": (0.26, "Leopold and Maddock 1953, USGS PP 252: width at one place grows as flow^0.26"),
     "station_depth_exp": (0.40, "Leopold and Maddock 1953: and depth as flow^0.40"),
