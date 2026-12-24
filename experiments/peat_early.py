@@ -1,6 +1,6 @@
 """Why bogs begin too early and lie on steep ground (peat_early.yaml): the sample's squares with more ways for water to leave a slope.
 
-uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [dates]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "dates": the squares round dated peats
+uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [sample|scout|dates [CLOGS]]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "scout" 500 of them, "dates" the squares round dated peats; CLOGS years in which side-flow falls by e to SIDE
 uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against
 uv run python experiments/peat_early.py intime NAME=OUT.npz ...     runs of the squares round dated peats"""
 
@@ -18,19 +18,42 @@ from wold.engine import Engine
 from wold.history import nation, peat
 from wold.history.guard import before
 from wold.history.peat import BOG_M, START, WASHED
-from wold.sources.ground import transmissivity
+from wold.sources.ground import SUPERFICIAL, transmissivity
 
 SLOPES = (0, 5, 10, 15, 20, 90)
+CORES = 6.1  # times cores let through on a hillside, Di Prima et al. 2017
+CLAYEY = (
+    "till",
+    "glaciolacustrine",
+    "marine_estuarine",
+    "lacustrine",
+    "other_diamicton",
+)
 
 
 class Sloping(Engine):
     """An engine whose tight ground also drains through what lies under it, `below` mm a day, and whose soil drains sideways `side` times as fast."""
 
-    below, side = None, None
+    below, side, clogs = (
+        None,
+        None,
+        None,
+    )  # `clogs`: years in which side-flow falls by e to `side` today, on ground that is not `clayey`
+    clayey, century = None, 0
 
     def _slab(self, p, deep):
-        new = Engine._slab(p, deep)
-        return new | {"seep_days": new["seep_days"] / self.side}
+        new, side = Engine._slab(p, deep), self.side
+        if self.clogs:
+            side = np.where(
+                self.clayey,
+                CORES,
+                side * np.exp(max(START - 100 * self.century, 0) / self.clogs),
+            )
+        return new | {"seep_days": new["seep_days"] / side}
+
+    def reshape(self, **ground):
+        self.century += 1
+        super().reshape(**ground)
 
     def _derive(self):
         super()._derive()
@@ -43,8 +66,12 @@ class Sloping(Engine):
 
 
 def one(args):
-    path, s, below, side = args
-    how = {"below": None if below is None else below[:, None]}
+    path, s, below, side, clogs, clayey = args
+    how = {
+        "below": None if below is None else below[:, None],
+        "clogs": clogs,
+        "clayey": clayey[:, None],
+    }
     k = side
     if not side.startswith("x"):
         from wold.engine.core import _look
@@ -81,7 +108,7 @@ def under(path, store, s):
     )
 
 
-def run(path, store, out, processes, below, side, where="sample"):
+def run(path, store, out, processes, below, side, where="sample", clogs="0"):
     t = time.time()
     if where == "dates":
         r = peat_dates.records()
@@ -89,7 +116,14 @@ def run(path, store, out, processes, below, side, where="sample"):
         s = np.unique(near[near >= 0])
     else:
         s, near = np.load(peat_sample.PICKED)["square"], np.empty(0)
+    if where == "scout":
+        s = np.sort(np.random.default_rng(1).permutation(s)[:500])
     carried = under(path, store, s) if int(below) else None
+    r, c = np.load(path)["at"][s].T
+    clayey = np.isin(
+        np.nan_to_num(before(store)["superficial_class"][r, c]).astype(int),
+        [SUPERFICIAL.index(k) for k in CLAYEY],
+    )
     parts = [
         np.sort(i)
         for i in np.array_split(
@@ -103,7 +137,14 @@ def run(path, store, out, processes, below, side, where="sample"):
             pool.map(
                 one,
                 [
-                    (path, s[i], None if carried is None else carried[i], side)
+                    (
+                        path,
+                        s[i],
+                        None if carried is None else carried[i],
+                        side,
+                        float(clogs),
+                        clayey[i],
+                    )
                     for i in parts
                 ],
             ),
@@ -138,7 +179,7 @@ def ranged(value, blocks, draws=500):
 
 def score(path, *arms):
     z = np.load(path)
-    s = np.load(peat_sample.PICKED)["square"]
+    s = np.load(arms[0].split("=")[1])["square"]
     r, c = z["at"][s].T
     m = np.load(Path(__file__).parents[1] / "checks/data/peat_map.npz")
     assert (m["part"][r, c] == 1).all()

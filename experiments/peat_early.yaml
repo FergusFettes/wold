@@ -67,3 +67,17 @@ expected of clogging soils, at 1.6, 6 and 12.4 m a day:
   middle start: "7,500, 9,000 and 9,500 years ago: later where the level is low, as there the soil passes the bar on its way; where it is high only the wettest hold bogs, and early"
   dated peats, of 164: "in time 60, 40 and 35 %"
 bar for clogging soils: "finds 60 % of mapped bogs or more, right on the map over rain beyond its range, middle start under 8,000 years ago, dated peats in time 80 % or more, wet squares over 20 degrees under 40 %. All five, or it is off"
+result of clogging soils:  # one pass; 7,971 squares and the 164 records; now, then 1.6, 6 and 12.4 m a day today
+  scout of 500 squares: "found 72, 67 and 61 % and moved the middle start to 10,100, 9,100 and 6,700; falls by e in 3,900 or 6,700 years in place of 5,000 moved it to 9,250 and 10,700 at 1.6"
+  bogs found: "74 %, then 72, 69 and 63. Foretold 68, 52 and 45: too low"
+  right on the map, and the same number of the rainiest squares: "42.5 and 42.3; 43.4 and 42.7; 45.8 and 44.8; 47.1 and 46.8. Over the run as it is now by 0.9, 3.3 and 4.6, each beyond its range; over rain by nothing"
+  wet squares over 20 degrees with bog: "84 %, then 83, 79 and 71; mapped 13. Foretold 70, 58 and 52"
+  middle start: "11,200 years ago, then 9,900, 8,300 and 5,900; begun in the first 500 years 50 %, then 27, 15 and 14"
+  dated peats in time: "90 %, then 83, 71 and 60; no bog at all 0, 1, 5 and 10 %. Foretold 60, 40 and 35"
+  the bar: "of five, 1.6 passes two (found, in time), 6 one (found), 12.4 two (found, middle start). FAIL. Off"
+  what it says: "the first cause that makes bogs begin late, and spread over thousands of years, at next to no cost to the map. It does not clear steep ground, for a clogged slope holds its water at 25 degrees as at 5. And the later it makes them
+    begin, the more dated peats it misses, so it cannot be the whole of either"
+  the exception for clayey drift: "of wet squares of 10 to 15 degrees 62 % are mapped as bog on such drift and 40 % on the rest; over 20 degrees 21 and 12. Flat ground says the other way, 41 and 58"
+clogging soils against dated bases, written before it is run:  # peat_early.py bases: the 43 build dates in 14 places used in bog_curve.py; the one score that can say too early
+  score: "the largest gap between the shares of places begun by each age, model and oldest base; 0.92 when last run, 0.49 is luck one time in twenty"
+  expected: "0.9 now, then 0.75, 0.6 and 0.5. No use as a choice between levels: 14 places"
