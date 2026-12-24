@@ -862,8 +862,10 @@ def test_a_tight_subsoil_holds_more_of_its_winter_rain_than_an_open_one():
     share = lambda rain: held_up(drift, rock, np.full((6, 12), rain), np.full((6, 12), 20.0))  # noqa: E731
     wet = share(100.0)
     assert wet[0] == wet[4] == 0 and wet[3] == 1 and 0 < wet[1] < wet[2] < 1 and wet[1] < wet[5]
+    alone = held_up(drift, rock, np.full((6, 12), 100.0), np.full((6, 12), 20.0), subsoil=False)
+    assert (wet >= alone).all() and wet[1] > alone[1]
     assert (share(200.0) >= wet).all() and (share(10.0) == 0).all()
-    at_middle = held_up([DRIFT_UNITS.index("clayey_till")], [np.nan], np.full((1, 12), 2.5 * 30.5), np.zeros((1, 12)))
+    at_middle = held_up([DRIFT_UNITS.index("clayey_till")], [np.nan], np.full((1, 12), 2.5 * 30.5), np.zeros((1, 12)), subsoil=False)
     np.testing.assert_allclose(at_middle, 0.5, atol=0.01)
     assert np.isnan(held_up([0, 0, np.nan], [0, np.nan, 1], np.array([[90.0] * 12] * 2 + [[np.nan] * 12]), np.zeros((3, 12)))).all()
 

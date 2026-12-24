@@ -41,3 +41,8 @@ second look, the soil's own subsoil:  # written before it was scored; reports/li
   marks: "taken if the rank is no more than 0.01 under 0.657 and the share by kind is nearer the pits at the middle than 0.31. The mark on how much stays: 0.42 within 0.08"
   expected: "till 0.12 to about 0.22, clayey till 0.36 to 0.43, mudstone and coal rock 0.22 to 0.35, the whole 0.20 to 0.24 to 0.27. Rank 0.65 to 0.665. How much FAILS again"
   as a range: "all subsoil values three times slower and three times faster, which is what the way of working up the tests is worth: 0.22 to 0.36 of ground. To be shown, not chosen from"
+  result:  # winter_held.py; 90 % ranges by drawing 20 km squares again
+    marks: "BOTH MET, TAKEN: rank 0.650 (0.629 to 0.671), 0.007 under; off by kind 0.18 at the middle for 0.31, 0.25 on average for 0.27. With wold's depth 0.678 for 0.679"
+    how much: "FAILS as foretold, 0.25 of ground for 0.42 of pits gleyed; 0.21 to 0.33 with the subsoil three times faster or slower, for 0.22 to 0.36 foretold"
+    by kind, held and gleyed: "till 0.26 and 0.45, clayey till 0.41 and 0.58, coal rock 0.40 and 0.53, Mercia Mudstone 0.23 and 0.38; other mudstone 0.49 and 0.31, now too much and over the 0.35 foretold"
+    left: "ground that the rule never holds, gravels, terraces, sandstone, limestone, hard rock and river mud, where 0.17 to 0.60 of pits are gleyed: a water table near the surface, drift that the map leaves out, or old wetness. No conductivity of the subsoil can close that"

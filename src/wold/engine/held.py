@@ -17,20 +17,25 @@ LETS_DOWN = {k: DRIFT_FLOW[k] for k in ("till", "other_diamicton", "brickearth",
     "clayey_till": (1.2e-3, 2.5e-3, 6.8e-3), "mercia_mudstone": _MUD, "mudstone_shale": _MUD, "siltstone_heterolithic": _MUD, "coal_bearing": _MUD,
     "soft_clay": _CLAY, "tertiary_clay": _CLAY,
 }
+# m a day, the middle of tests in the soil's own subsoil, 0.3 to 1 m down
+SUBSOIL = {"till": 0.008, "clayey_till": 0.008, "other_diamicton": 0.008} | dict.fromkeys(("mudstone_shale", "siltstone_heterolithic", "coal_bearing", "mercia_mudstone", "soft_clay", "tertiary_clay"), 0.005)
+SPREAD = np.log(0.32 / 0.001) / 4.8  # the lowest and highest of 94 tests lie some 4.8 deviations apart
 SHUT = ("glaciolacustrine", "lacustrine", "marine_estuarine", "peat")  # let down less than any winter's rain
 
 
-def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike) -> np.ndarray:
-    """The share, 0 to 1, of each place's ground that a tight subsoil keeps wet in winter: the part of the conductivities measured in its drift, or in its rock where no drift is mapped,
-    that are under the spare rain of December to March. `drift` and `rock`: a store's `drift_unit` and `rock_unit`, NaN where unmapped; `pr`, `pet`: (..., 12), mm a month.
+def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, subsoil: bool = True) -> np.ndarray:
+    """The share, 0 to 1, of each place's ground that a tight subsoil keeps wet in winter: where either its subsoil, or the drift under that, or the rock where no
+    drift is mapped, lets down less than the spare rain of December to March, by the spread of conductivities measured in each. Without `subsoil`, by the ground below alone. `drift` and `rock`: a store's `drift_unit` and `rock_unit`, NaN where unmapped; `pr`, `pet`: (..., 12), mm a month.
     For ground off bogs, floodplains and riverbanks, whose water the engine tells. nan where neither drift nor rock is known, or no climate.
-    A map of tight ground, not of wet winters: with one rain everywhere it finds gleyed pits as well, so it must not be read as telling wet times or places from dry. A low estimate: 0.20 of ground, where
-    0.42 of pits in England and Wales are gleyed. Scotland is not judged, and plain till stands on 13 tests in Morayshire."""
+    A map of tight ground, not of wet winters: with one rain everywhere it finds gleyed pits as well, so it must not be read as telling wet times or places from dry. A low estimate: 0.25 of ground, where
+    0.42 of pits in England and Wales are gleyed. It gives mudstone too much, 0.49 for 0.31. Scotland is not judged."""
     drift, rock = (np.array(names)[np.nan_to_num(np.asarray(v, float)).astype(int)] for names, v in ((DRIFT_UNITS, drift), (ROCK_UNITS, rock)))
     unit = np.where(drift == "none_mapped", rock, drift)
     spare = (np.asarray(pr, float) - np.asarray(pet, float))[..., WINTER].sum(-1) / (DAYS * len(WINTER)) / 1000
     out = (np.isin(unit, SHUT) & (spare > 0)).astype(float)
     for k, (low, middle, high) in LETS_DOWN.items():
         on = (unit == k) & (spare > 0)
-        out[on] = [NormalDist(np.log(middle), np.log(high / low) / 2 / QUARTER).cdf(v) for v in np.log(spare[on])]
+        below = NormalDist(np.log(middle), np.log(high / low) / 2 / QUARTER)
+        soil = NormalDist(np.log(SUBSOIL[k]), SPREAD) if subsoil and k in SUBSOIL else None
+        out[on] = [1 - (1 - below.cdf(v)) * (1 - (soil.cdf(v) if soil else 0)) for v in np.log(spare[on])]
     return np.where(np.isfinite(spare) & (unit != "unknown"), out, np.nan)

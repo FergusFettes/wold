@@ -430,11 +430,11 @@ rules:
     numbers: {4: of the drainage time}
   winter rain held up by the subsoil:
     code: [engine.held.held_up]
-    equation: 'share held = the part of the measured conductivities of the drift, or of the rock where no drift is mapped, taken as log-normal, that are under the spare rain of December to March'
+    equation: 'share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal'
     status: prior
     cite: ''
     read: none
-    how: 'checked, not fitted, on 2,531 pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.657, holds water on 0.20 of ground for 0.42 of pits gleyed (experiments/winter_held.yaml)'
+    how: 'checked, not fitted, on 2,531 pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, holds water on 0.25 of ground for 0.42 of pits gleyed (experiments/winter_held.yaml)'
     numbers: {1000: mm in a metre}
   fine cells by the square:
     code: [engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]
@@ -1183,6 +1183,8 @@ tables:     # lookup tables and single constants in the modules
   engine.held.WINTER: {status: prior, cite: '', what: 'December to March, the months of the soil surveyors'' wetness'}
   engine.held.QUARTER: {status: prior, cite: '', what: a quarter of a normal spread from its middle}
   engine.held.LETS_DOWN: {status: adapted, cite: 'MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)', what: 'm a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses'}
+  engine.held.SUBSOIL: {status: adapted, cite: 'Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon)', what: 'm a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess'}
+  engine.held.SPREAD: {status: adapted, cite: 'Lilly 1994, table 4', what: 'deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess'}
   engine.held.SHUT: {status: prior, cite: '', what: 'lake clay, marsh clay and peat let down less than any winter''s rain'}
   sources.ground.LAID_ROCK: {status: prior, cite: '', what: classes that a unit named by age may come from}
   sources.ground.UNIT_RULES: {status: prior, cite: '', what: 'units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales'}

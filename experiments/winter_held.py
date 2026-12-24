@@ -12,6 +12,7 @@ from pits_gley import NEAR_CM, WINTER, ahead, water
 from scipy.stats import norm, rankdata
 
 from wold import held_up
+from wold.engine.held import SPREAD, SUBSOIL
 from wold.engine.site import read_cells
 from wold.history.guard import BRITAIN
 from wold.history.start import to_channel
@@ -20,14 +21,10 @@ from wold.store import fetch
 
 DAYS = 122.0  # December to March, as the engine counts them
 
-FINE = {k: 0.008 for k in ("till", "clayey_till", "other_diamicton")} | {k: 0.005 for k in ("mudstone_shale", "siltstone_heterolithic", "coal_bearing", "mercia_mudstone", "soft_clay", "tertiary_clay")}
-SPREAD = np.log(0.32 / 0.001) / 4.8  # the range of 94 tests
-
-
 def subsoil(unit, spare, times: float = 1.0) -> np.ndarray:
     """The share of each unit's ground whose subsoil lets down less than `spare`, mm a day."""
     out = np.zeros(len(unit))
-    for k, middle in FINE.items():
+    for k, middle in SUBSOIL.items():
         on = unit == k
         out[on] = norm.cdf(np.log(np.maximum(spare[on], 1e-6) / 1000 / middle / times) / SPREAD)
     return out
@@ -42,7 +39,7 @@ def main(store: str, lines: str, folder: str) -> None:
     drift, rock = (np.array(n)[np.nan_to_num(f[k][r, c]).astype(int)] for n, k in ((DRIFT_UNITS, "drift_unit"), (ROCK_UNITS, "rock_unit")))
     unit = kind(drift, rock)
     spare = (f["pr"][r, c][:, WINTER].sum(1) - f["pet"][r, c][:, WINTER].sum(1)) / DAYS
-    rule = np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c]))  # none held where the ground is not known
+    rule = np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c], subsoil=False))  # none held where the ground is not known
     learnt = {}
     for name, what in (("tight share, learnt", deep < 999), ("gleyed share, learnt", yes)):
         learnt[name] = np.zeros(len(rows))
@@ -56,9 +53,10 @@ def main(store: str, lines: str, folder: str) -> None:
     where, rng = [np.flatnonzero(square == b) for b in np.unique(square)], np.random.default_rng(0)
     again = [np.concatenate([where[i] for i in rng.integers(len(where), size=len(where))]) for _ in range(300)]
     slow = {t: 1 - (1 - rule) * (1 - subsoil(unit, spare, t)) for t in (1 / 3, 1.0, 3.0)}
+    assert np.allclose(slow[1.0], np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c])))
     print("  with the subsoil too, a third as fast, as measured, three times as fast: share", {round(t, 2): round(float(v.mean()), 2) for t, v in slow.items()})
     even = np.repeat(np.median(spare) * DAYS / 4, 12 * len(rows)).reshape(-1, 12)
-    scores = {"the rule": rule, "the rule with the subsoil": slow[1.0], "the rule at the middle rain": np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even)), "winter rain alone": spare, **learnt, "wold's depth now": -now}
+    scores = {"the rule": rule, "the rule with the subsoil": slow[1.0], "the rule at the middle rain": np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even, subsoil=False)), "winter rain alone": spare, **learnt, "wold's depth now": -now}
     scores |= {f"{k}, ranks added to wold's depth": rankdata(v) + rankdata(-now) for k, v in list(scores.items())[:2] + list(learnt.items())}
     for k, v in scores.items():
         print(f"  {k:55s} {ahead(v, yes):.3f}  {np.quantile([ahead(v[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}")
