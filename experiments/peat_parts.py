@@ -1,7 +1,7 @@
 """Bogs on squares cut in five equal parts by how their own ground drains (peat_early.yaml), with soils that clog and the nearest hollow.
 
 uv run python experiments/peat_parts.py run IN.npz STORE OUT.npz PROCESSES scout|sample|dates
-uv run python experiments/peat_parts.py again IN.npz STORE WAS.npz UNITS.npz OUT.npz PROCESSES     with drift and rock both counted
+uv run python experiments/peat_parts.py again IN.npz STORE WAS.npz UNITS.npz OUT.npz PROCESSES [square|old] [parts|square]     with drift and rock both counted
 uv run python experiments/peat_parts.py score IN.npz NAME=RUN.npz ...     runs of one set of squares, in parts or whole
 uv run python experiments/peat_parts.py intime NAME=RUN.npz ...
 uv run python experiments/peat_parts.py bases IN.npz STORE BASES.csv"""
@@ -56,7 +56,7 @@ def grow(path, store, s, processes, tight=None):
                         CLOGS,
                         clayey[i],
                         ground[i],
-                        *(() if tight is None else (np.repeat(tight, MANY)[i],)),
+                        *(() if tight is None else (tight.ravel()[i],)),
                     )
                     for i in bits
                 ],
@@ -85,21 +85,25 @@ def run(path, store, out, processes, where):
     )
 
 
-def again(path, store, was, units, out, processes):
-    """The run `was` with ground tight by `peat_ground`: only squares where that changes are grown again, since no square sees another."""
+def again(path, store, was, units, out, processes, before="square", now="parts"):
+    """The run `was` with ground tight by `peat_ground`, judged by the square or by its parts: only squares where that changes from `before` ("old" is the older rule)
+    are grown again, since no square sees another."""
     t, d = time.time(), dict(np.load(was))
     s, z = d["square"], np.load(path)
-    new = peat_ground.tight(path, units, s)
-    i = np.flatnonzero(new != z["p_tight"][s, 0])
+
+    def judged(how):
+        if how == "parts":
+            return peat_ground.tight(path, units, s, slope=peat_streams.parts(z["at"][s], MANY)[1])
+        one = z["p_tight"][s, 0] if how == "old" else peat_ground.tight(path, units, s)
+        return np.repeat(one[:, None], MANY, 1)
+
+    old, new = judged(before), judged(now)
+    i = np.flatnonzero((new != old).any(1))
     same = np.setdiff1d(np.arange(len(s)), i)[:20]
-    assert np.array_equal(
-        grow(path, store, s[same], int(processes), new[same]), d["bog"][:, same]
-    )  # what is not grown again would come out alike
+    assert np.array_equal(grow(path, store, s[same], int(processes), new[same]), d["bog"][:, same])  # what is not grown again would come out alike
     d["bog"][:, i] = grow(path, store, s[i], int(processes), new[i])
     np.savez_compressed(out, **d)
-    print(
-        f"{Path(out).stem}: {len(i):,} of {len(s):,} squares grown again, {new[i].sum()} newly tight, in {time.time() - t:.0f} s"
-    )
+    print(f"{Path(out).stem}: {len(i):,} of {len(s):,} squares grown again, {(new & ~old).sum()} parts newly tight, {(old & ~new).sum()} newly loose, in {time.time() - t:.0f} s")
 
 
 def peat_of(file):

@@ -11,8 +11,9 @@ from wold.history.guard import LAID
 from wold.sources.ground import DRIFT_UNITS, LEVELS, SUPERFICIAL, flows
 
 
-def tight(path, units, s, level="middle"):
-    """True where drift and rock side by side carry less than the spare rain. Drift laid since the ice is left out."""
+def tight(path, units, s, level="middle", slope=None):
+    """True where drift and rock side by side carry less than the spare rain. Drift laid since the ice is left out.
+    `slope`, rise over run of each part of each square, (squares, parts), judges the parts one by one."""
     z, u = np.load(path), np.load(units)
     r, c = z["at"][s].T
     rock, drift = (
@@ -21,11 +22,11 @@ def tight(path, units, s, level="middle"):
     )
     drift = np.where(np.isin(drift, [DRIFT_UNITS.index(v) for v in LAID]), 0, drift)
     own, below, down = flows(rock, drift, level)
-    fall = z["p_slope"][s, 0] / (2 * z["p_to_channel"][s])
-    return (
-        own * fall + np.minimum(below * fall, down)
-        < (z["k_pr"][s] - z["k_pet"][s]).sum(1) / 365.25 / 1000
-    )
+    spare = (z["k_pr"][s] - z["k_pet"][s]).sum(1) / 365.25 / 1000
+    if slope is not None:
+        own, below, down, spare = (v[:, None] for v in (own, below, down, spare))
+    fall = z["p_slope"][s, 0] / (2 * z["p_to_channel"][s]) if slope is None else slope / (2 * z["p_to_channel"][s][:, None])
+    return own * fall + np.minimum(below * fall, down) < spare
 
 
 if __name__ == "__main__":
