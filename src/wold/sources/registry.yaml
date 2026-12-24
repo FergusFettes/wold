@@ -1292,6 +1292,18 @@ sources:
     notes: Rows over Britain only, every 24th pixel, 0 to 12,000 BP, read off the open server by experiments/trace_fetch.py. File number 20 is 0 BP, one less each century back.
     doi: 10.16904/envidat.211
     files: []
+  trace21k_ii:
+    title: 'TraCE-21K-II: climate of the last 21,000 years by month, 3.75 degrees, without fresh water put in the sea through the Holocene'
+    version: files of 2023
+    licence:
+      class: restricted
+      name: none stated
+      url: https://trace-21k.nelson.wisc.edu/portal.html
+      attribution: 'He, F. and Clark, P.U. (2022) Freshwater forcing of the Atlantic Meridional Overturning Circulation revisited. Nat. Clim. Change 12, 449-454'
+      verified: "2026-12-24: no terms on its makers' pages, in the paper's data statement, at OSF NUQ2K or under a DOI. On this machine only; nothing made from it leaves it"
+    notes: Sixteen cells about Britain, 12,050 BP to 2000, read off the makers' time series page by experiments/trace2_fetch.py. The model's North Sea is land at every date.
+    doi: 10.1038/s41558-022-01328-2
+    files: []
   cosmos_uk:
     title: 'COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data'
     version: read from the COSMOS-UK API 1.3.8, 2015-2022

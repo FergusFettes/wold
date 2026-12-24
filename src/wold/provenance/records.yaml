@@ -654,6 +654,14 @@ rules:
     read: source
     numbers: {273.15: 'K at 0 degC', 13: 'one past the twelfth month', 27700: 'the National Grid', 4326: 'latitude and longitude', 20: 'halves the sum of two tenths of a degree', 100: 'years between dates', 1.0e+20: 'marks a blank', 1.0e+10: 'marks a blank', 65535: 'marks a blank'}
     how: 'the climate named trace, off unless asked for'
+  climate of each century by the second model run again:
+    code: [history.climate._trace_ii, history.climate._trace_ii_changes]
+    equation: "today's averages + (T - T0), * P / P0, * E / E0, each century, from cells 3.75 degrees wide weighted by nearness and by their share of land"
+    status: published
+    cite: 'He and Clark 2022, TraCE-21K-II, CCSM3; the change laid on local averages is the usual delta method; wind brought down to 2 m by FAO-56 eq. 47'
+    read: source
+    numbers: {273.15: 'K at 0 degC', 1000: 'mm to the metre', 86400: 'seconds a day', 365: 'days a year', 100: 'years between dates; and per cent', 12: 'months a year', 10: 'centuries in a thousand years', 4.87: 'FAO-56 eq. 47', 67.8: 'FAO-56 eq. 47', 5.42: 'FAO-56 eq. 47', 27700: 'the National Grid', 4326: 'latitude and longitude'}
+    how: 'the climate named trace_ii, off unless asked for, on the machine that read it only'
   from the early 1900s to now:
     code: [history.climate.modern_step]
     equation: 'mean of 1901 to 1930 against 1981 to 2010, by month'
@@ -856,6 +864,9 @@ tables:     # lookup tables and single constants in the modules
   history.climate.MODELS: {status: prior, cite: own, what: 'names of the climates through time'}
   history.climate.LAST_BP: {status: published, cite: 'start of the Holocene, rounded up', what: 'years before 1950 of the oldest date'}
   history.climate.TRACE: {status: published, cite: 'Karger et al. 2023', what: 'folder of the second model; changes no result'}
+  history.climate.TRACE_II: {status: published, cite: 'He and Clark 2022', what: "folder of the second model's second run; changes no result"}
+  history.climate.CELL_M: {status: prior, cite: '', what: 'm, half the width of a cell of that run'}
+  history.climate.LEVEL_M: {status: published, cite: 'the level given by its makers, 992.6 hPa, through a standard air', what: 'm above the ground of its wind'}
   history.climate.SHORE_M: {status: prior, cite: '', what: "m from today's land within which a pixel of the second model counts as land"}
   history.climate.SMOOTH_M: {status: prior, cite: '', what: "m, how far the model's change is smoothed"}
   history.climate.REACH_M: {status: prior, cite: '', what: 'm, how far a point looks for the model'}

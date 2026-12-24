@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
-from wold.history.climate import MODELS, _between, _snapshots, _trace, changes, modern_step
+from wold.history.climate import CELL_M, MODELS, _between, _snapshots, _trace, _trace_ii, _weights, changes, modern_step
 from wold.sources import Raw
 
 REGIONS = {"south-east": (480, 130, 640, 340), "south-west": (180, 20, 400, 200), "Wales and Midlands": (240, 200, 460, 400), "north": (300, 420, 460, 620), "Highlands": (180, 700, 340, 940)}  # km
@@ -16,6 +16,9 @@ SUMMER = [5, 6, 7]
 raw, out = Raw.default(download=False), {}
 beyer, trace = _snapshots(raw), _trace(raw)
 OWN = {"HadCM3, year 0": (*beyer[:2], beyer[2]["temperature"][0], beyer[2]["precipitation"][0]), "TraCE, 1900-1990": (*trace[:2], trace[2][0], trace[3][0])}
+
+
+la2, lo2, land2, second = _trace_ii(raw)
 
 
 def own(la, lo, warm, rain, km, today):
@@ -41,6 +44,9 @@ for name, (w, s, e, n) in REGIONS.items():
         a, b, count = own(*now, (w, s, e, n), today)
         out[f"{name} {who}"] = {"july": a[6], "january": a[0], "rain": b.sum(), "summer rain": b[SUMMER].sum(), "pixels": int(count)}
         print(f"  {who:18s} {a[6]:5.1f} {a[0]:5.1f} {b.sum():6.0f} {b[SUMMER].sum():5.0f}   {count} pixels")
+    cells = _weights(*Transformer.from_crs(4326, 27700, always_xy=True).transform(lo2, la2), x, y, CELL_M, np.inf, land2)
+    a, b = ((second[k][0] @ cells).mean(1) for k in ("temperature", "precipitation"))
+    print(f"  {'TraCE II, 1900-2000':18s} {a[6]:5.1f} {a[0]:5.1f} {b.sum():6.0f} {b[SUMMER].sum():5.0f}   cells of 3.75 degrees")
     print(f"\n{name}: from 1901-1930; July C, January C, rain of the year %, rain of June to August %, July evaporation %")
     for model in MODELS:
         warm, pr, pet = changes(x, y, raw, model)
@@ -49,11 +55,11 @@ for name, (w, s, e, n) in REGIONS.items():
         p = np.nanmean(pet, -1)
         p = p / p[0]
         out[f"{name} {model}"] = {"july": t[:, 6].tolist(), "january": t[:, 0].tolist(), "rain": (r.sum(1) / rain.sum()).tolist(), "summer rain": (r[:, SUMMER].sum(1) / rain[SUMMER].sum()).tolist(), "july evaporation": p[:, 6].tolist()}
-        if model == "trace":
+        if model in ("trace", "trace_ii"):
             mid = np.array([t[max(k - 5, 0): k + 6].mean(0) for k in range(len(t))])
             off = np.abs(t - mid)[:, 6]
             jump = np.abs(np.diff(t.mean(1)))
-            print(f"  trace, July off the thousand years about it: most {off[:81].max():.2f} C after 8,000 BP, at {100 * off[:81].argmax()}; yearly mean between centuries: most {jump.max():.1f} C at {100 * jump.argmax()} BP, {jump[:100].max():.1f} after 10,000")
+            print(f"  {model}, July off the thousand years about it: most {off[:81].max():.2f} C after 8,000 BP, at {100 * off[:81].argmax()}; yearly mean between centuries: most {jump.max():.1f} C at {100 * jump.argmax()} BP, {jump[:100].max():.1f} after 10,000")
         for k in range(13):
             v = [_between(np.array(out[f"{name} {model}"][q]), 1000 * k) for q in ("july", "january", "rain", "summer rain", "july evaporation")]
             print(f"  {model:12s} {k:2d}  {v[0]:+5.1f} {v[1]:+5.1f}  {100 * v[2] - 100:+4.0f} {100 * v[3] - 100:+4.0f}  {100 * v[4] - 100:+4.0f}")

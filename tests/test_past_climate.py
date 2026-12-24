@@ -40,3 +40,21 @@ def test_trace_fills_a_missing_month_from_the_centuries_beside_it(tmp_path, monk
     monkeypatch.setattr(climate, "LAST_BP", 400)
     with pytest.raises(FileNotFoundError, match="1 of 5"):
         climate._trace(Folder)
+
+
+def test_trace_ii_takes_centuries_of_cells_that_have_every_variable(tmp_path, monkeypatch):
+    monkeypatch.setattr(climate, "LAST_BP", 200)
+    t = (np.arange(3000) + 0.5) / 12  # years from 250 BP to 1950 + 50, from January
+    rows = np.c_[(t - 250) / 1000, np.tile(np.arange(1, 13), 250), np.zeros(3000)]
+    (tmp_path / climate.TRACE_II).mkdir()
+    for lon, wind_at in ((0.0, 0.0), (-7.5, -3.75)):
+        for name in ("TREFHT", "PRECT", "RELHUM.sfc", "CLDTOT", "WIND", "LANDFRAC"):
+            rows[:, 2] = np.where(rows[:, 0] < -0.15, 280, np.where(rows[:, 0] < -0.05, 281, 283)) if name == "TREFHT" else 0.5
+            np.savez(tmp_path / climate.TRACE_II / f"{name}_53.81_{lon:.2f}.npz", rows=rows, latitude=53.81, longitude=wind_at if name == "WIND" else lon)
+
+    class Folder:
+        find = staticmethod(lambda rel: tmp_path / rel)
+
+    la, lo, land, v = climate._trace_ii(Folder)
+    assert lo.tolist() == [0.0] and land.tolist() == [0.5]
+    assert v["temperature"].shape == (3, 12, 1) and np.allclose(v["temperature"][:, 0, 0] + 273.15, [283, 281, 280])

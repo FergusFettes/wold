@@ -4,7 +4,10 @@ HadCM3 snapshots every thousand years (Beyer et al. 2020) as changes from the mo
 1901-1930 to 1981-2010 in HadUK-Grid. The snapshots are read from their author's release for pastclim, doi 10.5281/zenodo.7062281, CC BY 4.0.
 
 By name, `trace`: CHELSA-TraCE21k (Karger et al. 2023, doi 10.16904/envidat.211), CC BY-SA 4.0, every century. What is made from it carries that licence and credit.
-Its winters before 6,000 BP are far too cold, by fresh water the run put in the sea (He & Clark 2022; experiments/trace_climate.yaml)."""
+Its winters before 6,000 BP are far too cold, by fresh water the run put in the sea (He & Clark 2022; experiments/trace_climate.yaml).
+
+By name, `trace_ii`: the same model run again without that water (He & Clark 2022, doi 10.1038/s41558-022-01328-2), every century. No licence is stated: it and
+what is made from it stay on the machine that read it."""
 
 from pathlib import Path
 
@@ -19,9 +22,12 @@ from ..store import fetch
 
 KYR = np.arange(13)
 FINE_KYR = np.array([0, 3, 6, 8, 10, 12])  # the dates whose values are HadAM3H's; between them the release has HadCM3 with a correction borrowed from other dates
-MODELS = ("hadcm3", "hadcm3_fine", "trace")  # fine: only FINE_KYR, straight lines between
+MODELS = ("hadcm3", "hadcm3_fine", "trace", "trace_ii")  # fine: only FINE_KYR, straight lines between
 LAST_BP = 12_000
 TRACE = "chelsa_trace21k"  # a folder of one file a century (experiments/trace_fetch.py)
+TRACE_II = "trace21k_ii"  # a folder of one file a cell and variable (experiments/trace2_fetch.py)
+CELL_M = 200_000  # prior: how far a cell of TraCE's second run, 3.75 degrees wide, is spread
+LEVEL_M = 62.0  # height of its lowest level, 992.6 hPa where the ground has 1,000
 SHORE_M = 10_000  # prior: how far from a square of today's land a pixel of TraCE may lie and still count as land
 SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
 STEP = Path("out/modern-step.npz")  # under the folder the run starts in
@@ -70,9 +76,9 @@ def modern_step(raw: Raw, x, y):
     return a["tas_1901"] - a["tas_1981"], a["rainfall_1901"] / a["rainfall_1981"]
 
 
-def _weights(cx, cy, x, y):
+def _weights(cx, cy, x, y, smooth=SMOOTH_M, reach=REACH_M, share=1.0):
     far = np.hypot(cx[:, None] - x, cy[:, None] - y)
-    w = np.exp(-(far**2) / (2 * SMOOTH_M**2)) * (far < REACH_M)
+    w = np.exp(-(far**2) / (2 * smooth**2)) * (far < reach) * np.reshape(share, (-1, 1))
     return w / w.sum(0)
 
 
@@ -142,15 +148,62 @@ def _trace_changes(x, y, raw: Raw):
     return tas - tas[0] + dt, pr / pr[0] * wet, np.moveaxis(pet, 1, 0)
 
 
+def _trace_ii(raw: Raw):
+    """Latitude, longitude and share of land of each cell of TraCE's second run that has all of MODEL, and those by century and month, (121, 12, cells).
+    Each century is the mean of the hundred years about it."""
+    at, land, got = [], [], {n: [] for n in MODEL}
+    folder = raw.find(TRACE_II)
+    if folder is None:
+        raise FileNotFoundError(f"no {TRACE_II}: experiments/trace2_fetch.py reads it")
+    for path in sorted(Path(folder).glob("TREFHT_*.npz")):
+        cell, v = path.stem.removeprefix("TREFHT"), {}
+        for n, name in zip(MODEL, ("TREFHT", "PRECT", "RELHUM.sfc", "CLDTOT", "WIND"), strict=True):
+            with np.load(path.with_name(f"{name}{cell}.npz")) as f:
+                rows, here = f["rows"], (float(f["latitude"]), float(f["longitude"]))
+            if n == MODEL[0]:
+                first = here
+            if here != first:  # the makers' page gives the nearest cell that has data
+                break
+            k = np.rint(-rows[:, 0] * 10).astype(int) * 12 + rows[:, 1].astype(int) - 1
+            ok = (k >= 0) & (k < 12 * (LAST_BP // 100 + 1))
+            v[n] = (np.bincount(k[ok], rows[ok, 2]) / np.bincount(k[ok])).reshape(-1, 12)
+        else:
+            with np.load(path.with_name(f"LANDFRAC{cell}.npz")) as f:
+                land.append(f["rows"][-1, -1])
+            at.append(first)
+            for n in MODEL:
+                got[n].append(v[n])
+    v = {n: np.stack(a, -1) for n, a in got.items()}
+    v["temperature"] = v["temperature"] - 273.15
+    v["precipitation"] = v["precipitation"] * 1000 * 86400 * 365 / 12
+    v["cloudiness"] = v["cloudiness"] * 100
+    v["wind_speed"] = v["wind_speed"] * 4.87 / np.log(67.8 * LEVEL_M - 5.42)
+    return *np.array(at).T, np.array(land), v
+
+
+def _trace_ii_changes(x, y, raw: Raw):
+    """`changes` by TraCE's second run, (121, 12, points)."""
+    lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
+    dt, wet = modern_step(raw, x, y)
+    la, lo, land, v = _trace_ii(raw)
+    w = _weights(*Transformer.from_crs(4326, 27700, always_xy=True).transform(lo, la), x, y, CELL_M, np.inf, land)
+    tas, pr, *air = (v[n] @ w for n in MODEL)
+    now = [a[0][:, None] for a in air]
+    pet = grass_evaporation(np.moveaxis(tas, 0, 1), *(np.moveaxis(a, 0, 1) for a in air), lat) / grass_evaporation((tas[0] - dt)[:, None], *now, lat)
+    return tas - tas[0] + dt, pr / pr[0] * wet, np.moveaxis(pet, 1, 0)
+
+
 def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):
     """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points),
-    or of each century by `trace`, (121, 12, points). `model` is one of MODELS.
+    or of each century by `trace` and `trace_ii`, (121, 12, points). `model` is one of MODELS.
     Land that lay under ice is blank in the model; there and then the change is that of the land around it."""
     if model not in MODELS:
         raise ValueError(f"no climate named {model}: {', '.join(MODELS)}")
     raw = raw or Raw.default()
     if model == "trace":
         return _trace_changes(x, y, raw)
+    if model == "trace_ii":
+        return _trace_ii_changes(x, y, raw)
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     la, lo, v = _snapshots(raw)
     has = np.all([(np.abs(np.nan_to_num(a, nan=1e20)) < 1e10).all(1) for a in v.values()], 0)  # (13, latitudes, longitudes)

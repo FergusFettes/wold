@@ -6,6 +6,9 @@
 | history.climate.MODELS | names of the climates through time | prior | own | in the code |
 | history.climate.LAST_BP | years before 1950 of the oldest date | published | start of the Holocene, rounded up | 12000 |
 | history.climate.TRACE | folder of the second model; changes no result | published | Karger et al. 2023 | chelsa_trace21k |
+| history.climate.TRACE_II | folder of the second model's second run; changes no result | published | He and Clark 2022 | trace21k_ii |
+| history.climate.CELL_M | m, half the width of a cell of that run | prior |  | 200000 |
+| history.climate.LEVEL_M | m above the ground of its wind | published | the level given by its makers, 992.6 hPa, through a standard air | 62.0 |
 | history.climate.SHORE_M | m from today's land within which a pixel of the second model counts as land | prior |  | 10000 |
 | history.climate.SMOOTH_M | m, how far the model's change is smoothed | prior |  | 60000 |
 | history.climate.REACH_M | m, how far a point looks for the model | prior |  | 200000 |
