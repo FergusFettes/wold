@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pytest
 from conftest import BOX
@@ -193,17 +195,25 @@ def test_a_cell_names_the_stream_it_drains_to():
     assert np.isnan(got["stream_flow"][3]).all()
 
 
-def test_streams_are_the_same_from_a_wider_box(raw, tmp_path):
+def test_streams_are_the_same_wherever_the_box_lies(raw, tmp_path, monkeypatch):
+    """On nearly flat ground, where a stream can come in by many ways."""
     from conftest import X0, Y0
 
-    from wold.cut import cut
+    c = sys.modules["wold.cut"]
     from wold.store import fetch
 
-    small, wide = (X0 + 9000, Y0 + 11_000, X0 + 11_000, Y0 + 13_000), (X0 + 8000, Y0 + 10_000, X0 + 12_000, Y0 + 14_000)
+    def plain(_, grid):
+        x, y = np.meshgrid(grid.xmin + (np.arange(grid.shape[1]) + 0.5) * grid.res - X0, grid.ymax - (np.arange(grid.shape[0]) + 0.5) * grid.res - Y0)
+        return 5 + y / 4000 + 0.8 * np.sin(x / 310 + y / 900) + 0.6 * np.sin(y / 270 - x / 700)
+
+    for k in ("os_terrain50", "os_terrain50_smooth"):
+        monkeypatch.setitem(c.ELEVATION, k, plain)
+    both = (X0 + 8500, Y0 + 8500, X0 + 11_000, Y0 + 11_000)
+    one, two = (X0 + 8000, Y0 + 8000, X0 + 11_000, Y0 + 11_000), (X0 + 8500, Y0 + 8500, X0 + 11_500, Y0 + 11_500)
     how = dict(habitat_preset="mosaic", terrain="os_terrain50_smooth", more=("streams",), context=Grid("EPSG:27700", 50, X0, Y0, X0 + 20_000, Y0 + 20_000))
-    a, b = (cut(Grid("EPSG:27700", 100, *v), "open", tmp_path / k, raw, **how) and fetch(small, "open", tmp_path / k).fields for k, v in (("a", small), ("b", wide)))
+    with pytest.raises(ValueError, match="margin"):
+        c.cut(Grid("EPSG:27700", 100, *one), "open", tmp_path / "x", raw, **how)
+    a, b = (c.cut(Grid("EPSG:27700", 100, *v), "open", tmp_path / k, raw, margin=5000, **how) and fetch(both, "open", tmp_path / k).fields for k, v in (("a", one), ("b", two)))
     assert np.isfinite(a["stream_flow"]).mean() > 0.9
-    same = (a["stream_east"] == b["stream_east"]) & (a["stream_south"] == b["stream_south"])
-    assert same.mean() > 0.95
-    own = (a["stream_east"] == 0) & (a["stream_south"] == 0)
-    assert 0 < own.mean() < 1
+    for k in c.STREAMS:
+        assert np.isclose(a[k], b[k], rtol=0.05, equal_nan=True).mean() > 0.99, k

@@ -39,7 +39,7 @@ def main(out: str, lines: str, only: str = "") -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             cut(Grid("EPSG:27700", 50, *box), "open", f"{out}/{name}-50m", raw, habitat_preset="mosaic", terrain="os_terrain50_smooth", water="natural", more=("streams",),
-                context=Grid("EPSG:27700", 50, *about), use={"climate": ["hadukgrid"]}, overwrite=True)
+                context=Grid("EPSG:27700", 50, *about), use={"climate": ["hadukgrid"]}, overwrite=True, margin=5000)
         f = fetch(box, "open", f"{out}/{name}-50m").fields
         east, south, flow, z = (f[k] for k in ("stream_east", "stream_south", "stream_flow", "elevation"))
         land, named = f["land_fraction"] > 0.5, np.isfinite(flow)

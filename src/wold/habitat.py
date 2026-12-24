@@ -559,7 +559,7 @@ def _next_cells(start, down, cell, stream):
 def cell_streams(meets: np.ndarray, flow: np.ndarray, down: np.ndarray, f: int) -> dict[str, np.ndarray]:
     """The stream of each cell of f by f pixels: its own if any pixel holds a channel or water, else that of the cell where most of its pixels first meet one.
     `stream_east` and `stream_south`, in cells to it, and `stream_flow`, the largest mean flow there, m3/s. nan where the way down meets none.
-    `next_east` and `next_south`, for cells with a stream of their own: cells to the next such cell that this largest stream enters. Its flow is no smaller and its largest stream lies further down, so steps never run in a ring."""
+    `next_east` and `next_south`, for cells with a stream of their own: cells to the next such cell that this largest stream enters. Its flow is no smaller and its largest stream lies further down, so steps never run in a ring: that rests on every pixel shedding some runoff, so that flow must grow along a way."""
     ny, nx = (n // f for n in meets.shape)
     to = blocks(np.where(meets >= 0, meets // meets.shape[1] // f * nx + meets % meets.shape[1] // f, -1), f)
     here = np.arange(ny * nx).reshape(ny, nx)
