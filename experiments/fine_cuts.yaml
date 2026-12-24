@@ -1,0 +1,16 @@
+question: Can the ground be cut at 50 m, so that a view may zoom that far, without moving what the land is?
+why: "OS Terrain 50 has a height every 50 m and a cell needs two pixels to a side, so 100 m is the finest today"
+rule:  # tree-lib/reports/fine-cuts-design.md
+  heights: "a cubic spline through the 50 m heights, in pixels of 12.5 m, by name: --terrain os_terrain50_smooth. Today's stays the default. It adds no shape that the 50 m map lacks"
+  wetness: "always over 50 m, on squares of the national grid, which cells of 25 m share. Cells of 50 m and more take the code they took"
+tried and left: "a spline bent until each 50 m square kept its mean. On two build squares (NY31, SE82) it is further from lidar than the plain one: 0.84 and 0.39 m in the middle against 0.68 and 0.37, and its slopes too"
+test:  # fine_cuts.py: palimpsest's four boxes of 5 km, at 50 and 100 m and 1 km, natural water, rivers from 15 km about
+  habitats: "each class's share of the box within 2 points of the 1 km cut"
+  wetness: "mean of the box within 5 % of the 1 km cut"
+  lidar: "height and slope at 25 m, middle miss no worse than the 50 m map's own squares. Lakes, Humber and Breckland, build squares all; Rannoch has no lidar"
+  cells of 25 m: "wetness within 5 % too, told but not asked for"
+expected, before the cuts:
+  - "habitats pass: no class over 1.5 points, the most on the Humber between valley floor and lower slope"
+  - "wetness passes in the Lakes, Rannoch and Breckland, within 3 %. The Humber is the risk: 0.855 to 0.903 in the trial, 5.6 %"
+  - "lidar passes: the Lakes 3.3 m to 0.7, the Humber as it was, Breckland as it was"
+  - "a box takes under 10 s"
