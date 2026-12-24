@@ -348,7 +348,10 @@ def gates(cost: np.ndarray, res: float, places: np.ndarray, top: int = 20, z=Non
             w = np.zeros_like(pair)
             w[i], w[:, i] = through[g][i], through[g][:, i]
             ways.append(w)
-        more = [(np.isinf(a[i][w[i]]).sum(), np.where(w[i] & np.isfinite(a[i]), a[i], 0).sum() - before[i][w[i] & np.isfinite(a[i])].sum()) for a, w in zip(shut(s, ways), ways, strict=True)]
+        more = []  # for each hole: how many ways it cuts, and how much longer it makes the rest
+        for a, w in zip(shut(s, ways), ways, strict=True):
+            still = w[i] & np.isfinite(a[i])
+            more.append((np.isinf(a[i][w[i]]).sum(), np.where(still, a[i], 0).sum() - before[i][still].sum()))
         tried += [s[k] for k in sorted(range(len(s)), key=lambda k: more[k], reverse=True)[:spots]]
     after = shut(tried, [through[g] for g in tried])
     found = []

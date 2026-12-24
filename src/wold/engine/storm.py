@@ -41,10 +41,10 @@ def region(x, y) -> np.ndarray:
     rows, columns = WIND_MAP.shape
     if not np.all((x >= 0) & (x <= columns - 1) & (y >= 0) & (y <= rows - 1)):
         raise ValueError("storms are built for Great Britain only: a place lies off the National Grid")
-    i, j = np.minimum(y.astype(int), rows - 2), np.minimum(x.astype(int), columns - 2)
-    v, u = y - i, x - j
-    return ((1 - v) * ((1 - u) * WIND_MAP[i, j] + u * WIND_MAP[i, j + 1])
-            + v * ((1 - u) * WIND_MAP[i + 1, j] + u * WIND_MAP[i + 1, j + 1]))
+    south, west = np.minimum(y.astype(int), rows - 2), np.minimum(x.astype(int), columns - 2)
+    up, along = y - south, x - west  # shares of the way to the next corner
+    row = lambda k: (1 - along) * WIND_MAP[k, west] + along * WIND_MAP[k, west + 1]  # noqa: E731
+    return (1 - up) * row(south) + up * row(south + 1)
 
 
 def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float = VALUE["gust_rise"]) -> np.ndarray:

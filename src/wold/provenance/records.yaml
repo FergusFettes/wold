@@ -285,7 +285,7 @@ rules:
     read: none
     how: only where a place gives a depth for the floor, or is open bog. What passes the ground surface runs off
   loose surface peat:
-    code: [engine.core._full, engine.core._depth, engine.core._under, engine.core._log1p, engine.core._shed, engine.core._months, engine.core.Engine.water_depth]
+    code: [engine.core._full, engine.core._depth, engine.core._under, engine.core._log1p, engine.core._shed, engine.core._taken_back, engine.core._weight_of_start, engine.core._weight_of_wetted, engine.core._months, engine.core.Engine.water_depth]
     equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 X^2)'
     status: adapted
     cite: van der Schaaf 1999, sections 6.2 and 6.3, appendix D
@@ -675,7 +675,7 @@ rules:
     status: published
     cite: 'Allen et al. 1998'
     read: source
-    numbers: {365: 'days a year', 0.409: 'FAO-56 eq. 24', 1.39: 'FAO-56 eq. 24', 0.033: 'FAO-56 eq. 23', 24: 'FAO-56 eq. 21', 60: 'FAO-56 eq. 21', 0.082: 'FAO-56 eq. 21', 0.6108: 'FAO-56 eq. 11', 17.27: 'FAO-56 eq. 11', 237.3: 'FAO-56 eq. 11', 0.77: 'FAO-56 eq. 38', 0.25: 'FAO-56 eq. 35', 4.903e-9: 'FAO-56 eq. 39', 273.16: 'FAO-56 eq. 39', 0.34: 'FAO-56 eqs. 39 and 6', 0.14: 'FAO-56 eq. 39', 0.9: 'share of clear sky from sunshine', 0.1: 'share of clear sky from sunshine', 4098: 'FAO-56 eq. 13', 0.0673: 'FAO-56 eq. 8 at sea level', 0.408: 'FAO-56 eq. 6', 900: 'FAO-56 eq. 6', 273: 'FAO-56 eq. 6', 0.05: 'mm a day, a floor'}
+    numbers: {0.6108: 'FAO-56 eq. 11', 17.27: 'FAO-56 eq. 11', 237.3: 'FAO-56 eq. 11', 0.77: 'FAO-56 eq. 38', 0.25: 'FAO-56 eq. 35', 4.903e-9: 'FAO-56 eq. 39', 273.16: 'FAO-56 eq. 39', 0.34: 'FAO-56 eqs. 39 and 6', 0.14: 'FAO-56 eq. 39', 0.9: 'share of clear sky from sunshine', 0.1: 'share of clear sky from sunshine', 4098: 'FAO-56 eq. 13', 0.0673: 'FAO-56 eq. 8 at sea level', 0.408: 'FAO-56 eq. 6', 900: 'FAO-56 eq. 6', 273: 'FAO-56 eq. 6', 0.05: 'mm a day, a floor'}
     how: read only as a ratio of two climates
   ground at the start:
     code: [history.start.places]

@@ -315,7 +315,9 @@ def straight(i: np.ndarray, r: np.ndarray, c: np.ndarray) -> np.ndarray:
     other way, is left out, and of such pixels in a row every second one."""
     dr, dc = np.diff(r), np.diff(c)
     turn = np.zeros(len(r), bool)
-    turn[1:-1] = (np.diff(i)[1:] == 0) & (np.diff(i)[:-1] == 0) & (np.abs(dr[:-1]) + np.abs(dc[:-1]) == 1) & (np.abs(dr[1:]) + np.abs(dc[1:]) == 1) & (dr[:-1] * dr[1:] + dc[:-1] * dc[1:] == 0)
+    straight_on = (np.diff(i) == 0) & (np.abs(dr) + np.abs(dc) == 1)  # a step to a pixel that shares a side, on the same line
+    square = dr[:-1] * dr[1:] + dc[:-1] * dc[1:] == 0
+    turn[1:-1] = straight_on[1:] & straight_on[:-1] & square
     k = np.arange(len(r))
     before = np.maximum.accumulate(np.where(turn, -1, k))  # the last pixel that is no turn
     return ~turn | ((k - before) % 2 == 0)
@@ -406,7 +408,8 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
         if not len(j):
             break
         e, to = dry[j], wet[k]
-        start |= dict(zip(b[e].tolist(), (np.maximum(level[a[to]], level[b[to]]) + RISE_M_KM * np.maximum(far, 1) / 1000).tolist(), strict=True))
+        reached = np.maximum(level[a[to]], level[b[to]]) + RISE_M_KM * np.maximum(far, 1) / 1000
+        start |= dict(zip(b[e].tolist(), reached.tolist(), strict=True))
         joins |= dict(zip(e.tolist(), shapely.shortest_line(tip[j], line[to]), strict=True))
         onward |= dict(zip(b[e].tolist(), to.tolist(), strict=True))
         level = climb(a, b, rise, start)
@@ -437,7 +440,8 @@ def river_ways(raw: Raw, grid: Grid, z: np.ndarray) -> Ways:
         n = part[i]
         u, v = np.where(ahead[n], a[n], b[n]), np.where(ahead[n], b[n], a[n])
         over = np.where(ahead[n], 0.0, AGAINST_M)
-        paint(n, *at(p), np.minimum(level[v] + (rise[n] + over) * (1 - k), level[u] + (rise[n] + AGAINST_M - over) * k), size[n])
+        from_below, from_above = level[v] + (rise[n] + over) * (1 - k), level[u] + (rise[n] + AGAINST_M - over) * k
+        paint(n, *at(p), np.minimum(from_below, from_above), size[n])
     for e, way in tide.items():
         paint(np.zeros(len(way), int), *np.divmod(way, nx), down * np.arange(len(way), 0, -1), np.full(len(way), carried[b[e]] + 1))
     for e, g in joins.items():

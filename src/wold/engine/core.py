@@ -178,6 +178,24 @@ def _shed(held, days, base, sy, loose, fall):
     return start - held
 
 
+@nb.njit(cache=True, inline="always")
+def _taken_back(room, wetted, holds, there):
+    """What soil that can hold `room` and holds `holds` takes of the water `there` once the share `wetted` of it stands under water: what that share lacks, all mm."""
+    return min(max(room * min(wetted, 1.0) - holds, 0.0), max(there, 0.0))
+
+
+@nb.njit(cache=True, inline="always")
+def _weight_of_start(gone):
+    """Of a level that falls by e for each 1 of `gone` within a step, how much of the step's mean is the level it starts from; the rest is where it ends."""
+    return 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
+
+
+@nb.njit(cache=True, inline="always")
+def _weight_of_wetted(fallen):
+    """The same for loose peat, whose water sheds the faster the higher it stands: `fallen` is how far it fell, in e-folds of that speed."""
+    return 0.5 if fallen < 1e-3 else 1 / fallen - 1 / math.expm1(fallen)
+
+
 class Stores(NamedTuple):
     """Water in each habitat, mm, and in the table under a place."""
 
@@ -352,7 +370,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         full = fills[h]
                         if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
                             under = max(depth[g, j, h] - _depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
-                            up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                            up = _taken_back(cap[g, j, h], under / max(depth[g, j, h], 1e-9), soil[r, j, h], x)
                             soil[r, j, h] += up
                             x -= up
                         if feed[g, j, h] > 0:
@@ -375,14 +393,14 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         if how == 3:
                             low = depth[g, j, h] * (1 - cap_top[g, j, h] / max(cap[g, j, h], 1e-9))  # the share of the depth below the top layer
                             low = max(low, 1e-9)
-                            up = min(max((cap[g, j, h] - cap_top[g, j, h]) * min(under / low, 1.0) - sub[r, j, h], 0.0), max(x, 0.0))
+                            up = _taken_back(cap[g, j, h] - cap_top[g, j, h], under / low, sub[r, j, h], x)
                             sub[r, j, h] += up
                             x -= up
-                            more = min(max(cap_top[g, j, h] * min(max(under - low, 0.0) / max(depth[g, j, h] - low, 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                            more = _taken_back(cap_top[g, j, h], max(under - low, 0.0) / max(depth[g, j, h] - low, 1e-9), soil[r, j, h], x)
                             soil[r, j, h] += more
                             x -= more
                         elif how > 0:
-                            up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                            up = _taken_back(cap[g, j, h], under / max(depth[g, j, h], 1e-9), soil[r, j, h], x)
                             soil[r, j, h] += up
                             x -= up
                         over = max(x - full, 0.0)  # at the surface; it runs off
@@ -397,12 +415,12 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             if held[r, j, h] > EMPTY_MM:
                                 ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
                             gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
-                            w = 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
+                            start = _weight_of_start(gone)
                             if loose[g, j, h] > 0:  # from the level just wetted down to the one just shed, along the curve that it sheds by
-                                y = _LOOSE_FADE * math.log(10) * max(ends - full_to, 0.0)
-                                below, w = min(full_to, ends), 0.5 if y < 1e-3 else 1 / y - 1 / math.expm1(y)
-                            wet[r, j, h] += (beta ** (100 * ends) * (1 - w) + beta ** (100 * below) * w) * dt
-                            deep[r, j, h] += (ends + (below - ends) * w) * dt
+                                below, start = min(full_to, ends), _weight_of_wetted(_LOOSE_FADE * math.log(10) * max(ends - full_to, 0.0))
+                            roots_end, roots_start = beta ** (100 * ends), beta ** (100 * below)  # share of the roots under water
+                            wet[r, j, h] += (roots_end * (1 - start) + roots_start * start) * dt
+                            deep[r, j, h] += (ends + (below - ends) * start) * dt
                         flux[r, j, 3] += a * over
                         if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the stream, not the table
                             straight += a * leak

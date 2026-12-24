@@ -18,6 +18,7 @@ from scipy.ndimage import distance_transform_edt, map_coordinates
 from scipy.spatial import cKDTree
 
 from ..sources import Raw
+from ..sources.climate import extraterrestrial
 from ..store import fetch
 
 KYR = np.arange(13)
@@ -39,17 +40,16 @@ MONTH_DAY = np.array([15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349])
 
 def grass_evaporation(tas, damp, cloud, wind, lat):
     """FAO-56 reference evaporation, mm a day, at sea level with today's sun; months first. Read as a ratio of two climates only."""
-    a = 2 * np.pi * MONTH_DAY / 365
-    dec, near, phi = 0.409 * np.sin(a - 1.39), 1 + 0.033 * np.cos(a), np.radians(lat)
-    dec, near = (v.reshape(-1, *[1] * (tas.ndim - 1)) for v in (dec, near))
-    ws = np.arccos(np.clip(-np.tan(phi) * np.tan(dec), -1, 1))
-    top = 24 * 60 / np.pi * 0.082 * near * (ws * np.sin(phi) * np.sin(dec) + np.cos(phi) * np.cos(dec) * np.sin(ws))
+    lat = np.asarray(lat, float)
+    top = np.moveaxis(extraterrestrial(lat.reshape((1,) * (tas.ndim - 1 - lat.ndim) + lat.shape), MONTH_DAY), -1, 0)
     sun = np.clip(1 - cloud / 100, 0, 1)
-    full = 0.6108 * np.exp(17.27 * tas / (tas + 237.3))
-    vap = full * damp / 100
-    net = 0.77 * (0.25 + 0.5 * sun) * top - 4.903e-9 * (tas + 273.16) ** 4 * (0.34 - 0.14 * np.sqrt(vap)) * (0.9 * sun + 0.1)
-    steep, g = 4098 * full / (tas + 237.3) ** 2, 0.0673
-    return np.maximum((0.408 * steep * net + g * 900 / (tas + 273) * wind * (full - vap)) / (steep + g * (1 + 0.34 * wind)), 0.05)
+    full = 0.6108 * np.exp(17.27 * tas / (tas + 237.3))  # kPa, vapour the air can hold
+    vapour = full * damp / 100
+    in_light = 0.77 * (0.25 + 0.5 * sun) * top
+    out_heat = 4.903e-9 * (tas + 273.16) ** 4 * (0.34 - 0.14 * np.sqrt(vapour)) * (0.9 * sun + 0.1)
+    steep, gamma = 4098 * full / (tas + 237.3) ** 2, 0.0673  # kPa/K: the slope of `full`, and the psychrometric constant
+    by_heat, by_wind = 0.408 * steep * (in_light - out_heat), gamma * 900 / (tas + 273) * wind * (full - vapour)
+    return np.maximum((by_heat + by_wind) / (steep + gamma * (1 + 0.34 * wind)), 0.05)
 
 
 def modern_step(raw: Raw, x, y):

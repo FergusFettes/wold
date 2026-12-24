@@ -622,8 +622,10 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     with store.replacing(root) as new:
         for r, c, rs, cs, g in wins:
             for group, bands in groups.items():
-                layers = [(b["field"] if b["index"] is None else f"{b['field']}.{b['index']}",
-                           full[b["field"]][rs, cs] if b["index"] is None else full[b["field"]][rs, cs, b["index"]]) for b in bands]
+                layers = []
+                for b in bands:
+                    whole, part = full[b["field"]][rs, cs], b["index"]
+                    layers.append((b["field"], whole) if part is None else (f"{b['field']}.{part}", whole[..., part]))
                 manifest["blocks"].append(store.write_block(new, group, r, c, g, layers))
         (new / "LICENCE.md").write_text(licence.report(used, used_by, profile))
         (new / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
