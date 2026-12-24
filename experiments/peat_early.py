@@ -71,7 +71,7 @@ class Sloping(Engine):
 
 
 def one(args):
-    path, s, below, side, clogs, clayey, far = args
+    path, s, below, side, clogs, clayey, far, *tight = args
     how = {
         "below": None if below is None else below[:, None],
         "clogs": clogs,
@@ -91,7 +91,13 @@ def one(args):
     with np.load(path) as z:
         p, at = nation.take(z, s)
     if far is not None:
-        p = replace(p, to_channel=far[:, 0], **({"slope": far[:, 1:]} if far.shape[1] > 1 else {}))
+        p = replace(
+            p,
+            to_channel=far[:, 0],
+            **({"slope": far[:, 1:]} if far.shape[1] > 1 else {}),
+        )
+    if tight:
+        p = replace(p, tight=tight[0][:, None])
     bog, lost = peat.bogs(
         p,
         lambda age: {v: a[:1] if v == "pet" else a for v, a in at(age).items()},
@@ -307,9 +313,17 @@ def bases(path, store, table):
         ("12.4", "12.4", 5000),
         ("6, C 2000", "6", 5000),
     ):
-        d = one((path, s, None, side, clogs, clayey, hollow[:, None] if "C" in name else None))[
-            1
-        ]
+        d = one(
+            (
+                path,
+                s,
+                None,
+                side,
+                clogs,
+                clayey,
+                hollow[:, None] if "C" in name else None,
+            )
+        )[1]
         start = np.where(d[-1] >= BOG_M, START - 100 * (d >= BOG_M).argmax(0), np.nan)
         first = np.array(
             [
