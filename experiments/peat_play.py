@@ -45,6 +45,7 @@ OWN = {  # by the start of a run's name
     "sea-": "Hill bogs are too deep, 1.1 m in the middle for 0.2 to 0.8 at the probes, and the fens behind the sea begin thousands of years late and stay thin.",
     "before-": "The low ground starts below today's by what was laid on it since: read off boreholes in the Fens, their middle depths by height elsewhere, a guess. So where lowland fens lie and how deep is partly given, not found.",
 }
+CLIMATE = "Climate through time: Beyer, Krapp and Manica 2020, doi 10.5281/zenodo.7062281, CC BY 4.0, laid on Met Office HadUK-Grid averages"
 SHORT = {"": "first run", "level-": "corrected", "litter-": "litter mended", "sea-": "sea and roots", "before-": "ground as it was"}
 
 
@@ -62,7 +63,7 @@ def main(run: str, history: str, folder: str, name: str = "", apart: str = "") -
         bog, fen = (z[k][:, a][:, order] for k in ("bog", "fen"))
         kind = np.where(bog >= 100 * BOG_M, BLANKET, np.where(fen >= 100 * BOG_M, FEN, 0)).astype("u1")
         with h.Writer(Path(folder) / f"wold-peat-{name}{arm}.npz", years_bp=z["age"], land=np.broadcast_to(land, (len(z["age"]), *land.shape)), west=0, north=1_230_000, cell_m=1000,
-                      title=f"wold peat, {'by sun' if arm == 'sun' else SHORT.get(name, name)}", credit=f"{NAMES[str(arm)]}{apart and ", " + apart}; wold {commit}, experiments/peat_nation.py; monthly rain swings by numpy default_rng(0), one draw of twelve a sampled year, twenty years a century, the same over all Britain; no recorded years", faults=FAULTS.format(own=OWN.get(name, OWN[""]), deepest=max(bog.max(), fen.max()) / 100)) as w:
+                      title=f"wold peat, {'by sun' if arm == 'sun' else SHORT.get(name, name)}", credit=f"{NAMES[str(arm)]}{apart and ", " + apart}; wold {commit}, experiments/peat_nation.py; monthly rain swings by numpy default_rng(0), one draw of twelve a sampled year, twenty years a century, the same over all Britain; no recorded years. {CLIMATE}", faults=FAULTS.format(own=OWN.get(name, OWN[""]), deepest=max(bog.max(), fen.max()) / 100)) as w:
             w.layer(np.maximum(bog, fen), key="peat_depth", label="Peat depth", text="The deeper of bog and fen. Fen covers only the floodplain, so the mean is too high.", **depth)
             w.layer(bog, key="peat_bog", label="Bog peat, over the whole square", **depth)
             w.layer(fen, key="peat_fen", label="Fen peat, on the floodplain only", text="Fen covers only the floodplain of a square, so the mean is too high.", **depth)
