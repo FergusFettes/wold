@@ -1,0 +1,139 @@
+"""wold's water as ground for a tree model on a true map, by the contract weald publishes (weald.ground.contract). Imports no tree model.
+
+The trees and the water meet every `block` years: the water of those years is worked with the crowns of the block before, and handed over whole,
+each year with its own weather, dryness and wetness. Only the crowns' effect on the water waits."""
+
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from .engine import Engine
+from .engine.params import DAYS, VALUE
+from .engine.site import read_cells
+from .store import fetch, load_manifest
+
+CELL_M = 1000
+LEVEL_YEARS = 10  # the trees meet the mean water level of this many years
+ROOTED_M = 1.5  # soil deeper than this holds no more water for trees
+
+
+@dataclass(frozen=True)
+class Window:
+    """Part of the national map: rows from the north, columns from the west. `NY`, `NX` are those of the whole map."""
+
+    ny: int
+    nx: int
+    y0: int
+    x0: int
+    NY: int
+    NX: int
+    land: np.ndarray
+    cell_m: float = CELL_M
+    halo: int = 0
+
+    @property
+    def shape(self):
+        return self.ny, self.nx
+
+    @property
+    def cell_area(self):
+        return self.cell_m**2
+
+    def global_cells(self):
+        return ((np.arange(self.ny)[:, None] + self.y0) * self.NX + np.arange(self.nx) + self.x0).astype(np.uint32)
+
+    def land_mask(self):
+        return self.land
+
+
+@dataclass(frozen=True)
+class Kind:
+    """A habitat, by the names weald gives a site class."""
+
+    name: str
+    wetness: float
+    treeless: bool
+    flood_days: float
+    scour: float
+    base_status: float | None = None
+    soil_depth: float | None = None
+
+
+class MapGround:
+    """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
+    (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
+    asked for at once."""
+
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 1, **engine):
+        m = load_manifest(store, "open")
+        west, south, east, north = m["bounds"]
+        if m["res"] != CELL_M:
+            raise ValueError(f"the store's cells are {m['res']} m, not {CELL_M}")
+        f = fetch(bounds, "open", store).fields
+        share = np.nan_to_num(f["site_fraction[class]"])
+        self.classes = tuple(Kind(c["name"], c["wetness"], c["treeless"], c["flood_days"], c["scour"]) for c in m["classes"])
+        dry = [not c.treeless for c in self.classes]
+        land = (share[..., dry].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1)
+        y0, x0 = int((north - bounds[3]) // CELL_M), int((bounds[0] - west) // CELL_M)
+        self.grid = Window(*land.shape, y0, x0, int((north - south) // CELL_M), int((east - west) // CELL_M), land)
+        self.block, self.at, self.weather = block, np.nonzero(land), weather
+        p, self.fields = read_cells(store, bounds, *self.at)
+        self.engine = Engine(p, ["simple"], ["simple"], ["on"], steps={"simple": water_steps, "detailed": water_steps}, level="start" if water_steps == 1 else "mean", **engine)
+        water = np.zeros((*land.shape, len(self.classes)))  # open sea and squares without data are water
+        water[..., dry.index(False)] = 1
+        self.share = np.where(land[..., None], share / np.maximum(share.sum(-1, keepdims=True), 1e-9), water).astype("f4")
+        by_class = lambda k: np.broadcast_to([getattr(c, k) for c in self.classes], self.share.shape).astype("f4")  # noqa: E731
+        self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
+                     "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
+        self.high = np.nan_to_num(f["elevation"]).astype("f4")
+        self.done, self.last, self.crowns, self.levels = {}, None, [], deque(maxlen=LEVEL_YEARS)
+
+    @property
+    def yearly(self) -> bool:
+        """Whether each year waits for the crowns of the year before."""
+        return self.block == 1
+
+    def _lay(self, v):
+        """Land cells' values, (cells, ...), on the window."""
+        out = np.zeros((*self.grid.shape, *v.shape[1:]), "f4")
+        out[self.at] = v
+        return out
+
+    def static(self) -> dict[str, np.ndarray]:
+        dry = np.array([not c.treeless for c in self.classes])
+        by_land = self.share * dry / np.maximum((self.share * dry).sum(-1, keepdims=True), 1e-9)
+        deep, base = ((self.slow[k] * by_land).sum(-1) for k in ("soil_depth", "base_status"))
+        return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)}
+
+    def _year(self, year: int) -> dict[str, np.ndarray]:
+        f = self.fields
+        w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, self.at[0] + self.grid.y0, self.at[1] + self.grid.x0)
+        out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()}).items()}
+        t, area = w["tas"], self.engine.places.area
+        self.levels.append(np.nan_to_num(out["water_depth"], nan=ROOTED_M * 2).astype("f4"))
+        cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,
+                 "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": np.mean(self.levels, 0)}
+        return {k: self._lay(v) for k, v in cells.items()} | self.slow
+
+    def forcing(self, years: range) -> dict[str, np.ndarray]:
+        """Fields of each year, years first. Years are worked once, in order; a new block takes up the crowns handed back since the last."""
+        if len(years) > self.block:
+            raise ValueError(f"asked for {len(years)} years at once; the trees and the water meet every {self.block}")
+        if self.last is not None and years.start > self.last + 1 or years.start < min(self.done, default=years.start):
+            raise ValueError(f"year {years.start} asked for after {self.last}: years must follow each other")
+        self.done = {y: v for y, v in self.done.items() if y >= years.start}
+        if self.crowns and not self.done:
+            seen = np.mean(self.crowns, 0)[self.at]
+            self.engine.accept(seen[None])
+            self.crowns = []
+        for y in years:
+            if y not in self.done:
+                self.done[y], self.last = self._year(y), y
+        return {k: np.stack([self.done[y][k] for y in years]) for k in self.done[years.start]}
+
+    def accept(self, year: int, fields: dict[str, np.ndarray]) -> None:
+        """What the trees hand back at the end of a year: crown cover, (rows, columns, classes)."""
+        self.crowns.append(np.asarray(fields["crown_cover"], "f4"))

@@ -27,6 +27,9 @@
 | history.peat.LITTER_M | m, the depth litter gathers in | published | Swinnen et al. 2019 | 0.3 |
 | history.peat.BOG_M | m of peat that makes a bog | published | Swinnen et al. 2019 | 0.1 |
 | history.peat.DEEP_M | m of water in which reeds and sedges still lay peat | prior | landsim priors/water.yaml, 1 to 2.5 | 2.0 |
+| exchange.CELL_M | m, a cell of the national map | prior | own | 1000 |
+| exchange.LEVEL_YEARS | years over which trees meet the mean water level | prior | own | 10 |
+| exchange.ROOTED_M | m of soil that holds water for trees | prior | weald | 1.5 |
 | history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | in the code |
 | history.sea.SPRING | half a spring tide over the height of the moon's tide | adapted | landsim, from the NOC tide atlas between Humber and Norfolk | 1.34 |
 | history.sea.SILT_M | silt laid a year at a river's mouth, m | prior | landsim priors/water.yaml, 2 to 10 mm | 0.005 |
