@@ -2,20 +2,67 @@
 land as ground"). A guess by name: a drowned square keeps its own height and drift, and borrows the rest from a square of today's lowland."""
 
 import json
+import re
 from pathlib import Path
 
+import geopandas as gpd
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 
-from ..grid import Grid
+from ..grid import Grid, blocks
+from ..sources import Raw
+from ..sources.ground import SUPERFICIAL, _rasterize
 from ..store import load_manifest, replacing, write_block
 
 LOW_M = 100.0  # prior: the lowland that lends its slopes
 NEAREST = 30  # prior: a square draws its lender from so many of the nearest slope
-AS = {"offshore_mud": "glaciolacustrine", "offshore_sand": "glaciofluvial_sand_gravel", "offshore_gravel_coarse": "glaciofluvial_sand_gravel", "offshore_mixed": "till", "marine_estuarine": "alluvium", "peat": "alluvium"}  # prior: what
-# lay there before the sea laid its own, or a class that lends too few squares
 BORROWED = ("slope", "aspect", "texture_first", "texture_coarsest", "clay_named", "soil_depth", "base_status", "bedrock_class", "site_fraction[class]", "soil_depth[class]", "wetness[class]",
             "height_over_stream[class]", "wetness_rescaled[class]", "base_status[class]", "hill_lift[class]")  # fmt: skip
+
+UNITS, UNITS_LAYER, MATERIAL, FLOOR_NOW = "bgs_offshore/offshore_quaternary_250k.gpkg", "Offshore_Quaternary_250k_v1", "bgs/offshore_quaternary.geojson", "emodnet/substrate.gpkg"
+ICE_CLAY, TILL, SAND, BARE = (SUPERFICIAL.index(k) for k in ("glaciolacustrine", "till", "glaciofluvial_sand_gravel", "none_mapped"))
+SAID = ((r"glacio-?(?:marine|lacustrine)|\b(?:clays|muds|silts)\b|\b(?:silty|sandy) clay\b", ICE_CLAY), (r"diamict|\btills?\b", TILL), (r"\b(?:sands|gravels|boulders|cobbles)\b", SAND))  # prior: a unit is what is named first
+SAID_ONE = ((r"\b(?:clay|mud|silt)\b", ICE_CLAY), (r"\b(?:sand|gravel)\b", SAND))  # if the text has no word of the first kind
+MATERIALS = {"diamict": TILL, "sand and gravel": SAND, "mud": ICE_CLAY, "interbedded": TILL}
+FOLK = {"2": SAND, "3": SAND, "4": TILL, "5": BARE, "11": ICE_CLAY, "12": ICE_CLAY, "13": ICE_CLAY}  # by the number of the substrate class
+
+
+def material(text: str | None) -> int:
+    """The class of a unit from its description on the map sheet, of its upper part if that is told apart; -1 if it says nothing of the kind."""
+    t = re.sub(r"^[^:]*sheet: *", "", text or "")
+    t = re.split(r"Overlying|Overlain by|Upper [Mm]ember -", t)[-1].lower()
+    for words in (SAID, SAID_ONE):
+        found = [(m.start(), k) for pattern, k in words if (m := re.search(pattern, t))]
+        if found:
+            return min(found)[1]
+    return -1
+
+
+def drift(raw: Raw, grid: Grid, fine: int = 5) -> tuple[np.ndarray, np.ndarray]:
+    """What lay on the sea floor of a British box before the sea, as numbers of SUPERFICIAL, and which map said so: 0 units, 1 material, 2 today's floor, 3 none, so
+    the nearest square that has one. Each cell takes the commonest class of `fine` by `fine` points."""
+    west, south, east, north = grid.lonlat_bounds(margin_deg=0.05)
+    g = grid.refine(fine)
+
+    def cells(source: str, path: str, number, **how) -> np.ndarray:
+        shapes = gpd.read_file(raw.get(source, path), **how).to_crs(4326).cx[west:east, south:north].to_crs(grid.crs)
+        n = np.array([number(row) for _, row in shapes.iterrows()], int)
+        on = n >= 0
+        b = blocks(_rasterize(list(zip(shapes.geometry.values[on], n[on] + 1, strict=True)), g), fine)
+        count = np.stack([(b == k + 1).sum(-1) for k in range(len(SUPERFICIAL))], -1)
+        return np.where(count.any(-1), count.argmax(-1), -1)
+
+    since = lambda r: (r["MAX_EPOCH"] or "").startswith("Holocene")  # noqa: E731
+    said = [
+        cells("bgs_offshore_quaternary", UNITS, lambda r: -1 if since(r) else material(r["MAP_LITH"]), layer=UNITS_LAYER),
+        cells("bgs_offshore_material", MATERIAL, lambda r: next((v for k, v in MATERIALS.items() if k in (r["category"] or "").lower()), -1)),
+        cells("emodnet_substrate", FLOOR_NOW, lambda r: FOLK.get((r["folk_7cl_txt"] or "").split(".")[0], -1)),
+    ]
+    by = np.where(said[0] >= 0, 0, np.where(said[1] >= 0, 1, np.where(said[2] >= 0, 2, 3)))
+    out = np.where(by == 0, said[0], np.where(by == 1, said[1], said[2]))
+    if (out < 0).any() and (out >= 0).any():
+        out = out[tuple(distance_transform_edt(out < 0, return_distances=False, return_indices=True))]
+    return out, by
 
 
 def lenders(gone, drift, slope, elevation, land, cells) -> np.ndarray:

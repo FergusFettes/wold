@@ -1,37 +1,36 @@
-"""A national store with the land the sea has taken since the ice (experiments/coast.yaml, "the drowned land as ground"), from landsim's store. Stays on this machine.
+"""A national store with the land the sea has taken since the ice (experiments/coast.yaml, "the drowned land on open maps only"). Stays on this machine.
 
-uv run --with zarr python experiments/drowned.py STORE LANDSIM.zarr OUT [AGE=11700]     WOLD_RAW_PATH set. OUT must be new"""
+uv run python experiments/drowned.py STORE OUT [AGE=11700]     WOLD_RAW_PATH set. OUT must be new. Two minutes"""
 
 import sys
 
 import numpy as np
-import zarr
 
+from wold.grid import Grid
+from wold.habitat import slope_deg
 from wold.history.coast import coast
-from wold.history.drowned import AS, fill, write
+from wold.history.drowned import drift, fill, write
 from wold.sources import Raw
 from wold.sources.ground import SUPERFICIAL
 from wold.store import fetch, load_manifest
 
-CUT = (slice(10, 1240), slice(250, 910))  # wold's map in landsim's
-THEIRS = [*SUPERFICIAL, "offshore_mud", "offshore_sand", "offshore_gravel_coarse", "offshore_mixed"]
-NOTE = "land drowned since the ice is a guess: height and drift from landsim's store, slopes, soils and rock lent by today's lowland, climate by the nearest land"
-CREDIT = ["EMODnet Geology (2026) seabed geology, CC BY 4.0 by its data policy, its providers' terms not checked", "GEBCO Compilation Group (2024) GEBCO 2024 Grid", "BGS offshore Quaternary (c) UKRI 2026"]
+NOTE = "land drowned since the ice is a guess: height from GEBCO, drift from maps of the sea floor, slopes, soils and rock lent by today's lowland, climate by the nearest land"
+CREDIT = ["bgs_offshore_quaternary", "bgs_offshore_material", "emodnet_substrate", "gebco2024"]
 
 
-def main(store, theirs, out, age="11700"):
+def main(store, out, age="11700"):
     bounds = load_manifest(store, "open")["bounds"]
     f = fetch(bounds, "open", store).fields
     share = np.nan_to_num(f["site_fraction[class]"])
     land = share[..., 1:].sum(-1)
-    c = coast(Raw.default(download=False), land, f["elevation"], bounds)
+    raw = Raw.default(download=False)
+    c = coast(raw, land, f["elevation"], bounds)
     gone = c.britain & c.sea(0) & ~c.sea(float(age)) & ~np.isfinite(f["pr"]).all(-1) | c.britain & c.sea(0) & ~c.sea(float(age)) & (land == 0)
-    z = zarr.open(theirs, mode="r")["static"]
-    number = {n: i for i, n in enumerate(SUPERFICIAL)}
-    of = np.array([number[AS.get(n, n)] for n in THEIRS] + [0] * (256 - len(THEIRS)), float)  # unmapped as none
-    drift, slope = of[np.asarray(z["superficial_class"])[CUT]], np.asarray(z["slope"])[CUT].astype(float)
-    got = fill(f, gone, c.height, drift, slope, np.arange(gone.size).reshape(gone.shape))
-    write(store, out, got, NOTE, CREDIT)
+    what, by = drift(raw, Grid("EPSG:27700", 1000, *bounds))
+    print("drift said by", {k: f"{(by[gone] == i).mean():.1%}" for i, k in enumerate(("units", "material", "today's floor", "a neighbour"))})
+    slope = slope_deg(c.height.astype(float), 1000)[0]
+    got = fill(f, gone, c.height, what.astype(float), slope, np.arange(gone.size).reshape(gone.shape))
+    write(store, out, got, NOTE, [raw.registry[s]["licence"]["attribution"] for s in CREDIT])
     back = fetch(bounds, "open", out).fields
     print(f"{gone.sum():,} squares drowned since {age} years ago; today's others unmoved: {all(np.array_equal(back[k][~gone], f[k][~gone], equal_nan=True) for k in f)}")
     s = np.nan_to_num(back["site_fraction[class]"])

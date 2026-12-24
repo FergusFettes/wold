@@ -37,3 +37,9 @@ the drowned land on open maps only:  # orch, 24 December 2026; written before it
     drift: "the same as now on 80 % of drowned squares or more, and each of the three great classes within 8 points of its share"
     how wet: "floodplain on 18 to 24 % of the drowned land, 21 now"
     today's land: "not one value moves"
+  result:  # experiments/drowned.py, gb-01851de-drowned-open-2; 64,880 squares, 20 seconds
+    drift: "the same as before on 87.4 %. Sands and gravels 38 % from 39, till 38 from 39, ice-lake clays 20 from 15. PASSES. Said by the 250K map on 42 %, the factor map on 12, today's sea bed on 43, a neighbour on 3"
+    how wet: "FAILED: floodplain on 42 % of the drowned land, where 21 stood"
+    today's land: "not one value moves"
+    why so wet: "the slopes. The first store read landsim's in whole degrees, so that nearly all the drowned land was 0 and borrowed from any lowland under half a degree. Its true slope over 1 km is 0.09 degrees in the middle, today's lowland 0.61, so now it borrows from the flattest"
+    which is right: "not known. The slopes are true to GEBCO, but the sea has laid mud and sand over the old ground, and between soundings the map is smooth, so both make it too flat. The first store's 21 % came of a slip"

@@ -1431,6 +1431,51 @@ sources:
     - path: rhs/rhs_survey_details.zip
       url: https://environment.data.gov.uk/api/file/download?fileDataSetId=2a863fb9-2b20-4eca-8688-c5c9e6e4a485&fileName=River_Habitat_Survey_-_Survey_Details_and_Summary_Results_(2).zip
       sha256: a2107140fba5baba9d51c56623ea01f90ae4d7e6efcee43ec4913f37c0108d39
+  bgs_offshore_quaternary:
+    title: BGS Offshore Quaternary 250K, uppermost units of the sea floor
+    had: 'its address is a page, with the file behind it'
+    version: version 1, 19 November 2025, from map sheets of 1984 to 1992
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.bgs.ac.uk/datasets/offshore-quaternary-250k/
+      attribution: Contains British Geological Survey materials © UKRI 2026. BGS Offshore Quaternary 250K, doi:10.5285/e1f03873-9619-4c69-8190-371330274108, changed from the original
+      verified: "2026-12-24: the product page, 'Free for commercial, research and public use under the Open Government Licence', and the file's own metadata, 'Limitations of use: Open Government Licence'. Its catalogue record also has a line on the BGS Digital Data Licence, which stands word for word in the records of other open maps of BGS"
+    notes: Laid by hand under bgs_offshore/. Read by history.drowned only.
+    files:
+    - path: bgs_offshore/offshore_quaternary_250k.gpkg
+      url: https://www.bgs.ac.uk/download/offshore-quaternary-250k-gis-data-geopackage-format/
+      sha256: b00e1f04a22c1071c59b0302a3628530efa7c9ab1900f9132a79c829d0b90303
+  bgs_offshore_material:
+    title: BGS offshore factor map, Quaternary deposits summary lithologies
+    had: 'by the open service, page by page'
+    version: 2014, by ogcapi.bgs.ac.uk, collection offshore-factor-map-qdsl
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www2.bgs.ac.uk/nationalgeosciencedatacentre/citedData/catalogue/a9832e62-4054-42ba-9251-bf48dd363ef6.html
+      attribution: Contains British Geological Survey materials © UKRI 2026. Contains data supplied by permission of the Natural Environment Research Council 2026. doi:10.5285/a9832e62-4054-42ba-9251-bf48dd363ef6
+      verified: "2026-12-24: the catalogue page, 'This data set is available under Open Government Licence'"
+    notes: Laid by hand under bgs/. Read by history.drowned only.
+    files:
+    - path: bgs/offshore_quaternary.geojson
+      url: https://ogcapi.bgs.ac.uk/collections/offshore-factor-map-qdsl/items
+      sha256: 7b48bf0f81efd9083f3adcbfea9c97c2e1efd2783359803496f8f1412726e84f
+  emodnet_substrate:
+    title: EMODnet Geology, seabed substrate 1:250,000
+    had: 'read by web feature service'
+    version: read by web feature service, 2026-12, box of Britain
+    licence:
+      class: open-attrib
+      name: CC BY 4.0
+      url: https://metadata.europe-geology.eu/record/xml/83ee2bd512b2cc98e90898a1ea3f1ccc6ee54a37
+      attribution: EMODnet Geology, seabed substrate 1:250,000, collated by GTK; in British waters from the British Geological Survey and the National Oceanography Centre. CC BY 4.0
+      verified: "2026-12-24: the layer's own record, 'Creative Commons BY 4.0', 'no limitations to public access'"
+    notes: Laid by hand under emodnet/. Read by history.drowned only.
+    files:
+    - path: emodnet/substrate.gpkg
+      url: https://drive.emodnet-geology.eu/geoserver/ows?typeNames=gtk:seabed_substrate_250k
+      sha256: f763e1d6a2f586cf6a69f3d680e64609fe7df77998ae343b71f6cae7ce071f9c
   emodnet_geology:
     title: EMODnet Geology, seabed substrate and sea-floor geology
     had: 'read by web feature service, terms by data provider'
