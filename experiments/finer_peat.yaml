@@ -37,3 +37,14 @@ cost of the country:  # from these runs, three processes a job on a box in use
   laptop, by the old timing: "2 processes, 2.4 h and 5.5 h"
   needed: "the finer air alone, 33 hours of processor on the box; the working set under the usual air too, 24 more, only if the two changes are to be told apart nationally. The sample tells them apart already"
 verdict: "two of five marks fail, so by what was written the usual air stays and the finer goes by name. The failures are ground lost, bog by a hair and thin fen by much; what is judged by a measurement, the map and the dates, is better under the finer air. The marks are not moved after the event: whether a bar on change should hold back a mend of made-up weather is for another to say"
+put right by the reviewer:  # orchestrator reports/reviewer/finer-peat-right-and-found.py
+  on the map: "the share of bog that is on mapped peat rises by itself when there is less bog. Of the mapped ground the finer air finds less: working 47.5 % for 49.4, default 73.5 for 74.6. Right and found in one, twice the overlap over the sum of both: working 50.8 for 51.0, -0.2 (-0.8 to +0.4), a tie; default 55.9 for 55.1, +0.8 (+0.2 to +1.4). So not better for the working set"
+  amount: "held against a measurement, so no mere bar on change: the working set, short already, gets shorter"
+  fens: "the 59 squares that lose theirs are 8 % mapped as peat, those that keep it 19 %, those that never had it 4: seen after the event"
+second sample:  # marks written before; the reviewer's a to d. All of a, b and d must hold for the finer air to go to orch as the default
+  squares: "one in twelve by lot in every 50 km block of the open squares left when the first 7,971 are taken out, seed 1"
+  a: "right and found in one, finer less usual: no lower than -0.5 points at the middle and -1.5 at the low end, in both sets"
+  b: "squares that lose fen of 0.3 m are mapped as peat less than those that keep it, the whole 90 % range over blocks under 0; and floodplain under 1 m or more of fen within 5 %"
+  c: "amount told beside the map, with no bar"
+  d: "raw months at 1,000 BP, asked first as the cheapest: in at least two sets of three the raw swing has under half the usual air's size, or the other sign, in both July and May to September's rain"
+  expected: "a: working -0.2, default +0.8. b: lost 10 % mapped, kept 20; under 1 m or more 3 % less. d: no swing in the later two sets, unsure of 2010's rain, which swung at 7,000 and 9,000"
