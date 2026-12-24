@@ -14,3 +14,12 @@ result, the ground of a joined run:  # exchange.MapGround's water table, `simple
   the tile (Cumbria and the Solway): "0.2 taken of the largest river's 22.8, 1 % of its own runoff; 0.8 of 11.9 in the driest fifth of summers. Its good and bad years are Carrifran's"
   elsewhere: "Fens 8.7 of 7.9, and 17.4 of 4.0 in the driest fifth; Thames clays 2.2 of 14.2 and 6.2 of 7.1; Norfolk 1.1 of 3.8 and 3.4 of 2.0; Wales and the Highlands none"
   so: "the tile may be run as it is. A joined run of the lowland east must name it, till MapGround has `limited` and the pass down the river"
+the pass down the river:  # written before it is built
+  rule: "squares are worked from the hills to the sea. What a square gives its stream in a month, less what it took, is what the next square down has in that month, with what the others bring. A square takes no more than has come to it. Which square is next is read off the national river lines, from the largest stream of each. Where the sea holds a river up there is no limit"
+  left out: "days on the way, so a month's water is all there within the month; chalk and gravel that carry water under the divide; floods that come later than their rain"
+  test: "the water balance of whole catchments closes: runoff at each mouth is rain less evaporation less what the ground keeps, to rounding"
+  expected, forest, four steps a month, five boxes and the tile:
+    Wales, the Highlands, the tile: "nothing moves: drought index within 0.005 in every class"
+    Thames clays, Norfolk: "summer taking falls by a third to a half; the drought index of the floodplain by 0.01 to 0.03"
+    the Fens: "summer taking falls by two thirds or more, and the floodplain's drought index by 0.05 to 0.15; more in the driest fifth of summers"
+    cost: "under a tenth more time"
