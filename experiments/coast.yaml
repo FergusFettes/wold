@@ -71,3 +71,5 @@ the drowned land on stores with units and parts:  # orch, 24 December 2026; writ
     today's land: "not one value moves"
     read by the engine: "100 by 100 km off Norfolk, a year, no gaps"
   put right: "a store with units and parts is taken now; one with streams, or any other field not known here, is refused"
+  water on the clay: "`held_up` shuts ice-lake clay outright, so 29 % of the drowned land with `nearest` and 18 with `thin` is held wet all over, while its floodplain and ways are those of the land that lent them. Today's land has no such clay to learn from. Run both arms wherever wetness matters (shared-reviewer)"
+  small: "0.1 % of `thin` has the drift unit alluvium, laid since the ice, by way of lenders of sand and gravel. Left"
