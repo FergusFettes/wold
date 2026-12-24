@@ -26,6 +26,7 @@ from .history.peat import ground as peaty
 from .rivernet import net
 from .settings import mark
 from .sources import Raw
+from .sources.climate import DAYS as MONTHS
 from .sources.ground import SUPERFICIAL, SUPERFICIAL_BASE
 from .sources.records import haduk_years
 from .store import fetch, load_manifest
@@ -110,10 +111,11 @@ class MapGround:
     With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
     in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
-    the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
+    the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge.
+    `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -169,6 +171,11 @@ class MapGround:
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.rock_base = self.slow["base_status"][self.at]
+        if sunshine:
+            sun = f["rsds"][self.at]
+            if not np.isfinite(sun).all():
+                raise ValueError(f"the store has no sunshine on {(~np.isfinite(sun)).any(-1).sum()} of {len(sun)} land squares")
+            self.slow |= {"rsds": self._lay(sun @ MONTHS / MONTHS.sum()), "rsds_month": self._lay(sun)}
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
         self.storms, self.fifty = storms, None
         if storms is not None:

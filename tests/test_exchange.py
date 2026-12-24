@@ -17,7 +17,8 @@ def ground(monkeypatch):
     share = np.tile([0.1, 0.3, 0.6], (2, 3, 1))
     share[1, 2] = [1, 0, 0]
     f = {"site_fraction[class]": share, "pr": np.full((2, 3, 12), 60.0), "pet": np.full((2, 3, 12), 55.0), "tas": np.full((2, 3, 12), 9.0), "elevation": np.arange(6.0).reshape(2, 3),
-         "soil_depth[class]": np.ones((2, 3, 3)), "base_status[class]": np.full((2, 3, 3), 0.4), "hill_lift[class]": np.tile([0.0, 0.0, 0.1], (2, 3, 1))}  # fmt: skip
+         "soil_depth[class]": np.ones((2, 3, 3)), "base_status[class]": np.full((2, 3, 3), 0.4), "hill_lift[class]": np.tile([0.0, 0.0, 0.1], (2, 3, 1)),
+         "rsds": np.tile(np.arange(12.0), (2, 3, 1))}  # fmt: skip
 
     def read(store, bounds, r, c):
         one = np.ones((len(r), 3))
@@ -311,6 +312,15 @@ def test_storms_differ_each_year_and_change_nothing_else(ground):
     assert np.array_equal(np.concatenate([again.forcing(range(y, y + 1))["gust"] for y in range(5)]), b["gust"])
     still = ground(5, worked=2).forcing(range(5))
     assert all(np.array_equal(v, b[k]) for k, v in still.items())
+
+
+def test_sunshine_comes_when_asked_for_and_changes_nothing_else(ground):
+    dull, sunny = ground(5).forcing(range(5)), ground(5, sunshine=True)
+    f = sunny.forcing(range(5))
+    assert "rsds" not in dull and f["rsds"].shape == (5, 2, 3) and f["rsds_month"].shape == (5, 2, 3, 12)
+    assert np.allclose(f["rsds"][:, 0, 0], np.average(np.arange(12), weights=[31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])) and f["rsds"][:, 1, 2].max() == 0
+    assert np.array_equal(f["rsds_month"][3, 1, 1], np.arange(12)) and all(np.array_equal(v, f[k]) for k, v in dull.items())
+    assert sunny._how["sunshine"] and "sunshine" not in ground(5)._how  # a run kept before knows its ground again
 
 
 def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
