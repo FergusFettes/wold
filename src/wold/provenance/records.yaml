@@ -660,7 +660,7 @@ rules:
     status: published
     cite: 'He and Clark 2022, TraCE-21K-II, CCSM3; the change laid on local averages is the usual delta method; wind brought down to 2 m by FAO-56 eq. 47'
     read: source
-    numbers: {273.15: 'K at 0 degC', 1000: 'mm to the metre', 86400: 'seconds a day', 365: 'days a year', 100: 'years between dates; and per cent', 12: 'months a year', 10: 'centuries in a thousand years', 4.87: 'FAO-56 eq. 47', 67.8: 'FAO-56 eq. 47', 5.42: 'FAO-56 eq. 47', 27700: 'the National Grid', 4326: 'latitude and longitude'}
+    numbers: {273.15: 'K at 0 degC', 1000: 'mm to the metre', 86400: 'seconds a day', 365: 'days a year', 100: 'years between dates; and per cent', 12: 'months a year', 10: 'centuries in a thousand years', 0.049: '1901, thousands of years before 1950', 0.019: 'the end of 1930, thousands of years before 1950', 4.87: 'FAO-56 eq. 47', 67.8: 'FAO-56 eq. 47', 5.42: 'FAO-56 eq. 47', 27700: 'the National Grid', 4326: 'latitude and longitude'}
     how: 'the climate named trace_ii, off unless asked for, on the machine that read it only'
   from the early 1900s to now:
     code: [history.climate.modern_step]

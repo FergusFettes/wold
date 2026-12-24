@@ -45,8 +45,8 @@ for name, (w, s, e, n) in REGIONS.items():
         out[f"{name} {who}"] = {"july": a[6], "january": a[0], "rain": b.sum(), "summer rain": b[SUMMER].sum(), "pixels": int(count)}
         print(f"  {who:18s} {a[6]:5.1f} {a[0]:5.1f} {b.sum():6.0f} {b[SUMMER].sum():5.0f}   {count} pixels")
     cells = _weights(*Transformer.from_crs(4326, 27700, always_xy=True).transform(lo2, la2), x, y, CELL_M, np.inf, land2)
-    a, b = ((second[k][0] @ cells).mean(1) for k in ("temperature", "precipitation"))
-    print(f"  {'TraCE II, 1900-2000':18s} {a[6]:5.1f} {a[0]:5.1f} {b.sum():6.0f} {b[SUMMER].sum():5.0f}   cells of 3.75 degrees")
+    a, b = ((second[k][-1] @ cells).mean(1) for k in ("temperature", "precipitation"))
+    print(f"  {'TraCE II, 1901-1930':18s} {a[6]:5.1f} {a[0]:5.1f} {b.sum():6.0f} {b[SUMMER].sum():5.0f}   cells of 3.75 degrees")
     print(f"\n{name}: from 1901-1930; July C, January C, rain of the year %, rain of June to August %, July evaporation %")
     for model in MODELS:
         warm, pr, pet = changes(x, y, raw, model)

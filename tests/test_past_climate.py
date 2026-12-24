@@ -57,4 +57,4 @@ def test_trace_ii_takes_centuries_of_cells_that_have_every_variable(tmp_path, mo
 
     la, lo, land, v = climate._trace_ii(Folder)
     assert lo.tolist() == [0.0] and land.tolist() == [0.5]
-    assert v["temperature"].shape == (3, 12, 1) and np.allclose(v["temperature"][:, 0, 0] + 273.15, [283, 281, 280])
+    assert v["temperature"].shape == (4, 12, 1) and np.allclose(v["temperature"][:, 0, 0] + 273.15, [283, 281, 280, 283])

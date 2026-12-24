@@ -150,7 +150,7 @@ def _trace_changes(x, y, raw: Raw):
 
 def _trace_ii(raw: Raw):
     """Latitude, longitude and share of land of each cell of TraCE's second run that has all of MODEL, and those by century and month, (121, 12, cells).
-    Each century is the mean of the hundred years about it."""
+    Each century is the mean of the hundred years about it; last comes the mean of 1901 to 1930, (122, 12, cells) in all."""
     at, land, got = [], [], {n: [] for n in MODEL}
     folder = raw.find(TRACE_II)
     if folder is None:
@@ -166,7 +166,8 @@ def _trace_ii(raw: Raw):
                 break
             k = np.rint(-rows[:, 0] * 10).astype(int) * 12 + rows[:, 1].astype(int) - 1
             ok = (k >= 0) & (k < 12 * (LAST_BP // 100 + 1))
-            v[n] = (np.bincount(k[ok], rows[ok, 2]) / np.bincount(k[ok])).reshape(-1, 12)
+            old = (rows[:, 0] > -0.049) & (rows[:, 0] < -0.019)
+            v[n] = np.concatenate([(np.bincount(a, b) / np.bincount(a)).reshape(-1, 12) for a, b in ((k[ok], rows[ok, 2]), (rows[old, 1].astype(int) - 1, rows[old, 2]))])
         else:
             with np.load(path.with_name(f"LANDFRAC{cell}.npz")) as f:
                 land.append(f["rows"][-1, -1])
@@ -182,15 +183,15 @@ def _trace_ii(raw: Raw):
 
 
 def _trace_ii_changes(x, y, raw: Raw):
-    """`changes` by TraCE's second run, (121, 12, points)."""
+    """`changes` by TraCE's second run, (121, 12, points), from its own 1901 to 1930."""
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     dt, wet = modern_step(raw, x, y)
     la, lo, land, v = _trace_ii(raw)
     w = _weights(*Transformer.from_crs(4326, 27700, always_xy=True).transform(lo, la), x, y, CELL_M, np.inf, land)
     tas, pr, *air = (v[n] @ w for n in MODEL)
-    now = [a[0][:, None] for a in air]
-    pet = grass_evaporation(np.moveaxis(tas, 0, 1), *(np.moveaxis(a, 0, 1) for a in air), lat) / grass_evaporation((tas[0] - dt)[:, None], *now, lat)
-    return tas - tas[0] + dt, pr / pr[0] * wet, np.moveaxis(pet, 1, 0)
+    now = [a[-1][:, None] for a in air]
+    pet = grass_evaporation(np.moveaxis(tas[:-1], 0, 1), *(np.moveaxis(a[:-1], 0, 1) for a in air), lat) / grass_evaporation((tas[-1] - dt)[:, None], *now, lat)
+    return tas[:-1] - tas[-1] + dt, pr[:-1] / pr[-1] * wet, np.moveaxis(pet, 1, 0)
 
 
 def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):

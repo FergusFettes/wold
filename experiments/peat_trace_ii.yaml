@@ -1,0 +1,16 @@
+# The country's peat under a second model's climate. Written before the run
+asked: "how much of wold's peat through time is the climate model's. A result that holds under two is safer"
+run: "the fourth run of peat_nation.py again, all the same but the climate, which is trace_ii, each century. Warmth's evaporation, 20 steps a month"
+known beforehand: "trace_ii is too cold and dry before 9,400 BP (trace_climate.yaml), so the start of bogs before then under it says nothing"
+expected:
+  bogs now: "24.5 to 26.8 % of squares, against 27.0: rain is a few per cent less through the middle of the time"
+  squares alike in being a bog or not: "96 to 98 %"
+  bogs at 9,000 BP: "5.5 to 8 %, against 8.2: less rain, but less evaporation too"
+  bogs at 7,000 BP: "16 to 19 %, against 18.5"
+  depth: "middle bog now 1.70 to 1.90 m, against 1.87"
+  where: "losses on the edges of bogs in the north and the Highlands; the wet west alike"
+holds if: "95 % of squares or more alike and bogs now within 2 points"
+fails if: "less. Then every map of peat through time is to be shown under both"
+use: "HadCM3 stays the default. Not scored on any measured peat, and nothing chosen by it"
+kept: "on this machine, in a folder of its own; only totals are written here"
+cost: "two processes on the laptop at night, 1.5 to 3 hours, 3 GB"
