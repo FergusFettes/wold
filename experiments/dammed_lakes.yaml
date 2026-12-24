@@ -1,0 +1,13 @@
+# Natural lakes with a dam, given back to a Britain without people. Written before anything was built or matched
+fault: "water natural takes every reservoir of HydroLAKES for a drowned valley. Loch Awe, 38 km2 of lake before its barrage and after, is dry land in gb-01851de; so are Shin, Ericht, Lochy, Katrine and others (tree-lib/briefs/reservoirs-removed.md)"
+source: "Murray and Pullar 1910, surveyed 1902 to 1904, out of copyright: areas of 26 lakes read by hand by the librarian, and 132 more by script that agree with volume over depth"
+rule:
+  which: "a removed reservoir that covers a lake of that table is a lake again. No table, no lake: the rest stays off as now"
+  how large: "its area before the dam. If that is nine tenths of today's or more, today's outline; else the pixels furthest from today's shore, until the area is reached, for a lake lies in the bottom of its valley. Two lakes under one reservoir share it, each round its own grid reference"
+  not known: "Thirlmere: today's outline, too large, and marked so. Lochy, Katrine, Doon and Venachar by the survey, though canal or weir had touched them"
+  the ground: "between the old shore and today's it keeps the level of the reservoir, flat, as the valley rule failed (drowned_valleys.yaml)"
+tests, none chosen by:
+  the table against the map: "lochs of the 132 that no dam changed: today's mapped area over the surveyed, middle within 5 %, nine in ten within 15 %. If not, the table or the matching by place is wrong, and nothing is built on it"
+  the store: "each lake of the hand table holds its area before the dam within 10 % in open_water_fraction; no other field moves but near those lakes and on rivers through them"
+  where in the reservoir the small lake lay: "not tested by any of this. A guess, and marked so"
+expected: "some 130 km2 of the 489 come back as water"
