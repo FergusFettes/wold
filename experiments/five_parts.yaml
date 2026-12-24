@@ -1,0 +1,6 @@
+# A square in five equal parts by its own ground, worked on whole ground and not in a window. Asked by shared-reviewer; written before the new rule was run
+fault: "in a window of 80 pixels, 16 km2, ground under 1.1 % slope can never hold a channel, so the way to one falls back to 1,500 m: by the reviewer, 70 % of Fen squares are off by over a quarter, 2 % in the Pennines (five-parts-check.py)"
+rule: "habitat.fifths: hollows on whole ground with a margin, and mapped rivers, water and shore are channels as well; only land is cut in parts; ties fall by place. A dug channel does not count in a store with natural water"
+pass mark, the reviewer's: "on hills within 5 % of the first rule; in the Fens no square at the fallback that a mapped river crosses"
+squares: "220 drawn in the middle 40 km of each of three boxes of 60 km: Pennines from 370000 420000, Essex 560000 190000, Fens 520000 270000. The reviewer's corners are not known to me"
+expected: "Pennines: hollows alone within 2 %, mapped rivers bring the way down by 1 to 4 %, so near the mark. Fens: middle way 1,500 to about 400 m"
