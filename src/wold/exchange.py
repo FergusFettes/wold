@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
+import numba as nb
 import numpy as np
 
 from .engine import Engine
@@ -75,6 +76,20 @@ class Kind:
     soil_depth: float | None = None
 
 
+@nb.njit(cache=True, parallel=True)
+def _mean_level(depth, total, oldest, new, mean, years) -> None:
+    """Put this year's `depth` to water in `new`, change the `total` over the last `years` by it and by the `oldest` that falls out, if any, and give their `mean`. No water table counts as twice the rooted depth."""
+    for i in nb.prange(len(depth)):
+        for h in range(depth.shape[1]):
+            for m in range(depth.shape[2]):
+                v = depth[i, h, m]
+                new[i, h, m] = ROOTED_M * 2 if np.isnan(v) else v
+                total[i, h, m] += new[i, h, m]
+                if len(oldest):
+                    total[i, h, m] -= oldest[i, h, m]
+                mean[i, h, m] = total[i, h, m] / years
+
+
 class MapGround:
     """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
@@ -134,7 +149,7 @@ class MapGround:
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
-        self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), 0.0
+        self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
 
     @property
     def yearly(self) -> bool:
@@ -216,12 +231,14 @@ class MapGround:
         if self.grown is not None:
             out = self._with_peat(out, w)
         t, area = w["tas"], self.engine.places.area
-        self.levels.append(np.nan_to_num(out["water_depth"], nan=ROOTED_M * 2).astype("f4"))
-        self.level_sum = self.level_sum + self.levels[-1].astype(float)
-        if len(self.levels) > LEVEL_YEARS:
-            self.level_sum -= self.levels.popleft()
+        if self.level_sum is None:
+            self.level_sum = np.zeros(out["water_depth"].shape)
+        new, mean = (np.empty(self.level_sum.shape, "f4") for _ in range(2))
+        full = len(self.levels) == LEVEL_YEARS
+        _mean_level(out["water_depth"], self.level_sum, self.levels.popleft() if full else np.zeros((0, *new.shape[1:]), "f4"), new, mean, len(self.levels) + 1)
+        self.levels.append(new)
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,
-                 "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": self.level_sum / len(self.levels)}
+                 "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": mean}
         return {k: self._lay(v) for k, v in cells.items()}, self.slow
 
     def forcing(self, years: range, part: tuple = (...,), slow: bool = True) -> dict[str, np.ndarray]:
