@@ -11,3 +11,11 @@ expected:
   - "south: joined until about 10,000 to 11,000 only near Dover, and open sea in the west of the Channel at every age"
   - "west: never joined, 10 to 25 km of sea at the North Channel throughout"
   - "the range from the sea's level is 500 to 1,000 years on each parting"
+result:  # frontier.py; out/frontier/frontier.csv, partings.csv, frontier.png. Best, and driest to wettest
+  last joined, years ago: {south: "10,400 (10,100 to 10,900)", south-east: "10,300 (10,100 to 10,700)", east: "8,900 (8,600 to 9,500)", west: "not since 11,700"}
+  sea to cross, km, at 10,000 9,000 8,000 and 6,000: {south: "15, 39, 42, 43", south-east: "12, 23, 26, 31", east: "0, 0, 138, 146", west: "21, 22, 22, 22"}
+  frontier, km, at 11,700 11,000 10,000 and 9,000: {south: "95, 93, 0, 0", south-east: "237, 237, 0, 0", east: "382, 168, 148, 62", west: "none"}
+  against what was expected: "the east parts last and in its range; the west never joins, 20 to 22 km; each parting moves by 600 to 900 years. All PASS. But the Channel west of Beachy Head was not open sea throughout: joined until 10,800 (10,500 to 11,400). FAILED"
+  added after: "south's nearest point is Dungeness, all but Dover's strait, so the south is given again west of Beachy Head: 51 km of sea at 10,000, 67 at 9,000, 92 at 6,000"
+  mended after the first run: "the widest sea to cross at one go had used islands off other sides"
+not in it: "the strait of Dover cut deeper by the tide since it opened, which would make its parting later than told here; mud laid since, which would make the North Sea's earlier; rivers as a bar; dry land east of 6.8 E, unknown, which could only lengthen the east's frontier. No date of a parting from print has been set against it"
