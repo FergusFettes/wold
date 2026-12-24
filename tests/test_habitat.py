@@ -128,3 +128,22 @@ def test_a_bump_on_the_river_is_evened_and_a_steep_bed_is_not():
     bump = z.copy()
     bump[10] += 12
     assert abs(even(bump) - z).max() <= 5
+
+
+def test_fifths_are_equal_parts_by_drainage_and_leave_the_sea_out():
+    n, f, res = 60, 20, 50.0
+    x = np.mgrid[0:n, 0:n][1] * res
+    z = 5 + 0.02 * x
+    course, none = np.zeros((n, n), bool), np.zeros((n, n), bool)
+    course[:, 0] = True
+    p = habitat.fifths(z, none, course, np.zeros((n, n)), res, f)
+    assert p["part_to_hollow"].shape == (3, 3, 5)
+    assert np.allclose(p["part_slope"], 0.02)
+    assert (np.diff(p["part_drain"], axis=-1) >= 0).all() and (np.diff(p["part_to_hollow"], axis=-1) <= 0).all()
+    assert p["part_to_hollow"][1, 1].mean() == pytest.approx((np.arange(20, 40) * res).mean())
+    sea = z.copy()
+    sea[:, 40:] = np.nan
+    q = habitat.fifths(sea, none, course, np.zeros((n, n)), res, f)
+    assert np.isnan(q["part_drain"][:, 2]).all() and q["part_to_hollow"][1, 1].max() < p["part_to_hollow"][1, 1].max()
+    wet = habitat.fifths(z, course, none, np.zeros((n, n)), res, f)
+    assert np.allclose(wet["part_to_hollow"][:, 1:], p["part_to_hollow"][:, 1:])

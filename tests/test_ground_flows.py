@@ -11,6 +11,7 @@ from wold.sources.ground import (
     SUPERFICIAL,
     drift_unit,
     flows,
+    part_till,
     rock_unit,
     transmissivity,
 )
@@ -28,6 +29,7 @@ from wold.sources.ground import (
         ("MILLSTONE GRIT GROUP [SEE ALSO MIGR]", "CARBONIFEROUS", "mudstone_shale", "millstone_grit"),
         ("UNNAMED EXTRUSIVE ROCKS, ORDOVICIAN", "ORDOVICIAN", "mafic_igneous", "mafic_igneous"),
         ("THAMES GROUP", "PALAEOGENE", "unconsolidated_tertiary", "tertiary_clay"),
+        ("LIAS GROUP", "JURASSIC", "mudstone_shale", "soft_clay"),
         ("LOWER GREENSAND GROUP", "CRETACEOUS", "sandstone", "sandstone"),
     ],
 )
@@ -56,3 +58,18 @@ def test_flows():
     with pytest.raises(ValueError):
         flows(rock, drift, "most")
     assert transmissivity({"bedrock_class": rock, "superficial_class": drift})[0, 1] == 5
+
+
+def test_clayey_till_and_banded_clay():
+    till, clayey, lake = (DRIFT_UNITS.index(n) for n in ("till", "clayey_till", "lacustrine"))
+    assert part_till(np.array([till, till, till, lake]), np.array([0, 2, 3, 5])).tolist() == [till, till, clayey, lake]
+    side, _, down = flows(np.zeros(3, int), np.array([till, clayey, lake]))
+    assert down[2] < down[1] < down[0] and side[2] / 10 > 50 * down[2]
+
+
+def test_solid_clay_is_shut_and_thin_drift_carries_little():
+    clay, peat, gravel = ROCK_UNITS.index("soft_clay"), DRIFT_UNITS.index("peat"), DRIFT_UNITS.index("river_terrace")
+    low, middle, high = (flows(np.array([clay]), np.array([peat]), v)[1][0] for v in ("low", "middle", "high"))
+    assert low < middle < high < 0.1
+    side = flows(np.zeros(2, int), np.array([peat, gravel]))[0]
+    assert side[0] == pytest.approx(0.5 * 2) and side[1] == pytest.approx(3.4 * 10)

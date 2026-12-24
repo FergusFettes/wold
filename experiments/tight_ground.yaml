@@ -38,3 +38,9 @@ written as a rule, beside the present one:  # sources/ground.py flows(), bgs625k
   others: "raised beach 51; 51, 39, 29. Glacial gravel 14; 11, 1, 0. Clay-with-flints 90; 8, 8, 7. Bare older hard rock 70 to 40, Millstone Grit 81 to 29, London Clay 6 to 33, Moine and Dalradian 94 to 100"
   assumed still: "10 m of wet drift; lake clay, alluvium, peat, landslip and brickearth; chalk, limestone and mudstone as before. The till is Morayshire's, sandy: clayey tills of England may be far tighter and would then bind. Asked of the librarian"
   not done: "nothing in a store or a default has changed"
+clayey till and lake clay, from sources, after wold-engine's one run with the flows above (bebbe2d); asked for before it and not chosen by it:  # reports/library/clay-flow-1.md
+  measured, m a day: "clayey till fresh 5e-5 (Shropshire, 17), weathered 8e-3 (East Anglia, 6), not told apart 2.5e-3 (Essex, 16). Banded lake clay 1.6e-5 down, 1.5e-3 sideways. Spare rain is some 1e-3 to 4e-3, so fresh till shuts the rock off and weathered till does not"
+  which till is clayey: "where the 1 km parent material map names no topsoil coarser than loam: 26,000 of 35,500 km2 of till south of 540 km north, 6,100 of 40,500 beyond. A topsoil stands for the till under it, which is a guess"
+  squares tight, of 7,971: "48, 40 and 36 % at low, middle and high, 41, 39 and 35 before. Clayey till, 989 squares: 76, 22 and 20. The rest of the till, 1,192: 61, 60 and 58. Lake clay 46, 44 and 40, before 11, 11 and 7"
+  what decides: "whether fresh till lies under the weathered 7 m. The only map of thickness is non-commercial, so the low column is the answer if it does and the middle if it does not"
+  national file: "out/ground-units/units-2.npz, sha256 c803c3677c72; units-1.npz is kept as the run used it"

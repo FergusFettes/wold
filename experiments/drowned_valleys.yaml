@@ -1,0 +1,16 @@
+# A valley in place of the flat floor that a removed reservoir leaves. Written before any depth or volume was read
+now: "water natural takes reservoirs off the map, 490 km2, but the ground keeps the level their water stood at, so a drowned valley comes out as a plain at the height of its old shore"
+rule:
+  the river: "from its level where it enters the reservoir to its level below the dam it falls evenly along the mapped line (OS Open Rivers draws rivers through reservoirs). The level below the dam is the lowest on the river within 250 m of it, the reach that already evens a river's bed"
+  the sides: "between shore and river the ground is the smoothest sheet that meets both: each pixel the mean of its four neighbours. No number of its own"
+  the edge: "one pixel round the water goes with it, as dam and shore share it"
+  without a river: "banked pools in the plain: the sheet between the ground round them"
+  box: "each reservoir is worked whole in its own window, so a cut in parts gives what it gives whole"
+known to be wrong: "real valley floors are flat and wide and their sides steep, where this sheet sags to a narrow cut. Silt on the bed and digging are left out"
+check: "the volume between the sheet and the old water, against the volume HydroLAKES gives with a source other than its own model (Vol_src 1 or 2), reservoirs of Britain. It is read once and nothing is chosen by it"
+expected: "middle volume 0.6 to 0.9 of the reported, as a sagging sheet holds less than a flat floor; half to two thirds of reservoirs within a factor of 1.5"
+bar: "middle within 0.67 to 1.5 of the reported, and half of them within a factor of 2. Else it stays off"
+changed before the volumes were read:
+  seen: "a first run stopped with an error after it had printed one reservoir, Loch Quoich: 2.3 million m3 made, 383 reported. A second was stopped before it printed any"
+  fault: "the river's levels were the smoothest between all its ends, and at Quoich 18 of 19 are burns that enter at the old shore. They held the bed at the old water"
+  now: "the lowest end is the dam. The farthest inlet falls evenly to it, each nearer one falls evenly to the river it meets, and none starts above the old water. Expected numbers and bar as before; Quoich is left out of the score"

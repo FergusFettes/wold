@@ -1,0 +1,16 @@
+# The two national river networks as they lie on disk, side by side on the 195 build gauges. Which should be the usual one is orch's to say
+networks: "in use, britain-280331b6; recorded, britain-recorded-3f8ee24f: the same rivers, its months from the thirty recorded years (river_recorded.yaml)"
+not blind: "the waits of the recorded one were fitted on these gauges. With each basin left out the marks were the same to the second figure, and the frozen rule then held every bar on the 198 test gauges"
+result:  # river_networks.py, no test gauge read; middle miss, in use to recorded; ranges from drawing whole river basins again, 5 to 95 %
+  each month, share of the mean flow: "0.223 to 0.119, nearer at 88 % of rivers; every band of rain better"
+  winter over summer: "1.265 to 1.214 out, no clear change"
+  year: "1.127 to 1.095 out, nearer at 69 %"
+  June to September flow: "1.267 to 1.194 out, nearer at 63 %; its lean 0.83 to 0.91 of the gauge"
+  under 800 mm of rain, 30 rivers, June to September: "1.67 to 2.07 out, WORSE beyond its range (+0.05 to +0.31 in the log); it gives 0.60 of the gauge's flow, 0.82 now. Towns' waste water swells some of these gauges"
+why the last matters: "a stream lends dry ground no more than it carries, and the Fens lie in that band: a quarter less summer water there"
+is the dry summer people's doing:  # asked by orch; the 30 rivers under 800 mm, June to September, in use to recorded
+  by the archive's mark of natural flow: "marked, 11: lean 0.95 to 0.59 of the gauge, 1.83 to 2.33 out. Not marked, 19: 0.78 to 0.61, 1.57 to 2.03. The mark does not tell them apart, for it lets towns through: 7 of the 11 basins are a tenth or more built up"
+  by built-up land, the split of dry_east.yaml: "a tenth or more, 18: lean 0.61 to 0.47, 1.80 to 2.25 out, worse beyond its range. Under a tenth, 12: lean 1.26 to 0.91, 1.38 to 1.51 out, no clear change (-0.03 to +0.27 in the log); winter over summer 1.63 to 1.31, better beyond its range"
+  marked and few towns: "4 rivers, too few to lean on: 1.77 to 1.41 of the gauge, so not too little"
+  so: "the summer that is too weak is in the towns, which a Britain without people does not have. In the country the recorded network leans 9 % low, the one in use 26 % high"
+  care: "the towns were set apart as they were in dry_east.yaml, where that sorting was made after the numbers were seen. Country rivers there err both ways, chalk and clay, and 12 are few"

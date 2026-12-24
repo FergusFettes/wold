@@ -43,6 +43,8 @@ PARAMS = {
     "river_max_width_m": (200.0, "prior: mapped water wider than this is a lake or estuary and gets no riverbank"),
     "floodplain_min_km2": (10.0, "prior: smallest drained area with a floodplain"),
     "floodplain_b": (0.3, "Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's"),
+    "hollow_m2": (2000.0, "Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2"),
+    "hollow_slope_floor": (0.01, "prior: gentler ground counts as this steep where channels begin"),
     "steep_deg": (30.0, "prior: near the angle of repose of loose debris"),
     "band_edges_m": ((2.0, 10.0, 40.0), "prior: height above the nearest stream; bands follow the idea of Swenson et al. 2019"),
     "evaporation_exponent": (2.0, "Turc 1954, Pike 1964: yearly evaporation = P / (1 + (P / PET)^n)^(1/n), PET Thornthwaite and Mather"),
@@ -357,6 +359,27 @@ def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None
     fall = np.maximum(np.tan(np.radians(np.nan_to_num(slope_deg(z, res)[0]))), P["wet_slope_floor"])
     w = np.where(land, np.minimum(q / 1000 / YEAR_DAYS * a / (t * fall), 1.0), 1.0)
     return w.repeat(k, 0).repeat(k, 1)
+
+
+def fifths(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float, f: int, many: int = 5) -> dict[str, np.ndarray]:
+    """The land of each cell of `f` by `f` pixels in `many` equal parts, slowest to drain first, by slope over the way to the nearest channel. Of each part the mean
+    way to it, m (`part_to_hollow`), the mean of slope over way, per m (`part_drain`), and the mean slope, rise over run (`part_slope`): (rows, columns, many), nan
+    where a cell has under `many` pixels of land. A channel is a mapped river or water, the sea (nan in `z`), or a hollow: a pixel that drains HOLLOW_M2 over its slope
+    squared. `area_km2` is what each pixel drains. Give a margin of whole cells: a channel beyond the edge is not seen."""
+    dry = np.isfinite(z) & ~water
+    steep = np.nan_to_num(np.hypot(*np.gradient(np.where(np.isfinite(z), z, 0.0), res)))
+    channel = ~dry | course | (area_km2 * 1e6 >= P["hollow_m2"] / np.maximum(steep, P["hollow_slope_floor"]) ** 2)
+    way = res * np.maximum(ndimage.distance_transform_edt(~channel), 0.5) if channel.any() else np.full(z.shape, np.inf)
+    ny, nx = z.shape[0] // f, z.shape[1] // f
+    out = {k: np.full((ny, nx, many), np.nan) for k in ("part_to_hollow", "part_drain", "part_slope")}
+    land, s, w = (blocks(v[: ny * f, : nx * f], f) for v in (dry, steep, way))
+    for r, c in zip(*np.nonzero(land.sum(-1) >= many), strict=True):
+        on = land[r, c]
+        si, wi = s[r, c][on], w[r, c][on]
+        drain = si / wi
+        for i, k in enumerate(np.array_split(np.argsort(drain, kind="stable"), many)):
+            out["part_to_hollow"][r, c, i], out["part_drain"][r, c, i], out["part_slope"][r, c, i] = wi[k].mean(), drain[k].mean(), si[k].mean()
+    return out
 
 
 @dataclass
