@@ -704,7 +704,7 @@ rules:
     numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
     how: 'ground for a tree model over a window of the national map'
   the sea behind the rivers:
-    code: [history.sea.Behind.__init__, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.laid_since, history.sea.levels]
+    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels]
     equation: "level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year"
     status: adapted
     cite: 'Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage'

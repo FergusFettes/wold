@@ -97,13 +97,13 @@ def test_the_sea_backs_up_rivers_whose_beds_lie_below_it_all_the_way(tmp_path, m
 
     at = np.array([[1229, 0], [1229, 1], [1229, 2], [1229, 3], [1228, 3]])
     np.savez(tmp_path / "lines.npz", cell=24_599 * 13_200 + np.arange(4) * 20, down=np.array([-1, 0, 1, 2]), z=np.array([-3.0, -1, 2, 1], "f4"))
-    monkeypatch.setattr(sea, "levels", lambda raw, x, y: np.repeat(np.arange(14.0)[:, None], len(x), 1))
-    b = sea.Behind(tmp_path / "lines.npz", None, at)
-    assert b.sill.tolist() == [-3, -1, 2, 2, 2] and (b.x == 25).all() and (b.y == 25).all()
+    monkeypatch.setattr(sea, "levels", lambda raw, x, y: (x == 25).all() and (y == 25).all() and np.repeat(np.arange(14.0)[:, None], len(x), 1))
+    b = sea.behind(tmp_path / "lines.npz", None, at)
+    assert b.sill.tolist() == [-3, -1, 2, 2, 2]
     assert b.far.tolist() == [0, 1000, 2000, 3000, 3000] and np.allclose(b.silt(), 0.005 * np.exp(-b.far / 25_000))
     dug = np.zeros((1230, 660))
     dug[1229, 2] = 3
-    assert sea.Behind(tmp_path / "lines.npz", None, at, lower=dug).sill.tolist() == [-3, -1, -1, 1, 1]
+    assert sea.behind(tmp_path / "lines.npz", None, at, lower=dug).sill.tolist() == [-3, -1, -1, 1, 1]
     assert np.allclose(b(0), [3, 1, 0, 0, 0]) and np.allclose(b(1500), [4.5, 2.5, 0, 0, 0]) and np.allclose(b(2500), [5.5, 3.5, 0.5, 1.5, 1.5])
 
 

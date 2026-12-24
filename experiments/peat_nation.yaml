@@ -59,3 +59,9 @@ result, the first national run:  # 239,521 squares, both evaporations, 89 minute
   maps, build squares, strict ruler: "warmth finds 80 %, right 38; as many of the wettest 81 and 39. Sun 84 and 35; the wettest 88 and 37. landsim 59 and 39; the wettest 66 and 44. So the plain run knows no more than the rain"
   landsim's ruler: "warmth 91 and 64; the wettest 84 and 67. landsim 82 and 64; the wettest 69 and 75"
   likeness: "peat in both on 20 % of squares, wold alone 15, landsim alone 7. Where both have it their depths run against each other, -0.24: wold's is deep on low wet ground and thin on hills, landsim's the other way"
+fourth run, expected:  # litter under water and as roots, the sea and its silt behind the rivers, no fen named and no water given; today's ground. Written before it ran
+  bogs: "on 30 to 32 % of squares, 1 to 1.3 m in the middle on hills; finds 75 to 79 % of mapped peat, right on 37 to 39, 1 to 3 points over as many of the wettest"
+  fens under 800 mm of rain: "peat on 15 to 25 % of squares with floodplain under 10 m, for 38 in the first run, and under 2 % above 10 m, for 73"
+  fens in wetter land: "on 65 to 80 %, for all of them"
+  the Fens themselves: "a thin and broken peat, begun in the last 2,500 years: nowhere landsim's 3.7 m"
+  cost: "30 to 40 minutes on 14 threads"

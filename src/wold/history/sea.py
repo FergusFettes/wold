@@ -2,6 +2,7 @@
 
 Mean sea level is Bradley et al. 2011 and the tide Ward et al. 2016, both as PALTIDE has them (CC BY 4.0). River beds are today's."""
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -19,37 +20,15 @@ LAID_M, LAID_UNDER_M = {"peat": 2.0, "alluvium": 3.0, "marine_estuarine": 5.0}, 
 POND = 0.5  # prior: where a fresh river stands at the coast, between mean sea level and high water of springs
 
 
+@dataclass
 class Behind:
-    """The river beside each kilometre square of `at` (row, column): its bed `z` (m), the highest bed `sill` between it and the sea, how `far` that is (m)
-    and where it comes out. Squares without a river take the nearest. `lower`: how far (m) ground and beds of each square lay under today's."""
+    """The river beside each place: its bed `z` (m), the highest bed `sill` between it and the sea, how `far` that is (m), and where the river stands as it
+    meets the sea, `levels` (thousand years, places)."""
 
-    def __init__(self, lines: Path, raw: Raw, at, shape=(1230, 660), lower=None):
-        with np.load(lines) as r:
-            z, down, cell = r["z"].astype(float), r["down"].astype(np.int64), r["cell"]
-        side = 1000 // int(RES)  # pixels along a kilometre
-        wide = shape[1] * side
-        square = cell // wide // side * shape[1] + cell % wide // side
-        if lower is not None:
-            z -= np.ravel(lower)[square]
-        sill, ends = z.copy(), np.where(down < 0, np.arange(len(z)), down)
-        far = RES * np.hypot(cell // wide - cell[ends] // wide, cell % wide - cell[ends] % wide)
-        while True:  # each pass looks twice as far down
-            sill, further = np.maximum(sill, sill[ends]), ends[ends]
-            far = far + far[ends]
-            if np.array_equal(further, ends):
-                break
-            ends = further
-        order = np.lexsort((z, sill, square))
-        squares, first = np.unique(square[order], return_index=True)
-        beside = np.full(shape[0] * shape[1], -1)
-        beside[squares] = order[first]
-        beside = beside.reshape(shape)
-        i, j = distance_transform_edt(beside < 0, return_distances=False, return_indices=True)[:, at[:, 0], at[:, 1]]
-        c = beside[i, j]
-        self.z, self.sill, self.far = z[c], sill[c], far[c]
-        out = cell[ends[c]]
-        self.x, self.y = (out % wide + 0.5) * RES, shape[0] * 1000 - (out // wide + 0.5) * RES
-        self.levels = levels(raw, self.x, self.y)
+    z: np.ndarray
+    sill: np.ndarray
+    far: np.ndarray
+    levels: np.ndarray
 
     def __call__(self, age: float) -> np.ndarray:
         """How far (m) the sea holds each river up over its bed; 0 where it does not reach."""
@@ -61,6 +40,38 @@ class Behind:
     def silt(self) -> np.ndarray:
         """Silt, m a year, that the tides can lay where the sea stands over the ground."""
         return SILT_M * np.exp(-self.far / SILT_E_M)
+
+    def some(self, s) -> "Behind":
+        return Behind(self.z[s], self.sill[s], self.far[s], self.levels[:, s])
+
+
+def behind(lines: Path, raw: Raw, at, shape=(1230, 660), lower=None) -> Behind:
+    """For kilometre squares `at` (row, column) of the national map. Squares without a river take the nearest. `lower`: how far (m) ground and beds of each
+    square of the map lay under today's."""
+    with np.load(lines) as r:
+        z, down, cell = r["z"].astype(float), r["down"].astype(np.int64), r["cell"]
+    side = 1000 // int(RES)  # pixels along a kilometre
+    wide = shape[1] * side
+    square = cell // wide // side * shape[1] + cell % wide // side
+    if lower is not None:
+        z -= np.ravel(lower)[square]
+    sill, ends = z.copy(), np.where(down < 0, np.arange(len(z)), down)
+    far = RES * np.hypot(cell // wide - cell[ends] // wide, cell % wide - cell[ends] % wide)
+    while True:  # each pass looks twice as far down
+        sill, further = np.maximum(sill, sill[ends]), ends[ends]
+        far = far + far[ends]
+        if np.array_equal(further, ends):
+            break
+        ends = further
+    order = np.lexsort((z, sill, square))
+    squares, first = np.unique(square[order], return_index=True)
+    beside = np.full(shape[0] * shape[1], -1)
+    beside[squares] = order[first]
+    beside = beside.reshape(shape)
+    i, j = distance_transform_edt(beside < 0, return_distances=False, return_indices=True)[:, at[:, 0], at[:, 1]]
+    c = beside[i, j]
+    out = cell[ends[c]]
+    return Behind(z[c], sill[c], far[c], levels(raw, (out % wide + 0.5) * RES, shape[0] * 1000 - (out // wide + 0.5) * RES))
 
 
 def laid_since(drift, elevation, fens=None) -> np.ndarray:

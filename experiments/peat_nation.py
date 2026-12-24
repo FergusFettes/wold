@@ -1,6 +1,7 @@
 """wold's peat over all Britain, 11,700 years at 1 km (peat_nation.yaml).
 
 uv run python experiments/peat_nation.py prepare STORE LINES IN.npz     WOLD_RAW_PATH set; what the run reads, with no raw map in it
+uv run python experiments/peat_nation.py sea STORE LINES IN.npz OUT.npz   IN with the sea behind the rivers, for a run with "sea" among its rules
 uv run python experiments/peat_nation.py clock IN.npz century|month     ground moved every century against every ten years, 400 squares
 uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS   both arms, bogs and fens"""
 
@@ -17,6 +18,7 @@ from wold.grid import Grid
 from wold.history.climate import Past, lattice
 from wold.history.guard import BRITAIN
 from wold.history.peat import BOG_M, START, bogs, fens
+from wold.history.sea import Behind, behind
 from wold.history.start import places
 from wold.sources import Raw
 from wold.sources.climate import sunny
@@ -40,6 +42,14 @@ def prepare(store: str, lines: str, out: str) -> None:
     print(f"{len(at):,} squares; {lost.sum()} without the grids of sun and wind take Thornthwaite's evaporation; floodplain on {(share[at[:, 0], at[:, 1], FLOODPLAIN] > 0.01).mean():.0%}")
 
 
+def sea(store: str, lines: str, path: str, out: str) -> None:
+    z, f = dict(np.load(path)), fetch(BRITAIN, "open", store).fields
+    b = behind(lines, Raw.default(download=False), z["at"])
+    height = np.nan_to_num(f["height_over_stream[class]"][z["at"][:, 0], z["at"][:, 1], FLOODPLAIN])
+    np.savez_compressed(out, **z, s_height=height.astype("f4"), **{f"s_{k}": v.astype("f4") for k, v in vars(b).items()})
+    print(f"the sea reaches {np.mean(np.max([b(a) for a in range(0, START, 500)], 0) > 0):.0%} of squares at some time")
+
+
 def take(z, s):
     """The ground and climate of squares `s`: Places, and `at(age)` giving climate by arm (warmth, sun), (2, places, 12)."""
     p = Places([str(i) for i in s], ["lower_slope"], bog=np.zeros(len(s), bool), plain_m=1000 * z["floodplain"][s], **{n: z[f"p_{n}"][s] for n in KEYS})
@@ -53,11 +63,15 @@ def one(args):
     z = np.load(path)
     first = lambda at: lambda age: {k: v[:arms] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
     p, at = take(z, s)
+    rules, wet = dict(rules), {}
+    if rules.pop("sea", False):  # of the fens alone
+        b = Behind(*(z[f"s_{k}"].astype(float) for k in ("z", "sill", "far", "levels"))).some(s[z["floodplain"][s] > 0.01])
+        wet = {"told": False, "river": b, "silt": b.silt(), "height": z["s_height"][s[z["floodplain"][s] > 0.01]]}
     bog, lost = bogs(p, first(at), arms, **month(steps), **rules)
     f, plain = np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
     if len(plain):
         q, at = take(z, s[plain])
-        f[:, :, plain] = fens(q, first(at), arms, **month(steps), **rules)
+        f[:, :, plain] = fens(q, first(at), arms, **month(steps), **rules, **wet)
     return s, bog.astype("f4"), f, lost
 
 
@@ -109,4 +123,4 @@ def clock(path: str, which: str) -> None:
 
 
 if __name__ == "__main__":
-    {"prepare": prepare, "clock": clock, "run": run}[sys.argv[1]](*sys.argv[2:])
+    {"prepare": prepare, "sea": sea, "clock": clock, "run": run}[sys.argv[1]](*sys.argv[2:])

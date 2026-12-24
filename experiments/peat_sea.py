@@ -10,7 +10,7 @@ from peat_nation import month, take
 from peat_rules import BOG_M, BRITAIN, ROOT, START
 
 from wold.history.peat import fens
-from wold.history.sea import Behind, laid_since
+from wold.history.sea import behind, laid_since
 from wold.sources import Raw
 from wold.sources.ground import SUPERFICIAL
 from wold.store import fetch, load_manifest
@@ -24,7 +24,7 @@ def one(args):
     first = lambda age: {k: v[:1] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
     more = {}
     if sea is not None:
-        b = Behind(lines, Raw.default(), np.load(path)["at"][s], lower=lower) if sea else lambda age: np.zeros(len(s))
+        b = behind(lines, Raw.default(), np.load(path)["at"][s], lower=lower) if sea else lambda age: np.zeros(len(s))
         more = {"height": height, "river": b, "silt": b.silt() if silt else 0.0}
     return fens(p, first, **RULES, **more, **month(20))[:, 0]
 
@@ -37,7 +37,7 @@ def main(path: str, store: str, lines: str, many: str, floor: str) -> None:
     height = np.nan_to_num(here("height_over_stream[class]")[:, names.index("floodplain")])
     rain, high, some = here("pr").sum(-1), here("elevation"), m["percent"][at[:, 0], at[:, 1]] >= 10
     ok = (m["part"][at[:, 0], at[:, 1]] == 1) & (z["floodplain"] > 0.1)
-    b = Behind(lines, Raw.default(), at)
+    b = behind(lines, Raw.default(), at)
     held = np.max([b(a) for a in range(0, START, 500)], 0) > 0
     north = at[:, 0] < 570
     kinds = {"under 10 m, dry, peat mapped": ok & (high < 10) & (rain < 800) & some, "under 10 m, dry, none mapped": ok & (high < 10) & (rain < 800) & ~some,
