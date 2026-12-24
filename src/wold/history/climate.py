@@ -11,11 +11,14 @@ from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from ..sources import Raw
+from ..store import fetch
 
 KYR = np.arange(13)
 SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
 STEP = Path("out/modern-step.npz")  # under the folder the run starts in
 DATA = "beyer2020/LateQuaternary_Environment.nc"
+SNAPSHOTS = Path("out/snapshots-britain.npz")  # as above
+MODEL = ("temperature", "precipitation", "relative_humidity", "cloudiness", "wind_speed")
 MONTH_DAY = np.array([15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349])
 
 
@@ -64,18 +67,27 @@ def _weights(cx, cy, x, y):
     return w / w.sum(0)
 
 
+def _snapshots(raw: Raw):
+    """Latitudes, longitudes and the model's variables around Britain, (13, 12, latitudes, longitudes). Kept in out/, as the world's file takes half a minute to read."""
+    if not SNAPSHOTS.exists():
+        with h5py.File(raw.find(DATA)) as f:
+            la, lo, t = f["latitude"][:], f["longitude"][:], f["time"][:]
+            i, j = np.flatnonzero((la > 48) & (la < 62)), np.flatnonzero((lo > -10) & (lo < 4))
+            k = [int(np.flatnonzero(t == -1000 * v)[0]) for v in KYR]
+            v = {n: np.stack([f[n][m][:, i[0]:i[-1] + 1, j[0]:j[-1] + 1] for m in k]).astype(float) for n in MODEL}
+        SNAPSHOTS.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(SNAPSHOTS, latitude=la[i], longitude=lo[j], **v)
+    with np.load(SNAPSHOTS) as g:
+        return g["latitude"], g["longitude"], {n: g[n] for n in MODEL}
+
+
 def changes(x, y, raw: Raw | None = None):
     """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points)."""
     raw = raw or Raw.default()
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
-    with h5py.File(raw.find(DATA)) as f:
-        la, lo, t = f["latitude"][:], f["longitude"][:], f["time"][:]
-        i, j = np.flatnonzero((la > 48) & (la < 62)), np.flatnonzero((lo > -10) & (lo < 4))
-        k = [int(np.flatnonzero(t == -1000 * v)[0]) for v in KYR]
-        v = {n: np.stack([f[n][m][:, i[0]:i[-1] + 1, j[0]:j[-1] + 1] for m in k]).astype(float)
-             for n in ("temperature", "precipitation", "relative_humidity", "cloudiness", "wind_speed")}
+    la, lo, v = _snapshots(raw)
     ok = np.all([np.isfinite(a).all((0, 1)) & (np.abs(a) < 1e10).all((0, 1)) for a in v.values()], 0)
-    ga, go = np.meshgrid(la[i], lo[j], indexing="ij")
+    ga, go = np.meshgrid(la, lo, indexing="ij")
     cx, cy = Transformer.from_crs(4326, 27700, always_xy=True).transform(go[ok], ga[ok])
     w = _weights(cx, cy, x, y)
     at = {n: a[:, :, ok] @ w for n, a in v.items()}
@@ -98,6 +110,19 @@ def lattice(bounds, raw: Raw | None = None):
     return v[..., near[0], near[1]]
 
 
+def _between(v, age: float):
+    """What lies between the thousand years on either side of `age`, in a straight line."""
+    j = min(int(age // 1000), len(KYR) - 2)
+    a = age / 1000 - j
+    return v[j] * (1 - a) + v[j + 1] * a
+
+
+def _spread(months, x, y, corner):
+    """Twelve months on a `lattice`, read at points."""
+    at = [(np.asarray(y) - corner[1]) / COARSE_M, (np.asarray(x) - corner[0]) / COARSE_M]
+    return np.array([map_coordinates(m, at, order=1, mode="nearest") for m in months])
+
+
 class Past:
     """wold's averages, (..., places, 12) by name, moved to any age in years before 1950. The changes are worked out at each point, or read off
     a `lattice` whose south-west corner is `corner`."""
@@ -107,12 +132,25 @@ class Past:
         if coarse is None:
             self.warm, self.rain, self.pet = changes(x, y)
         else:
-            at = [(np.asarray(y) - corner[1]) / COARSE_M, (np.asarray(x) - corner[0]) / COARSE_M]
-            self.warm, self.rain, self.pet = (np.array([[map_coordinates(m, at, order=1, mode="nearest") for m in a] for a in v]) for v in coarse)
+            self.warm, self.rain, self.pet = (np.array([_spread(a, x, y, corner) for a in v]) for v in coarse)
 
     def at(self, age: float) -> dict:
-        j = min(int(age // 1000), len(KYR) - 2)
-        a = age / 1000 - j
-        warm, rain, pet = ((v[j] * (1 - a) + v[j + 1] * a).T for v in (self.warm, self.rain, self.pet))
+        warm, rain, pet = (_between(v, age).T for v in (self.warm, self.rain, self.pet))
         return {"tas": self.now["tas"] + warm, "pr": self.now["pr"] * rain, "pet": self.now["pet"] * pet}
 
+
+
+def box(store, bounds, raw: Raw | None = None):
+    """`at(age)` for every cell of a box of a store, (rows, columns, 12) by name from the north-west corner: the store's own averages moved by the changes of
+    that age. The changes are read off points on whole multiples of COARSE_M, so that a box at any cell size has those of the country around it."""
+    tile = fetch(bounds, "open", store)
+    rows, columns = tile.grid.shape
+    x, y = np.meshgrid(tile.grid.xmin + (np.arange(columns) + 0.5) * tile.grid.res, tile.grid.ymax - (np.arange(rows) + 0.5) * tile.grid.res)
+    low, high = (np.floor(np.array(bounds[:2]) / COARSE_M) * COARSE_M, np.ceil(np.array(bounds[2:]) / COARSE_M) * COARSE_M)
+    coarse = lattice((*low, *high), raw)
+
+    def at(age: float) -> dict:
+        warm, rain, pet = (_spread(_between(v, age), x.ravel(), y.ravel(), low).T.reshape(rows, columns, 12) for v in coarse)
+        return {"tas": tile.fields["tas"] + warm, "pr": tile.fields["pr"] * rain, "pet": tile.fields["pet"] * pet}
+
+    return at

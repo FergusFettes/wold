@@ -5,6 +5,8 @@
 | history.climate.SMOOTH_M | m, how far the model's change is smoothed | prior |  | 60000 |
 | history.climate.REACH_M | m, how far a point looks for the model | prior |  | 200000 |
 | history.climate.COARSE_M | m between the points where the change is worked out | prior |  | 20000 |
+| history.climate.MODEL | variables read from the snapshots | published | Beyer et al. 2020 | in the code |
+| history.climate.SNAPSHOTS | where the part of the snapshots around Britain is kept; changes no result | prior |  | in the code |
 | history.climate.MONTH_DAY | day of the year | published | middle day of each month | in the code |
 | history.guard.MAY | layers a run through history may read | prior | own | in the code |
 | history.guard.LAID | drift laid since the ice, taken off the map | prior | own | in the code |

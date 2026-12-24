@@ -54,3 +54,26 @@ def test_peat_grows_in_the_rain_and_not_in_the_dry():
     grown, lost = bogs(p, lambda age: k, every=1300, years=2)
     assert grown.shape[1:] == (1, n) and lost < 1e-6
     assert grown[-1, 0, 0] < 0.05 and grown[-1, 0, 1] > 0.5 and grown[-1, 0, 1] == grown[-1, 0, 2]
+
+
+def test_a_boxs_climate_is_the_same_at_any_cell_size_and_between_ages(monkeypatch):
+    from types import SimpleNamespace
+
+    from wold.grid import Grid
+    from wold.history import climate as C
+
+    def store(bounds, profile, root):
+        g = Grid("EPSG:27700", root, *map(float, bounds))
+        return SimpleNamespace(grid=g, fields={k: np.full((*g.shape, 12), 5.0) for k in ("tas", "pr", "pet")})
+
+    def lattice(bounds, raw=None):
+        east = np.arange(bounds[0], bounds[2] + C.COARSE_M, C.COARSE_M) / 1e5
+        north = np.arange(bounds[1], bounds[3] + C.COARSE_M, C.COARSE_M) / 1e5
+        return np.broadcast_to((np.arange(13)[:, None, None, None] + east + north[:, None])[:, :1], (13, 12, len(north), len(east))) * np.ones((3, 1, 1, 1, 1))
+
+    monkeypatch.setattr(C, "fetch", store)
+    monkeypatch.setattr(C, "lattice", lattice)
+    fine, coarse = (C.box(r, (330000, 510000, 334000, 512000))(2500) for r in (100, 1000))
+    assert coarse["tas"].shape == (2, 4, 12)
+    assert np.allclose(fine["tas"].reshape(2, 10, 4, 10, 12).mean((1, 3)), coarse["tas"])
+    assert np.allclose(coarse["tas"][0, 0], 5 + 2.5 + 3.305 + 5.115) and np.allclose(coarse["pr"][0, 0], 5 * (2.5 + 3.305 + 5.115))
