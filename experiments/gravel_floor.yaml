@@ -29,3 +29,9 @@ bankfull over mean flow, measured:  # bankfull_ratio.py, 141 build gauges
   plain over the river, in depths at mean flow: "summer and winter: chalk rivers 0.80 and 0.44, the rest 1.50 and 1.03. The prior of 5 gives 0.9 at mean flow"
   at the sites, by hand: "Hunworth summer 0.38, winter 0.21 m; Boxford 0.50 and 0.27. Nearer than the run, still under the water measured: Boxford 0.18 and 0.11"
   elsewhere: "with the measured ratio, plains off chalk stand further over their river than the prior has them. An open floor on sandstone and terrace gravel would drain them more"
+second run, before it is run:  # nothing fitted to a site
+  river: "bankfull over mean flow is 7.7 less 4.5 times the chalk share of the basin above, chalk by the mapped bedrock group. The two ends are the middles of the build gauges with no chalk and with over 60 %"
+  arms: "floor open; floor open with floods that soak; both with the evaporation by sun, as before"
+  expected: "Boxford, summer 0.50 and winter 0.30, within 0.1, against 0.18 and 0.11 measured. Hunworth, if its basin counts as chalk, summers 0.35 to 0.55 and winters 0.2 to 0.3; if not, summers near 0.7 and winters near 0.5, worse than with the floor shut"
+  floods: "on an open floor a flood's water leaves within weeks, so soaking moves no season's mean by over 0.05 m. If so it stops thinning weald's floodplain woods, and is hardly needed there"
+  freeze: "only if both sites come nearer than shut in summer and in winter, all years together, by the mean miss. Else the floor stays off and is not benched"
