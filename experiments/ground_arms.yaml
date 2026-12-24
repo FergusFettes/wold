@@ -1,0 +1,19 @@
+# The ground's parts, one change at a time from the usual, for weald's "which part matters most" on the frozen transect. ground_arms.py makes each
+usual: "climate hadcm3; bogs of nation-washes-3.0 with their soil; four water steps a month; rivers that lend no more than comes down; level the mean of ten years"
+arms:  # climate: `model` of exchange.aged, or `today` for no change at all. bog none: no bog ever, fens and sea kept. mapground: options of MapGround
+  usual: {}
+  climate fine: {climate: hadcm3_fine}
+  climate trace: {climate: trace}
+  climate today: {climate: today}
+  no bog: {bog: none}
+  bog wet only: {mapground: {bog_soil: false}}
+  bog poorer: {mapground: {nitrogen: low}}
+  bog richer: {mapground: {nitrogen: high}}
+  one step: {water_steps: 1}
+  no limit: {rivers: false}
+where: "all but trace may start at any age; trace is refused before 6,000 years ago. A fourth climate, trace_ii, states no licence: on this machine only, nothing derived from it shown"
+to come: "the working bog set, as a file with parts, once the class is checked and the boxes are grown"
+read before any tree is grown:  # 4,500 years ago, twelve years of one seed, crowns at 0.6 everywhere; a look at whether each is read, not a finding on woods
+  Lakes, 30 km: "usual: 89 % of the ground wet within 0.3 m in summer, 88 % poor in nitrogen. No bog: 2 and 0. Bog wet only: 89 and 0, base status 0.56 for 0.16. Climates: 27 fewer to 193 more degree days on 990. Water steps: 1.6 points of wet ground. Rivers' limit: nothing"
+  Fens, 50 km: "no bog there, so the four bog arms move nothing. Climates: 44 fewer to 311 more degree days on 1,662, drought index 0.91 to 0.97. Rivers' limit: 0.09 m of summer water and 0.005 of the index"
+  so: "bogs are the ground's largest part in the wet west and none in the dry east, where climate is. At 6,000 years ago fine and usual are the same climate: start between two thousands, or run through one, to tell them apart"
