@@ -1,0 +1,8 @@
+name,x,y,site,restoration,why
+chalk,404500,119500,Martin Down,,free-draining chalk in the south; nothing holds water above it
+fen,555500,270500,Wicken Fen,Wicken Fen Vision,peat at stream level in the driest part of Britain; one habitat fills the cell
+dry_riverbank,475500,350500,Trent near Newark,,a wide lowland river under 600 mm of rain: does water from the table reach the bank?
+fp_clay,515405,309305,Deeping Gate,,floodplain on clay
+fp_chalk,413670,155000,Upavon,,floodplain on chalk
+fen_swaton,516275,336285,Swaton Fen,,fen
+fp_sand,474955,409795,Dirtness,,floodplain on sand

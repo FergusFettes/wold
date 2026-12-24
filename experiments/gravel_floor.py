@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import stream
 from flood_winters import basin
+from open_floor import BANKFULL
 from pyproj import Transformer
 
 from wold import rivers
@@ -24,7 +25,6 @@ from wold.sources.records import haduk_rain, terraclimate
 from wold.store import fetch, load_manifest
 
 SETTLE = 5
-BANKFULL = 7.7, 3.2  # times the mean flow, in basins without chalk and of chalk (bankfull_ratio.py)
 FLOOD_DAYS = 2.2
 SUMMER, WINTER = [5, 6, 7, 8], [0, 1, 11]
 SITES = {  # place, permeable below by the map, what was measured

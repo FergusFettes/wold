@@ -1,0 +1,8 @@
+# Weald's bench on wet low ground: water limited by the stream, grass between crowns
+extends: switches.yaml
+factors: {weather: [], soil: [], table: [], canopy: []}
+cases:
+  - [simple, simple, limited, grass]
+years: 300
+last: 100
+habitats: [floodplain, valley_floor, fen, riverbank]

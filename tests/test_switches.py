@@ -182,3 +182,24 @@ def test_the_trees_drought_index_can_come_from_the_old_evaporation():
     split, both = run(0.8, 1.0), run(0.8, None)
     assert split[1].mean() < both[1].mean()  # the old form asks for more, so its index is the drier
     np.testing.assert_allclose(split[2][0], both[2][0])  # the first year, before the trees differ
+
+
+def test_an_open_floor_feeds_a_plain_from_the_ground_below_and_only_where_it_is_open():
+    flows = np.full((len(record().tas) + 1, 2, 12), 100.0)
+    head = np.full(flows.shape, np.inf)
+    head[:, 0] = 0.2
+    h = 1
+
+    def wet(head, open_):
+        g, _ = ground([0, 1], CASES[1:2], [0], flows=flows, head=head)
+        g.e = Engine(replace(g.e.places, habitats=["water", "floodplain", "mid_slope", "steep"], through=np.where(np.arange(4) == h, 150.0, 0.0) * np.array([[open_], [0.0]])),
+                     ["simple"] * g.e.runs, ["limited"] * g.e.runs, ["on"] * g.e.runs, held_floodplain=True)
+        for y in range(6):
+            now = g.forcing(range(y, y + 1))
+            g.accept(range(y, y + 1), {"crown_cover": np.zeros((*g.shape, 1))})
+        assert np.abs(g.e.residual()).max() < 1e-6
+        return {j: now["water_depth"][0][(g.j == j) & (g.h == h)] for j in (0, 1)}
+
+    shut, open_ = wet(np.full(flows.shape, np.inf), 0.0), wet(head, 1.0)
+    np.testing.assert_array_equal(shut[1], open_[1])
+    assert np.abs(open_[0] - 0.2).mean() < 0.5 * np.abs(shut[0] - 0.2).mean()

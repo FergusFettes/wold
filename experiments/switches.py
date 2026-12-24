@@ -18,9 +18,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import stream
 import weald
 import yaml
 from pyproj import Transformer
+from open_floor import open_floor as floors
 from stream import REACH, beside, near
 from weald.bench.common import SEED_RAIN, runner
 from weald.core.model import RAW
@@ -66,7 +68,8 @@ class WoldGround:
 
     def __init__(self, engine: Engine, weather: Weather, fields: dict, min_area: float, rows: list[int], columns: list[int],
                  alpha_min: np.ndarray, fixed_wetness: np.ndarray,
-                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None, points=None, wind: str = "hill", flood_years: bool = False, dry: tuple | None = None, soak: bool = False, flood_river: bool | None = None):
+                 limits_yearly: bool = False, hold: list[tuple[str, np.ndarray, np.ndarray]] = (), only: list[str] | None = None, flows: np.ndarray | None = None, points=None, wind: str = "hill", flood_years: bool = False, dry: tuple | None = None, soak: bool = False, flood_river: bool | None = None, head: np.ndarray | None = None):
+        self.head = head  # m the ground water below an open floor stands under the plain, shaped as `flows`
         self.dry = dry  # a second engine and its weather, for the drought index alone
         self.soaked = None  # days the river is over its banks, (recorded years and the average one, places, 12)
         over = None
@@ -126,7 +129,7 @@ class WoldGround:
     def _stream(self, year):
         w = self.w
         at = np.where([v == "off" for v in w.level], -1, w.picks[w.sequence, year])
-        return {k: v[at] for k, v in (("flow", self.flows), ("flooded", self.soaked)) if v is not None}
+        return {k: v[at] for k, v in (("flow", self.flows), ("flooded", self.soaked), ("head", self.head)) if v is not None}
 
     def static(self):
         d = self.fixed["soil_depth"][..., 0]
@@ -204,8 +207,8 @@ def sunny_at(raw, points, elevation) -> np.ndarray:
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
-          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True, rain: str = "haduk", rock_table: bool = False, evaporation: str = "warmth", soak: bool = False, flood_river: bool | None = None, water_steps: int | None = None):
-    everywhere = list(csv.DictReader(open(HERE / "places.csv")))
+          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True, rain: str = "haduk", rock_table: bool = False, evaporation: str = "warmth", soak: bool = False, flood_river: bool | None = None, water_steps: int | None = None, open_floor: Path | None = None, sites: Path = HERE / "places.csv"):
+    everywhere = list(csv.DictReader(open(sites)))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
     places, fields = read([stores / p[0] for p in points], points, texture_rule=texture_rule, peat_rule=peat_rule)
@@ -253,10 +256,15 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
         flows, bare = np.stack(flows, 1), Engine(places, ["off"], ["off"], ["off"])
         share = {k: near(bare, distances, land, REACH[k])[0] for k in limited}
         places.near = np.stack([share.get(t, np.ones(len(points))) for t in tables])
+    head = None
+    if open_floor:
+        if flows is None:
+            raise ValueError("an open floor needs the stream beside each place: a table level of `limited`")
+        places.through, head = floors(open_floor, points, places, fields["rock"], fields["cover"], flows)
     engine, twin = (Engine(places, [r["soil"] for r in runs], ["limited" if t in REACH else t for t in tables], [r["canopy"] for r in runs], **fen) for _ in range(2))
     return WoldGround(engine, weather, fields, spec["min_area"], [everywhere.index(r) for r in rows],
                       [r["seed"] * 100 + r["patch"] for r in runs], alpha_min,
-                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows, points if storms else None, wind, flood_years, (twin, old) if evaporation == "sun_soil" else None, soak, flood_river), cases
+                      np.array([r.get("wetness") == "fixed" for r in runs]), yearly, hold, spec.get("habitats"), flows, points if storms else None, wind, flood_years, (twin, old) if evaporation == "sun_soil" else None, soak, flood_river, head), cases
 
 
 def floods(places, weather) -> np.ndarray:
@@ -371,6 +379,7 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--spec", type=Path, default=HERE / "switches.yaml")
     ap.add_argument("--stores", type=Path, required=True)
+    ap.add_argument("--sites", type=Path, default=HERE / "places.csv", help="the list that --places picks from")
     ap.add_argument("--places", type=lambda s: s.split(","))
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--years", type=int)
@@ -382,6 +391,7 @@ def main():
     ap.add_argument("--water-steps", type=int, help="steps a month of the simple soil, with the water level over a floor read as the month's mean; without it one step and the level as the month begins")
     ap.add_argument("--flood-river", action=argparse.BooleanOptionalAction, help="flood days follow the winters of the river beside the place, the default where runs carry that river; --no-flood-river: the square's own runoff, as before 2026-12-24")
     ap.add_argument("--flood-soak", action="store_true", help="a river over its banks fills the soil of floodplain and riverbank, by the gauged days")
+    ap.add_argument("--open-floor", type=Path, metavar="LINES", help="floodplains over chalk, limestone, sandstone or gravel trade water with the ground below, which stands with the river; LINES is the river network from python -m wold.rivers. Give --water-steps 4 with it")
     ap.add_argument("--rock-table", action="store_true", help="the water table drains and swings by the rock under it, by nine kinds of rock, and not by the soil")
     ap.add_argument("--rain-swing", action="store_true", help="rain swings from year to year as gauges do, by a stretch of its departures")
     ap.add_argument("--held-floodplain", action=argparse.BooleanOptionalAction, default=True, help="floodplain soil keeps its water, which leaves only sideways to the river")
@@ -403,7 +413,10 @@ def main():
     ap.add_argument("--reset-years", type=float, help="mean years between clearings of a stand, in place of weald's own")
     ap.add_argument("--nitrogen", choices=("low", "middle", "high"), help="give weald nitrogen by kind of ground; needs a weald that has the rule")
     ap.add_argument("--gdd-scale", help="weald's rule for warmth, in place of its default")
+    ap.add_argument("--nation", type=Path, help="the store of all Britain that streams take their seasons from")
     a = ap.parse_args()
+    if a.nation:
+        stream.NATION = a.nation
     a.gauged_floods = a.flood_days is None if a.gauged_floods is None else a.gauged_floods
     storms = "storm" in a.disturbance
     spec = yaml.load(a.spec.read_text(), Loader=yaml.BaseLoader)  # keeps `off` a word
@@ -429,7 +442,7 @@ def main():
         if a.supply not in (None, supply):
             continue
         t0 = time.perf_counter()
-        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days, a.wind, a.flood_years, a.texture, a.peat, a.gauged_floods, a.held_floodplain, a.rain_swing, a.sea_floor, a.rain, a.rock_table, a.evaporation, a.flood_soak, a.flood_river, a.water_steps)
+        ground, cases = setup(spec, a.places, a.stores, a.seeds, years, alpha, a.limits != "average", storms, a.fen_supply, a.flood_days, a.wind, a.flood_years, a.texture, a.peat, a.gauged_floods, a.held_floodplain, a.rain_swing, a.sea_floor, a.rain, a.rock_table, a.evaporation, a.flood_soak, a.flood_river, a.water_steps, a.open_floor, a.sites)
         if a.nitrogen:
             n = nitrogen(ground.e.places, ground.covers, ground.rocks)[..., ("low", "middle", "high").index(a.nitrogen)]
             ground.fixed["n_avail"] = ground._columns(n[ground.j, ground.h])[..., None]
@@ -446,7 +459,7 @@ def main():
     drift(ground, years, spec["last"]).to_csv(a.out / "drift.csv", index=False)
     pd.concat(tables).to_csv(a.out / "table.csv", index=False)
     sha = lambda d: subprocess.run(["git", "-C", d, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "wind": a.wind, "flood_years": a.flood_years or (a.flood_days is None if a.gauged_floods is None else a.gauged_floods), "texture": a.texture, "peat": a.peat, "gauged_floods": a.gauged_floods, "held_floodplain": a.held_floodplain, "rain_swing": a.rain_swing, "rain": a.rain, "rock_table": a.rock_table, "evaporation": a.evaporation, "flood_soak": a.flood_soak, "flood_river": ground.flood_river, "water_steps": a.water_steps, "sea_floor": a.sea_floor, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
+    (a.out / "run.json").write_text(json.dumps({"spec": spec, "years": years, "seeds": a.seeds, "trees": a.trees, "limits": a.limits, "fen_supply": a.fen_supply, "flood_days": a.flood_days, "wind": a.wind, "flood_years": a.flood_years or (a.flood_days is None if a.gauged_floods is None else a.gauged_floods), "texture": a.texture, "peat": a.peat, "gauged_floods": a.gauged_floods, "held_floodplain": a.held_floodplain, "rain_swing": a.rain_swing, "rain": a.rain, "rock_table": a.rock_table, "evaporation": a.evaporation, "flood_soak": a.flood_soak, "flood_river": ground.flood_river, "water_steps": a.water_steps, "open_floor": a.open_floor and a.open_floor.name, "sea_floor": a.sea_floor, "weald_config": config, "disturbance": a.disturbance, "storm_adapt": a.storm_adapt, "gdd_scale": a.gdd_scale, "without": a.without, "reset_years": a.reset_years, "nitrogen": a.nitrogen, "seconds": times,
                                                 "ms_a_year_per_100_runs": costs(ground, spec), "wold": sha(HERE),
                                                 "weald": sha(Path(weald.__file__).parent)}, indent=1))
 

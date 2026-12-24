@@ -1,0 +1,10 @@
+# weald's trees on four water steps a month, and on the open floor with them. Written before the full run
+run: "bench_floor.sh: seven places of places_wet.csv, 300 years, 2 seeds, seed everywhere and local seed only; weald master as it stands"
+arms: "one step, as the default; four steps; four steps and the open floor (gravel_floor.yaml, frozen); the same with floods that soak"
+open here by the map: "fp_chalk, on chalk with a basin 16 % chalk; fp_clay, on river gravel over mudstone; fp_sand, on sandstone under alluvium. Shut: both fens and dry_riverbank, on mudstone; chalk has no floodplain"
+expected:  # basal area m2/ha, alder share, seed everywhere; one step had 23.7 and 0.11 at fen, 14.2 and 0.45 at fen_swaton, 11.1 and 0.37 at fp_chalk, 40 and 0.0 at fp_clay and fp_sand
+  four steps: "fens wetter, by 0.1 m in summer: alder up 10 to 30 points, basal area down 2 to 8. Floodplains within 3 m2/ha. chalk within 1"
+  open floor: "ground water stands 0.4 to 1.2 m under the plain, so summer water comes up from 1.2 to 0.6 to 0.8 m at fp_clay and fp_sand: basal area 30 to 38, alder still under 0.10. fp_chalk 0.5 to 0.8 m: drier, basal area up 5 to 15, alder down"
+  soaking as well: "with the way out open, within 3 m2/ha of the arm without, for losses of 25 to 30 when the floor was shut and read at one step"
+no worse means: "no place loses more than a tenth of its basal area against four steps with both seed supplies, and the fens keep alder as their first or second tree"
+then: "if no worse, the floor may face Yarnton, once"
