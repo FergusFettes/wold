@@ -109,6 +109,8 @@ STREAMS = {
     "stream_east": ("cells", "how far east of the cell the stream lies that it drains to: 0 with stream_south 0 if it holds one. Channels and mapped water as habitats has them; a cell by a ditch names the ditch, not the river that floods it"),
     "stream_south": ("cells", "how far south; may lie outside the box. nan where the way down meets no stream within a kilometre of the box"),
     "stream_flow": ("m3/s", "mean flow of that stream, the largest in its cell, from runoff as habitats takes it; the same for all cells that name it"),
+    "next_east": ("cells", "for cells with a stream of their own: how far east the next such cell lies that this stream runs into. nan elsewhere, and where the stream ends or leaves the box and its margin of a kilometre"),
+    "next_south": ("cells", "how far south the next one lies"),
 }
 MORE = ("units", "parts", "streams")
 
@@ -259,9 +261,13 @@ def _pixel_grid(grid: Grid, terrain: str) -> tuple[Grid, int, int]:
     f = round(grid.res / NATIVE_M[terrain])
     if f < 2:
         raise ValueError(f"{terrain} is too coarse to divide a {grid.res} m cell")
-    if grid.res < (w := habitat.P["wetness_pixel_m"]) and any(v % w for v in grid.bounds):
-        raise ValueError(f"cells under {w:g} m share their wetness: give a box with its edges on whole {w:g} m")
-    halo = math.ceil(1000 / grid.res)
+    halo, w = math.ceil(1000 / grid.res), habitat.P["wetness_pixel_m"]
+    if grid.res < w:  # such cells share squares of that size, on the national grid
+        n = w * f / grid.res
+        if abs(n - round(n)) > 1e-9 or halo * grid.res % w:
+            raise ValueError(f"cells of {grid.res:g} m on {terrain} do not share squares of {w:g} m evenly; try 25 m")
+        if any(v % w for v in grid.bounds):
+            raise ValueError(f"cells under {w:g} m share their wetness: give a box with its edges on whole {w:g} m")
     return grid.refine(f, pad_cells=halo), f, halo
 
 
@@ -395,7 +401,7 @@ def _pixels(raw: Raw, box: Box, rules: Rules, context: Grid | None):
         channel = habitat.hollows(i["z"], i["water"], _natural(i), px.area_km2, fine.res)
         fifths = {k: v[halo:-halo, halo:-halo] for k, v in habitat.fifths(i["z"], habitat.free_share(px), channel, fine.res, f).items()}
     if rules.streams:
-        fifths |= {k: v[halo:-halo, halo:-halo] for k, v in habitat.cell_streams(px.meets, px.flow, f).items()}
+        fifths |= {k: v[halo:-halo, halo:-halo] for k, v in habitat.cell_streams(px.meets, px.flow, px.down, f).items()}
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items() if v is not None})
     return px, i, core, fifths
 

@@ -322,6 +322,7 @@ class Pixels:
     bank_height: np.ndarray  # of the bank top over the water, m
     meets: np.ndarray | None = None  # the pixel, as a flat index, where its way down first meets a channel or water; -1 if none
     flow: np.ndarray | None = None  # mean, m3/s
+    down: np.ndarray | None = None  # the next pixel down, as a flat index; itself where water ends
 
 
 def free_share(px: Pixels) -> np.ndarray:
@@ -416,13 +417,14 @@ class Routing:
     channel: np.ndarray
     drop: np.ndarray  # from the ground of that stream's pixel to its water, m
     meets: np.ndarray | None = None  # that stream's pixel, as a flat index; -1 if none
+    down: np.ndarray | None = None  # the next pixel down, as a flat index; itself where water ends
 
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
           dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
-          flood_rule: str = "path", beds: str = "even", streams: bool = False) -> Routing:
+          flood_rule: str = "path", beds: str = "even", over: int = 1, streams: bool = False) -> Routing:
     """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
-    sixteenths, so they are exact in any order."""
+    sixteenths, so they are exact in any order. The heights in `z` are `over` pixels apart, if smoothed."""
     land, km2 = np.isfinite(z), res * res / 1e6
     zero = 0.0
     count = np.where(land, flw.accuflux(np.where(land, 1.0 + (zero if inflow is None else inflow / km2), 0.0)), 0.0)
@@ -445,7 +447,7 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     hand = np.where(land, np.maximum(hand, 0), 0).astype("float32")
     # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
     width = channel_width(flow)
-    under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / res, 0), 0).astype("float32")
+    under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / (res * over), 0), 0).astype("float32")
     if beds == "even":  # the pixel of a narrow river holds bank, bridge or slope as it falls; its neighbours along the river say the same less by chance
         under += (zf - _even(flw.idxs_ds, channel.ravel(), upa.ravel(), zf.ravel(), max(round(P["bed_reach_m"] / res), 1)).reshape(z.shape)) * channel
     drop = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), under.ravel()).reshape(z.shape)
@@ -455,7 +457,7 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
         flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(land, upa, NODATA).ravel(),
                              P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape) == 1
     meets = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), np.arange(1, z.size + 1)).reshape(z.shape) - 1 if streams else None
-    return Routing(count, flow, hand, flood, channel, drop, meets)
+    return Routing(count, flow, hand, flood, channel, drop, meets, np.asarray(flw.idxs_ds).reshape(z.shape).astype(np.int64) if streams else None)
 
 
 def narrow_water(mapped: np.ndarray, channel: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray]:
@@ -528,18 +530,36 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     else:
         zb = carve(z, courses if ways is None else ways)
     rt = route(_flow(zb, res, None if rivers else ways), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
-               runoff_mm, dug, inflow, inq, flood_rule, beds, streams)
+               runoff_mm, dug, inflow, inq, flood_rule, beds, over, streams)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
                   None if rivers or wetness_step(cell or math.gcd(*z.shape), res) > 1 else rt.count * (res * res / 1e6))
     px = pixel_shares(z, res, mapped, rt, river, wet, heights, over)
-    return replace(px, meets=rt.meets, flow=rt.flow * 1e3 / YEAR_S) if streams else px
+    return replace(px, meets=rt.meets, flow=rt.flow * 1e3 / YEAR_S, down=rt.down) if streams else px
 
 
-def cell_streams(meets: np.ndarray, flow: np.ndarray, f: int) -> dict[str, np.ndarray]:
+@numba.njit
+def _next_cells(start, down, cell, own):
+    """From pixel `start` of each cell, the first other cell on the way down that has a stream of its own; -1 if the way ends first."""
+    out = np.full(start.size, -1, np.int64)
+    for k in range(start.size):
+        i = start[k]
+        while i >= 0:
+            d = down[i]
+            if d < 0 or d == i or cell[d] < 0:
+                break
+            i = d
+            if cell[i] != k and own[cell[i]]:
+                out[k] = cell[i]
+                break
+    return out
+
+
+def cell_streams(meets: np.ndarray, flow: np.ndarray, down: np.ndarray, f: int) -> dict[str, np.ndarray]:
     """The stream of each cell of f by f pixels: its own if any pixel holds a channel or water, else that of the cell where most of its pixels first meet one.
-    `stream_east` and `stream_south`, in cells to it, and `stream_flow`, the largest mean flow there, m3/s. nan where the way down meets none."""
+    `stream_east` and `stream_south`, in cells to it, and `stream_flow`, the largest mean flow there, m3/s. nan where the way down meets none.
+    `next_east` and `next_south`, for cells with a stream of their own: cells to the next such cell that this largest stream enters. Its flow is larger, so steps never run in a ring."""
     ny, nx = (n // f for n in meets.shape)
     to = blocks(np.where(meets >= 0, meets // meets.shape[1] // f * nx + meets % meets.shape[1] // f, -1), f)
     here = np.arange(ny * nx).reshape(ny, nx)
@@ -549,7 +569,13 @@ def cell_streams(meets: np.ndarray, flow: np.ndarray, f: int) -> dict[str, np.nd
     n = (order[..., :, None] == order[..., None, :]).sum(-1) * (order >= 0)
     at = np.where(own.any(-1), here, np.take_along_axis(order, n.argmax(-1)[..., None], -1)[..., 0])
     ok = at >= 0
-    return {"stream_east": np.where(ok, at % nx - here % nx, np.nan), "stream_south": np.where(ok, at // nx - here // nx, np.nan), "stream_flow": np.where(ok, most.ravel()[at], np.nan)}
+    inside = blocks(np.arange(meets.size).reshape(meets.shape), f)
+    first = np.take_along_axis(inside, np.where(own, blocks(flow, f), -1).argmax(-1)[..., None], -1)[..., 0]
+    of = here.repeat(f, 0).repeat(f, 1)
+    then = _next_cells(np.where(own.any(-1), first, -1).ravel(), down.ravel(), of.ravel(), own.any(-1).ravel()).reshape(ny, nx)
+    on = then >= 0
+    steps = {"next_east": np.where(on, then % nx - here % nx, np.nan), "next_south": np.where(on, then // nx - here // nx, np.nan)}
+    return steps | {"stream_east": np.where(ok, at % nx - here % nx, np.nan), "stream_south": np.where(ok, at // nx - here // nx, np.nan), "stream_flow": np.where(ok, most.ravel()[at], np.nan)}
 
 
 def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False, up: np.ndarray | None = None) -> dict[str, np.ndarray]:

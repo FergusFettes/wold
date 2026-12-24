@@ -20,3 +20,6 @@ second run, before it is run: "the same with a wider box that holds the whole ba
 second result: "Humber 135 m3/s where the lines have 144, 0.94; Breckland 1.00. Passes. 72 and 63 s on a busy machine, 3.7 and 1.9 GB"
 so: "built, by name. Fifteen of sixteen tests pass; the Humber's 92.1 % of streams no higher than their cell stays a miss"
 use: "the wider box must hold the whole basin of the rivers that cross the cells, or their flow comes out small; the cut warns of it"
+where a stream goes next:  # asked by wold-engine, written before it is run
+  rule: "a cell with a stream of its own names the next such cell its largest stream runs into, next_east and next_south. The store then needs no file of national lines"
+  expected: "95 % or more of stream cells name a next one, flow never falls along a step, no ring, and a step is 1 cell in 95 % or more"

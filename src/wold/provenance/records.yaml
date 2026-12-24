@@ -97,7 +97,7 @@ rules:
     read: unread
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
   the stream of a small cell:
-    code: [habitat.cell_streams]
+    code: [habitat.cell_streams, habitat._next_cells]
     equation: "its own channel or water; else the cell where most of its pixels first meet one on their way down"
     status: prior
     cite: ''
