@@ -18,6 +18,8 @@ DROWNED, FADE_M = 0.3, 0.3  # rot at the water over the best rate, and the depth
 SEDGE_ROOTS, BOG_ROOTS = 0.80, (0.15, 0.13)  # share of growth under ground: sedges; in a bog that of its sedges, and of its shrubs and forbs
 ROOTS_E, ROOTS_M = 0.3 / np.log(5), 0.2  # m: sedge roots thin by e in this, 80 % of them in the top 0.3 m; other roots are spread evenly to the water, or to this
 SOIL_M, LITTER_M, BOG_M = 0.5, 0.3, 0.1  # m: soil at the start, the depth litter gathers in, and the peat that makes a bog
+PLANTS = ((0.55, 0.09, 1.25), (0.45, 0.37, 2.1))  # moss, and a bog's other plants: share of growth, rot of a year's litter at first (Frolking et al. 2010, table 1), and times as fast for 10 degrees (Mao et al. 2018; the rest 1.84 to 2.35)
+MER_BLEUE = 6.0 + 15.85 * np.sin(np.pi * (np.arange(12) - 3) / 6)  # degC by month, where those rots were set: Moore et al. 2007, a sine through its January and July
 DEEP_M = 2.0  # prior: reeds and sedges grow under this much water, and lay peat
 REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, and lives on rain as a bog
 SPREAD = 0.3  # prior: swing of a month's rain, of its log
@@ -41,6 +43,23 @@ def warmth(tas):
     return np.where(tas < -4, 0, np.where(tas > 5, 2.2 ** ((tas - 10) / 10), 2.2**-0.5 * 3.7 ** ((tas - 5) / 10)))
 
 
+def _by_plant(tas, litter, way):
+    """What is left of moss, and of a bog's other litter, after `way` m of litter has buried it. Each part rots by dm/dt = -k m^2 / m0, k warmed month by month over
+    that at Mer Bleue with none in frost, and what is left of both is what buries them. `tas`: months last."""
+    rot = lambda t, q: np.where(t > 0, q ** (t / 10), 0.0).mean(-1)  # noqa: E731
+    k = [np.maximum(first * rot(tas, q) / rot(MER_BLEUE, q), 1e-6) for _, first, q in PLANTS]
+    over = way * FRESH / np.maximum(litter, 1e-3)
+    lo, hi = np.zeros(np.broadcast_shapes(over.shape, k[0].shape)), np.maximum(k[0], k[1]) * over  # log(1 + k t) of the faster part
+    fast = np.maximum(k[0], k[1])
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        t = np.expm1(np.minimum(mid, 500)) / fast
+        far = sum(a * np.log1p(v * t) / v for (a, _, _), v in zip(PLANTS, k, strict=True)) > over
+        lo, hi = np.where(far, lo, mid), np.where(far, mid, hi)
+    t = np.expm1(np.minimum(hi, 500)) / fast
+    return [1 / (1 + v * t) for v in k]
+
+
 def _roots(rate, water, sedge: bool):
     """Share of root litter that gets through to old peat, where `rate` is the rot for each metre on its way through air, with water `water` m down. Under the
     water what is left of the way is DROWNED x FADE_M, less by e for each FADE_M. The integral over the depths roots are put at."""
@@ -55,22 +74,38 @@ def _roots(rate, water, sedge: bool):
     return wet - np.exp(-below) * np.expm1(-rate * water) / (rate * deep)
 
 
-def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=True, wastes=False):
+def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=True, wastes=False, months=None):
     """Peat depth, m, after `years` with the water at `water` m down, one value for each of some years first. Litter rots slower the more it has
     rotted, dm/dt = -k m^2 / m0, until the water covers it. Litter and rot are averaged over the years and not the water, for they fall off so fast
     with depth that wet years bring most of the peat. `drowned`: litter rots on under the water until it is buried, which in peat that grows with its water
     comes to the same as water DROWNED x FADE_M deeper. `roots`: part of the litter is put under ground, as Frolking's plants do; with `drowned` only.
-    `wastes`: peat over the water and under LITTER_M rots as in air, till the top has come down to that over the water."""
+    `wastes`: peat over the water and under LITTER_M rots as in air, till the top has come down to that over the water.
+    `months`: warmth by month, months last; a bog's litter is then moss and other plants, each rotting by its own warmth. Roots, all of the other plants, take that litter's mean rot
+    down to the water."""
     rots = np.where(water > np.maximum(peat, LITTER_M), OXIC, rot).mean(0) * warmth(tas)
     litter = made(tas) * DENSITY
+    way = water + DROWNED * FADE_M * drowned
+    if months is not None:
+        if np.any(sedge) or not (roots and drowned):
+            raise ValueError("litter by plant is a bog's, with its roots and its rot under water")
+        moss, rest = _by_plant(months, litter, np.maximum(way, 1e-6))
+        rate = -np.log(rest) / np.maximum(way, 1e-6)
+        wet, others = _roots(rate, np.maximum(water, 0), True), _roots(rate, np.maximum(water, 0), False)
+        left = PLANTS[0][0] * moss + (PLANTS[1][0] - sum(BOG_ROOTS)) * rest + BOG_ROOTS[0] * wet + BOG_ROOTS[1] * others
+        return _kept_peat(peat, water, tas, years, rots, litter * left, wastes)
     rate = np.where(sedge, SEDGE_K, LITTER_K) * FRESH / np.maximum(litter, 1e-3)
-    left = np.exp(-rate * (water + DROWNED * FADE_M * drowned))
+    left = np.exp(-rate * (way))
     if roots:
         if not drowned:
             raise ValueError("litter put in as roots needs its rot under water: drowned=True")
         wet, others = _roots(rate, np.maximum(water, 0), True), _roots(rate, np.maximum(water, 0), False)
         left = np.where(sedge, left + SEDGE_ROOTS * (wet - left), left + BOG_ROOTS[0] * (wet - left) + BOG_ROOTS[1] * (others - left))
-    gain = (litter * left).mean(0) / DENSITY
+    return _kept_peat(peat, water, tas, years, rots, litter * left, wastes)
+
+
+def _kept_peat(peat, water, tas, years, rots, reaches, wastes):
+    """Peat after `years` where `reaches` kg/m2 a year gets through to the water."""
+    gain = reaches.mean(0) / DENSITY
     dry = np.clip(water - LITTER_M, 0, peat).mean(0) if wastes else 0.0
     kept = np.where(rots > 0, gain * -np.expm1(-rots * years) / np.where(rots > 0, rots, 1.0), gain * years)  # nothing rots under -4 degC
     return np.maximum(peat * np.exp(-rots * years) + kept + dry * np.expm1(-OXIC * warmth(tas) * years), 0)
@@ -92,10 +127,10 @@ def _kept(age: int, every: int) -> bool:
     return (age - every) % 100 == 0
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
-    `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation."""
+    `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS)."""
     e = Engine(p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand
     peat, rng, out = np.full((runs, len(p.names)), float(given)), np.random.default_rng(seed), []
@@ -104,7 +139,7 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     for age in range(START, 0, -every):
         k = climate(age)
         water = np.stack([e.year(weather(k, runs, rng))["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
-        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes) - washes / 1000 / DENSITY * every, 0)
+        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None) - washes / 1000 / DENSITY * every, 0)
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
         if _kept(age, every):
             out.append(peat)

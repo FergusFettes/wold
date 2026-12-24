@@ -992,6 +992,8 @@ tables:     # lookup tables and single constants in the modules
   history.peat.ROT: {status: published, cite: 'Clymo 1984, secondhand', what: 'rot a year in water at 10 degC'}
   history.peat.LITTER_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of bog plants' litter, a year"}
   history.peat.SEDGE_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of sedges' litter, a year"}
+  history.peat.PLANTS: {status: published, cite: 'Frolking et al. 2010, table 1; Mao et al. 2018, both secondhand', what: "moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35"}
+  history.peat.MER_BLEUE: {status: published, cite: 'Moore et al. 2007, secondhand', what: 'degC by month at Mer Bleue, where those rots were set: a sine through its January, July and yearly mean'}
   history.peat.SOIL_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of soil at the start'}
   history.peat.LITTER_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm, the depth litter gathers in'}
   history.peat.BOG_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
