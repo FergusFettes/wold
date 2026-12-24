@@ -24,3 +24,18 @@ result, 400 build squares:  # peat_rules.py; peat mapped on 16 %; bogs are 0.1 m
   litter under water: "bogs on 29.8 %; finds 70 %, right 39; the wettest find 67, right 37: the first rule to beat them, by 3 points and 2. Begun 10,850 years ago in the middle, 7,500 at the last tenth. Hills steeper than 3 degrees 0.32 m, 0.10 to 0.98, for 0.2 to 0.8 at the probes; low wet ground 0.84 m, 0.35 to 1.9; fens on 25 % of floodplains, 0.4 m at the deepest tenth"
   against the forecast: "depth as foretold, extent fell by 6 points for 8, found 4 points less for 10, right 5 more. FAILED on the start: 750 years later in the middle, not 2,000 to 4,000"
   open: "bogs still cover twice what is mapped; two squares in three on hills are bog where one in three is mapped. Fens may now be too thin: nothing here tests them"
+the same on 1,200 build squares, with landsim:  # strict ruler, peat grown in both; wettest is as many of the squares with most rain over evaporation
+  landsim, run50: "peat on 24.5 %; finds 62, right 38; the wettest 64 and 40"
+  plain run: "bogs on 35.3 %; finds 78, right 34; the wettest 80 and 35"
+  litter under water: "bogs on 28.0 %; finds 74, right 40; the wettest 69 and 38. Hills steeper than 3 degrees 0.24 m in the middle; low wet ground 0.75. Fens on 30 % of floodplains, 0.02 m in the middle"
+  Granlund: "only 7 and 2 bogs on flat ground under 1,000 mm of rain; one and none over his ceiling. 11 of landsim's 18"
+roots:  # written before it is built, after the fens were seen to fail
+  why the fens fail: "not their water. All of wold's litter falls on the surface. With sedge litter's rot and water standing at the surface, 11 g/m2 a year is left at 8 degC, a tenth of a millimetre"
+  found: "in Frolking et al. 2010, table 1, four fifths of what sedges grow is roots, half of what shrubs and forbs grow, and none of moss. Sedge roots thin out with depth, 80 % of them in the top 0.3 m; the others are spread evenly down to the water or 0.2 m (section 2.1). Roots under the water never meet air"
+  rule: "each root's litter rots from where it was put: exp(-k d I / P), I the way it still has through air plus what is left of the 0.09 m. Shares under ground: fen 0.80, bog 0.28, the six bog plants of the litter rule weighted by growth. No new freedom"
+  sizes: "fen at 8 degC with water at the surface 75 g/m2 a year, 0.6 mm; at 0.1 m 43; at 0.4 m 9"
+  left out: "each litter is taken to be buried at the rate of the whole, as if roots came in as fast as the rest rots"
+  expected:
+    fens: "0.1 m of peat on 70 to 95 % of floodplains, 2 to 5 m in the middle; the deepest tenth 5 to 8 m. The dry east may again have too much"
+    bogs: "on 29 to 32 % of squares for 28; hill bogs 0.4 to 0.7 m for 0.24; finds 75 to 78, right 37 to 40, so ahead of the wettest squares by less than before"
+    start: "earlier again, by a few hundred years"
