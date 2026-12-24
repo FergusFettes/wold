@@ -30,3 +30,16 @@ result, before any mapped channel is seen:  # drowned_rivers.py, the drawing and
   faults seen: "straight lines over filled hollows, where the way is not known; the Fens and the Dutch polders lie under the sea's level and count as drowned on the whole map; the map's east edge cuts the German rivers"
   frozen: "out/drowned-rivers/rivers-b4078664.npz is the drawing to be scored"
   next: "the test half of the mapped channels, once, by drowned_rivers_score.py, written before any was seen. No river goes into a store before that"
+result on the build half of the mapped channels:  # EMODnet Geology, Palaeo Channel polygons, CC BY 4.0; dealt by the librarian by river, 45 in build, of which 41 on land of the time
+  scored: "each river once, not by length, since one river is a third of the length; shapes by points along their outline. Chosen on build after the librarian's four points"
+  near a drawn river of 1,000 km2, against the same rivers shifted 20 km:
+    Dogger: "16 rivers, 0.29 for 0.26"
+    Dutch shelf: "22 rivers, 0.21 for 0.19"
+    Channel and Irish Sea: "3 rivers, 0.56 for 0.11. Too few to say"
+    all: "0.27 for 0.21, where the mark wants 0.60 and 0.20 above. FAILED"
+  finer rivers or longer channels: "no better: 0.63 for 0.58 with rivers of 100 km2; 0.25 for 0.20 on channels of 25 km and more"
+  why: "the channels are buried. Today's floor in them, against 3 km around: +0.16 m at Dogger, -0.04 on the Dutch shelf, lower than the same shapes moved 10 km in 56 and 53 pairs of 100. In the Channel and the Irish Sea -3.4 m, 83 of 100 (drowned_channels_floor.py)"
+so: "off. The rivers of the southern North Sea cannot be had from the heights of today's sea floor, by this rule or likely any other. The test half is not opened: build fails, and a pass there would be luck. No river goes into a store; the floodplain of the drowned land keeps its range of 13 to 28 %"
+what steady was worth: "60 % of the river in wold's store was steady to 3 m of height, and where channels are mapped steady told nothing"
+still only the common view: "Thames, Rhine and Meuse past Dover. The drawing agrees; nothing here tests it"
+what might do: "the mapped channels themselves laid in as rivers, where they are mapped; that would spend the test half as data. Or the Channel and the Irish Sea alone, where valleys are still open, if more channels there are found"
