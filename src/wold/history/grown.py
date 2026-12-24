@@ -10,6 +10,15 @@ from ..engine import Places
 from .sea import Behind
 
 CENTURY = 100
+GONE_M = 0.01  # a part that is bog stays one while more peat than this is left
+
+
+def lasting(peat, at_first):
+    """Where there is bog, ages first and oldest first: from `at_first` m of peat until under GONE_M is left."""
+    out = np.zeros(peat.shape, bool)
+    for i, now in enumerate(peat):
+        out[i] = (now >= at_first) | ((now >= GONE_M) & (out[i - 1] if i else False))
+    return out
 
 
 def some(p: Places, s) -> Places:
@@ -22,7 +31,10 @@ def some(p: Places, s) -> Places:
 class Grown:
     """`bog` over a whole square and `fen` on its floodplain, m of peat at each `age` in years before 1950, oldest first, (ages, squares). Year 0 of the run
     is `start` years before 1950. `open`: each square as one piece of open ground, as the bogs were grown on. `sea`: how far the sea holds each river up,
-    and `height` how far the floodplain lies over its river, m."""
+    and `height` how far the floodplain lies over its river, m.
+
+    With `way` and `tan`, (squares, parts), m and rise over run, `bog` is (ages, squares, parts): the peat of equal parts of the ground of a square that is neither bank,
+    floodplain nor water, slowest to drain first."""
 
     start: int
     age: np.ndarray
@@ -31,6 +43,8 @@ class Grown:
     open: Places
     sea: Behind | None = None
     height: np.ndarray | None = None
+    way: np.ndarray | None = None
+    tan: np.ndarray | None = None
 
     @classmethod
     def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":

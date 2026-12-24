@@ -39,6 +39,7 @@ history.peat.DEEP_M,m of water in which reeds and sedges still lay peat,prior,"l
 settings.NAMED,"quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)",measured,,none,in the code
 history.coast.RES,"m, a cell of the national map",prior,own,none,1000
 history.coast.ABROAD_KM2,"km2, the least dry land outside the store that counts as another country and not a bank",prior,own,none,100
+history.grown.GONE_M,m of peat under which a part of a square that was bog is one no more,prior,own,none,0.01
 history.grown.CENTURY,years between moves of peat and sea under the trees,prior,own,none,100
 exchange.PEAT_BASE,"base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below",prior,landsim,none,0.1
 exchange.NITROGEN_LEVELS,names of the three figures in engine.params.NITROGEN,prior,own,none,in the code
