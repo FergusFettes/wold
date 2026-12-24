@@ -47,3 +47,7 @@ second run, expected:  # the mean level and one step on free ground (peat_speed.
   peat: "bogs on the same squares, within 1 in 200; an eighth thicker in the middle, more where peat is thin; extent through time within a point of the first run in every century"
   fens: "thicker too, by less than a tenth, as fed ground stays near the surface whichever way it is read"
   cost: "25 to 40 minutes on 14 threads, for 95 with two evaporations"
+third run, expected:  # as the second, and litter that rots on under water (peat_rules.yaml); written before it ran
+  bogs: "on 27 to 32 % of squares, for about 34; 0.5 m in the middle, for 1.6; begun 10,800 years ago in the middle"
+  maps, build squares: "strict ruler: finds 66 to 72 %, right 38 to 42 %, and 1 to 4 points better on both than as many of the wettest squares"
+  Granlund's ceiling: "under 1 in 20 of bogs on ground under 1 degree stand over it; in the second run more than half"
