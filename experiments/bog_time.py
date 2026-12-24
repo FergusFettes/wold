@@ -14,7 +14,7 @@ import numpy as np
 
 from wold.history import nation, peat
 
-ALIKE = ("warm", "rain", "evap", "change")  # of the whole map, not of its squares
+ALIKE = ("warm", "rain", "evap", "change", "climate")  # of the whole map, not of its squares
 
 
 def ready(path, store, parts, units, squares, out):
@@ -34,7 +34,7 @@ def grow(path, processes, out, which="working"):
         with ProcessPoolExecutor(n) as pool:
             for i, b, f, _ in pool.map(nation.one, [(path, k, 20, 1, peat.RULES["standard"] | {"washes": 3.0}) for k in np.array_split(np.random.default_rng(0).permutation(s), 4 * n)]):
                 got["bog"][:, i], got["fen"][:, i] = b[:, 0], f[:, 0]
-    np.savez_compressed(out, **got)
+    np.savez_compressed(out, square=z["b_square"] if "b_square" in z.files else s, **got)
     took, cpu = time.time() - t, sum(getattr(resource.getrusage(resource.RUSAGE_CHILDREN), k) for k in ("ru_utime", "ru_stime"))
     print(f"{which}: {len(s):,} squares, {n} processes, {took:.0f} s, {cpu:.0f} s of processor, {1000 * cpu / len(s):.0f} ms a square")
 
