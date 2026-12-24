@@ -25,10 +25,11 @@ def main(store: str, lines: str) -> None:
             continue
         rows, columns, km2 = basin(net, float(r["easting"]), float(r["northing"]), area[r["id"]])
         chalk = np.average(group[rows, columns] == 0, weights=km2)
+        slow = np.average(group[rows, columns] < 3, weights=km2)  # chalk, limestone, sandstone, sand and gravel
         bank = np.quantile([r["q"][r["year"] == y].max() for y in np.unique(r["year"])], 1 - 1 / YEARS)
         month = np.array([r["q"][r["month"] == m].mean() for m in range(1, 13)]) / r["q"].mean()
-        out.append((chalk, bank / r["q"].mean(), month[5:9].mean(), month[[0, 1, 11]].mean(), np.quantile(r["q"], 0.05) / r["q"].mean(), area[r["id"]]))
-    chalk, ratio, summer, winter, low, km2 = np.array(out).T
+        out.append((chalk, bank / r["q"].mean(), month[5:9].mean(), month[[0, 1, 11]].mean(), np.quantile(r["q"], 0.05) / r["q"].mean(), area[r["id"]], slow))
+    chalk, ratio, summer, winter, low, km2, slow = np.array(out).T
     p = rivers.P["station_depth_exp"]
     show = lambda on: f"{on.sum():3d} gauges: bankfull over mean {np.median(ratio[on]):5.1f} ({np.quantile(ratio[on], 0.1):.1f} to {np.quantile(ratio[on], 0.9):.1f}); June to September {np.median(summer[on]):.2f}, December to February {np.median(winter[on]):.2f} of the mean; plain over the river, in depths at mean flow, summer {np.median(ratio[on] ** p - summer[on] ** p):.2f}, winter {np.median(ratio[on] ** p - winter[on] ** p):.2f}"  # noqa: E731
     print("all        ", show(chalk >= 0))
@@ -36,6 +37,8 @@ def main(store: str, lines: str) -> None:
         print(f"chalk {lo:.0%} to {min(hi, 1):.0%}", show((chalk >= lo) & (chalk < hi)))
     for lo, hi in ((0, 0.1), (0.1, 0.2), (0.2, 0.3), (0.3, 1)):
         print(f"low flow {lo} to {hi} of the mean", show((low >= lo) & (low < hi)))
+    for lo, hi in ((0, 0.1), (0.1, 0.3), (0.3, 0.6), (0.6, 1.01)):
+        print(f"under 10 % chalk, slow rock {lo:.0%} to {min(hi, 1):.0%}", show((chalk < 0.1) & (slow >= lo) & (slow < hi)))
     print("prior 5:   plain over the river, in depths, at mean flow", round(5**p - 1, 2))
 
 
