@@ -22,3 +22,26 @@ expected:
   20 or 10 worked years a century: "free, or rough, in the means; a fifth and a tenth of the cost"
   one worked year a century: "earns its keep"
   today's climate for all dates: "rough"
+result:  # water_drops.py table; each cell Britain's mean change and, in brackets, the root mean square over ground
+  luck: "index 0.0034, dry years 0.0090, wetness 0.0042, depth 0.022 m; 3,748 squares"
+  columns: [cost over the whole, index, dry years, wetness, "depth, m", times luck at worst, "ground moved, %"]
+  steps-10: [1.87, "-0.001 (0.002)", "0.000 (0.004)", "+0.004 (0.009)", "-0.005 (0.011)", 2.1, 0.0]
+  steps-2: [0.68, "+0.002 (0.003)", "0.000 (0.006)", "-0.004 (0.010)", "+0.005 (0.012)", 2.3, 0.0]
+  steps-1: [0.38, "+0.003 (0.008)", "-0.002 (0.018)", "-0.026 (0.052)", "+0.017 (0.036)", 12.2, 0.3]
+  no-rivers: [0.98, "+0.001 (0.007)", "+0.004 (0.030)", "0.000 (0.010)", "-0.015 (0.137)", 6.1, 1.4]
+  no-sea: [0.99, "0.000 (0.003)", "0.000 (0.011)", "-0.001 (0.029)", "+0.002 (0.045)", 6.9, 0.3]
+  no-peat: [0.75, "-0.010 (0.023)", "-0.043 (0.093)", "-0.142 (0.288)", "+0.694 (1.403)", 68.2, 25.8]
+  floodplain-drains: [0.93, "0.000 (0.006)", "+0.001 (0.017)", "-0.020 (0.081)", "+0.079 (0.324)", 19.2, 7.7]
+  no-table: [0.37, "-0.022 (0.050)", "-0.060 (0.128)", "-0.079 (0.316)", "+1.003 (1.632)", 74.7, 39.7]
+  average-year: [1.01, "+0.038 (0.050)", "+0.181 (0.226)", "+0.010 (0.039)", "-0.027 (0.136)", 25.3, 47.4]
+  worked-20: [0.34, "-0.010 (0.014)", "-0.024 (0.037)", "-0.002 (0.013)", "+0.016 (0.106)", 4.8, 3.9]
+  worked-10: [0.26, "+0.002 (0.014)", "-0.018 (0.049)", "+0.003 (0.024)", "+0.036 (0.180)", 8.1, 7.3]
+  worked-1: [0.19, "-0.031 (0.058)", "+0.100 (0.130)", "-0.028 (0.101)", "+0.130 (0.456)", 23.9, 51.7]
+  todays-climate: [1.06, "-0.002 (0.012)", "-0.001 (0.016)", "0.000 (0.016)", "+0.016 (0.078)", 3.7, 2.2]
+  verdict: "nothing is free. Two steps a month are rough, a third of the time saved. All else earns its keep by the rule, though rivers, the sea and one step a month move under 2 % of ground"
+  limits: "one deal of weather for each part, one stretch of years, crowns held. Fewer worked years are the luck of which years are drawn: another deal would err another way. The cost of the worked years is reckoned from box timings of a repeated year, 0.18 of a worked one"
+  against the forecast: "fewer worked years and the sea were foretold free or rough and are not, the sea by its few floodplains. No water table saves 63 %, not a third. Rivers save 2 %, not a tenth"
+where the time goes:  # water_parts_timed.py, 59,870 squares, laptop under load; ms a worked year
+  1 thread: {under trees: 1261, open bogs: 367, all else: 21}
+  4 threads: {under trees: 382, open bogs: 105, all else: 21}
+  so: "the physics is the cost; handing the fields on is 1 to 4 %"

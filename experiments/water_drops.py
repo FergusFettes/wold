@@ -17,7 +17,7 @@ from wold.history.grown import Grown
 from wold.sources import Raw
 from wold.store import load_manifest
 
-EVERY, START, YEARS, SPIN, CROWNS, DEEP_M = 8, 6000, 120, 20, 0.7, 3.0
+EVERY, START, YEARS, SPIN, CROWNS, DEEP_M, AGAIN = 8, 6000, 120, 20, 0.7, 3.0, 0.18  # AGAIN: a repeated year over a worked one, for all Britain on the box
 ARMS = {
     "whole": {}, "luck-1": {"deal": 1}, "luck-2": {"deal": 2},
     "steps-10": {"steps": 10}, "steps-2": {"steps": 2}, "steps-1": {"steps": 1},
@@ -90,7 +90,7 @@ def table(folder):
 
     rms = lambda d: float(np.sqrt((d**2 * share[:, : d.shape[1]]).sum() / share[:, : d.shape[1]].sum()))  # noqa: E731
     luck = {k: float(np.sqrt(np.mean([rms(off(a, b, k)) ** 2 for a, b in (("whole", "luck-1"), ("whole", "luck-2"), ("luck-1", "luck-2"))]))) for k in kinds}
-    print(f"squares {len(share)}, bog {share[:, 8:].sum() / share.sum():.1%} of ground; luck " + ", ".join(f"{k} {v:.4f}" for k, v in luck.items()))
+    print(f"squares {len(share)}; luck " + ", ".join(f"{k} {v:.4f}" for k, v in luck.items()))
     print("| Part | Cost | Index | Dry years | Wetness | Depth, m | Times luck, worst | Ground moved | Most moved | Verdict |\n|---|---|---|---|---|---|---|---|---|---|")
     for a in got:
         if a in ("whole", "luck-1", "luck-2"):
@@ -103,7 +103,9 @@ def table(folder):
         small = all(abs(mean[k]) <= (0.05 if k == "depth" else 0.005) for k in kinds)
         verdict = "free" if times[worst] <= 1 and small else "rough" if times[worst] <= 3 else "earns its keep"
         most = int(np.argmax(moved.sum(0) / np.maximum(w.sum(0), 1e-9)))
-        print(f"| {a} | {float(got[a]['cost']):.2f} | " + " | ".join(f"{mean[k]:+.3f} ({rms(d[k]):.3f})" for k in kinds) + f" | {times[worst]:.1f}, {worst} | {moved.sum():.1%} | {names[most]}, {moved.sum(0)[most] / w.sum(0)[most]:.0%} of it | {verdict} |")
+        part = ARMS[a].get("worked", 100) / 100  # a repeated year is not worked, only handed on
+        cost = float(got[a]["cost"]) if part == 1 else part + (1 - part) * AGAIN
+        print(f"| {a} | {cost:.2f} | " + " | ".join(f"{mean[k]:+.3f} ({rms(d[k]):.3f})" for k in kinds) + f" | {times[worst]:.1f}, {worst} | {moved.sum():.1%} | {names[most]}, {moved.sum(0)[most] / w.sum(0)[most]:.0%} of it | {verdict} |")
 
 
 if __name__ == "__main__":
