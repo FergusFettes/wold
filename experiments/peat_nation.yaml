@@ -87,3 +87,8 @@ result, the fourth run:  # litter under water and as roots, the sea and its silt
   cost: "2015 s, 34 minutes, on 14 threads"
   so: "the sea earns its place: it puts fens where the sea backs rivers up and hardly elsewhere in the dry east. Roots cost the hills: 1.14 m for 0.23, the probes 0.2 to 0.8, and a point over the rain"
   the Fens' late start: "today's ground, silt and all, lies too high for the sea to reach before; the ground before is needed for the living world"
+default: "roots, litter that rots on under water, the sea and its silt: the rules of the fourth run, peat.RULES['standard'], from 2026-12-24. `litter` and `plain` are kept by name. Lost against `litter`: hill bogs 1.14 m for 0.23, a point of its margin over the rain, start 600 years earlier"
+the clock and the steps again, under the standard rules, expected:  # the marks as before; bogs alone, peat_nation.py clock. Written before it ran
+  20 years a century: "passes: bogs within 1 point, 98 % alike, nine in ten depths within 10 %"
+  10 years a century: "fails again on the share of bogs, by 1 to 2 points: a bog once begun still mostly stays"
+  20 steps against 40: "bogs within 0.3 points; depth off by under 5 % at the middle, for 6.8 before, as litter near the water is no longer kept so steeply"

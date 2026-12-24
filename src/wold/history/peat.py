@@ -23,6 +23,12 @@ REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, a
 SPREAD = 0.3  # prior: swing of a month's rain, of its log
 EVERY, YEARS = 100, 20  # years between moves of the ground, and years of water worked for each (checks/SCORECARDS.md, 0.7)
 
+RULES = {  # sets of rules by name. `sea`: fens where the water, backed up by the sea, makes them; else on every floodplain, fed
+    "standard": {"drowned": True, "roots": True, "sea": True},
+    "litter": {"drowned": True, "roots": False, "sea": False},
+    "plain": {"drowned": False, "roots": False, "sea": False},
+}
+
 
 def made(tas):
     """Peat plants add, m a year, from the year's mean warmth."""
@@ -48,7 +54,7 @@ def _roots(rate, water, sedge: bool):
     return wet - np.exp(-below) * np.expm1(-rate * water) / (rate * deep)
 
 
-def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=False, roots=False, wastes=False):
+def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=True, wastes=False):
     """Peat depth, m, after `years` with the water at `water` m down, one value for each of some years first. Litter rots slower the more it has
     rotted, dm/dt = -k m^2 / m0, until the water covers it. Litter and rot are averaged over the years and not the water, for they fall off so fast
     with depth that wet years bring most of the peat. `drowned`: litter rots on under the water until it is buried, which in peat that grows with its water
@@ -84,7 +90,7 @@ def _kept(age: int, every: int) -> bool:
     return (age - every) % 100 == 0
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, wastes: bool = False, given: float = 0.0, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, given: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START."""
     e = Engine(p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
@@ -102,7 +108,7 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     return np.stack(out), float(np.abs(e.residual()).max())
 
 
-def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, wastes: bool = False, told: bool = True, river=None, height=0.0, silt=0.0, **engine):
+def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, told: bool = False, river=None, height=0.0, silt=0.0, **engine):
     """As `bogs`, on floodplain that is fen from the start: sedge litter, and the engine's fen rule for its floor and its feed. Peat over REACH_M goes
     on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say, or with `told`
     false the water's: the ground starts as any floodplain, `plain_m` wide, that drains to its river and is given nothing.

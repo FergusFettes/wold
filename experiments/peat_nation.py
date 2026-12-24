@@ -3,7 +3,7 @@
 uv run python experiments/peat_nation.py prepare STORE LINES IN.npz     WOLD_RAW_PATH set; what the run reads, with no raw map in it
 uv run python experiments/peat_nation.py sea STORE LINES IN.npz OUT.npz   IN with the sea behind the rivers, for a run with "sea" among its rules
 uv run python experiments/peat_nation.py clock IN.npz century|month     ground moved every century against every ten years, 400 squares
-uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS   both arms, bogs and fens"""
+uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS [ARMS RULES]   bogs and fens; the standard rules need the sea"""
 
 import json
 import sys
@@ -16,7 +16,7 @@ from wold.engine import Places
 from wold.grid import Grid
 from wold.history.climate import Past, lattice
 from wold.history.guard import BRITAIN
-from wold.history.peat import BOG_M, START, bogs, fens
+from wold.history.peat import BOG_M, RULES, START, bogs, fens
 from wold.history.sea import Behind, behind
 from wold.history.start import places
 from wold.settings import NAMED
@@ -63,8 +63,8 @@ def one(args):
     z = np.load(path)
     first = lambda at: lambda age: {k: v[:arms] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
     p, at = take(z, s)
-    rules, wet = dict(rules), {}
-    if rules.pop("sea", False):  # of the fens alone
+    rules, wet = dict(rules), {"told": True}
+    if rules.pop("sea"):  # of the fens alone
         b = Behind(*(z[f"s_{k}"].astype(float) for k in ("z", "sill", "far", "levels"))).some(s[z["floodplain"][s] > 0.01])
         wet = {"told": False, "river": b, "silt": b.silt(), "height": z["s_height"][s[z["floodplain"][s] > 0.01]]}
     bog, lost = bogs(p, first(at), arms, **month(steps), **rules)
@@ -75,19 +75,20 @@ def one(args):
     return s, bog.astype("f4"), f, lost
 
 
-def run(path: str, out: str, processes: str, steps: str, arms: str = "2", rules: str = "{}") -> None:
-    """`arms`: how many of ARMS, from the first. `rules`: options of the peat, as JSON."""
+def run(path: str, out: str, processes: str, steps: str, arms: str = "1", rules: str = "standard") -> None:
+    """`arms`: how many of ARMS, from the first. `rules`: one of peat.RULES, or JSON of what differs from the plain ones."""
+    use = RULES[rules] if rules in RULES else RULES["plain"] | json.loads(rules)
     n, t = len(np.load(path)["at"]), time.time()
     order = np.random.default_rng(0).permutation(n)
     peat = {k: np.zeros((START // 100, int(arms), n), "f4") for k in ("bog", "fen")}
     with ProcessPoolExecutor(int(processes)) as pool:
-        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK]), int(steps), int(arms), json.loads(rules)) for j in range(0, n, BLOCK)])):
+        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK]), int(steps), int(arms), use) for j in range(0, n, BLOCK)])):
             assert lost < 1e-6
             peat["bog"][..., s], peat["fen"][..., s] = b, f
             if i % 40 == 0:
                 print(f"{i * BLOCK:,} of {n:,} squares, {time.time() - t:.0f} s", flush=True)
     z = np.load(path)
-    np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=ARMS[: int(arms)], rules=rules, age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
+    np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=ARMS[: int(arms)], rules=json.dumps(use), age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
     print(f"done in {time.time() - t:.0f} s")
 
 

@@ -13,7 +13,7 @@ from peat_nation import month, take
 from scipy.interpolate import RegularGridInterpolator
 from wet_ground import ROOT
 
-from wold.history.peat import BOG_M, START, bogs, fens
+from wold.history.peat import BOG_M, RULES, START, bogs, fens
 from wold.store import fetch
 
 KINDS = {  # name: metres above the sea, rain in mm a year, slope in degrees
@@ -40,7 +40,7 @@ def one(args):
     path, s, rule, wet = args
     p, at = take(np.load(path), s)
     first = lambda age: {k: v[:1] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
-    options = json.loads(rule) | month(20)
+    options = {k: v for k, v in RULES["plain"].items() if k != "sea"} | {"told": True} | json.loads(rule) | month(20)
     if wet:
         return fens(p, first, **options)
     options.pop("told", None)  # of fens alone

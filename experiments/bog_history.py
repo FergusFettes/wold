@@ -72,7 +72,7 @@ def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spre
             for _ in range(every):
                 c.year(k["pr"].sum(-1)[None] / 1000, np.mean(left, 0)[i][None])
             sedge[i] = raw & ~(c.ph[0, :, 0, 0] < SOUR_PH)
-        peat = thicken(peat, z, tas, every, sedge, rot)
+        peat = thicken(peat, z, tas, every, sedge, rot, drowned=False, roots=False)
         bog = peat >= BOG_M
         e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], bog=bog[..., None],
                   texture=np.where(bog[..., None], COVER_TEXTURE["peat"], p.texture))
