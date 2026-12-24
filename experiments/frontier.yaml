@@ -1,0 +1,21 @@
+question: How far was it from Britain's shore to the land beyond, side by side and by century, and when was there land between?
+why: "weald lets tree seed into Britain on dates from continental sites, too late for hazel (orch, 24 December 2026)"
+rule, written before it is run:
+  ground: "GEBCO 2024 at sea and on land, squares of 1 km, as drowned_rivers.py has it, east to Denmark. Today's land and polders by Natural Earth, never under 0.1 m; no floor is known east of 6.8 E, which counts as sea"
+  sea: "Bradley's mean sea level (PALTIDE), and sea only where the sea can reach. Best: mean sea level. Driest: 3 m lower. Wettest: 3 m higher and at high water of springs. The 3 m are mine, for model and floor, not measured"
+  sides: "by the nearest of today's shores. South: Land's End to Dungeness. South-east: on to Lowestoft. East: on to Duncansby. West: Duncansby round to Land's End. Beyond the first three lies the Continent, beyond the west Ireland. Man counts as neither"
+  whose land: "each square goes to the land it lies nearest to today; land counts when it is joined to its mainland over its own half"
+  given: "the narrowest sea between the two, km; the widest sea to cross at one go if islands of 10 km2 and more are used; the dry share of today's shortest way over; and the frontier, km of edge where the two halves meet dry, times pi/4 for its steps"
+expected:
+  - "south-east and east: joined at 11,700; the last land between goes between 9,600 and 8,000 years ago, in the east"
+  - "south: joined until about 10,000 to 11,000 only near Dover, and open sea in the west of the Channel at every age"
+  - "west: never joined, 10 to 25 km of sea at the North Channel throughout"
+  - "the range from the sea's level is 500 to 1,000 years on each parting"
+result:  # frontier.py; out/frontier/frontier.csv, partings.csv, frontier.png. Best, and driest to wettest
+  last joined, years ago: {south: "10,400 (10,100 to 10,900)", south-east: "10,300 (10,100 to 10,700)", east: "8,900 (8,600 to 9,500)", west: "not since 11,700"}
+  sea to cross, km, at 10,000 9,000 8,000 and 6,000: {south: "15, 39, 42, 43", south-east: "12, 23, 26, 31", east: "0, 0, 138, 146", west: "21, 22, 22, 22"}
+  frontier, km, at 11,700 11,000 10,000 and 9,000: {south: "95, 93, 0, 0", south-east: "237, 237, 0, 0", east: "382, 168, 148, 62", west: "none"}
+  against what was expected: "the east parts last and in its range; the west never joins, 20 to 22 km; each parting moves by 600 to 900 years. All PASS. But the Channel west of Beachy Head was not open sea throughout: joined until 10,800 (10,500 to 11,400). FAILED"
+  added after: "south's nearest point is Dungeness, all but Dover's strait, so the south is given again west of Beachy Head: 51 km of sea at 10,000, 67 at 9,000, 92 at 6,000"
+  mended after the first run: "the widest sea to cross at one go had used islands off other sides"
+not in it: "the strait of Dover cut deeper by the tide since it opened, which would make its parting later than told here; mud laid since, which would make the North Sea's earlier; rivers as a bar; dry land east of 6.8 E, unknown, which could only lengthen the east's frontier. No date of a parting from print has been set against it"
