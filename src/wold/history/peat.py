@@ -48,11 +48,12 @@ def _roots(rate, water, sedge: bool):
     return wet - np.exp(-below) * np.expm1(-rate * water) / (rate * deep)
 
 
-def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=False, roots=False):
+def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=False, roots=False, wastes=False):
     """Peat depth, m, after `years` with the water at `water` m down, one value for each of some years first. Litter rots slower the more it has
     rotted, dm/dt = -k m^2 / m0, until the water covers it. Litter and rot are averaged over the years and not the water, for they fall off so fast
     with depth that wet years bring most of the peat. `drowned`: litter rots on under the water until it is buried, which in peat that grows with its water
-    comes to the same as water DROWNED x FADE_M deeper. `roots`: part of the litter is put under ground, as Frolking's plants do; with `drowned` only."""
+    comes to the same as water DROWNED x FADE_M deeper. `roots`: part of the litter is put under ground, as Frolking's plants do; with `drowned` only.
+    `wastes`: peat over the water and under LITTER_M rots as in air, till the top has come down to that over the water."""
     rots = np.where(water > np.maximum(peat, LITTER_M), OXIC, rot).mean(0) * warmth(tas)
     litter = made(tas) * DENSITY
     rate = np.where(sedge, SEDGE_K, LITTER_K) * FRESH / np.maximum(litter, 1e-3)
@@ -63,7 +64,8 @@ def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=False, roots=
         wet, others = _roots(rate, np.maximum(water, 0), True), _roots(rate, np.maximum(water, 0), False)
         left = np.where(sedge, left + SEDGE_ROOTS * (wet - left), left + BOG_ROOTS[0] * (wet - left) + BOG_ROOTS[1] * (others - left))
     gain = (litter * left).mean(0) / DENSITY
-    return np.maximum(peat * np.exp(-rots * years) + gain * -np.expm1(-rots * years) / rots, 0)
+    dry = np.clip(water - LITTER_M, 0, peat).mean(0) if wastes else 0.0
+    return np.maximum(peat * np.exp(-rots * years) + gain * -np.expm1(-rots * years) / rots + dry * np.expm1(-OXIC * warmth(tas) * years), 0)
 
 
 def ground(peat, bare, texture):
@@ -82,7 +84,7 @@ def _kept(age: int, every: int) -> bool:
     return (age - every) % 100 == 0
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, given: float = 0.0, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, wastes: bool = False, given: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START."""
     e = Engine(p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
@@ -93,14 +95,14 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     for age in range(START, 0, -every):
         k = climate(age)
         water = np.stack([e.year(weather(k, runs, rng))["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
-        peat = thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots)
+        peat = thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes)
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
         if _kept(age, every):
             out.append(peat)
     return np.stack(out), float(np.abs(e.residual()).max())
 
 
-def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, told: bool = True, river=None, height=0.0, **engine):
+def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, wastes: bool = False, told: bool = True, river=None, height=0.0, **engine):
     """As `bogs`, on floodplain that is fen from the start: sedge litter, and the engine's fen rule for its floor and its feed. Peat over REACH_M goes
     on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say, or with `told`
     false the water's: the ground starts as any floodplain, `plain_m` wide, that drains to its river and is given nothing.
@@ -119,7 +121,7 @@ def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         water = np.stack([e.year(weather(k, runs, rng) | extra)["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
         if river is not None:
             water = np.where(over < 0, 0.0, water)  # the river stands over the ground
-        new = thicken(peat, water, k["tas"].mean(-1), every, sedge=~bog, drowned=drowned, roots=roots)
+        new = thicken(peat, water, k["tas"].mean(-1), every, sedge=~bog, drowned=drowned, roots=roots, wastes=wastes)
         if river is not None:
             new = np.where(over < -DEEP_M, peat, new)
             over = new + height - river(age)
