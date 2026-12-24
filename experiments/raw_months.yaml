@@ -7,3 +7,13 @@ marks:
   the model's own: "in at least two sets over half the size with the same sign, in both, at 7,000 BP. Then the finer air throws away weather the model did make, and is no better founded"
   else: "open: say which part is which"
 expected: "raw swings of July within 0.4 C and rain within 5 %, no steady sign: the borrowing's"
+result:  # raw_months.py: off the line between neighbours, middle of three cells; as a share of the usual air's own swing
+  7,000 BP: {usual air: "July +0.9 C, rain -6 %", "2010": "xx and xx of it", "2017, plants fixed": "xx and xx", "2017, plants change": "xx and xx"}
+  9,000 BP: {usual air: "July -0.6 C, rain +10 %", "2010": "xx and xx", "2017, plants fixed": "xx and xx", "2017, plants change": "xx and xx"}
+  11,000 BP: {usual air: "July -0.4 C, rain +8 %", "2010": "xx and xx", "2017, plants fixed": "xx and xx", "2017, plants change": "xx and xx"}
+verdict:
+  7,000: "the borrowing's, by the mark: two sets of three have under half of it in both"
+  9,000: "OPEN by the mark, one set of three alone, a second missing half by xx. No set has the cool July at more than half; the 2010 runs, those the release cites, do have the wet summer, and the later two do not"
+  11,000: "the borrowing's: none of the three has it"
+  so: "the dry, hot 7,000 and the cool Julys of 9,000 and 11,000 are not the model's weather. The wet summer of 9,000 is, in one set of three. Expected swings within xx C and xx %: right for the later two sets, wrong for the rain of 2010, xx to xx %"
+seen beside: "in the raw sets July from 6,000 to 10,000 BP stands xx to xx C above today in east England, where the finer model at its own dates has xx, xx and xx. Models differ by more than our air's swings, and no record here can say which is right"
