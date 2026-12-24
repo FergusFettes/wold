@@ -4,6 +4,7 @@ uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER
 uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against
 uv run python experiments/peat_early.py intime NAME=OUT.npz ...     runs of the squares round dated peats"""
 
+import csv
 import json
 import sys
 import time
@@ -13,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import peat_dates
 import peat_sample
+from scipy.stats import rankdata
 
 from wold.engine import Engine
 from wold.history import nation, peat
@@ -20,6 +22,7 @@ from wold.history.guard import before
 from wold.history.peat import BOG_M, START, WASHED
 from wold.sources.ground import SUPERFICIAL, transmissivity
 
+ROOT = Path(__file__).parents[1]
 SLOPES = (0, 5, 10, 15, 20, 90)
 CORES = 6.1  # times cores let through on a hillside, Di Prima et al. 2017
 CLAYEY = (
@@ -238,5 +241,73 @@ def intime(*arms):
         )
 
 
+def bases(path, store, table):
+    """The share of places begun by each age, as bog_curve.py: the oldest build base of each of 14 places against the first bog on the squares they lie on."""
+    deal = {
+        (q["lon"], q["lat"]): q
+        for q in csv.DictReader(open(ROOT / "checks/data/peat_bases_split.csv"))
+        if q["part"] == "build"
+    }
+    rows = [
+        (
+            1229 - int(float(q["y"])) // 1000,
+            int(float(q["x"])) // 1000,
+            int(q["place"]),
+            float(v["age_cal_bp"]),
+        )
+        for v in csv.DictReader(open(table))
+        if (q := deal.get((v["lon"], v["lat"])))
+    ]
+    with np.load(path) as z:
+        at, tan = z["at"], z["p_slope"][:, 0]
+    grid = np.full((1230, 660), -1)
+    grid[at[:, 0], at[:, 1]] = np.arange(len(at))
+    rows = [(grid[a, b], n, age) for a, b, n, age in rows if grid[a, b] >= 0]
+    s = np.unique([v[0] for v in rows])
+    kinds = np.nan_to_num(
+        before(store)["superficial_class"][at[s, 0], at[s, 1]]
+    ).astype(int)
+    clayey = np.isin(kinds, [SUPERFICIAL.index(k) for k in CLAYEY])
+    names = sorted({v[1] for v in rows})
+    old = np.array([max(v[2] for v in rows if v[1] == n) for n in names])
+    print(
+        f"{len(rows)} dates, {len(names)} places, {len(s)} squares; slopes {np.degrees(np.arctan(tan[s])).round()}"
+    )
+    print(
+        "oldest bases by 10,000, 8,000, 6,000, 4,000 years ago",
+        [round(float(np.mean(old >= a)), 2) for a in (10000, 8000, 6000, 4000)],
+    )
+    for name, side, clogs in (
+        ("now", "x1", 0),
+        ("1.6", "1.6", 5000),
+        ("6", "6", 5000),
+        ("12.4", "12.4", 5000),
+    ):
+        d = one((path, s, None, side, clogs, clayey))[1]
+        start = np.where(d[-1] >= BOG_M, START - 100 * (d >= BOG_M).argmax(0), np.nan)
+        first = np.array(
+            [
+                np.nanmax(
+                    np.append(
+                        start[np.searchsorted(s, [v[0] for v in rows if v[1] == n])], -1
+                    )
+                )
+                for n in names
+            ]
+        )
+        has = first >= 0
+        gap = max(
+            abs(np.mean(first[has] >= a) - np.mean(old >= a))
+            for a in np.r_[first[has], old]
+        )
+        lead = first[has] - old[has]
+        order = np.corrcoef(rankdata(first[has]), rankdata(old[has]))[0, 1]
+        print(
+            f"{name}: bogs in {has.sum()} places, begun by the same ages {[round(float(np.mean(first[has] >= a)), 2) for a in (10000, 8000, 6000, 4000)]}; gap {gap:.2f}; ahead of the dates by {np.median(lead):.0f} years in the middle, off by {np.mean(abs(lead)):.0f}; order {order:.2f}"
+        )
+
+
 if __name__ == "__main__":
-    {"run": run, "score": score, "intime": intime}[sys.argv[1]](*sys.argv[2:])
+    {"run": run, "score": score, "intime": intime, "bases": bases}[sys.argv[1]](
+        *sys.argv[2:]
+    )
