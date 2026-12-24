@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from wold.history.drowned import BORROWED, CLIMATE, SET, SINCE, fill, material
-from wold.sources.ground import SUPERFICIAL
+from wold.history.drowned import ALSO, BORROWED, CLIMATE, SET, SINCE, fill, material
+from wold.sources.ground import DRIFT_UNITS, SUPERFICIAL
 
 
 @pytest.mark.parametrize(("text", "what"), [
@@ -42,5 +42,22 @@ def test_lenders_are_of_the_borrowers_own_drift():
     assert (lent[~clay] == SUPERFICIAL.index("till")).all()
     assert not np.isin(lent[clay], SINCE).any() and len(np.unique(lent[clay])) == 2
     assert np.array_equal(got["superficial_class"][~gone], sup[~gone])
-    with pytest.raises(ValueError, match="part_drain"):
-        fill(f | {"part_drain": np.ones((n, n, 5))}, gone, sup, floor, sup, sup)
+    with pytest.raises(ValueError, match="stream_flow"):
+        fill(f | {"stream_flow": np.ones((n, n))}, gone, sup, floor, sup, sup)
+
+
+def test_units_and_parts_come_with_the_slopes():
+    sup, gone, floor = country()
+    n, rng = sup.shape[0], np.random.default_rng(3)
+    assert list(DRIFT_UNITS[: len(SUPERFICIAL)]) == list(SUPERFICIAL)
+    f = {k: np.ones((n, n, 8) if "[class]" in k else (n, n)) for k in (*BORROWED, *SET)} | {k: np.ones((n, n, 12)) for k in CLIMATE}
+    each = np.arange(n * n, dtype=float).reshape(n, n)  # every square's own number, to follow a lender by
+    f |= {k: np.repeat(each[..., None], 5, -1) if k.startswith("part") else each.copy() for k in ALSO} | {"slope": each.copy()}
+    f["superficial_class"], f["open_water_fraction"], f["elevation"] = sup, np.zeros((n, n)), np.full((n, n), 20.0)
+    f["drift_unit"] = np.where(sup == SUPERFICIAL.index("till"), DRIFT_UNITS.index("clayey_till"), sup)
+    f["dammed_lake"] = np.ones((n, n))
+    got = fill(f, gone, np.full((n, n), 5.0), floor, rng.random((n, n)), each.astype(int))
+    clay = floor[gone] == SUPERFICIAL.index("glaciolacustrine")
+    assert (got["part_drain"][gone] == got["slope"][gone][:, None]).all() and (got["rock_unit"][gone] == got["slope"][gone]).all()
+    assert (got["drift_unit"][gone][~clay] == DRIFT_UNITS.index("clayey_till")).all() and (got["drift_unit"][gone][clay] == DRIFT_UNITS.index("glaciolacustrine")).all()
+    assert (got["dammed_lake"][gone] == 0).all() and (got["dammed_lake"][~gone] == 1).all()

@@ -64,3 +64,10 @@ the drowned land on open maps only, mended:  # after shared-reviewer, 24 Decembe
 the drowned land on stores with units and parts:  # orch, 24 December 2026; written before it is run
   rule: "rock and drift units and the five parts come from the lender with its slopes, so that they fit each other. Where the lender is not of the borrower's drift, as with all ice-lake clay, the drift unit is the borrower's own class. No drowned square is a dammed lake"
   expected: "on gb-68f4a91, floodplain and drift within half a point of what gb-01851de gave; no drowned square without a rock unit where its lender has one; parts missing on 1 to 3 % of drowned squares, as they are on land where no ground is free; today's land the same to the bit"
+  result:  # gb-68f4a91-drowned-nearest and -thin, 20 seconds each
+    floodplain: "0.284 and 0.268, and the drift as before. PASSES; 99.6 % or more borrow from a square of the slope they did on gb-01851de"
+    units: "every drowned square has a drift unit, and all but 20 a rock unit"
+    parts: "missing on 4.4 % with `nearest` and 3.5 with `thin`, where 1 to 3 was foretold: FAILED. They are flat squares with no ground free of water, bank and floodplain, and today's land has 1.3 %"
+    today's land: "not one value moves"
+    read by the engine: "100 by 100 km off Norfolk, a year, no gaps"
+  put right: "a store with units and parts is taken now; one with streams, or any other field not known here, is refused"
