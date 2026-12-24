@@ -1,0 +1,21 @@
+# What ground may be called tight: the flow each deposit carries, from what the source says of it and from flows measured in it, never from where peat is mapped
+asked: "history/start.py calls a square tight if transmissivity x slope over twice the way to a river is under the spare rain. transmissivity() in sources/ground.py gives 5, 10, 20 or 100 m2 a day, all assumed. Too much flat till, gravel and raised beach comes
+  out tight (peat_early.yaml)"
+kept apart: "worked on out/peat-early/tight-ground-blind.npz, 7,971 build squares without bog or mapped peat. The shares of peat by drift in peat_early.yaml had been read; no value here is chosen by them. wold-engine tells the result on the map"
+found, classes against the names BGS gives (625k superficial, 14 kinds):
+  river terraces: "5,745 km2 are read as glacial sand and gravel, since the rule SAND AND GRAVEL comes before TERRACE, so the class river_terrace is never used. Same flow; texture loamy sand for sandy loam, base status 0.40 for 0.45"
+  brickearth: "500 km2 of silt are read as no drift, as no rule names it: the ground then takes the flow and texture of the rock below"
+  the rest: "as BGS says. Raised marine deposits are given as sand and gravel; the map does not part the silts among them"
+found, measured conductivity: # MacDonald et al. 2012, J. Hydrol. 434, 130, table 1, read; in place, Guelph permeameter, one metre or more under the soil; Morayshire only
+  m a day, quartiles: "till 0.006, 0.027, 0.10 (13); glaciofluvial 0.9, 3.4, 6.2 (8); raised marine 0.9, 1.7, 3.0 (8, silts 0.013 and 0.58); blown sand 4.4, 8.6, 9.5, all three"
+  the paper's caution: "within each deposit the range is great, and the names sand, silt and gravel tell little of the flow; the finest tenth of the grains and the packing do"
+what it says of the flows now given: "a flow is conductivity times metres of wet ground. The 20 for sand and gravel needs 6 m of it, for raised beach 12, for blown sand 2: fair guesses all. The 5 for till needs 185 m: too high by far, unless till drains
+  through a weathered top, which was not measured here"
+share of squares tight:  # now; then the middle conductivity through 3, 10 and 30 m of wet ground
+  till, 2,181: "67 %; 91, 90, 88"
+  glacial sand and gravel, 528: "10 %; 25, 4, 0"
+  raised beach, 102: "51 %; 87, 57, 24"
+  blown sand, 41: "44 %; 39, 10, 0"
+so far: "this source does not free raised beach unless it is wet through some 30 m, and it makes till tighter, not looser. The unknown is the thickness of wet ground, and it matters as much as the conductivity"
+not to be used: "the British map of the thickness of loose ground is non-commercial (docs/release-blockers.md), so no store for release may rest on it"
+waits on: "pumping tests by deposit and rock (Allen et al. 1997, Jones et al. 2000) and weathered till, asked of the librarian. No flow is changed before then"
