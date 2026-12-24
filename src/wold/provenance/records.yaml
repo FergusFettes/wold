@@ -1042,7 +1042,7 @@ tables:     # lookup tables and single constants in the modules
   history.climate.MODELS: {status: prior, cite: own, what: 'names of the climates through time'}
   history.climate.LAST_BP: {status: published, cite: 'start of the Holocene, rounded up', what: 'years before 1950 of the oldest date'}
   history.climate.TRACE: {status: published, cite: 'Karger et al. 2023', what: 'folder of the second model; changes no result'}
-  history.climate.TRACE_II: {status: published, cite: 'He and Clark 2022', what: "folder of the second model's second run; changes no result"}
+  history.climate.TRACE_II, history.climate.BRIDGE, history.climate.BRIDGE_SETS: {status: published, cite: 'He and Clark 2022', what: "folder of the second model's second run; changes no result"}
   history.climate.CELL_M: {status: prior, cite: '', what: 'm, half the width of a cell of that run'}
   history.climate.LEVEL_M: {status: published, cite: 'the level given by its makers, 992.6 hPa, through a standard air', what: 'm above the ground of its wind'}
   history.climate.SHORE_M: {status: prior, cite: '', what: "m from today's land within which a pixel of the second model counts as land"}
