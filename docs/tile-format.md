@@ -56,7 +56,7 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `pet` | mm/month | 12 | potential evaporation, Thornthwaite and Mather 1957, from `tas` and latitude. ForClim's drought tolerances assume it |
 | `pet_hargreaves` | mm/month | 12 | potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from `tas`, `dtr` and latitude |
 | `dtr` | K | 12 | mean daily maximum less mean daily minimum |
-| `rsds` | MJ/m2/day | 12 | sunshine on a level surface. CHELSA v2.1 only; `missing` under CHELSA-TraCE21k |
+| `rsds` | MJ/m2/day | 12 | sunshine on a level surface. Some 4 % over what the Met Office's hours of sun give for Britain, most in spring (experiments/sunshine_check.yaml). CHELSA v2.1 only; `missing` under CHELSA-TraCE21k |
 | `site_fraction[class]` | 1 | classes | sums to 1 in every cell |
 | `soil_depth[class]`, `base_status[class]` | m, 0-1 | classes | override the class bundle. A class absent from a cell carries the cell mean |
 

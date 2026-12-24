@@ -1,0 +1,8 @@
+question: Is the store's sunshine, CHELSA's rsds of 1981 to 2010, right for Britain?
+why: "weald wants it for the light in closed stands (24 December 2026)"
+against: "the Met Office's hours of sun, HadUK-Grid 1 km, 1981 to 2010, turned to MJ by FAO-56's 0.25 + 0.5 n/N. That rule is general and not fitted to Britain, so this is a second opinion and not the truth. No mark was set beforehand"
+result:  # sunshine_check.py, gb-68f4a91; MJ/m2/day, ours and by hours
+  Britain: "year 9.83 and 9.47, April to September 15.24 and 14.71"
+  Breckland: "year 10.74 and 10.16, April to September 16.47 and 15.62"
+  by month: "level from August to January, 7 to 11 % over from February to May; in Breckland 15 % in March"
+so: "good to some 5 % by the year. Nothing is changed. It is for a level surface: slope, aspect and the shade of hills are not in it"
