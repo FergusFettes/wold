@@ -45,3 +45,10 @@ the drowned land on open maps only:  # orch, 24 December 2026; written before it
     so: "by name and off. Floodplain on the drowned land is a range, 21 to 42 %, neither end called right"
     gb-01851de-drowned: "slopes in whole degrees, closed map, not to go out; nor the run off Norfolk above, which stands on it"
     which is right: "not known. The slopes are true to GEBCO, but the sea has laid mud and sand over the old ground, and between soundings the map is smooth, so both make it too flat. The first store's 21 % came of a slip"
+the drowned land on open maps only, mended:  # after shared-reviewer, 24 December 2026; written before it is run
+  slip: "lenders were sought on the sea bed's map drawn on over the land, not on the land's own drift: a drowned square of till was lent its shape by till one time in five. Much of the 42 % was that"
+  rule: "a lender is of the borrower's own drift by the store's own map. No land in the store is ice-lake clay, so clay borrows from any lowland but ground laid since the ice"
+  today's sea bed left out: "where it and the 250K map both speak they agree on 6 % of squares, and chance gives 5. In its place, by name: `nearest`, the class of the nearest square that a BGS map names; or `thin`, the same, but bare rock where BGS's thickness map has under 5 m of loose ground"
+  expected, by the reviewer's own run: "floodplain on about 0.28 of the drowned land with `nearest`, near that with `thin`; 0.20 if the sea floor were 0.1 degree steeper before the sea smoothed it, 0.15 if 0.2"
+  to be said of it: "floodplain on 15 to 30 % of the drowned land, by how much the sea has smoothed it"
+  the ruler: "GEBCO's own heights on today's lowland give slopes within a quarter of the store's in the middle, or part of the flatness is GEBCO's and not the sea's"
