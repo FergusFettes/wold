@@ -4,3 +4,9 @@ rule: "habitat.fifths: hollows on whole ground with a margin, and mapped rivers,
 pass mark, the reviewer's: "on hills within 5 % of the first rule; in the Fens no square at the fallback that a mapped river crosses"
 squares: "220 drawn in the middle 40 km of each of three boxes of 60 km: Pennines from 370000 420000, Essex 560000 190000, Fens 520000 270000. The reviewer's corners are not known to me"
 expected: "Pennines: hollows alone within 2 %, mapped rivers bring the way down by 1 to 4 %, so near the mark. Fens: middle way 1,500 to about 400 m"
+result:  # five_parts.py, 220 squares a box, 9 to 12 seconds each
+  Pennines: "middle way 215 m by the window, 208 on whole ground, 197 with natural rivers. New over first at the middle square 0.97, 1.00 without mapped rivers. 8 % of squares off by over a quarter, 2 % without the rivers: that is the rivers' doing"
+  Fens: "1,500 to 682 m. The longest mean way of the 33 squares a natural river crosses is 620 m, none at the fallback. Not 400 m as foretold: hollows, not mapped rivers, do the mending"
+  Essex: "726 to 457 m"
+  slope: "drain x way over the true slope is 1.00 to 1.03 in the first four fifths and 1.09 to 1.15 in the steepest, so they are kept as two fields"
+so: "passes the reviewer's mark, read at the middle square on hills"
