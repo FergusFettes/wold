@@ -1,0 +1,76 @@
+script at 04521d9, mark 2a14a725, readings e8bdebc8
+clog-bases is dates-clog-6 on 114 squares, to 0.0000 m
+pair-bases is pair-dates on 114 squares, to 0.0000 m
+parts-bases is parts-dates on 114 squares, to 0.0000 m
+ground-bases is ground-dates on 114 squares, to 0.0000 m
+fifths-bases is fifths-dates on 114 squares, to 0.0000 m
+now, the mark
+  TIME FAIL: miss 5130 years, one age for all 2032 (no); as good by luck 86.55 % (no); middle lead +4397 (no)
+     places with no start 2; share of the nine with one 0.65
+     begun by 11000: 0.29/0.00, 10000: 0.50/0.00, 9000: 0.71/0.00, 8000: 0.71/0.29, 7000: 0.79/0.36, 6000: 0.79/0.43, 5000: 0.79/0.64, 4000: 0.79/0.79, 3000: 0.79/0.93, 2000: 0.79/1.00, 1000: 0.79/1.00 (run/bases); largest gap 0.71
+ by the oldest core of each base, shown and never passed
+  TIME FAIL: miss 4804 years, one age for all 2245 (no); as good by luck 76.92 % (no); middle lead +4042 (no)
+     places with no start 2; share of the nine with one 0.65
+     begun by 11000: 0.29/0.00, 10000: 0.50/0.07, 9000: 0.71/0.07, 8000: 0.71/0.29, 7000: 0.79/0.36, 6000: 0.79/0.57, 5000: 0.79/0.71, 4000: 0.79/0.79, 3000: 0.79/0.93, 2000: 0.79/1.00, 1000: 0.79/1.00 (run/bases); largest gap 0.64
+     peat today by fen alone near 0 of 27 bases
+clog, the mark
+  TIME FAIL: miss 4374 years, one age for all 2032 (no); as good by luck 66.55 % (no); middle lead -1202 (no)
+     places with no start 3; share of the nine with one 0.50
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.14/0.00, 8000: 0.36/0.29, 7000: 0.43/0.36, 6000: 0.50/0.43, 5000: 0.50/0.64, 4000: 0.50/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.71/1.00 (run/bases); largest gap 0.50
+ by the oldest core of each base, shown and never passed
+  TIME FAIL: miss 4414 years, one age for all 2245 (no); as good by luck 57.16 % (no); middle lead -1663 (no)
+     places with no start 3; share of the nine with one 0.50
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.07, 9000: 0.14/0.07, 8000: 0.36/0.29, 7000: 0.43/0.36, 6000: 0.50/0.57, 5000: 0.50/0.71, 4000: 0.50/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.71/1.00 (run/bases); largest gap 0.50
+     peat today by fen alone near 0 of 27 bases
+pair, the mark
+  TIME FAIL: miss 4160 years, one age for all 2032 (no); as good by luck 34.66 % (no); middle lead -2316 (no)
+     places with no start 3; share of the nine with one 0.38
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.07/0.00, 8000: 0.14/0.29, 7000: 0.14/0.36, 6000: 0.21/0.43, 5000: 0.29/0.64, 4000: 0.29/0.79, 3000: 0.43/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.57
+ by the oldest core of each base, shown and never passed
+  TIME FAIL: miss 4450 years, one age for all 2245 (no); as good by luck 38.50 % (no); middle lead -3058 (no)
+     places with no start 3; share of the nine with one 0.38
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.07, 9000: 0.07/0.07, 8000: 0.14/0.29, 7000: 0.14/0.36, 6000: 0.21/0.57, 5000: 0.29/0.71, 4000: 0.29/0.79, 3000: 0.43/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.57
+     peat today by fen alone near 0 of 27 bases
+parts, the mark
+  TIME FAIL: miss 4236 years, one age for all 2032 (no); as good by luck 32.39 % (no); middle lead -1717 (no)
+     places with no start 3; share of the nine with one 0.35
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.07/0.00, 8000: 0.14/0.29, 7000: 0.29/0.36, 6000: 0.29/0.43, 5000: 0.36/0.64, 4000: 0.43/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.50
+ by the oldest core of each base, shown and never passed
+  TIME FAIL: miss 4609 years, one age for all 2245 (no); as good by luck 44.68 % (no); middle lead -2296 (no)
+     places with no start 3; share of the nine with one 0.35
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.07, 9000: 0.07/0.07, 8000: 0.14/0.29, 7000: 0.29/0.36, 6000: 0.29/0.57, 5000: 0.36/0.71, 4000: 0.43/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.50
+     peat today by fen alone near 0 of 27 bases
+parts, the wettest fifth, shown and never passed
+  TIME FAIL: miss 3857 years, one age for all 2032 (no); as good by luck 33.20 % (no); middle lead -704 (yes)
+     places with no start 3; share of the nine with one 0.51
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.36/0.00, 8000: 0.36/0.29, 7000: 0.36/0.36, 6000: 0.36/0.43, 5000: 0.50/0.64, 4000: 0.57/0.79, 3000: 0.57/0.93, 2000: 0.64/1.00, 1000: 0.71/1.00 (run/bases); largest gap 0.43
+     peat today by fen alone near 0 of 27 bases
+ground, the mark
+  TIME FAIL: miss 4095 years, one age for all 2032 (no); as good by luck 37.43 % (no); middle lead -1968 (no)
+     places with no start 3; share of the nine with one 0.31
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.07/0.00, 8000: 0.14/0.29, 7000: 0.21/0.36, 6000: 0.21/0.43, 5000: 0.36/0.64, 4000: 0.36/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.57
+ by the oldest core of each base, shown and never passed
+  TIME FAIL: miss 4467 years, one age for all 2245 (no); as good by luck 48.76 % (no); middle lead -2676 (no)
+     places with no start 3; share of the nine with one 0.31
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.07, 9000: 0.07/0.07, 8000: 0.14/0.29, 7000: 0.21/0.36, 6000: 0.21/0.57, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.57
+     peat today by fen alone near 0 of 27 bases
+ground, the wettest fifth, shown and never passed
+  TIME FAIL: miss 3559 years, one age for all 2032 (no); as good by luck 24.53 % (no); middle lead -704 (yes)
+     places with no start 3; share of the nine with one 0.46
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.43/0.36, 6000: 0.43/0.43, 5000: 0.50/0.64, 4000: 0.57/0.79, 3000: 0.57/0.93, 2000: 0.64/1.00, 1000: 0.71/1.00 (run/bases); largest gap 0.43
+     peat today by fen alone near 0 of 27 bases
+fifths, the mark
+  TIME FAIL: miss 4009 years, one age for all 2032 (no); as good by luck 37.28 % (no); middle lead -1968 (no)
+     places with no start 3; share of the nine with one 0.31
+     begun by 11000: 0.00/0.00, 10000: 0.00/0.00, 9000: 0.07/0.00, 8000: 0.14/0.29, 7000: 0.21/0.36, 6000: 0.21/0.43, 5000: 0.36/0.64, 4000: 0.36/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.57
+ by the oldest core of each base, shown and never passed
+  TIME FAIL: miss 4382 years, one age for all 2245 (no); as good by luck 47.27 % (no); middle lead -2676 (no)
+     places with no start 3; share of the nine with one 0.31
+     begun by 11000: 0.00/0.00, 10000: 0.00/0.07, 9000: 0.07/0.07, 8000: 0.14/0.29, 7000: 0.21/0.36, 6000: 0.21/0.57, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.64/1.00 (run/bases); largest gap 0.57
+     peat today by fen alone near 0 of 27 bases
+fifths, the wettest fifth, shown and never passed
+  TIME FAIL: miss 3956 years, one age for all 2032 (no); as good by luck 45.43 % (no); middle lead -704 (yes)
+     places with no start 2; share of the nine with one 0.56
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.29/0.00, 8000: 0.43/0.29, 7000: 0.43/0.36, 6000: 0.43/0.43, 5000: 0.50/0.64, 4000: 0.57/0.79, 3000: 0.57/0.93, 2000: 0.64/1.00, 1000: 0.71/1.00 (run/bases); largest gap 0.43
+     peat today by fen alone near 0 of 27 bases
+0.1 m of peat takes time to gather, so a start lies somewhat after the first peat, by the same rule for every run

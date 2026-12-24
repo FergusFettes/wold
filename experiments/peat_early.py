@@ -1,6 +1,6 @@
 """Why bogs begin too early and lie on steep ground (peat_early.yaml): the sample's squares with more ways for water to leave a slope.
 
-uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [sample|scout|dates [CLOGS [STREAMS]]]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "scout" 500 of them, "dates" the squares round dated peats; CLOGS years in which side-flow falls by e to SIDE; STREAMS mapped, or m2 of area x slope squared where a hollow begins
+uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [sample|scout|dates [CLOGS [STREAMS]]]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "scout" 500 of them, "dates" the squares round dated peats; CLOGS years in which side-flow falls by e to SIDE; the third word may be a file of squares; STREAMS mapped, or m2 of area x slope squared where a hollow begins
 uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against
 uv run python experiments/peat_early.py intime NAME=OUT.npz ...     runs of the squares round dated peats"""
 
@@ -138,7 +138,7 @@ def run(
         near = peat_dates.around(np.load(path)["at"], r["x"], r["y"])
         s = np.unique(near[near >= 0])
     else:
-        s, near = np.load(peat_sample.PICKED)["square"], np.empty(0)
+        s, near = np.load(where if where.endswith(".npz") else peat_sample.PICKED)["square"], np.empty(0)
     if where == "scout":
         s = np.sort(np.random.default_rng(1).permutation(s)[:500])
     carried = under(path, store, s) if int(below) else None

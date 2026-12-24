@@ -20,7 +20,7 @@ from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .history.climate import box
 from .history.coast import Coast
-from .history.grown import CENTURY, Grown, some
+from .history.grown import CENTURY, Grown, lasting, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .rivernet import net
@@ -106,6 +106,8 @@ class MapGround:
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain. Under a bog that grew, trees meet the acidity of peat and, as `n_avail`, kg N/ha a year, a bog's `nitrogen`: "low", "middle"
     or "high". Elsewhere `n_avail` is AMPLE: nothing is said of it.
+    With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
+    in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
@@ -132,7 +134,8 @@ class MapGround:
             p = replace(p, bog=np.zeros(p.area.shape, bool), fen=np.zeros(len(p.names), bool))
             self.low, self.bare = low, (p.soil_depth.copy(), p.texture.copy())
             self.under_bog = ~np.isin(p.habitats, FLOODED) & np.array(dry)
-            self.bogs = np.flatnonzero((grown.bog >= BOG_M).any(0))
+            self.parted, wet = grown.way is not None, grown.bog >= BOG_M
+            self.bogs = np.flatnonzero(wet.any((0, 2)) if self.parted else wet.any(0))
             if not len(self.bogs):
                 self.bogs = np.array([0])  # an engine needs a place; this one is never read
             self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
@@ -144,6 +147,7 @@ class MapGround:
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
             self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
             how |= {"net": n, "net_land": dry_land}
+        self.parted = grown is not None and grown.way is not None
         if nitrogen not in NITROGEN_LEVELS:
             raise ValueError(f"nitrogen is one of {', '.join(NITROGEN_LEVELS)}, not {nitrogen!r}")
         self.bog_nitrogen = NITROGEN["bog"][NITROGEN_LEVELS.index(nitrogen)]
@@ -173,6 +177,8 @@ class MapGround:
             self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]))
             self.slow["gust_50"] = self._lay(self.fifty)
         self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
+        if self.parted:
+            self._part_ground()
 
     def settings(self) -> dict:
         """What this ground runs by, as plain values: `how`, the options, and `given`, a mark of each thing it was handed, with the place of each file."""
@@ -218,6 +224,47 @@ class MapGround:
         deep, base = ((self.slow[k] * by_land).sum(-1) for k in ("soil_depth", "base_status"))
         return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)}
 
+    def _part_ground(self) -> None:
+        """Give bog a class of its own, with no ground yet."""
+        self.classes += (Kind("bog", 1.0, False, 0.0, 0.0),)
+        self.bog_parts = lasting(self.grown.bog, BOG_M)
+        self.land_share, self.area = self.share, self.engine.places.area
+        self.share = np.concatenate([self.share, np.zeros((*self.share.shape[:-1], 1), "f4")], -1)
+        of = self.area * self.under_bog
+        self.slopes = of.sum(1)
+        of = of / np.maximum(self.slopes, 1e-9)[:, None]
+        self.rock_base = np.c_[self.rock_base, np.full(len(self.rock_base), PEAT_BASE)]
+        for k in ("flood_days", "scour"):
+            self.slow[k] = np.concatenate([self.slow[k], np.zeros((*self.grid.shape, 1), "f4")], -1)
+        self.slope_soil = np.where(self.slopes > 0, (self.bare[0] * of).sum(1), SOIL_M)
+        for k, v in (("soil_depth", self.slope_soil), ("base_status", np.full(len(self.slopes), PEAT_BASE))):
+            self.slow[k] = np.concatenate([self.slow[k], self._lay(v[:, None])], -1)
+        self.slow["site_fraction"] = self.share
+        if self.fifty is not None:
+            self.fifty = np.c_[self.fifty, np.where(self.slopes > 0, (self.fifty * of).sum(1), self.fifty.mean(1))]
+            self.slow["gust_50"] = self._lay(self.fifty)
+
+    def _parts(self, age: int) -> np.ndarray:
+        """Turn bog's class to the century that begins at `age`; its peat, m."""
+        k = np.flatnonzero(self.grown.age >= age)
+        n, parts = len(self.slopes), self.grown.bog.shape[2]
+        wet = self.bog_parts[k[-1]] if len(k) else np.zeros((n, parts), bool)
+        many = wet.sum(1)
+        i = np.argmax(wet.cumsum(1) == (many // 2 + 1)[:, None], 1)  # the middle wet part, the drier of two
+        peat = np.where(many > 0, self.grown.bog[k[-1]][np.arange(n), i], 0.0) if len(k) else np.zeros(n)
+        of = many / parts
+        self.wet = many > 0
+        self.areas = np.c_[self.area * np.where(self.under_bog, 1 - of[:, None], 1.0), self.slopes * of]
+        gone = np.zeros(self.grid.shape, "f4")
+        gone[self.at] = of
+        left = self.land_share * np.where(self.under_bog, 1 - gone[..., None], 1.0)
+        self.share = np.concatenate([left, (self.land_share * self.under_bog).sum(-1, keepdims=True) * gone[..., None]], -1).astype("f4")
+        self.slow = self.slow | {"site_fraction": self.share}
+        b = self.bogs
+        self.mire.places = replace(self.mire.places, slope=self.grown.tan[b, i[b]][:, None])
+        self.mire.reshape(to_channel=self.grown.way[b, i[b]])
+        return peat
+
     def _turn(self, year: int) -> None:
         """Bring peat and sea to the century of `year`."""
         age = self.grown.century(year)
@@ -225,7 +272,11 @@ class MapGround:
             return
         self.age = age
         bog, fen, over = self.grown.at(age)
-        self.wet, on = bog >= BOG_M, (fen >= BOG_M)[:, None] & self.low
+        if self.parted:
+            bog = np.where(peat := self._parts(age), np.maximum(peat, BOG_M), 0.0)  # what is left of a bog that wastes is one still
+        else:
+            self.wet = bog >= BOG_M
+        on = (fen >= BOG_M)[:, None] & self.low
         depth, texture = np.where(on, np.maximum(fen[:, None], self.bare[0]), self.bare[0]), np.where(on, COVER_TEXTURE["peat"], self.bare[1])
         if over is not None:
             self.drowned = over < 0
@@ -237,6 +288,9 @@ class MapGround:
         peat = bog[self.bogs]
         self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
         mire = self.wet[:, None] & self.under_bog
+        if self.parted:
+            mire, depth = np.zeros((len(bog), len(self.classes)), bool), np.c_[depth, np.maximum(bog, self.slope_soil)]
+            mire[:, -1] = True
         self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire, PEAT_BASE, self.rock_base)),
                                  "n_avail": self._lay(np.where(mire, self.bog_nitrogen, AMPLE))}
         if self.under is not None:
@@ -248,10 +302,12 @@ class MapGround:
     def _with_peat(self, out: dict, w: dict) -> dict:
         """The water of open bog in place of the wood's where a bog lies, and the river's own where it stands over the floodplain."""
         mire = self.mire.year({k: np.asarray(v, float)[None, self.bogs] for k, v in w.items()})
+        if self.parted:
+            out |= {k: np.concatenate([v, v[:, -1:]], 1) for k, v in out.items()}
         here = self.wet[self.bogs]
         cells = self.bogs[here]
         for k, v in out.items():
-            v[np.ix_(cells, np.flatnonzero(self.under_bog))] = mire[k][0][here]
+            v[np.ix_(cells, [-1] if self.parted else np.flatnonzero(self.under_bog))] = mire[k][0][here]
         if self.head is not None:
             j = np.flatnonzero(self.drowned)
             h = int(np.flatnonzero(self.low)[0])
@@ -281,7 +337,7 @@ class MapGround:
                                                   | ({} if self.passes is None else {"flow": self.comes[None]})).items()}
         if self.grown is not None:
             out = self._with_peat(out, w)
-        t, area = w["tas"], self.engine.places.area
+        t, area = w["tas"], self.areas if self.parted else self.engine.places.area
         if self.level_sum is None:
             self.level_sum = np.zeros(out["water_depth"].shape)
         new, mean = (np.empty(self.level_sum.shape, "f4") for _ in range(2))
@@ -308,7 +364,7 @@ class MapGround:
             seen = np.mean(list(self.crowns.values()), 0)[self.at]
             if np.isnan(seen).any():
                 raise ValueError(f"crowns were handed back for {np.isfinite(seen).all(-1).sum()} of {len(seen)} land cells")
-            self.engine.accept(seen[None])
+            self.engine.accept(seen[None, :, : len(self.under_bog)] if self.parted else seen[None])
             self.crowns = {}
         for y in years:
             if y not in self.done:

@@ -138,6 +138,106 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6
 
 
+def parted(bog, way=300.0):
+    """Peat in five parts of five squares, (centuries, squares, parts), from 1,000 years ago."""
+    from wold.history.grown import Grown
+
+    n, one = 5, np.ones((5, 1))
+    open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
+    return Grown(1000, 1000 - 100 * np.arange(len(bog)), bog, np.zeros(bog.shape[:2]), open_, way=np.full((n, 5), way), tan=np.full((n, 5), 0.01))
+
+
+def test_bog_takes_its_parts_of_the_slopes_and_no_other_ground(ground):
+    bog = np.zeros((1, 5, 5))
+    for n in range(5):
+        bog[0, n, : n + 1] = 1.0 + np.arange(n + 1)[::-1] / 10
+    plain, g = ground(1), ground(1, grown=parted(bog))
+    was, f = plain.forcing(range(1))["site_fraction"][0], g.forcing(range(1))
+    now = f["site_fraction"][0]
+    assert g.classes[-1].name == "bog" and [c.name for c in g.classes[:-1]] == [c.name for c in plain.classes]
+    np.testing.assert_allclose(now.sum(-1), 1, atol=1e-6)
+    np.testing.assert_array_equal(now[..., :-1][..., ~g.under_bog], was[..., ~g.under_bog])
+    y, x = g.at
+    slopes = was[y, x][:, g.under_bog].sum(1)
+    np.testing.assert_allclose(now[y, x, -1], slopes * np.arange(1, 6) / 5, atol=1e-6)
+    np.testing.assert_allclose(now[y, x][:, :-1][:, g.under_bog], was[y, x][:, g.under_bog] * (1 - np.arange(1, 6) / 5)[:, None], atol=1e-6)
+    np.testing.assert_allclose(f["soil_depth"][0][y, x, -1], [1.0, 1.0, 1.1, 1.1, 1.2])  # the middle wet part, the drier of two
+    assert (f["n_avail"][0][y, x, -1] == 10).all() and (f["n_avail"][0][y, x, :-1] == 1e6).all()
+    assert all(v.shape[-1 if v.ndim == 4 else 3] == len(g.classes) for k, v in f.items() if k in ("water_depth", "aet_pet_tm", "wetness", "flood_days", "scour", "base_status"))
+    g.accept(0, {"crown_cover": np.full((*g.grid.shape, len(g.classes)), 0.5)})
+    g.forcing(range(1, 2))
+
+
+def test_no_peat_in_any_part_is_no_bog(ground):
+    a, b = ground(1).forcing(range(1)), ground(1, grown=parted(np.zeros((1, 5, 5)))).forcing(range(1))
+    assert (b["site_fraction"][..., -1] == 0).all()
+    for k in ("site_fraction", "wetness", "water_depth", "moisture"):
+        np.testing.assert_allclose(b[k] if k == "moisture" else np.delete(b[k], -1, 3 if k != "water_depth" else 3), a[k], rtol=1e-5)
+
+
+@pytest.mark.parametrize(("tan", "peat"), [(0.01, 1.5), (0.1, 0.3), (0.3, 0.12)])
+def test_the_class_has_the_water_a_whole_square_of_its_middle_part_would_have(ground, tan, peat):
+    from dataclasses import replace
+
+    ways = np.array([30.0, 60, 300, 700, 1500])
+    new = replace(parted(np.full((1, 5, 5), peat)), way=np.tile(ways, (5, 1)), tan=np.full((5, 5), tan))
+    level = {}
+    for way in (30.0, 300.0):
+        old = replace(new, bog=new.bog[..., 0], way=None, tan=None, open=replace(new.open, to_channel=np.full(5, way), slope=np.full((5, 1), tan)))
+        a, b = ground(1, grown=old), ground(1, grown=new)
+        for y in range(30):
+            f, q = (g.forcing(range(y, y + 1)) for g in (a, b))
+            for g in (a, b):
+                g.accept(y, {"crown_cover": np.full((*g.grid.shape, len(g.classes)), 0.5)})
+        r, c = np.nonzero(q["site_fraction"][0][..., -1] > 0)
+        h = np.flatnonzero(f["n_avail"][0, r[0], c[0]] < 1e5)[0]
+        level[way] = f["water_depth"][0, r, c, h]
+        if way == 300:  # the third of five
+            for k in ("water_depth", "wetness", "aet_pet_tm", "soil_depth", "base_status", "n_avail"):
+                np.testing.assert_allclose(q[k][0, r, c, -1], f[k][0, r, c, h], rtol=1e-5)
+    assert tan < 0.1 or not np.allclose(level[30.0], level[300.0], rtol=1e-2)
+
+
+def test_peat_grown_in_parts_is_read_for_the_squares_it_covers(tmp_path):
+    from wold.history.grown import Grown
+
+    n, one = 4, np.ones((4, 1))
+    at = np.array([[1, 1], [1, 2], [2, 1], [2, 2]])
+    p = {"p_area": one, "p_soil_depth": 0.5 * one, "p_height": 5 * one, "p_wetness": 0 * one, "p_texture": np.full((n, 1), "loam"), "p_to_channel": np.arange(n) * 100.0, "p_slope": 0.01 * one, "p_tight": one > 0}
+    np.savez(tmp_path / "in.npz", at=at, **p)
+    bog = np.random.default_rng(1).random((2, 2, 5))
+    np.savez(tmp_path / "run.npz", at=at[[3, 1]], age=np.array([200, 100]), bog=bog, fen=np.array([[0, 50], [0, 80]]), way=np.full((2, 5), [[3.0], [1.0]]), tan=np.full((2, 5), 0.1))
+    with pytest.raises(ValueError, match="1 of 2 squares"):
+        Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [1, 1], [2, 1], 200)
+    g = Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [2, 1, 1], [2, 2, 1], 200, bare=True)
+    np.testing.assert_array_equal(g.bog, np.stack([bog[:, 0], bog[:, 1], 0 * bog[:, 0]], 1))
+    assert g.way[:2, 0].tolist() == [3, 1] and g.fen[1].tolist() == [0, 0.8, 0] and g.open.to_channel[:2].tolist() == [300, 100]
+    whole = Grown(200, g.age, g.bog[..., 0], g.fen, g.open)
+    assert whole.in_parts().bog.shape == (2, 3, 5) and whole.in_parts().way[0].tolist() == [300.0] * 5
+    with pytest.raises(ValueError, match="already"):
+        g.in_parts()
+
+
+def test_the_still_fields_are_there_before_the_first_year(ground):
+    plain, g = ground(1).static(), ground(1, grown=parted(np.ones((1, 5, 5)))).static()
+    assert all(np.array_equal(plain[k], g[k]) for k in plain)
+
+
+def test_a_run_kept_before_bog_had_parts_knows_its_ground_again():
+    from dataclasses import replace
+
+    whole = replace(parted(np.ones((1, 5, 5))), bog=np.ones((1, 5)), way=None, tan=None)
+    assert exchange.mark(whole) == "a7d745d3149acb55"
+    assert exchange.mark(parted(np.ones((1, 5, 5)))) != "a7d745d3149acb55"
+
+
+def test_a_part_of_bog_does_not_come_and_go():
+    from wold.history.grown import lasting
+
+    peat = np.array([0.0, 0.09, 0.11, 0.09, 0.02, 0.005, 0.05, 0.1])[:, None]
+    assert lasting(peat, 0.1)[:, 0].tolist() == [False, False, True, True, True, False, False, True]
+
+
 def test_the_years_not_worked_are_the_worked_ones_again(ground):
     g, whole = ground(10, worked=20), ground(10)
     a, b = ([x.forcing(range(y, y + 10)) for y in range(0, 120, 10)] for x in (g, whole))

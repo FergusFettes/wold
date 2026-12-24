@@ -15,4 +15,8 @@ since the ice:
   Severn: "1.4 mm a year over 10,000 years (Brown 1987 in walling1994, secondhand)"
 when: "in the Severn's brooks it begins in late prehistory and quickens in medieval times (pears2026); over Britain it quickens about 1,000 years ago (Macklin and others 2010, abstract)"
 what this means: "most of it follows the plough. A country without farmers should have less, and no rate here is for one: before 3,000 years ago only the lower Severn speaks, secondhand"
-still wanted: "rates from before clearance. Macklin, Jones and Lewin 2010, doi 10.1016/j.quascirev.2009.06.010, has them by date; read only as an abstract"
+before the plough:  # Macklin, Jones and Lewin 2010, figure 18, from the librarian's reading; its curves are depth over age, not rates, and are turned back here
+  silt since then, upland and lowland, m: {1000: [1.7, 1.4], 4000: [2.5, 1.8], 6000: [2.8, 2.0], 8000: [3.1, 2.1], 10000: [3.3, 2.2]}
+  from 10,000 to 1,000 years ago: "1.6 m upland and 0.8 lowland, 0.18 and 0.09 mm a year in the mean"
+  limits: "dates come from silt that was kept, and people had cleared much of the land for the later part of it, so for a country without farmers these are the most, not the middle"
+  Humber: "9.6 km3 of silt, sand and peat laid in the estuary since the ice, what is left and not all that came (Rees and others 2000, table 2, the same reading)"

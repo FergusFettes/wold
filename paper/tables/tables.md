@@ -31,6 +31,8 @@
 | history.peat.ROT | rot a year in water at 10 degC | published | Clymo 1984, secondhand | none | 0.0001 |
 | history.peat.LITTER_K | first rot of bog plants' litter, a year | published | Frolking et al. 2010, table 1 | none | 0.22 |
 | history.peat.SEDGE_K | first rot of sedges' litter, a year | published | Frolking et al. 2010, table 1 | none | 0.57 |
+| history.peat.PLANTS | moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35 | published | Frolking et al. 2010, table 1; Mao et al. 2018, both secondhand | none | in the code |
+| history.peat.MER_BLEUE | degC by month at Mer Bleue, where those rots were set: a sine through its January, July and yearly mean | published | Moore et al. 2007, secondhand | none | in the code |
 | history.peat.SOIL_M | m of soil at the start | published | Swinnen et al. 2019 | none | 0.5 |
 | history.peat.LITTER_M | m, the depth litter gathers in | published | Swinnen et al. 2019 | none | 0.3 |
 | history.peat.BOG_M | m of peat that makes a bog | published | Swinnen et al. 2019 | none | 0.1 |
@@ -38,6 +40,7 @@
 | settings.NAMED | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) | measured |  | none | in the code |
 | history.coast.RES | m, a cell of the national map | prior | own | none | 1000 |
 | history.coast.ABROAD_KM2 | km2, the least dry land outside the store that counts as another country and not a bank | prior | own | none | 100 |
+| history.grown.GONE_M | m of peat under which a part of a square that was bog is one no more | prior | own | none | 0.01 |
 | history.grown.CENTURY | years between moves of peat and sea under the trees | prior | own | none | 100 |
 | exchange.PEAT_BASE | base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below | prior | landsim | none | 0.1 |
 | exchange.NITROGEN_LEVELS | names of the three figures in engine.params.NITROGEN | prior | own | none | in the code |

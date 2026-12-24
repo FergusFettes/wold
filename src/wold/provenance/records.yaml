@@ -709,13 +709,29 @@ rules:
     numbers: {200: 'm between points', 25: ''}
     how: "how far a bog's water runs. The rivers are today's"
   growth of peat:
-    code: [history.peat.made, history.peat.warmth, history.peat.thicken]
+    code: [history.peat.made, history.peat.warmth, history.peat.thicken, history.peat._kept_peat]
     equation: 'made = 0.06006 T^1.134; reaches the water: P exp(-k d z / P); rots by OXIC above the water and ROT in it, both with warmth'
     status: published
     cite: 'Swinnen et al. 2019 for growth, rot in air and warmth; Frolking et al. 2010 for litter; Clymo 1984, secondhand, for rot in water'
     read: source
     numbers: {0.06006: 'Swinnen et al. 2019', 1.134: 'Swinnen et al. 2019', -4: 'Swinnen et al. 2019', 2.2: 'Swinnen et al. 2019', -0.5: 'Swinnen et al. 2019', 3.7: 'Swinnen et al. 2019'}
     how: 'thickens peat between moves of the ground. Keeps too much litter where water stands within 5 cm of the surface (experiments/peat_nation.yaml)'
+  bog as a class of ground:
+    code: [exchange.MapGround._part_ground, exchange.MapGround._parts, history.grown.lasting, history.grown.Grown.in_parts]
+    equation: 'share of bog = n / parts x the share of the slopes, n the parts that hold peat; its peat and water are those of the n // 2 + 1th wet part, slowest to drain first'
+    status: prior
+    cite: own
+    read: none
+    numbers: {1.0e-9: 'keeps a division from nought', 1.0: 'wetness told of the class; the yearly field takes its place'}
+    how: 'joined runs with peat grown in parts of a square (experiments/bog_class.yaml). A part is bog from 0.1 m until under 0.01 m is left'
+  litter by plant:
+    code: [history.peat._by_plant]
+    equation: 'each part m of the litter rots by dm/dt = -k m^2 / m0; way z buried with it: z L / 50 = sum of a ln(1 + k t) / k, so what is left of each is 1 / (1 + k t)'
+    status: adapted
+    cite: 'Frolking et al. 2010, table 1; Mao et al. 2018; Moore et al. 2007: all secondhand'
+    read: none
+    numbers: {1.0e-3: 'keeps a division from nought', 1.0e-6: 'keeps a division from nought', 50: 'halvings of the search', 500: 'keeps an exponent in range'}
+    how: 'option by_plant of a bog run, off. k follows warmth month by month over its sum at Mer Bleue, with no rot in frost'
   litter under water and as roots:
     code: [history.peat._roots, history.peat.thicken]
     equation: 'litter kept: P exp(-k d (z + 0.3 x 0.3) / P); a root put x under the surface has z - x + 0.09 m still to go, or 0.09 exp(-(x - z) / 0.3) under the water'
@@ -1002,6 +1018,8 @@ tables:     # lookup tables and single constants in the modules
   history.peat.ROT: {status: published, cite: 'Clymo 1984, secondhand', what: 'rot a year in water at 10 degC'}
   history.peat.LITTER_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of bog plants' litter, a year"}
   history.peat.SEDGE_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of sedges' litter, a year"}
+  history.peat.PLANTS: {status: published, cite: 'Frolking et al. 2010, table 1; Mao et al. 2018, both secondhand', what: "moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35"}
+  history.peat.MER_BLEUE: {status: published, cite: 'Moore et al. 2007, secondhand', what: 'degC by month at Mer Bleue, where those rots were set: a sine through its January, July and yearly mean'}
   history.peat.SOIL_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of soil at the start'}
   history.peat.LITTER_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm, the depth litter gathers in'}
   history.peat.BOG_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
@@ -1009,6 +1027,7 @@ tables:     # lookup tables and single constants in the modules
   settings.NAMED: {status: measured, cite: '', what: 'quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)'}
   history.coast.RES: {status: prior, cite: own, what: 'm, a cell of the national map'}
   history.coast.ABROAD_KM2: {status: prior, cite: own, what: 'km2, the least dry land outside the store that counts as another country and not a bank'}
+  history.grown.GONE_M: {status: prior, cite: own, what: 'm of peat under which a part of a square that was bog is one no more'}
   history.grown.CENTURY: {status: prior, cite: own, what: 'years between moves of peat and sea under the trees'}
   exchange.PEAT_BASE: {status: prior, cite: landsim, what: 'base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below'}
   exchange.NITROGEN_LEVELS: {status: prior, cite: own, what: 'names of the three figures in engine.params.NITROGEN'}

@@ -1,7 +1,7 @@
 """Peat already grown, and the sea behind the rivers, as ground for a run with trees (`wold.exchange.MapGround`). Slow ground keeps its own clock, a century;
 the trees do not change it."""
 
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +10,15 @@ from ..engine import Places
 from .sea import Behind
 
 CENTURY = 100
+GONE_M = 0.01  # a part that is bog stays one while more peat than this is left
+
+
+def lasting(peat, at_first):
+    """Where there is bog, ages first and oldest first: from `at_first` m of peat until under GONE_M is left."""
+    out = np.zeros(peat.shape, bool)
+    for i, now in enumerate(peat):
+        out[i] = (now >= at_first) | ((now >= GONE_M) & (out[i - 1] if i else False))
+    return out
 
 
 def some(p: Places, s) -> Places:
@@ -22,7 +31,10 @@ def some(p: Places, s) -> Places:
 class Grown:
     """`bog` over a whole square and `fen` on its floodplain, m of peat at each `age` in years before 1950, oldest first, (ages, squares). Year 0 of the run
     is `start` years before 1950. `open`: each square as one piece of open ground, as the bogs were grown on. `sea`: how far the sea holds each river up,
-    and `height` how far the floodplain lies over its river, m."""
+    and `height` how far the floodplain lies over its river, m.
+
+    With `way` and `tan`, (squares, parts), m and rise over run, `bog` is (ages, squares, parts): the peat of equal parts of the ground of a square that is neither bank,
+    floodplain nor water, slowest to drain first."""
 
     start: int
     age: np.ndarray
@@ -31,15 +43,22 @@ class Grown:
     open: Places
     sea: Behind | None = None
     height: np.ndarray | None = None
+    way: np.ndarray | None = field(default=None, metadata={"new": True})
+    tan: np.ndarray | None = field(default=None, metadata={"new": True})
 
     @classmethod
     def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":
         """From the two files of `wold peat` (history.nation), at squares of the national map. `bare`: squares they do not cover have no peat, and no sea behind
-        their rivers, in place of an error."""
+        their rivers, in place of an error. A run grown in parts of a square holds `way` and `tan`, and may cover fewer squares than the inputs; its bog is in m,
+        (ages, squares, parts), its fen in cm, (ages, squares)."""
         with np.load(inputs) as z, np.load(run) as r:
             of = {(int(a), int(b)): i for i, (a, b) in enumerate(z["at"])}
             s = np.array([of.get((int(a), int(b)), -1) for a, b in zip(rows, columns, strict=True)])
-            if not np.array_equal(z["at"], r["at"]):
+            if "way" in r.files:
+                its = {(int(a), int(b)): i for i, (a, b) in enumerate(r["at"])}
+                q = np.array([its.get((int(a), int(b)), -1) for a, b in zip(rows, columns, strict=True)])
+                s = np.where(q < 0, -1, s)
+            elif not np.array_equal(z["at"], r["at"]):
                 raise ValueError(f"{run} was not grown on the squares of {inputs}")
             none = s < 0
             if none.any() and not bare:
@@ -49,8 +68,18 @@ class Grown:
             sea = Behind(*(z[f"s_{k}"][..., s].astype(float) for k in ("z", "sill", "far", "levels"))) if "s_z" in z.files else None
             if sea:
                 sea.sill[none] = np.inf
+            if "way" in r.files:
+                bog, fen = np.where(none[:, None], 0, r["bog"][:, q]), np.where(none, 0, r["fen"][:, q] / 100)
+                return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, r["way"][q], r["tan"][q])
             bog, fen = (np.where(none, 0, r[k][:, arm, s] / 100) for k in ("bog", "fen"))
             return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None)
+
+    def in_parts(self, many: int = 5) -> "Grown":
+        """The same peat as `many` equal parts of each square, each like the whole."""
+        if self.way is not None:
+            raise ValueError("this peat is in parts already")
+        way, tan = (np.repeat(np.reshape(v, (-1, 1)), many, 1) for v in (self.open.to_channel, self.open.slope))
+        return replace(self, bog=np.repeat(self.bog[..., None], many, 2), way=way, tan=tan)
 
     def century(self, year: int) -> int:
         """Which century a year lies in, as years before 1950 at its beginning."""

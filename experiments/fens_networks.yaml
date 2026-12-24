@@ -1,0 +1,29 @@
+# Do the Fens lose by the recorded river network? Its summers carry less water in the dry east (river_networks.yaml of the maps). Written before the run
+run: "fens_networks.py: river_pass.py's south-east, 53,400 squares, crowns over 0.9 of the ground, 20 dealt years after 5; the same years on britain-280331b6 (in use) and britain-recorded-3f8ee24f"
+read: "June to August depth of water, m, and the drought index, on floodplain that is mapped fen and on the rest of it, in the Fens, in Norfolk and by the Thames; all years and the driest fifth; differences by squares, ranges by drawing 10 km blocks again, 90 %"
+harm, set before the run; any one of these in the Fens, on fen or on other floodplain:
+  - summer water deeper by over 0.10 m in all years, or by over 0.15 in the driest fifth  # two summers of one fen's wells lay 0.15 m apart
+  - drought index lower by over 0.02 in all years, or by over 0.05 in the driest fifth  # a third of what the pass down the river itself took, 0.063 and 0.165, which was adopted
+beside it, shown and no bar: "measured fens' summer mean: Chippenham 0.43 m, spring and river fens 0.07 to 0.23 (fens.yaml)"
+expected:
+  taken from streams, June to September: "1.7 to 1.3 m3/s in the Fens"
+  summer water: "0.02 to 0.04 m deeper on other floodplain, under 0.02 on fen, which has its own 10 mm a month"
+  drought index: "0.005 lower in all years, 0.015 in the driest fifth"
+  so: "no harm"
+result, whole basins:  # fens_networks.py
+  summer water and drought index: "the same to the last figure in the Fens and in Norfolk, within 0.0001 m by the Thames"
+  why: "NOT A TEST. The two files differ in their months of flow and in nothing else, and a joined run takes a stream from what its own squares give. It reads the file's flow only for rivers that come in over its edge, and this box holds its rivers whole"
+the case where it can matter, a box that cuts rivers:  # written before it ran; the same bar for harm
+  run: "the same years on the box of the Fens alone, 60 by 70 km, with the Ouse, Nene, Welland and Witham coming in from outside; 5 km of its rim not told"
+  expected: "taken from streams 15 % less; summer water 0.05 m deeper on other floodplain and nothing on fen; drought index 0.01 lower, 0.02 in the driest fifth. No harm"
+result, the Fens cut out:
+  taken from streams, June to September: "1.90 m3/s on both; 3.47 and 3.48 in the driest fifth of years"
+  summer water, recorded less in use: "-0.0002 m on fen, 0.0001 on other floodplain; within 0.0008 in the driest fifth. Drought index within 0.0001"
+  so: "NO HARM, a five-hundredth of the bar. The great rivers bring far more than the squares they pass can take, so a quarter less of it is not felt, and squares off the rivers never see it. 0.05 m was foretold: too much"
+beside it, a thing to look at: "under trees summer water lies 3.8 m down on the Fens' peat and 2.5 on other floodplain there, where measured fens have 0.07 to 0.43. These runs have no sea, which holds the rivers up there"
+with the sea:  # fens_sea.py, today, same box and years; written before it ran
+  expected: "with the sea and grown peat the middle square of mapped fen has summer water within 0.6 m under trees and within 0.5 on open ground, for over 3 m without the sea. Earlier the sea lifted the limit on 80 % of the Fens' floodplain today"
+result with the sea:  # today, grown peat, sea behind the rivers; under trees, then on open ground
+  mapped fen, summer: "0.22 m down in the mean and at the surface in the middle square (0.20 and 0.00 on open ground), for 3.63 and 4.08 without the sea; within 0.5 m on 83 % of it, for 15"
+  other floodplain, summer: "1.05 m (0.95), for 2.43; within 0.5 m on 38 %, for none"
+  so: "the sea is what keeps the Fens wet, as foretold, and rather wetter than fens measured inland, 0.07 to 0.43 m. A joined run of the Fens needs `grown` with its sea; the script of the national joined run gives it one"
