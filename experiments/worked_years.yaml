@@ -34,3 +34,6 @@ held centuries:
     2: "PASSED. Basal area 1.4 % off at most, and that at the end; shares 0.007 at worst (beech, less); squares 0.7 and 1.0 times luck. Forecast held"
     not known: "whether the end's 1.4 % would grow over a longer run; and storms, which are not in it"
   decision: "held=2 for joined runs over the country, by name; every century worked stays the default"
+speed on the rented box:  # experiments/national_speed.py and a run of 40 years, 24 Dec, the box at a load of 24 to 36
+  a worked year: "1.32 s on 16 threads, 1.00 on 24, 0.94 on 32; a repeated one 0.27, 0.18 and 0.19"
+  11,700 years with held=2: "2.6, 1.9 and 1.8 hours, reckoned from the 40; two hours was the mark"
