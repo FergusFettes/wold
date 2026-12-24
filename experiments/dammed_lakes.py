@@ -1,6 +1,6 @@
 """The loch survey of 1910 against today's map, on lochs no dam changed (dammed_lakes.yaml).
 
-uv run python experiments/dammed_lakes.py LOCHS.csv     a minute; WOLD_RAW_PATH set. LOCHS.csv is the librarian's table"""
+uv run python experiments/dammed_lakes.py LOCHS.csv [HAND.csv]     a minute; WOLD_RAW_PATH set. LOCHS.csv is the librarian's table"""
 
 import csv
 import re
@@ -15,7 +15,7 @@ from wold.sources import Raw
 from wold.sources.ground import _hydrolakes, _vmd, _water_names
 from wold.sources.terrain import LETTERS
 
-NEAR_M = 5000.0
+NEAR_M, ACRE_KM2 = 5000.0, 0.0040468564
 
 
 def corner(square: str) -> tuple[int, int]:
@@ -34,7 +34,7 @@ def plain(name: str) -> str:
     return re.sub(r"[^a-z]", "", text)
 
 
-def main(table: str) -> None:
+def main(table: str, hand: str = "") -> None:
     raw = Raw.default(download=False)
     rows = [r for r in csv.DictReader(open(table)) if r["usable"] == "yes"]
     at = np.array([corner(r["grid_1km"]) for r in rows], float) + 500
@@ -61,6 +61,17 @@ def main(table: str) -> None:
     ratio = found / area
     ok = np.isfinite(ratio) & ~dam
     q = np.quantile(ratio[ok], [0.05, 0.25, 0.5, 0.75, 0.95]).round(3)
+    if hand:
+        read = {r["grid_1km"]: r for r in csv.DictReader(open(hand)) if not r["level_changed_since_1904"].lower().startswith("yes")}
+        off = []
+        for i, row in enumerate(rows):
+            if h := read.get(row["grid_1km"]):
+                own = float(re.match(r"[0-9.]+", h["area_acres"])[0]) * ACRE_KM2
+                off.append(found[i] / own)
+                print(f"  {row['name'][:28]:29} read {own:5.2f}  mapped {found[i]:5.2f} km2  {off[-1]:.3f}")
+        off = np.array(off)
+        print(f"by hand, {len(off)}: middle {np.median(off):.3f}; within 5 % {np.sum(np.abs(off - 1) < 0.05)}, within 15 % {np.sum(np.abs(off - 1) < 0.15)}")
+        return
     print(f"{len(rows)} lochs marked usable; no single water of that name within {NEAR_M:.0f} m {np.isnan(ratio).sum()}, with a dam {dam.sum()}, left {ok.sum()}")
     print(f"mapped over surveyed area: {q}; within 5 % {np.mean(np.abs(ratio[ok] - 1) < 0.05):.0%}, within 15 % {np.mean(np.abs(ratio[ok] - 1) < 0.15):.0%}")
     one = ok & alone
@@ -72,4 +83,4 @@ def main(table: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])
