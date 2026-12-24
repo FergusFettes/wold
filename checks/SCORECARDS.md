@@ -53,7 +53,7 @@ Costs are for all Britain at 1 km, 239,521 squares, one thread of a laptop under
 
 | Setting | Tried | Cost | Off by | Can it go coarse? | From |
 |---|---|---|---|---|---|
-| Steps in a month, for the water of present-day ground (`--water-steps`) | 1, 2, 4, 10, 20 | 1.6, 2.2, 3.3, –, 11.6 s a year | Summer water at nine places in ten: 0.78, 0.21, 0.11 m for 1, 2 and 4 steps; drought index 0.055, 0.03, 0.013 | Yes, to 4 with the month's mean level. One step is wrong on ground that holds water | `experiments/month_steps.yaml` |
+| Steps in a month, for the water of present-day ground (`--water-steps`) | 1, 2, 4, 10, 20 | 1.6, 2.2, 3.3, –, 11.6 s a year | Summer water at nine places in ten: 0.78, 0.21, 0.11 m for 1, 2 and 4 steps; drought index 0.055, 0.03, 0.013 | Yes, to 4 with the month's mean level, the default under trees. One step is wrong on ground that holds water: weald's fen at Wicken then holds 11 % alder for 37 | `experiments/month_steps.yaml` |
 | Steps in a month, for growing peat, the level read as the month's mean | 3, 5, 10, 20, 80 | 2.8, 3.8, 5.7, 8.9, 29 s for 100 squares and 11,700 years | Depth at the middle bog against 80: 24, 12, 4, 0.6 % too thin; at nine bogs in ten 70, 48, 16, 5 %. Where bogs lie: 96.5, 97.0, 99.5 % alike, all at 20 | To 10 for a quick look; 20 otherwise | `experiments/peat_speed.yaml` |
 | The same, the level read as the step begins (the first national run) | 20 | as above | 12 % too thin in the middle, 28 % at nine in ten | No: use the mean | same |
 | One step a month on ground where nothing holds water up, for growing peat | 1, 20 | a quarter less time | None: bogs and depths the same on 300 squares | Yes | same |

@@ -79,7 +79,7 @@ The eight habitats are open water, riverbank, floodplain, valley floor, lower, m
 **The engine's year** (`engine/core.py`):
 
 1. Take the year's twelve months of temperature, rain and potential evaporation.
-2. For each month, 20 times (once at the level `simple`):
+2. For each month, 20 times (at the level `simple` once, and four times where trees stand on it):
    1. For each habitat, find the depth to water from the table as it stands, and how fast water can rise from there.
    2. Take off rain caught by leaves. Split the rest into rain and snow. Melt snow.
    3. Fill, draw and drain the soil, in an order that depends on the level:
@@ -320,7 +320,7 @@ $I$ is rain caught, lost at once; $D$ is what plants want to draw. The 0.3 is Fo
 
 ### 7.5 Soil water
 
-**One store** (`simple`, monthly; `fine`, in 20 steps) is ForClim's:
+**One store** (`simple`, monthly, and in four steps under weald's trees; `fine`, in 20 steps) is ForClim's:
 
 $$E = \min\!\left(120\,\frac{W_s}{W_{max}},\ D\right), \qquad W_s \leftarrow \min(W_s + P - I - E,\ W_{max})$$
 
@@ -456,7 +456,7 @@ Each of these can be switched on by name, or lives in `experiments/`. None is a 
 | **Evaporation from sun, damp, wind and warmth** (FAO-56, `--evaporation sun`, `sun_soil`) | Yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite is up to 18 % too high on hills. Yearly flow within a tenth at 48 % of building gauges, from 32 | Asks 40 % more from March to June on low ground: fens dry, alder falls from 11 to 2 % at Wicken with trees (`sun_wind_evaporation.yaml`) |
 | **River months over thirty recorded years** (`waits="recorded"`) | On 198 gauges held back, each month 0.11 of the mean flow out, from 0.24; autumn on time, from 0.68 months late; year within a tenth at 54 %, from 36 | Goes with the evaporation above. Under 800 mm of rain, winter over summer is worse, 1.56 times out from 1.46 (`river_recorded.yaml`) |
 | **A flood that soaks the soil** (`--flood-soak`) | With 20 steps a month, winter water at Wicken 0.06 m from 0.32, measured 0.11; summer 0.27 from 0.48, measured 0.48 | Over an open floor it moves no season by more than 0.02 m, so on gravel it stands in for water from below. No fair run with trees yet: with one step a month a flood counts as a whole month at the surface (`flood_soak.yaml`, `GAP 26`) |
-| **An open floor over chalk, sand and gravel** (`through`), the river's height from bankfull flows measured at 141 gauges | With 20 steps a month, Hunworth's summers 0.26, 0.42 and 0.53 m, measured 0.10, 0.33 and 0.57; Boxford 0.49 in summer and 0.20 in winter, measured 0.18 and 0.11. Nearer than a shut floor at both, in both seasons | Not yet run with trees; its own test, at another meadow, is unread (`gravel_floor.yaml`) |
+| **An open floor over chalk, sand and gravel** (`through`), the river's height from bankfull flows measured at 141 gauges | With 20 steps a month, Hunworth's summers 0.26, 0.42 and 0.53 m, measured 0.10, 0.33 and 0.57; Boxford 0.49 in summer and 0.20 in winter, measured 0.18 and 0.11. Nearer than a shut floor at both, in both seasons | Under weald's trees the floodplain at Upavon, on chalk, goes from 15 m²/ha led by alder to 42 led by beech (`bench_floor.yaml`); its own test, at another meadow, is unread |
 | **A water table by rock** (`rock_table`) | The swing within a year is right on four rocks of five | Depth class right at 68 % of wells, from 73 (`rock_water.yaml`) |
 | **Water perched on tight subsoil** (`perch`) | Finds gleyed soil at 0.67, but the share of tight ground alone gives 0.60 and adds nearly all of it | Makes rivers no better; the leak it needs is 100 to 1,000 times under those measured near the surface (`perched.yaml`) |
 | **Peat on wet hills** (`--peat hill`) | Finds 60 % of mapped peat from 32; 68 % right from 83 | Short of its marks, 80 and 70 % |

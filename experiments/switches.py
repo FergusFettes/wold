@@ -207,7 +207,7 @@ def sunny_at(raw, points, elevation) -> np.ndarray:
 
 
 def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: int, alpha_min, yearly: bool = False, storms: bool = False,
-          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True, rain: str = "haduk", rock_table: bool = False, evaporation: str = "warmth", soak: bool = False, flood_river: bool | None = None, water_steps: int | None = None, open_floor: Path | None = None, sites: Path = HERE / "places.csv"):
+          fen_supply: float | None = None, flood_days: float | None = None, wind: str = "hill", flood_years: bool = False, texture_rule: str = "named", peat_rule: str = "mapped", gauged_floods: bool | None = None, held_floodplain: bool = True, rain_swing: bool = False, sea_floor: bool = True, rain: str = "haduk", rock_table: bool = False, evaporation: str = "warmth", soak: bool = False, flood_river: bool | None = None, water_steps: int = 4, open_floor: Path | None = None, sites: Path = HERE / "places.csv"):
     everywhere = list(csv.DictReader(open(sites)))
     rows = [r for r in everywhere if names is None or r["name"] in names]
     points = [(r["name"], float(r["x"]), float(r["y"])) for r in rows]
@@ -219,7 +219,7 @@ def setup(spec: dict, names: list[str] | None, stores: Path, seeds: int, years: 
         fields["classes"] = [c | {"flood_days": flood_days} if c["name"] in ("riverbank", "floodplain") else c for c in fields["classes"]]
     fen = {} if fen_supply is None else {"fen": fen_supply >= 0, "fen_supply_mm": max(fen_supply, 0.0)}
     fen |= {"held_floodplain": held_floodplain, "sea_floor": sea_floor, "rock_table": rock_table}
-    if water_steps:
+    if water_steps > 1:
         fen |= {"steps": STEPS | {"simple": water_steps}, "level": "mean"}
     if spec.get("areas"):  # habitat areas from another cut of the same places
         other = read([Path(spec["areas"]) / p[0] for p in points], points)[0]
@@ -388,7 +388,7 @@ def main():
     ap.add_argument("--flood-days", type=float, help="days a year that bank and floodplain are under water, in place of the stores' own")
     ap.add_argument("--rain", choices=RAIN, default="haduk", help="whose rain says how one year differs from another: the Met Office's 5 km grid, or TerraClimate as before 2026-12-23")
     ap.add_argument("--evaporation", choices=EVAPORATION, default="warmth", help="what the air asks for: from warmth alone; from sun, damp, wind and warmth; or the second for soil and the first for the trees' drought index")
-    ap.add_argument("--water-steps", type=int, help="steps a month of the simple soil, with the water level over a floor read as the month's mean; without it one step and the level as the month begins")
+    ap.add_argument("--water-steps", type=int, default=4, help="steps a month of the simple soil, with the water level over a floor read as the month's mean; 1 takes the level as the month begins, the default before 2026-12-24")
     ap.add_argument("--flood-river", action=argparse.BooleanOptionalAction, help="flood days follow the winters of the river beside the place, the default where runs carry that river; --no-flood-river: the square's own runoff, as before 2026-12-24")
     ap.add_argument("--flood-soak", action="store_true", help="a river over its banks fills the soil of floodplain and riverbank, by the gauged days")
     ap.add_argument("--open-floor", type=Path, metavar="LINES", help="floodplains over chalk, limestone, sandstone or gravel trade water with the ground below, which stands with the river; LINES is the river network from python -m wold.rivers. Give --water-steps 4 with it")

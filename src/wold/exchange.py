@@ -79,7 +79,7 @@ class MapGround:
     asked for at once. `grown`: peat and sea that change each century, in place of today's peat. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 1, grown: Grown | None = None, **engine):
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:

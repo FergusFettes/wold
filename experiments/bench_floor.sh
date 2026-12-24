@@ -4,7 +4,7 @@ out=$1 stores=$2 nation=$3 lines=$4 weald=$5; shift 5
 export OMP_NUM_THREADS=2 XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=2"
 for place in "$@"; do
   for arm in one four open soak; do
-    extra=(); [[ $arm != one ]] && extra=(--water-steps 4)
+    extra=(--water-steps 4); [[ $arm == one ]] && extra=(--water-steps 1)
     [[ $arm == open || $arm == soak ]] && extra+=(--open-floor "$lines")
     [[ $arm == soak ]] && extra+=(--flood-soak)
     o=$out/${arm}_$place; mkdir -p "$out"
