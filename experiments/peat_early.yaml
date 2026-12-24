@@ -207,3 +207,9 @@ is it the water, looked at on the same flat squares:
   May to September, July at 12-13, 13-14, 14-15 and over 15 C: "rain 418, 459, 470 and 415 mm; asked for by the air 423, 425, 432 and 439; months short of rain 2.8, 2.3, 2.3 and 3.1"
   so: "by the climate wold is given, cool flats are as dry in summer as warm ones, so its water cannot tell them apart, and no rule of drying would without other weather. Two things are left: the air's demand is truly further apart than this, or warm flats lost their peat, or never got it, to farming. The first can be held against measured
     evaporation; the second not against this map"
+rock below the drift counted, written before it is run:  # sources.ground.flows of wold-maps, commit 8101547; measured flows, no peat looked at
+  how: "a square is tight where the drift's flow and the rock's, side by side, are under the spare rain, the rock taking no more than the drift lets down. Middle values. All else is the square in parts"
+  known: "wold-maps' count on the blind squares: tight 52 % now, 39 with it (41 and 35 at low and high); till 67 to 42"
+  first check, seconds: "how many of the 164 dated peats have a tight square among their nine. If under 85 %, the dates' bar cannot be met, and 500 squares are run, not all"
+  expected of it: "88 %, now 100 by the way they were picked"
+  expected, if run: "bog on 14 % of the ground (18.7, mapped 17.6), on flat ground 9.5 (13.0, mapped 9.8), on till 14 (25, mapped 16); mapped bog squares found 43 % (55); right 49, the rainiest 50; dated peats in time 66 % (79). So flat ground right and the rest too bare: a fail by the dates"
