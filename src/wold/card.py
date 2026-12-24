@@ -61,6 +61,8 @@ def faults(m: dict) -> list[str]:
             out.append("Water, and trees that live by it, are for cells of 1 km: in smaller ones a valley floor does not share the water table of its slopes, which are other cells, and stands too dry, on the Humber by 0.34 m at 100 m and 0.44 at 50.")
         if hab["terrain"] == "os_terrain50_smooth":
             out.append("Heights are smoothed from a map with one every 50 m: a smaller cell shows no shape that map lacks. Cells under 100 m are for looking at, until heights come from lidar. Steepness is measured over 50 m, so the steepest ground is missed: in a box of the Lakes lidar has 15.5 % over 30 degrees at 20 m and 13.0 at 50. Rock, drift, soil and climate are coarser still.")
+        if hab["terrain"] == "ea_lidar":
+            out.append("Heights are from lidar: crags are read better, but banks and ditches steer the water. On drained plains the usual floodplain rule then loses much of the floodplain, 29 points of a box on the Humber, and the ground is a fifth wetter. Steepness is over one pixel, so more is steep than in stores from the 50 m map.")
         if hab["terrain"].startswith("os_terrain50"):
             out.append("Water drains across the sea where OS Terrain 50 has sea tiles, so drained areas offshore mean nothing.")
         if britain:

@@ -1,0 +1,32 @@
+question: Do cells of 25 and 50 m come nearer the truth with heights from lidar, and what does that cost?
+why: "smoothed 50 m heights read crags too gently, and on the Humber they set the floodplain 1.41 m over its river where lidar has 1.92 (fine_cuts.yaml)"
+covers: "the Lakes, Humber and Breckland boxes of 5 km with 1 km about them, all on squares marked build. Rannoch has none: the map is England's only. Environment Agency LIDAR Composite DTM 2022, 1 m, under the Open Government Licence v3; held as means of 10 m. Nothing had to be fetched"
+rule: "wold cut --terrain ea_lidar, by name. Cells of 50 m take pixels of 10 m; cells of 25 m, which 10 m does not divide, take pixels of 12.5, each the mean of the ground it covers. Steepness is over one pixel, so more is steep than in cuts from the 50 m map"
+marks, before any cut:  # fine_rivers.py and lidar_cells.py
+  floodplain heights: "beside rivers of 20 km2, on ground that both call floodplain: the middle within 0.15 m of lidar's own height over its water, and out in the middle by half as much as smoothed ground or less: 0.33 m on the Humber for 0.66, 0.24 in Breckland for 0.48"
+  classes: "each class's share within 2 points of the 1 km cut, steep and what it takes from left out"
+  wetness: "mean of the box within 5 % of the 1 km cut"
+  rivers: "the largest catchment in the box within 5 % of the smoothed cut's. Lidar holds banks, bridges and causeways that a river must pass"
+  steep: "told, not tested, as lidar would judge itself: over 30 degrees on 13.0 % of the Lakes box at 50 m, 16.9 at 10"
+  cost: "a box in 30 s or less once the map is here, and the store no larger"
+expected:
+  - "floodplain heights pass on the Humber and in Breckland"
+  - "classes pass in Breckland and the Lakes; the Humber is the risk, as banks and ditches part the plain"
+  - "rivers pass, since they follow the mapped lines"
+  - "wetness is the other risk: finer slopes shed water, and it may come out 5 % drier in the Lakes"
+if it passes: "by name and off. Lidar for all England at 10 m would be about 5,200 tiles of 0.65 MB, 3.4 GB; that is not asked for here"
+result:  # lidar_cells.py, fine_rivers.py; cells of 50 m, and of 25 where said
+  classes: "FAILED. Humber: floodplain 52 % of the box for 81, valley floor 41 for 11; at 25 m 66 % for 81. Breckland within 1.4 points, the Lakes within 0.8 but for steep and what it takes from"
+  floodplain heights: "FAILED. Humber 0.76 m for lidar's 1.99, out by 1.31 in the middle where smoothed ground is out by 0.66. Breckland 1.78 for 2.01, out by 0.49 for 0.48"
+  wetness: "FAILED. Humber +21 %, Breckland -5.7 %; the Lakes +2.0 % pass"
+  rivers: "largest catchments within 0.4 % in all three. PASSES"
+  steep: "16.9 % of the Lakes box for 13.1; 16.2 on cells of 25 m"
+  cost: "4 to 5 s a box, and the store as large as on smoothed ground: 2.0 MB at 50 m, 5.6 at 25. PASSES"
+why the area is lost: "the ground is not lower or higher: what is lost stands at 1.8 m in both maps. The path rule gives a pixel the flood of the first stream its water meets, and on lidar that is oftener a small ditch or drain, with a small flood. The rule by level has 91 % on lidar and 86 on smoothed ground, and hardly turns on the pixel"
+why the heights miss:
+  thought first, and wrong: "that they are counted from ditches: the streams are as large on both maps, 0.14 m3/s in the middle"
+  found: "the level of large rivers is right on lidar, at its own lowest ground within 50 m. But the test measures to the nearest large river, and most of these cells drain to a drain beside it. Both cuts name one stream for 22 % of floodplain cells on the Humber and 47 in Breckland"
+  over the stream each cell names: "out in the middle by 0.21 m on lidar and 0.39 on smoothed ground on the Humber, 0.33 and 0.43 in Breckland. Told after the marks, and lidar is its own judge here, so nothing is adopted by it"
+  so: "the figures of fine_cuts.yaml for the Humber, 1.92 m by lidar, are over the large river and not over the stream a cell drains to"
+so: "off, by name. Lidar mends the crags, and shows the ground as it is today, drained and banked. That is not the ground before the drains, so on fens and warped plains it is the worse map of the past"
+what might do: "heights from lidar with ways from the smoothed map, or lidar with its ditches filled; and floodplain by level on flat ground. Parked"
