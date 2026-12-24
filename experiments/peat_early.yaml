@@ -228,3 +228,13 @@ why slopes over 5 degrees are too bare:
 each fifth of a square tight or loose by its own slope, written before it is run:
   how: "the same flows and formula, with the slope of the fifth in place of the square's; the way to a river stays the square's"
   expected: "bog on 17 % of all the ground (15.4, mapped 17.6), over 5 degrees 26.5 (23.6, mapped 30.2), flat 11 (10.4, mapped 9.8), till 18.5 (17.5, mapped 15.8); right 53, the rainiest 50; dated peats in time by the old mark 76 % (70), a fail still"
+the six runs to be scored by the librarian's mark, named before it is known:  # out/peat-early; each file as it stands when the mark comes, none scored on dated peat in between
+  now: "dates-now.npz, today's default"
+  clog: "dates-clog-6.npz, soils that clog to 6 m a day"
+  pair: "pair-dates.npz, with the nearest hollow besides"
+  parts: "parts-dates.npz, on fifths of a square"
+  ground: "ground-dates.npz, with drift and rock both counted"
+  fifths: "fifths-dates.npz, each fifth tight or loose by its own slope; its forecast for the old mark stands, and is scored with the rest"
+litter by plant, for the warmth of its rot:
+  source: "Frolking 2010, table 1, from the librarian's reading: moss 55 % of growth with a first rot of 0.09 a year, sedge, shrub and herbs 45 % with 0.37; at each plant's best depth of water, not the shares of a true bog. For 10 degrees moss takes 1.25, the rest 1.84 to 2.35 (Mao 2018)"
+  wanted still: "the warmth the rates were measured at"
