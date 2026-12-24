@@ -1,0 +1,72 @@
+"""A copy of this repository whose history can be shown: data only as it is today, no home folder, no address but the one given. Changes nothing here and sends nothing.
+
+uv run python scripts/clean_history.py NEW_DIR "Name <address>"     ten seconds; git-filter-repo is fetched by uvx.
+Commits get new marks, and the old ones named in the logs and in the names of stores stay as written: NEW_DIR/.git/filter-repo/commit-map says which is which."""
+
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+DATA = ("checks/data/", "experiments/data/")  # of these only today's versions stay: older ones hold soil profiles under CC BY-NC and the values of sealed rows
+KINDS = (".csv", ".npz")
+HOME = r"/Users/[A-Za-z][\w.-]*|/home/[a-z][\w.-]*"
+
+
+def git(at: Path, *how: str, said: bytes | None = None) -> str:
+    return subprocess.run(["git", "-C", str(at), *how], input=said, capture_output=True, check=True).stdout.decode(errors="replace")
+
+
+def blobs(at: Path, *of: str) -> dict[str, str]:
+    """Every file ever held, by its mark: one of its paths."""
+    rows = (line.split(" ", 1) for line in git(at, "rev-list", "--objects", *of).splitlines() if " " in line)
+    return dict(rows)
+
+
+def is_data(path: str) -> bool:
+    return path.startswith(DATA) or path.endswith(KINDS) and not path.startswith("paper/")
+
+
+def old_data(at: Path) -> dict[str, str]:
+    today = {line.split()[2] for line in git(at, "ls-tree", "-r", "HEAD").splitlines()}
+    kind = dict(line.split()[:2] for line in git(at, "cat-file", "--batch-check=%(objectname) %(objecttype)", said="\n".join(blobs(at, "HEAD")).encode()).splitlines())
+    return {k: v for k, v in blobs(at, "HEAD").items() if kind[k] == "blob" and is_data(v) and k not in today}
+
+
+def faults(at: Path, address: str, gone: set[str]) -> list[str]:
+    """What must not be in the history of `at`, if any is."""
+    held, out = blobs(at, "--all"), []
+    out += [f"data of an older day: {held[k]}" for k in sorted(gone & set(held))]
+    out += [f"by {who}" for who in sorted(set(git(at, "log", "--all", "--format=%ae%n%ce").split())) if who != address]
+    out += ["home folder or address in a commit's words"] * bool(re.search(HOME + r"|fergus@", git(at, "log", "--all", "--format=%B")))
+    text = [p for p in sorted(set(held.values())) if p.endswith((".py", ".yaml", ".yml", ".md", ".toml", ".json", ".jsonl", ".txt", ".sh", ".lock"))]
+    found = subprocess.run(["git", "-C", str(at), "log", "--all", "--format=", "--name-only", "-G", r"~|fergus@", "--", *text], capture_output=True, text=True, check=True).stdout.split()
+    return out + [f"home folder or address in {p}" for p in sorted(set(found))]
+
+
+def main(new: str, who: str) -> None:
+    here, new = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip()), Path(new)
+    name, address = re.fullmatch(r"(.+) <(\S+@\S+)>", who).groups()
+    if new.exists():
+        sys.exit(f"{new} is there already; give a new name")
+    old = old_data(here)
+    people = sorted(set(git(here, "log", "--format=%an <%ae>%n%cn <%ce>").splitlines()))
+    subprocess.run(["git", "clone", "-q", "--no-local", "--single-branch", "--no-tags", str(here), str(new)], check=True)
+    git(new, "remote", "remove", "origin")
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        (t / "blobs").write_text("\n".join(old) + "\n")
+        (t / "people").write_text("".join(f"{name} <{address}> {p}\n" for p in people))
+        (t / "words").write_text("regex:~\\w*==>~\n" + "".join(f"literal:{p[p.index('<') + 1 : -1]}==>{address}\n" for p in people))
+        subprocess.run(["uvx", "git-filter-repo", "--force", "--quiet", "--preserve-commit-hashes", "--strip-blobs-with-ids", t / "blobs", "--mailmap", t / "people", "--replace-text", t / "words", "--replace-message", t / "words"], cwd=new, check=True)
+    n = [int(git(r, "rev-list", "--count", "HEAD")) for r in (here, new)]
+    moved = [a.split("\t")[1] for a, b in zip(git(here, "ls-tree", "-r", "HEAD").splitlines(), git(new, "ls-tree", "-r", "HEAD").splitlines(), strict=True) if a != b]
+    print(f"{len(old)} older versions of data left out; commits {n[0]} before, {n[1]} after; of today's files {len(moved)} changed: {', '.join(moved)}")
+    bad = faults(new, address, set(old))
+    print("\n".join(bad) if bad else "nothing found that must not be shown")
+    sys.exit(bool(bad))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
