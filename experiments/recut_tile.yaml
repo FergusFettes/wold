@@ -1,0 +1,7 @@
+# One tile before the nation: 100 km of Yorkshire and Derbyshire, 400000 400000, cut by basin with today's settings, HadUK climate alone
+cost: "46 s and 3.2 GB with units and parts, 40 s and 3.2 GB without; store 4.1 MB against 3.6"
+with the new fields against without: "every old field the same to the bit; rock_unit, drift_unit, part_to_hollow, part_drain and part_slope are new"
+code of 01851de, which cut the national store, against today's: "same tile, every field the same to the bit"
+tile against the national store: "static fields the same; class fields differ in 12 to 30 % of squares, as rivers and hill lift are worked out on 100 km and not on Britain. By the line above that is the box's doing"
+parts: "4 % of squares hold sea or no free ground, or lie under water, and are nan. Middle way by fifth 445, 388, 320, 234, 115 m"
+so: "a national cut with units and parts should give gb-01851de again, and five fields more"
