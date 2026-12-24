@@ -14,6 +14,7 @@ from wold.engine.flood import flood_months
 from wold.engine.stream import lag, under_plain
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
 from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
+from wold.rivernet import Net, lots
 
 PLACES = Places(
     ["dry", "wet", "fen"], ["water", "riverbank", "mid_slope", "steep"],
@@ -709,3 +710,27 @@ def test_a_fine_cell_takes_its_floodplains_width_from_the_square_it_lies_in():
     same, wide = (Engine(q, ["simple"], ["limited"], ["off"]) for q in (p, replace(p, plain_m=np.array([500.0]))))
     np.testing.assert_allclose(Engine(replace(p, plain_m=np.array([250.0])), ["simple"], ["limited"], ["off"])._seep, same._seep)
     np.testing.assert_allclose(wide._seep[0, 0], 4 * same._seep[0, 0])
+
+
+def test_a_river_carries_down_what_the_hills_do_not_use_and_no_more():
+    down = np.array([2, 2, 3, -1])
+    order, ends = lots(down)
+    assert ends.tolist() == [2, 3, 4] and order[2:].tolist() == [2, 3]
+    one, land = np.ones((4, 2)), np.array([1.0, 0.5, 1.0, 0.8])
+    p = Places([*"abcd"], ["lower_slope", "floodplain"], one * [0.5, 0.5], one, one * [0.5, 0.1], 0 * one, np.full((4, 2), "loam"))
+    year = {"tas": np.full((1, 4, 12), 14.0), "pr": np.tile([300.0, 90, 10, 0], (12, 1)).T[None], "pet": np.full((1, 4, 12), 90.0)}
+    e = Engine(p, ["simple"], ["limited"], ["off"], net=Net(down, order, ends, np.zeros((4, 12))), net_land=land)
+    lone, free = (Engine(p, ["simple"], [t], ["off"]) for t in ("limited", "simple"))
+    for _ in range(30):
+        a, b, c = e.year(year), lone.year(year | {"flow": np.zeros((1, 4, 12))}), free.year(year)
+    dry = [x["index"][0, 3, 1] for x in (b, a, c)]
+    open_ = Engine(p, ["simple"], ["lent"], ["off"], net=Net(down, order, ends, np.zeros((4, 12))), net_land=land)
+    open_.free[:] = True
+    one_year = Engine(p, ["simple"], ["simple"], ["off"]).year(year)
+    assert all(np.array_equal(v, one_year[k]) for k, v in open_.year(year).items())
+    assert dry[0] < dry[1] <= dry[2] + 1e-9
+    assert np.allclose(a["index"][0, :2], b["index"][0, :2])
+    got = e.books[0]
+    sent = (got[:, 3] * land).sum()
+    kept = ((e.stored() - e.start)[0] * land).sum()
+    assert sent > 0 and np.isclose(((got[:, 0] - got[:, 1] - got[:, 2]) * land).sum(), sent + kept)

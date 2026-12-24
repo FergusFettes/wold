@@ -35,6 +35,7 @@
 | exchange.LEVEL_YEARS | years over which trees meet the mean water level | prior | own | 10 |
 | exchange.RECORD | first and last recorded year dealt from | prior | Met Office HadUK-Grid | in the code |
 | exchange.OUTLIER_M | m, how far the outermost islands may take their good and bad years from | prior | own | 150000.0 |
+| rivernet.PASSES | a square whose largest stream drains so many times the land the net gives it is one the net misses | prior | own | 2.0 |
 | exchange.ROOTED_M | m of soil that holds water for trees | prior | weald | 1.5 |
 | history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | in the code |
 | history.sea.SPRING | half a spring tide over the height of the moon's tide | adapted | landsim, from the NOC tide atlas between Humber and Norfolk | 1.34 |

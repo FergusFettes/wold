@@ -20,6 +20,7 @@ from .history.climate import box
 from .history.grown import CENTURY, Grown, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
+from .rivernet import net
 from .sources import Raw
 from .sources.records import haduk_years
 from .store import fetch, load_manifest
@@ -76,10 +77,11 @@ class Kind:
 class MapGround:
     """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
-    asked for at once. `grown`: peat and sea that change each century, in place of today's peat. A bog covers its square but for the bank and the floodplain and keeps the
+    asked for at once. `grown`: peat and sea that change each century, in place of today's peat. `rivers`: the national river lines (`wold rivers`); with them low ground
+    takes from its stream no more than comes down it, without them as much as it wants. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, **engine):
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -103,7 +105,16 @@ class MapGround:
             self.bogs = np.flatnonzero((grown.bog >= BOG_M).any(0))
             self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
-        self.engine = Engine(p, ["simple"], ["simple"], ["on"], **how, **engine)
+        self.passes, table = None, "simple"
+        if rivers is not None:
+            with np.load(rivers) as z:
+                n = net({k: z[k] for k in ("cell", "down", "area_km2", "flow")}, self.at[0] + y0, self.at[1] + x0, np.nan_to_num(f["elevation"])[self.at])
+            dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
+            self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
+            how |= {"net": n, "net_land": dry_land}
+        self.engine = Engine(p, ["simple"], [table], ["on"], **how, **engine)
+        if rivers is not None:
+            self.engine.free = self.passes.copy()
         water = np.zeros((*land.shape, len(self.classes)))  # open sea and squares without data are water
         water[..., dry.index(False)] = 1
         self.share = np.where(land[..., None], share / np.maximum(share.sum(-1, keepdims=True), 1e-9), water).astype("f4")
@@ -143,6 +154,8 @@ class MapGround:
             self.drowned = over < 0
             self.head = np.repeat(np.maximum(over, 0)[None, :, None], 12, 2)
             self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over))
+            if self.passes is not None:
+                self.engine.free = self.passes | np.isfinite(over)
         self.engine.reshape(soil_depth=depth, texture=texture)
         peat = bog[self.bogs]
         self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
@@ -167,7 +180,8 @@ class MapGround:
         if self.grown is not None:
             self._turn(year)
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, self.at[0] + self.grid.y0, self.at[1] + self.grid.x0)
-        out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})).items()}
+        out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
+                                                  | ({} if self.passes is None else {"flow": self.comes[None]})).items()}
         if self.grown is not None:
             out = self._with_peat(out, w)
         t, area = w["tas"], self.engine.places.area

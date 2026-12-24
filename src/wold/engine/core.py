@@ -7,7 +7,8 @@ Levels of each process, `off` being a stated stand-in:
           same, but water under the riverbank stands at the river's level (`stage`, 0 if not given), drawn from and
           drained to the river;
           limited: as river, but the stream lends at most what it carries that month (`flow`), and only the share of
-          the place `near` it is fed
+          the place `near` it is fed;
+          lent: as simple, but the stream lends at most what it carries
   canopy  off: the fixed canopy named by `cover`; on: crown cover as last given to `accept`, with grass
           between crowns; grass: the same; bare: the same with bare ground between them, `on` before 2026-12-23
 Weather comes in from outside (`weather.py`).
@@ -26,11 +27,12 @@ from dataclasses import dataclass, field, fields, replace
 import numba as nb
 import numpy as np
 
+from ..rivernet import Net
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
 SOIL = ("off", "simple", "fine", "detailed")
-TABLE = ("off", "simple", "river", "limited")
+TABLE = ("off", "simple", "river", "limited", "lent")
 BANK = "riverbank"
 FLOODED = (BANK, "floodplain")  # ground a river in flood reaches
 FEN_GROUND = ("floodplain", "valley_floor")
@@ -165,12 +167,13 @@ def _shed(held, days, base, sy, loose, fall):
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
            steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head, mean,
-            grows, drawn, wanted, wetted, water):
+            grows, drawn, wanted, wetted, water, which, gave):
     """The months of `pr` one after the other, each place alone. What a month did is left in `wet` to `drawn_top`, as of the last; `drawn`, `wanted` and `wetted`
-    add up the months that `grows` marks, and `water` keeps the depth of each."""
+    add up the months that `grows` marks, and `water` keeps the depth of each. Only the places `which` are worked; `gave` is what each gave its stream less what
+    it took, mm a month."""
     R, L, H = soil.shape
-    for i in nb.prange(R * L):
-        r, j = i // L, i % L
+    for i in nb.prange(R * len(which)):
+        r, j = i // len(which), which[i % len(which)]
         n, how = steps[r, j], soil_level[r]
         g = np.int64(r) if area.shape[0] > 1 else 0  # one ground for all runs, or one each
         dt = 1.0 / n
@@ -181,7 +184,7 @@ def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, 
                 shut[h] = 1 - math.exp(-days * dt / seep[g, j, h])
                 enters[h] = 1 - math.exp(-through[g, j, h] * days * dt / fills[h]) if through[g, j, h] > 0 else 0.0
         for m in range(pr.shape[2]):
-            left, limited = purse[r, j, m], table_level[r] == 3
+            left, limited, sent = purse[r, j, m], table_level[r] >= 3, flux[r, j, 3]
             for h in range(H):
                 wet[r, j, h] = 0.0
                 deep[r, j, h] = 0.0 if table_level[r] > 0 and area[g, j, h] > 0 else np.nan
@@ -196,7 +199,7 @@ def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, 
                         continue
                     p, e0 = pr[r, j, m] * dt, pet[r, j, m] * dt
                     reach, below = 0.0, 0.0
-                    river = table_level[r] >= 2 and by_river[h]
+                    river = 2 <= table_level[r] <= 3 and by_river[h]
                     if table_level[r] > 0:
                         level = stage[r, j, m] if river else table[r, j] / (1000 * sy[g, j])
                         below = max(height[g, j, h] - level, 0.0)
@@ -313,12 +316,13 @@ def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, 
                     if limited and out < 0:
                         out = max(near[r, j] * out, -max(left, 0.0))
                         table[r, j], left = was - out, left + out
-                    if table_level[r] >= 2 and table[r, j] < sea[g, j]:
+                    if 2 <= table_level[r] <= 3 and table[r, j] < sea[g, j]:
                         out -= sea[g, j] - table[r, j]
                         table[r, j] = sea[g, j]
                 else:
                     out = gain
                 flux[r, j, 3] += out + straight
+            gave[r, j, m] = flux[r, j, 3] - sent
             for h in range(H):
                 water[r, j, h, m] = deep[r, j, h]
                 if grows[r, j, m]:
@@ -346,6 +350,8 @@ class Engine:
     level: str = "start"  # the water level over a floor that a month's roots meet: as the month begins, or "mean", the month's mean
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
+    net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told
+    net_land: np.ndarray | None = None  # (places,), how much land each has, in any unit; None for all alike
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
@@ -371,6 +377,9 @@ class Engine:
         self.books = np.zeros((*shape[:2], len(FLUXES)))
         self.start = self.stored()
         self.last = {}
+        self.free = np.zeros(shape[1], bool)  # places whose stream has no limit, for the sea or a greater river stands in it
+        if self.net_land is None:
+            self.net_land = np.ones(shape[1])
 
     def _derive(self) -> None:
         """What follows from the ground: what the soil holds, how water moves in it, and the floors under bog, fen and floodplain."""
@@ -616,15 +625,35 @@ class Engine:
         thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[:, :, None], trees[..., None], self.melt), water.shape))
         index = self._in("index", np.broadcast_to(_fixed(p.habitats), shape))
         grows = tas >= VALUE["grow_t"]
-        _months(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
-                *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
-                self._soil, self._table, np.ascontiguousarray(index), self._steps, monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, catch,
-                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
-                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), monthly(flow), monthly(stage),
-                *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
-                by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water)
+        def work(which, flow):
+            _months(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
+                    *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
+                    self._soil, self._table, np.ascontiguousarray(index), self._steps, monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, catch,
+                    demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
+                    np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), monthly(flow), monthly(stage),
+                    *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
+                    by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water, which, gave)
+
+        gave, flow = np.empty(tas.shape), np.array(np.broadcast_to(0.0 if self.net is not None and np.ndim(flow) == 0 and np.isinf(flow) else flow, tas.shape), float)
+        if self.net is None:
+            work(np.arange(shape[1]), flow)
+        else:
+            self._down(work, flow, gave)
         self.books[..., :4] += flux
         return f, sums, grows, water
+
+    def _down(self, work, flow, gave) -> None:
+        """The months of every place from the hills to the sea, each with the water that those above it have sent down its stream, beside the `flow` from elsewhere.
+        What a place does not take goes on. `free` places take what they want."""
+        n, land = self.net, self.net_land
+        for first, last in zip(np.r_[0, n.ends[:-1]], n.ends, strict=True):
+            here = n.order[first:last]
+            has = flow[:, here]
+            flow[:, here[self.free[here]]] = np.inf
+            work(here, flow)
+            on = n.down[here] >= 0
+            to = n.down[here[on]]
+            np.add.at(flow, (slice(None), to), np.maximum(has + gave[:, here], 0)[:, on] * (land[here[on]] / land[to])[None, :, None])
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
         """Twelve months from (runs, places, 12) climate, with `flow`, `stage`, `flooded` and `head` as `month` takes them. Returns, by habitat, `index` (water drawn over

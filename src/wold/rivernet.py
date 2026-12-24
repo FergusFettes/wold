@@ -1,0 +1,95 @@
+"""Which square of the national map each square's stream runs into, read off the river lines, and the order to work them in, hills first."""
+
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+from .grid import YEAR_S
+
+PASSES = 2.0  # prior: a square whose largest stream drains so many times the land the net gives it is one that the net misses
+PIXEL_M, ACROSS, NORTH = 50, 13_200, 1_230_000  # the lines' grid (rivers.BRITAIN)
+
+
+@dataclass
+class Net:
+    """`down`: the square each square's water goes to, -1 for the sea or off the map. `order` and `ends`: squares in lots, none in a lot fed by another of
+    it, a lot ending at each of `ends`. `enters`: water that comes by river from outside, mm a month over a square's km2 in the average year, (squares, 12). `passes`: squares that a river goes
+    through on a way the net does not show, which so get none of its water."""
+
+    down: np.ndarray
+    order: np.ndarray
+    ends: np.ndarray
+    enters: np.ndarray
+    passes: np.ndarray | None = None
+
+
+def lots(down) -> tuple[np.ndarray, np.ndarray]:
+    """Squares ordered so that all that feeds a square is in an earlier lot, and where the lots end."""
+    left = np.bincount(down[down >= 0], minlength=len(down))
+    now, order, ends = np.flatnonzero(left == 0), [], []
+    while len(now):
+        order.append(now)
+        ends.append(len(now))
+        to = down[now]
+        to, n = np.unique(to[to >= 0], return_counts=True)
+        left[to] -= n
+        now = to[left[to] == 0]
+    if sum(ends) != len(down):
+        raise ValueError(f"{len(down) - sum(ends)} squares drain in a ring")
+    return np.concatenate(order), np.cumsum(ends)
+
+
+def _beside(rows, columns, height, at, wide, to, dry) -> None:
+    """Send squares without a stream (`dry`) to the lowest square around them, or from a hollow to the nearest with a stream. By the sea they keep to themselves."""
+    n = len(rows)
+    around = np.stack([at[np.clip(rows + i, 0, len(at) // wide - 1) * wide + np.clip(columns + j, 0, wide - 1)] for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j], 1)
+    high = np.where(around >= 0, height[around], np.inf)
+    low = around[np.arange(n), high.argmin(1)]
+    falls = dry & (high.min(1) < height)
+    to[falls] = low[falls]
+    hollow = np.flatnonzero(dry & ~falls & (around >= 0).all(1))
+    if len(hollow) and (~dry).any():
+        wet = np.flatnonzero(~dry)
+        to[hollow] = wet[cKDTree(np.c_[rows, columns][wet]).query(np.c_[rows, columns][hollow])[1]]
+
+
+def net(lines, rows, columns, height) -> Net:
+    """The net of the squares at `rows` and `columns` of the national map, `height` m. A square drains by its largest stream, past squares that are not among these."""
+    cell, down, area = (lines[k] for k in ("cell", "down", "area_km2"))
+    rows, columns, per = np.asarray(rows), np.asarray(columns), 1000 // PIXEL_M
+    wide = ACROSS // per
+    square = (cell // ACROSS // per) * wide + cell % ACROSS // per
+    at = np.full(NORTH // 1000 * wide, -1)
+    at[rows * wide + columns] = np.arange(len(rows))
+    mine = at[square]
+    by = np.lexsort((area, mine))
+    mouth = by[np.flatnonzero(np.r_[np.diff(mine[by]) > 0, True])]
+    mouth = mouth[mine[mouth] >= 0]
+    to, here, step = np.full(len(rows), -1), mine[mouth], down[mouth]
+    comes = np.where((down >= 0) & (mine < 0) & (mine[down] >= 0), 1.0, 0.0)[:, None] * lines["flow"]  # what crosses into these squares
+    while (going := step >= 0).any():
+        there = going & (mine[step] >= 0) & (mine[step] != here)
+        to[here[there]] = mine[step[there]]
+        step = np.where(going & ~there, down[step], -1)
+    leaves = np.flatnonzero((down >= 0) & (mine >= 0) & (mine[down] < 0))
+    step = down[leaves]
+    while len(leaves):  # less what had left them higher up
+        back = (down[step] >= 0) & (mine[down[step]] >= 0)
+        np.subtract.at(comes, step[back], lines["flow"][leaves[back]])
+        on = ~back & (down[step] >= 0)
+        leaves, step = leaves[on], down[step[on]]
+    enters = np.zeros((len(rows), 12))
+    p = np.flatnonzero((comes > 0).any(1))
+    np.add.at(enters, mine[down[p]], np.maximum(comes[p], 0) * (YEAR_S / 12 / 1000))
+    dry = np.ones(len(rows), bool)
+    dry[here] = False
+    _beside(rows, columns, np.asarray(height, float), at, wide, to, dry)
+    order, ends = lots(to)
+    fed, most = np.ones(len(rows)), np.zeros(len(rows))
+    np.add.at(fed, mine[down[p]], np.maximum(comes[p], 0).mean(1) / np.maximum(lines["flow"][p].mean(1), 1e-9) * area[p])
+    for first, last in zip(np.r_[0, ends[:-1]], ends, strict=True):
+        s = order[first:last][to[order[first:last]] >= 0]
+        np.add.at(fed, to[s], fed[s])
+    np.maximum.at(most, mine[mine >= 0], area[mine >= 0])
+    return Net(to, order, ends, enters, most > PASSES * fed + 1)
