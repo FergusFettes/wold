@@ -10,3 +10,9 @@ expected:
   summer water: "0.02 to 0.04 m deeper on other floodplain, under 0.02 on fen, which has its own 10 mm a month"
   drought index: "0.005 lower in all years, 0.015 in the driest fifth"
   so: "no harm"
+result, whole basins:  # fens_networks.py
+  summer water and drought index: "the same to the last figure in the Fens and in Norfolk, within 0.0001 m by the Thames"
+  why: "NOT A TEST. The two files differ in their months of flow and in nothing else, and a joined run takes a stream from what its own squares give. It reads the file's flow only for rivers that come in over its edge, and this box holds its rivers whole"
+the case where it can matter, a box that cuts rivers:  # written before it ran; the same bar for harm
+  run: "the same years on the box of the Fens alone, 60 by 70 km, with the Ouse, Nene, Welland and Witham coming in from outside; 5 km of its rim not told"
+  expected: "taken from streams 15 % less; summer water 0.05 m deeper on other floodplain and nothing on fen; drought index 0.01 lower, 0.02 in the driest fifth. No harm"
