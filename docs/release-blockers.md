@@ -86,8 +86,8 @@ Does not stop a build.
 
 ## The repository's history, if the code is opened with the data
 
-- What was found: Old commits hold 98 soil profiles under CC BY-NC, home folders and a work address.
-- What would clear it: Ready, 24 December 2026: scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, the 98 profiles, the older values of sealed rows, the home folders and the address gone, by two checks. Today's files are the same but for the address in pyproject.toml. It changes nothing here and sends nothing. Left for Fergus: the name and address the commits should carry, the code licence, and whether to open it. The data can go without the code.
+- What was found: Old commits hold 98 soil profiles under CC BY-NC, home folders, a work address, and figures made with two climates that state no licence.
+- What would clear it: Not ready. scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, without the 98 profiles, the older values of sealed rows, the private pages, the home folders and the address. But figures from runs with trace_ii and bridge_hadcm3, whose makers state no licence, stand among open results in some sixteen files and eighteen commit messages. The script does not take them out: it lists them and ends with an error. For Fergus, one of: wait for the makers' answers; open the code as one new commit, with those files cut by hand; or judge that such figures may be told. Left besides: the name and address the commits should carry, the code licence, and whether to open it. The data can go without the code.
 
 ## Clear
 

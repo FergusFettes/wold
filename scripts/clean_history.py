@@ -13,7 +13,8 @@ DATA = ("checks/data/", "experiments/data/")  # of these only today's versions s
 KINDS = (".csv", ".npz")
 PRIVATE = "paper/private/"  # left out whole, today's too
 # Climates whose makers state no licence (sources/release.yaml): what was made with them may not be shown, and stands among open results
-HELD = r"trace.?ii\b|trace-21k-ii|trace-second-run|peat-second-climate|trace'?s second run|hadcm3.raw|hadcm3's own|own months|raw.months|raw.air\b|raw model"
+HELD = r"trace.?ii\b|trace-21k-ii|trace-second-run|peat-second-climate|trace'?s second run|hadcm3.raw|hadcm3's own|model's own (three |months)|raw.months|raw.air\b|raw model"
+TEXT = (".py", ".yaml", ".yml", ".md", ".toml", ".json", ".jsonl", ".txt", ".sh", ".lock", ".csv")
 SPEAKS = ("experiments", "paper", "checks", "drafts")  # code, registry and release list name them without a figure
 HOME = r"/Users/[A-Za-z][\w.-]*|/home/[a-z][\w.-]*"
 
@@ -26,6 +27,17 @@ def blobs(at: Path, *of: str) -> dict[str, str]:
     """Every file ever held, by its mark: one of its paths."""
     rows = (line.split(" ", 1) for line in git(at, "rev-list", "--objects", *of).splitlines() if " " in line)
     return dict(rows)
+
+
+def contents(at: Path, marks: list[str]) -> list[str]:
+    raw = subprocess.run(["git", "-C", str(at), "cat-file", "--batch"], input="\n".join(marks).encode(), capture_output=True, check=True).stdout
+    out, i = [], 0
+    for _ in marks:
+        end = raw.index(b"\n", i)
+        size = int(raw[i:end].split()[2])
+        out.append(raw[end + 1 : end + 1 + size].decode(errors="replace"))
+        i = end + size + 2
+    return out
 
 
 def is_data(path: str) -> bool:
@@ -44,15 +56,14 @@ def faults(at: Path, address: str, gone: set[str]) -> list[str]:
     out += [f"data of an older day: {held[k]}" for k in sorted(gone & set(held))]
     out += [f"by {who}" for who in sorted(set(git(at, "log", "--all", "--format=%ae%n%ce").split())) if who != address]
     out += ["home folder or address in a commit's words"] * bool(re.search(HOME + r"|fergus@", git(at, "log", "--all", "--format=%B")))
-    text = [p for p in sorted(set(held.values())) if p.endswith((".py", ".yaml", ".yml", ".md", ".toml", ".json", ".jsonl", ".txt", ".sh", ".lock"))]
-    found = subprocess.run(["git", "-C", str(at), "log", "--all", "--format=", "--name-only", "-G", r"~|fergus@", "--", *text], capture_output=True, text=True, check=True).stdout.split()
-    out += [f"home folder or address in {p}" for p in sorted(set(found))]
+    home, climate, mine = re.compile(r"~|fergus@"), re.compile(HELD, re.I), Path(__file__).name
+    text = {k: p for k, p in held.items() if p.endswith(TEXT) and not p.endswith(mine)}
+    seen = dict(zip(text, contents(at, list(text)), strict=True))
+    out += [f"home folder or address in {p}" for p in sorted({text[k] for k, v in seen.items() if home.search(v)})]
     out += [f"private: {p}" for p in sorted({p for p in held.values() if p.startswith(PRIVATE)})]
-    prose = [p for p in text if p.startswith(SPEAKS) and not p.endswith(".py")]
-    found = subprocess.run(["git", "-C", str(at), "log", "--all", "--format=", "--name-only", "-i", "-G", HELD, "--", *prose], capture_output=True, text=True, check=True).stdout.split()
-    out += [f"may hold figures from a climate with no licence: {p}" for p in sorted(set(found))]
-    said = git(at, "log", "--all", "-i", "-E", f"--grep={HELD}", "--format=%h %s").splitlines()
-    return out + [f"may tell figures from a climate with no licence, a commit's words: {s}" for s in said]
+    out += [f"may hold figures from a climate with no licence: {p}" for p in sorted({p for k, p in text.items() if p.startswith(SPEAKS) and not p.endswith(".py") and climate.search(seen[k])})]
+    said = [m.strip() for m in git(at, "log", "--all", "--format=%h %s%n%b%x00").split("\0")]
+    return out + [f"may tell figures from a climate with no licence, a commit's words: {m.splitlines()[0]}" for m in said if climate.search(m)]
 
 
 def main(new: str, who: str) -> None:
