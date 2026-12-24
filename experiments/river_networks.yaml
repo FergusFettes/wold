@@ -1,0 +1,10 @@
+# The two national river networks as they lie on disk, side by side on the 195 build gauges. Which should be the usual one is orch's to say
+networks: "in use, britain-280331b6; recorded, britain-recorded-3f8ee24f: the same rivers, its months from the thirty recorded years (river_recorded.yaml)"
+not blind: "the waits of the recorded one were fitted on these gauges. With each basin left out the marks were the same to the second figure, and the frozen rule then held every bar on the 198 test gauges"
+result:  # river_networks.py, no test gauge read; middle miss, in use to recorded; ranges from drawing whole river basins again, 5 to 95 %
+  each month, share of the mean flow: "0.223 to 0.119, nearer at 88 % of rivers; every band of rain better"
+  winter over summer: "1.265 to 1.214 out, no clear change"
+  year: "1.127 to 1.095 out, nearer at 69 %"
+  June to September flow: "1.267 to 1.194 out, nearer at 63 %; its lean 0.83 to 0.91 of the gauge"
+  under 800 mm of rain, 30 rivers, June to September: "1.67 to 2.07 out, WORSE beyond its range (+0.05 to +0.31 in the log); it gives 0.60 of the gauge's flow, 0.82 now. Towns' waste water swells some of these gauges"
+why the last matters: "a stream lends dry ground no more than it carries, and the Fens lie in that band: a quarter less summer water there"
