@@ -22,3 +22,11 @@ expected:
   - "Thames and Rhine join and pass Dover, but where they meet is loose by 20 km or more"
   - "the Humber's and the Wash's are loose: mud and banks have the last word there"
   - "the mark passes on the Channel and fails on the southern North Sea"
+result, before any mapped channel is seen:  # drowned_rivers.py, the drawing and 23 others
+  great rivers: "Thames, Rhine and Meuse join and pass Dover in all 23 other draws. PASSES as a check of the drawing. Their mouth is 12 km off in the middle draw, 45 at most"
+  steady: "of river of 1,000 km2 or more, 60 % of the 1,633 km in wold's store and 40 % of the 6,514 on the whole map; of 10,000 km2 or more, 74 % and 51 %"
+  against what was expected: "the Humber and the Wash came out steady, their mouths 5 and 13 km off in the middle draw, and the Solent's loose. Both the other way round"
+  steady is not true: "the draws shake the heights by 3 m. They do not take away mud laid since, so a valley that is full of it is steadily wrong"
+  faults seen: "straight lines over filled hollows, where the way is not known; the Fens and the Dutch polders lie under the sea's level and count as drowned on the whole map; the map's east edge cuts the German rivers"
+  frozen: "out/drowned-rivers/rivers-b4078664.npz is the drawing to be scored"
+  next: "the test half of the mapped channels, once, by drowned_rivers_score.py, written before any was seen. No river goes into a store before that"
