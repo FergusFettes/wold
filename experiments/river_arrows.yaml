@@ -32,7 +32,7 @@ what the third cut got wrong:
   - to leave out canals that carry no river gained nothing, and is dropped
 test boxes: "river over 10 km2 off the map, before, and now: Midlands 0.65 and 0.69 %; Fens and the Wash 7.6 and 8.6"
 fourth cut, expected: 3.13 at 0.955 or more; against the arrow under 0.4 %, as wrong arrows now count against it; the rest as in the third
-fourth cut, result: >  # the default from 23 December 2026. The old network is out/rivers/britain-terrain.npz
+fourth cut, result: >  # the default from 23 December 2026. The old network, britain-terrain.npz, is gone; wold.rivers.cut(raw, follow="terrain") makes its like
   Against the arrow 0.34 % of all and 0.08 % over 10 m3/s. Trent at Keadby 90.5 m3/s. 3.13 0.958, and 0.967 join the right next river, from 0.943.
   3.1 build 0.949 and test 0.965, 3.2 1.26 and 1.22, 3.3 0.656 and 0.621, 3.4 0.423 and 0.451. The forecast holds
   Worse - 1.6 on test, 0.813 m from 0.733, though better on build, 0.723 from 0.758. One gauge on the build half, 47015, now drains 0.90 of its area, from 1.01
