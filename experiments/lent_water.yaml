@@ -1,0 +1,6 @@
+# Water a square takes from its stream is not missed downstream. How much is it at 1 km? lent_water.py, five boxes of 50 km, today's climate, forest, four steps a month
+measure: "what all squares of a box take from streams, over the runoff the same squares give, by year, by month, and in the driest fifth of years. Rivers that enter from outside a box carry more, so for the Fens this is the high side"
+expected:  # written before it ran
+  year: "under 1 % of runoff in Wales and the Highlands, 1 to 3 on the Thames clays and in Norfolk, 3 to 8 in the Fens"
+  June to September: "under 3 % in the wet west, 10 to 30 in the dry east; in the driest fifth of summers over half in the Fens"
+  so: "small for the year and for floods; not small for low flows in the dry east, where every river gauge read in summer would show it"

@@ -1,0 +1,64 @@
+"""How much water squares take from streams that the river below never misses (lent_water.yaml).
+
+uv run python experiments/lent_water.py STORE NATION LINES     WOLD_RAW_PATH set"""
+
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+from pyproj import Transformer
+
+from wold.engine import Engine, Record, Weather
+from wold.engine.core import FLUXES, STEPS
+from wold.engine.site import read_cells
+from wold.engine.stream import limits
+from wold.sources import Raw
+from wold.sources.records import haduk_rain, terraclimate
+
+BOXES = {"Fens": (520000, 270000), "Norfolk": (590000, 300000), "Thames clays": (440000, 190000), "mid Wales": (270000, 250000), "Highlands": (220000, 780000)}
+SPAN, SETTLE, SUMMER = 50_000, 5, slice(5, 9)
+
+
+def box(job):
+    name, (x, y), store, nation, lines = job
+    raw, bounds = Raw.default(download=False), (x, y, x + SPAN, y + SPAN)
+    at = x + SPAN / 2 + 500, y + SPAN / 2 + 500
+    s, rain = terraclimate(raw, *Transformer.from_crs(27700, 4326, always_xy=True).transform(*at)), haduk_rain(raw, *at)
+    both = np.intersect1d(np.arange(1981, 2026), np.intersect1d(s["years"], rain["years"]))
+    rec = Record.of([{k: v[np.isin(s["years"], both)] for k, v in s.items()} | {"pr": rain["pr"][np.isin(rain["years"], both)]}])
+    rows, columns = (v.ravel() for v in np.indices((SPAN // 1000, SPAN // 1000)))
+    p, g = read_cells(store, bounds, rows, columns)
+    ok = np.isfinite(g["pr"]).all(-1) & np.isfinite(g["pet"]).all(-1) & np.isfinite(p.area).all(-1) & (p.area.sum(-1) > 0)
+    k = np.flatnonzero(ok)
+    p, g = read_cells(store, bounds, rows[k], columns[k])
+    t = limits(p, bounds, 1000, rows[k], columns[k], rec, Path(lines), Path(nation), raw)
+    e = Engine(replace(p, near=t.near), ["simple"], ["limited"], ["off"], steps=STEPS | {"simple": 4}, level="mean")
+    n = len(both)
+    w = Weather(g["tas"], g["pr"], g["pet"], rec, np.arange(n)[None], np.zeros(len(k), int), ["simple"])
+    took, gave, at = np.zeros((n, 12)), np.zeros((n, 12)), FLUXES.index("stream")
+    for i in range(-SETTLE, n):
+        j, c = max(i, 0), w.year(max(i, 0))
+        for m in range(12):
+            was = e.books[0, :, at].copy()
+            e.month(c["tas"][..., m], c["pr"][..., m], c["pet"][..., m], flow=t.flow[j][t.index][None, :, m])
+            net = e.books[0, :, at] - was
+            if i >= 0:
+                took[i, m], gave[i, m] = -net[net < 0].sum() / len(k), net[net > 0].sum() / len(k)
+    assert np.abs(e.residual()).max() < 1e-6
+    dry = np.argsort(gave[:, SUMMER].sum(1) - took[:, SUMMER].sum(1))[: n // 5]
+    share = lambda a, b: a.sum() / b.sum()  # noqa: E731
+    return (f"{name:13s} {len(k):5d} squares, {n} years: runoff {gave.sum(1).mean():5.0f} mm, taken {took.sum(1).mean():5.1f} mm, {share(took, gave):5.1%} of it; June to September "
+            f"{gave[:, SUMMER].sum(1).mean():5.1f} and {took[:, SUMMER].sum(1).mean():5.1f} mm, {share(took[:, SUMMER], gave[:, SUMMER]):5.0%}; driest fifth of summers {share(took[dry][:, SUMMER], gave[dry][:, SUMMER]):5.0%}; "
+            f"squares that take in summer {np.mean(t.near > 0):.0%} near a stream")
+
+
+def main(*where: str) -> None:
+    with ProcessPoolExecutor(2) as pool:
+        for line in pool.map(box, [(n, at, *where) for n, at in BOXES.items()]):
+            print(line, flush=True)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
