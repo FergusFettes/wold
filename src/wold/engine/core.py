@@ -45,7 +45,7 @@ FEEDBACK = {"off": None, "on": "grass", "grass": "grass", "bare": "bare"}  # wha
 SHED_MM = 5.0  # the longest single move of water out of loose peat; experiments/peat_speed.yaml
 _LOOSE_YIELD, _LOOSE_M, _LOOSE_FLOW, _LOOSE_FADE, _MOSS_DRY_M, _MOSS_DRY = (VALUE[k] for k in ("loose_yield", "loose_m", "loose_flow", "loose_fade", "moss_dry_m", "moss_dry"))
 DRY_GROUND = {"fen": False, "held_floodplain": False, "sea_floor": False}  # options of `Engine`: the default before 2026-12-23, to go with canopy `bare`
-STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
+STEPS = {"off": 1, "simple": 4, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
 PIECES, ALONE = 8, 64  # pieces of work a thread, so that none waits long for the last; places that one thread does as fast by itself
@@ -478,7 +478,7 @@ class Engine:
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     snow: str = "month_mean"  # or "drawn_days"
-    level: str = "start"  # the water level over a floor that a month's roots meet: as the month begins, or "mean", the month's mean
+    level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
     net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told

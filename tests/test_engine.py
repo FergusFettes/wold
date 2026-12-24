@@ -781,3 +781,15 @@ def test_a_river_cut_in_pieces_gives_the_same_water_on_any_number_of_threads(mon
         got.append((e.year(year), e.sent, e.books))
     a, b = got
     assert all(np.array_equal(a[0][k], b[0][k]) for k in a[0]) and np.array_equal(a[1], b[1]) and np.array_equal(a[2], b[2])
+
+
+def test_a_bare_engine_runs_the_adopted_water_under_trees():
+    """Others build `Engine` themselves: what they do not say must be what a joined run uses."""
+    from dataclasses import fields
+
+    from wold.engine.core import STEPS, Engine
+    from wold.settings import NAMED
+
+    standard = NAMED["standard"]
+    assert STEPS["simple"] == standard.water_steps
+    assert {f.name: f.default for f in fields(Engine)}["level"] == standard.water()["level"]
