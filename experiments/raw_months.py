@@ -11,8 +11,8 @@ from scipy.io import netcdf_file
 from wold.history.climate import KYR, _snapshots
 from wold.sources import Raw
 
-DATES = (0, 6, 7, 8, 9, 10, 11, 12)
-SETS = {"2010": [f"tcm{k}3" for k in ("fa", "ot", "os", "or", "oq", "op", "oo", "on")], "2017, plants fixed": [f"tdxo{k}" for k in "aghijklm"], "2017, plants change": [f"tdwz{k}" for k in "aghijklm"]}
+DATES = (0, 1, 2, 6, 7, 8, 9, 10, 11, 12)
+SETS = {"2010": [f"tcm{k}3" for k in ("fa", "oy", "ox", "ot", "os", "or", "oq", "op", "oo", "on")], "2017, plants fixed": [f"tdxo{k}" for k in "abcghijklm"], "2017, plants change": [f"tdwz{k}" for k in "abcghijklm"]}
 MONTHS = {"may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "jan": 1}
 CELLS = {"east England": (52.5, 0.0), "Wales and west": (52.5, -3.75), "north England": (55.0, -3.75)}
 DAYS = 30  # of a month in this model
@@ -55,12 +55,13 @@ def main(folder: str) -> None:
         for n, (warm, rain, cold) in every.items():
             print(f"  {n:26s} July less today's {(warm[:, c] - warm[0, c]).round(1).tolist()}; May to Sept rain, % of today's {(100 * rain[:, c] / rain[0, c]).round().astype(int).tolist()}; January {(cold[:, c] - cold[0, c]).round(1).tolist()}")
     print("\noff the line between the neighbours, middle of the three cells and each: July C | May to September rain %, of today's | January C")
-    for d in (7, 9, 11):
-        k = DATES.index(d)
+    for d in (1, 7, 9, 11):
+        k, own = DATES.index(d), None
         for n, (warm, rain, cold) in every.items():
             off = lambda v, k=k: v[k] - (v[k - 1] + v[k + 1]) / 2  # noqa: E731
             t, p, j = off(warm), 100 * off(rain / rain[0]), off(cold)
-            print(f"  {d:2d} {n:26s} {np.median(t):+.1f} {t.round(1).tolist()} | {np.median(p):+.0f} {p.round().astype(int).tolist()} | {np.median(j):+.1f}")
+            own = own if n != "usual air" else (np.median(t), np.median(p))
+            print(f"  {d:2d} {n:26s} {np.median(t):+.1f} {t.round(1).tolist()} | {np.median(p):+.0f} {p.round().astype(int).tolist()} | {np.median(j):+.1f} | of the usual air's own swing: July {np.median(t) / own[0]:.2f}, rain {np.median(p) / own[1]:.2f}")
 
 
 if __name__ == "__main__":
