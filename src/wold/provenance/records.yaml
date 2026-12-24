@@ -695,7 +695,7 @@ rules:
     numbers: {1.0e-6: 'keeps a division from nought'}
     how: 'options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole'
   water for trees on a map:
-    code: [exchange.Window.global_cells, exchange.Window.cell_area, exchange.Window.shape, exchange.Window.land_mask, exchange.MapGround.__init__, exchange.MapGround.yearly, exchange.MapGround._lay, exchange.MapGround.static, exchange.MapGround._year, exchange.MapGround._turn, exchange.aged, exchange.MapGround._with_peat, history.grown.some, history.grown.Grown.read, history.grown.Grown.century, history.grown.Grown.at, exchange.MapGround.forcing, exchange.MapGround.accept, exchange.Dealt.__init__, exchange.Dealt.__call__, settings.Settings.water, settings.Settings.peat, settings.Settings.but]
+    code: [exchange.Window.global_cells, exchange.Window.cell_area, exchange.Window.shape, exchange.Window.land_mask, exchange.MapGround.__init__, exchange.MapGround.yearly, exchange.MapGround.ground, exchange.MapGround._lay, exchange.MapGround.static, exchange.MapGround._year, exchange.MapGround._turn, exchange.aged, exchange.MapGround._with_peat, history.grown.some, history.grown.Grown.read, history.grown.Grown.century, history.grown.Grown.at, exchange.MapGround.forcing, exchange.MapGround.accept, exchange.Dealt.__init__, exchange.Dealt.__call__, settings.Settings.water, settings.Settings.peat, settings.Settings.but]
     equation: 'years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC'
     status: adapted
     cite: "weald's ground contract"

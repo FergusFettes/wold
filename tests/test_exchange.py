@@ -58,6 +58,23 @@ def test_blocks_keep_every_years_weather_and_wait_only_for_crowns(ground):
     assert not np.allclose(a["water_depth"][11:15], b["water_depth"][11:15]) and np.allclose(a["water_depth"][-1], b["water_depth"][-1], atol=0.05)
 
 
+def test_a_country_may_be_worked_in_parts_a_year_at_a_time(ground):
+    whole, cut = ground(5), ground(5)
+    parts = [(slice(None), slice(0, 2)), (slice(None), slice(2, 3))]
+    cover = np.random.default_rng(1).random((2, 3, 3))
+    for block in range(3):
+        for y in range(5 * block, 5 * block + 5):
+            a = whole.forcing(range(y, y + 1))
+            b = [cut.forcing(range(y, y + 1), p, slow=False) | {k: v[None] for k, v in cut.ground(y, p).items()} for p in parts]
+            assert all(np.array_equal(v, np.concatenate([x[k] for x in b], 2)) for k, v in a.items()) and set(a) == set(b[0])
+        whole.accept(y, {"crown_cover": cover})
+        for p in parts:
+            cut.accept(y, {"crown_cover": cover[p]}, p)
+    cut.accept(15, {"crown_cover": cover[parts[1]]}, parts[1])
+    with pytest.raises(ValueError, match="of 5 land cells"):
+        cut.forcing(range(15, 16))
+
+
 def test_no_more_years_than_the_block_and_none_left_out(ground):
     g = ground(5)
     with pytest.raises(ValueError, match="meet every 5"):

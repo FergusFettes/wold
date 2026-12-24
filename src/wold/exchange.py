@@ -111,7 +111,7 @@ class MapGround:
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
-        self.done, self.last, self.crowns, self.levels = {}, None, [], deque(maxlen=LEVEL_YEARS)
+        self.done, self.last, self.crowns, self.levels = {}, None, {}, deque(maxlen=LEVEL_YEARS)
 
     @property
     def yearly(self) -> bool:
@@ -162,7 +162,7 @@ class MapGround:
             out["water_depth"][j, h], out["wetness"][j, h] = 0.0, 1.0
         return out
 
-    def _year(self, year: int) -> dict[str, np.ndarray]:
+    def _year(self, year: int) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
         f = self.fields
         if self.grown is not None:
             self._turn(year)
@@ -174,27 +174,37 @@ class MapGround:
         self.levels.append(np.nan_to_num(out["water_depth"], nan=ROOTED_M * 2).astype("f4"))
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,
                  "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": np.mean(self.levels, 0)}
-        return {k: self._lay(v) for k, v in cells.items()} | self.slow
+        return {k: self._lay(v) for k, v in cells.items()}, self.slow
 
-    def forcing(self, years: range) -> dict[str, np.ndarray]:
-        """Fields of each year, years first. Years are worked once, in order; a new block takes up the crowns handed back since the last."""
+    def forcing(self, years: range, part: tuple = (...,), slow: bool = True) -> dict[str, np.ndarray]:
+        """Fields of each year, years first. Years are worked once, in order; a new block takes up the crowns handed back since the last.
+        `part`: only these rows and columns of the window. Without `slow`, only what a year's weather changes; `ground` has the rest."""
         if len(years) > self.block:
             raise ValueError(f"asked for {len(years)} years at once; the trees and the water meet every {self.block}")
         if self.last is not None and years.start > self.last + 1 or years.start < min(self.done, default=years.start):
             raise ValueError(f"year {years.start} asked for after {self.last}: years must follow each other")
         self.done = {y: v for y, v in self.done.items() if y >= years.start}
         if self.crowns and not self.done:
-            seen = np.mean(self.crowns, 0)[self.at]
+            seen = np.mean(list(self.crowns.values()), 0)[self.at]
+            if np.isnan(seen).any():
+                raise ValueError(f"crowns were handed back for {np.isfinite(seen).all(-1).sum()} of {len(seen)} land cells")
             self.engine.accept(seen[None])
-            self.crowns = []
+            self.crowns = {}
         for y in years:
             if y not in self.done:
                 self.done[y], self.last = self._year(y), y
-        return {k: np.stack([self.done[y][k] for y in years]) for k in self.done[years.start]}
+        rows = [self.done[y][0] | (self.done[y][1] if slow else {}) for y in years]
+        return {k: np.stack([f[k][part] for f in rows]) for k in rows[0]}
 
-    def accept(self, year: int, fields: dict[str, np.ndarray]) -> None:
-        """What the trees hand back at the end of a year: crown cover, (rows, columns, classes)."""
-        self.crowns.append(np.asarray(fields["crown_cover"], "f4"))
+    def ground(self, year: int, part: tuple = (...,)) -> dict[str, np.ndarray]:
+        """The fields that hold for the whole century of `year`, one of the years at hand, without years."""
+        return {k: v[part] for k, v in self.done[year][1].items()}
+
+    def accept(self, year: int, fields: dict[str, np.ndarray], part: tuple = (...,)) -> None:
+        """What the trees hand back at the end of a year: crown cover, (rows, columns, classes), of the whole window or of a `part`; the parts must cover its land."""
+        if year not in self.crowns:
+            self.crowns[year] = np.full_like(self.share, np.nan)
+        self.crowns[year][part] = fields["crown_cover"]
 
 
 def aged(store, bounds, at, start: int, raw: Raw | None = None) -> Callable:
