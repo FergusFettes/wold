@@ -46,7 +46,7 @@ Stops any build that holds it.
 - What was found: "Unless indicated otherwise, data products created by EMODnet are owned by the EU and therefore licensed under" CC BY 4.0. "[C]onsult any use restrictions or licences of individual data originators, as noted in the metadata."
 - Where: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
 - What holds it: The drowned land of the national stores named "drowned", and all runs on it. Not today's land.
-- What would clear it: Reading the metadata of the products used and naming the providers in British waters. The Geology page itself states no licence.
+- What would clear it: The providers are read, 24 December 2026. Of the 64,880 drowned squares 52,077 lie on shapes of the Quaternary map given by the British Geological Survey, each marked "Reproduced with the permission of the British Geological Survey ©UKRI. All rights Reserved", and 23 on shapes of the French BRGM; the map's record leaves "all ownership rights of the original data" with them and names no licence. The seabed substrate map is CC BY 4.0 by its own record. So either a line from BGS that its shapes may go out under CC BY 4.0, or the drift taken from BGS's own Offshore Quaternary 250K, which its page gives under the Open Government Licence, and the drowned land made again.
 
 ## BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB (`bgs_sdtm`)
 

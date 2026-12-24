@@ -1422,10 +1422,10 @@ sources:
     version: read by web feature service, 2026-12
     licence:
       class: licensed-no-redistribution
-      name: CC BY 4.0 by default, its providers' own terms not yet read
+      name: CC BY 4.0 by default; the British shapes of its Quaternary map say all rights reserved
       url: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
       attribution: EMODnet Geology, owned by the EU and licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license
-      verified: '2026-12-24: the terms page. Closed here until the terms of the providers behind the British waters are read'
+      verified: '2026-12-24: the terms page, the records of the layers, and the provider and copyright named on each shape in British waters. Closed here: BGS gives nearly all of them and reserves its rights'
     notes: Drift of the drowned land, by way of landsim's store. Only stores made by history.drowned hold anything of it.
   gebco2024:
     title: GEBCO 2024 Grid, sea floor heights
