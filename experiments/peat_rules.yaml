@@ -75,3 +75,7 @@ peat that dries is lost:  # written before it is run
   expected, from bare soil: "31 % to 29 to 31; start no later than by a century or two, so the early starts stay"
   result: "FAILED. From a metre of peat 96 % of squares keep it, 70 to 85 foretold; where evaporation is over the rain 70 %, under 20 foretold. From bare soil 30 %, as foretold"
   why: "over a shut foot and under moss the water stays within 0.3 m of the top even where rain only equals evaporation, so there is no dry peat to lose. Raised bogs of the dry east do live so. What rids ground of peat is not its yearly water: fire, washing away on slopes, drains, and years of drought in a row, of which twenty sampled years a century know nothing. Off"
+ground water between drains, as landsim has it:  # mound.py, 4,000 squares with floodplain and under 800 mm of rain
+  asked: "landsim holds the water of flat ground up by R L2 / 2T. Would that keep wold's dry floodplains wet?"
+  found: "it is in wold already: floodplain soil lets its water go sideways as a slab between streams, in 27 years at the middle square and in under one at one in ten. Rain exceeds evaporation there by 8 mm a year at the middle and falls short of it on many"
+  so: "not built. What dry lowland fens lack is water from outside, by river or by sea, and not a slower way out"
