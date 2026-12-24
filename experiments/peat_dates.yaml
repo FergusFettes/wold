@@ -1,0 +1,12 @@
+# wold's peat against the oldest radiocarbon dates of British peats (Payne et al. 2016), build places only. Written before the table was opened
+the table: "data/raw/payne2016/build.csv, 215 records dealt by 10 km place; the 188 test and 36 sealed records are kept elsewhere and stay shut; 36 under 10 m of height are left out, for the sea-level rule. Local use only: no
+  licence is stated for it"
+what a date is: "peat lay there by then. Most are not from the base, so peat may have begun long before. A date is never a word on when a place had no peat"
+it can judge:
+  too late: "a model square that has no peat yet at the date of a peat in it is wrong, or the square is not the place: a 1 km square is not a core, and some places are estimated"
+  order between climates: "under which climate fewer dated peats come before the model's. Only in one direction: the climate that makes most peat earliest cannot lose"
+it cannot judge:
+  too early: "peat that wold has long before every date nearby may be right, as the bases were seldom dated. No score here may reward or punish it"
+  how much of the country was bog: "the cores were taken where peat is and where people went; they are no sample of the land"
+  which climate is true: "for the reason above. It can say that a climate is too late, never that another is right"
+  depth: "none is used"
