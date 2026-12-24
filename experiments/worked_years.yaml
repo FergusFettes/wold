@@ -1,0 +1,11 @@
+# Fewer worked years for the trees, on the 50 km Solway and Eden tile. Forecast before any run
+question: "a century's climate is one climate. May its first K years be worked, and then come round again in the same order, without the trees telling?"
+run: "experiments/worked_years.py: weald and wold joined, 1,000 years from 6,000 years ago, trees and water meeting every 10 years. All years worked, or 50, 20 and 10 a century; each with three deals of the recorded years"
+ruler: "all years under one deal against all years under another: what the luck of the weather alone does"
+forecast:
+  50: "no difference to be told from luck"
+  20: "basal area of the tile within 1 %, each tree's share of the crowns within 0.01 on the mean of the three deals; squares of 100 km2 no further off than luck puts them"
+  10: "fails: the worst drought of a century comes ten times or not at all, and squares of 100 km2 stray 1.5 times as far as luck puts them"
+  what it cannot show: "storms and fire, which are not in it"
+  cost: "water a fifth of what it was at 20 years; and 11 GB to hold 20 years of all Britain"
+mark: "the fewest years that keep basal area within 2 % and every share within 0.01 on the mean of the deals, with squares of 100 km2 straying no more than 1.2 times luck"
