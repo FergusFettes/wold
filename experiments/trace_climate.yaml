@@ -1,0 +1,30 @@
+# A second climate through time, TraCE by CHELSA, to stand beside HadCM3. Written before its centuries were looked at, but for July at three places (past_summers.yaml)
+why: "HadCM3's snapshots have a south-east at 7,000 BP that no record at hand confirms. A result that holds under two climates is safer than one that holds under one"
+stays: "HadCM3 (Beyer et al. 2020) is the default. TraCE is asked for by name"
+data: "CHELSA-TraCE21k 1.0, each century from 0 to 12,000 BP, least and most warmth and rain by month, every 24th pixel over Britain. File number 20 less the centuries before present. CC BY-SA 4.0: what is made from it stays in a folder of its own, with its credit and licence"  # trace_fetch.py
+how:
+  warmth: "the middle of least and most, less the same at 0 BP (1900 to 1990)"
+  rain: "over that of 0 BP"
+  to wold: "laid on wold's averages by way of 1901-1930, and smoothed over 60 km, as HadCM3 is. The century of 1900 to 1990 is nearer to 1901-1930 than to 1981-2010; the step between is the same for both climates"
+  evaporation: "TraCE by CHELSA gives no damp, cloud or wind. Those of HadCM3's year 0 are held and only the warmth moves. So the two differ in evaporation for that reason too"
+  between: "each century stands for itself, straight lines between"
+known faults:
+  HadCM3 set:
+    - "each date is thirty years of a run, a thousand years apart; straight lines between"
+    - "two models by turns: HadAM3H at 0, 3, 6, 8, 10 and 12 thousand years, HadCM3 with a borrowed correction between (Beyer et al. 2020, Methods)"
+    - "raw HadCM3 cells are 3.75 by 2.5 degrees: Britain is a handful"
+  TraCE:
+    - "one run of CCSM3, coarser still in the ground it stands on; its steps come from fresh water put in the sea by hand to match known events (Liu et al. 2009, abstract)"
+    - "warmth and rain have large biases, taken off by the difference from 1980 to 1990 and taken to have been the same ever since (Karger et al. 2023, 3.2.1 and 3.3.2)"
+    - "rain still has 'a considerable bias' after that, against gauges (4.1)"
+    - "tested in the past against Greenland's ice only, where it is too warm or too cold by turns; none of its tests is in Britain"
+    - "ice after ICE6G in the downscaling, but the run itself had older, later melting ice; ice near Britain before 10,000 BP may linger"
+  both: "neither is a record. Where they agree it may be the sun and the ice they share"
+expected:
+  July, south-east: "at most 1.5 C over 0 BP in any century, most between 6,000 and 3,000 BP; no century 1 C off the mean of those 500 years either side after 8,000 BP"
+  winter: "colder than HadCM3 before 9,000 BP, by 2 C or more in Scotland"
+  rain, year: "within 10 % of today's after 9,000 BP in every region; HadCM3 and TraCE within 10 % of each other but at 7,000 and 8,000 BP in the south-east, where HadCM3 is drier"
+  steps: "a jump of 2 C or more between neighbouring centuries at about 11,600 BP, and none after 10,000"
+  water taken over wanted, south-east: "0.75 to 0.90 throughout, against HadCM3's 0.67 at 7,000 BP"
+  peat: "forecast apart, when the climates have been set side by side"
+use: "nothing is chosen by which climate gives the better woods or peat"
