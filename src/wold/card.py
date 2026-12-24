@@ -57,8 +57,10 @@ def faults(m: dict) -> list[str]:
         out += [f"Terrain pixels are {hab['pixel_m']:.0f} m, so channels and strips are placed no better than that; their areas are exact.",
                 "The level of `wetness[class]` rests on assumed transmissivities. `wetness_rescaled[class]` keeps the pattern at the level of the class values, which are assumed too.",
                 "Wetness ignores drains."]
+        if m["res"] < 1000:
+            out.append("Water, and trees that live by it, are for cells of 1 km: in smaller ones a valley floor does not share the water table of its slopes, which are other cells, and stands too dry, on the Humber by 0.34 m at 100 m and 0.44 at 50.")
         if hab["terrain"] == "os_terrain50_smooth":
-            out.append("Heights are smoothed from a map with one every 50 m: a smaller cell shows no shape that map lacks. Cells under 100 m are for looking at: for water and trees use 100 m or more, until heights come from lidar. Steepness is measured over 50 m, so the steepest ground is missed: in a box of the Lakes lidar has 15.5 % over 30 degrees at 20 m and 13.0 at 50. Rock, drift, soil and climate are coarser still.")
+            out.append("Heights are smoothed from a map with one every 50 m: a smaller cell shows no shape that map lacks. Cells under 100 m are for looking at, until heights come from lidar. Steepness is measured over 50 m, so the steepest ground is missed: in a box of the Lakes lidar has 15.5 % over 30 degrees at 20 m and 13.0 at 50. Rock, drift, soil and climate are coarser still.")
         if hab["terrain"].startswith("os_terrain50"):
             out.append("Water drains across the sea where OS Terrain 50 has sea tiles, so drained areas offshore mean nothing.")
         if britain:

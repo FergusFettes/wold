@@ -51,7 +51,10 @@
 | exchange.OUTLIER_M | m, how far the outermost islands may take their good and bad years from | prior | own | none | 150000.0 |
 | history.drowned.LOW_M | m, the lowland that lends its slopes | prior | own | none | 100.0 |
 | history.drowned.NEAREST | squares nearest in slope that a drowned one draws its lender from | prior | own | none | 30 |
-| history.drowned.AS | what lay where the sea has since laid its own | prior | own | none | in the code |
+| history.drowned.SAID | words by which a map sheet's description of a unit is read | prior | own | none | in the code |
+| history.drowned.SAID_ONE | words read if there is none of the first kind | prior | own | none | in the code |
+| history.drowned.MATERIALS | class of each material of the offshore factor map | prior | own | none | in the code |
+| history.drowned.SINCE | ground laid since the ice | prior | own | none | in the code |
 | engine.core.PIECES | pieces of work a thread; changes no result | prior | own | none | 8 |
 | engine.core.ALONE | places that one thread works by itself; changes no result | prior | own | none | 64 |
 | engine.core.EMPTY_MM | mm over a floor that count as none | prior | own | none | 1e-06 |

@@ -50,4 +50,5 @@ the river's level:  # found by wold-engine's water test, experiments/cell_size.y
   against lidar, on ground both call floodplain within 250 m of large rivers:  # fine_rivers.py; m over the river in the middle, and how far out in the middle
     Humber, lidar 1.92: {100 m: [2.28, 0.87], 50 m: [1.41, 0.66]}
     Breckland, lidar 1.97: {100 m: [2.05, 0.50], 50 m: [1.84, 0.48]}
-  so: "neither is the truer: 100 m stands too high and 50 m too low, and square by square both miss by 0.5 to 0.9 m. Cells of 50 m are for looking at. Water and trees are run at 100 m or more until the heights come from lidar"
+  so: "neither is the truer: 100 m stands too high and 50 m too low, and square by square both miss by 0.5 to 0.9 m. Cells of 50 m are for looking at. Water and trees were to be run at 100 m or more until the heights come from lidar"
+  put right: "100 m does not do for water either: wold-engine's runs of 24 December (b810922, cell_rivers) have valley floors 0.34 m too dry on the Humber at 100 m and 0.44 at 50, as their slopes are other cells. Water needs cells of 1 km"
