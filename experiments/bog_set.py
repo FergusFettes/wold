@@ -23,7 +23,7 @@ SIDE, CLOGS, PLAIN = "6", 5000.0, peat.bogs
 
 def ground(path, parts, units, s):
     """Of each part of each square: the way to a hollow, m; the slope that with that way gives its drainage; whether it is tight; and whether there is any."""
-    at, f = np.load(path)["at"][s], fetch(BRITAIN, "open", parts).fields
+    at, f = np.load(path)["at"][s], fetch(BRITAIN, "open", parts, groups=("parts",)).fields
     way, drain, slope = (f[k][at[:, 0], at[:, 1]].astype(float) for k in ("part_to_hollow", "part_drain", "part_slope"))
     there = np.isfinite(way) & np.isfinite(drain)
     way, drain, slope = (np.where(there, v, w) for v, w in ((way, 100.0), (drain, 0.0), (slope, 0.0)))

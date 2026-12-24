@@ -289,3 +289,10 @@ the set on mended hollows, written before any of it is grown:  # bog_set.py
   expected, litter as one: "bog on 18 % of the ground that is cut (16.3 before, mapped 17.6): more on flat clay, 13 % (10.8, mapped 9.8), less in the Fens' like where hollows are nearer; over 5 degrees 25 (25.2, mapped 30.2). Right on the map 52 % for the rainiest's 50, still not shown to beat rain. Dated bases missed by 3,900 years, 1,800 late in the middle: failed again"
   expected, litter by plant: "bog on 1 % more of the ground, a quarter deeper, bases missed by 3,800"
   dropped if: "as set above: under 12 or over 23 % of Britain, or a miss over 5,130 years"
+the mended set, bases and 500 squares:  # bog_set.py; one litter, then moss and other plants
+  dated bases: "missed by 4,150 and 4,091 years, middle 1,952 and 3,127 late, 0.21 begun by 6,000 years ago in both for 0.43: failed for time, as foretold; under the 5,130 that would drop it"
+  bog on the ground that is cut: "15.0 and 15.9 %, `fifths` 16.2 on the same squares, mapped 16.7; over 20 degrees 25 and 27 for 26. Foretold 18"
+  bog on all ground, with water, bank and floodplain in: "14.0 and 14.8 %, 11.6 to 18.3 by blocks; 9.2 % at 6,000 years ago. Today's default 28.8 and 27.0"
+  right on the map: "50.7 and 48.7 %, the rainiest 43.8 and 44.7; over them -4.5 to 15.2 and -5.8 to 12.9. Not shown to beat rain"
+  litter by plant: "bog on 0.9 points more of the ground, a quarter deeper (0.93 to 1.17 m), none of its three bars broken. KEPT in the set, for being the measured rule"
+  so: "within the floor, but 500 squares leave its low end under 12 %. The whole sample is grown with litter by plant alone"
