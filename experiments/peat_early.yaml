@@ -99,3 +99,11 @@ rules in view, each with the cheap check that could end it:
   peat that slides: "a slope of 20 degrees holds peat of 5 kPa to about 1.5 m, by strength over weight and slope; wold's is 0.66 m there. So slides alone do not clear it: dropped, unless measured strengths are far lower"
   closing by the peat itself: "peat once begun already takes its own floor in wold, so it can make bogs stay, not begin late. Nothing to try"
   people, fire and lost woods: "for what is left over at the dated places"
+streams the map leaves out, a check without a run, written before it:  # peat_streams.py
+  asks: "for each wet sample square, how much of its spare rain a full soil can carry: conductivity x depth x slope / (2 x distance), over the rain less evaporation. Bog goes with a low share. Put the bar where 85 % of squares
+    under 10 degrees lie under it: what share of those over 20 degrees lies under it too? No rule that works through this share can do better, at any conductivity"
+  distances: "to the mapped stream, as now; and to the nearest hollow on 50 m heights, a spot that 1, 2.5, 5 or 10 ha drains through, the same for all slopes; and one where the area needed falls as ground steepens, area x slope squared
+    the same as 5 ha at 10 degrees (the form of Montgomery and Dietrich; its constant here a guess)"
+  a lower bound: "50 m heights smooth out rills, on steep and gentle ground both. Finer heights on a place or two come next, if this passes"
+  dropped if: "no distance brings the steep squares under the bar to 40 % or less, or none by 15 points under what the mapped streams give"
+  expected: "mapped streams 65 %. Fixed areas 50 to 55 %: hollows lie as near on gentle ground as on steep. Falling area 35 %"
