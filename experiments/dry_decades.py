@@ -39,10 +39,10 @@ def main(path: str, squares: str = "300") -> None:
     for (short, wastes), peat in got.items():
         on = peat >= BOG_M
         ever, last, base = on.any(0), on[-1], got[0.0, wastes][-1]
-        early = (START - 100 * (on.argmax(0) + 1) >= START - 100)[ever]
+        begun = np.quantile((START - 100 * (on.argmax(0) + 1))[ever], [0.9, 0.5, 0.1])
         both = last & (base >= BOG_M)
         print(f"rain down {short:.0%}, {'wastes' if wastes else 'as now'}: bogs {last.mean():.1%}, {np.median(peat[-1][last]):.2f} m, "
-              f"{np.median(peat[-1][both] / base[both]) - 1:+.1%} beside no dry decade; begun in the first 100 years {early.mean():.1%} of those that ever were; "
+              f"{np.median(peat[-1][both] / base[both]) - 1:+.1%} beside no dry decade; begun {begun[0]:,.0f}, {begun[1]:,.0f} and {begun[2]:,.0f} years ago, first tenth, middle, last; "
               f"bogs once and not today {(ever & ~last).sum() / ever.sum():.1%}; went back under 0.1 m at some time {((on[:-1] & ~on[1:]).any(0)).sum() / ever.sum():.1%}")
 
 

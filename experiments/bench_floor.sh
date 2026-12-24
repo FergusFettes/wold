@@ -9,7 +9,7 @@ for place in "$@"; do
     [[ $arm == soak ]] && extra+=(--flood-soak)
     o=$out/${arm}_$place; mkdir -p "$out"
     [[ -f $o/table.csv ]] && continue
-    python3 ~/orchestrator/tree-lib/slot.py uv run --with-editable "$weald" python -u experiments/switches.py "$o" --spec experiments/bench_wet.yaml \
+    python3 ~/orchestrator/tree-lib/slot.py uv run --with "$weald" python -u experiments/switches.py "$o" --spec experiments/bench_wet.yaml \
       --sites experiments/places_wet.csv --stores "$stores" --nation "$nation" --places "$place" --seeds 2 "${extra[@]}" > "$o.log" 2>&1
     echo "$arm $place exit $?"
   done
