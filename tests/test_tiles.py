@@ -211,3 +211,25 @@ def test_the_card_of_a_small_cell_says_that_water_wants_a_kilometre(store):
     m = store[1]
     assert m["res"] == 1000 and not any("valley floor" in v for v in faults(m))
     assert any("valley floor" in v for v in faults(m | {"res": 100}))
+
+
+def test_lidar_pixels_of_12_m_are_means_of_the_ground_they_cover(monkeypatch, tmp_path):
+    import rasterio
+    from affine import Affine
+
+    from wold.sources import terrain
+
+    z = np.random.default_rng(2).uniform(0, 50, (500, 500)).astype("f4")
+    with rasterio.open(tmp_path / "t.tif", "w", driver="GTiff", dtype="float32", count=1, width=500, height=500, crs="EPSG:27700", transform=Affine(10, 0, 400_000, 0, -10, 405_000), nodata=-9999) as f:
+        f.write(z, 1)
+
+    class Held:
+        exists = staticmethod(lambda rel: True)
+        get = staticmethod(lambda source, rel: tmp_path / "t.tif")
+
+    box = (400_100, 400_100, 400_200, 400_200)
+    ten, twelve = (terrain.ea_lidar(Held, Grid("EPSG:27700", r, *box)) for r in (10, 12.5))
+    assert twelve.shape == (8, 8) and twelve.mean() == pytest.approx(ten.mean())
+    assert twelve[0, 0] == pytest.approx((ten[0, 0] * 100 + ten[0, 1] * 25 + ten[1, 0] * 25 + ten[1, 1] * 6.25) / 156.25)
+    with pytest.raises(ValueError, match="multiple"):
+        terrain.ea_lidar(Held, Grid("EPSG:27700", 25 / 3, 400_100, 400_100, 400_200, 400_200))

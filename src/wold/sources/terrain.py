@@ -125,11 +125,11 @@ EA = "https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE"
 
 
 def ea_lidar(raw: Raw, grid: Grid) -> np.ndarray:
-    """10 m means of the 1 m bare-earth composite, one raw file per 5 km tile."""
+    """10 m means of the 1 m bare-earth composite, one raw file per 5 km tile. Pixels of 12.5 m are means of the ground they cover."""
     if grid.crs != "EPSG:27700":
         raise ValueError("ea_lidar needs EPSG:27700")
-    if grid.res < 10 or grid.res % 10:
-        raise ValueError("ea_lidar is held at 10 m: ask for a multiple of 10 m")
+    if grid.res != 12.5 and (grid.res < 10 or grid.res % 10):
+        raise ValueError("ea_lidar is held at 10 m: ask for a multiple of 10 m, or 12.5 m")
     fine = Grid(grid.crs, 10, *grid.bounds)
     z = np.full(fine.shape, np.nan)
     corners = [(e, n) for e in range(int(grid.xmin // 5000) * 5000, math.ceil(grid.xmax), 5000)
@@ -153,6 +153,8 @@ def ea_lidar(raw: Raw, grid: Grid) -> np.ndarray:
         r, c = round((grid.ymax - n - 5000) / 10), round((e - grid.xmin) / 10)
         r1, c1, r2, c2 = max(r, 0), max(c, 0), min(r + 500, z.shape[0]), min(c + 500, z.shape[1])
         z[r1:r2, c1:c2] = t[r1 - r:r2 - r, c1 - c:c2 - c]
+    if grid.res == 12.5:
+        return block_mean(z.repeat(4, 0).repeat(4, 1), 5)
     return z if grid.res == 10 else block_mean(z, round(grid.res / 10))
 
 

@@ -3,6 +3,7 @@
 uv run python experiments/fine_rivers.py OUT LINES     OUT as fine_cuts.py left it; LINES the national river lines; WOLD_RAW_PATH set"""
 
 import sys
+from pathlib import Path
 
 import numpy as np
 from fine_cuts import BOXES, SQUARES
@@ -37,6 +38,8 @@ def truth(raw: Raw, lines: str, box: tuple) -> np.ndarray:
 def main(out: str, lines: str) -> None:
     raw, k = Raw.default(download=False), habitat.NAMES.index("floodplain")
     for name, (x, y) in BOXES.items():
+        if not Path(f"{out}/{name}-1000m").exists():
+            continue
         box = (x, y, x + 5000, y + 5000)
         true = truth(raw, lines, box) if name in SQUARES else None
         fine = {}
