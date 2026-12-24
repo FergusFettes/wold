@@ -48,29 +48,31 @@ def take(z, s):
 
 
 def one(args):
-    path, s, steps = args
+    path, s, steps, arms = args
     z = np.load(path)
+    first = lambda at: lambda age: {k: v[:arms] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
     p, at = take(z, s)
-    bog, lost = bogs(p, at, len(ARMS), **month(steps))
+    bog, lost = bogs(p, first(at), arms, **month(steps))
     f, plain = np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
     if len(plain):
         q, at = take(z, s[plain])
-        f[:, :, plain] = fens(q, at, len(ARMS), **month(steps))
+        f[:, :, plain] = fens(q, first(at), arms, **month(steps))
     return s, bog.astype("f4"), f, lost
 
 
-def run(path: str, out: str, processes: str, steps: str) -> None:
+def run(path: str, out: str, processes: str, steps: str, arms: str = "2") -> None:
+    """`arms`: how many of ARMS, from the first."""
     n, t = len(np.load(path)["at"]), time.time()
     order = np.random.default_rng(0).permutation(n)
-    peat = {k: np.zeros((START // 100, 2, n), "f4") for k in ("bog", "fen")}
+    peat = {k: np.zeros((START // 100, int(arms), n), "f4") for k in ("bog", "fen")}
     with ProcessPoolExecutor(int(processes)) as pool:
-        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK]), int(steps)) for j in range(0, n, BLOCK)])):
+        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK]), int(steps), int(arms)) for j in range(0, n, BLOCK)])):
             assert lost < 1e-6
             peat["bog"][..., s], peat["fen"][..., s] = b, f
             if i % 40 == 0:
                 print(f"{i * BLOCK:,} of {n:,} squares, {time.time() - t:.0f} s", flush=True)
     z = np.load(path)
-    np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=ARMS, age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
+    np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=ARMS[: int(arms)], age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
     print(f"done in {time.time() - t:.0f} s")
 
 

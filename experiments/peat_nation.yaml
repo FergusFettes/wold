@@ -43,3 +43,7 @@ steps finer than 20, result:  # same 400 squares and weather, against 40 steps
 why flat wet ground grows 5 to 20 m:  # bog_growth.py's own rules, no run
   kept: "water 3 to 5 cm down keeps 140 to 220 g/m2 a year of moss litter at 6 degC and 340 to 460 at 9; Clymo 1984 (secondhand) has 36 to 78 pass to the deep peat of five bogs. At 10 to 15 cm wold keeps 13 to 159"
   cause: "litter rots only above the month's water, never in it, so each centimetre nearer the surface keeps far more. The same steepness is why a coarse month thins the peat"
+second run, expected:  # the mean level and one step on free ground (peat_speed.yaml), evaporation from warmth only; written before it ran
+  peat: "bogs on the same squares, within 1 in 200; an eighth thicker in the middle, more where peat is thin; extent through time within a point of the first run in every century"
+  fens: "thicker too, by less than a tenth, as fed ground stays near the surface whichever way it is read"
+  cost: "25 to 40 minutes on 14 threads, for 95 with two evaporations"
