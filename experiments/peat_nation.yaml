@@ -128,6 +128,10 @@ fifth run, expected:  # the fourth's rules on the open climate, and 3 t/km2 a ye
 the one look at the test squares:  # written before it; experiments/peat_look.py, once, for the middle rate only, whatever the runs beside it say
   not wholly unseen: "the present-day bog rule of check 2.2 has been scored on these squares; no run through history has, and none was chosen by them"
   expected, strict ruler: "finds 71 to 75, right 40 to 43; as many of the wettest 1 point worse; landsim finds 57 to 61, right 38 to 41"
+  lay on the rented box: >
+    checks/data/peat_map.npz, test and sealed squares and all, was sent there with the code from 23 December and deleted on the 24th, before the look. Held to be unread: the only runs in those folders were of
+    peat_nation.py, which never opens it, of the engine's speed and of weald's joined run; no log there names it or a score; the scripts that do open it were run on the laptop, on the build squares. The files' own read times prove
+    nothing, as the sending itself reads every file and later reads within a day are not marked
   bar:
     holds: "finds and right each within 4 points of the build squares"
     earns its place: "right at least 1 point more often than as many of the wettest squares, strict ruler. Less is a tie with the rain, and is called so"
