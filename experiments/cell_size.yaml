@@ -4,3 +4,6 @@ result:  # average year, grass, 4 steps a month; bogs left out, as their distanc
   water: "evaporation and what reaches streams differ by under 5 mm a year between 1 km and 100 m, 0.2 % of the Lake District's rain"
   floodplain level: "within 0.08 m in summer and 0.04 in winter"
   the new width: "moves the level by 0.02 m at most"
+at 50 m, a forecast:  # wold-maps' four boxes of 5 km, 1 km against 100 and 50 m; the same bars as before
+  expected: "evaporation and water to streams within 10 mm a year of the 1 km cut at both sizes; floodplain water within 0.1 m, summer and winter. Rannoch the likeliest to miss, for its slopes; its floodplain is too small to judge"
+  not asked: "what a river lends, or water passed from cell to cell: no cell here gets either"

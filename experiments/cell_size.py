@@ -1,6 +1,6 @@
-"""The same ground cut into cells of 100 m, 250 m and 1 km: how much water the year moves, and how wet the floodplain is (cell_size.yaml).
+"""The same ground cut into cells of 50 m, 100 m, 250 m and 1 km: how much water the year moves, and how wet the floodplain is (cell_size.yaml).
 
-uv run python experiments/cell_size.py FOLDER       FOLDER holds NAME-100m, NAME-250m and NAME-1000m"""
+uv run python experiments/cell_size.py FOLDER [NAMES SIZES]     FOLDER holds NAME-1000m, NAME-50m and so on; names and sizes with commas between, 1000 first. At most 8 km a side"""
 
 import sys
 from dataclasses import replace
@@ -13,14 +13,14 @@ from wold.engine.site import read_cells
 from wold.store import fetch, load_manifest
 
 
-def main(folder: str) -> None:
-    for name in ("humber", "lake_district"):
+def main(folder: str, names: str = "humber,lake_district", sizes: str = "1000,250,100") -> None:
+    for name in names.split(","):
         whole = {}
-        for res in (1000, 250, 100):
+        for res in map(int, sizes.split(",")):
             store = Path(folder) / f"{name}-{res}m"
             m = load_manifest(store, "open")
             b = m["bounds"]
-            x0, y0 = b[0] // 1000 * 1000 + 1000, b[1] // 1000 * 1000 + 1000
+            x0, y0 = (-(-v // 1000) * 1000 for v in b[:2])
             box = [x0, y0, min(x0 + 8000, b[2] // 1000 * 1000), min(y0 + 8000, b[3] // 1000 * 1000)]
             f = fetch(box, "open", store).fields
             share = f["site_fraction[class]"]
@@ -47,4 +47,4 @@ def main(folder: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])
