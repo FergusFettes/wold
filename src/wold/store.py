@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import shutil
 import tempfile
+from collections.abc import Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -70,7 +71,8 @@ class Tile:
     blocks_read: list[str] = field(default_factory=list)
 
 
-def load_manifest(root, profile: str) -> dict:
+def load_manifest(root: str | Path, profile: str) -> dict:
+    """What a store says of itself: its box, cell size, classes, fields with units and sources, files with checksums, licence."""
     if is_remote(root):
         r = requests.get(f"{str(root).rstrip('/')}/{profile}/manifest.json", headers=AGENT, timeout=60)
         r.raise_for_status()
@@ -84,7 +86,7 @@ def load_manifest(root, profile: str) -> dict:
     return m
 
 
-def fetch(bbox, profile: str = "open", root="out", groups: tuple[str, ...] | None = None, verify: bool = False) -> Tile:
+def fetch(bbox: Sequence[float], profile: str = "open", root: str | Path = "out", groups: tuple[str, ...] | None = None, verify: bool = False) -> Tile:
     """Read a box (xmin, ymin, xmax, ymax in the store's CRS, on cell edges), opening only the
     blocks it touches. `root` is a directory or an http(s) URL."""
     m = load_manifest(root, profile)

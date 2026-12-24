@@ -1,5 +1,24 @@
-from .cut import cut
-from .grid import Grid, utm_grid
-from .store import Tile, fetch
+"""The ground of Great Britain and beyond, from open maps: tiles, water, rivers, storms, and how they were in the past.
 
-__all__ = ["Grid", "Tile", "cut", "fetch", "utm_grid"]
+Everything named here is offered to other packages and described in docs/public.md. The rest of wold may be imported, but may move."""
+
+from . import gates, rivers
+from .cut import ADAPTERS, climate_fields, cut, plan_sources
+from .engine import DRY_GROUND, Engine, Places, Record, Weather, draw, storm
+from .engine.params import VALUE
+from .engine.site import read_cells
+from .engine.stream import limits
+from .exchange import Dealt, MapGround, aged
+from .grid import Grid, utm_grid
+from .habitat import GAUGED_FLOOD_DAYS, runoff
+from .history.grown import Grown
+from .licence import LicenceError
+from .sources import MissingRaw, Raw
+from .sources.ground import dug, os_tile
+from .sources.records import haduk_rain, terraclimate
+from .store import Tile, fetch, load_manifest
+
+__all__ = [
+    "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "GAUGED_FLOOD_DAYS", "Grid", "Grown", "LicenceError", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Tile", "VALUE", "Weather", "aged",
+    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "rivers", "runoff", "storm", "terraclimate", "utm_grid",
+]  # fmt: skip

@@ -52,7 +52,7 @@ class ChecksumError(RuntimeError):
 
 
 class MissingRaw(FileNotFoundError):
-    pass
+    """A raw file is not here, and may not or cannot be fetched."""
 
 
 @dataclass

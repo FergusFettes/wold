@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 import zipfile
 from functools import lru_cache
 from typing import NamedTuple
@@ -124,7 +125,7 @@ def _water_names(raw: Raw, bounds) -> gpd.GeoDataFrame:
     """Named inland water in a box, from the 20 km files it touches."""
     p = raw.fetch_url("os_open_names", NAMES, NAMES_URL)
     x0, y0, x1, y1 = bounds
-    want = {_tile20(x, y) for x in np.arange(x0 // 20000 * 20000, x1, 20000)
+    want = {os_tile(x, y) for x in np.arange(x0 // 20000 * 20000, x1, 20000)
             for y in np.arange(y0 // 20000 * 20000, y1, 20000)}
     parts = []
     with zipfile.ZipFile(p) as z:
@@ -137,10 +138,16 @@ def _water_names(raw: Raw, bounds) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(t, geometry=gpd.points_from_xy(t["x"], t["y"]), crs="EPSG:27700")
 
 
-def _tile20(x: float, y: float) -> str:
+def os_tile(x: float, y: float) -> str:
+    """The 20 km square of the National Grid a point lies in, as Ordnance Survey names its files: TQ28."""
     from .terrain import _os_letters
 
     return f"{_os_letters(x, y)}{int(x % 1e5 // 20000 * 2)}{int(y % 1e5 // 20000 * 2)}"
+
+
+def dug(name: pd.Series, form: pd.Series, line: np.ndarray) -> np.ndarray:
+    """Which links of OS Open Rivers people dug: by `name`, empty where it has none, by `form`, or, if unnamed, by how straight the `line` runs."""
+    return (name.str.contains(DUG, case=False) | (form == "canal") | ((name == "") & (form == "inlandRiver") & (_sinuosity(line) < STRAIGHT))).to_numpy(bool)
 
 
 @lru_cache(maxsize=1)
@@ -148,9 +155,7 @@ def _all_links(path: str) -> tuple[shapely.STRtree, np.ndarray]:
     links = gpd.read_file(f"/vsizip/{path}/Data/oprvrs_gb.gpkg", layer="watercourse_link", columns=["watercourse_name", "form"])
     line = shapely.line_merge(shapely.force_2d(links.geometry.values))
     name = links["watercourse_name"].fillna("").astype(str)
-    dug = (name.str.contains(DUG, case=False) | (links["form"] == "canal")
-           | ((name == "") & (links["form"] == "inlandRiver") & (_sinuosity(line) < STRAIGHT))).to_numpy(bool)
-    return shapely.STRtree(line), dug
+    return shapely.STRtree(line), dug(name, links["form"], line)
 
 
 def _links(raw: Raw, bounds) -> tuple[np.ndarray, np.ndarray]:
@@ -751,3 +756,10 @@ def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid):
     if raw.exists(mine):
         return raw.get(source, mine)
     return raw.add(source, mine, url, lambda tmp: rasters.crop_remote(url, grid, tmp))
+
+
+def __getattr__(name: str):
+    if name == "_tile20":
+        warnings.warn("wold.sources.ground._tile20 is now wold.os_tile", DeprecationWarning, stacklevel=2)
+        return os_tile
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

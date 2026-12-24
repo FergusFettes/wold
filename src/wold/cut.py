@@ -6,6 +6,7 @@ import json
 import math
 import time
 import warnings
+from collections.abc import Sequence
 from importlib.metadata import version
 from itertools import pairwise
 from pathlib import Path
@@ -89,6 +90,7 @@ HABITAT = {
 
 
 def plan_sources(grid: Grid, region: str | None, use: dict[str, list[str]] | None) -> tuple[str, dict]:
+    """The region's name, and which sources each kind of map comes from, first choice first; `use` overrides the region's own."""
     region = region or ("britain" if grid.crs == "EPSG:27700" else "global")
     plan = {k: list(v) for k, v in REGIONS[region].items()} | (use or {})
     for var, ids in plan.items():
@@ -162,6 +164,7 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present") -> tuple
 
 
 def climate_fields(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
+    """Monthly climate on a grid, by the sources of `plan`, with evaporation worked out from it; and which source gave each cell."""
     out, by = {}, {}
     clim = {s: CLIMATE[s](raw, g) for s in plan["climate"]}
     for v in ("tas", "pr", "dtr", "rsds"):
@@ -440,11 +443,11 @@ def _windows(grid: Grid, block: int):
                 grid.xmin + c1 * grid.res, grid.ymax - r0 * grid.res)
 
 
-def cut(grid: Grid, profile: str, out, raw: Raw | None = None, region: str | None = None,
+def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
-        floodplain: str = "path", scratch=None, heights: str = "water", bank: dict | None = None,
-        follow: str = "arrows", beds: str = "even", bands=()) -> dict:
+        floodplain: str = "path", scratch: str | Path | None = None, heights: str = "water", bank: dict | None = None,
+        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = ()) -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()

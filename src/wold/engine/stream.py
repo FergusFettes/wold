@@ -11,15 +11,18 @@ import json
 import math
 import os
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from numpy.typing import ArrayLike
 from scipy import ndimage
 
 from ..grid import YEAR_S, Grid
 from ..habitat import P as BED
 from ..rivers import P as RIVER
+from ..sources import Raw
 from ..store import fetch, load_manifest
 from .core import Engine
 from .params import DAYS, SQUARE_M, VALUE
@@ -95,7 +98,7 @@ def beside(lines: Path, raw, bounds) -> tuple[np.ndarray, np.ndarray]:
     return np.where(d <= FAR_M, d, np.inf).astype("float32"), np.where(d <= FAR_M, q, 0).astype("float32")
 
 
-def limits(places: Places, bounds, res: float, rows, columns, record: Record, lines: Path, nation: Path, raw, cache: Path | None = None) -> Streams:
+def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike, columns: ArrayLike, record: Record, lines: Path, nation: Path, raw: Raw, cache: Path | None = None) -> Streams:
     """The streams of many cells of one box. `places` is what `read_cells` gave for `rows` and `columns`, which count cells of `res` metres from
     the north-west corner of `bounds`; `record` has one place, so all streams have their dry years together. `lines` is the file of
     python -m wold.rivers. How the flow swings is that of `nation`, a national store, under the record's weather. Its own

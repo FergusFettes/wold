@@ -8,6 +8,7 @@ some tens of kilometres across; a storm that strikes one end of Britain and spar
 from __future__ import annotations
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .params import VALUE
 
@@ -46,7 +47,7 @@ def region(x, y) -> np.ndarray:
             + v * ((1 - u) * WIND_MAP[i + 1, j] + u * WIND_MAP[i + 1, j + 1]))
 
 
-def fifty_year_gust(x, y, lift, rise: float = VALUE["gust_rise"]) -> np.ndarray:
+def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float = VALUE["gust_rise"]) -> np.ndarray:
     """The gust passed on average once in 50 years where the ground stands `lift` into the wind (`lift`, a store's hill_lift).
     `rise` is the wind over low ground against the UK map."""
     return VALUE["gust_factor"] * rise * region(x, y) * on_hill(lift)
@@ -86,7 +87,7 @@ def rarity(seed: int, years: int) -> np.ndarray:
     return np.random.default_rng([seed, *b"storm"]).random(years)
 
 
-def gust(fifty, rare) -> np.ndarray:
+def gust(fifty: ArrayLike, rare: ArrayLike) -> np.ndarray:
     """That year's strongest gust from the 50-year one: a Gumbel curve whose scale is a fixed share of the 50-year gust."""
     wait = lambda p: -np.log(-np.log(p))  # noqa: E731
     return np.asarray(fifty) * (1 + VALUE["gust_spread"] * (wait(np.asarray(rare)) - wait(1 - 1 / 50)))

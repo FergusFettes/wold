@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import fields as members
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 
@@ -115,7 +117,7 @@ def plain_width(share, manifest, res: float, bounds) -> np.ndarray:
     return SQUARE_M * (total[0] / np.maximum(total[1], 1e-9))[r[:, None], c[None]]
 
 
-def read_cells(store, bounds, rows, columns, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
+def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
     m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
     p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)

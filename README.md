@@ -29,8 +29,7 @@ tile = wold.fetch((575000, 5180000, 585000, 5190000), profile="open", root="out/
 tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 ```
 
-**Engine.** `wold.engine` steps soil water, snow and a water table by the month, and soil acidity by the year, on cells of a store.
-`experiments/switches.py` runs it with weald's trees.
+**What a program may use** is what `import wold` gives: [docs/public.md](docs/public.md) lists it with an example.
 
 ## Where things are
 

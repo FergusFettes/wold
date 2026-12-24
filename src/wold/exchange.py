@@ -4,13 +4,14 @@ The trees and the water meet every `block` years: the water of those years is wo
 each year with its own weather, dryness and wetness. Only the crowns' effect on the water waits."""
 
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
 import numba as nb
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .engine import Engine, storm
 from .engine.core import FLOODED
@@ -102,7 +103,7 @@ class MapGround:
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, **engine):
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -286,7 +287,7 @@ class MapGround:
         self.crowns[year][part] = fields["crown_cover"]
 
 
-def aged(store, bounds, at, start: int, raw: Raw | None = None, model: str = "hadcm3") -> Callable:
+def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3") -> Callable:
     """`base` for `Dealt`: the average climate of each century at the land cells `at` of a window, where year 0 of the run is `start` years before 1950,
     by the climate named `model` (history.climate.MODELS)."""
     climate = box(store, bounds, raw, model)
@@ -302,7 +303,7 @@ class Dealt:
     """Weather for `MapGround`: recorded years, whole for all Britain, so that a drought lies where it lay. They are dealt in runs of RUN_OF_YEARS from `seed`
     and laid on the average climate `base(year)`, a dict of (cells, 12), at the cells `rows` and `columns` of the national map. `dtr` is the average daily range there, K."""
 
-    def __init__(self, raw: Raw, rows, columns, dtr, base: Callable, years: int, seed: int = 0, north: int = 1230):
+    def __init__(self, raw: Raw, rows: ArrayLike, columns: ArrayLike, dtr: ArrayLike, base: Callable, years: int, seed: int = 0, north: int = 1230):
         self.cells, self.base = (np.asarray(rows), np.asarray(columns)), base
         self.at, v = haduk_years(raw, (self.cells[1] + 0.5) * CELL_M, (north - self.cells[0] - 0.5) * CELL_M, dtr, *RECORD, OUTLIER_M)
         ratio = {k: v[k] / np.maximum(_trend(v[k]), 1e-3) for k in ("pr", "pet")}

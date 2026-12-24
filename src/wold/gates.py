@@ -23,7 +23,7 @@ P = {k: v[0] for k, v in PARAMS.items()}
 STEPS = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
 
 
-def gait(climb: float = 0.0, steep: float = 0.0, directions: int = 16):
+def gait(climb: float = 0.0, steep: float = 0.0, directions: int = 16) -> tuple[float, float, np.ndarray]:
     """How the mover walks. A step of length d over a rise h costs `climb` h + `steep` h^2 / d on top of the ground. With 8 `directions` a way
     is up to 8 % too long and bends to the grid; with 16 it is 2.7 %, with 32 it is 1.3 %."""
     if directions not in (8, 16, 32):
@@ -102,7 +102,7 @@ def _pop(key, node, n):
 
 
 @nb.njit(cache=True)
-def spread(cost, res, start, z, gait, wanted):
+def spread(cost: np.ndarray, res: float, start: int, z: np.ndarray, gait: tuple, wanted: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Cheapest cost from pixel `start` to every pixel; the pixel each was reached from; and the order reached. Stops once all
     pixels in `wanted` are reached, if any are given. `gait` is what gait() gives."""
     climb, steep, steps = gait

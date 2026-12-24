@@ -128,7 +128,7 @@ rules:
     read: none
     how: a class has one condition per cell; the spread inside it is lost
   water without what people dug:
-    code: [sources.ground.os_vmd_natural, sources.ground._sinuosity, sources.ground._relief, sources.ground._links, sources.ground._all_links, sources.ground.hydrolakes_natural]
+    code: [sources.ground.os_vmd_natural, sources.ground.dug, sources.ground._sinuosity, sources.ground._relief, sources.ground._links, sources.ground._all_links, sources.ground.hydrolakes_natural]
     equation: 'keep water on a natural river link, a natural lake, or a compact pool with a natural name or among hills'
     status: prior
     cite: OS VectorMap District, OS Open Rivers, OS Open Names, HydroLAKES
@@ -813,7 +813,8 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.ground._vmd
   - sources.ground.os_vmd
   - sources.ground._water_names
-  - sources.ground._tile20
+  - sources.ground.os_tile
+  - sources.ground.__getattr__
   - sources.ground.river_courses
   - sources.ground._network
   - sources.ground._drained_length

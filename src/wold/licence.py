@@ -15,7 +15,7 @@ PROFILES = {
 
 
 class LicenceError(ValueError):
-    pass
+    """These sources may not be used, or not together, under the licence asked for."""
 
 
 def check(sources: dict[str, dict], profile: str) -> None:
