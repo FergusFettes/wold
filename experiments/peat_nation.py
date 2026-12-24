@@ -7,9 +7,10 @@ uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES   both arm
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 
 import numpy as np
-from bog_growth import DENSITY, FRESH, OXIC, ROTS, made, warmth
+from bog_growth import DENSITY, FRESH, LITTER_K, OXIC, ROTS, made, warmth
 from bog_history import SEDGE_K, START, grow
 from bog_start import BOG_M, LITTER_M, SOIL_M, places
 from past_climate import KYR, Past, changes
@@ -26,6 +27,7 @@ from wold.store import fetch
 COARSE, BLOCK = 20_000, 500  # m between points where the climate's change is worked out; squares a process takes at once
 EVERY, YEARS = 100, 10  # the ground moves once a century, by the water of ten of its years
 FLOODPLAIN = 2
+REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, and lives on rain as a bog
 KEYS = ("area", "soil_depth", "height", "wetness", "to_channel", "slope", "tight", "texture")
 
 
@@ -64,9 +66,10 @@ def take(z, s):
 
 
 def fens(p, climate, every=EVERY, years=YEARS, seed=0, spread=0.3):
-    """Peat, m, on floodplain that is fen from the start: (times, arms, places). As `bog_history.grow`, with sedge litter and the fen rule's floor and feed."""
+    """Peat, m, on floodplain that is fen from the start: (times, arms, places). As `bog_history.grow`, with sedge litter and the fen rule's
+    floor and feed; over REACH_M of peat it is a bog, and sheds water down the slope of its own dome."""
     n, shape = 2, (len(p.names), 1)
-    q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"), to_channel=p.to_channel, fen=np.ones(shape[0], bool))
+    q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"), to_channel=p.to_channel, fen=np.ones(shape[0], bool), bog=np.zeros(shape, bool), slope=np.zeros(shape))
     e = Engine(q, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", sea_floor=False)
     e._open = np.full_like(e._open, CANOPY["grass"][1])
     peat, rng, out = np.zeros((n, shape[0])), np.random.default_rng(seed), []
@@ -79,10 +82,11 @@ def fens(p, climate, every=EVERY, years=YEARS, seed=0, spread=0.3):
         z = np.stack(z)
         rots = np.where(z > np.maximum(peat, LITTER_M), OXIC, ROTS["clymo"]).mean(0) * warmth(tas)
         litter = made(tas) * DENSITY
-        gain = (litter * np.exp(-SEDGE_K * FRESH * z / np.maximum(litter, 1e-9))).mean(0) / DENSITY
+        gain = (litter * np.exp(-np.where(peat >= REACH_M, LITTER_K, SEDGE_K) * FRESH * z / np.maximum(litter, 1e-9))).mean(0) / DENSITY
         peat = np.maximum(peat * np.exp(-rots * every) + gain * -np.expm1(-rots * every) / rots, 0)
         bog = peat >= BOG_M
-        e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], texture=np.where(bog[..., None], COVER_TEXTURE["peat"], "silt_loam"))
+        e.places = replace(e.places, slope=(np.maximum(peat - REACH_M, 0) / (2 * p.to_channel))[..., None])
+        e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], texture=np.where(bog[..., None], COVER_TEXTURE["peat"], "silt_loam"), bog=(peat >= REACH_M)[..., None])
         if (age - every) % 100 == 0:
             out.append(peat)
     return np.stack(out)

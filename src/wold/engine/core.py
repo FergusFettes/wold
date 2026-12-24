@@ -424,8 +424,7 @@ class Engine:
         if not on.any():
             return none, p
         was = {k: np.full(on.shape, fill) if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0), ("feed", p.feed, 0.0))}
-        if (was["base"][on] > 0).any():
-            return none, p  # the caller, or the bog rule, has described this floor
+        on = on & (was["base"] <= 0)  # else the caller, or the bog rule, has described this floor
         new = {"base": p.soil_depth, "held_yield": VALUE["fen_yield"], "seep_days": np.inf, "feed": self.fen_supply_mm if p.through is None else np.where(p.through > 0, 0.0, self.fen_supply_mm)}
         return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 

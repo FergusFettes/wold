@@ -15,3 +15,8 @@ expected, the country:
   fens: "nearly none under 800 mm of rain: sedge litter reaches the water only where it stands within a few cm of the surface most of the year, and the fen rule leaves it 0.3 to 0.5 m down. Under 5 % of floodplain there holds 0.1 m of peat; landsim has fen on 3 % of land"
   where they differ most: "hills of the south-west, Wales and the north, wold more; the Fens, the Levels and the Humber, landsim more"
   time: "7 core hours an arm at 3 years in 10, 2.5 at 10 in a century"
+changed after a trial of 60 squares, before any national run:
+  seen: "under the fen rule alone peat grew to 34 m where rain exceeds evaporation, as the rule holds water at the surface however high the peat has risen"
+  rule: "over 1 m of peat, a prior near the height of a river's bank, a fen stands over the water that feeds it, and goes on as a bog: no feed, moss litter, water shed through loose peat and down the slope of its own dome"
+  still wrong, left as it is: "flat ground under much rain grows 5 to 20 m, bogs and raised fens alike: loose peat sheds the rain with water 3 to 5 cm down, and litter so near the water is mostly kept"
+  forecast corrected: "fens in the dry east are not nearly none: 0.1 m or more on a quarter of the trial's floodplains under 700 mm, at most 1.2 m; on all of them over 700 mm"

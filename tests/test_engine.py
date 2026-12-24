@@ -687,3 +687,10 @@ def test_the_months_mean_level_loses_no_water_and_nears_many_steps():
     assert np.abs(mean - truth)[on].mean() < 0.5 * np.abs(now - truth)[on].mean()
     with pytest.raises(ValueError, match="level"):
         Engine(p, ["simple"], ["simple"], ["off"], level="end")
+
+
+def test_a_bog_beside_a_fen_leaves_the_fen_its_rule():
+    p = replace(PLACES, habitats=["floodplain"], **{k: getattr(PLACES, k)[:, :1] for k in ("soil_depth", "height", "wetness", "texture")}, area=np.ones((3, 1)), to_channel=np.full(3, 300.0), fen=np.ones(3, bool))
+    alone, beside = (Engine(replace(p, bog=np.array(b)), ["simple"], ["simple"], ["off"], cover="grass") for b in ([False] * 3, [False, True, False]))
+    assert alone.fenny.all() and beside.fenny[..., 0].ravel().tolist() == [True, False, True] and beside.boggy[..., 0].ravel().tolist() == [False, True, False]
+    np.testing.assert_array_equal(alone._feed.ravel()[[0, 2]], beside._feed.ravel()[[0, 2]])
