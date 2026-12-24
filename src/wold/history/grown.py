@@ -34,7 +34,7 @@ class Grown:
     and `height` how far the floodplain lies over its river, m.
 
     With `way` and `tan`, (squares, parts), m and rise over run, `bog` is (ages, squares, parts): the peat of equal parts of the ground of a square that is neither bank,
-    floodplain nor water, slowest to drain first."""
+    floodplain nor water, slowest to drain first. `label`: what must be said wherever a run on this peat is shown."""
 
     start: int
     age: np.ndarray
@@ -45,16 +45,20 @@ class Grown:
     height: np.ndarray | None = None
     way: np.ndarray | None = field(default=None, metadata={"new": True})
     tan: np.ndarray | None = field(default=None, metadata={"new": True})
+    label: str | None = field(default=None, metadata={"new": True})
 
     @classmethod
     def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":
         """From the two files of `wold peat` (history.nation), at squares of the national map. `bare`: squares they do not cover have no peat, and no sea behind
         their rivers, in place of an error. A run grown in parts of a square holds `way` and `tan`, and may cover fewer squares than the inputs; its bog is in m,
-        (ages, squares, parts), its fen in cm, (ages, squares)."""
+        (ages, squares, parts), its fen in cm, (ages, squares). It must hold a `label`."""
         with np.load(inputs) as z, np.load(run) as r:
             of = {(int(a), int(b)): i for i, (a, b) in enumerate(z["at"])}
             s = np.array([of.get((int(a), int(b)), -1) for a, b in zip(rows, columns, strict=True)])
+            label = str(r["label"]).strip() if "label" in r.files else ""
             if "way" in r.files:
+                if not label:
+                    raise ValueError(f"{run} holds peat in parts and no label to say how far to trust it")
                 its = {(int(a), int(b)): i for i, (a, b) in enumerate(r["at"])}
                 q = np.array([its.get((int(a), int(b)), -1) for a, b in zip(rows, columns, strict=True)])
                 s = np.where(q < 0, -1, s)
@@ -70,9 +74,9 @@ class Grown:
                 sea.sill[none] = np.inf
             if "way" in r.files:
                 bog, fen = np.where(none[:, None], 0, r["bog"][:, q]), np.where(none, 0, r["fen"][:, q] / 100)
-                return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, r["way"][q], r["tan"][q])
+                return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, r["way"][q], r["tan"][q], label)
             bog, fen = (np.where(none, 0, r[k][:, arm, s] / 100) for k in ("bog", "fen"))
-            return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None)
+            return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, label=label or None)
 
     def in_parts(self, many: int = 5) -> "Grown":
         """The same peat as `many` equal parts of each square, each like the whole."""

@@ -183,7 +183,8 @@ class MapGround:
             self._part_ground()
 
     def settings(self) -> dict:
-        """What this ground runs by, as plain values: `how`, the options, and `given`, a mark of each thing it was handed, with the place of each file."""
+        """What this ground runs by, as plain values: `how`, the options, and `given`, a mark of each thing it was handed, with the place of each file
+        and the label of the peat, to be shown with the run."""
         given = {}
         for k, v in self._given.items():
             if v is None:
@@ -193,7 +194,7 @@ class MapGround:
             elif k == "weather":
                 given[k] = v.settings() if hasattr(v, "settings") else {"mark": "not known: a function of the caller's"}
             else:
-                given[k] = {"mark": mark(Path(v) if k == "rivers" else v)} | ({"path": str(v)} if k == "rivers" else {})
+                given[k] = {"mark": mark(Path(v) if k == "rivers" else v)} | ({"path": str(v)} if k == "rivers" else {}) | ({"label": v.label} if k == "grown" and v.label else {})
         return {"how": self._how, "given": given}
 
     @classmethod
