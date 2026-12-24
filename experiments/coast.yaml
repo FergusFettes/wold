@@ -11,3 +11,13 @@ result:  # experiments/coast.py, on squares nearer to Britain than to Ireland, M
   Europe: "last joined 9,600 years ago, sooner cut off than foretold. The map ends 660 km east, off Norfolk, so a way in further out over the Dogger hills is not seen"
   islands: "Wight cut off 7,700 years ago, as foretold; Anglesey never, as its strait is narrower than a square; Orkney, Lewis, Mull and Man at every age"
 still missing: "what the drowned land was like. The store has no rock, soil, rivers or climate there; landsim's store covers it with soils and relief as it guessed them, and may stand in by name. And the map would have to reach further east for the way in"
+the drowned land as ground:  # written before it is built
+  known: "66,626 squares were Britain's 11,000 years ago and are sea now, 36,372 at 9,000, 9,697 at 7,000. landsim's store has height, drift, rock, texture and soil depth on all of them, by its own marks of low certainty but for texture, which is middling. Middle height 22 m under today's sea"
+  rule: "a drowned square keeps its own height, drift, texture and soil depth. What a square of a kilometre cannot tell, the shares of floodplain, slopes and hilltop and how high each stands over its stream, is borrowed whole from a square of today's lowland with the same drift and the nearest slope, drawn by the square's own number so that every run draws alike. Its climate is that of the nearest land. No rivers cross it from the national lines, so its streams are not limited"
+  through time: "a square is water once the sea has it, by century: its woods drown. Peat laid on it is lost to the count"
+  a guess by name: "`drowned='borrowed'`; off unless asked for. Never scored, and stays on this machine: the sea bed's drift and rock are EMODnet's, CC BY 4.0 by its own policy, its providers' terms not checked"
+  expected:
+    how wet: "the borrowed land is flatter than Britain: floodplain on 15 to 25 % of it, for about 8 % of today's land"
+    trees on it: "not told here; weald's to say"
+    today's land: "not one value moves"
+    cost: "a quarter more squares at the start, none by today"
