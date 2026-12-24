@@ -138,6 +138,63 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6
 
 
+def parted(bog, way=300.0):
+    """Peat in five parts of five squares, (centuries, squares, parts), from 1,000 years ago."""
+    from wold.history.grown import Grown
+
+    n, one = 5, np.ones((5, 1))
+    open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
+    return Grown(1000, 1000 - 100 * np.arange(len(bog)), bog, np.zeros(bog.shape[:2]), open_, way=np.full((n, 5), way), tan=np.full((n, 5), 0.01))
+
+
+def test_bog_takes_its_parts_of_the_slopes_and_no_other_ground(ground):
+    bog = np.zeros((1, 5, 5))
+    for n in range(5):
+        bog[0, n, : n + 1] = 1.0 + np.arange(n + 1)[::-1] / 10
+    plain, g = ground(1), ground(1, grown=parted(bog))
+    was, f = plain.forcing(range(1))["site_fraction"][0], g.forcing(range(1))
+    now = f["site_fraction"][0]
+    assert g.classes[-1].name == "bog" and [c.name for c in g.classes[:-1]] == [c.name for c in plain.classes]
+    np.testing.assert_allclose(now.sum(-1), 1, atol=1e-6)
+    np.testing.assert_array_equal(now[..., :-1][..., ~g.under_bog], was[..., ~g.under_bog])
+    y, x = g.at
+    slopes = was[y, x][:, g.under_bog].sum(1)
+    np.testing.assert_allclose(now[y, x, -1], slopes * np.arange(1, 6) / 5, atol=1e-6)
+    np.testing.assert_allclose(now[y, x][:, :-1][:, g.under_bog], was[y, x][:, g.under_bog] * (1 - np.arange(1, 6) / 5)[:, None], atol=1e-6)
+    np.testing.assert_allclose(f["soil_depth"][0][y, x, -1], [1.0, 1.0, 1.1, 1.1, 1.2])  # the middle wet part, the drier of two
+    assert (f["n_avail"][0][y, x, -1] == 10).all() and (f["n_avail"][0][y, x, :-1] == 1e6).all()
+    assert all(v.shape[-1 if v.ndim == 4 else 3] == len(g.classes) for k, v in f.items() if k in ("water_depth", "aet_pet_tm", "wetness", "flood_days", "scour", "base_status"))
+    g.accept(0, {"crown_cover": np.full((*g.grid.shape, len(g.classes)), 0.5)})
+    g.forcing(range(1, 2))
+
+
+def test_no_peat_in_any_part_is_no_bog(ground):
+    a, b = ground(1).forcing(range(1)), ground(1, grown=parted(np.zeros((1, 5, 5)))).forcing(range(1))
+    assert (b["site_fraction"][..., -1] == 0).all()
+    for k in ("site_fraction", "wetness", "water_depth", "moisture"):
+        np.testing.assert_allclose(b[k] if k == "moisture" else np.delete(b[k], -1, 3 if k != "water_depth" else 3), a[k], rtol=1e-5)
+
+
+def test_five_equal_parts_give_the_bog_of_one_whole_square(ground):
+    """The water, peat and nitrogen of the class are those a whole square had."""
+    from dataclasses import replace
+
+    new = parted(np.full((1, 5, 5), 1.5))
+    old = replace(new, bog=new.bog[..., 0], way=None, tan=None, open=replace(new.open, to_channel=np.full(5, 300.0)))
+    a, b = (ground(1, grown=v).forcing(range(1)) for v in (old, new))
+    y, x = np.nonzero(b["site_fraction"][0][..., -1] > 0)
+    h = np.flatnonzero(a["n_avail"][0, y[0], x[0]] < 1e5)[0]
+    for k in ("water_depth", "wetness", "aet_pet_tm", "soil_depth", "base_status", "n_avail"):
+        np.testing.assert_allclose(b[k][0, y, x, -1], a[k][0, y, x, h], rtol=1e-6)
+
+
+def test_a_part_of_bog_does_not_come_and_go():
+    from wold.history.grown import lasting
+
+    peat = np.array([0.0, 0.09, 0.11, 0.09, 0.02, 0.005, 0.05, 0.1])[:, None]
+    assert lasting(peat, 0.1)[:, 0].tolist() == [False, False, True, True, True, False, False, True]
+
+
 def test_the_years_not_worked_are_the_worked_ones_again(ground):
     g, whole = ground(10, worked=20), ground(10)
     a, b = ([x.forcing(range(y, y + 10)) for y in range(0, 120, 10)] for x in (g, whole))
