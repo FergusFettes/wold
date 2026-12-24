@@ -203,3 +203,11 @@ def test_cells_of_25_and_50_m_share_their_wetness(raw, tmp_path):
         assert all(n * fine.res % 50 == 0 for n in fine.shape)
     with pytest.raises(ValueError, match="share their wetness"):
         cut(Grid("EPSG:27700", 25, box[0] + 25, box[1], box[0] + 525, box[1] + 500), "open", tmp_path / "x", raw, habitat_preset="mosaic", terrain="os_terrain50_smooth")
+
+
+def test_the_card_of_a_small_cell_says_that_water_wants_a_kilometre(store):
+    from wold.card import faults
+
+    m = store[1]
+    assert m["res"] == 1000 and not any("valley floor" in v for v in faults(m))
+    assert any("valley floor" in v for v in faults(m | {"res": 100}))
