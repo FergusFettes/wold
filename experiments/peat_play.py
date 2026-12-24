@@ -12,7 +12,7 @@ import numpy as np
 from wold.history.peat import BOG_M
 
 FAULTS = ("Bogs begin too early. {own} The deepest square holds {deepest:.0f} m. Fens are grown only on today's floodplains, which are given. "
-          "Their summer water is too deep under dry skies. The coast, silt, lakes, cutting and draining are not in it, nor is Ireland.")
+          "Their summer water is too deep under dry skies. The land lost to the sea, inland silt, lakes, cutting and draining are not in it, nor is Ireland.")
 NAMES = {"warmth": "evaporation by warmth", "sun": "evaporation by sun, damp and wind"}
 KINDS = {"labels": ["None", "Fen", "Raised bog", "Blanket bog", "Carr", "Marsh", "Saltmarsh"], "colours": ["#dcd9c4", "#6fa287", "#a35d6a", "#7a4a63", "#3f6f58", "#8fb7c9", "#c9a25a"], "none": 255}
 FEN, BLANKET = 1, 3
@@ -42,6 +42,7 @@ def first_bogs(z, a: int) -> list[dict]:
 OWN = {  # by the start of a run's name
     "": "Flat wet ground grows far too much.",
     "litter-": "The fens of the dry east are missing, the Fens themselves bare: litter falls only on the surface, and sedges put most of theirs under ground.",
+    "sea-": "Hill bogs are too deep, 1.1 m in the middle for 0.2 to 0.8 at the probes, and the fens behind the sea begin thousands of years late and stay thin.",
 }
 
 

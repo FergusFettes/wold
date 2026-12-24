@@ -77,3 +77,13 @@ result, the third run:  # litter that rots on under water
   depth: "hill bogs 0.23 m in the middle, for 1.43; the probes have 0.2 to 0.8. Where wold and landsim both have peat their depths still run against each other, -0.31"
   lost: "fens: on 22 % of squares with floodplain, for 81, and on none under 800 mm of rain. The Fens are bare. Litter as roots, in the fourth run, is for that"
   cost: "1775 s, 30 minutes, on 14 threads"
+result, the fourth run:  # litter under water and as roots, the sea and its silt
+  bogs: "on 30.1 % of squares, 1.14 m in the middle on hills and 1.72 over all; as foretold. Begun 11,100 years ago in the middle. All bog peat 141 km3; landsim's peat 142"
+  maps, build squares: "finds 75 %, right 42, where 37 to 39 was foretold; as many of the wettest squares 74 and 41. 1 point better than the rain on both, for 2 in the third run. On landsim's ruler 86 and 69, the wettest 77 and 71"
+  fens under 800 mm of rain: "on 28 % of squares with floodplain under 10 m, 15 to 25 foretold: over. On 0.7 % above 10 m, under 2 foretold"
+  fens in wetter land: "on 62 %, 65 to 80 foretold: just under; 1.6 m in the middle"
+  the Fens themselves: "on a third of squares, 0.23 m in the middle, begun 1,600 years ago; thin and late, as foretold, where landsim has 3.7 m"
+  Granlund's ceiling: "8 % of 744 flat bogs under 1,000 mm of rain stand over it, for 3"
+  cost: "2015 s, 34 minutes, on 14 threads"
+  so: "the sea earns its place: it puts fens where the sea backs rivers up and hardly elsewhere in the dry east. Roots cost the hills: 1.14 m for 0.23, the probes 0.2 to 0.8, and a point over the rain"
+  the Fens' late start: "today's ground, silt and all, lies too high for the sea to reach before; the ground before is needed for the living world"
