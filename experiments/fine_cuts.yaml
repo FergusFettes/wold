@@ -14,3 +14,6 @@ expected, before the cuts:
   - "wetness passes in the Lakes, Rannoch and Breckland, within 3 %. The Humber is the risk: 0.855 to 0.903 in the trial, 5.6 %"
   - "lidar passes: the Lakes 3.3 m to 0.7, the Humber as it was, Breckland as it was"
   - "a box takes under 10 s"
+first result: "FAILED on two of eight: habitats in the Lakes, 2.6 points of upper slope gone to steep, and on the Humber, 2.04 of valley floor gone to lower slope. Wetness within 2.6 % in all four, lidar passes in all three"
+why the Lakes: "steep is 30 degrees or more on pixels of 50 m, and finer pixels are steeper: 15.4 % of the box at 12.5 m, 13.1 at 50 m. The ground does the same: lidar has 13.0 % at 50 m, 15.5 at 20 m, 16.9 at 10 m. So the class changes its meaning with the pixel"
+mend, before it is run: "steepness on smoothed ground is measured over the 50 m between the map's heights, at every pixel. Expected: the Lakes pass with 1 point or less, the Humber stays at its 2.04, which is a miss and is left as one"

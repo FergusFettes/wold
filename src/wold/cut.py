@@ -48,7 +48,7 @@ from .sources.ground import (
     river_ways,
     transmissivity,
 )
-from .sources.terrain import ELEVATION, NATIVE_M
+from .sources.terrain import ELEVATION, HOLDS_M, NATIVE_M
 
 # Ordered source ids per variable; a later source fills cells the earlier ones leave empty.
 REGIONS = {
@@ -253,8 +253,15 @@ def _pixel_grid(grid: Grid, terrain: str) -> tuple[Grid, int, int]:
     f = round(grid.res / NATIVE_M[terrain])
     if f < 2:
         raise ValueError(f"{terrain} is too coarse to divide a {grid.res} m cell")
+    if grid.res < (w := habitat.P["wetness_pixel_m"]) and any(v % w for v in grid.bounds):
+        raise ValueError(f"cells under {w:g} m share their wetness: give a box with its edges on whole {w:g} m")
     halo = math.ceil(1000 / grid.res)
     return grid.refine(f, pad_cells=halo), f, halo
+
+
+def _over(terrain: str, fine: Grid) -> int:
+    """Pixels to either side over which steepness is measured, so that a class means the same whatever the cell."""
+    return max(1, round(HOLDS_M.get(terrain, fine.res) / fine.res))
 
 
 def _inputs(raw: Raw, fine: Grid, plan: dict, terrain: str, water_mode: str) -> dict:
@@ -322,6 +329,8 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
     if scratch is None:
         h, tally = _whole(raw, box, rules, _on_pixels(up, grid, f), context)
     else:
+        if grid.res < habitat.P["wetness_pixel_m"]:
+            raise ValueError("a cut split by basin takes cells of 50 m or more")
         if context is not None or flood_rule != "path":
             raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
         how = Parts(scratch, group_px, block)
@@ -371,7 +380,7 @@ def _pixels(raw: Raw, box: Box, rules: Rules, context: Grid | None):
     px = habitat.classify(
         i["z"], fine, i["water"], runoff.repeat(f, 0).repeat(f, 1), rivers, share=_share(ground, fine.shape), dug=i["dug"],
         trans=transmissivity(ground) if ground else None, flood_rule=rules.floodplain, cell=f, courses=i["course"], heights=rules.heights,
-        ways=None if rivers else _ways(raw, fine, i["z"], plan, rules.follow), beds=rules.beds)
+        ways=None if rivers else _ways(raw, fine, i["z"], plan, rules.follow), beds=rules.beds, over=_over(terrain, fine))
     core = (slice(halo * f, -halo * f),) * 2
     fifths = {}
     if rules.parts:
@@ -506,7 +515,7 @@ def _by_basin(raw: Raw, box: Box, rules: Rules, how: Parts, up: np.ndarray | Non
                 wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
                                       area_km2=rt.count * (res * res / 1e6) if wet_area is None else
                                       wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
-                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights)
+                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights, _over(terrain, fine))
                 core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
                 free = habitat.free_share(p) if rules.parts else None
@@ -580,7 +589,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     wanted = {s for ids in plan.values() for s in ids} | set(also)
     if habitat_preset:
         wanted |= {terrain} if terrain else set()
-        wanted |= {"os_terrain50"} if context is not None else set()
+        wanted |= {"os_terrain50"} if context is not None or grid.crs == "EPSG:27700" else set()
     licence.check({s: raw.registry[s]["licence"] for s in wanted}, profile)
 
     root = Path(out) / profile
@@ -660,7 +669,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         for k, v in h.items():
             name = f"{k}[class]"
             full[name] = v
-            extra = {s: 1.0 for s in plan["substrate"] + (plan["depth"] if k == "soil_depth" else [])}
+            extra = {s: 1.0 for s in plan["substrate"] + (plan["depth"] if k == "soil_depth" else []) + (["os_terrain50"] if k == "hill_lift" else [])}
             declare(name, "habitat", *HABITAT[name], np.isfinite(v).all(-1), src | extra, confidence="prior")
         if "base_status[class]" not in full:
             fields["base_status[class]"] = {"group": "habitat", "units": "0-1", "status": "missing", "land_coverage": 0.0,

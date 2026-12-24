@@ -13,6 +13,7 @@ import wold
 from wold.cut import cut
 from wold.grid import Grid, utm_grid
 from wold.sources.ground import _drained_length, cut_off
+from wold.store import fetch
 
 
 def same(a, b):
@@ -167,3 +168,31 @@ def test_a_river_cut_off_by_the_window_is_reported(raw, tmp_path):
         m = cut(BOX, "open", tmp_path / "cut", raw, habitat_preset="mosaic")
     assert m["habitat"]["cut_off_rivers"]["cells"] > 0
     assert "cut off from part of its catchment" in (tmp_path / "cut/open/CARD.md").read_text()
+
+
+def test_smoothed_heights_do_not_depend_on_the_box(raw):
+    from conftest import X0, Y0
+
+    from wold.sources.terrain import os_terrain50, os_terrain50_smooth
+
+    big = Grid("EPSG:27700", 12.5, X0 + 4000, Y0 + 8000, X0 + 12_000, Y0 + 14_000)
+    small = Grid("EPSG:27700", 12.5, X0 + 9000, Y0 + 9000, X0 + 11_000, Y0 + 11_000)
+    a, b = os_terrain50_smooth(raw, big), os_terrain50_smooth(raw, small)
+    assert np.allclose(a[240:400, 400:560], b, atol=1e-6)
+    coarse = os_terrain50(raw, Grid("EPSG:27700", 50, *small.bounds))
+    assert np.abs(b.reshape(40, 4, 40, 4).mean((1, 3)) - coarse).max() < 0.5
+
+
+def test_cells_of_25_and_50_m_share_their_wetness(raw, tmp_path):
+    from conftest import X0, Y0
+
+    box, got = (X0 + 10_000, Y0 + 12_000, X0 + 11_000, Y0 + 13_000), {}
+    for res in (25, 50):
+        m = cut(Grid("EPSG:27700", res, *box), "open", tmp_path / str(res), raw, habitat_preset="mosaic", terrain="os_terrain50_smooth")
+        f = fetch(box, "open", tmp_path / str(res)).fields
+        got[res] = np.nan_to_num(f["wetness[class]"] * f["site_fraction[class]"])[..., 3:].sum(-1) / np.maximum(f["site_fraction[class]"][..., 3:].sum(-1), 1e-9)
+    assert {"os_terrain50", "os_terrain50_smooth"} <= set(m["sources"])
+    land = got[50] > 0
+    assert np.allclose(got[25][::2, ::2][land], got[50][land], rtol=0.2)
+    with pytest.raises(ValueError, match="share their wetness"):
+        cut(Grid("EPSG:27700", 25, box[0] + 25, box[1], box[0] + 525, box[1] + 500), "open", tmp_path / "x", raw, habitat_preset="mosaic", terrain="os_terrain50_smooth")

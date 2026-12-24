@@ -15,6 +15,21 @@ sources:
     - path: os_terrain50/terr50_gagg_gb.zip
       url: https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect
       sha256: d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7
+  os_terrain50_smooth:
+    title: OS Terrain 50, smoothed by wold to pixels of 12.5 m
+    had: 'the file of os_terrain50: wold raw os_terrain50'
+    version: OS Downloads API, Terrain50 GB
+    licence:
+      class: open-attrib
+      name: Open Government Licence v3.0
+      url: https://www.ordnancesurvey.co.uk/products/os-terrain-50
+      attribution: Contains OS data © Crown copyright and database right 2026
+      verified: '2026-12-12: OS OpenData, OGL v3'
+    notes: A cubic spline through heights 50 m apart. No new shape, whatever the size of the cell.
+    files:
+    - path: os_terrain50/terr50_gagg_gb.zip
+      url: https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect
+      sha256: d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7
   copernicus_glo30:
     title: Copernicus DEM GLO-30 Public (1 arc-second DSM)
     had: cut

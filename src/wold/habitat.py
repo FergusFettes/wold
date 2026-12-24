@@ -90,9 +90,13 @@ def classes(floodplain_flood_days: float | None = None, **bank) -> list[dict]:
     return [c | other.get(c["name"], {}) for c in CLASSES]
 
 
-def slope_deg(z: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Slope (degrees) and the eastward and northward gradients, central differences."""
-    dr, dc = np.gradient(z, res)
+def slope_deg(z: np.ndarray, res: float, over: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Slope (degrees) and the eastward and northward gradients, central differences between pixels `over` to either side."""
+    if over > 1:
+        p = np.pad(z, over, mode="edge")
+        dr, dc = ((np.roll(p, -over, a) - np.roll(p, over, a))[over:-over, over:-over] / (2 * over * res) for a in (0, 1))
+    else:
+        dr, dc = np.gradient(z, res)
     return np.degrees(np.arctan(np.hypot(dr, dc))), dc, -dr
 
 
@@ -339,7 +343,9 @@ def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.nd
 
 
 def wetness_step(cell: int, res: float) -> int:
-    """How many pixels along a side wetness averages. It divides the cell, so the result does not depend on the box."""
+    """How many pixels along a side wetness averages. It divides the cell, or cells smaller than that share squares of the grid, so the result does not depend on the box."""
+    if cell * res < P["wetness_pixel_m"]:
+        return round(P["wetness_pixel_m"] / res)
     return min((n for n in range(1, cell + 1) if cell % n == 0), key=lambda n: abs(math.log(n * res / P["wetness_pixel_m"])))
 
 
@@ -467,8 +473,8 @@ def joined_rivers(narrow: np.ndarray, met: np.ndarray) -> np.ndarray:
     return keep[lab]
 
 
-def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray, heights: str = "water") -> Pixels:
-    """Classes and strips. Classes follow the shape of the ground, whatever `heights` counts from. A pixel depends on nothing further than one kilometre away."""
+def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray, heights: str = "water", over: int = 1) -> Pixels:
+    """Classes and strips. Classes follow the shape of the ground, whatever `heights` counts from. Steepness is measured `over` pixels to either side. A pixel depends on nothing further than one kilometre away."""
     upa, channel = rt.count * (res * res / 1e6), rt.channel
     width = channel_width(rt.flow)
     half = res / 2
@@ -497,7 +503,7 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
         bank = np.maximum(bank, own)
     bank = np.minimum(bank, 1 - wshare)
 
-    slope = np.nan_to_num(slope_deg(z, res)[0])
+    slope = np.nan_to_num(slope_deg(z, res, over)[0])
     kind = FLOOR + np.digitize(rt.hand, P["band_edges_m"])
     kind = np.where(rt.flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
@@ -508,7 +514,7 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
              flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water",
-             ways=None, beds: str = "even") -> Pixels:
+             ways=None, beds: str = "even", over: int = 1) -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
     rivers for water to follow, `ways` in place of `courses` which way too (`sources.ground.river_ways`). `beds` "pixel" takes each river pixel's own ground. `runoff_mm` is one number or one per pixel."""
@@ -523,7 +529,7 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
                   None if rivers or wetness_step(cell or math.gcd(*z.shape), res) > 1 else rt.count * (res * res / 1e6))
-    return pixel_shares(z, res, mapped, rt, river, wet, heights)
+    return pixel_shares(z, res, mapped, rt, river, wet, heights, over)
 
 
 def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False, up: np.ndarray | None = None) -> dict[str, np.ndarray]:

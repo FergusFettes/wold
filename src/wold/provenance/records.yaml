@@ -180,6 +180,14 @@ rules:
     read: none
     how: only the order of the materials is argued for
     numbers: {100.0: 'chalk and limestone, m2 a day', 20.0: 'sandstone, sand and gravel', 6: rock class, 15: rock class, 8: cover class}
+  smoothed heights:
+    code: [sources.terrain.os_terrain50_smooth, cut._over]
+    equation: "cubic spline through heights 50 m apart, read at the middle of each pixel"
+    status: measured
+    cite: ''
+    read: none
+    how: against lidar at 25 m on two build squares nearer than the 50 m squares and than straight lines between them, but for flat ground, where nothing helps (experiments/fine_cuts.yaml)
+    numbers: {50: 'm, between heights', 1000: 'm of margin, past which the edge is not felt', 3: cubic}
   natural lakes that a dam changed:
     code: [sources.ground.os_vmd_wild, sources.ground._lake_before, sources.ground._dammed, sources.ground.heart, sources.ground._vmd_of]
     equation: "today's reservoir, its shore moved in evenly until the surveyed area is left"
@@ -949,6 +957,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.terrain.ea_lidar
   - sources.terrain.os_square
   - sources.terrain.os_terrain50
+  - sources.terrain._terrain50
   - split.Layers.__init__
   - split.Layers.new
   - split.Layers.release
