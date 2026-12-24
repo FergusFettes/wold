@@ -7,7 +7,7 @@ strip narrower than a pixel keeps its true area. `PARAMS` holds every threshold 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numba
 import numpy as np
@@ -320,6 +320,8 @@ class Pixels:
     wetness: np.ndarray
     height: np.ndarray  # over the water, m
     bank_height: np.ndarray  # of the bank top over the water, m
+    meets: np.ndarray | None = None  # the pixel, as a flat index, where its way down first meets a channel or water; -1 if none
+    flow: np.ndarray | None = None  # mean, m3/s
 
 
 def free_share(px: Pixels) -> np.ndarray:
@@ -413,11 +415,12 @@ class Routing:
     flood: np.ndarray
     channel: np.ndarray
     drop: np.ndarray  # from the ground of that stream's pixel to its water, m
+    meets: np.ndarray | None = None  # that stream's pixel, as a flat index; -1 if none
 
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
           dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
-          flood_rule: str = "path", beds: str = "even") -> Routing:
+          flood_rule: str = "path", beds: str = "even", streams: bool = False) -> Routing:
     """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
     sixteenths, so they are exact in any order."""
     land, km2 = np.isfinite(z), res * res / 1e6
@@ -451,7 +454,8 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     else:
         flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(land, upa, NODATA).ravel(),
                              P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape) == 1
-    return Routing(count, flow, hand, flood, channel, drop)
+    meets = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), np.arange(1, z.size + 1)).reshape(z.shape) - 1 if streams else None
+    return Routing(count, flow, hand, flood, channel, drop, meets)
 
 
 def narrow_water(mapped: np.ndarray, channel: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray]:
@@ -514,7 +518,7 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
              flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water",
-             ways=None, beds: str = "even", over: int = 1) -> Pixels:
+             ways=None, beds: str = "even", over: int = 1, streams: bool = False) -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
     rivers for water to follow, `ways` in place of `courses` which way too (`sources.ground.river_ways`). `beds` "pixel" takes each river pixel's own ground. `runoff_mm` is one number or one per pixel."""
@@ -524,12 +528,28 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     else:
         zb = carve(z, courses if ways is None else ways)
     rt = route(_flow(zb, res, None if rivers else ways), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
-               runoff_mm, dug, inflow, inq, flood_rule, beds)
+               runoff_mm, dug, inflow, inq, flood_rule, beds, streams)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
                   None if rivers or wetness_step(cell or math.gcd(*z.shape), res) > 1 else rt.count * (res * res / 1e6))
-    return pixel_shares(z, res, mapped, rt, river, wet, heights, over)
+    px = pixel_shares(z, res, mapped, rt, river, wet, heights, over)
+    return replace(px, meets=rt.meets, flow=rt.flow * 1e3 / YEAR_S) if streams else px
+
+
+def cell_streams(meets: np.ndarray, flow: np.ndarray, f: int) -> dict[str, np.ndarray]:
+    """The stream of each cell of f by f pixels: its own if any pixel holds a channel or water, else that of the cell where most of its pixels first meet one.
+    `stream_east` and `stream_south`, in cells to it, and `stream_flow`, the largest mean flow there, m3/s. nan where the way down meets none."""
+    ny, nx = (n // f for n in meets.shape)
+    to = blocks(np.where(meets >= 0, meets // meets.shape[1] // f * nx + meets % meets.shape[1] // f, -1), f)
+    here = np.arange(ny * nx).reshape(ny, nx)
+    own = blocks(meets == np.arange(meets.size).reshape(meets.shape), f)
+    most = np.where(own, blocks(flow, f), 0).max(-1)
+    order = np.sort(to, -1)
+    n = (order[..., :, None] == order[..., None, :]).sum(-1) * (order >= 0)
+    at = np.where(own.any(-1), here, np.take_along_axis(order, n.argmax(-1)[..., None], -1)[..., 0])
+    ok = at >= 0
+    return {"stream_east": np.where(ok, at % nx - here % nx, np.nan), "stream_south": np.where(ok, at // nx - here // nx, np.nan), "stream_flow": np.where(ok, most.ravel()[at], np.nan)}
 
 
 def summarise(px: Pixels, f: int, base: np.ndarray | None, keep_empty: bool = False, up: np.ndarray | None = None) -> dict[str, np.ndarray]:

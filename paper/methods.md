@@ -209,7 +209,7 @@ Every rule and number in the modelling code has a record of its source and a sta
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 11 | 28 | 35 | 35 |
+| rules | 11 | 28 | 35 | 36 |
 | constants | 17 | 34 | 5 | 45 |
 | tables | 19 | 41 | 7 | 104 |
 

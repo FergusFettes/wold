@@ -96,6 +96,14 @@ rules:
     cite: O'Loughlin 1986; Montgomery and Dietrich 1994
     read: unread
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
+  the stream of a small cell:
+    code: [habitat.cell_streams]
+    equation: "its own channel or water; else the cell where most of its pixels first meet one on their way down"
+    status: prior
+    cite: ''
+    read: none
+    how: experiments/cell_streams.yaml. The largest flow in a cell stands for it. A cell by a ditch names the ditch
+    numbers: {}
   five parts of a square:
     code: [habitat.fifths, habitat.hollows, habitat.free_share]
     equation: 'ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2'

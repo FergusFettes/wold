@@ -173,3 +173,32 @@ def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw):
     for k in ("part_to_hollow", "part_drain", "part_slope"):
         assert one.fields[k].shape == (*BOX.shape, 5) and np.allclose(one.fields[k], two.fields[k], rtol=1e-4, equal_nan=True), k
     assert a["fields"]["rock_unit"]["enum"][-1] == "soft_clay"
+
+
+def test_a_cell_names_the_stream_it_drains_to():
+    """A channel down the third column of cells, all ground falling to it; the last row of pixels meets nothing."""
+    f, n = 2, 8
+    row, col = np.mgrid[0:n, 0:n]
+    meets = row * n + 5
+    meets[6:] = -1
+    flow = np.where(col == 5, 1.0 + row, 0.1)
+    got = habitat.cell_streams(meets, flow, f)
+    assert (got["stream_east"][:3] == np.array([2, 1, 0, -1])).all() and (got["stream_south"][:3] == 0).all()
+    assert (got["stream_flow"][:3] == np.array([[2.0], [4.0], [6.0]])).all()
+    assert np.isnan(got["stream_flow"][3]).all()
+
+
+def test_streams_are_the_same_from_a_wider_box(raw, tmp_path):
+    from conftest import X0, Y0
+
+    from wold.cut import cut
+    from wold.store import fetch
+
+    small, wide = (X0 + 9000, Y0 + 11_000, X0 + 11_000, Y0 + 13_000), (X0 + 8000, Y0 + 10_000, X0 + 12_000, Y0 + 14_000)
+    how = dict(habitat_preset="mosaic", terrain="os_terrain50_smooth", more=("streams",), context=Grid("EPSG:27700", 50, X0, Y0, X0 + 20_000, Y0 + 20_000))
+    a, b = (cut(Grid("EPSG:27700", 100, *v), "open", tmp_path / k, raw, **how) and fetch(small, "open", tmp_path / k).fields for k, v in (("a", small), ("b", wide)))
+    assert np.isfinite(a["stream_flow"]).mean() > 0.9
+    same = (a["stream_east"] == b["stream_east"]) & (a["stream_south"] == b["stream_south"])
+    assert same.mean() > 0.95
+    own = (a["stream_east"] == 0) & (a["stream_south"] == 0)
+    assert 0 < own.mean() < 1

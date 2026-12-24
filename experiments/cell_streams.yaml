@@ -11,3 +11,12 @@ test:  # cell_streams.py, the four boxes at 50 m
   - "the largest flow in the box within 10 % of the national river lines' largest there"
 expected, before it is built: "all pass but perhaps the last on the Humber, where the lines follow the recorded network and the box carries rivers in from 15 km only: the Trent or Ouse would come out far too small"
 not told: "the river that floods a plain. A cell beside a ditch names the ditch"
+first result, rivers from 15 km about:
+  named: "98.1 to 100 % of land. 3 to 4 % of cells hold a stream; the middle way to it is 510 to 710 m. Passes"
+  names itself: "all, and the flow is one. Passes"
+  not higher: "99.7 % or more, but 92.1 on the Humber: FAILS there. Its ditches cross ground flatter than the map's error"
+  largest flow: "1.02 of the lines' in the Lakes and Rannoch; 0.66 in Breckland and 0.01 on the Humber, where the Ouse is lost: FAILS on both"
+second run, before it is run: "the same with a wider box that holds the whole basin of each river: the Humber 160 by 220 km, Breckland 65 by 50. Expected: within 10 % on both, at under a minute and 4 GB"
+second result: "Humber 135 m3/s where the lines have 144, 0.94; Breckland 1.00. Passes. 72 and 63 s on a busy machine, 3.7 and 1.9 GB"
+so: "built, by name. Fifteen of sixteen tests pass; the Humber's 92.1 % of streams no higher than their cell stays a miss"
+use: "the wider box must hold the whole basin of the rivers that cross the cells, or their flow comes out small; the cut warns of it"

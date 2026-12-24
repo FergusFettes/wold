@@ -53,7 +53,7 @@ def main(argv=None) -> None:
     c.add_argument("--bands", metavar="NORTHING[,NORTHING]", help="with --split, cut the box in bands parted here, each by itself; rivers may not reach 100 km past a band")
     c.add_argument("--follow", choices=FOLLOW, default="arrows", help="which way mapped rivers run in Great Britain: as the map says, or as the terrain lets them, as before 2026-12-23")
     c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
-    c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. parts: each cell's free ground in fifths by its drainage")
+    c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. parts: each cell's free ground in fifths by its drainage. streams: which cell's stream each cell drains to, and its flow; boxes only")
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
     r = sub.add_parser("recut", help="cut a store again by the settings in its manifest, and say what differs")
