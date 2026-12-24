@@ -43,8 +43,9 @@ OWN = {  # by the start of a run's name
     "": "Flat wet ground grows far too much.",
     "litter-": "The fens of the dry east are missing, the Fens themselves bare: litter falls only on the surface, and sedges put most of theirs under ground.",
     "sea-": "Hill bogs are too deep, 1.1 m in the middle for 0.2 to 0.8 at the probes, and the fens behind the sea begin thousands of years late and stay thin.",
+    "before-": "The low ground starts below today's by what was laid on it since: read off boreholes in the Fens, their middle depths by height elsewhere, a guess. So where lowland fens lie and how deep is partly given, not found.",
 }
-SHORT = {"": "first run", "level-": "corrected", "litter-": "litter mended", "sea-": "sea and roots"}
+SHORT = {"": "first run", "level-": "corrected", "litter-": "litter mended", "sea-": "sea and roots", "before-": "ground as it was"}
 
 
 def main(run: str, history: str, folder: str, name: str = "", apart: str = "") -> None:
