@@ -23,7 +23,7 @@ NOT_RULES = {
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
-                       "SUBSTRATE", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
+                       "SUBSTRATE", "LEVELS", "DRIFT_UNITS", "ROCK_UNITS", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
     "sources.records": {"TERRACLIMATE", "VARIABLES", "FIRST_YEAR"},
     "rivers": {"PARAMS", "P", "BRITAIN"}, "gates": {"PARAMS", "P", "STEPS"},
     "history.peat": {"RULES"}, "history.guard": {"BRITAIN"}, "history.climate": {"STEP", "DATA"}, "history.sea": {"DATA"}, "history.coast": {"FLOOR"}, "history.start": {"LINES_ACROSS", "LINES_M"},

@@ -1,0 +1,40 @@
+# What ground may be called tight: the flow each deposit carries, from what the source says of it and from flows measured in it, never from where peat is mapped
+asked: "history/start.py calls a square tight if transmissivity x slope over twice the way to a river is under the spare rain. transmissivity() in sources/ground.py gives 5, 10, 20 or 100 m2 a day, all assumed. Too much flat till, gravel and raised beach comes
+  out tight (peat_early.yaml)"
+kept apart: "worked on out/peat-early/tight-ground-blind.npz, 7,971 build squares without bog or mapped peat. The shares of peat by drift in peat_early.yaml had been read; no value here is chosen by them. wold-engine tells the result on the map"
+found, classes against the names BGS gives (625k superficial, 14 kinds):
+  river terraces: "5,745 km2 are read as glacial sand and gravel, since the rule SAND AND GRAVEL comes before TERRACE, so the class river_terrace is never used. Same flow; texture loamy sand for sandy loam, base status 0.40 for 0.45"
+  brickearth: "500 km2 of silt are read as no drift, as no rule names it: the ground then takes the flow and texture of the rock below"
+  the rest: "as BGS says. Raised marine deposits are given as sand and gravel; the map does not part the silts among them"
+found, measured conductivity: # MacDonald et al. 2012, J. Hydrol. 434, 130, table 1, read; in place, Guelph permeameter, one metre or more under the soil; Morayshire only
+  m a day, quartiles: "till 0.006, 0.027, 0.10 (13); glaciofluvial 0.9, 3.4, 6.2 (8); raised marine 0.9, 1.7, 3.0 (8, silts 0.013 and 0.58); blown sand 4.4, 8.6, 9.5, all three"
+  the paper's caution: "within each deposit the range is great, and the names sand, silt and gravel tell little of the flow; the finest tenth of the grains and the packing do"
+what it says of the flows now given: "a flow is conductivity times metres of wet ground. The 20 for sand and gravel needs 6 m of it, for raised beach 12, for blown sand 2: fair guesses all. The 5 for till needs 185 m: too high by far, unless till drains
+  through a weathered top, which was not measured here"
+share of squares tight:  # now; then the middle conductivity through 3, 10 and 30 m of wet ground
+  till, 2,181: "67 %; 91, 90, 88"
+  glacial sand and gravel, 528: "10 %; 25, 4, 0"
+  raised beach, 102: "51 %; 87, 57, 24"
+  blown sand, 41: "44 %; 39, 10, 0"
+so far: "this source does not free raised beach unless it is wet through some 30 m, and it makes till tighter, not looser. The unknown is the thickness of wet ground, and it matters as much as the conductivity"
+not to be used: "the British map of the thickness of loose ground is non-commercial (docs/release-blockers.md), so no store for release may rest on it"
+waits on: "pumping tests by deposit and rock (Allen et al. 1997, Jones et al. 2000) and weathered till, asked of the librarian. No flow is changed before then"
+flows by rock and drift, counted before any is taken on:  # tight_ground.py; medians in reports/library/ground-flow-1.md (Allen 1997, Jones 2000, Graham 2009, OR/15/028, MacDonald 2012)
+  faults in the rock classes: "one class sandstone, 20 m2 a day, holds Permo-Triassic sandstone (middle of 763 sites 206), Old Red of Wales (14) and the greywackes of the Southern Uplands (Gala and Hawick, 7,800 km2), hard rock. Millstone Grit, 5,576 km2, is read
+    as mudstone at 5; measured 26. London Clay and kin, 6,606 km2, are read as loose sand at 20"
+  what the rule leaves out: "where there is drift the rock below counts for nothing. Yet the middle till lets down 27 mm a day, some ten times the spare rain, so it hands that rain to the rock"
+  arms: "now; measured flows with the cover alone; measured flows with cover and rock below adding up wherever the cover lets the spare rain down. Drift wet through 10 m, a prior"
+  share of squares tight, of 7,971: "52 %; 55; 41"
+  till: "67 %; 90; 42. With 3 or 30 m wet in place of 10 the last is 42 and 41"
+  raised beach: "51 %; 57; 41. With 3 m 59, with 30 m 18"
+  bare rock: "Millstone Grit 85 to 31, older hard rock 71 to 45, Old Red 48 and 62 to 13 and 39; London Clay 8 to 32; the old rocks of the Highlands 93 to 98 before, 100 after"
+  leans: "pumped holes are sunk where water is hoped for, so rock comes out too open; Lewisian, Moine and Dalradian rest on one to three tests each. Rock that is already full carries no more, which this does not see. The 5 for London Clay is assumed, as for mudstone"
+  so: "for till the question is not how tight it is but whether the rock below may carry what it lets down. That is a rule of water, for wold-engine to judge; the classes and their flows are for the maps side"
+written as a rule, beside the present one:  # sources/ground.py flows(), bgs625k_units(); the count above came from an earlier form of tight_ground.py, commit 6ca3cac
+  formula, wold-engine's: "carried = T_drift x slope / (2 x way) + min(T_rock x slope / (2 x way), K_down); tight if that is under the spare rain"
+  units: "ten kinds of rock split from the 16 classes by the name and period BGS gives, whose own codes stay; river terrace and brickearth mended among the drifts. National file out/ground-units/units-1.npz, sha256 f7ba00d3a92e"
+  squares tight, of 7,971: "52 % now; 41, 39 and 35 with drift at its low, middle and high conductivity"
+  till, 2,181: "67 %; 42, 42 and 40: the rock below decides, not the till"
+  others: "raised beach 51; 51, 39, 29. Glacial gravel 14; 11, 1, 0. Clay-with-flints 90; 8, 8, 7. Bare older hard rock 70 to 40, Millstone Grit 81 to 29, London Clay 6 to 33, Moine and Dalradian 94 to 100"
+  assumed still: "10 m of wet drift; lake clay, alluvium, peat, landslip and brickearth; chalk, limestone and mudstone as before. The till is Morayshire's, sandy: clayey tills of England may be far tighter and would then bind. Asked of the librarian"
+  not done: "nothing in a store or a default has changed"

@@ -143,6 +143,11 @@
 | sources.ground.SUPERFICIAL_RULES | keywords of cover | prior | landsim | none | in the code |
 | sources.ground.BEDROCK_BASE | base status of each rock | prior | landsim | none | in the code |
 | sources.ground.SUPERFICIAL_BASE | base status of each cover | prior | landsim | none | in the code |
+| sources.ground.LAID_ROCK | classes that a unit named by age may come from | prior |  | none | in the code |
+| sources.ground.UNIT_RULES | units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales | prior |  | none | in the code |
+| sources.ground.ROCK_FLOW | m2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate, Tertiary and unknown | adapted | Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Mercia Mudstone, Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3) | none | in the code |
+| sources.ground.DRIFT_FLOW | m a day, low, middle, high: till 13 sites, glacial gravel 8, raised beach 8. River terrace as glacial gravel, clay-with-flints as till; lake and sea clay, alluvium, peat, landslip and brickearth assumed | adapted | MacDonald et al. 2012, table 1, quartiles; blown sand its three sites | none | in the code |
+| sources.ground.WET_DRIFT_M | m of drift that carry water, one number for all | prior | experiments/tight_ground.yaml | none | 10.0 |
 | sources.ground.TIGHT_COVER | covers that drain slowly | prior |  | none | in the code |
 | engine.core.SHED_MM | longest single move of water out of loose peat, mm; a numerical step | prior | experiments/peat_speed.yaml | none | 5.0 |
 | engine.stream.DEEP_M | m of ground that water spreads through from a stream | prior |  | none | 5.0 |
