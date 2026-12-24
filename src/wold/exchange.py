@@ -80,10 +80,11 @@ class MapGround:
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
     asked for at once. `grown`: peat and sea that change each century, in place of today's peat. `rivers`: the national river lines (`wold rivers`); with them low ground
     takes from its stream no more than comes down it, without them as much as it wants. `coast`: a square turns to water in the century
-    that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. A bog covers its square but for the bank and the floodplain and keeps the
+    that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. `worked`: the years
+    of each century that are worked; the rest are those again, in the same order, with the crowns they had. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, **engine):
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -116,6 +117,9 @@ class MapGround:
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
             self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
             how |= {"net": n, "net_land": dry_land}
+        if not 0 < worked <= 100:
+            raise ValueError("a century has 1 to 100 years to work")
+        self.worked, self.kept, self.kept_of = worked, {}, None
         self.under = None if coast is None else (coast, (slice(y0, y0 + land.shape[0]), slice(x0, x0 + land.shape[1])))
         if coast is not None and grown is None:
             raise ValueError("a coast that moves needs `grown`, which tells the age")
@@ -187,6 +191,17 @@ class MapGround:
             out["water_depth"][j, h], out["wetness"][j, h] = 0.0, 1.0
         return out
 
+    def _again(self, year: int) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+        """The fields of `year`: worked, or those of the year of its century that stands for it."""
+        century, y = divmod(year, 100)
+        if self.worked == 100:
+            return self._year(year)
+        if century != self.kept_of:
+            self.kept, self.kept_of = {}, century
+        if y % self.worked not in self.kept:
+            self.kept[y % self.worked] = self._year(year)
+        return self.kept[y % self.worked]
+
     def _year(self, year: int) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
         f = self.fields
         if self.grown is not None:
@@ -221,7 +236,7 @@ class MapGround:
             self.crowns = {}
         for y in years:
             if y not in self.done:
-                self.done[y], self.last = self._year(y), y
+                self.done[y], self.last = self._again(y), y
         rows = [self.done[y][0] | (self.done[y][1] if slow else {}) for y in years]
         return {k: np.stack([f[k][part] for f in rows]) for k in rows[0]}
 

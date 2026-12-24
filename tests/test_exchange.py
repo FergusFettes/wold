@@ -128,6 +128,18 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6
 
 
+def test_the_years_not_worked_are_the_worked_ones_again(ground):
+    g, whole = ground(10, worked=20), ground(10)
+    a, b = ([x.forcing(range(y, y + 10)) for y in range(0, 120, 10)] for x in (g, whole))
+    for k in a[0]:
+        np.testing.assert_array_equal(a[1][k], b[1][k])
+        np.testing.assert_array_equal(a[9][k], a[1][k])
+        np.testing.assert_array_equal(a[8][k], a[0][k])
+    assert g.kept_of == 1 and len(g.kept) == 20
+    with pytest.raises(ValueError, match="1 to 100"):
+        ground(1, worked=0)
+
+
 def test_a_square_turns_to_water_in_the_century_the_sea_takes_it(ground):
     from wold.history.coast import Coast
     from wold.history.grown import Grown
