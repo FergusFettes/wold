@@ -14,6 +14,8 @@
 | history.peat.DENSITY | kg/m3 of peat | published | 35 samples of the Dee, Swinnen et al. 2019 | 128.0 |
 | history.peat.FRESH | kg/m3 of fresh litter, the least of theirs | published | Frolking et al. 2010 | 50.0 |
 | history.peat.OXIC | rot a year in air at 10 degC | published | Swinnen et al. 2019 | 0.0215 |
+| history.peat.DROWNED | rot of litter at the water, over its best rate | published | Frolking et al. 2010, table 2 | 0.3 |
+| history.peat.FADE_M | m under the water in which that rot falls by e | published | Frolking et al. 2010, table 2 | 0.3 |
 | history.peat.ROT | rot a year in water at 10 degC | published | Clymo 1984, secondhand | 0.0001 |
 | history.peat.LITTER_K | first rot of bog plants' litter, a year | published | Frolking et al. 2010, table 1 | 0.22 |
 | history.peat.SEDGE_K | first rot of sedges' litter, a year | published | Frolking et al. 2010, table 1 | 0.57 |

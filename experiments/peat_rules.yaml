@@ -14,3 +14,13 @@ a limit on the dome:
   landsim: "peat may stand 6 m x root(spare rain / 300 mm) over the ground's water, and dries by what is over. The 6 m is a prior with no source"
   Ingram's mound: "height^2 / half-width^2 = spare rain / conductivity. With the conductivity measured for blanket peat, 4.4e-10 m/s (Morris et al. 2022), 300 mm of spare rain and 300 m to a drain hold up hundreds of metres; 6 m needs 2e-5 m/s, that of loose surface peat. So the mound of deep peat does not limit these bogs, and landsim's 6 m is not Ingram's"
   so: "no switch by Ingram: he sets no limit here. A measured one, if there is one, is Granlund's of 1932: the height of Swedish bogs by width and rain. Being read"
+  Granlund:
+    read: "figures 30 to 32 and pages 44 to 47 of his 1932 report: the greatest height of the bog plain over its edge, from levelled lines in southern Sweden"
+    heights: "1,000 m across: about 1.6 m at 550 mm of rain, 2.1 at 600, 2.9 at 700, 3.1 at 800, 3.9 at 900 and 4.7 at 1,000. 200 m across: 0.9, 1.2, 1.5, 1.7, 1.9 and 2.2. None under 460 mm"
+    he says: "a bog of endless width would have no limit; what sets the height is width and rain. Bogs under the curve are still growing, or are cut across their flank"
+    use: "a test, not a rule: how many of wold's bogs on flat ground stand over his curves"
+result, 400 build squares:  # peat_rules.py; peat mapped on 16 %; bogs are 0.1 m of peat, mapped is half a square
+  plain run: "bogs on 36.2 %; finds 74 %, right 34; as many of the wettest squares find 80, right 37. Begun 11,600 years ago in the middle. Hills steeper than 3 degrees 1.9 m, tenths 0.4 to 4.4; low wet ground 3.4 m, 1.7 to 6.4; fens on 86 % of floodplains, 0.75 m in the middle and 15 m at the deepest tenth"
+  litter under water: "bogs on 29.8 %; finds 70 %, right 39; the wettest find 67, right 37: the first rule to beat them, by 3 points and 2. Begun 10,850 years ago in the middle, 7,500 at the last tenth. Hills steeper than 3 degrees 0.32 m, 0.10 to 0.98, for 0.2 to 0.8 at the probes; low wet ground 0.84 m, 0.35 to 1.9; fens on 25 % of floodplains, 0.4 m at the deepest tenth"
+  against the forecast: "depth as foretold, extent fell by 6 points for 8, found 4 points less for 10, right 5 more. FAILED on the start: 750 years later in the middle, not 2,000 to 4,000"
+  open: "bogs still cover twice what is mapped; two squares in three on hills are bog where one in three is mapped. Fens may now be too thin: nothing here tests them"
