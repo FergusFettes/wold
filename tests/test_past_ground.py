@@ -167,3 +167,13 @@ def test_drowned_land_borrows_its_slopes_and_moves_nothing_else():
     assert (out["elevation"][gone] == -9).all() and np.isin(out["slope"][gone], f["slope"][~gone]).all()
     again = fill(f, gone & (np.arange(12) < 6)[:, None], np.full(shape, -9.0), drift, slope, np.arange(240).reshape(shape))
     assert np.array_equal(again["tas"][:6], out["tas"][:6])
+
+
+def test_peat_waits_through_years_too_cold_to_rot():
+    from wold.history.peat import thicken
+
+    water = np.full((5, 3), 0.1)
+    now = thicken(np.array([0.0, 0.4, 2.0]), water, np.array([-4.5, -6.0, -20.0]), 100)
+    assert np.array_equal(now, [0.0, 0.4, 2.0])
+    edge = thicken(np.full(3, 0.4), water, np.array([-4.0001, -4.0, -3.9999]), 100)
+    assert np.isfinite(edge).all() and np.ptp(edge) < 1e-3

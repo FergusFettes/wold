@@ -72,7 +72,8 @@ def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=T
         left = np.where(sedge, left + SEDGE_ROOTS * (wet - left), left + BOG_ROOTS[0] * (wet - left) + BOG_ROOTS[1] * (others - left))
     gain = (litter * left).mean(0) / DENSITY
     dry = np.clip(water - LITTER_M, 0, peat).mean(0) if wastes else 0.0
-    return np.maximum(peat * np.exp(-rots * years) + gain * -np.expm1(-rots * years) / rots + dry * np.expm1(-OXIC * warmth(tas) * years), 0)
+    kept = np.where(rots > 0, gain * -np.expm1(-rots * years) / np.where(rots > 0, rots, 1.0), gain * years)  # nothing rots under -4 degC
+    return np.maximum(peat * np.exp(-rots * years) + kept + dry * np.expm1(-OXIC * warmth(tas) * years), 0)
 
 
 def ground(peat, bare, texture):
