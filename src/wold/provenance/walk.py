@@ -21,7 +21,8 @@ PLAIN = {0, 1, 2, 3, 4, 5, 10, 0.5, 100, 1000, 12, 1e6, 1e4, 1e-3, 1e-6, 1e-9, 1
 class Book:
     """What is walked: the `modules` of `package` that hold rules; `sourced`, tables of name: (value, source) in them, as (module, table); `not_rules`, upper-case names in a module that are no
     numbers of the model, as indices, paths and copies of recorded numbers; and the file of records. `given`: such tables for values that live elsewhere, by a name of "module.table".
-    `text_only`: modules read but not imported, for they need a package that may be missing. `statuses`: a package whose numbers were moved until its results looked right adds "fitted"."""
+    `text_only`: modules read but not imported, for they need a package that may be missing. `statuses`: a package whose numbers were moved until its results looked right adds "fitted".
+    `guess`: its word for a number nobody measured, which a source then starts with too. YAML reads 1e-30 as a word: write 1.0e-30."""
 
     package: str
     modules: tuple[str, ...]
@@ -31,6 +32,7 @@ class Book:
     given: dict[str, dict[str, tuple]] = field(default_factory=dict)
     text_only: frozenset[str] = frozenset()
     statuses: tuple[str, ...] = STATUSES
+    guess: str = "prior"
 
     def module(self, name: str):
         return importlib.import_module(f"{self.package}.{name}")
@@ -78,8 +80,8 @@ class Book:
             for k, (value, source) in values.items():
                 r = rec.get(k, {})
                 first = source.split(":")[0].split(" ")[0]
-                status = {k: k for k in ("prior", "measured", "fitted") if k in self.statuses}.get("prior" if first == "chosen" else first, "published")
-                read = "none" if status == "prior" else rec["default_read"][table]
+                status = {k: k for k in (self.guess, "measured", "fitted") if k in self.statuses}.get(self.guess if first == "chosen" else first, "published")
+                read = "none" if status == self.guess else rec.get("default_read", {}).get(table, "no word on how it was read")
                 out.append({"name": k, "value": value, "status": r.get("status", status), "read": r.get("read", read), "source": source})
         return out + [{"name": k, **r} for k, r in self.records()["implied"].items()]
 
@@ -103,15 +105,25 @@ class Book:
             "records of no constant": sorted(set(rec["constants"]) - names - {"default_read"}),
             "bad status": sorted(k for part in ("rules", "tables") for k, r in rec[part].items() if r.get("status") not in self.statuses or r.get("read", "none") not in READ)
             + [c["name"] for c in self.constants() if c["status"] not in self.statuses or c["read"] not in READ],
-            "priors recorded as something else": sorted(c["name"] for c in self.constants() if said.get(c["name"], "").startswith("prior") and c["status"] != "prior"),
+            "priors recorded as something else": sorted(c["name"] for c in self.constants() if said.get(c["name"], "").startswith(self.guess) and c["status"] != self.guess),
         }
+
+    def unseen(self) -> dict[str, dict]:
+        """What `missing` lets pass, to be looked over by eye: numbers inside plumbing, and numbers that classes hold as defaults."""
+        funcs, held = self.functions(), {}
+        for m in self.modules:
+            for c in self.text(m):
+                for n in c.body if isinstance(c, ast.ClassDef) else []:
+                    if isinstance(n, ast.AnnAssign) and n.value is not None and {type(v.value) for v in ast.walk(n.value) if isinstance(v, ast.Constant) and v.value not in PLAIN} & {int, float}:
+                        held[f"{m}.{c.name}.{n.target.id}"] = ast.unparse(n.value)
+        return {"numbers in plumbing": {f: sorted(funcs[f]) for f in self.records()["plumbing"] if funcs.get(f)}, "class defaults": held}
 
     def tables(self) -> dict[str, list[dict]]:
         rec = self.records()
         rules = [{"rule": k, "equation": r["equation"], "status": r["status"], "source": r["cite"], "read": r["read"], "note": r["how"],
                   "code": ", ".join(r["code"])} for k, r in rec["rules"].items()]
         values = self.module_tables()
-        lookups = [{"table": k, "what": r["what"], "status": r["status"], "source": r["cite"],
+        lookups = [{"table": k, "what": r["what"], "status": r["status"], "source": r["cite"], "read": r.get("read", "none"),
                     "value": str(values[k]) if isinstance(values[k], (int, float, str)) and len(str(values[k])) < 20 else "in the code"} for k, r in rec["tables"].items()]
         consts = self.constants()
         count = [{"of": of, **{s: sum(r["status"] == s for r in rows) for s in self.statuses}} for of, rows in

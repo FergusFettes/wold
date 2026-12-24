@@ -20,7 +20,8 @@ def book(tmp_path, monkeypatch):
     (root / "a.py").write_text("NOTE = 'x'\n\ndef grow(x):\n    return x * 7\n")
     (root / "b.py").write_text("import a_package_nobody_has\n\nLIMIT = 9 * 9\n\ndef far():\n    return LIMIT\n")
     monkeypatch.syspath_prepend(tmp_path)
-    monkeypatch.delitem(sys.modules, "madeup_pkg", raising=False)
+    for name in ("madeup_pkg", "madeup_pkg.a"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
 
     def made(records=RECORDS, **more):
         (tmp_path / "records.yaml").write_text(yaml.safe_dump(records))
@@ -46,3 +47,16 @@ def test_what_is_missing_is_named(book):
 
 def test_a_status_the_book_does_not_know(book):
     assert "growth" in book(statuses=STATUSES).missing()["bad status"]
+
+
+def test_a_package_has_its_own_word_for_a_guess(book):
+    guessed = {"given": {"a.speed": {"walk": (1.4, "assumed: by eye"), "run": (4.0, "Smith 1990")}}, "guess": "assumed", "statuses": ("published", "assumed")}
+    assert {c["name"]: c["status"] for c in book(**guessed).constants()} == {"walk": "assumed", "run": "published"}
+    without = {k: v for k, v in RECORDS["constants"].items() if k != "default_read"}
+    assert book(RECORDS | {"constants": without}, **guessed).missing()["bad status"].count("run") == 1
+
+
+def test_what_the_walk_lets_pass_can_be_looked_over(book, tmp_path):
+    b = book(RECORDS | {"plumbing": ["a.grow"], "rules": {}})
+    (tmp_path / "madeup_pkg" / "a.py").write_text("class Set:\n    speed: float = 7.5\n    half: float = 0.5\n\ndef grow(x):\n    return x * 7\n")
+    assert b.unseen() == {"numbers in plumbing": {"a.grow": [7]}, "class defaults": {"a.Set.speed": "7.5"}}
