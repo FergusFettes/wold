@@ -120,3 +120,18 @@ the ground before, result:  # experiments/ground_before.py, a fen counted from i
   the Fens: "peat on 55 %, 0.76 m in the middle, begun 5,100 years ago, for 32 %, 0.24 m and 2,100. FAILED on the good side: 35 to 50 % and 3,500 to 4,500 were foretold"
   silt: "not told: a national run does not keep it"
   so: "the ground for runs with trees and animals. Where the lowland fens lie is partly given by the boreholes, so it is no evidence that the rules find them"
+fifth run, expected:  # the fourth's rules on the open climate, and 3 t/km2 a year washed off the bogs; 1.1 and 5.5 beside it. Today's ground, blind. Written before it ran
+  bogs: "on 29 to 30 % of squares for 30.1, 1.4 to 1.6 m over all for 1.72; hills 0.95 to 1.05 m for 1.14; bog peat 115 to 130 km3 for 141"
+  start: "unmoved at the middle"
+  maps, build squares, strict ruler: "finds 74 to 75, right 42 to 43; 1 point over as many of the wettest"
+  low and high rate: "bogs within 0.7 points of the middle rate either way; hills 1.05 to 1.12 and 0.85 to 0.95 m"
+the one look at the test squares:  # written before it; experiments/peat_look.py, once, for the middle rate only, whatever the runs beside it say
+  not wholly unseen: "the present-day bog rule of check 2.2 has been scored on these squares; no run through history has, and none was chosen by them"
+  expected, strict ruler: "finds 71 to 75, right 40 to 43; as many of the wettest 1 point worse; landsim finds 57 to 61, right 38 to 41"
+  bar:
+    holds: "finds and right each within 4 points of the build squares"
+    earns its place: "right at least 1 point more often than as many of the wettest squares, strict ruler. Less is a tie with the rain, and is called so"
+    against landsim: "better on both counts, strict ruler"
+    what it can tell: "on the build squares the fourth run's margin over the wettest is 0.6 points, and nine in ten draws of 50 km blocks lie from -2.3 to +3.6. So one look can show a rule far better or worse than the rain, not one a point better. A margin whose range spans nought is no proof, whichever side of the bar it falls"
+  the mark of check 2.2: "80 and 70 stays, and will be missed: a history that names a third of the land cannot be right on 70 %"
+  after it: "no rule or rate is changed for what it shows; these squares are then spent for history"
