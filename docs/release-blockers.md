@@ -46,7 +46,7 @@ Stops any build that holds it.
 - What was found: "Unless indicated otherwise, data products created by EMODnet are owned by the EU and therefore licensed under" CC BY 4.0. "[C]onsult any use restrictions or licences of individual data originators, as noted in the metadata."
 - Where: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
 - What holds it: The drowned land of the national stores named "drowned", and all runs on it. Not today's land.
-- What would clear it: Done for new stores, 24 December 2026: history.drowned reads BGS's Offshore Quaternary 250K, its offshore factor map and EMODnet's substrate map, all open. EMODnet's Quaternary map, whose British shapes are BGS's with all rights reserved, is in gb-01851de-drowned only, which is not to go out. Of BGS's words on the 250K map the Open Government Licence holds, by the librarian's reading: its product page and its record's licence field say so, and so does the metadata inside the file. The map service's refusal is one notice over all it serves, among them maps BGS gives openly, and the data came by the download, not the service. Before a release: a line from BGS, drafted for Fergus.
+- What would clear it: Done for new stores, 24 December 2026: history.drowned reads BGS's Offshore Quaternary 250K, and its offshore factor maps, all open. EMODnet's Quaternary map, whose British shapes are BGS's with all rights reserved, is in gb-01851de-drowned only, which is not to go out. Of BGS's words on the 250K map the Open Government Licence holds, by the librarian's reading: its product page and its record's licence field say so, and so does the metadata inside the file. The map service's refusal is one notice over all it serves, among them maps BGS gives openly, and the data came by the download, not the service. Before a release: a line from BGS, drafted for Fergus.
 
 ## BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB (`bgs_sdtm`)
 
@@ -86,6 +86,7 @@ Does not stop a build.
 - BGS Offshore Quaternary 250K, uppermost units of the sea floor
 - BGS Soil Parent Material Model, 1 km
 - BGS offshore factor map, Quaternary deposits summary lithologies
+- BGS offshore factor map, Quaternary thickness
 - Bathymetrical Survey of the Scottish Fresh-Water Lochs, areas of lakes before their dams, read by hand
 - CHELSA v2.1 monthly climatologies 1981-2010 (tas, tasmin, tasmax, pr, rsds)
 - CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM
@@ -94,7 +95,6 @@ Does not stop a build.
 - Climate of the last 120,000 years by month, half a degree wide (Beyer, Krapp and Manica 2020), as released for pastclim
 - Copernicus DEM GLO-30 Public (1 arc-second DSM)
 - DHM25 / 200 m, height model of Switzerland
-- EMODnet Geology, seabed substrate 1:250,000
 - Environment Agency LIDAR Composite DTM 2022, 1 m, averaged to 10 m
 - GEBCO 2024 Grid, sea floor heights
 - HadUK-Grid v1.3.0.ceda 1 km monthly 30-year climatology 1981-2010

@@ -1066,7 +1066,7 @@ tables:     # lookup tables and single constants in the modules
   history.drowned.SAID: {status: prior, cite: own, what: words by which a map sheet's description of a unit is read}
   history.drowned.SAID_ONE: {status: prior, cite: own, what: words read if there is none of the first kind}
   history.drowned.MATERIALS: {status: prior, cite: own, what: class of each material of the offshore factor map}
-  history.drowned.FOLK: {status: prior, cite: own, what: class of ground for each class of today's sea bed}
+  history.drowned.SINCE: {status: prior, cite: own, what: ground laid since the ice, which lends nothing to clay of the ice lakes}
   engine.core.PIECES: {status: prior, cite: own, what: 'pieces of work a thread; changes no result'}
   engine.core.ALONE: {status: prior, cite: own, what: 'places that one thread works by itself; changes no result'}
   engine.core.EMPTY_MM: {status: prior, cite: own, what: 'mm over a floor that count as none'}

@@ -42,7 +42,7 @@ the drowned land on open maps only:  # orch, 24 December 2026; written before it
     how wet: "FAILED: floodplain on 42 % of the drowned land, where 21 stood"
     today's land: "not one value moves"
     why so wet: "the slopes. The first store read landsim's in whole degrees, so that nearly all the drowned land was 0 and borrowed from any lowland under half a degree. Its true slope over 1 km is 0.09 degrees in the middle, today's lowland 0.61, so now it borrows from the flattest"
-    so: "by name and off. Floodplain on the drowned land is a range, 21 to 42 %, neither end called right"
+    so: "put right below: most of the 42 % was a slip in the lenders"
     gb-01851de-drowned: "slopes in whole degrees, closed map, not to go out; nor the run off Norfolk above, which stands on it"
     which is right: "not known. The slopes are true to GEBCO, but the sea has laid mud and sand over the old ground, and between soundings the map is smooth, so both make it too flat. The first store's 21 % came of a slip"
 the drowned land on open maps only, mended:  # after shared-reviewer, 24 December 2026; written before it is run
@@ -52,3 +52,11 @@ the drowned land on open maps only, mended:  # after shared-reviewer, 24 Decembe
   expected, by the reviewer's own run: "floodplain on about 0.28 of the drowned land with `nearest`, near that with `thin`; 0.20 if the sea floor were 0.1 degree steeper before the sea smoothed it, 0.15 if 0.2"
   to be said of it: "floodplain on 15 to 30 % of the drowned land, by how much the sea has smoothed it"
   the ruler: "GEBCO's own heights on today's lowland give slopes within a quarter of the store's in the middle, or part of the flatness is GEBCO's and not the sea's"
+  result:  # experiments/drowned.py, gb-01851de-drowned-nearest and -thin
+    floodplain: "0.284 with `nearest`, 0.268 with `thin`. PASSES"
+    if the sea floor was steeper: "by 0.1 degree 0.18, by 0.2 degree 0.13, either way. So it is said as 13 to 28 %"
+    drift, nearest: "till 45 %, ice-lake clay 29, sand and gravel 26. The units name 42 %, the factor map 12, the nearest square 46"
+    drift, thin: "till 37 %, bare rock 35, ice-lake clay 18, sand and gravel 10"
+    the ruler: "GEBCO's slopes on today's lowland are 1.00 of the store's in the middle, and 0.093 degrees for 0.088 on the flattest. PASSES. This clears the grid and not the soundings, which are sparser than heights on land"
+    today's land: "not one value moves"
+  so: "by name and off, `nearest` unless told. A store with parts or units is refused, since nothing is known of them there: it cannot yet be laid on the next national store"

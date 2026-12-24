@@ -18,13 +18,15 @@ LOW_M = 100.0  # prior: the lowland that lends its slopes
 NEAREST = 30  # prior: a square draws its lender from so many of the nearest slope
 BORROWED = ("slope", "aspect", "texture_first", "texture_coarsest", "clay_named", "soil_depth", "base_status", "bedrock_class", "site_fraction[class]", "soil_depth[class]", "wetness[class]",
             "height_over_stream[class]", "wetness_rescaled[class]", "base_status[class]", "hill_lift[class]")  # fmt: skip
+CLIMATE, SET = ("tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds"), ("elevation", "land_fraction", "open_water_fraction", "superficial_class")
 
-UNITS, UNITS_LAYER, MATERIAL, FLOOR_NOW = "bgs_offshore/offshore_quaternary_250k.gpkg", "Offshore_Quaternary_250k_v1", "bgs/offshore_quaternary.geojson", "emodnet/substrate.gpkg"
+UNITS, UNITS_LAYER, MATERIAL, THICKNESS = "bgs_offshore/offshore_quaternary_250k.gpkg", "Offshore_Quaternary_250k_v1", "bgs/offshore_quaternary.geojson", "bgs/offshore_quaternary_thickness.geojson"
 ICE_CLAY, TILL, SAND, BARE = (SUPERFICIAL.index(k) for k in ("glaciolacustrine", "till", "glaciofluvial_sand_gravel", "none_mapped"))
 SAID = ((r"glacio-?(?:marine|lacustrine)|\b(?:clays|muds|silts)\b|\b(?:silty|sandy) clay\b", ICE_CLAY), (r"diamict|\btills?\b", TILL), (r"\b(?:sands|gravels|boulders|cobbles)\b", SAND))  # prior: a unit is what is named first
 SAID_ONE = ((r"\b(?:clay|mud|silt)\b", ICE_CLAY), (r"\b(?:sand|gravel)\b", SAND))  # if the text has no word of the first kind
 MATERIALS = {"diamict": TILL, "sand and gravel": SAND, "mud": ICE_CLAY, "interbedded": TILL}
-FOLK = {"2": SAND, "3": SAND, "4": TILL, "5": BARE, "11": ICE_CLAY, "12": ICE_CLAY, "13": ICE_CLAY}  # by the number of the substrate class
+SINCE = tuple(SUPERFICIAL.index(k) for k in ("alluvium", "peat", "marine_estuarine", "blown_sand", "raised_beach_marine_terrace"))  # laid since the ice
+REST = ("nearest", "thin")  # squares no map names: as the nearest named one; or that, but bare rock where the loose ground is under 5 m
 
 
 def material(text: str | None) -> int:
@@ -38,9 +40,11 @@ def material(text: str | None) -> int:
     return -1
 
 
-def drift(raw: Raw, grid: Grid, fine: int = 5) -> tuple[np.ndarray, np.ndarray]:
-    """What lay on the sea floor of a British box before the sea, as numbers of SUPERFICIAL, and which map said so: 0 units, 1 material, 2 today's floor, 3 none, so
-    the nearest square that has one. Each cell takes the commonest class of `fine` by `fine` points."""
+def drift(raw: Raw, grid: Grid, fine: int = 5, rest: str = "nearest") -> tuple[np.ndarray, np.ndarray]:
+    """What lay on the sea floor of a British box before the sea, as numbers of SUPERFICIAL, and what said so: 0 the map of units, 1 of material, 2 the nearest square
+    that has one, 3 thin loose ground, taken as bare (`rest`, one of REST). Each cell takes the commonest class of `fine` by `fine` points."""
+    if rest not in REST:
+        raise ValueError(f"unknown rest {rest!r}; choose from {REST}")
     west, south, east, north = grid.lonlat_bounds(margin_deg=0.05)
     g = grid.refine(fine)
 
@@ -56,18 +60,20 @@ def drift(raw: Raw, grid: Grid, fine: int = 5) -> tuple[np.ndarray, np.ndarray]:
     said = [
         cells("bgs_offshore_quaternary", UNITS, lambda r: -1 if since(r) else material(r["MAP_LITH"]), layer=UNITS_LAYER),
         cells("bgs_offshore_material", MATERIAL, lambda r: next((v for k, v in MATERIALS.items() if k in (r["category"] or "").lower()), -1)),
-        cells("emodnet_substrate", FLOOR_NOW, lambda r: FOLK.get((r["folk_7cl_txt"] or "").split(".")[0], -1)),
     ]
-    by = np.where(said[0] >= 0, 0, np.where(said[1] >= 0, 1, np.where(said[2] >= 0, 2, 3)))
-    out = np.where(by == 0, said[0], np.where(by == 1, said[1], said[2]))
+    by = np.where(said[0] >= 0, 0, np.where(said[1] >= 0, 1, 2))
+    out = np.where(by == 0, said[0], said[1])
     if (out < 0).any() and (out >= 0).any():
         out = out[tuple(distance_transform_edt(out < 0, return_distances=False, return_indices=True))]
+    if rest == "thin":
+        thin = (cells("bgs_offshore_thickness", THICKNESS, lambda r: BARE if "5m" in (r["category"] or "") and "lt" in r["category"] else -1) >= 0) & (by == 2)
+        out, by = np.where(thin, BARE, out), np.where(thin, 3, by)
     return out, by
 
 
 def lenders(gone, drift, slope, elevation, land, cells) -> np.ndarray:
     """For each square of `gone`, which square of today's lowland lends it its slopes: one of the NEAREST by slope on the same `drift`, drawn by the square's own
-    number. `slope` on one ruler for both, `cells` numbers of the whole map."""
+    number. Where too little of the lowland has that drift, any lowland but ground laid since the ice. `slope` on one ruler for both, `cells` numbers of the whole map."""
     low = land & ~gone & (elevation < LOW_M)
     out = np.full(gone.sum(), -1)
     want, steep, number = drift[gone], slope[gone], cells[gone]
@@ -75,7 +81,7 @@ def lenders(gone, drift, slope, elevation, land, cells) -> np.ndarray:
     for name in np.unique(want):
         pool = np.flatnonzero((low & (drift == name)).ravel())
         if len(pool) < NEAREST:
-            pool = np.flatnonzero(low.ravel())
+            pool = np.flatnonzero((low & ~np.isin(drift, SINCE)).ravel())
         pool = pool[np.argsort(slope.ravel()[pool], kind="stable")]
         s = np.flatnonzero(want == name)
         first = np.clip(np.searchsorted(slope.ravel()[pool], steep[s]) - NEAREST // 2, 0, len(pool) - NEAREST)
@@ -86,15 +92,17 @@ def lenders(gone, drift, slope, elevation, land, cells) -> np.ndarray:
 
 def fill(fields: dict, gone, height, drift, slope, cells) -> dict:
     """A store's fields with the squares `gone` made land: `height` m, `drift` as numbers of the store's list, and the climate of the nearest land."""
+    if odd := set(fields) - {*BORROWED, *CLIMATE, *SET}:
+        raise ValueError(f"nothing is known of {sorted(odd)} on the drowned land: take a store without them")
     land = np.nan_to_num(fields["land_fraction"]) >= 0.5
     whole = land & (np.nan_to_num(fields["open_water_fraction"]) < 0.5)
-    at = lenders(gone, drift, slope, np.nan_to_num(fields["elevation"]), whole, cells)
+    at = lenders(gone, np.where(gone, drift, fields["superficial_class"]), slope, np.nan_to_num(fields["elevation"]), whole, cells)
     out = {k: v.copy() for k, v in fields.items()}
     for k in BORROWED:
         v = fields[k]
         out[k][gone] = v.reshape(-1, *v.shape[2:])[at]
     near = distance_transform_edt(~(whole & np.isfinite(fields["pr"]).all(-1)), return_indices=True)[1][:, gone]
-    for k in ("tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds"):
+    for k in CLIMATE:
         out[k][gone] = fields[k][tuple(near)]
     out["elevation"][gone], out["land_fraction"][gone], out["open_water_fraction"][gone] = height[gone], 1.0, out["site_fraction[class]"][gone][:, 0]
     out["superficial_class"][gone] = drift[gone]

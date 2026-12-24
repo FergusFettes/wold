@@ -1461,21 +1461,21 @@ sources:
     - path: bgs/offshore_quaternary.geojson
       url: https://ogcapi.bgs.ac.uk/collections/offshore-factor-map-qdsl/items
       sha256: 7b48bf0f81efd9083f3adcbfea9c97c2e1efd2783359803496f8f1412726e84f
-  emodnet_substrate:
-    title: EMODnet Geology, seabed substrate 1:250,000
-    had: 'read by web feature service'
-    version: read by web feature service, 2026-12, box of Britain
+  bgs_offshore_thickness:
+    title: BGS offshore factor map, Quaternary thickness
+    had: 'by the open service, page by page'
+    version: 2014, by ogcapi.bgs.ac.uk, collection offshore-factor-map-qdt
     licence:
       class: open-attrib
-      name: CC BY 4.0
-      url: https://metadata.europe-geology.eu/record/xml/83ee2bd512b2cc98e90898a1ea3f1ccc6ee54a37
-      attribution: EMODnet Geology, seabed substrate 1:250,000, collated by GTK; in British waters from the British Geological Survey and the National Oceanography Centre. CC BY 4.0
-      verified: "2026-12-24: the layer's own record, 'Creative Commons BY 4.0', 'no limitations to public access'"
-    notes: Laid by hand under emodnet/. Read by history.drowned only.
+      name: Open Government Licence v3.0
+      url: https://www2.bgs.ac.uk/nationalgeosciencedatacentre/citedData/catalogue/0cc60652-c02c-4931-b5bf-def9299b68f2.html
+      attribution: Contains British Geological Survey materials © UKRI 2026. Contains data supplied by permission of the Natural Environment Research Council 2026. doi:10.5285/0cc60652-c02c-4931-b5bf-def9299b68f2
+      verified: "2026-12-24: the catalogue page, 'This data set is available under Open Government Licence'"
+    notes: Laid by hand under bgs/. Read by history.drowned only.
     files:
-    - path: emodnet/substrate.gpkg
-      url: https://drive.emodnet-geology.eu/geoserver/ows?typeNames=gtk:seabed_substrate_250k
-      sha256: f763e1d6a2f586cf6a69f3d680e64609fe7df77998ae343b71f6cae7ce071f9c
+    - path: bgs/offshore_quaternary_thickness.geojson
+      url: https://ogcapi.bgs.ac.uk/collections/offshore-factor-map-qdt/items
+      sha256: 25e849ed574d5b919c416bfbe58acd7dbb78e4d86a63dc3cdbfc92891d3b09fe
   emodnet_geology:
     title: EMODnet Geology, seabed substrate and sea-floor geology
     had: 'read by web feature service, terms by data provider'

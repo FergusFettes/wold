@@ -17,7 +17,7 @@ NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "BEDS", "FOLLOW", "NODATA"},
     "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES", "GROUND"},
     "engine.water": {"CW", "T_SNOW", "T_RAIN", "EASY", "MELT_RULES", "SNOW_RULES"},
-    "history.drowned": {"UNITS", "UNITS_LAYER", "MATERIAL", "FLOOR_NOW", "ICE_CLAY", "TILL", "SAND", "BARE", "BORROWED"}, "history.nation": {"FLOODPLAIN", "ARMS", "KEYS", "COMMANDS"},
+    "history.drowned": {"UNITS", "UNITS_LAYER", "MATERIAL", "THICKNESS", "REST", "CLIMATE", "SET", "ICE_CLAY", "TILL", "SAND", "BARE", "BORROWED"}, "history.nation": {"FLOODPLAIN", "ARMS", "KEYS", "COMMANDS"},
     "rivernet": {"PIXEL_M", "ACROSS", "NORTH"},
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES"},
     "engine.params": {"P", "VALUE", "CHEM"},

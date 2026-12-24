@@ -53,7 +53,7 @@ history.drowned.NEAREST,squares nearest in slope that a drowned one draws its le
 history.drowned.SAID,words by which a map sheet's description of a unit is read,prior,own,none,in the code
 history.drowned.SAID_ONE,words read if there is none of the first kind,prior,own,none,in the code
 history.drowned.MATERIALS,class of each material of the offshore factor map,prior,own,none,in the code
-history.drowned.FOLK,class of ground for each class of today's sea bed,prior,own,none,in the code
+history.drowned.SINCE,ground laid since the ice,prior,own,none,in the code
 engine.core.PIECES,pieces of work a thread; changes no result,prior,own,none,8
 engine.core.ALONE,places that one thread works by itself; changes no result,prior,own,none,64
 engine.core.EMPTY_MM,mm over a floor that count as none,prior,own,none,1e-06
