@@ -30,3 +30,7 @@ by the square, the result:
   100 m: "PASSES every mark in all four boxes: floodplain and valley water within 0.02 m of the 1 km cut, wet ground within 3 points, the year within 3 mm but for rain; 1 to 2 ms a year for 2,500 cells, a tenth of the time they took by themselves"
   50 m: "floodplains 0.09 m nearer the surface on the Humber and 0.21 in Breckland. VALLEY FLOORS MISS, not foretold: 0.25 m deeper on the Humber, 0.22 in the Lakes, 0.35 on Rannoch, 0 in Breckland. The 50 m cut stands them 1.34, 1.37 and 1.62 m over their rivers for 1.10, 1.09 and 1.22"
   so: "for 100 m boxes, as it is. For a view at 50 m, give the squares the heights of the 1 km cut, until heights come from lidar"
+  bogs and fens in part of a square:  # square_bogs.py, 100 m cells, 200 m to a channel everywhere
+    fault: "until 24 December a square was bog or fen if most of its land was, so a square two fifths bog lost it; every arm above was run without bogs and could not show it"
+    now: "they are ground of their own. 14 of 25 squares in the Lakes and 6 of 25 on Rannoch are part bog; its ground is the same in cells and squares, and its water 0.05 and 0.09 m down either way"
+    again, 100 m, Humber and Lakes: "floodplain and valley water within 0.02 m of the 1 km cut as before; in the Lakes 35 % of the valley floor is wet for 43, over the mark of 3 points, 40 before. That valley floor is 2 % of the box"

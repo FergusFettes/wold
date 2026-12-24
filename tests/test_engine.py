@@ -865,3 +865,44 @@ def test_a_tight_subsoil_holds_more_of_its_winter_rain_than_an_open_one():
     assert (share(200.0) >= wet).all() and (share(10.0) == 0).all()
     at_middle = held_up([DRIFT_UNITS.index("clayey_till")], [np.nan], np.full((1, 12), 2.5 * 30.5), np.zeros((1, 12)))
     np.testing.assert_allclose(at_middle, 0.5, atol=0.01)
+    assert np.isnan(held_up([0, 0, np.nan], [0, np.nan, 1], np.array([[90.0] * 12] * 2 + [[np.nan] * 12]), np.zeros((3, 12)))).all()
+
+
+def test_a_square_half_bog_keeps_its_bog_and_its_dry_ground_apart():
+    from wold.engine.squares import squares
+
+    one, n = np.ones((100, 1)), 100
+    bog = np.arange(n) < 40
+    p = Places([str(i) for i in range(n)], ["floodplain", "lower_slope"], one * [0.2, 0.8], np.where(bog[:, None], 3.0, 1.0) * [1, 1], one * [0.5, 20.0], 0 * one * [1, 1],
+               np.full((n, 2), "loam"), bog=bog, to_channel=np.r_[np.nan, np.full(n - 1, 200.0)])
+    s = squares(p, np.ones(n), [400_000, 300_000, 401_000, 301_000], 100, *np.divmod(np.arange(n), 10))
+    assert s.places.habitats == ["floodplain", "lower_slope", "floodplain, bog", "lower_slope, bog"]
+    np.testing.assert_allclose(s.places.to_channel, [200.0])
+    np.testing.assert_allclose(s.places.area, [[0.2, 0.48, 0, 0.32]])
+    np.testing.assert_allclose(s.places.soil_depth[0, [1, 3]], [1.0, 3.0])
+    assert s.places.bog.tolist() == [[False, False, False, True]]
+    e = Engine(s.places, ["detailed"], ["simple"], ["off"], cover="grass")
+    for _ in range(5):
+        deep = e.year({"tas": np.full((1, 1, 12), 8.0), "pr": np.full((1, 1, 12), 120.0), "pet": np.full((1, 1, 12), 40.0)})["water_depth"]
+    laid = s.lay(deep)[0]
+    assert laid.shape == (n, 2, 12) and (laid[bog, 1] < 0.3).all() and (laid[~bog, 1] > 1).all()
+    crowns = np.where(bog[:, None], 0.0, 0.5) * [1, 1]
+    np.testing.assert_allclose(s.cover(crowns[None]), [[[0.3, 0.5, 0, 0]]])
+
+
+def test_a_floor_under_part_of_a_square_is_not_thinned_into_one_under_all_of_it():
+    from wold.engine.squares import squares
+
+    one, n = np.ones((100, 1)), 100
+    for many, base in ((40, 0.0), (60, 0.3)):
+        on = (np.arange(n) < many)[:, None]
+        p = Places([str(i) for i in range(n)], ["lower_slope"], one, one, 9 * one, 0 * one, np.full((n, 1), "loam"), base=0.3 * on, held_yield=np.where(on, 0.1, 1.0), seep_days=np.where(on, np.inf, 1.0),
+                   perch=0.8 * on, perch_leak=0.04 * on)
+        q = squares(p, np.ones(n), [400_000, 300_000, 401_000, 301_000], 100, *np.divmod(np.arange(n), 10)).places
+        got = [float(getattr(q, k)[0, 0]) for k in ("base", "held_yield", "seep_days", "perch", "perch_leak")]
+        np.testing.assert_allclose(got, [base, 0.1, np.inf, 0.8, 0.04] if base else [0, 1, 1, 0, 0])
+
+
+def test_fen_may_lie_on_one_kind_of_ground_of_a_place():
+    p = Places(["a"], ["floodplain", "valley_floor, fen"], np.full((1, 2), 0.5), np.ones((1, 2)), np.ones((1, 2)), np.zeros((1, 2)), np.full((1, 2), "loam"), fen=np.array([[False, True]]))
+    assert Engine(p, ["simple"], ["simple"], ["off"], cover="grass")._base[..., :].reshape(-1, 2)[0, 1] == 1
