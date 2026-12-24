@@ -14,6 +14,7 @@ _NATURAL = 8  # sources/ground.py: STRAIGHT, LINK_SHARE, NAME_REACH_M, DITCH_REA
 PRIORS = {
     "soil_depth": (("soil_max_m",), {}),
     "base_status": ((), {"lookup values, 16 bedrock and 12 superficial classes": 28, "weight of cover against bedrock": 1}),
+    "dammed_lake": ((), {"share of today's reservoir over which a lake keeps today's outline": 1, "place of the old shore in a raised reservoir": 1}),
     "site_fraction[class]": ((*_CHANNEL, *_WIDTH, "river_burn_km2", "bank_widths", "bank_min_m", "bank_max_m", "river_max_width_m",
                               "floodplain_min_km2", "steep_deg", "band_edges_m"), {}),
     "soil_depth[class]": (("soil_max_m",), {}),
@@ -41,7 +42,7 @@ def priors(field: str, water: str) -> tuple[int, list[str]]:
     for what, count in other.items():
         n += count
         out.append(f"{count} {what}")
-    if water == "natural" and field in ("open_water_fraction", "site_fraction[class]"):
+    if water != "present" and field in ("open_water_fraction", "site_fraction[class]"):
         n += _NATURAL
         out.append(f"{_NATURAL} rules for what counts as dug")
     return n, out
@@ -71,7 +72,9 @@ def faults(m: dict) -> list[str]:
         out.append("There is no geology.")
     if hab and (cut := hab.get("cut_off_rivers", {}).get("cells")):
         out.append(f"{cut} cells hold a river cut off from part of its catchment by the edge of the cut, so it comes out too small.")
-    if m["water"] == "natural" and britain:
+    if m["water"] == "wild" and britain:
+        out.append("Natural lakes with a dam are given back at the size surveyed about 1904, good to about a quarter; the survey missed its mark against today's map twice. Where a dam had raised the lake much, its old shore is a guess (`dammed_lake`).")
+    if m["water"] != "present" and britain:
         out += ["Dug water is recognised by name, form and shape. Unnamed natural pools in lowlands are lost, and unnamed upland reservoirs may stay.",
                 "Removed reservoirs leave their flat surface as land. Old river courses are not restored."]
     if britain:

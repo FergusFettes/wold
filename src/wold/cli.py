@@ -37,7 +37,7 @@ def main(argv=None) -> None:
     c.add_argument("--use", action="append", default=[], metavar="VARIABLE=SOURCE[,SOURCE]",
                    help=f"override the sources of one of {', '.join(ADAPTERS)}")
     c.add_argument("--habitats", choices=PRESETS)
-    c.add_argument("--water", choices=WATER_MODES, default="present", help="natural leaves out canals, drains and reservoirs")
+    c.add_argument("--water", choices=WATER_MODES, default="present", help="natural leaves out canals, drains and reservoirs; wild gives back the natural lakes among those reservoirs, in Britain")
     c.add_argument("--floodplain", choices=FLOOD_RULES, default="path",
                    help="path: along flow paths (GFPLAIN); level: all joined ground below the nearest river's flood level")
     c.add_argument("--heights", choices=HEIGHTS, default="water",

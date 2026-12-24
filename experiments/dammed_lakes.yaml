@@ -22,3 +22,8 @@ second test, result:  # dammed_lakes.py with lochs-fifteen.csv; Tralaig, Droma a
   result: "FAILS on one half. Twelve lochs: middle 1.047, inside 5 %; within 15 % nine of twelve, where eleven were needed"
   misses: "Davan 0.57, Achall 1.23, Broom 1.27. Whether they changed since 1904 was looked for lightly and not found, so they count"
   so: "no third lot is drawn. The survey gives a loch's area within some 5 % at the middle and can be a quarter out or worse for one in four of these, all under 3 km2. Whether that is good enough against a lake missing altogether is orch's to say; the mark was not met"
+decided by orch, 24 December 2026: "mend them. The two failed tests stay written; for the store a lake a quarter out is better than a hillside. The field dammed_lake says of each square that its lake is surveyed about 1904 and good to a quarter, and names the failed test; the old shore in a raised reservoir is marked as a guess; none of the 24 is ever used to score lakes or water"
+built: "wold cut --water wild: natural water with the 24 lakes given back (sources/lakes.yaml, sources.ground.os_vmd_wild). --water natural is as it was. Thirlmere, size not surveyed, has today's outline"
+the store's test:  # dammed_shapes.py, and a tile of 45 by 55 km round Glen Garry and Glen Affric cut both ways
+  size: "PASSES: each lake within 10 % of its survey, Katrine the furthest at 1.08 as it keeps today's outline. In all 172 km2 of the 489, where 130 were foretold"
+  what else moves: "in the tile 104 squares gain water and none lose any. Classes move in 213 squares, 32 of them not beside a lake given back, height over the stream in 360: ground that drains to a lake"

@@ -1,0 +1,30 @@
+# Natural lakes of Great Britain that HydroLAKES calls reservoirs, as large as they were before their dam. km2: Murray and Pullar 1910, surveyed 1902 to 1904, read by
+# hand (Haweswater: a survey of 1894, "a little over half a square mile"); null where not found. at: a point on or by the lake, British grid; where one reservoir covers two
+# lakes it parts them. touched: canal, sluice or weir had changed the lake before the survey. Tested twice against today's map on other lochs, and missed the mark both times:
+# good to about a quarter (experiments/dammed_lakes.yaml). Not for scoring.
+lakes:
+  Loch Awe: {at: [200567, 716998], km2: 38.45}
+  Loch Shin: {at: [247620, 918163], km2: 22.54}
+  Loch Ericht: {at: [255924, 774921], km2: 18.62}
+  Loch Lochy: {at: [223472, 790391], km2: 15.31, touched: true}
+  Loch Katrine: {at: [245351, 710155], km2: 12.38, touched: true}
+  Loch Fannich: {at: [217064, 866811], km2: 9.31}
+  Loch Quoich: {at: [201511, 802659], km2: 7.42}
+  Loch Treig: {at: [232822, 770356], km2: 6.24}
+  Loch Doon: {at: [249270, 598709], km2: 5.22, touched: true}
+  Loch Luichart: {at: [237549, 860605], km2: 4.57}
+  Loch Garry: {at: [221694, 801700], km2: 4.52}
+  Loch Venachar: {at: [257002, 705741], km2: 4.17, touched: true}
+  Loch Mullardoch: {at: [218000, 831000], km2: 3.06}
+  Loch Lungard: {at: [210500, 829500], km2: 0.87}
+  Loch Monar: {at: [213731, 840603], km2: 3.04}
+  Loch Cluanie: {at: [210877, 810504], km2: 2.85}
+  Loch Tummel: {at: [282081, 759361], km2: 2.55}
+  Loch Beinn a' Mheadhoin: {at: [223861, 824874], km2: 2.04}
+  Haweswater: {at: [348586, 514829], km2: 1.4}
+  Loch Loyne, east: {at: [219500, 805500], km2: 1.1}
+  Loch Loyne, west: {at: [216500, 804500], km2: 0.62}
+  Loch Lyon: {at: [239680, 740433], km2: 0.96}
+  Loch an Daimh: {at: [246500, 746000], km2: 0.45}
+  Loch Giorra: {at: [250500, 746500], km2: 0.36}
+  Thirlmere: {at: [331307, 516019], km2: null}

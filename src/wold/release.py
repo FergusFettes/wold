@@ -75,7 +75,7 @@ def from_store(root: Path, name: str, commit: str) -> dict:
     files = [{"path": f"{stem}/{b['path']}", "from": folder.parent / b["path"], "sha256": b["sha256"], "crs": m["crs"], "res": m["res"], "bounds": b["bounds"], "fields": by[b["group"]], "sources": sources} for b in m["blocks"]]
     files.append({"path": f"{stem}/manifest.json", "from": folder, "crs": m["crs"], "res": m["res"], "bounds": m["bounds"], "fields": [], "sources": sources})
     ny, nx = m["shape"]
-    water = {"natural": "Drains, canals and reservoirs are left out, as far as they can be told.", "present": "Water is as mapped today, drains and reservoirs too."}[m["water"]]
+    water = {"natural": "Drains, canals and reservoirs are left out, as far as they can be told.", "wild": "Drains, canals and reservoirs are left out, as far as they can be told; natural lakes that a dam changed are given back at the size surveyed about 1904, good to about a quarter.", "present": "Water is as mapped today, drains and reservoirs too."}[m["water"]]
     guessed = [f"`{k}` rests on {n} assumed number{'s' * (n > 1)}." for k in fields if (n := card.priors(k, m["water"])[0])]
     first = next((f for f in files if "elevation" in f["fields"] and f["bounds"][2] - f["bounds"][0] >= 100 * m["res"]), files[0])
     return {

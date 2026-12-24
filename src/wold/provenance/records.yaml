@@ -180,6 +180,14 @@ rules:
     read: none
     how: only the order of the materials is argued for
     numbers: {100.0: 'chalk and limestone, m2 a day', 20.0: 'sandstone, sand and gravel', 6: rock class, 15: rock class, 8: cover class}
+  natural lakes that a dam changed:
+    code: [sources.ground.os_vmd_wild, sources.ground._lake_before, sources.ground._dammed, sources.ground.heart, sources.ground._vmd_of]
+    equation: "today's reservoir, its shore moved in evenly until the surveyed area is left"
+    status: adapted
+    cite: Murray and Pullar 1910
+    read: secondhand
+    how: areas read by hand by the librarian from the 1910 volume. The survey missed the mark set against today's map on other lochs, twice; good to about a quarter. Where the old shore lay is a guess (experiments/dammed_lakes.yaml)
+    numbers: {30: halvings, 64: lakes kept in memory, 100000: 'm, side of a lettered square of the map'}
   measured flows of the ground:
     code: [sources.ground.flows, sources.ground.rock_unit, sources.ground.drift_unit, sources.ground.part_till, sources.ground.bgs625k_units]
     equation: 'drift: T = K * wet metres, and K downward; rock: T by unit'
@@ -1146,6 +1154,10 @@ tables:     # lookup tables and single constants in the modules
   engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}
   engine.stream.SEASON_D: {status: prior, cite: '', what: 'days it spreads for'}
   engine.stream.FAR_M: {status: prior, cite: '', what: 'm, streams further off are not looked for'}
+  sources.ground.DAMMED: {status: prior, cite: '', what: names of how a lake was given back}
+  sources.ground.SAME_LAKE: {status: prior, cite: '', what: "share of today's reservoir over which a lake keeps today's outline"}
+  sources.ground.LAKE_BOX_M: {status: prior, cite: '', what: 'm round a lake in which its reservoir is looked for whole; changes no result'}
+  sources.ground.LAKE_NEAR_M: {status: prior, cite: '', what: 'm from its point within which a lake is looked for'}
   cut.LIFT_M: {status: prior, cite: '', what: 'm, side of the squares on which the lift of wind over hills is worked out'}
   cut.BAND_REACH_M: {status: prior, cite: '', what: 'm more on either side when a box is cut in bands; checked against the rivers, so changes no result'}
   cut.REGIONS: {status: prior, cite: own, what: 'which sources a box in Britain, or elsewhere, is cut from if not told'}

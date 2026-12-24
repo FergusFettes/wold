@@ -159,6 +159,10 @@
 | engine.stream.DEEP_M | m of ground that water spreads through from a stream | prior |  | none | 5.0 |
 | engine.stream.SEASON_D | days it spreads for | prior |  | none | 183.0 |
 | engine.stream.FAR_M | m, streams further off are not looked for | prior |  | none | 5000 |
+| sources.ground.DAMMED | names of how a lake was given back | prior |  | none | in the code |
+| sources.ground.SAME_LAKE | share of today's reservoir over which a lake keeps today's outline | prior |  | none | 0.9 |
+| sources.ground.LAKE_BOX_M | m round a lake in which its reservoir is looked for whole; changes no result | prior |  | none | 22000.0 |
+| sources.ground.LAKE_NEAR_M | m from its point within which a lake is looked for | prior |  | none | 2500.0 |
 | cut.LIFT_M | m, side of the squares on which the lift of wind over hills is worked out | prior |  | none | 200.0 |
 | cut.BAND_REACH_M | m more on either side when a box is cut in bands; checked against the rivers, so changes no result | prior |  | none | 100000.0 |
 | cut.REGIONS | which sources a box in Britain, or elsewhere, is cut from if not told | prior | own | none | in the code |
