@@ -42,4 +42,6 @@ the drowned land on open maps only:  # orch, 24 December 2026; written before it
     how wet: "FAILED: floodplain on 42 % of the drowned land, where 21 stood"
     today's land: "not one value moves"
     why so wet: "the slopes. The first store read landsim's in whole degrees, so that nearly all the drowned land was 0 and borrowed from any lowland under half a degree. Its true slope over 1 km is 0.09 degrees in the middle, today's lowland 0.61, so now it borrows from the flattest"
+    so: "by name and off. Floodplain on the drowned land is a range, 21 to 42 %, neither end called right"
+    gb-01851de-drowned: "slopes in whole degrees, closed map, not to go out; nor the run off Norfolk above, which stands on it"
     which is right: "not known. The slopes are true to GEBCO, but the sea has laid mud and sand over the old ground, and between soundings the map is smooth, so both make it too flat. The first store's 21 % came of a slip"

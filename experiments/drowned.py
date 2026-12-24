@@ -14,7 +14,7 @@ from wold.sources import Raw
 from wold.sources.ground import SUPERFICIAL
 from wold.store import fetch, load_manifest
 
-NOTE = "land drowned since the ice is a guess: height from GEBCO, drift from maps of the sea floor, slopes, soils and rock lent by today's lowland, climate by the nearest land"
+NOTE = "land drowned since the ice is a guess: height from GEBCO, drift from maps of the sea floor, slopes, soils and rock lent by today's lowland, climate by the nearest land. Floodplain on it could be 21 to 42 %"
 CREDIT = ["bgs_offshore_quaternary", "bgs_offshore_material", "emodnet_substrate", "gebco2024"]
 
 

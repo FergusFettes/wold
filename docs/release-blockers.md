@@ -46,7 +46,7 @@ Stops any build that holds it.
 - What was found: "Unless indicated otherwise, data products created by EMODnet are owned by the EU and therefore licensed under" CC BY 4.0. "[C]onsult any use restrictions or licences of individual data originators, as noted in the metadata."
 - Where: https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products
 - What holds it: The drowned land of the national stores named "drowned", and all runs on it. Not today's land.
-- What would clear it: Done for new stores, 24 December 2026: history.drowned reads BGS's Offshore Quaternary 250K, its offshore factor map and EMODnet's substrate map, all open. EMODnet's Quaternary map, whose British shapes are BGS's with all rights reserved, is in gb-01851de-drowned only, which is not to go out. Before a release: a line from BGS on the 250K map, drafted for Fergus.
+- What would clear it: Done for new stores, 24 December 2026: history.drowned reads BGS's Offshore Quaternary 250K, its offshore factor map and EMODnet's substrate map, all open. EMODnet's Quaternary map, whose British shapes are BGS's with all rights reserved, is in gb-01851de-drowned only, which is not to go out. Of BGS's words on the 250K map the Open Government Licence holds, by the librarian's reading: its product page and its record's licence field say so, and so does the metadata inside the file. The map service's refusal is one notice over all it serves, among them maps BGS gives openly, and the data came by the download, not the service. Before a release: a line from BGS, drafted for Fergus.
 
 ## BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB (`bgs_sdtm`)
 
