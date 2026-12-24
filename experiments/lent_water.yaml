@@ -4,3 +4,9 @@ expected:  # written before it ran
   year: "under 1 % of runoff in Wales and the Highlands, 1 to 3 on the Thames clays and in Norfolk, 3 to 8 in the Fens"
   June to September: "under 3 % in the wet west, 10 to 30 in the dry east; in the driest fifth of summers over half in the Fens"
   so: "small for the year and for floods; not small for low flows in the dry east, where every river gauge read in summer would show it"
+result:
+  year: "taken, over the box's own runoff: Highlands and mid Wales under 0.1 %, Norfolk 5, Thames clays 8, the Fens 270 (59 mm for 22). Foretold under 1, 1 to 3 and 3 to 8: FAILED wherever it is dry"
+  June to September: "none in the west, 22 and 24 % in Norfolk and on the clays, 18 times in the Fens, where 10 to 30 % was foretold for all three"
+  against the largest river in the box, June to September, m3/s: "Fens 5.9 taken of 7.9, and 8.9 of 5.2 in the driest fifth of summers; Norfolk 0.6 of 3.8 and 1.8 of 2.0; Thames clays 0.7 of 14.2 and 1.7 of 7.7. Three more rivers enter the Fens, so all of them together are not yet run dry there in a middling summer"
+  why: "each square may take all that its stream carries, so a river is lent again in every square it passes. The Fens' peat is fed up to 10 mm a month under forest on top"
+  so: "sound in wet country and for floods. In the lowland east a summer's river flow under trees is too high by a fifth or more, and the Fens' summer water is too free. Mending it takes a pass down the river each month: take in a square, less for the next. At 25 m, where many cells share a stream, it must be done first"
