@@ -203,3 +203,23 @@ def test_an_open_floor_feeds_a_plain_from_the_ground_below_and_only_where_it_is_
     shut, open_ = wet(np.full(flows.shape, np.inf), 0.0), wet(head, 1.0)
     np.testing.assert_array_equal(shut[1], open_[1])
     assert np.abs(open_[0] - 0.2).mean() < 0.5 * np.abs(shut[0] - 0.2).mean()
+
+
+def test_high_ground_on_a_plain_floods_in_fewer_years():
+    days = {}
+    for place in (None, 0.2, 0.5, 0.95):
+        g, _ = ground([0, 1], [CASES[1]], [0], patches=1, flood_years=True, dry=None)
+        g.fixed["flood_days"] = np.full_like(g.fixed["flood_days"], 2.0)
+        if place is not None:
+            g.stand_at(place)
+            g.on_plain = np.arange(len(g.j)) == 0
+        days[place] = np.stack([g.forcing(range(y, y + 1))["flood_days"][0, :, 0, 0] for y in range(YEARS)])
+    for place in (0.2, 0.5, 0.95):
+        np.testing.assert_array_equal(days[place][:, 1:], days[None][:, 1:])  # only the plain is told
+    plain = {k: v[:, 0] for k, v in days.items()}
+    np.testing.assert_array_equal(plain[0.2], plain[None])  # under its bank, so wet whenever the river is out; here it never is in the driest third of years
+    for a, b in ((0.2, 0.5), (0.5, 0.95)):
+        assert (plain[b] <= plain[a]).all() and plain[b].sum() < plain[a].sum()
+    kept = plain[0.5] > 0
+    np.testing.assert_array_equal(plain[0.5][kept], plain[None][kept])  # and for as long as the river is out
+    assert plain[0.95].max() == 0

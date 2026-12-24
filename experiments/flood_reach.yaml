@@ -39,3 +39,8 @@ result, build outlines, test unread:  # floods_outlines.py, floods_reach.py
   size of the plain: "not judged, for the same reason"
 so: "the reach stays a forecast, off. The test outlines are not looked at: they would say as little. All the plain still floods, each flood"
 what would judge it: "a map of water taken at once over whole valleys, on a known day: radar from space, or the agency's own modelled floods without defences, which is a model held against a model"
+at all 138 build gauges, by the rule alone, no outline read:  # floods_curve.py
+  grass: "water covers 0.39 of the plain in the middle year, 0.46 in one of ten, 0.50 in one of fifty, at the middle gauge; under trees 0.42, 0.53 and 0.59. One gauge in ten reaches 0.73 in a year of ten under grass"
+  against the forecast: "0.45, 0.70 and 0.85 were foretold. Wold's plains are so wide that a flood spreads thin"
+setting: "bench --flood-reach PLACE, off (switches.py). Floodplain stands lie where PLACE of the plain is lower, and flood only in years when the middle gauge's water, under trees, comes so far; then for all the days the river is out, the most they could have. The year's flood ranks as its winter's flow does, which is assumed"
+places to try: "0.2, wet in every year the river is out, two in three; 0.45, about one year in three; 0.9, never"
