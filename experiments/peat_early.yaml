@@ -253,3 +253,16 @@ a fault in the way to a hollow, found by the reviewer before the new mark was sc
   how far: "against the same rule over 60 km, the middle square's way is 211 m in both in the Pennines, 849 for 698 m on the Essex coast and 1,500 for 478 in the Fens, where 70 % of squares are off by over a quarter"
   also: "sea and lakes are cut into the fifths as flat ground; and the slope given to a fifth is the one that drains it, 1.0 to 1.2 times the true mean in the steepest, 1.4 to 1.7 at one square in ten, which `fifths` also judges tightness by"
   so: "flat ground is too wet in those four runs, by an amount not known. They are scored as named. The mend, whole tiles with a wide margin, mapped rivers and the shore as channels, land only, and the true slope kept apart, comes before the set is put forward as a default"
+six runs by a mark written by others who had seen no score:  # mark-bog-dates.md and its readings; bog_mark_time.txt and bog_mark_place.txt as printed
+  time, 27 dated bases in 14 places, miss in years (2,032 for one age everywhere) and middle lead, + early:
+    now: [5130, 4397]
+    clog: [4374, -1202]
+    pair: [4160, -2316]
+    parts: [4236, -1717]
+    ground: [4095, -1968]
+    fifths: [4009, -1968]
+  all six fail: "on the miss, on luck (as good in 32 to 87 % of deals of the same ages to other places; 1 in 120 wanted) and on the lead (1,000 years allowed)"
+  place, today's default alone, as the rest failed for time: "peat on 0.407 of the squares round 202 records in 75 places, 0.356 of the ground about them, 0.424 by rain alone; over rain -0.017 (-0.120 to 0.088): not shown to beat rain, nor better than chance"
+  the older mark, dated peats in time, %: {now: 90.2, clog: 71.3, pair: 65.2, parts: 79.3, ground: 69.5, fifths: 77.4}  # one-sided, bog everywhere from the start wins it; fifths foretold 76
+  limits: "14 places are few. Four runs met these bases before. A fen by a lake or the sea may be left out, as floodplain is a share of the whole square. Starts are at 0.1 m, somewhat after the first peat"
+  so: "soils that clog turn bog that comes 4,400 years too early into bog that comes 1,200 to 2,300 too late, and no run knows which place comes first. The way to a hollow, once mended, makes flat ground drier and so its bog later still. Nothing here is ready to be a default, and today's is no better"
