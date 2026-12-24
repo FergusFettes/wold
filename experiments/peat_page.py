@@ -44,7 +44,7 @@ def main(figures: str, out: str) -> None:
               + "".join(f"<tr><td>{n}</td>" + "".join(f"<td>{pct(x)}</td>" for x in v) + "</tr>" for n, v in ways) + "</table>")
     faults = "<ul>" + "".join(f"<li>{t}</li>" for t in [
         f"<b>Bogs start too early.</b> Half of wold’s begin within {11700 - d['begun'][last][1]:.0f} years of the start, landsim’s within {11700 - d['begun']['landsim'][1]:.0f}. Dated peat across Britain starts over thousands of years.",
-        "<b>First run: too thin by an eighth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter does not go on rotting under water, so flat wet ground grows 5 to 20 m.",
+        f"<b>First run: too thin by an eighth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter does not go on rotting under water, so flat wet ground grows 5 to 20 m, and {d['deepest']['warmth']:.0f} m in the deepest square.",
         "<b>Wet hills are on the old evaporation</b> in the default run: too little is lost there. The run by sun, damp and wind is the other choice.",
         "<b>Fens lie where today’s floodplains are: that is given, not found,</b> and nothing is scored with it. Each is also given 10 mm of ground water a month, so nearly every floodplain grows a fen, in dry country too, though its summer water there is too deep.",
         "<b>Not in wold:</b> the rising sea and the land lost to it, silt, lakes, trees, fire, cutting and draining, Ireland. landsim’s Ireland is drawn and not scored.",

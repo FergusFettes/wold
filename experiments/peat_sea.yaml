@@ -1,0 +1,17 @@
+# The rising sea and the peat behind it. Outcomes of peat_sea.py, on the building squares of the peat maps. Written before the rule was built.
+rule:
+  sea: "mean sea level by thousand years, Bradley et al. 2011, and half a spring tide by half: the level fresh rivers pond to at the coast. Tides Ward et al. 2016. Both from PALTIDE"
+  behind it: "the level runs up every river whose bed lies below it all the way from the sea. Beds are today's"
+  ground: "a floodplain trades water sideways with its river both ways, in the time its width, depth and soil give, towards the river's level: the sea's where that is higher. No water is given and no fen named"
+  peat: "sedge peat, that goes on growing under up to 2 m of fresh water (prior, landsim's). It goes on as a bog where it stands 1 m above the river's level, and back to fen when the level catches it up"
+not in it: "silt, salt, the coast's own moving, land lost to the sea; beds and ground as they were before peat and silt laid down on them, so all starts too late where these are thick"
+closed: "the sea-level points (HOLSEA) are not opened. Bradley's model was fitted to British points, so they could not judge it either"
+expected:
+  squares under 10 m, under 800 mm of rain, floodplain over a tenth:
+    where a tenth or more is mapped as peat: "peat of 0.1 m on 50 to 70 %"
+    where less is: "on 25 to 45 %: the silt lands of the Wash and the Humber are drawn as peat, as there is no silt"
+    left to the water, no sea: "1 to 3 % on both"
+  start there: "middle 4,000 to 3,000 years ago, too late by some thousands"
+  depth there: "1 to 2 m in the middle"
+  Scotland's carses, the sea above today's 8,000 to 3,000 years ago: "peat over ground the sea had held; in the rule under water over 2 m deep for some of that time, so little peat before 5,000"
+  above 10 m: "nothing changes on 99 squares in 100"

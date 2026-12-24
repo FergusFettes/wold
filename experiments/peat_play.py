@@ -11,7 +11,7 @@ import numpy as np
 
 from wold.history.peat import BOG_M
 
-FAULTS = ("Bogs begin thousands of years too early, and flat wet ground grows 5 to 20 m of peat. Fens are grown only on today's floodplains, which are given. "
+FAULTS = ("Bogs begin thousands of years too early, and flat wet ground grows far too much, {deepest:.0f} m in the deepest square. Fens are grown only on today's floodplains, which are given. "
           "Their summer water is too deep under dry skies. The coast, silt, lakes, cutting and draining are not in it, nor is Ireland.")
 NAMES = {"warmth": "evaporation by warmth", "sun": "evaporation by sun, damp and wind"}
 KINDS = {"labels": ["None", "Fen", "Raised bog", "Blanket bog", "Carr", "Marsh", "Saltmarsh"], "colours": ["#dcd9c4", "#6fa287", "#a35d6a", "#7a4a63", "#3f6f58", "#8fb7c9", "#c9a25a"], "none": 255}
@@ -53,7 +53,7 @@ def main(run: str, history: str, folder: str, name: str = "", apart: str = "") -
         bog, fen = (z[k][:, a][:, order] for k in ("bog", "fen"))
         kind = np.where(bog >= 100 * BOG_M, BLANKET, np.where(fen >= 100 * BOG_M, FEN, 0)).astype("u1")
         with h.Writer(Path(folder) / f"wold-peat-{name}{arm}.npz", years_bp=z["age"], land=np.broadcast_to(land, (len(z["age"]), *land.shape)), west=0, north=1_230_000, cell_m=1000,
-                      title=f"wold's peat, {NAMES[str(arm)]}{apart and ", " + apart}", credit=f"wold {commit}, experiments/peat_nation.py; monthly rain swings by numpy default_rng(0), one draw of twelve a sampled year, twenty years a century, the same over all Britain; no recorded years", faults=FAULTS) as w:
+                      title=f"wold's peat, {NAMES[str(arm)]}{apart and ", " + apart}", credit=f"wold {commit}, experiments/peat_nation.py; monthly rain swings by numpy default_rng(0), one draw of twelve a sampled year, twenty years a century, the same over all Britain; no recorded years", faults=FAULTS.format(deepest=max(bog.max(), fen.max()) / 100)) as w:
             w.layer(np.maximum(bog, fen), key="peat_depth", label="Peat depth", **depth)
             w.layer(bog, key="peat_bog", label="Bog peat, over the whole square", **depth)
             w.layer(fen, key="peat_fen", label="Fen peat, on the floodplain only", **depth)

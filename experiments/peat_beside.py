@@ -103,7 +103,7 @@ def main(run: str, old: str, store: str, out: str, *more: str) -> None:
     old_all = np.stack([g["peat_depth"][years.index(y)][rows, cols][at[:, 0], at[:, 1]] / 100 for y in ages])
     first["landsim"] = begun(old_all)
     print("\nhow long ago peat first reached 0.1 m, tenths of the squares that ever do:", {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()})
-    json.dump({"ages": AGES, "arms": [str(a) for a in z["arms"]], "frames": frames, "table": table, "where": where, "scores": scores, "begun": {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()}, "shape": SHAPE, "step": STEP}, open(out, "w"))
+    json.dump({"ages": AGES, "arms": [str(a) for a in z["arms"]], "frames": frames, "table": table, "where": where, "scores": scores, "begun": {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()}, "deepest": {str(arm): float(max(z["bog"][-1, a].max(), z["fen"][-1, a].max()) / 100) for a, arm in enumerate(z["arms"])}, "shape": SHAPE, "step": STEP}, open(out, "w"))
 
 
 if __name__ == "__main__":
