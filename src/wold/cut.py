@@ -7,9 +7,11 @@ import math
 import time
 import warnings
 from collections.abc import Sequence
+from dataclasses import dataclass
 from importlib.metadata import version
 from itertools import pairwise
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
@@ -87,6 +89,43 @@ HABITAT = {
     "hill_lift[class]": ("1", "class mean of how far the ground stands into the wind (wold.engine.storm.lift), on a 200 m grid; optional"),
     "wetness[class]": ("0-1", "class mean of the saturated share of the soil, R a / (T tan slope); fixed for water and riverbank"),
 }
+
+
+@dataclass(frozen=True)
+class Rules:
+    """Which rules a cut follows. The defaults are today's; what each name means is in `wold cut -h`."""
+
+    water: str = "present"
+    floodplain: str = "path"
+    heights: str = "water"
+    follow: str = "arrows"
+    beds: str = "even"
+
+    def __post_init__(self):
+        for name, value, known in (("water mode", self.water, WATER_MODES), ("floodplain rule", self.floodplain, FLOOD_RULES), ("heights", self.heights, habitat.HEIGHTS),
+                                   ("follow", self.follow, habitat.FOLLOW), ("beds", self.beds, habitat.BEDS)):  # fmt: skip
+            if value not in known:
+                raise ValueError(f"unknown {name} {value!r}; choose from {known}")
+
+
+class Box(NamedTuple):
+    """What is cut: cells of `grid`, `f` pixels of `fine` to a cell, with `halo` cells of margin; its sources; and mm of runoff a year by cell, margin too."""
+
+    grid: Grid
+    fine: Grid
+    f: int
+    halo: int
+    plan: dict
+    terrain: str
+    runoff: np.ndarray
+
+
+class Parts(NamedTuple):
+    """How a cut split by basin is worked."""
+
+    scratch: str | Path
+    group_px: int
+    block: int
 
 
 def plan_sources(grid: Grid, region: str | None, use: dict[str, list[str]] | None) -> tuple[str, dict]:
@@ -247,17 +286,15 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
     if runoff is None:
         runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
     runoff = np.pad(runoff, halo, mode="edge")
+    rules, box = Rules(water_mode, flood_rule, heights, follow, beds), Box(grid, fine, f, halo, plan, terrain, runoff)
     up = hill_lift(raw, grid)
     if scratch is None:
-        h, tally = _whole(raw, fine, f, _on_pixels(up, grid, f), halo, plan, terrain, context, runoff, water_mode, flood_rule, heights, follow, beds)
+        h, tally = _whole(raw, box, rules, _on_pixels(up, grid, f), context)
     else:
         if context is not None or flood_rule != "path":
             raise ValueError("a cut split by basin takes no context box and only the path floodplain rule")
-        how = (water_mode, scratch, group_px, block, heights)
-        if bands:
-            h, tally = _in_bands(raw, grid, halo, plan, terrain, runoff, bands, *how, follow, beds)
-        else:
-            h, tally = _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, *how, up, follow, beds)
+        parts = Parts(scratch, group_px, block)
+        h, tally = _in_bands(raw, box, rules, parts, bands) if bands else _by_basin(raw, box, rules, parts, up)
     ha, n = fine.res**2 / 1e4, grid.shape[0] * grid.shape[1] * f * f
     diag = {"terrain": terrain, "pixel_m": fine.res, "runoff_mm": round(float(runoff.mean()), 1),
             "missing_terrain": tally["missing"] / n, "largest_catchment_km2": tally["largest"],
@@ -286,9 +323,10 @@ def _ways(raw, grid, z, plan, follow) -> Ways | None:
     return river_ways(raw, grid, z) if follow == "arrows" and plan["water"] == ["os_vmd"] else None
 
 
-def _pixels(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, flood_rule, heights, follow, beds):
+def _pixels(raw: Raw, box: Box, rules: Rules, context: Grid | None):
     """Classified pixels without the margin, the raw layers they came from and the window that drops the margin."""
-    i = _inputs(raw, fine, plan, terrain, water_mode)
+    _, fine, f, halo, plan, terrain, runoff = box
+    i = _inputs(raw, fine, plan, terrain, rules.water)
     ground, rivers = i["ground"], None
     if context is not None:
         c = Grid(context.crs, 50, *context.bounds)
@@ -297,42 +335,43 @@ def _pixels(raw, fine, f, halo, plan, terrain, context, runoff, water_mode, floo
         clim, _ = climate_fields(raw, cells, plan)
         wide = habitat.runoff(clim["pr"], clim["pet"]).repeat(20, 0).repeat(20, 1)
         wide_z = ELEVATION["os_terrain50"](raw, c)
-        rivers = habitat.context_rivers(wide_z, c, chalk, river_ways(raw, c, wide_z) if follow == "arrows" else river_courses(raw, c), wide)
+        rivers = habitat.context_rivers(wide_z, c, chalk, river_ways(raw, c, wide_z) if rules.follow == "arrows" else river_courses(raw, c), wide)
     px = habitat.classify(
         i["z"], fine, i["water"], runoff.repeat(f, 0).repeat(f, 1), rivers, share=_share(ground, fine.shape), dug=i["dug"],
-        trans=transmissivity(ground) if ground else None, flood_rule=flood_rule, cell=f, courses=i["course"], heights=heights,
-        ways=None if rivers else _ways(raw, fine, i["z"], plan, follow), beds=beds)
+        trans=transmissivity(ground) if ground else None, flood_rule=rules.floodplain, cell=f, courses=i["course"], heights=rules.heights,
+        ways=None if rivers else _ways(raw, fine, i["z"], plan, rules.follow), beds=rules.beds)
     core = (slice(halo * f, -halo * f),) * 2
     px = habitat.Pixels(**{k: v[core] for k, v in vars(px).items()})
     return px, i, core
 
 
-def _whole(raw, fine, f, up, *how) -> tuple[dict, dict]:
-    px, i, core = _pixels(raw, fine, f, *how)
+def _whole(raw: Raw, box: Box, rules: Rules, up: np.ndarray | None, context: Grid | None) -> tuple[dict, dict]:
+    px, i, core = _pixels(raw, box, rules, context)
     ground = i["ground"]
-    h = habitat.summarise(px, f, ground["base_status"][core] if ground else None, up=up)
+    h = habitat.summarise(px, box.f, ground["base_status"][core] if ground else None, up=up)
     return h, _tally(i["z"][core], px.area_km2, i["water"][core], {k: v[core] for k, v in i["removed"].items()})
 
 
 BAND_REACH_M = 100_000.0
 
 
-def _in_bands(raw, grid, halo, plan, terrain, runoff, bands, water_mode, scratch, group_px, block, heights, follow, beds) -> tuple[dict, dict]:
+def _in_bands(raw: Raw, box: Box, rules: Rules, how: Parts, bands: Sequence[float]) -> tuple[dict, dict]:
     """`_by_basin` on each band with BAND_REACH_M more on either side, which must hold the whole basin of every river in the band."""
+    grid = box.grid
     edge = [0, *(round((grid.ymax - y) / grid.res) for y in sorted(bands, reverse=True)), grid.shape[0]]
     reach, out, tally = round(BAND_REACH_M / grid.res), {}, {"missing": 0, "largest": 0.0, "water": {}}
     rows = lambda a, b: Grid(grid.crs, grid.res, grid.xmin, grid.ymax - b * grid.res, grid.xmax, grid.ymax - a * grid.res)  # noqa: E731
     parts = [(a, b, max(a - reach, 0), min(b + reach, grid.shape[0])) for a, b in pairwise(edge)]
-    if plan["water"] == ["os_vmd"]:
+    if box.plan["water"] == ["os_vmd"]:
         for a, b, p, q in parts:
             lost, name = cut_off(raw, rows(a, b), rows(p, q).bounds)
             if (np.nan_to_num(lost - cut_off(raw, rows(a, b), grid.bounds)[0]) > CUT_SHARE).any():
                 raise ValueError(f"the band from {rows(a, b).ymin:.0f} to {rows(a, b).ymax:.0f} does not hold the whole of its rivers (largest: {name}). Part the box elsewhere")
     for a, b, p, q in parts:
         g = rows(p, q)
-        fine, f, _ = _pixel_grid(g, terrain)
-        h, t = _by_basin(raw, g, fine, f, halo, plan, terrain, runoff[p:q + 2 * halo], water_mode, scratch, group_px, block, heights, hill_lift(raw, g), follow, beds,
-                         keep=(a - p, b - p))
+        fine, f, _ = _pixel_grid(g, box.terrain)
+        part = box._replace(grid=g, fine=fine, f=f, runoff=box.runoff[p : q + 2 * box.halo])
+        h, t = _by_basin(raw, part, rules, how, hill_lift(raw, g), keep=(a - p, b - p))
         for k, v in h.items():
             out.setdefault(k, np.full((*grid.shape, v.shape[-1]), np.nan))[a:b] = v[a - p:b - p]
         tally["missing"] += t["missing"]
@@ -342,8 +381,9 @@ def _in_bands(raw, grid, halo, plan, terrain, runoff, bands, water_mode, scratch
     return out, tally
 
 
-def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scratch, group_px, block, heights, up, follow, beds, keep=None) -> tuple[dict, dict]:
+def _by_basin(raw: Raw, box: Box, rules: Rules, how: Parts, up: np.ndarray | None, keep: tuple[int, int] | None = None) -> tuple[dict, dict]:
     """`keep`: the first and last row of cells to work out, if not all."""
+    (grid, fine, f, halo, plan, terrain, runoff), (scratch, group_px, block) = box, how
     ny, nx = fine.shape
     res, geology = fine.res, bool(plan["substrate"])
     top, end = keep or (0, grid.shape[0])
@@ -365,7 +405,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             for k, v in dict(crs=fine.crs, res=res, xmin=fine.xmin + c.start * res, xmax=fine.xmin + c.stop * res,
                              ymin=fine.ymax - r.stop * res, ymax=fine.ymax - r.start * res).items():
                 object.__setattr__(g, k, v)
-            i = _inputs(raw, g, plan, terrain, water_mode)
+            i = _inputs(raw, g, plan, terrain, rules.water)
             for k in ("z", "water", "dug", "course"):
                 getattr(px, k)[core] = i[k]
             if geology:
@@ -392,13 +432,13 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
             return {k: np.where(off, np.nan, v) for k, v in (
                 ("bedrock_class", b), ("superficial_class", s), ("base_status", base_status(b, s)))}
 
-        if (ways := _ways(raw, fine, np.asarray(px.z), plan, follow)) is not None:
+        if (ways := _ways(raw, fine, np.asarray(px.z), plan, rules.follow)) is not None:
             px.new("level", "float32")[:], px.new("to", "uint8")[:] = ways
             del ways
         for cached in (_uk, _bgs, _lakes, _all_links, _network):  # routing needs the memory
             cached.cache_clear()
         say("source layers")
-        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say, beds)
+        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say, rules.beds)
         wet_area = habitat.drained_km2(wet_z, res * k_wet, wet_course) if k_wet > 1 else None
         out = {}
         for r in range(top, end, block):
@@ -412,7 +452,7 @@ def _by_basin(raw, grid, fine, f, halo, plan, terrain, runoff, water_mode, scrat
                 wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
                                       area_km2=rt.count * (res * res / 1e6) if wet_area is None else
                                       wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
-                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, heights)
+                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights)
                 core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items()})
                 h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology, _on_pixels(up, grid, f, slice(r, r1), slice(c, c1)))
@@ -454,15 +494,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     region, plan = plan_sources(grid, region, use)
     if habitat_preset and habitat_preset not in habitat.PRESETS:
         raise ValueError(f"unknown habitat preset {habitat_preset!r}; choose from {habitat.PRESETS}")
-    if water not in WATER_MODES:
-        raise ValueError(f"unknown water mode {water!r}; choose from {WATER_MODES}")
-    if floodplain not in FLOOD_RULES:
-        raise ValueError(f"unknown floodplain rule {floodplain!r}; choose from {FLOOD_RULES}")
-    if heights not in habitat.HEIGHTS:
-        raise ValueError(f"unknown heights {heights!r}; choose from {habitat.HEIGHTS}")
-    for name, value, known in (("follow", follow, habitat.FOLLOW), ("beds", beds, habitat.BEDS)):
-        if value not in known:
-            raise ValueError(f"unknown {name} {value!r}; choose from {known}")
+    Rules(water, floodplain, heights, follow, beds)  # says at once if there is no such rule
     also = WATER_NEEDS.get((plan["water"][0], water), []) if plan["water"] else []
     if context is not None:
         also = sorted({*also, "os_open_rivers", "os_terrain50"})

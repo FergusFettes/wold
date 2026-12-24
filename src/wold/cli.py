@@ -77,10 +77,11 @@ def main(argv=None) -> None:
     try:
         grid = utm_grid(*a.bbox, a.res) if a.crs == "lonlat" else Grid(a.crs, a.res, *a.bbox)
         use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
-        m = cut(grid, a.profile, a.out, Raw.default(download=not a.no_download), a.region, use, a.habitats, a.terrain,
-                Grid(grid.crs, 50, *a.context) if a.context else None, a.block, a.overwrite, a.water, a.floodplain, a.split, a.heights,
-            {k: v for k, v in {"scour": a.bank_scour, "flood_days": a.bank_flood_days, "floodplain_flood_days": a.floodplain_flood_days}.items() if v is not None},
-                a.follow, a.beds, tuple(float(v) for v in a.bands.split(",")) if a.bands else ())
+        m = cut(
+            grid, a.profile, a.out, Raw.default(download=not a.no_download), region=a.region, use=use, habitat_preset=a.habitats, terrain=a.terrain, context=Grid(grid.crs, 50, *a.context) if a.context else None,
+            block=a.block, overwrite=a.overwrite, water=a.water, floodplain=a.floodplain, heights=a.heights, follow=a.follow, beds=a.beds, scratch=a.split, bands=tuple(float(v) for v in a.bands.split(",")) if a.bands else (),
+            bank={k: v for k, v in {"scour": a.bank_scour, "flood_days": a.bank_flood_days, "floodplain_flood_days": a.floodplain_flood_days}.items() if v is not None},
+        )  # fmt: skip
     except (LicenceError, ValueError, FileExistsError) as e:
         sys.exit(f"wold: {e}")
     size = sum(b["bytes"] for b in m["blocks"])
