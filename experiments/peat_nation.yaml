@@ -131,13 +131,14 @@ the one look at the test squares:  # written before it; experiments/peat_look.py
   bar:
     holds: "finds and right each within 4 points of the build squares"
     earns its place: "right at least 1 point more often than as many of the wettest squares, strict ruler. Less is a tie with the rain, and is called so"
-    against landsim: "better on both counts, strict ruler"
-    each outcome against landsim: >  # written before the look, strict ruler
-      Finds more and is right more often: wold places bogs better. Finds more but is right less often, or the same: it only names more ground, and no better is claimed. Right more often but finds less: it
-      is the more careful, not the better. Worse on both: landsim is better, and that is said. A lead that the wettest squares also have, taken in wold's number, is the rain's and not wold's
-      "More" and "less" count only where nine in ten draws of the 50 km blocks leave nought out, on that count; inside it the word is tie, whichever way it points
-      On the build squares the fourth run finds 15.9 points more than landsim (11.0 to 20.4) and is right 2.2 points more often (-0.3 to +4.8), a tie. The same is expected of the test squares: finds more, right a tie, so
-      "it only names more ground". As many of the wettest squares do the same against landsim: 14.8 more found, right a tie
+    two questions: >  # written before the look, reworded once after the build squares were seen under an earlier wording; strict ruler
+      1, wold against landsim at equal ground. landsim cannot be ranked past its own count: it has peat of any depth on 24,731 squares where wold names 28,767. So only wold is cut down, to its deepest squares, as
+      many as landsim names. 2, wold against as many of the wettest squares: is the skill wold's or the rain's. The answer to each is by how much more often the one is right than the other: more or less where nine
+      in ten draws of the 50 km blocks leave nought out, tie where they do not, whichever way it points
+    the two on the build squares, fourth run: >
+      1, a tie, just: right 42.5 % for landsim's 39.4, 3.1 points, -0.1 to +6.2; finds 63.9 % for 59.2. 2, a tie: 0.6 points, -2.3 to +3.6. Beside them: as many of the wettest as landsim are right 4.5 points more often
+      than landsim, 1.1 to 7.9, more; and more often than wold cut to that number, 43.8 % for 42.5, so depth is a poor guide to which of wold's bogs are surest
+    expected of the two: "the same two ties. The first could fall either side of the line"
     what it can tell: "on the build squares the fourth run's margin over the wettest is 0.6 points, and nine in ten draws of 50 km blocks lie from -2.3 to +3.6. So one look can show a rule far better or worse than the rain, not one a point better. A margin whose range spans nought is no proof, whichever side of the bar it falls"
   the mark of check 2.2: "80 and 70 stays, and will be missed: a history that names a third of the land cannot be right on 70 %"
   after it: "no rule or rate is changed for what it shows; these squares are then spent for history"
