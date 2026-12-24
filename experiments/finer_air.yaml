@@ -15,3 +15,13 @@ expected:
   dry: "Kent 7 of 7 for the finer dates, 2 or 3 of 7 for the usual; Hawes Water 8 or 9 of 9 for both"
   so: "level on warmth, better on dryness: the marks met by a small thing at one place, and by the weakness of the rest"
 what it cannot say: "whether a true short swing is lost. Only a record good to under 1 C at 7,000 BP in the south-east could, and there is none"
+result:  # finer_air.py; finer less usual, C, with the 90 % range
+  warm: {Lochnagar: "-0.01 (-0.04 to +0.03), 76 samples", Talkin Tarn: "-0.04 (-0.16 to +0.06), 34", Bigland Tarn: "+0.03 (-0.09 to +0.16), 32", Hawes Water: "-0.01 (-0.09 to +0.08), 8", Wateringbury's year: "-0.07 (-0.12 to -0.01), 9"}
+  Folkestone: "warmest month inside at 2 of 3 dates under both, out by 0.8 C under the usual air and 0.2 under the finer dates; coldest 3 of 3 under both"
+  dry: "Kent 3 of 7 dates under the usual air, 7 of 7 under the finer; and from 8,000 to 7,500 BP drier by 26 mm against wetter by 32, as the record is. Hawes Water 5 of 9 under both, where 8 or 9 were foretold: neither air makes the long low lake of 10,000 to 6,000 BP"
+verdict: "every mark met: level on warmth everywhere, better on dryness at one place and level at the other. The whole gain is one spring's lime in Kent. Put to the reviewer as a change of the usual air"
+what would move:  # finer less usual over Britain, every sixtieth square
+  7,000 BP: "July -0.7 C, May to September 62 mm wetter in the south"
+  9,000 BP: "July +0.4 C, May to September 86 mm drier in the south, 11 mm wetter in the north"
+  1,000 BP: "July -0.7 C"
+  peat: "all Britain grown under both already: bogs now 1.3 points fewer in the later sample, 4.6 fewer at 9,000 BP (peat_sample.yaml, peat_fine_dates.yaml). The usual peat and sea files were grown under the usual air"
