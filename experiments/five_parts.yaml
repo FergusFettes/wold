@@ -10,3 +10,6 @@ result:  # five_parts.py, 220 squares a box, 9 to 12 seconds each
   Essex: "726 to 457 m"
   slope: "drain x way over the true slope is 1.00 to 1.03 in the first four fifths and 1.09 to 1.15 in the steepest, so they are kept as two fields"
 so: "passes the reviewer's mark, read at the middle square on hills"
+then, asked by shared-reviewer and wold-engine: "the parts are cut from the ground that is neither water, bank nor floodplain, a pixel half bank counting half, as a bog takes n/5 of exactly that. Ways to a channel stay as they were, and count to 5 km at most, so that a cut in blocks gives what a whole one gives"
+shared-reviewer's own run, 220 squares a region at other corners: "Pennines 0.977 of the first rule, Wales 0.984, both 1.000 without mapped rivers; Fens 1,500 to 682 m, none of 33 at the fallback. Passed"
+limit: "the Fens may still drain by dug channels, which a map of natural water does not show"

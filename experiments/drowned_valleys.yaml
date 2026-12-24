@@ -14,3 +14,7 @@ changed before the volumes were read:
   seen: "a first run stopped with an error after it had printed one reservoir, Loch Quoich: 2.3 million m3 made, 383 reported. A second was stopped before it printed any"
   fault: "the river's levels were the smoothest between all its ends, and at Quoich 18 of 19 are burns that enter at the old shore. They held the bed at the old water"
   now: "the lowest end is the dam. The farthest inlet falls evenly to it, each nearer one falls evenly to the river it meets, and none starts above the old water. Expected numbers and bar as before; Quoich is left out of the score"
+result:  # drowned_valleys.py, 74 reservoirs, Loch Quoich left out; two processes, some minutes
+  volume: "the middle reservoir gets 0.37 of its reported volume, quarters 0.10 to 0.58; 31 % within a factor of 2; all together 0.24. The mark was 0.67 to 1.5, with half within 2"
+  so: "fails, and stays off. The recut keeps the flat floors, some 490 km2"
+  why, not tested: "a sheet from shore to river sags to a narrow cut, and in some the river falls little before the dam, so the level 250 m below it is not the foot of the dam. The volumes are now seen: another rule needs another check, such as surveyed beds or maps from before the dams"
