@@ -37,3 +37,9 @@ steps in a month, result:  # against 20 steps in the same weather, bogs 32.8 and
   why: "coarse steps let water stand a little lower, and litter near the water is lost by the centimetre"
   used: "20 steps, so 25 core hours for both arms and the fens: 2 hours on 14 threads, not landsim's 30 minutes"
   still to see: "whether 20 is fine enough itself: 40 and 80 on the same squares"
+steps finer than 20, result:  # same 400 squares and weather, against 40 steps
+  20 steps: "99.9 % alike, bogs +0.0 and +0.3 points; depth 6.8 % off at the middle, 14 % at nine in ten"
+  80 steps: "100 % alike; 3.9 % off, the other way. So 20 steps leave bogs about a tenth too thin, and their extent right"
+why flat wet ground grows 5 to 20 m:  # bog_growth.py's own rules, no run
+  kept: "water 3 to 5 cm down keeps 140 to 220 g/m2 a year of moss litter at 6 degC and 340 to 460 at 9; Clymo 1984 (secondhand) has 36 to 78 pass to the deep peat of five bogs. At 10 to 15 cm wold keeps 13 to 159"
+  cause: "litter rots only above the month's water, never in it, so each centimetre nearer the surface keeps far more. The same steepness is why a coarse month thins the peat"

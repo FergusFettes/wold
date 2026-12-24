@@ -41,11 +41,26 @@ Pass marks in *italics* are proposals. (?) means access and licence are not yet 
 |---|---|---|---|---|
 | 0.1 | No water, soil bases or sediment goes missing | to rounding | PASS for water and bases | now |
 | 0.2 | Same run gives the same answer, alone, in a batch or cut in pieces; a river cut from a box carries the same flow as in the national run | exact | PASS, rivers not yet tested | now |
-| 0.3 | Smaller cells or shorter steps do not change the answer | *under 5 % on each card's main number* | PART: time steps only | next |
+| 0.3 | Smaller cells or shorter steps do not change the answer | *under 5 % on each card's main number* | PART: time steps, and the water of two boxes at 100 m, 250 m and 1 km | next |
 | 0.4 | Every number has a source or is marked as assumed; share measured, published and assumed is reported | all | PASS, though more than half are assumed | now |
 | 0.5 | Licence follows from the data used | all | PASS | now |
 | 0.6 | One command prints every card, with what got better or worse | exists | NONE | now |
-| 0.7 | What each level of detail costs and what it gets wrong | *none: reported, never passed or failed* | NONE | now |
+| 0.7 | What each level of detail costs and what it gets wrong | *none: reported, never passed or failed* | PART: the table below. Cell size on two boxes only; no level tried card by card | now |
+
+### 0.7 What each setting costs, and what it gets wrong
+
+Costs are for all Britain at 1 km, 239,521 squares, one thread of a laptop under load. "Off by" is against the finest setting tried.
+
+| Setting | Tried | Cost | Off by | Can it go coarse? | From |
+|---|---|---|---|---|---|
+| Steps in a month, for the water of present-day ground (`--water-steps`) | 1, 2, 4, 10, 20 | 1.8, 2.8, 4.4, 7.6, 16.6 s a year | Summer water at nine places in ten: 0.78, 0.21, 0.11 m for 1, 2 and 4 steps; drought index 0.055, 0.03, 0.013 | Yes, to 4 with the month's mean level. One step is wrong on ground that holds water | `experiments/month_steps.yaml` |
+| Steps in a month, for growing peat | 2, 4, 10, 20, 40, 80 | in proportion | Depth at the middle bog, against 20 steps: 57, 37, 12 % too thin at 2, 4 and 10; 20 is itself 7 % under 40 and 10 % under 80. Where bogs lie: 95.1, 97.9, 99.8 % of squares alike at 2, 4, 10 | No. Extent can take 10, depth cannot | `experiments/peat_nation.yaml` |
+| How often the ground is moved, for peat | 10 years, 100 years | a quarter of the time at 100 | With 20 years of water a century: 99.4 % of squares alike, nine depths in ten within 6 % | Yes | same |
+| Years of water worked a century, for peat | 5, 10, 20, 30, 100 | in proportion | Bogs 4 to 5 points too many at 5, 1 to 2 at 10, under 0.5 at 20 | Yes, to 20 | same |
+| Size of a cell, for water | 100 m, 250 m, 1 km | 100, 16 and 1 times the cells | Evaporation and flow within 5 mm a year; floodplain water within 0.08 m | Yes, for the year's water. Not tried for peat, bogs or trees | `experiments/cell_size.yaml` |
+| Climate through time | 1 snapshot in 1,000 years, joined by straight lines | 2 s, then 0.04 s an age | No finer one to hold it against | untested | `experiments/past_climate.py` |
+| Size of a pixel, for choke points | 50, 100, 250 m | | see check 6.11 | see check 6.11 | `checks/c6_11_pixel_size.py` |
+
 
 ## Card 1. Ground
 
