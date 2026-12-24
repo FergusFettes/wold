@@ -204,6 +204,8 @@ def test_the_class_has_the_water_a_whole_square_of_its_middle_part_would_have(gr
 
 
 def test_peat_grown_in_parts_is_read_for_the_squares_it_covers(ground, tmp_path, monkeypatch):
+    from dataclasses import replace
+
     from wold.history.grown import Grown
 
     n, one = 4, np.ones((4, 1))
