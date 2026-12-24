@@ -1,0 +1,33 @@
+# Lint, types and the made-up-data tests. Once a night after a day with commits, on pull requests, or by hand: a push runs nothing, so that a busy day does not use up the free minutes.
+name: quick
+on:
+  workflow_dispatch:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UV_FROZEN: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Was there a commit since yesterday?
+        id: new
+        run: |
+          if [ "${{ github.event_name }}" != schedule ] || [ -n "$(git log -1 --since='25 hours ago' --format=%h)" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Set up
+        if: steps.new.outputs.yes
+        run: pipx install uv && uv sync
+      - name: Lint and types
+        if: steps.new.outputs.yes
+        run: uv run ruff check && uv run ty check src/wold/__init__.py tests/typed_use.py
+      - name: Tests
+        if: steps.new.outputs.yes
+        run: uv run pytest -q
