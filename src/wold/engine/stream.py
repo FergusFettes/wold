@@ -142,14 +142,14 @@ def limits(places: Places, bounds, res: float, rows, columns, record: Record, li
     return Streams(share, mm[:, None] * months[:, None, :], index)
 
 
-def under_plain(flow, deep, lag_days) -> np.ndarray:
+def under_plain(flow, deep, lag_days, bankfull=BED["bankfull_x_mean"]) -> np.ndarray:
     """How far (m) ground water under a floodplain stands below it, (years, places, 12), from the river's `flow` by month, the same shape, and its
-    depth `deep` (places,) at mean flow, m. The river fills its bed to the plain at bankfull and is deep as its flow to a power; the
+    depth `deep` (places,) at mean flow, m. The river fills its bed to the plain at `bankfull` times its mean flow (a number, or one a place) and is deep as its flow to a power; the
     ground water follows it with a delay of `lag_days`."""
     f = np.asarray(flow, float)
     f = np.maximum(f, 0.0) / np.maximum(f.mean((0, 2), keepdims=True), 1e-9)
     power = RIVER["station_depth_exp"]
-    river = np.maximum(np.asarray(deep, float)[None, :, None] * (BED["bankfull_x_mean"] ** power - f**power), 0.0)
+    river = np.maximum(np.asarray(deep, float)[None, :, None] * (np.asarray(bankfull, float).reshape(-1, 1) ** power - f**power), 0.0)
     series, keep = river.transpose(0, 2, 1).reshape(-1, f.shape[1]), np.exp(-DAYS / np.maximum(np.asarray(lag_days, float), 1e-6))
     out, level = np.empty_like(series), series[:12].mean(0)
     for i, now in enumerate(series):

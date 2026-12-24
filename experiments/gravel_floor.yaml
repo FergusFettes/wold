@@ -35,3 +35,12 @@ second run, before it is run:  # nothing fitted to a site
   expected: "Boxford, summer 0.50 and winter 0.30, within 0.1, against 0.18 and 0.11 measured. Hunworth, if its basin counts as chalk, summers 0.35 to 0.55 and winters 0.2 to 0.3; if not, summers near 0.7 and winters near 0.5, worse than with the floor shut"
   floods: "on an open floor a flood's water leaves within weeks, so soaking moves no season's mean by over 0.05 m. If so it stops thinning weald's floodplain woods, and is hardly needed there"
   freeze: "only if both sites come nearer than shut in summer and in winter, all years together, by the mean miss. Else the floor stays off and is not benched"
+outcome, second run:  # m; one step a month, as wold's default, and then twenty
+  hunworth, open: "summers 0.31, 0.54, 0.76 and then 0.26, 0.42, 0.53, against 0.10, 0.33, 0.57. Winters 0.33, 0.25, 0.35 and then 0.25, 0.21, 0.23, against 0.04, 0.04, 0.10. October 2009 1.05, then 0.60, against 0.73. The basin counts as 89 % chalk"
+  hunworth, shut, twenty steps: "summers 0.09, 0.65, 0.95, winters 0.01, 0.00, 0.95, October 2009 1.76"
+  boxford, open: "summer 0.57, then 0.49, against 0.18. Winter 0.28, then 0.20, against 0.11. Shut, twenty steps, 0.81 and 0.67"
+  marks for freezing: "met at both sites, in both seasons, with either step. The rule is frozen as it stands"
+  floods: "with twenty steps soaking moves no season by over 0.02 m on the open floor, as expected. With one it sets winter to 0.00: the depth is read as the month begins, straight after the flood has filled the ground, so two days of flood count as a month at the surface"
+  soaking on a shut floor, twenty steps: "Wicken winter 0.06 and summer 0.27, where one step gave 0.12 and 0.44, measured 0.11 and 0.48. Hunworth summers 0.09, 0.62, 0.80, winters 0.01, 0.00, 0.36. There the water has no way out, so the fault is smaller"
+  the step itself: "Wicken without floods: winter 0.48 m with one step and 0.32 with twenty, summer 0.61 and 0.48. So about half of the fen's dry winter is the length of the step"
+before a bench: "how many steps a month held ground needs. Expected: 4 come within 0.05 m of 20 in every season"
