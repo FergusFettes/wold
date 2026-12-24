@@ -30,7 +30,7 @@ result, build pits:  # winter_held.py; 90 % ranges by drawing 20 km squares agai
   by kind, held and gleyed: "clayey till 0.36 and 0.58; other till 0.12 and 0.45; soft clays 0.75 and 0.64; mudstone 0.24 and 0.31; coal rock 0.20 and 0.53; chalk 0 and 0.05; alluvium 0.03 and 0.53; gravels, sandstone, limestone and hard rock 0 and 0.17 to 0.60"
   care: "gley shows past wetness as well as present and stays after drains are laid, so 0.42 is not the share wet today. The pits are of England and Wales; Scotland is not judged"
 what it is: "a map of tight ground. With one rain everywhere it ranks the pits as well, so it says nothing of wet winters or of places wetter than others"
-use: "a low estimate of how much, a fair map of where. No share is moved to meet the pits"
+use: "low on average in England and Wales, but not everywhere: over the pits on mudstone, and 0.40 on Rannoch beside a high end of 0.45. A fair map of where. No share is moved to meet the pits"
 the high end, for one gale on today's ground only, never for history:
   what: "the share of build pits gleyed within 40 cm, by kind of ground, drawn to the mean of all where pits are few (20 pits weigh as much as the mean). Kinds not named take the mean. It leans high: gley outlives the wet and the drains. Data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence"
   mean: 0.42
@@ -45,4 +45,5 @@ second look, the soil's own subsoil:  # written before it was scored; reports/li
     marks: "BOTH MET, TAKEN: rank 0.650 (0.629 to 0.671), 0.007 under; off by kind 0.18 at the middle for 0.31, 0.25 on average for 0.27. With wold's depth 0.678 for 0.679"
     how much: "FAILS as foretold, 0.25 of ground for 0.42 of pits gleyed; 0.21 to 0.33 with the subsoil three times faster or slower, for 0.22 to 0.36 foretold"
     by kind, held and gleyed: "till 0.26 and 0.45, clayey till 0.41 and 0.58, coal rock 0.40 and 0.53, Mercia Mudstone 0.23 and 0.38; other mudstone 0.49 and 0.31, now too much and over the 0.35 foretold"
+    the gain is small: "0.31 to 0.18 is the middle kind; on average it is 0.27 to 0.25, and the mark on the middle alone could not see mudstone go from near right to too much. That comes from one middle, clay over shale in Devon, given Scottish till's spread and laid on every mudstone"
     left: "ground that the rule never holds, gravels, terraces, sandstone, limestone, hard rock and river mud, where 0.17 to 0.60 of pits are gleyed: a water table near the surface, drift that the map leaves out, or old wetness. No conductivity of the subsoil can close that"
