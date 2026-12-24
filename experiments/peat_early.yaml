@@ -307,3 +307,8 @@ the working set and the woods, a forecast:  # out/bog-set/boxes.npz, sha256 6968
   expected: "the woods move by more than the seeds in all three. Lakes most: from 1 m2/ha to over 10 at 6,000 years ago, birch, pine or oak in place of bare bog. Fylde up by a third or more; Rannoch up at both dates, by less"
   the bar: "the paired difference in basal area and in cover, its range over three seeds clear of nought and larger than two seeds of one arm differ. Less than that in every box: today's default is kept and nothing more grown"
   told either way: "more wood is not better wood. No box is judged against a survey"
+the working set and the woods, the result:  # palimpsest 68d12a1, three paired seeds, 600 years; label: fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where
+  basal area, m2/ha, default to working set, 6,000 years ago then today: "Lakes 1 to 26 and 1 to 19; Rannoch 15 to 19 and 12 to 17.5; Fylde 25 to 33 and 26 to 33. In every box, date and seed, by far more than seeds differ: the bar is passed"
+  against the forecast: "Lakes rose more than the 10 foretold; Fylde by 32 and 27 % where a third or more was; Rannoch as foretold"
+  why: "ground set free and nothing else: no tree stands on bog in either arm, under 0.1 m2/ha, so the amount of bog decides nearly all. The woods are there by year 100"
+  storms: "the class agrees with the old road with storms on, Rannoch, to 0.02 (b6015fd); scour there is next to nothing, so its loss is hardly tried"
