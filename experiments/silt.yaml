@@ -1,0 +1,18 @@
+# Silt that rivers lay inland. Measured rates, gathered before any rule
+question: "how fast do British floodplains rise inland, away from the sea, and since when?"
+today:  # walling1994, table 2: fallout of the past 100 years, one core a place (two on the Culm), g/cm2 a year
+  Stour at Spetisbury: 0.04
+  Avon at Bredonfield: 0.19
+  Culm at Silverton Mill: [0.27, 0.32]
+  Exe at Stoke Canon: 0.42
+  Severn at Tewkesbury: 0.95
+  in depth: "0.3 to 8 mm a year if a cubic metre of it weighs 1.2 t (prior); a range of twenty between rivers, and most beside the channel"
+since farming:
+  Hatfield Brook, by the Severn: "1.2 m on 4 % of its catchment, nearly all since the Romans: 0.6 mm a year over the valley floor in the mean, up to 2 at a core (pears2026)"
+  small brooks and rivers of the Severn basin: "0.5 to 0.9 mm a year; the Perry and Teme over 1 (pears2026, which calls it lowering of the land, but the sum gives the valley floor)"
+  Warwickshire Avon: "5 mm a year over 3,000 years (Shotton 1978 in walling1994, secondhand)"
+since the ice:
+  Severn: "1.4 mm a year over 10,000 years (Brown 1987 in walling1994, secondhand)"
+when: "in the Severn's brooks it begins in late prehistory and quickens in medieval times (pears2026); over Britain it quickens about 1,000 years ago (Macklin and others 2010, abstract)"
+what this means: "most of it follows the plough. A country without farmers should have less, and no rate here is for one: before 3,000 years ago only the lower Severn speaks, secondhand"
+still wanted: "rates from before clearance. Macklin, Jones and Lewin 2010, doi 10.1016/j.quascirev.2009.06.010, has them by date; read only as an abstract"
