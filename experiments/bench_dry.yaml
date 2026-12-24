@@ -1,0 +1,7 @@
+# Weald's bench on every kind of ground: water limited by the stream, grass between crowns
+extends: switches.yaml
+factors: {weather: [], soil: [], table: [], canopy: []}
+cases:
+  - [simple, simple, limited, grass]
+years: 300
+last: 100

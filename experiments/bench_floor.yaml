@@ -8,3 +8,6 @@ expected:  # basal area m2/ha, alder share, seed everywhere; one step had 23.7 a
   soaking as well: "with the way out open, within 3 m2/ha of the arm without, for losses of 25 to 30 when the floor was shut and read at one step"
 no worse means: "no place loses more than a tenth of its basal area against four steps with both seed supplies, and the fens keep alder as their first or second tree"
 then: "if no worse, the floor may face Yarnton, once"
+four steps on every other place, expected:  # bench_steps.sh, written before it is run; weald fd820d2, which keeps the wet limits the forecasts above were made on
+  dry places: "basal area within 1 m2/ha and no share moved by 5 points at chalk, clay, dry_east, limestone, sandy_heath, upland, pinewood_glen, wet_west; coast within 3 and 10"
+  so: "if that holds and the fens go as above, four steps a month become the default for water under trees"
