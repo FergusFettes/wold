@@ -112,24 +112,34 @@ class MapGround:
     in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge.
-    `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century."""
+    `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century.
+    `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
+    climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
+    of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
             raise ValueError(f"the store's cells are {m['res']} m, not {CELL_M}")
         f = fetch(bounds, "open", store).fields
+        y0, x0 = int((north - bounds[3]) // CELL_M), int((bounds[0] - west) // CELL_M)
+        if every < 1 or y0 % every or x0 % every:
+            raise ValueError(f"a window worked one square in {every} by {every} begins at a multiple of that from the map's north west corner, not at row {y0}, column {x0}")
+        if every > 1:
+            f = {k: v[every // 2 :: every, every // 2 :: every] for k, v in f.items()}
         share = np.nan_to_num(f["site_fraction[class]"])
         self.classes = tuple(Kind(c["name"], c["wetness"], c["treeless"], c["flood_days"], c["scour"]) for c in m["classes"])
         dry = [not c.treeless for c in self.classes]
         land = (share[..., dry].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1)
-        y0, x0 = int((north - bounds[3]) // CELL_M), int((bounds[0] - west) // CELL_M)
-        self.grid = Window(*land.shape, y0, x0, int((north - south) // CELL_M), int((east - west) // CELL_M), land)
+        wide = CELL_M * every
+        self.grid = Window(*land.shape, y0 // every, x0 // every, int((north - south) // wide), int((east - west) // wide), land, wide)
         self.block, self.at, self.weather = block, np.nonzero(land), weather
-        p, self.fields = read_cells(store, bounds, *self.at)
+        near = tuple(v * every + every // 2 for v in self.at)
+        self.squares = near[0] + y0, near[1] + x0
+        p, self.fields = read_cells(store, bounds, *near)
         how = {"steps": {"simple": water_steps, "detailed": water_steps}, "level": "start" if water_steps == 1 else "mean"}
         self.grown, self.age, self.head = grown, None, None
         if grown is not None:
@@ -146,7 +156,7 @@ class MapGround:
         self.passes, table = None, "simple"
         if rivers is not None:
             with np.load(rivers) as z:
-                n = net({k: z[k] for k in ("cell", "down", "area_km2", "flow")}, self.at[0] + y0, self.at[1] + x0, np.nan_to_num(f["elevation"])[self.at])
+                n = net({k: z[k] for k in ("cell", "down", "area_km2", "flow")}, *self.squares, np.nan_to_num(f["elevation"])[self.at])
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
             self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
             how |= {"net": n, "net_land": dry_land}
@@ -158,7 +168,7 @@ class MapGround:
         if not 0 < worked <= 100 or held < 1:
             raise ValueError("a century has 1 to 100 years to work, and is held for at least itself")
         self.held, self.worked, self.kept, self.kept_of = held, worked, {}, None
-        self.under = None if coast is None else (coast, (slice(y0, y0 + land.shape[0]), slice(x0, x0 + land.shape[1])))
+        self.under = None if coast is None else (coast, tuple(slice(o + every // 2, o + n * every, every) for o, n in zip((y0, x0), land.shape, strict=True)))
         if coast is not None and grown is None:
             raise ValueError("a coast that moves needs `grown`, which tells the age")
         self.engine = Engine(p, ["simple"], [table], ["on"], **how, **engine)
@@ -182,7 +192,7 @@ class MapGround:
             if "hill_lift[class]" not in f:
                 raise ValueError("the store has no hill lift: cut it again")
             top, right = (storm.GRID_M * (n - 1) for n in storm.WIND_MAP.shape)
-            x, y = west + (self.at[1] + x0 + 0.5) * CELL_M, north - (self.at[0] + y0 + 0.5) * CELL_M
+            x, y = west + (self.squares[1] + 0.5) * CELL_M, north - (self.squares[0] + 0.5) * CELL_M
             self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]))
             self.slow["gust_50"] = self._lay(self.fifty)
         self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
@@ -342,7 +352,7 @@ class MapGround:
         f = self.fields
         if self.grown is not None:
             self._turn(year)
-        w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, self.at[0] + self.grid.y0, self.at[1] + self.grid.x0)
+        w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, *self.squares)
         out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
                                                   | ({} if self.passes is None else {"flow": self.comes[None]})).items()}
         if self.grown is not None:

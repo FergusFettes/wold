@@ -323,6 +323,16 @@ def test_sunshine_comes_when_asked_for_and_changes_nothing_else(ground):
     assert sunny._how["sunshine"] and "sunshine" not in ground(5)._how  # a run kept before knows its ground again
 
 
+def test_one_square_may_stand_for_its_neighbours(ground):
+    whole, thin = ground(5), ground(5, every=2)
+    assert thin.grid.shape == (1, 1) and thin.grid.cell_m == 2000 and [v.tolist() for v in thin.squares] == [[3], [3]] and thin.grid.global_cells().item() == 1 * 4 + 1
+    a, b = whole.forcing(range(5)), thin.forcing(range(5))
+    assert all(np.array_equal(a[k][:, 1:, 1:2], v) for k, v in b.items())  # the very square, and no mean
+    assert thin._how["every"] == 2 and "every" not in whole._how
+    with pytest.raises(ValueError, match="multiple"):
+        ground(5, every=4)
+
+
 def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
     monkeypatch.setattr(exchange, "mark", lambda x: "store" if isinstance(x, Path) else mark(x))
     a = ground(5, water_steps=2, storms=4, fen=False)
