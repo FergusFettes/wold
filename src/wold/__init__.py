@@ -5,6 +5,7 @@ Everything named here is offered to other packages and described in docs/public.
 from . import gates, rivers, settings
 from .cut import ADAPTERS, climate_fields, cut, plan_sources, recut
 from .engine import DRY_GROUND, Engine, Places, Record, Weather, draw, storm
+from .engine.held import held_up
 from .engine.params import VALUE
 from .engine.site import read_cells
 from .engine.squares import Squares, squares
@@ -21,5 +22,5 @@ from .store import Tile, fetch, load_manifest
 
 __all__ = [
     "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "GAUGED_FLOOD_DAYS", "Grid", "Grown", "LicenceError", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Squares", "Tile", "VALUE", "Weather", "aged",
-    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "squares", "storm", "terraclimate", "utm_grid",
+    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "held_up", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "squares", "storm", "terraclimate", "utm_grid",
 ]  # fmt: skip

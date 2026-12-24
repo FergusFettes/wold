@@ -1,0 +1,32 @@
+# Winter water held up on tight subsoil: how much of each square has it within 0.4 m. Written before the rule was scored on a pit
+why: "in palimpsest's one gale of 40 m/s woods lose 5 to 7 % if no soil is gleyed and 22 to 25 % if all is. wold's water off bogs and floodplains lies metres down, though 42 % of the build pits are gleyed within 40 cm (pits_gley.yaml)"
+rule: "share held = the part of a deposit's measured conductivities that are under the square's spare rain, December to March, mm a day. Conductivity is taken as log-normal through the sources' low, middle and high. Where drift is mapped it is the drift's, else the rock's. No number is fitted, and no LandIS value goes in"
+conductivity, m a day, a quarter of tests under the first, half under the second, three quarters under the third:
+  till: "0.006, 0.027, 0.10 (MacDonald et al. 2012, Morayshire, 13 tests)"
+  clayey till: "0.0003, 0.0025, 0.05 are the lowest, middle and highest of 16 in Essex; the quarters are set at a third of the way out, in logarithms: 0.0012, 0.0025, 0.0068. A guess at the spread"
+  soft clay, tertiary clay: "0.000078, 0.0002, 0.0036 (Kimmeridge Clay, 45 boreholes)"
+  mercia mudstone: "0.001 to 0.1 is the range (Hobbs 2002); quarters 0.003, 0.01, 0.03 a guess at the spread"
+  mudstone, siltstone, coal rock: "as Mercia mudstone: a guess, no test read"
+  lake clay, marsh clay: "all under any winter's rain: held everywhere"
+  brickearth, head, alluvium: "guesses as in DRIFT_FLOW"
+  sand, gravel, chalk, limestone, sandstone, hard rock: "none held. For hard rock a guess: water leaves by the broken top"
+judge: "2,531 build pits of the National Soil Inventory, England and Wales, gleyed within 40 cm. Data originated from the Cranfield University, Land Information System LandIS Portal, as Public Data 2026, subject to the Open Licence. The 41 gleyed sites and the 19 water-held profiles stay shut"
+marks:
+  where: "rank 0.60 or better, what the pits' own tight share by cover gives when learnt on the other half of the squares"
+  how much: "the mean share within 0.08 of the pits' 0.42; by kind of ground with 50 pits or more, off by 0.12 or less at the middle"
+  plain rule or a layer in the step: "the plain share and wold's present depth, their ranks added, within 0.02 of the perched layer's 0.67 (perched.yaml): then the plain rule is taken"
+printed beside: "one share for all; clay by the texture map; the gleyed share by kind learnt on the other half, the most a rule by kind can reach; the winter's rain alone"
+expected:
+  where: "0.59 to 0.63: a bare pass or a bare miss"
+  how much: "FAILS. 0.18 to 0.28 for 0.42. Morayshire's till lets by 27 mm a day at the middle, so few English tills would be held, where 6 pits in 10 on till have a tight layer"
+  rain: "adds under 0.01 to the rank"
+  with wold's depth: "0.63 to 0.66: near the layer in the step"
+drop it if: "the rank is under 0.57, no better than the texture map"
+result, build pits:  # winter_held.py; 90 % ranges by drawing 20 km squares again, 300 times
+  where: "PASSES, 0.657 (0.637 to 0.677) against 0.60, and over the 0.59 to 0.63 foretold. The pits' own tight share by the same kinds, learnt on the other half, gives 0.636, and their gleyed share, the most a rule by kind can reach, 0.677"
+  how much: "FAILS as foretold. 0.20 of ground held for 0.42 of pits gleyed; by kind off by 0.31 at the middle of 14"
+  plain rule or a layer in the step: "the plain share with wold's depth 0.679 (0.655 to 0.703) against the perched layer's 0.67: THE PLAIN RULE IS TAKEN. The perched score is of 24 December's earlier store and network"
+  rain: "the same rank with every square at the middle rain, 0.656; by itself 0.455. It is the ground that tells, not the winter"
+  by kind, held and gleyed: "clayey till 0.36 and 0.58; other till 0.12 and 0.45; soft clays 0.75 and 0.64; mudstone 0.24 and 0.31; coal rock 0.20 and 0.53; chalk 0 and 0.05; alluvium 0.03 and 0.53; gravels, sandstone, limestone and hard rock 0 and 0.17 to 0.60"
+  care: "gley shows past wetness as well as present and stays after drains are laid, so 0.42 is not the share wet today. The pits are of England and Wales; Scotland is not judged"
+use: "a low estimate of how much, a fair map of where. No share is moved to meet the pits"
