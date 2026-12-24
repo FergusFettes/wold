@@ -1,0 +1,29 @@
+# How far a year's flood reaches over a floodplain, and how long it stays. Written before any flood outline was opened and before any reach was worked out
+why: "wold floods all of a floodplain or none, on the same share of ground every year. Alder, willow and grazing go by who stands in water in which year"
+kept as it is: "days over the bank: 2.2 a year at the middle river, by the cube of the winter's flow, 0.89 of them from October to March (floods.yaml)"
+rule:
+  bank: "the flood passed in two years of three, as before"
+  peak: "each year's highest day over the bank's flow. How it grows with rarity is read from the build gauges, one curve for all; it can be under 1, a year with no flood"
+  height over the bank: "the channel, full, carries the bank's flow and more by (depth + h) to the 5/3; the plain beside it carries width x h^(5/3) x slope^(1/2) / roughness, by Manning. h is what makes the two add up to the peak. Depth, width and slope are the river network's own"
+  roughness: "0.035 under grass and 0.10 under trees, from Chow 1959, secondhand until read"
+  ground: "the plain's height about its bank, as lidar shows it on the build squares (backswamps.yaml): 36 % under the bank, a spread of 0.6 m"
+  reach: "the share of the plain lower than the bank and h, each year"
+  stay: "over the bank for the days counted; after that, water stays only in hollows with no way out, 8 % of the plain and 0.21 m deep, until rain less evaporation and the soil take it"
+  fitted: "nothing"
+data:
+  outlines: "the Environment Agency's Recorded Flood Outlines, with dates, Open Government Licence v3, England, fetched 2026-12-24. raw/ea_flood_outlines, sha256 689c3837..."
+  care: "drawn round floods that someone went out to record: large ones, by homes. Land with no outline is not land that stayed dry. Banks, walls and ditches stood when they were drawn, so the water went less far than a wild river's, or was let out by a breach"
+deal: "by the flood gauges' areas, already dealt (checks/data/flood_gauges.csv). An outline goes to its nearest gauge if that is within 5 km, takes that gauge's part, and is dropped if a gauge of another part is within 10 km. Sealed ones are never cut out. Test ones wait for one look"
+kept outlines: "source river, a start date with a day, not a circle, and a flow at the gauge within three days of it"
+first question, build only: "on the plain within 2 km of the gauge's river, what share lies inside the outline, against the rarity of that peak at the gauge"
+expected:
+  growth: "the peak is 1.1 times the bank's flow in a year of two, 1.7 in one of ten, 2.5 in one of fifty"
+  height: "at the middle river 0.1 m over the bank in a year of two, 0.4 in one of ten, 0.7 in one of fifty; under trees half as much again"
+  reach: "45 % of the plain in a year of two, 70 % in one of ten, 85 % in one of fifty; none in one year of three"
+  too big a floodplain: "wold's floodplain, height under area^0.3, takes in far more than any outline on large rivers. I expect the outlines of floods of one year in twenty or rarer to cover 30 to 50 % of it beside rivers draining over 1,000 km2, and 60 to 80 % beside small ones"
+  outside it: "under 15 % of an outline lies off wold's floodplain, bank and water"
+bar:
+  worth building on: "20 or more build outlines pass the rules above; with fewer the reach stays a forecast and no test look is spent"
+  holds: "the foretold share wet is within 0.2 of the outline's at half the build floods or more, and nearer than calling the whole plain wet at 6 in 10"
+  default: "changes only if weald's bench is no worse. Until then the old rule stands: all the plain, each flood"
+not in it: "peaks shorter than a day, which small steep rivers have; ice and fallen trees; the sea's tide holding a river up; beavers"
