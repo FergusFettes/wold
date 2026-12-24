@@ -1,0 +1,12 @@
+# Do dry decades, made on purpose, start bogs later or take peat away? Written before it is run
+why: "wold's bogs start too early, half within 100 years. Its years are drawn each by itself, so no run of dry years ever comes, and no peat is lost again"
+made: "one decade in each century, drawn by chance and the same everywhere, has rain down by a share; the other nine have it made up, so the century's rain is unchanged. Ground moved and ten years of water worked each decade"
+arms: "no dry decade; rain down 15 %, about the driest decade of the English record since 1766 from memory and so a prior; down 30 %, past anything measured"
+ground: "300 squares of the national run, warmth's evaporation, litter under water and as roots, no fens"
+different from what was tried: "woods first (bog_history.yaml) kept the mean water and changed only what drinks it; the drying rule (peat_rules.yaml) had no dry spell to act on"
+expected:
+  start: "share of bogs begun within 100 years down by under 5 points at 15 % and under 12 at 30 %: a decade of dry years undoes at most a decade or two of growth"
+  extent: "today's bogs fewer by under 1 point of land at 15 %, 2 at 30 %"
+  depth: "2 to 4 % thinner at 15 %, 6 to 10 % at 30 %"
+  loss: "with peat that wastes as it dries, bogs that lie under 0.1 m again after being bogs: under 2 % and under 5 %"
+if so: "dry spells are not why real bogs start late, and the start waits for soils that tighten with age or for fire and people"
