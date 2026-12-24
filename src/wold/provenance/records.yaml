@@ -831,6 +831,14 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.climate.hadukgrid
   - sources.climate.chelsa_v21
   - sources.climate.chelsa_trace21k
+  - engine.core.Engine.settings
+  - exchange.Dealt.settings
+  - exchange.MapGround.again
+  - exchange.MapGround.settings
+  - settings.code
+  - settings.mark
+  - settings.read
+  - settings.save
 # Constants with a source beside them in the code (PARAMS, P, CHEM) take their status from it: `prior`, `measured` or `chosen`
 # (counted as a prior), else published. Here is only what that cannot tell.
 constants:

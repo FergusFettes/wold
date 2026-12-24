@@ -31,6 +31,7 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 | `fields` | Per field: `group`, `units`, `status`, `land_coverage`, `land_cells_missing`, `blocks_with_gaps` (`row_col`), `sources` (share of the cut each filled), `note`; optional `enum`, `period`, `confidence` |
 | `groups` | Band order per group: a list of `{field, index}`; `index` is null, a month (0 = January) or a class |
 | `classes` | Habitat classes in band order, with weald's `SiteClass` values |
+| `call`, `code` | Everything `cut` was told, enough to run it again (`wold recut`), and the version and commit that did |
 | `habitat`, `habitat_params` | Terrain used, diagnostics, and every threshold with its source or `prior` |
 | `sources` | Title, version, licence, and the raw files read with their sha256 |
 | `blocks` | `group`, `path`, `row`, `col`, `bounds`, `bytes`, `sha256` |

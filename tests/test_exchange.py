@@ -1,10 +1,12 @@
 import types
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from wold import exchange
 from wold.engine import Places
+from wold.settings import mark, read, save
 
 NAMES = ("water", "floodplain", "mid_slope")
 
@@ -184,3 +186,19 @@ def test_storms_differ_each_year_and_change_nothing_else(ground):
     assert np.array_equal(np.concatenate([again.forcing(range(y, y + 1))["gust"] for y in range(5)]), b["gust"])
     still = ground(5, worked=2).forcing(range(5))
     assert all(np.array_equal(v, b[k]) for k, v in still.items())
+
+
+def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
+    monkeypatch.setattr(exchange, "mark", lambda x: "store" if isinstance(x, Path) else mark(x))
+    a = ground(5, water_steps=2, storms=4, fen=False)
+    save(tmp_path / "run.json", a.settings())
+    kept = read(tmp_path / "run.json")
+    b = exchange.MapGround.again(kept, weather=a.weather)
+    assert b.settings() == a.settings() and kept["how"] == {"bounds": [2000, 4000, 5000, 6000], "block": 5, "water_steps": 2, "worked": 100, "held": 1, "storms": 4, "fen": False}
+    x, y = a.forcing(range(5)), b.forcing(range(5))
+    assert all(np.array_equal(x[k], y[k]) for k in x)
+    with pytest.raises(ValueError, match="see to weather"):
+        exchange.MapGround.again(kept)
+    monkeypatch.setattr(exchange, "mark", lambda x: "another")
+    with pytest.raises(ValueError, match="not what the run had: store"):
+        exchange.MapGround.again(kept, weather=a.weather)

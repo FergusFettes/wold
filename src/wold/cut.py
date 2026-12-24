@@ -18,6 +18,7 @@ import numpy as np
 from . import card, habitat, licence, split, store
 from .engine.storm import HILL_REACH_M, lift
 from .grid import Grid, block_mean, blocks
+from .settings import code
 from .sources import Raw
 from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
 from .sources.ground import (
@@ -483,6 +484,24 @@ def _windows(grid: Grid, block: int):
                 grid.xmin + c1 * grid.res, grid.ymax - r0 * grid.res)
 
 
+def recut(was: str | Path, out: str | Path, raw: Raw | None = None, profile: str = "open", scratch: str | Path | None = None, overwrite: bool = False) -> tuple[dict, list[str]]:
+    """Cut the box of the store `was` again, as its manifest says it was cut, with the code of today. Returns the new manifest and what differs from the old: raw files, then blocks."""
+    old = store.load_manifest(was, profile)
+    if "call" not in old:
+        raise ValueError(f"{was} was cut before stores kept their settings")
+    how = dict(old["call"])
+    if not how.pop("by_basin"):
+        scratch = None
+    elif scratch is None:
+        raise ValueError("this store was cut basin by basin: name a scratch folder")
+    if c := how["context"]:
+        how["context"] = Grid(c["crs"], c["res"], *c["bounds"])
+    new = cut(Grid(old["crs"], old["res"], *old["bounds"]), profile, out, raw, scratch=scratch, overwrite=overwrite, **how)
+    files = lambda m: {f"{s}/{f}": v.get("sha256") for s, x in m["sources"].items() for f, v in x["files"].items()}  # noqa: E731
+    blocks = lambda m: {b["path"]: b["sha256"] for b in m["blocks"]}  # noqa: E731
+    return new, [k for of in (files, blocks) for a, b in [(of(old), of(new))] for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
+
+
 def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
@@ -511,6 +530,8 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         if not overwrite:
             raise FileExistsError(f"{root} already holds a store; pass overwrite to replace it")
 
+    call = {"region": region, "use": use or {}, "habitat_preset": habitat_preset, "terrain": terrain, "context": context and {"crs": context.crs, "res": context.res, "bounds": list(context.bounds)}, "block": block,
+            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "bands": list(bands), "by_basin": scratch is not None}  # fmt: skip
     raw.reach = grid
     raw.used.clear()
     wins = list(_windows(grid, block))
@@ -596,7 +617,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         "habitat_params": {k: {"value": v, "source": s} for k, (v, s) in habitat.PARAMS.items()} if habitat_preset else None,
         "sources": {s: {"title": v["title"], "version": v["version"], "licence": v["licence"], "notes": v.get("notes", ""),
                         "files": raw.used.get(s, {})} for s, v in used.items()},
-        "blocks": [],
+        "call": call, "code": code(), "blocks": [],
     }
     with store.replacing(root) as new:
         for r, c, rs, cs, g in wins:

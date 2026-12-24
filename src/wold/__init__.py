@@ -2,8 +2,8 @@
 
 Everything named here is offered to other packages and described in docs/public.md. The rest of wold may be imported, but may move."""
 
-from . import gates, rivers
-from .cut import ADAPTERS, climate_fields, cut, plan_sources
+from . import gates, rivers, settings
+from .cut import ADAPTERS, climate_fields, cut, plan_sources, recut
 from .engine import DRY_GROUND, Engine, Places, Record, Weather, draw, storm
 from .engine.params import VALUE
 from .engine.site import read_cells
@@ -20,5 +20,5 @@ from .store import Tile, fetch, load_manifest
 
 __all__ = [
     "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "GAUGED_FLOOD_DAYS", "Grid", "Grown", "LicenceError", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Tile", "VALUE", "Weather", "aged",
-    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "rivers", "runoff", "storm", "terraclimate", "utm_grid",
+    "climate_fields", "cut", "draw", "dug", "fetch", "gates", "haduk_rain", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "storm", "terraclimate", "utm_grid",
 ]  # fmt: skip

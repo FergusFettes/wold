@@ -496,6 +496,10 @@ class Engine:
         if self.net_land is None:
             self.net_land = np.ones(shape[1])
 
+    def settings(self) -> dict:
+        """The levels and options this engine runs by, as plain values: `Engine(places, **settings)` is the same engine. A `net` is ground, not a setting, and is left out."""
+        return {f.name: (dict if isinstance(v, dict) else list if isinstance(v, (list, tuple)) else lambda x: x)(v) for f in fields(self) if f.name not in ("places", "net", "net_land") for v in [getattr(self, f.name)]}
+
     def _derive(self) -> None:
         """What follows from the ground: what the soil holds, how water moves in it, and the floors under bog, fen and floodplain."""
         p = replace(self.places, **{k: getattr(self.ground, k) for k in GROUND})

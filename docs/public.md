@@ -62,6 +62,20 @@ year["water_depth"]                         # m, (runs, places, habitats, months
 | `storm` | `fifty_year_gust` of a place, `rarity` of each year's worst storm, `gust` of that year there |
 | `gates` | where ways over land narrow: `gait`, `spread`, `traffic`, `gates` |
 
+## Settings
+
+| | |
+|---|---|
+| `settings` | `settings.NAMED`: quick, standard and full, how finely a national run is worked; `save` and `read` for settings on file; `mark` for what a file or array holds |
+| `recut` | cut a store again as its manifest says it was cut, and hear what differs. Also `wold recut STORE --out NEW` |
+
+`Engine.settings()` is plain values: `Engine(places, **settings)` is the same engine. `MapGround.settings()` holds the options and a mark of each thing the run was handed:
+
+```python
+wold.settings.save("run.json", ground.settings())
+ground = wold.MapGround.again(wold.settings.read("run.json"), weather=weather, grown=grown)  # an error if they are not what the run had
+```
+
 ## Moved
 
 | was | is |

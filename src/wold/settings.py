@@ -1,6 +1,14 @@
-"""How finely a national run is worked, by name. What each value costs and gets wrong is in checks/SCORECARDS.md, 0.7; every axis may be set by itself."""
+"""How finely a national run is worked, by name; and settings on file, enough to run a thing again. What each named value costs and gets wrong is in checks/SCORECARDS.md, 0.7; every
+axis may be set by itself."""
 
-from dataclasses import dataclass, replace
+import hashlib
+import json
+import subprocess
+from dataclasses import dataclass, fields, is_dataclass, replace
+from importlib.metadata import version
+from pathlib import Path
+
+import numpy as np
 
 from .engine.core import STEPS
 
@@ -31,3 +39,47 @@ NAMED = {
     "standard": Settings(cell_m=1000, water_steps=4, peat_steps=20, every=100, years=20, block=1),
     "full": Settings(cell_m=250, water_steps=20, peat_steps=80, every=10, years=10, block=1),
 }
+
+
+def code() -> dict:
+    """Which wold this is: its version, and the commit if it runs from a checkout, with a + if files of the library have changed since."""
+    here = Path(__file__).parent
+    git = lambda *a: subprocess.run(["git", "-C", str(here), *a], capture_output=True, text=True).stdout.strip()  # noqa: E731
+    commit = git("rev-parse", "HEAD") if git("ls-files", "settings.py") else ""
+    return {"version": version("wold")} | ({"commit": commit + ("+" if git("status", "--porcelain", "--", ".") else "")} if commit else {})
+
+
+def mark(x) -> str:
+    """A short mark of what is in `x`: a file, an array, or a dataclass, dict or list of them. The same content has the same mark wherever it lies."""
+    h = hashlib.sha256()
+
+    def add(v):
+        if isinstance(v, Path):
+            with open(v, "rb") as f:
+                h.update(hashlib.file_digest(f, "sha256").digest())
+        elif is_dataclass(v):
+            for f in fields(v):
+                h.update(f.name.encode())
+                add(getattr(v, f.name))
+        elif isinstance(v, dict):
+            add([*v.items()])
+        elif isinstance(v, (list, tuple)):
+            h.update(f"{len(v)}:".encode())
+            for x in v:
+                add(x)
+        elif isinstance(v, np.ndarray) and v.dtype.kind not in "OUS":
+            h.update(f"{v.dtype.str}{v.shape}".encode() + np.ascontiguousarray(v).tobytes())
+        else:
+            h.update(repr(v.tolist() if isinstance(v, np.ndarray) else v).encode())
+
+    add(x)
+    return h.hexdigest()[:16]
+
+
+def save(path: str | Path, settings: dict) -> None:
+    """Write `settings`, as `MapGround.settings` or `Engine.settings` gives them, and which wold it was."""
+    Path(path).write_text(json.dumps({"wold": code(), **settings}, indent=1, default=lambda v: v.item()) + "\n")
+
+
+def read(path: str | Path) -> dict:
+    return json.loads(Path(path).read_text())

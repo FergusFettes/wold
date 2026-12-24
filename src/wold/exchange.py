@@ -24,6 +24,7 @@ from .history.grown import CENTURY, Grown, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .rivernet import net
+from .settings import mark
 from .sources import Raw
 from .sources.records import haduk_years
 from .store import fetch, load_manifest
@@ -104,6 +105,8 @@ class MapGround:
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
     def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, **engine}
+        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -161,6 +164,33 @@ class MapGround:
             self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]))
             self.slow["gust_50"] = self._lay(self.fifty)
         self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
+
+    def settings(self) -> dict:
+        """What this ground runs by, as plain values: `how`, the options, and `given`, a mark of each thing it was handed, with the place of each file."""
+        given = {}
+        for k, v in self._given.items():
+            if v is None:
+                continue
+            if k == "store":
+                given[k] = {"path": str(v), "mark": mark(Path(v) / "open" / "manifest.json")}
+            elif k == "weather":
+                given[k] = v.settings() if hasattr(v, "settings") else {"mark": "not known: a function of the caller's"}
+            else:
+                given[k] = {"mark": mark(Path(v) if k == "rivers" else v)} | ({"path": str(v)} if k == "rivers" else {})
+        return {"how": self._how, "given": given}
+
+    @classmethod
+    def again(cls, settings: dict, weather: Callable | None = None, grown: Grown | None = None, coast: Coast | None = None, store: Path | None = None, rivers: Path | None = None) -> "MapGround":
+        """The ground of a run whose `settings` were kept. What was handed over then must be handed over again, all but files that still lie where they did, and must be the same."""
+        was = settings["given"]
+        new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path")}
+        if odd := [k for k, v in new.items() if (v is None) != (k not in was)]:
+            raise ValueError(f"the run had {', '.join(sorted(was))}; see to {', '.join(odd)}")
+        out = cls(new.pop("store"), **new, **settings["how"])
+        now = out.settings()["given"]
+        if odd := [k for k in was if {**now[k], "path": 0} != {**was[k], "path": 0}]:
+            raise ValueError(f"not what the run had: {', '.join(odd)}")
+        return out
 
     @property
     def yearly(self) -> bool:
@@ -308,7 +338,12 @@ class Dealt:
         self.at, v = haduk_years(raw, (self.cells[1] + 0.5) * CELL_M, (north - self.cells[0] - 0.5) * CELL_M, dtr, *RECORD, OUTLIER_M)
         ratio = {k: v[k] / np.maximum(_trend(v[k]), 1e-3) for k in ("pr", "pet")}
         self.swing = {"tas": v["tas"] - _trend(v["tas"])} | {k: r / r.mean(0) for k, r in ratio.items()}
+        self.how = {"years": years, "seed": seed, "north": north}
         self.years = draw(seed, RECORD[1] - RECORD[0] + 1, years, RUN_OF_YEARS)
+
+    def settings(self) -> dict:
+        """How the years were dealt, and a mark of the record and of the climate of the first year they are laid on."""
+        return self.how | {"mark": mark([self.at, self.swing, self.years, self.base(0)])}
 
     def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
         if not (np.array_equal(rows, self.cells[0]) and np.array_equal(columns, self.cells[1])):

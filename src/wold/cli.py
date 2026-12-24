@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .cut import ADAPTERS, FLOOD_RULES, REGIONS, WATER_MODES, cut
+from .cut import ADAPTERS, FLOOD_RULES, REGIONS, WATER_MODES, cut, recut
 from .grid import Grid, utm_grid
 from .habitat import BEDS, FOLLOW, HEIGHTS, PRESETS
 from .licence import PROFILES, LicenceError
@@ -47,6 +47,12 @@ def main(argv=None) -> None:
     c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
     c.add_argument("--no-download", action="store_true")
     c.add_argument("--overwrite", action="store_true")
+    r = sub.add_parser("recut", help="cut a store again by the settings in its manifest, and say what differs")
+    r.add_argument("store")
+    r.add_argument("--out", required=True)
+    r.add_argument("--profile", choices=sorted(PROFILES), default="open")
+    r.add_argument("--split", metavar="DIR", help="scratch directory, if the store was cut basin by basin")
+    r.add_argument("--no-download", action="store_true")
     sub.add_parser("release", help="lay out, check and describe a dataset release: wold release -h", add_help=False)
     sub.add_parser("sources", help="list the source registry")
     p = sub.add_parser("provenance", help="write tables of every rule and number, with status and source")
@@ -73,6 +79,13 @@ def main(argv=None) -> None:
     if a.cmd == "sources":
         for s, v in load_registry().items():
             print(f"{s:22} {v['licence']['class']:14} {v['licence']['name'][:40]:42} {v['title']}")
+        return
+    if a.cmd == "recut":
+        try:
+            _, odd = recut(a.store, a.out, Raw.default(download=not a.no_download), a.profile, a.split)
+        except (LicenceError, ValueError, FileExistsError) as e:
+            sys.exit(f"wold: {e}")
+        print("the same, block for block" if not odd else f"{len(odd)} differ: {', '.join(odd[:10])}")
         return
     try:
         grid = utm_grid(*a.bbox, a.res) if a.crs == "lonlat" else Grid(a.crs, a.res, *a.bbox)

@@ -50,6 +50,8 @@ They are not a package of their own: some 350 lines do not earn one, and leaning
 
 ## Settings
 
+- What is made says how: a store's manifest and a run's `settings()` hold every option as plain values, a mark (hash) of each input, and the version and commit. A test makes the thing again from
+  them and compares. Another holds that each argument of the call is among them.
 - No call by place beyond four or five arguments. Rules that belong together are one frozen dataclass or `NamedTuple`, with defaults that are today's rules and a check of each name.
 - Compiled kernels take named tuples and unpack them in their first lines. This costs no time.
 
