@@ -1,7 +1,7 @@
 """Each month's climate at points through the last 12,000 years (experiments/bog_history.yaml). Heights and rivers are not in it.
 
 HadCM3 snapshots every thousand years (Beyer et al. 2020) as changes from the model's own year 0, on wold's averages, by way of the step from
-1901-1930 to 1981-2010 in HadUK-Grid. The licence of the snapshots is unverified: nothing built on them may be passed on until it is."""
+1901-1930 to 1981-2010 in HadUK-Grid. The snapshots are read from their author's release for pastclim, doi 10.5281/zenodo.7062281, CC BY 4.0."""
 
 from pathlib import Path
 
@@ -16,8 +16,8 @@ from ..store import fetch
 KYR = np.arange(13)
 SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
 STEP = Path("out/modern-step.npz")  # under the folder the run starts in
-DATA = "beyer2020/LateQuaternary_Environment.nc"
-SNAPSHOTS = Path("out/snapshots-britain.npz")  # as above
+DATA = "beyer2020/Beyer2020_monthly_vars_v1.1.0.nc"
+SNAPSHOTS = Path("out/snapshots-britain-zenodo-7062281.npz")  # as above
 MODEL = ("temperature", "precipitation", "relative_humidity", "cloudiness", "wind_speed")
 MONTH_DAY = np.array([15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349])
 
@@ -74,7 +74,7 @@ def _snapshots(raw: Raw):
             la, lo, t = f["latitude"][:], f["longitude"][:], f["time"][:]
             i, j = np.flatnonzero((la > 48) & (la < 62)), np.flatnonzero((lo > -10) & (lo < 4))
             k = [int(np.flatnonzero(t == -1000 * v)[0]) for v in KYR]
-            v = {n: np.stack([f[n][m][:, i[0]:i[-1] + 1, j[0]:j[-1] + 1] for m in k]).astype(float) for n in MODEL}
+            v = {n: np.stack([np.stack([f[f"{n}_{m:02d}"][a, i[0]:i[-1] + 1, j[0]:j[-1] + 1] for a in k]) for m in range(1, 13)], 1).astype(float) for n in MODEL}
         SNAPSHOTS.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(SNAPSHOTS, latitude=la[i], longitude=lo[j], **v)
     with np.load(SNAPSHOTS) as g:
@@ -82,21 +82,25 @@ def _snapshots(raw: Raw):
 
 
 def changes(x, y, raw: Raw | None = None):
-    """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points)."""
+    """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points).
+    Land that lay under ice is blank in the model; there and then the change is that of the land around it."""
     raw = raw or Raw.default()
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     la, lo, v = _snapshots(raw)
-    ok = np.all([np.isfinite(a).all((0, 1)) & (np.abs(a) < 1e10).all((0, 1)) for a in v.values()], 0)
+    has = np.all([(np.abs(np.nan_to_num(a, nan=1e20)) < 1e10).all(1) for a in v.values()], 0)  # (13, latitudes, longitudes)
     ga, go = np.meshgrid(la, lo, indexing="ij")
-    cx, cy = Transformer.from_crs(4326, 27700, always_xy=True).transform(go[ok], ga[ok])
-    w = _weights(cx, cy, x, y)
-    at = {n: a[:, :, ok] @ w for n, a in v.items()}
     dt, wet = modern_step(raw, x, y)
-    warm = at["temperature"] - at["temperature"][0] + dt
-    rain = at["precipitation"] / at["precipitation"][0] * wet
-    now = at["temperature"][0] - dt
-    pet = np.stack([grass_evaporation(at["temperature"][m], at["relative_humidity"][m], at["cloudiness"][m], at["wind_speed"][m], lat) for m in range(len(KYR))])
-    return warm, rain, pet / grass_evaporation(now, at["relative_humidity"][0], at["cloudiness"][0], at["wind_speed"][0], lat)
+    out, land, w = [], None, None
+    for m in range(len(KYR)):
+        if land is None or not np.array_equal(has[0] & has[m], land):
+            land = has[0] & has[m]
+            w = _weights(*Transformer.from_crs(4326, 27700, always_xy=True).transform(go[land], ga[land]), x, y)
+        now, then = ({n: a[k][:, land] @ w for n, a in v.items()} for k in (0, m))
+        warm = then["temperature"] - now["temperature"] + dt
+        rain = then["precipitation"] / now["precipitation"] * wet
+        a, b = (grass_evaporation(t, c["relative_humidity"], c["cloudiness"], c["wind_speed"], lat) for t, c in ((then["temperature"], then), (now["temperature"] - dt, now)))
+        out.append((warm, rain, a / b))
+    return tuple(np.stack(k) for k in zip(*out, strict=True))
 
 
 def lattice(bounds, raw: Raw | None = None):

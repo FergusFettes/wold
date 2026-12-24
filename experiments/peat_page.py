@@ -55,7 +55,7 @@ def main(figures: str, out: str) -> None:
     how = ("<p>Both models grow their peat, from bare ground 11,700 years ago; neither copies it from a map of peat. wold takes one flat piece of ground a square kilometre, its rock, slope and today’s rivers; the climate of each "
            "thousand years; and works the water of twenty sampled years a century, twenty steps a month. The peat maps are used here on 45 % of the country, the part kept for building. A square is mapped as peat where half of it is; "
            "landsim’s own ruler takes a quarter of a square and lets a neighbour count, which flatters everyone.</p>" + f"<div class=scroll>{rulers}</div>"
-           + "<p class=soft>Peat maps: Natural England 2025, NatureScot (Carbon and Peatland 2016, James Hutton Institute) and the Welsh Government, Open Government Licence v3. The climate through time is from Beyer et al. 2020, whose licence is not yet checked: do not pass this page on.</p>")
+           + "<p class=soft>Peat maps: Natural England 2025, NatureScot (Carbon and Peatland 2016, James Hutton Institute) and the Welsh Government, Open Government Licence v3. Climate through time: Beyer, Krapp and Manica 2020 (doi 10.5281/zenodo.7062281), CC BY 4.0.</p>")
     page = Path(__file__).with_name("pages") / "peat.html"
     text = page.read_text()
     for k, v in {"__LEDE__": lede, "__FAULTS__": faults, "__WHERE__": where, "__HOW__": how, "__DATA__": json.dumps({k: d[k] for k in ("ages", "arms", "headline", "frames", "table", "shape", "step")})}.items():

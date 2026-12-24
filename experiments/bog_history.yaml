@@ -1,7 +1,7 @@
 # Bogs through 11,700 years of changing climate, after bog_growth.yaml. Written before any dated base is read
 climate:
   source: "Beyer, Krapp and Manica 2020 (Scientific Data 7, 236): HadCM3 snapshots every thousand years, half a degree wide, by month. Read from landsim's copy"
-  licence: "the paper is CC BY 4.0; the data page gives landsim no licence and refuses an automated reader. Unverified: nothing built on it ships until someone reads that page"
+  licence: "CC BY 4.0 in the author's release for pastclim, doi 10.5281/zenodo.7062281, which has the same values over Britain; land under ice 12,000 years ago is blank there"
   use: "each month's change against the model's own year 0, added to warmth and multiplied into rain, smoothed over 60 km. Straight lines between the thousand years, so centuries as such are not in it, nor the cold spell of 8,200 years ago"
   evaporation: "wold's own, times the change in FAO-56 grass evaporation worked from the model's warmth, damp, cloud and wind. Today's sun is used: the stronger summer sun of the early years is left out, some 7 % in July, which makes the early summers too wet"
   year 0: "the model is tied to 1901 to 1930, wold's averages to 1981 to 2010. The step between, by month and place, is taken from HadUK-Grid's own years. landsim took them as one"

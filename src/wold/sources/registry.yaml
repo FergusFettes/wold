@@ -1266,6 +1266,20 @@ sources:
     notes: Year-to-year changes come from ERA5 anomalies laid on CHELSA averages, so they are smoother in space than 4 km. Used
       for its variability only.
     files: []
+  beyer2020:
+    title: 'Climate of the last 120,000 years by month, half a degree wide (Beyer, Krapp and Manica 2020), as released for pastclim'
+    version: 1.1.0
+    licence:
+      class: open-attrib
+      name: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+      attribution: 'Beyer, R.M., Krapp, M. and Manica, A. (2020) High-resolution terrestrial climate, bioclimate and vegetation for the last 120,000
+        years. Sci. Data 7, 236; released by A. Manica as pastclim_Beyer2020 v1.1.0, doi:10.5281/zenodo.7062281'
+      verified: '2026-12-24: the licence field of Zenodo record 7062281. The first release, figshare 12293345, states none in any of its four versions; over
+        Britain and 13 dates its values are the same to the last digit, but for land under ice 12,000 years ago, which this one leaves blank'
+    notes: 1.1 GB, md5 ee53c85f3391025300bb65022c13af12, laid by hand under beyer2020/. Only the box around Britain is read, and kept in out/.
+    doi: 10.5281/zenodo.7062281
+    files: []
   cosmos_uk:
     title: 'COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data'
     version: read from the COSMOS-UK API 1.3.8, 2015-2022
