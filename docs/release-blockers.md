@@ -101,6 +101,7 @@ Does not stop a build.
 - OS Open Names (named places; here, names of water bodies)
 - OS Open Rivers (watercourse links with form and name)
 - OS Terrain 50 (ASCII grid, 10 km tiles)
+- OS Terrain 50, smoothed by wold to pixels of 12.5 m
 - OS VectorMap District: surface water and tidal water areas
 - River Habitat Survey, survey details and summary results
 - TerraClimate v1.1: monthly climate, about 4 km, 1950 to last year

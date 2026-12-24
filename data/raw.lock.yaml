@@ -3663,6 +3663,26 @@ ea_lidar/TL29sw_10m.tif:
   sha256: 39e541fbace0e946a4c2639ba4776e33138f883a011df82b1eb04454812219c7
   source: ea_lidar
   url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL29sw_DTM_1m.tif
+ea_lidar/TL87ne_10m.tif:
+  bytes: 622911
+  sha256: 5e360a0c02e429cac2d93e26b3b99fbdfa331391235f80647b1e54d231cd138b
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL87ne_DTM_1m.tif
+ea_lidar/TL87nw_10m.tif:
+  bytes: 604415
+  sha256: f04f3151dda3f4f00a4d4d8d4457a8c4346c5dbc21fa45fd9815292696cf83a9
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL87nw_DTM_1m.tif
+ea_lidar/TL88se_10m.tif:
+  bytes: 663773
+  sha256: 52b0742d370c7bd44d61b56b29385c2f13dbc1f1d6a77784f486ecce29f6c299
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL88se_DTM_1m.tif
+ea_lidar/TL88sw_10m.tif:
+  bytes: 613583
+  sha256: 65b8065f84844fdd1ce08514eee49c2c85b7a3d6af6841a7bdc422b4569e533f
+  source: ea_lidar
+  url: https://data.source.coop/rebalance-earth/ea-dem/DTM/DEFLATE/TL88sw_DTM_1m.tif
 os_open_names/opname_csv_gb.zip:
   bytes: 103312081
   sha256: 81ee5ba2c96d8fe5ddbf83fb4f9928e8740563618c6c5eb9376280b399a74532

@@ -17,3 +17,13 @@ expected, before the cuts:
 first result: "FAILED on two of eight: habitats in the Lakes, 2.6 points of upper slope gone to steep, and on the Humber, 2.04 of valley floor gone to lower slope. Wetness within 2.6 % in all four, lidar passes in all three"
 why the Lakes: "steep is 30 degrees or more on pixels of 50 m, and finer pixels are steeper: 15.4 % of the box at 12.5 m, 13.1 at 50 m. The ground does the same: lidar has 13.0 % at 50 m, 15.5 at 20 m, 16.9 at 10 m. So the class changes its meaning with the pixel"
 mend, before it is run: "steepness on smoothed ground is measured over the 50 m between the map's heights, at every pixel. Expected: the Lakes pass with 1 point or less, the Humber stays at its 2.04, which is a miss and is left as one"
+result, after the mend:  # furthest class in points against the 1 km cut, and wetness; cells of 25 m give the same as 50
+  lakes: "0.7 points, wetness +1.8 %"
+  humber: "2.04 points, valley floor to lower slope: FAILS by 0.04. Wetness +2.6 %"
+  breckland: "0.5 points, +0.3 %"
+  rannoch: "0.6 points, +1.8 %"
+  lidar, height and slope out in the middle: "Lakes 0.89 m and 1.08 degrees from 2.92 and 1.54; Humber 0.38 and 0.19 from 0.39 and 0.20; Breckland 0.32 and 0.25 from 0.41 and 0.27. Passes"
+  cost: "4 s a box once the maps are read"
+so: "seven of eight pass. Built by name, off by default; cells of 100 m and 1 km are as they were"
+the steep ground a 50 m map hides: "lidar finds 2.5 points more of the Lakes box over 30 degrees at 20 m than at 50 m. A fine cell does not show it, so that steep means the same at every size"
+still missing: "a field that names the river each cell drains to and its flow, which wold-engine needs before cells of 50 m run; its own test of water lost and shed, experiments/cell_size.py"
