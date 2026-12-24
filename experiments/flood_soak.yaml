@@ -25,3 +25,8 @@ whose winters:
 Wicken, whole winters: "0.13 m, eight years in ten 0.00 to 0.41; summer 0.41; lowest 0.67. Old evaporation 0.17, 0.40, 0.71"
 trees: "--flood-years takes its winters from the square's own runoff: in the driest squares none in half the years or more and 40 to 50 days in one. --flood-river gives it the winters above, a switch of its own, off"
 the old Fens: "Fenland ground under 5 m, by the national store: 3,952 km2, of it 82 % floodplain, 1 % bank, 11 % valley floor, 6 % lower slope; 5 % of squares have no floodplain. By cover the same: peat 84 % floodplain, alluvium 85 %. So a wild river's flood reaches five sixths of the old basin, wasted peat or not"
+with trees, weald's bench:  # wold 90b5929, weald 3a3e412; 300 years, 2 seeds, wet places
+  flood-river: "within 3 points of share and 2 m2/ha everywhere. No worse"
+  flood-soak: "fen 23.4 to 10.5 m2/ha, alder 10 to 72 %; clay floodplain 40.5 to 10.5, sand 39.1 to 13.5; summer water there 1.2 to 0.5 m. Far more than foretold, and thinner than any floodplain wood weald knows"
+  evaporation by sun on the soil, on top: "1 to 4 m2/ha back on floodplains, nothing in fens"
+  so: "flood-soak stays off. Once full, the ground lets water go only sideways, slowly, or to plants; in fens not sideways at all"
