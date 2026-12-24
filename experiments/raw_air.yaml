@@ -33,3 +33,6 @@ Breckland's summers:  # climate.box on xx to xx, xx to xx km; May to September's
   hadcm3_raw_plants: [xx, xx, xx, xx, xx, xx, xx, xx]
   so: "the usual air's wet summer at 9,000 BP is in none of the model's three sets: they are xx to xx mm drier. At 11,000 the same, xx to xx; at 7,000 all three are less dry, by xx to xx. The finer dates lie inside the three at 7,000, 9,000, 9,500, 10,000 and 11,000 BP"
 verdict: "off, by name, as it was made to be: two marks failed. No air here is right, and three runs of one model differ by xx mm at 9,000 BP. But what is asked of it is answered: the wet 9,000 of the usual air in the south-east is made by its borrowed correction. This closes what raw_months.yaml left open for the south-east, where the median of three cells hid it"
+after the reviewer, who made Breckland's summers again by other lines:
+  9,000 BP: "the usual air xx to xx mm wetter than the three raw sets, the finer air within them: the same shape"
+  8,000 BP: "both the usual and the finer air are DRIER than all three raw sets, by xx to xx mm. That date has a correction of its own, which may be right where the raw model is wrong; but the finer air hangs its 7,000 and 9,000 on it. Whatever turns on drought at 8,000 BP on Breckland needs hadcm3_raw beside it"
