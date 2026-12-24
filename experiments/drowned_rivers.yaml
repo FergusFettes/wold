@@ -1,0 +1,45 @@
+question: Where did the rivers of the drowned land run, and how much of that can the sea floor of today tell?
+why: "no store has a river there, so its floodplains are lent by slope and range from 13 to 28 % (coast.yaml). Fens, deer and people follow rivers (orch, 24 December 2026)"
+first go: "the great rivers alone: Thames with Rhine and Meuse, the Channel river, the Humber and the Wash. Streams of under 1,000 km2 are not drawn"
+known faults of the sea floor as old land:
+  mud and sand laid since: "fills the shallow valleys, most of all in the southern North Sea and the estuaries"
+  banks: "ridges of sand up to 30 m high, 1 to 3 km wide and tens of km long, that tides built after the sea came"
+  tunnel valleys: "deep closed trenches cut by water under ice. A river did not make them, though one may have crossed them as lakes"
+  tilt: "the land has risen in the north and sunk in the south since the ice, which on flat ground can turn a river"
+rule, written before anything is drawn:
+  heights: "GEBCO 2024 at sea and on land, 1 km squares, from Ireland to the Rhine at Emmerich and south past the Seine"
+  tilt: "less the sea's level of the time at each place (Bradley's model, as in history.coast), so that heights are over the sea of 11,700 years ago"
+  banks: "a ridge narrower than 5 km is taken off: the lowest ground within 2.5 km, then the highest of that"
+  trenches: "filled to their lip, as lakes"
+  ways: "each square drains to the lowest neighbour. Rivers from beyond the map come in with the ground they drain: Rhine 160,000 km2, Meuse 30,000, Seine 60,000 at the edge"
+marks:
+  mapped channels: "the librarian deals rivers into build and test before I see any. On the test half, once: 60 % or more of the mapped length has a drawn river of 1,000 km2 or more within 5 km, and that share is at least 0.20 above the same river lines shifted by 20 km, mean of eight ways"
+  great rivers: "Thames, Rhine and Meuse join and leave by the Strait of Dover into the Channel river. This is the common view in print, so it checks the drawing and tests nothing"
+  firm or not: "drawn again with the bank window at 3 and 8 km, without the tilt, and with random heights of 3 m and 20 km added, 20 times: a length of river is called known where 8 draws in 10 have one within 5 km"
+  stop: "what is not known by that count is left out, and the store says so"
+expected:
+  - "the Channel river and the Solent's come out firm, as rock holds their valleys"
+  - "Thames and Rhine join and pass Dover, but where they meet is loose by 20 km or more"
+  - "the Humber's and the Wash's are loose: mud and banks have the last word there"
+  - "the mark passes on the Channel and fails on the southern North Sea"
+result, before any mapped channel is seen:  # drowned_rivers.py, the drawing and 23 others
+  great rivers: "Thames, Rhine and Meuse join and pass Dover in all 23 other draws. PASSES as a check of the drawing. Their mouth is 12 km off in the middle draw, 45 at most"
+  steady: "of river of 1,000 km2 or more, 60 % of the 1,633 km in wold's store and 40 % of the 6,514 on the whole map; of 10,000 km2 or more, 74 % and 51 %"
+  against what was expected: "the Humber and the Wash came out steady, their mouths 5 and 13 km off in the middle draw, and the Solent's loose. Both the other way round"
+  steady is not true: "the draws shake the heights by 3 m. They do not take away mud laid since, so a valley that is full of it is steadily wrong"
+  faults seen: "straight lines over filled hollows, where the way is not known; the Fens and the Dutch polders lie under the sea's level and count as drowned on the whole map; the map's east edge cuts the German rivers"
+  frozen: "out/drowned-rivers/rivers-b4078664.npz is the drawing to be scored"
+  next: "the test half of the mapped channels, once, by drowned_rivers_score.py, written before any was seen. No river goes into a store before that"
+result on the build half of the mapped channels:  # EMODnet Geology, Palaeo Channel polygons, CC BY 4.0; dealt by the librarian by river, 45 in build, of which 41 on land of the time
+  scored: "each river once, not by length, since one river is a third of the length; shapes by points along their outline. Chosen on build after the librarian's four points"
+  near a drawn river of 1,000 km2, against the same rivers shifted 20 km:
+    Dogger: "16 rivers, 0.29 for 0.26"
+    Dutch shelf: "22 rivers, 0.21 for 0.19"
+    Channel and Irish Sea: "3 rivers, 0.56 for 0.11. Too few to say"
+    all: "0.27 for 0.21, where the mark wants 0.60 and 0.20 above. FAILED"
+  finer rivers or longer channels: "no better: 0.63 for 0.58 with rivers of 100 km2; 0.25 for 0.20 on channels of 25 km and more"
+  why: "the channels are buried. Today's floor in them, against 3 km around: +0.16 m at Dogger, -0.04 on the Dutch shelf, lower than the same shapes moved 10 km in 56 and 53 pairs of 100. In the Channel and the Irish Sea -3.4 m, 83 of 100 (drowned_channels_floor.py)"
+so: "off. The rivers of the southern North Sea cannot be had from the heights of today's sea floor, by this rule or likely any other. The test half is not opened: build fails, and a pass there would be luck. No river goes into a store; the floodplain of the drowned land keeps its range of 13 to 28 %"
+what steady was worth: "60 % of the river in wold's store was steady to 3 m of height, and where channels are mapped steady told nothing"
+still only the common view: "Thames, Rhine and Meuse past Dover. The drawing agrees; nothing here tests it"
+what might do: "the mapped channels themselves laid in as rivers, where they are mapped; that would spend the test half as data. Or the Channel and the Irish Sea alone, where valleys are still open, if more channels there are found"
