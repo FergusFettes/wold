@@ -17,3 +17,15 @@ expected:
   dry: "same sign at Hawes Water; England's south will have one lake or none"
   oak: "the air will not be enough to explain it: with 1,390 day-degrees and a coldest month of 1.4 C at 9,500 BP Breckland is warmer than much of today's Scotland where oak grows. A summer 1 C cooler takes about 150 day-degrees and would not shut oak out either"
 drop it if: "fewer than three places in England are found for any season"
+records:  # wold's half, dealt by place by the librarian before any value was read; reports/library/past-air-1.md
+  Hawes Water:
+    at: [347700, 476700]
+    source: "Lang et al. 2010, 10.1177/0959683610366157, midges against lakes of Norway and Svalbard; read by the librarian off the smoothed line of figure 6, good to 0.2 C"
+    lowland: false
+    measures: warmest
+    error: 1.0
+    BP: [11450, 10950, 10450, 9950, 9450, 8950, 8450, 7950]
+    C: [12.8, 12.8, 13.2, 12.7, 12.5, 12.9, 13.2, 13.5]
+    care: "the paper's text gives levels some 1 C over its chart, so only the shape is firm. Cold spells of 1.5 C near 9,300 and 8,330 BP, some 50 years each, that air by thousands of years cannot have. No July of today is given"
+read so far:  # early_air.py STORE MODELS records
+  Hawes Water: "ours, HadCM3, is over the midges by 2.0 C at the middle, 1.2 to 2.4, or by about 1 if the paper's text has the level right. By shape within 0.6 C throughout; ours rises 1.8 C from 11,450 to 7,950 BP, the midges 0.7. The finer dates alone say the same. The second run of TraCE rises xx C, wrong. One place: no verdict"
