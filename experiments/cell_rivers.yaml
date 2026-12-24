@@ -26,3 +26,7 @@ meanwhile: "a view at 50 m can lay the water of the 1 km square on its cells, ea
 by the square, a forecast:  # wold.squares: fine cells put together into square kilometres, the water worked there and laid back, each kind of ground by its own level
   expected: "the same marks pass at 100 m; at 50 m too, but for floodplains by the 0.15 to 0.17 m that the cut's own heights bring. The year within 3 mm. Time that of the 1 km cut"
   what it cannot show: "two patches of one kind in a square have one level; a hollow in a floodplain is no wetter than the rest of it"
+by the square, the result:
+  100 m: "PASSES every mark in all four boxes: floodplain and valley water within 0.02 m of the 1 km cut, wet ground within 3 points, the year within 3 mm but for rain; 1 to 2 ms a year for 2,500 cells, a tenth of the time they took by themselves"
+  50 m: "floodplains 0.09 m nearer the surface on the Humber and 0.21 in Breckland. VALLEY FLOORS MISS, not foretold: 0.25 m deeper on the Humber, 0.22 in the Lakes, 0.35 on Rannoch, 0 in Breckland. The 50 m cut stands them 1.34, 1.37 and 1.62 m over their rivers for 1.10, 1.09 and 1.22"
+  so: "for 100 m boxes, as it is. For a view at 50 m, give the squares the heights of the 1 km cut, until heights come from lidar"
