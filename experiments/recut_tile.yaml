@@ -6,6 +6,7 @@ tile against the national store: "static fields the same; class fields differ in
 parts: "4 % of squares hold sea or no free ground, or lie under water, and are nan. Middle way by fifth 445, 388, 320, 234, 115 m"
 so: "a national cut with units and parts should give gb-01851de again, and five fields more"
 the nation:  # gb-6461ebc, three bands parted at 450 and 820 km
+  the store is deleted: "24 December 2026, as gb-68f4a91 holds all it had. wold 6461ebc makes it again: wold cut --bbox 0 0 660000 1230000 --res 1000 --habitats mosaic --water natural --more units,parts --bands 450000,820000 --split DIR"
   cost: "16 minutes on a busy machine, 6.8 GB of memory, 181 MB kept"
   against gb-01851de: "all 25 old fields the same to the bit over Britain"
   new: "rock and drift units as units-3 on every land square; 227,113 of 230,292 land squares have parts, the rest no free ground; ways 25 to 1,307 m from the 1st to the 99th of 100, none at the 5 km stop"
