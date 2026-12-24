@@ -21,7 +21,7 @@ def file(name: str):
 
 
 def records() -> dict:
-    r = list(csv.DictReader(open(file("payne2016/build.csv"))))
+    r = [v for v in csv.DictReader(open(file("payne2016/build.csv"))) if v["oldest_uncal"].replace(".", "").isdigit()]  # seven have words there
     return {k: np.array([float(v[k]) for v in r]) for k in ("x", "y", "oldest_uncal")} | {"place": np.array([v["place"] for v in r])}
 
 

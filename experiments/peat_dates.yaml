@@ -21,3 +21,10 @@ expected:
   none: "10 to 20 % of records"
   in time: "hadcm3 92 to 97 %, hadcm3_fine 85 to 93, trace_ii 75 to 88; trace_ii surely later than hadcm3, hadcm3_fine perhaps"
   if so: "TraCE-21K-II starts British peat too late, as its cold before 9,400 BP already said"
+result:  # 208 records in 80 places, seven of 215 having no radiocarbon age; middle date 5,400 years ago, nine in ten under 10,200
+  none: "12, 13 and xx % under hadcm3, hadcm3_fine and trace_ii; 179 records have peat today under all three"
+  in time: "hadcm3 92.7 % (88.7 to 96.1), hadcm3_fine 91.6 (86.7 to 95.5), trace_ii xx (xx to xx). All as foretold"
+  against hadcm3: "hadcm3_fine -1.1 points (-3.6 to +0.9), no difference; trace_ii xx (xx to xx), later"
+  by date: "dates under 6,000 years: 95, 95 and xx of 97. 6,000 to 9,000: 50, 48 and xx of 51. Over 9,000: 21, 21 and xx of 31, three of which are older than the run can reach under any climate"
+  so: "trace_ii has no peat at any of the 31 places that had it before 9,000 years ago: too late there, and only there. hadcm3 with or without its borrowed dates is not shown to be late, which is not to say it is
+    right: whether it has peat too early these dates cannot tell"
