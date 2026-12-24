@@ -110,9 +110,14 @@ def _full(base, sy, loose):
 @nb.njit(cache=True)
 def _depth(held, base, sy, loose):
     """Depth (m) to the water that `held` mm makes over a floor. Yield falls in a line through the loose peat, then stays."""
-    short = max(_full(base, sy, loose) - held, 0.0) / 1000
     if loose <= 0:
         return base - held / (1000 * sy)
+    return _under(max(_full(base, sy, loose) - held, 0.0) / 1000, base, sy)
+
+
+@nb.njit(cache=True)
+def _under(short, base, sy):
+    """Depth (m) to water in loose peat that is `short` (m) of full."""
     fall = (_LOOSE_YIELD - sy) / (2 * _LOOSE_M)
     top = _LOOSE_YIELD * _LOOSE_M - fall * _LOOSE_M**2
     if short >= top:
@@ -123,12 +128,13 @@ def _depth(held, base, sy, loose):
 @nb.njit(cache=True)
 def _shed(held, days, base, sy, loose, fall):
     """Water (mm) that runs sideways through loose peat in `days`, off the mound it stands in and down a slope that drops `fall` for each metre squared. Flow falls so fast with depth that no step may take over 1 mm."""
-    start = held
+    start, full = held, _full(base, sy, loose)
     while days > 0 and held > 0:
-        z = _depth(held, base, sy, loose)
-        a_day = 1000 * (base - z) * math.pi**2 * 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z) / (4 * loose**2)
+        z = _under(max(full - held, 0.0) / 1000, base, sy)
+        flow = 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z)
+        a_day = 1000 * (base - z) * math.pi**2 * flow / (4 * loose**2)
         if fall > 0:
-            a_day += 1000 * fall * 10 ** (_LOOSE_FLOW - _LOOSE_FADE * z)
+            a_day += 1000 * fall * flow
         if a_day * days <= 1.0:
             held -= min(a_day * days, held)
             break
@@ -138,15 +144,25 @@ def _shed(held, days, base, sy, loose, fall):
 
 
 @nb.njit(cache=True, parallel=True, nogil=True)
-def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head, mean):
+def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
+           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head, mean,
+            grows, drawn, wanted, wetted, water):
+    """The months of `pr` one after the other, each place alone. What a month did is left in `wet` to `drawn_top`, as of the last; `drawn`, `wanted` and `wetted`
+    add up the months that `grows` marks, and `water` keeps the depth of each."""
     R, L, H = soil.shape
-    for r in nb.prange(R):
-        n, how = steps[r], soil_level[r]
+    for i in nb.prange(R * L):
+        r, j = i // L, i % L
+        n, how = steps[r, j], soil_level[r]
         g = np.int64(r) if area.shape[0] > 1 else 0  # one ground for all runs, or one each
         dt = 1.0 / n
-        for j in range(L):
-            left, limited = purse[r, j], table_level[r] == 3
+        fills, shut, enters = np.zeros(H), np.zeros(H), np.zeros(H)  # over each floor: water when full, and the shares that leave sideways and come through in a step
+        for h in range(H):
+            if base[g, j, h] > 0:
+                fills[h] = _full(base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                shut[h] = 1 - math.exp(-days * dt / seep[g, j, h])
+                enters[h] = 1 - math.exp(-through[g, j, h] * days * dt / fills[h]) if through[g, j, h] > 0 else 0.0
+        for m in range(pr.shape[2]):
+            left, limited = purse[r, j, m], table_level[r] == 3
             for h in range(H):
                 wet[r, j, h] = 0.0
                 deep[r, j, h] = 0.0 if table_level[r] > 0 and area[g, j, h] > 0 else np.nan
@@ -159,11 +175,11 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                     a = area[g, j, h]
                     if a <= 0:
                         continue
-                    p, e0 = pr[r, j] * dt, pet[r, j] * dt
+                    p, e0 = pr[r, j, m] * dt, pet[r, j, m] * dt
                     reach, below = 0.0, 0.0
                     river = table_level[r] >= 2 and by_river[h]
                     if table_level[r] > 0:
-                        level = stage[r, j] if river else table[r, j] / (1000 * sy[g, j])
+                        level = stage[r, j, m] if river else table[r, j] / (1000 * sy[g, j])
                         below = max(height[g, j, h] - level, 0.0)
                         perched = base[g, j, h] > 0 and not river and held[r, j, h] > 0
                         if perched:
@@ -187,10 +203,10 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         rise, drain = 0.0, p - pi - e
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j], thaw[r, j, h], c, q, cap[g, j, h], reach, dt)
+                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt)
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
-                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j], thaw[r, j, h], c, q, cap[g, j, h], cap_top[g, j, h],
+                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
                             top_roots[g, j, h], reach, dt)
                         passed[r, j, h] += spill
                         drawn_top[r, j, h] += top
@@ -198,7 +214,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                         # The floor takes the soil's drainage; what the soil under this water lacks, it takes back.
                         x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
                         out_of_table = 0.0 if perched else rise
-                        full = _full(base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                        full = fills[h]
                         if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
                             under = max(depth[g, j, h] - _depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
                             up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
@@ -211,9 +227,9 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                                 left -= a * given
                             x += given
                             straight -= a * given
-                        if through[g, j, h] > 0 and head[r, j] < np.inf:
+                        if through[g, j, h] > 0 and head[r, j, m] < np.inf:
                             # towards the level of the ground water below; from under the floor it pulls no harder than its own depth again
-                            move = (full * (1 - min(head[r, j] / base[g, j, h], 2.0)) - x) * (1 - math.exp(-through[g, j, h] * days * dt / full))
+                            move = (full * (1 - min(head[r, j, m] / base[g, j, h], 2.0)) - x) * enters[h]
                             move = max(move, -x)
                             if limited and move > 0:
                                 move = min(move, max(left, 0.0) / a)
@@ -236,7 +252,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                             x -= up
                         over = max(x - full, 0.0)  # at the surface; it runs off
                         down = min(sink[g, j, h] * days * dt, x - over)
-                        leak = (x - over - down) * (1 - math.exp(-days * dt / seep[g, j, h]))
+                        leak = (x - over - down) * shut[h]
                         if loose[g, j, h] > 0:
                             leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                         held[r, j, h] = x - over - leak - down
@@ -244,7 +260,7 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                             ends = max(height[g, j, h] - table[r, j] / (1000 * sy[g, j]), 0.0)
                             if held[r, j, h] > 0:
                                 ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
-                            gone = days * dt * ((through[g, j, h] / full if head[r, j] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
+                            gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
                             w = 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
                             wet[r, j, h] += (beta ** (100 * ends) * (1 - w) + beta ** (100 * below) * w) * dt
                             deep[r, j, h] += (ends + (below - ends) * w) * dt
@@ -280,6 +296,12 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                 else:
                     out = gain
                 flux[r, j, 3] += out + straight
+            for h in range(H):
+                water[r, j, h, m] = deep[r, j, h]
+                if grows[r, j, m]:
+                    drawn[r, j, h] += evap[r, j, h]
+                    wanted[r, j, h] += want[r, j, h]
+                    wetted[r, j, h] += wet[r, j, h]
 
 
 @dataclass
@@ -299,6 +321,7 @@ class Engine:
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     snow: str = "month_mean"  # or "drawn_days"
     level: str = "start"  # the water level over a floor that a month's roots meet: as the month begins, or "mean", the month's mean
+    free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
 
     def __post_init__(self):
@@ -309,7 +332,6 @@ class Engine:
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
         self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
-        self._steps = np.array([self.steps[x] for x in self.soil])
         shape = (self.runs, *p.area.shape)
         self._derive()
         two = self._two = self._soil == SOIL.index("detailed")
@@ -371,6 +393,9 @@ class Engine:
         self._moss = np.zeros(none.shape, bool) if p.moss is None else np.ascontiguousarray(p.moss, bool)
         if ((self._loose > 0) | self._moss)[(self._base <= 0) & (p.area > 0)].any():
             raise ValueError("loose peat and bog moss need a floor that holds water up")
+        self._steps = np.broadcast_to(np.array([self.steps[x] for x in self.soil])[:, None], (self.runs, len(p.names))).copy()
+        if self.free_steps is not None:
+            self._steps = np.where(((self._base > 0) & (p.area > 0)).any(-1), self._steps, np.minimum(self.free_steps, self._steps))
 
     def reshape(self, **ground) -> None:
         """Change the ground between steps, by the names of `Ground`; an array with runs first gives every run its own. Each habitat keeps its
@@ -544,41 +569,57 @@ class Engine:
         soil has two), the share of its roots under water, and how deep the water lies (m; nan without a water table)."""
         if flooded is not None:
             self.soak(flooded)
+        one = lambda v: np.asarray(v)[..., None]  # noqa: E731
+        f = self._run(one(self._in("tas", np.asarray(tas, float))), one(self._in("pr", np.asarray(pr, float))), one(self._in("pet", np.asarray(pet, float))), one(flow), one(stage), one(head))[0]
+        f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], self.places.wetness)
+        return f
+
+    def _run(self, tas, pr, pet, flow=np.inf, stage=0.0, head=np.inf):
+        """The months on the last axis, booked. What the last did, the sums over months of 5.5 degC or more of water drawn, water wanted and the share of
+        roots under water, those months, and each month's depth to water."""
         shape = self.seen.shape
         s, p, g = self.state, self.places, self.ground
         by_habitat, by_place = (lambda v: np.ascontiguousarray(v).reshape(-1, *self.places.area.shape, *np.shape(v)[np.ndim(g.area):])), lambda v: np.ascontiguousarray(v).reshape(-1, shape[1])
         f = {k: np.zeros(shape) for k in ("wet", "deep", "evap", "want", "risen", "recharge", "caught", "passed", "drawn_top")}
-        flux = np.zeros((*shape[:2], 4))
-        tas, pr, pet = (np.ascontiguousarray(self._in(k, np.asarray(v, float))) for k, v in (("tas", tas), ("pr", pr), ("pet", pet)))
+        sums, water, flux = [np.zeros(shape) for _ in range(3)], np.empty((*shape, tas.shape[-1])), np.zeros((*shape[:2], 4))
+        monthly = lambda v: np.ascontiguousarray(np.broadcast_to(v, tas.shape), float)  # noqa: E731
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
         trees = catch / VALUE["interception"]
-        thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[..., None], trees, self.melt), shape))
+        thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[:, :, None], trees[..., None], self.melt), water.shape))
         index = self._in("index", np.broadcast_to(_fixed(p.habitats), shape))
-        _month(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
-               *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
-               self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, np.ascontiguousarray(eq.snow_share(tas, self.snow)), thaw, catch,
-               demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
-               np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
-               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea), by_habitat(self._sink), by_habitat(self._through), np.ascontiguousarray(np.broadcast_to(head, shape[:2]), float), self.level == "mean")
+        grows = tas >= VALUE["grow_t"]
+        _months(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
+                *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
+                self._soil, self._table, np.ascontiguousarray(index), self._steps, monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, catch,
+                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
+                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), monthly(flow), monthly(stage),
+                *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
+                by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water)
         self.books[..., :4] += flux
-        f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
-        return f
+        return f, sums, grows, water
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
         """Twelve months from (runs, places, 12) climate, with `flow`, `stage`, `flooded` and `head` as `month` takes them. Returns, by habitat, `index` (water drawn over
         water wanted) and `wetness`, both over months of 5.5 degC or more; and `water_depth`, m below the surface in each of the
         twelve months, the mean over the month: 0 at the surface, nan without a water table or without ground."""
         shape = self.seen.shape
-        e, d, w, n = np.zeros(shape), np.zeros(shape), np.zeros(shape), np.zeros((*shape[:2], 1))
-        months, deep = [], np.empty((*shape, 12))
-        for m in range(12):
-            t = self._in("tas", climate["tas"][..., m])
-            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0), ("flooded", None), ("head", np.inf))))
-            on = (t >= VALUE["grow_t"])[..., None]
-            e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
-            deep[..., m] = f["deep"]
-            if keep:
-                months.append(f | {k: v.copy() for k, v in self.state.items()})
+        months = []
+        if keep or "flooded" in climate:
+            e, d, w, n = np.zeros(shape), np.zeros(shape), np.zeros(shape), np.zeros((*shape[:2], 1))
+            deep = np.empty((*shape, 12))
+            for m in range(12):
+                t = self._in("tas", climate["tas"][..., m])
+                f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0), ("flooded", None), ("head", np.inf))))
+                on = (t >= VALUE["grow_t"])[..., None]
+                e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
+                deep[..., m] = f["deep"]
+                if keep:
+                    months.append(f | {k: v.copy() for k, v in self.state.items()})
+        else:
+            given = [np.stack([self._in(k, np.asarray(climate[k][..., m], float)) for m in range(12)], -1) if k in self.supply or k in self.scale else np.asarray(climate[k], float)
+                     for k in ("tas", "pr", "pet")]
+            _, (e, d, w), grows, deep = self._run(*given, **{k: climate[k] for k in ("flow", "stage", "head") if k in climate})
+            n = grows.sum(-1, keepdims=True).astype(float)
         fixed = np.broadcast_to(_fixed(self.places.habitats), shape)
         index = np.where(d > 0, np.minimum(e / np.maximum(d, 1e-9), 1.0), 1.0)
         index = np.where((self._soil == 0)[:, None, None], self._in("index", fixed), index)

@@ -266,35 +266,35 @@ rules:
     read: source
     how: the water that rises from the table counts as drawn
   water table:
-    code: [engine.water.table, engine.core._month]
+    code: [engine.water.table, engine.core._months]
     equation: 'dS/dt = gain - S / recession_days; level over the stream = S / (1000 Sy)'
     status: adapted
     cite: Brutsaert 2008
     read: secondhand
     how: one level a place. Below stream level the stream feeds the ground, without limit unless the level is limited
   stream lends what it carries:
-    code: [engine.core._month]
+    code: [engine.core._months]
     equation: 'lent = min(near S / recession_days, flow left this month), S below the stream; the bank takes its share of the flow first'
     status: prior
     cite: ''
     read: none
     how: level limited, not the default. The flow and the share of land near the stream come from outside
   floor that holds water up:
-    code: [engine.core._month]
+    code: [engine.core._months]
     equation: 'held += drainage - rise - held (1 - exp(-days / seep_days)), at most 1000 Sy base; soil below its surface is refilled from it'
     status: prior
     cite: ''
     read: none
     how: only where a place gives a depth for the floor, or is open bog. What passes the ground surface runs off
   loose surface peat:
-    code: [engine.core._full, engine.core._depth, engine.core._shed, engine.core._month, engine.core.Engine.water_depth]
+    code: [engine.core._full, engine.core._depth, engine.core._under, engine.core._shed, engine.core._months, engine.core.Engine.water_depth]
     equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 X^2)'
     status: adapted
     cite: van der Schaaf 1999, sections 6.2 and 6.3, appendix D
     read: source
     how: only over a floor, and only where a place gives a distance X. Measured on two Irish raised bogs
   bog moss dries:
-    code: [engine.core._month]
+    code: [engine.core._months]
     equation: 'demand x 0.70 while water is more than 0.15 m down'
     status: adapted
     cite: Schouwenaars 1990
@@ -338,21 +338,21 @@ rules:
     read: none
     how: offered to weald, which decides what it does to growth. wold follows no nitrogen
   rise from the water table:
-    code: [engine.water.rise_max, engine.core._month]
+    code: [engine.water.rise_max, engine.core._months]
     equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
     status: published
     cite: Gardner 1958
     read: unread
     how: the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil
   river under the bank:
-    code: [engine.core._month]
+    code: [engine.core._months]
     equation: 'level = stage under the riverbank, 0 unless given'
     status: prior
     cite: ''
     read: none
     how: level river. The bank draws on and drains to the river. A monthly stage can be passed in; nothing does so by default
   roots under water:
-    code: [engine.core._month]
+    code: [engine.core._months]
     equation: 'wetness = root_beta^(100 z), z the depth to water'
     status: adapted
     cite: Jackson et al. 1996 table 1
@@ -739,6 +739,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.core.Engine.accept
   - engine.core.Engine.edit
   - engine.core.Engine._in
+  - engine.core.Engine._run
   - engine.core.Engine.month
   - engine.core.Engine.stored
   - engine.core.Engine.residual

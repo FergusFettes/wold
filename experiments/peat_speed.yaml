@@ -1,0 +1,12 @@
+# What makes a peat run slow, and what may be cut (peat_speed.py; 150 to 400 squares of the national run, 11,700 years, both evaporations)
+found: "in a peat run nine tenths of the time is the water step of the bogs. Loose peat sheds its water in moves of at most 1 mm: some 165 moves a month for each bog. That is the cost, more than the steps a month"
+shed, now: "straight moves of 1 mm. Against moves of 0.005 mm on 4,000 made-up bogs it sheds 0.29 mm too much of 15 in a 20th of a month, and up to 0.5"
+shed, to try:
+  rule: "flow falls away by a power of depth, so over a short way it falls in a curve that can be summed exactly: d = ln(1 + c q t)/c, q the flow now and c how fast it falls for each mm lost, with the yield of the peat taken half way down the move. Moves of at most 5 mm"
+  on the made-up bogs: "0.02 mm out, 99 in 100 within 0.17; 4 moves for 16"
+free ground: "one step a month where no floor holds water up (`Engine(free_steps=1)`), twenty where one does"
+expected:  # written before either ran with the new shedding
+  shed: "bogs alike on 99.8 % of squares and depth within 1 % at nine in ten, a little thicker as less is shed; time down by a third or more"
+  free ground: "bogs alike on every square, as no bog starts on ground that drains; time down by a quarter again"
+  fewer steps with the new shedding: "no gain in truth: ten steps still 12 % off in depth, as that comes from a tenth of a month's rain meeting full peat at once"
+  whole country: "sampled years, both arms, from about 98 minutes on the box to about 40"
