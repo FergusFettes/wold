@@ -540,8 +540,8 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
 
 
 @numba.njit
-def _next_cells(start, down, cell, own):
-    """From pixel `start` of each cell, the first other cell on the way down that has a stream of its own; -1 if the way ends first."""
+def _next_cells(start, down, cell, stream):
+    """From pixel `start` of each cell, the first other cell where the way down is in a `stream` pixel; -1 if the way ends first."""
     out = np.full(start.size, -1, np.int64)
     for k in range(start.size):
         i = start[k]
@@ -550,7 +550,7 @@ def _next_cells(start, down, cell, own):
             if d < 0 or d == i or cell[d] < 0:
                 break
             i = d
-            if cell[i] != k and own[cell[i]]:
+            if cell[i] != k and stream[i]:
                 out[k] = cell[i]
                 break
     return out
@@ -559,7 +559,7 @@ def _next_cells(start, down, cell, own):
 def cell_streams(meets: np.ndarray, flow: np.ndarray, down: np.ndarray, f: int) -> dict[str, np.ndarray]:
     """The stream of each cell of f by f pixels: its own if any pixel holds a channel or water, else that of the cell where most of its pixels first meet one.
     `stream_east` and `stream_south`, in cells to it, and `stream_flow`, the largest mean flow there, m3/s. nan where the way down meets none.
-    `next_east` and `next_south`, for cells with a stream of their own: cells to the next such cell that this largest stream enters. Its flow is larger, so steps never run in a ring."""
+    `next_east` and `next_south`, for cells with a stream of their own: cells to the next such cell that this largest stream enters. Its flow is no smaller and its largest stream lies further down, so steps never run in a ring."""
     ny, nx = (n // f for n in meets.shape)
     to = blocks(np.where(meets >= 0, meets // meets.shape[1] // f * nx + meets % meets.shape[1] // f, -1), f)
     here = np.arange(ny * nx).reshape(ny, nx)
@@ -572,7 +572,7 @@ def cell_streams(meets: np.ndarray, flow: np.ndarray, down: np.ndarray, f: int) 
     inside = blocks(np.arange(meets.size).reshape(meets.shape), f)
     first = np.take_along_axis(inside, np.where(own, blocks(flow, f), -1).argmax(-1)[..., None], -1)[..., 0]
     of = here.repeat(f, 0).repeat(f, 1)
-    then = _next_cells(np.where(own.any(-1), first, -1).ravel(), down.ravel(), of.ravel(), own.any(-1).ravel()).reshape(ny, nx)
+    then = _next_cells(np.where(own.any(-1), first, -1).ravel(), down.ravel(), of.ravel(), (meets == np.arange(meets.size).reshape(meets.shape)).ravel()).reshape(ny, nx)
     on = then >= 0
     steps = {"next_east": np.where(on, then % nx - here % nx, np.nan), "next_south": np.where(on, then // nx - here // nx, np.nan)}
     return steps | {"stream_east": np.where(ok, at % nx - here % nx, np.nan), "stream_south": np.where(ok, at // nx - here // nx, np.nan), "stream_flow": np.where(ok, most.ravel()[at], np.nan)}

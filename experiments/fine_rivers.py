@@ -3,7 +3,6 @@
 uv run python experiments/fine_rivers.py OUT LINES     OUT as fine_cuts.py left it; LINES the national river lines; WOLD_RAW_PATH set"""
 
 import sys
-from pathlib import Path
 
 import numpy as np
 from fine_cuts import BOXES, SQUARES

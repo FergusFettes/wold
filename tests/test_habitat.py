@@ -182,7 +182,8 @@ def test_a_cell_names_the_stream_it_drains_to():
     meets = row * n + 5
     meets[6:] = -1
     flow = np.where(col == 5, 1.0 + row, 0.1)
-    down = np.where(col == 5, np.arange(n * n) + n, np.arange(n * n))
+    here = row * n + col
+    down = np.where(col == 5, here + n, here)
     down[-1, 5] = -1
     got = habitat.cell_streams(meets, flow, down, f)
     assert (got["next_south"][:2, 2] == 1).all() and (got["next_east"][:2, 2] == 0).all()
