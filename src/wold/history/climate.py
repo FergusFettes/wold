@@ -1,7 +1,9 @@
 """Each month's climate at points through the last 12,000 years (experiments/bog_history.yaml). Heights and rivers are not in it.
 
 HadCM3 snapshots every thousand years (Beyer et al. 2020) as changes from the model's own year 0, on wold's averages, by way of the step from
-1901-1930 to 1981-2010 in HadUK-Grid. The snapshots are read from their author's release for pastclim, doi 10.5281/zenodo.7062281, CC BY 4.0."""
+1901-1930 to 1981-2010 in HadUK-Grid. The snapshots are read from their author's release for pastclim, doi 10.5281/zenodo.7062281, CC BY 4.0.
+
+By name, `trace`: CHELSA-TraCE21k (Karger et al. 2023, doi 10.16904/envidat.211), CC BY-SA 4.0, every century. What is made from it carries that licence and credit."""
 
 from pathlib import Path
 
@@ -9,13 +11,17 @@ import h5py
 import numpy as np
 from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt, map_coordinates
+from scipy.spatial import cKDTree
 
 from ..sources import Raw
 from ..store import fetch
 
 KYR = np.arange(13)
 FINE_KYR = np.array([0, 3, 6, 8, 10, 12])  # the dates whose values are HadAM3H's; between them the release has HadCM3 with a correction borrowed from other dates
-MODELS = ("hadcm3", "hadcm3_fine")  # fine: only FINE_KYR, straight lines between
+MODELS = ("hadcm3", "hadcm3_fine", "trace")  # fine: only FINE_KYR, straight lines between
+LAST_BP = 12_000
+TRACE = "chelsa_trace21k"  # a folder of one file a century (experiments/trace_fetch.py)
+SHORE_M = 10_000  # prior: how far from a square of today's land a pixel of TraCE may lie and still count as land
 SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
 STEP = Path("out/modern-step.npz")  # under the folder the run starts in
 DATA = "beyer2020/Beyer2020_monthly_vars_v1.1.0.nc"
@@ -91,13 +97,59 @@ def fine_dates(v):
     return v[low] * (1 - a) + v[high] * a
 
 
+def _trace(raw: Raw):
+    """Latitudes, longitudes, warmth (degC) and rain (mm a month) of TraCE, (121, 12, latitudes, longitudes). A month the server lacks is the mean of
+    that month in the centuries on either side."""
+    names = [raw.find(f"{TRACE}/{age:05d}.npz") for age in range(0, LAST_BP + 1, 100)]
+    if None in names:
+        raise FileNotFoundError(f"{names.count(None)} of {len(names)} centuries of {TRACE} are missing: experiments/trace_fetch.py reads them")
+    got = {n: [] for n in ("tasmin", "tasmax", "pr")}
+    for name in names:
+        with np.load(name) as f:
+            la, lo = f["latitude"], f["longitude"]
+            for n, v in got.items():
+                v.append([np.where(np.isin(a, (0, 65535)) & (n != "pr"), np.nan, a) if (a := f.get(f"{n}_{m:02d}")) is not None else np.full((len(la), len(lo)), np.nan) for m in range(1, 13)])
+    v = {n: np.array(a, float) for n, a in got.items()}
+    for a in v.values():
+        gone = np.isnan(a).all((2, 3))
+        for k, m in np.argwhere(gone):
+            near = [j for j in (k - 1, k + 1) if 0 <= j < len(a) and not gone[j, m]]
+            if not near:
+                raise ValueError(f"month {m + 1} is missing about {100 * k} years ago in three centuries running")
+            a[k, m] = a[near, m].mean(0)
+    return la, lo, (v["tasmin"] + v["tasmax"]) / 20 - 273.15, v["pr"]
+
+
+def _trace_changes(x, y, raw: Raw):
+    """`changes` by TraCE, (121, 12, points). It gives no damp, cloud or wind: those of HadCM3's year 0 are held, so evaporation moves with warmth alone."""
+    lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
+    dt, wet = modern_step(raw, x, y)
+    la, lo, tas, pr = _trace(raw)
+    e, n = Transformer.from_crs(4326, 27700, always_xy=True).transform(*(v.ravel() for v in np.meshgrid(lo, la)))
+    with np.load(STEP) as g:
+        today = np.isfinite(g["tas_1901"]).all(0)
+        near = cKDTree(np.c_[g["e"][today], g["n"][today]]).query(np.c_[e, n], distance_upper_bound=SHORE_M)[0] < SHORE_M
+    land = near & np.isfinite(tas).all((0, 1)).ravel()
+    w = _weights(e[land], n[land], x, y)
+    tas, pr = (v.reshape(*v.shape[:2], -1)[:, :, land] @ w for v in (tas, pr))
+    ma, mo, v = _snapshots(raw)
+    ga, go = np.meshgrid(ma, mo, indexing="ij")
+    has = np.all([(np.abs(np.nan_to_num(v[k][0], nan=1e20)) < 1e10).all(0) for k in MODEL], 0)
+    held = _weights(*Transformer.from_crs(4326, 27700, always_xy=True).transform(go[has], ga[has]), x, y)
+    air = [(v[k][0][:, has] @ held)[:, None] for k in ("relative_humidity", "cloudiness", "wind_speed")]
+    pet = grass_evaporation(np.moveaxis(tas, 0, 1), *air, lat) / grass_evaporation((tas[0] - dt)[:, None], *air, lat)
+    return tas - tas[0] + dt, pr / pr[0] * wet, np.moveaxis(pet, 1, 0)
+
+
 def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):
-    """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points).
-    `model` is one of MODELS.
+    """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points),
+    or of each century by `trace`, (121, 12, points). `model` is one of MODELS.
     Land that lay under ice is blank in the model; there and then the change is that of the land around it."""
     if model not in MODELS:
         raise ValueError(f"no climate named {model}: {', '.join(MODELS)}")
     raw = raw or Raw.default()
+    if model == "trace":
+        return _trace_changes(x, y, raw)
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     la, lo, v = _snapshots(raw)
     has = np.all([(np.abs(np.nan_to_num(a, nan=1e20)) < 1e10).all(1) for a in v.values()], 0)  # (13, latitudes, longitudes)
@@ -118,7 +170,7 @@ def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):
 
 
 def lattice(bounds, raw: Raw | None = None, model: str = "hadcm3"):
-    """`changes` on points COARSE_M apart over `bounds`, (3, 13, 12, points north, points east), from the south-west corner. Points at sea beyond the model's
+    """`changes` on points COARSE_M apart over `bounds`, (3, dates, 12, points north, points east), from the south-west corner. Points at sea beyond the model's
     land take the nearest that has any."""
     gx, gy = (np.arange(a, b + COARSE_M, COARSE_M, float) for a, b in ((bounds[0], bounds[2]), (bounds[1], bounds[3])))
     x, y = (v.ravel() for v in np.meshgrid(gx, gy))
@@ -129,9 +181,10 @@ def lattice(bounds, raw: Raw | None = None, model: str = "hadcm3"):
 
 
 def _between(v, age: float):
-    """What lies between the thousand years on either side of `age`, in a straight line."""
-    j = min(int(age // 1000), len(KYR) - 2)
-    a = age / 1000 - j
+    """What lies between the two dates on either side of `age`, in a straight line. `v` runs from now to LAST_BP in even steps."""
+    step = LAST_BP / (len(v) - 1)
+    j = min(int(age // step), len(v) - 2)
+    a = age / step - j
     return v[j] * (1 - a) + v[j + 1] * a
 
 

@@ -436,14 +436,14 @@ sources:
       sha256: fd641255a0c66fce510c533181a9d1d87e88dc2f221db5a96c27a46d2f35bab4
   chelsa_trace21k:
     title: CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM
-    version: V1.0, time id -117 (nearest century to 11700 BP)
+    version: V1.0, time id -117, which is 13,700 BP by table 4 of the makers' documentation (id 20 is 0 BP)
     licence:
       class: share-alike
       name: CC BY-SA 4.0
       url: https://creativecommons.org/licenses/by-sa/4.0/
       attribution: Karger, D.N. et al. (2023) CHELSA-TraCE21k. Clim. Past 19, 439-456; EnviDat doi:10.16904/envidat.211
       verified: verified 2026-12-12 from the EnviDat record 'chelsa_trace'
-    notes: 11.7 ka slice, cropped to the British domain. tas = (tasmin + tasmax) / 2.
+    notes: 13.7 ka slice, cropped to the British domain. tas = (tasmin + tasmax) / 2.
     doi: 10.16904/envidat.211
     files:
     - path: chelsa_trace21k/t-117/pr_01.tif
@@ -1279,6 +1279,18 @@ sources:
         Britain and 13 dates its values are the same to the last digit, but for land under ice 12,000 years ago, which this one leaves blank'
     notes: 1.1 GB, md5 ee53c85f3391025300bb65022c13af12, laid by hand under beyer2020/. Only the box around Britain is read, and kept in out/.
     doi: 10.5281/zenodo.7062281
+    files: []
+  chelsa_trace21k_centuries:
+    title: 'Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k)'
+    version: '1.0'
+    licence:
+      class: share-alike
+      name: CC BY-SA 4.0
+      url: https://creativecommons.org/licenses/by-sa/4.0/
+      attribution: 'Karger, D.N., Nobis, M.P., Normand, S., Graham, C.H. and Zimmermann, N.E. (2023) CHELSA-TraCE21k. Clim. Past 19, 439-456; data EnviDat, doi:10.16904/envidat.211'
+      verified: "2026-12-24: the licence field of the EnviDat record; its description says CC BY 2.0, and the stricter is followed. What is made from it is kept in a folder of its own and stays out of anything under a freer licence"
+    notes: Rows over Britain only, every 24th pixel, 0 to 12,000 BP, read off the open server by experiments/trace_fetch.py. File number 20 is 0 BP, one less each century back.
+    doi: 10.16904/envidat.211
     files: []
   cosmos_uk:
     title: 'COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data'

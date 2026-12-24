@@ -69,7 +69,7 @@ def test_a_box_of_sea_can_be_cut(raw, tmp_path, preset):
 def test_card_describes_the_cut_it_belongs_to(raw, tmp_path, monkeypatch):
     m = cut(SMALL, "everything", tmp_path / "old", raw, use={"climate": ["chelsa_trace21k"]}, habitat_preset="mosaic")
     text = (tmp_path / "old/everything/CARD.md").read_text()
-    assert "11.7 ka BP" in text and "1981-2010" not in text.split("## Known faults")[1]
+    assert "13.7 ka BP" in text and "1981-2010" not in text.split("## Known faults")[1]
     assert "Terrain pixels are 50 m" in text
     m = json.loads(json.dumps(m))
     m["habitat"]["pixel_m"] = 10.0

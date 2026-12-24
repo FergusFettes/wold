@@ -3,6 +3,9 @@ engine.params.SQUARE_M,"m, side of the square of land that shares one stream",pr
 history.climate.KYR,thousands of years before 1950 of the snapshots,published,Beyer et al. 2020,in the code
 history.climate.FINE_KYR,thousands of years before 1950 of the finer model's runs,published,"Beyer et al. 2020, Methods",in the code
 history.climate.MODELS,names of the climates through time,prior,own,in the code
+history.climate.LAST_BP,years before 1950 of the oldest date,published,"start of the Holocene, rounded up",12000
+history.climate.TRACE,folder of the second model; changes no result,published,Karger et al. 2023,chelsa_trace21k
+history.climate.SHORE_M,m from today's land within which a pixel of the second model counts as land,prior,,10000
 history.climate.SMOOTH_M,"m, how far the model's change is smoothed",prior,,60000
 history.climate.REACH_M,"m, how far a point looks for the model",prior,,200000
 history.climate.COARSE_M,m between the points where the change is worked out,prior,,20000

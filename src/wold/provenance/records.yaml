@@ -646,6 +646,14 @@ rules:
     read: source
     numbers: {4326: 'code of a coordinate system', 27700: 'code of a coordinate system', 48: 'edge of the box read, degrees', 62: 'edge of the box read, degrees', 1.0e+20: 'marks a missing value', 1.0e+10: 'marks a missing value', -1000: 'years', 13: 'one past the twelfth month'}
     how: 'warmth, rain and evaporation of any age, from the release under CC BY 4.0. Land under ice is blank at that date'
+  climate of each century by a second model:
+    code: [history.climate._trace, history.climate._trace_changes]
+    equation: "today's averages + (T - T0), * P / P0, * E / E0, each century, T the middle of the least and most; damp, cloud and wind held at another model's year 0"
+    status: published
+    cite: 'Karger et al. 2023, CHELSA-TraCE21k, CCSM3; the change laid on local averages is the usual delta method'
+    read: source
+    numbers: {273.15: 'K at 0 degC', 13: 'one past the twelfth month', 27700: 'the National Grid', 4326: 'latitude and longitude', 20: 'halves the sum of two tenths of a degree', 100: 'years between dates', 1.0e+20: 'marks a blank', 1.0e+10: 'marks a blank', 65535: 'marks a blank'}
+    how: 'the climate named trace, off unless asked for'
   from the early 1900s to now:
     code: [history.climate.modern_step]
     equation: 'mean of 1901 to 1930 against 1981 to 2010, by month'
@@ -846,6 +854,9 @@ tables:     # lookup tables and single constants in the modules
   history.climate.KYR: {status: published, cite: 'Beyer et al. 2020', what: 'thousands of years before 1950 of the snapshots'}
   history.climate.FINE_KYR: {status: published, cite: 'Beyer et al. 2020, Methods', what: "thousands of years before 1950 of the finer model's runs"}
   history.climate.MODELS: {status: prior, cite: own, what: 'names of the climates through time'}
+  history.climate.LAST_BP: {status: published, cite: 'start of the Holocene, rounded up', what: 'years before 1950 of the oldest date'}
+  history.climate.TRACE: {status: published, cite: 'Karger et al. 2023', what: 'folder of the second model; changes no result'}
+  history.climate.SHORE_M: {status: prior, cite: '', what: "m from today's land within which a pixel of the second model counts as land"}
   history.climate.SMOOTH_M: {status: prior, cite: '', what: "m, how far the model's change is smoothed"}
   history.climate.REACH_M: {status: prior, cite: '', what: 'm, how far a point looks for the model'}
   history.climate.COARSE_M: {status: prior, cite: '', what: 'm between the points where the change is worked out'}

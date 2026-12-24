@@ -63,7 +63,7 @@ def chelsa_v21(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
 
 
 def chelsa_trace21k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
-    """The 11.7 ka slice (time id -117), raw model output without bias correction."""
+    """The slice of 13,700 BP (time id -117; 20 is 0 BP), raw model output without bias correction."""
     method = "average" if grid.res >= 1000 else "bilinear"
 
     def months(v, **kw):
@@ -145,4 +145,4 @@ def sunny(raw: Raw, grid: Grid, elevation: np.ndarray) -> np.ndarray:
 
 
 CLIMATE = {"hadukgrid": hadukgrid, "chelsa_v21": chelsa_v21, "chelsa_trace21k": chelsa_trace21k}
-PERIOD = {"hadukgrid": "1981-2010", "chelsa_v21": "1981-2010", "chelsa_trace21k": "11.7 ka BP"}
+PERIOD = {"hadukgrid": "1981-2010", "chelsa_v21": "1981-2010", "chelsa_trace21k": "13.7 ka BP"}
