@@ -1,0 +1,24 @@
+# Is the hot, dry south-east of 7,000 BP real, and why did two readings of it differ by 1.7 C. Nothing tuned, no forecast: a question asked
+asked: "landsim's forcing has July 19.2 C and water taken over wanted 0.60 there at 7,000 BP; wold's ground was read as 17.5 C. Breckland pollen has closed woods throughout"
+box: "E 480 to 640, N 130 to 340 km, 30,859 squares with land, 8 % of the box is sea"  # past_summers.py
+why the readings differ:
+  - "they do not. The 17.5 had the sea's squares in it as 0 C. Over land wold gives 19.05 C for the mean of the years' warmest months, landsim 19.18 for the warmest month of the mean year. Wold's own mean year has 18.83"
+  - "what is left is the step back from 1981-2010: landsim takes 0.8 C off every month, wold the measured 1.14 off July. Smoothing over 30 or 60 km moves single places by up to 0.7 C (Norfolk) and the box by little"
+  - "rain is the same, 565 and 566 mm. Evaporation is not: landsim's goes by warmth alone, 623 mm; wold's also by the model's damp, wind and cloud, 693. So wold's 7,000 BP is the drier of the two"
+one source: "both are one model, HadCM3, as thirty-year means a thousand years apart (Beyer et al. 2020), with straight lines between. Agreement between them is no evidence"
+how 7,000 BP stands out:
+  July: "2.0 C warmer than 6,000 BP, 1.0 than 8,000; 1.5 above the mean of its neighbours, the most of any. 1,000 BP is 1.1 above its own"
+  rain: "565 mm, against 673 at 6,000 and 593 at 8,000; May to August 164, 222 and 174"
+  taken over wanted: "0.67, 0.86 and 0.71 with one bucket for all; 0.85 at year 0"
+  so: "8,000 is dry too. What is special to 7,000 is the last degree and a sharp end by 6,000"
+what others say of it:
+  chironomids: "none known to us in the south-east. Three British sites are at hand, all northern: Talkin and Bigland have no sample near 7,000 BP. Lochnagar has July 0.6 C warmer at 6,750 to 7,250 than at 5,750 to 6,250, from three samples against eight, where the method is good to about 1 C. The model has 0.9 there"
+  lake levels: "Hawes Water, Lancashire: low from 9,960 to 6,000 BP, which fits dry summers; its authors lay the early fall to infilling and dry climate and the rise at 6,000 to the sea (Jones et al. 2011, abstract). No East Anglian lake level was found"
+  other models: "TraCE has no peak at 7,000 BP at all in the south-east: -0.1 C from 7,000 to 6,000, against -2.1 (landsim's study, forcing-summer)"
+  pollen climates: "a fall of 0.6 to 0.9 C there. They rest on British pollen, so they cannot be used to judge woods"
+judgement:
+  - "warmer and drier than today: likely, on both sides. By how much is not known in the south-east; no independent record there was found"
+  - "2.7 C and a sixth less rain, arriving and leaving within a thousand years, is more than any other record at hand shows, and its size is that of the model's chance from one thirty years to the next: 1,000 BP stands out by 1.1"
+  - "so a wood that dies at 7,000 BP in the south-east is no proof against the tree rules, and one that lives is no proof for them"
+reach of it: "wold's own runs through time use the same snapshots, peat's too"
+not settled: "whether to smooth the thousand years. That is a choice about forcing for all runs, not made here"
