@@ -23,11 +23,22 @@ RES, PAD, KEEP, GENTLE, STEEP = (
     20,
 )  # m; pixels round a square; share of gentle squares that must stay bog; degrees
 SPARE_MM, SOIL_M = 800, 0.5
+FALLS = (
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+)  # m2, area x slope squared where a channel begins: Montgomery and Foufoula-Georgiou 1993; 2,000 matches channels mapped in the field
 WAYS = {
     f"{ha:g} ha": (lambda tan, ha=ha: np.full(tan.shape, ha)) for ha in (1, 2.5, 5, 10)
-} | {
-    "falling": lambda tan: 5 * np.tan(np.radians(10)) ** 2 / np.maximum(tan, 0.01) ** 2
 }
+WAYS |= {
+    f"C {m2:g}": (lambda tan, m2=m2: m2 / 1e4 / np.maximum(tan, 0.01) ** 2)
+    for m2 in FALLS
+}
+OUT = Path(__file__).parents[1] / "out-box/peat-streams.npz"
 STEPS = {
     1: (0, 1),
     2: (1, 1),
@@ -74,7 +85,7 @@ def main(path):
     dem = os_terrain50(
         Raw.default(download=False), Grid("EPSG:27700", float(RES), *BRITAIN)
     ).astype("f4")
-    dist = {n: np.full(len(s), np.nan) for n in WAYS}
+    dist, dense = ({n: np.full(len(s), np.nan) for n in WAYS} for _ in range(2))
     for i, (r, c) in enumerate(at):
         a, b = max(r * 20 - PAD, 0), max(c * 20 - PAD, 0)
         w = np.nan_to_num(dem[a : r * 20 + 20 + PAD, b : c * 20 + 20 + PAD])
@@ -86,13 +97,23 @@ def main(path):
         )
         for name, need in WAYS.items():
             hollow = up >= need(steep)
+            dense[name][i] = (
+                hollow[me].sum() * RES * 1.2 / 1000
+            )  # km in a square; a step is 1.2 pixels long, straight and slanting together
             if hollow.any():
                 dist[name][i] = (
                     RES * np.maximum(distance_transform_edt(~hollow)[me], 0.5).mean()
                 )
+    np.savez_compressed(
+        OUT, square=s, **{k.replace(" ", ""): v for k, v in dist.items()}
+    )
     deg, one = np.degrees(np.arctan(tan)), np.ones(len(s), bool)
     print(
         f"{len(s)} wet tight squares; {np.sum(deg < GENTLE)} under {GENTLE} degrees, {np.sum(deg >= STEEP)} over {STEEP}"
+    )
+    print(
+        "km of hollows in a square, middle:",
+        {k: round(float(np.median(v)), 1) for k, v in dense.items()},
     )
     for name, d in ({"mapped": far} | dist).items():
         for how, by in (("soil by texture", k), ("one soil", one)):
