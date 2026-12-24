@@ -23,3 +23,7 @@ result, the Fens cut out:
 beside it, a thing to look at: "under trees summer water lies 3.8 m down on the Fens' peat and 2.5 on other floodplain there, where measured fens have 0.07 to 0.43. These runs have no sea, which holds the rivers up there"
 with the sea:  # fens_sea.py, today, same box and years; written before it ran
   expected: "with the sea and grown peat the middle square of mapped fen has summer water within 0.6 m under trees and within 0.5 on open ground, for over 3 m without the sea. Earlier the sea lifted the limit on 80 % of the Fens' floodplain today"
+result with the sea:  # today, grown peat, sea behind the rivers; under trees, then on open ground
+  mapped fen, summer: "0.22 m down in the mean and at the surface in the middle square (0.20 and 0.00 on open ground), for 3.63 and 4.08 without the sea; within 0.5 m on 83 % of it, for 15"
+  other floodplain, summer: "1.05 m (0.95), for 2.43; within 0.5 m on 38 %, for none"
+  so: "the sea is what keeps the Fens wet, as foretold, and rather wetter than fens measured inland, 0.07 to 0.43 m. A joined run of the Fens needs `grown` with its sea; the script of the national joined run gives it one"
