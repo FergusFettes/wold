@@ -163,3 +163,8 @@ class Raw:
 
             return self.add(source, rel, url, write)
 
+
+
+def only_here() -> Raw:
+    """The raw files on this machine, and no fetching: what checks may open."""
+    return Raw.default(download=False)

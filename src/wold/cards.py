@@ -1,9 +1,11 @@
-"""Scorecards: every check in one folder, run and printed by `wold cards`. How to write one: checks/README.md."""
+"""Scorecards: every check in one folder, run and printed. How to write one: checks/README.md of wold. Written for any package: copied whole, never edited (docs/house-style.md of wold).
+It needs yaml alone. A file about.yaml beside the checks may say whom they serve (`serves`, a letter and a name each) and what opens raw files (`raw`, module:function)."""
 
 from __future__ import annotations
 
 import datetime
 import hashlib
+import importlib
 import importlib.util
 import json
 import multiprocessing
@@ -17,9 +19,7 @@ from pathlib import Path
 
 import yaml
 
-from .sources import Raw, sha256
-
-TIERS = {"G": "basic geology", "P": "plants", "A": "animals", "C": "people and trade"}
+PACKAGE = Path(__file__).parent.name
 KINDS = ("open", "split", "spent", "look")
 PARTS = ("build", "test", "sealed")
 FEW = 30  # under this many places, half build and half test, with none sealed
@@ -28,21 +28,35 @@ NEEDED = {"id", "mark", "data", "licence", "kind", "expected", "levels", "minute
 SAME = 0.01  # a value within this share of the last one has not changed
 
 
+def about(root: Path) -> dict:
+    p = Path(root) / "about.yaml"
+    return yaml.safe_load(p.read_text()) if p.exists() else {}
+
+
+def _mark(path: Path) -> str:
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()[:12]
+
+
 class Data:
-    """What a check may read: small files in checks/data, and raw sources. Everything read is recorded by its hash."""
+    """What a check may read: small files in checks/data, and raw files if the package has a way to open them, which must keep `used`, {source: {file: {"sha256": ...}}}. Everything
+    read is recorded by its hash."""
 
     def __init__(self, folder: Path, part: str = ""):
-        self.folder, self.part, self.raw, self.files = folder, part, Raw.default(download=False), {}
+        self.folder, self.part, self.raw, self.files = Path(folder), part, None, {}
+        if opener := about(self.folder.parent).get("raw"):
+            module, _, name = opener.partition(":")
+            self.raw = getattr(importlib.import_module(module), name)()
 
     def file(self, name: str) -> Path:
         p = self.folder / name
         if not p.exists():
             raise FileNotFoundError(f"checks/data/{name}")
-        self.files[name] = sha256(p)[:12]
+        self.files[name] = _mark(p)
         return p
 
     def used(self) -> dict[str, str]:
-        return self.files | {f: v["sha256"][:12] for s in self.raw.used.values() for f, v in s.items()}
+        return self.files | {f: v["sha256"][:12] for s in (self.raw.used.values() if self.raw else ()) for f, v in s.items()}
 
 
 def deal(places, seed: str) -> dict[str, str]:
@@ -124,7 +138,7 @@ def last(root: Path, i: str, level: str, part: str, committed: bool = False) -> 
 
 def keep(root: Path, i: str, r: dict) -> None:
     """Add a result to its file, never changing those before it. A result that says the same as the last is not added."""
-    tell = lambda x: {k: v for k, v in x.items() if k not in ("date", "wold", "seconds", "peak_mb")}  # noqa: E731
+    tell = lambda x: {k: v for k, v in x.items() if k not in ("date", PACKAGE, "seconds", "peak_mb")}  # noqa: E731
     was = last(root, i, r["level"], r["part"])
     if was is None or tell(was) != json.loads(json.dumps(tell(r))):
         _add(root / "results" / f"{i}.jsonl", json.dumps(r))
@@ -166,11 +180,11 @@ def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = Tru
             continue
         i = m.CHECK["id"]
         if i in found:
-            raise SystemExit(f"wold: two files for check {i}")
+            raise SystemExit(f"{PACKAGE}: two files for check {i}")
         found[i] = (p, m.CHECK)
     known = {i for c in listed.values() for i in c["checks"]}
     if odd := set(found) - known:
-        raise SystemExit(f"wold: not in cards.yaml: {', '.join(sorted(odd))}")
+        raise SystemExit(f"{PACKAGE}: not in cards.yaml: {', '.join(sorted(odd))}")
     want = lambda i: not only or any(i == o or i.split(".")[0] == o for o in only)  # noqa: E731
     for i, (p, c) in found.items():
         for level, part in ((lv, pt) for lv in c["levels"] for pt in c.get("parts", ("",)) if want(i)):
@@ -192,7 +206,7 @@ def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = Tru
                 print(trace, file=sys.stderr)
             if r["state"] not in ("NOT RUN", "BROKEN"):
                 if save:
-                    keep(root, i, r | {"date": datetime.date.today().isoformat(), "wold": commit})
+                    keep(root, i, r | {"date": datetime.date.today().isoformat(), PACKAGE: commit})
                 if part in ("test", "sealed"):  # counted even when nothing else is saved
                     r["looks"] = look(root, i, part, _code(Path(__file__).parent, p))
             out[i, level, part] = r
@@ -201,7 +215,8 @@ def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = Tru
 
 
 def show(root: Path, listed: dict, found: dict, out: dict, want) -> None:
-    tally = {t: {} for t in TIERS}
+    serves = about(root).get("serves") or {t: t for card in listed.values() for c in card["checks"].values() for t in c["for"]}
+    tally = {t: {} for t in serves}
     moved = []
     rank = lambda k: ((*LEVELS, "").index(k[1]), ("", *PARTS).index(k[2]))  # noqa: E731
     for n, card in listed.items():
@@ -229,6 +244,6 @@ def show(root: Path, listed: dict, found: dict, out: dict, want) -> None:
         if rows or rest:
             print("\n".join([f"\n{n}. {card['title']}", *rows, *([f"  no check yet: {', '.join(rest)}"] if rest else [])]))
     print("\nWho it serves")
-    for t, name in TIERS.items():
+    for t, name in serves.items():
         print(f"  {name:18s} " + (", ".join(f"{k} {v}" for k, v in sorted(tally[t].items())) or "nothing asked"))
     print("\nSince the last commit: " + ("; ".join(moved) or "nothing changed"))

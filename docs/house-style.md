@@ -1,0 +1,68 @@
+# House style
+
+How wold is kept, so that weald, wights and palimpsest can be kept alike. Copy what is said here to be copied; follow the rest.
+
+## Layout
+
+| | |
+|---|---|
+| `src/<package>/` | the library. It imports no sister package. What others need of it is at the top level |
+| `tests/` | made-up data only: a fresh clone passes with `uv sync && uv run pytest`, no downloads |
+| `checks/` | scores against measurements: `cards.yaml`, `about.yaml`, `c<card>_<number>_<name>.py`, `data/`, `results/` |
+| `experiments/` | records of what was run, a script and a `.yaml` of the same name. Kept as they ran |
+| `docs/public.md` | everything the top level offers, each name in one line, with an example that runs |
+| `scripts/same.py`, `same.json` | the proof of sameness |
+
+## Shared by copy
+
+Two files are written for any package and copied whole. Do not edit a copy: mend it in wold and copy it out again. Each needs yaml alone.
+
+| File | What the package gives it |
+|---|---|
+| `src/wold/provenance/walk.py` | a `Book` in its own `provenance/__init__.py`: the package's name, the modules that hold rules, its tables of name: (value, source), upper-case names that are no rules, and `records.yaml`. `given` takes tables built elsewhere, `text_only` modules that cannot be imported alone, `statuses` more words for where a number comes from, such as `fitted` |
+| `src/wold/cards.py` | `checks/cards.yaml`, and `checks/about.yaml`: whom the checks serve, and the function that opens raw files, if any |
+
+Keep the copies honest with a test that holds the checksum of the file as copied, and the wold commit it came from beside it:
+
+```python
+COPIED = {"provenance/walk.py": "<sha256>", "cards.py": "<sha256>"}  # wold <commit>
+
+def test_shared_files_are_as_wold_has_them():
+    for name, mark in COPIED.items():
+        assert hashlib.sha256((SRC / name).read_bytes()).hexdigest() == mark, f"{name}: change it in wold, then copy it"
+```
+
+They are not a package of their own: some 350 lines do not earn one, and leaning on wold for them would bring its map libraries along.
+
+## Provenance
+
+- Every number has a source, or is called what it is: `prior` (assumed), `measured` (fitted to measurements here), `adapted`, `published`; `fitted` where it was moved until the results looked right.
+- `read` says how the source was read: `source`, `secondhand`, `unread`, `none`.
+- A test fails when a function, a number inside one, or a table in the listed modules has no record, or a record no longer fits the code. List every module that holds a number.
+- `<package> provenance paper/tables` writes the tables the paper prints; a test holds them to the code.
+
+## The public face
+
+- `import <package>` gives all that others use, found by looking in their code. `docs/public.md` lists it; a test holds list, page and types together.
+- One test imports every path the sister packages use today. A name leaves that list when none of them uses it.
+- A name that moves keeps its old place for a while and warns, by `__getattr__` in its old module.
+- `tests/typed_use.py` uses the package as a stranger would. `ty check` runs on it and on `__init__.py`; the inside is not held to types.
+
+## Settings
+
+- No call by place beyond four or five arguments. Rules that belong together are one frozen dataclass or `NamedTuple`, with defaults that are today's rules and a check of each name.
+- Compiled kernels take named tuples and unpack them in their first lines. This costs no time.
+
+## Lint and hooks
+
+`[tool.ruff.lint]` and `.pre-commit-config.yaml` are copied from wold. No line length. `experiments/` and `checks/` are held to the basic rules only, since they are records. Hooks: ruff, types of the public face, no file over 1 MB.
+
+## Proof of sameness
+
+`scripts/same.py` runs a handful of small pieces that between them touch every module, hashes each field, and names what differs. It takes under a minute. Every commit that is meant to change form only keeps every hash; a commit meant to change results writes new ones and says so. Show once that it can fail: move one constant by a part in a billion.
+
+## Not worth doing
+
+- Types throughout: over a hundred complaints inside wold, nearly all about options passed on as a dictionary, and no fault among those read.
+- Loading modules only when asked for: the first import already needs most of them.
+- Warnings on every deep import: the names did not move.
