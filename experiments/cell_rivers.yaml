@@ -1,0 +1,11 @@
+# Can water with its rivers be run on cells of 50 m? cell_rivers.py: wold-maps' four boxes of 5 km (out/fine-50-level) at 1 km, 100 m and 50 m, recorded years from 2003, bogs as mapped
+how a small cell is fed: "the engine's `limited`: from the largest natural river in its square kilometre, by its distance from it. Not from the stream it drains to, which beside a ditch is the ditch"
+cheapest first: "is the floodplain fed alike? The share of it that the river reaches, by area, within 0.10 of the 1 km cut. If not, its summers cannot be right and nothing below will save it"
+marks, written before the run:  # against the 1 km cut, at 100 m and at 50 m
+  year: "evaporated within 10 mm, shed within 10 mm but for the rain the cuts differ by"
+  lent: "June to September within 3 mm of land, or a fifth"
+  floodplain and valley floor: "summer water, mean and the driest fifth of years, within 0.10 m; ground wet within 0.3 m of the surface in summer within 5 points"
+  heights: "50 m cuts stand their floodplains lower (cell_size.yaml), so each fine cut is run twice, as cut and with its mean heights brought to those of the 1 km cut. The marks are for the second; the first says what the heights do"
+  cost: "at most 1 ms a cell and year and 3 GB for 10,000 cells"
+expected: "year and cost pass. 100 m passes all. 50 m passes with the heights of 1 km, and misses by 0.2 m as cut"
+would park it: "a miss at 50 m that stays with the heights of 1 km"
