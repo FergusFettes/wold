@@ -27,3 +27,15 @@ bar:
   holds: "the foretold share wet is within 0.2 of the outline's at half the build floods or more, and nearer than calling the whole plain wet at 6 in 10"
   default: "changes only if weald's bench is no worse. Until then the old rule stands: all the plain, each flood"
 not in it: "peaks shorter than a day, which small steep rivers have; ice and fallen trees; the sea's tide holding a river up; beavers"
+
+growth of the peak, 141 build gauges:  # floods_growth.py
+  found: "1.16 times the bank's flow in a year of two, 1.86 in one of ten, 2.36 in one of fifty; eight gauges in ten 1.5 to 2.9 in one of ten. Foretold 1.1, 1.7 and 2.5. Records are 15 to 30 years, so one in fifty is a stretch"
+result, build outlines, test unread:  # floods_outlines.py, floods_reach.py
+  outlines: "1,134 build, 1,043 test, 118 sealed. 376 build floods with a flow; 361 at 92 gauges with a plain; 152 of them have an outline that touches the plain within 2 km"
+  rule: "within 0.2 of the outline at 22 % of the 152; half was asked. Nearer than calling all of the plain wet at 95 %, which says only that outlines are small. Fails"
+  outlines on the plain: "0.08 of it in the middle, 0.00 to 0.49 for eight in ten; rule 0.47. The same with no raised defences, 0.05"
+  the ruler: "an outline does not grow with its flood. Rank of the share covered with the peak -0.09 (gauges drawn again, nine in ten -0.24 to 0.08); at the 21 gauges with three floods or more the middle rank is 0.0. A flood's reach must grow with its peak, so these are the pieces someone drew, not the whole. They can neither confirm the rule nor refute it"
+  height and reach by the rule: "0.17 m over the bank in a year of two to five, 0.36 in one of five to twenty, 0.57 rarer; 47, 60 and 72 % of the plain. Trees raise the water by half as much again"
+  size of the plain: "not judged, for the same reason"
+so: "the reach stays a forecast, off. The test outlines are not looked at: they would say as little. All the plain still floods, each flood"
+what would judge it: "a map of water taken at once over whole valleys, on a known day: radar from space, or the agency's own modelled floods without defences, which is a model held against a model"
