@@ -26,6 +26,8 @@ def warm_days(tas):
 def beside(store: str, models: str) -> None:
     f, off = fetch(BRITAIN, "open", store).fields, {}
     for name, k in yaml.safe_load(Path(__file__).with_suffix(".yaml").read_text())["records"].items():
+        if "C" not in k:  # a range or words, told in the yaml
+            continue
         (x, y), bp, seen = k["at"], np.array(k["BP"]), np.array(k["C"], float)
         r, c = 1229 - y // 1000, x // 1000
         now = {v: f[v][[r], [c]].astype(float) for v in ("tas", "pr", "pet")}

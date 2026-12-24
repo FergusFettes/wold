@@ -27,5 +27,43 @@ records:  # wold's half, dealt by place by the librarian before any value was re
     BP: [11450, 10950, 10450, 9950, 9450, 8950, 8450, 7950]
     C: [12.8, 12.8, 13.2, 12.7, 12.5, 12.9, 13.2, 13.5]
     care: "the paper's text gives levels some 1 C over its chart, so only the shape is firm. Cold spells of 1.5 C near 9,300 and 8,330 BP, some 50 years each, that air by thousands of years cannot have. No July of today is given"
+  Folkestone:
+    at: [622000, 138000]
+    source: "Preece & Bridgland 1999, 10.1016/s0277-3791(98)00066-3, figure 14, after Coope 1998; beetles, the whole range in which all found could live; read by the librarian"
+    lowland: true
+    measures: range
+    BP: [11300, 10900, 10300]
+    warmest: [[17, 18], [15.5, 21], [15, 24]]
+    coldest: [[-2, 4], [-3.5, 6], [-8, 6]]
+    care: "three samples; nothing after 10,200 BP. Radiocarbon ages turned to BP by a rough hand"
+  Wateringbury:
+    at: [568760, 153440]
+    source: "Garnett et al. 2004, 10.1002/jqs.842, spring lime, by eye from figures 3 and 5; read by the librarian"
+    lowland: true
+    measures: "the year's warmth, mostly of winter's water, as change from 9,000 BP by 0.58 per mil a degree; and dry, by magnesium"
+    BP: [11400, 11000, 10500, 10000, 9500, 9000, 8500, 8000, 7500]
+    C from 9000 BP: [-1.2, -1.0, -1.5, -0.7, -0.3, 0, -0.9, -1.5, -0.5]
+    dry: "from 11,000 to 9,000 BP, less at 8,500, a short dry peak at 8,000, wetter by 7,500"
+    care: "ages may be 400 years too old. 11,400 BP is the middle of 0.5 to 2. Single points swing by 1 C"
+  Church Stretton:
+    at: [345000, 293000]
+    source: "Osborne 1972, 10.1098/rstb.1972.0003, beetles; read by the librarian"
+    lowland: true
+    measures: "words: summers from about 9,000 BP as high as today's, or even somewhat higher"
+    care: "one date in this time; it leans on pollen for its other ages"
+not used: "Irish midges, sent with these: Ireland stays shut to wold"
 read so far:  # early_air.py STORE MODELS records
   Hawes Water: "ours, HadCM3, is over the midges by 2.0 C at the middle, 1.2 to 2.4, or by about 1 if the paper's text has the level right. By shape within 0.6 C throughout; ours rises 1.8 C from 11,450 to 7,950 BP, the midges 0.7. The finer dates alone say the same. The second run of TraCE rises xx C, wrong. One place: no verdict"
+  Folkestone, warmest: "ours 16.2, 16.2 and 16.9 C for 17 to 18, 15.5 to 21 and 15 to 24: 0.8 to 1.8 too COOL at 11,300 BP, inside after"
+  Folkestone, coldest: "ours 1.0, 1.1 and 1.5 C, inside all three ranges, which are 6 to 14 C wide"
+  Wateringbury, the year: "from 11,000 to 9,000 BP both rise 1.0 C. Then the record falls 1.5 by 8,000 and gains 1.0 by 7,500, where ours goes on up, 0.5 and 0.1; the fall is the cold spell of 8,200 BP, which air by thousands of years cannot have. The spring's lime at 9,000 BP is as today's; our year there is 0.7 C under our 0 BP"
+  Wateringbury, dry: "the usual air has rain less evaporation of the year at 35, 18, 0, 29, 58, -19, -96, -122 mm from 11,000 to 7,500 BP by five hundreds, 16 at 0 BP: no drier than 0 BP before 8,500, and driest where the record turns wet. The finer dates alone, -17 falling to -96 at 8,000 and -64 at 7,500, have the record's sign throughout"
+  Church Stretton: "ours 14.9 C at 9,000 BP and 16.1 at 8,000, for 14.8 at 0 BP and 15.8 in 1981-2010: agrees"
+by the marks, on wold's half as it stands:
+  warmest month: "NOT KNOWN. Three places in England speak but no 500 years has two with numbers. They do not lean one way: ours 1 to 2 C too warm in Lancashire, 0.8 or more too cool in Kent at 11,300 BP, level in Shropshire"
+  coldest month: "NOT KNOWN: one place, and it stops at 10,200 BP. Ours is inside it"
+  wet or dry: "NOT KNOWN: one place, and the usual air has the wrong sign there for half the time. The finer dates have the right one"
+  late frost, millimetres of rain: "no record"
+  so: "nothing found says our air is too kind to oak in the south-east. Nothing within 100 km of Breckland says it is right between 10,000 and 7,500 BP either"
+a bound for weald: "the greatest fault any record allows is summers 2 C too warm, Hawes Water's. Taken off May to September in Breckland it leaves the day-degrees given below, some 300 fewer. If oak is still far too common then, the air is not the cause"
+day-degrees over 5 C, Breckland at 9,500, 9,000 and 8,500 BP: {as it is: [1389, 1382, 1434], 1 C cooler: [1236, 1229, 1281], 2 C cooler: [1083, 1076, 1128]}
