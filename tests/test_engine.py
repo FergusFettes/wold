@@ -851,3 +851,17 @@ def test_a_square_cut_in_like_pieces_is_the_square():
     np.testing.assert_allclose(s.lay(b)[0, np.arange(100), kind], a[0, 0, kind], rtol=1e-9)
     with pytest.raises(ValueError, match="must fit"):
         squares(many, np.ones(100), [0, 0, 1000, 1000], 300, *np.divmod(np.arange(100), 10))
+
+
+def test_a_tight_subsoil_holds_more_of_its_winter_rain_than_an_open_one():
+    from wold import held_up
+    from wold.sources.ground import DRIFT_UNITS, ROCK_UNITS
+
+    drift = [DRIFT_UNITS.index(k) for k in ("none_mapped", "till", "clayey_till", "lacustrine", "glaciofluvial_sand_gravel", "none_mapped")]
+    rock = [ROCK_UNITS.index(k) for k in ("chalk", "soft_clay", "chalk", "chalk", "soft_clay", "soft_clay")]
+    share = lambda rain: held_up(drift, rock, np.full((6, 12), rain), np.full((6, 12), 20.0))  # noqa: E731
+    wet = share(100.0)
+    assert wet[0] == wet[4] == 0 and wet[3] == 1 and 0 < wet[1] < wet[2] < 1 and wet[1] < wet[5]
+    assert (share(200.0) >= wet).all() and (share(10.0) == 0).all()
+    at_middle = held_up([DRIFT_UNITS.index("clayey_till")], [np.nan], np.full((1, 12), 2.5 * 30.5), np.zeros((1, 12)))
+    np.testing.assert_allclose(at_middle, 0.5, atol=0.01)

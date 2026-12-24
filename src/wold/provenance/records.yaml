@@ -428,6 +428,14 @@ rules:
     read: none
     how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
     numbers: {4: of the drainage time}
+  winter rain held up by the subsoil:
+    code: [engine.held.held_up]
+    equation: 'share held = the part of the measured conductivities of the drift, or of the rock where no drift is mapped, taken as log-normal, that are under the spare rain of December to March'
+    status: prior
+    cite: ''
+    read: none
+    how: 'checked, not fitted, on 2,531 pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.657, holds water on 0.20 of ground for 0.42 of pits gleyed (experiments/winter_held.yaml)'
+    numbers: {1000: mm in a metre}
   fine cells by the square:
     code: [engine.squares.Squares._sum, engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]
     equation: 'ground of each kind in a square is the mean of its cells by area, texture and rock the commonest, bog and fen what most of the land is; each cell has the water that its kind of ground has in the square'
@@ -1169,6 +1177,10 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.SUPERFICIAL_RULES: {status: prior, cite: landsim, what: keywords of cover}
   sources.ground.BEDROCK_BASE: {status: prior, cite: landsim, what: base status of each rock}
   sources.ground.SUPERFICIAL_BASE: {status: prior, cite: landsim, what: base status of each cover}
+  engine.held.WINTER: {status: prior, cite: '', what: 'December to March, the months of the soil surveyors'' wetness'}
+  engine.held.QUARTER: {status: prior, cite: '', what: a quarter of a normal spread from its middle}
+  engine.held.LETS_DOWN: {status: adapted, cite: 'MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)', what: 'm a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses'}
+  engine.held.SHUT: {status: prior, cite: '', what: 'lake clay, marsh clay and peat let down less than any winter''s rain'}
   sources.ground.LAID_ROCK: {status: prior, cite: '', what: classes that a unit named by age may come from}
   sources.ground.UNIT_RULES: {status: prior, cite: '', what: 'units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales'}
   sources.ground.ROCK_FLOW: {status: adapted, cite: 'Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3)', what: 'm2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands'}

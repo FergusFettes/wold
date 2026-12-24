@@ -9,29 +9,16 @@ from pathlib import Path
 import numpy as np
 from perched import by_pit, ground, kept, kind, shares
 from pits_gley import NEAR_CM, WINTER, ahead, water
-from scipy.stats import norm, rankdata
+from scipy.stats import rankdata
 
+from wold import held_up
 from wold.engine.site import read_cells
 from wold.history.guard import BRITAIN
 from wold.history.start import to_channel
-from wold.sources.ground import DRIFT_FLOW, DRIFT_UNITS, ROCK_UNITS
+from wold.sources.ground import DRIFT_UNITS, ROCK_UNITS
 from wold.store import fetch
 
-DAYS = 121.25  # December to March
-MUD, CLAY = (0.003, 0.01, 0.03), (7.8e-5, 2.0e-4, 3.6e-3)
-DOWN = {k: DRIFT_FLOW[k] for k in ("till", "other_diamicton", "brickearth", "head_colluvium", "alluvium")} | {"clayey_till": (1.2e-3, 2.5e-3, 6.8e-3)} | dict.fromkeys(
-    ("mercia_mudstone", "mudstone_shale", "siltstone_heterolithic", "coal_bearing"), MUD) | dict.fromkeys(("soft_clay", "tertiary_clay"), CLAY)
-HELD = ("glaciolacustrine", "lacustrine", "marine_estuarine", "peat")
-
-
-def held(unit, spare) -> np.ndarray:
-    """The share of ground of each unit that lets down less than `spare`, mm a day."""
-    out = np.isin(unit, HELD).astype(float)
-    for k, (low, middle, high) in DOWN.items():
-        on = unit == k
-        out[on] = norm.cdf(np.log(np.maximum(spare[on], 1e-6) / 1000 / middle) / (np.log(high / low) / 2 / norm.ppf(0.75)))
-    return out
-
+DAYS = 122.0  # December to March, as the engine counts them
 
 def main(store: str, lines: str, folder: str) -> None:
     f = fetch(BRITAIN, "open", store).fields
@@ -42,7 +29,7 @@ def main(store: str, lines: str, folder: str) -> None:
     drift, rock = (np.array(n)[np.nan_to_num(f[k][r, c]).astype(int)] for n, k in ((DRIFT_UNITS, "drift_unit"), (ROCK_UNITS, "rock_unit")))
     unit = kind(drift, rock)
     spare = (f["pr"][r, c][:, WINTER].sum(1) - f["pet"][r, c][:, WINTER].sum(1)) / DAYS
-    rule = held(unit, spare)
+    rule = held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c])
     learnt = {}
     for name, what in (("tight share, learnt", deep < 999), ("gleyed share, learnt", yes)):
         learnt[name] = np.zeros(len(rows))
@@ -55,7 +42,8 @@ def main(store: str, lines: str, folder: str) -> None:
     square = np.array([int(x["EAST_NSI"] // 20000) * 1000 + int(x["NORTH_NSI"] // 20000) for x in rows])
     where, rng = [np.flatnonzero(square == b) for b in np.unique(square)], np.random.default_rng(0)
     again = [np.concatenate([where[i] for i in rng.integers(len(where), size=len(where))]) for _ in range(300)]
-    scores = {"the rule": rule, "the rule at the middle rain": held(unit, np.full(len(rows), np.median(spare))), "winter rain alone": spare, **learnt, "wold's depth now": -now}
+    even = np.repeat(np.median(spare) * DAYS / 4, 12 * len(rows)).reshape(-1, 12)
+    scores = {"the rule": rule, "the rule at the middle rain": held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even), "winter rain alone": spare, **learnt, "wold's depth now": -now}
     scores |= {f"{k}, ranks added to wold's depth": rankdata(v) + rankdata(-now) for k, v in list(scores.items())[:1] + list(learnt.items())}
     for k, v in scores.items():
         print(f"  {k:55s} {ahead(v, yes):.3f}  {np.quantile([ahead(v[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}")
