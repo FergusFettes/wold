@@ -10,6 +10,8 @@ How wold is kept, so that weald, wights and palimpsest can be kept alike. Copy w
 | `tests/` | made-up data only: a fresh clone passes with `uv sync && uv run pytest`, no downloads |
 | `checks/` | scores against measurements: `cards.yaml`, `about.yaml`, `c<card>_<number>_<name>.py`, `data/`, `results/` |
 | `experiments/` | records of what was run, a script and a `.yaml` of the same name. Kept as they ran |
+| `docs/architecture.md` | how it is built now: one flow with named arrows, one table that names every module (a test holds it to the code), the rules that hold throughout |
+| `docs/first-picture.md` | from a clone to a picture in three commands, tried in an empty folder. What can be fetched is fetched by a command, the rest is named with its reason |
 | `docs/public.md` | everything the top level offers, each name in one line, with an example that runs |
 | `scripts/same.py`, `same.json` | the proof of sameness |
 

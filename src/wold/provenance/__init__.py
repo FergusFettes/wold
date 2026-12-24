@@ -9,7 +9,7 @@ MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.s
            "engine.stream", "cut", "split", "grid", "card", "sources.terrain")
 NO_RULES = {  # modules not walked, and why
     "cards": "keeps scores", "cli": "hands on what it is told", "licence": "sorts licences", "release": "lays out files and draws the card's picture", "store": "writes and reads files",
-    "sources": "finds and fetches files", "sources.rasters": "reads a window of a raster", "engine": "names only", "history": "names only", "provenance": "this", "provenance.walk": "this",
+    "sources": "finds and fetches files", "sources.rasters": "reads a window of a raster", "sources.fetching": "fetches files", "engine": "names only", "history": "names only", "provenance": "this", "provenance.walk": "this",
 }
 SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHEM"), ("rivers", "PARAMS"), ("gates", "PARAMS"))  # (value, source) by name in each
 # Names, indices, paths and copies of recorded numbers.

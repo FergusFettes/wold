@@ -1,7 +1,7 @@
 # wold
 
-Cuts ground tiles for any bounding box from open geodata, and says which habitats each cell holds. It is the
-ground package for weald, a forest model, which never imports it.
+Turns open maps into ground a living world can stand on: tiles of terrain, habitats and climate for any box; soil water, bogs, fens, rivers and storms through the year;
+and peat, sea and climate through the last 12,000 years. It is the ground under weald, a forest model, which never imports it.
 
 ## Install
 
@@ -16,12 +16,7 @@ uv run --with-editable ../weald pytest tests/test_switches.py tests/test_weald.p
 
 To use it in another project: `uv add git+ssh://git@github.com/FergusFettes/wold`.
 
-A first cut that needs no files prepared by hand. It downloads about 80 MB of terrain and climate for a box near Davos:
-
-```sh
-uv run wold cut --crs EPSG:32632 --bbox 575000 5180000 585000 5190000 --res 500 --habitats mosaic \
-    --use water= --out out/first     # water= leaves out lakes, whose file has to be fetched by hand
-```
+**[From nothing to a first picture](docs/first-picture.md)** takes three commands and no files prepared by hand.
 
 ```python
 import wold
@@ -36,6 +31,8 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 | | |
 |---|---|
 | What the model does, its scores, what was tried and left off, what each default cost | [paper/methods.md](paper/methods.md), built from `methods.src.md` by `uv run python scripts/paper.py` |
+| How it is built | [docs/architecture.md](docs/architecture.md) |
+| How it is kept: settings, sources, lint, proof of sameness | [docs/house-style.md](docs/house-style.md) |
 | What it lacks | [paper/gaps.md](paper/gaps.md) |
 | Every rule and number, with its source | [paper/tables](paper/tables), written by `uv run wold provenance paper/tables` from `src/wold/provenance/records.yaml` |
 | Scores against measurements | [checks/SCORECARDS.md](checks/SCORECARDS.md); `uv run wold cards 2.5` runs one card. Many need data in `data/raw` that is not in git |
@@ -60,7 +57,7 @@ A correction is a new commit with a new block (`git commit --allow-empty`), neve
 
 ## Use
 
-Cuts of Britain need raw files prepared by hand, below. weald's own check on a tile runs if weald is there:
+weald's own check on a tile runs if weald is there:
 `uv run --with-editable ../weald pytest tests/test_weald.py`.
 
 ```sh
@@ -81,9 +78,9 @@ WOLD_REAL_TILES=out/humber-1km uv run --with-editable ../weald pytest tests/test
 tile = wold.fetch((480000, 418000, 490000, 428000), profile="open", root="out/humber-1km")
 ```
 
-**Sources.** `src/wold/sources/registry.yaml` holds a citation, licence class and checksums per dataset. Raw files
-are checked on use. Downloads go to `data/raw/` and their checksums to `data/raw.lock.yaml`. HadUK-Grid, OS
-Terrain 50, OS VectorMap, BGS and HydroLAKES are read from local copies and never downloaded.
+**Sources.** `src/wold/sources/registry.yaml` holds a citation, licence class and checksums per dataset. `uv run wold raw` lists each map, whether it is here, and how it is had; `uv run wold raw os_vmd`
+fetches one that has an open, direct address, and `wold raw britain` all that a British cut needs. The rest are had by hand, with the reason given: HadUK-Grid needs a free account. Raw files are checked
+on use. Downloads go to `data/raw/` and their checksums to `data/raw.lock.yaml`.
 
 **Licences.** The code is under [Apache 2.0](LICENSE). That does not cover the tiles: each store carries its own terms and
 credits in its `LICENCE.md`, which follow from the data it was cut from.
@@ -121,5 +118,3 @@ Known limits:
 - Copernicus heights include trees and buildings.
 - Outside Britain there is no geology.
 - Rivers entering the box carry no water from beyond it, so they come out too small, unless `--context` gives a wider box that holds their catchment.
-
-Design: [docs/architecture/index.html](docs/architecture/index.html), where the package is still called geo.

@@ -1,6 +1,7 @@
 """What other packages may lean on (docs/public.md)."""
 
 import inspect
+import re
 from importlib import import_module
 from pathlib import Path
 
@@ -63,3 +64,11 @@ def test_paths_that_weald_palimpsest_and_wights_import_still_work(line):
     where, *names = line.split()
     for name in names:
         assert getattr(import_module(where), name) is not None
+
+
+def test_the_page_on_how_wold_is_built_names_every_module():
+    root = Path(wold.__file__).parent
+    here = {".".join(p.relative_to(root).with_suffix("").parts).removesuffix(".__init__") for p in root.rglob("*.py")} - {"__init__"}
+    table = (root.parents[1] / "docs/architecture.md").read_text().split("## The parts")[1].split("\n## ")[0]
+    told = [m for row in table.splitlines()[4:] if row.startswith("|") for m in re.findall(r"`([a-z_.]+)`", row.split("|")[2])]
+    assert sorted(told) == sorted(here)

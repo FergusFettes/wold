@@ -1,6 +1,8 @@
 sources:
   os_terrain50:
     title: OS Terrain 50 (ASCII grid, 10 km tiles)
+    had: command
+    mb: 162
     version: OS Downloads API, Terrain50 GB
     licence:
       class: open-attrib
@@ -15,6 +17,7 @@ sources:
       sha256: d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7
   copernicus_glo30:
     title: Copernicus DEM GLO-30 Public (1 arc-second DSM)
+    had: cut
     version: COP-DEM GLO-30 public release, AWS Open Data copernicus-dem-30m
     licence:
       class: open-attrib
@@ -183,6 +186,8 @@ sources:
       sha256: 8a51a4d211336e0d474c1eef969647256fe67a436779f8f48e1bb6e683b4326e
   bgs_spmm:
     title: BGS Soil Parent Material Model, 1 km
+    had: command
+    mb: 21
     version: V1, 2014
     licence:
       class: open-attrib
@@ -197,6 +202,8 @@ sources:
       sha256: f7128e004cb24096c973bb8b4dbf86275dd09ab40c84c36461bf1223296291b0
   bgs625k:
     title: BGS Geology 625k bedrock and superficial
+    had: command
+    mb: 81
     version: 625k bedrock v5.17, superficial v1.10 (as served by ogcapi.bgs.ac.uk)
     licence:
       class: open-attrib
@@ -214,6 +221,7 @@ sources:
       sha256: 37cec7341753302d1945053adc7fed23c2a8ce0a70f19b227fbce244e278a97c
   bgs_sdtm:
     title: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB
+    had: its address is a page, with the file behind it
     version: Open V2, H3 hexagon summary (ODM_MEAN, ODM_MAX, COVER_PCT, BORE_COUNT)
     licence:
       class: nc
@@ -243,6 +251,7 @@ sources:
       sha256: ba95e0d96f149200ef13174f8c89e373470307adb7d6cdde7ce55c18434e2830
   hadukgrid:
     title: HadUK-Grid v1.3.0.ceda 1 km monthly 30-year climatology 1981-2010
+    had: 'CEDA asks for a free account'
     version: v1.3.0.ceda, v20240514, mon-30y 198101-201012
     licence:
       class: open-attrib
@@ -279,6 +288,7 @@ sources:
       sha256: d39fdd9bbc6460c939dd6d2ccd9fa3a3d540106e7c5b64643dd01af021f47cd0
   chelsa_v21:
     title: CHELSA v2.1 monthly climatologies 1981-2010 (tas, tasmin, tasmax, pr, rsds)
+    had: cut
     version: V.2.1, 1981-2010
     licence:
       class: open
@@ -436,6 +446,7 @@ sources:
       sha256: fd641255a0c66fce510c533181a9d1d87e88dc2f221db5a96c27a46d2f35bab4
   chelsa_trace21k:
     title: CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM
+    had: 'its files are whole-world maps of which only a box over Britain is kept; crop them to it'
     version: V1.0, time id -117, which is 13,700 BP by table 4 of the makers' documentation (id 20 is 0 BP)
     licence:
       class: share-alike
@@ -556,6 +567,8 @@ sources:
       sha256: e9bf96459bedbaccbf72ad06d796163e3ed95bf702099ecbb13467ee34cbd902
   hutton_soils250k:
     title: National Soil Map of Scotland, 1:250,000
+    had: command
+    mb: 62
     version: v1.4
     licence:
       class: share-alike
@@ -572,6 +585,7 @@ sources:
       sha256: 521c09f594aab384aaac64777463e01c9ab505ed087f3eb21e1e221111ce0c60
   soilgrids2017_depth:
     title: SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM)
+    had: cut
     version: '2017-03-10'
     licence:
       class: share-alike
@@ -588,6 +602,8 @@ sources:
       sha256: b222c03aac6a16501ce8cafd10a91bbc076c7b1d9c372a407103b3f7e8e6dc25
   os_vmd:
     title: 'OS VectorMap District: surface water and tidal water areas'
+    had: command
+    mb: 2426
     version: VectorMap District GB shapefile
     licence:
       class: open-attrib
@@ -602,6 +618,8 @@ sources:
       sha256: 71d5f17e6d16cbf903af1cb74d5f38762dffd93eb17ccece0f629d2bf1d84029
   hydrolakes:
     title: HydroLAKES v1.0 lake polygons (10 ha and larger)
+    had: command
+    mb: 820
     version: v1.0
     licence:
       class: open-attrib
@@ -618,6 +636,7 @@ sources:
       sha256: 9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9
   ea_lidar:
     title: Environment Agency LIDAR Composite DTM 2022, 1 m, averaged to 10 m
+    had: cut
     version: 2022 composite, read from the source.coop COG mirror rebalance-earth/ea-dem
     licence:
       class: open-attrib
@@ -629,6 +648,8 @@ sources:
     files: []
   os_open_rivers:
     title: OS Open Rivers (watercourse links with form and name)
+    had: command
+    mb: 50
     version: GB GeoPackage, OS Downloads API
     licence:
       class: open-attrib
@@ -641,6 +662,8 @@ sources:
     files: []
   os_open_names:
     title: OS Open Names (named places; here, names of water bodies)
+    had: command
+    mb: 99
     version: GB CSV, OS Downloads API
     licence:
       class: open-attrib
@@ -654,6 +677,7 @@ sources:
     files: []
   hadukgrid_monthly:
     title: 'HadUK-Grid v1.3.2.ceda: monthly rain at 5 km, 1950 to 2025'
+    had: 'CEDA asks for a free account'
     version: v1.3.2.ceda, files of 2026-05-12
     licence:
       class: open-attrib
@@ -1255,6 +1279,7 @@ sources:
       sha256: 5d98e31300692427e840716ed1701ae561f1fa74e60a5b80be36c616e8ffe656
   terraclimate:
     title: 'TerraClimate v1.1: monthly climate, about 4 km, 1950 to last year'
+    had: cut
     version: v1.1, aggregated files issued 2026-11-14
     licence:
       class: open-attrib
@@ -1268,6 +1293,7 @@ sources:
     files: []
   beyer2020:
     title: 'Climate of the last 120,000 years by month, half a degree wide (Beyer, Krapp and Manica 2020), as released for pastclim'
+    had: 'one file of 1.1 GB, of which a box is kept; Zenodo 10.5281/zenodo.7062281'
     version: 1.1.0
     licence:
       class: open-attrib
@@ -1282,6 +1308,7 @@ sources:
     files: []
   chelsa_trace21k_centuries:
     title: 'Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k)'
+    had: 'experiments/trace_fetch.py reads the rows over Britain off the open server'
     version: '1.0'
     licence:
       class: share-alike
@@ -1294,6 +1321,7 @@ sources:
     files: []
   trace21k_ii:
     title: 'TraCE-21K-II: climate of the last 21,000 years by month, 3.75 degrees, without fresh water put in the sea through the Holocene'
+    had: 'no licence is stated: for the machine of whoever fetches it, with experiments/trace2_fetch.py'
     version: files of 2023
     licence:
       class: licensed-no-redistribution
@@ -1306,6 +1334,7 @@ sources:
     files: []
   cosmos_uk:
     title: 'COSMOS-UK: daily and sub-daily hydrometeorological and soil moisture data'
+    had: 'experiments/moisture_check.py reads it off its open service'
     version: read from the COSMOS-UK API 1.3.8, 2015-2022
     licence:
       class: open-attrib
@@ -1320,6 +1349,8 @@ sources:
     files: []
   meteoswiss_normals:
     title: MeteoSwiss climate normals on a 1 km grid, temperature and precipitation, 1961-1990 and 1991-2020
+    had: command
+    mb: 20
     version: gridmch 7.34.0, written 2026-01-12
     licence:
       class: open-attrib
@@ -1343,6 +1374,8 @@ sources:
       sha256: c626227816a895d1cf1b2fd58ba5d2c7430f10de9197ce672d7bfc648d1bcce1
   dhm25_200m:
     title: DHM25 / 200 m, height model of Switzerland
+    had: command
+    mb: 45
     version: swisstopo download, 2026-12-22
     licence:
       class: open-attrib
@@ -1357,6 +1390,8 @@ sources:
       sha256: 9d283f198f829202e09859954d54553001f7ff1a79e3614ad47ac9cd98641887
   rhs:
     title: River Habitat Survey, survey details and summary results
+    had: command
+    mb: 8
     version: Environment Agency download, 2025-10-03
     licence:
       class: open-attrib
@@ -1371,6 +1406,7 @@ sources:
       sha256: a2107140fba5baba9d51c56623ea01f90ae4d7e6efcee43ec4913f37c0108d39
   emodnet_geology:
     title: EMODnet Geology, seabed substrate and sea-floor geology
+    had: 'read by web feature service, terms by data provider'
     version: read by web feature service, 2026-12
     licence:
       class: licensed-no-redistribution
@@ -1381,6 +1417,7 @@ sources:
     notes: Drift of the drowned land, by way of landsim's store. Only stores made by history.drowned hold anything of it.
   gebco2024:
     title: GEBCO 2024 Grid, sea floor heights
+    had: "the makers' page cuts out a box and sends it"
     version: GEBCO_2024, 15 arc-seconds
     licence:
       class: open-attrib
@@ -1393,6 +1430,7 @@ sources:
     notes: Laid by hand under gebco2024/. Heights of the drowned land and the coast through time.
   landis_public:
     title: LandIS Portal, public data (soil map, pits and borings of England and Wales)
+    had: 'the portal gives it layer by layer'
     version: portal of March 2026, read December 2026
     licence:
       class: open-attrib

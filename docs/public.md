@@ -42,7 +42,7 @@ year["water_depth"]                         # m, (runs, places, habitats, months
 | `limits` | how much each place's stream can give it |
 | `runoff` | what a year's rain leaves over, mm |
 | `Record`, `Weather`, `draw` | recorded weather; years dealt from it; which years are dealt |
-| `DRY_GROUND` | habitats with ground to stand on |
+| `DRY_GROUND` | options of `Engine` that let all low ground drain, as before 23 December 2026 |
 | `VALUE` | each number of the engine, by name. `wold provenance` lists them with their sources |
 | `GAUGED_FLOOD_DAYS` | days a year a floodplain is under water |
 

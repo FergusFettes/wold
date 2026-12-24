@@ -365,7 +365,7 @@ $$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln
 - Any link between a year's storm and its rain.
 - The size of a storm (`GAP 22`). One draw suits a map some tens of kilometres across, not all of Britain.
 
-### 7.10 Peat that grows (runs through time, in `experiments/`)
+### 7.10 Peat that grows (runs through time)
 
 **The ground can change during a run.** Area, soil depth, height, texture, distance to a channel and what is bog are the engine's state (`Engine.ground`). `reshape` changes them between steps. Each habitat keeps its water; what the new ground cannot hold runs off and is booked.
 
