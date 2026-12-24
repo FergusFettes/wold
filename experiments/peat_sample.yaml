@@ -20,3 +20,17 @@ expected, as changes from the fourth run:  # the forecasts already written for t
   hadcm3_fine: "bogs now -0.5 to +0.8 points, at 9,000 BP -0.4 to -1.7, at 7,000 -1 to +1; 98 % alike; middle depth -0.07 to +0.08 m"
   trace_ii: "bogs now -0.2 to -2.5 points, at 9,000 BP -0.2 to -2.7, at 7,000 -2.5 to +0.5; 96 to 98 % alike; middle depth -0.17 to +0.03 m"
 broken, so that no national run follows: "the same arm differs from the nation; or the middle washing rate takes 3 points of bogs or more, or half the hills' depth"
+result:  # 7,971 squares, changes from the fourth run, nine in ten draws of 50 km blocks in brackets; five arms on the box in 7 minutes, trace_ii on the laptop in 2
+  same: "bogs the nation's own on every square and date. Fens differ on 5 squares, 35 values of 930,000, by up to 0.58 m; why is not settled. On the laptop a fen square's result does not depend on its company"
+  washes 3.0: "bogs now -0.4 points (-0.6 to -0.2), 30.0 %; middle depth 1.64 m, -0.17 (-0.18 to -0.15); hills -0.15 (-0.18 to -0.14); all bog peat -10 % (-11 to -9). All as foretold"
+  washes 1.1: "bogs +0.2 points from the middle rate; hills -0.05 (-0.07 to -0.04). As foretold"
+  washes 5.5: "bogs -0.4 points from the middle rate; hills -0.28 (-0.32 to -0.26). As foretold"
+  hadcm3_fine: "bogs now -1.3 points (-1.7 to -0.8), 98.5 % alike (98.0 to 98.9); middle depth -0.11 m (-0.14 to -0.05). At 9,000 BP -4.6 (-6.4 to -3.0), at 7,000 -3.8 (-5.3 to -2.7). Holds by its own bar, 95 %
+    alike and within 2 points now; FAILED every range foretold for the share of bogs and for depth"
+  trace_ii: "bogs now xx points (xx to xx), xx % alike (xx to xx); middle depth xx m (xx to xx). At 9,000 BP xx (xx to xx), at 7,000 xx (xx to xx). Holds by its own bar; FAILED every
+    range foretold but likeness, which came out better. It was known to be too cold before 9,400 BP"
+  a fault it found: "a year's mean under -4 degC stops all rot, and the depth was then worked out as nought over nought and lost for good: xx squares, xx points of today's bogs. Mended; HadCM3 is never so cold, and
+    no other result moves"
+so: "where Britain's bogs are today does not hang on the climate model: 98 squares in 100 are alike under all three. How deep they are does by 0.1 to xx m, and how far they had spread 7,000 and 9,000 years ago does by 4 to xx
+  points: neither is to be shown without saying so"
+broken: "no. The national run at 3.0 follows"
