@@ -97,8 +97,8 @@ rules:
     read: unread
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
   five parts of a square:
-    code: [habitat.fifths]
-    equation: 'land sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2'
+    code: [habitat.fifths, habitat.hollows, habitat.free_share]
+    equation: 'ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2'
     status: adapted
     cite: Montgomery and Foufoula-Georgiou 1993
     read: source
@@ -887,7 +887,9 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - card.render
   - card.write
   - cut.Rules.__post_init__
+  - cut._block_fifths
   - cut._by_basin
+  - cut._natural
   - cut._first
   - cut._in_bands
   - cut._inputs

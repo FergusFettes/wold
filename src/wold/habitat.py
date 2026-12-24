@@ -44,6 +44,7 @@ PARAMS = {
     "floodplain_min_km2": (10.0, "prior: smallest drained area with a floodplain"),
     "floodplain_b": (0.3, "Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's"),
     "hollow_m2": (2000.0, "Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2"),
+    "hollow_far_m": (5000.0, "prior: a longer way to a channel counts as this"),
     "hollow_slope_floor": (0.01, "prior: gentler ground counts as this steep where channels begin"),
     "steep_deg": (30.0, "prior: near the angle of repose of loose debris"),
     "band_edges_m": ((2.0, 10.0, 40.0), "prior: height above the nearest stream; bands follow the idea of Swenson et al. 2019"),
@@ -317,6 +318,11 @@ class Pixels:
     bank_height: np.ndarray  # of the bank top over the water, m
 
 
+def free_share(px: Pixels) -> np.ndarray:
+    """The share of each pixel that is neither water, bank nor floodplain."""
+    return np.where(px.kind == FLOODPLAIN, 0.0, 1 - px.water - px.bank)
+
+
 def flood_by_level(z: np.ndarray, channel: np.ndarray, upa: np.ndarray) -> np.ndarray:
     """Ground below the flood level of the nearest river and joined to it. The level is the river's
     height plus area^b, the depth the flow-path rule uses, but a ditch cannot divert it."""
@@ -361,24 +367,33 @@ def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None
     return w.repeat(k, 0).repeat(k, 1)
 
 
-def fifths(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float, f: int, many: int = 5) -> dict[str, np.ndarray]:
-    """The land of each cell of `f` by `f` pixels in `many` equal parts, slowest to drain first, by slope over the way to the nearest channel. Of each part the mean
-    way to it, m (`part_to_hollow`), the mean of slope over way, per m (`part_drain`), and the mean slope, rise over run (`part_slope`): (rows, columns, many), nan
-    where a cell has under `many` pixels of land. A channel is a mapped river or water, the sea (nan in `z`), or a hollow: a pixel that drains HOLLOW_M2 over its slope
-    squared. `area_km2` is what each pixel drains. Give a margin of whole cells: a channel beyond the edge is not seen."""
-    dry = np.isfinite(z) & ~water
+def hollows(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float) -> np.ndarray:
+    """Where water leaves the ground: mapped rivers and water, the sea (nan in `z`), and pixels that drain `hollow_m2` over their slope squared."""
     steep = np.nan_to_num(np.hypot(*np.gradient(np.where(np.isfinite(z), z, 0.0), res)))
-    channel = ~dry | course | (area_km2 * 1e6 >= P["hollow_m2"] / np.maximum(steep, P["hollow_slope_floor"]) ** 2)
+    return ~np.isfinite(z) | water | course | (area_km2 * 1e6 >= P["hollow_m2"] / np.maximum(steep, P["hollow_slope_floor"]) ** 2)
+
+
+def fifths(z: np.ndarray, free: np.ndarray, channel: np.ndarray, res: float, f: int, many: int = 5) -> dict[str, np.ndarray]:
+    """The free ground of each cell of `f` by `f` pixels in `many` parts of equal area, slowest to drain first, by slope over the way to the nearest `channel`. `free` is
+    the share of a pixel to count, as `free_share`. Of each part the mean way, m (`part_to_hollow`), the mean of slope over way, per m (`part_drain`), and the mean slope,
+    rise over run (`part_slope`): (rows, columns, many), nan where nothing is free. Ways count to `hollow_far_m`: give a margin as wide, or a channel beyond the edge is missed."""
+    steep = np.nan_to_num(np.hypot(*np.gradient(np.where(np.isfinite(z), z, 0.0), res)))
     way = res * np.maximum(ndimage.distance_transform_edt(~channel), 0.5) if channel.any() else np.full(z.shape, np.inf)
+    way = np.minimum(way, P["hollow_far_m"])
     ny, nx = z.shape[0] // f, z.shape[1] // f
-    out = {k: np.full((ny, nx, many), np.nan) for k in ("part_to_hollow", "part_drain", "part_slope")}
-    land, s, w = (blocks(v[: ny * f, : nx * f], f) for v in (dry, steep, way))
-    for r, c in zip(*np.nonzero(land.sum(-1) >= many), strict=True):
-        on = land[r, c]
-        si, wi = s[r, c][on], w[r, c][on]
-        drain = si / wi
-        for i, k in enumerate(np.array_split(np.argsort(drain, kind="stable"), many)):
-            out["part_to_hollow"][r, c, i], out["part_drain"][r, c, i], out["part_slope"][r, c, i] = wi[k].mean(), drain[k].mean(), si[k].mean()
+    s, w, share = (blocks(np.asarray(v, float)[: ny * f, : nx * f], f) for v in (steep, way, np.where(np.isfinite(z), free, 0.0)))
+    order = np.argsort(s / w, axis=-1, kind="stable")
+    s, w, share = (np.take_along_axis(v, order, -1) for v in (s, w, share))
+    end = np.cumsum(share, -1)
+    total = np.where(end[..., -1:] > 0, end[..., -1:], np.nan)
+    end = end / total * many
+    start = np.concatenate([np.zeros((ny, nx, 1)), end[..., :-1]], -1)
+    out = {k: np.empty((ny, nx, many)) for k in ("part_to_hollow", "part_drain", "part_slope")}
+    for i in range(many):
+        own = np.clip(np.minimum(end, i + 1) - np.maximum(start, i), 0, None)
+        own = own / own.sum(-1, keepdims=True)
+        for k, v in (("part_to_hollow", w), ("part_drain", s / w), ("part_slope", s)):
+            out[k][..., i] = (own * v).sum(-1)
     return out
 
 

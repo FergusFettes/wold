@@ -130,20 +130,46 @@ def test_a_bump_on_the_river_is_evened_and_a_steep_bed_is_not():
     assert abs(even(bump) - z).max() <= 5
 
 
-def test_fifths_are_equal_parts_by_drainage_and_leave_the_sea_out():
+def test_fifths_are_equal_areas_of_the_free_ground():
     n, f, res = 60, 20, 50.0
     x = np.mgrid[0:n, 0:n][1] * res
-    z = 5 + 0.02 * x
-    course, none = np.zeros((n, n), bool), np.zeros((n, n), bool)
-    course[:, 0] = True
-    p = habitat.fifths(z, none, course, np.zeros((n, n)), res, f)
-    assert p["part_to_hollow"].shape == (3, 3, 5)
-    assert np.allclose(p["part_slope"], 0.02)
+    z, free, channel = 5 + 0.02 * x, np.ones((n, n)), np.zeros((n, n), bool)
+    channel[:, 0] = True
+    p = habitat.fifths(z, free, channel, res, f)
+    assert p["part_to_hollow"].shape == (3, 3, 5) and np.allclose(p["part_slope"], 0.02)
     assert (np.diff(p["part_drain"], axis=-1) >= 0).all() and (np.diff(p["part_to_hollow"], axis=-1) <= 0).all()
-    assert p["part_to_hollow"][1, 1].mean() == pytest.approx((np.arange(20, 40) * res).mean())
-    sea = z.copy()
-    sea[:, 40:] = np.nan
-    q = habitat.fifths(sea, none, course, np.zeros((n, n)), res, f)
-    assert np.isnan(q["part_drain"][:, 2]).all() and q["part_to_hollow"][1, 1].max() < p["part_to_hollow"][1, 1].max()
-    wet = habitat.fifths(z, course, none, np.zeros((n, n)), res, f)
-    assert np.allclose(wet["part_to_hollow"][:, 1:], p["part_to_hollow"][:, 1:])
+    assert np.allclose(p["part_to_hollow"][1, 1], x[0, 20:40].reshape(5, 4).mean(1)[::-1])
+    far = np.where(x < x[0, 30], 0.0, 1.0)
+    q = habitat.fifths(z, far, channel, res, f)["part_to_hollow"]
+    assert np.isnan(q[:, 0]).all() and np.allclose(q[1, 1], x[0, 30:40].reshape(5, 2).mean(1)[::-1])
+    half = habitat.fifths(z, np.where(x == x[0, 20], 0.5, 1.0), channel, res, f)["part_to_hollow"][1, 1]
+    assert half.mean() == pytest.approx((x[0, 20:40].sum() - 0.5 * x[0, 20]) / 19.5)
+
+
+def test_a_hollow_is_where_enough_steep_ground_drains():
+    z = np.add.outer(np.zeros(5), np.arange(5) * 5.0)
+    area, none = np.full((5, 5), 0.1), np.zeros((5, 5), bool)
+    assert not habitat.hollows(z, none, none, area, 50.0).any()
+    area[2, 2], z[0, 0] = 0.3, np.nan
+    got = habitat.hollows(z, none, none, area, 50.0)
+    assert got[2, 2] and got[0, 0] and not got[4, 4]
+
+
+def test_free_ground_leaves_out_water_bank_and_floodplain():
+    px = habitat.classify(valley(), F, np.zeros(F.shape, bool), 300.0)
+    free = habitat.free_share(px)
+    assert (free[px.kind == habitat.FLOODPLAIN] == 0).all() and np.allclose((free + px.water + px.bank)[px.kind != habitat.FLOODPLAIN], 1) and (free >= 0).all()
+
+
+def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw):
+    kw = dict(habitat_preset="mosaic", water="natural", terrain="os_terrain50", more=("units", "parts"), raw=raw)
+    a = cut(BOX, "open", tmp_path / "a", **kw)
+    cut(BOX, "open", tmp_path / "b", scratch=tmp_path, **kw)
+    plain = cut(BOX, "open", tmp_path / "c", **(kw | {"more": ()}))
+    one, two, old = (wold.fetch(BOX.bounds, root=tmp_path / k) for k in "abc")
+    assert set(one.fields) - set(old.fields) == {"rock_unit", "drift_unit", "part_to_hollow", "part_drain", "part_slope"} and plain["call"]["more"] == []
+    for k in old.fields:
+        assert np.array_equal(one.fields[k], old.fields[k], equal_nan=True), k
+    for k in ("part_to_hollow", "part_drain", "part_slope"):
+        assert one.fields[k].shape == (*BOX.shape, 5) and np.allclose(one.fields[k], two.fields[k], rtol=1e-4, equal_nan=True), k
+    assert a["fields"]["rock_unit"]["enum"][-1] == "soft_clay"
