@@ -27,6 +27,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, fields, replace
 from functools import cache
+from typing import NamedTuple
 
 import numba as nb
 import numpy as np
@@ -177,14 +178,111 @@ def _shed(held, days, base, sy, loose, fall):
     return start - held
 
 
+class Stores(NamedTuple):
+    """Water in each habitat, mm, and in the table under a place."""
+
+    soil: np.ndarray
+    sub: np.ndarray
+    snow: np.ndarray
+    held: np.ndarray
+    table: np.ndarray
+
+
+class Under(NamedTuple):
+    """The ground by habitat, one for all runs or one each, and by place."""
+
+    area: np.ndarray
+    by_river: np.ndarray  # (habitats,)
+    height: np.ndarray
+    cap: np.ndarray
+    cap_top: np.ndarray
+    depth: np.ndarray
+    hyd: np.ndarray
+    top_roots: np.ndarray
+    base: np.ndarray
+    held_yield: np.ndarray
+    seep: np.ndarray
+    loose: np.ndarray
+    fall: np.ndarray
+    moss: np.ndarray
+    feed: np.ndarray
+    sink: np.ndarray
+    through: np.ndarray
+    sy: np.ndarray  # from here by place
+    top_table: np.ndarray
+    recession: np.ndarray
+    near: np.ndarray
+    sea: np.ndarray
+
+
+class How(NamedTuple):
+    """Which rules, by run, and how finely."""
+
+    soil_level: np.ndarray
+    table_level: np.ndarray
+    steps: np.ndarray
+    beta: float
+    days: float
+    mean: bool
+
+
+class Months(NamedTuple):
+    """What comes in, months last; and what the crowns make of it."""
+
+    pr: np.ndarray
+    pet: np.ndarray
+    white: np.ndarray
+    thaw: np.ndarray
+    purse: np.ndarray
+    stage: np.ndarray
+    head: np.ndarray
+    grows: np.ndarray
+    catch: np.ndarray
+    demand: np.ndarray
+    index: np.ndarray
+
+
+class Done(NamedTuple):
+    """What the months did, filled in by them."""
+
+    wet: np.ndarray
+    deep: np.ndarray
+    evap: np.ndarray
+    want: np.ndarray
+    risen: np.ndarray
+    recharge: np.ndarray
+    caught: np.ndarray
+    passed: np.ndarray
+    drawn_top: np.ndarray
+    flux: np.ndarray
+    drawn: np.ndarray
+    wanted: np.ndarray
+    wetted: np.ndarray
+    water: np.ndarray
+    gave: np.ndarray
+
+
+class Joined(NamedTuple):
+    """Which places' streams run into which."""
+
+    feeds: np.ndarray
+    starts: np.ndarray
+    free: np.ndarray
+    land: np.ndarray
+
+
 @nb.njit(cache=True, nogil=True)
-def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head, mean,
-            grows, drawn, wanted, wetted, water, gave, feeds, starts, free, land, r, squares):
+def _months(stores, under, rules, months, done, joined, r, squares):
     """The months of `pr` one after the other, each place alone. What a month did is left in `wet` to `drawn_top`, as of the last; `drawn`, `wanted` and `wetted`
     add up the months that `grows` marks, and `water` keeps the depth of each. `gave` is what each gave its stream less what it
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
+    soil, sub, snow, held, table = stores
+    area, by_river, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, sy, top_table, recession, near, sea = under
+    soil_level, table_level, steps, beta, days, mean = rules
+    pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
+    wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
+    feeds, starts, free, land = joined
     R, L, H = soil.shape
     for j in squares:
         n, how = steps[r, j], soil_level[r]
@@ -643,15 +741,18 @@ class Engine:
         index = self._in("index", np.broadcast_to(_fixed(p.habitats), shape))
         grows = tas >= VALUE["grow_t"]
         gave, flow = np.empty(tas.shape), np.array(np.broadcast_to(0.0 if self.net is not None and np.ndim(flow) == 0 and np.isinf(flow) else flow, tas.shape), float)
-        given = (s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
-                *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
-                self._soil, self._table, np.ascontiguousarray(index), self._steps, monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, catch,
-                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
-                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), flow, monthly(stage),
-                *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
-                by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water)
+        near = np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float)
         rounds, streams = self._rounds()
-        given = (*given, gave, *streams, self.free, np.asarray(self.net_land, float))
+        given = (
+            Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
+            Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), *(by_habitat(v) for v in (
+                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through)),
+                *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
+            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean"),
+            Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
+            Done(*f.values(), flux, *sums, water, gave),
+            Joined(*streams, self.free, np.asarray(self.net_land, float)),
+        )  # fmt: skip
         for work in rounds:
             if len(work) == 1:
                 _months(*given, *work[0])
