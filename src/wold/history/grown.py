@@ -33,18 +33,24 @@ class Grown:
     height: np.ndarray | None = None
 
     @classmethod
-    def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0) -> "Grown":
-        """From the two files of experiments/peat_nation.py, at squares of the national map."""
+    def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":
+        """From the two files of experiments/peat_nation.py, at squares of the national map. `bare`: squares they do not cover have no peat, and no sea behind
+        their rivers, in place of an error."""
         with np.load(inputs) as z, np.load(run) as r:
             of = {(int(a), int(b)): i for i, (a, b) in enumerate(z["at"])}
             s = np.array([of.get((int(a), int(b)), -1) for a, b in zip(rows, columns, strict=True)])
             if not np.array_equal(z["at"], r["at"]):
                 raise ValueError(f"{run} was not grown on the squares of {inputs}")
-            if (s < 0).any():
-                raise ValueError(f"no peat was grown on {(s < 0).sum()} of {len(s)} squares")
+            none = s < 0
+            if none.any() and not bare:
+                raise ValueError(f"no peat was grown on {none.sum()} of {len(s)} squares")
+            s = np.maximum(s, 0)
             ground = Places([str(i) for i in s], ["lower_slope"], bog=np.zeros((len(s), 1), bool), **{k[2:]: z[k][s] for k in z.files if k.startswith("p_")})
             sea = Behind(*(z[f"s_{k}"][..., s].astype(float) for k in ("z", "sill", "far", "levels"))) if "s_z" in z.files else None
-            return cls(start, r["age"], r["bog"][:, arm, s] / 100, r["fen"][:, arm, s] / 100, ground, sea, z["s_height"][s].astype(float) if sea else None)
+            if sea:
+                sea.sill[none] = np.inf
+            bog, fen = (np.where(none, 0, r[k][:, arm, s] / 100) for k in ("bog", "fen"))
+            return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None)
 
     def century(self, year: int) -> int:
         """Which century a year lies in, as years before 1950 at its beginning."""

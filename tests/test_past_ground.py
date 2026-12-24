@@ -148,3 +148,22 @@ def test_the_sea_takes_only_ground_it_can_reach():
     c = Coast(h, np.concatenate([level, np.repeat(level[1:], 12, 0)]), np.ones((6, 7), bool))
     assert c.sea(0).sum() == 7 and c.sea(0)[2, 1] and not c.sea(0)[4, 4]
     assert c.sea(1000).sum() == 6 and c.sea(400)[2, 1] and not c.sea(600)[2, 1]
+
+
+def test_drowned_land_borrows_its_slopes_and_moves_nothing_else():
+    from wold.history.drowned import BORROWED, fill
+
+    rng, shape = np.random.default_rng(2), (12, 20)
+    f = {k: rng.random((*shape, 3) if "[class]" in k else shape) for k in BORROWED}
+    f |= {k: rng.random((*shape, 12)) for k in ("tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds")}
+    f |= {"elevation": np.full(shape, 20.0), "land_fraction": np.ones(shape), "open_water_fraction": np.zeros(shape), "superficial_class": np.ones(shape)}
+    gone = np.zeros(shape, bool)
+    gone[:, :4] = True
+    for v in f.values():
+        v[gone] = np.nan
+    slope, drift = rng.random(shape), np.ones(shape)
+    out = fill(f, gone, np.full(shape, -9.0), drift, slope, np.arange(240).reshape(shape))
+    assert all(np.array_equal(out[k][~gone], f[k][~gone]) and np.isfinite(out[k][gone]).all() for k in f)
+    assert (out["elevation"][gone] == -9).all() and np.isin(out["slope"][gone], f["slope"][~gone]).all()
+    again = fill(f, gone & (np.arange(12) < 6)[:, None], np.full(shape, -9.0), drift, slope, np.arange(240).reshape(shape))
+    assert np.array_equal(again["tas"][:6], out["tas"][:6])

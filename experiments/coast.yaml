@@ -21,3 +21,10 @@ the drowned land as ground:  # written before it is built
     trees on it: "not told here; weald's to say"
     today's land: "not one value moves"
     cost: "a quarter more squares at the start, none by today"
+the drowned land as ground, result:  # experiments/drowned.py, the store gb-01851de-drowned; 64,880 squares of Britain at 11,700 years ago
+  how wet: "floodplain on 21 % of it, for 9 % of today's land; held. Upper slopes 2 %, for 31"
+  today's land: "every value of every other square the same. Held"
+  the soil: "borrowed with the slopes, from the lender, and not landsim's own as written above: the lender stands on the same drift"
+  off Norfolk, 100 by 100 km: "land on 9,693 km2 11,700 years ago, 9,392 at 9,500, 6,792 at 8,000, 4,195 at 6,000 and 3,625 at 300; the water balance closes to 1e-11 mm"
+  cost: "the drowned squares are worked as land to the end, at 1 km a quarter more water time throughout, where none by today was foretold: FAILED"
+  still missing: "peat on the drowned land, which the grown runs do not cover: it is bare. Its streams: none are mapped, so water goes to the lowest square beside. And land east of the map's edge"

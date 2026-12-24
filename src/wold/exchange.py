@@ -17,6 +17,7 @@ from .engine.params import CANOPY, COVER_TEXTURE, DAYS, VALUE
 from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .history.climate import box
+from .history.coast import Coast
 from .history.grown import CENTURY, Grown, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
@@ -78,10 +79,11 @@ class MapGround:
     """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
     asked for at once. `grown`: peat and sea that change each century, in place of today's peat. `rivers`: the national river lines (`wold rivers`); with them low ground
-    takes from its stream no more than comes down it, without them as much as it wants. A bog covers its square but for the bank and the floodplain and keeps the
+    takes from its stream no more than comes down it, without them as much as it wants. `coast`: a square turns to water in the century
+    that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain."""
 
-    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, **engine):
+    def __init__(self, store: Path, bounds, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, **engine):
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -103,6 +105,8 @@ class MapGround:
             self.low, self.bare = low, (p.soil_depth.copy(), p.texture.copy())
             self.under_bog = ~np.isin(p.habitats, FLOODED) & np.array(dry)
             self.bogs = np.flatnonzero((grown.bog >= BOG_M).any(0))
+            if not len(self.bogs):
+                self.bogs = np.array([0])  # an engine needs a place; this one is never read
             self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
         self.passes, table = None, "simple"
@@ -112,6 +116,9 @@ class MapGround:
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
             self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
             how |= {"net": n, "net_land": dry_land}
+        self.under = None if coast is None else (coast, (slice(y0, y0 + land.shape[0]), slice(x0, x0 + land.shape[1])))
+        if coast is not None and grown is None:
+            raise ValueError("a coast that moves needs `grown`, which tells the age")
         self.engine = Engine(p, ["simple"], [table], ["on"], **how, **engine)
         if rivers is not None:
             self.engine.free = self.passes.copy()
@@ -161,6 +168,11 @@ class MapGround:
         self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
         depth = np.where(self.wet[:, None] & self.under_bog, np.maximum(bog[:, None], depth), depth)
         self.slow = self.slow | {"soil_depth": self._lay(depth)}
+        if self.under is not None:
+            coast, window = self.under
+            sea = np.zeros(len(self.classes), "f4")
+            sea[[c.treeless for c in self.classes].index(True)] = 1
+            self.slow["site_fraction"] = np.where(coast.sea(age)[window][..., None], sea, self.share)
 
     def _with_peat(self, out: dict, w: dict) -> dict:
         """The water of open bog in place of the wood's where a bog lies, and the river's own where it stands over the floodplain."""

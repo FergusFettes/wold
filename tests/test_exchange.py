@@ -128,6 +128,27 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6
 
 
+def test_a_square_turns_to_water_in_the_century_the_sea_takes_it(ground):
+    from wold.history.coast import Coast
+    from wold.history.grown import Grown
+
+    one = np.ones((5, 1))
+    open_ = Places(list("abcde"), ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((5, 1), "loam"), to_channel=np.full(5, 400.0), slope=0.01 * one, tight=np.ones((5, 1), bool))
+    height = np.full((8, 9), 50.0)
+    height[:, 0], height[2, :3], height[2, 4] = -90, -3, -3  # the last lies as low, but the sea cannot reach it
+    level = np.repeat([[0.0], [-10.0]], 72, 1).reshape(2, 8, 9)[[0] + [1] * 13]
+    grown = Grown(1000, np.array([1000]), np.zeros((1, 5)), np.zeros((1, 5)), open_)
+    g = ground(1, grown=grown, coast=Coast(height, level, height > 0))
+    water = []
+    for year in (0, 800):
+        g._turn(year)
+        water.append(g.slow["site_fraction"][..., 0])
+    assert water[0][0, 0] < 1 and water[1][0, 0] == 1
+    assert np.array_equal(water[0].ravel()[1:], water[1].ravel()[1:])
+    with pytest.raises(ValueError, match="needs `grown`"):
+        ground(1, coast=Coast(height, level, height > 0))
+
+
 def test_the_average_climate_moves_once_a_century(monkeypatch):
     asked = []
     monkeypatch.setattr(exchange, "box", lambda *a: lambda age: asked.append(age) or {"tas": np.full((2, 3, 12), age / 100)})
