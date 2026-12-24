@@ -1,6 +1,6 @@
 """Bogs on squares cut in five equal parts by how their own ground drains (peat_early.yaml), with soils that clog and the nearest hollow.
 
-uv run python experiments/peat_parts.py run IN.npz STORE OUT.npz PROCESSES scout|sample|dates
+uv run python experiments/peat_parts.py run IN.npz STORE OUT.npz PROCESSES scout|sample|dates|SQUARES.npz
 uv run python experiments/peat_parts.py again IN.npz STORE WAS.npz UNITS.npz OUT.npz PROCESSES [square|old] [parts|square]     with drift and rock both counted
 uv run python experiments/peat_parts.py score IN.npz NAME=RUN.npz ...     runs of one set of squares, in parts or whole
 uv run python experiments/peat_parts.py intime NAME=RUN.npz ...
@@ -70,7 +70,7 @@ def grow(path, store, s, processes, tight=None):
 
 def run(path, store, out, processes, where):
     t, near = time.time(), np.empty(0)
-    s = np.load(peat_sample.PICKED)["square"]
+    s = np.load(where if where.endswith(".npz") else peat_sample.PICKED)["square"]
     if where == "dates":
         r = peat_dates.records()
         near = peat_dates.around(np.load(path)["at"], r["x"], r["y"])

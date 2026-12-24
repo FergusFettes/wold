@@ -1,0 +1,69 @@
+"""The mark for bog dates, on made-up runs whose answer is known."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
+bog_mark = pytest.importorskip("bog_mark")
+C = len(bog_mark.MIDDLE)
+
+
+def grown(ages):
+    """Peat that starts in the century of each age, or never."""
+    peat = np.zeros((C, len(ages)))
+    for i, a in enumerate(ages):
+        if a > 0:
+            peat[np.argmin(np.abs(bog_mark.MIDDLE - a)) :, i] = 1.0
+    return peat
+
+
+def test_peat_starts_after_the_last_century_with_none():
+    peat = np.zeros((C, 4))
+    peat[3:, 0], peat[3:, 1], peat[3:, 2] = 0.5, 0.5, 0.5
+    peat[50, 0] = 0.0  # gone and come back
+    peat[50, 1] = 0.02  # thin, not gone
+    peat[-1, 2] = 0.05  # not there today
+    s = bog_mark.start(peat)
+    assert s[0] == bog_mark.MIDDLE[51] and s[1] == bog_mark.MIDDLE[3] and np.isnan(s[2:]).all()
+
+
+def test_the_rain_rule_gives_the_background_the_runs_own_count():
+    rain = np.array([5.0, 9, 9, 9, 2, 7])
+    for k in range(7):
+        assert bog_mark.rain_rule(rain, k)(rain).sum() == pytest.approx(k)
+    assert bog_mark.rain_rule(rain, 4)(np.array([8.5, 7.5]))[0] == 1 and bog_mark.rain_rule(rain, 0)(np.array([9.5, 9.0])).tolist() == [1, 0]
+
+
+def bases(rng):
+    age = rng.uniform(4000, 11_000, 14)
+    return age, {"square": np.arange(14 * 9), "base": np.arange(14 * 9).reshape(14, 9), "base_age": age, "base_place": np.arange(14.0)}
+
+
+@pytest.mark.parametrize(("shift", "word"), [(0, "PASS"), (2500, "FAIL"), (-2500, "FAIL")])
+def test_time_passes_a_run_that_is_right_and_not_one_too_early_or_late(capsys, shift, word):
+    age, z = bases(np.random.default_rng(3))
+    bog_mark.time(z, bog_mark.start(grown(np.repeat(np.clip(age + shift, 60, 11_640), 9))), np.random.default_rng(1))
+    assert f"TIME {word}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("age", [11_640, 0, 7000])
+def test_time_fails_peat_everywhere_nowhere_and_all_at_once(capsys, age):
+    _, z = bases(np.random.default_rng(3))
+    bog_mark.time(z, bog_mark.start(grown(np.full(14 * 9, age))), np.random.default_rng(1))
+    assert "TIME FAIL" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("kind", "word"), [("right", "PASS"), ("rain", "not shown to beat rain"), ("everywhere", "not shown better than chance"), ("nowhere", "not shown better than chance")])
+def test_place_passes_what_rain_cannot_do(capsys, kind, word):
+    rng, n = np.random.default_rng(2), 60
+    s = np.arange(n * 59)
+    near, points = s[: n * 9].reshape(n, 9), s[n * 9 :].reshape(n, 50)
+    rain = rng.uniform(800, 2500, len(s))
+    has = {"right": np.isin(s, near) | (rng.random(len(s)) < 0.2), "rain": rain > 1800, "everywhere": np.ones(len(s), bool), "nowhere": np.zeros(len(s), bool)}[kind]
+    z = {"square": s, "near": near, "points": points, "rain": rain, "date": np.full(n, 5000), "place": np.arange(n), "x": rng.uniform(1e5, 6e5, n), "y": rng.uniform(1e5, 9e5, n)}
+    bog_mark.where(z, grown(np.where(has, 9000, 0)), 11_700, np.random.default_rng(1))
+    out = capsys.readouterr().out
+    assert word in out
