@@ -198,6 +198,26 @@ def test_the_class_has_the_water_a_whole_square_of_its_middle_part_would_have(gr
     assert tan < 0.1 or not np.allclose(level[30.0], level[300.0], rtol=1e-2)
 
 
+def test_peat_grown_in_parts_is_read_for_the_squares_it_covers(tmp_path):
+    from wold.history.grown import Grown
+
+    n, one = 4, np.ones((4, 1))
+    at = np.array([[1, 1], [1, 2], [2, 1], [2, 2]])
+    p = {"p_area": one, "p_soil_depth": 0.5 * one, "p_height": 5 * one, "p_wetness": 0 * one, "p_texture": np.full((n, 1), "loam"), "p_to_channel": np.arange(n) * 100.0, "p_slope": 0.01 * one, "p_tight": one > 0}
+    np.savez(tmp_path / "in.npz", at=at, **p)
+    bog = np.random.default_rng(1).random((2, 2, 5))
+    np.savez(tmp_path / "run.npz", at=at[[3, 1]], age=np.array([200, 100]), bog=bog, fen=np.array([[0, 50], [0, 80]]), way=np.full((2, 5), [[3.0], [1.0]]), tan=np.full((2, 5), 0.1))
+    with pytest.raises(ValueError, match="1 of 2 squares"):
+        Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [1, 1], [2, 1], 200)
+    g = Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [2, 1, 1], [2, 2, 1], 200, bare=True)
+    np.testing.assert_array_equal(g.bog, np.stack([bog[:, 0], bog[:, 1], 0 * bog[:, 0]], 1))
+    assert g.way[:2, 0].tolist() == [3, 1] and g.fen[1].tolist() == [0, 0.8, 0] and g.open.to_channel[:2].tolist() == [300, 100]
+    whole = Grown(200, g.age, g.bog[..., 0], g.fen, g.open)
+    assert whole.in_parts().bog.shape == (2, 3, 5) and whole.in_parts().way[0].tolist() == [300.0] * 5
+    with pytest.raises(ValueError, match="already"):
+        g.in_parts()
+
+
 def test_the_still_fields_are_there_before_the_first_year(ground):
     plain, g = ground(1).static(), ground(1, grown=parted(np.ones((1, 5, 5)))).static()
     assert all(np.array_equal(plain[k], g[k]) for k in plain)

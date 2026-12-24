@@ -28,7 +28,7 @@ NOT_RULES = {
     "rivers": {"PARAMS", "P", "BRITAIN"}, "gates": {"PARAMS", "P", "STEPS"},
     "history.peat": {"RULES"}, "history.guard": {"BRITAIN"}, "history.climate": {"STEP", "DATA"}, "history.sea": {"DATA"}, "history.coast": {"FLOOR"}, "history.start": {"LINES_ACROSS", "LINES_M"},
     "engine.stream": {"PIXEL_M", "WEST", "NORTH", "ACROSS"}, "split": {"ROUTED"}, "grid": {"LATTICE_EXTENTS", "UTM_EXTENT"}, "card": {"PRIORS", "CLASS_KEYS"},
-    "cut": {"ADAPTERS", "STATIC", "CLIMATE_FIELDS", "WATER_MODES", "FLOOD_RULES", "PRIOR", "HABITAT"}, "sources.terrain": {"LETTERS", "TERRAIN50", "GLO30", "EA", "ELEVATION", "NATIVE_M"},
+    "cut": {"ADAPTERS", "STATIC", "CLIMATE_FIELDS", "WATER_MODES", "FLOOD_RULES", "PRIOR", "HABITAT", "PARTS", "MORE"}, "sources.terrain": {"LETTERS", "TERRAIN50", "GLO30", "EA", "ELEVATION", "NATIVE_M"},
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }
 

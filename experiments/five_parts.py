@@ -10,7 +10,7 @@ from peat_streams import PAD, gathered
 from scipy.ndimage import distance_transform_edt
 
 from wold.grid import Grid
-from wold.habitat import fifths
+from wold.habitat import fifths, hollows
 from wold.rivers import directions
 from wold.sources import Raw
 from wold.sources.ground import os_vmd_natural, river_courses
@@ -38,15 +38,15 @@ def main(name, x0, y0):
     water, natural = vmd["inland"] | vmd["tidal"], course & ~vmd["dug"]
     flat = np.nan_to_num(z)
     area = gathered(directions(flat, course), flat) * RES**2 / 1e6
-    dry = fifths(z, water, np.zeros(g.shape, bool), area, RES, 20)["part_to_hollow"]
-    drains = fifths(z, water, course, area, RES, 20)["part_to_hollow"]
-    new = fifths(z, water, natural, area, RES, 20)
+    land = np.where(water, 0.0, 1.0)  # a cut takes bank and floodplain off as well, by habitat.free_share
+    dry, drains, new = (fifths(z, land, hollows(z, water, c, area, RES), RES, 20) for c in (np.zeros(g.shape, bool), course, natural))
+    dry, drains = dry["part_to_hollow"], drains["part_to_hollow"]
     took = time.time() - t
-    land = (np.isfinite(z) & ~water).reshape(KM, 20, KM, 20).mean((1, 3)) >= 0.5
+    mostly = (np.isfinite(z) & ~water).reshape(KM, 20, KM, 20).mean((1, 3)) >= 0.5
     crossed = natural.reshape(KM, 20, KM, 20).any((1, 3))
     inner = np.zeros((KM, KM), bool)
     inner[EDGE:-EDGE, EDGE:-EDGE] = True
-    at = np.argwhere(land & inner)
+    at = np.argwhere(mostly & inner)
     at = at[np.random.default_rng(0).permutation(len(at))[:220]]
     old, seen = zip(*(window(flat, r, c) for r, c in at), strict=True)
     old, seen, i = np.array(old).mean(-1), np.array(seen), tuple(at.T)

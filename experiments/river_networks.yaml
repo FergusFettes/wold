@@ -14,3 +14,5 @@ is the dry summer people's doing:  # asked by orch; the 30 rivers under 800 mm, 
   marked and few towns: "4 rivers, too few to lean on: 1.77 to 1.41 of the gauge, so not too little"
   so: "the summer that is too weak is in the towns, which a Britain without people does not have. In the country the recorded network leans 9 % low, the one in use 26 % high"
   care: "the towns were set apart as they were in dry_east.yaml, where that sorting was made after the numbers were seen. Country rivers there err both ways, chalk and clay, and 12 are few"
+the Fens on both, wold-engine: "summer water 0.0002 m apart on fen, bar 0.10 (fens_networks.yaml). A joined run routes its own runoff and reads the network's months only for rivers that enter its box"
+decided by orch, 24 December 2026: "britain-recorded-3f8ee24f is the usual network, by the gauges. The doubt that goes with it: in the dry east its summers read low by today's gauges below towns, taken as waste water, on few rivers"

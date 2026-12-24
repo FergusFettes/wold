@@ -23,6 +23,7 @@ PRIORS = {
     "wetness[class]": (("wet_slope_floor", "river_carve_m"), {"transmissivity by geology": 4, "fixed values for water and riverbank": 2}),
     "wetness_rescaled[class]": (("wet_slope_floor", "river_carve_m"),
                                 {"transmissivity by geology": 4, "class wetness values, which set its level": 8}),
+    **dict.fromkeys(("part_to_hollow", "part_drain", "part_slope"), (("hollow_slope_floor", "hollow_far_m", "bank_widths", "bank_min_m", "bank_max_m", "floodplain_min_km2"), {})),
 }
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 

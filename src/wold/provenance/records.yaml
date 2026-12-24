@@ -97,8 +97,8 @@ rules:
     read: unread
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
   five parts of a square:
-    code: [habitat.fifths]
-    equation: 'land sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2'
+    code: [habitat.fifths, habitat.hollows, habitat.free_share]
+    equation: 'ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2'
     status: adapted
     cite: Montgomery and Foufoula-Georgiou 1993
     read: source
@@ -717,7 +717,7 @@ rules:
     numbers: {0.06006: 'Swinnen et al. 2019', 1.134: 'Swinnen et al. 2019', -4: 'Swinnen et al. 2019', 2.2: 'Swinnen et al. 2019', -0.5: 'Swinnen et al. 2019', 3.7: 'Swinnen et al. 2019'}
     how: 'thickens peat between moves of the ground. Keeps too much litter where water stands within 5 cm of the surface (experiments/peat_nation.yaml)'
   bog as a class of ground:
-    code: [exchange.MapGround._part_ground, exchange.MapGround._parts, history.grown.lasting]
+    code: [exchange.MapGround._part_ground, exchange.MapGround._parts, history.grown.lasting, history.grown.Grown.in_parts]
     equation: 'share of bog = n / parts x the share of the slopes, n the parts that hold peat; its peat and water are those of the n // 2 + 1th wet part, slowest to drain first'
     status: prior
     cite: own
@@ -903,7 +903,9 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - card.render
   - card.write
   - cut.Rules.__post_init__
+  - cut._block_fifths
   - cut._by_basin
+  - cut._natural
   - cut._first
   - cut._in_bands
   - cut._inputs
