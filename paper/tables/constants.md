@@ -79,4 +79,22 @@
 | carbon_peat | 40.0 | prior | none | prior: organic carbon of peat, % |
 | ph_at_0 | 3.5 | prior | none | prior: pH where base status is 0, for the level `off` |
 | ph_at_1 | 7.5 | prior | none | prior: pH where base status is 1, for the level `off` |
+| station_width_exp | 0.26 | published | source | Leopold and Maddock 1953, USGS PP 252: width at one place grows as flow^0.26 |
+| station_depth_exp | 0.4 | published | source | Leopold and Maddock 1953: and depth as flow^0.40 |
+| width_at_mean | 8.04 | measured | source | measured: water width, m, at a mean flow of 1 m3/s. 984 of the least modified River Habitat Survey sites, England (Environment Agency, OGL v3; experiments/river_size.py). On land left out 62 % are within 1.5 |
+| width_exp | 0.458 | measured | source | measured: as width_at_mean |
+| run_at_mean | 0.273 | measured | source | measured: same sites, May to September. On land left out 41 % are within 1.5; two surveys of one site agree so on 63 % |
+| depth_exp | 0.209 | measured | source | measured: as run_at_mean |
+| depth_slope_exp | -0.12 | measured | source | measured: as run_at_mean |
+| riffle_share | 0.5 | measured | source | measured: as run_at_mean; depth on a riffle over that of a run in a river of the same size and slope |
+| slope_widths | 50.0 | prior | none | prior (landsim priors/rivers.yaml, 20 to 100): slope is taken over this many bankfull widths, several riffles and pools |
+| slope_min_m | 1000.0 | prior | none | prior (landsim): and over no less than this, above the noise of OS Terrain 50 |
+| slope_max_m | 10000.0 | prior | none | prior (landsim): and no more |
+| slope_floor | 1e-05 | prior | none | prior (landsim): flat and tidal reaches |
+| wait_days | 97.0 | measured | source | measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out |
+| spacing_m | 2000.0 | prior | none | prior: one start place per square this wide |
+| gate_m | 500.0 | prior | none | prior: gates closer than this are one, and shutting a gate shuts this far around it, half each way |
+| stretch | 0.8 | prior | none | prior: a gate's stretch is the ground that this share of its ways pass one after the other |
+| pass_m | 20.0 | prior | none | prior: a stretch whose highest ground stands this far over both its ends is a pass |
+| same_ways | 0.5 | prior | none | prior: two gates are one if this share of the ways through either pass both |
 | floodplain coefficient | 1.0 | prior | none | flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient |

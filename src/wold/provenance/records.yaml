@@ -527,7 +527,138 @@ rules:
     cite: ''
     read: none
     how: takes a cell's streams to lie at one level
+  river lines:
+    code: [rivers.network, rivers._links, rivers._gather, rivers._order]
+    equation: 'flow(pixel) = sum of the runoff of all that drains to it, by month; a channel starts where that area, weighted by rock, passes the channel threshold'
+    status: published
+    cite: 'flow accumulation on D8 directions, standard; the threshold is habitat.channel_share'
+    read: none
+    numbers: {255: 'marks a pixel already taken'}
+    how: flow by month on every channel pixel of the 50 m routing
+  directions of rivers:
+    code: [rivers.directions]
+    equation: 'terrain cut along mapped rivers, hollows filled, steepest of eight; then turned to follow the way the map says a river runs'
+    status: adapted
+    cite: 'fill and D8 by pyflwdir; mapped rivers from OS Open Rivers'
+    read: none
+    how: which way each pixel drains
+  bed that never rises:
+    code: [rivers.carve]
+    equation: 'z(down) = min(z(down), z(here))'
+    status: published
+    cite: 'landsim rivers.py; standard'
+    read: source
+    how: surface of the river along its line
+  river slope:
+    code: [rivers._slope]
+    equation: 'fall over a stretch of slope_widths bankfull widths, within slope_min_m and slope_max_m, and no less than slope_floor'
+    status: prior
+    cite: 'landsim rivers.py'
+    read: source
+    how: slope used for depth and speed
+  river width:
+    code: [rivers.width]
+    equation: 'w = width_at_mean * Qm^width_exp * (Q / Qm)^station_width_exp'
+    status: adapted
+    cite: 'form and exponents at a station: Leopold and Maddock 1953; along rivers: fitted to the River Habitat Survey (experiments/river_size.py)'
+    read: source
+    how: water width at any flow
+  river depth:
+    code: [rivers.depth]
+    equation: 'd = run_at_mean * Qm^depth_exp * S^depth_slope_exp * (Q / Qm)^station_depth_exp, times riffle_share on a riffle'
+    status: adapted
+    cite: 'form and exponent at a station: Leopold and Maddock 1953; the rest fitted to the River Habitat Survey (experiments/river_size.py)'
+    read: source
+    how: water depth along a run or over a riffle, at any flow
+  river speed:
+    code: [rivers.speed]
+    equation: 'v = Q / (w d)'
+    status: published
+    cite: continuity
+    read: none
+    how: mean speed of the water. No speed has been tested
+  runoff by month:
+    code: [rivers.soil_runoff, rivers.monthly_runoff, rivers.to_year]
+    equation: 'months = what the engine passes below the soil under grass on silt loam 1 m deep, scaled to the yearly runoff of habitat.runoff'
+    status: adapted
+    cite: 'own; the scaling keeps the year, which is nearer the gauges (experiments/two_balances.yaml)'
+    read: none
+    how: when in the year water leaves the land. One soil everywhere
+  water that waits in the rock:
+    code: [rivers.wait, rivers.waiting_rock]
+    equation: 'Q = (1 - share) R + share * R after a store that empties by 1 - exp(-t / wait_days)'
+    status: measured
+    cite: 'a linear store, standard; shares and days fitted to 195 near-natural gauges (experiments/autumn_rise.py). Which rock is which: own grouping of BGS 625k classes'
+    read: none
+    numbers: {365.25: 'days a year', 6: 'class of rock', 15: 'class of rock', 8: 'class of loose cover'}
+    how: summer flow of rivers on chalk, sand and limestone
+  rivers end at the shore:
+    code: [rivers.ashore, rivers._at_sea]
+    equation: 'a kilometre or more at or under 0 m with no mapped river beside it is sea'
+    status: prior
+    cite: ''
+    read: none
+    how: takes the flat sea of the terrain off the ends of rivers. Drained land under the sea keeps its mapped rivers
+  ways across the land:
+    code: [gates.gait, gates._step, gates._between, gates.spread, gates._costs]
+    equation: 'cost of a step = distance * cost of the ground, felt along its line, + climb * |h| + steep * h^2 / d; ways are the cheapest by Dijkstra'
+    status: published
+    cite: 'Dijkstra 1959, standard; the weights of a line that crosses two pixels are own'
+    read: none
+    numbers: {8: 'directions', 16: 'directions', 32: 'directions', 0.25: 'weight of an end of a step', 1024: 'length of a list at first'}
+    how: cheapest way for a mover that hands in its own costs. Nothing here knows who moves
+  traffic and its places:
+    code: [gates.starts, gates.traffic, gates._ways]
+    equation: 'share of the ways between all pairs of places that pass a pixel, not counting a way within gate_m of its own ends'
+    status: adapted
+    cite: 'betweenness, standard; places on a square lattice of spacing_m, own'
+    read: none
+    numbers: {16: 'directions'}
+    how: where ways squeeze together
+  gates:
+    code: [gates.gates, gates._shut, gates._loads, gates._middle, gates._stretch, gates._describe]
+    equation: 'the gate is the spot whose shutting adds most to the cost of all ways; its stretch is where most of its ways pass one after the other'
+    status: prior
+    cite: own
+    read: none
+    numbers: {16: 'directions', 20: 'gates asked for', 1.5: 'dear ground is this many times the middle cost; pixels round a hole', 2.0: 'least radius looked at, pixels'}
+    how: choke points of a piece of land, for movers. No choke point has been checked against a record of movement
+  rooting depth:
+    code: [rooting.rooting_depth]
+    equation: 'min(species, soil, summer water table)'
+    status: adapted
+    cite: 'minimum of limits, own'
+    read: none
+    how: how deep a tree roots, for a plant model that asks
+
 plumbing:   # code that moves, reads or checks data and holds no rule
+  - rivers._to
+  - rivers._reach
+  - rivers.Network.shape
+  - rivers.Network.mean
+  - rivers.Network.x
+  - rivers.Network.y
+  - rivers.Network.width
+  - rivers.Network.depth
+  - rivers.Network.speed
+  - rivers.Network._mean
+  - rivers.Network.name
+  - rivers.Network.save
+  - rivers.Network.load
+  - rivers.cut
+  - rivers.main
+  - gates._sift_up
+  - gates._pop
+  - gates._heights
+  - gates._round
+  - sources.records._ask
+  - sources.records._axes
+  - sources.records._packing
+  - sources.records._series
+  - sources.records._download
+  - sources.records.terraclimate
+  - sources.records.haduk_rain
+  - sources.records.haduk_years
   - habitat._flow
   - habitat._circles
   - habitat.steer
@@ -582,7 +713,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
 # Constants with a source beside them in the code (PARAMS, P, CHEM) take their status from it: `prior`, `measured` or `chosen`
 # (counted as a prior), else published. Here is only what that cannot tell.
 constants:
-  default_read: {PARAMS: none, P: secondhand, CHEM: source}
+  default_read: {habitat.PARAMS: none, engine.params.P: secondhand, engine.params.CHEM: source, rivers.PARAMS: source, gates.PARAMS: none}
   width_coef: {status: published, read: secondhand}
   floodplain_b: {status: published, read: source}
   evaporation_exponent: {status: published, read: unread}
@@ -607,6 +738,16 @@ constants:
 implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
+  rivers.RES: {status: prior, cite: 'OS Terrain 50', what: 'm, pixel of the river routing'}
+  rivers.YEAR_S: {status: published, cite: standard, what: 'seconds in a year'}
+  rivers.WAITS: {status: measured, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}
+  rivers.RECORDED: {status: measured, cite: '', what: 'the same shares under thirty recorded years (experiments/river_recorded.yaml)'}
+  rivers.RECORDED_DAYS: {status: measured, cite: '', what: 'days of that wait (experiments/river_recorded.yaml)'}
+  rivers.TWICE: {status: measured, cite: '', what: 'the older rule, in which water waited twice'}
+  rivers.TWICE_DAYS: {status: measured, cite: '', what: 'days of that wait'}
+  sources.records.GRID_REACH_M: {status: prior, cite: '', what: 'm, how far a point may take its rain from the 5 km grid'}
+  sources.records.ISLAND_REACH_M: {status: prior, cite: '', what: 'm, how far an island may take the good and bad years of the coast'}
+  sources.records.REACH: {status: prior, cite: '', what: 'nodes to look outward for land when the nearest is sea'}
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
   engine.core.DRY_GROUND: {status: adapted, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}

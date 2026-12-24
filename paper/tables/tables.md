@@ -1,5 +1,15 @@
 | table | what | status | source | value |
 |---|---|---|---|---|
+| rivers.RES | m, pixel of the river routing | prior | OS Terrain 50 | 50.0 |
+| rivers.YEAR_S | seconds in a year | published | standard | 31556952.0 |
+| rivers.WAITS | share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py) | measured |  | in the code |
+| rivers.RECORDED | the same shares under thirty recorded years (experiments/river_recorded.yaml) | measured |  | in the code |
+| rivers.RECORDED_DAYS | days of that wait (experiments/river_recorded.yaml) | measured |  | 122.0 |
+| rivers.TWICE | the older rule, in which water waited twice | measured |  | in the code |
+| rivers.TWICE_DAYS | days of that wait | measured |  | 47.0 |
+| sources.records.GRID_REACH_M | m, how far a point may take its rain from the 5 km grid | prior |  | 15000 |
+| sources.records.ISLAND_REACH_M | m, how far an island may take the good and bad years of the coast | prior |  | 75000 |
+| sources.records.REACH | nodes to look outward for land when the nearest is sea | prior |  | 3 |
 | habitat.CLASSES | wetness, flood days, soil depth and scour by class | prior | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand | in the code |
 | engine.core.DRY_GROUND | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 | adapted |  | in the code |
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | in the code |

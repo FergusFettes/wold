@@ -13,8 +13,8 @@ import yaml
 STATUSES = ("measured", "published", "adapted", "prior")
 READ = ("source", "secondhand", "unread", "none")
 MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.storm", "engine.flood", "engine.params",
-           "sources.ground", "sources.climate")
-SOURCED = {"PARAMS": "habitat", "P": "engine.params", "CHEM": "engine.params"}  # name: (value, source) each
+           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting")
+SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHEM"), ("rivers", "PARAMS"), ("gates", "PARAMS"))  # (value, source) by name in each
 # Names, indices, paths and copies of recorded numbers.
 NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "BEDS", "FOLLOW", "NODATA"},
@@ -25,6 +25,8 @@ NOT_RULES = {
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
                        "SUBSTRATE", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
+    "sources.records": {"TERRACLIMATE", "VARIABLES", "FIRST_YEAR"},
+    "rivers": {"PARAMS", "P", "BRITAIN"}, "gates": {"PARAMS", "P", "STEPS"},
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }
 PLAIN = {0, 1, 2, 3, 4, 5, 10, 0.5, 100, 1000, 12, 1e6, 1e4, 1e-3, 1e-6, 1e-9, 1e-12}  # units, indices, halves and guards against zero
@@ -66,12 +68,12 @@ def module_tables() -> dict[str, object]:
 
 def constants() -> list[dict]:
     rec, out = records()["constants"], []
-    for name, m in SOURCED.items():
+    for m, name in SOURCED:
         for k, (value, source) in getattr(importlib.import_module(f"wold.{m}"), name).items():
             r = rec.get(k, {})
             first = source.split(":")[0].split(" ")[0]
             status = {"prior": "prior", "chosen": "prior", "measured": "measured"}.get(first, "published")
-            read = "none" if status == "prior" else rec["default_read"][name]
+            read = "none" if status == "prior" else rec["default_read"][f"{m}.{name}"]
             out.append({"name": k, "value": value, "status": r.get("status", status), "read": r.get("read", read), "source": source})
     return out + [{"name": k, **r} for k, r in records()["implied"].items()]
 
@@ -86,7 +88,7 @@ def missing() -> dict[str, list[str]]:
             known.setdefault(f, set()).update(r.get("numbers", {}))
     tables = module_tables()
     names = {c["name"] for c in constants()}
-    said = {k: s for t, m in SOURCED.items() for k, (_, s) in getattr(importlib.import_module(f"wold.{m}"), t).items()}
+    said = {k: s for m, t in SOURCED for k, (_, s) in getattr(importlib.import_module(f"wold.{m}"), t).items()}
     return {
         "functions with no record": sorted(set(funcs) - set(ruled) - set(rec["plumbing"])),
         "records of no function": sorted((set(ruled) | set(rec["plumbing"])) - set(funcs)),
