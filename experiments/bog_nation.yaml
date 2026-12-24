@@ -1,0 +1,14 @@
+# What must be grown anew for all Britain on the store with its lakes given back, and what that costs. Timed only; nothing national was grown
+squares: "239,521, the same ones as on the store before"
+store: "out/gb-68f4a91/natural; inputs made from it by `wold peat prepare` in 15 s and `wold peat sea` in 7 s, out/peat-nation-68f4a91/in-sea-open.npz"
+default bogs and fens: "every input is the same to the bit but the share of floodplain on 530 squares and its height over the stream on 1,306. Squares grow by themselves, so those 1,306 are all that need growing: 2 minutes of laptop"
+working bogs: "never grown for all Britain, so all 239,521. The parts moved on 359 squares, so the sample and the four boxes stand elsewhere"
+timed on: "bog_time.py, 500 squares, one process, starting included; the laptop's working bogs are the same to the bit as those grown before, its default bogs within 1 cm of the national file grown on the box"
+ms of processor a square:
+  laptop: {default: 71, working: 165}
+  box: {default: 145, working: 336}
+all Britain, hours of processor:
+  laptop: {default: 4.7, working: 11}
+  box: {default: 9.6, working: 22}
+by the clock, reckoned: "laptop, 2 processes: default 2.4 h, working 5.5 h. Box: default 20 minutes, as the last national run took; working some 45 minutes by the ratio of the two, more if others use the box"
+not measured: "24 processes on 500 squares took 465 and 310 s of processor, mostly starting up, so they say nothing of a national run. Nor is the water of the run itself timed here"
