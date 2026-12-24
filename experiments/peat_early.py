@@ -1,0 +1,174 @@
+"""Why bogs begin too early and lie on steep ground (peat_early.yaml): the sample's squares with more ways for water to leave a slope.
+
+uv run python experiments/peat_early.py run IN.npz STORE OUT.npz PROCESSES UNDER SIDE [dates]     UNDER 0 or 1, the ground below carries its share; SIDE "x6.1" or m a day; "dates": the squares round dated peats
+uv run python experiments/peat_early.py score IN.npz NAME=OUT.npz ...     the first is what the rest are held against"""
+
+import json
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import peat_dates
+import peat_sample
+
+from wold.engine import Engine
+from wold.history import nation, peat
+from wold.history.guard import before
+from wold.history.peat import BOG_M, RULES, START, WASHED
+from wold.sources.ground import transmissivity
+
+SLOPES = (0, 5, 10, 15, 20, 90)
+
+
+class Sloping(Engine):
+    """An engine whose tight ground also drains through what lies under it, `below` mm a day, and whose soil drains sideways `side` times as fast."""
+
+    below, side = None, None
+
+    def _slab(self, p, deep):
+        new = Engine._slab(p, deep)
+        return new | {"seep_days": new["seep_days"] / self.side}
+
+    def _derive(self):
+        super()._derive()
+        if self.below is not None:
+            self._sink = np.ascontiguousarray(
+                np.where(
+                    self._base > 0, np.broadcast_to(self.below, self._base.shape), 0.0
+                )
+            )
+
+
+def one(args):
+    path, s, below, side = args
+    how = {"below": None if below is None else below[:, None]}
+    k = side
+    if not side.startswith("x"):
+        from wold.engine.core import _look
+
+        with np.load(path) as z:
+            k = float(side) * 1000 / _look(z["p_texture"][s], (2,))[..., 0]
+    peat.Engine = type(
+        "Here",
+        (Sloping,),
+        how | {"side": k if not isinstance(k, str) else float(k[1:])},
+    )
+    _, bog, _, lost = nation.one(
+        (path, s, 20, 1, RULES["standard"] | {"washes": WASHED})
+    )
+    return s, bog[:, 0], lost
+
+
+def under(path, store, s):
+    """What rock or drift under each square carries away down its slope, mm a day."""
+    f, z = before(store), np.load(path)
+    r, c = z["at"][s].T
+    kinds = {
+        v: np.nan_to_num(f[v][r, c]).astype(int)
+        for v in ("bedrock_class", "superficial_class")
+    }
+    return (
+        1000 * transmissivity(kinds) * z["p_slope"][s, 0] / (2 * z["p_to_channel"][s])
+    )
+
+
+def run(path, store, out, processes, below, side, where="sample"):
+    t = time.time()
+    if where == "dates":
+        r = peat_dates.records()
+        near = peat_dates.around(np.load(path)["at"], r["x"], r["y"])
+        s = np.unique(near[near >= 0])
+    else:
+        s, near = np.load(peat_sample.PICKED)["square"], np.empty(0)
+    carried = under(path, store, s) if int(below) else None
+    parts = [
+        np.sort(i)
+        for i in np.array_split(
+            np.random.default_rng(0).permutation(len(s)), 4 * int(processes)
+        )
+    ]
+    bog = np.zeros((START // 100, len(s)), "f4")
+    with ProcessPoolExecutor(int(processes)) as pool:
+        for i, (_, b, lost) in zip(
+            parts,
+            pool.map(
+                one,
+                [
+                    (path, s[i], None if carried is None else carried[i], side)
+                    for i in parts
+                ],
+            ),
+            strict=True,
+        ):
+            assert lost < 1e-6 and np.isfinite(b).all()
+            bog[:, i] = b
+    np.savez_compressed(
+        out,
+        square=s,
+        near=near,
+        bog=bog,
+        how=json.dumps({"under": below, "side": side}),
+    )
+    print(f"{Path(out).stem}: {len(s):,} squares in {time.time() - t:.0f} s")
+
+
+def ranged(value, blocks, draws=500):
+    """`value(squares)` with whole 50 km blocks drawn again: middle and the ends of nine in ten."""
+    rng, by = (
+        np.random.default_rng(1),
+        [np.flatnonzero(blocks == b) for b in np.unique(blocks)],
+    )
+    return np.percentile(
+        [
+            value(np.concatenate([by[k] for k in rng.integers(len(by), size=len(by))]))
+            for _ in range(draws)
+        ],
+        [5, 95],
+    )
+
+
+def score(path, *arms):
+    z = np.load(path)
+    s = np.load(peat_sample.PICKED)["square"]
+    r, c = z["at"][s].T
+    m = np.load(Path(__file__).parents[1] / "checks/data/peat_map.npz")
+    assert (m["part"][r, c] == 1).all()
+    mapped, slope = m["percent"][r, c] >= 50, np.degrees(np.arctan(z["p_slope"][s, 0]))
+    spare = (z["k_pr"][s] - z["k_pet"][s]).sum(-1)
+    blocks, wet = peat_sample.block(z["at"][s], 50), spare > 800
+    first = None
+    for a in arms:
+        name, file = a.split("=")
+        d = np.load(file)["bog"]
+        bog, start = d[-1] >= BOG_M, START - 100 * (d >= BOG_M).argmax(0)
+        right = lambda q, b=bog: 100 * mapped[q][b[q]].mean()  # noqa: E731
+        rain = lambda q, b=bog: (
+            100 * mapped[q][np.argsort(-spare[q])[: b[q].sum()]].mean()
+        )  # noqa: E731
+        every = np.arange(len(s))
+        print(
+            f"{name}: bogs {100 * bog.mean():.1f} % of squares; right {right(every):.1f}, the rainiest {rain(every):.1f}, over them {ranged(lambda q: right(q) - rain(q), blocks).round(1)}; finds {100 * bog[mapped].mean():.0f} %"
+        )  # noqa: B023
+        print(
+            "   wet squares by slope: "
+            + ", ".join(
+                f"{lo}-{hi} {100 * bog[k].mean():.0f} (mapped {100 * mapped[k].mean():.0f})"
+                for lo, hi in zip(SLOPES, SLOPES[1:], strict=False)
+                if (k := wet & (slope >= lo) & (slope < hi)).any()
+            )
+        )
+        print(
+            f"   starts, years ago: quarters {np.percentile(start[bog], [25, 50, 75])}; in the first 500 years {100 * np.mean(start[bog] >= START - 500):.0f} %; depth {np.median(d[-1][bog]):.2f} m"
+        )
+        if first is not None:
+            both = bog & first[0]
+            print(
+                f"   beside the first: right {right(every) - first[2](every):+.1f} {ranged(lambda q: right(q) - first[2](q), blocks).round(1)}; bogs of both begin {np.median(first[1][both] - start[both]):.0f} years later, a tenth of them over {np.percentile(first[1][both] - start[both], 90):.0f}"
+            )  # noqa: B023
+        first = first or (bog, start, right)
+
+
+if __name__ == "__main__":
+    {"run": run, "score": score}[sys.argv[1]](*sys.argv[2:])

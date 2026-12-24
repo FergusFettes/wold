@@ -1,0 +1,37 @@
+# Why wold's bogs begin too early, and lie on slopes that carry none. Causes, the test that tells each from the rest, and forecasts, written before any run
+what is wrong:
+  when: "first bogs of 14 build places begin thousands of years before their oldest dated bases; 0.92 of them by 11,000 years ago, none of the dated (bog_history.yaml)"
+  where: "on build squares with 800 mm of rain over evaporation, 85 % of those steeper than 20 degrees hold a bog, 11 % are mapped half peat; under 5 degrees 91 and 52"
+found before any run:
+  one switch: "a square is tight, once and for good, if its rock or drift cannot carry its yearly spare rain down the slope. 95 to 97 % of tight squares become bog at every slope, 0 % of the others. 88 % of these wet squares are tight"
+  the soil drains nothing: "on tight ground water leaves through 0.5 m of soil, at the conductivity of small cores by texture (0.05 to 0.16 m a day), to a mapped channel 385 to 580 m off. Full of water it carries 1/580 of the
+    spare rain under 5 degrees and 1/140 over 20. So it stands full at any slope"
+  the ground below is dropped: "what tight rock or drift can carry, 0.37 mm a day under 5 degrees and 1.85 over 20 against 2.8 and 6.3 of spare rain, is left out as soon as it is not enough"
+measured:
+  Sardinia: "Di Prima et al. 2017 (EGU2017-4710, an abstract, CC BY 3.0): grass on a 30 % slope, soil 0.35 to 0.45 m over dense sandstone. The whole hillslope lets water sideways at 960 mm an hour (its trench gave 1,440, 1.5
+    times as much), 23 m a day; cores of the same soil 5.8 and 6.4 times less"
+  Idaho: "Brooks, Boll and McDaniel 2004, secondhand from a search page: hillslope over cores 13.7, 4.1 and 3.2 times in the A, B and E horizons"
+  Britain: "none found open. Chappell 1990, a podzol in mid Wales, refuses the download"
+causes, and what each would show:
+  water kept on slopes (too low a bar of wetness): "then with the side-flow of whole hillslopes and the ground's own share, steep squares lose their bogs and flat ones do not. It moves where, and when only on squares near the bar"
+  climate: "then starts come together, in the century that the climate turns, and move with the climate run. Two of three runs give 27.5 and 23.0 % of squares bog at 9,000 years ago, the third 16.7: it moves some, not thousands of years"
+  soil that ages: "then bogs begin late on coarse and sweet ground, early on hard acid rock. Souring by itself is over in one to five centuries on hard rock and gave no order among places. Pans and clogged pores, which cut the
+    side-flow as soils age, have not been tried: they can act only if the young soil drains, which it does not now"
+  spread from wet spots: "then starts differ within one square: half the spread of the dated ones does. Tried: gap 0.92 to 0.67, no better map"
+  people, fire and lost woods: "then dated bases are young where people were, with charcoal or pollen of clearing under the peat, and no run without people can give them. wold's own woods do not hold a bog back. To be left over when
+    the others are done, not proved by it"
+  the dates: "a core dates its own spot, a square its wettest; part of any lead"
+arms:  # peat_early.py, the 7,971 sample squares, washing 3 t, HadCM3, laptop
+  under: "the ground below a tight square carries its share, transmissivity x slope / (2 x distance to a channel), from soil and from bog. No new number"
+  cores x 6: "soil drains sideways 6.1 times as fast, the middle of 5.8 and 6.4"
+  hillslope: "soil drains sideways at 23 m a day whatever its texture: one place, coarse soil, so the most to be hoped for"
+  under and hillslope: "both"
+expected, share of wet squares with bog, now 91, 86, 80, 80 and 86 % from flat to steep:
+  under: "88, 78, 68, 64 and 66. Less spare rain, but winter still fills the soil"
+  cores x 6: "as now to 2 points: it still carries under a twentieth of the rain"
+  hillslope: "90, 78, 65, 55 and 45"
+  under and hillslope: "86, 66, 48, 35 and 25, against 11 to 52 mapped. The order of the slopes comes right, flat ground stays too boggy"
+  right on the map, all build sample squares: "from about 45 % to 50 with both, at the same count of the rainiest squares 47"
+  start: "the middle start of bogs that stay moves by less than 500 years under any arm: a fixed soil is wet enough from the first or never. So this mends where, and not when"
+  dated peats still in time (peat_dates.py): "both arms lose 3 to 8 points, for bogs that ought to be there"
+bar: "both is taken on if bogs on the steepest squares fall under 40 % of them, right on the map rises beyond its range, and dated peats in time stay within 5 points. Else off, with what failed written down"
