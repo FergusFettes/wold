@@ -992,6 +992,9 @@ tables:     # lookup tables and single constants in the modules
   history.coast.RES: {status: prior, cite: own, what: 'm, a cell of the national map'}
   history.coast.ABROAD_KM2: {status: prior, cite: own, what: 'km2, the least dry land outside the store that counts as another country and not a bank'}
   history.grown.CENTURY: {status: prior, cite: own, what: 'years between moves of peat and sea under the trees'}
+  exchange.PEAT_BASE: {status: prior, cite: landsim, what: 'base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below'}
+  exchange.NITROGEN_LEVELS: {status: prior, cite: own, what: 'names of the three figures in engine.params.NITROGEN'}
+  exchange.AMPLE: {status: prior, cite: own, what: 'stands for nitrogen not told, kg N/ha a year'}
   exchange.CELL_M: {status: prior, cite: own, what: 'm, a cell of the national map'}
   exchange.LEVEL_YEARS: {status: prior, cite: own, what: 'years over which trees meet the mean water level'}
   exchange.RECORD: {status: prior, cite: 'Met Office HadUK-Grid', what: 'first and last recorded year dealt from'}

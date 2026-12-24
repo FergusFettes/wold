@@ -126,6 +126,14 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     assert first["soil_depth"][0, 0, 0, 2] < 1 and last["soil_depth"][0, 0, 0, 2] == 1.5 and last["soil_depth"][0, 0, 2, 1] == pytest.approx(0.8)
     assert last["water_depth"][-1, 0, 0, 2].mean() < 0.5 < a[115]["water_depth"][-1, 0, 0, 2].mean()
     assert (last["wetness"][:, 0, 1, 1] == 1).all()
+    bog = (last["n_avail"][0] < 1e5) & grown.grid.land[..., None]
+    assert (first["n_avail"][:, grown.grid.land] == 1e6).all() and np.argwhere(bog.any(-1)).tolist() == [[0, 0]] and bog[0, 0].tolist() == [bool(v) for v in grown.under_bog]
+    assert (last["n_avail"][0][bog] == 10).all() and (last["base_status"][0][bog] == np.float32(0.1)).all()
+    rest = grown.grid.land[..., None] & ~bog
+    np.testing.assert_array_equal(last["base_status"][0][rest], a[115]["base_status"][0][rest])
+    assert "n_avail" not in a[115] and ground(5, grown=slow, nitrogen="high").bog_nitrogen == 30
+    with pytest.raises(ValueError, match="low, middle, high"):
+        ground(5, grown=slow, nitrogen="some")
     np.testing.assert_allclose(last["wetness"][:, 1], a[115]["wetness"][:, 1])
     assert np.abs(grown.engine.residual()).max() < 1e-6 and np.abs(grown.mire.residual()).max() < 1e-6
 
@@ -194,7 +202,7 @@ def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
     save(tmp_path / "run.json", a.settings())
     kept = read(tmp_path / "run.json")
     b = exchange.MapGround.again(kept, weather=a.weather)
-    assert b.settings() == a.settings() and kept["how"] == {"bounds": [2000, 4000, 5000, 6000], "block": 5, "water_steps": 2, "worked": 100, "held": 1, "storms": 4, "fen": False}
+    assert b.settings() == a.settings() and kept["how"] == {"bounds": [2000, 4000, 5000, 6000], "block": 5, "water_steps": 2, "worked": 100, "held": 1, "storms": 4, "nitrogen": "middle", "fen": False}
     x, y = a.forcing(range(5)), b.forcing(range(5))
     assert all(np.array_equal(x[k], y[k]) for k in x)
     with pytest.raises(ValueError, match="see to weather"):

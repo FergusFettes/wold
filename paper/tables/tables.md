@@ -39,6 +39,9 @@
 | history.coast.RES | m, a cell of the national map | prior | own | 1000 |
 | history.coast.ABROAD_KM2 | km2, the least dry land outside the store that counts as another country and not a bank | prior | own | 100 |
 | history.grown.CENTURY | years between moves of peat and sea under the trees | prior | own | 100 |
+| exchange.PEAT_BASE | base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below | prior | landsim | 0.1 |
+| exchange.NITROGEN_LEVELS | names of the three figures in engine.params.NITROGEN | prior | own | in the code |
+| exchange.AMPLE | stands for nitrogen not told, kg N/ha a year | prior | own | 1000000.0 |
 | exchange.CELL_M | m, a cell of the national map | prior | own | 1000 |
 | exchange.LEVEL_YEARS | years over which trees meet the mean water level | prior | own | 10 |
 | exchange.RECORD | first and last recorded year dealt from | prior | Met Office HadUK-Grid | in the code |

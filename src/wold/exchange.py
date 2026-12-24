@@ -15,7 +15,7 @@ from numpy.typing import ArrayLike
 
 from .engine import Engine, storm
 from .engine.core import FLOODED
-from .engine.params import CANOPY, COVER_TEXTURE, DAYS, VALUE
+from .engine.params import CANOPY, COVER_TEXTURE, DAYS, NITROGEN, VALUE
 from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .history.climate import box
@@ -26,6 +26,7 @@ from .history.peat import ground as peaty
 from .rivernet import net
 from .settings import mark
 from .sources import Raw
+from .sources.ground import SUPERFICIAL, SUPERFICIAL_BASE
 from .sources.records import haduk_years
 from .store import fetch, load_manifest
 
@@ -34,6 +35,9 @@ LEVEL_YEARS = 10  # the trees meet the mean water level of this many years
 RECORD = (1971, 2010)  # recorded years to deal from; every field the Met Office's grid needs for evaporation has them
 OUTLIER_M = 150_000.0  # how far the outermost islands may take their good and bad years from
 ROOTED_M = 1.5  # soil deeper than this holds no more water for trees
+PEAT_BASE = SUPERFICIAL_BASE[SUPERFICIAL.index("peat")]  # 0 acid to 1 calcareous
+NITROGEN_LEVELS = ("low", "middle", "high")
+AMPLE = 1e6  # kg N/ha a year, more than any tree could want; not infinite, for means over classes are taken of it
 
 
 @dataclass(frozen=True)
@@ -100,12 +104,13 @@ class MapGround:
     that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. `worked`: the years
     of each century that are worked; the rest are those again, in the same order, with the crowns they had.
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
-    water of open bog whatever stands on it; a fen lies on the floodplain.
+    water of open bog whatever stands on it; a fen lies on the floodplain. Under a bog that grew, trees meet the acidity of peat and, as `n_avail`, kg N/ha a year, a bog's `nitrogen`: "low", "middle"
+    or "high". Elsewhere `n_avail` is AMPLE: nothing is said of it.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -139,6 +144,9 @@ class MapGround:
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
             self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
             how |= {"net": n, "net_land": dry_land}
+        if nitrogen not in NITROGEN_LEVELS:
+            raise ValueError(f"nitrogen is one of {', '.join(NITROGEN_LEVELS)}, not {nitrogen!r}")
+        self.bog_nitrogen = NITROGEN["bog"][NITROGEN_LEVELS.index(nitrogen)]
         if not 0 < worked <= 100 or held < 1:
             raise ValueError("a century has 1 to 100 years to work, and is held for at least itself")
         self.held, self.worked, self.kept, self.kept_of = held, worked, {}, None
@@ -154,6 +162,7 @@ class MapGround:
         by_class = lambda k: np.broadcast_to([getattr(c, k) for c in self.classes], self.share.shape).astype("f4")  # noqa: E731
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
+        self.rock_base = self.slow["base_status"][self.at]
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
         self.storms, self.fifty = storms, None
         if storms is not None:
@@ -227,8 +236,9 @@ class MapGround:
         self.engine.reshape(soil_depth=depth, texture=texture)
         peat = bog[self.bogs]
         self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
-        depth = np.where(self.wet[:, None] & self.under_bog, np.maximum(bog[:, None], depth), depth)
-        self.slow = self.slow | {"soil_depth": self._lay(depth)}
+        mire = self.wet[:, None] & self.under_bog
+        self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire, PEAT_BASE, self.rock_base)),
+                                 "n_avail": self._lay(np.where(mire, self.bog_nitrogen, AMPLE))}
         if self.under is not None:
             coast, window = self.under
             sea = np.zeros(len(self.classes), "f4")
