@@ -481,6 +481,18 @@ No model at 1 km could be told the date of a single bog. Cores from one bog are 
 
 **Depth.** Hill bogs are 0.98 m deep in the middle, and the middle of 81 probes on hills with mapped peat is 0.68 m: too deep. In the Fens peat is thin and late on today's ground, since the silt that lies there now keeps the sea out.
 
+**A second set, for runs with trees.** The bogs above cover too much ground, and no tree stands on them, so a second set can be had by name (`experiments/bog_set.py`). A square's dry ground is worked in five equal parts, each with its own way to the nearest hollow and its own slope, as cut from the 50 m ground. Soils clog with age, and tight rock or drift under a part keeps its water in. Moss and other litter rot apart. With trees, the parts that hold peat are a class of ground of their own.
+
+| 7,971 squares; ranges over blocks of 50 km | Bogs above | Second set | Mapped |
+|---|---|---|---|
+| Bog, share of all ground today | 28.0 % | 15.4 % (12.4 to 18.9) | 17.6 % |
+| Bog, 6,000 years ago | 26.3 % | 8.3 % (6.6 to 10.2) | |
+| Mean miss of 27 dated bases | 5,130 years | 4,091 years | |
+| Middle place begins | 4,400 years too early | 3,100 years too late | |
+| Right, over the rainiest squares | | −0.8 to +11.5 points | |
+
+The second set fails for time, too late; it is nearer the mapped amount of bog, and is not shown to beat rain on where bogs are. The choice matters to woods. In three boxes of 10 km the stand after 600 years goes from 1 to 26 m²/ha in the Lake District 6,000 years ago, from 15 to 19 on Rannoch Moor and from 25 to 33 in the Fylde, nearly all of it on ground set free of bog (`experiments/peat_early.yaml`). Early in the Holocene the first set gives too little wood and the second too much, so a result that hangs on it needs both.
+
 ### 7.11 Rules tried and not in use
 
 Each of these can be switched on by name, or lives in `experiments/`. None is a default.
