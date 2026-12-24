@@ -2,6 +2,7 @@
 
 uv run python experiments/peat_nation.py prepare STORE LINES IN.npz     WOLD_RAW_PATH set; what the run reads, with no raw map in it
 uv run python experiments/peat_nation.py sea STORE LINES IN.npz OUT.npz [FLOOR.npz]   IN with the sea behind the rivers, for a run with "sea" among its rules. FLOOR, from fen_floor.py: on the ground as it was, given and never scored in the lowlands
+uv run python experiments/peat_nation.py climate IN.npz MODEL OUT.npz     IN under another of climate.MODELS; TraCE's in a folder of its own
 uv run python experiments/peat_nation.py clock IN.npz century|month     ground moved every century against every ten years, 400 squares
 uv run python experiments/peat_nation.py run IN.npz OUT.npz PROCESSES STEPS [ARMS RULES]   bogs and fens; the standard rules need the sea"""
 
@@ -57,6 +58,14 @@ def sea(store: str, lines: str, path: str, out: str, floor: str = "") -> None:
     height = np.nan_to_num(f["height_over_stream[class]"][z["at"][:, 0], z["at"][:, 1], FLOODPLAIN])
     np.savez_compressed(out, **z, s_height=height.astype("f4"), s_lower=lower[z["at"][:, 0], z["at"][:, 1]].astype("f4"), **{f"s_{k}": v.astype("f4") for k, v in vars(b).items()})
     print(f"the sea reaches {np.mean(np.max([b(a) for a in range(0, START, 500)], 0) > 0):.0%} of squares at some time")
+
+
+def climate(path: str, model: str, out: str) -> None:
+    z = dict(np.load(path))
+    was = np.stack([z.pop(k) for k in ("warm", "rain", "evap")]) if "warm" in z else z["change"]
+    z["change"] = lattice(BRITAIN, Raw.default(download=False), model)
+    np.savez_compressed(out, **z, climate=model)
+    print(f"{model}: {len(z['change'][0])} dates; " + (f"off the old by {np.abs(was - z['change']).max():.1e} at most" if was.shape == z["change"].shape else "of another length"))
 
 
 def take(z, s):
@@ -133,4 +142,4 @@ def clock(path: str, which: str) -> None:
 
 
 if __name__ == "__main__":
-    {"prepare": prepare, "sea": sea, "clock": clock, "run": run}[sys.argv[1]](*sys.argv[2:])
+    {"prepare": prepare, "sea": sea, "climate": climate, "clock": clock, "run": run}[sys.argv[1]](*sys.argv[2:])

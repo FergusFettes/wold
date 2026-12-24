@@ -1,0 +1,17 @@
+# How much of the peat hangs on the thousand years whose climate is borrowed. Written before the run
+asked: "HadCM3's snapshots at 1, 2, 4, 5, 7, 9 and 11 thousand years are made in another way than the rest, and 1,000 and 7,000 stand out in July (past_summers.yaml). Does the country's peat change without them"
+run: "the fourth run of peat_nation.py again, squares, ground, sea, rules and weather the same, with the climate read only at 0, 3, 6, 8, 10 and 12 thousand years, hadcm3_fine. Warmth's evaporation, 20 steps a month"
+input: "peat_nation.py climate in-sea-open.npz hadcm3_fine in-fine-open.npz. The same command with hadcm3 gives back the fourth run's own climate to the last bit"
+what moves in the climate: "7,000 BP loses its hot, dry summer: May to August wetter and evaporation down. 9,000 and 11,000 BP go the other way: the borrowed dates are wetter there in the south and middle, June to August rain +2 to +9 % at 9,000 against -17 to -25 by the line"  # trace_climate.py
+expected:
+  bogs now: "26.5 to 27.8 % of squares, against 27.0; 98 % of squares alike in being a bog or not"
+  bogs at 9,000 BP: "6.5 to 7.8 %, against 8.2: a slower start"
+  bogs at 7,000 BP: "17.5 to 19.5 %, against 18.5: the slower start and the kinder 7,000 nearly cancel"
+  depth: "middle bog now 1.80 to 1.95 m, against 1.87"
+  where: "most of the change in Wales, the Midlands and the north, on squares near the edge of being a bog. The south-east has next to no bogs either way"
+  fens: "floodplain with 0.1 m or more within 2 points of the fourth run, as the sea and the stream feed them"
+  begun: "the middle start 100 to 300 years later"
+if so: "the peat does not hang on the doubtful dates and the drought of 7,000 BP is weald's matter more than wold's"
+fails if: "fewer than 95 % of squares alike, or bogs now off by over 2 points. Then no peat through time should be shown without both climates"
+use: "HadCM3 with all its dates stays the default whichever way it falls"
+cost: "about 35 minutes with 12 processes on the box, 5 GB"
