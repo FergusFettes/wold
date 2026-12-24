@@ -43,6 +43,7 @@ DRY_GROUND = {"fen": False, "held_floodplain": False, "sea_floor": False}  # opt
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
+_WORTH_A_THREAD = 200  # places; fewer are done sooner than another thread wakes. Changes no result
 FLUXES = ("rain", "intercepted", "evaporated", "stream", "edited")  # mm over the place's land
 
 
@@ -626,18 +627,17 @@ class Engine:
         thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[:, :, None], trees[..., None], self.melt), water.shape))
         index = self._in("index", np.broadcast_to(_fixed(p.habitats), shape))
         grows = tas >= VALUE["grow_t"]
-        def work(which, flow):
-            _months(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
-                    *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
-                    self._soil, self._table, np.ascontiguousarray(index), self._steps, monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, catch,
-                    demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
-                    np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), monthly(flow), monthly(stage),
-                    *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
-                    by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water, which, gave)
-
         gave, flow = np.empty(tas.shape), np.array(np.broadcast_to(0.0 if self.net is not None and np.ndim(flow) == 0 and np.isinf(flow) else flow, tas.shape), float)
+        given = (s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], by_habitat(g.area), np.array([h == BANK for h in p.habitats]),
+                *(by_habitat(v) for v in (g.height, self.cap, self.cap_top, g.soil_depth, self._hyd)), by_place(self._yield), by_place(self._top),
+                self._soil, self._table, np.ascontiguousarray(index), self._steps, monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, catch,
+                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
+                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), flow, monthly(stage),
+                *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
+                by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water)
+        work = lambda which: _months(*given, which, gave)  # noqa: E731
         if self.net is None:
-            work(np.arange(shape[1]), flow)
+            work(np.arange(shape[1]))
         else:
             self._down(work, flow, gave)
         self.sent = gave
@@ -647,15 +647,17 @@ class Engine:
     def _down(self, work, flow, gave) -> None:
         """The months of every place from the hills to the sea, each with the water that those above it have sent down its stream, beside the `flow` from elsewhere.
         What a place does not take goes on. `free` places take what they want."""
-        n, land = self.net, self.net_land
+        n, land, threads = self.net, self.net_land, nb.get_num_threads()
         for first, last in zip(np.r_[0, n.ends[:-1]], n.ends, strict=True):
             here = n.order[first:last]
             has = flow[:, here]
             flow[:, here[self.free[here]]] = np.inf
-            work(here, flow)
+            nb.set_num_threads(min(threads, 1 + len(here) * self.runs // _WORTH_A_THREAD))
+            work(here)
             on = n.down[here] >= 0
             to = n.down[here[on]]
             np.add.at(flow, (slice(None), to), np.maximum(has + gave[:, here], 0)[:, on] * (land[here[on]] / land[to])[None, :, None])
+        nb.set_num_threads(threads)
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
         """Twelve months from (runs, places, 12) climate, with `flow`, `stage`, `flooded` and `head` as `month` takes them. Returns, by habitat, `index` (water drawn over
