@@ -21,3 +21,5 @@ result, the Fens cut out:
   summer water, recorded less in use: "-0.0002 m on fen, 0.0001 on other floodplain; within 0.0008 in the driest fifth. Drought index within 0.0001"
   so: "NO HARM, a five-hundredth of the bar. The great rivers bring far more than the squares they pass can take, so a quarter less of it is not felt, and squares off the rivers never see it. 0.05 m was foretold: too much"
 beside it, a thing to look at: "under trees summer water lies 3.8 m down on the Fens' peat and 2.5 on other floodplain there, where measured fens have 0.07 to 0.43. These runs have no sea, which holds the rivers up there"
+with the sea:  # fens_sea.py, today, same box and years; written before it ran
+  expected: "with the sea and grown peat the middle square of mapped fen has summer water within 0.6 m under trees and within 0.5 on open ground, for over 3 m without the sea. Earlier the sea lifted the limit on 80 % of the Fens' floodplain today"
