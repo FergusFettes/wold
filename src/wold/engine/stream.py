@@ -19,7 +19,10 @@ from scipy import ndimage
 
 from ..grid import Grid
 from ..store import fetch, load_manifest
+from ..habitat import P as BED
+from ..rivers import P as RIVER
 from .core import Engine
+from .params import DAYS, VALUE
 from .site import Places
 from .weather import Record, Weather
 
@@ -137,3 +140,24 @@ def limits(places: Places, bounds, res: float, rows, columns, record: Record, li
     months = flow_swing(*(t[v][pick[:, 0], pick[:, 1]].astype(float) for v in ("tas", "pr", "pet")), record)
     mm = most.ravel()[square] * 31_557_600 / 1000  # m3/s, as mm a year over a square kilometre
     return Streams(share, mm[:, None] * months[:, None, :], index)
+
+
+def under_plain(flow, deep, lag_days) -> np.ndarray:
+    """How far (m) ground water under a floodplain stands below it, (years, places, 12), from the river's `flow` by month, the same shape, and its
+    depth `deep` (places,) at mean flow, m. The river fills its bed to the plain at bankfull and is deep as its flow to a power; the
+    ground water follows it with a delay of `lag_days`."""
+    f = np.asarray(flow, float)
+    f = np.maximum(f, 0.0) / np.maximum(f.mean((0, 2), keepdims=True), 1e-9)
+    power = RIVER["station_depth_exp"]
+    river = np.maximum(np.asarray(deep, float)[None, :, None] * (BED["bankfull_x_mean"] ** power - f**power), 0.0)
+    series, keep = river.transpose(0, 2, 1).reshape(-1, f.shape[1]), np.exp(-DAYS / np.maximum(np.asarray(lag_days, float), 1e-6))
+    out, level = np.empty_like(series), series[:12].mean(0)
+    for i, now in enumerate(series):
+        level = now + (level - now) * keep
+        out[i] = level
+    return out.reshape(f.shape[0], 12, -1).transpose(0, 2, 1)
+
+
+def lag(half_m, yields: float = VALUE["gravel_yield"], transmits: float = VALUE["gravel_transmits"]) -> np.ndarray:
+    """Days by which ground water under a plain `half_m` wide on each side follows its river: 4 S b2 / (pi2 T)."""
+    return 4 * yields * np.asarray(half_m, float) ** 2 / (np.pi**2 * transmits)

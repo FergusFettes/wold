@@ -68,6 +68,7 @@ class Places:
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
     fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
     feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
+    through: np.ndarray | None = None  # (places, habitats), mm a day that wet soil lets up or down through a floor with permeable ground below; 0 for shut
     sea: np.ndarray | None = None  # (places,), height of the sea over the stream, m, where the tide reaches; nan elsewhere
     rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
 
@@ -137,7 +138,7 @@ def _shed(held, days, base, sy, loose, fall):
 
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
-           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink):
+           steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head):
     R, L, H = soil.shape
     for r in nb.prange(R):
         n, how = steps[r], soil_level[r]
@@ -203,6 +204,15 @@ def _month(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, d
                                 left -= a * given
                             x += given
                             straight -= a * given
+                        if through[g, j, h] > 0 and head[r, j] < np.inf:
+                            # towards the level of the ground water below; from under the floor it pulls no harder than its own depth again
+                            move = (full * (1 - min(head[r, j] / base[g, j, h], 2.0)) - x) * (1 - math.exp(-through[g, j, h] * days * dt / full))
+                            move = max(move, -x)
+                            if limited and move > 0:
+                                move = min(move, max(left, 0.0) / a)
+                                left -= a * move
+                            x += move
+                            straight -= a * move
                         under = max(depth[g, j, h] - _depth(x, base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
                         if how == 3:
                             low = depth[g, j, h] * (1 - cap_top[g, j, h] / max(cap[g, j, h], 1e-9))  # the share of the depth below the top layer
@@ -337,6 +347,9 @@ class Engine:
         if self.sea_floor and p.sea is not None:  # mm in the table; the sea stands no higher than the ground
             self._sea = np.where(np.isfinite(p.sea), np.minimum(1000 * self._yield * np.nan_to_num(p.sea), self._top), -np.inf)
         self._feed = none.copy() if p.feed is None else np.ascontiguousarray(p.feed, float)
+        self._through = none.copy() if p.through is None else np.where(self._base > 0, p.through, 0.0)
+        if (self._through[self._loose > 0] > 0).any():
+            raise ValueError("a floor that lets water through cannot lie under loose peat")
         self._moss = np.zeros(none.shape, bool) if p.moss is None else np.ascontiguousarray(p.moss, bool)
         if ((self._loose > 0) | self._moss)[(self._base <= 0) & (p.area > 0)].any():
             raise ValueError("loose peat and bog moss need a floor that holds water up")
@@ -396,7 +409,7 @@ class Engine:
         was = {k: np.full(on.shape, fill) if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0), ("feed", p.feed, 0.0))}
         if (was["base"][on] > 0).any():
             return none, p  # the caller, or the bog rule, has described this floor
-        new = {"base": p.soil_depth, "held_yield": VALUE["fen_yield"], "seep_days": np.inf, "feed": self.fen_supply_mm}
+        new = {"base": p.soil_depth, "held_yield": VALUE["fen_yield"], "seep_days": np.inf, "feed": self.fen_supply_mm if p.through is None else np.where(p.through > 0, 0.0, self.fen_supply_mm)}
         return on, replace(p, **{k: np.where(on, new[k], was[k]) for k in new})
 
     def _silty(self, p: Places) -> tuple[np.ndarray, Places]:
@@ -506,9 +519,9 @@ class Engine:
         self.books[..., FLUXES.index("stream")] -= (gone * self.ground.area).sum(-1)
         return gone
 
-    def month(self, tas, pr, pet, flow=np.inf, stage=0.0, flooded=None) -> dict[str, np.ndarray]:
+    def month(self, tas, pr, pet, flow=np.inf, stage=0.0, flooded=None, head=np.inf) -> dict[str, np.ndarray]:
         """One month from (runs, places) climate, what the stream carries (mm over the place's
-        land), how high the river under a bank stands over its mean (m) and the days it is over its banks, for `soak`. Returns what each habitat drew, wanted, took from the water
+        land), how high the river under a bank stands over its mean (m) the days it is over its banks, for `soak`, and how far under the plain the ground water below an open floor (`through`) stands (m). Returns what each habitat drew, wanted, took from the water
         table and drained (mm), what its leaves caught, what passed and was drawn from the top layer (nan unless the
         soil has two), the share of its roots under water, and how deep the water lies (m; nan without a water table)."""
         if flooded is not None:
@@ -528,13 +541,13 @@ class Engine:
                self._soil, self._table, np.ascontiguousarray(index), self._steps, pr, pet, np.ascontiguousarray(eq.snow_share(tas, self.snow)), thaw, catch,
                demand, by_habitat(self.top_roots), VALUE["root_beta"], by_place(self._recession), DAYS, *f.values(), flux,
                np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), *(np.ascontiguousarray(np.broadcast_to(v, shape[:2]), float) for v in (flow, stage)),
-               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea), by_habitat(self._sink))
+               *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea), by_habitat(self._sink), by_habitat(self._through), np.ascontiguousarray(np.broadcast_to(head, shape[:2]), float))
         self.books[..., :4] += flux
         f["wet"] = np.where((self._table > 0)[:, None, None], f["wet"], p.wetness)
         return f
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
-        """Twelve months from (runs, places, 12) climate, with `flow`, `stage` and `flooded` as `month` takes them. Returns, by habitat, `index` (water drawn over
+        """Twelve months from (runs, places, 12) climate, with `flow`, `stage`, `flooded` and `head` as `month` takes them. Returns, by habitat, `index` (water drawn over
         water wanted) and `wetness`, both over months of 5.5 degC or more; and `water_depth`, m below the surface in each of the
         twelve months, the mean over the month: 0 at the surface, nan without a water table or without ground."""
         shape = self.seen.shape
@@ -542,7 +555,7 @@ class Engine:
         months, deep = [], np.empty((*shape, 12))
         for m in range(12):
             t = self._in("tas", climate["tas"][..., m])
-            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0), ("flooded", None))))
+            f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0), ("flooded", None), ("head", np.inf))))
             on = (t >= VALUE["grow_t"])[..., None]
             e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
             deep[..., m] = f["deep"]

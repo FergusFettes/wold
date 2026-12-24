@@ -10,6 +10,7 @@ from wold.engine import Engine, Places, Record, Weather, draw, flood_years, spel
 from wold.engine import water as eq
 from wold.engine.core import _depth, _full, FEEDBACK, SOIL, STEPS, TABLE
 from wold.engine.flood import flood_months
+from wold.engine.stream import lag, under_plain
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, P, TEXTURES, VALUE
 from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
 
@@ -175,6 +176,31 @@ def test_a_flood_fills_the_soil_no_faster_than_it_drinks_and_the_books_close(lev
     np.testing.assert_allclose(much[0, :2, 2], lacked[0, :2, 2] + 120 - was["held"][0, :2, 2])  # soil, then 1.2 m of ground at a yield of 0.1
     np.testing.assert_allclose(much[0, :2, 1], lacked[0, :2, 1])
     np.testing.assert_allclose(e.residual(), 0, atol=1e-9)
+
+
+@pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_an_open_floor_goes_to_the_level_below_both_ways_and_a_shut_one_stays(level):
+    def run(head, through, months=24):
+        p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], base=np.array([[0, 0, 1.2, 0]] * 3), held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), np.inf), through=np.array([[0, 0, through, 0]] * 3))
+        e = Engine(p, [level], ["simple"], ["off"], cover="grass", fen=False, held_floodplain=False)
+        for m in range(months):
+            f = e.month(TAS[None, :, m % 12], PR[None, :, m % 12], PET[None, :, m % 12], head=head)
+        np.testing.assert_allclose(e.residual(), 0, atol=1e-9)
+        return f["deep"][0, :2, 2]
+
+    shut = run(np.inf, 200.0)
+    np.testing.assert_array_equal(shut, run(0.5, 0.0))
+    np.testing.assert_allclose(run(0.5, 2000.0), 0.5, atol=0.04)
+    assert (run(0.1, 200.0) < 0.2).all() and (run(1.1, 200.0) > 0.9).all()  # up, and down
+
+
+def test_ground_water_under_the_plain_follows_the_river_late():
+    q = np.tile(1 + 0.8 * np.cos(np.arange(12) / 6 * np.pi), (4, 1, 1))
+    now, late = under_plain(q, [0.5], 0.0)[-1, 0], under_plain(q, [0.5], 60.0)[-1, 0]
+    np.testing.assert_allclose(now[3], 0.5 * (5**0.4 - 1), rtol=1e-6)
+    assert now.argmin() == 0 and late.argmin() in (1, 2) and np.ptp(late) < np.ptp(now)
+    assert under_plain(np.r_[q, 200 * q[:1]], [0.5], 0.0).min() == 0  # the ground water does not stand over the plain
+    np.testing.assert_allclose(lag(250.0), 4 * 0.2 * 250**2 / (np.pi**2 * 300))
 
 
 def test_flood_days_by_month_keep_the_mean_the_dry_winter_and_the_great_flood():
