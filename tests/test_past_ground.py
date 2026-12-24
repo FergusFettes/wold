@@ -66,7 +66,7 @@ def test_a_boxs_climate_is_the_same_at_any_cell_size_and_between_ages(monkeypatc
         g = Grid("EPSG:27700", root, *map(float, bounds))
         return SimpleNamespace(grid=g, fields={k: np.full((*g.shape, 12), 5.0) for k in ("tas", "pr", "pet")})
 
-    def lattice(bounds, raw=None):
+    def lattice(bounds, raw=None, model="hadcm3"):
         east = np.arange(bounds[0], bounds[2] + C.COARSE_M, C.COARSE_M) / 1e5
         north = np.arange(bounds[1], bounds[3] + C.COARSE_M, C.COARSE_M) / 1e5
         return np.broadcast_to((np.arange(13)[:, None, None, None] + east + north[:, None])[:, :1], (13, 12, len(north), len(east))) * np.ones((3, 1, 1, 1, 1))

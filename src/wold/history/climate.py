@@ -14,6 +14,8 @@ from ..sources import Raw
 from ..store import fetch
 
 KYR = np.arange(13)
+FINE_KYR = np.array([0, 3, 6, 8, 10, 12])  # the dates whose values are HadAM3H's; between them the release has HadCM3 with a correction borrowed from other dates
+MODELS = ("hadcm3", "hadcm3_fine")  # fine: only FINE_KYR, straight lines between
 SMOOTH_M, REACH_M, COARSE_M = 60_000, 200_000, 20_000  # prior: a little over one cell of the model; the changes are smooth enough to be worked out this far apart
 STEP = Path("out/modern-step.npz")  # under the folder the run starts in
 DATA = "beyer2020/Beyer2020_monthly_vars_v1.1.0.nc"
@@ -81,9 +83,20 @@ def _snapshots(raw: Raw):
         return g["latitude"], g["longitude"], {n: g[n] for n in MODEL}
 
 
-def changes(x, y, raw: Raw | None = None):
+def fine_dates(v):
+    """The changes of each thousand years with those that are not at FINE_KYR put on the straight line between the two that are."""
+    j = np.clip(np.searchsorted(FINE_KYR, KYR, side="right") - 1, 0, len(FINE_KYR) - 2)
+    low, high = FINE_KYR[j], FINE_KYR[j + 1]
+    a = ((KYR - low) / (high - low)).reshape(-1, *[1] * (v.ndim - 1))
+    return v[low] * (1 - a) + v[high] * a
+
+
+def changes(x, y, raw: Raw | None = None, model: str = "hadcm3"):
     """Warmth to add, and what to multiply rain and evaporation by, to turn wold's averages into those of each thousand years: (13, 12, points).
+    `model` is one of MODELS.
     Land that lay under ice is blank in the model; there and then the change is that of the land around it."""
+    if model not in MODELS:
+        raise ValueError(f"no climate named {model}: {', '.join(MODELS)}")
     raw = raw or Raw.default()
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     la, lo, v = _snapshots(raw)
@@ -100,16 +113,17 @@ def changes(x, y, raw: Raw | None = None):
         rain = then["precipitation"] / now["precipitation"] * wet
         a, b = (grass_evaporation(t, c["relative_humidity"], c["cloudiness"], c["wind_speed"], lat) for t, c in ((then["temperature"], then), (now["temperature"] - dt, now)))
         out.append((warm, rain, a / b))
-    return tuple(np.stack(k) for k in zip(*out, strict=True))
+    got = (np.stack(k) for k in zip(*out, strict=True))
+    return tuple(fine_dates(v) if model == "hadcm3_fine" else v for v in got)
 
 
-def lattice(bounds, raw: Raw | None = None):
+def lattice(bounds, raw: Raw | None = None, model: str = "hadcm3"):
     """`changes` on points COARSE_M apart over `bounds`, (3, 13, 12, points north, points east), from the south-west corner. Points at sea beyond the model's
     land take the nearest that has any."""
     gx, gy = (np.arange(a, b + COARSE_M, COARSE_M, float) for a, b in ((bounds[0], bounds[2]), (bounds[1], bounds[3])))
     x, y = (v.ravel() for v in np.meshgrid(gx, gy))
     with np.errstate(invalid="ignore"):
-        v = np.stack([a.reshape(*a.shape[:2], len(gy), len(gx)) for a in changes(x, y, raw)])
+        v = np.stack([a.reshape(*a.shape[:2], len(gy), len(gx)) for a in changes(x, y, raw, model)])
     near = distance_transform_edt(~np.isfinite(v).all((0, 1, 2)), return_distances=False, return_indices=True)
     return v[..., near[0], near[1]]
 
@@ -131,10 +145,10 @@ class Past:
     """wold's averages, (..., places, 12) by name, moved to any age in years before 1950. The changes are worked out at each point, or read off
     a `lattice` whose south-west corner is `corner`."""
 
-    def __init__(self, now: dict, x, y, coarse=None, corner=(0.0, 0.0)):
+    def __init__(self, now: dict, x, y, coarse=None, corner=(0.0, 0.0), model: str = "hadcm3"):
         self.now = now
         if coarse is None:
-            self.warm, self.rain, self.pet = changes(x, y)
+            self.warm, self.rain, self.pet = changes(x, y, model=model)
         else:
             self.warm, self.rain, self.pet = (np.array([_spread(a, x, y, corner) for a in v]) for v in coarse)
 
@@ -144,14 +158,14 @@ class Past:
 
 
 
-def box(store, bounds, raw: Raw | None = None):
+def box(store, bounds, raw: Raw | None = None, model: str = "hadcm3"):
     """`at(age)` for every cell of a box of a store, (rows, columns, 12) by name from the north-west corner: the store's own averages moved by the changes of
     that age. The changes are read off points on whole multiples of COARSE_M, so that a box at any cell size has those of the country around it."""
     tile = fetch(bounds, "open", store)
     rows, columns = tile.grid.shape
     x, y = np.meshgrid(tile.grid.xmin + (np.arange(columns) + 0.5) * tile.grid.res, tile.grid.ymax - (np.arange(rows) + 0.5) * tile.grid.res)
     low, high = (np.floor(np.array(bounds[:2]) / COARSE_M) * COARSE_M, np.ceil(np.array(bounds[2:]) / COARSE_M) * COARSE_M)
-    coarse = lattice((*low, *high), raw)
+    coarse = lattice((*low, *high), raw, model)
 
     def at(age: float) -> dict:
         warm, rain, pet = (_spread(_between(v, age), x.ravel(), y.ravel(), low).T.reshape(rows, columns, 12) for v in coarse)
