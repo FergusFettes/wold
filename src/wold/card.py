@@ -58,7 +58,7 @@ def faults(m: dict) -> list[str]:
                 "The level of `wetness[class]` rests on assumed transmissivities. `wetness_rescaled[class]` keeps the pattern at the level of the class values, which are assumed too.",
                 "Wetness ignores drains."]
         if hab["terrain"] == "os_terrain50_smooth":
-            out.append("Heights are smoothed from a map with one every 50 m: a smaller cell shows no shape that map lacks. Rock, drift, soil and climate are coarser still.")
+            out.append("Heights are smoothed from a map with one every 50 m: a smaller cell shows no shape that map lacks. Steepness is measured over 50 m, so the steepest ground is missed: in a box of the Lakes lidar has 15.5 % over 30 degrees at 20 m and 13.0 at 50. Rock, drift, soil and climate are coarser still.")
         if hab["terrain"].startswith("os_terrain50"):
             out.append("Water drains across the sea where OS Terrain 50 has sea tiles, so drained areas offshore mean nothing.")
         if britain:
