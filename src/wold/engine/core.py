@@ -83,7 +83,7 @@ class Places:
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
     bog: np.ndarray | None = None  # (places,) or (places, habitats), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
-    fen: np.ndarray | None = None  # (places,), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
+    fen: np.ndarray | None = None  # (places,) or (places, habitats), true on fen peat. `Engine` gives its low ground a tight floor and water from the stream
     feed: np.ndarray | None = None  # (places, habitats), most water (mm a month) the stream gives to what a floor holds, while there is room
     through: np.ndarray | None = None  # (places, habitats), mm a day that wet soil lets up or down through a floor with permeable ground below; 0 for shut
     both_ways: np.ndarray | None = None  # (places,), true where the held floodplain trades water with its river, towards the river's level that `head` gives, in place of draining to it
@@ -615,7 +615,8 @@ class Engine:
         none = np.zeros(p.area.shape, bool)
         if not self.fen or p.fen is None or any(t == "off" for t in self.table):
             return none, p
-        on = np.asarray(p.fen, bool)[:, None] & np.isin(p.habitats, FEN_GROUND) & (p.area > 0)
+        on = np.asarray(p.fen, bool)
+        on = (on if on.ndim > 1 else on[:, None]) & np.isin([h.split(", ")[0] for h in p.habitats], FEN_GROUND) & (p.area > 0)
         if not on.any():
             return none, p
         was = {k: np.full(on.shape, fill) if v is None else v for k, v, fill in (("base", p.base, 0.0), ("held_yield", p.held_yield, 1.0), ("seep_days", p.seep_days, 1.0), ("feed", p.feed, 0.0))}

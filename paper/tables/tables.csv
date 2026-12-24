@@ -148,6 +148,9 @@ sources.ground.BEDROCK_RULES,keywords of bedrock,prior,landsim,none,in the code
 sources.ground.SUPERFICIAL_RULES,keywords of cover,prior,landsim,none,in the code
 sources.ground.BEDROCK_BASE,base status of each rock,prior,landsim,none,in the code
 sources.ground.SUPERFICIAL_BASE,base status of each cover,prior,landsim,none,in the code
+engine.squares.PEATS,peats that are kept apart in a square,prior,,none,in the code
+engine.squares.FLOOR,depths that are 0 where there is none,prior,,none,in the code
+engine.squares.HANGS,what has a meaning only over such a depth,prior,,none,in the code
 engine.held.WINTER,"December to March, the months of the soil surveyors' wetness",prior,,none,in the code
 engine.held.QUARTER,a quarter of a normal spread from its middle,prior,,none,0.6744897501960817
 engine.held.LETS_DOWN,"m a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses",adapted,"MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)",none,in the code

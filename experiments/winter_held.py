@@ -47,6 +47,7 @@ def main(store: str, lines: str, folder: str) -> None:
     scores |= {f"{k}, ranks added to wold's depth": rankdata(v) + rankdata(-now) for k, v in list(scores.items())[:1] + list(learnt.items())}
     for k, v in scores.items():
         print(f"  {k:55s} {ahead(v, yes):.3f}  {np.quantile([ahead(v[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}")
+    print("  gleyed share by kind, all build pits:", {str(k): round(float(v), 2) for k, v in shares(unit, yes).items()})
     off = []
     for k in sorted(np.unique(unit), key=lambda k: -(unit == k).sum()):
         on = unit == k
