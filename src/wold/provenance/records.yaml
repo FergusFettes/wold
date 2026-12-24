@@ -1058,7 +1058,7 @@ tables:     # lookup tables and single constants in the modules
   engine.params.SOIL_GROUP: {status: prior, cite: '', what: soil group of each texture}
   engine.params.TEXTURE_CLASS: {status: published, cite: 'Posch and Reinds 2003 table 5', what: texture class and clay}
   engine.params.WEATHERING: {status: published, cite: 'Mapping Manual tables 5.13, 5.14', what: weathering class by parent material}
-  engine.core.STEPS: {status: prior, cite: '', what: steps a month of each soil level}
+  engine.core.STEPS: {status: prior, cite: '', what: 'steps a month of each soil level: a choice between nearness and time. On 153 squares 4 steps put the water 0.02 m from that of 20 at the middle place, one step 0.12 m (experiments/month_steps.yaml)'}
   engine.storage.TOPSOIL_M: {status: prior, cite: '', what: topsoil depth}
   engine.storage.TABLE: {status: published, cite: 'JP069 table 14', what: available water by texture and structure}
   engine.storage.COARSE: {status: published, cite: 'JP069 p. 52', what: soils whose subsoil counts a fifth less}

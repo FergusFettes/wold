@@ -105,7 +105,7 @@
 | engine.params.SOIL_GROUP | soil group of each texture | prior |  | none | in the code |
 | engine.params.TEXTURE_CLASS | texture class and clay | published | Posch and Reinds 2003 table 5 | none | in the code |
 | engine.params.WEATHERING | weathering class by parent material | published | Mapping Manual tables 5.13, 5.14 | none | in the code |
-| engine.core.STEPS | steps a month of each soil level | prior |  | none | in the code |
+| engine.core.STEPS | steps a month of each soil level: a choice between nearness and time. On 153 squares 4 steps put the water 0.02 m from that of 20 at the middle place, one step 0.12 m (experiments/month_steps.yaml) | prior |  | none | in the code |
 | engine.storage.TOPSOIL_M | topsoil depth | prior |  | none | 0.3 |
 | engine.storage.TABLE | available water by texture and structure | published | JP069 table 14 | none | in the code |
 | engine.storage.COARSE | soils whose subsoil counts a fifth less | published | JP069 p. 52 | none | in the code |
