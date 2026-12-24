@@ -1,0 +1,22 @@
+# Peat arms on a sample of the build squares, in place of a national run each. Written before any arm was run
+the sample: "one square in twelve by lot within every 50 km block of the build part of the peat map's split, 1 km squares, seed 0; peat_sample.npz holds it. Ranges come from drawing whole blocks again. No map's value is read"
+why it can stand for the nation: "wold's peat on one square does not touch the next"
+three ways of drawing, against finished national runs:  # 100 draws each; the change from the fourth run to the run without roots and sea, all Britain
+  the change itself: "bogs now -3.2 points, at 9,000 BP -5.5; middle depth -1.26 m"
+  one in twelve in every block, 8,000 squares: "nine in ten draws within 0.6 and 0.5 points and 0.06 m"
+  one in twenty-four, 4,000 squares: "0.8, 0.6, 0.07"
+  whole 10 km squares, one in twelve: "1.2, 1.6, 0.16"
+  whole 50 km blocks, one in twelve: "2.3, 4.3, 0.48"
+  so: "spread the squares, and keep whole blocks for the range"
+arms, each beside the fourth run on the same squares, bogs from 0.1 m of peat, hills from 200 m:
+  same: "the fourth run's own rules and climate. Must give the nation's own numbers back, square for square"
+  washes 3.0, 1.1, 5.5: "t/km2 a year washed off the bogs; the middle is the working rate, settled beforehand in peat_washes.yaml"
+  hadcm3_fine: "peat_fine_dates.yaml"
+  trace_ii: "peat_trace_ii.yaml; on this machine only"
+expected, as changes from the fourth run:  # the forecasts already written for the national runs, taken as changes
+  washes 3.0: "bogs now -0.1 to -1.1 points; middle depth -0.1 to -0.3 m; hills -0.09 to -0.19 m; all bog peat -8 to -18 %"
+  washes 1.1: "bogs within 0.7 points of the middle rate; hills -0.02 to -0.09 m"
+  washes 5.5: "bogs within 0.7 points of the middle rate; hills -0.19 to -0.29 m"
+  hadcm3_fine: "bogs now -0.5 to +0.8 points, at 9,000 BP -0.4 to -1.7, at 7,000 -1 to +1; 98 % alike; middle depth -0.07 to +0.08 m"
+  trace_ii: "bogs now -0.2 to -2.5 points, at 9,000 BP -0.2 to -2.7, at 7,000 -2.5 to +0.5; 96 to 98 % alike; middle depth -0.17 to +0.03 m"
+broken, so that no national run follows: "the same arm differs from the nation; or the middle washing rate takes 3 points of bogs or more, or half the hills' depth"
