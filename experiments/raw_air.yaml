@@ -1,0 +1,16 @@
+# A third air: HadCM3's own months, corrected once by one rule for all dates. Written before any of it was made
+why: "oak at 9,000 BP on Breckland stands or falls with the usual air's wet spell there, and that spell is at a date whose correction is borrowed (raw_months.yaml). The finer dates alone may drop weather the model did make"
+rule: "at every thousand years the model's change from its own 0 BP, month by month: warmth added, rain multiplied, damp and cloud added, laid on the same measured year 0 as the usual air, 1901 to 1930. Wind is held, as the files give only its mean by direction. Cells of 3.75 by 2.5 degrees that are land in the model at 0 BP, spread 200 km as TraCE's second run is"
+names: {hadcm3_raw: "Singarayer and Valdes 2010, the set the release cites, and so the one that is judged", hadcm3_raw_fixed: "2017, plants fixed", hadcm3_raw_plants: "2017, plants changing"}
+beside the first: "the other two are run and shown as its range. None is chosen by its score, nor by any wood"
+standing: "off, by name. No licence stated: this machine only, never the box, nothing made from it given out"
+marks for hadcm3_raw:
+  the model's own shape: "in the three cells of raw_months.yaml, off the line between neighbours at 1,000, 7,000, 9,000 and 11,000 BP: July within 0.3 C of the raw months and May to September's rain within 4 points"
+  warmth by records: "finer_air.yaml's five places: by shape no worse than the usual air by over 0.1 C at any"
+  Folkestone: "inside the beetles' ranges at no fewer dates"
+  dryness: "Kent and Hawes Water dry at no fewer dates than under the usual air, 3 of 7 and 5 of 9; Kent wetter from 8,000 to 7,500 BP"
+expected:
+  shape: "met, as it is the same months; the spreading may cost 0.1 C and 2 points"
+  warmth by records: "level at Lochnagar, Hawes Water and Talkin; worse by 0.1 to 0.2 for Wateringbury's year, as raw winters warm too soon"
+  dryness: "worse in Kent, 1 or 2 of 7, for the 2010 set has rain 12 to 18 % over today's there from 11,000 to 7,000 BP; the 2017 sets 4 or more"
+  so: "hadcm3_raw fails on dryness, and the three disagree on whether the south-east was wet at 9,000 BP. Then the answer on oak is a range and no single air settles it"
