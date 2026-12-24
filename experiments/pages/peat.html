@@ -15,7 +15,7 @@ figure{margin:0}figcaption{font-weight:600}figcaption span{font-weight:400;color
 canvas{width:100%;display:block;image-rendering:auto;background:var(--sea);border-radius:6px}
 .key{display:flex;gap:0;align-items:flex-end;margin:12px 0 0}.key div{font-size:12px;color:var(--soft);text-align:left}.key i{display:block;width:46px;height:12px}
 .keys{display:flex;flex-wrap:wrap;gap:8px 44px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}th,td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}td:first-child,th:first-child{text-align:left}td.why{white-space:normal;text-align:left;min-width:280px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}th,td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}td:first-child,th:first-child{text-align:left}td.why{white-space:normal;text-align:left;min-width:320px}
 #tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;display:none;z-index:5;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.maps{grid-template-columns:1fr}}
 </style></head><body><main>
@@ -31,7 +31,7 @@ canvas{width:100%;display:block;image-rendering:auto;background:var(--sea);borde
 <div class="keys"><div class="key" id="k1"></div><div class="key" id="k2"></div></div>
 <h2>What is known to be wrong</h2>__FAULTS__
 <h2>Where the two differ most today, and which rule does it</h2><div class="scroll">__WHERE__</div>
-<h2>By thousand years</h2><p class="soft">Share of land with at least 0.1 m of peat, the middle depth there, and all peat in thousands of millions of cubic metres (km³). Land that is sea in landsim at that time is left out. Fens are the peat on floodplain only.</p><div class="scroll" id="tab"></div>
+<h2>By thousand years</h2><p class="soft">Share of land with bog (for landsim, any peat) of at least 0.1 m, the middle depth there, and all of it in km³; for wold plus the fens on floodplain, in km³. Land that is sea in landsim at that time is left out.</p><div class="scroll" id="tab"></div>
 <h2>How it was made</h2>__HOW__
 <div id="tip"></div></main>
 <script>
@@ -57,6 +57,7 @@ $('t').max=D.ages.length-1;$('t').value=D.ages.length-1;['t','arm','lay'].forEac
 let run=0;$('play').onclick=()=>{if(run){clearInterval(run);run=0;$('play').textContent='Play';return}$('play').textContent='Stop';if(+$('t').value==D.ages.length-1)$('t').value=0;draw();run=setInterval(()=>{if(+$('t').value>=D.ages.length-1){$('play').click();return}$('t').value++;draw()},900)};
 document.querySelectorAll('canvas').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H),i=y*W+x,m=v=>v==255||v===undefined?'not land':(v*D.step).toFixed(2)+' m',T=$('tip');if(!now.w)return;T.innerHTML=`${x} km E, ${H-1-y} km N<br>wold bog ${m(now.b[i])}, fen ${m(now.f[i])}<br>landsim ${m(now.l[i])}`;T.style.display='block';T.style.left=Math.min(e.clientX+14,innerWidth-190)+'px';T.style.top=e.clientY+14+'px'};c.onmouseleave=()=>$('tip').style.display='none'});
 const p=v=>(100*v).toFixed(0)+' %',n=v=>v.toFixed(2);
-$('tab').innerHTML='<table><tr><th>Years ago</th><th>landsim, land</th><th>depth, m</th><th>km³</th>'+D.arms.map(a=>`<th>wold bogs, ${SHORT[a]}</th><th>depth, m</th><th>km³</th><th>fens, km³</th>`).join('')+'</tr>'+D.table.map(r=>`<tr><td>${r.age?r.age.toLocaleString('en-GB'):'today'}</td><td>${p(r.landsim[0])}</td><td>${n(r.landsim[1])}</td><td>${r.landsim[2].toFixed(0)}</td>`+D.arms.map(a=>`<td>${p(r[a][0])}</td><td>${n(r[a][1])}</td><td>${r[a][2].toFixed(0)}</td><td>${r[a][4].toFixed(1)}</td>`).join('')+'</tr>').join('')+'</table>';
+const cell=v=>`<td>${p(v[0])} · ${n(v[1])} m · ${v[2].toFixed(0)}${v.length>4?' + '+v[4].toFixed(0):''}</td>`;
+$('tab').innerHTML='<table><tr><th>Years ago</th><th>landsim</th>'+D.arms.map(a=>`<th>wold, ${SHORT[a]}</th>`).join('')+'</tr>'+D.table.map(r=>`<tr><td>${r.age?r.age.toLocaleString('en-GB'):'today'}</td>`+cell(r.landsim)+D.arms.map(a=>cell(r[a])).join('')+'</tr>').join('')+'</table>';
 draw();
 </script></body></html>

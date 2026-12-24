@@ -11,7 +11,7 @@ WHY = {
     "under 10 m, under 800 mm": "Fenland and other low coasts. landsim’s part is half given: its ground there is dug by the mapped thickness of silt and peat. Then it lets the sea and the ground water rise and pond; wold has neither, and grows fens only on today’s floodplains, drawn apart from bogs.",
     "10 to 200 m, under 800 mm": "Both agree: hardly any.",
     "under 200 m, 800 to 1,200 mm": "wold holds water up wherever the ground cannot carry the spare rain away. landsim asks for rain 1.8 times the evaporation.",
-    "under 200 m, wetter": "The same rule on wetter ground; and in the first run wold’s litter stops rotting once it is under water, so bogs run deep.",
+    "under 200 m, wetter": "The same rule on wetter ground; and until it is mended wold’s litter stops rotting once it is under water, so bogs run deep.",
     "over 200 m, under 1,200 mm": "Drier hills: wold’s peat sheds water down its slope and stays thinner.",
     "over 200 m, 1,200 to 2,000 mm": "Nearly the same ground. wold’s peat loses water down the slope, landsim’s does not: half the depth.",
     "over 200 m, wetter": "Steep wet hills. landsim lets no peat start on ground steeper than its limit; wold only slows it.",
@@ -33,10 +33,10 @@ def main(figures: str, out: str) -> None:
             + (", so where the bogs lie is mostly the rain." if wet[0] >= s[0] else ", so wold’s own water adds a little to what rain alone tells."))
     d["headline"] = last
     rows = "".join(
-        f"<tr><td>{n[0].upper() + n[1:]}</td><td>{next(iter(v.values()))[0]:,}</td><td>{pct(v[last][3])}</td><td>{v[last][4]:.1f}</td>"
-        + "".join(f"<td>{pct(v[a][1])}</td><td>{v[a][2]:.1f}</td>" if v[a][1] >= 0.01 else "<td>0 %</td><td>–</td>" for a in arms) + f"<td class=why>{WHY[n]}</td></tr>"
+        f"<tr><td>{n[0].upper() + n[1:]}</td><td>{next(iter(v.values()))[0]:,}</td><td>{pct(v[last][3])} · {v[last][4]:.1f} m</td>"
+        + "".join(f"<td>{pct(v[a][1])} · {v[a][2]:.1f} m</td>" if v[a][1] >= 0.005 else "<td>0 %</td>" for a in arms) + f"<td class=why>{WHY[n]}</td></tr>"
         for n, v in d["where"].items())
-    where = "<table><tr><th>Land, by height and yearly rain</th><th>km²</th><th>landsim</th><th>depth, m</th>" + "".join(f"<th>wold bogs, {RUNS[a]}</th><th>depth, m</th>" for a in arms) + f"<th style='text-align:left'>What does it</th></tr>{rows}</table>"
+    where = "<table><tr><th>Land, by height and yearly rain</th><th>km²</th><th>landsim</th>" + "".join(f"<th>wold, {RUNS[a]}</th>" for a in arms) + f"<th style='text-align:left'>What does it</th></tr>{rows}</table>"
     ways = [("landsim, half given in the lowlands", score[last]["landsim's peat"]), ("the wettest squares, as many as landsim’s", score[last]["the wettest squares, as many as landsim's peat"])]
     for a in arms:
         ways += [(f"wold, {RUNS[a]}", score[a]["wold's bogs"]), ("the wettest squares, as many as wold’s", score[a]["the wettest squares, as many as wold's bogs"])]
@@ -44,7 +44,7 @@ def main(figures: str, out: str) -> None:
               + "".join(f"<tr><td>{n}</td>" + "".join(f"<td>{pct(x)}</td>" for x in v) + "</tr>" for n, v in ways) + "</table>")
     faults = "<ul>" + "".join(f"<li>{t}</li>" for t in [
         f"<b>Bogs start too early.</b> Half of wold’s begin within {11700 - d['begun'][last][1]:.0f} years of the start, landsim’s within {11700 - d['begun']['landsim'][1]:.0f}. Dated peat across Britain starts over thousands of years.",
-        f"<b>First run: too thin by an eighth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter does not go on rotting under water, so flat wet ground grows 5 to 20 m, and {d['deepest']['warmth']:.0f} m in the deepest square.",
+        f"<b>First run: too thin by a sixth, and too deep on flat wet ground.</b> The water was read at its driest moment of each step, which the corrected run mends. Litter does not go on rotting under water, so flat wet ground grows 5 to 20 m, and {d['deepest']['warmth']:.0f} m in the deepest square.",
         "<b>Wet hills are on the old evaporation</b> in the default run: too little is lost there. The run by sun, damp and wind is the other choice.",
         "<b>Fens lie where today’s floodplains are: that is given, not found,</b> and nothing is scored with it. Each is also given 10 mm of ground water a month, so nearly every floodplain grows a fen, in dry country too, though its summer water there is too deep.",
         "<b>Not in wold:</b> the rising sea and the land lost to it, silt, lakes, trees, fire, cutting and draining, Ireland. landsim’s Ireland is drawn and not scored.",
