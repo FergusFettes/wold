@@ -154,6 +154,8 @@ engine.squares.HANGS,what has a meaning only over such a depth,prior,,none,in th
 engine.held.WINTER,"December to March, the months of the soil surveyors' wetness",prior,,none,in the code
 engine.held.QUARTER,a quarter of a normal spread from its middle,prior,,none,0.6744897501960817
 engine.held.LETS_DOWN,"m a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses",adapted,"MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)",none,in the code
+engine.held.SUBSOIL,"m a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess",adapted,"Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon)",none,in the code
+engine.held.SPREAD,"deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess",adapted,"Lilly 1994, table 4",none,1.2017335407903693
 engine.held.SHUT,"lake clay, marsh clay and peat let down less than any winter's rain",prior,,none,in the code
 sources.ground.LAID_ROCK,classes that a unit named by age may come from,prior,,none,in the code
 sources.ground.UNIT_RULES,units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales,prior,,none,in the code
