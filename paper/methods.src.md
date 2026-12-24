@@ -377,7 +377,7 @@ $$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln
 
 **The slow clock.** The ground moves once a century, after 20 years of water worked in 20 steps a month. The litter of those years is averaged, not their water: it falls off so fast with depth that wet years bring most of it. Against moving the ground every ten years, 99.4 % of squares are alike in being bog or not, and nine depths in ten are within 1.9 % (`experiments/peat_nation.yaml`).
 
-**Climate.** Each month's change since then comes from a climate model, laid on today's averages by way of the measured step from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn on top. The default is HadCM3's snapshots every thousand years (Beyer et al. 2020). Seven of them were made in another way than the rest, so the same model is also run without those, and TraCE-21K-II (He and Clark 2022) stands beside it as a second model.
+**Climate.** Each month's change since then comes from a climate model, laid on today's averages by way of the measured step from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn on top. The default is HadCM3's snapshots every thousand years (Beyer et al. 2020). Seven of them were made in another way than the rest, so the same model is also run without those.
 
 **Where bogs are today.** Run over all Britain at 1 km, from bare ground, wold grows bog on 29.6 % of squares, 1.56 m deep at the middle one and 0.98 m on hills. It is held against the mapped peat of 94,235 squares that took no part in making it, though the bog rule for present-day runs had been scored on them, and against a plain rule: as many of the squares where rain most exceeds evaporation. landsim, the other model here, is set beside both at equal ground.
 
@@ -391,17 +391,17 @@ $$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln
 
 "Take the wettest squares" places today's bogs as well as 11,700 years of peat on wold's water. What the history adds is depth, age and spread, and each needs its own evidence (`experiments/peat_look.py`).
 
-**How early they spread.** Which squares are bog today hardly depends on the climate: under each of the other two, 98 squares in 100 or more are as under HadCM3. The middle depth moves by up to xx m. The spread before 7,000 years ago does depend on it, and is to be given as a range (`experiments/peat_sample.py`, 7,971 squares; the runs of this table wash no peat off).
+**How early they spread.** Which squares are bog today hardly depends on those seven dates: without them 98 squares in 100 are the same. The middle depth moves by 0.1 m. The spread before 7,000 years ago does depend on them, and is to be given as a range (`experiments/peat_sample.py`, 7,971 squares; the runs of this table wash no peat off).
 
-| Bog, share of squares | HadCM3 | HadCM3 without the seven dates | TraCE-21K-II |
-|---|---|---|---|
-| 11,000 years ago | 17.4 % | 16.5 % | xx % |
-| 9,000 | 27.5 % | 23.0 % | xx % |
-| 7,000 | 28.8 % | 25.0 % | xx % |
-| 5,000 | 29.2 % | 28.5 % | xx % |
-| today | 30.5 % | 29.2 % | xx % |
+| Bog, share of squares | HadCM3 | HadCM3 without the seven dates |
+|---|---|---|
+| 11,000 years ago | 17.4 % | 16.5 % |
+| 9,000 | 27.5 % | 23.0 % |
+| 7,000 | 28.8 % | 25.0 % |
+| 5,000 | 29.2 % | 28.5 % |
+| today | 30.5 % | 29.2 % |
 
-The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3, 92 % without the seven dates, and xx % under TraCE-21K-II, which has none at the 31 places with peat before 9,000 years ago (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020). Dates that are from the base say the start is too early: on hills with mapped peat, bogs grown by simpler rules began 5,400 years before the dated bases of the same squares (`experiments/bog_history.yaml`), and the rules here start them no later.
+The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020). Dates that are from the base say the start is too early: on hills with mapped peat, bogs grown by simpler rules began 5,400 years before the dated bases of the same squares (`experiments/bog_history.yaml`), and the rules here start them no later.
 
 **Depth.** Hill bogs are 0.98 m deep in the middle, and the middle of 81 probes on hills with mapped peat is 0.68 m: too deep. In the Fens peat is thin and late on today's ground, since the silt that lies there now keeps the sea out.
 
@@ -618,4 +618,4 @@ Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a y
 
 *Consulted directly:* Allen et al. 1998, FAO-56, chapters 3 and 4. Clilverd et al. 2013, doi 10.1080/02626667.2013.774089. Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D. Petit and Pauquet 1997. Spencer 2016, sections 5.1 and 5.5. House et al. 2016, Boxford groundwater levels, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6. Stutter et al. 2026, riparian water tables, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2. Frolking et al. 2010, Earth System Dynamics 1. Swinnen et al. 2019, Biogeosciences 16.
 
-*Cited through other works:* He and Clark 2022, the data alone. Li et al. 2018. Pawson et al. 2008. Payne et al. 2016, its table of dates alone. Reimer et al. 2020, the curve alone. Scourse et al. 2024, the data alone. Beyer, Krapp and Manica 2020. Brutsaert 2008. Clymo 1984. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).
+*Cited through other works:* Li et al. 2018. Pawson et al. 2008. Payne et al. 2016, its table of dates alone. Reimer et al. 2020, the curve alone. Scourse et al. 2024, the data alone. Beyer, Krapp and Manica 2020. Brutsaert 2008. Clymo 1984. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).
