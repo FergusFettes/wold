@@ -29,7 +29,7 @@ def main(store: str, lines: str, folder: str) -> None:
     drift, rock = (np.array(n)[np.nan_to_num(f[k][r, c]).astype(int)] for n, k in ((DRIFT_UNITS, "drift_unit"), (ROCK_UNITS, "rock_unit")))
     unit = kind(drift, rock)
     spare = (f["pr"][r, c][:, WINTER].sum(1) - f["pet"][r, c][:, WINTER].sum(1)) / DAYS
-    rule = held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c])
+    rule = np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c]))  # none held where the ground is not known
     learnt = {}
     for name, what in (("tight share, learnt", deep < 999), ("gleyed share, learnt", yes)):
         learnt[name] = np.zeros(len(rows))
@@ -43,7 +43,7 @@ def main(store: str, lines: str, folder: str) -> None:
     where, rng = [np.flatnonzero(square == b) for b in np.unique(square)], np.random.default_rng(0)
     again = [np.concatenate([where[i] for i in rng.integers(len(where), size=len(where))]) for _ in range(300)]
     even = np.repeat(np.median(spare) * DAYS / 4, 12 * len(rows)).reshape(-1, 12)
-    scores = {"the rule": rule, "the rule at the middle rain": held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even), "winter rain alone": spare, **learnt, "wold's depth now": -now}
+    scores = {"the rule": rule, "the rule at the middle rain": np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even)), "winter rain alone": spare, **learnt, "wold's depth now": -now}
     scores |= {f"{k}, ranks added to wold's depth": rankdata(v) + rankdata(-now) for k, v in list(scores.items())[:1] + list(learnt.items())}
     for k, v in scores.items():
         print(f"  {k:55s} {ahead(v, yes):.3f}  {np.quantile([ahead(v[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}")
