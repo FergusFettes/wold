@@ -401,7 +401,11 @@ $$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln
 | 5,000 | 29.2 % | 28.5 % |
 | today | 30.5 % | 29.2 % |
 
-The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020). Dates that are from the base say the start is too early: on hills with mapped peat, bogs grown by simpler rules began 5,400 years before the dated bases of the same squares (`experiments/bog_history.yaml`), and the rules here start them no later.
+The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020).
+
+Dates from the base of the peat show that wold cannot tell when a bog began. Against 27 dated bases in 14 places its starts are 5,130 years out on average, and 4,400 years too early in the middle place. One age given to every bog in Britain is 2,030 years out (`experiments/bog_mark.py`, output in `bog_mark_time.txt`). Nor does it tell which dated peats had begun, against ground 10 to 50 km from them: it does so no better than chance, and no better than the rainiest squares do (`bog_mark_place.txt`). Soils that clog with age, water that drains to the nearest hollow and squares worked in five parts were tried, and all fail the same test. They start bogs 1,200 to 2,300 years too late in the middle place, because many places never get one.
+
+No model at 1 km could be told the date of a single bog. Cores from one bog are 2,300 years apart in the middle, two bogs in different places 2,650 (`experiments/bog_dates_apart.py`). What can fairly be asked is the share of bogs begun by each date. There wold has 79 % begun by 6,000 years ago, where 43 % of the dated places had.
 
 **Depth.** Hill bogs are 0.98 m deep in the middle, and the middle of 81 probes on hills with mapped peat is 0.68 m: too deep. In the Fens peat is thin and late on today's ground, since the silt that lies there now keeps the sea out.
 

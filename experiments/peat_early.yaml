@@ -266,3 +266,9 @@ six runs by a mark written by others who had seen no score:  # mark-bog-dates.md
   the older mark, dated peats in time, %: {now: 90.2, clog: 71.3, pair: 65.2, parts: 79.3, ground: 69.5, fifths: 77.4}  # one-sided, bog everywhere from the start wins it; fifths foretold 76
   limits: "14 places are few. Four runs met these bases before. A fen by a lake or the sea may be left out, as floodplain is a share of the whole square. Starts are at 0.1 m, somewhat after the first peat"
   so: "soils that clog turn bog that comes 4,400 years too early into bog that comes 1,200 to 2,300 too late, and no run knows which place comes first. The way to a hollow, once mended, makes flat ground drier and so its bog later still. Nothing here is ready to be a default, and today's is no better"
+the mark, said more plainly:
+  place: "asks whether dated peat had begun, square by square, against ground 10 to 50 km off; today's map of peat is another score. The default is not shown better than chance either: +0.050, -0.043 to 0.141"
+  late, how: "with clogging soils places part in two. Half have begun by 6,000 years ago, near the 0.43 of the bases, then none till after 2,000, and 3 of 14 never. So the lateness is ground that hardly gets a bog, and not bogs that start late: look at what keeps it dry, not at the rate of clogging"
+can one bog's date be asked of a square:  # bog_dates_apart.py, open bases
+  years apart, in the middle: "two cores of one base 2,324 (6 bases, 1,097 to 3,952); two bases of one place 2,940 (4 places, 1,561 to 6,466); two bases of different places 2,647"
+  so: "no. Neighbours differ as much as strangers. What may be asked is the share begun by each 1,000 years; asked after the scores were seen, and it saves no run: the largest gap is 0.71 today, 0.50 clog and parts, 0.57 the rest, where chance among 14 places gives about 0.35"
