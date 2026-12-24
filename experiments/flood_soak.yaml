@@ -30,3 +30,4 @@ with trees, weald's bench:  # wold 90b5929, weald 3a3e412; 300 years, 2 seeds, w
   flood-soak: "fen 23.4 to 10.5 m2/ha, alder 10 to 72 %; clay floodplain 40.5 to 10.5, sand 39.1 to 13.5; summer water there 1.2 to 0.5 m. Far more than foretold, and thinner than any floodplain wood weald knows"
   evaporation by sun on the soil, on top: "1 to 4 m2/ha back on floodplains, nothing in fens"
   so: "flood-soak stays off. Once full, the ground lets water go only sideways, slowly, or to plants; in fens not sideways at all"
+  default: "flood-river, from 2026-12-24, wherever runs carry the stream beside a place. The old rule is --no-flood-river"

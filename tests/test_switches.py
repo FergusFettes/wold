@@ -145,6 +145,17 @@ def test_flood_years_do_not_depend_on_what_each_run_takes_from_the_stream():
     np.testing.assert_array_equal(switches.floods(replace(p, near=by_run), w), switches.floods(p, w))
 
 
+def test_flood_days_follow_the_stream_beside_a_place_unless_told_not_to():
+    flows = np.random.default_rng(1).gamma(2.0, 100.0, (len(record().tas) + 1, 2, 12))
+    a, _ = ground([0, 1], CASES, [0], flood_years=True, flows=flows)
+    b, _ = ground([0, 1], CASES, [0], flood_years=True, flows=flows, flood_river=False)
+    c, _ = ground([0, 1], CASES, [0], flood_years=True)
+    assert a.flood_river and not b.flood_river and not c.flood_river
+    np.testing.assert_allclose(a.floods, switches.flood_months(flows[:-1]).sum(-1))
+    np.testing.assert_array_equal(b.floods, c.floods)
+    assert a.floods.mean(0) == pytest.approx(1)
+
+
 def test_flood_years_on_a_bog_are_those_of_its_ground_under_trees():
     w = Weather(TAS, PR, PET, record(), np.zeros((1, 1), int), np.zeros(1, int), ["simple"])
     bog = replace(PLACES, bog=np.array([False, True, False]))
