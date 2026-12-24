@@ -1,0 +1,14 @@
+# Bog as a ground class of its own in joined runs, by the share of a square's five parts that hold peat. Agreed with the reviewer and palimpsest before it was built
+rule:
+  share: "n of five parts bog: n/5 of the ground that is neither bank, floodplain nor water, taken from the slope classes in proportion. The parts are cut from that ground alone; where they are cut from the whole square, its valley floor is counted twice, and the boxes are run both with n/5 and with n/5 less the floodplain's share"
+  water and depth: "both of the middle wet part, the drier of the two when n is even"
+  no flicker: "a part is bog from 0.1 m, and stays so till under 0.01 m; how often one goes back is printed"
+  trees: "go with the ground and meet the bog's water: weald's Model.transfer for stems in bins. A run through history with individuals must refuse the class"
+  order: "bog is the last land class; MapGround hands on the list, names and order"
+  old files: "one depth a square runs as before to the bit, with no such class. The file's head says which rule a reader is to use"
+saved: "peat by part and century, each part's way to a hollow, drainage and true slope, and the commit of the function that cut them"
+tests: "shares add to 1, and water, bank and floodplain do not move, for n from 0 to 5; an old file to the bit"
+order of runs, four boxes of 10 km, 6,000 years ago and today, three paired seeds:
+  1: "today's bogs by the old road and by the new, as five equal parts. Stands agree within what seeds give, or stop: the fault is in the class"
+  2: "today's bogs against `fifths` on mended hollows, both by the new road: basal area, cover, first three species"
+known coarse: "bog moves by fifths of a square, so a fifth of its slopes can turn in one century"
