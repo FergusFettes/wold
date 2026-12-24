@@ -79,6 +79,8 @@ def from_store(root: Path, name: str, commit: str) -> dict:
     guessed = [f"`{k}` rests on {n} assumed number{'s' * (n > 1)}." for k in fields if (n := card.priors(k, m["water"])[0])]
     first = next((f for f in files if "elevation" in f["fields"] and f["bounds"][2] - f["bounds"][0] >= 100 * m["res"]), files[0])
     return {
+        "first": [f"**This is worked out by a computer program, wold, from the maps credited below. It is not a survey: nobody visited these {m['res']:g} m squares.** Fields marked *Guessed* follow from "
+                  "assumed rules. Use them to compare one kind of ground with another, or to start a model from; not as the true value at a place."],
         "name": name, "title": f"The ground of {m['region'].title()} on a {m['res']:g} m grid", "files": files, "fields": fields, "extra": {},
         "made": {"package": "wold", "version": m["wold"], "commit": commit},
         "holds": [f"`{stem}/`: {ny} x {nx} cells of {m['res']:g} m, {m['crs']}, {len(m['blocks'])} GeoTIFFs. {water}",
@@ -94,7 +96,7 @@ def from_store(root: Path, name: str, commit: str) -> dict:
 
 def from_folder(root: Path) -> dict:
     """Any folder with a release.yaml: `name`, `title`, `made` (package, version, commit), `fields` (name: units, missing, note), `files` (path, fields, sources, and crs, res and
-    bounds if it is a map), `holds`, `how`, `guessed`, `faults`, `not_for`, `try`; and `sources`, for those that wold's own list lacks, in the form of that list."""
+    bounds if it is a map), `first` (lines for the top of the card, if any), `holds`, `how`, `guessed`, `faults`, `not_for`, `try`; and `sources`, for those that wold's own list lacks, in the form of that list."""
     d = yaml.safe_load((Path(root) / "release.yaml").read_text())
     if lacks := {"name", "title", "made", "fields", "files", "holds", "how", "guessed", "faults", "not_for", "try"} - set(d):
         raise ReleaseError(f"release.yaml says nothing of {sorted(lacks)}")
@@ -234,20 +236,31 @@ def _map(root: Path, files: list[dict]) -> str | None:
     return "map.png"
 
 
+def _names(fields: dict[str, dict]) -> list[str]:
+    """What the numbers of each class field stand for."""
+    said: dict[str, list[str]] = {}
+    for part in fields.values():
+        for k, v in part.items():
+            if "values" in v:
+                said.setdefault(", ".join(f"{i} {str(n).replace('_', ' ')}" for i, n in enumerate(v["values"])), []).append(f"`{k}`")
+    return [*(["## Class numbers", ""] if said else []), *[f"- {', '.join(dict.fromkeys(ks))}: {names}." for names, ks in said.items()], *([""] if said else [])]
+
+
 def _card(m: dict, parts: list[dict], picture: str | None) -> str:
     terms, title = m["licence"], parts[0]["title"] if len(parts) == 1 or len({p["title"] for p in parts}) == 1 else "; ".join(p["title"] for p in parts)
     hub = HUB_LICENCE.get(terms["name"].split(",")[0], "other")
     head = {"pretty_name": title, "license": hub} | ({"license_name": re.sub(r"[^a-z0-9]+", "-", terms["name"].lower()).strip("-")[:60]} if hub == "other" else {}) | {"tags": ["geospatial"]}
-    every = lambda k: list(dict.fromkeys(v for p in parts for v in p[k]))  # noqa: E731
+    every = lambda k: list(dict.fromkeys(v for p in parts for v in p.get(k, [])))  # noqa: E731
     made = "; ".join(f"{k}: {v['package']} {v['version']}, commit {v['commit']}" for k, v in m["made"].items())
     cite = (f"{m['author']}. " if m["author"] else "") + f"{title}. {made}."
     lines = ["---", yaml.safe_dump(head, sort_keys=False, allow_unicode=True).rstrip(), "---", "", f"# {title}", ""]
+    lines += [*every("first"), *([""] if every("first") else [])]
     if picture:
         lines += [f"![Height of the land, with its lakes]({picture})", ""]
     lines += ["## What it holds", "", *[f"- {v}" for v in every("holds")], "", "| Field | Unit | What it is |", "|---|---|---|"]
     for name, fields in m["fields"].items():
         lines += [f"| `{k}`{'' if len(parts) == 1 else f' ({name})'} | {v['units']} | {str(v['note']).replace('|', '/')}{' **Guessed.**' if v.get('guessed') else ''} |" for k, v in fields.items()]
-    lines += ["", "Gaps are NaN unless `release.json` says otherwise. It also gives each file's box, cell size, sources and checksum, and the names behind the numbers of each `enum`.", "", "## Open it", "", "```python", *[p["try"].rstrip() for p in parts], "```", ""]
+    lines += ["", "Gaps are NaN unless `release.json` says otherwise. It also gives each file's box, cell size, sources and checksum, and the names behind the numbers of each `enum`.", "", *_names(m["fields"]), "## Open it", "", "```python", *[p["try"].rstrip() for p in parts], "```", ""]
     lines += ["## How it was made", "", *[f"- {v}" for v in every("how")], "", "## What is guessed", "", *[f"- {v}" for v in every("guessed") or ["Nothing."]], "", "## Known faults", "", *[f"- {v}" for v in every("faults") or ["None known."]], ""]
     lines += ["## What it is not for", "", *[f"- {v}" for v in every("not_for")], "", "## Licence", "", f"{terms['name']}. The terms of each source are in `LICENSE`.", "", *[f"- {t}" for t in terms["restrictions"]], *([""] if terms["restrictions"] else [])]
     lines += ["## Credits", "", *[f"- {s['title']}: {s['licence']['attribution']}" for s in m["sources"].values()], "", "## How to cite", "", cite, ""]
