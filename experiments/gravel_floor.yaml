@@ -44,3 +44,8 @@ outcome, second run:  # m; one step a month, as wold's default, and then twenty
   soaking on a shut floor, twenty steps: "Wicken winter 0.06 and summer 0.27, where one step gave 0.12 and 0.44, measured 0.11 and 0.48. Hunworth summers 0.09, 0.62, 0.80, winters 0.01, 0.00, 0.36. There the water has no way out, so the fault is smaller"
   the step itself: "Wicken without floods: winter 0.48 m with one step and 0.32 with twenty, summer 0.61 and 0.48. So about half of the fen's dry winter is the length of the step"
 before a bench: "how many steps a month held ground needs. Expected: 4 come within 0.05 m of 20 in every season"
+steps a month, result:  # 4, 10 and 20
+  "4": "within 0.05 m of 20 in every usual season; a single winter up to 0.12 out (Hunworth 2009, 1.07 for 0.95), and with floods on an open floor 0.05"
+  "10": "within 0.03 everywhere"
+  so: "one step to four mends most of it. The engine's soil level `fine` takes 20 and can be used now. The default stays at one until trees are run on it"
+stands: "frozen and off. Waits for a bench with trees at four steps or more; Yarnton unopened"
