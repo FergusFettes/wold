@@ -114,7 +114,7 @@ steps coarser than 20, result:  # 400 squares, against 20 steps
   4 steps: "97.6 % alike, bogs 0.7 and 2.0 points short, depth 10.5 % off and 31 at nine in ten. FAILED, where a pass was foretold"
   2 steps: "94.9 % alike, 4.4 and 5.8 points short. Fails"
   used: "20 for runs that are kept; 10 for trials"
-the ground before, result:  # experiments/ground_before.py; 1,616 s on 14 threads; climate from the open release, which moves only the years before 11,000
+the ground before, result:  # experiments/ground_before.py, a fen counted from its first 10 cm, which puts the older run at 2,100 years where 1,600 stands above; 1,616 s on 14 threads; climate from the open release, which moves only the years before 11,000
   above 20 m: "bogs alike on every square, fens on 31.8 % in both. Held"
   dry floodplain squares under 10 m: "peat on 39 %, 0.52 m in the middle, begun 3,700 years ago, for 27 %, 0.23 m and 2,000. Held"
   the Fens: "peat on 55 %, 0.76 m in the middle, begun 5,100 years ago, for 32 %, 0.24 m and 2,100. FAILED on the good side: 35 to 50 % and 3,500 to 4,500 were foretold"
