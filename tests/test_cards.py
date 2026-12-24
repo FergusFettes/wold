@@ -80,3 +80,13 @@ def test_wells_are_measured_from_the_stream_the_engine_drains_to(monkeypatch):
 
     d = {"cell_height": np.array([100.0]), "area": np.array([[0.25, 0.75]]), "height": np.array([[0.0, 20.0]])}
     assert over_stream(d, np.array([95.0])) == pytest.approx([10.0])  # the stream lies at 85 m
+
+
+def test_a_check_set_aside_is_shown_with_its_reason_and_not_run(folder, capsys):
+    root, add = folder
+    (root / "cards.yaml").write_text("0:\n  title: T\n  checks:\n    '0.1': {title: a, for: G, when: now, parked: no data yet}\n    '0.2': {title: b, for: G, when: now, void: the survey was wrong}\n")
+    add("0.2", "1 / 0")
+    assert cards.cards(root) == 0
+    text = capsys.readouterr().out
+    assert "PARKED" in text and "no data yet" in text and "VOID" in text and "the survey was wrong" in text
+    assert "PARKED 1, VOID 1" in text and "no check yet" not in text and not (root / "results").exists()

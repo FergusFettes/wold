@@ -26,6 +26,7 @@ def run(level, data):
 - **value**: one number. Lower is better, unless you return `better="higher"`.
 - **baseline**: what the simplest rule scores: the old rule, or random. A pass that does not beat it prints PART. Return `partial=True` when only some of the check is covered.
 - **passed**: `None` for a check that is only reported.
+- A check set aside says so in `cards.yaml`: `parked: why` or `void: why`. It prints PARKED or VOID with the reason, needs no file, and is not run.
 - Missing data prints NOT RUN and an error prints BROKEN. Neither is a pass. Let `FileNotFoundError` through.
 - Results go to `results/<id>.jsonl`, added to and never rewritten. Commit them. "Better" and "worse" are against the last commit.
 - A check scores wold's own code: import it, do not copy it. It may not change wold.

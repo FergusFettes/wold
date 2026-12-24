@@ -24,6 +24,7 @@ KINDS = ("open", "split", "spent", "look")
 PARTS = ("build", "test", "sealed")
 FEW = 30  # under this many places, half build and half test, with none sealed
 LEVELS = ("quick", "standard", "full")
+SET_ASIDE = ("parked", "void")  # said in cards.yaml with the reason; such a check needs no file, and is not run if it has one
 NEEDED = {"id", "mark", "data", "licence", "kind", "expected", "levels", "minutes"}
 SAME = 0.01  # a value within this share of the last one has not changed
 
@@ -186,7 +187,11 @@ def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = Tru
     if odd := set(found) - known:
         raise SystemExit(f"{PACKAGE}: not in cards.yaml: {', '.join(sorted(odd))}")
     want = lambda i: not only or any(i == o or i.split(".")[0] == o for o in only)  # noqa: E731
-    for i, (p, c) in found.items():
+    aside = {i: (k, c[k]) for card in listed.values() for i, c in card["checks"].items() for k in SET_ASIDE if c.get(k)}
+    for i, (k, why) in aside.items():
+        if want(i):
+            out[i, "", ""] = {"state": k.upper(), "note": why}
+    for i, (p, c) in ((i, f) for i, f in found.items() if i not in aside):
         for level, part in ((lv, pt) for lv in c["levels"] for pt in c.get("parts", ("",)) if want(i)):
             if part == "sealed" and not release:
                 out[i, level, part] = {"state": "SHUT", "note": "sealed: opened for a release, with --release"}
