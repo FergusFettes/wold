@@ -66,6 +66,14 @@ Costs are for all Britain at 1 km, 239,521 squares, one thread of a laptop under
 | Size of a pixel, for choke points | 50, 100, 250 m | | see check 6.11 | see check 6.11 | `checks/c6_11_pixel_size.py` |
 
 
+Three sets have names, in `wold.settings`; any one axis may be set apart.
+
+| Set | Cell | Water steps a month | Peat steps a month | Slow ground moved | Years worked for each move | Trees and water meet |
+|---|---|---|---|---|---|---|
+| quick | 1 km | 1 | 10 | each 100 years | 10 | each 10 years, untested |
+| standard | 1 km | 4 | 20 | each 100 years | 20 | each year |
+| full | 250 m | 20 | 80 | each 10 years | 10 | each year |
+
 ## Card 1. Ground
 
 | # | Check | For | Against | Pass mark | State | When |

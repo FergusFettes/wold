@@ -13,13 +13,13 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from wold.engine import Places
-from wold.engine.core import STEPS
 from wold.grid import Grid
 from wold.history.climate import Past, lattice
 from wold.history.guard import BRITAIN
 from wold.history.peat import BOG_M, START, bogs, fens
 from wold.history.sea import Behind, behind
 from wold.history.start import places
+from wold.settings import NAMED
 from wold.sources import Raw
 from wold.sources.climate import sunny
 from wold.store import fetch
@@ -93,7 +93,7 @@ def run(path: str, out: str, processes: str, steps: str, arms: str = "2", rules:
 
 def month(steps):
     """The engine's options for a month in `steps` steps."""
-    return {"steps": STEPS | {"detailed": steps, "simple": steps}, "level": "mean", "free_steps": 1}  # peat_speed.yaml
+    return NAMED["standard"].but(peat_steps=steps).peat()
 
 
 def timed(args):
