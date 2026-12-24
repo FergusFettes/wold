@@ -1,6 +1,6 @@
 """Why July of 7,000 BP differs between wold's past climate and landsim's, both from the same model's snapshots (past_summers.yaml). By places in the
 south-east: today's July, the step back to before the warming, the model's change, and what smoothing does to it.
-uv run python experiments/past_summers.py STORE     from the folder that holds out/ and data/"""
+uv run python experiments/past_summers.py STORE [MODEL]     from the folder that holds out/ and data/; MODEL for the last table alone"""
 
 import sys
 from pathlib import Path
@@ -74,7 +74,7 @@ def taken(pr, pet):
 
 whole = fetch(BOX, "open", Path(sys.argv[1])).fields
 land = np.isfinite(whole["pr"]).all(-1) & (np.nan_to_num(whole["site_fraction[class]"])[..., 1:].sum(-1) > 0)
-climate = box(Path(sys.argv[1]), BOX, raw)
+climate = box(Path(sys.argv[1]), BOX, raw, *sys.argv[2:])
 ages = {k: {n: a[land].T for n, a in climate(1000 * k).items()} for k in range(12)}
 print(f"\nland of E 480-640, N 130-340 km, {land.sum():,} squares\n{'BP':>7s}{'July':>8s}{'rain':>7s}{'May-Aug':>9s}{'wanted':>8s}{'taken/wanted':>14s}{'July over the thousand years either side':>42s}")
 july = np.array([c["tas"][JULY].mean() for c in ages.values()])

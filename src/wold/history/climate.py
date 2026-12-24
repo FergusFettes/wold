@@ -3,7 +3,8 @@
 HadCM3 snapshots every thousand years (Beyer et al. 2020) as changes from the model's own year 0, on wold's averages, by way of the step from
 1901-1930 to 1981-2010 in HadUK-Grid. The snapshots are read from their author's release for pastclim, doi 10.5281/zenodo.7062281, CC BY 4.0.
 
-By name, `trace`: CHELSA-TraCE21k (Karger et al. 2023, doi 10.16904/envidat.211), CC BY-SA 4.0, every century. What is made from it carries that licence and credit."""
+By name, `trace`: CHELSA-TraCE21k (Karger et al. 2023, doi 10.16904/envidat.211), CC BY-SA 4.0, every century. What is made from it carries that licence and credit.
+Its winters before 6,000 BP are far too cold, by fresh water the run put in the sea (He & Clark 2022; experiments/trace_climate.yaml)."""
 
 from pathlib import Path
 
