@@ -704,12 +704,12 @@ rules:
     numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
     how: 'ground for a tree model over a window of the national map'
   the sea behind the rivers:
-    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels]
+    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels, history.coast.coast, history.coast.Coast.sea]
     equation: "level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year"
     status: adapted
     cite: 'Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage'
     read: none
-    numbers: {0.5: 'middle of a pixel', 1.0e+3: 'metres in a kilometre', 1230: 'rows of the national grid', 660: 'its columns', 27700: 'the national grid', 4326: 'latitude and longitude'}
+    numbers: {0.1: 'm, keeps land over the sea and sea floor under it today', 0.5: 'middle of a pixel; half a square', 1.0e+3: 'metres in a kilometre', 660000: 'm, the national grid', 1230000: 'm, the national grid', 1230: 'rows of the national grid', 660: 'its columns', 27700: 'the national grid', 4326: 'latitude and longitude'}
     how: "an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off"
   bogs and fens through time:
     code: [history.peat.bogs, history.peat.fens, history.peat.ground, history.peat.weather, history.peat._kept]
@@ -855,6 +855,8 @@ tables:     # lookup tables and single constants in the modules
   history.peat.BOG_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
   history.peat.DEEP_M: {status: prior, cite: 'landsim priors/water.yaml, 1 to 2.5', what: 'm of water in which reeds and sedges still lay peat'}
   settings.NAMED: {status: measured, cite: '', what: 'quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)'}
+  history.coast.RES: {status: prior, cite: own, what: 'm, a cell of the national map'}
+  history.coast.ABROAD_KM2: {status: prior, cite: own, what: 'km2, the least dry land outside the store that counts as another country and not a bank'}
   history.grown.CENTURY: {status: prior, cite: own, what: 'years between moves of peat and sea under the trees'}
   exchange.CELL_M: {status: prior, cite: own, what: 'm, a cell of the national map'}
   exchange.LEVEL_YEARS: {status: prior, cite: own, what: 'years over which trees meet the mean water level'}

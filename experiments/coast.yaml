@@ -6,3 +6,8 @@ expected:
   Europe: "land runs unbroken from Kent or Norfolk to the window's east edge until 9,000 to 8,000 years ago"
   islands: "Wight joined until 8,000 to 7,000 years ago; Anglesey until 10,000 to 8,000; Orkney and the Outer Hebrides cut off from the mainland by 11,000"
 checks: "against dates remembered from the literature, for blunders only. The HOLSEA points stay shut"
+result:  # experiments/coast.py, on squares nearer to Britain than to Ireland, Man or the Continent
+  land in the window: "11,000 years ago 1.29 times today's, 10,000 1.21, 9,000 1.16, 8,000 1.09, 7,000 1.04, 5,000 1.02. Less than foretold at 11,000, a little more at 5,000"
+  Europe: "last joined 9,600 years ago, sooner cut off than foretold. The map ends 660 km east, off Norfolk, so a way in further out over the Dogger hills is not seen"
+  islands: "Wight cut off 7,700 years ago, as foretold; Anglesey never, as its strait is narrower than a square; Orkney, Lewis, Mull and Man at every age"
+still missing: "what the drowned land was like. The store has no rock, soil, rivers or climate there; the nearest land's would be a guess. And the map would have to reach further east for the way in"

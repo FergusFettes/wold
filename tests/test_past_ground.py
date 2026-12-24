@@ -137,3 +137,14 @@ def test_what_was_laid_since_comes_off_low_ground_only():
     drift, high = np.array(["peat", "peat", "till", "alluvium"]), np.array([3.0, 300, 3, 3])
     assert laid_since(drift, high).tolist() == [2, 0, 0, 3]
     assert laid_since(drift, high, np.array([5, np.nan, -1, np.nan])).tolist() == [5, 0, 0, 3]
+
+
+def test_the_sea_takes_only_ground_it_can_reach():
+    from wold.history.coast import Coast
+
+    h = np.full((6, 7), 20.0)
+    h[:, 0], h[2, 1], h[4, 4] = -30, -5, -5  # sea, a bay, and a hollow inland
+    level = np.repeat(np.array([0.0, -10.0])[:, None, None], 1, 1) * np.ones((1, 6, 7))
+    c = Coast(h, np.concatenate([level, np.repeat(level[1:], 12, 0)]), np.ones((6, 7), bool))
+    assert c.sea(0).sum() == 7 and c.sea(0)[2, 1] and not c.sea(0)[4, 4]
+    assert c.sea(1000).sum() == 6 and c.sea(400)[2, 1] and not c.sea(600)[2, 1]
