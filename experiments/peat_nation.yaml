@@ -146,3 +146,13 @@ the one look at the test squares:  # written before it; experiments/peat_look.py
     what it can tell: "on the build squares the fourth run's margin over the wettest is 0.6 points, and nine in ten draws of 50 km blocks lie from -2.3 to +3.6. So one look can show a rule far better or worse than the rain, not one a point better. A margin whose range spans nought is no proof, whichever side of the bar it falls"
   the mark of check 2.2: "80 and 70 stays, and will be missed: a history that names a third of the land cannot be right on 70 %"
   after it: "no rule or rate is changed for what it shows; these squares are then spent for history"
+fifth run, result:  # one national run at the middle rate, 20 minutes on 24 processes; the low and high rates and two more climates are on a sample, peat_sample.yaml
+  bogs: "on 29.6 % of squares, 1.56 m over all, 0.98 m on hills, 128 km3 for 141, begun 11,100 years ago in the middle. All as foretold"
+  maps, build squares, strict ruler: "finds 74.5 %, right 41.9; as many of the wettest 73.2 and 41.2, a tie"
+the one look, result:  # 24 December 2026, 94,235 test squares, 17 % mapped as peat; strict ruler. These squares are now spent for history
+  wold against the rain: "a tie, and pointing the rain's way: right 45.5 % for 47.1, -1.6 points, -4.9 to +1.5; finds 70.9 % for 73.3. By the bar the peat rules have not earned their place as a guide to where bogs are"
+  wold against landsim, at equal ground: "more: right 46.0 % for 41.5, 4.5 points, 1.2 to 8.4. But as many of the wettest squares are right 47.7 %, 6.2 points over landsim, 2.9 to 10.0: the lead is the rain's"
+  holds: "yes: 3.6 points under the build squares in what it finds and 3.6 over in how often it is right, of 4 allowed. The wettest squares and landsim rose too, so these squares are easier"
+  foretold: "a tie with the rain, right, though a point over it was expected; a tie with landsim, wrong. Finds 71 to 75, right 40 to 43: both missed, by 0.1 and 2.5"
+  the mark of 80 and 70: "missed, as foretold"
+  so: "today's rain tells where Britain's bogs are as well as 11,700 years of peat on wold's water. What the history adds is depth, age and what lies under it, and those need their own evidence"
