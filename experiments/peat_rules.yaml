@@ -79,3 +79,12 @@ ground water between drains, as landsim has it:  # mound.py, 4,000 squares with 
   asked: "landsim holds the water of flat ground up by R L2 / 2T. Would that keep wold's dry floodplains wet?"
   found: "it is in wold already: floodplain soil lets its water go sideways as a slab between streams, in 27 years at the middle square and in under one at one in ten. Rain exceeds evaporation there by 8 mm a year at the middle and falls short of it on many"
   so: "not built. What dry lowland fens lack is water from outside, by river or by sea, and not a slower way out"
+peat that washes away:  # written before it is run
+  measured: "solid peat leaving catchments of peat under whole vegetation, t/km2 a year: Nant Ysguthan 1.1, Cottage Hill Sike 2.8, Coalburn 3.0, Ceunant Ddu 3.7 (table 1 of Li et al. 2018), a Scottish heather bog 3.7 and the upper Hafren 5.5 (carbon in Pawson et al. 2008, table 2, doubled). Middle 3, or 0.023 mm a year of peat: 0.27 m since the start"
+  rule: "a bog loses that much each year, wherever it stands: six catchments cannot say how it goes with slope. `washes`, off; low 1.1, middle 3, high 5.5"
+  not counted twice: "carbon that leaves dissolved is 7 to 17 g/m2 a year there, more than this, but litter's rot is measured by weight lost and holds it already"
+  gullies: "bare and gullied catchments lose 40 to 200, or 0.3 to 1.6 mm a year, and bare faces 5 to 74 mm a year. About 11 % of British peat is eroded so, 14 % of Scotland's (Evans et al. 2017, secondhand), and it goes back over a thousand years. That is a metre off a tenth of the peat. What starts it, and where, is not measured (natural end, burning, grazing, soot, drains are all argued), so no rule: a debt"
+  expected, 1,200 build squares, standard rules:  # without it 30.8 % bogs, finds 77, right 38, hills 1.17 m
+    middle rate: "bogs on 28 to 30 %; hills steeper than 3 degrees 0.85 to 0.95 m; finds 74 to 76, right 39 to 40; begun 100 to 300 years later"
+    high rate: "hills 0.6 to 0.75 m, bogs on 27 to 29 %"
+    so: "a step the right way and not enough: hills still over the probes' 0.8 at the middle rate"

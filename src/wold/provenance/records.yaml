@@ -868,6 +868,7 @@ tables:     # lookup tables and single constants in the modules
   history.sea.SILT_E_M: {status: prior, cite: 'landsim priors/water.yaml, the reach of its tide, 10 to 60 km', what: 'how far up the river silt falls by e, m'}
   history.sea.LAID_M: {status: measured, cite: 'Payne et al. 2025, figure 4', read: source, what: 'by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere'}
   history.sea.POND: {status: prior, cite: 'landsim priors/water.yaml, 0 to 1', what: 'where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)'}
+  history.peat.WASHED: {status: measured, cite: 'Li et al. 2018, table 1; Pawson et al. 2008, table 2', read: secondhand, what: 't/km2 a year of solid peat from vegetated peat catchments, 1.1 to 5.5'}
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
   history.peat.EVERY: {status: measured, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}

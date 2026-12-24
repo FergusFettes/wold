@@ -23,6 +23,7 @@ REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, a
 SPREAD = 0.3  # prior: swing of a month's rain, of its log
 EVERY, YEARS = 100, 20  # years between moves of the ground, and years of water worked for each (checks/SCORECARDS.md, 0.7)
 
+WASHED = 3.0  # t/km2 a year of solid peat from peat catchments under whole vegetation, the middle of six
 RULES = {  # sets of rules by name. `sea`: fens where the water, backed up by the sea, makes them; else on every floodplain, fed
     "standard": {"drowned": True, "roots": True, "sea": True},
     "litter": {"drowned": True, "roots": False, "sea": False},
@@ -90,9 +91,10 @@ def _kept(age: int, every: int) -> bool:
     return (age - every) % 100 == 0
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, given: float = 0.0, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
-    averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START."""
+    averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
+    `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation."""
     e = Engine(p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand
     peat, rng, out = np.full((runs, len(p.names)), float(given)), np.random.default_rng(seed), []
@@ -101,14 +103,14 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     for age in range(START, 0, -every):
         k = climate(age)
         water = np.stack([e.year(weather(k, runs, rng))["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
-        peat = thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes)
+        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes) - washes / 1000 / DENSITY * every, 0)
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
         if _kept(age, every):
             out.append(peat)
     return np.stack(out), float(np.abs(e.residual()).max())
 
 
-def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, told: bool = False, river=None, height=0.0, silt=0.0, **engine):
+def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, told: bool = False, river=None, height=0.0, silt=0.0, **engine):
     """As `bogs`, on floodplain that is fen from the start: sedge litter, and the engine's fen rule for its floor and its feed. Peat over REACH_M goes
     on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say, or with `told`
     false the water's: the ground starts as any floodplain, `plain_m` wide, that drains to its river and is given nothing.
@@ -132,6 +134,7 @@ def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         if river is not None:
             water = np.where(over < 0, 0.0, water)  # the river stands over the ground
         new = thicken(peat, water, k["tas"].mean(-1), every, sedge=~bog, drowned=drowned, roots=roots, wastes=wastes)
+        new = np.where(bog, np.maximum(new - washes / 1000 / DENSITY * every, 0), new)  # a fen's plain takes in as much as it gives
         if river is not None:
             new = np.where(marsh | (over < -DEEP_M), peat, new)
             over = new + laid + height - river(age)
