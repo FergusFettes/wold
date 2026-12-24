@@ -296,3 +296,26 @@ the mended set, bases and 500 squares:  # bog_set.py; one litter, then moss and 
   right on the map: "50.7 and 48.7 %, the rainiest 43.8 and 44.7; over them -4.5 to 15.2 and -5.8 to 12.9. Not shown to beat rain"
   litter by plant: "bog on 0.9 points more of the ground, a quarter deeper (0.93 to 1.17 m), none of its three bars broken. KEPT in the set, for being the measured rule"
   so: "within the floor, but 500 squares leave its low end under 12 %. The whole sample is grown with litter by plant alone"
+the mended set, the whole sample:  # 7,971 squares, moss and other litter apart; ranges over blocks of 50 km
+  bog on all ground: "15.4 % today, 12.4 to 18.9, inside the 12 to 23 asked; 8.3 at 6,000 years ago, 6.6 to 10.2. Mapped 17.6. Today's default 28.0 and 26.3"
+  right on the map: "55.4 %, the rainiest 50.1, over them -0.8 to 11.5: not shown to beat rain. 1.8 points over `fifths`, 0.6 to 2.8"
+  by slope: "wet squares under 5 degrees 71 % for a mapped 54; over 20 degrees 10 for 13"
+  so: "taken as the working set of joined runs, by name. Fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where. Today's default stays, and is run beside it as the other bound"
+the old bogs by the new road: "palimpsest 88810ac, three boxes, two dates, three seeds: stands the same to 0.01 m2/ha on average, where seeds differ by 0.3 to 1.1. The class is sound, storms not tried"
+the working set and the woods, a forecast:  # out/bog-set/boxes.npz, sha256 696891914936; palimpsest's bench of the two roads, today's bogs on the old road beside it, three paired seeds
+  bog, % of ground at 6,000 years ago and today: "working set, five parts: Lakes 23 and 45, Rannoch 20 and 31, Fylde 6 and 8. Today's default, squares: 98 and 98, 39 and 56, 55 and 55"
+  expected: "the woods move by more than the seeds in all three. Lakes most: from 1 m2/ha to over 10 at 6,000 years ago, birch, pine or oak in place of bare bog. Fylde up by a third or more; Rannoch up at both dates, by less"
+  the bar: "the paired difference in basal area and in cover, its range over three seeds clear of nought and larger than two seeds of one arm differ. Less than that in every box: today's default is kept and nothing more grown"
+  told either way: "more wood is not better wood. No box is judged against a survey"
+the working set and the woods, the result:  # palimpsest 68d12a1, three paired seeds, 600 years; label: fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where
+  basal area, m2/ha, default to working set, 6,000 years ago then today: "Lakes 1 to 26 and 1 to 19; Rannoch 15 to 19 and 12 to 17.5; Fylde 25 to 33 and 26 to 33. In every box, date and seed, by far more than seeds differ: the bar is passed"
+  against the forecast: "Lakes rose more than the 10 foretold; Fylde by 32 and 27 % where a third or more was; Rannoch as foretold"
+  why: "ground set free and nothing else: no tree stands on bog in either arm, under 0.1 m2/ha, so the amount of bog decides nearly all. The woods are there by year 100"
+  storms: "the class agrees with the old road with storms on, Rannoch, to 0.02 (b6015fd); scour there is next to nothing, so its loss is hardly tried"
+of the open part of the peat map, the reviewer's sum, % of all land today:  # not a fresh test: the same map helped choose the set
+  Lakes: "default 96, working set 47, mean mapped peat 50"
+  Rannoch: "default 50, working set 32, mapped 36"
+  Fylde: "default 22, working set 4; its map squares are shut"
+what the boxes may be quoted for: "how much wood, not how fast nor which kinds: seed fell everywhere, and only 4 % of the Lakes' land was off bog before. At 6,000 years ago the bogs come too late and the woods will be too large: show the default beside, as the other bound"
+shares: "6 and 8 % of the Fylde above are of open ground; of all land they are 3 and 4"
+strip and nation: "not grown; the boxes serve"

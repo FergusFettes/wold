@@ -4,3 +4,12 @@ result:  # average year, grass, 4 steps a month; bogs left out, as their distanc
   water: "evaporation and what reaches streams differ by under 5 mm a year between 1 km and 100 m, 0.2 % of the Lake District's rain"
   floodplain level: "within 0.08 m in summer and 0.04 in winter"
   the new width: "moves the level by 0.02 m at most"
+at 50 m, a forecast:  # wold-maps' four boxes of 5 km, 1 km against 100 and 50 m; the same bars as before
+  expected: "evaporation and water to streams within 10 mm a year of the 1 km cut at both sizes; floodplain water within 0.1 m, summer and winter. Rannoch the likeliest to miss, for its slopes; its floodplain is too small to judge"
+  not asked: "what a river lends, or water passed from cell to cell: no cell here gets either"
+at 50 m, the result:
+  water: "evaporation within 3 mm a year of the 1 km cut in all four boxes at both sizes. To streams within 1 mm in Humber and Breckland; 19 mm less in the Lakes and 8 in Rannoch, of which 16 and 8 are rain: the cuts themselves hold less"
+  floodplain at 100 m: "within 0.09 m, summer and winter: passes"
+  floodplain at 50 m: "0.20 m nearer the surface on the Humber and 0.24 in Breckland: MISSES 0.1. The cut gives its floodplain a height over the river of 1.35 m for 1.55 on the Humber and 2.21 for 2.76 in Breckland, where 100 m gives the same as 1 km. The map's doing, not the engine's"
+  so: "the engine's column of water holds down to 50 m. Which height is the truer is wold-maps' to say; till then levels on 50 m cells are not to be set beside those of coarser ones"
+  which height is truer: "neither, says wold-maps against lidar beside large rivers: Humber 1.92 m, 2.28 at 100 m and 1.41 at 50; Breckland 1.97, 2.05 and 1.84; square by square both miss by 0.5 to 0.9. RULE: water and trees at 100 m or more; 50 m to look at only, until heights come from lidar"
