@@ -107,3 +107,8 @@ streams the map leaves out, a check without a run, written before it:  # peat_st
   a lower bound: "50 m heights smooth out rills, on steep and gentle ground both. Finer heights on a place or two come next, if this passes"
   dropped if: "no distance brings the steep squares under the bar to 40 % or less, or none by 15 points under what the mapped streams give"
   expected: "mapped streams 65 %. Fixed areas 50 to 55 %: hollows lie as near on gentle ground as on steep. Falling area 35 %"
+result of the check:  # peat_streams.py, 1,810 wet tight sample squares, 1,043 under 10 degrees and 136 over 20; 20 seconds
+  steep squares under the bar: "mapped streams 59 % (foretold 65). One fixed area 48, 54, 58 and 63 % for 1, 2.5, 5 and 10 ha (foretold 50 to 55). An area that falls as ground steepens 26 % (foretold 35). Passes, by that form alone"
+  metres to a hollow, under 5, 10 to 15 and over 20 degrees: "mapped 393, 492 and 607; 5 ha 113, 136 and 170; falling 264, 102 and 43. On 50 m heights hollows of one size lie further off on steep ground, not nearer"
+  the soil's texture blurs it: "with one conductivity for all ground in place of cores by texture the falling area leaves 0 %, mapped streams 62. Levels measured on hillsides, as clogging soils use, are of that kind"
+  rests on: "the form: that channels begin with less ground above them where it is steep. The constant moves the distances, hardly the order of squares"
