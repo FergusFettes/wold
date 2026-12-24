@@ -29,6 +29,10 @@
 | history.peat.DEEP_M | m of water in which reeds and sedges still lay peat | prior | landsim priors/water.yaml, 1 to 2.5 | 2.0 |
 | history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | in the code |
 | history.sea.SPRING | half a spring tide over the height of the moon's tide | adapted | landsim, from the NOC tide atlas between Humber and Norfolk | 1.34 |
+| history.sea.SILT_M | silt laid a year at a river's mouth, m | prior | landsim priors/water.yaml, 2 to 10 mm | 0.005 |
+| history.sea.SILT_E_M | how far up the river silt falls by e, m | prior | landsim priors/water.yaml, the reach of its tide, 10 to 60 km | 25000.0 |
+| history.sea.LAID_M | m of peat and silt laid since the ice where the drift map names it | prior | landsim build/strip.py | in the code |
+| history.sea.LAID_UNDER_M | m, the height below which that is taken off | prior | landsim build/strip.py | 20.0 |
 | history.sea.POND | where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1) | prior | landsim priors/water.yaml, 0 to 1 | 0.5 |
 | history.peat.REACH_M | m of peat over which a fen lives on rain | prior |  | 1.0 |
 | history.peat.SPREAD | swing of a month's rain, of its log | prior |  | 0.3 |

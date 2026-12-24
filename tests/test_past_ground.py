@@ -100,6 +100,10 @@ def test_the_sea_backs_up_rivers_whose_beds_lie_below_it_all_the_way(tmp_path, m
     monkeypatch.setattr(sea, "levels", lambda raw, x, y: np.repeat(np.arange(14.0)[:, None], len(x), 1))
     b = sea.Behind(tmp_path / "lines.npz", None, at)
     assert b.sill.tolist() == [-3, -1, 2, 2, 2] and (b.x == 25).all() and (b.y == 25).all()
+    assert b.far.tolist() == [0, 1000, 2000, 3000, 3000] and np.allclose(b.silt(), 0.005 * np.exp(-b.far / 25_000))
+    dug = np.zeros((1230, 660))
+    dug[1229, 2] = 3
+    assert sea.Behind(tmp_path / "lines.npz", None, at, lower=dug).sill.tolist() == [-3, -1, -1, 1, 1]
     assert np.allclose(b(0), [3, 1, 0, 0, 0]) and np.allclose(b(1500), [4.5, 2.5, 0, 0, 0]) and np.allclose(b(2500), [5.5, 3.5, 0.5, 1.5, 1.5])
 
 
@@ -114,3 +118,22 @@ def test_fens_follow_the_rivers_level():
     year = {k: np.broadcast_to(v, (1, 3, 12)) for k, v in {"tas": warm, "pr": np.full(12, 48.0), "pet": pet}.items()}
     d = fens(p, lambda age: year, every=500, years=2, told=False, drowned=True, roots=True, height=2.0, river=lambda age: np.array([0.0, 2.2, 9.0]), steps={"simple": 10, "detailed": 10}, level="mean")[-1, 0]
     assert d[0] < 0.05 and d[1] > 0.3 and d[2] == 0
+
+
+def test_silt_that_keeps_up_with_the_river_lays_marsh_and_no_peat():
+    from wold.history.peat import fens
+
+    one = np.ones((2, 1))
+    p = Places(list("ab"), ["floodplain"], one, one * 0.5, one * 0, one * 0.4, np.full((2, 1), "silt_loam"), to_channel=np.full(2, 250.0), plain_m=np.full(2, 300.0))
+    year = {"tas": np.full((1, 2, 12), 9.0), "pr": np.full((1, 2, 12), 48.0), "pet": np.full((1, 2, 12), 50.0)}
+    rises = lambda age: np.full(2, 2.5 - age / 10_000)  # noqa: E731
+    d = fens(p, lambda age: year, every=500, years=1, told=False, drowned=True, roots=True, height=0.5, river=rises, silt=np.array([0.0, 0.01]), steps={"simple": 5, "detailed": 5}, level="mean")[-1, 0]
+    assert d[0] > 0.3 and d[1] < 0.1
+
+
+def test_what_was_laid_since_comes_off_low_ground_only():
+    from wold.history.sea import laid_since
+
+    drift, high = np.array(["peat", "peat", "till", "alluvium"]), np.array([3.0, 300, 3, 3])
+    assert laid_since(drift, high).tolist() == [2, 0, 0, 3]
+    assert laid_since(drift, high, np.array([5, np.nan, -1, np.nan])).tolist() == [5, 0, 0, 3]

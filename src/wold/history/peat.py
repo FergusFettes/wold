@@ -102,29 +102,33 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     return np.stack(out), float(np.abs(e.residual()).max())
 
 
-def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, wastes: bool = False, told: bool = True, river=None, height=0.0, **engine):
+def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = False, roots: bool = False, wastes: bool = False, told: bool = True, river=None, height=0.0, silt=0.0, **engine):
     """As `bogs`, on floodplain that is fen from the start: sedge litter, and the engine's fen rule for its floor and its feed. Peat over REACH_M goes
     on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say, or with `told`
     false the water's: the ground starts as any floodplain, `plain_m` wide, that drains to its river and is given nothing.
     `river(age)`: how far (m) the sea holds each river up. The floodplain, `height` m over the river's own level at the start, then trades water with it both
-    ways; peat grows under up to DEEP_M of water; it is a bog while its top stands REACH_M over the river, and a fen again when the river has caught it up."""
+    ways; peat grows under up to DEEP_M of water; it is a bog while its top stands REACH_M over the river, and a fen again when the river has caught it up. `silt`: m a year that fills
+    ground under the river towards its level; where that keeps up it is marsh, and lays no peat."""
     shape = (len(p.names), 1)
     q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"),
                to_channel=p.to_channel, fen=np.full(shape[0], told), plain_m=p.plain_m, both_ways=None if river is None else np.ones(shape[0], bool), bog=np.zeros(shape, bool), slope=np.zeros(shape))
     e = Engine(q, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", sea_floor=False, **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])
     peat, bog, rng, out = np.zeros((runs, shape[0])), np.zeros((runs, shape[0]), bool), np.random.default_rng(seed), []
+    laid = np.zeros(peat.shape)
     for age in range(START, 0, -every):
         k = climate(age)
-        over = peat if river is None else peat + height - river(age)  # the peat's top over the river's level, m
+        over = peat if river is None else peat + laid + height - river(age)  # the ground over the river's level, m
+        fills = np.clip(-over, 0, silt * every) if river is not None else 0.0
+        laid, marsh, over = laid + fills, (fills > 0) & (fills >= -over), over + fills
         extra = {} if river is None else {"head": np.broadcast_to(np.maximum(over, 0)[..., None], (*peat.shape, 12))}
         water = np.stack([e.year(weather(k, runs, rng) | extra)["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
         if river is not None:
             water = np.where(over < 0, 0.0, water)  # the river stands over the ground
         new = thicken(peat, water, k["tas"].mean(-1), every, sedge=~bog, drowned=drowned, roots=roots, wastes=wastes)
         if river is not None:
-            new = np.where(over < -DEEP_M, peat, new)
-            over = new + height - river(age)
+            new = np.where(marsh | (over < -DEEP_M), peat, new)
+            over = new + laid + height - river(age)
         peat = new
         bog = (peat >= REACH_M) & ((over >= REACH_M) if river is not None else True)
         e.places = replace(e.places, slope=(np.maximum(peat - REACH_M, 0) / (2 * p.to_channel))[..., None])

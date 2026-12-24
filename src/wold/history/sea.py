@@ -14,25 +14,31 @@ from ..sources import Raw
 DATA = "paltide/paltide.domain.v2.npz"  # PALTIDE cut to the seas around Britain
 KYR = np.arange(14)
 SPRING = 1.34  # half a spring tide over the height of the moon's tide
+SILT_M, SILT_E_M = 0.005, 25_000.0  # prior: silt laid a year at a river's mouth, m, and how far up the river that falls by e, m
+LAID_M, LAID_UNDER_M = {"peat": 2.0, "alluvium": 3.0, "marine_estuarine": 5.0}, 20.0  # prior: what was laid since the ice where the drift map names it, m, and the height below which it is taken off
 POND = 0.5  # prior: where a fresh river stands at the coast, between mean sea level and high water of springs
 
 
 class Behind:
-    """The river beside each kilometre square of `at` (row, column): its bed `z` (m), the highest bed `sill` between it and the sea, and where it comes
-    out. Squares without a river take the nearest."""
+    """The river beside each kilometre square of `at` (row, column): its bed `z` (m), the highest bed `sill` between it and the sea, how `far` that is (m)
+    and where it comes out. Squares without a river take the nearest. `lower`: how far (m) ground and beds of each square lay under today's."""
 
-    def __init__(self, lines: Path, raw: Raw, at, shape=(1230, 660)):
+    def __init__(self, lines: Path, raw: Raw, at, shape=(1230, 660), lower=None):
         with np.load(lines) as r:
             z, down, cell = r["z"].astype(float), r["down"].astype(np.int64), r["cell"]
         side = 1000 // int(RES)  # pixels along a kilometre
         wide = shape[1] * side
+        square = cell // wide // side * shape[1] + cell % wide // side
+        if lower is not None:
+            z -= np.ravel(lower)[square]
         sill, ends = z.copy(), np.where(down < 0, np.arange(len(z)), down)
+        far = RES * np.hypot(cell // wide - cell[ends] // wide, cell % wide - cell[ends] % wide)
         while True:  # each pass looks twice as far down
             sill, further = np.maximum(sill, sill[ends]), ends[ends]
+            far = far + far[ends]
             if np.array_equal(further, ends):
                 break
             ends = further
-        square = cell // wide // side * shape[1] + cell % wide // side
         order = np.lexsort((z, sill, square))
         squares, first = np.unique(square[order], return_index=True)
         beside = np.full(shape[0] * shape[1], -1)
@@ -40,7 +46,7 @@ class Behind:
         beside = beside.reshape(shape)
         i, j = distance_transform_edt(beside < 0, return_distances=False, return_indices=True)[:, at[:, 0], at[:, 1]]
         c = beside[i, j]
-        self.z, self.sill = z[c], sill[c]
+        self.z, self.sill, self.far = z[c], sill[c], far[c]
         out = cell[ends[c]]
         self.x, self.y = (out % wide + 0.5) * RES, shape[0] * 1000 - (out // wide + 0.5) * RES
         self.levels = levels(raw, self.x, self.y)
@@ -51,6 +57,19 @@ class Behind:
         k = min(int(a), KYR[-1] - 1)
         now = self.levels[k] + (a - k) * (self.levels[k + 1] - self.levels[k])
         return np.where(now > self.sill, now - self.z, 0.0)
+
+    def silt(self) -> np.ndarray:
+        """Silt, m a year, that the tides can lay where the sea stands over the ground."""
+        return SILT_M * np.exp(-self.far / SILT_E_M)
+
+
+def laid_since(drift, elevation, fens=None) -> np.ndarray:
+    """How far (m) the ground of 11,700 years ago lay under today's: what LAID_M has for the `drift` (names) of low squares, or `fens`, today's ground less
+    the old, where it is a number. Read off today's maps: a run on it is given where, and how deep, peat can lie in the lowlands."""
+    out = np.zeros(np.shape(elevation))
+    for name, deep in LAID_M.items():
+        out[(np.asarray(drift) == name) & (np.asarray(elevation) < LAID_UNDER_M)] = deep
+    return out if fens is None else np.where(np.isfinite(fens), np.maximum(fens, 0), out)
 
 
 def levels(raw: Raw, x, y) -> np.ndarray:
