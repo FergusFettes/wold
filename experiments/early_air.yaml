@@ -67,3 +67,11 @@ by the marks, on wold's half as it stands:
   so: "nothing found says our air is too kind to oak in the south-east. Nothing within 100 km of Breckland says it is right between 10,000 and 7,500 BP either"
 a bound for weald: "the greatest fault any record allows is summers 2 C too warm, Hawes Water's. Taken off May to September in Breckland it leaves the day-degrees given below, some 300 fewer. If oak is still far too common then, the air is not the cause"
 day-degrees over 5 C, Breckland at 9,500, 9,000 and 8,500 BP: {as it is: [1389, 1382, 1434], 1 C cooler: [1236, 1229, 1281], 2 C cooler: [1083, 1076, 1128]}
+the chapter's question, answered:  # palimpsest-sim's Breckland trials, one mere's country, dry ground; three seeds for the usual and finer airs, one for hadcm3_raw, so its shares are a look
+  summers 2 C cooler: "changed nothing"
+  crowns at 9,000 BP, share of the land:
+    usual: {oak: 0.62, hazel: 0.10}
+    hadcm3_raw: {oak: xx, hazel: xx}
+    hadcm3_fine: {oak: 0.26, hazel: 0.28}
+  hazel in the pollen at 9,000 BP: "made 0.04, xx and 0.17 in that order, counted 0.63; the whole mix as wrong under all three, 0.57, xx and 0.60"
+  so: "the made-up wet summer of the usual air feeds some of the oak, xx to 36 points of 62. No air brings hazel near its count. The rest lies with seed, spread or light, and not with the air. None of this chose an air"
