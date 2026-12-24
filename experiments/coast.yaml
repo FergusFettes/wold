@@ -61,3 +61,6 @@ the drowned land on open maps only, mended:  # after shared-reviewer, 24 Decembe
     today's land: "not one value moves"
   so: "by name and off, `nearest` unless told. A store with parts or units is refused, since nothing is known of them there: it cannot yet be laid on the next national store"
   to run on it: "soil and trees on both arms: they differ little in floodplain and much in drift, bare rock on 35 % of squares against none"
+the drowned land on stores with units and parts:  # orch, 24 December 2026; written before it is run
+  rule: "rock and drift units and the five parts come from the lender with its slopes, so that they fit each other. Where the lender is not of the borrower's drift, as with all ice-lake clay, the drift unit is the borrower's own class. No drowned square is a dammed lake"
+  expected: "on gb-68f4a91, floodplain and drift within half a point of what gb-01851de gave; no drowned square without a rock unit where its lender has one; parts missing on 1 to 3 % of drowned squares, as they are on land where no ground is free; today's land the same to the bit"
