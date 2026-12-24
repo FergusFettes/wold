@@ -1178,6 +1178,8 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.SAME_LAKE: {status: prior, cite: '', what: "share of today's reservoir over which a lake keeps today's outline"}
   sources.ground.LAKE_BOX_M: {status: prior, cite: '', what: 'm round a lake in which its reservoir is looked for whole; changes no result'}
   sources.ground.LAKE_NEAR_M: {status: prior, cite: '', what: 'm from its point within which a lake is looked for'}
+  cut.MARGIN_M: {status: prior, cite: own, what: 'm of fine ground read about a box'}
+  cut.STREAMS_MARGIN_M: {status: measured, cite: own, what: 'm of fine ground about a box that names streams: experiments/cell_streams.yaml, does it hang on where the box lies'}
   cut.LIFT_M: {status: prior, cite: '', what: 'm, side of the squares on which the lift of wind over hills is worked out'}
   cut.BAND_REACH_M: {status: prior, cite: '', what: 'm more on either side when a box is cut in bands; checked against the rivers, so changes no result'}
   cut.REGIONS: {status: prior, cite: own, what: 'which sources a box in Britain, or elsewhere, is cut from if not told'}

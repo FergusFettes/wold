@@ -25,3 +25,14 @@ where a stream goes next:  # asked by wold-engine, written before it is run
   expected: "95 % or more of stream cells name a next one, flow never falls along a step, no ring, and a step is 1 cell in 95 % or more"
   first run: "flow fell along 0.4 to 1.4 % of steps in three boxes: the way down crossed a cell that has a stream without being in it. Now it must be in the stream"
   result: "99.8 % or more name a next one and flow never falls. Steps of one cell: 97.3 % in the Lakes, 96.5 Rannoch, 92.8 Humber, 90.9 Breckland: FAILS on two. The long ones, up to 109 cells, run where the way down leaves the stream for a dug channel and comes back"
+does it hang on where the box lies:  # shared-reviewer, 24 December 2026; the cure written before it is run
+  found: "yes. A box of 5 km moved by 1 km each way, both with the same wider box: of the 4 km they share, 98.3 % of cells name the same stream in the Lakes, 98.6 Rannoch, 94.5 Humber, 80.5 Breckland; two thirds of the Humber's flows are more than 20 % off. Rivers of the wider box are handed to the fine pixels 1 km out, and a stream comes in by another way when that edge moves"
+  cure: "--margin, metres of fine ground about the box, 1000 as before. Streams ask for 5000 or more, and are refused without"
+  expected: "stream and next cell the same in 99 % or more in all four boxes, flow within 5 %, shares of ground within 0.05 in 99 %. Under a minute and a half a box"
+  other boxes: "every small box with a wider one has this at 1 km: in Breckland at 100 m, 9 % of cells move a share by over 0.05. Left as it is, by name"
+  result:  # the four boxes at 50 m and each moved by 1 km; 12 s a cut
+    streams and next cells: "the same in all cells of all four boxes. PASSES"
+    flow: "within 5 % in all cells of the Lakes, Humber (worst 3.2) and Breckland (0.6), and in 98 % of Rannoch's, worst 15 %: FAILS there"
+    shares of ground: "within 0.05 in 99.4 % or more. PASSES"
+    on the way: "with 5 km alone a quarter of the Humber's flows were still over 5 % off, as the ground about the box took the rain of its edge. A margin over 1 km now has its own rain"
+    the four boxes cut anew: "every land cell names a stream; largest flow 0.94 to 1.05 of the national lines; streams no higher than their cell 91.8 % on the Humber, as before a miss"
