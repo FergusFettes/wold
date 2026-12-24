@@ -10,7 +10,7 @@ import pytest
 from conftest import BOX, height
 
 import wold
-from wold.cut import cut
+from wold.cut import _pixel_grid, cut
 from wold.grid import Grid, utm_grid
 from wold.sources.ground import _drained_length, cut_off
 from wold.store import fetch
@@ -194,5 +194,12 @@ def test_cells_of_25_and_50_m_share_their_wetness(raw, tmp_path):
     assert {"os_terrain50", "os_terrain50_smooth"} <= set(m["sources"])
     land = got[50] > 0
     assert np.allclose(got[25][::2, ::2][land], got[50][land], rtol=0.2)
+    x, y = (v // 600 * 600 for v in box[:2])
+    for terrain, res in (("os_terrain50_smooth", 40), ("os_terrain50_smooth", 30), ("ea_lidar", 30)):
+        with pytest.raises(ValueError, match="evenly"):
+            _pixel_grid(Grid("EPSG:27700", res, x, y, x + 600, y + 600), terrain)
+    for terrain, res in (("os_terrain50_smooth", 25), ("os_terrain50_smooth", 50), ("ea_lidar", 20), ("ea_lidar", 40), ("ea_lidar", 50)):
+        fine, _, _ = _pixel_grid(Grid("EPSG:27700", res, x, y, x + 600, y + 600), terrain)
+        assert all(n * fine.res % 50 == 0 for n in fine.shape)
     with pytest.raises(ValueError, match="share their wetness"):
         cut(Grid("EPSG:27700", 25, box[0] + 25, box[1], box[0] + 525, box[1] + 500), "open", tmp_path / "x", raw, habitat_preset="mosaic", terrain="os_terrain50_smooth")

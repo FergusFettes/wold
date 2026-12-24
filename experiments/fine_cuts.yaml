@@ -27,3 +27,14 @@ result, after the mend:  # furthest class in points against the 1 km cut, and we
 so: "seven of eight pass. Built by name, off by default; cells of 100 m and 1 km are as they were"
 the steep ground a 50 m map hides: "lidar finds 2.5 points more of the Lakes box over 30 degrees at 20 m than at 50 m. A fine cell does not show it, so that steep means the same at every size"
 still missing: "a field that names the river each cell drains to and its flow, which wold-engine needs before cells of 50 m run; its own test of water lost and shed, experiments/cell_size.py"
+three boxes not seen before, run by shared-reviewer after the mend:  # 50 m against 1 km, points and wetness
+  Snowdon: "0.8, +1.7 %"
+  Glen Coe, 54 % steep: "0.6, +1.9 %"
+  Dartmoor: "0.4, +0.5 %"
+small classes all move one way, by the same reviewer:  # % of the box, 1 km then 50 m
+  valley floor: {Lakes: [2.0, 1.6], Snowdon: [1.2, 0.9], Glen Coe: [1.1, 0.7], Dartmoor: [3.1, 2.8]}
+  floodplain: {Glen Coe: [1.8, 1.3], Dartmoor: [1.7, 1.3]}
+  riverbank: "0.3 to 0.4, 0.4 to 0.6, 0.6 to 0.9"
+  so: "about a quarter of the valley ground goes to lower slope and bank, and the Humber's miss is that drift and not chance. Alder and fen stand there. Harmless to look at; before trees are grown at 50 m, say what it does to them"
+  ways to a hollow: "Lakes, middle: 61 m at 1 km, 50 at 100 m, 66 at 50 m"
+lidar under 50 m: "mean wetness of cells of 50, 40 and 20 m was 0.515, 0.484 and 0.378; now 0.515 at all three. Steep on lidar is over 10 m and on Terrain 50 over 50 m: do not compare the two"

@@ -253,9 +253,13 @@ def _pixel_grid(grid: Grid, terrain: str) -> tuple[Grid, int, int]:
     f = round(grid.res / NATIVE_M[terrain])
     if f < 2:
         raise ValueError(f"{terrain} is too coarse to divide a {grid.res} m cell")
-    if grid.res < (w := habitat.P["wetness_pixel_m"]) and any(v % w for v in grid.bounds):
-        raise ValueError(f"cells under {w:g} m share their wetness: give a box with its edges on whole {w:g} m")
-    halo = math.ceil(1000 / grid.res)
+    halo, w = math.ceil(1000 / grid.res), habitat.P["wetness_pixel_m"]
+    if grid.res < w:  # such cells share squares of that size, on the national grid
+        n = w * f / grid.res
+        if abs(n - round(n)) > 1e-9 or halo * grid.res % w:
+            raise ValueError(f"cells of {grid.res:g} m on {terrain} do not share squares of {w:g} m evenly; try 25 m")
+        if any(v % w for v in grid.bounds):
+            raise ValueError(f"cells under {w:g} m share their wetness: give a box with its edges on whole {w:g} m")
     return grid.refine(f, pad_cells=halo), f, halo
 
 
