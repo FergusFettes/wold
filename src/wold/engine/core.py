@@ -27,7 +27,7 @@ from dataclasses import dataclass, field, fields, replace
 import numba as nb
 import numpy as np
 
-from ..rivernet import Net
+from ..rivernet import Net, shares
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
@@ -43,6 +43,7 @@ DRY_GROUND = {"fen": False, "held_floodplain": False, "sea_floor": False}  # opt
 STEPS = {"off": 1, "simple": 1, "fine": 20, "detailed": 20}  # steps a month
 STORES = ("soil", "subsoil", "snow", "table")
 INPUTS = ("tas", "pr", "pet", "cover", "wetness", "index")
+EMPTY_MM = 1e-6  # less water than this over a floor is none: rounding must not decide whether roots meet it
 FLUXES = ("rain", "intercepted", "evaporated", "stream", "edited")  # mm over the place's land
 
 
@@ -167,168 +168,173 @@ def _shed(held, days, base, sy, loose, fall):
 @nb.njit(cache=True, parallel=True, nogil=True)
 def _months(soil, sub, snow, held, table, area, by_river, height, cap, cap_top, depth, hyd, sy, top_table, soil_level, table_level, index,
            steps, pr, pet, white, thaw, catch, demand, top_roots, beta, recession, days, wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, near, purse, stage, base, held_yield, seep, loose, fall, moss, feed, sea, sink, through, head, mean,
-            grows, drawn, wanted, wetted, water, which, gave):
+            grows, drawn, wanted, wetted, water, gave, order, shares, next_, free, land):
     """The months of `pr` one after the other, each place alone. What a month did is left in `wet` to `drawn_top`, as of the last; `drawn`, `wanted` and `wetted`
-    add up the months that `grows` marks, and `water` keeps the depth of each. Only the places `which` are worked; `gave` is what each gave its stream less what
-    it took, mm a month."""
+    add up the months that `grows` marks, and `water` keeps the depth of each. `gave` is what each gave its stream less what it
+    took, mm a month. Threads take the places of `order` by the `shares` it is cut in, one after the other: what a place's stream holds at a month's end goes to
+    the `purse` of the place `next_` after it, which must come later in the same share; -1 for none. `free` places take what they want."""
     R, L, H = soil.shape
-    for i in nb.prange(R * len(which)):
-        r, j = i // len(which), which[i % len(which)]
-        n, how = steps[r, j], soil_level[r]
-        g = np.int64(r) if area.shape[0] > 1 else 0  # one ground for all runs, or one each
-        dt = 1.0 / n
-        fills, shut, enters = np.zeros(H), np.zeros(H), np.zeros(H)  # over each floor: water when full, and the shares that leave sideways and come through in a step
-        for h in range(H):
-            if base[g, j, h] > 0:
-                fills[h] = _full(base[g, j, h], held_yield[g, j, h], loose[g, j, h])
-                shut[h] = 1 - math.exp(-days * dt / seep[g, j, h])
-                enters[h] = 1 - math.exp(-through[g, j, h] * days * dt / fills[h]) if through[g, j, h] > 0 else 0.0
-        for m in range(pr.shape[2]):
-            left, limited, sent = purse[r, j, m], table_level[r] >= 3, flux[r, j, 3]
+    S = len(shares) - 1
+    for b in nb.prange(R * S):
+        for i in range(shares[b % S], shares[b % S + 1]):
+            r, j = b // S, order[i]
+            n, how = steps[r, j], soil_level[r]
+            g = np.int64(r) if area.shape[0] > 1 else 0  # one ground for all runs, or one each
+            dt = 1.0 / n
+            fills, shut, enters = np.zeros(H), np.zeros(H), np.zeros(H)  # over each floor: water when full, and the shares that leave sideways and come through in a step
             for h in range(H):
-                wet[r, j, h] = 0.0
-                deep[r, j, h] = 0.0 if table_level[r] > 0 and area[g, j, h] > 0 else np.nan
-                evap[r, j, h] = want[r, j, h] = risen[r, j, h] = recharge[r, j, h] = 0.0
-                caught[r, j, h] = 0.0
-                passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
-            for _ in range(n):
-                gain, straight = 0.0, 0.0
+                if base[g, j, h] > 0:
+                    fills[h] = _full(base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                    shut[h] = 1 - math.exp(-days * dt / seep[g, j, h])
+                    enters[h] = 1 - math.exp(-through[g, j, h] * days * dt / fills[h]) if through[g, j, h] > 0 else 0.0
+            for m in range(pr.shape[2]):
+                left, limited, sent = np.inf if free[j] else purse[r, j, m], table_level[r] >= 3, flux[r, j, 3]
                 for h in range(H):
-                    a = area[g, j, h]
-                    if a <= 0:
-                        continue
-                    p, e0 = pr[r, j, m] * dt, pet[r, j, m] * dt
-                    reach, below = 0.0, 0.0
-                    river = 2 <= table_level[r] <= 3 and by_river[h]
-                    if table_level[r] > 0:
-                        level = stage[r, j, m] if river else table[r, j] / (1000 * sy[g, j])
-                        below = max(height[g, j, h] - level, 0.0)
-                        perched = base[g, j, h] > 0 and not river and held[r, j, h] > 0
-                        if perched:
-                            below = min(below, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
-                        k, hb, lam = hyd[g, j, h]
-                        reach = eq.rise_max(below - depth[g, j, h], k, hb, lam) * days * dt
-                        if perched:
-                            reach = min(reach, held[r, j, h])
-                        if river and limited:
-                            reach = min(reach, max(left, 0.0) / a)
-                        if not (mean and base[g, j, h] > 0 and not river):
-                            wet[r, j, h] += beta ** (100 * below) * dt
-                            deep[r, j, h] += below * dt
-                    c, q = catch[r, j, h], demand[r, j, h]
-                    if moss[g, j, h] and base[g, j, h] > 0 and table_level[r] > 0 and not river and below > _MOSS_DRY_M:
-                        q *= _MOSS_DRY
-                    if how == 0:
-                        pi = c * p
-                        d = q * max(e0 - pi, 0.0)
-                        e = min(index[r, j, h] * d, p - pi)
-                        rise, drain = 0.0, p - pi - e
-                    elif how < 3:
-                        soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt)
-                    else:
-                        soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
-                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
-                            top_roots[g, j, h], reach, dt)
-                        passed[r, j, h] += spill
-                        drawn_top[r, j, h] += top
-                    if table_level[r] > 0 and base[g, j, h] > 0 and not river:
-                        # The floor takes the soil's drainage; what the soil under this water lacks, it takes back.
-                        x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
-                        out_of_table = 0.0 if perched else rise
-                        full = fills[h]
-                        if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
-                            under = max(depth[g, j, h] - _depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
-                            up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
-                            soil[r, j, h] += up
-                            x -= up
-                        if feed[g, j, h] > 0:
-                            given = min(feed[g, j, h] * dt, max(full - x, 0.0))
-                            if limited:
-                                given = min(given, max(left, 0.0) / a)
-                                left -= a * given
-                            x += given
-                            straight -= a * given
-                        if through[g, j, h] > 0 and head[r, j, m] < np.inf:
-                            # towards the level of the ground water below; from under the floor it pulls no harder than its own depth again
-                            move = (full * (1 - min(head[r, j, m] / base[g, j, h], 2.0)) - x) * enters[h]
-                            move = max(move, -x)
-                            if limited and move > 0:
-                                move = min(move, max(left, 0.0) / a)
-                                left -= a * move
-                            x += move
-                            straight -= a * move
-                        under = max(depth[g, j, h] - _depth(x, base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
-                        if how == 3:
-                            low = depth[g, j, h] * (1 - cap_top[g, j, h] / max(cap[g, j, h], 1e-9))  # the share of the depth below the top layer
-                            low = max(low, 1e-9)
-                            up = min(max((cap[g, j, h] - cap_top[g, j, h]) * min(under / low, 1.0) - sub[r, j, h], 0.0), max(x, 0.0))
-                            sub[r, j, h] += up
-                            x -= up
-                            more = min(max(cap_top[g, j, h] * min(max(under - low, 0.0) / max(depth[g, j, h] - low, 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
-                            soil[r, j, h] += more
-                            x -= more
-                        elif how > 0:
-                            up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
-                            soil[r, j, h] += up
-                            x -= up
-                        over = max(x - full, 0.0)  # at the surface; it runs off
-                        down = min(sink[g, j, h] * days * dt, x - over)
-                        leak = (x - over - down) * shut[h]
-                        if loose[g, j, h] > 0:
-                            full_to = _depth(x - over - leak, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
-                            leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
-                        held[r, j, h] = x - over - leak - down
-                        if mean:
-                            ends = max(height[g, j, h] - table[r, j] / (1000 * sy[g, j]), 0.0)
-                            if held[r, j, h] > 0:
-                                ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
-                            gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
-                            w = 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
-                            if loose[g, j, h] > 0:  # from the level just wetted down to the one just shed, along the curve that it sheds by
-                                y = _LOOSE_FADE * math.log(10) * max(ends - full_to, 0.0)
-                                below, w = min(full_to, ends), 0.5 if y < 1e-3 else 1 / y - 1 / math.expm1(y)
-                            wet[r, j, h] += (beta ** (100 * ends) * (1 - w) + beta ** (100 * below) * w) * dt
-                            deep[r, j, h] += (ends + (below - ends) * w) * dt
-                        flux[r, j, 3] += a * over
-                        if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the stream, not the table
-                            straight += a * leak
-                            gain += a * (down - out_of_table)
+                    wet[r, j, h] = 0.0
+                    deep[r, j, h] = 0.0 if table_level[r] > 0 and area[g, j, h] > 0 else np.nan
+                    evap[r, j, h] = want[r, j, h] = risen[r, j, h] = recharge[r, j, h] = 0.0
+                    caught[r, j, h] = 0.0
+                    passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
+                for _ in range(n):
+                    gain, straight = 0.0, 0.0
+                    for h in range(H):
+                        a = area[g, j, h]
+                        if a <= 0:
+                            continue
+                        p, e0 = pr[r, j, m] * dt, pet[r, j, m] * dt
+                        reach, below = 0.0, 0.0
+                        river = 2 <= table_level[r] <= 3 and by_river[h]
+                        if table_level[r] > 0:
+                            level = stage[r, j, m] if river else table[r, j] / (1000 * sy[g, j])
+                            below = max(height[g, j, h] - level, 0.0)
+                            perched = base[g, j, h] > 0 and not river and held[r, j, h] > EMPTY_MM
+                            if perched:
+                                below = min(below, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
+                            k, hb, lam = hyd[g, j, h]
+                            reach = eq.rise_max(below - depth[g, j, h], k, hb, lam) * days * dt
+                            if perched:
+                                reach = min(reach, held[r, j, h])
+                            if river and limited:
+                                reach = min(reach, max(left, 0.0) / a)
+                            if not (mean and base[g, j, h] > 0 and not river):
+                                wet[r, j, h] += beta ** (100 * below) * dt
+                                deep[r, j, h] += below * dt
+                        c, q = catch[r, j, h], demand[r, j, h]
+                        if moss[g, j, h] and base[g, j, h] > 0 and table_level[r] > 0 and not river and below > _MOSS_DRY_M:
+                            q *= _MOSS_DRY
+                        if how == 0:
+                            pi = c * p
+                            d = q * max(e0 - pi, 0.0)
+                            e = min(index[r, j, h] * d, p - pi)
+                            rise, drain = 0.0, p - pi - e
+                        elif how < 3:
+                            soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
+                                soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt)
                         else:
-                            gain += a * (leak - out_of_table)
-                    elif river:
-                        straight += a * (drain - rise)
-                        if limited:
-                            left -= a * rise
+                            soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
+                                soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
+                                top_roots[g, j, h], reach, dt)
+                            passed[r, j, h] += spill
+                            drawn_top[r, j, h] += top
+                        if table_level[r] > 0 and base[g, j, h] > 0 and not river:
+                            # The floor takes the soil's drainage; what the soil under this water lacks, it takes back.
+                            x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
+                            out_of_table = 0.0 if perched else rise
+                            full = fills[h]
+                            if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
+                                under = max(depth[g, j, h] - _depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                                up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                                soil[r, j, h] += up
+                                x -= up
+                            if feed[g, j, h] > 0:
+                                given = min(feed[g, j, h] * dt, max(full - x, 0.0))
+                                if limited:
+                                    given = min(given, max(left, 0.0) / a)
+                                    left -= a * given
+                                x += given
+                                straight -= a * given
+                            if through[g, j, h] > 0 and head[r, j, m] < np.inf:
+                                # towards the level of the ground water below; from under the floor it pulls no harder than its own depth again
+                                move = (full * (1 - min(head[r, j, m] / base[g, j, h], 2.0)) - x) * enters[h]
+                                move = max(move, -x)
+                                if limited and move > 0:
+                                    move = min(move, max(left, 0.0) / a)
+                                    left -= a * move
+                                x += move
+                                straight -= a * move
+                            under = max(depth[g, j, h] - _depth(x, base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                            if how == 3:
+                                low = depth[g, j, h] * (1 - cap_top[g, j, h] / max(cap[g, j, h], 1e-9))  # the share of the depth below the top layer
+                                low = max(low, 1e-9)
+                                up = min(max((cap[g, j, h] - cap_top[g, j, h]) * min(under / low, 1.0) - sub[r, j, h], 0.0), max(x, 0.0))
+                                sub[r, j, h] += up
+                                x -= up
+                                more = min(max(cap_top[g, j, h] * min(max(under - low, 0.0) / max(depth[g, j, h] - low, 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                                soil[r, j, h] += more
+                                x -= more
+                            elif how > 0:
+                                up = min(max(cap[g, j, h] * min(under / max(depth[g, j, h], 1e-9), 1.0) - soil[r, j, h], 0.0), max(x, 0.0))
+                                soil[r, j, h] += up
+                                x -= up
+                            over = max(x - full, 0.0)  # at the surface; it runs off
+                            down = min(sink[g, j, h] * days * dt, x - over)
+                            leak = (x - over - down) * shut[h]
+                            if loose[g, j, h] > 0:
+                                full_to = _depth(x - over - leak, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                                leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
+                            held[r, j, h] = x - over - leak - down
+                            if mean:
+                                ends = max(height[g, j, h] - table[r, j] / (1000 * sy[g, j]), 0.0)
+                                if held[r, j, h] > EMPTY_MM:
+                                    ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
+                                gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
+                                w = 0.5 if gone < 1e-3 else 1 / gone + math.exp(-gone) / math.expm1(-gone)
+                                if loose[g, j, h] > 0:  # from the level just wetted down to the one just shed, along the curve that it sheds by
+                                    y = _LOOSE_FADE * math.log(10) * max(ends - full_to, 0.0)
+                                    below, w = min(full_to, ends), 0.5 if y < 1e-3 else 1 / y - 1 / math.expm1(y)
+                                wet[r, j, h] += (beta ** (100 * ends) * (1 - w) + beta ** (100 * below) * w) * dt
+                                deep[r, j, h] += (ends + (below - ends) * w) * dt
+                            flux[r, j, 3] += a * over
+                            if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the stream, not the table
+                                straight += a * leak
+                                gain += a * (down - out_of_table)
+                            else:
+                                gain += a * (leak - out_of_table)
+                        elif river:
+                            straight += a * (drain - rise)
+                            if limited:
+                                left -= a * rise
+                        else:
+                            gain += a * (drain - rise)
+                        caught[r, j, h] += pi
+                        evap[r, j, h] += e
+                        want[r, j, h] += d
+                        risen[r, j, h] += rise
+                        recharge[r, j, h] += drain
+                        flux[r, j, 0] += a * p
+                        flux[r, j, 1] += a * pi
+                        flux[r, j, 2] += a * e
+                    if table_level[r] > 0:
+                        was = table[r, j] + gain
+                        table[r, j], out = eq.table(table[r, j], gain, top_table[g, j], days * dt, recession[g, j])
+                        if limited and out < 0:
+                            out = max(near[r, j] * out, -max(left, 0.0))
+                            table[r, j], left = was - out, left + out
+                        if 2 <= table_level[r] <= 3 and table[r, j] < sea[g, j]:
+                            out -= sea[g, j] - table[r, j]
+                            table[r, j] = sea[g, j]
                     else:
-                        gain += a * (drain - rise)
-                    caught[r, j, h] += pi
-                    evap[r, j, h] += e
-                    want[r, j, h] += d
-                    risen[r, j, h] += rise
-                    recharge[r, j, h] += drain
-                    flux[r, j, 0] += a * p
-                    flux[r, j, 1] += a * pi
-                    flux[r, j, 2] += a * e
-                if table_level[r] > 0:
-                    was = table[r, j] + gain
-                    table[r, j], out = eq.table(table[r, j], gain, top_table[g, j], days * dt, recession[g, j])
-                    if limited and out < 0:
-                        out = max(near[r, j] * out, -max(left, 0.0))
-                        table[r, j], left = was - out, left + out
-                    if 2 <= table_level[r] <= 3 and table[r, j] < sea[g, j]:
-                        out -= sea[g, j] - table[r, j]
-                        table[r, j] = sea[g, j]
-                else:
-                    out = gain
-                flux[r, j, 3] += out + straight
-            gave[r, j, m] = flux[r, j, 3] - sent
-            for h in range(H):
-                water[r, j, h, m] = deep[r, j, h]
-                if grows[r, j, m]:
-                    drawn[r, j, h] += evap[r, j, h]
-                    wanted[r, j, h] += want[r, j, h]
-                    wetted[r, j, h] += wet[r, j, h]
+                        out = gain
+                    flux[r, j, 3] += out + straight
+                gave[r, j, m] = flux[r, j, 3] - sent
+                if next_[j] >= 0:
+                    purse[r, next_[j], m] += max(purse[r, j, m] + gave[r, j, m], 0.0) * land[j] / land[next_[j]]
+                for h in range(H):
+                    water[r, j, h, m] = deep[r, j, h]
+                    if grows[r, j, m]:
+                        drawn[r, j, h] += evap[r, j, h]
+                        wanted[r, j, h] += want[r, j, h]
+                        wetted[r, j, h] += wet[r, j, h]
 
 
 @dataclass
@@ -378,6 +384,7 @@ class Engine:
         self.start = self.stored()
         self.last = {}
         self.sent = np.zeros((*shape[:2], 0))  # what each place gave its stream less what it took, mm over its land in each month last run
+        self._cut = None
         self.free = np.zeros(shape[1], bool)  # places whose stream has no limit, for the sea or a greater river stands in it
         if self.net_land is None:
             self.net_land = np.ones(shape[1])
@@ -634,27 +641,19 @@ class Engine:
                 np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float), flow, monthly(stage),
                 *(by_habitat(v) for v in (self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed)), by_place(self._sea),
                 by_habitat(self._sink), by_habitat(self._through), monthly(head), self.level == "mean", np.ascontiguousarray(grows), *sums, water)
-        work = lambda which: _months(*given, which, gave)  # noqa: E731
-        if self.net is None:
-            work(np.arange(shape[1]))
-        else:
-            self._down(work, flow, gave)
+        _months(*given, gave, *self._shares(), np.full(shape[1], -1) if self.net is None else np.asarray(self.net.down, int), self.free, np.asarray(self.net_land, float))
         self.sent = gave
         self.books[..., :4] += flux
         return f, sums, grows, water
 
-    def _down(self, work, flow, gave) -> None:
-        """The months of every place from the hills to the sea, each with the water that those above it have sent down its stream, beside the `flow` from elsewhere.
-        What a place does not take goes on. `free` places take what they want."""
-        n, land = self.net, self.net_land
-        for first, last in zip(np.r_[0, n.ends[:-1]], n.ends, strict=True):
-            here = n.order[first:last]
-            has = flow[:, here]
-            flow[:, here[self.free[here]]] = np.inf
-            work(here)
-            on = n.down[here] >= 0
-            to = n.down[here[on]]
-            np.add.at(flow, (slice(None), to), np.maximum(has + gave[:, here], 0)[:, on] * (land[here[on]] / land[to])[None, :, None])
+    def _shares(self) -> tuple[np.ndarray, np.ndarray]:
+        """The places in the order to work them, and where each thread's share of it begins and ends. A river's places stay together, from the hills to the sea."""
+        n, threads = self.seen.shape[1], nb.get_num_threads()
+        if self.net is None:
+            return np.arange(n), np.linspace(0, n, min(8 * threads, max(n, 1)) + 1).astype(int)
+        if self._cut is None or self._cut[0] != threads:
+            self._cut = threads, *shares(self.net, threads)
+        return self._cut[1:]
 
     def year(self, climate: dict[str, np.ndarray], keep: bool = False) -> dict[str, np.ndarray]:
         """Twelve months from (runs, places, 12) climate, with `flow`, `stage`, `flooded` and `head` as `month` takes them. Returns, by habitat, `index` (water drawn over

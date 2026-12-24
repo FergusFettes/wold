@@ -711,12 +711,12 @@ rules:
     numbers: {2: 'half on each side', 11: 'seed', 0.5: 'half land, half water', 1.0: 'all land'}
     how: 'a guess by name, in a store of its own that is not passed on'
   water handed down the river:
-    code: [engine.core.Engine._down, rivernet.lots, rivernet._beside, rivernet.net]
+    code: [engine.core.Engine._shares, rivernet.lots, rivernet.shares, rivernet._beside, rivernet.net]
     equation: 'what a square may take in a month = what those above it had, less what they took, plus what they gave, over its own land'
     status: prior
     cite: own
     read: none
-    numbers: {1: 'km2, a square', 2: 'each step to the next', 12: months, 20: 'pixels across a square', 1000: 'm across a square; mm in a m', 1.0e-9: 'keeps a division from nought'}
+    numbers: {1: 'km2, a square', 2: 'each step to the next', 8: 'shares of work for each thread where no river ties places; changes no result', 12: months, 20: 'pixels across a square', 1000: 'm across a square; mm in a m', 1.0e-9: 'keeps a division from nought'}
     how: 'a month of water balance along the net of squares, with no days on the way'
   the sea behind the rivers:
     code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels, history.coast.coast, history.coast.Coast.sea]
@@ -880,6 +880,7 @@ tables:     # lookup tables and single constants in the modules
   history.drowned.LOW_M: {status: prior, cite: own, what: 'm, the lowland that lends its slopes'}
   history.drowned.NEAREST: {status: prior, cite: own, what: 'squares nearest in slope that a drowned one draws its lender from'}
   history.drowned.AS: {status: prior, cite: own, what: 'what lay where the sea has since laid its own'}
+  engine.core.EMPTY_MM: {status: prior, cite: own, what: 'mm over a floor that count as none'}
   rivernet.PASSES: {status: prior, cite: own, what: 'a square whose largest stream drains so many times the land the net gives it is one the net misses'}
   exchange.ROOTED_M: {status: prior, cite: weald, what: 'm of soil that holds water for trees'}
   history.sea.KYR: {status: published, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}

@@ -129,7 +129,7 @@ class MapGround:
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
-        self.done, self.last, self.crowns, self.levels = {}, None, {}, deque(maxlen=LEVEL_YEARS)
+        self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), 0.0
 
     @property
     def yearly(self) -> bool:
@@ -198,8 +198,11 @@ class MapGround:
             out = self._with_peat(out, w)
         t, area = w["tas"], self.engine.places.area
         self.levels.append(np.nan_to_num(out["water_depth"], nan=ROOTED_M * 2).astype("f4"))
+        self.level_sum = self.level_sum + self.levels[-1].astype(float)
+        if len(self.levels) > LEVEL_YEARS:
+            self.level_sum -= self.levels.popleft()
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,
-                 "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": np.mean(self.levels, 0)}
+                 "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": self.level_sum / len(self.levels)}
         return {k: self._lay(v) for k, v in cells.items()}, self.slow
 
     def forcing(self, years: range, part: tuple = (...,), slow: bool = True) -> dict[str, np.ndarray]:

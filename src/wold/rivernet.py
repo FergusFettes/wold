@@ -1,6 +1,7 @@
 """Which square of the national map each square's stream runs into, read off the river lines, and the order to work them in, hills first."""
 
 from dataclasses import dataclass
+from heapq import heappop, heappush
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -38,6 +39,21 @@ def lots(down) -> tuple[np.ndarray, np.ndarray]:
     if sum(ends) != len(down):
         raise ValueError(f"{len(down) - sum(ends)} squares drain in a ring")
     return np.concatenate(order), np.cumsum(ends)
+
+
+def shares(net: Net, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Whole rivers dealt out in `n` shares of about as many squares, the longest first to the least full: the squares, each after all that feed it, and where each share starts and ends."""
+    mouth = np.arange(len(net.down))
+    for j in net.order[::-1]:
+        if net.down[j] >= 0:
+            mouth[j] = mouth[net.down[j]]
+    size, of, full = np.bincount(mouth, minlength=len(mouth)), np.zeros(len(mouth), int), [(0, i) for i in range(n)]
+    for m in np.argsort(-size, kind="stable")[: (size > 0).sum()]:
+        k, i = heappop(full)
+        of[m] = i
+        heappush(full, (k + int(size[m]), i))
+    mine = of[mouth[net.order]]
+    return net.order[np.argsort(mine, kind="stable")], np.r_[0, np.cumsum(np.bincount(mine, minlength=n))]
 
 
 def _beside(rows, columns, height, at, wide, to, dry) -> None:
