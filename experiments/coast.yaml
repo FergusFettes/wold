@@ -21,7 +21,7 @@ the drowned land as ground:  # written before it is built
     trees on it: "not told here; weald's to say"
     today's land: "not one value moves"
     cost: "a quarter more squares at the start, none by today"
-the drowned land as ground, result:  # experiments/drowned.py, the store gb-01851de-drowned; 64,880 squares of Britain at 11,700 years ago
+the drowned land as ground, result:  # that store: slopes in whole degrees, closed map, not to go out; its floodplain there, 21 %, came of a slip, the true figure lies in 21 to 42. experiments/drowned.py, the store gb-01851de-drowned; 64,880 squares of Britain at 11,700 years ago
   how wet: "floodplain on 21 % of it, for 9 % of today's land; held. Upper slopes 2 %, for 31"
   today's land: "every value of every other square the same. Held"
   the soil: "borrowed with the slopes, from the lender, and not landsim's own as written above: the lender stands on the same drift"
