@@ -1296,7 +1296,7 @@ sources:
     title: 'TraCE-21K-II: climate of the last 21,000 years by month, 3.75 degrees, without fresh water put in the sea through the Holocene'
     version: files of 2023
     licence:
-      class: restricted
+      class: licensed-no-redistribution
       name: none stated
       url: https://trace-21k.nelson.wisc.edu/portal.html
       attribution: 'He, F. and Clark, P.U. (2022) Freshwater forcing of the Atlantic Meridional Overturning Circulation revisited. Nat. Clim. Change 12, 449-454'
