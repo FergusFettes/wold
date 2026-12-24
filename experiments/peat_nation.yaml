@@ -65,3 +65,8 @@ fourth run, expected:  # litter under water and as roots, the sea and its silt b
   fens in wetter land: "on 65 to 80 %, for all of them"
   the Fens themselves: "a thin and broken peat, begun in the last 2,500 years: nowhere landsim's 3.7 m"
   cost: "30 to 40 minutes on 14 threads"
+result, the second run:  # the corrected water, evaporation from warmth
+  peat: "bogs on 35.5 % of squares for 35.4, alike on all but 1 in 2,000; within 0.1 of a point in every century. Where both have bog it is 18 % thicker in the middle, an eighth foretold, and the middle bog 2.32 m for 1.93"
+  fens: "0.5 % thicker, as foretold"
+  cost: "2014 s, 34 minutes, on 14 threads of a box shared with others; 25 to 40 foretold. landsim's water takes about 30"
+  scores: "as the first run's to the point: 80 % found, 38 right; the wettest squares 81 and 39"
