@@ -1,0 +1,25 @@
+# What the country needs grown again if the finer model's dates alone (hadcm3_fine) become the usual air, what it costs, and what must hold. A plan: nothing national is grown
+why: "the usual air has a dry, hot 7,000 BP and a wet, cool 9,000 and 11,000 that are very likely made by the borrowed corrections of its snapshots (finer_air.yaml). Peat and sea files are grown under it"
+to grow again:
+  inputs: "wold peat climate IN.npz hadcm3_fine OUT.npz on out/peat-nation-68f4a91/in-sea-open.npz: seconds. The heights of the sea in it do not hang on the air"
+  default bogs and fens: "all 239,521 squares"
+  working bogs: "all 239,521 squares, never yet grown nationally. With the default set, so that air and bog rules never change in one step: the four are default and working under each air, and the sample below has all four"
+  not wold's: "palimpsest's woods grown from a past date, 24 of them, and weald's Breckland runs, by their owners"
+moved together or not at all: "the default of `model` in history.climate and exchange.aged, the peat and sea pair, out/peat-current.txt, the paper's tables"
+way back: "the old pair is kept and named by content; model='hadcm3' stays a name anyone may ask for"
+the sample: "the 7,971 open squares of peat_sample.yaml, all four arms on store gb-68f4a91 by one code: default and working, usual and finer. It times the growing and could kill the plan for a hundredth part of its cost"
+score: "finer_peat.py. Bog share is of the whole square, on ground free of water, bank and floodplain. Right on the map: of the bog ground, the share on squares mapped as peat, each bog square weighted by its bog, so its level is not that of peat_early.yaml's score. Ranges over blocks of 50 km"
+marks:
+  today's bog on the map: "finer less usual, right on the map, no lower than -0.5 points at the middle and -1.5 at the low end, in both sets"
+  amount: "the working bogs 12 to 23 % of the ground today; neither set over 1 point further from the mapped 17.2 % than now"
+  fens: "floodplain under 0.3 m or more within 5 %"
+  dates: "the working bogs miss the 27 open dated bases by under 5,130 years, the bar they were kept by. Told, and not chosen by"
+  if any fails: "the usual air stays, the finer by name"
+expected, finer less usual, points of all ground:
+  default: {today: -1.2, 7000 BP: -3.5, 9000 BP: -4.3, right on the map: +0.5}
+  working: {today: "-0.6, 0 to -1.2", 6000 BP: -0.8, 7000 BP: -1.0, 9000 BP: -1.5, right on the map: "0, within 1"}
+  where: "at 9,000 BP mostly in the south and middle; the north hardly moves"
+  fens: "0 to 3 % less"
+  dates: "missed by 4,250 years for 4,091, later still"
+  water of the run itself, May to September, by finer_air.yaml: "south 86 mm less at 9,000 BP, 62 more at 7,000; north within 11 and 4"
+  time: "the same milliseconds a square as before, 145 and 336 on the box, 71 and 165 on the laptop: the air does not change the work"
