@@ -1,0 +1,17 @@
+# wold's peat over all Britain, 11,700 years at 1 km, beside landsim's run50. Written before any run of it
+for: "a picture, faults and all. It chooses no default, opens no kept test, and is not scored"
+bogs: "bog_history.py as it stands: bare mineral soil 11,700 years ago, moss from the first year, grass, one flat piece of ground a square with the square's mean slope. Reads nothing it should arrive at (past_ground.py)"
+fens: "the same growth on wold's floodplain, held up by the fen rule and fed 10 mm a month by the stream, with sedge litter. WHERE fens may lie is given, by a floodplain cut from today's heights and rivers, against the blind lock, by the orchestrator's leave for this picture alone. Only when and how deep is grown"
+arms: {warmth: "Thornthwaite's evaporation, today's default", sun: "FAO-56"}
+not in it: "coast, land bridge, the sea's rise, silt, lakes, Ireland, cutting and draining"
+slow clock, a bridge test:  # peat_nation.py clock; 400 squares drawn at random
+  truth: "ground moved every 10 years by water worked in all 10"
+  tried: "3 of every 10, as bog_history.py does; and ground moved every century by 20, 10 and 5 years of water drawn from it, wet and dry months kept, litter and rot averaged over the years and not the water"
+  pass: "the share of squares that are bogs within 1 point, nine in ten of bogs' depths within 10 %, and 98 % of squares alike in being a bog or not"
+  expected: "a century by 10 years passes; by 5 fails on squares at the edge of being a bog, where one dry year among five counts for twenty"
+expected, the country:
+  bogs, warmth: "on 36 to 42 % of squares, landsim's bogs on 21 %; 1.3 to 1.6 m at the middle bog, landsim 2.4 over all its peat; nine in ten begun by 10,500 years ago, where landsim's spread over the first 3,000"
+  bogs, sun: "on 38 to 46 %, as less evaporates on hills; a tenth deeper"
+  fens: "nearly none under 800 mm of rain: sedge litter reaches the water only where it stands within a few cm of the surface most of the year, and the fen rule leaves it 0.3 to 0.5 m down. Under 5 % of floodplain there holds 0.1 m of peat; landsim has fen on 3 % of land"
+  where they differ most: "hills of the south-west, Wales and the north, wold more; the Fens, the Levels and the Humber, landsim more"
+  time: "7 core hours an arm at 3 years in 10, 2.5 at 10 in a century"
