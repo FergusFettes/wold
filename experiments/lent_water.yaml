@@ -10,3 +10,7 @@ result:
   against the largest river in the box, June to September, m3/s: "Fens 5.9 taken of 7.9, and 8.9 of 5.2 in the driest fifth of summers; Norfolk 0.6 of 3.8 and 1.8 of 2.0; Thames clays 0.7 of 14.2 and 1.7 of 7.7. Three more rivers enter the Fens, so all of them together are not yet run dry there in a middling summer"
   why: "each square may take all that its stream carries, so a river is lent again in every square it passes. The Fens' peat is fed up to 10 mm a month under forest on top"
   so: "sound in wet country and for floods. In the lowland east a summer's river flow under trees is too high by a fifth or more, and the Fens' summer water is too free. Mending it takes a pass down the river each month: take in a square, less for the next. At 25 m, where many cells share a stream, it must be done first"
+result, the ground of a joined run:  # exchange.MapGround's water table, `simple`, which lends without any limit; June to September, m3/s
+  the tile (Cumbria and the Solway): "0.2 taken of the largest river's 22.8, 1 % of its own runoff; 0.8 of 11.9 in the driest fifth of summers. Its good and bad years are Carrifran's"
+  elsewhere: "Fens 8.7 of 7.9, and 17.4 of 4.0 in the driest fifth; Thames clays 2.2 of 14.2 and 6.2 of 7.1; Norfolk 1.1 of 3.8 and 3.4 of 2.0; Wales and the Highlands none"
+  so: "the tile may be run as it is. A joined run of the lowland east must name it, till MapGround has `limited` and the pass down the river"

@@ -19,6 +19,7 @@ PARAMS = {
     "same_ways": (0.5, "prior: two gates are one if this share of the ways through either pass both"),
 }
 P = {k: v[0] for k, v in PARAMS.items()}
+# In this order ties are settled, here and in sources.ground: one table for both would move rivers.
 STEPS = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
 
 

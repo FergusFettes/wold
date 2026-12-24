@@ -224,6 +224,7 @@ def cut_off(raw: Raw, grid: Grid, seen) -> tuple[np.ndarray, str]:
     return out.reshape(ny, nx), str(name[bad[total[bad].argmax()]] or "unnamed") if len(bad) else ""
 
 
+# The order settles ties, and differs from gates.STEPS for that.
 STEPS = np.array([(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)])
 
 

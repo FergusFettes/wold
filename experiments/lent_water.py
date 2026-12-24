@@ -1,6 +1,6 @@
 """How much water squares take from streams that the river below never misses (lent_water.yaml).
 
-uv run python experiments/lent_water.py STORE NATION LINES     WOLD_RAW_PATH set"""
+uv run python experiments/lent_water.py STORE NATION LINES [limited|simple]     WOLD_RAW_PATH set; simple is the water table of exchange.MapGround"""
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -19,14 +19,15 @@ from wold.sources import Raw
 from wold.sources.records import haduk_rain, terraclimate
 from wold.store import fetch
 
-BOXES = {"Fens": (520000, 270000), "Norfolk": (590000, 300000), "Thames clays": (440000, 190000), "mid Wales": (270000, 250000), "Highlands": (220000, 780000)}
+BOXES = {"Fens": (520000, 270000), "Norfolk": (590000, 300000), "Thames clays": (440000, 190000), "mid Wales": (270000, 250000), "Highlands": (220000, 780000), "the tile": (320000, 540000)}
+YEARS_OF = {"the tile": (315500, 612500)}  # good and bad years from Carrifran, whose record is on disk
 SPAN, SETTLE, SUMMER = 50_000, 5, slice(5, 9)
 
 
 def box(job):
-    name, (x, y), store, nation, lines = job
+    name, (x, y), table, store, nation, lines = job
     raw, bounds = Raw.default(), (x, y, x + SPAN, y + SPAN)
-    at = x + SPAN / 2 + 500, y + SPAN / 2 + 500
+    at = YEARS_OF.get(name, (x + SPAN / 2 + 500, y + SPAN / 2 + 500))
     s, rain = terraclimate(raw, *Transformer.from_crs(27700, 4326, always_xy=True).transform(*at)), haduk_rain(raw, *at)
     both = np.intersect1d(np.arange(1981, 2026), np.intersect1d(s["years"], rain["years"]))
     one = {k: v[np.isin(s["years"], both)] for k, v in s.items()} | {"pr": rain["pr"][np.isin(rain["years"], both)]}
@@ -36,7 +37,7 @@ def box(job):
     k = np.flatnonzero(ok.ravel())
     p, g = read_cells(store, bounds, rows[k], columns[k])
     t = limits(p, bounds, 1000, rows[k], columns[k], Record.of([one]), Path(lines), Path(nation), raw)
-    e = Engine(replace(p, near=t.near), ["simple"], ["limited"], ["off"], steps=STEPS | {"simple": 4}, level="mean")
+    e = Engine(replace(p, near=t.near), ["simple"], [table], ["off"], steps=STEPS | {"simple": 4}, level="mean")
     n = len(both)
     w = Weather(g["tas"], g["pr"], g["pet"], Record.of([one] * len(k)), np.arange(n)[None], np.zeros(1, int), ["simple"])
     took, gave, at = np.zeros((n, 12)), np.zeros((n, 12)), FLUXES.index("stream")
@@ -58,9 +59,9 @@ def box(job):
             f"taken in summer {lent[:, SUMMER].mean():.2f} m3/s where the largest river carries {river[:, SUMMER].mean():.1f}, and {lent[dry][:, SUMMER].mean():.2f} of {river[dry][:, SUMMER].mean():.1f} in the driest fifth")
 
 
-def main(*where: str) -> None:
+def main(store: str, nation: str, lines: str, table: str = "limited") -> None:
     with ProcessPoolExecutor(2) as pool:
-        for line in pool.map(box, [(n, at, *where) for n, at in BOXES.items()]):
+        for line in pool.map(box, [(n, at, table, store, nation, lines) for n, at in BOXES.items()]):
             print(line, flush=True)
 
 
