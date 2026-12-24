@@ -46,21 +46,21 @@ def soils(store, at, p, tas):
     return one
 
 
-def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spread=0.3):
-    """Peat, m, at every hundred years from the start: (times, covers, places). `climate(age)` gives the averages of a time."""
+def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spread=0.3, every=EVERY, water_years=WATER_YEARS):
+    """Peat, m, at every hundred years from the start: (times, covers, places). `climate(age)` gives the averages of a time, for all runs or by run. The ground moves every `every` years, by `water_years` years of water."""
     n, wood, aged = len(runs), np.array([v[0] for v in runs.values()])[:, None], {i: soil(v[1]) for i, v in enumerate(runs.values()) if v[1]}
     e = Engine(p, ["detailed"] * n, ["simple"] * n, ["off"] * n, cover="grass", top_m=CHEM["top_m"][0] if aged else top_m)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand, as cover given from outside takes bare ground
     peat, rng, out = np.zeros((n, len(p.names))), np.random.default_rng(seed), []
     shape = (n, len(p.names), 1)
-    for age in range(START, 0, -EVERY):
+    for age in range(START, 0, -every):
         k = climate(age)
         tas = k["tas"].mean(-1)
         e.supply["cover"] = np.broadcast_to(np.where(peat >= BOG_M, 0.0, wood)[..., None], shape)
         z, left, sedge = [], [], np.zeros(peat.shape, bool)
-        for _ in range(WATER_YEARS):
+        for _ in range(water_years):
             wet = np.exp(rng.normal(0, spread, 12) - spread**2 / 2)
-            year = {v: np.broadcast_to(k[v] * (wet if v == "pr" else 1), (n, *k[v].shape)) for v in k}
+            year = {v: np.broadcast_to(k[v] * (wet if v == "pr" else 1), (n, *k[v].shape[-2:])) for v in k}
             y = e.year(year, keep=bool(aged))
             z.append(y["water_depth"][:, :, 0].mean(-1))
             if aged:
@@ -69,16 +69,16 @@ def grow(p, climate, runs, soil=None, top_m=0.3, rot=ROTS["clymo"], seed=0, spre
         rots = np.where(z > np.maximum(peat, LITTER_M), OXIC, rot).mean(0) * warmth(tas)
         for i, c in aged.items():
             raw = peat[i] < LITTER_M  # deeper peat has cut the roots off from the soil
-            for _ in range(EVERY):
+            for _ in range(every):
                 c.year(k["pr"].sum(-1)[None] / 1000, np.mean(left, 0)[i][None])
             sedge[i] = raw & ~(c.ph[0, :, 0, 0] < SOUR_PH)
         litter = made(tas) * DENSITY
         gain = (litter * np.exp(-np.where(sedge, SEDGE_K, LITTER_K) * FRESH * z / np.maximum(litter, 1e-9))).mean(0) / DENSITY
-        peat = np.maximum(peat * np.exp(-rots * EVERY) + gain * -np.expm1(-rots * EVERY) / rots, 0)
+        peat = np.maximum(peat * np.exp(-rots * every) + gain * -np.expm1(-rots * every) / rots, 0)
         bog = peat >= BOG_M
         e.reshape(soil_depth=np.where(bog, np.maximum(peat, LITTER_M), SOIL_M)[..., None], bog=bog[..., None],
                   texture=np.where(bog[..., None], COVER_TEXTURE["peat"], p.texture))
-        if (age - EVERY) % 100 == 0:
+        if (age - every) % 100 == 0:
             out.append(peat)
     return np.stack(out), float(np.abs(e.residual()).max())
 

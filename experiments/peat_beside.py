@@ -1,0 +1,83 @@
+"""wold's peat beside landsim's run50: figures by thousand years, and the frames of the page (peat_nation.yaml).
+
+uv run --with zarr --with pillow python experiments/peat_beside.py WOLD.npz RUN50.zarr STORE OUT.json"""
+
+import base64
+import io
+import json
+import sys
+
+import numpy as np
+import zarr
+from bog_growth import BRITAIN
+from PIL import Image
+from wet_ground import ROOT
+
+from wold.store import fetch
+
+AGES = [*range(11000, -1, -1000)]
+SHAPE, WEST, TOP = (1230, 660), 250, 10  # wold's grid, and where its corner lies in landsim's
+DEEP, STEP = 0.10, 0.05  # m, peat that counts; m a grey level
+SEA = 255
+
+
+def picture(depth, land):
+    """A grey picture: 0 no peat, 1 to 254 depth in STEP, 255 not land."""
+    v = np.where(land, np.clip(np.ceil(np.nan_to_num(depth) / STEP - 1e-6), 0, 254), SEA).astype("u1")
+    b = io.BytesIO()
+    Image.fromarray(v).save(b, "PNG", optimize=True)
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def main(run: str, old: str, store: str, out: str) -> None:
+    z, g = np.load(run), zarr.open_group(old, mode="r")
+    at, f = z["at"], fetch(BRITAIN, "open", store).fields
+    now = np.zeros(SHAPE, bool)
+    now[at[:, 0], at[:, 1]] = True
+    rows, cols = slice(TOP, TOP + SHAPE[0]), slice(WEST, WEST + SHAPE[1])
+    years, ages = list(g.attrs["years_bp"]), list(z["age"])
+    lay = lambda v: (lambda a: (a.__setitem__((at[:, 0], at[:, 1]), v), a)[1])(np.zeros(SHAPE, "f4"))  # noqa: E731
+    plain, frames, table = z["floodplain"], {}, []
+    for age in AGES:
+        i, j = years.index(age), ages.index(age)
+        sea = g["wetland_type"][i][rows, cols] == SEA
+        ls = np.where(sea, 0, g["peat_depth"][i][rows, cols] / 100)
+        frames[age] = {"landsim": picture(ls, ~sea)}
+        both = now & ~sea
+        line = {"age": age, "landsim": [float((ls[both] >= DEEP).mean()), float(np.median(ls[both][ls[both] >= DEEP]) if (ls[both] >= DEEP).any() else 0), float(ls[both].sum() / 1000)]}
+        for a, arm in enumerate(z["arms"]):
+            bog, fen = z["bog"][j, a] / 100, z["fen"][j, a] / 100
+            frames[age] |= {f"{arm} bog": picture(lay(bog), now), f"{arm} fen": picture(lay(np.where(bog >= DEEP, 0, fen)), now)}
+            on = bog >= DEEP
+            line[str(arm)] = [float(on.mean()), float(np.median(bog[on]) if on.any() else 0), float(bog.sum() / 1000), float((fen >= DEEP)[plain > 0.01].mean()), float((plain * fen).sum() / 1000)]
+        table.append(line)
+        print(line)
+    i = years.index(0)
+    old_now, kind = g["peat_depth"][i][rows, cols][at[:, 0], at[:, 1]] / 100, g["wetland_type"][i][rows, cols][at[:, 0], at[:, 1]]
+    ok, rain, high, slope = kind != SEA, f["pr"][at[:, 0], at[:, 1]].sum(-1), f["elevation"][at[:, 0], at[:, 1]], f["slope"][at[:, 0], at[:, 1]]
+    m = np.load(ROOT / "checks/data/peat_map.npz")
+    where = {}
+    for a, arm in enumerate(z["arms"]):
+        bog, fen = z["bog"][-1, a] / 100, z["fen"][-1, a] / 100
+        new = np.where(bog >= DEEP, bog, 0)
+        print(f"\n{arm}: squares of peat, both {np.mean((new >= DEEP) & (old_now >= DEEP) & ok):.1%}, wold alone {np.mean((new >= DEEP) & (old_now < DEEP) & ok):.1%}, landsim alone {np.mean((new < DEEP) & (old_now >= DEEP) & ok):.1%}; likeness of depth where both {np.corrcoef(new[(new >= DEEP) & (old_now >= DEEP)], old_now[(new >= DEEP) & (old_now >= DEEP)])[0, 1]:.2f}")
+        for name, s in {"under 10 m, under 800 mm": (high < 10) & (rain < 800), "10 to 200 m, under 800 mm": (high >= 10) & (high < 200) & (rain < 800), "under 200 m, 800 to 1,200 mm": (high < 200) & (rain >= 800) & (rain < 1200), "under 200 m, wetter": (high < 200) & (rain >= 1200),
+                        "over 200 m, under 1,200 mm": (high >= 200) & (rain < 1200), "over 200 m, 1,200 to 2,000 mm": (high >= 200) & (rain >= 1200) & (rain < 2000), "over 200 m, wetter": (high >= 200) & (rain >= 2000)}.items():
+            s = s & ok
+            row = [int(s.sum()), float((new[s] >= DEEP).mean()), float(np.median(new[s][new[s] >= DEEP]) if (new[s] >= DEEP).any() else 0), float((old_now[s] >= DEEP).mean()), float(np.median(old_now[s][old_now[s] >= DEEP]) if (old_now[s] >= DEEP).any() else 0), float(np.median(slope[s])), float((fen[s][plain[s] > 0.01] >= DEEP).mean()) if (plain[s] > 0.01).any() else 0.0]
+            where.setdefault(name, {})[str(arm)] = row
+            print(f"  {name:30s} {row[0]:7,d} squares: wold {row[1]:.0%}, {row[2]:.2f} m; landsim {row[3]:.0%}, {row[4]:.2f} m; slope {row[5]:.1f}; fen peat on {row[6]:.0%} of squares with floodplain")
+        built = (m["part"][at[:, 0], at[:, 1]] == 1) & ok
+        seen = m["percent"][at[:, 0], at[:, 1]] >= 50
+        for name, v in (("wold", new), ("landsim", old_now)):
+            print(f"  peat maps, build squares: {name} finds {((v >= DEEP) & seen & built).sum() / (seen & built).sum():.0%}, right {((v >= DEEP) & seen & built).sum() / ((v >= DEEP) & built).sum():.0%}")
+    begun = lambda v: np.where((v >= DEEP).any(0), np.array(ages)[(v >= DEEP).argmax(0)], -1)  # noqa: E731
+    first = {str(arm): begun(z["bog"][:, a] / 100) for a, arm in enumerate(z["arms"])}
+    old_all = np.stack([g["peat_depth"][years.index(y)][rows, cols][at[:, 0], at[:, 1]] / 100 for y in ages])
+    first["landsim"] = begun(old_all)
+    print("\nhow long ago peat first reached 0.1 m, tenths of the squares that ever do:", {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()})
+    json.dump({"ages": AGES, "frames": frames, "table": table, "where": where, "shape": SHAPE, "step": STEP}, open(out, "w"))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
