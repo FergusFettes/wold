@@ -1,6 +1,8 @@
 """wold's peat beside landsim's run50: figures by thousand years, and the frames of the page (peat_nation.yaml).
 
-uv run --with zarr --with pillow python experiments/peat_beside.py WOLD.npz RUN50.zarr STORE OUT.json"""
+uv run --with zarr --with pillow python experiments/peat_beside.py WOLD.npz RUN50.zarr STORE OUT.json [SECOND.npz]
+
+SECOND is a run of the corrected water; its evaporations are shown as "level warmth" and so on."""
 
 import base64
 import io
@@ -37,8 +39,18 @@ def ruler(named, percent, least, reach):
     return float((wide(named) & mapped).sum() / mapped.sum()), float((named & wide(mapped)).sum() / max(named.sum(), 1))
 
 
-def main(run: str, old: str, store: str, out: str) -> None:
-    z, g = np.load(run), zarr.open_group(old, mode="r")
+def runs(first: str, second: str | None) -> dict:
+    """The arms of one run, or of two side by side."""
+    z = dict(np.load(first))
+    if second:
+        y = np.load(second)
+        assert np.array_equal(z["at"], y["at"]) and np.array_equal(z["age"], y["age"])
+        z |= {"arms": [*z["arms"], *(f"level {a}" for a in y["arms"])]} | {k: np.concatenate([z[k], y[k]], 1) for k in ("bog", "fen")}
+    return z
+
+
+def main(run: str, old: str, store: str, out: str, second: str | None = None) -> None:
+    z, g = runs(run, second), zarr.open_group(old, mode="r")
     at, f = z["at"], fetch(BRITAIN, "open", store).fields
     now = np.zeros(SHAPE, bool)
     now[at[:, 0], at[:, 1]] = True
@@ -90,7 +102,7 @@ def main(run: str, old: str, store: str, out: str) -> None:
     old_all = np.stack([g["peat_depth"][years.index(y)][rows, cols][at[:, 0], at[:, 1]] / 100 for y in ages])
     first["landsim"] = begun(old_all)
     print("\nhow long ago peat first reached 0.1 m, tenths of the squares that ever do:", {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()})
-    json.dump({"ages": AGES, "frames": frames, "table": table, "where": where, "scores": scores, "begun": {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()}, "shape": SHAPE, "step": STEP}, open(out, "w"))
+    json.dump({"ages": AGES, "arms": [str(a) for a in z["arms"]], "frames": frames, "table": table, "where": where, "scores": scores, "begun": {k: np.percentile(v[v >= 0], [90, 50, 10]).tolist() for k, v in first.items()}, "shape": SHAPE, "step": STEP}, open(out, "w"))
 
 
 if __name__ == "__main__":

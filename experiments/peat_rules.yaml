@@ -1,0 +1,16 @@
+# Rules that could mend wold's peat, one switch each, against the plain run (peat_rules.py). 800 build squares of the peat maps, 11,700 years of climate, evaporation by
+# warmth, corrected water. The maps' test part, landsim's holdout and Ireland stay shut
+known to be wrong before: "bogs begin in the first thousand years; flat wet ground grows 5 to 20 m; hill peat is several times the probes' depth"
+litter under water:  # written before it is built
+  found: "Frolking et al. 2010, the source of the litter rule, lets litter go on rotting under water: 0.3 of its best rate at the water, fading to 0.001 with a scale of 0.3 m (eq. 9, table 2). wold took only the half above the water"
+  rule: "a bog that grows with its water buries its litter at the rate it gathers it. The rot under water then takes the share exp(-k d 0.3 x 0.3 / P), so that litter is kept as if the water were 0.09 m deeper. No new freedom"
+  sizes: "at 0.04 m of water and 9 degC, 102 g/m2 a year for 395; at 0.10 m and 6 degC 5 for 42. Clymo's five bogs, 36 to 78"
+  expected:
+    depth: "flat wet ground 2 to 6 m, for 5 to 20; hill bogs a quarter to a third of what they were, near the probes"
+    extent: "bogs on a quarter of squares for a third. Finds less of the mapped peat, by 10 points; right more often, by 5 or more"
+    start: "later: the middle bog begins 7,000 to 9,000 years ago, for 11,000"
+  could fail: "too little: a bog with water at 0.10 m would hardly grow, and Britain has many"
+a limit on the dome:
+  landsim: "peat may stand 6 m x root(spare rain / 300 mm) over the ground's water, and dries by what is over. The 6 m is a prior with no source"
+  Ingram's mound: "height^2 / half-width^2 = spare rain / conductivity. With the conductivity measured for blanket peat, 4.4e-10 m/s (Morris et al. 2022), 300 mm of spare rain and 300 m to a drain hold up hundreds of metres; 6 m needs 2e-5 m/s, that of loose surface peat. So the mound of deep peat does not limit these bogs, and landsim's 6 m is not Ingram's"
+  so: "no switch by Ingram: he sets no limit here. A measured one, if there is one, is Granlund's of 1932: the height of Swedish bogs by width and rain. Being read"
