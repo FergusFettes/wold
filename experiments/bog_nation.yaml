@@ -12,3 +12,9 @@ all Britain, hours of processor:
   box: {default: 9.6, working: 22}
 by the clock, reckoned: "laptop, 2 processes: default 2.4 h, working 5.5 h. Box: default 20 minutes, as the last national run took; working some 45 minutes by the ratio of the two, more if others use the box"
 not measured: "24 processes on 500 squares took 465 and 310 s of processor, mostly starting up, so they say nothing of a national run. Nor is the water of the run itself timed here"
+grown, the 1,306:  # orch's go, 24 December; wold peat run on the rented box with the very code of the last national run, 158 s on 4 processes of a busy box
+  file: "out/peat-nation-68f4a91/nation-washes-3.0-lakes.npz, sha256 532feacf4929; its inputs beside it, in-sea-open.npz. The old file is kept as it was"
+  check: "200 unchanged squares drawn by lot, 70 of them with floodplain, came out the same to the bit, bogs and fens, all 117 centuries"
+  bogs: "none moved"
+  fens: "less on 390 squares, more on 94. Floodplain under 30 cm of fen or more, on the squares grown anew, 230 km2 before and 75 now: the old file had metres of fen on the flat floors of reservoirs, 6.5 m where Loch Awe lies, which are lake again"
+  no peat on a lake: "none where no land is left, and no fen where no floodplain is"
