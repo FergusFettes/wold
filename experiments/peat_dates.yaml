@@ -10,3 +10,14 @@ it cannot judge:
   how much of the country was bog: "the cores were taken where peat is and where people went; they are no sample of the land"
   which climate is true: "for the reason above. It can say that a climate is too late, never that another is right"
   depth: "none is used"
+how it is asked:  # written after the head of the table and its first five rows were seen, before any run or score
+  squares: "the 1 km square a core lies in, and the eight around it, as some places are estimated; peat of 0.1 m or more, bog or fen, on any of the nine counts"
+  runs: "peat_dates.py: the standard rules with 3 t/km2 a year washed off, under hadcm3, hadcm3_fine and trace_ii; the last on this machine only"
+  dates: "put on calendar years by IntCal20, the middle of what the curve allows; the table gives no error of measurement"
+  three answers for a record: "in time: peat by the date. Late: peat today, not by the date. None: no peat today either, which is a fault of place and no word on time"
+  score: "of records with peat today under all three, the share in time under each; the range from drawing the 10 km places again. A climate is later than another if the range of the difference leaves nought out"
+  the empty rule beside it: "peat from the start wherever there is peat now is in time every time. So a high score is no praise; only a low one says something"
+expected:
+  none: "10 to 20 % of records"
+  in time: "hadcm3 92 to 97 %, hadcm3_fine 85 to 93, trace_ii 75 to 88; trace_ii surely later than hadcm3, hadcm3_fine perhaps"
+  if so: "TraCE-21K-II starts British peat too late, as its cold before 9,400 BP already said"
