@@ -10,3 +10,16 @@ two fields:  # way to a channel, in the order of peat_sample.npz, for these squa
   undug: "without what the rule calls cut: leaves some ditches in"
   undug_wide: "without what the mildest rule calls that finds 90 % of named drains on the half of Britain that picks, with the fewest streams lost: takes burns out too. The truth should lie between"
 expected: "cut 35 % of the length, 25 to 50; by names 5 %; way 128 m by the map, 142 undug, 200 undug_wide, for 360 by the river lines"
+result:  # burns_low.py, 25 December 2026; 1,715 squares, 2,883 km of small stream
+  names: "50 km natural, none cut, 2,834 without a name: they settle nothing"
+  the rule: "calls 21 % of the length cut. On named water of this ground it finds 72 % of 18 km of drains and wrongly calls 13.5 % of 5,577 km of streams. Mended, 13 % is cut, 7 to 22"
+  by eye: "of 120 spots 29 cut, 45 burn, 46 unsure. Cut 24 % with the unsure as burns, range 16 to 33; 62 % with them as cut, 52 to 73. So 16 to 73 %"
+  the answer: "the two ranges meet at 16 to 22 %. At least a sixth is cut and at least a quarter is burn; that most are burns is likely and not proved"
+  a look after the fact, not foretold: "the rule calls 59 % of the spots the eye has as cut, 11 % of its burns and 15 % of its unsure: the unsure look like burns to the rule, which would put the whole near a quarter. The eye and the rule both go by straightness, so they do not check one another fully, and a burn that was straightened counts as cut in both"
+  against the forecast: "35 % was expected"
+the way, m, middle square:
+  result: "river lines 361, whole map 128, undug 142, undug_wide 197"
+  the wide rule: "30 degrees of turn, 0.4 of points, under 6 degrees of slope: finds 90 % of named drains and takes 42 % of named streams with them, on the half of Britain that picks"
+  so: "with four in ten streams wrongly thrown out the way is still 197 m for 361. That these streams are partly ditches does not bring back the river lines"
+  care: "small field ditches have no names, so how many the rules miss among them is not known; tile drains under fields are on no map"
+file: "ways-undug-de41c334.npz: lines, mapped, undug, undug_wide, upland and low_north, in the order of peat_sample.npz; nan off low_north"
