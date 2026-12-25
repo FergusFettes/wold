@@ -21,3 +21,7 @@ result:  # map_shore.py, 9,587 squares with land, 44 s. Change of the mean depth
   against the forecast: "floor right on summers, wrong on winters, which move as much; bank right; reach half of what was foretold"
   verdict: "OVER THE MARK for the bank and the floor: on the open list (GAP 28), for a choice before the next national run"
   not known: "why the bank's index falls as its water rises: its own water is rationed first when the stream runs short"
+the national way, written before it was run:  # map_shore.py with INPUTS PEAT: grown peat and a sea that moves, as runs of 11,700 years have them; squares the sea backs up drink freely there and their floodplain trades with the river
+  dates: "the last century, and 6,000 years ago with its own climate. The coast takes squares away when it moves and changes no other"
+  now by name: "`shore=True` of MapGround: the river's level under the bank, and where the sea holds a river up both stand at its height that century"
+  expected: "banks as before, 0.4 m; tidal floodplain under 0.1 m, as it drinks at the river's level already; tidal valley floor 0.3 to 0.6 m"

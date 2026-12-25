@@ -136,7 +136,8 @@ def spread() -> None:
     ax.set_axisbelow(True)
     for x, y, text, color in ((10.9, 31.5, "usual bogs", BLUE), (8.7, 20.6, "without the seven borrowed dates", ORANGE), (5.7, 8.0, "second set of bog rules", INK), (0.35, 18.6, "mapped peat today", SOFT)):
         ax.text(x, y, text, color=INK, fontsize=8.5, va="center", ha="right" if color == SOFT else "left")
-    keep(fig, "bog-spread", ["thousand years ago", "usual bogs, %", "without the seven borrowed dates, %"], list(zip(age, usual, without, strict=True)))
+    keep(fig, "bog-spread", ["thousand years ago", "usual bogs, %", "without the seven borrowed dates, %", "second set of bog rules, %", "mapped peat, %"],
+         [(a, u, w, "", "") for a, u, w in zip(age[:-1], usual, without, strict=False)] + [(6, "", "", 8.3, ""), (0, usual[-1], without[-1], 15.4, 17.6)])
 
 
 def nation(out: Path) -> dict:

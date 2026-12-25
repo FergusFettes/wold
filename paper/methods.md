@@ -1874,10 +1874,11 @@ What else the text holds the model against.
 
 | What | Held against | Licence or standing | Credit |
 |---|---|---|---|
-| Water levels at Boxford, House et al. 2016, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6 | floodplain water (5.4) | EIDC; terms with the data set | UK Centre for Ecology & Hydrology and the authors |
+| Water levels at Boxford, House et al. 2016, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6 | floodplain water (5.4) | Open Government Licence v3 | House, A.R. et al. (2016), copyright UK Centre for Ecology & Hydrology, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6 |
 | Riparian water tables, Stutter et al. 2026, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2 | floodplain water (5.4) | Open Government Licence v3 | the authors |
 | Hunworth Meadow, Clilverd et al. 2013, table and figure | floodplain water (10.3) | figures quoted from a paper, no data taken | Clilverd et al. 2013 |
-| Six bogs: Leeson et al. 2025 (data); Heinemeyer 2023; Laing 2023; Levy and Gray 2015; Helfter et al. 2015; Portmoak Community Woodland | bog water (10.3) | figures quoted from papers, but for Leeson's data | the authors |
+| Water at Whim bog, Leeson et al. 2025, doi 10.5285/ba9ecad2-1740-41e6-8f73-b308340d49fe | bog water (10.3) | Open Government Licence v3 | Leeson, S.R. et al. (2025) |
+| Five more bogs: Heinemeyer 2023; Laing 2023; Levy and Gray 2015; Helfter et al. 2015; Portmoak Community Woodland | bog water (10.3) | figures quoted from papers, no data taken | the authors |
 | Soil moisture at 43 sites, COSMOS-UK, 2015 to 2022 | soil water (10.3) | Open Government Licence v3 | Contains data supplied by UK Centre for Ecology & Hydrology |
 | Garden of 14 species, Reich et al. 2005, tables 1 and 2 | acidity (10.3) | figures quoted from a paper | Reich et al. 2005 |
 | Rain at seven gauges and weather at 50 stations, MIDAS Open 202607 | rain's swing (6.1); evaporation (13) | Open Government Licence v3 | Met Office |
@@ -1886,6 +1887,8 @@ What else the text holds the model against.
 | Gusts at German stations, Deutscher Wetterdienst Climate Data Center | wind on hills (6.2) | CC BY 4.0 | Deutscher Wetterdienst |
 | Highest daily gusts of ERA5, through Open-Meteo, whose service is free for non-commercial use | wind over the map (6.2) | CC BY 4.0 | Weather data by Open-Meteo.com. Contains modified Copernicus Climate Change Service information; neither the European Commission nor ECMWF is responsible for any use of it |
 | Oldest dates of peats, Payne et al. 2016, table; calibrated by Reimer et al. 2020 | spread of bog (8.1) | none stated for the table; no date is given out, and only counts are told | Payne et al. 2016 |
+| Water levels at Wicken Fen, 2010 and 2011, figure 6d of the paper of doi 10.1007/s11273-017-9550-2 | fen water (5.4, 10.3) | figures read off a paper, no data taken | the authors |
+| River flows and groundwater levels of England, Environment Agency Hydrology API | flood days (4.6), dry months (5.4), wells (10.5) | Open Government Licence v3 | Contains Environment Agency information |
 
 wold can also read these, and nothing in this report rests on them: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB, CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM, Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k), EMODnet Geology, seabed substrate and sea-floor geology, HadCM3's own mean months every thousand years since 12,000 BP, three sets of runs, 3.75 by 2.5 degrees, from BRIDGE, Bristol, LandIS Portal, public data (soil map, pits and borings of England and Wales), National Soil Map of Scotland, 1:250,000, SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM), TraCE-21K-II: climate of the last 21,000 years by month, 3.75 degrees, without fresh water put in the sea through the Holocene.
 

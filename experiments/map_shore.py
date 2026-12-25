@@ -1,15 +1,17 @@
 """How far water moves on maps with the river's level under the bank, the sea's floor and the reach of streams, which the level `lent` leaves out (map_shore.yaml).
 
-uv run python experiments/map_shore.py STORE LINES     (WOLD_RAW_PATH set)"""
+uv run python experiments/map_shore.py STORE LINES     (today's ground; WOLD_RAW_PATH set)
+uv run python experiments/map_shore.py STORE LINES INPUTS PEAT AGE     (peat and sea grown to AGE, years before 1950)"""
 
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
-from wold.engine.core import TABLE
 from wold.engine.stream import beside, reach
-from wold.exchange import Dealt, MapGround
+from wold.exchange import Dealt, MapGround, aged
+from wold.history.grown import Grown
 from wold.sources import Raw
 
 BOXES = {"the Wash": (510000, 300000, 570000, 350000), "Humber": (460000, 400000, 520000, 440000), "Somerset": (315000, 125000, 355000, 165000),
@@ -29,13 +31,13 @@ def fed(g: MapGround, lines: Path, box, raw) -> np.ndarray:
     return np.maximum(share - bank, 0) / np.maximum(1 - bank, 1e-6)
 
 
-def run(arm: str, store: str, lines: Path, box, weather, raw) -> dict:
-    g = MapGround(store, box, 1, weather, 4, rivers=lines)
+def run(arm: str, store: str, lines: Path, box, weather, raw, grown) -> dict:
+    g = MapGround(store, box, 1, weather, 4, rivers=lines, grown=grown, shore=arm != "as now")
     e = g.engine
     if arm != "as now":
-        e._table[:] = TABLE.index("limited")
         if arm == "bank":
-            e._sea[:] = -np.inf
+            e.sea_floor = False
+            e.reshape()
         if "reach" in arm:
             e.places.near = fed(g, lines, box, raw)
     crowns = {"crown_cover": np.full((*g.grid.shape, len(g.classes)), COVER, "f4")}
@@ -50,14 +52,17 @@ def run(arm: str, store: str, lines: Path, box, weather, raw) -> dict:
     return out
 
 
-def main(store: str, lines: str) -> None:
+def main(store: str, lines: str, *peat: str) -> None:
     raw, lines, got = Raw.default(download=False), Path(lines), []
     for box in BOXES.values():
         g = MapGround(store, box, rivers=lines)
-        base = {k: g.fields[k] for k in ("tas", "pr", "pet")}
-        weather = Dealt(raw, *g.squares, g.fields["dtr"], lambda y, b=base: b, SETTLE + YEARS)
+        base, grown = partial(lambda b, y: b, {k: g.fields[k] for k in ("tas", "pr", "pet")}), None
         p, sea = g.engine.places, np.isfinite(g.engine._sea).reshape(-1)
-        got.append({"area": p.area, "tidal": sea, "free": g.passes} | {a: run(a, store, lines, box, weather, raw) for a in ARMS})
+        if peat:
+            grown = Grown.read(Path(peat[0]), Path(peat[1]), *g.squares, int(peat[2]), bare=True)
+            base, sea = aged(store, box, g.at, int(peat[2]), raw), np.isfinite(grown.at(int(peat[2]))[2])
+        weather = Dealt(raw, *g.squares, g.fields["dtr"], base, SETTLE + YEARS)
+        got.append({"area": p.area, "tidal": sea, "free": g.passes} | {a: run(a, store, lines, box, weather, raw, grown) for a in ARMS})
     habitats = np.array(g.engine.places.habitats)
     area, tidal, free = (np.concatenate([x[k] for x in got]) for k in ("area", "tidal", "free"))
     print(f"{len(area)} squares with land, {tidal.sum()} the tide reaches, {free.sum()} with no limit on the stream, {(area[:, habitats == 'riverbank'] > 0).sum()} with a riverbank")
