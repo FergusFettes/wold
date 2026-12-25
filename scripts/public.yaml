@@ -206,6 +206,7 @@ waits:
   experiments/winter_held.*: the same
   experiments/thin_soils.*: the same
   experiments/thin_borings.py: the same, on borings
+  experiments/thin_chalk.*: leans on daily_flows
   experiments/river_networks.py: a folder of one machine
   experiments/river_recorded.py: leans on daily_flows, perched, pits_gley
   experiments/two_balances.py: leans on daily_flows, perched, pits_gley

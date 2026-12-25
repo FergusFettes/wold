@@ -22,12 +22,12 @@ from wold.sources.ground import BEDROCK, DRIFT_UNITS, ROCK_UNITS, SUPERFICIAL
 from wold.store import fetch
 
 
-def leaves(tas, pr, pet, record, deep, settle=3, crowns=0.0):
-    """mm a year from each basin's ground, by recorded years; under grass, or under `crowns` from 0 to 1, as river_season.py has it, on wold's own soil of 1.3 m."""
+def leaves(tas, pr, pet, record, deep, settle=3, crowns=0.0, soil=1.3):
+    """mm a year from each basin's ground, by recorded years; under grass, or under `crowns` from 0 to 1, as river_season.py has it, on `soil` m of ground, wold's own being 1.3."""
     n = len(tas)
     one = np.ones((n, 1))
     free, holds = deep or (0.0, 0.0)
-    e = Engine(Places(["b"] * n, ["lower_slope"], one, 1.3 * one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), deep=holds * one, deep_free=free * one), ["simple"], ["off"], ["on" if crowns else "off"], **({} if crowns else {"cover": "grass"}), steps=STEPS | {"simple": 4})
+    e = Engine(Places(["b"] * n, ["lower_slope"], one, np.reshape(soil, (-1, 1)) * one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), deep=holds * one, deep_free=free * one), ["simple"], ["off"], ["on" if crowns else "off"], **({} if crowns else {"cover": "grass"}), steps=STEPS | {"simple": 4})
     if crowns:
         e.accept(np.full(e.seen.shape, crowns))
     for y in range(-settle, len(record.years)):

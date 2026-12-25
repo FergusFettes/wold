@@ -1,0 +1,11 @@
+# Thin soil by name, `MapGround(..., deep=True, thin=True)`, on bare chalk and bare limestone: does the water get worse? Written before the run
+why: "borings bear the thin soil out on chalk and limestone, the soil pits did not (thin_soils.yaml). 'Judged on borings that lean shallow'"
+runs: "the 25 squares of chalk of deep_store.yaml, 460 years, without trees, today and 9,700 BP in both airs, with and without `thin`; the rivers of deep_rivers.py at the build gauges on half bare chalk or more"
+marks:
+  chalk squares: "no kind's share of years too dry rises by more than 0.02 in any of the three"
+  chalk rivers: "the middle size of the miss rises by no more than 5 mm a year"
+  either missed: "the option is not offered to a run"
+expected: "both met, and by much: on bare chalk roots draw on the rock's 370 mm however thin the soil, so depth hardly enters. For the same reason neither is a test that thin soil is right"
+beside it, on limestone: >
+  the 5 km box with most bare limestone, and the build gauges on a fifth of it or more. Limestone has no store of its own in wold, so there thin soil must dry the trees: elm's years too dry are expected
+  to double or more. Told, whatever the marks say, for what limestone's rock gives to roots is not counted
