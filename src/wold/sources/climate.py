@@ -8,6 +8,7 @@ from functools import lru_cache
 
 import numpy as np
 from affine import Affine
+from scipy.spatial import cKDTree
 
 from ..grid import Grid
 from . import Raw, rasters
@@ -133,13 +134,51 @@ def penman_monteith(tas, dtr, sun, damp, wind, lat_deg, elevation) -> np.ndarray
     return np.maximum(day, 0) * DAYS
 
 
-def sunny(raw: Raw, grid: Grid, elevation: np.ndarray) -> np.ndarray:
-    """Potential evaporation by `penman_monteith`, mm/month, (ny, nx, 12), on the Met Office's averages of 1981 to 2010. NaN off the United Kingdom's land."""
-    v = {}
+LENDERS, LENDER_M, AROUND_KM, BLOCK_KM, FITTED = 30, 200.0, 100.0, 10, 3000
+
+
+def carried_in(seen: np.ndarray, at: np.ndarray, high: np.ndarray, want: np.ndarray, want_high: np.ndarray) -> np.ndarray:
+    """Averages `seen` on squares of land, (n, k), carried to places with none: the mean of the LENDERS nearest squares under LENDER_M, by one over distance squared, moved to
+    the place's height by how the layer goes with height within AROUND_KM of the nearest land. `at`, `want`: km east and north; heights in m. A place has the same number whichever others are asked for."""
+    tree, low = cKDTree(at), np.flatnonzero(high < LENDER_M)
+    n = min(LENDERS, len(low))
+    far, some = cKDTree(at[low]).query(want, range(1, n + 1))
+    some, w = low[some], 1 / np.maximum(far, 1) ** 2
+    w /= w.sum(1, keepdims=True)
+    names, which = np.unique(np.floor(want / BLOCK_KM), axis=0, return_inverse=True)
+    rise = np.empty((len(names), seen.shape[1]))
+    for b, name in enumerate(names):
+        mid = (name + 0.5) * BLOCK_KM
+        on = np.sort(tree.query_ball_point(mid, tree.query(mid)[0] + AROUND_KM))
+        on = on[:: max(len(on) // FITTED, 1)]
+        d = at[on] - mid
+        root = 1 / np.sqrt(np.maximum(np.hypot(*d.T), 1))[:, None]
+        rise[b] = np.linalg.lstsq(np.c_[np.ones(len(on)), d / 100, high[on] / 100] * root, seen[on] * root, rcond=None)[0][3] / 100
+    return (seen[some] * w[..., None]).sum(1) + rise[which.ravel()] * (want_high - (high[some] * w).sum(1))[:, None]
+
+
+def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None = None) -> np.ndarray:
+    """Potential evaporation by `penman_monteith`, mm/month, (ny, nx, 12), on the Met Office's averages of 1981 to 2010. NaN off the United Kingdom's land, unless `carry`:
+    the height of every square kilometre of Britain, (1230, 660), NaN where unknown. Then all five averages are carried by `carried_in` to each place that lacks one of them."""
+    v, whole = {}, {}
     for k in ("tas", "tasmax", "tasmin", "sun", "pv", "sfcWind"):
         a, t, res = _uk(str(raw.get("hadukgrid", f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc")), k)
         method = "average" if grid.res >= res else "bilinear"
-        v[k] = np.stack([rasters.warp(m.astype(float), t, "EPSG:27700", grid, method) for m in a], -1)
+        v[k], whole[k] = np.stack([rasters.warp(m.astype(float), t, "EPSG:27700", grid, method) for m in a], -1), a
+    if carry is not None:
+        lost = ~np.isfinite(np.stack(list(v.values()))).all((0, -1))
+        layers = np.concatenate([a.astype(float) for a in whole.values()])
+        r, c = np.nonzero(np.isfinite(layers).all(0))
+        x, y = t.c + (c + 0.5) * res, t.f - (r + 0.5) * res
+        i, j = np.floor(carry.shape[0] - y / 1000).astype(int), np.floor(x / 1000).astype(int)
+        on = (i >= 0) & (i < carry.shape[0]) & (j >= 0) & (j < carry.shape[1])
+        on[on] = np.isfinite(carry[i[on], j[on]])
+        if lost.any():
+            east, north = grid.xmin + (np.arange(grid.shape[1]) + 0.5) * grid.res, grid.ymax - (np.arange(grid.shape[0]) + 0.5) * grid.res
+            to = np.stack(np.meshgrid(east, north), -1)[lost] / 1000
+            got = carried_in(layers[:, r[on], c[on]].T, np.c_[x[on], y[on]] / 1000, carry[i[on], j[on]].astype(float), to, elevation[lost].astype(float))
+            for k, part in zip(v, np.split(got, len(v), 1), strict=True):
+                v[k][lost] = part
     return penman_monteith(v["tas"], v["tasmax"] - v["tasmin"], v["sun"] / DAYS, v["pv"] / 10, v["sfcWind"], grid.latitudes(), elevation)
 
 

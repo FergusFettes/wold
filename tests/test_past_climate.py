@@ -79,3 +79,42 @@ def test_raw_months_move_todays_by_the_models_own_change_alone(tmp_path, monkeyp
     (tmp_path / climate.BRIDGE).unlink()
     with pytest.raises(FileNotFoundError, match="bridge_gather"):
         climate.changes(x, y, Folder, "hadcm3_raw")
+
+
+def test_air_is_carried_from_the_lowland_near_by_and_to_height():
+    """A layer that falls with height and rises to the east comes out so where it is hidden, and a place has one number whichever others are asked for."""
+    from wold.sources.climate import carried_in
+
+    x, y = (v.ravel().astype(float) for v in np.meshgrid(np.arange(60), np.arange(60)))
+    high = 100.0 + 90 * np.sin(x / 5) * np.cos(y / 7)
+    layer = np.c_[10 - 0.006 * high, 5 - 0.002 * high]
+    seen = x < 40
+    at = np.c_[x, y]
+    got = carried_in(layer[seen], at[seen], high[seen], at[~seen], high[~seen])
+    assert np.allclose(got, layer[~seen], atol=1e-6)
+    few = np.flatnonzero(~seen)[::97]
+    assert np.array_equal(carried_in(layer[seen], at[seen], high[seen], at[few], high[few]), got[::97])
+
+
+def test_evaporation_from_the_sun_reaches_drowned_land_only_when_asked(monkeypatch):
+    """Without `carry` a place that lacks the grids stays empty; with it the place takes its neighbours' air, and the others keep their numbers to the bit."""
+    from affine import Affine
+
+    from wold.grid import Grid
+    from wold.sources import climate as air
+
+    level = {"tas": 9.0, "tasmax": 13.0, "tasmin": 5.0, "sun": 120.0, "pv": 9.0, "sfcWind": 5.0}
+    warmer = np.tile(np.linspace(0, 1, 50), (50, 1))
+
+    def grids(path, name):
+        a = np.full((12, 50, 50), level[name]) + (warmer if name in ("tas", "tasmax", "tasmin") else 0)
+        a[:, :, 40:] = np.nan
+        return a, Affine(1000, 0, 300_000, 0, -1000, 350_000), 1000.0
+
+    monkeypatch.setattr(air, "_uk", grids)
+    raw = type("Raw", (), {"get": staticmethod(lambda source, path: path)})()
+    grid, high = Grid("EPSG:27700", 1000.0, 330_000, 310_000, 345_000, 320_000), np.full((1230, 660), 20.0)
+    without, carried = (air.sunny(raw, grid, np.full(grid.shape, 20.0), **how) for how in ({}, {"carry": high}))
+    assert np.isnan(without[:, 10:]).all() and np.isfinite(carried).all()
+    assert np.array_equal(without[:, :10], carried[:, :10])
+    assert np.abs(carried[:, 10:].sum(-1) / carried[:, [9]].sum(-1) - 1).max() < 0.02

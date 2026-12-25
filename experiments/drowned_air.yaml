@@ -1,0 +1,49 @@
+question: How should sun, damp and wind be carried out over land that the sea has taken, so that evaporation from them has no step at today's coast?
+asked by: "orch, 25 December 2026. The Met Office's grids stop at the shore, and evaporation='sun' falls back there to Thornthwaite's, 12 to 23 % off its neighbours"
+layers: "HadUK-Grid averages of 1981 to 2010 at 1 km: hours of sun, vapour pressure, wind at 10 m, warmth and the day's range. Open Government Licence. CHELSA v2.1 sunshine, open, covers the sea"
+test:  # drowned_air.py. All of it on today's land, where the truth is known
+  hidden: "land within 25 km of the open sea; land within 50 km; and the east, all land within 100 km of the sea east of 480 km and south of 480 km north, the side most drowned land lies on. Each layer is carried in from what is left"
+  scored: "evaporation of the year and of April to September by penman_monteith from the carried layers, against the same from the true ones; and each layer by itself. The middle of the miss either way, and the lean"
+  deal: "hidden squares fall by squares of 50 km, turn about, into a half that picks the way and a half that judges it once"
+ways:
+  nearest: "the nearest land square, as the drowned store takes its other climate. The rival"
+  near at one height: "the nearest land square under 100 m, moved to the hidden square's height by the rise or fall with height of the lowland round it"
+  mean: "the mean of land under 200 m that is left, by one over distance squared, moved to height the same way"
+  plane: "a plane through east, north and height, fitted to land left within 100 km of the nearest left square, by one over distance"
+  sun by CHELSA: "as near at one height, but the sun moved by how CHELSA's sunshine changes from the lender to the square; the rest as there"
+  ratio: "wold-engine's, added before any score was read: the nearest square's evaporation from sun over its evaporation from warmth, month by month, on the square's own evaporation from warmth. It carries evaporation and no layer"
+marks, on the half that judges, for the way that picks best on the year at 50 km:
+  1: "the year's evaporation out by 5 % or less in the middle, for each hidden part"
+  2: "its lean 5 % or less, for each"
+  3: "a miss smaller by a tenth than the nearest square's at 25 and at 50 km. If not, the nearest square is taken, provided it keeps 1 and 2: the simplest that is good enough"
+  4: "on the drowned store: the step from the last land square to the first drowned one under 3 % in the middle, for 12 to 23 now"
+expected:
+  lean: "low. Coasts have more sun, more wind and damper air than land behind them; sun and wind raise evaporation, damp lowers it. Carried from inland, sun 4 to 7 % too low, wind 10 to 25 % too low, evaporation 2 to 6 % too low"
+  ways: "nearest out by 4 % at 25 km and 5 at 50; the height-moved ones 3 to 4; plane best at 25 km and worst in the east. Chance that one passes all four: 0.6"
+which way the error counts: "the drowned land was inland for most of its life as land. Its air was then the air of land and not of today's coast, so the lean that this test finds is an error only near the shore of the day. Today's coast lends the drowned land a sea air that it did not have"
+result, the half that picks:  # % of the year's evaporation, middle miss (lean): 25 km, 50 km, the east
+  the old form: "9.5 (+9.5), 9.7 (+9.7), 1.9 (-1.0): the fallback's error"
+  nearest: "4.2 (-2.6), 5.2 (-1.9), 2.8 (-2.1)"
+  ratio: "2.4 (-0.9), 3.1 (-0.3), 1.9 (-1.4)"
+  near at one height: "2.8 (-1.5), 3.1 (-0.3), 2.0 (-1.0)"
+  mean: "2.6 (-1.2), 3.1 (-0.4), 2.1 (-1.2)"
+  plane: "2.9 (-2.1), 3.9 (-1.7), 3.9 (-2.4)"
+  sun by CHELSA: "2.8 (-1.4), 3.1 (+0.1), 2.2 (-0.6)"
+picked, before the other half is read: "mean. At 50 km ratio is out by 3.112, mean by 3.126, sun by CHELSA 3.139, near at one height 3.144: a tie. Ratio is left out not for its score but because it needs the square's own warmth, which the test gave it and drowned land has not: there it is the nearest square again"
+result, the half that judges:  # read once, 25 December 2026; mean, and nearest beside it
+  within 25 km: "2.4 % out in the middle, lean -0.9; nearest 4.0, -2.4"
+  within 50 km: "3.2 %, lean +0.2; nearest 5.4, -1.6"
+  the east: "2.5 %, lean -1.4; nearest 3.5, -2.9. The old form is 2.0 there: in the dry east the two kinds of evaporation agree, so nothing is gained on the side of the North Sea but one form throughout"
+  marks: "1, 2 and 3 PASS"
+result, the drowned store:  # gb-68f4a91-drowned-nearest, 64,880 squares, by the function as built
+  step at today's coast: "2,618 pairs of neighbours: 1.5 % either way in the middle, nine in ten within 6.0; by the fallback 6.0 and 27.5. Two neighbours on today's land differ by 0.6. Mark 4 PASSES"
+  where the fallback was worst: "the west and north, 7.0 % too high in the middle; the east 1.2 % too low"
+  on drowned land: "442 to 779 mm a year, middle 650; today's land 206 to 767, middle 577"
+which way it leans, by layer:  # carried from inland, against today's coast
+  sun: "2.6 to 2.8 % too low: coasts are sunnier. Foretold 4 to 7"
+  wind: "10 to 15 % too low. As foretold"
+  damp and warmth: "0.4 to 0.7 % too low, and within 0.05 degrees"
+  the day's range: "4 to 7 % too wide, which asks for more evaporation and hides part of the rest"
+  so: "evaporation -1.4 to +0.2 %, less than foretold, as the errors work against each other. On land that then lay far from the sea the air was an inland air, and the lean is no error there"
+built: "sources.climate.sunny(..., carry=heights of Britain); without carry nothing changes. A box alone gives the numbers of the whole country. 24 s for all Britain and its seas"
+not tried: "the air of the past itself: these are today's averages, which the climate of each century then multiplies. Land 200 km out in the North Sea is beyond any belt that could be hidden here; the test in the east reaches 100"
