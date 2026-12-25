@@ -1,0 +1,12 @@
+question: On northern low ground, are the mapped streams that wold's river lines leave out burns or cut ditches?
+asked by: "orch, 25 December 2026. wold-engine's bogs there hang on whether these streams count. The bog runs were not opened before this was answered; orch's mail gave their three totals"
+ground: "the 1,715 building squares under 200 m and north of 550 km. Counted is the length of mapped stream that is not on the river lines from 1 km2, as those are kept in any case"
+three readings:
+  names: "length by names in OS Open Rivers, as in burns_old.yaml. Few of the small ones have any, so it says most of streams of middle size"
+  the rule, mended for its errors: "the rule of burns_old.yaml (10 degrees, 0.6, under 3 degrees of slope) calls a share c cut. With h the share it calls of cut length and f of natural length, the true share is (c - f) / (h - f). h and f by names on low ground north of 550 km; the range from drawing whole 50 km squares again, 1,000 times"
+  by eye: "120 spots drawn at random by length in 40 of the squares, three a square, seed 0. Each square is drawn with its contours, all its streams and the three spots, without the rule's call. Cut: straight reaches with sharp corners, or lines side by side, or along a field's edge across the slope. Burn: winds, or lies in the bottom of a valley in the contours. Else unsure. The calls are written down and committed before they are set beside the rule. The eye is this session's, and no one else's"
+the answer: "the eye's share, with unsure counted once as cut and once as burn, and its range by drawing squares again; the rule's mended share stands beside it. If the two ranges do not meet, no share is given but both"
+two fields:  # way to a channel, in the order of peat_sample.npz, for these squares
+  undug: "without what the rule calls cut: leaves some ditches in"
+  undug_wide: "without what the mildest rule calls that finds 90 % of named drains on the half of Britain that picks, with the fewest streams lost: takes burns out too. The truth should lie between"
+expected: "cut 35 % of the length, 25 to 50; by names 5 %; way 128 m by the map, 142 undug, 200 undug_wide, for 360 by the river lines"
