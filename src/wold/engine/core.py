@@ -36,6 +36,8 @@ from ..rivernet import Net, feeders, pieces
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
+_COMPILED_WITH = "d90966624c5e"  # scripts/compiled_with.py
+
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
 BANK = "riverbank"

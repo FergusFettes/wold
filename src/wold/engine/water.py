@@ -12,6 +12,8 @@ import numpy as np
 
 from .params import DAYS, VALUE
 
+_COMPILED_WITH = "72c2c3da7d99"  # scripts/compiled_with.py
+
 CW, T_SNOW, T_RAIN = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t"))
 EASY = VALUE["easy_share"]
 
@@ -81,6 +83,15 @@ def _snow(snow, p, white, dt, thaw):
 
 
 @nb.njit(cache=True)
+def _left(w, dry, d):
+    """What is left after drawing d in full down to `dry` mm and then in proportion to what is left, exactly, so that a step's length hardly tells."""
+    if w - d >= dry:
+        return w - d
+    over = max(w - dry, 0.0)
+    return (w - over) * math.exp(-(d - over) / dry)
+
+
+@nb.njit(cache=True)
 def _layer(w, dry, d):
     """What is left after drawing d, or less once the layer holds under `dry` mm. Implicit,
     so any step is stable."""
@@ -93,7 +104,7 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0
     demand the store does not. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
-    e = min(CW * dt * w / max(cap, 1e-9), d) if free <= 0 else w - _layer(w, cap - free, d)
+    e = min(CW * dt * w / max(cap, 1e-9), d) if free <= 0 else w - _left(w, cap - free, d)
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
     w1 = w + wet - e
     drain = max(w1 - cap, 0.0)

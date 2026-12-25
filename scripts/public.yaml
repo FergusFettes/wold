@@ -9,6 +9,7 @@ in:
   - .gitattributes
   - .github/workflows/quick.yaml
   - src/
+  - scripts/compiled_with.py
   - tests/*.py
   - docs/public.md
   - docs/first-picture.md

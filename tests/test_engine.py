@@ -916,7 +916,8 @@ def test_a_deep_store_gives_in_full_and_then_slows():
     """What a store under the soil gives: all until `free` mm are gone, whatever the step; then in proportion to what is left. Its books close."""
     left = lambda w, **more: eq.simple(w, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 1.0, 370.0, 0.0, 1.0, **more)[0]  # noqa: E731
     assert left(370.0, free=187.0) == 270 and left(250.0) > 150  # ForClim's rule has slowed by then
-    assert left(183.0, free=187.0) == pytest.approx(183 * 183 / 283)
+    assert left(183.0, free=187.0) == pytest.approx(183 * np.exp(-100 / 183))
+    assert left(233.0, free=187.0) == pytest.approx(left(233.0 - 50, free=187.0) * np.exp(50 / 183))  # the free part goes first
     deep = np.where(np.isin(PLACES.habitats, ("mid_slope", "steep")), 370.0, 0.0) * np.array([[1.0], [0], [0]])
     on = lambda p, **more: Engine(p, ["simple"], ["simple"], ["on"], **more)  # noqa: E731
     dry = {"tas": TAS[None], "pr": 0.5 * PR[None], "pet": 1.6 * PET[None]}

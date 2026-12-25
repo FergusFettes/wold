@@ -13,11 +13,12 @@ from sun_wind_evaporation import forms
 from wet_ground import ROOT
 
 from wold.engine import Engine, Places
-from wold.engine.params import DEEP
+from wold.engine.core import STEPS
+from wold.engine.params import DEEP, DEEP_CLAY, DEEP_ENDS, DEEP_SAND
 from wold.history.guard import BRITAIN
 from wold.sources import Raw
 from wold.sources.climate import DAYS
-from wold.sources.ground import BEDROCK, SUPERFICIAL
+from wold.sources.ground import BEDROCK, DRIFT_UNITS, ROCK_UNITS, SUPERFICIAL
 from wold.store import fetch
 
 
@@ -25,8 +26,8 @@ def leaves(tas, pr, pet, record, deep, settle=3):
     """mm a year from each basin's ground, by recorded years; under grass, as river_season.py has it, on wold's own soil of 1.3 m."""
     n = len(tas)
     one = np.ones((n, 1))
-    free, holds = DEEP["chalk"] if deep else (0.0, 0.0)
-    e = Engine(Places(["b"] * n, ["lower_slope"], one, 1.3 * one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), deep=holds * one, deep_free=free * one), ["simple"], ["off"], ["off"], cover="grass")
+    free, holds = deep or (0.0, 0.0)
+    e = Engine(Places(["b"] * n, ["lower_slope"], one, 1.3 * one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), deep=holds * one, deep_free=free * one), ["simple"], ["off"], ["off"], cover="grass", steps=STEPS | {"simple": 4})
     for y in range(-settle, len(record.years)):
         if y == 0:
             before = e.books[0, :, 3].copy()
@@ -44,23 +45,31 @@ def main(store, path):
     ids, km2 = [str(int(i)) for i in d["id"][k]], d["km2"][k].astype(float)
     share = km2 / km2.sum(1, keepdims=True)
     pet = next(v for t, v in forms(raw, f).items() if t != "Hargreaves").reshape(-1, 12)[at].astype(float)
-    bare = ((np.nan_to_num(f["bedrock_class"], nan=-1) == BEDROCK.index("chalk")) & (np.nan_to_num(f["superficial_class"], nan=-1) == SUPERFICIAL.index("none_mapped"))).reshape(-1)[at].astype(float)
+    none, rock, drift = (np.nan_to_num(f[k], nan=-1) for k in ("superficial_class", "rock_unit", "drift_unit"))
+    none = (none == SUPERFICIAL.index("none_mapped")) & (drift == 0)
+    kinds = {k: (none & np.isin(rock, [ROCK_UNITS.index(u) for u in r])) | np.isin(drift, [DRIFT_UNITS.index(u) for u in s]) for k, (r, s) in {"clay": DEEP_CLAY, "sand": DEEP_SAND}.items()}
+    kinds["chalk"] = none & (np.nan_to_num(f["bedrock_class"], nan=-1) == BEDROCK.index("chalk"))
+    kinds = {k: v.reshape(-1)[at].astype(float) for k, v in kinds.items()}
     ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1) & np.isfinite(pet).all(1)
     mean = lambda v: share @ np.where(ok.reshape(-1, *[1] * (v.ndim - 1)), np.nan_to_num(v.astype(float)), 0) / (share @ ok).reshape(-1, *[1] * (v.ndim - 1))  # noqa: E731
-    tas, pr, pet, chalk = mean(d["tas"]), mean(d["pr"]), mean(pet), mean(bare)
+    tas, pr, pet, of = mean(d["tas"]), mean(d["pr"]), mean(pet), {k: mean(v) for k, v in kinds.items()}
     x, y = (np.array([float(place[i][c]) for i in ids]) for c in ("easting", "northing"))
     note = json.loads((ROOT / "data/raw/nrfa/notes_build.json").read_text())
     country = np.array([float(note[i].get("lcm2015-built-up-areas") or 0) for i in ids]) < 0.1
     gauged = (seen(ids) * DAYS).sum(1) * 86400 / (np.array([float(place[i]["area_km2"]) for i in ids]) * 1e6) * 1000
     record = nearest(raw, x, y)
-    soil, rock = (leaves(tas, pr, pet, record, deep) for deep in (False, True))
-    rock = (1 - chalk) * soil + chalk * rock
-    for name, on in {"half bare chalk or more": chalk >= 0.5, "the same, country": (chalk >= 0.5) & country, "a fifth or more": chalk >= 0.2, "no chalk, under 1000 mm of rain": (chalk < 0.01) & (pr.sum(1) < 1000)}.items():
+    run = lambda deep: leaves(tas, pr, pet, record, deep)  # noqa: E731
+    soil, chalk = run(None), run(DEEP["chalk"])
+    flows = {"soil alone": soil, "chalk's rock": soil + of["chalk"] * (chalk - soil)}
+    for end, v in DEEP_ENDS.items():
+        flows[f"and clay, sand {end}"] = flows["chalk's rock"] + sum(of[k] * (run(v[k][2:]) - soil) for k in v)  # basins are mostly grass and crops
+    for name, on in {**{f"half {k} or more": of[k] >= 0.5 for k in of}, "half clay, country": (of["clay"] >= 0.5) & country, "a fifth sand or more": of["sand"] >= 0.2, "under a tenth of all three": sum(of.values()) < 0.1, "all": pr.sum(1) > 0}.items():
+        if not on.any():
+            continue
         print(f"{name}: {on.sum()} gauges")
-        for t, q in {"soil alone": soil, "soil and rock": rock}.items():
+        for t, q in flows.items():
             miss = (q - gauged)[on]
-            if on.sum():
-                print(f"  {t:14s} middle flow too great by {np.median(miss):+4.0f} mm; middle size of the miss {np.median(np.abs(miss)):4.0f}; within a tenth {np.mean(np.abs(np.log(q / gauged))[on] < 0.1):.0%}")
+            print(f"  {t:20s} middle flow too great by {np.median(miss):+4.0f} mm; middle size of the miss {np.median(np.abs(miss)):4.0f}; within a tenth {np.mean(np.abs(np.log(q / gauged))[on] < 0.1):.0%}")
 
 
 if __name__ == "__main__":

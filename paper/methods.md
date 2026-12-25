@@ -200,19 +200,19 @@ There is no single default for the engine alone: a run names its levels.
 |---|---|---|---|---|
 | rules | 12 | 26 | 39 | 39 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 21 | 38 | 14 | 124 |
+| tables | 21 | 38 | 15 | 126 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 156 | 99 | 63 % |
-| 5, water | 123 | 45 | 37 % |
+| 5, water | 126 | 47 | 37 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 76 | 31 | 41 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 414 | 209 | 50 % |
+| all | 417 | 211 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1388,7 +1388,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **one soil store** (published; read: source). `E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)` *Source:* Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9. levels simple (a month at a step, as the source) and fine (20 steps).
 
-**water from under the soil** (adapted; read: secondhand). `E = D until `free` mm are gone; then W <- W (Wmax - free) / (Wmax - free + D), in proportion to what is left` *Source:* Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994. option `deep`, off by default; on slopes of chalk bare of drift. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml.
+**water from under the soil** (adapted; read: secondhand). `E = D until `free` mm are gone; then dW/dt = -D W / (Wmax - free), solved exactly over a step` *Source:* Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994. option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml.
 
 **two soil layers** (prior; read: secondhand). `each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots` *Source:* shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996. level detailed, 20 steps a month; what the top cannot give is asked of the layer below.
 
@@ -1739,6 +1739,9 @@ Lookup tables and single numbers in the modules:
 | engine.core.FEN_GROUND | in the code | prior | none | habitats that count as fen where the map has fen peat |  |
 | engine.core.FLOODED | in the code | prior | none | habitats a river in flood reaches |  |
 | engine.params.DAYS | 30.5 | published | source | days a month in the engine | Huber 2019 ch. 2 |
+| engine.params.DEEP_ENDS | in the code | adapted | secondhand | clay and sand at a low and a high end, under crowns and under grass. Guesses: the high end of clay under wood, 360 mm; what sand gives in full; grass on clay at the low end, by Surrey share (experiments/deep_store.yaml) | Breda 1993, 1995 (100 mm in full, 180 in all, oaks under a roof in Lorraine); Roberts and Rosier 2005 III (302 mm gone under oak and 235 under grass, Surrey 1995); Ladekarl 1998 (180, sand, Jutland); Finch 2000 and Blyth 2002 (266 under wood, 124 under grass, sand, Berkshire) |
+| engine.params.DEEP_CLAY | in the code | prior | none | which rock and drift are lent the numbers of clay; old hard shales are left out, for which nothing is known |  |
+| engine.params.DEEP_SAND | in the code | prior | none | which are lent the numbers of sand |  |
 | engine.params.DEEP | in the code | adapted | secondhand | mm that soil and rock hold for roots and the part given in full. The 370 mm held is worked out from the summer of 1976 at one farm in Hampshire (experiments/deep_store.py). Upper Chalk, lent to all chalk | Wellings 1984 (187 mm, the middle of 175 to 200, given in full); Wellings and Bell 1980 (305 mm gone in 1976) |
 | engine.params.TEXTURES | in the code | adapted | secondhand | bubbling pressure, pore index, conductivity, specific yield | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2, whose conductivity is half the full one and is doubled here; Johnson 1967 table 29 |
 | habitat.GAUGED_FLOOD_DAYS | 2.2 | measured | own | floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml) |  |
