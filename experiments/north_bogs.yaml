@@ -12,3 +12,13 @@ a bog's own loss, written before the run:  # north_bogs.py loss
   beside it: "by warmth they lose 461 and 580, further off. So a bog too bears out the better evaporation, and a truer loss would spread the bogs more, not less"
 
 how far water has to go, next: "wold drains a square from its middle distance to streams that begin at 1 km2 (river lines of 50 m). On hills streams begin far higher up. wold-maps measures the way to mapped streams on the 7,971 squares; the forecast is written before it is used"
+
+how far water has to go, written before the ways were seen:  # usual bogs, evaporation by the sun, on the 7,971 squares; the way to streams as the map draws them, and which ground is tight made again with it
+  now: "in the north the middle square is 408 m from a stream, 193 to 860 in eight of ten, and 81 % of ground is tight"
+  a check first, seconds: "the way in the north falls by under a quarter: then this cannot be the cause, and nothing is grown"
+  the cause stands if: "bog in the north, 64.9 % of ground by the sun, falls by at least half of the 13.4 points that the sun added, so to 58.2 or less. Told from our own bogs, old and new; no map of peat is read"
+  then, and only then: "dates of peat no worse by over 2 points, and the map last, by the marks of evaporation_peat.yaml. Also the same streams under evaporation by warmth, for a change that helps only one of them is a patch"
+  if it falls by less: "the second cause has failed, with the one above, and the gap is written up"
+  expected: "the way falls to some 200 m; bog in the north to 50 to 57 %, so it stands; tight ground from 81 to 65 %"
+  not touched: "how fast the soil itself passes water, taken from its texture: measured numbers are asked for, and would be a cause of their own"
+cost: "14 minutes of processor an arm"
