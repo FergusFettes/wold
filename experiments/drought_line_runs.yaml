@@ -13,7 +13,7 @@ result:  # slopes in drought_line_ends_runs.yaml, frozen (8eb064f) before the ma
   4 against the graded curve: "better for all: 0.129 for 0.449, 0.157 for 0.302, 0.166 for 0.312"
   5 ranges, hard end: "MET: 3 % of elm's nodes at most"
   6 fresh: "oak 0.06, 0.10 to 0.29, met; beech 0.23, 0.20 to 0.60, met; pine 0.13, 0.17 to 0.38; birch, 4 places, -0.07, 0.08 to 0.57, FAILED as before"
-  in a run: "beech's growth is nil from a shortage of 0.53, over 1976 at both bench places, 0.48 and 0.45: in no year of 40, as when judged"
+  in a run: "beech's growth is nil from a shortage of 0.53, over 1976 at both bench places, 0.48 and 0.45: in no year of 40, as when judged. Said of two places and today's years, not of 9,000 BP"
 verdict: "THE LINE STANDS, CARRIED TO THE RUNS' OWN INDEX. These slopes are the ones for a run of wold; the first are for Thornthwaite's index alone. Never one with the other's index"
 forecast: "right for beech; oak's and pine's hard ends fell further than foretold, by a fifth, and the kind ends by an eighth; the marks as foretold"
 care: "no fresh proof. What is left stands: slopes up to a tenth too gentle on HadUK-Grid's years"
