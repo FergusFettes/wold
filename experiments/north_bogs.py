@@ -1,6 +1,8 @@
 """Why bogs spread too far in the north on the better evaporation (north_bogs.yaml).
 
-uv run python experiments/north_bogs.py loss STORE IN.npz     what open bog loses to the air in the wet west, beside a blanket bog's measured months. IN: `wold peat`'s, with both evaporations"""
+uv run python experiments/north_bogs.py loss STORE IN.npz     what open bog loses to the air in the wet west, beside a blanket bog's measured months. IN: `wold peat`'s, with both evaporations
+uv run python experiments/north_bogs.py streams STORE IN.npz WAYS.npz OUT.npz     IN with the way to mapped streams (burns.py) on the squares WAYS has, and tight ground by it
+uv run python experiments/north_bogs.py told STORE IN.npz NAME=GROWN.npz ...     bog, % of open ground, north and south; reads no map of peat"""
 
 import sys
 
@@ -10,6 +12,8 @@ from wold.engine import Engine, Places
 from wold.engine.params import CANOPY, COVER_TEXTURE
 
 KERRY = np.array([21, 18, 28, 38, 49, 49, 53, 46, 34, 23, 19, 16])  # mm, January on: Sottocornola and Kiely 2010
+NORTH = 1230 - 550  # rows of the map over 550 km north, as in finer_peat.py
+FLAT = 3  # degrees
 RAIN_MM, HIGH_M, SQUARES, DEEP_M = 1800, 300, 400, 1.5
 
 
@@ -45,5 +49,45 @@ def loss(store: str, path: str) -> None:
             print(f"by {name}, {way:.0f} m: asked {w['pet'].sum(-1).mean():.0f}, lost {by.sum(0).mean():.0f} ({q[0]:.0f} to {q[1]:.0f})", dict(zip(range(1, 13), by.mean(1).round().astype(int).tolist(), strict=True)), f"residual {np.abs(e.residual()).max():.1e}")
 
 
+def streams(store: str, path: str, ways: str, out: str) -> None:
+    from wold.grid import YEAR_DAYS
+    from wold.history.guard import before
+    from wold.sources.ground import transmissivity
+
+    z, w, f = dict(np.load(path)), np.load(ways), before(store)
+    s = w["square"]
+    r, c = z["at"][s].T
+    assert np.array_equal(z["at"][s], w["at"])
+    carries = transmissivity({k: np.nan_to_num(f[k][r, c]).astype(int) for k in ("bedrock_class", "superficial_class")}) * z["p_slope"][s, 0] / 2
+    spare = (z["k_pr"][s].astype(float) - z["k_pet"][s]).sum(1) / YEAR_DAYS / 1000
+    was, had = z["p_to_channel"][s], z["p_tight"][s, 0]
+    assert np.mean((carries / was < spare) != had) < 1e-3
+    way, north = w["mapped"].astype(float), r < NORTH
+    tight = carries / way < spare
+    for name, on in (("north", north), ("south", ~north)):
+        print(f"{name}: way {np.median(was[on]):.0f} to {np.median(way[on]):.0f} m in the middle; tight {had[on].mean():.0%} to {tight[on].mean():.0%}")
+    z["p_to_channel"], z["p_tight"] = z["p_to_channel"].copy(), z["p_tight"].copy()
+    z["p_to_channel"][s], z["p_tight"][s, 0] = way, tight
+    np.savez_compressed(out, **z)
+
+
+def told(store: str, inputs: str, *arms: str) -> None:
+    import peat_sample
+
+    from wold.history.guard import BRITAIN
+    from wold.history.peat import BOG_M
+    from wold.store import fetch
+
+    r, c = np.load(peat_sample.PICKED)["at"].T
+    free = np.nan_to_num(fetch(BRITAIN, "open", store).fields["site_fraction[class]"][r, c])[:, 3:].sum(1)
+    for arm in arms:
+        name, path = arm.split("=")
+        b = np.load(path)["bog"]
+        b = (b / 100 if b.dtype.kind == "u" else b).reshape(len(b), len(r), -1)
+        flat = np.load(inputs)["p_slope"][np.load(peat_sample.PICKED)["square"], 0] < np.tan(np.radians(FLAT))
+        share = {age: (b[-1 - age // 100] >= BOG_M).mean(-1) * free for age in (9000, 6000, 0)}
+        print(f"{name}: bog % of ground, north and south, " + "; ".join(f"{age} BP {100 * v[r < NORTH].mean():.1f}, {100 * v[r >= NORTH].mean():.1f}" for age, v in share.items()) + f"; north today, under {FLAT} degrees {100 * share[0][flat & (r < NORTH)].mean():.1f}, steeper {100 * share[0][~flat & (r < NORTH)].mean():.1f}")
+
+
 if __name__ == "__main__":
-    {"loss": loss}[sys.argv[1]](*sys.argv[2:])
+    {"loss": loss, "streams": streams, "told": told}[sys.argv[1]](*sys.argv[2:])
