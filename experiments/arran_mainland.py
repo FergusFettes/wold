@@ -1,6 +1,6 @@
 """Share of the mainland opposite Arran under each kind of tree, by century, from pollen, to sow Arran from outside (arran_mainland.yaml). Shares leave this file, counts never do.
 
-uv run python experiments/arran_mainland.py NEOTOMA_FOLDER POLLEN_PRIORS.yaml HOLDOUT.yaml OUT.csv     landsim's data/raw/neotoma, priors/pollen.yaml and trees/holdout.yaml"""
+uv run python experiments/arran_mainland.py NEOTOMA_FOLDER POLLEN_PRIORS.yaml HOLDOUT.yaml INTCAL20.14c OUT.csv     landsim's data/raw/neotoma, priors/pollen.yaml and trees/holdout.yaml"""
 
 import csv
 import json
@@ -19,6 +19,7 @@ NAMES = {"birch": "Betula", "pine": "Pinus", "hazel": "Corylus", "oak": "Quercus
          "poaceae": "Poaceae", "cyperaceae": ("Cyperaceae", "Carex", "Cyperus"), "calluna": ("Calluna", "Eric", "Vaccinium", "Empetrum")}  # fmt: skip
 TREES = ("birch", "pine", "hazel", "oak", "elm", "alder", "lime", "ash", "beech", "willow")
 BLIND, FLOOR = ("aspen", "holly", "yew", "juniper", "rowan"), 0.001  # kinds that this pollen cannot tell, and the share of ground lent to each in every century: a guess
+BEYOND = 500  # years a core is used past its oldest radiocarbon date; older samples are dated by drawing the line on
 CALIBRATED, DRAWS = "Calibrated radiocarbon years BP", 1000
 
 
@@ -35,6 +36,18 @@ def cores(folder, held):
         if off <= NEAR:
             out.append((r["sitename"], r["datasetid"], cell, off))
     return out
+
+
+def dated(folder, dataset, curve):
+    """The oldest radiocarbon date of a core, calibrated years BP, by the middle of the curve."""
+    years, c14 = np.loadtxt(curve, delimiter=",", comments="#")[:, :2].T
+    unit, found = json.loads((folder / "downloads" / f"{dataset}.json").read_text())[0]["site"]["collectionunit"], []
+    for c in unit.get("chronologies") or unit["dataset"].get("chronologies"):
+        for d in c.get("chronology", c).get("chroncontrols") or []:
+            kind, age = d.get("chroncontroltype") or "", d.get("chroncontrolage")
+            if age is not None and kind.startswith("Radiocarbon"):
+                found.append(age if "calibrated" in kind else float(np.median(years[(gap := np.abs(c14 - age)) <= max(15, gap.min())])))
+    return max(found)
 
 
 def counted(folder, dataset):
@@ -56,7 +69,7 @@ def reveals(counts, productivity, reach):
     return v / v.sum(-1, keepdims=True)
 
 
-def main(folder, priors, holdout, out):
+def main(folder, priors, holdout, curve, out):
     folder, p, held = Path(folder), yaml.safe_load(open(priors)), {str(s) for s in yaml.safe_load(open(holdout))["holdout_siteids"]}
     held_cells = {tuple(c) for c in yaml.safe_load(open(holdout))["cells"]}
     assert not held_cells & set(CELLS)
@@ -66,8 +79,11 @@ def main(folder, priors, holdout, out):
     reach = lambda radius: np.exp(-b * radius ** m["prentice_exp"]) - np.exp(-b * m["max_radius_m"] ** m["prentice_exp"])  # noqa: E731
     chosen, rng = cores(folder, held), np.random.default_rng(0)
     data = [counted(folder, d) for _, d, _, _ in chosen]
-    for (name, _, cell, off), (ages, _) in zip(chosen, data, strict=True):
-        print(f"{name}, cell {cell}, {off:.0f} km outside the box: {len(ages)} samples, {ages.max():.0f} to {ages.min():.0f} BP")
+    for i, (name, d, cell, off) in enumerate(chosen):
+        (ages, counts), oldest = data[i], dated(folder, d, curve)
+        on = ages <= oldest + BEYOND
+        data[i] = ages[on], counts[on]
+        print(f"{name}, cell {cell}, {off:.0f} km outside the box: oldest date {oldest:.0f} BP; {on.sum()} of {len(on)} samples, {ages[on].max():.0f} to {ages.min():.0f} BP")
     centuries = np.arange(START, -1, -STEP)
     pooled = np.array([[c[np.abs(a - century) <= HALF].sum(0) for a, c in data] for century in centuries])  # (centuries, cores, types)
     there = pooled.sum(-1) > 0

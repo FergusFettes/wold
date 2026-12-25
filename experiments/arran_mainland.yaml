@@ -5,5 +5,11 @@ method: "Sugita 2007's REVEALS equation with the productivities, fall speeds and
 range: "5 to 95 % of 1,000 draws of the counts, of the productivities over their published span and of the cores"
 cannot be told: "aspen, holly, yew, juniper and rowan: known = 0 in the file, and 0.1 % of ground lent to each in every century, a guess and no finding"
 not Githumbi's own cells: "we hold none of them"
-limits: "hazel's pollen is counted with bog myrtle's and birch's with dwarf birch's; sedge, grass and heath on the bogs round the cores count as open ground; these are hills, and no core stands on the low coast. Before Loch Lomond's record begins, 8,600 BP, Galloway stands alone"
+limits: "hazel's pollen is counted with bog myrtle's and birch's with dwarf birch's; sedge, grass and heath on the bogs round the cores count as open ground; these are hills, and no core stands on the low coast. Before Loch Lomond's record begins, some 8,600 BP, Galloway stands alone"
 spent: "Scottish pollen of these eight cores judges no run fed by this file"
+one rule added after the counts were read: "a core is used no more than 500 years past its oldest radiocarbon date. The first run gave hazel, elm and oak at 11,600 BP, all from Loch Dungeon, whose dates end at 7,600 BP and whose older ages are the line drawn on. The rule is on dates and for every core alike; it takes 7 samples from Cooran Lane, 25 from Loch Dungeon, 7 from Round Loch of Glenhead"
+result:  # out/arran/mainland-pollen.csv, sha f6f2a122e6a6: bp, kind, share, low, high, known, cores, cells
+  told: "birch and willow alone at 11,000 BP; hazel from 10,900, more than birch from 10,500; trees on some 70 % of the ground from 8,000 to 6,000 BP and 30 % at 4,000"
+  thin: "no core before 11,200 BP, where the oldest shares are held; one to three cores before 8,800. At 8,800 Loch Lomond joins with half the weight, on two samples, so the rise of pine to 22 % and of willow to 10 % there is partly the sum's own step"
+  basins: "of 50 and 500 m move no share by over 0.007 and 0.018"
+  beech and lime: "under 0.15 % at all times, within what wind brings from far off. Ash is under 1 % until late and most, 14 %, about 700 BP"
