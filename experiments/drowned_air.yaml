@@ -11,6 +11,7 @@ ways:
   mean: "the mean of land under 200 m that is left, by one over distance squared, moved to height the same way"
   plane: "a plane through east, north and height, fitted to land left within 100 km of the nearest left square, by one over distance"
   sun by CHELSA: "as near at one height, but the sun moved by how CHELSA's sunshine changes from the lender to the square; the rest as there"
+  ratio: "wold-engine's, added before any score was read: the nearest square's evaporation from sun over its evaporation from warmth, month by month, on the square's own evaporation from warmth. It carries evaporation and no layer"
 marks, on the half that judges, for the way that picks best on the year at 50 km:
   1: "the year's evaporation out by 5 % or less in the middle, for each hidden part"
   2: "its lean 5 % or less, for each"
