@@ -15,3 +15,10 @@ step one, which reaches:  # beaver_reach.py reaches. Written before it is run, a
   expected: "lines of 0.6 to 0.8 km a km2 in the lowland. 80 to 95 % of the length can be dammed, since most of it is headwater under 8 m wide; weighed, 40 to 65 %. Brooks to 0.25 km2 would double the length. By region the share that can be dammed differs by under 15 points; the length a km2 by up to two times, least on chalk and in the dry east"
 step two, what lies within reach:  # waits on the area of ponds, the distance of felling and the share of crown opened, from the librarian's assistant
   mark, orch's: "under 1 % of the lowland with the brooks put in: say so and drop it"
+result, step one:  # beaver_reach.py reaches, 25 December 2026
+  length: "133,191 km of line on 163,922 km2 under 200 m: 0.81 km a km2, a hair over what was foretold. 0.89 under 100 m"
+  can be dammed: "83 % of that length, 110,000 km, keeps all three limits. Width shuts out 16 %, summer depth 8, slope nothing. Weighed by where dams stand, 42 %. Both as foretold"
+  by region: "Wales 75 %, Scotland 77, north 82, south-west 85, midlands and south-east 87, east 90. Lines a km2 from 0.69 in the south-east and 0.73 in the east to 0.92 in Wales. Weighed, 39 to 44 % everywhere"
+  the middle line: "2.4 m wide, 0.21 m deep in summer, falling 5 in a thousand"
+  brooks: "the length of lines grows as area to the power -0.43. Carried on to 0.25 km2 there would be 1.8 times as much, a guess"
+  so: "where dams could stand sets no bound in the lowland: they could on five km of line in six. What share of land that touches hangs on how far beavers fell and how large ponds are"

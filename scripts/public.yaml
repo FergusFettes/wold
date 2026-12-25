@@ -157,6 +157,8 @@ in:
   - experiments/wicken.yaml
   - experiments/worse_years.py
   - experiments/worse_years.yaml
+  - experiments/beaver_reach.py
+  - experiments/beaver_reach.yaml
   - experiments/flat_slope.py
   - experiments/flat_slope.yaml
   - experiments/floods.yaml
