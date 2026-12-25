@@ -569,6 +569,46 @@ No model at 1 km could be told the date of a single bog. Cores from one bog are 
 
 The second set fails for time, too late; it is nearer the mapped amount of bog, and is not shown to beat rain on where bogs are. The choice matters to woods. In three boxes of 10 km the stand after 600 years goes from 1 to 26 m²/ha in the Lake District 6,000 years ago, from 15 to 19 on Rannoch Moor and from 25 to 33 in the Fylde, nearly all of it on ground set free of bog (`experiments/peat_early.yaml`). Early in the Holocene the first set gives too little wood and the second too much, so a result that hangs on it needs both.
 
+### 8.2 The coast through time
+
+**Land is what stands above the sea of its day.** For each century, a square of 1 km is sea if its height is under the sea's level there and the sea can reach it from the edge of the map (`wold.history.coast`; `experiments/coast.yaml`).
+
+- *Height* is that of the national store where there is land today, and of GEBCO's 2024 grid of the sea floor elsewhere.
+- *The sea's level* by thousand years and place is that of Bradley et al. (2011), from the tidal data of Scourse et al. (2024), with straight lines between dates.
+- *What is left out.* The sea floor is today's. No bank, mud or cliff has moved, so where the sea has laid mud since, the model floods the land too late or too early by an amount nobody has measured here.
+
+Land nearer to Britain than to Ireland, Man or the Continent, against today's (`experiments/coast.py`):
+
+| Years ago | 11,000 | 10,000 | 9,000 | 8,000 | 7,000 | 5,000 |
+|---|---:|---:|---:|---:|---:|---:|
+| Land, times today's | 1.29 | 1.21 | 1.16 | 1.09 | 1.04 | 1.02 |
+
+**When Britain was last joined to its neighbours** was worked out on a wider map, as far east as Denmark (`experiments/frontier.py`). The range is for a sea 3 m lower to 3 m higher and at spring tide; the 3 m are assumed.
+
+| Side | Last joined, years ago | Range |
+|---|---:|---|
+| south, Land's End to Dungeness | 10,400 | 10,100 to 10,900 |
+| south-east, to Lowestoft | 10,300 | 10,100 to 10,700 |
+| east, to Duncansby | 8,900 | 8,600 to 9,500 |
+| west, to Ireland | not since 11,700, where the runs begin | |
+
+*No dated shoreline or parting has been set against these.* The tide has cut the strait of Dover deeper since it opened, which would make the true parting later than this. Mud laid in the North Sea would make it earlier.
+
+### 8.3 Land the sea has taken
+
+**Some 65,000 squares of Britain at 11,700 years ago are sea today.** A run can start on them, by name. What they were like is a guess (`wold.history.drowned`; rule `land the sea has taken`):
+
+1. *Height* is the sea floor's.
+2. *Drift* is what the BGS map of the offshore Quaternary at 1:250,000 says of the uppermost unit laid before the ice was gone; else the material on BGS's offshore factor map; else that of the nearest square with a name. Mud and sand laid since the ice are passed over.
+3. *Everything else* is borrowed whole from one square of today's lowland, under 100 m: habitat shares, slopes, soil, rock and heights over the stream. The lender is drawn from the 30 or so squares nearest in slope on the same drift. No lowland today is clay of ice lakes, so that borrows from any lowland but ground laid since the ice.
+4. *Climate* is that of the nearest land.
+
+**Between 13 and 28 % of the drowned land comes out as floodplain,** against 9 % of today's land. The range is for how far the sea has smoothed its floor: 28 % as the floor lies, 18 % if it was 0.1° steeper before, 13 % if 0.2° (`experiments/coast.yaml`).
+
+**No river is known there.** Old channels were sought in the shape of the sea floor and not found (chapter 13). So water passes from each square to the lowest beside it.
+
+*What it can and cannot carry.* It lets trees and beasts walk in over ground that is gone. Its woods, bogs and floods are not evidence of anything. It has never been scored, and stores that hold it stay on the machine that made them.
+
 ## 9. Under a forest
 
 weald grows trees and wold supplies the ground they grow on. weald never imports wold. The two meet in one
@@ -847,6 +887,75 @@ Each of these can be switched on by name, or lives in `experiments/`. None is a 
 | **Season of floods by size of basin** | Winter has 0.91 of flood days under 50 km² and 0.90 over 1,000 | One number stays (`flood_season.yaml`) |
 | **Peat that creeps over its neighbours** | Starts nearer the dates; no better map, order or depth | Kept as an experiment (`bog_history.yaml`) |
 | **Texture rules for water held** | Five rules miss by 44 to 60 mm a metre; 150 mm everywhere misses by 40 | 150 mm stays (`water_held.yaml`) |
+| **Heights from lidar** for cells under 1 km in England (`ea_lidar`) | Mends crags: slope in the Lakes nearer the truth | Shows today's drained and banked plain: on the Humber floodplain falls from 81 to 52 % of the box and wetness rises by 21 % (`lidar_cells.yaml`) |
+| **Great floods that back up side streams** (branch `backwater`) | By the Thames finds 77 % of mapped river silt, from 62 | Calls 23 % of that land floodplain, and only 27 % of it is silt (`store_recut.yaml`) |
+| **Rivers as the terrain lets them run** (`follow="terrain"`) | A better floodplain by the Thames, 71 % of its silt | Great rivers ran backwards: 2.9 % of length against the map's arrows where flow is over 10 m³/s (`river_arrows.yaml`) |
+| **Rivers of the drowned land from the shape of the sea floor** | 27 % of their length near a mapped old channel; shifted at random, 21 % | Mark was 60 %. Old channels of the North Sea are buried (`drowned_rivers.yaml`) |
+| **Valley floors under dammed lakes** by rule | The middle reservoir gets 0.37 of its known volume | Mark was 0.67 to 1.5; the ground there stays flat (`drowned_valleys.yaml`) |
+
+## 14. Using it
+
+**The code runs on macOS and Linux with Python 3.12 and [uv](https://docs.astral.sh/uv/).** The quickest way to see it work needs no account and no large file:
+
+```sh
+uv sync
+uv run wold cut --crs EPSG:32632 --bbox 575000 5180000 585000 5190000 --res 500 --habitats mosaic --use water= --out out/first
+uv run --with matplotlib python scripts/picture.py out/first out/first.png
+```
+
+This fetches about 80 MB for ten kilometres round Davos, cuts it, and draws its heights, habitats and water. `docs/first-picture.md` goes on to a piece of Britain.
+
+### 14.1 The commands
+
+| Command | What it does |
+|---|---|
+| `wold raw` | lists every raw map, how large it is and how it is had; `wold raw britain` fetches what may be fetched, 2.8 GB |
+| `wold sources` | lists sources, versions and licences |
+| `wold cut` | writes a store for a box. `wold cut -h` names every option |
+| `wold recut` | makes a store again from its own manifest, and says what differs |
+| `wold peat` | grows Britain's peat through 11,700 years |
+| `wold provenance` | writes the tables of rules and numbers |
+| `wold cards` | runs the checks of chapter 10. `--build` leaves test halves shut |
+| `wold release` | lays out, checks and describes a release of data |
+
+HadUK-Grid needs a free account at CEDA. Without it, `--use climate=chelsa_v21` gives CHELSA's climate instead.
+
+### 14.2 From Python
+
+`import wold` gives everything that is promised to stay; `docs/public.md` has a line on each name. To read a box of a store and run its water for an average year:
+
+```python
+import wold
+
+tile = wold.fetch((575000, 5180000, 585000, 5190000), root="out/first")
+places, fields = wold.read_cells("out/first", tile.grid.bounds, [3, 4], [5, 5])
+water = wold.Engine(places, ["simple"], ["simple"], ["on"])
+year = water.year({k: fields[k][None] for k in ("tas", "pr", "pet")})
+year["water_depth"]  # m under the ground: (runs, places, habitats, months)
+```
+
+A store can also lie behind a web address: `fetch` then reads only the blocks it needs.
+
+### 14.3 The licence follows from the data
+
+**No licence is typed in.** Each source in the registry carries its own, read at the maker's page, with the day it was read. A cut works out what its output must carry from the sources it used, writes it into the store with the credits, and refuses a mix that no licence allows, such as share-alike with non-commercial (`wold.licence`).
+
+- *The national store of this report* carries CC BY 4.0 with the credits of its ten sources, listed in Appendix C.
+- *A source with unclear terms* counts as closed. It may be used on the machine that holds it, by name, and what is made with it says so.
+- *The code's own licence* is not chosen yet.
+
+### 14.4 What is not given out
+
+| What | Why |
+|---|---|
+| river gauges' flows (National River Flow Archive) | its terms do not let them be passed on. Scores and credits are given |
+| soil pits and the soil map used for scoring | terms not yet settled |
+| stores with a depth to bedrock from the BGS thickness model | for non-commercial use only |
+| stores with drowned land | a guess (section 8.3) |
+| runs on two past climates whose makers state no terms | no permission. No figure from them is in this report |
+| data kept back for tests not yet made | a test read beforehand is no test |
+
+`wold release build` lays out one folder for each kind of licence and `wold release check` looks for closed sources, personal names, keys and home folders before anything may go. `wold release publish` works only for a person at a keyboard.
 
 ## References
 
