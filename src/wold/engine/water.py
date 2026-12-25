@@ -12,7 +12,7 @@ import numpy as np
 
 from .params import DAYS, VALUE
 
-_COMPILED_WITH = "72c2c3da7d99"  # scripts/compiled_with.py
+_COMPILED_WITH = "3784c47b189c"  # scripts/compiled_with.py
 
 CW, T_SNOW, T_RAIN = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t"))
 EASY = VALUE["easy_share"]
