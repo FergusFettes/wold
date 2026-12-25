@@ -14,3 +14,17 @@ expected of the ground: "1.1 to 1.4 m of soil at 150 mm a metre, 170 to 200 mm, 
 no tuning: "nothing is turned to elm. A number for chalk is asked of the librarian"
 second question, written after the months were read and before this run: "a wrong June need not make a wrong summer. So: the share of years in which elm's growth is nil (index under 0.84 on the largest kind of ground, no trees), at 9,700 BP by each air, 460 years, on 5 by 5 km of chalk and of midland clay; and with 1.5 and 2 times the water held"
 expected of it: "the finer air within 10 points of palimpsest-sim's 82 and 57, today's within 10 of 33 and 28; TraCE by CHELSA near today's; the others between today's and the finer air's"
+result of the airs:  # dry_june.py; 9,700 BP over 0 BP, squares of 30 km
+  June: {hadcm3: [0.59, 0.56, 0.79], hadcm3_fine: [0.57, 0.53, 0.66], trace: [1.04, 1.03, 0.98]}  # chalk, midland, Breckland
+  May to September: {hadcm3: [0.88, 0.91, 0.93], hadcm3_fine: [0.83, 0.85, 0.84], trace: [0.97, 0.96, 0.96]}
+  airs without terms: "HadCM3's own months have no dry June in any of three sets; TraCE's second run has one a fifth drier than today, half the release's dip. All of them have a May to September with less to spare than today's, by more air's pull or by less rain. Numbers in paper/private/dry-june.md"
+  whose it is: "the release's, at its own 10,000 BP, and not our step's (wold-maps, june_rain)"
+result of the records: "as foretold: one tufa in Kent, dry from 11,000 to 8,000 BP and wetter by 7,500, by winter's recharge, in no millimetres. None speaks of June, nor of the south's middle"
+result of the years:  # dry_years.py; share of 460 years with nil growth for elm, water held as now, 1.5 and 2 times
+  chalk: {today: [0.34, 0.18, 0.12], hadcm3: [0.55, 0.32, 0.17], hadcm3_fine: [0.79, 0.44, 0.27], trace: [0.30, 0.17, 0.10]}
+  midland: {today: [0.27, 0.15, 0.08], hadcm3: [0.34, 0.21, 0.10], hadcm3_fine: [0.47, 0.30, 0.18], trace: [0.28, 0.11, 0.07]}
+  airs without terms: "three of the four lie by the usual air on both grounds; one of HadCM3's sets is drier than the finer air"
+  forecast: "met for today, the finer air and TraCE by CHELSA; missed for the one set beyond the finer air"
+  so: "the finer air stands near the dry end of seven, one alone beyond it. A loss of elm under it alone is not a finding. But a third of today's years are nil too, and that is the ground or elm's limit and no past air"
+result of the ground: "chalk 1.28 m of soil holding 191 mm, the clay beside it 1.37 m and 206, midland clay 1.35 m and 203. Depth is 1.5 m less with slope, a prior, and 150 mm a metre another. Nothing is drawn from chalk: under the soil stands nothing but a table that is too deep to reach. So the 170 to 200 mm is soil alone"
+verdict: "open: what a wood draws from chalk and from clay in a dry summer is asked of the librarian. Nothing changed"
