@@ -28,3 +28,11 @@ a score by kind of ground and rain, written before it was run:
   marks: "tells pits under 4.5 at a rank of 0.75, for rain's 0.71; middle miss at most 0.45, for 0.50 by one number; bias within 0.2 on every kind with 15 pits or more"
   expected: "rank 0.74, miss 0.50: a near miss, as pH in woods varies as much within a kind as between kinds"
   what it is: "a score of the 1980s, after sulphur and heath. For old ground it is the acid end, until buried soils judge it"
+result, kind of ground and rain:  # each 100 km square foretold from the others
+  verdict: "FAILS all three marks. Rank 0.709 (0.65 to 0.77), rain alone 0.709; middle miss 0.66; bias to +0.61 on sand and +0.41 on chalk and limestone"
+  why: "within one kind and one band of rain pH runs over two to three units, and lies to one side, most pits near 4 and a tail to 7. A mean falls between the two. The kind of ground at 1:625,000 adds nothing to rain"
+the measured spread, tenth, quarter, middle, three quarters, nine tenths:
+  under broadleaved wood and scrub: "all 167 pits 3.9 4.1 4.5 5.8 7.3; sand (23) 3.8 4.0 4.4 6.5 7.2; sandstone (20) 3.8 4.0 4.2 5.2 6.3; clay rocks (52) 3.8 4.1 4.5 5.4 6.3; till (27) 4.1 4.2 4.6 5.8 7.3; chalk and limestone (22) 4.1 4.5 6.0 7.6 7.7; alluvium (12) 3.9 4.2 4.5 5.3 7.2"
+  all unfarmed: "granite and gneiss (15) 3.9 4.0 4.1 4.3 4.6; basalt and the like (15) 3.7 3.8 4.1 4.2 4.6"
+  by yearly spare rain, wood: "under 150 mm (80) 3.9 4.2 5.2 6.9 7.5; 150 to 400 (44) 4.0 4.2 4.7 5.5 7.3; 400 to 900 (31) 3.8 4.0 4.3 4.7 5.4; over 900 (12) 3.9 4.0 4.2 4.4 4.5"
+so: "ground is not one pH a square but a mixture, sour and sweet side by side, and rain says how much of it is still sweet. That share is the next thing to foretell"
