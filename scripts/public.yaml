@@ -32,6 +32,7 @@ in:
   - scripts/picture.py
   - scripts/store_numbers.py
   - scripts/national_summary.py
+  - experiments/deep_store.*
   - experiments/places.csv
   # what the report cites, and what that leans on
   - experiments/acidity.py
@@ -183,7 +184,6 @@ never:
   - experiments/dry_east.*
   - experiments/daily_flows.*
   - experiments/winter_drying.*
-  - experiments/deep_store.*
   - experiments/early_air.*
   - experiments/ground_arms.*
   - experiments/peat_trace_ii.*
