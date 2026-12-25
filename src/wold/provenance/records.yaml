@@ -963,6 +963,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.climate.chelsa_trace21k
   - engine.core.Engine.settings
   - exchange.Dealt.settings
+  - exchange.MapGround._named
   - exchange.MapGround.again
   - exchange.MapGround.settings
   - finer.FineGround.settings
