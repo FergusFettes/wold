@@ -41,3 +41,18 @@ the sweet share, written before it was run:  # sweet_ground.py
   backwards: "by 7,000 years ago 4,700 of 11,700 years had drained, so ground was as sweet as today's is where 0.40 of the water passes, at that time's rain. Lime at the start, frost and sulphur since 1800 are left out: the last makes today's too sour, and so the past"
   marks: "each 100 km square foretold from the others: in each quarter of the pits by water the share within 0.10 of the measured; a better score (Brier) than one share for all, in 95 of 100 draws of squares; under wood, over all, within 0.07"
   expected: "passes the first two; sweet under wood today 0.40 in the driest quarter and 0.1 in the wettest; Britain 0.20 today and 0.30 at 7,000 BP"
+result, the sweet share:  # sweet_ground.py; 522 building pits, 124 under broadleaved wood
+  by water, driest quarter to wettest: "measured 0.53, 0.30, 0.22, 0.09; foretold from other squares 0.50, 0.33, 0.20, 0.10. PASS"
+  Brier: "0.182, one share for all 0.206; better in all of 1,000 draws. PASS"
+  under wood: "0.32 and 0.32. PASS; wood's own level is of 124 pits, 10 of them in the wettest quarter, none of those sweet"
+  the curve: "log-odds of pH 5 or over: -0.945 under wood, -0.588 on open ground, less 1.239 for each e-fold of water over 400 mm a year"
+  Britain off peat, under wood: "sweet 0.28 today: 0.33 south of 300 km, 0.34 to 580 km, 0.17 north. Scotland is by rain, no pit there"
+  against the forecast: "0.28 for 0.20 expected today, and 0.52 for 0.30 at 7,000 BP"
+FROZEN for one look at buried soils from before farming:
+  the rule: "the wood's curve above, on mean water a year since 11,700 years ago times (11,700 - age) / 11,700, water by HadCM3 as in Beyer et al. 2020"
+  for 7,000 BP: "0.52 of Britain off peat still at pH 5 or over under wood, 0.57 south of 300 km, 0.59 to 580 km, 0.41 north; so about half was too sour for elm, where today it is seven tenths"
+  range: "ground that began to leach 15,000 years ago, as south of the ice, about 0.05 less; pits soured by sulphur would make the true share higher, by how much is not known"
+  against: "buried topsoils with a measured pH or a named soil, each at its own place and age: pH 5 or over, or brown or calcareous soil, is sweet; podzol or pH under 5 is sour. Soils on peat left out. A burial can change pH, so named soils are told apart from measured pH"
+  marks: "the share of sites sweet within 0.15 of the rule's mean for the same places and ages; and a better Brier score than today's curve at the same places. Fewer than 15 sites: a look, no verdict"
+  expected: "barrows stand on sand and chalk by choice, so the first mark is even odds; the second likely"
+  if it fails: "today's curve stands as the sour end, the frozen one is dropped, and nothing is refitted to those sites"
