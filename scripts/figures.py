@@ -176,7 +176,7 @@ def lines(out: Path) -> None:
     land = np.nan_to_num(nation(out)["land_fraction"]) >= 0.5
     ax.imshow(np.where(land, 1.0, np.nan), cmap=matplotlib.colors.ListedColormap(["#ecebe6"]), extent=(0, 660, 0, 1230), interpolation="nearest")
     rows = []
-    for lo, hi, w, c, name in zip(steps, steps[1:], wide, BLUES[1:], names, strict=False):
+    for lo, hi, w, c, name in zip(steps, steps[1:], wide, ["#8dbbef", "#5598e7", "#2a78d6", "#104281"], names, strict=False):
         k = np.flatnonzero((n.mean >= lo) & (n.mean < hi) & (n.down >= 0))
         a, b = np.c_[n.x[k], n.y[k]] / 1000, np.c_[n.x[n.down[k]], n.y[n.down[k]]] / 1000
         ax.add_collection(LineCollection(np.stack([a, b], 1), colors=c, linewidths=w, capstyle="round", label=name, rasterized=True))
@@ -196,7 +196,7 @@ def shores(out: Path) -> None:
     for ax, age in zip(axes, (11_000, 9_000, 8_000, 5_000), strict=True):
         dry = ~c.sea(age)
         m = np.where(dry & today, 1.0, np.where(dry, 2.0, np.nan))
-        ax.imshow(m, cmap=matplotlib.colors.ListedColormap(["#c9c7bf", BLUE]), vmin=0.5, vmax=2.5, interpolation="nearest")
+        ax.imshow(m, cmap=matplotlib.colors.ListedColormap(["#c9c7bf", "#c8842b"]), vmin=0.5, vmax=2.5, interpolation="nearest")
         share = (dry & c.britain).sum() / (today & c.britain).sum()
         ax.set_title(f"{age:,} years ago", loc="left", fontsize=9.5)
         ax.text(0, -0.02, f"Britain {share:.2f} times today's", transform=ax.transAxes, va="top", color=SOFT, fontsize=8.5)
@@ -204,7 +204,7 @@ def shores(out: Path) -> None:
             side.set_visible(True)
         ax.set(xticks=[], yticks=[])
         rows.append([age, int((dry & c.britain).sum()), round(float(share), 3)])
-    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color="#c9c7bf", label="land then and now"), plt.Rectangle((0, 0), 1, 1, color=BLUE, label="land then, sea now")], loc="outside lower center", ncols=2, frameon=False)
+    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color="#c9c7bf", label="land then and now"), plt.Rectangle((0, 0), 1, 1, color="#c8842b", label="land then, sea now")], loc="outside lower center", ncols=2, frameon=False)
     keep(fig, "coast", ["years ago", "land nearer to Britain than its neighbours, km2", "times today's"], rows)
 
 
