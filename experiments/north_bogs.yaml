@@ -2,14 +2,15 @@
 order: "a bog's own loss to the air; then how fast hill soil lets water go sideways. If both fail it is written as a known gap, and stops"
 closed: "Moor House, May Moss, the six bogs already used, every sealed place"
 
-a bog's own loss, written before the run:  # north_bogs.py loss
-  measured: "394 mm a year over five years at a blanket bog in Kerry, October to September 23 19 16 21 18 28 38 49 49 53 46 34 (Sottocornola and Kiely 2010, by the librarian's reading; bog-water-loss-by-month.csv)"
-  run: "open bog 1.5 m deep, 100 and 300 m from its channel, on 400 squares by lot with over 1,800 mm of rain, under 300 m; evaporation by the sun, and by warmth beside it; the last 10 of 15 years"
-  the cause stands if: "by the sun the bogs lose under 355 mm a year, nine tenths of the measured. Kerry is warmer than any of these squares, so a true loss here is if anything under 394"
-  it is refuted if: "they lose 394 or more. Between the two it is not known"
-  expected: "430 to 470, REFUTED: bogs lose rather too much as it is, and mending that would spread them further"
-  result: "REFUTED. 400 squares, 2,227 mm of rain, 8.4 C. By the sun the air asks 524 mm and bogs lose 402 (358 to 467 in eight squares of ten) 100 m from a channel and 511 at 300 m, for 394 measured in warmer Kerry. By month at 100 m January on 13 16 25 35 53 56 58 53 39 29 16 10: too much in summer, too little in winter, as is known of this form"
-  beside it: "by warmth they lose 461 and 580, further off. So a bog too bears out the better evaporation, and a truer loss would spread the bogs more, not less"
+a bog's own loss:  # north_bogs.py loss
+  first try: "WITHDRAWN, 25 December 2026. It was held against a bog in Ireland, which is closed to wold as a test. It set no number. Not known until done again as below"
+  measured instead: "Stormossen, an open bog in central Sweden: over May to September it lost 0.8 of equilibrium evaporation, by month 0.71 to 0.85, however wet it stood (Kellner 2001, p. 116). It has no winter, so no year can be judged"
+  run: "as before: open bog 1.5 m deep, 100 and 300 m from its channel, on 400 squares by lot with over 1,800 mm of rain, under 300 m, evaporation by the sun and by warmth; the last 10 of 15 years. Equilibrium evaporation from the same averages of sun, damp and warmth, no wind"
+  the cause stands if: "by the sun, 100 m from the channel, they lose under 0.71 of it, May to September"
+  it is refuted if: "they lose 0.8 or more. Between the two it is not known"
+  expected: "0.8 to 0.95 at 100 m and over 1 at 300 m, REFUTED. Not blind: the millimetres lost have been seen, 259 in these months at 100 m; the equilibrium of these squares has not"
+  result: "REFUTED. By the sun, 100 m from the channel, 0.85 of the 305 mm of equilibrium from May to September (0.81, 0.78, 0.80, 0.88, 1.12 by month), 0.8 measured. At 300 m 1.13, far more than measured, though there it is the usual bogs' long way that keeps them so wet. By warmth 1.01 and 1.32"
+  what it cannot say: "a wet windy hill may take more than equilibrium, for the wind brings warmth in; Sweden's bog is drier and sunnier"
 
 how far water has to go, next: "wold drains a square from its middle distance to streams that begin at 1 km2 (river lines of 50 m). On hills streams begin far higher up. wold-maps measures the way to mapped streams on the 7,971 squares; the forecast is written before it is used"
 
@@ -29,7 +30,6 @@ added before growing, by orch's word:
     flat ground: "bog in the north on squares under 3 degrees falls by as large a share of itself as on steeper ones. A bog on the flat lies there because it is flat, and a burn there may come of the bog; ways that dry it as they dry slopes are too short for it"
     working bogs: "by the sun they stay over 37.2 % in the north, half way back from 44.5 to 29.9: the usual ones would then be mended by a fault the better set did not have"
     both ways round: "usual bogs by warmth fall under 25 % in the north: streams would only have put one error for another"
-  measured bog water: "the months of Kerry, above: a bog 100 m from its channel loses 402 mm a year by the sun, at 300 m 511, measured 394. That speaks for the short way, and was seen before this was written"
   expected: "usual by the sun 50 to 57 %, by warmth 36 to 44; flat ground down by a quarter, steep by a third or more; working by the sun 38 to 42, so NOT mended enough"
 usual bogs, read before the rest:  # % of ground, north and south; under 3 degrees and steeper, in the north, today
   by warmth: "51.6, 14.1 (28.5, 58.6) before; 24.8, 6.8 (20.0, 26.3) with mapped streams"
@@ -47,3 +47,28 @@ streams, result:  # 7,971 building squares; now, by the sun, by the sun with map
     lead over the wettest ground, points: "usual +0.3, -0.4, -2.4: FAILED. Working +2.2, +0.2, +2.9: met"
   so: "long ways to streams and too thirsty air were two faults that hid each other. Mended together, the working bogs are right in amount north and south and keep their lead over rain; the usual ones are right in amount and not in place. Nothing was turned. Not yet for use: lowland streams on the map are largely ditches, and those on peat may be the bog's own"
 next, the form for the past, by orch's word: "mapped streams on uplands only, the old lines elsewhere; on peat both ends, with and without streams that lie wholly in peat. Forecast: the north within 3 points of the above at both ends; the south back to that of the sun alone where it is lowland, so 8 to 9.5 by the working bogs and 14 to 17 by the usual, too much"
+
+the form for the past, before it is grown:  # ways-squares-9ceca99d.npz; streams as mapped over 200 m, the old lines below it; "near" with all mapped streams, "far" without those wholly in peat
+  known before: "2,009 of the 7,971 squares are upland, 1,245 of 2,960 in the north. The way there goes from 408 to 232 m near and 240 far, tight ground from 81 to 64 and 65 %. The upland squares are the same as in the arms above, so only the lowland's going back is new"
+  it holds if: "at both ends the working bogs by the sun lie within 2 points of the mapped 17.2 %, and lead the wettest ground by no less than now, 2.2"
+  it fails if: "at either end they cover over 19.2 % or lead by under 1.2. In between it is told as a draw"
+  expected: "working 19 to 21 % by both, the north 38 to 41 and the south 8 to 9, so FAILS on amount, by the lowland; usual 25 to 28"
+
+the two things against it, looked into:  # the arms already grown, by the sun, long and short ways
+  flats: "in the north the working bogs fall on every slope alike: 27.1 to 19.3 % under 1 degree, 25.5 to 18.0 to 2, 38.4 to 29.5 to 3, 48.5 to 34.7 to 6, 53.7 to 43.8 to 12, 39.4 to 31.9 beyond"
+  why: "their own soil has drained to the nearest hollow all along. The short way enters by one rule only: ground is tight, and can start a bog, where rock and drift cannot carry the spare rain to a stream. That rule makes no difference between a burn cut down to the rock's water and a gutter in the drift over it. On flats, and wherever drift is thick, it is very likely used where it should not be"
+  dated places: "the 23 dated peats in 10 places that go have nearly all lost their tight ground, 0.55 of the squares round them to 0.02, on slopes of 6 degrees; those that stay 0.85 to 0.51. The same rule again. The usual bogs take the older numbers for what ground carries: 5 m2 a day for till, where 14 sites in Moray give some 0.3. So a third fault, ground that carries too much, was hidden by the long ways"
+
+till at its measured flow, counted before anything is grown:  # tight_till.py; seconds
+  asked: "the usual bogs give till 5 m2 a day; 13 tests in Morayshire have 0.027 m a day in the middle, 0.006 and 0.10 the quarters, so 0.3 over 10 m of wet till. Would that give back the dated peats that short ways lose?"
+  answer: "NO, for the most part. Of the squares round the 23 lost peats 6 % are till, 32 % round those kept. With short ways on uplands 17 % of the lost ones have ground near that can start a bog; with measured till 30 %, whichever quarter is taken"
+  what they lie on: "17 of the 23 on sandstone or conglomerate with no drift mapped, given 20 m2 a day. The rule asks whether the ROCK can carry the rain off, and it can; peat on moors of sandstone starts on the soil over it, where a pan or a tight layer holds the water up. That is not in the rule at all"
+  and it adds elsewhere: "ground that can start a bog goes in the north from 64 to 75 %, and under 3 degrees from 79 to 85 %, so flats get worse"
+  with the rock under the till counted, as the working bogs have it: "lost ones 39 %, but those kept fall from 93 to 76 %. The working bogs have had the measured till all along"
+  so: "not grown. The gap is water held up in the soil over rock that drains"
+the form for the past, result:  # both ends, near and far, within 0.3 points of each other in everything
+  marks: "FAILS both. Working bogs by the sun cover 19.3 and 19.5 % of ground, 19.2 the most allowed, mapped 17.2; they lead the wettest ground by -0.3 and +0.4 points, 2.2 asked and 1.2 the least. As foretold, by the lowland: north 40.1 and 40.5, south 7.0 and 7.1"
+  usual bogs: "26.0 and 26.5 %, 3.2 and 2.3 points behind the wettest ground"
+  dates, usual bogs, far end: "none at 12 % of 208 places, as now; in time with those as misses 83.7 %, 80.3 now. The dated places come back"
+  where it parts, looked at after: "land under 200 m in the north: working bogs 25.4 % now, 38.1 with the old lines, 28.5 with mapped streams. Uplands go 36.0 to 43.9. Whether the mapped streams of the northern low ground are burns or ditches is not known; that is where the answer hangs"
+  so: "the better air cannot be taken on with streams mended on uplands only. With all mapped streams it can, but part of that success may be today's ditches"

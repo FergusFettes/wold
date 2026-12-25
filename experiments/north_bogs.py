@@ -11,7 +11,7 @@ import numpy as np
 from wold.engine import Engine, Places
 from wold.engine.params import CANOPY, COVER_TEXTURE
 
-KERRY = np.array([21, 18, 28, 38, 49, 49, 53, 46, 34, 23, 19, 16])  # mm, January on: Sottocornola and Kiely 2010
+EQUAL = {5: (0.71, 0.76), 8: (0.82, 0.85)}  # Stormossen, Sweden: what the open bog lost over equilibrium evaporation, May and August of two years; 0.8 on the mean (Kellner 2001, p. 116)
 NORTH = 1230 - 550  # rows of the map over 550 km north, as in finer_peat.py
 FLAT = 3  # degrees
 RAIN_MM, HIGH_M, SQUARES, DEEP_M = 1800, 300, 400, 1.5
@@ -20,6 +20,21 @@ RAIN_MM, HIGH_M, SQUARES, DEEP_M = 1800, 300, 400, 1.5
 def bog(n: int, way: float) -> Places:
     one = np.ones((n, 1))
     return Places([str(i) for i in range(n)], ["lower_slope"], one, DEEP_M * one, 5 * one, 0 * one, np.full((n, 1), COVER_TEXTURE["peat"]), bog=np.ones((n, 1), bool), to_channel=np.full(n, way), slope=0.02 * one)
+
+
+def equilibrium(store: str) -> np.ndarray:
+    """Evaporation of a wide wet surface that has made its own air damp, mm a month, (1230, 660, 12): `sunny` with no wind."""
+    from unittest.mock import patch
+
+    from wold.grid import Grid
+    from wold.history.guard import BRITAIN
+    from wold.sources import Raw, climate
+    from wold.store import fetch
+
+    whole = climate.penman_monteith
+    with patch.object(climate, "penman_monteith", lambda tas, dtr, sun, damp, wind, lat, up: whole(tas, dtr, sun, damp, 0 * wind, lat, up)):
+        high = fetch(BRITAIN, "open", store).fields["elevation"].astype(float)
+        return climate.sunny(Raw.default(), Grid("EPSG:27700", 1000.0, *BRITAIN), np.nan_to_num(high), carry=high)
 
 
 def loss(store: str, path: str) -> None:
@@ -31,7 +46,8 @@ def loss(store: str, path: str) -> None:
     high = fetch(BRITAIN, "open", store).fields["elevation"][r, c]
     s = np.random.default_rng(0).choice(np.flatnonzero((z["k_pr"].sum(1) > RAIN_MM) & (high < HIGH_M)), SQUARES, replace=False)
     print(f"{SQUARES} squares: rain {z['k_pr'][s].sum(1).mean():.0f} mm, {z['k_tas'][s].mean():.1f} C")
-    print("measured in Kerry     ", KERRY.sum(), dict(zip(range(1, 13), KERRY.tolist(), strict=True)))
+    even = equilibrium(store)[r[s], c[s]]
+    print(f"equilibrium evaporation, May to September {even[:, 4:9].sum(1).mean():.0f} mm")
     for name, k in (("sun", "k_sun"), ("warmth", "k_pet")):
         w = {"tas": z["k_tas"][s].astype(float)[None], "pr": z["k_pr"][s].astype(float)[None], "pet": z[k][s].astype(float)[None]}
         for way in (100.0, 300.0):
@@ -47,6 +63,7 @@ def loss(store: str, path: str) -> None:
             by = np.array(got).reshape(10, 12, SQUARES).mean(0)
             q = np.quantile(by.sum(0), (0.1, 0.9)).round()
             print(f"by {name}, {way:.0f} m: asked {w['pet'].sum(-1).mean():.0f}, lost {by.sum(0).mean():.0f} ({q[0]:.0f} to {q[1]:.0f})", dict(zip(range(1, 13), by.mean(1).round().astype(int).tolist(), strict=True)), f"residual {np.abs(e.residual()).max():.1e}")
+            print(f"   of equilibrium, May to September {by[4:9].sum() / even[:, 4:9].sum():.2f}, by month", (by[4:9].sum(1) / even[:, 4:9].sum(0)).round(2).tolist(), f"; of what the air asks {by[4:9].sum() / w['pet'][0][:, 4:9].sum():.2f}")
 
 
 def streams(store: str, path: str, ways: str, out: str) -> None:
