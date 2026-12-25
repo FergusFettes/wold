@@ -34,10 +34,6 @@ in:
   - scripts/store_numbers.py
   - scripts/national_summary.py
   - experiments/deep_store.*
-  - experiments/river_miss.*
-  - experiments/deep_rivers.py
-  - experiments/deep_ends.py
-  - experiments/deep_clay.py
   - experiments/places.csv
   # what the report cites, and what that leans on
   - experiments/acidity.py
