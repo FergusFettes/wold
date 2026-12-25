@@ -22,7 +22,7 @@ MOST, FULL = 1.5, 1.3  # m of soil on level ground, and what deep_rivers.py give
 
 def main(store, lines, path):
     f = fetch(BRITAIN, "open", store).fields
-    bare = np.nan_to_num(f["superficial_class"], nan=-1) == SUPERFICIAL.index("none_mapped")
+    bare = (np.nan_to_num(f["superficial_class"], nan=-1) == SUPERFICIAL.index("none_mapped")) & (np.nan_to_num(f["land_fraction"]) >= 0.5)
     rock = {k: bare & (np.nan_to_num(f["bedrock_class"], nan=-1) == BEDROCK.index(k)) for k in THIN_ROCKS}
     by = np.array([THIN.get(k, MOST) for k in DEPTH_CLASS])[np.nan_to_num(f["depth_class"]).astype(int)] / MOST
     for k, on in rock.items():
