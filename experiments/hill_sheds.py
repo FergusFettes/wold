@@ -10,7 +10,7 @@ import peat_dates
 from hill_held import HILL_M, kind
 from pits_gley import table
 
-from wold.history.guard import BRITAIN
+from wold.history.guard import BRITAIN, before
 from wold.sources.ground import transmissivity
 from wold.store import fetch
 
@@ -23,12 +23,13 @@ def drawn(yes, block, n=400):
 
 
 def main(out: str, folder: str) -> None:
-    f = fetch(BRITAIN, "open", f"{out}/gb-68f4a91/natural").fields
+    store = f"{out}/gb-68f4a91/natural"
+    f, old = fetch(BRITAIN, "open", store).fields, before(store)  # `old` has the ground without today's peat, as history sees it
     way = np.load(f"{out}/burns/ways-29e2a945.npz")["mapped"]
     spare = (f["pr"].astype(float) - f["pet"]).sum(-1) / 365.25 / 1000
     fall = np.tan(np.radians(f["slope"].astype(float))) / (2 * way)
-    rock_t = transmissivity({k: np.nan_to_num(f[k]).astype(int) for k in ("bedrock_class", "superficial_class")})
-    bare, high = f["superficial_class"] == 0, f["elevation"] >= HILL_M
+    rock_t = transmissivity({k: np.nan_to_num(old[k]).astype(int) for k in ("bedrock_class", "superficial_class")})
+    bare, high = np.nan_to_num(old["superficial_class"]) == 0, f["elevation"] >= HILL_M
     known = np.isfinite(spare) & np.isfinite(fall)
     carries = {"rock": rock_t * fall >= spare} | {k: t * fall >= spare for k, t in SOIL_T.items()}
 
@@ -59,7 +60,20 @@ def main(out: str, folder: str) -> None:
             print(f"{k}, {where}: can start a bog, north {start[build][north].mean():.0%} for {(~carries['rock'])[r, c][build][north].mean():.0%}, south {start[build][~north].mean():.0%} for {(~carries['rock'])[r, c][build][~north].mean():.0%}; near lost peats {close[lost].mean():.0%} of {lost.sum()}, the others {close[~lost].mean():.0%}")
 
     m = np.load("checks/data/peat_map.npz")
-    print("peat map holds", {k: m[k].shape for k in m.files})
+    r, c = np.nonzero((m["part"] == 1) & np.isfinite(m["percent"]) & known & bare & high & carries["rock"])
+    peat, block = m["percent"][r, c].astype(float), r // 20 * 1000 + c // 20
+    print(f"peat map, build squares over {HILL_M} m on bare rock that carries the rain: {len(r)} in {len(np.unique(block))} squares of 20 km, mapped {peat.mean():.1f} %")
+    lots = drawn(peat, block)
+    dry = {"soil, high T": SOIL_T["high, Svartberget"] * fall[r, c] / spare[r, c], "slope alone": fall[r, c] * 2 * way[r, c], "rain alone": -spare[r, c], "rock, as now": rock_t[r, c] * fall[r, c] / spare[r, c]}
+    for k in SOIL_T:
+        can = carries[k][r, c]
+        if can.any():
+            gap = [peat[q][~can[q]].mean() / max(peat[q][can[q]].mean(), 1e-9) for q in lots if can[q].any() and (~can[q]).any()]
+            print(f"  soil {k}: {peat[~can].mean():.1f} % of {(~can).sum()} where it cannot, {peat[can].mean():.1f} % of {can.sum()} where it can; times {np.percentile(gap, 5):.1f} to {np.percentile(gap, 95):.1f}")
+    want = peat.sum() / 100
+    for k, v in dry.items():
+        some = np.argsort(v, kind="stable")[: int(round(want * 2))]
+        print(f"  the squares that hold twice the mapped bog, taken by {k}: mapped {peat[some].mean():.1f} %")
 
 
 if __name__ == "__main__":

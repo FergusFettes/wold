@@ -23,3 +23,10 @@ second count, can the soil itself carry the rain away over a layer:  # hill_shed
     map: "on build squares of the peat map over 200 m, no drift, rock that can carry: is more mapped as peat where the soil cannot carry the rain? Kept if twice as much"
     too much: "what share of all squares becomes ground that can start a bog. If over 80 % at the low end the rule tells little"
   expected: "at 2.1 the soil fails to carry on slopes under 9 to 18 degrees by rain, so on most hills; pits 0.45 against 0.25; lost peats nearly all; map twice, met at the high end; the north goes from 64 to 85 % of squares, and so says little there"
+result of the second count:  # hill_sheds.py; ground as history sees it, today's peat taken off; mapped ways to burns
+  pits: "KEPT. On rock that can carry the rain, held 0.55 of 148 pits where the soil cannot carry it and 0.25 of 65 where it can, more by 0.17 to 0.42; borings 0.53 and 0.38, more by 0.07 to 0.23. At the low end no pit lies where the soil can; borings 0.51 and 0.18"
+  lost peats: "met, and says little: ground that can start a bog is near 22 of 23, and near 95 % of all the others"
+  map: "NOT KEPT at the high end: 35.6 % mapped as peat where the soil cannot carry the rain, 22.4 where it can, 1.3 to 2.1 times and not twice; at the low end it carries nowhere. Taken in equal number, the squares it calls wettest are 38.3 % peat, the gentlest 38.0, the rainiest 34.8, all of them 33.7. So most of what it knows is slope"
+  too much: "in the north 37 % of squares can start a bog now; 52 to 54 with bare rock over 200 m added, 62 to 69 with all bare rock. Under the 80 that would have dropped it"
+  the size of the hole: "on 11,585 build squares over 200 m, on bare rock that by the present rule can start no bog, a third of the ground is mapped as peat"
+  the engine's own rule for water on a layer, as it stands: "too wet on steep ground: held ground has water within 0.3 m in January on 82 % of hill squares and 94 % of steep ones, for 0.28 of steep pits held. Its soils let water by at 0.16 m a day in loam and 0.52 in sandy loam, by texture, where hill soils are measured at 0.8 and at 8.6 near the top"
