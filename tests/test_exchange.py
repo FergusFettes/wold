@@ -1,3 +1,4 @@
+import dataclasses
 import types
 from pathlib import Path
 
@@ -505,3 +506,25 @@ def test_squares_may_be_named_one_by_one(ground, monkeypatch):
             ground(5, squares=bad)
     with pytest.raises(ValueError, match="in place of"):
         ground(5, squares=named, every=2)
+
+
+def test_thin_soil_lies_on_bare_chalk_and_limestone_alone(ground, monkeypatch):
+    from wold.sources.ground import BEDROCK, DEPTH_CLASS, SUPERFICIAL
+
+    f = exchange.fetch().fields
+    with pytest.raises(ValueError, match="deep"):
+        ground(1, thin=True)
+    rock = [["chalk", "limestone", "sandstone"], ["chalk", "chalk", "chalk"]]
+    f["bedrock_class"] = np.array([[BEDROCK.index(k) for k in r] for r in rock], float)
+    f["superficial_class"] = np.full((2, 3), float(SUPERFICIAL.index("none_mapped")))
+    f["superficial_class"][1, 0] = SUPERFICIAL.index("till")
+    read = exchange.read_cells
+    monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c: (lambda p, g: (dataclasses.replace(p, rock=[rock[i][j] for i, j in zip(r, c, strict=True)]), g))(*read(s, b, r, c)))
+    with pytest.raises(ValueError, match="depth_class"):
+        ground(1, thin=True, deep=True)
+    f["depth_class"] = np.full((2, 3), float(DEPTH_CLASS.index("shallow")))
+    f["depth_class"][1, 1] = 0
+    thin, usual = (ground(1, thin=v, deep=True) for v in (True, False))
+    by = 1 / 3
+    assert np.allclose(thin.slow["soil_depth"][..., 2] / usual.slow["soil_depth"][..., 2], [[by, by, 1], [1, 1, 1]]) and np.array_equal(thin.slow["soil_depth"][..., :2], usual.slow["soil_depth"][..., :2])
+    assert np.allclose(thin.engine.places.soil_depth[:, 2], 0.6 * np.array([by, by, 1, 1, 1])) and thin._how["thin"] and "thin" not in usual._how

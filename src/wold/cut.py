@@ -20,12 +20,20 @@ from .engine.storm import HILL_REACH_M, lift
 from .grid import Grid, block_mean, blocks
 from .settings import code
 from .sources import Raw
-from .sources.climate import CLIMATE, PERIOD, _uk, hargreaves, thornthwaite
+from .sources.climate import (
+    CLIMATE,
+    PERIOD,
+    _uk,
+    beside_the_sea,
+    hargreaves,
+    thornthwaite,
+)
 from .sources.ground import (
     BEDROCK,
     CUT_SHARE,
     DAMMED,
     DEPTH,
+    DEPTH_CLASS,
     DRIFT_UNITS,
     ROCK_UNITS,
     SOIL,
@@ -43,6 +51,7 @@ from .sources.ground import (
     base_status,
     bgs625k_units,
     cut_off,
+    depth_class,
     part_till,
     river_courses,
     river_ways,
@@ -76,6 +85,7 @@ STATIC = {
     "clay_named": ("0-1", "1 where clay is among the textures named"),
     "rock_unit": ("enum", "most common rock by how it carries water, `sources.ground.flows`"),
     "drift_unit": ("enum", "most common loose cover by how it carries water, `sources.ground.flows`; till is clayey where no sandy topsoil is named on it"),
+    "depth_class": ("enum", "how deep the ground can be dug, as the soil parent material map has it; soil_depth does not use it"),
     "gleyed_share": ("1", "share of the soil map unit that is gley soil, kept wet long enough to lose its rust colour"),
 }
 CLIMATE_FIELDS = {
@@ -112,7 +122,8 @@ STREAMS = {
     "next_east": ("cells", "for cells with a stream of their own: how far east the next such cell lies that this stream runs into. nan elsewhere, and where the stream ends or leaves the box and its margin of a kilometre"),
     "next_south": ("cells", "how far south the next one lies"),
 }
-MORE = ("units", "parts", "streams")
+MORE = ("units", "parts", "streams", "depth_class")
+COASTS = ("next", "carried")
 MARGIN_M, STREAMS_MARGIN_M = 1000, 5000  # fine ground about a box; the least with which its streams are the same wherever its edge lies
 
 
@@ -184,7 +195,7 @@ def _mode(a: np.ndarray, f: int) -> np.ndarray:
     return np.where(n.sum(-1) > 0, n.argmax(-1), np.nan)
 
 
-def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: bool = False) -> tuple[dict, dict]:
+def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: bool = False, depths: bool = False, coast: str = "next") -> tuple[dict, dict]:
     """Static and climate fields for one block, and the cells each source filled."""
     out, by = {}, {}
     f = max(1, round(g.res / NATIVE_M[plan["elevation"][0]]))
@@ -238,12 +249,19 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: b
         out["drift_unit"] = np.where(on, part_till(np.nan_to_num(u["drift_unit"]), np.nan_to_num(out["texture_coarsest"])), np.nan)
         by["rock_unit"], by["drift_unit"] = {"bgs625k": np.isfinite(u["rock_unit"])}, {"bgs625k": on, "bgs_spmm": till}
 
-    clim, cby = climate_fields(raw, g, plan)
+    if depths:
+        if "bgs_spmm" not in plan.get("soil", []):
+            raise ValueError("depth_class needs the British map bgs_spmm")
+        out["depth_class"] = depth_class(raw, g)
+        by["depth_class"] = {"bgs_spmm": np.isfinite(out["depth_class"])}
+
+    clim, cby = climate_fields(raw, g, plan, (np.nan_to_num(out["land_fraction"]) > 0, out["elevation"]) if coast == "carried" else None)
     return out | clim, by | cby
 
 
-def climate_fields(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
-    """Monthly climate on a grid, by the sources of `plan`, with evaporation worked out from it; and which source gave each cell."""
+def climate_fields(raw: Raw, g: Grid, plan: dict, carry: tuple[np.ndarray, np.ndarray] | None = None) -> tuple[dict, dict]:
+    """Monthly climate on a grid, by the sources of `plan`, with evaporation worked out from it; and which source gave each cell.
+    `carry`: cells of land, and heights. Those of them that HadUK-Grid leaves out take warmth and rain from its nearest squares, not from the next source."""
     out, by = {}, {}
     clim = {s: CLIMATE[s](raw, g) for s in plan["climate"]}
     for v in ("tas", "pr", "dtr", "rsds"):
@@ -251,6 +269,12 @@ def climate_fields(raw: Raw, g: Grid, plan: dict) -> tuple[dict, dict]:
         if have:
             out[v], cby = _first(have, (*g.shape, 12))
             by[v] = {s: m.any(-1) for s, m in cby.items()}
+    if carry is not None:
+        lost = carry[0] & ~(by["tas"]["hadukgrid"] & by["pr"]["hadukgrid"])
+        if lost.any():
+            for v, a in beside_the_sea(raw, g, lost, carry[1]).items():
+                out[v][lost] = a
+                by[v] = {s: m | lost if s == "hadukgrid" else m & ~lost for s, m in by[v].items()}
     lat = g.latitudes()
     out["pet"], by["pet"] = thornthwaite(out["tas"], lat), {k: v.copy() for k, v in by["tas"].items()}
     out["pet_hargreaves"], by["pet_hargreaves"] = hargreaves(out["tas"], out["dtr"], lat), {k: v.copy() for k, v in by["dtr"].items()}
@@ -589,7 +613,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
         floodplain: str = "path", scratch: str | Path | None = None, heights: str = "water", bank: dict | None = None,
-        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = (), more: Sequence[str] = (), margin: float = MARGIN_M) -> dict:
+        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = (), more: Sequence[str] = (), margin: float = MARGIN_M, coast: str = "next") -> dict:
     """Write `<out>/<profile>/` and return its manifest."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
@@ -604,6 +628,10 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         raise ValueError(f"the margin is {MARGIN_M} m or more, and no other in a cut split by basin")
     if "streams" in more and scratch is None and margin < STREAMS_MARGIN_M:
         raise ValueError(f"with less fine ground about the box its streams change as the box is moved: give a margin of {STREAMS_MARGIN_M} m or more")
+    if coast not in COASTS:
+        raise ValueError(f"coast is one of {', '.join(COASTS)}, not {coast!r}")
+    if coast == "carried" and (plan["climate"][:1] != ["hadukgrid"] or context is not None or margin > MARGIN_M):
+        raise ValueError("HadUK-Grid can be carried to the coast only where it is the first source, with no context box and the usual margin")
     Rules(water, floodplain, heights, follow, beds)  # says at once if there is no such rule
     also = WATER_NEEDS.get((plan["water"][0], water), []) if plan["water"] else []
     if context is not None:
@@ -622,11 +650,11 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
             raise FileExistsError(f"{root} already holds a store; pass overwrite to replace it")
 
     call = {"region": region, "use": use or {}, "habitat_preset": habitat_preset, "terrain": terrain, "context": context and {"crs": context.crs, "res": context.res, "bounds": list(context.bounds)}, "block": block,
-            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "bands": list(bands), "by_basin": scratch is not None, "more": sorted(more), "margin": margin}  # fmt: skip
+            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "bands": list(bands), "by_basin": scratch is not None, "more": sorted(more), "margin": margin, "coast": coast}  # fmt: skip
     raw.reach = grid
     raw.used.clear()
     wins = list(_windows(grid, block))
-    parts = [ground_block(raw, g, plan, water, "units" in more) for *_, g in wins]
+    parts = [ground_block(raw, g, plan, water, "units" in more, "depth_class" in more, coast) for *_, g in wins]
     names = [k for k in (*STATIC, *CLIMATE_FIELDS) if k in parts[0][0]]
     full = {}
     for k in names:
@@ -661,7 +689,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         else:
             extra = {"confidence": "prior"} if k in PRIOR else {}
             if k.endswith("_class"):
-                extra["enum"] = BEDROCK if k == "bedrock_class" else SUPERFICIAL
+                extra["enum"] = {"bedrock_class": BEDROCK, "superficial_class": SUPERFICIAL, "depth_class": DEPTH_CLASS}[k]
             if k == "dammed_lake":
                 extra["enum"] = DAMMED
             if k.endswith("_unit"):
@@ -670,7 +698,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
                 extra["enum"] = SOIL_TEXTURE
             declare(k, "static", *STATIC[k], ok, share, **extra)
     for k, (units, note) in (STATIC | CLIMATE_FIELDS).items():
-        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake"):
+        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake") and ("depth_class" in more or k != "depth_class"):
             fields[k] = {"group": "static" if k in STATIC else "climate", "units": units, "status": "missing", "land_coverage": 0.0, "sources": {},
                          "note": f"no source selected for this box: {note}"}
 

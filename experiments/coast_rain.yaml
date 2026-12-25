@@ -14,3 +14,7 @@ result:  # 4,880 hidden squares, 26 blocks of 100 km
   warmth: "met: 0.06 K for 0.36; CHELSA leans 0.30 K too warm"
   seams: "307 jumps over 200 mm to 1, the worst 1,024 mm to 236"
   so: "for wold-maps to take at the next cut. The squares left out lie further out than the hidden ones, on capes and islands, so their miss will be larger than 30"
+the squares with little land, written before the store was cut:
+  what: "HadUK also leaves out 8,578 squares with some land but under half: 1,496 square km, for 489 on the 811. The ground runs grow trees on them, so they are carried to as well, 9,389 in all (orch f7d8b280)"
+  care: "they lie further out than any hidden square that was scored, so their miss is not known"
+  expected of the new store: "of the old store's own fields only tas, pr and the two evaporations move, and only on the 9,389. Shares of ground, wetness and drainage may move on them and on squares beside or downstream, by the runoff"

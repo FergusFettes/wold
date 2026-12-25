@@ -13,6 +13,7 @@ from scipy.spatial import cKDTree
 from ..grid import Grid
 from . import Raw, rasters
 from .ground import cropped
+from .terrain import os_terrain50
 
 HADUK = {"tas": "tas", "pr": "rainfall", "tasmin": "tasmin", "tasmax": "tasmax"}
 
@@ -155,6 +156,30 @@ def carried_in(seen: np.ndarray, at: np.ndarray, high: np.ndarray, want: np.ndar
         root = 1 / np.sqrt(np.maximum(np.hypot(*d.T), 1))[:, None]
         rise[b] = np.linalg.lstsq(np.c_[np.ones(len(on)), d / 100, high[on] / 100] * root, seen[on] * root, rcond=None)[0][3] / 100
     return (seen[some] * w[..., None]).sum(1) + rise[which.ravel()] * (want_high - (high[some] * w).sum(1))[:, None]
+
+
+def _heights(raw: Raw) -> np.ndarray:
+    """Mean height of every square kilometre of Great Britain, (1230, 660), nan off the map; read by squares of 100 km, once for a `raw`."""
+    if (out := vars(raw).get("_heights")) is not None:
+        return out
+    out = np.full((1230, 660), np.nan)
+    for n in range(0, 1230, 100):
+        for e in range(0, 660, 100):
+            n1, e1 = min(n + 100, 1230), min(e + 100, 660)
+            out[1230 - n1:1230 - n, e:e1] = os_terrain50(raw, Grid("EPSG:27700", 1000.0, e * 1000, n * 1000, e1 * 1000, n1 * 1000))
+    raw._heights = out
+    return out
+
+
+def beside_the_sea(raw: Raw, grid: Grid, want: np.ndarray, elevation: np.ndarray) -> dict[str, np.ndarray]:
+    """HadUK-Grid's monthly 'tas' and 'pr' carried by `carried_in` to the cells `want`, (cells, 12), from all the squares it gives in Great Britain; so a cell has the same whatever box it is cut in."""
+    whole = Grid("EPSG:27700", 1000.0, 0, 0, 660_000, 1_230_000)
+    high, had = _heights(raw), hadukgrid(raw, whole)
+    r, c = np.nonzero(np.isfinite(high) & np.isfinite(had["tas"]).all(-1) & np.isfinite(had["pr"]).all(-1))
+    i, j = np.nonzero(want)
+    to = np.c_[grid.xmin + (j + 0.5) * grid.res, grid.ymax - (i + 0.5) * grid.res] / 1000
+    got = carried_in(np.c_[had["tas"][r, c], had["pr"][r, c]].astype(float), np.c_[c + 0.5, 1229.5 - r], high[r, c], to, elevation[want].astype(float))
+    return {"tas": got[:, :12], "pr": np.maximum(got[:, 12:], 0)}
 
 
 def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None = None) -> np.ndarray:

@@ -245,3 +245,21 @@ def test_the_table_of_dammed_lakes_is_whole():
     lakes = _dammed()
     assert len(lakes) == 25 and [k for k, v in lakes.items() if v["km2"] is None] == ["Thirlmere"]
     assert all(0.3 < (v["km2"] or 1) < 40 and 180_000 < v["at"][0] < 360_000 and 500_000 < v["at"][1] < 930_000 for v in lakes.values())
+
+
+def test_the_coast_takes_its_neighbours_rain_whatever_the_box(raw):
+    from wold.cut import ground_block, plan_sources
+
+    box = Grid("EPSG:27700", 1000, X0 + 10_000, Y0 + 6000, X0 + 18_000, Y0 + 12_000)
+    part = Grid("EPSG:27700", 1000, X0 + 13_000, Y0 + 7000, X0 + 16_000, Y0 + 10_000)
+    plan = plan_sources(box, "britain", None)[1]
+    usual, by = ground_block(raw, box, plan)
+    new, now = ground_block(raw, box, plan, coast="carried")
+    left = ~by["pr"]["hadukgrid"] & (np.nan_to_num(usual["land_fraction"]) > 0)
+    assert left.any() and (by["pr"]["hadukgrid"] | left).any()
+    for k in new:
+        same = np.array_equal(new[k][~left], usual[k][~left], equal_nan=True)
+        assert same and (k in ("tas", "pr", "pet", "pet_hargreaves") or np.array_equal(new[k], usual[k], equal_nan=True)), k
+    assert np.allclose(new["pr"][left], 84.09, atol=0.05) and np.allclose(usual["pr"][left], 90.0, atol=0.2)
+    assert now["pr"]["hadukgrid"][left].all() and not now["pr"]["chelsa_v21"][left].any()
+    assert np.allclose(ground_block(raw, part, plan, coast="carried")[0]["pr"], new["pr"][2:5, 3:6], atol=1e-6)

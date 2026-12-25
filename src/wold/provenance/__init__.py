@@ -23,12 +23,12 @@ NOT_RULES = {
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
-                       "SUBSTRATE", "LEVELS", "DRIFT_UNITS", "ROCK_UNITS", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
+                       "SUBSTRATE", "LEVELS", "DRIFT_UNITS", "ROCK_UNITS", "DEPTH_CLASS", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
     "sources.records": {"TERRACLIMATE", "VARIABLES", "FIRST_YEAR"},
     "rivers": {"PARAMS", "P", "BRITAIN"}, "gates": {"PARAMS", "P", "STEPS"},
     "history.peat": {"RULES"}, "history.guard": {"BRITAIN"}, "history.climate": {"STEP", "DATA"}, "history.sea": {"DATA"}, "history.coast": {"FLOOR"}, "history.start": {"LINES_ACROSS", "LINES_M"},
     "engine.stream": {"PIXEL_M", "WEST", "NORTH", "ACROSS"}, "split": {"ROUTED"}, "grid": {"LATTICE_EXTENTS", "UTM_EXTENT"}, "card": {"PRIORS", "CLASS_KEYS"},
-    "cut": {"ADAPTERS", "STATIC", "CLIMATE_FIELDS", "WATER_MODES", "FLOOD_RULES", "PRIOR", "HABITAT", "PARTS", "STREAMS", "MORE"}, "sources.terrain": {"LETTERS", "TERRAIN50", "GLO30", "EA", "ELEVATION", "NATIVE_M", "HOLDS_M"},
+    "cut": {"ADAPTERS", "STATIC", "CLIMATE_FIELDS", "WATER_MODES", "FLOOD_RULES", "PRIOR", "HABITAT", "PARTS", "STREAMS", "MORE", "COASTS"}, "sources.terrain": {"LETTERS", "TERRAIN50", "GLO30", "EA", "ELEVATION", "NATIVE_M", "HOLDS_M"},
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }
 

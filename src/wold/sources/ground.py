@@ -896,6 +896,17 @@ def bgs_spmm(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     return dict(zip(("texture_first", "texture_coarsest", "clay_named"), _centres(g, grid, ["first", "coarsest", "clay"]), strict=True))
 
 
+DEPTH_CLASS = ("unknown", "shallow", "intermediate_shallow", "intermediate", "deep_intermediate", "deep")
+
+
+def depth_class(raw: Raw, grid: Grid) -> np.ndarray:
+    """How deep the soil parent material map says the ground can be dug at each cell's centre, a row of DEPTH_CLASS."""
+    p = raw.fetch_url("bgs_spmm", SPMM, SPMM_URL)
+    g = gpd.read_file(f"/vsizip/{p.resolve()}/SoilParentMateriall_V1_portal1km.shp", bbox=grid.bounds, columns=["SOIL_DEPTH"])
+    g["k"] = g["SOIL_DEPTH"].fillna("").str.strip().str.lower().str.replace("-", "_").map({k: i for i, k in enumerate(DEPTH_CLASS)}).fillna(0)
+    return _centres(g, grid, ["k"])[0]
+
+
 def hutton_soils250k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     """Share of the map unit at each cell's centre that is gley soil, in the 2013 classification. Scotland only."""
     p = raw.fetch_url("hutton_soils250k", HUTTON, HUTTON_URL)

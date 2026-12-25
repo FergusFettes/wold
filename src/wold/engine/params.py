@@ -61,6 +61,9 @@ DEEP_ENDS = {
     "low": {"clay": (100.0, 180.0, 70.0, 140.0), "sand": (100.0, 180.0, 62.0, 124.0)},
     "high": {"clay": (100.0, 360.0, 100.0, 290.0), "sand": (100.0, 270.0, 90.0, 180.0)},
 }
+# Soil depth on level ground, m, by the class of the soil parent material map, `sources.ground.DEPTH_CLASS`: middles of what can be dug at 0.5 and 1 m (experiments/thin_soils.yaml)
+THIN = {"shallow": 0.5, "intermediate_shallow": 0.75, "intermediate": 1.0, "deep_intermediate": 1.25, "deep": 1.5}
+THIN_ROCKS = ("chalk", "limestone")
 DEEP_CLAY = ("mercia_mudstone", "tertiary_clay", "soft_clay"), ("clayey_till", "glaciolacustrine", "lacustrine")  # units of rock bare of drift, and of drift
 DEEP_SAND = ("unconsolidated_tertiary",), ("glaciofluvial_sand_gravel", "river_terrace", "blown_sand", "raised_beach_marine_terrace")
 
