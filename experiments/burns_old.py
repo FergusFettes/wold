@@ -1,8 +1,8 @@
 """Mapped streams without cut ditches, and without those that lie wholly in peat (burns_old.yaml). No peat depth or peat map is read, only the open geology map.
 
 uv run python experiments/burns_old.py pieces STORE LINES OUT.npz       two minutes; WOLD_RAW_PATH set
-uv run python experiments/burns_old.py ditch PIECES.npz [judge S L G]    seconds
-uv run python experiments/burns_old.py ways PIECES.npz WAYS.npz LINES S L G     the way to a channel on the squares of burns.py; a minute"""
+uv run python experiments/burns_old.py ditch PIECES.npz [judge T K G]    seconds
+uv run python experiments/burns_old.py ways PIECES.npz WAYS.npz LINES T K G     the way to a channel on the squares of burns.py; a minute"""
 
 import itertools
 import re
@@ -28,7 +28,8 @@ CUT = {"drain", "dike", "dyke", "ditch", "sewer", "cut", "lode", "canal"}
 NATURAL = {"burn", "beck", "brook", "gill", "sike", "stream", "bourne", "water"}
 FIRST = {"allt", "nant", "afon"}  # Gaelic and Welsh say it first
 NEAR_M, ON_LINES_M = 25.0, 60.0
-TRY = (0.98, 0.99, 0.995), (0.0, 50.0, 100.0), (1.0, 2.0, 3.0, 90.0)
+TRY = (3.0, 6.0, 10.0), (0.6, 0.7, 0.8, 0.9), (1.0, 2.0, 3.0, 90.0)  # degrees of turn; share of points; degrees of slope
+ENDS = 0.98  # a piece too short to turn is judged by its ends
 
 
 def called(name) -> int:
@@ -78,12 +79,23 @@ def pieces(store: str, lines: str, out: str) -> None:
     print(f"{len(line):,} pieces, {long.sum() / 1e6:,.0f} thousand km; wholly in peat {long[in_peat].sum() / 1e6:.0f}, on the river lines {long[on].sum() / 1e6:.0f}; named cut {long[named == 1].sum() / 1e3:,.0f} km, natural {long[named == 0].sum() / 1e3:,.0f} km")
 
 
-def is_cut(z, s: float, least: float, g: float) -> np.ndarray:
-    return (z["straight"] > s) & (z["long"] >= least) & (z["slope"] < g)
+def steady(at, which, many: int, turn: float) -> np.ndarray:
+    """Of the points inside each piece, the share where the line turns by under `turn` degrees; nan with no point inside."""
+    step = np.diff(at.astype(float), axis=0)
+    way = np.arctan2(step[:, 1], step[:, 0])
+    bend = np.abs((np.diff(way) + np.pi) % (2 * np.pi) - np.pi)
+    inside = which[2:] == which[:-2]
+    n = np.bincount(which[2:][inside], minlength=many)
+    return np.where(n > 0, np.bincount(which[2:][inside], bend[inside] < np.radians(turn), many) / np.maximum(n, 1), np.nan)
+
+
+def is_cut(z, turn: float, share: float, g: float) -> np.ndarray:
+    s = steady(z["at"], z["which"], len(z["long"]), turn)
+    return np.where(np.isnan(s), z["straight"] > ENDS, s > share) & (z["slope"] < g)
 
 
 def ditch(path: str, half: str = "pick", *way: str) -> None:
-    z = {k: v for k, v in np.load(path).items() if k not in ("at", "which", "shore")}
+    z = dict(np.load(path))
     turn = (z["mid"][:, 0] // 50_000 + z["mid"][:, 1] // 50_000).astype(int) % 2 == (half == "judge")
     share = lambda cut, on: z["long"][cut & on].sum() / z["long"][on].sum()  # noqa: E731
     drains, streams = turn & (z["named"] == 1), turn & (z["named"] == 0)

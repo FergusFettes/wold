@@ -8,6 +8,10 @@ ditches:  # burns_old.py ditch
   marks: "of the length of named drains 70 % is called cut; of named natural streams 15 % or less, and 5 % or less over 200 m"
   what is wrong with this truth: "many a lowland brook was straightened, so some of the 15 % are rightly called; and small field ditches, the most of them, have no name and are not judged"
   expected: "80 % of drains found; 15 to 25 % of lowland brooks called, 3 % of upland burns. Marks pass at 0.5. The lowland way goes from 148 to 200 to 280 m, most in the Fens and the Humber; the uplands hardly move"
+  first rule, on the half that picks: "best at s 0.98, any length, under 3 degrees: 52 % of drains called, 4.6 % of streams, 0.5 % over 200 m. Short of the mark, and so not judged. A cut water turns corners: its ends are out of line though each stretch is straight"
+  second rule, written before it was run: "of the points 20 m apart along a piece, the share where the line turns by under t degrees is over k, on ground gentler than g. t is 3, 6 or 10; k 0.6, 0.7, 0.8 or 0.9; g 1, 2, 3 or any. Pieces of under three points go by their ends, at 0.98. Same halves, same marks, judged once at the best"
+  expected of the second: "65 to 75 % of drains and 8 to 12 % of streams on the half that judges; passes at 0.4"
+  if it fails: "the way without ditches is given as a range: with every ditch in, and with the rule's out"
 gullies:  # burns_old.py peat
   rule: "a piece that lies wholly in peat on the open geology map, 1:625,000, and is not on the river lines. It cannot be told by shape: on this map a gully and a burn in peat are one thin blue line"
   what it gives: "a bound and no age. Taken out altogether they give the longest way the past could have had from this map; some of them run in valleys older than the peat"
