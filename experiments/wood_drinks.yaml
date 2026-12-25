@@ -8,3 +8,13 @@ arms:
 on: "all tight squares of Arran, and 400 each drawn from the rest of the north (over 680 km N) and from hills over 200 m south of it; the usual set's rules; and Arran's five parts by the parts set's rules"
 measure: "share of squares whose peat has passed 0.1 m at some time. Once there it is a bog, and holds its water by itself"
 expected: {Arran, bog by 11,000: "0.88 open, 0.8 with wold's own wood, 0.7 with the wood on top", north: "0.35, 0.28, 0.2", hills south: "0.4, 0.3, 0.2"}
+result:  # wood_drinks.py; share of tight ground that is bog by 11,000 and by 9,700 years ago
+  open: {Arran: [0.87, 0.96], Arran in parts: [0.21, 0.24], north: [0.36, 0.55], hills south: [0.35, 0.52]}
+  wood, wold's own: {Arran: [0.90, 0.97], Arran in parts: [0.23, 0.25], north: [0.37, 0.56], hills south: [0.38, 0.54]}
+  wood, on top: {Arran: [0.30, 0.49], Arran in parts: [0.02, 0.03], north: [0.15, 0.30], hills south: [0.13, 0.22]}
+  wood from 11,000: {Arran: [0.87, 0.92], Arran in parts: [0.21, 0.21], north: [0.36, 0.41], hills south: [0.35, 0.40]}
+the sum: "Arran's tight squares 11,000 years ago: rain 1,437 mm a year, grass takes 540, 898 to spare. A wood takes 111 more by wold's own rule, 431 more on top"
+forecast: "MISSED both ways: wold's own wood holds nothing back, where 0.8 was foretold, and the wood on top holds back two thirds of the early bogs, not a fifth"
+why its own does nothing: "it takes more only in months when rain caught is over what evaporation asks, in winter, and tight ground is full then. In summer it takes what grass takes"
+so: "the year's sum does not settle it, for spare water is left under every wood. Two things do: what a wood takes over grass in SUMMER, and whether it stands before the peat does. A wood that comes 700 years in finds nearly all of Arran's bogs there already"
+care: "the wood on top is a bound and not a wood. At Balquhidder the gauges have the forest losing less than the moor. The wood stands from the first year on all the ground, which none did. A rule for bogs may not be tuned on this"
