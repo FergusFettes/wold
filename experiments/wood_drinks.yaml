@@ -1,0 +1,10 @@
+# Could a wood have held the early bogs back? A sum for the size of it, no rule. Peat is grown before the trees, on open ground, so no wood is ever in its way
+asked: "of the tight squares that are bog by 11,000 and by 9,700 years ago, how many would not be, had a closed wood stood on them from the first year"
+arms:
+  open: "as grown: short grass, losing what potential evaporation asks"
+  wood, wold's own: "leaves catch 0.3 of rain (kIcpt of ForClim), and the wood asks only for what evaporation is left"
+  wood, on top: "0.3 of rain caught, and as much breathed as grass does besides. More than any wood is likely to take"
+  wood from 11,000: "the second, but no wood till 11,000 years ago: an assumed date, no pollen read"
+on: "all tight squares of Arran, and 400 each drawn from the rest of the north (over 680 km N) and from hills over 200 m south of it; the usual set's rules; and Arran's five parts by the parts set's rules"
+measure: "share of squares whose peat has passed 0.1 m at some time. Once there it is a bog, and holds its water by itself"
+expected: {Arran, bog by 11,000: "0.88 open, 0.8 with wold's own wood, 0.7 with the wood on top", north: "0.35, 0.28, 0.2", hills south: "0.4, 0.3, 0.2"}
