@@ -81,12 +81,19 @@ def _snow(snow, p, white, dt, thaw):
 
 
 @nb.njit(cache=True)
-def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt):
+def _layer(w, dry, d):
+    """What is left after drawing d, or less once the layer holds under `dry` mm. Implicit,
+    so any step is stable."""
+    return w - d if w - d >= dry else w * dry / (dry + d)
+
+
+@nb.njit(cache=True)
+def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0):
     """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
-    demand the store does not."""
+    demand the store does not. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
-    e = min(CW * dt * w / max(cap, 1e-9), d)
+    e = min(CW * dt * w / max(cap, 1e-9), d) if free <= 0 else w - _layer(w, cap - free, d)
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
     w1 = w + wet - e
     drain = max(w1 - cap, 0.0)
@@ -95,14 +102,6 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt):
         e, w1 = e + w1, 0.0
     rise = min(reach, d - e)
     return w1, 0.0, snow, pi, e + rise, d, rise, drain
-
-
-@nb.njit(cache=True)
-def _layer(w, cap, d):
-    """What is left after drawing d, or less once the layer is under (1 - EASY) of its capacity. Implicit,
-    so any step is stable."""
-    dry = (1 - EASY) * cap
-    return w - d if w - d >= dry else w * dry / (dry + d)
 
 
 @nb.njit(cache=True)
@@ -118,9 +117,9 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     sub += spill
     drain = max(sub - cap_sub, 0.0)
     sub -= drain
-    w1 = _layer(w, cap_top, d * top_roots)
+    w1 = _layer(w, (1 - EASY) * cap_top, d * top_roots)
     e = w - w1
-    s1 = _layer(sub, cap_sub, d - e)
+    s1 = _layer(sub, (1 - EASY) * cap_sub, d - e)
     e += sub - s1
     rise = min(reach, max(d - e, 0.0))
     return w1, s1, snow, pi, e + rise, d, rise, drain, spill, w - w1

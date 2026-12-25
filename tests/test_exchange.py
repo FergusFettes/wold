@@ -450,3 +450,12 @@ def test_a_run_refuses_peat_grown_on_another_evaporation(ground, tmp_path):
     for more, by in (({}, None), ({"arms": ["warmth"]}, None), ({"arms": ["sun"]}, "sun"), ({"evaporation": "sun"}, "sun")):
         np.savez(tmp_path / "run.npz", at=at, age=[100], bog=np.zeros((1, 1, 1)), fen=np.zeros((1, 1, 1)), **more)
         assert Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [1], [1], 100).evaporation == by
+
+
+def test_roots_draw_on_bare_chalk_and_on_nothing_else(ground, monkeypatch):
+    whole, fetched = exchange.read_cells, exchange.fetch().fields
+    fetched["superficial_class"] = np.array([[0, 1, 0], [0, 0, 0]])
+    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (exchange.replace(p, rock=["chalk", "chalk", "mudstone_shale", "chalk", "limestone"]), f))(*whole(*a)))
+    g = ground(1, deep=True)
+    assert (g.engine._free > 0).tolist() == [[False, False, on] for on in (True, False, False, True, False)] and g._how["deep"] and "deep" not in ground(1)._how
+    assert np.array_equal(ground(1).engine.cap[1], g.engine.cap[1]) and g.engine.cap[0, 2] == 370

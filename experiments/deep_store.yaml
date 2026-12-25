@@ -14,3 +14,23 @@ expected:
   today's years too dry for elm on chalk: "0.34 falls to under 0.05"
   runoff on chalk: "3 to 6 % less water leaves a chalk square in a year, for more is drunk in summer; the rest of Britain unmoved"
 no judge: "chalk's places set the rule. What is told of chalk is then a fit; other rocks may have a place left to judge"
+result of 1976:  # deep_store.py, days of the Met Office's months, the air's demand sized to the paper's 423 mm
+  S: "no store meets all three. 370 mm gives 305 mm gone at the driest and 0.42 of the demand in August, both as measured, but 0.65 of the season's demand where 0.73 was used. The season alone would ask for over 450 mm"
+  taken: "370 mm: water gone was measured by the ground itself, and use rests on the paper's way of reckoning the air's demand. 340 to 440 mm keep August within 0.38 to 0.51 and the driest within 25 mm"
+  so: "the rule as taken leans dry, by some 35 mm over that summer"
+  1989 beside it: "Black Wood comes to 267 to 272 mm gone where 290 were measured: some 20 mm too few, the same way"
+  forecast: "S as foretold; that one store would meet all three was wrong"
+1976 again, after the librarian's second reading:  # by month off fig. 6, one reading
+  measured use over demand: {May: 0.86, June: 0.54, July: 0.78, August: 0.42, to the end of August: 0.62, gone then: 297}
+  370 mm: {May: 1.00, June: 0.78, July: 0.55, August: 0.42, to the end of August: 0.65, gone then: 305}
+  so: "370 mm does not lean dry: the season's 0.73 was lifted by September's wet topsoil. June and July miss, one each way, for a rule of one store cannot see rain on the topsoil. The straight fall is assumed; the papers tried for a rule and found none"
+result, years too dry on 25 squares of chalk, 460 years, no trees:  # dry_years.py deep; soil alone, then with the rock
+  today: {alder: [0.58, 0.17], elm: [0.34, 0.03], "beech, oak, ash, birch": [0.16, 0.02], "hazel, lime": [0.06, 0.02], pine: [0.02, 0.02]}
+  9,700 BP, usual air: {alder: [0.90, 0.22], elm: [0.55, 0.10], "beech, oak, ash, birch": [0.27, 0.02], "hazel, lime": [0.10, 0.02], pine: [0.09, 0.02]}
+  9,700 BP, finer air: {alder: [0.97, 0.35], elm: [0.79, 0.14], "beech, oak, ash, birch": [0.39, 0.03], "hazel, lime": [0.20, 0.02], pine: [0.10, 0.02]}
+  water leaving the ground: "258 mm a year to 204 today, of 796 mm of rain: 21 % less, where 3 to 6 % was foretold"
+rivers, written before the run:
+  what: "yearly flow at the build gauges whose basins are half bare chalk or more: the engine's loss with the soil's water alone, and with the rock's on the chalk's share, recorded years (two_balances.py's way)"
+  expected: "the engine sends 10 to 40 mm too much down chalk rivers now and 10 to 30 too little with the rock"
+  mark: "the rock is no worse for rivers if the middle size of its miss is no more than 5 mm over that without; better if 5 mm under. Worse, it stays a rule for trees alone, by name"
+  care: "chalk basins gain and lose water underground across their edges, so single gauges miss widely"

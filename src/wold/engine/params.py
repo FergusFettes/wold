@@ -51,6 +51,11 @@ P = {
 }
 VALUE = {k: v[0] for k, v in P.items()}
 
+# Water roots draw from soil and rock together, by what lies under the soil with no drift between: mm given in full, and mm held in all. A rock not named here has
+# the soil's own water alone. Chalk: Wellings 1984 (full use to 175 to 200 mm, grass and barley in Hampshire), and the store that gives the 305 mm gone and August's use
+# measured in 1976 by Wellings and Bell 1980 (experiments/deep_store.yaml); measured on soft Upper Chalk, and lent here to all chalk
+DEEP = {"chalk": (187.0, 370.0)}
+
 # Bubbling pressure (m) and pore-size index: Rawls et al. 1992, as tabulated in Landlab (SoilInfiltrationGreenAmpt).
 # Saturated conductivity (mm a day): twice the Green-Ampt value in Rawls, Brakensiek and Miller 1983 table 2.
 # Specific yield: Johnson 1967 (USGS WSP 1662-D) table 29. Which material stands for which texture is a prior.

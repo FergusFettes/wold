@@ -15,7 +15,7 @@ from numpy.typing import ArrayLike
 
 from .engine import Engine, storm
 from .engine.core import FLOODED
-from .engine.params import CANOPY, COVER_TEXTURE, DAYS, NITROGEN, VALUE
+from .engine.params import CANOPY, COVER_TEXTURE, DAYS, DEEP, NITROGEN, VALUE
 from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .history.climate import box
@@ -116,12 +116,13 @@ class MapGround:
     `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century.
     `sweet`: a file with `sweet_share`, (ages, rows, columns) of the national map, at each `age`, years before 1950 (experiments/sweet_ground.py). Then `sweet_share`, by class: the
     share of its ground still at pH 5 or over, in that century, or today without `grown`; none of a bog, nor of water. It only tells the trees; `base_status` stays as it is.
+    `deep`: on slopes whose rock lies bare of drift roots draw on the rock's water too, as measured (engine.params.DEEP), however thin the soil: chalk so far.
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool = False, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": True} if deep else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -146,6 +147,11 @@ class MapGround:
         near = tuple(v * every + every // 2 for v in self.at)
         self.squares = near[0] + y0, near[1] + x0
         p, self.fields = read_cells(store, bounds, *near)
+        if deep:
+            bare_rock = np.nan_to_num(f["superficial_class"][self.at], nan=-1) == SUPERFICIAL.index("none_mapped")
+            free, store_mm = np.array([DEEP.get(r, (0.0, 0.0)) if b else (0.0, 0.0) for r, b in zip(p.rock, bare_rock, strict=True)]).reshape(-1, 2).T
+            slopes = ~np.isin(p.habitats, ("water", *FLOODED))
+            p = replace(p, deep=store_mm[:, None] * slopes, deep_free=free[:, None] * slopes)
         how = {"steps": {"simple": water_steps, "detailed": water_steps}, "level": "start" if water_steps == 1 else "mean"}
         self.grown, self.age, self.head = grown, None, None
         if grown is not None:
