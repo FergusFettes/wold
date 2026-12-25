@@ -33,7 +33,7 @@ TRY = (0.98, 0.99, 0.995), (0.0, 50.0, 100.0), (1.0, 2.0, 3.0, 90.0)
 
 def called(name) -> int:
     """1 a cut water by its name, 0 a natural one, -1 neither."""
-    words = re.findall(r"[^\W\d_]+", (name or "").lower())
+    words = re.findall(r"[^\W\d_]+", name.lower() if isinstance(name, str) else "")
     if not words:
         return -1
     return 1 if words[-1] in CUT else 0 if words[-1] in NATURAL or words[0] in FIRST else -1
