@@ -21,3 +21,12 @@ expected:
   lean: "low. Coasts have more sun, more wind and damper air than land behind them; sun and wind raise evaporation, damp lowers it. Carried from inland, sun 4 to 7 % too low, wind 10 to 25 % too low, evaporation 2 to 6 % too low"
   ways: "nearest out by 4 % at 25 km and 5 at 50; the height-moved ones 3 to 4; plane best at 25 km and worst in the east. Chance that one passes all four: 0.6"
 which way the error counts: "the drowned land was inland for most of its life as land. Its air was then the air of land and not of today's coast, so the lean that this test finds is an error only near the shore of the day. Today's coast lends the drowned land a sea air that it did not have"
+result, the half that picks:  # % of the year's evaporation, middle miss (lean): 25 km, 50 km, the east
+  the old form: "9.5 (+9.5), 9.7 (+9.7), 1.9 (-1.0): the fallback's error"
+  nearest: "4.2 (-2.6), 5.2 (-1.9), 2.8 (-2.1)"
+  ratio: "2.4 (-0.9), 3.1 (-0.3), 1.9 (-1.4)"
+  near at one height: "2.8 (-1.5), 3.1 (-0.3), 2.0 (-1.0)"
+  mean: "2.6 (-1.2), 3.1 (-0.4), 2.1 (-1.2)"
+  plane: "2.9 (-2.1), 3.9 (-1.7), 3.9 (-2.4)"
+  sun by CHELSA: "2.8 (-1.4), 3.1 (+0.1), 2.2 (-0.6)"
+picked, before the other half is read: "mean. At 50 km ratio is out by 3.112, mean by 3.126, sun by CHELSA 3.139, near at one height 3.144: a tie. Ratio is left out not for its score but because it needs the square's own warmth, which the test gave it and drowned land has not: there it is the nearest square again"
