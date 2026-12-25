@@ -1,0 +1,21 @@
+# Tree rings in dry years, and where kinds stand in Europe, against the drought rule's two shapes and five sets of limits. Written before any ring or range was seen
+why: "elm and lime are shut out by a yearly stop that nothing measured stands behind. The design and the marks are the reviewer's (drought-judges-1), set before anything was fetched"
+arms: "today's limits; all one class down; all one up; elm alone up; lime alone down; each by the gate and by the graded curve. ForClim's classes as weald holds them: 0.08, 0.16, 0.25, 0.33, 0.37"
+index: "ForClim's bucket as weald has it, each year run after the one before, on 90, 170 and 240 mm, 170 the judge; Thornthwaite's evaporation, on which the limits were made. April to October only for kinds that drop their leaves, by the design; weald itself counts every month of 5.5 degrees or more, as is done here for pine"
+weather: "TerraClimate (Abatzoglou et al. 2018), the nearest node, 4 km, from 1951. Rings of years before 1957 cannot be used"
+growth: "weald's square root of the drought factor, warmth and light held"
+rings:
+  dry years: "where every year is given: the driest tenth of the years with five counted before them, by our index at 170 mm, never by the rings. Where a paper gives only named years: those that our index too puts in its driest fifth since 1951; the rest are left out and told"
+  loss: "1 less growth in the dry year over the mean of the five before, or of the years the paper took; the mean over a place's dry years stands for the place. A counted loss under 0.05 is taken as 0.05, so that half to twice has a meaning"
+ranges: "one TerraClimate node in six each way, 1991 to 2020; a kind stands at a node if one of its squares of 1 km has its middle within half a node of it"
+marks, the reviewer's:
+  R1: "an arm is refused for a kind if at 170 mm it loses over twice or under half the count at more than half of the kind's places, three places or more"
+  R2: "the gate is refused if in years it calls nil the trees grew over half their usual at more than half of the places"
+  R3: "an arm is refused as too hard for a kind if growth stops in over a third of years on over a quarter of its nodes, at 170 mm and at 240"
+  out: "refused by R1 or R3 for beech, oak, lime or pine. Birch, ash, hazel and elm are told"
+  then: "no arm is picked. All that stand go on. If none stands, the store or the index is at fault and no limit is moved to hide it"
+expected:
+  R1: "beech and oak: the gate loses 0.6 to 0.9 in the driest tenth at 170 mm for 0.3 to 0.4 counted, refused in every set but one up, and near the bar there; graded 0.4 to 0.6, which stands but for one class down. Pine: 0.2 to 0.4 for 0.3 to 0.4, stands. Lime: like beech, on three places or fewer, so no verdict"
+  R2: "refused: trees seldom lose over half in one year, and the gate calls the driest tenth nil on much of the lowland"
+  R3: "by the gate beech, oak and lime are refused one class down, for Spain, Italy and Hungary; pine stands. The graded curve never stops growth, so R3 cannot refuse it: a weakness of the mark for that shape"
+  so: "the graded curve stands with today's limits and with one class up; elm's own limit is not told by any of this"
