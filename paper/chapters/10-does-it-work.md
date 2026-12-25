@@ -4,9 +4,13 @@
 
 **The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not. The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
-**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all checks together, at the version this report describes, and nothing was changed for what came out. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
+**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the version this report describes, and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
 {{scores}}
+
+![Scores against their marks and the simplest rule](figures/scores.png)
+
+*Figure 10.1. Eleven checks whose score, mark and simplest rule are single numbers of one kind. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
 
 **Rooting depth was fitted too closely.** It is within a factor of 1.5 at 63 % of the trees it was built on and at 39 % of the others.
 
@@ -43,8 +47,16 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 **Soil moisture (not fitted).** Against 43 COSMOS-UK sites, 2015 to 2022, median correlation is 0.94 for the yearly cycle, 0.61 for monthly departures and 0.75 for differences between summers. Organic soils do worse: 0.83, 0.40 and 0.61. This tests timing, not how many mm a soil holds. The three soil levels score nearly alike, so it cannot choose between them (`experiments/moisture_check.py`; water table off).
 
-**Acidity (partly fails).**
-- After 30 years under 14 species (Reich et al. 2005), the correlation is 0.54 for base saturation and 0.63 for pH. Model pH is 0.1 to 1.1 too high.
+**Acidity fails in its level, and has some skill in ranking trees.**
+- *Thirty years under 14 kinds of tree* in one garden in Poland (Reich et al. 2005). The run begins from 0.29 of the exchange sites held by bases, as the garden's own Scots pine plots have it, so that level is given and not foretold. How much acid came down is not known, so three guesses were run:
+
+| Guess of acid, eq/m² a year | pH of the soil's water, less measured: mean, and by species | pH as measured in water, less measured | Base saturation, less measured, points |
+|---:|---:|---:|---:|
+| 0 | +1.08 (+0.45 to +1.41) | +1.73 | −6 |
+| 0.1 | +0.56 (−0.05 to +0.87) | +1.24 | −16 |
+| 0.2 | +0.10 (−0.45 to +0.41) | +0.77 | −25 |
+
+- *No guess gets both right.* What Reich measured is pH in water, the harder of the two columns. Over the species the model follows base saturation with a correlation of 0.54 and pH with 0.63, and spreads them over 16 points of base saturation where 25 were measured.
 - Wet, base-poor ground turns acid as it should: 4.0 to 4.8 at Ennerdale and Glen Affric, whichever tree stands there.
 - **Lowland sand fails.** Thursley ends at 6.1 under pine. British heath soils measure 4 to 5 (`experiments/acidity.py`, `GAP 13`).
 
@@ -98,13 +110,13 @@ The winters are read off a figure. All four marks were met. This does not prove 
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat, and by default the model would not know them for bogs (`GAP 20`). Several levels are read off figures.
 - *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
 
-**Yearly gusts, against three stations** (`experiments/gusts.py`). The size of the gusts is not fitted to them; the spread from year to year is.
+**Yearly gusts, against three stations** (check 5.4). The size of the gusts is not fitted to them; the spread from year to year is. Model figures are for the gust of ten years, and of fifty.
 
 | Station | Published, m/s | Model |
 |---|---|---|
-| Larkhill, southern lowland | 35 every 9 years, 42 every 90 | 8 % low |
-| Eskdalemuir, southern uplands | 35 every 4 years, 45 every 58 | 5 to 7 % high |
-| Tiree, western coast | 40 every 3 years, 49 every 31 | 13 to 14 % low |
+| Larkhill, southern England | 35 every 9 years, 42 every 90 | 12 and 12 % low |
+| Eskdalemuir, a valley in the Southern Uplands | 35 every 4 years, 45 every 58 | 12 and 13 % low |
+| Tiree, a low western island | 40 every 3 years, 49 every 31 | 11 and 10 % low |
 
 The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figure shows about 9.
 

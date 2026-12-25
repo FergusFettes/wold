@@ -45,7 +45,7 @@ Each line below is a check of chapter 10. "Read before" means that the places it
 | How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | **fails** |
 | Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | 12 % | **fails** |
 
-**Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Two of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79, and wells at 72 % where always saying deep is right at 75. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
+**Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Four of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79; wells at 72 % where always saying deep is right at 75; days over the bank are 1.51 times out for 1.48; and gusts on low ground 13 % out for 12. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
 
 So wold can be used to compare kinds of ground, or one choice of rule with another, over many squares. It cannot say what one field, wood or bog is like.
 
@@ -674,6 +674,14 @@ A solver finds the pH at which held, drained and taken bases add up. **What we a
 | 5,000 | 29.2 % | 28.5 % |
 | today | 30.5 % | 29.2 % |
 
+![Bog through time, by the usual rules](figures/bogs-through-time.png)
+
+*Figure 8.1. Bog grown from bare ground by the usual rules, all Britain, on Beyer's climate (CC BY 4.0). It is no better than rain at saying where bogs are, and spreads too early: a picture of what the model does, not of what happened. Numbers: `figures/bogs-through-time.csv`.*
+
+![Share of squares that are bog, by three sets of rules](figures/bog-spread.png)
+
+*Figure 8.2. How much of Britain is bog hangs on the rules more than on the climate. Lines and points are of the same 7,971 squares. Numbers: `figures/bog-spread.csv`.*
+
 The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020).
 
 Dates from the base of the peat show that wold cannot tell when a bog began. Against 27 dated bases in 14 places its starts are 5,130 years out on average, and 4,400 years too early in the middle place. One age given to every bog in Britain is 2,030 years out (`experiments/bog_mark.py`, output in `bog_mark_time.txt`). Nor does it tell which dated peats had begun, against ground 10 to 50 km from them: it does so no better than chance, and no better than the rainiest squares do (`bog_mark_place.txt`). Soils that clog with age, water that drains to the nearest hollow and squares worked in five parts were tried, and all fail the same test. They start bogs 1,200 to 2,300 years too late in the middle place, because many places never get one.
@@ -827,12 +835,12 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 **The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not. The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
-**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all checks together, at the version this report describes, and nothing was changed for what came out. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
+**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the version this report describes, and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
 | | Check | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | 0.1 | No water or soil bases go missing | 2 in ten thousand million | to rounding |  |  |  |  | pass |
-| 0.2 | The same run gives the same answer, alone, in a batch or cut in pieces | exact on 64 places | exact |  | 64 |  | rivers cut from a box have not been compared with the national run | in part |
+| 0.2 | The same run gives the same answer, alone, in a batch or cut in pieces | exact on 80 made-up places | exact |  | 80 |  | rivers cut from a box have not been compared with the national run | in part |
 | 0.4 | Every number has a source or is marked as assumed | none without a record; half of all assumed | all |  |  |  |  | pass |
 | 0.5 | The licence follows from the data used | no source at fault | all |  |  |  |  | pass |
 | 1.1 | Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % |  | 10,000 pixels | 2 |  | pass |
@@ -856,6 +864,10 @@ Each default replaced a rule that is still there by name. What got worse with it
 | 5.5 | Strongest gust on hills, in Germany | 11 % out, typically | 12 % | 26 % | 14 hills | 6 |  | pass |
 | 6.11 | Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m | 13 and 11 of 20 found again | 15 of 20 | 0.5 by luck | 20 |  |  | **fails** |
 | 6.12 | Choke points stay put when the box doubles | 8 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
+
+![Scores against their marks and the simplest rule](figures/scores.png)
+
+*Figure 10.1. Eleven checks whose score, mark and simplest rule are single numbers of one kind. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
 
 **Rooting depth was fitted too closely.** It is within a factor of 1.5 at 63 % of the trees it was built on and at 39 % of the others.
 
@@ -892,8 +904,16 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 **Soil moisture (not fitted).** Against 43 COSMOS-UK sites, 2015 to 2022, median correlation is 0.94 for the yearly cycle, 0.61 for monthly departures and 0.75 for differences between summers. Organic soils do worse: 0.83, 0.40 and 0.61. This tests timing, not how many mm a soil holds. The three soil levels score nearly alike, so it cannot choose between them (`experiments/moisture_check.py`; water table off).
 
-**Acidity (partly fails).**
-- After 30 years under 14 species (Reich et al. 2005), the correlation is 0.54 for base saturation and 0.63 for pH. Model pH is 0.1 to 1.1 too high.
+**Acidity fails in its level, and has some skill in ranking trees.**
+- *Thirty years under 14 kinds of tree* in one garden in Poland (Reich et al. 2005). The run begins from 0.29 of the exchange sites held by bases, as the garden's own Scots pine plots have it, so that level is given and not foretold. How much acid came down is not known, so three guesses were run:
+
+| Guess of acid, eq/m² a year | pH of the soil's water, less measured: mean, and by species | pH as measured in water, less measured | Base saturation, less measured, points |
+|---:|---:|---:|---:|
+| 0 | +1.08 (+0.45 to +1.41) | +1.73 | −6 |
+| 0.1 | +0.56 (−0.05 to +0.87) | +1.24 | −16 |
+| 0.2 | +0.10 (−0.45 to +0.41) | +0.77 | −25 |
+
+- *No guess gets both right.* What Reich measured is pH in water, the harder of the two columns. Over the species the model follows base saturation with a correlation of 0.54 and pH with 0.63, and spreads them over 16 points of base saturation where 25 were measured.
 - Wet, base-poor ground turns acid as it should: 4.0 to 4.8 at Ennerdale and Glen Affric, whichever tree stands there.
 - **Lowland sand fails.** Thursley ends at 6.1 under pine. British heath soils measure 4 to 5 (`experiments/acidity.py`, `GAP 13`).
 
@@ -947,13 +967,13 @@ The winters are read off a figure. All four marks were met. This does not prove 
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat, and by default the model would not know them for bogs (`GAP 20`). Several levels are read off figures.
 - *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
 
-**Yearly gusts, against three stations** (`experiments/gusts.py`). The size of the gusts is not fitted to them; the spread from year to year is.
+**Yearly gusts, against three stations** (check 5.4). The size of the gusts is not fitted to them; the spread from year to year is. Model figures are for the gust of ten years, and of fifty.
 
 | Station | Published, m/s | Model |
 |---|---|---|
-| Larkhill, southern lowland | 35 every 9 years, 42 every 90 | 8 % low |
-| Eskdalemuir, southern uplands | 35 every 4 years, 45 every 58 | 5 to 7 % high |
-| Tiree, western coast | 40 every 3 years, 49 every 31 | 13 to 14 % low |
+| Larkhill, southern England | 35 every 9 years, 42 every 90 | 12 and 12 % low |
+| Eskdalemuir, a valley in the Southern Uplands | 35 every 4 years, 45 every 58 | 12 and 13 % low |
+| Tiree, a low western island | 40 every 3 years, 49 every 31 | 11 and 10 % low |
 
 The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figure shows about 9.
 
@@ -985,7 +1005,7 @@ Scores are of the test parts at the freeze, where a check has parts. Causes mark
 
 **Soil (4.2, 4.5a).** Texture is one name for a square kilometre, and most British topsoils in the check are sandy, so always saying sandy wins. The rooting rule takes the least of what the tree's kind, the soil's depth and the summer water allow. It did well on the trees it was made on and no better than the kind alone on others. The likely reason is that soil depth, one of the three, is itself a guess.
 
-**Gusts on low ground (5.4).** Two of three stations are 10 to 13 % windier than wold has them, read from an old figure. Hills do better (5.5). A tenth more wind changes the years between damaging storms three- to fivefold.
+**Gusts on low ground (5.4).** All three stations are 10 to 13 % windier than wold has them, read from an old figure. Hills do better (5.5). A tenth more wind changes the years between damaging storms three- to fivefold.
 
 **The same answer (0.2)** passes in the part tested, places alone, in a batch and in pieces. Rivers cut from a box have not been compared with the national run.
 
@@ -1003,12 +1023,16 @@ Scores are of the test parts at the freeze, where a check has parts. Causes mark
 | grown peat; today's map instead | 0.75 | −0.010 | −0.043 | −0.142 | +0.69 | 25.8 % | 68 |
 | year-to-year weather; the average year always | 1.01 | +0.038 | +0.181 | +0.010 | −0.03 | 47.4 % | 25 |
 | water held in floodplain soil | 0.93 | 0.000 | +0.001 | −0.020 | +0.08 | 7.7 % | 19 |
-| three steps a month of four | 0.38 | +0.003 | −0.002 | −0.026 | +0.02 | 0.3 % | 12 |
+| three of the four steps a month | 0.38 | +0.003 | −0.002 | −0.026 | +0.02 | 0.3 % | 12 |
 | the sea behind the rivers | 0.99 | 0.000 | 0.000 | −0.001 | 0.00 | 0.3 % | 7 |
 | rivers as a limit on what is lent | 0.98 | +0.001 | +0.004 | 0.000 | −0.02 | 1.4 % | 6 |
 | the climate of the time; today's instead | 1.06 | −0.002 | −0.001 | 0.000 | +0.02 | 2.2 % | 4 |
-| two steps a month of four | 0.68 | +0.002 | 0.000 | −0.004 | +0.01 | 0.0 % | 2 |
+| two of the four steps a month | 0.68 | +0.002 | 0.000 | −0.004 | +0.01 | 0.0 % | 2 |
 | *more steps: ten a month* | 1.87 | −0.001 | 0.000 | +0.004 | −0.01 | 0.0 % | 2 |
+
+![What moves when a part is left out, and the time saved](figures/parts-dropped.png)
+
+*Figure 11.1. Ground whose drought index shifts by 0.05 or whose water shifts by 0.25 m when one part is left out, and the time that saves. Numbers: `figures/parts-dropped.csv`.*
 
 - **The water table and peat earn their cost.** Without the table four squares' ground in ten changes.
 - **An average year hides drought.** It costs as much and makes the ten driest years nearly as mild as the rest.
