@@ -4,3 +4,9 @@ how: "squares grow each by itself: only those with any changed ground or air are
 stop: "an unchanged square off by over 1 cm in the usual set, whose fens were grown on another processor, or by anything in the parts: no file is written"
 expected: "the usual bogs: fewer on the changed squares, by 3 to 15 % of them today, for they lose some 130 mm of rain a year; all Britain's share down by under 1 %. The parts: the same way, and smaller. Fens nearly unmoved"
 no judge: "nothing is scored: the same rules on mended rain. The parts keep their label: fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where"
+result:  # out/peat-nation-a1ade48-coast/nation-washes-3.0-lakes.npz, sha 7978d6698573; out/bogs-in-parts-a1ade48-coast/: sixteenth-warmth 83e167d88aa0, sixteenth-and-bands-warmth 2338685a2053, arran-ring-warmth 7e32f39207ce
+  the same: "all unchanged squares, to the bit: 117,000 depths each of bog, fen and silt in the usual set, 175,500 in the parts, 117,000 in Arran's ring"
+  usual bogs: "today on 39.8 % of the changed squares for 51.1 %, 22 % fewer; on 28.8 % of Britain for 29.6 %, 2.5 % fewer. All of it where the rain changed: 1,797 squares lost their bog and 3 gained one; where the ground alone changed the share is the same"
+  fens: "on 7.7 % of the squares of new rain for 9.0 %"
+  in parts: "on 15.9 % of the changed ground for 19.8 %; on 20.7 % of all for 20.9 %"
+forecast: "the direction right, the size too small: 22 % of the changed squares' bogs and not 3 to 15, 2.5 % of Britain's and not under 1"

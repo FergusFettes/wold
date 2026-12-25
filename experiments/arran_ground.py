@@ -2,6 +2,7 @@
 
 uv run python experiments/arran_ground.py cut OUT          a minute; WOLD_RAW_PATH set
 uv run python experiments/arran_ground.py fill OUT NEW      the same store with the shore's rock and drift filled from the nearest cell
+uv run python experiments/arran_ground.py coast OUT AIR NEW    the same store with the rain and warmth that `--coast carried` gives where HadUK-Grid has none; AIR is cut on the way
 uv run python experiments/arran_ground.py look OUT STORE LINES PEAT"""
 
 import json
@@ -60,6 +61,24 @@ def fill(out: str, new: str) -> None:
     m = Path(new) / "open" / "manifest.json"  # no source is added, so the licence is that of the cut
     m.write_text(json.dumps(json.loads(m.read_text()) | {"licence": load_manifest(out, "open")["licence"], "filled": note}, indent=1))
     print(note)
+
+
+def carried(out: str, air: str, new: str) -> None:
+    """A cut with streams takes rain from a wider box, which cannot be carried: so the air is cut alone and laid on the ground of `out`."""
+    cut(Grid("EPSG:27700", 100, *BOX), "open", air, Raw.default(), region="britain", water="wild", coast="carried")
+    f, a = fetch(BOX, "open", out).fields, fetch(BOX, "open", air).fields
+    lost, land = np.zeros(f["pr"].shape[:2], bool), np.nan_to_num(f["land_fraction"]) > 0
+    moved = ("tas", "pr", "pet", "pet_hargreaves")
+    for k in moved:
+        lost |= ~np.isclose(f[k], a[k], rtol=0, atol=1e-3, equal_nan=True).all(-1)
+    rain = (a["pr"] - f["pr"]).sum(-1)[lost]
+    for k in moved:
+        f[k][lost] = a[k][lost]
+    note = f"rain, warmth and evaporation of {lost.sum()} shore cells of {land.sum()} carried from the squares HadUK-Grid gives"
+    write(Path(out), Path(new), f, note, [])
+    m, was = Path(new) / "open" / "manifest.json", load_manifest(out, "open")
+    m.write_text(json.dumps(json.loads(m.read_text()) | {"licence": was["licence"], "filled": f"{was['filled']}; {note}"}, indent=1))
+    print(note + f"; all on land {land[lost].all()}; the year's rain by {np.nanmedian(rain):.0f} mm in the middle, {np.nanmin(rain):.0f} to {np.nanmax(rain):.0f}")
 
 
 def look(out: str, store: str, lines: str, peat: str) -> None:
@@ -162,4 +181,4 @@ def crossing(out: str) -> None:
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    {"cut": make, "fill": fill, "look": look, "crossing": crossing}[sys.argv[1]](*sys.argv[2:])
+    {"cut": make, "fill": fill, "coast": carried, "look": look, "crossing": crossing}[sys.argv[1]](*sys.argv[2:])

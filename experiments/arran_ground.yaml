@@ -26,6 +26,7 @@ against what was expected:
   land lost to the highest sea: "2.1 % of the island 7,000 years ago, where 4 to 7 was foretold: FAILED. 0.4 % 11,700 years ago, 1.5 at 5,000"
   crossing: "4.63 km to Kintyre by the 50 m heights. Bute 9.1, the Cumbraes 15.2, Ayrshire 15.9"
   height inside a square: "28 m off the mean at the middle, 93 m at one in ten, 0.16 and 0.54 degC. Less than foretold"
+shore's rain: "arran_ground.py coast: 1,599 shore cells of 44,084 take rain and warmth as in coast_rain.yaml, 83 mm a year less in the middle, 601 less to 561 more; out/arran/ground-100m-coast, manifest e3594d15df92. With the bogs in parts of bogs_coast.yaml, bog lies on 40.4 % of Arran today for 40.5 % before"
 box to run: "185000 619000 207000 653000, 340 by 220 cells: Arran and its islets and no other land. The larger one has 6 km2 of Bute and Kintyre in it"
 ring: "8,096 squares, 4,397 half land; 432 of those are Arran's and must be left out of it, or the island seeds itself twice"
 only as fine as 1 km: "soil texture, one value a square; climate, the 1 km grid evened between squares, with no change for a cell's own height; the geology, drawn at 1:625,000, whose edges may lie hundreds of metres off"
