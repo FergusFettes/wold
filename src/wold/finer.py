@@ -287,15 +287,17 @@ class FineGround:
         self.crowns[year][part] = fields["crown_cover"]
 
     def _hand_over(self) -> None:
-        """Give the squares the crowns over each kind of their ground, the mean by area; ground of a square that no cell has takes the mean of the square."""
+        """Give the squares the crowns over each kind of their ground, the mean by area of cells the sea does not hold; ground of a square that no cell has takes the mean of the square."""
         s = self.under_squares
         n, K = len(s.at[0]), self.area.shape[1]
         where = self.of[:, None] * K + self.kind
+        dry = np.ones(len(self.of), bool) if self.coast is None or self.slow_of is None else ~self.coast.sea(self.slow_of)[self.at]
+        area = self.area * dry[:, None]
         for year, crowns in sorted(self.crowns.items()):
             v = crowns[self.at][:, :K].astype(float)
             if np.isnan(v).any():
                 raise ValueError(f"crowns were handed back for {np.isfinite(v).all(-1).sum()} of {len(v)} land cells")
-            total, over = (np.bincount(where.ravel(), x.ravel(), n * K).reshape(n, K) for x in (v * self.area, self.area))
+            total, over = (np.bincount(where.ravel(), x.ravel(), n * K).reshape(n, K) for x in (v * area, area))
             by_square = total.sum(1) / np.maximum(over.sum(1), 1e-30)
             mean = np.where(over > 0, total / np.where(over > 0, over, 1), by_square[:, None])
             s.accept(year, {"crown_cover": s._lay(mean if not s.parted else np.c_[mean, by_square])})

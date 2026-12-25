@@ -108,6 +108,14 @@ def test_ground_from_the_sea_comes_whole_with_young_soil_and_waits_for_its_peat(
     for y in (100, 200, 300):
         s.last, s.done = None, {}
         got[400 - y] = g.forcing(range(y, y + 1))
+    crowns, given = np.full((N, 2 * N, 4), 0.5, "f4"), {}
+    s.last, s.done = None, {}
+    g.forcing(range(100, 101))
+    crowns[c.sea(300)] = 0  # nothing grows under the sea, and it says nothing of the trees on the land beside it
+    g.accept(100, {"crown_cover": crowns})
+    s.accept = lambda y, d: given.update({y: d["crown_cover"]})
+    g._hand_over()
+    assert c.sea(300)[g.at].any() and np.allclose(given[100][0], 0.5)
     low, right = (lambda k, age: got[age][k][0, 0, 3]), (lambda k, age: got[age][k][0, 0, 10])
     assert low("site_fraction", 300).tolist() == [1, 0, 0, 0]
     assert low("soil_maturity", 200) == 100 and low("soil_maturity", 100) == 200 and got[200]["soil_maturity"][0, 5, 5] == 1000
