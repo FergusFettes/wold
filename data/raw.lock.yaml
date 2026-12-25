@@ -5583,6 +5583,11 @@ terraclimate/51.300_6.783.csv:
   sha256: 5a803edbeddbf81335e75c63eb597df603c6a45b23daeaebf0333f13bd26ef77
   source: terraclimate
   url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
+terraclimate/51.341_-2.827.csv:
+  bytes: 51131
+  sha256: d856cdeea2261d45ddf202dd6f4e9091cb6d0fd05a3440e240bf89bf1491f287
+  source: terraclimate
+  url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
 terraclimate/51.368_-0.597.csv:
   bytes: 50979
   sha256: 4bf35d0bc7d1a5c081d539248baf05552c7d2d41bf6f5b81474709e794e989a8
@@ -5831,6 +5836,11 @@ terraclimate/52.383_0.785.csv:
 terraclimate/52.383_13.060.csv:
   bytes: 51006
   sha256: 4436283e9b7b1226387c2d286f395dfff06ed8f5cc74f0549949268bf05b3f35
+  source: terraclimate
+  url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
+terraclimate/52.413_0.748.csv:
+  bytes: 50019
+  sha256: 6f20f7e8ba4afc0bab46029461f624b43f4199faf9b5d857c3471cfa0c85e422
   source: terraclimate
   url: http://thredds.northwestknowledge.net:8080/thredds/dodsC/agg_terraclimate_{tmax,tmin,ppt,srad,pet}_1950_CurrentYear_GLOBE.nc
 terraclimate/52.423_13.627.csv:
