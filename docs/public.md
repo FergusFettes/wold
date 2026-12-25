@@ -10,7 +10,7 @@ tile = wold.fetch((575000, 5180000, 585000, 5190000), root="out/first")
 places, fields = wold.read_cells("out/first", tile.grid.bounds, [3, 4], [5, 5])
 water = wold.Engine(places, ["simple"], ["simple"], ["on"])
 year = water.year({k: fields[k][None] for k in ("tas", "pr", "pet")})
-year["water_depth"]                         # m, (runs, places, habitats, months)
+year["water_depth"]                         # m, (runs, places, habitats, months); nan where a place lacks the habitat
 ```
 
 ## Tiles

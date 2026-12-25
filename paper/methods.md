@@ -432,7 +432,7 @@ All its numbers are assumed. **It is not steady:** on coarser pixels or in a lar
 - *Fields that come from an assumed rule* carry `confidence: prior`: among them soil depth, base status, the lakes given back and the five parts.
 - *The same input gives the same store.* A proof of sameness (`scripts/same.py`) cuts small pieces and compares every field. At the frozen commit c4efd11 cuts, rivers and gates come out as recorded, so the code that cut the store and the code of this report agree.
 
-Cutting Britain took 14 minutes and 9 GB of memory on a laptop.
+Cutting Britain took 14 minutes and 9 GB of memory on a laptop (829 s and 8.8 GB, from the log of that cut).
 
 ## 5. Water
 
@@ -1187,17 +1187,25 @@ HadUK-Grid needs a free account at CEDA. Without it, `--use climate=chelsa_v21` 
 
 ### 14.2 From Python
 
-`import wold` gives everything that is promised to stay; `docs/public.md` has a line on each name. To read a box of a store and run its water for an average year:
+`import wold` gives everything that is promised to stay; `docs/public.md` has a line on each name. First cut a store, here ten kilometres of low ground south of the Humber, from maps that `wold raw britain` has fetched:
+
+```sh
+uv run wold cut --bbox 480000 418000 490000 428000 --res 500 --habitats mosaic --use climate=chelsa_v21 --out out/humber
+```
+
+Then read a box of it and run its water for an average year:
 
 ```python
 import wold
 
-tile = wold.fetch((575000, 5180000, 585000, 5190000), root="out/first")
-places, fields = wold.read_cells("out/first", tile.grid.bounds, [3, 4], [5, 5])
+tile = wold.fetch((480000, 418000, 490000, 428000), root="out/humber")
+places, fields = wold.read_cells("out/humber", tile.grid.bounds, [3, 4], [5, 5])
 water = wold.Engine(places, ["simple"], ["simple"], ["on"])
 year = water.year({k: fields[k][None] for k in ("tas", "pr", "pet")})
 year["water_depth"]  # m under the ground: (runs, places, habitats, months)
 ```
+
+In both squares the valley floor has its water 0.3 to 0.4 m down in January and 2.2 to 2.4 m in August. A habitat that a square does not have reads `nan`.
 
 A store can also lie behind a web address: `fetch` then reads only the blocks it needs.
 

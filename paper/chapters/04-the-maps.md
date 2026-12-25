@@ -204,4 +204,4 @@ All its numbers are assumed. **It is not steady:** on coarser pixels or in a lar
 - *Fields that come from an assumed rule* carry `confidence: prior`: among them soil depth, base status, the lakes given back and the five parts.
 - *The same input gives the same store.* A proof of sameness (`scripts/same.py`) cuts small pieces and compares every field. At the frozen commit c4efd11 cuts, rivers and gates come out as recorded, so the code that cut the store and the code of this report agree.
 
-Cutting Britain took 14 minutes and 9 GB of memory on a laptop.
+Cutting Britain took 14 minutes and 9 GB of memory on a laptop (829 s and 8.8 GB, from the log of that cut).
