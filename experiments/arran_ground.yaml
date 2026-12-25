@@ -1,0 +1,18 @@
+# Arran at 100 m and the mainland round it at 1 km, for a run of 11,700 years. Written before the cut
+question: Does Arran cut at 100 m stay the land that the national store has at 1 km, and what of it is only as fine as 1 km?
+boxes:  # sides on multiples of 4 km from the national map's north west corner, as fast Britain is worked by 4 km
+  Arran: "184000 614000 212000 654000, 100 m: 280 by 400 cells. The box first asked for, 188000 617000 208000 653000, cuts 15 of the 492 squares that hold any of the island"
+  ring: "156000 602000 248000 690000, 1 km: a window of the national store gb-68f4a91, not cut anew"
+how: "as the national store was cut, but in one piece: lakes given back, rivers by the map's arrows, parts and units; and the stream of each cell, with 5 km of fine ground about the box"
+seen before: "from the 1 km store: 431.2 km2 of land; 5.4 km between the middles of the nearest squares half land; the sea by Bradley et al. 2011 stands highest over today's at 7,000 years ago, 8.6 m, and lowest at 11,000, -0.8 m"
+marks:
+  land: "within 1 % of the national store's"
+  ground: "each habitat's share of the land within 2 points of the national store's, as in fine_cuts.yaml"
+  wetness: "mean within 5 %"
+  no gaps: "every land cell has rock, drift, texture, soil depth and climate"
+  streams: "98 % of land cells or more name one, and the largest flow is within 10 % of the national river lines' largest on the island"
+expected:
+  marks: "all pass but perhaps the gaps, at the shore, where a cell lies off the 1 km climate"
+  land lost to the highest sea: "4 to 7 % of the island by cells of 100 m, for 0.5 % by squares of 1 km"
+  crossing: "4 to 5 km to Kintyre by cells, about a kilometre less than by squares"
+  height inside a square: "a cell stands 40 to 60 m off its square's mean at the middle, over 150 m in one of ten: 0.3 and 0.9 degC at 0.0058 a metre (hill_climate.yaml)"
