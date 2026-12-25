@@ -21,7 +21,7 @@ def test_nothing_on_the_list_may_not_be_shown():
 
 
 @pytest.mark.parametrize("path,text", [
-    ("paper/methods.md", "looked for in 2,531 pits"), ("src/wold/a.py", "# National Soil Inventory"), ("experiments/a.yaml", "see pits_gley.yaml"), ("docs/a.md", "NSI pits"),
+    ("paper/methods.md", "looked for in 2,531 pits"), ("src/wold/a.py", "# National Soil Inventory"), ("experiments/a.yaml", "see pits_gley.yaml"), ("docs/a.md", "NSI pits"), ("src/wold/a.py", "finds gleyed pits as well"),
     ("experiments/a.py", "hadcm3_raw is 2 K colder"), ("paper/a.md", "by trace_ii"), ("experiments/a.yaml", "trace21k"), ("checks/a.yaml", "river_gauges_sealed.csv"),
     ("tests/a.py", "/Users/ann/x"), ("README.md", "tree-lib/reports"), ("LICENSE", "fergus@example.org")])  # fmt: skip
 def test_a_word_that_may_not_be_shown_is_found(path, text):
@@ -31,6 +31,10 @@ def test_a_word_that_may_not_be_shown_is_found(path, text):
 @pytest.mark.parametrize("path,text", [("src/wold/a.py", 'MODELS = ("trace_ii",)'), ("checks/a.py", 'name + "_sealed.csv"'), ("paper/a.md", "UNSIGNED, inside, 12,531 squares")])
 def test_code_that_reads_a_source_and_plain_words_pass(path, text):
     assert not copy["faults_in"](path, text.encode())
+
+
+def test_every_word_on_a_line_is_told():
+    assert len(copy["faults_in"]("paper/a.md", b"by trace_ii, by LandIS")) == 2
 
 
 def test_rows_kept_for_a_test_are_found(tmp_path):
