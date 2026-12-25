@@ -168,7 +168,7 @@ in:
   - experiments/snow_days.py
   - experiments/peat_nation.yaml
   - experiments/cell_height.*
-  - experiments/arran_ground.*
+  - experiments/arran_cells.*
 never:
   - experiments/acid_ground.*
   - experiments/sweet_ground.*

@@ -1,16 +1,36 @@
-# Arran on cells of 100 m from 11,700 years ago (finer.FineGround). A check that sums hold, not a test against the world
-cells: "43,422 of land in 491 squares; no kind of ground in a cell is missing from its square, so none borrows another's water"
-sums: "each kind's share of a square is the same by cells and by square, but for lakes, 0.09 apart at most"
-height: "a cell stands 22 m off its square's mean at the middle, 76 m at one in ten; that and the evened climate move its warmth by up to 2.2 K"
-bog, share of the land of cells:  # years ago
-  in parts: {11600: 0, 11000: 0.22, 9000: 0.29, 7000: 0.29, 5000: 0.31, 3000: 0.32, 0: 0.41}
-  usual: {11600: 0, 11000: 0.76, 9000: 0.85, 7000: 0.85, 5000: 0.85, 3000: 0.85, 0: 0.86}
-bog, cells less square: "0.002 at most before the sea gives ground back; later up to 0.13 in single squares, where that ground has had too little time for bog"
-young soil: "233 to 1,120 cells at a time have come from the sea and are under 1,000 years old"
-speed: "5 s to make; 0.04 s a year with the water worked 4 years in a hundred"
-early bog: "in the usual set no square on free-draining rock or drift ever grows bog, and 0.89 of the island's squares are tight. Of the tight ones 0.23 are bog in 200 years and 0.88 in 700, for climate alone starts them: no soil has to clog and no wood drinks first"
-what moves, all kinds of ground:  # the reviewer's count, on the 43,422 cells
-  in parts: "0.15 % of cells change kind in the middle century, 10 % in the worst, to 11,400; 48 % gross and 41 % net in all; 1,653 cells turn back from bog"
-  usual: "0.05 %, 20 % to 11,200; 91 and 86 %; 745 cells"
-  so: "single trees may stand on it: gross is near net, and the great moves come before the trees. The shore alone moves 0.63 % at the worst (arran_shore.yaml)"
-runs with trees: "three bog sets each time, none, in parts and usual, each named: the bog share decides most of what Arran's trees can do"
+# Arran at 100 m and the mainland round it at 1 km, for a run of 11,700 years. Written before the cut
+question: Does Arran cut at 100 m stay the land that the national store has at 1 km, and what of it is only as fine as 1 km?
+boxes:  # sides on multiples of 4 km from the national map's north west corner, as fast Britain is worked by 4 km
+  Arran: "184000 614000 212000 654000, 100 m: 280 by 400 cells. The box first asked for, 188000 617000 208000 653000, cuts 15 of the 492 squares that hold any of the island"
+  ring: "156000 602000 248000 690000, 1 km: a window of the national store gb-68f4a91, not cut anew"
+how: "as the national store was cut, but in one piece: lakes given back, rivers by the map's arrows, parts and units; and the stream of each cell, with 5 km of fine ground about the box"
+seen before: "from the 1 km store: 431.2 km2 of land; 5.4 km between the middles of the nearest squares half land; the sea by Bradley et al. 2011 stands highest over today's at 7,000 years ago, 8.6 m, and lowest at 11,000, -0.8 m"
+marks:
+  land: "within 1 % of the national store's"
+  ground: "each habitat's share of the land within 2 points of the national store's, as in fine_cuts.yaml"
+  wetness: "mean within 5 %"
+  no gaps: "every land cell has rock, drift, texture, soil depth and climate"
+  streams: "98 % of land cells or more name one, and the largest flow is within 10 % of the national river lines' largest on the island"
+expected:
+  marks: "all pass but perhaps the gaps, at the shore, where a cell lies off the 1 km climate"
+  land lost to the highest sea: "4 to 7 % of the island by cells of 100 m, for 0.5 % by squares of 1 km"
+  crossing: "4 to 5 km to Kintyre by cells, about a kilometre less than by squares"
+  height inside a square: "a cell stands 40 to 60 m off its square's mean at the middle, over 150 m in one of ten: 0.3 and 0.9 degC at 0.0058 a metre (hill_climate.yaml)"
+result:  # arran_ground.py; a store of 21 MB, 46 s of processor; out/arran/ground-100m, and -filled
+  land: "431.2 km2 with Holy Isle and Pladda, as at 1 km. PASSES. 43,272 cells half land or more"
+  ground: "every habitat within 0.2 points. Square by square no class moves by more than 0.012 of a square. PASSES"
+  wetness: "+0.5 %. PASSES"
+  no gaps: "FAILS: 504 cells of the main island half land, 1.2 %, have no rock or drift, as the geology map stops short of the shore. In the filled store 610 shore cells take those of the nearest cell, 400 m off at most; no value that was there moves"
+  streams: "99.7 % of cells name one; the largest flow 2.02 m3/s, the national lines' 2.17, 7 % less. PASSES. No river is cut off by the box"
+against what was expected:
+  land lost to the highest sea: "2.1 % of the island 7,000 years ago, where 4 to 7 was foretold: FAILED. 0.4 % 11,700 years ago, 1.5 at 5,000"
+  crossing: "4.63 km to Kintyre by the 50 m heights. Bute 9.1, the Cumbraes 15.2, Ayrshire 15.9"
+  height inside a square: "28 m off the mean at the middle, 93 m at one in ten, 0.16 and 0.54 degC. Less than foretold"
+box to run: "185000 619000 207000 653000, 340 by 220 cells: Arran and its islets and no other land. The larger one has 6 km2 of Bute and Kintyre in it"
+ring: "8,096 squares, 4,397 half land; 432 of those are Arran's and must be left out of it, or the island seeds itself twice"
+only as fine as 1 km: "soil texture, one value a square; climate, the 1 km grid evened between squares, with no change for a cell's own height; the geology, drawn at 1:625,000, whose edges may lie hundreds of metres off"
+not in it: "the sea floor laid bare 11,000 years ago, when the sea stood 0.7 m under today's: some 15 squares by GEBCO at 1 km (coast.yaml's rule)"
+the bogs decide more than the cell does:
+  grown peat: "88 % of Arran's 432 squares hold 0.1 m of bog peat or more today, 87 % already 9,000 years ago; 1.56 m in the mean today"
+  geology map: "peat the commonest cover on 0.1 % of the island. It shows thick peat only and misses much (peat_missed.yaml), so the truth lies between; no map of Arran's peat was opened"
+  so: "from 9,000 years ago on, trees on seven squares in eight would meet the water, acidity and poor nitrogen of open bog everywhere but on banks and floodplain. Whether a kind lives when it lands is then mostly the bog rule's answer. One run without bogs beside it would tell the two apart"

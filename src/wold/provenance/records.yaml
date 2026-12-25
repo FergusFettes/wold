@@ -811,7 +811,7 @@ rules:
     cite: own
     read: none
     numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'middle of a cell; base status where none is mapped', 1.0e-30: 'keeps a division from nought', 1.0e-9: 'keeps a division from nought', 1.0e-6: 'keeps a division from nought; breaks a tie toward its own kind', 1.0e-5: 'told apart: soil that peat has changed', 10: 'keeps ground with trees from taking the water of ground without'}
-    how: "a window on cells finer than 1 km, by name (experiments/arran_ground.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground"
+    how: "a window on cells finer than 1 km, by name (experiments/arran_cells.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground"
   land the sea has taken:
     code: [history.drowned.lenders, history.drowned.fill, history.drowned.write, history.drowned.drift, history.drowned.material]
     equation: 'own height and drift; slopes, soil and rock of one of the 30 squares of the lowland nearest in slope on the same drift'

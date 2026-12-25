@@ -1,0 +1,35 @@
+# Fast Britain takes one square of 1 km for each block of 4 km. In hills, take two or three by height. Which squares? Ground only, no trees. Written before the run
+question: What does a hill block lose with its middle square alone, and how should two or three real squares be picked so that the ground comes out right?
+why: "orch, 25 December 2026: a design with palimpsest-sim, off by default, built after the Lochaber box. The Highlands stand empty on fast Britain"
+hill block: "4 km, on the grid of runs with every=4, whose land squares of 1 km differ by more than 300 m in mean height. palimpsest-sim counts 1,463 on a like rule"
+bands: "a block's land squares in order of height, cut into two or three groups; each group is a stand-in with the group's share of the block's land"
+cuts: {even: "groups of equal number", natural: "where the squares' heights fall apart most: least spread inside groups"}
+picks:
+  middle: "the one of middle height in its group"
+  typical: "the one nearest its group's mean in height, rain, slope and shares of ground"
+  lot: "drawn by the block's own number, so every run draws alike"
+measures, a block against all its land squares:
+  height: "mean distance between the two spreads of height, m; warmth goes with it at 0.0058 degC a metre"
+  low ground lost: "blocks with land under 200 m whose stand-ins have none"
+  bog: "share of the land under grown bog of 0.1 m or more, usual peat file, today and 6,000 years ago: miss a block, and lean over all hill blocks"
+  kinds of ground: "lean of each habitat's share over all hill blocks"
+marks, for the design to be worth building:
+  - "three bands bring the height miss to a third or less of the middle square's"
+  - "the pick leans on bog by 2 points or less, and on no habitat by more than a tenth of itself"
+expected:
+  - "height: middle square alone 120 m, two bands 50, three 35. Met"
+  - "typical leans: it takes the common ground and loses floodplain and dry squares among bogs, by 3 to 6 points of bog. Lot does not lean but by its luck, under 2 points; middle height lies between and passes"
+  - "even and natural cuts differ little"
+result:  # hill_bands.py, 9 s; gb-68f4a91/natural and nation-washes-3.0-lakes
+  blocks: "1,409 hill blocks with 22,078 land squares, among 14,391 blocks worked now. In 17 hill blocks the middle square is sea, so today they are not worked at all"
+  height miss, m: {middle square alone: 126, "two bands, even, middle": 55, "three, even, middle": 37, "three, natural, middle": 30, "three, even, typical": 42, "three, even, lot": 48}
+  low ground lost: "68 % of blocks with land under 200 m show none by the middle square; 25 % by three even bands, 19 by natural ones"
+  bog, miss a block: "17.4 points alone, 10.9 by two bands, 7.9 by three"
+  leans: "three even bands, middle pick: bog 0.0 today and +0.5 points 6,000 years ago, no habitat over 4 % of itself. Typical squares lose 10 % of the floodplain and 12 % of the steep; the middle square alone has 23 % too little floodplain"
+  cells: "1.10 times today's for two bands, 1.20 for three; 1 km over the same blocks takes 2.4"
+against what was expected:
+  marks: "PASS for three bands with the middle pick, even or natural cuts. Two bands miss the height mark; so do three with a drawn square, 48 m for 42"
+  typical and bog: "FAILED: it leans by 1 point at most, not 3 to 6. Its fault is floodplain and steep ground"
+chosen: "three even bands, the square of middle height in each: equal shares, no lean, passes all. Written for the driver: out/hill-bands/even3-middle.npz, 4,227 squares with block, band, square and share"
+bands will not fill the Highlands: "in the usual peat file 80 % of the land of hill blocks is bog today and 74 % was 6,000 years ago; the lowest band of three 69 %, the highest 78 %. Better heights give no dry glen where the bogs grow on every height"
+still to be told by trees: "cover and kinds by height against 1 km over one Highland box, by palimpsest-sim"

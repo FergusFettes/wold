@@ -1518,7 +1518,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **water for trees on a map** (adapted; read: source). `years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC` *Source:* weald's ground contract. ground for a tree model over a window of the national map.
 
-**water of squares on finer cells** (prior; read: none). `a cell takes the water of its own kind of ground in its square; tas = its climate + LAPSE x (its height - the evened mean of its square); a square's parts that are bog lie on the cells that hold the same place in the order of slope` *Source:* own. a window on cells finer than 1 km, by name (experiments/arran_ground.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground.
+**water of squares on finer cells** (prior; read: none). `a cell takes the water of its own kind of ground in its square; tas = its climate + LAPSE x (its height - the evened mean of its square); a square's parts that are bog lie on the cells that hold the same place in the order of slope` *Source:* own. a window on cells finer than 1 km, by name (experiments/arran_cells.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground.
 
 **land the sea has taken** (prior; read: none). `own height and drift; slopes, soil and rock of one of the 30 squares of the lowland nearest in slope on the same drift` *Source:* own. a guess by name, in a store of its own that is not passed on.
 

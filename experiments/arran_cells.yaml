@@ -1,0 +1,16 @@
+# Arran on cells of 100 m from 11,700 years ago (finer.FineGround). A check that sums hold, not a test against the world
+cells: "43,422 of land in 491 squares; no kind of ground in a cell is missing from its square, so none borrows another's water"
+sums: "each kind's share of a square is the same by cells and by square, but for lakes, 0.09 apart at most"
+height: "a cell stands 22 m off its square's mean at the middle, 76 m at one in ten; that and the evened climate move its warmth by up to 2.2 K"
+bog, share of the land of cells:  # years ago
+  in parts: {11600: 0, 11000: 0.22, 9000: 0.29, 7000: 0.29, 5000: 0.31, 3000: 0.32, 0: 0.41}
+  usual: {11600: 0, 11000: 0.76, 9000: 0.85, 7000: 0.85, 5000: 0.85, 3000: 0.85, 0: 0.86}
+bog, cells less square: "0.002 at most before the sea gives ground back; later up to 0.13 in single squares, where that ground has had too little time for bog"
+young soil: "233 to 1,120 cells at a time have come from the sea and are under 1,000 years old"
+speed: "5 s to make; 0.04 s a year with the water worked 4 years in a hundred"
+early bog: "in the usual set no square on free-draining rock or drift ever grows bog, and 0.89 of the island's squares are tight. Of the tight ones 0.23 are bog in 200 years and 0.88 in 700, for climate alone starts them: no soil has to clog and no wood drinks first"
+what moves, all kinds of ground:  # the reviewer's count, on the 43,422 cells
+  in parts: "0.15 % of cells change kind in the middle century, 10 % in the worst, to 11,400; 48 % gross and 41 % net in all; 1,653 cells turn back from bog"
+  usual: "0.05 %, 20 % to 11,200; 91 and 86 %; 745 cells"
+  so: "single trees may stand on it: gross is near net, and the great moves come before the trees. The shore alone moves 0.63 % at the worst (arran_shore.yaml)"
+runs with trees: "three bog sets each time, none, in parts and usual, each named: the bog share decides most of what Arran's trees can do"
