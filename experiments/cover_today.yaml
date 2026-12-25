@@ -90,3 +90,12 @@ credit:
 forecast: # written before any map was opened
   worldcover_loses_heather: on Rannoch the Scottish map has heather on at least 15 % of the ground and WorldCover calls under a quarter of that shrubland; if so WorldCover alone will not do for deer
   check: every cell opened adds to 0.98 or more over the kinds
+
+found:
+  kept: "~/worldtree/personal/wold/out/cover-today/{rannoch,lakes}.npz, sha256 4ee40ad41820, 465b12a80e96"
+  rannoch: 100 km2; of the dry land wood 39 %, felled or very young 8, heather 18, bog 23, grass 11, all else under 1; water 14 % of the whole
+  lakes: 9 km2 only, the south-west corner, rows 28 to 39 and columns 0 to 11; of the dry land heather 32 %, grass 31, bog 20, bracken 9, bare 8, no wood. It is high fell and does not stand for the box
+  forecast: met. Scottish map 15.6 % heather; WorldCover calls none of it shrubland, 94 % grassland, and all the bog grassland too. WorldCover will do for wood and water alone
+  grid: water by cell against the arenas' own, r 0.998 and 0.996
+  not_told_apart: heather from bog on Rannoch, where the maker's next guess for one is the other on 26 % of the ground, of 36 % under both; bracken in Scotland, which has no class; sheep-bitten from ungrazed grass; tall from short heather; cut from blown from newly planted wood
+  not_checked: no walk or count stands behind these shares here, and the two squares come from two makers with two sets of classes

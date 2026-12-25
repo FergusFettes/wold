@@ -137,7 +137,7 @@ def take(place, to):
             print(f"  {k} is in WorldCover: " + ", ".join(f"{j} {(b[a == k] == j).mean():.2f}" for j in KINDS if (b[a == k] == j).mean() >= 0.05))
     if second is not None:
         c = named(second, classes)
-        print(f"  under 75 % sure: {(second > 0).mean():.2f} of the ground; the next guess another kind on {((second > 0) & (c != a)).mean():.2f}")
+        print(f"  the maker's next guess is another kind on {(c != a).mean():.2f} of the ground")
         pairs = {(i, j): float(((a == i) & (c == j)).mean()) for i in KINDS for j in KINDS if i != j}
         print("  first and next: " + ", ".join(f"{i} or {j} {v:.3f}" for (i, j), v in sorted(pairs.items(), key=lambda p: -p[1])[:8]))
 
