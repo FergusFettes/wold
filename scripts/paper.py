@@ -22,10 +22,10 @@ def scores(short: bool = False) -> str:
     if short:
         rows = sorted((r for r in rows.values() if r.get("trust")), key=lambda r: r["verdict"] != "pass")
         verdict = lambda r: r["warn"] if "warn" in r else "still holds, read before" if r["verdict"] == "pass" and r["seen"] else say[r["verdict"]]  # noqa: E731
-        return "\n".join(["| What wold says | Score | Asked | Simplest rule | |", "|---|---|---|---|---|", *(f"| {r['what']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)])
-    head = ["| | Check | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |", "|---|---|---|---|---|---|---|---|---|"]
+        return "\n".join(["| What wold says | Judged by | Score | Asked | Simplest rule | |", "|---|---|---|---|---|---|", *(f"| {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)])
+    head = ["| | Check | Judged by | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     blank = lambda v: "" if v is None else v  # noqa: E731
-    return "\n".join(head + [f"| {k} | {r['what']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
+    return "\n".join(head + [f"| {k} | {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
 
 
 PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
@@ -55,6 +55,7 @@ def gaps() -> str:
     return "\n".join(v for v in (PAPER / "gaps.md").read_text().split("\n") if v.startswith("|"))
 
 
+NO_TERMS = {"trace21k_ii", "bridge_hadcm3"}  # their makers state no terms, so the report does not name them
 UNSTATED = ("climate of each century by the second model run again", "climate of each thousand years by HadCM3's own months")  # their makers state no terms
 UNSTATED_NUMBERS = {f"history.climate.{k}" for k in ("TRACE_II", "BRIDGE", "BRIDGE_SETS", "LEVEL_M", "CELL_M")}
 
@@ -77,7 +78,7 @@ def data() -> str:
     checks = [runpy.run_path(str(p))["CHECK"] for p in sorted((PAPER.parent / "checks").glob("c[0-9]*_*.py"))]
     score = _table(["Check", "Scored on"], [[c["id"], c["licence"]] for c in checks if c["licence"] != "none needed"])
     quoted = _table(*(lambda r: (r[0], r[1:]))(list(csv.reader((PAPER / "evidence.csv").open()))))
-    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE - {"hutton_soils250k"} if k in reg))}."
+    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE - {"hutton_soils250k", *NO_TERMS} if k in reg))}. The code also holds readers for two climates whose makers state no terms; they are not described here."
 
 
 def references() -> str:

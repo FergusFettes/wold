@@ -6,6 +6,8 @@
 
 **How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the version this report describes, and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
+"Judged by" names what wold was measured against, not another model; section 1.1 says more, and why lidar is there.
+
 {{scores}}
 
 ![Scores against their marks and the simplest rule](figures/scores.png)
