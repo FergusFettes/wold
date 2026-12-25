@@ -2,14 +2,14 @@
 order: "a bog's own loss to the air; then how fast hill soil lets water go sideways. If both fail it is written as a known gap, and stops"
 closed: "Moor House, May Moss, the six bogs already used, every sealed place"
 
-a bog's own loss, written before the run:  # north_bogs.py loss
-  measured: "394 mm a year over five years at a blanket bog in Kerry, October to September 23 19 16 21 18 28 38 49 49 53 46 34 (Sottocornola and Kiely 2010, by the librarian's reading; bog-water-loss-by-month.csv)"
-  run: "open bog 1.5 m deep, 100 and 300 m from its channel, on 400 squares by lot with over 1,800 mm of rain, under 300 m; evaporation by the sun, and by warmth beside it; the last 10 of 15 years"
-  the cause stands if: "by the sun the bogs lose under 355 mm a year, nine tenths of the measured. Kerry is warmer than any of these squares, so a true loss here is if anything under 394"
-  it is refuted if: "they lose 394 or more. Between the two it is not known"
-  expected: "430 to 470, REFUTED: bogs lose rather too much as it is, and mending that would spread them further"
-  result: "REFUTED. 400 squares, 2,227 mm of rain, 8.4 C. By the sun the air asks 524 mm and bogs lose 402 (358 to 467 in eight squares of ten) 100 m from a channel and 511 at 300 m, for 394 measured in warmer Kerry. By month at 100 m January on 13 16 25 35 53 56 58 53 39 29 16 10: too much in summer, too little in winter, as is known of this form"
-  beside it: "by warmth they lose 461 and 580, further off. So a bog too bears out the better evaporation, and a truer loss would spread the bogs more, not less"
+a bog's own loss:  # north_bogs.py loss
+  first try: "WITHDRAWN, 25 December 2026. It was held against a bog in Ireland, which is closed to wold as a test. It set no number. Not known until done again as below"
+  measured instead: "Stormossen, an open bog in central Sweden: over May to September it lost 0.8 of equilibrium evaporation, by month 0.71 to 0.85, however wet it stood (Kellner 2001, p. 116). It has no winter, so no year can be judged"
+  run: "as before: open bog 1.5 m deep, 100 and 300 m from its channel, on 400 squares by lot with over 1,800 mm of rain, under 300 m, evaporation by the sun and by warmth; the last 10 of 15 years. Equilibrium evaporation from the same averages of sun, damp and warmth, no wind"
+  the cause stands if: "by the sun, 100 m from the channel, they lose under 0.71 of it, May to September"
+  it is refuted if: "they lose 0.8 or more. Between the two it is not known"
+  expected: "0.8 to 0.95 at 100 m and over 1 at 300 m, REFUTED. Not blind: the millimetres lost have been seen, 259 in these months at 100 m; the equilibrium of these squares has not"
+  what it cannot say: "a wet windy hill may take more than equilibrium, for the wind brings warmth in; Sweden's bog is drier and sunnier"
 
 how far water has to go, next: "wold drains a square from its middle distance to streams that begin at 1 km2 (river lines of 50 m). On hills streams begin far higher up. wold-maps measures the way to mapped streams on the 7,971 squares; the forecast is written before it is used"
 
@@ -29,7 +29,6 @@ added before growing, by orch's word:
     flat ground: "bog in the north on squares under 3 degrees falls by as large a share of itself as on steeper ones. A bog on the flat lies there because it is flat, and a burn there may come of the bog; ways that dry it as they dry slopes are too short for it"
     working bogs: "by the sun they stay over 37.2 % in the north, half way back from 44.5 to 29.9: the usual ones would then be mended by a fault the better set did not have"
     both ways round: "usual bogs by warmth fall under 25 % in the north: streams would only have put one error for another"
-  measured bog water: "the months of Kerry, above: a bog 100 m from its channel loses 402 mm a year by the sun, at 300 m 511, measured 394. That speaks for the short way, and was seen before this was written"
   expected: "usual by the sun 50 to 57 %, by warmth 36 to 44; flat ground down by a quarter, steep by a third or more; working by the sun 38 to 42, so NOT mended enough"
 usual bogs, read before the rest:  # % of ground, north and south; under 3 degrees and steeper, in the north, today
   by warmth: "51.6, 14.1 (28.5, 58.6) before; 24.8, 6.8 (20.0, 26.3) with mapped streams"
