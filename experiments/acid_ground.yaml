@@ -69,3 +69,13 @@ the places, foretold before anything of their soils is known:  # sweet_buried.py
   the 8 places whose age is sure: "0.31 and 0.20; under 15, so a look and no verdict"
   how much it can tell: "little. If the frozen curve is true it passes both marks 66 times in 100; if today's curve is the true one, the frozen still passes 26 times. All sour or all sweet fails it always. So a pass is weak support, a fail weaker still as disproof"
   what it cannot reach: "no place is older than 6,000 years; the half sweet at 7,000 years ago, which the trees use, stays out of reach of any answer. The curve is for ground under wood; a barrow may have been raised on ground long cleared, and heath is sourer"
+  told by orch: "a test that passes 26 times in 100 when wrong is a look and no verdict. Until older soils are found, the sweet share at 7,000 years ago is foretold and never tested, and every run says so"
+  what a fair test needs, to pass a wrong curve 10 times in 100 or fewer:  # drawn at places like these and anywhere on land alike
+    by age: "4,000 years, over 100 places; 6,000, some 40; 7,000, 25; 8,000, 15; 9,000, under 10. A true curve would then pass 80 to 90 times. Age tells more than number: soils sealed before 7,000 years ago, under early peat, hillwash or river silt"
+brown or podzolic, a second curve for soils told by name, written before it is fitted:  # brown_ground.py
+  why: "found by the shared-reviewer: reports name the soil, the curve above foretells pH 5 or over, and of unfarmed brown soils in the open pits a third reach that. The forecast for the 21 places stands and is never scored on names"
+  what: "the share of brown soils, calcareous ones among them, against podzolic soils, brown podzolic among them; gleys, rankers and peat left out. The same form: a logistic curve on the log of water drained, with a level for broadleaved wood"
+  marks: "the first curve's, on unfarmed building pits, each 100 km square foretold from the others: in each quarter by water within 0.10; a better Brier score than one share for all in 95 of 100 draws of squares; under wood within 0.07"
+  expected: "the slope and the Brier score pass, for podzols lie where it rains; the quarters even odds, with some 65 pits each. The reviewer's counts of these pits by name were seen: 128 brown, 131 podzolic. How they lie by water was not"
+  if it fails: "no look by names, and no other form is tried"
+  care: "podzols come by heath and sand as well as by rain and time; the curve knows neither"

@@ -38,7 +38,7 @@ def share(b, water, wood=1.0):
     return 1 / (1 + np.exp(-(b[0] + b[1] * wood + b[2] * np.log(water / 400))))
 
 
-def through_time(store: str, ages) -> np.ndarray:
+def through_time(store: str, ages, b=FROZEN) -> np.ndarray:
     """The share of sweet ground under wood at each age by the frozen curve, (ages, rows, columns): water drained from START to then, over START years."""
     f, climate = fetch(BRITAIN, "open", store).fields, box(store, BRITAIN, Raw.default(download=False))
     known = np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1)
@@ -50,7 +50,7 @@ def through_time(store: str, ages) -> np.ndarray:
     for a in ages:
         i = min(int(np.searchsorted(-at, -a, "right")) - 1, len(at) - 2)
         w = (at[i] - a) / (at[i] - at[i + 1])
-        out.append(share(FROZEN, np.maximum(gone[i] * (1 - w) + gone[i + 1] * w, 1.0)))
+        out.append(share(b, np.maximum(gone[i] * (1 - w) + gone[i + 1] * w, 1.0)))
     return np.array(out)
 
 
