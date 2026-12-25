@@ -46,3 +46,10 @@ result 2:  # gley_place.py; rank, then of the gleyed found and of the others lef
   marks: "the sum of ranks passes the first, 0.006 under learnt weights, and MISSES the second by 0.01: 0.63 of the worse class at 45 and at 50 %. The physics FAILS both"
   against the forecast: "ranks added 0.01 better than foretold; the physics 0.02 worse, and for the reason told: where held_up is nought its slope says nothing, and 0.17 to 0.60 of pits on such ground are gleyed"
   so: "tightness and flatness are two separate signs, each worth as much as the other, and no more is needed. A rule by rank stands on two things not yet had: the share of the country's soils that are gleyed, from an open source, and ranks taken over the country's ground and not over these pits"
+ranks over the country, written before they were run:
+  what: "each square's held_up ranked among all of Britain's land, and each spot's 50 m slope among all 50 m spots of that land; score = the two added. Peat, water and squares with no kind of ground left out of the ranking. The pits then only judge"
+  a share for each square: "with the slope at ten even steps within each square, the share of its ground over a cut of the national score"
+  marks: "on the build pits a rank of 0.686 or more, 0.01 under the ranks taken over the pits; and at the national cut that calls 45 % of pits wet 0.62 of both"
+  expected: "0.69; hills and Scotland push the ranks of English slopes together, which loses little"
+  beside it, no score: "how much of Scotland's, Wales's and England's ground lies over that cut, and of the squares where the geology misses thin peat (orch's question): expected over half of those"
+cost: "terrain of all Britain once, some two minutes"
