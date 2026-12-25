@@ -19,3 +19,8 @@ Each of these can be switched on by name, or lives in `experiments/`. None is a 
 | **Season of floods by size of basin** | Winter has 0.91 of flood days under 50 km² and 0.90 over 1,000 | One number stays (`flood_season.yaml`) |
 | **Peat that creeps over its neighbours** | Starts nearer the dates; no better map, order or depth | Kept as an experiment (`bog_history.yaml`) |
 | **Texture rules for water held** | Five rules miss by 44 to 60 mm a metre; 150 mm everywhere misses by 40 | 150 mm stays (`water_held.yaml`) |
+| **Heights from lidar** for cells under 1 km in England (`ea_lidar`) | Mends crags: slope in the Lakes nearer the truth | Shows today's drained and banked plain: on the Humber floodplain falls from 81 to 52 % of the box and wetness rises by 21 % (`lidar_cells.yaml`) |
+| **Great floods that back up side streams** (branch `backwater`) | By the Thames finds 77 % of mapped river silt, from 62 | Calls 23 % of that land floodplain, and only 27 % of it is silt (`store_recut.yaml`) |
+| **Rivers as the terrain lets them run** (`follow="terrain"`) | A better floodplain by the Thames, 71 % of its silt | Great rivers ran backwards: 2.9 % of length against the map's arrows where flow is over 10 m³/s (`river_arrows.yaml`) |
+| **Rivers of the drowned land from the shape of the sea floor** | 27 % of their length near a mapped old channel; shifted at random, 21 % | Mark was 60 %. Old channels of the North Sea are buried (`drowned_rivers.yaml`) |
+| **Valley floors under dammed lakes** by rule | The middle reservoir gets 0.37 of its known volume | Mark was 0.67 to 1.5; the ground there stays flat (`drowned_valleys.yaml`) |
