@@ -1,0 +1,18 @@
+# Written by drought_line.py fit, from the fitting half; evaporation by runs
+slopes:
+  oak:
+    kind: 0.36
+    hard: 1.01
+  beech:
+    kind: 0.72
+    hard: 1.87
+  pine:
+    kind: 0.59
+    hard: 1.21
+lent:
+  kind: 0.36
+  hard: 1.87
+flat loss:
+  oak: 0.083
+  beech: 0.181
+  pine: 0.145
