@@ -14,6 +14,7 @@ from wold.sources.ground import BEDROCK, SUPERFICIAL
 from wold.store import fetch
 
 DRAWS = 1000
+BRITAIN_ROWS, BRITAIN_COLUMNS = 1230, 660
 
 
 def bottoms(path):
@@ -29,7 +30,7 @@ def bottoms(path):
 def main(store, folder):
     f, d, folder = fetch(BRITAIN, "open", store).fields, classes(), Path(folder)
     low = bottoms(folder / "AUGERprofile.build.jsonl")
-    rows = [(int(q["EASTING"]) // 1000, 1229 - int(q["NORTHING"]) // 1000, low[q["AUGERID"]], str(q["SUBGROUP"] or "").strip()) for q in table(folder / "AUGERsite.build.jsonl") if q["EASTING"] and low.get(q["AUGERID"], 0) > 0]
+    rows = [q for q in ((int(q["EASTING"]) // 1000, 1229 - int(q["NORTHING"]) // 1000, low[q["AUGERID"]], str(q["SUBGROUP"] or "").strip()) for q in table(folder / "AUGERsite.build.jsonl") if q["EASTING"] and low.get(q["AUGERID"], 0) > 0) if 0 <= q[0] < BRITAIN_COLUMNS and 0 <= q[1] < BRITAIN_ROWS]
     c, r, cm = (np.array([q[i] for q in rows]) for i in range(3))
     group = np.array([q[3].split(".")[0] for q in rows])
     drift, bed = (np.nan_to_num(f[k][r, c]).astype(int) for k in ("superficial_class", "bedrock_class"))
