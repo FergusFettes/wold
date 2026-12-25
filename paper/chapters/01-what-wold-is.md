@@ -1,38 +1,53 @@
 ## 1. What wold is, and what it must not be used for
 
-**A model forest is only as good as the ground it stands on.** Many forest models give each site a climate and a store of soil water. The ground between two sites can still differ more than their climates do. In one square kilometre of Britain, a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees.
+**wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.
 
-**wold describes that ground, and how water moves through it from month to month.** It turns maps of terrain, rock, rivers and climate into square cells, each split into up to eight habitats. It then follows the water: rain, snow, leaves, soil, roots, the water table, and what the river takes or lends. A separate forest model, weald, grows the trees. The two can run apart or together.
+**Why the ground needs a model of its own.** In one square kilometre of Britain a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees. Many forest models give each site one climate and one store of soil water. wold splits each square into as many as eight habitats and follows the water in each.
 
-**The question behind it is how much of this detail trees need.** Detail costs little computer time here: water is about a tenth of a run with trees. What it costs is assumptions, since each new part needs numbers that somebody has to find or guess. So the soil, the water table and the crowns' effect on water can each be switched off or run at one or more levels of detail, and the effect on the forest measured. A part that changes nothing, anywhere, can be left out. A part that matters only on wet ground can be kept for wet ground.
+**What goes in:** open maps of terrain, rivers, lakes, rock and its loose cover; averages of warmth, rain and sunshine; the recorded weather of 1950 to 2025; and, for the past, a climate model's months at every thousand years.
 
-**We want it for two jobs.** The first is to help people think about restoring woodland on real land. The second is to run Britain's landscape forward from the end of the last ice age and compare it with what pollen and peat record. The second is the harder test, because the answers are already in the ground.
+**What comes out,** for each habitat in each square:
+- how dry the growing season is, as water had over water wanted, from 0 to 1;
+- how far down the water stands in each month, and how much of the rooted soil it wets;
+- soil depth, texture and lime; days under flood; the strongest gust of the year;
+- for the past, where bog and fen peat lie and how deep, and where the coast runs.
 
-**It is not ready for either.** About half its rules and numbers are assumptions, it fails many of its tests (section 10), and its effects on the forest depend on a tree-growth rule with a known fault (section 11).
+It has two parts. The *cutter* turns maps into squares and habitats (chapter 4). The *engine* steps water through them, month by month (chapter 5). Trees drink from this water, and their crowns change it (chapter 9).
 
-**wold says what the ground offers trees.** It has two parts. The *cutter* turns open maps into a grid of cells, each with shares of eight habitats and their conditions. The *engine* steps soil water, and separately soil acidity, on such cells through time.
+### 1.1 How far it can be trusted for today
 
-It is for asking how ground, water and weather change which trees grow in Britain over centuries.
+**Rivers, heights and weather mostly hold. Water in the soil, wet ground and what the soil is made of mostly do not.** Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
 
-**Do not use it for:**
-- flood risk or river levels: the river in the engine never moves;
-- the state of a real field, farm or nature reserve: soil depth, texture and base status come from rules, not a survey;
-- drained, embanked or pumped land: none of these is represented ([`GAP 4`](gaps.md));
-- soil pH on lowland sand: the model fails there (section 10);
-- a forecast for a given year: weather is drawn at random from the record.
+{{trust}}
 
-**Patterns it is judged by:**
+So wold can be used to compare kinds of ground, or one choice of rule with another, over many squares. It cannot say what one field, wood or bog is like.
 
-| Pattern | Source | Status |
+### 1.2 How far it can be trusted for the past
+
+**Much less far, and most of what it says of the past has not been tested at all.** A run through 11,700 years starts from bare ground, is driven by a climate model's months, and arrives at the present. Only the arrival can be compared with maps.
+
+| Question | What can be said | Trust |
 |---|---|---|
-| Height of river banks by channel width | River Habitat Survey | fitted on half the sites, tested on the rest |
-| Width of the mapped river | OS VectorMap | checked at 5 places, not fitted |
-| Timing of soil moisture, by month and between summers | COSMOS-UK, 43 sites | checked, not fitted |
-| Soil pH under 14 tree species after 30 years | Reich et al. 2005 | checked, moderate |
-| Topsoil pH of British heath and pinewood | published surveys | fails on lowland sand |
-| Rivers: yearly flow, winter against summer, each month | National River Flow Archive, near-natural gauges | passes on gauges held back |
-| Summer water under open ground | Environment Agency boreholes, 330 wells | fails |
-| Which ground is bog or fen | England Peat Map | fails: finds a third of it |
-| Water level in bogs | six British bogs | passes, all used in building |
-| Water level in a fen | Wicken Fen | summer passes, winter 0.33 m too dry |
-| Topsoil texture; gleyed soil | European soil profiles; National Soil Inventory | fails |
+| Where is there bog today, if 11,700 years are run? | 70.9 % of mapped peat is found and 45.5 % of what is named is right. Taking as many of the rainiest squares does as well: 73.3 and 47.1 % | no better than rain |
+| When did a bog begin? | Starts miss 27 dated bases by 5,130 years on average, mostly too early. One age for every bog misses by 2,030 | do not use |
+| How deep is the peat on hills? | 0.98 m in the middle, for 0.68 m probed | too deep |
+| How much of Britain was bog 9,000 years ago? | 27.5 or 23.0 % of squares, by which dates of the climate model are used; a second set of bog rules gives far less | a wide range, never one number |
+| What was the climate? | One model's months, with a correction that is borrowed at seven of its thirteen dates. It makes a wet summer in the south-east of England 9,000 years ago and a hot, dry 7,000 that must not be told as history | the broad course only |
+| What was the weather of a given century? | The years 1950 to 2025, shifted to that century's average. No cold spell 8,200 years ago, no drought worse than those on record | not known |
+| Where were rivers, lakes and floodplains? | Where they are today, in every century | assumed |
+| What was the ground before peat and river silt covered it? | Bare rock or a guess | assumed |
+
+**For the past, use wold as a set of stated assumptions, and run every result under more than one of them:** both sets of bog rules, and the climate with and without its seven borrowed dates. Where those disagree, wold has no answer. Where they agree, it may still be wrong in a way they share.
+
+### 1.3 What it must not be used for
+
+- **Flood risk or river levels.** The river in the engine never moves.
+- **The state of a real field, farm or nature reserve.** Soil depth, texture and lime come from rules, not from a survey of the place.
+- **Drained, embanked or pumped land.** None of these is in the model ([`GAP 4`](gaps.md)).
+- **Soil pH on lowland sand.** The model fails there (section 10.3).
+- **A forecast for a given year.** Weather is drawn at random from the record.
+- **The age of a bog, or bog in a past century, as a fact** (section 8.1).
+
+### 1.4 How much of it is assumed
+
+About half the rules, numbers and lookup tables have no source and are assumed; chapter 3 counts them and says how each kind is marked. Every gap that is known has a number and stands in [gaps.md](gaps.md).
