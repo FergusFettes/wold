@@ -30,3 +30,11 @@ result of measured woods:  # share of tight ground bog by 11,000 and by 9,700 ye
   forecast: "MISSED: pine holds back more than foretold"
   so: "pine that stands first keeps most tight ground from bog; pine that comes after 700 years finds the bogs begun. What wold lacks is the race between the first woods and the first peat, and trees by kind"
   care: "one old pinewood at 1,000 mm of rain, its shares from a water account and the heath's catch never measured, laid on 1,400 mm. A bog once begun is not given back here, whatever grows on it. Whether pine lives on such wet ground is not asked"
+can pine stand there:  # wet_before_bog.py; a count asked for, with no forecast. Days April to September with water within 0.3 m, 11,000 years ago, ground not yet bog, mean of 40 years
+  limits: "weald's, unsourced: hazel 7, birch 15, pine 21"
+  whole squares, 438 tight: "middle 181 days without a wood, 114 under pine, 136 under pine that catches less; none at or under 21 in any"
+  in parts, the 501 tight that are bog by then: "169, 79 and 92; none at or under 21 in any"
+  in parts, the 1,125 tight that are not: "0, 0 and 0; at or under 21 days 0.75, 0.83 and 0.81"
+  free ground: "0 days; at or under 21 on all of it"
+  so: "by those limits no tree gets on to ground that turns to bog, and a wood that stood there already would not dry it enough to seed itself again. The race is lost before it starts. Pine would have to stand some 80 to 140 wet days to change that"
+  care: "wold tells water by the month, so any limit under 30 days asks for not one wet month in most years. The Cairngorms pinewood stands on 0.4 m of peat, over ground with no water table near its roots"
