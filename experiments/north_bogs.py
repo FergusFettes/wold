@@ -33,7 +33,8 @@ def equilibrium(store: str) -> np.ndarray:
 
     whole = climate.penman_monteith
     with patch.object(climate, "penman_monteith", lambda tas, dtr, sun, damp, wind, lat, up: whole(tas, dtr, sun, damp, 0 * wind, lat, up)):
-        return climate.sunny(Raw(), Grid("EPSG:27700", 1000.0, *BRITAIN), np.nan_to_num(fetch(BRITAIN, "open", store).fields["elevation"].astype(float)))
+        high = fetch(BRITAIN, "open", store).fields["elevation"].astype(float)
+        return climate.sunny(Raw.default(), Grid("EPSG:27700", 1000.0, *BRITAIN), np.nan_to_num(high), carry=high)
 
 
 def loss(store: str, path: str) -> None:
