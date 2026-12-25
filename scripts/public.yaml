@@ -181,7 +181,7 @@ never:
   - paper/tables/
 waits:
   experiments/snow_days.py: a folder of one machine
-  experiments/peat_nation.yaml: names us and not the work
+  experiments/peat_nation.yaml: "which climate its runs one to four used is not told; by the librarian it stays till it is"
   experiments/floods.yaml: names us and not the work
   tests/test_public_copy.py: holds the words it looks for
   experiments/bog_mark.py: leans on peat_dates
@@ -199,12 +199,10 @@ waits:
   tests/test_wet_pixels.py: runs a script that stays
   tests/test_past_ground.py: reads scripts that stay
 may:  # by the librarian, 25 December 2026: named as sources, no result told
-  paper/methods.md: ["the soil map of LandIS", CHELSA-TraCE21k, chelsa_trace21k]
+  paper/methods.md: ["the soil map of LandIS", "LandIS Portal, public data", CHELSA-TraCE21k, chelsa_trace21k]
   docs/tile-format.md: [CHELSA-TraCE21k]
 open:
   - {file: pyproject.toml, fault: "fergus@", why: "the author line is Fergus's to choose"}
   - {file: src/wold/engine/held.py, fault: gleyed pits, why: "tells a result of the soil pits; wold-engine cuts it"}
   - {file: src/wold/engine/held.py, fault: pits in England, why: "the same, with the shares by rock beside it"}
-  - {file: paper/methods.md, fault: LandIS, why: "a second time, in the list of what wold can read; the librarian gave leave for 14.4 only"}
-  - {file: paper/methods.md, fault: TraCE-21K-II, why: "in the same list, as a source; its makers state no licence; the librarian is asked"}
   - {file: pyproject.toml, fault: work address, why: "the same address"}

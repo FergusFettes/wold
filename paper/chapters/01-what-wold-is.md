@@ -22,6 +22,8 @@ Each line below is a check of chapter 10. "Read before" means that the places it
 
 {{trust}}
 
+**"Judged by" names the yardstick, not a rival.** Lidar, heights measured by laser from the air, is what the 50 m map is held against. wold's ground is cut from that map, OS Terrain 50, as it covers all of Britain. Lidar can be asked for by name in England and is off by default, since it shows today's ditches and banks (chapter 13). Slope fails on low ground alone, 17 % too steep; on every other kind it is right within 2 %.
+
 **Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Four of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79; wells at 72 % where always saying deep is right at 75; days over the bank are 1.51 times out for 1.48; and gusts on low ground 13 % out for 12. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
 
 So wold can be used to compare kinds of ground, or one choice of rule with another, over many squares. It cannot say what one field, wood or bog is like.

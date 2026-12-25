@@ -24,26 +24,28 @@ It has two parts. The *cutter* turns maps into squares and habitats (chapter 4).
 
 Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
 
-| What wold says | Score | Asked | Simplest rule | |
-|---|---|---|---|---|
-| Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % |  | still holds, read before |
-| Depth of peat where there is some, from maps | 1.65 times out in the middle | 2, and better than one depth for all | 1.79 | still holds, read before |
-| Yearly flow of rivers | 96 % within a factor of 2 | 95 % | 63 % | still holds, read before |
-| Winter flow over summer flow | 1.19 times out in the middle | 1.3 | 1.25 | holds, after two fails on the same gauges |
-| Rivers in the right place, joined in the right order | 96.4 % of length within 100 m | 95 % |  | pass |
-| Runs of dry and cold years, against English records since 1766 | 16 of 16 measures within wold's spread | all | 15 of 16 | still holds, read before |
-| Strongest gust on hills, in Germany | 11 % out, typically | 12 % | 26 % | still holds, read before |
-| Slope at 50 m, against lidar | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground |  | **fails** |
-| Level of the river beside the ground, against lidar | 0.78 m out in the middle | 0.5 m | 1.23 m | **fails** |
-| Which squares are peat today, from the geology map | finds 32 %; 83 % of those named are right | 80 and 70 % | 18 and 47 % | **fails** |
-| How deep the water lies in summer, in wells, by three classes | 72 % right | better than always saying deep | 75 % | **fails** |
-| Width of rivers | 64 % within a factor of 1.5 | 70 % | 33 % | **fails** |
-| Depth of rivers in summer | 46 % within a factor of 1.5 | 50 % | 40 % | **fails** |
-| Days a year a river stands over its bank, by a rule of rock and season | 1.51 times out | a fifth better than one number | 1.48 | **fails** |
-| Soil as shallow, gleyed, peat or deep | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class |  | **fails** |
-| Topsoil as sandy, loamy or clayey | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | 79 % over all, by always saying sandy | **fails** |
-| How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | **fails** |
-| Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | 12 % | **fails** |
+| What wold says | Judged by | Score | Asked | Simplest rule | |
+|---|---|---|---|---|---|
+| Height of low ground, on pixels of 50 m | lidar, England | 94 % of pixels within 1 m | 90 % |  | still holds, read before |
+| Depth of peat where there is some, as wold tells it from maps | peat probed in the field, England | 1.65 times out in the middle | 2, and better than one depth for all | 1.79 | still holds, read before |
+| Yearly flow of rivers | river gauges | 96 % within a factor of 2 | 95 % | 63 % | still holds, read before |
+| Winter flow over summer flow | river gauges | 1.19 times out in the middle | 1.3 | 1.25 | holds, after two fails on the same gauges |
+| Rivers in the right place, joined in the right order | the river map that wold is steered by | 96.4 % of length within 100 m | 95 % |  | pass |
+| Runs of dry and cold years | English weather records since 1766 | 16 of 16 measures within wold's spread | all | 15 of 16 | still holds, read before |
+| Strongest gust on hills, in Germany | weather stations, Germany | 11 % out, typically | 12 % | 26 % | still holds, read before |
+| Slope of the ground, on pixels of 50 m | lidar, England | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground |  | **fails** |
+| How high the ground beside a river stands over its water | lidar, England | 0.78 m out in the middle | 0.5 m | 1.23 m | **fails** |
+| Which squares are peat today, as wold tells it from the geology map | the peat maps of England, Scotland and Wales | finds 32 %; 83 % of those named are right | 80 and 70 % | 18 and 47 % | **fails** |
+| How deep the water lies in summer, in three classes | wells dipped by hand, England | 72 % right | better than always saying deep | 75 % | **fails** |
+| Width of rivers | river surveys, England | 64 % within a factor of 1.5 | 70 % | 33 % | **fails** |
+| Depth of rivers in summer | river surveys, England | 46 % within a factor of 1.5 | 50 % | 40 % | **fails** |
+| Days a year a river stands over its bank, by a rule of rock and season | river gauges, England | 1.51 times out | a fifth better than one number | 1.48 | **fails** |
+| Soil as shallow, gleyed, peat or deep | soil profiles, Britain | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class |  | **fails** |
+| Topsoil as sandy, loamy or clayey | soil profiles, Britain | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | 79 % over all, by always saying sandy | **fails** |
+| How deep trees root | measured roots, north-west Europe | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | **fails** |
+| Strongest gust in ten and in fifty years, British low ground | weather stations | 13 % out at the worst of three stations | 10 % | 12 % | **fails** |
+
+**"Judged by" names the yardstick, not a rival.** Lidar, heights measured by laser from the air, is what the 50 m map is held against. wold's ground is cut from that map, OS Terrain 50, as it covers all of Britain. Lidar can be asked for by name in England and is off by default, since it shows today's ditches and banks (chapter 13). Slope fails on low ground alone, 17 % too steep; on every other kind it is right within 2 %.
 
 **Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Four of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79; wells at 72 % where always saying deep is right at 75; days over the bank are 1.51 times out for 1.48; and gusts on low ground 13 % out for 12. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
 
@@ -867,33 +869,35 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 **How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the version this report describes, and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
-| | Check | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |
-|---|---|---|---|---|---|---|---|---|
-| 0.1 | No water or soil bases go missing | 2 in ten thousand million | to rounding |  |  |  |  | pass |
-| 0.2 | The same run gives the same answer, alone, in a batch or cut in pieces | exact on 80 made-up places | exact |  | 80 |  | rivers cut from a box have not been compared with the national run | in part |
-| 0.4 | Every number has a source or is marked as assumed | none without a record; half of all assumed | all |  |  |  |  | pass |
-| 0.5 | The licence follows from the data used | no source at fault | all |  |  |  |  | pass |
-| 1.1 | Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % |  | 10,000 pixels | 2 |  | pass |
-| 1.2 | Slope at 50 m, against lidar | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground |  | 125 squares | 2 |  | **fails** |
-| 1.6 | Level of the river beside the ground, against lidar | 0.78 m out in the middle | 0.5 m | 1.23 m | 986 pixels | 5 | which way rivers run. After the frozen run, what the check scores: 0.66 m by the evened beds that cuts use; it fails either way | **fails** |
-| 2.2 | Which squares are peat today, from the geology map | finds 32 %; 83 % of those named are right | 80 and 70 % | 18 and 47 % | 16,357 squares of peat | 5 | nothing that is in use | **fails** |
-| 2.4 | How deep the water lies in summer, in wells, by three classes | 72 % right | better than always saying deep | 75 % | 330 wells | 7 | the mark; and a fault in the check | **fails** |
-| 2.5 | Depth of peat where there is some, from maps | 1.65 times out in the middle | 2, and better than one depth for all | 1.79 | 1,229 squares | 3 |  | pass |
-| 3.1 | Yearly flow of rivers | 96 % within a factor of 2 | 95 % | 63 % | 197 gauges | 13 | which way rivers run; how months are made | pass |
-| 3.2 | Winter flow over summer flow | 1.19 times out in the middle | 1.3 | 1.25 | 197 gauges | 12 | the rule itself, twice, after failing at 1.68 and 1.35 on these gauges | pass |
-| 3.3 | Width of rivers | 64 % within a factor of 1.5 | 70 % | 33 % | 933 sites | 9 | the rule, after a first 32 % | **fails** |
-| 3.4 | Depth of rivers in summer | 46 % within a factor of 1.5 | 50 % | 40 % | 793 sites | 9 | the mark, from 70 %, after a first 32 % | **fails** |
-| 3.7 | Days a year a river stands over its bank, by a rule of rock and season | 1.51 times out | a fifth better than one number | 1.48 | 89 gauges | 4 | the rule was dropped for one number, 2.2 days, because it failed here | **fails** |
-| 3.13 | Rivers in the right place, joined in the right order | 96.4 % of length within 100 m | 95 % |  | 712,691 pixels |  | its rule, after a first score. Mapped rivers steer the routing, so this tests following and not finding | pass |
-| 3.15 | Rivers run the way the map says | 0.23 % of length against the arrows | 0.5 % |  | 82,327 links |  |  | pass |
-| 4.1 | Soil as shallow, gleyed, peat or deep | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class |  | 101 profiles | 3 | peat made a class of its own | **fails** |
-| 4.2 | Topsoil as sandy, loamy or clayey | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | 79 % over all, by always saying sandy | 241 profiles | 3 | texture now comes from the soil map; before, 17 % in the worst class | **fails** |
-| 4.5a | How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | 137 trees | 3 | the mark, from two in three, after a first 39 % | **fails** |
-| 5.2 | Runs of dry and cold years, against English records since 1766 | 16 of 16 measures within wold's spread | all | 15 of 16 | 16 | 4 | measures were added after a first pass | pass |
-| 5.4 | Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | 12 % | 3 stations |  | the spread between years was fitted to these stations | **fails** |
-| 5.5 | Strongest gust on hills, in Germany | 11 % out, typically | 12 % | 26 % | 14 hills | 6 |  | pass |
-| 6.11 | Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m | 13 and 11 of 20 found again | 15 of 20 | 0.5 by luck | 20 |  |  | **fails** |
-| 6.12 | Choke points stay put when the box doubles | 9 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
+| | Check | Judged by | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.1 | No water or soil bases go missing | its own sums | 2 in ten thousand million | to rounding |  |  |  |  | pass |
+| 0.2 | The same run gives the same answer, alone, in a batch or cut in pieces | its own second run | exact on 80 made-up places | exact |  | 80 |  | rivers cut from a box have not been compared with the national run | in part |
+| 0.4 | Every number has a source or is marked as assumed | its own records | none without a record; half of all assumed | all |  |  |  |  | pass |
+| 0.5 | The licence follows from the data used | the licences of its sources | no source at fault | all |  |  |  |  | pass |
+| 1.1 | Height of low ground, on pixels of 50 m | lidar, England | 94 % of pixels within 1 m | 90 % |  | 10,000 pixels | 2 |  | pass |
+| 1.2 | Slope of the ground, on pixels of 50 m | lidar, England | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground |  | 125 squares | 2 |  | **fails** |
+| 1.6 | How high the ground beside a river stands over its water | lidar, England | 0.78 m out in the middle | 0.5 m | 1.23 m | 986 pixels | 5 | which way rivers run. After the frozen run, what the check scores: 0.66 m by the evened beds that cuts use; it fails either way | **fails** |
+| 2.2 | Which squares are peat today, as wold tells it from the geology map | the peat maps of England, Scotland and Wales | finds 32 %; 83 % of those named are right | 80 and 70 % | 18 and 47 % | 16,357 squares of peat | 5 | nothing that is in use | **fails** |
+| 2.4 | How deep the water lies in summer, in three classes | wells dipped by hand, England | 72 % right | better than always saying deep | 75 % | 330 wells | 7 | the mark; and a fault in the check | **fails** |
+| 2.5 | Depth of peat where there is some, as wold tells it from maps | peat probed in the field, England | 1.65 times out in the middle | 2, and better than one depth for all | 1.79 | 1,229 squares | 3 |  | pass |
+| 3.1 | Yearly flow of rivers | river gauges | 96 % within a factor of 2 | 95 % | 63 % | 197 gauges | 13 | which way rivers run; how months are made | pass |
+| 3.2 | Winter flow over summer flow | river gauges | 1.19 times out in the middle | 1.3 | 1.25 | 197 gauges | 12 | the rule itself, twice, after failing at 1.68 and 1.35 on these gauges | pass |
+| 3.3 | Width of rivers | river surveys, England | 64 % within a factor of 1.5 | 70 % | 33 % | 933 sites | 9 | the rule, after a first 32 % | **fails** |
+| 3.4 | Depth of rivers in summer | river surveys, England | 46 % within a factor of 1.5 | 50 % | 40 % | 793 sites | 9 | the mark, from 70 %, after a first 32 % | **fails** |
+| 3.7 | Days a year a river stands over its bank, by a rule of rock and season | river gauges, England | 1.51 times out | a fifth better than one number | 1.48 | 89 gauges | 4 | the rule was dropped for one number, 2.2 days, because it failed here | **fails** |
+| 3.13 | Rivers in the right place, joined in the right order | the river map that wold is steered by | 96.4 % of length within 100 m | 95 % |  | 712,691 pixels |  | its rule, after a first score. Mapped rivers steer the routing, so this tests following and not finding | pass |
+| 3.15 | Rivers run the way the map's arrows point | the river map that wold is steered by | 0.23 % of length against the arrows | 0.5 % |  | 82,327 links |  |  | pass |
+| 4.1 | Soil as shallow, gleyed, peat or deep | soil profiles, Britain | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class |  | 101 profiles | 3 | peat made a class of its own | **fails** |
+| 4.2 | Topsoil as sandy, loamy or clayey | soil profiles, Britain | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | 79 % over all, by always saying sandy | 241 profiles | 3 | texture now comes from the soil map; before, 17 % in the worst class | **fails** |
+| 4.5a | How deep trees root | measured roots, north-west Europe | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | 137 trees | 3 | the mark, from two in three, after a first 39 % | **fails** |
+| 5.2 | Runs of dry and cold years | English weather records since 1766 | 16 of 16 measures within wold's spread | all | 15 of 16 | 16 | 4 | measures were added after a first pass | pass |
+| 5.4 | Strongest gust in ten and in fifty years, British low ground | weather stations | 13 % out at the worst of three stations | 10 % | 12 % | 3 stations |  | the spread between years was fitted to these stations | **fails** |
+| 5.5 | Strongest gust on hills, in Germany | weather stations, Germany | 11 % out, typically | 12 % | 26 % | 14 hills | 6 |  | pass |
+| 6.11 | Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m | wold's own finer map | 13 and 11 of 20 found again | 15 of 20 | 0.5 by luck | 20 |  |  | **fails** |
+| 6.12 | Choke points stay put when the box doubles | wold's own map of the smaller box | 9 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
+
+**"Judged by" names the yardstick, not a rival.** Lidar, heights measured by laser from the air, is what the 50 m map is held against. wold's ground is cut from that map, OS Terrain 50, as it covers all of Britain. Lidar can be asked for by name in England and is off by default, since it shows today's ditches and banks (chapter 13). Slope fails on low ground alone, 17 % too steep; on every other kind it is right within 2 %.
 
 ![Scores against their marks and the simplest rule](figures/scores.png)
 
@@ -1891,7 +1895,7 @@ What else the text holds the model against.
 | River flows and groundwater levels of England, Environment Agency Hydrology API | flood days (4.6), dry months (5.4), wells (10.5) | Open Government Licence v3 | Contains Environment Agency information |
 | National Soil Map of Scotland, 1:250,000, v1.4 | thin peat (10.5) | James Hutton Institute Open Data Licence | National Soil Map of Scotland, 1:250,000, copyright and database right The James Hutton Institute 18 September 2024. Used with the permission of The James Hutton Institute. All rights reserved. Any public sector information contained in these data is licensed under the Open Government Licence v.2.0. |
 
-wold can also read these, and nothing in this report rests on them: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB, CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM, Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k), EMODnet Geology, seabed substrate and sea-floor geology, HadCM3's own mean months every thousand years since 12,000 BP, three sets of runs, 3.75 by 2.5 degrees, from BRIDGE, Bristol, LandIS Portal, public data (soil map, pits and borings of England and Wales), SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM), TraCE-21K-II: climate of the last 21,000 years by month, 3.75 degrees, without fresh water put in the sea through the Holocene.
+wold can also read these, and nothing in this report rests on them: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB, CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM, Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k), EMODnet Geology, seabed substrate and sea-floor geology, LandIS Portal, public data (soil map, pits and borings of England and Wales), SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM). The code also holds readers for two climates whose makers state no terms; they are not described here.
 
 ## Appendix D. How to run every score and figure again
 
@@ -1929,6 +1933,7 @@ Test parts are not to be scored again: this report has used its look at them. `-
 | conductivity | how fast water moves through ground, m a day or m/s |
 | drought index | water that roots drew over water they wanted, 0 to 1, in months of 5.5 °C or more; 1 is no drought |
 | gleyed | of soil: wet long enough each year to lose its rust colour |
+| judged by | what a check measures wold against: the yardstick |
 | habitat | one of eight kinds of ground in a square, by height over the stream and slope |
 | look | one scoring of a test part |
 | middle | the median |

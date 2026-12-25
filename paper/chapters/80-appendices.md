@@ -50,6 +50,7 @@ Test parts are not to be scored again: this report has used its look at them. `-
 | conductivity | how fast water moves through ground, m a day or m/s |
 | drought index | water that roots drew over water they wanted, 0 to 1, in months of 5.5 °C or more; 1 is no drought |
 | gleyed | of soil: wet long enough each year to lose its rust colour |
+| judged by | what a check measures wold against: the yardstick |
 | habitat | one of eight kinds of ground in a square, by height over the stream and slope |
 | look | one scoring of a test part |
 | middle | the median |

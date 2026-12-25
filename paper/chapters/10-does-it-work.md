@@ -8,6 +8,8 @@
 
 {{scores}}
 
+**"Judged by" names the yardstick, not a rival.** Lidar, heights measured by laser from the air, is what the 50 m map is held against. wold's ground is cut from that map, OS Terrain 50, as it covers all of Britain. Lidar can be asked for by name in England and is off by default, since it shows today's ditches and banks (chapter 13). Slope fails on low ground alone, 17 % too steep; on every other kind it is right within 2 %.
+
 ![Scores against their marks and the simplest rule](figures/scores.png)
 
 *Figure 10.1. Thirteen checks whose score and mark are single numbers of one kind; three have no simplest rule and so no ring. Three do worse than their ring: wells, days over the bank and gusts. A fourth, topsoil, is left out as its mark is by class. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
