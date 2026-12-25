@@ -40,3 +40,9 @@ rules without a weight from the pits, written before they were run:
   the cut: "no rule here tells how much ground is gleyed. Told for a cut that calls 40, 45 and 50 % of pits wet; which one to take must come from an open source for the country's share, not from these pits"
 marks 2: "rank within 0.02 of the 0.702 that learnt weights reach; and at one of the three cuts 0.64 of both. If both rules pass, the one drained by its slope is taken unless it is 0.01 worse"
 expected 2: "drained by its slope 0.67, with depth 0.68; ranks added 0.685, with depth 0.695. 0.64 of both at 45 to 50 %. The physics loses, as its slope only matters where held_up is over nought"
+result 2:  # gley_place.py; rank, then of the gleyed found and of the others left alone with 40, 45 and 50 % of pits called wet
+  drained by its slope: "0.650 (0.629 to 0.673); 0.54 and 0.70, 0.59 and 0.65, 0.63 and 0.59. With wold's depth 0.678"
+  ranks added: "0.696 (0.675 to 0.718); 0.58 and 0.73, 0.63 and 0.68, 0.68 and 0.63. With wold's depth 0.684, worse"
+  marks: "the sum of ranks passes the first, 0.006 under learnt weights, and MISSES the second by 0.01: 0.63 of the worse class at 45 and at 50 %. The physics FAILS both"
+  against the forecast: "ranks added 0.01 better than foretold; the physics 0.02 worse, and for the reason told: where held_up is nought its slope says nothing, and 0.17 to 0.60 of pits on such ground are gleyed"
+  so: "tightness and flatness are two separate signs, each worth as much as the other, and no more is needed. A rule by rank stands on two things not yet had: the share of the country's soils that are gleyed, from an open source, and ranks taken over the country's ground and not over these pits"
