@@ -3,3 +3,12 @@ question: "orch's and the librarian's, after birch: at Tychy 2018, dry early, co
 way: "at each building place of 12 years or more the correlation of a year's loss, against the five before, with its shortage at 170 mm: over the whole season (all warm months for pine), April to July, August to October, and August to October of the year before. Places drawn again for the range"
 known before: "Tychy's years, and that birch's r is about nil over the whole season"
 expected: "April to July better for birch by 0.1 to 0.3 and for oak by 0.03 to 0.1; a tie for beech and pine; the late months of the year before tell something for beech alone"
+result:  # mean r over places; the 90 % range is of the difference from the whole season, over places
+  oak, 75 places: "whole season 0.15, April to July 0.15 (-0.02 to 0.02), August to October 0.11, the year before's 0.13"
+  beech, 44: "0.23, 0.23 (-0.02 to 0.01), 0.17, the year before's 0.23"
+  pine, 52: "0.25, 0.22 (-0.05 to -0.01), 0.23, the year before's 0.10"
+  birch, 4: "-0.09, -0.18, 0.04, the year before's 0.24, better than the whole season at all four"
+verdict: "NO. April to July names no kind's bad years better, and birch's worse. The whole season stays"
+seen beside it: "a dry late summer goes with a poor ring the NEXT year about as well as this year's shortage with this year's ring, in beech and oak, and in birch's four; not in pine. It fits beech's loss the year after, which the line leaves out. Four places cannot carry birch"
+forecast: "wrong on the early months, for birch and for oak; right on beech and pine, and on beech's late months of the year before; oak shows the same, unforetold"
+care: "all r are small: one bucket and a 4 km weather explain a twentieth of the scatter of single years"
