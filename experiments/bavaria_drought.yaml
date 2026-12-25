@@ -1,0 +1,17 @@
+# How dry were 2018 to 2020 in Bavaria by the index weald's trees read, and does either of its two shapes lose the growth that was counted? Written before any weather was fetched
+why: "the third step of the drought plan (orch 6bccd4e6, the reviewer's design): elm and lime are shut out by a yearly stop that nothing measured stands behind"
+counted:  # Kunert 2024, 10.1111/plb.13687, quoting Thom 2023; reports/library/elm-drought-1.md, read by the librarian. Growth in stem area, the middle tree of each kind on 200 plots, 2018-20 against 2006-17
+  lost: {beech: 0.35, oak: 0.40, pine: 0.43, birch: 0.56}
+  care: "oak and birch read off a figure; the oak is Quercus robur. Elm and lime are left out by order"
+weather: "the German weather service's grids of 1 km: rain, warmth and potential evaporation by month, 2005 to 2020. One point each 10 km over Bavaria, its outline drawn by hand and checked by the service's own mean for the state"
+index: "ForClim's bucket as weald has it (processes/water.py), two years run together, on stores of 90, 170 and 240 mm"
+shapes: "gate: the square root of 1 less the shortage over the kind's limit, nil past it; graded: 1 / (1 + (shortage over limit / 0.75)^4). weald's own numbers, limits 0.25 for beech, oak and birch and 0.37 for pine"
+growth: "weald's growth goes as the square root of the product of its factors; warmth and light are held, so growth goes as the square root of the drought factor. This is judged; the bare factor is shown beside"
+loss: "1 less mean growth of 2018-20 over that of 2006-17, at each point; the middle point stands for the middle tree. The state's mean weather as one place is shown beside, and Thornthwaite's evaporation, the one ForClim was made on"
+mark, set by orch and the reviewer: "a shape is refused if it loses over twice or under half the count in three of the four kinds at 170 mm. If both fail neither is taken. A near miss decides nothing. Grown trees only"
+expected:
+  index at 170 mm: "middle point 0.90 in 2006-17 and 0.78 in 2018-20"
+  gate: "beech, oak and birch 0.35, pine 0.15; one kind of four outside, so not refused"
+  graded: "beech, oak and birch 0.25, pine 0.05; pine outside and birch at the edge, so not refused"
+  so: "neither shape is refused. Both have pine too hardy and cannot part birch from beech, which bear one limit"
+  stores: "90 mm loses half as much again, 240 mm half as much"
