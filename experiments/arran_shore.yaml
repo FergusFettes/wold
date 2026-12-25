@@ -8,3 +8,12 @@ expected:
   in all: "3 to 6 % of today's land cells were sea at some time or will have been land that is sea now"
   where: "the low west and south shore and the glen mouths: Brodick, Shiskine, Lamlash"
 care: "the level is a model's, and the ice over Arran is where such models differ most; no dated shore is looked at to check it, as those are kept. GEBCO is too coarse for a steep shore, so land lost to the sea is less sure than land won from it"
+result:  # arran_shore.py, 7 s; 43,547 cells of land today in 494 squares, 431 km2 and four islets. The brief's box, from 188 km east, cut the island: it reaches 186,150 to 205,650 east and 620,100 to 652,350 north
+  level: "1 to 4 m over today's at the start by the end of the island, down to -0.8 m 11,000 years ago, up to 8.6 m 7,000 years ago, then falling to today's. Within what was foretold but for 0.6 m. It tilts by 2 to 3 m from end to end at the start, under 1 m since 8,000"
+  a century, mean sea: "0.04 % of the land, 17 cells, at the middle; worst 0.63 % to 11,100 years ago. PASSES the worst; the middle is under half of what was foretold"
+  when: "4.0 % of the land in the first thousand years, 1.4 in the next, then 0.3 to 0.8 a thousand years to today"
+  in all: "4.4 % of the land changes at some time, all of it twice or more: 804 cells were land and are sea, 1,123 the other way. HOLDS"
+  high water of springs: "worst 0.40 % a century, 3.1 % in all"
+  the sea floor: "GEBCO's squares hold land and sea together by the shore, so the foreshore is made to fall by 1 in 100 or more, a guess. Without that the worst century is 1.4 % and 5.4 % change in all; since 10,000 years ago nothing differs"
+  on cells of 1 km: "worst 0.9 %, none in 90 of 117 centuries: the same ground moves in fewer, greater steps"
+so: "from 10,000 years ago the shore is as good as still. The first 1,700 years are where ground moves, and where the level is least known. Land that is sea today may be left out: it is under 2 % of the island and gone by 10,000"
