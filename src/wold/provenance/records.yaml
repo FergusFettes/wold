@@ -1113,7 +1113,7 @@ tables:     # lookup tables and single constants in the modules
   rivernet.PASSES: {status: prior, cite: own, what: 'a square whose largest stream drains so many times the land the net gives it is one the net misses'}
   exchange.ROOTED_M: {status: prior, cite: weald, what: 'm of soil that holds water for trees'}
   history.sea.KYR: {status: published, read: data, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}
-  history.sea.SPRING: {status: adapted, read: data, cite: 'landsim, from the NOC tide atlas between Humber and Norfolk', what: "half a spring tide over the height of the moon's tide"}
+  history.sea.SPRING: {status: prior, cite: 'landsim, source not known', what: "half a spring tide over the height of the moon's tide"}
   history.sea.SILT_M: {status: prior, cite: 'landsim priors/water.yaml, 2 to 10 mm', what: "silt laid a year at a river's mouth, m"}
   history.sea.SILT_E_M: {status: prior, cite: 'landsim priors/water.yaml, the reach of its tide, 10 to 60 km', what: 'how far up the river silt falls by e, m'}
   history.sea.LAID_M: {status: measured, cite: 'Payne et al. 2025, figure 4', read: source, what: 'by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere'}

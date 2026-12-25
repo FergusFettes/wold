@@ -62,7 +62,7 @@ engine.core.EMPTY_MM,mm over a floor that count as none,prior,own,none,1e-06
 rivernet.PASSES,a square whose largest stream drains so many times the land the net gives it is one the net misses,prior,own,none,2.0
 exchange.ROOTED_M,m of soil that holds water for trees,prior,weald,none,1.5
 history.sea.KYR,thousands of years before 1950 of the sea levels,published,Scourse et al. 2024,data,in the code
-history.sea.SPRING,half a spring tide over the height of the moon's tide,adapted,"landsim, from the NOC tide atlas between Humber and Norfolk",data,1.34
+history.sea.SPRING,half a spring tide over the height of the moon's tide,prior,"landsim, source not known",none,1.34
 history.sea.SILT_M,"silt laid a year at a river's mouth, m",prior,"landsim priors/water.yaml, 2 to 10 mm",none,0.005
 history.sea.SILT_E_M,"how far up the river silt falls by e, m",prior,"landsim priors/water.yaml, the reach of its tide, 10 to 60 km",none,25000.0
 history.sea.LAID_M,"by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere",measured,"Payne et al. 2025, figure 4",source,in the code

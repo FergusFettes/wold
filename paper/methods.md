@@ -194,7 +194,7 @@ There is no single default for the engine alone: a run names its levels.
 |---|---|---|---|---|
 | rules | 11 | 26 | 38 | 38 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 20 | 38 | 14 | 115 |
+| tables | 20 | 38 | 13 | 116 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -204,9 +204,9 @@ There is no single default for the engine alone: a run names its levels.
 | 5, water | 121 | 45 | 37 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 75 | 29 | 39 % |
+| 8, through time | 75 | 30 | 40 % |
 | 9, under a forest | 11 | 9 | 82 % |
-| all | 401 | 199 | 50 % |
+| all | 401 | 200 | 50 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1686,7 +1686,7 @@ Lookup tables and single numbers in the modules:
 | rivernet.PASSES | 2.0 | prior | none | a square whose largest stream drains so many times the land the net gives it is one the net misses | own |
 | exchange.ROOTED_M | 1.5 | prior | none | m of soil that holds water for trees | weald |
 | history.sea.KYR | in the code | published | data | thousands of years before 1950 of the sea levels | Scourse et al. 2024 |
-| history.sea.SPRING | 1.34 | adapted | data | half a spring tide over the height of the moon's tide | landsim, from the NOC tide atlas between Humber and Norfolk |
+| history.sea.SPRING | 1.34 | prior | none | half a spring tide over the height of the moon's tide | landsim, source not known |
 | history.sea.SILT_M | 0.005 | prior | none | silt laid a year at a river's mouth, m | landsim priors/water.yaml, 2 to 10 mm |
 | history.sea.SILT_E_M | 25000.0 | prior | none | how far up the river silt falls by e, m | landsim priors/water.yaml, the reach of its tide, 10 to 60 km |
 | history.sea.LAID_M | in the code | measured | source | by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere | Payne et al. 2025, figure 4 |
