@@ -24,6 +24,7 @@ from scipy.spatial import cKDTree
 from ..sources import Raw
 from ..sources.climate import extraterrestrial, sunny
 from ..store import fetch
+from .guard import BRITAIN
 
 KYR = np.arange(13)
 FINE_KYR = np.array([0, 3, 6, 8, 10, 12])  # the dates whose values are HadAM3H's; between them the release has HadCM3 with a correction borrowed from other dates
@@ -301,7 +302,8 @@ EVAPORATION = ("warmth", "sun")
 def box(store, bounds, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = "warmth"):
     """`at(age)` for every cell of a box of a store, (rows, columns, 12) by name from the north-west corner: the store's own averages moved by the changes of
     that age. The changes are read off points on whole multiples of COARSE_M, so that a box at any cell size has those of the country around it.
-    `evaporation`: today's, which the changes multiply: "warmth", the store's, or "sun", from sun, damp, wind and warmth, where the Met Office's grids reach."""
+    `evaporation`: today's, which the changes multiply: "warmth", the store's, or "sun", from sun, damp, wind and warmth. Those are carried
+    to land the Met Office's grids do not reach, coast and drowned ground, by the heights of a national `store`; `at.carried` says how many cells had to be. Today's sun stands for every age's."""
     if evaporation not in EVAPORATION:
         raise ValueError(f"evaporation is one of {', '.join(EVAPORATION)}, not {evaporation!r}")
     tile = fetch(bounds, "open", store)
@@ -309,13 +311,20 @@ def box(store, bounds, raw: Raw | None = None, model: str = "hadcm3", evaporatio
     x, y = np.meshgrid(tile.grid.xmin + (np.arange(columns) + 0.5) * tile.grid.res, tile.grid.ymax - (np.arange(rows) + 0.5) * tile.grid.res)
     low, high = (np.floor(np.array(bounds[:2]) / COARSE_M) * COARSE_M, np.ceil(np.array(bounds[2:]) / COARSE_M) * COARSE_M)
     coarse = lattice((*low, *high), raw, model)
-    today = tile.fields["pet"]
+    today, carried = tile.fields["pet"], 0
     if evaporation == "sun":
-        by_sun = sunny(raw or Raw.default(), tile.grid, np.nan_to_num(tile.fields["elevation"].astype(float)))
-        today = np.where(np.isfinite(by_sun), by_sun, today)
+        raw, land, high = raw or Raw.default(), np.isfinite(today).all(-1), np.nan_to_num(tile.fields["elevation"].astype(float))
+        by_sun = sunny(raw, tile.grid, high)
+        off = land & ~np.isfinite(by_sun).all(-1)
+        if carried := int(off.sum()):
+            by_sun[off] = sunny(raw, tile.grid, high, carry=fetch(BRITAIN, "open", store).fields["elevation"])[off]
+        if lost := int((land & ~np.isfinite(by_sun).all(-1)).sum()):
+            raise ValueError(f"no evaporation by the sun on {lost} of {land.sum()} land cells")
+        today = by_sun
 
     def at(age: float) -> dict:
         warm, rain, pet = (_spread(_between(v, age), x.ravel(), y.ravel(), low).T.reshape(rows, columns, 12) for v in coarse)
         return {"tas": tile.fields["tas"] + warm, "pr": tile.fields["pr"] * rain, "pet": today * pet}
 
+    at.carried = carried
     return at

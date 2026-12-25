@@ -396,7 +396,7 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
 
 
 def test_a_map_run_may_ask_for_evaporation_by_the_sun(monkeypatch):
-    """The past's changes multiply whichever evaporation today has; squares that the sun's grids miss keep the store's."""
+    """The past's changes multiply whichever evaporation today has; to squares that the sun's grids miss it is carried, and where it cannot be, the run says so."""
     from wold.history import climate
 
     grid = Grid("EPSG:27700", 1000.0, 0, 0, 2000, 1000)
@@ -404,14 +404,19 @@ def test_a_map_run_may_ask_for_evaporation_by_the_sun(monkeypatch):
     by_sun = np.full((1, 2, 12), 40.0)
     by_sun[0, 1] = np.nan
     monkeypatch.setattr(climate, "fetch", lambda *a: tile)
-    monkeypatch.setattr(climate, "sunny", lambda raw, g, z: by_sun)
+    full = by_sun.copy()
+    full[0, 1] = 30.0
+    monkeypatch.setattr(climate, "sunny", lambda raw, g, z, carry=None: (by_sun if carry is None else full).copy())
     monkeypatch.setattr(climate, "lattice", lambda *a: (0, 1, 2))
     monkeypatch.setattr(climate, "_between", lambda v, age: v)
     monkeypatch.setattr(climate, "_spread", lambda v, x, y, low: np.full((12, len(x)), [0.0, 1.0, 0.9][v]))
     at = lambda how: climate.box("a store", (0, 0, 2000, 1000), object(), evaporation=how)(3000)["pet"]  # noqa: E731
-    assert np.allclose(at("warmth"), 45) and np.allclose(at("sun")[0, 0], 36) and np.allclose(at("sun")[0, 1], 45)
+    assert np.allclose(at("warmth"), 45) and np.allclose(at("sun")[0, 0], 36) and np.allclose(at("sun")[0, 1], 27)
     with pytest.raises(ValueError, match="evaporation"):
         climate.box("a store", (0, 0, 2000, 1000), object(), evaporation="hargreaves")
+    full[0, 1] = np.nan
+    with pytest.raises(ValueError, match="1 of 2 land cells"):
+        at("sun")
 
 
 def test_sweet_ground_goes_with_the_century_and_a_bog_has_none(tmp_path, ground):

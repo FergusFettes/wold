@@ -26,6 +26,7 @@ def inside(corners, x, y):
 def main(path, store, parts, units, nation, out, processes, *corners):
     with np.load(path) as z, np.load(nation) as n:
         at, age, fen = z["at"], n["age"], n["fen"][:, 0]
+        by = str(z["evaporation"]) if "evaporation" in z else "warmth"
         if not np.array_equal(at, n["at"]):
             raise ValueError("the fens were grown on other squares")
     x, y, pick = at[:, 1], ROWS - at[:, 0], np.zeros(len(at), bool)
@@ -34,7 +35,7 @@ def main(path, store, parts, units, nation, out, processes, *corners):
     s = np.flatnonzero(pick)
     bog, way, tan = bog_set.grow(path, store, parts, units, s, int(processes), plants=True)
     commit = os.environ.get("WOLD_COMMIT") or subprocess.run(["git", "describe", "--always", "--dirty"], capture_output=True, text=True, check=True).stdout.strip()
-    np.savez_compressed(out, at=at[s], age=age, bog=bog, fen=fen[:, s], way=way, tan=tan, label=LABEL, rules=RULES, read=READ, wold=commit, parts=str(parts))
+    np.savez_compressed(out, at=at[s], age=age, bog=bog, fen=fen[:, s], way=way, tan=tan, evaporation=by, label=LABEL, rules=RULES, read=READ, wold=commit, parts=str(parts))
     for c in corners:
         q = inside(c, x[s], y[s])
         print(c, f"{q.sum()} squares; bog, % of ground at 6,000 years ago and today:", *(round(100 * float((bog[np.argmin(abs(age - t))][q] >= 0.1).mean())) for t in (6000, 0)))
