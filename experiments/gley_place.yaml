@@ -33,3 +33,10 @@ result, the terrain's own:  # half a minute
   so: "open maps can tell gleyed from other soil at the very spot about as well as the check asks, two in three of both, though only just. The step up from held_up alone is the slope at the spot; the square's mean slope gives 0.674"
   care: "the cut is the best one on these pits, chosen after seeing them, so the share on new pits will be a little lower. The weights are LandIS's: a rule for past ground may not have them, nor a public one until its terms are settled"
 next: "a rule with no weight from the pits: the share that held_up gives a square, laid on its flattest ground by habitat. Scored on these pits by the pit's own 50 m slope, then on the building half of 4.1"
+rules without a weight from the pits, written before they were run:
+  drained by its slope: "held_up says how likely the ground lets winter's rain not down. What it holds must leave sideways through the loose soil on top: K x h x slope a metre of width, against the spare rain of December to March over the way to the stream. So the chance of wet ground = held_up x the chance that K is too small for that, K log-normal about Rawls' value for the square's texture with the spread of 94 field tests (held.SPREAD). h = 0.3 m, assumed: loose soil over the layer. The way = the square's mean distance to a channel. Slope from 50 m terrain, mean within 100 m, no less than 0.1 degree"
+  ranks added: "rank of held_up plus rank of flatness, nothing else"
+  each also with: "the rank of wold's winter depth to water added, for ground that a stream keeps wet"
+  the cut: "no rule here tells how much ground is gleyed. Told for a cut that calls 40, 45 and 50 % of pits wet; which one to take must come from an open source for the country's share, not from these pits"
+marks 2: "rank within 0.02 of the 0.702 that learnt weights reach; and at one of the three cuts 0.64 of both. If both rules pass, the one drained by its slope is taken unless it is 0.01 worse"
+expected 2: "drained by its slope 0.67, with depth 0.68; ranks added 0.685, with depth 0.695. 0.64 of both at 45 to 50 %. The physics loses, as its slope only matters where held_up is over nought"

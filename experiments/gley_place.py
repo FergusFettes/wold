@@ -11,8 +11,12 @@ import numpy as np
 from perched import by_pit, ground, kept
 from pits_gley import NEAR_CM, ahead, water
 from scipy.optimize import minimize
+from scipy.stats import norm, rankdata
 
 from wold import held_up
+from wold.engine import Engine
+from wold.engine.held import SPREAD, WINTER
+from wold.engine.params import DAYS
 from wold.engine.site import read_cells
 from wold.history.guard import BRITAIN
 from wold.grid import Grid
@@ -51,6 +55,14 @@ def lie(rows) -> tuple[np.ndarray, np.ndarray]:
     return steep, over
 
 
+def drains(p, g, held: np.ndarray, degrees: np.ndarray, way: np.ndarray, loose_m: float = 0.3) -> np.ndarray:
+    """The chance that a spot is wet in winter: that its ground holds the spare rain up, and that the loose soil cannot carry it down the slope."""
+    k = (Engine(p, ["off"], ["off"], ["off"])._hyd[..., 0] * p.area).sum(-1) / p.area.sum(-1) / 1000  # m a day
+    spare = np.maximum((g["pr"] - g["pet"])[:, WINTER].sum(-1), 0) / (DAYS * len(WINTER)) / 1000
+    carries = k * loose_m * np.tan(np.radians(np.maximum(degrees, 0.1))) / way
+    return held * norm.cdf(np.log(np.maximum(spare, 1e-9) / carries) / SPREAD)
+
+
 def main(store: str, lines: str, folder: str) -> None:
     f = fetch(BRITAIN, "open", store).fields
     at, rows = ground(kept(Path(folder)), f)
@@ -68,6 +80,10 @@ def main(store: str, lines: str, folder: str) -> None:
     sets = {"held_up": (rule,), "the pit's slope": (flat,), "held_up, the pit's slope": (rule, flat, rule * flat), "held_up, the square's slope": (rule, square, rule * square),
             "held_up, the pit's slope, wold's depth": (rule, flat, rule * flat, deep), "all, and spare rain and the square's slope": (rule, flat, rule * flat, deep, square, (g["pr"] - g["pet"]).sum(-1))}
     steep, over = lie(rows)
+    r_ = lambda v: rankdata(v) / len(v)  # noqa: E731
+    way = np.nan_to_num(to_channel(lines, at), nan=500.0)
+    one = drains(p, g, rule, steep, np.maximum(way, 50.0))
+    free = {"drained by its slope": one, "drained by its slope, and wold's depth": r_(one) + r_(-deep), "ranks added": r_(rule) + r_(-steep), "ranks added, and wold's depth": r_(rule) + r_(-steep) + r_(-deep)}
     steep, over = np.log1p(steep), np.sign(over) * np.log1p(np.abs(over))
     print(f"  the terrain's slope against the surveyor's: correlation {np.corrcoef(steep, flat)[0, 1]:.2f}")
     sets |= {"the terrain's slope": (steep,), "the place over its neighbours": (over,), "held_up, terrain's slope and place": (rule, steep, rule * steep, over), "and wold's depth": (rule, steep, rule * steep, over, deep)}
@@ -77,6 +93,10 @@ def main(store: str, lines: str, folder: str) -> None:
     for k, x in sets.items():
         s = learnt(np.column_stack(x), yes, half)
         print(f"  {k:45s} rank {ahead(s, yes):.3f} {np.quantile([ahead(s[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}, of both at the best cut {even_cut(s, yes):.2f}")
+    print("without a weight from the pits; then of the gleyed found, and of the others left alone, where 40, 45 and 50 % of pits are called wet")
+    for k, s in free.items():
+        cuts = [(s >= np.quantile(s, 1 - v)) for v in (0.4, 0.45, 0.5)]
+        print(f"  {k:45s} rank {ahead(s, yes):.3f} {np.quantile([ahead(s[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}  " + "  ".join(f"{c[yes].mean():.2f} {(~c[~yes]).mean():.2f}" for c in cuts))
 
 
 if __name__ == "__main__":
