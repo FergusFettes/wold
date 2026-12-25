@@ -13,3 +13,14 @@ expected:
   at the best cut: "0.64 of both"
   so: "just short: I expect to stop"
 cost: "under a minute on two threads"
+result, the ceiling:  # gley_place.py, 2,531 build pits; ranks with 90 % ranges by drawing 20 km squares again
+  held_up alone: "0.639, weights learnt on the other half"
+  the pit's own slope alone: "0.633"
+  the two: "0.695 (0.676 to 0.718), 0.65 of both at the best cut"
+  with wold's depth: "0.707 (0.687 to 0.731), 0.66 of both"
+  everything at hand: "0.715 (0.693 to 0.738)"
+  so: "as foretold, between the marks: short of 0.72, over 0.70"
+the terrain's own, as the marks ask, written before it was run:
+  what: "in place of the surveyor's slope, from 50 m terrain about the pit, which is known to 100 m: the mean slope within 100 m, and how far the pit stands over the mean ground within 500 m"
+  mark: "with held_up and wold's depth, a rank no more than 0.01 under 0.707, and 0.65 of both; else stop"
+  expected: "slope alone loses 0.015; the place over its neighbours gives back 0.005: 0.695 to 0.70, a bare miss"

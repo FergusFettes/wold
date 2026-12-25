@@ -14,7 +14,10 @@ from scipy.optimize import minimize
 from wold import held_up
 from wold.engine.site import read_cells
 from wold.history.guard import BRITAIN
+from wold.grid import Grid
 from wold.history.start import to_channel
+from wold.sources import Raw
+from wold.sources.terrain import os_terrain50
 from wold.store import fetch
 
 
@@ -35,6 +38,18 @@ def even_cut(score, yes) -> float:
     return max(min((score[yes] >= c).mean(), (score[~yes] < c).mean()) for c in cuts)
 
 
+def lie(rows) -> tuple[np.ndarray, np.ndarray]:
+    """From 50 m terrain: the mean slope within 100 m of each pit, degrees, and its height over the mean ground within 500 m, m."""
+    raw, steep, over = Raw(), np.empty(len(rows)), np.empty(len(rows))
+    for i, r in enumerate(rows):
+        x, y = (round(float(r[k]) / 50) * 50 for k in ("EASTING", "NORTHING"))
+        z = os_terrain50(raw, Grid("EPSG:27700", 50, (x - 550, y - 550, x + 550, y + 550)))  # 22 by 22 pixels, the pit where the middle four meet
+        gy, gx = np.gradient(z, 50)
+        steep[i] = np.nanmean(np.degrees(np.arctan(np.hypot(gx, gy)))[9:13, 9:13])
+        over[i] = np.nanmean(z[10:12, 10:12]) - np.nanmean(z)
+    return steep, over
+
+
 def main(store: str, lines: str, folder: str) -> None:
     f = fetch(BRITAIN, "open", store).fields
     at, rows = ground(kept(Path(folder)), f)
@@ -51,6 +66,10 @@ def main(store: str, lines: str, folder: str) -> None:
     flat, square = np.log1p(slope), np.log1p(np.nan_to_num(g["slope"]))
     sets = {"held_up": (rule,), "the pit's slope": (flat,), "held_up, the pit's slope": (rule, flat, rule * flat), "held_up, the square's slope": (rule, square, rule * square),
             "held_up, the pit's slope, wold's depth": (rule, flat, rule * flat, deep), "all, and spare rain and the square's slope": (rule, flat, rule * flat, deep, square, (g["pr"] - g["pet"]).sum(-1))}
+    steep, over = lie(rows)
+    steep, over = np.log1p(steep), np.sign(over) * np.log1p(np.abs(over))
+    print(f"  the terrain's slope against the surveyor's: correlation {np.corrcoef(steep, flat)[0, 1]:.2f}")
+    sets |= {"the terrain's slope": (steep,), "the place over its neighbours": (over,), "held_up, terrain's slope and place": (rule, steep, rule * steep, over), "and wold's depth": (rule, steep, rule * steep, over, deep)}
     where = np.array([int(x["EAST_NSI"] // 20000) * 1000 + int(x["NORTH_NSI"] // 20000) for x in rows])
     of, rng = [np.flatnonzero(where == b) for b in np.unique(where)], np.random.default_rng(0)
     again = [np.concatenate([of[i] for i in rng.integers(len(of), size=len(of))]) for _ in range(200)]
