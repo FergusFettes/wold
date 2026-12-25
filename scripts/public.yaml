@@ -158,6 +158,10 @@ in:
   - experiments/worse_years.py
   - experiments/worse_years.yaml
 never:
+  - experiments/acid_ground.*
+  - experiments/sweet_ground.*
+  - experiments/gley_place.*
+  - experiments/gley_nation.*
   - paper/private/
   - drafts/
   - checks/data/*_split.csv
@@ -194,10 +198,11 @@ waits:
   tests/test_light_score.py: runs a script that stays
   tests/test_wet_pixels.py: runs a script that stays
   tests/test_past_ground.py: reads scripts that stay
-may: {}
+may:  # by the librarian, 25 December 2026: named as sources, no result told
+  paper/methods.md: ["the soil map of LandIS", CHELSA-TraCE21k, chelsa_trace21k]
+  docs/tile-format.md: [CHELSA-TraCE21k]
 open:
   - {file: pyproject.toml, fault: "fergus@", why: "the author line is Fergus's to choose"}
-  - {file: paper/methods.md, fault: LandIS, why: "14.4 says only that its terms are unsettled; the librarian's leave to be written down"}
-  - {file: paper/methods.md, fault: TraCE21k, why: "names CHELSA's openly licensed set, no result; the librarian's leave to be written down"}
-  - {file: paper/methods.md, fault: trace21k, why: "the same"}
-  - {file: docs/tile-format.md, fault: TraCE21k, why: "the same"}
+  - {file: src/wold/engine/held.py, fault: gleyed pits, why: "tells a result of the soil pits; wold-engine cuts it"}
+  - {file: src/wold/engine/held.py, fault: pits in England, why: "the same, with the shares by rock beside it"}
+  - {file: paper/methods.md, fault: LandIS, why: "a second time, in the list of what wold can read; the librarian gave leave for 14.4 only"}
