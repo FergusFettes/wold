@@ -15,3 +15,17 @@ expected:
   graded: "beech, oak and birch 0.25, pine 0.05; pine outside and birch at the edge, so not refused"
   so: "neither shape is refused. Both have pine too hardy and cannot part birch from beech, which bear one limit"
   stores: "90 mm loses half as much again, 240 mm half as much"
+result:  # bavaria_drought.py; 713 points, whose rain and warmth are the service's own state means within 1 %
+  weather: "rain 910 mm a year in 2006-17 and 822 in 2018-20, warmth 8.7 and 9.7 C, evaporation 617 and 727 mm"
+  index at 90, 170 and 240 mm: {2006-17: [0.83, 0.92, 0.96], 2018-20: [0.62, 0.73, 0.80]}
+  lost at 170 mm, the judge: {counted: {beech: 0.35, oak: 0.40, pine: 0.43, birch: 0.56}, gate: {beech: 0.68, oak: 0.68, pine: 0.31, birch: 0.68}, graded: {beech: 0.46, oak: 0.46, pine: 0.25, birch: 0.46}}
+  lost at 90 mm: {gate: {beech: 1.00, oak: 1.00, pine: 0.54, birch: 1.00}, graded: {beech: 0.60, oak: 0.60, pine: 0.41, birch: 0.60}}
+  lost at 240 mm: {gate: {beech: 0.43, oak: 0.43, pine: 0.16, birch: 0.43}, graded: {beech: 0.31, oak: 0.31, pine: 0.14, birch: 0.31}}
+  beside: "with Thornthwaite's evaporation at 170 mm the gate loses 0.37 and pine 0.13, the graded 0.27 and 0.13; the state's mean as one place 0.39 and 0.14, 0.23 and 0.11"
+verdict: "NEITHER IS REFUSED: at 170 mm no kind of four lies outside half to twice, for either shape. The gate's beech is 0.68 against a bar of 0.70"
+forecast: "neither refused, as foretold; the losses were foretold too small, near half of what came for the gate, for 2018-20 was drier by the index, 0.73 for 0.78"
+what it says all the same:
+  the store does more than the shape: "from 90 to 240 mm the gate's beech goes from 1.00 to 0.43; from gate to graded at 170 mm, from 0.68 to 0.46"
+  a full stop: "2018 is 0.64 at the middle point on 170 mm, so beech, oak and birch stop under the gate that year, and on 90 mm in all three. The middle tree of the count lost a third to a half over the three years"
+  the limits: "one number for beech, oak and birch gives one loss; counted, birch loses half as much again as beech. Pine, given the most drought, lost more than beech and oak, and ours least"
+care: "no store is known for the plots; the count is stem area and the model's growth is height, both under one factor; growth's memory of the year before is in neither"
