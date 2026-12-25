@@ -1,0 +1,14 @@
+# Bogs and fens grown on the evaporation worked from sun, wind and damp, beside today's by warmth alone. Written before the run
+why: "the better evaporation is no worse for trees in four boxes (evaporation_again.yaml, weald's evaporation-bench) and may become the default, with peat grown on it in the same step. Peat has a say first"
+squares: "the 7,971 building squares of peat_sample.npz, in place of one in sixteen of all: drawn for this, every earlier arm was told on them, and each has its mapped peat. The old arms are on hand (out/finer-peat)"
+arms: "usual bogs and fens, and the working bogs in five parts, each by warmth and by sun; HadCM3 as in Beyer et al. 2020, washing 3 t. Only the evaporation changes, today's; the change through time is the same. Which ground is tight goes with it: 7,184 squares of Britain turn tight and 1,168 loose. 9,388 slivers of coast that the grids of sun miss are lent the nearest square's ratio"
+known already: "in the first national run, by older rules, sun put bogs on 41 % of squares for 35, and found 84 % of mapped peat, right on 35, for 80 and 38 (peat_nation.yaml). On 400 squares by the present rules 35 % for 26. So worse is likely for the usual set, whose bogs are too many as it is"
+cheaper check: "that one. It could kill the switch for the usual bogs, but not say what the working ones do, which have too few"
+cost: "1.1 hours of processor on the box, 5 minutes by 12; the dated peats 10 minutes on the laptop"
+marks, all three, for the switch:
+  amount: "bog on open ground today no more than 1 point further from the mapped 17.2 % than by warmth"
+  place: "the lead over the wettest ground in equal amount, points right on the map, falls by no more than 1, middle value"
+  dates: "dated building peats still in time (peat_dates.py): no fewer by over 2 points"
+if the usual set fails: "the evaporation stays by name. No rule or number of the bogs is moved to win it back"
+if only the working set passes: "told to orch as that: the two would have to come together, and the working set begins too late"
+expected: "usual, amount: 35 for 28, 7 points further, FAILS; place: within 1, as both follow the rain; dates: 3 to 8 points more in time. Working: 19 to 21 for 15.4, nearer the map or as near; begins earlier, a few hundred years"
