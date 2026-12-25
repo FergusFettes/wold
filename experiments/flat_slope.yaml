@@ -1,0 +1,19 @@
+question: Why is flat ground 1.2 times too steep on the 50 m map, and does any mend leave the other kinds of ground alone?
+asked by: "check 1.2, which fails on low ground alone. Causes named before: noise of the survey (ground.yaml), never tested. Named now: the map's heights are given to 0.1 m"
+truth: "the 125 squares of 1 km dealt to building, 25 of each of five kinds, lidar averaged to 50 m. Test and sealed squares stay shut, and the check is not run on them"
+is it the rounding:  # flat_slope.py why
+  how: "round the lidar's own heights to 0.1 m and take their slope again; the rise is what rounding can do. Then the miss of the map, ours less lidar: its size, and how alike it is one, two and four pixels off"
+  expected: "rounding makes low ground under 1.01 times too steep: an error of 0.03 m over 100 m is 0.02 degrees, and slopes add as squares. The miss is 0.2 to 0.4 m and alike between neighbours, so what is left is the survey"
+mends tried:  # flat_slope.py mends. All known beforehand, no other is added after the first score
+  wide: "slope over two pixels to either side"
+  smooth: "heights blurred by a bell of 0.5, 0.75, 1 or 1.5 pixels before slope is taken"
+  smooth where flat: "the same bells, but only as far as the ground is gentle: the blurred slope counts in full at 0 degrees and not at all from 3 on, by the slope of ground blurred over 3 pixels"
+  less a fixed noise: "the root of slope squared less n squared, not under 0, for n of 0.2, 0.3, 0.4, 0.5 and 0.6 degrees"
+how one is picked: "every second square of each kind, in the file's order, picks: of the mends that keep marks 2 and 3 there, the one with low ground nearest 1. The other squares judge it, once"
+marks, on the squares that judge:
+  1: "low ground within 1.10 of lidar, either way"
+  2: "each other kind's mean slope moves by 1 % or less"
+  3: "the middle miss of a single pixel's slope no larger than now in any kind, and smaller by a tenth on low ground: a mean may come right for the wrong reason"
+expected of the mends: "smooth and wide mend low ground and flatten hills by 3 to 10 %, so fail mark 2. Smooth where flat passes 1 and 2 and may miss 3. Less a fixed noise passes 1 and 2 and fails 3, since it does not know which pixel is wrong. Chance that one passes all: 0.45"
+if one passes: "it is told to orch as a choice by name, off. A change of slope moves wetness and the fifths of a square, so it would need a new cut of Britain, and a test on places not yet read: the test part has been looked at three times"
+if none does: "the fault stays told in 10.4, with its cause put right"
