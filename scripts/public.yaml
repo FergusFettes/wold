@@ -157,9 +157,6 @@ in:
   - experiments/wicken.yaml
   - experiments/worse_years.py
   - experiments/worse_years.yaml
-  - experiments/floods.yaml
-  - experiments/peat_nation.yaml
-  - experiments/snow_days.py
 never:
   - paper/private/
   - drafts/
@@ -179,6 +176,9 @@ never:
   - experiments/trace_climate.*
   - paper/tables/
 waits:
+  experiments/snow_days.py: a folder of one machine
+  experiments/peat_nation.yaml: names us and not the work
+  experiments/floods.yaml: names us and not the work
   tests/test_public_copy.py: holds the words it looks for
   experiments/bog_mark.py: leans on peat_dates
   experiments/bog_set.py: leans on peat_dates, peat_sample
