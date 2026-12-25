@@ -206,3 +206,5 @@ open:
   - {file: src/wold/engine/held.py, fault: gleyed pits, why: "tells a result of the soil pits; wold-engine cuts it"}
   - {file: src/wold/engine/held.py, fault: pits in England, why: "the same, with the shares by rock beside it"}
   - {file: paper/methods.md, fault: LandIS, why: "a second time, in the list of what wold can read; the librarian gave leave for 14.4 only"}
+  - {file: paper/methods.md, fault: TraCE-21K-II, why: "in the same list, as a source; its makers state no licence; the librarian is asked"}
+  - {file: pyproject.toml, fault: work address, why: "the same address"}
