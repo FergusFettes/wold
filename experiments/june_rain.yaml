@@ -1,0 +1,15 @@
+# Is the dry June of 9,700 years ago the climate model's own, or made by our step onto today's rain. Written before the raw Junes were read
+asked: "by orch for the shared reviewer. June at 9,700 BP is 30 to 41 mm in the strip's south, 52 to 63 today (palimpsest-sim c445ad5)"
+split: "wold-engine asks the other airs, the past-air records and the soil store (dry_june.yaml); this asks the model's own months and our step"
+seen already: "the usual air's June at the two squares, 0.53 to 0.78 of today's from 7,000 to 11,000 BP, in wold-engine's run"
+airs: "hadcm3 and hadcm3_fine, the strip's two. Both are the release of Beyer et al. 2020; at 9,700 BP the first leans 0.7 on 10,000 BP and 0.3 on 9,000, the second 0.85 on 10,000 and 0.15 on 8,000"
+squares: {chalk: [410500, 148500], midland: [414500, 272500]}
+measures: "June, July and August, mm: the release at the nearest cell and as we smooth it, then and at its year 0; HadCM3's own months at its nearest cell, three sets; the measured step from 1901-1930 to 1981-2010; the store's own month; and what comes out by ratio, as we do it, and by difference"
+marks:
+  our step makes it: "the June we give, over the store's, is off the release's own ratio by more than 0.05, or the difference would give a June wetter by more than 8 mm at both squares"
+  the raw model has it: "at least two of the three sets have June at 9,700 BP under 0.8 of their own year 0 at both squares"
+  else: "it is the release's: its finer model or its correction, and which cannot be told from what we hold"
+expected:
+  our step: "not guilty: smoothing and the modern step move June by under 0.05, and ratio and difference agree within 5 mm, as the release's year 0 is already near the measured June"
+  the raw model: "drier Junes too, 0.7 to 0.9, less than the release's 0.6"
+care: "no licence is stated for the raw months: their figures go in paper/private and by mail on this machine, never in a commit"
