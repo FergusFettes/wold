@@ -178,27 +178,31 @@ def air(path):
 def ranges(path, stands):
     d, sets = np.load(path), limits()
     by = {k: np.moveaxis(d[k], (0, 1), (-2, -1)) for k in ("ppt", "tmax", "tmin")}  # (rows, columns, years, 12)
-    near = defaultdict(set)
+    near, spain = defaultdict(set), set()
     for r in ours_to_read(stands):
         y, x = float(r["lat"]), float(r["lon"])
         a, b = int(np.abs(d["lat"] - y).argmin()), int(np.abs(d["lon"] - x).argmin())
         if r["kind"] in KINDS and abs(d["lat"][a] - y) < 1 / 48 and abs(d["lon"][b] - x) < 1 / 48:
             near[r["kind"]].add((a, b))
+            if r.get("country") == "ES":
+                spain.add((a, b))
     for kind, at in near.items():
         a, b = np.array(sorted(at)).T
+        rest = np.array([q not in spain for q in sorted(at)])
         pr, tas = by["ppt"][a, b], (by["tmax"][a, b] + by["tmin"][a, b]) / 2
         ok = np.isfinite(pr).all((1, 2)) & np.isfinite(tas).all((1, 2))
-        pr, tas = pr[ok].astype(float), tas[ok].astype(float)
+        pr, tas, rest = pr[ok].astype(float), tas[ok].astype(float), rest[ok]
         thorn = np.stack([water.thornthwaite(tas[:, y], d["lat"][a][ok]) for y in range(tas.shape[1])], 1)
         for leaf in (True, False) if kind != "pine" else (False,):
             judge = leaf or kind == "pine"
             i = {q: index(pr, thorn, tas, q, leaf)[:, 1:] for q in STORES}
             for s, v in sets.items():
                 for shape in SHAPES:
-                    over = {(q, h): ((grows(i[q], v[kind], shape) < h).mean(1) > 1 / 3).mean() for q in STORES for h in HARDLY}
+                    often = {(q, h): (grows(i[q], v[kind], shape) < h).mean(1) > 1 / 3 for q in STORES for h in HARDLY}
+                    over = {k: o.mean() for k, o in often.items()}
                     bad = judge and over[170.0, HARDLY[0]] > 0.25 and over[240.0, HARDLY[0]] > 0.25
                     say = lambda h: ", ".join(f"{over[q, h]:.0%}" for q in STORES)  # noqa: B023, E731
-                    print(f"{kind:6s} {s:13s} {shape:6s} {ok.sum()} nodes; growth under a quarter in over a third of years at {say(HARDLY[0])} of them on 90, 170, 240 mm (under a tenth {say(HARDLY[1])}){'' if judge else '; every month, told only'}{('; REFUSED' if kind in RULE else '; too hard, told only') if bad else ''}")
+                    print(f"{kind:6s} {s:13s} {shape:6s} {ok.sum()} nodes; growth under a quarter in over a third of years at {say(HARDLY[0])} of them on 90, 170, 240 mm (under a tenth {say(HARDLY[1])}); without Spain's, {rest.sum()} nodes, {', '.join(f'{often[q, HARDLY[0]][rest].mean():.0%}' for q in STORES)}{'' if judge else '; every month, told only'}{('; REFUSED' if kind in RULE else '; too hard, told only') if bad else ''}")
 
 
 def check():
