@@ -16,3 +16,21 @@ expected:
   land lost to the highest sea: "4 to 7 % of the island by cells of 100 m, for 0.5 % by squares of 1 km"
   crossing: "4 to 5 km to Kintyre by cells, about a kilometre less than by squares"
   height inside a square: "a cell stands 40 to 60 m off its square's mean at the middle, over 150 m in one of ten: 0.3 and 0.9 degC at 0.0058 a metre (hill_climate.yaml)"
+result:  # arran_ground.py; a store of 21 MB, 46 s of processor; out/arran/ground-100m, and -filled
+  land: "431.2 km2 with Holy Isle and Pladda, as at 1 km. PASSES. 43,272 cells half land or more"
+  ground: "every habitat within 0.2 points. Square by square no class moves by more than 0.012 of a square. PASSES"
+  wetness: "+0.5 %. PASSES"
+  no gaps: "FAILS: 504 cells of the main island half land, 1.2 %, have no rock or drift, as the geology map stops short of the shore. In the filled store 610 shore cells take those of the nearest cell, 400 m off at most; no value that was there moves"
+  streams: "99.7 % of cells name one; the largest flow 2.02 m3/s, the national lines' 2.17, 7 % less. PASSES. No river is cut off by the box"
+against what was expected:
+  land lost to the highest sea: "2.1 % of the island 7,000 years ago, where 4 to 7 was foretold: FAILED. 0.4 % 11,700 years ago, 1.5 at 5,000"
+  crossing: "4.63 km to Kintyre by the 50 m heights. Bute 9.1, the Cumbraes 15.2, Ayrshire 15.9"
+  height inside a square: "28 m off the mean at the middle, 93 m at one in ten, 0.16 and 0.54 degC. Less than foretold"
+box to run: "185000 619000 207000 653000, 340 by 220 cells: Arran and its islets and no other land. The larger one has 6 km2 of Bute and Kintyre in it"
+ring: "8,096 squares, 4,397 half land; 432 of those are Arran's and must be left out of it, or the island seeds itself twice"
+only as fine as 1 km: "soil texture, one value a square; climate, the 1 km grid evened between squares, with no change for a cell's own height; the geology, drawn at 1:625,000, whose edges may lie hundreds of metres off"
+not in it: "the sea floor laid bare 11,000 years ago, when the sea stood 0.7 m under today's: some 15 squares by GEBCO at 1 km (coast.yaml's rule)"
+the bogs decide more than the cell does:
+  grown peat: "88 % of Arran's 432 squares hold 0.1 m of bog peat or more today, 87 % already 9,000 years ago; 1.56 m in the mean today"
+  geology map: "peat the commonest cover on 0.1 % of the island. It shows thick peat only and misses much (peat_missed.yaml), so the truth lies between; no map of Arran's peat was opened"
+  so: "with these bogs trees may live on an eighth of the squares from 9,000 years ago on. Whether a kind lives when it lands is then the bog rule's answer. One run without bogs beside it would tell the two apart"
