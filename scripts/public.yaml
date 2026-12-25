@@ -157,6 +157,9 @@ in:
   - experiments/wicken.yaml
   - experiments/worse_years.py
   - experiments/worse_years.yaml
+  - experiments/floods.yaml
+  - experiments/peat_nation.yaml
+  - experiments/snow_days.py
 never:
   - paper/private/
   - drafts/
@@ -180,15 +183,12 @@ waits:
   experiments/bog_mark.py: leans on peat_dates
   experiments/bog_set.py: leans on peat_dates, peat_sample
   experiments/finer_air.*: tells results of a climate without terms
-  experiments/floods.yaml: names us and not the work
   experiments/peat_dates.*: tells results of a climate without terms
   experiments/peat_early.py: leans on peat_dates, peat_sample
-  experiments/peat_nation.yaml: names us and not the work
   experiments/peat_sample.*: tells results of a climate without terms
   experiments/perched.*: tells what soil pits show
   experiments/river_networks.py: a folder of one machine
   experiments/river_recorded.py: leans on daily_flows, perched, pits_gley
-  experiments/snow_days.py: a folder of one machine
   experiments/two_balances.py: leans on daily_flows, perched, pits_gley
   tests/test_provenance.py: reads paper/tables and scripts/paper.py, which stay
   tests/test_light_score.py: runs a script that stays
@@ -196,7 +196,6 @@ waits:
   tests/test_past_ground.py: reads scripts that stay
 may: {}
 open:
-  - {file: README.md, fault: links to, why: "written for us; to be written for strangers, without the pages that stay"}
   - {file: pyproject.toml, fault: "fergus@", why: "the author line is Fergus's to choose"}
   - {file: paper/methods.md, fault: LandIS, why: "14.4 says only that its terms are unsettled; the librarian's leave to be written down"}
   - {file: paper/methods.md, fault: TraCE21k, why: "names CHELSA's openly licensed set, no result; the librarian's leave to be written down"}
