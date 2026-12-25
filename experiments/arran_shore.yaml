@@ -1,0 +1,10 @@
+# How much of Arran's ground moves between land and sea each century, on cells of 100 m? Written before it is run
+why: "single trees are to stand on Arran at 100 m for 11,700 years. A cell that turns to sea drowns its trees, and one that leaves the sea is new ground"
+rule: "today's heights by OS Terrain 50, 50 m apart; today's sea floor by GEBCO 2024, about 450 m apart, where Terrain 50 has sea; the sea's level by Bradley et al. 2011 as history.coast has it, one value a thousand years with straight lines between. A cell is sea if half its pixels or more lie under a level that the sea can reach. No cliffs wear, no beach is laid"
+two levels: "mean sea, which history.coast uses, and high water of springs, over which trees can stand"
+expected:
+  level: "between -10 and +8 m over today's; it falls and rises again, as the land rose after the ice"
+  a century: "0.1 % of the land's cells at the middle century, under 1 % at the worst"
+  in all: "3 to 6 % of today's land cells were sea at some time or will have been land that is sea now"
+  where: "the low west and south shore and the glen mouths: Brodick, Shiskine, Lamlash"
+care: "the level is a model's, and the ice over Arran is where such models differ most; no dated shore is looked at to check it, as those are kept. GEBCO is too coarse for a steep shore, so land lost to the sea is less sure than land won from it"
