@@ -33,7 +33,7 @@ def regions(shape) -> np.ndarray:
 
 def lines(net: Network) -> dict:
     """Of each river pixel: its length, km, its square, its width and summer depth, m, and its slope."""
-    (ny, nx), f = net.shape, round(1000 / RES)
+    nx, f = net.shape[1], round(1000 / RES)
     r, c = np.divmod(net.cell, nx)
     to = np.where(net.down >= 0, net.down, np.arange(len(net.down)))
     step = np.hypot(r - r[to], c - c[to])
