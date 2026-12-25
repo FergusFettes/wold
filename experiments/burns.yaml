@@ -29,5 +29,11 @@ result:  # burns.py, 7,971 squares, 2,009 of them upland, 25 December 2026. Ways
   lowland: "363, 148 and 250 m; 0.79 and 1.31 km a km2. Much of the map there is cut ditch: 40 % of the length of one sheet of the Fens is straight"
   the rule for hollows: "right over all uplands, 1.08 of the map, and wrong by kind: 1.53 on peat, 0.77 on bare hard rock, 0.62 on limestone; by slope 2.1 under 3 degrees and 0.59 over 12. Mark 3 FAILS as foretold. It may not stand in where no map reaches"
   is the map sound: "0.4 % of it is drawn twice; in the north 3 to 4 % of the length is straight for 100 m or more, so few cut drains; 3 % of upland squares have no stream on it"
-  mark 2, full enough: "waits on places mapped on the ground. Streams that the map leaves out can only make the way shorter still"
+  mark 2, full enough:  # burns_walked.py, at every mouth on the 50 m heights whose area is within a quarter of the paper's
+    Shiny Brook: "11.15 km a km2 walked, 6.8 to 7.3 on the map: 1.52 times short at the mouth nearest the paper's, 1.52 to 1.64 over all"
+    Upper Dove: "2.50 walked, 1.9 to 2.0 on the map: 1.28 times short, 1.24 to 1.31 over all"
+    verdict: "mean 1.40, and 1.38 to 1.48 over all mouths: PASSES under 1.5, narrowly, on two places; gullied peat by itself does not"
+    against the forecast: "the map is fuller on peat than expected, 1.5 for 2 to 3"
+    so: "the way by the map is a little too long, by a quarter on hill farmland if way goes as one over length. Peat without gullies, till alone and bare rock have no walked place"
+  a fault met: "the first run of burns_walked.py summed drained area by raw height, wrong across filled hollows, and put the mouths wrongly; it gave 1.56 and 1.27. burns.py sums it another way and is not touched"
 handed on: "wold-engine has the mean way of each square by all three, for bogs grown on them"
