@@ -4,42 +4,76 @@
 
 ## 1. What wold is, and what it must not be used for
 
-**A model forest is only as good as the ground it stands on.** Many forest models give each site a climate and a store of soil water. The ground between two sites can still differ more than their climates do. In one square kilometre of Britain, a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees.
+**wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.
 
-**wold describes that ground, and how water moves through it from month to month.** It turns maps of terrain, rock, rivers and climate into square cells, each split into up to eight habitats. It then follows the water: rain, snow, leaves, soil, roots, the water table, and what the river takes or lends. A separate forest model, weald, grows the trees. The two can run apart or together.
+**Why the ground needs a model of its own.** In one square kilometre of Britain a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees. Many forest models give each site one climate and one store of soil water. wold splits each square into as many as eight habitats and follows the water in each.
 
-**The question behind it is how much of this detail trees need.** Detail costs little computer time here: water is about a tenth of a run with trees. What it costs is assumptions, since each new part needs numbers that somebody has to find or guess. So the soil, the water table and the crowns' effect on water can each be switched off or run at one or more levels of detail, and the effect on the forest measured. A part that changes nothing, anywhere, can be left out. A part that matters only on wet ground can be kept for wet ground.
+**What goes in:** open maps of terrain, rivers, lakes, rock and its loose cover; averages of warmth, rain and sunshine; the recorded weather of 1950 to 2025; and, for the past, a climate model's months at every thousand years.
 
-**We want it for two jobs.** The first is to help people think about restoring woodland on real land. The second is to run Britain's landscape forward from the end of the last ice age and compare it with what pollen and peat record. The second is the harder test, because the answers are already in the ground.
+**What comes out,** for each habitat in each square:
+- how dry the growing season is, as water had over water wanted, from 0 to 1;
+- how far down the water stands in each month, and how much of the rooted soil it wets;
+- soil depth, texture and lime; days under flood; the strongest gust of the year;
+- for the past, where bog and fen peat lie and how deep, and where the coast runs.
 
-**It is not ready for either.** About half its rules and numbers are assumptions, it fails many of its tests (section 10), and its effects on the forest depend on a tree-growth rule with a known fault (section 11).
+It has two parts. The *cutter* turns maps into squares and habitats (chapter 4). The *engine* steps water through them, month by month (chapter 5). Trees drink from this water, and their crowns change it (chapter 9).
 
-**wold says what the ground offers trees.** It has two parts. The *cutter* turns open maps into a grid of cells, each with shares of eight habitats and their conditions. The *engine* steps soil water, and separately soil acidity, on such cells through time.
+### 1.1 How far it can be trusted for today
 
-It is for asking how ground, water and weather change which trees grow in Britain over centuries.
+**Rivers, heights and weather mostly hold. Water in the soil, wet ground and what the soil is made of mostly do not.** Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
 
-**Do not use it for:**
-- flood risk or river levels: the river in the engine never moves;
-- the state of a real field, farm or nature reserve: soil depth, texture and base status come from rules, not a survey;
-- drained, embanked or pumped land: none of these is represented ([`GAP 4`](gaps.md));
-- soil pH on lowland sand: the model fails there (section 10);
-- a forecast for a given year: weather is drawn at random from the record.
+| What wold says | Score | Asked | |
+|---|---|---|---|
+| Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % | still holds, read before |
+| Depth of peat where there is some, from maps | 1.65 times out in the middle | 2, and better than one depth for all | still holds, read before |
+| Yearly flow of rivers | 96 % within a factor of 2 | 95 % | still holds, read before |
+| Winter flow over summer flow | 1.19 times out in the middle | 1.3 | still holds, read before |
+| Rivers in the right place, joined in the right order | 96.4 % of length within 100 m | 95 % | pass |
+| Runs of dry and cold years, against English records since 1766 | 16 of 16 measures within wold's spread | all | still holds, read before |
+| Strongest gust on hills, in Germany | 11 % out, typically | 12 % | still holds, read before |
+| Slope at 50 m, against lidar | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground | **fails** |
+| Level of the river beside the ground, against lidar | 0.78 m out in the middle | 0.5 m | **fails** |
+| Which squares are peat today, from the geology map | finds 32 %; 83 % of those named are right | 80 and 70 % | **fails** |
+| How deep the water lies in summer, in wells, by three classes | 72 % right | better than always saying deep | **fails** |
+| Width of rivers | 64 % within a factor of 1.5 | 70 % | **fails** |
+| Depth of rivers in summer | 46 % within a factor of 1.5 | 50 % | **fails** |
+| Days a year a river stands over its bank, by a rule of rock and season | 1.51 times out | a fifth better than one number | **fails** |
+| Soil as shallow, gleyed, peat or deep | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class | **fails** |
+| Topsoil as sandy, loamy or clayey | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | **fails** |
+| How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | **fails** |
+| Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | **fails** |
 
-**Patterns it is judged by:**
+So wold can be used to compare kinds of ground, or one choice of rule with another, over many squares. It cannot say what one field, wood or bog is like.
 
-| Pattern | Source | Status |
+### 1.2 How far it can be trusted for the past
+
+**Much less far, and most of what it says of the past has not been tested at all.** A run through 11,700 years starts from bare ground, is driven by a climate model's months, and arrives at the present. Only the arrival can be compared with maps.
+
+| Question | What can be said | Trust |
 |---|---|---|
-| Height of river banks by channel width | River Habitat Survey | fitted on half the sites, tested on the rest |
-| Width of the mapped river | OS VectorMap | checked at 5 places, not fitted |
-| Timing of soil moisture, by month and between summers | COSMOS-UK, 43 sites | checked, not fitted |
-| Soil pH under 14 tree species after 30 years | Reich et al. 2005 | checked, moderate |
-| Topsoil pH of British heath and pinewood | published surveys | fails on lowland sand |
-| Rivers: yearly flow, winter against summer, each month | National River Flow Archive, near-natural gauges | passes on gauges held back |
-| Summer water under open ground | Environment Agency boreholes, 330 wells | fails |
-| Which ground is bog or fen | England Peat Map | fails: finds a third of it |
-| Water level in bogs | six British bogs | passes, all used in building |
-| Water level in a fen | Wicken Fen | summer passes, winter 0.33 m too dry |
-| Topsoil texture; gleyed soil | European soil profiles; National Soil Inventory | fails |
+| Where is there bog today, if 11,700 years are run? | 70.9 % of mapped peat is found and 45.5 % of what is named is right. Taking as many of the rainiest squares does as well: 73.3 and 47.1 % | no better than rain |
+| When did a bog begin? | Starts miss 27 dated bases by 5,130 years on average, mostly too early. One age for every bog misses by 2,030 | do not use |
+| How deep is the peat on hills? | 0.98 m in the middle, for 0.68 m probed | too deep |
+| How much of Britain was bog 9,000 years ago? | 27.5 or 23.0 % of squares, by which dates of the climate model are used; a second set of bog rules gives far less | a wide range, never one number |
+| What was the climate? | One model's months, with a correction that is borrowed at seven of its thirteen dates. It makes a wet summer in the south-east of England 9,000 years ago and a hot, dry 7,000 that must not be told as history | the broad course only |
+| What was the weather of a given century? | The years 1950 to 2025, shifted to that century's average. No cold spell 8,200 years ago, no drought worse than those on record | not known |
+| Where were rivers, lakes and floodplains? | Where they are today, in every century | assumed |
+| What was the ground before peat and river silt covered it? | Bare rock or a guess | assumed |
+
+**For the past, use wold as a set of stated assumptions, and run every result under more than one of them:** both sets of bog rules, and the climate with and without its seven borrowed dates. Where those disagree, wold has no answer. Where they agree, it may still be wrong in a way they share.
+
+### 1.3 What it must not be used for
+
+- **Flood risk or river levels.** The river in the engine never moves.
+- **The state of a real field, farm or nature reserve.** Soil depth, texture and lime come from rules, not from a survey of the place.
+- **Drained, embanked or pumped land.** None of these is in the model ([`GAP 4`](gaps.md)).
+- **Soil pH on lowland sand.** The model fails there (section 10.3).
+- **A forecast for a given year.** Weather is drawn at random from the record.
+- **The age of a bog, or bog in a past century, as a fact** (section 8.1).
+
+### 1.4 How much of it is assumed
+
+About half the rules, numbers and lookup tables have no source and are assumed; chapter 3 counts them and says how each kind is marked. Every gap that is known has a number and stands in [gaps.md](gaps.md).
 
 ## 2. The whole in one picture and one table
 
@@ -525,7 +559,47 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 ## 10. Does it work?
 
-### 10.1 Verification
+### 10.1 Every check
+
+**The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, what soil is made of and the acidity of lowland sand do not.
+
+**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all checks together, at the version this report describes, and nothing was changed for what came out. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
+
+| | Check | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 0.1 | No water or soil bases go missing | 2 in ten thousand million | to rounding |  |  |  |  | pass |
+| 0.2 | The same run gives the same answer, alone, in a batch or cut in pieces | exact on 64 places | exact |  | 64 |  | rivers cut from a box have not been compared with the national run | in part |
+| 0.4 | Every number has a source or is marked as assumed | none without a record; 49 % assumed | all |  |  |  |  | pass |
+| 0.5 | The licence follows from the data used | no source at fault | all |  |  |  |  | pass |
+| 1.1 | Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % |  | 10,000 pixels | 2 |  | pass |
+| 1.2 | Slope at 50 m, against lidar | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground |  | 125 squares | 2 |  | **fails** |
+| 1.6 | Level of the river beside the ground, against lidar | 0.78 m out in the middle | 0.5 m | 1.23 m | 986 pixels | 5 | which way rivers run | **fails** |
+| 2.2 | Which squares are peat today, from the geology map | finds 32 %; 83 % of those named are right | 80 and 70 % | 18 and 47 % | 16,357 squares of peat | 5 | nothing that is in use | **fails** |
+| 2.4 | How deep the water lies in summer, in wells, by three classes | 72 % right | better than always saying deep | 75 % | 330 wells | 7 | the mark; and a fault in the check | **fails** |
+| 2.5 | Depth of peat where there is some, from maps | 1.65 times out in the middle | 2, and better than one depth for all | 1.79 | 1,229 squares | 3 |  | pass |
+| 3.1 | Yearly flow of rivers | 96 % within a factor of 2 | 95 % | 63 % | 197 gauges | 13 | which way rivers run; how months are made | pass |
+| 3.2 | Winter flow over summer flow | 1.19 times out in the middle | 1.3 | 1.25 | 197 gauges | 12 | the rule itself, twice, after failing at 1.68 and 1.35 on these gauges | pass |
+| 3.3 | Width of rivers | 64 % within a factor of 1.5 | 70 % | 33 % | 933 sites | 9 | the rule, after a first 32 % | **fails** |
+| 3.4 | Depth of rivers in summer | 46 % within a factor of 1.5 | 50 % | 40 % | 793 sites | 9 | the mark, from 70 %, after a first 32 % | **fails** |
+| 3.7 | Days a year a river stands over its bank, by a rule of rock and season | 1.51 times out | a fifth better than one number | 1.48 | 89 gauges | 4 | the rule was dropped for one number, 2.2 days, because it failed here | **fails** |
+| 3.13 | Rivers in the right place, joined in the right order | 96.4 % of length within 100 m | 95 % |  | 712,691 pixels |  | its rule, after a first score. Mapped rivers steer the routing, so this tests following and not finding | pass |
+| 3.15 | Rivers run the way the map says | 0.23 % of length against the arrows | 0.5 % |  | 82,327 links |  |  | pass |
+| 4.1 | Soil as shallow, gleyed, peat or deep | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class |  | 101 profiles | 3 | peat made a class of its own | **fails** |
+| 4.2 | Topsoil as sandy, loamy or clayey | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | 79 % over all, by always saying sandy | 241 profiles | 3 | texture now comes from the soil map; before, 17 % in the worst class | **fails** |
+| 4.5a | How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | 137 trees | 3 | the mark, from two in three, after a first 39 % | **fails** |
+| 5.2 | Runs of dry and cold years, against English records since 1766 | 16 of 16 measures within wold's spread | all | 15 of 16 | 16 | 4 | measures were added after a first pass | pass |
+| 5.4 | Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | 12 % | 3 stations |  | the spread between years was fitted to these stations | **fails** |
+| 5.5 | Strongest gust on hills, in Germany | 11 % out, typically | 12 % | 26 % | 14 hills | 6 |  | pass |
+| 6.11 | Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m | 14 and 12 of 20 found again | 15 of 20 | 0.6 by luck | 20 |  |  | **fails** |
+| 6.12 | Choke points stay put when the box doubles | 8 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
+
+`wold cards` runs them (chapter 14). Earlier scores, the forecasts and the list of looks are in `checks/test_halves.yaml`.
+
+**Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
+
+**Gleyed soil** was also looked for in 2,531 pits of the building part of the National Soil Inventory. wold's winter water tells them from other soils no better than luck, 0.51 where 0.5 is luck (`experiments/pits_gley.yaml`).
+
+### 10.2 Verification
 
 The test suite checks these, on made-up data:
 
@@ -538,9 +612,7 @@ The test suite checks these, on made-up data:
 - Drawn weather has the mean of the average year.
 - Every rule and number has a record of its source.
 
-### 10.2 Evaluation
-
-**The evidence is mixed.** Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, soil texture and the acidity of lowland sand do not.
+### 10.3 Other evidence
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 
@@ -575,26 +647,6 @@ It is good for the three larger rivers and half the mapped width or a little mor
 - *Wet ground does not make alder carr.* At 10 to 40 mm a month, lime, beech, elm and pine still lead and alder holds 1 to 3 % (`experiments/fens.yaml`). weald's wetness slows growth but kills no tree and stops no seedling. With every root in water all year, alder and willows reach only 12 %.
 - *What sets a real fen's supply* is its springs, its river or outfall, and the land above it (`GAP 4`). The model has none of these.
 - *Wicken's own levels* were foretold, then read once. Under open grass, April 2010 to March 2011, summer water stands at 0.53 m against 0.48 measured, and winter at 0.44 against 0.11. Winter fails (`experiments/wicken.yaml`).
-
-**Rules against measurements held back.** Pass marks are the project's own, set before the look; the full list is `checks/SCORECARDS.md`.
-
-| What | Result on held-back data | |
-|---|---|---|
-| Heights of low ground, lidar | 94 % of pixels within 1 m | pass |
-| Slope of low ground at 50 m, lidar | 1.17 times too steep | fail |
-| River level beside the ground, lidar | 0.78 m out in the middle; mark 0.5 | fail |
-| Yearly flow | 96 % of rivers within a factor of 2; mark 95 | pass; 94.9 % on the building half |
-| Winter over summer flow | 1.20 times out; mark 1.3 | pass |
-| River width; summer depth | 63 % and 45 % within 1.5; marks 70 and 50 | fail |
-| Flood days, a rule by rock and season | 1.51 times out, one number for all 1.48 | fail; one number used |
-| Rivers run as the map says | 0.23 % of length against the arrows | pass |
-| Summer water table by three classes, wells | 73 % right, always saying deep 75 % | fail |
-| Bog or fen, England Peat Map | finds 32 %, 83 % right | fail |
-| Peat depth from maps | a factor of 1.65 out, one depth for all 1.79 | pass, by a little |
-| Topsoil in three groups | 74 % right, always saying coarse 79 % | fail |
-| Gleyed soil, 2,531 pits (building half only) | told from other soil no better than luck, 0.51 | fail |
-| Rain's spread between years | 0.97 and 0.99 of the gauges' | pass |
-| Gusts on German hills | right on average, typically 11 % out | pass; 11 % too calm on four British hills |
 
 **A floodplain not used in building.** Hunworth Meadow in Norfolk (Clilverd et al. 2013) was foretold with the options of section 13, a flood that soaks the soil and evaporation from sun and wind, and read once. Water in the one well with published depths, m under the ground:
 
@@ -698,7 +750,6 @@ Each of these can be switched on by name, or lives in `experiments/`. None is a 
 | Rule | What it gave | Why it is off |
 |---|---|---|
 | **Evaporation from sun, damp, wind and warmth** (FAO-56, `--evaporation sun`, `sun_soil`) | Yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite is up to 18 % too high on hills. Yearly flow within a tenth at 48 % of building gauges, from 32 | Asks 40 % more from March to June on low ground: fens dry, alder falls from 11 to 2 % at Wicken with trees (`sun_wind_evaporation.yaml`) |
-| **River months over thirty recorded years** (`waits="recorded"`) | On 198 gauges held back, each month 0.11 of the mean flow out, from 0.24; autumn on time, from 0.68 months late; year within a tenth at 54 %, from 36 | Goes with the evaporation above. Under 800 mm of rain, winter over summer is worse, 1.56 times out from 1.46 (`river_recorded.yaml`) |
 | **A flood that soaks the soil** (`--flood-soak`) | With 20 steps a month, winter water at Wicken 0.06 m from 0.32, measured 0.11; summer 0.27 from 0.48, measured 0.48 | Over an open floor it moves no season by more than 0.02 m, so on gravel it stands in for water from below. No fair run with trees yet: with one step a month a flood counts as a whole month at the surface (`flood_soak.yaml`, `GAP 26`) |
 | **An open floor over chalk, sand and gravel** (`through`), the river's height from bankfull flows measured at 141 gauges | With 20 steps a month, Hunworth's summers 0.26, 0.42 and 0.53 m, measured 0.10, 0.33 and 0.57; Boxford 0.49 in summer and 0.20 in winter, measured 0.18 and 0.11. Nearer than a shut floor at both, in both seasons | Under weald's trees the floodplain at Upavon, on chalk, goes from 15 m²/ha led by alder to 42 led by beech (`bench_floor.yaml`); its own test, at another meadow, is unread |
 | **A water table by rock** (`rock_table`) | The swing within a year is right on four rocks of five | Depth class right at 68 % of wells, from 73 (`rock_water.yaml`) |

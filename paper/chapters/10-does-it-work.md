@@ -1,6 +1,20 @@
 ## 10. Does it work?
 
-### 10.1 Verification
+### 10.1 Every check
+
+**The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, what soil is made of and the acidity of lowland sand do not.
+
+**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all checks together, at the version this report describes, and nothing was changed for what came out. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
+
+{{scores}}
+
+`wold cards` runs them (chapter 14). Earlier scores, the forecasts and the list of looks are in `checks/test_halves.yaml`.
+
+**Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
+
+**Gleyed soil** was also looked for in 2,531 pits of the building part of the National Soil Inventory. wold's winter water tells them from other soils no better than luck, 0.51 where 0.5 is luck (`experiments/pits_gley.yaml`).
+
+### 10.2 Verification
 
 The test suite checks these, on made-up data:
 
@@ -13,9 +27,7 @@ The test suite checks these, on made-up data:
 - Drawn weather has the mean of the average year.
 - Every rule and number has a record of its source.
 
-### 10.2 Evaluation
-
-**The evidence is mixed.** Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, soil texture and the acidity of lowland sand do not.
+### 10.3 Other evidence
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 
@@ -50,26 +62,6 @@ It is good for the three larger rivers and half the mapped width or a little mor
 - *Wet ground does not make alder carr.* At 10 to 40 mm a month, lime, beech, elm and pine still lead and alder holds 1 to 3 % (`experiments/fens.yaml`). weald's wetness slows growth but kills no tree and stops no seedling. With every root in water all year, alder and willows reach only 12 %.
 - *What sets a real fen's supply* is its springs, its river or outfall, and the land above it (`GAP 4`). The model has none of these.
 - *Wicken's own levels* were foretold, then read once. Under open grass, April 2010 to March 2011, summer water stands at 0.53 m against 0.48 measured, and winter at 0.44 against 0.11. Winter fails (`experiments/wicken.yaml`).
-
-**Rules against measurements held back.** Pass marks are the project's own, set before the look; the full list is `checks/SCORECARDS.md`.
-
-| What | Result on held-back data | |
-|---|---|---|
-| Heights of low ground, lidar | 94 % of pixels within 1 m | pass |
-| Slope of low ground at 50 m, lidar | 1.17 times too steep | fail |
-| River level beside the ground, lidar | 0.78 m out in the middle; mark 0.5 | fail |
-| Yearly flow | 96 % of rivers within a factor of 2; mark 95 | pass; 94.9 % on the building half |
-| Winter over summer flow | 1.20 times out; mark 1.3 | pass |
-| River width; summer depth | 63 % and 45 % within 1.5; marks 70 and 50 | fail |
-| Flood days, a rule by rock and season | 1.51 times out, one number for all 1.48 | fail; one number used |
-| Rivers run as the map says | 0.23 % of length against the arrows | pass |
-| Summer water table by three classes, wells | 73 % right, always saying deep 75 % | fail |
-| Bog or fen, England Peat Map | finds 32 %, 83 % right | fail |
-| Peat depth from maps | a factor of 1.65 out, one depth for all 1.79 | pass, by a little |
-| Topsoil in three groups | 74 % right, always saying coarse 79 % | fail |
-| Gleyed soil, 2,531 pits (building half only) | told from other soil no better than luck, 0.51 | fail |
-| Rain's spread between years | 0.97 and 0.99 of the gauges' | pass |
-| Gusts on German hills | right on average, typically 11 % out | pass; 11 % too calm on four British hills |
 
 **A floodplain not used in building.** Hunworth Meadow in Norfolk (Clilverd et al. 2013) was foretold with the options of section 13, a flood that soaks the soil and evaporation from sun and wind, and read once. Water in the one well with published depths, m under the ground:
 
