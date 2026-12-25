@@ -82,8 +82,6 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 All four marks were met. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
 
-**A floor mends Moor House.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
-
 **Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
 | Bog | Measured mean | Floor alone | Floor, loose peat and moss | Lowest of a year: measured | Floor alone | With loose peat and moss |
@@ -105,8 +103,6 @@ All four marks were met. This does not prove the flood rule: the meadow was full
 - *All three are the default on open bog:* peat on the map where the average year has more rain than evaporation, with no trees, and with the water table on. They come with peat's own storage and conductivity, and need the land's mean distance to a channel. Under trees, on fens and with `bog=False`, peat is silt loam with nothing under it. The rain rule is an assumption; a fen in a wet place would be taken for a bog.
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat, and by default the model would not know them for bogs (`GAP 20`). Several levels are read off figures.
 - *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
-
-**The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
 
 **Yearly gusts, against three stations** (`experiments/gusts.py`). The size of the gusts is not fitted to them; the spread from year to year is.
 
