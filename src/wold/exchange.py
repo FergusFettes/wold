@@ -140,6 +140,9 @@ class MapGround:
         wide = CELL_M * every
         self.grid = Window(*land.shape, y0 // every, x0 // every, int((north - south) // wide), int((east - west) // wide), land, wide)
         self.block, self.at, self.weather = block, np.nonzero(land), weather
+        by = "warmth" if weather is None else getattr(weather, "evaporation", None)
+        if grown is not None and by not in (None, grown.evaporation or "warmth"):
+            raise ValueError(f"the peat was grown on evaporation by {grown.evaporation or 'warmth'}, and the weather has it by {by}")
         near = tuple(v * every + every // 2 for v in self.at)
         self.squares = near[0] + y0, near[1] + x0
         p, self.fields = read_cells(store, bounds, *near)
@@ -438,7 +441,11 @@ def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.nd
     def of(age):
         return {k: v[at] for k, v in climate(age).items()}
 
-    return lambda year: of(max(start - year // CENTURY * CENTURY, 0))
+    def base(year: int) -> dict[str, np.ndarray]:
+        return of(max(start - year // CENTURY * CENTURY, 0))
+
+    base.evaporation = evaporation
+    return base
 
 
 class Dealt:
@@ -450,6 +457,7 @@ class Dealt:
         self.at, v = haduk_years(raw, (self.cells[1] + 0.5) * CELL_M, (north - self.cells[0] - 0.5) * CELL_M, dtr, *RECORD, OUTLIER_M)
         ratio = {k: v[k] / np.maximum(_trend(v[k]), 1e-3) for k in ("pr", "pet")}
         self.swing = {"tas": v["tas"] - _trend(v["tas"])} | {k: r / r.mean(0) for k, r in ratio.items()}
+        self.evaporation = getattr(base, "evaporation", None)  # not known of a caller's own
         self.how = {"years": years, "seed": seed, "north": north}
         self.years = draw(seed, RECORD[1] - RECORD[0] + 1, years, RUN_OF_YEARS)
 
