@@ -6,3 +6,16 @@ fit, the kind end: "at each place the b that gives the counted loss in the dries
 fit, the hard end: "the same with the loss of the place's own worst tenth of years, whatever caused them"
 kinds not counted: "elm, lime, hazel and birch bear both ends of the range of the counted kinds, one ruler for all four"
 not fresh: "slopes over ALL these places have been seen: a shortage of 0.1 took 0.04 of growth from oak, 0.09 from beech, 0.07 from pine, and the middle losses of drought_judges.yaml. The judging half can refuse the line but is no proof of it; the fresh stands are few; the kept third stays shut"
+marks, the reviewer's (reports/reviewer/drought-line-marks.md), set before the fit:
+  1 size: "by kind, judging half: the kind end's middle loss in the driest tenth within half to twice of the counted; the hard end's within half to twice of the counted loss of the worst tenth. By place told"
+  2 the dry year 1976: "judging half north of 48 N and west of 16 E, three places or more: the hard end's middle loss within half to twice of the counted; the kind end told"
+  3 shortage: "a smaller mean miss over the dry years than one flat loss, the fitting half's middle. If not: the size is right; that a worse shortage takes more is not shown. It puts nothing out"
+  4 against the graded curve: "a smaller miss than it has at today's limits; the line is out if it loses for two kinds of three"
+  5 ranges: "at the hard end growth under a quarter in over a third of years on no more than a quarter of nodes, on 170 or on 240 mm"
+  6 fresh: "oak's and beech's middle loss within half to twice of one of the ends; birch's between half the lent kind end and twice the lent hard end"
+  out: "a kind that fails 1, 2 or 6 has no slope of its own and joins the uncounted; if two of three fail, the line is out"
+taken by me where the marks are silent: "3 and 4 are read at the kind end, for the driest tenth is what it was fitted to; the hard end is told"
+known before the fit: "the reviewer counted 1976 on the fitting half: oak 0.27, beech 0.54, pine 0.43"
+expected:
+  slopes: "oak 0.3 to 0.9, beech 0.9 to 2.1, pine 0.5 to 1.2"
+  marks: "1 met by all three; 2 met by all three, beech the nearest to too little; 3 not met, or by a hair; 4 met by oak and pine by far, by beech; 5 met; 6 oak and beech met, birch met, for the lent range is wide"
