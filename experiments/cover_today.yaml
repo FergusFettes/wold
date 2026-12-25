@@ -1,0 +1,92 @@
+# What grows today on two 10 km squares, for deer on open hill. Nothing is fitted to it and it judges nothing.
+places:
+  lakes: {box: [327000, 507000, 337000, 517000], england: true, tile: N54W006}
+  rannoch: {box: [253250, 749250, 263250, 759250], england: false, tile: N54W006}
+
+# Shut whatever map: the nine pinewoods and Carrifran. Middles from OS Open Names, but Barisdale and Glenmore by hand to the km; the radius takes in each wood, its glen and 1 km more.
+kept_radius_m: 15000
+kept_woods:
+  Abernethy: [299585, 816800]
+  Glenmore: [298000, 810000]
+  Glengarry: [223719, 797812]
+  Barisdale: [187000, 804000]
+  Loch Arkaig and Glen Mallie: [212688, 790408]
+  Glen Affric: [222722, 824319]
+  Coulin: [201331, 855391]
+  Shieldaig: [181427, 853794]
+  Loch Maree: [191412, 871326]
+  Carrifran: [315935, 613884]
+# In England only squares dealt "build" in checks/data/wet_ground_split.csv: Living England learnt from the Priority Habitat Inventory, whose test and sealed squares are shut.
+
+kinds: [wood, felled, scrub, heather, bracken, grass, crop, bog, bare, water, built]  # felled: cut, blown or very young wood and lines of trees; bog: fen and flush too
+
+scotland:  # legend of HLCM_2024_EUNIS_LEVEL2
+  1: water      # P
+  2: bog        # Q1 raised and blanket bogs
+  3: bog        # Q2 valley mires, poor fens
+  4: bog        # Q4 base-rich fens
+  5: grass      # R1 dry
+  6: grass      # R2 mesic
+  7: grass      # R3 seasonally wet
+  8: grass      # R4 alpine
+  9: grass      # R5 fringes, clearings, tall herbs
+  10: heather   # S2 arctic, alpine and subalpine scrub, dwarf heath of the tops in Britain
+  11: scrub     # S3
+  12: heather   # S4 temperate shrub heathland
+  13: scrub     # S9 riverine and fen scrubs
+  14: wood      # T1 deciduous
+  15: wood      # T3M non-native plantation
+  16: wood      # T3N native plantation
+  17: wood      # T351 Caledonian pine
+  18: felled    # T4
+  19: bare      # U2 screes
+  20: bare      # U3 cliffs and rock
+  21: crop      # V1
+  22: built     # J
+  24: felled    # OW windthrow
+  25: bare      # MA4
+  26: bare      # N1
+  27: bare      # N2
+  28: bare      # N3
+  29: crop      # V15
+
+living_england:  # Prmry_H
+  Arable and Horticultural: crop
+  Bare Ground: bare
+  Bare Sand: bare
+  Bog: bog
+  Bracken: bracken
+  Broadleaved, Mixed and Yew Woodland: wood
+  Built-up Areas and Gardens: built
+  Coastal Saltmarsh: bog
+  Coastal Sand Dunes: bare
+  Coniferous Woodland: wood
+  Dwarf Shrub Heath: heather
+  Fen, Marsh and Swamp: bog
+  Improved and Semi-Improved Grassland: grass
+  Scrub: scrub
+  Solar Farms: built
+  Unimproved Grassland: grass
+  Water: water
+
+worldcover:  # Product User Manual V2.0, table 3; shrubs are woody plants under 5 m, so heather belongs to its shrubland by the words. Moss and lichen goes with bare
+  10: wood
+  20: scrub
+  30: grass
+  40: crop
+  50: built
+  60: bare
+  70: bare
+  80: water
+  90: bog
+  95: wood
+  100: bare
+
+credit:
+  scotland: "Maps and data created by Space Intelligence with input and support from NatureScot, (c) SNH. Open Government Licence v3.0"
+  england: "Living England 2022-23, (c) Natural England 2024, Open Government Licence v3.0. Contains OS data (c) Crown copyright and database rights 2023 and others named at the source"
+  worldcover: "(c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0, 10.5281/zenodo.7254221"
+
+forecast: # written before any map was opened
+  worldcover_loses_heather: on Rannoch the Scottish map has heather on at least 15 % of the ground and WorldCover calls under a quarter of that shrubland; if so WorldCover alone will not do for deer
+  check: every cell opened adds to 0.98 or more over the kinds
