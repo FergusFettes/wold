@@ -49,3 +49,18 @@ why 21 % and not 3 to 6:  # 200 years of today at the chalk square; mm drunk, mm
   both, the rule: [592, 203, 1.00]
 reviewed: "no fault in the code. Years nil for elm, today and 9,700 BP in the finer air: soil alone 0.33 and 0.79; 370 mm by ForClim's rule 0.12 and 0.31; by the new rule 0.04 and 0.14. Most of it is the store, measured; the lesser part the shape, assumed"
 use: "a bench on chalk only. No strip and no national run until clay and sand are counted, or a map shows an edge at the chalk partly made by the rule. 370 mm by ForClim's rule runs beside it as the hard end"
+
+clay and sand, written before any run of the ground:  # reports/library/water-below-soil-2.md; orch's steer 0fc94bfe
+  two ends: "the counts part, so low and high are both run and neither is chosen"
+  clay under woods: "gives in full to 100 mm gone (oaks in Lorraine, Breda 1993, 1995). Low: nil at 180, the roof in Lorraine, the one real limit. High: 360, a guess: Surrey's 302 mm of 1995 (Roberts & Rosier 2005) are a floor, and the store is taken a fifth over it as chalk's came out over its 305"
+  sand under woods: "in full to 100, lent from clay, a guess. Low 180 (Jutland 1992), high 270 (Berkshire 1997), both floors"
+  grass: "clay 140 low, by Surrey's share of grass to wood, 235 of 302; 290 high, which gives the 235 of 1995. Sand 124 low, 180 high, which gives the 124 of 1997. In full to 100 or half the store, the lesser"
+  one ground, two covers: "the store goes from grass's to wood's with crown cover. When crowns close, the deeper ground comes in with its water, booked as edited"
+  chalk: "one store for both, as before"
+  where: "slopes. Clay: Jurassic, Cretaceous and Eocene clays and Mercia mudstone bare of drift, clayey till, lake clays. Sand: glacial and terrace sand and gravel, blown sand, raised beaches, bare Tertiary sands. The old shales, coal measures, slate, granite, schist and all sandstone and limestone keep the soil alone: nothing is known"
+  asked of the summers first: "with 100 mm given in full Surrey's wood asks for a store of 590 mm; Berkshire's lost more than the air could take, so some of it drained. deep_clay.py"
+expected of clay and sand, crowns 0.8:
+  midland, years nil for elm: "0.26 today with the soil; 0.25 low, 0.06 high. Beech 0.12; 0.10 and 0.02"
+  so: "the low end mends nothing: 180 mm is no more than the soil holds now. On clay it all hangs on which count is believed"
+  land moved: "35 to 45 % of Britain"
+  rivers: "at build gauges on clay the flow is now too small in the middle, so the high end makes it worse by 10 to 25 mm"
