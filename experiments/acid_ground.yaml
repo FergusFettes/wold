@@ -36,3 +36,8 @@ the measured spread, tenth, quarter, middle, three quarters, nine tenths:
   all unfarmed: "granite and gneiss (15) 3.9 4.0 4.1 4.3 4.6; basalt and the like (15) 3.7 3.8 4.1 4.2 4.6"
   by yearly spare rain, wood: "under 150 mm (80) 3.9 4.2 5.2 6.9 7.5; 150 to 400 (44) 4.0 4.2 4.7 5.5 7.3; 400 to 900 (31) 3.8 4.0 4.3 4.7 5.4; over 900 (12) 3.9 4.0 4.2 4.4 4.5"
 so: "ground is not one pH a square but a mixture, sour and sweet side by side, and rain says how much of it is still sweet. That share is the next thing to foretell"
+the sweet share, written before it was run:  # sweet_ground.py
+  what: "the share of ground at pH 5 or over, a logistic curve on the log of the water that has drained through since 11,700 years ago: months' rain over evaporation, where over, times the years. Fitted on unfarmed building pits, with a level of its own for broadleaved wood; the wood's level is the one used"
+  backwards: "by 7,000 years ago 4,700 of 11,700 years had drained, so ground was as sweet as today's is where 0.40 of the water passes, at that time's rain. Lime at the start, frost and sulphur since 1800 are left out: the last makes today's too sour, and so the past"
+  marks: "each 100 km square foretold from the others: in each quarter of the pits by water the share within 0.10 of the measured; a better score (Brier) than one share for all, in 95 of 100 draws of squares; under wood, over all, within 0.07"
+  expected: "passes the first two; sweet under wood today 0.40 in the driest quarter and 0.1 in the wettest; Britain 0.20 today and 0.30 at 7,000 BP"
