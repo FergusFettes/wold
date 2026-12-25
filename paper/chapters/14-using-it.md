@@ -66,6 +66,7 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 | What | Why |
 |---|---|
 | river gauges' flows (National River Flow Archive) | its terms do not let them be passed on. Scores and credits are given |
+| single soil pits of LandIS, and tables of them | kept back by choice, not by its terms; the portal gives them. Scores and credit are given |
 | soil profiles of the SPADE collection within WoSIS | for non-commercial use only. The rest of WoSIS is open, CC BY 3.0 or 4.0 by profile |
 | stores with a depth to bedrock from the BGS thickness model | for non-commercial use only |
 | stores with drowned land | a guess (section 8.3) |

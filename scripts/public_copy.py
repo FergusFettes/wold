@@ -18,7 +18,7 @@ import yaml
 
 ROOT = Path(__file__).parents[1]
 LIST = "scripts/public.yaml"
-NOWHERE = r"\b2,531|National Soil Inventory|\bNSI\b|pits_gley|gleyed pits|pits in England"  # counts and results of soil pits that may not be passed on
+NOWHERE = r"\b2,531|National Soil Inventory|\bNSI\b|pits_gley|gleyed pits|pits in England"  # counts and results of soil pits that stay unless `may` names them
 SOURCES = r"hadcm3.raw|trace.?ii\b|trace-21k-ii|trace21k|_sealed|landis"  # code may read these; a page, table or log that names them may hold what came of it
 READS = ("src/", "tests/", "checks/*.py", "scripts/*.py")
 PERSONAL = r"/Users/(?!someone)\w|/home/[a-z]|fergus@|tree-lib|orchestrator|worldtree|\bsim:\d"

@@ -26,8 +26,8 @@
 
 The test suite checks these, on made-up data:
 
-- Water balances to 10⁻⁷ mm. Over the 800-year runs with trees it is out by under 2 × 10⁻⁷ mm (`experiments/switches.py`).
-- Bases balance to 10⁻⁷ eq/m². Halving the step moves final pH by under 0.02.
+- Water balances to $10^{-7}$ mm. Over the 800-year runs with trees it is out by under $2 \times 10^{-7}$ mm (`experiments/switches.py`).
+- Bases balance to $10^{-7}$ eq/m². Halving the step moves final pH by under 0.02.
 - The one-store bucket equals weald's. No other shared rule is compared between the two codes (`GAP 14`).
 - Britain cut in pieces equals Britain cut whole, to the last bit.
 - Bank and water strips have the area their rule says.
