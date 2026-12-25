@@ -11,6 +11,7 @@ A store is one directory per licence profile. The profile says which inputs were
   static/<row>_<col>.tif     one file per block
   climate/<row>_<col>.tif
   habitat/<row>_<col>.tif    only if habitats were cut
+  parts/<row>_<col>.tif      only if parts were asked for
 ```
 
 **Blocks** are 256 x 256 cells by default, clipped to the box at its edges. Row and column count from the
@@ -24,7 +25,7 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 | Key | Meaning |
 |---|---|
 | `format`, `wold`, `profile`, `region` | Format version, package version, licence profile, source set |
-| `water`, `floodplain`, `heights` | Water mode (`present` or `natural`), floodplain rule (`path` or `level`) and what heights over the stream count from (`water` or `ground`; absent means `ground`) in this cut |
+| `water`, `floodplain`, `heights` | Water mode (`present`, `natural` or `wild`), floodplain rule (`path` or `level`) and what heights over the stream count from (`water` or `ground`; absent means `ground`) in this cut |
 | `licence` | `name`, `redistribute` (true, false or `non-commercial only`), the sources that force it, and `restrictions`: terms a source's own licence adds |
 | `crs`, `res`, `bounds`, `shape` | EPSG code, cell size in metres, `[xmin, ymin, xmax, ymax]`, `[rows, cols]` |
 | `lattice` | `y0`, `x0`, `NY`, `NX`: pass straight to weald's `Grid`, so random draws do not depend on the box |
@@ -50,6 +51,11 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `open_water_fraction` | 1 | | mapped inland water, under the cut's water mode |
 | `bedrock_class`, `superficial_class` | enum | | names are in `fields[...].enum` |
 | `base_status` | 0-1 | | **prior**: a lookup on the two geology classes |
+| `dammed_lake` | enum | | **prior**; `wild` water only. A natural lake that a dam changed, given back at about its size of 1904. Not for scoring lakes |
+| `texture_first`, `texture_coarsest` | enum | | topsoil texture named first, and the coarsest named, for the ground the soil forms from |
+| `clay_named` | 0-1 | | 1 where clay is among the textures named |
+| `rock_unit`, `drift_unit` | enum | | commonest rock and loose cover by how they carry water. Only if units were asked for |
+| `gleyed_share` | 1 | | share of the soil map unit that is gley. `missing` unless a source for it was asked for |
 | `depth_to_bedrock` | m | | only if a source for it was asked for |
 | `soil_depth` | m | | **prior**: `1.5 exp(-slope / 20 deg)`. No soil survey is behind it |
 | `tas`, `pr` | degC, mm/month | 12 | monthly means; `period` says of when |
@@ -63,11 +69,13 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `height_over_stream[class]` | m | classes | mean height over the water of the stream each pixel drains to. A channel narrower than its pixel has its water one bank height below the pixel's ground. The riverbank has the height of its bank top, `0.497 W^0.421` for a channel `W` m wide, from River Habitat Survey |
 | `wetness[class]` | 0-1 | classes | saturated share of the soil, below. Water and riverbank keep their class value |
 | `wetness_rescaled[class]` | 0-1 | classes | the same times 0.1967, so that Britain averages what the class values give (0.105). A class no longer averages its own value |
+| `hill_lift[class]` | 1 | classes | **prior**, optional: how far the ground stands into the wind, class mean |
+| `part_to_hollow`, `part_drain`, `part_slope` | m, 1/m, 1 | 5 | **prior**, only if parts were asked for. The ground that is not water, bank or floodplain, in fifths, slowest to drain first: way to the nearest channel, slope over that way, slope |
 
 **Wetness** is `min(R a / (T tan slope), 1)` (O'Loughlin 1986; Montgomery and Dietrich 1994): `R` the cell's
 runoff (below), `a` upslope area per metre of contour, `T` transmissivity from the geology. `T` is a **prior**, so trust
 the pattern more than the level: doubling `T` takes the Humber window's mean from 0.52 to 0.40. It is computed on
-pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores drains in both water modes.
+pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores drains in every water mode.
 
 `flood_days`, `scour` and `treeless` are the same everywhere for a class, so they are only in `classes`. The
 `wetness` there is the default; the two fields above are options, both priors.
@@ -81,7 +89,7 @@ pixels of about 50 m, because `a / tan slope` depends on pixel size. It ignores 
 an OS Open Names name such as Reservoir, Pit or Dock); channels with no natural OS Open Rivers link along them; and
 pools with no such link, unless they have a natural name or lie among hills. A link counts as dug by its name, its
 form, or by being unnamed and straight. Elsewhere only HydroLAKES reservoirs go. `habitat.mapped_water_ha` in the
-manifest says what each rule removed. In both modes channels start at 1 km2 of drained ground, 16 km2 on bare chalk. Terrain is today's in both modes, so a removed reservoir leaves its flat surface behind.
+manifest says what each rule removed. `wild` is `natural` with the natural lakes among those reservoirs given back at the size they had about 1904, in Britain only. It is the mode of the usual national store. In every mode channels start at 1 km2 of drained ground, 16 km2 on bare chalk. Terrain is today's in every mode, so a removed reservoir leaves its flat surface behind.
 
 ## Reading it
 
