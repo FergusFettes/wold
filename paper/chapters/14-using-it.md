@@ -47,6 +47,8 @@ year["water_depth"]  # m under the ground: (runs, places, habitats, months)
 
 In both squares the valley floor has its water 0.3 to 0.4 m down in January and 2.2 to 2.4 m in August. A habitat that a square does not have reads `nan`.
 
+**A run over a map of today's ground** (`wold.MapGround`) should ask for `shore=True`, and give it the national river lines as `rivers`. Without it, by the model's own rules, summer water lies 0.4 to 0.9 m too deep on tidal floodplain and valley floor, and 0.4 m under riverbanks (section 5.4.1). Runs through time leave it off.
+
 A store can also lie behind a web address: `fetch` then reads only the blocks it needs.
 
 ### 14.3 The licence follows from the data
