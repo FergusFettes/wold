@@ -16,3 +16,20 @@ drop: "if one or two fails the rule is dropped. If three alone fails it is only 
 expected: "all three pass; the miss falls by a third on chalk and limestone; on mudstone the rule changes little"
 if it passes: "an option by name, off, paired with `deep` on chalk; then deep_store.yaml's 25 chalk squares and nine chalk gauges again. No default moves here"
 licences: "the pits' places and depths stay on this machine; only shares and misses are told"
+result on the pits:  # 1,962 judged
+  marks: "one and two FAILED: the miss rises from 0.024 m to 0.085, on chalk from 0.061 to 0.122, on limestone from 0.043 to 0.126. Three met: rank 0.702 for 0.558. By the marks the rule is dropped"
+  DSKL beside it: "the same way: 0.090 for 0.039"
+  the judge was half blind: >
+    found after the score. DROCK names rock in 5 % of pits, and in 10 % on bare chalk, where a third of the pits are of the shallow, lithomorphic soils that by their name have chalk within 30 cm. 67 of 216 pits on bare chalk end
+    within 60 cm and name no rock, and were scored as soil that goes on. By where the pits end the middle is 0.65 m on chalk, 0.70 on limestone, 0.95 on sandstone. So a pit without rock could only count against a thin soil, never for it
+  the pits are spent for this: "their ends have been looked at by rock"
+a second judging, on ground not looked at:  # written before a boring's depth was read for this
+  why: "the first mark stands as failed. This asks whether the rule or the judge was at fault, on the Soil Survey's auger borings, building part, whose depths have not been read here for soil depth"
+  bottom: "the lowest depth listed; a boring that goes to 1 m or on (999 too) is soil past 1 m. One that ends sooner is taken to have met something hard. No boring says why it ended, so this leans thin, as DROCK leaned deep: the truth lies between"
+  weight: "each 20 km square counts once, as borings lie in clusters; the same ground left out as for the pits"
+  marks:
+    A: "the mean miss falls in 95 % of draws of 100 km blocks: on all, and on bare chalk, bare limestone, and other bare rock, each told apart"
+    B: "shallow lithomorphic soils (major group 3 of the Soil Survey), told by the surveyor from the profile and not from where the boring ends, are ranked higher by the new rule than by today's, on bare ground, in 95 % of draws"
+    C: "the new rule's miss is under that of the best single depth"
+  reading: "a rock that passes A, with B and C met, is offered to orch by name with the pits' failure beside it. Nothing is taken by me: the order was to drop the rule if the pits' error did not fall"
+  expected: "A met on chalk and limestone, not surely on other rock; B met; C met narrowly"
