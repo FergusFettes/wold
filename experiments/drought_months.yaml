@@ -1,0 +1,5 @@
+# Scorer: drought_months.py. A LOOK at building places already scored: it can suggest and prove nothing, and nothing changes on it
+question: "orch's and the librarian's, after birch: at Tychy 2018, dry early, cost much and 2015, dry late, nothing. Does shortage counted from April to July name each kind's bad years better than the whole season's?"
+way: "at each building place of 12 years or more the correlation of a year's loss, against the five before, with its shortage at 170 mm: over the whole season (all warm months for pine), April to July, August to October, and August to October of the year before. Places drawn again for the range"
+known before: "Tychy's years, and that birch's r is about nil over the whole season"
+expected: "April to July better for birch by 0.1 to 0.3 and for oak by 0.03 to 0.1; a tie for beech and pine; the late months of the year before tell something for beech alone"

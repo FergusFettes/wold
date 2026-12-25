@@ -37,8 +37,8 @@ def limits():
     return {"as now": now, "all one down": {k: move(k, -1) for k in now}, "all one up": {k: move(k, 1) for k in now}, "elm up": now | {"elm": move("elm", 1)}, "lime down": now | {"lime": move("lime", -1)}}
 
 
-def index(pr, pet, tas, store, leaf):
-    """weald's water.forclim_bucket by year, (places, years) from (places, years, 12); with `leaf` only April to October count. The first year is nan: each is run after the one before."""
+def index(pr, pet, tas, store, leaf, months=None):
+    """weald's water.forclim_bucket by year, (places, years) from (places, years, 12); with `leaf` only April to October count, or only `months`, 12 of yes and no. The first year is nan: each is run after the one before."""
     out = np.full(pr.shape[:2], np.nan)
     for y in range(1, pr.shape[1]):
         w, snow = np.full(len(pr), float(store)), 0.0
@@ -53,7 +53,7 @@ def index(pr, pet, tas, store, leaf):
                 d = np.maximum(pet[:, k, m] - caught, 0)
                 e = np.minimum(water.TM_CW * w / store, d)
                 w = np.clip(w + p - caught - white + melt - e, 0, store)
-                on = (t >= water.TM_DTT) & (LEAF[m] or not leaf)
+                on = (t >= water.TM_DTT) & (months[m] if months is not None else LEAF[m] or not leaf)
                 e_sum, d_sum = e_sum + e * on, d_sum + d * on
         out[:, y] = np.where(d_sum > 0, e_sum / np.maximum(d_sum, 1e-9), 1.0)
     return out
