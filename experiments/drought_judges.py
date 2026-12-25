@@ -177,9 +177,9 @@ def air(path):
 
 
 def stands_at(path, stands):
-    """By kind: rain and warmth, (nodes, years, 12), at the nodes of the weather's grid where it stands, their latitude, and which are not Spain's."""
+    """By kind: rain and warmth, (nodes, years, 12), at the nodes of the weather's grid where it stands, their latitude, which are not Spain's, and the weather's own evaporation by Penman and Monteith."""
     d = np.load(path)
-    by = {k: np.moveaxis(d[k], (0, 1), (-2, -1)) for k in ("ppt", "tmax", "tmin")}  # (rows, columns, years, 12)
+    by = {k: np.moveaxis(d[k], (0, 1), (-2, -1)) for k in ("ppt", "tmax", "tmin", "pet")}  # (rows, columns, years, 12)
     near, spain = defaultdict(set), set()
     for r in ours_to_read(stands):
         y, x = float(r["lat"]), float(r["lon"])
@@ -194,12 +194,12 @@ def stands_at(path, stands):
         pr, tas = by["ppt"][a, b], (by["tmax"][a, b] + by["tmin"][a, b]) / 2
         ok = np.isfinite(pr).all((1, 2)) & np.isfinite(tas).all((1, 2))
         pr, tas, rest = pr[ok].astype(float), tas[ok].astype(float), rest[ok]
-        yield kind, pr, tas, d["lat"][a][ok], rest
+        yield kind, pr, tas, d["lat"][a][ok], rest, by["pet"][a, b][ok]
 
 
 def ranges(path, stands):
     sets = limits()
-    for kind, pr, tas, lat, rest in stands_at(path, stands):
+    for kind, pr, tas, lat, rest, _ in stands_at(path, stands):
         thorn = np.stack([thornthwaite(tas[:, y], lat) for y in range(tas.shape[1])], 1)
         for leaf in (True, False) if kind != "pine" else (False,):
             judge = leaf or kind == "pine"

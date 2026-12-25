@@ -1,8 +1,9 @@
 """Growth falling in a straight line with the shortage of water: its slopes from half the ring places, judged on the rest (drought_line.yaml).
 
-uv run --with-editable WEALD python experiments/drought_line.py fit RINGS.csv                       writes the two ends beside this file; opens the fitting half alone
-uv run --with-editable WEALD python experiments/drought_line.py judge RINGS.csv
-uv run --with-editable WEALD python experiments/drought_line.py ranges AIR.npz STANDS.csv"""
+uv run --with-editable WEALD python experiments/drought_line.py fit RINGS.csv [EVAPORATION]                 writes the two ends beside this file; opens the fitting half alone
+uv run --with-editable WEALD python experiments/drought_line.py judge RINGS.csv [EVAPORATION]
+uv run --with-editable WEALD python experiments/drought_line.py ranges AIR.npz STANDS.csv [EVAPORATION]
+EVAPORATION is warmth, Thornthwaite's of each year, or runs, as a run of wold hands the trees: Thornthwaite's average month swung by Penman-Monteith's years."""
 
 import csv
 import sys
@@ -17,16 +18,24 @@ from wold.sources import Raw, records
 from wold.sources.climate import thornthwaite
 
 HERE = Path(__file__)
-ENDS = HERE.with_name("drought_line_ends.yaml")
+ENDS = {"warmth": HERE.with_name("drought_line_ends.yaml"), "runs": HERE.with_name("drought_line_ends_runs.yaml")}
 COUNTED, LENT = ("oak", "beech", "pine"), ("elm", "lime", "hazel", "birch")
-STORE = 170.0
+STORE, BASE = 170.0, (1971, 2010)  # mm; the years whose average the swings are of
 
 
 def line(b, short):
     return np.maximum(1 - b * short, 0)
 
 
-def places(path, halves):
+def evaporation(form, warmth, penman, base):
+    """Of (..., years, 12): `warmth` itself, or its average over `base` (years, yes or no) swung as `penman` swings about its own."""
+    if form == "warmth":
+        return warmth
+    mean = lambda a: a[..., base, :].mean(-2, keepdims=True)  # noqa: E731
+    return mean(warmth) * penman / np.maximum(mean(penman), 1e-9)
+
+
+def places(path, halves, form="warmth"):
     """Each place and kind of these halves: growth in each year over the five before, the shortage in that year and in those, the graded curve's loss, and which years are the driest tenth and the worst."""
     half = {r["place"]: r["half"] for r in csv.DictReader(open(HERE.with_name("drought_line_deal.csv")))}
     rows, where = defaultdict(dict), {}
@@ -41,7 +50,8 @@ def places(path, halves):
         lat, lon = where[place]
         c = records.terraclimate(raw, lon, lat)
         at = {int(y): n for n, y in enumerate(c["years"]) if n}
-        i = index(c["pr"][None], thornthwaite(c["tas"], np.full(len(c["tas"]), lat))[None], c["tas"][None], STORE, kind != "pine")[0]
+        pet = evaporation(form, thornthwaite(c["tas"], np.full(len(c["tas"]), lat)), c["pet"], (c["years"] >= BASE[0]) & (c["years"] <= BASE[1]))
+        i = index(c["pr"][None], pet[None], c["tas"][None], STORE, kind != "pine")[0]
         ys = [y for y in count if y in at and all(b in count and b in at for b in range(y - BEFORE, y))]
         if not ys:
             continue
@@ -60,8 +70,8 @@ def ours(p, b, on):
     return 1 - line(b, p["short"][on]) / np.maximum(line(b, p["shorts"][on]).mean(1), 1e-9)
 
 
-def fit(path):
-    got = [p for p in places(path, ("fit",)) if p["is_dry"]]
+def fit(path, form="warmth"):
+    got = [p for p in places(path, ("fit",), form) if p["is_dry"]]
     ends = {}
     for kind in COUNTED:
         own = [p for p in got if p["kind"] == kind]
@@ -76,7 +86,7 @@ def fit(path):
         ends[kind] = slopes
     flat = {k: float(np.round(np.median([p["lost"][p["dry"]].mean() for p in got if p["kind"] == k]), 3)) for k in COUNTED}
     lent = {"kind": min(v["kind"] for v in ends.values()), "hard": max(v["hard"] for v in ends.values())}
-    ENDS.write_text("# Written by drought_line.py fit, from the fitting half\n" + yaml.safe_dump({"slopes": ends, "lent": lent, "flat loss": flat}, sort_keys=False))
+    ENDS[form].write_text(f"# Written by drought_line.py fit, from the fitting half; evaporation by {form}\n" + yaml.safe_dump({"slopes": ends, "lent": lent, "flat loss": flat}, sort_keys=False))
     print("lent to", ", ".join(LENT), lent, "; flat loss", flat)
 
 
@@ -85,9 +95,9 @@ def near(a, b):
     return b / 2 <= a <= 2 * b
 
 
-def judge(path):
-    e = yaml.safe_load(ENDS.read_text())
-    got = list(places(path, ("judge", "fresh")))
+def judge(path, form="warmth"):
+    e = yaml.safe_load(ENDS[form].read_text())
+    got = list(places(path, ("judge", "fresh"), form))
     fails, worse, mid = defaultdict(set), set(), lambda v: float(np.median(v))
     for kind in COUNTED:
         b = e["slopes"][kind]
@@ -129,13 +139,14 @@ def judge(path):
     print("kinds without a slope of their own:", {k: sorted(v) for k, v in fails.items()} or "none", f"; no better than graded: {sorted(worse) or 'none'}; THE LINE {'IS OUT' if len(fails) >= 2 or len(worse) >= 2 else 'STANDS so far, but for the ranges'}")
 
 
-def ranges(path, stands):
-    e = yaml.safe_load(ENDS.read_text())
-    for kind, pr, tas, lat, _ in stands_at(path, stands):
+def ranges(path, stands, form="warmth"):
+    e = yaml.safe_load(ENDS[form].read_text())
+    for kind, pr, tas, lat, _, penman in stands_at(path, stands):
         b = e["slopes"].get(kind) or (e["lent"] if kind in LENT else None)
         if b is None:
             continue
         thorn = np.stack([thornthwaite(tas[:, y], lat) for y in range(tas.shape[1])], 1)
+        thorn = evaporation(form, thorn, penman, np.full(tas.shape[1], True))
         s = {q: 1 - index(pr, thorn, tas, q, kind != "pine")[:, 1:] for q in (STORE, 240.0)}
         for end, v in b.items():
             over = [((line(v, s[q]) < 0.25).mean(1) > 1 / 3).mean() for q in s]

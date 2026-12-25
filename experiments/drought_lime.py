@@ -19,7 +19,7 @@ def main(path, sites):
     count = defaultdict(dict)
     for r in csv.DictReader(open(path)):
         count[r["kind"]][int(r["year"])] = float(r["grew"])
-    raw, e = Raw.default(), yaml.safe_load(ENDS.read_text())
+    raw, e = Raw.default(), yaml.safe_load(ENDS["warmth"].read_text())
     slopes = {"lime": e["lent"], "beech": e["slopes"]["beech"]}
     places = [(float(r["lat"]), float(r["lon"])) for r in csv.DictReader(open(sites))]
     weather = [(lat, records.terraclimate(raw, lon, lat)) for lat, lon in places]
