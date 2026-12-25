@@ -73,3 +73,10 @@ for wights, days and depth at stations, written before any snow depth is read:  
   expected: "lowland 0.8 to 1.1, PASS; uplands 1.1 to 1.4, a draw; glens 1.3 to 1.7, FAIL, for the rule keeps snow too long where months are cold. Depth 0.7 to 1.3, PASS. Cold months 1.0 to 1.2"
   care: "Spencer fitted his density at Braemar and Dalwhinnie, so their depths are no test. Under trees nothing is measured here: the catch of the crowns (0.3) and the slower melt (Kuusisto) are used as they stand"
   if a group fails: "it is told as not known there, and no number is turned to mend it"
+stations, result:  # 37 building stations, 14, 16 and 7; October to April
+  days: "FAIL in all three, and by the same amount: 1.29 of those seen in the lowland south (5 days a winter seen), 1.30 in the uplands (19), 1.36 in Highland glens (14.5). Asked 0.75 to 1.25. Balmoral 31 for 32, Braemar 42 for 46, Dalwhinnie 54 for 37"
+  depth: "uplands 0.88 and glens 1.05 of the middle depth seen, 3 to 7 cm: PASS. Lowland 0.54, 2 cm for 3 to 4: FAIL"
+  cold months: "under -1 degC 27 days for 24 in the uplands, 28 for 24 in the glens: PASS, on 30 and 18 months. The lowland has too few"
+  where the days go wrong: "months of -1 to 3 degC, half as many again in the uplands and a third in the glens; over 3 degC they are right in the south and the glens"
+  so: "the pattern holds and snow lies a third too long in thawing months. Low hills by the sea are worst, Cwmystwyth 12 for 3 and the edge of Dartmoor 12 for 3. No number is turned. No field is made"
+  a cold time: "a winter whose months lie under -1 degC is told within a fifth. No such lowland month was among those scored, so there it is not known"
