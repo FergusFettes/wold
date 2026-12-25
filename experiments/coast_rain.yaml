@@ -1,0 +1,11 @@
+# The rain of the 811 coastal squares that HadUK-Grid leaves out: CHELSA's, as the store has it, or HadUK's own carried out to them. Written before the hidden squares were scored
+why: "beside the squares HadUK gives, CHELSA's rain jumps: 307 pairs of neighbours within 50 m of height differ by over 200 mm a year, the worst by 1,024. carried_in(), which already carries sun and wind to such squares, leaves 1 pair. Seen before this was written"
+the question: "whether it is also nearer the truth, and not only smooth"
+hidden: >
+  coastal squares that HadUK does give, on building squares of haduk_split.csv alone: land beside sea or beside a square it leaves out. A 10 km block's coastal squares are hidden together, one block in five at a time, all five in turn, and given
+  back from what is left. HadUK there is the measure, and is itself drawn from gauges, so this asks only for its own coast
+marks:
+  rain: "mean miss of the year's rain by carried_in under CHELSA's, in 95 % of 1,000 draws of 100 km squares"
+  warmth: "the same asked of the mean temperature; told, and carried only if met"
+if met: "offered to wold-maps as a commit for cut.py, for the next store cut. No store is changed: 811 squares do not earn a national store of their own"
+expected: "rain met, its miss a half of CHELSA's or less; warmth a near tie"
