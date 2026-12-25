@@ -927,3 +927,20 @@ def test_a_deep_store_gives_in_full_and_then_slows():
     assert np.allclose(b.stored() - b.start, b.books[..., 0] - b.books[..., 1:].sum(-1), atol=1e-6)
     with pytest.raises(ValueError, match="one store"):
         Engine(replace(PLACES, deep=deep, deep_free=deep), ["detailed"], ["simple"], ["on"])
+
+
+def test_a_store_that_goes_with_the_crowns_keeps_what_is_missing():
+    """Grass's store in the open and the wood's under closed crowns; water missing stays missing, and what the deeper ground brings is booked."""
+    deep = np.where(np.isin(PLACES.habitats, ("mid_slope", "steep")), 360.0, 0.0) * np.ones((3, 1))
+    grass = np.stack([100.0 * (deep > 0), 290.0 * (deep > 0)], -1)
+    e = Engine(replace(PLACES, deep=deep, deep_free=100.0 * (deep > 0), deep_grass=grass), ["simple"], ["simple"], ["on"])
+    assert e.cap[0, 2] == 290
+    for m in range(8):
+        e.month(TAS[None, :, m], PR[None, :, m], PET[None, :, m])
+    gone = e.cap - e.state["soil"][0]
+    e.accept(np.full((1, *PLACES.area.shape), 0.5))
+    assert e.cap[0, 2] == 325 and np.allclose((e.cap - e.state["soil"][0])[:, 2:], gone[:, 2:])
+    e.accept(np.zeros((1, *PLACES.area.shape)))
+    assert np.allclose(e.cap - e.state["soil"][0], gone) and np.abs(e.residual()).max() < 1e-7
+    with pytest.raises(ValueError, match="one run"):
+        Engine(e.places, ["simple"] * 2, ["simple"] * 2, ["on"] * 2)

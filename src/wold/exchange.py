@@ -15,7 +15,17 @@ from numpy.typing import ArrayLike
 
 from .engine import Engine, storm
 from .engine.core import FLOODED
-from .engine.params import CANOPY, COVER_TEXTURE, DAYS, DEEP, NITROGEN, VALUE
+from .engine.params import (
+    CANOPY,
+    COVER_TEXTURE,
+    DAYS,
+    DEEP,
+    DEEP_CLAY,
+    DEEP_ENDS,
+    DEEP_SAND,
+    NITROGEN,
+    VALUE,
+)
 from .engine.site import read_cells
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .history.climate import box
@@ -27,7 +37,7 @@ from .rivernet import net
 from .settings import mark
 from .sources import Raw
 from .sources.climate import DAYS as MONTHS
-from .sources.ground import SUPERFICIAL, SUPERFICIAL_BASE
+from .sources.ground import DRIFT_UNITS, ROCK_UNITS, SUPERFICIAL, SUPERFICIAL_BASE
 from .sources.records import haduk_years
 from .store import fetch, load_manifest
 
@@ -118,12 +128,13 @@ class MapGround:
     share of its ground still at pH 5 or over, in that century, or today without `grown`; none of a bog, nor of water. It only tells the trees; `base_status` stays as it is.
     `deep`: on slopes whose rock lies bare of drift roots draw on the rock's water too, as measured (engine.params.DEEP), however thin the soil: chalk so far, the north's lent Hampshire's numbers. With other rocks
     not yet counted a map of many rocks shows an edge at the chalk that the rule partly made: for windows on chalk only.
+    "low" or "high": clay and sand too, at either end of what was measured, with one store under crowns and a lesser under grass (engine.params.DEEP_ENDS).
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool = False, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": True} if deep else {}), **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool | str = False, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -152,7 +163,16 @@ class MapGround:
             bare_rock = np.nan_to_num(f["superficial_class"][self.at], nan=-1) == SUPERFICIAL.index("none_mapped")
             free, store_mm = np.array([DEEP.get(r, (0.0, 0.0)) if b else (0.0, 0.0) for r, b in zip(p.rock, bare_rock, strict=True)]).reshape(-1, 2).T
             slopes = ~np.isin(p.habitats, ("water", *FLOODED))
-            p = replace(p, deep=store_mm[:, None] * slopes, deep_free=free[:, None] * slopes)
+            under = np.stack([free, store_mm] * 2)  # under crowns, then under grass; mm given in full, then held
+            if deep is not True:
+                if deep not in DEEP_ENDS:
+                    raise ValueError(f"deep is True, for chalk alone, or one of {', '.join(DEEP_ENDS)}, not {deep!r}")
+                rock, drift = (np.nan_to_num(f[k][self.at]).astype(int) for k in ("rock_unit", "drift_unit"))
+                for name, (rocks, drifts) in (("clay", DEEP_CLAY), ("sand", DEEP_SAND)):
+                    on = (bare_rock & (drift == 0) & np.isin(rock, [ROCK_UNITS.index(u) for u in rocks])) | np.isin(drift, [DRIFT_UNITS.index(u) for u in drifts])
+                    under[:, on] = np.array(DEEP_ENDS[deep][name])[:, None]
+            free, store_mm, *grass = (v[:, None] * slopes for v in under)
+            p = replace(p, deep=store_mm, deep_free=free, deep_grass=None if deep is True else np.stack(grass, -1))
         how = {"steps": {"simple": water_steps, "detailed": water_steps}, "level": "start" if water_steps == 1 else "mean"}
         self.grown, self.age, self.head = grown, None, None
         if grown is not None:

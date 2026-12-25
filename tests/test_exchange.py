@@ -459,3 +459,17 @@ def test_roots_draw_on_bare_chalk_and_on_nothing_else(ground, monkeypatch):
     g = ground(1, deep=True)
     assert (g.engine._free > 0).tolist() == [[False, False, on] for on in (True, False, False, True, False)] and g._how["deep"] and "deep" not in ground(1)._how
     assert np.array_equal(ground(1).engine.cap[1], g.engine.cap[1]) and g.engine.cap[0, 2] == 370
+
+
+def test_clay_and_sand_have_two_ends_and_two_covers(ground, monkeypatch):
+    whole, fetched = exchange.read_cells, exchange.fetch().fields
+    fetched["superficial_class"], fetched["drift_unit"] = np.array([[0, 0, 1], [0, 2, 0]]), np.array([[0, 0, exchange.DRIFT_UNITS.index("clayey_till")], [0, 2, 0]])
+    fetched["rock_unit"] = np.full((2, 3), exchange.ROCK_UNITS.index("older_hard_rock"))
+    fetched["rock_unit"][0, 1] = exchange.ROCK_UNITS.index("soft_clay")
+    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (exchange.replace(p, rock=["chalk"] + ["mudstone_shale"] * 4), f))(*whole(*a)))
+    g = ground(1, deep="high")
+    assert g.engine.cap[:, 2].tolist() == [370, 290, 290, 90, 180]
+    g.engine.accept(np.ones((1, 5, 3)))
+    assert g.engine.cap[:, 2].tolist() == [370, 360, 360, 90, 270] and g._how["deep"] == "high"
+    with pytest.raises(ValueError, match="low, high"):
+        ground(1, deep="middle")

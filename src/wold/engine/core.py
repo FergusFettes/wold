@@ -92,6 +92,7 @@ class Places:
     rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
     deep: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm that soil and rock together hold for roots; 0 where the soil's own water is all. Not under a floor. For the soil level "simple"
     deep_free: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm of it given in full before use slows
+    deep_grass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats, 2), the same two, free first, where no crowns stand; `deep` is then under closed crowns, and between them it goes with cover. For one run
 
 
 @dataclass
@@ -496,6 +497,7 @@ class Engine:
         self._fed = np.array([x != "off" for x in self.canopy])
         self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
         shape = (self.runs, *p.area.shape)
+        self.seen = np.zeros(shape)  # no crowns until `accept` says otherwise
         self._derive()
         two = self._two = self._soil == SOIL.index("detailed")
         self.state = {
@@ -504,7 +506,6 @@ class Engine:
             "snow": np.zeros(shape), "held": np.zeros(shape), "table": np.zeros(shape[:2]),
         }
         self.state = {k: np.ascontiguousarray(v, float).copy() for k, v in self.state.items()}
-        self.seen = np.zeros(shape)  # no crowns until `accept` says otherwise
         self.supply: dict[str, np.ndarray] = {}
         self.scale: dict[str, np.ndarray] = {}
         self.log: list[tuple] = []
@@ -552,12 +553,7 @@ class Engine:
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
         self._free = none.copy()
-        if p.deep is not None:
-            if "detailed" in self.soil:
-                raise ValueError("water from under the soil is for one store, not two layers")
-            deep = (np.broadcast_to(p.deep, none.shape) > 0) & (self._base == 0)
-            self.cap = np.where(deep, np.maximum(p.deep, self.cap), self.cap)
-            self._free = np.where(deep, p.deep_free, 0.0)
+        self._root()
         self._loose = none.copy() if p.loose is None else np.ascontiguousarray(p.loose, float)
         self._fall = none.copy()  # slope over its length, which is twice the mean distance to a channel
         if p.slope is not None:
@@ -694,9 +690,32 @@ class Engine:
 
     # ---- from outside ----------------------------------------------------------------------------
 
+    def _root(self) -> None:
+        """What roots reach under the soil, where the places say so and no floor holds water up."""
+        p = self.places
+        if p.deep is None:
+            return
+        if "detailed" in self.soil:
+            raise ValueError("water from under the soil is for one store, not two layers")
+        holds, free = p.deep, p.deep_free
+        if p.deep_grass is not None:
+            if self.runs > 1:
+                raise ValueError("a store that goes with the crowns is for one run")
+            c = self.seen[0]
+            free, holds = (p.deep_grass[..., i] * (1 - c) + v * c for i, v in enumerate((free, holds)))
+        deep = (p.deep > 0) & (self._base == 0)
+        self.cap = np.where(deep, holds, self.cap)
+        self._free = np.where(deep, free, 0.0)
+
     def accept(self, cover: np.ndarray) -> None:
         """Crown cover (0-1) of each run, place and habitat, for runs whose canopy feeds back."""
         self.seen = np.clip(np.broadcast_to(cover, self.seen.shape), 0.0, 1.0).astype(float)
+        if self.places.deep_grass is not None:  # roots reach further down, or less far: what is missing from the store stays the same
+            was, soil = self.cap, self.state["soil"]
+            self._root()
+            new = np.clip(soil + self.cap - was, 0.0, np.maximum(self.cap, 0.0))
+            self.books[..., FLUXES.index("edited")] += ((new - soil) * self.ground.area).sum(-1)
+            self.state["soil"] = np.ascontiguousarray(new)
 
     def edit(self, store: str, change, why: str) -> np.ndarray:
         """Add water (mm; negative takes it) to a store: `soil`, `subsoil` and `snow` by habitat, `table` by
