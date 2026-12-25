@@ -19,3 +19,15 @@ known before the fit: "the reviewer counted 1976 on the fitting half: oak 0.27, 
 expected:
   slopes: "oak 0.3 to 0.9, beech 0.9 to 2.1, pine 0.5 to 1.2"
   marks: "1 met by all three; 2 met by all three, beech the nearest to too little; 3 not met, or by a hair; 4 met by oak and pine by far, by beech; 5 met; 6 oak and beech met, birch met, for the lent range is wide"
+result:  # drought_line.py; slopes in drought_line_ends.yaml, frozen (b84c8ec) before the judging half was opened
+  slopes, kind and hard end: {oak: [0.41, 1.28], beech: [0.82, 2.35], pine: [0.66, 1.50], "elm, lime, hazel, birch, lent": [0.41, 2.35]}
+  1 size, counted and ours: "MET by all. Kind end, driest tenth: oak 0.08, 0.08; beech 0.17, 0.15; pine 0.12, 0.15. Hard end, worst tenth: 0.27, 0.27; 0.49, 0.53; 0.38, 0.37. By place outside half to twice, kind end: 21, 18 and 45 %"
+  2 the dry year 1976, counted, hard end, kind end, graded: "MET by all. Oak, 12 places: 0.26, 0.32, 0.08, 0.61; beech, 7: 0.50, 0.70, 0.21, 0.63; pine, 15: 0.45, 0.44, 0.19, 0.44"
+  3 shortage, mean miss at the kind end and of one flat loss: "oak 0.131, 0.130: NOT shown; beech 0.186, 0.197 and pine 0.171, 0.172: met, pine by a hair. So the size is right, and that a worse shortage takes more is hardly shown"
+  4 against the graded curve: "better for all three: 0.131 for 0.378, 0.186 for 0.274, 0.171 for 0.249. The hard end is no better than graded for beech and pine, 0.318 and 0.251: it is an end"
+  5 ranges, hard end: "MET: 7 % of lime's nodes, 5 of elm's, 3 or less of the rest"
+  6 fresh, counted and the two ends: "oak, 6 places: 0.06, 0.09 to 0.30, met; beech, 6: 0.23, 0.19 to 0.64, met; pine, 3 dry of 4: 0.10, 0.17 to 0.47, told. BIRCH, 3: -0.07, 0.06 to 0.63, FAILED: it grew no less in the years our index calls dry; two of its places have rings only from the 1990s"
+verdict: "THE LINE STANDS, with a slope of their own for oak, beech and pine. Birch is told as misfitted by the lent range, which is not widened"
+forecast: "right but for birch, and beech's shortage, which earns its place where it was foretold not to"
+for the trees' engine: "growth is the square root of the product of its factors, so the drought factor is (1 - b x shortage) squared, nil from a shortage of 1 / b: 0.78 for oak, 0.43 for beech and the lent kinds, 0.67 for pine, all at the hard end"
+care: "both ends always. Fitted on 170 mm. Not parted by it: elm from lime, hazel or birch. It is grown trees' growth, not seedlings, nor deaths; what is lost the year after is left out. The judging places had been seen, all but the fresh ones"
