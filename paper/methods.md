@@ -1,8 +1,8 @@
-<!-- methods.md is built from methods.src.md by scripts/paper.py; edit the latter -->
+<!-- built from paper/chapters by scripts/paper.py; edit those -->
 
-# wold: the ground under a model forest
+# wold: the ground, water and weather of Britain under a model forest
 
-## Introduction
+## 1. What wold is, and what it must not be used for
 
 **A model forest is only as good as the ground it stands on.** Many forest models give each site a climate and a store of soil water. The ground between two sites can still differ more than their climates do. In one square kilometre of Britain, a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees.
 
@@ -12,9 +12,7 @@
 
 **We want it for two jobs.** The first is to help people think about restoring woodland on real land. The second is to run Britain's landscape forward from the end of the last ice age and compare it with what pollen and peat record. The second is the harder test, because the answers are already in the ground.
 
-**It is not ready for either.** About half its rules and numbers are assumptions, it fails many of its tests (section 9), and its effects on the forest depend on a tree-growth rule with a known fault (section 10).
-
-## 1. Purpose and patterns
+**It is not ready for either.** About half its rules and numbers are assumptions, it fails many of its tests (section 10), and its effects on the forest depend on a tree-growth rule with a known fault (section 11).
 
 **wold says what the ground offers trees.** It has two parts. The *cutter* turns open maps into a grid of cells, each with shares of eight habitats and their conditions. The *engine* steps soil water, and separately soil acidity, on such cells through time.
 
@@ -24,7 +22,7 @@ It is for asking how ground, water and weather change which trees grow in Britai
 - flood risk or river levels: the river in the engine never moves;
 - the state of a real field, farm or nature reserve: soil depth, texture and base status come from rules, not a survey;
 - drained, embanked or pumped land: none of these is represented ([`GAP 4`](gaps.md));
-- soil pH on lowland sand: the model fails there (section 9);
+- soil pH on lowland sand: the model fails there (section 10);
 - a forecast for a given year: weather is drawn at random from the record.
 
 **Patterns it is judged by:**
@@ -43,7 +41,9 @@ It is for asking how ground, water and weather change which trees grow in Britai
 | Water level in a fen | Wicken Fen | summer passes, winter 0.33 m too dry |
 | Topsoil texture; gleyed soil | European soil profiles; National Soil Inventory | fails |
 
-## 2. Entities, state variables and scales
+## 2. The whole in one picture and one table
+
+### 2.1 Entities, state variables and scales
 
 **The entity is a habitat within a cell.** Habitats in a cell share its weather and one water table. They do not otherwise exchange water.
 
@@ -72,7 +72,7 @@ It is for asking how ground, water and weather change which trees grow in Britai
 
 The eight habitats are open water, riverbank, floodplain, valley floor, lower, middle and upper slope, and steep ground. Water holds no trees. The *riverbank* means the top of the bank, not its face.
 
-## 3. Process overview and scheduling
+### 2.2 Process overview and scheduling
 
 **The cutter runs once, before any simulation.** In order: read terrain, water, rock and climate; find flow directions with mapped rivers cut in; add up drained area and runoff; mark channels and floodplains; measure heights; share each pixel between water, bank and one other habitat; average each habitat over the cell.
 
@@ -86,14 +86,356 @@ The eight habitats are open water, riverbank, floodplain, valley floor, lower, m
       - *one store* (`simple`, `fine`): set what roots draw from the water held before this step's rain; add the rain and take the draw; then drain what is over capacity;
       - *two layers* (`detailed`): add the rain to the top layer; pass what is over its capacity to the layer below, and drain what is over capacity there; only then let roots draw, from the top layer first.
    4. Let water rise to meet demand the soil did not.
-   5. Add all habitats' drainage to the shared table, less what rose. Let the table drain to the stream, and send there anything that would lift the table above its cap (section 7.6).
+   5. Add all habitats' drainage to the shared table, less what rose. Let the table drain to the stream, and send there anything that would lift the table above its cap (section 5.4).
 3. At the year's end return, for each habitat, the drought index and the wetness, both over months of 5.5 °C or more. Also the depth of the water below the surface in each month.
 
 Habitats are treated in turn, but all see the table as it stood at the start of the step, so their order does not matter.
 
 Acidity is not in this loop. It runs alone, on average drainage and prescribed litter.
 
-## 4. The boundary with weald
+### 2.3 Design concepts
+
+- **Basic principles.** Water balance by bucket, as in the ForClim forest model, extended with a second soil layer and a shared water table. The soil, the water table and the crowns' effect on water each have a level `off`, so their effects can be measured by switching them.
+- **Emergence.** Drought, and which habitats draw on groundwater, follow from weather, soil and height. Habitat areas and flood days do not emerge: they are imposed.
+- **Interaction.** Habitats in a cell interact only through the water table.
+- **Stochasticity.** Which recorded year comes next is random. Nothing else in wold is.
+- **Observation.** Drought index, wetness, every store and flux, and two checks: water and bases unaccounted for.
+- **Do not apply.** Adaptation, objectives, learning, prediction, sensing and collectives: ground makes no decisions.
+
+### 2.4 How a run starts
+
+**Start.** Soil full, no snow, table at stream level, no crowns. Acidity starts with exchange sites full of bases and an assumed carbonate share, which at some places still affects pH after 6,000 years.
+
+## 3. How to read a rule
+
+Every rule and number in the modelling code has a record of its source and a status: *measured*, *published*, *adapted*, or *prior*, a value assumed without a source. The records are listed as [rules](tables/rules.md), [constants](tables/constants.md) and [lookup tables](tables/tables.md):
+
+| of | measured | published | adapted | prior |
+|---|---|---|---|---|
+| rules | 11 | 29 | 35 | 38 |
+| constants | 17 | 34 | 5 | 45 |
+| tables | 20 | 42 | 10 | 115 |
+
+Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.
+
+## 4. The maps
+
+### 4.1 Input data
+
+**Sources for Britain:**
+
+| Input | Source |
+|---|---|
+| terrain | OS Terrain 50, 50 m |
+| water, rivers, names of water | OS VectorMap District, Open Rivers, Open Names; HydroLAKES |
+| rock and its cover | BGS Geology 625k |
+| average climate, 1981 to 2010 | HadUK-Grid 1 km; CHELSA 2.1 where it has none, and for sunshine |
+| year-to-year departures of rain, 1950 to 2025 (76 years) | HadUK-Grid monthly, 5 km |
+| year-to-year departures of warmth and evaporation, the same years | TerraClimate, about 4 km |
+
+Every raw file is checked against a recorded sha256. `wold sources` lists versions and licences.
+
+**Windows.** Each place was cut in a 21 km window with one more kilometre around it. A river that rises outside its window comes out too small. At two of the twelve places the window alone would do this: Newark, where it holds 344 of the Trent's 7,914 km², and Glen Affric. Their cuts take in the rivers' upstream land as well (`experiments/cut_rivers.sh`, `experiments/cut_off.py`). In Britain, `wold cut` warns when a mapped river loses more than a tenth of its upstream channels.
+
+### 4.2 Rivers and runoff
+
+**Yearly runoff** sizes channels and slope wetness. The engine has its own water balance and does not use it.
+
+$$Q = P - \frac{P}{\left(1 + (P/PET)^{2}\right)^{1/2}}$$
+
+$P$ and $PET$ are yearly rain and potential evaporation, mm (Turc 1954; Pike 1964).
+
+**Potential evaporation** follows Thornthwaite (1948), because ForClim's drought tolerances assume it:
+
+$$PET_m = 16 \left(\frac{10\,T_m}{I}\right)^{a} \frac{L_m}{12}\frac{d_m}{30}, \qquad I = \sum_m \left(\frac{T_m}{5}\right)^{1.514}$$
+
+$T_m$ is the month's mean temperature (°C, not below 0), $L_m$ day length in hours, $d_m$ days in the month, and $a$ a cubic in $I$. It knows nothing of wind, humidity or sunshine.
+
+**A river's months.** The engine gives each square's runoff month by month in an average year, scaled to the yearly sum above. A share of it waits in the ground, 1.00 on chalk, 0.86 on limestone, 0.90 on sand and sandstone and 0.77 elsewhere, in a store that empties over 97 days. Shares and days are fitted to winter over summer flow at 195 gauges (`experiments/autumn_rise.py`). On gauges held back the middle river is 1.21 times out in winter over summer, each month 0.24 of the mean flow out, and the year runs 0.68 months late. Yearly flow is within a factor of 2 at 96 % and within a tenth at 36 % of them. The engine's own yearly runoff differs from the formula's; every cut prints by how much.
+
+**Flow directions** come from the terrain with mapped rivers lowered by 30 m (prior), for routing only. This keeps rivers on flat land in their beds, but does not say which way they run there. So in Great Britain rivers run by the arrows of OS Open Rivers. A mapped river's level rises from the open sea along them. To cross an arrow costs as much as 1,000 km of river, so water does so only where it has no other way out. A canal counts ten times its length. Where the map breaks a river off, it goes on to the nearest within 500 m that reaches the sea. Each river pixel then leads to the next of its own river, and one that two rivers share belongs to the larger, so a ditch beside a river or an aqueduct over it takes nothing from it (`experiments/river_arrows.yaml`).
+
+**The level of a river** is the median ground of its pixels up to 250 m up and as far down it (prior), for one pixel of a narrow river may hold a bank, a bridge or a slope. On 125 squares of lidar the middle river pixel then misses by 0.63 m, against 0.76 m from its own ground.
+
+**Channels** begin where 1 km² drains to a point, or 16 km² on bare chalk. The first is a prior. The second is the median for natural river heads on chalk in OS Open Rivers.
+
+**Channel width** (m), after Hey and Thorne (1986):
+
+$$W = 3.33\,\sqrt{5\,\bar q}$$
+
+$\bar q$ is mean flow, m³/s. The factor 5, bankfull over mean flow, is a prior. The width constant sits midway between grassy (4.33) and wooded (2.34) banks.
+
+### 4.3 Habitats
+
+**Rules, in the order they win:** steep ground is 30° or more. Floodplain is ground a flood reaches. The rest goes by height over its stream: valley floor under 2 m, lower slope under 10 m, middle slope under 40 m, upper slope above. All limits are priors; the bands follow an idea of Swenson et al. (2019).
+
+**Floodplain.** Ground is flooded if it stands no higher over its river than
+
+$$h = A^{0.3}$$
+
+with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$. They give no coefficient. We use 1, a prior. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`).
+
+**Riverbank.** A strip as wide as the channel on each side, at least 5 m and at most 30 m (priors). A strip narrower than a pixel keeps its true area. Mapped water over 200 m wide counts as a lake or estuary and has no bank.
+
+**Water before people.** All experiments use the option `natural`. It removes canals, drains, reservoirs and pits by name, form or straightness, with eight assumed limits. It cannot restore what was there before.
+
+**Conditions fixed by habitat.** Flood days and scour are single values:
+
+| Habitat | Flood days a year | Scour, chance a year | Basis |
+|---|---|---|---|
+| riverbank | 2 | 0.003 | see below |
+| floodplain | 2.2 | 0.002 | days measured, see below; scour prior |
+| steep | 0 | 0.005 | prior |
+| other land | 0 | 0 | prior |
+
+- *Bank scour.* Janes et al. (2017) mapped erosion over up to 150 years. As a yearly chance of losing a bank stand it comes to 0.0012 to 0.0046.
+- *Bank flood days.* British rivers top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959; `GAP 7`).
+- *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). So the floodplain is given 2.2 days. Runs with weald also let each year's days follow the cube of the flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). The flow is that of the stream beside the place. Trees feel these days; the soil gets no water from them (`GAP 25`). Days with water left standing in hollows are not counted (`GAP 23`).
+
+## 5. Water
+
+### 5.1 Height over the water
+
+**This sets how far roots are from the water table.** On 50 m terrain the pixel that holds a small stream is mostly bank, so its height is not the water's. Heights are therefore counted from water that lies one bank height below that pixel's ground.
+
+**Bank height**, $H$ in m over the water, is a line fitted to the River Habitat Survey (`experiments/bank_height.py`). The survey itself says its dimensions are context for habitat surveys and should not be used for other purposes, so this is a rough guide:
+
+$$H = 0.497\,W^{0.421}, \qquad W \ge 1$$
+
+- *Data:* 2,703 surveys where both bank tops are where the river spills out and people have changed the channel little. The line is fitted to 1,355 of them.
+- *Test:* on the other 1,348, 70 to 89 % lie within a factor of 2, in every class of width.
+- *Why not a formula:* Nixon's, with flow at a fifth of bankfull, puts only 21 % within a factor of 2 for channels under 3 m wide, and 83 % above 50 m.
+- *What "water" means:* the level on the day of survey. 92 % of the surveys were made between May and October, and the manual asks for low, clear water, so $H$ is probably too large measured from mean flow.
+- *No correction is made*, because the surveys cannot give one. If the season set the water, depth would follow the flow expected for the month with a slope near 0.4 (Leopold and Maddock 1953). Across 17,500 surveys the slope is 0.01 ± 0.01. At 452 sites surveyed more than once it is 0.07 ± 0.06.
+- *The error is bounded.* Had the survey met half the mean flow, $H$ would be 5 to 7 % too large; at a fifth of it, 14 to 20 % (`experiments/bank_level.py`, `GAP 1`).
+
+**Other ground.** For a pixel at height $z$ whose water runs to a channel pixel at $z_c$, with pixel size $r$:
+
+$$\text{height} = z - z_c + H\,\max(1 - W/r,\ 0)$$
+
+Mapped water keeps the terrain's own height. The class limits in 7.2 use $z - z_c$.
+
+**What it leaves out:** each habitat has one mean height, though its ground varies. To test this, each habitat was split into height bands of equal area and the water run without trees (`experiments/height_bands.py`). A habitat counts as moved if the share of its area and years too dry for oak and ash, or for alder, changes by 5 points or more.
+
+- *30 of 34 habitats do not move.* On most slopes no band reaches the water; on most low ground every band is wet enough.
+- *Four move, all through alder's limit:*
+
+| Habitat | Years too dry for alder, one height | 20 bands |
+|---|---|---|
+| Holkham, lower slope | 78 % | 61 % |
+| Thursley, lower slope | 66 % | 53 % |
+| Newark, floodplain | 25 % | 18 % |
+| Wicken, floodplain | 0 % | 6 % |
+
+- *Oak and ash move most at Holkham's lower slope,* from 25 to 19 %.
+- *The bands share one flat water table.* A real one rises under higher ground, so the driest bands are probably too dry. Bands also cannot show what 50 m terrain misses (`GAP 6`).
+
+### 5.2 Canopy, rain and snow
+
+**Leaves catch a share of rain, and open ground wants less water.** For crown cover $c$ from 0 to 1:
+
+$$I = 0.3\,c\,P, \qquad D = \left[0.4 + 0.6\,c\right]\max(PET - I,\,0)$$
+
+$I$ is rain caught, lost at once; $D$ is what plants want to draw. The 0.3 is ForClim's. The 0.4 is a prior shared with weald. The canopy has three levels: closed, $c = 1$ (`off`); weald's crown cover with bare ground between crowns (`bare`); and the same with grass between them, which draws as a closed canopy does but catches no rain (`on`). Runs with trees use `on`.
+
+*What it leaves out:* the catch can exceed what the air could evaporate. It does so by 280 to 335 mm a year at the four wettest places (`experiments/water_budget.py`, `GAP 11`).
+
+**Snow.** All of it falls as snow at −1 °C or below and none at 3 °C or above, in proportion between (ForClim; Huber 2019). In the open 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980, abstract). Models fitted to Scottish snow surveys take 2 to 4.5 mm (Spencer 2016). Days are taken to spread round the month's mean by 2.7 °C, as winter days do in central England, so a month at 0 °C still melts some snow. ForClim's own rule, 0.5 mm above −1 °C on monthly means, stays as an option. It was fitted to American snow on 1 April, and it kept snow in the Scottish hills a month too long: the Findhorn carries 2.7 times more water in winter than in summer, and the model gave 1.0. It now gives 2.4 (`experiments/snow.yaml`).
+
+### 5.3 Soil water
+
+**One store** (`simple`, monthly, and in four steps under weald's trees; `fine`, in 20 steps) is ForClim's:
+
+$$E = \min\!\left(120\,\frac{W_s}{W_{max}},\ D\right), \qquad W_s \leftarrow \min(W_s + P - I - E,\ W_{max})$$
+
+$W_s$ is water in the soil and $E$ what roots draw, mm a month. Roots draw from what was held before the step's rain; the excess then drains. Source: Bugmann (1996, pp. 2060 to 2061). A test holds it to weald's own copy within 1 part in 10¹².
+
+**Two layers** (`detailed`, 20 steps) split the store at 0.3 m. Rain fills them and drains through before roots draw. The top layer is asked for the share of demand that matches its share of roots. The layer below is asked for whatever is still wanted. Each gives all that is asked until half empty, then less in proportion to what is left. For a layer of capacity $K$ holding $w$, asked for $d$:
+
+$$w' = \begin{cases} w - d & \text{if } w - d \ge K/2 \\ w\,\dfrac{K/2}{K/2 + d} & \text{otherwise} \end{cases}$$
+
+The layer thickness, the half and the order of drawing are priors. The share of roots above depth $z$ cm is $1 - 0.966^{z}$ (Jackson et al. 1996, table 1, temperate deciduous forest).
+
+**How much a soil holds.** The default is 150 mm a metre (prior). The runs in section 11 mostly use measured values by texture instead (Agricultural Land Classification JP069, 2025, table 14), at moderate structure and without stones. `GAP 5`.
+
+**Soil depth** (m) falls with slope $s$ in degrees: $1.5\,e^{-s/20}$. Both the form and the 1.5 are priors. Riverbank and floodplain are 1.5 m. Where a map of depth to rock is supplied, no habitat's soil is deeper than it; the runs here use none. No soil survey is behind this (`GAP 8`).
+
+**Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more (Bugmann 1996, eq. 6). weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
+
+### 5.4 Water table
+
+**One store for each cell, drained by its stream.** With $S$ in mm over stream level and $G$ the net gain from all habitats:
+
+$$\frac{dS}{dt} = G - \frac{S}{45\ \text{days}}, \qquad \text{level} = \frac{S}{1000\,S_y}$$
+
+$S_y$ is specific yield, the share of the ground that drains (Johnson 1967, table 29). The 45 days is from Brutsaert (2008), who gives 45 ± 15. The step is solved exactly.
+
+**The table has a cap**, where the whole place would be saturated: $S \le 1000\,S_y \sum_h a_h z_h$, with $a_h$ a habitat's share of the land and $z_h$ its height over the stream. What would lift it further goes to the stream in the same step. The cap uses the mean height, so low ground can be under water while the table is still below it.
+
+**The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`).
+
+**A limit can be switched on** (level `limited`), and the runs with trees use it. The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. For single places, what one square takes is not missed in the next.
+
+**On a map the water is handed down.** Squares are worked from the hills to the sea, month by month. What came to a square, less what it took, plus what it gave, comes to the next one down, which the largest stream of each square names. Over 15 recorded years this cuts what the Fens take from their rivers in summer from 11.5 to 1.7 m³/s, and changes nothing in Wales or the Highlands (`experiments/river_pass.py`). There are no days on the way, and a river is one square wide (`GAP 27`).
+
+In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
+
+| Place | No limit | Limited | Years too dry for alder | Lent, mm a year |
+|---|---:|---:|---:|---:|
+| Wicken | 1.00 | 0.84 | 0 to 59 % | 100 to 10 |
+| Holkham | 0.95 | 0.90 | 22 to 47 % | 41 to 0 |
+| Newark | 0.95 | 0.93 | 26 to 33 % | 47 to 39 |
+
+- The other nine places do not change.
+- *Distance does the work, not flow.* The stream's own flow binds only at Wicken, where alone it lowers the index to 0.97.
+- *Halving or doubling $L$* gives 0.83 to 0.89 at Wicken and 0.91 to 0.94 at Newark.
+- With the limit, the one shared table falls 3 to 5 m below the stream at Wicken and Holkham. No level has been measured against it (`GAP 2`).
+
+**Over a whole map**, the streams are read off the national river lines, with channels people dug left out (`wold.engine.stream`). The ground of each square kilometre may draw on the largest stream beside it. At 13 places this gives the share of land fed to within 0.05 of routing each place's basin by itself, and the same flow at 10 of them (`experiments/square_streams.py`). It differs in flow at Wicken, 2.8 times as much, at Newark, 12 times, and on the chalk, 0.8 times. Flow swings with the year's weather as it does for the country as a whole: in the driest month of twenty it is 0.20 of the mean, where 36 gauges have 0.16 to 0.19 (`experiments/dry_months.py`). What one square takes is not missed by the next downstream.
+
+**By the sea the table has a floor** (`sea_floor`): it falls no lower than mean sea level, taken as 0 m over Ordnance Datum, and the sea gives what that needs. The tide is taken to reach squares that hold tidal water, and squares whose ground lies on the mean under the sea, as if there were no walls or pumps. That is 8.8 % of the squares with land (`experiments/sea_squares.py`). At Holkham, under grass, summer water then lies 2.55 m down and never more than 2.86; without the floor, 4.07 and 5.44 (`experiments/sea_level.py`). The sea's height under a square's streams is within 0.5 m of that on 50 m ground for 80 % of 244 coastal squares (`experiments/sea_pixels.py`). Salt, the daily tide and floods by the sea are left out.
+
+**Rise.** Water rises from the table to the foot of the soil, $z$ m above it, at no more than (Gardner 1958):
+
+$$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 2 + 3\lambda, \quad q \le K_s$$
+
+$K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture is what the British soil parent material map names for the topsoil, the first name, or the coarsest where rain is over 800 mm; a lookup on rock and cover where it names none, and on ground the river laid (`GAP 9`). It puts 0.74 of measured topsoils in the right one of three groups, the lookup alone 0.33. Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
+
+**Held floodplain water** (`held_floodplain`). Soil tubes at five floodplains (House et al. 2016; Stutter et al. 2026) show summer water 0.2 to 0.9 m under the ground, and a table that falls to the stream puts it 1.7 to 3.4 m down (`experiments/floodplain_level.yaml`). So floodplain soil has a floor at its foot. Water over it leaves only sideways, in a time of $4 S_y L^2 / (\pi^2 K D)$, where $L$ is half the floodplain's width along one kilometre of river and $D$ the soil's depth. $S_y$ and $K$ are those of the soil's texture, so no number is fitted. At two floodplains not used in choosing the rule, the mean miss is 0.36 m, against 2.0 m where the soil drains to the table. It is too wet in winter at three of the five, by 0.35 to 0.55 m. wold's figures are for floodplain squares near four of the sites, whose own coordinates are not published.
+
+**Fen.** Mapped peat where rain does not exceed evaporation is fen. On its floodplain and valley floor, with or without trees, a floor lies at the foot of the soil and lets nothing through. The peat holds 0.33 of its volume for plants (JP069, table 14) and yields 0.12 (Gilman 1990, secondhand). While there is room above the floor the stream gives up to 10 mm a month (Catfield Fen, Gilvear 1997, secondhand), and never more than it carries. Water above the surface runs off. The 10 mm is one site's and provisional: with grass, the summer level at Wicken is right to 0.05 m and the winter level 0.33 m too deep (`experiments/wicken.yaml`). These rules hold the right depth of water where a floodplain or fen is, and do not say which ground is one: off peat, land they keep within 0.5 m of water in summer takes in 26 % of England's mapped fen, the lowest ground of the same area 36 % (`experiments/wet_ground.yaml`).
+
+**River under the bank** (level `river`). Under the riverbank the water stands at the river's level, whatever the shared table does. The bank draws from the river and drains to it. By default the river does not rise or fall with the season. A monthly level can be given instead. With one made from runoff, seven banks were tested without trees: six stay fully supplied, and at Newark, where the bank is 2.9 m high, a third of years become too dry for alder. Summer flow in that test comes from one 45-day store with no deep groundwater, so summer levels are probably too low (`experiments/river_stage.py`, `GAP 7`).
+
+**Wetness** is the share of roots below the water: $0.966^{100 z}$, where $z$ is here the depth of the water in m. weald reads it as waterlogging. In wold, waterlogged roots still draw water at the full rate.
+
+### 5.5 Slope wetness (tiles only)
+
+The tiles also carry a wetness for weald's one-way coupling, from the slope and the land above it:
+
+$$w = \min\!\left(\frac{R\,a}{T \tan s},\ 1\right)$$
+
+$R$ is runoff, $a$ the area drained per metre of contour, $T$ transmissivity (O'Loughlin 1986; Montgomery and Dietrich 1994). $T$ is assumed: 5 to 100 m² a day by rock. Trust the pattern, not the level. The engine does not use it.
+
+## 6. Weather and storms
+
+### 6.1 Recorded years
+
+**How drawn weather is made.** Let $x_{ym}$ be the record in year $y$, month $m$, and $\hat x_{ym}$ its straight-line trend. Then
+
+$$T = \bar T_m + (x_{ym} - \hat x_{ym}), \qquad P = \bar P_m \, \frac{x_{ym}/\hat x_{ym}}{\langle x_m/\hat x_m \rangle},$$
+
+with evaporation treated as rain is. $\bar T_m$ and $\bar P_m$ are the average climate above. Departures average to nothing, so variability does not shift the mean. A year keeps its twelve months. Years are dealt in runs of five that follow each other in the record, so that cold years clump as they do in the long English series. All 76 are dealt out before any comes again.
+
+**Rain swings as gauges do.** At seven British stations held back, the grid's half-year rain has 0.97 to 0.99 of the gauge's spread between years; TerraClimate's has 0.80 to 0.87 (`experiments/rain_grid.py`). These gauges are probably among those the grid is made from.
+
+*What this leaves out:* years worse than the record never come, and dry years do not cluster more than by chance (`GAP 16`). TerraClimate's evaporation is Penman-Monteith, and its ratios are put on a Thornthwaite mean (`GAP 12`).
+
+### 6.2 The year's strongest gust
+
+**One storm a year strikes the whole map.** The gust is the strongest 3-second one of the year, at 10 m over open ground. A place's 50-year gust is
+
+$$G_{50} = 1.52 \times 1.04\; v(x, y)\,\frac{1 + g + 0.566}{1 + 0.566}$$
+
+$v$ is the UK wind map's 50-year 10-minute mean at sea level, 21.5 m/s around Oxford and 30 in Shetland, read by eye at the corners of the 100 km grid (SCI P394, figure 5.1). 1.52 turns that mean into a gust over open country (EN 1991-1-4). 1.04 is what ERA5, set right by German stations, asks for over the map. $g$ is how much faster the mean wind blows for the shape of the ground, taken for each habitat in a cell: zero on flat land and in valleys, and at most 1.2. 0.566 is the part of a gust that comes from turbulence, which a hill does not raise.
+
+Each year draws one number $p$, evenly from 0 to 1, for all places at once:
+
+$$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln(-\ln p)$$
+
+0.075 is fitted to the curves of three stations in Forestry Commission Bulletin 114, figure 2.12, read by eye. They give 0.071 to 0.080.
+
+**Height above the sea adds nothing by itself.** What counts is standing above the land around. Against pairs of German hill and lowland stations the building code's rule, 0.1 % more wind for each metre of altitude, gives 28 % too much above 700 m. The hill's shape alone, with nothing fitted, is right on average and typically 11 % out on 14 hills kept back (`experiments/hill_pairs.yaml`). The code's rule stays as an option.
+
+**The wind over low ground is the weak part.** The curves of Larkhill, Eskdalemuir and Tiree, read by eye from an older figure, are 10 to 13 % windier than the model (`checks/c5_4_low_gusts.py`). The code's rule comes closer at the two inland ones. Fourteen Dutch and Irish stations by the sea side with ERA5: they are 0.98 to 1.00 of it (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher. Between 4 and 17 % over the map, the years between damaging gusts on a hill change three- to fivefold (`experiments/hill_storms.py`).
+
+*What it leaves out:*
+- Shelter behind hills, open coasts and wind direction (`GAP 21`). A deep glen gets the wind of flat land.
+- Any link between a year's storm and its rain.
+- The size of a storm (`GAP 22`). One draw suits a map some tens of kilometres across, not all of Britain.
+
+## 7. Soil acidity and nitrogen
+
+### 7.1 Soil acidity (runs alone)
+
+**Bases are counted; pH follows.** Each year, in each of two layers (top 0.2 m, and below):
+
+$$B_{t+1} = B_t + \text{litter} + \text{air} + \text{weathering} + \text{dissolved carbonate} - \text{uptake} - q\,[BC]$$
+
+$B$ is exchangeable bases (eq/m²), $q$ drainage (m) and $[BC]$ bases in the draining water. Three relations close it, all from the VSD model (Posch and Reinds 2003):
+
+- *Exchange* (Gapon), $E_B$ being the share of exchange sites held by bases:
+$$E_B = \frac{1}{1 + \left(K_H[H] + K_{Al}[Al]^{1/3}\right)/\sqrt{[BC]}}$$
+- *Charge:* $[BC] = [HCO_3^-] + [\text{organic anions}] - [H^+] - [Al^{3+}]$, plus bases that balance sea salt and strong acids.
+- *Aluminium* as a power of $[H^+]$, by soil group.
+
+A solver finds the pH at which held, drained and taken bases add up. **What we added to VSD:** a second layer, litter and uptake, carbonate, and calcite as an upper limit to pH.
+
+**Organic acids** follow Oliver et al. (1983; Mapping Manual 2004, eq. 5.47). A second set (Santore) carries a tenth of the charge at pH 4. We chose Oliver's because it fits soil water from two Scottish podzols. That is a choice on two sites, not a validation.
+
+*What it leaves out:* podzol formation, humus build-up, nitrogen, and any effect on the trees. The carbonic acid constant is fixed at 8 °C, while calcite's follows the site's temperature (`GAP 13`).
+
+**Nitrogen is a fixed table, not a process.** For ground never farmed, wold gives a low, middle and high supply (kg N/ha a year) by kind of ground (`params.NITROGEN`). The middles are 60 on sand, 80 on chalk and till, 90 on limestone, clay and hard rock, 120 on river-laid ground, 85 in fen and 10 on bog. Only sand and hard rock rest on two or more measured woods; most of the others are guesses. Nitrogen from polluted air is not added (`GAP 24`).
+
+## 8. Through time
+
+### 8.1 Peat that grows (runs through time)
+
+**The ground can change during a run.** Area, soil depth, height, texture, distance to a channel and what is bog are the engine's state (`Engine.ground`). `reshape` changes them between steps. Each habitat keeps its water; what the new ground cannot hold runs off and is booked.
+
+**Growth.** Bog plants make 60.06 T^1.134 g/m² a year, T the mean temperature in °C, a fit at Moor House (Swinnen et al. 2019). Litter rots slower the more of it has rotted, dm/dt = −k m²/m₀, with k = 0.22 a year for bog plants and 0.57 for sedges (Frolking et al. 2010). Part of it is roots, laid down through the depth they reach: 0.80 of the growth of sedges, and 0.28 of a bog's. What reaches old peat depends on how long it lay above the water, with fresh litter at 50 kg/m³. Under the water litter rots on at 0.3 of the best rate, falling by e every 0.3 m. Old peat rots at 10⁻⁴ a year in water (Clymo 1984) and at 2.15 % a year where it is dry. All rates are for 10 °C, move with temperature as in Swinnen et al., and stop where the year's mean is under −4 °C. Peat weighs 128 kg/m³.
+
+**Start.** A square begins as 0.5 m of mineral soil, its texture that of the rock or drift, and with no peat. Where the ground can carry away less than rain leaves over from evaporation, the soil has a floor at its foot and water stands on it. A square is bog from 0.1 m of peat. Bogs drain down their slope as well as to the stream. Peat can also wash off them, 3 t/km² a year in the runs shown here, the middle of six catchments under whole vegetation (Li et al. 2018; Pawson et al. 2008).
+
+**Fens and the sea.** The sea's level and tides each thousand years (Scourse et al. 2024) hold up the rivers that reach it, over beds as they are today. A fresh river meets the sea halfway between its mean level and high water of spring tides. A floodplain trades water with its river both ways. Where the river stands over the ground, sedges and reeds lay peat under up to 2 m of water, and silt fills the ground at up to 5 mm a year, less by e for every 25 km from the mouth. Peat 1 m over its river lives on rain, as a bog.
+
+**The slow clock.** The ground moves once a century, after 20 years of water worked in 20 steps a month. The litter of those years is averaged, not their water: it falls off so fast with depth that wet years bring most of it. Against moving the ground every ten years, 99.4 % of squares are alike in being bog or not, and nine depths in ten are within 1.9 % (`experiments/peat_nation.yaml`).
+
+**Climate.** Each month's change since then comes from a climate model, laid on today's averages by way of the measured step from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn on top. The default is HadCM3's snapshots every thousand years (Beyer et al. 2020). Other past climates exist, and the usual one has artefacts. Seven of its dates carry a correction borrowed from other dates, so the same snapshots are also run without those. With all of them there is a hot, dry 7,000 BP, a cool, wet 11,000 and, in the south-east of England, a wet summer at 9,000: on Breckland the rain of May to September then falls 119 mm short of evaporation, and 255 mm without the seven dates (`experiments/finer_air.yaml`). These spells must not be told as history.
+
+**Where bogs are today.** Run over all Britain at 1 km, from bare ground, wold grows bog on 29.6 % of squares, 1.56 m deep at the middle one and 0.98 m on hills. It is held against the mapped peat of 94,235 squares that took no part in making it, though the bog rule for present-day runs had been scored on them, and against a plain rule: as many of the squares where rain most exceeds evaporation. landsim, the other model here, is set beside both at equal ground.
+
+| Bogs on the squares held back | Finds, of mapped peat | Right | Margin, and nine draws in ten of 50 km blocks |
+|---|---|---|---|
+| wold | 70.9 % | 45.5 % | |
+| as many of the wettest squares | 73.3 % | 47.1 % | wold −1.6 points, −4.9 to +1.5: a tie |
+| wold, cut to landsim's number | 69.5 % | 46.0 % | |
+| landsim | 62.7 % | 41.5 % | wold +4.5 points, +1.2 to +8.4: more |
+| the wettest, cut to landsim's number | 72.1 % | 47.7 % | over landsim +6.2 points, +2.9 to +10.0: more |
+
+"Take the wettest squares" places today's bogs as well as 11,700 years of peat on wold's water. What the history adds is depth, age and spread, and each needs its own evidence (`experiments/peat_look.py`).
+
+**How early they spread.** Which squares are bog today hardly depends on those seven dates: without them 98 squares in 100 are the same. The middle depth moves by 0.1 m. The spread before 7,000 years ago does depend on them, and is to be given as a range (`experiments/peat_sample.py`, 7,971 squares; the runs of this table wash no peat off).
+
+| Bog, share of squares | HadCM3 | HadCM3 without the seven dates |
+|---|---|---|
+| 11,000 years ago | 17.4 % | 16.5 % |
+| 9,000 | 27.5 % | 23.0 % |
+| 7,000 | 28.8 % | 25.0 % |
+| 5,000 | 29.2 % | 28.5 % |
+| today | 30.5 % | 29.2 % |
+
+The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020).
+
+Dates from the base of the peat show that wold cannot tell when a bog began. Against 27 dated bases in 14 places its starts are 5,130 years out on average, and 4,400 years too early in the middle place. One age given to every bog in Britain is 2,030 years out (`experiments/bog_mark.py`, output in `bog_mark_time.txt`). Nor does it tell which dated peats had begun, against ground 10 to 50 km from them: it does so no better than chance, and no better than the rainiest squares do (`bog_mark_place.txt`). Soils that clog with age, water that drains to the nearest hollow and squares worked in five parts were tried, and all fail the same test. They start bogs 1,200 to 2,300 years too late in the middle place, because many places never get one.
+
+No model at 1 km could be told the date of a single bog. Cores from one bog are 2,300 years apart in the middle, two bogs in different places 2,650 (`experiments/bog_dates_apart.py`). What can fairly be asked is the share of bogs begun by each date. There wold has 79 % begun by 6,000 years ago, where 43 % of the dated places had.
+
+**Depth.** Hill bogs are 0.98 m deep in the middle, and the middle of 81 probes on hills with mapped peat is 0.68 m: too deep. In the Fens peat is thin and late on today's ground, since the silt that lies there now keeps the sea out.
+
+**A second set, for runs with trees.** The bogs above cover too much ground, and no tree stands on them, so a second set can be had by name (`experiments/bog_set.py`). A square's dry ground is worked in five equal parts, each with its own way to the nearest hollow and its own slope, as cut from the 50 m ground. Soils clog with age, and tight rock or drift under a part keeps its water in. Moss and other litter rot apart. With trees, the parts that hold peat are a class of ground of their own.
+
+| 7,971 squares; ranges over blocks of 50 km | Bogs above | Second set | Mapped |
+|---|---|---|---|
+| Bog, share of all ground today | 28.0 % | 15.4 % (12.4 to 18.9) | 17.6 % |
+| Bog, 6,000 years ago | 26.3 % | 8.3 % (6.6 to 10.2) | |
+| Mean miss of 27 dated bases | 5,130 years | 4,091 years | |
+| Middle place begins | 4,400 years too early | 3,100 years too late | |
+| Right, over the rainiest squares | | −0.8 to +11.5 points | |
+
+The second set fails for time, too late; it is nearer the mapped amount of bog, and is not shown to beat rain on where bogs are. The choice matters to woods. In three boxes of 10 km the stand after 600 years goes from 1 to 26 m²/ha in the Lake District 6,000 years ago, from 15 to 19 on Rannoch Moor and from 25 to 33 in the Fylde, nearly all of it on ground set free of bog (`experiments/peat_early.yaml`). Early in the Holocene the first set gives too little wood and the second too much, so a result that hangs on it needs both.
+
+## 9. Under a forest
 
 weald grows trees and wold supplies the ground they grow on. weald never imports wold. The two meet in one
 interface, `Ground` (`weald/ground/contract.py`), with three calls:
@@ -165,358 +507,7 @@ The bucket is coded twice, on purpose, so that weald never imports wold:
 
 A wold test checks that the two ForClim one-layer buckets agree, in the average year, to a relative $10^{-12}$. Nothing checks the 0.3 m layer, the 0.4 open-ground demand or the PET against each other (`GAP 14`).
 
-## 5. Design concepts
-
-- **Basic principles.** Water balance by bucket, as in the ForClim forest model, extended with a second soil layer and a shared water table. The soil, the water table and the crowns' effect on water each have a level `off`, so their effects can be measured by switching them.
-- **Emergence.** Drought, and which habitats draw on groundwater, follow from weather, soil and height. Habitat areas and flood days do not emerge: they are imposed.
-- **Interaction.** Habitats in a cell interact only through the water table.
-- **Stochasticity.** Which recorded year comes next is random. Nothing else in wold is.
-- **Observation.** Drought index, wetness, every store and flux, and two checks: water and bases unaccounted for.
-- **Do not apply.** Adaptation, objectives, learning, prediction, sensing and collectives: ground makes no decisions.
-
-## 6. Initialisation and input data
-
-**Start.** Soil full, no snow, table at stream level, no crowns. Acidity starts with exchange sites full of bases and an assumed carbonate share, which at some places still affects pH after 6,000 years.
-
-**Sources for Britain:**
-
-| Input | Source |
-|---|---|
-| terrain | OS Terrain 50, 50 m |
-| water, rivers, names of water | OS VectorMap District, Open Rivers, Open Names; HydroLAKES |
-| rock and its cover | BGS Geology 625k |
-| average climate, 1981 to 2010 | HadUK-Grid 1 km; CHELSA 2.1 where it has none, and for sunshine |
-| year-to-year departures of rain, 1950 to 2025 (76 years) | HadUK-Grid monthly, 5 km |
-| year-to-year departures of warmth and evaporation, the same years | TerraClimate, about 4 km |
-
-Every raw file is checked against a recorded sha256. `wold sources` lists versions and licences.
-
-**Windows.** Each place was cut in a 21 km window with one more kilometre around it. A river that rises outside its window comes out too small. At two of the twelve places the window alone would do this: Newark, where it holds 344 of the Trent's 7,914 km², and Glen Affric. Their cuts take in the rivers' upstream land as well (`experiments/cut_rivers.sh`, `experiments/cut_off.py`). In Britain, `wold cut` warns when a mapped river loses more than a tenth of its upstream channels.
-
-**How drawn weather is made.** Let $x_{ym}$ be the record in year $y$, month $m$, and $\hat x_{ym}$ its straight-line trend. Then
-
-$$T = \bar T_m + (x_{ym} - \hat x_{ym}), \qquad P = \bar P_m \, \frac{x_{ym}/\hat x_{ym}}{\langle x_m/\hat x_m \rangle},$$
-
-with evaporation treated as rain is. $\bar T_m$ and $\bar P_m$ are the average climate above. Departures average to nothing, so variability does not shift the mean. A year keeps its twelve months. Years are dealt in runs of five that follow each other in the record, so that cold years clump as they do in the long English series. All 76 are dealt out before any comes again.
-
-**Rain swings as gauges do.** At seven British stations held back, the grid's half-year rain has 0.97 to 0.99 of the gauge's spread between years; TerraClimate's has 0.80 to 0.87 (`experiments/rain_grid.py`). These gauges are probably among those the grid is made from.
-
-*What this leaves out:* years worse than the record never come, and dry years do not cluster more than by chance (`GAP 16`). TerraClimate's evaporation is Penman-Monteith, and its ratios are put on a Thornthwaite mean (`GAP 12`).
-
-## 7. Submodels
-
-Every rule and number in the modelling code has a record of its source and a status: *measured*, *published*, *adapted*, or *prior*, a value assumed without a source. The records are listed as [rules](tables/rules.md), [constants](tables/constants.md) and [lookup tables](tables/tables.md):
-
-| of | measured | published | adapted | prior |
-|---|---|---|---|---|
-| rules | 11 | 29 | 35 | 38 |
-| constants | 17 | 34 | 5 | 45 |
-| tables | 20 | 42 | 10 | 115 |
-
-Many published values are cited through other works (`GAP 18`). Some come from landsim, a related landscape model.
-
-### 7.1 Rivers and runoff
-
-**Yearly runoff** sizes channels and slope wetness. The engine has its own water balance and does not use it.
-
-$$Q = P - \frac{P}{\left(1 + (P/PET)^{2}\right)^{1/2}}$$
-
-$P$ and $PET$ are yearly rain and potential evaporation, mm (Turc 1954; Pike 1964).
-
-**Potential evaporation** follows Thornthwaite (1948), because ForClim's drought tolerances assume it:
-
-$$PET_m = 16 \left(\frac{10\,T_m}{I}\right)^{a} \frac{L_m}{12}\frac{d_m}{30}, \qquad I = \sum_m \left(\frac{T_m}{5}\right)^{1.514}$$
-
-$T_m$ is the month's mean temperature (°C, not below 0), $L_m$ day length in hours, $d_m$ days in the month, and $a$ a cubic in $I$. It knows nothing of wind, humidity or sunshine.
-
-**A river's months.** The engine gives each square's runoff month by month in an average year, scaled to the yearly sum above. A share of it waits in the ground, 1.00 on chalk, 0.86 on limestone, 0.90 on sand and sandstone and 0.77 elsewhere, in a store that empties over 97 days. Shares and days are fitted to winter over summer flow at 195 gauges (`experiments/autumn_rise.py`). On gauges held back the middle river is 1.21 times out in winter over summer, each month 0.24 of the mean flow out, and the year runs 0.68 months late. Yearly flow is within a factor of 2 at 96 % and within a tenth at 36 % of them. The engine's own yearly runoff differs from the formula's; every cut prints by how much.
-
-**Flow directions** come from the terrain with mapped rivers lowered by 30 m (prior), for routing only. This keeps rivers on flat land in their beds, but does not say which way they run there. So in Great Britain rivers run by the arrows of OS Open Rivers. A mapped river's level rises from the open sea along them. To cross an arrow costs as much as 1,000 km of river, so water does so only where it has no other way out. A canal counts ten times its length. Where the map breaks a river off, it goes on to the nearest within 500 m that reaches the sea. Each river pixel then leads to the next of its own river, and one that two rivers share belongs to the larger, so a ditch beside a river or an aqueduct over it takes nothing from it (`experiments/river_arrows.yaml`).
-
-**The level of a river** is the median ground of its pixels up to 250 m up and as far down it (prior), for one pixel of a narrow river may hold a bank, a bridge or a slope. On 125 squares of lidar the middle river pixel then misses by 0.63 m, against 0.76 m from its own ground.
-
-**Channels** begin where 1 km² drains to a point, or 16 km² on bare chalk. The first is a prior. The second is the median for natural river heads on chalk in OS Open Rivers.
-
-**Channel width** (m), after Hey and Thorne (1986):
-
-$$W = 3.33\,\sqrt{5\,\bar q}$$
-
-$\bar q$ is mean flow, m³/s. The factor 5, bankfull over mean flow, is a prior. The width constant sits midway between grassy (4.33) and wooded (2.34) banks.
-
-### 7.2 Habitats
-
-**Rules, in the order they win:** steep ground is 30° or more. Floodplain is ground a flood reaches. The rest goes by height over its stream: valley floor under 2 m, lower slope under 10 m, middle slope under 40 m, upper slope above. All limits are priors; the bands follow an idea of Swenson et al. (2019).
-
-**Floodplain.** Ground is flooded if it stands no higher over its river than
-
-$$h = A^{0.3}$$
-
-with $A$ the drained area in km², for rivers draining 10 km² or more. Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$. They give no coefficient. We use 1, a prior. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`).
-
-**Riverbank.** A strip as wide as the channel on each side, at least 5 m and at most 30 m (priors). A strip narrower than a pixel keeps its true area. Mapped water over 200 m wide counts as a lake or estuary and has no bank.
-
-**Water before people.** All experiments use the option `natural`. It removes canals, drains, reservoirs and pits by name, form or straightness, with eight assumed limits. It cannot restore what was there before.
-
-**Conditions fixed by habitat.** Flood days and scour are single values:
-
-| Habitat | Flood days a year | Scour, chance a year | Basis |
-|---|---|---|---|
-| riverbank | 2 | 0.003 | see below |
-| floodplain | 2.2 | 0.002 | days measured, see below; scour prior |
-| steep | 0 | 0.005 | prior |
-| other land | 0 | 0 | prior |
-
-- *Bank scour.* Janes et al. (2017) mapped erosion over up to 150 years. As a yearly chance of losing a bank stand it comes to 0.0012 to 0.0046.
-- *Bank flood days.* British rivers top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959; `GAP 7`).
-- *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). So the floodplain is given 2.2 days. Runs with weald also let each year's days follow the cube of the flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). The flow is that of the stream beside the place. Trees feel these days; the soil gets no water from them (`GAP 25`). Days with water left standing in hollows are not counted (`GAP 23`).
-
-### 7.3 Height over the water
-
-**This sets how far roots are from the water table.** On 50 m terrain the pixel that holds a small stream is mostly bank, so its height is not the water's. Heights are therefore counted from water that lies one bank height below that pixel's ground.
-
-**Bank height**, $H$ in m over the water, is a line fitted to the River Habitat Survey (`experiments/bank_height.py`). The survey itself says its dimensions are context for habitat surveys and should not be used for other purposes, so this is a rough guide:
-
-$$H = 0.497\,W^{0.421}, \qquad W \ge 1$$
-
-- *Data:* 2,703 surveys where both bank tops are where the river spills out and people have changed the channel little. The line is fitted to 1,355 of them.
-- *Test:* on the other 1,348, 70 to 89 % lie within a factor of 2, in every class of width.
-- *Why not a formula:* Nixon's, with flow at a fifth of bankfull, puts only 21 % within a factor of 2 for channels under 3 m wide, and 83 % above 50 m.
-- *What "water" means:* the level on the day of survey. 92 % of the surveys were made between May and October, and the manual asks for low, clear water, so $H$ is probably too large measured from mean flow.
-- *No correction is made*, because the surveys cannot give one. If the season set the water, depth would follow the flow expected for the month with a slope near 0.4 (Leopold and Maddock 1953). Across 17,500 surveys the slope is 0.01 ± 0.01. At 452 sites surveyed more than once it is 0.07 ± 0.06.
-- *The error is bounded.* Had the survey met half the mean flow, $H$ would be 5 to 7 % too large; at a fifth of it, 14 to 20 % (`experiments/bank_level.py`, `GAP 1`).
-
-**Other ground.** For a pixel at height $z$ whose water runs to a channel pixel at $z_c$, with pixel size $r$:
-
-$$\text{height} = z - z_c + H\,\max(1 - W/r,\ 0)$$
-
-Mapped water keeps the terrain's own height. The class limits in 7.2 use $z - z_c$.
-
-**What it leaves out:** each habitat has one mean height, though its ground varies. To test this, each habitat was split into height bands of equal area and the water run without trees (`experiments/height_bands.py`). A habitat counts as moved if the share of its area and years too dry for oak and ash, or for alder, changes by 5 points or more.
-
-- *30 of 34 habitats do not move.* On most slopes no band reaches the water; on most low ground every band is wet enough.
-- *Four move, all through alder's limit:*
-
-| Habitat | Years too dry for alder, one height | 20 bands |
-|---|---|---|
-| Holkham, lower slope | 78 % | 61 % |
-| Thursley, lower slope | 66 % | 53 % |
-| Newark, floodplain | 25 % | 18 % |
-| Wicken, floodplain | 0 % | 6 % |
-
-- *Oak and ash move most at Holkham's lower slope,* from 25 to 19 %.
-- *The bands share one flat water table.* A real one rises under higher ground, so the driest bands are probably too dry. Bands also cannot show what 50 m terrain misses (`GAP 6`).
-
-### 7.4 Canopy, rain and snow
-
-**Leaves catch a share of rain, and open ground wants less water.** For crown cover $c$ from 0 to 1:
-
-$$I = 0.3\,c\,P, \qquad D = \left[0.4 + 0.6\,c\right]\max(PET - I,\,0)$$
-
-$I$ is rain caught, lost at once; $D$ is what plants want to draw. The 0.3 is ForClim's. The 0.4 is a prior shared with weald. The canopy has three levels: closed, $c = 1$ (`off`); weald's crown cover with bare ground between crowns (`bare`); and the same with grass between them, which draws as a closed canopy does but catches no rain (`on`). Runs with trees use `on`.
-
-*What it leaves out:* the catch can exceed what the air could evaporate. It does so by 280 to 335 mm a year at the four wettest places (`experiments/water_budget.py`, `GAP 11`).
-
-**Snow.** All of it falls as snow at −1 °C or below and none at 3 °C or above, in proportion between (ForClim; Huber 2019). In the open 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980, abstract). Models fitted to Scottish snow surveys take 2 to 4.5 mm (Spencer 2016). Days are taken to spread round the month's mean by 2.7 °C, as winter days do in central England, so a month at 0 °C still melts some snow. ForClim's own rule, 0.5 mm above −1 °C on monthly means, stays as an option. It was fitted to American snow on 1 April, and it kept snow in the Scottish hills a month too long: the Findhorn carries 2.7 times more water in winter than in summer, and the model gave 1.0. It now gives 2.4 (`experiments/snow.yaml`).
-
-### 7.5 Soil water
-
-**One store** (`simple`, monthly, and in four steps under weald's trees; `fine`, in 20 steps) is ForClim's:
-
-$$E = \min\!\left(120\,\frac{W_s}{W_{max}},\ D\right), \qquad W_s \leftarrow \min(W_s + P - I - E,\ W_{max})$$
-
-$W_s$ is water in the soil and $E$ what roots draw, mm a month. Roots draw from what was held before the step's rain; the excess then drains. Source: Bugmann (1996, pp. 2060 to 2061). A test holds it to weald's own copy within 1 part in 10¹².
-
-**Two layers** (`detailed`, 20 steps) split the store at 0.3 m. Rain fills them and drains through before roots draw. The top layer is asked for the share of demand that matches its share of roots. The layer below is asked for whatever is still wanted. Each gives all that is asked until half empty, then less in proportion to what is left. For a layer of capacity $K$ holding $w$, asked for $d$:
-
-$$w' = \begin{cases} w - d & \text{if } w - d \ge K/2 \\ w\,\dfrac{K/2}{K/2 + d} & \text{otherwise} \end{cases}$$
-
-The layer thickness, the half and the order of drawing are priors. The share of roots above depth $z$ cm is $1 - 0.966^{z}$ (Jackson et al. 1996, table 1, temperate deciduous forest).
-
-**How much a soil holds.** The default is 150 mm a metre (prior). The runs in section 10 mostly use measured values by texture instead (Agricultural Land Classification JP069, 2025, table 14), at moderate structure and without stones. `GAP 5`.
-
-**Soil depth** (m) falls with slope $s$ in degrees: $1.5\,e^{-s/20}$. Both the form and the 1.5 are priors. Riverbank and floodplain are 1.5 m. Where a map of depth to rock is supplied, no habitat's soil is deeper than it; the runs here use none. No soil survey is behind this (`GAP 8`).
-
-**Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more (Bugmann 1996, eq. 6). weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
-
-### 7.6 Water table
-
-**One store for each cell, drained by its stream.** With $S$ in mm over stream level and $G$ the net gain from all habitats:
-
-$$\frac{dS}{dt} = G - \frac{S}{45\ \text{days}}, \qquad \text{level} = \frac{S}{1000\,S_y}$$
-
-$S_y$ is specific yield, the share of the ground that drains (Johnson 1967, table 29). The 45 days is from Brutsaert (2008), who gives 45 ± 15. The step is solved exactly.
-
-**The table has a cap**, where the whole place would be saturated: $S \le 1000\,S_y \sum_h a_h z_h$, with $a_h$ a habitat's share of the land and $z_h$ its height over the stream. What would lift it further goes to the stream in the same step. The cap uses the mean height, so low ground can be under water while the table is still below it.
-
-**The table can fall below the stream, and then the stream feeds the ground without limit.** At the fen it does so on balance in 88 % of years, lending 111 mm a year. On the coast the figures are 75 % and 61 mm, at Newark 74 % and 52 mm (`experiments/water_budget.py out/e1-river river`).
-
-**A limit can be switched on** (level `limited`), and the runs with trees use it. The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. For single places, what one square takes is not missed in the next.
-
-**On a map the water is handed down.** Squares are worked from the hills to the sea, month by month. What came to a square, less what it took, plus what it gave, comes to the next one down, which the largest stream of each square names. Over 15 recorded years this cuts what the Fens take from their rivers in summer from 11.5 to 1.7 m³/s, and changes nothing in Wales or the Highlands (`experiments/river_pass.py`). There are no days on the way, and a river is one square wide (`GAP 27`).
-
-In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
-
-| Place | No limit | Limited | Years too dry for alder | Lent, mm a year |
-|---|---:|---:|---:|---:|
-| Wicken | 1.00 | 0.84 | 0 to 59 % | 100 to 10 |
-| Holkham | 0.95 | 0.90 | 22 to 47 % | 41 to 0 |
-| Newark | 0.95 | 0.93 | 26 to 33 % | 47 to 39 |
-
-- The other nine places do not change.
-- *Distance does the work, not flow.* The stream's own flow binds only at Wicken, where alone it lowers the index to 0.97.
-- *Halving or doubling $L$* gives 0.83 to 0.89 at Wicken and 0.91 to 0.94 at Newark.
-- With the limit, the one shared table falls 3 to 5 m below the stream at Wicken and Holkham. No level has been measured against it (`GAP 2`).
-
-**Over a whole map**, the streams are read off the national river lines, with channels people dug left out (`wold.engine.stream`). The ground of each square kilometre may draw on the largest stream beside it. At 13 places this gives the share of land fed to within 0.05 of routing each place's basin by itself, and the same flow at 10 of them (`experiments/square_streams.py`). It differs in flow at Wicken, 2.8 times as much, at Newark, 12 times, and on the chalk, 0.8 times. Flow swings with the year's weather as it does for the country as a whole: in the driest month of twenty it is 0.20 of the mean, where 36 gauges have 0.16 to 0.19 (`experiments/dry_months.py`). What one square takes is not missed by the next downstream.
-
-**By the sea the table has a floor** (`sea_floor`): it falls no lower than mean sea level, taken as 0 m over Ordnance Datum, and the sea gives what that needs. The tide is taken to reach squares that hold tidal water, and squares whose ground lies on the mean under the sea, as if there were no walls or pumps. That is 8.8 % of the squares with land (`experiments/sea_squares.py`). At Holkham, under grass, summer water then lies 2.55 m down and never more than 2.86; without the floor, 4.07 and 5.44 (`experiments/sea_level.py`). The sea's height under a square's streams is within 0.5 m of that on 50 m ground for 80 % of 244 coastal squares (`experiments/sea_pixels.py`). Salt, the daily tide and floods by the sea are left out.
-
-**Rise.** Water rises from the table to the foot of the soil, $z$ m above it, at no more than (Gardner 1958):
-
-$$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 2 + 3\lambda, \quad q \le K_s$$
-
-$K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture is what the British soil parent material map names for the topsoil, the first name, or the coarsest where rain is over 800 mm; a lookup on rock and cover where it names none, and on ground the river laid (`GAP 9`). It puts 0.74 of measured topsoils in the right one of three groups, the lookup alone 0.33. Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
-
-**Held floodplain water** (`held_floodplain`). Soil tubes at five floodplains (House et al. 2016; Stutter et al. 2026) show summer water 0.2 to 0.9 m under the ground, and a table that falls to the stream puts it 1.7 to 3.4 m down (`experiments/floodplain_level.yaml`). So floodplain soil has a floor at its foot. Water over it leaves only sideways, in a time of $4 S_y L^2 / (\pi^2 K D)$, where $L$ is half the floodplain's width along one kilometre of river and $D$ the soil's depth. $S_y$ and $K$ are those of the soil's texture, so no number is fitted. At two floodplains not used in choosing the rule, the mean miss is 0.36 m, against 2.0 m where the soil drains to the table. It is too wet in winter at three of the five, by 0.35 to 0.55 m. wold's figures are for floodplain squares near four of the sites, whose own coordinates are not published.
-
-**Fen.** Mapped peat where rain does not exceed evaporation is fen. On its floodplain and valley floor, with or without trees, a floor lies at the foot of the soil and lets nothing through. The peat holds 0.33 of its volume for plants (JP069, table 14) and yields 0.12 (Gilman 1990, secondhand). While there is room above the floor the stream gives up to 10 mm a month (Catfield Fen, Gilvear 1997, secondhand), and never more than it carries. Water above the surface runs off. The 10 mm is one site's and provisional: with grass, the summer level at Wicken is right to 0.05 m and the winter level 0.33 m too deep (`experiments/wicken.yaml`). These rules hold the right depth of water where a floodplain or fen is, and do not say which ground is one: off peat, land they keep within 0.5 m of water in summer takes in 26 % of England's mapped fen, the lowest ground of the same area 36 % (`experiments/wet_ground.yaml`).
-
-**River under the bank** (level `river`). Under the riverbank the water stands at the river's level, whatever the shared table does. The bank draws from the river and drains to it. By default the river does not rise or fall with the season. A monthly level can be given instead. With one made from runoff, seven banks were tested without trees: six stay fully supplied, and at Newark, where the bank is 2.9 m high, a third of years become too dry for alder. Summer flow in that test comes from one 45-day store with no deep groundwater, so summer levels are probably too low (`experiments/river_stage.py`, `GAP 7`).
-
-**Wetness** is the share of roots below the water: $0.966^{100 z}$, where $z$ is here the depth of the water in m. weald reads it as waterlogging. In wold, waterlogged roots still draw water at the full rate.
-
-### 7.7 Slope wetness (tiles only)
-
-The tiles also carry a wetness for weald's one-way coupling, from the slope and the land above it:
-
-$$w = \min\!\left(\frac{R\,a}{T \tan s},\ 1\right)$$
-
-$R$ is runoff, $a$ the area drained per metre of contour, $T$ transmissivity (O'Loughlin 1986; Montgomery and Dietrich 1994). $T$ is assumed: 5 to 100 m² a day by rock. Trust the pattern, not the level. The engine does not use it.
-
-### 7.8 Soil acidity (runs alone)
-
-**Bases are counted; pH follows.** Each year, in each of two layers (top 0.2 m, and below):
-
-$$B_{t+1} = B_t + \text{litter} + \text{air} + \text{weathering} + \text{dissolved carbonate} - \text{uptake} - q\,[BC]$$
-
-$B$ is exchangeable bases (eq/m²), $q$ drainage (m) and $[BC]$ bases in the draining water. Three relations close it, all from the VSD model (Posch and Reinds 2003):
-
-- *Exchange* (Gapon), $E_B$ being the share of exchange sites held by bases:
-$$E_B = \frac{1}{1 + \left(K_H[H] + K_{Al}[Al]^{1/3}\right)/\sqrt{[BC]}}$$
-- *Charge:* $[BC] = [HCO_3^-] + [\text{organic anions}] - [H^+] - [Al^{3+}]$, plus bases that balance sea salt and strong acids.
-- *Aluminium* as a power of $[H^+]$, by soil group.
-
-A solver finds the pH at which held, drained and taken bases add up. **What we added to VSD:** a second layer, litter and uptake, carbonate, and calcite as an upper limit to pH.
-
-**Organic acids** follow Oliver et al. (1983; Mapping Manual 2004, eq. 5.47). A second set (Santore) carries a tenth of the charge at pH 4. We chose Oliver's because it fits soil water from two Scottish podzols. That is a choice on two sites, not a validation.
-
-*What it leaves out:* podzol formation, humus build-up, nitrogen, and any effect on the trees. The carbonic acid constant is fixed at 8 °C, while calcite's follows the site's temperature (`GAP 13`).
-
-**Nitrogen is a fixed table, not a process.** For ground never farmed, wold gives a low, middle and high supply (kg N/ha a year) by kind of ground (`params.NITROGEN`). The middles are 60 on sand, 80 on chalk and till, 90 on limestone, clay and hard rock, 120 on river-laid ground, 85 in fen and 10 on bog. Only sand and hard rock rest on two or more measured woods; most of the others are guesses. Nitrogen from polluted air is not added (`GAP 24`).
-
-### 7.9 The year's strongest gust
-
-**One storm a year strikes the whole map.** The gust is the strongest 3-second one of the year, at 10 m over open ground. A place's 50-year gust is
-
-$$G_{50} = 1.52 \times 1.04\; v(x, y)\,\frac{1 + g + 0.566}{1 + 0.566}$$
-
-$v$ is the UK wind map's 50-year 10-minute mean at sea level, 21.5 m/s around Oxford and 30 in Shetland, read by eye at the corners of the 100 km grid (SCI P394, figure 5.1). 1.52 turns that mean into a gust over open country (EN 1991-1-4). 1.04 is what ERA5, set right by German stations, asks for over the map. $g$ is how much faster the mean wind blows for the shape of the ground, taken for each habitat in a cell: zero on flat land and in valleys, and at most 1.2. 0.566 is the part of a gust that comes from turbulence, which a hill does not raise.
-
-Each year draws one number $p$, evenly from 0 to 1, for all places at once:
-
-$$G = G_{50}\left[1 + 0.075\,\big(y(p) - y(0.98)\big)\right], \qquad y(p) = -\ln(-\ln p)$$
-
-0.075 is fitted to the curves of three stations in Forestry Commission Bulletin 114, figure 2.12, read by eye. They give 0.071 to 0.080.
-
-**Height above the sea adds nothing by itself.** What counts is standing above the land around. Against pairs of German hill and lowland stations the building code's rule, 0.1 % more wind for each metre of altitude, gives 28 % too much above 700 m. The hill's shape alone, with nothing fitted, is right on average and typically 11 % out on 14 hills kept back (`experiments/hill_pairs.yaml`). The code's rule stays as an option.
-
-**The wind over low ground is the weak part.** The curves of Larkhill, Eskdalemuir and Tiree, read by eye from an older figure, are 10 to 13 % windier than the model (`checks/c5_4_low_gusts.py`). The code's rule comes closer at the two inland ones. Fourteen Dutch and Irish stations by the sea side with ERA5: they are 0.98 to 1.00 of it (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher. Between 4 and 17 % over the map, the years between damaging gusts on a hill change three- to fivefold (`experiments/hill_storms.py`).
-
-*What it leaves out:*
-- Shelter behind hills, open coasts and wind direction (`GAP 21`). A deep glen gets the wind of flat land.
-- Any link between a year's storm and its rain.
-- The size of a storm (`GAP 22`). One draw suits a map some tens of kilometres across, not all of Britain.
-
-### 7.10 Peat that grows (runs through time)
-
-**The ground can change during a run.** Area, soil depth, height, texture, distance to a channel and what is bog are the engine's state (`Engine.ground`). `reshape` changes them between steps. Each habitat keeps its water; what the new ground cannot hold runs off and is booked.
-
-**Growth.** Bog plants make 60.06 T^1.134 g/m² a year, T the mean temperature in °C, a fit at Moor House (Swinnen et al. 2019). Litter rots slower the more of it has rotted, dm/dt = −k m²/m₀, with k = 0.22 a year for bog plants and 0.57 for sedges (Frolking et al. 2010). Part of it is roots, laid down through the depth they reach: 0.80 of the growth of sedges, and 0.28 of a bog's. What reaches old peat depends on how long it lay above the water, with fresh litter at 50 kg/m³. Under the water litter rots on at 0.3 of the best rate, falling by e every 0.3 m. Old peat rots at 10⁻⁴ a year in water (Clymo 1984) and at 2.15 % a year where it is dry. All rates are for 10 °C, move with temperature as in Swinnen et al., and stop where the year's mean is under −4 °C. Peat weighs 128 kg/m³.
-
-**Start.** A square begins as 0.5 m of mineral soil, its texture that of the rock or drift, and with no peat. Where the ground can carry away less than rain leaves over from evaporation, the soil has a floor at its foot and water stands on it. A square is bog from 0.1 m of peat. Bogs drain down their slope as well as to the stream. Peat can also wash off them, 3 t/km² a year in the runs shown here, the middle of six catchments under whole vegetation (Li et al. 2018; Pawson et al. 2008).
-
-**Fens and the sea.** The sea's level and tides each thousand years (Scourse et al. 2024) hold up the rivers that reach it, over beds as they are today. A fresh river meets the sea halfway between its mean level and high water of spring tides. A floodplain trades water with its river both ways. Where the river stands over the ground, sedges and reeds lay peat under up to 2 m of water, and silt fills the ground at up to 5 mm a year, less by e for every 25 km from the mouth. Peat 1 m over its river lives on rain, as a bog.
-
-**The slow clock.** The ground moves once a century, after 20 years of water worked in 20 steps a month. The litter of those years is averaged, not their water: it falls off so fast with depth that wet years bring most of it. Against moving the ground every ten years, 99.4 % of squares are alike in being bog or not, and nine depths in ten are within 1.9 % (`experiments/peat_nation.yaml`).
-
-**Climate.** Each month's change since then comes from a climate model, laid on today's averages by way of the measured step from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn on top. The default is HadCM3's snapshots every thousand years (Beyer et al. 2020). Seven of them were made in another way than the rest, so the same model is also run without those. The seven carry a correction borrowed from other dates, and it leaves spells that the model's own months do not have: a hot, dry 7,000 BP, a cool, wet 11,000 and, in the south-east of England, a wet summer at 9,000. On Breckland the rain of May to September then falls 119 mm short of evaporation, and 255 mm without the seven dates. All three sets of the model's own runs that were read are drier there than the first (`experiments/raw_air.yaml`). These spells are not history.
-
-**Where bogs are today.** Run over all Britain at 1 km, from bare ground, wold grows bog on 29.6 % of squares, 1.56 m deep at the middle one and 0.98 m on hills. It is held against the mapped peat of 94,235 squares that took no part in making it, though the bog rule for present-day runs had been scored on them, and against a plain rule: as many of the squares where rain most exceeds evaporation. landsim, the other model here, is set beside both at equal ground.
-
-| Bogs on the squares held back | Finds, of mapped peat | Right | Margin, and nine draws in ten of 50 km blocks |
-|---|---|---|---|
-| wold | 70.9 % | 45.5 % | |
-| as many of the wettest squares | 73.3 % | 47.1 % | wold −1.6 points, −4.9 to +1.5: a tie |
-| wold, cut to landsim's number | 69.5 % | 46.0 % | |
-| landsim | 62.7 % | 41.5 % | wold +4.5 points, +1.2 to +8.4: more |
-| the wettest, cut to landsim's number | 72.1 % | 47.7 % | over landsim +6.2 points, +2.9 to +10.0: more |
-
-"Take the wettest squares" places today's bogs as well as 11,700 years of peat on wold's water. What the history adds is depth, age and spread, and each needs its own evidence (`experiments/peat_look.py`).
-
-**How early they spread.** Which squares are bog today hardly depends on those seven dates: without them 98 squares in 100 are the same. The middle depth moves by 0.1 m. The spread before 7,000 years ago does depend on them, and is to be given as a range (`experiments/peat_sample.py`, 7,971 squares; the runs of this table wash no peat off).
-
-| Bog, share of squares | HadCM3 | HadCM3 without the seven dates |
-|---|---|---|
-| 11,000 years ago | 17.4 % | 16.5 % |
-| 9,000 | 27.5 % | 23.0 % |
-| 7,000 | 28.8 % | 25.0 % |
-| 5,000 | 29.2 % | 28.5 % |
-| today | 30.5 % | 29.2 % |
-
-The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020).
-
-Dates from the base of the peat show that wold cannot tell when a bog began. Against 27 dated bases in 14 places its starts are 5,130 years out on average, and 4,400 years too early in the middle place. One age given to every bog in Britain is 2,030 years out (`experiments/bog_mark.py`, output in `bog_mark_time.txt`). Nor does it tell which dated peats had begun, against ground 10 to 50 km from them: it does so no better than chance, and no better than the rainiest squares do (`bog_mark_place.txt`). Soils that clog with age, water that drains to the nearest hollow and squares worked in five parts were tried, and all fail the same test. They start bogs 1,200 to 2,300 years too late in the middle place, because many places never get one.
-
-No model at 1 km could be told the date of a single bog. Cores from one bog are 2,300 years apart in the middle, two bogs in different places 2,650 (`experiments/bog_dates_apart.py`). What can fairly be asked is the share of bogs begun by each date. There wold has 79 % begun by 6,000 years ago, where 43 % of the dated places had.
-
-**Depth.** Hill bogs are 0.98 m deep in the middle, and the middle of 81 probes on hills with mapped peat is 0.68 m: too deep. In the Fens peat is thin and late on today's ground, since the silt that lies there now keeps the sea out.
-
-**A second set, for runs with trees.** The bogs above cover too much ground, and no tree stands on them, so a second set can be had by name (`experiments/bog_set.py`). A square's dry ground is worked in five equal parts, each with its own way to the nearest hollow and its own slope, as cut from the 50 m ground. Soils clog with age, and tight rock or drift under a part keeps its water in. Moss and other litter rot apart. With trees, the parts that hold peat are a class of ground of their own.
-
-| 7,971 squares; ranges over blocks of 50 km | Bogs above | Second set | Mapped |
-|---|---|---|---|
-| Bog, share of all ground today | 28.0 % | 15.4 % (12.4 to 18.9) | 17.6 % |
-| Bog, 6,000 years ago | 26.3 % | 8.3 % (6.6 to 10.2) | |
-| Mean miss of 27 dated bases | 5,130 years | 4,091 years | |
-| Middle place begins | 4,400 years too early | 3,100 years too late | |
-| Right, over the rainiest squares | | −0.8 to +11.5 points | |
-
-The second set fails for time, too late; it is nearer the mapped amount of bog, and is not shown to beat rain on where bogs are. The choice matters to woods. In three boxes of 10 km the stand after 600 years goes from 1 to 26 m²/ha in the Lake District 6,000 years ago, from 15 to 19 on Rannoch Moor and from 25 to 33 in the Fylde, nearly all of it on ground set free of bog (`experiments/peat_early.yaml`). Early in the Holocene the first set gives too little wood and the second too much, so a result that hangs on it needs both.
-
-### 7.11 Rules tried and not in use
-
-Each of these can be switched on by name, or lives in `experiments/`. None is a default.
-
-| Rule | What it gave | Why it is off |
-|---|---|---|
-| **Evaporation from sun, damp, wind and warmth** (FAO-56, `--evaporation sun`, `sun_soil`) | Yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite is up to 18 % too high on hills. Yearly flow within a tenth at 48 % of building gauges, from 32 | Asks 40 % more from March to June on low ground: fens dry, alder falls from 11 to 2 % at Wicken with trees (`sun_wind_evaporation.yaml`) |
-| **River months over thirty recorded years** (`waits="recorded"`) | On 198 gauges held back, each month 0.11 of the mean flow out, from 0.24; autumn on time, from 0.68 months late; year within a tenth at 54 %, from 36 | Goes with the evaporation above. Under 800 mm of rain, winter over summer is worse, 1.56 times out from 1.46 (`river_recorded.yaml`) |
-| **A flood that soaks the soil** (`--flood-soak`) | With 20 steps a month, winter water at Wicken 0.06 m from 0.32, measured 0.11; summer 0.27 from 0.48, measured 0.48 | Over an open floor it moves no season by more than 0.02 m, so on gravel it stands in for water from below. No fair run with trees yet: with one step a month a flood counts as a whole month at the surface (`flood_soak.yaml`, `GAP 26`) |
-| **An open floor over chalk, sand and gravel** (`through`), the river's height from bankfull flows measured at 141 gauges | With 20 steps a month, Hunworth's summers 0.26, 0.42 and 0.53 m, measured 0.10, 0.33 and 0.57; Boxford 0.49 in summer and 0.20 in winter, measured 0.18 and 0.11. Nearer than a shut floor at both, in both seasons | Under weald's trees the floodplain at Upavon, on chalk, goes from 15 m²/ha led by alder to 42 led by beech (`bench_floor.yaml`); its own test, at another meadow, is unread |
-| **A water table by rock** (`rock_table`) | The swing within a year is right on four rocks of five | Depth class right at 68 % of wells, from 73 (`rock_water.yaml`) |
-| **Water perched on tight subsoil** (`perch`) | Finds gleyed soil at 0.67, but the share of tight ground alone gives 0.60 and adds nearly all of it | Makes rivers no better; the leak it needs is 100 to 1,000 times under those measured near the surface (`perched.yaml`) |
-| **Peat on wet hills** (`--peat hill`) | Finds 60 % of mapped peat from 32; 68 % right from 83 | Short of its marks, 80 and 70 % |
-| **Snow by drawn days** (`snow="drawn_days"`) | Days of lying snow right to 400 m | Coldest rivers worse, 1.29 times out from 1.27 (`snow_days.yaml`) |
-| **Wider swings of rain** (`--rain-swing`) | Mends TerraClimate's spread at gauges | Not needed with the Met Office's grid; up to a fifth too wide where the swing was right (`rain_swing.yaml`) |
-| **Hollows on floodplains** | Closed hollows are 8 % of floodplain, 0.21 m deep, by 10 m terrain | Not run with trees (`backswamps.yaml`) |
-| **Seepage at the foot of slopes** | Places wet ground worse: 3.3 times better than chance at finding fen, from 4.2 | Dropped (`seepage.yaml`) |
-| **Forest water by type of tree** (branch `leaves-by-type`) | No better at Balquhidder | Not merged |
-| **Flood days by rock and season** | No better than one number on gauges held back | Dropped (`floods.yaml`) |
-| **Season of floods by size of basin** | Winter has 0.91 of flood days under 50 km² and 0.90 over 1,000 | One number stays (`flood_season.yaml`) |
-| **Peat that creeps over its neighbours** | Starts nearer the dates; no better map, order or depth | Kept as an experiment (`bog_history.yaml`) |
-| **Texture rules for water held** | Five rules miss by 44 to 60 mm a metre; 150 mm everywhere misses by 40 | 150 mm stays (`water_held.yaml`) |
-
-### 7.12 What today's defaults cost
+### 9.1 What today's defaults cost
 
 Each default replaced a rule that is still there by name. What got worse with it:
 
@@ -532,7 +523,9 @@ Each default replaced a rule that is still there by name. What got worse with it
 | Runoff waits once | Twice (`waits="twice"`) | Chalk streams rise 0.7 months early |
 | Years dealt in runs of five | One by one (`--block 1`) | None measured |
 
-## 8. Verification
+## 10. Does it work?
+
+### 10.1 Verification
 
 The test suite checks these, on made-up data:
 
@@ -545,7 +538,7 @@ The test suite checks these, on made-up data:
 - Drawn weather has the mean of the average year.
 - Every rule and number has a record of its source.
 
-## 9. Evaluation
+### 10.2 Evaluation
 
 **The evidence is mixed.** Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, soil texture and the acidity of lowland sand do not.
 
@@ -568,7 +561,7 @@ It is good for the three larger rivers and half the mapped width or a little mor
 - Wet, base-poor ground turns acid as it should: 4.0 to 4.8 at Ennerdale and Glen Affric, whichever tree stands there.
 - **Lowland sand fails.** Thursley ends at 6.1 under pine. British heath soils measure 4 to 5 (`experiments/acidity.py`, `GAP 13`).
 
-**A fen is as wet as its supply.** On low fen peat the ground has a tight floor, peat's storage, and up to a set amount of water a month from the stream (section 7.6). At Wicken's cell, under forest, 1950 on (`experiments/fens.py`), depth to water in m:
+**A fen is as wet as its supply.** On low fen peat the ground has a tight floor, peat's storage, and up to a set amount of water a month from the stream (section 5.4). At Wicken's cell, under forest, 1950 on (`experiments/fens.py`), depth to water in m:
 
 | Supply, mm a month | Winter | Summer mean | Lowest, median year |
 |---:|---:|---:|---:|
@@ -603,7 +596,7 @@ It is good for the three larger rivers and half the mapped width or a little mor
 | Rain's spread between years | 0.97 and 0.99 of the gauges' | pass |
 | Gusts on German hills | right on average, typically 11 % out | pass; 11 % too calm on four British hills |
 
-**A floodplain not used in building.** Hunworth Meadow in Norfolk (Clilverd et al. 2013) was foretold with the options of section 7.11, a flood that soaks the soil and evaporation from sun and wind, and read once. Water in the one well with published depths, m under the ground:
+**A floodplain not used in building.** Hunworth Meadow in Norfolk (Clilverd et al. 2013) was foretold with the options of section 13, a flood that soaks the soil and evaporation from sun and wind, and read once. Water in the one well with published depths, m under the ground:
 
 | | 2007 | 2008 | 2009 |
 |---|---:|---:|---:|
@@ -613,8 +606,6 @@ It is good for the three larger rivers and half the mapped width or a little mor
 | wold | 0.06 | 0.06 | 0.41 |
 
 All four marks were met. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
-
-**A floor mends Moor House.** With silt loam's properties the water table is 20 m down. With a floor at the foot of the soil, water stands within 0.05 m of the surface in 88 % of months. The published figure is 83 % of the time, rarely deeper than 0.20 m (Smart et al. 2013); the model is deeper than that in 9 % of months. Peat's own storage, yield and conductivity change this by a point at most. Nothing was fitted (`experiments/peat.py`).
 
 **Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
@@ -638,8 +629,6 @@ All four marks were met. This does not prove the flood rule: the meadow was full
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat, and by default the model would not know them for bogs (`GAP 20`). Several levels are read off figures.
 - *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
 
-**The trees at Carrifran.** Drier years move the model towards the pollen record there: more hazel, less elm. But it has no oak, which the record may hold, and about 12 % lime, which is wrong for that valley (`experiments/storage.py`). Lime depends on weald's seed rule more than on wold.
-
 **Yearly gusts, against three stations** (`experiments/gusts.py`). The size of the gusts is not fitted to them; the spread from year to year is.
 
 | Station | Published, m/s | Model |
@@ -652,7 +641,7 @@ The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figur
 
 **Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).
 
-## 10. What moves the result
+## 11. What matters and what does not
 
 **Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
 
@@ -694,13 +683,36 @@ The first four use two soil layers and a water table (`experiments/storage.py`).
 
 Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a year.
 
-## 11. Limits
+## 12. Open
 
-- **About half the rules, numbers and lookup tables are assumed.** Section 7 counts them. Some sit inside functions (`GAP 17`).
-- **Ground is static in runs with weald.** Rivers do not move, peat does not grow (section 7.10 grows it by itself, too early, and too deep on hills), soil does not form. Terrain is today's, whatever the period of the climate.
-- **One height and one soil depth stand for each habitat in a square kilometre.** For height this matters in 4 habitats of 34 (section 7.3). For soil depth it is untested.
+- **About half the rules, numbers and lookup tables are assumed.** Section 3 counts them. Some sit inside functions (`GAP 17`).
+- **Ground is static in runs with weald.** Rivers do not move, peat does not grow (section 8.1 grows it by itself, too early, and too deep on hills), soil does not form. Terrain is today's, whatever the period of the climate.
+- **One height and one soil depth stand for each habitat in a square kilometre.** For height this matters in 4 habitats of 34 (section 5.1). For soil depth it is untested.
 - **Places were chosen, not sampled.** Twelve cells cannot speak for Britain.
 - **No animals and no people**, by design.
+
+## 13. Rules tried and dropped
+
+Each of these can be switched on by name, or lives in `experiments/`. None is a default.
+
+| Rule | What it gave | Why it is off |
+|---|---|---|
+| **Evaporation from sun, damp, wind and warmth** (FAO-56, `--evaporation sun`, `sun_soil`) | Yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite is up to 18 % too high on hills. Yearly flow within a tenth at 48 % of building gauges, from 32 | Asks 40 % more from March to June on low ground: fens dry, alder falls from 11 to 2 % at Wicken with trees (`sun_wind_evaporation.yaml`) |
+| **River months over thirty recorded years** (`waits="recorded"`) | On 198 gauges held back, each month 0.11 of the mean flow out, from 0.24; autumn on time, from 0.68 months late; year within a tenth at 54 %, from 36 | Goes with the evaporation above. Under 800 mm of rain, winter over summer is worse, 1.56 times out from 1.46 (`river_recorded.yaml`) |
+| **A flood that soaks the soil** (`--flood-soak`) | With 20 steps a month, winter water at Wicken 0.06 m from 0.32, measured 0.11; summer 0.27 from 0.48, measured 0.48 | Over an open floor it moves no season by more than 0.02 m, so on gravel it stands in for water from below. No fair run with trees yet: with one step a month a flood counts as a whole month at the surface (`flood_soak.yaml`, `GAP 26`) |
+| **An open floor over chalk, sand and gravel** (`through`), the river's height from bankfull flows measured at 141 gauges | With 20 steps a month, Hunworth's summers 0.26, 0.42 and 0.53 m, measured 0.10, 0.33 and 0.57; Boxford 0.49 in summer and 0.20 in winter, measured 0.18 and 0.11. Nearer than a shut floor at both, in both seasons | Under weald's trees the floodplain at Upavon, on chalk, goes from 15 m²/ha led by alder to 42 led by beech (`bench_floor.yaml`); its own test, at another meadow, is unread |
+| **A water table by rock** (`rock_table`) | The swing within a year is right on four rocks of five | Depth class right at 68 % of wells, from 73 (`rock_water.yaml`) |
+| **Water perched on tight subsoil** (`perch`) | Finds gleyed soil at 0.67, but the share of tight ground alone gives 0.60 and adds nearly all of it | Makes rivers no better; the leak it needs is 100 to 1,000 times under those measured near the surface (`perched.yaml`) |
+| **Peat on wet hills** (`--peat hill`) | Finds 60 % of mapped peat from 32; 68 % right from 83 | Short of its marks, 80 and 70 % |
+| **Snow by drawn days** (`snow="drawn_days"`) | Days of lying snow right to 400 m | Coldest rivers worse, 1.29 times out from 1.27 (`snow_days.yaml`) |
+| **Wider swings of rain** (`--rain-swing`) | Mends TerraClimate's spread at gauges | Not needed with the Met Office's grid; up to a fifth too wide where the swing was right (`rain_swing.yaml`) |
+| **Hollows on floodplains** | Closed hollows are 8 % of floodplain, 0.21 m deep, by 10 m terrain | Not run with trees (`backswamps.yaml`) |
+| **Seepage at the foot of slopes** | Places wet ground worse: 3.3 times better than chance at finding fen, from 4.2 | Dropped (`seepage.yaml`) |
+| **Forest water by type of tree** (branch `leaves-by-type`) | No better at Balquhidder | Not merged |
+| **Flood days by rock and season** | No better than one number on gauges held back | Dropped (`floods.yaml`) |
+| **Season of floods by size of basin** | Winter has 0.91 of flood days under 50 km² and 0.90 over 1,000 | One number stays (`flood_season.yaml`) |
+| **Peat that creeps over its neighbours** | Starts nearer the dates; no better map, order or depth | Kept as an experiment (`bog_history.yaml`) |
+| **Texture rules for water held** | Five rules miss by 44 to 60 mm a metre; 150 mm everywhere misses by 40 | 150 mm stays (`water_held.yaml`) |
 
 ## References
 

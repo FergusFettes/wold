@@ -30,7 +30,7 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 
 | | |
 |---|---|
-| What the model does, its scores, what was tried and left off, what each default cost | [paper/methods.md](paper/methods.md), built from `methods.src.md` by `uv run python scripts/paper.py` |
+| What the model does, its scores, what was tried and left off, what each default cost | [paper/methods.md](paper/methods.md), built from `paper/chapters` by `uv run python scripts/paper.py` |
 | How it is built | [docs/architecture.md](docs/architecture.md) |
 | How it is kept: settings, sources, lint, proof of sameness | [docs/house-style.md](docs/house-style.md) |
 | What it lacks | [paper/gaps.md](paper/gaps.md) |

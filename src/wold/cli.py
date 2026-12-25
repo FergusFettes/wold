@@ -83,13 +83,14 @@ def main(argv=None) -> None:
     k.add_argument("--slow", action="store_true", help="also run checks of over a minute")
     k.add_argument("--no-save", action="store_true", help="do not add to checks/results")
     k.add_argument("--release", action="store_true", help="also open the sealed parts: for a release only")
+    k.add_argument("--build", action="store_true", help="leave test halves shut, and count no look at them")
     k.add_argument("--checks", type=Path, default=Path("checks"))
     a = ap.parse_args(argv)
 
     if a.cmd == "cards":
         from .cards import cards
 
-        sys.exit(cards(a.checks.resolve(), a.only, a.slow, not a.no_save, a.release))
+        sys.exit(cards(a.checks.resolve(), a.only, a.slow, not a.no_save, a.release, a.build))
 
     if a.cmd == "provenance":
         from .provenance import write
