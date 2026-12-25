@@ -2,17 +2,17 @@
 
 ### 10.1 Every check
 
-**The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, what soil is made of and the acidity of lowland sand do not.
+**The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not. The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
 **How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all checks together, at the version this report describes, and nothing was changed for what came out. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
 {{scores}}
 
+**Rooting depth was fitted too closely.** It is within a factor of 1.5 at 63 % of the trees it was built on and at 39 % of the others.
+
 `wold cards` runs them (chapter 14). Earlier scores, the forecasts and the list of looks are in `checks/test_halves.yaml`.
 
 **Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
-
-**Gleyed soil** was also looked for in 2,531 pits of the building part of the National Soil Inventory. wold's winter water tells them from other soils no better than luck, 0.51 where 0.5 is luck (`experiments/pits_gley.yaml`).
 
 ### 10.2 Verification
 

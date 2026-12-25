@@ -16,9 +16,13 @@ It has two parts. The *cutter* turns maps into squares and habitats (chapter 4).
 
 ### 1.1 How far it can be trusted for today
 
-**Rivers, heights and weather mostly hold. Water in the soil, wet ground and what the soil is made of mostly do not.** Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
+**How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not.** The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
+
+Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
 
 {{trust}}
+
+**Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Two of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79, and wells at 72 % where always saying deep is right at 75. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
 
 So wold can be used to compare kinds of ground, or one choice of rule with another, over many squares. It cannot say what one field, wood or bog is like.
 
@@ -29,7 +33,7 @@ So wold can be used to compare kinds of ground, or one choice of rule with anoth
 | Question | What can be said | Trust |
 |---|---|---|
 | Where is there bog today, if 11,700 years are run? | 70.9 % of mapped peat is found and 45.5 % of what is named is right. Taking as many of the rainiest squares does as well: 73.3 and 47.1 % | no better than rain |
-| When did a bog begin? | Starts miss 27 dated bases by 5,130 years on average, mostly too early. One age for every bog misses by 2,030 | do not use |
+| When did a bog begin? | Starts miss the 27 dated bases of the building part, looked at before, by 5,130 years on average, mostly too early. One age for every bog misses by 2,030 | do not use |
 | How deep is the peat on hills? | 0.98 m in the middle, for 0.68 m probed | too deep |
 | How much of Britain was bog 9,000 years ago? | 27.5 or 23.0 % of squares, by which dates of the climate model are used; a second set of bog rules gives far less | a wide range, never one number |
 | What was the climate? | One model's months, with a correction that is borrowed at seven of its thirteen dates. It makes a wet summer in the south-east of England 9,000 years ago and a hot, dry 7,000 that must not be told as history | the broad course only |

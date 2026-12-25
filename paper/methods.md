@@ -20,28 +20,32 @@ It has two parts. The *cutter* turns maps into squares and habitats (chapter 4).
 
 ### 1.1 How far it can be trusted for today
 
-**Rivers, heights and weather mostly hold. Water in the soil, wet ground and what the soil is made of mostly do not.** Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
+**How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not.** The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
-| What wold says | Score | Asked | |
-|---|---|---|---|
-| Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % | still holds, read before |
-| Depth of peat where there is some, from maps | 1.65 times out in the middle | 2, and better than one depth for all | still holds, read before |
-| Yearly flow of rivers | 96 % within a factor of 2 | 95 % | still holds, read before |
-| Winter flow over summer flow | 1.19 times out in the middle | 1.3 | still holds, read before |
-| Rivers in the right place, joined in the right order | 96.4 % of length within 100 m | 95 % | pass |
-| Runs of dry and cold years, against English records since 1766 | 16 of 16 measures within wold's spread | all | still holds, read before |
-| Strongest gust on hills, in Germany | 11 % out, typically | 12 % | still holds, read before |
-| Slope at 50 m, against lidar | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground | **fails** |
-| Level of the river beside the ground, against lidar | 0.78 m out in the middle | 0.5 m | **fails** |
-| Which squares are peat today, from the geology map | finds 32 %; 83 % of those named are right | 80 and 70 % | **fails** |
-| How deep the water lies in summer, in wells, by three classes | 72 % right | better than always saying deep | **fails** |
-| Width of rivers | 64 % within a factor of 1.5 | 70 % | **fails** |
-| Depth of rivers in summer | 46 % within a factor of 1.5 | 50 % | **fails** |
-| Days a year a river stands over its bank, by a rule of rock and season | 1.51 times out | a fifth better than one number | **fails** |
-| Soil as shallow, gleyed, peat or deep | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class | **fails** |
-| Topsoil as sandy, loamy or clayey | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | **fails** |
-| How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | **fails** |
-| Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | **fails** |
+Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
+
+| What wold says | Score | Asked | Simplest rule | |
+|---|---|---|---|---|
+| Height of low ground, against lidar | 94 % of pixels within 1 m | 90 % |  | still holds, read before |
+| Depth of peat where there is some, from maps | 1.65 times out in the middle | 2, and better than one depth for all | 1.79 | still holds, read before |
+| Yearly flow of rivers | 96 % within a factor of 2 | 95 % | 63 % | still holds, read before |
+| Winter flow over summer flow | 1.19 times out in the middle | 1.3 | 1.25 | holds, after two fails on the same gauges |
+| Rivers in the right place, joined in the right order | 96.4 % of length within 100 m | 95 % |  | pass |
+| Runs of dry and cold years, against English records since 1766 | 16 of 16 measures within wold's spread | all | 15 of 16 | still holds, read before |
+| Strongest gust on hills, in Germany | 11 % out, typically | 12 % | 26 % | still holds, read before |
+| Slope at 50 m, against lidar | 1.17 times too steep on low ground, the worst | 1.10 on every kind of ground |  | **fails** |
+| Level of the river beside the ground, against lidar | 0.78 m out in the middle | 0.5 m | 1.23 m | **fails** |
+| Which squares are peat today, from the geology map | finds 32 %; 83 % of those named are right | 80 and 70 % | 18 and 47 % | **fails** |
+| How deep the water lies in summer, in wells, by three classes | 72 % right | better than always saying deep | 75 % | **fails** |
+| Width of rivers | 64 % within a factor of 1.5 | 70 % | 33 % | **fails** |
+| Depth of rivers in summer | 46 % within a factor of 1.5 | 50 % | 40 % | **fails** |
+| Days a year a river stands over its bank, by a rule of rock and season | 1.51 times out | a fifth better than one number | 1.48 | **fails** |
+| Soil as shallow, gleyed, peat or deep | deep and peat mostly right; none of 41 gleyed soils found | 2 in 3 of every class |  | **fails** |
+| Topsoil as sandy, loamy or clayey | 35 % right in the worst class; 74 % over all | 2 in 3 of every class | 79 % over all, by always saying sandy | **fails** |
+| How deep trees root | 39 % within a factor of 1.5 | 50 %, and 10 points over the species alone | 37 % | **fails** |
+| Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | 12 % | **fails** |
+
+**Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Two of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79, and wells at 72 % where always saying deep is right at 75. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
 
 So wold can be used to compare kinds of ground, or one choice of rule with another, over many squares. It cannot say what one field, wood or bog is like.
 
@@ -52,7 +56,7 @@ So wold can be used to compare kinds of ground, or one choice of rule with anoth
 | Question | What can be said | Trust |
 |---|---|---|
 | Where is there bog today, if 11,700 years are run? | 70.9 % of mapped peat is found and 45.5 % of what is named is right. Taking as many of the rainiest squares does as well: 73.3 and 47.1 % | no better than rain |
-| When did a bog begin? | Starts miss 27 dated bases by 5,130 years on average, mostly too early. One age for every bog misses by 2,030 | do not use |
+| When did a bog begin? | Starts miss the 27 dated bases of the building part, looked at before, by 5,130 years on average, mostly too early. One age for every bog misses by 2,030 | do not use |
 | How deep is the peat on hills? | 0.98 m in the middle, for 0.68 m probed | too deep |
 | How much of Britain was bog 9,000 years ago? | 27.5 or 23.0 % of squares, by which dates of the climate model are used; a second set of bog rules gives far less | a wide range, never one number |
 | What was the climate? | One model's months, with a correction that is borrowed at seven of its thirteen dates. It makes a wet summer in the south-east of England 9,000 years ago and a hot, dry 7,000 that must not be told as history | the broad course only |
@@ -735,7 +739,7 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 ### 10.1 Every check
 
-**The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. Rivers, heights and weather mostly hold. Water in and under the soil, wet ground, what soil is made of and the acidity of lowland sand do not.
+**The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not. The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
 **How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all checks together, at the version this report describes, and nothing was changed for what came out. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
@@ -767,11 +771,11 @@ Each default replaced a rule that is still there by name. What got worse with it
 | 6.11 | Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m | 14 and 12 of 20 found again | 15 of 20 | 0.6 by luck | 20 |  |  | **fails** |
 | 6.12 | Choke points stay put when the box doubles | 8 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
 
+**Rooting depth was fitted too closely.** It is within a factor of 1.5 at 63 % of the trees it was built on and at 39 % of the others.
+
 `wold cards` runs them (chapter 14). Earlier scores, the forecasts and the list of looks are in `checks/test_halves.yaml`.
 
 **Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
-
-**Gleyed soil** was also looked for in 2,531 pits of the building part of the National Soil Inventory. wold's winter water tells them from other soils no better than luck, 0.51 where 0.5 is luck (`experiments/pits_gley.yaml`).
 
 ### 10.2 Verification
 
