@@ -70,3 +70,14 @@ rain over slope, written before it was run:
   what: "in place of gentle slope, the spare rain of December to March over the slope (its tangent, no less than that of 0.1 degree): what a slope must shed by what drives it off. Ranked over the country and added to the rank of held_up as before. No weight. Chosen after the table above"
   marks: "rank over 0.697; the gap between called and gleyed at most 0.15 in every band of rain, for 0.29 now; at the published level 0.60 of both"
   expected: "rank 0.71; the largest gap 0.15 to 0.2; 0.61 and 0.71; Wales 0.35, Scotland 0.35. Missed thin peat called wet more than ground without, at last"
+result, rain over slope:  # gley_nation.py judge and level, 2,531 build pits
+  rank: "0.708 (0.690 to 0.731), for 0.697 with slope alone and 0.702 with learnt weights. PASS"
+  by rain, gleyed and called at the published level: "0.48 and 0.51, 0.41 and 0.38, 0.40 and 0.25, 0.36 and 0.35, 0.43 and 0.39, 0.40 and 0.29. The largest gap 0.15. PASS, just"
+  at the published level: "0.57 and 0.75. FAILS the 0.60. The level calls 0.383 wet where 0.42 of the pits are gleyed; at an even cut 0.65 of both"
+  wet of mineral ground: "England 0.40, Wales 0.26, Scotland 0.31"
+FROZEN for one look at Scotland's level:
+  the rule: "held_up's rank plus the rank of winter's spare rain over slope, over all Britain's mineral ground; wet at 1.162 or more, set on England and Wales by Gregory et al. 2011"
+  the number: "0.31 of Scotland's mineral ground; 0.26 of all its ground, with peat and unknown ground, 0.19 of it, counted as not gleyed"
+  against: "the published share the librarian keeps back, over the same ground as its own definition has it: of all soils against 0.26, of soils but peat against 0.31"
+  mark: "within 0.10; the simplest rule is England's and Wales's 0.383 of mineral ground carried north, 0.31 of all ground, and the rule should be nearer than that"
+  expected: "a pass: 0.25 to 0.35 of all soils if peaty gleys count, 0.15 to 0.25 if they do not. Nearer than the simplest rule: even odds"
