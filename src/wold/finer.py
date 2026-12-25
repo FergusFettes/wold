@@ -63,7 +63,7 @@ class FineGround:
             raise ValueError("the window must be of whole square kilometres")
         if CELL_M % res or res >= CELL_M:
             raise ValueError(f"cells must fit in {CELL_M} m, not {res}")
-        if squares.storms is not None or squares.under is not None or squares.grid.cell_m != CELL_M:
+        if squares.storms is not None or squares.under is not None or squares.grid.cell_m != CELL_M or squares._given["squares"] is not None:
             raise ValueError("the squares are to be of 1 km, without storms or a coast of their own: give those for the cells")
         if squares.grown is not None and not squares.parted:
             raise ValueError("peat must be grown in parts of a square, or cut in them by Grown.in_parts, to be laid on cells")

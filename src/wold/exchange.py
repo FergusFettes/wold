@@ -132,11 +132,13 @@ class MapGround:
     `yearly_level`: `water_depth` is each year's own level by month, not the mean of its last LEVEL_YEARS; `water_depth_years` is then handed over too, by square: the years in that mean, 1.
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
-    of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
+    of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks.
+    `squares`, in place of `every`: whole numbers, (rows, columns, 2), the row and column on the national map of the square that stands for each cell of a grid, -1 where a cell is empty, which is then
+    water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **engine}
-        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
+        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -147,6 +149,11 @@ class MapGround:
             raise ValueError(f"a window worked one square in {every} by {every} begins at a multiple of that from the map's north west corner, not at row {y0}, column {x0}")
         if every > 1:
             f = {k: v[every // 2 :: every, every // 2 :: every] for k, v in f.items()}
+        if squares is not None:
+            at_map = self._named(squares, every, (y0, x0), f["pr"].shape[:2])
+            empty = at_map[0] < 0
+            there = tuple(np.where(empty, 0, v - o) for v, o in zip(at_map, (y0, x0), strict=True))
+            f = {k: np.where(empty.reshape(empty.shape + (1,) * (v.ndim - 2)), np.nan if v.dtype.kind == "f" else 0, v[there]).astype(v.dtype) for k, v in f.items()}
         share = np.nan_to_num(f["site_fraction[class]"])
         self.classes = tuple(Kind(c["name"], c["wetness"], c["treeless"], c["flood_days"], c["scour"]) for c in m["classes"])
         dry = [not c.treeless for c in self.classes]
@@ -158,6 +165,9 @@ class MapGround:
         if grown is not None and by not in (None, grown.evaporation or "warmth"):
             raise ValueError(f"the peat was grown on evaporation by {grown.evaporation or 'warmth'}, and the weather has it by {by}")
         near = tuple(v * every + every // 2 for v in self.at)
+        if squares is not None:
+            self.grid = Window(*land.shape, 0, 0, *land.shape, land, square_m)
+            near = at_map[0][self.at] - y0, at_map[1][self.at] - x0
         self.squares = near[0] + y0, near[1] + x0
         p, self.fields = read_cells(store, bounds, *near)
         if deep:
@@ -208,6 +218,8 @@ class MapGround:
             raise ValueError("a century has 1 to 100 years to work, and is held for at least itself")
         self.held, self.worked, self.kept, self.kept_of = held, worked, {}, None
         self.under = None if coast is None else (coast, tuple(slice(o + every // 2, o + n * every, every) for o, n in zip((y0, x0), land.shape, strict=True)))
+        if squares is not None and coast is not None:
+            self.under = coast, tuple(np.maximum(v, 0) for v in at_map)
         if coast is not None and grown is None:
             raise ValueError("a coast that moves needs `grown`, which tells the age")
         self.engine = Engine(p, ["simple"], [table], ["on"], **how, **engine)
@@ -290,6 +302,22 @@ class MapGround:
         by_land = self.share * dry / np.maximum((self.share * dry).sum(-1, keepdims=True), 1e-9)
         deep, base = ((self.slow[k] * by_land).sum(-1) for k in ("soil_depth", "base_status"))
         return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)}
+
+    @staticmethod
+    def _named(squares, every: int, corner: tuple[int, int], shape: tuple[int, int]) -> np.ndarray:
+        """The rows and the columns that `squares` names, (2, rows, columns), if they can be worked."""
+        at = np.asarray(squares)
+        if at.ndim != 3 or at.shape[-1] != 2 or at.dtype.kind not in "iu" or every != 1:
+            raise ValueError("`squares` are whole numbers, (rows, columns, 2), in place of `every`")
+        at = np.moveaxis(at.astype(int), -1, 0)
+        empty = (at < 0).any(0)
+        at = np.where(empty, -1, at)
+        named = at[:, ~empty].T
+        if len(np.unique(named, axis=0)) < len(named):
+            raise ValueError("a square may stand for one cell only")
+        if len(named) and ((named < corner).any() or (named >= np.add(corner, shape)).any()):
+            raise ValueError("a square lies outside the bounds")
+        return at
 
     def _part_ground(self) -> None:
         """Give bog a class of its own, with no ground yet."""

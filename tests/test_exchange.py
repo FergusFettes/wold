@@ -483,3 +483,25 @@ def test_the_yearly_level_is_the_one_the_mean_is_made_of(ground):
     assert np.ptp(b["water_depth"][:, land], 0).max() > np.ptp(a["water_depth"][:, land], 0).max()
     assert (b["water_depth_years"] == land).all() and set(b) - set(a) == {"water_depth_years"} and all(np.array_equal(a[k], b[k]) for k in a if k != "water_depth")
     assert own._how["yearly_level"] and "yearly_level" not in mean._how
+
+
+def test_squares_may_be_named_one_by_one(ground, monkeypatch):
+    """Two rows of land and an empty cell, in an order of the caller's: each cell is its very square of the map."""
+    monkeypatch.setattr(exchange, "mark", lambda x: "store" if isinstance(x, Path) else mark(x))
+    whole = ground(5)
+    named = np.array([[[3, 4], [2, 2]], [[-1, -1], [2, 3]]])
+    own = ground(5, squares=named, square_m=4000.0)
+    a, b = whole.forcing(range(5)), own.forcing(range(5))
+    assert own.grid.shape == (2, 2) and own.grid.cell_m == 4000 and own.grid.land.tolist() == [[False, True], [False, True]]  # (3, 4) is sea
+    for k, v in b.items():
+        assert np.array_equal(v[:, 0, 1], a[k][:, 0, 0]) and np.array_equal(v[:, 1, 1], a[k][:, 0, 1]), k
+    assert b["site_fraction"][0, 1, 0].tolist() == [1, 0, 0] and np.stack(own.squares).T.tolist() == [[2, 2], [2, 3]]
+    as_every = ground(5, squares=np.array([[[3, 3]]]), square_m=2000.0)
+    thin = ground(5, every=2).forcing(range(5))
+    assert all(np.array_equal(thin[k], v) for k, v in as_every.forcing(range(5)).items())
+    assert own._how["square_m"] == 4000 and "square_m" not in whole._how and own.settings()["given"]["squares"]["mark"]
+    for bad, says in ((np.array([[[2, 2], [2, 2]]]), "one cell only"), (np.array([[[0, 0]]]), "outside"), (np.array([[2, 2]]), "whole numbers")):
+        with pytest.raises(ValueError, match=says):
+            ground(5, squares=bad)
+    with pytest.raises(ValueError, match="in place of"):
+        ground(5, squares=named, every=2)
