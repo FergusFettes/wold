@@ -2,11 +2,6 @@
 
 Written by `wold release blockers`, from `sources/registry.yaml` and `sources/release.yaml`. Quickest to clear first.
 
-## The author line
-
-- What was found: The card may name no person until Fergus approves a line.
-- What would clear it: A name, or none, given as `--author` to `wold release build`.
-
 ## Whether to publish, and under which name on the hub
 
 - What was found: Publishing is Fergus's own act; no command here does it for anyone else.
@@ -78,7 +73,7 @@ Does not stop a build.
 ## The repository's history, if the code is opened with the data
 
 - What was found: Old commits hold 98 soil profiles under CC BY-NC, home folders, a work address, and figures made with two climates that state no licence.
-- What would clear it: Not ready. scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, without the 98 profiles, the older values of sealed rows, the private pages, the home folders and the address. But figures from runs with trace_ii and bridge_hadcm3, whose makers state no licence, stand among open results in some sixteen files and eighteen commit messages. The script does not take them out: it lists them and ends with an error. For Fergus, one of: wait for the makers' answers; open the code as one new commit, with those files cut by hand; or judge that such figures may be told. Left besides: the name and address the commits should carry, the code licence, and whether to open it. The data can go without the code.
+- What would clear it: Not ready. scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, without the 98 profiles, the older values of sealed rows, the private pages, the home folders and the address. But figures from runs with trace_ii and bridge_hadcm3, whose makers state no licence, stand among open results in some sixteen files and eighteen commit messages. The script does not take them out: it lists them and ends with an error. For Fergus, one of: wait for the makers' answers; open the code as one new commit, with those files cut by hand; or judge that such figures may be told. Left besides: the address, if any, that the commits should carry, the code licence, and whether to open it. The data can go without the code.
 
 ## Clear
 

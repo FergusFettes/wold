@@ -6,7 +6,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [
-    { name = "Fergus Fettes", email = "18656755+FergusFettes@users.noreply.github.com" }
+    { name = "Fergus Fettes" }
 ]
 requires-python = ">=3.12"
 dependencies = [

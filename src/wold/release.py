@@ -456,7 +456,7 @@ def main(argv: list[str]) -> int:
     b.add_argument("what", nargs="+", metavar="[NAME=]FOLDER")
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--commit", help="of the wold that cut the stores")
-    b.add_argument("--author", help="the author line of the citation, once approved")
+    b.add_argument("--author", default="Fergus Fettes", help="the author line of the citation")
     c = sub.add_parser("check", help="say what is wrong with a release folder; ends with 1 if anything is")
     c.add_argument("folder", type=Path)
     c.add_argument("--dealt", type=Path, default=Path("checks/data"), help="where the lists of test and sealed places lie")

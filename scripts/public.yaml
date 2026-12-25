@@ -207,9 +207,7 @@ waits:
   tests/test_wet_pixels.py: runs a script that stays
   tests/test_past_ground.py: reads scripts that stay
 may:  # by the librarian, 25 December 2026: named as sources, no result told
-  paper/methods.md: ["LandIS Portal, public data", landis_public, "LandIS® Portal, NSIsite", "2,531 pits of the National Soil Inventory", "2,531 building pits of the National Soil Inventory", experiments/pits_gley.yaml, "`pits_gley`", CHELSA-TraCE21k, chelsa_trace21k]
+  paper/methods.md: ["LandIS Portal, public data", landis_public, "LandIS EULA of 1 March 2026", "LandIS® Portal, NSIsite", "2,531 pits of the National Soil Inventory", "2,531 building pits of the National Soil Inventory", experiments/pits_gley.yaml, "`pits_gley`", CHELSA-TraCE21k, chelsa_trace21k]
   src/wold/provenance/records.yaml: ["2,531 building pits of the National Soil Inventory"]
   docs/tile-format.md: [CHELSA-TraCE21k]
-open:
-  - {file: pyproject.toml, fault: "fergus@", why: "the author line is Fergus's to choose"}
-  - {file: pyproject.toml, fault: work address, why: "the same address"}
+open: []

@@ -2,6 +2,8 @@
 
 # wold: the ground, water and weather of Britain under a model forest
 
+Fergus Fettes
+
 ## 1. What wold is, and what it must not be used for
 
 **wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.

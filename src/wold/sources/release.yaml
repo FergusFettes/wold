@@ -51,10 +51,6 @@ sources:
     holds: Runs with the climate `trace`. No store. The climate through time that wold uses by default is Beyer et al. 2020, CC BY 4.0, and is clear.
     clears: Nothing is needed so long as it stays in a share-alike folder of its own.
 other:
-- what: The author line
-  order: 1
-  words: The card may name no person until Fergus approves a line.
-  clears: A name, or none, given as `--author` to `wold release build`.
 - what: Whether to publish, and under which name on the hub
   order: 1
   words: Publishing is Fergus's own act; no command here does it for anyone else.
@@ -62,4 +58,4 @@ other:
 - what: The repository's history, if the code is opened with the data
   order: 8
   words: Old commits hold 98 soil profiles under CC BY-NC, home folders, a work address, and figures made with two climates that state no licence.
-  clears: 'Not ready. scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, without the 98 profiles, the older values of sealed rows, the private pages, the home folders and the address. But figures from runs with trace_ii and bridge_hadcm3, whose makers state no licence, stand among open results in some sixteen files and eighteen commit messages. The script does not take them out: it lists them and ends with an error. For Fergus, one of: wait for the makers'' answers; open the code as one new commit, with those files cut by hand; or judge that such figures may be told. Left besides: the name and address the commits should carry, the code licence, and whether to open it. The data can go without the code.'
+  clears: 'Not ready. scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, without the 98 profiles, the older values of sealed rows, the private pages, the home folders and the address. But figures from runs with trace_ii and bridge_hadcm3, whose makers state no licence, stand among open results in some sixteen files and eighteen commit messages. The script does not take them out: it lists them and ends with an error. For Fergus, one of: wait for the makers'' answers; open the code as one new commit, with those files cut by hand; or judge that such figures may be told. Left besides: the address, if any, that the commits should carry, the code licence, and whether to open it. The data can go without the code.'
