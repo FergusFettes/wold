@@ -5,3 +5,15 @@ form: "Thornthwaite's average month of 1971 to 2010 at the place, times each yea
 first, weather and form taken apart: "driest tenth of 40 years, shortage. Breckland, HadUK-Grid's weather: 0.37 by warmth, 0.44 as the runs; TerraClimate's: 0.40, 0.48. Middle: 0.36, 0.42; 0.39, 0.48. So the form makes the gap, 0.06 to 0.09, under either weather. TerraClimate's is not the smoother here: with the runs' form it is 0.04 to 0.06 the drier"
 what is left: "slopes fitted on TerraClimate come out up to a tenth too gentle for a run on HadUK-Grid's years, if the ring places are as these two"
 expected: "hard end: beech 1.8 to 2.1 for 2.35, oak 1.05 to 1.2 for 1.28, pine 1.25 to 1.4 for 1.50. Kind end lower by under a tenth. Marks 1 and 2 met by all three, 4 met, 5 met; mark 3 better than by warmth, for this shortage knows sun and wind; birch still misfitted"
+result:  # slopes in drought_line_ends_runs.yaml, frozen (8eb064f) before the marks were read; the first fit's in brackets
+  slopes, kind and hard end: {oak: "0.36, 1.01 (0.41, 1.28)", beech: "0.72, 1.87 (0.82, 2.35)", pine: "0.59, 1.21 (0.66, 1.50)", "elm, lime, hazel, birch, lent": "0.36, 1.87 (0.41, 2.35)"}
+  1 size, counted and ours: "MET by all. Kind end: oak 0.09, 0.08; beech 0.15, 0.16; pine 0.14, 0.16. Hard end: 0.27, 0.25; 0.42, 0.44; 0.37, 0.36"
+  2 the dry year 1976, counted, hard end, kind end, graded: "MET by all. Oak 0.26, 0.33, 0.10, 0.73; beech 0.50, 0.73, 0.24, 0.75; pine 0.45, 0.47, 0.22, 0.60"
+  3 shortage, mean miss at the kind end and of one flat loss: "met by all, oak and pine by a hair: 0.129, 0.130; beech 0.157, 0.170; pine 0.166, 0.170"
+  4 against the graded curve: "better for all: 0.129 for 0.449, 0.157 for 0.302, 0.166 for 0.312"
+  5 ranges, hard end: "MET: 3 % of elm's nodes at most"
+  6 fresh: "oak 0.06, 0.10 to 0.29, met; beech 0.23, 0.20 to 0.60, met; pine 0.13, 0.17 to 0.38; birch, 4 places, -0.07, 0.08 to 0.57, FAILED as before"
+  in a run: "beech's growth is nil from a shortage of 0.53, over 1976 at both bench places, 0.48 and 0.45: in no year of 40, as when judged"
+verdict: "THE LINE STANDS, CARRIED TO THE RUNS' OWN INDEX. These slopes are the ones for a run of wold; the first are for Thornthwaite's index alone. Never one with the other's index"
+forecast: "right for beech; oak's and pine's hard ends fell further than foretold, by a fifth, and the kind ends by an eighth; the marks as foretold"
+care: "no fresh proof. What is left stands: slopes up to a tenth too gentle on HadUK-Grid's years"
