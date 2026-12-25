@@ -14,6 +14,7 @@ from weald.processes import rates, water
 from weald.taxa.library import load
 
 from wold.sources import Raw, records
+from wold.sources.climate import thornthwaite
 
 STORES, JUDGE = (90.0, 170.0, 240.0), 170.0
 CLASSES = (0.08, 0.16, 0.25, 0.33, 0.37)
@@ -127,7 +128,7 @@ def rings(path):
 def score(raw, sets, kind, place, own, leaf, kept, nil, grew):
     c = records.terraclimate(raw, float(own[0]["lon"]), float(own[0]["lat"]))
     at = {int(y): n for n, y in enumerate(c["years"]) if n}  # the first year only fills the store
-    thorn = np.stack([water.thornthwaite(t[None], np.array([float(own[0]["lat"])]))[0] for t in c["tas"]])
+    thorn = thornthwaite(c["tas"], np.full(len(c["tas"]), float(own[0]["lat"])))
     i = {q: index(c["pr"][None], thorn[None], c["tas"][None], q, leaf)[0] for q in STORES}
     few = lambda ys: i[JUDGE][[at[y] for y in ys]]  # noqa: E731
     if own[0].get("year"):
@@ -192,7 +193,7 @@ def ranges(path, stands):
         pr, tas = by["ppt"][a, b], (by["tmax"][a, b] + by["tmin"][a, b]) / 2
         ok = np.isfinite(pr).all((1, 2)) & np.isfinite(tas).all((1, 2))
         pr, tas, rest = pr[ok].astype(float), tas[ok].astype(float), rest[ok]
-        thorn = np.stack([water.thornthwaite(tas[:, y], d["lat"][a][ok]) for y in range(tas.shape[1])], 1)
+        thorn = np.stack([thornthwaite(tas[:, y], d["lat"][a][ok]) for y in range(tas.shape[1])], 1)
         for leaf in (True, False) if kind != "pine" else (False,):
             judge = leaf or kind == "pine"
             i = {q: index(pr, thorn, tas, q, leaf)[:, 1:] for q in STORES}

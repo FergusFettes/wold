@@ -1,7 +1,7 @@
 # Tree rings in dry years, and where kinds stand in Europe, against the drought rule's two shapes and five sets of limits. Written before any ring or range was seen
 why: "elm and lime are shut out by a yearly stop that nothing measured stands behind. The design and the marks are the reviewer's (drought-judges-1), set before anything was fetched"
 arms: "today's limits; all one class down; all one up; elm alone up; lime alone down; each by the gate and by the graded curve. ForClim's classes as weald holds them: 0.08, 0.16, 0.25, 0.33, 0.37"
-index: "ForClim's bucket as weald has it, each year run after the one before, on 90, 170 and 240 mm, 170 the judge; Thornthwaite's evaporation, on which the limits were made. April to October only for kinds that drop their leaves, by the design; weald itself counts every month of 5.5 degrees or more, as is done here for pine"
+index: "ForClim's bucket as weald has it, each year run after the one before, on 90, 170 and 240 mm, 170 the judge; Thornthwaite's evaporation, on which the limits were made, with wold's day length, as the joined runs have it: weald's table ends at 45 N. April to October only for kinds that drop their leaves, by the design; weald itself counts every month of 5.5 degrees or more, as is done here for pine"
 weather: "TerraClimate (Abatzoglou et al. 2018), the nearest node, 4 km, from 1951. Rings of years before 1957 cannot be used"
 growth: "weald's square root of the drought factor, warmth and light held"
 rings:
@@ -32,3 +32,24 @@ data, as handed over, nothing scored yet:
   rings: "the open ring bank (ITRDB), building places: oak 69, beech 38, pine 48, ash 2, lime 1; mean ring width in mm, not detrended, the same ten or more trees all through, from 1956. None of elm, birch or hazel. The lime and one ash stand in Berlin parks: told. One in three places is kept and was never fetched"
   ranges: "EU-Forest (Mauri et al. 2017), squares of 1 km, without Britain, Ireland, France and the Canaries"
 said before the run: "R3 is judged on all nodes as written, and told without Spain's beside. R1 is judged at 170 mm at every place as written; stands on crags have less, so 90 mm is told. Trees slow with age, which adds a little to the counted loss: some 1 to 2 % a year over three years. Those that the drought killed are not in it, which takes from it"
+result:  # drought_judges.py; the marks as set
+  R3, ranges, nodes 1681 pine, 812 oak, 732 beech, 86 lime: "one arm refused: all one class down by the gate, for oak, whose growth is under a quarter in over a third of years at 63 % of its nodes on 170 mm and 34 % on 240. Today's gate: oak 25 and 11 %, beech 9 and 2, lime 7 and 3, pine 3 and 0. The graded curve at today's limits 5 % or less for all four. Without Spain the same"
+  elm, 39 nodes, told: "today's gate 49 % on 170 mm and 10 on 240; one class up 10 and 5; graded at today's limit 10 and 5"
+  R1, rings, at 170 mm; places dry by our index 60 oak, 23 beech, 44 pine:
+    counted loss in the driest tenth of years: {oak: 0.08, beech: 0.17, pine: 0.14}
+    gate, today's limits: {oak: 1.00, beech: 0.49, pine: 0.42}
+    graded, today's limits: {oak: 0.57, beech: 0.38, pine: 0.36}
+    graded, one class up: {oak: 0.40, beech: 0.21, pine: 0.36}
+    refused: "EVERY ARM, by oak and pine, and all but graded one class up by beech too. All but one miss in a hundred on the side of too much"
+  R2: "the gate calls a counted year nil at 89 places with today's limits, and trees grew over half their usual at 87 of them; 111 of 113 one class down, 70 of 73 one up. THE FULL STOP FALLS in every set, as a shape"
+  set apart: "28 places are not dry by our index, 15 of them beech; at two Swiss ones beech lost 0.22 and 0.42 all the same"
+  weald's months in place of April to October: "nothing moves by over 0.03; the clause is not needed"
+  lime and ash: "one place each, in Berlin parks. Told, no verdict"
+verdict: "NONE STANDS. By the design the store or the index is at fault, and no limit is moved to hide it"
+forecast: "right on the gate and its full stop; WRONG on the graded curve, foretold to stand; counted losses came at 0.08 to 0.17 where 0.3 to 0.4 was foretold. Ranges refuse less than foretold: oak only"
+why, looked at after the marks and judging nothing:  # drought_rings_why.py
+  does the index pick the right years: "its lean is right at 78 % of oak's places, 96 of beech's and 91 of pine's, but weak: likeness -0.18, -0.28, -0.27. A shortage of 0.1 takes 0.04, 0.09 and 0.07 of growth"
+  store: "the graded curve at today's limits would need some 350 to 500 mm for oak, 240 for beech, 240 to 350 for pine to lose what was counted. Not to be taken as a store: it hides whatever else is wrong"
+  the year after: "0.05, 0.17 and 0.07 lost still: beech carries it over, and nothing in the rule does"
+  care: "weather of 4 km and a store of one size name some wrong years as dry, which makes the counted loss too small. The bound on that is the place's own worst tenth of years, whatever caused them: oak 0.28, beech 0.48, pine 0.37. Oak is over it by either shape (1.00, 0.57); beech and pine stand about at it (0.49 and 0.38; 0.42 and 0.36). So oak's refusal is safe, and the full stop's; that of the graded curve for beech and pine leans on our naming the years rightly"
+  what it does not say: "nothing of elm, lime, birch or hazel; nor of the young; nor of trees that the drought killed"
