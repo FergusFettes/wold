@@ -129,12 +129,13 @@ class MapGround:
     `deep`: on slopes whose rock lies bare of drift roots draw on the rock's water too, as measured (engine.params.DEEP), however thin the soil: chalk so far, the north's lent Hampshire's numbers. With other rocks
     not yet counted a map of many rocks shows an edge at the chalk that the rule partly made: for windows on chalk only.
     "low" or "high": clay and sand too, at either end of what was measured, with one store under crowns and a lesser under grass (engine.params.DEEP_ENDS).
+    `yearly_level`: `water_depth` is each year's own level by month, not the mean of its last LEVEL_YEARS; `water_depth_years` is then handed over too, by square: the years in that mean, 1.
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool | str = False, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -241,6 +242,7 @@ class MapGround:
             self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]))
             self.slow["gust_50"] = self._lay(self.fifty)
         self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
+        self.level_years = 1 if yearly_level else LEVEL_YEARS
         if self.parted:
             self._part_ground()
 
@@ -417,11 +419,13 @@ class MapGround:
         if self.level_sum is None:
             self.level_sum = np.zeros(out["water_depth"].shape)
         new, mean = (np.empty(self.level_sum.shape, "f4") for _ in range(2))
-        full = len(self.levels) == LEVEL_YEARS
+        full = len(self.levels) == self.level_years
         _mean_level(out["water_depth"], self.level_sum, self.levels.popleft() if full else np.zeros((0, *new.shape[1:]), "f4"), new, mean, len(self.levels) + 1)
         self.levels.append(new)
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,
                  "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": mean}
+        if self.level_years == 1:
+            cells["water_depth_years"] = np.ones(len(t))
         return {k: self._lay(v) for k, v in cells.items()}, self.slow
 
     def _blown(self, year: int) -> dict[str, np.ndarray]:

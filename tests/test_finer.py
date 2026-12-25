@@ -67,6 +67,8 @@ def test_cells_take_the_water_of_their_kind_of_ground_in_their_square(made):
     out, theirs = g.forcing(range(1)), s.forcing(range(1))
     assert out["water_depth"].shape == (1, N, 2 * N, 3, 12) and all(v.dtype == np.float32 for v in out.values())
     assert np.array_equal(out["water_depth"][0, 4, 5, 2], theirs["water_depth"][0, 0, 0, 2]) and np.array_equal(out["wetness"][0, 0, 12, 2], theirs["wetness"][0, 0, 1, 2])
+    own = FineGround(squares(False, yearly_level=True), "cells", BOX).forcing(range(1))
+    assert "water_depth_years" not in out and np.array_equal(own["water_depth_years"][0], g.grid.land)
     assert g.grid.shape == (N, 2 * N) and g.grid.cell_m == 100 and g.grid.land.sum() == N * (2 * N - 1) and out["site_fraction"][0, 0, -1].tolist() == [1, 0, 0]
     assert np.array_equal(g.kind[g.of == 1][0], [0, 2, 2])  # the right square has no floodplain, so one there would take the slope's water
 

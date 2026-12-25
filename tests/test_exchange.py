@@ -473,3 +473,13 @@ def test_clay_and_sand_have_two_ends_and_two_covers(ground, monkeypatch):
     assert g.engine.cap[:, 2].tolist() == [370, 360, 360, 90, 270] and g._how["deep"] == "high"
     with pytest.raises(ValueError, match="low, high"):
         ground(1, deep="middle")
+
+
+def test_the_yearly_level_is_the_one_the_mean_is_made_of(ground):
+    mean, own = ground(12), ground(12, yearly_level=True)
+    a, b = (g.forcing(range(12)) for g in (mean, own))
+    land = own.grid.land
+    np.testing.assert_allclose(a["water_depth"][11], b["water_depth"][2:12].mean(0), rtol=1e-4)
+    assert np.ptp(b["water_depth"][:, land], 0).max() > np.ptp(a["water_depth"][:, land], 0).max()
+    assert (b["water_depth_years"] == land).all() and set(b) - set(a) == {"water_depth_years"} and all(np.array_equal(a[k], b[k]) for k in a if k != "water_depth")
+    assert own._how["yearly_level"] and "yearly_level" not in mean._how

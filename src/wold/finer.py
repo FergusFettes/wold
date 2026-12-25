@@ -272,6 +272,8 @@ class FineGround:
         rows = []
         for i, y in enumerate(years):
             now = self._year(y, {k: theirs[k][i] for k in BY_SQUARE})
+            if "water_depth_years" in theirs:
+                now["water_depth_years"] = self._lay(np.ones(len(self.at[0])))
             rows.append({k: v[part] for k, v in (now | (self.slow if slow else {})).items()})
         return {k: np.stack([f[k] for f in rows]) for k in rows[0]}
 
