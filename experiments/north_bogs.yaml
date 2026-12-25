@@ -58,3 +58,11 @@ the two things against it, looked into:  # the arms already grown, by the sun, l
   flats: "in the north the working bogs fall on every slope alike: 27.1 to 19.3 % under 1 degree, 25.5 to 18.0 to 2, 38.4 to 29.5 to 3, 48.5 to 34.7 to 6, 53.7 to 43.8 to 12, 39.4 to 31.9 beyond"
   why: "their own soil has drained to the nearest hollow all along. The short way enters by one rule only: ground is tight, and can start a bog, where rock and drift cannot carry the spare rain to a stream. That rule makes no difference between a burn cut down to the rock's water and a gutter in the drift over it. On flats, and wherever drift is thick, it is very likely used where it should not be"
   dated places: "the 23 dated peats in 10 places that go have nearly all lost their tight ground, 0.55 of the squares round them to 0.02, on slopes of 6 degrees; those that stay 0.85 to 0.51. The same rule again. The usual bogs take the older numbers for what ground carries: 5 m2 a day for till, where 14 sites in Moray give some 0.3. So a third fault, ground that carries too much, was hidden by the long ways"
+
+till at its measured flow, counted before anything is grown:  # tight_till.py; seconds
+  asked: "the usual bogs give till 5 m2 a day; 13 tests in Morayshire have 0.027 m a day in the middle, 0.006 and 0.10 the quarters, so 0.3 over 10 m of wet till. Would that give back the dated peats that short ways lose?"
+  answer: "NO, for the most part. Of the squares round the 23 lost peats 6 % are till, 32 % round those kept. With short ways on uplands 17 % of the lost ones have ground near that can start a bog; with measured till 30 %, whichever quarter is taken"
+  what they lie on: "17 of the 23 on sandstone or conglomerate with no drift mapped, given 20 m2 a day. The rule asks whether the ROCK can carry the rain off, and it can; peat on moors of sandstone starts on the soil over it, where a pan or a tight layer holds the water up. That is not in the rule at all"
+  and it adds elsewhere: "ground that can start a bog goes in the north from 64 to 75 %, and under 3 degrees from 79 to 85 %, so flats get worse"
+  with the rock under the till counted, as the working bogs have it: "lost ones 39 %, but those kept fall from 93 to 76 %. The working bogs have had the measured till all along"
+  so: "not grown. The gap is water held up in the soil over rock that drains"
