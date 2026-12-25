@@ -1,0 +1,26 @@
+# Card 2.2: what mapped peat wold misses, and the smallest thing that would find the largest piece. Written before any of it was counted
+question: "wold names a square kilometre peat where the 1:625,000 geology is mostly peat, and so finds 25 % of mapped peat on the build squares, 32 on the test squares. What is the rest?"
+squares: "part 1 of checks/data/peat_map.npz only, less the box round the Fylde (325 to 355 km east, 420 to 455 north). Part 2 is spent and not opened again; part 3 and landsim's holdout never"
+what the maps count: "England peaty soil of any depth; Scotland classes 1, 2 and 5, peat soil or deep peat, class 2 with some peaty soil (soils.environment.gov.scot); Wales deep peat. So thin peat can be a cause in England alone"
+causes, each missed square put in the first that fits:
+  1 patch: "the geology has peat on a tenth of the square or more, but not on the most of it: lost at 1 km"
+  2 dry country: "no more rain than evaporation: fen, cut or drained"
+  3 wet lowland: "under 200 m"
+  4 hill in reach: "over 200 m, rain over evaporation by 1,000 mm and slope under 12 degrees: what the hill rule names, which is written and off"
+  5 other hill: "the rest over 200 m"
+depth:
+  England: "probes on squares open in both splits (checks/data/peat_depth.npz, part 1); 350 probes, so a middle and a share under 0.4 m, no finer. Beside them the depth of all probes on part 1 of the probes' own split by the same kinds"
+  Scotland and Wales: "deep by the maps' own word; no depth of ours"
+expected:
+  - "seven in ten of the missed squares are in Scotland, and so deep peat on hills and wet lowland that the geology leaves out"
+  - "hill in reach is the largest piece, 40 to 50 %; patch 15 to 25; other hill 15 to 25; wet lowland 10 to 15; dry country under 3"
+  - "in England half of the probed missed squares have under 0.4 m, and under a third of the whole missed ground is thin"
+rules to try, once the table is seen, none of them tuned on it:
+  hill: "the hill rule as it stands"
+  patch: "peat where the geology has it on a quarter of the square"
+  both: "the two together"
+  open layers: "named with what they are made from: a map the check itself was drawn from cannot be scored by it"
+marks:
+  thin: "if over half of the missed ground is thinner than 0.4 m, nothing changes"
+  a rule is worth taking on: "it finds half of the largest piece, at least 60 % of the squares it adds are mapped peat in the country as a whole, and no country has under 40 %, on 50 km blocks drawn again nine times in ten above 55 %"
+  after that: "whether it is a default is orch's and wold-engine's, as it changes water, soil and trees; a fresh test needs squares or a map not yet seen"
