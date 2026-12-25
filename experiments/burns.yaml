@@ -1,0 +1,29 @@
+question: How far apart are streams on Britain's hills, against what wold's drainage takes?
+asked by: "orch, 25 December 2026, as bogs grown by wold spread too far in the north. A bog drains to the nearest channel, so a way taken too long keeps too much of it"
+now: "history.start.to_channel: the mean distance from a square's ground to the river lines, which begin where 1 km2 drains. The other rule, for squares in five parts: a channel where area x slope squared passes 2,000 m2 on pixels of 50 m, by a paper on one valley in California"
+the fuller map: "OS VectorMap District, surface water lines and areas, all Britain, Open Government Licence. Drawn for scales near 1:25,000. Cut drains may be in it, and gullies in peat are likely not"
+squares: "the 7,971 building squares of peat_sample.npz; uplands are those over 200 m on the store. No peat map is read. Kinds by the store's drift and rock: peat, till, other drift, and no drift on hard rock, on sandstone, on limestone or chalk, on mudstone. North is Britain north of 550 km, the rest south"
+measured, by kind:  # burns.py
+  length: "km of line a km2 inside the square, by the lines now and by the map"
+  way: "distance from each of 400 spots a square to the nearest channel, by the lines now, by the map with them, and by the rule for hollows; the middle over spots, and the mean of a square, which is what bogs take"
+places mapped in full: "asked of the librarian; km a km2 there, by the source and by this map"
+marks:
+  1, does it matter: "in the uplands the mean way by the map is under 0.7 of what is taken now, in the middle square. If not, burns are not the cause and it is said"
+  2, is the map full enough: "its length within 1.5 times of the length mapped on the ground, in the middle of the places found. If it is shorter, it is told as a floor"
+  3, may the rule for hollows stand in where no map reaches, as in the past: "its mean way within a quarter of the map's in the middle square of every kind"
+expected:
+  length: "now 0.8 to 1.0 km a km2; by the map 1.5 to 2.5 in the uplands, most on till and mudstone, least on limestone, more in the north and west than the south"
+  way: "now 280 to 350 m in the mean; by the map 130 to 200; so mark 1 passes, at 0.45 to 0.65"
+  full enough: "short of the field by 1.5 to 3 times on gullied peat, near it elsewhere. Mark 2 may fail"
+  hollows: "too many channels on steep ground, a way of 80 to 120 m, and too few on flat peat. Mark 3 fails, chance of a pass 0.2"
+what is not decided here: "whether bogs then lie right. That is wold-engine's to run, on the building squares"
+result:  # burns.py, 7,971 squares, 2,009 of them upland, 25 December 2026. Ways are the mean of a square, in the middle square
+  uplands: "taken now 483 m; by the map 140; by the rule for hollows 151. The map's is 0.33 of what is taken, a tenth of squares under 0.15 and a tenth over 0.68. Mark 1 PASSES, and by more than was foretold"
+  the north alone: "481, 137 and 136 m"
+  length: "0.55 km a km2 now, 2.18 by the map"
+  by kind, now, map, hollows, m: "peat 511, 145, 224; till 384, 134, 148; bare hard rock 558, 133, 106; bare sandstone 532, 149, 170; bare limestone and chalk 559, 242, 177; bare mudstone 465, 139, 168; other drift 247, 107, 137"
+  lowland: "363, 148 and 250 m; 0.79 and 1.31 km a km2. Much of the map there is cut ditch: 40 % of the length of one sheet of the Fens is straight"
+  the rule for hollows: "right over all uplands, 1.08 of the map, and wrong by kind: 1.53 on peat, 0.77 on bare hard rock, 0.62 on limestone; by slope 2.1 under 3 degrees and 0.59 over 12. Mark 3 FAILS as foretold. It may not stand in where no map reaches"
+  is the map sound: "0.4 % of it is drawn twice; in the north 3 to 4 % of the length is straight for 100 m or more, so few cut drains; 3 % of upland squares have no stream on it"
+  mark 2, full enough: "waits on places mapped on the ground. Streams that the map leaves out can only make the way shorter still"
+handed on: "wold-engine has the mean way of each square by all three, for bogs grown on them"

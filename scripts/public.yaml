@@ -159,6 +159,8 @@ in:
   - experiments/worse_years.yaml
   - experiments/beaver_reach.py
   - experiments/beaver_reach.yaml
+  - experiments/burns.py
+  - experiments/burns.yaml
   - experiments/drowned_air.py
   - experiments/drowned_air.yaml
   - experiments/flat_slope.py

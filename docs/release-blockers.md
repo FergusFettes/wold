@@ -8,7 +8,7 @@ Stops any build that holds it.
 
 - What was found: "In respect of Public Data, you are free to: (a) copy, publish, distribute and transmit the Public Data; (b) adapt the Public Data; (c) exploit the Public Data commercially and non-commercially" (3.1). Of restricted data: "must not publish, disseminate, transmit or otherwise make it available to any third party" (3.3 b).
 - Where: LandIS EULA, 1 March 2026
-- What holds it: No store or table to be released. It only scores.
+- What holds it: No store. The sweet-ground curve and its fields, by name only.
 - What would clear it: A line that every file used was open to a public user, not a privileged one; then the file's name goes into the credit.
 
 ## The author line

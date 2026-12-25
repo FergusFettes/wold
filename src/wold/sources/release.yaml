@@ -6,7 +6,7 @@ sources:
     stops: true
     words: '"In respect of Public Data, you are free to: (a) copy, publish, distribute and transmit the Public Data; (b) adapt the Public Data; (c) exploit the Public Data commercially and non-commercially" (3.1). Of restricted data: "must not publish, disseminate, transmit or otherwise make it available to any third party" (3.3 b).'
     where: LandIS EULA, 1 March 2026
-    holds: No store or table to be released. It only scores.
+    holds: No store. The sweet-ground curve and its fields, by name only.
     clears: A line that every file used was open to a public user, not a privileged one; then the file's name goes into the credit.
   hutton_soils250k:
     order: 2
