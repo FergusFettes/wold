@@ -1,0 +1,10 @@
+# Why bogs spread too far in the north once the air takes the right amount (evaporation_peat.yaml). One cause at a time, each held against measured water; the peat map is looked at last and sets nothing
+order: "a bog's own loss to the air; then how fast hill soil lets water go sideways. If both fail it is written as a known gap, and stops"
+closed: "Moor House, May Moss, the six bogs already used, every sealed place"
+
+a bog's own loss, written before the run:  # north_bogs.py loss
+  measured: "394 mm a year over five years at a blanket bog in Kerry, October to September 23 19 16 21 18 28 38 49 49 53 46 34 (Sottocornola and Kiely 2010, by the librarian's reading; bog-water-loss-by-month.csv)"
+  run: "open bog 1.5 m deep, 100 and 300 m from its channel, on 400 squares by lot with over 1,800 mm of rain, under 300 m; evaporation by the sun, and by warmth beside it; the last 10 of 15 years"
+  the cause stands if: "by the sun the bogs lose under 355 mm a year, nine tenths of the measured. Kerry is warmer than any of these squares, so a true loss here is if anything under 394"
+  it is refuted if: "they lose 394 or more. Between the two it is not known"
+  expected: "430 to 470, REFUTED: bogs lose rather too much as it is, and mending that would spread them further"
