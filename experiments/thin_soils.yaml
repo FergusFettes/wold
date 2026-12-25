@@ -1,0 +1,18 @@
+# Soil depth by the class of what it forms from, in place of one depth for all rock. Written before a pit's depth was read
+why: "wold's soil is 1.5 exp(-slope/20) m whatever the rock, so 0.8 % of land has under 0.5 m and bare chalk 1.29 in the middle. Two geographers asked for it, orch ordered it, 25 December 2026"
+the rule: >
+  soil = D exp(-slope/20), as now, with D by SOIL_DEPTH of BGS's Soil Parent Material Model, 1 km. The guide (OR/14/025) tells the classes by what can be dug: shallow, very hard to dig at 0.5 m or less; intermediate-shallow, from thin to
+  intermediate, hard under 0.5; intermediate, about 1 m; deep-intermediate, 1 m and more in places; deep, easily past 1 m. Peat and the floodplain stay as they are, and so does ground with no class
+D: {SHALLOW: 0.5, INTERMEDIATE-SHALLOW: 0.75, INTERMEDIATE: 1.0, DEEP-INTERMEDIATE: 1.25, DEEP: 1.5}  # the guide's 0.5 and 1.0; between them the middles; deep is today's most. Nothing is set by the pits
+read: "the guide's words came through a search page, secondhand: BGS's site is down till 4 January"
+judge: >
+  the building pits of the National Soil Inventory, England and Wales, DROCK, cm to rock. Not on alluvium, peat or tidal ground, nor made ground. Depth counted to 1 m at most, as pits go little further. A pit that found no rock is missed only by as much as
+  the rule lies above its bottom. Miss: the middling size of the difference, m, over pits, by the square's mean depth. A skeletal layer, DSKL, counted as rock is told beside it
+marks:
+  one: "the mean miss over all pits falls, in 95 % of 1,000 draws of 100 km blocks"
+  two: "it falls on pits with no drift mapped, by rock: on chalk, on limestone, and on the rest together, each"
+  three: "the classes know where, and are not only shallower: rock within 0.5 m is told at a higher rank (area under the curve) than by today's rule, in 95 % of draws"
+drop: "if one or two fails the rule is dropped. If three alone fails it is only a shallower soil, and is dropped too"
+expected: "all three pass; the miss falls by a third on chalk and limestone; on mudstone the rule changes little"
+if it passes: "an option by name, off, paired with `deep` on chalk; then deep_store.yaml's 25 chalk squares and nine chalk gauges again. No default moves here"
+licences: "the pits' places and depths stay on this machine; only shares and misses are told"
