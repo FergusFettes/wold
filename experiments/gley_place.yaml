@@ -53,3 +53,11 @@ ranks over the country, written before they were run:
   expected: "0.69; hills and Scotland push the ranks of English slopes together, which loses little"
   beside it, no score: "how much of Scotland's, Wales's and England's ground lies over that cut, and of the squares where the geology misses thin peat (orch's question): expected over half of those"
 cost: "terrain of all Britain once, some two minutes"
+result, over the country:  # gley_nation.py; 239,559 squares, 17 s for the slopes
+  rank: "0.697 (0.677 to 0.718). PASS"
+  at the cut that calls 45 % of pits wet: "0.63 and 0.68. PASS. It calls 0.37 of all ground wet, 0.21 of that north of 580 km"
+  peat the geology misses, build squares: "FORECAST WRONG: 0.14 of it north of 580 km is called wet, for 0.25 of squares without peat; 0.15 and 0.43 south. The rule ranks missed peat under other ground, 0.39 and 0.32; spare rain ranks it 0.82 and 0.87. Peaty tops lie where it rains on hard and steep ground, not where the ground is tight: they want a rule by rain, not this one"
+the level, set before the pits were looked at under it:
+  source: "Gregory et al. 2011, Defra SP1106 sub-project 3, table 2, areas on the 1:250,000 National Soil Map by Avery's groups, summed by the librarian: surface-water gley 34,827 km2, ground-water gley 11,605, peat 4,583, of 125,704"
+  taken: "both gleys over all soil but peat, 0.383 of England's and Wales's mineral ground. Both, as check 4.1 counts both and gentle slope is a sign of either; the librarian's advice was surface-water gley alone, 0.288, as the rule by tight subsoil is about that. Both cuts are shown"
+  what it can say: "the pits and that map are one survey's work, and the pits' share was seen before, so the level cannot be judged by them. Ranking can. The level is judged in Scotland, by a published share the librarian keeps back"

@@ -1,7 +1,8 @@
 """Tight ground and gentle slope ranked over all Britain (gley_place.yaml). No pit goes in; the build pits judge.
 
 uv run python experiments/gley_nation.py slopes STORE OUT.npz                 (two minutes; WOLD_RAW_PATH set)
-uv run python experiments/gley_nation.py judge STORE OUT.npz LANDIS_FOLDER    (half a minute)"""
+uv run python experiments/gley_nation.py judge STORE OUT.npz LANDIS_FOLDER    (half a minute)
+uv run python experiments/gley_nation.py peat STORE OUT.npz CUT               (peat that the geology misses, build squares)"""
 
 import os
 import sys
@@ -18,6 +19,7 @@ from wold import held_up
 from wold.grid import Grid
 from wold.history.guard import BRITAIN
 from wold.sources import Raw
+from wold.sources.ground import DRIFT_UNITS
 from wold.sources.terrain import os_terrain50
 from wold.store import fetch
 
@@ -70,7 +72,7 @@ def score_of(store: str, slopes_file: str):
     held = held_up(f["drift_unit"], f["rock_unit"], f["pr"], f["pet"])
     with np.load(slopes_file) as z:
         s = z["slope"]
-    ok = np.isfinite(held) & np.isfinite(s[..., 0]) & (np.nan_to_num(f["land_fraction"]) >= 0.5) & (f["cover"] != "peat")
+    ok = np.isfinite(held) & np.isfinite(s[..., 0]) & (np.nan_to_num(f["land_fraction"]) >= 0.5) & (np.nan_to_num(f["drift_unit"]) != DRIFT_UNITS.index("peat"))
     tight, steep = among(held[ok], np.ones(ok.sum())), among(s[ok].ravel(), np.ones(ok.sum() * STEPS))
     return f, held, s, ok, lambda h, d: tight(h) + 1 - steep(d)
 
@@ -90,8 +92,23 @@ def judge(store: str, slopes_file: str, folder: str) -> None:
     for share in (0.35, 0.4, 0.45, 0.5):
         cut = np.quantile(mine, 1 - share)
         wet = np.where(ok, (every >= cut).mean(-1), np.nan)
-        print(f"  {share:.0%} of pits called wet: found {(mine[yes] >= cut).mean():.2f}, others left {(mine[~yes] < cut).mean():.2f}; of all ground {np.nanmean(wet):.2f}, north of 580 km {np.nanmean(wet[north >= 580]):.2f}, south {np.nanmean(wet[north < 580]):.2f}")
+        print(f"  {share:.0%} of pits called wet: cut {cut:.3f}, found {(mine[yes] >= cut).mean():.2f}, others left {(mine[~yes] < cut).mean():.2f}; of all ground {np.nanmean(wet):.2f}, north of 580 km {np.nanmean(wet[north >= 580]):.2f}, south {np.nanmean(wet[north < 580]):.2f}")
+
+
+def peat(store: str, slopes_file: str, cut: str) -> None:
+    """The share of ground over the cut on squares of mapped peat that the geology misses, and on those with none. The Fylde stays shut."""
+    f, held, s, ok, score = score_of(store, slopes_file)
+    d = np.load(Path(__file__).parents[1] / "checks/data/peat_map.npz")
+    on = (d["part"] == 1) & ok
+    on[1230 - 455 : 1230 - 420, 325:355] = False
+    wet = np.where(on, (score(np.nan_to_num(held)[..., None], s) >= float(cut)).mean(-1), np.nan)
+    spare = (f["pr"] - f["pet"]).sum(-1)
+    north = (1229 - np.arange(ok.shape[0])[:, None] + 0 * np.arange(ok.shape[1])) >= 580
+    for name, where in (("north of 580 km", north), ("south", ~north)):
+        a, b = on & where & (d["percent"] >= 50), on & where & (d["percent"] < 10)
+        both, yes = np.r_[wet[a], wet[b]], np.r_[np.ones(a.sum(), bool), np.zeros(b.sum(), bool)]
+        print(f"{name}: {a.sum()} missed, {wet[a].mean():.2f} of their ground called wet; {b.sum()} without peat, {wet[b].mean():.2f}. Rank by the rule {ahead(both, yes):.2f}, by spare rain {ahead(np.r_[spare[a], spare[b]], yes):.2f}, by held_up {ahead(np.r_[held[a], held[b]], yes):.2f}, by gentle slope {ahead(-np.r_[s[a][:, 5], s[b][:, 5]], yes):.2f}")
 
 
 if __name__ == "__main__":
-    {"slopes": slopes, "judge": judge}[sys.argv[1]](*sys.argv[2:])
+    {"slopes": slopes, "judge": judge, "peat": peat}[sys.argv[1]](*sys.argv[2:])
