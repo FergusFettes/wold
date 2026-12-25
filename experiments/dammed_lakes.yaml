@@ -1,5 +1,5 @@
 # Natural lakes with a dam, given back to a Britain without people. Written before anything was built or matched
-fault: "water natural takes every reservoir of HydroLAKES for a drowned valley. Loch Awe, 38 km2 of lake before its barrage and after, is dry land in gb-01851de; so are Shin, Ericht, Lochy, Katrine and others (tree-lib/briefs/reservoirs-removed.md)"
+fault: "water natural takes every reservoir of HydroLAKES for a drowned valley. Loch Awe, 38 km2 of lake before its barrage and after, is dry land in gb-01851de; so are Shin, Ericht, Lochy, Katrine and others"
 source: "Murray and Pullar 1910, surveyed 1902 to 1904, out of copyright: areas of 26 lakes read by hand by the librarian, and 132 more by script that agree with volume over depth"
 rule:
   which: "a removed reservoir that covers a lake of that table is a lake again. No table, no lake: the rest stays off as now"
