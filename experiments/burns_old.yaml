@@ -1,0 +1,16 @@
+question: Which of today's mapped streams were there before people and before the peat was cut, and how far is it to a channel without the rest?
+asked by: "orch, 25 December 2026. burns.yaml gives the way to today's channels: 140 m on uplands, 148 in the lowland. For the past that is a floor"
+ditches:  # burns_old.py ditch
+  rule: "a piece of stream, junction to junction, is called cut if it is straight, its ends lying at over s of its length apart, at least l long, and on ground gentler than g. s is one of 0.98, 0.99, 0.995; l 0, 50 or 100 m; g 1, 2, 3 degrees or any, by the store's slope of its square"
+  kept whatever its shape: "the river lines from 1 km2, as now: a brook that was straightened was a brook before"
+  truth: "names in OS Open Rivers, lent to pieces within 25 m along their whole length. Cut: Drain, Dike, Dyke, Ditch, Sewer, Cut, Lode, Canal. Natural: Burn, Beck, Brook, Gill, Sike, Stream, Bourne, Allt, Nant, Afon, Water. Rivers are left out"
+  deal: "squares of 50 km turn about: half pick s, l and g by the share of cut length found less the share of natural length wrongly called; half judge, once"
+  marks: "of the length of named drains 70 % is called cut; of named natural streams 15 % or less, and 5 % or less over 200 m"
+  what is wrong with this truth: "many a lowland brook was straightened, so some of the 15 % are rightly called; and small field ditches, the most of them, have no name and are not judged"
+  expected: "80 % of drains found; 15 to 25 % of lowland brooks called, 3 % of upland burns. Marks pass at 0.5. The lowland way goes from 148 to 200 to 280 m, most in the Fens and the Humber; the uplands hardly move"
+gullies:  # burns_old.py peat
+  rule: "a piece that lies wholly in peat on the open geology map, 1:625,000, and is not on the river lines. It cannot be told by shape: on this map a gully and a burn in peat are one thin blue line"
+  what it gives: "a bound and no age. Taken out altogether they give the longest way the past could have had from this map; some of them run in valleys older than the peat"
+  expected: "a fifth of upland length on peat squares goes; the way there from 145 to 180 to 250 m; over all uplands from 140 to under 160. So the way stays under half of the 483 m taken now, whatever the gullies' age"
+  mark: "the upland way without them under 0.5 of what is taken now: then the finding of burns.yaml holds for the past too"
+not to be had from maps: "when each gully was cut. That wants dated gullies; the librarian may know of some"

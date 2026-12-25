@@ -3,8 +3,11 @@
 uv run python experiments/burns.py points OUT.npz                 the map's streams as points 20 m apart; a minute
 uv run python experiments/burns.py ways POINTS.npz LINES STORE OUT.npz     a minute; WOLD_RAW_PATH set
 uv run python experiments/burns.py tell OUT.npz
-uv run python experiments/burns.py hand OUT.npz FILE.npz          the mean way of each square, for runs of bogs"""
+uv run python experiments/burns.py hand OUT.npz FILE.npz          the mean way of each square, for runs of bogs
+uv run python experiments/burns.py nation POINTS.npz LINES STORE DIR     the same for all Britain, as DIR/ways-britain-NAME.npz, named by what it holds; five minutes"""
 
+import hashlib
+import json
 import re
 import sys
 import zipfile
@@ -130,5 +133,42 @@ def hand(path: str, out: str) -> None:
         np.savez(out, square=np.load(Path(__file__).with_name("peat_sample.npz"))["square"], at=z["at"], lines=z["taken"], mapped=z["mapped"].mean(1), hollow=z["hollow"].mean(1), km_lines=z["km_now"], km_mapped=z["km_map"], kind=z["kind"])
 
 
+
+SPOTS = 10  # each way in a square
+CREDIT = "Contains OS data (c) Crown copyright and database right 2026, Open Government Licence v3.0"
+
+
+def nation(found: str, lines: str, store: str, folder: str) -> None:
+    """Mean way, m, from the ground of each square kilometre to the nearest channel: `lines`, the river lines alone, and `mapped`, the map's streams with them; and km of stream a km2.
+    Row 0 is the north, as a store has it; nan off the land."""
+    f = fetch(BRITAIN, "open", store).fields
+    land = np.nan_to_num(f["land_fraction"]) > 0
+    at = np.argwhere(land)
+    with np.load(found) as z:
+        p, metres = z["at"], z["metres"]
+    with np.load(lines) as z:
+        lr, lc = np.divmod(z["cell"], LINES_ACROSS)
+    north = BRITAIN[3]
+    trees = cKDTree(np.stack([(lc + 0.5) * LINES_M, north - (lr + 0.5) * LINES_M], 1)), cKDTree(p, balanced_tree=False, compact_nodes=False)
+    k = (np.arange(SPOTS) + 0.5) * 1000 / SPOTS
+    dy, dx = (v.ravel() for v in np.meshgrid(k, k, indexing="ij"))
+    out = {n: np.full(land.shape, np.nan, "f4") for n in ("lines", "mapped")}
+    for part in np.array_split(np.arange(len(at)), 40):
+        a = at[part]
+        spots = np.stack([(a[:, 1, None] * 1000 + dx).ravel(), (north - a[:, 0, None] * 1000 - dy).ravel()], 1)
+        now = trees[0].query(spots, workers=2)[0]
+        near = np.minimum(now, trees[1].query(spots, distance_upper_bound=FAR, workers=2)[0])
+        for n, v in (("lines", now), ("mapped", near)):
+            out[n][a[:, 0], a[:, 1]] = v.reshape(len(a), -1).mean(1)
+    r, c = np.floor((north - p[:, 1]) / 1000).astype(int), np.floor(p[:, 0] / 1000).astype(int)
+    ok = (r >= 0) & (r < 1230) & (c >= 0) & (c < 660)
+    out["km_mapped"] = np.where(land, np.bincount((r * 660 + c)[ok], metres[ok], 1230 * 660).reshape(1230, 660) / 1000, np.nan).astype("f4")
+    name = hashlib.sha256(b"".join(v.tobytes() for v in out.values())).hexdigest()[:8]
+    about = {"what": nation.__doc__, "lines": Path(lines).stem, "map": "OS VectorMap District, surface water lines and areas", "licence": "Open Government Licence v3.0", "credit": CREDIT, "bounds": BRITAIN}
+    path = Path(folder) / f"ways-britain-{name}.npz"
+    np.savez_compressed(path, **out, about=json.dumps(about))
+    print(path, f"{len(at):,} squares; middle way {np.nanmedian(out['lines']):.0f} m by lines, {np.nanmedian(out['mapped']):.0f} by the map")
+
+
 if __name__ == "__main__":
-    {"points": points, "ways": ways, "tell": tell, "hand": hand}[sys.argv[1]](*sys.argv[2:])
+    {"points": points, "ways": ways, "tell": tell, "hand": hand, "nation": nation}[sys.argv[1]](*sys.argv[2:])
