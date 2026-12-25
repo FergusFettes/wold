@@ -1,6 +1,8 @@
 """Cells of 100 m on Arran that pass between land and sea each century (arran_shore.yaml).
 
-uv run python experiments/arran_shore.py     WOLD_RAW_PATH set; seconds"""
+uv run python experiments/arran_shore.py [ring]     WOLD_RAW_PATH set; seconds"""
+
+import sys
 
 import numpy as np
 import rasterio
@@ -15,17 +17,20 @@ from wold.sources import Raw
 from wold.sources.terrain import os_terrain50
 
 BOX = (178_000, 611_000, 214_000, 659_000)
+RING = (160_000, 590_000, 240_000, 690_000)
 AGES = np.arange(11_700, -1, -100)
 SHELVES = 0.01  # prior: the least a foreshore falls by, where GEBCO's squares hold land and sea together
 
 
-def heights(raw: Raw) -> tuple[np.ndarray, np.ndarray, Grid]:
+def heights(raw: Raw, box, ring: bool) -> tuple[np.ndarray, np.ndarray, Grid]:
     """Land and sea floor on pixels of 50 m, and which of it is Arran and its islets today."""
-    g = Grid("EPSG:27700", 50, *BOX)
+    g = Grid("EPSG:27700", 50, *box)
     z, floor = os_terrain50(raw, g), np.full(g.shape, np.nan, "f4")
     with rasterio.open(raw.find(FLOOR)) as f:
         reproject(rasterio.band(f, 1), floor, dst_crs=g.crs, dst_transform=g.transform, resampling=Resampling.bilinear)
     dry = np.nan_to_num(z, nan=-1) > 0
+    if ring:
+        return np.where(dry, z, np.minimum(floor, -0.1)), dry, g
     parts, n = label(dry, np.ones((3, 3)))
     size = np.bincount(parts.ravel())
     main_ = parts[round((g.ymax - 641_000) / 50), round((199_000 - g.xmin) / 50)]  # under Goatfell
@@ -60,23 +65,25 @@ def drowned(z: np.ndarray, at: np.ndarray) -> np.ndarray:
     return np.isin(parts, rim[rim > 0])
 
 
-def main() -> None:
+def main(ring: bool) -> None:
     raw = Raw.default(download=False)
-    z, ours, g = heights(raw)
-    sea, tide = level(raw, 198_000, 635_000)
-    corners = [level(raw, x, y)[0] for y in (BOX[3], BOX[1]) for x in (BOX[0], BOX[2])]
+    box = RING if ring else BOX
+    z, ours, g = heights(raw, box, ring)
+    sea, tide = level(raw, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+    corners = [level(raw, x, y)[0] for y in (box[3], box[1]) for x in (box[0], box[2])]
     ny, nx = z.shape
     down, right = np.linspace(0, 1, ny)[:, None], np.linspace(0, 1, nx)[None, :]
     tilt = lambda k: (1 - down) * ((1 - right) * corners[0][k] + right * corners[1][k]) + down * ((1 - right) * corners[2][k] + right * corners[3][k])  # noqa: E731
     field = np.stack([tilt(k) for k in KYR])
-    span = [np.ptp(v[ours]) for v in field]
+    whole, span = field, [np.ptp(v[ours]) for v in field]
     print("mean sea over today's, m, by thousand years:", sea.round(1), "\n  over the island it differs by", np.round(span, 1), "\n  half a spring tide", tide.round(1))
     shelf = np.where(z > 0, z, np.minimum(z, -SHELVES * 50 * distance_transform_edt(z <= 0)))
     other = (z > 0) & ~ours
-    near = distance_transform_edt(~ours) <= distance_transform_edt(~other)  # sea floor nearer to Arran than to Kintyre, Bute or Ayrshire
+    near = distance_transform_edt(~ours) <= distance_transform_edt(~other) if other.any() else np.ones_like(ours)  # sea floor nearer to Arran than to Kintyre, Bute or Ayrshire
     n = block_mean(ours.astype(float), 2) >= 0.5
     print(f"cells of 100 m that are land today {n.sum():,}; cells of 1 km with any {np.count_nonzero(block_mean(ours.astype(float), 20))}")
-    for name, ground, lift, factor in (("mean sea", shelf, 0 * tide, 2), ("mean sea, the sea floor as GEBCO has it", z, 0 * tide, 2), ("high water of springs", shelf, tide, 2), ("mean sea, cells of 1 km", shelf, 0 * tide, 20)):
+    for name, ground, lift, factor in (("mean sea", shelf, 0 * tide, 2), ("mean sea, the sea floor as GEBCO has it", z, 0 * tide, 2), ("high water of springs", shelf, tide, 2), ("mean sea, cells of 1 km", shelf, 0 * tide, 20), ("level times 0.5", shelf, 0.5, 2), ("level times 1.5", shelf, 1.5, 2)):
+        field, lift = (whole * lift, 0 * tide) if np.ndim(lift) == 0 else (whole, lift)
         at = lambda a: (1 - a / 1000 % 1) * (field[int(a // 1000)] + lift[int(a // 1000)]) + a / 1000 % 1 * (field[int(a // 1000) + 1] + lift[int(a // 1000) + 1])  # noqa: E731, B023
         land = np.stack([block_mean((~drowned(ground, at(a)) & near).astype(float), factor) >= 0.5 for a in AGES])
         now = land[-1]
@@ -86,10 +93,10 @@ def main() -> None:
         lost, won = (land[:-1] & ~land[1:]).sum((1, 2)), (~land[:-1] & land[1:]).sum((1, 2))
         print(f"{name}: land {land[0].sum() / now.sum():.3f} of today's {now.sum():,} cells at the start, least {land.sum((1, 2)).min() / now.sum():.3f}, most {land.sum((1, 2)).max() / now.sum():.3f}")
         print(f"  cells that change a century, % of the land: middle {np.median(share):.2f}, worst {share.max():.2f} (to {AGES[1:][share.argmax()]:,} years ago), none in {np.sum(share == 0)} of {len(share)}; sea took {lost.sum():,}, gave {won.sum():,}")
-        print(f"  ever changed {100 * (flips > 0).sum() / now.sum():.1f} %, more than once {100 * (flips > 1).sum() / now.sum():.1f} %; by thousand years", {int(a): float(share[i : i + 10].sum().round(2)) for i, a in enumerate(AGES[:-1]) if a % 1000 == 700})
+        print(f"  ever changed {100 * (flips > 0).sum() / now.sum():.1f} %, times changed {dict(enumerate(np.bincount(flips[flips > 0].ravel())))}; by thousand years", {int(a): float(share[i : i + 10].sum().round(2)) for i, a in enumerate(AGES[:-1]) if a % 1000 == 700})
         once = land.any(0) & ~now
         print(f"  land once and sea today {once.sum():,} cells; land today and sea once {(now & ~land.all(0)).sum():,}")
 
 
 if __name__ == "__main__":
-    main()
+    main("ring" in sys.argv[1:])

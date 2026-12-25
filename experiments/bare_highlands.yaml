@@ -1,0 +1,19 @@
+# Why the Highlands of fast Britain stand almost bare. A look, made after the run; no forecast
+asked: "orch, 25 December 2026: tree cover is 15 % in the Highlands from 7,000 years ago on, over 50 % elsewhere. Is it peat, water in the soil, or neither?"
+run: "candidate-britain-1: one seed, one square in 16, usual bogs. Highlands: north of 690 km and west of 350 km, 3,238 land squares"
+by peat, 5,000 years ago:  # bare_highlands.py; the usual set has one depth of peat a square
+  under 0.1 m: "1,168 squares, cover 0.47"
+  0.1 to 0.3 m: "538 squares, cover 0.01"
+  over 0.3 m: "1,532 squares, cover 0.00"
+  so: "a cliff at 0.1 m, the peat that makes a bog. The trees left in bog squares stand on 0.6 % of them; bank and floodplain, all that a bog may not take, are 1.8 %"
+ground told bog: {Highlands, usual: 0.55, Highlands, parts: 0.21, rest of Britain, usual: 0.17, rest, parts: 0.07}
+its slopes: "of the land in the usual set's bog squares two thirds are upper slope or steep; all of it is told open bog"
+which door:  # worked from the exchange's own fields, store, peat and climate of 5,000 years ago
+  water: "THE DOOR. On bog ground the water stands 0.14 m down from April to September, within weald's 0.3 m in all six months, 183 days, on all of it. That bars nearly every kind by itself"
+  peat's soil: "base status 0.10 and nitrogen 10 kg/ha: a second lock on the same ground. The run did not read the nitrogen"
+  water in soil without peat: "NOT the door: the same squares with their peat taken away have water within 0.3 m in no month on 98 % of the ground"
+what parts would do: "if ground that is no bog had the cover of squares without bog, Highland cover would be 0.35 on the parts set for 0.18 on the usual. An upper guess: nothing was grown on it"
+not peat's: "squares without bog have 0.47 in the Highlands and 0.73 elsewhere. That gap is not explained here"
+today, on 1,274 building squares of the Highlands: "the soil map has peat on 0.26 and mineral soil under a peaty top on 0.33. The usual set tells 0.61 as open bog, about the two together; the parts set 0.37. A peaty top is no open bog, and trees stand on it"
+is it rightly bog so early: "Not shown by anything we have. On Arran the usual set has bog on 0.79 of squares 11,000 years ago and 0.88 at 9,000, as 0.89 of them are told tight and nothing holds a start back; the parts set has it on 0.23 and 0.26 of the ground. The usual is the wet and early bound, the parts set fails the other way, too late"
+so: "the usual set alone must not be read for woods in the north: one threshold of 0.1 m turns a square's every slope into open bog. The parts set mends the slopes, not the dates. Show both"
