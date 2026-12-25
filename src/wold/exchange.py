@@ -114,13 +114,15 @@ class MapGround:
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge.
     `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century.
+    `sweet`: a file with `sweet_share`, (ages, rows, columns) of the national map, at each `age`, years before 1950 (experiments/sweet_ground.py). Then `sweet_share`, by class: the
+    share of its ground still at pH 5 or over, in that century, or today without `grown`; none of a bog, nor of water. It only tells the trees; `base_status` stays as it is.
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, **engine):
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, **engine):
         self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **engine}
-        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
+        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -187,6 +189,13 @@ class MapGround:
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.rock_base = self.slow["base_status"][self.at]
+        self.sweet = None
+        if sweet is not None:
+            with np.load(sweet) as z:
+                order = np.argsort(z["age"])
+                self.sweet = z["age"][order].astype(float), np.nan_to_num(z["sweet_share"][order][:, self.squares[0], self.squares[1]])
+            bog = np.zeros(p.area.shape, bool) if p.bog is None else np.broadcast_to(np.reshape(p.bog, (len(p.area), -1)), p.area.shape)
+            self.slow["sweet_share"] = self._sweet(0.0, bog)
         if sunshine:
             sun = f["rsds"][self.at]
             if not np.isfinite(sun).all():
@@ -291,6 +300,14 @@ class MapGround:
         self.mire.reshape(to_channel=self.grown.way[b, i[b]])
         return peat
 
+    def _sweet(self, age: float, bog: np.ndarray) -> np.ndarray:
+        """The share of sweet ground at `age`, by class; none where `bog`, (squares, classes), nor in water."""
+        ages, share = self.sweet
+        i = int(np.clip(np.searchsorted(ages, age) - 1, 0, len(ages) - 2))
+        w = np.clip((age - ages[i]) / (ages[i + 1] - ages[i]), 0, 1)
+        dry = np.array([not c.treeless for c in self.classes])
+        return self._lay(((1 - w) * share[i] + w * share[i + 1])[:, None] * (dry & ~bog))
+
     def _turn(self, year: int) -> None:
         """Bring peat and sea to the century of `year`."""
         age = self.grown.century(year)
@@ -320,6 +337,8 @@ class MapGround:
             mire[:, -1] = True
         self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire & self.bog_soil, PEAT_BASE, self.rock_base)),
                                  "n_avail": self._lay(np.where(mire & self.bog_soil, self.bog_nitrogen, AMPLE))}
+        if self.sweet is not None:
+            self.slow["sweet_share"] = self._sweet(age, mire)
         if self.under is not None:
             coast, window = self.under
             sea = np.zeros(len(self.classes), "f4")

@@ -22,5 +22,6 @@ result, peat in parts:  # 2,689 building squares of Scotland in the sample
   peat: "0.24 of the ground, the map 0.23, whole-square bogs 0.49. Mean miss of a square's share 0.197, whole squares 0.398, one share for all 0.229. Squares half peat at a rank of 0.73, whole squares 0.63. PASS"
   peat with peaty tops: "0.34 of the ground for 0.52; mean miss 0.304, whole squares 0.291. FAILS both marks"
   peaty tops: "0.11 for 0.29, as foretold: a part either grows no peat or goes on through half a metre"
-  care: "the parts were not set on this map; the working bogs were chosen on peat depth and amount elsewhere, so this is a check and no choice. Rain was not run beside them here"
-  so: "the working bogs are the better peat for Scotland by a wide margin. What still lacks is thin peat that stays thin"
+  care: "the parts were not set on this map; the working bogs were chosen on peat depth and amount elsewhere, so this is a check and no choice. Rain beside them, run after: squares half peat at a rank of 0.58 by water, 0.64 by gentle slope, 0.73 by the parts, ahead of water by 0.15 (0.06 to 0.22, blocks of 50 km); the wettest squares filled to the same amount miss by 0.334"
+  care, on rain: "looked for after the run and on the sample that the set was kept by, so a lead and no proof; judged afresh in bog_sixteenth.yaml. From 0.1 m, where trees meet a bog, the parts have no lead over water, 0.77 for 0.78 on all building squares"
+  so: "for deep peat the working bogs are much the better in Scotland; the whole mixture is not shown. What still lacks is thin peat that stays thin"

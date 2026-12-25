@@ -412,3 +412,16 @@ def test_a_map_run_may_ask_for_evaporation_by_the_sun(monkeypatch):
     assert np.allclose(at("warmth"), 45) and np.allclose(at("sun")[0, 0], 36) and np.allclose(at("sun")[0, 1], 45)
     with pytest.raises(ValueError, match="evaporation"):
         climate.box("a store", (0, 0, 2000, 1000), object(), evaporation="hargreaves")
+
+
+def test_sweet_ground_goes_with_the_century_and_a_bog_has_none(tmp_path, ground):
+    share = np.zeros((2, 8, 9), "f4")
+    share[0], share[1] = 0.2, 0.6
+    np.savez(tmp_path / "sweet.npz", age=[0, 1000], sweet_share=share)
+    today = ground(1, sweet=tmp_path / "sweet.npz").forcing(range(1))["sweet_share"][0]
+    assert today[0, 0].tolist() == pytest.approx([0.0, 0.2, 0.2]) and (today[1, 2] == 0).all()
+    assert "sweet_share" not in ground(1).forcing(range(1))
+    bog = np.zeros((1, 5, 5))
+    bog[0, 0] = 1.0
+    old = ground(1, sweet=tmp_path / "sweet.npz", grown=parted(bog)).forcing(range(1))["sweet_share"][0]
+    assert old[0, 0, -1] == 0 and 0.2 <= old[0, 0, 1] <= 0.6
