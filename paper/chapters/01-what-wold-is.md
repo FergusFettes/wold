@@ -20,9 +20,11 @@ It has two parts. The *cutter* turns maps into squares and habitats (chapter 4).
 
 Each line below is a check of chapter 10. "Read before" means that the places it is scored on had been looked at in earlier versions, so a pass says that the rule still holds, not that it was proved on fresh ground.
 
-{{trust}}
+**"Judged by" names what wold was measured against, not another model.** Mostly it is the best measurement to be had. A fail means that wold is too far from it. Whether a plain guess comes nearer is told under "Simplest rule".
 
-**"Judged by" names the yardstick, not a rival.** Lidar, heights measured by laser from the air, is what the 50 m map is held against. wold's ground is cut from that map, OS Terrain 50, as it covers all of Britain. Lidar can be asked for by name in England and is off by default, since it shows today's ditches and banks (chapter 13). Slope fails on low ground alone, 17 % too steep; on every other kind it is right within 2 %.
+Lidar is heights measured by laser from the air. wold does not start from it, but from a coarser map, OS Terrain 50, which covers all of Britain. In England lidar can be asked for by name; it is off by default, since it shows today's ditches and banks (chapter 13). Slope fails on low ground alone, 17 % too steep; on every other kind it is right within 2 %.
+
+{{trust}}
 
 **Set each score against the simplest rule,** which is one number for all, the commonest class, or luck. Three of the passes are thin beside it: winter over summer flow, 1.19 times out for 1.25; peat depth, 1.65 for 1.79; and runs of dry and cold years, 16 of 16 for 15. Four of the fails are worse than it: topsoil is right at 74 % of places where always saying sandy is right at 79; wells at 72 % where always saying deep is right at 75; days over the bank are 1.51 times out for 1.48; and gusts on low ground 13 % out for 12. The pass for winter over summer flow came after the rule had failed twice on the same gauges and been made anew.
 

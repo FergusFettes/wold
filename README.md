@@ -33,6 +33,8 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 | Data sets, licences and checksums | `src/wold/sources/registry.yaml` |
 | Experiments the report cites: forecast, marks and result | `experiments/*.yaml`, with the script of the same name |
 
+The notes of experiments name who asked or judged by role: orch orders the work, wold-maps holds the maps, wold-engine the water, the reviewer reads the work of both, and the librarian reads sources and keeps the test places shut.
+
 **The checks cannot be run from this copy.** Their measurements belong to others or name places kept for later tests. The code is in `checks/`, the scores in `checks/freeze.yaml`.
 
 ## Cutting tiles
