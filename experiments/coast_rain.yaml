@@ -9,3 +9,8 @@ marks:
   warmth: "the same asked of the mean temperature; told, and carried only if met"
 if met: "offered to wold-maps as a commit for cut.py, for the next store cut. No store is changed: 811 squares do not earn a national store of their own"
 expected: "rain met, its miss a half of CHELSA's or less; warmth a near tie"
+result:  # 4,880 hidden squares, 26 blocks of 100 km
+  rain: "MET: miss 30 mm a year carried, 149 by CHELSA, which leans 122 mm too wet at the coast; better in every draw"
+  warmth: "met: 0.06 K for 0.36; CHELSA leans 0.30 K too warm"
+  seams: "307 jumps over 200 mm to 1, the worst 1,024 mm to 236"
+  so: "for wold-maps to take at the next cut. The squares left out lie further out than the hidden ones, on capes and islands, so their miss will be larger than 30"
