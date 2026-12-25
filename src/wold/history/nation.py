@@ -21,6 +21,7 @@ from ..sources.climate import sunny
 from ..sources.ground import SUPERFICIAL
 from ..store import fetch
 from .climate import Past, lattice
+from .grown import ON_SILT, lowered
 from .guard import BRITAIN
 from .peat import RULES, START, bogs, fens
 from .sea import Behind, behind, laid_since
@@ -77,6 +78,11 @@ def take(z, s):
 
 
 def one(args):
+    return whole(args)[:4]
+
+
+def whole(args):
+    """Squares, bog and fen peat by age and arm, the water unaccounted for, and the silt laid on floodplains."""
     path, s, steps, arms, rules = args
     z = np.load(path)
     first = lambda at: lambda age: {k: v[:arms] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
@@ -86,11 +92,11 @@ def one(args):
         b = Behind(*(z[f"s_{k}"].astype(float) for k in ("z", "sill", "far", "levels"))).some(s[z["floodplain"][s] > 0.01])
         wet = {"told": False, "river": b, "silt": b.silt(), "height": z["s_height"][s[z["floodplain"][s] > 0.01]]}
     bog, lost = bogs(p, first(at), arms, **month(steps), **rules)
-    f, plain = np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
+    f, laid, plain = np.zeros(bog.shape, "f4"), np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
     if len(plain):
         q, at = take(z, s[plain])
-        f[:, :, plain] = fens(q, first(at), arms, **month(steps), **rules, **wet)
-    return s, bog.astype("f4"), f, lost
+        f[:, :, plain], laid[:, :, plain] = fens(q, first(at), arms, silted=True, **month(steps), **rules, **wet)
+    return s, bog.astype("f4"), f, lost, laid
 
 
 def run(path: str, out: str, processes: str, steps: str, arms: str = "1", rules: str = "standard") -> None:
@@ -100,14 +106,16 @@ def run(path: str, out: str, processes: str, steps: str, arms: str = "1", rules:
     if "evaporation" in np.load(path) and int(arms) > 1:
         raise ValueError(f"{path} holds one evaporation, not two")
     order = np.random.default_rng(0).permutation(n)
-    peat = {k: np.zeros((START // 100, int(arms), n), "f4") for k in ("bog", "fen")}
+    peat = {k: np.zeros((START // 100, int(arms), n), "f4") for k in ("bog", "fen", "silt")}
     with ProcessPoolExecutor(int(processes)) as pool:
-        for i, (s, b, f, lost) in enumerate(pool.map(one, [(path, np.sort(order[j:j + BLOCK]), int(steps), int(arms), use) for j in range(0, n, BLOCK)])):
+        for i, (s, b, f, lost, laid) in enumerate(pool.map(whole, [(path, np.sort(order[j:j + BLOCK]), int(steps), int(arms), use) for j in range(0, n, BLOCK)])):
             assert lost < 1e-6
-            peat["bog"][..., s], peat["fen"][..., s] = b, f
+            peat["bog"][..., s], peat["fen"][..., s], peat["silt"][..., s] = b, f, laid
             if i % 40 == 0:
                 print(f"{i * BLOCK:,} of {n:,} squares, {time.time() - t:.0f} s", flush=True)
     z = np.load(path)
+    if lowered(z):
+        peat[ON_SILT] = peat.pop("fen")
     np.savez_compressed(out, at=z["at"], floodplain=z["floodplain"], arms=[str(z["evaporation"])] if "evaporation" in z else ARMS[: int(arms)], rules=json.dumps(use), age=np.arange(START - 100, -1, -100), **{k: np.round(v * 100).astype("u2") for k, v in peat.items()})
     print(f"done in {time.time() - t:.0f} s")
 

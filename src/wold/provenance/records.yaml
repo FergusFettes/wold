@@ -1033,6 +1033,8 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - history.nation.run
   - history.nation.sea
   - history.nation.take
+  - history.nation.whole
+  - history.grown.lowered
 # Constants with a source beside them in the code (PARAMS, P, CHEM) take their status from it: `prior`, `measured` or `chosen`
 # (counted as a prior), else published. Here is only what that cannot tell.
 constants:
@@ -1126,6 +1128,7 @@ tables:     # lookup tables and single constants in the modules
   finer.MATURE: {status: prior, cite: own, what: 'years after which soil on ground from the sea counts as old'}
   history.coast.RES: {status: prior, cite: own, what: 'm, a cell of the national map'}
   history.coast.ABROAD_KM2: {status: prior, cite: own, what: 'km2, the least dry land outside the store that counts as another country and not a bank'}
+  history.grown.ON_SILT: {status: prior, cite: own, what: 'name of the fens'' peat in a file grown on the ground before peat and silt'}
   history.grown.GONE_M: {status: prior, cite: own, what: 'm of peat under which a part of a square that was bog is one no more'}
   history.grown.CENTURY: {status: prior, cite: own, what: 'years between moves of peat and sea under the trees'}
   exchange.PEAT_BASE: {status: prior, cite: landsim, what: 'base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below'}

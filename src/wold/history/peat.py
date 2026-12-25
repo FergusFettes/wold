@@ -146,13 +146,14 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     return np.stack(out), float(np.abs(e.residual()).max())
 
 
-def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, told: bool = False, river=None, height=0.0, silt=0.0, **engine):
+def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, told: bool = False, river=None, height=0.0, silt=0.0, silted: bool = False, **engine):
     """As `bogs`, on floodplain that is fen from the start: sedge litter, and the engine's fen rule for its floor and its feed. Peat over REACH_M goes
     on as a bog, and sheds water down the slope of its own dome. Where fens lie is the caller's to say, or with `told`
     false the water's: the ground starts as any floodplain, `plain_m` wide, that drains to its river and is given nothing.
     `river(age)`: how far (m) the sea holds each river up. The floodplain, `height` m over the river's own level at the start, then trades water with it both
     ways; peat grows under up to DEEP_M of water; it is a bog while its top stands REACH_M over the river, and a fen again when the river has caught it up. `silt`: m a year that fills
-    ground under the river towards its level; where that keeps up it is marsh, and lays no peat."""
+    ground under the river towards its level; where that keeps up it is marsh, and lays no peat.
+    `silted`: the silt laid so far comes too, m, as (peat, silt)."""
     shape = (len(p.names), 1)
     q = Places(p.names, ["floodplain"], np.ones(shape), np.full(shape, SOIL_M), np.full(shape, 0.5), np.zeros(shape), np.full(shape, "silt_loam"),
                to_channel=p.to_channel, fen=np.full(shape[0], told), plain_m=p.plain_m, both_ways=None if river is None else np.ones(shape[0], bool), bog=np.zeros(shape, bool), slope=np.zeros(shape))
@@ -179,5 +180,6 @@ def fens(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         e.places = replace(e.places, slope=(np.maximum(peat - REACH_M, 0) / (2 * p.to_channel))[..., None])
         e.reshape(bog=bog[..., None], **ground(peat, SOIL_M, "silt_loam"))
         if _kept(age, every):
-            out.append(peat)
-    return np.stack(out)
+            out.append((peat, laid))
+    out = np.stack(out, 1)
+    return out if silted else out[0]

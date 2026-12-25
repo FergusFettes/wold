@@ -10,7 +10,13 @@ from ..engine import Places
 from .sea import Behind
 
 CENTURY = 100
+ON_SILT = "fen_on_silt"  # the name of the fens' peat in a file grown on lowered ground, so that nothing reads it and misses the silt under it
 GONE_M = 0.01  # a part that is bog stays one while more peat than this is left
+
+
+def lowered(inputs) -> bool:
+    """Whether these inputs of `wold peat` have the ground as it lay before peat and silt."""
+    return "s_lower" in inputs and bool((inputs["s_lower"] > 0).any())
 
 
 def lasting(peat, at_first):
@@ -34,7 +40,8 @@ class Grown:
     and `height` how far the floodplain lies over its river, m.
 
     With `way` and `tan`, (squares, parts), m and rise over run, `bog` is (ages, squares, parts): the peat of equal parts of the ground of a square that is neither bank,
-    floodplain nor water, slowest to drain first. `label`: what must be said wherever a run on this peat is shown. `evaporation`: which of climate.EVAPORATION it was grown on, None for "warmth"; a run under weather by another refuses it."""
+    floodplain nor water, slowest to drain first. `label`: what must be said wherever a run on this peat is shown. `evaporation`: which of climate.EVAPORATION it was grown on, None for "warmth"; a run under weather by another refuses it.
+    `silt`: m laid on the floodplain under its peat since the start, (ages, squares); None in files that did not keep it, whose floodplains by the sea then lie too low."""
 
     start: int
     age: np.ndarray
@@ -47,6 +54,7 @@ class Grown:
     tan: np.ndarray | None = field(default=None, metadata={"new": True})
     label: str | None = field(default=None, metadata={"new": True})
     evaporation: str | None = field(default=None, metadata={"new": True})
+    silt: np.ndarray | None = field(default=None, metadata={"new": True})
 
     @classmethod
     def read(cls, inputs: Path, run: Path, rows, columns, start: int, arm: int = 0, bare: bool = False) -> "Grown":
@@ -67,6 +75,9 @@ class Grown:
                 s = np.where(q < 0, -1, s)
             elif not np.array_equal(z["at"], r["at"]):
                 raise ValueError(f"{run} was not grown on the squares of {inputs}")
+            if lowered(z) != (ON_SILT in r.files):
+                raise ValueError(f"of {inputs} and {run} one is on the ground before peat and silt and the other on today's")
+            fens = r[ON_SILT if ON_SILT in r.files else "fen"]
             none = s < 0
             if none.any() and not bare:
                 raise ValueError(f"no peat was grown on {none.sum()} of {len(s)} squares")
@@ -76,10 +87,12 @@ class Grown:
             if sea:
                 sea.sill[none] = np.inf
             if "way" in r.files:
-                bog, fen = np.where(none[:, None], 0, r["bog"][:, q]), np.where(none, 0, r["fen"][:, q] / 100)
-                return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, r["way"][q], r["tan"][q], label, by)
-            bog, fen = (np.where(none, 0, r[k][:, arm, s] / 100) for k in ("bog", "fen"))
-            return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, label=label or None, evaporation=by)
+                bog, fen = np.where(none[:, None], 0, r["bog"][:, q]), np.where(none, 0, fens[:, q] / 100)
+                silt = np.where(none, 0, r["silt"][:, q] / 100) if "silt" in r.files else None
+                return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, r["way"][q], r["tan"][q], label, by, silt)
+            bog, fen = (np.where(none, 0, v[:, arm, s] / 100) for v in (r["bog"], fens))
+            silt = np.where(none, 0, r["silt"][:, arm, s] / 100) if "silt" in r.files else None
+            return cls(start, r["age"], bog, fen, ground, sea, z["s_height"][s].astype(float) if sea else None, label=label or None, evaporation=by, silt=silt)
 
     def in_parts(self, many: int = 5) -> "Grown":
         """The same peat as `many` equal parts of each square, each like the whole."""
@@ -99,4 +112,5 @@ class Grown:
         if self.sea is None:
             return bog, fen, None
         up = self.sea(age)
-        return bog, fen, np.where(up > 0, self.height + fen - up, np.inf)
+        laid = self.silt[k[-1]] if self.silt is not None and len(k) else 0.0
+        return bog, fen, np.where(up > 0, self.height + laid + fen - up, np.inf)

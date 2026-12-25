@@ -127,8 +127,28 @@ def test_silt_that_keeps_up_with_the_river_lays_marsh_and_no_peat():
     p = Places(list("ab"), ["floodplain"], one, one * 0.5, one * 0, one * 0.4, np.full((2, 1), "silt_loam"), to_channel=np.full(2, 250.0), plain_m=np.full(2, 300.0))
     year = {"tas": np.full((1, 2, 12), 9.0), "pr": np.full((1, 2, 12), 48.0), "pet": np.full((1, 2, 12), 50.0)}
     rises = lambda age: np.full(2, 2.5 - age / 10_000)  # noqa: E731
-    d = fens(p, lambda age: year, every=500, years=1, told=False, drowned=True, roots=True, height=0.5, river=rises, silt=np.array([0.0, 0.01]), steps={"simple": 5, "detailed": 5}, level="mean")[-1, 0]
-    assert d[0] > 0.3 and d[1] < 0.1
+    d = fens(p, lambda age: year, every=500, years=1, told=False, drowned=True, roots=True, height=0.5, river=rises, silt=np.array([0.0, 0.01]), steps={"simple": 5, "detailed": 5}, level="mean", silted=True)
+    peat, silt = d[:, -1, 0]
+    assert peat[0] > 0.3 and peat[1] < 0.1 and silt[0] == 0 and abs(silt[1] - 2.0) < 0.35  # a river 2.5 m up, less 0.5 of bank
+
+
+def test_silt_under_a_fen_holds_it_up_and_ground_and_peat_must_be_of_one_kind(tmp_path):
+    from wold.history.grown import Grown
+
+    n, at = 2, np.array([[5, 5], [5, 6]])
+    ground = {f"p_{k}": np.ones((n, 1)) for k in ("area", "soil_depth", "height", "wetness", "slope", "tight")} | {"p_texture": np.full((n, 1), "loam"), "p_to_channel": np.ones(n)}
+    sea = {"s_z": np.full(n, -4.0), "s_sill": np.full(n, -4.0), "s_far": np.ones(n), "s_levels": np.ones((14, n)), "s_height": np.ones(n)}
+    np.savez(tmp_path / "before.npz", at=at, s_lower=np.array([5.0, 0]), **ground, **sea)
+    np.savez(tmp_path / "today.npz", at=at, s_lower=np.zeros(n), **ground, **sea)
+    some, silt = np.full((1, 1, n), 50, "u2"), np.array([[[300, 0]]], "u2")
+    np.savez(tmp_path / "on_silt.npz", at=at, age=[0], bog=some * 0, fen_on_silt=some, silt=silt)
+    np.savez(tmp_path / "old.npz", at=at, age=[0], bog=some * 0, fen=some)
+    g = Grown.read(tmp_path / "before.npz", tmp_path / "on_silt.npz", *at.T, 100)
+    assert np.allclose(g.at(0)[2], [-0.5, -3.5])  # a river 5 m up; 1 m of bank, 0.5 of peat, and 3 of silt on the first
+    assert np.allclose(Grown.read(tmp_path / "today.npz", tmp_path / "old.npz", *at.T, 100).at(0)[2], -3.5)
+    for a, b in (("before", "old"), ("today", "on_silt")):
+        with pytest.raises(ValueError, match="before peat and silt"):
+            Grown.read(tmp_path / f"{a}.npz", tmp_path / f"{b}.npz", *at.T, 100)
 
 
 def test_what_was_laid_since_comes_off_low_ground_only():
