@@ -1,0 +1,15 @@
+# Scorer: drought_lime.py. Rings: Latte 2020 (10.1093/forestry/cpaa011), figure 2, traced by the librarian; to build with
+question: does the one good line of lime's rings contradict the slopes lime borrows, 0.41 to 2.35?
+rings: "southern Belgium, from 1956: lime 115 trees of nine sites pooled, to 2016; beech 149 of 13 other sites, to 2011. An index, each tree over its own ten-year smooth line, not mm: losses are against the five years before of the same index, and several bad years running show too little"
+weather: "one sky for both lines: the mean index over the 22 places of both, which the librarian read off the paper's map, good to some 10 km"
+marks, the reviewer's, set unseen: "at 170 mm, over the years of both lines and under one sky, lime's mean loss over beech's in the driest tenth of years and in 1976. 0.5 to 1.0 in both: does not contradict what lime borrows. Under 0.4 in both: too hard at the hard end. Anything else, or beech's loss under 0.05: nothing said"
+told: "each loss beside half the kind end's and twice the hard end's; the ratio with the year after added; 90 mm, for many of the limes stand on dry ground"
+why no mark for too kind: "half the limes stand on very shallow dry ground, the beeches elsewhere on the best, and twice as old: the ground alone could make lime lose more"
+bounds: "one place: no verdict by R1, no slope of lime's own; never used to narrow lime's range or to part it from elm"
+expected: "not contradicted, or nothing is said; lime loses less than beech, 0.4 to 0.9 of it"
+result:  # five dry years: 1976, 1964, 1989, 1983, 2003
+  the ratio: "driest tenth 2.39 (lime 0.17, beech 0.07), 1976 1.10 (0.43, 0.39): NOTHING SAID. The ground alone could do it"
+  against the ends at 170 mm: "lime 0.17 in the driest tenth, ours 0.07 to 0.41; 0.43 in 1976, ours 0.11 to 0.69: between the ends in both. At 90 mm too: 0.09 to 0.69 and 0.14 to 1.00. Beech in 1976 0.39, ours 0.23 to 0.69; in the driest tenth 0.07, under its kind end's 0.13, within half of it by a hair"
+  with the year after added: "1.22 and 0.85: beech loses again the year after, lime less so"
+verdict: "no verdict by the marks. Told: lime's one line lies between the two ends it borrows, in the dry years and in 1976. Nothing in it says the hard end is too hard. The range stays as it is"
+forecast: "wrong in the size: lime lost more than beech, not less"

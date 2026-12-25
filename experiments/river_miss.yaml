@@ -1,0 +1,23 @@
+# Why the rivers come out too small where nothing lies under the soil that roots are known to drink. Written before the run
+asks: "86 build gauges with under a tenth of chalk, clay and sand came out 121 mm a year too small (deep_store.yaml): is that rain, rain caught on leaves, or what the air asks?"
+known already: "that run asked for water by warmth alone (Thornthwaite), the store's usual form. The form by sun, damp, wind and warmth (FAO 56) was within 10 % at 50 stations and took the miss over 1,500 mm of rain from 176 to 107 mm (sun_wind_evaporation.yaml). So part of this forecast is a half seen thing"
+how: "the same soil under grass with either form of evaporation, by rain under and over 1,000 mm. The run has no leaves over it, so leaves cannot be the cause; what a tenth of the basin under wood would take besides, by the engine's 30 % catch, is told as what the miss would grow by. What stands after the better form is rain or soil: told as the share of rain that would have to be short. Gauges lose rain less flow; where the air asks less than that, the gauge, the rain or leaks are at fault and not our loss"
+expected:
+  under 1,000 mm: "40 mm too small by warmth, 40 by the better form: little to gain, and towns are part of it"
+  over 1,000 mm: "150 mm by warmth, 80 by the better form; so half of it is the air's demand"
+  leaves: "10 to 30 mm more loss for each tenth of wood, which makes the miss greater"
+  rain: "what is left over 1,000 mm asks for 5 % more rain, within what hill gauges miss; our rain is within 3 % of the gauge notes'"
+would show the drought index too dry everywhere: "a better form that asks 10 % less under 1,000 mm of rain too. If it asks as much there, elm's dry years in the lowland do not come of it"
+result:  # river_miss.py; middles; mm a year too small by warmth, and by the better form
+  under 1,000 mm, 14 gauges: "88 and 51 (without towns, 10: 88 and 48); 40 by either was foretold. The better form asks 591 mm for 624"
+  1,000 to 1,500, 42 gauges: "117 and 73; it asks 550 for 616"
+  over 1,500, 30 gauges: "165 and 101; it asks 501 for 587"
+  over 1,000, all 72: "137 and 89; 150 and 80 foretold"
+  the air's demand: "accounts for 37 mm of 88 under 1,000 mm and 48 of 137 over it: a third to two fifths, by a form tested at stations"
+  leaves: "none of it. The run is under grass; each tenth of a basin under wood would take 7 mm more under 1,000 mm and 17 over, and widen the miss"
+  rain: "ours agrees with the official averages: 1.058 of the gauge notes' for 1961 to 1990 in the middle, whose own for 1991 to 2020 are 1.08. To close what is left by rain alone the gauges would have to miss 5 % of it, in wet and dry country alike"
+  what is left, 51 and 89 mm: "not parted. Rain gauges that catch 5 % too little, or growth that draws less than short grass always green: the gauges lose 0.83 and 0.81 of what the better form asks, our ground 0.90 and 0.98"
+elm in the lowland:  # deep_ends.py ... sun alone, crowns 0.8; river_miss_elm.py, no crowns
+  by the better form: "years nil for elm in the midland 0.26 to 0.25 today, 0.42 to 0.39 at 9,700 BP on the finer air; chalk 0.34 to 0.35 and 0.76 to 0.74; the middle square 0.14 to 0.15 and 0.31 to 0.37. The year asks less, the dry years hardly so"
+  if all that is left were demand: "9 % less asked in every month: the midland 0.26 to 0.16 today, 0.43 to 0.29 at 9,700 BP. Spread evenly, that is; if the overcount lies in summer it is worth more to elm"
+verdict: "open. The demand by warmth is too great, most on wet hills, but mending it does not wet elm's Junes. Spread evenly over the months, what is left could be worth as much to elm as clay's high store is, if it is demand; the yearly flow cannot tell that from rain"

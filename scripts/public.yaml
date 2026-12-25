@@ -9,6 +9,7 @@ in:
   - .gitattributes
   - .github/workflows/quick.yaml
   - src/
+  - scripts/compiled_with.py
   - tests/*.py
   - docs/public.md
   - docs/first-picture.md
@@ -32,6 +33,7 @@ in:
   - scripts/picture.py
   - scripts/store_numbers.py
   - scripts/national_summary.py
+  - experiments/deep_store.*
   - experiments/places.csv
   # what the report cites, and what that leans on
   - experiments/acidity.py

@@ -51,6 +51,19 @@ P = {
 }
 VALUE = {k: v[0] for k, v in P.items()}
 
+# Water roots draw from soil and rock together, by what lies under the soil with no drift between: mm given in full, and mm held in all. A rock not named here has
+# the soil's own water alone. Chalk: Wellings 1984 (full use to 175 to 200 mm, grass and barley in Hampshire), and the store that gives the 305 mm gone and August's use
+# measured in 1976 by Wellings and Bell 1980 (experiments/deep_store.yaml); measured on soft Upper Chalk, and lent here to all chalk
+DEEP = {"chalk": (187.0, 370.0)}
+# The same under closed crowns and then under grass, at two ends, for the measured woods part (experiments/deep_store.yaml). Clay, in full to 100 mm: Breda 1993 and 1995,
+# whose roofed oaks could draw 180; the high end is a guess over the 302 mm gone in Surrey, Roberts and Rosier 2005. Sand: Ladekarl 1998 and Finch 2000, with clay's 100 lent
+DEEP_ENDS = {
+    "low": {"clay": (100.0, 180.0, 70.0, 140.0), "sand": (100.0, 180.0, 62.0, 124.0)},
+    "high": {"clay": (100.0, 360.0, 100.0, 290.0), "sand": (100.0, 270.0, 90.0, 180.0)},
+}
+DEEP_CLAY = ("mercia_mudstone", "tertiary_clay", "soft_clay"), ("clayey_till", "glaciolacustrine", "lacustrine")  # units of rock bare of drift, and of drift
+DEEP_SAND = ("unconsolidated_tertiary",), ("glaciofluvial_sand_gravel", "river_terrace", "blown_sand", "raised_beach_marine_terrace")
+
 # Bubbling pressure (m) and pore-size index: Rawls et al. 1992, as tabulated in Landlab (SoilInfiltrationGreenAmpt).
 # Saturated conductivity (mm a day): twice the Green-Ampt value in Rawls, Brakensiek and Miller 1983 table 2.
 # Specific yield: Johnson 1967 (USGS WSP 1662-D) table 29. Which material stands for which texture is a prior.

@@ -12,6 +12,8 @@ import numpy as np
 
 from .params import DAYS, VALUE
 
+_COMPILED_WITH = "72c2c3da7d99"  # scripts/compiled_with.py
+
 CW, T_SNOW, T_RAIN = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t"))
 EASY = VALUE["easy_share"]
 
@@ -81,28 +83,59 @@ def _snow(snow, p, white, dt, thaw):
 
 
 @nb.njit(cache=True)
-def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt):
-    """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
-    demand the store does not."""
-    pi = catch * p
-    d = demand * max(pet - pi, 0.0)
-    e = min(CW * dt * w / max(cap, 1e-9), d)
-    snow, wet = _snow(snow, p - pi, white, dt, thaw)
-    w1 = w + wet - e
-    drain = max(w1 - cap, 0.0)
-    w1 = min(w1, cap)
-    if w1 < 0:
-        e, w1 = e + w1, 0.0
-    rise = min(reach, d - e)
-    return w1, 0.0, snow, pi, e + rise, d, rise, drain
+def _through(w, cap, dry, wet, d):
+    """The store, what is drawn and what drains, over a step in which `wet` mm come and `d` mm are asked, both evenly: dw/dt = wet - d while over `dry` mm are left,
+    wet - d w / dry below that, and what will not fit drains. Exact, so a step may be a month."""
+    drawn, drain, left = 0.0, max(w - cap, 0.0), 1.0
+    w -= drain
+    if d <= 0:
+        over = max(w + wet - cap, 0.0)
+        return w + wet - over, 0.0, drain + over
+    for _ in range(3):  # it crosses `dry` once at most
+        if w > dry or (w == dry and wet >= d):
+            net = wet - d
+            if net >= 0:
+                over = max(w + net * left - cap, 0.0)
+                return w + net * left - over, drawn + d * left, drain + over
+            t = min(left, (dry - w) / net)
+            w1 = w + net * t if t == left else dry
+        else:
+            ends = wet * dry / d  # where rain and roots balance
+            t = min(left, dry / d * math.log((ends - w) / (ends - dry))) if ends > dry else left
+            w1 = ends + (w - ends) * math.exp(-d * t / dry) if t == left else dry
+        drawn += w + wet * t - w1
+        w = w1
+        left -= t
+        if left <= 0:
+            break
+    return w, drawn, drain
 
 
 @nb.njit(cache=True)
-def _layer(w, cap, d):
-    """What is left after drawing d, or less once the layer is under (1 - EASY) of its capacity. Implicit,
+def _layer(w, dry, d):
+    """What is left after drawing d, or less once the layer holds under `dry` mm. Implicit,
     so any step is stable."""
-    dry = (1 - EASY) * cap
     return w - d if w - d >= dry else w * dry / (dry + d)
+
+
+@nb.njit(cache=True)
+def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0):
+    """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
+    demand the store does not. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
+    pi = catch * p
+    d = demand * max(pet - pi, 0.0)
+    snow, wet = _snow(snow, p - pi, white, dt, thaw)
+    if free > 0:
+        w1, e, drain = _through(w, cap, cap - free, wet, d)
+    else:
+        e = min(CW * dt * w / max(cap, 1e-9), d)
+        w1 = w + wet - e
+        drain = max(w1 - cap, 0.0)
+        w1 = min(w1, cap)
+        if w1 < 0:
+            e, w1 = e + w1, 0.0
+    rise = min(reach, d - e)
+    return w1, 0.0, snow, pi, e + rise, d, rise, drain
 
 
 @nb.njit(cache=True)
@@ -118,9 +151,9 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     sub += spill
     drain = max(sub - cap_sub, 0.0)
     sub -= drain
-    w1 = _layer(w, cap_top, d * top_roots)
+    w1 = _layer(w, (1 - EASY) * cap_top, d * top_roots)
     e = w - w1
-    s1 = _layer(sub, cap_sub, d - e)
+    s1 = _layer(sub, (1 - EASY) * cap_sub, d - e)
     e += sub - s1
     rise = min(reach, max(d - e, 0.0))
     return w1, s1, snow, pi, e + rise, d, rise, drain, spill, w - w1

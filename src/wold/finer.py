@@ -63,7 +63,7 @@ class FineGround:
             raise ValueError("the window must be of whole square kilometres")
         if CELL_M % res or res >= CELL_M:
             raise ValueError(f"cells must fit in {CELL_M} m, not {res}")
-        if squares.storms is not None or squares.under is not None or squares.grid.cell_m != CELL_M:
+        if squares.storms is not None or squares.under is not None or squares.grid.cell_m != CELL_M or squares._given["squares"] is not None:
             raise ValueError("the squares are to be of 1 km, without storms or a coast of their own: give those for the cells")
         if squares.grown is not None and not squares.parted:
             raise ValueError("peat must be grown in parts of a square, or cut in them by Grown.in_parts, to be laid on cells")
@@ -272,6 +272,8 @@ class FineGround:
         rows = []
         for i, y in enumerate(years):
             now = self._year(y, {k: theirs[k][i] for k in BY_SQUARE})
+            if "water_depth_years" in theirs:
+                now["water_depth_years"] = self._lay(np.ones(len(self.at[0])))
             rows.append({k: v[part] for k, v in (now | (self.slow if slow else {})).items()})
         return {k: np.stack([f[k] for f in rows]) for k in rows[0]}
 

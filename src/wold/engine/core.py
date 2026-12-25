@@ -36,6 +36,8 @@ from ..rivernet import Net, feeders, pieces
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
+_COMPILED_WITH = "f5031d0284d6"  # scripts/compiled_with.py
+
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
 BANK = "riverbank"
@@ -90,6 +92,9 @@ class Places:
     plain_m: np.ndarray | None = None  # (places,), width of the floodplain along its stream, m. Its share of SQUARE_M if not given, which is right only for cells of that size
     sea: np.ndarray | None = None  # (places,), height of the sea over the stream, m, where the tide reaches; nan elsewhere
     rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
+    deep: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm that soil and rock together hold for roots; 0 where the soil's own water is all. Not under a floor. For the soil level "simple"
+    deep_free: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm of it given in full before use slows
+    deep_grass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats, 2), the same two, free first, where no crowns stand; `deep` is then under closed crowns, and between them it goes with cover. For one run
 
 
 @dataclass
@@ -226,6 +231,7 @@ class Under(NamedTuple):
     feed: np.ndarray
     sink: np.ndarray
     through: np.ndarray
+    free: np.ndarray
     sy: np.ndarray  # from here by place
     top_table: np.ndarray
     recession: np.ndarray
@@ -296,7 +302,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
-    area, by_river, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, sy, top_table, recession, near, sea = under
+    area, by_river, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, sy, top_table, recession, near, sea = under
     soil_level, table_level, steps, beta, days, mean = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
@@ -356,7 +362,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         rise, drain = 0.0, p - pi - e
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt)
+                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h])
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
                             soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
@@ -493,6 +499,7 @@ class Engine:
         self._fed = np.array([x != "off" for x in self.canopy])
         self._open = np.array([CANOPY[FEEDBACK[x] or "bare"][1] for x in self.canopy])[:, None, None]
         shape = (self.runs, *p.area.shape)
+        self.seen = np.zeros(shape)  # no crowns until `accept` says otherwise
         self._derive()
         two = self._two = self._soil == SOIL.index("detailed")
         self.state = {
@@ -501,7 +508,6 @@ class Engine:
             "snow": np.zeros(shape), "held": np.zeros(shape), "table": np.zeros(shape[:2]),
         }
         self.state = {k: np.ascontiguousarray(v, float).copy() for k, v in self.state.items()}
-        self.seen = np.zeros(shape)  # no crowns until `accept` says otherwise
         self.supply: dict[str, np.ndarray] = {}
         self.scale: dict[str, np.ndarray] = {}
         self.log: list[tuple] = []
@@ -548,6 +554,8 @@ class Engine:
         none = np.zeros(p.area.shape)
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
+        self._free = none.copy()
+        self._root()
         self._loose = none.copy() if p.loose is None else np.ascontiguousarray(p.loose, float)
         self._fall = none.copy()  # slope over its length, which is twice the mean distance to a channel
         if p.slope is not None:
@@ -684,9 +692,32 @@ class Engine:
 
     # ---- from outside ----------------------------------------------------------------------------
 
+    def _root(self) -> None:
+        """What roots reach under the soil, where the places say so and no floor holds water up."""
+        p = self.places
+        if p.deep is None:
+            return
+        if "detailed" in self.soil:
+            raise ValueError("water from under the soil is for one store, not two layers")
+        holds, free = p.deep, p.deep_free
+        if p.deep_grass is not None:
+            if self.runs > 1:
+                raise ValueError("a store that goes with the crowns is for one run")
+            c = self.seen[0]
+            free, holds = (p.deep_grass[..., i] * (1 - c) + v * c for i, v in enumerate((free, holds)))
+        deep = (p.deep > 0) & (self._base == 0)
+        self.cap = np.where(deep, holds, self.cap)
+        self._free = np.where(deep, free, 0.0)
+
     def accept(self, cover: np.ndarray) -> None:
         """Crown cover (0-1) of each run, place and habitat, for runs whose canopy feeds back."""
         self.seen = np.clip(np.broadcast_to(cover, self.seen.shape), 0.0, 1.0).astype(float)
+        if self.places.deep_grass is not None:  # roots reach further down, or less far: what is missing from the store stays the same
+            was, soil = self.cap, self.state["soil"]
+            self._root()
+            new = np.clip(soil + self.cap - was, 0.0, np.maximum(self.cap, 0.0))
+            self.books[..., FLUXES.index("edited")] += ((new - soil) * self.ground.area).sum(-1)
+            self.state["soil"] = np.ascontiguousarray(new)
 
     def edit(self, store: str, change, why: str) -> np.ndarray:
         """Add water (mm; negative takes it) to a store: `soil`, `subsoil` and `snow` by habitat, `table` by
@@ -769,7 +800,7 @@ class Engine:
         given = (
             Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), *(by_habitat(v) for v in (
-                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through)),
+                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
             How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean"),
             Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),

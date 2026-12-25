@@ -96,6 +96,10 @@
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | none | in the code |
 | engine.core.FLOODED | habitats a river in flood reaches | prior |  | none | in the code |
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | source | 30.5 |
+| engine.params.DEEP_ENDS | clay and sand at a low and a high end, under crowns and under grass. Guesses: the high end of clay under wood, 360 mm; what sand gives in full; grass on clay at the low end, by Surrey share (experiments/deep_store.yaml) | adapted | Breda 1993, 1995 (100 mm in full, 180 in all, oaks under a roof in Lorraine); Roberts and Rosier 2005 III (302 mm gone under oak and 235 under grass, Surrey 1995); Ladekarl 1998 (180, sand, Jutland); Finch 2000 and Blyth 2002 (266 under wood, 124 under grass, sand, Berkshire) | secondhand | in the code |
+| engine.params.DEEP_CLAY | which rock and drift are lent the numbers of clay; old hard shales are left out, for which nothing is known | prior |  | none | in the code |
+| engine.params.DEEP_SAND | which are lent the numbers of sand | prior |  | none | in the code |
+| engine.params.DEEP | mm that soil and rock hold for roots and the part given in full. The 370 mm held is worked out from the summer of 1976 at one farm in Hampshire (experiments/deep_store.py). Upper Chalk, lent to all chalk | adapted | Wellings 1984 (187 mm, the middle of 175 to 200, given in full); Wellings and Bell 1980 (305 mm gone in 1976) | secondhand | in the code |
 | engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2, whose conductivity is half the full one and is doubled here; Johnson 1967 table 29 | secondhand | in the code |
 | habitat.GAUGED_FLOOD_DAYS | floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml) | measured |  | own | 2.2 |
 | engine.params.PEAT_DEPTH | depth of peat by kind of ground, m (experiments/peat_depth.yaml) | measured |  | own | in the code |

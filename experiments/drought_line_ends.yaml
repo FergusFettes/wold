@@ -1,0 +1,18 @@
+# Written by drought_line.py fit, from the fitting half
+slopes:
+  oak:
+    kind: 0.41
+    hard: 1.28
+  beech:
+    kind: 0.82
+    hard: 2.35
+  pine:
+    kind: 0.66
+    hard: 1.5
+lent:
+  kind: 0.41
+  hard: 2.35
+flat loss:
+  oak: 0.084
+  beech: 0.128
+  pine: 0.145

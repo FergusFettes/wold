@@ -1,0 +1,88 @@
+# Water that roots draw from the rock and the deep soil under them: a store by what lies under the soil. Written before anything was run
+why: "wold's soil holds 150 mm a metre over at most 1.5 m, two priors, alike on chalk, clay and sand; elm then has no growth for drought in a third of today's years where it grows (dry_june.yaml)"
+asked by: "orch 2d5d8258: by what lies under the soil, sourced, one rule for all kinds of tree, off by default, judged on today's ground against what woods were measured to draw and never by which trees come"
+the rule: "a store gives all that is asked until F mm are gone; then use falls in a straight line with what is left, to nil when S mm are gone. F and S by what lies under. Where nothing is measured the ground stays as it is"
+chalk:  # reports/library/water-below-soil-1.md, Upper Chalk of Hampshire and Berkshire; two blind readings, by the librarian
+  F: "187 mm, the middle of 175 to 200 (Wellings 1984, pp. 259, 269, 271: grass and barley, six summers)"
+  S: "not measured, only that it is over 305 mm. It is worked out from 1976 at Bridgets Farm: 153 mm gone on 10 May and 305 on 26 September, 0.72 to 0.74 of the air's 423 mm used, 0.4 to 0.5 in August (Wellings & Bell 1980). The least S within all three, to 10 mm"
+  where: "bedrock chalk with no drift on it, on slopes; not bank, floodplain, valley floor's fen or bog. The class does not tell soft Upper Chalk from hard, a known looseness"
+a second look, not a test, for it sets the rule: "Black Wood, beech and ash, 1989: 290 mm gone at the end, June to September's rain 130 mm (Roberts & Rosier 1994)"
+clay, sand, hard rock: "to come from the librarian; frozen then in a commit of their own before any run"
+expected:
+  S: "360 mm, 330 to 400"
+  Black Wood 1989: "240 to 290 mm gone; under it if anything, for the beech drank more than grass air's demand less what the leaves caught"
+  today's years too dry for elm on chalk: "0.34 falls to under 0.05"
+  runoff on chalk: "3 to 6 % less water leaves a chalk square in a year, for more is drunk in summer; the rest of Britain unmoved"
+no judge: "chalk's places set the rule. What is told of chalk is then a fit; other rocks may have a place left to judge"
+result of 1976:  # deep_store.py, days of the Met Office's months, the air's demand sized to the paper's 423 mm
+  S: "no store meets all three. 370 mm gives 305 mm gone at the driest and 0.42 of the demand in August, both as measured, but 0.65 of the season's demand where 0.73 was used. The season alone would ask for over 450 mm"
+  taken: "370 mm: water gone was measured by the ground itself, and use rests on the paper's way of reckoning the air's demand. 340 to 440 mm keep August within 0.38 to 0.51 and the driest within 25 mm"
+  so: "the rule as taken leans dry, by some 35 mm over that summer"
+  1989 beside it: "Black Wood comes to 267 to 272 mm gone where 290 were measured: some 20 mm too few, the same way"
+  forecast: "S as foretold; that one store would meet all three was wrong"
+1976 again, after the librarian's second reading:  # by month off fig. 6, one reading
+  measured use over demand: {May: 0.86, June: 0.54, July: 0.78, August: 0.42, to the end of August: 0.62, gone then: 297}
+  370 mm: {May: 1.00, June: 0.78, July: 0.55, August: 0.42, to the end of August: 0.65, gone then: 305}
+  so: "370 mm does not lean dry: the season's 0.73 was lifted by September's wet topsoil. June and July miss, one each way, for a rule of one store cannot see rain on the topsoil. The straight fall is assumed; the papers tried for a rule and found none"
+result, years too dry on 25 squares of chalk, 460 years, no trees:  # dry_years.py deep; soil alone, then with the rock
+  today: {alder: [0.58, 0.17], elm: [0.34, 0.03], "beech, oak, ash, birch": [0.16, 0.02], "hazel, lime": [0.06, 0.02], pine: [0.02, 0.02]}
+  9,700 BP, usual air: {alder: [0.90, 0.22], elm: [0.55, 0.10], "beech, oak, ash, birch": [0.27, 0.02], "hazel, lime": [0.10, 0.02], pine: [0.09, 0.02]}
+  9,700 BP, finer air: {alder: [0.97, 0.35], elm: [0.79, 0.14], "beech, oak, ash, birch": [0.39, 0.03], "hazel, lime": [0.20, 0.02], pine: [0.10, 0.02]}
+  water leaving the ground: "258 mm a year to 204 today, of 796 mm of rain: 21 % less, where 3 to 6 % was foretold"
+rivers, written before the run:
+  what: "yearly flow at the build gauges whose basins are half bare chalk or more: the engine's loss with the soil's water alone, and with the rock's on the chalk's share, recorded years (two_balances.py's way)"
+  expected: "the engine sends 10 to 40 mm too much down chalk rivers now and 10 to 30 too little with the rock"
+  mark: "the rock is no worse for rivers if the middle size of its miss is no more than 5 mm over that without; better if 5 mm under. Worse, it stays a rule for trees alone, by name"
+  care: "chalk basins gain and lose water underground across their edges, so single gauges miss widely"
+result of the rivers:  # deep_rivers.py; the engine's loss under grass on recorded years
+  half bare chalk or more, 9 gauges: "soil alone sends 101 mm a year too much and the middle size of its miss is 101; with the rock 37 too much, and 59. Within a tenth: 2 of 9 and none"
+  a fifth or more, 12 gauges: "81 too much and 81; 32 and 64"
+  verdict: "better by the mark, 42 mm under. A look and no proof: nine gauges, and chalk basins lose water underground, which makes any model look too wet"
+  forecast: "both missed: the flow was too great by far more than foretold, and is so still with the rock"
+all Britain: "4.3 % of the land is bare chalk by the map of 1 km. It sends 222 mm a year to its streams with the soil alone and 158 with the rock, in the average year; Britain 569.5 and 566.7. No other square moves. Ten years take 6.1 s and 6.7, one run each"
+verdict: "stands by name, off by default. For weald's bench and the reviewer"
+why 21 % and not 3 to 6:  # 200 years of today at the chalk square; mm drunk, mm that leave, index of the middle year
+  what was wrong: "the rock was thought to help in dry years alone. It is drunk every summer, and winter's rain fills it again before any runs off. 55 mm is 7 % of the rain, but 21 % of the 258 mm that left"
+  soil alone, 191 mm: [538, 258, 0.91]
+  soil's size, given in full to half: [544, 251, 0.92]
+  370 mm by ForClim's rule: [575, 221, 0.97]
+  both, the rule: [592, 203, 1.00]
+reviewed: "no fault in the code. Years nil for elm, today and 9,700 BP in the finer air: soil alone 0.33 and 0.79; 370 mm by ForClim's rule 0.12 and 0.31; by the new rule 0.04 and 0.14. Most of it is the store, measured; the lesser part the shape, assumed"
+use: "a bench on chalk only. No strip and no national run until clay and sand are counted, or a map shows an edge at the chalk partly made by the rule. 370 mm by ForClim's rule runs beside it as the hard end"
+
+clay and sand, written before any run of the ground:  # reports/library/water-below-soil-2.md; orch's steer 0fc94bfe
+  two ends: "the counts part, so low and high are both run and neither is chosen"
+  clay under woods: "gives in full to 100 mm gone (oaks in Lorraine, Breda 1993, 1995). Low: nil at 180, the roof in Lorraine, the one real limit. High: 360, a guess: Surrey's 302 mm of 1995 (Roberts & Rosier 2005) are a floor, and the store is taken a fifth over it as chalk's came out over its 305"
+  sand under woods: "in full to 100, lent from clay, a guess. Low 180 (Jutland 1992), high 270 (Berkshire 1997), both floors"
+  grass: "clay 140 low, by Surrey's share of grass to wood, 235 of 302; 290 high, which gives the 235 of 1995. Sand 124 low, 180 high, which gives the 124 of 1997. In full to 100 or half the store, the lesser"
+  one ground, two covers: "the store goes from grass's to wood's with crown cover. When crowns close, the deeper ground comes in with its water, booked as edited"
+  chalk: "one store for both, as before"
+  where: "slopes. Clay: Jurassic, Cretaceous and Eocene clays and Mercia mudstone bare of drift, clayey till, lake clays. Sand: glacial and terrace sand and gravel, blown sand, raised beaches, bare Tertiary sands. The old shales, coal measures, slate, granite, schist and all sandstone and limestone keep the soil alone: nothing is known"
+  asked of the summers first: "with 100 mm given in full Surrey's wood asks for a store of 590 mm; Berkshire's lost more than the air could take, so some of it drained. deep_clay.py"
+expected of clay and sand, crowns 0.8:
+  midland, years nil for elm: "0.26 today with the soil; 0.25 low, 0.06 high. Beech 0.12; 0.10 and 0.02"
+  so: "the low end mends nothing: 180 mm is no more than the soil holds now. On clay it all hangs on which count is believed"
+  land moved: "35 to 45 % of Britain"
+  rivers: "at build gauges on clay the flow is now too small in the middle, so the high end makes it worse by 10 to 25 mm"
+the way a step empties the store, mended: "the fall was solved roughly and hung on the step's length (palimpsest-sim ee997eea): elm nil on chalk 0.10, 0.04 and 0.03 at 1, 4 and 16 steps a month, by the grid's squares. Solved exactly for the fall alone it was 0.09, 0.03 and 0.02; with rain and demand even through the step it is 0.024 at all three, and one step a month will do. What stands above of chalk's years was counted by the old way at 4 steps and moves by 0.02 or less for elm, 0.04 for alder"
+result of clay and sand:  # deep_ends.py, 460 years, crowns 0.8, 4 steps; soil alone, low, high
+  chalk square, one store for both ends:
+    today: {alder: [0.49, 0.11], elm: [0.34, 0.03], "beech, oak, ash, birch": [0.19, 0.02], "hazel, lime": [0.10, 0.02], pine: [0.05, 0.02]}
+    9,700 BP, usual air: {alder: [0.84, 0.22], elm: [0.51, 0.09], "beech, oak, ash, birch": [0.29, 0.02], "hazel, lime": [0.13, 0.02], pine: [0.10, 0.02]}
+    9,700 BP, finer air: {alder: [0.94, 0.28], elm: [0.76, 0.11], "beech, oak, ash, birch": [0.42, 0.02], "hazel, lime": [0.21, 0.02], pine: [0.13, 0.02]}
+  midland, all clay:
+    today: {alder: [0.37, 0.38, 0.27], elm: [0.26, 0.27, 0.12], "beech, oak, ash, birch": [0.12, 0.17, 0.07], "hazel, lime": [0.07, 0.06, 0.00], pine: [0.06, 0.05, 0.00]}
+    9,700 BP, usual air: {alder: [0.55, 0.55, 0.31], elm: [0.31, 0.37, 0.14], "beech, oak, ash, birch": [0.19, 0.21, 0.06], "hazel, lime": [0.07, 0.08, 0.02], pine: [0.05, 0.05, 0.00]}
+    9,700 BP, finer air: {alder: [0.75, 0.79, 0.43], elm: [0.42, 0.43, 0.24], "beech, oak, ash, birch": [0.26, 0.29, 0.07], "hazel, lime": [0.12, 0.16, 0.02], pine: [0.08, 0.10, 0.00]}
+  middle square, 9 squares of 25 moved:
+    today: {alder: [0.28, 0.24, 0.20], elm: [0.14, 0.13, 0.09], "beech, oak, ash, birch": [0.07, 0.07, 0.03], "hazel, lime": [0.03, 0.03, 0.01], pine: [0.03, 0.03, 0.01]}
+    9,700 BP, usual air: {alder: [0.43, 0.40, 0.30], elm: [0.22, 0.21, 0.14], "beech, oak, ash, birch": [0.09, 0.08, 0.05], "hazel, lime": [0.05, 0.05, 0.02], pine: [0.04, 0.04, 0.02]}
+    9,700 BP, finer air: {alder: [0.52, 0.50, 0.39], elm: [0.31, 0.28, 0.19], "beech, oak, ash, birch": [0.15, 0.14, 0.09], "hazel, lime": [0.07, 0.06, 0.03], pine: [0.05, 0.05, 0.02]}
+  build gauges, the middle miss and its size, mm a year:
+    half clay or more, 26: {soil alone: [-77, 91], low: [-77, 93], high: [-99, 104]}
+    half sand or more, 6: {soil alone: [-51, 51], low: [-50, 50], high: [-70, 70]}
+    half chalk or more, 9: {soil alone: [101, 101], the rock: [34, 55]}
+    none of the three, 86: {soil alone: [-121, 128]}
+  land: "chalk 4.3 % of Britain, clay 22.8, sand 8.6; the rest does not move. Britain's yearly flow in the average year 569.5 mm, 568.8 low, 559.7 high. The time is the same"
+  forecast: "midland low as foretold, 0.27 for 0.25; high not so good, 0.12 for 0.06. Rivers worse by 20 mm at the high end, as foretold. Land 36 %, as foretold"
+verdict of clay and sand: "open. The low end mends nothing, for it holds no more than the soil does now; the high end halves elm's dry years. Rivers cannot choose: the ends lie 22 mm apart where the flow is out by 121 on ground the rule leaves alone"

@@ -910,3 +910,44 @@ def test_a_floor_under_part_of_a_square_is_not_thinned_into_one_under_all_of_it(
 def test_fen_may_lie_on_one_kind_of_ground_of_a_place():
     p = Places(["a"], ["floodplain", "valley_floor, fen"], np.full((1, 2), 0.5), np.ones((1, 2)), np.ones((1, 2)), np.zeros((1, 2)), np.full((1, 2), "loam"), fen=np.array([[False, True]]))
     assert Engine(p, ["simple"], ["simple"], ["off"], cover="grass")._base[..., :].reshape(-1, 2)[0, 1] == 1
+
+
+def test_a_deep_store_gives_in_full_and_then_slows():
+    """What a store under the soil gives: all until `free` mm are gone, whatever the step; then in proportion to what is left. Its books close."""
+    left = lambda w, **more: eq.simple(w, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 1.0, 370.0, 0.0, 1.0, **more)[0]  # noqa: E731
+    assert left(370.0, free=187.0) == 270 and left(250.0) > 150  # ForClim's rule has slowed by then
+    assert left(183.0, free=187.0) == pytest.approx(183 * np.exp(-100 / 183))
+    assert left(233.0, free=187.0) == pytest.approx(left(233.0 - 50, free=187.0) * np.exp(50 / 183))  # the free part goes first
+    for w, wet, d in ((300.0, 40.0, 110.0), (150.0, 90.0, 60.0), (360.0, 100.0, 30.0), (120.0, 0.0, 130.0), (183.0, 20.0, 80.0)):
+        x, drawn, drained = w, 0.0, 0.0
+        for _ in range(12):
+            x, e, q = eq._through(x, 370.0, 183.0, wet / 12, d / 12)
+            drawn, drained = drawn + e, drained + q
+        assert eq._through(w, 370.0, 183.0, wet, d) == pytest.approx((x, drawn, drained), abs=1e-9)  # one step does for a month
+    deep = np.where(np.isin(PLACES.habitats, ("mid_slope", "steep")), 370.0, 0.0) * np.array([[1.0], [0], [0]])
+    on = lambda p, **more: Engine(p, ["simple"], ["simple"], ["on"], **more)  # noqa: E731
+    dry = {"tas": TAS[None], "pr": 0.5 * PR[None], "pet": 1.6 * PET[None]}
+    a, b = on(PLACES), on(replace(PLACES, deep=deep, deep_free=187.0 * (deep > 0)))
+    x, y = a.year(dry), b.year(dry)
+    slopes = [2, 3]
+    assert (y["index"][0, 0, slopes] > x["index"][0, 0, slopes] + 0.05).all() and np.array_equal(x["index"][0, 1:], y["index"][0, 1:], equal_nan=True)
+    assert np.allclose(b.stored() - b.start, b.books[..., 0] - b.books[..., 1:].sum(-1), atol=1e-6)
+    with pytest.raises(ValueError, match="one store"):
+        Engine(replace(PLACES, deep=deep, deep_free=deep), ["detailed"], ["simple"], ["on"])
+
+
+def test_a_store_that_goes_with_the_crowns_keeps_what_is_missing():
+    """Grass's store in the open and the wood's under closed crowns; water missing stays missing, and what the deeper ground brings is booked."""
+    deep = np.where(np.isin(PLACES.habitats, ("mid_slope", "steep")), 360.0, 0.0) * np.ones((3, 1))
+    grass = np.stack([100.0 * (deep > 0), 290.0 * (deep > 0)], -1)
+    e = Engine(replace(PLACES, deep=deep, deep_free=100.0 * (deep > 0), deep_grass=grass), ["simple"], ["simple"], ["on"])
+    assert e.cap[0, 2] == 290
+    for m in range(8):
+        e.month(TAS[None, :, m], PR[None, :, m], PET[None, :, m])
+    gone = e.cap - e.state["soil"][0]
+    e.accept(np.full((1, *PLACES.area.shape), 0.5))
+    assert e.cap[0, 2] == 325 and np.allclose((e.cap - e.state["soil"][0])[:, 2:], gone[:, 2:])
+    e.accept(np.zeros((1, *PLACES.area.shape)))
+    assert np.allclose(e.cap - e.state["soil"][0], gone) and np.abs(e.residual()).max() < 1e-7
+    with pytest.raises(ValueError, match="one run"):
+        Engine(e.places, ["simple"] * 2, ["simple"] * 2, ["on"] * 2)
