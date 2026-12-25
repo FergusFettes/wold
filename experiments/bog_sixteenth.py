@@ -42,7 +42,7 @@ def pack(path, grown, ready, nation, where, out):
     with np.load(path) as z, np.load(nation) as n, np.load(grown) as g, np.load(ready) as k:
         assert np.array_equal(z["at"], n["at"]) and np.array_equal(k["at"], z["at"][s])
         commit = subprocess.run(["git", "describe", "--always", "--dirty"], capture_output=True, text=True, check=True).stdout.strip()
-        np.savez_compressed(out, at=z["at"][s], age=n["age"], bog=g["bog"], fen=n["fen"][:, 0][:, s], way=k["b_way"], tan=k["b_tan"], label=bog_file.LABEL, rules=bog_file.RULES, read=bog_file.READ, wold=commit, parts="the usual store's fifths")
+        np.savez_compressed(out, at=z["at"][s], age=n["age"], bog=g["bog"], fen=n["fen"][:, 0][:, s], way=k["b_way"], tan=k["b_tan"], evaporation=str(z["evaporation"]) if "evaporation" in z else "warmth", label=bog_file.LABEL, rules=bog_file.RULES, read=bog_file.READ, wold=commit, parts="the usual store's fifths")
         for t in (9000, 7000, 6000, 3000, 0):
             i = int(np.argmin(np.abs(n["age"] - t)))
             print(f"{t:5d} years ago: bog on {(g['bog'][i] >= 0.1).mean():.1%} of ground, whole squares {(n['bog'][i, 0][s] >= 10).mean():.1%}")

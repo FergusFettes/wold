@@ -7,6 +7,7 @@ import sys
 import numpy as np
 
 from wold.engine import Engine, Places
+from wold.engine.params import CANOPY, COVER_TEXTURE
 
 KERRY = np.array([21, 18, 28, 38, 49, 49, 53, 46, 34, 23, 19, 16])  # mm, January on: Sottocornola and Kiely 2010
 RAIN_MM, HIGH_M, SQUARES, DEEP_M = 1800, 300, 400, 1.5
@@ -14,7 +15,7 @@ RAIN_MM, HIGH_M, SQUARES, DEEP_M = 1800, 300, 400, 1.5
 
 def bog(n: int, way: float) -> Places:
     one = np.ones((n, 1))
-    return Places([str(i) for i in range(n)], ["lower_slope"], one, DEEP_M * one, 5 * one, 0 * one, np.full((n, 1), "peat"), bog=np.ones((n, 1), bool), to_channel=np.full(n, way), slope=0.02 * one)
+    return Places([str(i) for i in range(n)], ["lower_slope"], one, DEEP_M * one, 5 * one, 0 * one, np.full((n, 1), COVER_TEXTURE["peat"]), bog=np.ones((n, 1), bool), to_channel=np.full(n, way), slope=0.02 * one)
 
 
 def loss(store: str, path: str) -> None:
@@ -31,6 +32,7 @@ def loss(store: str, path: str) -> None:
         w = {"tas": z["k_tas"][s].astype(float)[None], "pr": z["k_pr"][s].astype(float)[None], "pet": z[k][s].astype(float)[None]}
         for way in (100.0, 300.0):
             e, got, rng = Engine(bog(SQUARES, way), ["detailed"], ["simple"], ["off"], cover="grass"), [], np.random.default_rng(1)
+            e._open = np.full_like(e._open, CANOPY["grass"][1])  # as history.peat.bogs has it
             for year in range(15):
                 wet = np.exp(rng.normal(0, 0.3, 12) - 0.045)
                 for m in range(12):
