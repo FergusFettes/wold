@@ -1,8 +1,8 @@
 # A third shape of the drought rule, from counts: growth falling in a straight line with the shortage of water, its slope by kind. The deal and the way of fitting, before any fit; the marks are the reviewer's to set
 why: "neither ForClim's stop nor the graded curve stands against rings (drought_judges.yaml); orch's go"
 shape: "growth beside the best = 1 - b x shortage, not under 0; shortage = 1 less the index on 170 mm. weald's growth is the square root of the product of its factors, so the factor handed to it is the square of this"
-deal: "drought_line_deal.csv: the building places by the hash of their names, one half to fit and one to judge. A place with several kinds goes whole, for its weather is one"
+deal: "drought_line_deal.csv: the building places by the hash of their names, one half to fit and one to judge. GenTree's stands, added by the librarian after the scoring, unseen, all judge, and are told apart as fresh; the last year of each is left out, as its ring may not be whole. A place with several kinds goes whole, for its weather is one"
 fit, the kind end: "at each place the b that gives the counted loss in the driest tenth of years against the five before each; the kind takes the middle place's. Places not dry by our index (shortage under 0.1) are left out, as before"
 fit, the hard end: "the same with the loss of the place's own worst tenth of years, whatever caused them"
 kinds not counted: "elm, lime, hazel and birch bear both ends of the range of the counted kinds, one ruler for all four"
-not fresh: "slopes over ALL these places have been seen: a shortage of 0.1 took 0.04 of growth from oak, 0.09 from beech, 0.07 from pine, and the middle losses of drought_judges.yaml. The judging half can refuse the line but is no proof of it; the kept third is the only fresh judge, and stays shut"
+not fresh: "slopes over ALL these places have been seen: a shortage of 0.1 took 0.04 of growth from oak, 0.09 from beech, 0.07 from pine, and the middle losses of drought_judges.yaml. The judging half can refuse the line but is no proof of it; the fresh stands are few; the kept third stays shut"
