@@ -1,5 +1,7 @@
 ## 5. Water
 
+The engine's twelve places, named in the tables below, are single squares of 1 km: Newark on the Trent, Wicken Fen, Holkham on the Norfolk coast, Thursley on Surrey sand, Knepp on Sussex clay, Bradfield in dry Suffolk, Martin Down on chalk, Carrifran, Glen Affric, Ennerdale, Moor House and Davos in the Alps.
+
 ### 5.1 Height over the water
 
 **This sets how far roots are from the water table.** On 50 m terrain the pixel that holds a small stream is mostly bank, so its height is not the water's. Heights are therefore counted from water that lies one bank height below that pixel's ground.
@@ -19,7 +21,7 @@ $$H = 0.497\,W^{0.421}, \qquad W \ge 1$$
 
 $$\text{height} = z - z_c + H\,\max(1 - W/r,\ 0)$$
 
-Mapped water keeps the terrain's own height. The class limits in 7.2 use $z - z_c$.
+Mapped water keeps the terrain's own height. The class limits in 4.6 use $z - z_c$.
 
 **What it leaves out:** each habitat has one mean height, though its ground varies. To test this, each habitat was split into height bands of equal area and the water run without trees (`experiments/height_bands.py`). A habitat counts as moved if the share of its area and years too dry for oak and ash, or for alder, changes by 5 points or more.
 
@@ -62,9 +64,9 @@ $$w' = \begin{cases} w - d & \text{if } w - d \ge K/2 \\ w\,\dfrac{K/2}{K/2 + d}
 
 The layer thickness, the half and the order of drawing are priors. The share of roots above depth $z$ cm is $1 - 0.966^{z}$ (Jackson et al. 1996, table 1, temperate deciduous forest).
 
-**How much a soil holds.** The default is 150 mm a metre (prior). The runs in section 11 mostly use measured values by texture instead (Agricultural Land Classification JP069, 2025, table 14), at moderate structure and without stones. `GAP 5`.
+**How much a soil holds.** The default is 150 mm a metre (prior). The runs in chapter 11 mostly use measured values by texture instead (Agricultural Land Classification JP069, 2025, table 14), at moderate structure and without stones. `GAP 5`.
 
-**Soil depth** (m) falls with slope $s$ in degrees: $1.5\,e^{-s/20}$. Both the form and the 1.5 are priors. Riverbank and floodplain are 1.5 m. Where a map of depth to rock is supplied, no habitat's soil is deeper than it; the runs here use none. No soil survey is behind this (`GAP 8`).
+**Soil depth** is assumed, 1.5 m on the flat and less with slope (section 4.7, `GAP 8`).
 
 **Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more (Bugmann 1996, eq. 6). weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
 
@@ -82,7 +84,7 @@ $S_y$ is specific yield, the share of the ground that drains (Johnson 1967, tabl
 
 **A limit can be switched on** (level `limited`), and the runs with trees use it. The stream then lends no more than it carries that month, and only for the share of the land it reaches. The riverbank takes its water first. For single places, what one square takes is not missed in the next.
 
-**On a map the water is handed down.** Squares are worked from the hills to the sea, month by month. What came to a square, less what it took, plus what it gave, comes to the next one down, which the largest stream of each square names. Over 15 recorded years this cuts what the Fens take from their rivers in summer from 11.5 to 1.7 m³/s, and changes nothing in Wales or the Highlands (`experiments/river_pass.py`). There are no days on the way, and a river is one square wide (`GAP 27`).
+**On a map the water is handed down.** Squares are worked from the hills to the sea, month by month. What came to a square, less what it took, plus what it gave, comes to the next one down, which the largest stream of each square names. Over 15 recorded years this cuts what the Fens take from their rivers in summer from 11.5 to 1.7 m³/s, and changes nothing in Wales or the Highlands (`experiments/river_pass.py`). That run, and all runs with trees quoted in this report, read an earlier file of river lines, `britain-280331b6`. It has the same rivers and differs only in their months of flow, which such a run reads for no river but those that come in over the edge of its box. On a box that cuts the four great rivers of the Fens the two files put summer water within 0.0002 m of each other (`experiments/fens_networks.yaml`). There are no days on the way, and a river is one square wide (`GAP 27`).
 
 In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s D t / S_y}$ is 25 to 60 m, for assumed $D = 5$ m and $t$ = half a year. Mean drought index of the ground away from the bank, 76 recorded years, closed forest (`experiments/stream_limit.py`):
 
@@ -101,11 +103,26 @@ In the test the reach fades as $e^{-x/L}$ with distance $x$, and $L = \sqrt{K_s 
 
 **By the sea the table has a floor** (`sea_floor`): it falls no lower than mean sea level, taken as 0 m over Ordnance Datum, and the sea gives what that needs. The tide is taken to reach squares that hold tidal water, and squares whose ground lies on the mean under the sea, as if there were no walls or pumps. That is 8.8 % of the squares with land (`experiments/sea_squares.py`). At Holkham, under grass, summer water then lies 2.55 m down and never more than 2.86; without the floor, 4.07 and 5.44 (`experiments/sea_level.py`). The sea's height under a square's streams is within 0.5 m of that on 50 m ground for 80 % of 244 coastal squares (`experiments/sea_pixels.py`). Salt, the daily tide and floods by the sea are left out.
 
+**What the ground under the soil carries** (rule `measured flows of the ground`). Rocks and loose covers are sorted into 27 and 15 units, finer than the classes of 4.7. Each has a flow from tests. Rock has a transmissivity $T$, what a metre of its width passes sideways, m² a day. Loose cover has $T = K\,D$, with $K$ its conductivity, m a day, and $D$ the metres of it that are wet, 10 (assumed) or 2 for peat, hillwash and brickearth. What it lets *down* is told apart where tests do so.
+
+| Ground | $T$ of rock, or $K$ of cover | Source |
+|---|---:|---|
+| Permo-Triassic sandstone | 206 | Allen et al. 1997, 763 sites |
+| Old Red Sandstone, Scotland; Wales | 61; 14 | Graham et al. 2009; Jones et al. 2000 |
+| Millstone Grit; older hard rock | 26; 19 | Jones et al. 2000 |
+| Mercia Mudstone | 0.1 | Hobbs et al. 2002 |
+| London Clay and the other soft clays | 0.003 | Dixon 2018; Chandler 1990 |
+| glacial sand and gravel; river terrace, as glacial | 3.4 | MacDonald et al. 2012, 8 sites |
+| till, sandy; clayey | 0.027; 0.0025 | MacDonald et al. 2012, 13 sites; Klinck et al. and Wealthall et al. |
+| chalk, limestone; other sandstone; river mud, peat | 100; 20; 1 and 0.5 | assumed |
+
+Most rock values are middles of pumped holes, which are sunk where water is hoped for, so they lean high. The Scottish values for cover come from one county, Moray. **Today's water does not use this rule.** Peat grown through time does (8.1), to tell where rain cannot get away, and so does a map of tight subsoils that can be asked for by name.
+
 **Rise.** Water rises from the table to the foot of the soil, $z$ m above it, at no more than (Gardner 1958):
 
 $$q = K_s \left(\frac{\pi/n}{\sin(\pi/n)}\,\frac{h_b}{z}\right)^{n}, \qquad n = 2 + 3\lambda, \quad q \le K_s$$
 
-$K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al.). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Texture is what the British soil parent material map names for the topsoil, the first name, or the coarsest where rain is over 800 mm; a lookup on rock and cover where it names none, and on ground the river laid (`GAP 9`). It puts 0.74 of measured topsoils in the right one of three groups, the lookup alone 0.33. Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
+$K_s$ is saturated conductivity, $h_b$ bubbling pressure and $\lambda$ the pore-size index, by texture (Rawls et al. 1983, whose printed conductivity is half the full one and is doubled here; Rawls et al. 1992, secondhand). In silt loam that is 8 mm a day over 1 m and 1.3 over 2 m; in clay, 2.5 and 0.4 (`experiments/height_need.py`). Of the textures that the parent material map names for a square (section 4.7), the engine takes the first, or the coarsest where yearly rain is over 800 mm. Where none is named, and on ground a river laid, it takes one by rock and loose cover (`GAP 9`). It puts 74 % of measured topsoils in the right one of three groups; the rock and cover alone, 33 %; always saying sandy, 79 % (check 4.2). Rise only meets demand the soil could not. It never refills the soil (`GAP 10`).
 
 **Held floodplain water** (`held_floodplain`). Soil tubes at five floodplains (House et al. 2016; Stutter et al. 2026) show summer water 0.2 to 0.9 m under the ground, and a table that falls to the stream puts it 1.7 to 3.4 m down (`experiments/floodplain_level.yaml`). So floodplain soil has a floor at its foot. Water over it leaves only sideways, in a time of $4 S_y L^2 / (\pi^2 K D)$, where $L$ is half the floodplain's width along one kilometre of river and $D$ the soil's depth. $S_y$ and $K$ are those of the soil's texture, so no number is fitted. At two floodplains not used in choosing the rule, the mean miss is 0.36 m, against 2.0 m where the soil drains to the table. It is too wet in winter at three of the five, by 0.35 to 0.55 m. wold's figures are for floodplain squares near four of the sites, whose own coordinates are not published.
 

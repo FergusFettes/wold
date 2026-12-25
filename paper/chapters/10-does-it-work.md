@@ -14,7 +14,27 @@
 
 **Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
 
-### 10.2 Verification
+### 10.2 What fails, and what that means
+
+**Water in the ground (2.4, 4.1).** wold has one water table for each square kilometre, drained by its stream. In chalk and sandstone the true table lies deep under hills and swings with the rock; in clay country rain stands on tight subsoil far above any table. wold has neither, so it says less than the plain guess of "deep" about wells, and finds none of 41 gleyed soils, those wet long enough each year to lose their rust colour. Two repairs were tried and are off: a table by rock, and water perched on subsoil (chapter 13). *Do not use wold for how wet a clay soil is, or for how deep a well stands.*
+
+**Where peat is today (2.2).** The rule reads peat from the geology map, which shows only thick peat. What it names is right five times in six, and it misses two squares in three. Hill peat is missed most. A rule by rain and slope finds 60 % and is wrong a third of the time, so it stays off. *Do not take ground without mapped peat for dry ground in the hills.*
+
+**Soil (4.2, 4.5a).** Texture is one name for a square kilometre, and most British topsoils in the check are sandy, so always saying sandy wins. The rooting rule takes the least of what the tree's kind, the soil's depth and the summer water allow. It did well on the trees it was made on and no better than the kind alone on others. The likely reason is that soil depth, one of the three, is itself a guess.
+
+**Width, depth and level of rivers (1.6, 3.3, 3.4).** Width and depth come from flow alone, and rivers of one flow differ by more than the mark allows, by bank, bed and what people did to them. Both rules are far better than one number for all rivers. The level of the river beside the ground is a middle over 50 m pixels, which are wider than most rivers. *Floodplains, whose limits hang on that level, are drawn from it and share its error.*
+
+**Days over the bank (3.7).** A rule by rock and by the river's own seasons was no better on other gauges than one number, 2.2 days a year for all. The engine uses the one number. Rivers run from 0.4 to 11 days, so *a flashy or a chalk stream is wrong by a factor of up to five.*
+
+**Slope (1.2).** On low ground pixels of 50 m, whose heights are given to a tenth of a metre, are 1.17 times steeper than lidar has them, by noise. On steep ground they agree. It matters little to trees and more to where water stands.
+
+**Gusts on low ground (5.4).** Two of three stations are 10 to 13 % windier than wold has them, read from an old figure. Hills do better (5.5). A tenth more wind changes the years between damaging storms three- to fivefold.
+
+**Narrow places on the way of a walker (6.11, 6.12).** They move when the pixels or the box change, so they are not a map of anything yet (section 4.9).
+
+**The same answer (0.2)** passes in the part tested, places alone, in a batch and in pieces. Rivers cut from a box have not been compared with the national run.
+
+### 10.3 What the test suite holds
 
 The test suite checks these, on made-up data:
 
@@ -27,7 +47,7 @@ The test suite checks these, on made-up data:
 - Drawn weather has the mean of the average year.
 - Every rule and number has a record of its source.
 
-### 10.3 Other evidence
+### 10.4 Other evidence
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 

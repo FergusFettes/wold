@@ -15,5 +15,4 @@ Each default replaced a rule that is still there by name. What got worse with it
 | Gusts by the hill's shape | By altitude (`--wind altitude`) | Three lowland stations 10 to 13 % too calm |
 | Topsoil named by the parent material map | Lookup by rock (`--texture lookup`) | None found; always saying coarse still scores better |
 | Rivers follow the map's arrows | The terrain (`follow="terrain"`) | River level 0.81 m out on squares held back, from 0.73; floodplain on the Thames matches mapped silt at 0.46, from 0.52 |
-| Runoff waits once | Twice (`waits="twice"`) | Chalk streams rise 0.7 months early |
 | Years dealt in runs of five | One by one (`--block 1`) | None measured |

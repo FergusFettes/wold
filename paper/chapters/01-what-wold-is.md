@@ -48,7 +48,7 @@ So wold can be used to compare kinds of ground, or one choice of rule with anoth
 - **Flood risk or river levels.** The river in the engine never moves.
 - **The state of a real field, farm or nature reserve.** Soil depth, texture and lime come from rules, not from a survey of the place.
 - **Drained, embanked or pumped land.** None of these is in the model ([`GAP 4`](gaps.md)).
-- **Soil pH on lowland sand.** The model fails there (section 10.3).
+- **Soil pH on lowland sand.** The model fails there (section 10.4).
 - **A forecast for a given year.** Weather is drawn at random from the record.
 - **The age of a bog, or bog in a past century, as a fact** (section 8.1).
 

@@ -14,7 +14,7 @@ Each of these can be switched on by name, or lives in `experiments/`. None is a 
 | **Wider swings of rain** (`--rain-swing`) | Mends TerraClimate's spread at gauges | Not needed with the Met Office's grid; up to a fifth too wide where the swing was right (`rain_swing.yaml`) |
 | **Hollows on floodplains** | Closed hollows are 8 % of floodplain, 0.21 m deep, by 10 m terrain | Not run with trees (`backswamps.yaml`) |
 | **Seepage at the foot of slopes** | Places wet ground worse: 3.3 times better than chance at finding fen, from 4.2 | Dropped (`seepage.yaml`) |
-| **Forest water by type of tree** (branch `leaves-by-type`) | No better at Balquhidder | Not merged |
+| **Forest water by type of tree**: rain caught and water breathed told apart for needles and broad leaves | Neither of two rules was nearer the paired streams at Balquhidder, one forested and one moor, than one share of rain for all | Dropped |
 | **Flood days by rock and season** | No better than one number on gauges held back | Dropped (`floods.yaml`) |
 | **Season of floods by size of basin** | Winter has 0.91 of flood days under 50 km² and 0.90 over 1,000 | One number stays (`flood_season.yaml`) |
 | **Peat that creeps over its neighbours** | Starts nearer the dates; no better map, order or depth | Kept as an experiment (`bog_history.yaml`) |

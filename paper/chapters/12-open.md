@@ -1,7 +1,25 @@
-## 12. Open
+## 12. Open, by name
 
-- **About half the rules, numbers and lookup tables are assumed.** Section 3 counts them. Some sit inside functions (`GAP 17`).
-- **Ground is static in runs with weald.** Rivers do not move, peat does not grow (section 8.1 grows it by itself, too early, and too deep on hills), soil does not form. Terrain is today's, whatever the period of the climate.
-- **One height and one soil depth stand for each habitat in a square kilometre.** For height this matters in 4 habitats of 34 (section 5.1). For soil depth it is untested.
-- **Places were chosen, not sampled.** Twelve cells cannot speak for Britain.
-- **No animals and no people**, by design.
+**Past climate has faults that look like history.** wold uses one climate model's months, with a correction borrowed at seven of thirteen dates. It has a hot, dry 7,000 years ago, a cool, wet 11,000 and a wet summer in the south-east of England 9,000 years ago, and none of these may be told as events. On Breckland rain falls 119 mm short of evaporation from May to September at that date, and 255 mm short without the borrowed dates (8.1). No cold spell 8,200 years ago is in it. Any result for dry woods in the east before 6,000 years ago should be run on both.
+
+**Which rules for bogs are right is not known.** The usual ones find where bogs are no better than rain does, begin them 5,130 years off and grow them too deep on hills. A second set can be had by name, never by default, and today's set must be shown beside it: it *fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where.* At 6,000 years ago the two differ by a factor of three in how much of the land is bog.
+
+**When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
+
+**The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*
+
+**Wet soils on clay are not there,** and the water table loses to a plain guess at wells (10.2).
+
+**Floodplains go into winter too dry** (`GAP 25`). Ground water does not flow from square to square, and gravel or chalk under a floodplain lets nothing up.
+
+**Ground stands still in runs of today.** Rivers do not move, soil does not form and terrain is today's at every date. Only peat, silt and the sea change, and only in runs through time.
+
+**One height and one soil depth stand for each habitat in a square.** For height this matters in 4 habitats of 34 (5.1). For soil depth it has not been tried.
+
+**Twelve squares, chosen by hand, carry most of the single-place results.** They cannot speak for Britain.
+
+**No animals and no people**, by design. A Britain without people has no towns' waste water in its rivers, no drains, no banks and no embanked fens, while every measurement here comes from one that has.
+
+### 12.1 Every numbered gap
+
+{{gaps}}

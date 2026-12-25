@@ -1,5 +1,34 @@
 ## 11. What matters and what does not
 
+### 11.1 Parts of the water, dropped one at a time
+
+**Nothing is free.** Every eighth square each way of all Britain, 3,748 squares, was run for a century 6,000 years ago with one part left out at a time, and crowns held at 0.7 of the ground. Two deals of the same weather differ by *luck*, and a change is told against that. *Dry years* are the ten driest of a hundred. The drought index runs from 0 to 1, and ground counts as moved when its index shifts by 0.05 or its water by 0.25 m (`experiments/water_drops.yaml`).
+
+| Left out | Cost, of the whole | Drought index | In dry years | Wetness | Depth to water, m | Ground moved | Times luck, at worst |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| the water table | 0.37 | −0.022 | −0.060 | −0.079 | +1.00 | 39.7 % | 75 |
+| grown peat; today's map instead | 0.75 | −0.010 | −0.043 | −0.142 | +0.69 | 25.8 % | 68 |
+| year-to-year weather; the average year always | 1.01 | +0.038 | +0.181 | +0.010 | −0.03 | 47.4 % | 25 |
+| water held in floodplain soil | 0.93 | 0.000 | +0.001 | −0.020 | +0.08 | 7.7 % | 19 |
+| three steps a month of four | 0.38 | +0.003 | −0.002 | −0.026 | +0.02 | 0.3 % | 12 |
+| the sea behind the rivers | 0.99 | 0.000 | 0.000 | −0.001 | 0.00 | 0.3 % | 7 |
+| rivers as a limit on what is lent | 0.98 | +0.001 | +0.004 | 0.000 | −0.02 | 1.4 % | 6 |
+| the climate of the time; today's instead | 1.06 | −0.002 | −0.001 | 0.000 | +0.02 | 2.2 % | 4 |
+| two steps a month of four | 0.68 | +0.002 | 0.000 | −0.004 | +0.01 | 0.0 % | 2 |
+| *more steps: ten a month* | 1.87 | −0.001 | 0.000 | +0.004 | −0.01 | 0.0 % | 2 |
+
+- **The water table and peat earn their cost.** Without the table four squares' ground in ten changes.
+- **An average year hides drought.** It costs as much and makes the ten driest years nearly as mild as the rest.
+- **Rivers, sea and floodplain soil matter on little ground, but there they are what matters.**
+- **A century's climate hardly moves the water of a wood** 6,000 years ago. It moves where peat grows more (8.1), and warmth, which trees feel by themselves.
+- *Limits.* One deal of weather for each part, one stretch of years, crowns held still.
+
+**For quick looks** every fourth square each way can stand for the country: land and habitats keep their shares within 2 %, rain within 1 mm, at a sixteenth of the cost.
+
+### 11.2 With trees
+
+These runs grew forests with earlier versions of weald's tree rules, marked in the table, and of wold's water, so they tell which choices matter and not how much wood stands.
+
 **Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
 
 | Place | Plentiful | Scarce | Soil storage; weald |
@@ -39,3 +68,18 @@ The first four use two soil layers and a water table (`experiments/storage.py`).
 | no flood harm | 37.0 / 38.1 | 36.4 / 44.2 | 37.3 / 42.7 |
 
 Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a year.
+
+### 11.3 The assumed numbers that matter most
+
+Half of wold is assumed. These are the assumptions known to move a result, and by how much.
+
+| Assumed | Value | What it moves |
+|---|---|---|
+| Water a soil holds | 150 mm a metre | How often drought stops growth, as much as the whole choice of soil model (`GAP 5`) |
+| How deep soil is | 1.5 m, less with slope | Storage everywhere, roots, and where they meet water. Not tested (`GAP 8`) |
+| What a stream lends, and how far | 25 to 60 m from the bank | Years too dry for alder, from none to 59 % at Wicken (`GAP 2`) |
+| Harm to trees by a day of flood | weald's | The riverbank's wood, from 3 to 38 m² a hectare |
+| Water a fen is fed | 10 mm a month, one site | Its winter level, by half a metre |
+| Flood depth, which bounds the floodplain | $1.0\,A^{0.3}$ m | How much of the land is floodplain (`GAP 3`) |
+| Nitrogen of a bog | 10 kg N/ha a year | Which trees can live on it (`GAP 24`) |
+| Climate at seven dates of thirteen | borrowed correction | Bog 9,000 years ago, 23 or 27.5 % of squares |

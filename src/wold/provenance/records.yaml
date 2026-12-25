@@ -251,21 +251,21 @@ rules:
     equation: 'I = interception * c * P; D = d * max(PET - I, 0); d = open_demand + (1 - open_demand) c'
     status: adapted
     cite: ForClim, Huber 2019 ch. 2; Bugmann 1996
-    read: secondhand
+    read: source
     how: the sources have a closed canopy; the share for open ground is ours. Rain caught is lost whether or not PET allows it
   snow:
     code: [engine.water._snow]
     equation: 'snow <- snow + share * (P - I) - melt; share by the month''s mean: all snow at -1 degC or below, all rain at 3 or above; melts what the melt rule allows'
     status: published
     cite: ForClim, Huber 2019 ch. 2
-    read: secondhand
+    read: source
     how: ForClim's limits
   snow by drawn days:
     code: [engine.water.snow_share]
     equation: 'share = E[f(T) (1 + rain_warmth (T - t))], f all snow at -1 degC and none at 3, T normal round the month with spread day_spread'
     status: adapted
     cite: 'ForClim, Huber 2019 ch. 2'
-    read: secondhand
+    read: source
     how: 'an option. The limits are ForClim''s, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml)'
   worse years than recorded:
     code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
@@ -287,7 +287,7 @@ rules:
     equation: 'E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)'
     status: published
     cite: Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9
-    read: secondhand
+    read: source
     how: levels simple (a month at a step, as the source) and fine (20 steps)
   two soil layers:
     code: [engine.water.detailed, engine.water._layer]
@@ -299,8 +299,8 @@ rules:
   drought index:
     code: [engine.core.Engine.year]
     equation: 'index = sum(E) / sum(D) over months of 5.5 degC or more'
-    status: published
-    cite: Bugmann 1996 eq. 6
+    status: adapted
+    cite: 'Bugmann 1996 eq. 6, which gives the shortfall over the whole year; here the share met, in months of 5.5 degC or more, as Huber 2019'
     read: source
     how: the water that rises from the table counts as drawn
   water table:
@@ -759,7 +759,7 @@ rules:
   growth of peat:
     code: [history.peat.made, history.peat.warmth, history.peat.thicken, history.peat._kept_peat]
     equation: 'made = 0.06006 T^1.134; reaches the water: P exp(-k d z / P); rots by OXIC above the water and ROT in it, both with warmth'
-    status: published
+    status: adapted
     cite: 'Swinnen et al. 2019 for growth, rot in air and warmth; Frolking et al. 2010 for litter; Clymo 1984, secondhand, for rot in water'
     read: source
     numbers: {0.06006: 'Swinnen et al. 2019', 1.134: 'Swinnen et al. 2019', -4: 'Swinnen et al. 2019', 2.2: 'Swinnen et al. 2019', -0.5: 'Swinnen et al. 2019', 3.7: 'Swinnen et al. 2019'}
@@ -1015,6 +1015,17 @@ constants:
   wetness_rescale: {read: own}
   channel_chalk_km2: {read: own}
   hollow_m2: {read: source}
+  supply_max_mm: {read: source}
+  interception: {read: source}
+  grow_t: {read: source}
+  snow_t: {read: source}
+  rain_t: {read: source}
+  melt_mm_dd: {read: source}
+  gust_factor: {read: source}
+  gust_height: {read: source}
+  gust_shake: {read: source}
+  hill_shear: {read: source}
+  hill_most: {read: source}
   width_coef: {status: published, read: secondhand}
   floodplain_b: {status: published, read: source}
   evaporation_exponent: {status: published, read: secondhand}
@@ -1107,7 +1118,7 @@ tables:     # lookup tables and single constants in the modules
   history.sea.SILT_E_M: {status: prior, cite: 'landsim priors/water.yaml, the reach of its tide, 10 to 60 km', what: 'how far up the river silt falls by e, m'}
   history.sea.LAID_M: {status: measured, cite: 'Payne et al. 2025, figure 4', read: source, what: 'by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere'}
   history.sea.POND: {status: prior, cite: 'landsim priors/water.yaml, 0 to 1', what: 'where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)'}
-  history.peat.WASHED: {status: measured, cite: 'Li et al. 2018, table 1; Pawson et al. 2008, table 2', read: secondhand, what: 't/km2 a year of solid peat from vegetated peat catchments, 1.1 to 5.5'}
+  history.peat.WASHED: {status: measured, read: source, cite: 'Li et al. 2018, table 1; Pawson et al. 2008, table 2', what: 'solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110'}
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
   history.peat.EVERY: {status: measured, read: own, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}

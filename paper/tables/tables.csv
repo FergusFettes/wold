@@ -67,7 +67,7 @@ history.sea.SILT_M,"silt laid a year at a river's mouth, m",prior,"landsim prior
 history.sea.SILT_E_M,"how far up the river silt falls by e, m",prior,"landsim priors/water.yaml, the reach of its tide, 10 to 60 km",none,25000.0
 history.sea.LAID_M,"by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere",measured,"Payne et al. 2025, figure 4",source,in the code
 history.sea.POND,"where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)",prior,"landsim priors/water.yaml, 0 to 1",none,0.5
-history.peat.WASHED,"t/km2 a year of solid peat from vegetated peat catchments, 1.1 to 5.5",measured,"Li et al. 2018, table 1; Pawson et al. 2008, table 2",secondhand,3.0
+history.peat.WASHED,"solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110",measured,"Li et al. 2018, table 1; Pawson et al. 2008, table 2",source,3.0
 history.peat.REACH_M,m of peat over which a fen lives on rain,prior,,none,1.0
 history.peat.SPREAD,"swing of a month's rain, of its log",prior,,none,0.3
 history.peat.EVERY,years between moves of the ground (experiments/peat_nation.yaml),measured,,own,100
