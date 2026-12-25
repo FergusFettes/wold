@@ -36,6 +36,14 @@
 | 5,000 | 29.2 % | 28.5 % |
 | today | 30.5 % | 29.2 % |
 
+![Bog through time, by the usual rules](figures/bogs-through-time.png)
+
+*Figure 8.1. Bog grown from bare ground by the usual rules, all Britain, on Beyer's climate (CC BY 4.0). It is no better than rain at saying where bogs are, and spreads too early: a picture of what the model does, not of what happened. Numbers: `figures/bogs-through-time.csv`.*
+
+![Share of squares that are bog, by three sets of rules](figures/bog-spread.png)
+
+*Figure 8.2. How much of Britain is bog hangs on the rules more than on the climate. Lines and points are of the same 7,971 squares. Numbers: `figures/bog-spread.csv`.*
+
 The oldest radiocarbon dates of 208 British peats can show a climate to be late, since a date means peat by then. They cannot show it to be early, as most are not from the base of the peat. Where wold has peat today, it has it by the date at 93 % of them under HadCM3 and 92 % without the seven dates (`experiments/peat_dates.py`; dates from Payne et al. 2016, calibrated by Reimer et al. 2020).
 
 Dates from the base of the peat show that wold cannot tell when a bog began. Against 27 dated bases in 14 places its starts are 5,130 years out on average, and 4,400 years too early in the middle place. One age given to every bog in Britain is 2,030 years out (`experiments/bog_mark.py`, output in `bog_mark_time.txt`). Nor does it tell which dated peats had begun, against ground 10 to 50 km from them: it does so no better than chance, and no better than the rainiest squares do (`bog_mark_place.txt`). Soils that clog with age, water that drains to the nearest hollow and squares worked in five parts were tried, and all fail the same test. They start bogs 1,200 to 2,300 years too late in the middle place, because many places never get one.

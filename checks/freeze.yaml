@@ -1,7 +1,8 @@
 # Every score at the report's freeze (tag report-1, c4efd11; scored by branch scores). The tables of chapters 1 and 10 are built from this file by scripts/paper.py
 # seen: earlier looks at the places it is scored on; null where all places are open. after: what was changed after one of them
 "0.1": {what: "No water or soil bases go missing", score: "2 in ten thousand million", mark: "to rounding", simplest: null, n: null, verdict: pass, seen: null}
-"0.2": {what: "The same run gives the same answer, alone, in a batch or cut in pieces", score: "exact on 64 places", mark: "exact", simplest: null, n: 64, verdict: part, seen: null, after: "rivers cut from a box have not been compared with the national run"}
+# 3.1 and 3.2: seen has one more than results/looks.txt, the look of experiments/river_recorded.yaml. 3.13 and 5.4 were run at the freeze and gave the scores of 23 December again; an unchanged score adds no line to results/
+"0.2": {what: "The same run gives the same answer, alone, in a batch or cut in pieces", score: "exact on 80 made-up places", mark: "exact", simplest: null, n: 80, verdict: part, seen: null, after: "rivers cut from a box have not been compared with the national run"}
 "0.4": {what: "Every number has a source or is marked as assumed", score: "none without a record; half of all assumed", mark: "all", simplest: null, n: null, verdict: pass, seen: null}
 "0.5": {what: "The licence follows from the data used", score: "no source at fault", mark: "all", simplest: null, n: null, verdict: pass, seen: null}
 "1.1": {what: "Height of low ground, against lidar", score: "94 % of pixels within 1 m", mark: "90 %", simplest: null, n: "10,000 pixels", verdict: pass, seen: 2, trust: true}

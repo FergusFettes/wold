@@ -6,7 +6,7 @@
 
 **Soil (4.2, 4.5a).** Texture is one name for a square kilometre, and most British topsoils in the check are sandy, so always saying sandy wins. The rooting rule takes the least of what the tree's kind, the soil's depth and the summer water allow. It did well on the trees it was made on and no better than the kind alone on others. The likely reason is that soil depth, one of the three, is itself a guess.
 
-**Gusts on low ground (5.4).** Two of three stations are 10 to 13 % windier than wold has them, read from an old figure. Hills do better (5.5). A tenth more wind changes the years between damaging storms three- to fivefold.
+**Gusts on low ground (5.4).** All three stations are 10 to 13 % windier than wold has them, read from an old figure. Hills do better (5.5). A tenth more wind changes the years between damaging storms three- to fivefold.
 
 **The same answer (0.2)** passes in the part tested, places alone, in a batch and in pieces. Rivers cut from a box have not been compared with the national run.
 

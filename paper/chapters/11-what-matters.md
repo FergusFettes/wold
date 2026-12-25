@@ -10,12 +10,16 @@
 | grown peat; today's map instead | 0.75 | −0.010 | −0.043 | −0.142 | +0.69 | 25.8 % | 68 |
 | year-to-year weather; the average year always | 1.01 | +0.038 | +0.181 | +0.010 | −0.03 | 47.4 % | 25 |
 | water held in floodplain soil | 0.93 | 0.000 | +0.001 | −0.020 | +0.08 | 7.7 % | 19 |
-| three steps a month of four | 0.38 | +0.003 | −0.002 | −0.026 | +0.02 | 0.3 % | 12 |
+| three of the four steps a month | 0.38 | +0.003 | −0.002 | −0.026 | +0.02 | 0.3 % | 12 |
 | the sea behind the rivers | 0.99 | 0.000 | 0.000 | −0.001 | 0.00 | 0.3 % | 7 |
 | rivers as a limit on what is lent | 0.98 | +0.001 | +0.004 | 0.000 | −0.02 | 1.4 % | 6 |
 | the climate of the time; today's instead | 1.06 | −0.002 | −0.001 | 0.000 | +0.02 | 2.2 % | 4 |
-| two steps a month of four | 0.68 | +0.002 | 0.000 | −0.004 | +0.01 | 0.0 % | 2 |
+| two of the four steps a month | 0.68 | +0.002 | 0.000 | −0.004 | +0.01 | 0.0 % | 2 |
 | *more steps: ten a month* | 1.87 | −0.001 | 0.000 | +0.004 | −0.01 | 0.0 % | 2 |
+
+![What moves when a part is left out, and the time saved](figures/parts-dropped.png)
+
+*Figure 11.1. Ground whose drought index shifts by 0.05 or whose water shifts by 0.25 m when one part is left out, and the time that saves. Numbers: `figures/parts-dropped.csv`.*
 
 - **The water table and peat earn their cost.** Without the table four squares' ground in ten changes.
 - **An average year hides drought.** It costs as much and makes the ten driest years nearly as mild as the rest.
