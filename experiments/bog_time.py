@@ -19,7 +19,7 @@ ALIKE = ("warm", "rain", "evap", "change", "climate")  # of the whole map, not o
 
 def ready(path, store, parts, units, squares, out):
     s, z = np.load(squares)["square"], np.load(path)
-    some = {k: z[k] if k in ALIKE else z[k][:, s] if k == "s_levels" else z[k][s] for k in z.files}
+    some = {k: z[k] if k in ALIKE or not z[k].ndim else z[k][:, s] if k == "s_levels" else z[k][s] for k in z.files}
     np.savez_compressed(out, **some, **{f"b_{k}": v for k, v in bog_set.ready(path, store, parts, units, s).items()})
     print(f"{len(s):,} squares, {Path(out).stat().st_size / 1e6:.1f} MB")
 

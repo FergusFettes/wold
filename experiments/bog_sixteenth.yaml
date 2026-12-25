@@ -2,9 +2,17 @@
 why: "trees are grown on that grid; the squares grow each by itself, so the rest can follow. A director said not yet to the whole (2026-12-25), and this in its place"
 cost: "14,978 squares at 360 ms, 1.5 hours of processor; 8 minutes by 12 processes of the box, pinned. The cheaper check: 481 of them were grown before (out/finer-peat/working-usual.npz)"
 stop: "the 481 first, by the same code on the same inputs: any difference in any part at any age stops the run"
+heard: "492 squares were grown before, not 481: the first list took a place in the old file for a square's number, compared other squares, and stopped the run. By row and column all 287,820 depths are the same to the bit"
+evaporation: "by warmth, the default of the day it was grown"
 marks:
   rain, on fresh ground: "the note of 132d1ee that bogs in parts beat rain at where deep peat lies in Scotland was looked for after the run, on the sample. Judged now on the building squares of Scotland on this grid that the sample does not hold: squares half deep peat, 0.5 m and over, told at a higher rank than by water drained, the low end of 90 % over blocks of 50 km over nought. If not met, the note is withdrawn"
   what trees meet: "peat from 0.1 m, the engine's BOG_M, against the map's peat and peaty tops together: the same lead over water, and the miss a square against whole-square bogs. Told; expected a tie with rain and a miss no smaller, as on the sample"
 expected: "481 the same to the bit; Scotland's lead 0.10 to 0.18, met; 15 to 16 % of Britain bog today"
 beside it: "today's whole-square bogs on the same squares, always. The working bogs begin too late: at 6,000 years ago they are the dry bound and the usual ones the wet"
 what would end it: "weald's and palimpsest-sim's, written before their runs: woods that move less between the two bogs than between seeds"
+result:
+  run: "14,978 squares in 396 s by 12 processes, 1.3 hours of processor; out/bogs-in-parts-68f4a91/sixteenth-warmth.npz, sha256 99eb93f71a74"
+  rain, on fresh ground: "MET. 1,869 building squares of Scotland the sample does not hold, 59 blocks: squares half deep peat at a rank of 0.728 by the parts, 0.593 by water drained, 0.631 by whole squares; lead over water 0.130 (0.047 to 0.210). Deep peat on 0.24 of the ground for the map's 0.22, whole squares 0.47; miss a square 0.195 for 0.376"
+  what trees meet: "no better than rain or than whole squares, as expected. From 0.1 m the parts lay 0.34 for peat and peaty tops on 0.51, whole squares 0.58; rank 0.774, water 0.774; miss 0.292 for 0.289"
+  Britain, bog % of open ground from 0.1 m, parts and whole squares: {9000 BP: "7.7, 25.4", 7000 BP: "8.0, 27.1", 6000 BP: "8.4, 27.2", 3000 BP: "10.9, 28.4", today: "15.8, 29.5"}
+  so: "a second, drier picture of the bogs for map runs of one square in sixteen, right about deep peat in Scotland today and too little for the thin; never shown alone"

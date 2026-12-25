@@ -425,3 +425,23 @@ def test_sweet_ground_goes_with_the_century_and_a_bog_has_none(tmp_path, ground)
     bog[0, 0] = 1.0
     old = ground(1, sweet=tmp_path / "sweet.npz", grown=parted(bog)).forcing(range(1))["sweet_share"][0]
     assert old[0, 0, -1] == 0 and 0.2 <= old[0, 0, 1] <= 0.6
+
+
+def test_a_run_refuses_peat_grown_on_another_evaporation(ground, tmp_path):
+    from dataclasses import replace
+
+    from wold.history.grown import Grown
+
+    peat = parted(np.ones((1, 5, 5)))
+    ground(1, grown=replace(peat, evaporation="sun"))  # of a caller's own weather nothing is known
+    known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
+    exchange.MapGround("store", (2000, 4000, 5000, 6000), 1, known("sun"), grown=replace(peat, evaporation="sun"))
+    for by, its in (("sun", None), ("warmth", "sun")):
+        with pytest.raises(ValueError, match="evaporation"):
+            exchange.MapGround("store", (2000, 4000, 5000, 6000), 1, known(by), grown=replace(peat, evaporation=its))
+    at, one = np.array([[1, 1]]), np.ones((1, 1))
+    p = {"p_area": one, "p_soil_depth": one, "p_height": one, "p_wetness": one, "p_texture": np.full((1, 1), "loam"), "p_to_channel": np.ones(1), "p_slope": one, "p_tight": one > 0}
+    np.savez(tmp_path / "in.npz", at=at, **p)
+    for more, by in (({}, None), ({"arms": ["warmth"]}, None), ({"arms": ["sun"]}, "sun"), ({"evaporation": "sun"}, "sun")):
+        np.savez(tmp_path / "run.npz", at=at, age=[100], bog=np.zeros((1, 1, 1)), fen=np.zeros((1, 1, 1)), **more)
+        assert Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [1], [1], 100).evaporation == by

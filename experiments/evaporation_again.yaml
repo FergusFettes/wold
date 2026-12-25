@@ -22,5 +22,7 @@ result:  # evaporation_again.py; the forecast above stands as it was written
     clay, slopes and tops: drought index 0.841 to 0.853 on the Humber, 0.771 to 0.766 round Wicken
     other slopes: 0.895 to 0.971 at Rannoch, 0.924 to 0.949 in the Fylde, 0.815 to 0.819 in Breckland
   against the forecast: "the wells and the wet west as foretold; WRONG on drought: more of the year's water is asked in spring, when the soil has it, so the index does not fall in the east"
-so: "it stands on water. By name for map runs, aged(..., evaporation='sun'), for any century, as the past's changes multiply it. Never yet the default: weald's three boxes decide"
+trees: "weald's evaporation-bench, 300 years, three paired seeds: nothing past seeds at Wicken, the Fylde or Breckland; at Rannoch pine 6.4 to 5.1 m2 a ha, alder 0.7 to 2.4, oak 2.4 to 3.0. Alder, oak and pine alone, no birch nor hazel"
+against it: "the moisture index rises on wet hills, 0.895 to 0.971 at Rannoch, against drought tolerances set on the warmth formula. Winter over summer flow gets worse on the wettest gauges, 1.28 to 1.33 times out (sun_wind_evaporation.yaml), their waits having been fitted to the old form"
+so: "off, by peat (evaporation_peat.yaml): bogs grown on it spread too far. By name for water alone, aged(..., evaporation='sun'), for any century, as the past's changes multiply it"
 care: "ForClim's drought tolerances were set on Thornthwaite's evaporation. On rainy hills the new form asks a fifth less, and pine there meets hardly any drought"

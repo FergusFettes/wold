@@ -1,9 +1,9 @@
 """One square in sixteen of the working bogs: which squares, whether those grown before came out the same, and the file for map runs (bog_sixteenth.yaml).
 
-uv run python experiments/bog_sixteenth.py squares IN.npz BEFORE.npz SHARED.npz ALL.npz
-uv run python experiments/bog_sixteenth.py same GROWN.npz BEFORE.npz SQUARES.npz               (rc 1 at any difference)
+uv run python experiments/bog_sixteenth.py squares IN.npz READY_BEFORE.npz SHARED.npz ALL.npz
+uv run python experiments/bog_sixteenth.py same GROWN.npz READY.npz GROWN_BEFORE.npz READY_BEFORE.npz   (rc 1 at any difference)
 uv run python experiments/bog_sixteenth.py pack IN.npz GROWN.npz READY.npz NATION.npz SQUARES.npz OUT.npz  (as history.grown.Grown.read takes it)
-uv run python experiments/bog_sixteenth.py judge STORE IN.npz NATION.npz OUT.npz BEFORE.npz    (building squares of Scotland; WOLD_RAW_PATH set)"""
+uv run python experiments/bog_sixteenth.py judge STORE IN.npz NATION.npz OUT.npz READY_BEFORE.npz    (building squares of Scotland; WOLD_RAW_PATH set)"""
 
 import subprocess
 import sys
@@ -13,21 +13,25 @@ import numpy as np
 EVERY = 4
 
 
+def place(at) -> np.ndarray:
+    return at[:, 0].astype(int) * 10_000 + at[:, 1]
+
+
 def squares(path, before, shared, out):
-    at, old = np.load(path)["at"], np.load(before)["square"]
+    at = np.load(path)["at"]
     s = np.flatnonzero((at % EVERY == EVERY // 2).all(1))
+    old = s[np.isin(place(at[s]), place(np.load(before)["at"]))]
     np.savez(out, square=s)
-    np.savez(shared, square=np.intersect1d(s, old))
-    print(f"{len(s):,} squares, {len(np.intersect1d(s, old))} grown before")
+    np.savez(shared, square=old)
+    print(f"{len(s):,} squares, {len(old)} grown before")
 
 
-def same(grown, before, where):
-    """`where`: the squares that `grown` holds, in its order."""
-    a, b, s = np.load(grown)["bog"], np.load(before), np.load(where)["square"]
-    of = {int(q): i for i, q in enumerate(b["square"])}
-    pair = np.array([(i, of[int(q)]) for i, q in enumerate(s) if int(q) in of])
-    gap = np.abs(a[:, pair[:, 0]] - b["bog"][:, pair[:, 1]])
-    print(f"{len(pair)} squares grown before: {(gap > 0).sum()} of {gap.size:,} depths differ, the most by {gap.max():.2e} m")
+def same(grown, ready, grown_before, before):
+    """Each grown file is in the order of its ready file; squares are told by their row and column."""
+    mine, old = place(np.load(ready)["at"]), place(np.load(before)["at"])
+    _, i, j = np.intersect1d(mine, old, return_indices=True)
+    gap = np.abs(np.load(grown)["bog"][:, i] - np.load(grown_before)["bog"][:, j])
+    print(f"{len(i)} squares grown before: {(gap > 0).sum()} of {gap.size:,} depths differ, the most by {gap.max():.2e} m")
     sys.exit(int(gap.max() > 0))
 
 
@@ -56,7 +60,7 @@ def judge(store, path, nation, out, before):
     with np.load(path) as z, np.load(nation) as n, np.load(out) as g, np.load(before) as b:
         s = np.flatnonzero((z["at"] % EVERY == EVERY // 2).all(1))
         r, c = g["at"].T
-        whole, deep, fresh = n["bog"][-1, 0][s] / 100.0, g["bog"][-1], ~np.isin(s, b["square"])
+        whole, deep, fresh = n["bog"][-1, 0][s] / 100.0, g["bog"][-1], ~np.isin(place(g["at"]), place(b["at"]))
     on = fresh & (np.load(DATA / "peat_map.npz")["part"][r, c] == 1) & np.isfinite(soil["peat"][r, c])
     r, c, whole, deep = r[on], c[on], whole[on], deep[on]
     water, block = drained(f["pr"][r, c], f["pet"][r, c]), r // 50 * 100 + c // 50
