@@ -1,22 +1,22 @@
 # wold
 
-Turns open maps into ground a living world can stand on: tiles of terrain, habitats and climate for any box; soil water, bogs, fens, rivers and storms through the year;
-and peat, sea and climate through the last 12,000 years. It is the ground under weald, a forest model, which never imports it.
+Turns open maps into ground that a simulated living world can stand on: tiles of terrain, habitats and climate for a box of land; soil water, bogs, fens, rivers and storms through the year;
+and peat, sea and climate through the last 11,700 years. It is made for Britain at 1 km. Elsewhere it cuts tiles too, without geology.
+It was made as the ground under weald, a forest model that some pages name; wold runs without it.
 
-## Install
+**How far to trust it.** Of 25 checks against measurements 11 pass, one passes in part and 13 fail. Rivers, heights and weather mostly hold. Water in the soil, wet ground and what soil is made of do not.
+**[The methods report](paper/methods.md)** tells every rule, every score, what was tried and dropped, and what is not known; [the gaps](paper/gaps.md) are listed by number. It has not been reviewed outside the project.
 
-Needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux (file locking uses `fcntl`).
+## Start
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux; not Windows. From a copy of this repository:
 
 ```sh
-git clone git@github.com:FergusFettes/wold.git && cd wold
 uv sync
-uv run pytest                      # made-up data, no downloads; about two minutes
-uv run --with-editable ../weald pytest tests/test_switches.py tests/test_weald.py   # with weald beside it
+uv run pytest        # made-up data, no downloads; a few minutes
 ```
 
-To use it in another project: `uv add git+ssh://git@github.com/FergusFettes/wold`.
-
-**[From nothing to a first picture](docs/first-picture.md)** takes three commands and no files prepared by hand.
+**[From nothing to a first picture](docs/first-picture.md)** takes three commands and no files prepared by hand. Then, from Python:
 
 ```python
 import wold
@@ -24,69 +24,33 @@ tile = wold.fetch((575000, 5180000, 585000, 5190000), profile="open", root="out/
 tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 ```
 
-**What a program may use** is what `import wold` gives: [docs/public.md](docs/public.md) lists it with an example.
-
-## Where things are
-
 | | |
 |---|---|
-| What the model does, its scores, what was tried and left off, what each default cost | [paper/methods.md](paper/methods.md), built from `paper/chapters` by `uv run python scripts/paper.py` |
-| How it is built | [docs/architecture.md](docs/architecture.md) |
-| How it is kept: settings, sources, lint, proof of sameness | [docs/house-style.md](docs/house-style.md) |
-| What it lacks | [paper/gaps.md](paper/gaps.md) |
-| Every rule and number, with its source | [paper/tables](paper/tables), written by `uv run wold provenance paper/tables` from `src/wold/provenance/records.yaml` |
-| Scores against measurements | [checks/SCORECARDS.md](checks/SCORECARDS.md); `uv run wold cards 2.5` runs one card. Many need data in `data/raw` that is not in git |
-| Each experiment: its forecast, marks and result | `experiments/*.yaml`, with the script of the same name |
-| What stands between the data and a release | [docs/release-blockers.md](docs/release-blockers.md). `wold release build` lays a store out as a data hub expects, `wold release check` says what is wrong with it |
-| Data sets, licences and checksums | `src/wold/sources/registry.yaml`, `data/raw.lock.yaml` |
-| Which places are building, test or sealed | `checks/data/*_split.csv` |
+| What a program may lean on | [docs/public.md](docs/public.md) |
+| What is in a tile | [docs/tile-format.md](docs/tile-format.md) |
+| How it is built, and how it is kept | [docs/architecture.md](docs/architecture.md), [docs/house-style.md](docs/house-style.md) |
+| Each rule's source | `src/wold/provenance/records.yaml` |
+| Data sets, licences and checksums | `src/wold/sources/registry.yaml` |
+| Experiments the report cites: forecast, marks and result | `experiments/*.yaml`, with the script of the same name |
 
-## Logging experiments
+**The checks cannot be run from this copy.** Their measurements belong to others or name places kept for later tests. The code is in `checks/`, the scores in `checks/freeze.yaml`.
 
-A commit that states, settles or withdraws an experiment ends with a block, forecast and result in separate commits:
-
-```
-Experiment: flood-soak
-Verdict: forecast | adopted | off | failed | open | withdrawn
-Finding: one line, with the number and what it is held against
-Relies-on: other-experiment, weald:its-experiment
-Replaces: older-experiment
-```
-
-A correction is a new commit with a new block (`git commit --allow-empty`), never an edit.
-
-## Use
-
-weald's own check on a tile runs if weald is there:
-`uv run --with-editable ../weald pytest tests/test_weald.py`.
+## Cutting tiles
 
 ```sh
-export WOLD_RAW_PATH=/path/to/raw   # extra read-only raw directories, colon separated
+export WOLD_RAW_PATH=/path/to/raw   # more folders of raw maps, colon separated, only read
 
-uv run wold sources
-uv run wold cut --bbox 360000 255000 600000 530000 --res 1000 --habitats mosaic --out out/humber-1km
-uv run wold cut --crs lonlat --bbox 9.6 46.6 10.2 47.0 --res 1000 --habitats mosaic --out out/davos-1km
-uv run wold cut --bbox 480000 418000 490000 428000 --res 1000 --habitats mosaic --terrain ea_lidar \
-    --context 360000 255000 600000 530000 --out out/squares/humber
-uv run wold cut --bbox 0 0 660000 1230000 --res 1000 --habitats mosaic --split out/scratch --out out/gb/present  # Britain
-uv run --with matplotlib scripts/national_summary.py out/gb/present
-uv run wold cut ... --water natural       # no canals, drains or reservoirs
-WOLD_REAL_TILES=out/humber-1km uv run --with-editable ../weald pytest tests/test_weald.py -k real   # weald's check on a cut store
+uv run wold raw                      # each map, whether it is here, and how it is had
+uv run wold raw britain              # fetches what a British cut needs and may be fetched
+uv run wold cut --bbox 480000 418000 490000 428000 --res 500 --habitats mosaic --use climate=chelsa_v21 --out out/humber
+uv run wold cut --bbox 0 0 660000 1230000 --res 1000 --habitats mosaic --water wild --split out/scratch --out out/britain
 ```
 
-```python
-tile = wold.fetch((480000, 418000, 490000, 428000), profile="open", root="out/humber-1km")
-```
+HadUK-Grid, the better climate for Britain, needs a free account; with it, leave out `--use climate=chelsa_v21`. Downloads go to `data/raw/` and are checked on use.
 
-**Sources.** `src/wold/sources/registry.yaml` holds a citation, licence class and checksums per dataset. `uv run wold raw` lists each map, whether it is here, and how it is had; `uv run wold raw os_vmd`
-fetches one that has an open, direct address, and `wold raw britain` all that a British cut needs. The rest are had by hand, with the reason given: HadUK-Grid needs a free account. Raw files are checked
-on use. Downloads go to `data/raw/` and their checksums to `data/raw.lock.yaml`.
+## Licences
 
-**Licences.** The code is under [Apache 2.0](LICENSE). That does not cover the tiles: each store carries its own terms and
-credits in its `LICENCE.md`, which follow from the data it was cut from.
-
-**Before this repository is opened to anyone else, its history must be cleaned or a fresh one begun.** Commits of 23 December 2026
-hold 98 soil profiles of EU-SPADE (CC BY-NC 4.0), since moved to `data/raw/wosis_spade`, and a file with a home folder's path.
+The code is under [Apache 2.0](LICENSE). That does not cover the tiles: each store carries its own terms and credits in its `LICENCE.md`, which follow from the data it was cut from.
 
 **A profile limits the inputs; it is not the output licence.** `open` allows open, attribution and share-alike sources. `noncommercial` swaps share-alike for
 non-commercial. `everything` allows any one of them. No profile lets share-alike meet a non-commercial source, or
