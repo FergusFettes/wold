@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 STATUSES = ("measured", "published", "adapted", "prior")
-READ = ("source", "secondhand", "unread", "none")
+READ = ("source", "secondhand", "unread", "none", "own", "standard", "data")
 PLAIN = {0, 1, 2, 3, 4, 5, 10, 0.5, 100, 1000, 12, 1e6, 1e4, 1e-3, 1e-6, 1e-9, 1e-12}  # units, indices, halves and guards against zero
 
 
