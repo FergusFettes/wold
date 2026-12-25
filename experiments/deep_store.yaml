@@ -1,0 +1,16 @@
+# Water that roots draw from the rock and the deep soil under them: a store by what lies under the soil. Written before anything was run
+why: "wold's soil holds 150 mm a metre over at most 1.5 m, two priors, alike on chalk, clay and sand; elm then has no growth for drought in a third of today's years where it grows (dry_june.yaml)"
+asked by: "orch 2d5d8258: by what lies under the soil, sourced, one rule for all kinds of tree, off by default, judged on today's ground against what woods were measured to draw and never by which trees come"
+the rule: "a store gives all that is asked until F mm are gone; then use falls in a straight line with what is left, to nil when S mm are gone. F and S by what lies under. Where nothing is measured the ground stays as it is"
+chalk:  # reports/library/water-below-soil-1.md, Upper Chalk of Hampshire and Berkshire; two blind readings, by the librarian
+  F: "187 mm, the middle of 175 to 200 (Wellings 1984, pp. 259, 269, 271: grass and barley, six summers)"
+  S: "not measured, only that it is over 305 mm. It is worked out from 1976 at Bridgets Farm: 153 mm gone on 10 May and 305 on 26 September, 0.72 to 0.74 of the air's 423 mm used, 0.4 to 0.5 in August (Wellings & Bell 1980). The least S within all three, to 10 mm"
+  where: "bedrock chalk with no drift on it, on slopes; not bank, floodplain, valley floor's fen or bog. The class does not tell soft Upper Chalk from hard, a known looseness"
+a second look, not a test, for it sets the rule: "Black Wood, beech and ash, 1989: 290 mm gone at the end, June to September's rain 130 mm (Roberts & Rosier 1994)"
+clay, sand, hard rock: "to come from the librarian; frozen then in a commit of their own before any run"
+expected:
+  S: "360 mm, 330 to 400"
+  Black Wood 1989: "240 to 290 mm gone; under it if anything, for the beech drank more than grass air's demand less what the leaves caught"
+  today's years too dry for elm on chalk: "0.34 falls to under 0.05"
+  runoff on chalk: "3 to 6 % less water leaves a chalk square in a year, for more is drunk in summer; the rest of Britain unmoved"
+no judge: "chalk's places set the rule. What is told of chalk is then a fit; other rocks may have a place left to judge"
