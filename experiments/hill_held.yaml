@@ -1,0 +1,9 @@
+# Water held in hill soil over rock (GAP 29): a count, then a sketch of the smallest rule. Written before the count
+why: "wold lets a bog start only where the rock or drift cannot carry the spare rain to a stream. Of 23 dated peats lost when streams run where they are mapped, 17 lie on bare sandstone or conglomerate, which can carry it"
+count:  # hill_held.py
+  what: "building pits and borings of the National Soil Inventory and the LandIS auger survey, England and Wales, on squares of hard rock with no drift mapped. Data originated from the Cranfield University, Land Information System LandIS Portal, NSIsite, NSIfeatures, NSIprofile, AUGERsite, AUGERprofile, as Public Data 2026, subject to the Open Licence"
+  held: "the soil's own name: a thin iron pan (6.51, 6.52, 6.41), wet over podzol without one (other 6.5), a tight or wet subsoil (7, 8), peat (10). All else is free. Subgroups of Avery 1980 as LandIS numbers them"
+  over 200 m, by: "rock, slope at the pit, water drained a year, and whether the rock could carry the spare rain 140 m to a burn by wold's rule now"
+  care: "today's soils, drained, limed and ploughed on lower hills; the names hold today's wetness and are not to be read by history. Scotland has no pit here. Borings crowd where surveyors worked, so ranges are over 20 km squares. The survey's borings are not a fair draw of ground"
+  expected: "on sandstone over 200 m half the soils held, a pan or a wet podzol 0.20, a tight or wet subsoil 0.20, peat 0.10; granite 0.4; slate and mudstone 0.35. Falls with slope, from 0.7 under 3 degrees to 0.2 over 11. Rises with water drained, 0.3 under 500 mm to 0.6 over 1,000. Pans 30 to 40 cm down, tight layers 25 to 35"
+  what would drop the idea: "under 0.25 of sandstone hill soils held, or no more held on gentle slopes than on steep"
