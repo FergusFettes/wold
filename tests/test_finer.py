@@ -1,0 +1,146 @@
+import types
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from wold import exchange, finer
+from wold.engine import Places
+from wold.finer import FineGround, shares
+from wold.history.coast import Coast
+from wold.history.grown import Grown
+
+NAMES = ("water", "floodplain", "mid_slope")
+KINDS = [{"name": n, "wetness": w, "treeless": n == "water", "flood_days": 0.0, "scour": 0.0} for n, w in zip(NAMES, (1.0, 0.8, 0.2), strict=True)]
+BOX, N = (0, 0, 2000, 1000), 10  # two squares side by side, cells of 100 m
+
+
+def store(ny, nx, share, high):
+    full = lambda v: np.full((ny, nx, 12), v)  # noqa: E731
+    return {"site_fraction[class]": share, "pr": full(90.0), "pet": full(40.0), "tas": full(9.0), "elevation": high, "soil_depth[class]": np.ones((ny, nx, 3)), "base_status[class]": np.full((ny, nx, 3), 0.4),
+            "hill_lift[class]": np.zeros((ny, nx, 3)), "rsds": full(5.0)}  # fmt: skip
+
+
+@pytest.fixture
+def made(monkeypatch):
+    """The left square has a floodplain on its west side; the right one is slope, and its last column of cells is sea. Slopes drain faster to the east."""
+    fine = np.zeros((N, 2 * N, 3))
+    fine[:, :3, 1], fine[:, 3:, 2] = 1, 1
+    fine[:, -1] = [1, 0, 0]
+    high = np.tile(np.arange(2.0 * N), (N, 1))
+    coarse = np.array([[[0, 0.3, 0.7], [0.1, 0, 0.9]]])
+    f = {"squares": store(1, 2, coarse, np.array([[4.5, 14.0]])), "cells": store(N, 2 * N, fine, high) | {"part_drain": np.tile(np.arange(2.0 * N)[None, :, None] + 1, (N, 1, 5))}}
+
+    def read(path, bounds, r, c):
+        one = np.ones((len(r), 3))
+        return Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), f["squares"]["site_fraction[class]"][r, c], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam")), {k: v[r, c] for k, v in f["squares"].items()}
+
+    manifest = lambda path, *_: {"bounds": [0, 0, 2000, 1000], "res": 1000 if path == "squares" else 100, "classes": KINDS}  # noqa: E731
+    for m in (exchange, finer):
+        monkeypatch.setattr(m, "load_manifest", manifest)
+        monkeypatch.setattr(m, "fetch", lambda bounds, profile, path: types.SimpleNamespace(fields=f[path]))
+    monkeypatch.setattr(exchange, "read_cells", read)
+    monkeypatch.setattr(finer, "mark", lambda v: "x")
+    monkeypatch.setattr(exchange, "mark", lambda v: "x")
+    one = np.ones((2, 1))
+    peat = np.zeros((4, 2, 5))
+    peat[1:, 0, :2], peat[2:, 1, 0] = 0.5, 0.5  # two parts of the left square from 300 years ago, one of the right from 200
+    open_ = Places(["a", "b"], ["lower_slope"], one, one * 0.5, one * 5.0, one * 0, np.full((2, 1), "loam"), bog=np.zeros((2, 1), bool), to_channel=np.array([100.0, 100]), slope=one * 0.05, tight=np.ones((2, 1), bool))
+    grown = Grown(400, np.array([400, 300, 200, 100]), peat, np.zeros((4, 2)), open_, way=np.full((2, 5), 100.0), tan=np.full((2, 5), 0.05), label="made up")
+    return f, lambda with_peat=True, **more: exchange.MapGround("squares", BOX, 1, None, 1, grown if with_peat else None, **more)
+
+
+def test_parts_of_a_square_go_to_its_cells_in_the_order_they_drain():
+    free, of = np.array([1.0, 1, 0.5, 0.5, 1]), np.array([0, 0, 0, 0, 1])
+    got = shares(np.array([[4.0], [1], [2], [3], [np.nan]]), free, of, 2, 3)
+    assert np.allclose(got, [[0, 0, 1], [1, 0, 0], [0, 0.5, 0], [0, 0.5, 0], [1 / 3] * 3])
+    slow = np.random.default_rng(0).random((60, 5))
+    free, of = np.random.default_rng(1).random(60), np.repeat([0, 1, 2], 20)
+    got = shares(slow, free, of, 3, 5)
+    assert np.allclose(got.sum(1), free) and np.allclose([got[of == k].sum(0) for k in range(3)], np.array([free[of == k].sum() for k in range(3)])[:, None] / 5)
+
+
+def test_cells_take_the_water_of_their_kind_of_ground_in_their_square(made):
+    f, squares = made
+    s = squares(False)
+    g = FineGround(s, "cells", BOX)
+    out, theirs = g.forcing(range(1)), s.forcing(range(1))
+    assert out["water_depth"].shape == (1, N, 2 * N, 3, 12) and all(v.dtype == np.float32 for v in out.values())
+    assert np.array_equal(out["water_depth"][0, 4, 5, 2], theirs["water_depth"][0, 0, 0, 2]) and np.array_equal(out["wetness"][0, 0, 12, 2], theirs["wetness"][0, 0, 1, 2])
+    assert g.grid.shape == (N, 2 * N) and g.grid.cell_m == 100 and g.grid.land.sum() == N * (2 * N - 1) and out["site_fraction"][0, 0, -1].tolist() == [1, 0, 0]
+    assert np.array_equal(g.kind[g.of == 1][0], [0, 2, 2])  # the right square has no floodplain, so one there would take the slope's water
+
+
+def test_a_cell_over_its_square_is_colder(made):
+    f, squares = made
+    f["cells"]["elevation"] = np.zeros((N, 2 * N))
+    f["cells"]["elevation"][0, 5] = 1000.0
+    out = FineGround(squares(False), "cells", BOX).forcing(range(1))["tas"][0]
+    assert np.allclose(out[0, 5] - 9.0, 990 * finer.LAPSE, atol=0.02) and np.allclose(out[5, 5] - 9.0, -10 * finer.LAPSE, atol=0.02)
+
+
+def test_bog_lies_on_the_cells_that_drain_slowest_and_keeps_its_area(made):
+    _, squares = made
+    s = squares()
+    g = FineGround(s, "cells", BOX)
+    assert g.classes[-1].name == "bog"
+    assert not g.forcing(range(1))["site_fraction"][..., -1].any()
+    for y in (100, 200):
+        s.last, s.done = None, {}
+        bog = g.forcing(range(y, y + 1))["site_fraction"][0, ..., -1]
+        assert np.allclose([bog[:, :N].sum() / 100, bog[:, N:].sum() / 100], s.share[0, :, -1], atol=0.011)
+    assert np.allclose(bog[:, 3:N].mean(0), [1, 1, 0.8, 0, 0, 0, 0], atol=1e-6) and not bog[:, :3].any()
+    w = g.forcing(range(200, 201))
+    assert np.array_equal(w["water_depth"][0, 0, 3, -1], s.forcing(range(200, 201))["water_depth"][0, 0, 0, -1])
+
+
+def test_ground_from_the_sea_comes_whole_with_young_soil_and_waits_for_its_peat(made):
+    _, squares = made
+    height = np.full((N, 2 * N), 50.0)
+    height[:, -1], height[0] = -5, -5
+    height[0, [3, 10]] = 1.0
+    level = np.full(14, 5.0)
+    level[0] = -1 / 3  # the sea leaves the two low cells 250 years ago
+    c = Coast(height, np.broadcast_to(level[:, None, None], (14, N, 2 * N)), np.ones((N, 2 * N), bool))
+    s = squares()
+    g = FineGround(s, "cells", BOX, coast=c)
+    got = {}
+    for y in (100, 200, 300):
+        s.last, s.done = None, {}
+        got[400 - y] = g.forcing(range(y, y + 1))
+    low, right = (lambda k, age: got[age][k][0, 0, 3]), (lambda k, age: got[age][k][0, 0, 10])
+    assert low("site_fraction", 300).tolist() == [1, 0, 0, 0]
+    assert low("soil_maturity", 200) == 100 and low("soil_maturity", 100) == 200 and got[200]["soil_maturity"][0, 5, 5] == 1000
+    assert low("site_fraction", 200).tolist() == [0, 0, 0, 1]  # its square had bog a century from bare ground, and so has it
+    assert right("site_fraction", 200)[-1] == 0 and right("site_fraction", 100)[-1] == 1 and got[200]["site_fraction"][0, 1, 10, -1] == 1  # two centuries
+
+
+def test_crowns_go_back_by_kind_of_ground(made):
+    _, squares = made
+    s = squares(False)
+    g = FineGround(s, "cells", BOX)
+    g.forcing(range(1))
+    v = np.zeros((N, 2 * N, 3), "f4")
+    v[:, :3], v[:, 3:N], v[:, N:] = 0.2, 0.8, 0.5
+    for part in (slice(0, 4), slice(4, N)):
+        g.accept(0, {"crown_cover": v[part]}, (part,))
+    given = {}
+    s.accept = lambda y, d: given.update({y: d["crown_cover"]})
+    g._hand_over()
+    assert np.allclose(given[0][0, 0, 1:], [0.2, 0.8]) and np.allclose(given[0][0, 1, 1:], [0.5, 0.5])
+    g.accept(1, {"crown_cover": v[:4]}, (slice(0, 4),))
+    with pytest.raises(ValueError, match="land cells"):
+        g.forcing(range(1, 2))
+
+
+def test_what_does_not_fit_is_refused(made):
+    f, squares = made
+    with pytest.raises(ValueError, match="whole square"):
+        FineGround(squares(False), "cells", (0, 0, 1900, 1000))
+    with pytest.raises(ValueError, match="without storms"):
+        FineGround(squares(False, storms=1), "cells", BOX)
+    s = squares()
+    s.grown = replace(s.grown, way=None)
+    s.parted = False
+    with pytest.raises(ValueError, match="in parts"):
+        FineGround(s, "cells", BOX)

@@ -1,0 +1,9 @@
+# A cell of 100 m has the climate of the 1 km grid, evened between squares. How much colder is a cell that stands higher than its square? A count, no forecast
+why: "on Arran a cell stands 28 m off its square's mean at the middle, 93 m or more at one in ten (wold-maps)"
+rule: "one slope of the store's own monthly warmth (HadUK-Grid, 1 km) on height, over blocks of 10 km, each about its own mean, where heights spread by 50 m or more"
+result:  # cell_height.py, 96,564 squares
+  K a km, January to December: [-5.6, -6.4, -7.2, -7.0, -7.2, -7.3, -7.1, -6.7, -6.3, -6.2, -5.7, -5.5]
+  beside it: "the west of Scotland within 0.1 of that in every month; Arran's 394 squares -6.1 to -7.1; the year -6.5 in all three"
+  rain: "7 to 9 % more a 100 m higher between squares. Not laid on cells: rain falls by the hill, not by the knoll"
+so: "laid on the cells of finer.FineGround by month. The height the 1 km grid stands for is the mean of the square, evened as its warmth is. Evaporation stays the square's"
+care: "the grid's makers put warmth on height by a rule of their own, so this tells their rule as much as the air; frost hollows are not in it"

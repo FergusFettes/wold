@@ -40,21 +40,24 @@ class Coast:
         return under & np.isin(parts, rim[rim > 0])
 
 
-def coast(raw: Raw, land, elevation, bounds=(0, 0, 660_000, 1_230_000)) -> Coast:
-    """`land` (share of each square) and `elevation` (m, over the land) of a national store. Squares half land or more keep that height."""
+def coast(raw: Raw, land, elevation, bounds=(0, 0, 660_000, 1_230_000), res: float = RES, foreshore: float = 0.0) -> Coast:
+    """`land` (share of each square) and `elevation` (m, over the land) of a store with cells of `res` m. Squares half land or more keep that height.
+    `foreshore`: the least the sea floor falls by, m a metre from the land; for cells finer than GEBCO's, some of which hold land and sea together."""
     shape = land.shape
     floor = np.full(shape, np.nan, "f4")
     with rasterio.open(raw.find(FLOOR)) as f:
-        reproject(rasterio.band(f, 1), floor, dst_crs="EPSG:27700", dst_transform=rasterio.transform.from_origin(bounds[0], bounds[3], RES, RES), resampling=Resampling.average)
+        reproject(rasterio.band(f, 1), floor, dst_crs="EPSG:27700", dst_transform=rasterio.transform.from_origin(bounds[0], bounds[3], res, res), resampling=Resampling.average if res >= RES else Resampling.bilinear)
     dry = np.nan_to_num(land) >= 0.5
-    y, x = np.mgrid[bounds[3] - RES / 2 : bounds[1] : -RES, bounds[0] + RES / 2 : bounds[2] : RES]
+    y, x = np.mgrid[bounds[3] - res / 2 : bounds[1] : -res, bounds[0] + res / 2 : bounds[2] : res]
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
     with np.load(raw.find(DATA)) as g:
         at = [np.interp(v, ax, np.arange(len(ax))) if ax[1] > ax[0] else np.interp(v, ax[::-1], np.arange(len(ax))[::-1]) for v, ax in ((lat, g["lat"]), (lon, g["lon"]))]
         level = np.stack([map_coordinates(g["rsl"][k].astype(float), at, order=1, mode="nearest") for k in KYR])
     ours = binary_dilation(np.nan_to_num(land) > 0, iterations=2)  # beyond it, dry land today is another country's
     parts, _ = label(~ours & (floor > 0))
-    abroad = (parts > 0) & (np.bincount(parts.ravel())[parts] >= ABROAD_KM2)  # less is a bank or a rock
+    abroad = (parts > 0) & (np.bincount(parts.ravel())[parts] * (res / RES) ** 2 >= ABROAD_KM2)  # less is a bank or a rock
     wet = np.where(~abroad, np.minimum(floor, -0.1), floor)
+    if foreshore:
+        wet = np.where(~abroad, np.minimum(wet, -foreshore * res * distance_transform_edt(~dry)), wet)
     near = distance_transform_edt(~dry) <= distance_transform_edt(~abroad)
     return Coast(np.where(dry & np.isfinite(elevation), np.maximum(elevation, 0.1), np.where(dry, np.maximum(floor, 0.1), wet)), level, near)

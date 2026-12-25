@@ -41,7 +41,7 @@ def main(store, nation, parts, run):
         for name, where in (("Highlands", high), ("the rest", ~high)):
             on = land[k] & where & (slopes > 0)
             wet, fifth = whole[k][on], fifths[k][on].mean(1)
-            g, w = slopes[on], np.ones(on.sum())
+            g = slopes[on]
             cov = cover[k][on]
             print(f"{t:5} {name:10} {on.sum():5} squares: ground told bog, usual {(g * wet).mean():.2f}, parts {(g * fifth).mean():.2f}; bogs' squares {wet.mean():.2f} and {(fifth > 0).mean():.2f}. Tree cover {cov.mean():.2f}; with usual bog {cov[wet].mean() if wet.any() else np.nan:.2f}, without {cov[~wet].mean():.2f}")
             if t == 5000:
