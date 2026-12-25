@@ -1,5 +1,5 @@
 # The share and depth of tight ground by cover, from the Soil Survey's auger borings. Written before a row was read; only the field names have been
-data: "LandIS auger borings, 140,902 in England and Wales, build part by 20 km square, the deal the pits have. Open Licence. Data originated from the Cranfield University, Land Information System LandIS Portal"
+data: "LandIS auger borings, 140,902 in England and Wales, build part by 20 km square, the deal the pits have. Data originated from the Cranfield University, Land Information System LandIS Portal, AUGERsite, AUGERprofile, as Public Data 2026, subject to the Open Licence"
 the catch: "the borings have no field for a layer that lets no water down. The pits have one, DSPL, judged by eye. A boring gives depth, texture and mottles of each layer, and the soil's subgroup, so tightness must be read from signs"
 signs, fixed now:
   texture: "the shallowest layer under the topsoil, 25 cm or deeper, of clay, silty clay or sandy clay, with one no lighter below it as far as the boring goes. Says nothing of water"

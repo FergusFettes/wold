@@ -177,8 +177,6 @@ never:
   - checks/data/*_split.csv
   - checks/data/*_sealed.csv
   - checks/data/ground_test.npz
-  - experiments/winter_held.*
-  - experiments/pits_gley.*
   - experiments/borings_tight.*
   - experiments/dry_east.*
   - experiments/daily_flows.*
@@ -198,7 +196,9 @@ waits:
   experiments/burns.py: leans on peat_sample, peat_streams
   experiments/peat_early.py: leans on peat_dates, peat_sample
   experiments/peat_sample.*: tells results of a climate without terms
-  experiments/perched.*: tells what soil pits show
+  experiments/perched.*: works on single soil pits, which stay till orch says otherwise
+  experiments/pits_gley.*: the same
+  experiments/winter_held.*: the same
   experiments/river_networks.py: a folder of one machine
   experiments/river_recorded.py: leans on daily_flows, perched, pits_gley
   experiments/two_balances.py: leans on daily_flows, perched, pits_gley
@@ -207,7 +207,8 @@ waits:
   tests/test_wet_pixels.py: runs a script that stays
   tests/test_past_ground.py: reads scripts that stay
 may:  # by the librarian, 25 December 2026: named as sources, no result told
-  paper/methods.md: ["the soil map of LandIS", "LandIS Portal, public data", CHELSA-TraCE21k, chelsa_trace21k]
+  paper/methods.md: ["LandIS Portal, public data", landis_public, "LandIS® Portal, NSIsite", "2,531 pits of the National Soil Inventory", "2,531 building pits of the National Soil Inventory", experiments/pits_gley.yaml, "`pits_gley`", CHELSA-TraCE21k, chelsa_trace21k]
+  src/wold/provenance/records.yaml: ["2,531 building pits of the National Soil Inventory"]
   docs/tile-format.md: [CHELSA-TraCE21k]
 open:
   - {file: pyproject.toml, fault: "fergus@", why: "the author line is Fergus's to choose"}

@@ -911,6 +911,8 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 **Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
 
+**Gleyed soil** was also looked for in 2,531 pits of the National Soil Inventory of England and Wales, all from the building part. How much of a square wold has wet in winter tells them from other soils no better than luck, 0.51 where 0.5 is luck. The mean depth of its winter water gives 0.62, and flatness alone 0.61 (`experiments/pits_gley.yaml`).
+
 ### 10.2 What the test suite holds
 
 The test suite checks these, on made-up data:
@@ -1291,7 +1293,6 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 | What | Why |
 |---|---|
 | river gauges' flows (National River Flow Archive) | its terms do not let them be passed on. Scores and credits are given |
-| soil pits and the soil map of LandIS, used for scoring | whether every file read was open to any user is not settled |
 | soil profiles of the SPADE collection within WoSIS | for non-commercial use only. The rest of WoSIS is open, CC BY 3.0 or 4.0 by profile |
 | stores with a depth to bedrock from the BGS thickness model | for non-commercial use only |
 | stores with drowned land | a guess (section 8.3) |
@@ -1422,7 +1423,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **held floodplain water** (adapted; read: own). `a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the width of the floodplain, D the soil. The width is the share of floodplain in the 1 km square round the cell, one stream to a square` the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml).
 
-**winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of tight ground, not of wet winters.
+**winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed (experiments/winter_held.yaml).
 
 **fine cells by the square** (prior; read: none). `ground of each kind in a square is the mean of its cells by area, texture and rock the commonest; bog and fen that cover part of it are ground of their own; each cell has the water that its kind of ground has in the square` ground water passes between the kinds of ground of one square and not from place to place: worked by themselves, cells of 100 m dry a valley floor by 0.34 m (experiments/cell_rivers.yaml).
 
@@ -1860,6 +1861,7 @@ The same tables, as CSV, are in `paper/tables/`.
 | bgs_offshore_thickness | BGS offshore factor map, Quaternary thickness | Open Government Licence v3.0 | Contains British Geological Survey materials © UKRI 2026. Contains data supplied by permission of the Natural Environment Research Council 2026. doi:10.5285/0cc60652-c02c-4931-b5bf-def9299b68f2 |
 | gebco2024 | GEBCO 2024 Grid, sea floor heights | public domain, with acknowledgement | GEBCO Compilation Group (2024) GEBCO 2024 Grid (doi:10.5285/1c44ce99-0a0d-5f4f-e063-7086abc0ea0f) |
 | paltide | PALTIDE, sea level and tides around Britain by thousand years since 21,000 years ago | CC BY 4.0 | Wilson, J. K. (2023) Raw Data for PALTIDE App (doi:10.5281/zenodo.10020211), Scourse et al. 2024: sea level of Bradley et al. 2011, tides of Ward et al. 2016. CC BY 4.0. Cut to the seas around Britain |
+| landis_public | LandIS Portal, public data (soil map, pits and borings of England and Wales) | LandIS EULA of 1 March 2026, Open Licence (clauses 3.1 and 3.2) | Data originated from the Cranfield University, Land Information System LandIS® Portal, NSIsite, NSIfeatures, NSItopsoil1, AUGERsite, AUGERprofile and SOILSERIES, as Public Data 2026, subject to the Open Licence |
 
 What the checks are scored on. None of it goes into a store.
 
@@ -1908,7 +1910,7 @@ What else the text holds the model against.
 | River flows and groundwater levels of England, Environment Agency Hydrology API | flood days (4.6), dry months (5.4), wells (10.5) | Open Government Licence v3 | Contains Environment Agency information |
 | National Soil Map of Scotland, 1:250,000, v1.4 | thin peat (10.5) | James Hutton Institute Open Data Licence | National Soil Map of Scotland, 1:250,000, copyright and database right The James Hutton Institute 18 September 2024. Used with the permission of The James Hutton Institute. All rights reserved. Any public sector information contained in these data is licensed under the Open Government Licence v.2.0. |
 
-wold can also read these, and nothing in this report rests on them: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB, CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM, Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k), EMODnet Geology, seabed substrate and sea-floor geology, LandIS Portal, public data (soil map, pits and borings of England and Wales), SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM). The code also holds readers for two climates whose makers state no terms; they are not described here.
+wold can also read these, and nothing in this report rests on them: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB, CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM, Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k), EMODnet Geology, seabed substrate and sea-floor geology, SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM). The code also holds readers for two climates whose makers state no terms; they are not described here.
 
 ## Appendix D. How to run every score and figure again
 
@@ -1931,7 +1933,7 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 | an experiment | the first lines of its file in `experiments/` give the command. `river_width.py` and `bogs.py` name older stores, which lack a field for topsoil: read them with `texture_rule="lookup"` |
 | this document | `wold provenance paper/tables`, then `uv run python scripts/paper.py` |
 
-**What the public copy leaves out.** `perched`, `peat_dates`, `peat_sample` and `finer_air` of `experiments/`, which this report cites, hold results from data that may not be passed on, and are not in it. Nor is most of `checks/data`, as nearly every table there has test or sealed rows. The tests run on made-up data; the checks do not run without those tables.
+**What the public copy leaves out.** `peat_dates`, `peat_sample` and `finer_air` of `experiments/`, which this report cites, hold results from data that may not be passed on, and are not in it. Nor are `perched`, `pits_gley` and `winter_held`, which work on single soil pits; their scores are in this report. Nor is most of `checks/data`, as nearly every table there has test or sealed rows. The tests run on made-up data; the checks do not run without those tables.
 
 Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut; the tag `report-1` has no such flag, and its plain `wold cards` opens them.
 

@@ -20,6 +20,8 @@
 
 **Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
 
+**Gleyed soil** was also looked for in 2,531 pits of the National Soil Inventory of England and Wales, all from the building part. How much of a square wold has wet in winter tells them from other soils no better than luck, 0.51 where 0.5 is luck. The mean depth of its winter water gives 0.62, and flatness alone 0.61 (`experiments/pits_gley.yaml`).
+
 ### 10.2 What the test suite holds
 
 The test suite checks these, on made-up data:

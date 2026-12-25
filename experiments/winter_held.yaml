@@ -10,7 +10,7 @@ conductivity, m a day, a quarter of tests under the first, half under the second
   lake clay, marsh clay: "all under any winter's rain: held everywhere"
   brickearth, head, alluvium: "guesses as in DRIFT_FLOW"
   sand, gravel, chalk, limestone, sandstone, hard rock: "none held. For hard rock a guess: water leaves by the broken top"
-judge: "2,531 build pits of the National Soil Inventory, England and Wales, gleyed within 40 cm. Data originated from the Cranfield University, Land Information System LandIS Portal, as Public Data 2026, subject to the Open Licence. The 41 gleyed sites and the 19 water-held profiles stay shut"
+judge: "2,531 build pits of the National Soil Inventory, England and Wales, gleyed within 40 cm. Data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence. The 41 gleyed sites and the 19 water-held profiles stay shut"
 marks:
   where: "rank 0.60 or better, what the pits' own tight share by cover gives when learnt on the other half of the squares"
   how much: "the mean share within 0.08 of the pits' 0.42; by kind of ground with 50 pits or more, off by 0.12 or less at the middle"

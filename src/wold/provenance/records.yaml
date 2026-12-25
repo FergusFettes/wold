@@ -442,7 +442,7 @@ rules:
     status: prior
     cite: ''
     read: none
-    how: 'an option, off: a map of tight ground, not of wet winters'
+    how: 'an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed (experiments/winter_held.yaml)'
     numbers: {1000: mm in a metre}
   fine cells by the square:
     code: [engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]

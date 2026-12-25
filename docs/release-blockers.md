@@ -2,15 +2,6 @@
 
 Written by `wold release blockers`, from `sources/registry.yaml` and `sources/release.yaml`. Quickest to clear first.
 
-## LandIS Portal, public data (soil map, pits and borings of England and Wales) (`landis_public`)
-
-Stops any build that holds it.
-
-- What was found: "In respect of Public Data, you are free to: (a) copy, publish, distribute and transmit the Public Data; (b) adapt the Public Data; (c) exploit the Public Data commercially and non-commercially" (3.1). Of restricted data: "must not publish, disseminate, transmit or otherwise make it available to any third party" (3.3 b).
-- Where: LandIS EULA, 1 March 2026
-- What holds it: No store. The sweet-ground curve and its fields, by name only.
-- What would clear it: A line that every file used was open to a public user, not a privileged one; then the file's name goes into the credit.
-
 ## The author line
 
 - What was found: The card may name no person until Fergus approves a line.
@@ -109,6 +100,7 @@ Does not stop a build.
 - HadUK-Grid v1.3.0.ceda 1 km monthly 30-year climatology 1981-2010
 - HadUK-Grid v1.3.2.ceda: monthly rain at 5 km, 1950 to 2025
 - HydroLAKES v1.0 lake polygons (10 ha and larger)
+- LandIS Portal, public data (soil map, pits and borings of England and Wales)
 - MeteoSwiss climate normals on a 1 km grid, temperature and precipitation, 1961-1990 and 1991-2020
 - OS Open Names (named places; here, names of water bodies)
 - OS Open Rivers (watercourse links with form and name)
