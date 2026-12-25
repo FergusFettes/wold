@@ -21,3 +21,10 @@ the leak, now from sources, written before it is run:  # the librarian's leak-do
   values: "flows, from models fitted to measured water: 0.18 mm a day in winter, 0.08 to 0.28, through 6 m of tight till in Shropshire (Cuthbert 2010, p. 273-274); 0.44, 0.65 and 0.95 in three growing seasons through a podzol of 14 % slope on weathered granite (Dusek & Vogel 2019, p. 13). So 0.1 to 0.3 over tight till, 0.5 to 1 in hill podzol over rock. A true iron pan on a hill has no number: as till, assumed"
   in place of: "0.04 and 4, which were ends and not measurements. 4 is nearer what till would pass if soaked than what goes through"
   expected: "steep held ground has roots under water 0.60 of the growing season over till and 0.45 over podzol at Svartberget's speeds, 0.65 before at 0.04 and 0.14 at 4; gentle 0.25 and 0.15. Speed then matters as much as leak"
+result, the leak:  # hill_speed.py
+  roots under water in the growing season, gentle and steep held ground, Svartberget's speeds: "over till 0.27 and 0.64 at 0.1 mm a day, 0.24 and 0.60 at 0.3; in podzol 0.21 and 0.57 at 0.5, 0.16 and 0.49 at 1"
+  the same by texture: "0.30 and 0.81, 0.26 and 0.78; 0.24 and 0.74, 0.18 and 0.64"
+  against the forecast: "till as foretold; podzol wetter, 0.49 to 0.57 for 0.45"
+  so: "over the leaks that are measured the speed counts as much as the leak, each some 0.15 on steep ground. That the leak decides and the speed matters little, as said above, came of the ends guessed at, 4 mm above all"
+  winter: "water within 0.1 m of the surface in January on 0.95 of held ground or more, at every leak from the sources"
+  for hill trees: "Svartberget's speeds, with 0.1 and 1 mm a day as the two ends"
