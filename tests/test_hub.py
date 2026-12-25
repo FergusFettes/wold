@@ -239,4 +239,7 @@ def test_with_the_word_it_arrives_whole(folder, tmp_path, monkeypatch):
 def test_the_page_of_blockers_is_todays():
     from pathlib import Path
 
-    assert (Path(__file__).parents[1] / "docs/release-blockers.md").read_text() == release.blockers()
+    page = Path(__file__).parents[1] / "docs/release-blockers.md"
+    if not page.exists():
+        pytest.skip("the page is not in the public copy")
+    assert page.read_text() == release.blockers()

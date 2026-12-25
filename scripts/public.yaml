@@ -1,0 +1,204 @@
+# What goes into the public copy (scripts/public_copy.py, which says what each part means). A file that is not named stays. Nothing here publishes anything
+in:
+  - LICENSE
+  - README.md
+  - pyproject.toml
+  - uv.lock
+  - .python-version
+  - .gitignore
+  - .gitattributes
+  - .github/workflows/quick.yaml
+  - src/
+  - tests/*.py
+  - docs/public.md
+  - docs/first-picture.md
+  - docs/tile-format.md
+  - docs/architecture.md
+  - docs/house-style.md
+  - paper/figures/
+  - paper/gaps.md
+  - paper/boundary.md
+  - paper/methods.md
+  - checks/*.py
+  - checks/README.md
+  - checks/about.yaml
+  - checks/cards.yaml
+  - checks/freeze.yaml
+  - checks/data/network.txt
+  - checks/data/ground_build.npz
+  - checks/data/hadcet_monthly.txt
+  - checks/data/hadewp_monthly.txt
+  - scripts/figures.py
+  - scripts/picture.py
+  - scripts/store_numbers.py
+  - scripts/national_summary.py
+  - experiments/places.csv
+  # what the report cites, and what that leans on
+  - experiments/acidity.py
+  - experiments/autumn_rise.py
+  - experiments/autumn_rise.yaml
+  - experiments/bank_height.py
+  - experiments/bank_level.py
+  - experiments/bank_steps.py
+  - experiments/bank_steps.yaml
+  - experiments/bog_class.yaml
+  - experiments/bog_dates_apart.py
+  - experiments/bog_flow.py
+  - experiments/bog_growth.py
+  - experiments/bogs.py
+  - experiments/bogs.yaml
+  - experiments/cell_rivers.py
+  - experiments/cell_rivers.yaml
+  - experiments/cell_streams.py
+  - experiments/cell_streams.yaml
+  - experiments/coast.py
+  - experiments/coast.yaml
+  - experiments/cut_off.py
+  - experiments/dammed_lakes.py
+  - experiments/dammed_lakes.yaml
+  - experiments/day_rain.py
+  - experiments/day_spread.py
+  - experiments/dry_months.py
+  - experiments/fens.py
+  - experiments/fens.yaml
+  - experiments/fens_networks.py
+  - experiments/fens_networks.yaml
+  - experiments/fine_cuts.py
+  - experiments/fine_cuts.yaml
+  - experiments/five_parts.py
+  - experiments/five_parts.yaml
+  - experiments/flood_winters.py
+  - experiments/floodplain_level.yaml
+  - experiments/floods_bank.py
+  - experiments/floods_seen.py
+  - experiments/floods_years.py
+  - experiments/frontier.py
+  - experiments/frontier.yaml
+  - experiments/gravel_floor.py
+  - experiments/gravel_floor.yaml
+  - experiments/ground.py
+  - experiments/ground.yaml
+  - experiments/gusts.py
+  - experiments/height_bands.py
+  - experiments/height_need.py
+  - experiments/held_fen.py
+  - experiments/hill_pairs.py
+  - experiments/hill_pairs.yaml
+  - experiments/hill_storms.py
+  - experiments/hill_terrain.py
+  - experiments/holds.py
+  - experiments/hunworth.py
+  - experiments/hunworth.yaml
+  - experiments/map_shore.py
+  - experiments/map_shore.yaml
+  - experiments/moisture_check.py
+  - experiments/month_steps.py
+  - experiments/month_steps.yaml
+  - experiments/old_years.py
+  - experiments/old_years_district.py
+  - experiments/open_floor.py
+  - experiments/peat.py
+  - experiments/peat_beside.py
+  - experiments/peat_depth.yaml
+  - experiments/peat_depth_build.py
+  - experiments/peat_early.yaml
+  - experiments/peat_look.py
+  - experiments/peat_map.yaml
+  - experiments/peat_missed.py
+  - experiments/peat_missed.yaml
+  - experiments/peat_nation.py
+  - experiments/peat_probes.py
+  - experiments/peat_rules.py
+  - experiments/peat_rules.yaml
+  - experiments/peat_sea.py
+  - experiments/peat_sea.yaml
+  - experiments/peat_speed.py
+  - experiments/peat_speed.yaml
+  - experiments/peat_streams.py
+  - experiments/places.csv
+  - experiments/rain_grid.py
+  - experiments/rain_grid.yaml
+  - experiments/rain_stretch.py
+  - experiments/rain_swing.py
+  - experiments/rain_swing.yaml
+  - experiments/refill.py
+  - experiments/refill.yaml
+  - experiments/river_arrows.yaml
+  - experiments/river_networks.yaml
+  - experiments/river_pass.py
+  - experiments/river_recorded.yaml
+  - experiments/river_size.py
+  - experiments/river_stage.py
+  - experiments/river_width.py
+  - experiments/sea_level.py
+  - experiments/sea_squares.py
+  - experiments/sea_wind.py
+  - experiments/sea_wind.yaml
+  - experiments/seepage.py
+  - experiments/seepage.yaml
+  - experiments/snow.yaml
+  - experiments/snow_days.yaml
+  - experiments/storage.py
+  - experiments/stream.py
+  - experiments/sunshine_check.py
+  - experiments/sunshine_check.yaml
+  - experiments/switches.py
+  - experiments/switches.yaml
+  - experiments/tight_ground.py
+  - experiments/tight_ground.yaml
+  - experiments/two_balances.yaml
+  - experiments/water_budget.py
+  - experiments/water_drops.py
+  - experiments/water_drops.yaml
+  - experiments/wet_ground.py
+  - experiments/wet_ground_fetch.py
+  - experiments/wet_rules.py
+  - experiments/wicken.py
+  - experiments/wicken.yaml
+  - experiments/worse_years.py
+  - experiments/worse_years.yaml
+never:
+  - paper/private/
+  - drafts/
+  - checks/data/*_split.csv
+  - checks/data/*_sealed.csv
+  - checks/data/ground_test.npz
+  - experiments/winter_held.*
+  - experiments/pits_gley.*
+  - experiments/borings_tight.*
+  - experiments/dry_east.*
+  - experiments/daily_flows.*
+  - experiments/winter_drying.*
+  - experiments/early_air.*
+  - experiments/ground_arms.*
+  - experiments/peat_trace_ii.*
+  - experiments/raw_air.*
+  - experiments/trace_climate.*
+  - paper/tables/
+waits:
+  tests/test_public_copy.py: holds the words it looks for
+  experiments/bog_mark.py: leans on peat_dates
+  experiments/bog_set.py: leans on peat_dates, peat_sample
+  experiments/finer_air.*: tells results of a climate without terms
+  experiments/floods.yaml: names us and not the work
+  experiments/peat_dates.*: tells results of a climate without terms
+  experiments/peat_early.py: leans on peat_dates, peat_sample
+  experiments/peat_nation.yaml: names us and not the work
+  experiments/peat_sample.*: tells results of a climate without terms
+  experiments/perched.*: tells what soil pits show
+  experiments/river_networks.py: a folder of one machine
+  experiments/river_recorded.py: leans on daily_flows, perched, pits_gley
+  experiments/snow_days.py: a folder of one machine
+  experiments/two_balances.py: leans on daily_flows, perched, pits_gley
+  tests/test_provenance.py: reads paper/tables and scripts/paper.py, which stay
+  tests/test_light_score.py: runs a script that stays
+  tests/test_wet_pixels.py: runs a script that stays
+  tests/test_past_ground.py: reads scripts that stay
+may: {}
+open:
+  - {file: README.md, fault: links to, why: "written for us; to be written for strangers, without the pages that stay"}
+  - {file: pyproject.toml, fault: "fergus@", why: "the author line is Fergus's to choose"}
+  - {file: paper/methods.md, fault: LandIS, why: "14.4 says only that its terms are unsettled; the librarian's leave to be written down"}
+  - {file: paper/methods.md, fault: TraCE21k, why: "names CHELSA's openly licensed set, no result; the librarian's leave to be written down"}
+  - {file: paper/methods.md, fault: trace21k, why: "the same"}
+  - {file: docs/tile-format.md, fault: TraCE21k, why: "the same"}
