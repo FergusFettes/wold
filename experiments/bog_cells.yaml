@@ -1,0 +1,10 @@
+# Which 100 m cells of a square hold its bog? Written before any boring was set beside its cell
+why: "peat is grown in five equal parts of a square, slowest to drain first, by slope over the way to a hollow. On cells of 100 m each part goes to the cells that hold the same place in that order (finer.shares). The amount in a square stays; only the place is new"
+judge: "borings of the building part, England and Wales, on squares over 200 m: 870 of 7,868 are peat soils (group 10), and 357 squares have both peat and other soil, 1,864 borings. Those of the eight blocks of 20 km with most such squares are cut at 100 m; no other. Data originated from the Cranfield University, Land Information System LandIS Portal, AUGERsite, as Public Data 2026, subject to the Open Licence"
+score: "within one square, the chance that a peat boring's cell drains slower than another boring's; 0.5 is luck. Each square weighs by its borings; ranges by drawing the blocks and squares again"
+beside it: "slope alone; way alone; height in the square; the store's wetness of the cell"
+marks:
+  place: "0.60 or more, the low end of 90 % over 0.55: then the rule stands"
+  simplest: "if slope alone beats it by 0.02 or more, the parts are laid by slope and said to be"
+expected: {rule: "0.60 to 0.66", slope alone: "0.60 to 0.66, level with the rule", height: "0.52 to 0.60, blanket peat lying high", way: "0.50 to 0.55"}
+drop it if: "under 0.55: then a cell's bog is a share of its ground, the same all over the square"
