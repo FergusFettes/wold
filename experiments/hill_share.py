@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from hill_held import HILL_M, kind
+from hill_held import HILL_M, kind, steep
 from pits_gley import table
 from sweet_ground import drained
 
@@ -19,7 +19,7 @@ BANDS = ((0, 3), (3, 6), (6, 11), (11, 90))
 def read(store: str, path: Path):
     f, old = fetch(BRITAIN, "open", store).fields, before(store)
     on = (np.nan_to_num(old["superficial_class"]) == 0) & (f["elevation"] >= HILL_M) & np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1)
-    rows = [(kind(str(q["SUBGROUP"])), 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000), int(q["SLOPE"])) for q in table(path) if q["EASTING"] and str(q["SLOPE"] or "").isdigit()]
+    rows = [(kind(str(q["SUBGROUP"])), 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000), steep(q)) for q in table(path) if q["EASTING"] and steep(q) is not None]
     rows = [q for q in rows if q[0] not in ("", "peat") and 0 <= q[2] < on.shape[1] and on[q[1], q[2]]]
     what, r, c, deg = (np.array(v) for v in zip(*rows, strict=True))
     return what != "free", np.log(drained(f["pr"][r, c], f["pet"][r, c]) / 1000), np.tan(np.radians(deg)), deg, r // 100 * 100 + c // 100
@@ -29,7 +29,8 @@ def fit(x, yes):
     b = np.zeros(x.shape[1])
     for _ in range(30):
         p = 1 / (1 + np.exp(-x @ b))
-        b += np.linalg.solve((x * (p * (1 - p))[:, None]).T @ x + 1e-9 * np.eye(len(b)), x.T @ (yes - p))
+        b += np.linalg.solve((x * (p * (1 - p))[:, None]).T @ x, x.T @ (yes - p))
+    assert np.abs(x.T @ (yes - 1 / (1 + np.exp(-x @ b)))).max() < 1e-6, "not settled"
     return b
 
 

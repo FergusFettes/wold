@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import peat_dates
-from hill_held import HILL_M, kind
+from hill_held import HILL_M, kind, steep
 from pits_gley import table
 
 from wold.history.guard import BRITAIN, before
@@ -34,7 +34,7 @@ def main(out: str, folder: str) -> None:
     carries = {"rock": rock_t * fall >= spare} | {k: t * fall >= spare for k, t in SOIL_T.items()}
 
     for name, rows in (("pits", table(Path(folder) / "NSIsite.build.jsonl")), ("borings", table(Path(folder) / "AUGERsite.build.jsonl"))):
-        rows = [(kind(str(q["SUBGROUP"])), 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000), int(q["SLOPE"])) for q in rows if q["EASTING"] and str(q["SLOPE"] or "").isdigit()]
+        rows = [(kind(str(q["SUBGROUP"])), 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000), steep(q)) for q in rows if q["EASTING"] and steep(q) is not None]
         rows = [q for q in rows if q[0] and 0 <= q[2] < bare.shape[1] and known[q[1], q[2]] and bare[q[1], q[2]] and high[q[1], q[2]]]
         what, r, c, s = (np.array(v) for v in zip(*rows, strict=True))
         held, own = what != "free", np.tan(np.radians(s)) / (2 * way[r, c])

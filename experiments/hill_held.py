@@ -32,6 +32,12 @@ def kind(group: str) -> str:
     return "free" if group[:2] in ("3.", "5.", "6.", "4.") else ""
 
 
+def steep(q: dict) -> int | None:
+    """The slope told at a pit or boring, degrees; 90 and words stand for none told."""
+    v = str(q["SLOPE"])
+    return int(v) if v.isdigit() and int(v) < 60 else None
+
+
 def told(name: str, rows: list, by: dict) -> None:
     """Shares of each kind of holding, with the range over 20 km squares drawn again, for each part named in `by`."""
     k, block = np.array([q["kind"] for q in rows]), np.array([q["block"] for q in rows])
@@ -58,14 +64,14 @@ def main(store: str, folder: str) -> None:
         keep = []
         for q in rows:
             what = kind(str(q["SUBGROUP"]))
-            if not what or not q["EASTING"] or not str(q["SLOPE"] or "").isdigit():
+            if not what or not q["EASTING"] or steep(q) is None:
                 continue
             r, c = 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000)
             if not (0 <= r < bare.shape[0] and 0 <= c < bare.shape[1] and bare[r, c]):
                 continue
             rock = next((n for n, v in ROCKS.items() if BEDROCK[int(f["bedrock_class"][r, c])] in v), None)
             if rock:
-                keep.append({"kind": what, "rock": rock, "slope": int(q["SLOPE"]), "high": f["elevation"][r, c] >= HILL_M, "water": float(drained(f["pr"][r, c][None], f["pet"][r, c][None])[0]), "flow": flow[r, c] * np.tan(np.radians(int(q["SLOPE"]))) / 280 * 365_250,
+                keep.append({"kind": what, "rock": rock, "slope": steep(q), "high": f["elevation"][r, c] >= HILL_M, "water": float(drained(f["pr"][r, c][None], f["pet"][r, c][None])[0]), "flow": flow[r, c] * np.tan(np.radians(steep(q))) / 280 * 365_250,
                              "block": r // 20 * 1000 + c // 20, "use": q["LANDUSE"], "deep": features.get(q[key], {}).get("DSPL") if name == "pits" else pan[q[key]]})  # fmt: skip
         high, slope, water, rock = (np.array([q[v] for q in keep]) for v in ("high", "slope", "water", "rock"))
         print(f"{name}: {len(keep)} on rock with no drift mapped, {high.sum()} of them over {HILL_M} m")

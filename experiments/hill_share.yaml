@@ -7,3 +7,8 @@ marks: # a check and no test: the fall with slope has been seen in both
   if slope alone does as well: "slope alone is used, and for history nothing is left that grows with time: held ground is then for today's hills only"
 expected: "slope passes, water adds: over slope alone in 80 to 95 of 100 draws, so a near miss"
 care: "two in three of the tight subsoils lie on drift the map leaves out. Scotland, weald's Rannoch among it, has no pit: there the curve is carried past what it was made on"
+result:  # hill_share.py; 326 pits, 5,041 borings in 19 squares of 100 km; the borings give slope by classes, none for flat ground
+  by slope: "MET. Borings held 0.55, 0.54, 0.32; slope alone, set on pits, 0.54, 0.47, 0.33; with water 0.52, 0.47, 0.35; one share 0.44, 0.45, 0.45"
+  score: "FAILED for water: Brier 0.249 with it, 0.244 by slope alone, 0.254 by one share; better than slope in 34 of 100 draws, than one share in 72"
+  so: "slope alone is used, as said beforehand: log-odds of held ground 0.380 less 4.084 times the tangent of the slope; 0.59 on the flat, 0.51 at 5 degrees, 0.42 at 10, 0.25 at 20"
+  for history: "nothing here grows with time, so this is held ground for today's hills. Drift laid by ice was there from the start, and two in three of the tight subsoils are drift; pans came later, and how fast is not told by these pits"

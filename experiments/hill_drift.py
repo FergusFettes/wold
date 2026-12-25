@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from hill_held import HILL_M, kind
+from hill_held import HILL_M, kind, steep
 from pits_gley import table
 
 from wold.history.guard import BRITAIN, before
@@ -28,10 +28,10 @@ def main(store: str, folder: str) -> None:
         rows = []
         for q in table(folder / f"{file}.build.jsonl"):
             what = kind(str(q["SUBGROUP"]))
-            if what and q["EASTING"] and str(q["SLOPE"] or "").isdigit():
+            if what and q["EASTING"] and steep(q) is not None:
                 r, c = 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000)
                 if 0 <= c < bare.shape[1] and bare[r, c]:
-                    rows.append((what, under(says.get(str(q[key]).upper(), "")), int(q["SLOPE"])))
+                    rows.append((what, under(says.get(str(q[key]).upper(), "")), steep(q)))
         what, lies, slope = (np.array(v) for v in zip(*rows, strict=True))
         print(f"{name}: {len(rows)} over {HILL_M} m where no drift is mapped")
         for k in ("tight or wet subsoil", "thin iron pan", "wet over podzol", "free"):
