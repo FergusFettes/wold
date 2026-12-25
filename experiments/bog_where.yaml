@@ -1,0 +1,10 @@
+# Where wold has too much bog, and where too little. Written before the count
+asked by: "the shared-reviewer, and orch: the amount is right, 16.0 to 17.7 % of ground for 17.2 mapped, while a third of the hill squares that cannot start a bog is mapped as peat. So there is too much elsewhere"
+what: "runs already grown, 7,971 build squares; nothing new is grown and nothing is chosen by it. Bog a metre deep or more, as before, against the share of each square mapped as peat"  # bog_where.py
+expected:
+  too much: "till, and slopes of 3 to 11 degrees on rock that cannot carry the rain, 200 to 400 m up in the west of Scotland; there twice what is mapped"
+  too little: "tops over 400 m, sandstone, the Pennines"
+  the hole: "half its peat lies on squares whose drift map says peat. Taking the peat off leaves 'no drift', though till may lie under it: then part of the hole is our own map"
+drift under hill soils, by the makers' own words:  # hill_drift.py
+  asked by: "the reviewer: tight subsoils where no drift is mapped may be unmapped drift"
+  expected: "of tight subsoils over 200 m where no drift is mapped, 0.6 in series described as drift; of thin pans 0.2"
