@@ -15,6 +15,7 @@ from wold.engine.site import parted, read_cells
 from wold.history.guard import BRITAIN, before
 from wold.store import fetch
 
+LEAKS = (0.04, 0.1, 0.3, 0.5, 1.0, 4.0)  # mm a day; the first and last are ends assumed, the rest leak-down-1.md
 SQUARES, YEARS, LAYER_M, NEAR_M = 3000, 6, 0.3, 0.1
 
 
@@ -59,7 +60,7 @@ def hills(out: str) -> None:
     y, n = {k: g[k].astype(float)[None] for k in ("tas", "pr", "pet")}, p.area.shape[1]
     bands = [(a, b, (deg >= a) & (deg < b)) for a, b in ((0, 3), (3, 6), (6, 11), (11, 90))]
     print(f"{len(at)} hill squares, held ground; share wet over the layer, January and July, by slope {[f'{a} to {b}' for a, b, _ in bands]}, {[int(q.sum()) for *_, q in bands]} squares")
-    for leak in (0.04, 4.0):
+    for leak in LEAKS:
         held = parted(p, [(np.full(len(at), 0.5), LAYER_M, leak)])
         for name, speed in SPEED.items():
             with patch.object(Engine, "_slab", slab(speed)):

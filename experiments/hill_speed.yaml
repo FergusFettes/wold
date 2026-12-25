@@ -17,3 +17,7 @@ result:  # hill_speed.py; 3,000 hill squares
   looked at after, roots under water in the growing season, gentle to steep: "tight layer 0.31, 0.46, 0.65, 0.82 by texture and 0.28, 0.39, 0.52, 0.65 by Svartberget's; at 4 mm a day 0.02 to 0.18 and 0.01 to 0.14"
   so: "the speed is wrong and matters little; what the layer leaks matters most, and it is not measured. And steep soils are free in the pits because fewer of them have a layer, not because they shed the water: the layer's share must fall with slope"
   use: "no change to the engine. When held ground is built for hill trees it takes Svartberget's speeds, with the leak at both ends"
+the leak, now from sources, written before it is run:  # the librarian's leak-down-1.md
+  values: "flows, from models fitted to measured water: 0.18 mm a day in winter, 0.08 to 0.28, through 6 m of tight till in Shropshire (Cuthbert 2010, p. 273-274); 0.44, 0.65 and 0.95 in three growing seasons through a podzol of 14 % slope on weathered granite (Dusek & Vogel 2019, p. 13). So 0.1 to 0.3 over tight till, 0.5 to 1 in hill podzol over rock. A true iron pan on a hill has no number: as till, assumed"
+  in place of: "0.04 and 4, which were ends and not measurements. 4 is nearer what till would pass if soaked than what goes through"
+  expected: "steep held ground has roots under water 0.60 of the growing season over till and 0.45 over podzol at Svartberget's speeds, 0.65 before at 0.04 and 0.14 at 4; gentle 0.25 and 0.15. Speed then matters as much as leak"
