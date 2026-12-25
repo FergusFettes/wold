@@ -3,6 +3,8 @@
 The trees and the water meet every `block` years: the water of those years is worked with the crowns of the block before, and handed over whole,
 each year with its own weather, dryness and wetness. Only the crowns' effect on the water waits."""
 
+import json
+import os
 from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
@@ -37,7 +39,7 @@ from .history.grown import CENTURY, Grown, lasting, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .rivernet import net
-from .settings import mark
+from .settings import code, mark
 from .sources import Raw
 from .sources.climate import DAYS as MONTHS
 from .sources.ground import (
@@ -115,6 +117,44 @@ def _mean_level(depth, total, oldest, new, mean, years) -> None:
                 if len(oldest):
                     total[i, h, m] -= oldest[i, h, m]
                 mean[i, h, m] = total[i, h, m] / years
+
+
+MEMORY = "wold-memory/1"
+
+
+def write_memory(path: str | Path, settings: dict, year: int, plain: dict, arrays: dict[str, np.ndarray]) -> None:
+    """One file of what a ground remembers, swapped in whole, so that a crash midway leaves the last."""
+    path = Path(path)
+    said = {"format": MEMORY, "year": int(year), "settings": _placeless(settings), "code": code(), **plain}
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        np.savez(f, said=np.array(json.dumps(said)), **arrays)
+    os.replace(tmp, path)
+
+
+def read_memory(path: str | Path, settings: dict) -> tuple[dict, dict[str, np.ndarray]]:
+    """What `write_memory` wrote, refused where the ground that asks is another."""
+    with np.load(path) as z:
+        said, arrays = json.loads(str(z["said"])), {k: z[k] for k in z.files if k != "said"}
+    if said.get("format") != MEMORY:
+        raise ValueError(f"{path}: not the memory of a ground as this wold keeps it")
+    was, now = said["settings"], _placeless(settings)
+    if was != now:
+        raise ValueError(f"{path}: saved from another ground; not the same: {', '.join(_odd(was, now))}")
+    return said, arrays
+
+
+def _placeless(v):
+    """Settings as they come back from a file, without the places of files: the same content is the same ground wherever it lies."""
+    if isinstance(v, dict):
+        return {str(k): _placeless(x) for k, x in v.items() if k != "path"}
+    return [_placeless(x) for x in v] if isinstance(v, (list, tuple)) else json.loads(json.dumps(v, default=lambda x: x.item()))
+
+
+def _odd(a, b, name: str = "") -> list[str]:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return [n for k in sorted(a.keys() | b.keys()) for n in _odd(a.get(k), b.get(k), f"{name}.{k}".lstrip("."))]
+    return [] if a == b else [name]
 
 
 class MapGround:
@@ -240,7 +280,7 @@ class MapGround:
         self.bog_nitrogen = NITROGEN["bog"][NITROGEN_LEVELS.index(nitrogen)]
         if not 0 < worked <= 100 or held < 1:
             raise ValueError("a century has 1 to 100 years to work, and is held for at least itself")
-        self.held, self.worked, self.kept, self.kept_of = held, worked, {}, None
+        self.held, self.worked, self.kept, self.kept_year, self.kept_of, self.turned = held, worked, {}, {}, None, None
         self.under = None if coast is None else (coast, tuple(slice(o + every // 2, o + n * every, every) for o, n in zip((y0, x0), land.shape, strict=True)))
         if squares is not None and coast is not None:
             self.under = coast, tuple(np.maximum(v, 0) for v in at_map)
@@ -398,7 +438,7 @@ class MapGround:
         age = self.grown.century(year)
         if age == self.age:
             return
-        self.age = age
+        self.age, self.turned = age, year
         bog, fen, over = self.grown.at(age)
         if self.parted:
             bog = np.where(peat := self._parts(age), np.maximum(peat, BOG_M), 0.0)  # what is left of a bog that wastes is one still
@@ -451,10 +491,11 @@ class MapGround:
             return self._year(year)
         span, y = divmod(year, 100 * self.held)
         if span != self.kept_of:
-            self.kept, self.kept_of = {}, span
+            self.kept, self.kept_year, self.kept_of = {}, {}, span
         if (k := y % 100 % self.worked) not in self.kept:
             fields, slow = self._year(year)
             self.kept[k] = {n: v[self.at] for n, v in fields.items()}, slow
+            self.kept_year[k] = year
             return fields, slow
         cells, slow = self.kept[k]
         return {n: self._lay(v) for n, v in cells.items()}, slow
@@ -504,6 +545,51 @@ class MapGround:
                 self.done[y], self.last = self._again(y), y
         rows = [self.done[y][0] | self._blown(y) | (self.done[y][1] if slow else {}) for y in years]
         return {k: np.stack([f[k][part] for f in rows]) for k in rows[0]}
+
+    def save(self, path: str | Path, year: int) -> None:
+        """Keep in one file what the water needs to go on at `year`, the first year not yet worked; every year before it must be worked and its crowns handed back. Goes beside the trees' own state."""
+        write_memory(path, self.settings(), year, *self._remembered(year))
+
+    def load(self, path: str | Path) -> int:
+        """Take up what `save` kept, on a ground made in the same way, and return the year to go on from. From there each year is the same to the bit as in the unbroken run. Refused on another
+        store, box, weather, peat or option. What this ground has worked itself is forgotten."""
+        said, arrays = read_memory(path, self.settings())
+        self._recall(said, arrays)
+        return said["year"]
+
+    def _remembered(self, year: int) -> tuple[dict, dict[str, np.ndarray]]:
+        if self.last != year - 1:
+            raise ValueError(f"the water stands at the end of year {self.last}, not at the start of {year}")
+        out = {f"{n}.{k}": v for n, e in self._engines() for k, v in (e.state | {"books": e.books, "seen": e.seen}).items()}
+        out |= {f"level.{i}": v for i, v in enumerate(self.levels)} | {"level_sum": self.level_sum}
+        out |= {f"crowns.{y}": v for y, v in self.crowns.items()} | {f"kept.{k}.{n}": v for k, (cells, _) in self.kept.items() for n, v in cells.items()}
+        plain = {"turned": self.turned, "kept_of": self.kept_of, "kept_year": {str(k): y for k, y in self.kept_year.items()}, "levels": len(self.levels)}
+        if self.weather is not None:
+            plain["weather"] = mark(self.weather(year - 1, *self.squares))
+        return plain, out
+
+    def _recall(self, said: dict, arrays: dict[str, np.ndarray]) -> None:
+        year = said["year"]
+        if self.weather is not None and mark(self.weather(year - 1, *self.squares)) != said["weather"]:
+            raise ValueError(f"the weather of year {year - 1} is not what the saved run had")
+        self.age, self.kept, self.kept_year = None, {}, {int(k): y for k, y in said["kept_year"].items()}
+        for k, y in sorted(self.kept_year.items(), key=lambda v: v[1]):
+            if self.grown is not None:
+                self._turn(y)
+            self.kept[k] = {n.split(".", 2)[2]: v for n, v in arrays.items() if n.startswith(f"kept.{k}.")}, self.slow
+        if said["turned"] is not None:
+            self._turn(said["turned"])
+        self.kept_of = said["kept_of"]
+        for name, e in self._engines():
+            e.seen = arrays[f"{name}.seen"]
+            e._derive()  # what roots reach may go with the crowns
+            e.state, e.books = {k: arrays[f"{name}.{k}"] for k in e.state}, arrays[f"{name}.books"]
+        self.levels, self.level_sum = deque(arrays[f"level.{i}"] for i in range(said["levels"])), arrays["level_sum"]
+        self.crowns = {int(k.split(".")[1]): v for k, v in arrays.items() if k.startswith("crowns.")}
+        self.done, self.last = {}, year - 1
+
+    def _engines(self) -> list[tuple[str, Engine]]:
+        return [("water", self.engine)] + ([] if self.grown is None else [("mire", self.mire)])
 
     def ground(self, year: int, part: tuple = (...,)) -> dict[str, np.ndarray]:
         """The fields that hold for the whole century of `year`, one of the years at hand, without years."""

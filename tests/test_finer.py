@@ -154,3 +154,29 @@ def test_what_does_not_fit_is_refused(made):
     s.parted = False
     with pytest.raises(ValueError, match="in parts"):
         FineGround(s, "cells", BOX)
+
+
+def test_cells_taken_up_midway_go_on_to_the_bit(made, tmp_path):
+    _, squares = made
+    height = np.full((N, 2 * N), 50.0)
+    height[0], height[0, [3, 10]] = -5, 1.0
+    level = np.full(14, 5.0)
+    level[0] = -1 / 3
+    c = Coast(height, np.broadcast_to(level[:, None, None], (14, N, 2 * N)), np.ones((N, 2 * N), bool))
+    make = lambda: FineGround(squares(), "cells", BOX, coast=c)  # noqa: E731
+
+    def on(g, years):
+        out = []
+        for y in years:
+            out.append(g.forcing(range(y, y + 1)))
+            g.accept(y, {"crown_cover": np.random.default_rng(y).random((N, 2 * N, 4))})
+        return out
+
+    whole = make()
+    for at in (195, 205):
+        on(whole, range(0 if at == 195 else 205, at)) if at == 195 else None
+        whole.save(tmp_path / "g", at)
+        again = make()
+        assert again.load(tmp_path / "g") == at
+        a, b = on(whole, range(at, 205 if at == 195 else 310)), on(again, range(at, 205 if at == 195 else 310))
+        assert len(a) > 5 and all(set(x) == set(y) and all(np.array_equal(x[k], y[k], equal_nan=True) for k in x) for x, y in zip(a, b, strict=True))

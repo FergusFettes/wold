@@ -11,7 +11,7 @@ from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from .engine import storm
 from .engine.params import DAYS
-from .exchange import CELL_M, Dealt, MapGround, Window, aged
+from .exchange import CELL_M, Dealt, MapGround, Window, aged, read_memory, write_memory
 from .grid import block_mean
 from .history.coast import Coast
 from .history.coast import coast as shore_of
@@ -287,6 +287,23 @@ class FineGround:
         if year not in self.crowns:
             self.crowns[year] = np.full((*self.grid.shape, len(self.classes)), np.nan, "f4")
         self.crowns[year][part] = fields["crown_cover"]
+
+    def save(self, path: str | Path, year: int) -> None:
+        """As `MapGround.save`: what the squares' water and the crowns over the cells need to go on at `year`."""
+        plain, arrays = self.under_squares._remembered(year)
+        at = self.climate and mark(self.climate(year - 1))
+        write_memory(path, self.settings(), year, {"squares": plain, "slow_of": self.slow_of, "climate": at}, arrays | {f"cells.{y}": v for y, v in self.crowns.items()})
+
+    def load(self, path: str | Path) -> int:
+        """As `MapGround.load`."""
+        said, arrays = read_memory(path, self.settings())
+        year = said["year"]
+        if (self.climate and mark(self.climate(year - 1))) != said["climate"]:
+            raise ValueError(f"the climate of year {year - 1} is not what the saved run had")
+        cells = {int(k.split(".")[1]): arrays.pop(k) for k in [*arrays] if k.startswith("cells.")}
+        self.under_squares._recall(said["squares"] | {"year": year}, arrays)
+        self.slow, self.slow_of, self.crowns = {}, said["slow_of"], cells
+        return year
 
     def _hand_over(self) -> None:
         """Give the squares the crowns over each kind of their ground, the mean by area of cells the sea does not hold; ground of a square that no cell has takes the mean of the square."""

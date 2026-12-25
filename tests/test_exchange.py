@@ -528,3 +528,70 @@ def test_thin_soil_lies_on_bare_chalk_and_limestone_alone(ground, monkeypatch):
     by = 1 / 3
     assert np.allclose(thin.slow["soil_depth"][..., 2] / usual.slow["soil_depth"][..., 2], [[by, by, 1], [1, 1, 1]]) and np.array_equal(thin.slow["soil_depth"][..., :2], usual.slow["soil_depth"][..., :2])
     assert np.allclose(thin.engine.places.soil_depth[:, 2], 0.6 * np.array([by, by, 1, 1, 1])) and thin._how["thin"] and "thin" not in usual._how
+
+
+def _gone_on(make, at, end, block, path, cover):
+    """A run in one piece, and the same taken up at year `at` by a ground made anew; what both give from there."""
+    def on(g, years):
+        out = []
+        for y in range(years.start, years.stop, block):
+            out.append(g.forcing(range(y, y + block)))
+            for q in range(y, y + block):
+                g.accept(q, {"crown_cover": cover(q)})
+        return out
+
+    whole, first, again = make(), make(), make()
+    on(whole, range(at)), on(first, range(at))
+    first.save(path, at)
+    again.forcing(range(1))  # a tree model looks at the ground before it takes up its state
+    assert again.load(path) == at
+    a, b = on(whole, range(at, end)), on(again, range(at, end))
+    assert all(set(x) == set(y) and all(np.array_equal(x[k], y[k], equal_nan=True) for k in x) for x, y in zip(a, b, strict=True))
+    assert all(np.array_equal(p.books, q.books) and all(np.array_equal(v, q.state[k]) for k, v in p.state.items()) for (_, p), (_, q) in zip(whole._engines(), again._engines(), strict=True))
+    return whole, again
+
+
+@pytest.mark.parametrize("peat", [False, True])
+@pytest.mark.parametrize("more", [{}, {"block": 5, "yearly_level": True}, {"worked": 7, "held": 2, "block": 2}, {"deep": "low"}])
+def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more):
+    from wold.sources.ground import ROCK_UNITS, SUPERFICIAL
+
+    (tmp_path / "store/open").mkdir(parents=True)
+    (tmp_path / "store/open/manifest.json").write_text("{}")
+    monkeypatch.chdir(tmp_path)
+    f = exchange.fetch().fields
+    f |= {"rock_unit": np.full((2, 3), float(ROCK_UNITS.index("soft_clay"))), "drift_unit": np.zeros((2, 3)), "superficial_class": np.full((2, 3), float(SUPERFICIAL.index("none_mapped")))}
+    read = exchange.read_cells
+    monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c: (lambda p, g: (dataclasses.replace(p, rock=["clay"] * len(r)), g))(*read(s, b, r, c)))
+    bog = np.zeros((10, 5, 5))
+    bog[1:, 0, :2], bog[5:, 2] = 0.6, 1.2
+    how = {"block": 1} | more
+    block = how.pop("block")
+    make = lambda **k: ground(block, **how, **({"grown": parted(bog)} if peat else {}), **k)  # noqa: E731
+    make_all = lambda: _long(make())  # noqa: E731
+    classes = 4 if peat else 3
+    cover = lambda y: np.random.default_rng(y).random((2, 3, classes))  # noqa: E731
+    for at in (90, 110):
+        whole, _ = _gone_on(make_all, at, 130, block, tmp_path / "water", cover)
+    assert (tmp_path / "water").stat().st_size < 200_000 and not (tmp_path / "water.tmp").exists()
+    if "deep" in more:
+        assert (whole.engine._free > 0).any()
+    with pytest.raises(ValueError, match="stands at the end of year 129"):
+        whole.save(tmp_path / "water", 120)
+    with pytest.raises(ValueError, match="another ground; not the same: how.nitrogen"):
+        make(nitrogen="low").load(tmp_path / "water")
+    (tmp_path / "store/open/manifest.json").write_text("{ }")
+    with pytest.raises(ValueError, match="given.store.mark"):
+        make().load(tmp_path / "water")
+    (tmp_path / "store/open/manifest.json").write_text("{}")
+    other = _long(make())
+    other.weather = lambda y, r, c: {k: v + 1 for k, v in whole.weather(y, r, c).items()}
+    with pytest.raises(ValueError, match="weather of year"):
+        other.load(tmp_path / "water")
+
+
+def _long(g):
+    """Weather for more years than the made-up record has."""
+    was = g.weather
+    g.weather = lambda y, r, c: was(y % 120, r, c)
+    return g

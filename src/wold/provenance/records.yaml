@@ -979,7 +979,18 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - engine.core.Engine.settings
   - exchange.Dealt.settings
   - exchange.MapGround._named
+  - exchange.MapGround._engines
+  - exchange.MapGround._recall
+  - exchange.MapGround._remembered
   - exchange.MapGround.again
+  - exchange.MapGround.load
+  - exchange.MapGround.save
+  - exchange._odd
+  - exchange._placeless
+  - exchange.read_memory
+  - exchange.write_memory
+  - finer.FineGround.load
+  - finer.FineGround.save
   - exchange.MapGround.settings
   - finer.FineGround.settings
   - settings.code
