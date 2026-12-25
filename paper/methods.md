@@ -980,7 +980,7 @@ The winters are read off a figure. All four marks were met, but they were on mea
 | *First set* | | | | | | |
 | Whim, blanket | 0.11 | 0.19 | 0.09 | | 0.56 | 0.29 |
 | Whitendale, blanket | 0.10 | 0.04 | 0.04 | | 0.19 | 0.13 |
-| Whixall, raised | about 0.10 (middle) | 0.62 | 0.18 | | 0.92 | 0.37 |
+| Whixall, raised | about 0.10 (middle) | 0.62 | 0.18 (middle; mean 0.23) | | 0.92 | 0.37 |
 | *Second set* | | | | | | |
 | Portmoak, raised | 0.22 | 0.22 | 0.15 | 0.33 | 0.59 | 0.31 |
 | Cross Lochs, blanket | 0.08 | 0.11 | 0.07 | 0.18 | 0.46 | 0.25 |
@@ -1009,7 +1009,7 @@ The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figur
 
 **Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers; the paired streams of Balquhidder; and one more bog, whose published share of time near the surface was seen when the floor was made. No water level of the Irish bogs or of West Sedgemoor has set or judged anything in wold, and none may.
 
-**Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).
+**Not evaluated:** habitat areas, and drainage in mm (`GAP 15`).
 
 ### 10.4 Why the checks of ground, rivers and crossings fail
 
@@ -1190,11 +1190,11 @@ Half of wold is assumed. These are the assumptions known to move a result, and b
 
 ## 13. Rules tried and dropped
 
-Each of these can be switched on by name, or lives in `experiments/`. None is a default.
+None of these is a default. A name in brackets with two dashes is an option of `experiments/switches.py`, which runs single places; one without is an argument of the Python function. The rest live in `experiments/`.
 
 | Rule | What it gave | Why it is off |
 |---|---|---|
-| **Evaporation from sun, damp, wind and warmth** (FAO-56, `--evaporation sun`, `sun_soil`) | Yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite is up to 18 % too high on hills. Yearly flow within a tenth at 48 % of building gauges, from 32 | Asks 40 % more from March to June on low ground: fens dry, alder falls from 11 to 2 % at Wicken with trees (`sun_wind_evaporation.yaml`) |
+| **Evaporation from sun, damp, wind and warmth** (FAO-56, `--evaporation sun`, `sun_soil`) | Yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite is up to 18 % too high on hills. Yearly flow within a tenth at 48 % of building gauges, from 32 | Open. It asks some 40 mm more from March to June on low ground, 15 to 18 %. In weald's trees alder fell from 11 to 2 % of the wood at a fen, and dry woods did not change. The fens it was tried on were too dry before it, 0.5 m down in winter where 0.12 was measured. That rule has been mended since (5.4), and the trees have not been run again (`sun_wind_evaporation.yaml`, `fen_evaporation.yaml`) |
 | **A flood that soaks the soil** (`--flood-soak`) | With 20 steps a month, winter water at Wicken 0.06 m from 0.32, measured 0.11; summer 0.27 from 0.48, measured 0.48 | Over an open floor it moves no season by more than 0.02 m, so on gravel it stands in for water from below. No fair run with trees yet: with one step a month a flood counts as a whole month at the surface (`flood_soak.yaml`, `GAP 26`) |
 | **An open floor over chalk, sand and gravel** (`through`), the river's height from bankfull flows measured at 141 gauges | With 20 steps a month, Hunworth's summers 0.26, 0.42 and 0.53 m, measured 0.10, 0.33 and 0.57; Boxford 0.49 in summer and 0.20 in winter, measured 0.18 and 0.11. Nearer than a shut floor at both, in both seasons | Under weald's trees the floodplain at Upavon, on chalk, goes from 15 m²/ha led by alder to 42 led by beech (`bench_floor.yaml`); its own test, at another meadow, is unread |
 | **A water table by rock** (`rock_table`) | The swing within a year is right on four rocks of five | Depth class right at 68 % of wells, from 73 (`rock_water.yaml`) |
@@ -1905,15 +1905,15 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 
 | To run again | Command |
 |---|---|
-| every check, on its building part | `wold cards --build` |
+| every check, on its building part | `wold cards --build`, from commit `3942413` on, which has the frozen model and this flag |
 | one check | `wold cards 2.4 --build` |
 | the suite of tests | `uv run pytest -q` |
 | the store | `wold recut STORE --out NEW`, by the settings in its manifest, and it says what differs |
 | the river lines | in Python, `wold.rivers.cut(raw, waits="recorded")` |
-| an experiment | the first lines of its file in `experiments/` give the command |
+| an experiment | the first lines of its file in `experiments/` give the command. `river_width.py` and `bogs.py` name older stores, which lack a field for topsoil: read them with `texture_rule="lookup"` |
 | this document | `wold provenance paper/tables`, then `uv run python scripts/paper.py` |
 
-Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut.
+Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut; the tag `report-1` has no such flag, and its plain `wold cards` opens them.
 
 **One check was altered after the frozen run.** 1.6 scored the river's bed as each pixel has it, 0.78 m, which is the score in this report. The store has beds evened along the river, which gave 0.66 m in the same run, and the check now scores those. It fails either way.
 

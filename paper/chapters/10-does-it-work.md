@@ -93,7 +93,7 @@ The winters are read off a figure. All four marks were met, but they were on mea
 | *First set* | | | | | | |
 | Whim, blanket | 0.11 | 0.19 | 0.09 | | 0.56 | 0.29 |
 | Whitendale, blanket | 0.10 | 0.04 | 0.04 | | 0.19 | 0.13 |
-| Whixall, raised | about 0.10 (middle) | 0.62 | 0.18 | | 0.92 | 0.37 |
+| Whixall, raised | about 0.10 (middle) | 0.62 | 0.18 (middle; mean 0.23) | | 0.92 | 0.37 |
 | *Second set* | | | | | | |
 | Portmoak, raised | 0.22 | 0.22 | 0.15 | 0.33 | 0.59 | 0.31 |
 | Cross Lochs, blanket | 0.08 | 0.11 | 0.07 | 0.18 | 0.46 | 0.25 |
@@ -122,4 +122,4 @@ The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figur
 
 **Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers; the paired streams of Balquhidder; and one more bog, whose published share of time near the surface was seen when the floor was made. No water level of the Irish bogs or of West Sedgemoor has set or judged anything in wold, and none may.
 
-**Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).
+**Not evaluated:** habitat areas, and drainage in mm (`GAP 15`).

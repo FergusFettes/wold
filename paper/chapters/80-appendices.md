@@ -27,15 +27,15 @@ The same tables, as CSV, are in `paper/tables/`.
 
 | To run again | Command |
 |---|---|
-| every check, on its building part | `wold cards --build` |
+| every check, on its building part | `wold cards --build`, from commit `3942413` on, which has the frozen model and this flag |
 | one check | `wold cards 2.4 --build` |
 | the suite of tests | `uv run pytest -q` |
 | the store | `wold recut STORE --out NEW`, by the settings in its manifest, and it says what differs |
 | the river lines | in Python, `wold.rivers.cut(raw, waits="recorded")` |
-| an experiment | the first lines of its file in `experiments/` give the command |
+| an experiment | the first lines of its file in `experiments/` give the command. `river_width.py` and `bogs.py` name older stores, which lack a field for topsoil: read them with `texture_rule="lookup"` |
 | this document | `wold provenance paper/tables`, then `uv run python scripts/paper.py` |
 
-Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut.
+Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut; the tag `report-1` has no such flag, and its plain `wold cards` opens them.
 
 **One check was altered after the frozen run.** 1.6 scored the river's bed as each pixel has it, 0.78 m, which is the score in this report. The store has beds evened along the river, which gave 0.66 m in the same run, and the check now scores those. It fails either way.
 
