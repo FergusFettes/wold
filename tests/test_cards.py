@@ -42,6 +42,14 @@ def test_states(folder, capsys):
     assert sorted(p.name for p in (root / "results").iterdir()) == ["0.1.jsonl", "0.2.jsonl", "0.5.jsonl"]
 
 
+def test_build_halves_alone_open_no_test(folder, capsys):
+    root, add = folder
+    add("0.6", "assert data.part == 'build'; return dict(value=1.0, passed=True)", kind="split", more=', parts=["build", "test", "sealed"]')
+    add("0.1", "return dict(value=1.0, passed=True)")
+    assert cards.cards(root, build=True) == 0 and not (root / "results/looks.txt").exists()
+    assert "only build halves" in capsys.readouterr().out and len(cards.results(root, "0.6")) == len(cards.results(root, "0.1")) == 1
+
+
 def test_results_are_added_never_rewritten_and_looks_are_counted(folder, capsys):
     root, add = folder
     more = ', parts=["build", "test"]'
