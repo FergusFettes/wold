@@ -2,11 +2,14 @@
 
 uv run python scripts/paper.py"""
 
+import runpy
+import sys
 from pathlib import Path
 
 import yaml
 
 from wold import provenance
+from wold.sources import load_registry
 
 PAPER = Path(__file__).parents[1] / "paper"
 
@@ -24,9 +27,59 @@ def scores(short: bool = False) -> str:
     return "\n".join(head + [f"| {k} | {r['what']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
 
 
+PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
+           ("6, weather and storms", ("engine.weather", "engine.storm", "sources.records")), ("7, acidity and nitrogen", ("engine.chemistry", "engine.params.CHEM")), ("8, through time", ("history",)), ("9, under a forest", ("exchange", "settings")))
+NOT_HERE = {"bgs_sdtm", "hutton_soils250k", "soilgrids2017_depth", "chelsa_trace21k", "chelsa_trace21k_centuries", "trace21k_ii", "bridge_hadcm3", "emodnet_geology", "landis_public"}  # read by wold for something no figure of the report rests on
+
+
+def _table(head: list[str], rows: list[list]) -> str:
+    cell = lambda v: str("" if v is None else v).replace("|", "\\|").replace("\n", " ").strip()  # noqa: E731
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(map(cell, r)) + " |" for r in rows)])
+
+
+def assumed() -> str:
+    """How many rules and numbers of each chapter are assumed. A module belongs to the chapter with the longest name that begins it."""
+    chapter = lambda code: max(((len(m), name) for name, of in PART_OF for m in of if code == m or code.startswith(m + ".")))[1]  # noqa: E731
+    t = provenance.tables()
+    home = {k: f"{module}.{table}" for (module, table) in provenance.SOURCED for k in provenance.BOOK.sources()[f"{module}.{table}"]}
+    code = [(r["code"].split(", ")[0], r["status"]) for r in t["rules"]] + [(home.get(r["name"], "habitat"), r["status"]) for r in t["constants"]] + [(r["table"], r["status"]) for r in t["tables"]]
+    said = [(chapter(c), s) for c, s in code]
+    names = [name for name, _ in PART_OF]
+    rows = [[n, len(of := [s for c, s in said if c == n]), of.count("prior"), f"{100 * of.count('prior') / len(of):.0f} %"] for n in names]
+    n, k = len(said), sum(s == "prior" for _, s in said)
+    return _table(["Chapter", "Rules, numbers and tables", "Assumed", "Share"], [*rows, ["all", n, k, f"{100 * k / n:.0f} %"]])
+
+
+def gaps() -> str:
+    return "\n".join(v for v in (PAPER / "gaps.md").read_text().split("\n") if v.startswith("|"))
+
+
+def rules() -> str:
+    return "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in provenance.tables()["rules"])
+
+
+def numbers() -> str:
+    t = provenance.tables()
+    one = _table(["Name", "Value", "Mark", "Read", "What it is, and its source"], [[r["name"], r["value"], r["status"], r["read"], r["source"]] for r in t["constants"]])
+    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"]])
+
+
+def data() -> str:
+    """Every data source with its licence and credit, and what the checks are scored on."""
+    reg = load_registry()
+    used = _table(["Name", "What", "Licence", "Credit"], [[k, v["title"], v["licence"]["name"], v["licence"]["attribution"]] for k, v in reg.items() if k not in NOT_HERE])
+    sys.path.insert(0, str(PAPER.parent / "checks"))
+    checks = [runpy.run_path(str(p))["CHECK"] for p in sorted((PAPER.parent / "checks").glob("c[0-9]*_*.py"))]
+    score = _table(["Check", "Scored on"], [[c["id"], c["licence"]] for c in checks if c["licence"] != "none needed"])
+    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE if k in reg))}."
+
+
 def build() -> str:
     shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
-    return "\n".join(p.read_text() for p in sorted((PAPER / "chapters").glob("*.md"))).replace("{{boundary}}", shared).replace("{{count}}", (PAPER / "tables" / "count.md").read_text().strip()).replace("{{scores}}", scores()).replace("{{trust}}", scores(short=True))
+    text = "\n".join(p.read_text() for p in sorted((PAPER / "chapters").glob("*.md")))
+    for name, part in {"boundary": shared, "count": (PAPER / "tables" / "count.md").read_text().strip(), "scores": scores(), "trust": scores(short=True), "assumed": assumed(), "gaps": gaps(), "rules": rules(), "numbers": numbers(), "data": data()}.items():
+        text = text.replace("{{" + name + "}}", part)
+    return text
 
 
 if __name__ == "__main__":

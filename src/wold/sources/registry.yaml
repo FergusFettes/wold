@@ -1513,6 +1513,17 @@ sources:
       terms:
       - Not to be used in a way that suggests any official status, or for navigation.
     notes: Laid by hand under gebco2024/. Heights of the drowned land and the coast through time.
+  paltide:
+    title: PALTIDE, sea level and tides around Britain by thousand years since 21,000 years ago
+    had: 'one zip from its Zenodo page, then cut to the seas around Britain by landsim'
+    version: Zenodo 10020211, 19 October 2023
+    licence:
+      class: open-attrib
+      name: CC BY 4.0
+      url: https://zenodo.org/records/10020211
+      attribution: "Wilson, J. K. (2023) Raw Data for PALTIDE App (doi:10.5281/zenodo.10020211), Scourse et al. 2024: sea level of Bradley et al. 2011, tides of Ward et al. 2016. CC BY 4.0. Cut to the seas around Britain"
+      verified: "2026-12-25: the record's licence field says cc-by-4.0"
+    notes: Laid by hand under paltide/. The coast through time and rivers held up by the sea.
   landis_public:
     title: LandIS Portal, public data (soil map, pits and borings of England and Wales)
     had: 'the portal gives it layer by layer'

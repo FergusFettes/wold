@@ -501,7 +501,7 @@ rules:
     code: [engine.chemistry._soil]
     equation: 'density and exchange capacity from clay and carbon; weathering = 500 (class - 0.5)'
     status: published
-    cite: VSD; UBA 03/2021 eqs. 3.7-3.10; Mapping Manual tables 5.13, 5.14
+    cite: Posch and Reinds 2003 eqs. 5.1 and 5.2 (density, exchange capacity); Mapping Manual tables 5.13, 5.14
     read: source
     how: carbon by layer is assumed
     numbers: {0.0015: density, 0.05: 'density; also thinnest lower layer, m', 0.0814: density, 0.337: density, 0.44: exchange capacity, 0.625: density, 0.7: 'weathering, coarse soil',

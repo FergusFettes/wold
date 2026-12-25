@@ -2,11 +2,11 @@
 # seen: earlier looks at the places it is scored on; null where all places are open. after: what was changed after one of them
 "0.1": {what: "No water or soil bases go missing", score: "2 in ten thousand million", mark: "to rounding", simplest: null, n: null, verdict: pass, seen: null}
 "0.2": {what: "The same run gives the same answer, alone, in a batch or cut in pieces", score: "exact on 64 places", mark: "exact", simplest: null, n: 64, verdict: part, seen: null, after: "rivers cut from a box have not been compared with the national run"}
-"0.4": {what: "Every number has a source or is marked as assumed", score: "none without a record; 49 % assumed", mark: "all", simplest: null, n: null, verdict: pass, seen: null}
+"0.4": {what: "Every number has a source or is marked as assumed", score: "none without a record; half of all assumed", mark: "all", simplest: null, n: null, verdict: pass, seen: null}
 "0.5": {what: "The licence follows from the data used", score: "no source at fault", mark: "all", simplest: null, n: null, verdict: pass, seen: null}
 "1.1": {what: "Height of low ground, against lidar", score: "94 % of pixels within 1 m", mark: "90 %", simplest: null, n: "10,000 pixels", verdict: pass, seen: 2, trust: true}
 "1.2": {what: "Slope at 50 m, against lidar", score: "1.17 times too steep on low ground, the worst", mark: "1.10 on every kind of ground", simplest: null, n: "125 squares", verdict: fail, seen: 2, trust: true}
-"1.6": {what: "Level of the river beside the ground, against lidar", score: "0.78 m out in the middle", mark: "0.5 m", simplest: "1.23 m", n: "986 pixels", verdict: fail, seen: 5, after: "which way rivers run", trust: true}
+"1.6": {what: "Level of the river beside the ground, against lidar", score: "0.78 m out in the middle", mark: "0.5 m", simplest: "1.23 m", n: "986 pixels", verdict: fail, seen: 5, after: "which way rivers run. After the frozen run, what the check scores: 0.66 m by the evened beds that cuts use; it fails either way", trust: true}
 "2.2": {what: "Which squares are peat today, from the geology map", score: "finds 32 %; 83 % of those named are right", mark: "80 and 70 %", simplest: "18 and 47 %", n: "16,357 squares of peat", verdict: fail, seen: 5, after: "nothing that is in use", trust: true}
 "2.4": {what: "How deep the water lies in summer, in wells, by three classes", score: "72 % right", mark: "better than always saying deep", simplest: "75 %", n: "330 wells", verdict: fail, seen: 7, after: "the mark; and a fault in the check", trust: true}
 "2.5": {what: "Depth of peat where there is some, from maps", score: "1.65 times out in the middle", mark: "2, and better than one depth for all", simplest: "1.79", n: "1,229 squares", verdict: pass, seen: 3, trust: true}
@@ -23,5 +23,5 @@
 "5.2": {what: "Runs of dry and cold years, against English records since 1766", score: "16 of 16 measures within wold's spread", mark: "all", simplest: "15 of 16", n: 16, verdict: pass, seen: 4, after: "measures were added after a first pass", trust: true}
 "5.4": {what: "Strongest gust in ten and in fifty years, British low ground", score: "13 % out at the worst of three stations", mark: "10 %", simplest: "12 %", n: "3 stations", verdict: fail, seen: null, after: "the spread between years was fitted to these stations", trust: true}
 "5.5": {what: "Strongest gust on hills, in Germany", score: "11 % out, typically", mark: "12 %", simplest: "26 %", n: "14 hills", verdict: pass, seen: 6, trust: true}
-"6.11": {what: "Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m", score: "14 and 12 of 20 found again", mark: "15 of 20", simplest: "0.6 by luck", n: 20, verdict: fail, seen: null}
+"6.11": {what: "Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m", score: "13 and 11 of 20 found again", mark: "15 of 20", simplest: "0.5 by luck", n: 20, verdict: fail, seen: null}
 "6.12": {what: "Choke points stay put when the box doubles", score: "8 of 20, 14 with 10 km of land counted round the box", mark: "15 of 20", simplest: "0.7 by luck", n: 20, verdict: fail, seen: null}

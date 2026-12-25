@@ -14,27 +14,7 @@
 
 **Bogs grown through time** were scored once, on 94,235 squares held back, and tie with rain: 45.5 % of the squares named are right, for 47.1 % by taking as many of the rainiest (section 8.1).
 
-### 10.2 What fails, and what that means
-
-**Water in the ground (2.4, 4.1).** wold has one water table for each square kilometre, drained by its stream. In chalk and sandstone the true table lies deep under hills and swings with the rock; in clay country rain stands on tight subsoil far above any table. wold has neither, so it says less than the plain guess of "deep" about wells, and finds none of 41 gleyed soils, those wet long enough each year to lose their rust colour. Two repairs were tried and are off: a table by rock, and water perched on subsoil (chapter 13). *Do not use wold for how wet a clay soil is, or for how deep a well stands.*
-
-**Where peat is today (2.2).** The rule reads peat from the geology map, which shows only thick peat. What it names is right five times in six, and it misses two squares in three. Hill peat is missed most. A rule by rain and slope finds 60 % and is wrong a third of the time, so it stays off. *Do not take ground without mapped peat for dry ground in the hills.*
-
-**Soil (4.2, 4.5a).** Texture is one name for a square kilometre, and most British topsoils in the check are sandy, so always saying sandy wins. The rooting rule takes the least of what the tree's kind, the soil's depth and the summer water allow. It did well on the trees it was made on and no better than the kind alone on others. The likely reason is that soil depth, one of the three, is itself a guess.
-
-**Width, depth and level of rivers (1.6, 3.3, 3.4).** Width and depth come from flow alone, and rivers of one flow differ by more than the mark allows, by bank, bed and what people did to them. Both rules are far better than one number for all rivers. The level of the river beside the ground is a middle over 50 m pixels, which are wider than most rivers. *Floodplains, whose limits hang on that level, are drawn from it and share its error.*
-
-**Days over the bank (3.7).** A rule by rock and by the river's own seasons was no better on other gauges than one number, 2.2 days a year for all. The engine uses the one number. Rivers run from 0.4 to 11 days, so *a flashy or a chalk stream is wrong by a factor of up to five.*
-
-**Slope (1.2).** On low ground pixels of 50 m, whose heights are given to a tenth of a metre, are 1.17 times steeper than lidar has them, by noise. On steep ground they agree. It matters little to trees and more to where water stands.
-
-**Gusts on low ground (5.4).** Two of three stations are 10 to 13 % windier than wold has them, read from an old figure. Hills do better (5.5). A tenth more wind changes the years between damaging storms three- to fivefold.
-
-**Narrow places on the way of a walker (6.11, 6.12).** They move when the pixels or the box change, so they are not a map of anything yet (section 4.9).
-
-**The same answer (0.2)** passes in the part tested, places alone, in a batch and in pieces. Rivers cut from a box have not been compared with the national run.
-
-### 10.3 What the test suite holds
+### 10.2 What the test suite holds
 
 The test suite checks these, on made-up data:
 
@@ -47,7 +27,7 @@ The test suite checks these, on made-up data:
 - Drawn weather has the mean of the average year.
 - Every rule and number has a record of its source.
 
-### 10.4 Other evidence
+### 10.3 Other evidence
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 
@@ -87,12 +67,12 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 | | 2007 | 2008 | 2009 |
 |---|---:|---:|---:|
-| June to September, measured | 0.10 | 0.33 | 0.57 |
+| June to September, measured | under 0.10 for most of it | 0.33 | 0.57 |
 | wold | 0.16 | 0.82 | 0.68 |
 | December to February after, measured | 0.04 | 0.04 | 0.10 |
 | wold | 0.06 | 0.06 | 0.41 |
 
-All four marks were met. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
+The winters are read off a figure. All four marks were met. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
 
 **Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
@@ -111,8 +91,10 @@ All four marks were met. This does not prove the flood rule: the meadow was full
 - *Two things were added.* **Loose surface peat** yields 0.40 at the surface, falling to that of the peat below at 0.15 m, and lets water run off sideways fast when the table is high (van der Schaaf 1999, Irish raised bogs). **Bog moss** evaporates 30 % less when water is more than 0.15 m down (Schouwenaars 1990, through van der Schaaf). No number was fitted, but both were chosen knowing how the floor missed the first set; only the second set tests them.
 - *Together they pass on the second set:* means within 0.10 m and yearly lows within 0.15 m at all three.
 - *The gain is in dry summers, not in the mean.* On the second set the mean error is 0.05 m with or without them, and 0.07 m for a guess of 0.10 m everywhere.
+- *How well the numbers are known.* All that is said of loose peat comes from two raised bogs in the Irish Midlands. The 0.15 m is read off a figure that ends there. The side-flow was measured with water no deeper than some 0.2 m, and at the surface it runs from 16 to 160,000 m² a day between 35 sites, about a middle of 800, so one bog may be a hundred times off. The moss's 0.15 m and 30 % are of one kind, *Sphagnum papillosum*, in a tank in the Netherlands. Peat under the loose top lets $4.4 \times 10^{-10}$ m/s through (Morris et al. 2022, with their term for the wettest climates, which rests on three samples of blanket peat). Without that term it would be 28 times more; on 1,520 bog habitats that moves the mean water by under 0.1 mm at nine in ten (`experiments/bog_flow.py`).
 - *The loose peat sheds too much near channels.* At Auchencorth water is within 0.04 m of the surface in 62 % of months and never in the model; at Whixall within 0.10 m 53 % of the time, and 2 % in the model. The head that drives the flow is probably too large. So the model should not be used to say how often water stands at a bog's surface.
 - *All three are the default on open bog:* peat on the map where the average year has more rain than evaporation, with no trees, and with the water table on. They come with peat's own storage and conductivity, and need the land's mean distance to a channel. Under trees, on fens and with `bog=False`, peat is silt loam with nothing under it. The rain rule is an assumption; a fen in a wet place would be taken for a bog.
+- *The measured side is uneven.* Auchencorth's 0.35 is the mean of only the three years with dry spells. Whixall's 0.10 is worked out from the share of wells within a depth and is not printed.
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat, and by default the model would not know them for bogs (`GAP 20`). Several levels are read off figures.
 - *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
 
@@ -125,5 +107,7 @@ All four marks were met. This does not prove the flood rule: the meadow was full
 | Tiree, western coast | 40 every 3 years, 49 every 31 | 13 to 14 % low |
 
 The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figure shows about 9.
+
+**Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers. No water level of the last three has set or judged anything in wold, and none may.
 
 **Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).

@@ -8,7 +8,7 @@
 
 **The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*
 
-**Wet soils on clay are not there,** and the water table loses to a plain guess at wells (10.2).
+**Wet soils on clay are not there,** and the water table loses to a plain guess at wells (10.5).
 
 **Floodplains go into winter too dry** (`GAP 25`). Ground water does not flow from square to square, and gravel or chalk under a floodplain lets nothing up.
 

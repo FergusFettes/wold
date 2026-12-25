@@ -49,7 +49,7 @@ All these numbers are assumed.
 
 **A channel begins** where the ground drained reaches 1 km² (assumed), or 16 km² on bare chalk. The second is measured: natural rivers on bare chalk begin, at the middle one, below 17.2 km² in the south of England (328 heads) and 9.2 km² in the north (30 heads). On mixed ground each km² counts by its own threshold (rule `where channels begin`).
 
-**A box cut from the country has a catch.** A river that rises outside the box comes out too small, unless a wider box is given for its upstream land. `wold cut` warns when a mapped river loses more than a tenth of its channels upstream. No river in the national store does. The twelve test places were cut in windows of 21 km with one more around it; at two, Newark and Glen Affric, the window alone would lose most of the river, so their whole basins were read (`experiments/cut_off.py`).
+**A box cut from the country has a catch.** A river that rises outside the box comes out too small, unless a wider box is given for its upstream land. `wold cut` warns when a mapped river loses more than a tenth of its channels upstream. No river in the national store does. The twelve trial places of the runs with trees were cut in windows of 21 km with one more around it; at two, Newark and Glen Affric, the window alone would lose most of the river, so their whole basins were read (`experiments/cut_off.py`).
 
 ### 4.4 Runoff and the river lines
 
@@ -92,7 +92,7 @@ $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as mu
 
 ### 4.5 Open water, and the lakes under reservoirs
 
-**A cut has one of three waters.** `present` is the map as it is. `natural` leaves out what people dug. `wild` is `natural` with the natural lakes that a dam enlarged given back. The national store of this report is `wild`; the twelve test places were cut as `natural`.
+**A cut has one of three waters.** `present` is the map as it is. `natural` leaves out what people dug. `wild` is `natural` with the natural lakes that a dam enlarged given back. The national store of this report is `wild`; the twelve trial places were cut as `natural`.
 
 **What counts as dug** (rule `water without what people dug`; the limits are assumed):
 
@@ -123,7 +123,7 @@ In the national store 317 km² of reservoir, 444 km² of drain and canal, and 51
 
 Shares are of the squares that are half land or more. **The limits are assumed.** The bands follow an idea of Swenson et al. (2019), not read. No measurement of habitat areas has been set against them (check 1.3, not built).
 
-**Height over the stream** is a pixel's height less that of the channel pixel it drains to (Nobre et al. 2016, not read). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
+**Height over the stream** is a pixel's height less that of the channel pixel it drains to (Nobre et al. 2011, not read). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
 
 **Floodplain** (rule `floodplain by flow path`). Ground is flooded if it stands no higher over its river than
 
@@ -144,8 +144,8 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 | steep | 0 | 0.005 | by slope | assumed |
 | other land | 0 | 0 | by slope | assumed |
 
-- *Bank scour.* Janes et al. (2017, table 5) mapped 0.0023 to 0.0091 of a channel's width worn away each year, as means of seven groups of English and Welsh rivers. Shared over a strip one channel wide on both banks, that is a yearly chance of 0.0012 to 0.0046 of losing a stand. The value is near the middle.
-- *Bank flood days.* Rivers of England and Wales top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959, secondhand; `GAP 7`).
+- *Bank scour.* Janes et al. (2017, table 5) mapped 0.0023 to 0.0091 of a channel's width worn away each year, as means of seven groups of English and Welsh rivers. Shared over a strip one channel wide on both banks, that is a yearly chance of 0.0012 to 0.0046 of losing a stand. The value is near the middle. Where the strip is held at 5 or 30 m and not one channel wide, the true chance differs.
+- *Bank flood days.* 29 rivers of England and Wales flow over their banks 0.6 % of the time, just over 2 days a year (Nixon 1959, by way of Soar and Thorne 2001, p. 158; `GAP 7`).
 - *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). So the floodplain is given 2.2 days. Runs with weald also let each year's days follow the cube of the flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). The flow is that of the stream beside the place. Trees feel these days; the soil gets no water from them (`GAP 25`). Days with water left standing in hollows are not counted (`GAP 23`).
 
 **Parts.** The ground that is neither water, bank nor floodplain is also kept in five equal parts, sorted by how fast they drain: slope over the way to the nearest channel (rule `five parts of a square`). Only the peat of section 8.1 uses them, by name.
