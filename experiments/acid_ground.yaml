@@ -63,3 +63,9 @@ the curve by age:  # sweet_ground.py map, Britain, mapped peat counted too; ever
   under wood: "0.98 at 11,500 years ago, 0.77 at 10,000, 0.66 at 9,000, 0.52 at 7,000, 0.42 at 5,000, 0.34 at 3,000, 0.27 today"
   care: "it starts all ground sweet, granite and quartz sand too, which never held lime: too high there, and most so before 9,000 years ago"
 pH within each, under broadleaved wood, each tenth from least to most: "sour (84 pits) 3.5 3.8 3.9 4.0 4.1 4.2 4.3 4.4 4.5 4.6 4.9; sweet (40) 5.1 5.2 5.4 5.5 6.0 6.4 7.1 7.2 7.4 7.5 7.7"
+the places, foretold before anything of their soils is known:  # sweet_buried.py; sweet_buried.csv holds each row's share. 27 rows, 21 places, by the librarian
+  rule: "as frozen, no number touched; each at the middle of its ages, 2,400 to 6,000 years ago; rows that share a place count as one"
+  share sweet, all 21 places: "0.34 by the frozen curve, 0.23 by today's. So the share must fall in 0.19 to 0.49, with a better Brier score than today's curve"
+  the 8 places whose age is sure: "0.31 and 0.20; under 15, so a look and no verdict"
+  how much it can tell: "little. If the frozen curve is true it passes both marks 66 times in 100; if today's curve is the true one, the frozen still passes 26 times. All sour or all sweet fails it always. So a pass is weak support, a fail weaker still as disproof"
+  what it cannot reach: "no place is older than 6,000 years; the half sweet at 7,000 years ago, which the trees use, stays out of reach of any answer. The curve is for ground under wood; a barrow may have been raised on ground long cleared, and heath is sourer"
