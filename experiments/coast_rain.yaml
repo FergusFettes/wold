@@ -18,3 +18,12 @@ the squares with little land, written before the store was cut:
   what: "HadUK also leaves out 8,578 squares with some land but under half: 1,496 square km, for 489 on the 811. The ground runs grow trees on them, so they are carried to as well, 9,389 in all"
   care: "they lie further out than any hidden square that was scored, so their miss is not known"
   expected of the new store: "of the old store's own fields only tas, pr and the two evaporations move, and only on the 9,389. Shares of ground, wetness and drainage may move on them and on squares beside or downstream, by the runoff"
+the store:  # out/gb-a1ade48-coast/natural, manifest sha 5ad4ea01b5fa; 1 km, cut as gb-68f4a91 with --coast carried and one field more, depth_class
+  climate: "tas, pr, pet and pet_hargreaves moved on the 9,389 squares and on no other. On the 811 the year's rain falls by 108 mm in the middle, on the slivers by 134"
+  ground: >
+    shares, depths, heights and wetness moved on some of them, on their neighbours and downstream by the runoff: no class's share by over 0.0006, nothing farther off than one square by over 0.0007 but heights, 7 mm, and ways to
+    a channel, 11 mm. Where a class of a few pixels came or went beside the coast its own depth and wetness did with it
+  forecast: "met"
+  care: >
+    the 8,578 squares with little land lie further out than any square that was scored. The bogs and fens in use were grown on the old rain there. dtr is still CHELSA's on all of them, so pet_hargreaves is part mended
+  the wind on hills hangs on the bands of a cut: "cut in six bands and not three, hill_lift moved by up to 0.13 at most, and by 0.0001 to 0.003 in the mean of 50 km of northing. So a store is compared with another only if both were cut in the same bands"
