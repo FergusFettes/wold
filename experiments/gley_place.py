@@ -1,7 +1,8 @@
 """How well gleyed soil can be told from the kind of ground and the slope at the pit itself (gley_place.yaml). Build pits only.
 
-uv run python experiments/gley_place.py STORE LINES LANDIS_FOLDER     (under a minute)"""
+uv run python experiments/gley_place.py STORE LINES LANDIS_FOLDER     (half a minute; WOLD_RAW_PATH set)"""
 
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -40,10 +41,10 @@ def even_cut(score, yes) -> float:
 
 def lie(rows) -> tuple[np.ndarray, np.ndarray]:
     """From 50 m terrain: the mean slope within 100 m of each pit, degrees, and its height over the mean ground within 500 m, m."""
-    raw, steep, over = Raw(), np.empty(len(rows)), np.empty(len(rows))
+    raw, steep, over = Raw([Path(p) for p in os.environ["WOLD_RAW_PATH"].split(":")]), np.empty(len(rows)), np.empty(len(rows))
     for i, r in enumerate(rows):
         x, y = (round(float(r[k]) / 50) * 50 for k in ("EASTING", "NORTHING"))
-        z = os_terrain50(raw, Grid("EPSG:27700", 50, (x - 550, y - 550, x + 550, y + 550)))  # 22 by 22 pixels, the pit where the middle four meet
+        z = os_terrain50(raw, Grid("EPSG:27700", 50, x - 550, y - 550, x + 550, y + 550))  # 22 by 22 pixels, the pit where the middle four meet
         gy, gx = np.gradient(z, 50)
         steep[i] = np.nanmean(np.degrees(np.arctan(np.hypot(gx, gy)))[9:13, 9:13])
         over[i] = np.nanmean(z[10:12, 10:12]) - np.nanmean(z)

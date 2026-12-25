@@ -24,3 +24,12 @@ the terrain's own, as the marks ask, written before it was run:
   what: "in place of the surveyor's slope, from 50 m terrain about the pit, which is known to 100 m: the mean slope within 100 m, and how far the pit stands over the mean ground within 500 m"
   mark: "with held_up and wold's depth, a rank no more than 0.01 under 0.707, and 0.65 of both; else stop"
   expected: "slope alone loses 0.015; the place over its neighbours gives back 0.005: 0.695 to 0.70, a bare miss"
+result, the terrain's own:  # half a minute
+  the terrain's slope alone: "0.632, for 0.633 by the surveyor's; the two agree at 0.80"
+  the place over its neighbours: "0.540 alone: next to nothing"
+  held_up, slope and place: "0.697 (0.676 to 0.721), 0.67 of both at the best cut"
+  and wold's depth: "0.702 (0.681 to 0.725), 0.66 of both"
+  marks: "BOTH MET: 0.005 under 0.707, for 0.01 allowed, and 0.66 of both for 0.65. Better than foretold: 0.695 to 0.70"
+  so: "open maps can tell gleyed from other soil at the very spot about as well as the check asks, two in three of both, though only just. The step up from held_up alone is the slope at the spot; the square's mean slope gives 0.674"
+  care: "the cut is the best one on these pits, chosen after seeing them, so the share on new pits will be a little lower. The weights are LandIS's: a rule for past ground may not have them, nor a public one until its terms are settled"
+next: "a rule with no weight from the pits: the share that held_up gives a square, laid on its flattest ground by habitat. Scored on these pits by the pit's own 50 m slope, then on the building half of 4.1"
