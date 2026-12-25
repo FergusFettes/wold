@@ -96,6 +96,7 @@
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | none | in the code |
 | engine.core.FLOODED | habitats a river in flood reaches | prior |  | none | in the code |
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | source | 30.5 |
+| engine.params.DEEP | mm that soil and rock hold for roots and the part given in full. The 370 mm held is worked out from the summer of 1976 at one farm in Hampshire (experiments/deep_store.py). Upper Chalk, lent to all chalk | adapted | Wellings 1984 (187 mm, the middle of 175 to 200, given in full); Wellings and Bell 1980 (305 mm gone in 1976) | secondhand | in the code |
 | engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2, whose conductivity is half the full one and is doubled here; Johnson 1967 table 29 | secondhand | in the code |
 | habitat.GAUGED_FLOOD_DAYS | floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml) | measured |  | own | 2.2 |
 | engine.params.PEAT_DEPTH | depth of peat by kind of ground, m (experiments/peat_depth.yaml) | measured |  | own | in the code |

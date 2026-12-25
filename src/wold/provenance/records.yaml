@@ -297,6 +297,13 @@ rules:
     cite: Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9
     read: source
     how: levels simple (a month at a step, as the source) and fine (20 steps)
+  water from under the soil:
+    code: [engine.water.simple, engine.water._layer]
+    equation: 'E = D until `free` mm are gone; then W <- W (Wmax - free) / (Wmax - free + D), in proportion to what is left'
+    status: adapted
+    cite: Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994
+    read: secondhand
+    how: 'option `deep`, off by default; on slopes of chalk bare of drift. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml'
   two soil layers:
     code: [engine.water.detailed, engine.water._layer]
     equation: 'each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots'
@@ -1163,6 +1170,7 @@ tables:     # lookup tables and single constants in the modules
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.core.FLOODED: {status: prior, cite: '', what: 'habitats a river in flood reaches'}
   engine.params.DAYS: {status: published, read: source, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
+  engine.params.DEEP: {status: adapted, read: secondhand, cite: 'Wellings 1984 (187 mm, the middle of 175 to 200, given in full); Wellings and Bell 1980 (305 mm gone in 1976)', what: 'mm that soil and rock hold for roots and the part given in full. The 370 mm held is worked out from the summer of 1976 at one farm in Hampshire (experiments/deep_store.py). Upper Chalk, lent to all chalk'}
   engine.params.TEXTURES: {status: adapted, read: secondhand, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2, whose conductivity is half the full one and is doubled here; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
   habitat.GAUGED_FLOOD_DAYS: {status: measured, read: own, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml)'}
   engine.params.PEAT_DEPTH: {status: measured, read: own, cite: '', what: 'depth of peat by kind of ground, m (experiments/peat_depth.yaml)'}

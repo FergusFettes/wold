@@ -34,3 +34,10 @@ rivers, written before the run:
   expected: "the engine sends 10 to 40 mm too much down chalk rivers now and 10 to 30 too little with the rock"
   mark: "the rock is no worse for rivers if the middle size of its miss is no more than 5 mm over that without; better if 5 mm under. Worse, it stays a rule for trees alone, by name"
   care: "chalk basins gain and lose water underground across their edges, so single gauges miss widely"
+result of the rivers:  # deep_rivers.py; the engine's loss under grass on recorded years
+  half bare chalk or more, 9 gauges: "soil alone sends 101 mm a year too much and the middle size of its miss is 101; with the rock 37 too much, and 59. Within a tenth: 2 of 9 and none"
+  a fifth or more, 12 gauges: "81 too much and 81; 32 and 64"
+  verdict: "better by the mark, 42 mm under. A look and no proof: nine gauges, and chalk basins lose water underground, which makes any model look too wet"
+  forecast: "both missed: the flow was too great by far more than foretold, and is so still with the rock"
+all Britain: "4.3 % of the land is bare chalk by the map of 1 km. It sends 222 mm a year to its streams with the soil alone and 158 with the rock, in the average year; Britain 569.5 and 566.7. No other square moves. Ten years take 6.1 s and 6.7, one run each"
+verdict: "stands by name, off by default. For weald's bench and the reviewer"
