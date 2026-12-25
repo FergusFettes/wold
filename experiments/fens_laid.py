@@ -18,6 +18,7 @@ from wold.history.peat import RULES, START, fens
 from wold.history.sea import Behind
 
 CHECK, BLOCK, ON = 1000, 250, 10  # squares the sea never reaches, grown to see that nothing else has moved; at once; cm of peat to have any
+SLACK = 0.01  # cm between two kinds of processor; the file is in whole cm and was grown on the box
 USE = RULES["standard"] | {"washes": 3.0}
 
 
@@ -61,9 +62,9 @@ def pack(before, grown, nation, out):
     with np.load(before) as z, np.load(grown) as g, np.load(nation) as n:
         assert np.array_equal(z["at"], n["at"]) and json.loads(str(n["rules"])) == USE
         s, never = g["s"], ~g["reach"]
-        gap = np.abs(cm(g["fen"][:, never]).astype(int) - n["fen"][:, 0][:, s[never]])
-        print(f"{never.sum()} squares the sea never reaches: {(gap > 0).sum()} of {gap.size:,} depths differ, the most by {gap.max()} cm; silt there {g['silt'][:, never].max()}")
-        if gap.max() > 0 or g["silt"][:, never].max() > 0:
+        gap = np.abs(100 * g["fen"][:, never].astype(float) - n["fen"][:, 0][:, s[never]])
+        print(f"{never.sum()} squares the sea never reaches, {gap.size:,} depths: over half a cm off the file's whole cm on {(gap > 0.5).sum()}, by {max(gap.max() - 0.5, 0):.4f} cm at most; silt there {g['silt'][:, never].max()}")
+        if gap.max() > 0.5 + SLACK or g["silt"][:, never].max() > 0:
             sys.exit(1)
         fen, silt = n["fen"].copy(), np.zeros_like(n["fen"])
         fen[:, 0, s], silt[:, 0, s] = cm(g["fen"]), cm(g["silt"])

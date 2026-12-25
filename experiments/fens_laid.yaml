@@ -12,3 +12,17 @@ expected:
   the Fens' ground under the river by over 0.5 m today: "under 15 %, for 48"
   Britain: "all floodplains' share with peat up by 0.5 to 2 points"
 not scored: "in the lowlands place and depth are partly given, by boreholes and the map of drift. The ground for the living world, not evidence that the rules find fens"
+the stop, met and looked into: >
+  4 of 117,000 depths on the 1,000 squares differ from the file by 1 cm. All four lie within 0.0023 cm of a half: the file was grown on the box and rounded to whole cm, and the laptop falls on the other side of the edge (bog_nation.yaml has the same).
+  So the check is now of the depth before rounding, within half a cm and 0.01
+result:  # 14,345 floodplains in 228 s
+  bogs: "the same to the bit"
+  the Fens: "peat on 56 % of floodplains, 0.76 m in the middle, begun 5,100 years ago, for 32 %, 0.24 m and 2,100. As foretold"
+  the Fens' ground under the river by over 0.5 m today: "2 %, for 44 (the forecast's 48 left out what peat there was). As foretold. By any depth it is 78 % for 50: the silt brings the ground up to the river and no higher, so undrained Fens are wet"
+  Somerset: "33 % for 30, begun 4,900 years ago for 5,300: little moved, as it has only the drift map's middle metres and no boreholes"
+  Britain: "peat on 36.5 % of floodplains for 34.6, 1.9 points. As foretold"
+  files: >
+    out/peat-nation-68f4a91-before/in-sea-open.npz (e37151906c5e) with nation-washes-3.0-lakes.npz (83b2597625c7), and out/bogs-in-parts-68f4a91-before/sixteenth-warmth.npz (0f0b355d9186) and sixteenth-and-bands-warmth.npz (21008d67d092).
+    Ground and peat go together: a pair of two kinds is refused, and wold older than 397591b cannot read them
+  still so: "the files on today's ground hold no silt, and map runs on them keep the Fens too low by it"
+  not done: "drowned lands' own store, gb-68f4a91-drowned, and the sun's evaporation"
