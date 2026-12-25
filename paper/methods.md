@@ -867,6 +867,22 @@ The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figur
 
 **Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).
 
+### 10.4 Why the checks of ground, rivers and crossings fail
+
+Scores are of the test parts at the freeze, where a check has parts. Causes marked *likely* have not been tested.
+
+**Slope on low ground (1.2).** The 50 m map makes low ground 1.17 times too steep. On chalk valleys, other river valleys, hills and all other ground it is right within 2 %. The likely cause is small errors of the survey, which show as slope where the land has almost none. *What it touches:* slope wetness and the fifths of a square, on flat land. A square of low ground is also smoother than a foot would find it: at 50 m only 0.65 of the slope seen at 10 m is left.
+
+**Level of the river (1.6).** The model puts the water 0.66 m out at the middle river pixel, and leans high by 0.39 m. Most of that comes with the pixel: lidar averaged to the same 50 m is 0.54 m out by the same rule. Chalk rivers are best, 0.42 m; hill rivers are worst, 2.12 m. Hill rivers did better without evening the bed along the river, 1.32 m, though on the building part evening had helped them. *What it touches:* how far roots and floods stand from the water. Within 250 m of a river the height of the land over it is 0.69 m out in the middle.
+
+**Width (3.3).** 64 % of surveyed sites are within a factor of 1.5, against 70 % asked. The rule does not lean, at 1.05 times the survey in the middle: single rivers scatter about it. The flow on the day of the survey is not known, and the check takes the month's mean. Drained area alone gives 51 %.
+
+**Summer depth (3.4).** 46 % are within a factor of 1.5, against 50 % asked. The survey measures one cross-section, and the model gives the mean of a stretch. Two surveys of the same site agree this well on only 63 % of depths, so a rule can hardly be asked for more than that. Drained area alone gives 40 %.
+
+**Flood days (3.7).** A rule by rock and season did better than one number on the building part and worse on the test part, 1.51 times out for 1.48. It gives chalk rivers 8.8 days a year over their banks where gauges have 2.9. It was dropped, and wold gives every floodplain 2.2 days. That number is within a factor of 2 at 76 % of the test gauges.
+
+**Narrow places (6.11, 6.12).** Of the 20 costliest gates found on pixels of 50 m, 13 are found again at 100 m and 11 at 250 m, where 15 were asked and luck gives fewer than one. A likely cause is that a river that can be waded and one that cannot fall into one pixel. **Gates should be read as places to look at and not as findings,** and worked on 50 m pixels with at least 10 km of land about the box.
+
 ## 11. What matters and what does not
 
 **Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
