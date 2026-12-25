@@ -31,6 +31,18 @@ def kinds(cover, rock) -> np.ndarray:
     return out
 
 
+def fit(ph, kind, rain):
+    """A number for each kind, drawn to the mean of all, and a slope on the log of spare rain; as a function of kind and rain."""
+    x, level, slope = np.log(np.maximum(rain, 50)), {}, 0.0
+    mid, mean = x.mean(), ph.mean()
+    for _ in range(20):
+        left = ph - slope * (x - mid)
+        level = {n: (left[kind == n].sum() + FEW * mean) / ((kind == n).sum() + FEW) for n in np.unique(kind)}
+        off = ph - np.array([level[n] for n in kind])
+        slope = (off * (x - mid)).sum() / ((x - mid) ** 2).sum()
+    return (lambda k, r: np.array([level.get(n, mean) for n in k]) + slope * (np.log(np.maximum(r, 50)) - mid)), level, slope
+
+
 def main(store: str, folder: str) -> None:
     folder = Path(folder)
     f, m = fetch(BRITAIN, "open", store).fields, load_manifest(store, "open")
@@ -66,6 +78,21 @@ def main(store: str, folder: str) -> None:
         q = wild & np.isfinite(v)
         acid = ph[q] < 4.5
         print(f"{name}: middle miss {np.median(np.abs(v - ph)[q]):.2f} pH, bias {np.median((v - ph)[q]):+.2f}; one number for all misses {np.median(np.abs(ph[q] - np.median(ph[q]))):.2f}. Rank of pits under 4.5: {ahead(-v[q], acid):.2f}, by spare rain {ahead(spare[q], acid):.2f}, by height {ahead(f['elevation'][r, c][q], acid):.2f}")
+    new, block = np.full(len(ph), np.nan), r // 100 * 100 + c // 100
+    for b in np.unique(block[wild]):
+        q = wild & (block != b)
+        new[wild & (block == b)] = fit(ph[q], k[q], spare[q])[0](k[wild & (block == b)], spare[wild & (block == b)])
+    how, level, slope = fit(ph[wild], k[wild], spare[wild])
+    acid, gap = ph[wild] < 4.5, (new - ph)[wild]
+    rng, of = np.random.default_rng(0), [np.flatnonzero(block[wild] == b) for b in np.unique(block[wild])]
+    again = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(300)]
+    print(f"\nby kind and rain, each 100 km square foretold from the others: middle miss {np.median(np.abs(gap)):.2f}, bias {np.median(gap):+.2f}, rank {ahead(-new[wild], acid):.3f} "
+          f"{np.quantile([ahead(-new[wild][j], acid[j]) for j in again], [0.05, 0.95]).round(2)}, rain alone {ahead(spare[wild], acid):.3f}; slope {slope:+.2f} pH for each e-fold of rain")
+    print("  level at the middle rain, and bias: " + "; ".join(f"{n} {v:.2f} {np.median(gap[k[wild] == n]):+.2f} ({(k[wild] == n).sum()})" for n, v in level.items()))
+    land0 = np.nan_to_num(f["land_fraction"]) * np.isfinite(f["base_status"])
+    on = np.nonzero(land0 > 0)
+    whole = how(kind[on], (f["pr"] - f["pet"]).sum(-1)[on])
+    print("  Britain under " + ", ".join(f"{x} {(land0[on] * ((whole < x) | (kind[on] == 'peat'))).sum() / land0.sum():.2f}" for x in LIMITS))
     print("\nby use, middle pH, quarters, share under " + ", ".join(map(str, LIMITS)) + "; the score less it")
     for u in WILD:
         q = use == u

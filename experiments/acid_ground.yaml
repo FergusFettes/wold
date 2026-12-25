@@ -23,3 +23,8 @@ the share of Britain too acid for elm:
   under 4.5 and under 5.0: "at most 0.60 and 0.72, by unfarmed pits; at least 0.21 and 0.29, by all pits with their lime; the score says 0.12 and 0.29. Under 5.5: 0.81, 0.41 and 0.54"
   care: "Scotland and Wales' hills lie in the same kinds of ground but not among the pits of Scotland. For 7,000 years ago the truth lies under the most: less leached, no sulphur, no heath or conifers. Nothing here dates it"
 what the trees make of it: "weald's rule lets base_status cut an elm's entry by half at most and touches neither growth nor death (rates.py, BASE_WEIGHT 0.5, a prior), so a right pH alone would not hold elm back"
+a score by kind of ground and rain, written before it was run:
+  what: "pH of unfarmed topsoil = a number for the kind of ground, drawn to the mean by eight pits' weight, and one slope on the log of yearly spare rain (no less than 50 mm) for all kinds. Fitted on unfarmed building pits; each pit foretold from the pits of other 100 km squares only. The score is (pH - 3.5) / 4, held from 0 to 1"
+  marks: "tells pits under 4.5 at a rank of 0.75, for rain's 0.71; middle miss at most 0.45, for 0.50 by one number; bias within 0.2 on every kind with 15 pits or more"
+  expected: "rank 0.74, miss 0.50: a near miss, as pH in woods varies as much within a kind as between kinds"
+  what it is: "a score of the 1980s, after sulphur and heath. For old ground it is the acid end, until buried soils judge it"
