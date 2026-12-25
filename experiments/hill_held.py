@@ -48,6 +48,7 @@ def told(name: str, rows: list, by: dict) -> None:
 def main(store: str, folder: str) -> None:
     f, folder = fetch(BRITAIN, "open", store).fields, Path(folder)
     flow = transmissivity({k: np.nan_to_num(f[k]).astype(int) for k in ("bedrock_class", "superficial_class")})
+    bare = np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1) & (f["superficial_class"] == 0)
     features = {q["NSI_ID"]: q for q in table(folder / "NSIfeatures.build.jsonl")}
     pan = defaultdict(lambda: 999)
     for q in table(folder / "AUGERprofile.build.jsonl"):
@@ -60,7 +61,7 @@ def main(store: str, folder: str) -> None:
             if not what or not q["EASTING"] or not str(q["SLOPE"] or "").isdigit():
                 continue
             r, c = 1229 - int(q["NORTHING"] // 1000), int(q["EASTING"] // 1000)
-            if not (np.isfinite(f["pr"][r, c]).all() and np.isfinite(f["pet"][r, c]).all() and f["superficial_class"][r, c] == 0):
+            if not (0 <= r < bare.shape[0] and 0 <= c < bare.shape[1] and bare[r, c]):
                 continue
             rock = next((n for n, v in ROCKS.items() if BEDROCK[int(f["bedrock_class"][r, c])] in v), None)
             if rock:
