@@ -84,7 +84,7 @@ It is good for the three larger rivers and half the mapped width or a little mor
 | December to February after, measured | 0.04 | 0.04 | 0.10 |
 | wold | 0.06 | 0.06 | 0.41 |
 
-The winters are read off a figure. All four marks were met. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
+The winters are read off a figure. All four marks were met, but they were on means of years: winters within 0.20 m, met at 0.12, and summers within 0.25, met at 0.22; a third was passed by the letter only. Single years miss by more, as the table shows. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
 
 **Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
@@ -120,6 +120,6 @@ The winters are read off a figure. All four marks were met. This does not prove 
 
 The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figure shows about 9.
 
-**Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers. No water level of the last three has set or judged anything in wold, and none may.
+**Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers; the paired streams of Balquhidder; and one more bog, whose published share of time near the surface was seen when the floor was made. No water level of the Irish bogs or of West Sedgemoor has set or judged anything in wold, and none may.
 
 **Not evaluated:** habitat areas, flood days, drainage in mm, the water table's level anywhere but on bogs (`GAP 15`).

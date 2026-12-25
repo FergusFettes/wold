@@ -4,7 +4,7 @@
 
 **Which rules for bogs are right is not known.** The usual ones find where bogs are no better than rain does, begin them 5,130 years off and grow them too deep on hills. A second set can be had by name, never by default, and today's set must be shown beside it: it *fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where.* At 6,000 years ago the two differ by a factor of three in how much of the land is bog.
 
-**When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
+**When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
 
 **The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*
 
@@ -12,9 +12,11 @@
 
 **Floodplains go into winter too dry** (`GAP 25`). Ground water does not flow from square to square, and gravel or chalk under a floodplain lets nothing up.
 
+**On maps nothing holds water up to the sea's level or the river's.** Two rules that single places have do not act on maps, so tidal valley floors lie 0.9 m too deep in summer and riverbanks 0.4 (5.4.1).
+
 **Ground stands still in runs of today.** Rivers do not move, soil does not form and terrain is today's at every date. Only peat, silt and the sea change, and only in runs through time.
 
-**One height and one soil depth stand for each habitat in a square.** For height this matters in 4 habitats of 34 (5.1). For soil depth it has not been tried.
+**One height and one soil depth stand for each habitat in a square.** What either does to the woods is not known.
 
 **Twelve squares, chosen by hand, carry most of the single-place results.** They cannot speak for Britain.
 

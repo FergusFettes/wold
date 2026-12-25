@@ -12,3 +12,12 @@ expected:
   reach: "floodplain 0.2 m drier in summer, slopes more: the stream may no longer feed the whole square"
   so: "all three over the mark somewhere; the floor and the reach pull opposite ways"
 cost: "a few minutes on two threads"
+result:  # map_shore.py, 9,587 squares with land, 44 s. Change of the mean depth to water, m, summer and winter; minus is nearer the surface
+  squares: "the tide reaches 21,178 of 239,521 in Britain, 8.8 %, and a tenth of the floodplain and valley floor; banks lie in 152,680 and are 0.7 % of the land"
+  bank rule: "banks off the tide -0.43 and -0.31, half of them by over 0.1; tidal banks -0.14 and +0.01; other ground 0.02 or less"
+  sea's floor, tidal squares: "floodplain -0.38 and -0.43, valley floor -0.91 and -1.04, lower slope -0.15 and -0.19; higher ground 0.02 or less"
+  reach: "off the tide floodplain +0.08 and +0.12, valley floor +0.05 and +0.08"
+  drought index: "banks -0.04, against the forecast's sign; tidal valley floor +0.02; the rest under 0.01"
+  against the forecast: "floor right on summers, wrong on winters, which move as much; bank right; reach half of what was foretold"
+  verdict: "OVER THE MARK for the bank and the floor: on the open list (GAP 28), for a choice before the next national run"
+  not known: "why the bank's index falls as its water rises: its own water is rationed first when the stream runs short"

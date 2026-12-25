@@ -6,7 +6,7 @@ interface, `Ground` (`weald/ground/contract.py`), with three calls:
 - `forcing(years)`: fields for each year in a range;
 - `accept(year, fields)`: what the trees hand back.
 
-There are two couplings. They differ in who owns soil water and whether anything flows back, so they are kept apart.
+There are three couplings. They differ in who owns soil water and whether anything flows back, so they are kept apart.
 
 ### A. Tiles: one way, an average year
 
@@ -28,7 +28,7 @@ There are two couplings. They differ in who owns soil water and whether anything
 - **Habitat rows.** Each row of the grid is one habitat of one place, so the site fraction is 1. Areas are applied afterwards.
 - **Each year, in this order:**
   1. weald asks for `forcing(y)`.
-  2. wold draws year $y$'s weather and steps its water for 12 months. The crown cover it uses is the one weald handed over at the end of $y-1$, zero in the first year. wold uses that cover only when its canopy switch is `on` (bare ground between crowns) or `grass` (grass between them). Runs with trees use `on`. When it is `off`, wold assumes a closed canopy.
+  2. wold draws year $y$'s weather and steps its water for 12 months. The crown cover it uses is the one weald handed over at the end of $y-1$, zero in the first year. wold uses that cover only when its canopy switch is `on` or `grass`, which both mean grass between the crowns, or `bare` (bare ground between them). Runs with trees use `on`. When it is `off`, wold assumes a closed canopy.
   3. wold hands over, per habitat:
      - the drought index as `aet_pet_tm`, and the same values as `moisture`: water drawn over water wanted, in months at or above 5.5 °C;
      - wetness; the month's temperature, precipitation and PET;
@@ -43,9 +43,19 @@ There are two couplings. They differ in who owns soil water and whether anything
   - Under the default index (`forclim`), weald reads `aet_pet_tm` and never `moisture`. `moisture` is read only by the older `degree_day_drought` driver.
   - Soil maturity is a constant 1000 years and canopy loss is zero.
 
+### C. Map: two way, year by year
+
+`MapGround` (`wold.exchange`) does what B does for every square kilometre of a window of the national store, and all runs over maps, national ones too, stand on it.
+
+- **A cell holds all its habitats**, each with its share of the land, `site_fraction`, and weald grows a stand on each.
+- **The order of a year is that of B.** Crowns are handed back every `block` years, one unless told otherwise.
+- **Water passes from square to square.** With the national river lines, squares are worked from the hills to the sea in each month, and one square's stream is the next one's supply (level `lent`, wold 5.4). The river has no level of its own under the bank, and the sea is no floor to the water table.
+- **What can be added by name:** peat and a sea that change by the century, with the bog as a class of its own; past climate; yearly gusts; sunshine; only one square in every few.
+- **Sent as well as in B:** the depth to water by month, averaged over the last years, and nitrogen on bog that grew.
+
 ### Who owns what
 
-| Quantity | A (tiles) | B (engine) |
+| Quantity | A (tiles) | B (engine) and C (map) |
 |---|---|---|
 | weather | wold: one average year | wold: each year |
 | soil water, drought index | weald | wold |
@@ -54,7 +64,7 @@ There are two couplings. They differ in who owns soil water and whether anything
 | soil depth, base status | wold (fixed) | wold (fixed) |
 | trees, crown cover | weald | weald, handed to wold each year |
 | the year's strongest gust | none | wold, by habitat, sent as `gust`, with the place's 50-year gust as `gust_50`, when a run asks for storms; which trees fall is weald's |
-| river level | none | wold, fixed at the water level of bank surveys, under the riverbank only (`table=river`) |
+| river level | none | wold, fixed at the water level of bank surveys, under the riverbank only (levels `river` and `limited`); in C none |
 | soil pH and bases, humus, nutrients, a changing river stage | nobody | nobody; wold's chemistry runs alone, with prescribed litter |
 
 weald reads only a static base status. Nothing yet couples soil chemistry to the trees.

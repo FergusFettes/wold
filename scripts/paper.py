@@ -2,6 +2,7 @@
 
 uv run python scripts/paper.py"""
 
+import csv
 import runpy
 import sys
 from pathlib import Path
@@ -71,7 +72,8 @@ def data() -> str:
     sys.path.insert(0, str(PAPER.parent / "checks"))
     checks = [runpy.run_path(str(p))["CHECK"] for p in sorted((PAPER.parent / "checks").glob("c[0-9]*_*.py"))]
     score = _table(["Check", "Scored on"], [[c["id"], c["licence"]] for c in checks if c["licence"] != "none needed"])
-    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE if k in reg))}."
+    quoted = _table(*(lambda r: (r[0], r[1:]))(list(csv.reader((PAPER / "evidence.csv").open()))))
+    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE if k in reg))}."
 
 
 def build() -> str:

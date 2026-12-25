@@ -31,7 +31,7 @@
 
 ### 11.2 With trees
 
-These runs grew forests with earlier versions of weald's tree rules, marked in the table, and of wold's water, so they tell which choices matter and not how much wood stands.
+These runs grew forests with earlier versions of weald's tree rules, marked in the table, and of wold's water, so they tell which choices matter and not how much wood stands. The version of wold's water was not kept for each table: `experiments/storage.py`, `switches.py` and `bank_steps.py` hold how each was run.
 
 **Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
 
@@ -62,7 +62,7 @@ The first four use two soil layers and a water table (`experiments/storage.py`).
 | Two layers or one | +3 % / +2 % | 2 % or less |
 | Monthly or finer steps | 1 % or less | 2 % or less |
 
-**Floods decide what grows by the river** (`experiments/bank_steps.py`; yearly weather, seed plentiful and scarce, m² a hectare). Harm to trees by the day is weald's rule, and has no source.
+**Floods decide what grows by the river** (`experiments/bank_steps.py`; yearly weather, seed plentiful and scarce, m² a hectare). Harm to trees by the day is weald's rule, and has no source. Harm here grows from the first day; were it to begin at 20 days, 2 and 12 days would do none, as in the last row.
 
 | Riverbank | Newark | Glen Affric | Carrifran |
 |---|---:|---:|---:|

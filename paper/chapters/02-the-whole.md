@@ -74,7 +74,7 @@ When peat grows, soil depth, texture, base status and the wet share of the cell 
 3. **Results.** For each habitat: the drought index and the wetness, over months of 5.5 °C or more; and the depth to water in each month.
 4. **Trees,** if there are any, grow for a year on that and hand back their crown cover, which wold uses in the next year (chapter 9).
 
-Habitats are treated in turn, but all see the table as it stood at the start of the step, so their order does not matter. Cells on a map are worked from the hills to the sea in each month, for the stream of one is the supply of the next. Acidity is not in this loop. It runs alone, on average drainage and prescribed litter (7.1).
+Habitats are treated in turn, but all see the table as it stood at the start of the step, so their order does not matter, unless the stream runs short: then they draw on what is left of it one after another. Cells on a map are worked from the hills to the sea in each month, for the stream of one is the supply of the next. Acidity is not in this loop. It runs alone, on average drainage and prescribed litter (7.1).
 
 **In runs through time each century comes first.** The climate of the century is set. Twenty of its years are worked for their water. Peat is laid down, rots and washes off by that water; the sea and its rivers take their level; and the new ground is what the years of the century then stand on (8.1).
 
