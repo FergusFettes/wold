@@ -22,3 +22,26 @@ result, step one:  # beaver_reach.py reaches, 25 December 2026
   the middle line: "2.4 m wide, 0.21 m deep in summer, falling 5 in a thousand"
   brooks: "the length of lines grows as area to the power -0.43. Carried on to 0.25 km2 there would be 1.8 times as much, a guess"
   so: "where dams could stand sets no bound in the lowland: they could on five km of line in six. What share of land that touches hangs on how far beavers fell and how large ponds are"
+step two, limits:  # from the librarian's reading, before it is run. The lengths of step one are known, so much of this is sums; the forecast says which
+  felling: "two thirds of felled trees within 5 m of water (Janiszewski et al. 2017, Polesie, first 15 m only; Karlsson, Sweden, none seen past 30 m); 90 % within 20 m in Telemark (Haarberg and Rosell 2006, second hand). So reach is told at 10, 20 and 30 m from the water, 20 being the one judged"
+  how much is cut there: "19 % of basal area in the first 20 m at feeding places on the Morava, the hardest-hit bank (Animals 12:2949, table 1); 6 % of stems within 30 m in Sweden (Karlsson). Nobody read has measured the crown opened, so the share cut is taken for it, assumed"
+  ponds: "0.13 ha a km over all woodland ditch, held or not, in Lithuania (Ulevicius et al. 2009, 0.36 ha a site, 0.37 sites a km); 0.012 ha a dam on small hill streams (Dalbeck et al. 2013, second hand)"
+  how much bank is held at once: "0.37 sites a km, each holding back 0.79 km of ditch: 0.29 of the length (the same)"
+  not from our map of heights: "a dam lifts the water by 0.47 m (Swinnen et al.), and on low ground our map misses lidar by 0.48 m (flat_slope.yaml), so it cannot tell how far a pond spreads"
+three cases:
+  low: "0.4 dams a km of 0.012 ha; a tenth of the bank held; 6 % cut in 30 m"
+  middle: "0.13 ha of pond a km; 0.29 of the bank held; 19 % cut in 20 m"
+  high: "4 dams a km of 0.12 ha; all of the bank held at once; 19 % cut in 20 m"
+two shares, not to be mixed:
+  within reach: "land within 20 m of any line, both sides, or under a pond: what beavers could ever touch from where the water now runs. Orch's 1 % is judged on this"
+  opened at one time: "ponds and the share cut. This is the one that tells an oak how much light there is"
+expected, step two: "within reach 3.2 % by the sums, 5 to 6 with the brooks: over the mark. Opened at one time 0.2 to 0.4 % in the middle case, about 0.5 with the brooks; 0.9 to 1.8 in the high one. By region within a third of the whole"
+not told: "meadows left after a pond drains, whose life in lowland Europe nobody read gives; ponds that dig new channels and so carry the reach outward; and the 100 m and more that beavers go when food runs out. All three push the share up. Floods that break dams push it down"
+result, step two:  # beaver_reach.py share, 25 December 2026; % of 163,922 km2 under 200 m
+  within reach: "3.3 % lies within 20 m of a line, 1.6 within 10 m, 4.9 within 30. With the brooks put in 5.9, 2.9 and 8.8. Over the mark of 1 %, so it is not dropped"
+  opened at one time: "0.27 % in the middle case, 0.03 in the low, 0.94 in the high. With the brooks 0.50, 0.06 and 1.8"
+  by region: "within 20 m from 2.8 % in the south-east and 2.9 in the east to 3.7 in Wales; opened, middle case, 0.23 to 0.30 %"
+  under 100 m: "3.6 % within 20 m, 0.29 % opened; with the brooks 6.2 and 0.53"
+  forecast: "as foretold, but it was mostly sums on the lengths of step one, so that proves little"
+so: "beavers could touch one hectare in thirty of the lowland, one in seventeen with the brooks, and hold open about one in 200 to 400 at a time. As an opener of the lowland at large they are small; along the water itself they are not: in the middle case some 6 % of the 20 m strip is cut at a time, and in what they hold 19 %. The wood they open is wet ground by streams"
+rests on: "the high case is no bound: meadows after ponds are not in any case, nor ponds of 2 to 5 ha on wide flat floors (two Belgian and French dams, second hand). The pond area is from straight, deep-cut ditches, where water stays narrow. The brooks are a power law carried on"

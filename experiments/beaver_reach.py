@@ -1,6 +1,7 @@
 """Which rivers of lowland Britain beavers could dam (beaver_reach.yaml).
 
-uv run python experiments/beaver_reach.py reaches NETWORK STORE     under a minute; WOLD_RAW_PATH set"""
+uv run python experiments/beaver_reach.py reaches NETWORK STORE
+uv run python experiments/beaver_reach.py share NETWORK STORE     each under a minute; WOLD_RAW_PATH set"""
 
 import sys
 
@@ -41,6 +42,38 @@ def lines(net: Network) -> dict:
                 wide=net.width(net.mean), deep=net.depth()[:, SUMMER].mean(1), slope=net.slope, area=net.area_km2)
 
 
+CASES = {  # pond, ha a km of line that can be dammed; share of all bank held at once; share cut, and how far from the water, m
+    "low": (0.4 * 0.012, 0.1, 0.06, 30), "middle": (0.13, 0.37 * 0.793, 0.19, 20), "high": (4 * 0.12, 1.0, 0.19, 20)}
+FAR_M, BROOK_KM2 = (10, 20, 30), 0.25
+
+
+def longer(v: dict, on: np.ndarray) -> float:
+    """How many times as long the lines would be if they began where BROOK_KM2 drains."""
+    a = np.array([16, 8, 4, 2, 1.0])
+    return float(BROOK_KM2 ** np.polyfit(np.log(a), np.log([v["km"][on & (v["area"] >= k)].sum() for k in a]), 1)[0])
+
+
+def share(network: str, store: str) -> None:
+    f = fetch(load_manifest(store, "open")["bounds"], "open", store).fields
+    high, land = f["elevation"], np.nan_to_num(f["land_fraction"]).ravel()
+    at, v = regions(high.shape).ravel(), lines(Network.load(network))
+    can = (v["wide"] < WIDTH_M[-1]) & (v["slope"] <= SLOPE[2]) & (v["deep"] < DEEP_M)
+    for under in LOW_M:
+        low = (np.nan_to_num(high, nan=1e9) < under).ravel()
+        times = longer(v, low[v["square"]])
+        print(f"\nland under {under:.0f} m, % of it. Within 10, 20, 30 m of a line; opened at one time, low, middle, high case. Then the same with brooks from {BROOK_KM2} km2, {times:.2f} times the length")
+        for j, name in enumerate((*REGIONS, "all")):
+            here = low if name == "all" else low & (at == j)
+            r, km2 = here[v["square"]], land[here].sum()
+            km, dam = v["km"][r].sum(), v["km"][r & can].sum()
+            brooks = km * (times - 1)  # all of them narrow, so all can be dammed
+            row = []
+            for extra in (0, brooks):
+                row += [100 * (km + extra) * 2 * d / 1000 / km2 for d in FAR_M]
+                row += [100 * ((dam + extra) * pond / 100 + (km + extra) * 2 * d / 1000 * held * cut) / km2 for pond, held, cut, d in CASES.values()]
+            print(f"{name:11}", " ".join(f"{x:5.2f}" for x in row[:3]), " |", " ".join(f"{x:5.2f}" for x in row[3:6]), " ||", " ".join(f"{x:5.2f}" for x in row[6:9]), " |", " ".join(f"{x:5.2f}" for x in row[9:]))
+
+
 def reaches(network: str, store: str) -> None:
     f = fetch(load_manifest(store, "open")["bounds"], "open", store).fields
     high, land = f["elevation"], np.nan_to_num(f["land_fraction"])
@@ -65,4 +98,4 @@ def reaches(network: str, store: str) -> None:
 
 
 if __name__ == "__main__":
-    {"reaches": reaches}[sys.argv[1]](*sys.argv[2:])
+    {"reaches": reaches, "share": share}[sys.argv[1]](*sys.argv[2:])
