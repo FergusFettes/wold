@@ -10,7 +10,7 @@
 
 ![Scores against their marks and the simplest rule](figures/scores.png)
 
-*Figure 10.1. Eleven checks whose score, mark and simplest rule are single numbers of one kind. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
+*Figure 10.1. Thirteen checks whose score and mark are single numbers of one kind; three have no simplest rule and so no ring. Three do worse than their ring: wells, days over the bank and gusts. A fourth, topsoil, is left out as its mark is by class. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
 
 **Rooting depth was fitted too closely.** It is within a factor of 1.5 at 63 % of the trees it was built on and at 39 % of the others.
 
@@ -108,7 +108,7 @@ The winters are read off a figure. All four marks were met, but they were on mea
 - *All three are the default on open bog:* peat on the map where the average year has more rain than evaporation, with no trees, and with the water table on. They come with peat's own storage and conductivity, and need the land's mean distance to a channel. Under trees, on fens and with `bog=False`, peat is silt loam with nothing under it. The rain rule is an assumption; a fen in a wet place would be taken for a bog.
 - *The measured side is uneven.* Auchencorth's 0.35 is the mean of only the three years with dry spells. Whixall's 0.10 is worked out from the share of wells within a depth and is not printed.
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak gravel and Auchencorth till; both were run as peat, and by default the model would not know them for bogs (`GAP 20`). Several levels are read off figures.
-- *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
+- *Sources:* Leeson et al. 2025, Heinemeyer 2023, Laing and Williams 2023, Levy and Gray 2015, Helfter et al. 2015, Portmoak Community Woodland (`bogs.py`, `bogs_score.py`, `bogs_second.py`).
 
 **Yearly gusts, against three stations** (check 5.4). The size of the gusts is not fitted to them; the spread from year to year is. Model figures are for the gust of ten years, and of fifty.
 

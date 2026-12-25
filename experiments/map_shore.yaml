@@ -25,3 +25,10 @@ the national way, written before it was run:  # map_shore.py with INPUTS PEAT: g
   dates: "the last century, and 6,000 years ago with its own climate. The coast takes squares away when it moves and changes no other"
   now by name: "`shore=True` of MapGround: the river's level under the bank, and where the sea holds a river up both stand at its height that century"
   expected: "banks as before, 0.4 m; tidal floodplain under 0.1 m, as it drinks at the river's level already; tidal valley floor 0.3 to 0.6 m"
+  not the first try: "the option first set floor and bank at the height of high water over the river's bed, as the file for floods tells it, and lifted hillsides by 2 to 5 m. Ground water stands at the mean sea: today's level of each square, moved by the century's rise"
+result, the national way:  # 9,587 squares; the last century, then 6,000 years ago. Change of mean depth to water, m, summer and winter
+  squares the sea's high water reaches: "3,721 and 358"
+  sea's floor: "tidal valley floor -0.16 and -0.04 in the last century, a quarter of them by over 0.1; floodplain 0.00; nothing moves 6,000 years ago"
+  bank rule: "off the tide -0.03 and +0.12, then -0.08 and +0.01; tidal banks 0.00 and +0.11, then +0.10 and +0.61. The drought index off the tide falls by 0.03: a bank that may draw on its river alone runs short in dry summers"
+  against the forecast: "floodplain right; valley floor a third of what was foretold; the bank wrong"
+  verdict: "national runs lose little by the two rules. Not worth a change of default; `shore=True` stays by name, off"

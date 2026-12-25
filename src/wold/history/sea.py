@@ -32,10 +32,17 @@ class Behind:
 
     def __call__(self, age: float) -> np.ndarray:
         """How far (m) the sea holds each river up over its bed; 0 where it does not reach."""
+        now = self._level(age)
+        return np.where(now > self.sill, now - self.z, 0.0)
+
+    def _level(self, age: float) -> np.ndarray:
         a = min(max(age / 1000, 0), KYR[-1])
         k = min(int(a), KYR[-1] - 1)
-        now = self.levels[k] + (a - k) * (self.levels[k + 1] - self.levels[k])
-        return np.where(now > self.sill, now - self.z, 0.0)
+        return self.levels[k] + (a - k) * (self.levels[k + 1] - self.levels[k])
+
+    def rise(self, age: float) -> np.ndarray:
+        """How far (m) the sea stood over today's."""
+        return self._level(age) - self.levels[0]
 
     def silt(self) -> np.ndarray:
         """Silt, m a year, that the tides can lay where the sea stands over the ground."""

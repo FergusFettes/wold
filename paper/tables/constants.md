@@ -53,14 +53,14 @@
 | bog_held | 0.33 | published | source | JP069 2025 table 14: water a humified peat holds for plants, share of its volume |
 | bog_yield | 0.17 | published | source | van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat |
 | bog_k | 0.038016 | adapted | source | Morris et al. 2022 model 1 with its term for hyperoceanic climates, blanket peat at 0.5 m, on 3 samples of such peat; without the term 1.25e-8 m/s, 28 times more; 0.15 g/cm3 and von Post 7 are priors; mm a day |
-| fen_yield | 0.12 | published | secondhand | Gilman 1990 in Environment Agency 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand |
-| fen_supply_mm | 10.0 | published | secondhand | Gilvear 1997 in Environment Agency 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40 |
+| fen_yield | 0.12 | published | secondhand | Gilman et al. 1990 in Holman et al. 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand |
+| fen_supply_mm | 10.0 | published | secondhand | Gilvear et al. 1997 in Holman et al. 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40 |
 | open_demand | 0.4 | prior | none | prior: water demand of open ground over that of a closed canopy, weald's value |
 | gust_factor | 1.52 | published | source | EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean |
 | gust_rise | 1.04 | measured | secondhand | measured: ERA5 set right by 7 of 14 coastal stations asks for 1.04 times the UK map, 1.10 on the outer west coast (experiments/sea_wind.yaml) |
 | gust_height | 0.001 | published | source | UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea |
 | gust_shake | 0.566 | published | source | UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground |
-| hill_shear | 2.0 | published | source | Taylor and Lee 1984, as revised in 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
+| hill_shear | 2.0 | published | source | Taylor and Lee 1984, as revised by Walmsley et al. 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
 | hill_most | 1.2 | published | source | Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 8): probable upper bound of the share gained |
 | gravel_yield | 0.2 | prior | none | prior: specific yield of sand and gravel under a floodplain |
 | gravel_transmits | 300.0 | prior | none | prior: m2 a day, some 3 m of gravel at 100 m a day; 100 to 1,000 shown (experiments/gravel_floor.yaml) |

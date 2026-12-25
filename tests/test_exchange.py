@@ -376,11 +376,19 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
     assert held[1] < 9.25 < free[1] - 0.2 and np.array_equal(np.delete(held, 1), np.delete(free, 1))
     one = np.ones((n, 1))
     open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
-    sea = lambda age: np.where((np.arange(n) == 2) & (age <= 900), 0.4, 0.0)  # noqa: E731
-    grown = Grown(1000, np.array([1000, 900]), np.zeros((2, n)), np.zeros((2, n)), open_, sea, np.full(n, 0.5))
+    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (p, f | {"elevation": (p.area * p.height).sum(-1) + 0.1, "land_fraction": np.ones(n)}))(*read(*a)))  # streams 0.1 m over the sea
+
+    class Sea:
+        def __call__(self, age):
+            return np.where((np.arange(n) == 2) & (age <= 900), 0.9, 0.0)
+
+        def rise(self, age):
+            return 0.5 if age <= 900 else -3.0
+
+    grown = Grown(1000, np.array([1000, 900]), np.zeros((2, n)), np.zeros((2, n)), open_, Sea(), np.full(n, 0.5))
     (early, _), (late, g) = level(grown=grown, shore=True), level(100, grown=grown, shore=True)
-    np.testing.assert_allclose(early[1], free[1])  # today's sea is not there
-    assert late[2] < 8.7 < early[2] and g.stage[0, :, 0] == pytest.approx([0, 0, 0.4, 0, 0])
+    np.testing.assert_allclose(early[1], free[1])
+    assert late[2] < 8.7 < early[2] and np.nan_to_num(g.engine.places.sea) == pytest.approx([0, 0, 0.4, 0, 0])
     assert g._how["shore"] and "shore" not in level()[1]._how
     with pytest.raises(ValueError, match="needs `rivers`"):
         ground(5, shore=True)

@@ -12,7 +12,7 @@
 
 **Floodplains go into winter too dry** (`GAP 25`). Ground water does not flow from square to square, and gravel or chalk under a floodplain lets nothing up.
 
-**On maps nothing holds water up to the sea's level or the river's.** Two rules that single places have do not act on maps, so tidal valley floors lie 0.9 m too deep in summer and riverbanks 0.4 (5.4.1).
+**In map runs of today's ground nothing holds water up to the sea's level or the river's.** Two rules that single places have do not act there, so tidal valley floors lie 0.9 m too deep in summer and riverbanks 0.4. In runs through time the same rules would move tidal valley floors by 0.2 m and banks by 0.1 (5.4.1).
 
 **Ground stands still in runs of today.** Rivers do not move, soil does not form and terrain is today's at every date. Only peat, silt and the sea change, and only in runs through time.
 

@@ -45,16 +45,18 @@ def scores() -> None:
     """Checks whose score, mark and simplest rule are one number each, of the same unit."""
     rows = {k: r for k, r in yaml.safe_load((ROOT / "checks/freeze.yaml").read_text()).items()}
     first = lambda v: None if v is None else float(re.search(r"[\d.]+", str(v)).group())  # noqa: E731
-    shares = {"1.1": "Height of low ground within 1 m", "3.1": "Yearly flow within a factor of 2", "3.13": "Rivers in the right place", "3.3": "River width within 1.5", "3.4": "Summer depth within 1.5", "4.5a": "Rooting depth within 1.5", "2.2": "Mapped peat found"}
-    errors = {"3.2": "Winter over summer flow", "2.5": "Depth of peat", "1.2": "Slope of low ground", "3.7": "Days over the bank"}
+    shares = {"1.1": "Height of low ground within 1 m", "3.1": "Yearly flow within a factor of 2", "3.13": "Rivers in the right place", "3.3": "River width within 1.5", "3.4": "Summer depth within 1.5", "4.5a": "Rooting depth within 1.5", "2.4": "Wells in the right class of depth", "2.2": "Mapped peat found"}
+    errors = {"3.2": "Winter over summer flow", "2.5": "Depth of peat", "1.2": "Slope of low ground", "3.7": "Days over the bank", "5.4": "Gusts on low ground, worst"}
     out = []
     for ks, unit in ((shares, "share"), (errors, "times out")):
         for k, name in ks.items():
             r = rows[k]
-            mark = 1.186 if k == "3.7" else first(r["mark"])
-            out.append([k, name, unit, first(re.sub("^finds ", "", r["score"])), mark, first(r["simplest"]), r["verdict"]])
-    fig, axes = plt.subplots(2, 1, figsize=(7, 5.2), height_ratios=[7, 4], layout="constrained")
-    for ax, unit, title in zip(axes, ("share", "times out"), ("Share of places right, %: higher is better", "Times too high or too low, middle place: lower is better"), strict=True):
+            score, mark, plain = first(re.sub("^finds ", "", r["score"])), {"3.7": 1.186, "2.4": 75}.get(k) or first(r["mark"]), first(r["simplest"])
+            if k == "5.4":  # told as per cent out
+                score, mark, plain = (round(1 + v / 100, 3) for v in (score, mark, plain))
+            out.append([k, name, unit, score, mark, plain, r["verdict"]])
+    fig, axes = plt.subplots(2, 1, figsize=(7, 5.9), height_ratios=[8, 5], layout="constrained")
+    for ax, unit, title in zip(axes, ("share", "times out"), ("Share of places right, %: higher is better", "Times too high or too low, middle place unless told: lower is better"), strict=True):
         part = [r for r in out if r[2] == unit][::-1]
         for y, (_, _, _, score, mark, plain, verdict) in enumerate(part):
             if plain is not None:

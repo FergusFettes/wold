@@ -19,7 +19,7 @@ history.climate.SNAPSHOTS,where the part of the snapshots around Britain is kept
 history.climate.MONTH_DAY,day of the year,published,middle day of each month,standard,in the code
 history.guard.MAY,layers a run through history may read,prior,own,none,in the code
 history.guard.LAID,"drift laid since the ice, taken off the map",prior,own,none,in the code
-history.peat.START,"years before 1950, about: 11,700 before AD 2000 (Walker 2009) is 11,650",published,start of the Holocene,none,11700
+history.peat.START,"years before 1950, about: 11,700 before AD 2000 (Walker et al. 2009) is 11,650",published,start of the Holocene,none,11700
 history.peat.DENSITY,"kg/m3 of peat, give or take 63",published,"35 samples of the Dee, Swinnen et al. 2019",source,128.0
 history.peat.FRESH,"kg/m3 of fresh litter, the least of theirs",published,Frolking et al. 2010,source,50.0
 history.peat.OXIC,"rot a year in air at 10 degC. The paper fits it together with 0.24 % a year in water, for which wold has ROT, 24 times slower: the pair is wold's own",published,Swinnen et al. 2019,source,0.0215
@@ -107,10 +107,10 @@ engine.params.NITROGEN_ROCK,which ground a rock counts as for nitrogen,prior,,no
 engine.params.NITROGEN_COVER,which ground a surface layer counts as for nitrogen,prior,,none,in the code
 engine.params.CANOPY,cover and demand of fixed canopies,prior,,none,in the code
 engine.params.ORGANIC,organic acid groups and strength,published,"UBA 03/2021 section 3.2.3; Mapping Manual p. V-28, eq. 5.47",source,in the code
-engine.params.EXCHANGE,Gapon and aluminium constants by soil group,published,"Posch and Reinds 2003 tables 4, 16, 17",source,in the code
-engine.params.EXCHANGE_SD,their scatter,published,"Posch and Reinds 2003 tables 16, 17",source,in the code
+engine.params.EXCHANGE,Gapon and aluminium constants by soil group,published,"Posch et al. 2003 tables 4, 16, 17",source,in the code
+engine.params.EXCHANGE_SD,their scatter,published,"Posch et al. 2003 tables 16, 17",source,in the code
 engine.params.SOIL_GROUP,soil group of each texture,prior,,none,in the code
-engine.params.TEXTURE_CLASS,texture class and clay,published,Posch and Reinds 2003 table 5,source,in the code
+engine.params.TEXTURE_CLASS,texture class and clay,published,Posch et al. 2003 table 5,source,in the code
 engine.params.WEATHERING,weathering class by parent material,adapted,"Mapping Manual tables 5.13, 5.14; which British rock falls in which class is our reading",source,in the code
 engine.core.STEPS,"steps a month of each soil level: a choice between nearness and time. On 153 squares 4 steps put the water 0.02 m from that of 20 at the middle place, one step 0.12 m (experiments/month_steps.yaml)",prior,,none,in the code
 engine.storage.TOPSOIL_M,topsoil depth,prior,,none,0.3
@@ -166,7 +166,7 @@ sources.ground.DRIFT_FLOW,"m a day, low, middle, high: till 13 sites, glacial gr
 sources.ground.DRIFT_DOWN,"m a day down through banded lake clay, cores, Shropshire: the range given, and its geometric middle. Marsh clay before drainage: Cook and Moorby 1993 and North Kent, both secondhand, and their geometric middle",adapted,"Wealthall et al., Environment Agency W29, section 2.3.1",none,in the code
 sources.ground.WET_DRIFT_M,"m of drift that carry water, where THIN_DRIFT_M has none",prior,experiments/tight_ground.yaml,none,10.0
 sources.ground.THIN_DRIFT_M,m of thin drift that carry water; peat is a guess,prior,"BGS London memoir, B06069 (head under 2 m, brickearth under 3 m)",none,in the code
-sources.ground.ROCK_RANGE,"m2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone",adapted,"Dixon 2018 and Chandler 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)",source,in the code
+sources.ground.ROCK_RANGE,"m2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone",adapted,"Dixon et al. 2018 and Chandler et al. 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)",source,in the code
 sources.ground.TIGHT_COVER,covers that drain slowly,prior,,none,in the code
 engine.core.SHED_MM,"longest single move of water out of loose peat, mm; a numerical step",prior,experiments/peat_speed.yaml,none,5.0
 engine.stream.DEEP_M,m of ground that water spreads through from a stream,prior,,none,5.0

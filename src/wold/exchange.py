@@ -102,7 +102,7 @@ class MapGround:
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
     asked for at once. `grown`: peat and sea that change each century, in place of today's peat. `rivers`: the national river lines (`wold rivers`); with them low ground
     takes from its stream no more than comes down it, without them as much as it wants. `shore`, with `rivers`: the riverbank's water stands at the river's own level, and where the
-    tide reaches, no water table falls below the sea; with `grown` both follow the century's sea, up the rivers that it holds up. `coast`: a square turns to water in the century
+    tide reaches, no water table falls below the sea; with `grown` both follow the century's sea, along the rivers that its high water reaches. `coast`: a square turns to water in the century
     that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. `worked`: the years
     of each century that are worked; the rest are those again, in the same order, with the crowns they had.
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
@@ -156,7 +156,10 @@ class MapGround:
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
         if shore and rivers is None:
             raise ValueError("a shore needs `rivers`, which say what comes down to it")
-        self.shore, self.passes, table = shore and grown is not None, None, "simple"
+        self.shore, self.passes, table = shore, None, "simple"
+        if shore and grown is not None and grown.sea is not None:  # the mean sea over each stream today, m; a stream behind the coast stands no lower than the sea
+            under = np.minimum((p.area * p.height).sum(-1) - self.fields["elevation"] / np.maximum(self.fields["land_fraction"], 1e-3), 0.0)
+            self.mean_sea = under if p.sea is None else np.where(np.isfinite(p.sea), p.sea, under)
         if rivers is not None:
             with np.load(rivers) as z:
                 n = net({k: z[k] for k in ("cell", "down", "area_km2", "flow")}, *self.squares, np.nan_to_num(f["elevation"])[self.at])
@@ -304,9 +307,8 @@ class MapGround:
         if over is not None:
             self.drowned = over < 0
             self.head = np.repeat(np.maximum(over, 0)[None, :, None], 12, 2)
-            held = np.where(np.isfinite(over), self.grown.height + fen - over, np.nan)  # how far the sea holds the river up, m
-            self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over), **({"sea": held} if self.shore else {}))
-            self.stage = np.repeat(np.nan_to_num(held)[None, :, None], 12, 2)
+            sea = {"sea": np.where(np.isfinite(over), self.mean_sea + self.grown.sea.rise(age), np.nan)} if self.shore else {}
+            self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over), **sea)
             if self.passes is not None:
                 self.engine.free = self.passes | np.isfinite(over)
         self.engine.reshape(soil_depth=depth, texture=texture)
@@ -359,7 +361,7 @@ class MapGround:
             self._turn(year)
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, *self.squares)
         out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
-                                                  | ({} if self.passes is None else {"flow": self.comes[None]}) | ({"stage": self.stage} if self.shore and self.head is not None else {})).items()}
+                                                  | ({} if self.passes is None else {"flow": self.comes[None]}) | ({"stage": np.repeat(np.maximum(np.nan_to_num(self.engine.places.sea), 0)[None, :, None], 12, 2)} if self.shore and self.engine.places.sea is not None else {})).items()}
         if self.grown is not None:
             out = self._with_peat(out, w)
         t, area = w["tas"], self.areas if self.parted else self.engine.places.area

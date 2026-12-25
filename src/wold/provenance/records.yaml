@@ -208,7 +208,7 @@ rules:
     code: [sources.ground.flows, sources.ground.rock_unit, sources.ground.drift_unit, sources.ground.part_till, sources.ground.bgs625k_units]
     equation: 'drift: T = K * wet metres, and K downward; rock: T by unit'
     status: adapted
-    cite: 'MacDonald et al. 2012 (sandy drift); Klinck et al., Environment Agency W28, and Wealthall et al., W29 (clayey till, lake clay); Allen et al. 1997, Jones et al. 2000, Graham et al. 2009, BGS OR/15/028 (rock); Dixon 2018, Chandler 1990, Hobbs et al. 2002 RR/01/02 and the South East Strategic Reservoir report 2025, appendix 5.2 (solid clays)'
+    cite: 'MacDonald et al. 2012 (sandy drift); Klinck et al., Environment Agency W28, and Wealthall et al., W29 (clayey till, lake clay); Allen et al. 1997, Jones et al. 2000, Graham et al. 2009, BGS OR/15/028 (rock); Dixon et al. 2018, Chandler et al. 1990, Hobbs et al. 2002 RR/01/02 and the South East Strategic Reservoir report 2025, appendix 5.2 (solid clays)'
     read: source
     how: medians put on the units of the BGS 1:625,000 map; the wet thickness is assumed (experiments/tight_ground.yaml). Kimmeridge Clay and Gault stand in for all Jurassic and Cretaceous clays
     numbers: {}
@@ -366,7 +366,7 @@ rules:
     code: [engine.core.Engine._fenny]
     equation: 'low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room'
     status: prior
-    cite: 'Environment Agency 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61'
+    cite: 'Holman et al. 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61'
     read: secondhand
     how: 'the default; `fen=False` turns it off. Any cover, where a water table is on. Water over the surface runs off'
   nitrogen by ground:
@@ -477,14 +477,14 @@ rules:
     code: [engine.chemistry.alkalinity, engine.chemistry.carriers]
     equation: 'BC = HCO3 + organic anions - H - Al, plus sea salt and strong acid'
     status: published
-    cite: VSD, Posch and Reinds 2003
+    cite: VSD, Posch et al. 2003
     read: source
     how: the carbonic constant is for 8 degC at every place
   exchange sites:
     code: [engine.chemistry.saturation, engine.chemistry._held, engine.chemistry._solve]
     equation: 'BS = 1 / (1 + (K_H [H] + K_Al [Al]^(1/3)) / sqrt([BC]))  (Gapon)'
     status: published
-    cite: VSD, Posch and Reinds 2003
+    cite: VSD, Posch et al. 2003
     read: source
     how: the pH at which held, leached and taken bases add up, by bisection
     numbers: {2000: eq of a divalent base a mol times l in a m3, 48: halvings}
@@ -501,7 +501,7 @@ rules:
     code: [engine.chemistry._soil]
     equation: 'density and exchange capacity from clay and carbon; weathering = 500 (class - 0.5)'
     status: published
-    cite: Posch and Reinds 2003 eqs. 5.1 and 5.2 (density, exchange capacity); Mapping Manual tables 5.13, 5.14
+    cite: Posch et al. 2003 eqs. 5.1 and 5.2 (density, exchange capacity); Mapping Manual tables 5.13, 5.14
     read: source
     how: carbon by layer is assumed
     numbers: {0.0015: density, 0.05: 'density; also thinnest lower layer, m', 0.0814: density, 0.337: density, 0.44: exchange capacity, 0.625: density, 0.7: 'weathering, coarse soil',
@@ -511,7 +511,7 @@ rules:
     code: [engine.chemistry._step, engine.chemistry.Chemistry.__post_init__, engine.chemistry.Chemistry.year, engine.chemistry.Chemistry.set_limit]
     equation: 'bases + litter + air + weathering + dissolved calcite = held + leached + taken'
     status: adapted
-    cite: VSD, Posch and Reinds 2003
+    cite: VSD, Posch et al. 2003
     read: source
     how: litter, uptake, carbonate and two layers are added. Not coupled to the trees
     numbers: {6: index, 7: index, 8: index, 9: index, 50.04: g of calcite an equivalent, 281: 'K, weathering reference', 273: degC to K}
@@ -563,7 +563,7 @@ rules:
     code: [engine.storm.lift, engine.storm.on_hill]
     equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
     status: adapted
-    cite: Taylor and Lee 1984
+    cite: Taylor and Lee 1984; Walmsley et al. 1989
     read: source
     how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
     numbers: {0.25: 'taper of the height map near its border'}
@@ -1070,7 +1070,7 @@ tables:     # lookup tables and single constants in the modules
   history.climate.MONTH_DAY: {status: published, read: standard, cite: 'middle day of each month', what: 'day of the year'}
   history.guard.MAY: {status: prior, cite: own, what: 'layers a run through history may read'}
   history.guard.LAID: {status: prior, cite: own, what: 'drift laid since the ice, taken off the map'}
-  history.peat.START: {status: published, cite: 'start of the Holocene', what: 'years before 1950, about: 11,700 before AD 2000 (Walker 2009) is 11,650'}
+  history.peat.START: {status: published, cite: 'start of the Holocene', what: 'years before 1950, about: 11,700 before AD 2000 (Walker et al. 2009) is 11,650'}
   history.peat.DENSITY: {status: published, read: source, cite: '35 samples of the Dee, Swinnen et al. 2019', what: 'kg/m3 of peat, give or take 63'}
   history.peat.FRESH: {status: published, read: source, cite: 'Frolking et al. 2010', what: 'kg/m3 of fresh litter, the least of theirs'}
   history.peat.OXIC: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'rot a year in air at 10 degC. The paper fits it together with 0.24 % a year in water, for which wold has ROT, 24 times slower: the pair is wold''s own'}
@@ -1158,10 +1158,10 @@ tables:     # lookup tables and single constants in the modules
   engine.params.NITROGEN_COVER: {status: prior, cite: '', what: which ground a surface layer counts as for nitrogen}
   engine.params.CANOPY: {status: prior, cite: '', what: cover and demand of fixed canopies}
   engine.params.ORGANIC: {status: published, read: source, cite: 'UBA 03/2021 section 3.2.3; Mapping Manual p. V-28, eq. 5.47', what: organic acid groups and strength}
-  engine.params.EXCHANGE: {status: published, read: source, cite: 'Posch and Reinds 2003 tables 4, 16, 17', what: 'Gapon and aluminium constants by soil group'}
-  engine.params.EXCHANGE_SD: {status: published, read: source, cite: 'Posch and Reinds 2003 tables 16, 17', what: their scatter}
+  engine.params.EXCHANGE: {status: published, read: source, cite: 'Posch et al. 2003 tables 4, 16, 17', what: 'Gapon and aluminium constants by soil group'}
+  engine.params.EXCHANGE_SD: {status: published, read: source, cite: 'Posch et al. 2003 tables 16, 17', what: their scatter}
   engine.params.SOIL_GROUP: {status: prior, cite: '', what: soil group of each texture}
-  engine.params.TEXTURE_CLASS: {status: published, read: source, cite: 'Posch and Reinds 2003 table 5', what: texture class and clay}
+  engine.params.TEXTURE_CLASS: {status: published, read: source, cite: 'Posch et al. 2003 table 5', what: texture class and clay}
   engine.params.WEATHERING: {status: adapted, read: source, cite: 'Mapping Manual tables 5.13, 5.14; which British rock falls in which class is our reading', what: weathering class by parent material}
   engine.core.STEPS: {status: prior, cite: '', what: 'steps a month of each soil level: a choice between nearness and time. On 153 squares 4 steps put the water 0.02 m from that of 20 at the middle place, one step 0.12 m (experiments/month_steps.yaml)'}
   engine.storage.TOPSOIL_M: {status: prior, cite: '', what: topsoil depth}
@@ -1217,7 +1217,7 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.DRIFT_DOWN: {status: adapted, cite: 'Wealthall et al., Environment Agency W29, section 2.3.1', what: 'm a day down through banded lake clay, cores, Shropshire: the range given, and its geometric middle. Marsh clay before drainage: Cook and Moorby 1993 and North Kent, both secondhand, and their geometric middle'}
   sources.ground.WET_DRIFT_M: {status: prior, cite: experiments/tight_ground.yaml, what: 'm of drift that carry water, where THIN_DRIFT_M has none'}
   sources.ground.THIN_DRIFT_M: {status: prior, cite: 'BGS London memoir, B06069 (head under 2 m, brickearth under 3 m)', what: 'm of thin drift that carry water; peat is a guess'}
-  sources.ground.ROCK_RANGE: {status: adapted, read: source, cite: 'Dixon 2018 and Chandler 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)', what: 'm2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone'}
+  sources.ground.ROCK_RANGE: {status: adapted, read: source, cite: 'Dixon et al. 2018 and Chandler et al. 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)', what: 'm2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone'}
   sources.ground.TIGHT_COVER: {status: prior, cite: '', what: covers that drain slowly}
   engine.core.SHED_MM: {status: prior, cite: experiments/peat_speed.yaml, what: 'longest single move of water out of loose peat, mm; a numerical step'}
   engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}

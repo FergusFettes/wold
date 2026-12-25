@@ -32,8 +32,8 @@ P = {
     "bog_yield": (0.17, "van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat"),
     "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1 with its term for hyperoceanic climates, blanket peat at 0.5 m, on 3 samples of such peat; without the term 1.25e-8 m/s, 28 times more; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
     # fen
-    "fen_yield": (0.12, "Gilman 1990 in Environment Agency 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand"),
-    "fen_supply_mm": (10.0, "Gilvear 1997 in Environment Agency 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40"),
+    "fen_yield": (0.12, "Gilman et al. 1990 in Holman et al. 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand"),
+    "fen_supply_mm": (10.0, "Gilvear et al. 1997 in Holman et al. 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40"),
     # canopies
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
     # storms
@@ -41,7 +41,7 @@ P = {
     "gust_rise": (1.04, "measured: ERA5 set right by 7 of 14 coastal stations asks for 1.04 times the UK map, 1.10 on the outer west coast (experiments/sea_wind.yaml)"),
     "gust_height": (0.001, "UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea"),
     "gust_shake": (0.566, "UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground"),
-    "hill_shear": (2.0, "Taylor and Lee 1984, as revised in 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill"),
+    "hill_shear": (2.0, "Taylor and Lee 1984, as revised by Walmsley et al. 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill"),
     "hill_most": (1.2, "Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 8): probable upper bound of the share gained"),
     "gravel_yield": (0.2, "prior: specific yield of sand and gravel under a floodplain"),
     "gravel_transmits": (300.0, "prior: m2 a day, some 3 m of gravel at 100 m a day; 100 to 1,000 shown (experiments/gravel_floor.yaml)"),
@@ -128,7 +128,7 @@ CANOPY = {
 }
 
 # ---- chemistry ----------------------------------------------------------------------------------
-# VSD: Posch and Reinds 2003 (RIVM 259101012). MM: UNECE Mapping Manual 2004, ch. 5.3. RT: Reinds, Thomas et al. 2021
+# VSD: Posch et al. 2003 (RIVM 259101012). MM: UNECE Mapping Manual 2004, ch. 5.3. RT: Reinds, Thomas et al. 2021
 # (UBA Dokumentationen 03/2021).
 CHEM = {
     "top_m": (0.2, "the mineral layer Reich et al. 2005 sampled"),

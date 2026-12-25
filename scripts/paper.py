@@ -76,10 +76,23 @@ def data() -> str:
     return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE if k in reg))}."
 
 
+def references() -> str:
+    """Every work named, from references.csv."""
+    out = []
+    for r in csv.DictReader((PAPER / "references.csv").open()):
+        v = {k: "" if x in ("not confirmed", "none given") else x.strip() for k, x in r.items()}
+        where = " ".join(x for x in (v["journal_or_publisher"], v["volume"]) if x) + (f", {v['pages']}" if v["pages"] else "")
+        link = f"https://doi.org/{v['doi_or_address']}" if v["doi_or_address"].startswith("10.") else v["doi_or_address"]
+        unsure = "details not confirmed" if "not confirmed" in r.values() else ""
+        parts = [f"**{v['cited_as']}**", v["authors"] + (f" ({v['year']})" if v["year"] else ""), v["title"], where, link, f"*Read:* {v['how_read']}" + (f"; {unsure}" if unsure else "")]
+        out.append("- " + ". ".join(x.rstrip(".") for x in parts if x) + ".")
+    return "\n".join(out)
+
+
 def build() -> str:
     shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
     text = "\n".join(p.read_text() for p in sorted((PAPER / "chapters").glob("*.md")))
-    for name, part in {"boundary": shared, "count": (PAPER / "tables" / "count.md").read_text().strip(), "scores": scores(), "trust": scores(short=True), "assumed": assumed(), "gaps": gaps(), "rules": rules(), "numbers": numbers(), "data": data()}.items():
+    for name, part in {"boundary": shared, "count": (PAPER / "tables" / "count.md").read_text().strip(), "scores": scores(), "trust": scores(short=True), "assumed": assumed(), "gaps": gaps(), "rules": rules(), "numbers": numbers(), "data": data(), "references": references()}.items():
         text = text.replace("{{" + name + "}}", part)
     return text
 
