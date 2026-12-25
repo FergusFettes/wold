@@ -15,7 +15,7 @@ from wold.engine.site import parted, read_cells
 from wold.history.guard import BRITAIN, before
 from wold.store import fetch
 
-SQUARES, YEARS, LAYER_M = 3000, 6, 0.3
+SQUARES, YEARS, LAYER_M, NEAR_M = 3000, 6, 0.3, 0.1
 
 
 def svartberget(deep):
@@ -68,9 +68,10 @@ def hills(out: str) -> None:
                     got = e.year(y)
             area = held.area[:, n + 3 :]
             wet = got["water_depth"][0, :, n + 3 :] <= LAYER_M
-            roots = np.nansum(area * got["wetness"][0, :, n + 3 :], 1) / area.sum(1)
-            share = lambda m, q: (area[q] * wet[q][..., m]).sum() / area[q].sum()  # noqa: E731
-            print(f"  leak {leak} mm a day, {name}: January " + ", ".join(f"{share(0, q):.2f}" for *_, q in bands) + "; July " + ", ".join(f"{share(6, q):.2f}" for *_, q in bands) + "; roots under water, growing season " + ", ".join(f"{roots[q].mean():.2f}" for *_, q in bands))
+            near = got["water_depth"][0, :, n + 3 :] <= NEAR_M
+            roots = np.nansum(area * got["wetness"][0, :, n + 3 :], 1) / np.maximum(area.sum(1), 1e-9)
+            share = lambda m, q, v: (area[q] * v[q][..., m]).sum() / area[q].sum()  # noqa: E731
+            print(f"  leak {leak} mm a day, {name}: January " + ", ".join(f"{share(0, q, wet):.2f}" for *_, q in bands) + "; July " + ", ".join(f"{share(6, q, wet):.2f}" for *_, q in bands) + f"; within {NEAR_M} m, January " + ", ".join(f"{share(0, q, near):.2f}" for *_, q in bands) + ", April " + ", ".join(f"{share(3, q, near):.2f}" for *_, q in bands) + "; roots under water, growing season " + ", ".join(f"{roots[q].mean():.2f}" for *_, q in bands))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+# The share of hill ground with a layer that holds water, for wet and dry ground side by side under trees. Written before it is fitted
+what: "held or free, by the soil's name as in hill_held.yaml, peat left out, on ground over 200 m where no drift is mapped: a logistic curve on the log of water drained a year and on the tangent of the slope"  # hill_share.py
+fitted on: "building pits. Judged on building borings in other 100 km squares, each square foretold from pits outside it"
+marks: # a check and no test: the fall with slope has been seen in both
+  by slope: "within 0.10 of the borings in each of 3 to 5, 6 to 10 and over 11 degrees"
+  score: "a better Brier score than one share for all, and than slope alone, in 95 of 100 draws of 100 km squares"
+  if slope alone does as well: "slope alone is used, and for history nothing is left that grows with time: held ground is then for today's hills only"
+expected: "slope passes, water adds: over slope alone in 80 to 95 of 100 draws, so a near miss"
+care: "two in three of the tight subsoils lie on drift the map leaves out. Scotland, weald's Rannoch among it, has no pit: there the curve is carried past what it was made on"

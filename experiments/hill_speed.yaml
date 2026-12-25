@@ -10,3 +10,10 @@ on British hills:
   mark: "at either end fewer steep squares wet than gentle ones, by 0.2 or more in January. By texture 0.94 of steep land was wet"
   expected: "Svartberget's speeds let most slopes over 11 degrees go dry in July and not in January; Maesnant's change little"
 if it holds: "kept by name, off, for hill trees. No default changes"
+result:  # hill_speed.py; 3,000 hill squares
+  Swedish slope: "MET. Svartberget's speeds put the water 0.72 m down with the layer at 1 m, measured some 0.70; Maesnant's 0.12, texture to the brim. At 0.5 and 2 m the first gives 0.29 and 1.64, so all hangs on how deep the layer lies"
+  British hills: "FAILED, and the other way. In January every held square has water over a tight layer at any speed; over one that leaks 4 mm a day steep land is the wetter, 0.80 for 0.27, for it lies where it rains more"
+  why: "full to the top, soil over a layer at 0.3 m carries 0.02 to 0.07 mm a day by loam's speed and 0.7 to 2.6 by Svartberget's, on 5 to 20 degrees and 140 m from a burn. Winter brings hills more than that. No measured speed empties them"
+  looked at after, roots under water in the growing season, gentle to steep: "tight layer 0.31, 0.46, 0.65, 0.82 by texture and 0.28, 0.39, 0.52, 0.65 by Svartberget's; at 4 mm a day 0.02 to 0.18 and 0.01 to 0.14"
+  so: "the speed is wrong and matters little; what the layer leaks matters most, and it is not measured. And steep soils are free in the pits because fewer of them have a layer, not because they shed the water: the layer's share must fall with slope"
+  use: "no change to the engine. When held ground is built for hill trees it takes Svartberget's speeds, with the leak at both ends"
