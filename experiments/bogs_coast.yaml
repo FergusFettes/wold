@@ -1,0 +1,6 @@
+# Both sets of bogs on the store with rain carried to the coast (coast_rain.yaml), so that bogs and rain agree. Written before the run
+why: "both sets in use were grown on the old rain of 9,388 squares at the coast"
+how: "squares grow each by itself: only those with any changed ground or air are grown, 15,874 of 239,521 for the usual bogs and fens and 1,090 of 18,928 for the bogs in parts, and 1,000 and 300 unchanged ones beside them"
+stop: "an unchanged square off by over 1 cm in the usual set, whose fens were grown on another processor, or by anything in the parts: no file is written"
+expected: "the usual bogs: fewer on the changed squares, by 3 to 15 % of them today, for they lose some 130 mm of rain a year; all Britain's share down by under 1 %. The parts: the same way, and smaller. Fens nearly unmoved"
+no judge: "nothing is scored: the same rules on mended rain. The parts keep their label: fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where"
