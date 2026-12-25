@@ -11,3 +11,15 @@ expected:
   score: "FAILS: too sweet by 0.9 on sand, 0.3 on granite, 0.7 on sandstone, 1.0 on till; rank 0.72; rain 0.70"
   chemistry: "FAILS on sand by 1.5 and on till by 2; near on granite"
 the share of Britain too acid for elm: "for limits of pH 4, 4.5, 5 and 5.5, till the librarian passes elm's: the share of pits of each kind of ground under the limit, laid over the kinds of all Britain; unfarmed pits for the most, all pits for the least; beside what the score and the chemistry call it"
+result:  # acid_ground.py; 2,566 building pits off peat soils, 521 unfarmed. Topsoil pH, England and Wales
+  unfarmed: "middle pH 4.3, a tenth under 3.7 and a tenth over 6.8; fields 6.4. Broadleaved woods 4.4 (124 pits), conifers 4.1, upland grass 3.9, upland heath 3.9, rough grazing 4.8, scrub 5.4"
+  score, read as pH: "FAILS: 1.11 too sweet, middle miss 1.26, where one number for all misses by 0.50. Tells pits under 4.5 at a rank of 0.60, spare rain at 0.71, height 0.72. The rank does not hang on how the score is read"
+  chemistry: "FAILS: 1.85 too sweet; rank 0.71, no better than rain"
+  by kind, measured, score, chemistry: "sand 4.3, 5.1, 7.0 (57 pits); sandstone 4.0, 4.7, 6.6 (58); granite and gneiss 4.1, 4.3, 4.9 (15); clay rocks 4.3, 5.7, 6.7 (178); till 4.5, 5.7, 6.9 (90); chalk and limestone 4.7, 7.2, 7.0 (54), under clay and loess as often as not"
+  against the forecast: "worse on the whole than foretold; the score right on granite; the sweetest error is on chalk, till and clay, not on sand"
+  broadleaved woods alone: "score 1.10 too sweet; 4.0 on sand for 5.1, 4.2 on sandstone for 4.7, 4.3 on clay rocks and till for 5.7, 4.7 on chalk and limestone for 7.2"
+the share of Britain too acid for elm:
+  limits: "wych elm rare under pH 6, lowest British record 4.7 (Thomas 2018, p. 1729, passed by the librarian; water or CaCl2 not said)"
+  under 4.5 and under 5.0: "at most 0.60 and 0.72, by unfarmed pits; at least 0.21 and 0.29, by all pits with their lime; the score says 0.12 and 0.29. Under 5.5: 0.81, 0.41 and 0.54"
+  care: "Scotland and Wales' hills lie in the same kinds of ground but not among the pits of Scotland. For 7,000 years ago the truth lies under the most: less leached, no sulphur, no heath or conifers. Nothing here dates it"
+what the trees make of it: "weald's rule lets base_status cut an elm's entry by half at most and touches neither growth nor death (rates.py, BASE_WEIGHT 0.5, a prior), so a right pH alone would not hold elm back"

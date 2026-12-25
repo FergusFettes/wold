@@ -66,6 +66,14 @@ def main(store: str, folder: str) -> None:
         q = wild & np.isfinite(v)
         acid = ph[q] < 4.5
         print(f"{name}: middle miss {np.median(np.abs(v - ph)[q]):.2f} pH, bias {np.median((v - ph)[q]):+.2f}; one number for all misses {np.median(np.abs(ph[q] - np.median(ph[q]))):.2f}. Rank of pits under 4.5: {ahead(-v[q], acid):.2f}, by spare rain {ahead(spare[q], acid):.2f}, by height {ahead(f['elevation'][r, c][q], acid):.2f}")
+    print("\nby use, middle pH, quarters, share under " + ", ".join(map(str, LIMITS)) + "; the score less it")
+    for u in WILD:
+        q = use == u
+        print(f"  {u:14s} {q.sum():3d} pits: {np.median(ph[q]):.1f} ({np.percentile(ph[q], 25):.1f} to {np.percentile(ph[q], 75):.1f}), " + ", ".join(f"{(ph[q] < x).mean():.2f}" for x in LIMITS) + f"; {np.median((score - ph)[q]):+.2f}")
+    q = use == "deciduous"
+    for n in np.unique(k[q]):
+        if (q & (k == n)).sum() >= FEW:
+            print(f"    deciduous on {n}: {(q & (k == n)).sum()} pits, {np.median(ph[q & (k == n)]):.1f}, score {np.median(score[q & (k == n)]):.1f}, under 5.0 {(ph[q & (k == n)] < 5).mean():.2f}")
     print("\nkind of ground: unfarmed pits, middle pH, quarters; score, chemistry; pH in fields; share of unfarmed (all) pits under " + ", ".join(map(str, LIMITS)))
     land = np.nan_to_num(f["land_fraction"]) * np.isfinite(f["base_status"])
     for n in sorted(np.unique(k), key=lambda n: -land[kind == n].sum()):
