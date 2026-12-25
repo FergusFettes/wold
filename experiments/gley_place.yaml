@@ -1,0 +1,15 @@
+# Can wet (gleyed) soil be told by the kind of ground and the lie of the land at the very spot? Check 4.1 finds none of 41. Written before it was run
+why: "held_up tells tight ground by its kind, rank 0.650 on the build pits, and no rule by kind can pass 0.677 (winter_held.yaml). The pit's own slope alone ranks them at 0.64 (pits_gley.yaml). Trees meet wet soil in the flats and hollows of a square, which wold's habitats could tell apart"
+what the check asks: "two in three of the gleyed found and two in three of the others left alone. With two even bells that takes a rank of 0.73"
+cheap test first, a ceiling and not a rule: "the pit's slope as its surveyor wrote it, better than any map can have it, with held_up and with wold's depth to winter water. Weights are learnt on one half of the 20 km squares and scored on the other, both ways. If the surveyor's slope cannot reach the mark, 50 m terrain cannot"
+data: "2,531 build pits of the National Soil Inventory, gleyed within 40 cm; data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence. Test pits, the 41 gleyed test profiles and the 19 water-held ones stay shut"
+marks:
+  go on to a rule by habitat: "rank 0.72 or more, and at the best cut 0.65 or more of both"
+  drop 4.1 for this winter: "rank under 0.70: the check cannot be passed by what open maps know, and the mark is told as out of reach"
+  between: "only if the terrain's own slope and height over the stream, 50 m, lose less than 0.01 of the rank"
+expected:
+  slope and held_up: "0.69 to 0.71"
+  with wold's depth: "0.70 to 0.72"
+  at the best cut: "0.64 of both"
+  so: "just short: I expect to stop"
+cost: "under a minute on two threads"
