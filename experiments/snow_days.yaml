@@ -61,3 +61,15 @@ rivers, result:  # 195 build gauges
   why: "winters send too much water in the coldest basins under either rule, and this one keeps less snow for spring. The part of a month's cold spells that keeps snow to its end is missing"
   floods: "the flood rule reads no snow, so it does not change"
   verdict: "right for how much snow falls, not for when it leaves. An option, off"
+
+for wights, days and depth at stations, written before any snow depth is read:  # snow_stations.py; asked so that snow can hide grass from deer
+  known already: "a month's store cannot tell days: 0.25, 0.50 and 1.46 of the grid's, the first rule above. Drawn days, the third rule, gave 0.90 under 200 m, 1.19 to 400 m and 1.91 over it, against a grid drawn from few high stations"
+  rule: "the third rule, untouched. Each station's own monthly warmth, the month's rain of its 5 km cell. Depth is the water over 120 kg/m3 (Spencer 2016, p. 79, his best at five Scottish stations; 100 to 150 measured in Teesdale)"
+  seen: "MIDAS daily snow depth, October to April, building stations only: a day counts at 1 cm. Under the Open Government Licence. The half kept for tests is not opened"
+  marks, each for lowland south, uplands and Highland glens:
+    days: "the middle station's days a winter within a quarter of those seen"
+    depth: "the middle station's middle depth, on days with snow, within half as much again either way"
+    cold months: "in months under -1 degC, days within a quarter, for the cold centuries hang on them"
+  expected: "lowland 0.8 to 1.1, PASS; uplands 1.1 to 1.4, a draw; glens 1.3 to 1.7, FAIL, for the rule keeps snow too long where months are cold. Depth 0.7 to 1.3, PASS. Cold months 1.0 to 1.2"
+  care: "Spencer fitted his density at Braemar and Dalwhinnie, so their depths are no test. Under trees nothing is measured here: the catch of the crowns (0.3) and the slower melt (Kuusisto) are used as they stand"
+  if a group fails: "it is told as not known there, and no number is turned to mend it"
