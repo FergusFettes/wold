@@ -200,7 +200,7 @@ There is no single default for the engine alone: a run names its levels.
 |---|---|---|---|---|
 | rules | 12 | 26 | 39 | 39 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 21 | 38 | 15 | 126 |
+| tables | 21 | 38 | 15 | 127 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -210,9 +210,9 @@ There is no single default for the engine alone: a run names its levels.
 | 5, water | 126 | 47 | 37 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 76 | 31 | 41 % |
+| 8, through time | 77 | 32 | 42 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 417 | 211 | 51 % |
+| all | 418 | 212 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1694,6 +1694,7 @@ Lookup tables and single numbers in the modules:
 | finer.MATURE | 1000.0 | prior | none | years after which soil on ground from the sea counts as old | own |
 | history.coast.RES | 1000 | prior | none | m, a cell of the national map | own |
 | history.coast.ABROAD_KM2 | 100 | prior | none | km2, the least dry land outside the store that counts as another country and not a bank | own |
+| history.grown.ON_SILT | fen_on_silt | prior | none | name of the fens' peat in a file grown on the ground before peat and silt | own |
 | history.grown.GONE_M | 0.01 | prior | none | m of peat under which a part of a square that was bog is one no more | own |
 | history.grown.CENTURY | 100 | prior | none | years between moves of peat and sea under the trees | own |
 | exchange.PEAT_BASE | 0.1 | prior | none | base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below | landsim |
