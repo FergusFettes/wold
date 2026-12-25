@@ -320,7 +320,7 @@ $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as mu
 
 ![Rivers of Britain by their mean flow](figures/rivers.png)
 
-*Figure 4.1. River lines of the frozen file with a mean flow of 1 m³/s or more, 25,000 km in all. Flow is the model's and no gauge is drawn. Lines run through the lakes on their way. Contains OS data © Crown copyright and database right. Numbers: `figures/rivers.csv`.*
+*Figure 4.1. River lines of the frozen file with a mean flow of 1 m³/s or more, 25,300 km in all: 14,800 km carry 1 to 5 m³/s, 7,200 km 5 to 20, 2,900 km 20 to 80 and 430 km more than 80. Flow is the model's and no gauge is drawn. Lines run through the lakes on their way. Contains OS data © Crown copyright and database right. Flow rests on HadUK-Grid (Met Office), CHELSA's sunshine and the British Geological Survey's 1:625,000 geology. Numbers: `figures/rivers.csv`.*
 
 ### 4.5 Open water, and the lakes under reservoirs
 
@@ -384,11 +384,11 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 
 ![Habitats of a valley, from above and in section](figures/valley.png)
 
-*Figure 4.2. The rules at work on 50 m pixels in Wensleydale, 8 km by 8 km. The section follows the dashed line. A pixel is drawn as water if water fills half of it, and as riverbank if it holds any bank; the store keeps the true shares. No habitat was checked on the ground. Contains OS data © Crown copyright and database right. Numbers along the line: `figures/valley.csv`.*
+*Figure 4.2. The rules at work on 50 m pixels in Wensleydale, 8 km by 8 km. The section follows the dashed line. A pixel is drawn as water if water fills half of it, and as riverbank if it holds any bank; the store keeps the true shares. No habitat was checked on the ground. Contains OS data © Crown copyright and database right. Channels rest on HadUK-Grid (Met Office) and the British Geological Survey's 1:625,000 geology. Numbers along the line: `figures/valley.csv`.*
 
 ![Where three groups of habitats lie in Britain](figures/habitats.png)
 
-*Figure 4.3. Share of each square kilometre, in the frozen store, squares half land or more. Water, 2 %, is left out. Contains OS data © Crown copyright and database right. Numbers: `figures/habitats.csv`.*
+*Figure 4.3. Share of each square kilometre, in the frozen store, squares half land or more. Water, 2 %, is left out. Contains OS data © Crown copyright and database right. Channels as in figure 4.2. Numbers: `figures/habitats.csv`.*
 
 ### 4.7 Rock, soil and lime
 
@@ -730,7 +730,7 @@ Land nearer to Britain than to Ireland, Man or the Continent, against today's (`
 
 ![Land that is sea today, at four dates](figures/coast.png)
 
-*Figure 8.3. The coast by this rule on the national map, which ends in the North Sea; land beyond its edge is not drawn. No dated shoreline has been set against it. Sea floor: GEBCO 2024. Sea level: PALTIDE (CC BY 4.0). Numbers: `figures/coast.csv`.*
+*Figure 8.3. The coast by this rule on the national map, which ends in the North Sea; land beyond its edge is not drawn. No dated shoreline has been set against it. Today's land: Contains OS data © Crown copyright and database right. Sea floor: GEBCO 2024. Sea level: PALTIDE (CC BY 4.0). Numbers: `figures/coast.csv`.*
 
 **When Britain was last joined to its neighbours** was worked out on a wider map, as far east as Denmark (`experiments/frontier.py`). The range is for a sea 3 m lower to 3 m higher and at spring tide; the 3 m are assumed.
 
