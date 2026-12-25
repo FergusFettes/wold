@@ -47,6 +47,7 @@
 | history.peat.DEEP_M | m of water in which reeds and sedges still lay peat | prior | landsim priors/water.yaml, 1 to 2.5 | none | 2.0 |
 | settings.NAMED | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) | measured |  | own | in the code |
 | finer.LAPSE | K a metre higher, by month, within blocks of 10 km of the 1 km climate (experiments/cell_height.yaml) | measured |  | own | in the code |
+| finer.FORESHORE | m a metre, the least fall of the sea floor off a shore: the 1 km sea floor map is too coarse near land | prior | own | none | 0.01 |
 | finer.MATURE | years after which soil on ground from the sea counts as old | prior | own | none | 1000.0 |
 | history.coast.RES | m, a cell of the national map | prior | own | none | 1000 |
 | history.coast.ABROAD_KM2 | km2, the least dry land outside the store that counts as another country and not a bank | prior | own | none | 100 |

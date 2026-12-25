@@ -1,40 +1,21 @@
 """Arran at 100 m from 11,700 years ago: whether the squares' sums hold, what moves, and what a year costs (arran_ground.yaml).
 
-uv run python experiments/arran_ground.py SQUARES CELLS PEAT_IN.npz BOGS.npz LINES.npz [usual]     WOLD_RAW_PATH set; a minute"""
+uv run python experiments/arran_ground.py SQUARES CELLS PEAT_IN.npz BOGS.npz LINES.npz [none]     WOLD_RAW_PATH set; a minute"""
 
 import sys
 import time
-from dataclasses import replace
-from pathlib import Path
 
 import numpy as np
 
-from wold.exchange import Dealt, MapGround, aged
 from wold.finer import FineGround
-from wold.history.coast import coast
-from wold.history.grown import Grown
-from wold.sources import Raw
-from wold.store import fetch, load_manifest
+from wold.store import fetch
 
-BOX, START, FORESHORE = (185_000, 619_000, 207_000, 653_000), 11_700, 0.01
-
-
-def ground(squares, cells, inputs, bogs, lines, usual=False, none=False, block=10, years=START, seed=1):
-    raw, bare = Raw.default(download=False), MapGround(squares, BOX)
-    base = aged(squares, BOX, bare.at, START)
-    grown = Grown.read(Path(inputs), Path(bogs), *bare.squares, START, bare=True)
-    grown = grown.in_parts() if usual else grown
-    grown = replace(grown, bog=grown.bog * 0) if none else grown
-    by_square = MapGround(squares, BOX, block, Dealt(raw, *bare.squares, bare.fields["dtr"], base, years, seed), 4, grown, lines)
-    f, res = fetch(BOX, "open", cells).fields, load_manifest(cells, "open")["res"]
-    shore = coast(raw, f["land_fraction"], f["elevation"], BOX, res, FORESHORE)
-    at = np.nonzero((np.nan_to_num(f["site_fraction[class]"])[..., 1:].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1))
-    return FineGround(by_square, cells, BOX, aged(cells, BOX, at, START), shore, storms=seed)
+BOX, START = (185_000, 619_000, 207_000, 653_000), 11_700
 
 
 def main(squares, cells, inputs, bogs, lines, which=""):
     t = time.time()
-    g = ground(squares, cells, inputs, bogs, lines, usual=which == "usual")
+    g = FineGround.through_time(squares, cells, BOX, inputs, bogs, lines, START, peat=which != "none")
     s = g.under_squares
     print(f"made in {time.time() - t:.0f} s; {len(g.of):,} land cells in {len(s.at[0])} squares, {g.strays} cells in another's square; {g.lent:.2%} of the ground takes another kind's water")
     n = len(s.at[0])

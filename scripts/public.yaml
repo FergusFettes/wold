@@ -167,6 +167,8 @@ in:
   - experiments/floods.yaml
   - experiments/snow_days.py
   - experiments/peat_nation.yaml
+  - experiments/cell_height.*
+  - experiments/arran_ground.*
 never:
   - experiments/acid_ground.*
   - experiments/sweet_ground.*
@@ -186,8 +188,6 @@ never:
   - experiments/peat_trace_ii.*
   - experiments/raw_air.*
   - experiments/trace_climate.*
-  - experiments/cell_height.*
-  - experiments/arran_ground.*
   - paper/tables/
 waits:
   tests/test_public_copy.py: holds the words it looks for

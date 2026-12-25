@@ -200,7 +200,7 @@ There is no single default for the engine alone: a run names its levels.
 |---|---|---|---|---|
 | rules | 12 | 26 | 38 | 39 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 21 | 38 | 13 | 123 |
+| tables | 21 | 38 | 13 | 124 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -211,8 +211,8 @@ There is no single default for the engine alone: a run names its levels.
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 76 | 31 | 41 % |
-| 9, under a forest | 14 | 11 | 79 % |
-| all | 411 | 208 | 51 % |
+| 9, under a forest | 15 | 12 | 80 % |
+| all | 412 | 209 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1688,6 +1688,7 @@ Lookup tables and single numbers in the modules:
 | history.peat.DEEP_M | 2.0 | prior | none | m of water in which reeds and sedges still lay peat | landsim priors/water.yaml, 1 to 2.5 |
 | settings.NAMED | in the code | measured | own | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) |  |
 | finer.LAPSE | in the code | measured | own | K a metre higher, by month, within blocks of 10 km of the 1 km climate (experiments/cell_height.yaml) |  |
+| finer.FORESHORE | 0.01 | prior | none | m a metre, the least fall of the sea floor off a shore: the 1 km sea floor map is too coarse near land | own |
 | finer.MATURE | 1000.0 | prior | none | years after which soil on ground from the sea counts as old | own |
 | history.coast.RES | 1000 | prior | none | m, a cell of the national map | own |
 | history.coast.ABROAD_KM2 | 100 | prior | none | km2, the least dry land outside the store that counts as another country and not a bank | own |

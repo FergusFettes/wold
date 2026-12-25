@@ -3,6 +3,7 @@ ground. Climate, slopes, soils, storms and shore are the cells' own. Ground wate
 (experiments/cell_rivers.yaml)."""
 
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -10,16 +11,19 @@ from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from .engine import storm
 from .engine.params import DAYS
-from .exchange import CELL_M, MapGround, Window
+from .exchange import CELL_M, Dealt, MapGround, Window, aged
 from .grid import block_mean
 from .history.coast import Coast
-from .history.grown import CENTURY
+from .history.coast import coast as shore_of
+from .history.grown import CENTURY, Grown
 from .settings import mark
+from .sources import Raw
 from .sources.climate import DAYS as MONTHS
 from .store import fetch, load_manifest
 
 MATURE = 1000.0  # years; soil of this age is taken as old, as MapGround has all soil
 LAPSE = np.array([-5.6, -6.4, -7.2, -7.0, -7.2, -7.3, -7.1, -6.7, -6.3, -6.2, -5.7, -5.5]) / 1000  # K a metre by month, within 10 km, in the store's own climate (experiments/cell_height.yaml)
+FORESHORE = 0.01  # least fall of the sea floor off a shore, m a metre
 BY_SQUARE = ("aet_pet_tm", "wetness", "water_depth")  # what each kind of ground takes from its square
 
 
@@ -114,6 +118,22 @@ class FineGround:
             self.fifty = fifty
         self.sun = f["rsds"][self.at] if "rsds" in squares.slow else None
         self.slow, self.slow_of, self.areas, self.crowns = {}, None, self.area, {}
+
+    @classmethod
+    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None) -> "FineGround":
+        """A window from `start` years ago to today: `squares` the national store and `store` the finer cut, with recorded years laid on each century's climate, peat from the two files of
+        `wold peat` (`inputs`, `bogs`; whole squares are cut in parts; `peat` false: none anywhere), rivers from `lines`, and the shore, storms and years of `seed`. Needs the raw maps."""
+        raw = raw or Raw.default(download=False)
+        bare = MapGround(squares, bounds)
+        grown = Grown.read(Path(inputs), Path(bogs), *bare.squares, start, bare=True)
+        grown = grown.in_parts() if grown.way is None else grown
+        grown = grown if peat else replace(grown, bog=grown.bog * 0)
+        weather = Dealt(raw, *bare.squares, bare.fields["dtr"], aged(squares, bounds, bare.at, start), start, seed)
+        f, res = fetch(bounds, "open", store).fields, load_manifest(store, "open")["res"]
+        shore = shore_of(raw, f["land_fraction"], f["elevation"], bounds, res, FORESHORE)
+        dry = [not c["treeless"] for c in load_manifest(store, "open")["classes"]]
+        at = np.nonzero((np.nan_to_num(f["site_fraction[class]"])[..., dry].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1))
+        return cls(MapGround(squares, bounds, block, weather, steps, grown, lines), store, bounds, aged(store, bounds, at, start), shore, seed)
 
     def _above(self, elevation: np.ndarray, land: np.ndarray, res: float) -> np.ndarray:
         """How far (m) each land cell stands over the height that the climate of 1 km is for: the mean of its square, evened between squares."""
