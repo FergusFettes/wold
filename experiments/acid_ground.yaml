@@ -1,0 +1,65 @@
+# How acid is unfarmed ground, and does wold know? Written before any pH was read
+why: "in weald's mixed stands elm, lime and beech leave oak under 1 %; poor acid ground may be what kept oak. The trees meet base_status, a score by rock and cover taken over from landsim and never tested; the chemistry (engine.chemistry, check 4.6) ends lowland sands 1 to 2 pH too high and no tree meets it"
+measured: "National Soil Inventory, building half: topsoil pH, 0 to 0.15 m, by land use. Unfarmed: woods, scrub, heath, rough grazing, upland grass, bog; soils of peat apart. Fields are limed and stand beside"
+care: "what is left as wood and heath is the poorer ground of its kind, planted conifers and the sulphur of the twentieth century acidify, and 7,000 years ago soils had had less time to lose their lime: so unfarmed pits say the most acid that a kind of ground was. All pits, fields and lime with them, say the least"
+read as pH: "the score: 3.5 + 4 of it, the engine's own prior (ph_at_0, ph_at_1). The chemistry: `measured`, 5,000 years under oak's litter, average rain, starting carbonate of acidity.py"
+marks:
+  score: "middle miss under 0.5 pH on unfarmed pits; bias under 0.5 on sand, on granite and on sandstone; tells pits under pH 4.5 from the rest at a rank of 0.70, and better than yearly spare rain does"
+  chemistry: "the same"
+expected:
+  unfarmed pits: "middle pH 4.4; sand 4.2, granite 4.3, sandstone 4.0, till 4.8, chalk 7"
+  score: "FAILS: too sweet by 0.9 on sand, 0.3 on granite, 0.7 on sandstone, 1.0 on till; rank 0.72; rain 0.70"
+  chemistry: "FAILS on sand by 1.5 and on till by 2; near on granite"
+the share of Britain too acid for elm: "for limits of pH 4, 4.5, 5 and 5.5, till the librarian passes elm's: the share of pits of each kind of ground under the limit, laid over the kinds of all Britain; unfarmed pits for the most, all pits for the least; beside what the score and the chemistry call it"
+result:  # acid_ground.py; 2,566 building pits off peat soils, 521 unfarmed. Topsoil pH, England and Wales
+  unfarmed: "middle pH 4.3, a tenth under 3.7 and a tenth over 6.8; fields 6.4. Broadleaved woods 4.4 (124 pits), conifers 4.1, upland grass 3.9, upland heath 3.9, rough grazing 4.8, scrub 5.4"
+  score, read as pH: "FAILS: 1.11 too sweet, middle miss 1.26, where one number for all misses by 0.50. Tells pits under 4.5 at a rank of 0.60, spare rain at 0.71, height 0.72. The rank does not hang on how the score is read"
+  chemistry: "FAILS: 1.85 too sweet; rank 0.71, no better than rain"
+  by kind, measured, score, chemistry: "sand 4.3, 5.1, 7.0 (57 pits); sandstone 4.0, 4.7, 6.6 (58); granite and gneiss 4.1, 4.3, 4.9 (15); clay rocks 4.3, 5.7, 6.7 (178); till 4.5, 5.7, 6.9 (90); chalk and limestone 4.7, 7.2, 7.0 (54), under clay and loess as often as not"
+  against the forecast: "worse on the whole than foretold; the score right on granite; the sweetest error is on chalk, till and clay, not on sand"
+  broadleaved woods alone: "score 1.10 too sweet; 4.0 on sand for 5.1, 4.2 on sandstone for 4.7, 4.3 on clay rocks and till for 5.7, 4.7 on chalk and limestone for 7.2"
+the share of Britain too acid for elm:
+  limits: "wych elm rare under pH 6, lowest British record 4.7 (Thomas 2018, p. 1729, passed by the librarian; water or CaCl2 not said)"
+  under 4.5 and under 5.0: "at most 0.60 and 0.72, by unfarmed pits; at least 0.21 and 0.29, by all pits with their lime; the score says 0.12 and 0.29. Under 5.5: 0.81, 0.41 and 0.54"
+  care: "Scotland and Wales' hills lie in the same kinds of ground but not among the pits of Scotland. For 7,000 years ago the truth lies under the most: less leached, no sulphur, no heath or conifers. Nothing here dates it"
+what the trees make of it: "weald's rule lets base_status cut an elm's entry by half at most and touches neither growth nor death (rates.py, BASE_WEIGHT 0.5, a prior), so a right pH alone would not hold elm back"
+a score by kind of ground and rain, written before it was run:
+  what: "pH of unfarmed topsoil = a number for the kind of ground, drawn to the mean by eight pits' weight, and one slope on the log of yearly spare rain (no less than 50 mm) for all kinds. Fitted on unfarmed building pits; each pit foretold from the pits of other 100 km squares only. The score is (pH - 3.5) / 4, held from 0 to 1"
+  marks: "tells pits under 4.5 at a rank of 0.75, for rain's 0.71; middle miss at most 0.45, for 0.50 by one number; bias within 0.2 on every kind with 15 pits or more"
+  expected: "rank 0.74, miss 0.50: a near miss, as pH in woods varies as much within a kind as between kinds"
+  what it is: "a score of the 1980s, after sulphur and heath. For old ground it is the acid end, until buried soils judge it"
+result, kind of ground and rain:  # each 100 km square foretold from the others
+  verdict: "FAILS all three marks. Rank 0.709 (0.65 to 0.77), rain alone 0.709; middle miss 0.66; bias to +0.61 on sand and +0.41 on chalk and limestone"
+  why: "within one kind and one band of rain pH runs over two to three units, and lies to one side, most pits near 4 and a tail to 7. A mean falls between the two. The kind of ground at 1:625,000 adds nothing to rain"
+the measured spread, tenth, quarter, middle, three quarters, nine tenths:
+  under broadleaved wood and scrub: "all 167 pits 3.9 4.1 4.5 5.8 7.3; sand (23) 3.8 4.0 4.4 6.5 7.2; sandstone (20) 3.8 4.0 4.2 5.2 6.3; clay rocks (52) 3.8 4.1 4.5 5.4 6.3; till (27) 4.1 4.2 4.6 5.8 7.3; chalk and limestone (22) 4.1 4.5 6.0 7.6 7.7; alluvium (12) 3.9 4.2 4.5 5.3 7.2"
+  all unfarmed: "granite and gneiss (15) 3.9 4.0 4.1 4.3 4.6; basalt and the like (15) 3.7 3.8 4.1 4.2 4.6"
+  by yearly spare rain, wood: "under 150 mm (80) 3.9 4.2 5.2 6.9 7.5; 150 to 400 (44) 4.0 4.2 4.7 5.5 7.3; 400 to 900 (31) 3.8 4.0 4.3 4.7 5.4; over 900 (12) 3.9 4.0 4.2 4.4 4.5"
+so: "ground is not one pH a square but a mixture, sour and sweet side by side, and rain says how much of it is still sweet. That share is the next thing to foretell"
+the sweet share, written before it was run:  # sweet_ground.py
+  what: "the share of ground at pH 5 or over, a logistic curve on the log of the water that has drained through since 11,700 years ago: months' rain over evaporation, where over, times the years. Fitted on unfarmed building pits, with a level of its own for broadleaved wood; the wood's level is the one used"
+  backwards: "by 7,000 years ago 4,700 of 11,700 years had drained, so ground was as sweet as today's is where 0.40 of the water passes, at that time's rain. Lime at the start, frost and sulphur since 1800 are left out: the last makes today's too sour, and so the past"
+  marks: "each 100 km square foretold from the others: in each quarter of the pits by water the share within 0.10 of the measured; a better score (Brier) than one share for all, in 95 of 100 draws of squares; under wood, over all, within 0.07"
+  expected: "passes the first two; sweet under wood today 0.40 in the driest quarter and 0.1 in the wettest; Britain 0.20 today and 0.30 at 7,000 BP"
+result, the sweet share:  # sweet_ground.py; 522 building pits, 124 under broadleaved wood
+  by water, driest quarter to wettest: "measured 0.53, 0.30, 0.22, 0.09; foretold from other squares 0.50, 0.33, 0.20, 0.10. PASS"
+  Brier: "0.182, one share for all 0.206; better in all of 1,000 draws. PASS"
+  under wood: "0.32 and 0.32. PASS; wood's own level is of 124 pits, 10 of them in the wettest quarter, none of those sweet"
+  the curve: "log-odds of pH 5 or over: -0.945 under wood, -0.588 on open ground, less 1.239 for each e-fold of water over 400 mm a year"
+  Britain off peat, under wood: "sweet 0.28 today: 0.33 south of 300 km, 0.34 to 580 km, 0.17 north. Scotland is by rain, no pit there"
+  against the forecast: "0.28 for 0.20 expected today, and 0.52 for 0.30 at 7,000 BP"
+FROZEN for one look at buried soils from before farming:
+  the rule: "the wood's curve above, on mean water a year since 11,700 years ago times (11,700 - age) / 11,700, water by HadCM3 as in Beyer et al. 2020"
+  for 7,000 BP: "0.52 of Britain off peat still at pH 5 or over under wood, 0.57 south of 300 km, 0.59 to 580 km, 0.41 north; so about half was too sour for elm, where today it is seven tenths"
+  range: "ground that began to leach 15,000 years ago, as south of the ice, about 0.05 less; pits soured by sulphur would make the true share higher, by how much is not known"
+  against: "buried topsoils with a measured pH or a named soil, each at its own place and age: pH 5 or over, or brown or calcareous soil, is sweet; podzol or pH under 5 is sour. Soils on peat left out. A burial can change pH, so named soils are told apart from measured pH"
+  marks: "the share of sites sweet within 0.15 of the rule's mean for the same places and ages; and a better Brier score than today's curve at the same places. Fewer than 15 sites: a look, no verdict"
+  expected: "barrows stand on sand and chalk by choice, so the first mark is even odds; the second likely"
+  if it fails: "today's curve stands as the sour end, the frozen one is dropped, and nothing is refitted to those sites"
+the look at buried soils, how it is done, by orch's word:
+  steps: "the librarian gathers every site it finds and gives places, ages and rock only; the shares foretold for those are committed (sweet_ground.py sites); then the pH or soil names are opened, once"
+  cautions, written before: "a soil goes on changing under its mound. Barrows were built on chalk and heath more than on clay, and the curve knows no rock. The places are few"
+the curve by age:  # sweet_ground.py map, Britain, mapped peat counted too; every 500 years
+  under wood: "0.98 at 11,500 years ago, 0.77 at 10,000, 0.66 at 9,000, 0.52 at 7,000, 0.42 at 5,000, 0.34 at 3,000, 0.27 today"
+  care: "it starts all ground sweet, granite and quartz sand too, which never held lime: too high there, and most so before 9,000 years ago"
+pH within each, under broadleaved wood, each tenth from least to most: "sour (84 pits) 3.5 3.8 3.9 4.0 4.1 4.2 4.3 4.4 4.5 4.6 4.9; sweet (40) 5.1 5.2 5.4 5.5 6.0 6.4 7.1 7.2 7.4 7.5 7.7"
