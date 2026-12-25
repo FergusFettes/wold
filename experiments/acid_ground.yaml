@@ -87,4 +87,8 @@ result, brown or podzolic:  # brown_ground.py; 266 unfarmed building pits in 25 
   places: "foretold in brown_buried.csv, under wood; not told in words here or in the log while the readers are at work"
   how much it can tell of names: "a true curve passes 77 times in 100, today's curve taken as the true one 27: a look and no verdict, as for pH"
   leans: "heath and cleared ground are more podzolic than wood by this same curve, much more: a barrow raised on heath will look as if the curve had failed. The readers note what stood there, where it is told"
-  scorer: "names against this curve only, pH against the sweet curve only; every row named, with why where it is not called; not known where the two readers part the verdict or part on over 2 places"
+  scorer: "names against this curve only, pH against the sweet curve only; every row named, with why where it is not called"
+the look at buried soils:
+  closed: "not testable with the soils known to us (the librarian): of older ones seven were found, two of them likely sealed before 7,000 years ago, for the fifteen needed. The 21 stay shut; curves, forecasts and scorer are kept frozen"
+  if it is ever taken: "each place against its own forecast, under wood or on open ground (brown_buried_open.csv, sweet_buried_open.csv), by what the two readers say stood there. Calls they part on, calls by one alone and ground not told are run both ways, and the outcome must be the same in all, or it is not known; so too where they part on over 2 places. It is called a look, never passed or failed"
+  care: "the wood level of the names curve comes from 71 pits in woods of today; woods were left on some soils and cleared from others, so part of it is where people left wood"

@@ -3,11 +3,14 @@ over now; `names`, did its maker call it brown and not podzolic.
 
 uv run python experiments/sweet_buried.py foretell ph|names STORE PLACES.csv [late]    before anything of their soils is known; a file there is not written over
 uv run python experiments/sweet_buried.py score ph|names ONE.csv TWO.csv               two blind readers. id; share, 0 to 1, of sweet or of brown; why, where a row
-                                                                                       is not called; near, yes for a soil near the line. Rows of one place count as one"""
+                                                                                       is not called; near, yes for a soil near the line; stood, wood or open, empty where not told.
+                                                                                       Each place against its own forecast, rows of one place as one. What the readers part on,
+                                                                                       or was not told, is run both ways, and the outcome must be the same in all"""
 
 import csv
 import sys
 from collections import defaultdict
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -25,20 +28,24 @@ def ground(rock: str) -> str:
 
 
 def foretell(what: str, store: str, path: str, late: str = "") -> None:
+    """Two files: under wood, and on open ground."""
     import brown_ground
     import sweet_ground
 
-    out, curve = HERE / f"{FILES[what]}{'_late' * bool(late)}.csv", {"ph": sweet_ground, "names": brown_ground}[what].FROZEN
-    assert not out.exists(), f"{out} is there already; a forecast is not written over"
-    rows = list(csv.DictReader(open(path)))
+    curve, rows = {"ph": sweet_ground, "names": brown_ground}[what].FROZEN, list(csv.DictReader(open(path)))
     ages = [(float(q["age_young"]) + float(q["age_old"])) / 2 for q in rows]
-    got = sweet_ground.through_time(store, [*ages, 0.0], curve)
-    with open(out, "w", newline="") as f:
-        to = csv.writer(f, lineterminator="\n")
-        to.writerow(NAMES)
-        for i, (q, a) in enumerate(zip(rows, ages, strict=True)):
-            at = 1229 - int(float(q["y"]) // 1000), int(float(q["x"]) // 1000)
-            to.writerow([q["id"], q["one_place"] or q["id"], f"{a:.0f}", q["age_sure"], *(f"{got[k][at]:.3f}" for k in (i, -1))])
+    for ground in ("", "_open"):
+        out = HERE / f"{FILES[what]}{ground}{'_late' * bool(late)}.csv"
+        if out.exists():
+            print(f"{out.name} is there already; a forecast is not written over")
+            continue
+        got = sweet_ground.through_time(store, [*ages, 0.0], curve * [1, not ground, 1])
+        with open(out, "w", newline="") as f:
+            to = csv.writer(f, lineterminator="\n")
+            to.writerow(NAMES)
+            for i, (q, a) in enumerate(zip(rows, ages, strict=True)):
+                at = 1229 - int(float(q["y"]) // 1000), int(float(q["x"]) // 1000)
+                to.writerow([q["id"], q["one_place"] or q["id"], f"{a:.0f}", q["age_sure"], *(f"{got[k][at]:.3f}" for k in (i, -1))])
 
 
 def kinds(*paths: str) -> None:
@@ -52,8 +59,13 @@ def kinds(*paths: str) -> None:
 
 
 def foretold(what: str) -> list[dict]:
-    kind = {q["id"]: q["ground"] for q in csv.DictReader(open(KINDS))}
-    return [q | {"late": late, "ground": kind[q["id"]]} for p, late in ((HERE / f"{FILES[what]}.csv", "no"), (HERE / f"{FILES[what]}_late.csv", "yes")) if p.exists() for q in csv.DictReader(open(p))]
+    """Every row, with both its forecasts: `frozen` and `today` under wood, and the same with ` open` on open ground."""
+    kind, out = {q["id"]: q["ground"] for q in csv.DictReader(open(KINDS))}, []
+    for end, late in (("", "no"), ("_late", "yes")):
+        if (HERE / f"{FILES[what]}{end}.csv").exists():
+            wood, bare = (list(csv.DictReader(open(HERE / f"{FILES[what]}{g}{end}.csv"))) for g in ("", "_open"))
+            out += [q | {"late": late, "ground": kind[q["id"]], "frozen open": o["frozen"], "today open": o["today"]} for q, o in zip(wood, bare, strict=True)]
+    return out
 
 
 def places(rows: list[dict], *names: str) -> np.ndarray:
@@ -64,13 +76,21 @@ def places(rows: list[dict], *names: str) -> np.ndarray:
     return np.array([np.mean(v, 0) for v in at.values()])
 
 
-def marks(rows: list[dict], lean: str) -> tuple[bool, str]:
-    s, old, now = places(rows, lean, "frozen", "today").T
-    gain, rng = (now - s) ** 2 - (old - s) ** 2, np.random.default_rng(0)
-    better = np.mean([gain[rng.integers(len(s), size=len(s))].mean() > 0 for _ in range(5000)])
-    near, sharper = abs(s.mean() - old.mean()) <= WITHIN, gain.mean() > 0
-    return near and sharper, (f"seen {s.mean():.2f}, foretold {old.mean():.2f} by the frozen curve and {now.mean():.2f} by today's; within {WITHIN}: {'yes' if near else 'no'}; "
-                              f"Brier {np.mean((old - s) ** 2):.3f} for {np.mean((now - s) ** 2):.3f}: {'better' if sharper else 'no better'}, in {better:.0%} of draws of places")  # fmt: skip
+def marks(rows: list[dict]) -> tuple[bool, np.ndarray]:
+    s, old, now = places(rows, "seen", "told", "now").T
+    gain = np.mean((now - s) ** 2) - np.mean((old - s) ** 2)
+    return abs(s.mean() - old.mean()) <= WITHIN and gain > 0, np.array([s.mean(), old.mean(), now.mean(), gain])
+
+
+def runs(rows: list[dict]) -> list[tuple[bool, np.ndarray]]:
+    """The marks every way round: parted calls all high and all low, calls by one reader alone kept and left out, ground not told all wood and all open."""
+    out = []
+    for lean, alone, untold in product((max, min), (True, False), ("wood", "open")):
+        some = [q for q in rows if alone or len(q["calls"]) == 2]
+        if some:
+            ends = ["" if (q["stood"] or untold) == "wood" else " open" for q in some]
+            out.append(marks([q | {"seen": lean(q["calls"]), "told": q["frozen" + e], "now": q["today" + e]} for q, e in zip(some, ends, strict=True)]))
+    return out
 
 
 def read(path: str, known: set) -> dict:
@@ -87,30 +107,33 @@ def read(path: str, known: set) -> dict:
 
 
 def score(what: str, one: str, two: str) -> None:
-    told = foretold(what)
+    told, rows = foretold(what), []
     a, b = (read(p, {q["id"] for q in told}) for p in (one, two))
-    rows = []
     for q in told:
-        v = [float(r[q["id"]]["share"]) for r in (a, b) if q["id"] in r]
-        if len(v) == 2:
-            line = any((r[q["id"]].get("near") or "").strip() == "yes" for r in (a, b))
-            rows.append(q | {"leaning high": max(v), "leaning low": min(v), "near": line})
+        if by := [r[q["id"]] for r in (a, b) if q["id"] in r]:
+            stood = {(r.get("stood") or "").strip() for r in by}
+            if odd := stood - {"", "wood", "open"}:
+                raise SystemExit(f"row {q['id']}: what stood there is wood, open or empty, not {odd}")
+            near = any((r.get("near") or "").strip() == "yes" for r in by)
+            rows.append(q | {"calls": [float(r["share"]) for r in by], "near": near, "stood": stood.pop() if len(by) == 2 and len(stood) == 1 else ""})
     count = lambda v: len({q["place"] for q in v})  # noqa: E731
-    print(f"{what}: {len(rows)} of {len(told)} rows called by both readers, {count(rows)} of {count(told)} places left; the readers part on {count([q for q in rows if q['leaning high'] != q['leaning low']])} places")
+    odds = lambda v: count([q for q in v if len(q["calls"]) == 1 or len(set(q["calls"])) == 2])  # noqa: E731
+    print(f"{what}: {count(rows)} of {count(told)} places left; the readers part on {odds(rows)}; stood under wood {count([q for q in rows if q['stood'] == 'wood'])}, "
+          f"open {count([q for q in rows if q['stood'] == 'open'])}, not told or parted {count([q for q in rows if not q['stood']])}")  # fmt: skip
     sets = {"ALL PLACES": rows, "without the late ones": [q for q in rows if q["late"] == "no"], "ages that are sure": [q for q in rows if q["age_sure"] == "yes"], "without those near the line": [q for q in rows if not q["near"]]}
     for name, some in sets.items():
-        if not some:
+        got = runs(some)
+        if not got:
             print(f"{name}: none")
             continue
-        got = {lean: marks(some, lean) for lean in ("leaning high", "leaning low")}
-        ways = {v[0] for v in got.values()}
-        few, apart = count(some) < LEAST, count([q for q in some if q["leaning high"] != q["leaning low"]]) > ODDS
-        print(f"{name}, {count(some)} places: " + ("under 15, a look and no verdict" if few else "not known" if len(ways) == 2 or apart else "PASS" if ways == {True} else "FAIL"))
-        for lean, (ok, text) in got.items():
-            print(f"  {lean}: {'both marks met' if ok else 'not met'}; {text}")
-    print("by ground, places: sweet leaning high and sour; foretold frozen, today's")
+        ways, v = {bool(ok) for ok, _ in got}, np.array([w for _, w in got])
+        word = "too few places to say" if count(some) < LEAST else "not known" if len(ways) == 2 or odds(some) > ODDS else "both marks met" if ways == {True} else "not met"
+        print(f"{name}, {count(some)} places. A look: {word}. Marks met in {sum(ok for ok, _ in got)} of {len(got)} ways round")
+        lo, hi = v.min(0), v.max(0)
+        print(f"  seen {lo[0]:.2f} to {hi[0]:.2f}; foretold {lo[1]:.2f} to {hi[1]:.2f} by the frozen curve, {lo[2]:.2f} to {hi[2]:.2f} by today's; Brier better than today's by {lo[3]:+.3f} to {hi[3]:+.3f}")
+    print("by ground, places: seen at most and at least; foretold under wood, and on open ground")
     for g in sorted({q["ground"] for q in rows}):
-        v = places([q for q in rows if q["ground"] == g], "leaning high", "leaning low", "frozen", "today")
+        v = places([q | {"most": max(q["calls"]), "least": min(q["calls"])} for q in rows if q["ground"] == g], "most", "least", "frozen", "frozen open")
         print(f"  {g}, {len(v)}: " + ", ".join(f"{x:.2f}" for x in v.mean(0)))
 
 
