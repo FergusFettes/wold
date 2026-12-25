@@ -18,7 +18,15 @@ from wold.store import fetch
 
 TAKE, PLAIN_CANOPY = nation.take, Engine._canopy
 END, CATCH, LATE = 9_700, 0.3, 11_000
-ARMS = {"open": (False, False, peat.START), "wood, wold's own": (True, False, peat.START), "wood, on top": (False, True, peat.START), "wood from 11,000": (False, True, LATE)}
+ARMS = {  # by wold's own rule or not; more rain caught than on open ground; more breathed, of what the air asks; from when
+    "open": (False, 0, 0, peat.START),
+    "wood, wold's own": (True, 0, 0, peat.START),
+    "wood, on top": (False, CATCH, 0, peat.START),
+    "wood from 11,000": (False, CATCH, 0, LATE),
+    "pine": (False, 0.24, 0.18, peat.START),
+    "pine, less caught": (False, 0.16, 0.18, peat.START),
+    "pine from 11,000": (False, 0.24, 0.18, LATE),
+}
 TOLD = (11_500, 11_000, 10_500, 9_700)
 
 
@@ -30,14 +38,14 @@ def crowned(self):
 
 def one(args):
     path, s, arm, kind = args
-    own, top, since = ARMS[arm]
+    own, catch, breathe, since = ARMS[arm]
     Engine._canopy = crowned if own else PLAIN_CANOPY
     peat.range = lambda *a: range(a[0], END, a[2]) if len(a) == 3 else range(*a)  # the first two thousand years alone
     if kind == "parts":
 
         def take(z, k):
             p, at = TAKE(z, k)
-            return p, lambda age: dried(at(age), top and age <= since)
+            return p, lambda age: dried(at(age), (catch, breathe) if age <= since else (0, 0))
 
         nation.take = take
         z = np.load(path)
@@ -52,12 +60,12 @@ def one(args):
     with np.load(path) as z:
         p, at = TAKE(z, s)
     peat.Engine = Engine
-    bog, _ = peat.bogs(p, lambda age: dried({v: a[:1] if v == "pet" else a for v, a in at(age).items()}, top and age <= since), 1, **nation.month(20), washes=3.0)
+    bog, _ = peat.bogs(p, lambda age: dried({v: a[:1] if v == "pet" else a for v, a in at(age).items()}, (catch, breathe) if age <= since else (0, 0)), 1, **nation.month(20), washes=3.0)
     return bog[:, 0].T[:, None]
 
 
-def dried(k, on):
-    return k | {"pr": k["pr"] * (1 - CATCH)} if on else k
+def dried(k, more):
+    return k | {"pr": k["pr"] * (1 - more[0]), "pet": k["pet"] * (1 + more[1])}
 
 
 def main(path, ready):

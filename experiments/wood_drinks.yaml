@@ -22,3 +22,11 @@ measured woods, written before their run:
   pine: "beside wet heath on peat in the Cairngorms it catches 0.24 more of the rain and breathes 0.18 more of what the air asks (Haria and Price 2000, tables 4 and 5); beside heather in Aberdeenshire it catches 0.16 more over a year (Wang et al. 2018). Laid on wold's open ground as the gap: 0.24 and 0.18, and 0.16 and 0.18"
   birch: "no wood beside open wet hill was found. Young birch over living bog moss, in tanks: a close stand lost less than bare moss, a thin one about the same (Limpens et al. 2014). So birch is the open arm"
   expected of pine: "0.30 to 0.45 of Arran's tight ground bog by 11,000 for 0.87 open; from 11,000 on, 0.87"
+result of measured woods:  # share of tight ground bog by 11,000 and by 9,700 years ago
+  pine: {Arran: [0.09, 0.32], Arran in parts: [0.00, 0.01], north: [0.07, 0.17], hills south: [0.05, 0.11]}
+  pine, less caught: {Arran: [0.23, 0.43], Arran in parts: [0.01, 0.02], north: [0.10, 0.25], hills south: [0.10, 0.17]}
+  pine from 11,000: {Arran: [0.87, 0.91], Arran in parts: [0.21, 0.21], north: [0.36, 0.39], hills south: [0.35, 0.37]}
+  birch: "as open, for nothing measured gives it more"
+  forecast: "MISSED: pine holds back more than foretold"
+  so: "pine that stands first keeps most tight ground from bog; pine that comes after 700 years finds the bogs begun. What wold lacks is the race between the first woods and the first peat, and trees by kind"
+  care: "one old pinewood at 1,000 mm of rain, its shares from a water account and the heath's catch never measured, laid on 1,400 mm. A bog once begun is not given back here, whatever grows on it. Whether pine lives on such wet ground is not asked"
