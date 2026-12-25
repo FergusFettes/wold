@@ -72,3 +72,12 @@ the form for the past, result:  # both ends, near and far, within 0.3 points of 
   dates, usual bogs, far end: "none at 12 % of 208 places, as now; in time with those as misses 83.7 %, 80.3 now. The dated places come back"
   where it parts, looked at after: "land under 200 m in the north: working bogs 25.4 % now, 38.1 with the old lines, 28.5 with mapped streams. Uplands go 36.0 to 43.9. Whether the mapped streams of the northern low ground are burns or ditches is not known; that is where the answer hangs"
   so: "the better air cannot be taken on with streams mended on uplands only. With all mapped streams it can, but part of that success may be today's ditches"
+
+the last arm, written before the file it runs on is made:  # by orch's word the last form of this map, whichever way it comes out
+  form: "uplands as mapped, without streams wholly in peat; northern land under 200 m as mapped without the ditches, by wold-maps's rule at two strengths, one that leaves some ditches in and one that takes some burns out; southern land under 200 m on the old lines. The rule is made from the map of streams alone, by someone who has not seen these results"
+  run: "working bogs by the sun, both strengths, on the 7,971 squares"
+  a check first, seconds: "if the middle way on northern low ground stays over 300 m at both strengths, it is the uplands form again, which failed, and nothing is grown"
+  it holds if: "at both strengths bog covers 15.2 to 19.2 % of ground, and leads the wettest ground by 2.2 points or more"
+  it fails if: "at either strength it is outside that, or leads by under 1.2. In between it is a draw, and a draw changes nothing"
+  expected: "17 to 18.5 % of ground, and a lead of 0.5 to 2: amount met, lead a draw or a fail, for the southern moors stay wrong"
+  then: "written up, and the line rests till water held in the soil over rock is built (GAP 29)"
