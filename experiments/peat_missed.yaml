@@ -24,3 +24,23 @@ marks:
   thin: "if over half of the missed ground is thinner than 0.4 m, nothing changes"
   a rule is worth taking on: "it finds half of the largest piece, at least 60 % of the squares it adds are mapped peat in the country as a whole, and no country has under 40 %, on 50 km blocks drawn again nine times in ten above 55 %"
   after that: "whether it is a default is orch's and wold-engine's, as it changes water, soil and trees; a fresh test needs squares or a map not yet seen"
+result:  # experiments/peat_missed.py on gb-68f4a91, 95,592 build squares, 15,925 of them mapped peat; 11,960 missed
+  where, squares and share of all missed:  # England, Scotland, Wales
+    wet lowland: "365, 3,503, 15: 32.5 %"
+    other hill: "1,518, 2,066, 18: 30.1 %"
+    hill in reach: "502, 2,104, 154: 23.1 %"
+    patch: "356, 1,298, 35: 14.1 %"
+    dry country: "14, 0, 0: 0.1 %. Fens, cut or drained, are not what is missed"
+  how thick:
+    Scotland, three quarters of the missed: "by the 1:250,000 soil map the missed squares are 42 % peat, 49 % mineral soil under a peaty top, 9 % neither. A peaty top is up to 0.5 m by the survey's word (Handbook 8). Squares we find are 69 and 25 %"
+    England: "on 13 missed squares with probes 37 % has no peat, 38 % 0.1 to 0.4 m, 20 % 0.4 to 1 m, 5 % more. Few squares, and moor and lowland apart: 0.29 m in the middle on hills, 0.10 in wet lowland"
+    all told: "61 % of the missed ground is thinner than the surveys' peat or has none; 55 if only half of England's is"
+  against what was expected: "Scotland 75 % as foretold. FAILED on the largest piece: wet lowland and not hills in reach. FAILED on thickness: over half is thin, where under a third was foretold"
+  rules, squares they add and how many are mapped peat:
+    hill: "9,764, 52 % right: Scotland 62, England 64, Wales 10. 45 % of the largest piece. FAILS"
+    patch: "1,571, 61 %, one draw in twenty under 53; Wales 25; none of the largest piece. FAILS"
+    both: "10,863, 53 %. FAILS"
+    Scottish soil map, half peat: "2,832 in Scotland, 89 %. No fair score, as the peat map was partly drawn from it. 21 % of the largest piece. Its licence passes on only on equal terms, and asks that its owner be told"
+  so: "by the mark for thin ground nothing changes. A square half under a peaty top is mapped as peat and is mineral soil to a root that goes deeper"
+  what the check asks: "peat and peaty soil together in England and part of Scotland, deep peat in Wales. Of Scottish squares half peat by the soil map the geology finds 47 %, and 66 % of those it names are: no fresh test, and the check stays as it is"
+  not known: "what trees make of 0.2 to 0.5 m of peaty top: wold gives them mineral soil there, with no store of peat water and no bog. Not tried"
