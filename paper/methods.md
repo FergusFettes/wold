@@ -169,7 +169,7 @@ All these numbers are assumed.
 
 **A channel begins** where the ground drained reaches 1 km² (assumed), or 16 km² on bare chalk. The second is measured: natural rivers on bare chalk begin, at the middle one, below 17.2 km² in the south of England (328 heads) and 9.2 km² in the north (30 heads). On mixed ground each km² counts by its own threshold (rule `where channels begin`).
 
-**A box cut from the country has a catch.** A river that rises outside the box comes out too small, unless a wider box is given for its upstream land. `wold cut` warns when a mapped river loses more than a tenth of its channels upstream. No river in the national store does. The twelve test places were cut in windows of 21 km with one more around it; at two, Newark and Glen Affric, the window alone would lose most of the river, so their whole basins were read (`experiments/cut_off.py`).
+**A box cut from the country has a catch.** A river that rises outside the box comes out too small, unless a wider box is given for its upstream land. `wold cut` warns when a mapped river loses more than a tenth of its channels upstream. No river in the national store does. The twelve trial places of the runs with trees were cut in windows of 21 km with one more around it; at two, Newark and Glen Affric, the window alone would lose most of the river, so their whole basins were read (`experiments/cut_off.py`).
 
 ### 4.4 Runoff and the river lines
 
@@ -212,7 +212,7 @@ $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as mu
 
 ### 4.5 Open water, and the lakes under reservoirs
 
-**A cut has one of three waters.** `present` is the map as it is. `natural` leaves out what people dug. `wild` is `natural` with the natural lakes that a dam enlarged given back. The national store of this report is `wild`; the twelve test places were cut as `natural`.
+**A cut has one of three waters.** `present` is the map as it is. `natural` leaves out what people dug. `wild` is `natural` with the natural lakes that a dam enlarged given back. The national store of this report is `wild`; the twelve trial places were cut as `natural`.
 
 **What counts as dug** (rule `water without what people dug`; the limits are assumed):
 
@@ -243,7 +243,7 @@ In the national store 317 km² of reservoir, 444 km² of drain and canal, and 51
 
 Shares are of the squares that are half land or more. **The limits are assumed.** The bands follow an idea of Swenson et al. (2019), not read. No measurement of habitat areas has been set against them (check 1.3, not built).
 
-**Height over the stream** is a pixel's height less that of the channel pixel it drains to (Nobre et al. 2016, not read). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
+**Height over the stream** is a pixel's height less that of the channel pixel it drains to (Nobre et al. 2011, not read). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
 
 **Floodplain** (rule `floodplain by flow path`). Ground is flooded if it stands no higher over its river than
 
@@ -264,8 +264,8 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 | steep | 0 | 0.005 | by slope | assumed |
 | other land | 0 | 0 | by slope | assumed |
 
-- *Bank scour.* Janes et al. (2017, table 5) mapped 0.0023 to 0.0091 of a channel's width worn away each year, as means of seven groups of English and Welsh rivers. Shared over a strip one channel wide on both banks, that is a yearly chance of 0.0012 to 0.0046 of losing a stand. The value is near the middle.
-- *Bank flood days.* Rivers of England and Wales top their banks on about 2 days a year, with 0.4 to 11 across 29 rivers (Nixon 1959, secondhand; `GAP 7`).
+- *Bank scour.* Janes et al. (2017, table 5) mapped 0.0023 to 0.0091 of a channel's width worn away each year, as means of seven groups of English and Welsh rivers. Shared over a strip one channel wide on both banks, that is a yearly chance of 0.0012 to 0.0046 of losing a stand. The value is near the middle. Where the strip is held at 5 or 30 m and not one channel wide, the true chance differs.
+- *Bank flood days.* 29 rivers of England and Wales flow over their banks 0.6 % of the time, just over 2 days a year (Nixon 1959, by way of Soar and Thorne 2001, p. 158; `GAP 7`).
 - *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). So the floodplain is given 2.2 days. Runs with weald also let each year's days follow the cube of the flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). The flow is that of the stream beside the place. Trees feel these days; the soil gets no water from them (`GAP 25`). Days with water left standing in hollows are not counted (`GAP 23`).
 
 **Parts.** The ground that is neither water, bank nor floodplain is also kept in five equal parts, sorted by how fast they drain: slope over the way to the nearest channel (rule `five parts of a square`). Only the peat of section 8.1 uses them, by name.
@@ -574,7 +574,7 @@ The second set fails for time, too late; it is nearer the mapped amount of bog, 
 **Land is what stands above the sea of its day.** For each century, a square of 1 km is sea if its height is under the sea's level there and the sea can reach it from the edge of the map (`wold.history.coast`; `experiments/coast.yaml`).
 
 - *Height* is that of the national store where there is land today, and of GEBCO's 2024 grid of the sea floor elsewhere.
-- *The sea's level* by thousand years and place is that of Bradley et al. (2011), from the tidal data of Scourse et al. (2024), with straight lines between dates.
+- *The sea's level* by thousand years and place is that of Bradley et al. (2011), as the PALTIDE data give it (Scourse et al. 2024; CC BY 4.0), with straight lines between dates.
 - *What is left out.* The sea floor is today's. No bank, mud or cliff has moved, so where the sea has laid mud since, the model floods the land too late or too early by an amount nobody has measured here.
 
 Land nearer to Britain than to Ireland, Man or the Continent, against today's (`experiments/coast.py`):
@@ -942,14 +942,15 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 
 - *The national store of this report* carries CC BY 4.0 with the credits of its ten sources, listed in Appendix C.
 - *A source with unclear terms* counts as closed. It may be used on the machine that holds it, by name, and what is made with it says so.
-- *The code's own licence* is not chosen yet.
+- *The code* is under Apache 2.0. That does not cover the data.
 
 ### 14.4 What is not given out
 
 | What | Why |
 |---|---|
 | river gauges' flows (National River Flow Archive) | its terms do not let them be passed on. Scores and credits are given |
-| soil pits and the soil map used for scoring | terms not yet settled |
+| soil pits and the soil map of LandIS, used for scoring | whether every file read was open to any user is not settled |
+| soil profiles of the SPADE collection within WoSIS | for non-commercial use only. The rest of WoSIS is open, CC BY 4.0 |
 | stores with a depth to bedrock from the BGS thickness model | for non-commercial use only |
 | stores with drowned land | a guess (section 8.3) |
 | runs on two past climates whose makers state no terms | no permission. No figure from them is in this report |
@@ -961,4 +962,4 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 
 *Consulted directly:* Allen et al. 1998, FAO-56, chapters 3 and 4. Clilverd et al. 2013, doi 10.1080/02626667.2013.774089. Agricultural Land Classification JP069 2025, tables 14 and 15, p. 52. Bugmann 1996, pp. 2060 to 2061. EN 1991-1-4, equations 4.7 and 4.8. Environment Agency 2009, flood storage report, table 4.1. Forestry Commission Bulletin 114, figures 2.2 and 2.12, pp. 13 to 14. Gilman et al. 1992, section 3.2. Grimm et al. 2020. Heinemeyer 2023, table A5.4. Helfter et al. 2015, table 2. Jackson et al. 1996, table 1. Janes et al. 2017. Johnson 1967, table 29. Laing 2023, figures 2.3.5 to 2.3.8. Leeson et al. 2025 (data). Levy and Gray 2015, figure 1. Leopold and Maddock 1953, p. 9. Mapping Manual 2004, chapter 5.3. McCartney and de la Hera 2004 (abstract). Nardi et al. 2019, eq. 1. Peacock et al. 2019. Posch and Reinds 2003. Rawls et al. 1983, table 2. Reich et al. 2005. SCI P394, figure 5.1, p. 20. Smart et al. 2013. Stutter et al. 2011. UBA 03/2021. Van der Schaaf 1999, chapter 6 and appendix D. Petit and Pauquet 1997. Spencer 2016, sections 5.1 and 5.5. House et al. 2016, Boxford groundwater levels, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6. Stutter et al. 2026, riparian water tables, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2. Frolking et al. 2010, Earth System Dynamics 1. Swinnen et al. 2019, Biogeosciences 16.
 
-*Cited through other works:* Li et al. 2018. Pawson et al. 2008. Payne et al. 2016, its table of dates alone. Reimer et al. 2020, the curve alone. Scourse et al. 2024, the data alone. Beyer, Krapp and Manica 2020. Brutsaert 2008. Clymo 1984. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).
+*Cited through other works:* Bradley et al. 2011 and Ward et al. 2016, as data in PALTIDE. Murray and Pullar 1910, areas of lochs alone. Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051. Soar and Thorne 2001, p. 158 and section 5. Li et al. 2018. Pawson et al. 2008. Payne et al. 2016, its table of dates alone. Reimer et al. 2020, the curve alone. Scourse et al. 2024, the data alone. Beyer, Krapp and Manica 2020. Brutsaert 2008. Clymo 1984. Gardner 1958. Hargreaves and Samani 1985. Hey and Thorne 1986. Huber 2019. Montgomery and Dietrich 1994. Nixon 1959. O'Loughlin 1986. Oliver et al. 1983. Pike 1964. Plummer and Busenberg 1982. Rawls et al. 1992. Santore et al. 1995. Schouwenaars 1990. Swenson et al. 2019. Thornthwaite 1948. Turc 1954. Willmott et al. 1985. Kuusisto 1980 (its abstract).

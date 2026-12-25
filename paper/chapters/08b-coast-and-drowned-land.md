@@ -3,7 +3,7 @@
 **Land is what stands above the sea of its day.** For each century, a square of 1 km is sea if its height is under the sea's level there and the sea can reach it from the edge of the map (`wold.history.coast`; `experiments/coast.yaml`).
 
 - *Height* is that of the national store where there is land today, and of GEBCO's 2024 grid of the sea floor elsewhere.
-- *The sea's level* by thousand years and place is that of Bradley et al. (2011), from the tidal data of Scourse et al. (2024), with straight lines between dates.
+- *The sea's level* by thousand years and place is that of Bradley et al. (2011), as the PALTIDE data give it (Scourse et al. 2024; CC BY 4.0), with straight lines between dates.
 - *What is left out.* The sea floor is today's. No bank, mud or cliff has moved, so where the sea has laid mud since, the model floods the land too late or too early by an amount nobody has measured here.
 
 Land nearer to Britain than to Ireland, Man or the Continent, against today's (`experiments/coast.py`):

@@ -42,7 +42,7 @@ rules:
     code: [habitat._carry, habitat.route]
     equation: 'height = z - z(channel pixel) + H * max(1 - W / pixel, 0)'
     status: adapted
-    cite: Nobre et al. 2016 (height above nearest drainage)
+    cite: Nobre et al. 2011 (height above nearest drainage)
     read: unread
     how: a channel narrower than its pixel lies one bank height below the pixel's ground; mapped water is at the terrain's height
   where channels begin:
