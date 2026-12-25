@@ -2,18 +2,22 @@
 
 uv run python experiments/burns_old.py pieces STORE LINES OUT.npz       two minutes; WOLD_RAW_PATH set
 uv run python experiments/burns_old.py ditch PIECES.npz [judge T K G]    seconds
-uv run python experiments/burns_old.py ways PIECES.npz WAYS.npz LINES T K G     the way to a channel on the squares of burns.py; a minute"""
+uv run python experiments/burns_old.py ways PIECES.npz WAYS.npz LINES T K G     the way to a channel on the squares of burns.py; a minute
+uv run python experiments/burns_old.py nation PIECES.npz WAYS-BRITAIN.npz LINES STORE DIR     DIR/ways-NAME.npz for all Britain and DIR/ways-squares-NAME.npz for those of burns.py; a minute"""
 
+import hashlib
 import itertools
+import json
 import re
 import sys
 import zipfile
+from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pyogrio
 import shapely
-from burns import FAR, KINDS, NORTH_KM, SPOT, UPLAND_M, spread
+from burns import CREDIT, FAR, KINDS, NORTH_KM, SPOT, SPOTS, UPLAND_M, spread
 from rasterio.features import rasterize
 from rasterio.transform import Affine
 from scipy.spatial import cKDTree
@@ -130,5 +134,34 @@ def ways(path: str, before: str, lines: str, *way: str) -> None:
             print(f"{name:34}{on.sum():5}  {np.median(w['taken'][on]):4.0f} |", " ".join(f"{np.median(v[on]):5.0f}" for v in out.values()), f"| {np.median(out['neither'][on] / w['taken'][on]):.2f}")
 
 
+
+def nation(path: str, britain: str, lines: str, store: str, folder: str) -> None:
+    """Mean way, m, from the ground of each square kilometre to the nearest channel. `lines`: the river lines alone; `mapped`: the map's streams with them; `far`: those without streams
+    wholly in peat on the open geology map. `upland`: true over 200 m. Row 0 is the north, as a store has it; nan off the land. The file by squares has them in the order of peat_sample.npz."""
+    z, w = np.load(path), np.load(britain)
+    keep = ~(z["in_peat"] & ~z["on_lines"])[z["which"]]
+    tree = cKDTree(np.concatenate([z["at"][keep], z["shore"], course(lines)]), balanced_tree=False, compact_nodes=False)
+    at = np.argwhere(np.isfinite(w["lines"]))
+    k = (np.arange(SPOTS) + 0.5) * 1000 / SPOTS
+    dy, dx = (v.ravel() for v in np.meshgrid(k, k, indexing="ij"))
+    way = np.full(w["lines"].shape, np.nan, "f4")
+    for a in np.array_split(at, 40):
+        spots = np.stack([(a[:, 1, None] * 1000 + dx).ravel(), (BRITAIN[3] - a[:, 0, None] * 1000 - dy).ravel()], 1)
+        d = np.minimum(tree.query(spots, distance_upper_bound=FAR, workers=2)[0], FAR)
+        way[a[:, 0], a[:, 1]] = d.reshape(len(a), -1).mean(1)
+    way = np.clip(way, w["mapped"], np.maximum(w["lines"], w["mapped"]))  # ways over FAR are cut off above, and not by the river lines
+    up = np.nan_to_num(fetch(BRITAIN, "open", store).fields["elevation"]) > UPLAND_M
+    out = {"lines": w["lines"], "mapped": w["mapped"], "far": way, "upland": up}
+    about = {"what": nation.__doc__, "lines": Path(lines).stem, "from": Path(britain).stem, "map": "OS VectorMap District; peat by BGS Geology 625k", "licence": "Open Government Licence v3.0",
+             "credit": CREDIT + ". Contains British Geological Survey materials (c) UKRI", "bounds": BRITAIN}
+    with np.load(Path(__file__).with_name("peat_sample.npz")) as q:
+        few = {"square": q["square"], "at": q["at"]} | {k: v[q["at"][:, 0], q["at"][:, 1]] for k, v in out.items()}
+    for kind, v in (("ways-", out), ("ways-squares-", few)):
+        to = Path(folder) / f"{kind}{hashlib.sha256(b''.join(x.tobytes() for x in v.values())).hexdigest()[:8]}.npz"
+        np.savez_compressed(to, **v, about=json.dumps(about))
+        on = v["upland"] & np.isfinite(v["far"])
+        print(to, f"{np.isfinite(v['far']).sum():,} squares, {on.sum():,} upland; there, middle:", " ".join(f"{k} {np.median(v[k][on]):.0f}" for k in ("lines", "mapped", "far")))
+
+
 if __name__ == "__main__":
-    {"pieces": pieces, "ditch": ditch, "ways": ways}[sys.argv[1]](*sys.argv[2:])
+    {"pieces": pieces, "ditch": ditch, "ways": ways, "nation": nation}[sys.argv[1]](*sys.argv[2:])

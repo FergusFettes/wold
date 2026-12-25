@@ -159,7 +159,6 @@ in:
   - experiments/worse_years.yaml
   - experiments/beaver_reach.py
   - experiments/beaver_reach.yaml
-  - experiments/burns.py
   - experiments/burns.yaml
   - experiments/drowned_air.py
   - experiments/drowned_air.yaml
@@ -196,6 +195,7 @@ waits:
   experiments/bog_set.py: leans on peat_dates, peat_sample
   experiments/finer_air.*: tells results of a climate without terms
   experiments/peat_dates.*: tells results of a climate without terms
+  experiments/burns.py: leans on peat_dates, peat_sample
   experiments/peat_early.py: leans on peat_dates, peat_sample
   experiments/peat_sample.*: tells results of a climate without terms
   experiments/perched.*: tells what soil pits show

@@ -17,6 +17,10 @@ expected:
   full enough: "short of the field by 1.5 to 3 times on gullied peat, near it elsewhere. Mark 2 may fail"
   hollows: "too many channels on steep ground, a way of 80 to 120 m, and too few on flat peat. Mark 3 fails, chance of a pass 0.2"
 what is not decided here: "whether bogs then lie right. That is wold-engine's to run, on the building squares"
+places found, written before the map was measured over them:  # the librarian's hill-streams-1.md
+  walked: "Shiny Brook, West Yorkshire, 2.4 km2 of gullied blanket peat, 11.15 km a km2 of channel that flows all year (Burt and Gardiner 1982); upper Dove above Hollinsclough, 8.05 km2 of enclosed hill farmland, 2.50 (Ovenden and Gregory 1980)"
+  mark 2 with two places: "the middle is their mean ratio, walked over mapped, and each is told by itself. One is the most gullied kind of ground there is, so the mean says little of hills at large"
+  expected: "Shiny Brook 2 to 3 times short, the Dove 1.1 to 1.4. Mean 1.6 to 2.2: mark 2 fails, by the peat"
 result:  # burns.py, 7,971 squares, 2,009 of them upland, 25 December 2026. Ways are the mean of a square, in the middle square
   uplands: "taken now 483 m; by the map 140; by the rule for hollows 151. The map's is 0.33 of what is taken, a tenth of squares under 0.15 and a tenth over 0.68. Mark 1 PASSES, and by more than was foretold"
   the north alone: "481, 137 and 136 m"
