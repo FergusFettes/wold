@@ -61,3 +61,12 @@ the level, set before the pits were looked at under it:
   source: "Gregory et al. 2011, Defra SP1106 sub-project 3, table 2, areas on the 1:250,000 National Soil Map by Avery's groups, summed by the librarian: surface-water gley 34,827 km2, ground-water gley 11,605, peat 4,583, of 125,704"
   taken: "both gleys over all soil but peat, 0.383 of England's and Wales's mineral ground. Both, as check 4.1 counts both and gentle slope is a sign of either; the librarian's advice was surface-water gley alone, 0.288, as the rule by tight subsoil is about that. Both cuts are shown"
   what it can say: "the pits and that map are one survey's work, and the pits' share was seen before, so the level cannot be judged by them. Ranking can. The level is judged in Scotland, by a published share the librarian keeps back"
+result, the level:  # gley_nation.py level
+  both kinds, 0.383 of England's and Wales's mineral ground: "cut 1.246: 0.57 of the gleyed pits found, 0.74 of the others left. England 0.42 wet, Wales 0.17, Scotland 0.14"
+  surface water alone, 0.288: "0.44 and 0.83; Scotland 0.07"
+  where it errs, build pits: "by spare rain, mm a year, gleyed and called: under 50 0.48 and 0.61, 50 to 150 0.41 and 0.46, 150 to 300 0.40 and 0.24, 300 to 600 0.36 and 0.28, 600 to 1,000 0.43 and 0.20, over 1,000 0.40 and 0.11. Over 300 m high 0.51 and 0.09. Within each band it ranks at 0.61 to 0.74"
+  so: "not shown to Scotland. The pits are gleyed as often where it is wet as where it is dry, and there on steeper ground"
+rain over slope, written before it was run:
+  what: "in place of gentle slope, the spare rain of December to March over the slope (its tangent, no less than that of 0.1 degree): what a slope must shed by what drives it off. Ranked over the country and added to the rank of held_up as before. No weight. Chosen after the table above"
+  marks: "rank over 0.697; the gap between called and gleyed at most 0.15 in every band of rain, for 0.29 now; at the published level 0.60 of both"
+  expected: "rank 0.71; the largest gap 0.15 to 0.2; 0.61 and 0.71; Wales 0.35, Scotland 0.35. Missed thin peat called wet more than ground without, at last"
