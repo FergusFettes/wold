@@ -28,7 +28,7 @@ flowchart LR
 | Rivers | `rivers`, `rivernet` | Rivers as linked lines with flow, width, depth and speed; and which cell drains to which |
 | Water engine | `engine`, `engine.core`, `engine.water`, `engine.params`, `engine.site`, `engine.squares`, `engine.held`, `engine.weather`, `engine.stream`, `engine.flood`, `engine.storage`, `engine.storm`, `engine.chemistry` | Snow, soil water, the water table, open bog, fen and floodplain, by the month, for each habitat of each place. Also flood days, the year's strongest gust, and soil acidity |
 | Through time | `history`, `history.guard`, `history.climate`, `history.start`, `history.peat`, `history.sea`, `history.coast`, `history.grown`, `history.drowned`, `history.nation` | Climate of the last 12,000 years, bare ground to start from, peat that grows on the engine's own water, and the sea that backs up rivers and takes land |
-| For a tree model | `exchange`, `settings`, `rooting` | A window of a national store that meets the trees every so many years; settings on file |
+| For a tree model | `exchange`, `finer`, `settings`, `rooting` | A window of a national store that meets the trees every so many years; settings on file |
 | Ways over land | `gates` | Where the cheapest ways across a piece of ground squeeze together |
 | Accounts | `provenance`, `provenance.walk`, `cards`, `cli` | A source for every number, scores against measurements, the command line |
 

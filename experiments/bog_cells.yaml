@@ -8,3 +8,9 @@ marks:
   simplest: "if slope alone beats it by 0.02 or more, the parts are laid by slope and said to be"
 expected: {rule: "0.60 to 0.66", slope alone: "0.60 to 0.66, level with the rule", height: "0.52 to 0.60, blanket peat lying high", way: "0.50 to 0.55"}
 drop it if: "under 0.55: then a cell's bog is a share of its ground, the same all over the square"
+result:  # bog_cells.py: 2,604 borings in eight boxes, 474 on peat; 207 squares with both
+  slope over way: "0.581 [0.520 0.661]: FAILS the mark"
+  slope alone: "0.656 [0.610 0.709], over a half in all eight boxes, 0.60 to 0.77; ahead of the rule by 0.009 to 0.135"
+  beside it: "way 0.522 [0.434 0.583]; height 0.496 [0.373 0.597]; wetness of the cell 0.618 [0.565 0.693]"
+so: "bog lies on the gentlest cells of its square, by the clause written before the look. How much of a square is bog still comes from parts ranked by slope over way"
+care: "the winner is told on the borings that chose it, and no others have been asked. Four borings in five stand on round 100 m, so many lie in a neighbour's cell. Peat today is what cutting, draining and burning left. England and Wales only"

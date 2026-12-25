@@ -24,8 +24,8 @@ BY_SQUARE = ("aet_pet_tm", "wetness", "water_depth")  # what each kind of ground
 
 
 def shares(slow: np.ndarray, free: np.ndarray, of: np.ndarray, squares: int, many: int) -> np.ndarray:
-    """How much of each cell lies in each of the `many` equal parts of its square's free ground, slowest to drain first: (cells, many), adding up to the cell's `free` ground.
-    `slow`, (cells, pieces), is how fast equal pieces of a cell's free ground drain, slope over way; nan counts as slowest. Cells of one speed share alike in the order they come."""
+    """How much of each cell lies in each of the `many` equal parts of its square's free ground, lowest `slow` first: (cells, many), adding up to the cell's `free` ground.
+    `slow`, (cells, pieces), orders equal pieces of a cell's free ground, as their slope does; nan counts as lowest. Cells of one speed share alike in the order they come."""
     cells, pieces = slow.shape
     v, piece, square = np.nan_to_num(slow, nan=0.0).ravel(), np.repeat(free / pieces, pieces), np.repeat(of, pieces)
     order = np.lexsort((v, square))
@@ -46,8 +46,8 @@ class FineGround:
     of the same window, its classes the same. It answers as `MapGround` does, on the cells of `store`.
 
     `climate`: the averages of each century on the cells, `aged(store, bounds, at, start)`, as of the squares; a cell over or under its square's height is put right by LAPSE. The years swing about them as they do about the squares'. Without it the store's own stand in every year.
-    A kind of ground that a cell has and its square has not takes the water of the nearest kind by wetness that the square has. A bog lies on the cells that drain slowest: each of the square's parts
-    that is bog takes the ground that holds the same place in the order of slope over way to a stream, so its area by square is that of the squares' run.
+    A kind of ground that a cell has and its square has not takes the water of the nearest kind by wetness that the square has. A bog lies on the gentlest cells: each of the square's parts
+    that is bog, slowest to drain first, takes the ground that holds the same place in the order of slope (experiments/bog_cells.yaml), so its area by square is that of the squares' run.
     `coast`: land and sea on the cells by century (history.coast, with `res`); a cell goes whole. Land today that was sea is water till the sea leaves it; then its
     `soil_maturity` counts from nought, and a bog comes on it only after as long as its square's took to come from bare ground. Land that is sea today is not in the store and stays water.
     `storms`: a seed, as in MapGround, with the cells' own lift; give it here and not to `squares`."""
@@ -91,8 +91,8 @@ class FineGround:
         self.own = {"soil_depth": np.nan_to_num(f["soil_depth[class]"][self.at]), "base_status": np.nan_to_num(f["base_status[class]"][self.at], nan=0.5)}
         if squares.parted:
             free = (self.area * squares.under_bog).sum(1)
-            slow = f["part_drain"][self.at] if "part_drain" in f else np.tan(np.radians(np.nan_to_num(f["slope"][self.at]))).reshape(-1, 1)
-            self.free, self.parts = free, shares(np.asarray(slow, float), free, self.of, len(squares.at[0]), squares.grown.bog.shape[2])
+            slope = f["part_slope"][self.at] if "part_slope" in f else np.tan(np.radians(np.nan_to_num(f["slope"][self.at]))).reshape(-1, 1)
+            self.free, self.parts = free, shares(np.asarray(slope, float), free, self.of, len(squares.at[0]), squares.grown.bog.shape[2])
         self.dried = None
         if coast is not None:
             if squares.grown is None:

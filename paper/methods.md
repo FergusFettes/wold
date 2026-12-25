@@ -198,9 +198,9 @@ There is no single default for the engine alone: a run names its levels.
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 12 | 26 | 38 | 38 |
+| rules | 12 | 26 | 38 | 39 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 20 | 38 | 13 | 122 |
+| tables | 21 | 38 | 13 | 123 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -211,8 +211,8 @@ There is no single default for the engine alone: a run names its levels.
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 76 | 31 | 41 % |
-| 9, under a forest | 11 | 9 | 82 % |
-| all | 408 | 206 | 50 % |
+| 9, under a forest | 14 | 11 | 79 % |
+| all | 411 | 208 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1518,6 +1518,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **water for trees on a map** (adapted; read: source). `years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC` *Source:* weald's ground contract. ground for a tree model over a window of the national map.
 
+**water of squares on finer cells** (prior; read: none). `a cell takes the water of its own kind of ground in its square; tas = its climate + LAPSE x (its height - the evened mean of its square); a square's parts that are bog lie on the cells that hold the same place in the order of slope` *Source:* own. a window on cells finer than 1 km, by name (experiments/arran_ground.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground.
+
 **land the sea has taken** (prior; read: none). `own height and drift; slopes, soil and rock of one of the 30 squares of the lowland nearest in slope on the same drift` *Source:* own. a guess by name, in a store of its own that is not passed on.
 
 **water handed down the river** (prior; read: none). `what a square may take in a month = what those above it had, less what they took, plus what they gave, over its own land` *Source:* own. a month of water balance along the net of squares, with no days on the way.
@@ -1685,6 +1687,8 @@ Lookup tables and single numbers in the modules:
 | history.peat.BOG_M | 0.1 | published | source | m of peat that makes a bog | Swinnen et al. 2019 |
 | history.peat.DEEP_M | 2.0 | prior | none | m of water in which reeds and sedges still lay peat | landsim priors/water.yaml, 1 to 2.5 |
 | settings.NAMED | in the code | measured | own | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) |  |
+| finer.LAPSE | in the code | measured | own | K a metre higher, by month, within blocks of 10 km of the 1 km climate (experiments/cell_height.yaml) |  |
+| finer.MATURE | 1000.0 | prior | none | years after which soil on ground from the sea counts as old | own |
 | history.coast.RES | 1000 | prior | none | m, a cell of the national map | own |
 | history.coast.ABROAD_KM2 | 100 | prior | none | km2, the least dry land outside the store that counts as another country and not a bank | own |
 | history.grown.GONE_M | 0.01 | prior | none | m of peat under which a part of a square that was bog is one no more | own |

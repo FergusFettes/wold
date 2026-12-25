@@ -5,7 +5,7 @@ from pathlib import Path
 from .walk import READ, STATUSES, Book
 
 MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.squares", "engine.storm", "engine.flood", "engine.params",
-           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "history.nation", "exchange", "rivernet", "settings",
+           "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "history.nation", "exchange", "finer", "rivernet", "settings",
            "engine.stream", "cut", "split", "grid", "card", "sources.terrain")
 NO_RULES = {  # modules not walked, and why
     "cards": "keeps scores", "cli": "hands on what it is told", "licence": "sorts licences", "release": "lays out files and draws the card's picture", "store": "writes and reads files",
@@ -17,7 +17,7 @@ NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "BEDS", "FOLLOW", "NODATA"},
     "engine.core": {"SOIL", "TABLE", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES", "GROUND"},
     "engine.water": {"CW", "T_SNOW", "T_RAIN", "EASY", "MELT_RULES", "SNOW_RULES"},
-    "history.drowned": {"UNITS", "UNITS_LAYER", "MATERIAL", "THICKNESS", "REST", "ALSO", "CLIMATE", "SET", "ICE_CLAY", "TILL", "SAND", "BARE", "BORROWED"}, "history.nation": {"FLOODPLAIN", "ARMS", "KEYS", "COMMANDS"},
+    "finer": {"BY_SQUARE"}, "history.drowned": {"UNITS", "UNITS_LAYER", "MATERIAL", "THICKNESS", "REST", "ALSO", "CLIMATE", "SET", "ICE_CLAY", "TILL", "SAND", "BARE", "BORROWED"}, "history.nation": {"FLOODPLAIN", "ARMS", "KEYS", "COMMANDS"},
     "rivernet": {"PIXEL_M", "ACROSS", "NORTH"},
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES"},
     "engine.params": {"P", "VALUE", "CHEM"},

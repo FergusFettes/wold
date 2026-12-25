@@ -23,13 +23,13 @@ def store(ny, nx, share, high):
 
 @pytest.fixture
 def made(monkeypatch):
-    """The left square has a floodplain on its west side; the right one is slope, and its last column of cells is sea. Slopes drain faster to the east."""
+    """The left square has a floodplain on its west side; the right one is slope, and its last column of cells is sea. Slopes steepen to the east."""
     fine = np.zeros((N, 2 * N, 3))
     fine[:, :3, 1], fine[:, 3:, 2] = 1, 1
     fine[:, -1] = [1, 0, 0]
     high = np.tile(np.arange(2.0 * N), (N, 1))
     coarse = np.array([[[0, 0.3, 0.7], [0.1, 0, 0.9]]])
-    f = {"squares": store(1, 2, coarse, np.array([[4.5, 14.0]])), "cells": store(N, 2 * N, fine, high) | {"part_drain": np.tile(np.arange(2.0 * N)[None, :, None] + 1, (N, 1, 5))}}
+    f = {"squares": store(1, 2, coarse, np.array([[4.5, 14.0]])), "cells": store(N, 2 * N, fine, high) | {"part_slope": np.tile(np.arange(2.0 * N)[None, :, None] + 1, (N, 1, 5))}}
 
     def read(path, bounds, r, c):
         one = np.ones((len(r), 3))
@@ -79,7 +79,7 @@ def test_a_cell_over_its_square_is_colder(made):
     assert np.allclose(out[0, 5] - 9.0, 990 * finer.LAPSE, atol=0.02) and np.allclose(out[5, 5] - 9.0, -10 * finer.LAPSE, atol=0.02)
 
 
-def test_bog_lies_on_the_cells_that_drain_slowest_and_keeps_its_area(made):
+def test_bog_lies_on_the_gentlest_cells_and_keeps_its_area(made):
     _, squares = made
     s = squares()
     g = FineGround(s, "cells", BOX)

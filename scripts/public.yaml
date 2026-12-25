@@ -186,6 +186,8 @@ never:
   - experiments/peat_trace_ii.*
   - experiments/raw_air.*
   - experiments/trace_climate.*
+  - experiments/cell_height.*
+  - experiments/arran_ground.*
   - paper/tables/
 waits:
   tests/test_public_copy.py: holds the words it looks for
