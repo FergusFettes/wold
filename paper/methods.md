@@ -1388,7 +1388,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **one soil store** (published; read: source). `E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)` *Source:* Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9. levels simple (a month at a step, as the source) and fine (20 steps).
 
-**water from under the soil** (adapted; read: secondhand). `E = D until `free` mm are gone; then dW/dt = -D W / (Wmax - free), solved exactly over a step` *Source:* Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994. option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml.
+**water from under the soil** (adapted; read: secondhand). `dW/dt = P - D until `free` mm are gone, then P - D W / (Wmax - free); what is over Wmax drains; rain P and demand D even over the step, solved exactly` *Source:* Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994. option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml.
 
 **two soil layers** (prior; read: secondhand). `each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots` *Source:* shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996. level detailed, 20 steps a month; what the top cannot give is asked of the layer below.
 

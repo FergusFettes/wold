@@ -298,8 +298,8 @@ rules:
     read: source
     how: levels simple (a month at a step, as the source) and fine (20 steps)
   water from under the soil:
-    code: [engine.water.simple, engine.water._left, engine.core.Engine._root]
-    equation: 'E = D until `free` mm are gone; then dW/dt = -D W / (Wmax - free), solved exactly over a step'
+    code: [engine.water.simple, engine.water._through, engine.core.Engine._root]
+    equation: 'dW/dt = P - D until `free` mm are gone, then P - D W / (Wmax - free); what is over Wmax drains; rain P and demand D even over the step, solved exactly'
     status: adapted
     cite: Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994
     read: secondhand

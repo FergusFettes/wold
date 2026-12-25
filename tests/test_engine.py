@@ -918,6 +918,12 @@ def test_a_deep_store_gives_in_full_and_then_slows():
     assert left(370.0, free=187.0) == 270 and left(250.0) > 150  # ForClim's rule has slowed by then
     assert left(183.0, free=187.0) == pytest.approx(183 * np.exp(-100 / 183))
     assert left(233.0, free=187.0) == pytest.approx(left(233.0 - 50, free=187.0) * np.exp(50 / 183))  # the free part goes first
+    for w, wet, d in ((300.0, 40.0, 110.0), (150.0, 90.0, 60.0), (360.0, 100.0, 30.0), (120.0, 0.0, 130.0), (183.0, 20.0, 80.0)):
+        x, drawn, drained = w, 0.0, 0.0
+        for _ in range(12):
+            x, e, q = eq._through(x, 370.0, 183.0, wet / 12, d / 12)
+            drawn, drained = drawn + e, drained + q
+        assert eq._through(w, 370.0, 183.0, wet, d) == pytest.approx((x, drawn, drained), abs=1e-9)  # one step does for a month
     deep = np.where(np.isin(PLACES.habitats, ("mid_slope", "steep")), 370.0, 0.0) * np.array([[1.0], [0], [0]])
     on = lambda p, **more: Engine(p, ["simple"], ["simple"], ["on"], **more)  # noqa: E731
     dry = {"tas": TAS[None], "pr": 0.5 * PR[None], "pet": 1.6 * PET[None]}

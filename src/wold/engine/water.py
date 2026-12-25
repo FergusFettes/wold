@@ -83,12 +83,32 @@ def _snow(snow, p, white, dt, thaw):
 
 
 @nb.njit(cache=True)
-def _left(w, dry, d):
-    """What is left after drawing d in full down to `dry` mm and then in proportion to what is left, exactly, so that a step's length hardly tells."""
-    if w - d >= dry:
-        return w - d
-    over = max(w - dry, 0.0)
-    return (w - over) * math.exp(-(d - over) / dry)
+def _through(w, cap, dry, wet, d):
+    """The store, what is drawn and what drains, over a step in which `wet` mm come and `d` mm are asked, both evenly: dw/dt = wet - d while over `dry` mm are left,
+    wet - d w / dry below that, and what will not fit drains. Exact, so a step may be a month."""
+    drawn, drain, left = 0.0, max(w - cap, 0.0), 1.0
+    w -= drain
+    if d <= 0:
+        over = max(w + wet - cap, 0.0)
+        return w + wet - over, 0.0, drain + over
+    for _ in range(3):  # it crosses `dry` once at most
+        if w > dry or (w == dry and wet >= d):
+            net = wet - d
+            if net >= 0:
+                over = max(w + net * left - cap, 0.0)
+                return w + net * left - over, drawn + d * left, drain + over
+            t = min(left, (dry - w) / net)
+            w1 = w + net * t if t == left else dry
+        else:
+            ends = wet * dry / d  # where rain and roots balance
+            t = min(left, dry / d * math.log((ends - w) / (ends - dry))) if ends > dry else left
+            w1 = ends + (w - ends) * math.exp(-d * t / dry) if t == left else dry
+        drawn += w + wet * t - w1
+        w = w1
+        left -= t
+        if left <= 0:
+            break
+    return w, drawn, drain
 
 
 @nb.njit(cache=True)
@@ -104,13 +124,16 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0
     demand the store does not. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
-    e = min(CW * dt * w / max(cap, 1e-9), d) if free <= 0 else w - _left(w, cap - free, d)
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
-    w1 = w + wet - e
-    drain = max(w1 - cap, 0.0)
-    w1 = min(w1, cap)
-    if w1 < 0:
-        e, w1 = e + w1, 0.0
+    if free > 0:
+        w1, e, drain = _through(w, cap, cap - free, wet, d)
+    else:
+        e = min(CW * dt * w / max(cap, 1e-9), d)
+        w1 = w + wet - e
+        drain = max(w1 - cap, 0.0)
+        w1 = min(w1, cap)
+        if w1 < 0:
+            e, w1 = e + w1, 0.0
     rise = min(reach, d - e)
     return w1, 0.0, snow, pi, e + rise, d, rise, drain
 
