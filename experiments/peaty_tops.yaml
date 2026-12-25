@@ -1,0 +1,26 @@
+# Mineral soil under 0.1 to 0.5 m of peaty top, which wold gives as plain mineral soil. Written before the runs
+why: "about half of the Scottish peat that wold misses is such ground (peat_missed.yaml). Trees meet it as neither wet nor sour"
+measured: "Soil map of Scotland, 1:250,000 (James Hutton Institute): the share of each square that is peat, and that is mineral soil with a peaty top. Squares of the peat map's building part only"
+first, what wold has: "the usual national peat, depth today by square: none, under 0.5 m, 0.5 m and more. Do squares of thin grown peat hold the peaty tops?"
+the rule: "two steps, each a logistic share. Peaty or peat, by the log of water drained a year, warmth from May to September and the log of slope; then, of that, the part that is peat, by the same three. Peaty tops are what is left"
+marks: "each 100 km square foretold from the others. Peaty or peat: middle miss of the share under 0.15 and squares half so told at a rank of 0.85, over water alone. Peaty tops by themselves: the miss smaller than by one share for all by a tenth"
+expected:
+  what wold has: "peaty tops 0.25 to 0.35 of the ground whatever the depth grown: no"
+  the rule: "peaty or peat passes, rank 0.88. Peaty tops by themselves fail: they lie between dry ground and bog, and three numbers a square do not find an edge"
+care: "the map drew its peaty soils partly by height and slope, so a rule by them is partly the mapper's own. Another country has none of this"
+result:  # peaty_tops.py; 30,844 building squares of Scotland, peat 0.23 of the ground, peaty top 0.28
+  what wold has: "no. Peaty top is 0.17 of the ground where no peat grew, 0.27 where 0.05 to 0.5 m did, 0.44 where 0.5 to 1.5 m, 0.33 over that. FORECAST WRONG in part: it does follow the grown peat, but at the wrong depth"
+  what that shows: "wold grows half a metre or more over 48 % of squares; the map has 0.34 of their ground as peat and near 0.4 as mineral soil under a peaty top. It lays one deep bog over a square that is a mixture"
+  peaty or peat: "FAILS: middle miss 0.27 for 0.15; rank 0.78 for 0.85, and water alone ranks as well; peat grown 0.74"
+  peaty tops alone: "PASS: mean miss 0.203 for 0.257 by one share; squares half of it at a rank of 0.74, water alone 0.72"
+so: "off, and not to be carried on by curves: rain says as much. The error worth mending is the whole-square bog. Peat grown in parts of a square (GAP 27, working bogs) is the rule that can hold thin and deep side by side; its thin parts are to be judged on these shares"
+peat grown in five parts of a square, written before it was run:  # peaty_tops.py parts; out/bog-set/plants-sample.npz, the working bogs, on hand
+  what: "today's depth of each part: 0.5 m and over is peat, 0.1 to 0.5 m a peaty top, on the sample's building squares of Scotland, against the map's shares. Nothing fitted"
+  marks: "peat, and peat with peaty tops, each with a smaller mean miss of the share than whole-square bogs; mean shares within 0.10 of the map's"
+  expected: "peat passes; peaty tops come out at a third of the map's, as bogs soon grow through half a metre: FAILS on tops"
+result, peat in parts:  # 2,689 building squares of Scotland in the sample
+  peat: "0.24 of the ground, the map 0.23, whole-square bogs 0.49. Mean miss of a square's share 0.197, whole squares 0.398, one share for all 0.229. Squares half peat at a rank of 0.73, whole squares 0.63. PASS"
+  peat with peaty tops: "0.34 of the ground for 0.52; mean miss 0.304, whole squares 0.291. FAILS both marks"
+  peaty tops: "0.11 for 0.29, as foretold: a part either grows no peat or goes on through half a metre"
+  care: "the parts were not set on this map; the working bogs were chosen on peat depth and amount elsewhere, so this is a check and no choice. Rain was not run beside them here"
+  so: "the working bogs are the better peat for Scotland by a wide margin. What still lacks is thin peat that stays thin"
