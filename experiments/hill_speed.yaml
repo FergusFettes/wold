@@ -1,0 +1,12 @@
+# How fast water runs through hill soil over a layer. Written before hill_speed.py was run; the Swedish sums were roughed out by hand first
+why: "the engine takes the speed of a slab of soil from its texture: 0.16 m a day in loam, 0.52 in sandy loam. Hill soils are measured at 0.81 (Maesnant, whole soil, second hand in Holden & Burt 2002) and at 8.6 at 0.1 m, falling tenfold each 0.45 m (Svartberget, Seibert 2003)"
+rule: "over a layer d deep the soil carries what its measured speeds add up to over d, taken as one speed through it. Two ends: 0.81 all through, and Svartberget's. By name, for hill soils over a layer only; texture stays for all else"
+beside the Swedish slope:  # a build site: its speeds set the rule, so it checks the form and not the numbers
+  measured: "120 m long, 8 m high, looser till over tight till that begins at 0.5 to 2 m; 325 mm run off a year, half of it from June to November. Water on the mean 0.34 m down by the stream, 0.95 beyond 60 m, some 0.70 over the slope (Seibert 2003, p. 2-2, 2-3, table 1; the last is mine)"
+  mark: "the measured speeds put the mean water within 0.25 m of 0.70 with the layer at 1 m, and nearer than texture does"
+  expected: "Svartberget's own 0.7 m, Maesnant's 0.1, texture to the brim"
+on British hills:
+  what: "held ground on rock over 200 m, a layer at 0.3 m that leaks 0.04 or 4 mm a day; water within 0.3 m, that is anywhere over the layer, in January and in July, by slope of the square"
+  mark: "at either end fewer steep squares wet than gentle ones, by 0.2 or more in January. By texture 0.94 of steep land was wet"
+  expected: "Svartberget's speeds let most slopes over 11 degrees go dry in July and not in January; Maesnant's change little"
+if it holds: "kept by name, off, for hill trees. No default changes"
