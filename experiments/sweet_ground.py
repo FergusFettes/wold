@@ -1,7 +1,10 @@
 """How much of unfarmed ground is still sweet, by the water that has drained through it, today and 7,000 years ago (acid_ground.yaml).
 
-uv run python experiments/sweet_ground.py STORE LANDIS_FOLDER     (building half; WOLD_RAW_PATH set; under a minute)"""
+uv run python experiments/sweet_ground.py STORE LANDIS_FOLDER     (building half; WOLD_RAW_PATH set; under a minute)
+uv run python experiments/sweet_ground.py STORE map OUT.npz       (the frozen curve by square and age)
+uv run python experiments/sweet_ground.py STORE sites SITES.csv   (and at places with x, y and age, years before 1950)"""
 
+import csv
 import sys
 from pathlib import Path
 
@@ -16,6 +19,8 @@ from wold.sources import Raw
 from wold.store import fetch, load_manifest
 
 SWEET, START, THEN = 5.0, 11_700, 7000
+FROZEN = np.array([-0.588, -0.357, -1.239])  # open ground, wood, slope: acid_ground.yaml
+STEP = 500
 
 
 def drained(pr, pet):
@@ -31,6 +36,22 @@ def curve(water, wood, sweet) -> np.ndarray:
 
 def share(b, water, wood=1.0):
     return 1 / (1 + np.exp(-(b[0] + b[1] * wood + b[2] * np.log(water / 400))))
+
+
+def through_time(store: str, ages) -> np.ndarray:
+    """The share of sweet ground under wood at each age by the frozen curve, (ages, rows, columns): water drained from START to then, over START years."""
+    f, climate = fetch(BRITAIN, "open", store).fields, box(store, BRITAIN, Raw.default(download=False))
+    known = np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1)
+    mids = np.arange(START - STEP / 2, 0, -STEP)
+    gone = np.cumsum([np.where(known, drained(v["pr"], v["pet"]), np.nan) * STEP / START for v in map(climate, mids)], 0)
+    at = np.concatenate([[START], mids - STEP / 2])
+    gone = np.concatenate([np.zeros((1, *known.shape)), gone])
+    out = []
+    for a in ages:
+        i = min(int(np.searchsorted(-at, -a, "right")) - 1, len(at) - 2)
+        w = (at[i] - a) / (at[i] - at[i + 1])
+        out.append(share(FROZEN, np.maximum(gone[i] * (1 - w) + gone[i + 1] * w, 1.0)))
+    return np.array(out)
 
 
 def main(store: str, folder: str) -> None:
@@ -56,6 +77,8 @@ def main(store: str, folder: str) -> None:
     gain, of, rng = (flat - sweet) ** 2 - (told - sweet) ** 2, [np.flatnonzero(block == b) for b in np.unique(block)], np.random.default_rng(0)
     again = [gain[np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))])].mean() for _ in range(1000)]
     print(f"Brier {((told - sweet) ** 2).mean():.3f}, one share {((flat - sweet) ** 2).mean():.3f}; better in {np.mean(np.array(again) > 0):.0%} of draws")
+    for name, q in {"sour": wood & ~sweet, "sweet": wood & sweet}.items():
+        print(f"pH within {name} ground under broadleaved wood, {q.sum()} pits, each tenth from 0 to 1: {np.quantile(ph[q], np.linspace(0, 1, 11)).round(1)}")
     b = curve(water, wood, sweet)
     print(f"curve: open {b[0]:.3f}, wood {b[1]:+.3f}, slope {b[2]:.3f}")
     climate = box(store, BRITAIN, Raw.default(download=False))
@@ -72,4 +95,14 @@ def main(store: str, folder: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if sys.argv[2] == "map":
+        ages = np.arange(0, START, STEP)
+        got = through_time(sys.argv[1], ages)
+        np.savez_compressed(sys.argv[3], age=ages, sweet_share=got.astype("f4"))
+        print(", ".join(f"{a}: {np.nanmean(v):.2f}" for a, v in zip(ages, got, strict=True)))
+    elif sys.argv[2] == "sites":
+        for q in csv.DictReader(open(sys.argv[3])):
+            v, now = through_time(sys.argv[1], [float(q["age"]), 0.0])[:, 1229 - int(float(q["y"]) // 1000), int(float(q["x"]) // 1000)]
+            print(f"{q.get('id', '')},{v:.3f},{now:.3f}")
+    else:
+        main(*sys.argv[1:3])

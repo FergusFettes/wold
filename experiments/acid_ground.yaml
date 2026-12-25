@@ -56,3 +56,10 @@ FROZEN for one look at buried soils from before farming:
   marks: "the share of sites sweet within 0.15 of the rule's mean for the same places and ages; and a better Brier score than today's curve at the same places. Fewer than 15 sites: a look, no verdict"
   expected: "barrows stand on sand and chalk by choice, so the first mark is even odds; the second likely"
   if it fails: "today's curve stands as the sour end, the frozen one is dropped, and nothing is refitted to those sites"
+the look at buried soils, how it is done, by orch's word:
+  steps: "the librarian gathers every site it finds and gives places, ages and rock only; the shares foretold for those are committed (sweet_ground.py sites); then the pH or soil names are opened, once"
+  cautions, written before: "a soil goes on changing under its mound. Barrows were built on chalk and heath more than on clay, and the curve knows no rock. The places are few"
+the curve by age:  # sweet_ground.py map, Britain, mapped peat counted too; every 500 years
+  under wood: "0.98 at 11,500 years ago, 0.77 at 10,000, 0.66 at 9,000, 0.52 at 7,000, 0.42 at 5,000, 0.34 at 3,000, 0.27 today"
+  care: "it starts all ground sweet, granite and quartz sand too, which never held lime: too high there, and most so before 9,000 years ago"
+pH within each, under broadleaved wood, each tenth from least to most: "sour (84 pits) 3.5 3.8 3.9 4.0 4.1 4.2 4.3 4.4 4.5 4.6 4.9; sweet (40) 5.1 5.2 5.4 5.5 6.0 6.4 7.1 7.2 7.4 7.5 7.7"
