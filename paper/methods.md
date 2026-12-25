@@ -198,21 +198,21 @@ There is no single default for the engine alone: a run names its levels.
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 12 | 26 | 39 | 39 |
+| rules | 13 | 26 | 39 | 40 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 21 | 38 | 15 | 127 |
+| tables | 22 | 38 | 15 | 128 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 156 | 99 | 63 % |
-| 5, water | 126 | 47 | 37 % |
+| 4, the maps | 158 | 100 | 63 % |
+| 5, water | 128 | 48 | 38 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 77 | 32 | 42 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 418 | 212 | 51 % |
+| all | 422 | 214 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1536,6 +1536,10 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. only for an open floor over gravel, which is off.
 
+**warmth and rain on the coast that HadUK-Grid leaves out** (measured; read: data). `as averages of the air carried over land the sea has taken, for monthly warmth and rain; no rain under nil` *Source:* own. option `coast` of a cut, off by default. 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one.
+
+**thin soil on chalk and limestone** (prior; read: secondhand). `depth = THIN[class] exp(-slope / 20)` *Source:* own. option `thin`, off by default. The classes say what can be dug at 0.5 and 1 m; their middles are taken. 49,952 borings in England and Wales bear it out on chalk and limestone, and lean shallow; 1,962 pits did not, and lean deep (experiments/thin_soils.yaml).
+
 **one value for a cell** (prior; read: none). `means of the fine terrain; geology by the commonest class of 200 m squares, the first of a tie; soil no deeper than a mapped depth to bedrock` *Source:* own. static fields of a cell.
 
 ## Appendix B. Every number
@@ -1740,6 +1744,8 @@ Lookup tables and single numbers in the modules:
 | engine.core.FEN_GROUND | in the code | prior | none | habitats that count as fen where the map has fen peat |  |
 | engine.core.FLOODED | in the code | prior | none | habitats a river in flood reaches |  |
 | engine.params.DAYS | 30.5 | published | source | days a month in the engine | Huber 2019 ch. 2 |
+| engine.params.THIN | in the code | prior | secondhand | m of soil on level ground by class: the middles of what can be dug at 0.5 and 1 m. Option `thin`, off (experiments/thin_soils.yaml) | BGS Soil Parent Material Model, its five classes of soil depth, the words of OR/14/025 by a search page |
+| engine.params.THIN_ROCKS | in the code | measured | data | the rocks on which the building borings bear thin soil out (experiments/thin_borings.py) | own |
 | engine.params.DEEP_ENDS | in the code | adapted | secondhand | clay and sand at a low and a high end, under crowns and under grass. Guesses: the high end of clay under wood, 360 mm; what sand gives in full; grass on clay at the low end, by Surrey share (experiments/deep_store.yaml) | Breda 1993, 1995 (100 mm in full, 180 in all, oaks under a roof in Lorraine); Roberts and Rosier 2005 III (302 mm gone under oak and 235 under grass, Surrey 1995); Ladekarl 1998 (180, sand, Jutland); Finch 2000 and Blyth 2002 (266 under wood, 124 under grass, sand, Berkshire) |
 | engine.params.DEEP_CLAY | in the code | prior | none | which rock and drift are lent the numbers of clay; old hard shales are left out, for which nothing is known |  |
 | engine.params.DEEP_SAND | in the code | prior | none | which are lent the numbers of sand |  |

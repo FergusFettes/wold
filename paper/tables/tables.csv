@@ -96,6 +96,8 @@ engine.core.DRY_GROUND,"names of the wet-ground rules, all off, to go back to th
 engine.core.FEN_GROUND,habitats that count as fen where the map has fen peat,prior,,none,in the code
 engine.core.FLOODED,habitats a river in flood reaches,prior,,none,in the code
 engine.params.DAYS,days a month in the engine,published,Huber 2019 ch. 2,source,30.5
+engine.params.THIN,"m of soil on level ground by class: the middles of what can be dug at 0.5 and 1 m. Option `thin`, off (experiments/thin_soils.yaml)",prior,"BGS Soil Parent Material Model, its five classes of soil depth, the words of OR/14/025 by a search page",secondhand,in the code
+engine.params.THIN_ROCKS,the rocks on which the building borings bear thin soil out (experiments/thin_borings.py),measured,own,data,in the code
 engine.params.DEEP_ENDS,"clay and sand at a low and a high end, under crowns and under grass. Guesses: the high end of clay under wood, 360 mm; what sand gives in full; grass on clay at the low end, by Surrey share (experiments/deep_store.yaml)",adapted,"Breda 1993, 1995 (100 mm in full, 180 in all, oaks under a roof in Lorraine); Roberts and Rosier 2005 III (302 mm gone under oak and 235 under grass, Surrey 1995); Ladekarl 1998 (180, sand, Jutland); Finch 2000 and Blyth 2002 (266 under wood, 124 under grass, sand, Berkshire)",secondhand,in the code
 engine.params.DEEP_CLAY,"which rock and drift are lent the numbers of clay; old hard shales are left out, for which nothing is known",prior,,none,in the code
 engine.params.DEEP_SAND,which are lent the numbers of sand,prior,,none,in the code
