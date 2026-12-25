@@ -130,7 +130,7 @@ def height(e, n):
     from bog_growth import BRITAIN
 
     from wold.store import fetch
-    z = fetch(BRITAIN, "open", str(Path.home() / "worldtree/personal/wold/out/gb-01851de/natural")).fields["elevation"]
+    z = fetch(BRITAIN, "open", str(Path(__file__).parents[1] / "out/gb-01851de/natural")).fields["elevation"]
     out = np.full(len(e), np.nan)
     for i, (x, y) in enumerate(zip(e, n, strict=True)):
         r, c = 1229 - int(y // 1000), int(x // 1000)
