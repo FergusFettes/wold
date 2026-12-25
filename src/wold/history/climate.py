@@ -22,7 +22,7 @@ from scipy.ndimage import distance_transform_edt, map_coordinates
 from scipy.spatial import cKDTree
 
 from ..sources import Raw
-from ..sources.climate import extraterrestrial
+from ..sources.climate import extraterrestrial, sunny
 from ..store import fetch
 
 KYR = np.arange(13)
@@ -295,17 +295,27 @@ class Past:
 
 
 
-def box(store, bounds, raw: Raw | None = None, model: str = "hadcm3"):
+EVAPORATION = ("warmth", "sun")
+
+
+def box(store, bounds, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = "warmth"):
     """`at(age)` for every cell of a box of a store, (rows, columns, 12) by name from the north-west corner: the store's own averages moved by the changes of
-    that age. The changes are read off points on whole multiples of COARSE_M, so that a box at any cell size has those of the country around it."""
+    that age. The changes are read off points on whole multiples of COARSE_M, so that a box at any cell size has those of the country around it.
+    `evaporation`: today's, which the changes multiply: "warmth", the store's, or "sun", from sun, damp, wind and warmth, where the Met Office's grids reach."""
+    if evaporation not in EVAPORATION:
+        raise ValueError(f"evaporation is one of {', '.join(EVAPORATION)}, not {evaporation!r}")
     tile = fetch(bounds, "open", store)
     rows, columns = tile.grid.shape
     x, y = np.meshgrid(tile.grid.xmin + (np.arange(columns) + 0.5) * tile.grid.res, tile.grid.ymax - (np.arange(rows) + 0.5) * tile.grid.res)
     low, high = (np.floor(np.array(bounds[:2]) / COARSE_M) * COARSE_M, np.ceil(np.array(bounds[2:]) / COARSE_M) * COARSE_M)
     coarse = lattice((*low, *high), raw, model)
+    today = tile.fields["pet"]
+    if evaporation == "sun":
+        by_sun = sunny(raw or Raw.default(), tile.grid, np.nan_to_num(tile.fields["elevation"].astype(float)))
+        today = np.where(np.isfinite(by_sun), by_sun, today)
 
     def at(age: float) -> dict:
         warm, rain, pet = (_spread(_between(v, age), x.ravel(), y.ravel(), low).T.reshape(rows, columns, 12) for v in coarse)
-        return {"tas": tile.fields["tas"] + warm, "pr": tile.fields["pr"] * rain, "pet": tile.fields["pet"] * pet}
+        return {"tas": tile.fields["tas"] + warm, "pr": tile.fields["pr"] * rain, "pet": today * pet}
 
     return at

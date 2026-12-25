@@ -1054,6 +1054,7 @@ tables:     # lookup tables and single constants in the modules
   history.climate.KYR: {status: published, read: source, cite: 'Beyer et al. 2020', what: 'thousands of years before 1950 of the snapshots'}
   history.climate.FINE_KYR: {status: published, read: source, cite: 'Beyer et al. 2020, Methods', what: "thousands of years before 1950 of the finer model's runs"}
   history.climate.MODELS: {status: prior, cite: own, what: 'names of the climates through time'}
+  history.climate.EVAPORATION: {status: prior, cite: own, what: 'names of the two potential evaporations a map run may ask for'}
   history.climate.LAST_BP: {status: published, read: standard, cite: 'start of the Holocene, rounded up', what: 'years before 1950 of the oldest date'}
   history.climate.TRACE: {status: published, read: data, cite: 'Karger et al. 2023', what: 'folder of the second model; changes no result'}
   history.climate.TRACE_II: {status: published, read: data, cite: 'He and Clark 2022', what: "folder of the second model's second run; changes no result"}

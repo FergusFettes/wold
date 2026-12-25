@@ -1,0 +1,26 @@
+# Evaporation from sun, damp, wind and warmth heard again, on today's rules for fen and floodplain. Written before the runs, but for Wicken and the rivers
+why: "it gave the year's flow within a tenth at 48 % of 195 building rivers for 32, and stayed off as alder fell from 11 to 2 % in weald's fen. That fen was too dry before it, and has been mended since"
+known before: "the rivers, as above (sun_wind_evaporation.yaml); the evaporation and the soil's sums are unchanged since. Wicken's wells of 2010, spent, summer 0.48 m and winter 0.11: by warmth 0.45 and 0.23, by sun 0.50 and 0.27, at one water step a month (fen_evaporation.py)"
+arms: "warmth, Thornthwaite, the default; sun, FAO-56 on the Met Office's averages of 1981 to 2010"
+parts: "wells of check 2.4, building part; the 51 COSMOS-UK stations, all building. No test part"
+marks:
+  wells: "class of summer depth right at no fewer than 2 points under warmth's; the swing of no rock further out than now by over 0.05"
+  soil moisture: "the year's cycle as like the measured as now within 0.01; the share of the year's fall in water that is gone by June nearer to the measured, or as near"
+  boxes: "no mark, they tell the size: water in summer and winter, share of the season saturated and drought index of fen, floodplain and clay slopes, on today's mapped ground"
+expected:
+  wells: "a tie: 73 or 72 %"
+  soil moisture: "a tie on the cycle, 0.95; nearer by June, as warmth lags the sun by a month"
+  boxes: "summer 0.03 to 0.08 m deeper on fen and floodplain, winter within 0.03; clay's index 0.02 to 0.04 drier in the east; in the Lakes wetter, as it asks less there"
+if it stands: "weald runs alder, oak and pine on a wet, a middle and a dry box, both ways, three seeds"
+result:  # evaporation_again.py; the forecast above stands as it was written
+  wells: "79.2 % right by both, always the commonest 76.6; the swing of chalk 0.41 of measured for 0.40, sandstone 0.38 for 0.34, the rest the same. PASS"
+  soil moisture: "43 stations: likeness of the cycle 0.960 for 0.929; 0.77 of the year's range gone from March to June for 0.73, measured 0.75. PASS, and better than foretold"
+  boxes, crowns over 0.9, tide and riverbank as `shore` has them: |
+    asked, mm a year and March to June:  Lakes 567 and 220 to 461 and 211; Rannoch 552, 222 to 450, 214; Fylde 634, 246 to 593, 264; Humber 636, 246 to 628, 270; Breckland 638, 245 to 646, 282; Wicken 650, 249 to 656, 286
+    fen, round Wicken: summer 0.12 m deeper, winter 0.07; saturated 0.521 of the season to 0.517; drought index 0.955 to 0.950
+    other floodplain: summer 0.05 to 0.16 m nearer the surface in the Lakes, Humber, Fylde and Rannoch, 0.10 to 0.16 deeper in Breckland, the Fens and round Wicken; saturated 0.434 to 0.515 at Rannoch, 0.562 to 0.593 in the Fylde, 0.176 to 0.149 in Breckland
+    clay, slopes and tops: drought index 0.841 to 0.853 on the Humber, 0.771 to 0.766 round Wicken
+    other slopes: 0.895 to 0.971 at Rannoch, 0.924 to 0.949 in the Fylde, 0.815 to 0.819 in Breckland
+  against the forecast: "the wells and the wet west as foretold; WRONG on drought: more of the year's water is asked in spring, when the soil has it, so the index does not fall in the east"
+so: "it stands on water. By name for map runs, aged(..., evaporation='sun'), for any century, as the past's changes multiply it. Never yet the default: weald's three boxes decide"
+care: "ForClim's drought tolerances were set on Thornthwaite's evaporation. On rainy hills the new form asks a fifth less, and pine there meets hardly any drought"

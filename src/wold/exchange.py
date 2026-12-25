@@ -410,10 +410,10 @@ class MapGround:
         self.crowns[year][part] = fields["crown_cover"]
 
 
-def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3") -> Callable:
+def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = "warmth") -> Callable:
     """`base` for `Dealt`: the average climate of each century at the land cells `at` of a window, where year 0 of the run is `start` years before 1950,
-    by the climate named `model` (history.climate.MODELS)."""
-    climate = box(store, bounds, raw, model)
+    by the climate named `model` (history.climate.MODELS), with potential evaporation from "warmth" or from "sun", damp, wind and warmth. `start` 0 is today."""
+    climate = box(store, bounds, raw, model, evaporation)
 
     @lru_cache(2)
     def of(age):

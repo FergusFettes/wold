@@ -6,6 +6,7 @@ import pytest
 
 from wold import exchange
 from wold.engine import Places
+from wold.grid import Grid
 from wold.settings import mark, read, save
 
 NAMES = ("water", "floodplain", "mid_slope")
@@ -392,3 +393,22 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
     assert g._how["shore"] and "shore" not in level()[1]._how
     with pytest.raises(ValueError, match="needs `rivers`"):
         ground(5, shore=True)
+
+
+def test_a_map_run_may_ask_for_evaporation_by_the_sun(monkeypatch):
+    """The past's changes multiply whichever evaporation today has; squares that the sun's grids miss keep the store's."""
+    from wold.history import climate
+
+    grid = Grid("EPSG:27700", 1000.0, 0, 0, 2000, 1000)
+    tile = types.SimpleNamespace(grid=grid, fields={"elevation": np.zeros((1, 2)), "tas": np.ones((1, 2, 12)), "pr": np.ones((1, 2, 12)), "pet": np.full((1, 2, 12), 50.0)})
+    by_sun = np.full((1, 2, 12), 40.0)
+    by_sun[0, 1] = np.nan
+    monkeypatch.setattr(climate, "fetch", lambda *a: tile)
+    monkeypatch.setattr(climate, "sunny", lambda raw, g, z: by_sun)
+    monkeypatch.setattr(climate, "lattice", lambda *a: (0, 1, 2))
+    monkeypatch.setattr(climate, "_between", lambda v, age: v)
+    monkeypatch.setattr(climate, "_spread", lambda v, x, y, low: np.full((12, len(x)), [0.0, 1.0, 0.9][v]))
+    at = lambda how: climate.box("a store", (0, 0, 2000, 1000), object(), evaporation=how)(3000)["pet"]  # noqa: E731
+    assert np.allclose(at("warmth"), 45) and np.allclose(at("sun")[0, 0], 36) and np.allclose(at("sun")[0, 1], 45)
+    with pytest.raises(ValueError, match="evaporation"):
+        climate.box("a store", (0, 0, 2000, 1000), object(), evaporation="hargreaves")
