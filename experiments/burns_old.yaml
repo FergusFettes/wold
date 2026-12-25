@@ -18,3 +18,9 @@ gullies:  # burns_old.py peat
   expected: "a fifth of upland length on peat squares goes; the way there from 145 to 180 to 250 m; over all uplands from 140 to under 160. So the way stays under half of the 483 m taken now, whatever the gullies' age"
   mark: "the upland way without them under 0.5 of what is taken now: then the finding of burns.yaml holds for the past too"
 not to be had from maps: "when each gully was cut. That wants dated gullies; the librarian may know of some"
+result:  # burns_old.py, 25 December 2026; mean way of a square, middle square, m
+  ditches: "second rule at 10 degrees, 0.6 of points, under 3 degrees of slope. On the half that picks 72 % of named drains and 8.5 % of streams; on the half that judges, read once, 67 %, 8.4 %, and 1.2 % over 200 m. FAILS the first mark by 3 points, passes the other two. The judging half is spent for ditches"
+  lowland: "taken now 362, by the whole map 148, without what the rule calls cut 178; under 10 m of height 283, 97 and 138. A third of drains slip the rule, and small field ditches have no names and are not judged, so 178 is still too short for a land without ditches, by how much is not known"
+  gullies: "uplands taken now 483, by the whole map 140, without streams wholly in peat 146, without ditches too 147: 0.35 of what is taken. The mark of 0.5 PASSES. On the 199 squares of peat alone 512, 145, 233 and 235: 0.54 of what is taken"
+  so: "the finding of burns.yaml holds for uplands of the past, whatever the age of peat gullies, for as many streams as this map draws. On peat itself the way of the past lies between 145 and 233 m"
+  care: "in peat is by the 1:625,000 geology map, which leaves out thin and small peat; gullies there are still counted as old. Streams cut into till since farming are not looked at"
