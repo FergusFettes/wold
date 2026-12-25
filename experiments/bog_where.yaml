@@ -8,3 +8,18 @@ expected:
 drift under hill soils, by the makers' own words:  # hill_drift.py
   asked by: "the reviewer: tight subsoils where no drift is mapped may be unmapped drift"
   expected: "of tight subsoils over 200 m where no drift is mapped, 0.6 in series described as drift; of thin pans 0.2"
+result:  # the best arm, working bogs by the sun with streams where burns run; 7,971 build squares, ranges over blocks of 50 km
+  amount: "17.7 % grown, 17.6 % mapped, by two faults that cancel"
+  too much on till: "25 % grown for 16 mapped, +2.5 points of all ground (1.4 to 3.9). Twice what is mapped where 300 to 1,000 mm of rain is spare, right where more is. Mid Wales and the north-west of it, Buchan and Deeside; right in the west of Scotland"
+  too little on sandstone with no drift: "13 % for 25, -1.6 points (0.8 to 2.4). Lewis, Caithness, the North York Moors, the Borders"
+  the rest: "granite 54 for 56, schist and basalt 41 for 44, mudstone 7 for 7"
+  height: "too much under 200 m, +1.5 points; too little from 200 to 400 m, 29 % for 37"
+  square by square: "7.8 points grown where none is mapped, 7.7 mapped where none is grown"
+  usual bogs: "13.5 % as they are used today: right on till, -0.2 (-1.2 to 0.9), and short on sandstone by 2.5 points (1.7 to 3.4). The excess on till comes with the working bogs, the better air and nearer streams"
+  the hole: "33 % of it mapped as peat. The usual bogs grow none there; THE WORKING BOGS GROW 14 TO 16 %, for they have another rule for where the ground is wet. That no bog can start there is true of the usual ones alone. A quarter of its peat lies on squares whose drift map says peat, so what is under it is not known"
+  against the forecast: "till and sandstone as foretold. The west of Scotland is short and not over; slopes of 6 to 11 degrees are short; the quarter was foretold as half"
+  care: "the map is of today's peat. Peat cut, ploughed or drained away on low till counts as too much bog here, and how much that is is not known"
+result, drift:  # hill_drift.py
+  under tight subsoils: "MET. 0.71 of 87 pits and 0.66 of 1,578 borings over 200 m, where no drift is mapped, are of series described as drift; of thin pans 0.06 and 0.01, of wet podzols none"
+  held, by what lies under: "on drift 0.72 and 0.79; on rock or its own waste 0.34 and 0.35, and there 0.39 and 0.41 under 11 degrees, 0.24 and 0.29 over"
+  so: "the half that is held is two things: drift that the map leaves out, and a third of soils on true rock, by pans and wet podzols. Slope tells much less on true rock than on all"
