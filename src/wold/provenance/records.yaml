@@ -813,13 +813,13 @@ rules:
     numbers: {1: 'km2, a square', 2: 'each step to the next', 12: months, 20: 'pixels across a square', 1000: 'm across a square; mm in a m', 1.0e-9: 'keeps a division from nought'}
     how: 'a month of water balance along the net of squares, with no days on the way'
   the sea behind the rivers:
-    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels, history.coast.coast, history.coast.Coast.sea]
+    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind._level, history.sea.Behind.rise, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels, history.coast.coast, history.coast.Coast.sea]
     equation: "level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year"
     status: adapted
     cite: 'Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage'
     read: source
     numbers: {0.1: 'm, keeps land over the sea and sea floor under it today', 0.5: 'middle of a pixel; half a square', 1.0e+3: 'metres in a kilometre', 660000: 'm, the national grid', 1230000: 'm, the national grid', 1230: 'rows of the national grid', 660: 'its columns', 27700: 'the national grid', 4326: 'latitude and longitude'}
-    how: "an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off"
+    how: "an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off. By the name `shore` a map run also takes the change of this level since today as that of the mean sea, any change of the tide in it"
   bogs and fens through time:
     code: [history.peat.bogs, history.peat.fens, history.peat.ground, history.peat.weather, history.peat._kept]
     equation: 'every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time'
