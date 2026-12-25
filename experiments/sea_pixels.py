@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-from wold.cut import _pixel_grid, _pixels, plan_sources
+from wold.cut import Box, Rules, _pixel_grid, _pixels, plan_sources
 from wold.engine.site import read_cells
 from wold.grid import Grid
 from wold.sources import Raw
@@ -22,7 +22,8 @@ def main(store: str, name: str) -> None:
     raw.reach = g
     fine, f, halo = _pixel_grid(g, "os_terrain50")
     runoff = np.full([n + 2 * halo for n in g.shape], 300.0)  # it only sizes the channels
-    px, given, core = _pixels(raw, fine, f, halo, plan, "os_terrain50", None, runoff, m["water"], m["floodplain"], m["heights"])
+    rules = Rules(m["water"], m["floodplain"], m["heights"], m.get("follow", "terrain"), m.get("beds", "pixel"))
+    px, given, core, _ = _pixels(raw, Box(g, fine, f, halo, plan, "os_terrain50", runoff), rules, None)
     by = lambda a: a.reshape(g.shape[0], f, g.shape[1], f).swapaxes(1, 2).reshape(*g.shape, -1)  # noqa: E731
     z, h = by(given["z"][core]), by(px.height)
     land = np.where(np.isfinite(z) & np.isfinite(h), 1 - by(px.water + px.bank), 0)

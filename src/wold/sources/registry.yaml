@@ -589,7 +589,7 @@ sources:
       class: share-alike
       name: James Hutton Institute Open Data Licence
       url: https://www.hutton.ac.uk/soil-maps/
-      attribution: 'Soil Survey of Scotland Staff (1981) Soil maps of Scotland at a scale of 1:250 000. Macaulay Institute for Soil Research, Aberdeen. (c) The James Hutton Institute'
+      attribution: 'National Soil Map of Scotland, 1:250,000, copyright and database right The James Hutton Institute 18 September 2024. Used with the permission of The James Hutton Institute. All rights reserved. Any public sector information contained in these data is licensed under the Open Government Licence v.2.0.'
       verified: '2026-12-23, by weald: any use, passed on only on equivalent terms (1.4); tell soils@hutton.ac.uk of derived data (4.2)'
       terms:
       - tell the James Hutton Institute of data derived from its map before passing it on
@@ -1513,6 +1513,17 @@ sources:
       terms:
       - Not to be used in a way that suggests any official status, or for navigation.
     notes: Laid by hand under gebco2024/. Heights of the drowned land and the coast through time.
+  paltide:
+    title: PALTIDE, sea level and tides around Britain by thousand years since 21,000 years ago
+    had: 'one zip from its Zenodo page, then cut to the seas around Britain by landsim'
+    version: Zenodo 10020211, 19 October 2023
+    licence:
+      class: open-attrib
+      name: CC BY 4.0
+      url: https://zenodo.org/records/10020211
+      attribution: "Wilson, J. K. (2023) Raw Data for PALTIDE App (doi:10.5281/zenodo.10020211), Scourse et al. 2024: sea level of Bradley et al. 2011, tides of Ward et al. 2016. CC BY 4.0. Cut to the seas around Britain"
+      verified: "2026-12-25: the record's licence field says cc-by-4.0"
+    notes: Laid by hand under paltide/. The coast through time and rivers held up by the sea.
   landis_public:
     title: LandIS Portal, public data (soil map, pits and borings of England and Wales)
     had: 'the portal gives it layer by layer'

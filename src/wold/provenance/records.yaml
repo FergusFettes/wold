@@ -1,6 +1,6 @@
 # Every rule, number and lookup table that shapes a result, joined to the live code by __init__.py.
 # status: measured (fitted to data here), published (as the source has it), adapted (changed from the source), prior (assumed).
-# read:   source (read there), secondhand (as quoted by another), unread (search results or an abstract only), none (nothing to read).
+# read:   source (read there), secondhand (as quoted by another), unread (search results or an abstract only), own (our work), standard (in any textbook), data, none (assumed).
 # numbers: literals inside the function that are part of the rule. A test finds those that no rule names.
 rules:
   slope:
@@ -8,7 +8,7 @@ rules:
     equation: 'slope = atan(sqrt((dz/dx)^2 + (dz/dy)^2)), central differences'
     status: published
     cite: standard
-    read: none
+    read: standard
     how: slope of each fine pixel
   soil depth by slope:
     code: [habitat.soil_depth]
@@ -21,8 +21,8 @@ rules:
     code: [habitat.runoff]
     equation: 'Q = P - P / (1 + (P / PET)^n)^(1/n)'
     status: published
-    cite: Turc 1954; Pike 1964
-    read: unread
+    cite: 'Turc 1954 and Pike 1964, neither held. Turc is quoted as leaving the power open, n = 3 or may be 2; wold takes 2, and puts Thornthwaite evaporation in it'
+    read: secondhand
     how: sizes rivers and wetness only; the engine has its own water balance
   channel width:
     code: [habitat.channel_width]
@@ -42,7 +42,7 @@ rules:
     code: [habitat._carry, habitat.route]
     equation: 'height = z - z(channel pixel) + H * max(1 - W / pixel, 0)'
     status: adapted
-    cite: Nobre et al. 2016 (height above nearest drainage)
+    cite: 'height above nearest drainage: Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051'
     read: unread
     how: a channel narrower than its pixel lies one bank height below the pixel's ground; mapped water is at the terrain's height
   where channels begin:
@@ -92,9 +92,9 @@ rules:
   wetness of a slope:
     code: [habitat.wetness, habitat.wetness_step, habitat.drained_km2]
     equation: 'w = min(R a / (T tan(slope)), 1)'
-    status: published
-    cite: O'Loughlin 1986; Montgomery and Dietrich 1994
-    read: unread
+    status: adapted
+    cite: 'O''Loughlin 1986; Montgomery and Dietrich 1994, by its authors'' own page. They use the sine of the slope; the tangent here gives 1.5 % less at 10 degrees and 6 % at 20'
+    read: secondhand
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
   the stream of a small cell:
     code: [habitat.cell_streams, habitat._next_cells]
@@ -193,7 +193,7 @@ rules:
     equation: "cubic spline through heights 50 m apart, read at the middle of each pixel"
     status: measured
     cite: ''
-    read: none
+    read: own
     how: against lidar at 25 m on two build squares nearer than the 50 m squares and than straight lines between them, but for flat ground, where nothing helps (experiments/fine_cuts.yaml)
     numbers: {50: 'm, between heights', 1000: 'm of margin, past which the edge is not felt', 3: cubic}
   natural lakes that a dam changed:
@@ -208,7 +208,7 @@ rules:
     code: [sources.ground.flows, sources.ground.rock_unit, sources.ground.drift_unit, sources.ground.part_till, sources.ground.bgs625k_units]
     equation: 'drift: T = K * wet metres, and K downward; rock: T by unit'
     status: adapted
-    cite: 'MacDonald et al. 2012 (sandy drift); Klinck et al., Environment Agency W28, and Wealthall et al., W29 (clayey till, lake clay); Allen et al. 1997, Jones et al. 2000, Graham et al. 2009, BGS OR/15/028 (rock); Dixon 2018, Chandler 1990, Hobbs et al. 2002 RR/01/02 and the South East Strategic Reservoir report 2025, appendix 5.2 (solid clays)'
+    cite: 'MacDonald et al. 2012 (sandy drift); Klinck et al., Environment Agency W28, and Wealthall et al., W29 (clayey till, lake clay); Allen et al. 1997, Jones et al. 2000, Graham et al. 2009, BGS OR/15/028 (rock); Dixon et al. 2018, Chandler et al. 1990, Hobbs et al. 2002 RR/01/02 and the South East Strategic Reservoir report 2025, appendix 5.2 (solid clays)'
     read: source
     how: medians put on the units of the BGS 1:625,000 map; the wet thickness is assumed (experiments/tight_ground.yaml). Kimmeridge Clay and Gault stand in for all Jurassic and Cretaceous clays
     numbers: {}
@@ -217,7 +217,7 @@ rules:
     equation: 'PET = 16 (10 T / I)^a * day length / 12 * days / 30, I = sum (T / 5)^1.514'
     status: published
     cite: Thornthwaite 1948; Thornthwaite and Mather 1957; Willmott et al. 1985 above 26.5 degC; FAO-56 eqs. 24, 25, 34
-    read: unread
+    read: secondhand
     how: day length read in FAO-56; the rest from search results
     numbers: {1.514: Thornthwaite, 6.75e-07: Thornthwaite, 7.71e-05: Thornthwaite, 0.01792: Thornthwaite, 0.49239: Thornthwaite, 16: Thornthwaite, 26.5: 'degC, Willmott',
               415.85: Willmott, 32.24: Willmott, 0.43: Willmott, 30: days in the standard month, 0.409: FAO-56 eq. 24, 1.39: FAO-56 eq. 24, 365: days, 24: hours}
@@ -251,21 +251,21 @@ rules:
     equation: 'I = interception * c * P; D = d * max(PET - I, 0); d = open_demand + (1 - open_demand) c'
     status: adapted
     cite: ForClim, Huber 2019 ch. 2; Bugmann 1996
-    read: secondhand
+    read: source
     how: the sources have a closed canopy; the share for open ground is ours. Rain caught is lost whether or not PET allows it
   snow:
     code: [engine.water._snow]
     equation: 'snow <- snow + share * (P - I) - melt; share by the month''s mean: all snow at -1 degC or below, all rain at 3 or above; melts what the melt rule allows'
     status: published
     cite: ForClim, Huber 2019 ch. 2
-    read: secondhand
+    read: source
     how: ForClim's limits
   snow by drawn days:
     code: [engine.water.snow_share]
     equation: 'share = E[f(T) (1 + rain_warmth (T - t))], f all snow at -1 degC and none at 3, T normal round the month with spread day_spread'
     status: adapted
     cite: 'ForClim, Huber 2019 ch. 2'
-    read: secondhand
+    read: source
     how: 'an option. The limits are ForClim''s, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml)'
   worse years than recorded:
     code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
@@ -287,7 +287,7 @@ rules:
     equation: 'E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)'
     status: published
     cite: Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9
-    read: secondhand
+    read: source
     how: levels simple (a month at a step, as the source) and fine (20 steps)
   two soil layers:
     code: [engine.water.detailed, engine.water._layer]
@@ -299,8 +299,8 @@ rules:
   drought index:
     code: [engine.core.Engine.year]
     equation: 'index = sum(E) / sum(D) over months of 5.5 degC or more'
-    status: published
-    cite: Bugmann 1996 eq. 6
+    status: adapted
+    cite: 'Bugmann 1996 eq. 6, which gives the shortfall over the whole year; here the share met, in months of 5.5 degC or more, as Huber 2019'
     read: source
     how: the water that rises from the table counts as drawn
   water table:
@@ -351,7 +351,7 @@ rules:
     equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), L the mean distance to a channel, D the soil, s the slope'
     status: adapted
     cite: ''
-    read: none
+    read: own
     how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
@@ -359,14 +359,14 @@ rules:
     equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope'
     status: adapted
     cite: ''
-    read: none
+    read: own
     how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one
     numbers: {4: of the drainage time, 1000: mm in a metre}
   fen:
     code: [engine.core.Engine._fenny]
     equation: 'low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room'
     status: prior
-    cite: 'Environment Agency 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61'
+    cite: 'Holman et al. 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61'
     read: secondhand
     how: 'the default; `fen=False` turns it off. Any cover, where a water table is on. Water over the surface runs off'
   nitrogen by ground:
@@ -381,7 +381,7 @@ rules:
     equation: 'q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks'
     status: published
     cite: Gardner 1958
-    read: unread
+    read: secondhand
     how: the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil
   river under the bank:
     code: [engine.core._months]
@@ -417,7 +417,7 @@ rules:
     equation: 'r = max(1 + k (r - 1), 0), then each calendar month set back to its mean; k = 1.27 April to September, 1.23 October to March'
     status: measured
     cite: ''
-    read: none
+    read: own
     how: 'an option, off. Set on 8 old Met Office stations; on 7 others the spread is 1.01 and 1.06 of the gauge, from 0.80 and 0.87 (experiments/rain_swing.yaml)'
     numbers: {12: months, 3: April, 9: end of September}
   held floodplain water:
@@ -425,7 +425,7 @@ rules:
     equation: 'a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the width of the floodplain, D the soil. The width is the share of floodplain in the 1 km square round the cell, one stream to a square'
     status: adapted
     cite: ''
-    read: none
+    read: own
     how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
     numbers: {4: of the drainage time}
   winter rain held up by the subsoil:
@@ -434,7 +434,7 @@ rules:
     status: prior
     cite: ''
     read: none
-    how: 'checked, not fitted, on 2,531 pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, holds water on 0.25 of ground for 0.42 of pits gleyed (experiments/winter_held.yaml)'
+    how: 'an option, off: a map of tight ground, not of wet winters'
     numbers: {1000: mm in a metre}
   fine cells by the square:
     code: [engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]
@@ -449,21 +449,21 @@ rules:
     equation: 'share = clip((rain - evaporation - 800) / 400) * clip((16 - slope) / 8), on whole habitats, wettest first'
     status: measured
     cite: ''
-    read: none
+    read: own
     how: 'an option, off. Chosen on build squares of the peat maps; as a step it finds 60 % and is 68 % right on test (experiments/peat_map.yaml)'
   depth of peat:
     code: [engine.site.peat_depth]
     equation: '1.6 m under 10 m above the sea, 0.65 m where the geology maps peat, 0.2 m elsewhere'
     status: measured
     cite: ''
-    read: none
+    read: own
     how: 'stands apart: no store reads it yet. Middles of the build half of England''s peat depth survey; on test off by a factor of 1.65 in the middle, 2.5 on low ground (check 2.5)'
   soil texture as named:
     code: [engine.site.named]
     equation: 'the coarsest texture named where yearly rain > COARSE_RAIN_MM, else the first; the lookup where none is named'
     status: measured
     cite: ''
-    read: none
+    read: own
     how: 'the default. Chosen on soil profiles; on others the right group for 0.74, the lookup 0.33 (check 4.2)'
   organic acids:
     code: [engine.chemistry.organic]
@@ -477,14 +477,14 @@ rules:
     code: [engine.chemistry.alkalinity, engine.chemistry.carriers]
     equation: 'BC = HCO3 + organic anions - H - Al, plus sea salt and strong acid'
     status: published
-    cite: VSD, Posch and Reinds 2003
+    cite: VSD, Posch et al. 2003
     read: source
     how: the carbonic constant is for 8 degC at every place
   exchange sites:
     code: [engine.chemistry.saturation, engine.chemistry._held, engine.chemistry._solve]
     equation: 'BS = 1 / (1 + (K_H [H] + K_Al [Al]^(1/3)) / sqrt([BC]))  (Gapon)'
     status: published
-    cite: VSD, Posch and Reinds 2003
+    cite: VSD, Posch et al. 2003
     read: source
     how: the pH at which held, leached and taken bases add up, by bisection
     numbers: {2000: eq of a divalent base a mol times l in a m3, 48: halvings}
@@ -501,7 +501,7 @@ rules:
     code: [engine.chemistry._soil]
     equation: 'density and exchange capacity from clay and carbon; weathering = 500 (class - 0.5)'
     status: published
-    cite: VSD; UBA 03/2021 eqs. 3.7-3.10; Mapping Manual tables 5.13, 5.14
+    cite: Posch et al. 2003 eqs. 5.1 and 5.2 (density, exchange capacity); Mapping Manual tables 5.13, 5.14
     read: source
     how: carbon by layer is assumed
     numbers: {0.0015: density, 0.05: 'density; also thinnest lower layer, m', 0.0814: density, 0.337: density, 0.44: exchange capacity, 0.625: density, 0.7: 'weathering, coarse soil',
@@ -511,7 +511,7 @@ rules:
     code: [engine.chemistry._step, engine.chemistry.Chemistry.__post_init__, engine.chemistry.Chemistry.year, engine.chemistry.Chemistry.set_limit]
     equation: 'bases + litter + air + weathering + dissolved calcite = held + leached + taken'
     status: adapted
-    cite: VSD, Posch and Reinds 2003
+    cite: VSD, Posch et al. 2003
     read: source
     how: litter, uptake, carbonate and two layers are added. Not coupled to the trees
     numbers: {6: index, 7: index, 8: index, 9: index, 50.04: g of calcite an equivalent, 281: 'K, weathering reference', 273: degC to K}
@@ -542,14 +542,14 @@ rules:
     equation: 'd = d_mean * F^flood_power / mean(F^flood_power), F the flow of October to March'
     status: measured
     cite: ''
-    read: none
+    read: own
     how: an option. Fitted to 139 English gauges and not tested on others
   flood days of each month:
     code: [engine.flood.flood_months]
     equation: 'd(y, m) = d(y) (flood_winter w_m in October to March, 1 - flood_winter in the rest), w_m = F_m^flood_power over its sum in that half; y from October'
     status: adapted
     cite: ''
-    read: none
+    read: own
     how: an option. Days a year and winter's share are measured at 139 English gauges; that a month counts by the same power as a year is assumed
     numbers: {12: months, 9: 'October, counted from 0', 6: 'a winter, October to March'}
   water a flood leaves in the soil:
@@ -563,7 +563,7 @@ rules:
     code: [engine.storm.lift, engine.storm.on_hill]
     equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
     status: adapted
-    cite: Taylor and Lee 1984
+    cite: Taylor and Lee 1984; Walmsley et al. 1989
     read: source
     how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
     numbers: {0.25: 'taper of the height map near its border'}
@@ -587,7 +587,7 @@ rules:
     equation: 'flow(pixel) = sum of the runoff of all that drains to it, by month; a channel starts where that area, weighted by rock, passes the channel threshold'
     status: published
     cite: 'flow accumulation on D8 directions, standard; the threshold is habitat.channel_share'
-    read: none
+    read: standard
     numbers: {255: 'marks a pixel already taken'}
     how: flow by month on every channel pixel of the 50 m routing
   directions of rivers:
@@ -595,7 +595,7 @@ rules:
     equation: 'terrain cut along mapped rivers, hollows filled, steepest of eight; then turned to follow the way the map says a river runs'
     status: adapted
     cite: 'fill and D8 by pyflwdir; mapped rivers from OS Open Rivers'
-    read: none
+    read: standard
     how: which way each pixel drains
   bed that never rises:
     code: [rivers.carve]
@@ -630,21 +630,21 @@ rules:
     equation: 'v = Q / (w d)'
     status: published
     cite: continuity
-    read: none
+    read: standard
     how: mean speed of the water. No speed has been tested
   runoff by month:
     code: [rivers.soil_runoff, rivers.monthly_runoff, rivers.to_year]
     equation: 'months = what the engine passes below the soil under grass on silt loam 1 m deep, scaled to the yearly runoff of habitat.runoff'
     status: adapted
     cite: 'own; the scaling keeps the year, which is nearer the gauges (experiments/two_balances.yaml)'
-    read: none
+    read: own
     how: when in the year water leaves the land. One soil everywhere
   water that waits in the rock:
     code: [rivers.wait, rivers.waiting_rock]
     equation: 'Q = (1 - share) R + share * R after a store that empties by 1 - exp(-t / wait_days)'
     status: measured
     cite: 'a linear store, standard; shares and days fitted to 195 near-natural gauges (experiments/autumn_rise.py). Which rock is which: own grouping of BGS 625k classes'
-    read: none
+    read: own
     numbers: {6: 'class of rock', 15: 'class of rock', 8: 'class of loose cover'}
     how: summer flow of rivers on chalk, sand and limestone
   rivers end at the shore:
@@ -659,7 +659,7 @@ rules:
     equation: 'cost of a step = distance * cost of the ground, felt along its line, + climb * |h| + steep * h^2 / d; ways are the cheapest by Dijkstra'
     status: published
     cite: 'Dijkstra 1959, standard; the weights of a line that crosses two pixels are own'
-    read: none
+    read: standard
     numbers: {8: 'directions', 16: 'directions', 32: 'directions', 0.25: 'weight of an end of a step', 1024: 'length of a list at first'}
     how: cheapest way for a mover that hands in its own costs. Nothing here knows who moves
   traffic and its places:
@@ -667,7 +667,7 @@ rules:
     equation: 'share of the ways between all pairs of places that pass a pixel, not counting a way within gate_m of its own ends'
     status: adapted
     cite: 'betweenness, standard; places on a square lattice of spacing_m, own'
-    read: none
+    read: standard
     numbers: {16: 'directions'}
     how: where ways squeeze together
   gates:
@@ -683,7 +683,7 @@ rules:
     equation: 'min(species, soil, summer water table)'
     status: adapted
     cite: 'minimum of limits, own'
-    read: none
+    read: own
     how: how deep a tree roots, for a plant model that asks
 
   what a run through history may read:
@@ -753,13 +753,13 @@ rules:
     equation: 'mean over 25 points of a square of the distance to the nearest mapped channel'
     status: adapted
     cite: own
-    read: none
+    read: own
     numbers: {200: 'm between points', 25: ''}
     how: "how far a bog's water runs. The rivers are today's"
   growth of peat:
     code: [history.peat.made, history.peat.warmth, history.peat.thicken, history.peat._kept_peat]
     equation: 'made = 0.06006 T^1.134; reaches the water: P exp(-k d z / P); rots by OXIC above the water and ROT in it, both with warmth'
-    status: published
+    status: adapted
     cite: 'Swinnen et al. 2019 for growth, rot in air and warmth; Frolking et al. 2010 for litter; Clymo 1984, secondhand, for rot in water'
     read: source
     numbers: {0.06006: 'Swinnen et al. 2019', 1.134: 'Swinnen et al. 2019', -4: 'Swinnen et al. 2019', 2.2: 'Swinnen et al. 2019', -0.5: 'Swinnen et al. 2019', 3.7: 'Swinnen et al. 2019'}
@@ -776,8 +776,8 @@ rules:
     code: [history.peat._by_plant]
     equation: 'each part m of the litter rots by dm/dt = -k m^2 / m0; way z buried with it: z L / 50 = sum of a ln(1 + k t) / k, so what is left of each is 1 / (1 + k t)'
     status: adapted
-    cite: 'Frolking et al. 2010, table 1; Mao et al. 2018; Moore et al. 2007: all secondhand'
-    read: none
+    cite: 'Frolking et al. 2010, table 1; Mao et al. 2018, p. 3; Moore et al. 2007, p. 3'
+    read: source
     numbers: {1.0e-3: 'keeps a division from nought', 1.0e-6: 'keeps a division from nought', 50: 'halvings of the search', 500: 'keeps an exponent in range'}
     how: 'option by_plant of a bog run, off. k follows warmth month by month over its sum at Mer Bleue, with no rot in frost'
   litter under water and as roots:
@@ -813,19 +813,19 @@ rules:
     numbers: {1: 'km2, a square', 2: 'each step to the next', 12: months, 20: 'pixels across a square', 1000: 'm across a square; mm in a m', 1.0e-9: 'keeps a division from nought'}
     how: 'a month of water balance along the net of squares, with no days on the way'
   the sea behind the rivers:
-    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels, history.coast.coast, history.coast.Coast.sea]
+    code: [history.sea.behind, history.sea.Behind.__call__, history.sea.Behind._level, history.sea.Behind.rise, history.sea.Behind.silt, history.sea.Behind.some, history.sea.laid_since, history.sea.levels, history.coast.coast, history.coast.Coast.sea]
     equation: "level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year"
     status: adapted
     cite: 'Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage'
-    read: none
+    read: source
     numbers: {0.1: 'm, keeps land over the sea and sea floor under it today', 0.5: 'middle of a pixel; half a square', 1.0e+3: 'metres in a kilometre', 660000: 'm, the national grid', 1230000: 'm, the national grid', 1230: 'rows of the national grid', 660: 'its columns', 27700: 'the national grid', 4326: 'latitude and longitude'}
-    how: "an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off"
+    how: "an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off. By the name `shore` a map run also takes the change of this level since today as that of the mean sea, any change of the tide in it"
   bogs and fens through time:
     code: [history.peat.bogs, history.peat.fens, history.peat.ground, history.peat.weather, history.peat._kept]
     equation: 'every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time'
     status: adapted
     cite: own
-    read: none
+    read: own
     how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says'
 
   ground a stream feeds:
@@ -840,14 +840,14 @@ rules:
     equation: 'flow of a month = mean flow of the lines * runoff of 100 squares spread over the country that month / their mean, three years to settle'
     status: measured
     cite: experiments/dry_months.py
-    read: none
+    read: own
     how: one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
     equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
     status: published
     cite: 'the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml'
-    read: none
+    read: standard
     how: only for an open floor over gravel, which is off
   one value for a cell:
     code: [cut.ground_block, cut._mode, cut.hill_lift]
@@ -1012,9 +1012,23 @@ plumbing:   # code that moves, reads or checks data and holds no rule
 # (counted as a prior), else published. Here is only what that cannot tell.
 constants:
   default_read: {habitat.PARAMS: none, engine.params.P: secondhand, engine.params.CHEM: source, rivers.PARAMS: source, gates.PARAMS: none}
+  wetness_rescale: {read: own}
+  channel_chalk_km2: {read: own}
+  hollow_m2: {read: source}
+  supply_max_mm: {read: source}
+  interception: {read: source}
+  grow_t: {read: source}
+  snow_t: {read: source}
+  rain_t: {read: source}
+  melt_mm_dd: {read: source}
+  gust_factor: {read: source}
+  gust_height: {read: source}
+  gust_shake: {read: source}
+  hill_shear: {read: source}
+  hill_most: {read: source}
   width_coef: {status: published, read: secondhand}
   floodplain_b: {status: published, read: source}
-  evaporation_exponent: {status: published, read: unread}
+  evaporation_exponent: {status: published, read: secondhand}
   soil_slope_deg: {status: prior, read: source}
   bank_top_coef: {status: measured, read: source}
   bank_top_exponent: {status: measured, read: source}
@@ -1031,51 +1045,51 @@ constants:
   loose_fade: {status: adapted, read: source}
   moss_dry_m: {status: published, read: secondhand}
   moss_dry: {status: adapted, read: secondhand}
-  co2_air: {status: published, read: none}
+  co2_air: {status: prior, read: none}
   uptake_half: {status: adapted, read: source}
 implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
   engine.params.SQUARE_M: {status: prior, cite: '', what: 'm, side of the square of land that shares one stream'}
-  history.climate.KYR: {status: published, cite: 'Beyer et al. 2020', what: 'thousands of years before 1950 of the snapshots'}
-  history.climate.FINE_KYR: {status: published, cite: 'Beyer et al. 2020, Methods', what: "thousands of years before 1950 of the finer model's runs"}
+  history.climate.KYR: {status: published, read: source, cite: 'Beyer et al. 2020', what: 'thousands of years before 1950 of the snapshots'}
+  history.climate.FINE_KYR: {status: published, read: source, cite: 'Beyer et al. 2020, Methods', what: "thousands of years before 1950 of the finer model's runs"}
   history.climate.MODELS: {status: prior, cite: own, what: 'names of the climates through time'}
-  history.climate.LAST_BP: {status: published, cite: 'start of the Holocene, rounded up', what: 'years before 1950 of the oldest date'}
-  history.climate.TRACE: {status: published, cite: 'Karger et al. 2023', what: 'folder of the second model; changes no result'}
-  history.climate.TRACE_II: {status: published, cite: 'He and Clark 2022', what: "folder of the second model's second run; changes no result"}
-  history.climate.BRIDGE: {status: published, cite: 'Singarayer and Valdes 2010', what: "file of HadCM3's own months; changes no result"}
+  history.climate.LAST_BP: {status: published, read: standard, cite: 'start of the Holocene, rounded up', what: 'years before 1950 of the oldest date'}
+  history.climate.TRACE: {status: published, read: data, cite: 'Karger et al. 2023', what: 'folder of the second model; changes no result'}
+  history.climate.TRACE_II: {status: published, read: data, cite: 'He and Clark 2022', what: "folder of the second model's second run; changes no result"}
+  history.climate.BRIDGE: {status: published, read: data, cite: 'Singarayer and Valdes 2010', what: "file of HadCM3's own months; changes no result"}
   history.climate.BRIDGE_SETS: {status: prior, cite: own, what: "names of the three sets of HadCM3's own months"}
   history.climate.CELL_M: {status: prior, cite: '', what: 'm, half the width of a cell of that run'}
-  history.climate.LEVEL_M: {status: published, cite: 'the level given by its makers, 992.6 hPa, through a standard air', what: 'm above the ground of its wind'}
+  history.climate.LEVEL_M: {status: published, read: secondhand, cite: 'the level given by its makers, 992.6 hPa, through a standard air', what: 'm above the ground of its wind'}
   history.climate.SHORE_M: {status: prior, cite: '', what: "m from today's land within which a pixel of the second model counts as land"}
   history.climate.SMOOTH_M: {status: prior, cite: '', what: "m, how far the model's change is smoothed"}
   history.climate.REACH_M: {status: prior, cite: '', what: 'm, how far a point looks for the model'}
   history.climate.COARSE_M: {status: prior, cite: '', what: 'm between the points where the change is worked out'}
-  history.climate.MODEL: {status: published, cite: 'Beyer et al. 2020', what: 'variables read from the snapshots'}
+  history.climate.MODEL: {status: published, read: data, cite: 'Beyer et al. 2020', what: 'variables read from the snapshots'}
   history.climate.SNAPSHOTS: {status: prior, cite: '', what: 'where the part of the snapshots around Britain is kept; changes no result'}
-  history.climate.MONTH_DAY: {status: published, cite: 'middle day of each month', what: 'day of the year'}
+  history.climate.MONTH_DAY: {status: published, read: standard, cite: 'middle day of each month', what: 'day of the year'}
   history.guard.MAY: {status: prior, cite: own, what: 'layers a run through history may read'}
   history.guard.LAID: {status: prior, cite: own, what: 'drift laid since the ice, taken off the map'}
-  history.peat.START: {status: published, cite: 'start of the Holocene', what: 'years before 1950'}
-  history.peat.DENSITY: {status: published, cite: '35 samples of the Dee, Swinnen et al. 2019', what: 'kg/m3 of peat'}
-  history.peat.FRESH: {status: published, cite: 'Frolking et al. 2010', what: 'kg/m3 of fresh litter, the least of theirs'}
-  history.peat.OXIC: {status: published, cite: 'Swinnen et al. 2019', what: 'rot a year in air at 10 degC'}
+  history.peat.START: {status: published, cite: 'start of the Holocene', what: 'years before 1950, about: 11,700 before AD 2000 (Walker et al. 2009) is 11,650'}
+  history.peat.DENSITY: {status: published, read: source, cite: '35 samples of the Dee, Swinnen et al. 2019', what: 'kg/m3 of peat, give or take 63'}
+  history.peat.FRESH: {status: published, read: source, cite: 'Frolking et al. 2010', what: 'kg/m3 of fresh litter, the least of theirs'}
+  history.peat.OXIC: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'rot a year in air at 10 degC. The paper fits it together with 0.24 % a year in water, for which wold has ROT, 24 times slower: the pair is wold''s own'}
   history.peat.DROWNED: {status: published, cite: 'Frolking et al. 2010, table 2', read: source, what: 'rot of litter at the water, over its best rate'}
   history.peat.FADE_M: {status: published, cite: 'Frolking et al. 2010, table 2', read: source, what: 'm under the water in which that rot falls by e'}
   history.peat.SEDGE_ROOTS: {status: published, cite: 'Frolking et al. 2010, table 1', read: source, what: 'share of sedge growth under ground'}
   history.peat.BOG_ROOTS: {status: published, cite: 'Frolking et al. 2010, table 1', read: source, what: 'share of bog growth that is the roots of sedges, and of shrubs and forbs; its six plants weighted by growth'}
   history.peat.ROOTS_E: {status: published, cite: 'Frolking et al. 2010, section 2.1', read: source, what: 'm in which sedge roots thin by e; 80 % in the top 0.3 m'}
   history.peat.ROOTS_M: {status: published, cite: 'Frolking et al. 2010, section 2.1', read: source, what: 'least depth other roots are spread over, m'}
-  history.peat.ROT: {status: published, cite: 'Clymo 1984, secondhand', what: 'rot a year in water at 10 degC'}
-  history.peat.LITTER_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of bog plants' litter, a year"}
-  history.peat.SEDGE_K: {status: published, cite: 'Frolking et al. 2010, table 1', what: "first rot of sedges' litter, a year"}
-  history.peat.PLANTS: {status: published, cite: 'Frolking et al. 2010, table 1; Mao et al. 2018, both secondhand', what: "moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35"}
-  history.peat.MER_BLEUE: {status: published, cite: 'Moore et al. 2007, secondhand', what: 'degC by month at Mer Bleue, where those rots were set: a sine through its January, July and yearly mean'}
-  history.peat.SOIL_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of soil at the start'}
-  history.peat.LITTER_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm, the depth litter gathers in'}
-  history.peat.BOG_M: {status: published, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
+  history.peat.ROT: {status: published, read: source, cite: 'Clymo 1984, p. 606', what: 'rot a year in water, about; that it is at 10 degC is assumed'}
+  history.peat.LITTER_K: {status: adapted, read: source, cite: 'mean of Frolking et al. 2010, table 1, by growth: 0.55 of moss at 0.09, 0.45 of other plants at 0.37', what: "first rot of bog plants' litter, a year"}
+  history.peat.SEDGE_K: {status: published, read: source, cite: 'Frolking et al. 2010, table 1', what: 'first rot of the litter of fen sedges, a year'}
+  history.peat.PLANTS: {status: adapted, read: source, cite: 'means of Frolking et al. 2010, table 1; Mao et al. 2018, p. 3', what: "moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35"}
+  history.peat.MER_BLEUE: {status: adapted, read: source, cite: 'Moore et al. 2007, p. 3', what: 'degC by month at Mer Bleue, where those rots were set: a sine with its yearly mean and its swing, so January and July are each some 1 degC over the published'}
+  history.peat.SOIL_M: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'm of soil at the start, assumed by the paper''s authors'}
+  history.peat.LITTER_M: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'm, the depth litter gathers in'}
+  history.peat.BOG_M: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
   history.peat.DEEP_M: {status: prior, cite: 'landsim priors/water.yaml, 1 to 2.5', what: 'm of water in which reeds and sedges still lay peat'}
-  settings.NAMED: {status: measured, cite: '', what: 'quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)'}
+  settings.NAMED: {status: measured, read: own, cite: '', what: 'quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)'}
   history.coast.RES: {status: prior, cite: own, what: 'm, a cell of the national map'}
   history.coast.ABROAD_KM2: {status: prior, cite: own, what: 'km2, the least dry land outside the store that counts as another country and not a bank'}
   history.grown.GONE_M: {status: prior, cite: own, what: 'm of peat under which a part of a square that was bog is one no more'}
@@ -1098,40 +1112,40 @@ tables:     # lookup tables and single constants in the modules
   engine.core.EMPTY_MM: {status: prior, cite: own, what: 'mm over a floor that count as none'}
   rivernet.PASSES: {status: prior, cite: own, what: 'a square whose largest stream drains so many times the land the net gives it is one the net misses'}
   exchange.ROOTED_M: {status: prior, cite: weald, what: 'm of soil that holds water for trees'}
-  history.sea.KYR: {status: published, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}
-  history.sea.SPRING: {status: adapted, cite: 'landsim, from the NOC tide atlas between Humber and Norfolk', what: "half a spring tide over the height of the moon's tide"}
+  history.sea.KYR: {status: published, read: data, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}
+  history.sea.SPRING: {status: adapted, read: data, cite: 'landsim, from the NOC tide atlas between Humber and Norfolk', what: "half a spring tide over the height of the moon's tide"}
   history.sea.SILT_M: {status: prior, cite: 'landsim priors/water.yaml, 2 to 10 mm', what: "silt laid a year at a river's mouth, m"}
   history.sea.SILT_E_M: {status: prior, cite: 'landsim priors/water.yaml, the reach of its tide, 10 to 60 km', what: 'how far up the river silt falls by e, m'}
   history.sea.LAID_M: {status: measured, cite: 'Payne et al. 2025, figure 4', read: source, what: 'by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere'}
   history.sea.POND: {status: prior, cite: 'landsim priors/water.yaml, 0 to 1', what: 'where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)'}
-  history.peat.WASHED: {status: measured, cite: 'Li et al. 2018, table 1; Pawson et al. 2008, table 2', read: secondhand, what: 't/km2 a year of solid peat from vegetated peat catchments, 1.1 to 5.5'}
+  history.peat.WASHED: {status: measured, read: source, cite: 'Li et al. 2018, table 1; Pawson et al. 2008, table 2', what: 'solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110'}
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
-  history.peat.EVERY: {status: measured, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
-  history.peat.YEARS: {status: measured, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
+  history.peat.EVERY: {status: measured, read: own, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
+  history.peat.YEARS: {status: measured, read: own, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
   rivers.RES: {status: prior, cite: 'OS Terrain 50', what: 'm, pixel of the river routing'}
-  rivers.WAITS: {status: measured, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}
-  rivers.RECORDED: {status: measured, cite: '', what: 'the same shares under thirty recorded years (experiments/river_recorded.yaml)'}
-  rivers.RECORDED_DAYS: {status: measured, cite: '', what: 'days of that wait (experiments/river_recorded.yaml)'}
-  rivers.TWICE: {status: measured, cite: '', what: 'the older rule, in which water waited twice'}
-  rivers.TWICE_DAYS: {status: measured, cite: '', what: 'days of that wait'}
+  rivers.WAITS: {status: measured, read: own, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}
+  rivers.RECORDED: {status: measured, read: own, cite: '', what: 'the same shares under thirty recorded years (experiments/river_recorded.yaml)'}
+  rivers.RECORDED_DAYS: {status: measured, read: own, cite: '', what: 'days of that wait (experiments/river_recorded.yaml)'}
+  rivers.TWICE: {status: measured, read: own, cite: '', what: 'the older rule, in which water waited twice'}
+  rivers.TWICE_DAYS: {status: measured, read: own, cite: '', what: 'days of that wait'}
   sources.records.GRID_REACH_M: {status: prior, cite: '', what: 'm, how far a point may take its rain from the 5 km grid'}
   sources.records.ISLAND_REACH_M: {status: prior, cite: '', what: 'm, how far an island may take the good and bad years of the coast'}
   sources.records.REACH: {status: prior, cite: '', what: 'nodes to look outward for land when the nearest is sea'}
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
-  engine.core.DRY_GROUND: {status: adapted, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
+  engine.core.DRY_GROUND: {status: adapted, read: own, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.core.FLOODED: {status: prior, cite: '', what: 'habitats a river in flood reaches'}
-  engine.params.DAYS: {status: published, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
-  engine.params.TEXTURES: {status: adapted, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
-  habitat.GAUGED_FLOOD_DAYS: {status: measured, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml)'}
-  engine.params.PEAT_DEPTH: {status: measured, cite: '', what: 'depth of peat by kind of ground, m (experiments/peat_depth.yaml)'}
-  engine.params.PEAT_LOW: {status: measured, cite: '', what: 'height, m, under which peat is taken for deep lowland peat'}
-  engine.params.HILL_PEAT_MM: {status: measured, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
-  engine.params.HILL_PEAT_SLOPE: {status: measured, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
-  engine.params.COARSE_RAIN_MM: {status: measured, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
-  engine.weather.RAIN_SWING: {status: measured, cite: '', what: 'stretch of rain departures by half-year, an option (experiments/rain_stretch.py)'}
-  engine.weather.RUN_OF_YEARS: {status: measured, cite: '', what: 'recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2'}
+  engine.params.DAYS: {status: published, read: source, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
+  engine.params.TEXTURES: {status: adapted, read: secondhand, cite: 'Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2, whose conductivity is half the full one and is doubled here; Johnson 1967 table 29', what: 'bubbling pressure, pore index, conductivity, specific yield'}
+  habitat.GAUGED_FLOOD_DAYS: {status: measured, read: own, cite: '', what: 'floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml)'}
+  engine.params.PEAT_DEPTH: {status: measured, read: own, cite: '', what: 'depth of peat by kind of ground, m (experiments/peat_depth.yaml)'}
+  engine.params.PEAT_LOW: {status: measured, read: own, cite: '', what: 'height, m, under which peat is taken for deep lowland peat'}
+  engine.params.HILL_PEAT_MM: {status: measured, read: own, cite: '', what: 'rain over evaporation, mm a year, where hill peat begins and covers all'}
+  engine.params.HILL_PEAT_SLOPE: {status: measured, read: own, cite: '', what: 'mean slope, degrees, where hill peat starts to fail and ends'}
+  engine.params.COARSE_RAIN_MM: {status: measured, read: own, cite: '', what: 'yearly rain above which topsoil takes the coarsest texture named, mm'}
+  engine.weather.RAIN_SWING: {status: measured, read: own, cite: '', what: 'stretch of rain departures by half-year, an option (experiments/rain_stretch.py)'}
+  engine.weather.RUN_OF_YEARS: {status: measured, read: own, cite: '', what: 'recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2'}
   engine.weather.TAIL_SHAPES: {status: prior, cite: '', what: 'low, working and high shape of the tail, for rain and for warmth'}
   engine.weather.TAIL_SHARE: {status: prior, cite: '', what: share of years that may come back stronger}
   engine.params.COVER_TEXTURE: {status: prior, cite: '', what: texture of each cover}
@@ -1139,27 +1153,27 @@ tables:     # lookup tables and single constants in the modules
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}
   engine.params.FIXED_INDEX: {status: prior, cite: '', what: drought index where soil water is off}
   engine.params.NITROGEN: {status: prior, cite: '', what: 'nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found'}
-  engine.params.ROCK_WATER: {status: measured, cite: Environment Agency Hydrology API, what: "memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997"}
+  engine.params.ROCK_WATER: {status: measured, read: data, cite: Environment Agency Hydrology API, what: "memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997"}
   engine.params.NITROGEN_ROCK: {status: prior, cite: '', what: which ground a rock counts as for nitrogen}
   engine.params.NITROGEN_COVER: {status: prior, cite: '', what: which ground a surface layer counts as for nitrogen}
   engine.params.CANOPY: {status: prior, cite: '', what: cover and demand of fixed canopies}
-  engine.params.ORGANIC: {status: published, cite: 'UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47', what: organic acid groups and strength}
-  engine.params.EXCHANGE: {status: published, cite: 'Posch and Reinds 2003 tables 4, 16, 17', what: 'Gapon and aluminium constants by soil group'}
-  engine.params.EXCHANGE_SD: {status: published, cite: 'Posch and Reinds 2003 tables 16, 17', what: their scatter}
+  engine.params.ORGANIC: {status: published, read: source, cite: 'UBA 03/2021 section 3.2.3; Mapping Manual p. V-28, eq. 5.47', what: organic acid groups and strength}
+  engine.params.EXCHANGE: {status: published, read: source, cite: 'Posch et al. 2003 tables 4, 16, 17', what: 'Gapon and aluminium constants by soil group'}
+  engine.params.EXCHANGE_SD: {status: published, read: source, cite: 'Posch et al. 2003 tables 16, 17', what: their scatter}
   engine.params.SOIL_GROUP: {status: prior, cite: '', what: soil group of each texture}
-  engine.params.TEXTURE_CLASS: {status: published, cite: 'Posch and Reinds 2003 table 5', what: texture class and clay}
-  engine.params.WEATHERING: {status: published, cite: 'Mapping Manual tables 5.13, 5.14', what: weathering class by parent material}
+  engine.params.TEXTURE_CLASS: {status: published, read: source, cite: 'Posch et al. 2003 table 5', what: texture class and clay}
+  engine.params.WEATHERING: {status: adapted, read: source, cite: 'Mapping Manual tables 5.13, 5.14; which British rock falls in which class is our reading', what: weathering class by parent material}
   engine.core.STEPS: {status: prior, cite: '', what: 'steps a month of each soil level: a choice between nearness and time. On 153 squares 4 steps put the water 0.02 m from that of 20 at the middle place, one step 0.12 m (experiments/month_steps.yaml)'}
   engine.storage.TOPSOIL_M: {status: prior, cite: '', what: topsoil depth}
-  engine.storage.TABLE: {status: published, cite: 'JP069 table 14', what: available water by texture and structure}
-  engine.storage.COARSE: {status: published, cite: 'JP069 p. 52', what: soils whose subsoil counts a fifth less}
-  engine.storage.HARD_STONE: {status: published, cite: 'JP069 table 15', what: water in hard stone}
-  engine.storage.CHALK: {status: published, cite: 'JP069 table 15', what: water in chalk stone}
+  engine.storage.TABLE: {status: published, read: source, cite: 'JP069 table 14; for the two sands of poor structure, left blank there, the figure for moderate structure is repeated', what: available water by texture and structure}
+  engine.storage.COARSE: {status: published, read: source, cite: 'JP069 p. 52', what: soils whose subsoil counts a fifth less}
+  engine.storage.HARD_STONE: {status: published, read: source, cite: 'JP069 table 15', what: water in hard stone}
+  engine.storage.CHALK: {status: published, read: source, cite: 'JP069 table 15', what: water in chalk stone}
   engine.weather.LEVELS: {status: prior, cite: '', what: what each weather level lets vary}
-  engine.storm.WIND_MAP: {status: published, cite: 'SCI P394 figure 5.1, read by eye to about 0.3 m/s', what: '50-year 10-minute mean wind at sea level, m/s'}
+  engine.storm.WIND_MAP: {status: published, cite: 'SCI P394 figure 5.1, p. 19, read by eye to about 0.4 m/s', what: '50-year 10-minute mean wind at sea level, m/s'}
   engine.storm.STORM_WINDS: {status: prior, cite: '', what: 'where storm winds come from, degrees: south through west to north-west'}
   engine.storm.HILL_REACH_M: {status: prior, cite: '', what: 'land needed round a place to work out how far it stands into the wind, m'}
-  engine.storm.GRID_M: {status: published, cite: standard, what: 'spacing of the wind map, m'}
+  engine.storm.GRID_M: {status: published, read: standard, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
   sources.ground.SPMM_NAMES: {status: prior, cite: '', what: 'the texture class each name on the map stands for'}
   sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
@@ -1192,18 +1206,18 @@ tables:     # lookup tables and single constants in the modules
   engine.squares.HANGS: {status: prior, cite: '', what: what has a meaning only over such a depth}
   engine.held.WINTER: {status: prior, cite: '', what: 'December to March, the months of the soil surveyors'' wetness'}
   engine.held.QUARTER: {status: prior, cite: '', what: a quarter of a normal spread from its middle}
-  engine.held.LETS_DOWN: {status: adapted, cite: 'MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)', what: 'm a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses'}
-  engine.held.SUBSOIL: {status: adapted, cite: 'Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon)', what: 'm a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess'}
-  engine.held.SPREAD: {status: adapted, cite: 'Lilly 1994, table 4', what: 'deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess'}
+  engine.held.LETS_DOWN: {status: adapted, read: source, cite: 'MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)', what: 'm a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses'}
+  engine.held.SUBSOIL: {status: adapted, read: source, cite: 'Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon)', what: 'm a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess'}
+  engine.held.SPREAD: {status: adapted, read: source, cite: 'Lilly 1994, table 4', what: 'deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess'}
   engine.held.SHUT: {status: prior, cite: '', what: 'lake clay, marsh clay and peat let down less than any winter''s rain'}
   sources.ground.LAID_ROCK: {status: prior, cite: '', what: classes that a unit named by age may come from}
   sources.ground.UNIT_RULES: {status: prior, cite: '', what: 'units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales'}
-  sources.ground.ROCK_FLOW: {status: adapted, cite: 'Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3)', what: 'm2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands'}
-  sources.ground.DRIFT_FLOW: {status: adapted, cite: 'MacDonald et al. 2012, table 1, quartiles; blown sand its three sites', what: 'm a day, low, middle, high: till 13 sites, glacial gravel 8, raised beach 8. Clayey till: fresh, Shropshire, 17 tests (W29); not told apart, Essex, 16 (W28); weathered, East Anglia, 6 (W28). Lake clay sideways, 6 (W29). River terrace as glacial gravel, clay-with-flints as till; sea clay, alluvium, peat, landslip and brickearth assumed'}
+  sources.ground.ROCK_FLOW: {status: adapted, read: source, cite: 'Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3)', what: 'm2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands'}
+  sources.ground.DRIFT_FLOW: {status: adapted, read: source, cite: 'MacDonald et al. 2012, table 1, quartiles; blown sand its three sites', what: 'm a day, low, middle, high: till 13 sites, glacial gravel 8, raised beach 8. Clayey till: fresh, Shropshire, 17 tests (W29); not told apart, Essex, 16 (W28); weathered, East Anglia, 6 (W28). Lake clay sideways, 6 (W29). River terrace as glacial gravel, clay-with-flints as till; sea clay, alluvium, peat, landslip and brickearth assumed'}
   sources.ground.DRIFT_DOWN: {status: adapted, cite: 'Wealthall et al., Environment Agency W29, section 2.3.1', what: 'm a day down through banded lake clay, cores, Shropshire: the range given, and its geometric middle. Marsh clay before drainage: Cook and Moorby 1993 and North Kent, both secondhand, and their geometric middle'}
   sources.ground.WET_DRIFT_M: {status: prior, cite: experiments/tight_ground.yaml, what: 'm of drift that carry water, where THIN_DRIFT_M has none'}
   sources.ground.THIN_DRIFT_M: {status: prior, cite: 'BGS London memoir, B06069 (head under 2 m, brickearth under 3 m)', what: 'm of thin drift that carry water; peat is a guess'}
-  sources.ground.ROCK_RANGE: {status: adapted, cite: 'Dixon 2018 and Chandler 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)', what: 'm2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone'}
+  sources.ground.ROCK_RANGE: {status: adapted, read: source, cite: 'Dixon et al. 2018 and Chandler et al. 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)', what: 'm2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone'}
   sources.ground.TIGHT_COVER: {status: prior, cite: '', what: covers that drain slowly}
   engine.core.SHED_MM: {status: prior, cite: experiments/peat_speed.yaml, what: 'longest single move of water out of loose peat, mm; a numerical step'}
   engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}
@@ -1214,12 +1228,12 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.LAKE_BOX_M: {status: prior, cite: '', what: 'm round a lake in which its reservoir is looked for whole; changes no result'}
   sources.ground.LAKE_NEAR_M: {status: prior, cite: '', what: 'm from its point within which a lake is looked for'}
   cut.MARGIN_M: {status: prior, cite: own, what: 'm of fine ground read about a box'}
-  cut.STREAMS_MARGIN_M: {status: measured, cite: own, what: 'm of fine ground about a box that names streams: experiments/cell_streams.yaml, does it hang on where the box lies'}
+  cut.STREAMS_MARGIN_M: {status: measured, read: own, cite: own, what: 'm of fine ground about a box that names streams: experiments/cell_streams.yaml, does it hang on where the box lies'}
   cut.LIFT_M: {status: prior, cite: '', what: 'm, side of the squares on which the lift of wind over hills is worked out'}
   cut.BAND_REACH_M: {status: prior, cite: '', what: 'm more on either side when a box is cut in bands; checked against the rivers, so changes no result'}
   cut.REGIONS: {status: prior, cite: own, what: 'which sources a box in Britain, or elsewhere, is cut from if not told'}
   split.MARGIN_PX: {status: prior, cite: '', what: 'pixels of margin round a square of terrain; changes no result'}
   split.GROUP_PX: {status: prior, cite: '', what: 'pixels, basins that drain out within one such square go together; changes no result'}
-  grid.YEAR_S: {status: published, cite: 'the Gregorian year, 365.2425 days', what: 's in a year, for flow'}
-  grid.YEAR_DAYS: {status: published, cite: 'the Julian year', what: 'days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it'}
+  grid.YEAR_S: {status: published, read: standard, cite: 'the Gregorian year, 365.2425 days', what: 's in a year, for flow'}
+  grid.YEAR_DAYS: {status: published, read: standard, cite: 'the Julian year', what: 'days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it'}
   history.nation.BLOCK: {status: prior, cite: '', what: 'squares a process takes at once; changes no result'}

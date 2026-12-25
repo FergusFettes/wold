@@ -22,7 +22,7 @@ from holds import sourced
 from pyproj import Transformer
 
 from wold import habitat
-from wold.cut import _pixel_grid, _pixels, climate_fields, plan_sources
+from wold.cut import Box, Rules, _pixel_grid, _pixels, climate_fields, plan_sources
 from wold.engine import Engine, Places, Record, Weather
 from wold.engine.site import read
 from wold.grid import Grid
@@ -43,7 +43,8 @@ def pixels(raw, root, name, x, y, bounds=None, heights=None):
     fine, f, halo = _pixel_grid(g, "os_terrain50")
     runoff = np.pad(habitat.runoff(clim["pr"], clim["pet"]), halo, mode="edge")
     context = Grid(g.crs, 1000, *CONTEXT[name]) if name in CONTEXT else None
-    px, _, _ = _pixels(raw, fine, f, halo, plan, "os_terrain50", context, runoff, m["water"], m["floodplain"], heights or m["heights"])
+    rules = Rules(m["water"], m["floodplain"], heights or m["heights"], m.get("follow", "terrain"), m.get("beds", "pixel"))
+    px, *_ = _pixels(raw, Box(g, fine, f, halo, plan, "os_terrain50", runoff), rules, context)
     r, c = int((g.ymax - y) // g.res) * f, int((x - g.xmin) // g.res) * f
     s = slice(r, r + f), slice(c, c + f)
     rest = (1 - px.water - px.bank)[s].ravel()

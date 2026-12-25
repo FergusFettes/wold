@@ -1,17 +1,104 @@
-"""Build paper/methods.md: the text, the section shared with weald, and counts and tables from the code.
+"""Build paper/methods.md: the chapters in order, the section shared with weald, and counts and tables from the code.
 
 uv run python scripts/paper.py"""
 
+import csv
+import runpy
+import sys
 from pathlib import Path
 
+import yaml
+
 from wold import provenance
+from wold.sources import load_registry
 
 PAPER = Path(__file__).parents[1] / "paper"
 
 
+def scores(short: bool = False) -> str:
+    """The table of every check at the freeze (checks/freeze.yaml); `short`: those that tell a reader what to trust."""
+    rows = yaml.safe_load((PAPER.parent / "checks/freeze.yaml").read_text())
+    say = {"pass": "pass", "part": "in part", "fail": "**fails**"}
+    if short:
+        rows = sorted((r for r in rows.values() if r.get("trust")), key=lambda r: r["verdict"] != "pass")
+        verdict = lambda r: r["warn"] if "warn" in r else "still holds, read before" if r["verdict"] == "pass" and r["seen"] else say[r["verdict"]]  # noqa: E731
+        return "\n".join(["| What wold says | Score | Asked | Simplest rule | |", "|---|---|---|---|---|", *(f"| {r['what']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)])
+    head = ["| | Check | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |", "|---|---|---|---|---|---|---|---|---|"]
+    blank = lambda v: "" if v is None else v  # noqa: E731
+    return "\n".join(head + [f"| {k} | {r['what']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
+
+
+PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
+           ("6, weather and storms", ("engine.weather", "engine.storm", "sources.records")), ("7, acidity and nitrogen", ("engine.chemistry", "engine.params.CHEM")), ("8, through time", ("history",)), ("9, under a forest", ("exchange", "settings")))
+NOT_HERE = {"bgs_sdtm", "hutton_soils250k", "soilgrids2017_depth", "chelsa_trace21k", "chelsa_trace21k_centuries", "trace21k_ii", "bridge_hadcm3", "emodnet_geology", "landis_public"}  # read by wold for something no figure of the report rests on
+
+
+def _table(head: list[str], rows: list[list]) -> str:
+    cell = lambda v: str("" if v is None else v).replace("|", "\\|").replace("\n", " ").strip()  # noqa: E731
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(map(cell, r)) + " |" for r in rows)])
+
+
+def assumed() -> str:
+    """How many rules and numbers of each chapter are assumed. A module belongs to the chapter with the longest name that begins it."""
+    chapter = lambda code: max(((len(m), name) for name, of in PART_OF for m in of if code == m or code.startswith(m + ".")))[1]  # noqa: E731
+    t = provenance.tables()
+    home = {k: f"{module}.{table}" for (module, table) in provenance.SOURCED for k in provenance.BOOK.sources()[f"{module}.{table}"]}
+    code = [(r["code"].split(", ")[0], r["status"]) for r in t["rules"]] + [(home.get(r["name"], "habitat"), r["status"]) for r in t["constants"]] + [(r["table"], r["status"]) for r in t["tables"]]
+    said = [(chapter(c), s) for c, s in code]
+    names = [name for name, _ in PART_OF]
+    rows = [[n, len(of := [s for c, s in said if c == n]), of.count("prior"), f"{100 * of.count('prior') / len(of):.0f} %"] for n in names]
+    n, k = len(said), sum(s == "prior" for _, s in said)
+    return _table(["Chapter", "Rules, numbers and tables", "Assumed", "Share"], [*rows, ["all", n, k, f"{100 * k / n:.0f} %"]])
+
+
+def gaps() -> str:
+    return "\n".join(v for v in (PAPER / "gaps.md").read_text().split("\n") if v.startswith("|"))
+
+
+UNSTATED = ("climate of each century by the second model run again", "climate of each thousand years by HadCM3's own months")  # their makers state no terms
+UNSTATED_NUMBERS = {f"history.climate.{k}" for k in ("TRACE_II", "BRIDGE", "BRIDGE_SETS", "LEVEL_M", "CELL_M")}
+
+
+def rules() -> str:
+    return "Readers for two climates whose makers state no terms are in the code and are not described here.\n\n" + "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in provenance.tables()["rules"] if r["rule"] not in UNSTATED)
+
+
+def numbers() -> str:
+    t = provenance.tables()
+    one = _table(["Name", "Value", "Mark", "Read", "What it is, and its source"], [[r["name"], r["value"], r["status"], r["read"], r["source"]] for r in t["constants"]])
+    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"] if r["table"] not in UNSTATED_NUMBERS])
+
+
+def data() -> str:
+    """Every data source with its licence and credit, and what the checks are scored on."""
+    reg = load_registry()
+    used = _table(["Name", "What", "Licence", "Credit"], [[k, v["title"], v["licence"]["name"], v["licence"]["attribution"]] for k, v in reg.items() if k not in NOT_HERE])
+    sys.path.insert(0, str(PAPER.parent / "checks"))
+    checks = [runpy.run_path(str(p))["CHECK"] for p in sorted((PAPER.parent / "checks").glob("c[0-9]*_*.py"))]
+    score = _table(["Check", "Scored on"], [[c["id"], c["licence"]] for c in checks if c["licence"] != "none needed"])
+    quoted = _table(*(lambda r: (r[0], r[1:]))(list(csv.reader((PAPER / "evidence.csv").open()))))
+    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE - {"hutton_soils250k"} if k in reg))}."
+
+
+def references() -> str:
+    """Every work named, from references.csv."""
+    out = []
+    for r in csv.DictReader((PAPER / "references.csv").open()):
+        v = {k: "" if x in ("not confirmed", "none given") else x.strip() for k, x in r.items()}
+        where = " ".join(x for x in (v["journal_or_publisher"], v["volume"]) if x) + (f", {v['pages']}" if v["pages"] else "")
+        link = f"https://doi.org/{v['doi_or_address']}" if v["doi_or_address"].startswith("10.") else v["doi_or_address"]
+        unsure = "details not confirmed" if "not confirmed" in r.values() else ""
+        parts = [f"**{v['cited_as']}**", v["authors"] + (f" ({v['year']})" if v["year"] else ""), v["title"], where, link, f"*Read:* {v['how_read']}" + (f"; {unsure}" if unsure else "")]
+        out.append("- " + ". ".join(x.rstrip(".") for x in parts if x) + ".")
+    return "\n".join(out)
+
+
 def build() -> str:
     shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
-    return (PAPER / "methods.src.md").read_text().replace("{{boundary}}", shared).replace("{{count}}", (PAPER / "tables" / "count.md").read_text().strip())
+    text = "\n".join(p.read_text() for p in sorted((PAPER / "chapters").glob("*.md")))
+    for name, part in {"boundary": shared, "count": (PAPER / "tables" / "count.md").read_text().strip(), "scores": scores(), "trust": scores(short=True), "assumed": assumed(), "gaps": gaps(), "rules": rules(), "numbers": numbers(), "data": data(), "references": references()}.items():
+        text = text.replace("{{" + name + "}}", part)
+    return text
 
 
 if __name__ == "__main__":

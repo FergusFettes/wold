@@ -36,3 +36,6 @@ read rightly:  # after the reviewer, who ran the script again and got every numb
     elsewhere: "Breckland, the Humber and the Lakes the same"
     care: "one other model is no record, and is smoother by its making; but it owes nothing to Kent, pollen or peat"
   so: "the dry, hot 7,000 and the wet, cool 9,000 and 11,000 BP of the usual air are not to be told as history. The usual air stays until the national peat and sea can be grown again with the finer dates, all moved at once"
+Breckland at 9,000 BP:  # climate.box on 568 to 618, 272 to 322 km; May to September's rain less evaporation, mm. Both from Beyer et al. 2020 alone
+  hadcm3: -119
+  hadcm3_fine: -255

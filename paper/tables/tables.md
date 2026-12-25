@@ -1,45 +1,45 @@
 | table | what | status | source | read | value |
 |---|---|---|---|---|---|
 | engine.params.SQUARE_M | m, side of the square of land that shares one stream | prior |  | none | 1000 |
-| history.climate.KYR | thousands of years before 1950 of the snapshots | published | Beyer et al. 2020 | none | in the code |
-| history.climate.FINE_KYR | thousands of years before 1950 of the finer model's runs | published | Beyer et al. 2020, Methods | none | in the code |
+| history.climate.KYR | thousands of years before 1950 of the snapshots | published | Beyer et al. 2020 | source | in the code |
+| history.climate.FINE_KYR | thousands of years before 1950 of the finer model's runs | published | Beyer et al. 2020, Methods | source | in the code |
 | history.climate.MODELS | names of the climates through time | prior | own | none | in the code |
-| history.climate.LAST_BP | years before 1950 of the oldest date | published | start of the Holocene, rounded up | none | 12000 |
-| history.climate.TRACE | folder of the second model; changes no result | published | Karger et al. 2023 | none | chelsa_trace21k |
-| history.climate.TRACE_II | folder of the second model's second run; changes no result | published | He and Clark 2022 | none | trace21k_ii |
-| history.climate.BRIDGE | file of HadCM3's own months; changes no result | published | Singarayer and Valdes 2010 | none | in the code |
+| history.climate.LAST_BP | years before 1950 of the oldest date | published | start of the Holocene, rounded up | standard | 12000 |
+| history.climate.TRACE | folder of the second model; changes no result | published | Karger et al. 2023 | data | chelsa_trace21k |
+| history.climate.TRACE_II | folder of the second model's second run; changes no result | published | He and Clark 2022 | data | trace21k_ii |
+| history.climate.BRIDGE | file of HadCM3's own months; changes no result | published | Singarayer and Valdes 2010 | data | in the code |
 | history.climate.BRIDGE_SETS | names of the three sets of HadCM3's own months | prior | own | none | in the code |
 | history.climate.CELL_M | m, half the width of a cell of that run | prior |  | none | 200000 |
-| history.climate.LEVEL_M | m above the ground of its wind | published | the level given by its makers, 992.6 hPa, through a standard air | none | 62.0 |
+| history.climate.LEVEL_M | m above the ground of its wind | published | the level given by its makers, 992.6 hPa, through a standard air | secondhand | 62.0 |
 | history.climate.SHORE_M | m from today's land within which a pixel of the second model counts as land | prior |  | none | 10000 |
 | history.climate.SMOOTH_M | m, how far the model's change is smoothed | prior |  | none | 60000 |
 | history.climate.REACH_M | m, how far a point looks for the model | prior |  | none | 200000 |
 | history.climate.COARSE_M | m between the points where the change is worked out | prior |  | none | 20000 |
-| history.climate.MODEL | variables read from the snapshots | published | Beyer et al. 2020 | none | in the code |
+| history.climate.MODEL | variables read from the snapshots | published | Beyer et al. 2020 | data | in the code |
 | history.climate.SNAPSHOTS | where the part of the snapshots around Britain is kept; changes no result | prior |  | none | in the code |
-| history.climate.MONTH_DAY | day of the year | published | middle day of each month | none | in the code |
+| history.climate.MONTH_DAY | day of the year | published | middle day of each month | standard | in the code |
 | history.guard.MAY | layers a run through history may read | prior | own | none | in the code |
 | history.guard.LAID | drift laid since the ice, taken off the map | prior | own | none | in the code |
-| history.peat.START | years before 1950 | published | start of the Holocene | none | 11700 |
-| history.peat.DENSITY | kg/m3 of peat | published | 35 samples of the Dee, Swinnen et al. 2019 | none | 128.0 |
-| history.peat.FRESH | kg/m3 of fresh litter, the least of theirs | published | Frolking et al. 2010 | none | 50.0 |
-| history.peat.OXIC | rot a year in air at 10 degC | published | Swinnen et al. 2019 | none | 0.0215 |
+| history.peat.START | years before 1950, about: 11,700 before AD 2000 (Walker et al. 2009) is 11,650 | published | start of the Holocene | none | 11700 |
+| history.peat.DENSITY | kg/m3 of peat, give or take 63 | published | 35 samples of the Dee, Swinnen et al. 2019 | source | 128.0 |
+| history.peat.FRESH | kg/m3 of fresh litter, the least of theirs | published | Frolking et al. 2010 | source | 50.0 |
+| history.peat.OXIC | rot a year in air at 10 degC. The paper fits it together with 0.24 % a year in water, for which wold has ROT, 24 times slower: the pair is wold's own | published | Swinnen et al. 2019 | source | 0.0215 |
 | history.peat.DROWNED | rot of litter at the water, over its best rate | published | Frolking et al. 2010, table 2 | source | 0.3 |
 | history.peat.FADE_M | m under the water in which that rot falls by e | published | Frolking et al. 2010, table 2 | source | 0.3 |
 | history.peat.SEDGE_ROOTS | share of sedge growth under ground | published | Frolking et al. 2010, table 1 | source | 0.8 |
 | history.peat.BOG_ROOTS | share of bog growth that is the roots of sedges, and of shrubs and forbs; its six plants weighted by growth | published | Frolking et al. 2010, table 1 | source | in the code |
 | history.peat.ROOTS_E | m in which sedge roots thin by e; 80 % in the top 0.3 m | published | Frolking et al. 2010, section 2.1 | source | 0.18640048036788354 |
 | history.peat.ROOTS_M | least depth other roots are spread over, m | published | Frolking et al. 2010, section 2.1 | source | 0.2 |
-| history.peat.ROT | rot a year in water at 10 degC | published | Clymo 1984, secondhand | none | 0.0001 |
-| history.peat.LITTER_K | first rot of bog plants' litter, a year | published | Frolking et al. 2010, table 1 | none | 0.22 |
-| history.peat.SEDGE_K | first rot of sedges' litter, a year | published | Frolking et al. 2010, table 1 | none | 0.57 |
-| history.peat.PLANTS | moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35 | published | Frolking et al. 2010, table 1; Mao et al. 2018, both secondhand | none | in the code |
-| history.peat.MER_BLEUE | degC by month at Mer Bleue, where those rots were set: a sine through its January, July and yearly mean | published | Moore et al. 2007, secondhand | none | in the code |
-| history.peat.SOIL_M | m of soil at the start | published | Swinnen et al. 2019 | none | 0.5 |
-| history.peat.LITTER_M | m, the depth litter gathers in | published | Swinnen et al. 2019 | none | 0.3 |
-| history.peat.BOG_M | m of peat that makes a bog | published | Swinnen et al. 2019 | none | 0.1 |
+| history.peat.ROT | rot a year in water, about; that it is at 10 degC is assumed | published | Clymo 1984, p. 606 | source | 0.0001 |
+| history.peat.LITTER_K | first rot of bog plants' litter, a year | adapted | mean of Frolking et al. 2010, table 1, by growth: 0.55 of moss at 0.09, 0.45 of other plants at 0.37 | source | 0.22 |
+| history.peat.SEDGE_K | first rot of the litter of fen sedges, a year | published | Frolking et al. 2010, table 1 | source | 0.57 |
+| history.peat.PLANTS | moss, and a bog's other plants: share of growth, first rot of their litter a year, times as fast for 10 degC; 2.1 is the middle of 1.84 to 2.35 | adapted | means of Frolking et al. 2010, table 1; Mao et al. 2018, p. 3 | source | in the code |
+| history.peat.MER_BLEUE | degC by month at Mer Bleue, where those rots were set: a sine with its yearly mean and its swing, so January and July are each some 1 degC over the published | adapted | Moore et al. 2007, p. 3 | source | in the code |
+| history.peat.SOIL_M | m of soil at the start, assumed by the paper's authors | published | Swinnen et al. 2019 | source | 0.5 |
+| history.peat.LITTER_M | m, the depth litter gathers in | published | Swinnen et al. 2019 | source | 0.3 |
+| history.peat.BOG_M | m of peat that makes a bog | published | Swinnen et al. 2019 | source | 0.1 |
 | history.peat.DEEP_M | m of water in which reeds and sedges still lay peat | prior | landsim priors/water.yaml, 1 to 2.5 | none | 2.0 |
-| settings.NAMED | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) | measured |  | none | in the code |
+| settings.NAMED | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) | measured |  | own | in the code |
 | history.coast.RES | m, a cell of the national map | prior | own | none | 1000 |
 | history.coast.ABROAD_KM2 | km2, the least dry land outside the store that counts as another country and not a bank | prior | own | none | 100 |
 | history.grown.GONE_M | m of peat under which a part of a square that was bog is one no more | prior | own | none | 0.01 |
@@ -62,40 +62,40 @@
 | engine.core.EMPTY_MM | mm over a floor that count as none | prior | own | none | 1e-06 |
 | rivernet.PASSES | a square whose largest stream drains so many times the land the net gives it is one the net misses | prior | own | none | 2.0 |
 | exchange.ROOTED_M | m of soil that holds water for trees | prior | weald | none | 1.5 |
-| history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | none | in the code |
-| history.sea.SPRING | half a spring tide over the height of the moon's tide | adapted | landsim, from the NOC tide atlas between Humber and Norfolk | none | 1.34 |
+| history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | data | in the code |
+| history.sea.SPRING | half a spring tide over the height of the moon's tide | adapted | landsim, from the NOC tide atlas between Humber and Norfolk | data | 1.34 |
 | history.sea.SILT_M | silt laid a year at a river's mouth, m | prior | landsim priors/water.yaml, 2 to 10 mm | none | 0.005 |
 | history.sea.SILT_E_M | how far up the river silt falls by e, m | prior | landsim priors/water.yaml, the reach of its tide, 10 to 60 km | none | 25000.0 |
 | history.sea.LAID_M | by drift, metres laid since the ice on ground under so many metres; middle squares of the Fens, a guess elsewhere | measured | Payne et al. 2025, figure 4 | source | in the code |
 | history.sea.POND | where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1) | prior | landsim priors/water.yaml, 0 to 1 | none | 0.5 |
-| history.peat.WASHED | t/km2 a year of solid peat from vegetated peat catchments, 1.1 to 5.5 | measured | Li et al. 2018, table 1; Pawson et al. 2008, table 2 | secondhand | 3.0 |
+| history.peat.WASHED | solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110 | measured | Li et al. 2018, table 1; Pawson et al. 2008, table 2 | source | 3.0 |
 | history.peat.REACH_M | m of peat over which a fen lives on rain | prior |  | none | 1.0 |
 | history.peat.SPREAD | swing of a month's rain, of its log | prior |  | none | 0.3 |
-| history.peat.EVERY | years between moves of the ground (experiments/peat_nation.yaml) | measured |  | none | 100 |
-| history.peat.YEARS | years of water worked for each move (experiments/peat_nation.yaml) | measured |  | none | 20 |
+| history.peat.EVERY | years between moves of the ground (experiments/peat_nation.yaml) | measured |  | own | 100 |
+| history.peat.YEARS | years of water worked for each move (experiments/peat_nation.yaml) | measured |  | own | 20 |
 | rivers.RES | m, pixel of the river routing | prior | OS Terrain 50 | none | 50.0 |
-| rivers.WAITS | share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py) | measured |  | none | in the code |
-| rivers.RECORDED | the same shares under thirty recorded years (experiments/river_recorded.yaml) | measured |  | none | in the code |
-| rivers.RECORDED_DAYS | days of that wait (experiments/river_recorded.yaml) | measured |  | none | 122.0 |
-| rivers.TWICE | the older rule, in which water waited twice | measured |  | none | in the code |
-| rivers.TWICE_DAYS | days of that wait | measured |  | none | 47.0 |
+| rivers.WAITS | share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py) | measured |  | own | in the code |
+| rivers.RECORDED | the same shares under thirty recorded years (experiments/river_recorded.yaml) | measured |  | own | in the code |
+| rivers.RECORDED_DAYS | days of that wait (experiments/river_recorded.yaml) | measured |  | own | 122.0 |
+| rivers.TWICE | the older rule, in which water waited twice | measured |  | own | in the code |
+| rivers.TWICE_DAYS | days of that wait | measured |  | own | 47.0 |
 | sources.records.GRID_REACH_M | m, how far a point may take its rain from the 5 km grid | prior |  | none | 15000 |
 | sources.records.ISLAND_REACH_M | m, how far an island may take the good and bad years of the coast | prior |  | none | 75000 |
 | sources.records.REACH | nodes to look outward for land when the nearest is sea | prior |  | none | 3 |
 | habitat.CLASSES | wetness, flood days, soil depth and scour by class | prior | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand | none | in the code |
-| engine.core.DRY_GROUND | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 | adapted |  | none | in the code |
+| engine.core.DRY_GROUND | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 | adapted |  | own | in the code |
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | none | in the code |
 | engine.core.FLOODED | habitats a river in flood reaches | prior |  | none | in the code |
-| engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | none | 30.5 |
-| engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2; Johnson 1967 table 29 | none | in the code |
-| habitat.GAUGED_FLOOD_DAYS | floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml) | measured |  | none | 2.2 |
-| engine.params.PEAT_DEPTH | depth of peat by kind of ground, m (experiments/peat_depth.yaml) | measured |  | none | in the code |
-| engine.params.PEAT_LOW | height, m, under which peat is taken for deep lowland peat | measured |  | none | 10.0 |
-| engine.params.HILL_PEAT_MM | rain over evaporation, mm a year, where hill peat begins and covers all | measured |  | none | in the code |
-| engine.params.HILL_PEAT_SLOPE | mean slope, degrees, where hill peat starts to fail and ends | measured |  | none | in the code |
-| engine.params.COARSE_RAIN_MM | yearly rain above which topsoil takes the coarsest texture named, mm | measured |  | none | 800.0 |
-| engine.weather.RAIN_SWING | stretch of rain departures by half-year, an option (experiments/rain_stretch.py) | measured |  | none | in the code |
-| engine.weather.RUN_OF_YEARS | recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2 | measured |  | none | 5 |
+| engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | source | 30.5 |
+| engine.params.TEXTURES | bubbling pressure, pore index, conductivity, specific yield | adapted | Rawls et al. 1992, secondhand; Rawls et al. 1983 table 2, whose conductivity is half the full one and is doubled here; Johnson 1967 table 29 | secondhand | in the code |
+| habitat.GAUGED_FLOOD_DAYS | floodplain flood days a year, the middle of 139 English gauges (experiments/floods.yaml) | measured |  | own | 2.2 |
+| engine.params.PEAT_DEPTH | depth of peat by kind of ground, m (experiments/peat_depth.yaml) | measured |  | own | in the code |
+| engine.params.PEAT_LOW | height, m, under which peat is taken for deep lowland peat | measured |  | own | 10.0 |
+| engine.params.HILL_PEAT_MM | rain over evaporation, mm a year, where hill peat begins and covers all | measured |  | own | in the code |
+| engine.params.HILL_PEAT_SLOPE | mean slope, degrees, where hill peat starts to fail and ends | measured |  | own | in the code |
+| engine.params.COARSE_RAIN_MM | yearly rain above which topsoil takes the coarsest texture named, mm | measured |  | own | 800.0 |
+| engine.weather.RAIN_SWING | stretch of rain departures by half-year, an option (experiments/rain_stretch.py) | measured |  | own | in the code |
+| engine.weather.RUN_OF_YEARS | recorded years dealt together; 1 was the default before 2026-12-23. Passes check 5.2 | measured |  | own | 5 |
 | engine.weather.TAIL_SHAPES | low, working and high shape of the tail, for rain and for warmth | prior |  | none | in the code |
 | engine.weather.TAIL_SHARE | share of years that may come back stronger | prior |  | none | 0.05 |
 | engine.params.COVER_TEXTURE | texture of each cover | prior |  | none | in the code |
@@ -103,27 +103,27 @@
 | engine.params.RIVER_LAID | texture of banks and floodplains | prior |  | none | silt_loam |
 | engine.params.FIXED_INDEX | drought index where soil water is off | prior |  | none | in the code |
 | engine.params.NITROGEN | nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found | prior |  | none | in the code |
-| engine.params.ROCK_WATER | memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997 | measured | Environment Agency Hydrology API | none | in the code |
+| engine.params.ROCK_WATER | memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997 | measured | Environment Agency Hydrology API | data | in the code |
 | engine.params.NITROGEN_ROCK | which ground a rock counts as for nitrogen | prior |  | none | in the code |
 | engine.params.NITROGEN_COVER | which ground a surface layer counts as for nitrogen | prior |  | none | in the code |
 | engine.params.CANOPY | cover and demand of fixed canopies | prior |  | none | in the code |
-| engine.params.ORGANIC | organic acid groups and strength | published | UBA 03/2021 section 3.2.3; Mapping Manual p. V-27, eq. 5.47 | none | in the code |
-| engine.params.EXCHANGE | Gapon and aluminium constants by soil group | published | Posch and Reinds 2003 tables 4, 16, 17 | none | in the code |
-| engine.params.EXCHANGE_SD | their scatter | published | Posch and Reinds 2003 tables 16, 17 | none | in the code |
+| engine.params.ORGANIC | organic acid groups and strength | published | UBA 03/2021 section 3.2.3; Mapping Manual p. V-28, eq. 5.47 | source | in the code |
+| engine.params.EXCHANGE | Gapon and aluminium constants by soil group | published | Posch et al. 2003 tables 4, 16, 17 | source | in the code |
+| engine.params.EXCHANGE_SD | their scatter | published | Posch et al. 2003 tables 16, 17 | source | in the code |
 | engine.params.SOIL_GROUP | soil group of each texture | prior |  | none | in the code |
-| engine.params.TEXTURE_CLASS | texture class and clay | published | Posch and Reinds 2003 table 5 | none | in the code |
-| engine.params.WEATHERING | weathering class by parent material | published | Mapping Manual tables 5.13, 5.14 | none | in the code |
+| engine.params.TEXTURE_CLASS | texture class and clay | published | Posch et al. 2003 table 5 | source | in the code |
+| engine.params.WEATHERING | weathering class by parent material | adapted | Mapping Manual tables 5.13, 5.14; which British rock falls in which class is our reading | source | in the code |
 | engine.core.STEPS | steps a month of each soil level: a choice between nearness and time. On 153 squares 4 steps put the water 0.02 m from that of 20 at the middle place, one step 0.12 m (experiments/month_steps.yaml) | prior |  | none | in the code |
 | engine.storage.TOPSOIL_M | topsoil depth | prior |  | none | 0.3 |
-| engine.storage.TABLE | available water by texture and structure | published | JP069 table 14 | none | in the code |
-| engine.storage.COARSE | soils whose subsoil counts a fifth less | published | JP069 p. 52 | none | in the code |
-| engine.storage.HARD_STONE | water in hard stone | published | JP069 table 15 | none | 1.0 |
-| engine.storage.CHALK | water in chalk stone | published | JP069 table 15 | none | 10.0 |
+| engine.storage.TABLE | available water by texture and structure | published | JP069 table 14; for the two sands of poor structure, left blank there, the figure for moderate structure is repeated | source | in the code |
+| engine.storage.COARSE | soils whose subsoil counts a fifth less | published | JP069 p. 52 | source | in the code |
+| engine.storage.HARD_STONE | water in hard stone | published | JP069 table 15 | source | 1.0 |
+| engine.storage.CHALK | water in chalk stone | published | JP069 table 15 | source | 10.0 |
 | engine.weather.LEVELS | what each weather level lets vary | prior |  | none | in the code |
-| engine.storm.WIND_MAP | 50-year 10-minute mean wind at sea level, m/s | published | SCI P394 figure 5.1, read by eye to about 0.3 m/s | none | in the code |
+| engine.storm.WIND_MAP | 50-year 10-minute mean wind at sea level, m/s | published | SCI P394 figure 5.1, p. 19, read by eye to about 0.4 m/s | none | in the code |
 | engine.storm.STORM_WINDS | where storm winds come from, degrees: south through west to north-west | prior |  | none | in the code |
 | engine.storm.HILL_REACH_M | land needed round a place to work out how far it stands into the wind, m | prior |  | none | 25000 |
-| engine.storm.GRID_M | spacing of the wind map, m | published | standard | none | 100000 |
+| engine.storm.GRID_M | spacing of the wind map, m | published | standard | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | none | 0.01 |
 | sources.ground.SPMM_NAMES | the texture class each name on the map stands for | prior |  | none | in the code |
 | sources.ground.DUG | names of dug channels | prior |  | none | in the code |
@@ -156,18 +156,18 @@
 | engine.squares.HANGS | what has a meaning only over such a depth | prior |  | none | in the code |
 | engine.held.WINTER | December to March, the months of the soil surveyors' wetness | prior |  | none | in the code |
 | engine.held.QUARTER | a quarter of a normal spread from its middle | prior |  | none | 0.6744897501960817 |
-| engine.held.LETS_DOWN | m a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses | adapted | MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone) | none | in the code |
-| engine.held.SUBSOIL | m a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess | adapted | Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon) | none | in the code |
-| engine.held.SPREAD | deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess | adapted | Lilly 1994, table 4 | none | 1.2017335407903693 |
+| engine.held.LETS_DOWN | m a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses | adapted | MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone) | source | in the code |
+| engine.held.SUBSOIL | m a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess | adapted | Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon) | source | in the code |
+| engine.held.SPREAD | deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess | adapted | Lilly 1994, table 4 | source | 1.2017335407903693 |
 | engine.held.SHUT | lake clay, marsh clay and peat let down less than any winter's rain | prior |  | none | in the code |
 | sources.ground.LAID_ROCK | classes that a unit named by age may come from | prior |  | none | in the code |
 | sources.ground.UNIT_RULES | units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales | prior |  | none | in the code |
-| sources.ground.ROCK_FLOW | m2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands | adapted | Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3) | none | in the code |
-| sources.ground.DRIFT_FLOW | m a day, low, middle, high: till 13 sites, glacial gravel 8, raised beach 8. Clayey till: fresh, Shropshire, 17 tests (W29); not told apart, Essex, 16 (W28); weathered, East Anglia, 6 (W28). Lake clay sideways, 6 (W29). River terrace as glacial gravel, clay-with-flints as till; sea clay, alluvium, peat, landslip and brickearth assumed | adapted | MacDonald et al. 2012, table 1, quartiles; blown sand its three sites | none | in the code |
+| sources.ground.ROCK_FLOW | m2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands | adapted | Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3) | source | in the code |
+| sources.ground.DRIFT_FLOW | m a day, low, middle, high: till 13 sites, glacial gravel 8, raised beach 8. Clayey till: fresh, Shropshire, 17 tests (W29); not told apart, Essex, 16 (W28); weathered, East Anglia, 6 (W28). Lake clay sideways, 6 (W29). River terrace as glacial gravel, clay-with-flints as till; sea clay, alluvium, peat, landslip and brickearth assumed | adapted | MacDonald et al. 2012, table 1, quartiles; blown sand its three sites | source | in the code |
 | sources.ground.DRIFT_DOWN | m a day down through banded lake clay, cores, Shropshire: the range given, and its geometric middle. Marsh clay before drainage: Cook and Moorby 1993 and North Kent, both secondhand, and their geometric middle | adapted | Wealthall et al., Environment Agency W29, section 2.3.1 | none | in the code |
 | sources.ground.WET_DRIFT_M | m of drift that carry water, where THIN_DRIFT_M has none | prior | experiments/tight_ground.yaml | none | 10.0 |
 | sources.ground.THIN_DRIFT_M | m of thin drift that carry water; peat is a guess | prior | BGS London memoir, B06069 (head under 2 m, brickearth under 3 m) | none | in the code |
-| sources.ground.ROCK_RANGE | m2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone | adapted | Dixon 2018 and Chandler 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone) | none | in the code |
+| sources.ground.ROCK_RANGE | m2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone | adapted | Dixon et al. 2018 and Chandler et al. 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone) | source | in the code |
 | sources.ground.TIGHT_COVER | covers that drain slowly | prior |  | none | in the code |
 | engine.core.SHED_MM | longest single move of water out of loose peat, mm; a numerical step | prior | experiments/peat_speed.yaml | none | 5.0 |
 | engine.stream.DEEP_M | m of ground that water spreads through from a stream | prior |  | none | 5.0 |
@@ -178,12 +178,12 @@
 | sources.ground.LAKE_BOX_M | m round a lake in which its reservoir is looked for whole; changes no result | prior |  | none | 22000.0 |
 | sources.ground.LAKE_NEAR_M | m from its point within which a lake is looked for | prior |  | none | 2500.0 |
 | cut.MARGIN_M | m of fine ground read about a box | prior | own | none | 1000 |
-| cut.STREAMS_MARGIN_M | m of fine ground about a box that names streams: experiments/cell_streams.yaml, does it hang on where the box lies | measured | own | none | 5000 |
+| cut.STREAMS_MARGIN_M | m of fine ground about a box that names streams: experiments/cell_streams.yaml, does it hang on where the box lies | measured | own | own | 5000 |
 | cut.LIFT_M | m, side of the squares on which the lift of wind over hills is worked out | prior |  | none | 200.0 |
 | cut.BAND_REACH_M | m more on either side when a box is cut in bands; checked against the rivers, so changes no result | prior |  | none | 100000.0 |
 | cut.REGIONS | which sources a box in Britain, or elsewhere, is cut from if not told | prior | own | none | in the code |
 | split.MARGIN_PX | pixels of margin round a square of terrain; changes no result | prior |  | none | 40 |
 | split.GROUP_PX | pixels, basins that drain out within one such square go together; changes no result | prior |  | none | 4096 |
-| grid.YEAR_S | s in a year, for flow | published | the Gregorian year, 365.2425 days | none | 31556952.0 |
-| grid.YEAR_DAYS | days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it | published | the Julian year | none | 365.25 |
+| grid.YEAR_S | s in a year, for flow | published | the Gregorian year, 365.2425 days | standard | 31556952.0 |
+| grid.YEAR_DAYS | days in a year, for rates by the day; 0.002 % from the other, and each stays where results rest on it | published | the Julian year | standard | 365.25 |
 | history.nation.BLOCK | squares a process takes at once; changes no result | prior |  | none | 500 |

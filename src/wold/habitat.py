@@ -58,7 +58,7 @@ P = {k: v[0] for k, v in PARAMS.items()}
 # The classes' own wetness is the default; per-cell wetness follows from `wetness()`.
 # Riverbank scour: ground lost to the river, 0.0012 to 0.0046 a year in seven English and Welsh catchments (Janes et al.
 # 2017, eroded area by channel length and width, over banks one channel width wide on each side); 0.03 fits only an actively moving bend.
-# Flood days: English and Welsh rivers top their banks on about 2 days a year, 0.4 to 11 (Nixon 1959, secondhand). The floodplain's come from gauges;
+# Flood days: English and Welsh rivers top their banks 0.6 % of the time, just over 2 days a year (Nixon 1959, in Soar and Thorne 2001 p. 158). The floodplain's come from gauges;
 # before 2026-12-23 they were 10, without a source.
 # name, wetness, treeless, flood_days, soil_depth, scour. All priors; None means per cell.
 GAUGED_FLOOD_DAYS = 2.2  # the middle of 139 English gauges, over the flood passed in two years of three (experiments/floods.yaml)

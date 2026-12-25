@@ -1,9 +1,9 @@
 | name | value | status | read | source |
 |---|---|---|---|---|
 | channel_min_km2 | 1.0 | prior | none | prior: smallest drained area that holds a channel |
-| channel_chalk_km2 | 16.0 | measured | none | measured: median area drained by natural OS Open Rivers heads on bare chalk (17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1 |
+| channel_chalk_km2 | 16.0 | measured | own | measured: median area drained by natural OS Open Rivers heads on bare chalk (17.2 km2 south, n=328; 9.2 north, n=30). Limestone and covered chalk are near 1 |
 | wet_slope_floor | 0.001 | prior | none | prior: gentlest slope that still drains |
-| wetness_rescale | 0.1967 | measured | none | measured: class wetness over per-cell wetness, both averaged over the land of Britain (0.105 / 0.535, natural water). One number for every cut, so a cell does not depend on its box |
+| wetness_rescale | 0.1967 | measured | own | measured: class wetness over per-cell wetness, both averaged over the land of Britain (0.105 / 0.535, natural water). One number for every cut, so a cell does not depend on its box |
 | wetness_pixel_m | 50.0 | prior | none | chosen: a / tan(slope) depends on pixel size, so terrain is averaged to the nearest size that divides a cell |
 | river_carve_m | 30.0 | prior | none | prior: depth mapped rivers are cut into the terrain for routing only, so flats drain along them |
 | transmissivity_unknown | 10.0 | prior | none | prior: m2/day where there is no geology |
@@ -20,21 +20,21 @@
 | river_max_width_m | 200.0 | prior | none | prior: mapped water wider than this is a lake or estuary and gets no riverbank |
 | floodplain_min_km2 | 10.0 | prior | none | prior: smallest drained area with a floodplain |
 | floodplain_b | 0.3 | published | source | Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's |
-| hollow_m2 | 2000.0 | published | none | Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2 |
+| hollow_m2 | 2000.0 | published | source | Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2 |
 | hollow_far_m | 5000.0 | prior | none | prior: a longer way to a channel counts as this |
 | hollow_slope_floor | 0.01 | prior | none | prior: gentler ground counts as this steep where channels begin |
 | steep_deg | 30.0 | prior | none | prior: near the angle of repose of loose debris |
 | band_edges_m | (2.0, 10.0, 40.0) | prior | none | prior: height above the nearest stream; bands follow the idea of Swenson et al. 2019 |
-| evaporation_exponent | 2.0 | published | unread | Turc 1954, Pike 1964: yearly evaporation = P / (1 + (P / PET)^n)^(1/n), PET Thornthwaite and Mather |
+| evaporation_exponent | 2.0 | published | secondhand | Turc 1954, Pike 1964: yearly evaporation = P / (1 + (P / PET)^n)^(1/n), PET Thornthwaite and Mather |
 | runoff_unknown_mm | 300.0 | prior | none | prior: yearly runoff where there is no climate |
 | soil_max_m | 1.5 | prior | none | prior: deepest rooted soil |
 | soil_slope_deg | 20.0 | prior | source | landsim t0 rule: depth falls as exp(-slope/20) |
-| supply_max_mm | 120.0 | published | secondhand | ForClim kCw: evaporation from a full store, mm a month |
-| interception | 0.3 | published | secondhand | ForClim kIcpt: share of rain and snow caught by a closed canopy |
-| grow_t | 5.5 | published | secondhand | ForClim kDTT: months at least this warm count in the soil-water index, degC |
-| snow_t | -1.0 | published | secondhand | ForClim: all snow at or below, degC |
-| rain_t | 3.0 | published | secondhand | ForClim: all rain at or above, degC |
-| melt_mm_dd | 0.5 | published | secondhand | ForClim, the old melt rule: mm a degree-day over snow_t on monthly means; fitted to western American snow on 1 April |
+| supply_max_mm | 120.0 | published | source | ForClim kCw: evaporation from a full store, mm a month |
+| interception | 0.3 | published | source | ForClim kIcpt: share of rain and snow caught by a closed canopy |
+| grow_t | 5.5 | published | source | ForClim kDTT: months at least this warm count in the soil-water index, degC |
+| snow_t | -1.0 | published | source | ForClim: all snow at or below, degC |
+| rain_t | 3.0 | published | source | ForClim: all rain at or above, degC |
+| melt_mm_dd | 0.5 | published | source | ForClim, the old melt rule: mm a degree-day over snow_t on monthly means; fitted to western American snow on 1 April |
 | melt_open | 3.51 | published | secondhand | Kuusisto 1980: snowmelt in the open, mm a degree-day over 0 degC, mean of 12 Finnish stations |
 | melt_shade | 1.6 | published | secondhand | Kuusisto 1980: melt lost under a closed canopy, mm a degree-day; 0.16 for each tenth of cover |
 | rain_warmth | 0.13 | measured | secondhand | measured: a winter day's rain over the month's mean day, more for each degC over the month's mean; 19 MIDAS stations, 301 to 520 m (experiments/day_rain.py), per degC |
@@ -45,23 +45,23 @@
 | easy_share | 0.5 | prior | none | prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7) |
 | recession_days | 45.0 | published | secondhand | Brutsaert 2008: storage time scale of low flows, 45 +- 15 days |
 | loose_yield | 0.4 | published | source | van der Schaaf 1999 section 6.2.4: storage coefficient at the top of little humified peat, without pools |
-| loose_m | 0.15 | published | source | van der Schaaf 1999 p. 158: depth by which it falls to that of the peat below |
-| loose_flow | 2.91 | adapted | source | van der Schaaf 1999 table D.1 and D.2: log10 of side-flow with water at the surface, m2 a day, median of 35 sites on two Irish raised bogs |
+| loose_m | 0.15 | published | source | van der Schaaf 1999 p. 158, read off figure 6.3, which ends there: depth by which it falls to that of the peat below |
+| loose_flow | 2.91 | adapted | source | van der Schaaf 1999 table D.1 and D.2: log10 of side-flow with water at the surface, m2 a day, median of 35 sites on two Irish raised bogs, pp. 368 and 369; from 1.2 to 5.2 between sites, with water no deeper than some 0.2 m |
 | loose_fade | 14.1 | adapted | source | the same: fall of that logarithm per m of depth to water, median |
-| moss_dry_m | 0.15 | published | secondhand | Schouwenaars 1990, in van der Schaaf 1999 section 2.4: depth to water beyond which Sphagnum evaporates less |
+| moss_dry_m | 0.15 | published | secondhand | Schouwenaars 1990, in van der Schaaf 1999 p. 15: depth to water beyond which one moss, Sphagnum papillosum, evaporated less in a Dutch lysimeter |
 | moss_dry | 0.7 | adapted | secondhand | the same: 20 to 40 % less; the middle |
 | bog_held | 0.33 | published | source | JP069 2025 table 14: water a humified peat holds for plants, share of its volume |
 | bog_yield | 0.17 | published | source | van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat |
-| bog_k | 0.038016 | adapted | source | Morris et al. 2022 model 1, blanket peat at 0.5 m; 0.15 g/cm3 and von Post 7 are priors; mm a day |
-| fen_yield | 0.12 | published | secondhand | Gilman 1990 in Environment Agency 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand |
-| fen_supply_mm | 10.0 | published | secondhand | Gilvear 1997 in Environment Agency 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40 |
+| bog_k | 0.038016 | adapted | source | Morris et al. 2022 model 1 with its term for hyperoceanic climates, blanket peat at 0.5 m, on 3 samples of such peat; without the term 1.25e-8 m/s, 28 times more; 0.15 g/cm3 and von Post 7 are priors; mm a day |
+| fen_yield | 0.12 | published | secondhand | Gilman et al. 1990 in Holman et al. 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand |
+| fen_supply_mm | 10.0 | published | secondhand | Gilvear et al. 1997 in Holman et al. 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40 |
 | open_demand | 0.4 | prior | none | prior: water demand of open ground over that of a closed canopy, weald's value |
-| gust_factor | 1.52 | published | secondhand | EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean |
+| gust_factor | 1.52 | published | source | EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean |
 | gust_rise | 1.04 | measured | secondhand | measured: ERA5 set right by 7 of 14 coastal stations asks for 1.04 times the UK map, 1.10 on the outer west coast (experiments/sea_wind.yaml) |
-| gust_height | 0.001 | published | secondhand | UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea |
-| gust_shake | 0.566 | published | secondhand | UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground |
-| hill_shear | 2.0 | published | secondhand | Taylor and Lee 1984, as revised in 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
-| hill_most | 1.2 | published | secondhand | Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 20): probable upper bound of the share gained |
+| gust_height | 0.001 | published | source | UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea |
+| gust_shake | 0.566 | published | source | UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground |
+| hill_shear | 2.0 | published | source | Taylor and Lee 1984, as revised by Walmsley et al. 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
+| hill_most | 1.2 | published | source | Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 8): probable upper bound of the share gained |
 | gravel_yield | 0.2 | prior | none | prior: specific yield of sand and gravel under a floodplain |
 | gravel_transmits | 300.0 | prior | none | prior: m2 a day, some 3 m of gravel at 100 m a day; 100 to 1,000 shown (experiments/gravel_floor.yaml) |
 | flood_winter | 0.89 | measured | secondhand | measured: share of the days over a natural bank that fall in October to March, 139 English gauges (experiments/floods.yaml) |
@@ -69,7 +69,7 @@
 | gust_spread | 0.075 | measured | secondhand | measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust |
 | top_m | 0.2 | published | source | the mineral layer Reich et al. 2005 sampled |
 | k1kh | 0.02 | published | source | VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm |
-| co2_air | 0.00028 | published | none | carbon dioxide before 1750, atm (ice cores) |
+| co2_air | 0.00028 | prior | none | carbon dioxide before 1750, atm (ice cores) |
 | co2_top | 10.0 | published | source | MM p. V-26, after Bouten et al. 1987: 5-15 times the air in the E layer |
 | co2_sub | 17.5 | published | source | MM p. V-26, after Bouten et al. 1987: 15-20 times the air in the B layer |
 | weather_kelvin | 3600.0 | published | source | MM eq. 5.39, after Sverdrup 1990 |

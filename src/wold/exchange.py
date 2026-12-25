@@ -101,7 +101,8 @@ class MapGround:
     """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
     asked for at once. `grown`: peat and sea that change each century, in place of today's peat. `rivers`: the national river lines (`wold rivers`); with them low ground
-    takes from its stream no more than comes down it, without them as much as it wants. `coast`: a square turns to water in the century
+    takes from its stream no more than comes down it, without them as much as it wants. `shore`, with `rivers`: the riverbank's water stands at the river's own level, and where the
+    tide reaches, no water table falls below the sea; with `grown` both follow the century's sea, along the rivers that its high water reaches. `coast`: a square turns to water in the century
     that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. `worked`: the years
     of each century that are worked; the rest are those again, in the same order, with the crowns they had.
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
@@ -117,8 +118,8 @@ class MapGround:
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, **engine):
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **engine}
+    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, **engine):
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -153,12 +154,17 @@ class MapGround:
                 self.bogs = np.array([0])  # an engine needs a place; this one is never read
             self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
-        self.passes, table = None, "simple"
+        if shore and rivers is None:
+            raise ValueError("a shore needs `rivers`, which say what comes down to it")
+        self.shore, self.passes, table = shore, None, "simple"
+        if shore and grown is not None and grown.sea is not None:  # the mean sea over each stream today, m; a stream behind the coast stands no lower than the sea
+            under = np.minimum((p.area * p.height).sum(-1) - self.fields["elevation"] / np.maximum(self.fields["land_fraction"], 1e-3), 0.0)
+            self.mean_sea = under if p.sea is None else np.where(np.isfinite(p.sea), p.sea, under)
         if rivers is not None:
             with np.load(rivers) as z:
                 n = net({k: z[k] for k in ("cell", "down", "area_km2", "flow")}, *self.squares, np.nan_to_num(f["elevation"])[self.at])
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
-            self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "lent"
+            self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "limited" if shore else "lent"
             how |= {"net": n, "net_land": dry_land}
         self.parted = grown is not None and grown.way is not None
         if nitrogen not in NITROGEN_LEVELS:
@@ -301,7 +307,8 @@ class MapGround:
         if over is not None:
             self.drowned = over < 0
             self.head = np.repeat(np.maximum(over, 0)[None, :, None], 12, 2)
-            self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over))
+            sea = {"sea": np.where(np.isfinite(over), self.mean_sea + self.grown.sea.rise(age), np.nan)} if self.shore else {}
+            self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over), **sea)
             if self.passes is not None:
                 self.engine.free = self.passes | np.isfinite(over)
         self.engine.reshape(soil_depth=depth, texture=texture)
@@ -354,7 +361,7 @@ class MapGround:
             self._turn(year)
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, *self.squares)
         out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
-                                                  | ({} if self.passes is None else {"flow": self.comes[None]})).items()}
+                                                  | ({} if self.passes is None else {"flow": self.comes[None]}) | ({"stage": np.repeat(np.maximum(np.nan_to_num(self.engine.places.sea), 0)[None, :, None], 12, 2)} if self.shore and self.engine.places.sea is not None else {})).items()}
         if self.grown is not None:
             out = self._with_peat(out, w)
         t, area = w["tas"], self.areas if self.parted else self.engine.places.area

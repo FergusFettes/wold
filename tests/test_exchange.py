@@ -347,3 +347,48 @@ def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
     monkeypatch.setattr(exchange, "mark", lambda x: "another")
     with pytest.raises(ValueError, match="not what the run had: store"):
         exchange.MapGround.again(kept, weather=a.weather)
+
+
+def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch, ground, tmp_path):
+    from dataclasses import replace
+
+    from wold.history.grown import Grown
+    from wold.rivernet import Net, lots
+
+    n, read, down = 5, exchange.read_cells, np.full(5, -1)
+    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (replace(p, sea=np.where(np.arange(n) == 1, -0.2, np.nan)), f))(*read(*a)))
+    monkeypatch.setattr(exchange, "net", lambda *a: Net(down, *lots(down), np.zeros((n, 12)), np.zeros(n, bool)))
+    lines = tmp_path / "lines.npz"
+    np.savez(lines, cell=[0], down=[0], area_km2=[0], flow=[0])
+    dry = lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": np.full((len(r), 12), 10.0), "pet": np.full((len(r), 12), 90.0)}  # noqa: E731
+
+    def level(year=0, **more):
+        """The slope's depth to water at the end, by square, and the ground itself."""
+        g = ground(5, rivers=lines, **more)
+        g.weather = dry
+        for y in range(year, year + 40, 5):
+            g.forcing(range(y, y + 5))
+            g.accept(y + 4, crowns(1.0))
+        assert np.abs(g.engine.residual()).max() < 1e-6
+        return g.levels[-1][:, 2, -1], g
+
+    (free, _), (held, _) = level(), level(shore=True)
+    assert held[1] < 9.25 < free[1] - 0.2 and np.array_equal(np.delete(held, 1), np.delete(free, 1))
+    one = np.ones((n, 1))
+    open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
+    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (p, f | {"elevation": (p.area * p.height).sum(-1) + 0.1, "land_fraction": np.ones(n)}))(*read(*a)))  # streams 0.1 m over the sea
+
+    class Sea:
+        def __call__(self, age):
+            return np.where((np.arange(n) == 2) & (age <= 900), 0.9, 0.0)
+
+        def rise(self, age):
+            return 0.5 if age <= 900 else -3.0
+
+    grown = Grown(1000, np.array([1000, 900]), np.zeros((2, n)), np.zeros((2, n)), open_, Sea(), np.full(n, 0.5))
+    (early, _), (late, g) = level(grown=grown, shore=True), level(100, grown=grown, shore=True)
+    np.testing.assert_allclose(early[1], free[1])
+    assert late[2] < 8.7 < early[2] and np.nan_to_num(g.engine.places.sea) == pytest.approx([0, 0, 0.4, 0, 0])
+    assert g._how["shore"] and "shore" not in level()[1]._how
+    with pytest.raises(ValueError, match="needs `rivers`"):
+        ground(5, shore=True)

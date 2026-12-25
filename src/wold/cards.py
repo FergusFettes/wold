@@ -170,7 +170,7 @@ def _code(*paths: Path) -> str:
     return h.hexdigest()[:10]
 
 
-def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = True, release: bool = False) -> int:
+def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = True, release: bool = False, build: bool = False) -> int:
     listed = yaml.safe_load((root / "cards.yaml").read_text())
     found, jobs, out = {}, [], {}
     for p in sorted(root.glob("c*_*.py")):
@@ -193,7 +193,9 @@ def cards(root: Path, only: list[str] = (), slow: bool = False, save: bool = Tru
             out[i, "", ""] = {"state": k.upper(), "note": why}
     for i, (p, c) in ((i, f) for i, f in found.items() if i not in aside):
         for level, part in ((lv, pt) for lv in c["levels"] for pt in c.get("parts", ("",)) if want(i)):
-            if part == "sealed" and not release:
+            if build and part not in ("", "build"):
+                out[i, level, part] = {"state": "SHUT", "note": "only build halves were asked for"}
+            elif part == "sealed" and not release:
                 out[i, level, part] = {"state": "SHUT", "note": "sealed: opened for a release, with --release"}
             elif part == "sealed" and _git(root, "status", "--porcelain", "--", p.name) != "":
                 out[i, level, part] = {"state": "SHUT", "note": f"commit {p.name} with its expected result first"}
