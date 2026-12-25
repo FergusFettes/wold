@@ -1,4 +1,5 @@
 # wold's peat over all Britain, 11,700 years at 1 km, beside landsim's run50. Written before any run of it
+climate: "HadCM3 as in Beyer et al. 2020, CC BY 4.0, in every run here unless another is named"
 for: "a picture, faults and all. It chooses no default, opens no kept test, and is not scored"
 bogs: "bog_history.py as it stands: bare mineral soil 11,700 years ago, moss from the first year, grass, one flat piece of ground a square with the square's mean slope. Reads nothing it should arrive at (src/wold/history/guard.py)"
 fens: "the same growth on wold's floodplain, held up by the fen rule and fed 10 mm a month by the stream, with sedge litter. WHERE fens may lie is given, by a floodplain cut from today's heights and rivers, an exception to the rule that history reads nothing of today's ground, for this picture alone. Only when and how deep is grown"

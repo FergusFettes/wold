@@ -22,7 +22,19 @@ def curve(x, part, weight):
     return minimize(f, np.zeros(x.shape[1])).x
 
 
-def parts(inputs: str, run: str, grown: str) -> None:
+def beside(v, seen, store, r, c) -> None:
+    """Water and gentle slope at the same task as `v`, with the range of its lead over 50 km blocks."""
+    f, half = fetch(BRITAIN, "open", store).fields, seen >= 0.5
+    water = drained(f["pr"][r, c], f["pet"][r, c])
+    of, rng = [np.flatnonzero(r // 50 * 100 + c // 50 == b) for b in np.unique(r // 50 * 100 + c // 50)], np.random.default_rng(0)
+    again = [np.concatenate([of[k] for k in rng.integers(len(of), size=len(of))]) for _ in range(400)]
+    lead = np.quantile([ahead(v[j], half[j]) - ahead(water[j], half[j]) for j in again], [0.05, 0.95])
+    filled = np.zeros(len(v))
+    filled[np.argsort(-water)[: int(v.sum())]] = 1
+    print(f"  rank by water {ahead(water, half):.2f}, gentle slope {ahead(-f['slope'][r, c], half):.2f}, the parts {ahead(v, half):.2f}, ahead of water by {lead.round(2)}; the wettest squares filled to the same amount miss by {np.abs(filled - seen).mean():.3f}")
+
+
+def parts(store: str, inputs: str, run: str, grown: str) -> None:
     """The map's shares against those of whole-square bogs and of bogs grown in parts, on the squares of the second."""
     soil = scottish_soils(Raw.default(download=False))
     with np.load(inputs) as z, np.load(run) as w, np.load(grown) as g:
@@ -34,6 +46,8 @@ def parts(inputs: str, run: str, grown: str) -> None:
     for name, d in {"whole square": whole[on][:, None], "in parts": deep[on]}.items():
         for what, least, seen in (("peat", 0.5, peat), ("peat or peaty", 0.1, both), ("peaty top", None, both - peat)):
             v = (d >= least).mean(1) if least else ((d >= 0.1) & (d < 0.5)).mean(1)
+            if name == "in parts" and what == "peat":
+                beside(v, seen, store, r[on], c[on])
             print(f"  {name:13s}{what:14s} mean share {v.mean():.2f}, map {seen.mean():.2f}; mean miss {np.abs(v - seen).mean():.3f}, by one share {np.abs(seen.mean() - seen).mean():.3f}; rank of squares half so {ahead(v, seen >= 0.5):.2f}")
 
 
@@ -71,4 +85,4 @@ def main(store: str, inputs: str, run: str) -> None:
 
 
 if __name__ == "__main__":
-    parts(*sys.argv[2:5]) if len(sys.argv) > 4 else main(*sys.argv[1:4])
+    parts(*sys.argv[1:5]) if len(sys.argv) > 4 else main(*sys.argv[1:4])
