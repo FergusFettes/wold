@@ -23,6 +23,8 @@ This fetches about 80 MB for ten kilometres round Davos, cuts it, and draws its 
 | `wold cards` | runs the checks of chapter 10. `--build` leaves test halves shut |
 | `wold release` | lays out, checks and describes a release of data |
 
+`wold cards` needs the tables of measurements in `checks/data`, most of which are not in the public copy (appendix D). The tests need none.
+
 HadUK-Grid needs a free account at CEDA. Without it, `--use climate=chelsa_v21` gives CHELSA's climate instead.
 
 ### 14.2 From Python

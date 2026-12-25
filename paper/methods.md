@@ -1240,6 +1240,8 @@ This fetches about 80 MB for ten kilometres round Davos, cuts it, and draws its 
 | `wold cards` | runs the checks of chapter 10. `--build` leaves test halves shut |
 | `wold release` | lays out, checks and describes a release of data |
 
+`wold cards` needs the tables of measurements in `checks/data`, most of which are not in the public copy (appendix D). The tests need none.
+
 HadUK-Grid needs a free account at CEDA. Without it, `--use climate=chelsa_v21` gives CHELSA's climate instead.
 
 ### 14.2 From Python
@@ -1913,6 +1915,8 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 | the river lines | in Python, `wold.rivers.cut(raw, waits="recorded")` |
 | an experiment | the first lines of its file in `experiments/` give the command. `river_width.py` and `bogs.py` name older stores, which lack a field for topsoil: read them with `texture_rule="lookup"` |
 | this document | `wold provenance paper/tables`, then `uv run python scripts/paper.py` |
+
+**What the public copy leaves out.** `perched`, `peat_dates`, `peat_sample` and `finer_air` of `experiments/`, which this report cites, hold results from data that may not be passed on, and are not in it. Nor is most of `checks/data`, as nearly every table there has test or sealed rows. The tests run on made-up data; the checks do not run without those tables.
 
 Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut; the tag `report-1` has no such flag, and its plain `wold cards` opens them.
 

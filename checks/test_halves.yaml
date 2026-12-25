@@ -3,7 +3,7 @@
 # Nothing changes for what comes out: no rule, no number, no mark. Every score is printed. None of these is a clean test any more: a pass means "still holds".
 # Four checks had nothing changed after a look (1.1, 1.2, 2.5, 5.5). Of those that moved, 3.2 is the only fail that became a pass on the same gauges. In 3.7 a result on the test half chose the rule (f0d8cca).
 # Looks by experiments, not in the counts: the gauges of 3.1 and 3.2 once more, for the recorded river lines (experiments/river_recorded.yaml), and the peat squares of 2.2 once, for grown bogs (2a964b5): that one look stands as it is, a tie with rain, and is not run again.
-# Shut: every sealed part, and the test pits of the National Soil Inventory.
+# Shut: every sealed part, and the test pits of the soil survey.
 # RESULT, 25 December 2026, scored by deb557c: all sixteen verdicts as expected, six passes and ten fails, and none turned. Width 0.642 and summer depth 0.464 came out a little over the ranges foretold; the rest within them.
 # Every test half that has been scored: how often it was looked at, its last score, and what was changed after a look. Dates are 2026-12-23.
 # looks: from results/looks.txt. scored: distinct commits with a saved score. clean: nothing in the rule or the mark changed between the first score on the test half and the last.
