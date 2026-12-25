@@ -23,9 +23,10 @@ SPREAD = np.log(0.32 / 0.001) / 4.8  # the lowest and highest of 94 tests lie so
 SHUT = ("glaciolacustrine", "lacustrine", "marine_estuarine", "peat")  # let down less than any winter's rain
 
 
-def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, subsoil: bool = True) -> np.ndarray:
+def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, subsoil: bool = True, gradient: float = 1.0) -> np.ndarray:
     """The share, 0 to 1, of each place's ground that a tight subsoil keeps wet in winter: where either its subsoil, or the drift under that, or the rock where no
-    drift is mapped, lets down less than the spare rain of December to March, by the spread of conductivities measured in each. Without `subsoil`, by the ground below alone. `drift` and `rock`: a store's `drift_unit` and `rock_unit`, NaN where unmapped; `pr`, `pet`: (..., 12), mm a month.
+    drift is mapped, lets down less than the spare rain of December to March, by the spread of conductivities measured in each. Without `subsoil`, by the ground below alone. `gradient` is the pull down on the water as a part of its weight: a
+    layer lets down its conductivity times that; 0.5 in a Shropshire till in winter (Cuthbert 2010, p. 267). `drift` and `rock`: a store's `drift_unit` and `rock_unit`, NaN where unmapped; `pr`, `pet`: (..., 12), mm a month.
     For ground off bogs, floodplains and riverbanks, whose water the engine tells. nan where neither drift nor rock is known, or no climate.
     A map of tight ground, not of wet winters: it must not be read as telling wet times or places from dry. Scotland is not judged,
     and the lower layer of plain till stands on 13 tests in Morayshire."""
@@ -37,5 +38,5 @@ def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, su
         on = (unit == k) & (spare > 0)
         below = NormalDist(np.log(middle), np.log(high / low) / 2 / QUARTER)
         soil = NormalDist(np.log(SUBSOIL[k]), SPREAD) if subsoil and k in SUBSOIL else None
-        out[on] = [1 - (1 - below.cdf(v)) * (1 - (soil.cdf(v) if soil else 0)) for v in np.log(spare[on])]
+        out[on] = [1 - (1 - below.cdf(v)) * (1 - (soil.cdf(v) if soil else 0)) for v in np.log(spare[on] / gradient)]
     return np.where(np.isfinite(spare) & (unit != "unknown"), out, np.nan)

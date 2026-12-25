@@ -867,6 +867,8 @@ def test_a_tight_subsoil_holds_more_of_its_winter_rain_than_an_open_one():
     assert (share(200.0) >= wet).all() and (share(10.0) == 0).all()
     at_middle = held_up([DRIFT_UNITS.index("clayey_till")], [np.nan], np.full((1, 12), 2.5 * 30.5), np.zeros((1, 12)), subsoil=False)
     np.testing.assert_allclose(at_middle, 0.5, atol=0.01)
+    half = held_up(drift, rock, np.full((6, 12), 100.0), np.full((6, 12), 20.0), gradient=0.5)
+    np.testing.assert_allclose(half, share(180.0))  # half the pull is as twice the 80 mm to spare
     assert np.isnan(held_up([0, 0, np.nan], [0, np.nan, 1], np.array([[90.0] * 12] * 2 + [[np.nan] * 12]), np.zeros((3, 12)))).all()
 
 

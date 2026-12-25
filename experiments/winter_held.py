@@ -55,8 +55,12 @@ def main(store: str, lines: str, folder: str) -> None:
     slow = {t: 1 - (1 - rule) * (1 - subsoil(unit, spare, t)) for t in (1 / 3, 1.0, 3.0)}
     assert np.allclose(slow[1.0], np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c])))
     print("  with the subsoil too, a third as fast, as measured, three times as fast: share", {round(t, 2): round(float(v.mean()), 2) for t, v in slow.items()})
+    half_pull = np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], f["pr"][r, c], f["pet"][r, c], gradient=0.5))
+    known = np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1)
+    every = [np.nanmean(held_up(f["drift_unit"][known], f["rock_unit"][known], f["pr"][known], f["pet"][known], gradient=v)) for v in (1.0, 0.5)]
+    print(f"  pulled down by half its weight: share {half_pull.mean():.2f} of the pits; all Britain {every[0]:.2f} to {every[1]:.2f}")
     even = np.repeat(np.median(spare) * DAYS / 4, 12 * len(rows)).reshape(-1, 12)
-    scores = {"the rule": rule, "the rule with the subsoil": slow[1.0], "the rule at the middle rain": np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even, subsoil=False)), "winter rain alone": spare, **learnt, "wold's depth now": -now}
+    scores = {"the rule": rule, "the rule with the subsoil": slow[1.0], "the same at half the pull": half_pull, "the rule at the middle rain": np.nan_to_num(held_up(f["drift_unit"][r, c], f["rock_unit"][r, c], even, 0 * even, subsoil=False)), "winter rain alone": spare, **learnt, "wold's depth now": -now}
     scores |= {f"{k}, ranks added to wold's depth": rankdata(v) + rankdata(-now) for k, v in list(scores.items())[:2] + list(learnt.items())}
     for k, v in scores.items():
         print(f"  {k:55s} {ahead(v, yes):.3f}  {np.quantile([ahead(v[i], yes[i]) for i in again], [0.05, 0.95]).round(3)}")
@@ -65,10 +69,10 @@ def main(store: str, lines: str, folder: str) -> None:
     for k in sorted(np.unique(unit), key=lambda k: -(unit == k).sum()):
         on = unit == k
         if on.sum() >= 50:
-            off.append([abs(v[on].mean() - yes[on].mean()) for v in (rule, slow[1.0])])
+            off.append([abs(v[on].mean() - yes[on].mean()) for v in (rule, slow[1.0], half_pull)])
         if on.sum() >= 20:
-            print(f"    {k:30s} {on.sum():4d} pits: rule {rule[on].mean():.2f}, with the subsoil {slow[1.0][on].mean():.2f}, gleyed {yes[on].mean():.2f}, tight layer {(deep[on] < 999).mean():.2f}")
-    print(f"  off by kind, 50 pits or more: {np.median(off, 0).round(2)} at the middle of {len(off)}, {np.mean(off, 0).round(3)} on average, without and with the subsoil")
+            print(f"    {k:30s} {on.sum():4d} pits: rule {rule[on].mean():.2f}, with the subsoil {slow[1.0][on].mean():.2f}, at half the pull {half_pull[on].mean():.2f}, gleyed {yes[on].mean():.2f}, tight layer {(deep[on] < 999).mean():.2f}")
+    print(f"  off by kind, 50 pits or more: {np.median(off, 0).round(2)} at the middle of {len(off)}, {np.mean(off, 0).round(3)} on average, without and with the subsoil, and at half the pull")
 
 
 if __name__ == "__main__":

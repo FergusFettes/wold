@@ -15,7 +15,7 @@ from wold.engine.site import parted, read_cells
 from wold.history.guard import BRITAIN, before
 from wold.store import fetch
 
-LEAKS = (0.04, 0.1, 0.3, 0.5, 1.0, 4.0)  # mm a day; the first and last are ends assumed, the rest leak-down-1.md
+LEAKS = (0.2, 1.0)  # mm a day; tight till and hill podzol, leak-down-1.md
 SQUARES, YEARS, LAYER_M, NEAR_M = 3000, 6, 0.3, 0.1
 
 
@@ -60,19 +60,28 @@ def hills(out: str) -> None:
     y, n = {k: g[k].astype(float)[None] for k in ("tas", "pr", "pet")}, p.area.shape[1]
     bands = [(a, b, (deg >= a) & (deg < b)) for a, b in ((0, 3), (3, 6), (6, 11), (11, 90))]
     print(f"{len(at)} hill squares, held ground; share wet over the layer, January and July, by slope {[f'{a} to {b}' for a, b, _ in bands]}, {[int(q.sum()) for *_, q in bands]} squares")
-    for leak in LEAKS:
-        held = parted(p, [(np.full(len(at), 0.5), LAYER_M, leak)])
-        for name, speed in SPEED.items():
-            with patch.object(Engine, "_slab", slab(speed)):
-                e = Engine(held, ["detailed"], ["simple"], ["off"], cover="grass")
-                for _ in range(YEARS):
-                    got = e.year(y)
-            area = held.area[:, n + 3 :]
-            wet = got["water_depth"][0, :, n + 3 :] <= LAYER_M
-            near = got["water_depth"][0, :, n + 3 :] <= NEAR_M
-            roots = np.nansum(area * got["wetness"][0, :, n + 3 :], 1) / np.maximum(area.sum(1), 1e-9)
-            share = lambda m, q, v: (area[q] * v[q][..., m]).sum() / area[q].sum()  # noqa: E731
-            print(f"  leak {leak} mm a day, {name}: January " + ", ".join(f"{share(0, q, wet):.2f}" for *_, q in bands) + "; July " + ", ".join(f"{share(6, q, wet):.2f}" for *_, q in bands) + f"; within {NEAR_M} m, January " + ", ".join(f"{share(0, q, near):.2f}" for *_, q in bands) + ", April " + ", ".join(f"{share(3, q, near):.2f}" for *_, q in bands) + "; roots under water, growing season " + ", ".join(f"{roots[q].mean():.2f}" for *_, q in bands))
+    print("  rain less evaporation, mm a year, by slope: " + ", ".join(f"{(y['pr'] - y['pet'])[0, q].sum(-1).mean():.0f}" for *_, q in bands) + "; squares with no held ground, all bog: " + ", ".join(f"{(np.nansum(p.area[q][:, 3:] * ~np.asarray(p.bog, bool).reshape(len(at), -1)[q], 1) <= 0).mean():.2f}" for *_, q in bands) + "; mean way to a burn, m: " + ", ".join(f"{p.to_channel[q].mean():.0f}" for *_, q in bands))
+    spare = (y["pr"] - y["pet"])[0].sum(-1)
+    weathers = {"own weather": y}
+    for name, part in (("dry", 0.2), ("middling", 0.5), ("wet", 0.8)):
+        like = np.argsort(np.abs(spare - np.quantile(spare, part)))[:50]
+        weathers[f"all with the same {name} weather, {spare[like].mean():.0f} mm to spare"] = {k: np.broadcast_to(v[:, like].mean(1, keepdims=True), v.shape).copy() for k, v in y.items()}
+    for weather, given in weathers.items():
+        print(f"  {weather}")
+        for leak in LEAKS if weather == "own weather" else (0.2, 1.0):
+            held = parted(p, [(np.full(len(at), 0.5), LAYER_M, leak)])
+            for name, speed in SPEED.items():
+                if name == "Maesnant":
+                    continue
+                with patch.object(Engine, "_slab", slab(speed)):
+                    e = Engine(held, ["detailed"], ["simple"], ["off"], cover="grass")
+                    for _ in range(YEARS):
+                        got = e.year(given)
+                area = held.area[:, n + 3 :]
+                near = got["water_depth"][0, :, n + 3 :] <= NEAR_M
+                under = np.nan_to_num(got["wetness"][0, :, n + 3 :])
+                share = lambda m, q, v: (area[q] * v[q][..., m]).sum() / area[q].sum()  # noqa: E731
+                print(f"    leak {leak} mm a day, {name}: water within {NEAR_M} m, " + "; ".join(f"{month} " + ", ".join(f"{share(m, q, near):.2f}" for *_, q in bands) for m, month in ((0, "January"), (3, "April"), (6, "July"))) + "; roots under water, growing season " + ", ".join(f"{(area * under)[q].sum() / area[q].sum():.2f}" for *_, q in bands))
 
 
 if __name__ == "__main__":

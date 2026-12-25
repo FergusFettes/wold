@@ -52,3 +52,8 @@ the pull down, written before it is run:  # held_up(gradient=0.5); the librarian
   mend: "what a layer lets down is its conductivity times 0.5, subsoil and drift alike, by name. One site, on flat ground"
   expected: "the share held 0.25 goes to about 0.30 for 0.42 of pits gleyed; rank the same within 0.005; other mudstone, too much already, worse"
   taken as the default if: "never by this run: it says what moves. palimpsest's gales read the map"
+result, the pull down:  # winter_held.py
+  share: "0.34 of the pits for 0.25, 0.42 gleyed; 0.30 was foretold. All Britain 0.35 for 0.26"
+  rank: "0.650, as before"
+  by kind, held at half the pull and gleyed: "till 0.44 and 0.45, clayey till 0.64 and 0.58, coal rock 0.61 and 0.53, Mercia Mudstone 0.43 and 0.38: near. Other mudstone 0.72 and 0.31, soft clay 0.87 and 0.64: worse. Off by 0.26 at the middle kind for 0.18, and 0.235 on average for 0.247"
+  so: "kept by name, off. On till, where the pull was measured, it brings the share to the pits' with nothing fitted; on mudstone the subsoil's speed, one place in Devon, is the likelier fault. For a gale on till run both"
