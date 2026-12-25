@@ -950,7 +950,7 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 |---|---|
 | river gauges' flows (National River Flow Archive) | its terms do not let them be passed on. Scores and credits are given |
 | soil pits and the soil map of LandIS, used for scoring | whether every file read was open to any user is not settled |
-| soil profiles of the SPADE collection within WoSIS | for non-commercial use only. The rest of WoSIS is open, CC BY 4.0 |
+| soil profiles of the SPADE collection within WoSIS | for non-commercial use only. The rest of WoSIS is open, CC BY 3.0 or 4.0 by profile |
 | stores with a depth to bedrock from the BGS thickness model | for non-commercial use only |
 | stores with drowned land | a guess (section 8.3) |
 | runs on two past climates whose makers state no terms | no permission. No figure from them is in this report |
