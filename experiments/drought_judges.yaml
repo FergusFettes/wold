@@ -19,3 +19,12 @@ expected:
   R2: "refused: trees seldom lose over half in one year, and the gate calls the driest tenth nil on much of the lowland"
   R3: "by the gate beech, oak and lime are refused one class down, for Spain, Italy and Hungary; pine stands. The graded curve never stops growth, so R3 cannot refuse it: a weakness of the mark for that shape"
   so: "the graded curve stands with today's limits and with one class up; elm's own limit is not told by any of this"
+the reviewer's verdict on what the design left open, before any value:
+  dry years: "as written. A place whose dry years are short by under 0.1 on 170 mm is not dry by our index: told apart, not in R1; trees there that lost over 0.2 all the same show the store or the index at fault, and no limit"
+  loss: "0.05 is the least for the model's too"
+  R2: "for each set, over the places the gate calls nil, three or more; it puts the gate out for that set, and as a shape only if so in every set that has three. Fewer: told"
+  months: "April to October judges leaf-droppers; weald's own months are told beside it. What is judged must be what runs: weald needs the clause before a survivor goes into a strip"
+  R3: "one measure for both shapes in place of the stop: growth under a quarter of the best in over a third of years, on over a quarter of nodes, at 170 and 240 mm. The reviewer's judgement, no count behind it; a tenth is told beside"
+  kinds: "oak is Quercus robur and petraea only, pine Pinus sylvestris, lime Tilia cordata, birch Betula pendula, beech Fagus sylvatica, elm Ulmus glabra"
+  shut: "a line of Britain, Ireland or France stops the run, and so do two lines for one kind, place and year"
+expected of the new R3: "a quarter is 1.48 times the limit on the graded curve, so it stands for beech, oak and lime at today's limits and one up; one down it is near the bar"

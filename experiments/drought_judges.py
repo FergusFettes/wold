@@ -1,9 +1,9 @@
 """The drought rule's two shapes and five sets of limits against tree rings in dry years and against where kinds stand in Europe (drought_judges.yaml).
 
 uv run --with-editable WEALD python experiments/drought_judges.py check                      seconds; no data
-uv run --with-editable WEALD python experiments/drought_judges.py rings RINGS.csv            place, kind, trees, lat, lon, year, grew; or with dry and usual in place of year
+uv run --with-editable WEALD python experiments/drought_judges.py rings RINGS.csv            country, place, kind, trees, lat, lon, year, grew; or with dry and usual in place of year
 uv run --with-editable WEALD python experiments/drought_judges.py air OUT.npz                TerraClimate over Europe, one node in six each way, 1990 to 2020; some 140 MB read
-uv run --with-editable WEALD python experiments/drought_judges.py ranges AIR.npz STANDS.csv  kind, lat, lon"""
+uv run --with-editable WEALD python experiments/drought_judges.py ranges AIR.npz STANDS.csv  country, kind, lat, lon"""
 
 import csv
 import sys
@@ -19,7 +19,10 @@ STORES, JUDGE = (90.0, 170.0, 240.0), 170.0
 CLASSES = (0.08, 0.16, 0.25, 0.33, 0.37)
 KINDS = ("beech", "oak", "lime", "pine", "elm", "birch", "ash", "hazel")
 RULE = ("beech", "oak", "lime", "pine")  # the kinds that can put an arm out
-LEAST_TREES, BEFORE, DRIEST, LEAST_LOSS = 10, 5, 0.1, 0.05
+LEAST_PLACES, LEAST_TREES, BEFORE, DRIEST, LEAST_LOSS = 3, 10, 5, 0.1, 0.05
+LEAST_SHORT, LOST_ANYWAY = 0.1, 0.2  # a place whose dry years are short by less is not dry by our index; trees there that lost more all the same are told
+HARDLY = (0.25, 0.1)  # of the best growth; the first judges ranges, the second is told
+SHUT = {"GB", "UK", "IE", "FR"}
 LEAF = np.isin(np.arange(12), range(3, 10))  # April to October
 SHAPES = {"gate": lambda s: np.sqrt(np.clip(1 - s, 0, 1)), "graded": lambda s: 1 / (1 + (s / rates.DROUGHT_HALF) ** rates.DROUGHT_N)}
 EUROPE = (35.0, 71.0, -11.0, 32.0)
@@ -60,64 +63,92 @@ def grows(i, limit, shape):
     return np.sqrt(SHAPES[shape]((1 - i) / limit))
 
 
+def ours_to_read(path):
+    """The lines of a file from the librarian; one of Britain, Ireland or France, by its country or by where it lies, stops the run."""
+    rows = list(csv.DictReader(open(path)))
+    for r in rows:
+        if r.get("country", "").strip().upper() in SHUT or (49.9 < float(r["lat"]) < 61.5 and -11 < float(r["lon"]) < 1.8):
+            raise ValueError(f"a line of {r.get('country')} at {r['lat']}, {r['lon']}: Britain, Ireland and France are not to be here")
+    return rows
+
+
 def span(text):
     return [y for part in str(text).split(";") for a, _, b in [part.strip().partition("-")] for y in range(int(a), int(b or a) + 1)]
 
 
-def tell(kept, sets, stopped):
-    """R1 and R2. `kept`: (kind, place) to the counted loss and, by arm and store, the modelled one; `stopped`: by set, the places the gate calls nil and those of them where trees grew over half."""
-    out = set()
+def tell(kept, sets, stopped, judge):
+    """R1 and R2. `kept`: (kind, place) to the counted loss, how short our index is in its dry years, and the modelled loss by arm and store; `stopped`: by set, the places the gate
+    calls nil and those of them where trees grew over half. Only with `judge` is anything refused."""
+    dull = {k: v for k, v in kept.items() if v["short"] < LEAST_SHORT}
+    for (kind, place), v in dull.items():
+        print(f"{kind} at {place}: not dry by our index, short by {v['short']:.2f}; counted loss {v['counted']:.2f}{', SO THE STORE OR THE INDEX IS AT FAULT' if v['counted'] > LOST_ANYWAY else ''}; not in R1")
+    out, falls = set(), {}
     for s in sets:
         for shape in SHAPES:
             for kind in KINDS:
-                own = [v for (k, _), v in kept.items() if k == kind]
+                own = [v for k, v in kept.items() if k[0] == kind and k not in dull]
                 if not own:
                     continue
                 count = np.maximum([v["counted"] for v in own], LEAST_LOSS)
-                ours = {store: np.array([v[s, shape, store] for v in own]) for store in STORES}
+                ours = {store: np.maximum([v[s, shape, store] for v in own], LEAST_LOSS) for store in STORES}
                 far = (ours[JUDGE] > 2 * count) | (ours[JUDGE] < count / 2)
-                bad = len(own) >= 3 and far.mean() > 0.5
+                bad = judge and len(own) >= LEAST_PLACES and far.mean() > 0.5
                 if bad and kind in RULE:
                     out.add((s, shape))
-                print(f"{s:13s} {shape:6s} {kind:6s} {len(own)} places; counted {np.median(count):.2f}, ours {', '.join(f'{np.median(ours[q]):.2f}' for q in STORES)} at 90, 170, 240 mm; {far.sum()} outside half to twice{'; REFUSED' if bad else '' if len(own) >= 3 else '; told only'}")
+                print(f"{s:13s} {shape:6s} {kind:6s} {len(own)} places; counted {np.median(count):.2f}, ours {', '.join(f'{np.median(ours[q]):.2f}' for q in STORES)} at 90, 170, 240 mm; {far.sum()} outside half to twice{'; REFUSED' if bad else '' if len(own) >= LEAST_PLACES else '; told only'}")
         nil, grew = stopped[s]
-        print(f"{s:13s} gate   calls some counted year nil at {nil} places, and there trees grew over half their usual at {grew}{'; THE FULL STOP IS REFUSED' if nil and grew > nil / 2 else ''}")
-    print("out by R1:", sorted(out) or "none")
+        if nil >= LEAST_PLACES:
+            falls[s] = grew > nil / 2
+            if judge and falls[s]:
+                out.add((s, "gate"))
+        print(f"{s:13s} gate   calls a counted year nil at {nil} places, and there trees grew over half their usual at {grew}{'; told only' if nil < LEAST_PLACES else '; THE FULL STOP IS REFUSED' if judge and falls[s] else ''}")
+    if judge:
+        print("out by R1 or R2:", sorted(out) or "none", "; the gate falls as a shape" if falls and all(falls.values()) else "; the gate does not fall as a shape")
 
 
 def rings(path):
     rows = defaultdict(list)
-    for r in csv.DictReader(open(path)):
+    for r in ours_to_read(path):
         if int(r["trees"]) >= LEAST_TREES and r["kind"] in KINDS:
-            rows[r["kind"], r["place"]].append(r)
+            own = rows[r["kind"], r["place"]]
+            when = r.get("year") or r["dry"]
+            if any((q.get("year") or q["dry"]) == when for q in own):
+                raise ValueError(f"{r['kind']} at {r['place']} has two lines for {when}")
+            own.append(r)
     raw, sets = Raw.default(), limits()
-    kept, nil, grew = {}, defaultdict(set), defaultdict(set)
-    for (kind, place), own in rows.items():
-        c = records.terraclimate(raw, float(own[0]["lon"]), float(own[0]["lat"]))
-        years = list(c["years"])
-        thorn = np.stack([water.thornthwaite(t[None], np.array([float(own[0]["lat"])]))[0] for t in c["tas"]])
-        i = {q: index(c["pr"][None], thorn[None], c["tas"][None], q, kind != "pine")[0] for q in STORES}
-        if "year" in own[0]:
-            count = {int(r["year"]): float(r["grew"]) for r in own}
-            can = [y for y in count if y in years and all(b in count and b in years[1:] for b in range(y - BEFORE, y))]
-            dry = sorted(can, key=lambda y: i[JUDGE][years.index(y)])[: max(1, round(DRIEST * len(can)))] if can else []
-            pairs = [([y], list(range(y - BEFORE, y)), count[y] / np.mean([count[b] for b in range(y - BEFORE, y)])) for y in dry]
-        else:
-            pairs = [(span(r["dry"]), span(r["usual"]), float(r["grew"])) for r in own]
-            few = np.nanquantile(i[JUDGE], 2 * DRIEST)
-            pairs = [p for p in pairs if min(p[0] + p[1]) in years[1:] and i[JUDGE][[years.index(y) for y in p[0]]].min() <= few]
-        if not pairs:
-            print(f"{kind} at {place}: no dry year by the index among those counted; left out")
-            continue
-        mean = lambda q, limit, shape, ys: grows(i[q][[years.index(y) for y in ys]], limit, shape).mean()  # noqa: B023, E731
-        kept[kind, place] = {"counted": np.mean([1 - g for *_, g in pairs])} | {(s, shape, q): np.mean([1 - mean(q, v[kind], shape, d) / max(mean(q, v[kind], shape, u), 1e-9) for d, u, _ in pairs]) for s, v in sets.items() for shape in SHAPES for q in STORES}
-        for s, v in sets.items():
-            stop = [g for d, _, g in pairs if mean(JUDGE, v[kind], "gate", d) == 0]
-            if stop:
-                nil[s].add((kind, place))
-                if np.mean(stop) > 0.5:
-                    grew[s].add((kind, place))
-    tell(kept, sets, {s: (len(nil[s]), len(grew[s])) for s in sets})
+    for judge, months in ((True, "April to October for leaf-droppers, the judge"), (False, "every month of 5.5 degrees or more, as weald runs: told only")):
+        print(f"\n{months}")
+        kept, nil, grew = {}, defaultdict(set), defaultdict(set)
+        for (kind, place), own in rows.items():
+            score(raw, sets, kind, place, own, judge and kind != "pine", kept, nil, grew)
+        tell(kept, sets, {s: (len(nil[s]), len(grew[s])) for s in sets}, judge)
+
+
+def score(raw, sets, kind, place, own, leaf, kept, nil, grew):
+    c = records.terraclimate(raw, float(own[0]["lon"]), float(own[0]["lat"]))
+    at = {int(y): n for n, y in enumerate(c["years"]) if n}  # the first year only fills the store
+    thorn = np.stack([water.thornthwaite(t[None], np.array([float(own[0]["lat"])]))[0] for t in c["tas"]])
+    i = {q: index(c["pr"][None], thorn[None], c["tas"][None], q, leaf)[0] for q in STORES}
+    few = lambda ys: i[JUDGE][[at[y] for y in ys]]  # noqa: E731
+    if own[0].get("year"):
+        count = {int(r["year"]): float(r["grew"]) for r in own}
+        can = [y for y in count if y in at and all(b in count and b in at for b in range(y - BEFORE, y))]
+        dry = sorted(can, key=lambda y: few([y])[0])[: max(1, round(DRIEST * len(can)))] if can else []
+        pairs = [([y], list(range(y - BEFORE, y)), count[y] / np.mean([count[b] for b in range(y - BEFORE, y)])) for y in dry]
+    else:
+        pairs = [(span(r["dry"]), span(r["usual"]), float(r["grew"])) for r in own]
+        pairs = [p for p in pairs if all(y in at for y in p[0] + p[1]) and few(p[0]).min() <= np.nanquantile(i[JUDGE], 2 * DRIEST)]
+    if not pairs:
+        print(f"{kind} at {place}: no dry year by the index among those counted; left out")
+        return
+    mean = lambda q, limit, shape, ys: grows(i[q][[at[y] for y in ys]], limit, shape).mean()  # noqa: E731
+    kept[kind, place] = {"counted": np.mean([1 - g for *_, g in pairs]), "short": np.mean([1 - few(d).mean() for d, *_ in pairs])} | {(s, shape, q): np.mean([1 - mean(q, v[kind], shape, d) / max(mean(q, v[kind], shape, u), 1e-9) for d, u, _ in pairs]) for s, v in sets.items() for shape in SHAPES for q in STORES}
+    for s, v in sets.items():
+        stop = [g for d, _, g in pairs if mean(JUDGE, v[kind], "gate", d) == 0]
+        if stop:
+            nil[s].add((kind, place))
+            if np.mean(stop) > 0.5:
+                grew[s].add((kind, place))
 
 
 def air(path):
@@ -148,7 +179,7 @@ def ranges(path, stands):
     d, sets = np.load(path), limits()
     by = {k: np.moveaxis(d[k], (0, 1), (-2, -1)) for k in ("ppt", "tmax", "tmin")}  # (rows, columns, years, 12)
     near = defaultdict(set)
-    for r in csv.DictReader(open(stands)):
+    for r in ours_to_read(stands):
         y, x = float(r["lat"]), float(r["lon"])
         a, b = int(np.abs(d["lat"] - y).argmin()), int(np.abs(d["lon"] - x).argmin())
         if r["kind"] in KINDS and abs(d["lat"][a] - y) < 1 / 48 and abs(d["lon"][b] - x) < 1 / 48:
@@ -159,11 +190,15 @@ def ranges(path, stands):
         ok = np.isfinite(pr).all((1, 2)) & np.isfinite(tas).all((1, 2))
         pr, tas = pr[ok].astype(float), tas[ok].astype(float)
         thorn = np.stack([water.thornthwaite(tas[:, y], d["lat"][a][ok]) for y in range(tas.shape[1])], 1)
-        i = {q: index(pr, thorn, tas, q, kind != "pine")[:, 1:] for q in STORES}
-        for s, v in sets.items():
-            over = {q: ((1 - i[q] >= v[kind]).mean(1) > 1 / 3).mean() for q in STORES}
-            bad = over[170.0] > 0.25 and over[240.0] > 0.25
-            print(f"{kind:6s} {s:13s} {ok.sum()} nodes where it stands; stopped in over a third of years at {', '.join(f'{over[q]:.0%}' for q in STORES)} of them on 90, 170, 240 mm{('; REFUSED' if kind in RULE else '; told only') if bad else ''}")
+        for leaf in (True, False) if kind != "pine" else (False,):
+            judge = leaf or kind == "pine"
+            i = {q: index(pr, thorn, tas, q, leaf)[:, 1:] for q in STORES}
+            for s, v in sets.items():
+                for shape in SHAPES:
+                    over = {(q, h): ((grows(i[q], v[kind], shape) < h).mean(1) > 1 / 3).mean() for q in STORES for h in HARDLY}
+                    bad = judge and over[170.0, HARDLY[0]] > 0.25 and over[240.0, HARDLY[0]] > 0.25
+                    say = lambda h: ", ".join(f"{over[q, h]:.0%}" for q in STORES)  # noqa: B023, E731
+                    print(f"{kind:6s} {s:13s} {shape:6s} {ok.sum()} nodes; growth under a quarter in over a third of years at {say(HARDLY[0])} of them on 90, 170, 240 mm (under a tenth {say(HARDLY[1])}){'' if judge else '; every month, told only'}{('; REFUSED' if kind in RULE else '; too hard, told only') if bad else ''}")
 
 
 def check():
