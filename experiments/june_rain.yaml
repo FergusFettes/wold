@@ -13,3 +13,21 @@ expected:
   our step: "not guilty: smoothing and the modern step move June by under 0.05, and ratio and difference agree within 5 mm, as the release's year 0 is already near the measured June"
   the raw model: "drier Junes too, 0.7 to 0.9, less than the release's 0.6"
 care: "no licence is stated for the raw months: their figures go in paper/private and by mail on this machine, never in a commit"
+result:  # june_rain.py; mm of June, year 0 to 9,700 BP
+  the release, smoothed as we do:
+    chalk: "53.9 to 31.8, 0.59 of it; by the finer dates 30.6, 0.57. At 6, 8, 9, 10 and 11 thousand years 0.86, 0.78, 0.73, 0.53, 0.74"
+    midland: "53.0 to 29.8, 0.56; by the finer dates 28.0, 0.53. At the same dates 0.79, 0.78, 0.74, 0.48, 0.78"
+  measured there, 1901-1930 and 1981-2010: {chalk: [50.7, 52.7], midland: [51.4, 60.4], a thirty-year mean is good to: 6}
+  what comes out on the store's 54.0 and 62.2:
+    chalk: "30.8 by ratio, 30.2 by difference; finer 29.7 and 29.0"
+    midland: "31.1 and 32.2; finer 29.2 and 30.4"
+  July and August: "the release has 0.94 and 0.90 on chalk, 0.97 and 0.93 at the midland square; by the finer dates 0.80 and 0.85, 0.83 and 0.87. Ratio and difference agree within 1.2 mm"
+  the raw model: "June is not dry at 9,700 BP in any of the three sets: at the nearest cell all three are wetter than their year 0, spread as we do they are level or a little wetter. Two of the three dry July and August instead. Figures in paper/private/june-rain.md"
+  the whole summer: "June to August is 0.83 of year 0 on chalk and 0.85 at the midland square, 0.76 and 0.77 by the finer dates: inside what the three raw sets span on chalk, and at the midland square too"
+by the marks:
+  our step makes it: "by the letter at one square: June over the store's is 0.50 where the release has 0.56, 0.06 off for a mark of 0.05, as the measured step has June 0.89 as wet in 1901-1930. It is worth 4 mm of 31, and none of it when year 0 is taken by the same step, as the strip's comparison does. Chalk 0.02. Ratio or difference: 1 mm"
+  the raw model has it: "NO, in none of three"
+verdict: "open. The dry June is the release's, and hangs on its 10,000 BP, a date with values of the finer model of the air. Whether that model or its correction makes it cannot be told from what we hold. That a summer of 9,700 BP was somewhat drier than now is shared by most sets; that June bore it is not"
+against the forecast: "right on ratio and difference; the step was 0.06 at one square for under 0.05; wrong on the raw model, which was to be drier in June"
+seen beside: "the measured step makes July and August 1.16 to 1.24 times wetter in 1901-1930 than in 1981-2010 at these squares, 8 to 13 mm, for thirty-year means good to 6 to 7 mm each. It is laid on every past date"
+care for use: "the nearest raw cell's middle is 120 to 190 km off, so it stands for the south-east at large. The raw sets' summers are also warmer, so a wetter June there is not the same as moister ground"
