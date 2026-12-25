@@ -13,6 +13,8 @@ from sweet_ground import curve, drained, share
 from wold.history.guard import BRITAIN
 from wold.store import fetch
 
+FROZEN = np.array([0.137, 1.486, -1.736])  # open ground, wood, slope: acid_ground.yaml
+
 
 def main(store: str, folder: str) -> None:
     f = fetch(BRITAIN, "open", store).fields

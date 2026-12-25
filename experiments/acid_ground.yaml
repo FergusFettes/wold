@@ -79,3 +79,12 @@ brown or podzolic, a second curve for soils told by name, written before it is f
   expected: "the slope and the Brier score pass, for podzols lie where it rains; the quarters even odds, with some 65 pits each. The reviewer's counts of these pits by name were seen: 128 brown, 131 podzolic. How they lie by water was not"
   if it fails: "no look by names, and no other form is tried"
   care: "podzols come by heath and sand as well as by rain and time; the curve knows neither"
+result, brown or podzolic:  # brown_ground.py; 266 unfarmed building pits in 25 squares, 71 under broadleaved wood
+  by water, driest quarter to wettest: "measured 0.82, 0.61, 0.41, 0.13; foretold from other squares 0.81, 0.63, 0.38, 0.16. PASS"
+  Brier: "0.179, one share for all 0.230; better in all of 1,000 draws. PASS"
+  under wood: "0.79 and 0.79. PASS"
+  FROZEN: "log-odds of brown: 0.137 on open ground, 1.486 more under wood, less 1.736 for each e-fold of water over 400 mm a year. Backwards by age as the sweet curve goes"
+  places: "foretold in brown_buried.csv, under wood; not told in words here or in the log while the readers are at work"
+  how much it can tell of names: "a true curve passes 77 times in 100, today's curve taken as the true one 27: a look and no verdict, as for pH"
+  leans: "heath and cleared ground are more podzolic than wood by this same curve, much more: a barrow raised on heath will look as if the curve had failed. The readers note what stood there, where it is told"
+  scorer: "names against this curve only, pH against the sweet curve only; every row named, with why where it is not called; not known where the two readers part the verdict or part on over 2 places"
