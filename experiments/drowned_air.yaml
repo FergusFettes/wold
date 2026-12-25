@@ -30,3 +30,20 @@ result, the half that picks:  # % of the year's evaporation, middle miss (lean):
   plane: "2.9 (-2.1), 3.9 (-1.7), 3.9 (-2.4)"
   sun by CHELSA: "2.8 (-1.4), 3.1 (+0.1), 2.2 (-0.6)"
 picked, before the other half is read: "mean. At 50 km ratio is out by 3.112, mean by 3.126, sun by CHELSA 3.139, near at one height 3.144: a tie. Ratio is left out not for its score but because it needs the square's own warmth, which the test gave it and drowned land has not: there it is the nearest square again"
+result, the half that judges:  # read once, 25 December 2026; mean, and nearest beside it
+  within 25 km: "2.4 % out in the middle, lean -0.9; nearest 4.0, -2.4"
+  within 50 km: "3.2 %, lean +0.2; nearest 5.4, -1.6"
+  the east: "2.5 %, lean -1.4; nearest 3.5, -2.9. The old form is 2.0 there: in the dry east the two kinds of evaporation agree, so nothing is gained on the side of the North Sea but one form throughout"
+  marks: "1, 2 and 3 PASS"
+result, the drowned store:  # gb-68f4a91-drowned-nearest, 64,880 squares, by the function as built
+  step at today's coast: "2,618 pairs of neighbours: 1.5 % either way in the middle, nine in ten within 6.0; by the fallback 6.0 and 27.5. Two neighbours on today's land differ by 0.6. Mark 4 PASSES"
+  where the fallback was worst: "the west and north, 7.0 % too high in the middle; the east 1.2 % too low"
+  on drowned land: "442 to 779 mm a year, middle 650; today's land 206 to 767, middle 577"
+which way it leans, by layer:  # carried from inland, against today's coast
+  sun: "2.6 to 2.8 % too low: coasts are sunnier. Foretold 4 to 7"
+  wind: "10 to 15 % too low. As foretold"
+  damp and warmth: "0.4 to 0.7 % too low, and within 0.05 degrees"
+  the day's range: "4 to 7 % too wide, which asks for more evaporation and hides part of the rest"
+  so: "evaporation -1.4 to +0.2 %, less than foretold, as the errors work against each other. On land that then lay far from the sea the air was an inland air, and the lean is no error there"
+built: "sources.climate.sunny(..., carry=heights of Britain); without carry nothing changes. A box alone gives the numbers of the whole country. 24 s for all Britain and its seas"
+not tried: "the air of the past itself: these are today's averages, which the climate of each century then multiplies. Land 200 km out in the North Sea is beyond any belt that could be hidden here; the test in the east reaches 100"

@@ -196,21 +196,21 @@ There is no single default for the engine alone: a run names its levels.
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 11 | 26 | 38 | 38 |
+| rules | 12 | 26 | 38 | 38 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 20 | 38 | 13 | 117 |
+| tables | 20 | 38 | 13 | 122 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 150 | 94 | 63 % |
+| 4, the maps | 156 | 99 | 63 % |
 | 5, water | 121 | 45 | 37 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 76 | 31 | 41 % |
 | 9, under a forest | 11 | 9 | 82 % |
-| all | 402 | 201 | 50 % |
+| all | 408 | 206 | 50 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1367,6 +1367,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **potential evaporation from sun, damp and wind** (published; read: source). `PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month` *Source:* Allen et al. 1998, FAO Irrigation and Drainage Paper 56, eqs. 6 to 8, 11 to 13, 35, 37 to 40, 43 and 47. an option, not yet used. The paper's page shows its equations as pictures, so the numbers are checked by its worked example 17, which the code repeats. The share of clear sky is held over 0.3, for months with hardly any sun.
 
+**averages of the air carried over land the sea has taken** (measured; read: data). `layer = sum(w layer_i) + rise (height - sum(w height_i)), w = 1 / distance squared over the 30 nearest squares under 200 m; rise by a plane through east, north and height fitted within 100 km` *Source:* own. tried by hiding belts of today's coast (experiments/drowned_air.yaml): the year's evaporation comes out 2.4 % off in the middle within 25 km of the sea, 3.2 % within 50 and 2.5 % in the east, for 4.0, 5.4 and 3.5 % by the nearest square. The numbers in it were chosen and not tuned.
+
 **drawn weather** (adapted; read: source). `T = T_mean + dT(year); P = P_mean * rP(year); PET = PET_mean * rPET(year)` *Source:* TerraClimate (Abatzoglou et al. 2018). runs of five recorded years dealt out without repeats, each month's trend removed. TerraClimate's PET is Penman-Monteith; its ratios are put on a Thornthwaite mean.
 
 **canopy, rain caught and demand** (adapted; read: source). `I = interception * c * P; D = d * max(PET - I, 0); d = open_demand + (1 - open_demand) c` *Source:* ForClim, Huber 2019 ch. 2; Bugmann 1996. the sources have a closed canopy; the share for open ground is ours. Rain caught is lost whether or not PET allows it.
@@ -1638,6 +1640,11 @@ Lookup tables and single numbers in the modules:
 | Name | Value | Mark | Read | What it is | Source |
 |---|---|---|---|---|---|
 | engine.params.SQUARE_M | 1000 | prior | none | m, side of the square of land that shares one stream |  |
+| sources.climate.LENDERS | 30 | prior | none | squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml) | own |
+| sources.climate.LENDER_M | 200.0 | prior | none | m; only land lower than this lends its air | own |
+| sources.climate.AROUND_KM | 100.0 | prior | none | km past the nearest land over which the air's change with height is fitted | own |
+| sources.climate.BLOCK_KM | 10 | prior | none | km; places of one block share that fit | own |
+| sources.climate.FITTED | 3000 | prior | none | squares or so that a fit takes, for speed | own |
 | history.climate.KYR | in the code | published | source | thousands of years before 1950 of the snapshots | Beyer et al. 2020 |
 | history.climate.FINE_KYR | in the code | published | source | thousands of years before 1950 of the finer model's runs | Beyer et al. 2020, Methods |
 | history.climate.MODELS | in the code | prior | none | names of the climates through time | own |

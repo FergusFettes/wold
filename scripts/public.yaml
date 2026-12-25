@@ -159,6 +159,8 @@ in:
   - experiments/worse_years.yaml
   - experiments/beaver_reach.py
   - experiments/beaver_reach.yaml
+  - experiments/drowned_air.py
+  - experiments/drowned_air.yaml
   - experiments/flat_slope.py
   - experiments/flat_slope.yaml
   - experiments/floods.yaml
@@ -187,7 +189,6 @@ never:
   - experiments/trace_climate.*
   - paper/tables/
 waits:
-  experiments/peat_early.yaml: "two lines on the mark for dated peat to be worded anew; else it has the librarian's leave"
   tests/test_public_copy.py: holds the words it looks for
   experiments/bog_mark.py: leans on peat_dates
   experiments/bog_set.py: leans on peat_dates, peat_sample

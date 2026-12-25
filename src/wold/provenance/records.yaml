@@ -239,6 +239,14 @@ rules:
     numbers: {0.6108: eq. 11, 17.27: eq. 11, 237.3: eq. 11, 0.25: eq. 35, 0.5: eq. 35, 0.75: eq. 37, 2.0e-05: eq. 37, 0.77: 'eq. 38, grass sends back 0.23', 4.903e-09: eq. 39, 273.16: eq. 39, 0.34: 'eqs. 39 and 6', 0.14: eq. 39,
               1.35: eq. 39, 0.35: eq. 39, 0.3: 'prior, least share of clear sky', 0.07: eq. 43, 4.87: eq. 47, 67.8: eq. 47, 5.42: eq. 47, 10: 'm, height of the wind', 4098: eq. 13, 0.000665: eq. 8, 101.3: eq. 7, 293: eq. 7,
               0.0065: eq. 7, 5.26: eq. 7, 0.408: eq. 20, 900: eq. 6, 273: eq. 6}
+  averages of the air carried over land the sea has taken:
+    code: [sources.climate.carried_in]
+    equation: 'layer = sum(w layer_i) + rise (height - sum(w height_i)), w = 1 / distance squared over the 30 nearest squares under 200 m; rise by a plane through east, north and height fitted within 100 km'
+    status: measured
+    cite: own
+    read: data
+    how: "tried by hiding belts of today's coast (experiments/drowned_air.yaml): the year's evaporation comes out 2.4 % off in the middle within 25 km of the sea, 3.2 % within 50 and 2.5 % in the east, for 4.0, 5.4 and 3.5 % by the nearest square. The numbers in it were chosen and not tuned"
+    numbers: {}
   drawn weather:
     code: [engine.weather.draw, engine.weather._trend, engine.weather.Record.of, engine.weather.Weather.year, engine.weather.Weather.__post_init__]
     equation: 'T = T_mean + dT(year); P = P_mean * rP(year); PET = PET_mean * rPET(year)'
@@ -1051,6 +1059,11 @@ implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
   engine.params.SQUARE_M: {status: prior, cite: '', what: 'm, side of the square of land that shares one stream'}
+  sources.climate.LENDERS: {status: prior, cite: own, what: "squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml)"}
+  sources.climate.LENDER_M: {status: prior, cite: own, what: "m; only land lower than this lends its air"}
+  sources.climate.AROUND_KM: {status: prior, cite: own, what: "km past the nearest land over which the air's change with height is fitted"}
+  sources.climate.BLOCK_KM: {status: prior, cite: own, what: "km; places of one block share that fit"}
+  sources.climate.FITTED: {status: prior, cite: own, what: "squares or so that a fit takes, for speed"}
   history.climate.KYR: {status: published, read: source, cite: 'Beyer et al. 2020', what: 'thousands of years before 1950 of the snapshots'}
   history.climate.FINE_KYR: {status: published, read: source, cite: 'Beyer et al. 2020, Methods', what: "thousands of years before 1950 of the finer model's runs"}
   history.climate.MODELS: {status: prior, cite: own, what: 'names of the climates through time'}

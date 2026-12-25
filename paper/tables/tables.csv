@@ -1,5 +1,10 @@
 table,what,status,source,read,value
 engine.params.SQUARE_M,"m, side of the square of land that shares one stream",prior,,none,1000
+sources.climate.LENDERS,"squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml)",prior,own,none,30
+sources.climate.LENDER_M,m; only land lower than this lends its air,prior,own,none,200.0
+sources.climate.AROUND_KM,km past the nearest land over which the air's change with height is fitted,prior,own,none,100.0
+sources.climate.BLOCK_KM,km; places of one block share that fit,prior,own,none,10
+sources.climate.FITTED,"squares or so that a fit takes, for speed",prior,own,none,3000
 history.climate.KYR,thousands of years before 1950 of the snapshots,published,Beyer et al. 2020,source,in the code
 history.climate.FINE_KYR,thousands of years before 1950 of the finer model's runs,published,"Beyer et al. 2020, Methods",source,in the code
 history.climate.MODELS,names of the climates through time,prior,own,none,in the code
