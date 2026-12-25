@@ -14,9 +14,9 @@ PLACES, HALF, YEARS, AGE = {"chalk": (410_500, 148_500), "midland": (414_500, 27
 ELM, LIME = 0.84, 0.67
 
 
-def ground(store, lines, box, start, model, **how):
+def ground(store, lines, box, start, model, evaporation="warmth", **how):
     raw, bare = Raw.default(download=False), MapGround(store, box)
-    then = aged(store, box, bare.at, start, model=model)(0)
+    then = aged(store, box, bare.at, start, model=model, evaporation=evaporation)(0)
     g = MapGround(store, box, 20, Dealt(raw, *bare.squares, bare.fields["dtr"], lambda year: then, YEARS, 1), rivers=lines, **how)
     return g
 

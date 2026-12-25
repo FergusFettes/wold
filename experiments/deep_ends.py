@@ -1,6 +1,6 @@
 """Years too dry for each kind under closed crowns, by what lies under the soil and at both ends of what was measured (deep_store.yaml).
 
-uv run python experiments/deep_ends.py STORE LINES.npz PLACE[,PLACE ...] [WHEN[,WHEN]]     a place is name:easting:northing; WOLD_RAW_PATH set; half a minute a place"""
+uv run python experiments/deep_ends.py STORE LINES.npz PLACE[,PLACE ...] [WHEN[,WHEN] [warmth | sun [END[,END]]]]     a place is name:easting:northing; WOLD_RAW_PATH set; half a minute a place"""
 
 import sys
 
@@ -11,13 +11,13 @@ KINDS = {"alder": 0.08, "elm": 0.16, "beech, oak, ash, birch": 0.25, "hazel, lim
 HALF, YEARS, CROWNS = 2_500, 460, 0.8
 
 
-def main(store, lines, places, whens="0,1,2"):
+def main(store, lines, places, whens="0,1,2", by="warmth", ends="alone,low,high"):
     for name, x, y in (p.split(":") for p in places.split(",")):
         x, y = float(x), float(y)
         box = (x - HALF, y - HALF, x + HALF, y + HALF)
         for start, model, when in [((0, "hadcm3", "today"), (AGE, "hadcm3", "9,700 BP usual"), (AGE, "hadcm3_fine", "9,700 BP finer"))[int(w)] for w in whens.split(",")]:
-            for deep in (False, "low", "high"):
-                g = ground(store, lines, box, start, model, deep=deep)
+            for deep in (e if e != "alone" else False for e in ends.split(",")):
+                g = ground(store, lines, box, start, model, by, deep=deep)
                 shade = {"crown_cover": np.full(g.share.shape, CROWNS)}
                 g.engine.accept(np.full(g.engine.seen.shape, CROWNS))
                 out = []

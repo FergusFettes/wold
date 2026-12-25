@@ -64,25 +64,25 @@ expected of clay and sand, crowns 0.8:
   so: "the low end mends nothing: 180 mm is no more than the soil holds now. On clay it all hangs on which count is believed"
   land moved: "35 to 45 % of Britain"
   rivers: "at build gauges on clay the flow is now too small in the middle, so the high end makes it worse by 10 to 25 mm"
-the way a step empties the store, mended: "the fall was solved roughly and hung on the step's length (palimpsest-sim ee997eea): elm nil on chalk 0.10, 0.04 and 0.03 at 1, 4 and 16 steps a month, by the grid's squares. Solved exactly it is 0.09, 0.03 and 0.02. One step a month stays too coarse. What stands above of chalk's years was counted by the old way at 4 steps and moves by 0.02 or less for elm, 0.04 for alder"
+the way a step empties the store, mended: "the fall was solved roughly and hung on the step's length (palimpsest-sim ee997eea): elm nil on chalk 0.10, 0.04 and 0.03 at 1, 4 and 16 steps a month, by the grid's squares. Solved exactly for the fall alone it was 0.09, 0.03 and 0.02; with rain and demand even through the step it is 0.024 at all three, and one step a month will do. What stands above of chalk's years was counted by the old way at 4 steps and moves by 0.02 or less for elm, 0.04 for alder"
 result of clay and sand:  # deep_ends.py, 460 years, crowns 0.8, 4 steps; soil alone, low, high
   chalk square, one store for both ends:
-    today: {alder: [0.49, 0.14], elm: [0.34, 0.03], "beech, oak, ash, birch": [0.19, 0.02], "hazel, lime": [0.10, 0.02], pine: [0.05, 0.02]}
-    9,700 BP, usual air: {alder: [0.84, 0.22], elm: [0.51, 0.10], "beech, oak, ash, birch": [0.29, 0.02], "hazel, lime": [0.13, 0.02], pine: [0.10, 0.02]}
-    9,700 BP, finer air: {alder: [0.94, 0.29], elm: [0.76, 0.12], "beech, oak, ash, birch": [0.42, 0.02], "hazel, lime": [0.21, 0.02], pine: [0.13, 0.02]}
+    today: {alder: [0.49, 0.11], elm: [0.34, 0.03], "beech, oak, ash, birch": [0.19, 0.02], "hazel, lime": [0.10, 0.02], pine: [0.05, 0.02]}
+    9,700 BP, usual air: {alder: [0.84, 0.22], elm: [0.51, 0.09], "beech, oak, ash, birch": [0.29, 0.02], "hazel, lime": [0.13, 0.02], pine: [0.10, 0.02]}
+    9,700 BP, finer air: {alder: [0.94, 0.28], elm: [0.76, 0.11], "beech, oak, ash, birch": [0.42, 0.02], "hazel, lime": [0.21, 0.02], pine: [0.13, 0.02]}
   midland, all clay:
-    today: {alder: [0.37, 0.39, 0.28], elm: [0.26, 0.28, 0.14], "beech, oak, ash, birch": [0.12, 0.18, 0.07], "hazel, lime": [0.07, 0.07, 0.00], pine: [0.06, 0.06, 0.00]}
-    9,700 BP, usual air: {alder: [0.55, 0.61, 0.38], elm: [0.31, 0.40, 0.15], "beech, oak, ash, birch": [0.19, 0.24, 0.06], "hazel, lime": [0.07, 0.09, 0.02], pine: [0.05, 0.05, 0.00]}
-    9,700 BP, finer air: {alder: [0.75, 0.82, 0.48], elm: [0.42, 0.49, 0.26], "beech, oak, ash, birch": [0.26, 0.31, 0.09], "hazel, lime": [0.12, 0.17, 0.02], pine: [0.08, 0.10, 0.00]}
+    today: {alder: [0.37, 0.38, 0.27], elm: [0.26, 0.27, 0.12], "beech, oak, ash, birch": [0.12, 0.17, 0.07], "hazel, lime": [0.07, 0.06, 0.00], pine: [0.06, 0.05, 0.00]}
+    9,700 BP, usual air: {alder: [0.55, 0.55, 0.31], elm: [0.31, 0.37, 0.14], "beech, oak, ash, birch": [0.19, 0.21, 0.06], "hazel, lime": [0.07, 0.08, 0.02], pine: [0.05, 0.05, 0.00]}
+    9,700 BP, finer air: {alder: [0.75, 0.79, 0.43], elm: [0.42, 0.43, 0.24], "beech, oak, ash, birch": [0.26, 0.29, 0.07], "hazel, lime": [0.12, 0.16, 0.02], pine: [0.08, 0.10, 0.00]}
   middle square, 9 squares of 25 moved:
-    today: {alder: [0.28, 0.26, 0.21], elm: [0.14, 0.15, 0.10], "beech, oak, ash, birch": [0.07, 0.07, 0.04], "hazel, lime": [0.03, 0.03, 0.01], pine: [0.03, 0.03, 0.01]}
-    9,700 BP, usual air: {alder: [0.43, 0.43, 0.31], elm: [0.22, 0.21, 0.14], "beech, oak, ash, birch": [0.09, 0.09, 0.06], "hazel, lime": [0.05, 0.05, 0.02], pine: [0.04, 0.04, 0.02]}
-    9,700 BP, finer air: {alder: [0.52, 0.51, 0.40], elm: [0.31, 0.31, 0.20], "beech, oak, ash, birch": [0.15, 0.16, 0.09], "hazel, lime": [0.07, 0.07, 0.03], pine: [0.05, 0.05, 0.02]}
+    today: {alder: [0.28, 0.24, 0.20], elm: [0.14, 0.13, 0.09], "beech, oak, ash, birch": [0.07, 0.07, 0.03], "hazel, lime": [0.03, 0.03, 0.01], pine: [0.03, 0.03, 0.01]}
+    9,700 BP, usual air: {alder: [0.43, 0.40, 0.30], elm: [0.22, 0.21, 0.14], "beech, oak, ash, birch": [0.09, 0.08, 0.05], "hazel, lime": [0.05, 0.05, 0.02], pine: [0.04, 0.04, 0.02]}
+    9,700 BP, finer air: {alder: [0.52, 0.50, 0.39], elm: [0.31, 0.28, 0.19], "beech, oak, ash, birch": [0.15, 0.14, 0.09], "hazel, lime": [0.07, 0.06, 0.03], pine: [0.05, 0.05, 0.02]}
   build gauges, the middle miss and its size, mm a year:
-    half clay or more, 26: {soil alone: [-77, 91], low: [-71, 89], high: [-97, 103]}
-    half sand or more, 6: {soil alone: [-51, 51], low: [-44, 44], high: [-66, 66]}
-    half chalk or more, 9: {soil alone: [101, 101], the rock: [36, 57]}
+    half clay or more, 26: {soil alone: [-77, 91], low: [-77, 93], high: [-99, 104]}
+    half sand or more, 6: {soil alone: [-51, 51], low: [-50, 50], high: [-70, 70]}
+    half chalk or more, 9: {soil alone: [101, 101], the rock: [34, 55]}
     none of the three, 86: {soil alone: [-121, 128]}
-  land: "chalk 4.3 % of Britain, clay 22.8, sand 8.6; the rest does not move. Britain's yearly flow in the average year 569.5 mm, 570.7 low, 561.0 high. The time is the same"
-  forecast: "midland low as foretold, 0.28 for 0.25; high not so good, 0.14 for 0.06. Rivers worse by 20 mm at the high end, as foretold. Land 36 %, as foretold"
-verdict of clay and sand: "open. The low end mends nothing, for it holds no more than the soil does now; the high end halves elm's dry years. Rivers lean to the low end and cannot choose: the flow is too small by more still where no clay, sand or chalk lies, so the fault there is not the store's"
+  land: "chalk 4.3 % of Britain, clay 22.8, sand 8.6; the rest does not move. Britain's yearly flow in the average year 569.5 mm, 568.8 low, 559.7 high. The time is the same"
+  forecast: "midland low as foretold, 0.27 for 0.25; high not so good, 0.12 for 0.06. Rivers worse by 20 mm at the high end, as foretold. Land 36 %, as foretold"
+verdict of clay and sand: "open. The low end mends nothing, for it holds no more than the soil does now; the high end halves elm's dry years. Rivers cannot choose: the ends lie 22 mm apart where the flow is out by 121 on ground the rule leaves alone"
