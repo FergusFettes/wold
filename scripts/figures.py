@@ -1,6 +1,7 @@
 """Figures of the methods report. The numbers drawn stand in the report's tables or come from the files that Appendix D names; each figure's numbers are written beside it as CSV.
 
-uv run --with matplotlib python scripts/figures.py OUT_FOLDER_OF_WOLD     (OUT holds peat-nation-68f4a91; seconds)"""
+uv run --with matplotlib python scripts/figures.py OUT_FOLDER_OF_WOLD     (OUT holds peat-nation-68f4a91, gb-68f4a91 and rivers; a minute.
+Names of figures after the folder draw those alone. The coast and the valley read raw maps: WOLD_RAW_PATH)"""
 
 import csv
 import re
@@ -13,8 +14,20 @@ import yaml
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+
+import wold
+from wold import habitat
+from wold.cut import Box, Rules, _pixel_grid, _pixels, plan_sources
+from wold.grid import Grid
+from wold.history.coast import coast as coasts
+from wold.rivers import Network
+from wold.sources import Raw
 
 ROOT = Path(__file__).parents[1]
+STORE, LINES = "gb-68f4a91/natural", "rivers/britain-recorded-3f8ee24f.npz"
+BRITAIN = (0, 0, 660_000, 1_230_000)
+BLUES = ["#ecebe6", "#b7d3f6", "#6da7ec", "#2a78d6", "#104281"]
 TO = ROOT / "paper/figures"
 INK, SOFT, GRID, BLUE, ORANGE = "#1f1f1d", "#6b6a65", "#e4e3de", "#2a78d6", "#eb6834"
 plt.rcParams.update({"font.size": 9, "font.family": "sans-serif", "text.color": INK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": INK, "axes.edgecolor": GRID, "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False, "ytick.left": False, "figure.facecolor": "white", "savefig.dpi": 160, "savefig.bbox": "tight"})
@@ -126,8 +139,104 @@ def spread() -> None:
     keep(fig, "bog-spread", ["thousand years ago", "usual bogs, %", "without the seven borrowed dates, %"], list(zip(age, usual, without, strict=True)))
 
 
+def nation(out: Path) -> dict:
+    return wold.fetch(BRITAIN, root=out / STORE).fields
+
+
+def habitats(out: Path) -> None:
+    """Shares of each square in three groups of habitats."""
+    f = nation(out)
+    share, land = f["site_fraction[class]"], np.nan_to_num(f["land_fraction"]) >= 0.5
+    groups = {"Riverbank, floodplain and valley floor": slice(1, 4), "Lower and middle slope": slice(4, 6), "Upper slope and steep ground": slice(6, 8)}
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 4.9), layout="constrained")
+    ramp, rows = matplotlib.colors.ListedColormap(BLUES), []
+    for ax, (name, k) in zip(axes, groups.items(), strict=True):
+        v = np.where(land, 100 * np.nansum(share[..., k], -1), np.nan)
+        im = ax.imshow(v, cmap=ramp, norm=matplotlib.colors.BoundaryNorm([0, 10, 25, 50, 75, 100], 5), interpolation="nearest")
+        ax.set_title(name.replace("and ", "and\n", 1), loc="left", fontsize=9)
+        ax.text(0, -0.02, f"{np.nanmean(v):.0f} % of the land", transform=ax.transAxes, va="top", color=SOFT, fontsize=8.5)
+        ax.axis("off")
+        rows.append([name, round(float(np.nanmean(v)), 2), *np.nanpercentile(v, [10, 50, 90]).round(1)])
+    b = fig.colorbar(im, ax=axes, location="bottom", shrink=0.6, aspect=35, spacing="uniform", ticks=[5, 17, 37, 62, 87])
+    b.ax.set_xticklabels(["under 10", "10 to 25", "25 to 50", "50 to 75", "over 75 %"])
+    b.ax.tick_params(length=0)
+    b.outline.set_visible(False)
+    keep(fig, "habitats", ["habitats", "share of squares half land or more, %", "tenth lowest", "middle", "tenth highest"], rows)
+
+
+def lines(out: Path) -> None:
+    """River lines by mean flow."""
+    n = Network.load(out / LINES)
+    steps, wide = [1, 5, 20, 80, np.inf], [0.35, 0.8, 1.5, 2.6]
+    names = ["1 to 5", "5 to 20", "20 to 80", "over 80 m³/s"]
+    fig, ax = plt.subplots(figsize=(5.2, 7), layout="constrained")
+    land = np.nan_to_num(nation(out)["land_fraction"]) >= 0.5
+    ax.imshow(np.where(land, 1.0, np.nan), cmap=matplotlib.colors.ListedColormap(["#ecebe6"]), extent=(0, 660, 0, 1230), interpolation="nearest")
+    rows = []
+    for lo, hi, w, c, name in zip(steps, steps[1:], wide, BLUES[1:], names, strict=False):
+        k = np.flatnonzero((n.mean >= lo) & (n.mean < hi) & (n.down >= 0))
+        a, b = np.c_[n.x[k], n.y[k]] / 1000, np.c_[n.x[n.down[k]], n.y[n.down[k]]] / 1000
+        ax.add_collection(LineCollection(np.stack([a, b], 1), colors=c, linewidths=w, capstyle="round", label=name, rasterized=True))
+        rows.append([name.replace(" m³/s", ""), len(k), round(float(np.hypot(*(a - b).T).sum()))])
+    ax.legend(title="Mean flow", loc="upper left", frameon=False, alignment="left")
+    ax.set(xlim=(0, 660), ylim=(0, 1230), aspect="equal")
+    ax.axis("off")
+    keep(fig, "rivers", ["mean flow, m3/s", "pixels of 50 m", "length, km"], rows)
+
+
+def shores(out: Path) -> None:
+    """Land that the sea has taken since, by the rule of history.coast."""
+    f = nation(out)
+    c = coasts(Raw.default(download=False), f["land_fraction"], f["elevation"], BRITAIN)
+    today, rows = ~c.sea(0), []
+    fig, axes = plt.subplots(1, 4, figsize=(7.6, 4), layout="constrained")
+    for ax, age in zip(axes, (11_000, 9_000, 8_000, 5_000), strict=True):
+        dry = ~c.sea(age)
+        m = np.where(dry & today, 1.0, np.where(dry, 2.0, np.nan))
+        ax.imshow(m, cmap=matplotlib.colors.ListedColormap(["#c9c7bf", BLUE]), vmin=0.5, vmax=2.5, interpolation="nearest")
+        share = (dry & c.britain).sum() / (today & c.britain).sum()
+        ax.set_title(f"{age:,} years ago", loc="left", fontsize=9.5)
+        ax.text(0, -0.02, f"Britain {share:.2f} times today's", transform=ax.transAxes, va="top", color=SOFT, fontsize=8.5)
+        for side in ax.spines.values():
+            side.set_visible(True)
+        ax.set(xticks=[], yticks=[])
+        rows.append([age, int((dry & c.britain).sum()), round(float(share), 3)])
+    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color="#c9c7bf", label="land then and now"), plt.Rectangle((0, 0), 1, 1, color=BLUE, label="land then, sea now")], loc="outside lower center", ncols=2, frameon=False)
+    keep(fig, "coast", ["years ago", "land nearer to Britain than its neighbours, km2", "times today's"], rows)
+
+
+KINDS = {"water": "#4a7fb5", "riverbank": "#1b9e77", "floodplain": "#7fc8a9", "valley floor": "#c7dd8c", "lower slope": "#f0dc82", "mid slope": "#dba55a", "upper slope": "#a8683a", "steep": "#6b6b6b"}  # as scripts/picture.py
+VALLEY, ACROSS = (391_000, 487_000, 399_000, 495_000), 395_025
+
+
+def valley(out: Path) -> None:
+    """Wensleydale on 50 m pixels as the national cut sorts them, in plan and along one line from south to north."""
+    raw, grid, reach = Raw.default(download=False), Grid("EPSG:27700", 1000, *VALLEY), 30_000
+    wide = wold.fetch((VALLEY[0] - reach, VALLEY[1] - reach, VALLEY[2] + reach, VALLEY[3] + reach), root=out / STORE).fields
+    _, plan = plan_sources(grid, None, None)
+    fine, f, halo = _pixel_grid(grid, "os_terrain50", reach)
+    box = Box(grid, fine, f, halo, plan, "os_terrain50", habitat.runoff(wide["pr"], wide["pet"]))
+    px, given, core, _ = _pixels(raw, box, Rules(water="wild"), None)
+    z = given["z"][core]
+    kind = np.where(px.water >= 0.5, 0, np.where(px.bank > 0, 1, px.kind))
+    colours, names = matplotlib.colors.ListedColormap(list(KINDS.values())), list(KINDS)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.6, 3.5), width_ratios=[1, 1.35], layout="constrained")
+    a.imshow(kind, cmap=colours, vmin=-0.5, vmax=7.5, extent=(0, 8, 0, 8), interpolation="nearest")
+    col = int((ACROSS - VALLEY[0]) // 50)
+    a.axvline(col * 0.05 + 0.025, color=INK, lw=1, ls="--")
+    a.set(xlabel="km east", ylabel="km north")
+    a.set_title("From above", loc="left", fontsize=9.5)
+    h, k, km = z[::-1, col], kind[::-1, col], np.arange(len(z)) * 0.05 + 0.025
+    b.bar(km, h - 150, bottom=150, width=0.052, color=[list(KINDS.values())[i] for i in k])
+    b.plot(km, h, color=INK, lw=1)
+    b.set(xlim=(0, 8), ylim=(150, None), xlabel="km north along the dashed line")
+    b.set_title("Height, m", loc="left", fontsize=9.5)
+    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=n) for n, c in KINDS.items()], loc="outside lower center", ncols=4, frameon=False)
+    keep(fig, "valley", ["km north", "height, m", "height over the river's water, m", "slope, degrees", "habitat"], [[round(float(q), 3), round(float(e), 1), round(float(o), 1), round(float(s), 1), names[i]] for q, e, o, s, i in zip(km, h, px.height[::-1, col], px.slope[::-1, col], k, strict=True)])
+
+
 if __name__ == "__main__":
-    scores()
-    dropped()
-    bogs(Path(sys.argv[1]))
-    spread()
+    folder, asked = Path(sys.argv[1]), sys.argv[2:]
+    draw = {"scores": scores, "dropped": dropped, "bogs": lambda: bogs(folder), "spread": spread, "habitats": lambda: habitats(folder), "rivers": lambda: lines(folder), "coast": lambda: shores(folder), "valley": lambda: valley(folder)}
+    for name in asked or draw:
+        draw[name]()

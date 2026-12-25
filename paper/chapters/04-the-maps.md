@@ -90,6 +90,10 @@ $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as mu
 
 **Bankfull width**, which sets the riverbank, is another number: $W = 3.33\,\sqrt{5\,Q_m}$, m, with $Q_m$ in m³/s, where the 5 is bankfull over mean flow (assumed). The 3.33 lies between grassy and wooded banks in Hey and Thorne (1986), secondhand. *A known fault:* the banks here stand under forest, where the same source, as Soar and Thorne (2001) give it, has 2.45 for 33 sites under trees and 3.69 for 29 under grass. Wooded channels should then be about a quarter narrower than here.
 
+![Rivers of Britain by their mean flow](figures/rivers.png)
+
+*Figure 4.1. River lines of the frozen file with a mean flow of 1 m³/s or more, 25,000 km in all. Flow is the model's and no gauge is drawn. Lines run through the lakes on their way. Contains OS data © Crown copyright and database right. Numbers: `figures/rivers.csv`.*
+
 ### 4.5 Open water, and the lakes under reservoirs
 
 **A cut has one of three waters.** `present` is the map as it is. `natural` leaves out what people dug. `wild` is `natural` with the natural lakes that a dam enlarged given back. The national store of this report is `wild`; the twelve trial places were cut as `natural`.
@@ -150,6 +154,14 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 
 **Parts.** The ground that is neither water, bank nor floodplain is also kept in five equal parts, sorted by how fast they drain: slope over the way to the nearest channel (rule `five parts of a square`). Only the peat of section 8.1 uses them, by name.
 
+![Habitats of a valley, from above and in section](figures/valley.png)
+
+*Figure 4.2. The rules at work on 50 m pixels in Wensleydale, 8 km by 8 km. The section follows the dashed line. A pixel is drawn as water if water fills half of it, and as riverbank if it holds any bank; the store keeps the true shares. No habitat was checked on the ground. Contains OS data © Crown copyright and database right. Numbers along the line: `figures/valley.csv`.*
+
+![Where three groups of habitats lie in Britain](figures/habitats.png)
+
+*Figure 4.3. Share of each square kilometre, in the frozen store, squares half land or more. Water, 2 %, is left out. Contains OS data © Crown copyright and database right. Numbers: `figures/habitats.csv`.*
+
 ### 4.7 Rock, soil and lime
 
 **Rock and loose cover** come from the BGS map at 1:625,000. Its words are sorted into 16 classes of rock and 13 of cover by the first keyword that fits (rule `geology classes`), and a square takes the commonest class of 25 points 200 m apart. Finer units, for how ground carries water, are described with the water in chapter 5.
@@ -204,4 +216,4 @@ All its numbers are assumed. **It is not steady:** on coarser pixels or in a lar
 - *Fields that come from an assumed rule* carry `confidence: prior`: among them soil depth, base status, the lakes given back and the five parts.
 - *The same input gives the same store.* A proof of sameness (`scripts/same.py`) cuts small pieces and compares every field. At the frozen commit c4efd11 cuts, rivers and gates come out as recorded, so the code that cut the store and the code of this report agree.
 
-Cutting Britain took 14 minutes and 9 GB of memory on a laptop.
+Cutting Britain took 14 minutes and 9 GB of memory on a laptop (829 s and 8.8 GB, from the log of that cut).

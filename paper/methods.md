@@ -318,6 +318,10 @@ $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as mu
 
 **Bankfull width**, which sets the riverbank, is another number: $W = 3.33\,\sqrt{5\,Q_m}$, m, with $Q_m$ in m³/s, where the 5 is bankfull over mean flow (assumed). The 3.33 lies between grassy and wooded banks in Hey and Thorne (1986), secondhand. *A known fault:* the banks here stand under forest, where the same source, as Soar and Thorne (2001) give it, has 2.45 for 33 sites under trees and 3.69 for 29 under grass. Wooded channels should then be about a quarter narrower than here.
 
+![Rivers of Britain by their mean flow](figures/rivers.png)
+
+*Figure 4.1. River lines of the frozen file with a mean flow of 1 m³/s or more, 25,000 km in all. Flow is the model's and no gauge is drawn. Lines run through the lakes on their way. Contains OS data © Crown copyright and database right. Numbers: `figures/rivers.csv`.*
+
 ### 4.5 Open water, and the lakes under reservoirs
 
 **A cut has one of three waters.** `present` is the map as it is. `natural` leaves out what people dug. `wild` is `natural` with the natural lakes that a dam enlarged given back. The national store of this report is `wild`; the twelve trial places were cut as `natural`.
@@ -378,6 +382,14 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 
 **Parts.** The ground that is neither water, bank nor floodplain is also kept in five equal parts, sorted by how fast they drain: slope over the way to the nearest channel (rule `five parts of a square`). Only the peat of section 8.1 uses them, by name.
 
+![Habitats of a valley, from above and in section](figures/valley.png)
+
+*Figure 4.2. The rules at work on 50 m pixels in Wensleydale, 8 km by 8 km. The section follows the dashed line. A pixel is drawn as water if water fills half of it, and as riverbank if it holds any bank; the store keeps the true shares. No habitat was checked on the ground. Contains OS data © Crown copyright and database right. Numbers along the line: `figures/valley.csv`.*
+
+![Where three groups of habitats lie in Britain](figures/habitats.png)
+
+*Figure 4.3. Share of each square kilometre, in the frozen store, squares half land or more. Water, 2 %, is left out. Contains OS data © Crown copyright and database right. Numbers: `figures/habitats.csv`.*
+
 ### 4.7 Rock, soil and lime
 
 **Rock and loose cover** come from the BGS map at 1:625,000. Its words are sorted into 16 classes of rock and 13 of cover by the first keyword that fits (rule `geology classes`), and a square takes the commonest class of 25 points 200 m apart. Finer units, for how ground carries water, are described with the water in chapter 5.
@@ -432,7 +444,7 @@ All its numbers are assumed. **It is not steady:** on coarser pixels or in a lar
 - *Fields that come from an assumed rule* carry `confidence: prior`: among them soil depth, base status, the lakes given back and the five parts.
 - *The same input gives the same store.* A proof of sameness (`scripts/same.py`) cuts small pieces and compares every field. At the frozen commit c4efd11 cuts, rivers and gates come out as recorded, so the code that cut the store and the code of this report agree.
 
-Cutting Britain took 14 minutes and 9 GB of memory on a laptop.
+Cutting Britain took 14 minutes and 9 GB of memory on a laptop (829 s and 8.8 GB, from the log of that cut).
 
 ## 5. Water
 
@@ -716,6 +728,10 @@ Land nearer to Britain than to Ireland, Man or the Continent, against today's (`
 |---|---:|---:|---:|---:|---:|---:|
 | Land, times today's | 1.29 | 1.21 | 1.16 | 1.09 | 1.04 | 1.02 |
 
+![Land that is sea today, at four dates](figures/coast.png)
+
+*Figure 8.3. The coast by this rule on the national map, which ends in the North Sea; land beyond its edge is not drawn. No dated shoreline has been set against it. Sea floor: GEBCO 2024. Sea level: PALTIDE (CC BY 4.0). Numbers: `figures/coast.csv`.*
+
 **When Britain was last joined to its neighbours** was worked out on a wider map, as far east as Denmark (`experiments/frontier.py`). The range is for a sea 3 m lower to 3 m higher and at spring tide; the 3 m are assumed.
 
 | Side | Last joined, years ago | Range |
@@ -873,7 +889,7 @@ Each default replaced a rule that is still there by name. What got worse with it
 | 5.4 | Strongest gust in ten and in fifty years, British low ground | 13 % out at the worst of three stations | 10 % | 12 % | 3 stations |  | the spread between years was fitted to these stations | **fails** |
 | 5.5 | Strongest gust on hills, in Germany | 11 % out, typically | 12 % | 26 % | 14 hills | 6 |  | pass |
 | 6.11 | Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m | 13 and 11 of 20 found again | 15 of 20 | 0.5 by luck | 20 |  |  | **fails** |
-| 6.12 | Choke points stay put when the box doubles | 8 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
+| 6.12 | Choke points stay put when the box doubles | 9 of 20, 14 with 10 km of land counted round the box | 15 of 20 | 0.7 by luck | 20 |  |  | **fails** |
 
 ![Scores against their marks and the simplest rule](figures/scores.png)
 
@@ -1005,7 +1021,7 @@ Scores are of the test parts at the freeze, where a check has parts. Causes mark
 
 **Flood days (3.7).** A rule by rock and season did better than one number on the building part and worse on the test part, 1.51 times out for 1.48. It gives chalk rivers 8.8 days a year over their banks where gauges have 2.9. It was dropped, and wold gives every floodplain 2.2 days. That number is within a factor of 2 at 76 % of the test gauges.
 
-**Narrow places (6.11, 6.12).** Of the 20 costliest gates found on pixels of 50 m, 13 are found again at 100 m and 11 at 250 m, where 15 were asked and luck gives fewer than one. A likely cause is that a river that can be waded and one that cannot fall into one pixel. **Gates should be read as places to look at and not as findings,** and worked on 50 m pixels with at least 10 km of land about the box.
+**Narrow places (6.11, 6.12).** Of the 20 costliest gates found on pixels of 50 m, 13 are found again at 100 m and 11 at 250 m, where 15 were asked and luck gives fewer than one. When the box about them doubles, 9 are found again, and 14 if 10 km of land round the box is counted in. A likely cause is that a river that can be waded and one that cannot fall into one pixel. **Gates should be read as places to look at and not as findings,** and worked on 50 m pixels with at least 10 km of land about the box.
 
 ### 10.5 Why the checks of water, soil and gusts fail
 
@@ -1224,17 +1240,25 @@ HadUK-Grid needs a free account at CEDA. Without it, `--use climate=chelsa_v21` 
 
 ### 14.2 From Python
 
-`import wold` gives everything that is promised to stay; `docs/public.md` has a line on each name. To read a box of a store and run its water for an average year:
+`import wold` gives everything that is promised to stay; `docs/public.md` has a line on each name. First cut a store, here ten kilometres of low ground south of the Humber, from maps that `wold raw britain` has fetched:
+
+```sh
+uv run wold cut --bbox 480000 418000 490000 428000 --res 500 --habitats mosaic --use climate=chelsa_v21 --out out/humber
+```
+
+Then read a box of it and run its water for an average year:
 
 ```python
 import wold
 
-tile = wold.fetch((575000, 5180000, 585000, 5190000), root="out/first")
-places, fields = wold.read_cells("out/first", tile.grid.bounds, [3, 4], [5, 5])
+tile = wold.fetch((480000, 418000, 490000, 428000), root="out/humber")
+places, fields = wold.read_cells("out/humber", tile.grid.bounds, [3, 4], [5, 5])
 water = wold.Engine(places, ["simple"], ["simple"], ["on"])
 year = water.year({k: fields[k][None] for k in ("tas", "pr", "pet")})
 year["water_depth"]  # m under the ground: (runs, places, habitats, months)
 ```
+
+In both squares the valley floor has its water 0.3 to 0.4 m down in January and 2.2 to 2.4 m in August. A habitat that a square does not have reads `nan`.
 
 A store can also lie behind a web address: `fetch` then reads only the blocks it needs.
 

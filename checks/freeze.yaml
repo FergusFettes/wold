@@ -25,4 +25,4 @@
 "5.4": {what: "Strongest gust in ten and in fifty years, British low ground", score: "13 % out at the worst of three stations", mark: "10 %", simplest: "12 %", n: "3 stations", verdict: fail, seen: null, after: "the spread between years was fitted to these stations", trust: true}
 "5.5": {what: "Strongest gust on hills, in Germany", score: "11 % out, typically", mark: "12 %", simplest: "26 %", n: "14 hills", verdict: pass, seen: 6, trust: true}
 "6.11": {what: "Choke points for a walker stay put when pixels grow from 50 to 100 and 250 m", score: "13 and 11 of 20 found again", mark: "15 of 20", simplest: "0.5 by luck", n: 20, verdict: fail, seen: null}
-"6.12": {what: "Choke points stay put when the box doubles", score: "8 of 20, 14 with 10 km of land counted round the box", mark: "15 of 20", simplest: "0.7 by luck", n: 20, verdict: fail, seen: null}
+"6.12": {what: "Choke points stay put when the box doubles", score: "9 of 20, 14 with 10 km of land counted round the box", mark: "15 of 20", simplest: "0.7 by luck", n: 20, verdict: fail, seen: null}
