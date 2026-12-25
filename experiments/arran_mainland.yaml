@@ -1,0 +1,9 @@
+# What stood on the mainland round Arran, century by century, to sow the island from outside. Rules written before any count was read
+why: "orch, 25 December 2026, by Fergus's word: mainland pollen opens for this use alone. Arran's own cell, [-6, 55], stays the judge and is not read"
+cores: "every calibrated core held in cells [-5, 55] and [-5, 56] within 30 km of the box 160-240 km E, 602-690 km N. None lies in the box: seven stand on the Galloway hills, 8 to 24 km south of it, and one in Loch Lomond, 5 km north. The eight in [-5, 56] round Rannoch, 63 km off and over, are left out and were not read"
+method: "Sugita 2007's REVEALS equation with the productivities, fall speeds and 3 m/s wind of Githumbi 2022, as landsim's priors/pollen.yaml has them; counts pooled over 500 years round each century; the mean of a cell's cores, then of the two cells. A basin of 100 m for all, 50 and 500 beside it"
+range: "5 to 95 % of 1,000 draws of the counts, of the productivities over their published span and of the cores"
+cannot be told: "aspen, holly, yew, juniper and rowan: known = 0 in the file, and 0.1 % of ground lent to each in every century, a guess and no finding"
+not Githumbi's own cells: "we hold none of them"
+limits: "hazel's pollen is counted with bog myrtle's and birch's with dwarf birch's; sedge, grass and heath on the bogs round the cores count as open ground; these are hills, and no core stands on the low coast. Before Loch Lomond's record begins, 8,600 BP, Galloway stands alone"
+spent: "Scottish pollen of these eight cores judges no run fed by this file"
