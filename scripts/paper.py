@@ -55,14 +55,18 @@ def gaps() -> str:
     return "\n".join(v for v in (PAPER / "gaps.md").read_text().split("\n") if v.startswith("|"))
 
 
+UNSTATED = ("climate of each century by the second model run again", "climate of each thousand years by HadCM3's own months")  # their makers state no terms
+UNSTATED_NUMBERS = {f"history.climate.{k}" for k in ("TRACE_II", "BRIDGE", "BRIDGE_SETS", "LEVEL_M", "CELL_M")}
+
+
 def rules() -> str:
-    return "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in provenance.tables()["rules"])
+    return "Readers for two climates whose makers state no terms are in the code and are not described here.\n\n" + "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in provenance.tables()["rules"] if r["rule"] not in UNSTATED)
 
 
 def numbers() -> str:
     t = provenance.tables()
     one = _table(["Name", "Value", "Mark", "Read", "What it is, and its source"], [[r["name"], r["value"], r["status"], r["read"], r["source"]] for r in t["constants"]])
-    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"]])
+    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"] if r["table"] not in UNSTATED_NUMBERS])
 
 
 def data() -> str:
@@ -73,7 +77,7 @@ def data() -> str:
     checks = [runpy.run_path(str(p))["CHECK"] for p in sorted((PAPER.parent / "checks").glob("c[0-9]*_*.py"))]
     score = _table(["Check", "Scored on"], [[c["id"], c["licence"]] for c in checks if c["licence"] != "none needed"])
     quoted = _table(*(lambda r: (r[0], r[1:]))(list(csv.reader((PAPER / "evidence.csv").open()))))
-    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE if k in reg))}."
+    return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE - {"hutton_soils250k"} if k in reg))}."
 
 
 def references() -> str:

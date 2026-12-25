@@ -41,7 +41,7 @@ class Behind:
         return self.levels[k] + (a - k) * (self.levels[k + 1] - self.levels[k])
 
     def rise(self, age: float) -> np.ndarray:
-        """How far (m) the sea stood over today's."""
+        """How far (m) high water stood over today's: the mean sea's rise with the change of the tide in it, up to 0.7 m at 6,000 years ago in the Wash."""
         return self._level(age) - self.levels[0]
 
     def silt(self) -> np.ndarray:

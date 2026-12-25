@@ -1,6 +1,6 @@
 What,Held against,Licence or standing,Credit
 "Water levels at Boxford, House et al. 2016, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6",floodplain water (5.4),Open Government Licence v3,"House, A.R. et al. (2016), copyright UK Centre for Ecology & Hydrology, doi 10.5285/f4b8ca09-31a7-4f20-9fc1-eb35744e28d6"
-"Riparian water tables, Stutter et al. 2026, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2",floodplain water (5.4),Open Government Licence v3,the authors
+"Riparian water tables, Stutter et al. 2026, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2",floodplain water (5.4),Open Government Licence v3,"Stutter, M.; Trojahn, S.; Lilly, A.; Baggaley, N.J.; Davies, J.; Gagkas, Z.; Haygarth, P.M.; Laudon, H.; Musolff, A.; Pihlblad, J.; Watson, H."
 "Hunworth Meadow, Clilverd et al. 2013, table and figure",floodplain water (10.3),"figures quoted from a paper, no data taken",Clilverd et al. 2013
 "Water at Whim bog, Leeson et al. 2025, doi 10.5285/ba9ecad2-1740-41e6-8f73-b308340d49fe",bog water (10.3),Open Government Licence v3,"Leeson, S.R. et al. (2025)"
 "Five more bogs: Heinemeyer 2023; Laing and Williams 2023; Levy and Gray 2015; Helfter et al. 2015; Portmoak Community Woodland",bog water (10.3),"figures quoted from papers, no data taken",the authors
@@ -12,5 +12,6 @@ What,Held against,Licence or standing,Credit
 "Gusts at German stations, Deutscher Wetterdienst Climate Data Center",wind on hills (6.2),CC BY 4.0,Deutscher Wetterdienst
 "Highest daily gusts of ERA5, through Open-Meteo, whose service is free for non-commercial use",wind over the map (6.2),CC BY 4.0,Weather data by Open-Meteo.com. Contains modified Copernicus Climate Change Service information; neither the European Commission nor ECMWF is responsible for any use of it
 "Oldest dates of peats, Payne et al. 2016, table; calibrated by Reimer et al. 2020",spread of bog (8.1),"none stated for the table; no date is given out, and only counts are told",Payne et al. 2016
-"Water levels at Wicken Fen, 2010 and 2011, figure 6d of the paper of doi 10.1007/s11273-017-9550-2","fen water (5.4, 10.3)","figures read off a paper, no data taken",the authors
+"Water levels at Wicken Fen, 2010 and 2011, Boreham 2017, figure 6d, doi 10.1007/s11273-017-9550-2","fen water (5.4, 10.3)","figures read off a paper, no data taken","Boreham, S."
 "River flows and groundwater levels of England, Environment Agency Hydrology API","flood days (4.6), dry months (5.4), wells (10.5)",Open Government Licence v3,Contains Environment Agency information
+"National Soil Map of Scotland, 1:250,000, v1.4",thin peat (10.5),James Hutton Institute Open Data Licence,"National Soil Map of Scotland, 1:250,000, copyright and database right The James Hutton Institute 18 September 2024. Used with the permission of The James Hutton Institute. All rights reserved. Any public sector information contained in these data is licensed under the Open Government Licence v.2.0."
