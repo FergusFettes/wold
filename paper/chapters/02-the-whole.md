@@ -86,4 +86,4 @@ There is no single default for the engine alone: a run names its levels.
 | | coastal climate, `--coast carried` | hidden cells of the same climate grid (4.8) |
 | | `wold.britain`, `wold.datasets`, `LivingGround` | tests of the software only; they add ways in and no rule |
 
-One number was mended since: water passes down through undrained marsh clay at $2.2 \times 10^{-5}$ m a day in the middle, where $0.7 \times 10^{-5}$ was used. The test of bog by the cell (8.1) and two experiments on tight ground ran on the old value and have not been run again. The published data do not use it.
+One number was mended since: water passes down through undrained marsh clay at $2.2 \times 10^{-5}$ m a day in the middle, where $0.7 \times 10^{-5}$ was used. The test of bog by the cell (8.1) and the check of tight ground under dated peats leave marsh clay out, so it did not touch them. The count of tight squares was made before the wrong value came in, on a leakier one, and has not been made again (`marsh_clay.yaml`). The published data do not use it.

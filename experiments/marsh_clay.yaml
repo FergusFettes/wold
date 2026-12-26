@@ -1,0 +1,9 @@
+# Three experiments were said to have run on a wrong rate down through undrained marsh clay. Did it touch them? Not a rerun: their inputs are not at hand
+wrong: "low 1.7e-6 and middle 7e-6 m a day, from 4ad120b (24 December 2026, 16:11) to d6eed7d (26 December, 21:07); now 1.7e-5 and 2.2e-5. The high, 2.8e-5, never changed"
+bog_by_cell and peat_ground: >
+  NOT TOUCHED. Both leave out drift laid since the ice, marsh clay among it, before they ask what the ground carries, in every version git holds. With it left out, no case of 64.8 million, every rock and drift
+  over a wide range of slope, way and rain, changes class at any level (marsh_clay.py). The bog files grown by cell stand
+tight_ground: >
+  its recorded counts were committed at 16:06, five minutes before the wrong rate, and that commit has no rate down for marsh clay: it took the sideways one, 0.004, 0.04 and 0.4 m a day. So they do not rest on the wrong rate, but nor on
+  today's: a count made now would find marsh clay tighter. Not counted, as tight-ground-blind.npz is not at hand
+not known: "peat_early.yaml's 46 % of the blind squares tight was written after the wrong rate came in, and may hold it. It could move only squares of marsh clay whose spare rain is within 5.6 mm a year of what the ground carries"
