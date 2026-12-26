@@ -22,3 +22,10 @@ kinds:  # of the map's classes, legend in cover_today.yaml
   water: [1]
 open_hill: [heather, grass, bare]
 check: "each cell adds to 0.98 or more; on the ground opened before, wood, heather, bog, grass and water are the same as in out/cover-today/rannoch.npz by blocks of 500 m"
+found:
+  opened: "26 December 2026, the box alone; 21 km2 of it for the first time, the rest as on 25 December"
+  kept: "~/worldtree/personal/wold/out/rannoch/cover-today-100m.npz, sha256 bdae8275576a, read-only"
+  check: "met: cells add to 1.00; the same as the cut before on 90 km2, to the last digit"
+  shares: "% of the box: broadleaf 5.7, Caledonian pine 3.3, native plantation 7.7, plantation of other trees 15.1, felled or very young 6.7, heather 16.4, grass 12.1, bog 19.9, water 12.7, all else 0.3"
+  not_told_apart: "what tree a native plantation is of; pasture from rough grass, so farmland is arable alone; heather from bog, poorly (cover_today.yaml)"
+  the 30 km box of bog_by_cell.yaml: "by the same middles its nearest kept wood is Glengarry, 35 km off, then Loch Arkaig and Glen Mallie, 37"
