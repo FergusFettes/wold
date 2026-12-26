@@ -8,7 +8,7 @@ from wold import exchange, finer
 from wold.engine import Places
 from wold.finer import FineGround, shares
 from wold.history.coast import Coast
-from wold.history.grown import Grown
+from wold.history.grown import CellBog, Grown
 
 NAMES = ("water", "floodplain", "mid_slope")
 KINDS = [{"name": n, "wetness": w, "treeless": n == "water", "flood_days": 0.0, "scour": 0.0} for n, w in zip(NAMES, (1.0, 0.8, 0.2), strict=True)]
@@ -94,6 +94,29 @@ def test_bog_lies_on_the_gentlest_cells_and_keeps_its_area(made):
     assert np.allclose(bog[:, 3:N].mean(0), [1, 1, 0.8, 0, 0, 0, 0], atol=1e-6) and not bog[:, :3].any()
     w = g.forcing(range(200, 201))
     assert np.array_equal(w["water_depth"][0, 0, 3, -1], s.forcing(range(200, 201))["water_depth"][0, 0, 0, -1])
+
+
+def test_bog_grown_on_cells_lies_where_it_grew(made):
+    _, squares = made
+    s = squares()
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(50.0, 2000, 100), np.arange(950.0, 0, -100)))
+    peat = np.zeros((4, len(x)))
+    peat[1:, x > 1500] = 0.7
+    peat[2, x == 1550] = 0.05  # wasted, and a bog still
+    mix = np.random.default_rng(0).permutation(len(x))
+    s.grown.cells = CellBog(100, x[mix], y[mix], peat[:, mix])
+    g = FineGround(s, "cells", BOX)
+    out = {}
+    for t in (0, 100, 200):
+        s.last, s.done = None, {}
+        out[t] = g.forcing(range(t, t + 1))
+    assert not out[0]["site_fraction"][..., -1].any()
+    for t in (100, 200):
+        assert np.array_equal(out[t]["site_fraction"][0, :, :19, -1], np.tile(np.arange(19) > 14, (N, 1)))
+    assert np.allclose(out[100]["soil_depth"][0, :, 16:19, -1], 0.7) and np.allclose(out[200]["soil_depth"][0, :, 15, -1], 0.6)
+    s.grown.cells = CellBog(100, x[1:], y[1:], peat[:, 1:])
+    with pytest.raises(ValueError, match="no bog was grown on 1 of"):
+        FineGround(s, "cells", BOX)
 
 
 def test_ground_from_the_sea_comes_whole_with_young_soil_and_waits_for_its_peat(made):

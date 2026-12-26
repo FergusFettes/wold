@@ -15,7 +15,8 @@ from .exchange import CELL_M, Dealt, MapGround, Window, aged, read_memory, write
 from .grid import block_mean
 from .history.coast import Coast
 from .history.coast import coast as shore_of
-from .history.grown import CENTURY, Grown
+from .history.grown import CENTURY, Grown, lasting
+from .history.peat import BOG_M
 from .settings import mark
 from .sources import Raw
 from .sources.climate import DAYS as MONTHS
@@ -51,7 +52,8 @@ class FineGround:
 
     `climate`: the averages of each century on the cells, `aged(store, bounds, at, start)`, as of the squares; a cell over or under its square's height is put right by LAPSE. The years swing about them as they do about the squares'. Without it the store's own stand in every year.
     A kind of ground that a cell has and its square has not takes the water of the nearest kind by wetness that the square has. A bog lies on the gentlest cells: each of the square's parts
-    that is bog, slowest to drain first, takes the ground that holds the same place in the order of slope (experiments/bog_cells.yaml), so its area by square is that of the squares' run.
+    that is bog, slowest to drain first, takes the ground that holds the same place in the order of slope (experiments/bog_cells.yaml), so its area by square is that of the squares' run. Where the
+    bog was grown on cells (Grown.cells) a cell is bog, whole, by its own peat, and has that depth; the water of open bog is the square's still.
     `coast`: land and sea on the cells by century (history.coast, with `res`); a cell goes whole. Land today that was sea is water till the sea leaves it; then its
     `soil_maturity` counts from nought, and a bog comes on it only after as long as its square's took to come from bare ground. Land that is sea today is not in the store and stays water.
     `storms`: a seed, as in MapGround, with the cells' own lift; give it here and not to `squares`."""
@@ -97,6 +99,13 @@ class FineGround:
             free = (self.area * squares.under_bog).sum(1)
             slope = f["part_slope"][self.at] if "part_slope" in f else np.tan(np.radians(np.nan_to_num(f["slope"][self.at]))).reshape(-1, 1)
             self.free, self.parts = free, shares(np.asarray(slope, float), free, self.of, len(squares.at[0]), squares.grown.bog.shape[2])
+        self.cell_bog = None
+        if squares.parted and squares.grown.cells is not None:
+            grown = squares.grown.cells
+            if grown.res % res:
+                raise ValueError(f"the bog was grown on cells of {grown.res:.0f} m, which cells of {res} m do not fit in")
+            self.cell_peat = grown.on(bounds[0] + (self.at[1] + 0.5) * res, bounds[3] - (self.at[0] + 0.5) * res)
+            self.cell_bog = lasting(self.cell_peat, BOG_M)
         self.dried = None
         if coast is not None:
             if squares.grown is None:
@@ -120,15 +129,16 @@ class FineGround:
         self.slow, self.slow_of, self.areas, self.crowns = {}, None, self.area, {}
 
     @classmethod
-    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None) -> "FineGround":
+    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None) -> "FineGround":
         """A window from `start` years ago to today: `squares` the national store and `store` the finer cut, with recorded years laid on each century's climate, peat from the two files of
-        `wold peat` (`inputs`, `bogs`; whole squares are cut in parts; `peat` false: none anywhere), rivers from `lines`, and the shore, storms and years of `seed`. Needs the raw maps."""
+        `wold peat` (`inputs`, `bogs`; whole squares are cut in parts; `peat` false: none anywhere), rivers from `lines`, and the shore, storms and years of `seed`. Needs the raw maps.
+        `years`: how many to deal, if not `start`; with `start` 0 a run goes on from today, on today's climate and peat, for which the last century of `bogs` is enough."""
         raw = raw or Raw.default(download=False)
         bare = MapGround(squares, bounds)
         grown = Grown.read(Path(inputs), Path(bogs), *bare.squares, start, bare=True)
         grown = grown.in_parts() if grown.way is None else grown
         grown = grown if peat else replace(grown, bog=grown.bog * 0)
-        weather = Dealt(raw, *bare.squares, bare.fields["dtr"], aged(squares, bounds, bare.at, start), start, seed)
+        weather = Dealt(raw, *bare.squares, bare.fields["dtr"], aged(squares, bounds, bare.at, start), years or start, seed)
         f, res = fetch(bounds, "open", store).fields, load_manifest(store, "open")["res"]
         shore = shore_of(raw, f["land_fraction"], f["elevation"], bounds, res, FORESHORE)
         dry = [not c["treeless"] for c in load_manifest(store, "open")["classes"]]
@@ -208,11 +218,17 @@ class FineGround:
         if s.parted:
             k = np.flatnonzero(s.grown.age >= age)
             wet = s.bog_parts[k[-1]] if len(k) else np.zeros((len(s.at[0]), self.parts.shape[1]), bool)
-            on, since = wet[self.of], self._since(age)
-            if np.isfinite(since).any():
-                came = np.where(s.bog_parts.any(0), s.grown.start - s.grown.age[s.bog_parts.argmax(0)], np.inf)  # years from bare ground to a bog
-                on = on & (since[:, None] >= came[self.of])
-            bog = (self.parts * on).sum(1)
+            since, start = self._since(age), max(s.grown.start, int(s.grown.age[0]))
+            came = lambda ever: np.where(ever.any(0), start - s.grown.age[ever.argmax(0)], np.inf)  # noqa: E731  years from bare ground to a bog
+            if self.cell_bog is None:
+                on = wet[self.of]
+                if np.isfinite(since).any():
+                    on = on & (since[:, None] >= came(s.bog_parts)[self.of])
+                bog = (self.parts * on).sum(1)
+            else:
+                on = self.cell_bog[k[-1]] if len(k) else np.zeros(len(self.of), bool)
+                bog = self.free * (on & (since >= came(self.cell_bog)))
+                lay["soil_depth"][:, -1] = np.where(on, np.maximum(self.cell_peat[k[-1]] if len(k) else 0, s.slope_soil[self.of]), lay["soil_depth"][:, -1])
             left = np.where(s.under_bog, 1 - (bog / np.maximum(self.free, 1e-30))[:, None], 1.0)
             share = np.c_[self.area * left, bog]
         self.areas = share
