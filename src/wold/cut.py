@@ -751,7 +751,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     lic = {s: v["licence"] for s, v in used.items()}
     licence.check(lic, profile)
     manifest = {
-        "format": store.FORMAT, "wold": version("wold"), "profile": profile, "region": region, "water": water, "floodplain": floodplain if habitat_preset else None,
+        "format": store.FORMAT, "wold": version("wold-ground"), "profile": profile, "region": region, "water": water, "floodplain": floodplain if habitat_preset else None,
         "heights": heights if habitat_preset else None, "follow": follow if habitat_preset else None, "beds": beds if habitat_preset else None,
         "licence": licence.output_licence(lic), "crs": grid.crs, "res": grid.res, "bounds": list(grid.bounds),
         "shape": list(grid.shape), "lattice": grid.lattice, "block_cells": block, "fields": fields, "groups": groups,

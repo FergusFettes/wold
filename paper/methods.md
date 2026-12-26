@@ -1291,7 +1291,7 @@ None of these is a default. A name in brackets with two dashes is an option of `
 **The code runs on macOS and Linux with Python 3.12 or later.** This describes version 0.1.0:
 
 ```sh
-uv add wold        # or: pip install wold
+uv add wold-ground   # or: pip install wold-ground; in Python it is `import wold`
 ```
 
 **The ground of any box of Great Britain** then takes one call and nothing cut beforehand:
@@ -2034,7 +2034,7 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 
 | What | Where | Terms |
 |---|---|---|
-| code, version 0.1.0 | <https://github.com/FergusFettes/wold>; <https://pypi.org/project/wold/> | Apache 2.0 |
+| code, version 0.1.0 | <https://github.com/FergusFettes/wold>; <https://pypi.org/project/wold-ground/> | Apache 2.0 |
 | national tiles, 1 km | <https://huggingface.co/datasets/fergusfettes/wold-gb>, tag `v1`, folder `natural` | CC BY 4.0, with the credits of ten sources |
 | national river lines | the same, folder `rivers` | CC BY 4.0, with the credits of six sources: OS Terrain 50, OS Open Rivers, HadUK-Grid averages and monthly rain, BGS Geology 625k, River Habitat Survey |
 | this report and its supplement | `paper/` in the code's repository | CC BY 4.0; figures drawn from others' data keep the credits in their captions |
