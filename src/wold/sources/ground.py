@@ -773,7 +773,7 @@ DRIFT_FLOW = {
     "peat": (0.05, 0.5, 5.0), "head_colluvium": (0.05, 0.5, 5.0), "other_diamicton": (0.006, 0.027, 0.10), "brickearth": (0.01, 0.1, 1.0), "clayey_till": (5e-5, 2.5e-3, 8e-3),
 }
 # Downward, m a day, where it differs: banded lake clay, and marsh clay before it was drained.
-DRIFT_DOWN = {"glaciolacustrine": (5e-6, 1.6e-5, 5e-5), "lacustrine": (5e-6, 1.6e-5, 5e-5), "marine_estuarine": (1.7e-6, 7e-6, 2.8e-5)}
+DRIFT_DOWN = {"glaciolacustrine": (5e-6, 1.6e-5, 5e-5), "lacustrine": (5e-6, 1.6e-5, 5e-5), "marine_estuarine": (1.7e-5, 2.2e-5, 2.8e-5)}
 WET_DRIFT_M = 10.0  # assumed, but for the thin ones
 THIN_DRIFT_M = {"peat": 2.0, "head_colluvium": 2.0, "brickearth": 2.0}
 LEVELS = ("low", "middle", "high")
