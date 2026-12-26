@@ -57,6 +57,10 @@ The layer thickness, the half and the order of drawing are priors. The share of 
 
 **Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more. It is adapted from Bugmann (1996, eq. 6), who gives the shortfall and not the share met, and over the whole year. weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
 
+**Water drawn from rock and deep soil.** With `deep=True`, roots on bare chalk may draw from measured rock storage. `deep="low"` and `deep="high"` also apply the bounds in `DEEP_ENDS` to clay and sand, with separate capacities under crowns and grass. In the deep-store solver, let $w$ be water held, $W_*$ the threshold for full supply, and $i$ and $d$ the inflow and demand rates. Roots draw $d$ above $W_*$ and $dw/W_*$ below it. The solver integrates the linear and exponential segments analytically and sends overflow to drainage. The exact integration is for this store given steady rates in a step. Other processes can still depend on the number of steps.
+
+`thin=True` uses mapped depth classes and slope on bare chalk and limestone. It requires a store with `depth_class`. In the tested chalk runs, depth had little effect on drought when the rock store was on. Limestone has no calibrated rock-water store, so drought there can be exaggerated. The deep-store experiment reported smaller annual flow errors at nine chalk build gauges. These are option checks on selected ground, with uncertain transfer to other rocks and regions (`experiments/deep_store.yaml`).
+
 ### 5.4 Water table
 
 **One store for each cell, drained by its stream.** With $S$ in mm over stream level and $G$ the net gain from all habitats:

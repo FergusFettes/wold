@@ -14,9 +14,11 @@ The same tables, as CSV, are in `paper/tables/`.
 
 {{data}}
 
-## Appendix D. How to run every score and figure again
+## Appendix D. Versions, inputs and reproduction
 
-**The frozen code** is commit `c4efd11`, tagged `report-1`. The checks were run by commit `deb557c`, which has the same `src/`; its changes are in the data of the checks and are listed at the head of `checks/test_halves.yaml`.
+**Software described.** This report describes the wold 0.1.0 source tree shipped with it. The code, configuration and data versions of the individual runs matter more for a score than the report version.
+
+**Frozen evaluation.** The scores in chapters 1 and 10 are the recorded evaluation of the earlier model tagged `report-1`. The score run used the same model source with the check-data changes recorded in `checks/test_halves.yaml`. Those notes identify the original commits before the history rewrite. The table of scores is `checks/freeze.yaml`. The fine grid, deep and thin stores, and later defaults have their own evidence where discussed. The frozen scores do not measure them.
 
 | Data | Name | Mark, the start of its sha256 |
 |---|---|---|
@@ -25,17 +27,19 @@ The same tables, as CSV, are in `paper/tables/`.
 | peat grown through time | `peat-nation-68f4a91/nation-washes-3.0-lakes.npz` | 532feacf4929 |
 | the ground and sea it grew on | `peat-nation-68f4a91/in-sea-open.npz` | 99314df84da7 |
 
-| To run again | Command |
-|---|---|
-| every check, on its building part | `wold cards --build`, from commit `3942413` on, which has the frozen model and this flag |
-| one check | `wold cards 2.4 --build` |
-| the suite of tests | `uv run pytest -q` |
-| the store | `wold recut STORE --out NEW`, by the settings in its manifest, and it says what differs |
-| the river lines | in Python, `wold.rivers.cut(raw, waits="recorded")` |
-| an experiment | the first lines of its file in `experiments/` give the command. `river_width.py` and `bogs.py` name older stores, which lack a field for topsoil: read them with `texture_rule="lookup"` |
-| this document | `wold provenance paper/tables`, then `uv run python scripts/paper.py` |
+| What to reproduce | Inputs and command | Access |
+|---|---|---|
+| This document and the provenance tables | `uv run --locked python scripts/paper.py` | Public source copy |
+| Report PDF and supplementary files | See `paper/README.md` | Public source copy and the listed render tools |
+| Software tests | `uv run --locked pytest -q` | Public source copy, made-up fixtures |
+| Scores, parts dropped, bog spread figures | `uv run --with matplotlib python scripts/figures.py OUT scores dropped spread` | Frozen tables and experiment summaries in public source |
+| Habitats, river lines, bogs through time figures | Run `scripts/figures.py OUT habitats rivers bogs` with Matplotlib | Matching national store, river lines and peat run named above |
+| Coast and valley figures | Run `scripts/figures.py OUT coast valley` with Matplotlib | Matching national store and raw maps under `WOLD_RAW_PATH` |
+| Store | `wold recut STORE --out NEW` | Store manifest and the raw maps it names |
+| River lines | In Python, `wold.rivers.cut(raw, waits="recorded")` | Raw maps and recorded flow inputs |
+| Building part of an observational check | `wold cards 2.4 --build`, for example | Required observations and splits, where access is available |
 
-**What the public copy leaves out.** `peat_dates`, `peat_sample` and `finer_air` of `experiments/`, which this report cites, hold results from data that may not be passed on, and are not in it. Nor are `perched`, `pits_gley` and `winter_held`, which work on single soil pits; their scores are in this report. Nor is most of `checks/data`, as nearly every table there has test or sealed rows. The tests run on made-up data; the checks do not run without those tables.
+**What the public copy leaves out.** Some figures require inputs beyond the plotted PNGs and summary CSVs. In particular the CSV beside a map may give totals or a transect only. Individual soil pits, some historical climate runs, and the test and sealed observations stay outside the export. Published scores for those checks are evidence records. An experiment may refer to a withheld script or input. Its command and access are given in the source record when available.
 
 Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut; the tag `report-1` has no such flag, and its plain `wold cards` opens them.
 

@@ -10,7 +10,7 @@
 
 {{scores}}
 
-![Scores against their marks and the simplest rule](figures/scores.png)
+![Scores against their marks and the simplest rule](../figures/scores.png)
 
 *Figure 10.1. Thirteen checks whose score and mark are single numbers of one kind; three have no simplest rule and so no ring. Three do worse than their ring: wells, days over the bank and gusts. A fourth, topsoil, is left out as its mark is by class. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
 

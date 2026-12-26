@@ -38,10 +38,9 @@ def _table(head: list[str], rows: list[list]) -> str:
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(map(cell, r)) + " |" for r in rows)])
 
 
-def assumed() -> str:
+def assumed(t: dict) -> str:
     """How many rules and numbers of each chapter are assumed. A module belongs to the chapter with the longest name that begins it."""
     chapter = lambda code: max(((len(m), name) for name, of in PART_OF for m in of if code == m or code.startswith(m + ".")))[1]  # noqa: E731
-    t = provenance.tables()
     home = {k: f"{module}.{table}" for (module, table) in provenance.SOURCED for k in provenance.BOOK.sources()[f"{module}.{table}"]}
     code = [(r["code"].split(", ")[0], r["status"]) for r in t["rules"]] + [(home.get(r["name"], "habitat"), r["status"]) for r in t["constants"]] + [(r["table"], r["status"]) for r in t["tables"]]
     said = [(chapter(c), s) for c, s in code]
@@ -60,14 +59,24 @@ UNSTATED = ("climate of each century by the second model run again", "climate of
 UNSTATED_NUMBERS = {f"history.climate.{k}" for k in ("TRACE_II", "BRIDGE", "BRIDGE_SETS", "LEVEL_M", "CELL_M")}
 
 
-def rules() -> str:
-    return "Readers for two climates whose makers state no terms are in the code and are not described here.\n\n" + "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in provenance.tables()["rules"] if r["rule"] not in UNSTATED)
+def report_tables() -> dict:
+    """The provenance rows used by both the report and its public CSVs."""
+    tables = provenance.tables()
+    tables["rules"] = [r for r in tables["rules"] if r["rule"] not in UNSTATED]
+    tables["tables"] = [r for r in tables["tables"] if r["table"] not in UNSTATED_NUMBERS]
+    for count in tables["count"]:
+        for status in provenance.STATUSES:
+            count[status] = sum(r["status"] == status for r in tables[count["of"]])
+    return tables
 
 
-def numbers() -> str:
-    t = provenance.tables()
+def rules(t: dict) -> str:
+    return "Readers for two climates whose makers state no terms are in the code and are not described here.\n\n" + "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in t["rules"])
+
+
+def numbers(t: dict) -> str:
     one = _table(["Name", "Value", "Mark", "Read", "What it is, and its source"], [[r["name"], r["value"], r["status"], r["read"], r["source"]] for r in t["constants"]])
-    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"] if r["table"] not in UNSTATED_NUMBERS])
+    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"]])
 
 
 def data() -> str:
@@ -94,14 +103,17 @@ def references() -> str:
     return "\n".join(out)
 
 
-def build() -> str:
+def build(tables: dict | None = None) -> str:
+    tables = report_tables() if tables is None else tables
     shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
-    text = "\n".join(p.read_text() for p in sorted((PAPER / "chapters").glob("*.md")))
-    for name, part in {"boundary": shared, "count": (PAPER / "tables" / "count.md").read_text().strip(), "scores": scores(), "trust": scores(short=True), "assumed": assumed(), "gaps": gaps(), "rules": rules(), "numbers": numbers(), "data": data(), "references": references()}.items():
+    text = "\n".join(p.read_text().replace("](../", "](") for p in sorted((PAPER / "chapters").glob("*.md")))
+    count = _table(list(tables["count"][0]), [list(row.values()) for row in tables["count"]])
+    for name, part in {"boundary": shared, "count": count, "scores": scores(), "trust": scores(short=True), "assumed": assumed(tables), "gaps": gaps(), "rules": rules(tables), "numbers": numbers(tables), "data": data(), "references": references()}.items():
         text = text.replace("{{" + name + "}}", part)
     return text
 
 
 if __name__ == "__main__":
-    provenance.write(PAPER / "tables")
-    (PAPER / "methods.md").write_text(build())
+    tables = report_tables()
+    provenance.write(PAPER / "tables", tables=tables)
+    (PAPER / "methods.md").write_text(build(tables))

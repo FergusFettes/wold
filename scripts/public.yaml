@@ -18,6 +18,11 @@ in:
   - docs/architecture.md
   - docs/house-style.md
   - paper/figures/
+  - paper/chapters/
+  - paper/references.csv
+  - paper/evidence.csv
+  - paper/tables/
+  - scripts/paper.py
   - paper/gaps.md
   - paper/boundary.md
   - paper/methods.md
@@ -194,7 +199,6 @@ never:
   - experiments/peat_trace_ii.*
   - experiments/raw_air.*
   - experiments/trace_climate.*
-  - paper/tables/
 waits:
   tests/test_public_copy.py: holds the words it looks for
   experiments/bog_by_cell.py: leans on bog_set
@@ -214,12 +218,18 @@ waits:
   experiments/river_networks.py: a folder of one machine
   experiments/river_recorded.py: leans on daily_flows, perched, pits_gley
   experiments/two_balances.py: leans on daily_flows, perched, pits_gley
-  tests/test_provenance.py: reads paper/tables and scripts/paper.py, which stay
   tests/test_light_score.py: runs a script that stays
   tests/test_wet_pixels.py: runs a script that stays
   tests/test_past_ground.py: reads scripts that stay
 may:  # by the librarian, 25 December 2026: sources named, and the two scores on soil pits
   paper/methods.md: ["LandIS Portal, public data", landis_public, "LandIS EULA of 1 March 2026", "LandIS® Portal, NSIsite", "2,531 pits of the National Soil Inventory", "2,531 building pits of the National Soil Inventory", experiments/pits_gley.yaml, "`pits_gley`", "soil pits of LandIS", CHELSA-TraCE21k, chelsa_trace21k]
+  paper/chapters/10-does-it-work.md: ["2,531 pits of the National Soil Inventory", experiments/pits_gley.yaml]
+  paper/chapters/14-using-it.md: ["soil pits of LandIS"]
+  paper/references.csv: ["CHELSA-TraCE21k"]
+  paper/tables/rules.csv: ["2,531 building pits of the National Soil Inventory", "CHELSA-TraCE21k"]
+  paper/tables/rules.md: ["2,531 building pits of the National Soil Inventory", "CHELSA-TraCE21k"]
+  paper/tables/tables.csv: [chelsa_trace21k]
+  paper/tables/tables.md: [chelsa_trace21k]
   src/wold/provenance/records.yaml: ["2,531 building pits of the National Soil Inventory"]
   docs/tile-format.md: [CHELSA-TraCE21k]
 open: []

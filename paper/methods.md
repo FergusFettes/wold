@@ -4,9 +4,15 @@
 
 Fergus Fettes
 
+### Abstract
+
+A riverbank and a dry hillside can share a kilometre square but give trees very different water supplies. wold is a Python library that cuts terrain, geology, rivers and climate into versioned tiles for Great Britain. It represents up to eight terrain habitats per square and steps snow, soil water, the water table and river supply through each month. A coupled ecological model can return canopy cover for the next year. Finer local grids supply cell-level terrain, coast and peat to that model while retaining kilometre-scale hydrology. Runs through time use reconstructed climate and changing sea level to explore how the ground could have changed since the start of the Holocene.
+
+The technical report documents equations, sources, data licences and evaluation against simple baseline rules. The frozen evaluation found useful skill in yearly river flow and river location, but weak results for shallow water tables and several soil properties. The tested Holocene peat rules gave poorer initiation dates than a single common age, and a rainfall-only rule matched their skill in locating mapped bog. These results bound the use of wold as environmental forcing for ecological simulations and as a tool for comparing ground processes across places and scenarios.
+
 ## 1. What wold is, and what it must not be used for
 
-**wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.
+**wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre and can supply finer ground for local runs. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.
 
 **Why the ground needs a model of its own.** In one square kilometre of Britain a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees. Many forest models give each site one climate and one store of soil water. wold splits each square into as many as eight habitats and follows the water in each.
 
@@ -19,6 +25,10 @@ Fergus Fettes
 - for the past, where bog and fen peat lie and how deep, and where the coast runs.
 
 It has two parts. The *cutter* turns maps into squares and habitats (chapter 4). The *engine* steps water through them, month by month (chapter 5). Trees drink from this water, and their crowns change it (chapter 9).
+
+### Where it sits among other models
+
+ForClim simulates forest succession and includes a soil-water bucket (Bugmann 1996). wold keeps that bucket as a reference and lets another model supply the canopy for ground with several habitats in each square. TOPMODEL also uses topography to organise wetness, with a variable contributing area for predicting basin runoff (Beven and Kirkby 1979). wold routes monthly flow and supplies water, flood and terrain fields for habitats, from the bank to the slope. The `pastclim` package helps researchers obtain climate reconstructions (Leonardi et al. 2023). Those reconstructions can supply boundary conditions to wold, which adds simulated water and peat; neither supplies observations of Holocene peat initiation.
 
 ### 1.1 How far it can be trusted for today
 
@@ -122,7 +132,7 @@ flowchart TD
 
 **The unit is a habitat within a cell.** Habitats in a cell share its weather and one water table. They do not otherwise exchange water.
 
-**Space.** Cells are squares of the British National Grid. The national store has cells of 1 km, some 240,000 with land, cut from terrain pixels of 50 m. Runs with trees on a map work at 1 km only. Many experiments use twelve single cells, chosen by hand. A habitat has an area in its cell and not a position (`GAP 6`).
+**Space.** Cells are squares of the British National Grid. The national store has cells of 1 km, some 240,000 with land, cut from terrain pixels of 50 m. The national runs described here work at 1 km. For a local window, `FineGround` supplies finer cells to the living model while water is still worked by the kilometre square (9.2). Many experiments use twelve single cells, chosen by hand. A habitat has an area in its cell and not a position (`GAP 6`).
 
 **Time.** Water steps 20 times a month by itself, and four times a month under trees. Acidity steps by the year, and peat by the century. Runs last from a few years to 11,700.
 
@@ -198,9 +208,9 @@ There is no single default for the engine alone: a run names its levels.
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 26 | 39 | 42 |
+| rules | 13 | 24 | 39 | 42 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 22 | 38 | 16 | 130 |
+| tables | 22 | 35 | 16 | 128 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -210,9 +220,9 @@ There is no single default for the engine alone: a run names its levels.
 | 5, water | 132 | 51 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 78 | 33 | 42 % |
+| 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 427 | 218 | 51 % |
+| all | 420 | 216 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -431,6 +441,8 @@ $D$ in m, $s$ the slope in degrees. The shape is landsim's; no survey is behind 
 
 **Sunshine** is CHELSA's for every square. It is some 4 % over what the Met Office's hours of sun give for Britain, 9.83 against 9.47 MJ/m² a day, and most in spring (`experiments/sunshine_check.yaml`).
 
+**Coastal climate.** Where HadUK-Grid is the first climate source, `wold cut --coast carried` extends its temperature and rain to coastal land cells missing those fields. The default tries the next climate source. On 4,880 temporarily hidden coastal build cells, mean annual rain error against HadUK-Grid fell from 149 to 30 mm, and temperature error from 0.36 to 0.06 K. This tested reconstruction of the same gridded product. Headlands and slivers of land farther from coverage had no equivalent test (`experiments/coast_rain.yaml`).
+
 ### 4.9 Crossings and narrow places
 
 **wold can say where the ways across a piece of land squeeze together.** This is for whoever moves over it, beast or trader, and nothing in the water or the trees uses it (rule `gates`).
@@ -510,6 +522,10 @@ The layer thickness, the half and the order of drawing are priors. The share of 
 **Soil depth** is assumed, 1.5 m on the flat and less with slope (section 4.7, `GAP 8`).
 
 **Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more. It is adapted from Bugmann (1996, eq. 6), who gives the shortfall and not the share met, and over the whole year. weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
+
+**Water drawn from rock and deep soil.** With `deep=True`, roots on bare chalk may draw from measured rock storage. `deep="low"` and `deep="high"` also apply the bounds in `DEEP_ENDS` to clay and sand, with separate capacities under crowns and grass. In the deep-store solver, let $w$ be water held, $W_*$ the threshold for full supply, and $i$ and $d$ the inflow and demand rates. Roots draw $d$ above $W_*$ and $dw/W_*$ below it. The solver integrates the linear and exponential segments analytically and sends overflow to drainage. The exact integration is for this store given steady rates in a step. Other processes can still depend on the number of steps.
+
+`thin=True` uses mapped depth classes and slope on bare chalk and limestone. It requires a store with `depth_class`. In the tested chalk runs, depth had little effect on drought when the rock store was on. Limestone has no calibrated rock-water store, so drought there can be exaggerated. The deep-store experiment reported smaller annual flow errors at nine chalk build gauges. These are option checks on selected ground, with uncertain transfer to other rocks and regions (`experiments/deep_store.yaml`).
 
 ### 5.4 Water table
 
@@ -724,6 +740,9 @@ No model at 1 km could be told the date of a single bog. By dates of the buildin
 
 The second set fails for time, too late; it is nearer the mapped amount of bog, and is not shown to beat rain on where bogs are. The choice matters to woods. In three boxes of 10 km the stand after 600 years goes from 1 to 26 m²/ha in the Lake District 6,000 years ago, from 15 to 19 on Rannoch Moor and from 25 to 33 in the Fylde, nearly all of it on ground set free of bog (`experiments/peat_early.yaml`). Early in the Holocene the first set gives too little wood and the second too much, so a result that hangs on it needs both.
 
+
+**Peat grown on finer cells.** A fine window can use `Grown.cells` to map its cell-grown peat directly. Each fine cell is bog as a whole where its own peat meets the threshold. In two 100 m windows around Arran and Rannoch, cell-grown peat put about one in ten bog boundaries on kilometre lines, near the share expected from the grid alone. Both rules met the boundary mark. The working rule missed its mark for the largest change in any square's area, at about 0.05 against 0.04. This test kept the observed peat map closed. It measured the imprint of the grid, with accuracy of bog location and initiation still open. See `experiments/bog_by_cell.yaml`.
+
 ### 8.2 The coast through time
 
 **Land is what stands above the sea of its day.** For each century, a square of 1 km is sea if its height is under the sea's level there and the sea can reach it from the edge of the map (`wold.history.coast`; `experiments/coast.yaml`).
@@ -864,6 +883,18 @@ Each default replaced a rule that is still there by name. What got worse with it
 | Topsoil named by the parent material map | Lookup by rock (`--texture lookup`) | None found; always saying coarse still scores better |
 | Rivers follow the map's arrows | The terrain (`follow="terrain"`) | River level 0.81 m out on squares held back, from 0.73; floodplain on the Thames matches mapped silt at 0.46, from 0.52 |
 | Years dealt in runs of five | One by one (`--block 1`) | None measured |
+
+### 9.2 Ground on finer cells
+
+`FineGround` joins a fine tile store to a `MapGround` run over the same window. The bounds follow whole kilometres, the fine cells divide a kilometre (for example 100, 250 or 500 m), and both stores use the same habitat classes. The square runs the water balance and river routing. Its water is passed to the fine cells by habitat. If a fine cell has a habitat absent from the square, it takes water from the nearest class in order of wetness. Crown cover comes back from the fine cells to the square by habitat and area. The fine grid does not solve lateral groundwater flow between its cells.
+
+Fine cells can use century climate adjusted for their elevation difference from the square and share its year-to-year weather departures. With a moving coast, cells in today's store are water until exposed. Soil maturity counts from exposure, and peat has time to form before the ground can become bog. Land outside today's fine store stays water. Fine cells can carry a square's bog down onto its gentlest ground, or take their own bog from cell-grown peat (8.1). These are two ways to place bog within the square. Both use the square's open-bog water.
+
+### 9.3 Continuing and sampling a run
+
+`MapGround.save(path, year)` and `FineGround.save(path, year)` save the state for the first unworked year, after all previous crowns have been returned. Recreate the ground with the same inputs and settings, call `load(path)`, and ask for the returned year next. The resume tests compare with an uninterrupted run bit for bit. Save the state of the living model separately.
+
+With `yearly_level=True`, `MapGround` supplies the current year's monthly water depths, with `water_depth_years` set to one. The usual output smooths the depths over recent years. `squares` can lay distinct, explicitly selected national squares out on a new grid, with `square_m` giving the output cell width. Empty positions are water. Adjacency in this layout says nothing about geography; river routing still uses the national coordinates.
 
 ## 10. Does it work?
 
@@ -1940,9 +1971,11 @@ What else the text holds the model against.
 
 wold can also read these, and nothing in this report rests on them: BGS Superficial Deposit Thickness Model (SDTM) Open V2, GB, CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM, Climate of each century of the last 21,000 years by month, 1 km (CHELSA-TraCE21k), EMODnet Geology, seabed substrate and sea-floor geology, SoilGrids250m 2017-03 absolute depth to bedrock (BDTICM). The code also holds readers for two climates whose makers state no terms; they are not described here.
 
-## Appendix D. How to run every score and figure again
+## Appendix D. Versions, inputs and reproduction
 
-**The frozen code** is commit `c4efd11`, tagged `report-1`. The checks were run by commit `deb557c`, which has the same `src/`; its changes are in the data of the checks and are listed at the head of `checks/test_halves.yaml`.
+**Software described.** This report describes the wold 0.1.0 source tree shipped with it. The code, configuration and data versions of the individual runs matter more for a score than the report version.
+
+**Frozen evaluation.** The scores in chapters 1 and 10 are the recorded evaluation of the earlier model tagged `report-1`. The score run used the same model source with the check-data changes recorded in `checks/test_halves.yaml`. Those notes identify the original commits before the history rewrite. The table of scores is `checks/freeze.yaml`. The fine grid, deep and thin stores, and later defaults have their own evidence where discussed. The frozen scores do not measure them.
 
 | Data | Name | Mark, the start of its sha256 |
 |---|---|---|
@@ -1951,17 +1984,19 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 | peat grown through time | `peat-nation-68f4a91/nation-washes-3.0-lakes.npz` | 532feacf4929 |
 | the ground and sea it grew on | `peat-nation-68f4a91/in-sea-open.npz` | 99314df84da7 |
 
-| To run again | Command |
-|---|---|
-| every check, on its building part | `wold cards --build`, from commit `3942413` on, which has the frozen model and this flag |
-| one check | `wold cards 2.4 --build` |
-| the suite of tests | `uv run pytest -q` |
-| the store | `wold recut STORE --out NEW`, by the settings in its manifest, and it says what differs |
-| the river lines | in Python, `wold.rivers.cut(raw, waits="recorded")` |
-| an experiment | the first lines of its file in `experiments/` give the command. `river_width.py` and `bogs.py` name older stores, which lack a field for topsoil: read them with `texture_rule="lookup"` |
-| this document | `wold provenance paper/tables`, then `uv run python scripts/paper.py` |
+| What to reproduce | Inputs and command | Access |
+|---|---|---|
+| This document and the provenance tables | `uv run --locked python scripts/paper.py` | Public source copy |
+| Report PDF and supplementary files | See `paper/README.md` | Public source copy and the listed render tools |
+| Software tests | `uv run --locked pytest -q` | Public source copy, made-up fixtures |
+| Scores, parts dropped, bog spread figures | `uv run --with matplotlib python scripts/figures.py OUT scores dropped spread` | Frozen tables and experiment summaries in public source |
+| Habitats, river lines, bogs through time figures | Run `scripts/figures.py OUT habitats rivers bogs` with Matplotlib | Matching national store, river lines and peat run named above |
+| Coast and valley figures | Run `scripts/figures.py OUT coast valley` with Matplotlib | Matching national store and raw maps under `WOLD_RAW_PATH` |
+| Store | `wold recut STORE --out NEW` | Store manifest and the raw maps it names |
+| River lines | In Python, `wold.rivers.cut(raw, waits="recorded")` | Raw maps and recorded flow inputs |
+| Building part of an observational check | `wold cards 2.4 --build`, for example | Required observations and splits, where access is available |
 
-**What the public copy leaves out.** `peat_dates`, `peat_sample` and `finer_air` of `experiments/`, which this report cites, hold results from data that may not be passed on, and are not in it. Nor are `perched`, `pits_gley` and `winter_held`, which work on single soil pits; their scores are in this report. Nor is most of `checks/data`, as nearly every table there has test or sealed rows. The tests run on made-up data; the checks do not run without those tables.
+**What the public copy leaves out.** Some figures require inputs beyond the plotted PNGs and summary CSVs. In particular the CSV beside a map may give totals or a transect only. Individual soil pits, some historical climate runs, and the test and sealed observations stay outside the export. Published scores for those checks are evidence records. An experiment may refer to a withheld script or input. Its command and access are given in the source record when available.
 
 Test parts are not to be scored again: this report has used its look at them. `--build` leaves them shut; the tag `report-1` has no such flag, and its plain `wold cards` opens them.
 
@@ -2103,5 +2138,7 @@ Works are listed by the name they go by in the text. *Read* says how: at the sou
 - **Rawls et al. 1992**. *Read:* secondhand; details not confirmed.
 - **WoSIS 2023**. Batjes, Niels; Calisto, Luis; de Sousa, Luis (2024). Readme file (WoSIS Snapshot, December 2023). ISRIC - World Soil Information. https://doi.org/10.17027/isric-wdc-rgkv-d111. *Read:* data.
 - **Boreham 2017**. Boreham, Steve (2017). Variations in groundwater chemistry and hydrology at Wicken Fen, Cambridgeshire, UK. Wetlands Ecology and Management 26, 17-35. https://doi.org/10.1007/s11273-017-9550-2. *Read:* in part: figure 6d.
+- **Beven and Kirkby 1979**. Beven, Keith J.; Kirkby, Michael J. (1979). A physically based, variable contributing area model of basin hydrology. Hydrological Sciences Bulletin 24, 43-69. https://doi.org/10.1080/02626667909491834. *Read:* abstract.
+- **Leonardi et al. 2023**. Leonardi, Michela; Hallett, Emily Y.; Beyer, Robert; Krapp, Mario; Manica, Andrea (2023). pastclim 1.2: an R package to easily access and use paleoclimatic reconstructions. Ecography 2023, e06481. https://doi.org/10.1111/ecog.06481. *Read:* source.
 
 *Code read:* landsim (`water/recharge.py`); weald (`water.py`, `climate.py`, `ground/tiles.py`, `ground/contract.py`).

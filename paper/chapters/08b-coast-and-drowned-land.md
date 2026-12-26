@@ -12,7 +12,7 @@ Land nearer to Britain than to Ireland, Man or the Continent, against today's (`
 |---|---:|---:|---:|---:|---:|---:|
 | Land, times today's | 1.29 | 1.21 | 1.16 | 1.09 | 1.04 | 1.02 |
 
-![Land that is sea today, at four dates](figures/coast.png)
+![Land that is sea today, at four dates](../figures/coast.png)
 
 *Figure 8.3. The coast by this rule on the national map, which ends in the North Sea; land beyond its edge is not drawn. No dated shoreline has been set against it. Today's land: Contains OS data © Crown copyright and database right. Sea floor: GEBCO 2024. Sea level: PALTIDE (CC BY 4.0). Numbers: `figures/coast.csv`.*
 

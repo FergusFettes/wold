@@ -36,11 +36,11 @@
 | 5,000 | 29.2 % | 28.5 % |
 | today | 30.5 % | 29.2 % |
 
-![Bog through time, by the usual rules](figures/bogs-through-time.png)
+![Bog through time, by the usual rules](../figures/bogs-through-time.png)
 
 *Figure 8.1. Bog grown from bare ground by the usual rules, all Britain, on Beyer's climate (CC BY 4.0). It is no better than rain at saying where bogs are, and spreads too early: a picture of what the model does, not of what happened. Numbers: `figures/bogs-through-time.csv`.*
 
-![Share of squares that are bog, by three sets of rules](figures/bog-spread.png)
+![Share of squares that are bog, by three sets of rules](../figures/bog-spread.png)
 
 *Figure 8.2. How much of Britain is bog hangs on the rules more than on the climate. Lines and points are of the same 7,971 squares. Numbers: `figures/bog-spread.csv`.*
 
@@ -63,3 +63,6 @@ No model at 1 km could be told the date of a single bog. By dates of the buildin
 | Right, over the rainiest squares | | −0.8 to +11.5 points | |
 
 The second set fails for time, too late; it is nearer the mapped amount of bog, and is not shown to beat rain on where bogs are. The choice matters to woods. In three boxes of 10 km the stand after 600 years goes from 1 to 26 m²/ha in the Lake District 6,000 years ago, from 15 to 19 on Rannoch Moor and from 25 to 33 in the Fylde, nearly all of it on ground set free of bog (`experiments/peat_early.yaml`). Early in the Holocene the first set gives too little wood and the second too much, so a result that hangs on it needs both.
+
+
+**Peat grown on finer cells.** A fine window can use `Grown.cells` to map its cell-grown peat directly. Each fine cell is bog as a whole where its own peat meets the threshold. In two 100 m windows around Arran and Rannoch, cell-grown peat put about one in ten bog boundaries on kilometre lines, near the share expected from the grid alone. Both rules met the boundary mark. The working rule missed its mark for the largest change in any square's area, at about 0.05 against 0.04. This test kept the observed peat map closed. It measured the imprint of the grid, with accuracy of bog location and initiation still open. See `experiments/bog_by_cell.yaml`.

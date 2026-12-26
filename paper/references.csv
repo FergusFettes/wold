@@ -107,3 +107,5 @@ Rawls et al. 1983,"Rawls, Walter J.; Brakensiek, Donald L.; Miller, Norman",1983
 Rawls et al. 1992,not confirmed,not confirmed,not confirmed,not confirmed,not confirmed,not confirmed,not confirmed,secondhand
 WoSIS 2023,"Batjes, Niels; Calisto, Luis; de Sousa, Luis",2024,"Readme file (WoSIS Snapshot, December 2023)",ISRIC - World Soil Information,none given,none given,10.17027/isric-wdc-rgkv-d111,data
 Boreham 2017,"Boreham, Steve",2017,"Variations in groundwater chemistry and hydrology at Wicken Fen, Cambridgeshire, UK",Wetlands Ecology and Management,26,17-35,10.1007/s11273-017-9550-2,"in part: figure 6d"
+Beven and Kirkby 1979,"Beven, Keith J.; Kirkby, Michael J.",1979,"A physically based, variable contributing area model of basin hydrology",Hydrological Sciences Bulletin,24,43-69,10.1080/02626667909491834,abstract
+Leonardi et al. 2023,"Leonardi, Michela; Hallett, Emily Y.; Beyer, Robert; Krapp, Mario; Manica, Andrea",2023,pastclim 1.2: an R package to easily access and use paleoclimatic reconstructions,Ecography,2023,e06481,10.1111/ecog.06481,source

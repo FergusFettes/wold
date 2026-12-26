@@ -17,7 +17,7 @@
 | two of the four steps a month | 0.68 | +0.002 | 0.000 | −0.004 | +0.01 | 0.0 % | 2 |
 | *more steps: ten a month* | 1.87 | −0.001 | 0.000 | +0.004 | −0.01 | 0.0 % | 2 |
 
-![What moves when a part is left out, and the time saved](figures/parts-dropped.png)
+![What moves when a part is left out, and the time saved](../figures/parts-dropped.png)
 
 *Figure 11.1. Ground whose drought index shifts by 0.05 or whose water shifts by 0.25 m when one part is left out, and the time that saves. Numbers: `figures/parts-dropped.csv`.*
 
