@@ -17,7 +17,7 @@ import bog_file
 import bog_set
 import numpy as np
 import peat_early
-from scipy.ndimage import uniform_filter
+from scipy.ndimage import distance_transform_edt, uniform_filter
 
 from wold.engine.params import COVER_TEXTURE, ROCK_TEXTURE
 from wold.exchange import MapGround
@@ -59,7 +59,8 @@ def ready(inputs, cells, bounds, out):
     above = FineGround._above(stand, whole[: land.shape[0], : land.shape[1]], land, res)
     slope, drain = (np.nanmean(np.where(np.isfinite(raw[k]).any(-1, keepdims=True), raw[k], 0.0), -1) for k in ("part_slope", "part_drain"))
     has = np.isfinite(raw["part_drain"]).all(-1)
-    way = (evened(slope, has) / np.maximum(evened(drain, has), 1e-9))[land]
+    way = evened(slope, has) / np.maximum(evened(drain, has), 1e-9)
+    way = way[tuple(distance_transform_edt(~(way > 0), return_distances=False, return_indices=True))][land]  # by a loch with no hollow near: the nearest cell's
     everywhere = np.indices(land.shape).reshape(2, -1)
     river = nearest(wide[0] + (everywhere[1] + 0.5) * res, wide[3] - (everywhere[0] + 0.5) * res).reshape(land.shape)
     river = evened(river, land)[land]

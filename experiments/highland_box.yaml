@@ -9,3 +9,8 @@ kept:
   squares: "the cover map has bog among its kinds. Squares that the split of the peat map keeps (test, sealed, or left out) are never asked for and are nan in every kind, save in the two boxes orch opened (mapped_peat.yaml)"
   peat: "the peat map is not read here. Each box waits for orch's word"
 cover: "the Scottish map of 2024, thirteen kinds, as cover_rannoch.yaml"
+checked:  # on 253,749, against the cuts made before it
+  cover: "the same to the last digit"
+  ground: "36 fields; 25 the same, ten differ on 1.3 % of cells or fewer, whose hollows and streams reach past the narrower margin, and hill_lift by 0.007 at most everywhere, as it hangs on the cut"
+  time: "4 minutes a box, 40 s of them work and the rest waiting on downloads"
+  room: "5,586 corners give an 11 km box in Scotland with no kept square before the two islands were taken out; 78 of them lie apart from each other, 69 north of 700 km N"
