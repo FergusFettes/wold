@@ -202,7 +202,7 @@ rules:
     status: adapted
     cite: Murray and Pullar 1910
     read: secondhand
-    how: areas read by hand by the librarian from the 1910 volume. The survey missed the mark set against today's map on other lochs, twice; good to about a quarter. Where the old shore lay is a guess (experiments/dammed_lakes.yaml)
+    how: areas read by hand from the 1910 volume. The survey missed the mark set against today's map on other lochs, twice; good to about a quarter. Where the old shore lay is a guess (experiments/dammed_lakes.yaml)
     numbers: {30: halvings, 64: lakes kept in memory, 100000: 'm, side of a lettered square of the map'}
   measured flows of the ground:
     code: [sources.ground.flows, sources.ground.rock_unit, sources.ground.drift_unit, sources.ground.part_till, sources.ground.bgs625k_units]
@@ -235,7 +235,7 @@ rules:
     status: published
     cite: 'Allen et al. 1998, FAO Irrigation and Drainage Paper 56, eqs. 6 to 8, 11 to 13, 35, 37 to 40, 43 and 47'
     read: source
-    how: an option, not yet used. The paper's page shows its equations as pictures, so the numbers are checked by its worked example 17, which the code repeats. The share of clear sky is held over 0.3, for months with hardly any sun
+    how: used for the national river lines (evaporation from sun, damp and wind); an option elsewhere. The paper's page shows its equations as pictures, so the numbers are checked by its worked example 17, which the code repeats. The share of clear sky is held over 0.3, for months with hardly any sun
     numbers: {0.6108: eq. 11, 17.27: eq. 11, 237.3: eq. 11, 0.25: eq. 35, 0.5: eq. 35, 0.75: eq. 37, 2.0e-05: eq. 37, 0.77: 'eq. 38, grass sends back 0.23', 4.903e-09: eq. 39, 273.16: eq. 39, 0.34: 'eqs. 39 and 6', 0.14: eq. 39,
               1.35: eq. 39, 0.35: eq. 39, 0.3: 'prior, least share of clear sky', 0.07: eq. 43, 4.87: eq. 47, 67.8: eq. 47, 5.42: eq. 47, 10: 'm, height of the wind', 4098: eq. 13, 0.000665: eq. 8, 101.3: eq. 7, 293: eq. 7,
               0.0065: eq. 7, 5.26: eq. 7, 0.408: eq. 20, 900: eq. 6, 273: eq. 6}
@@ -1096,6 +1096,12 @@ constants:
   rain_t: {read: source}
   melt_mm_dd: {read: source}
   gust_factor: {read: source}
+  gust_rise: {read: own}
+  gust_spread: {read: own}
+  rain_warmth: {read: own}
+  day_spread: {read: own}
+  flood_winter: {read: own}
+  flood_power: {read: own}
   gust_height: {read: source}
   gust_shake: {read: source}
   hill_shear: {read: source}
@@ -1120,6 +1126,9 @@ constants:
   moss_dry_m: {status: published, read: secondhand}
   moss_dry: {status: adapted, read: secondhand}
   co2_air: {status: prior, read: none}
+  co2_top: {read: secondhand}
+  co2_sub: {read: secondhand}
+  weather_kelvin: {read: secondhand}
   uptake_half: {status: adapted, read: source}
 implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
