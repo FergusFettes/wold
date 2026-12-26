@@ -1,0 +1,42 @@
+# Water running sideways through hill soil to its stream (GAP 29, issue #6). Where it stands, and what will judge it. No level in any British hillside's soil has been read
+tried before, not to be tried again as if new:
+  as a rule for bogs: "dropped (hill_held.yaml). Ground whose soil cannot carry the rain over a layer holds more wet soils in the pits, 0.55 for 0.25, but names mapped peat no better than slope alone, -1.6 to +2.5 points. So this is not expected to mend where bogs lie"
+  water perched on tight ground, by texture's speed: "off (perched.yaml). Little better than the share of tight ground says by itself; rivers no better"
+  the speeds: "Svartberget's put the water 0.72 m down on the slope they come from, measured some 0.70 (hill_speed.yaml). That checks the form and not the numbers"
+tried in the engine and taken out: "Svartberget's speeds over a tight layer in place of texture's, as an option, `hill_speed`, for one day. Taken out after Dun Fell, below; hill_soil.py now puts them in by itself. The leak through the layer: 0.2 and 1 mm a day are the two ends"
+what is missing: "a hillside it was not made from: tubes in mineral soil at two distances or more from a stream, a year or more, in Britain. Asked of the librarian on 26 December 2026, who was asked to tell no water level"
+hillsides found, by the librarian, who has told no level of any:  # layouts only
+  Dun Fell, north Pennines: "gley, horizons to 1.0 to 1.1 m, steep grass by a headwater. Six tubes in two rows, ground at 696.42, 695.72, 693.66, 693.93, 692.73 and 691.17 m, stream gauge at 690. Hourly from 2023, a year or more. Open Government Licence, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2. The way from tube to stream is not given"
+  Hafren, Plynlimon: "stagnopodzol under forest, 0.48 m to blue ground, broken shale from 1.0 to 1.5 m. Nests 3, 12.5, 27.5 and 44 m from the river, some 7 degrees. September 2000 to March 2002. Levels only as figures 4 and 5 of Haria & Shand 2004, doi 10.5194/hess-8-334-2004"
+  Bruntland Burn, Cairngorms: "peaty gley 120 m and peaty podzol 338 m from the stream, 6 degrees on the mean, August 2015 to September 2016. No open file. Scheliga et al. 2018, whose table 1 and p. 8 tell levels: SHUT"
+  Eddleston, Borders: "brown earth on till, 9 degrees, nine tubes 2.5 m deep in what lies under the soil. No open file. Peskett et al. 2020"
+not used:
+  Pontbren, mid Wales: "five boreholes on a slope (EIDC 2b7bdff7). Heavy clay under improved pasture with field drains, and holes 6 to 12 m deep into what lies below, not tubes in the soil. An account and a licence that forbids passing the data on. Its levels were not opened"
+order, once a hillside is found:
+  - "read its slope, length, soil, layer and weather, and no water level"
+  - "write here the depth the rule gives at each tube, summer and winter, at both leaks, and what would fail it"
+  - "commit that, then open the levels"
+  - "beside it: texture's speeds, and one depth for the whole slope. A rule that does not beat both has earned nothing"
+British speeds, by the librarian, set beside the rule and not into it:  # in place; each is one place
+  Hafren, ferric podzol: "0.092 m a day at 0.25 to 0.45 m, five holes away from stems (Chappell et al. 1996, table 3). Svartberget's curve gives some 2.4 at that depth: 26 times more"
+  Greenholes Beck, humic gley: "1.2 m a day at 0.14 m and 0.003 at 0.285 (Chappell & Lancaster 2007, table Ia, slug tests)"
+  a pan or an indurated layer: "none found, how much it lets down"
+  so: "the option in the engine may be far too fast for British hills. It is judged as it stands"
+
+Dun Fell, forecast, 26 December 2026, before its levels were opened:  # hill_soil.py forecast
+  what can be judged: "ONE WELL. Only DF2 and DF5 have a sensor for water; the other four are those two moved by the height of the ground. DF5 stands some 1.5 m from the stream, whose level holds it, so it is told and not scored. DF2 is some 6 m from it"
+  ground: "gley to 1.0 m on a bank of 17 degrees with some 150 m of slope above, by the 1 m lidar. The lidar lies 4 to 6 m under the surveyed heights, so only its shape is used"
+  weather: "the average year of 1981 to 2010 at the square, for wells read from 2023 on. The square is some 60 m higher than the wells. So the year's shape is judged, not its weather"
+  the rule: "engine, 1 m of soil over a layer that lets down 0.2 or 1 mm a day; clay loam for the arm by texture. All told no deeper than the hole, 0.99 m"
+  says, winter (December to February) and summer (June to August): "podzol 0.38 to 0.60 and 0.75 to 0.99 m; texture at the brim all year, 0.16 at most; Hafren's speed at the brim in winter and 0.02 to 0.55 in summer; Greenholes' the same, to 0.43"
+  mark: "the podzol speed passes if, at one leak or the other, its mean miss over the months at DF2 is 0.15 m or less, and less than that of texture and of one depth all year, 0.25 m. A month counts with 20 days read"
+  expected: "FAIL. Water at DF2 0.2 to 0.4 m down in winter and 0.4 to 0.7 in summer: the podzol speed too deep by 0.2 or so, texture and both British speeds too wet in winter, the flat depth hard to beat"
+  what it can tell: "one well on one bank. A pass proves little; a miss of over 0.3 m says the speed or the form is wrong there. No speed is to be chosen by it"
+Dun Fell, result:  # hill_soil.py score; 21 months of 20 days or more, 15,070 hours, May 2023 to early 2025
+  mark: "FAIL. The podzol speed misses DF2 by 0.45 m at a leak of 0.2 mm a day and 0.56 at 1, always too deep, for 0.15 asked. Texture misses by 0.09 and 0.07, one depth of 0.25 m by 0.15"
+  seen: "DF2 0.06 m down in the middle hour, 0.03 to 0.21 in eight of ten, and hardly drier in summer. DF5, 1.5 m from the stream, 0.26 m, 0.19 to 0.40"
+  against the forecast: "failed as foretold, and by twice as much. WRONG on the ground: 0.2 to 0.4 m was expected in winter and 0.4 to 0.7 in summer. It is wet to the top all year"
+  wet foot, dry shoulder: "not here. The upper well is the wetter by 0.2 m, for the lower stands on the edge of a gully"
+  the British speeds: "0.07 to 0.11 m out, no better than texture. A bank at the brim cannot tell slow speeds apart"
+  so: "on this gley Svartberget's speeds are far too fast, and the engine's own do well enough. One well: it does not speak for podzols, nor for dry sandstone. The option was taken out of the engine, and the speeds are not to be used for British hill trees as hill_speed.yaml advised"
+  spent: "Dun Fell. Hafren is unread, the only podzol among the four that is near its stream; its levels stand in figures"
