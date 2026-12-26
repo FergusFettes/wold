@@ -58,10 +58,14 @@ def render(out: Path) -> None:
         source = temp / "main.md"
         source.write_text(main)
         style = temp / "style.tex"
-        style.write_text(r"\usepackage{xurl}" "\n" r"\setlength{\emergencystretch}{3em}" "\n")
+        style.write_text(
+            r"\usepackage{xurl,fvextra}" "\n"
+            r"\fvset{breaklines,breakanywhere}" "\n"
+            r"\setlength{\emergencystretch}{3em}" "\n"
+        )
         pdf = temp / "wold-methods.pdf"
         subprocess.run(
-            ["pandoc", str(source), "--from=markdown-implicit_figures+lists_without_preceding_blankline",
+            ["pandoc", str(source), "--from=markdown-implicit_figures+lists_without_preceding_blankline+autolink_bare_uris",
              "--resource-path", str(PAPER), "--pdf-engine=xelatex", "--toc",
              "--toc-depth=2", "-M", "title=wold", "-M", "subtitle=The ground, water and weather of Britain under a model forest",
              "-M", "author=Fergus Fettes", "-V", "papersize=a4", "-V", "geometry:margin=22mm",

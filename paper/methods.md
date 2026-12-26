@@ -2142,4 +2142,4 @@ Works are listed by the name they go by in the text. *Read* says how: at the sou
 - **Beven and Kirkby 1979**. Beven, Keith J.; Kirkby, Michael J. (1979). A physically based, variable contributing area model of basin hydrology. Hydrological Sciences Bulletin 24, 43-69. https://doi.org/10.1080/02626667909491834. *Read:* abstract.
 - **Leonardi et al. 2023**. Leonardi, Michela; Hallett, Emily Y.; Beyer, Robert; Krapp, Mario; Manica, Andrea (2023). pastclim 1.2: an R package to easily access and use paleoclimatic reconstructions. Ecography 2023, e06481. https://doi.org/10.1111/ecog.06481. *Read:* source.
 
-*Code read:* landsim (`water/recharge.py`); weald (`water.py`, `climate.py`, `ground/tiles.py`, `ground/contract.py`).
+*Code read:* landsim's recharge routine and weald's water, climate and ground interfaces.

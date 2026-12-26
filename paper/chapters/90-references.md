@@ -4,4 +4,4 @@ Works are listed by the name they go by in the text. *Read* says how: at the sou
 
 {{references}}
 
-*Code read:* landsim (`water/recharge.py`); weald (`water.py`, `climate.py`, `ground/tiles.py`, `ground/contract.py`).
+*Code read:* landsim's recharge routine and weald's water, climate and ground interfaces.
