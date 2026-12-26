@@ -8,6 +8,7 @@ in:
   - .gitignore
   - .gitattributes
   - .github/workflows/quick.yaml
+  - .github/workflows/publish.yml
   - src/
   - scripts/compiled_with.py
   - tests/*.py
