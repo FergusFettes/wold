@@ -1,12 +1,10 @@
 ## 14. Using it
 
-**The code runs on macOS and Linux with Python 3.12 or later.** This describes version 0.1.0. On 26 December 2026 it is on GitHub and not yet on PyPI, so it is installed from there:
+**The code runs on macOS and Linux with Python 3.12 or later.** This describes version 0.1.0:
 
 ```sh
-uv add git+https://github.com/FergusFettes/wold
+uv add wold        # or: pip install wold
 ```
-
-Once it is published on PyPI, `uv add wold` or `pip install wold` will do.
 
 **The ground of any box of Great Britain** then takes one call and nothing cut beforehand:
 
