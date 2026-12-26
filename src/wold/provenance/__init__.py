@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .walk import READ, STATUSES, Book
 
-MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.squares", "engine.storm", "engine.flood", "engine.params",
+MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.gley", "engine.squares", "engine.storm", "engine.flood", "engine.params",
            "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "history.nation", "exchange", "finer", "rivernet", "settings",
            "engine.stream", "cut", "split", "grid", "card", "sources.terrain")
 NO_RULES = {  # modules not walked, and why
@@ -24,7 +24,7 @@ NOT_RULES = {
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",
                        "SUBSTRATE", "LEVELS", "DRIFT_UNITS", "ROCK_UNITS", "DEPTH_CLASS", "SDTM", "BDTICM", "DEPTH", "D8", "STEPS"},
-    "exchange": {"MEMORY"}, "sources.records": {"TERRACLIMATE", "VARIABLES", "FIRST_YEAR"},
+    "engine.gley": {"FORMAT"}, "exchange": {"MEMORY"}, "sources.records": {"TERRACLIMATE", "VARIABLES", "FIRST_YEAR"},
     "rivers": {"PARAMS", "P", "BRITAIN"}, "gates": {"PARAMS", "P", "STEPS"},
     "history.peat": {"RULES"}, "history.guard": {"BRITAIN"}, "history.climate": {"STEP", "DATA"}, "history.sea": {"DATA"}, "history.coast": {"FLOOR"}, "history.start": {"LINES_ACROSS", "LINES_M"},
     "engine.stream": {"PIXEL_M", "WEST", "NORTH", "ACROSS"}, "split": {"ROUTED"}, "grid": {"LATTICE_EXTENTS", "UTM_EXTENT"}, "card": {"PRIORS", "CLASS_KEYS"},

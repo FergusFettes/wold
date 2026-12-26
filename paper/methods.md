@@ -198,21 +198,21 @@ There is no single default for the engine alone: a run names its levels.
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 26 | 39 | 41 |
+| rules | 13 | 26 | 39 | 42 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 22 | 38 | 15 | 128 |
+| tables | 22 | 38 | 16 | 130 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 158 | 100 | 63 % |
-| 5, water | 128 | 48 | 38 % |
+| 5, water | 132 | 51 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 78 | 33 | 42 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 423 | 215 | 51 % |
+| all | 427 | 218 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1430,6 +1430,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml).
 
+**likely gleyed ground** (prior; read: none). `rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain's mineral ground; wet from the cut up` an option, off, and read by no other rule. Short of its own mark on how much is wet, and Scotland's level is not known.
+
 **fine cells by the square** (prior; read: none). `ground of each kind in a square is the mean of its cells by area, texture and rock the commonest; bog and fen that cover part of it are ground of their own; each cell has the water that its kind of ground has in the square` ground water passes between the kinds of ground of one square and not from place to place: worked by themselves, cells of 100 m dry a valley floor by 0.34 m (experiments/cell_rivers.yaml).
 
 **hill peat** (measured; read: own). `share = clip((rain - evaporation - 800) / 400) * clip((16 - slope) / 8), on whole habitats, wettest first` an option, off. Chosen on build squares of the peat maps; as a step it finds 60 % and is 68 % right on test (experiments/peat_map.yaml).
@@ -1819,6 +1821,9 @@ Lookup tables and single numbers in the modules:
 | engine.squares.PEATS | in the code | prior | none | peats that are kept apart in a square |  |
 | engine.squares.FLOOR | in the code | prior | none | depths that are 0 where there is none |  |
 | engine.squares.HANGS | in the code | prior | none | what has a meaning only over such a depth |  |
+| engine.gley.CUT | 1.162 | adapted | source | sum of two ranks from which 0.383 of the mineral ground of England and Wales is wet, the published share of gleys | Gregory et al. 2011, Defra SP1106 sub-project 3, table 2 |
+| engine.gley.GENTLEST | 0.1 | prior | none | degrees, the least slope that sheds |  |
+| engine.gley.KNOTS | 2000 | prior | none | steps in which a rank is kept |  |
 | engine.held.WINTER | in the code | prior | none | December to March, the months of the soil surveyors' wetness |  |
 | engine.held.QUARTER | 0.6744897501960817 | prior | none | a quarter of a normal spread from its middle |  |
 | engine.held.LETS_DOWN | in the code | adapted | source | m a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses | MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone) |

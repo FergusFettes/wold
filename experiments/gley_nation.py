@@ -3,7 +3,8 @@
 uv run python experiments/gley_nation.py slopes STORE OUT.npz                 (two minutes; WOLD_RAW_PATH set)
 uv run python experiments/gley_nation.py judge STORE OUT.npz LANDIS_FOLDER    (half a minute)
 uv run python experiments/gley_nation.py peat STORE OUT.npz CUT               (peat that the geology misses, build squares)
-uv run python experiments/gley_nation.py level STORE OUT.npz LANDIS_FOLDER    (the cut, from a published total)"""
+uv run python experiments/gley_nation.py level STORE OUT.npz LANDIS_FOLDER    (the cut, from a published total)
+uv run python experiments/gley_nation.py ranks STORE OUT.npz RANKS.npz        (what wold.likely_gleyed ranks by)"""
 
 import os
 import sys
@@ -16,7 +17,7 @@ from perched import ground, kept
 from pits_gley import NEAR_CM, ahead
 from scipy.ndimage import uniform_filter
 
-from wold import held_up
+from wold import GleyRanks, held_up
 from wold.engine.held import WINTER
 from wold.grid import Grid
 from wold.history.guard import BRITAIN
@@ -86,6 +87,16 @@ def score_of(store: str, slopes_file: str):
     return f, held, s, ok, lambda h, v: tight(h) + sheds(v)
 
 
+def ranks(store: str, slopes_file: str, out: str) -> None:
+    """The ranks for the library, and how far its thinned lines lie from the whole ones above."""
+    f, held, s, ok, score = score_of(store, slopes_file)
+    got = GleyRanks.of(f["drift_unit"], f["rock_unit"], f["pr"], f["pet"], s, f["land_fraction"])
+    got.save(out)
+    h, v = held[ok][:, None], load(f, s)[ok]
+    full, thin = score(h, v), got.score(h, v)
+    print(f"furthest apart {np.abs(full - thin).max():.5f}; wet by the whole ranks {(full >= got.cut).mean():.4f}, by the library's {(thin >= got.cut).mean():.4f}")
+
+
 def judge(store: str, slopes_file: str, folder: str) -> None:
     f, held, s, ok, score = score_of(store, slopes_file)
     at, rows = ground(kept(Path(folder)), f)
@@ -143,4 +154,4 @@ def peat(store: str, slopes_file: str, cut: str) -> None:
 
 
 if __name__ == "__main__":
-    {"slopes": slopes, "judge": judge, "peat": peat, "level": level}[sys.argv[1]](*sys.argv[2:])
+    {"slopes": slopes, "judge": judge, "peat": peat, "level": level, "ranks": ranks}[sys.argv[1]](*sys.argv[2:])

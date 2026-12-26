@@ -451,6 +451,14 @@ rules:
     read: none
     how: 'an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml)'
     numbers: {1000: mm in a metre}
+  likely gleyed ground:
+    code: [engine.gley.sheds, engine.gley._among, engine.gley._mineral, engine.gley.GleyRanks.of, engine.gley.GleyRanks.score, engine.gley.likely_gleyed]
+    equation: 'rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain''s mineral ground; wet from the cut up'
+    status: prior
+    cite: ''
+    read: none
+    how: 'an option, off, and read by no other rule. Short of its own mark on how much is wet, and Scotland''s level is not known'
+    numbers: {0.5: a square counts as land from half}
   fine cells by the square:
     code: [engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]
     equation: 'ground of each kind in a square is the mean of its cells by area, texture and rock the commonest; bog and fen that cover part of it are ground of their own; each cell has the water that its kind of ground has in the square'
@@ -994,6 +1002,8 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - exchange.MapGround.load
   - exchange.MapGround.save
   - exchange._odd
+  - engine.gley.GleyRanks.read
+  - engine.gley.GleyRanks.save
   - exchange._placeless
   - exchange.read_memory
   - exchange.write_memory
@@ -1281,6 +1291,9 @@ tables:     # lookup tables and single constants in the modules
   engine.squares.PEATS: {status: prior, cite: '', what: peats that are kept apart in a square}
   engine.squares.FLOOR: {status: prior, cite: '', what: depths that are 0 where there is none}
   engine.squares.HANGS: {status: prior, cite: '', what: what has a meaning only over such a depth}
+  engine.gley.CUT: {status: adapted, read: source, cite: 'Gregory et al. 2011, Defra SP1106 sub-project 3, table 2', what: 'sum of two ranks from which 0.383 of the mineral ground of England and Wales is wet, the published share of gleys'}
+  engine.gley.GENTLEST: {status: prior, cite: '', what: 'degrees, the least slope that sheds'}
+  engine.gley.KNOTS: {status: prior, cite: '', what: steps in which a rank is kept}
   engine.held.WINTER: {status: prior, cite: '', what: 'December to March, the months of the soil surveyors'' wetness'}
   engine.held.QUARTER: {status: prior, cite: '', what: a quarter of a normal spread from its middle}
   engine.held.LETS_DOWN: {status: adapted, read: source, cite: 'MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)', what: 'm a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses'}

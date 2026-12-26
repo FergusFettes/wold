@@ -169,6 +169,9 @@ sources.ground.SUPERFICIAL_BASE,base status of each cover,prior,landsim,none,in 
 engine.squares.PEATS,peats that are kept apart in a square,prior,,none,in the code
 engine.squares.FLOOR,depths that are 0 where there is none,prior,,none,in the code
 engine.squares.HANGS,what has a meaning only over such a depth,prior,,none,in the code
+engine.gley.CUT,"sum of two ranks from which 0.383 of the mineral ground of England and Wales is wet, the published share of gleys",adapted,"Gregory et al. 2011, Defra SP1106 sub-project 3, table 2",source,1.162
+engine.gley.GENTLEST,"degrees, the least slope that sheds",prior,,none,0.1
+engine.gley.KNOTS,steps in which a rank is kept,prior,,none,2000
 engine.held.WINTER,"December to March, the months of the soil surveyors' wetness",prior,,none,in the code
 engine.held.QUARTER,a quarter of a normal spread from its middle,prior,,none,0.6744897501960817
 engine.held.LETS_DOWN,"m a day down, quarter, half and three quarters. Quarters of clayey till and Mercia Mudstone guessed from the range; other mudstone, siltstone and coal rock as Mercia Mudstone, a guess; brickearth, head and alluvium guesses",adapted,"MacDonald et al. 2012 (till, 13 tests); Klinck et al., W28 (clayey till, Essex, 16 tests); South East Strategic Reservoir appendix 5.2, 2025 (Kimmeridge Clay, 45 boreholes); Hobbs 2002, RR/01/02 (Mercia Mudstone)",source,in the code
