@@ -1,0 +1,16 @@
+# Bog grown on cells of 100 m and not on squares of 1 km: Arran, both bounds. Written before anything was grown
+why: "bog grown by the square, in one piece or in five parts, is laid on cells of 100 m square by square. Its edges then follow kilometre lines: seen in the first runs with trees on Arran"
+cost: "some 43,000 cells at 70 to 145 ms: an hour of processor or two for each bound. The cheaper check is the shape of the inputs: no way, slope or air may step at a kilometre line before anything is grown"
+how:
+  the rules: "those of the two sets in use, unchanged: the working set (parts) and the usual one. Each cell of land is one place, with its own slope, rock, drift and air, warmth put right for its height as FineGround does"
+  the way: >
+    the way to a hollow is evened over a kilometre about the cell, so that slope over way keeps its mean there. Where bog lies in a square goes by slope and not by way (bog_cells.yaml: 0.656 for slope, 0.522 for way, on borings), so
+    a cell's own way would put it in the wrong place. The way to a river, which the usual set and tightness use, is evened alike
+  the squares: "the water of open bog is worked by the square, as before, on 25 equal parts of its free ground, each the peat of a real cell; a cell is bog by its own peat"
+marks:
+  lines: "of all borders between a bog cell and a dry one, 10 in 100 lie on a kilometre line by chance. At 9,000, 6,000, 3,000 years ago and today: 12 or fewer. The sets in use are measured beside it"
+  sums: "bog by square is the same by the cells and by the square's parts within 0.04 of the square, and in the mean within 0.005"
+  no judge: "no map of Arran's peat is opened. How much bog there is, is told and not scored"
+expected: "lines: 10 to 11, for 30 to 60 by the squares. Bog today on 35 to 48 % of Arran by the working set, for 40 by its parts; on 70 to 85 % by the usual, for 86. Few squares wholly bare or wholly bog by the working set"
+drop it if: "lines are over 12: then something in the inputs steps, and that is mended first"
+label: "the working set keeps its own: fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where"
