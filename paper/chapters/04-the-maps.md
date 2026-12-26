@@ -61,7 +61,7 @@ $Q$, $P$ and $PET$ are the year's runoff, rain and potential evaporation, mm (Tu
 
 **Two potential evaporations (PET) are in use.** The habitats' channels, and the default water balance, take Thornthwaite's. The river lines take Penman and Monteith's, the reference evapotranspiration $ET_0$ of FAO-56, from the Met Office's averages of warmth, sun, damp and wind for 1981 to 2010.
 
-**Potential evaporation** follows Thornthwaite (1948), because ForClim's drought tolerances assume it:
+**Potential evaporation** follows Thornthwaite (1948), for two reasons: ForClim's drought tolerances assume it, and bogs grown on the FAO-56 form spread too far, over 35 % of ground for 28, where 17.2 is mapped (chapter 13). It is known to ask too much on hills, 17 to 18 % over 200 m:
 
 $$PET_m = 16 \left(\frac{10\,T_m}{I}\right)^{a} \frac{L_m}{12}\frac{d_m}{30}, \qquad I = \sum_m \left(\frac{T_m}{5}\right)^{1.514}$$
 
