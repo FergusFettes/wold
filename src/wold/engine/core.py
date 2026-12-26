@@ -34,9 +34,18 @@ import numpy as np
 
 from ..rivernet import Net, feeders, pieces
 from . import water as eq
-from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
+from .params import (
+    CANOPY,
+    DAYS,
+    FIXED_INDEX,
+    HILL_SPEED,
+    ROCK_WATER,
+    SQUARE_M,
+    TEXTURES,
+    VALUE,
+)
 
-_COMPILED_WITH = "4d12178260d6"  # scripts/compiled_with.py
+_COMPILED_WITH = "0b54ed9560c3"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -115,6 +124,13 @@ GROUND = tuple(f.name for f in fields(Ground))
 def _fixed(habitats: list[str]) -> list[float]:
     """The fixed index of each habitat; tight ground has that of the ground it is part of."""
     return [FIXED_INDEX[h.split(", ")[0]] for h in habitats]
+
+
+def hill_speed(deep) -> np.ndarray:
+    """Mean speed (mm a day) of water sideways through hill soil `deep` m thick, by `HILL_SPEED`."""
+    even, tenfold = HILL_SPEED["even"], HILL_SPEED["tenfold"]
+    deep = np.maximum(deep, even)
+    return HILL_SPEED["top"] * (even + tenfold / math.log(10) * (1 - 10 ** (-(deep - even) / tenfold))) / deep
 
 
 def _look(texture: np.ndarray, columns) -> np.ndarray:
@@ -484,6 +500,7 @@ class Engine:
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
     snow: str = "month_mean"  # or "drawn_days"
+    hill_speed: str = "texture"  # how fast water runs over a tight layer: by the soil's texture, or "podzol", fast near the top and slower with depth, as measured on a hill
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
@@ -494,6 +511,8 @@ class Engine:
         self.runs, p = len(self.soil), self.places
         if self.level not in ("start", "mean"):
             raise ValueError(f"no water level {self.level!r}: start or mean")
+        if self.hill_speed not in ("texture", "podzol"):
+            raise ValueError(f"no speed of hill soil {self.hill_speed!r}: texture or podzol")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -679,13 +698,15 @@ class Engine:
             raise ValueError("a tight layer needs `perch_leak` and `to_channel`")
         if not (np.asarray(p.perch_leak)[on] > 0).all():
             raise ValueError("`perch_leak` must be over 0 on every tight layer")
-        deep, new = np.minimum(p.perch, p.soil_depth), self._slab(p, np.minimum(p.perch, p.soil_depth))
+        deep, new = np.minimum(p.perch, p.soil_depth), self._slab(p, np.minimum(p.perch, p.soil_depth), self.hill_speed)
         return np.where(on, p.perch_leak, 0.0), replace(p, base=np.where(on, deep, was["base"]), **{k: np.where(on, new[k], was[k]) for k in new})
 
     @staticmethod
-    def _slab(p: Places, deep: np.ndarray) -> dict[str, np.ndarray]:
+    def _slab(p: Places, deep: np.ndarray, speed: str = "texture") -> dict[str, np.ndarray]:
         """Yield and storage time of water standing in soil `deep` m thick, that leaves through the soil to a channel."""
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
+        if speed == "podzol":
+            k = hill_speed(deep)
         far = np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
         a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * far**2) + (0.0 if p.slope is None else p.slope) / (2 * far)) / sy
         return {"held_yield": sy, "seep_days": 1 / a_day}

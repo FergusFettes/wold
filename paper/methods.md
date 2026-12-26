@@ -200,21 +200,21 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 24 | 39 | 42 |
+| rules | 13 | 24 | 40 | 42 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 22 | 35 | 16 | 128 |
+| tables | 22 | 36 | 16 | 128 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 158 | 100 | 63 % |
-| 5, water | 132 | 51 | 39 % |
+| 5, water | 134 | 51 | 38 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 420 | 216 | 51 % |
+| all | 422 | 216 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1500,6 +1500,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one.
 
+**speed of water through hill soil** (adapted; read: source). `K(z) = 8.6 m a day down to 0.1 m, then ten times slower each 0.45 m; its mean over the soil above the layer` *Source:* Seibert et al. 2003, Svartberget. off unless `Engine(hill_speed="podzol")`, and only over a tight layer. One slope in Sweden, a podzol on till; no British hillside has judged it (experiments/hill_speed.yaml, hill_soil.yaml).
+
 **fen** (prior; read: secondhand). `low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room` *Source:* Holman et al. 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61. the default; `fen=False` turns it off. Any cover, where a water table is on. Water over the surface runs off.
 
 **nitrogen by ground** (prior; read: none). `low, middle and high for the surface layer, or for the rock where none is mapped; river-laid on banks and floodplains; peat by whether it is bog` offered to weald, which decides what it does to growth. wold follows no nitrogen.
@@ -1860,6 +1862,7 @@ Lookup tables and single numbers in the modules:
 | engine.params.RIVER_LAID | silt_loam | prior | none | texture of banks and floodplains |  |
 | engine.params.FIXED_INDEX | in the code | prior | none | drought index where soil water is off |  |
 | engine.params.NITROGEN | in the code | prior | none | nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found |  |
+| engine.params.HILL_SPEED | in the code | published | source | speed of water through a hill podzol, mm a day at the top, the depth it holds to, and the depth over which it falls tenfold | Seibert et al. 2003, Svartberget |
 | engine.params.ROCK_WATER | in the code | measured | data | memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997 | Environment Agency Hydrology API |
 | engine.params.NITROGEN_ROCK | in the code | prior | none | which ground a rock counts as for nitrogen |  |
 | engine.params.NITROGEN_COVER | in the code | prior | none | which ground a surface layer counts as for nitrogen |  |
