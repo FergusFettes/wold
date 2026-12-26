@@ -34,15 +34,15 @@ def test_flat_tight_wet_ground_is_called_and_the_rest_is_not(country, tmp_path):
     drift, rock, pr, pet, slope = country
     ranks = gley.GleyRanks.of(drift, rock, pr, pet, slope, np.ones(drift.shape))
     ranks.save(tmp_path / "ranks.npz")
-    ranks = wold.GleyRanks.read(tmp_path / "ranks.npz")
-    share = wold.likely_gleyed(ranks, drift, rock, pr, pet, slope)
+    ranks = gley.GleyRanks.read(tmp_path / "ranks.npz")
+    share = gley.likely_gleyed(ranks, drift, rock, pr, pet, slope)
     peat = drift == DRIFT_UNITS.index("peat")
     assert np.isnan(share[peat]).all() and ((share[~peat] >= 0) & (share[~peat] <= 1)).all() and 0 < np.nanmean(share) < 1
-    flat, steep = (wold.likely_gleyed(ranks, drift, rock, pr, pet, np.full(drift.shape, v)) for v in (0.1, 30.0))
+    flat, steep = (gley.likely_gleyed(ranks, drift, rock, pr, pet, np.full(drift.shape, v)) for v in (0.1, 30.0))
     assert np.nanmean(flat) > np.nanmean(steep) and (flat[~peat] >= steep[~peat]).all()
     some = slope.copy()
     some[0, 0], some[0, 1, 5:] = np.nan, np.nan
-    got = wold.likely_gleyed(ranks, np.where(peat, 0, drift), rock, pr, pet, some)
+    got = gley.likely_gleyed(ranks, np.where(peat, 0, drift), rock, pr, pet, some)
     assert np.isnan(got[0, 0]) and got[0, 1] * 5 == pytest.approx(round(got[0, 1] * 5))
 
 
@@ -50,9 +50,9 @@ def test_wrong_files_and_shapes_are_refused(country, tmp_path):
     drift, rock, pr, pet, slope = country
     np.savez(tmp_path / "a.npz", x=1)
     with pytest.raises(ValueError, match="not ranks"):
-        wold.GleyRanks.read(tmp_path / "a.npz")
+        gley.GleyRanks.read(tmp_path / "a.npz")
     ranks = gley.GleyRanks.of(drift, rock, pr, pet, slope, np.ones(drift.shape))
     with pytest.raises(ValueError, match="slopes of"):
-        wold.likely_gleyed(ranks, drift, rock, pr, pet, slope[:5])
+        gley.likely_gleyed(ranks, drift, rock, pr, pet, slope[:5])
     with pytest.raises(ValueError, match="no mineral"):
         gley.GleyRanks.of(drift, rock, pr, pet, slope, np.zeros(drift.shape))

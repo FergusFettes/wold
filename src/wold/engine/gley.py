@@ -1,4 +1,4 @@
-"""Which ground is likely gleyed: wet long enough each year to lose its rust colour. An experiment, read by nothing else in wold (experiments/gley_place.yaml): tight ground, and winter's
+"""Which ground is likely gleyed: wet long enough each year to lose its rust colour. An experiment, read by nothing else in wold and not offered at its top level until ranks of the whole country are made (experiments/gley_place.yaml): tight ground, and winter's
 spare rain over the slope that must shed it, each ranked among all of Britain's mineral ground and the two ranks added. It fell short of its own mark on how much is wet, and misses many wet soils."""
 
 from __future__ import annotations

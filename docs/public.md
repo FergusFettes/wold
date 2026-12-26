@@ -51,7 +51,6 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `Engine` | soil water, snow and the water table by the month |
 | `limits` | how much each place's stream can give it |
 | `held_up` | the share of a place's ground whose winter rain is held up by a tight subsoil, off bogs and floodplains; tells tight ground, not wet winters; low on average in England and Wales |
-| `likely_gleyed`, `GleyRanks` | **an experiment:** the share of a place's ground that is likely gleyed, by tight ground and by winter rain over slope. It fell short of its own mark and misses many wet soils; it changes no water. Needs `GleyRanks`, made once from a national store; none comes with wold |
 | `squares`, `Squares` | cells under 1 km worked as the square kilometres they lie in, and the water laid back on them. Run them no other way: ground water does not pass between cells |
 | `runoff` | what a year's rain leaves over, mm |
 | `Record`, `Weather`, `draw` | recorded weather; years dealt from it; which years are dealt |
@@ -105,7 +104,7 @@ def live(ground: wold.LivingGround, years: int):
 
 | | |
 |---|---|
-| `rivers` | the river lines of the country: `Network.load`, `width`, `depth`, `speed` |
+| `rivers` | the river lines of the country, which `MapGround` takes as `rivers`: `Network.load`, `width`, `depth`, `speed` |
 | `storm` | `fifty_year_gust` of a place, `rarity` of each year's worst storm, `gust` of that year there |
 | `gates` | where ways over land narrow: `gait`, `spread`, `traffic`, `gates` |
 

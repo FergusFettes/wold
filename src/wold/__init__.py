@@ -6,7 +6,6 @@ from . import datasets, gates, rivers, settings
 from .contract import LivingGround
 from .cut import ADAPTERS, climate_fields, cut, plan_sources, recut
 from .engine import DRY_GROUND, Engine, Places, Record, Weather, draw, storm
-from .engine.gley import GleyRanks, likely_gleyed
 from .engine.held import held_up
 from .engine.params import VALUE
 from .engine.site import read_cells
@@ -24,6 +23,6 @@ from .sources.records import haduk_rain, terraclimate
 from .store import Tile, fetch, load_manifest
 
 __all__ = [
-    "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "FineGround", "GAUGED_FLOOD_DAYS", "GleyRanks", "Grid", "Grown", "LicenceError", "LivingGround", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Squares", "Tile", "VALUE", "Weather", "aged",
-    "climate_fields", "cut", "datasets", "draw", "dug", "fetch", "gates", "haduk_rain", "held_up", "likely_gleyed", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "squares", "storm", "terraclimate", "utm_grid",
+    "ADAPTERS", "DRY_GROUND", "Dealt", "Engine", "FineGround", "GAUGED_FLOOD_DAYS", "Grid", "Grown", "LicenceError", "LivingGround", "MapGround", "MissingRaw", "Places", "Raw", "Record", "Squares", "Tile", "VALUE", "Weather", "aged",
+    "climate_fields", "cut", "datasets", "draw", "dug", "fetch", "gates", "haduk_rain", "held_up", "limits", "load_manifest", "os_tile", "plan_sources", "read_cells", "recut", "rivers", "runoff", "settings", "squares", "storm", "terraclimate", "utm_grid",
 ]  # fmt: skip

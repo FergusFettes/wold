@@ -4,7 +4,7 @@ uv run python experiments/gley_nation.py slopes STORE OUT.npz                 (t
 uv run python experiments/gley_nation.py judge STORE OUT.npz LANDIS_FOLDER    (half a minute)
 uv run python experiments/gley_nation.py peat STORE OUT.npz CUT               (peat that the geology misses, build squares)
 uv run python experiments/gley_nation.py level STORE OUT.npz LANDIS_FOLDER    (the cut, from a published total)
-uv run python experiments/gley_nation.py ranks STORE OUT.npz RANKS.npz        (what wold.likely_gleyed ranks by)"""
+uv run python experiments/gley_nation.py ranks STORE OUT.npz RANKS.npz        (what wold.engine.gley ranks by)"""
 
 import os
 import sys
@@ -17,7 +17,8 @@ from perched import ground, kept
 from pits_gley import NEAR_CM, ahead
 from scipy.ndimage import uniform_filter
 
-from wold import GleyRanks, held_up
+from wold import held_up
+from wold.engine.gley import GleyRanks
 from wold.engine.held import WINTER
 from wold.grid import Grid
 from wold.history.guard import BRITAIN
