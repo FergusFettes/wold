@@ -33,7 +33,7 @@ P = {
     "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1 with its term for hyperoceanic climates, blanket peat at 0.5 m, on 3 samples of such peat; without the term 1.25e-8 m/s, 28 times more; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
     # fen
     "fen_yield": (0.12, "Gilman et al. 1990 in Holman et al. 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand"),
-    "fen_supply_mm": (10.0, "Gilvear et al. 1997 in Holman et al. 2026 p. 31: groundwater into Catfield Fen, mm a month; one site, secondhand; run 0 to 40"),
+    "fen_supply_mm": (10.0, "Gilvear et al. 1997 table 5: groundwater into Catfield Fen, 9 to 13 mm a month December to May; one site; run 0 to 40"),
     # canopies
     "open_demand": (0.4, "prior: water demand of open ground over that of a closed canopy, weald's value"),
     # storms
