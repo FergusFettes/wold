@@ -1,0 +1,24 @@
+# What grows today on 11 km about Rannoch, by cells of 100 m, for runs that start from today. Nothing is fitted to it and it judges nothing, bog least of all
+box: [253000, 749000, 264000, 760000]
+cell_m: 100
+clear:  # before the map was asked for
+  woods: "the nine kept pinewoods and Carrifran, 15 km about each, masked first (cover_today.yaml)"
+  squares: "all 121 squares of the box are building ones in the split of the peat map; the splits of habitat and lidar squares hold none of it"
+  forest inventory: "not used"
+source: "Scotland Habitat and Land Cover Map 2024, EUNIS level 2: the map 100 km2 of which were opened on 25 December 2026 (cover_today.yaml). Asked for on this box alone"
+kinds:  # of the map's classes, legend in cover_today.yaml
+  broadleaf: [14]
+  native_pine: [17]     # Caledonian pine
+  native_planted: [16]  # native plantation; the map does not say of what tree
+  plantation: [15]      # of trees not native
+  felled: [18, 24]      # felled or very young, windthrow
+  scrub: [11, 13]
+  heather: [10, 12]
+  grass: [5, 6, 7, 8, 9]
+  bare: [19, 20, 25, 26, 27, 28]
+  bog: [2, 3, 4]        # fen and flush too
+  farmland: [21, 29]
+  built: [22]
+  water: [1]
+open_hill: [heather, grass, bare]
+check: "each cell adds to 0.98 or more; on the ground opened before, wood, heather, bog, grass and water are the same as in out/cover-today/rannoch.npz by blocks of 500 m"
