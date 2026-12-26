@@ -26,9 +26,11 @@ flowchart LR
 | Raw maps | `sources`, `sources.terrain`, `sources.ground`, `sources.climate`, `sources.records`, `sources.rasters`, `sources.fetching`, `licence` | One reader for each map, all giving the same fields. Every file is checked by its hash; every source has a licence class, and a store can only be cut from sources whose licences go together |
 | Tiles | `cut`, `habitat`, `split`, `grid`, `store`, `card`, `release` | Reads terrain at 10 to 50 m, sorts each pixel into one of eight habitats by its height over the stream, slope and distance from the channel, and keeps their shares and conditions in each cell. A whole country is worked river basin by river basin |
 | Rivers | `rivers`, `rivernet` | Rivers as linked lines with flow, width, depth and speed; and which cell drains to which |
-| Water engine | `engine`, `engine.core`, `engine.water`, `engine.params`, `engine.site`, `engine.squares`, `engine.held`, `engine.weather`, `engine.stream`, `engine.flood`, `engine.storage`, `engine.storm`, `engine.chemistry` | Snow, soil water, the water table, open bog, fen and floodplain, by the month, for each habitat of each place. Also flood days, the year's strongest gust, and soil acidity |
+| Water engine | `engine`, `engine.core`, `engine.water`, `engine.params`, `engine.site`, `engine.squares`, `engine.held`, `engine.gley`, `engine.weather`, `engine.stream`, `engine.flood`, `engine.storage`, `engine.storm`, `engine.chemistry` | Snow, soil water, the water table, open bog, fen and floodplain, by the month, for each habitat of each place. Also flood days, the year's strongest gust, and soil acidity |
 | Through time | `history`, `history.guard`, `history.climate`, `history.start`, `history.peat`, `history.sea`, `history.coast`, `history.grown`, `history.drowned`, `history.nation` | Climate of the last 12,000 years, bare ground to start from, peat that grows on the engine's own water, and the sea that backs up rivers and takes land |
-| For a tree model | `exchange`, `finer`, `settings`, `rooting` | A window of a national store that meets the trees every so many years; settings on file |
+| For a living model | `contract`, `exchange`, `finer`, `settings`, `rooting` | What the two sides hand over; a window of a national store that meets the trees every so many years; settings on file |
+| For looking | `datasets` | Fields as xarray datasets and GeoTIFF |
+| Published data | `hub` | Finds a release on Hugging Face, reads its store from there, and keeps its river lines on this machine |
 | Ways over land | `gates` | Where the cheapest ways across a piece of ground squeeze together |
 | Accounts | `provenance`, `provenance.walk`, `cards`, `cli` | A source for every number, scores against measurements, the command line |
 
@@ -50,7 +52,7 @@ century; the trees do not change it.
 ## Rules that hold throughout
 
 - **Same in, same out.** Chance is drawn from a seed and the place's own number, so a box cut or run in pieces gives what it gives whole. `scripts/same.py` holds eight small pieces to the bit.
-- **No sister package is imported.** weald's contract is met by shape, and tested against weald where it is installed.
+- **No sister package is imported.** What a living model may ask is `contract.LivingGround`; weald's own contract is met by shape, and tested against weald where it is installed.
 - **Nothing is filled in quietly.** A field with no source is missing in the manifest; a value from a rule is marked `prior`.
 - **A map that may not be passed on** does not reach an open store: the licence of the output follows from what was read.
 

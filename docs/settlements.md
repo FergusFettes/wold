@@ -67,4 +67,4 @@ British National Grid (EPSG:27700), metres, row 0 in the north. Months run Janua
 
 ## Licence
 
-The national store may be passed on under CC BY 4.0 with the credits in its `LICENCE.md`; restate them in anything made from it. The river file has no such page yet: it is made from Ordnance Survey, BGS and HadUK-Grid maps, all under the Open Government Licence. Ask before passing on the runs through time.
+The national store may be passed on under CC BY 4.0 with the credits in its `LICENCE.md`; restate them in anything made from it. The river lines may go too, under CC BY 4.0 with their credits: `wold release build` writes their page. They are made from Ordnance Survey, BGS and HadUK-Grid maps, with rules fitted to the River Habitat Survey, all under the Open Government Licence. Ask before passing on the runs through time.

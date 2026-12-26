@@ -48,5 +48,5 @@ def test_rows_kept_for_a_test_are_found(tmp_path):
 def test_what_never_goes_does_not_go():
     r, files = copy["rules"](), copy["tracked"]()
     never = copy["named"](files, r["never"])
-    assert any(f.startswith("paper/tables/") for f in never)
+    assert any(f.startswith("checks/data/") for f in never)
     assert any("may never go" in f for f in copy["faults"](set(sorted(never)[:1]), files, r, read))

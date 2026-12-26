@@ -4,13 +4,13 @@
 
 **The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not. The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
-**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the version this report describes, and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
+**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the frozen evaluation version (Appendix D), and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
 "Judged by" names what wold was measured against, not another model; section 1.1 says more, and why lidar is there.
 
 {{scores}}
 
-![Scores against their marks and the simplest rule](figures/scores.png)
+![Scores against their marks and the simplest rule](../figures/scores.png)
 
 *Figure 10.1. Thirteen checks whose score and mark are single numbers of one kind; three have no simplest rule and so no ring. Three do worse than their ring: wells, days over the bank and gusts. A fourth, topsoil, is left out as its mark is by class. wold passes where its point lies on the better side of the bar. Its distance from the open ring is what the model adds to a plain guess. Numbers: `figures/scores.csv`.*
 
@@ -36,6 +36,10 @@ The test suite checks these, on made-up data:
 - Every rule and number has a record of its source.
 
 ### 10.3 Other evidence
+
+Soil moisture from the engine tracks the seasonal cycle at the 43 COSMOS-UK sites better than monthly departures. River widths work better on the three larger rivers checked than on the two upland streams. Also in the methods supplement are separate checks on acidity, fen and bog water, floodplains and gusts. They describe where the model falls short even when a rule improves an aggregate score.
+
+<!-- supplement-only -->
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 
@@ -127,3 +131,4 @@ The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figur
 **Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers; the paired streams of Balquhidder; and one more bog, whose published share of time near the surface was seen when the floor was made. No water level of the Irish bogs or of West Sedgemoor has set or judged anything in wold, and none may.
 
 **Not evaluated:** habitat areas, and drainage in mm (`GAP 15`).
+<!-- end-supplement-only -->

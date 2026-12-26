@@ -49,7 +49,7 @@ year["water_depth"]  # m under the ground: (runs, places, habitats, months)
 
 In both squares the valley floor has its water 0.3 to 0.4 m down in January and 2.2 to 2.4 m in August. A habitat that a square does not have reads `nan`.
 
-**A run over a map of today's ground** (`wold.MapGround`) should ask for `shore=True`, and give it the national river lines as `rivers`. Without it, by the model's own rules, summer water lies 0.4 to 0.9 m too deep on tidal floodplain and valley floor, and 0.4 m under riverbanks (section 5.4.1). Runs through time leave it off.
+**A run over a map of today's ground** (`wold.MapGround`) should be given the national river lines as `rivers`: the river's level under the bank and the sea's under tidal ground then come by default (`shore`). Without them, by the model's own rules, summer water lies 0.4 to 0.9 m too deep on tidal floodplain and valley floor, and 0.4 m under riverbanks (section 5.4.1). Runs through time leave it off.
 
 A store can also lie behind a web address: `fetch` then reads only the blocks it needs.
 
@@ -73,4 +73,4 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 | runs on two past climates whose makers state no terms | no permission. No figure from them is in this report |
 | data kept back for tests not yet made | a test read beforehand is no test |
 
-`wold release build` lays out one folder for each kind of licence and `wold release check` looks for closed sources, personal names, keys and home folders before anything may go. `wold release publish` works only for a person at a keyboard.
+`wold release build` lays out one folder for each kind of licence and `wold release check` looks for closed sources, personal names, keys and home folders before anything may go. `wold release publish FOLDER OWNER/NAME v1` works only for a person at a keyboard; `--update` puts the next version into a repository that is there, and a version once given never changes.

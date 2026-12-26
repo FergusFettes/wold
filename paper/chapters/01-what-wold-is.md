@@ -1,6 +1,6 @@
 ## 1. What wold is, and what it must not be used for
 
-**wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.
+**wold describes the ground under a forest, and how water moves through it from month to month.** It covers Great Britain in squares of one kilometre and can supply finer ground for local runs. It was built so that a model of trees, called weald, could be run on real ground, now and since the end of the last ice age.
 
 **Why the ground needs a model of its own.** In one square kilometre of Britain a river bank, a wet flat and a thin-soiled slope can lie side by side, and each suits different trees. Many forest models give each site one climate and one store of soil water. wold splits each square into as many as eight habitats and follows the water in each.
 
@@ -13,6 +13,10 @@
 - for the past, where bog and fen peat lie and how deep, and where the coast runs.
 
 It has two parts. The *cutter* turns maps into squares and habitats (chapter 4). The *engine* steps water through them, month by month (chapter 5). Trees drink from this water, and their crowns change it (chapter 9).
+
+### Where it sits among other models
+
+ForClim simulates forest succession and includes a soil-water bucket (Bugmann 1996). wold keeps that bucket as a reference and lets another model supply the canopy for ground with several habitats in each square. TOPMODEL also uses topography to organise wetness, with a variable contributing area for predicting basin runoff (Beven and Kirkby 1979). wold routes monthly flow and supplies water, flood and terrain fields for habitats, from the bank to the slope. The `pastclim` package helps researchers obtain climate reconstructions (Leonardi et al. 2023). Those reconstructions can supply boundary conditions to wold, which adds simulated water and peat. Holocene peat initiation needs separate observations.
 
 ### 1.1 How far it can be trusted for today
 
@@ -51,11 +55,11 @@ So wold can be used to compare kinds of ground, or one choice of rule with anoth
 
 - **Flood risk or river levels.** The river in the engine never moves.
 - **The state of a real field, farm or nature reserve.** Soil depth, texture and lime come from rules, not from a survey of the place.
-- **Drained, embanked or pumped land.** None of these is in the model ([`GAP 4`](gaps.md)).
+- **Drained, embanked or pumped land.** None of these is in the model ([`GAP 4`](../gaps.md)).
 - **Soil pH on lowland sand.** The model fails there (section 10.3).
 - **A forecast for a given year.** Weather is drawn at random from the record.
 - **The age of a bog, or bog in a past century, as a fact** (section 8.1).
 
 ### 1.4 How much of it is assumed
 
-About half the rules, numbers and lookup tables have no source and are assumed; chapter 3 counts them and says how each kind is marked. Every gap that is known has a number and stands in [gaps.md](gaps.md).
+About half the rules, numbers and lookup tables have no source and are assumed; chapter 3 counts them and says how each kind is marked. Every gap that is known has a number and stands in [gaps.md](../gaps.md).

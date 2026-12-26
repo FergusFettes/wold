@@ -2,40 +2,15 @@
 
 wold does two jobs, one after the other. The **maps** part (chapter 4) reads terrain, rocks and climate once, and sorts the land into habitats and rivers. The **engine** (chapters 5 to 8) then steps water, weather and peat on that ground, year by year. A tree model may stand on it (chapter 9).
 
-```mermaid
-flowchart TD
-  subgraph once [Once, before any run: the maps]
-    A[terrain, 50 m] --> C[which way water runs]
-    R[mapped rivers, lakes, coast] --> C
-    C --> H[eight habitats and their shares of each square]
-    G[rock, loose cover, soil texture] --> H
-    T[average climate, 12 months] --> F[runoff, river lines, flow by month]
-    C --> F
-    H --> S[(store: one record a square kilometre)]
-    G --> S
-    T --> S
-  end
-  subgraph century [Each century, when 11,700 years are run]
-    P[climate of the century] --> Q[peat grows, rots, washes off; sea and tide move; silt settles]
-  end
-  subgraph year [Each year]
-    W[a recorded year's weather on the century's average] --> M[water: leaves, snow, soil, water table, stream; 4 or 20 steps a month]
-    W --> Z[the year's strongest gust]
-    M --> O[drought index, wetness, depth to water]
-  end
-  S --> Q
-  Q --> M
-  F --> M
-  O --> X[trees, in another model]
-  Z --> X
-  X -->|crown cover| M
-```
+![The flow of maps and monthly water through wold. Historical runs supply century conditions. The living model returns crown cover for the next year.](../figures/architecture.png)
+
+*Figure 2.1. Historical runs supply century conditions. The living model returns crown cover for the next year.*
 
 ### 2.1 What there is, and in what units
 
 **The unit is a habitat within a cell.** Habitats in a cell share its weather and one water table. They do not otherwise exchange water.
 
-**Space.** Cells are squares of the British National Grid. The national store has cells of 1 km, some 240,000 with land, cut from terrain pixels of 50 m. Runs with trees on a map work at 1 km only. Many experiments use twelve single cells, chosen by hand. A habitat has an area in its cell and not a position (`GAP 6`).
+**Space.** Cells are squares of the British National Grid. The national store has cells of 1 km, some 240,000 with land, cut from terrain pixels of 50 m. The national runs described here work at 1 km. For a local window, `FineGround` supplies finer cells to the living model while water is still worked by the kilometre square (9.2). Many experiments use twelve single cells, chosen by hand. A habitat has an area in its cell and not a position (`GAP 6`).
 
 **Time.** Water steps 20 times a month by itself, and four times a month under trees. Acidity steps by the year, and peat by the century. Runs last from a few years to 11,700.
 

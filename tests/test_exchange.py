@@ -32,7 +32,7 @@ def ground(monkeypatch):
     monkeypatch.setattr(exchange, "fetch", lambda *a: types.SimpleNamespace(fields=f))
     monkeypatch.setattr(exchange, "read_cells", read)
     wet = np.random.default_rng(3).lognormal(0, 0.5, (120, 12))
-    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block, lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
+    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block=block, weather=lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
 
 
 def crowns(v):
@@ -374,7 +374,8 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
         assert np.abs(g.engine.residual()).max() < 1e-6
         return g.levels[-1][:, 2, -1], g
 
-    (free, _), (held, _) = level(), level(shore=True)
+    (free, _), (held, g) = level(shore=False), level()
+    assert g._how["shore"]
     assert held[1] < 9.25 < free[1] - 0.2 and np.array_equal(np.delete(held, 1), np.delete(free, 1))
     one = np.ones((n, 1))
     open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
@@ -391,7 +392,7 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
     (early, _), (late, g) = level(grown=grown, shore=True), level(100, grown=grown, shore=True)
     np.testing.assert_allclose(early[1], free[1])
     assert late[2] < 8.7 < early[2] and np.nan_to_num(g.engine.places.sea) == pytest.approx([0, 0, 0.4, 0, 0])
-    assert g._how["shore"] and "shore" not in level()[1]._how
+    assert g._how["shore"] and "shore" not in level(shore=False)[1]._how and "shore" not in level(grown=grown)[1]._how
     with pytest.raises(ValueError, match="needs `rivers`"):
         ground(5, shore=True)
 
@@ -441,10 +442,10 @@ def test_a_run_refuses_peat_grown_on_another_evaporation(ground, tmp_path):
     peat = parted(np.ones((1, 5, 5)))
     ground(1, grown=replace(peat, evaporation="sun"))  # of a caller's own weather nothing is known
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
-    exchange.MapGround("store", (2000, 4000, 5000, 6000), 1, known("sun"), grown=replace(peat, evaporation="sun"))
+    exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=known("sun"), grown=replace(peat, evaporation="sun"))
     for by, its in (("sun", None), ("warmth", "sun")):
         with pytest.raises(ValueError, match="evaporation"):
-            exchange.MapGround("store", (2000, 4000, 5000, 6000), 1, known(by), grown=replace(peat, evaporation=its))
+            exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=known(by), grown=replace(peat, evaporation=its))
     at, one = np.array([[1, 1]]), np.ones((1, 1))
     p = {"p_area": one, "p_soil_depth": one, "p_height": one, "p_wetness": one, "p_texture": np.full((1, 1), "loam"), "p_to_channel": np.ones(1), "p_slope": one, "p_tight": one > 0}
     np.savez(tmp_path / "in.npz", at=at, **p)
@@ -595,3 +596,66 @@ def _long(g):
     was = g.weather
     g.weather = lambda y, r, c: was(y % 120, r, c)
     return g
+
+
+def test_options_by_place_still_work_and_warn(ground, monkeypatch):
+    monkeypatch.setattr(exchange, "manifest_mark", lambda v: "x")
+    how = ("store", (2000, 4000, 5000, 6000))
+    with pytest.warns(DeprecationWarning, match="block, weather by name"):
+        old = exchange.MapGround(*how, 5, None)
+    assert old.settings() == exchange.MapGround(*how, block=5).settings()
+    with pytest.raises(TypeError, match="block twice"):
+        exchange.MapGround(*how, 5, block=5)
+    with pytest.raises(TypeError, match="arguments, not"):
+        exchange.MapGround(*how, *range(30))
+
+
+def test_todays_ground_without_rivers_says_once_what_it_lacks(ground):
+    import warnings
+
+    g = ground(1)
+    with pytest.warns(UserWarning, match="too dry"):
+        g.forcing(range(1))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        g.accept(0, crowns(0.5))
+        g.forcing(range(1, 2))
+        ground(1, shore=False).forcing(range(1))
+
+
+def test_settings_from_before_the_shore_was_the_default_give_that_run(ground, monkeypatch, tmp_path):
+    from wold.rivernet import Net, lots
+
+    n, down = 5, np.full(5, -1)
+    monkeypatch.setattr(exchange, "net", lambda *a: Net(down, *lots(down), np.zeros((n, 12)), np.zeros(n, bool)))
+    monkeypatch.setattr(exchange, "manifest_mark", lambda v: "x")
+    lines = tmp_path / "lines.npz"
+    np.savez(lines, cell=[0], down=[0], area_km2=[0], flow=[0])
+    make = lambda **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), rivers=lines, **more)  # noqa: E731
+    for g, on in ((make(), True), (make(shore=False), False)):
+        assert ("shore" in g.settings()["how"]) == on == exchange.MapGround.again(g.settings()).shore
+
+
+@pytest.mark.filterwarnings("ignore:today's ground")
+def test_a_toy_model_lives_on_the_ground_by_the_contract_alone(ground):
+    import runpy
+
+    from wold import LivingGround, datasets
+
+    live = runpy.run_path(str(Path(__file__).parents[1] / "scripts/toy_grass.py"))["live"]
+    g = ground(3)
+    assert isinstance(g, LivingGround) and not isinstance(object(), LivingGround)
+
+    class Only:
+        """Hides what the contract does not name."""
+
+        def __getattr__(self, k):
+            assert k in dir(LivingGround) or k in LivingGround.__annotations__, k
+            return getattr(g, k)
+
+    cover = live(Only(), 7)
+    assert cover.shape == (7, 2, 3, 3) and (cover[:, 1, 2] == 0).all() and (cover[..., 0] == 0).all() and 0 < cover[-1, 0, 0, 2] <= 1
+    assert g.engine.seen.max() > 0
+    d = datasets.of_run(g, g.forcing(range(6, 7)), range(6, 7))
+    assert d.water_depth.dims == ("year", "y", "x", "class", "month") and d.tas.dims == ("year", "y", "x", "month") and list(d.x.values) == [2500, 3500, 4500] and list(d.y.values) == [5500, 4500]
+    assert datasets.of_run(g, g.static()).elevation.dims == ("y", "x")

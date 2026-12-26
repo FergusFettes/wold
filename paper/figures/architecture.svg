@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#476471"/>
+    </marker>
+    <style>
+      .title { font: bold 22px sans-serif; fill: #17404a; }
+      .body { font: 18px sans-serif; fill: #23343c; }
+      .label { font: 16px sans-serif; fill: #476471; }
+      .link { fill: none; stroke: #476471; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="960" height="530" fill="white"/>
+  <g fill="#edf4f4" stroke="#8caeb2">
+    <rect x="30" y="24" width="260" height="126" rx="10"/>
+    <rect x="350" y="24" width="260" height="126" rx="10"/>
+    <rect x="670" y="24" width="260" height="126" rx="10"/>
+    <rect x="350" y="225" width="260" height="115" rx="10"/>
+    <rect x="350" y="399" width="260" height="100" rx="10"/>
+  </g>
+  <rect x="30" y="225" width="260" height="115" rx="10" fill="#f5f0e4" stroke="#b5a078"/>
+  <rect x="670" y="399" width="260" height="100" rx="10" fill="#edf3e7" stroke="#93a983"/>
+  <g>
+    <text x="49" y="54" class="title">Source maps</text>
+    <text x="49" y="84" class="body">Terrain, rock, soil, water</text>
+    <text x="49" y="112" class="body">Monthly climate normals</text>
+    <text x="369" y="54" class="title">Tile cutter</text>
+    <text x="369" y="84" class="body">Habitat shares and height</text>
+    <text x="369" y="112" class="body">above the stream</text>
+    <text x="689" y="54" class="title">Tile store and rivers</text>
+    <text x="689" y="84" class="body">GeoTIFFs, source licences,</text>
+    <text x="689" y="112" class="body">flow and river network</text>
+    <text x="49" y="256" class="title">Historical runs</text>
+    <text x="49" y="285" class="body">Climate, peat and coast</text>
+    <text x="49" y="313" class="body">updated each century</text>
+    <text x="369" y="256" class="title">Monthly engine</text>
+    <text x="369" y="285" class="body">Snow, soil water, water table</text>
+    <text x="369" y="313" class="body">and stream supply</text>
+    <text x="369" y="430" class="title">Map or fine ground</text>
+    <text x="369" y="460" class="body">Drought, wetness and gusts</text>
+    <text x="689" y="430" class="title">Living model</text>
+    <text x="689" y="460" class="body">Uses forcing and grows</text>
+    <text x="801" y="315" class="label" text-anchor="middle">Crown cover</text>
+    <text x="801" y="337" class="label" text-anchor="middle">for the next year</text>
+  </g>
+  <g class="link">
+    <path d="M290 87 H341"/>
+    <path d="M610 87 H661"/>
+    <path d="M800 150 V194 H481 V216"/>
+    <path d="M290 284 H341"/>
+    <path d="M480 340 V390"/>
+    <path d="M610 450 H661"/>
+    <path d="M800 399 V357 H628 V305 H619"/>
+  </g>
+</svg>

@@ -43,7 +43,7 @@ def joined():
     start, at = 7000, MapGround(STORE, TILE)
     rows, columns = at.at[0] + at.grid.y0, at.at[1] + at.grid.x0
     weather = Dealt(raw(), rows, columns, np.full((len(rows), 12), 7.0), aged(STORE, TILE, at.at, start, raw()), 4, seed=3)
-    g = MapGround(STORE, TILE, 1, weather, 4, Grown.read(SQUARES, PEAT, rows, columns, start, bare=True), LINES, storms=1)
+    g = MapGround(STORE, TILE, weather=weather, water_steps=4, grown=Grown.read(SQUARES, PEAT, rows, columns, start, bare=True), rivers=LINES, storms=1)
     out, rng = {f"static {k}": v for k, v in g.static().items()}, np.random.default_rng(1)
     for year in range(4):
         out |= {f"year {year} {k}": v for k, v in g.forcing(range(year, year + 1)).items()}
@@ -52,11 +52,11 @@ def joined():
 
 
 def nation():
-    """One year of the whole country with its rivers, in average weather."""
+    """One year of the whole country with its rivers, in average weather, without the shore: as it was before 26 December 2026, when the shore became the default."""
     from wold.exchange import MapGround
     from wold.history.guard import BRITAIN
 
-    return MapGround(STORE, BRITAIN, rivers=LINES).forcing(range(1))
+    return MapGround(STORE, BRITAIN, rivers=LINES, shore=False).forcing(range(1))
 
 
 def peat():

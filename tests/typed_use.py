@@ -29,7 +29,7 @@ def forest(store: Path, lines: Path, inputs: Path, run: Path) -> dict[str, np.nd
     at = wold.MapGround(store, box).at
     grown = wold.Grown.read(inputs, run, at[0], at[1], 7000)
     weather = wold.Dealt(raw, at[0], at[1], 7.0, wold.aged(store, box, at, 7000, raw), 10, seed=1)
-    ground = wold.MapGround(store, box, 1, weather, grown=grown, rivers=lines, storms=1)
+    ground = wold.MapGround(store, box, weather=weather, grown=grown, rivers=lines, storms=1)
     return ground.forcing(range(1))
 
 
@@ -40,6 +40,19 @@ def blown(x: np.ndarray, y: np.ndarray) -> np.ndarray:
 def lines(path: Path) -> np.ndarray:
     n = wold.rivers.Network.load(path)
     return n.width() + n.depth(at="riffle")
+
+
+def one_call(store: str, out: Path) -> None:
+    water = wold.datasets.average_water(store)
+    wold.datasets.to_geotiff(water["water_depth"], out, water.attrs["crs"])
+
+
+def anyones(ground: wold.LivingGround) -> dict[str, np.ndarray]:
+    return ground.forcing(range(ground.block))
+
+
+def both(a: wold.MapGround, b: wold.FineGround) -> list[dict[str, np.ndarray]]:
+    return [anyones(a), anyones(b)]
 
 
 def far(cost: np.ndarray, z: np.ndarray) -> np.ndarray:

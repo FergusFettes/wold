@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import sys
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -167,6 +168,48 @@ def test_a_licence_nobody_read_stops_it_and_no_known_one_can_be_restated(tmp_pat
         release.build([table(tmp_path, ["trace21k_ii"], {"trace21k_ii": {"title": "n", "version": "1", "licence": lic | {"verified": "x"}}}, name="b")], tmp_path / "out")
 
 
+@pytest.fixture
+def lines(tmp_path):
+    """A river of three pixels and a stream, on the grid of all Britain."""
+    from wold.rivers import BRITAIN, Network
+
+    cell, f = np.array([5000, 5001, 18_201, 31_401]), np.ones(4, "f4")
+    n = Network(cell, np.array([2, 2, 3, -1], "i4"), f, 4 * f, f, f * 0.01, np.arange(4, dtype="i4"), np.outer([1, 1, 2, 2], np.ones(12)).astype("f4"), BRITAIN)
+    n.save(tmp_path / "britain-x.npz")
+    return n, tmp_path / "britain-x.npz"
+
+
+def test_river_lines_go_beside_a_store_with_their_own_credits(store, lines, tmp_path):
+    out = release.build([release.from_store(store[0], "natural", COMMIT), release.from_rivers(lines[1], "rivers", "1" * 40, "recorded")], tmp_path / "out")
+    assert set(out) == {"open"} and release.check(out["open"], fresh=False) == []
+    m, card = release.read(out["open"]), (out["open"] / "README.md").read_text()
+    file = next(f for f in m["files"] if f["path"] == "rivers/britain-x.npz")
+    assert set(file["sources"]) == set(release.RIVER_SOURCES["recorded"]) and not any("chelsa" in s for s in file["sources"])
+    assert m["made"]["rivers"]["commit"] == "1" * 40 and "not those that wold's report was scored on" in card and "National Grid" in card and "`slope`: the length" in card
+    from wold.rivers import Network
+
+    assert Network.load(out["open"] / file["path"]).name() == lines[0].name()
+
+
+def test_the_river_cards_own_lines_run(lines, tmp_path, capsys, monkeypatch):
+    out = release.build([release.from_rivers(lines[1], "rivers", COMMIT, "once")], tmp_path / "out")["open"]
+    code = re.search(r"```python\n(.*?)```", (out / "README.md").read_text(), re.S).group(1)
+    monkeypatch.chdir(out)
+    exec(code, {})
+    assert capsys.readouterr().out.strip() == "largest river: 2 m3/s at 250075 E 1229925 N"
+    assert "license: cc-by-4.0" in (out / "README.md").read_text() and "hadukgrid_monthly" not in release.read(out)["sources"]
+
+
+def test_river_lines_that_may_not_go(lines, tmp_path):
+    n, path = lines
+    with pytest.raises(release.ReleaseError, match="by which rule"):
+        release.from_rivers(path, "rivers", COMMIT)
+    for bad, what in ((replace(n, bounds=(0, 0, 1000, 1000)), "all Great Britain"), (replace(n, down=np.array([2, 0, 3, -1])), "come before"), (replace(n, z=n.z[:2]), "one length"), (replace(n, flow=n.flow * np.nan), "without a value")):
+        bad.save(tmp_path / "bad.npz")
+        with pytest.raises(release.ReleaseError, match=what):
+            release.from_rivers(tmp_path / "bad.npz", "rivers", COMMIT, "recorded")
+
+
 def test_a_store_that_says_it_stays_here(store, tmp_path):
     shutil.copytree(store[0], tmp_path / "s")
     p = tmp_path / "s/open/manifest.json"
@@ -190,7 +233,7 @@ class Hall:
     def __init__(self, at):
         self.at = at
 
-    def __call__(self, folder, to):
+    def __call__(self, folder, to, version, update):
         shutil.copytree(folder, self.at / to)
 
 
@@ -210,7 +253,7 @@ def test_no_script_or_agent_gets_through(folder, tmp_path, monkeypatch, why):
     else:
         monkeypatch.setenv(why, "1")
     with pytest.raises(release.ReleaseError, match="only a person"):
-        release.publish(folder, "a", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
+        release.publish(folder, "a", "v1", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
     assert not (tmp_path / "a").exists()
 
 
@@ -218,7 +261,7 @@ def test_no_script_or_agent_gets_through(folder, tmp_path, monkeypatch, why):
 def test_only_the_word_for_this_folder_opens_it(folder, tmp_path, monkeypatch, said):
     person(monkeypatch)
     with pytest.raises(release.ReleaseError, match="not published"):
-        release.publish(folder, "a", ask=lambda _: said, send=Hall(tmp_path))
+        release.publish(folder, "a", "v1", ask=lambda _: said, send=Hall(tmp_path))
     assert not (tmp_path / "a").exists()
 
 
@@ -226,13 +269,13 @@ def test_a_faulty_folder_is_refused_even_with_the_word(folder, tmp_path, monkeyp
     person(monkeypatch)
     (folder / "stray.csv").write_text("a\n")
     with pytest.raises(release.ReleaseError, match="not ready"):
-        release.publish(folder, "a", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
+        release.publish(folder, "a", "v1", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
     assert not (tmp_path / "a").exists()
 
 
 def test_with_the_word_it_arrives_whole(folder, tmp_path, monkeypatch):
     person(monkeypatch)
-    release.publish(folder, "a", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
+    release.publish(folder, "a", "v1", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
     assert release.read(tmp_path / "a")
 
 
@@ -243,3 +286,55 @@ def test_the_page_of_blockers_is_todays():
     if not page.exists():
         pytest.skip("the page is not in the public copy")
     assert page.read_text() == release.blockers()
+
+
+class Api:
+    """Stands in for the hub's own client."""
+
+    there, tags, did = False, (), []
+
+    def repo_exists(self, repo_id, repo_type):
+        return self.there
+
+    def list_repo_refs(self, repo_id, repo_type):
+        return type("Refs", (), {"tags": [type("Tag", (), {"name": t})() for t in self.tags]})()
+
+    def __getattr__(self, name):
+        def call(**how):
+            self.did.append((name, how))
+            return type("Commit", (), {"oid": "c" * 40})()
+
+        return call
+
+
+@pytest.fixture
+def api(monkeypatch):
+    monkeypatch.setitem(sys.modules, "huggingface_hub", type("M", (), {"HfApi": Api}))
+    monkeypatch.setattr(Api, "did", [])
+    return Api
+
+
+def test_a_first_release_is_private_and_a_later_one_a_new_tag(api, monkeypatch, tmp_path):
+    release._hub(tmp_path, "a/b", "v1", False)
+    assert [n for n, _ in api.did] == ["create_repo", "upload_folder", "create_tag"] and api.did[0][1]["private"] is True
+    assert api.did[2][1]["tag"] == "v1" and api.did[2][1]["revision"] == "c" * 40
+    api.did.clear()
+    monkeypatch.setattr(api, "there", True)
+    monkeypatch.setattr(api, "tags", ("v1",))
+    release._hub(tmp_path, "a/b", "v2", True)
+    assert [n for n, _ in api.did] == ["upload_folder", "create_tag"] and api.did[0][1]["delete_patterns"] == "*"
+
+
+@pytest.mark.parametrize("there,version,update,what", [(True, "v2", False, "there already"), (True, "v1", True, "never changes"), (False, "v2", True, "not there")])
+def test_nothing_is_written_over_unasked(api, monkeypatch, tmp_path, there, version, update, what):
+    monkeypatch.setattr(api, "there", there)
+    monkeypatch.setattr(api, "tags", ("v1",))
+    with pytest.raises(release.ReleaseError, match=what):
+        release._hub(tmp_path, "a/b", version, update)
+    assert api.did == []
+
+
+def test_a_version_has_a_plain_name(folder, monkeypatch):
+    person(monkeypatch)
+    with pytest.raises(release.ReleaseError, match="a version is"):
+        release.publish(folder, "a", "main", ask=lambda _: release.word_for(folder), send=Hall(folder))

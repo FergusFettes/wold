@@ -130,10 +130,10 @@ class Book:
                  (("rules", rules), ("constants", consts), ("tables", lookups))]
         return {"count": count, "rules": rules, "constants": consts, "tables": lookups}
 
-    def write(self, out: Path) -> None:
+    def write(self, out: Path, *, tables: dict | None = None) -> None:
         out.mkdir(parents=True, exist_ok=True)
         cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")  # noqa: E731
-        for name, rows in self.tables().items():
+        for name, rows in (self.tables() if tables is None else tables).items():
             cols = list(rows[0])
             text = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)] + ["| " + " | ".join(cell(r[c]) for c in cols) + " |" for r in rows]
             (out / f"{name}.md").write_text("\n".join(text) + "\n")

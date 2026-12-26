@@ -3,6 +3,7 @@
 uv run python scripts/paper.py"""
 
 import csv
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ def scores(short: bool = False) -> str:
     return "\n".join(head + [f"| {k} | {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
 
 
-PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
+PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.gley", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
            ("6, weather and storms", ("engine.weather", "engine.storm", "sources.records")), ("7, acidity and nitrogen", ("engine.chemistry", "engine.params.CHEM")), ("8, through time", ("history",)), ("9, under a forest", ("exchange", "finer", "settings")))
 NOT_HERE = {"bgs_sdtm", "hutton_soils250k", "soilgrids2017_depth", "chelsa_trace21k", "chelsa_trace21k_centuries", "trace21k_ii", "bridge_hadcm3", "emodnet_geology"}  # read by wold for something no figure of the report rests on
 
@@ -38,10 +39,9 @@ def _table(head: list[str], rows: list[list]) -> str:
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(map(cell, r)) + " |" for r in rows)])
 
 
-def assumed() -> str:
+def assumed(t: dict) -> str:
     """How many rules and numbers of each chapter are assumed. A module belongs to the chapter with the longest name that begins it."""
     chapter = lambda code: max(((len(m), name) for name, of in PART_OF for m in of if code == m or code.startswith(m + ".")))[1]  # noqa: E731
-    t = provenance.tables()
     home = {k: f"{module}.{table}" for (module, table) in provenance.SOURCED for k in provenance.BOOK.sources()[f"{module}.{table}"]}
     code = [(r["code"].split(", ")[0], r["status"]) for r in t["rules"]] + [(home.get(r["name"], "habitat"), r["status"]) for r in t["constants"]] + [(r["table"], r["status"]) for r in t["tables"]]
     said = [(chapter(c), s) for c, s in code]
@@ -60,14 +60,24 @@ UNSTATED = ("climate of each century by the second model run again", "climate of
 UNSTATED_NUMBERS = {f"history.climate.{k}" for k in ("TRACE_II", "BRIDGE", "BRIDGE_SETS", "LEVEL_M", "CELL_M")}
 
 
-def rules() -> str:
-    return "Readers for two climates whose makers state no terms are in the code and are not described here.\n\n" + "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in provenance.tables()["rules"] if r["rule"] not in UNSTATED)
+def report_tables() -> dict:
+    """The provenance rows used by both the report and its public CSVs."""
+    tables = provenance.tables()
+    tables["rules"] = [r for r in tables["rules"] if r["rule"] not in UNSTATED]
+    tables["tables"] = [r for r in tables["tables"] if r["table"] not in UNSTATED_NUMBERS]
+    for count in tables["count"]:
+        for status in provenance.STATUSES:
+            count[status] = sum(r["status"] == status for r in tables[count["of"]])
+    return tables
 
 
-def numbers() -> str:
-    t = provenance.tables()
+def rules(t: dict) -> str:
+    return "Readers for two climates whose makers state no terms are in the code and are not described here.\n\n" + "\n\n".join(f"**{r['rule']}** ({r['status']}; read: {r['read']}). `{r['equation']}`" + (f" *Source:* {r['source']}." if r["source"] else "") + (f" {r['note']}." if r["note"] else "") for r in t["rules"])
+
+
+def numbers(t: dict) -> str:
     one = _table(["Name", "Value", "Mark", "Read", "What it is, and its source"], [[r["name"], r["value"], r["status"], r["read"], r["source"]] for r in t["constants"]])
-    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"] if r["table"] not in UNSTATED_NUMBERS])
+    return one + "\n\nLookup tables and single numbers in the modules:\n\n" + _table(["Name", "Value", "Mark", "Read", "What it is", "Source"], [[r["table"], r["value"], r["status"], r["read"], r["what"], r["source"]] for r in t["tables"]])
 
 
 def data() -> str:
@@ -94,14 +104,30 @@ def references() -> str:
     return "\n".join(out)
 
 
-def build() -> str:
+def build(tables: dict | None = None, *, main: bool = False) -> str:
+    tables = report_tables() if tables is None else tables
     shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
-    text = "\n".join(p.read_text() for p in sorted((PAPER / "chapters").glob("*.md")))
-    for name, part in {"boundary": shared, "count": (PAPER / "tables" / "count.md").read_text().strip(), "scores": scores(), "trust": scores(short=True), "assumed": assumed(), "gaps": gaps(), "rules": rules(), "numbers": numbers(), "data": data(), "references": references()}.items():
+    chapters = sorted((PAPER / "chapters").glob("*.md"))
+    text = "\n".join(p.read_text().replace("](../", "](") for p in chapters if not main or not p.name.startswith("80-"))
+    if main:
+        text = re.sub(r"<!-- supplement-only -->.*?<!-- end-supplement-only -->", "", text, flags=re.DOTALL)
+        appendix = next(p.read_text() for p in chapters if p.name.startswith("80-"))
+        availability = appendix.split("## Appendix D. Versions, inputs and reproduction\n", 1)[1].split("## Appendix E.", 1)[0]
+        text = text.replace("## References", "## Code and data availability\n" + availability + "## References", 1)
+    count = _table(list(tables["count"][0]), [list(row.values()) for row in tables["count"]])
+    parts = {"boundary": shared, "count": count, "scores": scores(), "trust": scores(short=True),
+             "assumed": assumed(tables), "gaps": gaps(), "references": references()}
+    if main:
+        parts["scores"] = "The full score table, including sample sizes and look counts, is in the methods supplement."
+        parts["gaps"] = "The numbered gap register is in the methods supplement."
+    else:
+        parts.update(rules=rules(tables), numbers=numbers(tables), data=data())
+    for name, part in parts.items():
         text = text.replace("{{" + name + "}}", part)
     return text
 
 
 if __name__ == "__main__":
-    provenance.write(PAPER / "tables")
-    (PAPER / "methods.md").write_text(build())
+    tables = report_tables()
+    provenance.write(PAPER / "tables", tables=tables)
+    (PAPER / "methods.md").write_text(build(tables))

@@ -16,3 +16,15 @@ Each default replaced a rule that is still there by name. What got worse with it
 | Topsoil named by the parent material map | Lookup by rock (`--texture lookup`) | None found; always saying coarse still scores better |
 | Rivers follow the map's arrows | The terrain (`follow="terrain"`) | River level 0.81 m out on squares held back, from 0.73; floodplain on the Thames matches mapped silt at 0.46, from 0.52 |
 | Years dealt in runs of five | One by one (`--block 1`) | None measured |
+
+### 9.2 Ground on finer cells
+
+`FineGround` joins a fine tile store to a `MapGround` run over the same window. The bounds follow whole kilometres, the fine cells divide a kilometre (for example 100, 250 or 500 m), and both stores use the same habitat classes. The square runs the water balance and river routing. Its water is passed to the fine cells by habitat. If a fine cell has a habitat absent from the square, it takes water from the nearest class in order of wetness. Crown cover comes back from the fine cells to the square by habitat and area. Lateral groundwater flow between fine cells is outside this calculation (`GAP 30`).
+
+Fine cells can use century climate adjusted for their elevation difference from the square and share its year-to-year weather departures. With a moving coast, cells in today's store are water until exposed. Soil maturity counts from exposure, and peat has time to form before the ground can become bog. Land outside today's fine store stays water. Fine cells can carry a square's bog down onto its gentlest ground, or take their own bog from cell-grown peat (8.1). These are two ways to place bog within the square. Both use the square's open-bog water.
+
+### 9.3 Continuing and sampling a run
+
+`MapGround.save(path, year)` and `FineGround.save(path, year)` save the state for the first unworked year, after all previous crowns have been returned. Recreate the ground with the same inputs and settings, call `load(path)`, and ask for the returned year next. The resume tests compare with an uninterrupted run bit for bit. Save the state of the living model separately.
+
+With `yearly_level=True`, `MapGround` supplies the current year's monthly water depths, with `water_depth_years` set to one. The usual output smooths the depths over recent years. `squares` can lay distinct, explicitly selected national squares out on a new grid, with `square_m` giving the output cell width. Empty positions are water. Adjacency in this layout says nothing about geography; river routing still uses the national coordinates.
