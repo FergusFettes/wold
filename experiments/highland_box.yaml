@@ -1,0 +1,11 @@
+# Ground and today's cover at 100 m for any box in the Highlands: for runs that start today, and for wights' test against real deer counts
+why: "some 60 boxes of 11 km are wanted by one script, none of them on kept ground"
+box: "whole kilometres; 11 km a side unless said. The ground is cut a kilometre wider, as a run needs"
+kept:
+  woods: "nothing within 15 km of the nine kept pinewoods or Carrifran: the box is refused (cover_today.yaml)"
+  islands:  # no box may touch these, by km: west, south, east, north
+    Rum: [126, 786, 146, 810]     # ranges and habitat shut to all
+    Arran: [183, 617, 209, 655]   # its bog is a judge not yet used, and the cover map tells of it
+  squares: "the cover map has bog among its kinds. Squares that the split of the peat map keeps (test, sealed, or left out) are never asked for and are nan in every kind, save in the two boxes orch opened (mapped_peat.yaml)"
+  peat: "the peat map is not read here. Each box waits for orch's word"
+cover: "the Scottish map of 2024, thirteen kinds, as cover_rannoch.yaml"
