@@ -27,6 +27,7 @@ in:
   - paper/tables/
   - scripts/paper.py
   - scripts/render_paper.py
+  - scripts/paper.lua
   - paper/README.md
   - examples/catchment.py
   - examples/README.md
