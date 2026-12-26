@@ -17,3 +17,18 @@ order, once a hillside is found:
   - "write here the depth the rule gives at each tube, summer and winter, at both leaks, and what would fail it"
   - "commit that, then open the levels"
   - "beside it: texture's speeds, and one depth for the whole slope. A rule that does not beat both has earned nothing"
+British speeds, by the librarian, set beside the rule and not into it:  # in place; each is one place
+  Hafren, ferric podzol: "0.092 m a day at 0.25 to 0.45 m, five holes away from stems (Chappell et al. 1996, table 3). Svartberget's curve gives some 2.4 at that depth: 26 times more"
+  Greenholes Beck, humic gley: "1.2 m a day at 0.14 m and 0.003 at 0.285 (Chappell & Lancaster 2007, table Ia, slug tests)"
+  a pan or an indurated layer: "none found, how much it lets down"
+  so: "the option in the engine may be far too fast for British hills. It is judged as it stands"
+
+Dun Fell, forecast, 26 December 2026, before its levels were opened:  # hill_soil.py forecast
+  what can be judged: "ONE WELL. Only DF2 and DF5 have a sensor for water; the other four are those two moved by the height of the ground. DF5 stands some 1.5 m from the stream, whose level holds it, so it is told and not scored. DF2 is some 6 m from it"
+  ground: "gley to 1.0 m on a bank of 17 degrees with some 150 m of slope above, by the 1 m lidar. The lidar lies 4 to 6 m under the surveyed heights, so only its shape is used"
+  weather: "the average year of 1981 to 2010 at the square, for wells read from 2023 on. The square is some 60 m higher than the wells. So the year's shape is judged, not its weather"
+  the rule: "engine, 1 m of soil over a layer that lets down 0.2 or 1 mm a day; clay loam for the arm by texture. All told no deeper than the hole, 0.99 m"
+  says, winter (December to February) and summer (June to August): "podzol 0.38 to 0.60 and 0.75 to 0.99 m; texture at the brim all year, 0.16 at most; Hafren's speed at the brim in winter and 0.02 to 0.55 in summer; Greenholes' the same, to 0.43"
+  mark: "the podzol speed passes if, at one leak or the other, its mean miss over the months at DF2 is 0.15 m or less, and less than that of texture and of one depth all year, 0.25 m. A month counts with 20 days read"
+  expected: "FAIL. Water at DF2 0.2 to 0.4 m down in winter and 0.4 to 0.7 in summer: the podzol speed too deep by 0.2 or so, texture and both British speeds too wet in winter, the flat depth hard to beat"
+  what it can tell: "one well on one bank. A pass proves little; a miss of over 0.3 m says the speed or the form is wrong there. No speed is to be chosen by it"
