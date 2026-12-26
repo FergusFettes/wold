@@ -311,7 +311,10 @@ def _names(fields: dict[str, dict]) -> list[str]:
 def _card(m: dict, parts: list[dict], picture: str | None) -> str:
     terms, title = m["licence"], parts[0]["title"] if len(parts) == 1 or len({p["title"] for p in parts}) == 1 else "; ".join(p["title"] for p in parts)
     hub = HUB_LICENCE.get(terms["name"].split(",")[0], "other")
-    head = {"pretty_name": title, "license": hub} | ({"license_name": re.sub(r"[^a-z0-9]+", "-", terms["name"].lower()).strip("-")[:60]} if hub == "other" else {}) | {"tags": ["geospatial"]}
+    has_tif = any(f["path"].endswith(".tif") for p in parts for f in p["files"])
+    is_gb = any(f.get("crs") == "EPSG:27700" for p in parts for f in p["files"]) or "britain" in title.lower()
+    tags = ["geospatial", "earth-observation", "climate", "hydrology", "ecology", "forestry", *(["geotiff", "cog"] if has_tif else []), *(["great-britain", "united-kingdom"] if is_gb else [])]
+    head = {"pretty_name": title, "license": hub} | ({"license_name": re.sub(r"[^a-z0-9]+", "-", terms["name"].lower()).strip("-")[:60]} if hub == "other" else {}) | {"tags": tags}
     every = lambda k: list(dict.fromkeys(v for p in parts for v in p.get(k, [])))  # noqa: E731
     made = "; ".join(f"{k}: {v['package']} {v['version']}, commit {v['commit']}" for k, v in m["made"].items())
     cite = (f"{m['author']}. " if m["author"] else "") + f"{title}. {made}."
@@ -323,6 +326,13 @@ def _card(m: dict, parts: list[dict], picture: str | None) -> str:
     for name, fields in m["fields"].items():
         lines += [f"| `{k}`{'' if len(parts) == 1 else f' ({name})'} | {v['units']} | {str(v['note']).replace('|', '/')}{' **Guessed.**' if v.get('guessed') else ''} |" for k, v in fields.items()]
     lines += ["", "Gaps are NaN unless `release.json` says otherwise. It also gives each file's box, cell size, sources and checksum, and the names behind the numbers of each `enum`.", "", *_names(m["fields"]), "## Open it", "", "```python", *[p["try"].rstrip() for p in parts], "```", ""]
+    if has_tif:
+        lines += [
+            "**In QGIS (no Python; Windows, macOS and Linux):** every `.tif` block is a Cloud-Optimised GeoTIFF. Open `Layer → Add Layer → Add Raster Layer → Protocol: HTTP(S)` and paste the raw file URL of any block from this dataset.",
+            "",
+            "**Stream a box in Python with `wold`:** install `wold` (`pip install wold`) and call `wold.britain((xmin, ymin, xmax, ymax))` or `wold.datasets.tiles(url, bounds=...)` to read only the blocks your box touches.",
+            "",
+        ]
     lines += ["## How it was made", "", *[f"- {v}" for v in every("how")], "", "## What is guessed", "", *[f"- {v}" for v in every("guessed") or ["Nothing."]], "", "## Known faults", "", *[f"- {v}" for v in every("faults") or ["None known."]], ""]
     lines += ["## What it is not for", "", *[f"- {v}" for v in every("not_for")], "", "## Licence", "", f"{terms['name']}. The terms of each source are in `LICENSE`.", "", *[f"- {t}" for t in terms["restrictions"]], *([""] if terms["restrictions"] else [])]
     lines += ["## Credits", "", *[f"- {s['title']}: {s['licence']['attribution']}" for s in m["sources"].values()], "", "## How to cite", "", cite, ""]
