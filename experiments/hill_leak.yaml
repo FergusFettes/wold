@@ -1,0 +1,20 @@
+# Does the leak under a hill soil decide how wet it is, or its slope? Bruntland Burn, Cairngorms. Written before any of its water levels was read
+why: "the soil itself can drain only the last metres of a slope (hill_reach.yaml). If so, two wells on one hillside, in the same weather, should differ by what lies under them"
+wells:  # layout by the librarian, from Scheliga et al. 2018, doi 10.1016/j.jhydrol.2018.06.082, who keeps the levels
+  II: "peaty gley, 117 m from the stream, 1.2 degrees; 0.3 m of peat over a less permeable subsoil; hole 0.67 m"
+  III: "peaty podzol, freely draining, 337 m from the stream, 14.2 degrees; 4 to 5 m of drift below; hole 0.63 m"
+  levels: "figure 3c, daily, August 2015 to September 2016, to be read by month, good to 5 or 10 cm. A month told twice counts as its mean"
+not wholly blind: "the librarian said that most of III's line is drawn as approximated and not measured, for a reason that has to do with the water. That hints that III was often too dry to read. So the mark on II weighs more"
+rule: "the engine as it stands, texture's speeds, 0.6 m of soil over a layer that leaks; the average year of 1981 to 2010, 929 mm of rain at the square. None is told deeper than its hole"
+arms:
+  leak: "0.2 and 1 mm a day, the two ends taken before (hill_speed.yaml); 8 and 27, what wold's own tables give the till that its map has here"
+  slope alone: "the same leak under both wells. From November to April III is then deeper than II by under 0.1 m in 4 months or more of 6"
+marks:
+  1, the gley: "at a leak of 0.2 or 1, II's mean miss over the months is 0.15 m or less, and less than that of one depth all year, 0.30 m"
+  2, leak or slope: "THE LEAK DECIDES if III is deeper than II by 0.2 m or more in 5 months of 6, November to April. SLOPE OR NEITHER if by under 0.1 in 4 of 6. Between them it is not known"
+  3, does wold know the leak: "wold's own numbers for till, 8 and 27 mm a day, empty both wells all year. They fail if II's mean miss by them is over 0.3 m"
+expected:
+  1: "FAIL, by the summer. The rule dries II to the foot of its hole from June or July to October, for it gives a slope's foot no water from the slope above. Winter right within 0.1"
+  2: "the leak decides. Half told already, by the hint above"
+  3: "they fail: wold takes this gley for open ground"
+what it can tell: "one hillside, two wells. No leak is to be fitted to it"
