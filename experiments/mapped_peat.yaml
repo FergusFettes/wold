@@ -1,0 +1,36 @@
+# Scotland's mapped peat on two boxes: one score of both bog sets, then the ground's own bog for runs that start today. Written before the map was asked for
+why: "a run that starts today needs no grown bog. The two sets stand far apart (34 and 73 % at Rannoch), and the map says once which is nearer"
+opened by: "orch, 26 December 2026, for these boxes alone. Spent as judges of wold's bog for good. Arran, the nine pinewoods and all else stay shut"
+boxes:
+  rannoch: [243000, 739000, 273000, 769000]
+  breadalbane: [240000, 718000, 280000, 758000]
+source: "Carbon and Peatland 2016 (NatureScot, from the James Hutton Institute's soils at 1:25,000 where there are any and 1:250,000 elsewhere, and Land Cover of Scotland 1988)"
+says of itself: "a predictive tool, coarse; it has no depth, only classes of how likely peat is"
+classes:  # field importance
+  1: peat soil under peatland plants
+  2: peat soil with some peaty soil; peatland, or could be again
+  3: mostly peaty soil with some peat; wet and acid plants
+  4: mostly mineral soil with some peat
+  5: peat soil, no peatland plants seen
+  0: mineral soil
+  -1: soil not known
+  -2: no soil, as lochs, rock and towns
+peat: [1, 2, 5]  # as in check 2.2 (peat_map.yaml); 3 is told beside it, never in it
+wide: [1, 2, 3, 5]
+credit: "Carbon and Peatland 2016, (c) NatureScot. Contains data of the James Hutton Institute. Contains public sector information licensed under the Open Government Licence v3.0"
+
+not all fresh: >
+  the same map, by square kilometres, is what check 2.2 and wold's hill peat and bog rules were tried on. Its building squares are 717 of Rannoch's 900 and 760 of Breadalbane's 1,600: seen, and no judge.
+  Its test squares, 183 and 839, were scored for check 2.2 and never for these two sets. They alone judge here. No sealed square lies in either box; one square of Breadalbane that the split leaves out is left blank
+frozen:
+  parts: "bogs-in-parts-by-cell-a1ade48-coast/{rannoch,breadalbane}-today.npz"
+  usual: "peat-usual-by-cell-a1ade48-coast/{rannoch,breadalbane}-today.npz"
+  a cell is bog: "whole, at 0.1 m or more, as a run reads it. At 0.5 m, the maps' deep peat, told beside it"
+score: "on cells of 100 m with soil on half or more: a cell is peat in the map at half or more of its soil. Breadalbane's cells that lie in Rannoch's box are counted once, there"
+marks:
+  amount: "on the test ground of the two boxes together, the mapped share lies between the two sets' shares. If not, they are no bounds here, and that is said to every reader"
+  place: "of the cells a set names, more are mapped as peat than of as many of the wettest cells by rain less evaporation, and than of as many of the flattest, in 95 % of draws of 5 km blocks"
+expected:
+  known before: "the building squares are 43 % peat at Rannoch and 38 % at Breadalbane"
+  amount: "between the two, nearer the working set: 35 to 45 % mapped"
+  place: "working set: 55 % right, finds 45 %; beats rain, ties with flat ground. Usual set: 47 % right, finds 80 %; no better than rain"
