@@ -95,8 +95,7 @@ function Blocks(blocks)
       end
       out:insert(b)
       local equation = after and after.t == "Para" and after.content[1].t == "Math" and after.content[1].mathtype == "DisplayMath"
-      local list = after and (after.t == "BulletList" or after.t == "OrderedList")
-      if b.t == "Para" and (equation or list) then
+      if b.t == "Para" and equation then
         out:insert(pandoc.RawBlock("latex", "\\nopagebreak"))
       end
     end
