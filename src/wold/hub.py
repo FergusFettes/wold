@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -88,9 +89,14 @@ def kept(url: str, mark: str) -> Path:
     try:
         with os.fdopen(fd, "wb") as f, requests.get(url, headers=AGENT, timeout=60, stream=True) as r:
             r.raise_for_status()
+            size, done, live = int(r.headers.get("Content-Length") or 0), 0, sys.stderr.isatty()
+            print(f"wold: fetching {path.name}{f', {size / 1e6:.0f} MB' if size else ''}, this once; it is kept in {folder}", file=sys.stderr, flush=True)
             for some in r.iter_content(1 << 20):
                 h.update(some)
                 f.write(some)
+                done += len(some)
+                if live and size:
+                    print(f"\r  {done / size:4.0%}", end="\n" if done >= size else "", file=sys.stderr, flush=True)
         if h.hexdigest() != mark:
             raise ValueError(f"{url} does not match its release's checksum")
         os.replace(part, path)
