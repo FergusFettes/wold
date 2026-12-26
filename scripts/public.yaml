@@ -45,6 +45,7 @@ in:
   - experiments/bank_level.py
   - experiments/bank_steps.py
   - experiments/bank_steps.yaml
+  - experiments/bog_by_cell.yaml
   - experiments/bog_class.yaml
   - experiments/bog_dates_apart.py
   - experiments/bog_flow.py
@@ -195,6 +196,7 @@ never:
   - paper/tables/
 waits:
   tests/test_public_copy.py: holds the words it looks for
+  experiments/bog_by_cell.py: leans on bog_set
   experiments/bog_mark.py: leans on peat_dates
   experiments/bog_set.py: leans on peat_dates, peat_sample
   experiments/finer_air.*: tells results of a climate without terms

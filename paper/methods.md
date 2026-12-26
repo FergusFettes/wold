@@ -198,7 +198,7 @@ There is no single default for the engine alone: a run names its levels.
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 26 | 39 | 40 |
+| rules | 13 | 26 | 39 | 41 |
 | constants | 17 | 33 | 5 | 46 |
 | tables | 22 | 38 | 15 | 128 |
 
@@ -210,9 +210,9 @@ There is no single default for the engine alone: a run names its levels.
 | 5, water | 128 | 48 | 38 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 77 | 32 | 42 % |
+| 8, through time | 78 | 33 | 42 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 422 | 214 | 51 % |
+| all | 423 | 215 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1513,6 +1513,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **growth of peat** (adapted; read: source). `made = 0.06006 T^1.134; reaches the water: P exp(-k d z / P); rots by OXIC above the water and ROT in it, both with warmth` *Source:* Swinnen et al. 2019 for growth, rot in air and warmth; Frolking et al. 2010 for litter; Clymo 1984, secondhand, for rot in water. thickens peat between moves of the ground. Keeps too much litter where water stands within 5 cm of the surface (experiments/peat_nation.yaml).
 
 **bog as a class of ground** (prior; read: none). `share of bog = n / parts x the share of the slopes, n the parts that hold peat; its peat and water are those of the n // 2 + 1th wet part, slowest to drain first` *Source:* own. joined runs with peat grown in parts of a square (experiments/bog_class.yaml). A part is bog from 0.1 m until under 0.01 m is left.
+
+**bog by the cell** (prior; read: none). `a cell is bog, whole, while its own peat holds; it takes the peat grown on the 100 m cell it lies in` *Source:* own. joined runs on cells finer than 1 km (experiments/bog_by_cell.yaml).
 
 **litter by plant** (adapted; read: source). `each part m of the litter rots by dm/dt = -k m^2 / m0; way z buried with it: z L / 50 = sum of a ln(1 + k t) / k, so what is left of each is 1 / (1 + k t)` *Source:* Frolking et al. 2010, table 1; Mao et al. 2018, p. 3; Moore et al. 2007, p. 3. option by_plant of a bog run, off. k follows warmth month by month over its sum at Mer Bleue, with no rot in frost.
 

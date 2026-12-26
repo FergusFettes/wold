@@ -787,6 +787,14 @@ rules:
     read: none
     numbers: {1.0e-9: 'keeps a division from nought', 1.0: 'wetness told of the class; the yearly field takes its place'}
     how: 'joined runs with peat grown in parts of a square (experiments/bog_class.yaml). A part is bog from 0.1 m until under 0.01 m is left'
+  bog by the cell:
+    code: [history.grown.CellBog.read, history.grown.CellBog.on]
+    equation: 'a cell is bog, whole, while its own peat holds; it takes the peat grown on the 100 m cell it lies in'
+    status: prior
+    cite: own
+    read: none
+    numbers: {10000000: 'names a cell by row and column in one number'}
+    how: 'joined runs on cells finer than 1 km (experiments/bog_by_cell.yaml)'
   litter by plant:
     code: [history.peat._by_plant]
     equation: 'each part m of the litter rots by dm/dt = -k m^2 / m0; way z buried with it: z L / 50 = sum of a ln(1 + k t) / k, so what is left of each is 1 / (1 + k t)'
