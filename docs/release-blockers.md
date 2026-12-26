@@ -70,10 +70,10 @@ Does not stop a build.
 - What holds it: Runs with the climate `trace`. No store. The climate through time that wold uses by default is Beyer et al. 2020, CC BY 4.0, and is clear.
 - What would clear it: Nothing is needed so long as it stays in a share-alike folder of its own.
 
-## The repository's history, if the code is opened with the data
+## Whether to open this repository, with its history
 
-- What was found: Old commits hold 98 soil profiles under CC BY-NC, home folders, a work address, and figures made with two climates that state no licence.
-- What would clear it: Not ready. scripts/clean_history.py makes a cleaned copy in ten seconds, all commits kept, without the 98 profiles, the older values of sealed rows, the private pages, the home folders and the address. But figures from runs with trace_ii and bridge_hadcm3, whose makers state no licence, stand among open results in some sixteen files and eighteen commit messages. The script does not take them out: it lists them and ends with an error. For Fergus, one of: wait for the makers' answers; open the code as one new commit, with those files cut by hand; or judge that such figures may be told. Left besides: the address, if any, that the commits should carry, the code licence, and whether to open it. The data can go without the code.
+- What was found: The history was rewritten on 26 December 2026. The 98 soil profiles under CC BY-NC, the older values of sealed rows, the private pages, the letters, the home folders and the work address are out of every commit, and figures made with the two climates that state no licence read xx.
+- What would clear it: For Fergus. Today's tree still holds what scripts/public.yaml keeps out of the public copy: rows and splits kept for tests, which are spent once anyone can read them, and experiments on single soil pits. The data can go without the code.
 
 ## Clear
 

@@ -33,6 +33,6 @@ A correction is a new commit with a new block (`git commit --allow-empty`), neve
 
 ## The history
 
-**Before this repository is opened to anyone else, its history must be cleaned or a fresh one begun.** Commits of 23 December 2026
-hold 98 soil profiles of EU-SPADE (CC BY-NC 4.0), since moved to `data/raw/wosis_spade`, and a file with a home folder's path.
-The public copy has no history.
+Rewritten on 26 December 2026. Out of every commit: the 98 soil profiles of EU-SPADE (CC BY-NC 4.0), older values of sealed rows, `paper/private/`, `drafts/`, home folders and a work address.
+Figures made with `trace_ii` and the `hadcm3_raw` climates, whose makers state no licence, read `xx`; the words round them stand. Pages that point to `paper/private/` mean the private archive, `wold-archive`.
+Commits have new marks. Logs, experiments and the names of stores (`gb-01851de`) give the old ones: [old-commits.txt](old-commits.txt) has old and new side by side.
