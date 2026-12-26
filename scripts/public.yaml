@@ -2,6 +2,8 @@
 in:
   - LICENSE
   - README.md
+  - CITATION.cff
+  - CONTRIBUTING.md
   - pyproject.toml
   - uv.lock
   - .python-version

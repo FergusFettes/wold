@@ -93,8 +93,8 @@ rules:
     code: [habitat.wetness, habitat.wetness_step, habitat.drained_km2]
     equation: 'w = min(R a / (T tan(slope)), 1)'
     status: adapted
-    cite: 'O''Loughlin 1986; Montgomery and Dietrich 1994, by its authors'' own page. They use the sine of the slope; the tangent here gives 1.5 % less at 10 degrees and 6 % at 20'
-    read: secondhand
+    cite: "O'Loughlin 1986 eq. 1; Montgomery and Dietrich 1994 eq. 1. O'Loughlin uses the surface gradient, as here; Montgomery and Dietrich the sine of the slope, from which the tangent gives 1.5 % less at 10 degrees and 6 % at 20"
+    read: source
     how: transmissivities are assumed, so its level is too. Used by weald's tiles coupling as an option; the engine's water table replaces it
   the stream of a small cell:
     code: [habitat.cell_streams, habitat._next_cells]
@@ -218,7 +218,7 @@ rules:
     status: published
     cite: Thornthwaite 1948; Thornthwaite and Mather 1957; Willmott et al. 1985 above 26.5 degC; FAO-56 eqs. 24, 25, 34
     read: secondhand
-    how: day length read in FAO-56; the rest from search results
+    how: "day length read in FAO-56; the formula and its constants in Willmott et al. 1985 eqs. 10 to 13. Thornthwaite 1948 and Mather 1957 not read"
     numbers: {1.514: Thornthwaite, 6.75e-07: Thornthwaite, 7.71e-05: Thornthwaite, 0.01792: Thornthwaite, 0.49239: Thornthwaite, 16: Thornthwaite, 26.5: 'degC, Willmott',
               415.85: Willmott, 32.24: Willmott, 0.43: Willmott, 30: days in the standard month, 0.409: FAO-56 eq. 24, 1.39: FAO-56 eq. 24, 365: days, 24: hours}
   potential evaporation from the daily range:
@@ -226,8 +226,8 @@ rules:
     equation: 'PET = 0.0023 (T + 17.8) sqrt(Tmax - Tmin) 0.408 Ra'
     status: published
     cite: Hargreaves and Samani 1985; FAO-56 eqs. 21-25, 52
-    read: secondhand
-    how: an option; eq. 52 is read in FAO-56
+    read: source
+    how: 'an option; eq. 52 is read in FAO-56. Hargreaves and Samani eq. 4 prints 0.00023, ten times less than FAO-56 gives'
     numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
   potential evaporation from sun, damp and wind:
     code: [sources.climate.penman_monteith, sources.climate.steam, sources.climate.sunny]
@@ -288,7 +288,7 @@ rules:
     equation: 'M = (melt_open - melt_shade * canopy) * days * E[max(T, 0)], T normal round the month with spread day_spread'
     status: published
     cite: Kuusisto 1980
-    read: secondhand
+    read: source
     how: 'the old rule, melt="forclim": 0.5 mm a degree-day over -1 degC, and all that is left from 5.5 degC (Huber 2019)'
   one soil store:
     code: [engine.water.simple]
@@ -516,8 +516,8 @@ rules:
     equation: 'soil pH never passes that of water in balance with calcite'
     status: published
     cite: Plummer and Busenberg 1982
-    read: secondhand
-    how: constants read in PHREEQC's wateq4f.dat
+    read: source
+    how: "the four constants read in Plummer and Busenberg 1982; they match PHREEQC's wateq4f.dat"
     numbers: {0.01985076: P&B, 0.03252849: P&B, 0.06091964: P&B, 0.077993: P&B, 38.92561: P&B, 40.45154: P&B, 71.595: P&B, 107.8871: P&B, 108.3865: P&B, 126.8339: P&B,
               171.9065: P&B, 273.15: degC to K, 356.3094: P&B, 2839.319: P&B, 5151.79: P&B, 6919.53: P&B, 21834.37: P&B, 563713.9: P&B, 669365: P&B, 1684915: P&B}
   soil chemistry of a texture:
@@ -1111,7 +1111,7 @@ constants:
   bog_held: {status: published, read: source}
   bog_yield: {status: published, read: source}
   fen_yield: {status: published, read: secondhand}
-  fen_supply_mm: {status: published, read: secondhand}
+  fen_supply_mm: {status: published, read: source}
   bog_k: {status: adapted, read: source}
   loose_yield: {status: published, read: source}
   loose_m: {status: published, read: source}
@@ -1216,7 +1216,7 @@ tables:     # lookup tables and single constants in the modules
   sources.records.GRID_REACH_M: {status: prior, cite: '', what: 'm, how far a point may take its rain from the 5 km grid'}
   sources.records.ISLAND_REACH_M: {status: prior, cite: '', what: 'm, how far an island may take the good and bad years of the coast'}
   sources.records.REACH: {status: prior, cite: '', what: 'nodes to look outward for land when the nearest is sea'}
-  habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, secondhand', what: 'wetness, flood days, soil depth and scour by class'}
+  habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, p. 162', what: 'wetness, flood days, soil depth and scour by class'}
   engine.core.DRY_GROUND: {status: adapted, read: own, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
   engine.core.FLOODED: {status: prior, cite: '', what: 'habitats a river in flood reaches'}
@@ -1307,7 +1307,7 @@ tables:     # lookup tables and single constants in the modules
   sources.ground.UNIT_RULES: {status: prior, cite: '', what: 'units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales'}
   sources.ground.ROCK_FLOW: {status: adapted, read: source, cite: 'Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3)', what: 'm2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands'}
   sources.ground.DRIFT_FLOW: {status: adapted, read: source, cite: 'MacDonald et al. 2012, table 1, quartiles; blown sand its three sites', what: 'm a day, low, middle, high: till 13 sites, glacial gravel 8, raised beach 8. Clayey till: fresh, Shropshire, 17 tests (W29); not told apart, Essex, 16 (W28); weathered, East Anglia, 6 (W28). Lake clay sideways, 6 (W29). River terrace as glacial gravel, clay-with-flints as till; sea clay, alluvium, peat, landslip and brickearth assumed'}
-  sources.ground.DRIFT_DOWN: {status: adapted, cite: 'Wealthall et al., Environment Agency W29, section 2.3.1', what: 'm a day down through banded lake clay, cores, Shropshire: the range given, and its geometric middle. Marsh clay before drainage: Cook and Moorby 1993 and North Kent, both secondhand, and their geometric middle'}
+  sources.ground.DRIFT_DOWN: {status: adapted, cite: 'Wealthall et al., Environment Agency W29, section 2.3.1', what: 'm a day down through banded lake clay, cores, Shropshire: the range given, and its geometric middle. Marsh clay before drainage: Cook and Moorby 1993 p. 67 (from Zuidema 1975) and North Kent, secondhand, and their geometric middle'}
   sources.ground.WET_DRIFT_M: {status: prior, cite: experiments/tight_ground.yaml, what: 'm of drift that carry water, where THIN_DRIFT_M has none'}
   sources.ground.THIN_DRIFT_M: {status: prior, cite: 'BGS London memoir, B06069 (head under 2 m, brickearth under 3 m)', what: 'm of thin drift that carry water; peat is a guess'}
   sources.ground.ROCK_RANGE: {status: adapted, read: source, cite: 'Dixon et al. 2018 and Chandler et al. 1990 (London Clay); South East Strategic Reservoir report 2025, appendix 5.2 (Kimmeridge Clay 45 boreholes, Gault 10); Hobbs et al. 2002, RR/01/02 (Mercia Mudstone)', what: 'm2 a day, low and high, of clays: conductivity over 8 m of weathered clay, 12 m of Mercia Mudstone'}

@@ -13,7 +13,8 @@ fields = ground.forcing(range(1))
 ```
 
 It reads wold's published data from Hugging Face, only the blocks the box touches, in the release this wold was made with, so that the same wold gives the same ground. `version="main"` is the newest, any tag an
-older one. The river lines are fetched once and kept in `~/.cache/wold` (`WOLD_CACHE`). **The data are not published yet:** until then set `WOLD_DATA` to a folder that `wold release build` made.
+older one. The river lines are fetched once and kept in `~/.cache/wold` (`WOLD_CACHE`). The data are at
+[fergusfettes/wold-gb](https://huggingface.co/datasets/fergusfettes/wold-gb). To read a folder that `wold release build` made instead, set `WOLD_DATA` to it.
 
 From a store of your own:
 

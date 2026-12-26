@@ -13,9 +13,10 @@ It was made as the ground under weald, a forest model that some pages name; wold
 uv add wold        # or: pip install wold
 ```
 
-That is enough to read stores and to cut them. To work on wold itself: it needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux; not Windows. From a copy of this repository:
+That is enough to read stores and to cut them. To work on wold itself: it needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux; not Windows. From a clone:
 
 ```sh
+git clone https://github.com/FergusFettes/wold && cd wold
 uv sync
 uv run pytest        # made-up data, no downloads; a few minutes
 ```
@@ -42,7 +43,8 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 
 The notes of experiments name who asked or judged by role: orch orders the work, wold-maps holds the maps, wold-engine the water, the reviewer reads the work of both, and the librarian reads sources and keeps the test places shut.
 
-**The checks cannot be run from this copy.** Their measurements belong to others or name places kept for later tests. The code is in `checks/`, the scores in `checks/freeze.yaml`.
+**Some checks run from a clone, some need more.** `uv run wold cards --build --no-save` runs what it can on the building half of the data, and prints NOT RUN with the reason for the rest: those need raw maps,
+the river lines, or measurements that may not be passed on, such as the National River Flow Archive's. The scores of the frozen evaluation are in `checks/freeze.yaml`. Leave test and sealed places shut: [CONTRIBUTING.md](CONTRIBUTING.md) says why.
 
 ## Cutting tiles
 
@@ -56,6 +58,10 @@ uv run wold cut --bbox 0 0 660000 1230000 --res 1000 --habitats mosaic --water w
 ```
 
 HadUK-Grid, the better climate for Britain, needs a free account; with it, leave out `--use climate=chelsa_v21`. Downloads go to `data/raw/` and are checked on use.
+
+## Citing, helping
+
+[CITATION.cff](CITATION.cff) says how to cite wold. [CONTRIBUTING.md](CONTRIBUTING.md) says how to help; known faults and plans are in the [issues](https://github.com/FergusFettes/wold/issues).
 
 ## Licences
 

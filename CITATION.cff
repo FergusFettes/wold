@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use wold or its data, please cite it. The data also ask for the credits in their own LICENSE file.
+title: "wold: the ground, water and weather of Britain under a model forest"
+type: software
+authors:
+  - family-names: Fettes
+    given-names: Fergus
+version: 0.1.0
+date-released: 2026-12-26
+license: Apache-2.0
+repository-code: https://github.com/FergusFettes/wold
+references:
+  - type: data
+    title: "wold-gb: the ground and rivers of Great Britain"
+    authors:
+      - family-names: Fettes
+        given-names: Fergus
+    version: v1
+    license: CC-BY-4.0
+    url: https://huggingface.co/datasets/fergusfettes/wold-gb
