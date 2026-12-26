@@ -10,7 +10,7 @@ Shapes and units of every field are in [tile-format.md](tile-format.md), the cal
 | National store, Great Britain, 0 to 660 km E, 0 to 1,230 km N | 1 km | `wold.fetch(box, "open", root)`; `out/gb-current.txt` names the usual one. Read that file, never a folder by name |
 | A box on finer cells | 100, 200, 250 or 500 m on OS Terrain 50; 25 or 50 m on the same heights smoothed, which adds no detail | `wold cut` |
 | Rivers | lines of 50 m pixels, 2.8 million of them | `wold.rivers.Network.load(file)`; `out/rivers/current.txt` names the usual one |
-| Land, sea and bog by century | 1 km; Arran at 100 m | `wold.MapGround`, `wold.FineGround` |
+| Land, sea and bog by century | 1 km; Arran and 30 km about Rannoch at 100 m | `wold.MapGround`, `wold.FineGround` |
 
 British National Grid (EPSG:27700), metres, row 0 in the north. Months run January to December. Everything is today's ground but for water: reservoirs and dug channels are out.
 

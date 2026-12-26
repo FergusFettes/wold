@@ -14,3 +14,13 @@ marks:
 expected: "lines: 10 to 11, for 30 to 60 by the squares. Bog today on 35 to 48 % of Arran by the working set, for 40 by its parts; on 70 to 85 % by the usual, for 86. Few squares wholly bare or wholly bog by the working set"
 drop it if: "lines are over 12: then something in the inputs steps, and that is mended first"
 label: "the working set keeps its own: fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where"
+result:
+  lines: "PASS, both boxes, both sets, all four times. Arran: 10.0 to 10.3 % of bog's borders on kilometre lines (chance 10.0), for 27 to 45 % by the squares' parts and 86 to 87 % by whole squares. Rannoch (30 km, 243000 739000 to 273000 769000): 9.2 to 10.7 % (chance 9.7), for 75 to 81 % by whole squares"
+  sums: >
+    MISSED by the working set, at its worst square: off by 0.048 on Arran (9,000 years ago; 0.020 to 0.035 at the other times) and 0.049 at Rannoch (0.030 to 0.049), for a mark of 0.04. The mean passes: within 0.0014.
+    The usual set passes: 0.020 at most, mean within 0.0009. A square's share by its 25 parts and by its cells may so differ by one part in twenty
+  bog today: "Arran 35.1 % by the working set (41.2 by the squares' parts), 84.6 % by the usual (86.6). Rannoch 34.2 % and 72.6 % (73.6 by whole squares); no working set by squares covers that box. Told, not scored: no map of peat was opened"
+  time: "the working set hardly grows after 9,000 years ago (Rannoch 27, 29, 29, 34 % at 9,000, 6,000, 3,000 and 0), the usual one spreads (31, 60, 68, 73 %)"
+  steep: "bog over 8 degrees is 39 % (working) and 54 % (usual) of Arran's bog today, 46 and 65 % at Rannoch: as by the squares on Arran. The rule for slopes stays unconfirmed"
+  from today: "a file of the last century alone opens and steps a year on both boxes"
+  use: "a run's box lies on whole kilometres"
