@@ -23,6 +23,10 @@ in:
   - paper/evidence.csv
   - paper/tables/
   - scripts/paper.py
+  - scripts/render_paper.py
+  - paper/README.md
+  - examples/catchment.py
+  - examples/README.md
   - paper/gaps.md
   - paper/boundary.md
   - paper/methods.md

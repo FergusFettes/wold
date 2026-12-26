@@ -4,8 +4,8 @@ Turns open maps into ground that a simulated living world can stand on: tiles of
 and peat, sea and climate through the last 11,700 years. It is made for Britain at 1 km. Elsewhere it cuts tiles too, without geology.
 It was made as the ground under weald, a forest model that some pages name; wold runs without it.
 
-**How far to trust it.** Of 25 checks against measurements 11 pass, one passes in part and 13 fail. How much water rivers carry and where they run, the height of land, and most of the weather hold. The width and depth of rivers, water in the soil, wet ground and what soil is made of do not.
-**[The methods report](paper/methods.md)** tells every rule, every score, what was tried and dropped, and what is not known; [the gaps](paper/gaps.md) are listed by number. It has not been reviewed outside the project.
+**How far to trust it.** In the frozen evaluation, of 25 checks against measurements 11 pass, one passes in part and 13 fail. How much water rivers carry and where they run, the height of land, and most of the weather hold. The width and depth of rivers, water in the soil, wet ground and what soil is made of do not.
+**[The methods report](paper/methods.md)** tells every rule, every score, what was tried and dropped, and what is not known; [the gaps](paper/gaps.md) are listed by number. See [how to rebuild the report and PDF](paper/README.md). It has not been reviewed outside the project.
 
 ## Start
 
@@ -15,6 +15,8 @@ Needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux; not Wi
 uv sync
 uv run pytest        # made-up data, no downloads; a few minutes
 ```
+
+The [synthetic catchment example](examples/README.md) runs from terrain and weather to tiles and a monthly water plot using generated inputs.
 
 **[From nothing to a first picture](docs/first-picture.md)** takes three commands and no files prepared by hand. Then, from Python:
 

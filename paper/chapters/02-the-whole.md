@@ -2,34 +2,9 @@
 
 wold does two jobs, one after the other. The **maps** part (chapter 4) reads terrain, rocks and climate once, and sorts the land into habitats and rivers. The **engine** (chapters 5 to 8) then steps water, weather and peat on that ground, year by year. A tree model may stand on it (chapter 9).
 
-```mermaid
-flowchart TD
-  subgraph once [Once, before any run: the maps]
-    A[terrain, 50 m] --> C[which way water runs]
-    R[mapped rivers, lakes, coast] --> C
-    C --> H[eight habitats and their shares of each square]
-    G[rock, loose cover, soil texture] --> H
-    T[average climate, 12 months] --> F[runoff, river lines, flow by month]
-    C --> F
-    H --> S[(store: one record a square kilometre)]
-    G --> S
-    T --> S
-  end
-  subgraph century [Each century, when 11,700 years are run]
-    P[climate of the century] --> Q[peat grows, rots, washes off; sea and tide move; silt settles]
-  end
-  subgraph year [Each year]
-    W[a recorded year's weather on the century's average] --> M[water: leaves, snow, soil, water table, stream; 4 or 20 steps a month]
-    W --> Z[the year's strongest gust]
-    M --> O[drought index, wetness, depth to water]
-  end
-  S --> Q
-  Q --> M
-  F --> M
-  O --> X[trees, in another model]
-  Z --> X
-  X -->|crown cover| M
-```
+![The flow of maps and monthly water through wold. Historical runs supply century conditions. The living model returns crown cover for the next year.](../figures/architecture.png)
+
+*Figure 2.1. Historical runs supply century conditions. The living model returns crown cover for the next year.*
 
 ### 2.1 What there is, and in what units
 

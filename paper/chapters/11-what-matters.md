@@ -33,6 +33,9 @@
 
 These runs grew forests with earlier versions of weald's tree rules, marked in the table, and of wold's water, so they tell which choices matter and not how much wood stands. The version of wold's water was not kept for each table: `experiments/storage.py`, `switches.py` and `bank_steps.py` hold how each was run.
 
+In the 800-year comparisons, dry years changed species composition more than total basal area. In the sites tested, removing the water table or canopy feedback moved basal area most at low-lying Newark. Flood duration had a large effect on simulated banks at all three rivers, conditional on weald's assumed damage rule. The methods supplement gives the individual site results and spread across seeds.
+
+<!-- supplement-only -->
 **Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
 
 | Place | Plentiful | Scarce | Soil storage; weald |
@@ -72,6 +75,8 @@ The first four use two soil layers and a water table (`experiments/storage.py`).
 | no flood harm | 37.0 / 38.1 | 36.4 / 44.2 | 37.3 / 42.7 |
 
 Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a year.
+
+<!-- end-supplement-only -->
 
 ### 11.3 The assumed numbers that matter most
 

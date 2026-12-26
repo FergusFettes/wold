@@ -4,3 +4,4 @@ data/raw/
 out/
 .DS_Store
 .pytest_cache/
+output/

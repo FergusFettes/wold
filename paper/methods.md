@@ -99,34 +99,9 @@ About half the rules, numbers and lookup tables have no source and are assumed; 
 
 wold does two jobs, one after the other. The **maps** part (chapter 4) reads terrain, rocks and climate once, and sorts the land into habitats and rivers. The **engine** (chapters 5 to 8) then steps water, weather and peat on that ground, year by year. A tree model may stand on it (chapter 9).
 
-```mermaid
-flowchart TD
-  subgraph once [Once, before any run: the maps]
-    A[terrain, 50 m] --> C[which way water runs]
-    R[mapped rivers, lakes, coast] --> C
-    C --> H[eight habitats and their shares of each square]
-    G[rock, loose cover, soil texture] --> H
-    T[average climate, 12 months] --> F[runoff, river lines, flow by month]
-    C --> F
-    H --> S[(store: one record a square kilometre)]
-    G --> S
-    T --> S
-  end
-  subgraph century [Each century, when 11,700 years are run]
-    P[climate of the century] --> Q[peat grows, rots, washes off; sea and tide move; silt settles]
-  end
-  subgraph year [Each year]
-    W[a recorded year's weather on the century's average] --> M[water: leaves, snow, soil, water table, stream; 4 or 20 steps a month]
-    W --> Z[the year's strongest gust]
-    M --> O[drought index, wetness, depth to water]
-  end
-  S --> Q
-  Q --> M
-  F --> M
-  O --> X[trees, in another model]
-  Z --> X
-  X -->|crown cover| M
-```
+![The flow of maps and monthly water through wold. Historical runs supply century conditions. The living model returns crown cover for the next year.](figures/architecture.png)
+
+*Figure 2.1. Historical runs supply century conditions. The living model returns crown cover for the next year.*
 
 ### 2.1 What there is, and in what units
 
@@ -445,6 +420,10 @@ $D$ in m, $s$ the slope in degrees. The shape is landsim's; no survey is behind 
 
 ### 4.9 Crossings and narrow places
 
+The cutter can identify where paths through the terrain converge, such as narrow valleys and river crossings. This is a terrain measure and does not predict settlement or traffic. The methods supplement gives the rules and the tests.
+
+<!-- supplement-only -->
+
 **wold can say where the ways across a piece of land squeeze together.** This is for whoever moves over it, beast or trader, and nothing in the water or the trees uses it (rule `gates`).
 
 1. One starting place is set in each square of 2 km. The cheapest way between every pair is found, over a map of what each pixel costs to cross.
@@ -452,6 +431,8 @@ $D$ in m, $s$ the slope in degrees. The shape is landsim's; no survey is behind 
 3. Its *stretch* is the ground that 0.8 of its ways pass one after the other.
 
 All its numbers are assumed. **It is not steady:** on coarser pixels or in a larger box it finds too few of the same gates (checks 6.11 and 6.12, chapter 10). No gate has been checked against a record of movement.
+
+<!-- end-supplement-only -->
 
 ### 4.10 The store
 
@@ -523,9 +504,9 @@ The layer thickness, the half and the order of drawing are priors. The share of 
 
 **Drought index**, passed to weald: water drawn over water wanted, over months of 5.5 °C or more. It is adapted from Bugmann (1996, eq. 6), who gives the shortfall and not the share met, and over the whole year. weald stops a tree's growth when it falls to a limit set by species: 0.75 for oak and ash, 0.92 for alder.
 
-**Water drawn from rock and deep soil.** With `deep=True`, roots on bare chalk may draw from measured rock storage. `deep="low"` and `deep="high"` also apply the bounds in `DEEP_ENDS` to clay and sand, with separate capacities under crowns and grass. In the deep-store solver, let $w$ be water held, $W_*$ the threshold for full supply, and $i$ and $d$ the inflow and demand rates. Roots draw $d$ above $W_*$ and $dw/W_*$ below it. The solver integrates the linear and exponential segments analytically and sends overflow to drainage. The exact integration is for this store given steady rates in a step. Other processes can still depend on the number of steps.
+**Water drawn from rock and deep soil.** With `deep=True`, roots on bare chalk may draw from measured rock storage. `deep="low"` and `deep="high"` also apply the bounds in `DEEP_ENDS` to clay and sand, with separate capacities under crowns and grass. In the deep-store solver, let $w$ be water held, $W_*$ the threshold for full supply, and $i$ and $d$ the inflow and demand rates. Roots draw $d$ above $W_*$ and $d\,w/W_*$ below it. The solver integrates the linear and exponential segments analytically and sends overflow to drainage. The exact integration is for this store given steady rates in a step. Other processes can still depend on the number of steps.
 
-`thin=True` uses mapped depth classes and slope on bare chalk and limestone. It requires a store with `depth_class`. In the tested chalk runs, depth had little effect on drought when the rock store was on. Limestone has no calibrated rock-water store, so drought there can be exaggerated. The deep-store experiment reported smaller annual flow errors at nine chalk build gauges. These are option checks on selected ground, with uncertain transfer to other rocks and regions (`experiments/deep_store.yaml`).
+`thin=True` uses mapped depth classes and slope on bare chalk and limestone. It requires a store with `depth_class`. In the tested chalk runs, depth had little effect on drought when the rock store was on. Limestone has no calibrated rock-water store, so drought there can be exaggerated. The deep-store experiment reported smaller annual flow errors at nine chalk build gauges. These are option checks on selected ground, with uncertain transfer to other rocks and regions (`experiments/deep_store.yaml`, `GAP 31`).
 
 ### 5.4 Water table
 
@@ -886,7 +867,7 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 ### 9.2 Ground on finer cells
 
-`FineGround` joins a fine tile store to a `MapGround` run over the same window. The bounds follow whole kilometres, the fine cells divide a kilometre (for example 100, 250 or 500 m), and both stores use the same habitat classes. The square runs the water balance and river routing. Its water is passed to the fine cells by habitat. If a fine cell has a habitat absent from the square, it takes water from the nearest class in order of wetness. Crown cover comes back from the fine cells to the square by habitat and area. The fine grid does not solve lateral groundwater flow between its cells.
+`FineGround` joins a fine tile store to a `MapGround` run over the same window. The bounds follow whole kilometres, the fine cells divide a kilometre (for example 100, 250 or 500 m), and both stores use the same habitat classes. The square runs the water balance and river routing. Its water is passed to the fine cells by habitat. If a fine cell has a habitat absent from the square, it takes water from the nearest class in order of wetness. Crown cover comes back from the fine cells to the square by habitat and area. Lateral groundwater flow between fine cells is outside this calculation (`GAP 30`).
 
 Fine cells can use century climate adjusted for their elevation difference from the square and share its year-to-year weather departures. With a moving coast, cells in today's store are water until exposed. Soil maturity counts from exposure, and peat has time to form before the ground can become bog. Land outside today's fine store stays water. Fine cells can carry a square's bog down onto its gentlest ground, or take their own bog from cell-grown peat (8.1). These are two ways to place bog within the square. Both use the square's open-bog water.
 
@@ -902,7 +883,7 @@ With `yearly_level=True`, `MapGround` supplies the current year's monthly water 
 
 **The evidence is mixed.** Of 25 checks 11 pass, one passes in part and 13 fail. How much water rivers carry in a year, and where they run, mostly holds; their width, depth and level do not. The height of low ground holds and its slope does not. Runs of dry and cold years hold, as do gusts on German hills; gusts on British low ground do not. Water in the soil, wet ground, and what the soil is made of mostly fail.
 
-**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the version this report describes, and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
+**How to read the table.** Places were dealt by chance into a building part, a test part and, where there are enough, a sealed part that no one has opened. Rules were made on the building part. The scores are of the test part, or of all places where the check has no parts. *Looks before* says how often the same test part had been scored by earlier versions; it was then read once more, all sixteen checks that have one together, at the frozen evaluation version (Appendix D), and nothing was changed for what came out. The counts for 3.1 and 3.2 hold one look made outside the checks, for the rule of how a river's months are made. After a look a test part is no longer fresh, so a pass on it means that the rule still holds, not that it is proved. *Changed after a look* names what was. In one case, winter against summer flow, a pass followed two failures on the same gauges. In another, days over the bank, the test part itself chose the rule. The *simplest rule* is one number for all, the commonest class, or luck. The marks are the project's own, set before the first look but where the table says otherwise.
 
 "Judged by" names what wold was measured against, not another model; section 1.1 says more, and why lidar is there.
 
@@ -960,6 +941,10 @@ The test suite checks these, on made-up data:
 - Every rule and number has a record of its source.
 
 ### 10.3 Other evidence
+
+Soil moisture from the engine tracks the seasonal cycle at the 43 COSMOS-UK sites better than monthly departures. River widths work better on the three larger rivers checked than on the two upland streams. Also in the methods supplement are separate checks on acidity, fen and bog water, floodplains and gusts. They describe where the model falls short even when a rule improves an aggregate score.
+
+<!-- supplement-only -->
 
 **Channel width (not fitted).** Rule against mapped river (`experiments/river_width.py`):
 
@@ -1051,6 +1036,9 @@ The bulletin's own text puts 35 m/s at Larkhill once in 20 years where its figur
 **Places already looked at.** Their measurements have been read, or a number of the model comes from them, so none can test wold again: the six bogs above; Hunworth, and the five floodplains of section 5.4; Wicken Fen, with Chippenham and Catfield Fens; two Irish raised bogs and West Sedgemoor, whose peat gave numbers; the paired streams of Balquhidder; and one more bog, whose published share of time near the surface was seen when the floor was made. No water level of the Irish bogs or of West Sedgemoor has set or judged anything in wold, and none may.
 
 **Not evaluated:** habitat areas, and drainage in mm (`GAP 15`).
+<!-- end-supplement-only -->
+
+<!-- supplement-only -->
 
 ### 10.4 Why the checks of ground, rivers and crossings fail
 
@@ -1068,6 +1056,10 @@ Scores are of the test parts at the freeze, where a check has parts. Causes mark
 
 **Narrow places (6.11, 6.12).** Of the 20 costliest gates found on pixels of 50 m, 13 are found again at 100 m and 11 at 250 m, where 15 were asked and luck gives fewer than one. When the box about them doubles, 9 are found again, and 14 if 10 km of land round the box is counted in. A likely cause is that a river that can be waded and one that cannot fall into one pixel. **Gates should be read as places to look at and not as findings,** and worked on 50 m pixels with at least 10 km of land about the box.
 
+<!-- end-supplement-only -->
+
+<!-- supplement-only -->
+
 ### 10.5 Why the checks of water, soil and gusts fail
 
 **Water in the ground (2.4, 4.1).** wold has one water table for each square kilometre, drained by its stream. In chalk and sandstone the true table lies deep under hills and swings with the rock; in clay country rain stands on tight subsoil far above any table. wold has neither, so it says less than the plain guess of "deep" about wells, and finds none of 41 gleyed soils, those wet long enough each year to lose their rust colour. Two repairs were tried and are off: a table by rock, and water perched on subsoil (chapter 13). *Do not use wold for how wet a clay soil is, or for how deep a well stands.*
@@ -1081,6 +1073,8 @@ Scores are of the test parts at the freeze, where a check has parts. Causes mark
 **The same answer (0.2)** passes in the part tested, places alone, in a batch and in pieces. Rivers cut from a box have not been compared with the national run.
 
 **Two in combination.** Ground without mapped peat, on clay, in the hills or by a flashy stream is where wold is least to be trusted: several of its failures meet there.
+
+<!-- end-supplement-only -->
 
 ## 11. What matters and what does not
 
@@ -1117,6 +1111,9 @@ Scores are of the test parts at the freeze, where a check has parts. Causes mark
 
 These runs grew forests with earlier versions of weald's tree rules, marked in the table, and of wold's water, so they tell which choices matter and not how much wood stands. The version of wold's water was not kept for each table: `experiments/storage.py`, `switches.py` and `bank_steps.py` hold how each was run.
 
+In the 800-year comparisons, dry years changed species composition more than total basal area. In the sites tested, removing the water table or canopy feedback moved basal area most at low-lying Newark. Flood duration had a large effect on simulated banks at all three rivers, conditional on weald's assumed damage rule. The methods supplement gives the individual site results and spread across seeds.
+
+<!-- supplement-only -->
 **Do dry years change the forest?** Individual trees, 800 years, five seeds, real year-to-year weather against the average year. Change in basal area, with seed plentiful and scarce, and half the width of the 95 % range over seeds:
 
 | Place | Plentiful | Scarce | Soil storage; weald |
@@ -1156,6 +1153,8 @@ The first four use two soil layers and a water table (`experiments/storage.py`).
 | no flood harm | 37.0 / 38.1 | 36.4 / 44.2 | 37.3 / 42.7 |
 
 Ten times less scour adds 1 to 2 m² a hectare while the bank floods 40 days a year.
+
+<!-- end-supplement-only -->
 
 ### 11.3 The assumed numbers that matter most
 
@@ -1229,6 +1228,8 @@ Half of wold is assumed. These are the assumptions known to move a result, and b
 | **GAP 27** | **On a map a river is one square wide.** Its water is handed down from square to square, but not out over a wide plain. | Squares beside a great lowland river run short: the Fens' floodplain is near the surface in winter on 4 % of its ground, for 21 % when nothing limits the river. | A river's reach over flat ground at its own level. | 53 % of the Fens' floodplain is in squares that drain less than 5 km². Where the sea holds rivers up no limit is set, which covers half of it 3,000 years ago and none 7,000 years ago. The runs of single places have no net: there a stream still lends the same water in every square it passes, 5.9 m³/s from June to September in the Fens, where the largest river carries 7.9 (`lent_water.yaml`). |
 | GAP 28 | **Map runs through time have no floor at the sea's level and no river level under the bank,** unless asked for by name (`shore`). Single places have both, and so have runs of today's ground that are given the river lines. | Without the river lines, tidal low ground and riverbanks lie too deep on today's ground. In runs through time little changes. | Through time, woods grown both ways on a tidal and a riverside box. | Five boxes, 9,587 squares. Today's ground: the floor lifts summer water by 0.4 m on tidal floodplain and 0.9 on tidal valley floor, the river's level by 0.4 m under banks. Runs through time: 0.0 and 0.2 m by the floor; by the river's level 0.0 to 0.1 m off the tide, and tidal banks 0.1 to 0.6 m drier in winter (`map_shore.yaml`). |
 | **GAP 29** | **Hill soil does not drain to its streams.** Only bogs use the distance to a stream. Mineral soil lets water down into the rock, or sheds it at once; none runs sideways through the soil to a burn, and none stands on a pan or a tight subsoil. | Hillsides show no wet foot and dry shoulder within a square, and peat cannot start on moors of open sandstone. | Flow by depth in British hill podzols, and wells along one hillside. | Of 23 dated peats lost when streams are put where the map has them, 17 lie on sandstone or conglomerate with no drift (`north_bogs.yaml`). On one slope in Sweden summer water stood 0.34 m down near the stream and 0.95 m further than 60 m from it (Seibert 2003). |
+| GAP 30 | **Fine grids share square-scale water.** Water is passed to fine habitats by the square's run. | Fine terrain and a cell-level peat boundary can show where ground differs while fine-scale water depths still inherit a coarser balance. | An observed cross-section of water levels over several fine habitats. | The grid-line test of cell-grown bog measures its shape. Accuracy of fine-scale water remains open. |
+| GAP 31 | **Root water below soil is poorly constrained outside chalk.** The clay and sand stores have low and high scenarios. Limestone has no rock store. | Thin limestone can give too many dry years. Differences across rock boundaries partly reflect which stores are represented. | Independent measurements of water taken below the soil, with annual flow and seasonal drought checks by rock. | Nine chalk build gauges favoured the added store for annual runoff. They do not separate use by roots from underground losses from the surface catchment. |
 
 ## 13. Rules tried and dropped
 

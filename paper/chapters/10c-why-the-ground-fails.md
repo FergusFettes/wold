@@ -1,3 +1,5 @@
+<!-- supplement-only -->
+
 ### 10.5 Why the checks of water, soil and gusts fail
 
 **Water in the ground (2.4, 4.1).** wold has one water table for each square kilometre, drained by its stream. In chalk and sandstone the true table lies deep under hills and swings with the rock; in clay country rain stands on tight subsoil far above any table. wold has neither, so it says less than the plain guess of "deep" about wells, and finds none of 41 gleyed soils, those wet long enough each year to lose their rust colour. Two repairs were tried and are off: a table by rock, and water perched on subsoil (chapter 13). *Do not use wold for how wet a clay soil is, or for how deep a well stands.*
@@ -11,3 +13,5 @@
 **The same answer (0.2)** passes in the part tested, places alone, in a batch and in pieces. Rivers cut from a box have not been compared with the national run.
 
 **Two in combination.** Ground without mapped peat, on clay, in the hills or by a flashy stream is where wold is least to be trusted: several of its failures meet there.
+
+<!-- end-supplement-only -->

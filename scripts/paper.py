@@ -3,6 +3,7 @@
 uv run python scripts/paper.py"""
 
 import csv
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -103,12 +104,25 @@ def references() -> str:
     return "\n".join(out)
 
 
-def build(tables: dict | None = None) -> str:
+def build(tables: dict | None = None, *, main: bool = False) -> str:
     tables = report_tables() if tables is None else tables
     shared = (PAPER / "boundary.md").read_text().split("\n", 1)[1].strip().replace("(a gap)", "(`GAP 14`)")
-    text = "\n".join(p.read_text().replace("](../", "](") for p in sorted((PAPER / "chapters").glob("*.md")))
+    chapters = sorted((PAPER / "chapters").glob("*.md"))
+    text = "\n".join(p.read_text().replace("](../", "](") for p in chapters if not main or not p.name.startswith("80-"))
+    if main:
+        text = re.sub(r"<!-- supplement-only -->.*?<!-- end-supplement-only -->", "", text, flags=re.DOTALL)
+        appendix = next(p.read_text() for p in chapters if p.name.startswith("80-"))
+        availability = appendix.split("## Appendix D. Versions, inputs and reproduction\n", 1)[1].split("## Appendix E.", 1)[0]
+        text = text.replace("## References", "## Code and data availability\n" + availability + "## References", 1)
     count = _table(list(tables["count"][0]), [list(row.values()) for row in tables["count"]])
-    for name, part in {"boundary": shared, "count": count, "scores": scores(), "trust": scores(short=True), "assumed": assumed(tables), "gaps": gaps(), "rules": rules(tables), "numbers": numbers(tables), "data": data(), "references": references()}.items():
+    parts = {"boundary": shared, "count": count, "scores": scores(), "trust": scores(short=True),
+             "assumed": assumed(tables), "gaps": gaps(), "references": references()}
+    if main:
+        parts["scores"] = "The full score table, including sample sizes and look counts, is in the methods supplement."
+        parts["gaps"] = "The numbered gap register is in the methods supplement."
+    else:
+        parts.update(rules=rules(tables), numbers=numbers(tables), data=data())
+    for name, part in parts.items():
         text = text.replace("{{" + name + "}}", part)
     return text
 

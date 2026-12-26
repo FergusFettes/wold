@@ -201,6 +201,10 @@ $D$ in m, $s$ the slope in degrees. The shape is landsim's; no survey is behind 
 
 ### 4.9 Crossings and narrow places
 
+The cutter can identify where paths through the terrain converge, such as narrow valleys and river crossings. This is a terrain measure and does not predict settlement or traffic. The methods supplement gives the rules and the tests.
+
+<!-- supplement-only -->
+
 **wold can say where the ways across a piece of land squeeze together.** This is for whoever moves over it, beast or trader, and nothing in the water or the trees uses it (rule `gates`).
 
 1. One starting place is set in each square of 2 km. The cheapest way between every pair is found, over a map of what each pixel costs to cross.
@@ -208,6 +212,8 @@ $D$ in m, $s$ the slope in degrees. The shape is landsim's; no survey is behind 
 3. Its *stretch* is the ground that 0.8 of its ways pass one after the other.
 
 All its numbers are assumed. **It is not steady:** on coarser pixels or in a larger box it finds too few of the same gates (checks 6.11 and 6.12, chapter 10). No gate has been checked against a record of movement.
+
+<!-- end-supplement-only -->
 
 ### 4.10 The store
 
