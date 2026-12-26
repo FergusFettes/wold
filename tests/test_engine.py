@@ -18,7 +18,7 @@ from wold.engine import (
     swing,
 )
 from wold.engine import water as eq
-from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full, hill_speed
+from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full
 from wold.engine.flood import flood_months
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, TEXTURES, VALUE, P
 from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
@@ -684,28 +684,6 @@ def test_tight_ground_must_say_how_it_leaks():
         Engine(replace(PLACES, perch=np.full(PLACES.area.shape, 0.3)), *_levels(), cover="grass")
     with pytest.raises(ValueError, match="shares"):
         parted(PLACES, [(np.full(3, 0.6), 0.3, 1.0), (np.full(3, 0.6), 0.3, 1.0)])
-
-
-def test_hill_soil_sheds_water_at_its_measured_speed():
-    """Over a tight layer, by name: 0.72 m down on the Swedish slope the speeds come from, slope tells where texture hardly lets it, and the books close."""
-    layer, far, tan, rain = 1.0, 60.0, 8 / 120, 0.325 / 2 / 183  # experiments/hill_speed.yaml
-    k = hill_speed(layer) / 1000
-    assert layer - rain / (k * (np.pi**2 * layer / (4 * far**2) + tan / (2 * far))) == pytest.approx(0.72, abs=0.005)
-    assert hill_speed(0.05) == hill_speed(0.1) == pytest.approx(8600) and hill_speed(0.3) > hill_speed(1.0)
-    one = np.ones((2, 1))
-    p = Places(["gentle", "steep"], ["steep"], one, one, 20 * one, 0 * one, np.full((2, 1), "loam"), slope=np.array([[0.05], [0.35]]), to_channel=np.full(2, 140.0), perch=0.3 * one, perch_leak=0.2 * one)
-    got = {}
-    for name in ("texture", "podzol"):
-        e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass", hill_speed=name)
-        c = {k: np.broadcast_to(np.asarray(v, float).reshape(-1, 12)[0], (1, 2, 12)) for k, v in (("tas", TAS), ("pr", 2 * PR), ("pet", PET))}
-        for _ in range(4):
-            y = e.year(c)
-        assert np.abs(e.residual()).max() < 1e-9 and Engine(p, **e.settings()).hill_speed == name
-        got[name] = e._seep[..., 0].ravel(), np.nan_to_num(y["wetness"][0, :, 0])
-    assert (got["podzol"][0] < got["texture"][0] / 20).all() and got["podzol"][0][1] < got["podzol"][0][0] / 5
-    assert (got["podzol"][1] <= got["texture"][1] + 1e-9).all()
-    with pytest.raises(ValueError, match="hill soil"):
-        Engine(p, ["simple"], ["simple"], ["off"], hill_speed="fast")
 
 
 def test_the_months_mean_level_loses_no_water_and_nears_many_steps():

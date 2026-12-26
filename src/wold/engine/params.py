@@ -50,8 +50,6 @@ P = {
     "gust_spread": (0.075, "measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust"),
 }
 VALUE = {k: v[0] for k, v in P.items()}
-# How fast water runs sideways through hill soil: mm a day down to `even` m, then ten times slower each `tenfold` m (Seibert et al. 2003, Svartberget, a podzol on till).
-HILL_SPEED = {"top": 8600.0, "even": 0.1, "tenfold": 0.45}
 
 # Water roots draw from soil and rock together, by what lies under the soil with no drift between: mm given in full, and mm held in all. A rock not named here has
 # the soil's own water alone. Chalk: Wellings 1984 (full use to 175 to 200 mm, grass and barley in Hampshire), and the store that gives the 305 mm gone and August's use

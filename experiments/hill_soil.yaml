@@ -3,7 +3,7 @@ tried before, not to be tried again as if new:
   as a rule for bogs: "dropped (hill_held.yaml). Ground whose soil cannot carry the rain over a layer holds more wet soils in the pits, 0.55 for 0.25, but names mapped peat no better than slope alone, -1.6 to +2.5 points. So this is not expected to mend where bogs lie"
   water perched on tight ground, by texture's speed: "off (perched.yaml). Little better than the share of tight ground says by itself; rivers no better"
   the speeds: "Svartberget's put the water 0.72 m down on the slope they come from, measured some 0.70 (hill_speed.yaml). That checks the form and not the numbers"
-in the engine now, off: "`Engine(hill_speed='podzol')`, Svartberget's speeds over a tight layer in place of texture's. The leak through the layer is given by the caller: 0.2 and 1 mm a day are the two ends"
+tried in the engine and taken out: "Svartberget's speeds over a tight layer in place of texture's, as an option, `hill_speed`, for one day. Taken out after Dun Fell, below; hill_soil.py now puts them in by itself. The leak through the layer: 0.2 and 1 mm a day are the two ends"
 what is missing: "a hillside it was not made from: tubes in mineral soil at two distances or more from a stream, a year or more, in Britain. Asked of the librarian on 26 December 2026, who was asked to tell no water level"
 hillsides found, by the librarian, who has told no level of any:  # layouts only
   Dun Fell, north Pennines: "gley, horizons to 1.0 to 1.1 m, steep grass by a headwater. Six tubes in two rows, ground at 696.42, 695.72, 693.66, 693.93, 692.73 and 691.17 m, stream gauge at 690. Hourly from 2023, a year or more. Open Government Licence, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2. The way from tube to stream is not given"
@@ -38,5 +38,5 @@ Dun Fell, result:  # hill_soil.py score; 21 months of 20 days or more, 15,070 ho
   against the forecast: "failed as foretold, and by twice as much. WRONG on the ground: 0.2 to 0.4 m was expected in winter and 0.4 to 0.7 in summer. It is wet to the top all year"
   wet foot, dry shoulder: "not here. The upper well is the wetter by 0.2 m, for the lower stands on the edge of a gully"
   the British speeds: "0.07 to 0.11 m out, no better than texture. A bank at the brim cannot tell slow speeds apart"
-  so: "on this gley Svartberget's speeds are far too fast, and the engine's own do well enough. One well: it does not speak for podzols, nor for dry sandstone. The option stays off, and is not to be used for British hill trees as hill_speed.yaml advised"
+  so: "on this gley Svartberget's speeds are far too fast, and the engine's own do well enough. One well: it does not speak for podzols, nor for dry sandstone. The option was taken out of the engine, and the speeds are not to be used for British hill trees as hill_speed.yaml advised"
   spent: "Dun Fell. Hafren is unread, the only podzol among the four that is near its stream; its levels stand in figures"

@@ -103,8 +103,6 @@ in:
   - experiments/held_fen.py
   - experiments/hill_pairs.py
   - experiments/hill_pairs.yaml
-  - experiments/hill_speed.py
-  - experiments/hill_speed.yaml
   - experiments/hill_storms.py
   - experiments/hill_terrain.py
   - experiments/holds.py

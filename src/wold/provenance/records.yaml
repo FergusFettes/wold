@@ -377,14 +377,6 @@ rules:
     read: own
     how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one
     numbers: {4: of the drainage time, 1000: mm in a metre}
-  speed of water through hill soil:
-    code: [engine.core.hill_speed]
-    equation: 'K(z) = 8.6 m a day down to 0.1 m, then ten times slower each 0.45 m; its mean over the soil above the layer'
-    status: adapted
-    cite: 'Seibert et al. 2003, Svartberget'
-    read: source
-    how: 'off unless `Engine(hill_speed="podzol")`, and only over a tight layer. One slope in Sweden, a podzol on till. It fails on a wet gley at Dun Fell, 0.45 m too deep or more, where the speed by texture is 0.09 out or less (experiments/hill_speed.yaml, hill_soil.yaml)'
-    numbers: {10: tenfold}
   fen:
     code: [engine.core.Engine._fenny]
     equation: 'low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room'
@@ -1260,7 +1252,6 @@ tables:     # lookup tables and single constants in the modules
   engine.params.RIVER_LAID: {status: prior, cite: '', what: texture of banks and floodplains}
   engine.params.FIXED_INDEX: {status: prior, cite: '', what: drought index where soil water is off}
   engine.params.NITROGEN: {status: prior, cite: '', what: 'nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found'}
-  engine.params.HILL_SPEED: {status: published, read: source, cite: 'Seibert et al. 2003, Svartberget', what: 'speed of water through a hill podzol, mm a day at the top, the depth it holds to, and the depth over which it falls tenfold'}
   engine.params.ROCK_WATER: {status: measured, read: data, cite: Environment Agency Hydrology API, what: "memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997"}
   engine.params.NITROGEN_ROCK: {status: prior, cite: '', what: which ground a rock counts as for nitrogen}
   engine.params.NITROGEN_COVER: {status: prior, cite: '', what: which ground a surface layer counts as for nitrogen}

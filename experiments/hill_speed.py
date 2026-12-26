@@ -39,7 +39,7 @@ def slope() -> None:
 
 
 def slab(speed):
-    def _slab(p, deep, *_):  # the engine now names its speed as well; here `speed` stands for it
+    def _slab(p, deep):
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
         k = k / 1000 if speed is None else speed(deep)
         far = np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
