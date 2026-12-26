@@ -3,20 +3,25 @@
 uv run python experiments/highland_box.py check X,Y[,SIDE] ...      # clear, partly blank or refused; opens no map
 uv run python experiments/highland_box.py open [SIDE]               # every corner whose box is clear and holds no kept square
 uv run python experiments/highland_box.py cover X,Y[,SIDE] OUT.npz
+uv run python experiments/highland_box.py peat X,Y[,SIDE] OUT.npz    # only for a box on the written list; notes the opening in the register
 uv run python experiments/highland_box.py ground X,Y[,SIDE] FOLDER"""
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import cover_today
+import mapped_peat
 import numpy as np
 import yaml
 
 HERE = Path(__file__).parent
 KINDS = yaml.safe_load((HERE / "cover_rannoch.yaml").read_text())["kinds"]
-OPENED = yaml.safe_load((HERE / "mapped_peat.yaml").read_text())["boxes"]
-SHUT = yaml.safe_load(Path(__file__).with_suffix(".yaml").read_text())["kept"]["islands"]
+OPENED = mapped_peat.SAID["boxes"]
+SAID = yaml.safe_load(Path(__file__).with_suffix(".yaml").read_text())
+SHUT = SAID["kept"]["islands"]
+LIST, REGISTER = (Path(SAID["peat"][k]).expanduser() for k in ("list", "register"))
 CELL, FINE, KM = 100, 10, 1000
 
 
@@ -57,24 +62,13 @@ def mask(b):
     return free()[1230 - b[3] // KM : 1230 - b[1] // KM, b[0] // KM : b[2] // KM]
 
 
-def rectangles(ok):
-    """The true cells of `ok` as rectangles, (row, column, row after, column after)."""
-    out, top = [], 0
-    for r in range(1, len(ok) + 1):
-        if r == len(ok) or (ok[r] != ok[top]).any():
-            edge = np.flatnonzero(np.diff(np.concatenate([[0], ok[top].astype(int), [0]])))
-            out += [(top, a, r, b) for a, b in edge.reshape(-1, 2)]
-            top = r
-    return out
-
-
 def cover(b, out):
     if Path(out).exists():
         raise FileExistsError(out)
     ok, k = mask(b), CELL // FINE
     fine = np.zeros(((b[3] - b[1]) // FINE, (b[2] - b[0]) // FINE), "uint8")
     n = KM // FINE
-    for r, c, r1, c1 in rectangles(ok):
+    for r, c, r1, c1 in mapped_peat.rectangles(ok):
         fine[r * n : r1 * n, c * n : c1 * n] = cover_today.scotland((b[0] + int(c) * KM, b[3] - int(r1) * KM, b[0] + int(c1) * KM, b[3] - int(r) * KM), "HLCM_2024_EUNIS_LEVEL2")
     if odd := set(np.unique(fine)) - {0} - {c for v in KINDS.values() for c in v}:
         raise ValueError(f"classes not named: {odd}")
@@ -85,6 +79,27 @@ def cover(b, out):
     np.savez_compressed(out, head=json.dumps(head), **got)
     Path(out).chmod(0o444)
     print(f"{out}: {ok.mean():.0%} of the box; its cells add to {np.nanmin(sum(got.values())):.3f} or more")
+
+
+def listed(b):
+    """Whether the peat map is dealt for this box."""
+    named = [line.split("#")[0].strip() for line in LIST.read_text().splitlines()] if LIST.exists() else []
+    return b in [box(n) for n in named if n]
+
+
+def peat(b, out):
+    """Scotland's mapped peat, off unless the box is on the written list or inside one that was opened before."""
+    ok = mask(b)
+    if not any(b[0] >= x0 and b[1] >= y0 and b[2] <= x1 and b[3] <= y1 for x0, y0, x1, y1 in OPENED.values()):
+        if not listed(b):
+            raise SystemExit(f"refused: the box is not on {LIST}")
+        if Path(out).exists():
+            raise FileExistsError(out)
+        line = f"SCOTTISH PEAT MAP OPENED by orch 5fdc3d43 for wights' box {b[0]} {b[1]} {b[2]} {b[3]}"
+        if line not in REGISTER.read_text():
+            with REGISTER.open("a") as f:
+                f.write(f"- {date.today():%d %b %Y}: {line}: {ok.sum()} squares of 1 km, SPENT for judging wold's bog; {(~ok).sum()} kept squares in it not asked for. (wold experiments/highland_box.py)\n")
+    mapped_peat.cut(b, ok, out)
 
 
 def ground(b, out):
@@ -117,4 +132,4 @@ if __name__ == "__main__":
         for x, y in clear(*rest):
             print(f"{x},{y}")
     else:
-        {"cover": cover, "ground": ground}[do](box(rest[0]), rest[1])
+        {"cover": cover, "peat": peat, "ground": ground}[do](box(rest[0]), rest[1])

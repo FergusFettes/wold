@@ -33,6 +33,17 @@ def split(bounds):
     return part
 
 
+def rectangles(ok):
+    """The true cells of `ok` as rectangles, (row, column, row after, column after)."""
+    out, top = [], 0
+    for r in range(1, len(ok) + 1):
+        if r == len(ok) or (ok[r] != ok[top]).any():
+            edge = np.flatnonzero(np.diff(np.concatenate([[0], ok[top].astype(int), [0]])))
+            out += [(top, a, r, b) for a, b in edge.reshape(-1, 2)]
+            top = r
+    return out
+
+
 def tile(box):
     raw = json.loads(cover_today.get(WFS, service="WFS", version="2.0.0", request="GetFeature", typeNames=LAYER, propertyName="the_geom,importance", outputFormat="application/json", srsName="EPSG:27700", bbox=",".join(map(str, box)) + ",EPSG:27700"))
     if raw["numberMatched"] != len(raw["features"]):
@@ -40,29 +51,33 @@ def tile(box):
     clip = shapely.box(*box)
     out = [(shapely.make_valid(shapely.geometry.shape(f["geometry"])).intersection(clip), CODES.index(int(f["properties"]["importance"])) + 1) for f in raw["features"]]
     out = [(g, v) for g, v in out if g.area > 0]
-    n = TILE // FINE
-    return rasterize(out, out_shape=(n, n), transform=from_origin(box[0], box[3], FINE, FINE), fill=0, dtype="uint8") if out else np.zeros((n, n), "uint8")
+    shape = (box[3] - box[1]) // FINE, (box[2] - box[0]) // FINE
+    return rasterize(out, out_shape=shape, transform=from_origin(box[0], box[3], FINE, FINE), fill=0, dtype="uint8") if out else np.zeros(shape, "uint8")
 
 
 def take(which, out):
+    cut(SAID["boxes"][which], split(SAID["boxes"][which]) > 0, out)
+
+
+def cut(bounds, squares, out):
+    """The classes on the squares of 1 km that are true; no others are asked for."""
     if Path(out).exists():
         raise FileExistsError(out)
-    bounds = x0, y0, x1, y1 = SAID["boxes"][which]
-    ok, n = np.kron(split(bounds) > 0, np.ones((1000 // CELL,) * 2, bool)), TILE // FINE
-    fine = np.zeros(((y1 - y0) // FINE, (x1 - x0) // FINE), "uint8")
-    for x in range(x0, x1, TILE):
-        for y in range(y0, y1, TILE):
-            box = x, y, min(x + TILE, x1), min(y + TILE, y1)
-            i, j = (y1 - y - TILE) // FINE, (x - x0) // FINE
-            got = tile((x, y, x + TILE, y + TILE))
-            fine[max(i, 0) : i + n, j : j + n] = got[max(-i, 0) :, : (box[2] - x) // FINE]
+    x0, y0, x1, y1 = bounds
+    fine, n, km = np.zeros(((y1 - y0) // FINE, (x1 - x0) // FINE), "uint8"), TILE // 1000, 1000 // FINE
+    for i in range(0, len(squares), n):
+        for j in range(0, squares.shape[1], n):
+            for r, c, r1, c1 in rectangles(squares[i : i + n, j : j + n]):
+                r, c, r1, c1 = int(r) + i, int(c) + j, int(r1) + i, int(c1) + j
+                fine[r * km : r1 * km, c * km : c1 * km] = tile((x0 + c * 1000, y1 - r1 * 1000, x0 + c1 * 1000, y1 - r * 1000))
+    ok = np.kron(squares, np.ones((1000 // CELL,) * 2, bool))
     k = CELL // FINE
     shares = {name(c): np.where(ok, (fine == i + 1).reshape(ok.shape[0], k, ok.shape[1], k).mean((1, 3)), np.nan).astype("f4") for i, c in enumerate(CODES)}
     shares["peat"] = sum(shares[name(c)] for c in SAID["peat"])
     head = dict(box=bounds, cell_m=CELL, crs="EPSG:27700", row_0="north", unit="share of the cell", classes={name(c): SAID["classes"][c] for c in CODES}, peat="classes 1, 2 and 5", depth="none in the map", blank="nan: left out, not asked of the split", source=SAID["source"], licence="Open Government Licence v3.0", credit=SAID["credit"])
     np.savez_compressed(out, head=json.dumps(head), **shares)
     Path(out).chmod(0o444)
-    print(which, f"no class on {(fine == 0).mean():.2%}")
+    print(f"{out}: {squares.mean():.0%} of the box; no class on {(fine == 0)[np.kron(squares, np.ones((km, km), bool))].mean():.2%} of it")
 
 
 def cells(which, mapped, ready, parts, usual):
