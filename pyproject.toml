@@ -1,5 +1,5 @@
 [project]
-name = "wold"
+name = "wold-ground"  # PyPI refuses "wold" as too like "woid"; the module and the command are wold
 version = "0.1.0"
 description = "Ground for simulated living worlds, from open maps: terrain, habitats, soil water, rivers and storms of Great Britain, today and through 11,700 years"
 readme = "README.md"
@@ -68,6 +68,9 @@ Documentation = "https://github.com/FergusFettes/wold/blob/main/docs/public.md"
 [build-system]
 requires = ["uv_build>=0.9.28,<0.10.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "wold"
 
 [dependency-groups]
 dev = [

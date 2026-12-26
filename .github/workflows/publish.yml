@@ -25,7 +25,7 @@ jobs:
           TOKEN: ${{ secrets.UV_PUBLISH_TOKEN }}
         run: |
           version=$(uv version --short)
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/wold/$version/json")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/wold-ground/$version/json")
           echo "wold $version: PyPI answers $code"
           if [ "$code" = 200 ]; then echo "::notice::wold $version is on PyPI already"
           elif [ "$code" != 404 ]; then echo "::error::PyPI does not say whether wold $version is there"; exit 1

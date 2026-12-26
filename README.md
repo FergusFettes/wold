@@ -14,7 +14,7 @@ Combines OS Terrain 50, OS Open Rivers, OS VectorMap District, BGS Geology 625k,
 ## Start
 
 ```sh
-uv add wold        # or: pip install wold
+uv add wold-ground   # or: pip install wold-ground; in Python it is `import wold`
 ```
 
 Stream any box of Great Britain straight from [fergusfettes/wold-gb](https://huggingface.co/datasets/fergusfettes/wold-gb) — no raw maps, no CEDA account, and only the blocks your box touches are read:

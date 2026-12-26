@@ -136,7 +136,7 @@ def from_rivers(path: Path, name: str, commit: str, waits: str | None = None) ->
         "first": ["**These rivers are worked out by a computer program, wold, from the maps credited below. No flow here is a measurement.**"],
         "name": name, "title": "The rivers of Great Britain as linked lines, with their flow by month", "fields": fields, "extra": {}, "map": [],
         "files": [{"path": file, "from": path, "sha256": mark, "crs": "EPSG:27700", "res": RES, "bounds": list(BRITAIN), "fields": list(fields), "sources": list(RIVER_SOURCES[waits])}],
-        "made": {"package": "wold", "version": version("wold"), "commit": commit},
+        "made": {"package": "wold", "version": version("wold-ground"), "commit": commit},
         "holds": [f"`{file}`: {size:,} river pixels of {RES:g} m on the British National Grid (EPSG:27700), from 1 km2 of drained land (more on bare chalk), as numpy arrays. Water runs as it would without weirs, locks or canals.",
                   "Width, depth and speed are not in the file: `wold.rivers.Network.load(file)` works them out from the flow. `wold.MapGround(store, box, rivers=file)` runs a store of tiles with these rivers."],
         "how": ["Ways of water follow the 50 m terrain, steered by the mapped rivers and the way their arrows point.",
@@ -330,7 +330,7 @@ def _card(m: dict, parts: list[dict], picture: str | None) -> str:
         lines += [
             "**In QGIS (no Python; Windows, macOS and Linux):** every `.tif` block is a Cloud-Optimised GeoTIFF. Open `Layer → Add Layer → Add Raster Layer → Protocol: HTTP(S)` and paste the raw file URL of any block from this dataset.",
             "",
-            "**Stream a box in Python with `wold`:** install `wold` (`pip install wold`) and call `wold.britain((xmin, ymin, xmax, ymax))` or `wold.datasets.tiles(url, bounds=...)` to read only the blocks your box touches.",
+            "**Stream a box in Python with `wold`:** install it (`pip install wold-ground`) and call `wold.britain((xmin, ymin, xmax, ymax))` or `wold.datasets.tiles(url, bounds=...)` to read only the blocks your box touches.",
             "",
         ]
     lines += ["## How it was made", "", *[f"- {v}" for v in every("how")], "", "## What is guessed", "", *[f"- {v}" for v in every("guessed") or ["Nothing."]], "", "## Known faults", "", *[f"- {v}" for v in every("faults") or ["None known."]], ""]

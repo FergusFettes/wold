@@ -46,7 +46,7 @@ def code() -> dict:
     here = Path(__file__).parent
     git = lambda *a: subprocess.run(["git", "-C", str(here), *a], capture_output=True, text=True).stdout.strip()  # noqa: E731
     commit = git("rev-parse", "HEAD") if git("ls-files", "settings.py") else ""
-    return {"version": version("wold")} | ({"commit": commit + ("+" if git("status", "--porcelain", "--", ".") else "")} if commit else {})
+    return {"version": version("wold-ground")} | ({"commit": commit + ("+" if git("status", "--porcelain", "--", ".") else "")} if commit else {})
 
 
 def mark(x) -> str:
