@@ -30,6 +30,7 @@ flowchart LR
 | Through time | `history`, `history.guard`, `history.climate`, `history.start`, `history.peat`, `history.sea`, `history.coast`, `history.grown`, `history.drowned`, `history.nation` | Climate of the last 12,000 years, bare ground to start from, peat that grows on the engine's own water, and the sea that backs up rivers and takes land |
 | For a living model | `contract`, `exchange`, `finer`, `settings`, `rooting` | What the two sides hand over; a window of a national store that meets the trees every so many years; settings on file |
 | For looking | `datasets` | Fields as xarray datasets and GeoTIFF |
+| Published data | `hub` | Finds a release on Hugging Face, reads its store from there, and keeps its river lines on this machine |
 | Ways over land | `gates` | Where the cheapest ways across a piece of ground squeeze together |
 | Accounts | `provenance`, `provenance.walk`, `cards`, `cli` | A source for every number, scores against measurements, the command line |
 

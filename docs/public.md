@@ -3,6 +3,20 @@
 `import wold` gives everything below; nothing else is promised to stay where it is. A name leaves only after a release in which the old one still works and
 warns. Units are SI but for rain and evaporation, mm a month. Maps run (rows, columns) with row 0 in the north, months last; boxes are xmin, ymin, xmax, ymax in metres.
 
+The ground of any box of Great Britain, with nothing cut or downloaded beforehand:
+
+```python
+import wold
+
+ground = wold.britain((520_000, 270_000, 540_000, 290_000))    # whole kilometres on the National Grid
+fields = ground.forcing(range(1))
+```
+
+It reads wold's published data from Hugging Face, only the blocks the box touches, in the release this wold was made with, so that the same wold gives the same ground. `version="main"` is the newest, any tag an
+older one. The river lines are fetched once and kept in `~/.cache/wold` (`WOLD_CACHE`). **The data are not published yet:** until then set `WOLD_DATA` to a folder that `wold release build` made.
+
+From a store of your own:
+
 ```python
 import wold
 
@@ -28,6 +42,8 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `Grid`, `utm_grid` | a box with its cell size and projection; one from longitude and latitude |
 | `cut` | writes a store of tiles from raw maps |
 | `fetch`, `Tile` | reads a box of a store, on disk or on the web |
+| `britain` | `MapGround` of a box of Great Britain, from wold's published data |
+| `hub` | those data: `data(version)` finds a release; its `store` is an address that `fetch`, `MapGround` and `datasets` take, its `rivers` a file on this machine |
 | `load_manifest` | what a store says of itself. The format is in [tile-format.md](tile-format.md) |
 
 | `datasets` | `tiles`: a box of a store as an xarray dataset. `average_water`: its water in the store's average year. `of_run`: what `MapGround` or `FineGround` gave. `of_tile`: what `fetch` gave. `to_geotiff`: one field for a map program |

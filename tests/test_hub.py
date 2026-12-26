@@ -233,7 +233,7 @@ class Hall:
     def __init__(self, at):
         self.at = at
 
-    def __call__(self, folder, to):
+    def __call__(self, folder, to, version, update):
         shutil.copytree(folder, self.at / to)
 
 
@@ -253,7 +253,7 @@ def test_no_script_or_agent_gets_through(folder, tmp_path, monkeypatch, why):
     else:
         monkeypatch.setenv(why, "1")
     with pytest.raises(release.ReleaseError, match="only a person"):
-        release.publish(folder, "a", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
+        release.publish(folder, "a", "v1", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
     assert not (tmp_path / "a").exists()
 
 
@@ -261,7 +261,7 @@ def test_no_script_or_agent_gets_through(folder, tmp_path, monkeypatch, why):
 def test_only_the_word_for_this_folder_opens_it(folder, tmp_path, monkeypatch, said):
     person(monkeypatch)
     with pytest.raises(release.ReleaseError, match="not published"):
-        release.publish(folder, "a", ask=lambda _: said, send=Hall(tmp_path))
+        release.publish(folder, "a", "v1", ask=lambda _: said, send=Hall(tmp_path))
     assert not (tmp_path / "a").exists()
 
 
@@ -269,13 +269,13 @@ def test_a_faulty_folder_is_refused_even_with_the_word(folder, tmp_path, monkeyp
     person(monkeypatch)
     (folder / "stray.csv").write_text("a\n")
     with pytest.raises(release.ReleaseError, match="not ready"):
-        release.publish(folder, "a", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
+        release.publish(folder, "a", "v1", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
     assert not (tmp_path / "a").exists()
 
 
 def test_with_the_word_it_arrives_whole(folder, tmp_path, monkeypatch):
     person(monkeypatch)
-    release.publish(folder, "a", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
+    release.publish(folder, "a", "v1", ask=lambda _: release.word_for(folder), send=Hall(tmp_path))
     assert release.read(tmp_path / "a")
 
 
@@ -286,3 +286,55 @@ def test_the_page_of_blockers_is_todays():
     if not page.exists():
         pytest.skip("the page is not in the public copy")
     assert page.read_text() == release.blockers()
+
+
+class Api:
+    """Stands in for the hub's own client."""
+
+    there, tags, did = False, (), []
+
+    def repo_exists(self, repo_id, repo_type):
+        return self.there
+
+    def list_repo_refs(self, repo_id, repo_type):
+        return type("Refs", (), {"tags": [type("Tag", (), {"name": t})() for t in self.tags]})()
+
+    def __getattr__(self, name):
+        def call(**how):
+            self.did.append((name, how))
+            return type("Commit", (), {"oid": "c" * 40})()
+
+        return call
+
+
+@pytest.fixture
+def api(monkeypatch):
+    monkeypatch.setitem(sys.modules, "huggingface_hub", type("M", (), {"HfApi": Api}))
+    monkeypatch.setattr(Api, "did", [])
+    return Api
+
+
+def test_a_first_release_is_private_and_a_later_one_a_new_tag(api, monkeypatch, tmp_path):
+    release._hub(tmp_path, "a/b", "v1", False)
+    assert [n for n, _ in api.did] == ["create_repo", "upload_folder", "create_tag"] and api.did[0][1]["private"] is True
+    assert api.did[2][1]["tag"] == "v1" and api.did[2][1]["revision"] == "c" * 40
+    api.did.clear()
+    monkeypatch.setattr(api, "there", True)
+    monkeypatch.setattr(api, "tags", ("v1",))
+    release._hub(tmp_path, "a/b", "v2", True)
+    assert [n for n, _ in api.did] == ["upload_folder", "create_tag"] and api.did[0][1]["delete_patterns"] == "*"
+
+
+@pytest.mark.parametrize("there,version,update,what", [(True, "v2", False, "there already"), (True, "v1", True, "never changes"), (False, "v2", True, "not there")])
+def test_nothing_is_written_over_unasked(api, monkeypatch, tmp_path, there, version, update, what):
+    monkeypatch.setattr(api, "there", there)
+    monkeypatch.setattr(api, "tags", ("v1",))
+    with pytest.raises(release.ReleaseError, match=what):
+        release._hub(tmp_path, "a/b", version, update)
+    assert api.did == []
+
+
+def test_a_version_has_a_plain_name(folder, monkeypatch):
+    person(monkeypatch)
+    with pytest.raises(release.ReleaseError, match="a version is"):
+        release.publish(folder, "a", "main", ask=lambda _: release.word_for(folder), send=Hall(folder))

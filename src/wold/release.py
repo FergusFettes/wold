@@ -488,25 +488,38 @@ def word_for(folder: Path) -> str:
     return f"publish {sha256(Path(folder) / 'release.json')[:12]}"
 
 
-def _hub(folder: Path, to: str) -> None:
+def _hub(folder: Path, to: str, version: str, update: bool) -> None:
     from huggingface_hub import (
         HfApi,  # not among wold's needs: whoever publishes installs it and signs in
     )
 
-    HfApi().create_repo(to, repo_type="dataset", private=True)
-    HfApi().upload_folder(repo_id=to, repo_type="dataset", folder_path=str(folder))
+    hub, what = HfApi(), {"repo_id": to, "repo_type": "dataset"}
+    if there := hub.repo_exists(**what):
+        if not update:
+            raise ReleaseError(f"{to} is there already; --update puts a new version in it")
+        if version in {t.name for t in hub.list_repo_refs(**what).tags}:
+            raise ReleaseError(f"{to} has a version {version} already, and a version never changes; give the next name")
+    elif update:
+        raise ReleaseError(f"{to} is not there to be updated")
+    if not there:
+        hub.create_repo(**what, private=True)
+    done = hub.upload_folder(**what, folder_path=str(folder), delete_patterns="*", commit_message=version)  # one commit: files that the release no longer has go in it too
+    hub.create_tag(**what, tag=version, revision=done.oid)
 
 
-def publish(folder: Path, to: str, ask: Callable[[str], str] = input, send: Callable[[Path, str], None] = _hub, closed: set[str] = frozenset()) -> None:
-    """Send a release to a new private repository of the hub. Only for a person at a keyboard, who types the word for this folder; never for a script, a test run or an agent. Making it public is
-    a second act, by hand, on the hub's own page."""
+def publish(folder: Path, to: str, version: str, update: bool = False, ask: Callable[[str], str] = input, send: Callable[[Path, str, str, bool], None] = _hub, closed: set[str] = frozenset()) -> None:
+    """Send a release to a new private repository of the hub, tagged `version`. Only for a person at a keyboard, who types the word for this folder; never for a script, a test run or an agent.
+    Making it public is a second act, by hand, on the hub's own page. `update`: put it in a repository that is there, in place of what it holds; if that one is public, so is this, at once. Older versions
+    stay under their tags, and no tag is ever moved."""
     if not (sys.stdin.isatty() and sys.stdout.isatty()) or any(os.environ.get(k) for k in ("CI", "CLAUDECODE", "CODEX_SANDBOX", "PYTEST_CURRENT_TEST")):
         raise ReleaseError("only a person at a keyboard may publish")
+    if not re.fullmatch(r"v\d+(\.\d+)*", version):
+        raise ReleaseError(f"a version is v1, v2 or v2.1, not {version!r}")
     if bad := check(folder, closed):
         raise ReleaseError("not ready:\n" + "\n".join(bad))
-    if ask(f"This sends {folder} to {to}. Type '{word_for(folder)}' to go on: ") != word_for(folder):
+    if ask(f"This sends {folder} to {to} as {version}{', in place of what is there, and at once to everyone if that is public' if update else ', a new private repository'}. Type '{word_for(folder)}' to go on: ") != word_for(folder):
         raise ReleaseError("not published")
-    send(Path(folder), to)
+    send(Path(folder), to, version, update)
 
 
 def main(argv: list[str]) -> int:
@@ -531,6 +544,8 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("publish", help="send a release to the hub: only for a person at a keyboard")
     p.add_argument("folder", type=Path)
     p.add_argument("to", metavar="OWNER/NAME")
+    p.add_argument("version", help="its tag: v1, v2")
+    p.add_argument("--update", action="store_true", help="a new version of what is there already")
     p.add_argument("--dealt", type=Path, default=Path("checks/data"))
     a = ap.parse_args(argv)
     if a.do == "blockers":
@@ -562,7 +577,7 @@ def main(argv: list[str]) -> int:
             if not closed:
                 raise ReleaseError(f"no lists of test and sealed places in {a.dealt}")
             if a.do == "publish":
-                publish(a.folder, a.to, closed=closed)
+                publish(a.folder, a.to, a.version, a.update, closed=closed)
             elif bad := check(a.folder, closed):
                 print("\n".join(bad))
                 return 1

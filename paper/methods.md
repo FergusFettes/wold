@@ -1334,7 +1334,7 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 | runs on two past climates whose makers state no terms | no permission. No figure from them is in this report |
 | data kept back for tests not yet made | a test read beforehand is no test |
 
-`wold release build` lays out one folder for each kind of licence and `wold release check` looks for closed sources, personal names, keys and home folders before anything may go. `wold release publish` works only for a person at a keyboard.
+`wold release build` lays out one folder for each kind of licence and `wold release check` looks for closed sources, personal names, keys and home folders before anything may go. `wold release publish FOLDER OWNER/NAME v1` works only for a person at a keyboard; `--update` puts the next version into a repository that is there, and a version once given never changes.
 
 ## Appendix A. Every rule
 
