@@ -31,3 +31,4 @@ found:
   shares: "% of the box: broadleaf 5.7, Caledonian pine 3.3, native plantation 7.7, plantation of other trees 15.1, felled or very young 6.7, heather 16.4, grass 12.1, bog 19.9, water 12.7, all else 0.3"
   not_told_apart: "what tree a native plantation is of; pasture from rough grass, so farmland is arable alone; heather from bog, poorly (cover_today.yaml)"
   the 30 km box of bog_by_cell.yaml: "by the same middles its nearest kept wood is Glengarry, 35 km off, then Loch Arkaig and Glen Mallie, 37"
+  wider: "26 December 2026: 259 of 289 km2 asked for, 138 of them for the first time beside the first box; cells add to 1.00, the same to the last digit on the first box. ~/worldtree/personal/wold/out/rannoch/cover-today-100m-wider.npz, sha256 c43f54669426, read-only. 30 km2 in the north-west are nan"
