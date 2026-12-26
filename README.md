@@ -28,6 +28,7 @@ tile.fields["elevation"], tile.classes, tile.manifest["licence"]
 |---|---|
 | What a program may lean on | [docs/public.md](docs/public.md) |
 | What is in a tile | [docs/tile-format.md](docs/tile-format.md) |
+| What serves a model of settlements | [docs/settlements.md](docs/settlements.md) |
 | How it is built, and how it is kept | [docs/architecture.md](docs/architecture.md), [docs/house-style.md](docs/house-style.md) |
 | Each rule's source | `src/wold/provenance/records.yaml` |
 | Data sets, licences and checksums | `src/wold/sources/registry.yaml` |
