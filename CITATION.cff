@@ -10,6 +10,16 @@ version: 0.1.0
 date-released: 2026-12-26
 license: Apache-2.0
 repository-code: https://github.com/FergusFettes/wold
+keywords:
+  - hydrology
+  - geospatial
+  - landscape-modelling
+  - forestry
+  - woodland-ecology
+  - peatland
+  - geotiff
+  - great-britain
+  - holocene
 references:
   - type: data
     title: "wold-gb: the ground and rivers of Great Britain"

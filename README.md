@@ -4,6 +4,10 @@ Turns open maps into ground that a simulated living world can stand on: tiles of
 and peat, sea and climate through the last 11,700 years. It is made for Britain at 1 km. Elsewhere it cuts tiles too, without geology.
 It was made as the ground under weald, a forest model that some pages name; wold runs without it.
 
+Combines OS Terrain 50, OS Open Rivers, OS VectorMap District, BGS Geology 625k, BGS Soil Parent Material, HadUK-Grid, CHELSA, and PALTIDE into CC BY 4.0 Cloud-Optimised GeoTIFFs (British National Grid, EPSG:27700), `xarray` datasets, and national river lines for hydrology, forestry, woodland ecology, peatland, and landscape modelling. Pre-cut Great Britain data live on Hugging Face at [fergusfettes/wold-gb](https://huggingface.co/datasets/fergusfettes/wold-gb).
+
+![Habitat shares of Great Britain at 1 km](https://raw.githubusercontent.com/FergusFettes/wold/main/paper/figures/habitats.png)
+
 **How far to trust it.** In the frozen evaluation, of 25 checks against measurements 11 pass, one passes in part and 13 fail. How much water rivers carry and where they run, the height of land, and most of the weather hold. The width and depth of rivers, water in the soil, wet ground and what soil is made of do not.
 **[The methods report](https://github.com/FergusFettes/wold/blob/main/paper/methods.md)** tells every rule, every score, what was tried and dropped, and what is not known; [the gaps](https://github.com/FergusFettes/wold/blob/main/paper/gaps.md) are listed by number. See [how to rebuild the report and PDF](https://github.com/FergusFettes/wold/blob/main/paper/README.md). It has not been reviewed outside the project.
 
@@ -13,7 +17,20 @@ It was made as the ground under weald, a forest model that some pages name; wold
 uv add wold        # or: pip install wold
 ```
 
-That is enough to read stores and to cut them. To work on wold itself: it needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux; not Windows. From a clone:
+Stream any box of Great Britain straight from [fergusfettes/wold-gb](https://huggingface.co/datasets/fergusfettes/wold-gb) — no raw maps, no CEDA account, and only the blocks your box touches are read:
+
+```python
+import wold
+
+ground = wold.britain((240_000, 740_000, 260_000, 760_000))   # 20 km around Rannoch (EPSG:27700)
+year = ground.forcing(range(1))                              # monthly water depth, drought index, wetness, climate
+ds = wold.datasets.of_run(ground, year, range(1))            # xarray.Dataset
+wold.datasets.to_geotiff(ds.water_depth.isel(year=0), "rannoch_water.tif", ds.crs)
+```
+
+**Open in QGIS (no Python; works on Windows, macOS and Linux):** every `.tif` block in [fergusfettes/wold-gb](https://huggingface.co/datasets/fergusfettes/wold-gb) is a Cloud-Optimised GeoTIFF. In QGIS, open `Layer → Add Layer → Add Raster Layer → Protocol: HTTP(S)` and paste the raw file URL of any block.
+
+To cut your own tiles or work on wold itself, it needs [uv](https://docs.astral.sh/uv/) and Python 3.12 on macOS or Linux (the Python package does not support Windows). From a clone:
 
 ```sh
 git clone https://github.com/FergusFettes/wold && cd wold
@@ -93,7 +110,7 @@ Known limits:
   better everywhere, so it is not the default.
 - The level of `wetness` rests on assumed transmissivities. Its pattern is better founded.
 - A store holds the average year of 1981 to 2010. The engine draws other years from records when it runs.
-- Windows is not supported.
+- Windows is not supported by the Python package (the hosted Cloud-Optimised GeoTIFFs on Hugging Face open in QGIS and GDAL on Windows, macOS and Linux).
 - Copernicus heights include trees and buildings.
 - Outside Britain there is no geology.
 - Rivers entering the box carry no water from beyond it, so they come out too small, unless `--context` gives a wider box that holds their catchment.

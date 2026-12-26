@@ -9,7 +9,29 @@ authors = [
     { name = "Fergus Fettes" }
 ]
 requires-python = ">=3.12"
-keywords = ["hydrology", "landscape", "simulation", "ecology", "geospatial", "holocene", "great-britain"]
+keywords = [
+    "hydrology",
+    "landscape",
+    "simulation",
+    "ecology",
+    "forestry",
+    "woodland",
+    "peatland",
+    "geospatial",
+    "geotiff",
+    "cog",
+    "xarray",
+    "rivers",
+    "terrain",
+    "water-balance",
+    "holocene",
+    "great-britain",
+    "uk",
+    "epsg-27700",
+    "ordnance-survey",
+    "bgs",
+    "haduk-grid",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -38,6 +60,8 @@ dependencies = [
 
 [project.urls]
 Source = "https://github.com/FergusFettes/wold"
+Dataset = "https://huggingface.co/datasets/fergusfettes/wold-gb"
+Paper = "https://github.com/FergusFettes/wold/blob/main/paper/methods.md"
 Issues = "https://github.com/FergusFettes/wold/issues"
 Documentation = "https://github.com/FergusFettes/wold/blob/main/docs/public.md"
 
