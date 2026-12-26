@@ -28,7 +28,7 @@ It has two parts. The *cutter* turns maps into squares and habitats (chapter 4).
 
 ### Where it sits among other models
 
-ForClim simulates forest succession and includes a soil-water bucket (Bugmann 1996). wold keeps that bucket as a reference and lets another model supply the canopy for ground with several habitats in each square. TOPMODEL also uses topography to organise wetness, with a variable contributing area for predicting basin runoff (Beven and Kirkby 1979). wold routes monthly flow and supplies water, flood and terrain fields for habitats, from the bank to the slope. The `pastclim` package helps researchers obtain climate reconstructions (Leonardi et al. 2023). Those reconstructions can supply boundary conditions to wold, which adds simulated water and peat; neither supplies observations of Holocene peat initiation.
+ForClim simulates forest succession and includes a soil-water bucket (Bugmann 1996). wold keeps that bucket as a reference and lets another model supply the canopy for ground with several habitats in each square. TOPMODEL also uses topography to organise wetness, with a variable contributing area for predicting basin runoff (Beven and Kirkby 1979). wold routes monthly flow and supplies water, flood and terrain fields for habitats, from the bank to the slope. The `pastclim` package helps researchers obtain climate reconstructions (Leonardi et al. 2023). Those reconstructions can supply boundary conditions to wold, which adds simulated water and peat. Holocene peat initiation needs separate observations.
 
 ### 1.1 How far it can be trusted for today
 
@@ -1976,7 +1976,7 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 
 **Software described.** This report describes the wold 0.1.0 source tree shipped with it. The code, configuration and data versions of the individual runs matter more for a score than the report version.
 
-**Frozen evaluation.** The scores in chapters 1 and 10 are the recorded evaluation of the earlier model tagged `report-1`. The score run used the same model source with the check-data changes recorded in `checks/test_halves.yaml`. Those notes identify the original commits before the history rewrite. The table of scores is `checks/freeze.yaml`. The fine grid, deep and thin stores, and later defaults have their own evidence where discussed. The frozen scores do not measure them.
+**Frozen evaluation.** The scores in chapters 1 and 10 are the recorded evaluation of the earlier model tagged `report-1` (commit `e07dedc8e5e597a854ce7eddcc1e817ce8364e7c` in the rewritten history). The run record at `2fb40e4cbcf49905bea18aaa278af6b6663c5f35` has identical model source and the check-data changes. The public table of scores is `checks/freeze.yaml`. The internal `checks/test_halves.yaml` records the earlier looks and original commit IDs. The fine grid, deep and thin stores, and later defaults have their own evidence where discussed. The frozen scores do not measure them.
 
 | Data | Name | Mark, the start of its sha256 |
 |---|---|---|

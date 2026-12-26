@@ -18,7 +18,7 @@ The same tables, as CSV, are in `paper/tables/`.
 
 **Software described.** This report describes the wold 0.1.0 source tree shipped with it. The code, configuration and data versions of the individual runs matter more for a score than the report version.
 
-**Frozen evaluation.** The scores in chapters 1 and 10 are the recorded evaluation of the earlier model tagged `report-1`. The score run used the same model source with the check-data changes recorded in `checks/test_halves.yaml`. Those notes identify the original commits before the history rewrite. The table of scores is `checks/freeze.yaml`. The fine grid, deep and thin stores, and later defaults have their own evidence where discussed. The frozen scores do not measure them.
+**Frozen evaluation.** The scores in chapters 1 and 10 are the recorded evaluation of the earlier model tagged `report-1` (commit `e07dedc8e5e597a854ce7eddcc1e817ce8364e7c` in the rewritten history). The run record at `2fb40e4cbcf49905bea18aaa278af6b6663c5f35` has identical model source and the check-data changes. The public table of scores is `checks/freeze.yaml`. The internal `checks/test_halves.yaml` records the earlier looks and original commit IDs. The fine grid, deep and thin stores, and later defaults have their own evidence where discussed. The frozen scores do not measure them.
 
 | Data | Name | Mark, the start of its sha256 |
 |---|---|---|
