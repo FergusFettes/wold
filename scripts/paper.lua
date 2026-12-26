@@ -57,7 +57,25 @@ local function columns(t)
   return t
 end
 
+local function figures(blocks)  -- a figure and its caption, which is the slanted paragraph under it, stay on one page
+  local out, i = pandoc.List(), 1
+  while i <= #blocks do
+    local b, after = blocks[i], blocks[i + 1]
+    if b.t == "Para" and #b.content == 1 and b.content[1].t == "Image" and after and after.t == "Para" and after.content[1].t == "Emph" then
+      out:insert(pandoc.RawBlock("latex", "\\par\\noindent\\begin{minipage}{\\linewidth}\\setlength{\\parskip}{6pt}\\setlength{\\parindent}{0pt}"))
+      out:extend({ b, after })
+      out:insert(pandoc.RawBlock("latex", "\\end{minipage}\\par\\medskip"))
+      i = i + 2
+    else
+      out:insert(b)
+      i = i + 1
+    end
+  end
+  return out
+end
+
 function Blocks(blocks)
+  blocks = figures(blocks)
   local out = pandoc.List()
   for i, b in ipairs(blocks) do
     local after = blocks[i + 1]
@@ -76,7 +94,11 @@ function Blocks(blocks)
         if lines <= 5 then out:insert(pandoc.RawBlock("latex", "\\needspace{" .. (lines + 7) .. "\\baselineskip}")) end
       end
       out:insert(b)
-      if b.t == "Para" and #b.content == 1 and b.content[1].t == "Image" then out:insert(pandoc.RawBlock("latex", "\\nopagebreak")) end
+      local equation = after and after.t == "Para" and after.content[1].t == "Math" and after.content[1].mathtype == "DisplayMath"
+      local list = after and (after.t == "BulletList" or after.t == "OrderedList")
+      if b.t == "Para" and (equation or list) then
+        out:insert(pandoc.RawBlock("latex", "\\nopagebreak"))
+      end
     end
   end
   return out

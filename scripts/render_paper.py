@@ -80,6 +80,7 @@ def render(out: Path) -> None:
         style = temp / "style.tex"
         style.write_text(
             r"\usepackage{xurl,fvextra,needspace}" "\n"
+                         r"\widowpenalty=10000 \clubpenalty=10000" "\n"
             r"\fvset{breaklines,breakanywhere}" "\n"
             r"\setlength{\emergencystretch}{3em}" "\n"
         )
