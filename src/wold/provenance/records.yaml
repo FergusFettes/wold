@@ -383,7 +383,7 @@ rules:
     status: adapted
     cite: 'Seibert et al. 2003, Svartberget'
     read: source
-    how: 'off unless `Engine(hill_speed="podzol")`, and only over a tight layer. One slope in Sweden, a podzol on till; no British hillside has judged it (experiments/hill_speed.yaml, hill_soil.yaml)'
+    how: 'off unless `Engine(hill_speed="podzol")`, and only over a tight layer. One slope in Sweden, a podzol on till. It fails on a wet gley at Dun Fell, 0.45 m too deep or more, where the speed by texture is 0.09 out or less (experiments/hill_speed.yaml, hill_soil.yaml)'
     numbers: {10: tenfold}
   fen:
     code: [engine.core.Engine._fenny]

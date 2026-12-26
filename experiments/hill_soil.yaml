@@ -32,3 +32,11 @@ Dun Fell, forecast, 26 December 2026, before its levels were opened:  # hill_soi
   mark: "the podzol speed passes if, at one leak or the other, its mean miss over the months at DF2 is 0.15 m or less, and less than that of texture and of one depth all year, 0.25 m. A month counts with 20 days read"
   expected: "FAIL. Water at DF2 0.2 to 0.4 m down in winter and 0.4 to 0.7 in summer: the podzol speed too deep by 0.2 or so, texture and both British speeds too wet in winter, the flat depth hard to beat"
   what it can tell: "one well on one bank. A pass proves little; a miss of over 0.3 m says the speed or the form is wrong there. No speed is to be chosen by it"
+Dun Fell, result:  # hill_soil.py score; 21 months of 20 days or more, 15,070 hours, May 2023 to early 2025
+  mark: "FAIL. The podzol speed misses DF2 by 0.45 m at a leak of 0.2 mm a day and 0.56 at 1, always too deep, for 0.15 asked. Texture misses by 0.09 and 0.07, one depth of 0.25 m by 0.15"
+  seen: "DF2 0.06 m down in the middle hour, 0.03 to 0.21 in eight of ten, and hardly drier in summer. DF5, 1.5 m from the stream, 0.26 m, 0.19 to 0.40"
+  against the forecast: "failed as foretold, and by twice as much. WRONG on the ground: 0.2 to 0.4 m was expected in winter and 0.4 to 0.7 in summer. It is wet to the top all year"
+  wet foot, dry shoulder: "not here. The upper well is the wetter by 0.2 m, for the lower stands on the edge of a gully"
+  the British speeds: "0.07 to 0.11 m out, no better than texture. A bank at the brim cannot tell slow speeds apart"
+  so: "on this gley Svartberget's speeds are far too fast, and the engine's own do well enough. One well: it does not speak for podzols, nor for dry sandstone. The option stays off, and is not to be used for British hill trees as hill_speed.yaml advised"
+  spent: "Dun Fell. Hafren is unread, the only podzol among the four that is near its stream; its levels stand in figures"
