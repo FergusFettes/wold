@@ -38,3 +38,23 @@ expected:
   known before: "the building squares are 43 % peat at Rannoch and 38 % at Breadalbane"
   amount: "between the two, nearer the working set: 35 to 45 % mapped"
   place: "working set: 55 % right, finds 45 %; beats rain, ties with flat ground. Usual set: 47 % right, finds 80 %; no better than rain"
+result:  # 26 December 2026, scored once
+  files: {rannoch: "out/rannoch/peat-map-100m.npz 27ef2d7357ad", breadalbane: "out/breadalbane/peat-map-100m.npz 6e80fed88fb9"}
+  fetch: "the building squares give 42.9 and 37.6 % peat, as our map by square kilometres does; r 0.998 by square"
+  test squares:  # % of cells with soil; right = of the cells named, found = of the mapped peat
+    both: {cells: 94778, mapped: 41.6, parts: 41.6, usual: 89.0}
+    rannoch: {cells: 17148, mapped: 71.2, parts: 58.3, usual: 85.1}
+    breadalbane: {cells: 77630, mapped: 35.1, parts: 37.9, usual: 89.9}
+    parts: {right: 52.3, found: 52.3, wettest right: 49.7, flattest right: 53.1, better than wettest in: 71.5, better than flattest in: 38.6}
+    usual: {right: 43.7, found: 93.3, wettest right: 45.0, flattest right: 44.4, better than wettest in: 2.7, better than flattest in: 27.5}
+  all squares: {rannoch: {mapped: 51.1, parts: 35.3, usual: 74.7}, breadalbane: {mapped: 35.2, parts: 36.7, usual: 84.8}}
+  amount: >
+    passed by the letter and no more: 39,471 cells mapped, 39,430 in the working set. That is a tie (95 % of draws of 5 km blocks: 6 points under to 6 over).
+    At Rannoch the map lies between the two; at Breadalbane the working set lies 3 points above it, so it is no floor there. The usual set has twice the mapped peat
+  place: "missed by both. Neither set finds mapped peat better than the wettest or the flattest cells in equal number. The working set did beat rain on the building squares, which were seen before"
+  at 0.5 m: "working set 14.8 % of cells, 58.8 % right, better than rain in 97.8 % of draws and than flat in 81.2 %; usual set 49.5 %, 31.5 % right, worse than both"
+  peaty soils counted too: "mapped 43.3 %; nothing changes"
+  foretold: "amount right. Place wrong for the working set (rain was to be beaten), right for the usual"
+  so: >
+    for amount, on these hills, the working set is near and the usual set about double. For where, use the map: a run from today starts from mapped peat and not from either set.
+    A run through the past still takes both sets, and says that neither is shown to place bog better than rain or flat ground
