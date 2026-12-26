@@ -25,6 +25,10 @@ not all fresh: >
 frozen:
   parts: "bogs-in-parts-by-cell-a1ade48-coast/{rannoch,breadalbane}-today.npz"
   usual: "peat-usual-by-cell-a1ade48-coast/{rannoch,breadalbane}-today.npz"
+  sha256 before the map was asked for:
+    parts: {rannoch: "99fea18188d1", breadalbane: "6da2c42a2c3c"}
+    usual: {rannoch: "a0b963acf871", breadalbane: "78144221b373"}
+    ready: {rannoch: "140b7a324b6c", breadalbane: "ee4378e57391"}
   a cell is bog: "whole, at 0.1 m or more, as a run reads it. At 0.5 m, the maps' deep peat, told beside it"
 score: "on cells of 100 m with soil on half or more: a cell is peat in the map at half or more of its soil. Breadalbane's cells that lie in Rannoch's box are counted once, there"
 marks:
