@@ -1,0 +1,30 @@
+# Four faults of the national maps, from a geographer's reading of them: each mended by a named option of a cut (`--mend`), all off by default. Written before any hidden square was scored
+why: >
+  Man, Ireland and France read as sea. 25 squares of land lack rock and 64 lack soil, all of Scilly, Foula, Fair Isle, Lundy, Portland Bill and St Kilda among them. Ben Nevis and Bidean nam Bian score 0.75 for bases, near
+  limestone, since every lava is taken for basalt. Rain no longer jumps at the coast, but the daily range of warmth does: 1,061 pairs of neighbours differ by over 1.5 K, the worst by 4.7, and grass evaporation by up to 287 mm a year
+seen before this was written: >
+  the squares that lack something; the jumps; and what the soil parent material map calls the bare rock in each unit of the 1:625,000 map. Of the squares of Silurian to Devonian "mafic lava" it names as igneous rock, 1,078 of 1,161 are andesite or its like
+abroad:
+  rule: "squares without British land that Natural Earth gives to another country, or to Northern Ireland or Man, hold no data in every field but climate, which is known there"
+  mark: "all of the squares of Man and Northern Ireland that HadUK-Grid calls land are marked but for 5 in 100, and no square with British land is"
+rock:
+  rule: >
+    "felsic lava" is felsic and no longer mafic. Rock that BGS's soil map names as andesite, diorite, trachyte or their like on half or more of a unit's bare squares, eight squares or more, scores halfway between granite (0.15) and
+    basalt (0.75) for bases: 0.45, assumed. The class keeps the name of the 1:625,000 map
+  expected: "about 3,000 squares, most in Scotland; water moves nowhere, for these rocks carry it alike. Snowdon and Malham stay as they are"
+  not a test: "no measured soil is held against it. It mends a name, and the number stays a guess"
+range:
+  rule: "HadUK-Grid's daily range carried to the coast it leaves out, as its warmth and rain are"
+  hidden: "the coastal squares of coast_rain.yaml, the same five folds"
+  mark: "mean miss under CHELSA's in 95 % of 1,000 draws of 100 km squares"
+  expected: "met, the miss a third of CHELSA's; the jumps over 1.5 K fall from 1,061 to under 100"
+ground:
+  rule: >
+    a square of land off the rock map has the rock and cover of the nearest mapped ground, within 20 km. A square off the soil map has the soil of a mapped square within 2 km, else the commonest among the nine nearest squares on
+    the same rock and cover. A new field, `filled`, says which squares were so given
+  hidden: >
+    shore: one coastal square in five hidden, alone. islands: 300 blocks of 10 km, drawn with seed 0 from those with 20 squares of land or more; each hidden in turn, and given back from squares 40 km off or more, as Scilly is from Cornwall
+  marks:
+    shore: "topsoil named right on more squares than the country's commonest name gives"
+    islands: "the same, and on more than the nearest square alone gives. If missed, islands stay without soil"
+  expected: "shore 70 % right; islands 45 %, by the nearest square 30, by the commonest name 30"
