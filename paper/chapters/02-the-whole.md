@@ -72,3 +72,18 @@ There is no single default for the engine alone: a run names its levels.
 **Nothing is steered toward an answer.** Drought, depth to water and where peat lies follow from weather, soil and height. Habitat areas, flood days and river courses do not: they are read off today's maps or set.
 
 **Start.** A run of today's ground begins with soil full, no snow, the table at stream level and no crowns, and its first years are not read. A run through time begins 11,700 years ago with 0.5 m of mineral soil and no peat. Acidity begins with exchange sites full of bases and an assumed share of carbonate, which at some places still affects pH after 6,000 years.
+
+### 2.5 What was scored, and what came after
+
+**The scores of chapters 1 and 10 belong to one version,** tagged `report-1`. Version 0.1.0 holds more, and the frozen scores say nothing of it:
+
+| | What | Evidence |
+|---|---|---|
+| Frozen at `report-1` | the national store and river lines, the engine, peat through time, the rules of chapters 4 to 8 but for those below | the 25 checks (10.1) |
+| Default changed since | `shore`: the river's level under the bank and the sea's floor, on maps of today's ground with river lines | model against model on 9,587 squares (5.4.1); no measured water level |
+| Added since, by name | `FineGround`, and bog by the cell (`Grown.cells`) | the imprint of the grid (8.1); not where water or bog truly lies (`GAP 30`) |
+| | rock and deep soil water, `deep` and `thin` | yearly flow at nine chalk gauges of the building part (5.3, `GAP 31`) |
+| | coastal climate, `--coast carried` | hidden cells of the same climate grid (4.8) |
+| | `wold.britain`, `wold.datasets`, `LivingGround` | tests of the software only; they add ways in and no rule |
+
+One number was mended since: water passes down through undrained marsh clay at $2.2 \times 10^{-5}$ m a day in the middle, where $0.7 \times 10^{-5}$ was used. The test of bog by the cell (8.1) and two experiments on tight ground ran on the old value and have not been run again. The published data do not use it.

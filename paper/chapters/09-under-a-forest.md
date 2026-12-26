@@ -23,7 +23,11 @@ Each default replaced a rule that is still there by name. What got worse with it
 
 Fine cells can use century climate adjusted for their elevation difference from the square and share its year-to-year weather departures. With a moving coast, cells in today's store are water until exposed. Soil maturity counts from exposure, and peat has time to form before the ground can become bog. Land outside today's fine store stays water. Fine cells can carry a square's bog down onto its gentlest ground, or take their own bog from cell-grown peat (8.1). These are two ways to place bog within the square. Both use the square's open-bog water.
 
-### 9.3 Continuing and sampling a run
+### 9.3 Any living model
+
+Nothing above asks for weald. `wold.britain(box)` gives a `MapGround` of any box of Great Britain, in whole kilometres, straight from the published tiles and river lines, with `shore` on. `LivingGround` is the contract as a Python type: `static()`, `forcing(years)`, `accept(year, fields)`, the classes of ground and the grid. `MapGround` and `FineGround` both meet it. A model asks for a block of years, lives through them, and hands back crown cover by class; it needs to know no more of wold. `wold.datasets.of_run(ground, fields, years)` names the axes of what `forcing(years)` gave, as an xarray dataset. `scripts/toy_grass.py` is a whole such model, of grass. The tests hold the contract and not the ecology.
+
+### 9.4 Continuing and sampling a run
 
 `MapGround.save(path, year)` and `FineGround.save(path, year)` save the state for the first unworked year, after all previous crowns have been returned. Recreate the ground with the same inputs and settings, call `load(path)`, and ask for the returned year next. The resume tests compare with an uninterrupted run bit for bit. Save the state of the living model separately.
 

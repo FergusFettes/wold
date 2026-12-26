@@ -49,7 +49,7 @@ There are three couplings. They differ in who owns soil water and whether anythi
 
 - **A cell holds all its habitats**, each with its share of the land, `site_fraction`, and weald grows a stand on each.
 - **The order of a year is that of B.** Crowns are handed back every `block` years, one unless told otherwise.
-- **Water passes from square to square.** With the national river lines, squares are worked from the hills to the sea in each month, and one square's stream is the next one's supply (level `lent`, wold 5.4). On today's ground the river has its own level under the bank, and the sea is a floor to the water table (`shore`); in runs through time neither holds unless asked for. In runs through time, squares that the sea backs up take water without limit.
+- **Water passes from square to square.** With the national river lines, squares are worked from the hills to the sea in each month, and one square's stream is the next one's supply (wold 5.4). On today's ground with those lines the river has its own level under the bank, and the sea is a floor to the water table (`shore`); in runs through time neither holds unless asked for. In runs through time, squares that the sea backs up take water without limit.
 - **What can be added by name:** peat and a sea that change by the century, with the bog as a class of its own; past climate; yearly gusts; sunshine; only one square in every few.
 - **Sent as well as in B:** the depth to water by month, averaged over the last years, and nitrogen on bog that grew.
 
@@ -64,7 +64,7 @@ There are three couplings. They differ in who owns soil water and whether anythi
 | soil depth, base status | wold (fixed) | wold (fixed) |
 | trees, crown cover | weald | weald, handed to wold each year |
 | the year's strongest gust | none | wold, by habitat, sent as `gust`, with the place's 50-year gust as `gust_50`, when a run asks for storms; which trees fall is weald's |
-| river level | none | wold, fixed at the water level of bank surveys, under the riverbank only (levels `river` and `limited`); in C none |
+| river level | none | wold, fixed at the water level of bank surveys, under the riverbank only: in B at levels `river` and `limited`; in C on today's ground with river lines (`shore`), and through time only if asked for |
 | soil pH and bases, humus, nutrients, a changing river stage | nobody | nobody; wold's chemistry runs alone, with prescribed litter |
 
 weald reads only a static base status. Nothing yet couples soil chemistry to the trees.

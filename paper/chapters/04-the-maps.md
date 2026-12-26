@@ -59,7 +59,7 @@ $$Q = P - \frac{P}{\left(1 + (P/PET)^{2}\right)^{1/2}}$$
 
 $Q$, $P$ and $PET$ are the year's runoff, rain and potential evaporation, mm (Turc 1954; Pike 1964; neither has been read). It nears $PET$ where rain is ample and rain where it is scarce. **It sizes channels and rivers only.** The engine keeps its own water balance (chapter 5), and the two differ; every cut of the river lines prints by how much.
 
-**Two potential evaporations are in use.** The habitats' channels, and the default water balance, take Thornthwaite's. The river lines take Penman and Monteith's (FAO-56), from the Met Office's averages of warmth, sun, damp and wind for 1981 to 2010.
+**Two potential evaporations (PET) are in use.** The habitats' channels, and the default water balance, take Thornthwaite's. The river lines take Penman and Monteith's, the reference evapotranspiration $ET_0$ of FAO-56, from the Met Office's averages of warmth, sun, damp and wind for 1981 to 2010.
 
 **Potential evaporation** follows Thornthwaite (1948), because ForClim's drought tolerances assume it:
 
@@ -88,7 +88,7 @@ $$w = 8.04\,Q_m^{0.458}\left(\frac{q}{Q_m}\right)^{0.26}, \qquad d = 0.273\,Q_m^
 
 $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as much. $S$ is the slope of the river, rise over run, taken over 50 channel widths, no less than 1 km and no more than 10 km (assumed). The exponents in $q$ are Leopold and Maddock's (1953). The rest is fitted to 984 of the least changed sites of the River Habitat Survey (`experiments/river_size.py`; rules `river width`, `river depth`, `river speed`). No speed has been tested.
 
-**Bankfull width**, which sets the riverbank, is another number: $W = 3.33\,\sqrt{5\,Q_m}$, m, with $Q_m$ in m³/s, where the 5 is bankfull over mean flow (assumed). The 3.33 lies between grassy and wooded banks in Hey and Thorne (1986), secondhand. *A known fault:* the banks here stand under forest, where the same source, as Soar and Thorne (2001) give it, has 2.45 for 33 sites under trees and 3.69 for 29 under grass. Wooded channels should then be about a quarter narrower than here.
+**Bankfull width**, which sets the riverbank, is another number: $W = 3.33\,\sqrt{5\,Q_m}$, m, with $Q_m$ in m³/s, where the 5 is bankfull over mean flow (assumed). The 3.33 lies between grassy and wooded banks in Hey and Thorne (1986), secondhand. Their four classes of bank run from 4.33, grassy, to 2.34, the most wooded. Soar and Thorne (2001, table 5.9) sort the same data into two: 3.69 for 29 sites under grass and 2.45 for 33 under trees. *A known fault:* the banks here stand under forest. Wooded channels should then be about a quarter narrower than here.
 
 ![Rivers of Britain by their mean flow](../figures/rivers.png)
 
@@ -125,9 +125,9 @@ In the national store 317 km² of reservoir, 444 km² of drain and canal, and 51
 | middle slope | 10 to 40 m | 33.77 % |
 | upper slope | 40 m and more | 32.02 % |
 
-Shares are of the squares that are half land or more. **The limits are assumed.** The bands follow an idea of Swenson et al. (2019), not read. No measurement of habitat areas has been set against them (check 1.3, not built).
+Shares are of the squares that are half land or more. **The limits are assumed.** The bands follow an idea of Swenson et al. (2019), of which only the abstract was read. No measurement of habitat areas has been set against them (check 1.3, not built).
 
-**Height over the stream** is a pixel's height less that of the channel pixel it drains to (Nobre et al. 2011, not read). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
+**Height over the stream** is a pixel's height less that of the channel pixel it drains to. Hydrologists call it HAND, height above the nearest drainage (Nobre et al. 2011, abstract). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
 
 **Floodplain** (rule `floodplain by flow path`). Ground is flooded if it stands no higher over its river than
 
@@ -149,7 +149,7 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 | other land | 0 | 0 | by slope | assumed |
 
 - *Bank scour.* Janes et al. (2017, table 5) mapped 0.0023 to 0.0091 of a channel's width worn away each year, as means of seven groups of English and Welsh rivers. Shared over a strip one channel wide on both banks, that is a yearly chance of 0.0012 to 0.0046 of losing a stand. The value is near the middle. Where the strip is held at 5 or 30 m and not one channel wide, the true chance differs.
-- *Bank flood days.* 29 rivers of England and Wales flow over their banks 0.6 % of the time, just over 2 days a year (Nixon 1959, by way of Soar and Thorne 2001, p. 158; `GAP 7`).
+- *Bank flood days.* 29 rivers of England and Wales flow over their banks 0.6 % of the time, just over 2 days a year (Nixon 1959, p. 162; `GAP 7`).
 - *Floodplain flood days.* The land beside a river floods when the river tops its bank. Gauges cannot show where a natural bank stood: most stand where the river keeps to its bed. The bank is taken as the flood passed in two years of three, close to the average for natural rivers, though rivers fed by ground water top theirs less often (Petit and Pauquet 1997). At the middle of 139 English gauges flow stood over it on 2.2 days a year, and on another 89, 2.4 (`checks/c3_7_flood_days.py`). So the floodplain is given 2.2 days. Runs with weald also let each year's days follow the cube of the flow in October to March, with the same mean; that power is fitted to the first 139 gauges and not tested on others (`experiments/floods_years.py`). The flow is that of the stream beside the place. Trees feel these days; the soil gets no water from them (`GAP 25`). Days with water left standing in hollows are not counted (`GAP 23`).
 
 **Parts.** The ground that is neither water, bank nor floodplain is also kept in five equal parts, sorted by how fast they drain: slope over the way to the nearest channel (rule `five parts of a square`). Only the peat of section 8.1 uses them, by name.

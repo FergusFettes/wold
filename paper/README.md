@@ -9,7 +9,7 @@ uv run --locked pytest -q tests/test_provenance.py
 
 This rebuilds `methods.md` and the public provenance tables from the chapters, frozen scorecards and code records. The full command-line inventory is available separately through `wold provenance`.
 
-For the PDF, install Pandoc 3 and XeLaTeX (for example via TeX Live). Then run:
+For the PDF, install Pandoc 3 and XeLaTeX with the `needspace` package (for example via TeX Live). Then run:
 
 ```sh
 uv run --locked python scripts/render_paper.py
