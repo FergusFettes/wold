@@ -185,7 +185,7 @@ def test_river_lines_go_beside_a_store_with_their_own_credits(store, lines, tmp_
     m, card = release.read(out["open"]), (out["open"] / "README.md").read_text()
     file = next(f for f in m["files"] if f["path"] == "rivers/britain-x.npz")
     assert set(file["sources"]) == set(release.RIVER_SOURCES["recorded"]) and not any("chelsa" in s for s in file["sources"])
-    assert m["made"]["rivers"]["commit"] == "1" * 40 and "not those that wold's report was scored on" in card and "National Grid" in card
+    assert m["made"]["rivers"]["commit"] == "1" * 40 and "not those that wold's report was scored on" in card and "National Grid" in card and "`slope`: the length" in card
     from wold.rivers import Network
 
     assert Network.load(out["open"] / file["path"]).name() == lines[0].name()

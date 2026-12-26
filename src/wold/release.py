@@ -142,7 +142,10 @@ def from_rivers(path: Path, name: str, commit: str, waits: str | None = None) ->
         "how": ["Ways of water follow the 50 m terrain, steered by the mapped rivers and the way their arrows point.",
                 f"A year's flow is rain less evaporation, summed down the river. Its months come from soil run {years}, and from water that waits in the rock; how long it waits was fitted to river gauges.",
                 "The numbers for width and depth in `about` were fitted to sites of the River Habitat Survey."],
-        "guessed": [], "faults": [
+        "guessed": ["`slope`: the length of river it is taken over, and its least value on flat and tidal reaches, are assumed.",
+                    "Runoff is assumed where there is no climate: slivers of coast that the Met Office's grid leaves out.",
+                    "All rivers begin to run at a set area of drained land, whatever the ground but bare chalk."],
+        "faults": [
             "Against gauges yearly flow is within a factor of 2 at 96 % of 197 rivers, and winter flow over summer flow is 1.19 times out in the middle." if mark[:12] in KNOWN_RIVERS else "These lines are not those that wold's report was scored on.",
             "In the dry east summer flow reads low by today's gauges, most of all below towns, whose waste water is not in it.",
             "Width comes within a factor of 1.5 at 64 % of surveyed sites and summer depth at 46 %: both fail wold's own marks.",
