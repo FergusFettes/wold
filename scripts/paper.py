@@ -6,6 +6,7 @@ import csv
 import re
 import runpy
 import sys
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -23,7 +24,7 @@ def scores(short: bool = False) -> str:
     if short:
         rows = sorted((r for r in rows.values() if r.get("trust")), key=lambda r: r["verdict"] != "pass")
         verdict = lambda r: r["warn"] if "warn" in r else "still holds, read before" if r["verdict"] == "pass" and r["seen"] else say[r["verdict"]]  # noqa: E731
-        return "\n".join(["| What wold says | Judged by | Score | Asked | Simplest rule | |", "|---|---|---|---|---|---|", *(f"| {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)])
+        return "\n".join(["| What wold says | Judged by | Score | Asked | Simplest rule | Verdict |", "|---|---|---|---|---|---|", *(f"| {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)])
     head = ["| | Check | Judged by | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     blank = lambda v: "" if v is None else v  # noqa: E731
     return "\n".join(head + [f"| {k} | {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
@@ -91,10 +92,16 @@ def data() -> str:
     return f"{used}\n\nWhat the checks are scored on. None of it goes into a store.\n\n{score}\n\nWhat else the text holds the model against.\n\n{quoted}\n\nwold can also read these, and nothing in this report rests on them: {', '.join(sorted(reg[k]['title'] for k in NOT_HERE - {"hutton_soils250k", *NO_TERMS} if k in reg))}. The code also holds readers for two climates whose makers state no terms; they are not described here."
 
 
+def works() -> list[dict]:
+    """The rows of references.csv, by the name each work goes by, accents and case aside."""
+    plain = lambda r: unicodedata.normalize("NFKD", r["cited_as"]).encode("ascii", "ignore").decode().casefold()  # noqa: E731
+    return sorted(csv.DictReader((PAPER / "references.csv").open()), key=plain)
+
+
 def references() -> str:
     """Every work named, from references.csv."""
     out = []
-    for r in csv.DictReader((PAPER / "references.csv").open()):
+    for r in works():
         v = {k: "" if x in ("not confirmed", "none given") else x.strip() for k, x in r.items()}
         where = " ".join(x for x in (v["journal_or_publisher"], v["volume"]) if x) + (f", {v['pages']}" if v["pages"] else "")
         link = f"https://doi.org/{v['doi_or_address']}" if v["doi_or_address"].startswith("10.") else v["doi_or_address"]
@@ -102,6 +109,22 @@ def references() -> str:
         parts = [f"**{v['cited_as']}**", v["authors"] + (f" ({v['year']})" if v["year"] else ""), v["title"], where, link, f"*Read:* {v['how_read']}" + (f"; {unsure}" if unsure else "")]
         out.append("- " + ". ".join(x.rstrip(".") for x in parts if x) + ".")
     return "\n".join(out)
+
+
+HERE = "*Code and data availability*"
+
+
+def standalone(text: str) -> str:
+    """The main report by itself: what it says of parts that only the methods supplement holds must say so, and no link may lead to a file beside it."""
+    text = text.replace("[gaps.md](gaps.md)", "the gap register of the methods supplement")
+    text = re.sub(r"\[([^\]]+)\]\([\w./-]+\.md\)", r"\1", text)
+    text = text.replace("a list of known holes, given at the end of chapter 12", "a list of known holes, the gap register of the methods supplement")
+    text = re.sub(r"\b[Aa]ppendix D\b", HERE, text)
+    text = re.sub(r"\bAppendices A and B\b", "Appendices A and B of the methods supplement", text)
+    text = re.sub(r"\bAppendix ([ABCE])\b", r"Appendix \1 of the methods supplement", text)
+    held = set(re.findall(r"^#+ (\d+\.\d+(?:\.\d+)?)", text, re.M))
+    away = lambda m: m[0] if m[2] in held else f"{m[1]}methods supplement, section {m[2]}{m[3]}"  # noqa: E731
+    return re.sub(r"(\()(?:section )?((?:[1-9]|1[0-4])\.\d{1,2}(?:\.\d)?)(\))", away, text)
 
 
 def build(tables: dict | None = None, *, main: bool = False) -> str:
@@ -124,7 +147,7 @@ def build(tables: dict | None = None, *, main: bool = False) -> str:
         parts.update(rules=rules(tables), numbers=numbers(tables), data=data())
     for name, part in parts.items():
         text = text.replace("{{" + name + "}}", part)
-    return text
+    return standalone(text) if main else text
 
 
 if __name__ == "__main__":

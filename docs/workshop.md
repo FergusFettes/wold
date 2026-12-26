@@ -36,3 +36,8 @@ A correction is a new commit with a new block (`git commit --allow-empty`), neve
 Rewritten on 26 December 2026. Out of every commit: the 98 soil profiles of EU-SPADE (CC BY-NC 4.0), older values of sealed rows, `paper/private/`, `drafts/`, home folders and a work address.
 Figures made with `trace_ii` and the `hadcm3_raw` climates, whose makers state no licence, read `xx`; the words round them stand. Pages that point to `paper/private/` mean the private archive, `wold-archive`.
 Commits have new marks. Logs, experiments and the names of stores (`gb-01851de`) give the old ones: [old-commits.txt](old-commits.txt) has old and new side by side.
+
+## To PyPI
+
+Raise the version (`uv version --bump minor`), commit, push `main`: `.github/workflows/publish.yml` publishes a version that PyPI does not have, once `UV_PUBLISH_TOKEN` is among the repository's secrets. A version on PyPI can
+never be replaced. A new release of the data wants `VERSION` in `src/wold/hub.py` moved first.

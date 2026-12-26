@@ -6,11 +6,12 @@
 
 $$B_{t+1} = B_t + \text{litter} + \text{air} + \text{weathering} + \text{dissolved carbonate} - \text{uptake} - q\,[BC]$$
 
-$B$ is exchangeable bases (eq/m²), $q$ drainage (m) and $[BC]$ bases in the draining water. Three relations close it, all from the VSD model (Posch et al. 2003):
+$B$ is exchangeable bases (eq/m²), $q$ drainage (m a year) and $[BC]$ bases in the draining water (eq/m³). Three relations close it, all from the VSD model (Posch et al. 2003):
 
-- *Exchange* (Gapon), $E_B$ being the share of exchange sites held by bases:
-$$E_B = \frac{1}{1 + \left(K_H[H] + K_{Al}[Al]^{1/3}\right)/\sqrt{[BC]}}$$
-- *Charge:* $[BC] = [HCO_3^-] + [\text{organic anions}] - [H^+] - [Al^{3+}]$, plus bases that balance sea salt and strong acids.
+- *Exchange* (Gapon), $E_B$ being the share of exchange sites (the cation exchange capacity, CEC) held by bases:
+$$E_B = \frac{1}{1 + \left(K_H[H] + K_{Al}[Al]^{1/3}\right)/\sqrt{[BC]_{mol}}}, \qquad [BC]_{mol} = \frac{[BC]}{2000}$$
+  Here $[H]$, $[Al]$ and $[BC]_{mol}$ are in mol/l. The 2000 turns eq/m³ into mol/l for bases of charge two. The two constants are Gapon's, by soil group.
+- *Charge:* $[BC] = [HCO_3^-] + [\text{organic anions}] - [H^+] - 3\,[Al^{3+}]$, all but aluminium in eq/m³ and aluminium in mol/m³, so that three charges go with each, plus bases that balance sea salt and strong acids.
 - *Aluminium* as a power of $[H^+]$, by soil group.
 
 A solver finds the pH at which held, drained and taken bases add up. **What we added to VSD:** a second layer, litter and uptake, carbonate, and calcite as an upper limit to pH.

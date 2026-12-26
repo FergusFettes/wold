@@ -37,8 +37,8 @@
 | melt_mm_dd | 0.5 | published | source | ForClim, the old melt rule: mm a degree-day over snow_t on monthly means; fitted to western American snow on 1 April |
 | melt_open | 3.51 | published | secondhand | Kuusisto 1980: snowmelt in the open, mm a degree-day over 0 degC, mean of 12 Finnish stations |
 | melt_shade | 1.6 | published | secondhand | Kuusisto 1980: melt lost under a closed canopy, mm a degree-day; 0.16 for each tenth of cover |
-| rain_warmth | 0.13 | measured | secondhand | measured: a winter day's rain over the month's mean day, more for each degC over the month's mean; 19 MIDAS stations, 301 to 520 m (experiments/day_rain.py), per degC |
-| day_spread | 2.7 | measured | secondhand | measured: standard deviation of daily means within a month, November to February, central England 1961 on (HadCET), degC |
+| rain_warmth | 0.13 | measured | own | measured: a winter day's rain over the month's mean day, more for each degC over the month's mean; 19 MIDAS stations, 301 to 520 m (experiments/day_rain.py), per degC |
+| day_spread | 2.7 | measured | own | measured: standard deviation of daily means within a month, November to February, central England 1961 on (HadCET), degC |
 | awc_mm_m | 150.0 | prior | none | prior: water a metre of soil holds for plants, the value weald uses |
 | top_m | 0.3 | prior | none | prior: thickness of the top layer, the value weald uses |
 | root_beta | 0.966 | published | source | Jackson et al. 1996 table 1, temperate deciduous forest: share of roots above d cm is 1 - beta^d |
@@ -57,22 +57,22 @@
 | fen_supply_mm | 10.0 | published | source | Gilvear et al. 1997 table 5: groundwater into Catfield Fen, 9 to 13 mm a month December to May; one site; run 0 to 40 |
 | open_demand | 0.4 | prior | none | prior: water demand of open ground over that of a closed canopy, weald's value |
 | gust_factor | 1.52 | published | source | EN 1991-1-4 eqs. 4.7-4.8 at 10 m over open country (roughness 0.05 m): 3-second gust over 10-minute mean |
-| gust_rise | 1.04 | measured | secondhand | measured: ERA5 set right by 7 of 14 coastal stations asks for 1.04 times the UK map, 1.10 on the outer west coast (experiments/sea_wind.yaml) |
+| gust_rise | 1.04 | measured | own | measured: ERA5 set right by 7 of 14 coastal stations asks for 1.04 times the UK map, 1.10 on the outer west coast (experiments/sea_wind.yaml) |
 | gust_height | 0.001 | published | source | UK National Annex to BS EN 1991-1-4, as SCI P394 p. 20: share the wind gains with each metre above the sea |
 | gust_shake | 0.566 | published | source | UK form of EN 1991-1-4, SCI P394: 3 / ln(10 / 0.05): what the 3-second gust adds to the mean wind, as a share of it, at 10 m on open flat ground |
 | hill_shear | 2.0 | published | source | Taylor and Lee 1984, as revised by Walmsley et al. 1989 (Climatological Bulletin 23, table p. 7): 2 h / L gained at a ridge's crest, and 1.6 on a round hill |
 | hill_most | 1.2 | published | source | Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 8): probable upper bound of the share gained |
 | gravel_yield | 0.2 | prior | none | prior: specific yield of sand and gravel under a floodplain |
 | gravel_transmits | 300.0 | prior | none | prior: m2 a day, some 3 m of gravel at 100 m a day; 100 to 1,000 shown (experiments/gravel_floor.yaml) |
-| flood_winter | 0.89 | measured | secondhand | measured: share of the days over a natural bank that fall in October to March, 139 English gauges (experiments/floods.yaml) |
-| flood_power | 3.0 | measured | secondhand | measured: days over a natural bank go as the winter's flow over its mean to this power, 139 English gauges (experiments/floods_years.py) |
-| gust_spread | 0.075 | measured | secondhand | measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust |
+| flood_winter | 0.89 | measured | own | measured: share of the days over a natural bank that fall in October to March, 139 English gauges (experiments/floods.yaml) |
+| flood_power | 3.0 | measured | own | measured: days over a natural bank go as the winter's flow over its mean to this power, 139 English gauges (experiments/floods_years.py) |
+| gust_spread | 0.075 | measured | own | measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust |
 | top_m | 0.2 | published | source | the mineral layer Reich et al. 2005 sampled |
 | k1kh | 0.02 | published | source | VSD eq. 3.9: carbonic acid at 8 degC, eq2/m6/atm |
 | co2_air | 0.00028 | prior | none | carbon dioxide before 1750, atm (ice cores) |
-| co2_top | 10.0 | published | source | MM p. V-26, after Bouten et al. 1987: 5-15 times the air in the E layer |
-| co2_sub | 17.5 | published | source | MM p. V-26, after Bouten et al. 1987: 15-20 times the air in the B layer |
-| weather_kelvin | 3600.0 | published | source | MM eq. 5.39, after Sverdrup 1990 |
+| co2_top | 10.0 | published | secondhand | MM p. V-26, after Bouten et al. 1987: 5-15 times the air in the E layer |
+| co2_sub | 17.5 | published | secondhand | MM p. V-26, after Bouten et al. 1987: 15-20 times the air in the B layer |
+| weather_kelvin | 3600.0 | published | secondhand | MM eq. 5.39, after Sverdrup 1990 |
 | uptake_half | 0.005 | adapted | source | MM p. V-23: plants take no calcium below 5 meq/m3; here half their fill at that (prior shape) |
 | field_water | 0.2 | prior | none | prior: water in a field-moist soil, l/kg, for turning pH into its laboratory value |
 | deposition | 0.01 | prior | none | prior: bases in rain and dust beyond sea salt, before industry, eq/m2 a year; Glensaugh had 0.015 in 1993-2007 (Stutter et al. 2011) |

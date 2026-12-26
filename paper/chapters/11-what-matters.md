@@ -2,9 +2,9 @@
 
 ### 11.1 Parts of the water, dropped one at a time
 
-**Nothing is free.** Every eighth square each way of all Britain, 3,748 squares, was run for a century 6,000 years ago with one part left out at a time, and crowns held at 0.7 of the ground. Two deals of the same weather differ by *luck*, and a change is told against that. *Dry years* are the ten driest of a hundred. The drought index runs from 0 to 1, and ground counts as moved when its index shifts by 0.05 or its water by 0.25 m (`experiments/water_drops.yaml`).
+**Nothing is free.** Every eighth square each way of all Britain, 3,748 squares, was run for a century 6,000 years ago with one part left out at a time, and crowns held at 0.7 of the ground. Two deals of the same weather differ by *luck*, and a change is told against that. *Dry years* are the ten driest of a hundred. The drought index runs from 0 to 1, and ground counts as moved when its index shifts by 0.05 or its water by 0.25 m (`experiments/water_drops.yaml`). In the table *cost* is time taken, of the whole; *drought* the change of the drought index, and *dry years* its change in them; *depth* that of the depth to water; *moved* the share of ground moved; *luck* the change over that of luck, at the worst measure.
 
-| Left out | Cost, of the whole | Drought index | In dry years | Wetness | Depth to water, m | Ground moved | Times luck, at worst |
+| Left out | Cost | Drought | Dry years | Wetness | Depth, m | Moved | Luck |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | the water table | 0.37 | −0.022 | −0.060 | −0.079 | +1.00 | 39.7 % | 75 |
 | grown peat; today's map instead | 0.75 | −0.010 | −0.043 | −0.142 | +0.69 | 25.8 % | 68 |
@@ -25,7 +25,7 @@
 - **An average year hides drought.** It costs as much and makes the ten driest years nearly as mild as the rest.
 - **Rivers, sea and floodplain soil matter on little ground, but there they are what matters.**
 - **A century's climate hardly moves the water of a wood** 6,000 years ago. It moves where peat grows more (8.1), and warmth, which trees feel by themselves.
-- *Limits.* One deal of weather for each part, one stretch of years, crowns held still.
+- *Limits.* One deal of weather for each part, one stretch of years, crowns held still at 0.7. One part is left out at a time, so what two do together is not seen. The order holds for 6,000 years ago, with peat grown and `shore` off, and may not hold today: on today's coasts and riverbanks the sea's floor and the river's level move summer water by 0.4 to 0.9 m (5.4.1).
 
 **For quick looks** every fourth square each way can stand for the country: land and habitats keep their shares within 2 %, rain within 1 mm, at a sixteenth of the cost.
 

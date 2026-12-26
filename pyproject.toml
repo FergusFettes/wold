@@ -1,7 +1,7 @@
 [project]
 name = "wold"
 version = "0.1.0"
-description = "Cuts licence-clean ground tiles and habitat classes for any bounding box"
+description = "Ground for simulated living worlds, from open maps: terrain, habitats, soil water, rivers and storms of Great Britain, today and through 11,700 years"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -9,6 +9,40 @@ authors = [
     { name = "Fergus Fettes" }
 ]
 requires-python = ">=3.12"
+keywords = [
+    "hydrology",
+    "landscape",
+    "simulation",
+    "ecology",
+    "forestry",
+    "woodland",
+    "peatland",
+    "geospatial",
+    "geotiff",
+    "cog",
+    "xarray",
+    "rivers",
+    "terrain",
+    "water-balance",
+    "holocene",
+    "great-britain",
+    "uk",
+    "epsg-27700",
+    "ordnance-survey",
+    "bgs",
+    "haduk-grid",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Hydrology",
+    "Typing :: Typed",
+]
 dependencies = [
     "geopandas>=1.2.1",
     "h5netcdf>=1.9.0",
@@ -23,6 +57,13 @@ dependencies = [
     "scipy>=1.18.1",
     "xarray>=2026.12.0",
 ]
+
+[project.urls]
+Source = "https://github.com/FergusFettes/wold"
+Dataset = "https://huggingface.co/datasets/fergusfettes/wold-gb"
+Paper = "https://github.com/FergusFettes/wold/blob/main/paper/methods.md"
+Issues = "https://github.com/FergusFettes/wold/issues"
+Documentation = "https://github.com/FergusFettes/wold/blob/main/docs/public.md"
 
 [build-system]
 requires = ["uv_build>=0.9.28,<0.10.0"]

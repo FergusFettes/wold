@@ -10,6 +10,7 @@ in:
   - .gitignore
   - .gitattributes
   - .github/workflows/quick.yaml
+  - .github/workflows/publish.yml
   - src/
   - scripts/compiled_with.py
   - tests/*.py
@@ -26,6 +27,7 @@ in:
   - paper/tables/
   - scripts/paper.py
   - scripts/render_paper.py
+  - scripts/paper.lua
   - paper/README.md
   - examples/catchment.py
   - examples/README.md

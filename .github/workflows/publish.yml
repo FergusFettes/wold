@@ -1,0 +1,45 @@
+# To PyPI, when the version in pyproject.toml is not the one published: on a push to main that touches it, or by hand. As basemode does it. Without the token it says so and stops.
+name: publish
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - pyproject.toml
+permissions:
+  contents: read
+concurrency:
+  group: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.12.9"
+      - name: Is there something to publish?
+        id: check
+        env:
+          TOKEN: ${{ secrets.UV_PUBLISH_TOKEN }}
+        run: |
+          version=$(uv version --short)
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/wold/$version/json")
+          echo "wold $version: PyPI answers $code"
+          if [ "$code" = 200 ]; then echo "::notice::wold $version is on PyPI already"
+          elif [ "$code" != 404 ]; then echo "::error::PyPI does not say whether wold $version is there"; exit 1
+          elif [ -z "$TOKEN" ]; then echo "::notice::no UV_PUBLISH_TOKEN among the secrets, so nothing is published"
+          else echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Build, and try the wheel by itself
+        if: steps.check.outputs.go
+        run: |
+          uv build --no-sources
+          cd "$RUNNER_TEMP"
+          uv run --isolated --no-project --with "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)" python -c "import wold; print(len(wold.__all__), 'names')"
+          uv run --isolated --no-project --with "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)" wold sources > /dev/null
+      - name: Publish
+        if: steps.check.outputs.go
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.UV_PUBLISH_TOKEN }}
+        run: uv publish
