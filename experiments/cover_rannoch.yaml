@@ -1,9 +1,11 @@
 # What grows today on 11 km about Rannoch, by cells of 100 m, for runs that start from today. Nothing is fitted to it and it judges nothing, bog least of all
 box: [253000, 749000, 264000, 760000]
+wider: [250000, 746000, 267000, 763000]  # 3 km more on every side, to be seen about the run
+wider_ask: [[250000, 746000, 267000, 760000], [260000, 760000, 267000, 763000]]  # what is asked for of it
 cell_m: 100
 clear:  # before the map was asked for
   woods: "the nine kept pinewoods and Carrifran, 15 km about each, masked first (cover_today.yaml)"
-  squares: "all 121 squares of the box are building ones in the split of the peat map; the splits of habitat and lidar squares hold none of it"
+  squares: "all 121 squares of the box, and 259 of the 289 of the wider one, are building ones in the split of the peat map. The other 30, 250000-260000 E by 760000-763000 N, are test squares: they are not asked for and stay blank, as the map has bog among its kinds. The splits of habitat and lidar squares hold none of it"
   forest inventory: "not used"
 source: "Scotland Habitat and Land Cover Map 2024, EUNIS level 2: the map 100 km2 of which were opened on 25 December 2026 (cover_today.yaml). Asked for on this box alone"
 kinds:  # of the map's classes, legend in cover_today.yaml
