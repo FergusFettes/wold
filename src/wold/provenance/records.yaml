@@ -1002,6 +1002,9 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - exchange.MapGround.load
   - exchange.MapGround.save
   - exchange._odd
+  - exchange.manifest_mark
+  - exchange.MapGround.corner
+  - finer.FineGround.corner
   - engine.gley.GleyRanks.read
   - engine.gley.GleyRanks.save
   - exchange._placeless

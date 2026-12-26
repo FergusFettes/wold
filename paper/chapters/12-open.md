@@ -12,7 +12,7 @@
 
 **Floodplains go into winter too dry** (`GAP 25`). Ground water does not flow from square to square, and gravel or chalk under a floodplain lets nothing up.
 
-**In map runs of today's ground nothing holds water up to the sea's level or the river's.** Two rules that single places have do not act there, so tidal valley floors lie 0.9 m too deep in summer and riverbanks 0.4. Such a run should ask for them by name (`shore`), and they are to become its default. In runs through time they would lift tidal valley floors by 0.2 m in summer, and change banks by 0.1 m or less but for tidal banks in old winters, 0.6 m drier (5.4.1).
+**In map runs through time nothing holds water up to the sea's level or the river's.** Two rules that single places have do not act there. On today's ground they are the default since 26 December 2026 (`shore`), if the run is given the river lines; without them, by the model's own rules, tidal valley floors lie 0.9 m too deep in summer and riverbanks 0.4. No measured water level has judged this. In runs through time they would lift tidal valley floors by 0.2 m in summer, and change banks by 0.1 m or less but for tidal banks in old winters, 0.6 m drier (5.4.1).
 
 **Ground stands still in runs of today.** Rivers do not move, soil does not form and terrain is today's at every date. Only peat, silt and the sea change, and only in runs through time.
 

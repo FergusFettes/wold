@@ -47,7 +47,7 @@ def made(monkeypatch):
     peat[1:, 0, :2], peat[2:, 1, 0] = 0.5, 0.5  # two parts of the left square from 300 years ago, one of the right from 200
     open_ = Places(["a", "b"], ["lower_slope"], one, one * 0.5, one * 5.0, one * 0, np.full((2, 1), "loam"), bog=np.zeros((2, 1), bool), to_channel=np.array([100.0, 100]), slope=one * 0.05, tight=np.ones((2, 1), bool))
     grown = Grown(400, np.array([400, 300, 200, 100]), peat, np.zeros((4, 2)), open_, way=np.full((2, 5), 100.0), tan=np.full((2, 5), 0.05), label="made up")
-    return f, lambda with_peat=True, **more: exchange.MapGround("squares", BOX, 1, None, 1, grown if with_peat else None, **more)
+    return f, lambda with_peat=True, **more: exchange.MapGround("squares", BOX, water_steps=1, grown=grown if with_peat else None, **more)
 
 
 def test_parts_of_a_square_go_to_its_cells_in_the_order_they_drain():
@@ -203,3 +203,12 @@ def test_cells_taken_up_midway_go_on_to_the_bit(made, tmp_path):
         assert again.load(tmp_path / "g") == at
         a, b = on(whole, range(at, 205 if at == 195 else 310)), on(again, range(at, 205 if at == 195 else 310))
         assert len(a) > 5 and all(set(x) == set(y) and all(np.array_equal(x[k], y[k], equal_nan=True) for k in x) for x, y in zip(a, b, strict=True))
+
+
+def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):
+    from wold import LivingGround, datasets
+
+    g = FineGround(made[1](), "cells", BOX)
+    assert isinstance(g, LivingGround)
+    d = datasets.of_run(g, g.forcing(range(1)), range(1))
+    assert (float(d.x[0]), float(d.y[0])) == (50, 950) and d.attrs["res_m"] == 100

@@ -13,6 +13,14 @@ year = water.year({k: fields[k][None] for k in ("tas", "pr", "pet")})
 year["water_depth"]                         # m, (runs, places, habitats, months); nan where a place lacks the habitat
 ```
 
+Or in one call, from a folder or an address on the web, with every axis named:
+
+```python
+water = wold.datasets.average_water("out/first")          # an xarray.Dataset
+water.water_depth.sel({"class": "floodplain", "month": 8})
+wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
+```
+
 ## Tiles
 
 | | |
@@ -21,6 +29,8 @@ year["water_depth"]                         # m, (runs, places, habitats, months
 | `cut` | writes a store of tiles from raw maps |
 | `fetch`, `Tile` | reads a box of a store, on disk or on the web |
 | `load_manifest` | what a store says of itself. The format is in [tile-format.md](tile-format.md) |
+
+| `datasets` | `tiles`: a box of a store as an xarray dataset. `average_water`: its water in the store's average year. `of_run`: what `MapGround` or `FineGround` gave. `of_tile`: what `fetch` gave. `to_geotiff`: one field for a map program |
 
 ## Raw maps
 
@@ -55,8 +65,41 @@ year["water_depth"]                         # m, (runs, places, habitats, months
 |---|---|
 | `MapGround` | a window of a national store as weald's ground, meeting the trees every so many years |
 | `FineGround` | the same for a small window on cells finer than 1 km: water by the square, height, shore, soil and bog by the cell |
-| `Dealt`, `aged` | recorded years laid on an average climate; that average, century by century |
+| `LivingGround` | what a living model may ask of either, as a type: below |
+| `Dealt`, `aged` | recorded years laid on an average climate; that average, century by century. `aged(..., evaporation="sun")` works evaporation from sun, wind and damp and not from warmth alone: it follows measured soil moisture better, and is for runs of water alone, as peat grown on it spreads too far |
 | `Grown` | peat and sea that change with the centuries, from the files of `wold peat` |
+
+Options after the box are given by name. By place they still work, with a warning.
+
+`MapGround` of today's ground with `rivers` holds the water under a bank at the river's level, and lets no water table fall below the sea where the tide comes (`shore`). This is the default since
+26 December 2026; `shore=False` is as before, and settings kept from an older run still give that run. Without `rivers` it cannot be had, and the first year worked warns.
+
+### A model of your own
+
+Anything that grows can stand on this ground: ask for some years, live through them, hand back how much of each kind of ground is under leaves. The next years' water is worked under that.
+
+```python
+def live(ground: wold.LivingGround, years: int):
+    for start in range(0, years, ground.block):
+        block = range(start, min(start + ground.block, years))
+        fields = ground.forcing(block)                       # years first
+        for i, year in enumerate(block):
+            cover = grow(fields, i)                          # yours: (rows, columns, classes), 0 to 1
+            ground.accept(year, {"crown_cover": cover})
+```
+
+`scripts/toy_grass.py` is a whole one. `accept` takes `crown_cover` and reads nothing else. `forcing` gives, each with years and then (rows, columns) first:
+
+| | then | |
+|---|---|---|
+| `tas`, `pr`, `pet` | months | degC, mm, mm |
+| `t_cold`, `t_warm`, `gdd5`, `gdd55` | | coldest and warmest month, degC; degree-days over 5 and 5.5 degC |
+| `aet_pet_tm`, `wetness` | classes | water drawn over water wanted, 1 for no drought; share of the soil that is saturated |
+| `moisture` | | `aet_pet_tm`, the mean over the ground |
+| `water_depth` | classes, months | m below the surface, the mean of the last ten years |
+| `site_fraction`, `soil_depth`, `base_status`, `flood_days`, `scour` | classes | the ground, which changes by the century if at all. `slow=False` leaves these out |
+| `soil_maturity`, `canopy_loss` | | |
+| `gust`, `gust_50`, `rsds`, `rsds_month`, `n_avail`, `sweet_share` | | only where asked for: `storms`, `sunshine`, `grown`, `sweet` |
 
 ## Rivers, storms, ways
 

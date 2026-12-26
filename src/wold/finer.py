@@ -9,9 +9,19 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
+from .contract import by_name
 from .engine import storm
 from .engine.params import DAYS
-from .exchange import CELL_M, Dealt, MapGround, Window, aged, read_memory, write_memory
+from .exchange import (
+    CELL_M,
+    Dealt,
+    MapGround,
+    Window,
+    aged,
+    manifest_mark,
+    read_memory,
+    write_memory,
+)
 from .grid import block_mean
 from .history.coast import Coast
 from .history.coast import coast as shore_of
@@ -58,7 +68,8 @@ class FineGround:
     `soil_maturity` counts from nought, and a bog comes on it only after as long as its square's took to come from bare ground. Land that is sea today is not in the store and stays water.
     `storms`: a seed, as in MapGround, with the cells' own lift; give it here and not to `squares`."""
 
-    def __init__(self, squares: MapGround, store: Path, bounds: Sequence[float], climate: Callable | None = None, coast: Coast | None = None, storms: int | None = None):
+    @by_name
+    def __init__(self, squares: MapGround, store: str | Path, bounds: Sequence[float], *, climate: Callable | None = None, coast: Coast | None = None, storms: int | None = None):
         m = load_manifest(store, "open")
         res = m["res"]
         if any(v % CELL_M for v in bounds):
@@ -69,7 +80,7 @@ class FineGround:
             raise ValueError("the squares are to be of 1 km, without storms or a coast of their own: give those for the cells")
         if squares.grown is not None and not squares.parted:
             raise ValueError("peat must be grown in parts of a square, or cut in them by Grown.in_parts, to be laid on cells")
-        self._given = {"squares": squares.settings(), "store": {"path": str(store), "mark": mark(Path(store) / "open" / "manifest.json")}, "coast": None if coast is None else {"mark": mark(coast)}, "storms": storms, "bounds": [float(v) for v in bounds]}
+        self._given = {"squares": squares.settings(), "store": {"path": str(store), "mark": manifest_mark(store)}, "coast": None if coast is None else {"mark": mark(coast)}, "storms": storms, "bounds": [float(v) for v in bounds]}
         self.under_squares, self.climate, self.coast, self.storms = squares, climate, coast, storms
         self.block, self.classes = squares.block, squares.classes
         f = fetch(bounds, "open", store).fields
@@ -129,7 +140,8 @@ class FineGround:
         self.slow, self.slow_of, self.areas, self.crowns = {}, None, self.area, {}
 
     @classmethod
-    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None) -> "FineGround":
+    @by_name
+    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], *, inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None) -> "FineGround":
         """A window from `start` years ago to today: `squares` the national store and `store` the finer cut, with recorded years laid on each century's climate, peat from the two files of
         `wold peat` (`inputs`, `bogs`; whole squares are cut in parts; `peat` false: none anywhere), rivers from `lines`, and the shore, storms and years of `seed`. Needs the raw maps.
         `years`: how many to deal, if not `start`; with `start` 0 a run goes on from today, on today's climate and peat, for which the last century of `bogs` is enough."""
@@ -143,7 +155,7 @@ class FineGround:
         shore = shore_of(raw, f["land_fraction"], f["elevation"], bounds, res, FORESHORE)
         dry = [not c["treeless"] for c in load_manifest(store, "open")["classes"]]
         at = np.nonzero((np.nan_to_num(f["site_fraction[class]"])[..., dry].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1))
-        return cls(MapGround(squares, bounds, block, weather, steps, grown, lines), store, bounds, aged(store, bounds, at, start), shore, seed)
+        return cls(MapGround(squares, bounds, block=block, weather=weather, water_steps=steps, grown=grown, rivers=lines), store, bounds, climate=aged(store, bounds, at, start), coast=shore, storms=seed)
 
     def _above(self, elevation: np.ndarray, land: np.ndarray, res: float) -> np.ndarray:
         """How far (m) each land cell stands over the height that the climate of 1 km is for: the mean of its square, evened between squares."""
@@ -182,6 +194,11 @@ class FineGround:
     def settings(self) -> dict:
         """What this ground runs by, as plain values, with those of its squares."""
         return self._given
+
+    @property
+    def corner(self) -> tuple[float, float, float]:
+        """West and north edge of the window and the width of a cell, m on the National Grid."""
+        return self._given["bounds"][0], self._given["bounds"][3], self.grid.cell_m
 
     @property
     def yearly(self) -> bool:

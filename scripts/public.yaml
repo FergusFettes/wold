@@ -32,6 +32,7 @@ in:
   - checks/data/hadewp_monthly.txt
   - scripts/figures.py
   - scripts/picture.py
+  - scripts/toy_grass.py
   - scripts/store_numbers.py
   - scripts/national_summary.py
   - experiments/deep_store.*

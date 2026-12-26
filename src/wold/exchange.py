@@ -3,8 +3,10 @@
 The trees and the water meet every `block` years: the water of those years is worked with the crowns of the block before, and handed over whole,
 each year with its own weather, dryness and wetness. Only the crowns' effect on the water waits."""
 
+import hashlib
 import json
 import os
+import warnings
 from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
@@ -13,8 +15,10 @@ from pathlib import Path
 
 import numba as nb
 import numpy as np
+import requests
 from numpy.typing import ArrayLike
 
+from .contract import by_name
 from .engine import Engine, storm
 from .engine.core import FLOODED
 from .engine.params import (
@@ -40,7 +44,7 @@ from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .rivernet import net
 from .settings import code, mark
-from .sources import Raw
+from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
 from .sources.ground import (
     BEDROCK,
@@ -51,7 +55,7 @@ from .sources.ground import (
     SUPERFICIAL_BASE,
 )
 from .sources.records import haduk_years
-from .store import fetch, load_manifest
+from .store import fetch, is_remote, load_manifest
 
 CELL_M = 1000
 LEVEL_YEARS = 10  # the trees meet the mean water level of this many years
@@ -119,6 +123,15 @@ def _mean_level(depth, total, oldest, new, mean, years) -> None:
                 mean[i, h, m] = total[i, h, m] / years
 
 
+def manifest_mark(store: str | Path) -> str:
+    """The `mark` of a store's manifest, the same whether the store lies here or on the web."""
+    if not is_remote(store):
+        return mark(Path(store) / "open" / "manifest.json")
+    r = requests.get(f"{str(store).rstrip('/')}/open/manifest.json", headers=AGENT, timeout=60)
+    r.raise_for_status()
+    return hashlib.sha256(hashlib.sha256(r.content).digest()).hexdigest()[:16]
+
+
 MEMORY = "wold-memory/1"
 
 
@@ -162,7 +175,8 @@ class MapGround:
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
     asked for at once. `grown`: peat and sea that change each century, in place of today's peat. `rivers`: the national river lines (`wold rivers`); with them low ground
     takes from its stream no more than comes down it, without them as much as it wants. `shore`, with `rivers`: the riverbank's water stands at the river's own level, and where the
-    tide reaches, no water table falls below the sea; with `grown` both follow the century's sea, along the rivers that its high water reaches. `coast`: a square turns to water in the century
+    tide reaches, no water table falls below the sea; with `grown` both follow the century's sea, along the rivers that its high water reaches. If not said it is on for today's ground with
+    `rivers`, and off with `grown`, where it moves little; today's ground without `rivers` cannot have it, and says so when its water is first worked. `coast`: a square turns to water in the century
     that the sea takes it, and to land when it leaves; for a store with the drowned land in it (history.drowned), and only with `grown`, which tells the age. `worked`: the years
     of each century that are worked; the rest are those again, in the same order, with the crowns they had.
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
@@ -189,7 +203,10 @@ class MapGround:
     `squares`, in place of `every`: whole numbers, (rows, columns, 2), the row and column on the national map of the square that stands for each cell of a grid, -1 where a cell is empty, which is then
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
-    def __init__(self, store: Path, bounds: Sequence[float], block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool = False, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, **engine):
+    @by_name
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, **engine):
+        self.dry_shore = shore is None and rivers is None and grown is None
+        shore = shore if shore is not None else rivers is not None and grown is None
         self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"thin": True} if thin else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
@@ -331,7 +348,7 @@ class MapGround:
             if v is None:
                 continue
             if k == "store":
-                given[k] = {"path": str(v), "mark": mark(Path(v) / "open" / "manifest.json")}
+                given[k] = {"path": str(v), "mark": manifest_mark(v)}
             elif k == "weather":
                 given[k] = v.settings() if hasattr(v, "settings") else {"mark": "not known: a function of the caller's"}
             else:
@@ -339,17 +356,23 @@ class MapGround:
         return {"how": self._how, "given": given}
 
     @classmethod
-    def again(cls, settings: dict, weather: Callable | None = None, grown: Grown | None = None, coast: Coast | None = None, store: Path | None = None, rivers: Path | None = None) -> "MapGround":
+    def again(cls, settings: dict, weather: Callable | None = None, grown: Grown | None = None, coast: Coast | None = None, store: str | Path | None = None, rivers: Path | None = None) -> "MapGround":
         """The ground of a run whose `settings` were kept. What was handed over then must be handed over again, all but files that still lie where they did, and must be the same."""
         was = settings["given"]
         new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path")}
         if odd := [k for k, v in new.items() if (v is None) != (k not in was)]:
             raise ValueError(f"the run had {', '.join(sorted(was))}; see to {', '.join(odd)}")
-        out = cls(new.pop("store"), **new, **settings["how"])
+        how = {"shore": False} | settings["how"]  # it is written down only where it was on
+        out = cls(new.pop("store"), how.pop("bounds"), **new, **how)
         now = out.settings()["given"]
         if odd := [k for k in was if {**now[k], "path": 0} != {**was[k], "path": 0}]:
             raise ValueError(f"not what the run had: {', '.join(odd)}")
         return out
+
+    @property
+    def corner(self) -> tuple[float, float, float] | None:
+        """West and north edge of the window and the width of a cell, m on the National Grid; None where cells were named one by one and lie nowhere."""
+        return None if self._given["squares"] is not None else (self._how["bounds"][0], self._how["bounds"][3], self.grid.cell_m)
 
     @property
     def yearly(self) -> bool:
@@ -533,6 +556,9 @@ class MapGround:
             raise ValueError(f"asked for {len(years)} years at once; the trees and the water meet every {self.block}")
         if self.last is not None and years.start > self.last + 1 or years.start < min(self.done, default=years.start):
             raise ValueError(f"year {years.start} asked for after {self.last}: years must follow each other")
+        if self.dry_shore:
+            warnings.warn("today's ground without `rivers`: nothing holds water up to the river's level or the sea's, and riverbanks and tidal ground come out too dry. Give `rivers`, or say `shore=False`", stacklevel=2)
+            self.dry_shore = False
         self.done = {y: v for y, v in self.done.items() if y >= years.start}
         if self.crowns and not self.done:
             seen = np.mean(list(self.crowns.values()), 0)[self.at]
