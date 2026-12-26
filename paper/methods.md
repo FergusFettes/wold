@@ -2039,7 +2039,7 @@ wold can also read these, and nothing in this report rests on them: BGS Superfic
 | code, version 0.1.0 | <https://github.com/FergusFettes/wold>; to be on PyPI as <https://pypi.org/project/wold/>, not there yet on 26 December 2026 | Apache 2.0 |
 | national tiles, 1 km | <https://huggingface.co/datasets/fergusfettes/wold-gb>, tag `v1`, folder `natural` | CC BY 4.0, with the credits of ten sources |
 | national river lines | the same, folder `rivers` | CC BY 4.0, with the credits of six sources: OS Terrain 50, OS Open Rivers, HadUK-Grid averages and monthly rain, BGS Geology 625k, River Habitat Survey |
-| this report and its supplement | `paper/` in the code's repository | not yet set apart from the code's. CC BY 4.0 is proposed, and waits for the author |
+| this report and its supplement | `paper/` in the code's repository | CC BY 4.0; figures drawn from others' data keep the credits in their captions |
 
 The credits in full are in Appendix C and in the `LICENSE` file beside the data. Peat grown through time and the runs with trees are not published as data; their numbers are in the figures' CSV files and the experiment records.
 

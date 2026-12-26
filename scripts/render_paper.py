@@ -60,8 +60,8 @@ def front() -> str:
     rows = [f"Version {c['version']}, {c['date-released']:%-d %B %Y}. Not reviewed outside the project.",
             rf"Code: \url{{{c['repository-code']}}} (Apache 2.0)",
             rf"Data: \url{{{data['url']}}}, tag {data['version']} (CC BY 4.0)",
-            "Licence of this report: see \\emph{Code and data availability}"]
-    return "\\begin{center}\\small\n" + "\\\\\n".join(rows) + "\n\\end{center}\n"
+            "Licence of this report: CC BY 4.0"]
+    return "\\begin{center}\nIndependent Researcher, Glasgow, UK\n\n\\medskip\\small\n" + "\\\\\n".join(rows) + "\n\\end{center}\n"
 
 
 def render(out: Path) -> None:
