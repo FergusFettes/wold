@@ -3,7 +3,7 @@
 **The code runs on macOS and Linux with Python 3.12 or later.** This describes version 0.1.0:
 
 ```sh
-uv add wold        # or: pip install wold
+uv add wold-ground   # or: pip install wold-ground; in Python it is `import wold`
 ```
 
 **The ground of any box of Great Britain** then takes one call and nothing cut beforehand:
