@@ -50,12 +50,4 @@ sources:
     where: EnviDat, doi:10.16904/envidat.211
     holds: Runs with the climate `trace`. No store. The climate through time that wold uses by default is Beyer et al. 2020, CC BY 4.0, and is clear.
     clears: Nothing is needed so long as it stays in a share-alike folder of its own.
-other:
-- what: Whether to publish, and under which name on the hub
-  order: 1
-  words: Publishing is Fergus's own act; no command here does it for anyone else.
-  clears: Fergus, by hand.
-- what: Whether to open this repository, with its history
-  order: 8
-  words: The history was rewritten on 26 December 2026. The 98 soil profiles under CC BY-NC, the older values of sealed rows, the private pages, the letters, the home folders and the work address are out of every commit, and figures made with the two climates that state no licence read xx.
-  clears: "For Fergus. Today's tree still holds what scripts/public.yaml keeps out of the public copy: rows and splits kept for tests, which are spent once anyone can read them, and experiments on single soil pits. The data can go without the code."
+other: []

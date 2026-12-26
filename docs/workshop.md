@@ -1,6 +1,6 @@
 # For those who work on wold
 
-This page stays out of the public copy (`scripts/public.yaml`).
+This repository has been public since 26 December 2026, and its data are at https://huggingface.co/datasets/fergusfettes/wold-gb.
 
 ## Where things are
 

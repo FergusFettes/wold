@@ -2,11 +2,6 @@
 
 Written by `wold release blockers`, from `sources/registry.yaml` and `sources/release.yaml`. Quickest to clear first.
 
-## Whether to publish, and under which name on the hub
-
-- What was found: Publishing is Fergus's own act; no command here does it for anyone else.
-- What would clear it: Fergus, by hand.
-
 ## National Soil Map of Scotland, 1:250,000 (`hutton_soils250k`)
 
 Stops any build that holds it.
@@ -69,11 +64,6 @@ Does not stop a build.
 - Where: EnviDat, doi:10.16904/envidat.211
 - What holds it: Runs with the climate `trace`. No store. The climate through time that wold uses by default is Beyer et al. 2020, CC BY 4.0, and is clear.
 - What would clear it: Nothing is needed so long as it stays in a share-alike folder of its own.
-
-## Whether to open this repository, with its history
-
-- What was found: The history was rewritten on 26 December 2026. The 98 soil profiles under CC BY-NC, the older values of sealed rows, the private pages, the letters, the home folders and the work address are out of every commit, and figures made with the two climates that state no licence read xx.
-- What would clear it: For Fergus. Today's tree still holds what scripts/public.yaml keeps out of the public copy: rows and splits kept for tests, which are spent once anyone can read them, and experiments on single soil pits. The data can go without the code.
 
 ## Clear
 
