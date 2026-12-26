@@ -18,6 +18,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Iterable
 from importlib import resources
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -91,6 +92,64 @@ def from_store(root: Path, name: str, commit: str) -> dict:
         "not_for": ["Planning, building, flood risk or farming decisions on a real site.", "Judging one field or one wood: a square is an average, and its habitats have shares but no places.",
                     f"Use as measurements: {', '.join(f'`{k}`' for k in NOT_FACTS)} are guesses by rule."],
         "try": f'import rasterio\nground = rasterio.open("{first["path"]}"); print(ground.descriptions[0], ground.read(1).shape)\n', "map": files,
+    }  # fmt: skip
+
+
+RIVER_SOURCES = {"recorded": ("os_terrain50", "os_open_rivers", "hadukgrid", "hadukgrid_monthly", "bgs625k", "rhs"), "once": ("os_terrain50", "os_open_rivers", "hadukgrid", "bgs625k", "rhs")}
+KNOWN_RIVERS = {"42889e6ad168": "recorded"}  # by the start of the file's sha256: britain-recorded-3f8ee24f, the river lines of the report
+
+
+def from_rivers(path: Path, name: str, commit: str, waits: str | None = None) -> dict:
+    """The national river lines (rivers.Network.save) as a part of a release. `commit`: of the wold that made them. `waits`: the rule their months were made by (rivers.cut), which decides what
+    they are made from; the file does not say it, so it must be given for any but the report's own."""
+    from .rivers import BRITAIN, RES, Network
+
+    path = Path(path)
+    mark = sha256(path)
+    waits = waits or KNOWN_RIVERS.get(mark[:12])
+    if waits not in RIVER_SOURCES:
+        raise ReleaseError(f"{path.name}: say by which rule its months were made, {' or '.join(RIVER_SOURCES)}; the file does not tell, and its credits hang on it")
+    n = Network.load(path)
+    size = len(n.cell)
+    if tuple(n.bounds) != BRITAIN or not n.complete:
+        raise ReleaseError(f"{path.name}: not the rivers of all Great Britain")
+    if not size or any(len(v) != size for v in (n.down, n.area_km2, n.z, n.floor, n.slope, n.reach, n.flow)) or n.flow.shape != (size, 12):
+        raise ReleaseError(f"{path.name}: its lists are not of one length")
+    if ((n.down != -1) & ((n.down <= np.arange(size)) | (n.down >= size))).any():
+        raise ReleaseError(f"{path.name}: a pixel does not come before the one it flows to")
+    if not all(np.isfinite(v).all() for v in (n.area_km2, n.z, n.floor, n.slope, n.flow)):
+        raise ReleaseError(f"{path.name}: a pixel without a value")
+    file, years = f"{name}/{path.name}", "through the thirty recorded years 1981 to 2010" if waits == "recorded" else "through one average year of 1981 to 2010"
+    says = lambda units, note: {"units": units, "missing": "none", "note": note}  # noqa: E731
+    fields = {
+        "cell": says("1", f"which {RES:g} m pixel: row x {n.shape[1]} + column, rows from the north, of a grid of {n.shape[0]} x {n.shape[1]} from 0 E, {BRITAIN[3]} N"),
+        "down": says("1", "the place in these lists of the next pixel downstream; -1 where the river ends. A pixel always comes before the one it flows to"),
+        "area_km2": says("km2", "land that drains to the pixel"),
+        "flow": says("m3/s", "mean flow of each month, January first. Worked out, not gauged"),
+        "z": says("m", "level of the water, made to fall all the way down"),
+        "floor": says("m", "the terrain at the pixel, mostly the river's bank"),
+        "slope": says("1", "fall over length, over 1 to 10 km of river"),
+        "reach": says("1", "a number for each stretch between two joins"),
+        "about": says("text", "the box, whether the map is whole, and the numbers of wold's rules for width and depth, as JSON"),
+    }
+    return {
+        "first": ["**These rivers are worked out by a computer program, wold, from the maps credited below. No flow here is a measurement.**"],
+        "name": name, "title": "The rivers of Great Britain as linked lines, with their flow by month", "fields": fields, "extra": {}, "map": [],
+        "files": [{"path": file, "from": path, "sha256": mark, "crs": "EPSG:27700", "res": RES, "bounds": list(BRITAIN), "fields": list(fields), "sources": list(RIVER_SOURCES[waits])}],
+        "made": {"package": "wold", "version": version("wold"), "commit": commit},
+        "holds": [f"`{file}`: {size:,} river pixels of {RES:g} m on the British National Grid (EPSG:27700), from 1 km2 of drained land (more on bare chalk), as numpy arrays. Water runs as it would without weirs, locks or canals.",
+                  "Width, depth and speed are not in the file: `wold.rivers.Network.load(file)` works them out from the flow. `wold.MapGround(store, box, rivers=file)` runs a store of tiles with these rivers."],
+        "how": ["Ways of water follow the 50 m terrain, steered by the mapped rivers and the way their arrows point.",
+                f"A year's flow is rain less evaporation, summed down the river. Its months come from soil run {years}, and from water that waits in the rock; how long it waits was fitted to river gauges.",
+                "The numbers for width and depth in `about` were fitted to sites of the River Habitat Survey."],
+        "guessed": [], "faults": [
+            "Against gauges yearly flow is within a factor of 2 at 96 % of 197 rivers, and winter flow over summer flow is 1.19 times out in the middle." if mark[:12] in KNOWN_RIVERS else "These lines are not those that wold's report was scored on.",
+            "In the dry east summer flow reads low by today's gauges, most of all below towns, whose waste water is not in it.",
+            "Width comes within a factor of 1.5 at 64 % of surveyed sites and summer depth at 46 %: both fail wold's own marks.",
+            "Rivers follow the map that steers them, so their place is no test of the rules. Lines run on through lakes. Small headwater streams are the terrain's own.",
+            "All streams share the country's dry years: none runs dry before another."],
+        "not_for": ["Flood risk, navigation, fishing, abstraction or any decision on a real river.", "Use as measured flow. For that, go to the gauges."],
+        "try": f'import numpy as np\nwith np.load("{file}") as f:\n    cell, down, flow = f["cell"], f["down"], f["flow"].mean(1)\ni = flow.argmax(); print("largest river:", round(float(flow[i])), "m3/s at", cell[i] % {n.shape[1]} * {RES:g} + {RES / 2:g}, "E", {BRITAIN[3]} - cell[i] // {n.shape[1]} * {RES:g} - {RES / 2:g}, "N")\n',
     }  # fmt: skip
 
 
@@ -452,10 +511,12 @@ def main(argv: list[str]) -> int:
 
     ap = argparse.ArgumentParser(prog="wold release")
     sub = ap.add_subparsers(dest="do", required=True)
-    b = sub.add_parser("build", help="lay out stores, or folders with a release.yaml, as a dataset hub expects; one folder for each licence tier")
-    b.add_argument("what", nargs="+", metavar="[NAME=]FOLDER")
+    b = sub.add_parser("build", help="lay out stores, river lines (a .npz) or folders with a release.yaml, as a dataset hub expects; one folder for each licence tier")
+    b.add_argument("what", nargs="+", metavar="[NAME=]FOLDER or FILE.npz")
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--commit", help="of the wold that cut the stores")
+    b.add_argument("--rivers-commit", help="of the wold that made the river lines")
+    b.add_argument("--waits", choices=list(RIVER_SOURCES), help="the rule the river lines' months were made by, if they are not the report's own")
     b.add_argument("--author", default="Fergus Fettes", help="the author line of the citation")
     c = sub.add_parser("check", help="say what is wrong with a release folder; ends with 1 if anything is")
     c.add_argument("folder", type=Path)
@@ -477,7 +538,11 @@ def main(argv: list[str]) -> int:
             parts = []
             for w in a.what:
                 name, _, folder = w.rpartition("=")
-                if (Path(folder) / "release.yaml").exists():
+                if folder.endswith(".npz"):
+                    if not a.rivers_commit:
+                        raise ReleaseError("--rivers-commit is needed: river lines do not say which wold made them")
+                    parts.append(from_rivers(Path(folder), name or "rivers", a.rivers_commit, a.waits))
+                elif (Path(folder) / "release.yaml").exists():
                     parts.append(from_folder(Path(folder)))
                 elif a.commit:
                     parts.append(from_store(Path(folder), name or Path(folder).name, a.commit))

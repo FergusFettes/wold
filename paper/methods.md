@@ -311,7 +311,7 @@ $w$ is water width and $d$ depth along a run, m; over a riffle $d$ is half as mu
 
 ![Rivers of Britain by their mean flow](figures/rivers.png)
 
-*Figure 4.1. River lines of the frozen file with a mean flow of 1 m³/s or more, 25,300 km in all: 14,800 km carry 1 to 5 m³/s, 7,200 km 5 to 20, 2,900 km 20 to 80 and 430 km more than 80. Flow is the model's and no gauge is drawn. Lines run through the lakes on their way. Contains OS data © Crown copyright and database right. Flow rests on HadUK-Grid (Met Office), CHELSA's sunshine and the British Geological Survey's 1:625,000 geology. Numbers: `figures/rivers.csv`.*
+*Figure 4.1. River lines of the frozen file with a mean flow of 1 m³/s or more, 25,300 km in all: 14,800 km carry 1 to 5 m³/s, 7,200 km 5 to 20, 2,900 km 20 to 80 and 430 km more than 80. Flow is the model's and no gauge is drawn. Lines run through the lakes on their way. Contains OS data © Crown copyright and database right. Flow rests on HadUK-Grid (Met Office) and the British Geological Survey's 1:625,000 geology. Numbers: `figures/rivers.csv`.*
 
 ### 4.5 Open water, and the lakes under reservoirs
 
