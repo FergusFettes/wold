@@ -1,0 +1,12 @@
+# How long a slope can hill soil drain through itself? A sum, not a test: it was worked out before it was written here, so nothing was foretold
+why: "issue #6 asks for water to run sideways through mineral soil to its stream. Before a rule is built: could it carry enough to matter?"
+sum: "a slope drains itself through its soil up to a length of speed x depth x fall / spare rain. Beyond that more rain comes than the soil can pass, and the rest goes down, over the top, or by pipes and cracks"
+taken: "1 m of soil, all of it wet, which is the most it can carry; the speeds of hill_soil.py; slope and climate of wold-gb, average year; 3,838 squares over 200 m in five boxes of 30 km"
+result:  # hill_reach.py; the middle square of each box
+  measured in Britain, Greenholes and Hafren: "4 to 13 m of slope in winter, 6 to 24 at the year's mean"
+  Maesnant, second hand: "14 to 38 m, and 26 to 67"
+  Svartberget, Sweden: "44 to 117 m, and 82 to 208"
+  a northern hillside: "some 264 m from top to stream, twice the middle way to a mapped stream (north_bogs.yaml). No square of the five boxes could drain it in winter at any of these speeds"
+if small holes miss the cracks: "whole hillsides may pass ten times what holes show; 13.7 times in one soil in Idaho (peat_early.yaml). Then the two British speeds still drain 264 m on none of the squares, Maesnant's on 8 to 76 %, and Svartberget's on 86 to 100 %"
+so: "at the speeds measured in British hill soil, running sideways matters for the last metres above a stream and does not dry a hillside. That rests on two British places, one podzol and one gley. Whether a hillside is wet then hangs first on what the ground under the soil lets down"
+care: "mean slope of 1 km squares; the average year; storms, natural pipes and hollows where water gathers are left out"
