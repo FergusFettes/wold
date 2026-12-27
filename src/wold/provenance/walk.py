@@ -97,7 +97,10 @@ class Book:
         names = {c["name"] for c in self.constants()}
         said = {k: s for t in self.sources().values() for k, (_, s) in t.items()}
         return {
-            "functions with no record": sorted(set(funcs) - set(ruled) - set(rec["plumbing"])),
+            "functions with no record": sorted(
+                f for f in set(funcs) - set(ruled) - set(rec["plumbing"])
+                if funcs[f] or not f.rsplit(".", 1)[-1].startswith("_")
+            ),
             "records of no function": sorted((set(ruled) | set(rec["plumbing"])) - set(funcs)),
             "numbers with no record": sorted(f"{f}: {n}" for f in ruled if f in funcs for n in funcs[f] - known[f]),
             "tables with no record": sorted(set(tables) - set(rec["tables"])),
