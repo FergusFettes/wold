@@ -2,7 +2,8 @@
 
 uv run python experiments/hill_ground.py STORE SOILS build     building squares; STORE a folder with open/manifest.json, SOILS the Hutton Institute's zip
 uv run python experiments/hill_ground.py STORE SOILS test      the frozen rule on squares held back
-uv run python experiments/hill_ground.py STORE SOILS south     beside borings of England and Wales, by numbers already printed"""
+uv run python experiments/hill_ground.py STORE SOILS south     beside borings of England and Wales, by numbers already printed
+A fourth word, gleys, scores the same squares with pans counted free (the \"gleys alone\" lines of the yaml)."""
 
 import sys
 from pathlib import Path
@@ -151,7 +152,12 @@ def numbers(s: dict, names: np.ndarray) -> dict[str, float]:
     return out["year"]
 
 
-def main(store: str, path: str, part: str) -> None:
+def gleys_alone(s: dict) -> dict:
+    """The same squares with pans counted free: held is gleys over gleys and free soil."""
+    return s | {"held": s["gley"] / np.maximum(s["gley"] + 1 - s["held"], 1e-9)}
+
+
+def main(store: str, path: str, part: str, gleys: bool = False) -> None:
     build = read(store, path, "build")
     for zone, on in (("hills over 200 m", lambda s: s["high"] >= HILL_M), ("all ground", lambda s: s["high"] > -99)):
         a = {k: v[on(build)] for k, v in build.items()}
@@ -162,6 +168,9 @@ def main(store: str, path: str, part: str) -> None:
             s = {k: v[on(s)] for k, v in s.items()}
         print(f"\n{zone}, {part}: {len(s['held'])} squares in {len(set(s['block']))} squares of 100 km; held {s['held'].mean():.2f}, gley {s['gley'].mean():.2f} of soil that is no peat, bare rock or river mud")
         score(told(a, s, names), s)
+        if gleys:
+            print(f"{zone}, gleys alone, pans counted free:")
+            score(told(gleys_alone(a), gleys_alone(s), names), gleys_alone(s))
         mine = numbers(s, names)
         if part == "test":
             first = leaks(fit(table(a, "wsk", names), a["held"], len(names)), names)
@@ -183,4 +192,4 @@ def south(store: str, path: str) -> None:
 
 
 if __name__ == "__main__":
-    south(*sys.argv[1:3]) if sys.argv[3] == "south" else main(*sys.argv[1:4])
+    south(*sys.argv[1:3]) if sys.argv[3] == "south" else main(*sys.argv[1:4], gleys=len(sys.argv) > 4 and sys.argv[4] == "gleys")

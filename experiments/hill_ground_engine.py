@@ -13,7 +13,7 @@ from wold.engine.core import STEPS
 from wold.history.guard import BRITAIN
 from wold.store import fetch
 
-SQUARES, SOIL_M, WAY_M, NEAR_M, YEARS = 400, 0.6, 140.0, 0.4, 6  # soil over the layer and way to a burn as in hill_leak.py and hill_held.py; gleyed within 0.4 m, as in pits_gley.py
+SQUARES, SOIL_M, WAY_M, NEAR_M, YEARS = 400, 0.6, 140.0, 0.4, 6  # soil over the layer as in hill_leak.py (its way is 275 m); way to a burn as in hill_held.py; gleyed within 0.4 m, as in pits_gley.py
 LEAKS = np.geomspace(0.05, 30, 24)
 
 
@@ -34,7 +34,8 @@ def main(store: str, path: str) -> None:
             got = e.year(year)
         assert np.abs(e.residual()).max() < 1e-6
         wet = (got["water_depth"][0, :, 0][:, WINTER].mean(-1) <= NEAR_M).reshape(n, m)
-        most = np.where(wet.any(1), LEAKS[np.maximum(m - 1 - np.argmax(wet[:, ::-1], 1), 0)], LEAKS[0] / 2)  # the largest leak that still leaves the soil wet in winter
+        top = np.maximum(m - 1 - np.argmax(wet[:, ::-1], 1), 0)  # the largest leak tried that still leaves the soil wet in winter
+        most = np.where(wet.any(1), np.sqrt(LEAKS[top] * LEAKS[np.minimum(top + 1, m - 1)]), LEAKS[0] / 2)  # the crossing, midway in the log to the next leak tried; the printed run took the largest wet one, so read low
         tan = np.tan(np.radians(s["slope"]))
         for k in ("year", "winter"):
             print(f"{texture}: the largest leak that still holds water within {NEAR_M} m in winter is {np.median(most / s[k]):.2f} of the {k}'s spare rain, tenths {np.percentile(most / s[k], 10):.2f} to {np.percentile(most / s[k], 90):.2f}; log against log {np.corrcoef(np.log(most), np.log(s[k]))[0, 1]:.2f}")
