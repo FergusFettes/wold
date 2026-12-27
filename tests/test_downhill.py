@@ -59,3 +59,12 @@ def test_the_order_of_habitats_does_not_matter():
     turned = replace(SLOPE, habitats=[NAMES[i] for i in back], **{k: getattr(SLOPE, k)[:, back] for k in ("area", "soil_depth", "height", "wetness", "texture", "slope", "perch", "perch_leak")})
     a, b = (run(p, downhill=True)[1]["water_depth"][0] for p in (SLOPE, turned))
     np.testing.assert_allclose(b, a[:, back], atol=1e-9)
+
+
+def test_ground_that_can_carry_the_water_on_lets_none_up():
+    even, none, all_ = (run(replace(SLOPE, under=u), downhill=True) for u in (None, 0 * ONE, 1e6 * ONE))
+    foot = NAMES.index("lower_slope")
+    assert (none[1]["water_depth"][0, :2, foot] <= all_[1]["water_depth"][0, :2, foot] + 1e-9).all()
+    assert (none[0].state["held"] >= all_[0].state["held"] - 1e-9).all() and none[0].state["held"].sum() > all_[0].state["held"].sum()
+    for e, _ in (even, none, all_):
+        assert np.abs(e.residual()).max() < 1e-6

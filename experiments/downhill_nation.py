@@ -91,7 +91,7 @@ def score(path: str) -> None:
 
     print(f"{len(at)} squares of building blocks, {fen.sum():.0f} ha of fen off peat on {np.sum(fen > 1)}")
     base = None
-    for name in ARMS:
+    for name in [k[7:] for k in z.files if k.startswith("summer ")]:
         summer, winter = z[f"summer {name}"][on], z[f"winter {name}"][on]
         wet = (share * (summer < WET_M)).sum(1)
         print(f"\n{name}: land wet in summer {wet.sum() / land.sum():.1%}, in winter {(share * (winter < WET_M)).sum() / land.sum():.1%}; lift for fen {lift(wet):.2f}, lowest ground of the same area {lift(lowest(wet.sum())):.2f}")
