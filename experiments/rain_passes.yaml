@@ -34,3 +34,16 @@ forecast for the other 96 building rivers, whose squares had not been fetched an
   passes if: "all of: dry basins' year within a fifth of seen in the middle, and their autumn within a third; each month out by no more than 0.75 of what it is without; better than less thirst on the dry autumn"
   expected: "passes. Wetter basins still 10 to 20 % short of water, as they are without it"
   if fewer than 10 are dry: "the dry marks are not judged"
+three floodplains read before, average weather, m, June to September and December to February:  # building
+  Hunworth: "seen 0.10 to 0.57 and 0.04 to 0.10; 0.64 and 0.45 as it is, 0.53 and 0.20 with power 2, 0.17 and 0.00 with slopes feeding their foot as well"
+  Boxford: "seen 0.18 and 0.11; 0.65 and 0.38, 0.56 and 0.16, 0.20 and 0.00"
+  Wicken: "seen 0.33 to 0.48 and 0.11; 0.24 and 0.12 with one soil layer whatever passes; with two, 0.37 and 0.28, then 0.28 and 0.14"
+  so: "refill begins in September or October, for December. With both rules summers are near and winters a little too wet: at the surface, for 0.04 to 0.11 m under it"
+England's building squares, before the run:
+  asks: "do both rules together make a swamp?"
+  expected: "floodplain at the surface all winter 25 to 40 %, for 11 with feeding alone; land wet in summer 12 to 13 %, for 10.1"
+  too wet if: "half the floodplain or more is at the surface all winter"
+result, England's building squares:  # 60,245, average weather, grass
+  land wet in summer: "7.9 % as it is, 8.6 with power 2, 10.1 with slopes feeding, 11.6 with both; in winter 8.6, 10.3, 9.5 and 12.9"
+  floodplain at the surface all winter: "7, 7, 11 and 20 %. No swamp; fewer than foretold"
+  lift for fen of what it adds: "1.28 with power 2, 1.03 with feeding, 1.05 with both"
