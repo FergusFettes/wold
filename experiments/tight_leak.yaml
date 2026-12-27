@@ -1,0 +1,24 @@
+issue: 18
+status: building
+question: "Tight ground is shut in the engine, though the rule that calls it tight has just reckoned what it can carry. Does letting it lose that much, and no number chosen, put bogs in better places? And in pan_nation.yaml's better arm, was it the leak or the shallower floor that helped?"
+run: |
+  uv run python experiments/tight_leak.py check IN.npz STORE WAYS.npz COUNTRIES.geojson
+  uv run python experiments/tight_leak.py grow IN.npz STORE WAYS.npz OUT.npz 30 working 0 0.50:0.2 0.35:shut 0.50:own 0.35:own 0.50:own:low 0.50:own:high     and seeds 1 and 2, and texture
+  uv run python experiments/tight_leak.py score IN.npz STORE WAYS.npz COUNTRIES.geojson NAME=PAN.npz,OUT.npz ...
+inputs: "those of pan_nation.yaml, unchanged: IN.npz, the store, WAYS.npz and its growths by the sun. Undug streams, the first form. The 7,971 building squares; the peat map's build part alone"
+the leak: >
+  A fifth is tight where drift and rock carry less down its slope than the spare rain: flow x slope / (2 x way to a stream), and no more of the rock's than the drift lets down.
+  That amount, mm a day, is now its leak. Flows are `sources.ground.flows`, from pumped holes, tests and borings (tight_ground.yaml), with 10 m of wet drift assumed; never from a peat map.
+  Bog once begun keeps its own floor and loses nothing below, as before.
+tried before: "peat_early.yaml, `under`: the same idea on older rules, 5 m2 a day for all tight ground, evaporation by warmth, river lines, and bogs that leaked too. Right on the map 58.8 % for 52.7 of the rainiest, but a quarter of the bogs found. Off"
+cheaper check, no bog grown and no peat map read:
+  leak on tight fifths, middle flows: "0.32 mm a day in the middle, quarters 0.03 and 0.97; Scotland 0.53; England and Wales 1.22 over 200 m and 0.02 under"
+  so: "it does not clear low clay. It thins hill bogs, already too few in England and Wales"
+  100 squares, 31 s on 2 cores: "bog on 44 % of tight fifths shut, 37 at 0.2 mm and 0.35 m, 18 with its own leak. Shut and 0.2 give back pan_nation's growths, none of 187 fifths different"
+seen before the forecast: "where today's extra bogs lie in England and Wales under 200 m: 206 squares' worth for 63 mapped, three quarters of it with over 900 mm of rain, much on coal rocks and old hard rock whose tight fifths would leak 0.3 to 1.2 mm a day"
+marks: "as pan_nation.yaml. Amount 15.2 to 19.2 % of ground; right by 2.2 points or more over the wettest ground in equal amount, in all and in England and Wales"
+expected:
+  leak or floor: "without the layer on the rest, from 16.9 % shut: 0.2 mm alone 14, the floor alone 15, both 12. The leak gives most of the gain in place"
+  its own leak, working: "7 % of ground, 8.5 with the layer on the rest: too little. Lead +8 in all, -5 in England and Wales. FAILS"
+  its own leak, the soil's slower side-flow by texture: "12 %, lead +6 in all, -5 in England and Wales. FAILS"
+  low and high flows: "within 2 points of ground of the middle"
