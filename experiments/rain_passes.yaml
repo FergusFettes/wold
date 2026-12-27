@@ -88,3 +88,8 @@ how much rests on the guess for stubble:  # demand from August to October over g
   at 0.6: [0.353, 0.273]
   at 0.8: [0.400, 0.308]
   so: "the rule takes off a fifth to a quarter whichever is right, and fields still give the most, from 0.647 with grass"
+why wetter basins stay short of water:  # all 143 basins; the river archive's own mean rain for 1991 to 2020 beside the map's
+  dry, 50: "map's rain 0.98 of the archive's; rain less flow 478 mm, 0.75 of potential evaporation"
+  wetter, 52: "0.96; 502 mm, 0.80"
+  wettest, 41: "0.95; 479 mm, 0.77. Mostly grass, and seldom short of water"
+  so: "part is rain the map lacks, 50 to 80 mm a year. The rest is demand: wet grassland gives up about 0.78 of what wold asks, as Bruntland Burn did (461 of 582 mm). A lead, not a rule"
