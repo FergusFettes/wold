@@ -1,0 +1,47 @@
+issue: 10
+status: building
+question: Does slope pick better squares nearby if rain less evaporation already decides how much peat each district gets?
+run: uv run python experiments/peat_neighbours.py IN.npz
+inputs: >
+  ae1cfc8 plus the script alongside. IN.npz of pan_nation.yaml (9258207),
+  here reduced to at, k_pr, k_pet, k_sun and p_slope in peat_sample.npz order
+  before transfer. Same sources and credits as pan_nation.yaml. Check 2.2 build
+  only, 7971 sampled km squares (seed 0), mapped peat covering at least half a square.
+method: >
+  Wettest means highest annual rain less FAO-56 evaporation as reconstructed in
+  pan_nation_inputs.py. Pick 18% as in peat_quarter.yaml, ties in sample order.
+  High and low subtract potential drainage as in pan_nation.py, 2.1 and 0.28
+  square metres a day times rise over run divided by twice 140 metres, converted
+  to mm a year. Warmth uses Thornthwaite instead of FAO-56 without drainage.
+  First rank freely. Then give every rule exactly as many picks in each 50 km
+  block of grid indices as wettest took there. Rank afresh inside each block.
+mapped among 1435 picks:
+  columns: [wettest, high, low, flattest, rain alone, warmth]
+  free: [722, 789, 732, 60, 709, 714]
+  fixed per block: [722, 752, 721, 634, 720, 721]
+  uniform expectation percent: {free: 17.22, fixed per block: 42.06}
+paired: >
+  Resample the 47 blocks with picks, with replacement 500 times per seed (0, 1, 2).
+  Keep each block's allocation fixed. Divide the difference in hits by the total
+  picks in each draw. High gains 2.09 percentage points locally (52.40 vs 50.31).
+  Middle 90% by seed [1.17, 3.21], [1.13, 3.22], [1.22, 3.27].
+  Low loses 0.07, ranges [-0.19, 0], [-0.20, 0], [-0.18, 0].
+  Separately shift high's picks in sample order independently in each block
+  500 times per seed. Middle 90% right [40.70, 43.28], [40.63, 43.34],
+  [40.69, 43.49]. These shifts keep counts but have no fixed distance on the ground.
+bands: # Recompute the 18% and block allocations inside each subset.
+  columns: [km north, picks, wettest hits, high free, high fixed, picks elsewhere, wettest elsewhere, high free elsewhere, high fixed elsewhere]
+  rows:
+    - [0–300, 548, 62, 64, 64, 887, 483, 530, 511]
+    - [300–550, 354, 110, 105, 110, 1081, 579, 633, 611]
+    - [550–700, 193, 93, 115, 100, 1242, 629, 680, 652]
+    - [700–1230, 340, 167, 201, 199, 1095, 334, 338, 340]
+reading: >
+  Of 67 extra hits with high drainage, 30 can be gained without moving any
+  picks between blocks. In the far north even flattest with these allocations
+  gets 201 of 340, beside high's 199. Without the far north the local gain
+  shrinks to 0.55 points, ranges [-0.29, 1.38], [-0.40, 1.38], [-0.47, 1.39].
+  Keep flattest within wet districts as a rival. There is little here to
+  recommend a single drainage rate across Britain. High was already selected
+  on this map. The seeds resample one map, no peat was grown and a frozen
+  rule still needs a fresh map.
