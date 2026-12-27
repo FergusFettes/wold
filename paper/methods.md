@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 24 | 39 | 43 |
+| rules | 13 | 24 | 39 | 44 |
 | constants | 17 | 33 | 5 | 46 |
 | tables | 22 | 35 | 16 | 130 |
 
@@ -209,12 +209,12 @@ One number was mended since: water passes down through undrained marsh clay at $
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 158 | 100 | 63 % |
-| 5, water | 135 | 54 | 40 % |
+| 5, water | 136 | 55 | 40 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 423 | 219 | 52 % |
+| all | 424 | 220 | 52 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1479,6 +1479,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **one soil store** (published; read: source). `E = min(supply_max_mm W / Wmax, D); W <- min(W + P - I - E, Wmax)` *Source:* Bugmann 1996 pp. 2060-2061; Huber 2019 ch. 2 eqs. 1-9. levels simple (a month at a step, as the source) and fine (20 steps).
 
 **water from under the soil** (adapted; read: secondhand). `dW/dt = P - D until `free` mm are gone, then P - D W / (Wmax - free); what is over Wmax drains; rain P and demand D even over the step, solved exactly` *Source:* Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994. option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml.
+
+**rain past a soil not yet full** (prior; read: own). `drain = max(P - D, 0) (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store` *Source:* experiments/rain_passes.yaml. off by default (`passes`). GR4J's form, with 2 for the power, from memory and not yet read at its source. Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken.
 
 **two soil layers** (prior; read: secondhand). `each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots` *Source:* shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996. level detailed, 20 steps a month; what the top cannot give is asked of the layer below.
 

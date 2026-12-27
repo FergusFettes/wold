@@ -169,6 +169,7 @@ in:
   - experiments/water_budget.py
   - experiments/water_drops.py
   - experiments/slope_wells.yaml
+  - experiments/rain_passes.yaml
   - experiments/water_drops.yaml
   - experiments/wet_ground.py
   - experiments/wet_ground_fetch.py
