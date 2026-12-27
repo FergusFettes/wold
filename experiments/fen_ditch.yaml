@@ -1,4 +1,4 @@
-# Is Wicken's dry winter a fault of wold's peat, or of the water it is given from outside? Building: Wicken's levels are spent (wicken.yaml)
+# Is Wicken's dry winter a fault of the water wold gives it from outside? Its ditches: no. Building: Wicken's levels are spent (wicken.yaml)
 issue: 5
 idea: "wold gives a fen an even 10 mm a month. Wicken lies among ditches and lodes that people keep at a level, so water should come by how far the fen lies under them. The engine can do this already (`through` and `head`); nothing in it is changed"
 measured: "wells, April 2010 to March 2011: summer 0.48 m, winter 0.11, lowest 0.66 in August. Usual year, Godwin: 0.33 and 0.12"
@@ -21,8 +21,23 @@ what the strength means: "100 mm a month for each m is ditches 36 m apart in pea
 the same with Penman-Monteith's months:  # added after the forecast, which stays as committed
   even 10 mm: "summer 0.55 and 0.59, winter 0.38 and 0.60"
   ditch 0.4 m down in summer and brim full in winter, strength 100: "summer 0.58 and 0.61, winter 0.16 and 0.13, lowest 0.67 and 0.72 in August. Winter stands; summer 0.1 too dry"
-forecast, before Wicken's own ditch spacing and levels are read:  # asked of the librarian, not yet answered. Then: fen_ditch.py CAMBRIDGE.txt SPACING SUMMER WINTER, once
+forecast, before Wicken's own ditch spacing and levels are read:  # committed at 797cf0e, before the answer
   expected: "with the sourced spacing and levels, winter 0.10 to 0.25 m and summer 0.45 to 0.60 in untouched peat; in peat drained a little winter stays over 0.3, unless ditches are under 50 m apart"
   pass: "in one of the two peats, both soils: winter and summer of 2010-11 each within 0.10 m of the wells, and ditches bring under 20 % of a usual summer's water"
   if it fails: "the ditches are not the outside water. Then look at winter flooding or pumping into the fen"
 care: "a level kept by people is a fact about Wicken, not a rule for Britain. A fen's middle, far from any stream, gets almost none of this (fen_feed.yaml)"
+outcome of the forecast, a FAIL:
+  what was read: "the kept ditches stand at 1.7 to 1.8 m OD all year, 0.3 to 0.5 m under the fen, with little change by season (Gilman 1988, pp. 32-33). No spacing is printed; 150 to 250 m between main ditches, scaled off Boreham's map by the librarian. A ditch reaches 25 to 50 m into the fen. No conductivity was measured at Wicken"
+  run once, 200 m apart and 0.4 m down all year: "untouched peat: summer 0.73 and 0.64, winter 0.54 and 0.66. Drained a little: 1.26 throughout. At the kindest ends, 150 m and 0.3 m: summer 0.52 and 0.54, winter 0.39 and 0.47"
+  so: "ditches are not what fills Wicken in winter. Those that did in the trials stood brim full in winter, 0.4 m higher than in summer, which the real ones do not. The fault lies elsewhere"
+what the wells say month by month:  # Boreham 2018 fig. 6d, read off the figure by the librarian to 0.03 m; the day of the month is not given
+  seen, April 2010 to March 2011: [0.00, 0.04, 0.24, 0.54, 0.66, 0.35, 0.26, 0.16, 0.19, 0.11, 0.02, 0.01]
+  fall and rise: "with wold's evaporation the fall from April to August is 236 mm over 0.66 m, and the rise to February 59 mm over 0.64. One peat cannot store 0.36 going down and 0.09 coming up. If grass and sedge drink a third less than asked, the two agree near 0.2 with nothing from outside"
+one plain store, rain less a share of what wold asks:  # yields 0.10 to 0.40, 0 to 10 mm a month from outside, wells taken as read mid-month; miss over the twelve months, m
+  all that is asked: "0.17 at best, with any yield; 0.26 with Penman-Monteith's months"
+  0.8 of it: "0.07, yield 0.25, 10 mm. 0.7: 0.06, yield 0.2, 5 mm. 0.6: 0.08, yield 0.15, nothing from outside"
+  wells read at the month's end: "0.17 for all that is asked, 0.11 for 0.7 to 0.9: the same order, less sharp"
+  left over: "August's 0.66 comes out 0.5 to 0.6 in the best runs"
+in wold itself: "even feed; the twelve months miss 0.16 with one layer and 0.31 with two at full thirst, 0.10 to 0.11 at best, all of the best with 0.7 to 0.9 of the thirst"
+lead, not a finding: "the fen drinks 10 to 40 % less than wold's grass. It is fitted to the wells it explains. Against it stands the mast on the sedge, 0.95 to 1.2 of wold's grass in summer (fen_autumn.yaml); but its file holds one column twice, its water flux is as large as the net radiation in some months, and the thesis from the same mast says usually below the reference"
+next: "a sourced share for sedge from somewhere other than Wicken's wells. Asked of the librarian"
