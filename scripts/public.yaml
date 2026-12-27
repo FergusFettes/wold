@@ -116,6 +116,8 @@ in:
   - experiments/old_years.py
   - experiments/old_years_district.py
   - experiments/open_floor.py
+  - experiments/perched_bogs.py
+  - experiments/perched_bogs.yaml
   - experiments/peat.py
   - experiments/peat_beside.py
   - experiments/peat_depth.yaml
