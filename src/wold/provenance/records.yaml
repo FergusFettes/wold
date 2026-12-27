@@ -310,7 +310,7 @@ rules:
     status: prior
     cite: experiments/rain_passes.yaml
     read: own
-    how: off by default (`passes`). GR4J's form, with 2 for the power, from memory and not yet read at its source. Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken
+    how: off by default (`passes`). GR4J's form for small rains, with 2 for the power (Perrin and others 2003, eq. 3; checked by the project's librarian). Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken
     numbers: {}
   two soil layers:
     code: [engine.water.detailed, engine.water._layer]
