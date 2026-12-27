@@ -1,0 +1,20 @@
+# Does the ground at a slope's foot stay wet if it is given what the slope above sheds? Building, on levels already read: it proves nothing
+why: "at Bruntland Burn the lower well stands 0.21 to 0.32 m down all year, and wold's rule dries it from July to October (hill_leak.yaml). wold sends every habitat's water to one table or to the stream, and none to the habitat below"
+from: "the idea of passing water down the habitats came from agy, another session, 27 December 2026. Passing the slow water as well as the winter spill was added here"
+rule tried: "outside the engine: the upper ground is a place of its own, and all it gives its stream in a month, spill and seepage, falls on the lower ground as more rain, times the ratio of their areas, 1.42. The slope is 550 m long and parted midway between the wells"
+quick top: "water in the top runs off fast and ever slower with depth, by the engine's rule and constants for loose bog peat, 117 m from the stream. The gley has 0.3 m of peat"
+evaporation asked for: "wold's 582 mm a year; 461, by Penman-Monteith from a station nearby, June 2011 to May 2012 (Tetzlaff 2014, my sum of its daily mean by the librarian); 400, long term (Birkel 2011, second hand)"
+result, mean miss of the lower well over the months, m:  # slope_feeds.py; leaks of 0.02, 0.2 and 1 mm a day
+  582 mm: "alone 0.28, 0.27, 0.29; fed 0.27, 0.22, 0.24; quick top alone 0.18, 0.19, 0.22; quick top and fed 0.20, 0.17, 0.16. Dry in July to September in nearly every one"
+  461 mm: "alone 0.22, 0.18, 0.26; fed 0.24, 0.23, 0.24; quick top alone 0.08, 0.12, 0.21; quick top and fed 0.10, 0.11, 0.10"
+  400 mm: "alone 0.25, 0.22, 0.25; fed 0.26, 0.26, 0.24; quick top alone 0.09, 0.09, 0.17; quick top and fed 0.12, 0.12, 0.11"
+  no layer: "0.41 whatever it is given: water that sinks freely is not kept by feeding"
+  one depth all year, 0.30: "0.04. Still better than every rule here"
+what it says:
+  - "evaporation comes first. wold's default asks 120 to 180 mm a year more than was measured on this hill, and that alone dries the gley in summer"
+  - "the quick top comes second. Without it a held soil stands full to the surface in winter, where the well stood 0.2 m down"
+  - "feeding is worth having only where the ground leaks: at 1 mm a day it halves the miss, 0.21 to 0.10 at 461 mm; at 0.2 and less it changes little or does harm"
+  - "with all three the leak hardly matters, 0.10 to 0.11 from 0.02 to 1 mm a day. The leak is what could not be found (river_under.yaml)"
+  - "a layer is still needed. How the ground is told to have one is not answered here"
+care: "one well, one year, average weather, a slope parted by hand. Many arms were run and the best were picked out after seeing them. The combination has to be foretold somewhere unread before it goes in the engine"
+next: "a forecast at a place whose levels are shut, all three together against each left out"
