@@ -1,0 +1,23 @@
+# Where do wold's yearly water books fail to close, and by how much for each cause? Building: 143 English gauges, all seen before
+issue: 5
+asked by: "Fergus: valleys where water should be conserved, and what is being lost. A review of the whole water cycle by another agent (agy) came before the last runs"
+valleys that should leak little:  # 13 of 143: under 5 % rock that lets much water through, under 8 % town, base flow under 0.6, and natural by the archive's code or a benchmark station
+  used, rain less river: "461 mm a year in the middle, 272 to 647. Six in Devon and Cornwall 460 to 556, over rain of 1,242 to 2,276 mm. The upper Lune, Eden and Ribble 272 to 386: too low to believe, and likeliest rain that hill gauges miss"
+  asked: "wold's evaporation from warmth 582 to 639 mm, FAO-56 536 to 633"
+  care: "only one of them has under 900 mm of rain, none is mostly crops, and the rain is a map's"
+blunder: "rain_passes.py weights the map's rain of 1981 to 2010 by the yearly record beside the wells, whose trends are taken out on purpose (Record.of). So 2001 to 2020 were run some 1 to 5 % too dry by region, and more against the archive's rain on hills. Every yearly amount of water told in rain_passes.yaml leans too low by it. Here rain is the archive's mean of 1991 to 2020 for each basin, moved to 2001 to 2020 by the Met Office's regional series"
+result:  # water_books.py; real crops and towns in every arm; told less seen in mm a year at the middle river; within a tenth of the year's flow; monthly miss
+  as scored before, rain too low: "clean -175, all -77; 23 %; 0.253"
+  rain put right: "clean -102, all -24; 45 %; 0.233"
+  and FAO-56: "clean -91, all -16; 50 %; 0.198"
+  and FAO-56, no rain past the soil: "clean -91, all -18; 48 %; 0.247"
+does the passing rain still stand with the rain put right: "yes. The 96 rivers of its forecast 0.286 to 0.239, 0.84 of the miss for 0.9 asked; the first 47 0.272 to 0.220. Autumn flow of the driest basins 18 mm to 31, for 32 seen; with FAO-56 19 to 33"
+FAO-56 here: "a reduced form, as the Met Office's grids of damp and wind are not on this machine: damp from the night's lowest warmth and wind of 2 m/s, both FAO-56's own stand-ins. It asks 559 to 568 mm at the middle wet square where COSMOS-UK's wet stations give 550, and 629 to 635 at the dry one for 656; not the same places"
+so:
+  - "of the 175 mm missing in the clean valleys some 70 were my scorer's rain, 10 to 20 are evaporation from warmth, and about 90 are left. The gauges on wet hills can miss that much, 10 % of 1,500 mm being 150 (height_evaporation.yaml), so the rest cannot be laid on plants from rivers alone"
+  - "evaporation matters more to the months than to the year: the monthly miss falls by a seventh"
+two faults in the engine, found by agy and true in the code:  # tried in a copy, not mended here; Wicken 2010, Hunworth and Boxford
+  water in the soil rises without limit: "roots are taken to reach the foot of the soil, 1.5 m, so water anywhere above that gives all that is asked (core.py, `reach`). With roots at 0.5 or 0.8 m no season at any of the three moves by over 0.01 m: water rises fast enough through 0.5 to 1 m of such soil. It does not explain why grass drinks on in drought"
+  water that leaves sideways over a floor goes to the water table: "the notes say to the river. Sent to the river, nothing changes unless slopes feed the foot; then summers are 0.02 to 0.05 m deeper and winters 0.01 to 0.03. To be mended with the rule for slopes"
+  what agy had wrong: "2001 to 2020 were not 5 to 8 % wetter in the north west than 1991 to 2020: 1.2 %"
+next: "what plants drink, measured by weighed soil or a tower, not by a river. Asked of the librarian"
