@@ -467,6 +467,13 @@ rules:
     read: none
     how: 'an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml)'
     numbers: {1000: mm in a metre}
+  water held on a layer in hill soil:
+    code: [engine.held.perch_shares, engine.site.perched]
+    equation: 'share of the ground over a layer leaking under l mm a day = the normal curve of (log l - log middle - PERCH_SLOPE x tangent of slope) / PERCH_SPREAD, told at the leaks of PERCH_LEAKS; the layer at PERCH_DEPTH_M, and the water over it the engine''s own'
+    status: measured
+    cite: 'the soil map of Scotland at 1:250,000; pits and borings over 200 m (experiments/hill_held.yaml)'
+    read: source
+    how: 'an option, off. Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share''s and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so none is read. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year''s spare rain as printed, which reads low and is nearer 1.5, putting the map''s half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland''s cannot judge it, being drawn in part from the same soils'
   likely gleyed ground:
     code: [engine.gley.sheds, engine.gley._among, engine.gley._mineral, engine.gley.GleyRanks.of, engine.gley.GleyRanks.score, engine.gley.likely_gleyed]
     equation: 'rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain''s mineral ground; wet from the cut up'
@@ -1195,6 +1202,7 @@ tables:     # lookup tables and single constants in the modules
   history.peat.BOG_M: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
   history.peat.DEEP_M: {status: prior, cite: 'landsim priors/water.yaml, 1 to 2.5', what: 'm of water in which reeds and sedges still lay peat'}
   settings.NAMED: {status: measured, read: own, cite: '', what: 'quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)'}
+  settings.PROFILES: {status: prior, cite: '', what: 'release and integration: named bundles of ground rules a run is made with (docs/protocol.md, 2). Release is the default everywhere; integration, evaporation by the sun and hill soil over a layer at the middle leak, is for building on'}
   finer.LAPSE: {status: measured, read: own, cite: '', what: 'K a metre higher, by month, within blocks of 10 km of the 1 km climate (experiments/cell_height.yaml)'}
   finer.FORESHORE: {status: prior, cite: own, what: 'm a metre, the least fall of the sea floor off a shore: the 1 km sea floor map is too coarse near land'}
   finer.MATURE: {status: prior, cite: own, what: 'years after which soil on ground from the sea counts as old'}
@@ -1330,6 +1338,11 @@ tables:     # lookup tables and single constants in the modules
   engine.held.SUBSOIL: {status: adapted, read: source, cite: 'Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon)', what: 'm a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess'}
   engine.held.SPREAD: {status: adapted, read: source, cite: 'Lilly 1994, table 4', what: 'deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess'}
   engine.held.SHUT: {status: prior, cite: '', what: 'lake clay, marsh clay and peat let down less than any winter''s rain'}
+  engine.held.PERCH_DEPTH_M: {status: measured, read: source, cite: 'pits and borings over 200 m (experiments/hill_held.yaml)', what: 'm, depth of the pan or tight layer: middles 0.35 for pans and 0.30 for tight layers, quarters 0.30 to 0.40 and 0.24 to 0.38'}
+  engine.held.PERCH_LEAKS: {status: adapted, read: source, cite: 'Cuthbert 2010 (tight till, 0.08 to 0.28 mm a day); Dusek & Vogel 2019 (podzol on granite, 0.44 to 0.95), by experiments/hill_speed.yaml', what: 'mm a day let down by each part of the ground: the two ends, 0.2 over till and 1 in podzol, with 5 for ground past holding'}
+  engine.held.PERCH_MIDDLE: {status: measured, read: source, cite: 'the soil map of Scotland at 1:250,000, by experiments/hill_ground.yaml', what: 'mm a day, low, middle and high: the leak at which half of flat hill soil is held wet, 0.75 on building squares and 0.82 on squares held back, as spare rain; 1.36 times that in the engine as printed, reading low towards 1.5, so the leak is nearer 1.2 mm a day, and too wet by 0.09 to 0.18 in England and Wales, so a band'}
+  engine.held.PERCH_SPREAD: {status: measured, read: source, cite: 'the soil map of Scotland at 1:250,000, by experiments/hill_ground.yaml', what: 'deviation of the log leak from soil to soil: half of one kind of ground within 2.2 times its middle either way, two in three within a third to three times'}
+  engine.held.PERCH_SLOPE: {status: measured, read: source, cite: 'the soil map of Scotland at 1:250,000, by experiments/hill_ground.yaml', what: 'a slope lets go exp(this x tangent) as much, down or sideways, the map cannot tell which: twice at 10 degrees, the fitted range 3 to 5'}
   sources.ground.LAID_ROCK: {status: prior, cite: '', what: classes that a unit named by age may come from}
   sources.ground.UNIT_RULES: {status: prior, cite: '', what: 'units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales'}
   sources.ground.ROCK_FLOW: {status: adapted, read: source, cite: 'Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3)', what: 'm2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands'}

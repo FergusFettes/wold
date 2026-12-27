@@ -41,6 +41,25 @@ NAMED = {
 }
 
 
+@dataclass(frozen=True)
+class Profile:
+    """A named bundle of ground rules a run is made with (docs/protocol.md, 2), as plain values for the calls that take them:
+    `evaporation` for `exchange.aged` and `history.climate.box`, `peat_rules` a set of `history.peat.RULES`, `perched` the middle leak,
+    mm a day, of `engine.site.perched`, or None for no layer in hill soil. `label`: what must be said wherever the run is shown.
+    The way to streams is no field here: it lies in the inputs a peat run is grown on (experiments/north_bogs.py), undug for `integration`."""
+
+    evaporation: str
+    peat_rules: str
+    perched: float | None
+    label: str = ""
+
+
+PROFILES = {
+    "release": Profile(evaporation="warmth", peat_rules="standard", perched=None),
+    "integration": Profile(evaporation="sun", peat_rules="standard", perched=1.0, label="building: evaporation by the sun with bogs in parts and streams where burns run gives the mapped amount of bog (experiments/north_bogs.yaml), but its place is no better than rain; hill soil over a layer is fitted to held soils, not to peat. Not the release rules"),
+}
+
+
 def code() -> dict:
     """Which wold this is: its version, and the commit if it runs from a checkout, with a + if files of the library have changed since."""
     here = Path(__file__).parent

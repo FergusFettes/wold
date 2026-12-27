@@ -82,7 +82,7 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `MapGround` | a window of a national store as weald's ground, meeting the trees every so many years |
 | `FineGround` | the same for a small window on cells finer than 1 km: water by the square, height, shore, soil and bog by the cell |
 | `LivingGround` | what a living model may ask of either, as a type: below |
-| `Dealt`, `aged` | recorded years laid on an average climate; that average, century by century. `aged(..., evaporation="sun")` works evaporation from sun, wind and damp and not from warmth alone: it follows measured soil moisture better, and is for runs of water alone, as peat grown on it spreads too far |
+| `Dealt`, `aged` | recorded years laid on an average climate; that average, century by century. `aged(..., evaporation="sun")` works evaporation from sun, wind and damp and not from warmth alone: it follows measured soil moisture better. Peat grown on it with streams where burns run has the mapped amount of bog, in no better a place, so it stays off by default: `settings.PROFILES` names the two bundles, release and integration |
 | `Grown` | peat and sea that change with the centuries, from the files of `wold peat` |
 
 Options after the box are given by name. By place they still work, with a warning.
@@ -129,7 +129,7 @@ def live(ground: wold.LivingGround, years: int):
 
 | | |
 |---|---|
-| `settings` | `settings.NAMED`: quick, standard and full, how finely a national run is worked; `save` and `read` for settings on file; `mark` for what a file or array holds |
+| `settings` | `settings.NAMED`: quick, standard and full, how finely a national run is worked; `settings.PROFILES`: release and integration, the ground rules a run is made with; `save` and `read` for settings on file; `mark` for what a file or array holds |
 | `recut` | cut a store again as its manifest says it was cut, and hear what differs. Also `wold recut STORE --out NEW` |
 
 `Engine.settings()` is plain values: `Engine(places, **settings)` is the same engine. `MapGround.settings()` holds the options and a mark of each thing the run was handed:

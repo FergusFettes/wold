@@ -20,8 +20,17 @@ from wold.engine import (
 from wold.engine import water as eq
 from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full
 from wold.engine.flood import flood_months
+from wold.engine.held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, TEXTURES, VALUE, P
-from wold.engine.site import _peaty, hill_peat, named, nitrogen, parted, peat_depth
+from wold.engine.site import (
+    _peaty,
+    hill_peat,
+    named,
+    nitrogen,
+    parted,
+    peat_depth,
+    perched,
+)
 from wold.engine.stream import lag, under_plain
 from wold.rivernet import Net, lots
 
@@ -684,6 +693,38 @@ def test_tight_ground_must_say_how_it_leaks():
         Engine(replace(PLACES, perch=np.full(PLACES.area.shape, 0.3)), *_levels(), cover="grass")
     with pytest.raises(ValueError, match="shares"):
         parted(PLACES, [(np.full(3, 0.6), 0.3, 1.0), (np.full(3, 0.6), 0.3, 1.0)])
+
+
+def test_the_leak_over_a_layer_is_a_spread_that_a_slope_shifts():
+    flat, steep = (perch_shares(np.tan(np.radians(d))) for d in (0, 20))
+    assert flat == pytest.approx([0.232, 0.536, 0.218], abs=0.01) and flat.sum() < 1  # what is left drains freely
+    assert steep[0] < flat[0] and steep.sum() < flat.sum() and perch_shares(0.0, PERCH_MIDDLE[2])[0] < flat[0] < perch_shares(0.0, PERCH_MIDDLE[0])[0]
+    two = perch_shares(np.zeros(2))
+    assert two.shape == (len(PERCH_LEAKS), 2) and (two >= 0).all()
+
+
+def test_hill_soil_can_stand_on_a_layer_by_its_slope():
+    p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05))
+    q = perched(p)
+    assert q.area.sum(1) == pytest.approx(1) and len(q.habitats) == 16
+    assert (q.perch[:, 6] == PERCH_DEPTH_M).all() and (q.perch[:, :4] == 0).all() and q.perch_leak[0, 6] == PERCH_LEAKS[0]
+    e = Engine(q, *_levels(), cover="grass")
+    out = _run(e)["water_depth"][0]
+    assert np.abs(e.residual()).max() < 1e-7 and out[1, 6].min() < out[1, 2].min()  # the tightest part of a slope stands wetter than its free part
+    with pytest.raises(ValueError, match="slope"):
+        perched(PLACES)
+
+
+def test_ground_over_a_layer_can_become_a_bog_run_by_run():
+    """Peat growing reshapes the ground by the run; the layer, which does not, must still be read (found by perched_bogs.py grow)."""
+    p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), bog=np.zeros(3, bool))
+    e = Engine(perched(p), *_levels(), cover="grass")
+    _run(e)
+    on = np.zeros((3, *perched(p).area.shape), bool)
+    on[1, 1, 6] = True
+    e.reshape(bog=on, soil_depth=np.broadcast_to(np.full((3, 1, 1), 1.1), on.shape).astype(float))
+    _run(e)
+    assert np.abs(e.residual()).max() < 1e-7
 
 
 def test_the_months_mean_level_loses_no_water_and_nears_many_steps():
