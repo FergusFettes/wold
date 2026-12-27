@@ -1,0 +1,45 @@
+status: building
+question: Does allowing for water carried downhill help place peat? Does the driest quarter say more than the year?
+run: uv run python experiments/peat_quarter.py out/natural
+inputs:
+  code: 0a226e7 plus the script beside this record
+  store: fergusfettes/wold-gb 23e9a5eb5cd941a25aa12329bbcbf856061d435d natural/open, manifest and climate and static tiles checked against release hashes
+  weather: 1981–2010 monthly rain less Thornthwaite potential evaporation as in check 2.2, mean slope in degrees from OS Terrain 50
+  map: check 2.2, peat on at least half the square, build only, fixed peat_sample.npz (seed 0)
+  credit: England Peat Map (Natural England), Carbon and Peatland 2016 (NatureScot, James Hutton Institute), Welsh Government deep peat, OGL v3
+method: >
+  Rank the same 7971 square kilometres each time. Take 18% (1435), near the working amounts
+  of 17.7 and 18.4% in north_bogs.yaml. Break ties in sample order. Right means percent of
+  those picked that are mapped peat. The quarter is the least surplus in any three consecutive
+  months, including across December. Subtract drainage capacity for a year or a quarter of a year.
+  Use both ends of hill_held.yaml for the year, 0.28 and 2.1 m²/day times tangent of slope
+  divided by twice a fixed 140 m path to a stream. Use the high end for the quarter.
+  This ranks ground by potential loss even where there is too little water to supply it.
+right:
+  uniform draw expectation: 17.22
+  flattest: 4.18
+  wettest year: 49.76
+  year low: 50.10
+  year high: 53.45
+  driest quarter: 46.48
+  quarter high: 48.92
+  year high shifted in sample order by random offsets: [12.13, 31.36, 6.06]
+paired: >
+  Draw whole 50 km blocks with replacement 500 times per seed, rank afresh within each draw.
+  Year high gains 3.69 points over wettest year. Middle 90% of paired gains for seeds 0, 1, 2
+  respectively are 1.28 to 6.59, 1.47 to 7.06 and 1.15 to 6.84. The seeds repeat the sampling
+  on one map. Year low gains 0.34 and its ranges touch or cross zero. Driest quarter loses
+  3.28 points, and with high drainage loses 0.84 with ranges spanning zero.
+regions:  # bog_where northing bands, east and west together. Rank again in each subset.
+  columns: [km north, squares, wettest year, year high, wettest year elsewhere, year high elsewhere]
+  rows:
+    - [0–300, 3043, 11.13, 11.68, 53.89, 59.08]
+    - [300–550, 1968, 31.64, 29.94, 52.54, 56.89]
+    - [550–700, 1073, 47.15, 59.59, 49.76, 52.58]
+    - [700–1230, 1887, 48.24, 59.71, 30.23, 30.50]
+reading: >
+  Keep annual surplus less drainage as a comparison for grown bogs. Most of its lead goes
+  when the far north is left out. It loses in the 300–550 km band. This is a broader sample
+  than the bare rock in hill_held.yaml and cannot reverse that verdict. No peat was grown.
+  The next check needs the same comparison under FAO-56 and a separate southern score
+  before freezing a rule for a fresh map.
