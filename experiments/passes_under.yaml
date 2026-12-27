@@ -19,5 +19,5 @@ looked at after, no mark:
   out of reach: "49 % of fen off peat is on squares with no floodplain. A rule that only wets floors under floodplains cannot find it"
   all coming up, by ground: "what it adds has a lift of 0.99 on open ground, 1.52 on middling, 1.07 on tight"
 why, perhaps: "the flows are medians of pumped holes and lean high, and a plain is fed by more than its own square: at Boxford the head in the gravel stands within 0.1 m of the water in the peat over it (river_soil_water.yaml). Not tested"
-so: "the limit goes out of the engine again. Fen wants a place inside the square where ground water comes up, floodplain or not. seepage.yaml found such places by 50 m pixel at 2.2 times chance, and gives the engine nothing yet"
+so: "the limit goes out of the engine again. Fen wants a place inside the square where ground water comes up, floodplain or not. seepage.yaml looked for such places by 50 m pixel. It FAILED: 2.14 times chance, where the lowest ground of the same area has 3.38, and it made wold's own wet ground worse placed. Only well over the stream, where height is blind, did it tell anything, and there the shape of the ground did as well without rock"
 code: "`Places.under` stood in the engine at c9747c8, where passes_under.py runs. It is taken out since"
