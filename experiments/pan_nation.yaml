@@ -1,0 +1,56 @@
+issue: 18
+status: building
+question: "Does the leaking layer in hill soil (held.perch_shares) put bogs in better places on the building squares, by the sun and with streams where burns run?"
+run: |
+  uv run python experiments/pan_nation_inputs.py step; ... air out/air out/air.npz; ... inputs STORE LINES out/air.npz IN.npz
+  uv run wold raw --newer os_vmd bgs625k os_open_rivers, then burns.py points and nation, burns_old.py pieces and nation, burns_low.py fields, and pan_nation.py streams
+  uv run python experiments/pan_nation.py grow IN.npz STORE OUT.npz 32 sun working 0     and warmth, texture, seeds 1 and 2
+  uv run python experiments/pan_nation.py score IN.npz STORE WAYS.npz COUNTRIES.geojson NAME=AIR,OUT.npz ...
+squares: "the 7,971 building squares of peat_sample.npz. The peat map's build part alone is read"
+inputs made again from open files, as the Met Office's grids are not on this machine:
+  store and river lines: "fergusfettes/wold-gb 23e9a5eb5cd941a25aa12329bbcbf856061d435d, natural/open and rivers/britain-recorded-3f8ee24f.npz"
+  evaporation by the sun: "FAO-56 as `penman_monteith` has it. Warmth and daily range from the store; its sunshine set to the Met Office's hours of 1981 to 2010 by region and month; CHELSA v2.1 wind set to 48 COSMOS-UK stations by month; damp the mean of dew at the day's lowest warmth and the stations' damp by height and rain. The half and half is assumed. Plynlimon and Moor House were not asked for"
+  change since the ice: "Beyer et al. 2020 as before; the step from 1901-1930 to 1981-2010 from the Met Office's monthly series of nine regions, each square taking the nearest region's middle, in place of the 5 km grid"
+  how near: "over the stations' own year 0.96, 0.96 and 1.02 under 100 m, to 200 m and above, spread 5.4 %, where the Met Office's grids gave 0.93, 0.94, then 1.04 and 0.99, spread 6.5 % (sun_wind_evaporation.yaml). Over 1,500 mm of rain 484 mm asked for 581 by warmth"
+method: >
+  Each fifth of each square is grown five times: tight ground, free ground, and the layer at 0.35 m leaking 0.2, 1 and 5 mm a day.
+  Bog is counted and then weighted by the shares, which read slope alone. Tight ground has its floor first and the engine passes the layer by.
+  So the rule for tight rock and the layer are crossed after the growing, on any streams and at each middle leak, 0.6, 1 and 1.5.
+care: "the layer was fitted to Scotland's soil map at 1:250,000, and Scotland's peat map is drawn in part from the same soils. So England and Wales judge the place, and Scotland is told beside it"
+cheaper check: "60 squares, 65 s on 2 cores: free ground grew no bog, tight ground 30 % of fifths, the layer 24, 5 and 0 % at 0.2, 1 and 5 mm a day. So the setting is read and can move the answer"
+written before the run:
+  check first: "with no layer the arms give back north_bogs.yaml within 2 points: 15.4 % of ground by warmth and 22.5 by the sun on the river lines, 17.7 and 18.4 on undug streams. If not, the inputs are at fault and only pairs are read"
+  marks: "as north_bogs.yaml had them. Amount 15.2 to 19.2 % of ground; right on the map by 2.2 points or more over the wettest ground in equal amount, here also on England and Wales alone, on both forms of undug streams"
+  expected: "with tight rock and the layer 22 to 27 % of ground, too much; the layer alone 7 to 12 %. The lead rises by 0 to 2 points and falls short of 2.2 in England and Wales, for the shares read only slope and slope alone places peat badly. FAILS"
+result:  # seed 0 unless said; seeds 1 and 2 swing the rain only. % of ground; right on the map less the wettest ground in equal amount, points, 5 to 95 % over 50 km blocks
+  check first: "MET. By warmth on the river lines 14.2 % (15.4 before), by the sun 21.5 (22.5), on undug streams 16.9 and 17.6 (17.7 and 18.4), on all mapped streams 15.4 (16.0). Always 0.6 to 1.2 less, so the inputs made again are a little drier. The stream files came out with the very marks of the first ones, de41c334, 9ceca99d and 29e2a945. Leads are 0.8 to 1.3 points higher than before"
+  mapped: "17.2 % of all squares, 6.3 of the 5,243 in England and Wales, 38.3 of the 2,728 in Scotland"
+  layer beside tight rock, undug streams, the two forms:
+    amount: "18.3 and 18.8 %, for 16.9 and 17.6 without the layer. MET. Seeds 1 and 2: 18.5 and 18.8 on the first form, 19.1 and 19.4 on the second, that last over the 19.2 allowed"
+    lead, all: "+1.6 (-5.1 to 9.0) and +1.2 (-5.3 to 8.8). FAILS, 2.2 asked"
+    lead, England and Wales: "-9.9 (-19.5 to -0.9) and -9.7 (-19.2 to -0.9), for -11.5 and -11.4 without the layer. FAILS"
+    what the layer changes, right on the map: "-0.8 to +0.5 points over all, 0.0 to +1.6 in England and Wales; much alike in three seeds"
+  middle leak: "0.6, 1 and 1.5 mm a day give 19.0, 18.3 and 17.8 %, and all lead by 1.6"
+  the layer in place of tight rock: "7.0, 4.7 and 3.2 % by middle leak, too little; lead in England and Wales -1.1, -0.7 and -2.6, ranges from -18 to 10"
+  the soil's own slower side-flow, by texture: "with tight rock and the layer 24.4 % on undug streams, too much, lead +1.7, in England and Wales -4.8 (-12.8 to 1.7). The layer alone 7.9 %, lead +4.8 (-1.4 to 12.8), in England and Wales -3.4"
+  against the forecast: "FAILS as foretold. The amount was foretold as 22 to 27 % and is 18; the layer alone as 7 to 12 % and is 4.7. The layer moves less than expected"
+  the plainest rival: "rain less evaporation by the sun, less what slope drains (peat_quarter.py), still beats the crossed arms, by 2 to 5 points over all and by 11 to 14 in England and Wales on undug streams"
+found in passing, looked at after, no mark:  # pan_nation.py leaks
+  where the lead is lost: "in England and Wales, on low ground, not on hills. Over 200 m the bogs on undug streams are right on 54 % of their ground, the wettest on 43, though they cover 15.5 % for 32.2 mapped. Under 200 m they cover 4.7 % for 1.4 mapped and are right on 1.6 % of it, and that is four fifths of the squares"
+  why: "ground called tight is shut in the engine: nothing sinks through it at all"
+  tried: "tight ground given the layer's leak instead, and its depth, 0.35 m for 0.5: at 0.2 mm a day, the tight end already in use, near the most let down by thick clayey till (0.02 to 0.2, hill_ground.yaml)"
+  tight ground leaking 0.2, with the layer on the rest, seeds 0, 1, 2:
+    amount: "13.5, 13.8, 14.4 %; under 200 m in England and Wales 2.0, 2.2, 2.5; over 200 m 13.6, 13.8, 14.3"
+    right on the map: "60.2, 59.3, 57.8 %, for 51.2, 50.6, 50.1 with tight ground shut and no layer: more by 6.2 to 12.2, 5.8 to 11.7, 5.1 to 10.4"
+    against the wettest ground: "+8.7, +8.0, +6.9 over all; -2.4, -2.6, -4.6 in England and Wales"
+    against bogs by warmth on the river lines, 14.2 % of ground, so of like amount: "54.5 % right; more by 3.2 to 8.3, 2.5 to 7.2, 0.9 to 5.6. Those were grown with seed 0 alone"
+    on the wider form of undug streams, seed 0: "13.8 %, 59.9 % right"
+  a leak of 1 mm a day: "5.6 % of ground, far too little. On till alone 12.7 %, and 58.1 % right"
+care, the result:
+  - "less bog is easier to have right. So the like amount by warmth is the fair pair, and there the gain is 3 to 6 points, not 8 to 9"
+  - "today's map lacks peat that was cut, drained and ploughed on low ground, and how much is not known. Some of the excess there may be true of the past"
+  - "0.2 was picked out of two leaks after the map was read, and the depth of the floor moved with it. It is a lead, not a rule"
+  - "three seeds are three draws of rain on one map, and say nothing of other ground"
+so: "the pan does not mend the place, and issue 18 is not met. The larger fault is ground that lets nothing down. Next: a leak for tight ground set from measured till and rock, not from this map, with the hills' missing half held against it. It must then pass a forecast on a map not yet used (issue 10)"
+cost: "rented box, 30 of its processors, five runs of 9.5 to 10.5 minutes, 12 GB; streams 18 minutes, 9 GB. Inputs and scores 5 minutes here"
+credit: "wold-gb, CC BY 4.0. Contains OS data (c) Crown copyright and database right 2026. Contains British Geological Survey materials (c) UKRI. Met Office regional series and COSMOS-UK (UKCEH), Open Government Licence v3.0. CHELSA v2.1, CC0. Beyer et al. 2020, CC BY 4.0. Country outlines: ONS, Open Government Licence v3.0. Peat map as in check 2.2"

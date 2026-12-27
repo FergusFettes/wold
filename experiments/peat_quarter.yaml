@@ -28,8 +28,13 @@ paired: >
   Draw whole 50 km blocks with replacement 500 times per seed, rank afresh within each draw.
   Year high gains 3.69 points over wettest year. Middle 90% of paired gains for seeds 0, 1, 2
   respectively are 1.28 to 6.59, 1.47 to 7.06 and 1.15 to 6.84. The seeds repeat the sampling
-  on one map. Year low gains 0.34 and its ranges touch or cross zero. Driest quarter loses
-  3.28 points, and with high drainage loses 0.84 with ranges spanning zero.
+  on one map. Year low gains 0.34 (0.0 to 1.40, 0.0 to 1.45 and -0.12 to 1.39). Driest quarter loses
+  3.28 points (-4.56 to -0.68, -4.66 to -0.73, -4.54 to -0.64), and with high drainage 0.84
+  (-4.87 to 4.29, -4.82 to 4.22, -5.22 to 4.06).
+flattest beside hill_held.yaml: >
+  4.18 here and 38.0 there are not at odds. Here the flattest of all ground is lowland plain with little rain.
+  There it was the gentlest of bare rock over 200 m, which is wet already.
+shifted: "three shifts in sample order keep neighbours together, so they are a weak null"
 regions:  # bog_where northing bands, east and west together. Rank again in each subset.
   columns: [km north, squares, wettest year, year high, wettest year elsewhere, year high elsewhere]
   rows:
