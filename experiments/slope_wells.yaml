@@ -20,3 +20,16 @@ expected:
   the stronger rival: "about as good as the rule"
 if it fails: "nothing goes into the engine from this. If one mend alone earns its place, it is taken on by itself, with a test of its own"
 if it passes: "a last check at Allt a' Mharcaidh, three wells drawn weekly 1990 to 1992 in Soulsby et al. 1998, before the engine is touched"
+result:  # slope_wells.py score; means of table II, copied by the librarian and checked against the page
+  seen, m: "peat 0.06, 0.17, 0.30, 0.09, -0.02, -0.01; gley -0.03, 0.04, -0.04; podzol 0.52, 0.33. Water stands at or over the ground at four of them"
+  1: "FAIL. All three miss by 0.161 m, for 0.10. That is 0.79 of one depth's 0.205, for 0.8, which is met by a hair"
+  2: "FAIL. Without the quick top the miss is less, 0.123. Without water from above it is 0.306, with wold's evaporation 0.268, with none of the three 0.254"
+  the stronger rival: "0.193, so the rule beats it at 0.45 mm a day and at 0.2, and ties at 1"
+  against the forecast: "the peat was right, near 0.1. The gleys are far wetter than foretold, at the surface for 0.2. No quick top was to come nearest to the three; it beat them"
+so:
+  quick top: "DROPPED. It held the wet ground 0.2 m too dry. The read well it was built on is the driest gley on the hill but its neighbour"
+  water from above, and measured evaporation: "each earns its place here: without either the miss grows by 0.11 to 0.15 m at 0.45 mm a day, and at both ends of the leak too"
+looked at after, no mark:
+  those two without the quick top: "0.131, 0.123 and 0.085 m at leaks of 0.2, 0.45 and 1. At 1 it tells podzol, 0.32, from the wet ground, 0.03. That arm was not the one scored and was picked out afterwards"
+  how hard the wells are to beat: "the best single depth, picked knowing the levels, 0.055 m, misses by 0.135, so most of the 0.123 is only that the hill is wet"
+next: "those two alone, a leak of 1 mm a day, need a test of their own on wells not read. Allt a' Mharcaidh's levels are still shut. Nothing goes in the engine from this"
