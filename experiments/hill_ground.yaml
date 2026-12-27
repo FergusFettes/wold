@@ -1,0 +1,33 @@
+# How much rain does the ground under hill soil let down, by its kind, told by where Scotland's soils are held wet? Building part and forecast written before the squares held back were read
+issue: 6
+why: "no leak through hill ground has been measured widely: two wells and two tries with rivers gave no rule (hill_leak.yaml, river_under.yaml). But if soil is held wet where more rain comes than the ground lets down, then along a line from dry to wet country the share of soil held wet should climb, and the rain at which half is held is the middle leak"
+data: "National Soil Map of Scotland, 1:250,000, copyright and database right The James Hutton Institute: shares of each 1 km square. Rain, evaporation asked, slope, rock and drift from wold-gb. No Scottish pit is open to us, and the pits of England and Wales are not on this machine"
+held: "gleys, but for salt marsh, and peaty gleyed podzols, which stand wet over a pan. Free: brown soils and all other podzols. Peat, bare rock, thin rankers and river mud are left out of the share; squares with under half their ground of the three kinds are left out whole"
+split: "the 10 km squares of the peat map's parts (peat_map.npz): 1 builds, 2 is held back here, 3 is never read. This map's gleys were read in part 1 squares only, but for 15 pits' squares (gleyed.yaml) and the peaty tops of part 1 (peaty_tops.yaml). Arran, nine pinewoods and Carrifran are cut out whole"
+rule: "share held = normal curve of (log(rain to spare / L) - k x tangent of slope) / spread. L, mm a day, is one number for each kind of ground: till or bare ground by the rock below, gravel, river mud. One spread and one k for all. Each 100 km square is foretold from the squares outside it"
+rivals: "one share for all; rain; slope; kind of ground; rain and slope with no kind; and warmth in place of the kind"
+cost: "76 s, 2 cores, under 2 GB"
+
+building:  # hill_ground.py build; ranges are nine in ten redraws of whole 100 km squares
+  hills over 200 m: "10,157 squares in 17 of 100 km, 0.61 held. Miss, squared, as a part of one share's: rain 0.99, slope 0.97, kind 0.98, rain and slope 0.82, with the kind 0.80, with warmth in its place 0.76. Ranks 0.500, 0.510, 0.543, 0.703, 0.717, 0.748"
+  what the kind of ground adds on hills: "0.023 of the miss, -0.012 to 0.059: not shown"
+  all ground: "21,490 squares, 0.53 held. Rain and slope 0.82, with the kind 0.75; the kind adds 0.083, 0.012 to 0.148, and warmth does harm"
+  leak on hills, flat ground: "0.75 mm a day in the middle, 0.44 to 1.07; kinds from 0.42, till on softer rock, to 1.17, till on Old Red. Half of the ground of one kind lies within 2.2 times its middle either way. On 10 degrees twice as much is let go, down or sideways: the map cannot tell which"
+
+marks:  # one look at part 2, the rule as it stands in this commit
+  1, wet from dry: "hills: the rule with the kind misses by 0.85 or less of one share's, and ranks squares half held at 0.68 or more"
+  2, does the ground tell: "hills: the kind takes something off the miss of rain and slope, all of nine in ten redraws over nought"
+  3, the same on all ground: "as 2"
+  4, two in three: "hills: at an even cut, 0.65 of the wet squares and 0.65 of the dry are told, the bar near that of check 4.1"
+  5, the leaks: "set afresh on part 2 alone, two in three of the kinds lie within 1.5 times the building number, and middle ground lies between 0.44 and 1.07 mm a day"
+expected:
+  1: "PASS: 0.80 and 0.71"
+  2: "FAIL: 0.02, with nought inside the range"
+  3: "PASS, not surely: 0.08, lower end near 0.01"
+  4: "FAIL: 0.75 of the wet and 0.58 of the dry"
+  5: "PASS"
+issue 6 is met: "only if 1, 2 and 4 all pass, so I expect it stays open"
+care:
+  - "the squares held back lie between building ones, 10 km apart. They are other ground, not another country, and the same surveyors drew them"
+  - "the map was drawn with an eye to height, slope and rock, so some of what the rule finds is the mapper's own rule"
+  - "the year's spare rain is taken. By winter's, L is 1.8 times as much. Water stands all year where the leak is under the first and never where it is over the second"
