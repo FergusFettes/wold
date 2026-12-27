@@ -22,3 +22,32 @@ expected:
   its own leak, working: "7 % of ground, 8.5 with the layer on the rest: too little. Lead +8 in all, -5 in England and Wales. FAILS"
   its own leak, the soil's slower side-flow by texture: "12 %, lead +6 in all, -5 in England and Wales. FAILS"
   low and high flows: "within 2 points of ground of the middle"
+result:  # seeds 0, 1, 2. % of ground, 17.2 mapped; lead is points right over the wettest ground in equal amount; ranges are 5 to 95 % over 50 km blocks, seed 0. Texture is seed 0 alone
+  as before: "shut gives 16.9 and, with the layer, 18.3 %, leads +1.3 and +1.6, as pan_nation.yaml has them"
+  leak or floor, no layer on the rest:
+    shut at 0.50 m: "16.9, 17.1, 17.3 %; right 51.2, 50.6, 50.1; lead +1.3, +1.0, +0.5"
+    leak 0.2 alone: "13.3, 13.5, 13.7 %; right 56.9, 56.0, 55.9; lead +5.3, +4.5, +4.5; over shut's lead by 1.3 to 6.1"
+    floor at 0.35 m alone: "15.5, 15.7, 16.2 %; right 55.6, 55.2, 54.5; lead +5.1, +5.1, +4.4; over shut's by 2.1 to 5.4"
+    both: "12.2, 12.4, 12.9 %; right 61.4, 60.6, 58.9; lead +8.4, +7.8, +6.8; over shut's by 4.1 to 11.2"
+    so: "the forecast was WRONG: the floor does as much for the place as the leak, for 1.4 points of ground where the leak takes 3.6"
+  its own leak, working speed:
+    no layer on the rest: "7.4, 7.5, 7.7 % of ground; lead +13.1, +11.6, +11.6; England and Wales -16.0, -16.7, -16.2"
+    layer on the rest: "8.7, 8.9, 9.2 %; lead +10.7, +9.6, +9.0; England and Wales -12.4, -15.3, -17.6"
+    marks: "FAILS by amount and in England and Wales, as foretold. The lead in all was foretold too low, in England and Wales too high"
+    where: "right on 74 % of its ground in Scotland, but 18 % is bog there for 38 mapped. On the hills of England and Wales 4.4 % for 32.2; under 200 m 1.3 for 1.4, though right on 1.4 % of it"
+    floor at 0.35 m too: "6.8, 6.9, 7.2 %; lead +17.9, +16.9, +15.9; England and Wales -11.8, -10.1, -12.2"
+  its own leak, texture's speed: "10.7 % and 13.4 with the layer; lead +8.2 and +6.9; England and Wales -12.5 and -10.0. FAILS, as foretold"
+  low and high flows, no layer: "9.6 and 6.5 % for 7.4. The low is 2.2 away where 2 was foretold. England and Wales -16.0 by both"
+  the one arm of the right amount that leads in all, floor at 0.35 m, still shut, layer on the rest:
+    amount: "16.8, 17.1, 17.7 %. Within the mark"
+    lead, all: "+5.2, +4.9, +4.3, over the 2.2 asked, but the range is -0.8 to 11.8. Over shut's lead by 1.7 to 4.9"
+    lead, England and Wales: "-6.0, -7.1, -8.0. FAILS; less the shut arm's, -2.5 to 6.6, so no gain is shown there"
+    beside rain less evaporation and what slope drains: "-0.6, -1.3, -1.3 in all, -11.0, -11.2, -11.0 in England and Wales. The plainest rival is not beaten"
+care:
+  - "the floor at 0.35 m is the depth of pans and tight layers in pits over 200 m (hill_held.yaml), and 0.50 m the start of a paper's authors, so the change has a source. But 0.35 was seen to help on this map before (pan_nation.yaml), and it is laid here on low ground too, where those pits say nothing. A lead, not a proof"
+  - "less bog is easier to have right, and the lead mends that only in part: a small amount is held against few squares. At like amount the ground's own leak with texture's speed and the layer (13.4 %, right 58.4) stands with 0.2 mm (13.3 %, right 56.9). So the high leads of the own leak are not shown to be better than a chosen one"
+  - "tight ground was judged on the first form of undug streams alone"
+  - "10 m of wet drift is assumed in the flows. Three seeds are three draws of rain on one map"
+so: "issue 18 is not met. What rock and drift carry clears the bogs of low England and most of the hill bogs with them. So on hills the water must be held in the soil, over ground that could drain it, more than the layer as it stands holds. The floor's depth matters as much as its leak. Next: the depth of the tight layer from pits and borings by height and cover (swarm issue 4 asks for them), then a layer on the hills of England and Wales, where 32 % is mapped and 16 grown. No rule here is ready for a map not yet used"
+cost: "rented box, 30 of its processors, four runs of 6 to 7 minutes, 27 GB; scores 2 minutes here"
+credit: "as pan_nation.yaml"
