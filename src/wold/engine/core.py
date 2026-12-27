@@ -36,7 +36,7 @@ from ..rivernet import Net, feeders, pieces
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
-_COMPILED_WITH = "89c747e6ac80"  # scripts/compiled_with.py
+_COMPILED_WITH = "c92acd5511e0"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -522,7 +522,7 @@ class Engine:
     snow: str = "month_mean"  # or "drawn_days"
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
-    passes: float = 0.0  # over 0: the share of rain that passes a soil not yet full, its fullness to this power; 0: none passes until it is full
+    passes: float = 0.0  # over 0: the share of rain that passes a soil not yet full, its fullness to this power; 0: none passes until it is full. Under 0: the same of the rain that evaporation leaves, to the power without its sign
     downhill: bool = False  # true: what one kind of ground sheds runs on to the next below it, and ground water comes out at the slope's foot; false: both go to the stream
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
     net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told

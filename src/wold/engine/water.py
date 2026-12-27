@@ -131,7 +131,7 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
-    past = _past(wet, w, cap, power)
+    past = _past(max(wet - d, 0.0) if power < 0 else wet, w, cap, abs(power))
     wet -= past
     if free > 0:
         w1, e, drain = _through(w, cap, cap - free, wet, d)
@@ -153,7 +153,7 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     d = demand * max(pet - pi, 0.0)
     cap_sub = cap - cap_top
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
-    past = _past(wet, w + sub, cap, power)
+    past = _past(max(wet - d, 0.0) if power < 0 else wet, w + sub, cap, abs(power))
     wet -= past
     w = w + wet
     spill = max(w - cap_top, 0.0)

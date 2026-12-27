@@ -1,6 +1,7 @@
 """Rain that passes a soil not yet full, against building rivers and wells by month (rain_passes.yaml).
 
-uv run python experiments/rain_passes.py rivers BASINS.npz FLOWS     FLOWS by river_leak.py fetch; BASINS the squares of each basin, by basin_squares.py
+uv run python experiments/rain_passes.py rivers BASINS.npz FLOWS     FLOWS by river_leak.py fetch; BASINS the squares of each basin, from the river net and wold-gb
+uv run python experiments/rain_passes.py fields BASINS.npz FLOWS LAND.json
 uv run python experiments/rain_passes.py wells"""
 
 import csv
@@ -19,6 +20,7 @@ from wold.store import load_manifest
 ROOT = Path(__file__).parents[1]
 FIRST, AUTUMN, SUMMER = 2001, slice(8, 11), slice(5, 8)
 ARMS = {"as it is": {}, "power 1": dict(passes=1.0), "power 2": dict(passes=2.0), "power 4": dict(passes=4.0)}
+LEFT = {f"rain left over, power {k}": dict(passes=-float(k)) for k in (1, 2)} | {"rain left over, power 1, less thirst": dict(passes=-1.0, thirst=0.8)}  # of the rain that evaporation leaves, as GR4J has it
 CONTROLS = {"less thirst": dict(thirst=0.8), "thinner soil": dict(depth=0.5), "less thirst, power 2": dict(thirst=0.8, passes=2.0), "less thirst, power 4": dict(thirst=0.8, passes=4.0)}  # the same water by other roads
 
 
@@ -78,7 +80,7 @@ def basins(path: str):
     return p, g, d, box, sq, of, inside, weight
 
 
-def rivers(path: str, where: str) -> None:
+def rivers(path: str, where: str, *more: str) -> None:
 
     from wold.history.start import to_channel
 
@@ -92,7 +94,7 @@ def rivers(path: str, where: str) -> None:
     seen[:, d["years"] < FIRST] = np.nan
     use = np.isfinite(seen).sum((1, 2)) >= 120
     print(f"{use.sum()} rivers, {len(sq)} squares")
-    for name, how in (ARMS | CONTROLS).items():
+    for name, how in (LEFT if len(more) else ARMS | CONTROLS).items():
         how = dict(how)
         thirst, depth = how.pop("thirst", 1.0), how.pop("depth", 1.0)
         sent = years(replace(p, soil_depth=p.soil_depth * depth), {**g, "pet": np.asarray(g["pet"]) * thirst}, d, box, **how)
@@ -116,6 +118,47 @@ def rivers(path: str, where: str) -> None:
         print(f"           {dry.sum()} dry basins: year {np.median(A[dry].sum(1)):.0f} mm seen {np.median(B[dry].sum(1)):.0f} told, Sep-Nov {np.median(by[0][dry]):.0f} and {np.median(by[1][dry]):.0f}; wetter: {np.median(A[~dry].sum(1)):.0f} and {np.median(B[~dry].sum(1)):.0f}, {np.median(by[0][~dry]):.0f} and {np.median(by[1][~dry]):.0f};"
               f" year to year swing, dry, {np.nanmedian(swing[0][dry]):.2f} and {np.nanmedian(swing[1][dry]):.2f}")
         print("           " + ("seen " + " ".join(f"{v:.2f}" for v in 12 * a_.mean(0)) + "\n           " if name == "as it is" else "") + "told " + " ".join(f"{v:.2f}" for v in 12 * b_.mean(0)))
+
+
+CROP = np.array([0.6, 0.6, 0.8, 1.0, 1.15, 1.1, 0.7, 0.35, 0.35, 0.35, 0.45, 0.55])  # winter cereal's thirst over grass's, by month, after FAO-56
+TOWN = 0.4
+
+
+def fields(path: str, where: str, land: str) -> None:
+    """Rivers with their basins' own crops and towns. LAND: the station list of the National River Flow Archive's open service, all fields, as json."""
+    from wold.history.start import to_channel
+
+    info = {str(s["id"]): s for s in json.loads(Path(land).read_text())}
+    use_of = lambda i: np.array([info[i].get(f"lcm2015-{k}") or 0 for k in ("cropland", "built-up-areas")])  # noqa: E731
+    p, g, d, box, sq, of, inside, weight = basins(path)
+    p = replace(p, to_channel=to_channel(str(next(Path.home().glob(".cache/wold/*/britain-recorded-*.npz"), None) or hub.data().rivers), np.stack([sq // 660, sq % 660], 1)))
+    area = {r["id"]: float(r["km2"]) for r in csv.DictReader(open(ROOT / "checks/data/leak_basins.csv"))}
+    ids, index, mine = np.unique(of), {s: i for i, s in enumerate(sq)}, np.zeros((len(sq), 2))
+    for i in sorted(ids, key=lambda i: -area[i]):  # a square in two basins has the land of the smaller
+        mine[[index[s] for s in inside[of == i] if s in index]] = use_of(i)
+    thirst = 1 + mine[:, :1] * (CROP - 1) + mine[:, 1:] * (TOWN - 1)
+    seen = np.stack([flows(Path(where) / f"{i}.csv", area[i], int(d["years"][0]), len(d["years"])) for i in ids])
+    seen[:, d["years"] < FIRST] = np.nan
+    use = np.isfinite(seen).sum((1, 2)) >= 120
+    seen, ids = seen[use], ids[use]
+    A, crops = np.nanmean(seen, 1), np.array([use_of(i)[0] for i in ids])
+    dry = A.sum(1) < 300
+    print(f"{len(ids)} rivers; {dry.sum()} dry, {(dry & (crops > 0.6)).sum()} of them mostly crops")
+    for land_name, k in (("grass", 1.0), ("fields", thirst)):
+        for name, power in (("as it is", 0.0), ("left over, power 1", -1.0), ("left over, power 2", -2.0), ("all rain, power 2", 2.0)):
+            sent, told = years(p, {**g, "pet": np.asarray(g["pet"]) * k}, d, box, passes=power), []
+            for i in ids:
+                on = of == i
+                j = np.array([index.get(s, -1) for s in inside[on]])
+                w = np.where(j >= 0, weight[on], 0)
+                told.append(np.tensordot(w / w.sum(), sent[j], 1))
+            told = np.where(np.isfinite(seen), np.array(told), np.nan)
+            B = np.nanmean(told, 1)
+            miss = 12 * np.abs(A / A.sum(1, keepdims=True) - B / B.sum(1, keepdims=True)).mean(1)
+            full = [np.where(np.isfinite(v).all(-1), v.sum(-1), np.nan) for v in (seen, told)]
+            swing = [np.nanmedian((np.nanstd(v, 1) / np.nanmean(v, 1))[dry]) for v in full]
+            say = [f"{title} {np.median(A[m].sum(1)):.0f} and {np.median(B[m].sum(1)):.0f} mm a year, {np.median(A[m][:, AUTUMN].sum(1)):.0f} and {np.median(B[m][:, AUTUMN].sum(1)):.0f} in autumn" for title, m in (("dry", dry), ("wetter", ~dry)) if m.any()]
+            print(f"{land_name + ', ' + name:28} each month out {miss.mean():.3f}; seen and told: {'; '.join(say)}; swing, dry, {swing[0]:.2f} and {swing[1]:.2f}", flush=True)
 
 
 def tables() -> None:
@@ -147,4 +190,4 @@ def tables() -> None:
 
 
 if __name__ == "__main__":
-    {"rivers": rivers, "wells": tables}[sys.argv[1]](*sys.argv[2:])
+    {"rivers": rivers, "fields": fields, "wells": tables}[sys.argv[1]](*sys.argv[2:])

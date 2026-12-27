@@ -306,7 +306,7 @@ rules:
     how: 'option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml'
   rain past a soil not yet full:
     code: [engine.water._past]
-    equation: 'drain = P (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store'
+    equation: 'drain = P (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store. With `passes` under 0, P less D and the power without its sign'
     status: prior
     cite: experiments/rain_passes.yaml
     read: own

@@ -47,3 +47,17 @@ result, England's building squares:  # 60,245, average weather, grass
   land wet in summer: "7.9 % as it is, 8.6 with power 2, 10.1 with slopes feeding, 11.6 with both; in winter 8.6, 10.3, 9.5 and 12.9"
   floodplain at the surface all winter: "7, 7, 11 and 20 %. No swamp; fewer than foretold"
   lift for fen of what it adds: "1.28 with power 2, 1.03 with feeding, 1.05 with both"
+trees, on 410 building wells' squares, 1990 to 2020:  # years too dry for beech, oak, ash and birch on the main ground
+  one soil layer: "0.18 as it is, 0.66 with power 2 of all rain, 0.42 with 4; of the rain left over by evaporation 0.31 with power 1, 0.23 with 2"
+  two layers: "0.12, then 0.37 and 0.23; 0.20 and 0.15"
+  so: "a share of all rain robs the summer, and trees that do live there could not. agy foretold this, and that GR4J takes its share of the rain left over. That form costs trees little"
+a fault in the river judge: "wold was run with grass everywhere. The basins are mostly crops, which drink little after harvest, and towns"
+with each basin's own crops and towns:  # `fields`; Land Cover Map 2015 shares as the National River Flow Archive gives them; winter cereal's demand by month and 0.4 for towns, after FAO-56, from memory, not fitted
+  each month out, of the mean flow: "grass 0.65 as it is, 0.34 with power 2 of all rain. Fields 0.30 as it is, 0.24 with power 2 of the rain left over, 0.22 with 1, 0.29 with power 2 of all"
+  dry basins mostly in crops, 14: "seen 135 mm a year and 24 in autumn. Fields 159 and 14 as it is; 167 and 28 with power 2 of what is left over; 212 and 35 with 2 of all rain"
+  swing from year to year, dry basins: "seen 0.29; fields 0.36 as it is, 0.31 with power 2 of what is left over"
+corrected: "above, that less thirst could not give dry basins an autumn. Thirst cut alike in all months cannot; thirst that ends at harvest gives most of it. Power 2 of all rain was mostly making good the missing fields"
+second forecast, for the same 96 rivers, before their squares are read:
+  rule: "power 2 of the rain that evaporation leaves, GR4J's own form and number, with fields. The first forecast is scored as well, as written, and no longer believed"
+  passes if: "each month out by no more than 0.9 of what fields alone give, over all the rivers; and in dry basins, if 10 or more, the middle autumn nearer to seen than fields alone"
+  expected: "0.8 to 0.85 of it. Less gained than on the first 47, as the rest are wetter"
