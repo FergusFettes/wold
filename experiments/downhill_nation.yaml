@@ -1,0 +1,18 @@
+# How much of England does `downhill` wet, and does it wet the right squares? Building squares. Expected values written before it was run
+why: "at two floodplains, read before, it mends most of the dry ground (downhill_sites.yaml). It is a wettest case, and could make a swamp of the rest"
+run: "every square of the 670 building blocks of wet_ground.yaml, wold-gb, average weather, grass, the engine's defaults. Till, where that arm has it, at 0.6 m with a leak of 0.2 mm a day"
+score: "wet is water within 0.5 m on the average of April to September. Lift: is a square wetter than its 10 km block the more fen off peat it has? 1 is no skill. Beside it the lowest ground over the stream, of the same area. Fen that is not mapped may be drained, so wet land without fen is no fault by itself"
+expected:
+  land wet in summer: "8 % as it is, 12 % with slopes feeding"
+  floodplain wet in summer: "a third as it is, two thirds with it"
+  lift of what it adds: "1.2 to 1.5, near that of the lowest ground"
+  till: "adds a tenth of the land or more in winter, little in summer"
+too wet if: "over nine tenths of floodplain is at the surface all winter, or what it adds has a lift of 1 or less"
+result:  # downhill_nation.py score; 60,245 squares with land, 15,052 ha of fen off peat on 2,187 of them
+  land wet in summer: "7.9 % as it is, 10.1 % with slopes feeding; 8.6 and 9.5 % in winter"
+  floodplain: "wet in summer 42 %, then 60 %; at the surface all winter 7 %, then 11 %"
+  lift for fen: "0.89 as it is, 0.92 with it, 1.03 for what it adds. The lowest ground of the same area 1.64"
+  till, by itself: "13.0 % wet in summer, 20.6 % in winter; what it adds has a lift of 1.10"
+  both: "18.1 % and 23.3 %; what they add 1.04. Lower slopes wet in summer 14 %, for 1 % as it is"
+against the forecast: "the amounts right, a little under. The lift wrong: 1.03 for 1.2 to 1.5. Till wets more in summer than foretold, 5 % of land for little"
+so: "it makes no swamp: 11 % of floodplain at the surface in winter, for a bar of nine tenths. But it does not pick the squares that have fen from their neighbours: 1.03 is no skill, and it is saved from the second bar by a hair. It wets plains alike whatever they lie on. Water that passes under the plain, by its rock, is the next thing to tell them apart"
