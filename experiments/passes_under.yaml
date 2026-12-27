@@ -20,4 +20,4 @@ looked at after, no mark:
   all coming up, by ground: "what it adds has a lift of 0.99 on open ground, 1.52 on middling, 1.07 on tight"
 why, perhaps: "the flows are medians of pumped holes and lean high, and a plain is fed by more than its own square: at Boxford the head in the gravel stands within 0.1 m of the water in the peat over it (river_soil_water.yaml). Not tested"
 so: "the limit goes out of the engine again. Fen wants a place inside the square where ground water comes up, floodplain or not. seepage.yaml found such places by 50 m pixel at 2.2 times chance, and gives the engine nothing yet"
-code: "`Places.under` stood in the engine at the commit that brought this file, and is taken out in the next. passes_under.py runs at that commit"
+code: "`Places.under` stood in the engine at c9747c8, where passes_under.py runs. It is taken out since"

@@ -94,7 +94,6 @@ class Places:
     plain_m: np.ndarray | None = None  # (places,), width of the floodplain along its stream, m. Its share of SQUARE_M if not given, which is right only for cells of that size
     sea: np.ndarray | None = None  # (places,), height of the sea over the stream, m, where the tide reaches; nan elsewhere
     rock: list[str] | None = None  # (places,), names of the bedrock. `Engine` takes the water table's yield and memory from it if asked
-    under: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm a day over the place that the ground under each kind can carry on towards the stream; what is over it comes up. For `downhill`; none if not given
     deep: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm that soil and rock together hold for roots; 0 where the soil's own water is all. Not under a floor. For the soil level "simple"
     deep_free: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm of it given in full before use slows
     deep_grass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats, 2), the same two, free first, where no crowns stand; `deep` is then under closed crowns, and between them it goes with cover. For one run
@@ -236,7 +235,6 @@ class Under(NamedTuple):
     sink: np.ndarray
     through: np.ndarray
     free: np.ndarray
-    carries: np.ndarray  # mm a day over the place; below nought if water comes out evenly over the foot
     sy: np.ndarray  # from here by place
     top_table: np.ndarray
     recession: np.ndarray
@@ -307,7 +305,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
-    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, carries, sy, top_table, recession, near, sea = under
+    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, sy, top_table, recession, near, sea = under
     soil_level, table_level, steps, beta, days, mean = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
@@ -484,22 +482,15 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     if 2 <= table_level[r] <= 3 and table[r, j] < sea[g, j]:
                         out -= sea[g, j] - table[r, j]
                         table[r, j] = sea[g, j]
-                    if downhill and out > 0:  # ground water comes up at the foot of the slope; what no floor there has room for goes on to the stream
+                    if downhill and out > 0:  # ground water comes out over the foot of the slope, evenly; what no floor there has room for goes on to the stream
                         foot = wide[: FOOT + 1].sum()
-                        spread = out / foot if foot > 0 else 0.0
-                        for q_ in range(FOOT, -1, -1):
-                            if wide[q_] <= 0:
-                                continue
-                            up, given = spread, 0.0
-                            for h in range(H):
-                                if rank[h] != q_ or area[g, j, h] <= 0 or base[g, j, h] <= 0 or loose[g, j, h] > 0:
-                                    continue
-                                if carries[g, j, h] >= 0:  # only what the ground under it cannot carry on
-                                    up = max(out - carries[g, j, h] * days * dt, 0.0) / wide[q_]
-                                taken = min(up, max(fills[h] - held[r, j, h], 0.0))
+                        spread, out_now = out / foot if foot > 0 else 0.0, out
+                        for h in range(H):
+                            if 0 <= rank[h] <= FOOT and area[g, j, h] > 0 and base[g, j, h] > 0 and loose[g, j, h] <= 0:
+                                taken = min(spread, max(fills[h] - held[r, j, h], 0.0))
                                 held[r, j, h] += taken
-                                given += area[g, j, h] * taken
-                            out -= given
+                                out_now -= area[g, j, h] * taken
+                        out = out_now
                 else:
                     out = gain
                 flux[r, j, 3] += out + straight
@@ -600,7 +591,6 @@ class Engine:
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
         self._free = none.copy()
-        self._carries = none - 1.0 if p.under is None else np.ascontiguousarray(np.broadcast_to(p.under, none.shape), float)
         self._root()
         self._loose = none.copy() if p.loose is None else np.ascontiguousarray(p.loose, float)
         self._fall = none.copy()  # slope over its length, which is twice the mean distance to a channel
@@ -846,7 +836,7 @@ class Engine:
         given = (
             Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
-                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._carries)),
+                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
             How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean"),
             Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),

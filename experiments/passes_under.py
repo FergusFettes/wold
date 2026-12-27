@@ -1,4 +1,4 @@
-"""Slopes feed the ground below, less what passes under it: how wet England is then, and two floodplains (passes_under.yaml).
+"""Slopes feed the ground below, less what passes under it: how wet England is then, and two floodplains (passes_under.yaml). Needs wold at c9747c8, for `Places.under`.
 
 uv run python experiments/passes_under.py sites
 uv run python experiments/passes_under.py nation CELLS.npz OUT.npz      CELLS by downhill_nation.py gather; score OUT by downhill_nation.py score"""
