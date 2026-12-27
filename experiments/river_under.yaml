@@ -17,3 +17,11 @@ expected:
   till: "wold fails"
 if it fails: "rivers are not used again for this"
 if it passes: "the leaks are a most for tight ground, as drains, lakes and shallow flow are in them. They may be tried under hill soil, and as the water a slope sends its foot"
+result:  # river_under.py score, one look; 142 building gauges and 87 test
+  1: "FAIL, narrowly. Test gauges 0.099 mean miss, one number 0.119: 0.83 of it, for 0.8 asked and 0.75 foretold"
+  2: "met. Rain alone misses by 0.153, so 0.64 of that. But rain alone does worse than one number, so it was a weak rival"
+  3: "wold's till FAILS. Till over other rock lets down 0.94 mm a day, 0.62 to 1.40 nine in ten, for 8 to 27 in wold"
+  build, areas left out: "0.126, one number 0.114: 1.11 of it, for 0.85 foretold. Worse than no rule at all, so the better score on the test gauges is not to be leaned on"
+  leak, mm a day: "till over open rock 0.75, 0.32 to 1.36; soft clay 0.56, 0.37 to 2.51; old or hard rock 3.33, 2.36 to 5.13; gravel and sand 3.98, 1.75 to 9.45; open rock 14, 3.4 to no end; other drift 13, 2.8 to no end"
+  against the forecast: "till over open rock leaks no more than till over other rock, where three times as much was foretold. So the chalk under Norfolk's till does not explain its slow rivers by this rule"
+so: "FAIL. Rivers are not used again for this, as said before the look. No leak is taken from here into wold. What stands, from both tries: till lets down about 1 mm a day at most, not 8 to 27. Test gauges are spent for slow flow"
