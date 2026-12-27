@@ -713,6 +713,11 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
     assert np.abs(e.residual()).max() < 1e-7 and out[1, 6].min() < out[1, 2].min()  # the tightest part of a slope stands wetter than its free part
     with pytest.raises(ValueError, match="slope"):
         perched(PLACES)
+    for bad in (np.nan, np.inf, -np.inf):
+        with pytest.raises(ValueError, match="finite slope"):
+            perched(replace(p, slope=np.full_like(p.slope, bad)))
+        with pytest.raises(ValueError, match="shares"):
+            parted(p, [(np.full(3, bad), 0.3, 1.0)])
 
 
 def test_ground_over_a_layer_can_become_a_bog_run_by_run():
