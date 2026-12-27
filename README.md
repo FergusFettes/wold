@@ -11,6 +11,8 @@ Combines OS Terrain 50, OS Open Rivers, OS VectorMap District, BGS Geology 625k,
 **How far to trust it.** In the frozen evaluation, of 25 checks against measurements 11 pass, one passes in part and 13 fail. How much water rivers carry and where they run, the height of land, and most of the weather hold. The width and depth of rivers, water in the soil, wet ground and what soil is made of do not.
 **[The methods report](https://github.com/FergusFettes/wold/blob/main/paper/methods.md)** tells every rule, every score, what was tried and dropped, and what is not known; [the gaps](https://github.com/FergusFettes/wold/blob/main/paper/gaps.md) are listed by number. See [how to rebuild the report and PDF](https://github.com/FergusFettes/wold/blob/main/paper/README.md). It has not been reviewed outside the project.
 
+[Parked questions](docs/parked.md) include what surviving trees in western Scotland can tell us about lost woodland.
+
 ## Start
 
 ```sh
