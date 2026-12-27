@@ -1,7 +1,8 @@
 """How much rain the ground under hill soil lets down, told by where Scotland's soils are held wet (hill_ground.yaml).
 
 uv run python experiments/hill_ground.py STORE SOILS build     building squares; STORE a folder with open/manifest.json, SOILS the Hutton Institute's zip
-uv run python experiments/hill_ground.py STORE SOILS test      the frozen rule on squares held back"""
+uv run python experiments/hill_ground.py STORE SOILS test      the frozen rule on squares held back
+uv run python experiments/hill_ground.py STORE SOILS south     beside borings of England and Wales, by numbers already printed"""
 
 import sys
 from pathlib import Path
@@ -43,7 +44,7 @@ def soils(path: str, on: np.ndarray) -> dict[str, np.ndarray]:
     return out
 
 
-def read(store: str, path: str, part: str) -> dict:
+def read(store: str, path: str, part: str, where: bool = False) -> dict:
     f, m = fetch(BRITAIN, "open", store).fields, load_manifest(store, "open")
     on = (np.load(DATA / "peat_map.npz")["part"] == PARTS[part]) & np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1) & np.isfinite(f["slope"]) & (np.nan_to_num(f["land_fraction"]) > 0.9)
     row, col = np.indices(on.shape)
@@ -56,7 +57,8 @@ def read(store: str, path: str, part: str) -> dict:
     rock, drift = (np.array(m["fields"][k]["enum"])[np.nan_to_num(f[k][on]).astype(int)] for k in ("rock_unit", "drift_unit"))
     spare = f["pr"][on].astype(float) - f["pet"][on]
     r, c = np.nonzero(on)
-    return {"held": ((s["gley"] + s["pan"]) / np.maximum(soil, 1e-9))[on], "gley": (s["gley"] / np.maximum(soil, 1e-9))[on], "peat": s["peat"][on], "rock": rock, "drift": drift,
+    at = {"row": r, "col": c} if where else {}
+    return at | {"held": ((s["gley"] + s["pan"]) / np.maximum(soil, 1e-9))[on], "gley": (s["gley"] / np.maximum(soil, 1e-9))[on], "peat": s["peat"][on], "rock": rock, "drift": drift,
             "year": np.maximum(spare, 0).sum(-1) / 365.25, "winter": spare[:, WINTER].sum(-1) / 121.25, "slope": f["slope"][on].astype(float), "high": f["elevation"][on], "tas": f["tas"][on].mean(-1),
             "block": r // 100 * 100 + c // 100, "small": r // 20 * 1000 + c // 20}
 
@@ -168,5 +170,17 @@ def main(store: str, path: str, part: str) -> None:
             print(f"leaks set afresh here lie within 1.5 times the building ones for {np.sum(off < np.log(1.5))} of {len(enough)} kinds; the order agrees at {np.corrcoef(rankdata([mine[n] for n in enough]), rankdata([first[n] for n in enough]))[0, 1]:.2f}")
 
 
+def south(store: str, path: str) -> None:
+    """The rule with no kind, set in Scotland, beside what hill_share.yaml prints for building borings of England and Wales: bare rock over 200 m, peat left out."""
+    s = read(store, path, "build")
+    s = {k: v[s["high"] >= HILL_M] for k, v in s.items()}
+    b, f = fit(table(s, "ws", np.array([])), s["held"], 0), fetch(BRITAIN, "open", store).fields
+    on = (np.arange(1230)[:, None] > 1230 - 540) & (f["elevation"] >= HILL_M) & (f["superficial_class"] == 0) & np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1)
+    water = np.maximum(f["pr"][on].astype(float) - f["pet"][on], 0).sum(-1) / 365.25
+    print(f"{on.sum()} squares south of 540 km, {np.median(water):.1f} mm a day to spare in the middle")
+    for name, deg, seen in (("3 to 5", 4, 0.55), ("6 to 10", 8, 0.54), ("over 11", 15, 0.32)):
+        print(f"  {name} degrees: rule {norm.cdf(b[0] + b[1] * np.log(water) + b[2] * np.tan(np.radians(deg))).mean():.2f}, borings {seen}")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    south(*sys.argv[1:3]) if sys.argv[3] == "south" else main(*sys.argv[1:4])
