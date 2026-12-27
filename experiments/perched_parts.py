@@ -18,11 +18,11 @@ from wold.history.nation import month
 from wold.settings import PROFILES
 
 
-def grow(p, climate, clayey, seed, working=True):
-    """Working bogs as in peat_early.one, both evaporations together. Each row is one fifth."""
+def grow(p, climate, clayey, seed, working=True, *, texture=False, history=True):
+    """Both evaporations together. With working=False the plain engine ignores both switches."""
     class Working(Sloping):
-        side = float(SIDE) * 1000 / _look(p.texture, (2,))[..., 0]
-        clogs = CLOGS
+        side = 1.0 if texture else float(SIDE) * 1000 / _look(p.texture, (2,))[..., 0]
+        clogs = CLOGS if history else None
 
     Working.clayey = clayey[:, None]
     with patch.object(peat, "Engine", Working if working else Engine):
@@ -37,7 +37,7 @@ def weighted(bog, slope, middle):
     return (1 - share.sum(0)) * bog[0] + (share[:, None, :] * bog[1:]).sum(0)
 
 
-def main():
+def fifths():
     # Made-up fifths, from farthest to nearest hollow. Repeat at each slope.
     degrees = (3, 6, 11)
     ways = (560, 280, 140, 70, 35)
@@ -48,6 +48,12 @@ def main():
     climate["tas"] = climate["tas"][0]
     climate["pr"] = climate["pr"][0]
     soils = [p] + [replace(p, perch=np.full_like(p.area, PERCH_DEPTH_M), perch_leak=np.full_like(p.area, leak)) for leak in PERCH_LEAKS]
+    return degrees, ways, tan, soils, climate
+
+
+def main():
+    degrees, ways, tan, soils, climate = fifths()
+    n = len(tan)
     middle = PROFILES["integration"].perched
     for seed in range(3):
         bog = np.stack([grow(q, climate, np.zeros(n, bool), seed) for q in soils])

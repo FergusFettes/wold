@@ -1,0 +1,24 @@
+issue: 18
+status: building
+question: "How much of the change in bog cover in perched_parts came from faster drainage today, and how much from letting the soil clog over time?"
+run: "NUMBA_NUM_THREADS=1 uv run python experiments/perched_history.py, engine at 1ed0499. Paired seeds 0, 1, 2. No map read."
+inputs: "Repeat perched_parts on sandy loam over free rock at 3, 6 and 11 degrees, with five equal areas at 560, 280, 140, 70 and 35 m from a hollow. Made-up climate with 1,900 mm rain and assumed evaporation of 620 mm by warmth or 510 by sun. Only the rain swings vary between seeds."
+method: "Cross the speed today (sandy loam, 0.5232 m a day from engine.params, or 6 from bog_set) with constant speed or the history in peat_early.Sloping (multiply by exp(years before present / 5000)). Grow each soil separately over 11,700 years as in perched_parts. Count bog before weighting by the integration shares, subtract free ground and average the fifths. Interaction is the change due to history at 6 less the change due to history at texture speed."
+cheap check: "The earlier two corners in perched_parts had to differ to warrant separating them. By sun at 140 m they differed by 52.8 and 50.4 points on the two gentler slopes in all three seeds."
+cost: "15 made-up fifths, one core, 153 s elapsed, three seeds."
+results:
+  order: "Percentage points of bog cover averaged across distances. Each row gives 3, 6 and 11 degrees for one seed, in seed order. Free ground grew no bog. The combined changes match perched_parts to the printed precision."
+  sun:
+    constant texture cover: [[60.0, 43.5, 24.9], [49.5, 43.5, 24.9], [60.0, 43.5, 24.9]]
+    speed alone: [[-35.2, -32.9, -20.4], [-35.2, -32.9, -20.4], [-45.8, -32.9, -20.4]]
+    history at texture: [[-21.1, -20.2, -17.4], [0, -10.1, -8.7], [-10.6, 0, 0]]
+    history at 6: [[-10.6, -2.7, 0], [0, 0, 0], [0, 0, 0]]
+    interaction: [[10.6, 17.5, 17.4], [0, 10.1, 8.7], [10.6, 0, 0]]
+  warmth:
+    constant texture cover: [[17.8, 13.3, 6.0], [17.8, 13.3, 7.5], [17.8, 13.3, 6.0]]
+    speed alone: [[-7.1, -8.0, -3.0], [-7.1, -8.0, -6.0], [-7.1, -8.0, -3.0]]
+    history at texture: [[0, -2.7, 0], [0, 0, -1.5], [0, 0, 1.5]]
+    history at 6: [[0, 0, -1.5], [0, 0, 0], [0, 0, -1.5]]
+    interaction: [[0, 2.7, -1.5], [0, 0, 1.5], [0, 0, -3.0]]
+  at 140 m: "Speed alone gives the whole combined change in every seed, by sun (-52.8, -50.4, 0) and warmth (0, -13.3, -7.5). History alone at texture speed gives (-52.8, -50.4, 0), (0, -50.4, 0), (0, 0, 0) by sun and zero throughout by warmth."
+meaning: "At constant speed the choice of speed accounts for most of the combined fall by sun across fifths in every seed. The two effects overlap. History can matter on slower soil even where it adds nothing at 6 m a day. Keep both speeds in the building comparison with undug streams. These seeds repeat one climate and soil and cannot decide either speed or where bog lies."
