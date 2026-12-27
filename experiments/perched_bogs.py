@@ -25,8 +25,8 @@ WAY_M, SOIL_M, WET_M, YEARS = 140.0, 0.6, 0.4, 6
 
 def year(rain: float, pet: float) -> dict:
     """One average year, (12,): a hill's warmth, rain heaviest in winter, evaporation in summer."""
-    wet = 1 - 0.4 * np.cos((MONTH - 0.5) / 6 * np.pi)
-    asked = np.maximum(1 + np.cos((MONTH - 0.5) / 6 * np.pi), 0.05)
+    wet = 1 + 0.4 * np.cos((MONTH - 0.5) / 6 * np.pi)
+    asked = np.maximum(1 - np.cos((MONTH - 0.5) / 6 * np.pi), 0.05)
     return {"tas": 7 - 5 * np.cos((MONTH - 0.5) / 6 * np.pi), "pr": rain * wet / wet.sum(), "pet": pet * asked / asked.sum()}
 
 
@@ -59,7 +59,7 @@ def water() -> None:
             for _ in range(YEARS):
                 got = e.year(ask)
             assert np.abs(e.residual()).max() < 1e-6
-            wet[name] = got["water_depth"][..., 0][:, :, WINTER].mean(-1) <= WET_M  # (warmth and sun, rain)
+            wet[name] = got["water_depth"][:, :, 0][:, :, WINTER].mean(-1) <= WET_M  # (warmth and sun, rain)
             if deg == 3 and name in ("free", "leak 0.2"):
                 print(f"the check first, 3 degrees by the sun at 1,900 mm: {name} stands {got['water_depth'][1, 2, 0][WINTER].mean():.2f} m down in winter")
         for run, k in enumerate(("warmth", "sun")):
