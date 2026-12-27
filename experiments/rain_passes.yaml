@@ -115,3 +115,4 @@ crops as read, in place of memory:  # building. FAO-56 table 12 for winter wheat
   monthly miss, without and with the rule: "47 rivers 0.313 and 0.246, for 0.301 and 0.239 from memory; 96 rivers 0.331 and 0.269, for 0.320 and 0.262"
   water of a year, dry farmed basins, with the rule: "153 mm for 135 seen, and 159 for 159; from memory 167 and 172"
   so: "the rule's gain stands, a fifth of the miss either way. Months a little worse, yearly amounts nearer. The script keeps the first figures, by which the forecasts were judged"
+correction, rain of 2001 to 2020: "all runs above were 1 to 5 % too dry, or more on hills, as the yearly record has its trend taken out. Put right, the rule's gain stands: 0.84 of the miss on the 96 rivers, 0.81 on the first 47 (water_books.yaml). The yearly amounts told above are too low"
