@@ -26,10 +26,10 @@ result:  # seeds 0, 1, 2. % of ground, 17.2 mapped; lead is points right over th
   as before: "shut gives 16.9 and, with the layer, 18.3 %, leads +1.3 and +1.6, as pan_nation.yaml has them"
   leak or floor, no layer on the rest:
     shut at 0.50 m: "16.9, 17.1, 17.3 %; right 51.2, 50.6, 50.1; lead +1.3, +1.0, +0.5"
-    leak 0.2 alone: "13.3, 13.5, 13.7 %; right 56.9, 56.0, 55.9; lead +5.3, +4.5, +4.5; over shut's lead by 1.3 to 6.1"
-    floor at 0.35 m alone: "15.5, 15.7, 16.2 %; right 55.6, 55.2, 54.5; lead +5.1, +5.1, +4.4; over shut's by 2.1 to 5.4"
+    leak 0.2 alone: "13.3, 13.5, 13.7 %; right 56.9, 56.0, 55.9; lead +5.3, +4.5, +4.5; over shut's lead by 1.3 to 6.1. England and Wales -8.8 to -7.2"
+    floor at 0.35 m alone: "15.5, 15.7, 16.2 %; right 55.6, 55.2, 54.5; lead +5.1, +5.1, +4.4; over shut's by 2.1 to 5.4. England and Wales -7.6 to -7.4"
     both: "12.2, 12.4, 12.9 %; right 61.4, 60.6, 58.9; lead +8.4, +7.8, +6.8; over shut's by 4.1 to 11.2"
-    so: "the forecast was WRONG: the floor does as much for the place as the leak, for 1.4 points of ground where the leak takes 3.6"
+    so: "the forecast was WRONG: the floor does about as much for the place as the leak (the two were not set against each other over blocks), for 1.4 points of ground where the leak takes 3.6"
   its own leak, working speed:
     no layer on the rest: "7.4, 7.5, 7.7 % of ground; lead +13.1, +11.6, +11.6; England and Wales -16.0, -16.7, -16.2"
     layer on the rest: "8.7, 8.9, 9.2 %; lead +10.7, +9.6, +9.0; England and Wales -12.4, -15.3, -17.6"
@@ -47,7 +47,8 @@ care:
   - "the floor at 0.35 m is the depth of pans and tight layers in pits over 200 m (hill_held.yaml), and 0.50 m the start of a paper's authors, so the change has a source. But 0.35 was seen to help on this map before (pan_nation.yaml), and it is laid here on low ground too, where those pits say nothing. A lead, not a proof"
   - "less bog is easier to have right, and the lead mends that only in part: a small amount is held against few squares. At like amount the ground's own leak with texture's speed and the layer (13.4 %, right 58.4) stands with 0.2 mm (13.3 %, right 56.9). So the high leads of the own leak are not shown to be better than a chosen one"
   - "tight ground was judged on the first form of undug streams alone"
+  - "hard rock's flows lean high, and the low and high arms move only drift and clays. A leak set too high could also explain the missing hill bogs; rock thinned by 3 and 10 is tried in pit_layer.yaml, for which ground is tight and not for its leak"
   - "10 m of wet drift is assumed in the flows. Three seeds are three draws of rain on one map"
-so: "issue 18 is not met. What rock and drift carry clears the bogs of low England and most of the hill bogs with them. So on hills the water must be held in the soil, over ground that could drain it, more than the layer as it stands holds. The floor's depth matters as much as its leak. Next: the depth of the tight layer from pits and borings by height and cover (swarm issue 4 asks for them), then a layer on the hills of England and Wales, where 32 % is mapped and 16 grown. No rule here is ready for a map not yet used"
+so: "issue 18 is not met. What rock and drift carry clears the bogs of low England and most of the hill bogs with them. So on hills the water may be held in the soil, over ground that could drain it, more than the layer as it stands holds. The floor's depth matters as much as its leak. Next: the depth of the tight layer from pits and borings by height and cover (swarm issue 4 asks for them), then a layer on the hills of England and Wales, where 32 % is mapped and 16 grown. No rule here is ready for a map not yet used"
 cost: "rented box, 30 of its processors, four runs of 6 to 7 minutes, 27 GB; scores 2 minutes here"
 credit: "as pan_nation.yaml"

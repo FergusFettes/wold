@@ -2,6 +2,7 @@
 
 uv run python experiments/pit_layer.py check IN.npz STORE WAYS.npz COUNTRIES.geojson                      what ground each arm holds up; no bog and no peat map read
 uv run python experiments/pit_layer.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz ...          OUT of pan_nation.py `grow`, by the sun, one a seed
+uv run python experiments/pit_layer.py nations IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz ...        looked at after: England and Wales apart, for their maps count different peat
 
 pan_nation.py grew every fifth of every square on five soils: shut at 0.50 m, free, and a layer at 0.35 m leaking 0.2, 1 and 5 mm a day. What lies where is laid on afterwards, so nothing is grown here."""
 
@@ -92,5 +93,48 @@ def score(path, store, ways, countries, *files):
             print(f"{file.split('/')[-1]}, {name}: " + "; ".join(text), flush=True)
 
 
+def nations(path, store, ways, countries, *files):
+    """England's map counts peaty soil of any depth, Wales's deep peat alone (peat_map.yaml), so the two together are no one judge."""
+    import geopandas as gpd
+
+    g, m = Ground(path, store, ways, countries), np.load(pan_nation.PEAT)
+    r, c = g.at.T
+    assert (m["part"][r, c] == 1).all()
+    mapped = (m["percent"][r, c] >= 50).astype(float)
+    land = gpd.read_file(countries).set_index("CTRY23NM").to_crs(27700).geometry
+    points = gpd.GeoSeries(gpd.points_from_xy(c * 1000 + 500, (1229 - r) * 1000 + 500), crs=27700)
+    south, high = g.regions["England and Wales"], g.high[:, 0]
+    wales = south & (points.distance(land["Wales"]) < points.distance(land["England"])).to_numpy()
+    england = south & ~wales
+    regions = {"England": england, "England's hills": england & high, "England's low ground": england & ~high, "Wales": wales, "Wales's hills": wales & high, "Scotland": g.regions["Scotland"], "all but Wales": ~wales}
+    print("squares and % mapped:", {k: (int(on.sum()), round(100 * float(mapped[on].mean()), 1)) for k, on in regions.items()})
+    with np.load(path) as z, np.load(files[0]) as y:
+        rain, on = z["k_pr"][np.load(peat_sample.PICKED)["square"]].sum(1), (y["bog"][:, -1] >= peat.BOG_M).astype(float)
+    b = arms(g, on)["all ground leaks 0.2"]
+    for region in ("Scotland", "England's hills", "England's low ground", "Wales"):
+        told = [(low, on) for low, high_mm in ((500, 700), (700, 900), (900, 1100), (1100, 1300), (1300, 1600), (1600, 9999)) for on in [regions[region] & (rain >= low) & (rain < high_mm)] if on.sum() >= 20]
+        print(f"all ground leaks 0.2, {region}, rain from, mm: squares, % grown, % mapped:", "; ".join(f"{low}: {on.sum()}, {100 * b[on].mean():.0f}, {100 * mapped[on].mean():.0f}" for low, on in told))
+    blocks, rng = peat_sample.block(g.at, 50), np.random.default_rng(1)
+    of = [np.flatnonzero(blocks == b) for b in np.unique(blocks)]
+    draws = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(tight_leak.DRAWS)]
+    lead = lambda b, i, by: float(np.subtract(*right(b[i], mapped[i], by[i])[:2])) if b[i].sum() > 1 else np.nan  # noqa: E731
+    keep = ("tight shut, rest free", "tight shut, rest layer", "tight leaks 0.2, rest free", "tight leaks 0.2, rest pits 0.2, all hills", "tight leaks 0.2 with rock over 10, rest free", "all ground shut", "all ground leaks 0.2")
+    for file in files:
+        with np.load(file) as z:
+            assert (z["at"] == g.at).all()
+            peat_m = z["bog"][:, -1]
+        for deep in (peat.BOG_M, 0.5):
+            got = arms(g, (peat_m >= deep).astype(float))
+            for name in keep:
+                b, text = got[name], []
+                for region, here in regions.items():
+                    i = np.flatnonzero(here)
+                    text.append(f"{region} {100 * b[i].mean():.1f} %, right {right(b[i], mapped[i], g.wet[i])[0]:.1f}, lead {lead(b, i, g.wet):+.1f}, over rain drained by slope {lead(b, i, g.drained):+.1f}")
+                    if region in ("England", "all but Wales") and deep == peat.BOG_M:
+                        two = np.array([(lead(b, j, g.wet), lead(b, j, g.drained), lead(got[keep[0]], j, g.wet)) for d in draws for j in [d[here[d]]]])
+                        text[-1] += f" (lead {np.nanpercentile(two[:, 0], [5, 95]).round(1).tolist()}, over drained {np.nanpercentile(two[:, 1], [5, 95]).round(1).tolist()}, less today's {np.nanpercentile(two[:, 0] - two[:, 2], [5, 95]).round(1).tolist()})"
+                print(f"{file.split('/')[-1]}, peat of {deep} m, {name}: " + "; ".join(text), flush=True)
+
+
 if __name__ == "__main__":
-    {"check": check, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"check": check, "score": score, "nations": nations}[sys.argv[1]](*sys.argv[2:])
