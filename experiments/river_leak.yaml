@@ -1,0 +1,37 @@
+# How much of winter's water goes down through the ground, by what the ground is? Told by rivers. Written before any daily flow was fetched for it
+why: "whether a hillside is wet hangs first on what the ground under its soil lets down (hill_reach.yaml), and wold's tables fail at the one place looked at (hill_leak.yaml). Rivers add up whole hillsides: water that went down comes out slowly, water that could not runs off within days"
+data: "daily mean flow, Environment Agency Hydrology API, Open Government Licence v3, October 2000 to September 2020, England. 143 building gauges in 20 areas; 89 test gauges in 15. Their floods have been counted before (floods.yaml), their slow flow has not"
+measure: "slow flow: a line through the turning points of five-day lows (Institute of Hydrology 1980, from memory). December to February, winters with nine days in ten, five winters or more. As a share of all flow, and in mm a day"
+ground: "shares of each basin by drift, and by rock where no drift is mapped, from wold-gb's 1 km squares (checks/data/leak_basins.csv). Hard rock holds everything not named, old sandstones and coal rocks with it. Chalk under till counts as till"
+fit: "one slow share for each kind, none below nought, weighted by its share of the basin. No other term. Nine in ten from redrawing whole areas"
+marks:
+  1, does the ground tell: "areas left out, the mean miss is 0.8 or less of what one number for all gives"
+  2, order: "chalk and limestone have a slow share 0.2 or more over till's, and nine in ten of the redrawn gaps are over nought"
+  3, test: "the building fit on the test gauges, 0.8 or less of one number's miss. One look, after the building result is committed"
+  4, wold's till: "wold lets 8 to 27 mm a day down through till, more than nearly any winter day brings, so nearly all should go down. It fails if till's slow share is under 0.6, nine in ten"
+expected:
+  slow share: "chalk and limestone 0.8; gravel and sand 0.7; soft sandstone 0.65; other drift 0.45; till 0.35; hard rock 0.35; clay and mudstone 0.3"
+  slow flow, mm a day: "chalk and limestone 1.0; till 0.4; clay and mudstone 0.3; hard rock 1.2, for its rain"
+  marks: "1 passes, near 0.7. 2 passes. 3 passes narrowly, near 0.75. 4 fails wold"
+care:
+  - "on made-up rivers of known slow share the measure reads 0.19 for 0.08, 0.34 for 0.26, 0.50 for 0.45, 0.68 for 0.66 and 0.86 for 0.88: some 0.1 high where little is slow"
+  - "slow flow is not leak alone. Drains, lakes, reservoirs, sewage works and peat give slow flow too, and wells take it away. So for tight ground it is nearer a most than a middle"
+  - "where the ground could take more than comes, the rivers tell only that it took what came. So a leak can be read for tight ground, and only a least for open ground"
+  - "gravel and sand and soft sandstone fill over half of no building basin, so their numbers will be loose"
+if it passes: "each kind's slow flow stands as the leak under hill soil there, to be tried for issue 6, and as the water a slope can send its foot, issue 4. Neither is built here"
+result, build:  # river_leak.py score; 142 gauges, winter flow 2.0 mm a day and slow share 0.46 in the middle
+  1, does the ground tell: "FAIL, and foretold to pass. Areas left out, the mean miss is 0.113, where one number gives 0.114: 0.99 of it, for 0.8 asked"
+  2, order: "PASS. Chalk and limestone 0.88, till 0.33, a gap of 0.56, nine in ten 0.07 to 0.70"
+  3, test: "not looked at. A fit that tells nothing on areas left out has no claim to be tested, and the test gauges stay unread for a better one"
+  4, wold's till: "wold FAILS. Till's slow share is 0.33, nine in ten 0.26 to 0.39, for 0.6"
+  slow share: "gravel and sand 0.85, soft sandstone 0.62, hard rock 0.54, clay and mudstone 0.46, other drift 0.36. Hard rock and mudstone let down more than foretold, 0.35 and 0.3"
+  slow flow, mm a day: "till 0.34, 0.17 to 0.70. The other kinds' numbers are of no use: nought for gravel, 5.4 for other drift. Rain differs too much between basins for a fit with no rain in it"
+looked at after, no mark:
+  norfolk, area 34: "seven basins three quarters till, slow share 0.76 where 0.41 was told. Their till lies over chalk. The kinds here call that till and drop the chalk"
+  cornwall, area 48: "0.64 where 0.45 was told, on old slate and granite. The kind clay and mudstone puts old cracked slate with soft clay"
+  gauges over half on one kind: "49 of till 0.42 in the middle, tenths 0.29 and 0.57; 29 of clay and mudstone 0.45, 0.31 and 0.62; 26 of hard rock 0.51, 0.42 and 0.63"
+beside numbers from elsewhere:  # found by the librarian after the forecast was committed
+  through till: "recharge under it is 5 to 10 mm a year in East Anglia (Hiscock 2011 and Mansour & Hughes 2004, abstracts only) and 49 in Shropshire (Cuthbert 2010). So 0.02 to 0.2 mm a day goes through, and the rivers' 0.34 is mostly water that never does"
+  corrected: "the forecast said each kind's slow flow stands as the leak. For till it is a most, not the leak"
+so: "till sheds most of its winter water within days, and wold's tables let it all down. How much each other kind lets down is not known from this. What lies under the drift has to be told apart"
+corrected: "wold's water has no leak of 8 to 27 mm a day for till; see hill_leak.yaml. Its engine lets till drain freely unless a layer is asked for. Mark 4 is met against that all the more, and there is no number in the engine to put right"

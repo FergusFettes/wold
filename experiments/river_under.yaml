@@ -1,0 +1,28 @@
+# How much does the ground let down in winter, by its drift, the rock under it, and the rain? Second and last try with rivers. Written before the new fit was run on any flow, and before a test flow was fetched
+why: "the first try (river_leak.yaml) told areas left out no better than one number. It dropped the chalk under Norfolk's till, put old slate with soft clay, and had no rain in it"
+not blind: "the kinds were changed after seeing where the first try missed on the building gauges. So only the test gauges judge"
+rule: "each kind of ground lets down L mm a day at most. Of W mm a day of spare rain it lets down W L / (W + L): nearly all of a little, at most L of much. The slow share of a river's winter flow is the mean of L / (W + L) over its basin. One L for each of seven kinds, by least squares on the building gauges, nothing else fitted"
+rain: "W is rain less potential evaporation, December to February, average year, from wold-gb, over the basin. No measured flow is in it"
+ground: "seven kinds from wold-gb's 1 km squares (checks/data/under_basins.csv). Open rock is chalk, limestone, red sandstone and young sand; hard limestone of the north cannot be told from soft. Soft clay is of Jurassic age or younger, with red mudstone"
+measure: "slow flow as in river_leak.yaml, some 0.1 high where little is slow"
+known answers: "143 made-up basins with a miss of 0.1 each: six kinds found again, 0.7 as 0.55 to 0.86, 2.5 as 2.3 to 2.8, 12 as 8 to 18. Gravel is loose, 8 as 4 to 53"
+marks:  # one look, test gauges, 89 in 15 areas
+  1: "mean miss 0.8 or less of what one number gives"
+  2: "and 0.9 or less of what rain alone gives, one L for all ground. Else the ground adds nothing worth a rule"
+  3: "wold's till fails if till over other rock lets down under 4 mm a day, nine in ten; wold has 8 to 27"
+expected:
+  leak, mm a day: "open rock 10; till over open rock 2.5; till over other rock 0.8; soft clay 0.7; old or hard rock 3; gravel and sand 6; other drift 1.5"
+  build, areas left out: "0.85 of one number's miss"
+  test: "0.75 of one number's, 0.8 of rain's. PASS of both, but not surely: two chances in three"
+  till: "wold fails"
+if it fails: "rivers are not used again for this"
+if it passes: "the leaks are a most for tight ground, as drains, lakes and shallow flow are in them. They may be tried under hill soil, and as the water a slope sends its foot"
+result:  # river_under.py score, one look; 142 building gauges and 87 test
+  1: "FAIL, narrowly. Test gauges 0.099 mean miss, one number 0.119: 0.83 of it, for 0.8 asked and 0.75 foretold"
+  2: "met. Rain alone misses by 0.153, so 0.64 of that. But rain alone does worse than one number, so it was a weak rival"
+  3: "wold's till FAILS. Till over other rock lets down 0.94 mm a day, 0.62 to 1.40 nine in ten, for 8 to 27 in wold"
+  build, areas left out: "0.126, one number 0.114: 1.11 of it, for 0.85 foretold. Worse than no rule at all, so the better score on the test gauges is not to be leaned on"
+  leak, mm a day: "till over open rock 0.75, 0.32 to 1.36; soft clay 0.56, 0.37 to 2.51; old or hard rock 3.33, 2.36 to 5.13; gravel and sand 3.98, 1.75 to 9.45; open rock 14, 3.4 to no end; other drift 13, 2.8 to no end"
+  against the forecast: "till over open rock leaks no more than till over other rock, where three times as much was foretold. So the chalk under Norfolk's till does not explain its slow rivers by this rule"
+so: "FAIL. Rivers are not used again for this, as said before the look. No leak is taken from here into wold. What stands, from both tries: till lets down about 1 mm a day at most, not 8 to 27. Test gauges are spent for slow flow"
+corrected: "the 8 to 27 mm a day set against till here is no leak that wold's water uses; see hill_leak.yaml. Its engine lets till drain freely unless a layer is asked for"
