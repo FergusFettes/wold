@@ -1,0 +1,24 @@
+issue: 18
+status: building
+question: "The hills of England and Wales have half the bog that is mapped, even with tight ground shut (tight_leak.yaml). Is it because too little of their soil is held up? Hold up as much of it as soil pits do, and, apart from that, let rock carry less than pumped holes say"
+run: |
+  uv run python experiments/pit_layer.py check IN.npz STORE WAYS.npz COUNTRIES.geojson
+  uv run python experiments/pit_layer.py score IN.npz STORE WAYS.npz COUNTRIES.geojson sun-working-0.npz sun-working-1.npz sun-working-2.npz
+inputs: "those of pan_nation.yaml, unchanged, and its growths by the sun at the working speed, seeds 0, 1 and 2. Undug streams, the first form. The 7,971 building squares; the peat map's build part alone. Nothing is grown"
+the pits' share: >
+  Log-odds of held soil 0.380 less 4.084 times the tangent of the slope (hill_share.yaml): 0.59 on the flat, 0.51 at 5 degrees, 0.42 at 10.
+  Made on 326 building pits of England and Wales over 200 m where no drift is mapped, peat soils left out, so no peat is read into it. Each fifth takes its own slope.
+  Held ground leaks 0.2 or 1 mm a day at 0.35 m, the two ends in use (hill_speed.yaml); the rest is free. The Scottish share now in the library has 0.23 of flat ground at 0.2 mm.
+  Laid where it was made, on bare rock over 200 m. Laid on all ground over 200 m too, where the pits say nothing.
+rock: "flows are middles of holes sunk where water is hoped for, so they lean high. A third and a tenth of them are tried to see how much hangs on it. No source gives either number"
+the ceiling: "all ground shut, and all leaking 0.2 mm: what the engine's water alone makes of the climate and slope, whatever the rock"
+cheaper check, no bog and no peat map read:  # % of fifths
+  tight: "rock as pumped, a third, a tenth: all 40, 55, 70; hills of England and Wales 23, 50, 84; their low ground 31, 44, 57"
+  bare hills not tight: "67 % of the hills of England and Wales, 8 of Scotland. The pits' curve holds up 28 % of the ground there, and 3 in Scotland. So there is room for the missing half"
+marks: "as pan_nation.yaml. Amount 15.2 to 19.2 % of ground; right by 2.2 points or more over the wettest ground in equal amount, in all and in England and Wales. 'Its hills' is told beside them and has no mark"
+written before the score:
+  a check first: "tight shut, rest free gives back 16.9, 17.1 and 17.3 % and leads of +1.3, +1.0 and +0.5. If not, stop"
+  pits, bare hills, 0.2 mm: "bog on the hills of England and Wales from 15 to 26 %, 32 mapped; at 1 mm to 17. In all +1.5 points of ground"
+  its lead: "in England and Wales better by 3 to 5 points with tight ground shut, still under 0, for the low ground stays wrong. With tight ground leaking 0.2: -3 to +2, FAILS the 2.2 there, and passes in all"
+  rock over 3 and 10: "26 and 35 % of ground by the shut rule: too much. The low ground of England and Wales gets it as well as the hills, so the lead there is no better"
+  all ground shut: "45 % of ground; lead within 3 points of 0. What the engine knows beyond rain comes from which ground is tight"
