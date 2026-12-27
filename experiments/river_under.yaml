@@ -25,3 +25,4 @@ result:  # river_under.py score, one look; 142 building gauges and 87 test
   leak, mm a day: "till over open rock 0.75, 0.32 to 1.36; soft clay 0.56, 0.37 to 2.51; old or hard rock 3.33, 2.36 to 5.13; gravel and sand 3.98, 1.75 to 9.45; open rock 14, 3.4 to no end; other drift 13, 2.8 to no end"
   against the forecast: "till over open rock leaks no more than till over other rock, where three times as much was foretold. So the chalk under Norfolk's till does not explain its slow rivers by this rule"
 so: "FAIL. Rivers are not used again for this, as said before the look. No leak is taken from here into wold. What stands, from both tries: till lets down about 1 mm a day at most, not 8 to 27. Test gauges are spent for slow flow"
+corrected: "the 8 to 27 mm a day set against till here is no leak that wold's water uses; see hill_leak.yaml. Its engine lets till drain freely unless a layer is asked for"
