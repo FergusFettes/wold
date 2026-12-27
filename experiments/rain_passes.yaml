@@ -106,3 +106,8 @@ wold's evaporation (Thornthwaite) beside Penman-Monteith, 50 COSMOS-UK stations,
   the ratio put on Wicken, two layers: "summer 0.37, then 0.42; winter 0.28, then 0.24, and 0.23 with power 2; seen 0.33 to 0.48 and 0.11. A third of the way at most"
   so: "agy is right for the wet west and for the months, not for the dry east. A tenth less thirst mends Wicken's winter, but nothing here says that its thirst is a tenth too high"
   known before: "FAO-56 was tried, helped rivers, and was left off as bogs then spread too far (paper chapter 13). It can be had for water alone"
+should the power fall with farmland and towns, as Deckers and others 2010 found (17 basins):  # building, all 143 rivers with their own crops and towns, all seen before; monthly miss
+  theirs: "power 3.244 - 0.0233 crops - 0.0986 towns, in % of the basin, kept within 1 to 4: 1.0 to 3.1 here, middle 1.95"
+  miss: "by their equation 0.246; the same turned about 0.259; 2 everywhere 0.254; 1.5 everywhere 0.245; 1 everywhere 0.234"
+  so: "no. It gains less than one lower power for all, and the best power of a basin rises with its crops here (correlation 0.56), where theirs falls"
+  why not a lower power: "at 1 the driest farmed basins send 178 mm a year for 135 seen, at 2 167, and 35 mm in autumn for 24 seen, at 2 28. 2 stays: it is the published one and was not picked by the miss"
