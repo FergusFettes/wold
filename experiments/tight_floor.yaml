@@ -1,0 +1,37 @@
+issue: 18
+status: building
+question: "When pan_nation replaced tight ground with a leaking layer it changed three things. Which matters on made-up till?"
+run: "NUMBA_NUM_THREADS=1 uv run python experiments/tight_floor.py and again with middle, engine at ae1cfc8"
+cheap check: "In pan_nation the 60-square trial grew bog on 30 % of tight fifths and 24 % with a shallow layer leaking 0.2 mm a day. There is a difference to separate."
+ground: "Sandy loam over till, the working drainage for clayey ground in peat_early.Sloping. Give equal weight to 1 and 6 degrees crossed with 560, 280, 140, 70 and 35 m to a hollow. Ten cases per rainfall, held fixed between arms."
+weather: "Repeat perched_bogs.year over the full history with 900 or 1900 mm rain, then 1400 after seeing the first seed at the extremes. The assumed demand is 620 mm by warmth or 510 by sun. These stand for two demands on the same hill. Neither uses station weather. Seeds 0, 1 and 2 vary monthly rain together across all arms."
+method: >
+  Cross the usual mineral depth (0.50 m) and the layer depth (0.35 m) with five leaks in mm a day.
+  At zero, return the engine's slab with its sink shut. Check the deeper slab against the ordinary tight rule on every case.
+  At 1e-12, virtually nothing sinks but engine.core sends sideways flow straight to the stream instead of the table on these isolated slopes.
+  Then try 0.02, its geometric middle with 0.2, and 0.2, the range for thick clayey till in hill_ground.yaml.
+  Established bog gets its own floor as usual. Count final bog as in perched_parts, with water residual below 1e-7 mm.
+results:
+  order: "Cases with bog out of ten. Columns are shut, near zero, 0.02, 0.063 and 0.2 mm a day. Rows are seeds 0, 1, 2."
+  900 mm: "Zero in every case, by both demands."
+  1900 mm:
+    sun at 50 cm: [[10, 10, 10, 9, 9], [10, 10, 10, 9, 9], [10, 10, 10, 10, 9]]
+    sun at 35 cm: [[10, 10, 10, 10, 9], [10, 10, 10, 10, 9], [10, 10, 10, 10, 9]]
+    warmth at 50 cm: [[9, 9, 9, 8, 7], [9, 9, 9, 8, 7], [9, 9, 9, 9, 7]]
+    warmth at 35 cm: [[9, 9, 9, 9, 7], [9, 9, 9, 9, 7], [9, 9, 9, 9, 7]]
+  1400 mm:
+    sun at 50 cm: [[8, 8, 7, 7, 7], [8, 8, 7, 7, 7], [8, 8, 8, 7, 7]]
+    sun at 35 cm: [[7, 7, 7, 7, 5], [7, 7, 7, 7, 5], [7, 7, 7, 7, 6]]
+    warmth at 50 cm: [[5, 5, 5, 4, 0], [5, 5, 5, 4, 1], [5, 5, 5, 5, 2]]
+    warmth at 35 cm: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+paired changes: >
+  By sun at 1400 mm, going from shut at 50 cm to 0.2 at 35 cm costs 3, 3 and 2 cases.
+  At 50 cm the leak alone costs 1, 1 and 1. Raising the shut floor alone also costs 1, 1 and 1.
+  The extra loss when combined is 1, 1 and 0. By warmth the raised floor alone loses all five.
+  At 1900 mm the same leak costs one by sun and two by warmth in each seed at either depth.
+  Changing the route alone never changes the count.
+limits: >
+  A count can hide changes of place. The cases are equally weighted examples on one texture.
+  They cannot divide up the earlier map gain or set a leak for rock. On building squares compare both depths
+  at the same leaks before crediting a change in placement to drainage through till.
+cost: "One core, three paired seeds. Extremes 155 s, middle 69 s. Stopped a wider pilot after about a minute to add the routing control."
