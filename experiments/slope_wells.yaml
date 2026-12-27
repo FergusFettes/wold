@@ -1,0 +1,22 @@
+# Do three mends tell how wet 11 wells on one hillside are, from where they stand? Bruntland Burn. Written before any of their levels was read
+why: "on one well there, already read, measured evaporation, a quick top and water from the slope above brought the miss to 0.10 m, whatever the leak (slope_feeds.yaml). That was built, not proved"
+judge: "mean depth to water of each well, June 2013 to May 2014, table II of Blumstock et al. 2016, doi 10.1002/hyp.10848, printed to 0.1 cm. The librarian gave where the wells stand and keeps the levels"
+wells: "11 of 14: six in peat, three in peaty gley, two in peaty podzol. PG1, PG2 and PP1 are left out, as they stand beside the two wells already read"
+not wholly independent: "the same hill, slope and weather the mends were built on, by another paper, in another year. A pass tells of places on this hill, not of Britain"
+rule: "as slope_feeds.py: 0.6 m of soil over a layer that leaks, everywhere. Told apart only by soil, slope, and whether a well is in the upper or lower part of the slope, parted at 227 m from the stream. Peat is run as the gley is. No depth over 0.9 m, the middle of the holes. Average weather"
+leak: "0.45 mm a day is scored, midway by ratio between 0.2 and 1; the two ends are shown"
+foretold, m, at 0.45:  # slope_wells.py forecast
+  all three: "peat 0.17 to 0.23, gley 0.21 to 0.25, podzol 0.26 and 0.28"
+  one left out: "no water from above, peat and gley 0.37 to 0.45; no quick top, 0.04, podzol 0.10; wold's evaporation, 0.34 to 0.44"
+  none of them: "0.34, podzol 0.29"
+marks:
+  1: "all three miss by 0.10 m or less in the mean, and by 0.8 or less of what one depth for every well does, 0.27 m, the read gley's mean"
+  2: "all three miss by less than each of the three arms with one left out. A mend whose arm does as well without it is dropped"
+  shown beside, no mark: "a stronger rival that knows the soil: podzol 0.45 m as the read podzol, the rest 0.27"
+expected:
+  the wells: "peat near 0.1, gley 0.2, podzol 0.5"
+  1: "an even chance. A miss of some 0.11, and 0.75 of one depth's. Podzols told too wet by 0.2, peat too dry by 0.1"
+  2: "met. No quick top comes nearest, for the peat"
+  the stronger rival: "about as good as the rule"
+if it fails: "nothing goes into the engine from this. If one mend alone earns its place, it is taken on by itself, with a test of its own"
+if it passes: "a last check at Allt a' Mharcaidh, three wells drawn weekly 1990 to 1992 in Soulsby et al. 1998, before the engine is touched"
