@@ -3,6 +3,7 @@
 uv run python experiments/pan_nation.py grow IN.npz STORE OUT.npz PROCESSES AIR SPEED SEED [SQUARES]     AIR sun or warmth; SPEED working or texture; five soils on every fifth of every square
 uv run python experiments/pan_nation.py streams IN.npz UNDUG.npz FAR.npz WAYS.npz                         one way a square, by burns_low.py's `fields` and burns_old.py's `nation`
 uv run python experiments/pan_nation.py score IN.npz STORE WAYS.npz COUNTRIES.geojson NAME=AIR,OUT.npz ...
+uv run python experiments/pan_nation.py leaks IN.npz STORE WAYS.npz COUNTRIES.geojson WARMTH.npz OUT.npz ...     looked at after: tight ground that leaks, and high ground apart from low. OUT by the sun, one file a seed; WARMTH, today's evaporation and river lines, stands beside them for its like amount of bog
 
 What stands under a fifth is settled after the growing. Tight ground has its floor first, and the engine then passes the layer by, so five growths, tight ground, free
 ground and each of the three leaks, give every arm: with the rule for tight rock or without, on any streams, at any middle leak."""
@@ -151,5 +152,58 @@ def score(path, store, ways, countries, *arms):
     np.savez_compressed(Path(ways).with_name("shares.npz"), **grown, mapped=mapped, scots=scots, blocks=blocks)
 
 
+def leaks(path, store, ways, countries, warmth, *files):
+    """Tight ground is shut in the engine. What if it let down as much as the layer's tightest or middle part? `right` is told beside the lead, for the lead of a smaller amount of bog is
+    held against fewer and wetter squares; right less right does not turn on that."""
+    q, w, units = np.load(peat_sample.PICKED), np.load(ways), Path(ways).with_name("units.npz")
+    at, s = q["at"], q["square"]
+    r, c = at.T
+    f, m = fetch(BRITAIN, "open", store).fields, np.load(PEAT)
+    assert (m["part"][r, c] == 1).all()
+    mapped, free = (m["percent"][r, c] >= 50).astype(float), np.nan_to_num(f["site_fraction[class]"][r, c])[:, 3:].sum(1)
+    scots, high = scotland(countries, at), f["elevation"][r, c] >= peat_sample.HILL_M
+    till = (np.nan_to_num(before(store)["superficial_class"][r, c]).astype(int) == SUPERFICIAL.index("till"))[:, None]
+    _, _, slope, there = parts(store, at)
+    with np.load(path) as g:
+        wet, tan, k = (g["k_pr"][s] - g["k_pet"][s]).sum(1).astype(float), g["p_slope"][s, 0], {"at": at, "k_pr": g["k_pr"][s], "k_pet": g["k_sun"][s], "p_slope": g["p_slope"][s]}
+    share, blocks, rng = perch_shares(tan)[..., None], peat_sample.block(at, 50), np.random.default_rng(1)
+    of = [np.flatnonzero(blocks == b) for b in np.unique(blocks)]
+    draws = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(DRAWS)]
+    regions = {"all": np.ones(len(r), bool), "England and Wales": ~scots, "Scotland": scots, "England and Wales over 200 m": ~scots & high, "under 200 m": ~scots & ~high}
+    print("squares and % mapped:", {n: (int(on.sum()), round(100 * float(mapped[on].mean()), 1)) for n, on in regions.items()})
+    tmp = Path(ways).with_name("one.npz")
+    with np.load(path) as g, np.load(warmth) as y:
+        np.savez(tmp, **k | {"k_pet": g["k_pet"][s]}, p_to_channel=w["lines"])
+        on = (y["bog"][:, -1] >= peat.BOG_M) * there * 1.0
+    today = np.where(peat_ground.tight(tmp, units, np.arange(len(s)), slope=slope), on[0], on[1]).mean(1) * free
+    for road in ("undug", "undug_wide"):
+        np.savez(tmp, **k, p_to_channel=w[road])
+        tight = peat_ground.tight(tmp, units, np.arange(len(s)), slope=slope)
+        for seed, file in enumerate(files):
+            with np.load(file) as g:
+                assert (g["at"] == at).all()
+                on = (g["bog"][:, -1] >= peat.BOG_M) * there * 1.0
+            layer = (1 - share.sum(0)) * on[1] + (share * on[2:]).sum(0)
+            arms = {"shut, no layer": np.where(tight, on[0], on[1]), "shut, layer on the rest": np.where(tight, on[0], layer)}
+            for i, leak in ((2, PERCH_LEAKS[0]), (3, PERCH_LEAKS[1])):
+                arms |= {f"leaks {leak}, layer on the rest": np.where(tight, on[i], layer), f"till alone leaks {leak}, layer on the rest": np.where(tight & till, on[i], np.where(tight, on[0], layer))}
+            arms = {"by warmth on the river lines, shut, no layer": None} | arms
+            for name, v in arms.items():
+                b = today if v is None else v.mean(1) * free
+                if name == "shut, no layer":
+                    base = b
+                told = []
+                for region, here in regions.items():
+                    i = np.flatnonzero(here)
+                    mine, rain = right(b[i], mapped[i], wet[i])
+                    text = f"{region} {100 * b[i].mean():.1f} %, right {mine:.1f}, wettest {rain:.1f}"
+                    if name not in ("shut, no layer", list(arms)[0]) and region in ("all", "England and Wales"):
+                        for other, x in (("shut with no layer", base), ("by warmth", today)):
+                            gain = [right(b[j], mapped[j], wet[j])[0] - right(x[j], mapped[j], wet[j])[0] for d in draws for j in [d[here[d]]]]
+                            text += f", more right than {other} by {np.round(np.percentile(gain, [5, 95]), 1).tolist()}"
+                    told.append(text)
+                print(f"{road}, seed {seed}, tight ground {name}: " + "; ".join(told))
+
+
 if __name__ == "__main__":
-    {"grow": grow, "streams": streams, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "streams": streams, "score": score, "leaks": leaks}[sys.argv[1]](*sys.argv[2:])
