@@ -132,7 +132,7 @@ def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
     depth (m) of the layer that lets little water down, and the mm a day it does let down. Names of tight ground end in `, tight 1` and on.
     Riverbank, floodplain, bog and fen stay whole. Any `perch` and `perch_leak` the places already carry are replaced by these parts."""
     shares = np.stack([np.broadcast_to(s, len(p.names)) for s, _, _ in parts])
-    if (shares < 0).any() or (shares.sum(0) > 1 + 1e-9).any():
+    if not np.isfinite(shares).all() or (shares < 0).any() or (shares.sum(0) > 1 + 1e-9).any():
         raise ValueError("shares of tight ground must lie in 0 to 1 and add up to no more than 1")
     wet = np.zeros(len(p.names), bool)
     for peat in (p.bog, p.fen):
@@ -158,6 +158,8 @@ def perched(p: Places, middle: float = PERCH_MIDDLE[1]) -> Places:
     if p.slope is None:
         raise ValueError("ground over a layer needs `slope`, rise over run")
     slope = np.broadcast_to(np.asarray(p.slope, float), p.area.shape)
+    if not np.isfinite(slope).all():
+        raise ValueError("ground over a layer needs finite slope")
     total = p.area.sum(1)
     tan = np.divide((slope * p.area).sum(1), total, out=np.zeros_like(total), where=total > 0)
     return parted(p, [(s, PERCH_DEPTH_M, leak) for s, leak in zip(perch_shares(tan, middle), PERCH_LEAKS, strict=True)])

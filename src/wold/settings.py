@@ -46,7 +46,7 @@ class Profile:
     """A named bundle of ground rules a run is made with (docs/protocol.md, 2), as plain values for the calls that take them:
     `evaporation` for `exchange.aged` and `history.climate.box`, `peat_rules` a set of `history.peat.RULES`, `perched` the middle leak,
     mm a day, of `engine.site.perched`, or None for no layer in hill soil. `label`: what must be said wherever the run is shown.
-    The way to streams is no field here: it lies in the inputs a peat run is grown on (experiments/north_bogs.py), undug for `integration`."""
+    The caller supplies both the five parts (experiments/bog_set.py) and the way to streams (experiments/north_bogs.py), undug for `integration`."""
 
     evaporation: str
     peat_rules: str
