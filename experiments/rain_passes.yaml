@@ -83,3 +83,8 @@ England's building squares with this form:
   land wet: "in summer 7.9 % as it is and with the rule, 10.1 with slopes feeding, 10.3 with both; in winter 8.6, 10.2, 9.5 and 12.1"
   floodplain at the surface all winter: "7, 7, 11 and 13 %"
   lift for fen of what both add: "1.14, for 1.03 with feeding alone"
+how much rests on the guess for stubble:  # demand from August to October over grass's, the first 47 rivers; each month out without the rule and with power 2
+  at 0.35, as run: [0.301, 0.239]
+  at 0.6: [0.353, 0.273]
+  at 0.8: [0.400, 0.308]
+  so: "the rule takes off a fifth to a quarter whichever is right, and fields still give the most, from 0.647 with grass"
