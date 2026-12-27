@@ -119,19 +119,19 @@ def _layer(w, dry, d):
 
 
 @nb.njit(cache=True)
-def _past(wet, w, cap, power):
-    """Rain (mm) that passes a store holding `w` of `cap`: ground is uneven, and parts of it are full before the whole is."""
-    return wet * min(max(w / cap, 0.0), 1.0) ** power if power > 0 and cap > 0 else 0.0
+def _past(over, w, cap, power):
+    """Of the rain `over` what evaporation asks, the mm that pass a store holding `w` of `cap`: ground is uneven, and parts of it are full before the whole is."""
+    return over * min(max(w / cap, 0.0), 1.0) ** power if power > 0 and cap > 0 and over > 0 else 0.0
 
 
 @nb.njit(cache=True)
 def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0, power=0.0):
     """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
-    demand the store does not. With `power` a share of rain, fullness to that power, passes a store that is not full. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
+    demand the store does not. With `power` a share of the rain that evaporation leaves, fullness to that power, passes a store that is not full. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
-    past = _past(max(wet - d, 0.0) if power < 0 else wet, w, cap, abs(power))
+    past = _past(wet - d, w, cap, power)
     wet -= past
     if free > 0:
         w1, e, drain = _through(w, cap, cap - free, wet, d)
@@ -153,7 +153,7 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     d = demand * max(pet - pi, 0.0)
     cap_sub = cap - cap_top
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
-    past = _past(max(wet - d, 0.0) if power < 0 else wet, w + sub, cap, abs(power))
+    past = _past(wet - d, w + sub, cap, power)
     wet -= past
     w = w + wet
     spill = max(w - cap_top, 0.0)

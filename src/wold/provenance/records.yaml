@@ -306,11 +306,11 @@ rules:
     how: 'option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml'
   rain past a soil not yet full:
     code: [engine.water._past]
-    equation: 'drain = P (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store. With `passes` under 0, P less D and the power without its sign'
+    equation: 'drain = max(P - D, 0) (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store'
     status: prior
     cite: experiments/rain_passes.yaml
     read: own
-    how: off by default (`passes`). The form is that of river models such as HBV, where the power is fitted to each basin; here it is one number for all ground. Tried at 1, 2 and 4 on building rivers and wells
+    how: off by default (`passes`). GR4J's form, with 2 for the power, from memory and not yet read at its source. Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken
     numbers: {}
   two soil layers:
     code: [engine.water.detailed, engine.water._layer]

@@ -19,9 +19,8 @@ from wold.store import load_manifest
 
 ROOT = Path(__file__).parents[1]
 FIRST, AUTUMN, SUMMER = 2001, slice(8, 11), slice(5, 8)
-ARMS = {"as it is": {}, "power 1": dict(passes=1.0), "power 2": dict(passes=2.0), "power 4": dict(passes=4.0)}
-LEFT = {f"rain left over, power {k}": dict(passes=-float(k)) for k in (1, 2)} | {"rain left over, power 1, less thirst": dict(passes=-1.0, thirst=0.8)}  # of the rain that evaporation leaves, as GR4J has it
-CONTROLS = {"less thirst": dict(thirst=0.8), "thinner soil": dict(depth=0.5), "less thirst, power 2": dict(thirst=0.8, passes=2.0), "less thirst, power 4": dict(thirst=0.8, passes=4.0)}  # the same water by other roads
+ARMS = {"as it is": {}, "power 1": dict(passes=1.0), "power 2": dict(passes=2.0)}  # of the rain that evaporation leaves. A share of all rain stood in the engine at c499ecd
+CONTROLS = {"less thirst": dict(thirst=0.8), "thinner soil": dict(depth=0.5), "less thirst, power 2": dict(thirst=0.8, passes=2.0)}  # the same water by other roads
 
 
 def wells():
@@ -80,7 +79,7 @@ def basins(path: str):
     return p, g, d, box, sq, of, inside, weight
 
 
-def rivers(path: str, where: str, *more: str) -> None:
+def rivers(path: str, where: str) -> None:
 
     from wold.history.start import to_channel
 
@@ -94,7 +93,7 @@ def rivers(path: str, where: str, *more: str) -> None:
     seen[:, d["years"] < FIRST] = np.nan
     use = np.isfinite(seen).sum((1, 2)) >= 120
     print(f"{use.sum()} rivers, {len(sq)} squares")
-    for name, how in (LEFT if len(more) else ARMS | CONTROLS).items():
+    for name, how in (ARMS | CONTROLS).items():
         how = dict(how)
         thirst, depth = how.pop("thirst", 1.0), how.pop("depth", 1.0)
         sent = years(replace(p, soil_depth=p.soil_depth * depth), {**g, "pet": np.asarray(g["pet"]) * thirst}, d, box, **how)
@@ -145,7 +144,7 @@ def fields(path: str, where: str, land: str) -> None:
     dry = A.sum(1) < 300
     print(f"{len(ids)} rivers; {dry.sum()} dry, {(dry & (crops > 0.6)).sum()} of them mostly crops")
     for land_name, k in (("grass", 1.0), ("fields", thirst)):
-        for name, power in (("as it is", 0.0), ("left over, power 1", -1.0), ("left over, power 2", -2.0), ("all rain, power 2", 2.0)):
+        for name, power in (("as it is", 0.0), ("power 1", 1.0), ("power 2", 2.0)):
             sent, told = years(p, {**g, "pet": np.asarray(g["pet"]) * k}, d, box, passes=power), []
             for i in ids:
                 on = of == i
@@ -172,7 +171,7 @@ def tables() -> None:
     p = Places([str(i) for i in d["id"]], [str(h) for h in d["habitats"]], *(d[k] for k in ("area", "soil_depth", "height", "wetness", "texture")), bog=d["bog"], fen=d["fen"], rock=[str(r) for r in d["rock"]])
     free = ~pumped(seen)
     deep = np.array([float(about[str(i)]["datum"]) for i in d["id"]]) - np.nanmean(seen, (1, 2))
-    for name, how in (ARMS | {"table by rock": dict(rock_table=True), "by rock, power 2": dict(rock_table=True, passes=2.0), "by rock, power 4": dict(rock_table=True, passes=4.0)}).items():
+    for name, how in (ARMS | {"table by rock": dict(rock_table=True), "by rock, power 2": dict(rock_table=True, passes=2.0)}).items():
         r = Record(d["years"], *(d[f"year_{k}"][:, d["weather"]].astype(float) for k in ("tas", "pr", "pet")))
         e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", **how)
         w = Weather(*(d[k].astype(float) for k in ("tas", "pr", "pet")), r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])

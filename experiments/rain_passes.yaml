@@ -61,3 +61,21 @@ second forecast, for the same 96 rivers, before their squares are read:
   rule: "power 2 of the rain that evaporation leaves, GR4J's own form and number, with fields. The first forecast is scored as well, as written, and no longer believed"
   passes if: "each month out by no more than 0.9 of what fields alone give, over all the rivers; and in dry basins, if 10 or more, the middle autumn nearer to seen than fields alone"
   expected: "0.8 to 0.85 of it. Less gained than on the first 47, as the rest are wetter"
+the 96 rivers, scored once:  # none scored under any of these rules before; 11 % of their squares lie in the first 47 basins too, and all their flows had been read for how rivers fall (river_leak.yaml)
+  second forecast: "PASS. Each month out 0.262 of the mean flow for 0.320 with fields alone, 0.82 of it, for a mark of 0.9. 31 dry basins' autumn 27 mm for 17, seen 33"
+  first forecast: "met in the main, on the line for the dry autumn: 22 mm for 33, a third. It is not believed: with fields it overshoots, 223 mm a year for 190 seen, and it starves trees"
+  fields alone: "each month out 0.320 for 0.887 with grass everywhere"
+  still wrong: "the 65 wetter basins get 603 mm for 704, with or without the rule"
+could a quicker water table do the same? the first 47, fields:  # recession of 45, 30, 20 and 10 days
+  without the rule: "0.301, 0.290, 0.290, 0.300. No"
+  with it: "0.239, 0.223, 0.223, 0.236"
+the rule that passed, elsewhere, all building:
+  wells, one table for all: "no gain. Month by month 0.51, 0.50 and 0.55 at three depths, then 0.52, 0.49 and 0.53; they turn 0.5 to 1.2 months early"
+  wells, table by rock: "0.52, 0.58 and 0.65, then 0.57, 0.60 and 0.68. Shallow wells 0.8 months late, then 0.4"
+  Hunworth and Boxford, winter: "0.45 and 0.38 m, then 0.22 and 0.18; summers the same. With slopes feeding, summers 0.39 and 0.36, winters 0.02 and 0.01"
+  Wicken, two layers: "winter 0.28, then 0.27, seen 0.11. So it does not mend the place that issue 5 came from, at least in average weather"
+which form stays: "power 2 of the rain that evaporation leaves, option `passes`, off by default. A share of all rain is out of the engine; it stood there at c499ecd"
+care:
+  - "the 2 and the demand of crops and towns are from memory of GR4J and FAO-56; neither has been read here. No share was fitted, but 47 rivers were looked at before the form was chosen"
+  - "power 1 did a little better on both sets of rivers. It was not the one foretold"
+  - "England's wet ground was counted with the first form, not this one"
