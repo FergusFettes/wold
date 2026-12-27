@@ -715,6 +715,18 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
         perched(PLACES)
 
 
+def test_ground_over_a_layer_can_become_a_bog_run_by_run():
+    """Peat growing reshapes the ground by the run; the layer, which does not, must still be read (found by perched_bogs.py grow)."""
+    p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), bog=np.zeros(3, bool))
+    e = Engine(perched(p), *_levels(), cover="grass")
+    _run(e)
+    on = np.zeros((3, *perched(p).area.shape), bool)
+    on[1, 1, 6] = True
+    e.reshape(bog=on, soil_depth=np.broadcast_to(np.full((3, 1, 1), 1.1), on.shape).astype(float))
+    _run(e)
+    assert np.abs(e.residual()).max() < 1e-7
+
+
 def test_the_months_mean_level_loses_no_water_and_nears_many_steps():
     """Ground that holds water, one step a month: read as the month's mean its level lies nearer that of twenty steps once a flood drains through an open floor."""
     p = replace(PLACES, base=np.full(PLACES.area.shape, 1.2), held_yield=np.full(PLACES.area.shape, 0.1), seep_days=np.full(PLACES.area.shape, 200.0), through=np.full(PLACES.area.shape, 150.0))

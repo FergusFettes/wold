@@ -715,10 +715,11 @@ class Engine:
             return none, p
         if p.perch_leak is None or p.to_channel is None or not (np.broadcast_to(np.asarray(p.to_channel, float)[..., None], none.shape)[on] > 0).all():
             raise ValueError("a tight layer needs `perch_leak` and `to_channel`")
-        if not (np.asarray(p.perch_leak)[on] > 0).all():
+        leak = np.broadcast_to(np.asarray(p.perch_leak, float), none.shape)  # the ground may stand by the run, the layer does not
+        if not (leak[on] > 0).all():
             raise ValueError("`perch_leak` must be over 0 on every tight layer")
         deep, new = np.minimum(p.perch, p.soil_depth), self._slab(p, np.minimum(p.perch, p.soil_depth))
-        return np.where(on, p.perch_leak, 0.0), replace(p, base=np.where(on, deep, was["base"]), **{k: np.where(on, new[k], was[k]) for k in new})
+        return np.where(on, leak, 0.0), replace(p, base=np.where(on, deep, was["base"]), **{k: np.where(on, new[k], was[k]) for k in new})
 
     @staticmethod
     def _slab(p: Places, deep: np.ndarray) -> dict[str, np.ndarray]:
