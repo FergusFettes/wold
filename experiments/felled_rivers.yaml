@@ -1,0 +1,15 @@
+# How much more river does Britain have for the felling of its woods? A sum with wold as it is, not a test
+issue: 5
+asked by: "Fergus, 27 December 2026: how much river did we gain by cutting the wildwood down"
+run: "one land square in twenty, 12,000 of them, today's usual year, reduced FAO-56 (water_books.yaml), rain past the soil at power 2, no bog floor. The same ground under grass and under woods that differ only in the rain their leaves catch"
+leaves: "broadleaves 0.10 to 0.25 of rain a year (Forest Research, https://cdn.forestresearch.gov.uk/2005/03/fcin065.pdf, by a search's summary, not read). In southern England ash 0.11 and beech 0.15 or 0.16; one mixed oak wood 0.29 in leaf and 0.20 bare (https://oro.open.ac.uk/17669, the same). Conifers 0.30, right at Coalburn (coalburn.yaml)"
+woods: "0.13 of the land today, taken as half conifer. How much was wooded before farming is not settled: Europe's north and middle some 0.73 at 6,000 years ago, Britain more open (Fyfe et al. 2013, abstract by a search). So 0.50, 0.65 and 0.80 are tried"
+result:  # felled_rivers.py; mm a year
+  the river of all Britain: "rain 1,148. Under grass everywhere 606; broadleaves everywhere 591, 561 or 522 as leaves catch 0.10, 0.175 or 0.25; conifers 491"
+  gained since the wildwood: "19 mm a year over all the land, 3 %, with 0.65 wooded and leaves catching 0.175. From nothing (0.10) to 57 mm, 11 % (0.25, and 0.80 wooded)"
+  where: "most in mm on wet hills, over 1,500 mm of rain: 130 mm between grass and woods at 0.175. Most as a share in the dry east, under 800 mm: 9 to 18 mm of 106"
+care:
+  - "wold lets leaves' water and roots' water share one sum of asked evaporation month by month, so trees cost most in wet winters. That total held at one conifer valley; no broadleaf valley has been tried"
+  - "today's weather, soils and no drains, ditches, bogs or beavers in either. Those moved water too, and are not in the sum"
+  - "a yearly sum. It says nothing of floods or of summer flow"
+next: "a broadleaf wood whose water was measured, to narrow what leaves catch: that one number holds nearly all the doubt"
