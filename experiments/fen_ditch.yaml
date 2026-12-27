@@ -1,0 +1,23 @@
+# Is Wicken's dry winter a fault of wold's peat, or of the water it is given from outside? Building: Wicken's levels are spent (wicken.yaml)
+issue: 5
+idea: "wold gives a fen an even 10 mm a month. Wicken lies among ditches and lodes that people keep at a level, so water should come by how far the fen lies under them. The engine can do this already (`through` and `head`); nothing in it is changed"
+measured: "wells, April 2010 to March 2011: summer 0.48 m, winter 0.11, lowest 0.66 in August. Usual year, Godwin: 0.33 and 0.12"
+weather: "Cambridge's own months, 1995 to 2011, rain scaled to the square's mean. August to November 2010 comes to 244 mm where HadUK gave 254 (fen_autumn.yaml); evaporation June to October 435 for 443"
+the year's water settles it, before any model:
+  sums: "from September to December 2010 rain was 12 mm short of what grass asks, 14 with the tower's own September and October. A tenth more rain makes it 0"
+  so: "rain alone could not lift the water from about 0.4 m at the end of September to 0.11 in winter, whatever the peat's yield and however rain gets past the soil. Water came from outside in autumn, or the wells stood on ground that takes in more than its own rain"
+peat's yield, one plain store, not wold:  # yields of 0.12, 0.17, 0.25 and 0.35, loose peat of 0.40 to 0.17, and two drying curves with numbers from memory
+  even 10 mm: "winter 0.36 to 1.25 m with every one. So agy's idea of more yield near the top does not mend it"
+  by the ditch: "winter within 0.1 of the wells is reached with every one, at some strength"
+result, wold, building:  # fen_ditch.py; the strengths and ditch levels are tried, not sourced; one layer, then two
+  even 10 mm: "summer 0.39 and 0.46, winter 0.30 and 0.52, lowest 0.54 in August and 0.65 in October"
+  ditch 0.4 m down in summer and brim full in winter, 100 mm a month for each m: "summer 0.52 and 0.55, winter 0.17 and 0.15, lowest 0.65 and 0.68, both in August"
+  ditch 0.1 m down all year, the same strength: "summer 0.38 and 0.43, winter 0.18 and 0.11, but a quarter to a third of the summer's water from outside. An abstract seen before says ditches bring under a tenth at Wicken (fens.yaml); the seasonal ditch brings about that in a usual year, 6 to 15 %"
+  strength 25 or 50: "winter 0.28 or deeper with every ditch level tried. So the strength matters as much as the level"
+  over the year: "87 to 122 mm from outside, the same as the even feed's 120. When it comes is what mends winter, not how much"
+what the strength means: "100 mm a month for each m is ditches 36 m apart in peat drained a little, 0.36 m a day, or 124 m in untouched peat, 4.2 m a day (Hooghoudt, 1.5 m deep; fen_feed.yaml)"
+forecast, before Wicken's own ditch spacing and levels are read:  # asked of the librarian, not yet answered. Then: fen_ditch.py CAMBRIDGE.txt SPACING SUMMER WINTER, once
+  expected: "with the sourced spacing and levels, winter 0.10 to 0.25 m and summer 0.45 to 0.60 in untouched peat; in peat drained a little winter stays over 0.3, unless ditches are under 50 m apart"
+  pass: "in one of the two peats, both soils: winter and summer of 2010-11 each within 0.10 m of the wells, and ditches bring under 20 % of a usual summer's water"
+  if it fails: "the ditches are not the outside water. Then look at winter flooding or pumping into the fen"
+care: "a level kept by people is a fact about Wicken, not a rule for Britain. A fen's middle, far from any stream, gets almost none of this (fen_feed.yaml)"
