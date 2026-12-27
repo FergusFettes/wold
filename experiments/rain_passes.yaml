@@ -1,0 +1,36 @@
+# Does rain pass a soil before it is full, and is wold's autumn too late without it? Building rivers and wells. Expected values written before the rule was run
+issue: 5
+idea: "a square is many buckets, not one: some ground is full long before the mean is. River models let a share of rain through by how full the soil is, to a power: GR4J's is fixed at 2 for 429 basins (Perrin and others 2003, from memory), HBV's is fitted at 1 to 6"
+found first, no rule changed:  # 327 building wells, not pumped, their own years 1991 to 2020
+  wells: "wold is not late. Lowest in September, as measured; it peaks 0.6 months before them, on chalk 0.8. So the lateness of issue 5 is not seen in the table under open land"
+judges:
+  rivers: "143 English building gauges, 2001 to 2020, each beside the squares of its own basin in their own weather (100 km boxes): amount, share of the year's flow in September to November, when in the year it flows, and autumn by autumn"
+  wells: "when the table turns, building wells"
+expected:
+  as it is: "September to November 0.12 of the year's flow for 0.19 seen"
+  power 2: "0.17 to 0.20; flow later than seen by 0.2 months, for 0.6 or more. A tenth more flow in the year"
+  power 1: "too much passes: flow a quarter up in the driest basins"
+  power 4: "half the good of 2"
+bursts of rain, apart from the soil:  # one bucket at 51 COSMOS-UK stations, their own daily weather, 2015 to 2025; mm passed from September to November
+  dry stations, soil of 200 mm: "rain spread evenly over the month 18, day by day 20; evenly with power 2, 47. Of 100 mm: 47, 54 and 66"
+  so: "daily rain is not what is missing. agy had thought it might be a large part"
+topsoil: "2,878 rains of 10 mm or more at the same stations. Of a rain on topsoil under two fifths full 0.28 was not found there two days on, 0.43 at half full, 0.65 and 0.78 above. So rain does get past topsoil that is not full, and more as it fills. It has reached the soil under it, not the table, and evaporation is taken off at 0.7 of the potential, a guess"
+result, building, 47 rivers whose squares lay on this machine:  # rivers; 60 % or more of each basin's land, the south and east mostly; grass everywhere
+  dry basins, 19, under 300 mm of flow:  # middle basin: mm a year, mm from September to November, swing from year to year over the mean
+    seen: [154, 26, 0.29]
+    as it is: [53, -7, 1.09]
+    power 1: [196, 39, 0.25]
+    power 2: [143, 20, 0.32]
+    power 4: [105, 6, 0.45]
+    thirst cut by a fifth, no rain passing: [118, 3, 0.53]
+    soil half as deep, no rain passing: [93, -6, 0.58]
+  all: "each month out by 0.65 of the mean flow as it is, 0.34 with power 2, 0.31 with 1, 0.36 with less thirst. September to November 0.22 of the year's flow seen, 0.03 as it is, 0.16 with power 2"
+  against what was expected: "wold as it is does far worse than foretold, 0.03 for 0.12. Flow is still 1.6 months late with power 2 and was 1.4 before: the table's 45 days, not the soil, as rivers also carry quick water. Flow grows by a third, not a tenth"
+  so: "neither less thirst nor a thinner soil gives dry basins an autumn. Passing rain does, and the power written down first, 2, is the nearest"
+wells, building:  # wells; month by month likeness
+  under 3 m, 3 to 10 m, deeper: "0.51, 0.50, 0.55 as it is; 0.54, 0.55, 0.57 with power 2; 0.54, 0.51, 0.59 with 4. A small gain. With the table by rock 0.52, 0.58, 0.65, and with power 2 as well 0.56, 0.60, 0.67"
+forecast for the other 96 building rivers, whose squares had not been fetched and which no rule here was run on:
+  rule: "power 2, as it stands"
+  passes if: "all of: dry basins' year within a fifth of seen in the middle, and their autumn within a third; each month out by no more than 0.75 of what it is without; better than less thirst on the dry autumn"
+  expected: "passes. Wetter basins still 10 to 20 % short of water, as they are without it"
+  if fewer than 10 are dry: "the dry marks are not judged"

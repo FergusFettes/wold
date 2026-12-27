@@ -119,12 +119,20 @@ def _layer(w, dry, d):
 
 
 @nb.njit(cache=True)
-def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0):
+def _past(wet, w, cap, power):
+    """Rain (mm) that passes a store holding `w` of `cap`: ground is uneven, and parts of it are full before the whole is."""
+    return wet * min(max(w / cap, 0.0), 1.0) ** power if power > 0 and cap > 0 else 0.0
+
+
+@nb.njit(cache=True)
+def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0, power=0.0):
     """ForClim's monthly store, the same equations as weald's. Water that rises from the table meets
-    demand the store does not. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
+    demand the store does not. With `power` a share of rain, fullness to that power, passes a store that is not full. With `free` the store gives all that is asked until so many mm are gone, and then in proportion to what is left."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
+    past = _past(wet, w, cap, power)
+    wet -= past
     if free > 0:
         w1, e, drain = _through(w, cap, cap - free, wet, d)
     else:
@@ -135,16 +143,18 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0
         if w1 < 0:
             e, w1 = e + w1, 0.0
     rise = min(reach, d - e)
-    return w1, 0.0, snow, pi, e + rise, d, rise, drain
+    return w1, 0.0, snow, pi, e + rise, d, rise, drain + past
 
 
 @nb.njit(cache=True)
-def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt):
+def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, power=0.0):
     """Two layers. Roots draw first on the top one by their share there, then on the one below."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     cap_sub = cap - cap_top
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
+    past = _past(wet, w + sub, cap, power)
+    wet -= past
     w = w + wet
     spill = max(w - cap_top, 0.0)
     w -= spill
@@ -156,7 +166,7 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     s1 = _layer(sub, (1 - EASY) * cap_sub, d - e)
     e += sub - s1
     rise = min(reach, max(d - e, 0.0))
-    return w1, s1, snow, pi, e + rise, d, rise, drain, spill, w - w1
+    return w1, s1, snow, pi, e + rise, d, rise, drain + past, spill, w - w1
 
 
 @nb.njit(cache=True)

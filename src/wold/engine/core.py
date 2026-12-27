@@ -36,7 +36,7 @@ from ..rivernet import Net, feeders, pieces
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
-_COMPILED_WITH = "4d12178260d6"  # scripts/compiled_with.py
+_COMPILED_WITH = "89c747e6ac80"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -251,6 +251,7 @@ class How(NamedTuple):
     beta: float
     days: float
     mean: bool
+    power: float  # of the soil's fullness, for the share of rain that passes it; 0 for none until it is full
 
 
 class Months(NamedTuple):
@@ -306,7 +307,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
     area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean = rules
+    soil_level, table_level, steps, beta, days, mean, power = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -381,11 +382,11 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         rise, drain = 0.0, p - pi - e
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h])
+                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h], power)
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
                             soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
-                            top_roots[g, j, h], reach, dt)
+                            top_roots[g, j, h], reach, dt, power)
                         passed[r, j, h] += spill
                         drawn_top[r, j, h] += top
                     if table_level[r] > 0 and base[g, j, h] > 0 and not river:
@@ -521,6 +522,7 @@ class Engine:
     snow: str = "month_mean"  # or "drawn_days"
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
+    passes: float = 0.0  # over 0: the share of rain that passes a soil not yet full, its fullness to this power; 0: none passes until it is full
     downhill: bool = False  # true: what one kind of ground sheds runs on to the next below it, and ground water comes out at the slope's foot; false: both go to the stream
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
     net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told
@@ -838,7 +840,7 @@ class Engine:
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean"),
+            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes)),
             Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),
