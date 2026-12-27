@@ -6,11 +6,13 @@ run: |
   uv run wold raw --newer os_vmd bgs625k os_open_rivers, then burns.py points and nation, burns_old.py pieces and nation, burns_low.py fields, and pan_nation.py streams
   uv run python experiments/pan_nation.py grow IN.npz STORE OUT.npz 32 sun working 0     and warmth, texture, seeds 1 and 2
   uv run python experiments/pan_nation.py score IN.npz STORE WAYS.npz COUNTRIES.geojson NAME=AIR,OUT.npz ...
+  uv run python experiments/pan_nation.py leaks IN.npz STORE WAYS.npz COUNTRIES.geojson WARMTH.npz SUN0.npz SUN1.npz SUN2.npz
 squares: "the 7,971 building squares of peat_sample.npz. The peat map's build part alone is read"
 inputs made again from open files, as the Met Office's grids are not on this machine:
   store and river lines: "fergusfettes/wold-gb 23e9a5eb5cd941a25aa12329bbcbf856061d435d, natural/open and rivers/britain-recorded-3f8ee24f.npz"
   evaporation by the sun: "FAO-56 as `penman_monteith` has it. Warmth and daily range from the store; its sunshine set to the Met Office's hours of 1981 to 2010 by region and month; CHELSA v2.1 wind set to 48 COSMOS-UK stations by month; damp the mean of dew at the day's lowest warmth and the stations' damp by height and rain. The half and half is assumed. Plynlimon and Moor House were not asked for"
   change since the ice: "Beyer et al. 2020 as before; the step from 1901-1930 to 1981-2010 from the Met Office's monthly series of nine regions, each square taking the nearest region's middle, in place of the 5 km grid"
+  station check: "Wind and damp were fitted on these same stations. The rebuilt inputs use ratios of sums and the spread of ratios. The earlier grids use median ratios and the spread of log ratios in different height bands. The spreads below cannot rank the two inputs."
   how near: "over the stations' own year 0.96, 0.96 and 1.02 under 100 m, to 200 m and above, spread 5.4 %, where the Met Office's grids gave 0.93, 0.94, then 1.04 and 0.99, spread 6.5 % (sun_wind_evaporation.yaml). Over 1,500 mm of rain 484 mm asked for 581 by warmth"
 method: >
   Each fifth of each square is grown five times: tight ground, free ground, and the layer at 0.35 m leaking 0.2, 1 and 5 mm a day.

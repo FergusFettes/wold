@@ -117,6 +117,11 @@ def by_sun(f, more, r, c) -> np.ndarray:
         a = v.sum(1)
         bands = [a[at][(z >= lo) & (z < hi)].sum() / asked[(z >= lo) & (z < hi)].sum() for lo, hi in ((-99, 100), (100, 200), (200, 999))]
         print(f"damp by {k}: mm a year (by warmth) under 800 mm of rain, to 1500, over", [f"{a[q].mean():.0f} ({own[q].mean():.0f})" for lo, hi in ((0, 800), (800, 1500), (1500, 9999)) for q in [(year >= lo) & (year < hi)]], "| over the stations' own year, by height", np.round(bands, 2).tolist(), f"spread {(a[at] / asked).std():.3f}")
+        # Same summary as height_evaporation.py, though these stations also set wind and damp.
+        ratio = a[at] / asked
+        groups = (z < 100, (z >= 100) & (z < 200), (z >= 200) & (z < 300), z >= 300)
+        medians = [round(float(np.median(ratio[g])), 2) if g.any() else None for g in groups]
+        print(f"damp by {k}: median ratios below 100, 200, 300 m and above {medians}, log spread {np.std(np.log(ratio)):.3f}")
     return out["both"]
 
 
