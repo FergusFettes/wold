@@ -377,6 +377,14 @@ rules:
     read: own
     how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one
     numbers: {4: of the drainage time, 1000: mm in a metre}
+  slope feeds its foot:
+    code: [engine.core.Engine._ranks, engine.core._months]
+    equation: 'what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. The rest goes to the stream'
+    status: prior
+    cite: experiments/slope_wells.yaml
+    read: own
+    how: off by default (`downhill`). The kinds of ground stand for a slope from top to foot, each giving all it sheds to the one below. Tried on 12 wells of one hillside, of levels read before; not yet confirmed on another
+    numbers: {}
   fen:
     code: [engine.core.Engine._fenny]
     equation: 'low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room'
@@ -1228,6 +1236,8 @@ tables:     # lookup tables and single constants in the modules
   habitat.CLASSES: {status: prior, cite: 'bank scour: Janes et al. 2017; bank flood days: Nixon 1959, p. 162', what: 'wetness, flood days, soil depth and scour by class'}
   engine.core.DRY_GROUND: {status: adapted, read: own, cite: '', what: 'names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23'}
   engine.core.FEN_GROUND: {status: prior, cite: '', what: 'habitats that count as fen where the map has fen peat'}
+  engine.core.DOWNHILL: {status: prior, cite: '', what: 'habitats from the foot of a slope up, for water that runs on from one to the next'}
+  engine.core.FOOT: {status: prior, cite: '', what: 'place in DOWNHILL of the highest ground over which the water table comes out: the lower slope'}
   engine.core.FLOODED: {status: prior, cite: '', what: 'habitats a river in flood reaches'}
   engine.params.DAYS: {status: published, read: source, cite: 'Huber 2019 ch. 2', what: days a month in the engine}
   engine.params.THIN: {status: prior, read: secondhand, cite: 'BGS Soil Parent Material Model, its five classes of soil depth, the words of OR/14/025 by a search page', what: 'm of soil on level ground by class: the middles of what can be dug at 0.5 and 1 m. Option `thin`, off (experiments/thin_soils.yaml)'}
