@@ -22,3 +22,4 @@ results:
     interaction: [[0, 2.7, -1.5], [0, 0, 1.5], [0, 0, -3.0]]
   at 140 m: "Speed alone gives the whole combined change in every seed, by sun (-52.8, -50.4, 0) and warmth (0, -13.3, -7.5). History alone at texture speed gives (-52.8, -50.4, 0), (0, -50.4, 0), (0, 0, 0) by sun and zero throughout by warmth."
 meaning: "At constant speed the choice of speed accounts for most of the combined fall by sun across fifths in every seed. The two effects overlap. History can matter on slower soil even where it adds nothing at 6 m a day. Keep both speeds in the building comparison with undug streams. These seeds repeat one climate and soil and cannot decide either speed or where bog lies."
+order matters: "By sun at 11 degrees in seed 0, changing history first costs 17.4 points and speed then costs 3.0. Changing speed first costs 20.4 points and history then costs nothing. Neither order gives a unique share for speed."

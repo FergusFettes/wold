@@ -169,7 +169,7 @@ def leaks(path, store, ways, countries, warmth, *files):
     share, blocks, rng = perch_shares(tan)[..., None], peat_sample.block(at, 50), np.random.default_rng(1)
     of = [np.flatnonzero(blocks == b) for b in np.unique(blocks)]
     draws = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(DRAWS)]
-    regions = {"all": np.ones(len(r), bool), "England and Wales": ~scots, "Scotland": scots, "England and Wales over 200 m": ~scots & high, "under 200 m": ~scots & ~high}
+    regions = {"all": np.ones(len(r), bool), "England and Wales": ~scots, "Scotland": scots, "England and Wales at least 200 m": ~scots & high, "England and Wales under 200 m": ~scots & ~high}
     print("squares and % mapped:", {n: (int(on.sum()), round(100 * float(mapped[on].mean()), 1)) for n, on in regions.items()})
     tmp = Path(ways).with_name("one.npz")
     with np.load(path) as g, np.load(warmth) as y:
