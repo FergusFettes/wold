@@ -5,7 +5,9 @@ import numpy as np
 
 import wold
 from wold.cut import cut, recut
-from wold.settings import NAMED, code, mark, read, save
+from wold.history.climate import EVAPORATION
+from wold.history.peat import RULES
+from wold.settings import NAMED, PROFILES, code, mark, read, save
 
 
 def test_sets_run_from_coarse_to_fine_and_an_axis_can_stand_apart():
@@ -15,6 +17,15 @@ def test_sets_run_from_coarse_to_fine_and_an_axis_can_stand_apart():
         assert a <= b <= c, axis
     assert s.but(peat_steps=5).peat()["steps"]["detailed"] == 5 and s.but(peat_steps=5).water() == s.water()
     assert q.water()["level"] == "start" and s.water()["level"] == "mean"
+
+
+def test_the_named_profiles_name_rules_that_are_there():
+    assert set(PROFILES) == {"release", "integration"}
+    for p in PROFILES.values():
+        assert p.evaporation in EVAPORATION and p.peat_rules in RULES
+    assert PROFILES["release"].evaporation == "warmth" and PROFILES["release"].perched is None  # the release default stays pinned
+    assert PROFILES["integration"].evaporation == "sun" and PROFILES["integration"].label.startswith("building")
+    assert mark(PROFILES) == mark(dict(PROFILES))
 
 
 def test_an_engine_is_the_same_from_its_settings():

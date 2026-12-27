@@ -222,6 +222,9 @@ waits:
   experiments/perched.*: works on single soil pits, which stay till orch says otherwise
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
+  experiments/hill_held.*: works on single soil pits and borings, which stay till orch says otherwise
+  experiments/hill_ground.*: works on a soil map under its makers' copyright, by the peat map's parts
+  experiments/hill_speed.*: leans on a librarian's report of measured leaks, which stays
   experiments/thin_soils.*: the same
   experiments/thin_borings.py: the same, on borings
   experiments/thin_chalk.*: leans on daily_flows

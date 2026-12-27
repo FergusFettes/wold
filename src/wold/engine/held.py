@@ -4,6 +4,7 @@ from statistics import NormalDist
 
 import numpy as np
 from numpy.typing import ArrayLike
+from scipy.special import ndtr
 
 from ..sources.ground import DRIFT_FLOW, DRIFT_UNITS, ROCK_UNITS
 from .params import DAYS
@@ -40,3 +41,27 @@ def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, su
         soil = NormalDist(np.log(SUBSOIL[k]), SPREAD) if subsoil and k in SUBSOIL else None
         out[on] = [1 - (1 - below.cdf(v)) * (1 - (soil.cdf(v) if soil else 0)) for v in np.log(spare[on] / gradient)]
     return np.where(np.isfinite(spare) & (unit != "unknown"), out, np.nan)
+
+
+# Water held in hill soil over a pan or tight layer (GAP 29): the leak as a spread over soils, from where soils are held wet, never from a peat map.
+PERCH_DEPTH_M = 0.35  # the layer's depth: middles of 0.30 m (tight layers) and 0.35 (pans) in pits over 200 m (experiments/hill_held.yaml)
+PERCH_LEAKS = (0.2, 1.0, 5.0)  # mm a day let down by each part of the ground: the ends and middle already in use for layers (experiments/hill_speed.yaml)
+PERCH_MIDDLE = (0.6, 1.0, 1.5)  # mm a day, low, middle and high: the leak at which half of flat hill soil is held wet (experiments/hill_ground.yaml)
+PERCH_SPREAD = 1.1  # deviation of the log leak: two soils in three within a third to three times the middle (experiments/hill_ground.yaml)
+PERCH_SLOPE = 4.0  # a slope lets go exp(this x tangent) as much: twice at 10 degrees; the map allows 3 to 5 (experiments/hill_ground.yaml)
+
+
+def perch_shares(tan: ArrayLike, middle: float = PERCH_MIDDLE[1]) -> np.ndarray:
+    """The share of a place's ground over a layer that lets down each of PERCH_LEAKS, (parts, ...), from its slope alone, rise over run.
+    The leak of a soil is log-normal about `middle` mm a day on flat ground, rising with slope: steep soils are freer because fewer of them
+    stand on a layer, or the layer leaks more, which no map tells apart. What is left over drains freely, so the shares add to under 1.
+    Fitted to where Scotland's hill soils are held wet (gleys and peaty gleyed podzols, squares held back: rain and slope rank them at
+    0.69, and the rock or drift under them was not shown to add anything, so no kind of ground is read here), with the depth of pans and
+    tight layers from pits of England and Wales. Scotland's level held too much ground there by 0.09 to 0.18, so `middle` is carried as
+    a band, PERCH_MIDDLE. Off unless a run asks for it. Scotland's peat map is drawn in part from the same soils, so it cannot judge this."""
+    leaks = np.array(PERCH_LEAKS)
+    edges = np.sqrt(leaks[:-1] * leaks[1:])
+    edges = np.r_[edges, leaks[-1] * leaks[-1] / edges[-1]]
+    centre = np.log(middle) + PERCH_SLOPE * np.asarray(tan, float)
+    cum = ndtr((np.log(edges).reshape(-1, *np.ones(np.ndim(tan), int)) - centre) / PERCH_SPREAD)
+    return np.diff(cum, axis=0, prepend=np.zeros_like(cum[:1]))

@@ -12,6 +12,7 @@ import numpy as np
 
 from ..store import fetch, load_manifest
 from .core import BANK, Places
+from .held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
 from .params import (
     COARSE_RAIN_MM,
     COVER_TEXTURE,
@@ -148,6 +149,17 @@ def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
     layer = lambda k: np.concatenate([np.zeros(p.area.shape), *(np.where(dry, q[k], 0.0) for q in parts)], 1)  # noqa: E731
     names = p.habitats + [f"{h}, tight {i + 1}" for i in range(len(parts)) for h in p.habitats]
     return replace(p, **out, habitats=names, perch=layer(1), perch_leak=layer(2))
+
+
+def perched(p: Places, middle: float = PERCH_MIDDLE[1]) -> Places:
+    """The places with dry land parted by the layer of `held.perch_shares`, at its depth and leaks, by each place's mean slope.
+    Needs `slope`, rise over run, and the `to_channel` the engine's layer asks for. Ground the rule leaves free stays as it was."""
+    if p.slope is None:
+        raise ValueError("ground over a layer needs `slope`, rise over run")
+    slope = np.broadcast_to(np.asarray(p.slope, float), p.area.shape)
+    total = p.area.sum(1)
+    tan = np.divide((slope * p.area).sum(1), total, out=np.zeros_like(total), where=total > 0)
+    return parted(p, [(s, PERCH_DEPTH_M, leak) for s, leak in zip(perch_shares(tan, middle), PERCH_LEAKS, strict=True)])
 
 
 def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:

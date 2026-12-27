@@ -200,21 +200,21 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 24 | 39 | 44 |
+| rules | 14 | 24 | 39 | 44 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 22 | 35 | 16 | 130 |
+| tables | 26 | 35 | 17 | 131 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 158 | 100 | 63 % |
-| 5, water | 136 | 55 | 40 % |
+| 5, water | 142 | 55 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
-| 9, under a forest | 15 | 12 | 80 % |
-| all | 424 | 220 | 52 % |
+| 9, under a forest | 16 | 13 | 81 % |
+| all | 431 | 221 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1524,6 +1524,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml).
 
+**water held on a layer in hill soil** (measured; read: source). `share of the ground over a layer leaking under l mm a day = the normal curve of (log l - log middle - PERCH_SLOPE x tangent of slope) / PERCH_SPREAD, told at the leaks of PERCH_LEAKS; the layer at PERCH_DEPTH_M, and the water over it the engine's own` *Source:* the soil map of Scotland at 1:250,000; pits and borings over 200 m (experiments/hill_held.yaml). an option, off. Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.82 of one share's and rank at 0.700; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so none is read. The engine holds water within 0.4 m in winter up to a leak of about 1.4 times the year's spare rain, which puts the map's half-held rain at a leak near 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland's cannot judge it, being drawn in part from the same soils.
+
 **likely gleyed ground** (prior; read: none). `rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain's mineral ground; wet from the cut up` an option, off, and read by no other rule. Short of its own mark on how much is wet, and Scotland's level is not known.
 
 **fine cells by the square** (prior; read: none). `ground of each kind in a square is the mean of its cells by area, texture and rock the commonest; bog and fen that cover part of it are ground of their own; each cell has the water that its kind of ground has in the square` ground water passes between the kinds of ground of one square and not from place to place: worked by themselves, cells of 100 m dry a valley floor by 0.34 m (experiments/cell_rivers.yaml).
@@ -1791,6 +1793,7 @@ Lookup tables and single numbers in the modules:
 | history.peat.BOG_M | 0.1 | published | source | m of peat that makes a bog | Swinnen et al. 2019 |
 | history.peat.DEEP_M | 2.0 | prior | none | m of water in which reeds and sedges still lay peat | landsim priors/water.yaml, 1 to 2.5 |
 | settings.NAMED | in the code | measured | own | quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7) |  |
+| settings.PROFILES | in the code | prior | none | release and integration: named bundles of ground rules a run is made with (docs/protocol.md, 2). Release is the default everywhere; integration, evaporation by the sun and hill soil over a layer at the middle leak, is for building on |  |
 | finer.LAPSE | in the code | measured | own | K a metre higher, by month, within blocks of 10 km of the 1 km climate (experiments/cell_height.yaml) |  |
 | finer.FORESHORE | 0.01 | prior | none | m a metre, the least fall of the sea floor off a shore: the 1 km sea floor map is too coarse near land | own |
 | finer.MATURE | 1000.0 | prior | none | years after which soil on ground from the sea counts as old | own |
@@ -1926,6 +1929,11 @@ Lookup tables and single numbers in the modules:
 | engine.held.SUBSOIL | in the code | adapted | source | m a day, middle of tests 0.3 to 1 m down. Mudstone, coal rock and clays as the Devon clay, a guess | Lilly 1994, table 4 (fine subsoil on till, lowland Scotland, 94 tests); Armstrong and Garwood 1991, appendix (clay over shale, Devon) |
 | engine.held.SPREAD | 1.2017335407903693 | adapted | source | deviation of the logarithm, from the lowest and highest of 94 tests; the same for every subsoil, a guess | Lilly 1994, table 4 |
 | engine.held.SHUT | in the code | prior | none | lake clay, marsh clay and peat let down less than any winter's rain |  |
+| engine.held.PERCH_DEPTH_M | 0.35 | measured | source | m, depth of the pan or tight layer: middles 0.35 for pans and 0.30 for tight layers, quarters 0.30 to 0.40 and 0.24 to 0.38 | pits and borings over 200 m (experiments/hill_held.yaml) |
+| engine.held.PERCH_LEAKS | in the code | adapted | source | mm a day let down by each part of the ground: the two ends, 0.2 over till and 1 in podzol, with 5 for ground past holding | Cuthbert 2010 (tight till, 0.08 to 0.28 mm a day); Dusek & Vogel 2019 (podzol on granite, 0.44 to 0.95), by experiments/hill_speed.yaml |
+| engine.held.PERCH_MIDDLE | in the code | measured | source | mm a day, low, middle and high: the leak at which half of flat hill soil is held wet, 0.75 on building squares and 0.82 on squares held back, as spare rain; about 1.4 times that in the engine, and too wet by 0.09 to 0.18 in England and Wales, so a band | the soil map of Scotland at 1:250,000, by experiments/hill_ground.yaml |
+| engine.held.PERCH_SPREAD | 1.1 | measured | source | deviation of the log leak from soil to soil: half of one kind of ground within 2.2 times its middle either way, two in three within a third to three times | the soil map of Scotland at 1:250,000, by experiments/hill_ground.yaml |
+| engine.held.PERCH_SLOPE | 4.0 | measured | source | a slope lets go exp(this x tangent) as much, down or sideways, the map cannot tell which: twice at 10 degrees, the fitted range 3 to 5 | the soil map of Scotland at 1:250,000, by experiments/hill_ground.yaml |
 | sources.ground.LAID_ROCK | in the code | prior | none | classes that a unit named by age may come from |  |
 | sources.ground.UNIT_RULES | in the code | prior | none | units of rock by the name and period BGS gives. Lower Devonian slate of the South West falls in with the Old Red Sandstone of Wales |  |
 | sources.ground.ROCK_FLOW | in the code | adapted | source | m2 a day by unit. Assumed as before for chalk, limestone, other sandstone, mudstone, siltstone, coal, conglomerate and unknown. Clays by the tests of ROCK_RANGE, for the pumped 17.5 of Mercia Mudstone comes from its sandstone bands | Allen et al. 1997 (Permo-Triassic, 763 sites); Jones et al. 2000 (Millstone Grit, Old Red of Wales, older hard rock, igneous); Graham et al. 2009 (Old Red of Scotland); BGS OR/15/028 (Lewisian 3 tests, Moine 1, Dalradian 1, Torridonian 3) |
