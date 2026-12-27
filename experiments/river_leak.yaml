@@ -19,3 +19,18 @@ care:
   - "where the ground could take more than comes, the rivers tell only that it took what came. So a leak can be read for tight ground, and only a least for open ground"
   - "gravel and sand and soft sandstone fill over half of no building basin, so their numbers will be loose"
 if it passes: "each kind's slow flow stands as the leak under hill soil there, to be tried for issue 6, and as the water a slope can send its foot, issue 4. Neither is built here"
+result, build:  # river_leak.py score; 142 gauges, winter flow 2.0 mm a day and slow share 0.46 in the middle
+  1, does the ground tell: "FAIL, and foretold to pass. Areas left out, the mean miss is 0.113, where one number gives 0.114: 0.99 of it, for 0.8 asked"
+  2, order: "PASS. Chalk and limestone 0.88, till 0.33, a gap of 0.56, nine in ten 0.07 to 0.70"
+  3, test: "not looked at. A fit that tells nothing on areas left out has no claim to be tested, and the test gauges stay unread for a better one"
+  4, wold's till: "wold FAILS. Till's slow share is 0.33, nine in ten 0.26 to 0.39, for 0.6"
+  slow share: "gravel and sand 0.85, soft sandstone 0.62, hard rock 0.54, clay and mudstone 0.46, other drift 0.36. Hard rock and mudstone let down more than foretold, 0.35 and 0.3"
+  slow flow, mm a day: "till 0.34, 0.17 to 0.70. The other kinds' numbers are of no use: nought for gravel, 5.4 for other drift. Rain differs too much between basins for a fit with no rain in it"
+looked at after, no mark:
+  norfolk, area 34: "seven basins three quarters till, slow share 0.76 where 0.41 was told. Their till lies over chalk. The kinds here call that till and drop the chalk"
+  cornwall, area 48: "0.64 where 0.45 was told, on old slate and granite. The kind clay and mudstone puts old cracked slate with soft clay"
+  gauges over half on one kind: "49 of till 0.42 in the middle, tenths 0.29 and 0.57; 29 of clay and mudstone 0.45, 0.31 and 0.62; 26 of hard rock 0.51, 0.42 and 0.63"
+beside numbers from elsewhere:  # found by the librarian after the forecast was committed
+  through till: "recharge under it is 5 to 10 mm a year in East Anglia (Hiscock 2011 and Mansour & Hughes 2004, abstracts only) and 49 in Shropshire (Cuthbert 2010). So 0.02 to 0.2 mm a day goes through, and the rivers' 0.34 is mostly water that never does"
+  corrected: "the forecast said each kind's slow flow stands as the leak. For till it is a most, not the leak"
+so: "till sheds most of its winter water within days, and wold's tables let it all down. How much each other kind lets down is not known from this. What lies under the drift has to be told apart"
