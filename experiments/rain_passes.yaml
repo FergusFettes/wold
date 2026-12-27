@@ -1,6 +1,6 @@
 # Does rain pass a soil before it is full, and is wold's autumn too late without it? Building rivers and wells. Expected values written before the rule was run
 issue: 5
-idea: "a square is many buckets, not one: some ground is full long before the mean is. River models let a share of rain through by how full the soil is, to a power: GR4J's is fixed at 2 for 429 basins (Perrin and others 2003, from memory), HBV's is fitted at 1 to 6"
+idea: "a square is many buckets, not one: some ground is full long before the mean is. River models let a share of rain through by how full the soil is, to a power: GR4J's is fixed at 2 for 429 basins (Perrin and others 2003, eq. 3, for small rains; read since). HBV's was let range over 1 to 4 in 56 English and Welsh basins (Deckers and others 2010)"
 found first, no rule changed:  # 327 building wells, not pumped, their own years 1991 to 2020
   wells: "wold is not late. Lowest in September, as measured; it peaks 0.6 months before them, on chalk 0.8. So the lateness of issue 5 is not seen in the table under open land"
 judges:
@@ -76,7 +76,7 @@ the rule that passed, elsewhere, all building:
   Wicken, two layers: "winter 0.28, then 0.27, seen 0.11. So it does not mend the place that issue 5 came from, at least in average weather"
 which form stays: "power 2 of the rain that evaporation leaves, option `passes`, off by default. A share of all rain is out of the engine; it stood there at c499ecd"
 care:
-  - "the 2 and the demand of crops and towns are from memory of GR4J and FAO-56; neither has been read here. No share was fitted, but 47 rivers were looked at before the form was chosen"
+  - "the 2 was from memory and has since been checked at its source. The demand of crops and towns is from memory of FAO-56, not read here. No share was fitted, but 47 rivers were looked at before the form was chosen"
   - "power 1 did a little better on both sets of rivers. It was not the one foretold"
   - "trees pay a little: years too dry for beech, oak, ash and birch 0.18, then 0.23; 0.12, then 0.15 with two layers"
 England's building squares with this form:
@@ -106,3 +106,12 @@ wold's evaporation (Thornthwaite) beside Penman-Monteith, 50 COSMOS-UK stations,
   the ratio put on Wicken, two layers: "summer 0.37, then 0.42; winter 0.28, then 0.24, and 0.23 with power 2; seen 0.33 to 0.48 and 0.11. A third of the way at most"
   so: "agy is right for the wet west and for the months, not for the dry east. A tenth less thirst mends Wicken's winter, but nothing here says that its thirst is a tenth too high"
   known before: "FAO-56 was tried, helped rivers, and was left off as bogs then spread too far (paper chapter 13). It can be had for water alone"
+should the power fall with farmland and towns, as Deckers and others 2010 found (17 basins):  # building, all 143 rivers with their own crops and towns, all seen before; monthly miss
+  theirs: "power 3.244 - 0.0233 crops - 0.0986 towns, in % of the basin, kept within 1 to 4: 1.0 to 3.1 here, middle 1.95"
+  miss: "by their equation 0.246; the same turned about 0.259; 2 everywhere 0.254; 1.5 everywhere 0.245; 1 everywhere 0.234"
+  so: "no. It gains less than one lower power for all, and the best power of a basin rises with its crops here (correlation 0.56), where theirs falls"
+  why not a lower power: "at 1 the driest farmed basins send 178 mm a year for 135 seen, at 2 167, and 35 mm in autumn for 24 seen, at 2 28. 2 stays: it is the published one and was not picked by the miss"
+crops as read, in place of memory:  # building. FAO-56 table 12 for winter wheat on unfrozen soil, set to British sowing and harvest by the librarian: 0.7 0.7 0.85 1.05 1.15 1.15 0.8 0.3 0.35 0.5 0.7 0.7; September's 0.35 and towns' 0.4 are still from memory
+  monthly miss, without and with the rule: "47 rivers 0.313 and 0.246, for 0.301 and 0.239 from memory; 96 rivers 0.331 and 0.269, for 0.320 and 0.262"
+  water of a year, dry farmed basins, with the rule: "153 mm for 135 seen, and 159 for 159; from memory 167 and 172"
+  so: "the rule's gain stands, a fifth of the miss either way. Months a little worse, yearly amounts nearer. The script keeps the first figures, by which the forecasts were judged"
