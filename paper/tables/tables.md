@@ -90,6 +90,8 @@
 | habitat.CLASSES | wetness, flood days, soil depth and scour by class | prior | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, p. 162 | none | in the code |
 | engine.core.DRY_GROUND | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 | adapted |  | own | in the code |
 | engine.core.FEN_GROUND | habitats that count as fen where the map has fen peat | prior |  | none | in the code |
+| engine.core.DOWNHILL | habitats from the foot of a slope up, for water that runs on from one to the next | prior |  | none | in the code |
+| engine.core.FOOT | place in DOWNHILL of the highest ground over which the water table comes out: the lower slope | prior |  | none | 2 |
 | engine.core.FLOODED | habitats a river in flood reaches | prior |  | none | in the code |
 | engine.params.DAYS | days a month in the engine | published | Huber 2019 ch. 2 | source | 30.5 |
 | engine.params.THIN | m of soil on level ground by class: the middles of what can be dug at 0.5 and 1 m. Option `thin`, off (experiments/thin_soils.yaml) | prior | BGS Soil Parent Material Model, its five classes of soil depth, the words of OR/14/025 by a search page | secondhand | in the code |

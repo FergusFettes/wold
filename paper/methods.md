@@ -200,21 +200,21 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 13 | 24 | 39 | 42 |
+| rules | 13 | 24 | 39 | 44 |
 | constants | 17 | 33 | 5 | 46 |
-| tables | 22 | 35 | 16 | 128 |
+| tables | 22 | 35 | 16 | 130 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 158 | 100 | 63 % |
-| 5, water | 132 | 51 | 39 % |
+| 5, water | 136 | 55 | 40 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 15 | 12 | 80 % |
-| all | 420 | 216 | 51 % |
+| all | 424 | 220 | 52 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1480,6 +1480,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **water from under the soil** (adapted; read: secondhand). `dW/dt = P - D until `free` mm are gone, then P - D W / (Wmax - free); what is over Wmax drains; rain P and demand D even over the step, solved exactly` *Source:* Wellings 1984; Wellings and Bell 1980; Roberts and Rosier 1994. option `deep`, off by default; on slopes of chalk bare of drift, and by name of clay and sand at two ends. Full use to 187 mm is measured under grass and barley; that use then falls in a straight line is assumed, and the authors found no rule. experiments/deep_store.yaml.
 
+**rain past a soil not yet full** (prior; read: own). `drain = max(P - D, 0) (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store` *Source:* experiments/rain_passes.yaml. off by default (`passes`). GR4J's form for small rains, with 2 for the power (Perrin and others 2003, eq. 3; checked by the project's librarian). Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken.
+
 **two soil layers** (prior; read: secondhand). `each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots` *Source:* shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996. level detailed, 20 steps a month; what the top cannot give is asked of the layer below.
 
 **drought index** (adapted; read: source). `index = sum(E) / sum(D) over months of 5.5 degC or more` *Source:* Bugmann 1996 eq. 6, which gives the shortfall over the whole year; here the share met, in months of 5.5 degC or more, as Huber 2019. the water that rises from the table counts as drawn.
@@ -1499,6 +1501,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), L the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance.
 
 **tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one.
+
+**slope feeds its foot** (prior; read: own). `what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. The rest goes to the stream` *Source:* experiments/slope_wells.yaml. off by default (`downhill`). The kinds of ground stand for a slope from top to foot, each giving all it sheds to the one below. Tried on 12 wells of one hillside, of levels read before; not yet confirmed on another.
 
 **fen** (prior; read: secondhand). `low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room` *Source:* Holman et al. 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61. the default; `fen=False` turns it off. Any cover, where a water table is on. Water over the surface runs off.
 
@@ -1836,6 +1840,8 @@ Lookup tables and single numbers in the modules:
 | habitat.CLASSES | in the code | prior | none | wetness, flood days, soil depth and scour by class | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, p. 162 |
 | engine.core.DRY_GROUND | in the code | adapted | own | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 |  |
 | engine.core.FEN_GROUND | in the code | prior | none | habitats that count as fen where the map has fen peat |  |
+| engine.core.DOWNHILL | in the code | prior | none | habitats from the foot of a slope up, for water that runs on from one to the next |  |
+| engine.core.FOOT | 2 | prior | none | place in DOWNHILL of the highest ground over which the water table comes out: the lower slope |  |
 | engine.core.FLOODED | in the code | prior | none | habitats a river in flood reaches |  |
 | engine.params.DAYS | 30.5 | published | source | days a month in the engine | Huber 2019 ch. 2 |
 | engine.params.THIN | in the code | prior | secondhand | m of soil on level ground by class: the middles of what can be dug at 0.5 and 1 m. Option `thin`, off (experiments/thin_soils.yaml) | BGS Soil Parent Material Model, its five classes of soil depth, the words of OR/14/025 by a search page |

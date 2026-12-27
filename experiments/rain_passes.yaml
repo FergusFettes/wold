@@ -1,0 +1,118 @@
+# Does rain pass a soil before it is full, and is wold's autumn too late without it? Building rivers and wells. Expected values written before the rule was run
+issue: 5
+idea: "a square is many buckets, not one: some ground is full long before the mean is. River models let a share of rain through by how full the soil is, to a power: GR4J's is fixed at 2 for 429 basins (Perrin and others 2003, eq. 3, for small rains; read since). HBV's was let range over 1 to 4 in 56 English and Welsh basins (Deckers and others 2010)"
+found first, no rule changed:  # 327 building wells, not pumped, their own years 1991 to 2020
+  wells: "wold is not late. Lowest in September, as measured; it peaks 0.6 months before them, on chalk 0.8. So the lateness of issue 5 is not seen in the table under open land"
+judges:
+  rivers: "143 English building gauges, 2001 to 2020, each beside the squares of its own basin in their own weather (100 km boxes): amount, share of the year's flow in September to November, when in the year it flows, and autumn by autumn"
+  wells: "when the table turns, building wells"
+expected:
+  as it is: "September to November 0.12 of the year's flow for 0.19 seen"
+  power 2: "0.17 to 0.20; flow later than seen by 0.2 months, for 0.6 or more. A tenth more flow in the year"
+  power 1: "too much passes: flow a quarter up in the driest basins"
+  power 4: "half the good of 2"
+bursts of rain, apart from the soil:  # one bucket at 51 COSMOS-UK stations, their own daily weather, 2015 to 2025; mm passed from September to November
+  dry stations, soil of 200 mm: "rain spread evenly over the month 18, day by day 20; evenly with power 2, 47. Of 100 mm: 47, 54 and 66"
+  so: "daily rain is not what is missing. agy had thought it might be a large part"
+topsoil: "2,878 rains of 10 mm or more at the same stations. Of a rain on topsoil under two fifths full 0.28 was not found there two days on, 0.43 at half full, 0.65 and 0.78 above. So rain does get past topsoil that is not full, and more as it fills. It has reached the soil under it, not the table, and evaporation is taken off at 0.7 of the potential, a guess"
+result, building, 47 rivers whose squares lay on this machine:  # rivers; 60 % or more of each basin's land, the south and east mostly; grass everywhere
+  dry basins, 19, under 300 mm of flow:  # middle basin: mm a year, mm from September to November, swing from year to year over the mean
+    seen: [154, 26, 0.29]
+    as it is: [53, -7, 1.09]
+    power 1: [196, 39, 0.25]
+    power 2: [143, 20, 0.32]
+    power 4: [105, 6, 0.45]
+    thirst cut by a fifth, no rain passing: [118, 3, 0.53]
+    soil half as deep, no rain passing: [93, -6, 0.58]
+  all: "each month out by 0.65 of the mean flow as it is, 0.34 with power 2, 0.31 with 1, 0.36 with less thirst. September to November 0.22 of the year's flow seen, 0.03 as it is, 0.16 with power 2"
+  against what was expected: "wold as it is does far worse than foretold, 0.03 for 0.12. Flow is still 1.6 months late with power 2 and was 1.4 before: the table's 45 days, not the soil, as rivers also carry quick water. Flow grows by a third, not a tenth"
+  so: "neither less thirst nor a thinner soil gives dry basins an autumn. Passing rain does, and the power written down first, 2, is the nearest"
+wells, building:  # wells; month by month likeness
+  under 3 m, 3 to 10 m, deeper: "0.51, 0.50, 0.55 as it is; 0.54, 0.55, 0.57 with power 2; 0.54, 0.51, 0.59 with 4. A small gain. With the table by rock 0.52, 0.58, 0.65, and with power 2 as well 0.56, 0.60, 0.67"
+forecast for the other 96 building rivers, whose squares had not been fetched and which no rule here was run on:
+  rule: "power 2, as it stands"
+  passes if: "all of: dry basins' year within a fifth of seen in the middle, and their autumn within a third; each month out by no more than 0.75 of what it is without; better than less thirst on the dry autumn"
+  expected: "passes. Wetter basins still 10 to 20 % short of water, as they are without it"
+  if fewer than 10 are dry: "the dry marks are not judged"
+three floodplains read before, average weather, m, June to September and December to February:  # building
+  Hunworth: "seen 0.10 to 0.57 and 0.04 to 0.10; 0.64 and 0.45 as it is, 0.53 and 0.20 with power 2, 0.17 and 0.00 with slopes feeding their foot as well"
+  Boxford: "seen 0.18 and 0.11; 0.65 and 0.38, 0.56 and 0.16, 0.20 and 0.00"
+  Wicken: "seen 0.33 to 0.48 and 0.11; 0.24 and 0.12 with one soil layer whatever passes; with two, 0.37 and 0.28, then 0.28 and 0.14"
+  so: "refill begins in September or October, for December. With both rules summers are near and winters a little too wet: at the surface, for 0.04 to 0.11 m under it"
+England's building squares, before the run:
+  asks: "do both rules together make a swamp?"
+  expected: "floodplain at the surface all winter 25 to 40 %, for 11 with feeding alone; land wet in summer 12 to 13 %, for 10.1"
+  too wet if: "half the floodplain or more is at the surface all winter"
+result, England's building squares:  # 60,245, average weather, grass
+  land wet in summer: "7.9 % as it is, 8.6 with power 2, 10.1 with slopes feeding, 11.6 with both; in winter 8.6, 10.3, 9.5 and 12.9"
+  floodplain at the surface all winter: "7, 7, 11 and 20 %. No swamp; fewer than foretold"
+  lift for fen of what it adds: "1.28 with power 2, 1.03 with feeding, 1.05 with both"
+trees, on 410 building wells' squares, 1990 to 2020:  # years too dry for beech, oak, ash and birch on the main ground
+  one soil layer: "0.18 as it is, 0.66 with power 2 of all rain, 0.42 with 4; of the rain left over by evaporation 0.31 with power 1, 0.23 with 2"
+  two layers: "0.12, then 0.37 and 0.23; 0.20 and 0.15"
+  so: "a share of all rain robs the summer, and trees that do live there could not. agy foretold this, and that GR4J takes its share of the rain left over. That form costs trees little"
+a fault in the river judge: "wold was run with grass everywhere. The basins are mostly crops, which drink little after harvest, and towns"
+with each basin's own crops and towns:  # `fields`; Land Cover Map 2015 shares as the National River Flow Archive gives them; winter cereal's demand by month and 0.4 for towns, after FAO-56, from memory, not fitted
+  each month out, of the mean flow: "grass 0.65 as it is, 0.34 with power 2 of all rain. Fields 0.30 as it is, 0.24 with power 2 of the rain left over, 0.22 with 1, 0.29 with power 2 of all"
+  dry basins mostly in crops, 14: "seen 135 mm a year and 24 in autumn. Fields 159 and 14 as it is; 167 and 28 with power 2 of what is left over; 212 and 35 with 2 of all rain"
+  swing from year to year, dry basins: "seen 0.29; fields 0.36 as it is, 0.31 with power 2 of what is left over"
+corrected: "above, that less thirst could not give dry basins an autumn. Thirst cut alike in all months cannot; thirst that ends at harvest gives most of it. Power 2 of all rain was mostly making good the missing fields"
+second forecast, for the same 96 rivers, before their squares are read:
+  rule: "power 2 of the rain that evaporation leaves, GR4J's own form and number, with fields. The first forecast is scored as well, as written, and no longer believed"
+  passes if: "each month out by no more than 0.9 of what fields alone give, over all the rivers; and in dry basins, if 10 or more, the middle autumn nearer to seen than fields alone"
+  expected: "0.8 to 0.85 of it. Less gained than on the first 47, as the rest are wetter"
+the 96 rivers, scored once:  # none scored under any of these rules before; 11 % of their squares lie in the first 47 basins too, and all their flows had been read for how rivers fall (river_leak.yaml)
+  second forecast: "PASS. Each month out 0.262 of the mean flow for 0.320 with fields alone, 0.82 of it, for a mark of 0.9. 31 dry basins' autumn 27 mm for 17, seen 33"
+  first forecast: "met in the main, on the line for the dry autumn: 22 mm for 33, a third. It is not believed: with fields it overshoots, 223 mm a year for 190 seen, and it starves trees"
+  fields alone: "each month out 0.320 for 0.887 with grass everywhere"
+  still wrong: "the 65 wetter basins get 603 mm for 704, with or without the rule"
+could a quicker water table do the same? the first 47, fields:  # recession of 45, 30, 20 and 10 days
+  without the rule: "0.301, 0.290, 0.290, 0.300. No"
+  with it: "0.239, 0.223, 0.223, 0.236"
+the rule that passed, elsewhere, all building:
+  wells, one table for all: "no gain. Month by month 0.51, 0.50 and 0.55 at three depths, then 0.52, 0.49 and 0.53; they turn 0.5 to 1.2 months early"
+  wells, table by rock: "0.52, 0.58 and 0.65, then 0.57, 0.60 and 0.68. Shallow wells 0.8 months late, then 0.4"
+  Hunworth and Boxford, winter: "0.45 and 0.38 m, then 0.22 and 0.18; summers the same. With slopes feeding, summers 0.39 and 0.36, winters 0.02 and 0.01"
+  Wicken, two layers: "winter 0.28, then 0.27, seen 0.11. So it does not mend the place that issue 5 came from, at least in average weather"
+which form stays: "power 2 of the rain that evaporation leaves, option `passes`, off by default. A share of all rain is out of the engine; it stood there at c499ecd"
+care:
+  - "the 2 was from memory and has since been checked at its source. The demand of crops and towns is from memory of FAO-56, not read here. No share was fitted, but 47 rivers were looked at before the form was chosen"
+  - "power 1 did a little better on both sets of rivers. It was not the one foretold"
+  - "trees pay a little: years too dry for beech, oak, ash and birch 0.18, then 0.23; 0.12, then 0.15 with two layers"
+England's building squares with this form:
+  land wet: "in summer 7.9 % as it is and with the rule, 10.1 with slopes feeding, 10.3 with both; in winter 8.6, 10.2, 9.5 and 12.1"
+  floodplain at the surface all winter: "7, 7, 11 and 13 %"
+  lift for fen of what both add: "1.14, for 1.03 with feeding alone"
+how much rests on the guess for stubble:  # demand from August to October over grass's, the first 47 rivers; each month out without the rule and with power 2
+  at 0.35, as run: [0.301, 0.239]
+  at 0.6: [0.353, 0.273]
+  at 0.8: [0.400, 0.308]
+  so: "the rule takes off a fifth to a quarter whichever is right, and fields still give the most, from 0.647 with grass"
+why wetter basins stay short of water:  # all 143 basins; the river archive's own mean rain for 1991 to 2020 beside the map's
+  dry, 50: "map's rain 0.98 of the archive's; rain less flow 478 mm, 0.75 of potential evaporation"
+  wetter, 52: "0.96; 502 mm, 0.80"
+  wettest, 41: "0.95; 479 mm, 0.77. Mostly grass, and seldom short of water"
+  so: "part is rain the map lacks, 50 to 80 mm a year. The rest is demand: wet grassland gives up about 0.78 of what wold asks, as Bruntland Burn did (461 of 582 mm). A lead, not a rule"
+is it evaporation? after agy's second letter, building:
+  Wicken, average weather, two soil layers: "rain 557 mm, and wold evaporates all it asks for, 649, with one layer or two. Asked for 0.95, 0.9 and 0.8 of that: summer 0.35, 0.32 and 0.27 m, winter 0.17, 0.09 and 0.00. Seen 0.33 to 0.48 and 0.11, in 2010 and 2011. So a tenth less mends the winter there, and no passing rain does"
+  basins with over 900 mm of rain, 80: "they lose 0.78 to 0.84 of potential evaporation by the archive's rain, alike from under 100 m to over 300. It is no matter of height, as agy thought it might be"
+  steps: "4 or 20 a month, 0.239 and 0.240. The rule does not hang on them"
+  care: "fen_autumn.yaml found grass's demand not guilty from flux towers. That and this must be squared before any demand is changed"
+wold's evaporation (Thornthwaite) beside Penman-Monteith, 50 COSMOS-UK stations, the same days of 2015 to 2025:  # mm a year; building. agy's guess: too much everywhere, by the mild damp winters
+  under 750 mm of rain, 22: "658 and 682. No excess"
+  over 1000 mm, 15: "615 and 550"
+  by month: "wold's comes late everywhere: under in February to May, over from July to December"
+  the ratio by month put on the first 47 rivers, with fields: "each month out 0.301, then 0.269; with power 2 as well 0.239, then 0.207. Wetter basins 676, then 725 mm, for 830"
+  the ratio put on Wicken, two layers: "summer 0.37, then 0.42; winter 0.28, then 0.24, and 0.23 with power 2; seen 0.33 to 0.48 and 0.11. A third of the way at most"
+  so: "agy is right for the wet west and for the months, not for the dry east. A tenth less thirst mends Wicken's winter, but nothing here says that its thirst is a tenth too high"
+  known before: "FAO-56 was tried, helped rivers, and was left off as bogs then spread too far (paper chapter 13). It can be had for water alone"
+should the power fall with farmland and towns, as Deckers and others 2010 found (17 basins):  # building, all 143 rivers with their own crops and towns, all seen before; monthly miss
+  theirs: "power 3.244 - 0.0233 crops - 0.0986 towns, in % of the basin, kept within 1 to 4: 1.0 to 3.1 here, middle 1.95"
+  miss: "by their equation 0.246; the same turned about 0.259; 2 everywhere 0.254; 1.5 everywhere 0.245; 1 everywhere 0.234"
+  so: "no. It gains less than one lower power for all, and the best power of a basin rises with its crops here (correlation 0.56), where theirs falls"
+  why not a lower power: "at 1 the driest farmed basins send 178 mm a year for 135 seen, at 2 167, and 35 mm in autumn for 24 seen, at 2 28. 2 stays: it is the published one and was not picked by the miss"
+crops as read, in place of memory:  # building. FAO-56 table 12 for winter wheat on unfrozen soil, set to British sowing and harvest by the librarian: 0.7 0.7 0.85 1.05 1.15 1.15 0.8 0.3 0.35 0.5 0.7 0.7; September's 0.35 and towns' 0.4 are still from memory
+  monthly miss, without and with the rule: "47 rivers 0.313 and 0.246, for 0.301 and 0.239 from memory; 96 rivers 0.331 and 0.269, for 0.320 and 0.262"
+  water of a year, dry farmed basins, with the rule: "153 mm for 135 seen, and 159 for 159; from memory 167 and 172"
+  so: "the rule's gain stands, a fifth of the miss either way. Months a little worse, yearly amounts nearer. The script keeps the first figures, by which the forecasts were judged"
+correction, rain of 2001 to 2020: "all runs above were 1 to 5 % too dry, or more on hills, as the yearly record has its trend taken out. Put right, the rule's gain stands: 0.84 of the miss on the 96 rivers, 0.81 on the first 47 (water_books.yaml). The yearly amounts told above are too low"

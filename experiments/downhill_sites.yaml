@@ -1,0 +1,17 @@
+# Slopes that feed the ground below (`downhill`), in wold's own squares at places already read. Building: it proves nothing
+rule: "what a kind of ground sheds runs on to the next below; what the water table gives the stream comes out over floodplain, valley floor and lower slope first. No quick top (slope_wells.yaml). Nothing fitted"
+run: "squares of wold-gb, average weather, grass, 10 steps a month, wold's own evaporation. No flood and no river let in"
+result, m, June to September and December to February:  # downhill_sites.py
+  Hunworth, floodplain: "off 0.64 and 0.45, on 0.36 and 0.11; seen 0.10, 0.33 and 0.57 in three summers, 0.04 to 0.10 in winter"
+  Boxford, floodplain: "off 0.65 and 0.38, on 0.35 and 0.09; seen 0.18 and 0.11"
+  Wicken, floodplain: "0.24 and 0.12, off or on. The whole square is plain, so no slope feeds it; seen 0.33 to 0.48 and 0.11"
+  Bruntland, lower slope: "6.4 and 6.0 off or on, as nothing there holds water up; seen 0.30 and 0.22. With tight ground at 0.6 m: a leak of 0.2, off 0.27 and 0.00, on 0.11 and 0.00; a leak of 1, off 3.6 and 0.08, on 0.01 and 0.01"
+  Dun Fell: "its square is all upper slope, with nothing above to feed it. It can tell nothing here"
+how much the leak matters: "with till on the slopes above, Hunworth is 0.49 and 0.21 at a leak of 0.05, 0.34 and 0.05 at 0.2, 0.20 and 0.00 at 1; Boxford 0.53 and 0.22, 0.39 and 0.09, 0.22 and 0.00"
+less evaporation: "0.8 of wold's, as measured at Bruntland, was run as well. It wets both floodplains more, but nothing says that lowland evaporation is so low"
+what it says:
+  - "for floodplains under a hill it mends most of issue 4 with no new number: they are within 0.03 to 0.17 m of what was seen, or inside its range, where they were 0.3 m off"
+  - "a hill soil needs a layer before anything else. Without one feeding changes nothing, for the water sinks to a table 6 m down"
+  - "given one, the lower slope comes out too wet in winter, at the surface for 0.2 m"
+care: "all the ground water of the square comes out over the foot, none under it in gravel or straight to the river bed. So this is a most. Weather is the average, not the years the wells were read"
+next: "how many of Britain's floodplains it wets, and too much or not, by wet ground on building squares. Then Yarnton, which stays shut until the rule is frozen"

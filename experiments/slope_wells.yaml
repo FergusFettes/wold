@@ -1,0 +1,36 @@
+# Do three mends tell how wet 11 wells on one hillside are, from where they stand? Bruntland Burn. Written before any of their levels was read
+why: "on one well there, already read, measured evaporation, a quick top and water from the slope above brought the miss to 0.10 m, whatever the leak (slope_feeds.yaml). That was built, not proved"
+judge: "mean depth to water of each well, June 2013 to May 2014, table II of Blumstock et al. 2016, doi 10.1002/hyp.10848, printed to 0.1 cm. The librarian gave where the wells stand and keeps the levels"
+wells: "11 of 14: six in peat, three in peaty gley, two in peaty podzol. PG1, PG2 and PP1 are left out, as they stand beside the two wells already read"
+not wholly independent: "the same hill, slope and weather the mends were built on, by another paper, in another year. A pass tells of places on this hill, not of Britain"
+rule: "as slope_feeds.py: 0.6 m of soil over a layer that leaks, everywhere. Told apart only by soil, slope, and whether a well is in the upper or lower part of the slope, parted at 227 m from the stream. Peat is run as the gley is. No depth over 0.9 m, the middle of the holes. Average weather"
+leak: "0.45 mm a day is scored, midway by ratio between 0.2 and 1; the two ends are shown"
+foretold, m, at 0.45:  # slope_wells.py forecast
+  all three: "peat 0.17 to 0.23, gley 0.21 to 0.25, podzol 0.26 and 0.28"
+  one left out: "no water from above, peat and gley 0.37 to 0.45; no quick top, 0.04, podzol 0.10; wold's evaporation, 0.34 to 0.44"
+  none of them: "0.34, podzol 0.29"
+marks:
+  1: "all three miss by 0.10 m or less in the mean, and by 0.8 or less of what one depth for every well does, 0.27 m, the read gley's mean"
+  2: "all three miss by less than each of the three arms with one left out. A mend whose arm does as well without it is dropped"
+  shown beside, no mark: "a stronger rival that knows the soil: podzol 0.45 m as the read podzol, the rest 0.27"
+expected:
+  the wells: "peat near 0.1, gley 0.2, podzol 0.5"
+  1: "an even chance. A miss of some 0.11, and 0.75 of one depth's. Podzols told too wet by 0.2, peat too dry by 0.1"
+  2: "met. No quick top comes nearest, for the peat"
+  the stronger rival: "about as good as the rule"
+if it fails: "nothing goes into the engine from this. If one mend alone earns its place, it is taken on by itself, with a test of its own"
+if it passes: "a last check at Allt a' Mharcaidh, three wells drawn weekly 1990 to 1992 in Soulsby et al. 1998, before the engine is touched"
+result:  # slope_wells.py score; means of table II, copied by the librarian and checked against the page
+  seen, m: "peat 0.06, 0.17, 0.30, 0.09, -0.02, -0.01; gley -0.03, 0.04, -0.04; podzol 0.52, 0.33. Water stands at or over the ground at four of them"
+  1: "FAIL. All three miss by 0.161 m, for 0.10. That is 0.79 of one depth's 0.205, for 0.8, which is met by a hair"
+  2: "FAIL. Without the quick top the miss is less, 0.123. Without water from above it is 0.306, with wold's evaporation 0.268, with none of the three 0.254"
+  the stronger rival: "0.193, so the rule beats it at 0.45 mm a day and at 0.2, and ties at 1"
+  against the forecast: "the peat was right, near 0.1. The gleys are far wetter than foretold, at the surface for 0.2. No quick top was to come nearest to the three; it beat them"
+so:
+  quick top: "DROPPED. It held the wet ground 0.2 m too dry. The read well it was built on stands at the driest gley spot of those measured, beside PG1 and PG2 at 0.21 and 0.32 m"
+  water from above, and measured evaporation: "each earns its place here: without either the miss grows by 0.11 to 0.15 m at 0.45 mm a day, and at both ends of the leak too"
+looked at after, no mark:
+  those two without the quick top: "0.131, 0.123 and 0.085 m at leaks of 0.2, 0.45 and 1. At 1 it tells podzol, 0.32, from the wet ground, 0.03. That arm was not the one scored and was picked out afterwards"
+  how hard the wells are to beat: "the best single depth, picked knowing the levels, 0.055 m, misses by 0.133, so most of the 0.123 is only that the hill is wet"
+  each of the two without the quick top either: "both, 0.131, 0.123, 0.085 at 0.2, 0.45, 1; measured evaporation only, 0.148, 0.231, 0.283; water from above only, 0.190, 0.165, 0.199; neither, 0.260, 0.254, 0.335. So both help at every leak, water from above least at the tightest"
+next: "those two alone, a leak of 1 mm a day, need a test of their own on wells not read. Allt a' Mharcaidh's levels are still shut. Nothing goes in the engine from this"

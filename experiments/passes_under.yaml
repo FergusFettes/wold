@@ -1,0 +1,23 @@
+# Slopes feed the ground below, less what passes under it. Building squares and two floodplains read before. Expected values written before it was run
+from: "agy, another session, 27 December 2026: let the ground under the plain carry what it can to the river, and only the rest come up. The same for slopes, by their own fall"
+rule: "what the ground carries on, by Darcy's law: transmissivity of rock and drift (sources.ground.flows, low and middle) x fall. The fall is the slope's own, or for a floodplain from the foot of its soil to the river over its width. A hillside is twice the mean distance to a stream. No number is new and none is fitted"
+score: "as downhill_nation.yaml, on the same squares"
+expected:
+  land wet in summer: "9 %, between 7.9 as it is and 10.1 with all coming up"
+  lift for fen of what it adds: "1.2 to 1.5, better than the 1.03 without it"
+  Hunworth and Boxford: "both on chalk, so most of the gain is lost: summers near 0.5 to 0.6"
+kept if: "what it adds has a lift of 1.2 or more, and more than all coming up has"
+result:  # passes_under.py; 60,245 squares
+  land wet in summer: "9.9 % by low flows, 9.8 by middle; 10.1 with all coming up, 7.9 as it is"
+  lift for fen of what it adds: "0.85 and 0.86, for 1.03 with all coming up. DROPPED: 1.2 was asked, and more than all coming up has"
+  Hunworth: "0.59 to 0.60 and 0.33 m, summer and winter; all coming up 0.37 and 0.12; as it is 0.64 and 0.46"
+  Boxford: "0.64 and 0.37; all coming up 0.37 and 0.09; as it is 0.64 and 0.38. All the gain is lost. The chalk under the lower slope could carry 8 to 10 mm a day, far more than comes"
+  with till holding water: "15.5 % of land wet in summer; what is added 1.06"
+against the forecast: "the two floodplains as foretold. The lift wrong in its direction"
+looked at after, no mark:
+  where fen is: "72 % of fen off peat lies on squares whose ground carries 20 m2 a day or more, 54 % of the land. The limit dries just those"
+  out of reach: "49 % of fen off peat is on squares with no floodplain. A rule that only wets floors under floodplains cannot find it"
+  all coming up, by ground: "what it adds has a lift of 0.99 on open ground, 1.52 on middling, 1.07 on tight"
+why, perhaps: "the flows are medians of pumped holes and lean high, and a plain is fed by more than its own square: at Boxford the head in the gravel stands within 0.1 m of the water in the peat over it (river_soil_water.yaml). Not tested"
+so: "the limit goes out of the engine again. Fen wants a place inside the square where ground water comes up, floodplain or not. seepage.yaml looked for such places by 50 m pixel. It FAILED: 2.14 times chance, where the lowest ground of the same area has 3.38, and it made wold's own wet ground worse placed. Only well over the stream, where height is blind, did it tell anything, and there the shape of the ground did as well without rock"
+code: "`Places.under` stood in the engine at c9747c8, where passes_under.py runs. It is taken out since"

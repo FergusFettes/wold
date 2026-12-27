@@ -36,11 +36,13 @@ from ..rivernet import Net, feeders, pieces
 from . import water as eq
 from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
 
-_COMPILED_WITH = "4d12178260d6"  # scripts/compiled_with.py
+_COMPILED_WITH = "9bea11a2d798"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
 BANK = "riverbank"
+DOWNHILL = ("floodplain", "valley_floor", "lower_slope", "mid_slope", "upper_slope", "steep")  # from the foot up; parts of a kind, as `lower_slope, bog`, stand side by side
+FOOT = 2  # places in DOWNHILL up to which ground water comes out: the floodplain, valley floor and lower slope
 FLOODED = (BANK, "floodplain")  # ground a river in flood reaches
 FEN_GROUND = ("floodplain", "valley_floor")
 FEEDBACK = {"off": None, "on": "grass", "grass": "grass", "bare": "bare"}  # what lies between crowns
@@ -216,6 +218,7 @@ class Under(NamedTuple):
 
     area: np.ndarray
     by_river: np.ndarray  # (habitats,)
+    rank: np.ndarray  # (habitats,), place in DOWNHILL; -1 where none gives to it, or for all if no slope feeds the ground below
     height: np.ndarray
     cap: np.ndarray
     cap_top: np.ndarray
@@ -248,6 +251,7 @@ class How(NamedTuple):
     beta: float
     days: float
     mean: bool
+    power: float  # of the soil's fullness, for the share of the rain left over that passes it; 0 for none until it is full
 
 
 class Months(NamedTuple):
@@ -302,8 +306,8 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
-    area, by_river, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean = rules
+    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, sy, top_table, recession, near, sea = under
+    soil_level, table_level, steps, beta, days, mean, power = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -312,6 +316,13 @@ def _months(stores, under, rules, months, done, joined, r, squares):
         n, how = steps[r, j], soil_level[r]
         g = np.int64(r) if area.shape[0] > 1 else 0  # one ground for all runs, or one each
         dt = 1.0 / n
+        downhill = rank.max() >= 0
+        order = np.argsort(-rank, kind="mergesort") if downhill else np.arange(H)  # from the top down
+        wide, comes = np.zeros(len(DOWNHILL)), np.zeros(len(DOWNHILL))  # land of each rank, and mm over the place on its way to it
+        if downhill:
+            for h in range(H):
+                if rank[h] >= 0:
+                    wide[rank[h]] += max(area[g, j, h], 0.0)
         fills, shut, enters = np.zeros(H), np.zeros(H), np.zeros(H)  # over each floor: water when full, and the shares that leave sideways and come through in a step
         for h in range(H):
             if base[g, j, h] > 0:
@@ -330,10 +341,19 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                 passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
             for _ in range(n):
                 gain, straight = 0.0, 0.0
-                for h in range(H):
+                comes[:] = 0.0
+                for h in order:
                     a = area[g, j, h]
                     if a <= 0:
                         continue
+                    below_it = -1  # the next kind of ground down that this place has; the stream if none
+                    arrives = 0.0
+                    if downhill and rank[h] >= 0:
+                        arrives = comes[rank[h]] / wide[rank[h]]
+                        for q_ in range(rank[h] - 1, -1, -1):
+                            if wide[q_] > 0:
+                                below_it = q_
+                                break
                     p, e0 = pr[r, j, m] * dt, pet[r, j, m] * dt
                     reach, below = 0.0, 0.0
                     river = 2 <= table_level[r] <= 3 and by_river[h]
@@ -362,16 +382,17 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         rise, drain = 0.0, p - pi - e
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h])
+                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h], power)
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
                             soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
-                            top_roots[g, j, h], reach, dt)
+                            top_roots[g, j, h], reach, dt, power)
                         passed[r, j, h] += spill
                         drawn_top[r, j, h] += top
                     if table_level[r] > 0 and base[g, j, h] > 0 and not river:
                         # The floor takes the soil's drainage; what the soil under this water lacks, it takes back.
                         x = held[r, j, h] + drain - rise if perched else held[r, j, h] + drain
+                        x += arrives
                         out_of_table = 0.0 if perched else rise
                         full = fills[h]
                         if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
@@ -427,18 +448,24 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             roots_end, roots_start = beta ** (100 * ends), beta ** (100 * below)  # share of the roots under water
                             wet[r, j, h] += (roots_end * (1 - start) + roots_start * start) * dt
                             deep[r, j, h] += (ends + (below - ends) * start) * dt
-                        flux[r, j, 3] += a * over
-                        if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the stream, not the table
-                            straight += a * leak
+                        if below_it >= 0:
+                            comes[below_it] += a * over
+                        else:
+                            flux[r, j, 3] += a * over
+                        if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the ground below or the stream, not the table
+                            if below_it >= 0:
+                                comes[below_it] += a * leak
+                            else:
+                                straight += a * leak
                             gain += a * (down - out_of_table)
                         else:
                             gain += a * (leak - out_of_table)
                     elif river:
-                        straight += a * (drain - rise)
+                        straight += a * (drain - rise + arrives)
                         if limited:
                             left -= a * rise
                     else:
-                        gain += a * (drain - rise)
+                        gain += a * (drain - rise + arrives)
                     caught[r, j, h] += pi
                     evap[r, j, h] += e
                     want[r, j, h] += d
@@ -456,6 +483,15 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     if 2 <= table_level[r] <= 3 and table[r, j] < sea[g, j]:
                         out -= sea[g, j] - table[r, j]
                         table[r, j] = sea[g, j]
+                    if downhill and out > 0:  # ground water comes out over the foot of the slope, evenly; what no floor there has room for goes on to the stream
+                        foot = wide[: FOOT + 1].sum()
+                        spread, out_now = out / foot if foot > 0 else 0.0, out
+                        for h in range(H):
+                            if 0 <= rank[h] <= FOOT and area[g, j, h] > 0 and base[g, j, h] > 0 and loose[g, j, h] <= 0:
+                                taken = min(spread, max(fills[h] - held[r, j, h], 0.0))
+                                held[r, j, h] += taken
+                                out_now -= area[g, j, h] * taken
+                        out = out_now
                 else:
                     out = gain
                 flux[r, j, 3] += out + straight
@@ -486,6 +522,8 @@ class Engine:
     snow: str = "month_mean"  # or "drawn_days"
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
+    passes: float = 0.0  # over 0: the share of the rain that evaporation leaves which passes a soil not yet full, its fullness to this power; 0: none passes until it is full
+    downhill: bool = False  # true: what one kind of ground sheds runs on to the next below it, and ground water comes out at the slope's foot; false: both go to the stream
     rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
     net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told
     net_land: np.ndarray | None = None  # (places,), how much land each has, in any unit; None for all alike
@@ -799,10 +837,10 @@ class Engine:
         rounds, streams = self._rounds()
         given = (
             Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
-            Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), *(by_habitat(v) for v in (
+            Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean"),
+            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes)),
             Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),
@@ -815,6 +853,11 @@ class Engine:
         self.sent = gave
         self.books[..., :4] += flux
         return f, sums, grows, water
+
+    def _ranks(self) -> np.ndarray:
+        """Each habitat's place in DOWNHILL, by the name before any comma; -1 for the rest, and for all without `downhill`."""
+        kinds = [h.split(",")[0] for h in self.places.habitats]
+        return np.array([DOWNHILL.index(k) if self.downhill and k in DOWNHILL else -1 for k in kinds])
 
     def _rounds(self) -> tuple[list, tuple]:
         """The rounds of work for `_months`, each a list of (run, places) that go side by side, and the places that feed each place's stream."""
