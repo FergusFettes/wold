@@ -130,7 +130,7 @@ def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] |
 def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
     """The places with each kind of dry land split in free ground and tight ground side by side. Each part is its share of that land, (places,), the
     depth (m) of the layer that lets little water down, and the mm a day it does let down. Names of tight ground end in `, tight 1` and on.
-    Riverbank, floodplain, bog and fen stay whole."""
+    Riverbank, floodplain, bog and fen stay whole. Any `perch` and `perch_leak` the places already carry are replaced by these parts."""
     shares = np.stack([np.broadcast_to(s, len(p.names)) for s, _, _ in parts])
     if (shares < 0).any() or (shares.sum(0) > 1 + 1e-9).any():
         raise ValueError("shares of tight ground must lie in 0 to 1 and add up to no more than 1")
@@ -153,7 +153,8 @@ def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
 
 def perched(p: Places, middle: float = PERCH_MIDDLE[1]) -> Places:
     """The places with dry land parted by the layer of `held.perch_shares`, at its depth and leaks, by each place's mean slope.
-    Needs `slope`, rise over run, and the `to_channel` the engine's layer asks for. Ground the rule leaves free stays as it was."""
+    Needs `slope`, rise over run, and the `to_channel` the engine's layer asks for. Ground the rule leaves free stays as it was,
+    but any `perch` layer the places already carry is replaced by this one, not kept beside it."""
     if p.slope is None:
         raise ValueError("ground over a layer needs `slope`, rise over run")
     slope = np.broadcast_to(np.asarray(p.slope, float), p.area.shape)

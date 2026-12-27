@@ -19,7 +19,7 @@ MONTH = np.arange(12)
 WINTER = [11, 0, 1, 2]
 RAIN = (900.0, 1400.0, 1900.0, 2400.0)  # mm a year
 SLOPES = (1.0, 3.0, 6.0, 11.0, 20.0)  # degrees
-PET = (620.0, 510.0)  # mm a year asked on hills, by warmth and by the sun (experiments/evaporation_peat.yaml)
+PET = (620.0, 510.0)  # mm a year asked on hills, by warmth and by the sun: an assumed pair, 110 apart, within the 80 to 140 less by the sun on hills (experiments/height_evaporation.yaml); the pair itself is in no experiment (sun_wind_evaporation.yaml has 586 and 499 over 1,500 mm of rain)
 WAY_M, SOIL_M, WET_M, YEARS = 140.0, 0.6, 0.4, 6
 
 
