@@ -1,0 +1,16 @@
+# How much more water do trees take than grass, and does wold know it? Building: one valley, read for the first time here; no forecast was written before the look
+issue: 5
+why: "agy's review doubted wold's rain caught by leaves, a flat 0.30 of rain with no cap. Rivers cannot say, as few of their valleys are wooded"
+measured: "Coalburn, 1.5 km2 of hill in Kielder forest, bounded by a ditch. Grass until 1972, then ploughed and planted; canopy closed throughout by 1996, near a third felled from 2016. Rain, river and FAO-56's evaporation, 1967 to 2022 (Birkinshaw 2025, https://doi.org/10.5285/88d72918-324e-42a8-a4f2-bbbc322814ff, Open Government Licence)"
+run: "wold's own square, one soil layer, rain past the soil at power 2, the valley's own rain and asked evaporation, warmth of a usual year; no bog floor, though the hill is peaty. The asked evaporation before 1990 is cut by a tenth, as the data's notes say it is of a higher kind. Nothing fitted"
+result:  # coalburn.py; rain less river, mm a year, with the error of the mean over years; then wold
+  grass, 1967 to 1971: "472 ±21; wold 422. Asked 422"
+  ploughed, trees young, 1976 to 1980 and 1986 to 1989: "412 ±19 and 398 ±19; wold as grass 431 and 436"
+  closed conifers, 1996 to 2003, four storage gauges: "590 ±17; wold as forest 597, of it 430 from leaves; as grass 443"
+  closed conifers, 2004 to 2014, one tipping gauge: "761 ±26; wold as forest 657"
+care:
+  - "the last span is on another gauge, raised by 14 % by its keepers. Rain there is 246 mm over the span before, and nearly 0.7 of that is told as used. Either trees catch more as they grow, or the raising is too much; not known which"
+  - "one valley, and spruce. The total is right; the split between leaves and roots is not measured here. Oak in leaf half the year is not tried"
+so:
+  - "wold's leaves are about right for closed conifers on a wet hill. No cap is added"
+  - "grass on this hill used no less than FAO-56 asks, 1.12 of it. So it gives no ground to say that plants on wet hills drink less than asked, and the 90 mm that wold's clean valleys lack (water_books.yaml) is likelier in the rain. One valley, five years"
