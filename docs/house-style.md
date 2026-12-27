@@ -10,6 +10,8 @@ How wold is kept, so that weald, wights and palimpsest can be kept alike. Copy w
 | `tests/` | made-up data only: a fresh clone passes with `uv sync && uv run pytest`, no downloads |
 | `checks/` | scores against measurements: `cards.yaml`, `about.yaml`, `c<card>_<number>_<name>.py`, `data/`, `results/` |
 | `experiments/` | records of what was run, a script and a `.yaml` of the same name. Kept as they ran, under the names that commits give them. What a sister package or a second kind of run needs moves into the library, and the old file calls it. What imports a sister package stays |
+| `AGENTS.md`, `CLAUDE.md` | agent entry points (`CLAUDE.md` holds `@AGENTS.md`): repo-specific checks, data tiers and links to `wold/docs/protocol.md` and the shared exposure ledger |
+| `docs/protocol.md` | canonical cross-repo validation, profile, calibration and ceremony rules (kept in `wold`, followed by `weald`, `wights` and `palimpsest`) |
 | `docs/architecture.md` | how it is built now: one flow with named arrows, one table that names every module (a test holds it to the code), the rules that hold throughout |
 | `docs/first-picture.md` | from a clone to a picture in three commands, tried in an empty folder. What can be fetched is fetched by a command, the rest is named with its reason |
 | `docs/public.md` | everything the top level offers, each name in one line, with an example that runs |
@@ -40,7 +42,7 @@ They are not a package of their own: some 350 lines do not earn one, and leaning
 
 - Every number has a source, or is called what it is: `prior` (assumed), `measured` (fitted to measurements here), `adapted`, `published`; `fitted` where it was moved until the results looked right.
 - `read` says how the source was read: `source`, `secondhand`, `unread`, `none`.
-- A test fails when a function, a number inside one, or a table in the listed modules has no record, or a record no longer fits the code. List every module that holds a number.
+- A test fails when a modelling function, a number inside one, or a table in the listed modules has no record, or a record no longer fits the code. Private helpers (`_...`) containing no non-plain numeric literals do not need manual `plumbing` entries. List every module that holds a number.
 - `<package> provenance paper/tables` writes the tables the paper prints; a test holds them to the code.
 
 ## The public face
