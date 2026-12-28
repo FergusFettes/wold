@@ -36,6 +36,7 @@ def terrain(data, at, workers):
         for r, c in at.astype(int) * 20:
             yield a[r:r + 220, c:c + 220]
 
+    pair(next(boxes(z)), next(boxes(line)))  # compile once before forking
     with ProcessPoolExecutor(workers) as pool:
         return np.array(list(pool.map(pair, boxes(z), boxes(line), chunksize=16)))
 
@@ -55,19 +56,27 @@ def main(data, workers, count):
     clay = np.isin(np.nan_to_num(pan.before(store)["superficial_class"][r, c]).astype(int), [pan.SUPERFICIAL.index(k) for k in pan.CLAYEY])
     parts = terrain(data, at, workers)
     print("squares, mean way by arm", len(s), np.nanmean(parts[:, :, 0], axis=(0, 2)), flush=True)
+    # Weather is shared across places. Reuse a growth only when all
+    # inputs match within the same seed, including the slope for tight rock.
+    changed = (parts[:, 0] != parts[:, 1]).any(axis=1)
+    print("changed fifths", (changed & np.isfinite(parts[:, 0, 0])).sum(), flush=True)
     for seed in range(3):
         shares = []
+        bog = np.zeros_like(parts[:, 0, 0])
         for way, drain, slope in parts.transpose(1, 2, 0, 3):
             tight = pan.peat_ground.tight("weather.npz", "units.npz", np.arange(len(s)), slope=slope)
-            bog = np.zeros_like(way)
+            run = np.isfinite(way) & (changed if shares else True)
             jobs, indices = [], []
             for soil in ("tight", "free"):
-                row, col = np.nonzero((tight == (soil == "tight")) & np.isfinite(way))
+                row, col = np.nonzero((tight == (soil == "tight")) & run)
                 for b in np.array_split(np.arange(len(row)), 1 + len(row) // 500):
                     if len(b):
                         i, j = row[b], col[b]
                         indices.append((i, j))
                         jobs.append((path, s[i], way[i, j], drain[i, j] * way[i, j], clay[i], soil, "sun", "working", seed))
+            if not shares and seed == 0:
+                with ProcessPoolExecutor(1) as warm:
+                    warm.submit(pan.one, jobs[0]).result()
             with ProcessPoolExecutor(workers) as pool:
                 for ix, result in zip(indices, pool.map(pan.one, jobs), strict=True):
                     bog[ix] = result[-1]
