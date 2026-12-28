@@ -1,0 +1,14 @@
+status: building
+issue: 52
+start: 2026-12-28
+stop_by_utc: 2026-12-28
+agenda: |
+  Forest memory closed. Of the open Winnow issues only this one had
+  a working label at the start. One of two places taken.
+decision: |
+  For #33, when can steady rain stand in for scattered or bunched
+  wet days? Map summer soil drainage, discharge after storage and
+  unmet root demand, both means and the worst tenth for each.
+  Allow 9 mm (three days of demand) per summer in each statistic,
+  an assumed tolerance. Require it in every paired seed and pattern.
+  Test a bias adjustment from scattered days on bunches alone.
