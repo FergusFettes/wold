@@ -532,6 +532,8 @@ class Engine:
     net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told
     net_land: np.ndarray | None = None  # (places,), how much land each has, in any unit; None for all alike
 
+    double_slope: bool = False  # uniform recharge travels half the strip on average (docs/mound.md)
+
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
         if self.level not in ("start", "mean"):
@@ -569,6 +571,8 @@ class Engine:
     def _derive(self) -> None:
         """What follows from the ground: what the soil holds, how water moves in it, and the floors under bog, fen and floodplain."""
         p = replace(self.places, **{k: getattr(self.ground, k) for k in GROUND})
+        if self.double_slope and p.slope is not None:
+            p = replace(p, slope=2 * p.slope)  # only the driving slope, never the mound length
         self.boggy, p = self._boggy(p)
         self.fenny, p = self._fenny(p)
         self.silty, p = self._silty(p)
