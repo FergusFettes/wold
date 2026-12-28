@@ -155,6 +155,29 @@ def parted(bog, way=300.0):
     return Grown(1000, 1000 - 100 * np.arange(len(bog)), bog, np.zeros(bog.shape[:2]), open_, way=np.full((n, 5), way), tan=np.full((n, 5), 0.01))
 
 
+@pytest.mark.parametrize("by_class", [False, True])
+def test_mapped_bog_has_the_same_base_status_as_grown_bog(ground, monkeypatch, by_class):
+    read = exchange.read_cells
+    bog = np.arange(5) == 0
+    marked = bog[:, None] & [False, False, True] if by_class else bog
+
+    def mapped(*args, **kwargs):
+        p, fields = read(*args, **kwargs)
+        return dataclasses.replace(p, bog=marked, fen=np.arange(5) == 1), fields
+
+    monkeypatch.setattr(exchange, "read_cells", mapped)
+    history = dataclasses.replace(parted(np.zeros((1, 5, 5))), bog=bog[None].astype(float), way=None, tan=None)
+    grown = ground(1, grown=history).forcing(range(1))["base_status"][0]
+    today = ground(1)
+    base = today.forcing(range(1))["base_status"][0]
+    raw = ground(1, bog_soil=False).forcing(range(1))["base_status"][0]
+    np.testing.assert_array_equal(raw, np.float32(0.4))
+    assert base[0, 0, 2] == grown[0, 0, 2] == np.float32(0.1)
+    expected = raw.copy()
+    expected[today.at] = np.where(marked.reshape(5, -1), exchange.PEAT_BASE, raw[today.at])
+    np.testing.assert_array_equal(base, expected)
+
+
 def test_bog_takes_its_parts_of_the_slopes_and_no_other_ground(ground):
     bog = np.zeros((1, 5, 5))
     for n in range(5):
