@@ -122,7 +122,7 @@ STREAMS = {
     "next_east": ("cells", "for cells with a stream of their own: how far east the next such cell lies that this stream runs into. nan elsewhere, and where the stream ends or leaves the box and its margin of a kilometre"),
     "next_south": ("cells", "how far south the next one lies"),
 }
-MORE = ("units", "parts", "streams", "depth_class")
+MORE = ("units", "parts", "convergent", "streams", "depth_class")
 COASTS = ("next", "carried")
 MARGIN_M, STREAMS_MARGIN_M = 1000, 5000  # fine ground about a box; the least with which its streams are the same wherever its edge lies
 
@@ -137,6 +137,7 @@ class Rules:
     follow: str = "arrows"
     beds: str = "even"
     parts: bool = False  # each cell's free ground in fifths by its drainage, `habitat.fifths`
+    convergent: bool = False
     streams: bool = False  # which cell's stream each cell drains to, `habitat.cell_streams`
 
     def __post_init__(self):
@@ -351,7 +352,7 @@ def _share(ground: dict | None, shape) -> np.ndarray:
 def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None = None, context: Grid | None = None,
              runoff: np.ndarray | None = None, water_mode: str = "present", flood_rule: str = "path",
              scratch=None, group_px: int = split.GROUP_PX, block: int = 128, heights: str = "water",
-             follow: str = "arrows", beds: str = "even", bands=(), parts: bool = False, streams: bool = False, margin: float = MARGIN_M) -> tuple[dict, dict]:
+             follow: str = "arrows", beds: str = "even", bands=(), parts: bool = False, streams: bool = False, margin: float = MARGIN_M, convergent: bool = False) -> tuple[dict, dict]:
     """Habitat fields for a box, and diagnostics. Terrain is read `margin` m past the box.
     `context` is a wider box whose OS Terrain 50 rivers carry in the water that drains from outside.
     `runoff` is mm a year per cell; the margin takes the edge's, unless it covers the margin too. `scratch` is a directory: with it, basins are routed in turn,
@@ -362,7 +363,7 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
         runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
     if runoff.shape == grid.shape:
         runoff = np.pad(runoff, halo, mode="edge")
-    rules, box = Rules(water_mode, flood_rule, heights, follow, beds, parts, streams), Box(grid, fine, f, halo, plan, terrain, runoff)
+    rules, box = Rules(water_mode, flood_rule, heights, follow, beds, parts, convergent, streams), Box(grid, fine, f, halo, plan, terrain, runoff)
     up = hill_lift(raw, grid)
     if scratch is None:
         h, tally = _whole(raw, box, rules, _on_pixels(up, grid, f), context)
@@ -424,7 +425,7 @@ def _pixels(raw: Raw, box: Box, rules: Rules, context: Grid | None):
     core = (slice(halo * f, -halo * f),) * 2
     fifths = {}
     if rules.parts:
-        channel = habitat.hollows(i["z"], i["water"], _natural(i), px.area_km2, fine.res)
+        channel = habitat.hollows(i["z"], i["water"], _natural(i), px.area_km2, fine.res, convergent=rules.convergent)
         fifths = {k: v[halo:-halo, halo:-halo] for k, v in habitat.fifths(i["z"], habitat.free_share(px), channel, fine.res, f).items()}
     if rules.streams:
         fifths |= {k: v[halo:-halo, halo:-halo] for k, v in habitat.cell_streams(px.meets, px.flow, px.down, f).items()}
@@ -473,13 +474,13 @@ def _in_bands(raw: Raw, box: Box, rules: Rules, how: Parts, bands: Sequence[floa
     return out, tally
 
 
-def _block_fifths(px, free: np.ndarray, top: int, left: int, res: float, f: int) -> dict[str, np.ndarray]:
+def _block_fifths(px, free: np.ndarray, top: int, left: int, res: float, f: int, convergent: bool) -> dict[str, np.ndarray]:
     """`habitat.fifths` of a block whose first pixel is (top, left), with channels looked for as far round it as ways count."""
     far = math.ceil(habitat.P["hollow_far_m"] / (res * f) + 1) * f
     a, b = max(top - far, 0), max(left - far, 0)
     w = slice(a, top + free.shape[0] + far), slice(b, left + free.shape[1] + far)
     z = np.asarray(px.z[w], "float64")
-    channel = habitat.hollows(z, np.asarray(px.water[w]), np.asarray(px.course[w]) & ~np.asarray(px.dug[w]), split.routing(px, w).count * (res * res / 1e6), res)
+    channel = habitat.hollows(z, np.asarray(px.water[w]), np.asarray(px.course[w]) & ~np.asarray(px.dug[w]), split.routing(px, w).count * (res * res / 1e6), res, convergent=convergent)
     r, c, whole = (top - a) // f, (left - b) // f, np.zeros(z.shape)
     whole[top - a : top - a + free.shape[0], left - b : left - b + free.shape[1]] = free
     on = slice(r, r + free.shape[0] // f), slice(c, c + free.shape[1] // f)
@@ -563,7 +564,7 @@ def _by_basin(raw: Raw, box: Box, rules: Rules, how: Parts, up: np.ndarray | Non
                 free = habitat.free_share(p) if rules.parts else None
                 h = habitat.summarise(p, f, gr["base_status"][core] if gr else None, geology, _on_pixels(up, grid, f, slice(r, r1), slice(c, c1)))
                 if rules.parts:
-                    h |= _block_fifths(px, free, (r + halo) * f, (c + halo) * f, res, f)
+                    h |= _block_fifths(px, free, (r + halo) * f, (c + halo) * f, res, f, rules.convergent)
                 for k, v in h.items():
                     out.setdefault(k, np.full((*grid.shape, v.shape[-1]), np.nan))[r:r1, c:c1] = v
                 t = _tally(z[core], p.area_km2, water[core], {})
@@ -622,6 +623,8 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         raise ValueError(f"unknown habitat preset {habitat_preset!r}; choose from {habitat.PRESETS}")
     if odd := set(more) - set(MORE):
         raise ValueError(f"nothing called {sorted(odd)} to add; choose from {MORE}")
+    if "convergent" in more and "parts" not in more:
+        raise ValueError("convergent needs parts")
     if {"parts", "streams"} & set(more) and not habitat_preset:
         raise ValueError("parts and streams need habitats")
     if margin < MARGIN_M or (scratch is not None and margin != MARGIN_M):
@@ -714,7 +717,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
             about, _ = climate_fields(raw, grid.refine(1, pad_cells=n), plan)
             about = habitat.runoff(about["pr"], about["pet"])
             about[n:-n, n:-n], runoff = runoff, about
-        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights, follow=follow, beds=beds, bands=bands, parts="parts" in more, streams="streams" in more, margin=margin)
+        h, diag = habitats(raw, grid, plan, habitat_preset, terrain, context, runoff, water, floodplain, scratch, heights=heights, follow=follow, beds=beds, bands=bands, parts="parts" in more, convergent="convergent" in more, streams="streams" in more, margin=margin)
         named = {k: h.pop(k) for k in STREAMS if k in h}
         fifths = {k: h.pop(k) for k in PARTS if k in h}
         if "depth_to_bedrock" in full:
