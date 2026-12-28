@@ -24,7 +24,7 @@ result:
   unseen point, Sy unknown: "4.20 cm from the stream alone; shallow well at 10, 30, 60, 90 m leaves 2.38, 1.48, 0.96, 0.93. The well finds the yield, not the layout"
   with errors of up to half the tolerance: "Sy unknown 4.23, then 2.33 at 10 m and 0.92 at 60 m; Sy known 0.61, then 0.57 and 0.61"
   outside the family: "two gaps in a dipping layer, and a layer that starts 35 m up, both fit and give no warning. With errors, Sy known and a well at 10 m the second's range misses, 6.23 for 6.26 cm. A tight wall from top to base at 40-50 m fits nothing: 0.785 mm at best for 0.25 allowed"
-changed after a first look: "pair.py first allowed the full 0.25 mm, and pairs strayed to 0.28 on days between and on the finer mesh; it now asks for 0.2. The arm with errors was added after the arm without. All else ran once"
+changed after a first look: "pair.py first allowed the full 0.25 mm, and pairs strayed to 0.28 on days between and on the finer mesh; it now asks for 0.2. Gap against whole with K free still strays, 0.335 by day 30, and is not used here. The arm with errors was added after the arm without. All else ran once"
 limits:
   - "Head is the rise over a full, flat, steady table. It gives no depth to water, no water held above the table, no perched water under dry ground, no seepage at the surface and no season. A few centimetres of table are not a measure of topsoil wetness"
   - "Sy stands for all that drains or fills above the table, at once. Real shallow ground gives a yield that changes with depth and time"
