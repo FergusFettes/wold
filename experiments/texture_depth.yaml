@@ -1,0 +1,37 @@
+status: building
+question: Would accepting shallower samples give card 4.2 enough fine soils?
+base: 261b820
+run: uv run python experiments/texture_depth.py
+inputs: >
+  Public WoSIS build files and surveys as in texture_support.yaml. Deterministic.
+  Of 252 classified profiles, 246 distinct site IDs. The 24 fine represent 20 IDs.
+  Of 135 complete profiles, four sites supply two each. Omit both at each such
+  site from the paired comparison. The script prints each pair by site ID.
+method: >
+  Cut each measured layer at 10, 20 or 30 cm and apply card 4.2 within that
+  depth. Require continuous coverage of all three fractions to the cut.
+  Count distinct sites per class with the WoSIS label Circa 100 m at each cut.
+  Compare classes across depths separately on all single complete profiles,
+  whatever their location label. These are cuts of the same layer averages.
+sites labelled circa 100 m, coarse medium fine:
+  10 cm: [95, 15, 8]
+  20 cm: [92, 15, 8]
+  30 cm: [89, 15, 8]
+paired: >
+  Against 30 cm at 127 sites, always coarse agrees at 94. The top 10 cm agrees
+  at 123 and the top 20 cm at 126. At 10 cm two of 20 medium become coarse
+  and two of 13 fine become medium. At 20 cm only one medium becomes coarse.
+  All 94 coarse stay coarse. Only 96 profiles have a layer break within 30 cm
+  (69 coarse, 16 medium, 11 fine). The other 31 agree by construction.
+# sites, agreements gained over always coarse at 10 and 20 cm
+by survey:
+  GB-SCT-NSIS1: [94, 6, 7]
+  WD-WISE: [15, 9, 10]
+  WD-eSOTER: [18, 14, 15]
+reading: >
+  Keep 30 cm. Neither shallower cut brings the fine count to ten even taking
+  the location labels at face value. Three of the eight fine at 30 cm have
+  both coordinates within 0.00005 degrees of whole minutes, consistent with
+  rounding to minutes then printing four decimals. Actual error is unknown.
+  Agreement within a profile says little about how well a map places fine
+  soil or how far roots reach. No model or score changed.
