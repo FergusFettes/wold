@@ -1,0 +1,80 @@
+issue: 63
+status: building
+question: "The mound taken over the whole strip and the slope term at twice its rate, each alone and both: do they bring the engine's water nearer to a hill resolved from stream to divide, and what do they do to the peat that is grown on it?"
+run: |
+  uv run python experiments/mound_slope.py     all parts, or one of: same clock water pulse bog steady test thin peat low grid. The longest takes 55 s. Rain's histories are seeds 0 to 3, the peat run's 0 and 1
+choices: >
+  Synthetic. The two by two of mound_length.yaml. now: the engine as it is. mound: its rate over 4. slope: its rate times 2. both. No library code is changed: the mound goes as 1 / way^2 and the slope as slope / (2 way), so a way and a slope given to the engine make each of the four exactly.
+  Tight loam 0.5 m deep and bog 2 m deep, 100, 300, 600 m from stream to divide, slopes 0, 0.01, 0.05, 0.2, 800, 1,140, 1,600 mm of rain, evaporation 500 mm, 8 degrees; two soil layers, grass and 20 steps a month, as history.peat.bogs has them.
+  Months of rain vary as in the peat run, and all four ways and the resolved hill get the same months. 30 years, the first 10 left out
+the resolved hill: >
+  200 cells, each with the engine's own compiled rules for soil, rise and drying moss, so only the way water moves sideways differs. In soil it moves by S h_t = K (b h_x + s h)_x, and what stands over the ground runs off. In bog it runs downhill at the engine's own loose_flow by depth, cell by cell, with no mound.
+  The same code with one cell and the engine's leak gives Engine.year's monthly depth, roots under water and outflow within 5e-12, on all four ways, 12 hills and 30 years: so what is compared is the engine
+main: "origin/main at 61cc6f6 has the engine, history and physics folders as this branch has them. Issue 63 is open, with no pull request on it"
+result:
+  draining alone:  # 1 / mean stay of even rain over the resolved hill's, loam, 300 m, slopes 0, 0.01, 0.05, 0.2
+    now: "3.29, 1.25, 0.66, 0.54"
+    mound: "0.82, 0.67, 0.54, 0.51"
+    slope: "3.29, 1.72, 1.16, 1.04"
+    both: "0.82, 1.14, 1.04, 1.01; 0.82 to 1.14 over all lengths"
+    the last of it: "the slowest rate alone is right with the mound on the flat, 1.000 for 4.000. On a slope no one store has it: both give 0.96, 0.27, 0.07 at 300 m. That tail is of water nearly gone"
+  tight soil, wet all year:
+    water: "HARDLY MOVES. The four ways differ by 3 mm of depth in the mean of 36 hills, and by 28 on the one that drains best, 100 m at 0.2 under 800 mm. For 79 to 99 % of what leaves runs off the top of full soil. Miss of the year's mean depth 7 mm on the flat; on slopes now 8, mound 9, slope 5, both 6"
+    near the surface: "time within 0.1 m is 0.02 to 0.03 too high in the mean on every way"
+    what is left: "the miss is of one store for a hill, not of its rate: the resolved hill has a drier foot"
+  bog on a slope:  # mean size of the miss over 27 hills: winter, summer, year's depth, mm; roots under water in warm months; peat laid in 1,000 years on that water, m
+    now: "22, 20, 21; 0.039; 0.046"
+    mound: "19, 17, 18; 0.032; 0.035"
+    slope: "18, 16, 17; 0.033; 0.042"
+    both: "8, 8, 8; 0.015; 0.019"
+    by slope, 300 m, 1,140 mm: "year's depth too deep by 27 mm now at 0.01, and too shallow by 6 and 21 at 0.05 and 0.2. Both: +9, -4, -7. The mound alone: +1, -20, -27, so it is worse from 0.05 up"
+    near the surface: "0.34 of time and ground within 0.1 m at 0.01 on the resolved hill, 0 now, 0.19 with the mound and 0.04 with both. One store stands on one side of the line or the other, so this count is a poor judge of it"
+  bog by the whole equation, steady rain, mound and all:  # mean size of the miss of depth, mm, at slopes 0, 0.01, 0.05, 0.2
+    now: "133, 35, 13, 20"
+    mound: "91, 12, 20, 28"
+    slope: "133, 39, 10, 5"
+    both: "91, 13, 5, 8"
+    flat bog: "even mended the engine's flat bog stands 50 to 115 mm too low, for its mound pulls with the whole 2 m of peat where the loose peat can carry it only near the top. So the mend is a step towards it and not past it, and what is left is the law and not the length"
+    the slope term: "on a long slope the depth of the mean water asks for e times the rate now, 31 mm lower; twice gives 21. Twice is right for soil, whose flow goes as the water in it"
+    no mound in the runs above: "costs 3 mm of depth at most, on 100 m at 0.01: the stream draws the water down for 1 / (fade x slope), 3 m there"
+  the first response:  # 50 mm more in one month, 300 m, 1,140 mm
+    soil: "in April 0.4 mm of it goes sideways within the month on the resolved hill and 0.00 on every way, the rest over the top on all. In August at 0.2: 0.57 for 0.07 now, 0.06 mound, 0.16 slope, 0.15 both. No way mends it: rate cannot, for that water leaves from beside the stream"
+    bog: "44 to 47 mm of it are gone within the month in April and November on the resolved hill, 40 to 49 on the four ways, none always nearest. Where they differ it is by evaporation: moss dries at 0.15 m, and one store crosses that all at once"
+  peat grown, 11,700 years of history.peat.bogs:  # mean change of its depth, m, at slopes 0, 0.01, 0.05, 0.2, for rains of 800 to 1,600 and 100 to 1,000 m
+    now: "2.68, 2.53, 2.20, 1.63"
+    mound: "+0.85, +0.54, +0.20, +0.04"
+    slope: "0, -0.11, -0.34, -0.45"
+    both: "+0.85, +0.28, -0.24, -0.44. Single hills from -1.26 to +1.69"
+    peat lost whole: >
+      with the slope term doubled three hills of 36 fall from 1.2 to 1.4 m to about 0.1, at 800 mm on 0.05 and 0.2 and 1,140 mm on 0.2. That is another rule: peat of 0.3 m runs dry in summer, and a dry store tells the depth of the table under the place, 5 m here, which the peat then takes for its water.
+      The resolved hill, asked the same way, loses more of it still: at 800 mm on 0.05 it would lay 0.003 m by that count and 0.16 by depth to the floor. With the ground 1 m over its table none of the three is lost, and both give +0.46, +0.16, -0.02, -0.10
+the forecast against the part: >
+  both rights the draining and brings bog water to a third of its miss. But history/peat.py says its flat ground already grows far too much peat, and there both adds 0.85 m, all of it the mound; on slopes it takes peat away, by a rule for dry stores that has not been looked at.
+  So the better part may well make worse the map the main run rests on, until those two are seen to. No real place was looked at
+the least test:  # run here as `test`; engine's rate over 1 / mean stay of the resolved hill, 300 m of loam, flat and at 0.05
+  now: "3.29, 0.66: fails both"
+  mound: "0.82, 0.54: fails the slope"
+  slope: "3.29, 1.16: fails the flat"
+  both: "0.82, 1.04: passes"
+  code: |
+    @pytest.mark.parametrize("slope", [0.0, 0.05])
+    def test_a_tight_slab_holds_rain_as_long_as_the_resolved_hill(slope):
+        stay = tilted(300.0, slope, "loam", 1600)[1]  # experiments/mound_length.py; mean of the steady water for rain of 1
+        days = Engine(strips([300.0], slope=slope, tight=np.ones((1, 1), bool)), *LEVELS, cover="grass")._seep[0, 0]
+        assert 0.8 < stay / days < 1.2
+  and: "it is of _slab. Open bog goes by _shed and wants its own line: on 300 m at 0.05 and 0.2 under a steady 2 mm a day, mean depth within 10 mm of 0.160 and 0.203. Now misses by 6 and 23, mound by 22 and 29, slope 5 and 5, both 5 and 8. The flat test in issue 63 as it stands passes the mound alone"
+decision: >
+  DO NOT ADOPT for the release, and never the mound alone: that is what issue 63 asks for, and it takes slopes of 0.05 and more further off, in soil and in bog. Put both behind one switch, on integration only, off at first, with the test above.
+  Turn it on there after the peat run is scored on the build halves two by two with what a dry store tells the peat, since the two act on each other
+untested:
+  - "flat bog through the seasons against a resolved hill: only steady rain, by the whole equation"
+  - "how fens' own domes change: history.peat.fens takes its slope from the way, so this trick cannot part the two there. A switch in the engine is wanted"
+  - "the leaking layer (`perch`), fifths of a square, FineGround, the national run and any real place"
+  - "soil whose flow thins with its water on the flat; mound_length.yaml `law` has it"
+  - "storms within a month: the engine has rain even through it"
+checks: "water lost 2e-9 mm at most in 30 years. The resolved hill at 100, 200, 400 cells: year's depth within 0.5 mm of the finest; 80 steps a month for 20 moves it by 0.8 mm at most, its peat by 0.007 m. Histories differ in what a way adds by 10 mm at most"
+failures:
+  - "the first grid for the slowest rate on 600 m at 0.2 was too coarse for its own check; now 3,200 cells"
+  - "the peat lost whole looked at first like the slope term's own doing; `thin` and `low` show the dry store's part"
+care: "one-dimensional even hills. The bog's slopes have water by loose_flow alone, the median of 35 sites on two Irish raised bogs, on slopes steeper than those sites. Peat laid in 1,000 years is history.peat.thicken on each year's water: an index and no forecast"
+Cost: "a minute here, the parts side by side"
