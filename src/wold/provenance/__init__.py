@@ -4,12 +4,12 @@ from pathlib import Path
 
 from .walk import READ, STATUSES, Book
 
-MODULES = ("habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.gley", "engine.squares", "engine.storm", "engine.flood", "engine.params",
+MODULES = ("physics.hillslope", "habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.gley", "engine.squares", "engine.storm", "engine.flood", "engine.params",
            "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "history.nation", "exchange", "finer", "rivernet", "settings",
            "engine.stream", "cut", "split", "grid", "card", "sources.terrain")
 NO_RULES = {  # modules not walked, and why
     "cards": "keeps scores", "contract": "says what a living model and the ground hand over", "datasets": "names the axes of fields", "cli": "hands on what it is told", "licence": "sorts licences", "hub": "finds and fetches wold's own data", "release": "lays out files and draws the card's picture", "store": "writes and reads files",
-    "sources": "finds and fetches files", "sources.rasters": "reads a window of a raster", "sources.fetching": "fetches files", "engine": "names only", "history": "names only", "provenance": "this", "provenance.walk": "this",
+    "sources": "finds and fetches files", "sources.rasters": "reads a window of a raster", "sources.fetching": "fetches files", "physics": "names only", "engine": "names only", "history": "names only", "provenance": "this", "provenance.walk": "this",
 }
 SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHEM"), ("rivers", "PARAMS"), ("gates", "PARAMS"))  # (value, source) by name in each
 # Names, indices, paths and copies of recorded numbers.
