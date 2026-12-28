@@ -1,0 +1,45 @@
+issue: 63
+status: building
+question: "The engine lets a month's rain fall evenly through it. If the same rain comes in fewer and fewer showers, does thin peat still grow the same within 0.03 mm a year? Do long dry spells lay old peat open while showers spill water that the bog could have kept?"
+run: |
+  uv run python experiments/rain_days.py     all parts, or one of: same bucket dry showers scan chance half. 4 s at most. Rain's months are seeds 0 to 3, wet days by lot 100 to 103
+choices: >
+  Synthetic. The three hills of empty_bog.yaml, both drains mended, peat of 0.3 m, table 5 m down, and the rule proposed there: depth no deeper than the store, and old peat rots as in air for the time the store is empty. That rule is in no profile.
+  Rain even, or in 1, 2, 4 or 8 showers of one day a month at equal gaps, each at the start of its gap or half a gap later. Every month's rain is kept, and the demand is even and the same. 30 years, the first 10 left out.
+  Steps end where showers do, and are an eighth of the engine's 1.5 days or less. Even rain is judged in the engine's own 20 steps, as that is what would be used
+by hand: >
+  A bucket of C mm under a demand of E a day, given back E dt by a shower each dt, is empty for max(0, 1 - C / (E dt)) of the time: never while dt is under C / E. Stepped, the same to four places.
+  For this bog C is 68 mm in the store and 99 in the soil over it, which is drawn on first, so C / E is 65 days in July and 75 in September. With the drains shut the engine empties from 69.5 and 79.4: moss that dries asks for less
+result:
+  the threshold with drains:  # the same month over and over at the hill's mean rain: least days between showers that ever empty the store; July, September, November
+    800 mm, 100 m at 0.05: "42, 47, 85"
+    800 mm, 300 m at 0.2: "40, 45, 77"
+    1,140 mm, 100 m at 0.2: "28, 28, 28: this one drains dry in 27 days whatever the season asks"
+    so: "drains take two to three fifths off the summer's bucket. The years here are empty sooner than that, for a dry month follows a dry month"
+  growth, mm a year, and what is added by 8, 4, 2, 1 showers a month:  # the worse of the two starts
+    800 mm, 100 m at 0.05: "+0.129; -0.002, -0.008, -0.025, -0.096"
+    800 mm, 300 m at 0.2: "+0.083; +0.001, -0.005, -0.025, -0.107"
+    1,140 mm, 100 m at 0.2: "+0.097; +0.000, -0.014, -0.047, -0.580"
+  longest safe gap: "10 DAYS, three showers a month: 0.025 mm at worst. Two a month, 15 days, miss by 0.047. These are means of 80 years; of single years 98, 89, 84 and 40 % are within the mark at 8, 4, 2 and 1"
+  first sign turned: "ONE SHOWER A MONTH, on the two steep hills: +0.083 to -0.024 with the early start and +0.012 with the late, and +0.097 to -0.483 and -0.476. The gentle hill still grows, at a quarter to just over half of what it did"
+  litter or old peat: "at gaps of 15 days and less about half each on the 800 mm hills: litter in falls by 0.012 mm, for between showers water stands 0.01 to 0.02 m deeper. At a month old peat has most of it, 0.55 of 0.58 mm on the wet steep hill, whose store is then empty for 10.6 % of the year and not 0.6"
+  the rival: "HALF RIGHT. Dry spells do it. Nothing spills: with steps fine enough no water at all runs over the surface, for loose peat sheds a shower sideways within the day, and the year's outflow is the same within 3 mm. What goes is not more water but water sooner"
+  a trap: "in steps of a whole day one shower a month seems to spill 21 to 111 mm a year, and the wet steep hill loses 0.70 mm for 0.48. An engine given daily rain needs steps of a quarter of a day or less"
+  wet days by lot:  # not asked for; the same months, each day wet with one chance, amounts by an exponential law; change of growth on the three hills
+    0.7 of days wet: "-0.006, -0.002, -0.020; longest dry spell of a year 5 days"
+    0.5: "-0.009, -0.014, -0.064; 8 days"
+    0.3: "-0.011, -0.035, -0.155, and the last turns to loss, -0.059; 15 days"
+    0.2: "-0.030, -0.068, -0.292; 22 days"
+    0.1: "-0.187, -0.218, -0.622: all three lose; 33 days"
+    so: "A MEAN GAP IS NO GUIDE. With half the days wet the mean gap is 2 days, safe eight times over by the even showers, and the wet steep hill still misses by twice the mark. Rain by lot bunches, and the store pays for its longest gaps"
+decision: >
+  Even rain will do for these hills where rain comes on some seven days in ten, and where the drains need 40 days or more to empty the store on half of them. It will not do for thin peat on steep short slopes, and the rule of empty_bog.yaml makes the peat run lean on just that number, the time empty.
+  So do not turn that rule on over even rain and trust thin peat on slopes of 0.2. Before it, one of two: draw wet days within the month, in steps of a quarter day, for places where peat is under 0.6 m; or carry a table of the time empty by drains, month and share of days wet. The rest of the engine can keep its even rain
+the least test: "0.3 m of bog on 100 m at 0.2, 1,140 mm: growth with half the days wet by lot within 0.03 mm of that with even rain. Now 0.064 off. The same with four even showers passes, 0.014, and so does not tell"
+main: "origin/main at a032a49 as in empty_bog.yaml: its engine with the slope term doubled is the one used here"
+checks: "showers through Engine.month itself, each spell given as a month of its own length, against this code: depth the same, outflow within 2e-12 mm. Water lost under 1e-7 mm. The step cut in 2, 4, 8, 16: even rain and 4 or 8 showers move by 0.0003 mm at the last, one shower by 0.0015 and on the wet steep hill 0.014 of 0.47. Even rain in the engine's own steps is within 0.004 of fine ones. The peat budget is that of empty_bog.yaml `half`; litter in and old peat out add to the change"
+failures:
+  - "late showers of gaps under two days ran past the month's end; they now start as late as they fit"
+  - "the drying from full began with an empty store and told 0 days"
+care: "peat frozen, 0.3 m, one warmth, three made-up hills picked because they were near losing their peat. The share of days wet is made up and is of no place; days are wet by lot with no spells of weather, which would make gaps longer. Demand is even through the month and does not fall on wet days. The peat's 11,700 years were not run with showers"
+Cost: "15 s here, the parts side by side"
