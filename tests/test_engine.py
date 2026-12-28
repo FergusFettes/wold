@@ -1084,3 +1084,55 @@ def test_a_store_that_goes_with_the_crowns_keeps_what_is_missing():
     assert np.allclose(e.cap - e.state["soil"][0], gone) and np.abs(e.residual()).max() < 1e-7
     with pytest.raises(ValueError, match="one run"):
         Engine(e.places, ["simple"] * 2, ["simple"] * 2, ["on"] * 2)
+
+
+@pytest.mark.parametrize("slope", [0., .05])
+def test_slab_mean_residence_under_uniform_recharge(slope):
+    length, depth = 300., .5
+    k, sy = TEXTURES["loam"][2:]
+    k /= 1000
+    p = replace(PLACES, soil_depth=np.full(PLACES.area.shape, depth), to_channel=np.full(3, length/2),
+                slope=np.full(PLACES.area.shape, slope), tight=np.ones_like(PLACES.area, bool))
+    # Integrate k(depth h' + slope h) = recharge (length - x), h(0) = 0.
+    if slope:
+        b = depth/slope
+        residence = sy/(k*slope) * (length/2 + b + b*(1+b/length)*np.expm1(-length/b))
+    else:
+        residence = sy * length**2 / (3*k*depth)
+    old = Engine(p, *_levels(1))
+    new = Engine(p, *_levels(1), double_slope=True)
+    assert residence / new._seep[1, 3] == pytest.approx(1, abs=.2)
+    assert residence / old._seep[1, 3] == pytest.approx(.54 if slope else .82, abs=.005)
+    assert new._seep[1, 3]**-1 - old._seep[1, 3]**-1 == pytest.approx(k*slope/(length*sy))
+
+
+@pytest.mark.parametrize(("slope", "target"), [(.05, .160), (.20, .203)])
+def test_steady_loose_peat_under_two_mm_a_day(slope, target):
+    p = replace(PLACES, soil_depth=np.full_like(PLACES.area, .5), to_channel=np.full(3, 150.),
+                slope=np.full_like(PLACES.area, slope), bog=np.ones(3, bool))
+    e = Engine(p, *_levels(1), cover="grass", double_slope=True)
+    args = tuple(a[1, 3] for a in (e._base, e._held_yield, e._loose))
+    fall = e._fall[1, 3]
+    assert fall == slope/150
+    full = held = _full(*args)
+    lost, levels = 0., []
+    for i in range(10000):
+        shed = _shed(held, .01, *args, fall)
+        lost += shed
+        held += .02 - shed
+        if i >= 9000:
+            levels.append(_depth(held, *args))
+    assert abs(held + lost - full - 200) < 1e-7
+    assert np.ptp(levels) < 1e-7
+    assert np.mean(levels) == pytest.approx(target, abs=.01)
+    _run(e)
+    assert np.abs(e.residual()).max() < 1e-7
+
+
+def test_slope_switch_leaves_floodplain_alone():
+    p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], slope=np.full_like(PLACES.area, .05))
+    a, b = (Engine(p, *_levels(1), double_slope=v) for v in (False, True))
+    assert a.silty.any()
+    second = _run(b)
+    for key, value in _run(a).items():
+        np.testing.assert_array_equal(value, second[key])
