@@ -35,3 +35,6 @@ reading: >
   rounding to minutes then printing four decimals. Actual error is unknown.
   Agreement within a profile says little about how well a map places fine
   soil or how far roots reach. No model or score changed.
+follow-up: >
+  Always coarse gets 86 NSIS, 5 WISE and 3 eSOTER sites right in the paired
+  comparison. No located site occurs in two classes at any one cut.
