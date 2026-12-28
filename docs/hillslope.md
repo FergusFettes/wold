@@ -1,5 +1,7 @@
 # How much water reaches the stream tomorrow?
 
+Open [the interactive hillslope](../examples/hillslope/index.html) locally and slide from day zero to day ten. The browser independently steps the same finite volumes with Crank–Nicolson. Run `node examples/hillslope/check.mjs` to check it against the continuous solution.
+
 Put the same extra water near the stream and near the divide. The two strips have the same total storage. How long before that number alone predicts the next day's drainage?
 
 ```python
