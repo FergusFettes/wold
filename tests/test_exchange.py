@@ -174,7 +174,8 @@ def test_mapped_bog_has_the_same_base_status_as_grown_bog(ground, monkeypatch, b
     np.testing.assert_array_equal(raw, np.float32(0.4))
     assert base[0, 0, 2] == grown[0, 0, 2] == np.float32(0.1)
     expected = raw.copy()
-    expected[today.at] = np.where(marked.reshape(5, -1), exchange.PEAT_BASE, raw[today.at])
+    expected[0, 0, 2] = exchange.PEAT_BASE
+    np.testing.assert_array_equal(base[0, 0], grown[0, 0])
     np.testing.assert_array_equal(base, expected)
 
 

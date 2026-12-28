@@ -73,6 +73,28 @@ def test_cells_take_the_water_of_their_kind_of_ground_in_their_square(made):
     assert np.array_equal(g.kind[g.of == 1][0], [0, 2, 2])  # the right square has no floodplain, so one there would take the slope's water
 
 
+@pytest.mark.parametrize("bog_soil", [True, False])
+def test_mapped_bog_keeps_its_acidity_on_fine_cells(made, monkeypatch, bog_soil):
+    fields, squares = made
+    fields["cells"]["base_status[class]"].fill(0.6)
+    read = exchange.read_cells
+
+    def mapped(*args):
+        places, f = read(*args)
+        return replace(places, bog=np.array([True, False])), f
+
+    monkeypatch.setattr(exchange, "read_cells", mapped)
+    g = FineGround(squares(False, bog_soil=bog_soil), "cells", BOX)
+    expected = np.full((N, 2 * N), 0.6, "f4")
+    expected[:, -1] = 0  # sea
+    if bog_soil:
+        expected[:, 3:N] = 0.1  # slopes of the left square
+    base = g.forcing(range(1))["base_status"][0]
+    np.testing.assert_array_equal(base[:, :3, 1], expected[:, :3])
+    np.testing.assert_array_equal(base[:, 3:, 2], expected[:, 3:])
+    np.testing.assert_array_equal(g.static()["base_status"], expected)
+
+
 def test_a_cell_over_its_square_is_colder(made):
     f, squares = made
     f["cells"]["elevation"] = np.zeros((N, 2 * N))
