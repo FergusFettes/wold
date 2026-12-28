@@ -1,0 +1,37 @@
+status: building
+question: "Does a well 60 m up still foretell the table at 75 m when the rain is known but not the share of it that arrives, nor its delay? And after a second rain, with the same share or another?"
+run: |
+  uv run python experiments/inverse/recharge_check.py
+  uv run python experiments/inverse/recharge_hidden.py SEEN.npz ANSWERS.npz     then ANSWERS' `f` alone to TOLD.npz, for the control
+  uv run python experiments/inverse/recharge_fit.py SEEN.npz TOLD.npz RANGES.npz
+  uv run python experiments/inverse/recharge_score.py RANGES.npz ANSWERS.npz
+  uv run python experiments/inverse/recharge_pair.py
+inputs: "none. Invented ground only, the hills of pair.yaml. 10 mm of rain on day 0-1, 25 mm on day 30-31"
+choices: >
+  All assumed. Share arriving 0.3 to 1, Sy 0.05 to 0.25, both open and unknown; 0 to 30 % of it late, evenly over 10 days.
+  Flow (0.25 mm) and heads (1 cm) read on days 2, 5, 10, 20, each off by up to half that. Hidden shares 0.35 to 0.95; hidden delays 5 to 30 % over 5 to 15 days
+scaling:
+  on paper: "flow = f F(K/Sy), head = (f/Sy) H(K/Sy). Times one number, f, K and Sy leave every head as it was, and flow grows by that number"
+  in the first batch's solver: "holds to 2e-15"
+  so: "wells alone never give the share. Flow does, but only as well as its shape gives K/Sy. With one share for all rains the 75 m forecast needs f/Sy alone, which the well reads; with a new share it needs Sy itself"
+  ranges: "f and Sy are bounded by algebra; brute force over 12 hills never falls outside, and comes within 0.6 % (2.1 % with a new share)"
+result:  # 120 drawn hills. Median width / median miss of the middle, cm. Every range held the truth unless said
+  day 30, all on time: "share told: flow 4.64 / 0.65, 10 m 2.82 / 0.20, 60 m 1.14 / 0.04. Share and delay unknown: 13.42 / 0.50, 4.79 / 0.23, 2.17 / 0.17"
+  day 30, part late: "share and delay unknown: 13.74 / 0.84, 4.73 / 0.27, 2.21 / 0.15. Delay left out of the fit: 60 m 2.05 / 0.24, all 120 fit, 115 hold the truth"
+  day 35, same share, 60 m: "told 6.26 / 0.44, unknown 7.58 / 0.35. Median truth 9.56"
+  day 35, share changed, taken as the same: "60 m 7.58 / 2.00, and only 86 of 120 hold the truth"
+  day 35, share changed, any allowed: "60 m 24.48 / 1.64; with Sy known to 0.02 14.60 / 1.88; with 60 m read again on day 32 5.49 / 0.28. Flow and that one reading alone: 6.18 / 0.40"
+  taking all rain to arrive: "with the 60 m well 72 of 120 fit nothing, and of the 48 that fit 21 hold the truth"
+second reading: "chosen on 100 of the fit's own hills before the hidden ones were made. Before the second rain Sy to 0.02 does most (24.5 to 18.2 cm), more than a 10 m well, flow to day 30, K to 30 % or the share to 0.1. The 60 m well on day 32 does more than all (5.9), but only two days into the rain it foretells"
+pair:
+  readings: "flow within 0.20 mm, 10 m within 0.48 cm, 60 m within 0.80 cm on all four days. Heads at 75 m on day 30: 3.15 and 3.93 cm"
+  hills: "layer 1,000 times tighter, 1 m down. A: gap 75-85 m, K 1.34, Sy 0.134, share 0.54, a quarter late. B: gap 58-62 m, K 1.03, Sy 0.051, share 0.30, 30 % late"
+  after the second rain, all of it arriving in both: "18.0 and 42.2 cm at 75 m on day 35. At 60 m on day 32 17.7 and 35.7"
+  with the first share kept: "the widest pair found is 21.3 and 27.8 cm"
+outside the family:
+  fits nothing with the 60 m well: "tight wall top to base; rain arriving above 50 m only; and, unless delay is allowed, 60 % late over 25 days"
+  fits and holds: "dipping layer with two gaps; layer from 35 m up; 60 % late over 25 days where up to 30 % over 10 is allowed (day 30: 0.41 to 2.09 for 1.22)"
+limits:
+  - "Those of pair.yaml. The second rain lifts the table by up to 40 cm in 5 m, where a flat-table model is strained and real ground would flood or seep"
+  - "Widths go with the assumed ranges of f and Sy. Ranges are what is not ruled out, not chances. 120 of 120 is expected where the hill, the share and the errors lie inside what the fit allows"
+  - "The second share is one number for the whole hill, and the rain itself is read without error"
