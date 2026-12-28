@@ -1,5 +1,6 @@
 """Building. Run as steep_hollows with valleys, compare four peat histories.
 uv run python experiments/slope_peat.py DATA WORKERS [COUNT]
+uv run python experiments/slope_peat.py report FOLDER
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -8,6 +9,7 @@ from unittest.mock import patch
 
 import numpy as np
 import steep_hollows as hills
+import yaml
 from wold.history import peat
 from wold.settings import PROFILES
 
@@ -59,17 +61,37 @@ def main(data, workers, count):
         if terrain == 0:
             with ProcessPoolExecutor(1) as warm:
                 warm.submit(one, ((*jobs[0], 0), False, False)).result()
+        cases = [(seed, *arm) for seed in range(3) for arm in (arms if terrain else arms[:1])]
+        tasks = [((*job, seed), double, bound) for seed, double, bound in cases for job in jobs]
         with ProcessPoolExecutor(workers) as pool:
-            for seed in range(3):
-                for double, bound in (arms if terrain else arms[:1]):
-                    out = np.zeros((6, *way.shape))
-                    results = pool.map(one, [((*job, seed), double, bound) for job in jobs])
-                    for (i, j), result in zip(indices, results, strict=True):
-                        out[:, i, j] = result
-                    name = f"panel-{terrain}-{seed}-{int(double)}{int(bound)}"
-                    print(name, "cover %", 100 * (free * out[4].mean(1)).mean(), "collapses", out[5].sum(), flush=True)
-                    np.savez_compressed(name, out=out, slope=slope, valid=valid, free=free)
+            results = pool.map(one, tasks)
+            for seed, double, bound in cases:
+                out = np.zeros((6, *way.shape))
+                for i, j in indices:
+                    out[:, i, j] = next(results)
+                name = f"panel-{terrain}-{seed}-{int(double)}{int(bound)}"
+                print(name, "cover %", 100 * (free * out[4].mean(1)).mean(), "collapses", out[5].sum(), flush=True)
+                np.savez_compressed(name, out=out, slope=slope, valid=valid, free=free)
 
 
-if __name__ == "__main__":
+def report(folder):
+    """Paired contrasts in valid fifths by terrain slope. Cover here is within each band."""
+    rows = {}
+    for seed in range(3):
+        for arm in ("00", "10", "01", "11"):
+            with np.load(folder / f"panel-1-{seed}-{arm}.npz") as z:
+                slope, valid, out = z["slope"], z["valid"], z["out"]
+                if arm == "00":
+                    base = out
+                for label, band in (("under 5%", slope < .05), ("5 to under 20%", (slope >= .05) & (slope < .2)), ("20% and up", slope >= .2)):
+                    keep = valid & band
+                    values = (out if arm == "00" else out-base)[:, keep]
+                    row = np.r_[values[:5].mean(1)*[1000, 1000, 100, 1000, 100], values[5].sum()]
+                    rows.setdefault(f"{label} ({keep.sum()})", {}).setdefault(arm, []).append(row.round(3).tolist())
+    print(yaml.safe_dump(rows, sort_keys=False, default_flow_style=None))
+
+
+if __name__ == "__main__" and sys.argv[1] == "report":
+    report(Path(sys.argv[2]))
+elif __name__ == "__main__":
     main(Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)
