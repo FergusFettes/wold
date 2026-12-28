@@ -23,3 +23,26 @@ written before the national run:
   lead: "in all +5 to +7, MET. England and Wales +4, +2 and 0, so FAILS in one seed or two, by the low ground"
   at 2.2 m a day: "about half way in each"
   the plainest rival: "rain less evaporation and what slope drains is still ahead in England and Wales, by 3 to 7 points"
+result:  # seeds 0, 1, 2. % of ground; lead is points right over the wettest ground in equal amount; ranges are 5 to 95 % over 50 km blocks
+  the arm judged, 0.81 m a day:
+    amount: "16.7, 16.8, 17.5 %, for 13.6, 13.9, 14.5 at 6 m a day. MET in all three seeds"
+    lead, all: "+5.9, +5.4, +4.5. MET, though the lowest range runs from -0.3 to 10.0"
+    lead, England and Wales: "+3.0, +1.6, -0.7, for +0.2, -1.0, -2.6; seed 0 from -6.9 to 9.6. FAILS, in two seeds of three. Over the fast speed by -0.4 to 7.7, -0.3 to 7.6, -0.1 to 8.4, so the gain just misses being shown"
+    the hills of England and Wales: "24.0, 24.3, 24.9 % bog, for 16.9, 17.1, 17.6; 32.2 mapped. Lead there +13.5, +12.9, +11.9 (0.2 to 18.4 at the lowest), no gain shown over the fast speed (-4.6 to 6.1)"
+    the hills of Scotland: "57.9, 57.5, 60.2 % bog, for 42.5, 42.9, 45.1; 44.5 mapped. Too much now, where the fast speed had it right"
+  2.2 m a day: "15.5, 15.7, 16.4 %; lead in all +7.0, +6.7, +5.5; England and Wales +1.5, +1.0, -0.4. Hills of England and Wales 21.3, 21.6, 22.2 %, of Scotland 51.8, 52.2, 54.7"
+  the plainest rival, rain less evaporation and what slope drains: "level with the arm judged in all, +0.2, -0.5, -1.2; ahead in England and Wales by 2.0, 2.5, 3.3"
+  other arms at 0.81: "tight ground shut goes over the amount, 19.3 to 22.0 %, whatever the rest; every hill and all low ground leaking 0.2, no rock asked, 22.7 to 23.9 %, though it leads in England and Wales by +2.7, +2.9, +2.3"
+  against the forecast: "as foretold in every line but the rival, which was foretold 3 to 7 points ahead in England and Wales and is 2 to 3; the amount of seed 2 is a point over the range"
+looked at after, no mark:  # hill_side.py low; England and Wales, squares' worth of bog
+  what is left of the miss: "low ground. It grows 80, 89, 101 where 63 are mapped. Cut evenly to 63 the lead in England and Wales would be +4.6, +4.6, +4.3; with none at all +14.1, +14.5, +14.4"
+  where: "62, 64, 70 of it lies on the 276 low squares with over 1,300 mm of rain, where 4 are mapped. Under 900 mm it is the other way, 0 or 1 grown for 40 mapped, which rain-fed bogs should not grow"
+care:
+  - "one place's speed, second hand, laid on every hill. The other British values met are slower at depth, one of them faster near the top"
+  - "the arm was picked with its score at 6 m a day seen, and its 0.2 mm leak after this map was read (pan_nation.yaml), though till measures 0.08 to 0.28. A lead, not a proof"
+  - "more bog on hills and as much on low ground is part of why the lead in England and Wales rises. What the speed mends is the amount; that it mends the place is not shown"
+  - "England's map counts thin peaty soil and Wales's deep peat alone, so bog on wet low ground in Wales is judged harder than elsewhere"
+  - "three seeds are three draws of rain on one map"
+so: "nearest yet and not met. With the leaks and the speed of British soils the amount is right in all, and two marks of three hold in every seed. The third waits on wet low ground, some 276 squares over 1,300 mm of rain where wold calls rock or drift tight; and Scotland's hills now have a third too much. Next: what those low squares stand on, from soils and pits, before any other speed is tried. No rule here is ready for a map not yet used"
+Cost: "rented box, 30 of its processors, six runs of 3 to 4 minutes, 21 in all, 27 GB; 3 seeds; scores 4 minutes here"
+credit: "as pan_nation.yaml and pit_layer.yaml"

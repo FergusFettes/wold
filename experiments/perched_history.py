@@ -6,12 +6,12 @@ NUMBA_NUM_THREADS=1 uv run python experiments/perched_history.py
 import numpy as np
 from perched_parts import fifths, grow, weighted
 
-from wold.settings import PROFILES
+from wold.engine.held import PERCH_MIDDLE
 
 
 def main():
     degrees, ways, tan, soils, climate = fifths()
-    middle = PROFILES["integration"].perched
+    middle = PERCH_MIDDLE[1]
     clayey = np.zeros(len(tan), bool)
     for seed in range(3):
         gains = {}

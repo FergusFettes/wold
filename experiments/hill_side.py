@@ -2,6 +2,7 @@
 
 uv run python experiments/hill_side.py grow IN.npz STORE OUT.npz PROCESSES SIDE SEED [SQUARES]                                   SIDE, m a day today; the squares over 200 m alone, five soils each
 uv run python experiments/hill_side.py score IN.npz STORE WAYS.npz COUNTRIES.geojson WORKING.npz=OUT.npz ...                 one pair a seed; WORKING of pan_nation.py `grow`, by the sun
+uv run python experiments/hill_side.py low IN.npz STORE WAYS.npz COUNTRIES.geojson WORKING.npz=OUT.npz ...                   looked at after: how much of the miss in England and Wales is low ground's
 
 Low ground keeps the growths of pan_nation.py. What lies under each fifth is laid on afterwards, by pit_layer.py's arms."""
 
@@ -77,5 +78,27 @@ def score(path, store, ways, countries, *pairs):
             print(f"{pair.split('=')[1].split('/')[-1]}, {'* ' if name == CHOSEN else ''}{name}: " + "; ".join(text), flush=True)
 
 
+def low(path, store, ways, countries, *pairs):
+    """The chosen arm in England and Wales, as grown, with its low ground bare of bog, and with the low ground's bog cut evenly to the amount mapped."""
+    g, m = pit_layer.Ground(path, store, ways, countries), np.load(pan_nation.PEAT)
+    r, c = g.at.T
+    assert (m["part"][r, c] == 1).all()
+    mapped, high, i = (m["percent"][r, c] >= 50).astype(float), g.high[:, 0], np.flatnonzero(g.regions["England and Wales"])
+    under = ~high[i]
+    print(f"low ground: {under.sum()} squares, {mapped[i][under].sum():.0f} mapped, {mapped[i][~under].sum():.0f} on hills")
+    for pair in pairs:
+        fast, slow = (np.load(v)["bog"] for v in pair.split("="))
+        peat_m = np.where(high[:, None], np.nan_to_num(slow), fast[:, -1])
+        b = pit_layer.arms(g, (peat_m >= peat.BOG_M).astype(float))[CHOSEN][i]
+        for name, v in {"as grown": b, "low ground bare": np.where(under, 0, b), "low ground cut to its mapped amount": np.where(under, b * mapped[i][under].sum() / b[under].sum(), b)}.items():
+            mine, rain = right(v, mapped[i], g.wet[i])[:2]
+            hard = right(v, mapped[i], g.drained[i])[1]
+            print(f"{pair.split('=')[1].split('/')[-1]}, {name}: {v.sum():.0f} squares' worth of bog, {v[under].sum():.0f} on low ground; right {mine:.1f}, lead {mine - rain:+.1f}, over rain drained by slope {mine - hard:+.1f}")
+        with np.load(path) as z:
+            rain_mm = z["k_pr"][np.load(peat_sample.PICKED)["square"]].sum(1)[i]
+        wet = {f"{a} to {z}": (rain_mm >= a) & (rain_mm < z) & under for a, z in ((0, 900), (900, 1300), (1300, 9999))}
+        print("  low ground by rain, mm: squares, bog grown, mapped:", {k: (int(on.sum()), round(float(b[on].sum())), int(mapped[i][on].sum())) for k, on in wet.items()})
+
+
 if __name__ == "__main__":
-    {"grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "score": score, "low": low}[sys.argv[1]](*sys.argv[2:])

@@ -10,10 +10,9 @@ import numpy as np
 
 from wold.engine import Engine, Places
 from wold.engine.core import STEPS
-from wold.engine.held import PERCH_DEPTH_M, PERCH_LEAKS, perch_shares
+from wold.engine.held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
 from wold.history import peat
 from wold.history.nation import month
-from wold.settings import PROFILES
 
 MONTH = np.arange(12)
 WINTER = [11, 0, 1, 2]
@@ -52,7 +51,7 @@ def water() -> None:
     ask = both(RAIN)
     for deg in SLOPES:
         tan = float(np.tan(np.radians(deg)))
-        shares = perch_shares(tan, PROFILES["integration"].perched)
+        shares = perch_shares(tan, PERCH_MIDDLE[1])
         wet = {}
         for name, p in kinds(tan, len(RAIN)).items():
             e = Engine(p, ["simple"] * 2, ["simple"] * 2, ["off"] * 2, cover="grass", steps=STEPS | {"simple": 20})
@@ -73,7 +72,7 @@ def grow() -> None:
     now = {"tas": year(rain, 0)["tas"][None], "pr": year(rain, 0)["pr"][None], "pet": np.array([[year(rain, p)["pet"]] for p in PET])}
     for deg in (3.0, 6.0, 11.0):
         tan = float(np.tan(np.radians(deg)))
-        shares = perch_shares(tan, PROFILES["integration"].perched)
+        shares = perch_shares(tan, PERCH_MIDDLE[1])
         depth = {}
         for name, p in kinds(tan, 1).items():
             rows = []
