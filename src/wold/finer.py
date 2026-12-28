@@ -82,7 +82,7 @@ class FineGround:
             raise ValueError("peat must be grown in parts of a square, or cut in them by Grown.in_parts, to be laid on cells")
         self._given = {"squares": squares.settings(), "store": {"path": str(store), "mark": manifest_mark(store)}, "coast": None if coast is None else {"mark": mark(coast)}, "storms": storms, "bounds": [float(v) for v in bounds]}
         self.under_squares, self.climate, self.coast, self.storms = squares, climate, coast, storms
-        self.block, self.classes = squares.block, squares.classes
+        self.block, self.classes, self.pet_form = squares.block, squares.classes, squares.pet_form  # the drought index is the squares'
         f = fetch(bounds, "open", store).fields
         base = squares.classes[: len(squares.under_bog)] if squares.parted else squares.classes
         if [c["name"] for c in m["classes"]] != [c.name for c in base]:

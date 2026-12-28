@@ -598,6 +598,32 @@ def _long(g):
     return g
 
 
+def test_a_past_year_is_refused_and_the_water_left_as_it_was(ground, tmp_path, monkeypatch):
+    monkeypatch.setattr(exchange, "manifest_mark", lambda v: "x")
+    whole, again = ground(5), ground(5)
+    whole.forcing(range(5))
+    whole.accept(4, crowns(0.5))
+    whole.save(tmp_path / "water", 5)
+    assert again.load(tmp_path / "water") == 5
+    for start in (0, 4, 6):  # before, the year just before, and one too far
+        with pytest.raises(ValueError, match=f"year {start} asked for after 4"):
+            again.forcing(range(start, start + 1))
+    assert again.last == 4
+    a, b = whole.forcing(range(5, 10)), again.forcing(range(5, 10))
+    assert all(np.array_equal(a[k], b[k], equal_nan=True) for k in a)
+    assert np.array_equal(again.forcing(range(7, 8))["wetness"][0], b["wetness"][2])  # a year at hand may be asked for again
+    for start in (4, 6):  # worked before, but let go since
+        with pytest.raises(ValueError, match="after 9"):
+            again.forcing(range(start, start + 1))
+
+
+def test_the_ground_names_its_evaporation_for_the_trees(ground):
+    known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
+    named = lambda w: exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=w).pet_form  # noqa: E731
+    assert named(None) == named(known("warmth")) == "runs"
+    assert named(known("sun")) is None and named(known(None)) is None and ground(1).pet_form is None  # of a caller's own weather nothing is known
+
+
 def test_options_by_place_still_work_and_warn(ground, monkeypatch):
     monkeypatch.setattr(exchange, "manifest_mark", lambda v: "x")
     how = ("store", (2000, 4000, 5000, 6000))

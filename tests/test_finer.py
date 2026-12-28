@@ -205,6 +205,27 @@ def test_cells_taken_up_midway_go_on_to_the_bit(made, tmp_path):
         assert len(a) > 5 and all(set(x) == set(y) and all(np.array_equal(x[k], y[k], equal_nan=True) for k in x) for x, y in zip(a, b, strict=True))
 
 
+def test_cells_refuse_a_past_year_after_loading(made, tmp_path):
+    make = lambda: FineGround(made[1](), "cells", BOX)  # noqa: E731
+    whole, again = make(), make()
+    for y in range(3):
+        whole.forcing(range(y, y + 1))
+        whole.accept(y, {"crown_cover": np.full((N, 2 * N, 4), 0.5)})
+    whole.save(tmp_path / "g", 3)
+    assert again.load(tmp_path / "g") == 3
+    for start in (0, 2):
+        with pytest.raises(ValueError, match=f"year {start} asked for after 2"):
+            again.forcing(range(start, start + 1))
+    a, b = whole.forcing(range(3, 4)), again.forcing(range(3, 4))
+    assert all(np.array_equal(a[k], b[k], equal_nan=True) for k in a)
+
+
+def test_cells_name_the_evaporation_of_their_squares(made):
+    known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
+    named = lambda **w: FineGround(made[1](False, **w), "cells", BOX).pet_form  # noqa: E731
+    assert named() == named(weather=known("warmth")) == "runs" and named(weather=known("sun")) is None
+
+
 def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):
     from wold import LivingGround, datasets
 
