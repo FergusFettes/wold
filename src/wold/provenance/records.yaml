@@ -3,6 +3,20 @@
 # read:   source (read there), secondhand (as quoted by another), unread (search results or an abstract only), own (our work), standard (in any textbook), data, none (assumed).
 # numbers: literals inside the function that are part of the rule. A test finds those that no rule names.
 rules:
+  synthetic hillslope drainage:
+    code: [physics.hillslope.Hillslope.drain, physics.hillslope.Hillslope.late_rate]
+    equation: 'S dh/dt = K b d²h/dx², h(0) = 0, dh/dx(L) = 0, slowest rate = K b (pi / (2 L))² / S'
+    status: published
+    cite: standard
+    read: standard
+    how: linear diffusion on a uniform strip, solved by finite volumes and mode expansion in the separate hillslope experiment
+  synthetic water pulse:
+    code: [physics.hillslope.Hillslope.pulse]
+    equation: 'fraction up to x = (1 + u + sin(pi u)/pi)/2, u = (x - centre)/half-width clipped to [-1, 1]'
+    status: prior
+    cite: synthetic initial condition
+    read: own
+    how: the same volume at every resolution
   slope:
     code: [habitat.slope_deg]
     equation: 'slope = atan(sqrt((dz/dx)^2 + (dz/dy)^2)), central differences'

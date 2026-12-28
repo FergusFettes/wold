@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 14 | 24 | 39 | 44 |
+| rules | 14 | 25 | 39 | 45 |
 | constants | 17 | 33 | 5 | 46 |
 | tables | 26 | 35 | 17 | 131 |
 
@@ -209,12 +209,12 @@ One number was mended since: water passes down through undrained marsh clay at $
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 158 | 100 | 63 % |
-| 5, water | 142 | 55 | 39 % |
+| 5, water | 144 | 56 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 431 | 221 | 51 % |
+| all | 433 | 222 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1399,6 +1399,10 @@ A store can also lie behind a web address: `fetch` then reads only the blocks it
 Made from the records that the code is tested against, in the order of the code. `experiments/` and `checks/` name files that hold how a rule was made, with what was expected and what came out.
 
 Readers for two climates whose makers state no terms are in the code and are not described here.
+
+**synthetic hillslope drainage** (published; read: standard). `S dh/dt = K b d²h/dx², h(0) = 0, dh/dx(L) = 0, slowest rate = K b (pi / (2 L))² / S` *Source:* standard. linear diffusion on a uniform strip, solved by finite volumes and mode expansion in the separate hillslope experiment.
+
+**synthetic water pulse** (prior; read: own). `fraction up to x = (1 + u + sin(pi u)/pi)/2, u = (x - centre)/half-width clipped to [-1, 1]` *Source:* synthetic initial condition. the same volume at every resolution.
 
 **slope** (published; read: standard). `slope = atan(sqrt((dz/dx)^2 + (dz/dy)^2)), central differences` *Source:* standard. slope of each fine pixel.
 

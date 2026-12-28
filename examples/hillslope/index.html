@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two hills, same water</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#fbfaf7;--ink:#22282c;--mute:#667078;--line:#d9d7cf;--card:#fff;--a:#1f6fb2;--b:#c25a12;--one:#444b50}
+@media (prefers-color-scheme:dark){:root{--bg:#15191c;--ink:#e6e8e8;--mute:#98a2a8;--line:#333b40;--card:#1c2226;--a:#62aee8;--b:#f0914a;--one:#c3cace}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+p{margin:0 0 10px;max-width:75ch}
+.mute{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.a{color:var(--a)}.b{color:var(--b)}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mute);font-size:12px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar input{flex:1;min-width:60px}
+#tlab{font-variant-numeric:tabular-nums;min-width:74px;font-weight:600}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+input[type=range],input[type=checkbox]{accent-color:var(--a)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:13px}
+.controls label{display:block;margin-bottom:10px}
+.controls input[type=range]{width:100%}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Two hills, same water</h1>
+<p>Each hill is a 50 m strip of wet ground, holding the same 200 litres of extra water per metre of stream. In one the water starts near the stream, in the other near the top. How much reaches the stream tomorrow?</p>
+<p id="finding"></p>
+
+<div class="bar">
+  <button id="play">Play</button>
+  <input id="time" type="range" min="0" max="30" step="0.05" value="0" aria-label="Time in days">
+  <span id="tlab"></span>
+</div>
+
+<div class="grid">
+  <div class="card"><h2 class="a">Hill A: water starts near the stream</h2><svg id="pa" viewBox="0 0 520 230" role="img" aria-label="Hill A water profile"></svg></div>
+  <div class="card"><h2 class="b">Hill B: water starts near the top</h2><svg id="pb" viewBox="0 0 520 230" role="img" aria-label="Hill B water profile"></svg></div>
+</div>
+<p class="mute">Height is the rise in the water table above its normal level. Pale outline: day 0. Dashed line: what one store knows (the average). Dotted steps: what two stores know (the average in each zone).</p>
+
+<div class="grid">
+  <div class="card"><h2>Flow into the stream</h2>
+    <label class="mute"><input id="log" type="checkbox" checked> log scale (equal slopes mean equal decay rates)</label>
+    <svg id="flow" viewBox="0 0 520 260" role="img" aria-label="Outflow over time"></svg>
+    <div class="mute">Solid: detailed hill. Dashed: one store. Dotted: two stores. Both store models start on day 0 and are never corrected. Band: the next 24 hours.</div></div>
+  <div class="card"><h2>Share of the remaining water leaving per day</h2>
+    <div class="mute" id="collapse"></div>
+    <svg id="rate" viewBox="0 0 520 260" role="img" aria-label="Drainage rate over time"></svg>
+    <div class="mute">Both hills approach the same fractional drainage rate as the faster modes fade.</div></div>
+</div>
+
+<div class="grid">
+  <div class="card"><h2>Outflow over the next 24 hours</h2>
+    <div class="mute">Litres per metre of stream. The stores get current water. The slow mode uses only the initial profile, weighted by sin(πx/2L).</div>
+    <table><thead><tr><th></th><th class="a">Hill A</th><th class="b">Hill B</th></tr></thead><tbody id="tab"></tbody></table></div>
+  <div class="card controls"><h2>Change the hill</h2>
+    <label>Near-stream width  <b id="wlab"></b><input id="w" type="range" min="5" max="40" step="1" value="15"></label>
+    <label>Conductivity  <b id="klab"></b><input id="k" type="range" min="1" max="20" step="1" value="5"></label>
+    <div class="mute" id="params"></div></div>
+</div>
+<p class="mute">This synthetic strip assumes a uniform, saturated layer, a small water table rise, a fixed stream level and no rain, evaporation or flow over the surface.</p>
+</main>
+
+<script id="model">
+// S dh/dt = K b d2h/dx2; h = 0 at the stream (x = 0), dh/dx = 0 at the divide (x = L).
+// Lengths in m, time in days, volumes in m3 per m of stream.
+const Hill = (() => {
+  const P = {L: 50, K: 5, b: 2, S: 0.1, V0: 0.2, half: 8, nearX: 8, farX: 42};
+  const D = p => p.K * p.b / p.S;
+  const lateRate = p => D(p) * (Math.PI / (2 * p.L)) ** 2;
+
+  function pulse(p, centre, n) {
+    const dx = p.L / n, cdf = x => {
+      const u = Math.max(-1, Math.min(1, (x - centre) / p.half));
+      return (u + 1 + Math.sin(Math.PI * u) / Math.PI) / 2;
+    };
+    return Float64Array.from({length: n}, (_, i) =>
+      p.V0 * (cdf((i + 1) * dx) - cdf(i * dx)) / (p.S * dx));
+  }
+
+  // Crank-Nicolson on n finite volumes; the stream face is half a cell from the first centre.
+  function run(p, h0, {days = 31, dt = 0.01, every = 5} = {}) {
+    const n = h0.length, dx = p.L / n, r = D(p) * dt / (2 * dx * dx), T = p.K * p.b;
+    const steps = Math.round(days / dt), h = Float64Array.from(h0);
+    const c = new Float64Array(n), d = new Float64Array(n);
+    const vol = () => h.reduce((s, v) => s + v, 0) * p.S * dx;
+    const flux = () => T * h[0] / (dx / 2);
+    const out = {dt: dt * every, dx, h: [h.slice()], V: [vol()], Q: [flux()], cum: [0]};
+    let cum = 0;
+    for (let s = 1; s <= steps; s++) {
+      const q0 = flux();
+      for (let i = 0; i < n; i++) {
+        const left = i ? h[i - 1] - h[i] : -2 * h[0], right = i < n - 1 ? h[i + 1] - h[i] : 0;
+        const rhs = h[i] + r * (left + right);
+        const diag = 1 + r * ((i ? 1 : 2) + (i < n - 1 ? 1 : 0));
+        const m = diag + (i ? r * c[i - 1] : 0);
+        c[i] = i < n - 1 ? -r / m : 0;
+        d[i] = (rhs + (i ? r * d[i - 1] : 0)) / m;
+      }
+      h[n - 1] = d[n - 1];
+      for (let i = n - 2; i >= 0; i--) h[i] = d[i] - c[i] * h[i + 1];
+      cum += dt * (q0 + flux()) / 2;
+      if (s % every === 0) { out.h.push(h.slice()); out.V.push(vol()); out.Q.push(flux()); out.cum.push(cum); }
+    }
+    return out;
+  }
+
+  const nearVolume = (p, prof, w) => {
+    const dx = p.L / prof.length; let v = 0;
+    for (let i = 0; i < prof.length; i++) v += prof[i] * Math.max(0, Math.min(dx, w - i * dx));
+    return v * p.S;
+  };
+
+  const oneStore = (p, V, t) => V * (1 - Math.exp(-lateRate(p) * t));
+
+  // Two stores joined by Darcy flow between zone centres; no fitted coefficients.
+  function twoStore(p, near, far, w, days, dt = 0.01) {
+    const a = D(p) / (w * w / 2), ex = D(p) / (p.L / 2);
+    const f = (n, m) => { const q = ex * (m / (p.L - w) - n / w); return [q - a * n, -q]; };
+    const out = {Q: [a * near], cum: [0]}; let n = near, m = far;
+    for (let s = 1, N = Math.round(days / dt); s <= N; s++) {
+      const k1 = f(n, m), k2 = f(n + dt / 2 * k1[0], m + dt / 2 * k1[1]);
+      const k3 = f(n + dt / 2 * k2[0], m + dt / 2 * k2[1]), k4 = f(n + dt * k3[0], m + dt * k3[1]);
+      n += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      m += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      out.Q.push(a * n); out.cum.push(near + far - n - m);
+    }
+    return out;
+  }
+  return {P, D, lateRate, pulse, run, nearVolume, oneStore, twoStore};
+})();
+</script>
+
+<script>
+const $ = id => document.getElementById(id), N = 200, TMAX = 30;
+let p, sim, two, w;
+const L = v => (v * 1000).toFixed(1);
+
+function rebuild() {
+  p = {...Hill.P, K: +$('k').value};
+  sim = [p.nearX, p.farX].map(x => Hill.run(p, Hill.pulse(p, x, N)));
+  resplit();
+}
+function resplit() {
+  w = +$('w').value;
+  two = sim.map(s => { const n = Hill.nearVolume(p, s.h[0], w); return Hill.twoStore(p, n, s.V[0] - n, w, TMAX); });
+  $('wlab').textContent = w + ' m';
+  $('klab').textContent = p.K + ' m/day';
+  const k1 = Hill.lateRate(p);
+  $('params').textContent = `Conductivity ${p.K} m/day, saturated thickness ${p.b} m, drainable porosity ${p.S}. ` +
+    `Late decay rate ${(100 * k1).toFixed(1)}% per day, halving time ${(Math.LN2 / k1).toFixed(1)} days.`;
+  const [a, b] = sim.map(s => s.cum[20]), one = Hill.oneStore(p, p.V0, 1);
+  $('finding').innerHTML = `<b>From day 0, hill A sends ${L(a)} litres in the first 24 hours and hill B sends ${b * 1000 < 0.05 ? 'under 0.1' : L(b)}.</b> ` +
+    `One store sees the same total in both, so it says ${L(one)} for each.`;
+  const settled = s => { let j = s.V.length - 1; while (j >= 0 && Math.abs(s.Q[j] / s.V[j] / k1 - 1) < 0.05) j--; return (j + 1) * s.dt; };
+  const t = sim.map(settled), say = v => v > TMAX ? 'after day 30' : 'from day ' + v.toFixed(1);
+  $('collapse').textContent = `Within 5% of the shared late rate: hill A ${say(t[0])}, hill B ${say(t[1])}.`;
+  draw();
+}
+
+const path = (pts) => 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
+const line = (pts, col, extra = '') => `<path d="${path(pts)}" fill="none" stroke="${col}" stroke-width="2" ${extra}/>`;
+const txt = (x, y, s, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+
+function profile(id, s, j, col) {
+  const X = x => 46 + x / p.L * 460, Y = h => 190 - h / 0.28 * 170, h = s.h[j];
+  const pts = arr => [[X(0), Y(0)], ...Array.from(arr, (v, i) => [X((i + .5) * s.dx), Y(v)]), [X(p.L), Y(arr[N - 1])]];
+  const near = Hill.nearVolume(p, h, w), hn = near / (p.S * w), hf = (s.V[j] - near) / (p.S * (p.L - w)), mean = s.V[j] / (p.S * p.L);
+  let g = `<rect x="${X(0)}" y="20" width="${X(w) - X(0)}" height="170" fill="var(--mute)" opacity=".09"/>` + txt(X(w / 2), 16, 'near zone');
+  for (const v of [0, .1, .2]) g += `<line x1="${X(0)}" x2="${X(p.L)}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(40, Y(v) + 4, v.toFixed(1), 'end');
+  g += line(pts(s.h[0]), col, 'opacity=".25"');
+  g += `<path d="${path([...pts(h), [X(p.L), Y(0)]])}Z" fill="${col}" opacity=".22"/>` + line(pts(h), col);
+  g += line([[X(0), Y(mean)], [X(p.L), Y(mean)]], 'var(--one)', 'stroke-dasharray="7 5"');
+  g += line([[X(0), Y(hn)], [X(w), Y(hn)], [X(w), Y(hf)], [X(p.L), Y(hf)]], col, 'stroke-dasharray="2 4"');
+  for (const v of [0, 10, 20, 30, 40, 50]) g += txt(X(v), 206, v);
+  g += txt(276, 224, 'Distance from stream (m)') + txt(4, 16, 'm', 'start');
+  $(id).innerHTML = g;
+}
+
+function chart(id, series, ymax, unit, t, log) {
+  const ymin = log ? ymax / 1000 : 0, X = v => 46 + v / TMAX * 460;
+  const Y = v => 215 - 190 * (log ? Math.log(Math.max(v, ymin) / ymin) / Math.log(ymax / ymin) : Math.min(v, ymax * 1.02) / ymax);
+  const ticks = log ? [0, 1, 2, 3].map(i => ymax / 10 ** i) : [0, .25, .5, .75, 1].map(f => f * ymax);
+  let g = `<rect x="${X(t)}" y="25" width="${X(1) - X(0)}" height="190" fill="var(--mute)" opacity=".2"/>`;
+  for (const v of ticks) g += `<line x1="46" x2="506" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(40, Y(v) + 4, +v.toPrecision(3), 'end');
+  for (let v = 0; v <= 30; v += 5) g += txt(X(v), 232, v);
+  g += txt(276, 252, 'Days') + txt(4, 14, unit, 'start');
+  for (const s of series) {
+    const pts = []; for (let i = 0; i * s.dt <= TMAX + 1e-9; i += s.skip || 1) if (!log || s.y[i] >= ymin) pts.push([X(i * s.dt), Y(s.y[i])]);
+    if (pts.length) g += line(pts, s.col, s.dash ? `stroke-dasharray="${s.dash}"` : '');
+  }
+  $(id).innerHTML = g + `<line x1="${X(t)}" x2="${X(t)}" y1="25" y2="215" stroke="var(--ink)"/>`;
+}
+
+function draw() {
+  const t = +$('time').value, j = Math.round(t / 0.05), k1 = Hill.lateRate(p), cols = ['var(--a)', 'var(--b)'];
+  $('tlab').textContent = 'Day ' + t.toFixed(2);
+  profile('pa', sim[0], j, cols[0]); profile('pb', sim[1], j, cols[1]);
+  const days = Array.from({length: 601}, (_, i) => i * 0.05), log = $('log').checked;
+  const nice = v => { const e = 10 ** Math.floor(Math.log10(v)); return [1, 2, 4, 6, 8, 10].find(m => m * e >= v) * e; };
+  const peak = 1000 * Math.max(...sim[0].Q);
+  chart('flow', [
+    ...two.map((s, i) => ({y: s.Q.map(q => q * 1000), dt: 0.01, skip: 5, col: cols[i], dash: '2 4'})),
+    {y: days.map(d => 1000 * p.V0 * k1 * Math.exp(-k1 * d)), dt: .05, col: 'var(--one)', dash: '7 5'},
+    ...sim.map((s, i) => ({y: s.Q.map(q => q * 1000), dt: s.dt, col: cols[i]}))
+  ], log ? 10 ** Math.ceil(Math.log10(peak)) : nice(peak), 'litres per day, per metre of stream', t, log);
+  chart('rate', [
+    {y: days.map(() => 100 * k1), dt: .05, col: 'var(--one)', dash: '7 5'},
+    ...sim.map((s, i) => ({y: s.Q.map((q, m) => 100 * q / s.V[m]), dt: s.dt, col: cols[i]}))
+  ], nice(500 * k1), '% per day (early peak of hill A runs off the top)', t, false);
+  const row = (name, f) => `<tr><td>${name}</td>${sim.map(s => `<td>${L(f(s))}</td>`).join('')}</tr>`;
+  $('tab').innerHTML =
+    row('Water in the hill now', s => s.V[j]) +
+    row('<b>Detailed hill</b>', s => s.cum[j + 20] - s.cum[j]) +
+    row('Total now', s => Hill.oneStore(p, s.V[j], 1)) +
+    row('Slow mode from day 0', s => {
+      const q = Math.PI / (2 * p.L);
+      const amplitude = s.h[0].reduce((sum, h, i) => sum + h * Math.sin(q * (i + .5) * s.dx), 0)
+        * (2 * p.S * s.dx / (p.L * q));
+      return Hill.oneStore(p, amplitude * Math.exp(-k1 * t), 1);
+    }) +
+    row('Two stores: near and far', s => { const n = Hill.nearVolume(p, s.h[j], w); return Hill.twoStore(p, n, s.V[j] - n, w, 1).cum[100]; });
+}
+
+let timer = null;
+const stop = () => { clearInterval(timer); timer = null; $('play').textContent = 'Play'; };
+$('play').onclick = () => {
+  if (timer) return stop();
+  if (+$('time').value >= TMAX) $('time').value = 0;
+  $('play').textContent = 'Pause';
+  timer = setInterval(() => { $('time').value = +$('time').value + 0.05; draw(); if (+$('time').value >= TMAX) stop(); }, 40);
+};
+$('time').oninput = () => { if (timer) stop(); draw(); };
+$('log').onchange = draw; $('w').oninput = resplit; $('k').oninput = rebuild;
+rebuild();
+</script>
+</body>
+</html>

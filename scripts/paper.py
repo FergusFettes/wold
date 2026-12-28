@@ -30,7 +30,7 @@ def scores(short: bool = False) -> str:
     return "\n".join(head + [f"| {k} | {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
 
 
-PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.gley", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
+PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("physics.hillslope", "engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.gley", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),
            ("6, weather and storms", ("engine.weather", "engine.storm", "sources.records")), ("7, acidity and nitrogen", ("engine.chemistry", "engine.params.CHEM")), ("8, through time", ("history",)), ("9, under a forest", ("exchange", "finer", "settings")))
 NOT_HERE = {"bgs_sdtm", "hutton_soils250k", "soilgrids2017_depth", "chelsa_trace21k", "chelsa_trace21k_centuries", "trace21k_ii", "bridge_hadcm3", "emodnet_geology"}  # read by wold for something no figure of the report rests on
 

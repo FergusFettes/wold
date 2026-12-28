@@ -1,5 +1,7 @@
 | rule | equation | status | source | read | note | code |
 |---|---|---|---|---|---|---|
+| synthetic hillslope drainage | S dh/dt = K b d²h/dx², h(0) = 0, dh/dx(L) = 0, slowest rate = K b (pi / (2 L))² / S | published | standard | standard | linear diffusion on a uniform strip, solved by finite volumes and mode expansion in the separate hillslope experiment | physics.hillslope.Hillslope.drain, physics.hillslope.Hillslope.late_rate |
+| synthetic water pulse | fraction up to x = (1 + u + sin(pi u)/pi)/2, u = (x - centre)/half-width clipped to [-1, 1] | prior | synthetic initial condition | own | the same volume at every resolution | physics.hillslope.Hillslope.pulse |
 | slope | slope = atan(sqrt((dz/dx)^2 + (dz/dy)^2)), central differences | published | standard | standard | slope of each fine pixel | habitat.slope_deg |
 | soil depth by slope | depth = soil_max_m * exp(-slope / soil_slope_deg) | prior | landsim, rule t0 | source | shape from landsim, whose own scale differs; the largest depth is assumed. A mapped depth to bedrock caps it | habitat.soil_depth |
 | yearly runoff | Q = P - P / (1 + (P / PET)^n)^(1/n) | published | Turc 1954 and Pike 1964, neither held. Turc is quoted as leaving the power open, n = 3 or may be 2; wold takes 2, and puts Thornthwaite evaporation in it | secondhand | sizes rivers and wetness only; the engine has its own water balance | habitat.runoff |
