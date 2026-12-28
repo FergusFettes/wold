@@ -24,16 +24,18 @@ PRIORS = {
     "wetness[class]": (("wet_slope_floor", "river_carve_m"), {"transmissivity by geology": 4, "fixed values for water and riverbank": 2}),
     "wetness_rescaled[class]": (("wet_slope_floor", "river_carve_m"),
                                 {"transmissivity by geology": 4, "class wetness values, which set its level": 8}),
-    **dict.fromkeys(("part_to_hollow", "part_drain", "part_slope"), (("hollow_slope_floor", "hollow_far_m", "bank_widths", "bank_min_m", "bank_max_m", "floodplain_min_km2"), {})),
+    **dict.fromkeys(("part_to_hollow", "part_drain", "part_slope"), (("hollow_slope_floor", "hollow_far_m", "valley_search_m", "bank_widths", "bank_min_m", "bank_max_m", "floodplain_min_km2"), {})),
 }
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 
 
-def priors(field: str, water: str) -> tuple[int, list[str]]:
+def priors(field: str, water: str, *, valleys: bool = False) -> tuple[int, list[str]]:
     """How many assumed numbers a field rests on, and which."""
     names, other = PRIORS.get(field, ((), {}))
     out, n = [], 0
     for k in names:
+        if k == "valley_search_m" and not valleys:
+            continue
         v, source = PARAMS[k]
         if not source.startswith("prior"):
             raise ValueError(f"{k} is listed as a prior but its source is {source!r}")
@@ -105,7 +107,7 @@ def render(m: dict) -> str:
     ]
     detail = []
     for k, v in m["fields"].items():
-        n, what = priors(k, m["water"])
+        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()))
         src = ", ".join(sorted(v["sources"])) or "none"
         cover = "missing" if v["status"] == "missing" else f"{100 * v['land_coverage']:.2f} %"
         lines.append(f"| `{k}` | {v['units']} | {cover} | {v.get('land_cells_missing', '')} | {n or ''} | {src} |")

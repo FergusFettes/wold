@@ -21,6 +21,7 @@
 | floodplain_min_km2 | 10.0 | prior | none | prior: smallest drained area with a floodplain |
 | floodplain_b | 0.3 | published | source | Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's |
 | hollow_m2 | 2000.0 | published | source | Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2 |
+| valley_search_m | 50.0 | prior | none | prior: look this far along each axis for a channel near a valley bottom, one Terrain 50 pixel |
 | hollow_far_m | 5000.0 | prior | none | prior: a longer way to a channel counts as this |
 | hollow_slope_floor | 0.01 | prior | none | prior: gentler ground counts as this steep where channels begin |
 | steep_deg | 30.0 | prior | none | prior: near the angle of repose of loose debris |
