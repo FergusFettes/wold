@@ -1,0 +1,33 @@
+status: building
+question: How many measured topsoils could distinguish two kilometre maps at the recorded point?
+run: uv run python experiments/texture_support.py
+base: 076715d
+inputs: >
+  ISRIC WoSIS 2023-12, checks/data/wosis_gb_{split,profiles,layers}.csv, build only.
+  GB-SCT-NSIS1 (CC BY 4.0), WD-WISE and WD-eSOTER (CC BY 3.0) supply the textures.
+  Public files only, without EU-SPADE or a check for land in the model store.
+method: >
+  Count profiles, deterministic, before any model comparison. Use card 4.2's weighted
+  fractions and classes. Full means each fraction covers 0 to 30 cm once, allowing
+  different layer breaks. Located means WoSIS says circa 100 m. Clear means located
+  and over 100 m from every edge of the kilometre square in British National Grid.
+  This last margin is a sensitivity check. Circa 100 m gives no hard error bound.
+# Each entry gives profiles / occupied 20 km grid squares. Squares can occur in several classes.
+coarse medium fine:
+  classified: 200/131 28/23 24/15
+  full: 94/73 22/19 19/14
+  located: 191/126 21/18 10/8
+  clear: 4/4 9/6 6/6
+  full and located: 89/70 15/14 8/7
+  full and clear: 3/3 6/5 6/6
+survey check: >
+  Always coarse gets 200 of 252 (79%) here, 187 of 198 in NSIS and 13 of 54
+  (24%) without it. Of the 112 full and located profiles, NSIS supplies 86 coarse,
+  eight medium and no fine. All eight fine come from eSOTER. No located NSIS
+  profile clears the margin, even before asking for full depth.
+reading: >
+  The eight fine fall below card 4.2's minimum of ten. Dropping points near edges
+  loses a whole survey and changes the commonest class. Keep the original card.
+  For a new map, report how often neighbouring squares agree within the location
+  uncertainty, alongside the point score by survey. Seek more well located fine
+  profiles independent of the borings used to make the map. No accuracy gain tested.
