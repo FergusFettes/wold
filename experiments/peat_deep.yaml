@@ -1,0 +1,25 @@
+issue: 18
+status: building
+question: "England's hills grow half the bog that is mapped (hill_side.yaml). England's map counts peaty soil from 0.1 m, which a bog run may rightly not grow. Judged on deep peat alone, on both sides, is the half still missing? And with England and Wales mapped by one rule at last, does wold place their bogs better than rain does?"
+run: |
+  uv run --with lerc python experiments/peat_deep.py fetch STORE COUNTRIES.geojson
+  uv run python experiments/peat_deep.py score IN.npz STORE WAYS.npz COUNTRIES.geojson sun-working-0.npz=side-0.81-0.npz ...     three pairs, one a seed; the growths of pan_nation.yaml and hill_side.yaml. Nothing is grown
+the depth map: >
+  England Peat Map, Peaty Soil Depth v1 (Natural England 2025), 10 m, from its own tile service. Modelled where its extent map finds peaty soil; its error is 31 cm (root mean square) and 21 cm in the middle of absolute errors as its report gives them (NERR149, table 7-5),
+  from probes some of which it was fitted to, so new ground is worse. Its report parts peaty soil at 0.4 m: 10 to 40 cm shallow, over 40 deep.
+  Wales's map counts over 0.4 m of organic soil in the top 0.8 (Welsh Government's own page), so 0.4 m is the cut. 0.3 and 0.5 are told beside it. Scotland's map is left as it is.
+what is opened: "the depth on building squares of the peat map alone, whose peaty share has long been read. Left out besides: squares in 10 km squares whose depth probes are sealed (36 of England's 4,474, 10 of them peaty). Tiles hold neighbours too; these are dropped unread. Squares under 20 % peaty are not fetched, for they cannot be half deep"
+the rule of counting: "a square is deep peat where over half of it has over 0.4 m. wold's share of it is the ground with 0.4 m or more grown. The same on both sides"
+the arm judged: "that of hill_side.yaml, unchanged: tight ground leaks 0.2 mm a day, the rest of the hills held up as often as pits find, 0.81 m a day sideways on hills"
+seen before the forecast, no depth read:  # squares' worth, seeds 0, 1, 2
+  any peat: "England 151, 159, 168 grown for 292 mapped, its hills 117, 119, 121 for 236; Wales 127, 131, 139 for 27"
+  grown 0.4 m deep or more: "England 105, 113, 126, its hills 77, 77, 82; Wales 104, 106, 115"
+marks:
+  the map's thin peat excuses England's hills if: "deep bog grown there is 0.88 of deep peat mapped or more, in all three seeds (the share of the amount mark, 15.2 for 17.2)"
+  it does not if: "under 0.7 in all three. Between, or split, is a draw"
+  place: "England and Wales by one rule: right by 2.2 points or more over the wettest ground in equal amount, in all three seeds; England alone is told beside it"
+written before a depth was read:
+  mapped: "of the 236 peaty squares on England's hills 130 are half deep (110 to 150)"
+  so: "77 to 82 grown for 130, 0.6: NOT excused, though less is missing than by the old count"
+  where: "the drier hills, 900 to 1,300 mm, are thinner: under half of their peaty squares are deep. Peaty squares where wold grows none are 0.35 m deep in the middle, those where it grows half or more 0.7"
+  place: "FAILS. England and Wales +1 to -4, for Wales's hundred squares' worth of bog on 27 mapped weighs as before; England alone -8"
