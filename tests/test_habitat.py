@@ -163,7 +163,7 @@ def test_free_ground_leaves_out_water_bank_and_floodplain():
     assert (free[px.kind == habitat.FLOODPLAIN] == 0).all() and np.allclose((free + px.water + px.bank)[px.kind != habitat.FLOODPLAIN], 1) and (free >= 0).all()
 
 
-@pytest.mark.parametrize("extra", [(), ("convergent",)])
+@pytest.mark.parametrize("extra", [(), ("convergent",), ("valleys",)])
 def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw, extra):
     kw = dict(habitat_preset="mosaic", water="natural", terrain="os_terrain50", more=("units", "parts", *extra), raw=raw)
     a = cut(BOX, "open", tmp_path / "a", **kw)
@@ -245,20 +245,25 @@ def test_convergent_hollows_keep_water_and_courses_on_a_plane():
     assert habitat.hollows(z, water, course, area, 50)[3, 3]
     got = habitat.hollows(z, water, course, area, 50, convergent=True)
     assert np.array_equal(got, water | course | np.isnan(z))
+    assert np.array_equal(got, habitat.hollows(z, water, course, area, 50, valleys=True))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#56: area peaks on oblique open slopes")
-def test_oblique_spurs_agree_across_pixel_sizes():
+@pytest.mark.parametrize("angle,shift", [(0, 25), (15, 0), (45, 12.5)])
+@pytest.mark.parametrize("slope", [0.2, 0.35, 0.4, 0.5, 0.6, 0.7])
+def test_valley_bottoms_agree_across_pixel_sizes(angle, shift, slope):
     means = []
-    t = np.radians(15)
+    t = np.radians(angle)
     for res in (50, 25, 12.5):
         y, x = np.mgrid[-2400:2400:res, -2400:2400:res]
-        across = x * np.cos(t) + y * np.sin(t)
+        across = x * np.cos(t) + y * np.sin(t) + shift
         along = y * np.cos(t) - x * np.sin(t)
-        z = 0.5 * 600 / (2 * np.pi) * np.cos(across * 2 * np.pi / 600) - 0.08 * along
+        z = slope * 600 / (2 * np.pi) * np.cos(across * 2 * np.pi / 600) - 0.08 * along
         area = habitat.drained_km2(z, res)
         none = np.zeros_like(z, bool)
-        channel = habitat.hollows(z, none, none, area, res, convergent=True)
+        channel = habitat.hollows(z, none, none, area, res, valleys=True)
         parts = habitat.fifths(z, np.ones_like(z), channel, res, int(600 / res))
         means.append(parts["part_to_hollow"][3:5, 3:5].mean())
+        centre = (x >= -600) & (x < 600) & (y >= -600) & (y < 600)
+        exact = np.abs(across[centre] % 600 - 300).mean()
+        assert means[-1] == pytest.approx(exact, rel=0.1)
     assert max(means) <= 1.1 * min(means)

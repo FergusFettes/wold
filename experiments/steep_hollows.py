@@ -1,11 +1,13 @@
 """Paired national sensitivity on the build sample. No peat observations.
 uv run python experiments/steep_hollows.py hills
-uv run python experiments/steep_hollows.py DATA PROCESSES [SQUARES]
+uv run python experiments/steep_hollows.py DATA PROCESSES [SQUARES] [--valleys]
+Without --valleys the paired run reproduces the original convergent comparison.
 DATA holds raw/os_terrain50, rivers/britain-recorded-3f8ee24f.npz, natural and out/{in,ways}.npz as in pan_nation.
 """
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -68,18 +70,18 @@ def hills():
         print(name, *counts, sep=",", file=sys.stderr)
 
 
-def pair(z, line):
+def pair(z, line, *, valleys):
     """5 km margin. Use all land pixels to represent the square's free ground."""
     area = habitat.drained_km2(z, 50, line)
     result = []
     for changed in (False, True):
-        channel = habitat.hollows(z, np.zeros_like(line), line, area, 50, valleys=changed)
+        channel = habitat.hollows(z, np.zeros_like(line), line, area, 50, convergent=changed, valleys=changed and valleys)
         parts = habitat.fifths(z, np.ones_like(z), channel, 50, 20)
         result.append([parts[k][5, 5] for k in ("part_to_hollow", "part_drain", "part_slope")])
     return result
 
 
-def terrain(data, at, workers):
+def terrain(data, at, workers, valleys):
     z = os_terrain50(Raw([Path("data/raw"), data / "raw"], download=False), Grid("EPSG:27700", 50, *pan.BRITAIN))
     line = np.zeros(z.shape, bool)
     line.ravel()[np.load(data / "rivers/britain-recorded-3f8ee24f.npz")["cell"]] = True
@@ -89,12 +91,13 @@ def terrain(data, at, workers):
         for r, c in at.astype(int) * 20:
             yield a[r:r + 220, c:c + 220]
 
-    pair(next(boxes(z)), next(boxes(line)))  # compile once before forking
+    compare = partial(pair, valleys=valleys)
+    compare(next(boxes(z)), next(boxes(line)))  # compile once before forking
     with ProcessPoolExecutor(workers) as pool:
-        return np.array(list(pool.map(pair, boxes(z), boxes(line), chunksize=16)))
+        return np.array(list(pool.map(compare, boxes(z), boxes(line), chunksize=16)))
 
 
-def main(data, workers, count):
+def main(data, workers, count, valleys):
     path, store = data / "out/in.npz", data / "natural"
     q, w = np.load(pan.peat_sample.PICKED), np.load(data / "out/ways.npz")
     at, s = q["at"][:count], q["square"][:count]
@@ -108,7 +111,7 @@ def main(data, workers, count):
     free = np.nan_to_num(fields["site_fraction[class]"][r, c])[:, 3:].sum(1)
     clay = np.isin(np.nan_to_num(pan.before(store)["superficial_class"][r, c]).astype(int), [pan.SUPERFICIAL.index(k) for k in pan.CLAYEY])
     # Each terrain worker counts the shared national grid against the memory limit.
-    parts = terrain(data, at, min(workers, 5))
+    parts = terrain(data, at, min(workers, 5), valleys)
     print("squares, mean way by arm", len(s), np.nanmean(parts[:, :, 0], axis=(0, 2)), flush=True)
     # Weather is shared across places. Reuse a growth only when all
     # inputs match within the same seed, including the slope for tight rock.
@@ -143,5 +146,11 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["hills"]:
         hills()
         sys.exit()
-    root = Path(sys.argv[1])
-    main(root, int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("data", type=Path)
+    parser.add_argument("workers", type=int)
+    parser.add_argument("count", nargs="?", type=int)
+    parser.add_argument("--valleys", action="store_true")
+    main(**vars(parser.parse_args()))

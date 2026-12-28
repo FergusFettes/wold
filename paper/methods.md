@@ -201,20 +201,20 @@ One number was mended since: water passes down through undrained marsh clay at $
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
 | rules | 14 | 25 | 39 | 45 |
-| constants | 17 | 33 | 5 | 46 |
+| constants | 17 | 33 | 5 | 47 |
 | tables | 26 | 35 | 17 | 131 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 158 | 100 | 63 % |
+| 4, the maps | 159 | 101 | 64 % |
 | 5, water | 144 | 56 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 433 | 222 | 51 % |
+| all | 434 | 223 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1432,7 +1432,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **the stream of a small cell** (prior; read: none). `its own channel or water; else the cell where most of its pixels first meet one on their way down` experiments/cell_streams.yaml. The largest flow in a cell stands for it. A cell by a ditch names the ditch.
 
-**five parts of a square** (adapted; read: source). `ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2` *Source:* Montgomery and Foufoula-Georgiou 1993. the threshold is from one valley in California; the floor on slope is a guess (experiments/five_parts.yaml). The optional requirement that drained area peak along a row or column is a prior. On oblique spurs it can still give mean distances that differ by over 10% between pixel sizes (experiments/steep_hollows.yaml).
+**five parts of a square** (adapted; read: source). `ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2` *Source:* Montgomery and Foufoula-Georgiou 1993. the threshold is from one valley in California; the floor on slope is a guess (experiments/five_parts.yaml). The optional requirement that drained area peak along a row or column is a prior. On oblique spurs it can still give mean distances that differ by over 10% between pixel sizes (experiments/steep_hollows.yaml). The valleys option places inferred channels at local minima of slope on ground bending upwards, within valley_search_m along each axis of such a peak meeting the threshold. This prior passed on smooth artificial spurs only. It can miss a steep valley with no local slope minimum.
 
 **strips of water and bank** (prior; read: none). `bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side` a strip narrower than a pixel keeps its true area.
 
@@ -1671,6 +1671,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 | floodplain_min_km2 | 10.0 | prior | none | prior: smallest drained area with a floodplain |
 | floodplain_b | 0.3 | published | source | Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's |
 | hollow_m2 | 2000.0 | published | source | Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2 |
+| valley_search_m | 50.0 | prior | none | prior: look this far along each axis for a channel near a valley bottom, one Terrain 50 pixel |
 | hollow_far_m | 5000.0 | prior | none | prior: a longer way to a channel counts as this |
 | hollow_slope_floor | 0.01 | prior | none | prior: gentler ground counts as this steep where channels begin |
 | steep_deg | 30.0 | prior | none | prior: near the angle of repose of loose debris |

@@ -29,9 +29,11 @@ PRIORS = {
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 
 
-def priors(field: str, water: str) -> tuple[int, list[str]]:
+def priors(field: str, water: str, *, valleys: bool = False) -> tuple[int, list[str]]:
     """How many assumed numbers a field rests on, and which."""
     names, other = PRIORS.get(field, ((), {}))
+    if valleys and "hollow_far_m" in names:
+        names = (*names, "valley_search_m")
     out, n = [], 0
     for k in names:
         v, source = PARAMS[k]
@@ -105,7 +107,7 @@ def render(m: dict) -> str:
     ]
     detail = []
     for k, v in m["fields"].items():
-        n, what = priors(k, m["water"])
+        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()))
         src = ", ".join(sorted(v["sources"])) or "none"
         cover = "missing" if v["status"] == "missing" else f"{100 * v['land_coverage']:.2f} %"
         lines.append(f"| `{k}` | {v['units']} | {cover} | {v.get('land_cells_missing', '')} | {n or ''} | {src} |")
