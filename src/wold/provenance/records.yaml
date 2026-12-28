@@ -4,12 +4,12 @@
 # numbers: literals inside the function that are part of the rule. A test finds those that no rule names.
 rules:
   synthetic hillslope drainage:
-    code: [physics.hillslope.Hillslope.drain, physics.hillslope.Hillslope.late_rate]
-    equation: 'S dh/dt = K b d²h/dx², h(0) = 0, dh/dx(L) = 0, slowest rate = K b (pi / (2 L))² / S'
+    code: [physics.hillslope.Hillslope.drain, physics.hillslope.Hillslope.spectrum, physics.hillslope.Hillslope.late_rate]
+    equation: 'S dh/dt = d/dx (K(x) b dh/dx), h(0) = 0, dh/dx(L) = 0, slowest rate for uniform K = K b (pi / (2 L))² / S'
     status: published
     cite: standard
     read: standard
-    how: linear diffusion on a uniform strip, solved by finite volumes and mode expansion in the separate hillslope experiment
+    how: finite volumes with half-cell resistances in series at each face, solved by mode expansion for uniform or varying conductivity
   synthetic water pulse:
     code: [physics.hillslope.Hillslope.pulse]
     equation: 'fraction up to x = (1 + u + sin(pi u)/pi)/2, u = (x - centre)/half-width clipped to [-1, 1]'
