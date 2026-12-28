@@ -14,6 +14,7 @@ from .engine import storm
 from .engine.params import DAYS
 from .exchange import (
     CELL_M,
+    PEAT_BASE,
     Dealt,
     MapGround,
     Window,
@@ -61,7 +62,8 @@ class FineGround:
     of the same window, its classes the same. It answers as `MapGround` does, on the cells of `store`.
 
     `climate`: the averages of each century on the cells, `aged(store, bounds, at, start)`, as of the squares; a cell over or under its square's height is put right by LAPSE. The years swing about them as they do about the squares'. Without it the store's own stand in every year.
-    A kind of ground that a cell has and its square has not takes the water of the nearest kind by wetness that the square has. A bog lies on the gentlest cells: each of the square's parts
+    A kind of ground that a cell has and its square has not takes the water of the nearest kind by wetness that the square has. On today's ground each cell takes its square's bog acidity by class, keeping its own base status elsewhere.
+    A grown bog lies on the gentlest cells: each of the square's parts
     that is bog, slowest to drain first, takes the ground that holds the same place in the order of slope (experiments/bog_cells.yaml), so its area by square is that of the squares' run. Where the
     bog was grown on cells (Grown.cells) a cell is bog, whole, by its own peat, and has that depth; the water of open bog is the square's still.
     `coast`: land and sea on the cells by century (history.coast, with `res`); a cell goes whole. Land today that was sea is water till the sea leaves it; then its
@@ -106,6 +108,8 @@ class FineGround:
         self.water[..., self.sea_class] = 1
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
         self.own = {"soil_depth": np.nan_to_num(f["soil_depth[class]"][self.at]), "base_status": np.nan_to_num(f["base_status[class]"][self.at], nan=0.5)}
+        if squares.mapped_bog is not None:
+            self.own["base_status"][squares.mapped_bog[self.of]] = PEAT_BASE
         if squares.parted:
             free = (self.area * squares.under_bog).sum(1)
             slope = f["part_slope"][self.at] if "part_slope" in f else np.tan(np.radians(np.nan_to_num(f["slope"][self.at]))).reshape(-1, 1)

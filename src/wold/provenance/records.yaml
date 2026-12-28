@@ -1225,7 +1225,7 @@ tables:     # lookup tables and single constants in the modules
   history.grown.ON_SILT: {status: prior, cite: own, what: 'name of the fens'' peat in a file grown on the ground before peat and silt'}
   history.grown.GONE_M: {status: prior, cite: own, what: 'm of peat under which a part of a square that was bog is one no more'}
   history.grown.CENTURY: {status: prior, cite: own, what: 'years between moves of peat and sea under the trees'}
-  exchange.PEAT_BASE: {status: prior, cite: landsim, what: 'base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below'}
+  exchange.PEAT_BASE: {status: prior, cite: landsim, what: 'base status under mapped or grown bog: that of peat in SUPERFICIAL_BASE, with none of the rock below'}
   exchange.NITROGEN_LEVELS: {status: prior, cite: own, what: 'names of the three figures in engine.params.NITROGEN'}
   exchange.AMPLE: {status: prior, cite: own, what: 'stands for nitrogen not told, kg N/ha a year'}
   exchange.CELL_M: {status: prior, cite: own, what: 'm, a cell of the national map'}
