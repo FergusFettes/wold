@@ -176,6 +176,7 @@ def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw, extra):
     for k in ("part_to_hollow", "part_drain", "part_slope"):
         assert one.fields[k].shape == (*BOX.shape, 5) and np.array_equal(one.fields[k], two.fields[k], equal_nan=True), k
     assert a["fields"]["rock_unit"]["enum"][-1] == "soft_clay"
+    assert ("valley_search_m" in (tmp_path / "a/open/CARD.md").read_text()) == ("valleys" in extra)
 
 
 def test_a_cell_names_the_stream_it_drains_to():

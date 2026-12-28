@@ -24,7 +24,7 @@ PRIORS = {
     "wetness[class]": (("wet_slope_floor", "river_carve_m"), {"transmissivity by geology": 4, "fixed values for water and riverbank": 2}),
     "wetness_rescaled[class]": (("wet_slope_floor", "river_carve_m"),
                                 {"transmissivity by geology": 4, "class wetness values, which set its level": 8}),
-    **dict.fromkeys(("part_to_hollow", "part_drain", "part_slope"), (("hollow_slope_floor", "hollow_far_m", "bank_widths", "bank_min_m", "bank_max_m", "floodplain_min_km2"), {})),
+    **dict.fromkeys(("part_to_hollow", "part_drain", "part_slope"), (("hollow_slope_floor", "hollow_far_m", "valley_search_m", "bank_widths", "bank_min_m", "bank_max_m", "floodplain_min_km2"), {})),
 }
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 
@@ -32,10 +32,10 @@ CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 def priors(field: str, water: str, *, valleys: bool = False) -> tuple[int, list[str]]:
     """How many assumed numbers a field rests on, and which."""
     names, other = PRIORS.get(field, ((), {}))
-    if valleys and "hollow_far_m" in names:
-        names = (*names, "valley_search_m")
     out, n = [], 0
     for k in names:
+        if k == "valley_search_m" and not valleys:
+            continue
         v, source = PARAMS[k]
         if not source.startswith("prior"):
             raise ValueError(f"{k} is listed as a prior but its source is {source!r}")
