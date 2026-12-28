@@ -1,0 +1,57 @@
+issue: 18
+status: building
+question: >
+  Would the first 5 cm of peat slowing the leak help on all three parts of held hill soil?
+  Count where peat survives even one century boundary. Until then a rule that depends on peat cannot act.
+code: "ee146ea with first_peat.py and leak_range.py alongside this note"
+run: "NUMBA_NUM_THREADS=1 uv run python experiments/leak_range.py"
+ground: >
+  As peat_leak.yaml, sandy loam with annual demand fixed at 510 mm, the stand-in for evaporation by sun.
+  Each rain has 15 patches, crossing 2, 4 and 6 degrees with five distances to a hollow from 35 to 560 m.
+  Grow for 11,700 years with 20 water years per century. Each seed shares monthly rain swings across all patches.
+comparison: >
+  Use each of engine.held.PERCH_LEAKS separately, without weighting by the share of ground it stands for.
+  Keep that mineral leak unchanged, reduce it linearly to near zero over the first 5 cm, or reduce it to
+  near zero at any positive thickness. Reassess each century. From 10 cm the bog has its own floor.
+  Both reductions are assumptions. Near zero is 1e-12 mm a day to preserve the route of sideways water.
+check: >
+  At 1,200 mm of rain the gradual fall from 0.2 mm a day gave 8, 7 and 8 extra deep patches in peat_leak.yaml,
+  enough to ask whether it works on freer soil. At that leak the unchanged and immediate histories must
+  match first_peat.grow at every century on all 60 patches in each seed. Water lost must stay below 1e-7 mm.
+result:  # counts of 15, in rain order within seeds 0, 1 and 2. Changes against unchanged at the same rate.
+  rain_mm: [1000, 1100, 1200, 1400]
+  leak_0.2:
+    ever_positive_unchanged: [[12, 14, 15, 15], [12, 15, 15, 15], [13, 15, 15, 15]]
+    deep_unchanged_each_seed: [0, 0, 0, 10]
+    gradual_change: [[0, 0, 8, 2], [0, 0, 7, 3], [0, 0, 8, 3]]
+    immediate_change: [[0, 1, 8, 2], [0, 0, 8, 3], [0, 0, 8, 3]]
+  leak_1:
+    ever_positive_unchanged: [[0, 0, 0, 12], [0, 0, 0, 12], [0, 0, 6, 13]]
+    deep_unchanged_each_seed: [0, 0, 0, 0]
+    gradual_change_each_seed: [0, 0, 0, 0]
+    immediate_change: [[0, 0, 0, 11], [0, 0, 0, 10], [0, 0, 6, 12]]
+  leak_5: "No peat at any century boundary with unchanged leakage in any seed, hence no change in deep peat."
+reading: >
+  Deep means at least 40 cm today. At 1,200 mm of rain the gradual fall adds 8, 7 and 8 deep patches
+  on the tightest soil and none on either freer soil. At 1 mm a day even an immediate fall gives
+  0, 0 and 6 extra, as many as ever start there. At 1,400 mm on that soil 12, 12 and 13 start,
+  yet the gradual fall still adds none and the immediate fall adds 11, 10 and 12.
+  At 5 mm a day peat never gets a chance to slow the leak.
+limits: >
+  One texture and one seasonal cycle. The three seeds vary rain alone. No mapped ground or actual
+  FAO-56 weather here. These counts cannot tell where bog belongs. Before using either reduction
+  we need downward losses on the same mineral soil bare and under less than 5 cm of peat.
+  The difference between the first trace and 5 cm matters most on the wetter slopes leaking 1 mm a day.
+history_check: |
+  Both shared histories matched. Also checked all five abrupt rules against the script before the
+  shared panel was introduced, for every century and patch. All three seeds matched exactly.
+  git show f909ebd:experiments/first_peat.py > .old_first.py
+  PYTHONPATH=experiments NUMBA_NUM_THREADS=1 uv run python - <<'PY'
+  import runpy, numpy as np
+  from first_peat import grow
+  old = runpy.run_path('.old_first.py')['grow']
+  for seed in range(3):
+      np.testing.assert_array_equal(old(seed), grow(seed))
+  PY
+  rm .old_first.py
+Cost: "540 synthetic patches plus 300 checks per seed, 3 paired seeds, one core 197 seconds. Separate history check one core 140 seconds."
