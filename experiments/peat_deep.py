@@ -123,11 +123,38 @@ def score(path, store, ways, countries, *pairs, depth=True):
         for lo, hi in ((0, 900), (900, 1100), (1100, 1300), (1300, 1600), (1600, 9999)):
             on = hill & (rain >= lo) & (rain < hi)
             print(f"  England's hills, {lo} to {hi} mm: {on.sum()} squares; any peat {a[on].sum():.0f} for {peaty[on].sum():.0f}, over {DEEP} m {b[on].sum():.0f} for {deep[DEEP][on].sum():.0f}")
+        ground = {peat.BOG_M: np.where(row >= 0, z["peaty"][row], m["percent"][r, c] / 100), **{d: np.where(row >= 0, z["share"][row, k], 0) for k, d in enumerate(CUTS[1:], 1)}}
+        print("  England's hills by ground and not by half squares, squares' worth grown for mapped (deep ground in squares under 20 % peaty is not counted):", "; ".join(f"{d} m {by_cut[d][hill_side.CHOSEN][hill].sum():.0f} for {v[hill].sum():.0f}, under 1,300 mm {by_cut[d][hill_side.CHOSEN][hill & (rain < 1300)].sum():.0f} for {v[hill & (rain < 1300)].sum():.0f}" for d, v in ground.items()), "| peaty ground in squares not fetched", round(float(m["percent"][r, c][hill & (row < 0)].sum() / 100), 1))
         of_map = z["middle"][row]
         for text, on in {"no bog grown": a < 0.05, "some": (a >= 0.05) & (a < 0.5), "half or more": a >= 0.5}.items():
             on = on & hill & (peaty > 0)
             print(f"  peaty squares on England's hills, {text}: {on.sum()}, mapped depth in the middle {np.percentile(of_map[on], [25, 50, 75]).round(2).tolist() if on.any() else '-'} m")
 
 
+def dry(path, store, ways, countries, *files):
+    """Looked at after: England's hills under 1,300 mm of rain, where most of the lack is. What would grow if every fifth lay on one soil. `files` name=OUT.npz of pan_nation.py or hill_side.py."""
+    g, z, m = pit_layer.Ground(path, store, ways, countries), np.load(OUT), np.load(pan_nation.PEAT)
+    s = np.load(peat_sample.PICKED)["square"]
+    with np.load(path) as v:
+        rain, spare, thorn = v["k_pr"][s].sum(1), (v["k_pr"][s] - v["k_sun"][s]).sum(1), (v["k_pr"][s] - v["k_pet"][s]).sum(1)
+    where = {tuple(v): n for n, v in enumerate(z["at"])}
+    row, high, ok = np.array([where.get(tuple(v), -1) for v in g.at]), g.high[:, 0], ~shut(g.at)
+    deep = (row >= 0) & (z["share"][row, CUTS.index(DEEP)] >= 0.5)
+    eng = england(g.at, countries)[0] & ok & high
+    scots = g.regions["Scotland"] & ok & high
+    peaty = m["percent"][g.at[:, 0], g.at[:, 1]] >= 50
+    slope = np.degrees(np.arctan(g.tan))
+    sets = {"England, dry, deep peat": eng & (rain < 1300) & deep, "England, dry, not deep": eng & (rain < 1300) & ~deep, "England, wet, deep peat": eng & (rain >= 1300) & deep, "Scotland, dry, mapped": scots & (rain < 1300) & peaty, "Scotland, dry, not": scots & (rain < 1300) & ~peaty}
+    for k, on in sets.items():
+        print(f"{k}: {on.sum()} squares; middle rain {np.median(rain[on]):.0f}, less evaporation by the sun {np.median(spare[on]):.0f}, by warmth {np.median(thorn[on]):.0f}, slope {np.median(slope[on]):.1f}, tight by rock {100 * (g.tight[1] & g.there)[on].sum() / g.there[on].sum():.0f} % of fifths")
+    for f in files:
+        name, file = f.split("=")
+        bog = np.load(file)["bog"]
+        bog = np.nan_to_num(bog[:, -1] if bog.ndim == 4 else bog)
+        for soil, v in zip(pan_nation.SOILS, bog, strict=True):
+            b = {d: ((v >= d) * g.there).mean(1) * g.free for d in (peat.BOG_M, DEEP)}
+            print(f"{name}, all on {soil}: % of ground with bog, and over {DEEP} m:", "; ".join(f"{k} {100 * b[peat.BOG_M][on].mean():.0f}, {100 * b[DEEP][on].mean():.0f}" for k, on in sets.items()))
+
+
 if __name__ == "__main__":
-    {"fetch": fetch, "score": score, "grown": lambda *a: score(*a, depth=False)}[sys.argv[1]](*sys.argv[2:])
+    {"dry": dry, "fetch": fetch, "score": score, "grown": lambda *a: score(*a, depth=False)}[sys.argv[1]](*sys.argv[2:])
