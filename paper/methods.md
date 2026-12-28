@@ -1026,6 +1026,8 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 The winters are read off a figure. All four marks were met, but they were on means of years: winters within 0.20 m, met at 0.12, and summers within 0.25, met at 0.22; a third was passed by the letter only. Single years miss by more, as the table shows. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
 
+**Correction to drainage.** The bog results below predate the correction in #63. For a strip from a channel to a divide, the mean distance to the channel is half the strip length $L$. The engine now uses the whole length in the mound term $\pi^2/(4L^2)$ for loose and deep bog peat and for soil over tight ground. Earlier runs used the mean there, giving four times the mound flow at the same water level. The slope term already used the whole length. The scores below stand as recorded.
+
 **Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
 | Bog | Measured mean | Floor alone | Floor, loose peat and moss | Lowest of a year: measured | Floor alone | With loose peat and moss |
@@ -1496,15 +1498,15 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **floor that holds water up** (prior; read: none). `held += drainage - rise - held (1 - exp(-days / seep_days)), at most 1000 Sy base; soil below its surface is refilled from it` only where a place gives a depth for the floor, or is open bog. What passes the ground surface runs off.
 
-**loose surface peat** (adapted; read: source). `Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 X^2)` *Source:* van der Schaaf 1999, sections 6.2 and 6.3, appendix D. only over a floor, and only where a place gives a distance X. Measured on two Irish raised bogs.
+**loose surface peat** (adapted; read: source). `Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 L^2) + T s / L, where L is twice the mean distance to a channel and s the slope` *Source:* van der Schaaf 1999, sections 6.2 and 6.3, appendix D. only over a floor, and only where a place gives a mean distance. Measured on two Irish raised bogs.
 
 **bog moss dries** (adapted; read: secondhand). `demand x 0.70 while water is more than 0.15 m down` *Source:* Schouwenaars 1990. only over a floor, and only where a place says its cover is moss. A single step, from a lysimeter test on Sphagnum papillosum.
 
 **what counts as open bog** (prior; read: none). `peat on the map, and rain > potential evaporation in the average year; no trees, and a water table in every run` the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity.
 
-**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), L the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance.
+**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L twice the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance.
 
-**tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one.
+**tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one.
 
 **slope feeds its foot** (prior; read: own). `what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. The rest goes to the stream` *Source:* experiments/slope_wells.yaml. off by default (`downhill`). The kinds of ground stand for a slope from top to foot, each giving all it sheds to the one below. Tried on 12 wells of one hillside, of levels read before; not yet confirmed on another.
 
