@@ -76,10 +76,21 @@ def test_line_shares_handles_heads_bends_and_isolated_pixels():
     # Finite horizontal line: no leakage behind head, exact total area
     head = np.zeros((100, 140), bool)
     head[50, 30:110] = True
-    w, b = run(head)
-    assert w[50, 29] == 0.0 and b[50, 29] == 0.0 and w[50, 5] == 0.0 and b[50, 5] == 0.0
-    assert w.sum() * 2500 / (80 * 50.0) == pytest.approx(6.0, rel=0.01)
-    assert b.sum() * 2500 / (80 * 50.0) == pytest.approx(12.0, rel=0.01)
+    for res, width in [(50.0, 6.0), (12.5, 20.0)]:
+        w, b = run(head, res, width)
+        for share in (w, b):
+            assert not share[:, :30].any()
+            assert not share[:, 110:].any()
+        assert w.sum() * res / 80 == pytest.approx(width)
+        assert b.sum() * res / 80 == pytest.approx(2 * width)
+
+    # Diagonal ends cut through pixels. Each of the 80 steps spans a pixel diagonal.
+    diagonal = np.eye(140, dtype=bool)
+    diagonal[:30] = diagonal[110:] = False
+    w, b = run(diagonal, 12.5, 20.0)
+    assert w[29, 30] + b[29, 30] == pytest.approx(0.5)
+    assert w.sum() * 12.5 / (80 * np.sqrt(2)) == pytest.approx(20.0)
+    assert b.sum() * 12.5 / (80 * np.sqrt(2)) == pytest.approx(40.0)
 
     # Isolated single pixel: falls back cleanly without NaN
     one = np.zeros((11, 11), bool)

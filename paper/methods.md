@@ -371,7 +371,16 @@ $$h = A^{0.3}$$
 
 $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The 1 is that of the program pyflwdir and is assumed here. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so great floodplains are too narrow. Beside the Thames the floodplain holds 62 % of the mapped river silt (`checks/LIMITS.md`).
 
-**Riverbank.** The least and greatest width are assumed. A strip narrower than a pixel keeps its true area, whatever angle a channel runs across the grid, by integrating the square-pixel overlap along each channel's local direction. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed). The frozen store `gb-68f4a91` was cut before diagonal channel orientation was counted, when channels at 45° got 29 % too little water and bank; across Great Britain's 50 m channel network (`britain-recorded-3f8ee24f`) unmapped-channel bank rises by 8 to 9 %, lifting Britain's riverbank share from 0.64 % to about 0.68 % (and open water from 1.95 % to 1.96 %).
+**Riverbank.** The least and greatest width are assumed. For a channel drawn as a line we fit its direction locally and count the part of each pixel inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This keeps the area of a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
+
+**Estimated change for Britain (building).** The table gives the old cut of `gb-68f4a91` (230,292 squares at least half land). That cut lost 29 % of the area of narrow strips at 45°. We estimate that riverbank would rise from 0.641 % to about 0.673 % of the area and open water from 1.952 % to about 1.959 %. We have not recut Britain.
+
+The comparison of the old and new rules on the 2,790,612 channel pixels of `britain-recorded-3f8ee24f` at 50 m gave gains of 8.3 % for bank and 8.7 % for water on lines. We apply those averages only to the estimated contributions from lines in the old cut, leaving mapped water and its banks fixed.
+
+- About 61 % of riverbank came from lines, giving $0.641 × (1 + 0.61 × 0.083) = 0.673$ % after rounding.
+- Lines supplied 0.080 percentage points of open water, giving $1.952 + 0.080 × 0.087 = 1.959$ % after rounding.
+
+This assumes that the lines left after mapped rivers take precedence have the same mix of widths and directions as the comparison network. The comparison preceded the correction at channel ends. We assume that correction has little effect on national shares.
 
 **A habitat has an area and not a place** (`GAP 6`). What the store does not say is where in the square it lies.
 

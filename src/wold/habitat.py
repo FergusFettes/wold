@@ -325,12 +325,46 @@ def _trap_cdf(x, a, b):
 
 
 @numba.njit
+def _end_area(tc, tr, lo, hi, v, half):
+    """Clip a unit pixel in along/across coordinates to the finite strip."""
+    # Each half-plane can add at most one vertex to a convex polygon.
+    points = np.empty((8, 2))
+    out = np.empty_like(points)
+    n = 4
+    for i in range(n):
+        x = 0.5 if i in (1, 2) else -0.5
+        y = 0.5 if i >= 2 else -0.5
+        points[i, 0] = tc * x + tr * y
+        points[i, 1] = tc * y - tr * x
+    for axis, sign, bound in ((0, -1, -lo), (0, 1, hi), (1, -1, half + v), (1, 1, half - v)):
+        count = 0
+        for i in range(n):
+            prev = sign * points[(i - 1) % n, axis] - bound
+            curr = sign * points[i, axis] - bound
+            if (prev > 0) != (curr > 0):
+                t = prev / (prev - curr)
+                for j in range(2):
+                    start = points[(i - 1) % n, j]
+                    out[count, j] = start + t * (points[i, j] - start)
+                count += 1
+            if curr <= 0:
+                out[count, 0], out[count, 1] = points[i, 0], points[i, 1]
+                count += 1
+        points, out = out, points
+        n = count
+    twice_area = 0.0
+    for i in range(n):
+        twice_area += points[(i - 1) % n, 0] * points[i, 1] - points[i, 0] * points[(i - 1) % n, 1]
+    return 0.5 * abs(twice_area)
+
+
+@numba.njit
 def _line_shares(line, width, r0_arr, c0_arr, d_edt, res, bank_widths, bank_min, bank_max):
     """Exact square-pixel water and bank shares of 1-pixel channels at any orientation.
 
     Each channel pixel finds its local direction and perpendicular offset by Gaussian-weighted PCA over
     connected channel pixels within two steps (sigma^2 = 2 pixels), and each nearby pixel integrates the
-    exact area of the square whose distance to that bounded local line lies in [0, w/2] and [w/2, w/2 + strip].
+    square overlap with the water and bank strips, both cut square across the channel at each end.
     """
     radius = 2
     ny, nx = line.shape
@@ -438,17 +472,22 @@ def _line_shares(line, width, r0_arr, c0_arr, d_edt, res, bank_widths, bank_min,
             dr, dc = float(r - r0), float(c - c0)
             u = dr * tr + dc * tc
             v = dr * n_r + dc * n_c - ps
-            u_ex = 0.0
-            if u < lo_u:
-                u_ex = lo_u - u
-            elif u > hi_u:
-                u_ex = u - hi_u
-            d = math.hypot(v, u_ex) * res
             ax, ay = abs(n_c), abs(n_r)
-            a = 0.5 * res * (ax if ax < ay else ay)
-            b = 0.5 * res * (ax if ax > ay else ay)
-            if d >= hi + a + b:
+            extent = 0.5 * (ax + ay)
+            # Extend the terminal centre by half a raster step along the line.
+            step = 0.5 / max(ax, ay)
+            lo, upper = lo_u - step - u, hi_u + step - u
+            if lo >= extent or upper <= -extent or abs(v) >= hi / res + extent:
                 continue
+            if lo > -extent or upper < extent:
+                ws = _end_area(tc, tr, lo, upper, v, hw / res)
+                total = _end_area(tc, tr, lo, upper, v, hi / res)
+                wshare[r, c] = ws
+                bank[r, c] = max(0.0, total - ws)
+                continue
+            d = abs(v) * res
+            a = 0.5 * res * min(ax, ay)
+            b = 0.5 * res * max(ax, ay)
             f0m, fwm, fhm = _trap_cdf(-d, a, b), _trap_cdf(hw - d, a, b), _trap_cdf(hi - d, a, b)
             f0p, fwp, fhp = _trap_cdf(d, a, b), _trap_cdf(hw + d, a, b), _trap_cdf(hi + d, a, b)
             ws = (fwm - f0m) + (fwp - f0p)
