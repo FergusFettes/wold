@@ -1,0 +1,45 @@
+status: building
+base: 3eb0ade
+question: Does knowing the right one of three topsoil groups help estimate supply from below?
+run: uv run python experiments/texture_groups.py
+cost: 41 sites, under six seconds on CPU, deterministic paired comparisons across 16 squares
+inputs: >
+  WoSIS build pairs from texture_missing.yaml. Separate samples at 0 to 30 and
+  60 to 90 cm. Also repeat on the 32 supported pairs from texture_demand.yaml.
+method: >
+  Use card 4.2's group of the measured topsoil before any substitutions.
+  Predict the median modelled subsoil supply among sites in that group
+  outside the site's 100 km square. Compare with pooling all outside sites,
+  taking just the same survey outside, and copying detailed topsoil directly.
+  Pool if a group or survey is absent. As in texture_missing, cap rise at
+  demand before scoring and try all 64 assignments for the two missing names.
+  Drop each square in turn and remake every median on the remaining squares.
+# Gap in metres, demand in mm/day, then mean paired absolute error saved by
+# grouping in mm/day against pooling, survey and copying respectively.
+# First the 32 supported pairs, then ranges over assignments on all 41.
+results:
+  - [0.5, 0.5, [0, 0, 0], [0, 0], [0, 0], [0, 0]]
+  - [0.5, 1, [0, 0, 0], [0, 0], [0, 0], [0, 0]]
+  - [0.5, 2, [0, 0, 0], [0, 0], [0, 0], [0, 0]]
+  - [0.5, 4, [-0.050, -0.018, -0.126], [-0.065, 0.017], [-0.036, 0.050], [-0.173, -0.060]]
+  - [1, 0.5, [-0.044, -0.016, -0.089], [-0.032, 0.015], [-0.032, 0.044], [-0.075, -0.035]]
+  - [1, 1, [-0.084, -0.007, -0.222], [-0.115, 0.075], [-0.111, 0.164], [-0.242, -0.094]]
+  - [1, 2, [-0.053, 0.167, -0.378], [-0.285, 0.234], [-0.270, 0.420], [-0.584, -0.192]]
+  - [1, 4, [-0.098, 0.142, -0.507], [-0.448, 0.255], [-0.319, 0.502], [-0.937, -0.189]]
+  - [1.5, 0.5, [-0.029, 0.021, -0.112], [-0.072, 0.054], [-0.069, 0.105], [-0.148, -0.052]]
+  - [1.5, 1, [-0.026, 0.037, -0.191], [-0.112, 0.072], [-0.104, 0.181], [-0.257, -0.109]]
+  - [1.5, 2, [-0.040, 0.022, -0.150], [-0.140, 0.072], [-0.123, 0.181], [-0.352, -0.034]]
+  - [1.5, 4, [-0.040, 0.022, -0.073], [-0.180, 0.072], [-0.163, 0.181], [-0.393, 0.046]]
+  - [2, 0.5, [-0.014, 0.009, -0.097], [-0.051, 0.029], [-0.047, 0.087], [-0.126, -0.057]]
+  - [2, 1, [-0.021, 0.003, -0.075], [-0.056, 0.029], [-0.056, 0.087], [-0.169, -0.019]]
+  - [2, 2, [-0.021, 0.003, -0.047], [-0.071, 0.029], [-0.071, 0.087], [-0.184, 0.010]]
+  - [2, 4, [-0.021, 0.003, -0.047], [-0.071, 0.029], [-0.071, 0.087], [-0.184, 0.010]]
+reading: >
+  On 32 pairs grouping never beats pooling. On 41 the choice of substitute
+  can reverse the comparison with either median wherever supply varies.
+  At 1 m and 2 mm/day copying beats grouping by 0.192 to 0.584 mm/day,
+  or 0.124 to 0.719 across assignments and square deletions. At 1.5 and
+  2 m copying can lose at high demand. Small groups make medians uncertain.
+  A three-class score alone gives little assurance about water supply.
+  These are model comparisons with measured textures, without a map or
+  measured water flux. No estimate of how often these conditions occur.

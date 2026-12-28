@@ -134,3 +134,22 @@ def test_missing_textures_match_individual_demand_scores():
         ]
         expected = [p - t for p, _, t in scores(mapped, 1, 2)]
         assert batch[:, i] == pytest.approx(expected)
+
+
+def test_group_median_excludes_whole_square_and_keeps_original_texture():
+    import numpy as np
+    from texture_groups import errors
+
+    rows = [
+        ("a", (0, 0), "s", "sandy_clay_loam", "sand"),
+        ("b", (0, 0), "s", "clay", "sand"),
+        ("c", (1, 0), "s", "sand", "sand"),
+        ("d", (2, 0), "t", "clay", "sand"),
+        ("e", (3, 0), "t", "loam", "sand"),
+    ]
+    water = np.array([[1, 0], [1, 0], [1, 2], [1, 6], [1, 4]], dtype=float)
+    misses = errors(rows, water[:, :, None])[:, :, 0]
+    # First two share a square. Only d can supply their fine group.
+    assert misses[0].tolist() == [4, 2, 6, 1]
+    # No other coarse topsoil. Pool the four remaining sites.
+    assert misses[2].tolist() == [0, 2, 0, 1]
