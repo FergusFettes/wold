@@ -1,0 +1,43 @@
+issue: 18
+status: building
+question: >
+  In first_peat.yaml, waiting for 5 cm before closing the floor lost nearly all the gain at 1,200 mm of rain.
+  Does the leak have to stop at once, or will a gradual fall over those 5 cm do? Does the answer depend on demand?
+code: "f909ebd with the shared panel in first_peat.py and peat_leak.py alongside this note"
+run: "NUMBA_NUM_THREADS=1 uv run python experiments/peat_leak.py"
+ground: >
+  Same sandy loam, 11,700 years and 20 water years per century as first_peat.yaml.
+  Each rain has 15 patches, crossing slopes of 2, 4 and 6 degrees with 35, 70, 140, 280 and 560 m to a hollow.
+  Annual demand of 510 or 620 mm stands for sun or warmth as in perched_bogs.py. Both use the same seasonal shape.
+  Seeds 0, 1 and 2 draw monthly rain swings, shared across every comparison.
+leak: >
+  Reference 0.2 mm a day through mineral ground. Every century, use the thickness then present, so the leak can reopen.
+  Reduce it linearly from bare soil to near zero at 5 cm or 1 cm. Also try an immediate drop at any positive depth
+  to a tenth (0.02 mm a day) or near zero (1e-12 to keep sideways drainage on the same route).
+  From 10 cm the engine supplies the bog floor. All changes are assumed for this comparison.
+check: >
+  The cheaper check was first_peat.yaml, eight more deep patches in every seed at 1,200 mm with immediate closure.
+  On the shared panel the unchanged and immediate closure histories matched those of the abrupt experiment
+  at every century for seed 0, 510 mm demand, 1,200 mm rain, 2 degrees and all five distances.
+result:  # number of 15 at least 40 cm deep today. Changes against reference in seed order, by rain.
+  rain_mm: [1000, 1100, 1200, 1400]
+  demand_510:
+    reference_each_seed: [0, 0, 0, 10]
+    gradual_5_cm: [[0, 0, 8, 2], [0, 0, 7, 3], [0, 0, 8, 3]]
+    gradual_1_cm: [[0, 1, 8, 2], [0, 0, 8, 3], [0, 0, 8, 3]]
+    immediate_tenth: [[0, 0, 8, 2], [0, 0, 7, 3], [0, 0, 7, 2]]
+    immediate_near_zero: [[0, 1, 8, 2], [0, 0, 8, 3], [0, 0, 8, 3]]
+  demand_620:
+    reference_each_seed: [0, 0, 0, 0]
+    change_every_arm_each_seed: [0, 0, 0, 0]
+reading: >
+  At 510 mm demand and 1,200 mm rain, reducing leakage through the first 5 cm gives 8, 7 and 8 extra deep patches.
+  Waiting until 5 cm before making any change gave 1, 1 and 0 (first_peat.yaml).
+  Even leaving a tenth of the leak from the first trace gives 8, 7 and 7 extra.
+  The model responds to an early reduction. Complete closure is unnecessary here.
+limits: >
+  At 1,100 mm rain even immediate near closure gives only 1, 0 and 0 extra. At 620 mm demand no patch grows deep.
+  These assumed demands do not run the evaporation formulae. One soil and a fixed seasonal cycle cannot tell us
+  which mapped hills would change, or whether thin peat really slows leakage. Before a mapped trial we need
+  downward losses through the same mineral floor under bare soil and under less than 5 cm of peat.
+Cost: "600 synthetic patches per seed, 3 paired seeds, one core, 123 seconds including compilation"

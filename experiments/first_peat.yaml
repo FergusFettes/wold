@@ -26,6 +26,6 @@ reading: >
   Starting peat and keeping it long enough to grow deep are separate questions.
 limits: >
   The 41 dry squares in peat_deep.yaml have similar middle rain but different soils, slopes, distances and climate histories.
-  These counts cannot predict their cover or place. Before a mapped run, look for measurements of downward loss under the first few centimetres of peat over mineral soil.
+  Only one demand was tried here (see peat_leak.yaml for two). These counts cannot predict their cover or place. Before a mapped run, look for measurements of downward loss under the first few centimetres of peat over mineral soil.
   A measurement only under established bog would miss the interval where this change acts.
 Cost: "300 synthetic patches including controls, 3 seeds, one core, 88 seconds including compilation"
