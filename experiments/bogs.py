@@ -1,4 +1,5 @@
 """A floor that holds water up, at bogs picked by bogs.yaml's rule: what the model says of the water table, before the published levels are read. No trees.
+Reruns take X as twice the mean channel distance (#77). The recorded results used the mean.
 
 uv run python experiments/bogs.py out/bogs [sites]     (WOLD_RAW_PATH set; stores cut by cut_places.sh; `sites` or `second`, a block of bogs.yaml)
 
@@ -51,7 +52,7 @@ def main():
     for soil, has in SOILS.items():
         peat, base = "p" in has, np.where((p.area > 0) & ~bank & ("f" in has), p.soil_depth, 0)
         sy, k = (0.17 if "l" in has else AS["yield"], AS["k"]) if peat else (0.08, 312.0)
-        seep = 4 * sy * far[:, None] ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 0.1))
+        seep = 4 * sy * (2 * far[:, None]) ** 2 / (math.pi**2 * k / 1000 * np.maximum(p.soil_depth, 0.1))
         e = Engine(Places(p.names, p.habitats, p.area, p.soil_depth, p.height, p.wetness, p.texture, base=base, held_yield=np.full((J, H), sy), seep_days=seep,
                           loose=np.where(base > 0, far[:, None], 0) if "l" in has else None, moss=(base > 0) if "m" in has else None),
                    ["detailed"], ["river"], ["off"], cover="grass")

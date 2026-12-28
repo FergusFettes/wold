@@ -1,4 +1,5 @@
 """Water over a layer in hill soil at speeds by texture and as measured (hill_speed.yaml).
+Reruns use the full strip for mound flow (#77). The recorded results used half the length.
 
 uv run python experiments/hill_speed.py OUT      OUT: the folder of stores; a minute"""
 
@@ -34,7 +35,7 @@ def slope() -> None:
     for name, k in (SPEED | {"texture": lambda d: float(_look(np.array([["sandy_loam"]]), (2, 3))[0, 0, 0]) / 1000}).items():
         out = []
         for d in (0.5, 1.0, 2.0):
-            out.append(max(d - rain / (float(k(d)) * (math.pi**2 * d / (4 * far**2) + tan / (2 * far))), 0.0))
+            out.append(max(d - rain / (float(k(d)) * (math.pi**2 * d / (4 * (2 * far)**2) + tan / (2 * far))), 0.0))
         print(f"  {name}: " + ", ".join(f"{v:.2f}" for v in out))
 
 
@@ -43,7 +44,7 @@ def slab(speed):
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
         k = k / 1000 if speed is None else speed(deep)
         far = np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
-        return {"held_yield": sy, "seep_days": sy / (k * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * far**2) + p.slope / (2 * far)))}
+        return {"held_yield": sy, "seep_days": sy / (k * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * (2 * far)**2) + p.slope / (2 * far)))}
 
     return staticmethod(_slab)
 
