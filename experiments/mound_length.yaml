@@ -1,0 +1,59 @@
+issue: 63
+status: building
+question: "Does the engine let held water off sideways over the same length of hill as wold.physics.Hillslope? What is `to_channel`, which runs does it touch, and is the fault in the length or in the law?"
+run: |
+  uv run python experiments/mound_length.py     all parts, or one of: flat channel slope law step peat pair. Seconds; the years of the peat part are drawn with seed 0, nothing else is drawn
+choices: >
+  Synthetic. Even strips 0.5 m deep, 50 to 1,200 m from stream to divide, sandy loam, loam and clay as the engine reads them. "now" is the engine as it is; "strip" takes the mound over 2 x to_channel and leaves the slope term alone.
+  No library code is changed: twice the distance with twice the slope gives the engine just that. The engine, history and physics folders are the same on origin/main at 6411e0c and on this branch
+state: "not fixed on 2026-12-28; no branch or pull request on it was found. 56 (pull requests 62, 65, 66) moves where channels are, which changes the way itself and not this"
+what to_channel is:
+  said: "the mean distance of the land to a channel (Places, history.start.to_channel). On made-up parallel rivers the function gives 0.498 to 0.516 of the length from stream to divide, so that length is 2 x to_channel. The engine's own slope term takes it so, and experiments/bog_growth.yaml writes L as twice the mean distance"
+  the mound: "takes to_channel itself for that length, in Engine._slab, Engine._boggy and _shed"
+  other shapes: "slow rate x way^2 / (T / S): strip 0.617, round island 0.643, square 0.548. The engine has 2.467, so no plain shape excuses it"
+result:
+  flat: "THE LENGTH IS WRONG AND THE LAW IS NOT. Days to fall by e are 0.250000000000 of Hillslope's at every length and soil, and 1.000000000000 with the strip. Loam, 300 m: 8,940 days for 35,760. The resolved strip nears 35,760.42 as 35,760.60, .46, .43 on 200, 400, 800 cells. Ten dry years through Engine.year give 8,940 and 35,760"
+  open bog: "_shed's mound is 4.00 times Hillslope's for the same transmissivity, 1.00 with the strip"
+  floodplain: "right already: it takes half the plain's width, which is stream to edge"
+  slope: >
+    The slope term is K s / (S L). It is the same now and with the strip. The mound's share of the rate now, loam, 300 m: all on the flat, 0.62 at a slope of 0.01, 0.25 at 0.05, 0.08 at 0.2, so the mend changes slopes little.
+    Set against a sloping floor resolved cell by cell, by the mean stay of even rain, which is water held for each mm of steady rain: now 3.29, 1.25, 0.66, 0.54 of the right rate at slopes 0, 0.01, 0.05, 0.2; strip 0.82, 0.67, 0.54, 0.51.
+    So on slopes the engine is too SLOW, by half, and the fourfold mound has hidden part of it. Water on a slope leaves in L / 2v on average, v = K s / S, and not L / v. The slope over to_channel, with the mound over the strip, comes within 0.82 to 1.16 for every case tried
+  law, apart from length:
+    one store for a strip: "keeps the slow rate and gives a steady strip 1.22 times too much water (0.82 above)"
+    thinning: "a mound on its floor thins as it falls. To half from full it takes 0.598 S L^2 / (K b), the linear strip 0.197, the engine 0.070 now and 0.281 with the strip; to a tenth 6.14, 0.85, 0.23, 0.93. The linear law errs the same way as the length, too fast, so the mend is a step towards it and not past it"
+  fifths of a square: "each fifth is worked as a strip of its own from its own mean way. On a 300 m slope their flat rates are 1.3 to 117 times the whole strip's now and 0.3 to 29 with the mend. Twice the way is right for a whole square; for a fifth neither is"
+  peat: >
+    history.peat.bogs, 11,700 years, tight loam, even climate, ground every 100 years and 10 years each. At 1,140 mm and 300 m: 2.51 m now and 3.25 with the strip on the flat, 2.42 and 2.92 at 0.01, 2.17 and 2.38 at 0.05.
+    Over 800 to 1,600 mm and 100 to 1,000 m bogs gain 0.41 to 1.69 m on the flat and 0.10 to 0.29 m at 0.05. The issue's 22 % holds here
+who is touched:
+  "wold peat run (history.nation.run, whole)": "history.peat.bogs: tight bare ground by _full_below and _slab, then bog by _boggy and _shed. history.peat.fens once its peat stands as a bog. Both profiles"
+  "MapGround and FineGround with `grown`": "the engine of the bogs, exchange.MapGround.mire, by _boggy and _shed; and through the peat grown before"
+  "engine.site.perched, parted": "_slab by _perching. No caller in the library; release and integration both leave the layer out. Experiments use it"
+  "open Engine on bog with to_channel given": "bog_flow.py and the like"
+  not touched: "today's map without grown peat and datasets' water (under trees no bog rule, and no tight ground is given), rivers.soil_runoff, flood, floodplains, history.start.places' choice of tight ground, which has the slope alone over 2 x to_channel"
+  records: "every peat run made with these rules stands on the fast mound. None was run again here"
+the test proposed:  # smallest, paired; release pinned as it is, integration mended. Ran here as `pair`, both ways, and gives 4 and 1 to 12 places
+  switch: "an Engine option, say mound_over = 'way' (release) or 'strip' (integration), carried by settings.Profile, by `settings()` and by nation.run"
+  test: |
+    @pytest.mark.parametrize("profile, times", [("release", 4), ("integration", 1)])
+    @pytest.mark.parametrize("floor", [{"tight": ON > 0}, {"perch": 0.5 * ON, "perch_leak": 0.2 * ON}])
+    def test_a_flat_slab_drains_as_the_strip_it_stands_for(profile, times, floor):
+        far, tan = np.array([50.0, 150, 600]), 0.05
+        rate = lambda s: 1 / Engine(slab(far, s, **floor), *LEVELS, cover="grass", mound_over=PROFILES[profile].mound_over)._seep[:, 0]
+        strip = [Hillslope(2 * x, K, 0.5, SY).late_rate for x in far]
+        np.testing.assert_allclose(rate(0.0), times * np.array(strip), rtol=1e-12)
+        np.testing.assert_allclose(rate(tan) - rate(0.0), K * tan / (SY * 2 * far), rtol=1e-9)  # the slope term is alike in both
+  and: "one line for _shed with fall 0 against the same strip, since open bog does not go by _slab, and one that a floodplain's _seep is the same in both profiles. scripts/compiled_with.py after"
+the lab's findings and the engine's step:
+  the step: "steps are 30.5 / 4 = 7.6 days in map runs and 1.5 in peat runs, with rain even through the month. _seep is an exact exponential over any step, so the step adds no error to it"
+  bear on it: >
+    clay_band.yaml: the clock is resistance weighed by the square of the ground above it, and one store may keep that mean; it is the measure used above. same_clock.yaml: one store with the right clock serves once the profile has settled, and not before.
+    rain_memory.yaml and near_store.yaml say why: fresh rain leaves by the square root of time from beside the stream. Of even rain on 300 m of loam 1.05 % goes sideways in one 7.6-day step; the engine gives 0.085 % now and 0.021 % with the strip. In a year 7.3, 4.0 and 1.0 %.
+    So the mend rights the slow store and worsens what a wet month sheds at once, which one store cannot give
+  do not: "the errors of tomorrow's outflow in same_clock, near_store, rain_memory and gauge_clock are for one day on a hill whose clock is 10 days. The engine foretells no day and has no rain by the hour, so the ten stores, the 6 h and the 13 minutes ask nothing of it. rain_memory's 'water alone does within 1.3 points' was found on that quick hill and is not shown for clocks of years"
+failures:
+  - "the flat part first told 20 mm of lost water: it was the 20 mm put in by hand. It now counts from there"
+care: "linear, one dimension, even ground. The slope finding is for soil on a floor (_slab); open bog's slope term has the same form and was not resolved here. Peat was grown at coarser steps than the national runs and on no real place, so its metres show the way and size of the change and not a forecast"
+so: "mend the mound's length behind a switch, integration first. But judge it with the slope term beside it, mound x slope, two by two as docs/protocol.md asks: alone it helps flat ground and moves slopes of 0.05 and more a little further from the resolved hill"
+Cost: "5 s here, the parts side by side"
