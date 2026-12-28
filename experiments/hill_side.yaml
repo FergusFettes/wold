@@ -1,0 +1,25 @@
+issue: 18
+status: building
+question: "Over a layer that leaks as pits and till say, hill soil in England and Wales grows half the bog that is mapped (pit_layer.yaml). The bogs let water off sideways at 6 m a day, a speed from New Zealand, and what Sweden's Svartberget comes to over 0.35 m. Do British hills, measured slower, grow the missing half, and in the right places?"
+run: |
+  uv run python experiments/hill_side.py grow IN.npz STORE OUT.npz 30 0.81 0     and seeds 1 and 2; and 2.2 m a day
+  uv run python experiments/hill_side.py score IN.npz STORE WAYS.npz COUNTRIES.geojson sun-working-0.npz=OUT.npz ...
+inputs: "those of pan_nation.yaml, unchanged, with its growths by the sun at the working speed for ground under 200 m. Undug streams, the first form. The 7,971 building squares; the peat map's build part alone"
+the speed: >
+  0.81 m a day, the whole soil of Maesnant, Wales, second hand in Holden & Burt 2002; in the library's records since hill_speed.yaml, and never held against a peat map.
+  6 stays the fast end: Svartberget's 8.6 m a day at 0.1 m, ten times slower each 0.45 m, comes to 6.0 through 0.35 m. 2.2, the middle of the two by ratio, is told beside them to show how the answer moves; it has no source.
+  Other British values met, not used: 1.2 m a day at 0.14 m and 0.003 at 0.28 in a wet gley (Chappell & Lancaster 2007), 0.09 at 0.25 to 0.45 m in a podzol under spruce (Chappell et al. 1996). So 0.81 is not the slow end of what is measured.
+  The speed is today's; as before it was faster by e for each 5,000 years back, and clayey drift keeps its own. Ground under 200 m keeps 6, for want of a source.
+the arm judged: "tight ground leaks 0.2 mm a day at 0.35 m; the rest of the hills is held up as often as pits find, by slope, at the same leak and depth; low ground that is not tight is free. Chosen with its score at 6 m a day seen (first lines below), so only the speed is new"
+seen before the forecast, at 6 m a day, seeds 0, 1, 2:
+  amount: "13.6, 13.9, 14.5 % of ground, 17.2 mapped; the hills of England and Wales 16.9, 17.1, 17.6, 32.2 mapped"
+  lead: "in all +7.8, +7.4, +6.1; England and Wales +0.2, -1.0, -2.6"
+cheaper check, no peat map read:  # 60 hill squares, 88 s on 2 cores
+  the setting is read: "bog on 77 % of fifths for 61 on shut ground, 66 for 48 over a layer leaking 0.2 mm a day, 34 for 21 at 1 mm, none on free ground at either speed"
+  the script: "at 6 m a day it gives back pan_nation.py's growths, none of 1,500 different"
+marks: "as pan_nation.yaml. Amount 15.2 to 19.2 % of ground; right by 2.2 points or more over the wettest ground in equal amount, in all and in England and Wales; each in all three seeds"
+written before the national run:
+  amount: "15.5 to 16.5 % of ground, MET; the hills of England and Wales 24, still under the 32 mapped"
+  lead: "in all +5 to +7, MET. England and Wales +4, +2 and 0, so FAILS in one seed or two, by the low ground"
+  at 2.2 m a day: "about half way in each"
+  the plainest rival: "rain less evaporation and what slope drains is still ahead in England and Wales, by 3 to 7 points"
