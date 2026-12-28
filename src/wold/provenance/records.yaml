@@ -127,12 +127,12 @@ rules:
     how: the threshold is from one valley in California; the floor on slope is a guess (experiments/five_parts.yaml). The optional requirement that drained area peak along a row or column is a prior. On oblique spurs it can still give mean distances that differ by over 10% between pixel sizes (experiments/steep_hollows.yaml). The valleys option places inferred channels at local minima of slope on ground bending upwards, within valley_search_m along each axis of such a peak meeting the threshold. This prior passed on smooth artificial spurs only. It can miss a steep valley with no local slope minimum
     numbers: {}
   strips of water and bank:
-    code: [habitat._overlap, habitat.pixel_shares]
+    code: [habitat._overlap, habitat._trap_cdf, habitat._line_shares, habitat.pixel_shares]
     equation: 'bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side'
     status: prior
     cite: ''
     read: none
-    how: a strip narrower than a pixel keeps its true area
+    how: a strip narrower than a pixel keeps its true area at any angle; unmapped channels take their local direction from connected channel pixels within two steps (sigma^2 = 2 pixels) and integrate exact square-pixel overlap
     numbers: {150: 'm; a large unmapped channel this near a mapped river is that river', 100: 'm; a mapped river takes the widest channel this near'}
   habitat classes:
     code: [habitat.pixel_shares, habitat.classes]
