@@ -1,0 +1,91 @@
+status: building
+issue: 52
+start: 2026-12-28
+stop_by_utc: 2026-12-28
+agenda: |
+  Forest memory closed. Of the open Winnow issues only this one had
+  a working label at the start. One of two places taken.
+decision: |
+  For #33, when can steady rain stand in for scattered or bunched
+  wet days? Map summer soil drainage, discharge after storage and
+  unmet root demand, both means and the worst tenth for each.
+  Allow 9 mm (three days of demand) per summer in each statistic,
+  an assumed tolerance. Require it in every paired seed and pattern.
+  Test a bias adjustment from scattered days on bunches alone.
+state: closed 2026-12-28
+run: uv run python experiments/rain_days.py
+code: 33dcb80
+seeds: [52, 53, 54]
+answer: |
+  Keep varying months. For summer drainage keep wet spells too, even
+  when a wet day fills only 5% of the soil and rain matches demand.
+  Roots can then do without the dates. A full store spills a burst
+  that steady rain would have held back to replace tomorrow's uptake.
+  No cell passes all six tests against both patterns. This asks for
+  spell information in #33. It cannot distinguish daily stepping
+  from a cheaper rule that knows when the bursts come.
+design: |
+  Synthetic assumptions throughout. Ten years to settle, then 100
+  continuous years. Twelve 30-day months. Roots ask 3 mm/day in
+  June to August and 1 otherwise. Mean rain all year is 0.5, 1 or
+  1.5 times summer demand. Multiply by independent uniform factors
+  per year (0.5 to 1.5) and month (0.75 to 1.25), normalising each
+  calendar month over the scored years. Same totals in every arm.
+  Spread each month evenly, pick six days without replacement, or
+  pick a uniform start for six consecutive days within the month.
+  This last stress test favours the middle of the month.
+  Set capacity from mean wet-day depth divided by the chosen fraction.
+  Actual depths vary. A whole cluster delivers six such depths.
+  The mean five days per wet day divided by recession time gives
+  5, 1 or 1/6. Clustering puts five one-day gaps inside each spell
+  and leaves roughly 25 days until the next spell's first day.
+scope: |
+  Start full. Use water._through with EASY (half available without
+  stress). Soil drains immediately on overflow. Its drainage has no
+  adjustable time. Send it uniformly through each day to an initially
+  empty uncapped water.table with 1, 5 or 30 day recession. Only this
+  outflow can respond to recession. No return to roots, interception,
+  snow, bypass, second soil layer, neighbours, channels or vegetation
+  feedback. Check daily balance to 1e-7 mm. Step even steady rain
+  daily to isolate timing. Monthly steps agree for the steady soil
+  in the test. A monthly routing step was not tested.
+map: |
+  Largest passing mean wet-day fraction of capacity, across all
+  three paired seeds. All smaller tested fractions pass too.
+  Choices in percent are 5, 10, 25, 50 and 100. Dash means none.
+  Worst tenth averages each arm's ten lowest drainage or flow
+  summers or ten highest unmet summers, ranked separately.
+  All recession times give the same limits except * (100 at 1 day).
+
+  pattern    rain/demand    mean summer mm tests     worst tenth tests
+                           drain  unmet  flow       drain  unmet  flow
+  scattered      0.5         50     25    50         100    100    100
+                 1            -     10     -         100     10    100
+                 1.5          -     25     -           -     10     25
+  clustered      0.5         10      -    10         100     50     50*
+                 1            -      5     -          25      5     25
+                 1.5          -     10     -           -     10      -
+  The clustered limits also give the intersection of both patterns.
+paired_mm: |
+  Rain equals summer demand, 15 mm per wet day on average, 60 mm
+  capacity, 30 day recession. Steady minus clustered, seeds in order.
+                    mean summer             worst tenth
+                drain   unmet   flow     drain   unmet   flow
+                -57.5   -50.7  -42.4      -1.6   -30.2   -0.6
+                -55.2   -52.2  -40.3       0.0   -22.9   -0.1
+                -55.0   -51.9  -40.4      -0.2   -28.1   -0.3
+correction: |
+  Give each steady statistic its own additive bias from scattered
+  days in that cell and seed. This generous lookup sees the same
+  monthly totals but never the clustered dates. Against clusters
+  the mean drainage errors above become -43.7, -44.4 and -45.4 mm.
+  Across 45 cells passing counts in table column order move from
+  6, 9, 6, 24, 21, 22 to 6, 15, 6, 24, 21, 24. The three recession
+  times duplicate the soil results. Do not rely on this correction.
+control: |
+  Repeat the mean year with the first scored year's dates fixed.
+  Under steady rain alone this removes only variation in totals.
+  In the same example, repeated minus varying worst-tenth unmet
+  demand is -70.7, -81.9 and -78.2 mm. Only 12 of 45 cells pass
+  for this statistic. The script also prints both wet-day controls,
+  where repeating the dates removes another source of variation.
