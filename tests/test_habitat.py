@@ -163,8 +163,9 @@ def test_free_ground_leaves_out_water_bank_and_floodplain():
     assert (free[px.kind == habitat.FLOODPLAIN] == 0).all() and np.allclose((free + px.water + px.bank)[px.kind != habitat.FLOODPLAIN], 1) and (free >= 0).all()
 
 
-def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw):
-    kw = dict(habitat_preset="mosaic", water="natural", terrain="os_terrain50", more=("units", "parts"), raw=raw)
+@pytest.mark.parametrize("extra", [(), ("convergent",)])
+def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw, extra):
+    kw = dict(habitat_preset="mosaic", water="natural", terrain="os_terrain50", more=("units", "parts", *extra), raw=raw)
     a = cut(BOX, "open", tmp_path / "a", **kw)
     cut(BOX, "open", tmp_path / "b", scratch=tmp_path, **kw)
     plain = cut(BOX, "open", tmp_path / "c", **(kw | {"more": ()}))
@@ -173,7 +174,7 @@ def test_parts_come_out_the_same_whole_and_by_basin(tmp_path, raw):
     for k in old.fields:
         assert np.array_equal(one.fields[k], old.fields[k], equal_nan=True), k
     for k in ("part_to_hollow", "part_drain", "part_slope"):
-        assert one.fields[k].shape == (*BOX.shape, 5) and np.allclose(one.fields[k], two.fields[k], rtol=1e-4, equal_nan=True), k
+        assert one.fields[k].shape == (*BOX.shape, 5) and np.array_equal(one.fields[k], two.fields[k], equal_nan=True), k
     assert a["fields"]["rock_unit"]["enum"][-1] == "soft_clay"
 
 
@@ -217,3 +218,30 @@ def test_streams_are_the_same_wherever_the_box_lies(raw, tmp_path, monkeypatch):
     assert np.isfinite(a["stream_flow"]).mean() > 0.9
     for k in c.STREAMS:
         assert np.isclose(a[k], b[k], rtol=0.05, equal_nan=True).mean() > 0.99, k
+
+
+@pytest.mark.parametrize("slope", [0.2, 0.35, 0.4, 0.5, 0.6, 0.7])
+def test_open_spurs_drain_to_the_valley_at_each_pixel_size(slope):
+    # Three smooth spurs, 600 m apart, falling along the valley at 8%.
+    means = []
+    for res in (50, 25, 12.5):
+        y, x = np.mgrid[:3000:res, :1800:res]
+        z = slope * 600 / (2 * np.pi) * np.cos(x * 2 * np.pi / 600) - 0.08 * y
+        area = habitat.drained_km2(z, res)
+        none = np.zeros_like(z, bool)
+        channel = habitat.hollows(z, none, none, area, res, convergent=True)
+        parts = habitat.fifths(z, np.ones_like(z), channel, res, int(600 / res))
+        means.append(parts["part_to_hollow"][2:4, 1].mean())
+    assert max(means) < 1.1 * min(means)
+    assert np.allclose(means, 150, rtol=0.1)  # mean of 0 to 300 m
+
+
+def test_convergent_hollows_keep_water_and_courses_on_a_plane():
+    z = np.add.outer(np.arange(7) * 25.0, np.zeros(7))
+    area = np.full(z.shape, 0.02)
+    water, course = np.zeros_like(z, bool), np.zeros_like(z, bool)
+    water[1, 1] = course[4, 3] = True
+    z[0, 0] = np.nan
+    assert habitat.hollows(z, water, course, area, 50)[3, 3]
+    got = habitat.hollows(z, water, course, area, 50, convergent=True)
+    assert np.array_equal(got, water | course | np.isnan(z))

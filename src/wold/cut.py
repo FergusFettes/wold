@@ -137,8 +137,8 @@ class Rules:
     follow: str = "arrows"
     beds: str = "even"
     parts: bool = False  # each cell's free ground in fifths by its drainage, `habitat.fifths`
-    convergent: bool = False
     streams: bool = False  # which cell's stream each cell drains to, `habitat.cell_streams`
+    convergent: bool = False  # require a peak in drained area for an inferred channel
 
     def __post_init__(self):
         for name, value, known in (("water mode", self.water, WATER_MODES), ("floodplain rule", self.floodplain, FLOOD_RULES), ("heights", self.heights, habitat.HEIGHTS),
@@ -363,7 +363,7 @@ def habitats(raw: Raw, grid: Grid, plan: dict, preset: str, terrain: str | None 
         runoff = np.full(grid.shape, habitat.P["runoff_unknown_mm"])
     if runoff.shape == grid.shape:
         runoff = np.pad(runoff, halo, mode="edge")
-    rules, box = Rules(water_mode, flood_rule, heights, follow, beds, parts, convergent, streams), Box(grid, fine, f, halo, plan, terrain, runoff)
+    rules, box = Rules(water_mode, flood_rule, heights, follow, beds, parts=parts, streams=streams, convergent=convergent), Box(grid, fine, f, halo, plan, terrain, runoff)
     up = hill_lift(raw, grid)
     if scratch is None:
         h, tally = _whole(raw, box, rules, _on_pixels(up, grid, f), context)
