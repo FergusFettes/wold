@@ -363,11 +363,11 @@ rules:
     how: only where a place gives a depth for the floor, or is open bog. What passes the ground surface runs off
   loose surface peat:
     code: [engine.core._full, engine.core._depth, engine.core._under, engine.core._log1p, engine.core._shed, engine.core._taken_back, engine.core._weight_of_start, engine.core._weight_of_wetted, engine.core._months, engine.core.Engine.water_depth]
-    equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 X^2)'
+    equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 L^2) + T s / L, where L is twice the mean distance to a channel and s the slope'
     status: adapted
     cite: van der Schaaf 1999, sections 6.2 and 6.3, appendix D
     read: source
-    how: only over a floor, and only where a place gives a distance X. Measured on two Irish raised bogs
+    how: only over a floor, and only where a place gives a mean distance. Measured on two Irish raised bogs
     numbers: {0.4: where the short series for ln(1 + x) gives way to the logarithm; 1 in 1000 off there, 6: of that series, 500: half a metre's mm; the yield half way down a move}
   bog moss dries:
     code: [engine.core._months]
@@ -385,7 +385,7 @@ rules:
     how: the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity
   soil over full ground:
     code: [engine.core.Engine._full_below]
-    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), L the mean distance to a channel, D the soil, s the slope'
+    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L twice the mean distance to a channel, D the soil, s the slope'
     status: adapted
     cite: ''
     read: own
@@ -393,7 +393,7 @@ rules:
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab]
-    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope'
+    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L twice the mean distance to a channel, s the slope'
     status: adapted
     cite: ''
     read: own

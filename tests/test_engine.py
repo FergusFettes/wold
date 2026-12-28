@@ -18,7 +18,7 @@ from wold.engine import (
     swing,
 )
 from wold.engine import water as eq
-from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full
+from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full, _shed
 from wold.engine.flood import flood_months
 from wold.engine.held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, TEXTURES, VALUE, P
@@ -631,6 +631,28 @@ def test_changing_the_ground_loses_no_water():
         assert np.abs(e.residual()).max() < 1e-8
     with pytest.raises(ValueError, match="unknown ground"):
         e.reshape(depth=1.0)
+
+
+@pytest.mark.parametrize("far", [75.0, 150.0, 300.0])
+@pytest.mark.parametrize("bog", [False, True])
+def test_flat_mound_drains_over_the_whole_stream_to_divide_strip(far, bog):
+    from wold.physics.hillslope import Hillslope
+
+    p = replace(PLACES, soil_depth=np.full(PLACES.area.shape, 0.5), to_channel=np.full(3, far),
+                bog=np.full(3, bog), tight=np.full(PLACES.area.shape, not bog))
+    e = Engine(p, *_levels(1), cover="grass")
+    k, sy = (VALUE["bog_k"], VALUE["bog_yield"]) if bog else TEXTURES["loam"][2:]
+    hill = Hillslope(2 * far, k / 1000, 0.5, sy)
+    assert e._seep[1, 3] == pytest.approx(1 / hill.late_rate)
+
+
+@pytest.mark.parametrize("far", [75.0, 150.0, 300.0])
+def test_initial_loss_from_full_loose_peat(far):
+    sy, base, days = VALUE["bog_yield"], 0.5, 1e-5
+    full = _full(base, sy, far)
+    loss = _shed(full, days, base, sy, far, 0.0)
+    wave = np.pi / (2 * (2 * far))
+    assert loss / days == pytest.approx(1000 * 10**VALUE["loose_flow"] * base * wave**2, rel=1e-3)
 
 
 def test_a_slope_drains_a_bog_and_flat_ground_is_as_it_was():

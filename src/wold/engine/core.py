@@ -79,7 +79,7 @@ class Places:
     base: np.ndarray | None = None  # (places, habitats), depth (m) of a floor that holds water up; 0 for none
     held_yield: np.ndarray | None = None  # specific yield of the ground over that floor
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
-    loose: np.ndarray | None = None  # (places, habitats), metres water in loose surface peat runs to a channel; 0 for no loose peat. Needs a floor
+    loose: np.ndarray | None = None  # (places, habitats), mean distance (m) to a channel through loose peat. Zero without loose peat. Needs a floor
     slope: np.ndarray | None = None  # (places, habitats), rise over run of the ground; drains loose peat. Flat if not given
     tight: np.ndarray | None = None  # (places, habitats), true where what lies under the soil cannot carry the rain away, so that water stands on it. Needs `to_channel`
     perch: np.ndarray | None = None  # (places, habitats), depth (m) of a layer in the subsoil that lets little water down; 0 for none. Needs `to_channel`
@@ -166,7 +166,7 @@ def _shed(held, days, base, sy, loose, fall):
     while days > 0 and held > 0:
         z = _under(max(full - held, 0.0) / 1000, base, sy)
         flow = most * math.exp(-fade * z)
-        mound = flow * math.pi**2 / (4 * loose**2)
+        mound = flow * math.pi**2 / (4 * (2 * loose)**2)
         a_day = (base - z) * mound + max(fall, 0.0) * flow
         if a_day <= 0:
             break
@@ -652,7 +652,7 @@ class Engine:
             raise ValueError("open bog needs `to_channel`, its mean distance to a channel; or pass bog=False")
         far = np.where(places, far, 1.0)[..., None]
         base = np.where(on & (p.area > 0) & (np.array(p.habitats) != BANK), p.soil_depth, 0.0)
-        deep = 4 * VALUE["bog_yield"] * far**2 / (math.pi**2 * VALUE["bog_k"] / 1000 * np.where(p.soil_depth > 0, p.soil_depth, 1.0))
+        deep = 4 * VALUE["bog_yield"] * (2 * far)**2 / (math.pi**2 * VALUE["bog_k"] / 1000 * np.where(p.soil_depth > 0, p.soil_depth, 1.0))
         return on, replace(p, base=base, held_yield=np.full(p.area.shape, VALUE["bog_yield"]), seep_days=deep, loose=np.where(base > 0, far, 0.0), moss=base > 0)
 
     def _fenny(self, p: Places) -> tuple[np.ndarray, Places]:
@@ -725,8 +725,8 @@ class Engine:
     def _slab(p: Places, deep: np.ndarray) -> dict[str, np.ndarray]:
         """Yield and storage time of water standing in soil `deep` m thick, that leaves through the soil to a channel."""
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
-        far = np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
-        a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * far**2) + (0.0 if p.slope is None else p.slope) / (2 * far)) / sy
+        length = 2 * np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
+        a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * length**2) + (0.0 if p.slope is None else p.slope) / length) / sy
         return {"held_yield": sy, "seep_days": 1 / a_day}
 
     # ---- from outside ----------------------------------------------------------------------------

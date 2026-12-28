@@ -13,3 +13,17 @@ For loose peat compare the initial loss from full storage over a short
 step with surface transmissivity times head times squared wave number
 (within one part per thousand). Keep slope drainage unchanged.
 These deterministic checks test geometry alone.
+
+## Result (building)
+
+All nine checks in tests/test_engine.py failed before the correction
+and passed after it. For mean distances of 75, 150 and 300 m the loam
+times rose from 2,235.0, 8,940.1 and 35,760.4 days to 8,940.1,
+35,760.4 and 143,041.7 days respectively. Both loam and deep peat
+matched the continuum times. The largest relative error in initial
+loose peat loss over 0.00001 day was 0.002 % (75 m).
+
+Earlier bog, tight soil and perched layer runs used the shorter length
+for mound drainage. The factor of four applies to that component at a
+fixed head. Neither total discharge on slopes nor peat accumulated
+through history follows from that ratio.
