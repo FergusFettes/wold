@@ -75,3 +75,14 @@ def test_conductivity_step():
     for bad in ([1], [1, 0], [np.nan, 1]):
         with pytest.raises(ValueError):
             HILL.drain(edges, [1, 0], [1], cell_k=bad)
+
+
+@pytest.mark.parametrize("cells", [2, 8, 32, 64, 128, 512])
+def test_reversed_strips_conserve_pulse(cells):
+    edges = np.linspace(0, 50, cells + 1)
+    for order in ([5, 0.5], [0.5, 5]):
+        k = np.repeat(order, cells // 2)
+        for centre in (6.25, 43.75):
+            head = HILL.pulse(edges, centre, 6.25, 1)
+            result = HILL.drain(edges, head, [1, 10, 100], cell_k=k)
+            np.testing.assert_allclose(result.stored + result.drained, 1, atol=1e-7, rtol=0)
