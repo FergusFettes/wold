@@ -268,3 +268,14 @@ def test_valley_bottoms_agree_across_pixel_sizes(angle, shift, slope):
         exact = np.abs(across[centre] % 600 - 300).mean()
         assert means[-1] == pytest.approx(exact, rel=0.1)
     assert max(means) <= 1.1 * min(means)
+
+
+@pytest.mark.parametrize("res", [50, 25, 12.5])
+def test_valley_needs_a_routed_peak_within_50_metres(res):
+    y, x = np.mgrid[-10:11, -10:11] * res
+    z = x**2 / 200 - 0.08 * y
+    none = np.zeros_like(z, bool)
+    for offset in (50, 50 + res):
+        area = (x == offset).astype(float)
+        channel = habitat.hollows(z, none, none, area, res, valleys=True)
+        assert np.array_equal(channel, (x == 0) & (offset == 50))

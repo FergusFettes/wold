@@ -1,5 +1,5 @@
 """Paired national sensitivity on the build sample. No peat observations.
-uv run python experiments/steep_hollows.py hills
+uv run python experiments/steep_hollows.py hills [--rounded]
 uv run python experiments/steep_hollows.py DATA PROCESSES [SQUARES] [--valleys]
 Without --valleys the paired run reproduces the original convergent comparison.
 DATA holds raw/os_terrain50, rivers/britain-recorded-3f8ee24f.npz, natural and out/{in,ways}.npz as in pan_nation.
@@ -18,7 +18,7 @@ from wold.sources import Raw
 from wold.sources.terrain import os_terrain50
 
 
-def spurs(slope, angle, shift):
+def spurs(slope, angle, shift, *, rounded=False):
     """Mean ways on the central 1200 m square, in metres, coarse to fine."""
     from scipy.ndimage import distance_transform_edt
 
@@ -29,6 +29,8 @@ def spurs(slope, angle, shift):
         across = x * np.cos(t) + y * np.sin(t) + shift
         along = y * np.cos(t) - x * np.sin(t)
         z = slope * 600 / (2 * np.pi) * np.cos(across * 2 * np.pi / 600) - 0.08 * along
+        if rounded:
+            z = z.round(1)  # sensitivity to storing heights in decimetres
         area = habitat.drained_km2(z, res)
         none = np.zeros_like(z, bool)
         old = habitat.hollows(z, none, none, area, res)
@@ -52,14 +54,14 @@ def spurs(slope, angle, shift):
     return np.array(rows).T
 
 
-def hills():
+def hills(*, rounded=False):
     names = ("exact", "old", "peak", "double", "low", "valley")
     misses = np.zeros((len(names), 2), int)
     print("angle,slope,shift,rule,m50,m25,m12.5,ratio")
     for angle in range(0, 46, 5):
         for slope in (0.2, 0.35, 0.4, 0.5, 0.6, 0.7):
             for shift in (0, 6.25, 12.5, 25):
-                means = spurs(slope, angle, shift)
+                means = spurs(slope, angle, shift, rounded=rounded)
                 misses[:, 0] += means.max(1) > 1.1 * means.min(1)
                 misses[:, 1] += (np.abs(means / means[0] - 1) > 0.1).any(1)
                 for name, ways in zip(names, means, strict=True):
@@ -143,8 +145,8 @@ def main(data, workers, count, valleys):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["hills"]:
-        hills()
+    if sys.argv[1:] in (["hills"], ["hills", "--rounded"]):
+        hills(rounded="--rounded" in sys.argv)
         sys.exit()
     import argparse
 

@@ -93,3 +93,35 @@ turned spurs:
     At 45 degrees, slope 0.35 and no shift this script gives 154.3,
     141.0 and 134.4 m for peak, within a metre of the earlier rounded
     figures. The earlier coordinate calculation was not saved.
+valley bottoms:
+  status: building
+  rule: >
+    With --more parts,valleys keep sea, water and mapped courses. Find
+    area peaks passing the old threshold as in convergent. Place inferred
+    channels where slope is locally least across the valley, within 50 m
+    along each axis of such a peak. Use the axis with greater upward
+    curvature and require positive summed curvature to exclude crests.
+    Compare strictly on one side so a tied pair has just one bottom.
+    The search distance is a prior, one pixel on the coarsest grid.
+    This can move channels as well as remove them. A valley with no local
+    minimum in slope can disappear. Neither release nor convergent changes.
+  run: uv run python experiments/steep_hollows.py hills
+  check: >
+    Same 240 cases as turned spurs. The earlier counts repeat. For example,
+    at 45 degrees and slope 0.2 all four shifts pass the ratio with peak
+    but all four miss the true distance. Restricting the search to one
+    pixel on every grid missed 11 ratios in exploration, all at slope 0.2.
+    With 50 m on every grid, valleys misses neither test in any case.
+    Largest spread 2.43%, largest absolute relative error against geometry
+    3.72% (rounded up). At 15 degrees, slope 0.5 and no shift, mean ways
+    are 142.3, 142.7 and 144.3 m against 147.5 m. This tests mean distance
+    only. It does not establish the right drainage rate or true channel map.
+  sensitivity: >
+    Repeat hills with --rounded, rounding each height to 0.1 m before
+    routing. Largest spread 6.97%, largest relative error 6.13%. Still
+    zero misses for valleys. Old misses 104 and 117, peak 35 and 41.
+    These are made-up heights. Rounding does not simulate real roughness.
+  pilot: >
+    First 24 build squares at 8988400, four processes, 136 s, 18245 MB.
+    Ways rose from 282.36 to 296.02 m. Inputs changed in 118 of 120 fifths.
+    Baseline bog cover of 56.52% makes this a poor national sample.
