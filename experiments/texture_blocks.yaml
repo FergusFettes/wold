@@ -1,0 +1,39 @@
+status: building
+base: 71cd283
+question: How much does measured topsoil tell us beyond which survey took the sample?
+run: uv run python experiments/texture_blocks.py
+inputs: >
+  The separate pairs from texture_below.yaml, public WoSIS build only.
+  Deterministic. Print guesses and paired differences for each site.
+method: >
+  Leave out the site's whole 100 km British National Grid square. Guess the
+  commonest subsoil in the same survey elsewhere. Compare copying the measured
+  topsoil and guessing the commonest subsoil for that topsoil in that survey
+  elsewhere. For missing groups fall back from both to survey to pooled to
+  coarse. Break ties with the fallback if tied, then in coarse, medium, fine order.
+# sites, right by always coarse, survey, copying topsoil, survey with topsoil
+30 to 60 cm:
+  all: [8, 6, 6, 5, 6]
+60 to 90 cm:
+  all: [41, 19, 26, 28, 26]
+  GB-SCT-NSIS1: [17, 12, 12, 13, 12]
+  WD-WISE: [10, 3, 6, 7, 9]
+  WD-eSOTER: [14, 4, 8, 8, 5]
+  coarse: [19, 19, 12, 16, 15]
+  medium: [5, 0, 0, 4, 0]
+  fine: [17, 0, 14, 8, 11]
+blocks: >
+  Against survey alone at 60 to 90 cm, copying topsoil gains two in one
+  square and one in four, ties in nine and loses one and three in the other
+  two. Removing any one square from the scored predictions leaves zero to
+  five extra right. Grouping by both gains one and two, loses one and two
+  and ties in twelve. At 30 to 60 cm copying loses one in one square and
+  ties in six. Grouping by both ties in all seven.
+reading: >
+  Seven of the nine extra hits over always coarse can be had from survey
+  alone. Copying gains four coarse and four medium over survey but loses
+  six fine. All three fine NSIS subsoils have coarse topsoil. Learning a
+  separate rule per survey and topsoil gains three in WISE and loses three
+  in eSOTER. Keep the survey breakdown when judging a map. Survey identity
+  can reflect geography or sampling and is unavailable as a predictor on
+  new ground. These few sites cannot distinguish those effects.
