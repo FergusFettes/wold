@@ -31,6 +31,7 @@ def spurs(slope, angle, shift):
         none = np.zeros_like(z, bool)
         old = habitat.hollows(z, none, none, area, res)
         peak = habitat.hollows(z, none, none, area, res, convergent=True)
+        valley = habitat.hollows(z, none, none, area, res, valleys=True)
         strong = none.copy()
         low = none.copy()
         for a, b, high, bottom in ((area, z, strong, low), (area.T, z.T, strong.T, low.T)):
@@ -45,18 +46,26 @@ def spurs(slope, angle, shift):
             return np.minimum(distance, habitat.P["hollow_far_m"]).mean()
 
         exact = np.abs(across[centre] % 600 - 300).mean()
-        rows.append([exact, way(old), way(peak), way(old & strong), way(peak & low)])
+        rows.append([exact, way(old), way(peak), way(old & strong), way(peak & low), way(valley)])
     return np.array(rows).T
 
 
 def hills():
-    names = ("exact", "old", "peak", "double", "low")
+    names = ("exact", "old", "peak", "double", "low", "valley")
+    misses = np.zeros((len(names), 2), int)
     print("angle,slope,shift,rule,m50,m25,m12.5,ratio")
     for angle in range(0, 46, 5):
         for slope in (0.2, 0.35, 0.4, 0.5, 0.6, 0.7):
             for shift in (0, 6.25, 12.5, 25):
-                for name, ways in zip(names, spurs(slope, angle, shift), strict=True):
+                means = spurs(slope, angle, shift)
+                misses[:, 0] += means.max(1) > 1.1 * means.min(1)
+                misses[:, 1] += (np.abs(means / means[0] - 1) > 0.1).any(1)
+                for name, ways in zip(names, means, strict=True):
                     print(angle, slope, shift, name, *ways, ways.max() / ways.min(), sep=",")
+
+    print("rule,ratio misses,geometry misses", file=sys.stderr)
+    for name, counts in zip(names, misses, strict=True):
+        print(name, *counts, sep=",", file=sys.stderr)
 
 
 def pair(z, line):
@@ -64,7 +73,7 @@ def pair(z, line):
     area = habitat.drained_km2(z, 50, line)
     result = []
     for changed in (False, True):
-        channel = habitat.hollows(z, np.zeros_like(line), line, area, 50, convergent=changed)
+        channel = habitat.hollows(z, np.zeros_like(line), line, area, 50, valleys=changed)
         parts = habitat.fifths(z, np.ones_like(z), channel, 50, 20)
         result.append([parts[k][5, 5] for k in ("part_to_hollow", "part_drain", "part_slope")])
     return result

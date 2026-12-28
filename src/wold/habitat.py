@@ -44,6 +44,7 @@ PARAMS = {
     "floodplain_min_km2": (10.0, "prior: smallest drained area with a floodplain"),
     "floodplain_b": (0.3, "Nardi et al. 2019 (GFPLAIN): flood depth in proportion to area^b; a coefficient of 1, in m and km2, is pyflwdir's"),
     "hollow_m2": (2000.0, "Montgomery and Foufoula-Georgiou 1993, Tennessee Valley, California: a channel begins where area x slope squared passes this, m2"),
+    "valley_search_m": (50.0, "prior: look this far along each axis for a channel near a valley bottom, one Terrain 50 pixel"),
     "hollow_far_m": (5000.0, "prior: a longer way to a channel counts as this"),
     "hollow_slope_floor": (0.01, "prior: gentler ground counts as this steep where channels begin"),
     "steep_deg": (30.0, "prior: near the angle of repose of loose debris"),
@@ -376,17 +377,28 @@ def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None
     return w.repeat(k, 0).repeat(k, 1)
 
 
-def hollows(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float, *, convergent: bool = False) -> np.ndarray:
+def hollows(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float, *, convergent: bool = False, valleys: bool = False) -> np.ndarray:
     """Where water leaves the ground: mapped rivers and water, the sea (nan in `z`), and pixels that drain `hollow_m2` over their slope squared."""
     steep = np.nan_to_num(np.hypot(*np.gradient(np.where(np.isfinite(z), z, 0.0), res)))
     inferred = area_km2 * 1e6 >= P["hollow_m2"] / np.maximum(steep, P["hollow_slope_floor"]) ** 2
-    if convergent:
+    if convergent or valleys:
         # Parallel strips of open slope gather area too. Look for a local
         # peak across a row or column, so a diagonal stream counts as well.
         peak = np.zeros_like(inferred)
         for a, out in ((area_km2, peak), (area_km2.T, peak.T)):
             out[1:-1] |= (a[1:-1] > a[:-2]) & (a[1:-1] > a[2:])
         inferred &= peak
+    if valleys:
+        # Look across the valley on the axis bending upwards most.
+        # A low in slope there can be offset from the routed area peak.
+        gy, gx = np.gradient(z)
+        yy, xx = np.gradient(gy, axis=0), np.gradient(gx, axis=1)
+        g = np.hypot(gy, gx)
+        bottom = np.zeros_like(inferred)
+        for v, across, out in ((g, yy > xx, bottom), (g.T, (xx >= yy).T, bottom.T)):
+            out[1:-1] |= across[1:-1] & (v[1:-1] < v[:-2]) & (v[1:-1] <= v[2:])
+        radius = math.floor(P["valley_search_m"] / res)
+        inferred = bottom & (yy + xx > 0) & ndimage.maximum_filter(inferred, 2 * radius + 1)
     return ~np.isfinite(z) | water | course | inferred
 
 
