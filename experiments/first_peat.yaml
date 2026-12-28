@@ -1,0 +1,31 @@
+issue: 18
+status: building
+question: "Could peat itself stop enough leakage to grow deep on drier hills? Try an abrupt change as soon as any peat survives a century, then wait for 5 or 10 cm."
+run: "NUMBA_NUM_THREADS=1 uv run python experiments/first_peat.py"
+code: "446be2d with first_peat.py alongside this note"
+ground: >
+  Made-up sandy loam over the layer of tight_floor.py. Each rain has 15 combinations of 2, 4 or 6 degrees and 560, 280, 140, 70 or 35 m to a hollow.
+  Sideways speed falls towards 0.81 m a day as in hill_side.yaml on ground without clayey drift.
+  Same seasonal cycle throughout 11,700 years, demand 510 mm a year (perched_bogs.py's stand-in for sun), 20 water years per century.
+  Seeds 0, 1 and 2 change monthly rain together across all arms.
+comparison: >
+  Mineral floor leaks up to 0.2 mm a day. Where peat exceeds the stated thickness at the last century boundary, reduce that to 1e-12,
+  keeping the sideways route. Reopen if peat falls back. Also try that negligible leak from bare soil onwards.
+  At 10 cm open bog gets its own floor anyway. Waiting until above 10 cm must reproduce the reference history exactly.
+  The cuts are sensitivity tests, with no measured relation between peat depth and leak.
+result:  # of 15 with at least 40 cm today. Reference count, then paired changes in seed order
+  rain_mm: [1000, 1100, 1200, 1400]
+  reference_each_seed: [0, 0, 0, 10]
+  above_10_cm: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+  above_5_cm: [[0, 0, 1, 1], [0, 0, 1, 1], [0, 0, 0, 1]]
+  above_zero: [[0, 1, 8, 2], [0, 0, 8, 3], [0, 0, 8, 3]]
+  from_bare: [[0, 1, 8, 2], [0, 0, 8, 3], [0, 0, 8, 3]]
+reading: >
+  At 1,200 mm the first 5 cm matter. Closing at the first trace gives eight more deep patches in every seed, waiting for 5 cm gives at most one.
+  At 1,100 mm even the leaking arm grew some peat at a century boundary in 14, 15 and 15 patches, yet even closing from bare soil gave only 1, 0 and 0 deep.
+  Starting peat and keeping it long enough to grow deep are separate questions.
+limits: >
+  The 41 dry squares in peat_deep.yaml have similar middle rain but different soils, slopes, distances and climate histories.
+  These counts cannot predict their cover or place. Before a mapped run, look for measurements of downward loss under the first few centimetres of peat over mineral soil.
+  A measurement only under established bog would miss the interval where this change acts.
+Cost: "300 synthetic patches including controls, 3 seeds, one core, 88 seconds including compilation"

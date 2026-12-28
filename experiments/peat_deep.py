@@ -70,9 +70,9 @@ def fetch(store, countries):
         has = np.isfinite(v) & (v > 0)
         any_[n], share[n] = has.mean(), [has.mean(), *((has & (v > d + 1e-4)).mean() for d in CUTS[1:])]
         middle[n] = np.median(v[has]) if has.any() else np.nan
-    np.savez_compressed(OUT, at=at[want], share=share.astype("f4"), peaty=any_.astype("f4"), middle=middle.astype("f4"), cuts=CUTS)
+    np.savez_compressed(OUT, at=at[want], share=share.astype("f4"), peaty=any_.astype("f4"), middle=middle.astype("f4"), cuts=CUTS, units_per_m=scale)
     percent = m["percent"][r, c][want]
-    print(f"{len(tiles)} tiles, {len(want)} squares, numbers over {scale} taken as m; peaty share here less the peat map's, points: middle {np.median(100 * any_ - percent):.1f}, 5 to 95 % {np.percentile(100 * any_ - percent, [5, 95]).round(1).tolist()}")
+    print(f"{len(tiles)} tiles, {len(want)} squares, tile depths divided by {scale} for m; peaty share here less the peat map's, points: middle {np.median(100 * any_ - percent):.1f}, 5 to 95 % {np.percentile(100 * any_ - percent, [5, 95]).round(1).tolist()}")
 
 
 ARMS = ("tight shut, rest free", hill_side.CHOSEN, "all ground leaks 0.2")
