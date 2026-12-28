@@ -67,15 +67,15 @@ def rules(e, j):
 
 
 @nb.njit(nogil=True)
-def walk(own, kind, move, cells, wide, slope, pr, pet, white, thaw, n):
+def walk(own, kind, move, cells, wide, slope, pr, pet, white, thaw, n, thick=0.0):
     """Months of `pr`. `kind` 0: one store by the engine's leak. 1: `move` carries the cells' water one step on. 2: loose peat that runs downhill, cell by cell from the top.
     By month: hill's mean depth to water (no deeper than the floor), the same by the engine's count, share of time and ground within 0.1 m, roots under water,
-    mm gone sideways, mm over the surface, mm drawn. Then each cell's depth by month, and the water unaccounted for."""
+    mm gone sideways, mm over the surface, mm drawn, share of time the store is empty, mean depth no deeper than `thick`. Then each cell's depth by month, and the water unaccounted for."""
     cap, cap_top, depth, k, hb, lam, top_roots, base, sy, seep, loose, fall, sy_table, top_table, recession, height, demand, moss = own
     full, dt = _full(base, sy, loose), 1.0 / n
     shut, low = 1 - math.exp(-DAYS * dt / seep), max(depth * (1 - cap_top / max(cap, 1e-9)), 1e-9)
     w, sub, snow, held, table = np.full(cells, cap_top), np.full(cells, cap - cap_top), np.zeros(cells), np.zeros(cells), 0.0
-    out, each = np.zeros((8, pr.size)), np.zeros((pr.size, cells))
+    out, each = np.zeros((10, pr.size)), np.zeros((pr.size, cells))
     began, books = w.sum() / cells + sub.sum() / cells, 0.0
     before, fulls = np.zeros(cells), np.zeros(cells)
     for m in range(pr.size):
@@ -153,6 +153,9 @@ def walk(own, kind, move, cells, wide, slope, pr, pet, white, thaw, n):
                 out[0, m] += level * dt / cells
                 out[1, m] += (ends + (below - ends) * start) * dt / cells
                 out[2, m] += (level < 0.1) * dt / cells
+                dry = (1.0 if held[i] <= EMPTY else 0.0) + (1.0 if before[i] >= base else 0.0)
+                out[8, m] += dry / 2 * dt / cells
+                out[9, m] += (min(ends, thick) + (min(below, thick) - min(ends, thick)) * start) * dt / cells
                 out[3, m] += (BETA ** (100 * ends) * (1 - start) + BETA ** (100 * below) * start) * dt / cells
             gain += shed
             out[5, m] += shed
@@ -233,7 +236,7 @@ def clock():
 
 def told(out, each):
     """Winter, summer and year's mean depth m; share of time and ground within 0.1 m; roots under water in warm months; litter that becomes old peat, m in 1,000 years; mm sideways and over the surface a year."""
-    v, z = out[:, 12 * FIRST :].reshape(8, -1, 12), each[12 * FIRST :]
+    v, z = out[:, 12 * FIRST :].reshape(len(out), -1, 12), each[12 * FIRST :]
     years = z.reshape(-1, 12, z.shape[1]).mean(1)
     grown = peat.thicken(np.zeros(z.shape[1]), years, np.full(z.shape[1], TAS.mean()), 1000)
     warm = VALUE["grow_t"] <= TAS

@@ -1,0 +1,46 @@
+issue: 63
+status: building
+question: "When thin peat's store is dry the engine tells the depth of the table under the place. Does that far water rot peat that is wholly in air already? Can the peat's thickness and the share of summer with the store empty foretell its yearly loss within 10 %, however deep the ground water? Should the depth be capped?"
+run: |
+  uv run python experiments/empty_bog.py     all parts, or one of: same frozen foretell growth half history hills. 14 s at most; rain's histories are seeds 0 to 3
+choices: >
+  Synthetic. The three hills that lost their peat in mound_slope.yaml, with both drains mended: 800 mm on 100 m at 0.05, 800 mm on 300 m at 0.2, 1,140 mm on 100 m at 0.2. Peat frozen at H = 0.1, 0.3, 0.6 m; ground 1, 5 and 10 m over its lowest table, 10 added here; the same months of rain. 30 years, the first 10 left out.
+  The water is mound_slope.py's `walk`, which is the engine's month; two numbers were added to what it tells and none to what it does. The engine lays a bog's floor no less than 0.3 m down, so its water is one and the same for H = 0.1 and 0.3
+by hand: >
+  With a sharp water table and rot alike in every metre of peat in air, a year's loss is k x integral of min(d, H) dt, k = OXIC at 8 degrees, 18.4 mm for each metre. Once d is over H another metre of depth adds nought.
+  history.peat.thicken does otherwise: a year whose mean depth is over max(H, 0.3 m) rots all the peat as in air for the whole of it, 200 times faster, and a year under it none. So it is a switch, and the far table throws it: a store empty for 2 % of a year, with 5 m told, adds 0.1 m to its mean
+result:
+  the rival: "HOLDS. From a table at 5 m to one at 10 the water is the same to 0.1 mm and the integral by hand to 0.00 %, yet the depth told goes from 0.229, 0.268, 0.256 to 0.247, 0.320, 0.286 m on peat of 0.3 m. No deeper than the store it is 0.213, 0.221, 0.232 at both"
+  but at 1 m: "the table is another water and not only another number: it rises into the peat, evaporation is 367 to 414 mm for 350 and the depth 0.18, 0.18, 0.11 m. The integral by hand changes by up to 151 %, and should. So 1 m against 5 does not part the two, and 5 against 10 does"
+  foretelling the loss:
+    H and empty summers alone: "FAILS, by 100 %. The store is hardly ever empty in summer, 0 to 1.5 % of it: its dry time is August to November, at most 4 % of a month, for soil under it takes back its lack first. And peat rots while water stands part way down, which is nearly all of the loss"
+    with one more number, the depth while water stands: "min(c, H) for the rest of the time, c = 0.223 m chosen on histories 0 and 1: on 2 and 3 all 36 within 10 %, worst 7.2, and 98 % of single years. For tables at 5 and 10 m only; with 1 m among them 6 of 54 pass, worst 81 %"
+    so: "not regardless of the ground water. The mean of min(d, H) is the number to hand on"
+  a year's growth, mm, peat 0.3 m, table at 5 m:  # the three hills in turn
+    as reported: "-0.06, -0.42, -0.77; at 10 m -0.06, -0.70, -0.92"
+    capped: "+0.15, +0.14, +0.13, the same at 10 m"
+    the sign: "THE CAP TURNS LOSS TO GROWTH ON ALL THREE, and at H = 0.1 on the two steeper ones: 10 of 27 cases, all at 5 and 10 m. Peat of 0.6 m is never empty, and no number of it moves"
+    the change is of old peat: "litter in is 0.14 to 0.17 for 0.16 to 0.17; old peat out 0.23 to 0.91 for 0.026"
+    where the cap lies: "at the peat's own base for H = 0.1 it lets in 0.46 mm of litter a year for 0.16: litter is then taken as safe 0.1 m down with no water there. At the store's floor, max(H, 0.3 m), it does not"
+  11,700 years:  # m today, table at 5 m; 10 m gives the same within 0.03 as capped or dry rots
+    as reported: "0.12 to 0.82, 0.07 to 0.10, 0.15 to 0.16"
+    capped: "1.28, 1.25, 1.19. So that peat was lost to the depth told and not to the drains"
+    over 36 hills: "both drains mended, under 0.25 m: 4 hills as told, 1 capped. Mean at slope 0.2 from 1.10 to 1.35 m; on the flat +0.005"
+  the cap alone is wrong too: >
+    it takes the switch away. A store empty the whole year keeps 0.3 m of peat for ever and adds 0.08 mm a year. Where old peat rots as in air for the share of time the store is empty, and as in water for the rest, that peat loses 5.4 mm a year, as now, and the three hills still grow: +0.13, +0.08, +0.10 mm; 1.27, 1.18, 1.18 m today.
+    It is the same at 5 and 10 m. Two hills of 36 end under 0.25 m
+  by hand against the peat run: "rot in air of all peat over the water, 18.4 mm a year for each metre, is some 4 mm a year here against 0.17 of litter: no bog would grow at all. thicken's litter has rotted on its way through that air already, so the law by hand is for telling the depths apart and not to be added to it"
+main: >
+  origin/main at a032a49 has the mound mended everywhere, with no switch (pull request 77, merged 21:55 on 2026-12-28 and closing issue 63), which mound_slope.yaml found worse than no change on slopes of 0.05 and more. The slope term is not touched.
+  Its engine with slopes doubled gives this branch's `both` to the last bit on the three hills, so all here holds there. With the mound alone the depth told costs little: 0.05 m at most over 36 hills at 5 m. It bites once the slope term is mended, or with the mound as it was: 1.05 m on one hill
+decision: >
+  CAP IT, in history.peat and not in the engine's water_depth, which others read as the depth to ground water and which is right as that. The engine should also hand over, for each month, the mean depth no deeper than its store and the share of time the store was empty: both are known in every step and neither moves any water.
+  thicken then takes the first for litter and the second for rot. Never the cap alone. Try it on integration, two by two with the slope term
+can be had without the engine: "from the monthly depth and the table's own depth: min(month, floor), and (month - floor) / (table - floor) for the share empty. Off by 0.0017 m and 0.0024 of the year at most here; it needs a table that stays well under the peat"
+the least test: "a bog of 0.3 m on 300 m at 0.2 under 800 mm: its year's change of peat with the ground 5 and 10 m over its table must be the same within 1 %. Now -0.42 and -0.70 mm; capped, with dry time rotting, +0.083 and +0.083"
+checks: "walk against Engine.year: depth the same, outflow within 2e-12 mm. No number of the water moves by a bit when the depth told is another. This loop against peat.bogs: 0. Water lost under 1e-7 mm. 40 steps a month for 20: depths by 0.5 mm in the store and 3.2 mm as told, share empty 0.001, growth by 0.007 mm a year at most, no sign turned. Peat: two half years are one year and in less out is the change, within 1e-12 m"
+failures:
+  - "the share empty was first read off the month with a table 1 m down also where peat was deeper than that, and rotted deep bogs away: 0.47 m for 4.5. Now none is read where the table is not under the floor"
+  - "1 m against 5 m, as asked, mixes the wetting with the telling; 10 m was added"
+care: "flat rates of peat.py at 8 degrees, one soil, no real place. The share empty is 0.4 to 1.1 % of the year: a small number that the present rule makes into metres of peat, and a daily or a drier rain might make it larger. Rot by the share of time is a mean of years, with no lag of drying peat"
+Cost: "15 s here, the parts side by side"
