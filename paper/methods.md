@@ -1402,7 +1402,7 @@ Made from the records that the code is tested against, in the order of the code.
 
 Readers for two climates whose makers state no terms are in the code and are not described here.
 
-**synthetic hillslope drainage** (published; read: standard). `S dh/dt = K b d²h/dx², h(0) = 0, dh/dx(L) = 0, slowest rate = K b (pi / (2 L))² / S` *Source:* standard. linear diffusion on a uniform strip, solved by finite volumes and mode expansion in the separate hillslope experiment.
+**synthetic hillslope drainage** (published; read: standard). `S dh/dt = d/dx (K(x) b dh/dx), h(0) = 0, dh/dx(L) = 0, slowest rate for uniform K = K b (pi / (2 L))² / S` *Source:* standard. finite volumes with half-cell resistances in series at each face, solved by mode expansion for uniform or varying conductivity.
 
 **synthetic water pulse** (prior; read: own). `fraction up to x = (1 + u + sin(pi u)/pi)/2, u = (x - centre)/half-width clipped to [-1, 1]` *Source:* synthetic initial condition. the same volume at every resolution.
 
