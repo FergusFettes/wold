@@ -1,0 +1,33 @@
+status: building
+question: "Can two unlike hillsides send the same water to the stream and stand unlike uphill? Which well tells them apart, and does it help foretell a second point after the water has drained?"
+run: |
+  uv run python experiments/inverse/check_section.py
+  uv run python experiments/inverse/pair.py
+  uv run python experiments/inverse/fit.py choose
+  uv run python experiments/inverse/hidden.py SEEN.npz ANSWERS.npz
+  uv run python experiments/inverse/fit.py fit SEEN.npz WELL_M RANGES.npz [errors]     wells 10, 30, 60, 90; with errors 10 and 60
+  uv run python experiments/inverse/score.py RANGES.npz ANSWERS.npz
+inputs: "none. Invented ground only: 100 m by 5 m, 10 mm of rain over one day on the whole top"
+choices: "every number of the ground, grid and tolerance is assumed. Flow so far within 0.25 mm, heads within 1 cm, on days 2, 5, 10, 20. Unseen: the table at 75 m on day 30"
+solver:
+  uniform ground, 100x20 mesh: "0.0006 cm and 0.0003 mm from the paper answer, 5 m or more from the stream"
+  1D limit: "0.04 cm and 0.010 mm away with equal upright flow, as on paper; 0.0002 cm with upright flow 1,000 times faster"
+  layered ground: "100x20 within 0.034 cm and 0.006 mm of 400x40, falling about fourfold with each halving"
+  water: "stream faces, store and rain agree to 6e-12 of the rain. Time steps on every cell give the same heads to 0.0002 cm"
+  elastic storage left out: "1e-4 a metre would move heads by up to 0.05 cm and flow by 0.015 mm"
+result:
+  the pair, same K 1.91 m a day and Sy 0.1: "a layer 1,000 times tighter, 1 m down with a gap at 25-35 m, against a whole one 3 m down. Flow within 0.194 mm on every day to 30. The table differs by 2.4 cm at 9 m on day 2, by 1.2 at 30 m, and by no more than 0.62 at the wells from 50 m up"
+  two gaps, 8-12 m against 20-40 m, K 1.82 and 1.65: "flow within 0.198 mm; table 3.7 cm apart at 10 m on day 2, no more than 0.6 at the wells from 50 m up"
+  well for either pair: "shallow, about 10 m from the stream, read by day 2. By day 10 the first pair is within 1 cm at every well"
+  which layout: "stays open. 253 layouts tried; the stream keeps a median of 249.5 for the drawn hills, a shallow well at 10 m 242, a deep one at 30 m 228"
+  unseen point, Sy known: "stream alone leaves 0.60 cm (median width), and no well takes off more than 0.03"
+  unseen point, Sy unknown: "4.20 cm from the stream alone; shallow well at 10, 30, 60, 90 m leaves 2.38, 1.48, 0.96, 0.93. The well finds the yield, not the layout"
+  with errors of up to half the tolerance: "Sy unknown 4.23, then 2.33 at 10 m and 0.92 at 60 m; Sy known 0.61, then 0.57 and 0.61"
+  outside the family: "two gaps in a dipping layer, and a layer that starts 35 m up, both fit and give no warning. With errors, Sy known and a well at 10 m the second's range misses, 6.23 for 6.26 cm. A tight wall from top to base at 40-50 m fits nothing: 0.785 mm at best for 0.25 allowed"
+changed after a first look: "pair.py first allowed the full 0.25 mm, and pairs strayed to 0.28 on days between and on the finer mesh; it now asks for 0.2. The arm with errors was added after the arm without. All else ran once"
+limits:
+  - "Head is the rise over a full, flat, steady table. It gives no depth to water, no water held above the table, no perched water under dry ground, no seepage at the surface and no season. A few centimetres of table are not a measure of topsoil wetness"
+  - "Sy stands for all that drains or fills above the table, at once. Real shallow ground gives a yield that changes with depth and time"
+  - "The stream is cut to the base, and the rain is known. Layers are 0.5 m thick, 1 m down or deeper, at most 1,000 times tighter: a shallower one could matter more"
+  - "Drawn hills share the fit's family, and their middle misses (0.009 cm) are flattered by readings without error. The ranges are what a grid keeps, not chances"
+  - "Heads go with the rain: 10 mm here. A bigger pulse read with the same error would tell more, while the table stays near flat"
