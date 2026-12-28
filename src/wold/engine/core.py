@@ -395,8 +395,10 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         x += arrives
                         out_of_table = 0.0 if perched else rise
                         full = fills[h]
+                        bot = min(base[g, j, h], depth[g, j, h])  # soil below the floor is not submerged by water held on it
                         if mean and 0 < how < 3:  # the soil takes back what it lacks before water leaves or comes
-                            under = max(depth[g, j, h] - _depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                            top_w = max(_depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                            under = max(bot - top_w, 0.0)
                             up = _taken_back(cap[g, j, h], under / max(depth[g, j, h], 1e-9), soil[r, j, h], x)
                             soil[r, j, h] += up
                             x -= up
@@ -416,14 +418,16 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                                 left -= a * move
                             x += move
                             straight -= a * move
-                        under = max(depth[g, j, h] - _depth(x, base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                        top_w = max(_depth(max(x, 0.0), base[g, j, h], held_yield[g, j, h], loose[g, j, h]), 0.0)
+                        under = max(bot - top_w, 0.0)
                         if how == 3:
-                            low = depth[g, j, h] * (1 - cap_top[g, j, h] / max(cap[g, j, h], 1e-9))  # the share of the depth below the top layer
-                            low = max(low, 1e-9)
-                            up = _taken_back(cap[g, j, h] - cap_top[g, j, h], under / low, sub[r, j, h], x)
+                            raw_low = depth[g, j, h] * (1 - cap_top[g, j, h] / max(cap[g, j, h], 1e-9))  # the share of the depth below the top layer
+                            sub_above = max(raw_low - (depth[g, j, h] - bot), 0.0)
+                            low = max(raw_low, 1e-9)
+                            up = _taken_back(cap[g, j, h] - cap_top[g, j, h], min(under, sub_above) / low, sub[r, j, h], x)
                             sub[r, j, h] += up
                             x -= up
-                            more = _taken_back(cap_top[g, j, h], max(under - low, 0.0) / max(depth[g, j, h] - low, 1e-9), soil[r, j, h], x)
+                            more = _taken_back(cap_top[g, j, h], max(under - sub_above, 0.0) / max(depth[g, j, h] - raw_low, 1e-9), soil[r, j, h], x)
                             soil[r, j, h] += more
                             x -= more
                         elif how > 0:

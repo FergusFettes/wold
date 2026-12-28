@@ -732,6 +732,71 @@ def test_ground_over_a_layer_can_become_a_bog_run_by_run():
     assert np.abs(e.residual()).max() < 1e-7
 
 
+@pytest.mark.parametrize("soil_level", ["simple", "fine", "detailed"])
+@pytest.mark.parametrize("level", ["mean", "start"])
+def test_perched_water_does_not_drain_into_dry_soil_below_the_pan(soil_level, level):
+    """Water held over a pan shallower than the soil only refills soil above the pan, never dry soil below it (#64)."""
+    got = {}
+    for sd in (0.5, 1.0):
+        p = Places(
+            ["p"], ["mid_slope"], np.array([[1.0]]), np.array([[sd]]), np.array([[5.0]]),
+            np.array([[0.0]]), np.array([["loam"]]), to_channel=np.array([200.0]),
+            perch=np.array([[0.35]]), perch_leak=np.array([[0.2]]),
+        )
+        e = Engine(p, [soil_level], ["simple"], ["off"], cover="grass", level=level)
+        e.state["soil"][0, 0, 0] = 30.0
+        if soil_level == "detailed":
+            e.state["subsoil"][0, 0, 0] = 5.0
+        e.state["held"][0, 0, 0] = 10.0
+        e.start = e.stored()
+        out = e.month(np.array([[10.0]]), np.array([[0.0]]), np.array([[0.0]]))
+        assert np.abs(e.residual()).max() < 1e-7
+        assert e.state["soil"][0, 0, 0] == pytest.approx(30.0)
+        if soil_level == "detailed":
+            # Only the 0.05 m of subsoil between top_m (0.30 m) and perch (0.35 m) is above the pan: 150 * 0.05 = 7.5 mm.
+            assert e.state["subsoil"][0, 0, 0] == pytest.approx(7.5)
+        assert e.state["held"][0, 0, 0] > 1.0
+        assert out["deep"][0, 0, 0] < 0.35
+        got[sd] = (float(e.state["held"][0, 0, 0]), float(e.state["subsoil"][0, 0, 0]), float(out["deep"][0, 0, 0]))
+    # Soil thickness below the 0.35 m pan does not change what happens on the pan.
+    np.testing.assert_allclose(got[0.5], got[1.0], rtol=1e-12, atol=1e-12)
+
+
+def test_shallow_pan_above_top_layer_and_ponded_pan_do_not_refill_below_base():
+    """A pan shallower than top_m leaves dry subsoil untouched, and ponded water over a pan never refills below base (#64)."""
+    p_above = Places(
+        ["p"], ["mid_slope"], np.array([[1.0]]), np.array([[1.0]]), np.array([[5.0]]),
+        np.array([[0.0]]), np.array([["loam"]]), to_channel=np.array([200.0]),
+        perch=np.array([[0.25]]), perch_leak=np.array([[0.2]]),
+    )
+    e = Engine(p_above, ["detailed"], ["simple"], ["off"], cover="grass")
+    e.state["soil"][0, 0, 0] = 30.0
+    e.state["subsoil"][0, 0, 0] = 0.0
+    e.state["held"][0, 0, 0] = 10.0
+    e.start = e.stored()
+    out = e.month(np.array([[10.0]]), np.array([[0.0]]), np.array([[0.0]]))
+    assert np.abs(e.residual()).max() < 1e-7
+    assert e.state["subsoil"][0, 0, 0] == 0.0 and e.state["soil"][0, 0, 0] == pytest.approx(30.0)
+    assert e.state["held"][0, 0, 0] > 3.5 and out["deep"][0, 0, 0] < 0.25
+
+    p_ponded = replace(p_above, perch=np.array([[0.35]]), perch_leak=np.array([[0.01]]))
+    for soil_level in ("simple", "detailed"):
+        e = Engine(p_ponded, [soil_level], ["simple"], ["off"], cover="grass")
+        if soil_level == "simple":
+            e.state["soil"][0, 0, 0] = 52.5  # full above 0.35 m, dry below
+        else:
+            e.state["soil"][0, 0, 0] = 45.0  # full top 0.30 m
+            e.state["subsoil"][0, 0, 0] = 7.5  # full 0.05 m above pan, dry below
+        e.state["held"][0, 0, 0] = 40.0  # above full = 28.0 mm
+        e.start = e.stored()
+        e.month(np.array([[10.0]]), np.array([[0.0]]), np.array([[0.0]]))
+        assert np.abs(e.residual()).max() < 1e-7
+        if soil_level == "simple":
+            assert e.state["soil"][0, 0, 0] == pytest.approx(52.5)
+        else:
+            assert e.state["soil"][0, 0, 0] == pytest.approx(45.0) and e.state["subsoil"][0, 0, 0] == pytest.approx(7.5)
+
+
 def test_the_months_mean_level_loses_no_water_and_nears_many_steps():
     """Ground that holds water, one step a month: read as the month's mean its level lies nearer that of twenty steps once a flood drains through an open floor."""
     p = replace(PLACES, base=np.full(PLACES.area.shape, 1.2), held_yield=np.full(PLACES.area.shape, 0.1), seep_days=np.full(PLACES.area.shape, 200.0), through=np.full(PLACES.area.shape, 150.0))
