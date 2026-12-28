@@ -153,3 +153,21 @@ def test_group_median_excludes_whole_square_and_keeps_original_texture():
     assert misses[0].tolist() == [4, 2, 6, 1]
     # No other coarse topsoil. Pool the four remaining sites.
     assert misses[2].tolist() == [0, 2, 0, 1]
+
+
+def test_detail_uses_outside_names_then_falls_back_to_pool():
+    import numpy as np
+    from texture_detail import paired
+
+    rows = [
+        ("a", 1, "s", "loam", "sand"),
+        ("b", 1, "s", "loam", "sand"),
+        ("c", 2, "s", "loam", "sand"),
+        ("d", 3, "s", "silt_loam", "sand"),
+        ("e", 4, "s", "sand", "sand"),
+    ]
+    gains = paired(rows, np.array([[0], [10], [2], [6], [8]]))
+    # For a, outside medians are 6 pooled, 4 medium and 2 loam.
+    assert gains[:, 0, 0].tolist() == [4, 2]
+    # Only d has silt loam. Pool gives 5 against 2 for medium.
+    assert gains[:, 3, 0].tolist() == [0, 3]
