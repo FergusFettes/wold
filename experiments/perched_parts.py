@@ -15,7 +15,6 @@ from wold.engine.core import Engine, _look
 from wold.engine.held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
 from wold.history import peat
 from wold.history.nation import month
-from wold.settings import PROFILES
 
 
 def grow(p, climate, clayey, seed, working=True, *, texture=False, history=True):
@@ -54,7 +53,7 @@ def fifths():
 def main():
     degrees, ways, tan, soils, climate = fifths()
     n = len(tan)
-    middle = PROFILES["integration"].perched
+    middle = PERCH_MIDDLE[1]
     for seed in range(3):
         bog = np.stack([grow(q, climate, np.zeros(n, bool), seed) for q in soils])
         plain = np.stack([grow(q, climate, np.zeros(n, bool), seed, working=False) for q in soils])

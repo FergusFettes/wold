@@ -1216,7 +1216,7 @@ tables:     # lookup tables and single constants in the modules
   history.peat.BOG_M: {status: published, read: source, cite: 'Swinnen et al. 2019', what: 'm of peat that makes a bog'}
   history.peat.DEEP_M: {status: prior, cite: 'landsim priors/water.yaml, 1 to 2.5', what: 'm of water in which reeds and sedges still lay peat'}
   settings.NAMED: {status: measured, read: own, cite: '', what: 'quick, standard and full: how finely a national run is worked (checks/SCORECARDS.md, 0.7)'}
-  settings.PROFILES: {status: prior, cite: '', what: 'release and integration: named bundles of ground rules a run is made with (docs/protocol.md, 2). Release is the default everywhere; integration, evaporation by the sun and hill soil over a layer at the middle leak, is for building on'}
+  settings.PROFILES: {status: prior, cite: '', what: 'release and integration: named bundles of ground rules a run is made with (docs/protocol.md, 2). Release is the default everywhere; integration, evaporation by the sun with no layer in hill soil, is for building on'}
   finer.LAPSE: {status: measured, read: own, cite: '', what: 'K a metre higher, by month, within blocks of 10 km of the 1 km climate (experiments/cell_height.yaml)'}
   finer.FORESHORE: {status: prior, cite: own, what: 'm a metre, the least fall of the sea floor off a shore: the 1 km sea floor map is too coarse near land'}
   finer.MATURE: {status: prior, cite: own, what: 'years after which soil on ground from the sea counts as old'}

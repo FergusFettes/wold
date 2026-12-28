@@ -56,7 +56,7 @@ class Profile:
 
 PROFILES = {
     "release": Profile(evaporation="warmth", peat_rules="standard", perched=None),
-    "integration": Profile(evaporation="sun", peat_rules="standard", perched=1.0, label="building: evaporation by the sun with bogs in parts and streams where burns run gives the mapped amount of bog (experiments/north_bogs.yaml), but its place is no better than rain; hill soil over a layer is fitted to held soils, not to peat. Not the release rules"),
+    "integration": Profile(evaporation="sun", peat_rules="standard", perched=None, label="building: evaporation by the sun with bogs in parts and streams where burns run gives the mapped amount of bog (experiments/north_bogs.yaml), but its place is no better than rain. The layer in hill soil is left out: beside tight rock it did not better the place (experiments/pan_nation.yaml). Not the release rules"),
 }
 
 
