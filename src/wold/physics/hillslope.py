@@ -72,10 +72,15 @@ class Hillslope:
         # Weight by sqrt(capacity) so the diffusion operator is symmetric even for unequal cells.
         diag = (np.r_[outlet, links] + np.r_[links, 0]) / capacity
         rates, modes = eigh_tridiagonal(diag, -links / (root[:-1] * root[1:]))
+        if rates[0] <= 0:
+            raise ArithmeticError("cell widths do not resolve a positive drainage rate")
         weights = modes.T @ (head * root)
         decay = -np.outer(t, rates)
         h = ((np.exp(decay) * weights) @ modes.T) / root
         # Integrate the stream flux independently of the change in storage.
         drained = -np.expm1(decay) @ (weights * modes[0] * outlet / (root[0] * rates))
+        # Cancellation in the fast modes can leave a dry cell a few ulps below zero.
+        np.maximum(h, 0, out=h)
+        np.maximum(drained, 0, out=drained)
         h[t == 0] = head
         return Drainage(h, h @ capacity, h[:, 0] * outlet, drained)

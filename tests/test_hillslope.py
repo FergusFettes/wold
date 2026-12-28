@@ -51,3 +51,13 @@ def test_invalid_inputs():
     for edges, h, t in [([0, 0, 50], [1, 1], [0]), ([0, 50], [1, 2], [0]), ([0, 50], [np.nan], [1]), ([0, 50], [0], [-1])]:
         with pytest.raises(ValueError):
             HILL.drain(edges, h, t)
+
+
+def test_early_profile_can_restart_without_negative_water():
+    edges = np.linspace(0, 50, 201)
+    initial = HILL.pulse(edges, 42, 8, 0.2)
+    early = HILL.drain(edges, initial, [0.001, 1])
+    assert np.all(early.head_m >= 0) and np.all(early.drained >= 0)
+    later = HILL.drain(edges, early.head_m[0], [0.999])
+    np.testing.assert_allclose(later.head_m[0], early.head_m[1], atol=1e-14, rtol=0)
+    assert later.stored[0] + later.drained[0] + early.drained[0] == pytest.approx(0.2, abs=1e-10)
