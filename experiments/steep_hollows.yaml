@@ -31,3 +31,26 @@ limits: >
   A paired estimate. Full basin routing, mapped water and removing banks
   and floodplain pixel by pixel could change it. Neither the position of
   real channels nor the accuracy of bog cover is tested.
+orientation check: >
+  Moving the spurs across the grid by 6.25, 12.5 or 25 m left the means
+  unchanged to 0.1 m at 0.35, 0.5 and 0.7. Turning them did not. On a
+  4800 m square centred at zero, rotate both coordinates before computing
+  heights and average the central 1200 m square. At 15 degrees and 0.5
+  the ways are 116, 143 and 144 m. At 45 degrees and 0.35 they are 155,
+  141 and 135 m. Both miss 10%. At 30 degrees all three slopes give
+  146 to 147 m. A peak along a grid axis does not guarantee convergence
+  of water on an oblique slope. Keep this option for building only.
+national estimate:
+  mean way in metres: [278.793, 282.995]
+  fifths with a change in way, drainage or slope: 11303
+  bog cover:
+    # seed, old %, convergent %, paired difference in points, squares gaining and losing
+    - [0, 17.525, 17.882, 0.357, 165, 33]
+    - [1, 17.661, 18.070, 0.409, 177, 28]
+    - [2, 17.940, 18.334, 0.393, 175, 30]
+  reading: >
+    An extra 0.386 percentage points on average. Removing channels can only
+    lengthen the way for a pixel, but it also changes which pixels share a
+    fifth. The square can lose bog as well as gain it. The old arm gives
+    17.525% for seed 0 against 16.9% with the stored parts in pan_nation.yaml.
+    The difference between ways of cutting exceeds the paired effect.
