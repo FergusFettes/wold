@@ -1,4 +1,5 @@
 """Paired national sensitivity on the build sample. No peat observations.
+uv run python experiments/steep_hollows.py hills
 uv run python experiments/steep_hollows.py DATA PROCESSES [SQUARES]
 DATA holds raw/os_terrain50, rivers/britain-recorded-3f8ee24f.npz, natural and out/{in,ways}.npz as in pan_nation.
 """
@@ -13,6 +14,49 @@ from wold import habitat
 from wold.grid import Grid
 from wold.sources import Raw
 from wold.sources.terrain import os_terrain50
+
+
+def spurs(slope, angle, shift):
+    """Mean ways on the central 1200 m square, in metres, coarse to fine."""
+    from scipy.ndimage import distance_transform_edt
+
+    t = np.radians(angle)
+    rows = []
+    for res in (50, 25, 12.5):
+        y, x = np.mgrid[-2400:2400:res, -2400:2400:res]
+        across = x * np.cos(t) + y * np.sin(t) + shift
+        along = y * np.cos(t) - x * np.sin(t)
+        z = slope * 600 / (2 * np.pi) * np.cos(across * 2 * np.pi / 600) - 0.08 * along
+        area = habitat.drained_km2(z, res)
+        none = np.zeros_like(z, bool)
+        old = habitat.hollows(z, none, none, area, res)
+        peak = habitat.hollows(z, none, none, area, res, convergent=True)
+        strong = none.copy()
+        low = none.copy()
+        for a, b, high, bottom in ((area, z, strong, low), (area.T, z.T, strong.T, low.T)):
+            high[1:-1] |= a[1:-1] > 2 * np.maximum(a[:-2], a[2:])
+            bottom[1:-1] |= b[1:-1] < np.minimum(b[:-2], b[2:])
+        centre = (x >= -600) & (x < 600) & (y >= -600) & (y < 600)
+
+        def way(channel):
+            if not channel.any():
+                return habitat.P["hollow_far_m"]
+            distance = res * np.maximum(0.5, distance_transform_edt(~channel)[centre])
+            return np.minimum(distance, habitat.P["hollow_far_m"]).mean()
+
+        exact = np.abs(across[centre] % 600 - 300).mean()
+        rows.append([exact, way(old), way(peak), way(old & strong), way(peak & low)])
+    return np.array(rows).T
+
+
+def hills():
+    names = ("exact", "old", "peak", "double", "low")
+    print("angle,slope,shift,rule,m50,m25,m12.5,ratio")
+    for angle in range(0, 46, 5):
+        for slope in (0.2, 0.35, 0.4, 0.5, 0.6, 0.7):
+            for shift in (0, 6.25, 12.5, 25):
+                for name, ways in zip(names, spurs(slope, angle, shift), strict=True):
+                    print(angle, slope, shift, name, *ways, ways.max() / ways.min(), sep=",")
 
 
 def pair(z, line):
@@ -87,5 +131,8 @@ def main(data, workers, count):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["hills"]:
+        hills()
+        sys.exit()
     root = Path(sys.argv[1])
     main(root, int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)

@@ -245,3 +245,20 @@ def test_convergent_hollows_keep_water_and_courses_on_a_plane():
     assert habitat.hollows(z, water, course, area, 50)[3, 3]
     got = habitat.hollows(z, water, course, area, 50, convergent=True)
     assert np.array_equal(got, water | course | np.isnan(z))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#56: area peaks on oblique open slopes")
+def test_oblique_spurs_agree_across_pixel_sizes():
+    means = []
+    t = np.radians(15)
+    for res in (50, 25, 12.5):
+        y, x = np.mgrid[-2400:2400:res, -2400:2400:res]
+        across = x * np.cos(t) + y * np.sin(t)
+        along = y * np.cos(t) - x * np.sin(t)
+        z = 0.5 * 600 / (2 * np.pi) * np.cos(across * 2 * np.pi / 600) - 0.08 * along
+        area = habitat.drained_km2(z, res)
+        none = np.zeros_like(z, bool)
+        channel = habitat.hollows(z, none, none, area, res, convergent=True)
+        parts = habitat.fifths(z, np.ones_like(z), channel, res, int(600 / res))
+        means.append(parts["part_to_hollow"][3:5, 3:5].mean())
+    assert max(means) <= 1.1 * min(means)

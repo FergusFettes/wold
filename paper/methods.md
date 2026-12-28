@@ -1432,7 +1432,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **the stream of a small cell** (prior; read: none). `its own channel or water; else the cell where most of its pixels first meet one on their way down` experiments/cell_streams.yaml. The largest flow in a cell stands for it. A cell by a ditch names the ditch.
 
-**five parts of a square** (adapted; read: source). `ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2` *Source:* Montgomery and Foufoula-Georgiou 1993. the threshold is from one valley in California; the floor on slope is a guess (experiments/five_parts.yaml). The optional requirement that drained area peak along a row or column is a prior (experiments/steep_hollows.yaml).
+**five parts of a square** (adapted; read: source). `ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2` *Source:* Montgomery and Foufoula-Georgiou 1993. the threshold is from one valley in California; the floor on slope is a guess (experiments/five_parts.yaml). The optional requirement that drained area peak along a row or column is a prior. On oblique spurs it can still give mean distances that differ by over 10% between pixel sizes (experiments/steep_hollows.yaml).
 
 **strips of water and bank** (prior; read: none). `bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side` a strip narrower than a pixel keeps its true area.
 

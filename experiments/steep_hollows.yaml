@@ -54,3 +54,42 @@ national estimate:
     fifth. The square can lose bog as well as gain it. The old arm gives
     17.525% for seed 0 against 16.9% with the stored parts in pan_nation.yaml.
     The difference between ways of cutting exceeds the paired effect.
+  cost: >
+    First job hit the memory cap. With five terrain workers the sample
+    took 697 seconds, 20 processes, three rain seeds.
+turned spurs:
+  status: building
+  run: uv run python experiments/steep_hollows.py hills
+  cost: Synthetic terrain only, 22 seconds locally. No weather or random draws.
+  design: >
+    As in the orientation check, now crossing angles 0 to 45 degrees by 5,
+    all six cross slopes and shifts of 0, 6.25, 12.5 and 25 m across the
+    spurs. Sample from -600 m inclusive to 600 m exclusive on both axes.
+    Compare the largest mean way to the smallest at the three pixel sizes.
+    Also check each mean against the perpendicular distance to the nearest
+    true valley line at the same sample points, without a half-pixel floor.
+    These 240 cases describe the grid, not the frequency of hills in Britain.
+  rules: >
+    Old and peak are the release and convergent rules above. Double asks
+    for more than twice the drained area of each neighbour on one axis,
+    an exploratory prior. Low adds to peak a height strictly below both
+    neighbours on either axis. Neither extra rule enters the model.
+  misses:
+    # Of 240, largest/smallest > 1.1, then any mean off true distance by >10%.
+    old: [104, 118]
+    peak: [35, 42]
+    double: [44, 52]
+    low: [53, 60]
+  reading: >
+    Sampling alone changes the true mean by at most 0.22% across grids.
+    Peak misses the ratio at 10, 15 and 45 degrees (12, 12 and 11 cases).
+    At 15 degrees, slope 0.5 and no shift, true means are 147.5, 147.5,
+    147.5 m against 115.5, 142.7, 144.2 for peak. Both stricter rules
+    raise the first to only 126.3. Worse, low can miss a valley halfway
+    between columns (0 degrees, slope 0.2, shift 25 m, mean 1525 m on
+    50 m pixels). Double gives 2109 m at 45 degrees, slope 0.35 and
+    shift 6.25 m. Keep neither. No new national run.
+  repeatability: >
+    At 45 degrees, slope 0.35 and no shift this script gives 154.3,
+    141.0 and 134.4 m for peak, within a metre of the earlier rounded
+    figures. The earlier coordinate calculation was not saved.
