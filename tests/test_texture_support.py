@@ -37,3 +37,17 @@ def test_cut_inside_second_layer():
     assert not complete(rows)
     assert texture("p", rows, 10) == "coarse"
     assert texture("p", rows, 20) == "fine"
+
+
+def test_subsoil_cuts_and_shared_measurements():
+    from texture_below import band, pairs
+
+    rows = layers(0, 35) + layers(35, 60) + layers(60, 100)
+    for row, value in zip(rows, (5, 90, 5, 65, 15, 20, 5, 90, 5), strict=True):
+        row.update(profile_id="p", value_avg=str(value))
+    assert band("p", rows, 30) == ("fine", True)
+    assert band("p", rows, 60) == ("coarse", False)
+    assert band("p", rows[:-1], 60) is None
+    profile = dict(profile_id="p", site_id="s", dataset_code="survey")
+    assert len(pairs([(profile, rows)], 30)) == 1
+    assert not pairs([(profile, rows)] * 2, 30)

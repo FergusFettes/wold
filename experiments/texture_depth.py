@@ -70,6 +70,9 @@ def main():
                     layered,
                 )
             )
+    for depth in (10, 20, TOP_CM):
+        groups = [v for (d, _), v in support.items() if d == depth]
+        print(depth, "extra class memberships", sum(map(len, groups)) - len(set().union(*groups)))
     print({k: len(v) for k, v in sorted(support.items())})
     print(len(sites), len(fine), located)
     print(Counter(map(len, sites.values())))

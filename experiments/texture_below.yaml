@@ -1,0 +1,40 @@
+status: building
+base: e78fa22
+question: If we knew the texture of the top 30 cm, could we use it further down?
+run: uv run python experiments/texture_below.py
+inputs: >
+  Public WoSIS build profiles as in texture_support.yaml. Deterministic.
+  Use all location labels because both samples come from the same profile.
+method: >
+  Apply card 4.2 to each 30 cm band with all three fractions measured throughout.
+  Keep sites with exactly one complete pair for that comparison. Compare the
+  measured upper class with always saying coarse, printing each paired gain.
+  Repeat without any fraction measured in one layer spanning parts of both bands.
+  Blocks are 100 km British National Grid squares at the reported coordinates.
+# Sites, right by topsoil, right by always coarse, extra right
+all pairs:
+  30 to 60 cm: [109, 84, 76, 8]
+  60 to 90 cm: [44, 30, 21, 9]
+separate samples:
+  30 to 60 cm:
+    all: [8, 5, 6, -1]
+    GB-SCT-NSIS1: [6, 5, 5, 0]
+    WD-WISE: [1, 0, 1, -1]
+    WD-eSOTER: [1, 0, 0, 0]
+  60 to 90 cm:
+    all: [41, 28, 19, 9]
+    GB-SCT-NSIS1: [17, 13, 12, 1]
+    WD-WISE: [10, 7, 3, 4]
+    WD-eSOTER: [14, 8, 4, 4]
+blocks: >
+  With separate samples at 60 to 90 cm, nine blocks gain one each and seven
+  tie. Leaving any one out gives eight to nine extra right. At 30 to 60 cm
+  one block loses one and six tie.
+reading: >
+  At 60 to 90 cm on separate samples the topsoil gets 16 of 19 coarse,
+  four of five medium and eight of 17 fine right. Four fine have coarse
+  topsoil and five have medium. Seek subsoil classes alongside topsoil
+  when testing a replacement map. At 30 to 60 cm most pairs share a
+  measurement. Too few separate pairs remain to judge that band.
+  The panels differ, so this does not measure a trend with depth. It
+  scores neither a map nor water storage and cannot tell where soil ends.
