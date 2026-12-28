@@ -1,0 +1,114 @@
+issue: 63
+status: building
+commit: 2015b28
+run: NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/slope_peat.py DATA 32
+report: uv run python experiments/slope_peat.py report FOLDER
+question: Does using mean travel distance for slope flow cost bogs, and can bounding dry exposure prevent that?
+design: >
+  Repeat steep_hollows.py's build sample with its older channels and valleys.
+  Same 7971 squares, five terrain parts each, same 5 km margins, rock and
+  drift mask, working side flow, sun PET, bare start, WASHED and 117
+  centuries with 20 water years per step. Hold terrain and tight mask fixed
+  across the four valleys arms. Same monthly weather draws within each
+  seed (0, 1, 2 in row order). No peat observations. Collapse means
+  previously reaching 100 mm and finishing below 10 mm in the century
+  snapshots. No arm had one. This misses temporary losses and does not
+  count crossing below 100 mm alone. See thin_peat.yaml for thin starts.
+cheap checks: >
+  The 300 m strip passed both residence and steady-flow checks (docs/mound.md).
+  Pilot at 16c5735, first 80 squares, 542 s, 3817 MB reported peak, about
+  130000 represented part-years/s including terrain. Both settings moved
+  cover, all finite with residuals under 1e-7. Seed 0 valleys cover
+  43.20 to 34.74%, bounded 43.43 to 35.72%. These squares overstate
+  cover and loss. The full run also passed all balance and finite checks.
+cost: 7971 build squares, 1358 s, 32 workers, 21991 MB peak, three paired seeds.
+cover percent:
+  # Free share times fraction of fifths with at least 100 mm, averaged over squares.
+  # Before #77 from steep_hollows.yaml, all other rows current engine.
+  old channels before: [17.525, 17.661, 17.940]
+  old channels now: [17.884, 18.061, 18.297]
+  valleys before: [18.269, 18.410, 18.720]
+  valleys now: [18.668, 18.808, 19.134]
+  doubled: [15.865, 16.028, 16.229]
+  bounded: [18.718, 18.904, 19.197]
+  both: [16.106, 16.266, 16.490]
+paired changes from valleys now in points:
+  doubled: [-2.803, -2.780, -2.905]
+  bounded: [0.050, 0.097, 0.063]
+  both: [-2.563, -2.542, -2.643]
+  doubled north only: [-6.044, -5.973, -6.063]
+  doubled south only: [-0.889, -0.893, -1.039]
+reading: >
+  Compared with the historical run, current valleys cover rises about
+  0.40 points. This spans intervening commits. Doubling slope flow costs
+  2.83 points on average, with losses on both sides of the 550 km
+  northing split used by pan_nation. Bounding dry exposure recovers
+  0.24 to 0.26 points with doubling. The loss is largest on steep ground.
+  Extra retained bog does not guarantee wetter roots. On the steepest
+  band, both switches together dry the roots more than doubling alone.
+decision: >
+  Keep double_slope available through integration only and bound_peat
+  an independent trial. Keep release pinned. The steady checks favour
+  doubling, but a large cover change against the earlier mapped-amount
+  comparison needs a new paired field assessment before adoption.
+  No field improvement or changed verdict follows from these simulations.
+bands: >
+  Each valid terrain fifth counts once, including mineral ground. DJF and
+  JJA depth below surface in mm and growing-season submerged roots in
+  percent over the final 20 water years, then final peat mm, bog percent
+  and collapse count. 00 is absolute. Other rows are changes from 00 in
+  mm, percentage points or counts. First digit doubles slope, second
+  bounds exposure. Bands use terrain slope, not the effective drainage
+  gradient. The national estimate above weights by free area instead.
+under 5% (17743):
+  '00':
+  - [2640.695, 3685.961, 17.862, 352.947, 15.065, 0.0]
+  - [2616.136, 3621.858, 18.554, 357.503, 15.358, 0.0]
+  - [2610.316, 3571.365, 20.13, 367.398, 15.758, 0.0]
+  '10':
+  - [3.262, 26.194, -0.765, -56.386, -0.603, 0.0]
+  - [3.298, 25.666, -0.783, -56.458, -0.643, 0.0]
+  - [3.182, 25.507, -0.803, -58.583, -0.721, 0.0]
+  '01':
+  - [0.021, -0.036, -0.006, 3.466, 0.0, 0.0]
+  - [0.031, -0.386, -0.002, 2.343, 0.034, 0.0]
+  - [0.034, -0.443, -0.007, 3.219, 0.034, 0.0]
+  '11':
+  - [3.27, 26.211, -0.768, -54.838, -0.603, 0.0]
+  - [3.309, 25.54, -0.785, -55.449, -0.631, 0.0]
+  - [3.2, 25.428, -0.807, -57.328, -0.699, 0.0]
+5 to under 20% (16902):
+  '00':
+  - [2039.647, 3111.347, 22.034, 264.701, 24.305, 0.0]
+  - [2016.469, 3053.99, 22.723, 266.583, 24.441, 0.0]
+  - [2009.858, 3020.933, 24.074, 270.962, 24.749, 0.0]
+  '10':
+  - [8.194, 60.334, -2.077, -89.567, -3.68, 0.0]
+  - [8.447, 58.322, -2.066, -88.627, -3.597, 0.0]
+  - [8.329, 58.658, -2.072, -90.959, -3.716, 0.0]
+  '01':
+  - [0.017, 0.005, -0.003, 1.746, 0.041, 0.0]
+  - [0.006, -0.044, -0.001, 1.705, 0.083, 0.0]
+  - [0.082, -0.082, -0.009, 1.642, 0.053, 0.0]
+  '11':
+  - [8.61, 60.652, -2.135, -85.659, -3.331, 0.0]
+  - [8.793, 58.35, -2.119, -85.237, -3.307, 0.0]
+  - [8.679, 58.592, -2.116, -87.295, -3.372, 0.0]
+20% and up (5210):
+  '00':
+  - [1342.068, 2204.34, 25.866, 115.033, 26.084, 0.0]
+  - [1322.619, 2160.402, 26.776, 117.041, 25.95, 0.0]
+  - [1315.122, 2151.643, 28.361, 117.34, 26.315, 0.0]
+  '10':
+  - [24.279, 57.756, -3.635, -53.923, -8.887, 0.0]
+  - [24.419, 56.662, -3.668, -54.515, -8.81, 0.0]
+  - [24.743, 61.184, -3.695, -54.583, -9.136, 0.0]
+  '01':
+  - [0.539, 0.464, -0.089, 3.39, 0.269, 0.0]
+  - [0.181, -0.08, -0.024, 2.961, 0.384, 0.0]
+  - [0.372, 0.39, -0.052, 2.815, 0.211, 0.0]
+  '11':
+  - [26.389, 60.772, -3.983, -47.584, -8.081, 0.0]
+  - [25.728, 58.212, -3.881, -48.668, -7.889, 0.0]
+  - [26.217, 63.589, -3.918, -48.9, -8.215, 0.0]
+
