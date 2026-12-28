@@ -51,3 +51,28 @@ def test_subsoil_cuts_and_shared_measurements():
     profile = dict(profile_id="p", site_id="s", dataset_code="survey")
     assert len(pairs([(profile, rows)], 30)) == 1
     assert not pairs([(profile, rows)] * 2, 30)
+
+
+def test_one_layer_reaches_both_outer_bands():
+    from texture_below import band
+
+    rows = layers(0, 90)
+    for row, value in zip(rows, (5, 90, 5), strict=True):
+        row.update(profile_id="p", value_avg=str(value))
+    assert band("p", rows, 60) == ("coarse", True)
+
+
+def test_survey_guess_excludes_whole_square():
+    from texture_blocks import predict, score
+
+    gains = score({
+        "a": (1, "s", "fine", "fine"),
+        "b": (1, "s", "fine", "fine"),
+        "c": (1, "s", "fine", "fine"),
+        "d": (2, "s", "fine", "coarse"),
+    })
+    assert gains[1] == {"top": 3, "both": 0}
+    assert gains[2] == {"top": 0, "both": 0}
+    train = [("s", "fine", "medium"), ("s", "fine", "fine"), ("s", "coarse", "fine")]
+    assert predict(train, "s", "fine") == ("fine", "fine", "fine")
+    assert predict(train, "other", "medium") == ("fine", "medium", "fine")
