@@ -1,0 +1,38 @@
+status: building
+base: 61cc6f6
+question: Does the detailed topsoil name help when both guesses use medians?
+run: uv run python experiments/texture_detail.py
+cost: Seconds on CPU, deterministic pairs across 16 squares, no random draws.
+inputs: >
+  Same WoSIS build pairs as texture_groups.yaml. Measured topsoil at 0 to
+  30 cm and separate samples at 60 to 90 cm. Score the 32 supported pairs
+  in 14 squares separately as well.
+method: >
+  For each site take the median modelled subsoil supply outside its 100 km
+  square, matching the measured topsoil name, matching its card 4.2 group,
+  or pooling all sites outside. Pool when no match remains. Keep names
+  fixed across the 64 substitutions in texture_missing.yaml. Cap rise at
+  demand before taking medians. Drop each square and remake all guesses.
+support: >
+  On 41 sites the coarse, medium and fine groups have 16 to 20, 7 to 9
+  and 8 to 9 outside matches respectively. Detailed names have at most
+  ten. Clay loam, silty clay and silty clay loam occur once each and use
+  the pool. On 32 sites only clay loam needs the pool.
+# At 1 m gap and 2 mm/day unmet demand. Mean paired absolute error saved
+# by detailed names in mm/day. First all squares, then deleting one at a time.
+# Ranges include every substitution.
+against_pool:
+  supported: [0.236, 0.127, 0.436]
+  all: [[0.143, 0.277], [0.025, 0.549]]
+against_three_groups:
+  supported: [0.288, 0.116, 0.495]
+  all: [[0.044, 0.428], [-0.026, 0.664]]
+reading: >
+  Across gaps of 0.5, 1, 1.5 and 2 m and demands of 0.5, 1, 2 and 4 mm/day,
+  all guesses tie at half a metre up to 2 mm/day. Elsewhere detailed names
+  beat both alternatives on both full panels for every substitution.
+  On 41 sites, only at 1 m with demand 0.5 or 1 and at 1.5 m with demand
+  0.5 does that lead over both survive every square deletion and substitution.
+  Keep detailed names when comparing maps. This uses measured topsoil and
+  modelled supply. It cannot tell whether a map gets those names right
+  or whether the model gets water supply right.
