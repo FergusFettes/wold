@@ -54,7 +54,8 @@ def main(data, workers, count):
     np.savez("units.npz", **{k: np.nan_to_num(fields[k], nan=255).astype("u1") for k in ("rock_unit", "drift_unit")})
     free = np.nan_to_num(fields["site_fraction[class]"][r, c])[:, 3:].sum(1)
     clay = np.isin(np.nan_to_num(pan.before(store)["superficial_class"][r, c]).astype(int), [pan.SUPERFICIAL.index(k) for k in pan.CLAYEY])
-    parts = terrain(data, at, workers)
+    # Each terrain worker counts the shared national grid against the memory limit.
+    parts = terrain(data, at, min(workers, 5))
     print("squares, mean way by arm", len(s), np.nanmean(parts[:, :, 0], axis=(0, 2)), flush=True)
     # Weather is shared across places. Reuse a growth only when all
     # inputs match within the same seed, including the slope for tight rock.
