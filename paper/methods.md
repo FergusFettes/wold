@@ -1806,7 +1806,7 @@ Lookup tables and single numbers in the modules:
 | history.grown.ON_SILT | fen_on_silt | prior | none | name of the fens' peat in a file grown on the ground before peat and silt | own |
 | history.grown.GONE_M | 0.01 | prior | none | m of peat under which a part of a square that was bog is one no more | own |
 | history.grown.CENTURY | 100 | prior | none | years between moves of peat and sea under the trees | own |
-| exchange.PEAT_BASE | 0.1 | prior | none | base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below | landsim |
+| exchange.PEAT_BASE | 0.1 | prior | none | base status under mapped or grown bog: that of peat in SUPERFICIAL_BASE, with none of the rock below | landsim |
 | exchange.NITROGEN_LEVELS | in the code | prior | none | names of the three figures in engine.params.NITROGEN | own |
 | exchange.AMPLE | 1000000.0 | prior | none | stands for nitrogen not told, kg N/ha a year | own |
 | exchange.CELL_M | 1000 | prior | none | m, a cell of the national map | own |

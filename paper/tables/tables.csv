@@ -49,7 +49,7 @@ history.coast.ABROAD_KM2,"km2, the least dry land outside the store that counts 
 history.grown.ON_SILT,name of the fens' peat in a file grown on the ground before peat and silt,prior,own,none,fen_on_silt
 history.grown.GONE_M,m of peat under which a part of a square that was bog is one no more,prior,own,none,0.01
 history.grown.CENTURY,years between moves of peat and sea under the trees,prior,own,none,100
-exchange.PEAT_BASE,"base status under a bog that grew: that of peat in SUPERFICIAL_BASE, with none of the rock below",prior,landsim,none,0.1
+exchange.PEAT_BASE,"base status under mapped or grown bog: that of peat in SUPERFICIAL_BASE, with none of the rock below",prior,landsim,none,0.1
 exchange.NITROGEN_LEVELS,names of the three figures in engine.params.NITROGEN,prior,own,none,in the code
 exchange.AMPLE,"stands for nitrogen not told, kg N/ha a year",prior,own,none,1000000.0
 exchange.CELL_M,"m, a cell of the national map",prior,own,none,1000
