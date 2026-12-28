@@ -95,3 +95,19 @@ def test_rise_uses_full_texture_and_leaves_out_neighbours_in_square():
     ]
     delta = rate("clay", 1) - rate("loam", 1)
     assert next(errors(sites, 1)) == pytest.approx([delta / 2, delta, 7.725976])
+
+
+def test_demand_limits_each_supply_before_taking_median():
+    from texture_demand import scores
+    from texture_rise import rate
+
+    rows = [
+        ("a", 1, "s", "loam", "silt_loam"),
+        ("b", 1, "s", "sand", "sand"),
+        ("c", 2, "other", "sand", "sand"),
+        ("d", 3, "other", "silt_loam", "silt_loam"),
+    ]
+    # Survey absent outside square 1. Its fallback averages sand and capped silt loam.
+    pooled = (2 - rate("sand", 1)) / 2
+    assert next(scores(rows, 1, 2)) == pytest.approx([pooled, pooled, 2 - rate("loam", 1)])
+    assert next(scores(rows, 1, 0)) == [0, 0, 0]

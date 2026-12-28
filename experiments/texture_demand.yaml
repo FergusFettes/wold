@@ -1,0 +1,50 @@
+status: building
+base: 786e86a
+question: Does copying topsoil help predict how much unmet demand the table can supply?
+run: uv run python experiments/texture_demand.py
+inputs: >
+  Same 32 WoSIS build sites in 14 British National Grid squares of 100 km
+  as texture_rise.yaml at 60 to 90 cm. Separate samples at 0 to 30 and
+  60 to 90 cm. Nine of 41 pairs lack engine textures in one or both bands,
+  disproportionately losing fine soils.
+method: >
+  Give each site the same gap and demand left after the soil store, in
+  daily equivalents. As in water.simple and detailed, take the smaller
+  of rise_max and unmet demand. Assume ample groundwater and treat each
+  texture as uniform across the gap. Compare supply from subsoil texture
+  with supply from measured topsoil and two medians of subsoil supply
+  outside the site's square. Pool all surveys or use just the site's
+  survey (pool if absent, never needed in the full panel). Print paired
+  errors by site. Repeat without each square in turn, remaking medians.
+  Deterministic grid of scenarios, no weather or random seeds.
+# Gap (m), unmet demand, mean absolute error (pooled, survey, topsoil),
+# pooled minus topsoil and survey minus topsoil [full, min, max over deletions].
+# All water in mm/day. Differences taken before rounding.
+results:
+  - [0.5, 0.5, 0.000, 0.000, 0.000, [0.000, 0.000, 0.000], [0.000, 0.000, 0.000]]
+  - [0.5, 1, 0.000, 0.000, 0.000, [0.000, 0.000, 0.000], [0.000, 0.000, 0.000]]
+  - [0.5, 2, 0.000, 0.000, 0.000, [0.000, 0.000, 0.000], [0.000, 0.000, 0.000]]
+  - [0.5, 4, 0.164, 0.197, 0.088, [0.076, 0.054, 0.099], [0.108, 0.072, 0.142]]
+  - [1, 0.5, 0.077, 0.105, 0.032, [0.044, 0.035, 0.060], [0.073, 0.052, 0.101]]
+  - [1, 1, 0.252, 0.329, 0.114, [0.138, 0.104, 0.180], [0.215, 0.165, 0.299]]
+  - [1, 2, 0.658, 0.878, 0.333, [0.326, 0.242, 0.448], [0.545, 0.419, 0.701]]
+  - [1, 4, 0.932, 1.172, 0.522, [0.409, 0.311, 0.616], [0.649, 0.507, 0.824]]
+  - [1.5, 0.5, 0.160, 0.210, 0.077, [0.083, 0.062, 0.110], [0.132, 0.103, 0.178]]
+  - [1.5, 1, 0.301, 0.363, 0.135, [0.166, 0.135, 0.222], [0.228, 0.190, 0.292]]
+  - [1.5, 2, 0.351, 0.414, 0.241, [0.110, 0.069, 0.195], [0.172, 0.133, 0.226]]
+  - [1.5, 4, 0.377, 0.439, 0.344, [0.033, -0.037, 0.139], [0.095, 0.050, 0.156]]
+  - [2, 0.5, 0.146, 0.169, 0.062, [0.083, 0.069, 0.111], [0.107, 0.090, 0.137]]
+  - [2, 1, 0.170, 0.194, 0.115, [0.055, 0.032, 0.096], [0.078, 0.063, 0.103]]
+  - [2, 2, 0.180, 0.203, 0.153, [0.027, -0.006, 0.076], [0.050, 0.033, 0.076]]
+  - [2, 4, 0.180, 0.203, 0.153, [0.027, -0.006, 0.076], [0.050, 0.033, 0.076]]
+reading: >
+  At a metre the pooled median narrowly beat copying for maximum rise
+  (1.071 against 1.078 mm/day). With 2 mm/day left to meet, copying
+  cuts error by 0.326 against pooling and 0.545 against survey alone.
+  At this gap it beats both throughout the demand grid even after any
+  one square is removed. The high silt loam ceiling now counts for at
+  most 2 at that demand. At half a metre and up to 2 all guesses agree
+  with the target. At deeper gaps and high demand the gain over pooling
+  can again change sign. A texture map should be judged across demands.
+  This gives neither their frequency nor measured flux, and assumes
+  topsoil known perfectly. No inference about tree growth.
