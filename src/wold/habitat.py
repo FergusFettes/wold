@@ -376,10 +376,18 @@ def wetness(z: np.ndarray, res: float, runoff_mm, trans, cell: int | None = None
     return w.repeat(k, 0).repeat(k, 1)
 
 
-def hollows(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float) -> np.ndarray:
+def hollows(z: np.ndarray, water: np.ndarray, course: np.ndarray, area_km2: np.ndarray, res: float, *, convergent: bool = False) -> np.ndarray:
     """Where water leaves the ground: mapped rivers and water, the sea (nan in `z`), and pixels that drain `hollow_m2` over their slope squared."""
     steep = np.nan_to_num(np.hypot(*np.gradient(np.where(np.isfinite(z), z, 0.0), res)))
-    return ~np.isfinite(z) | water | course | (area_km2 * 1e6 >= P["hollow_m2"] / np.maximum(steep, P["hollow_slope_floor"]) ** 2)
+    inferred = area_km2 * 1e6 >= P["hollow_m2"] / np.maximum(steep, P["hollow_slope_floor"]) ** 2
+    if convergent:
+        # Parallel strips of open slope gather area too. Look for a local
+        # peak across a row or column, so a diagonal stream counts as well.
+        peak = np.zeros_like(inferred)
+        for a, out in ((area_km2, peak), (area_km2.T, peak.T)):
+            out[1:-1] |= (a[1:-1] > a[:-2]) & (a[1:-1] > a[2:])
+        inferred &= peak
+    return ~np.isfinite(z) | water | course | inferred
 
 
 def fifths(z: np.ndarray, free: np.ndarray, channel: np.ndarray, res: float, f: int, many: int = 5) -> dict[str, np.ndarray]:

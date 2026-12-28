@@ -1,0 +1,56 @@
+issue: 56
+status: building
+question: Does a channel need more ground draining to it than to either side?
+rule: >
+  Try --more parts,convergent for integration cuts. Keep mapped courses, water
+  and sea. Where only the area and slope rule would start a channel, ask also
+  for more drained area than both neighbours along a row or along a column.
+  This is a prior. Parallel strips of open slope collect area without meeting.
+  A real hollow two pixels wide with equal areas can be missed.
+cheaper checks:
+  hill: >
+    test_open_spurs_drain_to_the_valley_at_each_pixel_size. Sinusoidal spurs
+    600 m apart, falling 0.08 along the valleys. Mean way in metres over two
+    central 600 m squares, in order of pixel size 50, 25, 12.5 m.
+    At peak cross slopes 0.2, 0.35 and 0.4 both rules give 152, 151, 150.
+    At 0.5, 0.6 and 0.7 the old rule gives 94/151/150, 56/151/150 and
+    46/91/150. With the extra test all give 152/151/150, within 2% of
+    the mean distance from the geometry of 150 m. The shape differs from the
+    report in the issue and the error starts a little later.
+  pilot: The first 24 build squares gave mean ways of 282 and 286 m.
+run: NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/steep_hollows.py DATA 20
+commit: 3af7e0f
+inputs: >
+  As pan_nation.yaml, 7971 British build squares, evaporation by sun,
+  working speed, tight rock alone with undug streams, seeds 0, 1 and 2.
+  Both arms recalculate fifths on OS Terrain 50 with the recorded river
+  lines, routing within 5 km of the square. Use all finite pixels to
+  represent the free ground and weight by its stored share of the square.
+  Count peat at least 0.1 m deep today. No measured peat read.
+limits: >
+  A paired estimate. Full basin routing, mapped water and removing banks
+  and floodplain pixel by pixel could change it. Neither the position of
+  real channels nor the accuracy of bog cover is tested.
+orientation check: >
+  Moving the spurs across the grid by 6.25, 12.5 or 25 m left the means
+  unchanged to 0.1 m at 0.35, 0.5 and 0.7. Turning them did not. On a
+  4800 m square centred at zero, rotate both coordinates before computing
+  heights and average the central 1200 m square. At 15 degrees and 0.5
+  the ways are 116, 143 and 144 m. At 45 degrees and 0.35 they are 155,
+  141 and 135 m. Both miss 10%. At 30 degrees all three slopes give
+  146 to 147 m. A peak along a grid axis does not guarantee convergence
+  of water on an oblique slope. Keep this option for building only.
+national estimate:
+  mean way in metres: [278.793, 282.995]
+  fifths with a change in way, drainage or slope: 11303
+  bog cover:
+    # seed, old %, convergent %, paired difference in points, squares gaining and losing
+    - [0, 17.525, 17.882, 0.357, 165, 33]
+    - [1, 17.661, 18.070, 0.409, 177, 28]
+    - [2, 17.940, 18.334, 0.393, 175, 30]
+  reading: >
+    An extra 0.386 percentage points on average. Removing channels can only
+    lengthen the way for a pixel, but it also changes which pixels share a
+    fifth. The square can lose bog as well as gain it. The old arm gives
+    17.525% for seed 0 against 16.9% with the stored parts in pan_nation.yaml.
+    The difference between ways of cutting exceeds the paired effect.

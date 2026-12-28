@@ -1,0 +1,91 @@
+"""Paired national sensitivity on the build sample. No peat observations.
+uv run python experiments/steep_hollows.py DATA PROCESSES [SQUARES]
+DATA holds raw/os_terrain50, rivers/britain-recorded-3f8ee24f.npz, natural and out/{in,ways}.npz as in pan_nation.
+"""
+
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pan_nation as pan
+from wold import habitat
+from wold.grid import Grid
+from wold.sources import Raw
+from wold.sources.terrain import os_terrain50
+
+
+def pair(z, line):
+    """5 km margin. Use all land pixels to represent the square's free ground."""
+    area = habitat.drained_km2(z, 50, line)
+    result = []
+    for changed in (False, True):
+        channel = habitat.hollows(z, np.zeros_like(line), line, area, 50, convergent=changed)
+        parts = habitat.fifths(z, np.ones_like(z), channel, 50, 20)
+        result.append([parts[k][5, 5] for k in ("part_to_hollow", "part_drain", "part_slope")])
+    return result
+
+
+def terrain(data, at, workers):
+    z = os_terrain50(Raw([Path("data/raw"), data / "raw"], download=False), Grid("EPSG:27700", 50, *pan.BRITAIN))
+    line = np.zeros(z.shape, bool)
+    line.ravel()[np.load(data / "rivers/britain-recorded-3f8ee24f.npz")["cell"]] = True
+    z, line = np.pad(z, 100, constant_values=np.nan), np.pad(line, 100)
+
+    def boxes(a):
+        for r, c in at.astype(int) * 20:
+            yield a[r:r + 220, c:c + 220]
+
+    pair(next(boxes(z)), next(boxes(line)))  # compile once before forking
+    with ProcessPoolExecutor(workers) as pool:
+        return np.array(list(pool.map(pair, boxes(z), boxes(line), chunksize=16)))
+
+
+def main(data, workers, count):
+    path, store = data / "out/in.npz", data / "natural"
+    q, w = np.load(pan.peat_sample.PICKED), np.load(data / "out/ways.npz")
+    at, s = q["at"][:count], q["square"][:count]
+    assert np.array_equal(w["at"][:count], at)
+    with np.load(path) as z:
+        assert np.array_equal(z["at"][s], at)
+        np.savez("weather.npz", at=at, k_pr=z["k_pr"][s], k_pet=z["k_sun"][s], p_to_channel=w["undug"][:count])
+    r, c = at.T
+    fields = pan.fetch(pan.BRITAIN, "open", store).fields
+    np.savez("units.npz", **{k: np.nan_to_num(fields[k], nan=255).astype("u1") for k in ("rock_unit", "drift_unit")})
+    free = np.nan_to_num(fields["site_fraction[class]"][r, c])[:, 3:].sum(1)
+    clay = np.isin(np.nan_to_num(pan.before(store)["superficial_class"][r, c]).astype(int), [pan.SUPERFICIAL.index(k) for k in pan.CLAYEY])
+    # Each terrain worker counts the shared national grid against the memory limit.
+    parts = terrain(data, at, min(workers, 5))
+    print("squares, mean way by arm", len(s), np.nanmean(parts[:, :, 0], axis=(0, 2)), flush=True)
+    # Weather is shared across places. Reuse a growth only when all
+    # inputs match within the same seed, including the slope for tight rock.
+    changed = (parts[:, 0] != parts[:, 1]).any(axis=1)
+    print("changed fifths", (changed & np.isfinite(parts[:, 0, 0])).sum(), flush=True)
+    for seed in range(3):
+        shares = []
+        bog = np.zeros_like(parts[:, 0, 0])
+        for way, drain, slope in parts.transpose(1, 2, 0, 3):
+            tight = pan.peat_ground.tight("weather.npz", "units.npz", np.arange(len(s)), slope=slope)
+            run = np.isfinite(way) & (changed if shares else True)
+            jobs, indices = [], []
+            for soil in ("tight", "free"):
+                row, col = np.nonzero((tight == (soil == "tight")) & run)
+                for b in np.array_split(np.arange(len(row)), 1 + len(row) // 500):
+                    if len(b):
+                        i, j = row[b], col[b]
+                        indices.append((i, j))
+                        jobs.append((path, s[i], way[i, j], drain[i, j] * way[i, j], clay[i], soil, "sun", "working", seed))
+            if not shares and seed == 0:
+                with ProcessPoolExecutor(1) as warm:
+                    warm.submit(pan.one, jobs[0]).result()
+            with ProcessPoolExecutor(workers) as pool:
+                for ix, result in zip(indices, pool.map(pan.one, jobs), strict=True):
+                    bog[ix] = result[-1]
+            shares.append(free * (bog >= pan.peat.BOG_M).mean(1))
+        a, b = shares
+        print(seed, "percent old new delta", 100*a.mean(), 100*b.mean(), 100*(b-a).mean(), "gain loss", (b>a).sum(), (b<a).sum(), flush=True)
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    main(root, int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)
