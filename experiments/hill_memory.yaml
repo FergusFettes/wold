@@ -1,0 +1,10 @@
+status: building
+issue: 51
+start: 2026-12-28
+stop_by_utc: 2026-12-29
+agenda: Forest memory closed. Wold 51 working, weald 30 waiting. One of two places taken.
+decision: |
+  Should core keep separate stream and divide stores? Try to get peak daily
+  and first ten dry days' total discharge errors below 10% of the fine
+  values across both orders and pulse positions. Compare tomorrow and
+  late drainage separately. Stop after this synthetic batch.

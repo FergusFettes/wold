@@ -18,7 +18,7 @@ class Drainage:
 
 @dataclass(frozen=True)
 class Hillslope:
-    """Uniform strip. Conductivity in m/day, specific yield dimensionless."""
+    """Uniform strip unless cell conductivities are supplied. Conductivity in m/day, specific yield dimensionless."""
 
     length_m: float
     conductivity: float
@@ -34,7 +34,7 @@ class Hillslope:
 
     @property
     def late_rate(self) -> float:
-        """Slowest continuum decay rate in inverse days."""
+        """Slowest uniform continuum decay rate in inverse days."""
         return self.conductivity * self.thickness_m / self.yield_fraction * (np.pi / (2 * self.length_m)) ** 2
 
     def pulse(self, edges_m, centre_m: float, half_width_m: float, volume: float) -> np.ndarray:
@@ -53,7 +53,7 @@ class Hillslope:
             raise ValueError("edges must increase from zero at the stream to the divide")
         return edges, np.diff(edges)
 
-    def drain(self, edges_m, head_m, days) -> Drainage:
+    def drain(self, edges_m, head_m, days, *, cell_k=None) -> Drainage:
         """Solve finite volumes exactly in time at the supplied elapsed days, in input order."""
         _, dx = self._grid(edges_m)
         head = np.asarray(head_m, dtype=np.float64)
@@ -63,17 +63,9 @@ class Hillslope:
         if t.ndim != 1 or not t.size or not np.isfinite(t).all() or np.any(t < 0):
             raise ValueError("supply a vector of finite nonnegative days")
 
-        # Each face joins two half cells. At the stream only the first half cell resists flow.
-        trans = self.conductivity * self.thickness_m
-        outlet = 2 * trans / dx[0]
-        links = 2 * trans / (dx[:-1] + dx[1:])
+        rates, modes, outlet = self.spectrum(edges_m, cell_k=cell_k)
         capacity = self.yield_fraction * dx
         root = np.sqrt(capacity)
-        # Weight by sqrt(capacity) so the diffusion operator is symmetric even for unequal cells.
-        diag = (np.r_[outlet, links] + np.r_[links, 0]) / capacity
-        rates, modes = eigh_tridiagonal(diag, -links / (root[:-1] * root[1:]))
-        if rates[0] <= 0:
-            raise ArithmeticError("cell widths do not resolve a positive drainage rate")
         weights = modes.T @ (head * root)
         decay = -np.outer(t, rates)
         h = ((np.exp(decay) * weights) @ modes.T) / root
@@ -84,3 +76,22 @@ class Hillslope:
         np.maximum(drained, 0, out=drained)
         h[t == 0] = head
         return Drainage(h, h @ capacity, h[:, 0] * outlet, drained)
+
+    def spectrum(self, edges_m, *, cell_k=None):
+        """Rates, capacity-weighted modes and outlet conductance for optional cell K (m/day)."""
+        _, dx = self._grid(edges_m)
+        # Each face joins two half cells. At the stream only the first half cell resists flow.
+        k = np.full_like(dx, self.conductivity) if cell_k is None else np.asarray(cell_k, dtype=float)
+        if k.shape != dx.shape or not np.isfinite(k).all() or np.any(k <= 0):
+            raise ValueError("one positive finite conductivity per cell")
+        resistance = dx / (2 * k * self.thickness_m)
+        outlet = 1 / resistance[0]
+        links = 1 / (resistance[:-1] + resistance[1:])
+        capacity = self.yield_fraction * dx
+        root = np.sqrt(capacity)
+        # Weight by sqrt(capacity) so the diffusion operator is symmetric even for unequal cells.
+        diag = (np.r_[outlet, links] + np.r_[links, 0]) / capacity
+        rates, modes = eigh_tridiagonal(diag, -links / (root[:-1] * root[1:]))
+        if rates[0] <= 0:
+            raise ArithmeticError("cell widths do not resolve a positive drainage rate")
+        return rates, modes, outlet

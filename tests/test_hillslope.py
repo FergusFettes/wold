@@ -61,3 +61,17 @@ def test_early_profile_can_restart_without_negative_water():
     later = HILL.drain(edges, early.head_m[0], [0.999])
     np.testing.assert_allclose(later.head_m[0], early.head_m[1], atol=1e-14, rtol=0)
     assert later.stored[0] + later.drained[0] + early.drained[0] == pytest.approx(0.2, abs=1e-10)
+
+
+def test_conductivity_step():
+    # Unit flux through two 25 m cells. Resistances to centres are 1.25 and 6.25.
+    edges = [0, 25, 50]
+    rates, modes, outlet = HILL.spectrum(edges, cell_k=[5, 1])
+    operator = (modes * rates) @ modes.T
+    np.testing.assert_allclose(operator @ [1.25, 8.75], [0, 1 / 2.5], atol=1e-14)
+    assert outlet == pytest.approx(0.8)
+    result = HILL.drain(edges, [1, 0], [1, 10], cell_k=[1, 5])
+    np.testing.assert_allclose(result.stored + result.drained, 2.5)
+    for bad in ([1], [1, 0], [np.nan, 1]):
+        with pytest.raises(ValueError):
+            HILL.drain(edges, [1, 0], [1], cell_k=bad)
