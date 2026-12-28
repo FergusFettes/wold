@@ -232,6 +232,7 @@ class MapGround:
         self.grid = Window(*land.shape, y0 // every, x0 // every, int((north - south) // wide), int((east - west) // wide), land, wide)
         self.block, self.at, self.weather = block, np.nonzero(land), weather
         by = "warmth" if weather is None else getattr(weather, "evaporation", None)
+        self.pet_form = "runs" if by == "warmth" else None  # weald's name for the evaporation its drought line was fitted on; None: another, or not known
         if grown is not None and by not in (None, grown.evaporation or "warmth"):
             raise ValueError(f"the peat was grown on evaporation by {grown.evaporation or 'warmth'}, and the weather has it by {by}")
         near = tuple(v * every + every // 2 for v in self.at)
@@ -554,7 +555,7 @@ class MapGround:
         `part`: only these rows and columns of the window. Without `slow`, only what a year's weather changes; `ground` has the rest."""
         if len(years) > self.block:
             raise ValueError(f"asked for {len(years)} years at once; the trees and the water meet every {self.block}")
-        if self.last is not None and years.start > self.last + 1 or years.start < min(self.done, default=years.start):
+        if self.last is not None and years.start != self.last + 1 and years.start not in self.done:  # after `load` no year is at hand
             raise ValueError(f"year {years.start} asked for after {self.last}: years must follow each other")
         if self.dry_shore:
             warnings.warn("today's ground without `rivers`: nothing holds water up to the river's level or the sea's, and riverbanks and tidal ground come out too dry. Give `rivers`, or say `shore=False`", stacklevel=2)
