@@ -47,6 +47,16 @@ class Ground:
         self.regions = {"all": scots | ~scots, "England and Wales": ~scots, "its hills": ~scots & high, "its low ground": ~scots & ~high, "Scotland": scots}
 
 
+def welsh(countries, at, south):
+    """Which of the squares `south` of Scotland's border lie in Wales, whose peat map counts deep peat alone."""
+    import geopandas as gpd
+
+    r, c = at.T
+    land = gpd.read_file(countries).set_index("CTRY23NM").to_crs(27700).geometry
+    points = gpd.GeoSeries(gpd.points_from_xy(c * 1000 + 500, (1229 - r) * 1000 + 500), crs=27700)
+    return south & (points.distance(land["Wales"]) < points.distance(land["England"])).to_numpy()
+
+
 def check(*where):
     g = Ground(*where)
     for name, here in g.regions.items():
@@ -95,16 +105,12 @@ def score(path, store, ways, countries, *files):
 
 def nations(path, store, ways, countries, *files):
     """England's map counts peaty soil of any depth, Wales's deep peat alone (peat_map.yaml), so the two together are no one judge."""
-    import geopandas as gpd
-
     g, m = Ground(path, store, ways, countries), np.load(pan_nation.PEAT)
     r, c = g.at.T
     assert (m["part"][r, c] == 1).all()
     mapped = (m["percent"][r, c] >= 50).astype(float)
-    land = gpd.read_file(countries).set_index("CTRY23NM").to_crs(27700).geometry
-    points = gpd.GeoSeries(gpd.points_from_xy(c * 1000 + 500, (1229 - r) * 1000 + 500), crs=27700)
     south, high = g.regions["England and Wales"], g.high[:, 0]
-    wales = south & (points.distance(land["Wales"]) < points.distance(land["England"])).to_numpy()
+    wales = welsh(countries, g.at, south)
     england = south & ~wales
     regions = {"England": england, "England's hills": england & high, "England's low ground": england & ~high, "Wales": wales, "Wales's hills": wales & high, "Scotland": g.regions["Scotland"], "all but Wales": ~wales}
     print("squares and % mapped:", {k: (int(on.sum()), round(100 * float(mapped[on].mean()), 1)) for k, on in regions.items()})

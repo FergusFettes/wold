@@ -79,17 +79,18 @@ def score(path, store, ways, countries, *pairs):
 
 
 def low(path, store, ways, countries, *pairs):
-    """The chosen arm in England and Wales, as grown, with its low ground bare of bog, and with the low ground's bog cut evenly to the amount mapped."""
+    """The chosen arm in England and Wales, as grown, with its low ground bare of bog, and with the low ground's bog cut evenly to the amount mapped. Then each nation apart, as grown, for their maps count different peat."""
     g, m = pit_layer.Ground(path, store, ways, countries), np.load(pan_nation.PEAT)
     r, c = g.at.T
     assert (m["part"][r, c] == 1).all()
     mapped, high, i = (m["percent"][r, c] >= 50).astype(float), g.high[:, 0], np.flatnonzero(g.regions["England and Wales"])
-    under = ~high[i]
+    under, wales = ~high[i], pit_layer.welsh(countries, g.at, g.regions["England and Wales"])[i]
     print(f"low ground: {under.sum()} squares, {mapped[i][under].sum():.0f} mapped, {mapped[i][~under].sum():.0f} on hills")
     for pair in pairs:
         fast, slow = (np.load(v)["bog"] for v in pair.split("="))
         peat_m = np.where(high[:, None], np.nan_to_num(slow), fast[:, -1])
-        b = pit_layer.arms(g, (peat_m >= peat.BOG_M).astype(float))[CHOSEN][i]
+        whole, was = (pit_layer.arms(g, (v >= peat.BOG_M).astype(float))[CHOSEN] for v in (peat_m, fast[:, -1]))
+        b = whole[i]
         for name, v in {"as grown": b, "low ground bare": np.where(under, 0, b), "low ground cut to its mapped amount": np.where(under, b * mapped[i][under].sum() / b[under].sum(), b)}.items():
             mine, rain = right(v, mapped[i], g.wet[i])[:2]
             hard = right(v, mapped[i], g.drained[i])[1]
@@ -97,7 +98,16 @@ def low(path, store, ways, countries, *pairs):
         with np.load(path) as z:
             rain_mm = z["k_pr"][np.load(peat_sample.PICKED)["square"]].sum(1)[i]
         wet = {f"{a} to {z}": (rain_mm >= a) & (rain_mm < z) & under for a, z in ((0, 900), (900, 1300), (1300, 9999))}
-        print("  low ground by rain, mm: squares, bog grown, mapped:", {k: (int(on.sum()), round(float(b[on].sum())), int(mapped[i][on].sum())) for k, on in wet.items()})
+        for nation, there in {"both": wales | ~wales, "England": ~wales, "Wales": wales}.items():
+            print(f"  low ground by rain, mm, {nation}: squares, bog grown, mapped:", {k: (int((on & there).sum()), round(float(b[on & there].sum()), 1), int(mapped[i][on & there].sum())) for k, on in wet.items()})
+        cymru = np.isin(np.arange(len(high)), i[wales])
+        england = g.regions["England and Wales"] & ~cymru
+        for name, on in {"England": england, "England's hills": england & high, "England's low ground": england & ~high, "Wales": cymru, "Wales's hills": cymru & high, "Scotland": g.regions["Scotland"], "all but Wales": ~cymru}.items():
+            j, text = np.flatnonzero(on), []
+            for v in (whole, was):
+                mine, rain = right(v[j], mapped[j], g.wet[j])[:2]
+                text.append(f"{v[j].sum():.0f} grown, lead {mine - rain:+.1f}, over rain drained by slope {mine - right(v[j], mapped[j], g.drained[j])[1]:+.1f}")
+            print(f"  {name}, {len(j)} squares, {mapped[j].sum():.0f} mapped: {text[0]} (was {text[1]})")
 
 
 if __name__ == "__main__":
