@@ -125,3 +125,21 @@ valley bottoms:
     First 24 build squares at 8988400, four processes, 136 s, 18245 MB.
     Ways rose from 282.36 to 296.02 m. Inputs changed in 118 of 120 fifths.
     Baseline bog cover of 56.52% makes this a poor national sample.
+  national estimate:
+    commit: 9efddb4
+    run: NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/steep_hollows.py DATA 24 --valleys
+    inputs: Same 7971 British build squares, forcing, routing margins, free share approximation and bog threshold as above.
+    mean way in metres: [278.793, 284.150]
+    fifths with a change in way, drainage or slope: 37170
+    bog cover:
+      # seed, old %, valleys %, paired difference in points, squares gaining and losing
+      - [0, 17.525, 18.269, 0.744, 382, 130]
+      - [1, 17.661, 18.410, 0.749, 385, 136]
+      - [2, 17.940, 18.720, 0.780, 387, 130]
+    reading: >
+      The three old shares repeat. Mean paired gain 0.758 percentage points,
+      roughly twice the 0.386 for convergent. This includes changes on gentle
+      ground too. The seed 0 difference of about 0.63 points between the old
+      arm and stored parts is comparable in size. Check with a full basin
+      cut before relying on the amount. No observed peat or channels scored.
+    cost: Build sample, 789 s, 24 processes (five for terrain), 21938 MB peak, three paired rain seeds.
