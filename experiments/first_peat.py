@@ -24,12 +24,13 @@ SLOPE = (2, 4, 6)
 CUT = (np.inf, peat.BOG_M, 0.05, 0.0, -np.inf)
 
 
-def panel(seed, demand, arms, leak):
-    """One shared rain history. Change the mineral leak at each century boundary."""
+def panel(seed, demand, arms, leak, rates=0.2):
+    """One shared rain history. Start with one mineral leak per arm, in mm per day."""
     shape = (arms, len(RAIN), len(SLOPE), len(WAYS))
     arm, rain, slope, way = (v.ravel() for v in np.indices(shape))
     p = hill(len(arm), 0.0)
-    p = replace(p, soil_depth=p.area * peat.SOIL_M, perch=p.area * PERCH_DEPTH_M, perch_leak=p.area * 0.2,
+    initial = np.broadcast_to(rates, (arms,))[arm, None]
+    p = replace(p, soil_depth=p.area * peat.SOIL_M, perch=p.area * PERCH_DEPTH_M, perch_leak=p.area * initial,
                 slope=np.tan(np.radians(np.take(SLOPE, slope)))[:, None], to_channel=np.take(WAYS, way).astype(float))
     climate = {k: np.stack([year(r, demand)[k] for r in np.take(RAIN, rain)]) for k in ("pr", "tas", "pet")}
     depth = np.zeros_like(p.area)
