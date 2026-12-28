@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 14 | 25 | 39 | 45 |
+| rules | 14 | 25 | 39 | 46 |
 | constants | 17 | 33 | 5 | 47 |
 | tables | 26 | 35 | 17 | 131 |
 
@@ -209,12 +209,12 @@ One number was mended since: water passes down through undrained marsh clay at $
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 159 | 101 | 64 % |
-| 5, water | 144 | 56 | 39 % |
+| 5, water | 145 | 57 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 434 | 223 | 51 % |
+| all | 435 | 224 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -683,6 +683,8 @@ A solver finds the pH at which held, drained and taken bases add up. **What we a
 **The ground can change during a run.** Area, soil depth, height, texture, distance to a channel and what is bog are the engine's state (`Engine.ground`). `reshape` changes them between steps. Each habitat keeps its water; what the new ground cannot hold runs off and is booked.
 
 **Growth.** Bog plants make $60.06\,T^{1.134}$ g/m² a year, $T$ the mean temperature in °C, adapted from Swinnen et al. (2019, eq. 7), a fit at Moor House. Their term for how wet the ground is has been left out. Litter rots slower the more of it has rotted, $dm/dt = -k\,m^2/m_0$, $m$ being what is left of $m_0$. For bog plants $k$ is 0.22 a year, our mean of Frolking et al. (2010, table 1): 0.55 of moss at 0.09 and 0.45 of other plants at 0.37. For the sedges of fens it is 0.57 (the same table). Part of it is roots, laid down through the depth they reach: 0.80 of the growth of sedges, and 0.28 of a bog's. What passes from the loose upper peat (acrotelm) to the old peat below (catotelm) depends on how long it lay above the water, with fresh litter at 50 kg/m³. Under the water litter rots on at 0.3 of the best rate, falling by e every 0.3 m. Old peat rots at $10^{-4}$ a year in water (Clymo 1984) and at 2.15 % a year where it is dry (Swinnen et al. 2019). *These two do not belong together.* Swinnen and others fitted the 2.15 % along with 0.24 % a year in water, 24 times faster than Clymo's. The pair is ours, and it lets bogs grow deeper than either paper's own would. All rates are for 10 °C, move with temperature as in Swinnen et al., and stop where the year's mean is under −4 °C. Peat weighs 128 kg/m³, with a scatter of 63 among the 35 samples it is the mean of (Swinnen et al. 2019).
+
+The historical runs here used half the stream-to-divide length for mound drainage on tight ground and peat. The correction in #77 slows this part of drainage fourfold at fixed head. The historical scores stand as run.
 
 **Start.** A square begins as 0.5 m of mineral soil (assumed by Swinnen et al. too), its texture that of the rock or drift, and with no peat. Where the ground (its measured flows, section 5.4) can carry away less than rain leaves over from evaporation, the soil has a floor at its foot and water stands on it. A square is bog from 0.1 m of peat. Bogs drain down their slope as well as to the stream. Peat can also wash off them, 3 t/km² a year in the runs shown here. That is a round number for six catchments under whole vegetation, 1.1 to 5.5, whose middle is 3.35 (Li et al. 2018; Pawson et al. 2008). Worn or ploughed bogs in the same tables lose 10 to 110.
 
@@ -1504,6 +1506,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **what counts as open bog** (prior; read: none). `peat on the map, and rain > potential evaporation in the average year; no trees, and a water table in every run` the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity.
 
+**mean travel under uniform recharge** (prior; read: own). `double_slope uses 2s in the slope term for loose peat and slabs, keeping L in mound flow` integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average.
+
 **soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L twice the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance.
 
 **tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one.
@@ -1634,7 +1638,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **the sea behind the rivers** (adapted; read: source). `level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year` *Source:* Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage. an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off. By the name `shore` a map run also takes the change of this level since today as that of the mean sea, any change of the tide in it.
 
-**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says.
+**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column.
 
 **ground a stream feeds** (prior; read: none). `L = sqrt(K * DEEP_M * SEASON_D / yield); near = mean over 50 m pixels of exp(-distance to the nearest stream / L), less the riverbank share` *Source:* own; the reach of a change of level in ground of diffusivity K D / S after time t. the share of the land that may draw on its stream, at the levels limited and lent.
 

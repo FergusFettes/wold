@@ -383,6 +383,13 @@ rules:
     cite: ''
     read: none
     how: the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity
+  mean travel under uniform recharge:
+    code: [engine.core.Engine._derive]
+    equation: 'double_slope uses 2s in the slope term for loose peat and slabs, keeping L in mound flow'
+    status: prior
+    cite: ''
+    read: own
+    how: 'integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average'
   soil over full ground:
     code: [engine.core.Engine._full_below]
     equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L twice the mean distance to a channel, D the soil, s the slope'
@@ -902,7 +909,7 @@ rules:
     status: adapted
     cite: own
     read: own
-    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says'
+    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column'
 
   ground a stream feeds:
     code: [engine.stream.reach, engine.stream.limits]
@@ -986,7 +993,6 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - habitat.environments
   - engine.core.Engine.__post_init__
   - engine.flood.river
-  - engine.core.Engine._derive
   - engine.core.Engine.reshape
   - engine.core._look
   - engine.core._fixed

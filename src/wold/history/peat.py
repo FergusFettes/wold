@@ -130,6 +130,15 @@ def _kept(age: int, every: int) -> bool:
     return (age - every) % 100 == 0
 
 
+def _exposure(peat, depths):
+    """Annual litter path and fraction of months fully exposed. Before a bog forms keep the annual mineral rule."""
+    on = peat >= BOG_M
+    floor = np.maximum(peat, LITTER_M)
+    water = depths.mean(-1)
+    exposed = np.where(on, (depths > floor[..., None]).mean((0, -1)), (water > floor).mean(0))
+    return np.where(on, np.minimum(depths, floor[..., None]).mean(-1), water), exposed
+
+
 def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
@@ -142,13 +151,11 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
     for age in range(START, 0, -every):
         k = climate(age)
-        depths = np.stack([e.year(weather(k, runs, rng))["water_depth"][:, :, 0] for _ in range(years)])
-        water, exposed = depths.mean(-1), None
+        levels = (e.year(weather(k, runs, rng))["water_depth"][:, :, 0] for _ in range(years))
         if bound_peat:
-            on = peat >= BOG_M
-            floor = np.maximum(peat, LITTER_M)
-            exposed = np.where(on, (depths > floor[..., None]).mean((0, 3)), (water > floor).mean(0))
-            water = np.where(on, np.minimum(depths, floor[..., None]).mean(-1), water)
+            water, exposed = _exposure(peat, np.stack(list(levels)))
+        else:
+            water, exposed = np.stack([d.mean(-1) for d in levels]), None
         peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed) - washes / 1000 / DENSITY * every, 0)
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
         if _kept(age, every):
