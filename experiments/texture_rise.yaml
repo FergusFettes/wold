@@ -1,0 +1,40 @@
+status: building
+base: ca738e1
+question: Does getting the three-way texture group right preserve the model's maximum rise?
+run: uv run python experiments/texture_rise.py
+inputs: >
+  Separate WoSIS build pairs from texture_below.yaml. Keep the full USDA
+  names from card 4.2. At 30 to 60 cm keep six of eight sites in five
+  100 km squares. At 60 to 90 cm keep 32 of 41 in 14 squares. The rest
+  have sandy clay loam or silty clay loam in at least one band. The engine
+  lacks both, so dropping these pairs removes fine soils disproportionately.
+method: >
+  Treat each band in turn as uniform soil across a given gap between roots
+  and water table. Use engine TEXTURES and rise_max. Compare the maximum
+  rate from measured subsoil texture with three guesses for the same gap.
+  Take the median subsoil rate outside the site's British National Grid
+  square, repeat within survey (fall back to pooled), or copy the measured
+  topsoil texture. Weight sites equally. Print paired errors by site.
+  Deterministic. Repeat the whole calculation leaving each square out in
+  turn, including remaking the medians.
+# Gap in m, mean absolute errors in mm/day (pooled, survey, copy),
+# pooled minus copy and survey minus copy, each as [all, low, high] over deletions.
+30 to 60 cm:
+  - [0.5, 7.467, 7.467, 1.870, [5.597, 2.768, 9.406], [5.597, 2.768, 9.406]]
+  - [1, 0.681, 0.681, 0.294, [0.387, 0.085, 1.159], [0.387, 0.085, 1.159]]
+  - [1.5, 0.216, 0.216, 0.096, [0.119, 0.034, 0.335], [0.119, 0.034, 0.335]]
+  - [2, 0.095, 0.095, 0.044, [0.052, 0.017, 0.138], [0.052, 0.017, 0.138]]
+60 to 90 cm:
+  - [0.5, 7.242, 8.876, 8.114, [-0.872, -2.224, 1.078], [0.762, -0.537, 2.020]]
+  - [1, 1.071, 1.311, 1.078, [-0.008, -0.210, 0.309], [0.232, 0.060, 0.433]]
+  - [1.5, 0.377, 0.439, 0.344, [0.033, -0.037, 0.139], [0.095, 0.050, 0.156]]
+  - [2, 0.180, 0.203, 0.153, [0.027, -0.006, 0.076], [0.050, 0.033, 0.076]]
+reading: >
+  At 60 to 90 cm copying beats the survey median at a metre but the
+  difference from the pooled median changes sign on dropping a square
+  at every gap. At a metre the 24 group matches account for 13.85 of
+  34.51 mm/day summed absolute error. One silt loam over loam accounts
+  for 7.73 alone. Keep full names when judging a new map. The shallower
+  comparison favours copying but rests on six sites. These are differences
+  between model ceilings. No water flux was measured. Demand and available
+  water can limit actual rise, and neither band describes a layered flow path.

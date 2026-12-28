@@ -13,7 +13,7 @@ from texture_support import (
 )
 
 
-def texture(pid, rows, depth):
+def texture(pid, rows, depth, *, detailed=False):
     if depth < TOP_CM:
         rows = [
             dict(r, lower_depth=str(min(depth, float(r["lower_depth"]))))
@@ -23,7 +23,8 @@ def texture(pid, rows, depth):
     t = topsoil(rows, {pid}).get(pid, {})
     if all(k in t for k in FRACTIONS):
         total = sum(t[k] for k in FRACTIONS)
-        return group(usda(*(100 * t[k] / total for k in FRACTIONS)))
+        name = usda(*(100 * t[k] / total for k in FRACTIONS))
+        return name if detailed else group(name)
 
 
 def whole_minutes(p):

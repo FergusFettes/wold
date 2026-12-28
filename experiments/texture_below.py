@@ -7,7 +7,7 @@ from pyproj import Transformer
 from texture_depth import FRACTIONS, TOP_CM, build_profiles, complete, texture
 
 
-def band(pid, rows, start):
+def band(pid, rows, start, *, detailed=False):
     """Move the band to zero so card 4.2 can weight and classify it."""
     cut = []
     shared = False
@@ -24,7 +24,7 @@ def band(pid, rows, start):
             dict(r, upper_depth=str(max(0, lo - start)), lower_depth=str(hi - start))
         )
     if complete(cut):
-        return texture(pid, cut, TOP_CM), shared
+        return texture(pid, cut, TOP_CM, detailed=detailed), shared
 
 
 def pairs(profiles, start):
