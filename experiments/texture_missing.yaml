@@ -1,0 +1,46 @@
+status: building
+base: 78ce005
+question: Could dropping nine pairs account for the advantage of copying topsoil?
+run: uv run python experiments/texture_missing.py
+inputs: >
+  All 41 separate WoSIS build pairs in 16 British National Grid squares
+  of 100 km from texture_below.yaml, 0 to 30 against 60 to 90 cm.
+  Of the nine omitted in texture_demand.yaml, five have sandy clay loam
+  below and three have silty clay loam below. The ninth has sandy clay
+  loam above loamy sand.
+method: >
+  Give each missing class any one of the eight engine textures throughout
+  both bands, allowing both to take the same name. Try all 64 assignments
+  across the same deterministic gap and unmet demand grid as texture_demand.
+  Each time compare copying topsoil with the median capped subsoil supply
+  outside the site's square. Print the range of paired differences per site.
+  Repeat after removing each square in turn and remaking all medians.
+# Gap (m), demand (mm/day), low and high mean absolute error saved by copying
+# over pooling (mm/day) across assignments, then across assignments AND deletions.
+results:
+  - [0.5, 0.5, 0.000, 0.000, 0.000, 0.000]
+  - [0.5, 1, 0.000, 0.000, 0.000, 0.000]
+  - [0.5, 2, 0.000, 0.000, 0.000, 0.000]
+  - [0.5, 4, 0.060, 0.108, 0.042, 0.179]
+  - [1, 0.5, 0.035, 0.060, 0.027, 0.116]
+  - [1, 1, 0.108, 0.172, 0.079, 0.286]
+  - [1, 2, 0.254, 0.428, 0.185, 0.682]
+  - [1, 4, 0.243, 0.635, 0.155, 0.943]
+  - [1.5, 0.5, 0.065, 0.107, 0.047, 0.161]
+  - [1.5, 1, 0.110, 0.212, 0.083, 0.297]
+  - [1.5, 2, 0.035, 0.225, 0.002, 0.311]
+  - [1.5, 4, -0.045, 0.212, -0.101, 0.294]
+  - [2, 0.5, 0.053, 0.106, 0.039, 0.140]
+  - [2, 1, 0.015, 0.113, -0.004, 0.148]
+  - [2, 2, -0.014, 0.113, -0.041, 0.148]
+  - [2, 4, -0.014, 0.113, -0.041, 0.148]
+reading: >
+  At 1 m and 2 mm/day the earlier gain of 0.326 lies inside the range
+  0.254 to 0.428. Even the smallest gain after dropping a square is 0.185.
+  At 1.5 m and 4 mm/day the full set favours pooling by 0.045 if both
+  missing classes act like sandy loam, copying by 0.212 if both act like
+  silt loam. At half a metre up to 2 mm/day every texture meets demand.
+  These substitutions test sensitivity only. They need not be realistic
+  or span actual soils. Three restored pairs share the same missing name
+  above and below and hence agree by construction. No measured flux,
+  map accuracy, weather frequency or tree response follows from this.
