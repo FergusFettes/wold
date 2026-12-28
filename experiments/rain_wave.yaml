@@ -1,0 +1,29 @@
+issue: 51
+status: building
+question: "Does rain weighted by distance as e^(-x/d) tell the outflow's swing over 30 days within 10 %? Or does the way a storm travels matter even when that gauge reads the same?"
+run: |
+  uv run python experiments/rain_wave.py     all parts, or one of: checks pairs short speed moment. 3 seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The flat strip of 300 m of loam of rain_reach.yaml, in its repeating state; d = sqrt(2 D / w) = 3.12 m. Rain has one mean everywhere and swings from nought to twice it as a wave that goes inland or to the stream, q = k d = 0.25, 0.5, 1, 2, 4.
+  Each wave's start is shifted until the gauge's trace is the same for both. The forecast is the gauge's swing through the uniform hill's tanh(z) / z. Errors are complex, over the uniform swing
+by hand: >
+  On an endless hill, with s = +1 inland and -1 to the stream, the outflow is (1 + i) / (1 + i + i s q) of the uniform and the gauge reads 1 / (1 + i s q). So the gauge's size is the same both ways and its phase opposite, which the shift takes out.
+  The error is q / (|1 + i (1 + s q)| sqrt(1 + q^2)), about q / sqrt 2 for long waves: the gauge weighs by the kernel's size and leaves out its lag
+result:  # q 0.25, 0.5, 1, 2, 4
+  inland: "15.2, 24.8, 31.6, 28.3, 19.0 %"
+  streamward: "19.4, 40.0, 70.7, 63.2, 30.7 %"
+  verdict: "the weighted gauge FAILS at all five, and the direction is why. Half the gap within a pair, which is the least error of any rule on that reading, is 17, 31, 45, 28 and 8.5 %"
+  how short a wave it stands: "to 147 m streamward and 127 inland, 47 and 41 d: q under 0.134 and 0.155. Ripples under 1.8 m pass again, only because hardly anything of them reaches the stream; against their own swing they are off by 70 %"
+  as a speed: "at 30 days rain must cross the hill faster than 4.9 m a day. It passes at 2.8 at 90 days and 1.4 at 365. A storm of 1 km a day errs by 0.05 %, so no real storm's travel shows here: the rival is right of the sum and not of weather. A slow shift of where it rains, over weeks, could show"
+outrunning the echo:
+  speed: "w d = sqrt(2 D w), to the stream, q = 1: 0.654 m a day at 30 days, 0.377 at 90, 0.187 at 365. Rain from every distance then arrives in step"
+  most: "sqrt 2 = 1.4142 times the uniform swing, 1.41418 on the resolved strip. No rain between nought and twice its mean can do more, for each place is then at full size and in step. Streamward waves beat the uniform for q from 0 to 2, inland ones never"
+one moment more, x e^(-x/d):
+  by hand: "it reads 1 / (1 + i s q)^2, so with the gauge it can tell the two ways apart. Prices (3 + i) / 2 and -(1 + i) / 2 are right for uniform rain and for the first bend away from it. The error is then q^2 / (sqrt 2 |1 + i (1 + s q)| (1 + q^2))"
+  result: "inland 2.6, 7.8, 15.8, 17.9, 13.1 %; streamward 3.3, 12.7, 35.4, 40.0, 21.0. It rescues q = 0.25 alone. The shortest wave falls from 147 m to 45, q 0.440"
+  other prices: "chosen for the five waves, uniform rain kept exact, the worst is 23.3 %, and 19.0 if uniform rain may be wrong too; the gauge alone at its best price 46.6. Chosen for long waves the pair reaches q 0.50, 39 m, and no farther"
+  so: "HALF A RESCUE. It mends the lag to first order and lets waves three times shorter through. Below some 13 d the whole kernel is wanted, its turning as well as its fading: a gauge weighted by e^(-x/d) cos(x/d) and one by e^(-x/d) sin(x/d) would be exact for every rain of that period on an endless hill, by the kernel itself"
+checks: "20, 40, 80 cells to a depth: outflow off the formula by 8.4e-4, 2.1e-4, 5.3e-5 of the uniform swing; gauge traces of a pair the same to 2e-16; a cycle's rain and outflow agree to 3e-12, with storage at 1,000 moments too; rain never under nought, lowest flow and head 0.990 of their means, nothing clipped"
+failures: []
+care: "waves of rain at metres a day are a tool for asking and no weather. The swing is 0.74 % of the rain's. Flat, linear, one kind of ground, one period at a time: prices are complex, so a gauge used so must know its period"
+Cost: "3 s here, the parts side by side"
