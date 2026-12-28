@@ -111,3 +111,26 @@ def test_demand_limits_each_supply_before_taking_median():
     pooled = (2 - rate("sand", 1)) / 2
     assert next(scores(rows, 1, 2)) == pytest.approx([pooled, pooled, 2 - rate("loam", 1)])
     assert next(scores(rows, 1, 0)) == [0, 0, 0]
+
+
+def test_missing_textures_match_individual_demand_scores():
+    import numpy as np
+    from texture_demand import scores
+    from texture_missing import CHOICES, MISSING, gains, supplies
+
+    a, b = MISSING
+    rows = [
+        ("a", 1, "s", a, b),
+        ("b", 1, "s", b, "loam"),
+        ("c", 2, "s", "sand", a),
+        ("d", 3, "s", "clay", "silt_loam"),
+    ]
+    batch = gains(np.array([1, 1, 2, 3]), supplies(rows, 1, 2))
+    assert batch.shape == (4, 64)
+    for i, choice in enumerate(CHOICES):
+        names = dict(zip(MISSING, choice, strict=True))
+        mapped = [
+            (*site, names.get(t, t), names.get(u, u)) for *site, t, u in rows
+        ]
+        expected = [p - t for p, _, t in scores(mapped, 1, 2)]
+        assert batch[:, i] == pytest.approx(expected)

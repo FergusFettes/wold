@@ -16,7 +16,7 @@ def rate(name, gap):
     return rise_max(gap, ks, bubbling, lam)
 
 
-def panel(profiles, start):
+def panel(profiles, start, *, keep_missing=False):
     to = Transformer.from_crs(4326, 27700, always_xy=True)
     by_id = {p["profile_id"]: (p, rows) for p, rows in profiles}
     missing = Counter()
@@ -27,7 +27,8 @@ def panel(profiles, start):
         top, below = (band(pid, rows, d, detailed=True)[0] for d in (0, start))
         if top not in TEXTURES or below not in TEXTURES:
             missing[top, below] += 1
-            continue
+            if not keep_missing:
+                continue
         xy = to.transform(float(p["longitude"]), float(p["latitude"]))
         yield site, tuple(int(v // 100000) for v in xy), survey, top, below
     print("unsupported", missing)
