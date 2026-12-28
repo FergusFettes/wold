@@ -76,3 +76,22 @@ def test_survey_guess_excludes_whole_square():
     train = [("s", "fine", "medium"), ("s", "fine", "fine"), ("s", "coarse", "fine")]
     assert predict(train, "s", "fine") == ("fine", "fine", "fine")
     assert predict(train, "other", "medium") == ("fine", "medium", "fine")
+
+
+def test_rise_uses_full_texture_and_leaves_out_neighbours_in_square():
+    from texture_below import band
+    from texture_rise import errors, rate
+
+    rows = layers(60, 90)
+    for row, value in zip(rows, (15, 20, 65), strict=True):
+        row.update(profile_id="p", value_avg=str(value))
+    assert band("p", rows, 60, detailed=True) == ("silt_loam", False)
+    assert band("p", rows, 60) == ("medium", False)
+    sites = [
+        ("a", 1, "s", "silt_loam", "loam"),
+        ("b", 1, "s", "sand", "sand"),
+        ("c", 2, "s", "clay", "clay"),
+        ("d", 3, "other", "loam", "loam"),
+    ]
+    delta = rate("clay", 1) - rate("loam", 1)
+    assert next(errors(sites, 1)) == pytest.approx([delta / 2, delta, 7.725976])
