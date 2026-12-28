@@ -182,6 +182,7 @@ class MapGround:
     `held`: one century in so many is worked, and stands for those after it, its climate, peat and sea too. A bog covers its square but for the bank and the floodplain and keeps the
     water of open bog whatever stands on it; a fen lies on the floodplain. Under a bog that grew, trees meet the acidity of peat and, as `n_avail`, kg N/ha a year, a bog's `nitrogen`: "low", "middle"
     or "high". Elsewhere `n_avail` is AMPLE: nothing is said of it.
+    On today's ground, bog classes also take the acidity of peat unless `bog_soil=False` leaves the stored value in place.
     Without `bog_soil` trees on a bog that grew meet its water alone, and the rock's acidity: to tell what the soil does.
     With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
     in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
@@ -315,12 +316,16 @@ class MapGround:
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
         self.slow["soil_depth"][self.at] *= thinner
         self.rock_base = self.slow["base_status"][self.at]
+        bog = np.broadcast_to(False, p.area.shape) if p.bog is None else p.bog
+        if bog.ndim == 1:
+            bog = np.broadcast_to(bog[:, None], p.area.shape)
+        if grown is None and bog_soil:
+            self.slow["base_status"][self.at] = np.where(bog, PEAT_BASE, self.rock_base)
         self.sweet = None
         if sweet is not None:
             with np.load(sweet) as z:
                 order = np.argsort(z["age"])
                 self.sweet = z["age"][order].astype(float), np.nan_to_num(z["sweet_share"][order][:, self.squares[0], self.squares[1]])
-            bog = np.zeros(p.area.shape, bool) if p.bog is None else np.broadcast_to(np.reshape(p.bog, (len(p.area), -1)), p.area.shape)
             self.slow["sweet_share"] = self._sweet(0.0, bog)
         if sunshine:
             sun = f["rsds"][self.at]

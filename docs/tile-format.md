@@ -50,7 +50,7 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `land_fraction` | 1 | | share that is not sea or tidal water; weald's land mask is `>= 0.5` |
 | `open_water_fraction` | 1 | | mapped inland water, under the cut's water mode |
 | `bedrock_class`, `superficial_class` | enum | | names are in `fields[...].enum` |
-| `base_status` | 0-1 | | **prior**: a lookup on the two geology classes |
+| `base_status` | 0-1 | | **prior**: the mean of the drift and bedrock values where the drift has a value, otherwise bedrock alone. Even peat is averaged with the rock, so neither this field nor `base_status[class]` identifies bog |
 | `dammed_lake` | enum | | **prior**; `wild` water only. A natural lake that a dam changed, given back at about its size of 1904. Not for scoring lakes |
 | `texture_first`, `texture_coarsest` | enum | | topsoil texture named first, and the coarsest named, for the ground the soil forms from |
 | `clay_named` | 0-1 | | 1 where clay is among the textures named |
