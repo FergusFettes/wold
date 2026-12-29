@@ -182,6 +182,7 @@ in:
   - experiments/water_budget.py
   - experiments/water_drops.py
   - experiments/slope_wells.yaml
+  - experiments/pressure_leak.yaml
   - experiments/sloped_table.py
   - experiments/sloped_table.yaml
   - experiments/rain_passes.yaml
