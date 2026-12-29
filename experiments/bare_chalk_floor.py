@@ -219,6 +219,19 @@ def seasons(depth, years, site):
     return summer, winter, years[starts]
 
 
+def station_record(points):
+    # Nearest build-well weather station in wells.npz (build rows only)
+    wz = np.load(DATA / "wells.npz")
+    wcsv = {r["id"]: (float(r["x"]), float(r["y"])) for r in csv.DictReader((DATA / "wells.csv").open()) if r["part"] == "build"}
+    st_xy = {}
+    for wid, st in zip(wz["id"], wz["weather"], strict=True):
+        if wid in wcsv and int(st) not in st_xy:
+            st_xy[int(st)] = wcsv[wid]
+    st_ids = [min(st_xy, key=lambda s: (st_xy[s][0] - x) ** 2 + (st_xy[s][1] - y) ** 2) for _, x, y in points]
+    ys = wz["years"]
+    return Record(ys, wz["year_tas"][:, st_ids, :], wz["year_pr"][:, st_ids, :], wz["year_pet"][:, st_ids, :])
+
+
 def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict, bounds: list[float], bed: np.ndarray, bchalk: np.ndarray) -> None:
     row_n, col_n = np.divmod(net.cell, net.shape[1])
     per = round(1000 / rivers.RES)
@@ -251,17 +264,9 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
     p, g = _concat_places(parts)
     h = p.habitats.index("floodplain")
 
-    # Nearest build-well weather station in wells.npz (build rows only)
-    wz = np.load(DATA / "wells.npz")
-    wcsv = {r["id"]: (float(r["x"]), float(r["y"])) for r in csv.DictReader((DATA / "wells.csv").open()) if r["part"] == "build"}
-    st_xy = {}
-    for wid, st in zip(wz["id"], wz["weather"], strict=True):
-        if wid in wcsv and int(st) not in st_xy:
-            st_xy[int(st)] = wcsv[wid]
-    st_ids = [min(st_xy, key=lambda s: (st_xy[s][0] - x) ** 2 + (st_xy[s][1] - y) ** 2) for _, x, y, _ in points]
-    ys = wz["years"]
+    rec = station_record([q[:3] for q in points])
+    ys = rec.years
     ny = len(ys)
-    rec = Record(ys, wz["year_tas"][:, st_ids, :], wz["year_pr"][:, st_ids, :], wz["year_pet"][:, st_ids, :])
     ann_wet = rec.pr.mean(2) / rec.pr.mean((0, 2))[None, :]
 
     # Precompute basin chalk, bare_chalk, river depth, monthly flow curve
