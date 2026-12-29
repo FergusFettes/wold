@@ -91,7 +91,7 @@ result:  # seeds 0, 1, 2; 7,971 build map squares (17.2 % mapped), 180 build-bas
     exp_off_notill: "n0 = 1, 0, 0; median 1,862, 1,922, 1,675 BP; CDF gap 0.57, 0.57, 0.57; W1 2,440, 2,369, 2,440 yr; depth 0.54, 0.54, 0.52 m"
     asymp_off_notill: "n0 = 1, 0, 0; median 3,750, 3,417, 3,258 BP; CDF gap 0.29, 0.36, 0.36; W1 1,726, 1,797, 1,940 yr; depth 0.70, 0.66, 0.67 m"
     asymp_on_notill: "n0 = 0, 0, 0; median 4,838, 4,500, 5,075 BP; CDF gap 0.29, 0.29, 0.22; W1 869, 1,226, 1,226 yr (paired vs exp:off:all: -1,571, -1,071, -1,214 yr); depth 0.68, 0.67, 0.67 m"
-  depth_probes_mapped_hills:  # 332 probes >= 0.1 m on mapped hills >= 10 m: probed median 0.29 m (IQR 0.16 to 0.55)
+  depth_probes_mapped_hills:  # WITHDRAWN as build-only (see single_arrival.correction below): 332 probes >= 0.1 m on mapped hills >= 10 m included map part 2 squares; build-only n = 150 probes below
     exp_off_all: "median 0.41, 0.43, 0.41 m (IQR 0.28 to 0.73, 215/332 boggy)"
     asymp_off_all: "median 0.70, 0.51, 0.51 m (IQR 0.31 to 0.79)"
     asymp_on_all: "median 0.70, 0.64, 0.71 m (IQR 0.36 to 0.80)"
@@ -114,7 +114,7 @@ result:  # seeds 0, 1, 2; 7,971 build map squares (17.2 % mapped), 180 build-bas
     by 1.4, 1.0 and 1.2 points. Both leads missed forecast but cleared the map marks.
     The exp:off:all depth of 0.41–0.43 m missed the forecast of 0.55–0.65 m.
     Model depth conditional on bog rose by 0.29, 0.21 and 0.30 m at the probes, further
-    from the observed median of 0.38 m at the 215 probes with modelled bog (0.29 m across all 332). Letting till clog too left cover below the 15.2% floor.
+    from the observed median of 0.38 m at the 215 probes with modelled bog (0.29 m across all 332; withdrawn as build-only in single_arrival.correction below because map part 2 squares were included). Letting till clog too left cover below the 15.2% floor.
   what_this_does_not_show: >
     Individual ages of the 27 build basal dates and 20 shut test bases were not read here (build-only extracts requested in FergusFettes/swarm#28).
     A closer match to the distribution does not yet establish place-by-place Mark 1 MAE,
@@ -167,8 +167,116 @@ single_arrival:
   reading: >
     Repeated supply explains little of the timing gain. Prefer one arrival for
     the next building comparison because local losses can then remove peat.
+    Note that the single-arrival probe depth of 0.64 m in seed 1 against 0.80 m
+    in seeds 0 and 2 reflects seed jumpiness, not a reliable depth gain, and
+    individual squares can still shift sharply when mid-Holocene losses remove
+    first-arrival peat (e.g. row 837,408 in bog_starts.csv drops from 7,350 and
+    6,750 to 2,050 and 1,850 BP in seeds 0 and 2 while staying 6,450 BP in seed 1;
+    check this square directly when build-only ages arrive).
     The map counts are raw fifths before area weights, not national cover.
     The four coefficients and log link match Juselius-Rajamäki et al. (2023),
     table 3 and equation 3 (doi 10.1111/gcb.16988). The assumed initial 10 cm
     and use outside Finland remain uncertain. No individual age claim until
     the build-only ages requested in FergusFettes/swarm#28 allow Mark 1.
+
+raw_litter_and_national_once:
+  status: building
+  commit: 5e1bb6d
+  jobs: "20261229T131412Z-d2df-bog9-scout, 20261229T131855Z-63b6-bog9-scout2, 20261229T132400Z-b101-bog9-national"
+  question: >
+    After PR #100, four faults remained in asymp:once:all: (1) spread_parts let a newly crossed
+    fifth pass a full 100-year step to the next fifth in the same century; (2) asymp:once:all was
+    only scored on 400 sampled squares, never the full 7,971-square build map; (3) bare mineral
+    soil (< 0.1 m) still used full Sphagnum bog litter (LITTER_K = 0.22/yr) from day 1, giving
+    4 of 14 build places starts before 9,000 BP (0.00 observed) and 0.80 m probe depth (0.57 m
+    observed); and (4) CLAYEY_ALL kept all 2,181 BGS till squares unclogged at 0.36 m/d (giving
+    an 8,700 BP national start median and -2.0 cool_drained lead), whereas wold's own drift_unit
+    splits till into 1,192 sandy/loamy till squares and 989 clayey_till squares.
+    With leftover-time capping on spread_parts, an opt-in raw_k mineral-soil litter rot rate
+    before BOG_M (using published Frolking et al. 2010 table 1 non-moss rates 0.37 and 0.57/yr),
+    and clayey applied under clogs=0 as well: does raw_k, clayey_till, or double_slope improve
+    initiation timing, build probe depth, and the 7,971-square build peat map over asymp:once:all?
+  cheaper_checks:
+    ground_diag_20261229T130904Z: >
+      18 s on compute box (zero observed ages read): across 7,971 build map squares, superficial
+      till (2,181) splits into 1,192 drift_unit till and 989 clayey_till; way[k-1]-way[k] is
+      negative on only 7.8% of fifth pairs (median way 367, 314, 247, 168, 77 m). Places 13, 15,
+      32 and 34 initiate at 9,050-10,900 BP because Places 32 and 34 are very flat (0.7-1.0 deg,
+      way 704-799 m) and Places 13 and 15 sit just over 14.5 degC today so they grow early-Holocene
+      relics when summers are cooler.
+    scout_1_and_2_400sq_seed0: >
+      628 union squares (180 base + 48 probe + 400 map, 420 active), seed 0, 24 workers, 150 s and
+      152 s (10.9 GB peak):
+      bound_peat=True (`asymp:once:all:bp`) was identical to `asymp:once:all` on timing (W1 869 yr),
+      depth (0.80 m) and 400-sq fifths (23.95%) -> dropped before national run.
+      raw_k = 0.57 (`SEDGE_K` without 80% fen roots) killed 6 to 7 of 14 places (W1 3,083-4,083 yr,
+      400-sq fifths 8.1-12.5%) both with and without clogging -> dropped before national run.
+      raw_k = 0.37 (`PLANTS[1][1]`) with `asymp` cut <9k starts to 0.00-0.07 and nailed probe depth
+      (0.57 m vs 0.57 m observed), but delayed sloping places (W1 2,154 yr, n0 = 1).
+      `asymp:once:ctill` kept n0 = 0, W1 = 940 yr and dropped 400-sq start median from 9,150 to
+      5,550 BP (16.9% to 4.7% in first 500 yr). `asymp:once:all:ds` cut probe depth to 0.62 m
+      (101/150 probes, n0 = 0, W1 1,654 yr).
+  arms: >
+    6 arms on all 7,971 build map squares + 180 build-base neighborhood squares + 48 build probe
+    squares, 3 paired seeds (0, 1, 2), FAO-56 sun PET, HILL_K = 6.0 m/d, washes = 3.0, warmest = 14.5 degC,
+    leftover-time spread cap: `exp:off:all` (PR 88 control), `asymp:once:all`, `asymp:once:ctill`,
+    `asymp:once:all:raw37`, `none:once:ctill:raw37`, `asymp:once:all:ds`.
+  written_before_the_national_run:
+    asymp_once_all: "n0 = 0, W1 800-1,300 yr, cover 16.9-17.2% (MET), wettest +7.6 to +7.9 (MET), E&W deep +7.7 to +8.1 (MET), probe depth 0.64-0.80 m (too deep)"
+    asymp_once_ctill: "n0 = 0, W1 870-1,350 yr, cover 15.2-16.0% (clears floor), wettest +8.8 to +9.8, cool_drained -0.8 to +0.2, nat start med 6,000-7,000 BP; drop as national candidate if cover < 15.2% in all 3 seeds"
+    asymp_once_all_raw37: "n0 = 1-2, W1 1,900-2,300 yr, probe depth 0.50-0.62 m (matches 0.57 m), cover 14.5-15.5%, wettest +8.5 to +10.0, cool_drained -0.5 to +0.5"
+    none_once_ctill_raw37: "n0 = 1, W1 1,350-1,700 yr, probe depth 0.75-0.85 m, cover 13.5-14.8% (below floor), nat start med 8,200-8,800 BP"
+    asymp_once_all_ds: "n0 = 0, W1 1,450-1,800 yr, probe depth 0.55-0.65 m (matches 0.57 m), cover 14.0-15.0% (just below floor), cool >20 deg 15-17%"
+  run: |
+    NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow IN.npz STORE $SWARM_JOB_SUMMARY/bog_starts_v2.npz 28 0,1,2 exp:off:all asymp:once:all asymp:once:ctill asymp:once:all:raw37 none:once:ctill:raw37 asymp:once:all:ds
+    uv run python experiments/bog_starts.py save IN.npz bog_starts_v2.npz bog_starts_v2.csv
+    uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson bog_starts_v2.npz
+  Cost: "rented box, 28 workers, 1,774 s (29.6 min), 12,672 MB peak, 3 paired seeds, 6 arms x 3,958 active squares of 8,191 union; scouts 150 s + 152 s on 24 workers (10.9 GB peak)"
+  results_in_seed_order:
+    exp_off_all:
+      timing_14_places: "n0 = [1, 0, 0]; med [2850, 3458, 2703] BP; gap [0.50, 0.43, 0.43]; W1 [2440, 2297, 2440] yr (matches PR 99 bit-for-bit across all 180 squares)"
+      depth_150_probes: "median [0.73, 0.73, 0.74] m, IQR [0.36, 0.78] (101/150 with bog; observed median there 0.57 m)"
+      map_7971: "cover [16.3, 16.4, 16.5]% (MET); wettest [+8.1, +7.9, +7.7] (MET); cool_drained [-1.6, -1.7, -1.9]; E&W deep [+9.1, +9.1, +9.1] (132-134/147, MET); cool >20 deg 24.3% (mapped 13.7%); nat start med [8250, 8150, 8450] BP (14-15% <500y)"
+    asymp_once_all:
+      timing_14_places: "n0 = [0, 0, 0]; med [5175, 4975, 5275] BP; gap [0.29, 0.29, 0.21]; W1 [869, 1083, 1297] yr (paired vs exp:off:all: [-1571, -1214, -1143] yr); leftover-time cap shifted 16 of 180 squares by 100 yr each (saved as asymp:once:all:cap/0..2 in bog_starts.csv)"
+      depth_150_probes: "median [0.80, 0.64, 0.80] m, IQR [0.66, 1.06] (101/150 with bog; observed 0.57 m)"
+      map_7971: "cover [16.9, 17.0, 17.1]% (1350-1361/1373, MET); wettest [+7.8, +7.8, +7.7] (lowest [1.9, 14.7], MET; paired vs exp:off:all [-0.7, +0.6]); cool_drained [-1.7, -1.9, -2.1]; E&W deep [+7.4, +7.9, +7.9] (152-153/147, MET); cool >20 deg 26.6%; nat start med [8750, 8650, 8750] BP (14% <500y)"
+    asymp_once_ctill:
+      timing_14_places: "n0 = [0, 0, 0]; med [4800, 4450, 4962] BP; gap [0.29, 0.29, 0.22]; W1 [940, 1226, 1369] yr (paired vs exp:off:all [-1500, -1071, -1071] yr; vs asymp:once:all [+71, +143, +72] yr)"
+      depth_150_probes: "median [0.80, 0.50, 0.80] m, IQR [0.66, 1.06] (101/150 with bog; jumpy across seeds)"
+      map_7971: "cover [14.2, 14.3, 14.4]% (1134-1150/1373, FAILS <15.2% floor in all 3 seeds); wettest [+10.0, +9.9, +9.8] (vs asymp:once:all [-0.1, +4.0] to [0.0, +3.8]); cool_drained [+0.2, -0.1, -0.3] (strictly positive paired gain vs asymp:once:all [+0.2, +4.3], [+0.2, +4.2], [+0.3, +4.2]); E&W deep [+6.6, +7.9, +7.4] (145-148/147); cool >20 deg 17.7%; nat start med [5950, 6050, 6250] BP (5-6% <500y)"
+    asymp_once_all_raw37:
+      timing_14_places: "n0 = [1, 1, 1]; med [3847, 3964, 3514] BP; gap [0.43, 0.43, 0.43]; W1 [2154, 1940, 2083] yr (worse than asymp:once:all by [+1285, +857, +786] yr; <9k share cut to 0.07 in all 3 seeds)"
+      depth_150_probes: "median [0.57, 0.58, 0.59] m, IQR [0.29, 0.70] (87/150 with bog; matches 0.57 m observed in all 3 seeds)"
+      map_7971: "cover [13.7, 13.8, 13.7]% (FAILS <15.2%); wettest [+10.6, +10.4, +10.5] (strictly positive vs asymp:once:all [+0.2, +4.8]); cool_drained [+0.4, +0.2, +0.4] (strictly positive vs asymp:once:all [+0.5, +5.5]); E&W deep [+12.3, +12.2, +12.5] (113-114/147); cool >20 deg 15.7%; nat start med [6850, 6750, 7050] BP (1% <500y)"
+    none_once_ctill_raw37:
+      timing_14_places: "n0 = [1, 1, 1]; med [5925, 5738, 6200] BP; gap [0.36, 0.36, 0.36]; W1 [1423, 1280, 1423] yr (worse than asymp:once:all by [+554, +197, +126] yr)"
+      depth_150_probes: "median [0.82, 0.77, 0.82] m, IQR [0.62, 0.93] (87/150 with bog)"
+      map_7971: "cover [12.1, 12.2, 12.2]% (FAILS <15.2%); wettest [+11.2, +11.0, +11.0] (strictly positive vs asymp:once:all [+0.4, +7.3]); cool_drained [+2.4, +2.1, +2.3] (strictly positive vs asymp:once:all [+0.9, +8.2]); E&W deep [+9.6, +10.3, +10.4] (128-130/147); cool >20 deg 10.8%; nat start med [8950, 8950, 8950] BP (1-2% <500y)"
+    asymp_once_all_ds:
+      timing_14_places: "n0 = [0, 0, 0]; med [4675, 4475, 4500] BP; gap [0.29, 0.29, 0.29]; W1 [1654, 1583, 1583] yr (worse than asymp:once:all by [+785, +500, +286] yr)"
+      depth_150_probes: "median [0.62, 0.53, 0.56] m, IQR [0.55, 0.70] (101/150 with bog; near 0.57 m observed in all 3 seeds)"
+      map_7971: "cover [14.1, 14.3, 14.3]% (FAILS <15.2%); wettest [+8.6, +8.5, +8.2] (vs asymp:once:all [-1.3, +1.9]); cool_drained [-1.2, -1.5, -1.8]; E&W deep [+12.2, +12.5, +12.5] (115-116/147); cool >20 deg 14.6%; nat start med [8050, 7950, 8250] BP (12-13% <500y)"
+  against_the_forecast: >
+    asymp:once:all matched every forecast and is the only rule that clears all three national
+    build map marks in all 3 seeds (16.9-17.1% cover, wettest +7.7 to +7.8, E&W deep +7.4 to +7.9)
+    while keeping all 14 build places (n0 = 0) and cutting binned timing distance by 1,571, 1,214
+    and 1,143 yr against exp:off:all.
+    asymp:once:ctill missed its cover forecast (14.2-14.4% vs 15.2-16.0% foretold), hitting the
+    pre-declared drop criterion because most upland till carrying bog is sandy/loamy till rather
+    than clayey_till; it still cut national start median by 2,500-2,800 yr and beat asymp:once:all
+    on cool_drained across 50 km blocks in every seed.
+    raw_k = 0.37 on top of clogging nailed probe depth (0.57-0.59 m vs 0.57 m observed), cut <9k
+    starts to 0.07 and beat asymp:once:all on both wettest and cool_drained in every seed, but
+    failed timing (double-delaying sloping places, W1 1,940-2,154 yr, n0 = 1) and cover (13.7-13.8%).
+    Without clogging, none:once:ctill:raw37 beat neither asymp:once:all on timing (W1 1,280-1,423 yr,
+    n0 = 1, nat med 8,950 BP) nor the cover floor (12.1-12.2%), showing raw-soil slowing + spread
+    alone does not replace soil clogging.
+    double_slope fixed probe depth (0.53-0.62 m on all 101 probes) and steep slopes (14.6% >20 deg),
+    but fell short on cover (14.1-14.3%) and worsened W1 (1,583-1,654 yr).
+  reading: >
+    Keep asymp:once:all (with the leftover-time spread cap, saved as asymp:once:all:cap/0..2 alongside
+    the 12 other new columns in experiments/bog_starts.csv) as the lead building candidate for
+    Mark 1 once FergusFettes/swarm#28 supplies the build-only core ages. All new settings stay off
+    by default. No shut dates or test splits were opened.
+  credit: "As above, plus ONS Countries December 2023 UK BUC (Open Government Licence v3.0)"
