@@ -96,7 +96,7 @@ def basin_groups(d8: np.ndarray, layers: Layers, group_px: int) -> list:
     return ndimage.find_objects(label)
 
 
-def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, stage=None, beds: str = "even") -> None:
+def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_px: int = GROUP_PX, stage=None, beds: str = "even", width_rule: str = "hey") -> None:
     """Fill the routing layers. Needs `z`, `water`, `dug`, `course` and geology in `layers`;
     `runoff` is per cell of `f` pixels and `share(window)` gives channel starts."""
     res, stage = grid.res, stage or stages()
@@ -133,7 +133,7 @@ def pixels(layers: Layers, grid: Grid, runoff: np.ndarray, f: int, share, group_
                                   transform=Affine(res, 0, 0, 0, -res, 0))
         q = runoff[np.ix_(np.arange(w[0].start, w[0].stop) // f, np.arange(w[1].start, w[1].stop) // f)]
         rt = habitat.route(flw, np.where(mine, layers.z[w], np.nan).astype("float64"), res, layers.water[w], share(w), q,
-                           layers.dug[w], beds=beds)
+                           layers.dug[w], beds=beds, width_rule=width_rule)
         for k in ROUTED:
             getattr(layers, k)[w][mine] = getattr(rt, k)[mine]
         del flw, rt, mine

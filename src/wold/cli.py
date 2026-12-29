@@ -16,7 +16,7 @@ from .cut import (
     recut,
 )
 from .grid import Grid, utm_grid
-from .habitat import BEDS, FOLLOW, HEIGHTS, PRESETS
+from .habitat import BEDS, FOLLOW, HEIGHTS, PRESETS, WIDTH_RULES
 from .licence import PROFILES, LicenceError
 from .sources import Raw, load_registry
 
@@ -62,6 +62,7 @@ def main(argv=None) -> None:
     c.add_argument("--split", metavar="DIR", help="route river basins in turn, with pixel layers in this scratch directory")
     c.add_argument("--bands", metavar="NORTHING[,NORTHING]", help="with --split, cut the box in bands parted here, each by itself; rivers may not reach 100 km past a band")
     c.add_argument("--follow", choices=FOLLOW, default="arrows", help="which way mapped rivers run in Great Britain: as the map says, or as the terrain lets them, as before 2026-12-23")
+    c.add_argument("--width-rule", choices=WIDTH_RULES, default="hey", help="bankfull channel width from five times mean flow (hey) or the River Habitat Survey fit (rhs)")
     c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
     c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. depth_class: how deep the soil parent material map says the ground can be dug. valleys: with parts, place inferred channels at slope minima near convergent channels (building). convergent: with parts, require a local peak in drained area for inferred channels (building). parts: each cell's free ground in fifths by its drainage. streams: which cell's stream each cell drains to, and its flow; boxes only")
     c.add_argument("--margin", type=float, default=MARGIN_M, metavar="M", help=f"fine ground read about the box, m; streams need {STREAMS_MARGIN_M} or more")
@@ -116,7 +117,7 @@ def main(argv=None) -> None:
         use = {k: [s for s in v.split(",") if s] for k, v in (u.split("=", 1) for u in a.use)}
         m = cut(
             grid, a.profile, a.out, Raw.default(download=not a.no_download), region=a.region, use=use, habitat_preset=a.habitats, terrain=a.terrain, context=Grid(grid.crs, 50, *a.context) if a.context else None,
-            block=a.block, overwrite=a.overwrite, water=a.water, floodplain=a.floodplain, heights=a.heights, follow=a.follow, beds=a.beds, scratch=a.split, bands=tuple(float(v) for v in a.bands.split(",")) if a.bands else (), more=tuple(v for v in a.more.split(",") if v), margin=a.margin, coast=a.coast,
+            block=a.block, overwrite=a.overwrite, water=a.water, floodplain=a.floodplain, heights=a.heights, follow=a.follow, beds=a.beds, width_rule=a.width_rule, scratch=a.split, bands=tuple(float(v) for v in a.bands.split(",")) if a.bands else (), more=tuple(v for v in a.more.split(",") if v), margin=a.margin, coast=a.coast,
             bank={k: v for k, v in {"scour": a.bank_scour, "flood_days": a.bank_flood_days, "floodplain_flood_days": a.floodplain_flood_days}.items() if v is not None},
         )  # fmt: skip
     except (LicenceError, ValueError, FileExistsError) as e:

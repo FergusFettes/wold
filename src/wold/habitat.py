@@ -120,12 +120,11 @@ def channel_width(flow_mm_km2, rule: str = "hey"):
     `rule` is "hey" (Hey and Thorne 1986 at 5x mean flow, default) or "rhs" (measured RHS build fit)."""
     if rule not in WIDTH_RULES:
         raise ValueError(f"width rule is one of {', '.join(WIDTH_RULES)}, not {rule!r}")
-    mean_m3s = np.maximum(flow_mm_km2, 0) * 1e3 / YEAR_S
     if rule == "rhs":
         from .rivers import bankfull_width
 
-        return bankfull_width(mean_m3s)
-    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * mean_m3s)
+        return bankfull_width(np.maximum(flow_mm_km2, 0) * 1e3 / YEAR_S)
+    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * np.maximum(flow_mm_km2, 0) * 1e3 / YEAR_S)
 
 
 def bank_top(width):

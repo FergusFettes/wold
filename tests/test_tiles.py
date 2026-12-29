@@ -123,14 +123,15 @@ def test_lattice_matches_landsims_national_window():
     assert utm_grid(9.6, 46.6, 10.2, 47.0, 1000).crs == "EPSG:32632"
 
 
-def test_cut_split_by_basin_equals_the_whole(raw, tmp_path):
+@pytest.mark.parametrize("width_rule", ["hey", "rhs"])
+def test_cut_split_by_basin_equals_the_whole(raw, tmp_path, width_rule):
     from wold.cut import habitats, plan_sources
 
     _, plan = plan_sources(BOX, None, None)
     rain = 200 + np.arange(144.0).reshape(12, 12)
     for mode in ("present", "natural"):
-        whole, a = habitats(raw, BOX, plan, "mosaic", runoff=rain, water_mode=mode)
-        parts, b = habitats(raw, BOX, plan, "mosaic", runoff=rain, water_mode=mode, scratch=tmp_path, group_px=64, block=5)
+        whole, a = habitats(raw, BOX, plan, "mosaic", runoff=rain, width_rule=width_rule, water_mode=mode)
+        parts, b = habitats(raw, BOX, plan, "mosaic", runoff=rain, width_rule=width_rule, water_mode=mode, scratch=tmp_path, group_px=64, block=5)
         assert whole.keys() == parts.keys()
         for k in whole:
             np.testing.assert_array_equal(whole[k], parts[k], err_msg=f"{mode} {k}")
