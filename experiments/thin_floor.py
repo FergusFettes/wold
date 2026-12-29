@@ -3,6 +3,7 @@
 uv run python experiments/thin_floor.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]     SEEDS as 0,1,2; ARM is DOUBLE:SOIL:CLOSES[:WARMEST], 0 or 1; `shut` or mm a day; m of peat; degC. 1:0.2:0.05:14.5
 uv run python experiments/thin_floor.py score IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz OUT.npz     FREE of pan_nation.py `grow`, for ground with nothing under it, where next to no bog grows
 
+`score` tells the lead over the wettest ground (and over rain less evaporation and what slope drains), then over both kept to ground no warmer than the limit.
 What lies under each fifth is laid on afterwards by the rules of pit_layer.py. The peat map's building part alone is read."""
 
 import sys
@@ -92,6 +93,9 @@ def score(path, store, ways, countries, free, out):
     print("squares, mapped:", {k: (int(on.sum()), int(t[on].sum())) for k, (on, t, _) in parts.items()})
     blocks, rng = peat_sample.block(g.at, 50), np.random.default_rng(1)
     of = [np.flatnonzero(blocks == b) for b in np.unique(blocks)]
+    with np.load(path) as v:
+        cool = v["k_tas"][np.load(peat_sample.PICKED)["square"]].max(1) <= peat.BLANKET_WARMEST
+    cold = {k: np.where(cool, v, v - 1e5) for k, v in (("wet", g.wet), ("drained", g.drained))}  # the same rivals, with warm ground put last
     draws = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(300)]
     lead = lambda b, t, i, by: float(np.subtract(*right(b[i], t[i], by[i])[:2])) if b[i].sum() > 1 else np.nan  # noqa: E731
     with np.load(free) as y:
@@ -108,9 +112,9 @@ def score(path, store, ways, countries, free, out):
                 text = []
                 for k, (on, t, cut) in parts.items():
                     b, i = by[cut][name], np.flatnonzero(on)
-                    text.append(f"{k} {b[i].sum():.0f} for {t[i].sum():.0f}, right {right(b[i], t[i], g.wet[i])[0]:.0f}, lead {lead(b, t, i, g.wet):+.1f} ({lead(b, t, i, g.drained):+.1f})")
+                    text.append(f"{k} {b[i].sum():.0f} for {t[i].sum():.0f}, right {right(b[i], t[i], g.wet[i])[0]:.0f}, lead {lead(b, t, i, g.wet):+.1f} ({lead(b, t, i, g.drained):+.1f}); on cool ground {lead(b, t, i, cold['wet']):+.1f} ({lead(b, t, i, cold['drained']):+.1f})")
                     if k in ("all", "England and Wales, deep"):
-                        two = np.array([(lead(b, t, j, g.wet), lead(b, t, j, g.drained)) for w in draws for j in [w[on[w]]]])
+                        two = np.array([(lead(b, t, j, g.wet), lead(b, t, j, g.drained), lead(b, t, j, cold["wet"]), lead(b, t, j, cold["drained"])) for w in draws for j in [w[on[w]]]])
                         text[-1] += " " + str(np.nanpercentile(two, [5, 95], axis=0).T.round(1).tolist())
                 print(f"seed {seed}, {arm}, {name}: " + "; ".join(text), flush=True)
 
