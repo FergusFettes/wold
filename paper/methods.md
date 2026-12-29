@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 15 | 25 | 39 | 46 |
+| rules | 15 | 25 | 39 | 47 |
 | constants | 17 | 33 | 5 | 47 |
 | tables | 28 | 37 | 19 | 132 |
 
@@ -209,12 +209,12 @@ One number was mended since: water passes down through undrained marsh clay at $
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 159 | 101 | 64 % |
-| 5, water | 148 | 57 | 39 % |
+| 5, water | 149 | 58 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 76 | 32 | 42 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 443 | 225 | 51 % |
+| all | 444 | 226 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1653,6 +1653,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **seasons of a stream** (measured; read: own). `flow of a month = mean flow of the lines * runoff of 100 squares spread over the country that month / their mean, three years to settle` *Source:* experiments/dry_months.py. one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer.
 
 **bankfull flow by chalk, basin area and slope** (measured; read: own). `bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly (or geometrically when `geometric` is true) with chalk share between the two supplied ratios` *Source:* experiments/gravel_floor.yaml, experiments/bankfull_shape.yaml and experiments/bare_chalk_floor.yaml. The first building trial used all-chalk bedrock ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows; slope came out at 0 and area did not help on areas left out, so neither power was adopted. Replacing all chalk with bare chalk (excluding confining drift, BARE_CHALK_BANKFULL = 7.7 to 1.95 from build medians) cuts mean error on 81 spent gauges from 0.336 to 0.299 (linear) or 0.303 (geometric) mean-flow depths, with 90% area-bootstrap deltas strictly below zero. Only three build gauges set the chalk end. Linear bare chalk improves five of fifteen spent areas and fares slightly worse on build. Neither bare rule beats all chalk on the six floodplains with upward flow at twenty steps..
+
+**springs on chalk floodplains** (prior; read: own). `through = soil conductivity on floodplain over local chalk, zero elsewhere` *Source:* experiments/upward_wood.yaml. An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise.
 
 **ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. only for an open floor over gravel, which is off.
 

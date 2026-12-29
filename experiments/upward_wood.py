@@ -1,6 +1,6 @@
 """Building. Repeat the wet bench with the weather and rivers of bare_chalk_floor.
 
-uv run --with WEALD python experiments/upward_wood.py STORE LINES OUT.csv [YEARS]
+uv run --with WEALD python experiments/upward_wood.py STORE LINES OUT.csv [YEARS [ARM]]
 """
 
 import csv
@@ -20,7 +20,7 @@ from wold import rivers
 from wold.engine import Engine, Weather, draw
 from wold.engine.params import TEXTURES
 from wold.engine.site import read
-from wold.engine.stream import bankfull_ratio, lag, reach, under_plain
+from wold.engine.stream import bankfull_ratio, chalk_floor, lag, reach, under_plain
 from wold.grid import YEAR_S
 from wold.habitat import GAUGED_FLOOD_DAYS
 from wold.sources.ground import BEDROCK, bare_chalk
@@ -78,7 +78,7 @@ def average(a):
     return np.concatenate([a, a.mean(0, keepdims=True)])
 
 
-def main(store, lines, out, years="300"):
+def main(store, lines, out, years="300", only=None):
     years = int(years)
     if years <= 0 or years % 10:
         raise ValueError("need whole decades")
@@ -99,10 +99,21 @@ def main(store, lines, out, years="300"):
     n = len(sequence)
     weather = Weather(fields["tas"], fields["pr"], fields["pet"], rec, picks, sequence, ["simple"]*n)
     columns = sequence*100 + np.tile(np.arange(patches), seeds)
+    arms = [
+        ("shut", None, False, None),
+        ("two_way", "old", False, through),
+        ("up_old", "old", True, through),
+        ("up_bare", "bare", True, through),
+        ("chalk_springs", "old", True, chalk_floor(p)),
+    ]
+    if only and only not in {a[0] for a in arms}:
+        raise ValueError(f"unknown arm {only}")
     rows = []
-    for arm, key, up in [("shut", None, False), ("two_way", "old", False), ("up_old", "old", True), ("up_bare", "bare", True)]:
+    for arm, key, up, floor in arms:
+        if only and arm != only:
+            continue
         for supply, rain in SUPPLY.items():
-            engine = Engine(replace(p, near=near, through=through if key else None), ["simple"]*n, ["limited"]*n, ["grass"]*n,
+            engine = Engine(replace(p, near=near, through=floor), ["simple"]*n, ["limited"]*n, ["grass"]*n,
                             level="mean", upward_floor=up)
             ground = WoldGround(engine, weather, fields, spec["min_area"], list(range(len(points))), columns,
                                 alpha, np.zeros(n, bool), only=spec["habitats"] + ["mid_slope", "upper_slope"], flows=average(flows),

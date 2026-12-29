@@ -27,7 +27,7 @@ from wold import rivers
 from wold.engine import Engine, Record, Weather
 from wold.engine.params import TEXTURES
 from wold.engine.site import read, read_cells
-from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, lag, under_plain
+from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, chalk_floor, lag, under_plain
 from wold.sources.ground import BEDROCK, SUPERFICIAL, bare_chalk
 from wold.store import fetch, load_manifest
 
@@ -292,6 +292,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                 ("two_way_old_chalk", False, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
                 ("two_way_bare_lin", False, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
                 ("two_way_bare_exp", False, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
+                ("chalk_springs", True, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
                 ("upward_old_chalk", True, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
                 ("upward_bare_lin", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
                 ("upward_bare_exp", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
@@ -306,6 +307,8 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                             fl = ann_wet[:, j : j + 1] * inf["q_mon"][None, :]
                             head[:, j, :] = under_plain(fl[:, None, :], [inf["deep"]], lag(inf["half"]), float(bf_fn(inf)))[:, 0, :]
                             through[j, h] = TEXTURES[str(p.texture[j, h])][2]
+                if arm_name == "chalk_springs":
+                    through = chalk_floor(p)
                 e = Engine(replace(p, through=through if is_open else None), [soil_level], ["simple"], ["off"], cover="grass", bog=False, fen=True, held_floodplain=True, upward_floor=upward)
                 w = Weather(g["tas"], g["pr"], g[pet_name], rec, np.arange(ny)[None], np.zeros(1, int), ["simple"])
                 depths, wets = [], []
