@@ -63,6 +63,8 @@ in:
   - experiments/bank_steps.yaml
   - experiments/bankfull_shape.py
   - experiments/bankfull_shape.yaml
+  - experiments/bare_chalk_floor.py
+  - experiments/bare_chalk_floor.yaml
   - experiments/bog_by_cell.yaml
   - experiments/bog_class.yaml
   - experiments/bog_dates_apart.py

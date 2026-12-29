@@ -200,21 +200,21 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 14 | 25 | 39 | 47 |
+| rules | 15 | 25 | 39 | 46 |
 | constants | 17 | 33 | 5 | 47 |
-| tables | 27 | 37 | 19 | 132 |
+| tables | 28 | 37 | 19 | 132 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 159 | 101 | 64 % |
-| 5, water | 147 | 58 | 39 % |
+| 5, water | 148 | 57 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 76 | 32 | 42 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 442 | 226 | 51 % |
+| all | 443 | 225 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1538,7 +1538,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **rain that swings as gauges do** (measured; read: own). `r = max(1 + k (r - 1), 0), then each calendar month set back to its mean; k = 1.27 April to September, 1.23 October to March` an option, off. Set on 8 old Met Office stations; on 7 others the spread is 1.01 and 1.06 of the gauge, from 0.80 and 0.87 (experiments/rain_swing.yaml).
 
-**held floodplain water** (adapted; read: own). `a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the width of the floodplain, D the soil. The width is the share of floodplain in the 1 km square round the cell, one stream to a square` the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml).
+**held floodplain water** (adapted; read: own). `a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the width of the floodplain, D the soil. The width is the share of floodplain in the 1 km square round the cell, one stream to a square` the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml). With `through` set and `upward_floor=True` (off by default), water enters from `head` below when the floodplain drops under it and never drains down through the floor (experiments/bare_chalk_floor.yaml).
 
 **winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml).
 
@@ -1652,7 +1652,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **seasons of a stream** (measured; read: own). `flow of a month = mean flow of the lines * runoff of 100 squares spread over the country that month / their mean, three years to settle` *Source:* experiments/dry_months.py. one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer.
 
-**bankfull flow by chalk, basin area and slope** (prior; read: own). `bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly with chalk share between the two supplied ratios` *Source:* experiments/gravel_floor.yaml and experiments/bankfull_shape.yaml. The building trial used the chalk ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows. The slope power came out at 0, its bound, and the area power did not help on areas left out. Zero powers give the chalk rule. Neither power was adopted..
+**bankfull flow by chalk, basin area and slope** (measured; read: own). `bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly (or geometrically when `geometric` is true) with chalk share between the two supplied ratios` *Source:* experiments/gravel_floor.yaml, experiments/bankfull_shape.yaml and experiments/bare_chalk_floor.yaml. The first building trial used all-chalk bedrock ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows; slope came out at 0 and area did not help on areas left out, so neither power was adopted. Replacing all chalk with bare chalk (excluding confining drift, BARE_CHALK_BANKFULL = 7.7 to 1.95 from build medians) cuts mean error on 81 spent gauges from 0.336 to 0.299 (linear) or 0.303 (geometric) mean-flow depths, with 90% area-bootstrap deltas strictly below zero..
 
 **ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. only for an open floor over gravel, which is off.
 
@@ -1974,6 +1974,7 @@ Lookup tables and single numbers in the modules:
 | engine.stream.DEEP_M | 5.0 | prior | none | m of ground that water spreads through from a stream |  |
 | engine.stream.SEASON_D | 183.0 | prior | none | days it spreads for |  |
 | engine.stream.FAR_M | 5000 | prior | none | m, streams further off are not looked for |  |
+| engine.stream.BARE_CHALK_BANKFULL | in the code | measured | own | bankfull over mean flow at <5% bare chalk (7.69, n=111) and >=40% bare chalk (1.95, n=3), build gauges | experiments/bare_chalk_floor.yaml |
 | sources.ground.DAMMED | in the code | prior | none | names of how a lake was given back |  |
 | sources.ground.SAME_LAKE | 0.9 | prior | none | share of today's reservoir over which a lake keeps today's outline |  |
 | sources.ground.LAKE_BOX_M | 22000.0 | prior | none | m round a lake in which its reservoir is looked for whole; changes no result |  |
