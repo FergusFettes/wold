@@ -98,3 +98,44 @@ def test_local_length_changes_only_the_selected_drainage_time(tight):
 def test_invalid_local_length(bad):
     with pytest.raises(ValueError, match="slab_length"):
         run(replace(SLOPE, slab_length=bad))
+
+
+def merge_cells(p):
+    from wold.engine.squares import squares
+
+    return squares(p, [1, 1, 1], [0, 0, 2000, 1000], 100, [0, 0, 0], [0, 1, 10]).places
+
+
+@pytest.mark.parametrize("field", ["slab_length", "slab_k"])
+def test_sparse_drainage_in_squares(field):
+    from wold.engine.params import TEXTURES
+
+    p = replace(SLOPE, to_channel=np.array([100.0, 300.0, 250.0]))
+    sparse = np.full_like(ONE, np.nan)
+    sparse[0, 2] = 90 if field == "slab_length" else 0.9
+    merged = merge_cells(replace(p, **{field: sparse}))
+    fallback = 600 if field == "slab_length" else TEXTURES["loam"][2] / 1000
+    values = getattr(merged, field)
+    assert values[0, 2] == pytest.approx((0.4 * sparse[0, 2] + 0.35 * fallback) / 0.75)
+    assert np.isnan(values[1]).all() and np.isnan(values[0, 3])
+    e = Engine(merged, ["simple"], ["simple"], ["off"], cover="grass", downhill=True)
+    explicit = sparse.copy()
+    explicit[1, 2] = fallback
+    reference = merge_cells(replace(p, **{field: explicit}))
+    other = Engine(reference, ["simple"], ["simple"], ["off"], cover="grass", downhill=True)
+    weather = {"tas": TAS[None, :2], "pr": PR[None, :2], "pet": PET[None, :2]}
+    np.testing.assert_array_equal(e.year(weather)["water_depth"], other.year(weather)["water_depth"])
+    assert np.abs(e.residual()).max() < 1e-7
+
+
+@pytest.mark.parametrize("bad", [ONE * np.inf, -ONE, 0 * ONE, ONE[:, 0]])
+def test_merging_cannot_mask_invalid_lengths(bad):
+    with pytest.raises(ValueError, match="slab_length"):
+        merge_cells(replace(SLOPE, slab_length=bad))
+
+
+def test_missing_channel_distance_uses_other_cells_in_same_square():
+    length = np.full_like(ONE, np.nan)
+    length[0, 2] = 90
+    p = replace(SLOPE, to_channel=np.array([100.0, np.nan, 250.0]), slab_length=length)
+    assert merge_cells(p).slab_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 200) / 0.75)

@@ -8,7 +8,7 @@ from dataclasses import dataclass, fields, replace
 import numpy as np
 from numpy.typing import ArrayLike
 
-from .core import FLOODED, Places
+from .core import FLOODED, Places, _local_length, _look
 from .params import SQUARE_M
 
 PEATS = ("bog", "fen")
@@ -54,7 +54,8 @@ def squares(places: Places, land: ArrayLike, bounds: Sequence[float], res: float
     """The cells of one box put together. `places` is what `read_cells` gave for `rows` and `columns`, which count cells of `res` metres from the north-west
     corner of `bounds`; `land` is the share of each cell that is land. Ground is the mean by area, soils the commonest. Bog and fen that cover part of a square are ground of their
     own; riverbank and floodplain stay whole, and are peat if most of them is. A floor or tight layer is there if most of the ground has one, at its mean depth where it is. A cell with no
-    `to_channel` takes the mean of the others of its square. A square that the box cuts through is worked as the part inside."""
+    `to_channel` takes the mean of the others of its square. Where only some cells specify drainage length or conductivity, the rest contribute twice their channel distance or their texture conductivity.
+    With no overrides the engine uses the square's own defaults. A square that the box cuts through is worked as the part inside."""
     if SQUARE_M % res:
         raise ValueError(f"cells must fit in {SQUARE_M} m, not {res}")
     land = np.asarray(land, float)
@@ -103,7 +104,23 @@ def squares(places: Places, land: ArrayLike, bounds: Sequence[float], res: float
         if v.shape not in (land.shape, ground.shape):
             raise ValueError(f"{f.name} must be one value a place, or one a place and habitat")
         w = by_land if v.ndim == 1 else kind
-        if f.name in PEATS:
+        if f.name in ("slab_length", "slab_k"):
+            if f.name == "slab_length":
+                v = _local_length(places)
+                distance = np.full(land.shape, np.nan)
+                if places.to_channel is not None:
+                    distance = np.asarray(places.to_channel, float)
+                    if not np.isfinite(distance).all():
+                        average = mean(distance, by_land * np.isfinite(distance))
+                        distance = np.where(np.isfinite(distance), distance, average[of])
+                fallback = 2 * distance[:, None]
+            else:
+                if v.shape != ground.shape or np.any(np.isfinite(v) & (v <= 0)):
+                    raise ValueError("`slab_k` needs a positive conductivity per place and habitat where given")
+                fallback = _look(places.texture, (2,))[..., 0] / 1000
+            given = np.isfinite(v)
+            new[f.name] = np.where(total(given, kind) > 0, mean(np.where(given, v, fallback), kind), np.nan)
+        elif f.name in PEATS:
             new[f.name] = total(peat[f.name].astype(float), kind) > 0.5
         elif v.dtype.kind in "OUS":
             new[f.name] = most(v, w)

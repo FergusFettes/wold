@@ -16,6 +16,7 @@ length_m: >
   to the break at 227 m. Double its distance to that outlet. The other part uses II
   or III at 117 and 337 m (hill_leak.yaml). Tube positions from Blumstock Table II
   in slope_wells.py. A midpoint is an assumption. The strip may extend past the divide.
+  PP2 also gets a 6 m strip, as it lies at 230 m, 3 m above the assumed break.
   Areas and deep drainage stay fixed.
 reference_mm: >
   Scheliga II mean 264, monthly range 103, constant 300 mm misses by 39 on average.
