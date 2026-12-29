@@ -1,0 +1,32 @@
+issue: 51
+status: building
+question: "Do the total water and its mean remaining time to leave foretell the next day's outflow within 10 %? Or does a little water close to the stream settle tomorrow, however well the mean holds the long tail?"
+run: |
+  uv run python experiments/groundwater/same_clock.py     all parts, or one of: checks pairs bounds later. Seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The 50 m strip of clay_band.yaml, uniform (100 m2/day) and with its middle 5 m 100 times tighter. Pulses are raised cosines 4 m wide. One at 10, 20 or 35 m is set against two at 5 and 45 m,
+  their shares chosen by the exact a(x) averaged over each pulse, so that both starts hold the same water and the same mean time. 400, 800 and 1,600 cells
+the test: "two starts with the same two numbers get the same guess from any rule. Its error for the worse of them is at least their half difference over their mean, so 10 % is out of reach once one drains 1.22 times the other"
+result:  # share of the starting water that left by day 1, 5, 10; the single pulse, then the pair
+  uniform:
+    10 m, clock 4.5 d, 79 % near: "0.480 0.756 0.853; 0.571 0.740 0.842. Best error on day one 8.6 %"
+    20 m, clock 8.0 d, 44 % near: "0.158 0.539 0.721; 0.318 0.517 0.704. 34 %"
+    35 m, clock 11.4 d, 10 % near: "0.013 0.308 0.577; 0.074 0.301 0.571. 69 %"
+  band:
+    10 m, clock 4.5 d, 98 % near: "0.491 0.898 0.968; 0.716 0.932 0.969. 19 %"
+    20 m, clock 8.0 d, 96 % near: "0.221 0.828 0.941; 0.697 0.907 0.943. 52 %"
+    35 m, clock 135 d, 0.75 % near: "0.0000 0.0039 0.0290; 0.0054 0.0090 0.0302. 100 %, though the gap is half a hundredth of the water"
+  verdict: "it FAILS: five of six pairs cannot be told within 10 % on day one. The sixth, 8.6 %, passes only for that pair: over every layout with its water and clock the first day runs from 0.480 to 0.641, 14 %"
+  the gap closes: "by day 5 one guess for the total drained could serve both within 5 %, and by day 10 within 2 %; the pulse behind the band is the exception, 39 % on day 5. On the uniform hill the order turns: the pair is behind from day 5"
+  the near pulse: "98 to 100 % of what the pair drains on day one. On the uniform hill it adds 0.192, 0.248, 0.071 to the gap at 10, 20, 35 m, and the far pulse takes back 0.102, 0.088, 0.011. With the band it is all of the gap"
+  one store of that clock: "1 - exp(-1 / clock) says 0.20, 0.12, 0.08 for the first day on the uniform hill: 0.4 to 6 times the truth"
+  when the two numbers do serve:  # water and clock read again each day, next day's outflow
+    uniform: "single pulse and pair leave at rates within 7 % by day 5 and 0.1 % by day 10, both at 0.094 of what is left. The slow shape has taken over"
+    band: "water below the band leaves in days and that above in 128. Even on day 20 the starts below the band still differ by 27 and 31 % in the share leaving next day"
+so: "the clock says how long the tail is and not what tomorrow brings. A coarse hill needs the water near the stream apart from the rest. A mean time serves by itself once the profile has settled, some 10 days here on the uniform hill; behind a tight band that is months, since the mean mixes two clocks"
+checks: "water made or lost 6e-9 of the start at most; lowest cell -3e-16, unclipped; clocks of a pair agree with each other and a(x) to 3e-6; matching them again on each grid moves the share by 7e-11; drained shares move by 9e-6 from 800 to 1,600 cells"
+against erfc(x / sqrt(4 D t)): "agrees to five places for a day at 35 m or nearer; at 45 m it is 0.0015 for 0.0016. By day 5 it is short by 0.002 at 5 m and 0.08 at 45 m, all of it water turned back by the divide: with the divide's images the solver agrees to five places throughout"
+failures:
+  - "behind the band the single pulse lets out about 5e-9 of its water on day one, unsettled by 3 % between grids. The ratio of the pair, a million, means only that one of them is nothing"
+care: "one dimension, small rise, no rain. How near is near depends on the day asked about: sqrt(4 D t) is 20 m for a day here"
+Cost: "4 s here, the parts side by side"

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-NOTES = sorted((Path(__file__).parents[1] / "experiments").glob("*.yaml"))
+NOTES = sorted((Path(__file__).parents[1] / "experiments").rglob("*.yaml"))
 
 
 @pytest.mark.parametrize("path", NOTES, ids=lambda p: p.name)

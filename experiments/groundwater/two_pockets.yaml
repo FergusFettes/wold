@@ -1,0 +1,49 @@
+issue: 63
+status: building
+question: "Does the sum of the water in thin peat's soil and under it tell what roots draw in 30 days of July without rain, within 2 mm? Or does the water underneath run off sideways before roots come to it, so that water in the soil is worth more?"
+run: |
+  uv run python experiments/groundwater/two_pockets.py     all parts, or one of: hand same pairs least first pool half. 4 s at most. Nothing is drawn by lot
+choices: >
+  Synthetic. The three hills, 0.3 m of peat, both drains mended, moss by its switch: 2.55 mm a day asked in July with the water within 0.15 m, 1.79 under it. Soil holds 99 mm, the store 68.
+  Totals of 40, 70 and 100 mm, first with as little under the roots as can be (0, 0 and 1 mm), then with 10, 20 and 30 mm moved there. Water standing in peat fills the soil it stands in, so a state is left out if its soil is drier than that. Then every state there can be, for totals of 5 to 160 mm.
+  The sky's demand is the same in a pair; the moss may still differ, so all is worked again with moss as when dry throughout. Steps of 1/16 day. 2 mm is met by some rule of the total alone if no two states with one total differ by over 4
+by hand: >
+  P mm parked T days in a store drained at k lose P (1 - e^-kT) more than in soil that does not drain. That is water lost and not yet uptake lost: over a set time, drawn = total - drained - left, and the drier soil also leaves less behind.
+  If the two are shared out anew at once by their sum alone, two states of one total are one state from then on, and draw the same: so found, to 1e-9 mm.
+  The engine's store has no one k: 20 mm lose as at 0.071, 0.086 and 0.176 a day over 5 days on the three hills, and 0.044, 0.053 and 0.130 over 20
+result:
+  verdict: "THE TOTAL IS NOT ENOUGH. It is on the fast hill that it fails: by 4.1 mm at 70 and 4.4 at 100. On the two slow hills it just does at 40, 70 and 100, by 1.9 at most, and not at 90, by 2.5 and 2.8"
+  cannot be: "20 and 30 mm moved at a total of 40, and 30 at 70. At most 14, 24 and 35 mm of 40, 70 and 100 can stand under the roots"
+  drawn, 40 mm in all:  # mm in 30 days; none moved, then 10
+    three hills: "26.4; 28.4, 28.0, 26.0"
+  drawn, 70 mm:  # none; 10; 20
+    three hills: "44.6; 45.6, 44.8, 41.6; 43.6, 42.5, 37.9"
+  drawn, 100 mm:  # none; 10; 20; 30
+    three hills: "53.5; 53.6, 53.6, 51.9; 53.6, 53.6, 49.6; 52.6, 51.2, 46.3"
+  drained of it, 100 mm: "1 with none moved; 6, 7, 11; 14, 15, 20; 23, 24, 29"
+  drawn straight from under: "0 with none moved, 0.1 to 10.6 mm with some. In these pairs standing water never wetted the soil again"
+  first day that not all asked is had:  # none moved; then 10, 20, 30, by hill
+    40 mm: "0; 9.8, 9.4, 7.3"
+    70: "11.4; 21, 20, 15; 21, 19, 14"
+    100: "27.7; not in 30 days on the slow hills, 23.6; the same, 22.3; 28.3, 26.8, 19.2"
+  the rival: "TRUE WHERE WATER IS PLENTY OR DRAINS FAST, AND TURNED ABOUT WHERE IT IS SCARCE. Soil under half full (49.5 mm) gives only a share of what is asked, and water standing under it gives the rest in full. So at 40 mm 10 moved under are drawn 2.0 and 1.6 mm better on the slow hills, and stress comes 7 to 10 days later on all three. Even on the fast hill it is 0.5 mm less only"
+  loss of water and of uptake: "less than half the water that is drained is missed by roots: on the fast hill with 20 of 70 moved, 15.1 mm drain, 6.7 fewer are drawn and 8.5 fewer are left in the soil"
+  the moss: "asks the same in both states but where over 25 mm stand under it, and is worth 0.3 mm at most in the pairs"
+  the least move that changes uptake by over 4 mm:
+    from as little under as can be: "fast hill 12.9 mm at 70, 13.1 at 80, 20.5 at 100, never at 40; 300 m hill 25.4 at 80; the gentle one never at these four"
+    from anywhere: "9.7 mm, on the fast hill at 80 in all with 17 there already; 10.1 at 70 and 11.2 at 100. On the slow hills 11.4 to 12.5 at 80 and 90, never at 40, 70 or 100"
+  other spans:  # the least worst miss of any rule by the total, three hills, over all totals
+    10 days: "3.3, 3.1, 1.9, at 30 to 35 mm in all: there water underneath is worth more, for it staves off stress"
+    30 days: "2.5, 2.8, 4.9, at 85 to 90"
+    60 days: "8.8, 9.4, 11.8, at 100 to 105"
+  shared out anew at each step:  # the engine pooled, worst miss of any state at 40, 70, 100 mm, 30 days
+    soil first: "2.2, 3.5, 8.8 mm, by hill: never less than 1.3"
+    as much under as can stand: "9.2, 8.1, 16.8"
+decision: >
+  Keep the two apart. The engine does already, and a monthly count of stress cannot pool them: the sum misses by up to 4.9 mm of some 45 in a month, and puts the first day of stress wrong by up to 10 days, in either direction.
+  Where a sum must do, let it be on ground that drains slowly and with over 110 mm in all, where it is within 1 mm in 30 days
+the least test: "1,140 mm hill, 70 mm: 20 of it under the roots must be drawn by over 6 mm less than none (37.9, 44.6). 800 mm, 100 m at 0.05, 40 mm: 10 of it under them by over 1.5 more (28.4, 26.4). A pool gives nought for both, and a rule that only docks for drains has the second the wrong way"
+main: "origin/main is at a9187bb still"
+checks: "each store closed by itself to 2e-12 mm. Soil and store after 30 days are those of dry_alarm.py's step to the last digit. Steps of 1/16 and 1/32 day against 1/64: drawn 0.016 and 0.007 mm, the difference in a pair 0.019 and 0.008, drained 0.017 and 0.007, the first day unmet 0.05 and 0.02. P (1 - e^-kT) stepped to four places"
+care: "peat of one kind in one layer, an even July of demand, no rain. That roots take water standing under them freely, and soil only by share when under half full, is the engine's rule and makes the turn at 40 mm; no measured roots were looked at. The states are set by hand: which of them weather brings about was not counted"
+Cost: "4 s here, the parts side by side"

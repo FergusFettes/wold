@@ -1,0 +1,44 @@
+issue: 63
+status: building
+question: "Can thin peat be stepped by events, one step for a shower and one for a dry spell, and still grow the same within 0.03 mm a year? Or does what drains during a shower change what is left of it, however well the days after are solved?"
+run: |
+  uv run python experiments/groundwater/rain_events.py     all parts, or one of: stroke survive same events signs hard years half. 35 s at most. Seeds as in rain_order.yaml
+choices: >
+  Synthetic. The three hills, four histories of 80 years, 0.7, 0.5 and 0.3 of days wet and the two orders of rain_order.yaml, big or small showers before long gaps: 72 runs, 18 means. Peat 0.3 m, both drains mended, the rule of empty_bog.yaml.
+  A stroke is a shower's rain, or a half or a quarter of it, put in at once at the middle of its time. Between strokes the engine's own step is used, once for the whole spell or in steps no longer than 4, 2, 1, 1/2, 1/4 or 1/16 day. A month's end ends a step, as rain and demand are by the month.
+  Every run begins from the same water in soil and store and carries its own. The truth is showers even through their day in steps of 1/16 day
+by hand: >
+  A store that drains at k S keeps P (1 - e^-kT) / (kT) of an even shower of T days at its end, and P e^-kT/2 of a stroke at the middle: the ratio is 2 sinh(kT/2) / (kT), or 1 + (kT)^2 / 24 for small kT. In n strokes T is T / n. Stepped, the same to five places
+result:  # worst miss of growth over the 72 runs, mm a year; means with the wrong sign, of 18; steps a month
+  quarter day: "0.003; 0; 122"
+  one step a shower and one a spell: "0.026; 1; 23"
+  one stroke, one step a spell: "0.033; 2; 32"
+  one stroke, steps to 4, 2, 1, 1/2, 1/4, 1/16 day: "0.021, 0.013, 0.009, 0.008, 0.007, 0.006; 0; 33, 37, 47, 77, 138, 504"
+  two strokes, one step; and to 1/16 day: "0.042; 1; 63. 0.002; 0"
+  four strokes, one step; and to 1/16 day: "0.040; 1; 125. 0.001; 0"
+  no stroke, even showers, steps of 1 and 1/2 day: "0.021, 0.009; 0; 31, 61"
+  verdict: "ONE STEP FOR A SPELL FAILS: 3 of 72 runs miss by over 0.03, one of the four turns from growth to loss that shower order alone brings is lost, and more strokes do not help. ONE STROKE AND STEPS OF A DAY OR LESS PASS: every run within 0.009 and all four turns kept"
+  what is at fault: "the long step and not the stroke. With fine steps between, the stroke alone costs 0.006 mm, two 0.002, four 0.001. The time empty is what goes wrong, by up to 0.55 points of 0.6 to 4.2 %: a long step cannot say when in it the store ran dry. Old peat out has 0.030 of the miss and litter in 0.003"
+  the rival: "TRUE AND SMALL"
+  signs: "the two runs still turned by a stroke with steps of a day truly grow by 0.0010 and 0.0002 mm a year, which is nought; quarter-day steps turn the second too"
+  single years: "within the mark: quarter day 99.9 %, one stroke with steps of a day 97.8, one step a spell 90.0; worst miss 0.05, 0.27, 0.73 mm"
+  far drier, 0.2 and 0.1 of days wet:  # 48 runs, growth from -0.66 to +0.11 mm; the ways were not chosen on these
+    result: "one stroke with steps of a day: 48 within the mark, worst 0.023, no sign changed, 36 steps a month. Steps of 2 days: 44, worst 0.032, one sign. One step a spell: 12, worst 0.13, three signs. Even showers in steps of a day: 40"
+where the law by hand gives way:
+  the bog's own k: "71 to 268 a day when full, 1.8 to 6.9 with 40 mm gone and 0.05 to 0.18 with 60. So (kT)^2 / 24 is under 1 % only when the store has lost some 50 mm; above that it is no small number and the law means nothing"
+  "with soil or store to take it": "the error is nought and not quadratic: 5 mm after 3 dry days, 20 mm after 30 and 40 after 30 on the slow steep hill are kept whole either way"
+  near the brim: "a day later a stroke has kept 0.6 to 3.0 mm less than an even shower, much the same for 20 mm as for 80: what stands high drains until the store is where it would have been, and forgets how it was filled"
+  over the brim: "80 mm at a stroke within 3 days of full sends 16 to 39 mm over the surface where the even shower sends none, yet keeps only 2.4 to 3.0 mm less, for the even one sheds as much sideways. So the runoff is false and the water left is nearly right: up to 5 mm a year here and 60 in the driest histories"
+cost:
+  steps: "a stroke with steps of a day asks 47 a month for 122, and with the moves of shed water inside a step 56 for 131, both at most; 0.11 s for 0.28 for all 72 runs. In drier months 36. The engine has 20 now"
+decision: >
+  Quiet days cannot be skipped, but they can be taken a day at a time. For peat under 0.6 m: one stroke a shower and steps of a day at most, in place of the quarter-day steps of rain_days.yaml and rain_order.yaml, at 2.6 to 3.4 times fewer steps.
+  Do not read runoff over the surface from it, nor single years. Two strokes and quarter-day steps where either is wanted
+the least test: "the wet steep hill at 0.5 wet: big before long grows and small before long does not, in the mean of four histories, +0.064 and -0.004, each within 0.01 mm. One step a spell turns another hill's sign: 800 mm on 300 m at 0.2 at 0.3 wet with small before long, +0.009"
+main: "origin/main is at db83385 still; its rule that counts months whole is as told in rain_order.yaml"
+checks: "even showers in steps of 1/4, 1/8, 1/16 day against 1/32: 0.0037, 0.0016, 0.0006 mm and 0.066, 0.028, 0.012 points empty at worst. The calendar here against rain_order's: 1e-13. Water lost under 1e-7 mm on every way; litter in and old peat out make the change. The recession was refined to 1/16 day"
+failures:
+  - "a step of no length met a rise without end where water touches the soil and gave no number; the rise is nought in no time"
+  - "in most ways more strokes with one step a spell are worse and not better: they mend the small error and leave the great one"
+care: "made-up hills and weather, peat frozen, one soil. Showers last a day; shorter ones are nearer a stroke, and would truly run over the brim. Steps between strokes are the engine's, whose evaporation is taken at a step's end: a solver that finds the moment the store runs dry might skip days, and was not built"
+Cost: "35 s here, the parts side by side"

@@ -1,0 +1,27 @@
+issue: 51
+status: building
+question: "How far from the stream must rain be known to tell the size and timing of the outflow's swing within 10 %? Is the first diffusion length enough? Or does rain farther inland still matter, since it comes late and can work against the nearer rain?"
+run: |
+  uv run python experiments/groundwater/rain_reach.py     all parts, or one of: checks pairs depth bigger worst. Seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The flat strip of 300 m of loam of rain_beat.yaml, in its repeating state. Rain has one mean everywhere and swings from nought to twice that. In each pair it beats together over the whole hill, or turns the other way inland of r = c d, d = sqrt(2 D / w): 3.12 m at 30 days, 5.41 at 90, 10.89 at 365.
+  The forecast sees the mean of the rain from the stream to r alone and gives it the uniform hill's tanh(z) / z, so it says the same of both. The error is the size of the complex difference over the uniform swing
+by hand: >
+  On an endless hill rain at x reaches the stream as e^-(1+i)x/d: fainter by e and a radian later for each d. Summed from r inland that is e^-(1+i)c of the uniform swing. Turning it over changes the outflow by 2 e^-(1+i)c, so the error is 2 e^-c, and under 10 % from c = ln 20 = 2.996.
+  On the strip the part is sinh(k (L - r)) / sinh(k L), k = (1 + i) / d, the same to five places while the hill is some ten d long
+result:  # c 0.5, 1, 2, 3, 4; the same at all three periods to 0.01 %
+  error: "121, 73.6, 27.1, 9.96, 3.67 %"
+  verdict: "the first diffusion length FAILS, by 74 %. The shallowest tried that passes is c = 3, by a hair: 9.36 m at 30 days"
+  size and lag apart, 30 days: "forecast over the reversed swing +71, +16, -12, -9, -2.4 % in size; +8.0, +3.8, +1.0, +0.06, -0.13 days in lag. At c = 1 the reversed outflow peaks with the rain by the stream, 0.07 days before it, where the forecast has 3.75 days after"
+  scaling: "the least depth is 9.35 m at 30 days, 16.19 at 90, 32.61 at 365: 1.707 m times the root of the period in days, 3, 5 and 11 % of the hill. It holds to ten years, 103 m; at a hundred the divide is felt"
+  the rival: "holds inside c = 3 and not beyond. The pair where the beat is alike everywhere is told exactly at any depth, so it alone would have passed a gauge of no depth"
+the surprise: "reversing inland rain makes the outflow swing MORE wherever cos c < e^-c, from c = 1.293 to 4.721, most at 2.199: +14.45 %, found so on the resolved strip at all three periods. Rain from beyond a quarter turn, x = 1.57 d, comes so late that it pulls against the nearer rain; turned over, it helps. The least is at 0.416, -42.8 %"
+beyond the pair:
+  rain inside taken for all there is: "both of the pair are then off by e^-c, 5.0 % at c = 3, and pass from c = ln 10 = 2.303, 7.19 m at 30 days. With the rain inland unknown it is better to count it as nought than as like the near rain"
+  any beat inland, of any lag up to full size: "at worst (1 + sqrt 2) e^-c: 12.0 % at c = 3, passing from 3.184, 9.94 m at 30 days"
+  rain uneven inside the depth: "a plain mean fails however deep. With the near half beating one way, the far half the other and none inland, the mean is nought and so is the forecast; the outflow swings by 30, 74, 102, 113 % of the uniform at c = 1, 2, 3, 4. A deeper mean is worse. The weight must fall as the kernel does"
+so: "for a beat of T days the stream listens to about 1.7 sqrt(T) m of this loam, three depths and not one, and hears the inland part turned about. Mean flow still comes from the whole hill: this is of the swing alone"
+checks: "20, 40, 80 cells to a depth, boundaries on faces: worst swing off the closed form by 7.9e-4, 2.0e-4, 4.9e-5; rain less outflow over a cycle 5e-12 at most, with storage at 1,000 moments the same; lowest flow and head 0.971 of their means, nothing clipped"
+failures: []
+care: "the swing is 0.7 to 2.6 % of the rain's, so 10 % of it is little water. Metres are of flat loam 0.5 m deep and go as the root of transmissivity over yield. The engine sees no rain by metres from the stream, so this sets no rule for it; it says that one place's rain may stand for its hill at these beats. Linear, no plants, nothing over the ground"
+Cost: "3 s here, the parts side by side"

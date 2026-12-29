@@ -1,0 +1,43 @@
+issue: 63
+status: building
+question: "The engine lets roots draw on water standing anywhere in 0.3 m of peat. If they ended higher, would they still get the same in 30 days of July within 2 mm? Or does falling water part from them and stay behind, just when the soil begins to fail?"
+run: |
+  uv run python experiments/groundwater/short_roots.py     all parts, or one of: hand table bonus every rule years half. 13 s at most. Only `years` has made-up weather, seeds as in rain_order.yaml
+choices: >
+  Synthetic. Hills, July and states of slow_roots.yaml: 40, 70 and 90 mm in all, with half or all of what can stand underneath. Roots end at 0.15, 0.20 or 0.25 m or at the foot, 0.3. Above their tips they draw as they like, below them nothing.
+  Only the draw straight from the store ends there. The soil gives as before from all its 0.3 m, and what drains and what standing water wets are as before. No water climbs from the store to tips above it: by the engine's own rule for this peat that is 0.04 mm a day at most.
+  Added: every state with totals of 5 to 160 mm, and the 72 runs of 80 years of soft_moss.yaml
+by hand: >
+  dG/dt = -k G - q: water falls from G0 to Gc, where the tips are, in t = log((k G0 + q) / (k Gc + q)) / k days, and (G0 - Gc) / q as k goes to 0. Stepped to 0.001 day.
+  Roots cannot miss more than about what stands under their tips: 0.17 mm for each mm of peat, so 2 mm under 0.288 m
+result:
+  verdict: "ROOTS MUST REACH 0.288 M OF 0.3. Those to 0.15, 0.20 and 0.25 m miss over 2 mm in 17 of the 18 pairs, and up to 11.8, 11.2 and 7.6 mm"
+  shallowest that will do: "0.2876 m for the pairs asked for; 0.287 to 0.288 for every state, in 10, 30 or 60 days alike. It is the 12 mm of peat that hold 2 mm, and the rule by hand gives it"
+  missed, mm:  # by hill, with all that can be underneath; roots to 0.15, 0.20, 0.25 m
+    40 mm in all: "10.9, 10.9, 7.6; 10.6, 10.6, 7.4; 7.6, 7.6, 5.8"
+    70: "11.8, 11.2, 7.4; 10.5, 10.2, 7.0; 5.8, 5.7, 4.7"
+    90: "9.7, 9.7, 7.2; 8.3, 8.3, 6.8; 3.4, 3.4, 3.4"
+  the pair that passes: "the fast hill at 90 mm with half underneath, 1.3 mm at all three depths; the rest miss 2.8 mm and more"
+  the bonus of water underneath on dry ground:  # 40 mm in all, all that can be underneath less none; roots to the foot, 0.25, 0.15 m
+    800 mm, 100 m at 0.05: "+2.2, -5.5, -8.8"
+    800 mm, 300 m at 0.2: "+1.6, -5.8, -9.0"
+    1,140 mm, 100 m at 0.2: "-1.3, -7.1, -9.0"
+    gone: "at all three depths; it needs roots to 0.29 m"
+  cut off:  # all underneath, roots to 0.25 m: day, mm left behind then, drained of them by day 30; by hill
+    40 mm: "3.9, 8.5, 4.2; 3.6, 8.5, 5.1; 2.1, 8.4, 8.4"
+    70: "10.8, 8.5, 3.3; 9.4, 8.5, 4.3; 4.4, 8.5, 8.5"
+    90: "14.3, 8.5, 2.9; 12.5, 8.5, 3.8; 5.3, 8.5, 8.5"
+    roots to 0.15 m: "are in the water at the start only at 90 mm with all underneath, and for 0.6, 0.4 and 0.2 days; 24 to 25 mm are left behind"
+  who has what was missed: "the drains, all of it, on the fast hill. On the slow hills 0.4 to 0.9 of it still stands there after 30 days, late and not lost"
+  when stress starts: "roots to 0.25 m, all underneath: day 4, 4 and 2 at 40 mm for 11, 11 and 8; day 14, 12 and 5 at 90 for 24, 23 and 16"
+  the rival: "TRUE. How fast roots drink hardly matters and how deep they go does: the soil begins to ask late, when the water has already fallen"
+  the day by hand and by the engine: "off by up to 2.8 days, with the demand of the first day or the mean. The first water, over 0.2 m, goes faster than any one k says; for tips at 0.25 m it is within 2.3"
+  in made-up weather: "roots to 0.25 m or less make peat grow more, by up to 0.17 mm a year, 16 of 72 runs by over 0.03, all at 0.1 of days wet; ten signs change and 4 of the 6 turns by the order of showers are kept. The water they leave keeps the old peat wet. At 0.5 and 0.3 wet it is 0.014 at most, and on the fast hill nothing at all. Drawn: 0.3 mm a year less in the mean and 2.1 at worst, for soil under half full with water beneath it is seldom met"
+decision: >
+  Yes: an engine that says what stressed plants draw needs the depth their roots reach written down, for now it takes 0.3 m, the foot, without saying so. It matters for a dry month and, for peat, only where few days are wet.
+  Set no depth from this. Moss has no roots and sedges' go deep, so it is a question of plants and of measured roots by depth in peat; until then, keep full depth and say it is taken
+the least test: "800 mm, 100 m at 0.05, 40 mm with 13.6 underneath: 28.6 mm drawn in 30 days with roots to the foot and 21.0 with roots to 0.25 m. A ceiling on speed alone would have to be near 0.1 mm a day to give it"
+main: "origin/main is at 04838d3: upward support on chalk floodplains; nothing in these bogs changes"
+checks: "both stores close by themselves to 1e-9 mm. Steps of 1/16 and 1/32 day against 1/64: drawn 0.07 and 0.03 mm, what short roots miss 0.016 and 0.006, drained 0.12 and 0.04, the day cut off 0.08 and 0.03. The earlier experiments tell the same as before with roots to the foot"
+care: "tips all at one depth; roots that thin with depth would miss less than a cut there and are nearer the truth. The soil still gives from below the tips, so short roots are dealt with too kindly. One soil in one layer, an even July, states set by hand, peat frozen at 0.3 m. The step in the engine that would let water climb a few cm was not turned on, for its rate here is next to nothing; looser peat could lift more"
+Cost: "13 s here, the parts side by side"
