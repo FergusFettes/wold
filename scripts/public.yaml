@@ -161,6 +161,8 @@ in:
   - experiments/river_pass.py
   - experiments/river_recorded.yaml
   - experiments/river_size.py
+  - experiments/survey_width.py
+  - experiments/survey_width.yaml
   - experiments/river_stage.py
   - experiments/river_width.py
   - experiments/river_width_floods.py

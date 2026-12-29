@@ -1,0 +1,50 @@
+status: building
+issue: 11
+code: d2bb235
+question: Does typical survey width from mean and specific flow reach the 3.3 mark of 70% within a factor of 1.5?
+why: >
+  The old rule overestimates width in October to April (river_width_floods.yaml).
+  Survey timing within a month is unknown. Estimate typical wetted width independently
+  of the monthly hydraulic calculation. At equal flow, allow a wetter, smaller basin
+  to have a wider channel. Bankfull width is a different measurement.
+run: uv run python experiments/survey_width.py LINES DATA STORE [new-paired-deltas.csv]
+cost: local CPU, 6 seconds, one BLAS thread
+inputs:
+  LINES: britain-recorded-3f8ee24f.npz
+  DATA: directory with river_survey.csv, England, build and spent test only, Environment Agency OGL v3
+  STORE: gb-v1/natural at 1 km, static open_water_fraction
+method: >
+  Use the matching and factor error of check 3.3. Minimise smoothed absolute log error.
+  Leave out each of five sets of 50 km build blocks as in river_size.py. For spent sites use
+  all build sites to fit, and score Network.survey_width with rounded coefficients.
+  The mapped variant adds log(1 + mapped inland water area / expected area) over a
+  3 km square. Expected area sums 50 m times width at mean flow over river pixels.
+  This coarse proxy includes lakes and assumes one pixel length per channel pixel.
+  The optional CSV gives paired hit differences by matched row, in survey order.
+uncertainty: >
+  Pair sites within each resampled 50 km block. Take the outer limits of three
+  90% bootstrap intervals (seeds 1, 2 and 3, 2000 draws each). These describe
+  variation across blocks with predictions fixed. They exclude refitting uncertainty.
+columns: [sample, n, monthly, constant, area_only, mean_only, mean_and_specific, plus_mapped_area]
+hits:
+  - [build_cv, 983, 0.6297, 0.3266, 0.5117, 0.6460, 0.6541, 0.6562]
+  - [spent, 933, 0.6420, 0.3269, 0.5080, 0.6602, 0.6581, 0.6656]
+paired_percentage_points: # mean and specific flow minus comparator, [difference, low, high]
+  build_cv:
+    monthly: [2.44, 0.64, 4.25]
+    mean_only: [0.81, -0.54, 2.27]
+    plus_mapped_area: [-0.20, -1.18, 0.81]
+  spent:
+    monthly: [1.61, 0.00, 3.37]
+    mean_only: [-0.21, -1.53, 1.11]
+    plus_mapped_area: [-0.75, -1.68, 0.14]
+decision: >
+  Keep the network-only estimate optional. Adding specific flow has no clear
+  advantage over mean alone. The extra map input also has no clear gain.
+  All miss the mark. This does not bound what a survey can tell.
+  The spent sites informed exploration. Neither split confirms the rule.
+  Use these dimensions only as context for habitat surveys.
+next: >
+  Compare direct channel widths from OS VectorMap District water polygons using
+  experiments/river_width.py with the network estimate at build sites. Report
+  coverage and keep the network estimate wherever no polygon can be matched.
