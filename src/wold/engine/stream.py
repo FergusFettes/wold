@@ -145,6 +145,21 @@ def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike,
     return Streams(share, mm[:, None] * months[:, None, :], index)
 
 
+def bankfull_ratio(chalk, ends, area_ratio, slope_ratio, powers):
+    """Bankfull flow divided by mean flow for use in under_plain.
+
+    Interpolate the two ratios for no chalk and all chalk by basin share.
+    Scale the excess above mean flow by basin area and channel slope relative
+    to the reference basin. Zero powers recover the chalk rule.
+    """
+    share = np.asarray(chalk, float)
+    area, slope = np.asarray(area_ratio, float), np.asarray(slope_ratio, float)
+    if not (np.all((0 <= share) & (share <= 1)) and np.all(area > 0) and np.all(slope > 0) and min(ends) >= 1):
+        raise ValueError("need a chalk fraction, positive area and slope ratios and bankfull at least mean flow")
+    base = ends[0] + (ends[1] - ends[0]) * share
+    return 1 + (base - 1) * area ** powers[0] * slope ** powers[1]
+
+
 def under_plain(flow, deep, lag_days, bankfull=BED["bankfull_x_mean"]) -> np.ndarray:
     """How far (m) ground water under a floodplain stands below it, (years, places, 12), from the river's `flow` by month, the same shape, and its
     depth `deep` (places,) at mean flow, m. The river fills its bed to the plain at `bankfull` times its mean flow (a number, or one a place) and is deep as its flow to a power; the
