@@ -1,0 +1,43 @@
+issue: 63
+status: building
+question: "Moss asks 0.7 as much water once it lies over 0.15 m above the water. If it came to that by degrees and not at once, would thin peat grow the same within 0.03 mm a year? Or does the water stay so long near 0.15 m that rounding the step changes what is drawn?"
+run: |
+  uv run python experiments/soft_moss.py     all parts, or one of: hand same runs signs edge where day half. 45 s at most. Seeds as in rain_order.yaml
+choices: >
+  Synthetic. Hills, orders, histories, shares of wet days and strokes of dry_alarm.yaml: 72 runs of 80 years, 18 means, peat 0.3 m. Steps of 1/16 day throughout. The slope falls in a line from 1 to 0.7 over a width with 0.15 m at its middle: 2, 5 and 10 cm as asked, and 15, 20 and 30 to find where it breaks. The last is as wide as the peat is deep.
+  A spell runs from one stroke to the next. On the switch's own water it is worked out what each slope would have asked instead, by kind of spell
+by hand: >
+  With u the depth from the middle, slope less switch is -D (1/2 + u/W) above and D (1/2 - u/W) below, D being 0.3: odd about the middle. Water that falls at an even speed is as long at u as at -u, so over a whole crossing the two draw the same.
+  Let it stay r0 + r1 u days a metre. The even part gives nothing and the rest E D r1 W^2 / 24: more is drawn if it falls slower the deeper it is. A crossing stopped at the middle has E D r0 W / 8 less, and one begun there E D r0 W / 8 more.
+  Here it stays 26, 20 and 7 days a metre at 0.15 m on the three hills with the soil wet, and 5 times as long at 0.20 m, 3.5 times less at 0.10. In July a whole crossing of 5 cm costs 0.065, 0.050 and 0.016 mm by slices and 0.059, 0.046 and 0.015 by the rule; at 10 cm the rule is a fifth short, for the staying grows faster than a line
+result:  # slope less switch; worst miss of growth, mm a year, of runs; of means; runs of 72 over 0.03; pairs kept of the 6 in which order alone turns growth to loss
+  2 cm: "0.0002; 0.0001; 0; 6"
+  5 cm: "0.0012; 0.0008; 0; 6"
+  10 cm: "0.0055; 0.0037; 0; 6"
+  15 cm: "0.017; 0.011; 0; 6"
+  17 cm: "0.023; 0.015; 0; 6"
+  18 cm: "0.027; 0.018; 0; 5"
+  19 cm: "0.032; 0.021; 2; 5"
+  20 cm: "0.037; 0.024; 3; 5"
+  30 cm: "0.161; 0.104; 53; 2"
+  verdict: "THE SWITCH MAY BE ROUNDED UP TO 17 CM. All three widths asked for pass by five times or more. The turns go first, at 18 cm, and the mark for runs at 19"
+  one turn at 15 cm: "a run that grows by 0.0008 mm a year turns to loss, which is nought; it makes a seventh pair"
+  the way it goes: "more is drawn and peat grows less in the mean on every hill at every width from 5 cm. At 10 cm 1.7 mm more of 350 a year, 3.6 at most; the store empty 0.02 points longer, 0.10 at most; old peat 0.0054 mm of the miss and litter 0.0003"
+  the rival: "TRUE OF THE WATER, NOT OF THE PEAT. In the wetter two the water stays 25 to 100 days a year within 5 cm under 0.15 m and 2 to 8 within 5 cm over it, so the slope does draw more. But the soil gives most of that, and the time empty hardly moves"
+which breaks the evenness first:
+  interrupted crossings: "FIRST, at 0.5 and 0.3 of days wet, at every width. The water lies under 0.15 m for 356 to 364 days a year: a shower mostly lifts it into the lower half of the slope or not to it at all, and it falls out again without the upper half to set against it"
+  slowing: "leads only at 0.1 of days wet, at 2 and 5 cm: even with interruption on the 300 m hill at 5, and not told on the fast hill at 2, where steps of 1/16 day are too coarse. From 10 cm interruption leads there too"
+  at 5 cm, mm a year:  # whole crossings; begun or ended inside; at 0.5, 0.3, 0.1 wet
+    800 mm, 100 m at 0.05: "0.05, 0.11, 0.19; 0.65, 0.46, 0.16"
+    800 mm, 300 m at 0.2: "0.03, 0.07, 0.13; 0.43, 0.33, 0.13"
+    1,140 mm, 100 m at 0.2: "0.04, 0.06, 0.07; 0.16, 0.13, 0.05"
+  stopped inside: "small, 0.03 mm less at most at 5 cm. It is spells begun inside that count"
+  foretold and found: "on the switch's own water the slopes would ask 0.36, 1.75 and 4.96 mm a year more at 5, 10 and 15 cm; let run, they draw 0.35, 1.71 and 4.78"
+decision: >
+  The depth of the water is enough to tell what moss asks, by a slope as by a switch: up to 17 cm wide growth does not know the difference. So the switch may stay, and a measured slope up to about 15 cm may take its place without other change.
+  It buys nothing in stepping: with steps of a day the switch misses by 0.008 mm and slopes of 2, 5 and 10 cm by 0.007 to 0.009, each against itself
+the least test: "800 mm, 300 m at 0.2, 0.3 of days wet, history 0: big before long grows by 0.0056 mm a year and small loses 0.0003; at 18 cm both lose. Means of 800 mm, 100 m at 0.05, 0.1 wet, fall by 0.0034 at 10 cm and 0.010 at 15"
+main: "origin/main is at a9187bb: names a set of rules, `cool`, that lets no blanket bog gather where the warmest month is over 14.5 degC. These hills have 14, and nothing here changes"
+checks: "with the switch the stepping is dry_alarm.py's to the last digit. Steps of 1/16 and 1/32 day against 1/64: growth 0.0005 and 0.0002 mm, time empty 0.010 and 0.004 points, drawn 0.16 and 0.05 mm a year; slope less switch 0.0002 and 0.0001 mm. Water lost under 1e-7 mm on every run; litter in and old peat out make the change"
+care: "made-up hills and weather, peat frozen, one soil. The middle is held at 0.15 m and the ends at 1 and 0.7; a slope off its middle is another matter, not tried. No measured moss was looked at, so nothing here says how wide the true slope is. In thicker peat the water may lie elsewhere"
+Cost: "45 s here, the parts side by side"
