@@ -56,9 +56,10 @@ def _parse(arm: str):
     clog, spread, clay, *extra = arm.split(":")
     raw = next((e for e in extra if e.startswith("raw")), "")
     bp = "bp" in extra
-    assert clog in ("exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp"}
-    return clog, spread, clay, RAW_K[raw], bp
+    ds = "ds" in extra
+    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds"}
+    return clog, spread, clay, RAW_K[raw], bp, ds
 
 
 def save(path, out, target=SAVED):
@@ -101,7 +102,7 @@ def mark(table):
 
 def _one(args):
     path, s, way, drain, pslope, there, tight_m, hill_m, clayey_flag, fines, lat, arm, seed = args
-    clog, spread_on, _, raw_k, bound_peat = _parse(arm)
+    clog, spread_on, _, raw_k, bound_peat, double_slope = _parse(arm)
     n, m = len(s), way.shape[1]
     with np.load(path) as z:
         p_all, at_fn = nation.take(z, s)
@@ -137,7 +138,7 @@ def _one(args):
         eligible = there & (tight_m | hill_m)
         spread_kw = dict(spread_once=spread_on == "once", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
-    clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR
+    clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
     clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
     # Reproduce the PR 88 comparison, including its single slope and hill layer.
     pet = {"warmth": 0, "sun": 1}[PROFILES["integration"].evaporation]
@@ -149,6 +150,7 @@ def _one(args):
         washes=peat.WASHED,
         warmest=peat.BLANKET_WARMEST,
         bound_peat=bound_peat,
+        double_slope=double_slope,
         side_k=peat.HILL_K,
         clogs=clogs,
         clog_ratio=clog_ratio,

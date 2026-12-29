@@ -94,6 +94,9 @@ def test_side_k_and_clogs_drain_slopes_and_match_the_engine_mark():
     assert lost0 < 1e-7 and lost1 < 1e-7
     assert drained[-1, 0, 0] < plain[-1, 0, 0]  # non-clayey drains much faster and grows less bog
     assert drained[-1, 0, 1] > drained[-1, 0, 0]  # clayey stays slower than HILL_K * exp(age/clogs)
+    # clayey also applies when side_k is set with clogs=0
+    k_noclog = peat._hill_k(steep, peat.HILL_K, 0.0, np.array([False, True]), 0)
+    assert k_noclog[0, 0] == pytest.approx(peat.HILL_K) and k_noclog[1, 0] < peat.HILL_K
     # Validation guards
     with pytest.raises(ValueError, match="clogs"):
         peat.bogs(steep, _air, clogs=peat.CLOG_YR)

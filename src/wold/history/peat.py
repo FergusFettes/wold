@@ -173,10 +173,10 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
         else:
             mult = np.exp(max(age, 0) / clogs)
         k = k * mult
-        if clayey is not None:
-            clay = np.asarray(clayey, bool)
-            clay = clay[:, None] if clay.ndim == 1 else clay
-            k = np.where(clay, _look(p.texture, (2,))[..., 0] / 1000 * CORE_SCALE, k)
+    if clayey is not None:
+        clay = np.asarray(clayey, bool)
+        clay = clay[:, None] if clay.ndim == 1 else clay
+        k = np.where(clay, _look(p.texture, (2,))[..., 0] / 1000 * CORE_SCALE, k)
     return k
 
 
