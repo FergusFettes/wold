@@ -1,0 +1,62 @@
+status: building
+question: Can snow cover less ground while keeping more water until spring? See snow_days.yaml and wold issue 12.
+rule: >
+  Use the third daily rule of snow_days.py. Move a fraction of fresh snowfall
+  from three quarters of a cell into the other quarter. Melt separately at
+  the same rate. Count a day when the larger patch holds at least 1 mm water.
+  Snow in the hollow alone cannot cover half the ground. Each day's rain and
+  melt go to the soil together, summed by month.
+priors: >
+  Use height as a proxy for exposure. No transfer below 200 m, rising linearly
+  to the stated fraction at 400 m. These are the card boundaries. The area
+  and fractions are guesses. After trying 50 and 80 percent, try 60 percent
+  between them. Then limit the extra depth to 120 mm water (one metre
+  at 120 kg/m3 as in snow_days.yaml). Excess stays on the larger patch.
+cold:
+  design: >
+    Cross January means of -3, 0 and 3 degC with 80, 160 and 320 mm each month,
+    sinusoidal warmth peaking 10 degrees higher in July. Repeat for 30 years.
+  failure: >
+    At -3 and 320, moving 80 percent adds 210, 209 and 204 mm water per year
+    to September storage over uniform snow (last minus first over 29 years,
+    seeds 0, 1, 2). Even 60 percent leaves snow in 29, 26 and 28 Septembers.
+    With the limit this falls to 6, 7 and 7 and the end to end gain is zero.
+    This stress test says nothing about the frequency of that climate.
+rivers:
+  sample: >
+    As rain_passes.py, 143 building basins, 27881 cells of which 870 are
+    at least 400 m up. Use 2001 to 2019 flows with at least 25 days per month
+    and ten years for each calendar month (140 gauges). Coldest 14 by area
+    mean winter temperature span 2.47 to 2.96 degC.
+  method: >
+    Repeat monthly climate normals for eleven years. Draw daily weather
+    as in snow_days.py, one shared sequence per seed. Drop the first year.
+    Feed average monthly liquid to the grass soil engine with snowfall
+    disabled by flooring temperature at 3 degC. Scale to the same annual
+    runoff and apply the same rock delay as snow_rivers.py. Compare winter
+    over summer flow using the median factor out, larger of ratio or inverse.
+    Monthly engine controls (all, cold) are 1.376, 1.274 for month_mean and
+    1.371, 1.271 for drawn_days. The latter approximates snowfall only.
+  paired: # seeds 0, 1, 2. Medians over cells or gauges, then subtract uniform within seed.
+    uniform high days: [40.2, 40.55, 43.85]
+    uniform cold factor: [1.26428, 1.26675, 1.26733]
+    high days change at 50 percent: [-10.5, -11.05, -12.95]
+    high days change at 60 percent: [-13.75, -14.8, -16.7]
+    high days change at 80 percent: [-25.9, -26.55, -28.35]
+    60 percent with limit:
+      under 200 m days change: [0, 0, 0]
+      200 to 400 m days change: [-2.4, -2.7, -2.3]
+      high days change: [-13.65, -14.8, -16.65]
+      high February water change mm: [1.425, 0.385, 3.626]
+      all factor change: [-0.00170, -0.00141, -0.00205]
+      cold factor change: [-0.00523, -0.00462, -0.00603]
+  cost: 39 s for five arms and three seeds on two CPU threads, peak 526 MiB
+limits: >
+  Days here are predictions on basin climate normals. Do not multiply the
+  old 1.91 by their relative change. The rivers are warmer than the case of
+  concern and even the monthly drawn_days control improves here. Depth on
+  grazing ground and actual wind redistribution remain unknown.
+next: >
+  Run snow_drifts.py grid on the 3893 build cells (swarm issue 35).
+  If the limited rule clears all three bands, repeat the seasonal flow
+  comparison on the original 195 build gauges (swarm issue 36).
