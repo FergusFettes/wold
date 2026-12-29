@@ -67,22 +67,25 @@ def rules(e, j):
 
 
 @nb.njit(nogil=True)
-def stride(own, kind, move, cells, wide, slope, pr, pet, white, thaw, parts, falls, thick):
+def _stride(own, kind, move, cells, wide, slope, pr, pet, white, thaw, parts, falls, thick):
     """Months of `pr`. `kind` 0: one store by the engine's leak. 1: `move` carries the cells' water one step on. 2: loose peat that runs downhill, cell by cell from the top.
     By month: hill's mean depth to water (no deeper than the floor), the same by the engine's count, share of time and ground within 0.1 m, roots under water,
-    mm gone sideways, mm over the surface, mm drawn, share of time the store is empty, mean depth no deeper than `thick`. Then each cell's depth by month, and the water unaccounted for.
-    `parts`: the steps of a month, as shares of it; `falls`: the share of the month's rain in each, a row for each month and round again."""
+    mm gone sideways, mm over the surface, mm drawn, share of time the store is empty, mean depth no deeper than `thick`, and at the month's end mm in the store and in the soil. Then each cell's depth by month, and the water unaccounted for.
+    `parts`: the steps of a month, as shares of it, a row for each month and round again; one of no length takes in its rain at a stroke; `falls`: the share of the month's rain in each, a row for each month and round again."""
     cap, cap_top, depth, k, hb, lam, top_roots, base, sy, seep, loose, fall, sy_table, top_table, recession, height, demand, moss = own
     full = _full(base, sy, loose)
     low = max(depth * (1 - cap_top / max(cap, 1e-9)), 1e-9)
     w, sub, snow, held, table = np.full(cells, cap_top), np.full(cells, cap - cap_top), np.zeros(cells), np.zeros(cells), 0.0
-    out, each = np.zeros((10, pr.size)), np.zeros((pr.size, cells))
+    out, each = np.zeros((12, pr.size)), np.zeros((pr.size, cells))
     began, books = w.sum() / cells + sub.sum() / cells, 0.0
     before, fulls = np.zeros(cells), np.zeros(cells)
     for m in range(pr.size):
         c = m % 12
-        for part in range(parts.size):
-            dt = parts[part]
+        row = m % parts.shape[0]
+        for part in range(parts.shape[1]):
+            dt = parts[row, part]
+            if dt <= 0 and falls[m % falls.shape[0], part] <= 0:
+                continue
             shut = 1 - math.exp(-DAYS * dt / seep)
             gain, shed, over_all = 0.0, 0.0, 0.0
             for i in range(cells):
@@ -91,7 +94,7 @@ def stride(own, kind, move, cells, wide, slope, pr, pet, white, thaw, parts, fal
                 if perched:
                     below = min(below, _depth(held[i], base, sy, loose))
                 before[i] = below
-                reach = eq.rise_max(below - depth, k, hb, lam) * DAYS * dt
+                reach = eq.rise_max(below - depth, k, hb, lam) * DAYS * dt if dt > 0 else 0.0  # without end where water touches the soil
                 if perched:
                     reach = min(reach, held[i])
                 q = demand * (DRY if moss > 0 and below > DRY_M else 1.0)
@@ -163,17 +166,26 @@ def stride(own, kind, move, cells, wide, slope, pr, pet, white, thaw, parts, fal
             gain += shed
             out[5, m] += shed
             out[6, m] += over_all
-            table, ran = eq.table(table, gain, top_table, DAYS * dt, recession)
+            if dt > 0:
+                table, ran = eq.table(table, gain, top_table, DAYS * dt, recession)
+            else:
+                table, ran = table + gain, 0.0
             out[4, m] += ran + over_all
+        out[10, m], out[11, m] = held.sum() / cells, (w.sum() + sub.sum()) / cells
         books += pr[m] - out[4, m] - out[7, m]
     left = (w.sum() + sub.sum() + snow.sum() + held.sum()) / cells + table
     return out, each, books - (left - began)
 
 
+def stride(*given):
+    """`_stride`, with one row of `parts` for every month if it has but one."""
+    return _stride(*given[:10], np.atleast_2d(given[10]), *given[11:])
+
+
 def walk(own, kind, move, cells, wide, slope, pr, pet, white, thaw, n, thick=0.0):
     """`stride` in `n` even steps a month with rain even through it, as the engine."""
     even = np.full(n, 1.0 / n)
-    return stride(own, kind, move, cells, wide, slope, pr, pet, white, thaw, even, even[None], thick)
+    return stride(own, kind, move, cells, wide, slope, pr, pet, white, thaw, even[None], even[None], thick)
 
 
 def sky(e):
