@@ -28,6 +28,9 @@ PARAMS = {
     "station_depth_exp": (0.40, "Leopold and Maddock 1953: and depth as flow^0.40"),
     "width_at_mean": (8.04, "measured: water width, m, at a mean flow of 1 m3/s. 984 of the least modified River Habitat Survey sites, England (Environment Agency, OGL v3; experiments/river_size.py). On land left out 62 % are within 1.5"),
     "width_exp": (0.458, "measured: as width_at_mean"),
+    "survey_intercept": (2.251752, "measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml)"),
+    "survey_flow_exp": (0.450535, "measured: as survey_intercept, slope on log mean flow"),
+    "survey_specific_exp": (0.092735, "measured: as survey_intercept, slope on log flow per square kilometre"),
     "bankfull_at_mean": (9.596, "measured: bankfull width, m, at a mean flow of 1 m3/s. 983 of the least modified River Habitat Survey build sites, England (Environment Agency, OGL v3; experiments/river_width_floods.yaml). On land left out 62 % are within 1.5"),
     "bankfull_exp": (0.366, "measured: as bankfull_at_mean"),
     "flood_days_intercept": (2.092, "measured: log flood days a year over the 1.5-year natural bank, fitted by L1 to 139 English build gauges (Environment Agency Hydrology API, OGL v3; experiments/river_width_floods.yaml)"),
@@ -276,6 +279,12 @@ class Network:
 
     def width(self, flow=None):
         return width(self.flow if flow is None else flow, self._mean(flow))
+
+    def survey_width(self):
+        """Typical wetted width (m) on a habitat survey, one per pixel. Use width() for monthly hydraulics."""
+        mean = self.mean.astype(float)
+        specific = mean / self.area_km2
+        return np.exp(P["survey_intercept"]) * mean ** P["survey_flow_exp"] * specific ** P["survey_specific_exp"]
 
     def bankfull_width(self):
         return bankfull_width(self.mean)

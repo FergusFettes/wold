@@ -136,6 +136,9 @@ def test_cut_split_by_basin_equals_the_whole(raw, tmp_path, width_rule):
         for k in whole:
             np.testing.assert_array_equal(whole[k], parts[k], err_msg=f"{mode} {k}")
         assert a == b
+        if width_rule == "rhs":
+            default, _ = habitats(raw, BOX, plan, "mosaic", runoff=rain, water_mode=mode)
+            assert not np.array_equal(default["site_fraction"], whole["site_fraction"], equal_nan=True)
     assert not list(tmp_path.glob("split-*"))
 
 

@@ -258,3 +258,22 @@ def test_flood_days_physical_ordering_and_bounds():
         rivers.flood_days(0.0, 0.0)
     with pytest.raises(ValueError, match="floodplain"):
         rivers.flood_days(0.0, 300.0, -0.1)
+
+
+def test_survey_width_uses_specific_flow_and_preserves_missing(net):
+    _, _, n = net
+    flow = np.ones_like(n.flow)
+    flow[0] = 0
+    flow[1] = np.nan
+    sample = replace(n, flow=flow, area_km2=np.full_like(n.area_km2, 100))
+    widths = sample.survey_width()
+    assert widths.shape == n.cell.shape
+    assert widths[0] == 0 and np.isnan(widths[1])
+    assert widths[2] == pytest.approx(np.exp(2.251752) * 0.01**0.092735)
+    assert replace(sample, area_km2=sample.area_km2 / 2).survey_width()[2] > widths[2]
+
+
+def test_hey_preserves_original_order():
+    flow = np.geomspace(1, 1e7, 200)
+    expected = habitat.P["width_coef"] * np.sqrt(habitat.P["bankfull_x_mean"] * flow * 1e3 / rivers.YEAR_S)
+    np.testing.assert_array_equal(habitat.channel_width(flow), expected)
