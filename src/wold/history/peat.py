@@ -85,7 +85,7 @@ def _roots(rate, water, sedge: bool):
     return wet - np.exp(-below) * np.expm1(-rate * water) / (rate * deep)
 
 
-def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=True, wastes=False, months=None, exposed=None, gathers=1.0):
+def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=True, wastes=False, months=None, exposed=None, gathers=1.0, raw_k=0.0):
     """Peat depth, m, after `years` with the water at `water` m down, one value for each of some years first. Litter rots slower the more it has
     rotted, dm/dt = -k m^2 / m0, until the water covers it. Litter and rot are averaged over the years and not the water, for they fall off so fast
     with depth that wet years bring most of the peat. `drowned`: litter rots on under the water until it is buried, which in peat that grows with its water
@@ -93,7 +93,10 @@ def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=T
     `wastes`: peat over the water and under LITTER_M rots as in air, till the top has come down to that over the water.
     `months`: warmth by month, months last; a bog's litter is then moss and other plants, each rotting by its own warmth. Roots, all of the other plants, take that litter's mean rot
     down to the water. With bounded litter paths, exposed gives the fraction of time the whole column is in air.
-    `gathers`: 0 where no litter is kept as peat, else 1."""
+    `gathers`: 0 where no litter is kept as peat, else 1.
+    `raw_k`: initial litter rot a year while `peat < BOG_M` (raw mineral soil before bog moss establishes); 0 uses LITTER_K throughout."""
+    if not np.isfinite(raw_k) or raw_k < 0:
+        raise ValueError("`raw_k` must be 0 or more")
     if exposed is None:
         rots = np.where(water > np.maximum(peat, LITTER_M), OXIC, rot).mean(0) * warmth(tas)
     else:
@@ -101,6 +104,8 @@ def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=T
     litter, reaches = made(tas) * DENSITY, gathers * made(tas) * DENSITY
     way = water + DROWNED * FADE_M * drowned
     if months is not None:
+        if raw_k:
+            raise ValueError("`raw_k` cannot be combined with `by_plant`")
         if np.any(sedge) or not (roots and drowned):
             raise ValueError("litter by plant is a bog's, with its roots and its rot under water")
         moss, rest = _by_plant(months, litter, np.maximum(way, 1e-6))
@@ -108,7 +113,8 @@ def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=T
         wet, others = _roots(rate, np.maximum(water, 0), True), _roots(rate, np.maximum(water, 0), False)
         left = PLANTS[0][0] * moss + (PLANTS[1][0] - sum(BOG_ROOTS)) * rest + BOG_ROOTS[0] * wet + BOG_ROOTS[1] * others
         return _kept_peat(peat, water, tas, years, rots, reaches * left, wastes)
-    rate = np.where(sedge, SEDGE_K, LITTER_K) * FRESH / np.maximum(litter, 1e-3)
+    bog_k = np.where(peat >= BOG_M, LITTER_K, raw_k) if raw_k else LITTER_K
+    rate = np.where(sedge, SEDGE_K, bog_k) * FRESH / np.maximum(litter, 1e-3)
     left = np.exp(-rate * (way))
     if roots:
         if not drowned:
@@ -174,7 +180,7 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
     return k
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, clog_ratio: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -184,17 +190,21 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `side_k`: m a day, today's sideways conductivity of mineral soil over a tight or perched floor (HILL_K for old hillside soil); None uses the texture's own.
     `clogs`: years in which young mineral soil's sideways conductivity falls toward `side_k` (CLOG_YR for pure exponential, or CLOG_ASYMP_YR with `clog_ratio=CLOG_RATIO` for asymptotic relaxation), except where `clayey` is true, which keeps CORE_SCALE times its texture conductivity.
     `clog_ratio`: ratio of fresh to mature conductivity for asymptotic clogging (`1 + (clog_ratio - 1) * exp(-t / clogs)`, scaled to 1 at today); 0 uses pure exponential `exp(age / clogs)`.
+    `raw_k`: initial litter rot a year while `peat < BOG_M` (raw mineral soil before bog moss establishes); 0 uses LITTER_K throughout.
     `spread_parts`: when > 1, places are grouped in contiguous blocks of `spread_parts` terrain parts (slowest-draining first); an established bog in part k-1 creeps laterally into part k at `spread_rate` (m/yr) over distance `spread_step` (m) while rain exceeds evaporation, warmest month <= `warmest`, and `spread_on` holds.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
     of peat in each active interval. With `spread_once`, only the first crossing
-    supplies peat, even if the receiver already has bog. Later losses stand. Parts update in order, so a newly reached part
-    can feed the next front in the same interval. This adds peat, not a transfer of water."""
+    supplies peat, even if the receiver already has bog. Later losses stand. A newly crossed part only passes the time remaining in the interval to the next front. This adds peat, not a transfer of water."""
     if closes and (p.perch is None or p.perch_leak is None):
         raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
     if clogs < 0 or (clogs and side_k is None):
         raise ValueError("`clogs` must be 0 or more, and needs `side_k`")
     if not np.isfinite(clog_ratio) or (clog_ratio and (clog_ratio <= 1 or not clogs)):
         raise ValueError("`clog_ratio` must be 0 or over 1, and needs `clogs`")
+    if not np.isfinite(raw_k) or raw_k < 0:
+        raise ValueError("`raw_k` must be 0 or more")
+    if raw_k and by_plant:
+        raise ValueError("`raw_k` cannot be combined with `by_plant`")
     if side_k is not None and not np.all(np.asarray(side_k, float) > 0):
         raise ValueError("`side_k` must be over 0")
     if spread_parts:
@@ -230,19 +240,27 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
             water, exposed = _exposure(peat, np.stack(list(levels)))
         else:
             water, exposed = np.stack([d.mean(-1) for d in levels]), None
-        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed, gathers=k["tas"].max(-1) <= warmest) - washes / 1000 / DENSITY * every, 0)
+        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed, gathers=k["tas"].max(-1) <= warmest, raw_k=raw_k) - washes / 1000 / DENSITY * every, 0)
         if spread_parts:
             pd = peat.reshape(runs, -1, spread_parts)
             wet_ok = np.broadcast_to(k["pr"].sum(-1) > k["pet"].sum(-1), peat.shape).reshape(pd.shape)
             cool_ok = np.broadcast_to(k["tas"].max(-1) <= warmest, peat.shape).reshape(pd.shape)
             clim_ok = wet_ok & cool_ok & s_on[None]
+            had_bog = pd >= BOG_M
+            carry = np.zeros(pd.shape[:-1])
             for part_i in range(1, spread_parts):
-                active = (pd[:, :, part_i - 1] >= BOG_M) & clim_ok[:, :, part_i]
+                dt = np.where(had_bog[:, :, part_i - 1], float(every), carry)
+                active = (dt > 0) & clim_ok[:, :, part_i]
+                was_below = crept[:, :, part_i] < s_step[None, :, part_i]
                 if spread_once:
-                    active &= crept[:, :, part_i] < s_step[None, :, part_i]
-                crept[:, :, part_i] = np.where(active, crept[:, :, part_i] + s_rate[None, :, part_i] * every, crept[:, :, part_i])
-                arrived = active & (crept[:, :, part_i] >= s_step[None, :, part_i]) & (pd[:, :, part_i] < BOG_M)
+                    active &= was_below
+                rate_i = s_rate[None, :, part_i]
+                step_i = s_step[None, :, part_i]
+                crept[:, :, part_i] = np.where(active, crept[:, :, part_i] + rate_i * dt, crept[:, :, part_i])
+                crossed = active & was_below & (crept[:, :, part_i] >= step_i)
+                arrived = active & (crept[:, :, part_i] >= step_i) & (pd[:, :, part_i] < BOG_M)
                 pd[:, :, part_i] = np.where(arrived, BOG_M, pd[:, :, part_i])
+                carry = np.where(crossed & ~had_bog[:, :, part_i] & (rate_i > 0), np.minimum((crept[:, :, part_i] - step_i) / np.where(rate_i > 0, rate_i, 1.0), dt), 0.0)
             peat = pd.reshape(runs, -1)
         updates = {}
         if closes:
