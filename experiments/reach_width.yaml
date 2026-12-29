@@ -1,0 +1,32 @@
+status: building
+issue: 11
+question: Can perpendicular widths across a reach bring 70% of survey predictions within a factor of 1.5?
+inputs:
+  LINES: britain-recorded-3f8ee24f.npz
+  sites: Environment Agency River Habitat Survey, England, OGL v3, build only
+  MAP: >
+    OS VectorMap District GB shapefile, os_vmd in src/wold/sources/registry.yaml,
+    checksum verified. Contains OS data © Crown copyright and database right 2026.
+run:
+  - uv run python experiments/reach_width.py MAP reach.csv
+  - OPENBLAS_NUM_THREADS=1 uv run python experiments/reach_fit.py LINES reach.csv deltas.csv
+method: >
+  A short pool may inflate twice the area divided by bank length. Find the nearest
+  water polygon within 25 m. Centre a 100 m circle on its nearest point and take
+  the long axis of the minimum rotated rectangle of the water in it. Cut across
+  this axis every 20 m from -80 to +80 m. At each of the seven interior stations,
+  turn the cut perpendicular to the line between neighbouring wet midpoints.
+  Measure only the continuous crossing containing the original midpoint.
+  Reject cuts that run out of line before leaving water. Use the median of
+  at least three widths. These distances and counts are exploratory choices.
+  Repeat with half and one and a half times the reach radius, scaling spacing
+  and line lengths with radius. Vary the matching distance independently.
+  A 10 m synthetic channel with a 40 m wide pool over 24 m gave 10.0 m
+  across the reach and 11.84 m by area.
+fit: >
+  Use check 3.3 matching and the five spatial folds and log width fit of
+  survey_width.yaml. Fit the polygon coefficient and flow terms anew for
+  each rule and fold. Without a width use the same mean and specific flow
+  fallback trained on all sites outside the fold. Deltas are primary hits
+  minus comparator hits by matched build row. Resample 50 km blocks with
+  replacement, refitting within the same folds for each draw.
