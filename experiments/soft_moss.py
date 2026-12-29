@@ -33,7 +33,7 @@ def _asks(z, wide):
 
 
 @nb.njit(nogil=True)
-def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first):
+def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, most):
     """Months as `dry_alarm._spells` tells them without an alarm. After month `first`, days spent by depth of water, the last bin empty; and for each width in `bands`
     what a slope of that width would ask more than the switch on this run's own water, mm, by kind of spell between strokes: falls through the whole band, stops in it, begins in it, or both; with how many of each and their days in the band."""
     cap, cap_top, base, sy, loose, sy_table, height, demand = own[0], own[1], own[7], own[8], own[10], own[12], own[15], own[16]
@@ -59,7 +59,7 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first):
             if held > EMPTY:
                 below = min(below, z)
             ends = max(height - table / (1000 * sy_table), 0.0)
-            w, sub, snow, held, table, before, fulls, over, leak, e, ran = _one((*own[:16], demand * _asks(below, wide), 0.0), w, sub, snow, held, table, rain, pet[c], white[c], thaw[c], dt, False)
+            w, sub, snow, held, table, before, fulls, over, leak, e, ran = _one((*own[:16], demand * _asks(below, wide), 0.0), w, sub, snow, held, table, rain, pet[c], white[c], thaw[c], dt, False, most)
             if dt <= 0:
                 began = _depth(held, base, sy, loose) if held > EMPTY else base
             elif m >= first:
@@ -88,20 +88,20 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first):
     return out, time, more, books - (w + sub + snow + held + table - cap)
 
 
-def moss(key, wide, longest=FINE):
+def moss(key, wide, longest=FINE, most=np.inf):
     h, share, order, seed = key
     e = engine(ground(HILLS[h], THICK, TABLE))
-    got = _months(rules(e, 0), rains(HILLS[h][0], seed, YEARS).ravel(), PET, *sky(e), *cal(share, seed, order, longest), THICK, wide, np.array(WIDE), 12 * FIRST)
+    got = _months(rules(e, 0), rains(HILLS[h][0], seed, YEARS).ravel(), PET, *sky(e), *cal(share, seed, order, longest), THICK, wide, np.array(WIDE), 12 * FIRST, most)
     assert abs(got[-1]) < 1e-7, got[-1]
     return got
 
 
 @cache
-def runs(wide, longest=FINE):
+def runs(wide, longest=FINE, most=np.inf):
     """By run: growth, by litter, by old peat, mm a year; % of time empty; mm a year drawn, gone sideways; days by depth and what the slopes would ask, a year."""
     for k in KEYS:
         cal(k[1], k[3], k[2], longest)
-    got = side_by_side(lambda k: moss(k, wide, longest), KEYS)
+    got = side_by_side(lambda k: moss(k, wide, longest, most), KEYS)
     years = YEARS - FIRST
     late = [g[0][:, 12 * FIRST :] for g in got]
     row = [[*(lambda x: (x[2], x[0], x[1]))(grew(g[0])), 100 * v[8].mean(), v[7].sum() / years, v[5].sum() / years] for g, v in zip(got, late, strict=True)]

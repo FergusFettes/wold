@@ -44,8 +44,8 @@ def _most_under(total, cap, base, sy, loose):
 
 
 @nb.njit
-def _july(own, w, held, a_day, days, fine, pool, fixed):
-    """`days` without rain from `w` mm in the soil and `held` under it, as TOLD, mm and days. `pool`: before each step the two are shared out anew by their sum alone. `fixed`: moss asks as when dry throughout."""
+def _july(own, w, held, a_day, days, fine, pool, fixed, most):
+    """`days` without rain from `w` mm in the soil and `held` under it, as TOLD, mm and days. `pool`: before each step the two are shared out anew by their sum alone. `fixed`: moss asks as when dry throughout. `most`: mm a day that roots can draw from under."""
     cap, cap_top, depth, k, hb, lam, top_roots, base, sy, seep, loose, fall, sy_table, top_table, recession, height, demand, moss = own
     out, dt, table, w0, s0, moved = np.zeros(len(TOLD)), 1 / (fine * DAYS), 0.0, w, held, 0.0
     out[7] = out[8] = np.inf
@@ -63,7 +63,7 @@ def _july(own, w, held, a_day, days, fine, pool, fixed):
             below = min(below, _depth(held, base, sy, loose))
         reach = eq.rise_max(below - depth, k, hb, lam) * DAYS * dt
         if perched:
-            reach = min(reach, held)
+            reach = min(reach, held, most / fine)
         q = demand * (DRY if moss > 0 and (fixed or below > DRY_M) else 1.0)
         w1, _, _, _, e, asked, rise, _, _, _ = eq.detailed(w, 0.0, 0.0, 0.0, a_day / fine, 0.0, 0.0, 0.0, q, cap, cap_top, top_roots, reach, dt, 0.0)
         x = held - rise if perched else held
@@ -95,9 +95,9 @@ CAP, BASE, SY, SEEP, LOOSE = OWN[0][0], OWN[0][7], OWN[0][8], OWN[0][9], [o[10] 
 A_DAY = PET[6] / DAYS
 
 
-def july(h, w, held, days=SPAN, fine=FINE, pool=APART, fixed=False):
+def july(h, w, held, days=SPAN, fine=FINE, pool=APART, fixed=False, most=np.inf):
     """As TOLD; soil adrift is what came from far below when nothing is wrong."""
-    out = _july(OWN[h], w, held, A_DAY, days, fine, pool, fixed)
+    out = _july(OWN[h], w, held, A_DAY, days, fine, pool, fixed, most)
     assert abs(out[10]) < 1e-9 and abs(out[9]) < 1e-9, out
     return out
 
