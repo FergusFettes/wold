@@ -1,0 +1,50 @@
+issue: 63
+status: building
+question: "If a month's rain, its count of wet days and all its dry spells are known, is thin peat's growth known within 0.03 mm a year? Or does a long drought do more harm after a drizzle than after a downpour?"
+run: |
+  uv run python experiments/rain_order.py     all parts, or one of: orders alone swap half main. 8 s at most. Months are seeds 0 to 3, wet days and amounts 100 to 103
+choices: >
+  Synthetic. The three hills of rain_days.yaml, peat of 0.3 m, table 5 m down, both drains mended, and the rule of empty_bog.yaml: depth no deeper than the store, old peat rots as in air for the share of time it is empty. Four histories of 90 years, the first 10 left out, with 0.7, 0.5 or 0.3 of days wet by lot and amounts by an exponential law, scaled to the month's rain.
+  A shower is a wet day, and its gap the dry days up to the next. Within a month the biggest showers are put before the longest gaps, or the smallest; every date and amount is kept, checked month by month. The month's last shower stays as drawn. Of equal gaps the earlier counts as shorter.
+  Two orders more were added: each shower keeps its gap and the pairs are laid longest gap first, or last. Steps of a sixteenth of a day
+by hand: >
+  A bucket empty when each shower comes, P_i then g_i dry days, demand E: it is empty for the sum of [g_i - min(P_i, C) / E]+. Let p be the bigger of two and g the longer gap. [g - p]+ is convex in g - p, so for p >= q, g >= f: [g - p]+ + [f - q]+ <= [g - q]+ + [f - p]+, as g - p and f - q lie between f - p and g - q and have the same sum.
+  So every exchange that puts the bigger before the longer lowers the sum or leaves it, and big before long is the least. min(P, C) keeps the order, so the brim does not change it; nor would any lasting time that grows with the shower. 600 exchanges stepped: none the other way
+result:
+  verdict: "GAPS ALONE WILL DO WHERE 0.7 OF DAYS ARE WET, AND ON THE TWO HILLS THAT DRAIN SLOWLY. They will not on the wet steep hill at 0.5 and below"
+  least worst miss, mm a year:  # half the spread between orders, means of 4 histories: the best that any rule could do that sees only rain, wet days and gaps. Hills in turn; 0.7, 0.5, 0.3 wet
+    800 mm, 100 m at 0.05: "0.002, 0.008, 0.009"
+    800 mm, 300 m at 0.2: "0.005, 0.011, 0.011"
+    1,140 mm, 100 m at 0.2: "0.015, 0.034, 0.052. Worst history 0.024, 0.037, 0.060"
+    in single years: "there 66, 54 and 30 % are within the mark"
+  the wet steep hill:  # growth, mm a year: drawn; big before long; small before long
+    0.7 wet: "+0.061; +0.072; +0.043"
+    0.5: "+0.030; +0.064; -0.004: the order alone turns growth to loss"
+    0.3: "-0.071; -0.011; -0.115"
+    time empty, 0.5: "1.66, 1.07, 2.23 %"
+  the rival: "HOLDS ON THAT HILL, and by old peat: 0.064 of the 0.068 mm between the orders at 0.5, litter the rest. On the slow hills the two orders lie within 0.010 mm and at 0.7 big before long is a little the worse, by 0.002 and 0.007"
+  dates of the pairs: "moving showers with their gaps, early or late in the month, costs 0.002 to 0.011 at half the spread, all within the mark. On the slow hills it is more than the pairing does, and there long gaps early do the most harm at 0.5 and 0.3"
+where the engine breaks the law by hand:
+  time empty: "by the bucket 1 to 32 %, by the engine 0.6 to 4.2. The bucket puts small before long at 4 to 20 times big before long; the engine at 0.9 to 2.1 times"
+  one shower alone: >
+    on bog dried for 100 days nothing up to 80 mm puts any water in the store, for the soil's own 99 mm takes its lack first; 120 mm then lasts 41, 40 and 27 days in July on the three hills, and 240 mm no more than a day longer. On full bog 2 mm and 240 mm last the same, 42, 40 and 27 to 28.
+    So it is no matter of a shower's own mm lasting P / E: the store is wetted or it is not, and once full its drains set the time
+  two showers:  # 200 pairs of showers and gaps on each hill and start, July and September
+    full bog, long gap first: "THE LAW TURNS ABOUT on the slow hills: big before long is empty for longer in 26 % of cases and for less in none, by up to 20 days. The big shower runs off a full store and is not there for the second gap. On the fast hill 22 % for longer, 27 for less"
+    full bog, long gap last: "the law holds: less in 20 to 42 %, by up to 21 days"
+    dry bog: "the same in 90 to 98 %: neither order wets the store"
+  so: "what counts is the water in soil and store when the long gap begins, which is all the showers and gaps before it and not the last shower"
+decision: >
+  A table by gaps alone is safe to 0.03 mm where the drains take 40 days or more to empty the store, or where 0.7 of days are wet. For ground that drains in some 27 days it is not, and the pairing of shower and drought must be kept there.
+  But a table of pairs is not the answer either: the law behind it turns about with the water already held. Carry the water: step the thin peat (under 0.6 m) through drawn wet days in quarter-day steps, 122 steps a month for the engine's 20. This takes back the table offered in rain_days.yaml for fast ground
+the least test: "0.3 m of bog, 1,140 mm, 100 m at 0.2, half the days wet: big before long must outgrow small before long by over 0.06 mm a year. Now +0.068. Any rule on gaps gives 0"
+main:
+  state: "origin/main at db83385 has taken the slope term (`double_slope`, for integration) and a rule for dry peat (`bogs(bound_peat=True)`), both off in release. Its bog cover on the build squares falls by 2.8 points with the first and gets 0.25 back by the second"
+  its rule counts months whole: >
+    a month whose mean depth as told is under the floor rots all the peat for the whole month. With the table 5 m down an empty day or two is enough. On these hills it counts 2.0 to 4.1 times the time the store is empty, and growth of 0.060, 0.045 and 0.030 mm becomes loss of 0.037, 0.056 and 0.238 (even rain and half wet on the middle hill, half wet on the wet steep one).
+    From 5 m to 10 it still moves, by up to 0.013 mm. The share of time, handed over by the engine, has neither fault
+checks: "in every order the same amounts in every month, and with amounts moved the same wet days; the same gaps in the whole. Water lost under 1e-7 mm; litter in and old peat out add to the change. Steps of 1/4, 1/8, 1/16 day: growth +0.0601, +0.0608, +0.0610 at most apart, and big less small +0.0587, +0.0580, +0.0577. Nothing over the surface"
+failures:
+  - "the water check of the single showers first counted 1 mm a month where other rain was given; it now counts what was given"
+care: "peat frozen, made-up hills and shares of wet days, days wet by lot and with no spells of weather. Pairing was only within the month and left its last shower alone, so a year ordered as a whole would spread wider. Equal gaps, most of them of no days, are ordered by date"
+Cost: "15 s here, the parts side by side"
