@@ -65,7 +65,7 @@ def measure(tree, point):
     return [water.distance(point), area, *(sections(water, point, r) for r in (50, 100, 150))]
 
 
-def extract(source, dest):
+def extract(source, dest, *, lines=False):
     groups = defaultdict(set)
     with Path("checks/data/river_survey.csv").open() as f:
         for row in csv.DictReader(f):
@@ -74,15 +74,24 @@ def extract(source, dest):
                 groups[x // 100000 * 100000, y // 100000 * 100000].add((x, y))
     with dest.open("x", newline="") as f:
         out = csv.writer(f)
-        out.writerow(("x", "y", "distance", "area", "r50", "r100", "r150"))
+        fields = ["x", "y", "distance", "area", "r50", "r100", "r150"]
+        out.writerow(fields + (["line_distance"] if lines else []))
         for (e, n), points in sorted(groups.items()):
             grid = Grid("EPSG:27700", 50, e - 150, n - 150, e + 100150, n + 100150)
             shapes = _vmd_of(source, grid, "SurfaceWater_Area")
             tree = shapely.STRtree(shapely.make_valid(shapes.geometry.to_numpy()))
+            if lines:
+                streams = _vmd_of(source, grid, "SurfaceWater_Line")
+                index = shapely.STRtree(streams.geometry.to_numpy())
             for x, y in sorted(points):
-                out.writerow((x, y, *measure(tree, shapely.Point(x, y))))
+                point = shapely.Point(x, y)
+                row = [x, y, *measure(tree, point)]
+                if lines:
+                    i = index.nearest(point)
+                    row.append(None if i is None else point.distance(index.geometries[i]))
+                out.writerow(row)
             print(e, n, len(points), flush=True)
 
 
 if __name__ == "__main__":
-    extract(*map(Path, sys.argv[1:]))
+    extract(Path(sys.argv[1]), Path(sys.argv[2]), lines=sys.argv[3:] == ["--lines"])
