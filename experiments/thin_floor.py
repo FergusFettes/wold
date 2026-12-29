@@ -4,6 +4,7 @@ uv run python experiments/thin_floor.py grow IN.npz STORE OUT.npz PROCESSES SEED
 uv run python experiments/thin_floor.py named IN.npz OUT.npz PROCESSES SEEDS RULES ... [squares=N]        sets of peat.RULES just as `wold peat run` grows them: one part a square, no added layer, no washing, by either evaporation
 uv run python experiments/thin_floor.py score IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz OUT.npz     FREE of pan_nation.py `grow`, for ground with nothing under it, where next to no bog grows
 uv run python experiments/thin_floor.py gain IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz OUT.npz ...
+uv run python experiments/thin_floor.py warm IN.npz COUNTRIES.geojson NAMED.npz                           squares mapped as peat, and grown as bog by `named`, on either side of the limit
 
 `score` tells the lead over the wettest ground (and over rain less evaporation and what slope drains), then over both kept to ground no warmer than the limit.
 What lies under each fifth is laid on afterwards by the rules of pit_layer.py. The peat map's building part alone is read."""
@@ -30,6 +31,7 @@ from wold.history import nation, peat
 from wold.history.guard import before
 from wold.sources.ground import SUPERFICIAL
 
+WET_MM = 600  # rain less evaporation in a year, for a look at squares that are wet alike
 HILL_SIDE = 0.81  # m a day sideways over 200 m today, Maesnant (hill_side.yaml); SIDE under it
 
 
@@ -174,5 +176,18 @@ def gain(path, store, ways, countries, free, *files):
             print(f"seed {seed}, {arm}: bog {100 * b.mean():.1f} to {100 * cool.mean():.1f} % of ground, {100 * peaty.mean():.1f} mapped; lead {lead(b, every, g.wet):+.1f} to {lead(cool, every, g.wet):+.1f}, more by {np.percentile(two, [5, 95]).round(1).tolist()}")
 
 
+def warm(path, countries, grown):
+    q, m, z = np.load(peat_sample.PICKED), np.load(pan_nation.PEAT), np.load(grown)
+    (r, c), s = q["at"].T, q["square"]
+    assert (m["part"][r, c] == 1).all() and (z["at"] == q["at"]).all()
+    with np.load(path) as v:
+        hot, wet = v["k_tas"][s].max(1) > peat.BLANKET_WARMEST, (v["k_pr"][s] - v["k_pet"][s]).sum(1) >= WET_MM
+    peaty, bog = m["percent"][r, c] >= 50, z["bog"][0, z["arms"].tolist().index("standard by warmth"), :, 0] >= peat.BOG_M
+    eng, wales = peat_deep.england(q["at"], countries)
+    for name, on in {"Britain": eng | ~eng, "England": eng, "Wales": wales, "Scotland": ~eng & ~wales}.items():
+        for of, i in (("all", on), (f"with {WET_MM} mm or more to spare", on & wet)):
+            print(f"{name}, {of}: " + "; ".join(f"{k} {(i & j).sum():,} squares, {(peaty & i & j).sum():,} mapped as peat or {100 * peaty[i & j].mean():.1f} %, bog grown on {100 * bog[i & j].mean():.0f} %" for k, j in (("cool", ~hot), ("warm", hot))) + f"; {100 * (peaty & i & hot).sum() / (peaty & i).sum():.0f} % of the peat is on warm ground")
+
+
 if __name__ == "__main__":
-    {"grow": grow, "named": named, "score": score, "gain": gain}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "named": named, "score": score, "gain": gain, "warm": warm}[sys.argv[1]](*sys.argv[2:])

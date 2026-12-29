@@ -32,13 +32,28 @@ result:  # seeds 0, 1, 2; arm 'tight and pits', a layer at 0.35 m letting down 0
 the named set `cool` itself, asked for by the reviewer of PR 85, for the rules scored above are not that set:
   what differs: "`cool` is `standard` with the limit: one part a square, no added layer, no washing, soils that do not clog, one speed sideways, evaporation by warmth unless told. The rule scored above has five parts, a layer at 0.35 m, washing, clogging soils, 0.81 m a day on hills, and evaporation by the sun"
   written before it was scored: "one seed on 300 squares was seen first, bog alone and no map: 27 % of squares by warmth and 36 by the sun, 31 and 40 without the limit. So too much bog, 22 to 28 % of ground by warmth and more by the sun: over the 19.2 allowed. Lead over the wettest +2 to +6 in all, more than `standard` in every seed. England and Wales on deep peat above 0, and perhaps under 2.2"
+  result:  # seeds 0, 1, 2; the same squares, map and ranges as above
+    cool, evaporation by warmth, as `wold peat run` has it unless told:
+      amount: "24.6, 25.0, 25.2 % of ground, 17.2 mapped and 19.2 allowed. FAILS. `standard` 28.1, 28.2, 28.8"
+      lead over the wettest, all: "+4.0, +3.5, +3.6 (0.0 to 8.5 over the three). `standard` +0.8, +0.5, +0.5; more than it by 1.8 to 5.4, 1.6 to 4.9, 1.7 to 5.4"
+      England and Wales, deep peat: "+4.0, +3.6, +4.2 (-0.1 to 9.6), but 382, 378, 389 squares' worth for 147 mapped. `standard` +0.3, +0.2, +0.2"
+      over rain less evaporation and what slope drains: "+0.2, -0.1, +0.1 in all"
+      the rivals given the same limit: "behind the wettest cool ground by 2.2, 3.2, 3.2, and behind the harder rival on cool ground by 5.4, 5.8, 5.5 (3.5 to 8.0)"
+    cool, evaporation by the sun: "30.1, 30.4, 30.4 % of ground, FAILS; lead +2.8, +2.6, +2.7 in all (-1.0 to 7.0), +5.0, +5.0, +4.7 in England and Wales; behind the harder rival on cool ground by 4.1, 4.2, 4.1"
+    so: "`cool` meets the marks for place and fails the one for amount. It is better than `standard` on both, and worse than the set scored above on both. The limit helps either set; what else that set has keeps the amount down. Against simple rules with the same limit it loses clearly"
+    against the forecast: "as foretold, but England and Wales did better: over 2.2 in every seed"
+    Cost: "rented box, 28 processors, 5 minutes, 11 GB, 3 seeds, job 20261229T020546Z-03dd-named-cool. The cheaper check was 300 squares here, 77 s"
+the warmth of mapped peat, counted afterwards:  # `warm`; squares half peat or more on the map; bog of `standard` by warmth, seed 0
+  all: "46.1 % of 2,670 cool squares and 2.7 % of 5,301 over 14.5 degC. The warm ones still hold 10 % of the mapped peat, and 35 % of England's"
+  with 600 mm or more of rain to spare: "52.1 and 8.7 %; bog grown on 83 and 63 %. England 71.4 and 16.3 %; grown on 80 and 54 %"
+  so: "the words under `why` above, nearly all and hardly any and as much on both, said too much"
 care:
   - "the limit was drawn from a world map of blanket bog with Britain in it, and this session had seen how these squares lie by warmth. So this is building evidence that the lack is one of warmth. It does not prove the number"
   - "warm wet ground in Britain is also farmed ground. The map cannot tell peat that never grew from peat ploughed away. Of 18 places with dated basal peat in the building parts, 3 have no square near them under 14.5 degC"
   - "blanket bog's limit is not raised bog's. Lowland mosses in warmer country lose their peat under it, so the rule is not for them"
   - "it is one hard line. Why warm ground keeps no peat is not worked out: wold's litter rots at one speed in any warmth, and mending that with measured rates turns the rise with warmth only part way (peat_early.yaml)"
   - "the working squares and depth map have been read many times. Three seeds are three draws of rain"
-so: "offered by name as `cool` in history.peat.RULES, off. norway_bogs.yaml holds the test on a map not yet used; until it is read issue 10 is open"
+so: "the limit is offered as `warmest` in history.peat.bogs, and in the set `cool`, both off. `cool` is NOT the set that met the marks; that one is grown by this script alone. norway_bogs.yaml holds the test on a map not yet used; until it is read issue 10 is open"
 jobs: "20261229T000750Z-2929-thin-floor and 20261229T001254Z-ee08-warm-limit, both stopped after seed 0 to free the machine; 20261229T005738Z-d2ac-warm-seeds for seeds 1 and 2, without the shut and closing arms"
 Cost: "rented box, 24 to 31 processors shared with other work: 37, 43 and 29 minutes, 3 seeds; scores 1 minute here. The cheaper check was the limit laid over bogs already grown, 1 minute"
 credit: "as pan_nation.yaml, hill_side.yaml and peat_deep.yaml"

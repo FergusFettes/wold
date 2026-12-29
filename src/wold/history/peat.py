@@ -30,7 +30,7 @@ EVERY, YEARS = 100, 20  # years between moves of the ground, and years of water 
 WASHED = 3.0  # t/km2 a year of solid peat from peat catchments under whole vegetation, the middle of six
 RULES = {  # sets of rules by name. `sea`: fens where the water, backed up by the sea, makes them; else on every floodplain, fed
     "standard": {"drowned": True, "roots": True, "sea": True},
-    "cool": {"drowned": True, "roots": True, "sea": True, "warmest": BLANKET_WARMEST},  # as standard, and no rain-fed bog gathers where summers are too warm (experiments/thin_floor.yaml)
+    "cool": {"drowned": True, "roots": True, "sea": True, "warmest": BLANKET_WARMEST},  # as standard, and no rain-fed bog gathers where summers are too warm. Not the set that met the marks in experiments/thin_floor.yaml: scored there by itself, it is better placed than standard and grows half as much bog again as is mapped
     "litter": {"drowned": True, "roots": False, "sea": False},
     "plain": {"drowned": False, "roots": False, "sea": False},
 }
