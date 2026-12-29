@@ -198,6 +198,8 @@ in:
   - experiments/bypass_perch.yaml
   - experiments/slab_length.py
   - experiments/slab_length.yaml
+  - experiments/slope_length.py
+  - experiments/slope_length.yaml
   - experiments/sloped_table.py
   - experiments/sloped_table.yaml
   - experiments/rain_passes.yaml

@@ -392,7 +392,7 @@ rules:
     how: 'integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average'
   soil over full ground:
     code: [engine.core.Engine._full_below]
-    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope'
+    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope'
     status: adapted
     cite: ''
     read: own
@@ -400,7 +400,7 @@ rules:
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab]
-    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L the local slab_length where given or twice the mean distance to a channel, s the slope'
+    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), over the surface it runs off. D the soil over the layer, S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, s the slope'
     status: adapted
     cite: ''
     read: own

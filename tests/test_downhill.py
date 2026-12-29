@@ -139,3 +139,31 @@ def test_missing_channel_distance_uses_other_cells_in_same_square():
     length[0, 2] = 90
     p = replace(SLOPE, to_channel=np.array([100.0, np.nan, 250.0]), slab_length=length)
     assert merge_cells(p).slab_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 200) / 0.75)
+
+
+def test_slope_length_changes_only_downhill_drainage():
+    p = replace(SLOPE, slab_length=100 * ONE)
+    short = replace(p, slope_length=10 * ONE)
+    flat = replace(short, slope=0 * ONE)
+
+    def rate(site):
+        return 1 / Engine._slab(site, site.soil_depth)["seep_days"]
+    np.testing.assert_allclose(rate(short) - rate(flat), 10 * (rate(p) - rate(flat)))
+    np.testing.assert_array_equal(rate(flat), rate(replace(flat, slope_length=None)))
+    np.testing.assert_array_equal(rate(p), rate(replace(p, slope_length=ONE * np.nan)))
+    with pytest.raises(ValueError, match="slope_length"):
+        rate(replace(p, slope_length=-ONE))
+    e, _ = run(short, downhill=True)
+    assert np.abs(e.residual()).max() < 1e-7
+
+
+def test_merged_lengths_use_each_cells_fallback():
+    length = np.full_like(ONE, np.nan)
+    length[0, 2] = 90
+    slope = np.full_like(ONE, np.nan)
+    slope[1, 2] = 30
+    p = replace(SLOPE, to_channel=np.array([100., 0., 250.]), slab_length=length, slope_length=slope)
+    merged = merge_cells(p)
+    assert merged.slab_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 2) / 0.75)
+    assert merged.slope_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 30) / 0.75)
+    assert np.isnan(merged.slope_length[1]).all()

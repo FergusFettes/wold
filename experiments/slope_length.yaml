@@ -1,0 +1,49 @@
+issue: 8
+status: building
+code: 5ff737b plus this change
+run: uv run python experiments/slope_length.py
+cost: 12 tube positions together, 192 eight-year runs, 12 seconds locally, three seeds and mean weather
+question: Which drainage term dries the streamside tubes when the strip is short?
+design: >
+  Eleven Bruntland Burn means from Blumstock Table II rounded to cm as in pressure_leak.py.
+  The extra Scheliga position runs alongside them but has no score here.
+  Use the integration double slope and unscaled model evaporation as in slab_length.yaml.
+  Whole uses 550 m for both terms. Both uses the local strips of slab_length.py
+  for both terms. Slope uses local lengths only for downhill flow and mound only
+  for the groundwater mound. This separates the inverse length and inverse square
+  terms without fitting either. Local lengths assume a midpoint and a break at 227 m.
+  No stream stage imposed. Depth capped at 900 mm as before.
+  Vary monthly rain by up to a quarter then restore the annual sum.
+reference_mm: Best single depth (sample median) misses by 134 on average.
+mean_weather_mm:
+  columns: arm | mean absolute error | P5 error | P6 error
+  convention: Whole absolute, others minus whole. Leak 0.45 mm/day, bypass off, 20 steps/month.
+  rows:
+    - whole 89 53 44
+    - both 77 562 305
+    - slope 16 101 98
+    - mound 57 499 178
+paired_mm:
+  columns: steps/month | leak mm/day | bypass | whole MAE | both minus whole | slope minus whole | mound minus whole
+  order: Rain seeds 52/53/54 in each group. Differences before rounding.
+  rows:
+    - 20 0.45 False 87/99/89 80/64/72 22/8/24 62/51/62
+    - 20 0.45 True 235/207/236 41/31/36 4/-10/1 45/34/39
+    - 20 0.2 False 100/113/105 64/52/50 22/6/10 56/43/48
+    - 20 0.2 True 201/214/215 36/-6/20 0/-42/-23 44/17/31
+    - 20 1.0 False 84/86/85 81/62/80 21/8/23 62/53/68
+    - 20 1.0 True 327/248/288 25/42/50 -3/0/14 46/40/50
+    - 80 0.45 False 87/100/90 78/60/70 21/7/22 60/49/60
+    - 80 0.45 True 231/204/223 38/28/35 2/-12/-3 43/31/38
+    - 80 0.2 False 99/113/105 63/50/47 21/5/9 53/41/45
+    - 80 0.2 True 199/212/219 34/-10/10 0/-45/-30 41/15/25
+    - 80 1.0 False 85/87/86 78/63/80 19/8/23 62/53/69
+    - 80 1.0 True 312/240/274 31/41/49 3/-2/12 45/40/50
+decision: >
+  Keep whole. Shortening the mound alone does most damage near the stream.
+  Shortening only the downhill path still raises error in every draw with bypass off.
+  With bypass on some draws improve, but even the improved errors exceed the median
+  baseline. The terms interact, so their individual changes do not add.
+  One peaty slope cannot settle mineral soil depth or seasonal swing in check 2.4.
+  Compare whole against separate lengths where outlet geometry is recorded for
+  the mineral tubes requested in FergusFettes/swarm#20.
