@@ -41,3 +41,10 @@ decision: >
   At 1 mm/day II swings 0.661 m even at 80 steps in average weather. No arm in average weather beats
   one depth all year at II. A year's unusual storms cannot be reconstructed from average months.
   These peaty soils do not settle card 2.4. Use mineral soil tube records requested in FergusFettes/swarm#20 next.
+review_rerun_c213d5b_with_bypass_off:
+  columns: K | eleven MAE pressure minus constant 2K in mm at 20 steps, seeds 52/53/54 (from four decimal metres)
+  rows:
+    - "0.20    2.6    1.6   1.5"
+    - "0.45    9.2   14.2  10.2"
+    - "1.00  -34.6 -134.2 -76.3"
+  note: At 1 mm/day pressure beats constant 2K by 75 mm in average weather but loses to constant K by 73 mm.

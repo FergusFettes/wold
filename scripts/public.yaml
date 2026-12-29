@@ -183,6 +183,12 @@ in:
   - experiments/water_drops.py
   - experiments/slope_wells.yaml
   - experiments/pressure_leak.yaml
+  - experiments/pressure_leak.py
+  - experiments/hill_leak.py
+  - experiments/slope_feeds.py
+  - experiments/slope_wells.py
+  - experiments/bypass_perch.py
+  - experiments/bypass_perch.yaml
   - experiments/sloped_table.py
   - experiments/sloped_table.yaml
   - experiments/rain_passes.yaml
