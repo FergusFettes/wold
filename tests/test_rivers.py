@@ -287,3 +287,17 @@ def test_mapped_survey_width_falls_back_only_at_unmatched_sites():
     for args in ((1, 0, 5), (-1, 1, 5), (1, 1, 0), (1, 1, np.inf)):
         with pytest.raises(ValueError):
             rivers.survey_width(*args)
+
+
+def test_section_survey_width(net):
+    net = net[-1]
+    made = rivers.survey_width([1, 1, 1], 100, section_m=[10, np.nan, 20])
+    assert made[0] == pytest.approx(np.exp(1.630606) * 0.01**0.086836 * 10**0.294807)
+    assert made[1] == rivers.survey_width(1, 100)
+    assert made[2] / made[0] == pytest.approx(2**0.294807)
+    np.testing.assert_array_equal(net.survey_width(section_m=10), rivers.survey_width(net.mean, net.area_km2, section_m=10))
+    for value in (0, -1, np.inf):
+        with pytest.raises(ValueError):
+            rivers.survey_width(1, 100, section_m=value)
+    with pytest.raises(ValueError):
+        rivers.survey_width(1, 100, 10, section_m=10)
