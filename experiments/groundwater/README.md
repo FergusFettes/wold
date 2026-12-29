@@ -47,7 +47,7 @@ experiment. This collection leaves the engine and its defaults alone.
 | [Rhythm](rain_beat.yaml) | Five stores miss the swing in flow by 10.7% at a 30-day period and 2.9% at 90 days. |
 | [Reach](rain_reach.yaml) | For the tested 30-day cycle, the first three diffusion lengths from the stream matter most. |
 | [Moving storms](rain_wave.yaml) | Reversing a slow storm changes runoff even with the same gauge record. |
-| [Wet days](rain_days.yaml) | Long gaps alter peat growth. The [soil experiment](../rain_days.yaml) asks a different question. |
+| [Wet days](rain_days.yaml) | Long gaps alter peat growth even when monthly rainfall stays the same. |
 | [Order of showers](rain_order.yaml) | Swapping shower sizes while keeping the gaps can turn peat growth into loss. |
 | [One pulse per day](rain_events.yaml) | Daily pulses and daily steps preserve long-term peat growth within tolerance while biasing runoff. |
 | [An alarm for drought](dry_alarm.yaml) | Even a perfect prediction of when the store empties misses the earlier drying of moss. |
