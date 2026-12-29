@@ -685,6 +685,13 @@ rules:
     cite: 'form and exponents at a station: Leopold and Maddock 1953; along rivers: fitted to the River Habitat Survey (experiments/river_size.py)'
     read: source
     how: water width at any flow
+  survey water width:
+    code: [rivers.survey_width, rivers.Network.survey_width]
+    equation: 'w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp'
+    status: measured
+    cite: 'River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml)'
+    read: source
+    how: typical wetted width fitted by smoothed absolute log error on English build sites
   bankfull river width:
     code: [rivers.bankfull_width, rivers.Network.bankfull_width]
     equation: 'W = bankfull_at_mean * Qm^bankfull_exp'

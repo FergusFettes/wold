@@ -1,0 +1,37 @@
+issue: 11
+status: forecast
+candidate: d2bb235
+scope: >
+  Only at an authorised release, if these rules are in the frozen release analysis.
+  This record gives no permission to open anything. Do not fit or choose between
+  rules on the release sample. Report missing and excluded counts in each case.
+bankfull:
+  population: 295 reserved RHS sites before the 3.3 matching exclusions
+  comparison: >
+    Use checks/rivers_data.py survey with britain-recorded-3f8ee24f.npz.
+    Compare Network.bankfull_width with habitat.channel_width using the same
+    annual mean flow converted to mm km2 per year and the default hey rule.
+    Score both against bankfull_m within a factor of 1.5. Also report the
+    median predicted to observed ratio below 10 square kilometres.
+  expected: >
+    About 64% within a factor of 1.5, at least ten percentage points above hey.
+    Expect the small-stream median ratio between 0.8 and 1.2.
+    This secondary check cannot pass 3.3, which measures wetted width.
+flood_days:
+  population: 35 reserved gauges before matching to basins
+  comparison: >
+    Use the basin matching, bare chalk, mean runoff and gb-v1/natural floodplain
+    share from river_width_floods.py flood_section with the recorded network.
+    Apply rivers.flood_days at its committed precision. Compare on common gauges
+    with the build median days from checks/c3_7_flood_days.py and its old rule.
+    Use that card's 0.03 day floor. Report the share within two for all three.
+  marks: >
+    Median absolute log error at most 0.80 times that of the build median and
+    median absolute error in October to March share at most 0.10.
+  expected: >
+    Ratio 0.78 and winter error 0.05. Expect little change in the share
+    within two. The building interval includes a loss against one number.
+uncertainty: >
+  Report paired 90% bootstrap intervals with boot_share by 50 km block for
+  bankfull and boot_ratio by gauge area for flood days, seeds 1, 2 and 3,
+  as in river_width_floods.py. Keep the marks fixed whatever the intervals.
