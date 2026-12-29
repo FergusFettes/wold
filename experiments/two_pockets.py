@@ -21,7 +21,7 @@ from wold.engine.params import DAYS
 
 TOTALS, MOVES, SPAN, FINE, MARK = (40.0, 70.0, 100.0), (10.0, 20.0, 30.0), 30, 16, 2.0  # mm, mm, days, steps a day, mm
 APART, SOIL_FIRST, STORE_FIRST = 0, 1, 2
-TOLD = ("drawn", "of it from under", "wetted from under", "drained", "unmet", "soil left", "store left", "first day unmet", "day store dry", "soil adrift", "store adrift")
+TOLD = ("drawn", "of it from under", "wetted from under", "drained", "unmet", "soil left", "store left", "first day unmet", "day store dry", "soil adrift", "store adrift", "day roots are cut off", "stranded", "drained since")
 
 
 @nb.njit
@@ -44,13 +44,16 @@ def _most_under(total, cap, base, sy, loose):
 
 
 @nb.njit
-def _july(own, w, held, a_day, days, fine, pool, fixed, most):
-    """`days` without rain from `w` mm in the soil and `held` under it, as TOLD, mm and days. `pool`: before each step the two are shared out anew by their sum alone. `fixed`: moss asks as when dry throughout. `most`: mm a day that roots can draw from under."""
+def _july(own, w, held, a_day, days, fine, pool, fixed, most, keep):
+    """`days` without rain from `w` mm in the soil and `held` under it, as TOLD, mm and days. `pool`: before each step the two are shared out anew by their sum alone. `fixed`: moss asks as when dry throughout. `most`: mm a day that roots can draw from under. `keep`: mm in the store when its water falls out of their reach."""
     cap, cap_top, depth, k, hb, lam, top_roots, base, sy, seep, loose, fall, sy_table, top_table, recession, height, demand, moss = own
     out, dt, table, w0, s0, moved = np.zeros(len(TOLD)), 1 / (fine * DAYS), 0.0, w, held, 0.0
     out[7] = out[8] = np.inf
     if held <= EMPTY:
         out[8] = 0.0
+    out[11] = np.inf
+    if held <= keep + EMPTY:
+        out[11], out[12] = 0.0, held
     for i in range(days * fine):
         if pool != APART:
             total = w + held
@@ -63,7 +66,7 @@ def _july(own, w, held, a_day, days, fine, pool, fixed, most):
             below = min(below, _depth(held, base, sy, loose))
         reach = eq.rise_max(below - depth, k, hb, lam) * DAYS * dt
         if perched:
-            reach = min(reach, held, most / fine)
+            reach = min(reach, max(held - keep, 0.0), most / fine)
         q = demand * (DRY if moss > 0 and (fixed or below > DRY_M) else 1.0)
         w1, _, _, _, e, asked, rise, _, _, _ = eq.detailed(w, 0.0, 0.0, 0.0, a_day / fine, 0.0, 0.0, 0.0, q, cap, cap_top, top_roots, reach, dt, 0.0)
         x = held - rise if perched else held
@@ -77,6 +80,9 @@ def _july(own, w, held, a_day, days, fine, pool, fixed, most):
         out[1] += rise if perched else 0.0
         out[2] += up
         out[3] += leak
+        out[13] += leak if out[11] < np.inf else 0.0
+        if out[11] == np.inf and held <= keep + EMPTY:
+            out[11], out[12] = (i + 1) / fine, held
         out[4] += asked - e
         if asked - e > 1e-9 * asked and out[7] == np.inf:
             out[7] = i / fine
@@ -95,9 +101,9 @@ CAP, BASE, SY, SEEP, LOOSE = OWN[0][0], OWN[0][7], OWN[0][8], OWN[0][9], [o[10] 
 A_DAY = PET[6] / DAYS
 
 
-def july(h, w, held, days=SPAN, fine=FINE, pool=APART, fixed=False, most=np.inf):
+def july(h, w, held, days=SPAN, fine=FINE, pool=APART, fixed=False, most=np.inf, keep=0.0):
     """As TOLD; soil adrift is what came from far below when nothing is wrong."""
-    out = _july(OWN[h], w, held, A_DAY, days, fine, pool, fixed, most)
+    out = _july(OWN[h], w, held, A_DAY, days, fine, pool, fixed, most, keep)
     assert abs(out[10]) < 1e-9 and abs(out[9]) < 1e-9, out
     return out
 
@@ -228,7 +234,7 @@ def half():
             d = go[n] - go[64]
         met = np.isfinite(go[64][:, 7])
         print(f"  1/{n}  {np.abs(d[:, 0]).max():.4f} {np.abs(d[:, 0] - d[base, 0]).max():.4f} {np.abs(d[:, 3]).max():.4f} {np.abs(d[met, 7]).max():.3f}")
-    print(f"soil and store each kept to {max(np.abs(v[:, 9:]).max() for v in go.values()):.0e} mm")
+    print(f"soil and store each kept to {max(np.abs(v[:, 9:11]).max() for v in go.values()):.0e} mm")
 
 
 if __name__ == "__main__":

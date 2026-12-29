@@ -73,8 +73,8 @@ def _alarm(kind, w, held, asks, moss, cap, base, sy, seep, loose, fall, at, weig
 
 
 @nb.njit(nogil=True)
-def _one(own, w, sub, snow, held, table, rain, pet, white, thaw, dt, exact, most=np.inf):
-    """One step of `mound_slope._stride` with one cell of loose peat. `exact`: soil under its line dries by e, and not by the engine's implicit step. `most`: mm a day that roots can draw from water under them."""
+def _one(own, w, sub, snow, held, table, rain, pet, white, thaw, dt, exact, most=np.inf, keep=0.0):
+    """One step of `mound_slope._stride` with one cell of loose peat. `exact`: soil under its line dries by e, and not by the engine's implicit step. `most`: mm a day that roots can draw from water under them; `keep`: mm there when it falls out of their reach."""
     cap, cap_top, depth, k, hb, lam, top_roots, base, sy, seep, loose, fall, sy_table, top_table, recession, height, demand, moss = own
     full, low = _full(base, sy, loose), max(depth * (1 - cap_top / max(cap, 1e-9)), 1e-9)
     below = max(height - table / (1000 * sy_table), 0.0)
@@ -84,7 +84,7 @@ def _one(own, w, sub, snow, held, table, rain, pet, white, thaw, dt, exact, most
     before = below
     reach = eq.rise_max(below - depth, k, hb, lam) * DAYS * dt if dt > 0 else 0.0
     if perched:
-        reach = min(reach, held, most * DAYS * dt)
+        reach = min(reach, max(held - keep, 0.0), most * DAYS * dt)
     q = demand * (DRY if moss > 0 and below > DRY_M else 1.0)
     if exact:
         snow, wet = eq._snow(snow, rain, white, dt, thaw)
