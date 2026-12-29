@@ -4,7 +4,7 @@ and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using 
 uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]
     SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
-uv run python experiments/bog_starts.py save IN.npz OUT.npz
+uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
 uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
 
 Reads ONLY building parts (`part == "build"` of peat_bases_split.csv for coordinates only, `part == 1` of peat_map.npz and peat_depth.npz).
@@ -56,7 +56,7 @@ def _parse(arm: str):
     return clog, spread, clay
 
 
-def save(path, out):
+def save(path, out, target=SAVED):
     """Middle fifth of each build neighbourhood square. Blank starts mean no bog."""
     with np.load(path) as v, np.load(out) as z:
         at = v["at"][z["s_base"]]
@@ -66,7 +66,7 @@ def save(path, out):
             for i, arm in enumerate(z["arms"])
             for a, seed in enumerate(z["seeds"])
         }
-    with SAVED.open("w") as f:
+    with Path(target).open("w") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["row", "col", *cols])
         for (r, c), *ages in zip(at, *cols.values(), strict=True):
@@ -412,7 +412,7 @@ def score(path, store, ways, countries, out):
             if n_i > 0:
                 dw = [lead(b0, peaty, w, g.wet) - lead(base_shares[a], peaty, w, g.wet) for w in draws]
                 dc = [lead(b0, peaty, w, cold["drained"]) - lead(base_shares[a], peaty, w, cold["drained"]) for w in draws]
-                text.append(f"vs exp:off:all wet {np.nanpercentile(dw, [5, 95]).round(1).tolist()} cdr {np.nanpercentile(dc, [5, 95]).round(1).tolist()}")
+                text.append(f"vs {arms[0]} wet {np.nanpercentile(dw, [5, 95]).round(1).tolist()} cdr {np.nanpercentile(dc, [5, 95]).round(1).tolist()}")
             st = z["map_start"][a, n_i]
             ok_st = (st >= 0) & (z["map_depth"][a, n_i] >= peat.BOG_M)
             med_st = float(np.median(st[ok_st])) if ok_st.any() else 0.0

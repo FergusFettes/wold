@@ -156,6 +156,7 @@ def test_spread_waits_for_distance_and_respects_the_mask():
     )
     with_spread, lost1 = peat.bogs(pair, cool_air, **options)
     blocked, lost2 = peat.bogs(pair, cool_air, spread_on=np.array([True, False]), **options)
+
     def marginal(age):
         air = cool_air(age)
         air["pr"][1] = 520 / 12
