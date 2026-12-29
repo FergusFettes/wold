@@ -731,6 +731,8 @@ class Engine:
         new = {"base": p.soil_depth, "held_yield": sy, "seep_days": np.maximum(days, 1e-3)}
         if p.both_ways is not None:
             both = on & np.asarray(p.both_ways, bool)[:, None]
+            if self.upward_floor and both.any():
+                raise ValueError("both_ways needs downward drainage and cannot use upward_floor")
             was["through"] = np.zeros(none.shape) if p.through is None else p.through
             new["through"] = np.where(both, 1000 * sy * p.soil_depth / new["seep_days"], was["through"])
             new["seep_days"] = np.where(both, np.inf, new["seep_days"])

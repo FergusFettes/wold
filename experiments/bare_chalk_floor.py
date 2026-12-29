@@ -27,7 +27,7 @@ from wold import rivers
 from wold.engine import Engine, Record, Weather
 from wold.engine.params import TEXTURES
 from wold.engine.site import read, read_cells
-from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, lag, under_plain
+from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, chalk_floor, lag, under_plain
 from wold.sources.ground import BEDROCK, SUPERFICIAL, bare_chalk
 from wold.store import fetch, load_manifest
 
@@ -219,6 +219,19 @@ def seasons(depth, years, site):
     return summer, winter, years[starts]
 
 
+def station_record(points):
+    # Nearest build-well weather station in wells.npz (build rows only)
+    wz = np.load(DATA / "wells.npz")
+    wcsv = {r["id"]: (float(r["x"]), float(r["y"])) for r in csv.DictReader((DATA / "wells.csv").open()) if r["part"] == "build"}
+    st_xy = {}
+    for wid, st in zip(wz["id"], wz["weather"], strict=True):
+        if wid in wcsv and int(st) not in st_xy:
+            st_xy[int(st)] = wcsv[wid]
+    st_ids = [min(st_xy, key=lambda s: (st_xy[s][0] - x) ** 2 + (st_xy[s][1] - y) ** 2) for _, x, y in points]
+    ys = wz["years"]
+    return Record(ys, wz["year_tas"][:, st_ids, :], wz["year_pr"][:, st_ids, :], wz["year_pet"][:, st_ids, :])
+
+
 def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict, bounds: list[float], bed: np.ndarray, bchalk: np.ndarray) -> None:
     row_n, col_n = np.divmod(net.cell, net.shape[1])
     per = round(1000 / rivers.RES)
@@ -251,17 +264,9 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
     p, g = _concat_places(parts)
     h = p.habitats.index("floodplain")
 
-    # Nearest build-well weather station in wells.npz (build rows only)
-    wz = np.load(DATA / "wells.npz")
-    wcsv = {r["id"]: (float(r["x"]), float(r["y"])) for r in csv.DictReader((DATA / "wells.csv").open()) if r["part"] == "build"}
-    st_xy = {}
-    for wid, st in zip(wz["id"], wz["weather"], strict=True):
-        if wid in wcsv and int(st) not in st_xy:
-            st_xy[int(st)] = wcsv[wid]
-    st_ids = [min(st_xy, key=lambda s: (st_xy[s][0] - x) ** 2 + (st_xy[s][1] - y) ** 2) for _, x, y, _ in points]
-    ys = wz["years"]
+    rec = station_record([q[:3] for q in points])
+    ys = rec.years
     ny = len(ys)
-    rec = Record(ys, wz["year_tas"][:, st_ids, :], wz["year_pr"][:, st_ids, :], wz["year_pet"][:, st_ids, :])
     ann_wet = rec.pr.mean(2) / rec.pr.mean((0, 2))[None, :]
 
     # Precompute basin chalk, bare_chalk, river depth, monthly flow curve
@@ -287,6 +292,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                 ("two_way_old_chalk", False, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
                 ("two_way_bare_lin", False, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
                 ("two_way_bare_exp", False, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
+                ("chalk_springs", True, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
                 ("upward_old_chalk", True, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
                 ("upward_bare_lin", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
                 ("upward_bare_exp", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
@@ -301,6 +307,8 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                             fl = ann_wet[:, j : j + 1] * inf["q_mon"][None, :]
                             head[:, j, :] = under_plain(fl[:, None, :], [inf["deep"]], lag(inf["half"]), float(bf_fn(inf)))[:, 0, :]
                             through[j, h] = TEXTURES[str(p.texture[j, h])][2]
+                if arm_name == "chalk_springs":
+                    through = chalk_floor(p)
                 e = Engine(replace(p, through=through if is_open else None), [soil_level], ["simple"], ["off"], cover="grass", bog=False, fen=True, held_floodplain=True, upward_floor=upward)
                 w = Weather(g["tas"], g["pr"], g[pet_name], rec, np.arange(ny)[None], np.zeros(1, int), ["simple"])
                 depths, wets = [], []

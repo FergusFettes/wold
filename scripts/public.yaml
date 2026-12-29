@@ -65,6 +65,11 @@ in:
   - experiments/bankfull_shape.yaml
   - experiments/bare_chalk_floor.py
   - experiments/bare_chalk_floor.yaml
+  - experiments/bench_floor.yaml
+  - experiments/bench_wet.yaml
+  - experiments/places_wet.csv
+  - experiments/upward_wood.py
+  - experiments/upward_wood.yaml
   - experiments/bog_by_cell.yaml
   - experiments/bog_class.yaml
   - experiments/bog_dates_apart.py

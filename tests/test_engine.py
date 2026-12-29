@@ -1215,3 +1215,25 @@ def test_slope_switch_leaves_floodplain_alone():
     second = _run(b)
     for key, value in _run(a).items():
         np.testing.assert_array_equal(value, second[key])
+
+
+def test_a_plain_that_drains_only_through_its_floor_needs_two_way_flow():
+    places = replace(PLACES, habitats=[*PLACES.habitats[:2], "floodplain", "steep"],
+                     both_ways=np.ones(len(PLACES.names), bool))
+    with pytest.raises(ValueError, match="both_ways.*upward_floor"):
+        Engine(places, ["simple"], ["simple"], ["off"], upward_floor=True)
+    Engine(places, ["simple"], ["simple"], ["off"])
+    Engine(replace(places, both_ways=~places.both_ways), ["simple"], ["simple"], ["off"], upward_floor=True)
+
+
+def test_chalk_floor_uses_local_rock_and_only_occupied_floodplain():
+    from wold.engine.stream import chalk_floor
+
+    p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"])
+    with pytest.raises(ValueError, match="bedrock"):
+        chalk_floor(p)
+    p = replace(p, rock=["chalk", "sandstone", "chalk"])
+    expected = np.zeros_like(p.area)
+    expected[0, 2] = TEXTURES[p.texture[0, 2]][2]
+    np.testing.assert_array_equal(chalk_floor(p), expected)
+    assert p.through is None

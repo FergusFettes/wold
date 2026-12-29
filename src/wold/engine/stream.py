@@ -25,7 +25,7 @@ from ..rivers import P as RIVER
 from ..sources import Raw
 from ..store import fetch, load_manifest
 from .core import Engine
-from .params import DAYS, SQUARE_M, VALUE
+from .params import DAYS, SQUARE_M, TEXTURES, VALUE
 from .site import Places
 from .weather import Record, Weather
 
@@ -144,6 +144,20 @@ def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike,
     months = flow_swing(*(t[v][pick[:, 0], pick[:, 1]].astype(float) for v in ("tas", "pr", "pet")), record)
     mm = most.ravel()[square] * YEAR_S / 1000  # m3/s, as mm a year over a square kilometre
     return Streams(share, mm[:, None] * months[:, None, :], index)
+
+
+def chalk_floor(places: Places) -> np.ndarray:
+    """Build Places.through (mm/day) for a chalk spring trial with Engine(upward_floor=True).
+
+    Only occupied floodplains over local chalk can draw on the supplied head.
+    The basin's chalk fraction sets river stage separately.
+    """
+    if places.rock is None or len(places.rock) != len(places.names):
+        raise ValueError("chalk_floor needs bedrock for each place")
+    on = (np.asarray(places.rock)[:, None] == "chalk") & (np.asarray(places.habitats) == "floodplain") & (places.area > 0)
+    through = np.zeros(places.area.shape)
+    through[on] = [TEXTURES[k][2] for k in places.texture[on]]
+    return through
 
 
 def bankfull_ratio(chalk, ends=BARE_CHALK_BANKFULL, area_ratio=1.0, slope_ratio=1.0, powers=(0.0, 0.0), geometric: bool = False):

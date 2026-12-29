@@ -6,7 +6,7 @@ from flood_winters import basin
 
 from wold import rivers
 from wold.engine.params import TEXTURES
-from wold.engine.stream import lag, under_plain
+from wold.engine.stream import bankfull_ratio, lag, under_plain
 from wold.store import fetch, load_manifest
 
 BANKFULL = 7.7, 3.2  # times the mean flow, in basins without chalk and of chalk (bankfull_ratio.py)
@@ -37,7 +37,7 @@ def open_floor(lines, points, places, rocks, covers, flows) -> tuple[np.ndarray,
         rows, columns, km2 = basin(net, x, y)
         chalk = float(np.average(group[rows, columns] == 0, weights=km2))
         deep = float(rivers.depth(net.mean[at], net.mean[at], net.slope[at]))
-        d = under_plain(flows[:-1, [j]], [deep], lag(500 * places.area[j, h]), BANKFULL[0] + (BANKFULL[1] - BANKFULL[0]) * chalk)
+        d = under_plain(flows[:-1, [j]], [deep], lag(500 * places.area[j, h]), bankfull_ratio(chalk, BANKFULL))
         head[:, j] = np.concatenate([d, d.mean(0, keepdims=True)])[:, 0]
         through[j, h] = TEXTURES[str(places.texture[j, h])][2]
         print(f"open floor: {name}, river {net.mean[at]:.2f} m3/s, basin {chalk:.0%} chalk, ground water {head[-1, j].min():.2f} to {head[-1, j].max():.2f} m under the plain", flush=True)
