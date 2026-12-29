@@ -2,7 +2,7 @@
 
 uv run python experiments/bare_chalk_floor.py FLOWS STORE LINES [CLIMATE_STORE] [CARRI_DIR]
 
-FLOWS: folder of EA daily flows (river_leak.py).
+FLOWS: folder of EA daily flows (river_leak.py), or - to skip the gauge comparison.
 STORE: national 1 km store with static and habitat layers (gb-v1).
 LINES: 50 m national river network (britain-recorded-*.npz).
 CLIMATE_STORE: optional store (local or remote URL) holding climate fields; defaults to STORE.
@@ -32,7 +32,6 @@ from wold.sources.ground import BEDROCK, SUPERFICIAL, bare_chalk
 from wold.store import fetch, load_manifest
 
 DATA = Path(__file__).resolve().parents[1] / "checks/data"
-SUMMER, WINTER = [5, 6, 7, 8], [11, 0, 1]
 SETTLE = 5
 
 # Spent floodplains (all dev-panel) and bench floodplains (no measurements).
@@ -211,6 +210,15 @@ def _concat_places(parts: list) -> tuple:
     return p, g
 
 
+def seasons(depth, years, site):
+    """Annual means per square. A winter belongs to its December year."""
+    first = 4 if site == "boxford" or site in CARRI_BOXES else 5
+    summer = depth[..., first:9].mean(axis=-1)
+    starts = np.flatnonzero(np.diff(years) == 1)
+    winter = (depth[starts, ..., 11] + depth[starts + 1, ..., :2].sum(axis=-1)) / 3
+    return summer, winter, years[starts]
+
+
 def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict, bounds: list[float], bed: np.ndarray, bchalk: np.ndarray) -> None:
     row_n, col_n = np.divmod(net.cell, net.shape[1])
     per = round(1000 / rivers.RES)
@@ -258,8 +266,6 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
 
     # Precompute basin chalk, bare_chalk, river depth, monthly flow curve
     chalk_idx = BEDROCK.index("chalk")
-    q_country = np.array([1.70, 1.75, 1.55, 1.20, 0.80, 0.55, 0.40, 0.40, 0.45, 0.70, 1.15, 1.35])
-    q_country /= q_country.mean()
     info = []
     for j, (name, x, y, _) in enumerate(points):
         r0, c0 = int((bounds[3] - y) // 1000), int((x - bounds[0]) // 1000)
@@ -277,20 +283,23 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
         for soil_level in ("simple", "fine"):
             print(f"\n--- PET={pet_name}, soil={soil_level} ({4 if soil_level == 'simple' else 20} steps/mo) ---")
             arms = [
-                ("shut", False, False, None, False),
-                ("two_way_old_chalk", True, False, lambda i: float(bankfull_ratio(i["ch"], BANKFULL)), False),
-                ("two_way_bare_lin", True, False, lambda i: float(bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)), True),
-                ("upward_bare_lin", True, True, lambda i: float(bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)), True),
-                ("upward_bare_exp", True, True, lambda i: float(bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)), True),
+                ("shut", False, None),
+                ("two_way_old_chalk", False, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
+                ("two_way_bare_lin", False, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
+                ("two_way_bare_exp", False, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
+                ("upward_old_chalk", True, lambda i: bankfull_ratio(i["ch"], BANKFULL)),
+                ("upward_bare_lin", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
+                ("upward_bare_exp", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
             ]
-            for arm_name, is_open, upward, bf_fn, own_flow in arms:
+            for arm_name, upward, bf_fn in arms:
+                is_open = bf_fn is not None
                 through = np.zeros(p.area.shape)
                 head = np.full((ny, len(points), 12), np.inf)
                 if is_open:
                     for j, inf in enumerate(info):
                         if inf["perm"] and p.area[j, h] > 0:
-                            fl = ann_wet[:, j : j + 1] * (inf["q_mon"] if own_flow else q_country)[None, :]
-                            head[:, j, :] = under_plain(fl[:, None, :], [inf["deep"]], lag(inf["half"]), bf_fn(inf))[:, 0, :]
+                            fl = ann_wet[:, j : j + 1] * inf["q_mon"][None, :]
+                            head[:, j, :] = under_plain(fl[:, None, :], [inf["deep"]], lag(inf["half"]), float(bf_fn(inf)))[:, 0, :]
                             through[j, h] = TEXTURES[str(p.texture[j, h])][2]
                 e = Engine(replace(p, through=through if is_open else None), [soil_level], ["simple"], ["off"], cover="grass", bog=False, fen=True, held_floodplain=True, upward_floor=upward)
                 w = Weather(g["tas"], g["pr"], g[pet_name], rec, np.arange(ny)[None], np.zeros(1, int), ["simple"])
@@ -307,30 +316,28 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                 wt = np.array(wets)   # (ny, places)
 
                 # Summarize 6 spent floodplains (Hunworth, Boxford, + medians of 4 CARRI boxes), Wicken, and 3 bench floodplains
-                spent_errs = []
+                errors = {}
                 row_s = {}
-                for idx, (nm, _, _, meas) in enumerate(SITES):
-                    ms = float(np.median(d[:, idx, SUMMER].mean(1)))
-                    mw = float(np.median(d[:, idx, WINTER].mean(1)))
-                    row_s[nm] = (ms, mw, float(np.median(wt[:, idx])))
-                    if nm in ("hunworth", "boxford"):
-                        spent_errs.extend([abs(ms - meas[0]), abs(mw - meas[1])])
-                for nm, idxs in carri_groups.items():
-                    ms = float(np.median([np.median(d[:, k, SUMMER].mean(1)) for k in idxs]))
-                    mw = float(np.median([np.median(d[:, k, WINTER].mean(1)) for k in idxs]))
-                    meas = CARRI_BOXES[nm][2]
-                    row_s[nm] = (ms, mw, float(np.median([np.median(wt[:, k]) for k in idxs])))
-                    spent_errs.extend([abs(ms - meas[0]), abs(mw - meas[1])])
-                i09 = int(np.flatnonzero(ys == 2009)[0])
-                i10 = int(np.flatnonzero(ys == 2010)[0])
-                h09_oct = float(d[i09, 0, 9])
-                h09_w = float(np.mean([d[i09, 0, 11], d[i10, 0, 0], d[i10, 0, 1]]))
-                on_b = (ys >= 2012) & (ys <= 2014)
-                b_s, b_w = float(d[on_b, 1][:, SUMMER].mean()), float(d[on_b, 1][:, WINTER].mean())
+                groups = {nm: [i] for i, (nm, *_) in enumerate(SITES)} | carri_groups
+                targets = {nm: meas for nm, _, _, meas in SITES[:2]}
+                targets.update({nm: box[2] for nm, box in CARRI_BOXES.items()})
+                for nm, idxs in groups.items():
+                    summer, winter, dec = seasons(d[:, idxs], ys, nm)
+                    ms, mw, wet = (float(np.median(np.median(v, axis=0))) for v in (summer, winter, wt[:, idxs]))
+                    row_s[nm] = (ms, mw, wet)
+                    if nm in targets:
+                        errors[nm] = np.abs(np.array([ms, mw]) - targets[nm]).mean()
+                    if nm == "hunworth":
+                        h09_oct = float(d[ys == 2009, idxs, 9].item())
+                        h09_w = float(winter[dec == 2009].item())
+                    if nm == "boxford":
+                        b_s = summer[(ys >= 2012) & (ys <= 2014)].mean()
+                        b_w = winter[(dec >= 2012) & (dec <= 2014)].mean()
+                print("    site MAE", " ".join(f"{nm}={err:.5f}" for nm, err in errors.items()))
                 print(
-                    f"  {arm_name:20s} | MAE6={np.mean(spent_errs):.3f} | "
+                    f"  {arm_name:20s} | MAE6={np.mean(list(errors.values())):.3f} | "
                     f"Hun S/W={row_s['hunworth'][0]:.2f}/{row_s['hunworth'][1]:.2f} Oct09={h09_oct:.2f} W09={h09_w:.2f} | "
-                    f"Box12-14={b_s:.2f}/{b_w:.2f} | Wic={row_s['wicken'][0]:.2f}/{row_s['wicken'][1]:.2f} | "
+                    f"Box S/W={row_s['boxford'][0]:.2f}/{row_s['boxford'][1]:.2f} Box12-14={b_s:.2f}/{b_w:.2f} | Wic={row_s['wicken'][0]:.2f}/{row_s['wicken'][1]:.2f} | "
                     f"Upav={row_s['fp_chalk'][0]:.2f}/{row_s['fp_chalk'][1]:.2f}(wet={row_s['fp_chalk'][2]:.2f}) | "
                     f"Tar={row_s['Tarland'][0]:.2f}/{row_s['Tarland'][1]:.2f} Rob={row_s['Robberby'][0]:.2f}/{row_s['Robberby'][1]:.2f} "
                     f"Inv={row_s['Invercauld'][0]:.2f}/{row_s['Invercauld'][1]:.2f} Carl={row_s['Carlisle'][0]:.2f}/{row_s['Carlisle'][1]:.2f}"
@@ -347,7 +354,8 @@ def main() -> None:
     bed = np.nan_to_num(sf["bedrock_class"]).astype(int)
     sup = np.nan_to_num(sf["superficial_class"]).astype(int)
     bchalk = bare_chalk({"bedrock_class": bed, "superficial_class": sup})
-    gauge_section(flows_dir, net, bed, sup, bchalk)
+    if sys.argv[1] != "-":
+        gauge_section(flows_dir, net, bed, sup, bchalk)
     if carri_dir is not None and carri_dir.exists():
         carri_section(carri_dir)
     engine_section(store, climate_store, net, sf, m["bounds"], bed, bchalk)
