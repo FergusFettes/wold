@@ -947,11 +947,12 @@ class Engine:
         return np.vectorize(_depth)(held, self._base, self._held_yield, self._loose)
 
     def table_level(self, height: np.ndarray, table: np.ndarray | None = None) -> np.ndarray:
-        """Height (m) of the water table over the stream at ground `height` (m over the stream, matching place axis 0), from `table` (mm, place axis 0; default current store)."""
-        s = self.state["table"] if table is None else np.asarray(table, float)
+        """Height (m) of the water table over the stream at ground `height` (m over the stream), from `table` (mm, place axis 0; or default current store `(runs, places)`)."""
+        by_run = table is None
+        s = self.state["table"] if by_run else np.asarray(table, float)
         sy = self._yield
-        if s.shape[: sy.ndim] != sy.shape:
-            sy = sy.reshape((1,) * (s.ndim - sy.ndim) + sy.shape)
+        if by_run and sy.ndim == 1:
+            sy = sy[None, :]
         else:
             sy = sy.reshape(sy.shape + (1,) * (s.ndim - sy.ndim))
         lvl = s / (1000 * sy)
@@ -962,9 +963,14 @@ class Engine:
         if h.ndim > mean_h.ndim:
             mean_h = mean_h.reshape(mean_h.shape + (1,) * (h.ndim - mean_h.ndim))
         mult = np.where(mean_h > 0, h / np.where(mean_h > 0, mean_h, 1.0), 1.0)
-        if s.shape[: mult.ndim] != mult.shape:
-            mult = mult.reshape((1,) * (s.ndim - mult.ndim) + mult.shape)
-        else:
+        if by_run:
+            if mult.ndim == 1:
+                mult = mult[None, :]
+            elif self._yield.ndim == 1:
+                lvl, mult = lvl[..., None], mult[None, ...]
+            elif mult.ndim > lvl.ndim:
+                lvl = lvl[..., None]
+        elif s.ndim > mult.ndim:
             mult = mult.reshape(mult.shape + (1,) * (s.ndim - mult.ndim))
         return np.where(lvl > 0, lvl * mult, lvl)
 

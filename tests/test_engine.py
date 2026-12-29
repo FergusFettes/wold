@@ -486,6 +486,11 @@ def test_a_sloped_water_table_pins_to_the_stream_and_conserves_water():
     # Exact volumetric consistency: area-weighted mean of habitat table levels equals store / (1000 * sy).
     levels = sloped.table_level(height, sloped.state["table"][0][:, None])
     np.testing.assert_allclose((area * levels).sum(1), sloped.state["table"][0] / (1000 * sloped._yield), rtol=1e-12)
+    np.testing.assert_allclose(sloped.table_level(height)[0], levels, rtol=1e-12)
+    # Two runs and two places (runs == places) still broadcast specific yield along places, not runs.
+    two = Engine(p, ["detailed", "detailed"], ["simple", "simple"], ["off", "off"], cover="grass", rock_table=True, table_shape="sloped")
+    two.edit("table", np.array([[100.0, 200.0], [300.0, 400.0]]), "set")
+    np.testing.assert_allclose((area * two.table_level(height)).sum(-1), two.state["table"] / (1000 * two._yield[None, :]), rtol=1e-12)
     # Full store saturates every habitat at once: table_level(height, _top) == height.
     np.testing.assert_allclose(sloped.table_level(height, sloped._top[:, None]), height, rtol=1e-12)
     # Tidal sea floor holds low ground no lower than sea level and does not amplify flat sea level onto hills.
