@@ -1,4 +1,9 @@
-"""Building. uv run python experiments/bankfull_shape.py DIR (river_leak.py daily flows)."""
+"""Building. uv run python experiments/bankfull_shape.py DIR [kept|drop|FLOOR] [free] (river_leak.py daily flows).
+
+Slopes at rivers.P["slope_floor"] are placeholders where the map shows no fall. `drop` leaves those
+gauges out of both fit and judgement, a number raises every slope below it, `kept` uses them as given.
+`free` lets the slope power fall below zero, against the expected direction.
+"""
 
 import csv
 import sys
@@ -11,6 +16,7 @@ from open_floor import BANKFULL
 from scipy.optimize import least_squares
 
 from wold.engine.stream import bankfull_ratio, under_plain
+from wold.rivers import P
 
 DATA = Path(__file__).resolve().parents[1] / "checks/data"
 
@@ -28,7 +34,7 @@ def measured(path):
     return np.quantile([v.max() for v in good], 1 - 1 / YEARS) / np.concatenate(good).mean()
 
 
-def main(folder):
+def main(folder, flat="drop", free=False):
     rows, ids = [], []
     for r in csv.DictReader((DATA / "flood_basins.csv").open()):
         if r["part"] in ("build", "test"):
@@ -37,13 +43,20 @@ def main(folder):
                 ids.append(r["id"])
                 rows.append((r["part"] == "build", int(r["id"]) // 1000, ratio, float(r["chalk"]),
                              float(r["km2"]) / 100, float(r["slope"]) / 0.001, min(float(r[f"m{i}"]) for i in range(1, 13))))
-    part, region, seen, chalk, area, slope, low = np.array(rows).T
+    table, ids = np.array(rows), np.array(ids)
+    floored = table[:, 5] * 0.001 <= P["slope_floor"] * 1.001
+    print("no fall on the map:", (floored & (table[:, 0] == 1)).sum(), "build", (floored & (table[:, 0] == 0)).sum(), "spent; slopes", flat)
+    if flat == "drop":
+        table, ids = table[~floored], ids[~floored]
+    elif flat != "kept":
+        table[:, 5] = np.maximum(table[:, 5], float(flat) / 0.001)
+    part, region, seen, chalk, area, slope, low = table.T
     build = part.astype(bool)
     region = region.astype(int)
 
     # A unit depth at mean flow isolates the bank height term from monthly runoff and river size.
     def height(ratio):
-        return under_plain(np.ones((1, len(rows), 12)), np.ones(len(rows)), 0, ratio)[0, :, 0]
+        return under_plain(np.ones((1, len(ids), 12)), np.ones(len(ids)), 0, ratio)[0, :, 0]
 
     target = height(seen)
 
@@ -58,13 +71,13 @@ def main(folder):
 
         def fit(on, forecast=forecast, kind=kind):
             median = np.median(low[on])
-            start, bounds = ([-0.1, 0.1], ([-0.5, 0], [0, 0.5])) if kind == "shape" else ([1], (0, 2))
+            start, bounds = ([-0.1, 0.1], ([-0.5, -0.5 if free else 0], [0, 0.5])) if kind == "shape" else ([1], (0, 2))
             powers = least_squares(lambda p: (forecast(p, median) - target)[on], start, bounds=bounds).x
             return forecast(powers, median), powers, median
 
         new, powers, median = fit(build)
         print(kind, "build powers", powers, "low reference", median)
-        constant = np.full(len(rows), np.median(target[build]))
+        constant = np.full(len(ids), np.median(target[build]))
         for group in np.unique(region[build]):
             train = build & (region != group)
             left = build & (region == group)
@@ -90,4 +103,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:3], free="free" in sys.argv[3:])

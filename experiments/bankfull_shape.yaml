@@ -1,6 +1,8 @@
 status: building
 model: 7d48c60
-run: uv run python experiments/bankfull_shape.py DIR
+run: >
+  uv run python experiments/bankfull_shape.py DIR (floored gauges left out, the result below).
+  First run was `DIR kept`; see floored slopes.
 question: Can basin size and channel slope tell how far the river stands under its plain better than chalk alone?
 why: >
   gravel_floor.yaml already put Hunworth at 0.60 m in October 2009 with twenty steps a month,
@@ -10,6 +12,10 @@ inputs:
   flows: Environment Agency Hydrology daily means from river_leak.py, October 2000 to September 2020, OGL v3
   basins: checks/data/flood_basins.csv, modelled months, channel slope, area and chalk fraction
   selection: As in floods_seen.py, at least 15 October water years with 350 days each and positive overall mean
+  floored slopes: >
+    13 of the 122 build and 9 of the 81 spent gauges carry 0.00001, which is slope_floor in rivers.py,
+    a placeholder where the map shows no fall. The first run used it as a measured slope. They are now
+    left out of fit and judgement, leaving 109 and 72.
   exposure: Build and spent gauges only. The old chalk endpoints already used build flows, including areas left out here.
 target: >
   As in floods_bank.py take the lower third quantile of annual daily maxima divided by mean flow.
@@ -26,20 +32,31 @@ rules:
     Second try after seeing shape. Multiply the chalk excess by exp(k times the shortfall of the
     lowest modelled monthly flow share below its training median). Bound k from 0 to 2 as a prior.
   fit: Least squares on height. Build leaves out one hydrometric area at a time for the new coefficients and constant median. Spent uses all build.
-  fitted on all build: area -0.03553, slope 0, low-flow k 0.19491 about a median 0.135. None adopted.
+  fitted on all build: area -0.02345, slope 0 (at its bound), low-flow k 0 (at its bound) about a median 0.135. None adopted.
 mean absolute error in mean-flow depths:
   columns: [gauges, bankfull five, training median, chalk, shape, low]
-  build: [122, 0.3873, 0.2819, 0.2466, 0.2511, 0.2525]
-  spent: [81, 0.4389, 0.3265, 0.3357, 0.3279, 0.3355]
-  build above 60 percent chalk: [6, 0.4822, 0.7146, 0.3144, 0.3032, 0.3159]
-  spent above 60 percent chalk: [13, 0.5862, 0.5856, 0.5861, 0.5957, 0.5837]
+  build: [109, 0.3860, 0.2845, 0.2445, 0.2515, 0.2475]
+  spent: [72, 0.4670, 0.3280, 0.3333, 0.3307, 0.3333]
+  build above 60 percent chalk: [6, 0.4822, 0.7145, 0.3144, 0.3077, 0.3144]
+  spent above 60 percent chalk: [12, 0.6228, 0.6178, 0.6193, 0.6242, 0.6193]
 paired differences:
   method: >
     Candidate absolute error less chalk error, same gauges. Deterministic predictions.
     Resample whole areas with replacement 2000 times per seed (1, 2, 3), keeping predictions fixed.
     Below are the outer ends of the three central 90 percent intervals.
-  shape: Build +0.0045 (-0.0022 to +0.0135), better in 9 of 20 areas. Spent -0.0078 (-0.0196 to +0.0080), better in 7 of 15.
-  low: Build +0.0059 (-0.0001 to +0.0153), better in 10 of 20 areas. Spent -0.0002 (-0.0027 to +0.0036), better in 6 of 15.
+  shape: Build +0.0068 (+0.0010 to +0.0147), better in 9 of 20 areas. Spent -0.0020 (-0.0080 to +0.0046), better in 6 of 14.
+  low: Build +0.0028 (+0.0001 to +0.0082), better in 9 of 20 areas. Spent unchanged, for k is 0.
+other treatments of floored slopes:
+  columns: [area power, slope power, build chalk, build shape, spent chalk, spent shape]
+  kept as given (the first run): [-0.03553, 0, 0.2466, 0.2511, 0.3357, 0.3279]
+  raised to 0.0001, 0.0003 or 0.001, with every slope below: the same as kept, for the slope power is 0 each time
+  left out, slope power free to fall below 0: [-0.03590, -0.03320, 0.2445, 0.2589, 0.3333, 0.3384]
+  kept, slope power free to fall below 0: [-0.06060, -0.03669, 0.2466, 0.2574, 0.3357, 0.3367]
+  reading: >
+    The placeholders did not hold slope at 0. Without them the gauges still lean slightly the other way,
+    flatter reaches carrying the higher peaks, and letting them do so makes areas left out worse.
+    The low-flow rule uses no slope, but its k of 0.19491 in the first run (build error 0.2525, spent 0.3355)
+    came from those 13 flat gauges, and is 0 without them.
 decision: >
   Keep both changes out of the open floor. On spent chalk rivers even the old rule fares about
   as badly as a constant. Compare Boxford river and gravel levels on a common datum over their
