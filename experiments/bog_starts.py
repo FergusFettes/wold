@@ -10,6 +10,7 @@ No test or sealed data is read."""
 
 import csv
 from concurrent.futures import ProcessPoolExecutor
+import gc
 from pathlib import Path
 import sys
 import time
@@ -199,6 +200,9 @@ def grow(path, store, out, processes, seeds, *arms):
     map_pos = np.searchsorted(s_all, s_map)
     base_pos = np.searchsorted(s_all, s_base)
     probe_pos = np.searchsorted(s_all, s_probe)
+    at_map = at_all[s_map].copy()
+    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, at_fn, pd_raw, grid
+    gc.collect()
 
     m = way.shape[1]
     map_depth = np.zeros((len(seeds), len(arms), len(s_map), m), "f4")
@@ -238,7 +242,7 @@ def grow(path, store, out, processes, seeds, *arms):
                 arms=np.array(arms),
                 seeds=np.array(seeds[: a + 1]),
                 s_map=s_map,
-                at_map=at_all[s_map],
+                at_map=at_map,
                 s_base=s_base,
                 s_probe=s_probe,
                 map_depth=map_depth[: a + 1],
