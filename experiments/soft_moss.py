@@ -33,14 +33,15 @@ def _asks(z, wide):
 
 
 @nb.njit(nogil=True)
-def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, most, keep):
+def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, most, keep, guards):
     """Months as `dry_alarm._spells` tells them without an alarm. After month `first`, days spent by depth of water, the last bin empty; and for each width in `bands`
-    what a slope of that width would ask more than the switch on this run's own water, mm, by kind of spell between strokes: falls through the whole band, stops in it, begins in it, or both; with how many of each and their days in the band."""
+    what a slope of that width would ask more than the switch on this run's own water, mm, by kind of spell between strokes: falls through the whole band, stops in it, begins in it, or both; with how many of each and their days in the band.
+    For each mm in `guards`, by month: share of time peat is bare when a store of less guards it by so much of that; share of time with less than that but some; and what guard is had then."""
     cap, cap_top, base, sy, loose, sy_table, height, demand = own[0], own[1], own[7], own[8], own[10], own[12], own[15], own[16]
     w, sub, snow, held, table = cap_top, cap - cap_top, 0.0, 0.0, 0.0
     out, books, time = np.zeros((12, pr.size)), 0.0, np.zeros(BINS + 1)
     more, now = np.zeros((bands.size, len(KINDS), 3)), np.zeros((bands.size, 2))
-    began = base
+    began, bare = base, np.zeros((guards.size, 3, pr.size))
     for m in range(pr.size):
         c, row = m % 12, m % parts.shape[0]
         for part in range(parts.shape[1]):
@@ -58,7 +59,7 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, 
             below = max(height - table / (1000 * sy_table), 0.0)
             if held > EMPTY:
                 below = min(below, z)
-            ends = max(height - table / (1000 * sy_table), 0.0)
+            was, ends = held, max(height - table / (1000 * sy_table), 0.0)
             w, sub, snow, held, table, before, fulls, over, leak, e, ran = _one((*own[:16], demand * _asks(below, wide), 0.0), w, sub, snow, held, table, rain, pet[c], white[c], thaw[c], dt, False, most, keep)
             if dt <= 0:
                 began = _depth(held, base, sy, loose) if held > EMPTY else base
@@ -78,6 +79,13 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, 
             out[2, m] += (level < 0.1) * dt
             out[3, m] += (BETA ** (100 * ends) * (1 - start) + BETA ** (100 * below) * start) * dt
             out[8, m] += ((1.0 if held <= EMPTY else 0.0) + (1.0 if before >= base else 0.0)) / 2 * dt
+            for b in range(guards.size):
+                for s in (was, held):
+                    guard = min(s / guards[b], 1.0) if s > EMPTY else 0.0
+                    bare[b, 0, m] += (1 - guard) / 2 * dt
+                    if EMPTY < s < guards[b]:
+                        bare[b, 1, m] += dt / 2
+                        bare[b, 2, m] += guard / 2 * dt
             out[9, m] += (min(ends, thick) + (min(below, thick) - min(ends, thick)) * start) * dt
             out[4, m] += ran + over
             out[5, m] += leak
@@ -85,13 +93,13 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, 
             out[7, m] += e
         out[10, m], out[11, m] = held, w + sub
         books += pr[m] - out[4, m] - out[7, m]
-    return out, time, more, books - (w + sub + snow + held + table - cap)
+    return out, time, more, bare, books - (w + sub + snow + held + table - cap)
 
 
-def moss(key, wide, longest=FINE, most=np.inf, keep=0.0):
+def moss(key, wide, longest=FINE, most=np.inf, keep=0.0, guards=()):
     h, share, order, seed = key
     e = engine(ground(HILLS[h], THICK, TABLE))
-    got = _months(rules(e, 0), rains(HILLS[h][0], seed, YEARS).ravel(), PET, *sky(e), *cal(share, seed, order, longest), THICK, wide, np.array(WIDE), 12 * FIRST, most, keep)
+    got = _months(rules(e, 0), rains(HILLS[h][0], seed, YEARS).ravel(), PET, *sky(e), *cal(share, seed, order, longest), THICK, wide, np.array(WIDE), 12 * FIRST, most, keep, np.array(guards, float))
     assert abs(got[-1]) < 1e-7, got[-1]
     return got
 

@@ -1,0 +1,42 @@
+issue: 63
+status: building
+question: "Old peat is kept from the air so long as any water at all stands under it, by the rule. Short roots leave a few mm there and so save peat. If a store guarded only by what it holds, would they still? And does the count of days with water still tell 80 years' growth within 0.03 mm a year?"
+run: |
+  uv run python experiments/thin_guard.py     all parts, or one of: hand same table erased signs days drier half. 42 s at most. Seeds as in rain_order.yaml
+choices: >
+  Synthetic. The runs of soft_moss.yaml, 80 years, four histories, both orders of showers, peat 0.3 m, with roots to the foot and to 0.25 m (short_roots.yaml), at 0.1 of days wet: 24 with each. The wetter two shares were run as well.
+  G mm in the store guard all the old peat by min(1, G / B), with B 0.5, 2, 5 and 10 mm as asked and others from 0.1 to 51 between and beyond. The rest of the time it rots as in air. Each run's water is worked once and every rule reads the same. Litter is as before
+by hand: >
+  Drained alone at k from G0 under B, a store is worth G0 / (k B) (1 - e^-kT) days of guard: never more than G0 / (k B). The rule as it is gives T, without end. Stepped to four places.
+  The engine's drains do end, for down a slope the last water still runs: the 8.5 mm that roots to 0.25 m leave are gone in 87, 66 and 22 days on the three hills if nothing else draws, and are worth 69, 52 and 17 at B of 2 mm and 28, 21 and 7 at 10
+result:
+  verdict: "SHORT ROOTS SAVE PEAT BY ANY RULE; HOW MUCH PEAT THERE IS HANGS ON THE RULE. At B of 2 mm nine tenths of what they save is left, but growth itself falls by up to 0.40 mm a year"
+  growth, mm a year, means at 0.1 wet:  # roots to the foot, to 0.25 m, gain
+    800 mm, 100 m at 0.05: "as it is -0.053, +0.063, 0.116; B 0.5 -0.067, +0.049, 0.116; 2 -0.124, -0.012, 0.112; 5 -0.300, -0.213, 0.087; 10 -0.891, -0.842, 0.049"
+    800 mm, 300 m at 0.2: "-0.152, -0.050, 0.102; -0.175, -0.077, 0.099; -0.261, -0.175, 0.086; -0.516, -0.462, 0.054; -1.261, -1.232, 0.029"
+    1,140 mm, 100 m at 0.2: "-0.589; -0.675; -0.958; -1.577; -2.534, and no gain from short roots by any rule"
+  half the gain is gone at: "B OF 6.9 MM over all; 8.3 and 5.3 on the two slow hills. The same for both orders of showers. On the fast hill there is none to lose"
+  the rival: "TRUE OF GROWTH AND NOT OF THE GAIN. A nearly dry store is let off too lightly, but it is so with long roots as with short. What short roots add is mostly days with several mm underneath: with under 2 mm there are 11 days a year with long roots and 12 with short on the gentle hill, 16 and 18 on the 300 m one"
+  the widest B that leaves growth within 0.03: "0.15 mm in every run, for the rule as it is; at 0.25 it is 0.046 in the worst run and 8 of 24 are over, at 1 0.19, at 2 0.40, at 10 1.99. The water that B of 0.15 speaks of is 0.9 mm deep in the peat"
+  guard had under B:  # days a year with water but less than B; days' worth of guard they give; roots to the foot
+    B 2 mm: "11, 16 and 51 by hill; 6, 9 and 26"
+    B 10 mm: "159, 189 and 243; 103, 115 and 112"
+  days with water alone:  # a line fitted on each hill for each B, 16 runs; worst miss, mm a year, of runs; of means of four
+    as it is: "0.001; 0.001"
+    B 0.5: "0.008; 0.003"
+    B 2: "0.030; 0.008"
+    B 5: "0.054; 0.019"
+    B 10: "0.076; 0.040"
+    so: "the count still ranks and, fitted anew, foretells the means up to 5 mm. As it stands, unfitted, it does not from 0.2 mm on"
+  turns: "8 of 24 runs lose with long roots and grow with short: 7 of them are left at 0.5, none at 2. Of the 6 pairs of all 36 turned by the order of showers, long roots keep 3 at 0.5 and none at 2; short roots, 4 as it is, 3 and none. New ones come at the same time, up to 4: the line of nought has moved, and other runs lie on it"
+  wetter weather: "0.5 and 0.3 of days wet: growth 0.03 and 0.04 lower in the worst run at 0.5 mm, 0.13 and 0.19 at 2"
+decision: >
+  Empty time alone is enough to say whether roots, showers or drains help or harm peat, and is not enough to say whether peat grows. The engine should not yet be given a B: at 2 mm it matters more than anything tried since empty_bog.yaml, and nothing here says what it is.
+  It asks for a measurement: how fast bog peat rots against how far down the water is, or how much air is in it. Weighing by water underneath is itself only a stand-in, for peat over the water can be wet and without air. Until then say with every growth of thin peat that it takes any water at all as full guard
+the least test: "800 mm, 300 m at 0.2, 0.1 of days wet, mean of 8: growth -0.152 with long roots and -0.050 with short by the rule as it is, and -0.261 and -0.175 at B of 2 mm. The same water must serve both"
+main: "origin/main is at a0d725c: leaks under perched soil by pressure and past it, tried on Bruntland tubes; its rule for bare peat still counts whole months (rain_order.yaml), and is coarser than either rule here"
+checks: "the rule as it is gives soft_moss.py's and short_roots.py's growth to the last digit, and a guard whole from 0.00001 mm the same to 0.00001 mm a year. Steps of 1/16 and 1/32 day against 1/64, all 72 runs, every B asked for: growth 0.0006 and 0.0002 mm, the gain the same. Water lost under 1e-7 mm; litter in and old peat out make the change"
+failures:
+  - "growth was first read from the column for litter, and seemed not to care for B; it did not agree with short_roots.yaml, which found it. The two are now set side by side in `same`"
+care: "made-up hills and weather, peat frozen at 0.3 m, so what is lost does not thin the peat and change its water. The guard is a straight line and is for the whole column at once: one that guards only the peat under water would be harsher still, B of 51 mm for these 0.3 m, and gives -4.1 to -4.7 mm a year. Rot in air and under water keep their two rates"
+Cost: "42 s here, the parts side by side"
