@@ -185,6 +185,8 @@ tight_cover:
 
 gaps_in_tight_cover:
   status: building
+  code: e0c7f14
+  cost: 121 squares, 64 deterministic runs, elapsed time unrecorded
   question: >
     The four limits above leave a gap between 5 and 312 mm/day. Can paths
     through part of the cover keep Hunworth within the October bound and
@@ -225,4 +227,54 @@ gaps_in_tight_cover:
     against 0.18. Leaving Hunworth out gives a gain of 0.0014 m across
     five sites, leaving Boxford out costs 0.0031 m. Under Hargreaves
     both sites lose. No opening tested improves all four comparisons.
+    At 30 percent three of four improve by less than 0.4 mm each.
     Retain unrestricted chalk for a blind forecast. No held levels read.
+
+chalk_response:
+  status: building
+  code: 3be18bf
+  run: uv run python experiments/bare_chalk_floor.py - STORE LINES - --response
+  cost: 121 squares, 24 deterministic runs, one CPU, 57 s, 997 MiB peak
+  question: >
+    Does slower exchange with the river reduce summer error at Boxford
+    while keeping Hunworth within its October bound of 0.73 m?
+  design: >
+    Same gb-v1 inputs and paired weather as tight_cover. Basin chalk sets
+    bankfull at 7.7 to 3.2 times mean flow. Only local chalk supplies water
+    from below at the soil rate. Compare month-end head with the exact
+    monthly mean at constant river stage. Then impose a minimum response
+    time of one, three or six model months (30.5 days each) in place of
+    faster gravel response. These are assumed sensitivities. Zero means
+    retain gravel lag. All water residuals below 1e-7 mm.
+  columns: [shut, chalk_springs, mean_0, mean_1, mean_3, mean_6]
+  six_site_mean_absolute_error_m:
+    pet_4: [0.40752, 0.249424, 0.248528, 0.244054, 0.242694, 0.244559]
+    pet_20: [0.410358, 0.253436, 0.252231, 0.246045, 0.243077, 0.243357]
+    hargreaves_4: [0.48726, 0.242496, 0.241765, 0.237878, 0.234506, 0.23501]
+    hargreaves_20: [0.487683, 0.242188, 0.241232, 0.235992, 0.231436, 0.231034]
+  hunworth_october_2009_m:
+    pet_4: [1.78, 0.46, 0.47, 0.46, 0.42, 0.39]
+    pet_20: [1.78, 0.43, 0.43, 0.45, 0.41, 0.37]
+    hargreaves_4: [1.81, 0.45, 0.45, 0.45, 0.42, 0.38]
+    hargreaves_20: [1.8, 0.43, 0.43, 0.44, 0.41, 0.37]
+  hunworth_paired_error_change_m:
+    pet_4: [0.55804, 0.0, -0.00158, -0.01253, -0.02234, -0.02163]
+    pet_20: [0.56418, 0.0, -0.00229, -0.02059, -0.03225, -0.03427]
+    hargreaves_4: [0.67879, 0.0, -0.00127, -0.01307, -0.02892, -0.03194]
+    hargreaves_20: [0.69291, 0.0, -0.00157, -0.01624, -0.03408, -0.03818]
+  boxford_paired_error_change_m:
+    pet_4: [0.39054, 0.0, -0.00379, -0.01969, -0.01803, -0.00756]
+    pet_20: [0.37735, 0.0, -0.00493, -0.02375, -0.0299, -0.0262]
+    hargreaves_4: [0.78979, 0.0, -0.00312, -0.01464, -0.01902, -0.01298]
+    hargreaves_20: [0.78005, 0.0, -0.00417, -0.02094, -0.03043, -0.02874]
+  reading: >
+    Against chalk_springs, averaging alone saves 0.7 to 1.2 mm across
+    six sites. With three months the total gain is 6.7 to 10.8 mm.
+    All four CARRI changes are zero. Drop Hunworth and the gain is
+    3.6 to 6.1 mm, drop Boxford and it is 4.5 to 6.8 mm. Drop both and
+    it vanishes. Wicken stays unchanged outside the score.
+    With PET at twenty steps, Boxford summer moves from 0.38 to 0.33 m
+    against 0.18 and winter stays at 0.04 against 0.11. At four steps
+    winter worsens from 0.07 to 0.05. The summer gain does not establish
+    the response time or solve excess winter wetness. Keep the original
+    unrestricted chalk comparison for screening swarm issue 23 metadata.
