@@ -925,6 +925,13 @@ rules:
     cite: experiments/dry_months.py
     read: own
     how: one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer
+  bankfull flow by chalk, basin area and slope:
+    code: [engine.stream.bankfull_ratio]
+    equation: 'bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly with chalk share between the two supplied ratios'
+    status: prior
+    cite: experiments/gravel_floor.yaml and experiments/bankfull_shape.yaml
+    read: own
+    how: The building trial used the chalk ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows. The slope power came out at 0, its bound, and the area power did not help on areas left out. Zero powers give the chalk rule. Neither power was adopted.
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
     equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
