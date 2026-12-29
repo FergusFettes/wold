@@ -226,6 +226,15 @@ def test_bankfull_width_widens_small_streams_over_hey(net):
     assert (w_rhs[:2] > 1.4 * w_hey[:2]).all()  # small/upland streams are much wider than Hey & Thorne
 
 
+def test_bankfull_width_preserves_nan():
+    assert np.isnan(rivers.bankfull_width(np.nan))
+    assert np.isnan(habitat.channel_width(np.nan, rule="rhs"))
+    vals = rivers.bankfull_width(np.array([-1.0, 0.0, np.nan, 1.0]))
+    assert vals[0] == 0.0 and vals[1] == 0.0 and np.isnan(vals[2]) and vals[3] == pytest.approx(rivers.P["bankfull_at_mean"])
+    ch = habitat.channel_width(np.array([0.0, np.nan, rivers.YEAR_S / 1e3]), rule="rhs")
+    assert ch[0] == 0.0 and np.isnan(ch[1]) and ch[2] == pytest.approx(rivers.P["bankfull_at_mean"])
+
+
 def test_flood_days_physical_ordering_and_bounds():
     # Pure bare chalk floods far longer than non-chalk; drier lowlands longer than wet uplands; floodplain caps at 0.25.
     chalk = rivers.flood_days(0.9, 300.0, 0.10)

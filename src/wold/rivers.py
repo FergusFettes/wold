@@ -203,7 +203,7 @@ def width(flow, mean):
 def bankfull_width(mean):
     """Bankfull width (m) of a river whose mean flow is `mean`, m3/s, fitted to least-modified English RHS build sites."""
     mean = np.asarray(mean, float)
-    return np.where(mean > 0, P["bankfull_at_mean"] * np.maximum(mean, 1e-9) ** P["bankfull_exp"], 0.0)
+    return P["bankfull_at_mean"] * np.maximum(mean, 0.0) ** P["bankfull_exp"]
 
 
 def flood_days(bare_chalk, runoff_mm, floodplain=None) -> dict[str, np.ndarray]:

@@ -145,35 +145,34 @@ def width_section(net: rivers.Network, sf: dict, bounds: list[float], bed: np.nd
             wn = float(habitat.channel_width(qm * rivers.YEAR_S / 1e3, rule="rhs"))
             print(f"    {r['name']:14s}: Qm={qm:6.3f} m3/s | hey W={wo:5.2f}m H={habitat.bank_top(wo):.2f}m -> rhs W={wn:5.2f}m H={habitat.bank_top(wn):.2f}m")
 
-    # 1c. Check 1.6 river level vs lidar (build and spent test ground_*.npz)
+    # 1c. Check 1.6 river level vs lidar (build squares only; English test lidar stays shut per sealed-register.md)
     row, col = np.divmod(net.cell, net.shape[1])
-    print("  Check 1.6 impact (river bed level vs lidar, evened bed and 50 m lidar):")
-    for part in ("build", "test"):
-        gd = np.load(DATA / f"ground_{part}.npz")
-        ev_h, ev_r, l50_h, l50_r = [], [], [], []
-        for i, (x, y) in enumerate(zip(gd["x"].astype(int), gd["y"].astype(int), strict=True)):
-            r0, c0 = (1_230_000 - y - 1000) // 50, x // 50
-            on = np.flatnonzero((row >= r0) & (row < r0 + 20) & (col >= c0) & (col < c0 + 20) & (net.area_km2 >= RIVER_KM2))
-            if not len(on):
-                continue
-            r_, c_ = row[on] - r0, col[on] - c0
-            qm = net.mean[on]
-            wh = habitat.channel_width(qm * rivers.YEAR_S / 1e3, rule="hey")
-            wr = habitat.channel_width(qm * rivers.YEAR_S / 1e3, rule="rhs")
-            bh = habitat.bank_top(wh) * np.maximum(1 - wh / 50, 0)
-            br = habitat.bank_top(wr) * np.maximum(1 - wr / 50, 0)
-            seen = ndimage.minimum_filter(gd["low"][i].astype(float), size=3, mode="nearest")[r_, c_]
-            ev = evened(net, on)
-            px = gd["mean"][i][r_, c_].astype(float)
-            ev_h.append(ev - bh - seen)
-            ev_r.append(ev - br - seen)
-            l50_h.append(px - bh - seen)
-            l50_r.append(px - br - seen)
-        eh, er, lh, lr = map(np.concatenate, (ev_h, ev_r, l50_h, l50_r))
-        print(f"    {part:5s}: evened {np.nanmedian(np.abs(eh)):.3f}m (lean {np.nanmedian(eh):+.3f}) -> {np.nanmedian(np.abs(er)):.3f}m (lean {np.nanmedian(er):+.3f}) | "
-              f"lidar_50m {np.nanmedian(np.abs(lh)):.3f}m -> {np.nanmedian(np.abs(lr)):.3f}m")
+    print("  Check 1.6 impact (river bed level vs lidar, build squares only, evened bed and 50 m lidar):")
+    gd = np.load(DATA / "ground_build.npz")
+    ev_h, ev_r, l50_h, l50_r = [], [], [], []
+    for i, (x, y) in enumerate(zip(gd["x"].astype(int), gd["y"].astype(int), strict=True)):
+        r0, c0 = (1_230_000 - y - 1000) // 50, x // 50
+        on = np.flatnonzero((row >= r0) & (row < r0 + 20) & (col >= c0) & (col < c0 + 20) & (net.area_km2 >= RIVER_KM2))
+        if not len(on):
+            continue
+        r_, c_ = row[on] - r0, col[on] - c0
+        qm = net.mean[on]
+        wh = habitat.channel_width(qm * rivers.YEAR_S / 1e3, rule="hey")
+        wr = habitat.channel_width(qm * rivers.YEAR_S / 1e3, rule="rhs")
+        bh = habitat.bank_top(wh) * np.maximum(1 - wh / 50, 0)
+        br = habitat.bank_top(wr) * np.maximum(1 - wr / 50, 0)
+        seen = ndimage.minimum_filter(gd["low"][i].astype(float), size=3, mode="nearest")[r_, c_]
+        ev = evened(net, on)
+        px = gd["mean"][i][r_, c_].astype(float)
+        ev_h.append(ev - bh - seen)
+        ev_r.append(ev - br - seen)
+        l50_h.append(px - bh - seen)
+        l50_r.append(px - br - seen)
+    eh, er, lh, lr = map(np.concatenate, (ev_h, ev_r, l50_h, l50_r))
+    print(f"    build: evened {np.nanmedian(np.abs(eh)):.3f}m (lean {np.nanmedian(eh):+.3f}) -> {np.nanmedian(np.abs(er)):.3f}m (lean {np.nanmedian(er):+.3f}) | "
+          f"lidar_50m {np.nanmedian(np.abs(lh)):.3f}m -> {np.nanmedian(np.abs(lr)):.3f}m")
 
-    # 1d. Water width (3.3): why 70% is beyond what the RHS survey can tell
+    # 1d. Water width (3.3): seasonal bias, map predictors, and same-reach variation
     w_cur_b, w_cur_t = rivers.width(fb_q, fb_m), rivers.width(ft_q, ft_m)
     yb_w = np.log(sb["width_m"])
     cv_w0 = np.zeros(len(yb_w))
@@ -194,7 +193,7 @@ def width_section(net: rivers.Network, sf: dict, bounds: list[float], bed: np.nd
         print(f"    {lbl}: cur build={ok_rb[mb].mean():.3f} (med {np.median(w_cur_b[mb]/sb['width_m'][mb]):.2f}) -> p=0 {ok_cb[mb].mean():.3f} | "
               f"cur spent={ok_rt[mt].mean():.3f} (med {np.median(w_cur_t[mt]/st['width_m'][mt]):.2f}) -> p=0 {ok_ct[mt].mean():.3f}")
 
-    # Own-bankfull oracle & same-reach spatial repeatability ceiling
+    # Own-bankfull oracle & same-reach spatial variation (reach filter applied at every distance)
     med_r = float(np.median(sb["width_m"] / sb["bankfull_m"]))
     print(f"  Own-bankfull oracle ({med_r:.2f}*bankfull_m): build {(factor(med_r*sb['bankfull_m'], sb['width_m'])<=1.5).mean():.3f}, "
           f"spent {(factor(med_r*st['bankfull_m'], st['width_m'])<=1.5).mean():.3f}")
@@ -204,15 +203,15 @@ def width_section(net: rivers.Network, sf: dict, bounds: list[float], bed: np.nd
         for i, j in tree.query_pairs(max_d):
             if abs(np.log(fb_a[i] / fb_a[j])) > np.log(1.15):
                 continue
-            if max_d <= 1000 and net.reach[atb[i]] != net.reach[atb[j]]:
+            if net.reach[atb[i]] != net.reach[atb[j]]:
                 continue
             dw.append(abs(np.log(sb["width_m"][i] / sb["width_m"][j])))
             dbf.append(abs(np.log(sb["bankfull_m"][i] / sb["bankfull_m"][j])))
         dw, dbf = np.array(dw), np.array(dbf)
-        print(f"  Same-river build pairs <= {max_d:4d}m (n={len(dw):3d}): water<=1.5={(dw<=np.log(1.5)).mean():.3f} (rms_single={np.sqrt(np.mean(dw**2)/2):.3f}), "
+        print(f"  Same-reach build pairs <= {max_d:4d}m (n={len(dw):3d}): water<=1.5={(dw<=np.log(1.5)).mean():.3f} (rms_single={np.sqrt(np.mean(dw**2)/2):.3f}), "
               f"bankfull<=1.5={(dbf<=np.log(1.5)).mean():.3f} (rms_single={np.sqrt(np.mean(dbf**2)/2):.3f})")
 
-    # 15-feature map upper bound (geology + climate + terrain + area + flow)
+    # 15-feature linear map model (geology + climate + terrain + area + flow)
     km2 = net.area_km2.astype(float)
     above = np.zeros(len(net.cell))
     np.add.at(above, net.down[net.down >= 0], km2[net.down >= 0])
@@ -246,7 +245,7 @@ def width_section(net: rivers.Network, sf: dict, bounds: list[float], bed: np.nd
         t = fold == k
         cv15[t] = X15_b[t] @ l1_fit(X15_b[~t], yb_w[~t])
     p15_t = X15_t @ l1_fit(X15_b, yb_w)
-    print(f"  15-feature linear map upper bound (water width): build CV {(np.abs(yb_w-cv15)<=np.log(1.5)).mean():.3f}, spent {(np.abs(np.log(st['width_m'])-p15_t)<=np.log(1.5)).mean():.3f}")
+    print(f"  15-feature linear map model (water width): build CV {(np.abs(yb_w-cv15)<=np.log(1.5)).mean():.3f}, spent {(np.abs(np.log(st['width_m'])-p15_t)<=np.log(1.5)).mean():.3f}")
 
 
 def flood_section(net: rivers.Network, sf: dict, bounds: list[float], bchalk: np.ndarray, flows_dir: Path | None) -> None:
