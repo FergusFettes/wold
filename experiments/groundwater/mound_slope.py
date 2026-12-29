@@ -2,7 +2,8 @@
 
     uv run python experiments/groundwater/mound_slope.py [same|clock|water|pulse|bog|steady|test|thin|peat|low|grid]     all of them without a word
 
-The four ways are given to the engine as it is, by distance and slope alone: its mound goes as 1 / way^2 and its slope as slope / (2 way), and neither is used for anything else here.
+The archived "now" uses half the strip for the mound. Wold now uses the full strip.
+Scale distance and slope together to vary the mound rate independently of slope drainage.
 `walk` is the engine's month for one kind of ground, with the engine's own compiled rules for soil, rise and leak. With one cell it must give the engine's
 numbers; with many the same rules run in each cell and the water held moves between them.
 """
@@ -36,7 +37,7 @@ TAS, PET = 8 + 6 * M, 500 / 12 * (1 + 0.9 * M)
 
 def given(p, way):
     less, more = WAYS[way]
-    far = math.sqrt(less)
+    far = math.sqrt(less) / 2
     return replace(p, to_channel=p.to_channel * far, slope=p.slope * more * far)
 
 

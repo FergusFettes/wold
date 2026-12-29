@@ -2,8 +2,8 @@
 
     uv run python experiments/groundwater/mound_length.py [flat|channel|slope|law|step|peat|pair]     all of them without a word
 
-"now" is the engine as it is. "strip" is the mound taken over 2 x to_channel and the slope term left alone. No code is changed for it:
-twice the distance and twice the slope give the engine just that, since the slope enters only as slope / (2 x distance).
+The archived tables call the pre-#77 calculation "now" and the corrected one "strip".
+Halving both distance and slope restores the old mound rate without changing slope drainage.
 """
 
 import sys
@@ -43,8 +43,8 @@ def strips(lengths, texture="loam", slope=0.0, deep=DEEP, **how):
     return Places([str(i) for i in range(n)], ["lower_slope"], one, deep * one, 5 * one, 0 * one, np.full((n, 1), texture), to_channel=np.asarray(lengths, float) / 2, slope=slope * one, **how)
 
 
-def as_strip(p):
-    return replace(p, to_channel=2 * p.to_channel, slope=2 * p.slope)
+def original(p):
+    return replace(p, to_channel=p.to_channel / 2, slope=p.slope / 2)
 
 
 def days(p):
@@ -61,7 +61,7 @@ def flat():
     for texture in TEXTURES:
         k, sy = soil(texture)
         true = np.array([1 / Hillslope(x, k, DEEP, sy).late_rate for x in LENGTHS])
-        got = [days(f(strips(LENGTHS, texture, **how))) / true for how in floors(len(LENGTHS)).values() for f in (lambda p: p, as_strip)]
+        got = [days(f(strips(LENGTHS, texture, **how))) / true for how in floors(len(LENGTHS)).values() for f in (original, lambda p: p)]
         for i, x in enumerate(LENGTHS):
             print(f"  {texture:10} {x:5.0f} {true[i]:12.1f}  " + " ".join(f"{g[i]:.12f}" for g in got))
     k, sy = soil("loam")
@@ -71,7 +71,7 @@ def flat():
         r = hill.drain(edges, np.full(n, 0.1), 2 / hill.late_rate + np.array([0, 1000.0]))
         print(f"  loam 300 m resolved on {n} cells: {1000 / np.log(r.stored[0] / r.stored[1]):.2f} days for {1 / hill.late_rate:.2f}")
     p = strips([300.0], tight=np.ones((1, 1), bool))
-    for name, q in (("now", p), ("strip", as_strip(p))):
+    for name, q in (("now", original(p)), ("strip", p)):
         e = Engine(q, *LEVELS, cover="grass")
         e.state["held"][:] = was = 20.0
         put = e.residual().copy()  # the water just put in
@@ -89,7 +89,7 @@ def flat():
             held = (lo + hi) / 2
             lo, hi = (held, hi) if _under((full - held) / 1000, base, sy) > z else (lo, held)
         want = Hillslope(300, trans / base, base, 1.0).late_rate * (base - z) * 1000
-        print(f"    {z:4}", " ".join(f"{_shed(held, 1e-6, base, sy, far, 0.0) / 1e-6 / want:.5f}" for far in (150.0, 300.0)))
+        print(f"    {z:4}", " ".join(f"{_shed(held, 1e-6, base, sy, far, 0.0) / 1e-6 / want:.5f}" for far in (75.0, 150.0)))
     e = Engine(replace(strips([300.0], deep=1.0), habitats=["floodplain"], plain_m=np.array([600.0])), *LEVELS, cover="grass")
     k, sy = soil("loam")
     print(f"  floodplain 600 m wide, half on each side: engine over Hillslope(300) {e._seep[0, 0] * Hillslope(300, k, 1.0, sy).late_rate:.12f}")
@@ -115,7 +115,8 @@ def channel():
     parts = fifths(z, np.ones(z.shape), np.broadcast_to(way < res, z.shape), res, 120)
     m = parts["part_to_hollow"].mean((0, 1))
     k, sy = soil("loam")
-    rate = 1 / days(as_strip(strips(2 * m, tight=np.ones((5, 1), bool)))), 1 / days(strips(2 * m, tight=np.ones((5, 1), bool)))
+    p = strips(2 * m, tight=np.ones((5, 1), bool))
+    rate = 1 / days(p), 1 / days(original(p))
     true = Hillslope(half, k, DEEP, sy).late_rate
     print("fifths of a 300 m slope, slowest first: mean way over the length", " ".join(f"{v / half:.3f}" for v in m))
     print("  each fifth's flat mound rate over the whole strip's slow rate: now", " ".join(f"{v / true:.2f}" for v in rate[1]), "; strip", " ".join(f"{v / true:.2f}" for v in rate[0]))
@@ -146,7 +147,7 @@ def slope():
                 runs = [tilted(length, s, texture, n) for n in (400, 800, 1600)]
                 slow, stay = runs[-1]
                 p = strips([length], texture, s, tight=np.ones((1, 1), bool))
-                now, strip = (1 / days(q)[0] for q in (p, as_strip(p)))
+                now, strip = (1 / days(q)[0] for q in (original(p), p))
                 other = strip + k * s / (sy * length)
                 change = max(abs(runs[2][i] / runs[1][i] - 1) for i in (0, 1))
                 print(f"  {texture:10} {length:4.0f} {s:6}  {change:.0e}   {now / slow:6.3f} {strip / slow:6.3f}   {now * stay:6.3f} {strip * stay:6.3f} {other * stay:6.3f}   mound's part of the rate now {1 - (k * s / (sy * length)) / now:.2f}")
@@ -189,7 +190,7 @@ def step():
 def grown(rain, slope, length, conv, every=100, years=10):
     p = strips(length, "loam", 0.0, peat.SOIL_M, tight=np.ones((len(length), 1), bool), bog=np.zeros(len(length), bool))
     p = replace(p, slope=np.asarray(slope, float)[:, None])
-    p = as_strip(p) if conv == "strip" else p
+    p = p if conv == "strip" else original(p)
     m = np.cos(2 * np.pi * (np.arange(12) - 6.5) / 12)
     n = len(length)
     k = {"tas": np.broadcast_to(8 + 6 * m, (n, 12)), "pet": np.broadcast_to(500 / 12 * (1 + 0.9 * m), (n, 12)), "pr": np.asarray(rain, float)[:, None] / 12 * np.ones(12)}
@@ -213,13 +214,13 @@ def pair():
     k, sy = soil("loam")
     want = np.array([Hillslope(2 * x, k, DEEP, sy).late_rate for x in far])
     print("the paired test: flat rate over Hillslope(2 x to_channel); what a slope of 0.05 adds, over K s / (S 2 x to_channel); floodplain's days changed by")
-    for name, f in (("now", lambda p: p), ("strip", as_strip)):
+    for name, f in (("now", original), ("strip", lambda p: p)):
         for floor, how in floors(3).items():
             level = 1 / days(f(strips(2 * far, **how)))
             tilt = 1 / days(f(strips(2 * far, slope=tan, **how)))
             print(f"  {name:5} {floor:5} ", " ".join(f"{v:.9f}" for v in level / want), " | ", " ".join(f"{v:.9f}" for v in (tilt - level) / (k * tan / (sy * 2 * far))))
     plain = replace(strips(2 * far), habitats=["floodplain"], area=np.ones((3, 1)))
-    print(f"  floodplain {np.abs(days(as_strip(plain)) / days(plain) - 1).max():.0e}, on a square of {SQUARE_M:.0f} m")
+    print(f"  floodplain {np.abs(days(plain) / days(original(plain)) - 1).max():.0e}, on a square of {SQUARE_M:.0f} m")
 
 
 if __name__ == "__main__":

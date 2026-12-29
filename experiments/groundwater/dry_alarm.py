@@ -33,7 +33,7 @@ NODES = {n: tuple(np.ascontiguousarray(v) for v in np.polynomial.legendre.leggau
 def _drains(z, held, base, seep, loose, fall):
     """mm a day off a store that stands `z` m down: `core._shed` at an instant, and the leak."""
     flow = 1000 * 10**_LOOSE_FLOW * math.exp(-FADE * z)
-    return (base - z) * flow * math.pi**2 / (4 * loose**2) + max(fall, 0.0) * flow + held / seep
+    return (base - z) * flow * math.pi**2 / (4 * (2 * loose)**2) + max(fall, 0.0) * flow + held / seep
 
 
 @nb.njit(nogil=True)
