@@ -59,6 +59,41 @@ written_before_the_national_run:
     This run scores against the committed 14-place empirical CDF (`bog_mark_time.txt`) and saves the full 117-century `base_series` so Mark 1
     (place-by-place miss and permutation test) can be run immediately once swarm#28 arrives.
 run: |
-  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow ~/data/wold/out/in.npz ~/data/wold/natural $SWARM_JOB_SUMMARY/bog_starts.npz 32 0,1,2 exp:off:all asymp:off:all asymp:on:all exp:off:notill asymp:off:notill asymp:on:notill
+  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow ~/data/wold/out/in.npz ~/data/wold/natural $SWARM_JOB_SUMMARY/bog_starts.npz 24 0,1,2 exp:off:all asymp:off:all asymp:on:all exp:off:notill asymp:off:notill asymp:on:notill
   uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson bog_starts.npz
+result:  # seeds 0, 1, 2; 7,971 build map squares (17.2 % mapped), 180 build-base neighborhood squares (14 build places, 27 bases), 48 build probe squares (332 mapped hill probes >= 0.1 m)
+  timing_14_places_middle_fifth:  # committed empirical CDF (bog_mark_time.txt): 11k..1k = 0.00, 0.00, 0.00, 0.29, 0.36, 0.43, 0.64, 0.79, 0.93, 1.00, 1.00; median ~5,500 BP; n0 = 0
+    exp_off_all: "n0 = 1, 0, 0; median 2,850, 3,458, 2,703 BP; CDF gap 0.50, 0.43, 0.43; W1 2,440, 2,297, 2,440 yr; depth 0.55, 0.53, 0.52 m"
+    asymp_off_all: "n0 = 1, 0, 0; median 4,825, 4,922, 4,606 BP; CDF gap 0.36, 0.29, 0.36; W1 1,654, 1,583, 1,940 yr (paired vs exp:off:all: -786, -714, -500 yr); depth 0.67, 0.62, 0.63 m"
+    asymp_on_all: "n0 = 0, 0, 0; median 5,200, 5,000, 5,325 BP; CDF gap 0.29, 0.29, 0.21; W1 797, 1,083, 1,160 yr (paired vs exp:off:all: -1,643, -1,214, -1,280 yr); depth 0.66, 0.63, 0.64 m"
+    exp_off_notill: "n0 = 1, 0, 0; median 1,862, 1,922, 1,675 BP; CDF gap 0.57, 0.57, 0.57; W1 2,440, 2,369, 2,440 yr; depth 0.54, 0.54, 0.52 m"
+    asymp_off_notill: "n0 = 1, 0, 0; median 3,750, 3,417, 3,258 BP; CDF gap 0.29, 0.36, 0.36; W1 1,726, 1,797, 1,940 yr; depth 0.70, 0.66, 0.67 m"
+    asymp_on_notill: "n0 = 0, 0, 0; median 4,838, 4,500, 5,075 BP; CDF gap 0.29, 0.29, 0.22; W1 869, 1,226, 1,226 yr (paired vs exp:off:all: -1,571, -1,071, -1,214 yr); depth 0.68, 0.67, 0.67 m"
+  depth_probes_mapped_hills:  # 332 probes >= 0.1 m on mapped hills >= 10 m: probed median 0.29 m (IQR 0.16 to 0.55)
+    exp_off_all: "median 0.41, 0.43, 0.41 m (IQR 0.28 to 0.73, 215/332 boggy)"
+    asymp_off_all: "median 0.70, 0.51, 0.51 m (IQR 0.31 to 0.79)"
+    asymp_on_all: "median 0.70, 0.64, 0.71 m (IQR 0.36 to 0.80)"
+    exp_off_notill: "median 0.34, 0.37, 0.37 m (IQR 0.24 to 0.61)"
+    asymp_off_notill: "median 0.51, 0.43, 0.51 m (IQR 0.25 to 0.74)"
+    asymp_on_notill: "median 0.70, 0.51, 0.71 m (IQR 0.26 to 0.80)"
+  map_7971:  # 17.2 % mapped (1,373 squares); marks: amount 15.2 to 19.2 %, wettest lead >= +2.2 in all and E&W deep; ranges 5 to 95 % over 50 km blocks
+    exp_off_all: "amount 16.3, 16.4, 16.5 % (MET); wettest +8.1, +7.9, +7.7 (lowest [2.1, 14.7], MET); cool_drained -1.6, -1.7, -1.9; E&W deep +9.1, +9.1, +9.1 (132-134/147, MET); national start median 8,150-8,450 BP (14-15 % in first 500 yr); cool >20 deg 24.3 % (mapped 13.7 %)"
+    asymp_off_all: "amount 16.7, 16.8, 16.8 % (MET); wettest +7.9, +7.7, +7.6 (MET; paired vs exp:off:all [-0.6, +0.5]); cool_drained -1.9, -2.0, -2.1; E&W deep +8.1, +8.4, +8.0 (141-143/147, MET); national start median 8,650-8,850 BP"
+    asymp_on_all: "amount 17.0, 17.1, 17.2 % (1,355-1,368/1,373, MET); wettest +7.8, +7.8, +7.7 (lowest [1.9, 14.6], MET; paired vs exp:off:all [-0.8, +0.6]); cool_drained -1.8, -2.0, -2.0; E&W deep +7.7, +8.1, +7.9 (153-155/147, MET; England deep +11.6 to +12.2); cool >20 deg 26.6 %; national start median 8,650-8,750 BP (13-14 % in first 500 yr)"
+    exp_off_notill: "amount 13.1, 13.1, 13.2 % (FAILS < 15.2 %); wettest +10.7, +10.8, +10.7; cool_drained +0.9, +0.9, +0.7 (paired vs exp:off:all [+0.7, +5.9]); E&W deep +13.0, +13.2, +12.9 (107-108/147); cool >20 deg 14.1 %; national start median 4,250-4,650 BP (4 % in first 500 yr)"
+    asymp_off_notill: "amount 13.6, 13.7, 13.8 % (FAILS < 15.2 %); wettest +10.7, +10.5, +10.3; cool_drained +0.5, +0.2, +0.0 (paired vs exp:off:all [+0.4, +5.2]); E&W deep +11.7, +12.2, +11.6 (119-120/147); cool >20 deg 16.6 %; national start median 5,750-5,850 BP (4 % in first 500 yr)"
+    asymp_on_notill: "amount 14.0, 14.1, 14.2 % (1,117-1,133/1,373, FAILS 1.0-1.2 pts under 15.2 %); wettest +10.7, +10.6, +10.2 (lowest [4.2, 17.2], paired vs exp:off:all [-0.0/+0.2/+0.4, +4.4]); cool_drained +0.6, +0.6, +0.5 (paired vs exp:off:all strictly positive [+0.5, +4.7] in all 3 seeds); E&W deep +9.7, +10.3, +9.9 (135-138/147, MET); cool >20 deg 16.6 %; national start median 5,850-5,950 BP (4 % in first 500 yr)"
+  against_the_forecast: >
+    All three timing forecasts held cleanly across all 3 seeds: asymptotic clogging cut 14-place W1 by 500 to 786 yr, and adding 5-part
+    lateral spread cut W1 by a further 500 to 857 yr (`asymp:on:all` W1 797 to 1,160 yr, CDF gap 0.21 to 0.29, median 5,000 to 5,325 BP,
+    n0 = 0 in all 3 seeds). On the 7,971-square map, `asymp:on:all` met every mark in every seed (17.0 to 17.2 % for 17.2 % mapped,
+    wettest +7.7 to +7.8, E&W deep +7.7 to +8.1) with zero map degradation vs `exp:off:all`, whereas `asymp:on:notill` came in at 14.0 to 14.2 %
+    (slightly below the 14.5 to 15.8 % forecast and 1.0 to 1.2 pts short of 15.2 %) while turning the cool_drained loss (-1.6 to -1.9) into
+    a strict paired win (+0.5 to +0.6, paired [+0.5, +4.7] in all 3 seeds) and cutting >20 deg cool bog to 16.6 %.
+  what_this_does_not_show: >
+    Individual ages of the 27 build basal dates and 20 shut test bases were not read here (build-only extracts requested in FergusFettes/swarm#28).
+    Matching the 14-place empirical CDF (W1 797 to 1,160 yr vs 2,032 yr single-age miss) does not yet establish place-by-place Mark 1 MAE,
+    permutation significance (<= 1/120), or out-of-sample performance on the 20 shut test bases. Both new settings stay off by default.
+jobs: "20261229T081838Z-4efb-bog-starts (20261229T081657Z-50e3-bog-starts OOM-killed at 36 GB on 32 workers before freeing parent arrays)"
+Cost: "rented box, 24 cores: 40 minutes (2,409 s, 12.1 GB peak, 3 seeds, 6 arms x 3,958 active squares of 8,191 union); scoring 40 s locally. Cheaper checks: Maier 2021 4-age fit (< 1 s), 14-place diagnostic (2 min), 580-square 2x2 scout (21 min, 2 cores), 10-square short start (2 min)"
 credit: "Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, CC BY 4.0); Juselius-Rajamaki et al. 2023 (CC BY); Beyer et al. 2020 (CC BY 4.0); HadUK-Grid and Terrain 50 (OGL v3.0)"

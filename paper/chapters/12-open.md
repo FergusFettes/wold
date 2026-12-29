@@ -12,7 +12,7 @@ The set that can be had by name, `cool`, is not the trial set. It is the standar
 
 The limit was drawn from a world map with Britain in it, and warm flat ground is also farmed ground, so Britain cannot prove it. Bogs of southern Norway are grown by both trial sets (0.81 m a day on hills and 6.0 m a day everywhere) and frozen, to be judged once by a map not yet opened (`experiments/norway_bogs.yaml`, `experiments/hill_drain.yaml`).
 
-**When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
+**When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold's default has too many begun early while pure exponential clogging starts too late. Opt-in asymptotic clogging and 5-part lateral spread align the 14 building places' cumulative start curve with the dated bases across 3 seeds without degrading the building peat map (`experiments/bog_starts.yaml`), but place-by-place Mark 1 scoring and blind test-base confirmation remain open.
 
 **The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*
 
