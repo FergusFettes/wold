@@ -12,6 +12,9 @@ Combines OS Terrain 50, OS Open Rivers, OS VectorMap District, BGS Geology 625k,
 **[The methods report](https://github.com/FergusFettes/wold/blob/main/paper/methods.md)** tells every rule, every score, what was tried and dropped, and what is not known; [the gaps](https://github.com/FergusFettes/wold/blob/main/paper/gaps.md) are listed by number. See [how to rebuild the report and PDF](https://github.com/FergusFettes/wold/blob/main/paper/README.md). It has not been reviewed outside the project.
 
 [Two hills, the same water](docs/hillslope.md) is a small groundwater experiment you can run offline.
+[What does a hill have to remember?](experiments/groundwater/README.md) collects 25 experiments on drainage, rain, roots, peat and what a well can tell us.
+
+**A question for later.** Do the trees surviving in western Scotland require once-connected woods, or could scattered refuges, recolonisation or planting explain them?
 
 ## Start
 

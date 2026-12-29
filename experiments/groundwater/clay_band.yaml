@@ -1,0 +1,33 @@
+issue: 51
+status: building
+question: "Does it matter where a thin clay band lies in a hill when its total resistance is the same? Can one effective conductivity foretell the drainage?"
+run: |
+  uv run python experiments/groundwater/clay_band.py     all parts, or one of: checks main implied sweep amount stores. Seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic throughout. The strip of docs/hillslope.md: 50 m, 5 m/day, 2 m thick, yield 0.1, stream held at zero, nothing crosses the divide. A 5 m band 1, 10 or 100 times tighter,
+  its lower edge at 0, 22.5 or 45 m. 0.2 m3 of extra water per metre of stream, spread evenly or as the raised cosine at 34 to 50 m. 800 cells, layer edges on faces, half cells in series
+result:  # litres per m of stream on day one; days until half has left; days for the last water to fall by e. Even start, contrast 100
+  same total resistance:
+    stream: "4.5 l, 158 d, 240 d"
+    middle: "45.1 l, 11.4 d, 128 d"
+    divide: "45.1 l, 4.9 d, 14 d"
+    one conductivity by harmonic mean, 0.459 m/day, says of all three: "13.7 l, 54 d, 110 d"
+    at contrast 10: "14.4 l, 19.3 d, 30 d; 45.1, 6.2, 20; 45.1, 4.9, 10.3; the mean says 32.7, 9.3, 19"
+  pulse near the divide, half gone, contrast 100: "174, 97 and 9.0 d; the mean says 99, right for the middle alone. Its late decay is that of the even start, as it must be"
+  no single conductivity serves even one hill: "the band in the middle, contrast 100, even start: 4.99 m/day by the first day, 2.16 by half time, 0.39 by late decay. By the stream 0.05, 0.16, 0.21"
+  place apart from amount: "contrast and width held, half time falls from 158 d to 4.9 as the band climbs, most of it below 25 m. Widened from 1 to 10 m at contrast 10, half time goes from 8.3 to 30 d by the stream, 5.3 to 7.5 in the middle and stays near 4.9 by the divide"
+  water inside the band counts: "1 m with all the added resistance of 5 m, by the divide: last water 10.2 d for 14.2. By the stream 253 for 240"
+the integral: >
+  Mean days until water put at x leaves: a(x) = integral from 0 to x of S (L - s) / T(s) ds, T being conductivity times thickness.
+  Averaged over an even start: S / L times the integral over the hill of (L - x)^2 / T(x) dx. Each metre's resistance is weighted by the square of the ground above it, so a band by the stream counts most and one by the divide hardly at all.
+  The slowest time lies between that mean and a(L). The solver gives the integral to 8 parts in a million
+what a coarse hill could keep:  # ratio to the resolved strip, none refitted
+  one conductivity from the weighted integral: "exact in the mean time of an even start. Late decay 0.85 to 1.5 of true, half time 0.80 to 3.6; the band in the middle is the worst"
+  two stores of 25 m, joined so that the mean time from each is exact: "late decay 1.00 to 1.04, but 1.26 with the band at contrast 100 by the divide; half time 0.94 to 1.17; day 10 to 11, told from the water in each, 1.00 to 1.21, but 1.52 for the pulse behind the middle band at contrast 100"
+  the first day: "stores miss it: 0.20 to 0.71 of true with two and an even start, 0.30 to 0.99 with eight; and they let a far pulse arrive at once"
+  so: "keep a(x) averaged in each part, and the water in each part. Two numbers of water and two of time, not the profile"
+checks: "water made or lost 3e-10 m3/m at most of 0.2; lowest head -7e-16 m, unclipped; contrast 1 agrees with Hillslope.drain to 2e-16; slowest rate agrees with the layered continuum to 2e-5; error falls fourfold a halving"
+failures:
+  - "after a pulse behind a band at contrast 100 the first day's outflow, about 1e-4 ml, is 16 % unsettled at 800 cells. It is zero for any use and no conductivity is read from it"
+care: "one dimension: water cannot go round the band or over it. The rise is small and thickness fixed, so a tight band by the stream never brings water to the surface, which it would in a real hill"
+Cost: "4 s here, the parts side by side"

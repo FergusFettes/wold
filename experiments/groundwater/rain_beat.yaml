@@ -1,0 +1,31 @@
+issue: 51
+status: building
+question: "Rain that swells and fades in even cycles: do the slow store and four fast ones of two_clocks.yaml give the size and the timing of the outflow's swing within 10 %? Or do overlapping storms hide their errors in the mean and leave them in the lag?"
+run: |
+  uv run python experiments/groundwater/rain_beat.py     all parts, or one of: checks beats limit others. 2 seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The flat strip of 300 m of loam, 0.5 m deep, of mound_length.yaml. Rates and shares frozen as `two_clocks.py ladder` found them on single storms, written out to the last digit in the script. Rain is even over the hill and goes from nought to twice its mean as a cosine, with periods of 3, 15, 30, 90 and 365 days.
+  The repeating state is solved for itself, mean and swing apart, with no warm-up. A swing is one complex number, size and lag. The error is the size of the difference over the size of the resolved swing
+closed form: "the strip's swing over the rain's is tanh(z) / z, z = L sqrt(i w / D); a store's is its share x r / (r + i w)"
+result:  # resolved, then the stores: swing in % of the rain's, lag in days; error of the complex swing; of its size; of the lag
+  3 days: "0.233, 0.375; 0.221, 0.501. 26.1 %; -5.2 %; +0.13 days"
+  15 days: "0.520, 1.875; 0.468, 2.055. 12.3 %; -10.0 %; +0.18"
+  30 days: "0.736, 3.75; 0.714, 4.25. 10.7 %; -2.9 %; +0.50"
+  90 days: "1.274, 11.25; 1.293, 10.90. 2.9 %; +1.5 %; -0.35"
+  365 days: "2.566, 45.6; 2.459, 49.1. 7.2 %; -4.2 %; +3.5"
+  verdict: "the shortest period tested from which all pass is 90 DAYS; 30 fails narrowly. Swept over all periods, the error is last over 10 % at 32.9 days and beyond it peaks at 7.2 % near 330 days and 6.9 % near 5,400"
+  the rival: "holds in part. The mean is right to the last digit in every model, for all the rain leaves, so it tells nothing. At 3 and 30 days the size of the swing passes too and the lag gives the fault away: 60 degrees for 45 at 3 days, 51 for 45 at 30. At 15 days both are off"
+the fingerprint: >
+  Quick cycles: the strip's gain nears sqrt(D / w) / L at 45 degrees, and at all five periods it is there already. Any finite set of stores nears sum(share x rate) / w at 90 degrees, for each is then a plain sum of the rain. So the gain falls as the period and not as its root,
+  their ratio goes to nought and the error to 100 %, however many stores there are. Here the sum is 0.005875 a day and the two limits cross at a period of 2.06 days; at 1 day the error is 57 %, at 0.1 86
+other stores, the same test:  # error % at 3, 15, 30, 90, 365 days; last period over 10 %
+  slow and one fast: "96, 90, 87, 78, 65; 55,000 days"
+  slow and two: "74, 49, 34, 19, 25; 45,000"
+  slow and three: "54, 5.5, 12.3, 17.1, 7.0; 41,000"
+  slow and five: "4.5, 1.9, 5.1, 5.0, 3.3; 2.05. Passes every period tested"
+  one store, the engine's kind: "with the right clock 96 to 100 %, with the clock it has now 84 to 98. Over a year the strip swings by 2.57 % of the rain's 46 days late, one store by 0.16 and 91 days late, the engine's by 0.65 and 91"
+so: "stores fitted to single storms carry over to cycles as slow as the seasons and fail on those of a month or less, first in the lag. A year's lag is the plainest sign of too few stores: one store is a quarter of a year late where the strip is an eighth"
+checks: "400, 800, 1,600 cells crowded towards the stream: swing off the closed form by 6.7e-4, 1.7e-4, 4.2e-5; rain and outflow over a cycle agree to 9e-13, and rain, outflow and storage at 2,000 moments too; lowest flow 0.974 of its mean and lowest head likewise, nothing clipped; the sum of the strip's own shapes agrees with the closed form to 4e-4 with 200,000 of them; the frozen stores give single storms back within 8.19 %, as in two_clocks.yaml"
+failures: []
+care: "the swing in outflow is small, 0.2 to 2.6 % of the rain's, so 10 % of it is little water: the strip levels rain almost wholly. The engine has rain even through the month, so only the 90 and 365 day cycles can reach it; the shorter ones are of the stores and not of a run. Linear, flat, no plants, nothing over the ground"
+Cost: "2 s here, the parts side by side"

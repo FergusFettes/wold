@@ -80,6 +80,7 @@ PRESETS = ("tile", "mosaic")
 HEIGHTS = ("water", "ground")
 BEDS = ("even", "pixel")  # the level of a river pixel: evened along the river, or its own
 FOLLOW = ("arrows", "terrain")  # which way mapped rivers run: as the map says, or as the terrain lets them
+WIDTH_RULES = ("hey", "rhs")  # bankfull width rule: Hey and Thorne at 5x mean flow (default), or RHS build fit
 NODATA = -9999.0
 
 
@@ -114,9 +115,17 @@ def runoff(pr: np.ndarray, pet: np.ndarray) -> np.ndarray:
     return np.where(np.isfinite(q), np.round(np.maximum(q, 1)), P["runoff_unknown_mm"])
 
 
-def channel_width(flow_mm_km2):
-    """Bankfull width (m) from the mean flow, given as yearly runoff (mm) times area (km2)."""
-    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * np.maximum(flow_mm_km2, 0) * 1e3 / YEAR_S)
+def channel_width(flow_mm_km2, rule: str = "hey"):
+    """Bankfull width (m) from the mean flow, given as yearly runoff (mm) times area (km2).
+    `rule` is "hey" (Hey and Thorne 1986 at 5x mean flow, default) or "rhs" (measured RHS build fit)."""
+    if rule not in WIDTH_RULES:
+        raise ValueError(f"width rule is one of {', '.join(WIDTH_RULES)}, not {rule!r}")
+    mean_m3s = np.maximum(flow_mm_km2, 0) * 1e3 / YEAR_S
+    if rule == "rhs":
+        from .rivers import bankfull_width
+
+        return bankfull_width(mean_m3s)
+    return P["width_coef"] * np.sqrt(P["bankfull_x_mean"] * mean_m3s)
 
 
 def bank_top(width):
@@ -629,7 +638,7 @@ class Routing:
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
           dug: np.ndarray | None = None, inflow: np.ndarray | None = None, inq: np.ndarray | None = None,
-          flood_rule: str = "path", beds: str = "even", over: int = 1, streams: bool = False) -> Routing:
+          flood_rule: str = "path", beds: str = "even", over: int = 1, streams: bool = False, width_rule: str = "hey") -> Routing:
     """Everything that depends on the whole basin. Sums are of whole pixels, whole millimetres and
     sixteenths, so they are exact in any order. The heights in `z` are `over` pixels apart, if smoothed."""
     land, km2 = np.isfinite(z), res * res / 1e6
@@ -653,7 +662,7 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
         hand[lost] = (zf - np.r_[np.float32(0), outlet][np.clip(basin, 0, len(outlet))])[lost]
     hand = np.where(land, np.maximum(hand, 0), 0).astype("float32")
     # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
-    width = channel_width(flow)
+    width = channel_width(flow, rule=width_rule)
     under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / (res * over), 0), 0).astype("float32")
     if beds == "even":  # the pixel of a narrow river holds bank, bridge or slope as it falls; its neighbours along the river say the same less by chance
         under += (zf - _even(flw.idxs_ds, channel.ravel(), upa.ravel(), zf.ravel(), max(round(P["bed_reach_m"] / res), 1)).reshape(z.shape)) * channel
@@ -686,10 +695,10 @@ def joined_rivers(narrow: np.ndarray, met: np.ndarray) -> np.ndarray:
     return keep[lab]
 
 
-def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray, heights: str = "water", over: int = 1) -> Pixels:
+def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, river: np.ndarray, wet: np.ndarray, heights: str = "water", over: int = 1, width_rule: str = "hey") -> Pixels:
     """Classes and strips. Classes follow the shape of the ground, whatever `heights` counts from. Steepness is measured `over` pixels to either side. A pixel depends on nothing further than one kilometre away."""
     upa, channel = rt.count * (res * res / 1e6), rt.channel
-    width = channel_width(rt.flow)
+    width = channel_width(rt.flow, rule=width_rule)
     half = res / 2
     bank, beside = np.zeros(z.shape), np.zeros(z.shape)  # beside: width of the channel the bank belongs to
     wshare = mapped.astype(float)
@@ -726,7 +735,7 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,
              share: np.ndarray | None = None, dug: np.ndarray | None = None, trans: np.ndarray | None = None,
              flood_rule: str = "path", cell: int | None = None, courses: np.ndarray | None = None, heights: str = "water",
-             ways=None, beds: str = "even", over: int = 1, streams: bool = False) -> Pixels:
+             ways=None, beds: str = "even", over: int = 1, streams: bool = False, width_rule: str = "hey") -> Pixels:
     """Class shares for every fine pixel. `water` marks mapped open water; missing terrain is sea.
     `share` makes channels depend on the ground, `dug` marks channels to ignore, and `courses` mapped
     rivers for water to follow, `ways` in place of `courses` which way too (`sources.ground.river_ways`). `beds` "pixel" takes each river pixel's own ground. `runoff_mm` is one number or one per pixel."""
@@ -736,12 +745,12 @@ def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Ri
     else:
         zb = carve(z, courses if ways is None else ways)
     rt = route(_flow(zb, res, None if rivers else ways), z, res, water, np.full(z.shape, 1 / P["channel_min_km2"]) if share is None else share,
-               runoff_mm, dug, inflow, inq, flood_rule, beds, over, streams)
+               runoff_mm, dug, inflow, inq, flood_rule, beds, over, streams, width_rule=width_rule)
     mapped = water | ~np.isfinite(z)
     river = joined_rivers(*narrow_water(mapped, rt.channel, res))
     wet = wetness(z, res, runoff_mm, P["transmissivity_unknown"] if trans is None else trans, cell, courses,
                   None if rivers or wetness_step(cell or math.gcd(*z.shape), res) > 1 else rt.count * (res * res / 1e6))
-    px = pixel_shares(z, res, mapped, rt, river, wet, heights, over)
+    px = pixel_shares(z, res, mapped, rt, river, wet, heights, over, width_rule=width_rule)
     return replace(px, meets=rt.meets, flow=rt.flow * 1e3 / YEAR_S, down=rt.down) if streams else px
 
 

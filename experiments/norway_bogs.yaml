@@ -1,0 +1,36 @@
+issue: 10
+status: frozen, not scored. No map of Norway's mires has been opened
+question: "Does the rule that places Britain's bogs once warm summers are kept bare of peat (thin_floor.yaml) beat the wettest ground on a map it has never met?"
+the map asked for: "AR50, the land resource map of NIBIO at 1:50,000, open under NLOD, its class of mire (myr). It is a judge, so it is asked for first"
+rule judged: "0:0.2:0:14.5 of thin_floor.py with 'tight and pits': tight ground, and on hills the share that pits find held, over a layer at 0.35 m letting down 0.2 mm a day; 0.81 m a day sideways over 200 m and 6 under it; no peat gathers while the warmest month is over 14.5 degC. Nothing is set for Norway"
+squares: "240 blocks of 10 km drawn from those whose middle lies in Norway south of the Arctic Circle, 8 squares of 1 km in each, 1,920 in all"
+inputs:
+  terrain: "Kartverket's bare-earth model at 50 m, in five parts a square as in Britain. Lakes are ground that lies level within 0.1 m. The service used states no limits on access; the same heights are open as DTM1, CC BY 4.0"
+  climate: "CHELSA v2.1, 1981 to 2010; change since the ice from Beyer et al. 2020, with no step from 1901-1930 to today. Evaporation by the sun with CHELSA's wind and damp from the day's lowest warmth, over the same sum's excess on Britain's squares by month (1.07 in summer to 1.41 in winter)"
+  ground: "one rock, gneiss, and its sandy loam, with no drift. Norway's rock, drift and soil maps are not read, so what is told apart is told by climate and slope alone"
+score, set before the map is opened:
+  what: "share of mire on the ground picked, weighted by the share of each square that is bog (finer_peat.right), less the same on the wettest ground in equal amount, rain less Thornthwaite's evaporation. Mire is taken as a share of the square, not as half or more, for Norway's mires are small"
+  where: "squares with 1,000 mm of rain a year or more, where blanket bog could lie. The drier ones are told beside, and are expected to fail: their mires lie in warm flat country and the limit is blanket bog's alone"
+  mark: "over 2.2 points in all three seeds, and the low end of 5 to 95 % over blocks of 50 km over 0"
+  told beside, no mark: "over rain less evaporation and what slope drains; over both rivals kept to ground no warmer than the limit; the same rule without the limit; with double_slope; and the amount"
+  second mark, for the limit itself: "the rule with it is right by more than the rule without it, in all three seeds"
+frozen:
+  file: "norway_bogs.npz, sha256 1a009886a8d6871f; bog by seed, arm and square, with both rivals"
+  grown:  # % of ground, seeds 0, 1, 2
+    all 1,920 squares: "11.3, 11.3, 11.3; 23.8, 23.5, 23.5 without the limit; 9.3, 9.3, 9.4 with it and double_slope"
+    the 1,493 wet squares: "14.5, 14.5, 14.5; 25.9, 25.6, 25.6; 12.0, 12.0, 12.0"
+  where the two part: "on the 285 wet squares over 14.5 degC in the warmest month the limit leaves none and the rule without it 49 %. At 13.5 to 14.5 it has 32 for 45, and under 13.5 they are one. So Norway can tell them apart"
+expected, written with the growths seen and no mire map:
+  the mark: "MET, by 3 to 7 points. A weak proof alone, for Norway's wettest ground is steep and easy to beat"
+  the harder rival: "a tie, -2 to +3"
+  the limit: "MET, by 1 to 4 points. Warm wet squares have some mire, 5 to 10 %, so none is too few and half is far too many"
+  amount: "twice what is mapped, since one tight rock is laid everywhere"
+  the drier squares: "no bog grown and some mire mapped: a miss, and no mark"
+run: |
+  uv run python experiments/norway_bogs.py ground ne_10m_admin_0_countries.zip ground.npz
+  uv run python experiments/norway_bogs.py air ground.npz FOLDER Beyer2020_monthly_vars_v1.1.0.nc in.npz
+  uv run python experiments/norway_bogs.py grow in.npz out.npz 8 0,1,2 0:0.2:0 0:0.2:0:14.5 1:0.2:0:14.5
+  uv run python experiments/norway_bogs.py told in.npz out.npz experiments/norway_bogs.npz
+  uv run python experiments/norway_bogs.py score experiments/norway_bogs.npz MIRES.npz     once
+Cost: "inputs 5 minutes here; growing 22 minutes on 8 processors of the rented box, 3 GB, 3 seeds"
+credit: "Terrain (c) Kartverket, CC BY 4.0. CHELSA v2.1, CC0. Beyer et al. 2020, CC BY 4.0. Natural Earth, public domain"

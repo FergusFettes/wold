@@ -1,0 +1,34 @@
+issue: 51
+status: building
+question: "Does the total water, with the part of it within one diffusion length of the stream, foretell the next day's drainage within 10 %? Or does a sharp line throw away too much about distance, wherever it is drawn?"
+run: |
+  uv run python experiments/groundwater/near_store.py     all parts, or one of: checks pairs bound many. Seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The uniform 50 m strip, D = 100 m2/day, so one diffusion length in a day is 10 m. The line lies at 5, 10 and 20 m. Raised-cosine pulses 2 m and 0.5 m wide: at the stream and just inside the line,
+  just outside it and at the divide. Each pair has all its water in one store. 400, 800 and 1,600 cells, the line on a face
+the bound: >
+  p(x) is the share of water put at x that has left after a day, erfc(x / sqrt(4 D t)) and its images. Outflow is the sum of water times p. With near and far water fixed, two starts differ most when all of it lies in the worse store,
+  at that store's two ends: the larger of 1 - p(r) and p(r) - p(L). It is least where they are equal, p(r) = (1 + p(L)) / 2.
+  On an endless strip p(r) = 1/2, r = 0.95387 sqrt(D t), and the two starts still differ by half of all the water, whatever D and t. A linear programme over all pairs of starts gives the same bound to six places
+two ways to count: "the most two starts can differ, and half of that, which is the error of the best single guess. The five points are judged by the second; the first is told beside it"
+result:  # shares of the starting water, one day
+  pairs, pulses 0.5 m wide:
+    line at 5 m: "0.986 and 0.737 inside; 0.710 and 0.001 outside"
+    line at 10 m: "0.986 and 0.491; 0.469 and 0.001"
+    line at 20 m: "0.986 and 0.163; 0.152 and 0.001"
+  the best line: "9.53 m on the strip, 9.54 on an endless one. Two starts differ by up to 0.500, so the best guess errs by up to 0.250"
+  verdict: "one diffusion length is nearly the best place for a line, 0.95 of it, and no line will do: 25 points of error against 5 allowed, and nearly 100 % of what drains when all the water is far"
+  the line hangs on the day asked about: "best at 4.8 m for a quarter day, 16.3 for five days, 16.7 for ten, where the error is up to 25, 19 and 12 points"
+how many stores would do:
+  why: "each store spans a stretch of p, and the stretches add up to 1 - p(L). So N stores differ by (1 - p(L)) / N at best, cut where p falls by equal steps. Stores in several pieces do no better"
+  error under 5 points: "10 stores on this strip, by a hair (4.996), 11 on an endless one. Cuts at 1.8, 3.6, 5.4, 7.4, 9.5, 11.9, 14.6, 18.1, 23.2 m"
+  any two starts under 5 points apart: "20 stores (4.996), 21 on an endless strip"
+  within 10 % of what drains, for any start: "36 stores here, by equal ratios of p; no number on an endless strip"
+  water and its centre kept in each store: "two stores do it. With the line at 18.7 m two starts differ by up to 8.5 points and the best guess errs by 4.3. Three stores, at 15.1 and 30.1 m, bring any two starts within 5. For p is convex, and a store then errs only by its bend and not by its fall"
+  with the centres but the line at 10 m: "22 points apart, 11 of error: the best line is not the same once the centres are kept"
+so: "sharp stores buy tomorrow slowly, error falling as 1 / N. Two waters and two mean distances, four numbers, do what ten sharp stores do. This is said of one read of the state: whether the centres can be carried forward day by day, without the profile, is not tried here"
+checks: "water made or lost 7e-10 of the start at most; lowest cell -6e-16, unclipped; the solver's kernel off the images by 3e-7 at 1,600 cells, falling fourfold a halving; pulses' shares move by 7e-7 from 800 to 1,600 cells"
+failures:
+  - "the best line falls on no face, so on a grid it is 9.50 or 9.53 m and the bound 0.501 or 0.500"
+care: "uniform ground, one dimension, one day. The bound is the worst start there could be; the starts that rain makes are smoother, and their error is not measured here"
+Cost: "3 s here, the parts side by side"

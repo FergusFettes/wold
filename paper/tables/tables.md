@@ -76,6 +76,11 @@
 | history.sea.POND | where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1) | prior | landsim priors/water.yaml, 0 to 1 | none | 0.5 |
 | history.peat.WASHED | solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110 | measured | Li et al. 2018, table 1; Pawson et al. 2008, table 2 | source | 3.0 |
 | history.peat.REACH_M | m of peat over which a fen lives on rain | prior |  | none | 1.0 |
+| history.peat.SHUT | mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes` | prior |  | none | 1e-12 |
+| history.peat.BLANKET_WARMEST | degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it | published | Gallego-Sala and Prentice 2013, p. 152 | secondhand | 14.5 |
+| history.peat.HILL_K | m a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor | adapted | Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml) | source | 6.0 |
+| history.peat.CLOG_YR | years in which young mineral soil sideways conductivity falls by e toward HILL_K | adapted | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml) | data | 5000.0 |
+| history.peat.CORE_SCALE | ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog | published | Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml) | source | 6.1 |
 | history.peat.SPREAD | swing of a month's rain, of its log | prior |  | none | 0.3 |
 | history.peat.EVERY | years between moves of the ground (experiments/peat_nation.yaml) | measured |  | own | 100 |
 | history.peat.YEARS | years of water worked for each move (experiments/peat_nation.yaml) | measured |  | own | 20 |
@@ -118,6 +123,7 @@
 | engine.params.FIXED_INDEX | drought index where soil water is off | prior |  | none | in the code |
 | engine.params.NITROGEN | nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found | prior |  | none | in the code |
 | engine.params.ROCK_WATER | memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997 | measured | Environment Agency Hydrology API | data | in the code |
+| engine.params.ROCK_WATER_SLOPED | memory (as ROCK_WATER) and yield of each rock's ground water for table_shape='sloped'; yields fitted to the swing of build wells whose summer level lies under the ground (experiments/sloped_table.py fit), clay rocks held at Johnson 1967's 0.020; chalk and limestone lie inside Allen et al. 1997, sandstone at 0.052 falls below their 0.10 to 0.15 | measured | Environment Agency Hydrology API | data | in the code |
 | engine.params.NITROGEN_ROCK | which ground a rock counts as for nitrogen | prior |  | none | in the code |
 | engine.params.NITROGEN_COVER | which ground a surface layer counts as for nitrogen | prior |  | none | in the code |
 | engine.params.CANOPY | cover and demand of fixed canopies | prior |  | none | in the code |
@@ -195,6 +201,7 @@
 | engine.stream.DEEP_M | m of ground that water spreads through from a stream | prior |  | none | 5.0 |
 | engine.stream.SEASON_D | days it spreads for | prior |  | none | 183.0 |
 | engine.stream.FAR_M | m, streams further off are not looked for | prior |  | none | 5000 |
+| engine.stream.BARE_CHALK_BANKFULL | bankfull over mean flow at <5% bare chalk (7.69, n=111) and >=40% bare chalk (1.95, n=3), build gauges | measured | experiments/bare_chalk_floor.yaml | own | in the code |
 | sources.ground.DAMMED | names of how a lake was given back | prior |  | none | in the code |
 | sources.ground.SAME_LAKE | share of today's reservoir over which a lake keeps today's outline | prior |  | none | 0.9 |
 | sources.ground.LAKE_BOX_M | m round a lake in which its reservoir is looked for whole; changes no result | prior |  | none | 22000.0 |

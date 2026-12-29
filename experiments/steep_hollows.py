@@ -99,7 +99,7 @@ def terrain(data, at, workers, valleys):
         return np.array(list(pool.map(compare, boxes(z), boxes(line), chunksize=16)))
 
 
-def main(data, workers, count, valleys):
+def prepare(data, workers, count, valleys):
     path, store = data / "out/in.npz", data / "natural"
     q, w = np.load(pan.peat_sample.PICKED), np.load(data / "out/ways.npz")
     at, s = q["at"][:count], q["square"][:count]
@@ -115,6 +115,11 @@ def main(data, workers, count, valleys):
     # Each terrain worker counts the shared national grid against the memory limit.
     parts = terrain(data, at, min(workers, 5), valleys)
     print("squares, mean way by arm", len(s), np.nanmean(parts[:, :, 0], axis=(0, 2)), flush=True)
+    return path, s, free, clay, parts
+
+
+def main(data, workers, count, valleys):
+    path, s, free, clay, parts = prepare(data, workers, count, valleys)
     # Weather is shared across places. Reuse a growth only when all
     # inputs match within the same seed, including the slope for tight rock.
     changed = (parts[:, 0] != parts[:, 1]).any(axis=1)

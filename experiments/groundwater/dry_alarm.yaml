@@ -1,0 +1,48 @@
+issue: 63
+status: building
+question: "Can the hour at which thin peat's store runs dry be foretold from the water in soil and store and the roots' demand, so that a dry spell cut there and nowhere else gives the growth of 80 years within 0.03 mm a year? Or do long steps share the water wrongly between roots and drains before that hour?"
+run: |
+  uv run python experiments/groundwater/dry_alarm.py     all parts, or one of: hand same clock runs signs half. 30 s at most. Seeds as in rain_order.yaml
+choices: >
+  Synthetic. The three hills, two orders and four histories of 80 years of rain_events.yaml, 0.5, 0.3 and 0.1 of days wet: 72 runs, 18 means. Peat 0.3 m, both drains mended, the rule of empty_bog.yaml, each shower one stroke at the middle of its day. Every run carries its own water. The truth is the same strokes with steps of 1/16 day.
+  Frozen alarm: time is the integral of 1 / (drains + what roots ask of the store) over the store's depth, the soil giving all along what it gives at the start: all that is asked if over half full, else that share of it. Gauss's points in two parts, above and below the depth of 0.15 m where moss dries and asks 0.7 as much. Melting snow is not foreseen.
+  Moving alarm: the same with the soil dried slice by slice. Told: the engine itself run ahead by 1/16 day, the best any alarm can do.
+  With an alarm the store counts as empty from its hour on; the engine's own count is half of any step that begins or ends empty. A month's end ends a spell
+by hand: >
+  dS/dt = -k S - E: t = log(1 + k S0 / E) / k, and S0 / E as k goes to 0. Gauss with 16 rates gives it to six places for k S0 / E up to 10; at 160 it is 0.6 % short.
+  The engine's shedding at an instant is its curve to 1 in 10,000. No demand is needed for an end: down a slope the last water still runs at 0.05 to 0.19 mm a day, so with the soil wet 60 mm last 109, 82 and 27 days on the three hills; with it dry 11, 10 and 7 in July
+result:  # worst miss of growth, mm a year, of runs; of means; runs of 72 over 0.03; pairs kept of the 6 in which order alone turns growth to loss; steps a month
+  steps of a day: "0.008; 0.006; 0; 6; 41"
+  one step a spell: "0.111; 0.090; 14; 3; 20"
+  cut when dry, frozen: "0.102; 0.076; 12; 3; 20"
+  cut when dry, moving: "0.084; 0.075; 11; 3; 20"
+  cut when dry, told: "0.087; 0.078; 11; 3; 20"
+  cut when moss dries and when dry, frozen: "0.047; 0.013; 2; 6; 21"
+  the same, moving; told: "0.032; 0.019; 1; 6, and one pair turned that should not be. 0.027; 0.013; 0; 6"
+  verdict: "THE ALARM FOR DRYNESS ALONE FAILS, AND WOULD IF IT WERE PERFECT. With a second cut where the moss dries the means pass and all six turns are kept, but 2 runs of 72 miss, both at 0.1 wet"
+  where it fails: "every run over the mark is at 0.1 of days wet. At 0.5 and 0.3 the one cut is within 0.03 everywhere and still loses three turns, of runs that grow by 0.006 to 0.013 mm"
+  the rival: "TRUE, AND IT IS THE MOSS. One step a spell asks for the whole spell what wet moss asks, though the water is under 0.15 m after some days. The soil's lack at the next shower is wrong by 1.5 mm in the root mean square and 39 at worst; the cut when dry leaves it so; the cut at the moss brings it to 0.24 and 10.5. Steps of a day: 0.14 and 3.5"
+  two faults, two cures:
+    the hour when dry: "mends the count of empty time. Without cutting there but told the hour, one step a spell has 0.087 mm as with the cut, for once dry there is little left to share"
+    the cut at the moss: "mends the water. Alone it misses by 0.14 mm, for the count is still by halves; with the alarm's count and no cut when dry, 0.049"
+    cut when dry but counted by halves: "worse than no cut, 0.29 mm: the step that ends dry is counted half empty"
+  the alarm itself:  # from the same water, spells without snow
+    moving: "within 0.06 day in nine tenths of spells that run dry"
+    frozen: "as good on wet ground; at 0.1 wet late by up to 9 days in one spell of twenty on the slow hills, for the soil dries meanwhile and asks more of the store"
+    how often: "0.1 to 10 % of spells run dry"
+  what is left: "with the soil dried by its exact curve and not by the engine's implicit step, both cuts come to 0.023 mm and no run over; one turn, of a run at -0.0003 mm, is lost. With steps of 1/16 day that curve changes nothing, 0.0007 mm"
+cost:
+  a month: "both cuts, 4 rates in each part: 21 steps and 45 rates. Steps of a day: 41 steps. A rate is lighter than a step, but the saving is small"
+  rates needed: "frozen 4 in each part, 0.0001 mm from 64; moving 8, 0.003 mm"
+decision: >
+  Keep steps of a day. They miss by a sixth as much as the two alarms, keep every turn, and need no foretelling, for about as much work.
+  Were spells ever to be one step: cut at the moss and when dry, count the empty time from the alarm, and dry the soil by its exact curve. Never cut when dry and count by halves
+the least test: "1,140 mm, 100 m at 0.2, 0.1 of days wet, means of four histories: -0.547 and -0.631 mm a year, big and small before long. One step a spell misses a run there by 0.11 and one cut at the told hour by 0.09; steps of a day must stay within 0.01"
+main: "origin/main is at a15ade4: a rule for bankfull streams, and nothing in the bog"
+checks: "without an alarm the stepping here is mound_slope.py's to the last digit. Strokes in steps of 1/16 and 1/32 day against 1/64: 0.0005 and 0.0002 mm, 0.010 and 0.003 points empty, 0.26 and 0.09 mm of soil's lack at worst. Water lost under 1e-7 mm on every way; litter in and old peat out make the change"
+failures:
+  - "a stroke was first put in once for each cut of its spell; the water check caught it"
+  - "a cut at just 0.15 m ended a hair short of it, and the next step drew as if the moss were wet: 0.17 mm. The cut is now at 0.155 m. A rule that jumps needs a cut past the jump"
+  - "the alarms were first set beside the told hour with one rate only, and seemed 15 days early"
+care: "made-up hills and weather, peat frozen, one soil in one layer. The strokes themselves cost up to 0.006 mm against showers through the day, 0.02 at 0.1 wet (rain_events.yaml), which is not in these figures. The moss's sudden step at 0.15 m is the engine's; were it smooth the second cut might not be needed, not tried"
+Cost: "30 s here, the parts side by side"

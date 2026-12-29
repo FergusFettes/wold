@@ -25,13 +25,14 @@ from ..rivers import P as RIVER
 from ..sources import Raw
 from ..store import fetch, load_manifest
 from .core import Engine
-from .params import DAYS, SQUARE_M, VALUE
+from .params import DAYS, SQUARE_M, TEXTURES, VALUE
 from .site import Places
 from .weather import Record, Weather
 
 DEEP_M, SEASON_D = 5.0, 183.0  # prior: ground the water spreads through, and for how long
 PIXEL_M, FAR_M = 50, 5000  # the lines' pixels; prior: streams further off are not looked for
 WEST, NORTH, ACROSS = 0, 1_230_000, 13_200  # the lines' grid (rivers.BRITAIN)
+BARE_CHALK_BANKFULL = (7.7, 1.95)  # measured: bankfull over mean flow at <5% and >=40% bare chalk, build gauges (experiments/bare_chalk_floor.yaml)
 
 
 @dataclass
@@ -143,6 +144,35 @@ def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike,
     months = flow_swing(*(t[v][pick[:, 0], pick[:, 1]].astype(float) for v in ("tas", "pr", "pet")), record)
     mm = most.ravel()[square] * YEAR_S / 1000  # m3/s, as mm a year over a square kilometre
     return Streams(share, mm[:, None] * months[:, None, :], index)
+
+
+def chalk_floor(places: Places) -> np.ndarray:
+    """Build Places.through (mm/day) for a chalk spring trial with Engine(upward_floor=True).
+
+    Only occupied floodplains over local chalk can draw on the supplied head.
+    The basin's chalk fraction sets river stage separately.
+    """
+    if places.rock is None or len(places.rock) != len(places.names):
+        raise ValueError("chalk_floor needs bedrock for each place")
+    on = (np.asarray(places.rock)[:, None] == "chalk") & (np.asarray(places.habitats) == "floodplain") & (places.area > 0)
+    through = np.zeros(places.area.shape)
+    through[on] = [TEXTURES[k][2] for k in places.texture[on]]
+    return through
+
+
+def bankfull_ratio(chalk, ends=BARE_CHALK_BANKFULL, area_ratio=1.0, slope_ratio=1.0, powers=(0.0, 0.0), geometric: bool = False):
+    """Bankfull flow divided by mean flow for use in under_plain.
+
+    Interpolate the two ratios for no chalk and all chalk by basin share (linearly, or geometrically when
+    `geometric` is true). Scale the excess above mean flow by basin area and channel slope relative
+    to the reference basin. Zero powers recover the chalk rule.
+    """
+    share = np.asarray(chalk, float)
+    area, slope = np.asarray(area_ratio, float), np.asarray(slope_ratio, float)
+    if not (np.all((0 <= share) & (share <= 1)) and np.all(area > 0) and np.all(slope > 0) and min(ends) >= 1):
+        raise ValueError("need a chalk fraction, positive area and slope ratios and bankfull at least mean flow")
+    base = ends[0] * (ends[1] / ends[0]) ** share if geometric else ends[0] + (ends[1] - ends[0]) * share
+    return 1 + (base - 1) * area ** powers[0] * slope ** powers[1]
 
 
 def under_plain(flow, deep, lag_days, bankfull=BED["bankfull_x_mean"]) -> np.ndarray:

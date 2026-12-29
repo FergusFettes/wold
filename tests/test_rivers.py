@@ -211,3 +211,50 @@ def test_a_slanting_river_steps_from_corner_to_corner():
     keep = straight(np.zeros(8, int), r, c)
     assert list(zip(r[keep], c[keep], strict=True)) == [(0, 0), (1, 1), (2, 2), (2, 3), (2, 4), (2, 5)]
     assert straight(np.array([0, 0, 1, 1]), np.array([0, 0, 1, 1]), np.array([0, 1, 1, 2])).all()  # two lines
+
+
+def test_bankfull_width_widens_small_streams_over_hey(net):
+    n = net[2]
+    bf = n.bankfull_width()
+    np.testing.assert_allclose(bf, rivers.bankfull_width(n.mean))
+    assert rivers.bankfull_width(0.0) == 0.0
+    small = np.array([0.05, 0.2, 1.0, 20.0])
+    w_rhs = rivers.bankfull_width(small)
+    w_hey = habitat.channel_width(small * rivers.YEAR_S / 1e3)
+    np.testing.assert_allclose(w_rhs, habitat.channel_width(small * rivers.YEAR_S / 1e3, rule="rhs"))
+    assert np.all(np.diff(w_rhs) > 0)
+    assert (w_rhs[:2] > 1.4 * w_hey[:2]).all()  # small/upland streams are much wider than Hey & Thorne
+
+
+def test_bankfull_width_preserves_nan():
+    assert np.isnan(rivers.bankfull_width(np.nan))
+    assert np.isnan(habitat.channel_width(np.nan, rule="rhs"))
+    vals = rivers.bankfull_width(np.array([-1.0, 0.0, np.nan, 1.0]))
+    assert vals[0] == 0.0 and vals[1] == 0.0 and np.isnan(vals[2]) and vals[3] == pytest.approx(rivers.P["bankfull_at_mean"])
+    ch = habitat.channel_width(np.array([0.0, np.nan, rivers.YEAR_S / 1e3]), rule="rhs")
+    assert ch[0] == 0.0 and np.isnan(ch[1]) and ch[2] == pytest.approx(rivers.P["bankfull_at_mean"])
+
+
+def test_flood_days_physical_ordering_and_bounds():
+    # Pure bare chalk floods far longer than non-chalk; drier lowlands longer than wet uplands; floodplain caps at 0.25.
+    chalk = rivers.flood_days(0.9, 300.0, 0.10)
+    clay = rivers.flood_days(0.0, 300.0, 0.10)
+    upland = rivers.flood_days(0.0, 1200.0, 0.02)
+    fen = rivers.flood_days(0.0, 200.0, 1.0)
+    fen_cap = rivers.flood_days(0.0, 200.0, 0.25)
+    assert chalk["days"] > 10 * clay["days"]
+    assert clay["days"] > upland["days"] > 0.5
+    assert fen["days"] == pytest.approx(fen_cap["days"]) and fen["days"] < 15.0
+    assert chalk["longest"] == pytest.approx(rivers.P["flood_longest_share"] * chalk["days"])
+    assert chalk["wet_year"] == pytest.approx(rivers.P["flood_wet_year_mult"] * chalk["days"])
+    assert chalk["winter"] == pytest.approx(rivers.P["flood_winter_share"])
+    # Default floodplain share works on vector inputs
+    vec = rivers.flood_days(np.array([0.0, 0.5, 1.0]), np.array([500.0, 350.0, 300.0]))
+    assert vec["days"].shape == (3,) and vec["winter"].shape == (3,)
+    assert np.all(np.diff(vec["days"]) > 0)
+    with pytest.raises(ValueError, match="bare_chalk"):
+        rivers.flood_days(1.2, 300.0)
+    with pytest.raises(ValueError, match="runoff_mm"):
+        rivers.flood_days(0.0, 0.0)
+    with pytest.raises(ValueError, match="floodplain"):
+        rivers.flood_days(0.0, 300.0, -0.1)

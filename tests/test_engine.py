@@ -18,7 +18,7 @@ from wold.engine import (
     swing,
 )
 from wold.engine import water as eq
-from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full
+from wold.engine.core import FEEDBACK, SOIL, STEPS, TABLE, _depth, _full, _shed
 from wold.engine.flood import flood_months
 from wold.engine.held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
 from wold.engine.params import NITROGEN_COVER, NITROGEN_ROCK, TEXTURES, VALUE, P
@@ -212,6 +212,28 @@ def test_an_open_floor_goes_to_the_level_below_both_ways_and_a_shut_one_stays(le
     np.testing.assert_array_equal(shut, run(0.5, 0.0))
     np.testing.assert_allclose(run(0.5, 2000.0), 0.5, atol=0.04)
     assert (run(0.1, 200.0) < 0.2).all() and (run(1.1, 200.0) > 0.9).all()  # up, and down
+
+
+@pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_upward_floor_lifts_dry_ground_without_draining_wet_ground(level):
+    def run(head, pr_scale, upward_floor, months=24):
+        p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], base=np.array([[0, 0, 1.2, 0]] * 3), held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), np.inf), through=np.array([[0, 0, 200.0, 0]] * 3))
+        e = Engine(p, [level], ["simple"], ["off"], cover="grass", fen=False, held_floodplain=False, upward_floor=upward_floor)
+        for m in range(months):
+            f = e.month(TAS[None, :, m % 12], PR[None, :, m % 12] * pr_scale, PET[None, :, m % 12], head=head)
+        np.testing.assert_allclose(e.residual(), 0, atol=1e-9)
+        return f["deep"][0, :2, 2]
+
+    # Dry climate with a shallow head below: upward floor lifts water just like the two-way floor.
+    up_dry = run(0.3, 0.1, True)
+    two_dry = run(0.3, 0.1, False)
+    np.testing.assert_allclose(up_dry, 0.3, atol=0.06)
+    np.testing.assert_allclose(up_dry, two_dry, atol=0.06)
+    # Wet climate with a deep head below: two-way drains down toward head, upward floor holds rainwater near the surface.
+    assert (run(1.1, 3.0, False) > 0.9).all()
+    assert (run(1.1, 3.0, True) < 0.1).all()
+    # Head deeper than the floor: two-way empties held water, upward floor keeps it.
+    assert (run(2.0, 3.0, True) < 0.1).all()
 
 
 def test_ground_water_under_the_plain_follows_the_river_late():
@@ -467,6 +489,63 @@ def test_a_table_by_rock_swings_further_in_tighter_rock():
         Engine(replace(p, rock=None), ["fine"], ["simple"], ["off"], rock_table=True)
 
 
+def test_a_sloped_water_table_pins_to_the_stream_and_conserves_water():
+    area = np.array([[0.25, 0.25, 0.50], [0.25, 0.25, 0.50]])
+    height = np.array([[1.0, 5.0, 30.0], [1.0, 5.0, 30.0]])
+    soil = np.full((2, 3), 1.0)
+    p = Places(["chalk", "sand"], ["valley_floor", "lower_slope", "upper_slope"], area, soil, height, np.zeros((2, 3)), np.full((2, 3), "silt_loam"), rock=["chalk", "sandstone"])
+    flat = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", rock_table=True, table_shape="flat")
+    sloped = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", rock_table=True, table_shape="sloped")
+    assert sloped.settings()["table_shape"] == "sloped" and Engine(p, **sloped.settings()).settings() == sloped.settings()
+    for m in range(36):
+        pr = np.full((1, 2), 130.0 if m % 12 in (10, 11, 0, 1, 2) else 25.0)
+        f_out = flat.month(np.full((1, 2), 9.0), pr, np.full((1, 2), 55.0))
+        s_out = sloped.month(np.full((1, 2), 9.0), pr, np.full((1, 2), 55.0))
+    assert np.abs(flat.residual()).max() < 1e-8 and np.abs(sloped.residual()).max() < 1e-8
+    # Low ground stays drier under a sloped table (no flat groundwater tower drowning the valley floor); high ground has the mound.
+    assert s_out["deep"][0, 0, 0] > f_out["deep"][0, 0, 0]
+    assert s_out["deep"][0, 0, 2] < f_out["deep"][0, 0, 2]
+    # Exact volumetric consistency: area-weighted mean of habitat table levels equals store / (1000 * sy).
+    levels = sloped.table_level(height, sloped.state["table"][0][:, None])
+    np.testing.assert_allclose((area * levels).sum(1), sloped.state["table"][0] / (1000 * sloped._yield), rtol=1e-12)
+    np.testing.assert_allclose(sloped.table_level(height)[0], levels, rtol=1e-12)
+    # Two runs and two places (runs == places) still broadcast specific yield along places, not runs.
+    two = Engine(p, ["detailed", "detailed"], ["simple", "simple"], ["off", "off"], cover="grass", rock_table=True, table_shape="sloped")
+    two.edit("table", np.array([[100.0, 200.0], [300.0, 400.0]]), "set")
+    np.testing.assert_allclose((area * two.table_level(height)).sum(-1), two.state["table"] / (1000 * two._yield[None, :]), rtol=1e-12)
+    # Full store saturates every habitat at once: table_level(height, _top) == height.
+    np.testing.assert_allclose(sloped.table_level(height, sloped._top[:, None]), height, rtol=1e-12)
+    # Tidal sea floor holds low ground no lower than sea level and does not amplify flat sea level onto hills.
+    tidal = replace(p, sea=np.array([2.0, np.nan]))
+    t_eng = Engine(tidal, ["detailed"], ["river"], ["off"], cover="grass", rock_table=True, table_shape="sloped")
+    t_eng.edit("table", np.array([[t_eng._sea[0], 0.0]]), "set at sea")
+    t_out = t_eng.month(np.full((1, 2), 9.0), np.full((1, 2), 0.0), np.full((1, 2), 40.0))
+    assert t_out["deep"][0, 0, 0] == pytest.approx(0.0) and t_out["deep"][0, 0, 2] == pytest.approx(28.0)
+    # `table_level` lays the table as the engine does: from the sea up, 2 m under the hill as under the plain, not 3.6.
+    np.testing.assert_allclose(height[0] - t_eng.table_level(height)[0, 0], [-1.0, 3.0, 28.0])
+    for level in ("simple", "river", "limited"):
+        for shape in ("flat", "sloped"):
+            both = Engine(tidal, ["detailed"], [level], ["off"], cover="grass", rock_table=True, table_shape=shape, steps={"off": 1, "simple": 1, "fine": 1, "detailed": 1})
+            both.edit("table", np.array([[2.0 * both._sea[0], 0.6 * both._top[1]]]), "set over the sea")
+            level_then = both.table_level(height)[0]
+            np.testing.assert_allclose((area * level_then).sum(-1), both.state["table"][0] / (1000 * both._yield), rtol=1e-12)
+            np.testing.assert_allclose(both.table_level(height, both.state["table"][0]), level_then, rtol=1e-12)
+            seen = both.month(np.full((1, 2), 9.0), np.full((1, 2), 0.0), np.full((1, 2), 40.0))["deep"][0]  # one step a month: the depth it started with
+            np.testing.assert_allclose(seen, np.maximum(height - level_then, 0.0), atol=1e-12)
+    # Each run may stand on its own ground and at its own level: the store given is read as the run named.
+    mixed = Engine(tidal, ["detailed", "detailed"], ["simple", "river"], ["off", "off"], cover="grass", rock_table=True, table_shape="sloped")
+    own = np.stack([height, 2 * height])
+    mixed.reshape(height=own)
+    mixed.edit("table", np.full((2, 2), 200.0), "set")
+    for run in range(2):
+        np.testing.assert_allclose(mixed.table_level(own[run], mixed.state["table"][run], run=run), mixed.table_level(own)[run], rtol=1e-12)
+    # Reshape updates the mound weights cleanly.
+    sloped.reshape(height=np.array([[2.0, 2.0, 2.0], [1.0, 5.0, 30.0]]))
+    np.testing.assert_allclose(sloped._mound[0], 1.0)
+    with pytest.raises(ValueError, match="table shape"):
+        Engine(p, ["detailed"], ["simple"], ["off"], table_shape="steep")
+
+
 def test_wet_winters_bring_the_floods():
     f = flood_years([[1.0, 1.0, 2.0], [0.0, 0.0, 0.0]])
     assert f[0] == pytest.approx([0.3, 0.3, 2.4]) and f.mean(1) == pytest.approx([1, 1])  # no river: the same every year
@@ -633,6 +712,28 @@ def test_changing_the_ground_loses_no_water():
         e.reshape(depth=1.0)
 
 
+@pytest.mark.parametrize("far", [75.0, 150.0, 300.0])
+@pytest.mark.parametrize("bog", [False, True])
+def test_flat_mound_drains_over_the_whole_stream_to_divide_strip(far, bog):
+    from wold.physics.hillslope import Hillslope
+
+    p = replace(PLACES, soil_depth=np.full(PLACES.area.shape, 0.5), to_channel=np.full(3, far),
+                bog=np.full(3, bog), tight=np.full(PLACES.area.shape, not bog))
+    e = Engine(p, *_levels(1), cover="grass")
+    k, sy = (VALUE["bog_k"], VALUE["bog_yield"]) if bog else TEXTURES["loam"][2:]
+    hill = Hillslope(2 * far, k / 1000, 0.5, sy)
+    assert e._seep[1, 3] == pytest.approx(1 / hill.late_rate)
+
+
+@pytest.mark.parametrize("far", [75.0, 150.0, 300.0])
+def test_initial_loss_from_full_loose_peat(far):
+    sy, base, days = VALUE["bog_yield"], 0.5, 1e-5
+    full = _full(base, sy, far)
+    loss = _shed(full, days, base, sy, far, 0.0)
+    wave = np.pi / (2 * (2 * far))
+    assert loss / days == pytest.approx(1000 * 10**VALUE["loose_flow"] * base * wave**2, rel=1e-3)
+
+
 def test_a_slope_drains_a_bog_and_flat_ground_is_as_it_was():
     p = replace(PLACES, bog=np.array([False, True, False]), to_channel=np.full(3, 200.0))
     how = dict(cover="grass")
@@ -730,6 +831,71 @@ def test_ground_over_a_layer_can_become_a_bog_run_by_run():
     e.reshape(bog=on, soil_depth=np.broadcast_to(np.full((3, 1, 1), 1.1), on.shape).astype(float))
     _run(e)
     assert np.abs(e.residual()).max() < 1e-7
+
+
+@pytest.mark.parametrize("soil_level", ["simple", "fine", "detailed"])
+@pytest.mark.parametrize("level", ["mean", "start"])
+def test_perched_water_does_not_drain_into_dry_soil_below_the_pan(soil_level, level):
+    """Water held over a pan shallower than the soil only refills soil above the pan, never dry soil below it (#64)."""
+    got = {}
+    for sd in (0.5, 1.0):
+        p = Places(
+            ["p"], ["mid_slope"], np.array([[1.0]]), np.array([[sd]]), np.array([[5.0]]),
+            np.array([[0.0]]), np.array([["loam"]]), to_channel=np.array([200.0]),
+            perch=np.array([[0.35]]), perch_leak=np.array([[0.2]]),
+        )
+        e = Engine(p, [soil_level], ["simple"], ["off"], cover="grass", level=level)
+        e.state["soil"][0, 0, 0] = 30.0
+        if soil_level == "detailed":
+            e.state["subsoil"][0, 0, 0] = 5.0
+        e.state["held"][0, 0, 0] = 10.0
+        e.start = e.stored()
+        out = e.month(np.array([[10.0]]), np.array([[0.0]]), np.array([[0.0]]))
+        assert np.abs(e.residual()).max() < 1e-7
+        assert e.state["soil"][0, 0, 0] == pytest.approx(30.0)
+        if soil_level == "detailed":
+            # Only the 0.05 m of subsoil between top_m (0.30 m) and perch (0.35 m) is above the pan: 150 * 0.05 = 7.5 mm.
+            assert e.state["subsoil"][0, 0, 0] == pytest.approx(7.5)
+        assert e.state["held"][0, 0, 0] > 1.0
+        assert out["deep"][0, 0, 0] < 0.35
+        got[sd] = (float(e.state["held"][0, 0, 0]), float(e.state["subsoil"][0, 0, 0]), float(out["deep"][0, 0, 0]))
+    # Soil thickness below the 0.35 m pan does not change what happens on the pan.
+    np.testing.assert_allclose(got[0.5], got[1.0], rtol=1e-12, atol=1e-12)
+
+
+def test_shallow_pan_above_top_layer_and_ponded_pan_do_not_refill_below_base():
+    """A pan shallower than top_m leaves dry subsoil untouched, and ponded water over a pan never refills below base (#64)."""
+    p_above = Places(
+        ["p"], ["mid_slope"], np.array([[1.0]]), np.array([[1.0]]), np.array([[5.0]]),
+        np.array([[0.0]]), np.array([["loam"]]), to_channel=np.array([200.0]),
+        perch=np.array([[0.25]]), perch_leak=np.array([[0.2]]),
+    )
+    e = Engine(p_above, ["detailed"], ["simple"], ["off"], cover="grass")
+    e.state["soil"][0, 0, 0] = 30.0
+    e.state["subsoil"][0, 0, 0] = 0.0
+    e.state["held"][0, 0, 0] = 10.0
+    e.start = e.stored()
+    out = e.month(np.array([[10.0]]), np.array([[0.0]]), np.array([[0.0]]))
+    assert np.abs(e.residual()).max() < 1e-7
+    assert e.state["subsoil"][0, 0, 0] == 0.0 and e.state["soil"][0, 0, 0] == pytest.approx(30.0)
+    assert e.state["held"][0, 0, 0] > 3.5 and out["deep"][0, 0, 0] < 0.25
+
+    p_ponded = replace(p_above, perch=np.array([[0.35]]), perch_leak=np.array([[0.01]]))
+    for soil_level in ("simple", "detailed"):
+        e = Engine(p_ponded, [soil_level], ["simple"], ["off"], cover="grass")
+        if soil_level == "simple":
+            e.state["soil"][0, 0, 0] = 52.5  # full above 0.35 m, dry below
+        else:
+            e.state["soil"][0, 0, 0] = 45.0  # full top 0.30 m
+            e.state["subsoil"][0, 0, 0] = 7.5  # full 0.05 m above pan, dry below
+        e.state["held"][0, 0, 0] = 40.0  # above full = 28.0 mm
+        e.start = e.stored()
+        e.month(np.array([[10.0]]), np.array([[0.0]]), np.array([[0.0]]))
+        assert np.abs(e.residual()).max() < 1e-7
+        if soil_level == "simple":
+            assert e.state["soil"][0, 0, 0] == pytest.approx(52.5)
+        else:
+            assert e.state["soil"][0, 0, 0] == pytest.approx(45.0) and e.state["subsoil"][0, 0, 0] == pytest.approx(7.5)
 
 
 def test_the_months_mean_level_loses_no_water_and_nears_many_steps():
@@ -997,3 +1163,99 @@ def test_a_store_that_goes_with_the_crowns_keeps_what_is_missing():
     assert np.allclose(e.cap - e.state["soil"][0], gone) and np.abs(e.residual()).max() < 1e-7
     with pytest.raises(ValueError, match="one run"):
         Engine(e.places, ["simple"] * 2, ["simple"] * 2, ["on"] * 2)
+
+
+@pytest.mark.parametrize("slope", [0., .05])
+def test_slab_mean_residence_under_uniform_recharge(slope):
+    length, depth = 300., .5
+    k, sy = TEXTURES["loam"][2:]
+    k /= 1000
+    p = replace(PLACES, soil_depth=np.full(PLACES.area.shape, depth), to_channel=np.full(3, length/2),
+                slope=np.full(PLACES.area.shape, slope), tight=np.ones_like(PLACES.area, bool))
+    # Integrate k(depth h' + slope h) = recharge (length - x), h(0) = 0.
+    if slope:
+        b = depth/slope
+        residence = sy/(k*slope) * (length/2 + b + b*(1+b/length)*np.expm1(-length/b))
+    else:
+        residence = sy * length**2 / (3*k*depth)
+    old = Engine(p, *_levels(1))
+    new = Engine(p, *_levels(1), double_slope=True)
+    assert residence / new._seep[1, 3] == pytest.approx(1, abs=.2)
+    assert residence / old._seep[1, 3] == pytest.approx(.54 if slope else .82, abs=.005)
+    assert new._seep[1, 3]**-1 - old._seep[1, 3]**-1 == pytest.approx(k*slope/(length*sy))
+
+
+@pytest.mark.parametrize(("slope", "target"), [(.05, .160), (.20, .203)])
+def test_steady_loose_peat_under_two_mm_a_day(slope, target):
+    p = replace(PLACES, soil_depth=np.full_like(PLACES.area, .5), to_channel=np.full(3, 150.),
+                slope=np.full_like(PLACES.area, slope), bog=np.ones(3, bool))
+    e = Engine(p, *_levels(1), cover="grass", double_slope=True)
+    args = tuple(a[1, 3] for a in (e._base, e._held_yield, e._loose))
+    fall = e._fall[1, 3]
+    assert fall == slope/150
+    full = held = _full(*args)
+    lost, levels = 0., []
+    for i in range(10000):
+        shed = _shed(held, .01, *args, fall)
+        lost += shed
+        held += .02 - shed
+        if i >= 9000:
+            levels.append(_depth(held, *args))
+    assert abs(held + lost - full - 200) < 1e-7
+    assert np.ptp(levels) < 1e-7
+    assert np.mean(levels) == pytest.approx(target, abs=.01)
+    _run(e)
+    assert np.abs(e.residual()).max() < 1e-7
+
+
+def test_slope_switch_leaves_floodplain_alone():
+    p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], slope=np.full_like(PLACES.area, .05))
+    a, b = (Engine(p, *_levels(1), double_slope=v) for v in (False, True))
+    assert a.silty.any()
+    second = _run(b)
+    for key, value in _run(a).items():
+        np.testing.assert_array_equal(value, second[key])
+
+
+def test_a_plain_that_drains_only_through_its_floor_needs_two_way_flow():
+    places = replace(PLACES, habitats=[*PLACES.habitats[:2], "floodplain", "steep"],
+                     both_ways=np.ones(len(PLACES.names), bool))
+    with pytest.raises(ValueError, match="both_ways.*upward_floor"):
+        Engine(places, ["simple"], ["simple"], ["off"], upward_floor=True)
+    Engine(places, ["simple"], ["simple"], ["off"])
+    Engine(replace(places, both_ways=~places.both_ways), ["simple"], ["simple"], ["off"], upward_floor=True)
+
+
+def test_chalk_floor_uses_local_rock_and_only_occupied_floodplain():
+    from wold.engine.stream import chalk_floor
+
+    p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"])
+    with pytest.raises(ValueError, match="bedrock"):
+        chalk_floor(p)
+    p = replace(p, rock=["chalk", "sandstone", "chalk"])
+    expected = np.zeros_like(p.area)
+    expected[0, 2] = TEXTURES[p.texture[0, 2]][2]
+    np.testing.assert_array_equal(chalk_floor(p), expected)
+    assert p.through is None
+
+
+@pytest.mark.parametrize("fraction", [0.0, 0.01, 0.5, 1.0])
+def test_pressure_leak_uses_saturated_thickness_and_stops_at_empty(fraction):
+    from wold.engine.params import DAYS
+
+    one = np.ones((1, 1))
+    p = Places(["p"], ["steep"], one, 0.6 * one, 5 * one, 0 * one, np.array([["loam"]]),
+               to_channel=np.array([200.0]), perch=0.35 * one, perch_leak=0.2 * one)
+    for pressure in (False, True):
+        e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass",
+                   steps=STEPS | {"simple": 1}, pressure_leak=pressure)
+        assert e.settings()["pressure_leak"] is pressure
+        held = 1000 * 0.35 * e._held_yield.item() * fraction
+        e.state["held"][:] = held
+        e.state["soil"][:] = e.cap
+        e.start = e.stored()
+        e.month(10 * one, 0 * one, 0 * one)
+        down = DAYS * 0.2 * (1 + fraction if pressure else 1)
+        remaining = max(0, held - down) * np.exp(-DAYS / e._seep.item())
+        assert e.state["held"].item() == pytest.approx(remaining)
+        assert np.abs(e.residual()).max() < 1e-7

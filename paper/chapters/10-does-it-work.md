@@ -96,6 +96,8 @@ It is good for the three larger rivers and half the mapped width or a little mor
 
 The winters are read off a figure. All four marks were met, but they were on means of years: winters within 0.20 m, met at 0.12, and summers within 0.25, met at 0.22; a third was passed by the letter only. Single years miss by more, as the table shows. This does not prove the flood rule: the meadow was full by January 2010, before its one flood that winter. Without floods wold leaves it at 1.26 m, because it goes into winter too dry (`experiments/hunworth.yaml`, `experiments/refill.yaml`, `GAP 25`).
 
+**Correction to drainage.** The bog results below predate the correction in #63. For a strip from a channel to a divide, the mean distance to the channel is half the strip length $L$. The engine now uses the whole length in the mound term $\pi^2/(4L^2)$ for loose and deep bog peat and for soil over tight ground. Earlier runs used the mean there, giving four times the mound flow at the same water level. The slope term already used the whole length. The scores below stand as recorded.
+
 **Bogs need more than a floor.** Six British bogs were chosen by a rule, in two sets. For each set the model's levels and a pass mark were fixed before the published levels were read (`experiments/bogs.yaml`). Depth of water below ground, m:
 
 | Bog | Measured mean | Floor alone | Floor, loose peat and moss | Lowest of a year: measured | Floor alone | With loose peat and moss |

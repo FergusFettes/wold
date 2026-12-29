@@ -1,0 +1,32 @@
+issue: 51
+status: building
+question: "Do the water in a hill now and yesterday's drainage foretell tomorrow's within 5 points of that water, whatever storms came before? Or can yesterday look the same while a second wave is on its way?"
+run: |
+  uv run python experiments/groundwater/rain_memory.py     all parts, or one of: checks pairs curve fresh hills. Seconds. Seed 51 draws the random mixtures of one check; nothing else is drawn
+choices: >
+  Synthetic. The uniform 50 m strip of docs/hillslope.md. A storm is even rain in no time. One storm 2, 3 or 5 days ago against two, 1 and 10 days ago, their depths set so that the water now and yesterday's drainage are the same.
+  Then tomorrow is dry. Storms 1 to 30 days old, every 0.1, 0.01 and 0.001 days. The pairs are rained out day by day through wold.physics.Hillslope, 200, 400 and 800 cells
+the picture: "each storm age is a point: yesterday's drainage across, tomorrow's up, both over the water left now. Storms mix by the water they have left, so mixtures fill the hull of the curve, and its height is what the two numbers leave open"
+result:  # points are hundredths of the water now
+  pairs, one storm then two:
+    2 days: "10 mm, or 1.57 mm a day ago and 18.51 ten days ago. Tomorrow 35.9 and 33.6 l/m of 340: 0.66 points, 6.2 % less"
+    3 days: "0.59 and 18.66 mm: 0.31 points, 3.1 % less"
+    5 days: "0.10 and 16.17 mm: 0.06 points, 0.7 % less"
+  the widest gap: "0.953 points, 4.4 % of tomorrow's drainage either side of the best guess. 0.952 with ages every 0.1 day, the same to five figures at 0.01 and 0.001"
+  the most misleading history: "one storm 1.28 days ago against a storm 1 day ago on top of one 30 days ago, 42 % of today's water from the later: yesterday 18.25 % for both, tomorrow 11.5 or 10.5 %. The curve bends down, so the single storm always gives more"
+  verdict: "two numbers DO suffice for storms a day old or more, by five times over"
+  but the bar is low: "water alone does it too. Tomorrow runs only from 9.4 to 12.1 % over all these storms, so the best guess from water alone errs by 1.34 points. Yesterday's drainage cuts that to 0.48, and from 12.5 % of tomorrow's drainage to 4.4"
+  why the rival fails: "even rain lies near the stream as well as far from it, so no wave is hidden. In the matched pulses of same_clock.yaml it was"
+beyond the brief, rain since yesterday's reading began:
+  gap by the youngest storm: "0.75 days 1.4 points, 0.5 days 3.3, 0.25 days 6.0, just fallen 9.4"
+  worst: "4.60 mm a day ago and 6.44 just now, or 238 mm 30 days ago: yesterday 10.4 % for both, tomorrow 18.8 or 9.4 %"
+  so: "two histories then differ by more than 5 points. The best guess between them still errs by 4.7, which is a third of what drains. Today's rain has to be known by itself"
+other hills: "one day as a share of L^2 / D from 0.001 to 2, slowest time 405 to 0.2 days: storms of 1 to 30 days leave at most about 1.0 point open, near 0.01 to 0.04, and just-fallen rain at most about 9.4, near 0.04, which is this hill"
+one shape left:
+  the point: "yesterday e^r - 1 = 0.1037308, tomorrow 1 - e^-r = 0.0939819, r = 0.0987 a day; the curve is there to seven places by 60 days"
+  how it is neared: "along the slope e^-(r1 + r3) = 0.372708, r3 = 9 r1 being the next rate; the curve from 15 to 20 days has 0.372708"
+checks: "rain unaccounted for 8e-11 of it at most; no head below zero, though the library clips what rounding leaves; the pairs' readings match to 2.5e-6 at 800 cells and tomorrow is off the series by 4e-8, both falling fourfold a halving; 20,000 random mixtures of six storms lie in the hull"
+failures:
+  - "the first run summed 1 less the drained share, which lost its digits on fast hills and left out part of rain just fallen; the series now gives what is left, with the square root for short times"
+care: "rain is even, instant and never too much for the ground; readings are exact, and an error in yesterday's drainage is not carried through; one dimension, uniform ground"
+Cost: "2 s here, the parts side by side"

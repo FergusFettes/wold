@@ -17,7 +17,7 @@ from wold.engine import Engine, Record, Weather, core
 from wold.engine.params import TEXTURES
 from wold.engine.flood import flood_months
 from wold.engine.site import read
-from wold.engine.stream import lag, under_plain
+from wold.engine.stream import bankfull_ratio, lag, under_plain
 from wold.grid import Grid
 from wold.sources import Raw
 from wold.sources.climate import sunny
@@ -56,7 +56,7 @@ def main(store: str, lines: str, soil: str = "simple") -> None:
         half = 500 * p.area[0, h]
         rows, columns, km2 = basin(net, x, y)
         chalk = float(np.average(group[rows, columns] == 0, weights=km2))
-        full = BANKFULL[0] + (BANKFULL[1] - BANKFULL[0]) * chalk
+        full = bankfull_ratio(chalk, BANKFULL)
         flow = stream.runoff(Path(store), name, rec, 0)[:-1, None]
         print(f"\n{name}: {g['rock'][0]}, floodplain {p.area[0, h]:.0%}, fen {bool(p.fen[0])}, river {mean:.2f} m3/s, {deep:.2f} m deep at mean flow, basin {km2.sum():.0f} km2, chalk {chalk:.0%}, bankfull {full:.1f} times the mean; the map puts the plain {p.height[0, h]:.2f} m over it\n  measured: {seen}")
         k = TEXTURES[str(p.texture[0, h])][2]

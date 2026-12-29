@@ -1,0 +1,68 @@
+status: building
+issue: 51
+start: 2026-12-28
+stop_by_utc: 2026-12-29
+agenda: Forest memory closed. Wold 51 working, weald 30 waiting. One of two places taken.
+decision: |
+  Should core keep separate stream and divide stores? Try to get peak daily
+  and first ten dry days' total discharge errors below 10% of the fine
+  values across both orders and pulse positions. Compare tomorrow and
+  late drainage separately. Stop after this synthetic batch.
+state: closed 2026-12-28
+code: 10cf66d
+run: |
+  OPENBLAS_NUM_THREADS=1 uv run python experiments/hill_memory.py
+  uv run --with matplotlib python experiments/hill_plot.py hill.npz
+cost: CPU box, one thread, 15 s including setup, 352 MB, seeds 52 53 54
+answer: |
+  Leave core alone. Two halves improve on total volume but lose the
+  distance to the stream within each half. With tight ground beside
+  the stream and the pulse there, two halves pass the two
+  targets together in zero of 243 cases. With uniform ground and a
+  divide pulse they pass both in 162 of 243. Keep position for storms.
+  For late discharge alone keep the slow amplitude. Its worst error
+  is 1.18% or less. Total volume works then only if supplied afresh.
+design: |
+  All dimensions and forcing are synthetic assumptions. Equal cells,
+  length 20/40/80 m, K 2/5/10 m/day, saturated thickness 1/2/3 m,
+  specific yield 0.1. Uniform K or reduce K tenfold on either half.
+  Face resistances add. The uniform sine series test checks the solver.
+  From dry, spread one unit uniformly in space over 30 days as in
+  rain_days (steady, six scattered or six together, new draws per seed).
+  Add one unit of raised cosine on the stream or divide quarter on
+  morning 31. Then no more input. Units are arbitrary by linearity.
+  For example on 40 m, K 5, thickness 2, tight divide, steady rain,
+  day 31 gives 0.753 or 0.020 units despite identical total storage.
+  One store applies the fine slow rate to total volume, giving it even
+  the effect of soil order for free. Slow keeps the first projection
+  instead. It represents only part of the solution and cannot book
+  water. Connected cells sum volumes and solve the same flux law.
+  No fitting. From start sees inputs only. Fresh projects fine storage
+  after each input and predicts one day. Its sums splice those forecasts.
+  Late means one day starting one fine slow decay time after the pulse.
+  All errors are absolute percentages of the corresponding fine volume.
+results: |
+  Medians over 1458 cases. Peak is the largest daily volume over days
+  1–40. Ten is days 31–40. Pass requires peak and ten both below 10%.
+                 From start                       Fresh each morning
+  state       day31  peak   ten   late  pass    day31  peak   ten   late  pass
+  total       89.90 59.97 35.87 47.160     9    89.73 58.30 60.65  0.043     9
+  slow        95.35 80.38 72.42  0.051     0    95.35 80.38 72.42  0.051     0
+  2           45.94 30.62  7.80 14.520   363    42.08 32.91 18.19  4.918   392
+  8            2.09  1.20  0.12  0.308  1383     1.36  1.12  0.55  0.316  1323
+  32           0.13  0.08  0.01  0.019  1457     0.09  0.09  0.04  0.020  1452
+  64           0.03  0.02 <0.01  0.005  1458     0.02  0.02  0.01  0.005  1458
+  Median paired change in points, two minus total from start by seed
+  52/53/54, peak -20.36/-18.40/-17.53, ten -18.60/-19.49/-20.02.
+  At 32 the lone peak miss from start is -10.87% on 80 m, K 2,
+  thickness 1, tight stream half, scattered rain (53), divide pulse.
+  At 64 worst peak and ten are 2.50% and 0.94% or less from start.
+checks: |
+  Fine 512 cells. Worst balance residual 5.02e-10 units. Worst relative
+  discrepancy across four scores falls from 0.683% at 128 to 0.136%
+  at 256. See hill_memory.png. Fixed coefficient step timings for 18
+  columns in microseconds (median of seven runs of 2000 steps) are
+  2.69/2.61/3.29/3.01/3.37/4.02/6.33/15.81 for total/slow/2/8/32/64/128/512.
+  This times addition, flux dot product and decay with dummy coefficients.
+  Small differences include array overhead. Excludes setup and fresh
+  observations. No engine speed claim, field test or paths round a layer.

@@ -4,12 +4,12 @@
 # numbers: literals inside the function that are part of the rule. A test finds those that no rule names.
 rules:
   synthetic hillslope drainage:
-    code: [physics.hillslope.Hillslope.drain, physics.hillslope.Hillslope.late_rate]
-    equation: 'S dh/dt = K b d²h/dx², h(0) = 0, dh/dx(L) = 0, slowest rate = K b (pi / (2 L))² / S'
+    code: [physics.hillslope.Hillslope.drain, physics.hillslope.Hillslope.spectrum, physics.hillslope.Hillslope.late_rate]
+    equation: 'S dh/dt = d/dx (K(x) b dh/dx), h(0) = 0, dh/dx(L) = 0, slowest rate for uniform K = K b (pi / (2 L))² / S'
     status: published
     cite: standard
     read: standard
-    how: linear diffusion on a uniform strip, solved by finite volumes and mode expansion in the separate hillslope experiment
+    how: finite volumes with half-cell resistances in series at each face, solved by mode expansion for uniform or varying conductivity
   synthetic water pulse:
     code: [physics.hillslope.Hillslope.pulse]
     equation: 'fraction up to x = (1 + u + sin(pi u)/pi)/2, u = (x - centre)/half-width clipped to [-1, 1]'
@@ -40,11 +40,11 @@ rules:
     how: sizes rivers and wetness only; the engine has its own water balance
   channel width:
     code: [habitat.channel_width]
-    equation: 'W = width_coef * sqrt(bankfull_x_mean * Q_mean)'
+    equation: 'W = width_coef * sqrt(bankfull_x_mean * Q_mean) (rule="hey", default); or W = bankfull_at_mean * Q_mean^bankfull_exp (rule="rhs", opt-in)'
     status: adapted
-    cite: Hey and Thorne 1986
+    cite: Hey and Thorne 1986; opt-in rule fitted to 983 River Habitat Survey build sites (experiments/river_width_floods.yaml)
     read: secondhand
-    how: bankfull flow is taken as a fixed multiple of the mean
+    how: default takes bankfull flow as a fixed multiple of the mean; opt-in rhs rule uses measured British bankfull width
   bank height:
     code: [habitat.bank_top]
     equation: 'H = bank_top_coef * max(W, bank_top_min_width_m)^bank_top_exponent'
@@ -341,12 +341,12 @@ rules:
     read: source
     how: the water that rises from the table counts as drawn
   water table:
-    code: [engine.water.table, engine.core._months]
-    equation: 'dS/dt = gain - S / recession_days; level over the stream = S / (1000 Sy)'
+    code: [engine.water.table, engine.core._months, engine.core._sloped, engine.core.Engine.table_level]
+    equation: 'dS/dt = gain - S / recession_days; level over the stream = S / (1000 Sy) (flat) or (S / (1000 Sy)) * (z / mean_z) for S > 0 (sloped)'
     status: adapted
     cite: Brutsaert 2008
     read: secondhand
-    how: one level a place. Below stream level the stream feeds the ground, without limit unless the level is limited
+    how: one store a place. By default flat; with table_shape="sloped" pinned at the stream (0) and rising proportionally with height over the stream so area-weighted mean equals S / (1000 Sy) and all habitats saturate together at S_top; under tidal ground only what stands over the sea rises so. Below stream level the stream feeds the ground, without limit unless the level is limited
   stream lends what it carries:
     code: [engine.core._months]
     equation: 'lent = min(near S / recession_days, flow left this month), S below the stream; the bank takes its share of the flow first'
@@ -363,11 +363,11 @@ rules:
     how: only where a place gives a depth for the floor, or is open bog. What passes the ground surface runs off
   loose surface peat:
     code: [engine.core._full, engine.core._depth, engine.core._under, engine.core._log1p, engine.core._shed, engine.core._taken_back, engine.core._weight_of_start, engine.core._weight_of_wetted, engine.core._months, engine.core.Engine.water_depth]
-    equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 X^2)'
+    equation: 'Sy = 0.40 at the surface, in a line to the peat below at 0.15 m; side-flow T = 10^(2.91 - 14.1 z) m2 a day, leaving as pi^2 T h / (4 L^2) + T s / L, where L is twice the mean distance to a channel and s the slope'
     status: adapted
     cite: van der Schaaf 1999, sections 6.2 and 6.3, appendix D
     read: source
-    how: only over a floor, and only where a place gives a distance X. Measured on two Irish raised bogs
+    how: only over a floor, and only where a place gives a mean distance. Measured on two Irish raised bogs
     numbers: {0.4: where the short series for ln(1 + x) gives way to the logarithm; 1 in 1000 off there, 6: of that series, 500: half a metre's mm; the yield half way down a move}
   bog moss dries:
     code: [engine.core._months]
@@ -383,9 +383,16 @@ rules:
     cite: ''
     read: none
     how: the default. It then gets a floor at the foot of the soil, loose surface peat, moss, and peat's own storage and conductivity
+  mean travel under uniform recharge:
+    code: [engine.core.Engine._derive]
+    equation: 'double_slope uses 2s in the slope term for loose peat and slabs, keeping L in mound flow'
+    status: prior
+    cite: ''
+    read: own
+    how: 'integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average'
   soil over full ground:
     code: [engine.core.Engine._full_below]
-    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), L the mean distance to a channel, D the soil, s the slope'
+    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L twice the mean distance to a channel, D the soil, s the slope'
     status: adapted
     cite: ''
     read: own
@@ -393,15 +400,15 @@ rules:
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab]
-    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / (2 L))), over the surface it runs off. D the soil over the layer, L the mean distance to a channel, s the slope'
+    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L twice the mean distance to a channel, s the slope'
     status: adapted
     cite: ''
     read: own
-    how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one
+    how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml)
     numbers: {4: of the drainage time, 1000: mm in a metre}
   slope feeds its foot:
     code: [engine.core.Engine._ranks, engine.core._months]
-    equation: 'what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. The rest goes to the stream'
+    equation: 'what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. With bypass_perch a tight layer takes none of this deep flow. All unused water goes to the stream'
     status: prior
     cite: experiments/slope_wells.yaml
     read: own
@@ -471,7 +478,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
+    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml). With `through` set and `upward_floor=True` (off by default), water enters from `head` below when the floodplain drops under it and never drains down through the floor (experiments/bare_chalk_floor.yaml)'
     numbers: {4: of the drainage time}
   winter rain held up by the subsoil:
     code: [engine.held.held_up]
@@ -678,6 +685,20 @@ rules:
     cite: 'form and exponents at a station: Leopold and Maddock 1953; along rivers: fitted to the River Habitat Survey (experiments/river_size.py)'
     read: source
     how: water width at any flow
+  bankfull river width:
+    code: [rivers.bankfull_width, rivers.Network.bankfull_width]
+    equation: 'W = bankfull_at_mean * Qm^bankfull_exp'
+    status: measured
+    cite: 'River Habitat Survey (Environment Agency, OGL v3; experiments/river_width_floods.yaml)'
+    read: source
+    how: bankfull width at mean flow fitted by L1 to 983 least-modified English build sites
+  flood days over the natural bank:
+    code: [rivers.flood_days]
+    equation: 'days = exp(flood_days_intercept + flood_days_bare_chalk * bare_chalk + flood_days_runoff_exp * log(max(runoff_mm, flood_days_runoff_floor)) + flood_days_floodplain * min(floodplain, flood_days_floodplain_cap)); longest, wet_year and winter are fixed shares or multiples'
+    status: measured
+    cite: 'Environment Agency Hydrology API (OGL v3) and BGS 625k; experiments/river_width_floods.yaml and experiments/floods.yaml'
+    read: own
+    how: days a year over the 1.5-year annual maximum daily flood, fitted by L1 to 139 English build gauges; opt-in beside the pinned GAUGED_FLOOD_DAYS default
   river depth:
     code: [rivers.depth]
     equation: 'd = run_at_mean * Qm^depth_exp * S^depth_slope_exp * (Q / Qm)^station_depth_exp, times riffle_share on a riffle'
@@ -902,7 +923,7 @@ rules:
     status: adapted
     cite: own
     read: own
-    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says'
+    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml)'
 
   ground a stream feeds:
     code: [engine.stream.reach, engine.stream.limits]
@@ -918,6 +939,20 @@ rules:
     cite: experiments/dry_months.py
     read: own
     how: one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer
+  bankfull flow by chalk, basin area and slope:
+    code: [engine.stream.bankfull_ratio]
+    equation: 'bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly (or geometrically when `geometric` is true) with chalk share between the two supplied ratios'
+    status: measured
+    cite: experiments/gravel_floor.yaml, experiments/bankfull_shape.yaml and experiments/bare_chalk_floor.yaml
+    read: own
+    how: The first building trial used all-chalk bedrock ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows; slope came out at 0 and area did not help on areas left out, so neither power was adopted. Replacing all chalk with bare chalk (excluding confining drift, BARE_CHALK_BANKFULL = 7.7 to 1.95 from build medians) cuts mean error on 81 spent gauges from 0.336 to 0.299 (linear) or 0.303 (geometric) mean-flow depths, with 90% area-bootstrap deltas strictly below zero. Only three build gauges set the chalk end. Linear bare chalk improves five of fifteen spent areas and fares slightly worse on build. Neither bare rule beats all chalk on the six floodplains with upward flow at twenty steps.
+  springs on chalk floodplains:
+    code: [engine.stream.chalk_floor]
+    equation: 'through = soil conductivity on floodplain over local chalk, zero elsewhere'
+    status: prior
+    cite: experiments/upward_wood.yaml
+    read: own
+    how: An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
     equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
@@ -986,7 +1021,6 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - habitat.environments
   - engine.core.Engine.__post_init__
   - engine.flood.river
-  - engine.core.Engine._derive
   - engine.core.Engine.reshape
   - engine.core._look
   - engine.core._fixed
@@ -1139,6 +1173,18 @@ constants:
   day_spread: {read: own}
   flood_winter: {read: own}
   flood_power: {read: own}
+  bankfull_at_mean: {read: own}
+  bankfull_exp: {read: own}
+  flood_days_intercept: {read: own}
+  flood_days_bare_chalk: {read: own}
+  flood_days_runoff_exp: {read: own}
+  flood_days_floodplain: {read: own}
+  flood_days_floodplain_cap: {read: none}
+  flood_days_floodplain_default: {read: own}
+  flood_days_runoff_floor: {read: none}
+  flood_longest_share: {read: own}
+  flood_wet_year_mult: {read: own}
+  flood_winter_share: {read: own}
   gust_height: {read: source}
   gust_shake: {read: source}
   hill_shear: {read: source}
@@ -1251,6 +1297,11 @@ tables:     # lookup tables and single constants in the modules
   history.sea.POND: {status: prior, cite: 'landsim priors/water.yaml, 0 to 1', what: 'where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)'}
   history.peat.WASHED: {status: measured, read: source, cite: 'Li et al. 2018, table 1; Pawson et al. 2008, table 2', what: 'solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110'}
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
+  history.peat.SHUT: {status: prior, cite: '', what: 'mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes`'}
+  history.peat.BLANKET_WARMEST: {status: published, read: secondhand, cite: 'Gallego-Sala and Prentice 2013, p. 152', what: 'degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it'}
+  history.peat.HILL_K: {status: adapted, read: source, cite: 'Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml)', what: 'm a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor'}
+  history.peat.CLOG_YR: {status: adapted, read: data, cite: 'Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml)', what: 'years in which young mineral soil sideways conductivity falls by e toward HILL_K'}
+  history.peat.CORE_SCALE: {status: published, read: source, cite: 'Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml)', what: 'ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
   history.peat.EVERY: {status: measured, read: own, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
   history.peat.YEARS: {status: measured, read: own, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
@@ -1293,6 +1344,7 @@ tables:     # lookup tables and single constants in the modules
   engine.params.FIXED_INDEX: {status: prior, cite: '', what: drought index where soil water is off}
   engine.params.NITROGEN: {status: prior, cite: '', what: 'nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found'}
   engine.params.ROCK_WATER: {status: measured, read: data, cite: Environment Agency Hydrology API, what: "memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997"}
+  engine.params.ROCK_WATER_SLOPED: {status: measured, read: data, cite: Environment Agency Hydrology API, what: "memory (as ROCK_WATER) and yield of each rock's ground water for table_shape='sloped'; yields fitted to the swing of build wells whose summer level lies under the ground (experiments/sloped_table.py fit), clay rocks held at Johnson 1967's 0.020; chalk and limestone lie inside Allen et al. 1997, sandstone at 0.052 falls below their 0.10 to 0.15"}
   engine.params.NITROGEN_ROCK: {status: prior, cite: '', what: which ground a rock counts as for nitrogen}
   engine.params.NITROGEN_COVER: {status: prior, cite: '', what: which ground a surface layer counts as for nitrogen}
   engine.params.CANOPY: {status: prior, cite: '', what: cover and demand of fixed canopies}
@@ -1370,6 +1422,7 @@ tables:     # lookup tables and single constants in the modules
   engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}
   engine.stream.SEASON_D: {status: prior, cite: '', what: 'days it spreads for'}
   engine.stream.FAR_M: {status: prior, cite: '', what: 'm, streams further off are not looked for'}
+  engine.stream.BARE_CHALK_BANKFULL: {status: measured, read: own, cite: experiments/bare_chalk_floor.yaml, what: 'bankfull over mean flow at <5% bare chalk (7.69, n=111) and >=40% bare chalk (1.95, n=3), build gauges'}
   sources.ground.DAMMED: {status: prior, cite: '', what: names of how a lake was given back}
   sources.ground.SAME_LAKE: {status: prior, cite: '', what: "share of today's reservoir over which a lake keeps today's outline"}
   sources.ground.LAKE_BOX_M: {status: prior, cite: '', what: 'm round a lake in which its reservoir is looked for whole; changes no result'}
