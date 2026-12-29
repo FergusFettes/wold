@@ -89,6 +89,7 @@ width_exp,0.458,measured,source,measured: as width_at_mean
 survey_intercept,2.251752,measured,source,"measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml)"
 survey_flow_exp,0.450535,measured,source,"measured: as survey_intercept, slope on log mean flow"
 survey_specific_exp,0.092735,measured,source,"measured: as survey_intercept, slope on log flow per square kilometre"
+line_scale,0.790088,measured,source,"measured: median survey to flow width ratio on 95 English build reaches with a mapped line and no section (Environment Agency, OGL v3, experiments/line_width.yaml)"
 section_intercept,1.630606,measured,source,"measured: log survey width intercept for mapped cross-sections, English River Habitat Survey build sites (Environment Agency, OGL v3, experiments/reach_width.yaml)"
 section_flow_exp,0.322946,measured,source,"measured: as section_intercept, slope on log mean flow"
 section_specific_exp,0.086836,measured,source,"measured: as section_intercept, slope on log specific flow"
