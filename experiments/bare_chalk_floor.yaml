@@ -182,3 +182,47 @@ tight_cover:
     Cover mapped across a kilometre cannot establish what lies under
     a particular well. No held observations used. Screen swarm issue 23
     metadata before freezing a forecast for an independent chalk plain.
+
+gaps_in_tight_cover:
+  status: building
+  question: >
+    The four limits above leave a gap between 5 and 312 mm/day. Can paths
+    through part of the cover keep Hunworth within the October bound and
+    bring Boxford winter closer without increasing seasonal error overall?
+  run: uv run python experiments/bare_chalk_floor.py - STORE LINES CLIMATE_STORE
+  design: >
+    Same 121 squares and weather as tight_cover. Keep river stage by basin
+    chalk and upward supply by local chalk. Let an assumed fraction of a
+    tight floor conduct at the soil rate alongside the middle prior of
+    1 mm/day. With a common head this is equivalent to a single intermediate
+    conductivity. No observation of the fraction enters. Deterministic pairs.
+  columns: [chalk_springs, gap_0.01, gap_0.03, gap_0.1, gap_0.3]
+  conductivity_at_both_chalk_wells_mm_day: [312, 4.11, 10.33, 32.1, 94.3]
+  hunworth_october_2009_m:
+    pet_4: [0.46, 0.84, 0.66, 0.51, 0.47]
+    pet_20: [0.43, 0.82, 0.63, 0.48, 0.44]
+    hargreaves_4: [0.45, 0.80, 0.60, 0.47, 0.45]
+    hargreaves_20: [0.43, 0.79, 0.59, 0.46, 0.43]
+  six_site_mean_absolute_error_m:
+    pet_4: [0.249, 0.264, 0.251, 0.249, 0.249]
+    pet_20: [0.253, 0.267, 0.255, 0.254, 0.253]
+    hargreaves_4: [0.242, 0.271, 0.250, 0.243, 0.242]
+    hargreaves_20: [0.242, 0.278, 0.258, 0.247, 0.243]
+  paired_error_change_from_chalk_springs_m:
+    # All four CARRI changes are zero in every pair. Wicken stays outside the score.
+    hunworth_pet_4: [0, 0.07170, 0.01109, 0.00161, -0.00046]
+    boxford_pet_4: [0, 0.01572, -0.00166, -0.00376, -0.00057]
+    hunworth_pet_20: [0, 0.07453, 0.01543, 0.00799, 0.00119]
+    boxford_pet_20: [0, 0.00792, -0.00686, -0.00503, -0.00311]
+    hunworth_hargreaves_4: [0, 0.08763, 0.03146, 0.00395, -0.00036]
+    boxford_hargreaves_4: [0, 0.08243, 0.01288, 0.00198, -0.00042]
+    hunworth_hargreaves_20: [0, 0.11662, 0.06073, 0.02110, 0.00392]
+    boxford_hargreaves_20: [0, 0.09588, 0.03296, 0.00751, -0.00033]
+  reading: >
+    Three percent is the smallest opening tried that meets the 0.73 m
+    bound in all four runs. At Boxford under PET with twenty steps, winter
+    goes from 0.04 to 0.09 m against 0.11 and summer from 0.38 to 0.42
+    against 0.18. Leaving Hunworth out gives a gain of 0.0014 m across
+    five sites, leaving Boxford out costs 0.0031 m. Under Hargreaves
+    both sites lose. No opening tested improves all four comparisons.
+    Retain unrestricted chalk for a blind forecast. No held levels read.
