@@ -4,7 +4,8 @@ uv run python experiments/norway_bogs.py ground COUNTRIES.zip GROUND.npz [BLOCKS
 uv run python experiments/norway_bogs.py air GROUND.npz FOLDER BEYER.nc IN.npz        CHELSA v2.1 climate, and its change since the ice
 uv run python experiments/norway_bogs.py check BRITAIN_IN.npz STORE FOLDER            the same sum for evaporation on Britain, against the one its bogs were grown with
 uv run python experiments/norway_bogs.py grow IN.npz OUT.npz PROCESSES SEEDS ARM ...  ARM as in thin_floor.py
-uv run python experiments/norway_bogs.py told IN.npz OUT.npz ARM FORECAST.npz         the share of each square that is bog, and the two rivals
+uv run python experiments/norway_bogs.py told IN.npz OUT.npz FORECAST.npz             the share of each square that is bog, and the two rivals
+uv run python experiments/norway_bogs.py score FORECAST.npz MIRES.npz                 once, when the map may be opened
 
 No mire, soil or vegetation map of Norway is read here. The score is a later step, by a map that is asked for first."""
 
@@ -22,6 +23,7 @@ import peat_sample
 import pit_layer
 import thin_floor
 from bog_set import CLOGS, SIDE
+from finer_peat import right
 from peat_early import Sloping
 from pyproj import Transformer
 
@@ -37,6 +39,7 @@ from wold.sources.ground import ROCK_UNITS, flows
 
 CRS, SOUTH_OF, RES, BLOCK, MARGIN = "EPSG:25833", 66.56, 50, 10_000, 5000  # up to the Arctic Circle; the margin is `habitat`'s farthest way to a channel
 EACH, SEED = 8, 0  # squares a block
+OCEANIC_MM = 1000  # mm of rain a year, over which blanket bog could lie
 TERRAIN = "https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm-nhm-25833?service=WCS&version=1.0.0&request=GetCoverage&coverage=nhm_dtm_topo_25833&crs=" + CRS + "&bbox={},{},{},{}&width={}&height={}&format=GeoTIFF"
 ROCK, TEXTURE = "gneiss_migmatite", "sandy_loam"  # one rock and its soil for the whole country, without drift: Norway's own maps are not read
 OVER = np.array([1.4, 1.15, 1.12, 1.08, 1.08, 1.07, 1.07, 1.08, 1.14, 1.24, 1.34, 1.41])  # by month, how far `by_sun` lies over the evaporation Britain's bogs were grown with, on their squares (`check`)
@@ -223,22 +226,43 @@ def grow(path, out, processes, seeds, *arms):
     print(f"{len(there):,} squares, {len(i):,} fifths, {time.time() - t:.0f} s; % of fifths with bog, by seed:", {v: [round(100 * float((bog[a, n][i, k] >= peat.BOG_M).mean()), 1) for a in range(len(seeds))] for n, v in enumerate(arms)}, flush=True)
 
 
-def told(path, out, arm, to):
+def told(path, out, to):
     z, g = np.load(path), np.load(out)
-    spare = z["sun"].sum(1)
-    spare = z["pr"].sum(1) - spare
+    spare = z["pr"].sum(1) - z["sun"].sum(1)
     own, below, down = (float(v[0]) for v in flows(np.array([ROCK_UNITS.index(ROCK)]), np.array([0])))
     fall = z["slope"] / (2 * np.nanmean(z["way"], 1)[:, None])
     tight = 1000 * (own * fall + np.minimum(below * fall, down)) < spare[:, None] / YEAR_DAYS
     held = np.where((z["high"] >= peat_sample.HILL_M)[:, None], 1 / (1 + np.exp(-(pit_layer.HELD[0] + pit_layer.HELD[1] * z["slope"]))), 0.0)
-    n = g["arms"].tolist().index(arm)
-    grown = [np.nanmean(np.where(np.isfinite(b), np.where(tight, 1.0, held) * (b >= peat.BOG_M), np.nan), 1) * z["free"] for b in g["bog"][:, n]]
-    wet = z["pr"].sum(1) - z["pet"].sum(1)
+    there = np.isfinite(z["way"]) & np.isfinite(z["drain"])
+    lies = np.where(tight, 1.0, held) * (np.nan_to_num(g["bog"]) >= peat.BOG_M) * there  # seeds, arms, squares, fifths
+    bog, rain = lies.sum(-1) / there.sum(1) * z["free"], z["pr"].sum(1)
     drained = spare - 365_250 * 2.1 * z["tan"] / (2 * 140)
-    np.savez_compressed(to, x=z["x"], y=z["y"], block=z["block"], free=z["free"].astype("f4"), rain=z["pr"].sum(1).astype("f4"), warmest=z["tas"].max(1).astype("f4"), wet=wet.astype("f4"), drained=drained.astype("f4"), bog=np.array(grown, "f4"), arm=arm)
-    ocean = z["pr"].sum(1) >= 1000
-    print(f"{arm}: tight {100 * np.nanmean(np.where(np.isfinite(z['slope']), tight, np.nan)):.0f} % of fifths; bog, % of ground by seed: all {[round(100 * float(b.mean()), 1) for b in grown]}, rain of 1,000 mm or more ({ocean.sum()} squares) {[round(100 * float(b[ocean].mean()), 1) for b in grown]}")
+    np.savez_compressed(to, x=z["x"].astype("i4"), y=z["y"].astype("i4"), rain=rain.astype("f4"), warmest=z["tas"].max(1).astype("f4"), wet=(rain - z["pet"].sum(1)).astype("f4"), drained=drained.astype("f4"), bog=bog.astype("f4"), arms=g["arms"])
+    on = rain >= OCEANIC_MM
+    print(f"tight {100 * tight[there].mean():.0f} % of fifths; {on.sum():,} of {len(on):,} squares have {OCEANIC_MM} mm of rain")
+    for n, arm in enumerate(g["arms"]):
+        print(f"{arm}: bog, % of ground by seed, all {(100 * bog[:, n].mean(1)).round(1).tolist()}, the wet squares {(100 * bog[:, n, on].mean(1)).round(1).tolist()}; of these by warmest month, seed 0", {f"{a} to {b}": (int(i.sum()), round(100 * float(bog[0, n, i].mean()), 1)) for a, b in ((0, 12), (12, 13.5), (13.5, 14.5), (14.5, 99)) for i in [on & (z["tas"].max(1) >= a) & (z["tas"].max(1) < b)]})
+
+
+def score(forecast, mires):
+    """MIRES holds `share`, 0 to 1, the mapped mire of each square of FORECAST, in its order."""
+    z, mire = np.load(forecast), np.load(mires)["share"].astype(float)
+    assert mire.shape == z["x"].shape and np.isfinite(mire).all()
+    cool = z["warmest"] <= peat.BLANKET_WARMEST
+    rivals = {"wettest": z["wet"], "drained by slope": z["drained"], "wettest, cool": np.where(cool, z["wet"], z["wet"] - 1e5), "drained, cool": np.where(cool, z["drained"], z["drained"] - 1e5)}
+    block, rng = (z["x"] // 50_000) * 1000 + z["y"] // 50_000, np.random.default_rng(1)
+    of = [np.flatnonzero(block == b) for b in np.unique(block)]
+    draws = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(1000)]
+    wet = z["rain"] >= OCEANIC_MM
+    lead = lambda b, i, by: float(np.subtract(*right(b[i], mire[i], by[i]))) if b[i].sum() > 1 else np.nan  # noqa: E731
+    for where, on in {f"rain of {OCEANIC_MM} mm or more": wet, "less rain": ~wet}.items():
+        i = np.flatnonzero(on)
+        print(f"{where}: {len(i):,} squares, {100 * mire[i].mean():.1f} % mire")
+        for n, arm in enumerate(z["arms"]):
+            for seed, b in enumerate(z["bog"][:, n].astype(float)):
+                said = [f"{k} {lead(b, i, v):+.1f} {np.nanpercentile([lead(b, d[on[d]], v) for d in draws], [5, 95]).round(1).tolist()}" for k, v in rivals.items()]
+                print(f"  {arm}, seed {seed}: {100 * b[i].mean():.1f} % bog, {right(b[i], mire[i], z['wet'][i])[0]:.1f} % of it mire, over " + ", ".join(said) if b[i].sum() > 1 else f"  {arm}, seed {seed}: no bog")
 
 
 if __name__ == "__main__":
-    {"ground": ground, "air": air, "check": check, "grow": grow, "told": told}[sys.argv[1]](*sys.argv[2:])
+    {"ground": ground, "air": air, "check": check, "grow": grow, "told": told, "score": score}[sys.argv[1]](*sys.argv[2:])
