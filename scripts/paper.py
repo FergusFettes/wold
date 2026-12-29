@@ -17,6 +17,31 @@ from wold.sources import load_registry
 PAPER = Path(__file__).parents[1] / "paper"
 
 
+# The frozen record keeps its own words. In the printed tables these are put plainly; each must still be found there (tests/test_provenance.py)
+PLAIN = {
+    "0.78 m out in the middle": "median error 0.78 m",
+    "0.66 m by the evened beds that cuts use": "0.66 m with the smoothed river beds that stores use",
+    "1.65 times out in the middle": "median error a factor of 1.65",
+    "1.19 times out in the middle": "median error a factor of 1.19",
+    "1.51 times out": "wrong by a factor of 1.51",
+    "as wold tells it from": "as wold judges it from",
+    "finds 32 %; 83 % of those named are right": "finds 32 % of mapped peat; 83 % of what it calls peat is correct",
+    "the river map that wold is steered by": "the river map that wold's routing follows",
+    "Mapped rivers steer the routing, so this tests following and not finding": "The routing follows the mapped rivers, so this does not test whether wold could find rivers by itself",
+    "after a first 32 %": "after a first score of 32 %",
+    "after a first 39 %": "after a first score of 39 %",
+    "10 points over": "10 percentage points over",
+    "by luck": "by chance",
+    "14 with 10 km of land counted round the box": "or 14 when 10 km of land around the box is included",
+}
+
+
+def plain(text: str) -> str:
+    for frozen, said in PLAIN.items():
+        text = text.replace(frozen, said)
+    return text
+
+
 def scores(short: bool = False) -> str:
     """The table of every check at the freeze (checks/freeze.yaml); `short`: those that tell a reader what to trust."""
     rows = yaml.safe_load((PAPER.parent / "checks/freeze.yaml").read_text())
@@ -24,10 +49,10 @@ def scores(short: bool = False) -> str:
     if short:
         rows = sorted((r for r in rows.values() if r.get("trust")), key=lambda r: r["verdict"] != "pass")
         verdict = lambda r: r["warn"] if "warn" in r else "still holds, read before" if r["verdict"] == "pass" and r["seen"] else say[r["verdict"]]  # noqa: E731
-        return "\n".join(["| What wold says | Judged by | Score | Asked | Simplest rule | Verdict |", "|---|---|---|---|---|---|", *(f"| {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)])
-    head = ["| | Check | Judged by | Score | Asked | Simplest rule | Places | Looks before | Changed after a look | Verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
+        return plain("\n".join(["| What wold says | Judged by | Score | Asked | Simplest rule | Verdict |", "|---|---|---|---|---|---|", *(f"| {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {'' if r['simplest'] is None else r['simplest']} | {verdict(r)} |" for r in rows)]))
+    head = ["| | Check | Judged by | Score | Asked | Simplest rule | Places | Times scored before | Changed after a scoring | Verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     blank = lambda v: "" if v is None else v  # noqa: E731
-    return "\n".join(head + [f"| {k} | {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()])
+    return plain("\n".join(head + [f"| {k} | {r['what']} | {r['by']} | {r['score']} | {r['mark']} | {blank(r['simplest'])} | {blank(r['n'])} | {blank(r['seen'])} | {blank(r.get('after'))} | {say[r['verdict']]} |" for k, r in rows.items()]))
 
 
 PART_OF = (("4, the maps", ("habitat", "cut", "split", "grid", "card", "gates", "rivers", "rivernet", "sources")), ("5, water", ("physics.hillslope", "engine.core", "engine.water", "engine.site", "engine.storage", "engine.held", "engine.gley", "engine.squares", "engine.stream", "engine.flood", "engine.params", "rooting")),

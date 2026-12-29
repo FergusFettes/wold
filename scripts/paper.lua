@@ -88,7 +88,11 @@ function Blocks(blocks)
     else
       local later = blocks[i + 2]
       if b.t == "Header" and after and (after.t == "Table" or later and later.t == "Table" and #pandoc.utils.stringify(after) < 5 * LINE) then
-        out:insert(pandoc.RawBlock("latex", "\\needspace{14\\baselineskip}"))
+        local rows = 0
+        for _, body in ipairs((after.t == "Table" and after or later).bodies) do rows = rows + #body.body end
+        out:insert(pandoc.RawBlock("latex", "\\needspace{" .. math.max(14, rows <= 12 and math.ceil(rows * 1.8) + 10 or 12) .. "\\baselineskip}"))
+      elseif b.t == "Header" and not (i > 1 and blocks[i - 1].t == "Header") then  -- a heading right under another moves with it
+        out:insert(pandoc.RawBlock("latex", "\\needspace{" .. (after and after.t == "Header" and 10 or 6) .. "\\baselineskip}"))
       elseif after and after.t == "Table" and b.t == "Para" then
         local lines = math.ceil((utf8.len(pandoc.utils.stringify(b)) or 0) / LINE)
         if lines <= 5 then out:insert(pandoc.RawBlock("latex", "\\needspace{" .. (lines + 7) .. "\\baselineskip}")) end
