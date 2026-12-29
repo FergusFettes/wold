@@ -201,20 +201,20 @@ One number was mended since: water passes down through undrained marsh clay at $
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
 | rules | 18 | 26 | 39 | 47 |
-| constants | 30 | 33 | 5 | 49 |
+| constants | 34 | 33 | 5 | 49 |
 | tables | 30 | 38 | 19 | 133 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 177 | 103 | 58 % |
+| 4, the maps | 181 | 103 | 57 % |
 | 5, water | 149 | 58 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 467 | 229 | 49 % |
+| all | 471 | 229 | 49 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1602,7 +1602,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **river width** (adapted; read: source). `w = width_at_mean * Qm^width_exp * (Q / Qm)^station_width_exp` *Source:* form and exponents at a station: Leopold and Maddock 1953; along rivers: fitted to the River Habitat Survey (experiments/river_size.py). water width at any flow.
 
-**survey water width** (measured; read: source). `w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp` *Source:* River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml). typical wetted width fitted by smoothed absolute log error on English build sites.
+**survey water width** (measured; read: source). `w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp` *Source:* River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml). typical wetted width fitted by smoothed absolute log error on English build sites.
 
 **bankfull river width** (measured; read: source). `W = bankfull_at_mean * Qm^bankfull_exp` *Source:* River Habitat Survey (Environment Agency, OGL v3; experiments/river_width_floods.yaml). bankfull width at mean flow fitted by L1 to 983 least-modified English build sites.
 
@@ -1774,6 +1774,10 @@ Readers for two climates whose makers state no terms are in the code and are not
 | survey_intercept | 2.251752 | measured | source | measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml) |
 | survey_flow_exp | 0.450535 | measured | source | measured: as survey_intercept, slope on log mean flow |
 | survey_specific_exp | 0.092735 | measured | source | measured: as survey_intercept, slope on log flow per square kilometre |
+| mapped_intercept | 1.722311 | measured | source | measured: log survey width intercept where a water polygon matches, experiments/survey_width.yaml |
+| mapped_flow_exp | 0.336143 | measured | source | measured: as mapped_intercept, slope on log mean flow |
+| mapped_specific_exp | 0.083784 | measured | source | measured: as mapped_intercept, slope on log specific flow |
+| mapped_width_exp | 0.252319 | measured | source | measured: as mapped_intercept, slope on log polygon width |
 | bankfull_at_mean | 9.596 | measured | own | measured: bankfull width, m, at a mean flow of 1 m3/s. 983 of the least modified River Habitat Survey build sites, England (Environment Agency, OGL v3; experiments/river_width_floods.yaml). On land left out 62 % are within 1.5 |
 | bankfull_exp | 0.366 | measured | own | measured: as bankfull_at_mean |
 | flood_days_intercept | 2.092 | measured | own | measured: log flood days a year over the 1.5-year natural bank, fitted by L1 to 139 English build gauges (Environment Agency Hydrology API, OGL v3; experiments/river_width_floods.yaml) |

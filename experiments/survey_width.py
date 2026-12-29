@@ -75,5 +75,55 @@ def main(net):
             writer.writerows(rows)
 
 
+def compare_banks(net, path):
+    with Path(path).open() as f:
+        bank = {(float(r["x"]), float(r["y"])): float(r["width"] or "nan") for r in csv.DictReader(f)}
+
+    def features(part):
+        s, at, _ = survey(Survey(), net, part)
+        widths = np.array([bank[k] for k in zip(s["x"], s["y"], strict=True)])
+        present = widths > 0
+        q = net.mean[at]
+        x = np.c_[np.ones(len(at)), np.log(q), np.log(q / net.area_km2[at])]
+        full = np.c_[x, present, np.log(np.where(present, widths, 1)), present * np.log(q)]
+        blocks = (s["x"] // 50000 * 100 + s["y"] // 50000).astype(int)
+        flow, mean, _ = in_month(net, at, s["month"])
+        return full, s["width_m"], blocks, widths, at, rivers.width(flow, mean)
+
+    x, y, blocks, widths, _, old = features("build")
+    xt, yt, bt, wt, at, prev = features("test")
+    fold = (blocks // 100 + 7 * (blocks % 100)) % 5
+    cv = np.empty((3, len(y)))
+    for k in range(5):
+        out = fold == k
+        cv[:, out] = predict(x[~out], y[~out], x[out])
+    print(l1_fit(x, np.log(y)))
+    spent = predict(x, y, xt)
+    shipped = rivers.survey_width(net.mean[at], net.area_km2[at], wt)
+    np.testing.assert_allclose(shipped, spent[1], rtol=1e-5)
+    spent[1] = shipped
+    for name, seen, block, pred, w, monthly in (
+        ("build CV", y, blocks, cv, widths, old),
+        ("spent", yt, bt, spent, wt, prev),
+    ):
+        print(name, (w > 0).sum(), len(w))
+        base = (factor(pred[0], seen) <= 1.5).astype(float)
+        before = (factor(monthly, seen) <= 1.5).astype(float)
+        print("fallback vs monthly", boot_share(block, (factor(pred[1], seen) <= 1.5).astype(float), before))
+        for label, p in zip(("raw", "fallback", "separate"), (np.where(w > 0, w, pred[0]), pred[1], pred[2]), strict=True):
+            hit = (factor(p, seen) <= 1.5).astype(float)
+            print(label, base.mean(), hit.mean(), hit[w > 0].mean(), hit[~(w > 0)].mean(), boot_share(block, hit, base))
+
+
+def predict(x, y, xt):
+    plain = np.exp(xt[:, :3] @ l1_fit(x[:, :3], np.log(y)))
+    separate = np.exp(xt @ l1_fit(x, np.log(y)))
+    return np.stack([plain, np.where(xt[:, 3], separate, plain), separate])
+
+
 if __name__ == "__main__":
-    main(rivers.Network.load(sys.argv[1]))
+    network = rivers.Network.load(sys.argv[1])
+    if sys.argv[3] == "--banks":
+        compare_banks(network, sys.argv[4])
+    else:
+        main(network)

@@ -31,6 +31,10 @@ PARAMS = {
     "survey_intercept": (2.251752, "measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml)"),
     "survey_flow_exp": (0.450535, "measured: as survey_intercept, slope on log mean flow"),
     "survey_specific_exp": (0.092735, "measured: as survey_intercept, slope on log flow per square kilometre"),
+    "mapped_intercept": (1.722311, "measured: log survey width intercept where a water polygon matches, experiments/survey_width.yaml"),
+    "mapped_flow_exp": (0.336143, "measured: as mapped_intercept, slope on log mean flow"),
+    "mapped_specific_exp": (0.083784, "measured: as mapped_intercept, slope on log specific flow"),
+    "mapped_width_exp": (0.252319, "measured: as mapped_intercept, slope on log polygon width"),
     "bankfull_at_mean": (9.596, "measured: bankfull width, m, at a mean flow of 1 m3/s. 983 of the least modified River Habitat Survey build sites, England (Environment Agency, OGL v3; experiments/river_width_floods.yaml). On land left out 62 % are within 1.5"),
     "bankfull_exp": (0.366, "measured: as bankfull_at_mean"),
     "flood_days_intercept": (2.092, "measured: log flood days a year over the 1.5-year natural bank, fitted by L1 to 139 English build gauges (Environment Agency Hydrology API, OGL v3; experiments/river_width_floods.yaml)"),
@@ -203,6 +207,26 @@ def width(flow, mean):
     return P["width_at_mean"] * mean ** P["width_exp"] * (np.maximum(flow, 0) / mean) ** P["station_width_exp"]
 
 
+def survey_width(mean, area_km2, mapped_m=None):
+    """Typical wetted width (m) for habitat surveys, given mean flow (m3/s) and drained area.
+
+    mapped_m is twice the water polygon area over bank length within 100 m of the
+    site (experiments/survey_banks.py). Use NaN where no polygon matches.
+    """
+    mean, area = np.asarray(mean, float), np.asarray(area_km2, float)
+    if np.any(area <= 0) or np.any(mean < 0):
+        raise ValueError("survey width needs positive area and non-negative mean flow")
+    specific = mean / area
+    plain = np.exp(P["survey_intercept"]) * mean ** P["survey_flow_exp"] * specific ** P["survey_specific_exp"]
+    if mapped_m is None:
+        return plain
+    mapped = np.asarray(mapped_m, float)
+    if np.any(mapped <= 0) or np.any(np.isinf(mapped)):
+        raise ValueError("mapped width must be positive and finite or NaN")
+    adjusted = np.exp(P["mapped_intercept"]) * mean ** P["mapped_flow_exp"] * specific ** P["mapped_specific_exp"] * mapped ** P["mapped_width_exp"]
+    return np.where(np.isnan(mapped), plain, adjusted)
+
+
 def bankfull_width(mean):
     """Bankfull width (m) of a river whose mean flow is `mean`, m3/s, fitted to least-modified English RHS build sites."""
     mean = np.asarray(mean, float)
@@ -280,11 +304,9 @@ class Network:
     def width(self, flow=None):
         return width(self.flow if flow is None else flow, self._mean(flow))
 
-    def survey_width(self):
+    def survey_width(self, mapped_m=None):
         """Typical wetted width (m) on a habitat survey, one per pixel. Use width() for monthly hydraulics."""
-        mean = self.mean.astype(float)
-        specific = mean / self.area_km2
-        return np.exp(P["survey_intercept"]) * mean ** P["survey_flow_exp"] * specific ** P["survey_specific_exp"]
+        return survey_width(self.mean, self.area_km2, mapped_m)
 
     def bankfull_width(self):
         return bankfull_width(self.mean)

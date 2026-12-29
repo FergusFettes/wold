@@ -90,6 +90,10 @@
 | survey_intercept | 2.251752 | measured | source | measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml) |
 | survey_flow_exp | 0.450535 | measured | source | measured: as survey_intercept, slope on log mean flow |
 | survey_specific_exp | 0.092735 | measured | source | measured: as survey_intercept, slope on log flow per square kilometre |
+| mapped_intercept | 1.722311 | measured | source | measured: log survey width intercept where a water polygon matches, experiments/survey_width.yaml |
+| mapped_flow_exp | 0.336143 | measured | source | measured: as mapped_intercept, slope on log mean flow |
+| mapped_specific_exp | 0.083784 | measured | source | measured: as mapped_intercept, slope on log specific flow |
+| mapped_width_exp | 0.252319 | measured | source | measured: as mapped_intercept, slope on log polygon width |
 | bankfull_at_mean | 9.596 | measured | own | measured: bankfull width, m, at a mean flow of 1 m3/s. 983 of the least modified River Habitat Survey build sites, England (Environment Agency, OGL v3; experiments/river_width_floods.yaml). On land left out 62 % are within 1.5 |
 | bankfull_exp | 0.366 | measured | own | measured: as bankfull_at_mean |
 | flood_days_intercept | 2.092 | measured | own | measured: log flood days a year over the 1.5-year natural bank, fitted by L1 to 139 English build gauges (Environment Agency Hydrology API, OGL v3; experiments/river_width_floods.yaml) |

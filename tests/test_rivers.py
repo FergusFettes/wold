@@ -277,3 +277,13 @@ def test_hey_preserves_original_order():
     flow = np.geomspace(1, 1e7, 200)
     expected = habitat.P["width_coef"] * np.sqrt(habitat.P["bankfull_x_mean"] * flow * 1e3 / rivers.YEAR_S)
     np.testing.assert_array_equal(habitat.channel_width(flow), expected)
+
+
+def test_mapped_survey_width_falls_back_only_at_unmatched_sites():
+    made = rivers.survey_width([1, 1, 1], 100, [10, np.nan, 20])
+    assert made[0] == pytest.approx(np.exp(1.722311) * 0.01**0.083784 * 10**0.252319)
+    assert made[1] == rivers.survey_width(1, 100)
+    assert made[2] / made[0] == pytest.approx(2**0.252319)
+    for args in ((1, 0, 5), (-1, 1, 5), (1, 1, 0), (1, 1, np.inf)):
+        with pytest.raises(ValueError):
+            rivers.survey_width(*args)

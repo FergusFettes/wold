@@ -686,8 +686,8 @@ rules:
     read: source
     how: water width at any flow
   survey water width:
-    code: [rivers.Network.survey_width]
-    equation: 'w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp'
+    code: [rivers.survey_width, rivers.Network.survey_width]
+    equation: 'w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp'
     status: measured
     cite: 'River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml)'
     read: source
