@@ -141,3 +141,44 @@ next: >
   Run weald's wet bench (experiments/bench_floor.sh) with upward_floor=True and bare-chalk bankfull_ratio
   to confirm Upavon keeps its wet alder wood and no other floodplain wood degrades; then freeze the open-floor
   rule and commit a forecast for Yarnton Mead before opening it (and compare Boxford stage/gravel heads once swarm#15 clears).
+
+tight_cover:
+  status: building
+  code: 421ffec
+  question: >
+    Can slower upward flow through tight cover keep Hunworth wet in October
+    and bring Boxford winters closer to 0.11 m below ground?
+  run: uv run python experiments/bare_chalk_floor.py - STORE LINES CLIMATE_STORE
+  cost: 121 squares, 48 deterministic runs on the same weather years, 56 s, 966 MiB peak
+  design: >
+    As above, fixing river stage to basin chalk (7.7 to 3.2 times mean flow)
+    and opening only local chalk as in upward_wood.yaml. Limit conductivity
+    under TIGHT_COVER, the same classes excluded from bare chalk. Zero closes
+    the floor there. The three finite positive rates borrow the range in
+    pan_nation.yaml as priors. A limit on conductivity is not a daily flux.
+    The square maps till at Hunworth and other diamicton at Boxford. Both
+    previously used 312 mm/day. Upavon has no mapped cover.
+  six_site_mean_absolute_error_m:
+    columns: [shut, chalk_springs, tight_0, tight_0.2, tight_1, tight_5]
+    pet_4: [0.408, 0.249, 0.408, 0.377, 0.311, 0.261]
+    pet_20: [0.410, 0.253, 0.410, 0.380, 0.315, 0.264]
+    hargreaves_4: [0.487, 0.242, 0.487, 0.406, 0.346, 0.263]
+    hargreaves_20: [0.488, 0.242, 0.488, 0.409, 0.354, 0.271]
+  paired_error_change_from_chalk_springs_pet_20_m:
+    columns: [Hunworth, Boxford, Tarland, Robberby, Invercauld, Carlisle]
+    tight_0: [0.56418, 0.37735, 0, 0, 0, 0]
+    tight_0.2: [0.47468, 0.28215, 0, 0, 0, 0]
+    tight_1: [0.22533, 0.14591, 0, 0, 0, 0]
+    tight_5: [0.06319, 0.00008, 0, 0, 0, 0]
+  reading: >
+    Keep chalk_springs for the next trial. Even 5 mm/day puts Hunworth
+    in October 2009 at 0.75 to 0.81 m across the four settings, deeper
+    than the 0.73 m bound. With PET at twenty steps the Boxford median
+    winter improves from 0.04 to 0.12 m against 0.11, but summer slips
+    from 0.38 to 0.45 against 0.18. For 2012 to 2014 alone summer goes
+    from 0.26 to 0.36 and winter from 0.01 to 0.03. Omit Hunworth and
+    the six-site penalty at 5 falls to under 0.001 m, omit Boxford and
+    it is 0.013 m, omit both and it vanishes. Wicken is unchanged.
+    Cover mapped across a kilometre cannot establish what lies under
+    a particular well. No held observations used. Screen swarm issue 23
+    metadata before freezing a forecast for an independent chalk plain.

@@ -1236,6 +1236,19 @@ def test_chalk_floor_uses_local_rock_and_only_occupied_floodplain():
     expected = np.zeros_like(p.area)
     expected[0, 2] = TEXTURES[p.texture[0, 2]][2]
     np.testing.assert_array_equal(chalk_floor(p), expected)
+    for drift in ("none_mapped", "alluvium", "till", "other_diamicton"):
+        cover = [drift, "till", "alluvium"]
+        for rate in (0, .2, 1000):
+            want = expected.copy()
+            if drift in ("till", "other_diamicton"):
+                want[0, 2] = min(rate, want[0, 2])
+            np.testing.assert_array_equal(chalk_floor(p, cover=cover, tight_mm=rate), want)
+    for invalid in (None, -1, np.inf, np.nan):
+        with pytest.raises(ValueError, match="tight_mm"):
+            chalk_floor(p, cover=["till"] * 3, tight_mm=invalid)
+    for bad in (None, ["till"], ["unknown"] * 3):
+        with pytest.raises(ValueError, match="cover"):
+            chalk_floor(p, cover=bad, tight_mm=1)
     assert p.through is None
 
 

@@ -146,17 +146,29 @@ def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike,
     return Streams(share, mm[:, None] * months[:, None, :], index)
 
 
-def chalk_floor(places: Places) -> np.ndarray:
+def chalk_floor(places: Places, *, cover: Sequence[str] | None = None, tight_mm: float | None = None) -> np.ndarray:
     """Build Places.through (mm/day) for a chalk spring trial with Engine(upward_floor=True).
 
     Only occupied floodplains over local chalk can draw on the supplied head.
-    The basin's chalk fraction sets river stage separately.
+    By default even chalk under till can supply water. Give superficial
+    cover names and tight_mm together to limit conductivity under tight
+    cover to tight_mm mm/day (zero closes it). The actual flux also
+    depends on head. Basin chalk sets river stage separately.
     """
     if places.rock is None or len(places.rock) != len(places.names):
         raise ValueError("chalk_floor needs bedrock for each place")
     on = (np.asarray(places.rock)[:, None] == "chalk") & (np.asarray(places.habitats) == "floodplain") & (places.area > 0)
     through = np.zeros(places.area.shape)
     through[on] = [TEXTURES[k][2] for k in places.texture[on]]
+    if cover is not None or tight_mm is not None:
+        from ..sources.ground import SUPERFICIAL, TIGHT_COVER
+
+        if tight_mm is None or not np.isfinite(tight_mm) or tight_mm < 0:
+            raise ValueError("need finite non-negative tight_mm with cover")
+        if np.shape(cover) != (len(places.names),) or not np.isin(cover, SUPERFICIAL).all():
+            raise ValueError("need one mapped cover name per place")
+        tight = np.isin(cover, [SUPERFICIAL[i] for i in TIGHT_COVER])
+        through[tight] = np.minimum(through[tight], tight_mm)
     return through
 
 
