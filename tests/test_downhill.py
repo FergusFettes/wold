@@ -71,3 +71,30 @@ def test_deep_flow_can_bypass_the_pan_while_shallow_flow_still_arrives():
     depth = [out["water_depth"][0, 0, foot].mean() for out in (y, z, alone)]
     assert depth[0] < depth[1] < depth[2]
     assert shallow.sent[0, 0].sum() > both.sent[0, 0].sum()
+
+
+def test_bypass_requires_downhill():
+    with pytest.raises(ValueError, match="downhill"):
+        run(SLOPE, bypass_perch=True)
+
+
+@pytest.mark.parametrize("tight", [True, False])
+def test_local_length_changes_only_the_selected_drainage_time(tight):
+    p = replace(SLOPE, slope=0 * ONE)
+    if tight:
+        p = replace(p, tight=ONE.astype(bool), perch=None)
+    length = np.full_like(ONE, np.nan)
+    length[:, 2] = 250  # half the full length on flat ground gives a quarter of the time
+    original, before = run(p, downhill=True)
+    local, after = run(replace(p, slab_length=length), downhill=True)
+    expected = original._seep.copy()
+    expected[:2, 2] /= 4  # third place has no lower slope
+    np.testing.assert_allclose(local._seep, expected)
+    assert np.any(after["water_depth"] != before["water_depth"])
+    assert np.abs(local.residual()).max() < 1e-7
+
+
+@pytest.mark.parametrize("bad", [ONE * np.inf, -ONE, 0 * ONE, ONE[:, 0]])
+def test_invalid_local_length(bad):
+    with pytest.raises(ValueError, match="slab_length"):
+        run(replace(SLOPE, slab_length=bad))
