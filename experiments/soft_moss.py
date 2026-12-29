@@ -46,11 +46,39 @@ def _airs(a, u0, u1, dt, lag):
 
 
 @nb.njit(nogil=True)
-def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, most, keep, guards, hold, lags):
+def _breathes(a, u0, u1, dt, dries, wets):
+    """`_airs`, but that it takes `wets` days to fall to `u` as it took `dries` to rise. Within a step the two cross once at most."""
+    if wets <= 0:
+        return _airs(a, u0, u1, dt, dries)
+    s, days, now = (u1 - u0) / dt, 0.0, 0.0
+    for _ in range(2):
+        u, left = u0 + s * now, dt - now
+        over = a > u or (a == u and s < 0)
+        lag = wets if over else dries
+        if lag <= 0:  # it keeps with u to the end
+            return u1, days + (u + u1) / 2 * left
+        rest, t, met = a - u + s * lag, left, False
+        if s != 0 and (a > u) == (s > 0) and a != u and lag * math.log(rest / (s * lag)) < left:
+            t, met = lag * math.log(rest / (s * lag)), True
+        gone = -math.expm1(-t / lag)
+        days += (u + s * t / 2) * t - s * lag * t + rest * lag * gone
+        now += t
+        a = u0 + s * now if met else u + s * t - s * lag + rest * (1 - gone)
+        if not met:
+            break
+        u_next = u0 + s * now
+        if dt - now <= 0:
+            break
+        a = u_next - 1e-15 * (1 if s > 0 else -1)  # from here on it trails on the other side
+    return a, days
+
+
+@nb.njit(nogil=True)
+def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, most, keep, guards, hold, lags, wets):
     """Months as `dry_alarm._spells` tells them without an alarm. After month `first`, days spent by depth of water, the last bin empty; and for each width in `bands`
     what a slope of that width would ask more than the switch on this run's own water, mm, by kind of spell between strokes: falls through the whole band, stops in it, begins in it, or both; with how many of each and their days in the band.
     For each mm in `guards`, by month: share of time peat is bare when a store of less guards it by so much of that; share of time with less than that but some; and what guard is had then.
-    With a store of less than `hold` mm guarding so: for each of `lags`, days, by month the share of time air works (`_airs`); and by SPELLS, days from full guard to full guard again, after `first`: how many, days bare, and days air works for each lag."""
+    With a store of less than `hold` mm guarding so: for each of `lags`, days, and of `wets`, by month the share of time air works (`_breathes`); and by SPELLS, days from full guard to full guard again, after `first`: how many, days bare, and days air works for each lag. And how far air is in at the end."""
     cap, cap_top, base, sy, loose, sy_table, height, demand = own[0], own[1], own[7], own[8], own[10], own[12], own[15], own[16]
     w, sub, snow, held, table = cap_top, cap - cap_top, 0.0, 0.0, 0.0
     out, books, time = np.zeros((12, pr.size)), 0.0, np.zeros(BINS + 1)
@@ -107,7 +135,7 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, 
                     spell[0] += dt * DAYS
                     spell[1] += (u0 + u1) / 2 * dt * DAYS
                 for b in range(lags.size):
-                    airs[b], days = _airs(airs[b], u0, u1, dt * DAYS, lags[b])
+                    airs[b], days = _breathes(airs[b], u0, u1, dt * DAYS, lags[b], wets[b])
                     aired[b, m] += days / DAYS
                     spell[2 + b] += days
             for b in range(guards.size):
@@ -124,13 +152,13 @@ def _months(own, pr, pet, white, thaw, parts, falls, thick, wide, bands, first, 
             out[7, m] += e
         out[10, m], out[11, m] = held, w + sub
         books += pr[m] - out[4, m] - out[7, m]
-    return out, time, more, bare, aired, spells, books - (w + sub + snow + held + table - cap)
+    return out, time, more, bare, aired, spells, airs, books - (w + sub + snow + held + table - cap)
 
 
-def moss(key, wide, longest=FINE, most=np.inf, keep=0.0, guards=(), hold=2.0, lags=()):
+def moss(key, wide, longest=FINE, most=np.inf, keep=0.0, guards=(), hold=2.0, lags=(), wets=None):
     h, share, order, seed = key
     e = engine(ground(HILLS[h], THICK, TABLE))
-    got = _months(rules(e, 0), rains(HILLS[h][0], seed, YEARS).ravel(), PET, *sky(e), *cal(share, seed, order, longest), THICK, wide, np.array(WIDE), 12 * FIRST, most, keep, np.array(guards, float), hold, np.array(lags, float))
+    got = _months(rules(e, 0), rains(HILLS[h][0], seed, YEARS).ravel(), PET, *sky(e), *cal(share, seed, order, longest), THICK, wide, np.array(WIDE), 12 * FIRST, most, keep, np.array(guards, float), hold, np.array(lags, float), np.zeros(len(lags)) if wets is None else np.array(wets, float))
     assert abs(got[-1]) < 1e-7, got[-1]
     return got
 

@@ -1,0 +1,35 @@
+issue: 63
+status: building
+question: "Air that takes two days to get into drying peat costs the fast hill 15 % of its days of rot. If it is as slow to leave when water comes back, are those days paid back, and do the days bare, weighed by the water left, tell 80 years' growth within 0.03 mm a year after all?"
+run: |
+  uv run python experiments/trapped_air.py     all parts, or one of: hand same table breaks pairs season half. 41 s at most. Seeds as in rain_order.yaml
+choices: >
+  Synthetic. The runs of slow_air.yaml with roots to the foot: 80 years, 0.1 of days wet, both orders of showers, four histories, 24 runs, a store of G mm guarding by min(1, G / 2). The wetter two shares beside.
+  The air's work, a, comes to what is unguarded, u, by e in one lag when it is under it and in another when over. 2 days in, and 0, 0.25, 0.5, 1 and 2 out as asked; others to 4, and other pairs up to 20 and 20. Every pair reads the same water. Within a step u goes in a line and a is worked out in full, through the point where they cross.
+  Told twice: with old peat's rot warmed by the year's mean of 8 degC, as in all these experiments and in the engine's rule, and by each month's own, of the same year. Litter is as before
+by hand: >
+  One lag L in and out: L da/dt = u - a, so the sum of a - u over T days is L (a(0) - a(T)), never over L days in all however long T is.
+  Two lags, I in and O out: it is O x (all falls of a) - I x (all its rises), and rises and falls are even in the long run, so (O - I) x the rises. Days lost go by the lags' difference and by how often peat dries, and O wins back O / I of what I lost.
+  Warmed by w(t), one lag: the sum of w (a - u) is L (w a at the start - at the end) + L x the sum of a dw/dt. What is left over years is the lag times the rise of warmth while air is in: gain in spring's droughts, loss in autumn's. For one of 30 days from June 1st +0.28 days of 46, from September 1st -0.55 of 38, L 2 days; stepped to four places
+result:
+  verdict: "YES, IF AIR LEAVES ABOUT AS SLOWLY AS IT COMES. With 2 days in, 1.7 or more out is enough in every run: 1.69 by each month's warmth, 1.64 by the year's. With 1 day out the fast hill is still 0.094 off"
+  the rival: "TRUE FOR EQUAL LAGS. Out in 0.25, 0.5, 1 and 2 days wins back 0.13, 0.25, 0.50 and 1.00 of the days lost, on every hill, as by hand"
+  growth, mm a year, means at 0.1 wet, each month's warmth:  # no lag; 2 days in and 0, 0.25, 0.5, 1, 2 out
+    800 mm, 100 m at 0.05: "-0.199; -0.178, -0.180, -0.182, -0.187, -0.196"
+    800 mm, 300 m at 0.2: "-0.381; -0.347, -0.351, -0.354, -0.362, -0.376"
+    1,140 mm, 100 m at 0.2: "-1.156; -0.981, -1.003, -1.025, -1.069, -1.154"
+  old peat out, mm a year, the same: "0.351; 0.329, 0.332, 0.334, 0.339, 0.348. 0.526; 0.492, 0.496, 0.499, 0.507, 0.521. 1.285; 1.110, 1.132, 1.154, 1.197, 1.283"
+  worst run off, each month's warmth: "0.188, 0.164, 0.141, 0.094, 0.006; by the year's 0.167, 0.146, 0.125, 0.083, 0.0003"
+  by hill, the least days out: "gentle none needed; 300 m one 0.53; fast 1.69"
+  too slow is as bad: "2.5 days out is 0.044 off the other way, 3 is 0.089"
+  what matters is the difference: "on the fast hill 0.10 mm a year for each day of it when lags are short, 0.09 at 2 days in, 0.06 with 10 in and 8 out. Its peat dries, to the full, 5.2 times a year in sum, the slow hills' 0.5 and 0.8. So about 0.3 days of difference is all it can bear"
+  what is left of equal lags: "0.006 in the worst run at 2 days, 0.015 at 5, 0.031 at 10, 0.063 at 20, all toward growth, for these hills are bare from July to November and most in September, when warmth is going. The formula by months gives -0.20, -0.28 and -0.16 days a year against -0.22, -0.31 and -0.15"
+  found by the way: "WARMTH BY MONTH MATTERS MORE THAN THE LAG. Peat is bare in the warm half of the year, and told by the year's mean its growth is 0.08, 0.12 and 0.20 mm a year too high, 0.22 in the worst run, with no lag at all. It turns 6 of 72 runs from growth to loss; 2 days in and out turn 1. All earlier experiments here on thin peat took the year's mean, so their growth is likely too high as well; by how much with any water a full guard was not run"
+decision: >
+  For long-run growth the engine needs no memory of air if air comes and goes alike, up to lags of about 9 days. It needs it only for the difference, over about 0.3 days, where water drains fast. Even then the sum can be had without it: the difference times the rises of a; but a must be followed to count those, so nothing is saved.
+  Do not add it now. Multiply rot by warmth month by month before the mean is taken, not after: thicken takes the mean of each first. That wants no new number, and is the first thing to try in the engine
+the least test: "1,140 mm hill, 0.1 wet, mean of 8, guard of 2 mm, the year's warmth: growth -0.958 without lag, -0.802 with 2 days in and 0 out, -0.958 with 2 and 2. And with one lag, days of work less days bare must be - lag x a at the end"
+main: "origin/main is at db6851f: river widths and chalk floods, nothing on bogs"
+checks: "out at once gives slow_air.py's growth to the last digit, lags of 0, 0.5, 2 and 5. Over 90 years with one lag, days of work less bare are - lag x a at the end to 1e-10. 300 steps by lot against 20,000 parts: 3e-9. Steps of 1/16 and 1/32 day against 1/64, all 72 runs: growth 0.0005 and 0.0002, the lags' own part 0.0001 and under. Water lost under 1e-7 mm; litter in and old peat out make the change. slow_air.py tells the same as before"
+care: "made-up hills and weather, one year of warmth again and again, by whole months, and as warm at the foot of the peat as in the air; deep peat is cooler in summer and later, which would lessen both what warmth does and what is left of equal lags. Only one guard, 2 mm. Air shut in is taken to work as well as air let in, till it is gone; the little oxygen it holds may be used up sooner. Peat frozen at 0.3 m"
+Cost: "41 s here, the parts side by side"
