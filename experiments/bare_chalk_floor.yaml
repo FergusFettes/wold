@@ -1,0 +1,102 @@
+status: building
+issue: 4
+question: >
+  Does separating bare chalk from till-covered chalk improve the river-to-plain height rule
+  (bankfull_ratio), and does restricting the open floodplain floor to upward support (upward_floor)
+  fix dry autumns at Hunworth and Boxford without draining wet non-chalk floodplains such as Upavon?
+why: >
+  In bankfull_shape.yaml, the old bedrock-chalk rule (7.7 to 3.2) had mean error 0.336 mean-flow
+  depths on spent gauges (worse than a constant median) and 0.586 on spent >60% chalk gauges, because
+  till-covered chalk in East Anglia is as flashy as clay while bare chalk has much smaller peaks.
+  Meanwhile, the two-way open floor in bench_floor.yaml drained Upavon (fp_chalk) from wet alder wood
+  into dry beech forest, and in the CARRI hourly records soil water stands above river stage all year.
+run: >
+  uv run python experiments/bare_chalk_floor.py FLOWS STORE LINES CLIMATE_STORE CARRI_DIR
+  (all 122 build and 81 spent flood gauges; 6 named sites plus 115 CARRI floodplain squares)
+inputs:
+  flows: Environment Agency Hydrology daily means (river_leak.py, October 2000 to September 2020, OGL v3)
+  basins: checks/data/flood_basins.csv and flood_gauges.csv (build and spent parts only; zero sealed rows)
+  geology: gb-v1 national 1 km store (bedrock_class, superficial_class, bare_chalk from sources.ground)
+  rivers: britain-recorded-3f8ee24f.npz (50 m national network)
+  weather: checks/data/wells.npz nearest build-well station anomalies (1990 to 2020) over gb-v1 monthly means
+  riparian: CARRI UK riparian observatories (doi:10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2, OGL; spent dev-panel)
+  exposure: Build and spent dev-panel data only. Yarnton Mead and all sealed splits remain shut.
+
+part1_bare_chalk_bankfull:
+  bare_chalk_definition: sources.ground.bare_chalk (chalk bedrock without confining TIGHT_COVER)
+  build_medians_Q1.5_over_mean:
+    bare_chalk_under_0.05: {n: 111, median: 7.69, iqr: [6.03, 9.47]}
+    bare_chalk_0.05_to_0.30: {n: 6, median: 4.26, iqr: [3.63, 6.36]}
+    bare_chalk_0.30_to_0.60: {n: 4, median: 2.47, iqr: [1.96, 3.09]}
+    bare_chalk_0.60_to_1.00: {n: 1, median: 1.95, iqr: [1.95, 1.95]}
+    bare_chalk_at_least_0.40: {n: 3, median: 1.947}
+  spent_medians_Q1.5_over_mean:
+    bare_chalk_under_0.05: {n: 66, median: 8.40, iqr: [5.56, 9.72]}
+    bare_chalk_0.05_to_0.30: {n: 4, median: 8.14, iqr: [7.28, 9.94]}
+    bare_chalk_0.30_to_0.60: {n: 5, median: 6.67, iqr: [6.59, 10.75]}
+    bare_chalk_0.60_to_1.00: {n: 6, median: 1.95, iqr: [1.46, 2.72]}
+  non_chalk_bare_rocks_build: >
+    On build gauges with <5% chalk, stripping confining drift does not calm flood peaks:
+    bare limestone median rises 7.21 (n=81) to 7.97 (16) and 9.38 (9); bare sandstone rises
+    7.19 (66) to 7.64 (25), 7.80 (9) and 8.91 (7); sand/gravel 7.78 (75) to 7.59 (31).
+  endpoints: "BARE_CHALK_BANKFULL = (7.7, 1.95) from build medians (<5% and >=40% bare chalk)"
+  mean_abs_error_in_mean_flow_depths:
+    columns: [rule, build_122, spent_81, build_chalk_gt60_n6, spent_chalk_gt60_n13, spent_bare_gt50_n7, spent_covered_chalk_n6]
+    rows:
+      - [bankfull_5, 0.3873, 0.4389, 0.4822, 0.5862, 0.6028, 0.6957]
+      - [constant_median, 0.2819, 0.3265, 0.7146, 0.5856, 0.7669, 0.4633]
+      - [old_chalk_7.7_to_3.2, 0.2466, 0.3357, 0.3144, 0.5861, 0.5046, 0.7990]
+      - [bare_chalk_lin_7.7_to_1.95, 0.2481, 0.2989, 0.3887, 0.4321, 0.4505, 0.5086]
+      - [bare_chalk_exp_7.7_to_1.95, 0.2403, 0.3033, 0.2873, 0.4376, 0.4035, 0.5630]
+  paired_delta_vs_old_chalk_area_bootstrap_3_seeds:
+    method: Resample whole hydrometric areas with replacement 2000 times per seed (1, 2, 3); outer 90% ends shown
+    bare_chalk_lin: "build +0.0015 (-0.0128 to +0.0208, 4/20 areas); spent -0.0368 (-0.0782 to -0.0053, 5/15 areas)"
+    bare_chalk_exp: "build -0.0063 (-0.0234 to +0.0085, 4/20 areas); spent -0.0324 (-0.0741 to -0.0070, 6/15 areas)"
+
+part2_carri_soil_water_above_river:
+  datum: Hourly RTK-GPS surveyed to m a.s.l. (+-0.03 m), river stage adjusted to adjacent to position 5
+  Tarland: "river 0.95 to 2.02 m below ground in summer; soil water +0.09 to +0.92 m above river (med +0.37 S, +0.42 W); r=0.71 to 0.89"
+  Robberby: "river 0.68 to 1.18 m below ground in summer; soil water +0.46 to +0.77 m above river (med +0.64 S, +0.77 W); r=0.66 to 0.80, slope 0.86 to 1.01"
+  Invercauld: "river 0.19 to 1.45 m below ground in summer; soil water -0.38 to +0.49 m (med +0.20 S, +0.09 W); r=0.62 to 0.97"
+  Carlisle: "river 1.65 to 3.33 m below ground in summer; soil water +0.96 to +2.59 m above river (med +1.69 S, +1.93 W); r=0.46 to 0.92, slope 0.25 to 0.98"
+  reading: >
+    Soil water tracks river stage closely (confirming hydraulic connection below) while standing
+    above river level year-round. River level is a lower bound on the gravel head across a floodplain,
+    not its equilibrium head; draining perched rainwater down to river level at K_silt dries wet plains.
+
+part3_upward_floor_engine:
+  scope: >
+    6 named sites (Hunworth, Boxford, Wicken, fp_chalk Upavon, fp_sand, fp_clay) plus all 115
+    floodplain squares in the 4 CARRI boxes (Tarland 22, Robberby 32, Invercauld 6, Carlisle 55).
+    Measured targets (summer / winter, m): Hunworth 0.33/0.06 (Oct 2009 0.73, W09/10 0.10),
+    Boxford 0.18/0.11, Tarland 0.90/0.70, Robberby 0.30/0.15, Invercauld 0.77/0.64, Carlisle 0.78/0.37.
+    Water conservation residual < 1e-7 mm verified on every arm.
+  mae_6_spent_floodplains_m:
+    columns: [arm, pet_4step, pet_20step, harg_4step, harg_20step]
+    rows:
+      - [shut, 0.389, 0.391, 0.509, 0.511]
+      - [two_way_old_chalk, 0.267, 0.255, 0.280, 0.268]
+      - [two_way_bare_lin, 0.288, 0.280, 0.304, 0.293]
+      - [upward_bare_lin, 0.236, 0.237, 0.237, 0.235]
+      - [upward_bare_exp, 0.232, 0.230, 0.230, 0.227]
+  key_sites_pet_20step:
+    shut: "Hunworth 0.94/0.71 (Oct09 1.78, W09 1.20), Boxford12-14 0.84/0.77, Wicken 0.40/0.36, Upavon 0.96/0.87 (wet=0.31), Tarland 0.65/0.36, Robberby 0.75/0.15, Invercauld 0.59/0.13, Carlisle 0.53/0.20"
+    two_way_old_chalk: "Hunworth 0.46/0.23 (Oct09 0.41, W09 0.24), Boxford12-14 0.53/0.21, Wicken 0.40/0.36, Upavon 1.12/0.76 (wet=0.04), Tarland 0.65/0.40, Robberby 0.74/0.50, Invercauld 0.63/0.22, Carlisle 0.85/0.67"
+    upward_bare_lin: "Hunworth 0.52/0.15 (Oct09 0.62, W09 0.10), Boxford12-14 0.31/0.01, Wicken 0.40/0.36, Upavon 0.73/0.25 (wet=0.36), Tarland 0.62/0.32, Robberby 0.63/0.06, Invercauld 0.59/0.13, Carlisle 0.53/0.17"
+    upward_bare_exp: "Hunworth 0.49/0.13 (Oct09 0.58, W09 0.07), Boxford12-14 0.28/0.00, Wicken 0.40/0.36, Upavon 0.73/0.23 (wet=0.38), Tarland 0.62/0.32, Robberby 0.63/0.06, Invercauld 0.59/0.13, Carlisle 0.53/0.17"
+  key_sites_hargreaves_20step:
+    shut: "Hunworth 1.32/0.62 (Oct09 1.80, W09 1.00), Boxford12-14 1.51/0.77, Upavon 2.27/0.98 (wet=0.20), Carlisle 0.77/0.11"
+    two_way_old_chalk: "Hunworth 0.46/0.23 (Oct09 0.41, W09 0.24), Boxford12-14 0.53/0.21, Upavon 1.12/0.76 (wet=0.04), Carlisle 0.92/0.67"
+    upward_bare_exp: "Hunworth 0.56/0.05 (Oct09 0.58, W09 0.05), Boxford12-14 0.33/0.00, Upavon 0.94/0.23 (wet=0.32), Carlisle 0.76/0.08"
+
+limits:
+  - "All gauges and floodplains here are dev-panel (building evidence, not independent proof). Yarnton Mead stays shut."
+  - "upward_floor=True does not fix wet winters on well-drained gravel plains (Tarland, Invercauld, Carlisle stay as under the shut floor; Boxford winters reach 0.00 to 0.02 m vs 0.11 m measured)."
+  - "Wicken Fen lies on mudstone (shut) and is unchanged; its dry winter is a separate question (fen_ditch.yaml)."
+  - "The upward_floor option and BARE_CHALK_BANKFULL are opt-in; no release default changes."
+  - "weald tree bench (bench_floor.sh) was not run here; growing-season wetness at Upavon rises from 0.04 (two-way) back to 0.30 to 0.38 (vs 0.19 to 0.31 shut), which must still be checked with weald."
+cost: "local CPU, ~4 minutes (203 gauge basins + 121 squares x 20 engine runs)"
+next: >
+  Run weald's wet bench (experiments/bench_floor.sh) with upward_floor=True and bare-chalk bankfull_ratio
+  to confirm Upavon keeps its wet alder wood and no other floodplain wood degrades; then freeze the open-floor
+  rule and commit a forecast for Yarnton Mead before opening it (and compare Boxford stage/gravel heads once swarm#15 clears).

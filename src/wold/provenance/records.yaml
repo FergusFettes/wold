@@ -478,7 +478,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml)'
+    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml). With `through` set and `upward_floor=True` (off by default), water enters from `head` below when the floodplain drops under it and never drains down through the floor (experiments/bare_chalk_floor.yaml)'
     numbers: {4: of the drainage time}
   winter rain held up by the subsoil:
     code: [engine.held.held_up]
@@ -927,11 +927,11 @@ rules:
     how: one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer
   bankfull flow by chalk, basin area and slope:
     code: [engine.stream.bankfull_ratio]
-    equation: 'bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly with chalk share between the two supplied ratios'
-    status: prior
-    cite: experiments/gravel_floor.yaml and experiments/bankfull_shape.yaml
+    equation: 'bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly (or geometrically when `geometric` is true) with chalk share between the two supplied ratios'
+    status: measured
+    cite: experiments/gravel_floor.yaml, experiments/bankfull_shape.yaml and experiments/bare_chalk_floor.yaml
     read: own
-    how: The building trial used the chalk ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows. The slope power came out at 0, its bound, and the area power did not help on areas left out. Zero powers give the chalk rule. Neither power was adopted.
+    how: The first building trial used all-chalk bedrock ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows; slope came out at 0 and area did not help on areas left out, so neither power was adopted. Replacing all chalk with bare chalk (excluding confining drift, BARE_CHALK_BANKFULL = 7.7 to 1.95 from build medians) cuts mean error on 81 spent gauges from 0.336 to 0.299 (linear) or 0.303 (geometric) mean-flow depths, with 90% area-bootstrap deltas strictly below zero.
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
     equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
@@ -1385,6 +1385,7 @@ tables:     # lookup tables and single constants in the modules
   engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}
   engine.stream.SEASON_D: {status: prior, cite: '', what: 'days it spreads for'}
   engine.stream.FAR_M: {status: prior, cite: '', what: 'm, streams further off are not looked for'}
+  engine.stream.BARE_CHALK_BANKFULL: {status: measured, read: own, cite: experiments/bare_chalk_floor.yaml, what: 'bankfull over mean flow at <5% bare chalk (7.69, n=111) and >=40% bare chalk (1.95, n=3), build gauges'}
   sources.ground.DAMMED: {status: prior, cite: '', what: names of how a lake was given back}
   sources.ground.SAME_LAKE: {status: prior, cite: '', what: "share of today's reservoir over which a lake keeps today's outline"}
   sources.ground.LAKE_BOX_M: {status: prior, cite: '', what: 'm round a lake in which its reservoir is looked for whole; changes no result'}

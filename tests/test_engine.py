@@ -214,6 +214,28 @@ def test_an_open_floor_goes_to_the_level_below_both_ways_and_a_shut_one_stays(le
     assert (run(0.1, 200.0) < 0.2).all() and (run(1.1, 200.0) > 0.9).all()  # up, and down
 
 
+@pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_upward_floor_lifts_dry_ground_without_draining_wet_ground(level):
+    def run(head, pr_scale, upward_floor, months=24):
+        p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], base=np.array([[0, 0, 1.2, 0]] * 3), held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), np.inf), through=np.array([[0, 0, 200.0, 0]] * 3))
+        e = Engine(p, [level], ["simple"], ["off"], cover="grass", fen=False, held_floodplain=False, upward_floor=upward_floor)
+        for m in range(months):
+            f = e.month(TAS[None, :, m % 12], PR[None, :, m % 12] * pr_scale, PET[None, :, m % 12], head=head)
+        np.testing.assert_allclose(e.residual(), 0, atol=1e-9)
+        return f["deep"][0, :2, 2]
+
+    # Dry climate with a shallow head below: upward floor lifts water just like the two-way floor.
+    up_dry = run(0.3, 0.1, True)
+    two_dry = run(0.3, 0.1, False)
+    np.testing.assert_allclose(up_dry, 0.3, atol=0.06)
+    np.testing.assert_allclose(up_dry, two_dry, atol=0.06)
+    # Wet climate with a deep head below: two-way drains down toward head, upward floor holds rainwater near the surface.
+    assert (run(1.1, 3.0, False) > 0.9).all()
+    assert (run(1.1, 3.0, True) < 0.1).all()
+    # Head deeper than the floor: two-way empties held water, upward floor keeps it.
+    assert (run(2.0, 3.0, True) < 0.1).all()
+
+
 def test_ground_water_under_the_plain_follows_the_river_late():
     q = np.tile(1 + 0.8 * np.cos(np.arange(12) / 6 * np.pi), (4, 1, 1))
     now, late = under_plain(q, [0.5], 0.0)[-1, 0], under_plain(q, [0.5], 60.0)[-1, 0]

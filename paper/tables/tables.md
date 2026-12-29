@@ -197,6 +197,7 @@
 | engine.stream.DEEP_M | m of ground that water spreads through from a stream | prior |  | none | 5.0 |
 | engine.stream.SEASON_D | days it spreads for | prior |  | none | 183.0 |
 | engine.stream.FAR_M | m, streams further off are not looked for | prior |  | none | 5000 |
+| engine.stream.BARE_CHALK_BANKFULL | bankfull over mean flow at <5% bare chalk (7.69, n=111) and >=40% bare chalk (1.95, n=3), build gauges | measured | experiments/bare_chalk_floor.yaml | own | in the code |
 | sources.ground.DAMMED | names of how a lake was given back | prior |  | none | in the code |
 | sources.ground.SAME_LAKE | share of today's reservoir over which a lake keeps today's outline | prior |  | none | 0.9 |
 | sources.ground.LAKE_BOX_M | m round a lake in which its reservoir is looked for whole; changes no result | prior |  | none | 22000.0 |
