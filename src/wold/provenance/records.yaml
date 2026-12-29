@@ -1266,6 +1266,9 @@ tables:     # lookup tables and single constants in the modules
   history.peat.REACH_M: {status: prior, cite: '', what: 'm of peat over which a fen lives on rain'}
   history.peat.SHUT: {status: prior, cite: '', what: 'mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes`'}
   history.peat.BLANKET_WARMEST: {status: published, read: secondhand, cite: 'Gallego-Sala and Prentice 2013, p. 152', what: 'degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it'}
+  history.peat.HILL_K: {status: adapted, read: source, cite: 'Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml)', what: 'm a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor'}
+  history.peat.CLOG_YR: {status: adapted, read: data, cite: 'Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml)', what: 'years in which young mineral soil sideways conductivity falls by e toward HILL_K'}
+  history.peat.CORE_SCALE: {status: published, read: source, cite: 'Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml)', what: 'ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
   history.peat.EVERY: {status: measured, read: own, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
   history.peat.YEARS: {status: measured, read: own, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
