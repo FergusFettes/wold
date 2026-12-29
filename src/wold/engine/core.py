@@ -131,6 +131,13 @@ def _fixed(habitats: list[str]) -> list[float]:
     return [FIXED_INDEX[h.split(", ")[0]] for h in habitats]
 
 
+def _local_length(p: Places) -> np.ndarray:
+    local = np.asarray(p.slab_length, float)
+    if local.shape != p.area.shape or np.any(~np.isnan(local) & ((local <= 0) | ~np.isfinite(local))):
+        raise ValueError("`slab_length` needs a positive finite length or NaN per place and habitat")
+    return local
+
+
 def _look(texture: np.ndarray, columns) -> np.ndarray:
     """Properties of each named texture: the shape of `texture`, and one more axis for `columns`."""
     kinds, at = np.unique(texture, return_inverse=True)
@@ -795,9 +802,7 @@ class Engine:
             k = np.where(np.isfinite(slab), 1000 * slab, k)
         length = 2 * np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
         if p.slab_length is not None:
-            local = np.asarray(p.slab_length, float)
-            if local.shape != p.area.shape or np.any(~np.isnan(local) & ((local <= 0) | ~np.isfinite(local))):
-                raise ValueError("`slab_length` needs a positive finite length or NaN per place and habitat")
+            local = _local_length(p)
             length = np.where(np.isnan(local), length, local)
         a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * length**2) + (0.0 if p.slope is None else p.slope) / length) / sy
         return {"held_yield": sy, "seep_days": 1 / a_day}
