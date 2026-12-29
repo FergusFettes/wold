@@ -433,9 +433,8 @@ def score(path, store, ways, countries, out):
             med_st = float(np.median(st[ok_st])) if ok_st.any() else 0.0
             f500 = 100 * float((st[ok_st] >= peat.START - 500).mean()) if ok_st.any() else 0.0
             print(f"seed {seed} {arm:22s} (start med {med_st:.0f}, <500y {f500:.0f}%): " + "; ".join(text), flush=True)
-            if a == 0:
-                bins = [f"{lo}-{hi}d:{100*b0[cool&(deg>=lo)&(deg<hi)].mean():.1f}%(m{100*peaty[cool&(deg>=lo)&(deg<hi)].mean():.1f}%)" for lo, hi in SLOPE_BINS]
-                print("   cool slopes: " + ", ".join(bins), flush=True)
+            bins = [f"{lo}-{hi}d:{100*b0[cool&(deg>=lo)&(deg<hi)].mean():.1f}%(m{100*peaty[cool&(deg>=lo)&(deg<hi)].mean():.1f}%)" for lo, hi in SLOPE_BINS]
+            print("   cool slopes: " + ", ".join(bins), flush=True)
 
 
 if __name__ == "__main__":
