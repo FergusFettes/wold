@@ -211,7 +211,7 @@ raw_litter_and_national_once:
       depth (0.80 m) and 400-sq fifths (23.95%) -> dropped before national run.
       raw_k = 0.57 (`SEDGE_K` without 80% fen roots) killed 6 to 7 of 14 places (W1 3,083-4,083 yr,
       400-sq fifths 8.1-12.5%) both with and without clogging -> dropped before national run.
-      raw_k = 0.37 (`PLANTS[1][1]`) with `asymp` cut <9k starts to 0.00-0.07 and nailed probe depth
+      raw_k = 0.37 (`PLANTS[1][1]`) with `asymp` cut >=9k BP starts to 0.00-0.07 and nailed probe depth
       (0.57 m vs 0.57 m observed), but delayed sloping places (W1 2,154 yr, n0 = 1).
       `asymp:once:ctill` kept n0 = 0, W1 = 940 yr and dropped 400-sq start median from 9,150 to
       5,550 BP (16.9% to 4.7% in first 500 yr). `asymp:once:all:ds` cut probe depth to 0.62 m
@@ -238,7 +238,7 @@ raw_litter_and_national_once:
       depth_150_probes: "median [0.73, 0.73, 0.74] m, IQR [0.36, 0.78] (101/150 with bog; observed median there 0.57 m)"
       map_7971: "cover [16.3, 16.4, 16.5]% (MET); wettest [+8.1, +7.9, +7.7] (MET); cool_drained [-1.6, -1.7, -1.9]; E&W deep [+9.1, +9.1, +9.1] (132-134/147, MET); cool >20 deg 24.3% (mapped 13.7%); nat start med [8250, 8150, 8450] BP (14-15% <500y)"
     asymp_once_all:
-      timing_14_places: "n0 = [0, 0, 0]; med [5175, 4975, 5275] BP; gap [0.29, 0.29, 0.21]; W1 [869, 1083, 1297] yr (paired vs exp:off:all: [-1571, -1214, -1143] yr); leftover-time cap shifted 16 of 180 squares by 100 yr each (saved as asymp:once:all:cap/0..2 in bog_starts.csv)"
+      timing_14_places: "n0 = [0, 0, 0]; med [5175, 4975, 5275] BP; gap [0.29, 0.29, 0.21]; W1 [869, 1083, 1297] yr (paired vs exp:off:all: [-1571, -1214, -1143] yr); leftover-time cap changed 16 of 180 squares per seed (18 distinct squares across the 3 seeds: 15 shifted 100 yr younger plus 830,415 losing its 50 BP start in seed 0, and 16 shifted 100 yr younger in each of seeds 1 and 2; saved as asymp:once:all:cap/0..2 in bog_starts.csv)"
       depth_150_probes: "median [0.80, 0.64, 0.80] m, IQR [0.66, 1.06] (101/150 with bog; observed 0.57 m)"
       map_7971: "cover [16.9, 17.0, 17.1]% (1350-1361/1373, MET); wettest [+7.8, +7.8, +7.7] (lowest [1.9, 14.7], MET; paired vs exp:off:all [-0.7, +0.6]); cool_drained [-1.7, -1.9, -2.1]; E&W deep [+7.4, +7.9, +7.9] (152-153/147, MET); cool >20 deg 26.6%; nat start med [8750, 8650, 8750] BP (14% <500y)"
     asymp_once_ctill:
@@ -246,7 +246,7 @@ raw_litter_and_national_once:
       depth_150_probes: "median [0.80, 0.50, 0.80] m, IQR [0.66, 1.06] (101/150 with bog; jumpy across seeds)"
       map_7971: "cover [14.2, 14.3, 14.4]% (1134-1150/1373, FAILS <15.2% floor in all 3 seeds); wettest [+10.0, +9.9, +9.8] (vs asymp:once:all [-0.1, +4.0] to [0.0, +3.8]); cool_drained [+0.2, -0.1, -0.3] (strictly positive paired gain vs asymp:once:all [+0.2, +4.3], [+0.2, +4.2], [+0.3, +4.2]); E&W deep [+6.6, +7.9, +7.4] (145-148/147); cool >20 deg 17.7%; nat start med [5950, 6050, 6250] BP (5-6% <500y)"
     asymp_once_all_raw37:
-      timing_14_places: "n0 = [1, 1, 1]; med [3847, 3964, 3514] BP; gap [0.43, 0.43, 0.43]; W1 [2154, 1940, 2083] yr (worse than asymp:once:all by [+1285, +857, +786] yr; <9k share cut to 0.07 in all 3 seeds)"
+      timing_14_places: "n0 = [1, 1, 1]; med [3847, 3964, 3514] BP; gap [0.43, 0.43, 0.43]; W1 [2154, 1940, 2083] yr (worse than asymp:once:all by [+1285, +857, +786] yr; >=9k BP share cut to 0.07 in all 3 seeds)"
       depth_150_probes: "median [0.57, 0.58, 0.59] m, IQR [0.29, 0.70] (87/150 with bog; matches 0.57 m observed in all 3 seeds)"
       map_7971: "cover [13.7, 13.8, 13.7]% (FAILS <15.2%); wettest [+10.6, +10.4, +10.5] (strictly positive vs asymp:once:all [+0.2, +4.8]); cool_drained [+0.4, +0.2, +0.4] (strictly positive vs asymp:once:all [+0.5, +5.5]); E&W deep [+12.3, +12.2, +12.5] (113-114/147); cool >20 deg 15.7%; nat start med [6850, 6750, 7050] BP (1% <500y)"
     none_once_ctill_raw37:
@@ -258,15 +258,17 @@ raw_litter_and_national_once:
       depth_150_probes: "median [0.62, 0.53, 0.56] m, IQR [0.55, 0.70] (101/150 with bog; near 0.57 m observed in all 3 seeds)"
       map_7971: "cover [14.1, 14.3, 14.3]% (FAILS <15.2%); wettest [+8.6, +8.5, +8.2] (vs asymp:once:all [-1.3, +1.9]); cool_drained [-1.2, -1.5, -1.8]; E&W deep [+12.2, +12.5, +12.5] (115-116/147); cool >20 deg 14.6%; nat start med [8050, 7950, 8250] BP (12-13% <500y)"
   against_the_forecast: >
-    asymp:once:all matched every forecast and is the only rule that clears all three national
-    build map marks in all 3 seeds (16.9-17.1% cover, wettest +7.7 to +7.8, E&W deep +7.4 to +7.9)
-    while keeping all 14 build places (n0 = 0) and cutting binned timing distance by 1,571, 1,214
-    and 1,143 yr against exp:off:all.
+    asymp:once:all missed its E&W deep forecast in seed 0 (+7.4 vs +7.7 to +8.1 foretold), while
+    matching its other forecasts (n0 = 0, W1 869-1,297 yr, cover 16.9-17.1%, wettest +7.7 to +7.8,
+    E&W deep +7.9 in seeds 1 and 2, probe depth 0.64-0.80 m). Separately, it is the only rule that
+    clears all three national build map marks in all 3 seeds (16.9-17.1% cover, wettest +7.7 to +7.8,
+    E&W deep +7.4 to +7.9 vs >= +2.2 mark) while keeping all 14 build places (n0 = 0) and cutting
+    binned timing distance by 1,571, 1,214 and 1,143 yr against exp:off:all.
     asymp:once:ctill missed its cover forecast (14.2-14.4% vs 15.2-16.0% foretold), hitting the
     pre-declared drop criterion because most upland till carrying bog is sandy/loamy till rather
     than clayey_till; it still cut national start median by 2,500-2,800 yr and beat asymp:once:all
     on cool_drained across 50 km blocks in every seed.
-    raw_k = 0.37 on top of clogging nailed probe depth (0.57-0.59 m vs 0.57 m observed), cut <9k
+    raw_k = 0.37 on top of clogging nailed probe depth (0.57-0.59 m vs 0.57 m observed), cut >=9k BP
     starts to 0.07 and beat asymp:once:all on both wettest and cool_drained in every seed, but
     failed timing (double-delaying sloping places, W1 1,940-2,154 yr, n0 = 1) and cover (13.7-13.8%).
     Without clogging, none:once:ctill:raw37 beat neither asymp:once:all on timing (W1 1,280-1,423 yr,

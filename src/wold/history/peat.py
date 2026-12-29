@@ -260,7 +260,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
                 crossed = active & was_below & (crept[:, :, part_i] >= step_i)
                 arrived = active & (crept[:, :, part_i] >= step_i) & (pd[:, :, part_i] < BOG_M)
                 pd[:, :, part_i] = np.where(arrived, BOG_M, pd[:, :, part_i])
-                carry = np.where(crossed & ~had_bog[:, :, part_i] & (rate_i > 0), np.minimum((crept[:, :, part_i] - step_i) / np.where(rate_i > 0, rate_i, 1.0), dt), 0.0)
+                leftover = np.minimum((crept[:, :, part_i] - step_i) / np.where(rate_i > 0, rate_i, 1.0), dt)
+                carry = np.where(arrived, np.where(crossed, leftover, dt), 0.0)
             peat = pd.reshape(runs, -1)
         updates = {}
         if closes:

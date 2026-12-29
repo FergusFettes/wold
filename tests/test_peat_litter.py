@@ -228,3 +228,43 @@ def test_raw_k_slows_mineral_initiation_only_and_spread_carries_leftover_time():
     assert lost < 1e-7
     assert b1000[0, 0, 0] >= peat.BOG_M and b1000[0, 0, 1] == peat.BOG_M and b1000[0, 0, 2] < peat.BOG_M
     assert b1000[1, 0, 2] >= peat.BOG_M
+
+
+def test_replenished_middle_part_passes_interval_time_downstream():
+    # With spread_once=False, a previously crossed middle fifth that loses its peat below BOG_M
+    # and is replenished must still pass `dt` onward so part 2 can receive bog.
+    one = np.ones((3, 1))
+    tri = peat.Places(
+        ["wet0", "marginal1", "dry2"],
+        ["lower_slope"],
+        one,
+        0.5 * one,
+        20 * one,
+        0 * one,
+        np.full((3, 1), "sandy_loam"),
+        slope=np.array([[0.01], [0.25], [0.25]]),
+        to_channel=np.array([300.0, 60.0, 60.0]),
+        tight=np.ones((3, 1), bool),
+    )
+
+    def marginal_mid(age):
+        air = {k: np.tile(v[:1], (3, 1)) for k, v in _air(age).items()}
+        air["pr"][1] = 520 / 12  # pr > pet (510 mm), yet marginal1 loses peat below BOG_M each step
+        return air
+
+    opts = dict(
+        every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO,
+        spread_parts=3, spread_rate=np.full(3, 0.05), spread_step=np.full(3, 50.0),
+    )
+    renewed, lost0 = peat.bogs(tri, marginal_mid, spread_once=False, **opts)
+    once, lost1 = peat.bogs(tri, marginal_mid, spread_once=True, **opts)
+    assert max(lost0, lost1) < 1e-7
+    # Step 1 (1,000 yr): part 1 crosses at 50 m exactly (leftover = 0) and arrives at BOG_M.
+    assert renewed[1, 0, 1] == peat.BOG_M and renewed[1, 0, 2] < peat.BOG_M
+    # Step 2 (1,500 yr): part 1 loses peat without replenishment (proving had_bog[1] is False),
+    # while with spread_once=False it is replenished and passes dt=500 yr to part 2 (25 m of 50 m).
+    assert once[2, 0, 1] < peat.BOG_M and renewed[2, 0, 1] == peat.BOG_M and renewed[2, 0, 2] < peat.BOG_M
+    # Step 3 (2,000 yr): after a second replenished step, part 2 crosses 50 m and receives bog,
+    # whereas spread_once=True leaves part 2 without bog.
+    assert renewed[3, 0, 2] >= peat.BOG_M and renewed[-1, 0, 2] >= peat.BOG_M
+    assert once[3, 0, 2] < peat.BOG_M and once[-1, 0, 2] < peat.BOG_M
