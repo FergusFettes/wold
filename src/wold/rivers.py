@@ -28,6 +28,18 @@ PARAMS = {
     "station_depth_exp": (0.40, "Leopold and Maddock 1953: and depth as flow^0.40"),
     "width_at_mean": (8.04, "measured: water width, m, at a mean flow of 1 m3/s. 984 of the least modified River Habitat Survey sites, England (Environment Agency, OGL v3; experiments/river_size.py). On land left out 62 % are within 1.5"),
     "width_exp": (0.458, "measured: as width_at_mean"),
+    "bankfull_at_mean": (9.596, "measured: bankfull width, m, at a mean flow of 1 m3/s. 983 of the least modified River Habitat Survey build sites, England (Environment Agency, OGL v3; experiments/river_width_floods.yaml). On land left out 62 % are within 1.5"),
+    "bankfull_exp": (0.366, "measured: as bankfull_at_mean"),
+    "flood_days_intercept": (2.092, "measured: log flood days a year over the 1.5-year natural bank, fitted by L1 to 139 English build gauges (Environment Agency Hydrology API, OGL v3; experiments/river_width_floods.yaml)"),
+    "flood_days_bare_chalk": (2.815, "measured: as flood_days_intercept; slope on basin bare chalk share"),
+    "flood_days_runoff_exp": (-0.263, "measured: as flood_days_intercept; slope on log basin mean runoff, mm a year"),
+    "flood_days_floodplain": (2.901, "measured: as flood_days_intercept; slope on basin floodplain share, capped at flood_days_floodplain_cap"),
+    "flood_days_floodplain_cap": (0.25, "prior: cap on basin floodplain share in flood_days so flat fenland basins do not extrapolate beyond gauged rivers (experiments/river_width_floods.yaml)"),
+    "flood_days_floodplain_default": (0.076, "measured: median basin floodplain share of the 139 English build gauges, used when no floodplain share is supplied (experiments/river_width_floods.yaml)"),
+    "flood_days_runoff_floor": (50.0, "prior: minimum mean runoff, mm a year, used in flood_days (experiments/river_width_floods.yaml)"),
+    "flood_longest_share": (0.51, "measured: longest unbroken flood as a share of yearly flood days, 139 English build gauges (experiments/floods.yaml)"),
+    "flood_wet_year_mult": (2.5, "measured: flood days in the wettest year of ten as a multiple of the mean, 139 English build gauges (experiments/floods.yaml)"),
+    "flood_winter_share": (0.89, "measured: share of flood days in October to March, 139 English build gauges (experiments/floods.yaml)"),
     "run_at_mean": (0.273, "measured: same sites, May to September. On land left out 41 % are within 1.5; two surveys of one site agree so on 63 %"),
     "depth_exp": (0.209, "measured: as run_at_mean"),
     "depth_slope_exp": (-0.120, "measured: as run_at_mean"),
@@ -188,6 +200,35 @@ def width(flow, mean):
     return P["width_at_mean"] * mean ** P["width_exp"] * (np.maximum(flow, 0) / mean) ** P["station_width_exp"]
 
 
+def bankfull_width(mean):
+    """Bankfull width (m) of a river whose mean flow is `mean`, m3/s, fitted to least-modified English RHS build sites."""
+    mean = np.asarray(mean, float)
+    return P["bankfull_at_mean"] * np.maximum(mean, 0.0) ** P["bankfull_exp"]
+
+
+def flood_days(bare_chalk, runoff_mm, floodplain=None) -> dict[str, np.ndarray]:
+    """Days a year a river stands over its 1.5-year natural bank, from basin bare-chalk share, mean annual runoff (mm/yr),
+    and optional basin floodplain share (capped at `flood_days_floodplain_cap`). Returns days, longest unbroken flood,
+    wettest year of ten, and October-to-March share (experiments/river_width_floods.yaml)."""
+    bc = np.asarray(bare_chalk, float)
+    runoff = np.asarray(runoff_mm, float)
+    fp = np.full_like(bc, P["flood_days_floodplain_default"], dtype=float) if floodplain is None else np.asarray(floodplain, float)
+    if not (np.all((0 <= bc) & (bc <= 1)) and np.all(runoff > 0) and np.all((0 <= fp) & (fp <= 1))):
+        raise ValueError("need bare_chalk and floodplain shares in [0, 1] and positive runoff_mm")
+    days = np.exp(
+        P["flood_days_intercept"]
+        + P["flood_days_bare_chalk"] * bc
+        + P["flood_days_runoff_exp"] * np.log(np.maximum(runoff, P["flood_days_runoff_floor"]))
+        + P["flood_days_floodplain"] * np.minimum(fp, P["flood_days_floodplain_cap"])
+    )
+    return {
+        "days": days,
+        "longest": P["flood_longest_share"] * days,
+        "wet_year": P["flood_wet_year_mult"] * days,
+        "winter": np.full(np.shape(days), P["flood_winter_share"]),
+    }
+
+
 def depth(flow, mean, slope, at: str = "run"):
     """Depth (m) of the water along a `run`, or over the nearest `riffle`, the shallow place between two of them."""
     mean = np.maximum(mean, 1e-9)
@@ -235,6 +276,9 @@ class Network:
 
     def width(self, flow=None):
         return width(self.flow if flow is None else flow, self._mean(flow))
+
+    def bankfull_width(self):
+        return bankfull_width(self.mean)
 
     def depth(self, flow=None, at: str = "run"):
         m = self._mean(flow)

@@ -1,0 +1,142 @@
+status: building
+issue: 11
+question: >
+  Can measured British bankfull geometry fix GAP 19 and river width (3.3), do tested map-scale
+  predictors reach the 70 % within-1.5x mark on River Habitat Survey water width, and does separating
+  bare chalk from till-covered chalk alongside basin runoff and bounded floodplain storage mend
+  flood days (3.7)?
+why: >
+  Check 3.3 stood at 63.0 % on build and 64.2 % on spent test (mark 70 %), and habitat.channel_width
+  (Hey & Thorne 1986 at 5x mean flow) gave half the mapped width on two upland streams, putting banks
+  up to a third too low (GAP 19). Check 3.7 failed on spent test (1.511x vs 1.483x one-number) because
+  bedrock chalk lumped flashy till-covered East Anglian chalk with slow bare-chalk streams.
+run: >
+  uv run python experiments/river_width_floods.py LINES STORE [FLOWS_DIR]
+  (983 build and 933 spent RHS sites; 139 build and 89 spent EA flood gauges; 250 build lidar
+  squares in checks/data/ground_build.npz; 968,599 GB river pixels >= 10 km2)
+cost: "local CPU, 60 s (without daily-flow bootstrap) / 166 s (with daily-flow bootstrap), <1 GB RAM, deterministic + 3-seed (1, 2, 3) cluster bootstraps"
+inputs:
+  rivers: britain-recorded-3f8ee24f.npz (50 m national river network)
+  store: gb-v1/natural (1 km static bedrock/superficial/elevation and habitat floodplain fraction)
+  survey: checks/data/river_survey.csv (build and spent test only; sealed RHS split unread)
+  floods: checks/data/flood_days.csv, flood_basins.csv, flood_gauges.csv (build and spent test only; zero sealed rows)
+  lidar: checks/data/ground_build.npz (build squares only; English test and sealed lidar stay shut per sealed-register.md)
+  daily_flows: Environment Agency Hydrology API daily flows (Oct 2000 to Sep 2020, OGL v3) for build/spent gauges only
+  exposure: Tier-1 dev-panel (build and spent v0.1.0 test halves for RHS and flood gauges; build squares only for lidar). See exposure_noted_after regarding an earlier commit.
+exposure_noted_after: >
+  An earlier commit (f7cfc71) on PR #92 read checks/data/ground_test.npz (English test lidar squares,
+  protected by the stricter sealed-register.md) without a prior forecast. The script is now restricted
+  to ground_build.npz, the test lidar values have been removed from this record and the paper, and no
+  rule or parameter was chosen or fitted from them. The exposure ledger and sealed register are the
+  librarian's to mend; this note is the record in the repository.
+
+part1_bankfull_width_and_gap19:
+  rule: "rivers.bankfull_width(mean) = 9.596 * mean^0.366 (L1 fit to 983 RHS build sites), wired opt-in as habitat.channel_width(..., rule='rhs')"
+  within_1_5x:
+    columns: [rule, build_all_983, build_lt10km2_358, build_steep_158, build_ge50km2_332, spent_all_933, spent_lt10km2_307, spent_steep_152, spent_ge50km2_346]
+    rows:
+      - [habitat_hey_default, 0.499, 0.313, 0.329, 0.684, 0.503, 0.319, 0.355, 0.694]
+      - [rivers_width_5x, 0.544, null, null, null, 0.565, null, null, null]
+      - [rhs_bankfull_in_sample_and_spent, 0.633, 0.522, 0.544, 0.684, 0.661, 0.586, 0.625, 0.697]
+  median_model_over_seen:
+    habitat_hey: {build_all: 0.73, build_lt10km2: 0.51, build_steep: 0.57, spent_all: 0.72, spent_lt10km2: 0.55, spent_steep: 0.58}
+    rhs_bankfull: {build_all: 1.00, build_lt10km2: 0.96, build_steep: 0.93, spent_all: 1.02, spent_lt10km2: 1.03, spent_steep: 1.04}
+  paired_delta_50km_block_bootstrap_3_seeds:
+    rhs_cv_vs_hey:
+      build_5fold_cv: "0.620 vs 0.499, delta +0.120 (90% +0.084 to +0.159, 43/67 blocks)"
+      spent: "0.661 vs 0.503, delta +0.159 (90% +0.122 to +0.193, 52/71 blocks)"
+    rhs_cv_vs_rivers_5x:
+      build_5fold_cv: "0.620 vs 0.544, delta +0.075 (90% +0.037 to +0.114, 29/67 blocks)"
+      spent: "0.661 vs 0.565, delta +0.096 (90% +0.060 to +0.136, 35/71 blocks)"
+  gap19_upland_banks_places_csv:
+    note: "Model widths and bank_top heights only; no site observations read. GAP 19 notes 1.07 m and 1.00 m from mapped width."
+    upland: "Qm=0.283 m3/s: hey W=3.96 m H=0.89 m -> rhs W=6.04 m H=1.06 m"
+    pennine_moor: "Qm=0.142 m3/s: hey W=2.81 m H=0.77 m -> rhs W=4.70 m H=0.95 m"
+    dry_riverbank: "Qm=78.927 m3/s: hey W=66.15 m H=2.90 m -> rhs W=47.48 m H=2.52 m"
+    pinewood_glen: "Qm=9.432 m3/s: hey W=22.87 m H=1.86 m -> rhs W=21.82 m H=1.82 m"
+  check_1_6_river_level_vs_lidar:
+    build: "evened 0.594 m (lean +0.300) -> 0.563 m (lean +0.191); lidar_50m 0.499 m -> 0.475 m"
+
+part2_water_width_3_3:
+  current_rule: "build 0.630, spent 0.642 within 1.5x"
+  seasonal_survey_mismatch:
+    finding: >
+      rivers.width applies (flow / mean)^0.26 to climatological monthly flow, but RHS asks surveyors
+      to survey at low wadeable flow, not in spate. Outside May to September this inflates predicted
+      width by 24% on build (0.601 within 1.5x) and 41% on spent test (0.486 within 1.5x).
+    mean_flow_only_6_565_Qm_0_451:
+      build_cv: "0.646 vs 0.630, delta +0.016 (90% -0.006 to +0.037, 23/67 blocks); Oct-Apr 0.601 -> 0.650"
+      spent: "0.660 vs 0.642, delta +0.018 (90% -0.001 to +0.037, 26/71 blocks); Oct-Apr 0.486 -> 0.600"
+  tested_map_models_and_reach_variation:
+    fifteen_feature_map_linear: "build 5-fold CV 0.651, spent 0.670 (mean flow, monthly swing, slope, runoff, elevation, geology, drift, quadratic Qm)"
+    own_bankfull_oracle: "0.70 * site's own measured bankfull_m: build 0.747, spent 0.774 (water/bankfull IQR 0.49 to 0.87)"
+    same_reach_spatial_repeatability_build:
+      le_500m_n73: "water pair<=1.5x = 0.603 (rms_single=0.335), bankfull pair<=1.5x = 0.712 (rms_single=0.358)"
+      le_1000m_n120: "water pair<=1.5x = 0.642 (rms_single=0.312), bankfull pair<=1.5x = 0.683 (rms_single=0.343)"
+      le_2000m_n171: "water pair<=1.5x = 0.608 (rms_single=0.329), bankfull pair<=1.5x = 0.696 (rms_single=0.324)"
+  reading: >
+    The tested map-scale linear models fell short of the 70 % within-1.5x mark on RHS water width
+    (mean-flow-only: 64.6 % build CV, 66.0 % spent; 15-feature linear map: 65.1 % build CV,
+    67.0 % spent). Same-reach build pairs (matching net.reach and drained area within 1.15x at every
+    distance) agree within 1.5x at 60 to 64 % across 500 m to 2 km (single-site rms 0.312 to 0.335
+    in log width), while predicting from each site's own measured bankfull_m reaches 74.7 % (build)
+    and 77.4 % (spent). Because pairwise agreement between two noisy observations does not bound
+    accuracy against their underlying central width, whether 70 % is attainable remains open.
+
+part3_flood_days_3_7:
+  bare_vs_covered_chalk_medians_days_per_year:
+    build: {bare_chalk_gt_0_5: [3, 32.48], covered_chalk: [6, 5.39], non_chalk: [130, 2.03]}
+    spent: {bare_chalk_gt_0_5: [8, 33.32], covered_chalk: [12, 2.39], non_chalk: [69, 2.00]}
+  baselines:
+    one_number_2_20: {build_cv_med: 1.468, build_cv_log: 0.384, spent_med: 1.483, spent_log: 0.394, spent_in2: 0.764}
+    old_bedrock_chalk_swing: {spent_med: 1.511, spent_ratio_vs_flat: 1.05, spent_in2: 0.663}
+  rule: >
+    rivers.flood_days(bare_chalk, runoff_mm, floodplain=None):
+    days = exp(2.092 + 2.815 * bare_chalk - 0.263 * log(max(runoff_mm, 50)) + 2.901 * min(floodplain, 0.25))
+    with default floodplain=0.076 (build median), longest=0.51*days, wet_year=2.5*days, winter=0.89.
+  factorial_ablation_vs_one_number_3_seed_area_bootstrap:
+    columns: [terms, build_cv_factor, build_cv_ratio, build_cv_90ci, build_areas_better, build_mae_ratio, spent_factor, spent_ratio, spent_90ci, spent_areas_better, spent_mae_ratio, spent_in2]
+    rows:
+      - [bc, 1.413, 0.90, [0.80, 1.07], "13/20", 0.91, 1.588, 1.17, [0.89, 1.32], "9/15", 0.90, 0.742]
+      - [runoff, 1.374, 0.83, [0.71, 0.96], "14/20", 0.87, 1.403, 0.86, [0.64, 1.03], "11/15", 0.89, 0.798]
+      - [fp_cap, 1.423, 0.92, [0.74, 1.03], "15/20", 0.90, 1.400, 0.85, [0.65, 1.11], "10/15", 0.91, 0.775]
+      - [bc + runoff, 1.340, 0.76, [0.67, 0.90], "14/20", 0.75, 1.431, 0.91, [0.70, 1.13], "9/15", 0.84, 0.775]
+      - [bc + fp_cap, 1.403, 0.88, [0.73, 1.01], "15/20", 0.86, 1.418, 0.89, [0.62, 1.20], "10/15", 0.84, 0.775]
+      - [runoff + fp_cap, 1.385, 0.85, [0.67, 1.05], "14/20", 0.85, 1.317, 0.70, [0.48, 0.94], "11/15", 0.83, 0.831]
+      - [bc + runoff + fp_cap, 1.350, 0.78, [0.64, 0.98], "15/20", 0.78, 1.349, 0.76, [0.57, 1.14], "10/15", 0.80, 0.753]
+  live_rivers_flood_days_on_spent_89:
+    with_floodplain:
+      median_factor: 1.345
+      ratio_vs_flat: 0.75
+      within_2x: 0.753
+      longest_within_2x: 0.764
+      wet_year_within_2x: 0.697
+      winter_error: 0.048
+      bare_chalk_gt_0_5_factor: "3.06x (vs 14.84x one-number, 5.42x old rule)"
+      covered_chalk_factor: "1.60x (vs 3.13x old rule)"
+      non_chalk_factor: "1.31x (vs 1.49x one-number)"
+    default_floodplain_0_076:
+      median_factor: 1.423
+      ratio_vs_flat: 0.89
+      within_2x: 0.753
+      longest_within_2x: 0.764
+      wet_year_within_2x: 0.708
+  national_gb_bounds_968599_pixels_ge10km2:
+    min: 0.95
+    percentiles_1_10_50_90_99: [1.08, 1.28, 1.84, 4.44, 41.01]
+    max: 78.0
+  sampling_noise_floor:
+    gauges: 203
+    median_log_error: 0.179
+    median_factor: 1.196
+    note: "Nearly half the one-number baseline log error (0.384 build, 0.394 spent), explaining why area-bootstrap 90% CIs remain wide."
+
+limits:
+  - "All RHS sites and EA flood gauges here are Tier-1 dev-panel (build and spent v0.1.0 test halves); results are labelled building, not independent confirmation."
+  - "Release defaults stay pinned: habitat.channel_width defaults to rule='hey' and habitat.GAUGED_FLOOD_DAYS stays 2.2 until frozen confirmation on unread gauges/sites."
+  - "The floodplain term in rivers.flood_days reads gb-v1's GFPLAIN floodplain fraction (GAP 3), capped at 0.25 so flat fenland basins stay physical (max 78 d/yr); without floodplain (default 0.076), spent ratio is 0.89x (short of 0.80x) while still cutting bare-chalk and covered-chalk errors sharply."
+  - "In rivers.flood_days, the spent-test 3-seed area-bootstrap 90% CI on median ratio [0.57, 1.14] spans 0.80x; only 3 build gauges have bare_chalk > 0.5 (all in area 43)."
+next: >
+  Commit a frozen forecast for (a) rivers.bankfull_width / habitat.channel_width(rule='rhs') on the 295 sealed RHS sites
+  and (b) rivers.flood_days on the 35 sealed flood gauges (or unread Scotland/Wales NRFA gauges
+  outside sealed splits and gauge 55008) before opening any sealed or shut confirmation data.

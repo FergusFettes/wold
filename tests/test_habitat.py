@@ -279,3 +279,16 @@ def test_valley_needs_a_routed_peak_within_50_metres(res):
         area = (x == offset).astype(float)
         channel = habitat.hollows(z, none, none, area, res, valleys=True)
         assert np.array_equal(channel, (x == 0) & (offset == 50))
+
+
+def test_rhs_width_rule_raises_small_stream_banks_and_rejects_unknown():
+    y, x = np.mgrid[0:60, 0:60].astype(float)
+    z = 200 - 0.5 * y + 0.4 * np.abs(x - 30)
+    grid = Grid("EPSG:27700", 50.0, 0.0, 0.0, 3000.0, 3000.0)
+    water = np.zeros(z.shape, bool)
+    hey = habitat.classify(z, grid, water, 1000.0)
+    rhs = habitat.classify(z, grid, water, 1000.0, width_rule="rhs")
+    assert rhs.bank_height[rhs.bank > 0].mean() > hey.bank_height[hey.bank > 0].mean() + 0.1
+    assert np.array_equal(hey.kind, rhs.kind)
+    with pytest.raises(ValueError, match="width rule"):
+        habitat.channel_width(100.0, rule="unknown")
