@@ -200,9 +200,9 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 15 | 25 | 39 | 47 |
+| rules | 15 | 26 | 39 | 47 |
 | constants | 17 | 33 | 5 | 47 |
-| tables | 28 | 37 | 19 | 132 |
+| tables | 30 | 38 | 19 | 133 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -212,9 +212,9 @@ One number was mended since: water passes down through undrained marsh clay at $
 | 5, water | 149 | 58 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 76 | 32 | 42 % |
+| 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 444 | 226 | 51 % |
+| all | 449 | 227 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1646,7 +1646,9 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **the sea behind the rivers** (adapted; read: source). `level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year` *Source:* Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage. an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off. By the name `shore` a map run also takes the change of this level since today as that of the mean sea, any change of the tide in it.
 
-**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml).
+**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml). With `clog_ratio`, off, young hillside conductivity relaxes asymptotically toward `side_k` instead of pure exponential decay; with `spread_parts`, off, bog spreads laterally across ordered terrain parts.
+
+**lateral spread of bog** (published; read: source). `m a year = exp(a + b_s * slope_deg + b_f * fines_pct + b_l * lat) / 100` *Source:* Juselius-Rajamaki et al. 2023, table 3 (27 mire margins in Finland, 61.8 to 69.3 N, CC BY). lateral paludification speed used when `spread_parts` couples ordered terrain parts inside a square (experiments/bog_starts.yaml).
 
 **ground a stream feeds** (prior; read: none). `L = sqrt(K * DEEP_M * SEASON_D / yield); near = mean over 50 m pixels of exp(-distance to the nearest stream / L), less the riverbank share` *Source:* own; the reach of a change of level in ground of diffusivity K D / S after time t. the share of the land that may draw on its stream, at the levels limited and lent.
 
@@ -1855,7 +1857,11 @@ Lookup tables and single numbers in the modules:
 | history.peat.BLANKET_WARMEST | 14.5 | published | secondhand | degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it | Gallego-Sala and Prentice 2013, p. 152 |
 | history.peat.HILL_K | 6.0 | adapted | source | m a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor | Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml) |
 | history.peat.CLOG_YR | 5000.0 | adapted | data | years in which young mineral soil sideways conductivity falls by e toward HILL_K | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml) |
+| history.peat.CLOG_RATIO | 11.66 | measured | data | ratio of fresh-moraine to mature subsurface conductivity for asymptotic clogging | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, tables 5-6; pooled 5-40 cm subsurface fit with per-stratum intercepts, n=144; experiments/bog_starts.yaml) |
+| history.peat.CLOG_ASYMP_YR | 2848.0 | measured | data | relaxation timescale (years) of asymptotic mineral-soil clogging toward HILL_K | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, tables 5-6; same pooled 5-40 cm fit, dAIC=-12.3 over pure exponential; experiments/bog_starts.yaml) |
 | history.peat.CORE_SCALE | 6.1 | published | source | ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog | Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml) |
+| history.peat.CREEP | in the code | published | source | regression coefficients for ln(cm a year) of lateral bog spread: intercept, slope (deg), fines (%), latitude (deg N) | Juselius-Rajamaki et al. 2023, table 3 (CC BY) |
+| history.peat.CREEP_FLOOR_M | 50.0 | prior | none | m, minimum lateral step between adjacent terrain fifths (one 50 m pixel) | OS Terrain 50 |
 | history.peat.SPREAD | 0.3 | prior | none | swing of a month's rain, of its log |  |
 | history.peat.EVERY | 100 | measured | own | years between moves of the ground (experiments/peat_nation.yaml) |  |
 | history.peat.YEARS | 20 | measured | own | years of water worked for each move (experiments/peat_nation.yaml) |  |

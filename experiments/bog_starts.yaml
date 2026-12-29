@@ -1,0 +1,64 @@
+issue: 9
+status: building
+question: >
+  In bog_mark_time.txt, wold's default bogs start 4,400 years too early in the middle place (miss 5,130 yr vs 2,032 yr for one age;
+  CDF gap 0.71, 0.86 under FAO-56 sun), while pure exponential soil clogging (`clogs = CLOG_YR = 5,000 yr` in `fifths` and PR #88 `hill_drain`)
+  turns them 1,200 to 2,300 years too late with a sharp pile-up of new bogs at 1,000 to 2,000 BP and 1 to 3 places never starting.
+  Two physical faults sit behind that late pile-up:
+  (1) Fitting all four moraine ages of Maier and van Meerveld (2021, 10.5880/fidgeo.2021.011, Tables 5-6, 5-40 cm subsurface, n = 144,
+      with free site-depth intercepts) shows sideways conductivity relaxes asymptotically toward mature `HILL_K`
+      (`1 + (CLOG_RATIO - 1) * exp(-t / CLOG_ASYMP_YR)`, `CLOG_RATIO = 11.66`, `CLOG_ASYMP_YR = 2,848 yr`), beating pure exponential
+      decay by dAIC = -12.32 (p = 0.0002; dAIC = -15.21 across 0-40 cm, n = 216), with no British peat data touched.
+  (2) Terrain fifths inside each 1 km square currently evolve independently, preventing bogs initiated in flat wet hollows (`part 0`) from
+      spreading laterally onto adjacent gentler hillslopes (`part 1..4`) at published mire expansion rates (Juselius-Rajamaki et al. 2023,
+      table 3, CC BY) across each square's own inter-fifth distance `max(way[k-1] - way[k], 50 m)`.
+  A third factor tested in the same factorial: Maier and van Meerveld's Swiss moraines are themselves glacial till, so letting British
+  glacial `till` clog alongside other mineral ground (keeping only water-lain clays `glaciolacustrine`, `marine_estuarine`, `lacustrine`
+  unclogged) removes the 11,550 BP day-1 initiation on till.
+  Do asymptotic soil clogging and 5-part lateral paludification spread move initiation timing across the 14 build places into line with the
+  committed empirical CDF (bog_mark_time.txt) and build peat depth probes without breaking the 7,971-square build peat map?
+cheaper_checks:
+  maier_4_age_fit: >
+    Primary CC BY 4.0 tables of Maier and van Meerveld (2021), 5-40 cm (n = 144, 4 site-depth strata): pure exponential tau = 5,351 yr
+    (RSS = 82.24); asymptotic exponential R0 = 11.66, tau = 2,848 yr (RSS = 74.45, dAIC = -12.32, F = 14.4, p = 0.0002); power law
+    t0 = 4,334 yr, alpha = 1.73 (RSS = 76.90, dAIC = -7.66). Across 0-40 cm (n = 216, 6 strata): R0 = 8.91, tau = 2,889 yr (dAIC = -15.21).
+  raw_soil_slowing_killed: >
+    On the 14 build places (180 squares), slowing raw-soil accumulation before `BOG_M` (0.15x, 0.08x, or applying `OXIC` whenever `water > peat`)
+    on constant 6 m/d killed marginal bogs (`n0 = 3 to 10` missing places, Wasserstein-1 distance 1,931 to 4,583 yr) instead of shifting
+    initiation cleanly across 8,000 to 2,000 BP. Dropped.
+  scout_400_and_14_places: >
+    580 squares (180 build-base neighborhood + 400 build peat-map squares) x 5 parts, seed 0 (21 min on 2 cores):
+    `exp5000, creep=off, clay=all` (PR 88): n0 = 1, median 2,850 BP, CDF gap 0.50, W1 2,440 yr, depth 0.55 m; 400-sq map 17.2 % bog (15.5 mapped), wet+ +9.1, cdr+ +4.8.
+    `asymp, creep=off, clay=all`: n0 = 1, median 4,825 BP, gap 0.36, W1 1,654 yr, depth 0.67 m; map 17.6 %, wet+ +8.9, cdr+ +4.1.
+    `asymp, creep=off, clay=notill`: n0 = 1, median 3,750 BP, gap 0.29, W1 1,726 yr, depth 0.70 m; map 13.4 %, wet+ +14.2, cdr+ +8.6.
+    `asymp, creep=floor_way, clay=notill`: n0 = 0, median 4,838 BP, gap 0.29, W1 869 yr, depth 0.68 m; map 13.9 %, wet+ +14.2, cdr+ +8.8.
+    `asymp, creep=way (any), clay=notill`: n0 = 0, median 4,838 BP, gap 0.29, W1 869 yr, depth 0.68 m; map 14.7 %, wet+ +13.6, cdr+ +7.3 (worse map lead than floor-gated spread).
+    Water conservation residual < 1e-7 mm in all unit tests and runs.
+arms: >
+  6 arms on all 7,971 build peat-map squares + 180 build-base neighborhood squares + 48 build peat-depth probe squares, 3 paired seeds (0, 1, 2),
+  all at side_k = HILL_K (6.0 m/d), washes = WASHED (3.0), warmest = BLANKET_WARMEST (14.5 degC), FAO-56 sun PET:
+  `exp:off:all` (PR 88 baseline), `asymp:off:all`, `asymp:on:all`, `exp:off:notill`, `asymp:off:notill`, `asymp:on:notill`.
+written_before_the_national_run:
+  exp_off_all:
+    timing_14_places: "n0 = 1, median 2,500 to 3,200 BP, CDF gap 0.43 to 0.57, W1 2,100 to 2,600 yr (too late)"
+    map_7971: "amount 15.8 to 16.8 %, wettest lead +8 to +9, E&W deep +9 to +11 (matching PR 88 0_shut_pits)"
+  asymp_off_all:
+    timing_14_places: "n0 = 1, median 4,300 to 5,100 BP, CDF gap 0.29 to 0.43, W1 1,400 to 1,900 yr (beats exp:off:all in all 3 seeds)"
+    map_7971: "amount 16.5 to 17.5 %, wettest lead +8 to +9 (within 1 pt of PR 88)"
+  asymp_on_all:
+    timing_14_places: "n0 = 0, median 4,800 to 5,600 BP, CDF gap 0.21 to 0.36, W1 800 to 1,250 yr (all 14 places start, < half of 2,032 yr single-age miss)"
+    map_7971: "amount 17.0 to 18.2 % (inside 15.2 to 19.2 %), wettest lead +8 to +9, E&W deep +9 to +11"
+  asymp_on_notill:
+    timing_14_places: "n0 = 0, median 4,500 to 5,300 BP, CDF gap 0.21 to 0.36, W1 800 to 1,200 yr"
+    map_7971: "amount 14.5 to 15.8 % (near or inside 15.2 % floor), wettest lead +11 to +14 (strict paired gain over exp:off:all across 50 km blocks), cool_drained lead +1 to +4 (turning PR 88's -1.5 loss into a win)"
+  depth_probes:
+    probed_mapped_hills: "0.65 to 0.68 m; `exp:off:all` 0.55 to 0.65 m; `asymp:on:*` 0.65 to 0.85 m (far closer to probes than default `now`'s 1.5 m)"
+  caveat_individual_dates: >
+    Individual ages of the 27 build basal dates (`BASES.csv` filtered to `part == "build"`) are not on this machine and `cp-12-129-2016`
+    is shut in `sealed-register.md` because it mixes build, test, and sealed rows; build-only extracts have been requested in FergusFettes/swarm#28.
+    This run scores against the committed 14-place empirical CDF (`bog_mark_time.txt`) and saves the full 117-century `base_series` so Mark 1
+    (place-by-place miss and permutation test) can be run immediately once swarm#28 arrives.
+run: |
+  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow ~/data/wold/out/in.npz ~/data/wold/natural $SWARM_JOB_SUMMARY/bog_starts.npz 32 0,1,2 exp:off:all asymp:off:all asymp:on:all exp:off:notill asymp:off:notill asymp:on:notill
+  uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson bog_starts.npz
+credit: "Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, CC BY 4.0); Juselius-Rajamaki et al. 2023 (CC BY); Beyer et al. 2020 (CC BY 4.0); HadUK-Grid and Terrain 50 (OGL v3.0)"

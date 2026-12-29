@@ -114,3 +114,74 @@ def test_the_cool_rules_reach_a_national_run(tmp_path):
     grow = lambda rules: nation.whole((tmp_path / "in.npz", np.arange(n), 1, 1, dict(rules, sea=False)))[1][-1, 0]  # noqa: E731
     usual, cool = grow(peat.RULES["standard"]), grow(peat.RULES["cool"])
     assert cool[0] == usual[0] > peat.BOG_M and cool[1] == 0 < usual[1]
+
+
+def test_asymptotic_clogging_and_lateral_spread():
+    # Asymptotic clogging matches side_k at age=0, exceeds it at START, and relaxes faster in mid-Holocene than pure exp
+    steep = _hill(tight=np.ones((2, 1), bool))
+    k_now = peat._hill_k(steep, peat.HILL_K, peat.CLOG_ASYMP_YR, None, 0, clog_ratio=peat.CLOG_RATIO)
+    k_mid = peat._hill_k(steep, peat.HILL_K, peat.CLOG_ASYMP_YR, None, 5000, clog_ratio=peat.CLOG_RATIO)
+    k_exp = peat._hill_k(steep, peat.HILL_K, peat.CLOG_YR, None, 5000, clog_ratio=0.0)
+    k_start = peat._hill_k(steep, peat.HILL_K, peat.CLOG_ASYMP_YR, None, peat.START, clog_ratio=peat.CLOG_RATIO)
+    np.testing.assert_allclose(k_now, peat.HILL_K)
+    assert (k_start > k_mid).all() and (k_mid > k_now).all() and (k_mid < k_exp).all()
+
+    # Creep rate slows with steeper slopes and higher latitude, speeds with fines
+    assert peat.creep_rate(2.0, 40.0, 56.0) > peat.creep_rate(10.0, 40.0, 56.0) > 0
+    assert peat.creep_rate(3.0, 60.0, 56.0) > peat.creep_rate(3.0, 10.0, 56.0)
+
+    # Coupled 2-part spread: wet flat part 0 initiates bog and creeps into steeper/drier part 1 when eligible, conserving water
+    one = np.ones((2, 1))
+    pair = peat.Places(
+        ["wet0", "dry1"],
+        ["lower_slope"],
+        one,
+        0.5 * one,
+        20 * one,
+        0 * one,
+        np.full((2, 1), "sandy_loam"),
+        slope=np.array([[0.01], [0.25]]),
+        to_channel=np.array([300.0, 60.0]),
+        tight=np.array([[True], [True]]),
+    )
+    cool_air = lambda age: {k: np.tile(v[:1], (2, 1)) for k, v in _air(age).items()}  # noqa: E731
+    no_spread, lost0 = peat.bogs(pair, cool_air, every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO)
+    with_spread, lost1 = peat.bogs(
+        pair,
+        cool_air,
+        every=500,
+        years=4,
+        side_k=peat.HILL_K,
+        clogs=peat.CLOG_ASYMP_YR,
+        clog_ratio=peat.CLOG_RATIO,
+        spread_parts=2,
+        spread_rate=np.array([0.05, 0.05]),
+        spread_step=np.array([50.0, 50.0]),
+        spread_on=np.array([True, True]),
+    )
+    blocked, lost2 = peat.bogs(
+        pair,
+        cool_air,
+        every=500,
+        years=4,
+        side_k=peat.HILL_K,
+        clogs=peat.CLOG_ASYMP_YR,
+        clog_ratio=peat.CLOG_RATIO,
+        spread_parts=2,
+        spread_rate=np.array([0.05, 0.05]),
+        spread_step=np.array([50.0, 50.0]),
+        spread_on=np.array([True, False]),
+    )
+    assert lost0 < 1e-7 and lost1 < 1e-7 and lost2 < 1e-7
+    assert with_spread[-1, 0, 1] >= peat.BOG_M and with_spread[-1, 0, 1] > no_spread[-1, 0, 1]
+    np.testing.assert_allclose(blocked, no_spread)
+
+    # Validation guards
+    with pytest.raises(ValueError, match="clog_ratio"):
+        peat.bogs(pair, cool_air, side_k=peat.HILL_K, clog_ratio=peat.CLOG_RATIO)
+    with pytest.raises(ValueError, match="clog_ratio"):
+        peat.bogs(pair, cool_air, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=0.5)
+    with pytest.raises(ValueError, match="spread_parts"):
+        peat.bogs(pair, cool_air, spread_parts=3, spread_rate=np.ones(2), spread_step=np.ones(2))
+    with pytest.raises(ValueError, match="spread_parts"):
+        peat.bogs(pair, cool_air, spread_rate=np.ones(2))
