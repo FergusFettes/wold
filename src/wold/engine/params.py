@@ -121,6 +121,14 @@ ROCK_WATER = {
     "unconsolidated_tertiary": (180.0, 0.074), "mudstone_shale": (90.0, 0.024), "siltstone_heterolithic": (90.0, 0.024),
     "coal_bearing": (90.0, 0.024), "evaporite_bearing": (90.0, 0.024),
 }
+# The same for `table_shape="sloped"` (a water table pinned at the stream, rising with height above it; experiments/sloped_table.yaml). Memories are
+# ROCK_WATER's. Yields make the middle swing of build wells right, those with summer water over the ground left out (`experiments/sloped_table.py fit`);
+# clay rocks are held at Johnson 1967's clay yield, 0.020, for half the mudstone boreholes tap limestone or greensand beneath. Chalk and limestone lie inside Allen et al. 1997.
+ROCK_WATER_SLOPED = {
+    "chalk": (180.0, 0.024), "limestone": (60.0, 0.021), "sandstone": (120.0, 0.052), "conglomerate_breccia": (120.0, 0.052),
+    "unconsolidated_tertiary": (180.0, 0.070), "mudstone_shale": (90.0, 0.020), "siltstone_heterolithic": (90.0, 0.020),
+    "coal_bearing": (90.0, 0.020), "evaporite_bearing": (90.0, 0.020),
+}
 NITROGEN_ROCK = {
     "chalk": "chalk", "limestone": "limestone", "sandstone": "sand", "conglomerate_breccia": "sand", "unconsolidated_tertiary": "sand",
     "mudstone_shale": "clay", "siltstone_heterolithic": "clay", "coal_bearing": "clay", "evaporite_bearing": "clay", "felsic_igneous": "hard",
