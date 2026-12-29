@@ -31,6 +31,7 @@ PARAMS = {
     "survey_intercept": (2.251752, "measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml)"),
     "survey_flow_exp": (0.450535, "measured: as survey_intercept, slope on log mean flow"),
     "survey_specific_exp": (0.092735, "measured: as survey_intercept, slope on log flow per square kilometre"),
+    "line_scale": (0.790088, "measured: median survey to flow width ratio on 95 English build reaches with a mapped line and no section (Environment Agency, OGL v3, experiments/line_width.yaml)"),
     "section_intercept": (1.630606, "measured: log survey width intercept for mapped cross-sections, English River Habitat Survey build sites (Environment Agency, OGL v3, experiments/reach_width.yaml)"),
     "section_flow_exp": (0.322946, "measured: as section_intercept, slope on log mean flow"),
     "section_specific_exp": (0.086836, "measured: as section_intercept, slope on log specific flow"),
@@ -211,19 +212,29 @@ def width(flow, mean):
     return P["width_at_mean"] * mean ** P["width_exp"] * (np.maximum(flow, 0) / mean) ** P["station_width_exp"]
 
 
-def survey_width(mean, area_km2, mapped_m=None, *, section_m=None):
+def survey_width(mean, area_km2, mapped_m=None, *, section_m=None, line_match=None):
     """Typical wetted width (m) for habitat surveys, given mean flow (m3/s) and drained area.
 
     mapped_m is twice the water polygon area over bank length within 100 m of the
     site (experiments/survey_banks.py). Alternatively, section_m is the median
     perpendicular width of the mapped reach (experiments/reach_width.py,
-    100 m radius, 25 m match). Supply only one measure. NaN uses flow and area.
+    100 m radius, 25 m match). Crossings reaching either end of the 200 m
+    cut are discarded. Supply only one measure. Where section_m is missing
+    (NaN), set line_match for a mapped stream line within 25 m to use the
+    line fit. Otherwise missing widths use the general flow and area fit.
     """
     mean, area = np.asarray(mean, float), np.asarray(area_km2, float)
     if np.any(area <= 0) or np.any(mean < 0):
         raise ValueError("survey width needs positive area and non-negative mean flow")
     specific = mean / area
     plain = np.exp(P["survey_intercept"]) * mean ** P["survey_flow_exp"] * specific ** P["survey_specific_exp"]
+    if line_match is not None:
+        line = np.asarray(line_match)
+        if line.dtype != bool:
+            raise ValueError("line_match must be boolean")
+        if mapped_m is not None:
+            raise ValueError("line_match needs the cross-section method")
+        plain = np.where(line, plain * P["line_scale"], plain)
     if section_m is not None:
         if mapped_m is not None:
             raise ValueError("supply only one of mapped_m and section_m")
@@ -318,9 +329,9 @@ class Network:
     def width(self, flow=None):
         return width(self.flow if flow is None else flow, self._mean(flow))
 
-    def survey_width(self, mapped_m=None, *, section_m=None):
+    def survey_width(self, mapped_m=None, *, section_m=None, line_match=None):
         """Typical wetted width (m) on a habitat survey, one per pixel. Use width() for monthly hydraulics."""
-        return survey_width(self.mean, self.area_km2, mapped_m, section_m=section_m)
+        return survey_width(self.mean, self.area_km2, mapped_m, section_m=section_m, line_match=line_match)
 
     def bankfull_width(self):
         return bankfull_width(self.mean)

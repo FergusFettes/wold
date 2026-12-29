@@ -301,3 +301,18 @@ def test_section_survey_width(net):
             rivers.survey_width(1, 100, section_m=value)
     with pytest.raises(ValueError):
         rivers.survey_width(1, 100, 10, section_m=10)
+
+
+def test_line_fit_only_replaces_missing_sections(net):
+    net = net[-1]
+    section = rivers.survey_width(1, 100, section_m=8)
+    plain = rivers.survey_width(1, 100)
+    line = rivers.survey_width(1, 100, line_match=True)
+    assert 0 < line < plain
+    widths = rivers.survey_width(1, 100, section_m=[8, np.nan, np.nan], line_match=[True, True, False])
+    np.testing.assert_allclose(widths, [section, line, plain])
+    np.testing.assert_array_equal(net.survey_width(line_match=True), rivers.survey_width(net.mean, net.area_km2, line_match=True))
+    with pytest.raises(ValueError, match="boolean"):
+        rivers.survey_width(1, 100, line_match=np.nan)
+    with pytest.raises(ValueError, match="cross-section"):
+        rivers.survey_width(1, 100, mapped_m=8, line_match=True)
