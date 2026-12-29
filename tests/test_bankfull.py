@@ -24,3 +24,19 @@ def test_bankfull_bare_chalk_defaults_and_geometric_interpolation():
     np.testing.assert_allclose(lin, [BARE_CHALK_BANKFULL[0], np.mean(BARE_CHALK_BANKFULL), BARE_CHALK_BANKFULL[1]])
     np.testing.assert_allclose(geo, [BARE_CHALK_BANKFULL[0], np.sqrt(np.prod(BARE_CHALK_BANKFULL)), BARE_CHALK_BANKFULL[1]])
     assert geo[1] < lin[1]
+
+
+def test_monthly_head_integrates_delay_but_carries_end_level():
+    from wold.engine.params import DAYS
+
+    flow = np.ones((2, 2, 12))
+    flow[1, :, 0] = 0
+    river = under_plain(flow, [1, 1], 0)
+    mean = under_plain(flow, [1, 1], [0, DAYS], monthly_mean=True)
+    np.testing.assert_array_equal(mean[:, 0], river[:, 0])
+    start, low = river[0, 1, 0], river[1, 1, 0]
+    change = (low - start) * (1 - np.exp(-1))
+    assert mean[1, 1, 0] == pytest.approx(low - change)
+    assert mean[1, 1, 1] == pytest.approx(start + change * (1 - np.exp(-1)))
+    with pytest.raises(ValueError, match="lag_days"):
+        under_plain(flow, [1, 1], -1, monthly_mean=True)

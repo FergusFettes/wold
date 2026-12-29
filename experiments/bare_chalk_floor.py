@@ -1,7 +1,8 @@
 """Building. Bare-chalk bankfull ratio and upward-only open floodplain floor (bare_chalk_floor.yaml).
 
-uv run python experiments/bare_chalk_floor.py FLOWS STORE LINES [CLIMATE_STORE] [CARRI_DIR]
+uv run python experiments/bare_chalk_floor.py FLOWS STORE LINES [CLIMATE_STORE] [CARRI_DIR] [--response]
 
+--response: compare chalk response times with the shut and unrestricted floors.
 FLOWS: folder of EA daily flows (river_leak.py), or - to skip the gauge comparison.
 STORE: national 1 km store with static and habitat layers (gb-v1).
 LINES: 50 m national river network (britain-recorded-*.npz).
@@ -25,7 +26,7 @@ from open_floor import BANKFULL, permeable
 
 from wold import rivers
 from wold.engine import Engine, Record, Weather
-from wold.engine.params import TEXTURES
+from wold.engine.params import DAYS, TEXTURES
 from wold.engine.site import read, read_cells
 from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, chalk_floor, lag, under_plain
 from wold.sources.ground import BEDROCK, SUPERFICIAL, bare_chalk
@@ -233,7 +234,7 @@ def station_record(points):
     return Record(ys, wz["year_tas"][:, st_ids, :], wz["year_pr"][:, st_ids, :], wz["year_pet"][:, st_ids, :])
 
 
-def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict, bounds: list[float], bed: np.ndarray, bchalk: np.ndarray) -> None:
+def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict, bounds: list[float], bed: np.ndarray, bchalk: np.ndarray, *, response_only=False) -> None:
     row_n, col_n = np.divmod(net.cell, net.shape[1])
     per = round(1000 / rivers.RES)
     points = list(SITES)
@@ -287,6 +288,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
 
     limits = {f"tight_{rate}": rate for rate in (0, 0.2, 1, 5)}
     gaps = {f"gap_{share}": share for share in (0.01, 0.03, 0.1, 0.3)}
+    response = {f"mean_{months}": months * DAYS for months in (0, 1, 3, 6)}
     for pet_name in ("pet", "pet_hargreaves"):
         for soil_level in ("simple", "fine"):
             print(f"\n--- PET={pet_name}, soil={soil_level} ({4 if soil_level == 'simple' else 20} steps/mo) ---")
@@ -301,6 +303,9 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                 ("upward_bare_exp", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
             ]
             arms.extend((name, True, lambda i: bankfull_ratio(i["ch"], BANKFULL)) for name in (*limits, *gaps))
+            if response_only:
+                arms = [a for a in arms if a[0] in ("shut", "chalk_springs")]
+                arms.extend((name, True, lambda i: bankfull_ratio(i["ch"], BANKFULL)) for name in response)
             for arm_name, upward, bf_fn in arms:
                 is_open = bf_fn is not None
                 through = np.zeros(p.area.shape)
@@ -309,9 +314,10 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                     for j, inf in enumerate(info):
                         if inf["perm"] and p.area[j, h] > 0:
                             fl = ann_wet[:, j : j + 1] * inf["q_mon"][None, :]
-                            head[:, j, :] = under_plain(fl[:, None, :], [inf["deep"]], lag(inf["half"]), float(bf_fn(inf)))[:, 0, :]
+                            delay = max(lag(inf["half"]), response.get(arm_name, 0))
+                            head[:, j, :] = under_plain(fl[:, None, :], [inf["deep"]], delay, float(bf_fn(inf)), monthly_mean=arm_name in response)[:, 0, :]
                             through[j, h] = TEXTURES[str(p.texture[j, h])][2]
-                if arm_name == "chalk_springs":
+                if arm_name == "chalk_springs" or arm_name in response:
                     through = chalk_floor(p)
                 elif arm_name in limits:
                     through = chalk_floor(p, cover=g["cover"], tight_mm=limits[arm_name])
@@ -351,7 +357,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                         b_w = winter[(dec >= 2012) & (dec <= 2014)].mean()
                 print("    site MAE", " ".join(f"{nm}={err:.5f}" for nm, err in errors.items()))
                 print(
-                    f"  {arm_name:20s} | MAE6={np.mean(list(errors.values())):.3f} | "
+                    f"  {arm_name:20s} | MAE6={np.mean(list(errors.values())):.6f} | "
                     f"Hun S/W={row_s['hunworth'][0]:.2f}/{row_s['hunworth'][1]:.2f} Oct09={h09_oct:.2f} W09={h09_w:.2f} | "
                     f"Box S/W={row_s['boxford'][0]:.2f}/{row_s['boxford'][1]:.2f} Box12-14={b_s:.2f}/{b_w:.2f} | Wic={row_s['wicken'][0]:.2f}/{row_s['wicken'][1]:.2f} | "
                     f"Upav={row_s['fp_chalk'][0]:.2f}/{row_s['fp_chalk'][1]:.2f}(wet={row_s['fp_chalk'][2]:.2f}) | "
@@ -361,9 +367,10 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
 
 
 def main() -> None:
-    flows_dir, store, lines = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-    climate_store = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else store
-    carri_dir = Path(sys.argv[5]) if len(sys.argv) > 5 else None
+    args = [arg for arg in sys.argv[1:] if arg != "--response"]
+    flows_dir, store, lines = Path(args[0]), args[1], args[2]
+    climate_store = args[3] if len(args) > 3 and args[3] != "-" else store
+    carri_dir = Path(args[4]) if len(args) > 4 else None
     net = rivers.Network.load(lines)
     m = load_manifest(store, "open")
     sf = fetch(m["bounds"], "open", store, groups=("static", "habitat")).fields
@@ -374,7 +381,7 @@ def main() -> None:
         gauge_section(flows_dir, net, bed, sup, bchalk)
     if carri_dir is not None and carri_dir.exists():
         carri_section(carri_dir)
-    engine_section(store, climate_store, net, sf, m["bounds"], bed, bchalk)
+    engine_section(store, climate_store, net, sf, m["bounds"], bed, bchalk, response_only="--response" in sys.argv)
 
 
 if __name__ == "__main__":
