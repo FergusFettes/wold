@@ -68,8 +68,9 @@ result:  # seeds 0, 1, 2; all 7,971 build squares (part == 1); 17.2 % mapped; le
     Amount (16.2 to 16.3 %) and steep-slope clearing (26.4 % on >20 deg vs 61.8 % in PR 85) matched the forecast for 0_shut_pits, and all three Britain marks were met in every seed.
     Lead over wettest (+8.0 to +8.3, E&W +9.9 to +10.2) came in below the +9.5 to +13.0 foretold, and lead over cool_drained as grown (-1.4 to -1.8) missed the +0.5 to +2.5 forecast because
     the 400-square scout had skipped warm squares and missed the 130 to 137 squares' worth of early-Holocene warm-ground relics. 1_shut_pits (13.3 to 13.5 %) fell below its 14.5 to 16.5 % forecast.
-norway_companion_frozen:  # same 1,920 southern Norway squares and rivals as norway_bogs.yaml; zero mire map opened; awaits FergusFettes/swarm#16
-  file: "experiments/norway_hill_drain.npz, sha256 ceb64597f113f1c9; scored with `experiments/norway_bogs.py score experiments/norway_hill_drain.npz MIRES.npz` once AR50 may be opened"
+    The leaking floors also fell short of a consistent +3 to +6 over cool_drained (+0.6 to +0.9, or +2.1 to +3.1 with double_slope).
+norway_companion_frozen:  # same 1,920 southern Norway squares and rivals as norway_bogs.yaml; unscored. AR50 spent on norway_bogs.yaml only, 2026-12-29
+  file: "experiments/norway_hill_drain.npz, sha256 ceb64597f113f1c9"
   grown_pct:  # % of ground across all 1,920 squares / 1,493 wet squares (>= 1,000 mm), seeds 0, 1, 2
     0_shut_pits: "all 5.4, 5.4, 5.4; wet 7.0, 7.0, 7.0 (for 11.3 / 14.5 in norway_bogs.npz)"
     0_02_pits: "all 7.0, 7.0, 7.1; wet 9.0, 9.1, 9.1"

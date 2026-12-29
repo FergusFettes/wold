@@ -53,7 +53,7 @@ care:
   - "blanket bog's limit is not raised bog's. Lowland mosses in warmer country lose their peat under it, so the rule is not for them"
   - "it is one hard line. Why warm ground keeps no peat is not worked out: wold's litter rots at one speed in any warmth, and mending that with measured rates turns the rise with warmth only part way (peat_early.yaml)"
   - "the working squares and depth map have been read many times. Three seeds are three draws of rain"
-so: "the limit is offered as `warmest` in history.peat.bogs, and in the set `cool`, both off. `cool` is NOT the set that met the marks; that one is grown by this script alone. norway_bogs.yaml holds the test on a map not yet used; until it is read issue 10 is open"
+so: "the limit is offered as `warmest` in history.peat.bogs, and in the set `cool`, both off. `cool` is NOT the set that met the marks; that one is grown by this script alone. norway_bogs.yaml records the independent test on AR50, now spent"
 jobs: "20261229T000750Z-2929-thin-floor and 20261229T001254Z-ee08-warm-limit, both stopped after seed 0 to free the machine; 20261229T005738Z-d2ac-warm-seeds for seeds 1 and 2, without the shut and closing arms"
 Cost: "rented box, 24 to 31 processors shared with other work: 37, 43 and 29 minutes, 3 seeds; scores 1 minute here. The cheaper check was the limit laid over bogs already grown, 1 minute"
 credit: "as pan_nation.yaml, hill_side.yaml and peat_deep.yaml"
