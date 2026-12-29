@@ -16,15 +16,15 @@ CHECK = dict(
 SUMMER, WINTER = [5, 6, 7, 8], [11, 0, 1, 2]
 
 
-def modelled(d, table: str = "simple", rock_table: bool = False) -> np.ndarray:
+def modelled(d, table: str = "simple", rock_table: bool = False, table_shape: str = "flat", height: np.ndarray | None = None) -> np.ndarray:
     """The table's height over the stream (m), (wells, years, months) under grass."""
     p = Places([str(i) for i in d["id"]], [str(h) for h in d["habitats"]], *(d[k] for k in ("area", "soil_depth", "height", "wetness", "texture")), bog=d["bog"], fen=d["fen"], rock=[str(r) for r in d["rock"]])
     w = d["weather"]
     r = Record(d["years"], *(d[f"year_{k}"][:, w].astype(float) for k in ("tas", "pr", "pet")))
-    e = Engine(p, ["detailed"], [table], ["off"], cover="grass", rock_table=rock_table)
+    e = Engine(p, ["detailed"], [table], ["off"], cover="grass", rock_table=rock_table, table_shape=table_shape)
     weather = Weather(*(d[k].astype(float) for k in ("tas", "pr", "pet")), r, np.arange(len(r.years))[None], np.zeros(1, int), ["simple"])
-    out = [e.year(weather.year(y), keep=True)["months"]["table"][0] for y in range(len(r.years))]
-    return np.stack(out[1:], 1) / 1000 / e._yield[:, None, None]
+    out = np.stack([e.year(weather.year(y), keep=True)["months"]["table"][0] for y in range(len(r.years))][1:], 1)
+    return e.table_level((d["area"] * d["height"]).sum(1) if height is None else height, out)
 
 
 def summary(level):
@@ -48,7 +48,7 @@ def over_stream(d, datum) -> np.ndarray:
     return np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)
 
 
-def compare(data, rock_table: bool = False):
+def compare(data, rock_table: bool = False, table_shape: str = "flat"):
     """Per well of the part: measured and modelled depths (summer, winter) and swing."""
     at = {r["id"]: r for r in csv.DictReader(open(data.file("wells.csv")))}
     d = np.load(data.file("wells.npz"))
@@ -60,7 +60,7 @@ def compare(data, rock_table: bool = False):
     over = over_stream(d, datum)
     with np.errstate(all="ignore"):
         seen = summary(d["level"].astype(float))
-        made = summary(np.where(np.isnan(d["level"]), np.nan, modelled(d, rock_table=rock_table)))  # the same months
+        made = summary(np.where(np.isnan(d["level"]), np.nan, modelled(d, rock_table=rock_table, table_shape=table_shape, height=over)))  # the same months
     depth = lambda z, s: np.maximum(np.stack([z - s[0], z - s[1]], 1), 0)  # noqa: E731
     return d, np.stack([datum - seen[0], datum - seen[1]], 1), depth(over, made), seen[2], made[2]
 
@@ -70,10 +70,10 @@ SWING_ROCKS = {"chalk": ["chalk"], "limestone": ["limestone"], "sandstone": ["sa
 CLASSES = ("under_1m", "1_to_3m", "deeper")
 
 
-def score(data, rock_table: bool, mapped: bool) -> dict:
+def score(data, rock_table: bool, mapped: bool, table_shape: str = "flat") -> dict:
     """Over the wells whose record does not look pumped and whose nearest mapped river has a bed: the class of the summer table's depth, and the
     middle yearly swing by rock. `mapped` measures from that river, else from wold's own stream."""
-    d, depth, guess, swing, swung = compare(data, rock_table)
+    d, depth, guess, swing, swung = compare(data, rock_table, table_shape=table_shape)
     at = {r["id"]: r for r in csv.DictReader(open(data.file("wells.csv")))}
     place = {r["id"]: r for r in csv.DictReader(open(data.file("wells_place.csv")))}
     river = np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]])
@@ -99,10 +99,11 @@ def run(level, data):
     with np.errstate(all="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore")
         now, new = score(data, False, False), score(data, True, False)
+        sloped = score(data, True, False, table_shape="sloped")
         river = score(data, False, True)
     fair = lambda s: all(1 / 1.5 <= v <= 1.5 for k, v in s.items() if k.startswith("swing_"))  # noqa: E731
     good = lambda s: s["right"] > s["commonest"] and fair(s)  # noqa: E731
     said = lambda s: f"{s['right']:.0%} right, swing by rock {min(v for k, v in s.items() if k.startswith('swing_')):.2f} to {max(v for k, v in s.items() if k.startswith('swing_')):.2f} of measured"  # noqa: E731
     return dict(value=now["right"], unit="share of wells in the right class of summer depth", better="higher", n=now["wells"], baseline=now["commonest"], passed=good(now),
-                parts=now | {f"river_{k}": v for k, v in river.items()} | {f"by_rock_{k}": v for k, v in new.items()},
-                note=f"as it stands: {said(now)}. From mapped rivers: {said(river)}. With the table by rock: {said(new)}{', which passes' if good(new) else ''}")
+                parts=now | {f"river_{k}": v for k, v in river.items()} | {f"by_rock_{k}": v for k, v in new.items()} | {f"sloped_{k}": v for k, v in sloped.items()},
+                note=f"as it stands: {said(now)}. From mapped rivers: {said(river)}. With the table by rock: {said(new)}{', which passes' if good(new) else ''}. Sloped by rock: {said(sloped)}{', which passes' if good(sloped) else ''}")

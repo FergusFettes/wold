@@ -467,6 +467,40 @@ def test_a_table_by_rock_swings_further_in_tighter_rock():
         Engine(replace(p, rock=None), ["fine"], ["simple"], ["off"], rock_table=True)
 
 
+def test_a_sloped_water_table_pins_to_the_stream_and_conserves_water():
+    area = np.array([[0.25, 0.25, 0.50], [0.25, 0.25, 0.50]])
+    height = np.array([[1.0, 5.0, 30.0], [1.0, 5.0, 30.0]])
+    soil = np.full((2, 3), 1.0)
+    p = Places(["chalk", "sand"], ["valley_floor", "lower_slope", "upper_slope"], area, soil, height, np.zeros((2, 3)), np.full((2, 3), "silt_loam"), rock=["chalk", "sandstone"])
+    flat = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", rock_table=True, table_shape="flat")
+    sloped = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", rock_table=True, table_shape="sloped")
+    assert sloped.settings()["table_shape"] == "sloped" and Engine(p, **sloped.settings()).settings() == sloped.settings()
+    for m in range(36):
+        pr = np.full((1, 2), 130.0 if m % 12 in (10, 11, 0, 1, 2) else 25.0)
+        f_out = flat.month(np.full((1, 2), 9.0), pr, np.full((1, 2), 55.0))
+        s_out = sloped.month(np.full((1, 2), 9.0), pr, np.full((1, 2), 55.0))
+    assert np.abs(flat.residual()).max() < 1e-8 and np.abs(sloped.residual()).max() < 1e-8
+    # Low ground stays drier under a sloped table (no flat groundwater tower drowning the valley floor); high ground has the mound.
+    assert s_out["deep"][0, 0, 0] > f_out["deep"][0, 0, 0]
+    assert s_out["deep"][0, 0, 2] < f_out["deep"][0, 0, 2]
+    # Exact volumetric consistency: area-weighted mean of habitat table levels equals store / (1000 * sy).
+    levels = sloped.table_level(height, sloped.state["table"][0][:, None])
+    np.testing.assert_allclose((area * levels).sum(1), sloped.state["table"][0] / (1000 * sloped._yield), rtol=1e-12)
+    # Full store saturates every habitat at once: table_level(height, _top) == height.
+    np.testing.assert_allclose(sloped.table_level(height, sloped._top[:, None]), height, rtol=1e-12)
+    # Tidal sea floor holds low ground no lower than sea level and does not amplify flat sea level onto hills.
+    tidal = replace(p, sea=np.array([2.0, np.nan]))
+    t_eng = Engine(tidal, ["detailed"], ["river"], ["off"], cover="grass", rock_table=True, table_shape="sloped")
+    t_eng.edit("table", np.array([[t_eng._sea[0], 0.0]]), "set at sea")
+    t_out = t_eng.month(np.full((1, 2), 9.0), np.full((1, 2), 0.0), np.full((1, 2), 40.0))
+    assert t_out["deep"][0, 0, 0] == pytest.approx(0.0) and t_out["deep"][0, 0, 2] == pytest.approx(28.0)
+    # Reshape updates the mound weights cleanly.
+    sloped.reshape(height=np.array([[2.0, 2.0, 2.0], [1.0, 5.0, 30.0]]))
+    np.testing.assert_allclose(sloped._mound[0], 1.0)
+    with pytest.raises(ValueError, match="table shape"):
+        Engine(p, ["detailed"], ["simple"], ["off"], table_shape="steep")
+
+
 def test_wet_winters_bring_the_floods():
     f = flood_years([[1.0, 1.0, 2.0], [0.0, 0.0, 0.0]])
     assert f[0] == pytest.approx([0.3, 0.3, 2.4]) and f.mean(1) == pytest.approx([1, 1])  # no river: the same every year

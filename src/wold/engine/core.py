@@ -34,12 +34,22 @@ import numpy as np
 
 from ..rivernet import Net, feeders, pieces
 from . import water as eq
-from .params import CANOPY, DAYS, FIXED_INDEX, ROCK_WATER, SQUARE_M, TEXTURES, VALUE
+from .params import (
+    CANOPY,
+    DAYS,
+    FIXED_INDEX,
+    ROCK_WATER,
+    ROCK_WATER_SLOPED,
+    SQUARE_M,
+    TEXTURES,
+    VALUE,
+)
 
-_COMPILED_WITH = "9bea11a2d798"  # scripts/compiled_with.py
+_COMPILED_WITH = "2a0a19839d83"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
+TABLE_SHAPES = ("flat", "sloped")
 BANK = "riverbank"
 DOWNHILL = ("floodplain", "valley_floor", "lower_slope", "mid_slope", "upper_slope", "steep")  # from the foot up; parts of a kind, as `lower_slope, bog`, stand side by side
 FOOT = 2  # places in DOWNHILL up to which ground water comes out: the floodplain, valley floor and lower slope
@@ -235,6 +245,7 @@ class Under(NamedTuple):
     sink: np.ndarray
     through: np.ndarray
     free: np.ndarray
+    mound: np.ndarray
     sy: np.ndarray  # from here by place
     top_table: np.ndarray
     recession: np.ndarray
@@ -306,7 +317,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
-    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, sy, top_table, recession, near, sea = under
+    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, sy, top_table, recession, near, sea = under
     soil_level, table_level, steps, beta, days, mean, power = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
@@ -358,7 +369,14 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     reach, below = 0.0, 0.0
                     river = 2 <= table_level[r] <= 3 and by_river[h]
                     if table_level[r] > 0:
-                        level = stage[r, j, m] if river else table[r, j] / (1000 * sy[g, j])
+                        if river:
+                            level = stage[r, j, m]
+                        else:
+                            level = table[r, j] / (1000 * sy[g, j])
+                            if mound[g, j, h] != 1.0:
+                                base_h = max(sea[g, j] / (1000 * sy[g, j]), 0.0) if 2 <= table_level[r] <= 3 and sea[g, j] > -np.inf else 0.0
+                                if level > base_h:
+                                    level = base_h + (level - base_h) * mound[g, j, h]
                         below = max(height[g, j, h] - level, 0.0)
                         perched = base[g, j, h] > 0 and not river and held[r, j, h] > EMPTY_MM
                         if perched:
@@ -442,7 +460,12 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                         held[r, j, h] = x - over - leak - down
                         if mean:
-                            ends = max(height[g, j, h] - table[r, j] / (1000 * sy[g, j]), 0.0)
+                            end_level = table[r, j] / (1000 * sy[g, j])
+                            if mound[g, j, h] != 1.0:
+                                base_h = max(sea[g, j] / (1000 * sy[g, j]), 0.0) if 2 <= table_level[r] <= 3 and sea[g, j] > -np.inf else 0.0
+                                if end_level > base_h:
+                                    end_level = base_h + (end_level - base_h) * mound[g, j, h]
+                            ends = max(height[g, j, h] - end_level, 0.0)
                             if held[r, j, h] > EMPTY_MM:
                                 ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
                             gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
@@ -528,7 +551,8 @@ class Engine:
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
     passes: float = 0.0  # over 0: the share of the rain that evaporation leaves which passes a soil not yet full, its fullness to this power; 0: none passes until it is full
     downhill: bool = False  # true: what one kind of ground sheds runs on to the next below it, and ground water comes out at the slope's foot; false: both go to the stream
-    rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER; false: soil, in one time everywhere
+    rock_table: bool = False  # true: the water table drains rock, by ROCK_WATER (or ROCK_WATER_SLOPED when table_shape="sloped"); false: soil, in one time everywhere
+    table_shape: str = "flat"  # "flat": one level over the whole place; "sloped": pinned at the stream, rising with height over it so area-weighted mean stays S / (1000 Sy)
     net: Net | None = None  # which place's stream each place's runs into; needs the level "limited" or "lent". `flow` is then what comes from elsewhere, none if not told
     net_land: np.ndarray | None = None  # (places,), how much land each has, in any unit; None for all alike
 
@@ -538,6 +562,8 @@ class Engine:
         self.runs, p = len(self.soil), self.places
         if self.level not in ("start", "mean"):
             raise ValueError(f"no water level {self.level!r}: start or mean")
+        if self.table_shape not in TABLE_SHAPES:
+            raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -593,10 +619,17 @@ class Engine:
         if self.rock_table:
             if p.rock is None:
                 raise ValueError("a water table by rock needs `rock` in the places")
+            rock_water = ROCK_WATER_SLOPED if self.table_shape == "sloped" else ROCK_WATER
             for j, rock in enumerate(p.rock):
-                if rock in ROCK_WATER:
-                    self._recession[..., j], self._yield[..., j] = ROCK_WATER[rock]
-        self._top = 1000 * self._yield * (p.area * p.height).sum(-1)  # the whole place saturated
+                if rock in rock_water:
+                    self._recession[..., j], self._yield[..., j] = rock_water[rock]
+        mean_h = (p.area * p.height).sum(-1)
+        self._top = 1000 * self._yield * mean_h  # the whole place saturated
+        if self.table_shape == "sloped":
+            den = mean_h[..., None]
+            self._mound = np.where(den > 0, np.maximum(p.height, 0.0) / np.where(den > 0, den, 1.0), 1.0)
+        else:
+            self._mound = np.ones(p.area.shape)
         none = np.zeros(p.area.shape)
         self._base, self._held_yield, self._seep = (none + fill if v is None else np.ascontiguousarray(v, float)
                                                     for v, fill in ((p.base, 0.0), (p.held_yield, 1.0), (p.seep_days, 1.0)))
@@ -847,7 +880,7 @@ class Engine:
         given = (
             Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
-                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free)),
+                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
             How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes)),
             Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
@@ -912,6 +945,28 @@ class Engine:
     def water_depth(self, held: np.ndarray) -> np.ndarray:
         """Depth (m) to water held over the floors: `held` is mm, (places, habitats) or, where each run has its own ground, with runs first."""
         return np.vectorize(_depth)(held, self._base, self._held_yield, self._loose)
+
+    def table_level(self, height: np.ndarray, table: np.ndarray | None = None) -> np.ndarray:
+        """Height (m) of the water table over the stream at ground `height` (m over the stream, matching place axis 0), from `table` (mm, place axis 0; default current store)."""
+        s = self.state["table"] if table is None else np.asarray(table, float)
+        sy = self._yield
+        if s.shape[: sy.ndim] != sy.shape:
+            sy = sy.reshape((1,) * (s.ndim - sy.ndim) + sy.shape)
+        else:
+            sy = sy.reshape(sy.shape + (1,) * (s.ndim - sy.ndim))
+        lvl = s / (1000 * sy)
+        if self.table_shape != "sloped":
+            return lvl
+        mean_h = (self.ground.area * self.ground.height).sum(-1)
+        h = np.maximum(np.asarray(height, float), 0.0)
+        if h.ndim > mean_h.ndim:
+            mean_h = mean_h.reshape(mean_h.shape + (1,) * (h.ndim - mean_h.ndim))
+        mult = np.where(mean_h > 0, h / np.where(mean_h > 0, mean_h, 1.0), 1.0)
+        if s.shape[: mult.ndim] != mult.shape:
+            mult = mult.reshape((1,) * (s.ndim - mult.ndim) + mult.shape)
+        else:
+            mult = mult.reshape(mult.shape + (1,) * (s.ndim - mult.ndim))
+        return np.where(lvl > 0, lvl * mult, lvl)
 
     # ---- books -----------------------------------------------------------------------------------
 

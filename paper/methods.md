@@ -202,19 +202,19 @@ One number was mended since: water passes down through undrained marsh clay at $
 |---|---|---|---|---|
 | rules | 14 | 25 | 39 | 47 |
 | constants | 17 | 33 | 5 | 47 |
-| tables | 26 | 36 | 17 | 132 |
+| tables | 27 | 36 | 17 | 132 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 159 | 101 | 64 % |
-| 5, water | 146 | 58 | 40 % |
+| 5, water | 147 | 58 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 73 | 32 | 44 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 438 | 226 | 52 % |
+| all | 439 | 226 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1502,7 +1502,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **drought index** (adapted; read: source). `index = sum(E) / sum(D) over months of 5.5 degC or more` *Source:* Bugmann 1996 eq. 6, which gives the shortfall over the whole year; here the share met, in months of 5.5 degC or more, as Huber 2019. the water that rises from the table counts as drawn.
 
-**water table** (adapted; read: secondhand). `dS/dt = gain - S / recession_days; level over the stream = S / (1000 Sy)` *Source:* Brutsaert 2008. one level a place. Below stream level the stream feeds the ground, without limit unless the level is limited.
+**water table** (adapted; read: secondhand). `dS/dt = gain - S / recession_days; level over the stream = S / (1000 Sy) (flat) or (S / (1000 Sy)) * (z / mean_z) for S > 0 (sloped)` *Source:* Brutsaert 2008. one store a place. By default flat; with table_shape="sloped" pinned at the stream (0) and rising proportionally with height over the stream so area-weighted mean equals S / (1000 Sy) and all habitats saturate together at S_top. Below stream level the stream feeds the ground, without limit unless the level is limited.
 
 **stream lends what it carries** (prior; read: none). `lent = min(near S / recession_days, flow left this month), S below the stream; the bank takes its share of the flow first` level limited, not the default. The flow and the share of land near the stream come from outside.
 
@@ -1893,6 +1893,7 @@ Lookup tables and single numbers in the modules:
 | engine.params.FIXED_INDEX | in the code | prior | none | drought index where soil water is off |  |
 | engine.params.NITROGEN | in the code | prior | none | nitrogen plants can take up by ground, kg N/ha a year. Sand: four Dutch acid forest soils (26 to 71, abstract at second hand) and beech and spruce in the Ardennes (about 100 and 50); hard rock: the Ardennes, Morvan and Vosges (57 to 209, abstract), Aber (68 to 90, excerpt). Fen: one undrained alder wood in south Germany (84). Chalk, limestone, clay, till, river and bog: guesses, no year measured in the field was found |  |
 | engine.params.ROCK_WATER | in the code | measured | data | memory and yield of each rock's ground water, fitted to 334 build wells; chalk's yield is two to three times that of Allen et al. 1997 | Environment Agency Hydrology API |
+| engine.params.ROCK_WATER_SLOPED | in the code | measured | data | memory and yield of each rock's ground water for table_shape='sloped', fitted to unconfined (depth >= 0) build wells (experiments/sloped_table.yaml); chalk and limestone lie inside Allen et al. 1997 | Environment Agency Hydrology API |
 | engine.params.NITROGEN_ROCK | in the code | prior | none | which ground a rock counts as for nitrogen |  |
 | engine.params.NITROGEN_COVER | in the code | prior | none | which ground a surface layer counts as for nitrogen |  |
 | engine.params.CANOPY | in the code | prior | none | cover and demand of fixed canopies |  |
