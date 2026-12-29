@@ -1,0 +1,33 @@
+issue: 51
+status: building
+question: "Can a slow and a fast store tell what even rain gives the stream within 10 % of it, over both the peat runs' step of 1.5 days and the map runs' of 7.6? Or does fresh rain wake a whole ladder of fast shapes, so that one fast rate serves only the step it was fitted to?"
+run: |
+  uv run python experiments/groundwater/two_clocks.py     all parts, or one of: checks forecast common limit hills ladder. Seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The flat strip of mound_length.yaml: 300 m of loam 0.5 m deep, slow clock 35,760 days, with the length mended. The slow store has the exact late rate and 8/pi^2 = 0.8106 of the rain; the rest, 0.1894, goes to one fast store whose rate is the only thing fitted.
+  Steps are the engine's own, 1.525 and 7.625 days. Storms 0, 1.525, 7.625, 30 and 365 days old as the step begins. Error is the stores' outflow over the resolved, less one
+result:
+  fitted: "to the peat step a clock of 61 days, to the map step 136; 2.22 times apart"
+  one step's rate on the other, fresh rain: "peat's gives the map step 113 % too much; the map's gives the peat step 54 % too little"
+  by storm's age, 1.525 then 7.625 days old, 30, 365:  # %
+    peat's rate, peat step: "+136, +314, +453, -69"
+    peat's rate, map step: "+221, +354, +451, -70"
+    map's rate, peat step: "+9, +103, +231, +18"
+    map's rate, map step: "+53, +128, +239, +16"
+  slow store alone: "77 to 99 % too little everywhere"
+  verdict: >
+    NO common rate passes, and none passes either step alone over the five ages. Fresh rain asks for a clock of 56 to 68 days on the peat step and 123 to 152 on the map step; a storm 30 days old asks for 504 to 662 on either, bar a sliver near 7 days; one of a year 1,780 to 2,450, bar one near 120.
+    So the storm's age betrays the rate more than the step does: 38 % either way by the step, 90 % by the age
+  best compromise: "a clock of 650 days, off by up to 89.8 %. Worst for fresh rain on the peat step, 0.05 % of the rain for 0.47, and as far over at a year. It is the best for the peat step alone too"
+  if only fresh rain is asked: "98 days, 36.9 % either way"
+the limit, by hand: >
+  Early on the strip loses 2 sqrt(p t / pi) of the rain, p = D / L^2. The stores lose (A r + B k) t. So a step h asks for k = (2 sqrt(p / (pi h)) - A r) / B, which grows without end as h shrinks; here k sqrt(h) = 0.0201. Fitted rates follow it to 0.03 % at 0.001 days and 1 to 3 % at the two steps.
+  Steps five to one ask for rates sqrt(5) = 2.236 apart: 124 % over one way, 55 % under the other, 38 % shared out
+other hills: "it is a matter of the hill's clock. One fast rate passes both steps and all five ages while the slow clock is under 28 days, 8.4 m of this loam: at 10 days, the hill of the earlier rounds, within 0.9 %. At 100 days 31 %, at 1,000 59, at 10,000 77"
+how many fast stores would do: "beside the slow one, for every age to a year and both steps, shares free: one 90 %, two 38, three 16, FOUR 8.2, five 4.6. The four have clocks 0.6, 9.5, 157 and 2,590 days, 16 times apart, with 0.26, 0.92, 3.8 and 13.9 % of the rain. Rates in even ratio, searched and not proved best"
+so: "the rival holds. A second store fitted at one step would be a number of the step and not of the ground, and would have to be fitted again for peat and map runs. What the ground does early is a square root with no clock in it; stores must span it as a ladder, or the step must carry the age of the rain"
+checks: "400, 800, 1,600 cells crowded towards the stream: off the series by 3.3e-4, 8.3e-5, 2.1e-5 of the outflow; the slow rate and share read from the late decay are 1.000000 and 0.810569 of 0.810569; water unaccounted for 5e-11 at most; no head below zero, though the library clips what rounding leaves"
+failures:
+  - "the late decay was first read at 1 to 1.5 slow clocks, where the second shape still shows, 7e-5 off on every grid; it is now read at 3 to 4"
+care: "one storm at a time. In steady weather storms of all ages overlap and their errors partly cancel, for all the water leaves in the end; that sum is not judged here. Linear, flat, even ground, nothing drawn by plants. A year's old storm gives 0.015 % of its rain in a peat step, so its error is large in share and small in water"
+Cost: "6 s here, the parts side by side"

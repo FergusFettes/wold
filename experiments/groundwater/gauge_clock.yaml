@@ -1,0 +1,38 @@
+issue: 51
+status: building
+question: "Water in the hill now, yesterday's drainage and rain written down in buckets of some hours: how short must the buckets be to foretell tomorrow's drainage within 5 % of itself? Does the last shower's hour matter more than the whole day's record?"
+run: |
+  uv run python experiments/groundwater/gauge_clock.py     all parts, or one of: checks widths law split graded record. Seconds; nothing is drawn at random, so no seeds
+choices: >
+  Synthetic. The uniform 50 m strip and even, instant storms of rain_memory.yaml; tomorrow is dry. Two storm histories have the same water, the same yesterday and the same rain in every bucket. A storm on a bucket's edge may be written on either side.
+  Two readings of the question are both answered: the gauge covers the last day and storms of 1 to 30 days are free and unwritten; or it covers all 30 days
+the programme: >
+  The largest ratio of the two tomorrows over all nonnegative histories, a linear programme: v's tomorrow is one, the readings of u - v are nought, u's tomorrow is as large as can be. The error is the best single guess's, (ratio - 1) / (ratio + 1).
+  Its prices are themselves a forecast, so much for each unit of water, of yesterday's drainage and of rain in each bucket, and no rule on these readings, straight or not, has a smaller worst error
+result:  # best guess's error, % of tomorrow's drainage
+  the last day written, older rain not:
+    24, 12, 6, 3, 1 h: "23.4, 21.3, 18.0, 14.4, 9.5. ALL FAIL"
+    first to pass: "110 even buckets a day, 13.1 minutes, 4.99. 15 minutes gives 5.29"
+    the floor: "4.35, however short the buckets: older storms that nobody wrote down, as in rain_memory.yaml. It leaves little of the 5"
+    no gauge: "33.4"
+    the worst pair at 6 h: "5.39 mm just now and 4.61 a day ago, or 5.39 mm 6 hours ago on 99.6 mm 30 days ago"
+  all 30 days written:
+    24, 12, 6, 3, 1 h: "9.9, 7.0, 4.6, 2.9, 1.3. The coarsest that passes is 6 H"
+    the gauge without water and yesterday: "41, 32, 24, 17, 10"
+  the last shower or the day: "at 6 h, the newest bucket timed to a minute and the other three left out gives 23.5; the four as they are 18.0; the older three without the newest 33.4, no better than no gauge; the newest to a minute and the others kept 8.2.
+    So the newest bucket carries the record, and its clock is worth 10 points, but it needs the others beside it"
+the newest bucket split, the last day written:
+  12, 6, 3 h buckets: "no split is enough: timed exactly they still err by 9.3, 8.2, 6.7"
+  1 h buckets: "five parts of 12 minutes, 4.80, 28 readings for 110"
+  buckets of any widths: "ten readings pass, 4.995: edges 0, 0.22, 0.88, 1.98, 3.58, 5.69, 8.38, 11.7, 15.8, 20.6, 24 h ago. They go nearly as 0.22 n^2 h, equal steps in the square root of age. Eight do for 6 %, six for 8, four for 10. The fewest found by searching the prices, not proved fewest"
+  the catch: "those edges are counted back from the hour of the forecast. A gauge must keep 13 minutes and add up later, or the forecast be made at a set hour"
+width or its square root:
+  older rain unwritten: "the SQUARE ROOT. Rain R just fallen, or a width w ago, differs by d = 2 sqrt(D w / pi) / L of R in water, in yesterday and in tomorrow. Older storms must mend the first two; with tomorrow = a water + b yesterday for them, what is left is d R (1 + b - a), and they need water of order d R only.
+    With storms 1 and 30 days old a = 0.0792, b = 0.1424, and the error nears 0.532 sqrt(w in days). The programme is at 0.996 of that at 3.5 seconds, power 0.497. With storms of every age the floor of 4.35 hides it below some 10 minutes"
+  all rain written: "nearly the WIDTH. Older rain can then mend only by being timed anew within its buckets, which shifts its water by order w, so it takes R / sqrt(w) of it, and tomorrow's drainage grows as fast. With all rain in the last 2 days the power between widths rises from 0.73 at an hour to 0.93 at 4 minutes. Argued and not proved; 1 is not reached"
+checks: "halving the storm ages' spacing twice moves no error by more than 0.0003 points; the prices found on the coarse ages, tried on ages 16 times finer, err by at most 0.002 points more, which bounds the worst from above. The worst pairs rained out through wold.physics.Hillslope: 200, 400, 800 cells near the programme fourfold a halving, to 0.0006 points; buckets equal to 2e-16; readings within 4e-5 at 800; water unaccounted for 1e-10 of the rain; no head below zero, though the library clips what rounding leaves"
+failures:
+  - "gauge alone, older rain unwritten: the programme has no bound, for old rain is then free. Told as 100 %"
+  - "15-minute buckets over all 30 days ran past 100 s and were stopped; the law with all rain written is shown on 2 days instead"
+care: "exact readings, even instant rain, uniform ground in one dimension, one hill. Worst cases, which rain may seldom make. The old storm of 100 mm in no time, 30 days ago, is within the rules and hardly within the weather"
+Cost: "5 s here, the parts side by side"
