@@ -30,3 +30,44 @@ fit: >
   fallback trained on all sites outside the fold. Deltas are primary hits
   minus comparator hits by matched build row. Resample 50 km blocks with
   replacement, refitting within the same folds for each draw.
+code: extraction bfa96a4, primary fit 06ecd47, interaction and rounded coefficients alongside these results
+cost: compute CPU 145 seconds and 557 MB peak including map download, local CPU 49 seconds for fits and refits
+n: 983
+required_hits: 689
+baseline_hits: {constant: 321, drained_area: 503, monthly: 619, mean_and_specific_flow: 643}
+columns: [method, match_distance_m, matched_sites, hits_with_fallback]
+results:
+  - [area, 10, 430, 651]
+  - [area, 25, 603, 654]
+  - [area, 50, 767, 659]
+  - [sections_50m, 10, 425, 642]
+  - [sections_50m, 25, 594, 644]
+  - [sections_50m, 50, 755, 645]
+  - [sections_100m, 10, 426, 650]
+  - [sections_100m, 25, 595, 655]
+  - [sections_100m, 50, 752, 658]
+  - [sections_150m, 10, 427, 649]
+  - [sections_150m, 25, 596, 653]
+  - [sections_150m, 50, 751, 659]
+sensitivity: >
+  Allow mapped width to matter differently on large streams by adding
+  log(mapped width / sqrt(mean flow)) times Qm / (1 + Qm) on matches,
+  in metres and m3/s. The square root and 1 m3/s transition are priors.
+  At 25 m, hits fell to 649 for area and rose to 656 for 100 m sections.
+paired_points: # difference, outer limits of 90% intervals from seeds 1, 2 and 3, 100 block draws each
+  sections_100m_25_minus_monthly: [3.66, 0.45, 5.72]
+  sections_100m_25_minus_network: [1.22, -0.56, 2.53]
+  sections_100m_25_minus_area_25: [0.10, -1.20, 1.32]
+  interaction_minus_area_25: [-0.51, -1.01, 0.96]
+  interaction_minus_sections_100m_25: [0.10, -0.81, 1.67]
+decision: >
+  Use section_m only for the median measured at 100 m radius with a 25 m
+  match. The rounded build fit agrees with the unrounded predictions to
+  relative tolerance 1e-5. Against the existing area fit it gained 13 sites
+  and lost 12. There is no clear reason to switch. Bends, nearby ponds and
+  side channels can still mislead the cuts. No setting reached 70%, and
+  these build scores cannot establish a survey ceiling. No default changed.
+next: >
+  For sites with no matching polygon, test a separate width fit for streams
+  mapped as lines only, using the same build folds and the flow fallback
+  where neither feature matches.

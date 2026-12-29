@@ -54,10 +54,22 @@ def main(network, path, dest=None):
             models[key] = features(x, width)
             estimates["plain"], estimates[key] = estimate(models[key], y, fold)
             print(key, (width > 0).sum(), (factor(estimates[key], y) <= 1.5).sum())
+    # Give the map a different weight above and below 1 m3/s, with a smooth
+    # transition. Use the discrepancy from a square-root flow law so this
+    # changes the weight on unusually broad or narrow polygons at each flow.
+    for key in ("area_25", "r100_25"):
+        m = models[key]
+        interaction = (m[:, 4] - 0.5 * m[:, 5]) * q / (1 + q)
+        models[key + "_scaled"] = np.c_[m, interaction]
+        estimates[key + "_scaled"] = estimate(models[key + "_scaled"], y, fold)[1]
     hits = {key: (factor(p, y) <= 1.5).astype(int) for key, p in estimates.items()}
     primary = "r100_25"
     print("counts", {k: int(v.sum()) for k, v in hits.items()})
-    print("fit", l1_fit(models[primary], np.log(y)))
+    for key in (primary, "area_25_scaled", "r100_25_scaled"):
+        print(key, "fit", l1_fit(models[key], np.log(y)))
+    sections = np.where(column("distance") <= 25, column("r100"), np.nan)
+    shipped = rivers.survey_width(q, net.area_km2[at], section_m=sections)
+    np.testing.assert_allclose(shipped, predict(models[primary], y, models[primary])[1], rtol=1e-5)
     delta = {k: hits[primary] - v for k, v in hits.items()}
     if dest:
         with Path(dest).open("x", newline="") as f:
@@ -75,10 +87,11 @@ def main(network, path, dest=None):
         for _ in range(100):
             counts = np.bincount(rng.integers(len(groups), size=len(groups)), minlength=len(groups))
             take = np.repeat(np.arange(len(y)), counts[idx])
-            pair = [estimate(models[key][take], y[take], fold[take]) for key in (primary, "area_25")]
-            trial = [pair[0][1], pair[1][1], pair[0][0], estimates["monthly"][take]]
+            keys = (primary, "area_25", "area_25_scaled", "r100_25_scaled")
+            pair = [estimate(models[key][take], y[take], fold[take]) for key in keys]
+            trial = [pair[0][1], pair[1][1], pair[0][0], estimates["monthly"][take], pair[2][1], pair[3][1]]
             success = (factor(np.stack(trial), y[take]) <= 1.5).mean(axis=1)
-            changes.append(100 * (success[0] - success[1:]))
+            changes.append(100 * (success[[0, 0, 0, 4, 5]] - success[[1, 2, 3, 1, 0]]))
         print(seed, np.percentile(changes, [5, 95], axis=0), flush=True)
 
 
