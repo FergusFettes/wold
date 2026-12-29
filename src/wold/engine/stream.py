@@ -194,19 +194,29 @@ def bankfull_ratio(chalk, ends=BARE_CHALK_BANKFULL, area_ratio=1.0, slope_ratio=
     return 1 + (base - 1) * area ** powers[0] * slope ** powers[1]
 
 
-def under_plain(flow, deep, lag_days, bankfull=BED["bankfull_x_mean"]) -> np.ndarray:
+def under_plain(flow, deep, lag_days, bankfull=BED["bankfull_x_mean"], *, monthly_mean: bool = False) -> np.ndarray:
     """How far (m) ground water under a floodplain stands below it, (years, places, 12), from the river's `flow` by month, the same shape, and its
     depth `deep` (places,) at mean flow, m. The river fills its bed to the plain at `bankfull` times its mean flow (a number, or one a place) and is deep as its flow to a power; the
-    ground water follows it with a delay of `lag_days`."""
+    ground water follows it with a delay of `lag_days`. With monthly_mean, return the mean during each month
+    under constant river stage. Otherwise return the level at month end."""
     f = np.asarray(flow, float)
     f = np.maximum(f, 0.0) / np.maximum(f.mean((0, 2), keepdims=True), 1e-9)
     power = RIVER["station_depth_exp"]
     river = np.maximum(np.asarray(deep, float)[None, :, None] * (np.asarray(bankfull, float).reshape(-1, 1) ** power - f**power), 0.0)
     series, keep = river.transpose(0, 2, 1).reshape(-1, f.shape[1]), np.exp(-DAYS / np.maximum(np.asarray(lag_days, float), 1e-6))
     out, level = np.empty_like(series), series[:12].mean(0)
+    if monthly_mean:
+        # Integrate exp(-t / lag) over the month. Zero lag follows the river instantly.
+        tau = np.asarray(lag_days, float)
+        if not np.all(np.isfinite(tau) & (tau >= 0)):
+            raise ValueError("need finite non-negative lag_days")
+        weight = -np.expm1(-DAYS / np.maximum(tau, 1e-6)) * (tau / DAYS)
     for i, now in enumerate(series):
+        if monthly_mean:
+            out[i] = now + (level - now) * weight
         level = now + (level - now) * keep
-        out[i] = level
+        if not monthly_mean:
+            out[i] = level
     return out.reshape(f.shape[0], 12, -1).transpose(0, 2, 1)
 
 
