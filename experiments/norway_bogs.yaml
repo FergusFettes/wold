@@ -1,11 +1,11 @@
 issue: 10
 status: frozen, not scored. No map of Norway's mires has been opened
 question: "Does the rule that places Britain's bogs once warm summers are kept bare of peat (thin_floor.yaml) beat the wettest ground on a map it has never met?"
-the map asked for: "AR50, the land resource map of NIBIO at 1:50,000, open under NLOD, its class of mire (myr). It is a judge, so it is asked for first (swarm's list for Fergus)"
+the map asked for: "AR50, the land resource map of NIBIO at 1:50,000, open under NLOD, its class of mire (myr). It is a judge, so it is asked for first (FergusFettes/swarm issue 16)"
 rule judged: "0:0.2:0:14.5 of thin_floor.py with 'tight and pits': tight ground, and on hills the share that pits find held, over a layer at 0.35 m letting down 0.2 mm a day; 0.81 m a day sideways over 200 m and 6 under it; no peat gathers while the warmest month is over 14.5 degC. Nothing is set for Norway"
 squares: "240 blocks of 10 km drawn from those whose middle lies in Norway south of the Arctic Circle, 8 squares of 1 km in each, 1,920 in all"
 inputs:
-  terrain: "Kartverket's bare-earth model at 50 m, in five parts a square as in Britain. Lakes are ground that lies level within 0.1 m"
+  terrain: "Kartverket's bare-earth model at 50 m, in five parts a square as in Britain. Lakes are ground that lies level within 0.1 m. The service used states no limits on access; the same heights are open as DTM1, CC BY 4.0"
   climate: "CHELSA v2.1, 1981 to 2010; change since the ice from Beyer et al. 2020, with no step from 1901-1930 to today. Evaporation by the sun with CHELSA's wind and damp from the day's lowest warmth, over the same sum's excess on Britain's squares by month (1.07 in summer to 1.41 in winter)"
   ground: "one rock, gneiss, and its sandy loam, with no drift. Norway's rock, drift and soil maps are not read, so what is told apart is told by climate and slope alone"
 score, set before the map is opened:

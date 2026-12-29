@@ -75,6 +75,8 @@ history.sea.LAID_M,"by drift, metres laid since the ice on ground under so many 
 history.sea.POND,"where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1)",prior,"landsim priors/water.yaml, 0 to 1",none,0.5
 history.peat.WASHED,"solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110",measured,"Li et al. 2018, table 1; Pawson et al. 2008, table 2",source,3.0
 history.peat.REACH_M,m of peat over which a fen lives on rain,prior,,none,1.0
+history.peat.SHUT,"mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes`",prior,,none,1e-12
+history.peat.BLANKET_WARMEST,"degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it",published,"Gallego-Sala and Prentice 2013, p. 152",secondhand,14.5
 history.peat.SPREAD,"swing of a month's rain, of its log",prior,,none,0.3
 history.peat.EVERY,years between moves of the ground (experiments/peat_nation.yaml),measured,,own,100
 history.peat.YEARS,years of water worked for each move (experiments/peat_nation.yaml),measured,,own,20

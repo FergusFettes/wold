@@ -202,7 +202,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 |---|---|---|---|---|
 | rules | 14 | 25 | 39 | 46 |
 | constants | 17 | 33 | 5 | 47 |
-| tables | 26 | 35 | 17 | 131 |
+| tables | 26 | 36 | 17 | 132 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -212,9 +212,9 @@ One number was mended since: water passes down through undrained marsh clay at $
 | 5, water | 145 | 57 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 71 | 31 | 44 % |
+| 8, through time | 73 | 32 | 44 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 435 | 224 | 51 % |
+| all | 437 | 225 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1208,6 +1208,8 @@ Half of wold is assumed. These are the assumptions known to move a result, and b
 
 **Which rules for bogs are right is not known.** The usual ones find where bogs are no better than rain does, begin them 5,130 years off and grow them too deep on hills. A second set can be had by name, never by default, and today's set must be shown beside it: it *fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where.* At 6,000 years ago the two differ by a factor of three in how much of the land is bog.
 
+Warm summers may be the missing part. wold grows as much bog on warm wet ground as on cool, and the map of Britain shows hardly any where the warmest month is over 14.5 °C. That is a published limit of blanket bog. With it, a trial set of rules beats the wettest ground on the building squares, England's and Wales's among them (`experiments/thin_floor.yaml`). The limit was drawn from a world map with Britain in it, and warm flat ground is also farmed ground, so Britain cannot prove it. Bogs of southern Norway are grown and frozen, to be judged by a map not yet opened (`experiments/norway_bogs.yaml`). It can be had by name, `cool`, and is no default.
+
 **When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
 
 **The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*
@@ -1638,7 +1640,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **the sea behind the rivers** (adapted; read: source). `level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year` *Source:* Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage. an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off. By the name `shore` a map run also takes the change of this level since today as that of the mean sea, any change of the tide in it.
 
-**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column.
+**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml).
 
 **ground a stream feeds** (prior; read: none). `L = sqrt(K * DEEP_M * SEASON_D / yield); near = mean over 50 m pixels of exp(-distance to the nearest stream / L), less the riverbank share` *Source:* own; the reach of a change of level in ground of diffusivity K D / S after time t. the share of the land that may draw on its stream, at the levels limited and lent.
 
@@ -1839,6 +1841,8 @@ Lookup tables and single numbers in the modules:
 | history.sea.POND | 0.5 | prior | none | where a fresh river stands at the coast, from mean sea level (0) to high water of springs (1) | landsim priors/water.yaml, 0 to 1 |
 | history.peat.WASHED | 3.0 | measured | source | solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110 | Li et al. 2018, table 1; Pawson et al. 2008, table 2 |
 | history.peat.REACH_M | 1.0 | prior | none | m of peat over which a fen lives on rain |  |
+| history.peat.SHUT | 1e-12 | prior | none | mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes` |  |
+| history.peat.BLANKET_WARMEST | 14.5 | published | secondhand | degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it | Gallego-Sala and Prentice 2013, p. 152 |
 | history.peat.SPREAD | 0.3 | prior | none | swing of a month's rain, of its log |  |
 | history.peat.EVERY | 100 | measured | own | years between moves of the ground (experiments/peat_nation.yaml) |  |
 | history.peat.YEARS | 20 | measured | own | years of water worked for each move (experiments/peat_nation.yaml) |  |

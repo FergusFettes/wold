@@ -88,10 +88,11 @@ def whole(args):
     first = lambda at: lambda age: {k: v[:arms] if k == "pet" else v for k, v in at(age).items()}  # noqa: E731
     p, at = take(z, s)
     rules, wet = dict(rules), {"told": True}
+    rain_fed = {"warmest": rules.pop("warmest")} if "warmest" in rules else {}  # of the bogs alone
     if rules.pop("sea"):  # of the fens alone
         b = Behind(*(z[f"s_{k}"].astype(float) for k in ("z", "sill", "far", "levels"))).some(s[z["floodplain"][s] > 0.01])
         wet = {"told": False, "river": b, "silt": b.silt(), "height": z["s_height"][s[z["floodplain"][s] > 0.01]]}
-    bog, lost = bogs(p, first(at), arms, **month(steps), **rules)
+    bog, lost = bogs(p, first(at), arms, **month(steps), **rules, **rain_fed)
     f, laid, plain = np.zeros(bog.shape, "f4"), np.zeros(bog.shape, "f4"), np.flatnonzero(z["floodplain"][s] > 0.01)
     if len(plain):
         q, at = take(z, s[plain])

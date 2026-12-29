@@ -64,3 +64,16 @@ def test_a_layer_that_shuts_and_a_warmest_month_act_on_a_bog_run():
     assert (run(closes=0.05) >= usual).all()
     with pytest.raises(ValueError, match="closes"):
         peat.bogs(_hill(), _air, closes=0.05)
+
+
+def test_the_cool_rules_reach_a_national_run(tmp_path):
+    from wold.history import nation
+
+    n, one = 2, np.ones((2, 1))
+    k, at = _air(0), np.array([[600, 300], [600, 301]])
+    p = dict(area=one, soil_depth=0.5 * one, height=5 * one, wetness=0 * one, to_channel=np.full(n, 280.0), slope=0.02 * one, tight=np.ones((n, 1), bool), texture=np.full((n, 1), "sandy_loam"))
+    change = np.stack([np.zeros((13, 12, 63, 34)), *np.ones((2, 13, 12, 63, 34))])
+    np.savez(tmp_path / "in.npz", at=at, **{f"p_{a}": v for a, v in p.items()}, **{f"k_{a}": v for a, v in k.items()}, k_sun=k["pet"], change=change, floodplain=np.zeros(n))
+    grow = lambda rules: nation.whole((tmp_path / "in.npz", np.arange(n), 1, 1, dict(rules, sea=False)))[1][-1, 0]  # noqa: E731
+    usual, cool = grow(peat.RULES["standard"]), grow(peat.RULES["cool"])
+    assert cool[0] == usual[0] > peat.BOG_M and cool[1] == 0 < usual[1]

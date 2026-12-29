@@ -4,6 +4,8 @@
 
 **Which rules for bogs are right is not known.** The usual ones find where bogs are no better than rain does, begin them 5,130 years off and grow them too deep on hills. A second set can be had by name, never by default, and today's set must be shown beside it: it *fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where.* At 6,000 years ago the two differ by a factor of three in how much of the land is bog.
 
+Warm summers may be the missing part. wold grows as much bog on warm wet ground as on cool, and the map of Britain shows hardly any where the warmest month is over 14.5 °C. That is a published limit of blanket bog. With it, a trial set of rules beats the wettest ground on the building squares, England's and Wales's among them (`experiments/thin_floor.yaml`). The limit was drawn from a world map with Britain in it, and warm flat ground is also farmed ground, so Britain cannot prove it. Bogs of southern Norway are grown and frozen, to be judged by a map not yet opened (`experiments/norway_bogs.yaml`). It can be had by name, `cool`, and is no default.
+
 **When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
 
 **The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*
