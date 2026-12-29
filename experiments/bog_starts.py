@@ -315,8 +315,8 @@ def score(path, store, ways, countries, out):
     land = (base >= 0).sum(1)
 
     print("=== 1. TIMING ON 14 BUILD PLACES (27 BUILD BASES, MIDDLE FIFTH part=2) ===")
-    print(f"{'arm':18s} {'sd':>2} {'n0':>2} {'sh9':>4} {'med':>5} {'gap':>4} {'W1':>5} {'dep':>5}  " + " ".join(f"{a//1000:3d}k" for a in EMP_AGES))
-    print(f"{'EMPIRICAL BASES':18s} {'-':>2} {'0':>2} {'-':>4} {'-':>5} {'0.00':>4} {'0':>5} {'-':>5}  " + " ".join(f"{v:4.2f}" for v in EMP_CDF))
+    print(f"{'arm':22s} {'sd':>2} {'n0':>2} {'sh9':>4} {'med':>5} {'gap':>4} {'W1':>5} {'dep':>5}  " + " ".join(f"{a//1000:3d}k" for a in EMP_AGES))
+    print(f"{'EMPIRICAL BASES':22s} {'-':>2} {'0':>2} {'-':>4} {'-':>5} {'0.00':>4} {'0':>5} {'-':>5}  " + " ".join(f"{v:4.2f}" for v in EMP_CDF))
     for n_i, arm in enumerate(arms):
         for a, seed in enumerate(seeds):
             ser = z["base_series"][a, n_i, :, :, 2]  # middle fifth
@@ -332,7 +332,7 @@ def score(path, store, ways, countries, out):
             w1 = float(np.abs(cdf - EMP_CDF).sum() * 1000.0)
             on_b = z["base_series"][a, n_i, -1] >= peat.BOG_M
             dep_b = float(np.median(z["base_series"][a, n_i, -1][on_b])) if on_b.any() else 0.0
-            print(f"{arm:18s} {seed:2d} {no0:2d} {sh9:4.2f} {np.median(mine):5.0f} {gap:4.2f} {w1:5.0f} {dep_b:4.2f}m  " + " ".join(f"{v:4.2f}" for v in cdf))
+            print(f"{arm:22s} {seed:2d} {no0:2d} {sh9:4.2f} {np.median(mine):5.0f} {gap:4.2f} {w1:5.0f} {dep_b:4.2f}m  " + " ".join(f"{v:4.2f}" for v in cdf))
 
     # --- 2. BUILD PEAT DEPTH PROBES (part == 1, 647 probes) ---
     pd_raw = np.load(ROOT / "checks/data/peat_depth.npz")
@@ -402,8 +402,10 @@ def score(path, store, ways, countries, out):
         lies = np.where(g.tight[1], on, np.where(g.high, g.held * on, 0.0))
         return (lies * g.there).mean(1) * g.free
 
-    # Reference arm 0 (`exp:off:all`) for paired deltas over the same 50 km block draws
+    # Reference arm 0 (and `asymp:once:all` if present) for paired deltas over the same 50 km block draws
     base_shares = {a: bog_share(z["map_depth"][a, 0], peat.BOG_M) for a in range(len(seeds))}
+    once_i = arms.index("asymp:once:all") if "asymp:once:all" in arms else -1
+    once_shares = {a: bog_share(z["map_depth"][a, once_i], peat.BOG_M) for a in range(len(seeds))} if once_i >= 0 else {}
 
     print("\n=== 3. NATIONAL BUILD PEAT MAP (7,971 squares, part == 1, 17.2% mapped) ===")
     for n_i, arm in enumerate(arms):
@@ -422,11 +424,15 @@ def score(path, store, ways, countries, out):
                 dw = [lead(b0, peaty, w, g.wet) - lead(base_shares[a], peaty, w, g.wet) for w in draws]
                 dc = [lead(b0, peaty, w, cold["drained"]) - lead(base_shares[a], peaty, w, cold["drained"]) for w in draws]
                 text.append(f"vs {arms[0]} wet {np.nanpercentile(dw, [5, 95]).round(1).tolist()} cdr {np.nanpercentile(dc, [5, 95]).round(1).tolist()}")
+            if once_i >= 0 and n_i != once_i:
+                dw1 = [lead(b0, peaty, w, g.wet) - lead(once_shares[a], peaty, w, g.wet) for w in draws]
+                dc1 = [lead(b0, peaty, w, cold["drained"]) - lead(once_shares[a], peaty, w, cold["drained"]) for w in draws]
+                text.append(f"vs asymp:once:all wet {np.nanpercentile(dw1, [5, 95]).round(1).tolist()} cdr {np.nanpercentile(dc1, [5, 95]).round(1).tolist()}")
             st = z["map_start"][a, n_i]
             ok_st = (st >= 0) & (z["map_depth"][a, n_i] >= peat.BOG_M)
             med_st = float(np.median(st[ok_st])) if ok_st.any() else 0.0
             f500 = 100 * float((st[ok_st] >= peat.START - 500).mean()) if ok_st.any() else 0.0
-            print(f"seed {seed} {arm:16s} (start med {med_st:.0f}, <500y {f500:.0f}%): " + "; ".join(text), flush=True)
+            print(f"seed {seed} {arm:22s} (start med {med_st:.0f}, <500y {f500:.0f}%): " + "; ".join(text), flush=True)
             if a == 0:
                 bins = [f"{lo}-{hi}d:{100*b0[cool&(deg>=lo)&(deg<hi)].mean():.1f}%(m{100*peaty[cool&(deg>=lo)&(deg<hi)].mean():.1f}%)" for lo, hi in SLOPE_BINS]
                 print("   cool slopes: " + ", ".join(bins), flush=True)
