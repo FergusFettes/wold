@@ -260,8 +260,11 @@ def score(forecast, mires):
         print(f"{where}: {len(i):,} squares, {100 * mire[i].mean():.1f} % mire")
         for n, arm in enumerate(z["arms"]):
             for seed, b in enumerate(z["bog"][:, n].astype(float)):
-                said = [f"{k} {lead(b, i, v):+.1f} {np.nanpercentile([lead(b, d[on[d]], v) for d in draws], [5, 95]).round(1).tolist()}" for k, v in rivals.items()]
-                print(f"  {arm}, seed {seed}: {100 * b[i].mean():.1f} % bog, {right(b[i], mire[i], z['wet'][i])[0]:.1f} % of it mire, over " + ", ".join(said) if b[i].sum() > 1 else f"  {arm}, seed {seed}: no bog")
+                if b[i].sum() > 1:
+                    said = [f"{k} {lead(b, i, v):+.1f} {np.nanpercentile([lead(b, d[on[d]], v) for d in draws], [5, 95]).round(1).tolist()}" for k, v in rivals.items()]
+                    print(f"  {arm}, seed {seed}: {100 * b[i].mean():.1f} % bog, {right(b[i], mire[i], z['wet'][i])[0]:.1f} % of it mire, over " + ", ".join(said))
+                else:
+                    print(f"  {arm}, seed {seed}: no bog")
 
 
 if __name__ == "__main__":

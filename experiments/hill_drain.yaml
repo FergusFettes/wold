@@ -1,0 +1,84 @@
+issue: 10
+status: building
+question: >
+  In thin_floor.yaml, the trial rule (0.81 m a day on hills >= 200 m, 6 m a day below 200 m, tight ground leaking 0.2 mm a day at 0.35 m, warmest <= 14.5 degC)
+  met the marks against the wettest ground, yet lost by 1.4 to 1.6 points to rain less evaporation and slope drainage under the same 14.5 degC limit.
+  Diagnostic decomposition on the building squares shows why: 0.81 m a day floods steep cool hills (61.8 % bog over 20 deg where 13.7 % is mapped) while the
+  200 m cliff dries cool Scottish lowlands (33.4 % grown for 46.5 % mapped). After the mound-length fix (#77), does restoring Svartberget's single published
+  hillside speed (HILL_K = 6.0 m a day everywhere, no 200 m cliff) with native shut tight ground (SOIL_M = 0.50 m) and double_slope (#83), implemented directly
+  in core.Places.slab_k and history.peat.bogs (no monkey-patching), clear steep slopes and beat rain less evaporation and slope drainage even under the same warmth limit?
+cheaper checks:
+  equivalence: "Built-in peat.bogs(..., side_k=HILL_K, clogs=CLOG_YR, clayey=...) matches the legacy Sloping subclass to 2.6e-18 m, with water conservation < 1e-9 mm."
+  warmth_coincidence: >
+    On 60 cool vs 60 warm wet building squares matched on spare rain (600-900 mm, < 8 deg; mapped 65.0 % vs 1.7 %), replacing annual mean water depth with
+    monthly warmth-weighted water depth and by_plant=True moved 1,000-yr warm bog only from 23.3 % to 21.7 %. Dropped as a replacement for the warmth limit.
+  scout_400: >
+    400 building squares (675 cool fifths, seed 0, warm squares zeroed), locally on 2 cores (11 min):
+    0.81/6_0.2_d0 gave 16.1 % bog, 77.0 % on cool slopes >= 15 deg (mapped 23.8 %), 30.9 % on cool < 6 deg (mapped 46.0 %), lead +3.5 over cool_drained;
+    6.0_shut35_d0 gave 16.7 % bog, 50.5 % steep, 44.9 % gentle, lead +6.4 (+2.9 pts at same amount);
+    6.0_shut35_d1 (double_slope=True) gave 13.7 % bog, 34.9 % steep, 38.8 % gentle, lead +8.7 (+5.2 pts).
+arms: "2x2 factorial on all 7,971 building squares, 3 paired seeds (0, 1, 2), all at side_k=6.0 m/d everywhere, clogs=5000 yr, washes=3.0, FAO-56 sun, warmest=14.5 degC: double_slope in {0, 1} x soil in {shut (0.50 m native tight), 0.2 (0.35 m perch leaking 0.2 mm/d)}. Combined as `tight shut, pits`, `tight and pits`, and `tight alone`."
+written before the national run:
+  0_shut_pits:
+    amount: "16.0 to 18.0 % of ground (17.2 mapped, 15.2 to 19.2 mark). MET"
+    lead_wettest: "+9.5 to +13.0 in all, +12 to +18 in England and Wales deep peat (85 to 115 squares' worth for 147 mapped). MET"
+    lead_cool_drained: "+0.5 to +2.5 in all three seeds (turning PR 85's -1.4 to -1.6 loss into a win)"
+    steep_cool: "bog on cool slopes >= 15 deg falls from ~55 % (PR 85) to 30 to 40 %"
+  1_shut_pits:
+    amount: "14.5 to 16.5 % of ground (near or inside the 15.2 % floor)"
+    lead_wettest: "+11.0 to +14.5 in all, +14 to +20 in England and Wales deep peat"
+    lead_cool_drained: "+2.0 to +4.5 in all three seeds, clear paired gain over PR 85 across 50 km blocks"
+    steep_cool: "bog on cool slopes >= 15 deg falls to 20 to 30 % (near mapped ~27 %)"
+  0_02_and_1_02:
+    amount: "12.5 to 14.5 % (d=0) and 11.0 to 13.0 % (d=1): both short of 15.2 %, with higher leads (+3 to +6 over cool_drained)"
+run: |
+  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/hill_drain.py grow ~/data/wold/out/in.npz ~/data/wold/natural $SWARM_JOB_SUMMARY/hill_drain.npz 32 0,1,2 0:shut:6.0:14.5 1:shut:6.0:14.5 0:0.2:6.0:14.5 1:0.2:6.0:14.5
+  uv run python experiments/hill_drain.py score IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz hill_drain.npz warm.npz seeds.npz
+result:  # seeds 0, 1, 2; all 7,971 build squares (part == 1); 17.2 % mapped; leads over wettest, drained, cool_wettest, cool_drained; ranges 5 to 95 % over 50 km blocks
+  marks: "amount 15.2 to 19.2 % of ground, lead over wettest >= 2.2 in all and in England and Wales deep peat, in every seed"
+  0_shut_pits:  # 0:shut:6.0:14.5 on tight, 0:0.2:6.0:14.5 on non-tight hills (`pits`)
+    amount: "16.2, 16.3, 16.3 % (1,289, 1,296, 1,299 for 1,373 mapped). MET in all three seeds"
+    lead_all: "wettest +8.3, +8.2, +8.0 (lowest 5 to 95 %: 2.2 to 15.0). MET; drained +2.5, +2.1, +1.9; cool_wettest +4.8, +4.6, +4.4; cool_drained -1.4, -1.5, -1.8 (-7.3 to 4.3). Paired vs PR 85 (0.81/6 m/d): wettest -2.4 to +1.8, cool_drained -2.6 to +2.0"
+    England_and_Wales_deep: "116, 116, 118 for 147 mapped; lead over wettest +10.2, +9.9, +10.1 (MET); cool_drained -4.5, -4.8, -4.3. England deep +12.6, +12.4, +12.4 (cool_drained +2.6, +2.3, +2.5); Wales deep +1.5, +1.5, +1.5"
+    cool_slopes_seed0: "0-3 deg 38.3 % (map 46.3, PR 85 31.3), 3-6 deg 46.8 (49.1, 41.2), 6-10 deg 49.9 (52.7, 50.0), 10-15 deg 42.8 (47.4, 51.4), 15-20 deg 32.5 (34.3, 50.8), 20-90 deg 26.4 (13.7, 61.8)"
+  1_shut_pits:  # same with double_slope=True
+    amount: "13.3, 13.4, 13.5 %. FAILS (under 15.2 %)"
+    lead_all: "wettest +8.8, +8.6, +8.1; cool_drained -1.5, -1.6, -2.1 (-7.9 to 5.3). England and Wales deep +15.1, +15.2, +15.3 (85 to 86 for 147)"
+    cool_slopes_seed0: "0-3 deg 35.1 %, 3-6 deg 41.9, 6-10 deg 40.9, 10-15 deg 32.3, 15-20 deg 23.7, 20-90 deg 14.8 (map 13.7)"
+  0_02_pits:  # 0.2 mm/d at 0.35 m on tight and hills, 6.0 m/d everywhere
+    amount: "13.7, 13.9, 14.1 %. FAILS (under 15.2 %)"
+    lead_all: "wettest +11.0, +10.8, +10.7; drained +4.9, +4.8, +4.3; cool_wettest +8.0, +7.5, +7.6; cool_drained +0.9, +0.8, +0.6. Paired gain over PR 85 strictly positive in all 3 seeds: wettest [0.5, 4.3], [0.3, 4.2], [0.2, 4.2]; cool_drained [0.3, 4.8], [0.4, 4.4], [0.2, 4.4]"
+    England_and_Wales_deep: "89, 89, 93 for 147; lead over wettest +16.3, +16.7, +14.4"
+  1_02_pits:  # same with double_slope=True
+    amount: "11.0, 11.3, 11.3 %. FAILS (under 15.2 %)"
+    lead_all: "wettest +11.5, +10.8, +10.7; cool_drained +3.1, +2.2, +2.1. Paired over PR 85 cool_drained [0.4, 7.7], [0.0, 7.0], [0.0, 7.2]"
+    England_and_Wales_deep: "63, 62, 65 for 147; lead over wettest +19.5, +19.5, +19.7"
+  tight_alone_summary: "0:shut alone 14.6 to 14.7 % (wet +8.9 to +9.2, cdr -1.0 to -0.7); 0:0.2 alone 12.2 to 12.5 % (wet +11.4 to +11.9, cdr +2.8 to +3.0); 1:0.2 alone 9.8 to 10.1 % (wet +12.0 to +13.1, cdr +4.1 to +5.1)"
+  why_shut_pits_trailed_cool_drained:  # exploratory diagnostic after scoring
+    cause: >
+      During the cooler early Holocene (11,700 to 10,000 BP in Beyer et al. 2020), squares whose warmest month today exceeds 14.5 degC were cooler than 14.5 degC,
+      grew bog, and kept much of it under slow anoxic rot (ROT = 1e-4 / yr) once summers warmed: 132.9, 136.8, 130.1 squares' worth on today's warm squares for 0_shut_pits
+      (only 25 % mapped peat) vs 94.8, 97.3, 94.7 for PR 85 and 0 for the static rival `cool_drained`.
+    on_cool_ground_alone:  # zeroing squares with today's warmest month > 14.5 degC, seeds 0, 1, 2
+      PR85_081: "15.4, 15.6, 15.8 % bog; lead over cool_drained -0.0, -0.1, -0.4 (-4.8 to +4.7)"
+      0_shut_pits: "14.5, 14.5, 14.7 % bog; lead over cool_drained +1.5, +1.5, +1.0 (-5.2 to +7.8); paired vs PR 85 -1.1 to +3.8"
+      1_shut_pits: "11.9, 12.0, 12.1 % bog; lead over cool_drained +2.2, +2.1, +1.5 (-4.9 to +8.7); paired vs PR 85 -1.6 to +5.6"
+      0_02_pits: "12.7, 12.9, 13.0 % bog; lead over cool_drained +3.5, +2.9, +2.3; paired vs PR 85 strictly positive [+0.7, +5.5] across all 3 seeds"
+  against_the_forecast: >
+    Amount (16.2 to 16.3 %) and steep-slope clearing (26.4 % on >20 deg vs 61.8 % in PR 85) matched the forecast for 0_shut_pits, and all three Britain marks were met in every seed.
+    Lead over wettest (+8.0 to +8.3, E&W +9.9 to +10.2) came in below the +9.5 to +13.0 foretold, and lead over cool_drained as grown (-1.4 to -1.8) missed the +0.5 to +2.5 forecast because
+    the 400-square scout had skipped warm squares and missed the 130 to 137 squares' worth of early-Holocene warm-ground relics. 1_shut_pits (13.3 to 13.5 %) fell below its 14.5 to 16.5 % forecast.
+norway_companion_frozen:  # same 1,920 southern Norway squares and rivals as norway_bogs.yaml; zero mire map opened; awaits FergusFettes/swarm#16
+  file: "experiments/norway_hill_drain.npz, sha256 ceb64597f113f1c9; scored with `experiments/norway_bogs.py score experiments/norway_hill_drain.npz MIRES.npz` once AR50 may be opened"
+  grown_pct:  # % of ground across all 1,920 squares / 1,493 wet squares (>= 1,000 mm), seeds 0, 1, 2
+    0_shut_pits: "all 5.4, 5.4, 5.4; wet 7.0, 7.0, 7.0 (for 11.3 / 14.5 in norway_bogs.npz)"
+    0_02_pits: "all 7.0, 7.0, 7.1; wet 9.0, 9.1, 9.1"
+    1_shut_pits: "all 3.6, 3.6, 3.6; wet 4.6, 4.6, 4.6"
+    1_02_pits: "all 4.8, 4.8, 4.9; wet 6.2, 6.2, 6.3"
+  expected_on_ar50:  # written before any Norwegian mire map is opened; primary arm is 0_shut_pits (the sole Britain-passing arm)
+    lead_wettest: "MET (> 2.2 pts in all 3 seeds, 5 to 95 % over 50 km blocks > 0), by +6 to +11 pts (higher than 0.81 m/d's +3 to +7 because 6 m/d clears Norway's steep slopes)"
+    lead_drained: "+1 to +5 pts on the 1,493 wet squares (ahead of norway_bogs.yaml's expected tie)"
+    amount: "nearer Norway's mapped mire share (5 to 7 % vs 11.3 % for 0.81 m/d)"
+jobs: "20261229T025859Z-ab19-hill-drain (Britain), 20261229T035438Z-f2fb-norway-hill-drain (Norway)"
+Cost: "rented box, 32 cores: Britain 54 minutes (3,226 s, 30.6 GB peak, 3 seeds, 4 arms x 7,971 squares); Norway 17 minutes (1,001 s, 11.6 GB peak, 3 seeds, 4 arms x 1,920 squares). Cheaper check: 400-square local scout (11 min, 2 cores)"
+credit: "as thin_floor.yaml and norway_bogs.yaml"
