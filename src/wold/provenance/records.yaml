@@ -923,7 +923,15 @@ rules:
     status: adapted
     cite: own
     read: own
-    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml)'
+    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml). With `clog_ratio`, off, young hillside conductivity relaxes asymptotically toward `side_k` instead of pure exponential decay; with `spread_parts`, off, bog spreads laterally across ordered terrain parts'
+  lateral spread of bog:
+    code: [history.peat.creep_rate]
+    equation: 'm a year = exp(a + b_s * slope_deg + b_f * fines_pct + b_l * lat) / 100'
+    status: published
+    cite: 'Juselius-Rajamaki et al. 2023, table 3 (27 mire margins in Finland, 61.8 to 69.3 N, CC BY)'
+    read: source
+    numbers: {100.0: 'cm in a metre'}
+    how: 'lateral paludification speed used when `spread_parts` couples ordered terrain parts inside a square (experiments/bog_starts.yaml)'
 
   ground a stream feeds:
     code: [engine.stream.reach, engine.stream.limits]
@@ -1301,7 +1309,11 @@ tables:     # lookup tables and single constants in the modules
   history.peat.BLANKET_WARMEST: {status: published, read: secondhand, cite: 'Gallego-Sala and Prentice 2013, p. 152', what: 'degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it'}
   history.peat.HILL_K: {status: adapted, read: source, cite: 'Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml)', what: 'm a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor'}
   history.peat.CLOG_YR: {status: adapted, read: data, cite: 'Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml)', what: 'years in which young mineral soil sideways conductivity falls by e toward HILL_K'}
+  history.peat.CLOG_RATIO: {status: measured, read: data, cite: 'Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, tables 5-6; pooled 5-40 cm subsurface fit with per-stratum intercepts, n=144; experiments/bog_starts.yaml)', what: 'ratio of fresh-moraine to mature subsurface conductivity for asymptotic clogging'}
+  history.peat.CLOG_ASYMP_YR: {status: measured, read: data, cite: 'Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, tables 5-6; same pooled 5-40 cm fit, dAIC=-12.3 over pure exponential; experiments/bog_starts.yaml)', what: 'relaxation timescale (years) of asymptotic mineral-soil clogging toward HILL_K'}
   history.peat.CORE_SCALE: {status: published, read: source, cite: 'Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml)', what: 'ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog'}
+  history.peat.CREEP: {status: published, read: source, cite: 'Juselius-Rajamaki et al. 2023, table 3 (CC BY)', what: 'regression coefficients for ln(cm a year) of lateral bog spread: intercept, slope (deg), fines (%), latitude (deg N)'}
+  history.peat.CREEP_FLOOR_M: {status: prior, cite: 'OS Terrain 50', what: 'm, minimum lateral step between adjacent terrain fifths (one 50 m pixel)'}
   history.peat.SPREAD: {status: prior, cite: '', what: "swing of a month's rain, of its log"}
   history.peat.EVERY: {status: measured, read: own, cite: '', what: 'years between moves of the ground (experiments/peat_nation.yaml)'}
   history.peat.YEARS: {status: measured, read: own, cite: '', what: 'years of water worked for each move (experiments/peat_nation.yaml)'}
