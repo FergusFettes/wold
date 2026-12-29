@@ -1,0 +1,33 @@
+issue: 63
+status: building
+commit: 0be9c93
+run: uv run python experiments/thin_peat.py
+question: Does a deeper underlying table lose thin bogs when slope drainage doubles?
+design: >
+  Synthetic reconstruction. The original weather, initial peat and exact grid
+  behind the reported 3/36 were unspecified. Start with 120 mm on silt loam,
+  vary ground height over the stream (5 or 1 m). The actual table moves.
+  Cross 900, 1140 and 1350 mm/year with 150, 300 and 600 m strips at
+  0, 5, 10 and 20% slope. Equal monthly rain before the common lognormal
+  weather draws. Temperature and PET peak in July, 8 +/- 6 C and
+  55 +/- 45 mm/month. Standard peat steps, washes 3 t/km2/year, 117
+  centuries, 20 water years each. Collapse means final peat below 10 mm.
+  Seeds 0, 1, 2 paired throughout. No balance residual reached 1e-7.
+collapses out of 36:
+  # slope multiplier, bounded litter path, counts by seed at 5 m, same at 1 m
+  - [1, false, [3, 4, 3], [1, 1, 1]]
+  - [2, false, [8, 10, 8], [3, 3, 3]]
+  - [1, true, [1, 1, 1], [1, 1, 1]]
+  - [2, true, [3, 3, 3], [3, 3, 3]]
+collapses by slope:
+  # same rows, columns 0, 5, 10, 20%, pooled over seeds (27 each), 5 m then 1 m
+  - [[0, 0, 3, 7], [0, 0, 0, 3]]
+  - [[0, 3, 7, 16], [0, 0, 3, 6]]
+  - [[0, 0, 0, 3], [0, 0, 0, 3]]
+  - [[0, 0, 3, 6], [0, 0, 3, 6]]
+reading: >
+  With doubled drainage the bounded rule avoids 5, 7 and 5 collapses
+  at 5 m and none at 1 m. The sensitivity recurs, the original counts
+  do not. The three losses left in each seed are at 900 mm/year.
+  The calculation changes both the path and the time counted as dry.
+  It cannot tell their contributions apart.
