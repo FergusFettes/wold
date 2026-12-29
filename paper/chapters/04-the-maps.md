@@ -137,14 +137,7 @@ $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (a
 
 **Riverbank.** The least and greatest width are assumed. For a channel drawn as a line we fit its direction locally and count the part of each pixel inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This keeps the area of a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
 
-**Estimated change for Britain (building).** The table gives the old cut of `gb-68f4a91` (230,292 squares at least half land). That cut lost 29 % of the area of narrow strips at 45°. We estimate that riverbank would rise from 0.641 % to about 0.673 % of the area and open water from 1.952 % to about 1.959 %. We have not recut Britain.
-
-The comparison of the old and new rules on the 2,790,612 channel pixels of `britain-recorded-3f8ee24f` at 50 m gave gains of 8.3 % for bank and 8.7 % for water on lines. We apply those averages only to the estimated contributions from lines in the old cut, leaving mapped water and its banks fixed.
-
-- About 61 % of riverbank came from lines, giving $0.641 × (1 + 0.61 × 0.083) = 0.673$ % after rounding.
-- Lines supplied 0.080 percentage points of open water, giving $1.952 + 0.080 × 0.087 = 1.959$ % after rounding.
-
-This assumes that the lines left after mapped rivers take precedence have the same mix of widths and directions as the comparison network. The comparison preceded the correction at channel ends. We assume that correction has little effect on national shares.
+The old rule lost up to 29 % of the water and bank area on narrow channels running at 45°. The table still gives the old cut of `gb-68f4a91`. We have yet to recut Britain with the corrected rule.
 
 **A habitat has an area and not a place** (`GAP 6`). What the store does not say is where in the square it lies.
 
