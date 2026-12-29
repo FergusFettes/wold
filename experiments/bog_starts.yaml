@@ -112,6 +112,7 @@ result:  # seeds 0, 1, 2; 7,971 build map squares (17.2 % mapped), 180 build-bas
     asymp:on:notill (1,226 twice). For asymp:on:all the lead over the wettest squares
     fell by 0.3, 0.1 and 0.0 points and the deep peat lead in England and Wales fell
     by 1.4, 1.0 and 1.2 points. Both leads missed forecast but cleared the map marks.
+    The exp:off:all depth of 0.41–0.43 m missed the forecast of 0.55–0.65 m.
     Model depth conditional on bog rose by 0.29, 0.21 and 0.30 m at the probes, further
     from the observed median of 0.38 m at the 215 probes with modelled bog (0.29 m across all 332). Letting till clog too left cover below the 15.2% floor.
   what_this_does_not_show: >
@@ -121,3 +122,53 @@ result:  # seeds 0, 1, 2; 7,971 build map squares (17.2 % mapped), 180 build-bas
 jobs: "20261229T081838Z-4efb-bog-starts (20261229T081657Z-50e3-bog-starts OOM-killed at 36 GB on 32 workers before freeing parent arrays)"
 Cost: "rented box, 24 cores: 40 minutes (2,409 s, 12.1 GB peak, 3 seeds, 6 arms x 3,958 active squares of 8,191 union); scoring 40 s locally. Cheaper checks: Maier 2021 4-age fit (< 1 s), 14-place diagnostic (2 min), 580-square 2x2 scout (21 min, 2 cores), 10-square short start (2 min)"
 credit: "Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011, CC BY 4.0); Juselius-Rajamaki et al. 2023 (CC BY); Beyer et al. 2020 (CC BY 4.0); HadUK-Grid and Terrain 50 (OGL v3.0)"
+
+single_arrival:
+  status: building
+  commit: a7ba6b6
+  job: 20261229T121951Z-7f31-bog-once
+  question: >
+    Does spread still bring the distribution closer if the front supplies 10 cm
+    only on first arrival? A receiving fifth already over 10 cm gets nothing.
+    The travel distance, climate gate and order of updates stay as above.
+  cheaper_check: >
+    Two slopes, 520 mm rain against 510 mm potential evaporation on the second.
+    Both fronts supplied 10 cm after 1,000 years. Only repeated supply kept
+    the second bog to today. Water residual below 1e-7 mm.
+  Cost: "16 workers, 284 s, 6949 MB peak, 3 paired seeds, 420 active squares of 628"
+  run: |
+    NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow IN.npz STORE once.npz 16 0,1,2 asymp:off:all asymp:on:all asymp:once:all squares=400
+    uv run python experiments/bog_starts.py score IN.npz STORE - - once.npz
+    uv run python experiments/bog_starts.py save IN.npz once.npz once.csv
+  design: >
+    Same forcing and profile as above. All 180 neighbourhood squares and 48 probe
+    squares plus the first 400 map squares after shuffling with seed 1.
+    The optional output name for save was added after the run. Joined once.csv
+    to bog_starts.csv by row and column after checking all six shared columns match.
+  results_in_seed_order:
+    median_start_bp_once_and_repeated: [5200, 5000, 5325]
+    places_missing_once_and_repeated: [0, 0, 0]
+    middle_fifth_starts_changed_of_180_once_vs_repeated: [3, 1, 3]
+    binned_years_off: [1654, 1583, 1940]
+    binned_years_repeated: [797, 1083, 1160]
+    binned_years_once: [797, 1083, 1297]
+    once_minus_off_rounded_years: [-857, -500, -643]
+    once_minus_repeated_rounded_years: [0, 0, 137]
+    map_fifths_with_bog_once_minus_repeated_of_2000: [-2, -1, -3]
+    depth_m_off: [0.79, 0.79, 0.79]
+    depth_m_repeated: [0.80, 0.79, 0.80]
+    depth_m_once: [0.80, 0.64, 0.80]
+  correction: >
+    The old score used build probes but indexed mapped peat before restricting
+    map membership. Its 332 probes include squares from the second map part.
+    Retain that record above but withdraw its standing as build-only evidence.
+    With both masks applied, 150 probes qualify (median 0.30 m), 101 have
+    modelled bog in each run (observed median 0.57 m). Depth remains too great.
+  reading: >
+    Repeated supply explains little of the timing gain. Prefer one arrival for
+    the next building comparison because local losses can then remove peat.
+    The map counts are raw fifths before area weights, not national cover.
+    The four coefficients and log link match Juselius-Rajamäki et al. (2023),
+    table 3 and equation 3 (doi 10.1111/gcb.16988). The assumed initial 10 cm
+    and use outside Finland remain uncertain. No individual age claim until
+    the build-only ages requested in FergusFettes/swarm#28 allow Mark 1.

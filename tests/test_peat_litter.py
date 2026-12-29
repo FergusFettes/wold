@@ -149,32 +149,27 @@ def test_spread_waits_for_distance_and_respects_the_mask():
     )
     cool_air = lambda age: {k: np.tile(v[:1], (2, 1)) for k, v in _air(age).items()}  # noqa: E731
     no_spread, lost0 = peat.bogs(pair, cool_air, every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO)
-    with_spread, lost1 = peat.bogs(
-        pair,
-        cool_air,
-        every=500,
-        years=4,
-        side_k=peat.HILL_K,
-        clogs=peat.CLOG_ASYMP_YR,
-        clog_ratio=peat.CLOG_RATIO,
-        spread_parts=2,
-        spread_rate=np.array([0.05, 0.05]),
-        spread_step=np.array([50.0, 50.0]),
-        spread_on=np.array([True, True]),
+    options = dict(
+        every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR,
+        clog_ratio=peat.CLOG_RATIO, spread_parts=2,
+        spread_rate=np.array([0.05, 0.05]), spread_step=np.array([50.0, 50.0]),
     )
-    blocked, lost2 = peat.bogs(
-        pair,
-        cool_air,
-        every=500,
-        years=4,
-        side_k=peat.HILL_K,
-        clogs=peat.CLOG_ASYMP_YR,
-        clog_ratio=peat.CLOG_RATIO,
-        spread_parts=2,
-        spread_rate=np.array([0.05, 0.05]),
-        spread_step=np.array([50.0, 50.0]),
-        spread_on=np.array([True, False]),
-    )
+    with_spread, lost1 = peat.bogs(pair, cool_air, **options)
+    blocked, lost2 = peat.bogs(pair, cool_air, spread_on=np.array([True, False]), **options)
+
+    def marginal(age):
+        air = cool_air(age)
+        air["pr"][1] = 520 / 12
+        return air
+
+    renewed, lost4 = peat.bogs(pair, marginal, **options)
+    once, lost3 = peat.bogs(pair, marginal, spread_once=True, **options)
+    assert max(lost3, lost4) < 1e-7
+    np.testing.assert_array_equal(once[:2], renewed[:2])
+    assert once[1, 0, 1] == peat.BOG_M
+    assert once[-1, 0, 1] < peat.BOG_M <= renewed[-1, 0, 1]
+    with pytest.raises(ValueError, match="spread_parts"):
+        peat.bogs(pair, cool_air, spread_once=True)
     np.testing.assert_array_equal(with_spread[0], no_spread[0])
     assert lost0 < 1e-7 and lost1 < 1e-7 and lost2 < 1e-7
     assert with_spread[-1, 0, 1] >= peat.BOG_M and with_spread[-1, 0, 1] > no_spread[-1, 0, 1]
