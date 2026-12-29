@@ -371,7 +371,9 @@ $$h = A^{0.3}$$
 
 $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The 1 is that of the program pyflwdir and is assumed here. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so great floodplains are too narrow. Beside the Thames the floodplain holds 62 % of the mapped river silt (`checks/LIMITS.md`).
 
-**Riverbank.** The least and greatest width are assumed. A strip narrower than a pixel keeps its true area. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
+**Riverbank.** The least and greatest width are assumed. For a channel drawn as a line we fit its direction locally and count the part of each pixel inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This keeps the area of a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
+
+The old rule lost up to 29 % of the water and bank area on narrow channels running at 45°. The table still gives the old cut of `gb-68f4a91`. We have yet to recut Britain with the corrected rule.
 
 **A habitat has an area and not a place** (`GAP 6`). What the store does not say is where in the square it lies.
 
@@ -1446,7 +1448,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **five parts of a square** (adapted; read: source). `ground that is neither water, bank nor floodplain, sorted by slope over the way to a channel, in equal parts; a channel is mapped water, or drains hollow_m2 / slope^2` *Source:* Montgomery and Foufoula-Georgiou 1993. the threshold is from one valley in California; the floor on slope is a guess (experiments/five_parts.yaml). The optional requirement that drained area peak along a row or column is a prior. On oblique spurs it can still give mean distances that differ by over 10% between pixel sizes (experiments/steep_hollows.yaml). The valleys option places inferred channels at local minima of slope on ground bending upwards, within valley_search_m along each axis of such a peak meeting the threshold. This prior passed on smooth artificial spurs only. It can miss a steep valley with no local slope minimum.
 
-**strips of water and bank** (prior; read: none). `bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side` a strip narrower than a pixel keeps its true area.
+**strips of water and bank** (prior; read: none). `bank strip = clip(bank_widths * W, bank_min_m, bank_max_m) on each side` for channels drawn as lines we fit the direction from connected pixels within two steps (sigma^2 = 2 pixels). We count the area of each pixel inside each strip, clipping both strips half a grid step beyond the terminal centres..
 
 **habitat classes** (prior; read: unread). `steep, else floodplain, else by height over the stream in band_edges_m` *Source:* bands follow the idea of Swenson et al. 2019. classes use the terrain's height over the stream, not its height over the water.
 

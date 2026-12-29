@@ -319,6 +319,193 @@ def _overlap(d, half, lo, hi):
     return np.clip(np.minimum(b, hi) - np.maximum(a, lo), 0, None) / (b - a)
 
 
+@numba.njit(inline="always")
+def _trap_cdf(x, a, b):
+    """CDF of the signed perpendicular distance across a square pixel, sum of Uniform[-a, a] and Uniform[-b, b] (0 <= a <= b)."""
+    u = abs(x)
+    if u <= b - a:
+        g = u / (2.0 * b)
+    elif u < b + a and a > 0.0:
+        t = b + a - u
+        g = 0.5 - 0.5 * t * t / (4.0 * a * b)
+    else:
+        g = 0.5
+    return 0.5 + (g if x >= 0.0 else -g)
+
+
+@numba.njit
+def _end_area(tc, tr, lo, hi, v, half):
+    """Clip a unit pixel in along/across coordinates to the finite strip."""
+    # Each half-plane can add at most one vertex to a convex polygon.
+    points = np.empty((8, 2))
+    out = np.empty_like(points)
+    n = 4
+    for i in range(n):
+        x = 0.5 if i in (1, 2) else -0.5
+        y = 0.5 if i >= 2 else -0.5
+        points[i, 0] = tc * x + tr * y
+        points[i, 1] = tc * y - tr * x
+    for axis, sign, bound in ((0, -1, -lo), (0, 1, hi), (1, -1, half + v), (1, 1, half - v)):
+        count = 0
+        for i in range(n):
+            prev = sign * points[(i - 1) % n, axis] - bound
+            curr = sign * points[i, axis] - bound
+            if (prev > 0) != (curr > 0):
+                t = prev / (prev - curr)
+                for j in range(2):
+                    start = points[(i - 1) % n, j]
+                    out[count, j] = start + t * (points[i, j] - start)
+                count += 1
+            if curr <= 0:
+                out[count, 0], out[count, 1] = points[i, 0], points[i, 1]
+                count += 1
+        points, out = out, points
+        n = count
+    twice_area = 0.0
+    for i in range(n):
+        twice_area += points[(i - 1) % n, 0] * points[i, 1] - points[i, 0] * points[(i - 1) % n, 1]
+    return 0.5 * abs(twice_area)
+
+
+@numba.njit
+def _line_shares(line, width, r0_arr, c0_arr, d_edt, res, bank_widths, bank_min, bank_max):
+    """Exact square-pixel water and bank shares of 1-pixel channels at any orientation.
+
+    Each channel pixel finds its local direction and perpendicular offset by Gaussian-weighted PCA over
+    connected channel pixels within two steps (sigma^2 = 2 pixels), and each nearby pixel integrates the
+    square overlap with the water and bank strips, both cut square across the channel at each end.
+    """
+    radius = 2
+    ny, nx = line.shape
+    nr = np.ones((ny, nx), np.float64)
+    nc = np.zeros((ny, nx), np.float64)
+    pshift = np.zeros((ny, nx), np.float64)
+    umin = np.zeros((ny, nx), np.float64)
+    umax = np.zeros((ny, nx), np.float64)
+    side = 2 * radius + 1
+    qr = np.empty(side * side, np.int64)
+    qc = np.empty(side * side, np.int64)
+    qd = np.empty(side * side, np.int64)
+    seen = np.zeros((side, side), np.uint8)
+    for r0 in range(ny):
+        for c0 in range(nx):
+            if not line[r0, c0]:
+                continue
+            for i in range(side):
+                for j in range(side):
+                    seen[i, j] = 0
+            head, tail = 0, 1
+            qr[0], qc[0], qd[0] = r0, c0, 0
+            seen[radius, radius] = 1
+            while head < tail:
+                r, c, dist = qr[head], qc[head], qd[head]
+                head += 1
+                if dist >= radius:
+                    continue
+                for dr in (-1, 0, 1):
+                    rr = r + dr
+                    if rr < 0 or rr >= ny:
+                        continue
+                    lr = rr - r0 + radius
+                    if lr < 0 or lr >= side:
+                        continue
+                    for dc in (-1, 0, 1):
+                        if dr == 0 and dc == 0:
+                            continue
+                        cc = c + dc
+                        if cc < 0 or cc >= nx:
+                            continue
+                        lc = cc - c0 + radius
+                        if lc < 0 or lc >= side:
+                            continue
+                        if not seen[lr, lc] and line[rr, cc]:
+                            seen[lr, lc] = 1
+                            qr[tail], qc[tail], qd[tail] = rr, cc, dist + 1
+                            tail += 1
+            if tail == 1:
+                continue
+            wsum, mr, mc = 0.0, 0.0, 0.0
+            for k in range(tail):
+                dr, dc = float(qr[k] - r0), float(qc[k] - c0)
+                wt = math.exp(-(dr * dr + dc * dc) / 4.0)
+                wsum += wt
+                mr += wt * dr
+                mc += wt * dc
+            mr /= wsum
+            mc /= wsum
+            vrr, vcc, vrc = 0.0, 0.0, 0.0
+            for k in range(tail):
+                dr, dc = float(qr[k] - r0), float(qc[k] - c0)
+                wt = math.exp(-(dr * dr + dc * dc) / 4.0)
+                dr -= mr
+                dc -= mc
+                vrr += wt * dr * dr
+                vcc += wt * dc * dc
+                vrc += wt * dr * dc
+            if vrr + vcc < 1e-12:
+                continue
+            ang = 0.5 * math.atan2(2.0 * vrc, vcc - vrr)
+            tc, tr = math.cos(ang), math.sin(ang)
+            n_r, n_c = tc, -tr
+            nr[r0, c0], nc[r0, c0] = n_r, n_c
+            pshift[r0, c0] = mr * n_r + mc * n_c
+            lo_u, hi_u = 0.0, 0.0
+            for k in range(tail):
+                u = (qr[k] - r0) * tr + (qc[k] - c0) * tc
+                if u < lo_u:
+                    lo_u = u
+                if u > hi_u:
+                    hi_u = u
+            umin[r0, c0], umax[r0, c0] = lo_u, hi_u
+
+    wshare = np.zeros((ny, nx), np.float64)
+    bank = np.zeros((ny, nx), np.float64)
+    for r in range(ny):
+        for c in range(nx):
+            r0, c0 = r0_arr[r, c], c0_arr[r, c]
+            w = width[r0, c0]
+            st = bank_widths * w
+            if st < bank_min:
+                st = bank_min
+            elif st > bank_max:
+                st = bank_max
+            hw = 0.5 * w
+            hi = hw + st
+            ps = pshift[r0, c0]
+            lo_u, hi_u = umin[r0, c0], umax[r0, c0]
+            um = -lo_u if -lo_u > hi_u else hi_u
+            if d_edt[r, c] > hi / res + 1.0 + abs(ps) + um:
+                continue
+            n_r, n_c = nr[r0, c0], nc[r0, c0]
+            tr, tc = -n_c, n_r
+            dr, dc = float(r - r0), float(c - c0)
+            u = dr * tr + dc * tc
+            v = dr * n_r + dc * n_c - ps
+            ax, ay = abs(n_c), abs(n_r)
+            extent = 0.5 * (ax + ay)
+            # Extend the terminal centre by half a raster step along the line.
+            step = 0.5 / max(ax, ay)
+            lo, upper = lo_u - step - u, hi_u + step - u
+            if lo >= extent or upper <= -extent or abs(v) >= hi / res + extent:
+                continue
+            if lo > -extent or upper < extent:
+                ws = _end_area(tc, tr, lo, upper, v, hw / res)
+                total = _end_area(tc, tr, lo, upper, v, hi / res)
+                wshare[r, c] = ws
+                bank[r, c] = max(0.0, total - ws)
+                continue
+            d = abs(v) * res
+            a = 0.5 * res * min(ax, ay)
+            b = 0.5 * res * max(ax, ay)
+            f0m, fwm, fhm = _trap_cdf(-d, a, b), _trap_cdf(hw - d, a, b), _trap_cdf(hi - d, a, b)
+            f0p, fwp, fhp = _trap_cdf(d, a, b), _trap_cdf(hw + d, a, b), _trap_cdf(hi + d, a, b)
+            ws = (fwm - f0m) + (fwp - f0p)
+            bk = (fhm - fwm) + (fhp - fwp)
+            wshare[r, c] = ws if ws > 0.0 else 0.0
+            bank[r, c] = bk if bk > 0.0 else 0.0
+    return wshare, bank
+
+
 @dataclass
 class Pixels:
     water: np.ndarray  # share of the pixel
@@ -531,9 +718,8 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
     if line.any():
         d, idx = ndimage.distance_transform_edt(~line, return_indices=True)
         w = width[tuple(idx)]
-        d = d * res
-        wshare = np.maximum(wshare, _overlap(d, half, 0.0, w / 2))
-        own = _overlap(d, half, w / 2, w / 2 + strip(w))
+        water_line, own = _line_shares(line, width, idx[0], idx[1], d, res, P["bank_widths"], P["bank_min_m"], P["bank_max_m"])
+        wshare = np.maximum(wshare, water_line)
         beside = np.where(own > bank, w, beside)
         bank = np.maximum(bank, own)
     bank = np.minimum(bank, 1 - wshare)

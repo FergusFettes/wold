@@ -35,6 +35,79 @@ def test_riverbank_area_matches_its_rule():
     np.testing.assert_allclose(bank, 2 * np.clip(w, 5, 30), rtol=0.05)
 
 
+@pytest.mark.parametrize("res", [50.0, 25.0, 12.5])
+@pytest.mark.parametrize("width", [6.0, 20.0])
+@pytest.mark.parametrize("angle", [0, 20, 45])
+def test_oriented_river_keeps_true_water_and_bank_area(res, width, angle):
+    from wold.grid import YEAR_S
+
+    span = 8000.0
+    n = round(span / res)
+    th = np.radians(angle)
+    y, x = np.mgrid[0:n, 0:n] * res
+    dx, dy = x - span / 2, y - span / 2
+    along = dx * np.cos(th) + dy * np.sin(th)
+    across = -dx * np.sin(th) + dy * np.cos(th)
+    z = 100.0 - 0.01 * along + 0.1 * np.abs(across)
+    grid = Grid("EPSG:27700", res, 0, 0, span, span)
+    flow = (width / habitat.P["width_coef"]) ** 2 / habitat.P["bankfull_x_mean"] * YEAR_S / 1e3
+    s = np.linspace(-span, span, 400)
+    rx = span / 2 + s * np.cos(th)
+    ry = span - (span / 2 + s * np.sin(th))
+    river = habitat.Rivers([(rx, ry, np.full_like(s, 100.0), np.full_like(s, flow), s[-1] - s)])
+    px = habitat.classify(z, grid, np.zeros((n, n), bool), 1e-6, river)
+    length = 4000.0
+    window = (along > -length / 2) & (along <= length / 2) & (np.abs(across) < 500.0)
+    water_per_m = px.water[window].sum() * res**2 / length
+    bank_per_m = px.bank[window].sum() * res**2 / length
+    want_bank = 2 * np.clip(width, habitat.P["bank_min_m"], habitat.P["bank_max_m"])
+    assert water_per_m == pytest.approx(width, rel=0.03)
+    assert bank_per_m == pytest.approx(want_bank, rel=0.03)
+    assert (px.water >= 0).all() and (px.bank >= 0).all() and (px.water + px.bank <= 1 + 1e-12).all()
+
+
+def test_line_shares_handles_heads_bends_and_isolated_pixels():
+    from scipy import ndimage
+
+    def run(line, res=50.0, width=6.0):
+        d, idx = ndimage.distance_transform_edt(~line, return_indices=True)
+        return habitat._line_shares(line, np.full(line.shape, width), idx[0], idx[1], d, res, 1.0, 5.0, 30.0)
+
+    # Finite horizontal line: no leakage behind head, exact total area
+    head = np.zeros((100, 140), bool)
+    head[50, 30:110] = True
+    for res, width in [(50.0, 6.0), (12.5, 20.0)]:
+        w, b = run(head, res, width)
+        for share in (w, b):
+            assert not share[:, :30].any()
+            assert not share[:, 110:].any()
+        assert w.sum() * res / 80 == pytest.approx(width)
+        assert b.sum() * res / 80 == pytest.approx(2 * width)
+
+    # Diagonal ends cut through pixels. Each of the 80 steps spans a pixel diagonal.
+    diagonal = np.eye(140, dtype=bool)
+    diagonal[:30] = diagonal[110:] = False
+    w, b = run(diagonal, 12.5, 20.0)
+    assert w[29, 30] + b[29, 30] == pytest.approx(0.5)
+    assert w.sum() * 12.5 / (80 * np.sqrt(2)) == pytest.approx(20.0)
+    assert b.sum() * 12.5 / (80 * np.sqrt(2)) == pytest.approx(40.0)
+
+    # Isolated single pixel: falls back cleanly without NaN
+    one = np.zeros((11, 11), bool)
+    one[5, 5] = True
+    w, b = run(one)
+    assert w[5, 5] == pytest.approx(6.0 / 50.0) and b[5, 5] == pytest.approx(12.0 / 50.0)
+    assert np.isfinite(w).all() and np.isfinite(b).all()
+
+    # 90-degree bend keeps area within 3 %
+    bend = np.zeros((120, 120), bool)
+    bend[30, 30:81] = True
+    bend[30:81, 80] = True
+    w, b = run(bend)
+    assert w.sum() * 2500 / (100 * 50.0) == pytest.approx(6.0, rel=0.03)
+    assert b.sum() * 2500 / (100 * 50.0) == pytest.approx(12.0, rel=0.03)
+
+
 def test_context_rivers_bring_water_in():
     river = habitat.Rivers([(np.full(301, 1505.0), np.linspace(3005, -5, 301), np.linspace(400, 409, 301), np.linspace(400, 409, 301) * 300, np.arange(300, -1, -1) * 10.0)])
     dry = habitat.classify(valley(), F, np.zeros(F.shape, bool), 300.0)

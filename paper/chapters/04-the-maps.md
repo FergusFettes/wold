@@ -135,7 +135,9 @@ $$h = A^{0.3}$$
 
 $h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The 1 is that of the program pyflwdir and is assumed here. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so great floodplains are too narrow. Beside the Thames the floodplain holds 62 % of the mapped river silt (`checks/LIMITS.md`).
 
-**Riverbank.** The least and greatest width are assumed. A strip narrower than a pixel keeps its true area. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
+**Riverbank.** The least and greatest width are assumed. For a channel drawn as a line we fit its direction locally and count the part of each pixel inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This keeps the area of a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
+
+The old rule lost up to 29 % of the water and bank area on narrow channels running at 45°. The table still gives the old cut of `gb-68f4a91`. We have yet to recut Britain with the corrected rule.
 
 **A habitat has an area and not a place** (`GAP 6`). What the store does not say is where in the square it lies.
 
