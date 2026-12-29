@@ -94,6 +94,9 @@ def test_side_k_and_clogs_drain_slopes_and_match_the_engine_mark():
     assert lost0 < 1e-7 and lost1 < 1e-7
     assert drained[-1, 0, 0] < plain[-1, 0, 0]  # non-clayey drains much faster and grows less bog
     assert drained[-1, 0, 1] > drained[-1, 0, 0]  # clayey stays slower than HILL_K * exp(age/clogs)
+    # clayey also applies when side_k is set with clogs=0
+    k_noclog = peat._hill_k(steep, peat.HILL_K, 0.0, np.array([False, True]), 0)
+    assert k_noclog[0, 0] == pytest.approx(peat.HILL_K) and k_noclog[1, 0] < peat.HILL_K
     # Validation guards
     with pytest.raises(ValueError, match="clogs"):
         peat.bogs(steep, _air, clogs=peat.CLOG_YR)
@@ -184,3 +187,84 @@ def test_spread_waits_for_distance_and_respects_the_mask():
         peat.bogs(pair, cool_air, spread_parts=3, spread_rate=np.ones(2), spread_step=np.ones(2))
     with pytest.raises(ValueError, match="spread_parts"):
         peat.bogs(pair, cool_air, spread_rate=np.ones(2))
+    with pytest.raises(ValueError, match="raw_k"):
+        peat.bogs(pair, cool_air, raw_k=-0.1)
+    with pytest.raises(ValueError, match="raw_k"):
+        peat.bogs(pair, cool_air, raw_k=peat.SEDGE_K, by_plant=True)
+
+
+def test_raw_k_slows_mineral_initiation_only_and_spread_carries_leftover_time():
+    # raw_k slows accumulation on bare mineral soil (< BOG_M) and stops acting once bog >= BOG_M
+    water = np.full((2, 2), 0.05)
+    mineral = np.array([0.0, 0.25])
+    plain = peat.thicken(mineral, water, 8.0, 100)
+    slow = peat.thicken(mineral, water, 8.0, 100, raw_k=peat.SEDGE_K)
+    assert slow[0] < plain[0]
+    np.testing.assert_allclose(slow[1], plain[1])
+    np.testing.assert_allclose(peat.thicken(mineral, water, 8.0, 100, raw_k=0.0), plain)
+
+    # 3-part spread carries only remaining time after part 1 crosses (no free full-interval chaining)
+    one = np.ones((3, 1))
+    tri = peat.Places(
+        ["wet0", "mid1", "dry2"],
+        ["lower_slope"],
+        one,
+        0.5 * one,
+        20 * one,
+        0 * one,
+        np.full((3, 1), "sandy_loam"),
+        slope=np.array([[0.005], [0.35], [0.35]]),
+        to_channel=np.array([300.0, 50.0, 50.0]),
+        tight=np.ones((3, 1), bool),
+    )
+    cool_air = lambda age: {k: np.tile(v[:1], (3, 1)) for k, v in _air(age).items()}  # noqa: E731
+    # Rate 0.06 m/yr over 50 m takes 833.3 yr per fifth -> part 0 initiates in step 0 (0..1000 yr),
+    # part 1 crosses at 833.3 yr with 166.7 yr left (10 m into part 2), so part 2 must NOT arrive in step 0;
+    # without the leftover-time cap it would chain across both fifths in step 0.
+    b1000, lost = peat.bogs(
+        tri, cool_air, every=1000, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO,
+        spread_parts=3, spread_rate=np.full(3, 0.06), spread_step=np.full(3, 50.0), spread_once=True,
+    )
+    assert lost < 1e-7
+    assert b1000[0, 0, 0] >= peat.BOG_M and b1000[0, 0, 1] == peat.BOG_M and b1000[0, 0, 2] < peat.BOG_M
+    assert b1000[1, 0, 2] >= peat.BOG_M
+
+
+def test_replenished_middle_part_passes_interval_time_downstream():
+    # With spread_once=False, a previously crossed middle fifth that loses its peat below BOG_M
+    # and is replenished must still pass `dt` onward so part 2 can receive bog.
+    one = np.ones((3, 1))
+    tri = peat.Places(
+        ["wet0", "marginal1", "dry2"],
+        ["lower_slope"],
+        one,
+        0.5 * one,
+        20 * one,
+        0 * one,
+        np.full((3, 1), "sandy_loam"),
+        slope=np.array([[0.01], [0.25], [0.25]]),
+        to_channel=np.array([300.0, 60.0, 60.0]),
+        tight=np.ones((3, 1), bool),
+    )
+
+    def marginal_mid(age):
+        air = {k: np.tile(v[:1], (3, 1)) for k, v in _air(age).items()}
+        air["pr"][1] = 520 / 12  # pr > pet (510 mm), yet marginal1 loses peat below BOG_M each step
+        return air
+
+    opts = dict(
+        every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO,
+        spread_parts=3, spread_rate=np.full(3, 0.05), spread_step=np.full(3, 50.0),
+    )
+    renewed, lost0 = peat.bogs(tri, marginal_mid, spread_once=False, **opts)
+    once, lost1 = peat.bogs(tri, marginal_mid, spread_once=True, **opts)
+    assert max(lost0, lost1) < 1e-7
+    # Step 1 (1,000 yr): part 1 crosses at 50 m exactly (leftover = 0) and arrives at BOG_M.
+    assert renewed[1, 0, 1] == peat.BOG_M and renewed[1, 0, 2] < peat.BOG_M
+    # Step 2 (1,500 yr): part 1 loses peat without replenishment (proving had_bog[1] is False),
+    # while with spread_once=False it is replenished and passes dt=500 yr to part 2 (25 m of 50 m).
+    assert once[2, 0, 1] < peat.BOG_M and renewed[2, 0, 1] == peat.BOG_M and renewed[2, 0, 2] < peat.BOG_M
+    # Step 3 (2,000 yr): after a second replenished step, part 2 crosses 50 m and receives bog,
+    # whereas spread_once=True leaves part 2 without bog.
+    assert renewed[3, 0, 2] >= peat.BOG_M and renewed[-1, 0, 2] >= peat.BOG_M
+    assert once[3, 0, 2] < peat.BOG_M and once[-1, 0, 2] < peat.BOG_M

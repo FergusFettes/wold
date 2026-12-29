@@ -40,7 +40,9 @@ from wold.settings import PROFILES
 
 ROOT = Path(__file__).parents[1]
 CLAYEY_ALL = ("till", "glaciolacustrine", "marine_estuarine", "lacustrine", "other_diamicton")
+CLAYEY_CTILL = ("clayey_till", "glaciolacustrine", "marine_estuarine", "lacustrine", "other_diamicton")
 CLAYEY_NOTILL = ("glaciolacustrine", "marine_estuarine", "lacustrine")
+RAW_K = {"": 0.0, "raw37": peat.PLANTS[1][1], "raw57": peat.SEDGE_K}
 SAND = dict(sand=92, loamy_sand=82, sandy_loam=58, loam=43, silt_loam=17, sandy_clay_loam=58, clay_loam=32, silty_clay_loam=10, sandy_clay=52, silty_clay=6, clay=22)
 
 # Committed empirical CDF of the 14 build places from experiments/bog_mark_time.txt
@@ -51,9 +53,13 @@ SLOPE_BINS = ((0, 3), (3, 6), (6, 10), (10, 15), (15, 20), (20, 90))
 
 
 def _parse(arm: str):
-    clog, spread, clay = arm.split(":")
-    assert clog in ("exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "notill")
-    return clog, spread, clay
+    clog, spread, clay, *extra = arm.split(":")
+    raw = next((e for e in extra if e.startswith("raw")), "")
+    bp = "bp" in extra
+    ds = "ds" in extra
+    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds"}
+    return clog, spread, clay, RAW_K[raw], bp, ds
 
 
 def save(path, out, target=SAVED):
@@ -96,7 +102,7 @@ def mark(table):
 
 def _one(args):
     path, s, way, drain, pslope, there, tight_m, hill_m, clayey_flag, fines, lat, arm, seed = args
-    clog, spread_on, _ = _parse(arm)
+    clog, spread_on, _, raw_k, bound_peat, double_slope = _parse(arm)
     n, m = len(s), way.shape[1]
     with np.load(path) as z:
         p_all, at_fn = nation.take(z, s)
@@ -132,7 +138,7 @@ def _one(args):
         eligible = there & (tight_m | hill_m)
         spread_kw = dict(spread_once=spread_on == "once", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
-    clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR
+    clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
     clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
     # Reproduce the PR 88 comparison, including its single slope and hill layer.
     pet = {"warmth": 0, "sun": 1}[PROFILES["integration"].evaporation]
@@ -143,9 +149,12 @@ def _one(args):
         seed=seed,
         washes=peat.WASHED,
         warmest=peat.BLANKET_WARMEST,
+        bound_peat=bound_peat,
+        double_slope=double_slope,
         side_k=peat.HILL_K,
         clogs=clogs,
         clog_ratio=clog_ratio,
+        raw_k=raw_k,
         clayey=clay_f,
         **spread_kw,
         **nation.month(20),
@@ -198,14 +207,14 @@ def grow(path, store, out, processes, seeds, *arms):
 
     rock_idx = np.nan_to_num(f["bedrock_class"][r, c]).astype(int)
     drift_idx = np.nan_to_num(f["superficial_class"][r, c]).astype(int)
-    clay_map = {
-        "all": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_ALL]),
-        "notill": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_NOTILL]),
-    }
-
     ru = np.nan_to_num(ft["rock_unit"][r, c]).astype(int)
     du = np.nan_to_num(ft["drift_unit"][r, c]).astype(int)
     du_c = np.where(np.isin(du, [DRIFT_UNITS.index(v) for v in LAID]), 0, du)
+    clay_map = {
+        "all": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_ALL]),
+        "ctill": np.isin(du_c, [DRIFT_UNITS.index(k) for k in CLAYEY_CTILL]),
+        "notill": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_NOTILL]),
+    }
     own, below, down = flows(ru, du_c)
     fall = np.where(there, pslope, 0.0) / (2 * to_ch_all[s_all][:, None])
     spare_sun = (pr_all[s_all] - sun_all[s_all]) / 365.25
@@ -306,8 +315,8 @@ def score(path, store, ways, countries, out):
     land = (base >= 0).sum(1)
 
     print("=== 1. TIMING ON 14 BUILD PLACES (27 BUILD BASES, MIDDLE FIFTH part=2) ===")
-    print(f"{'arm':18s} {'sd':>2} {'n0':>2} {'sh9':>4} {'med':>5} {'gap':>4} {'W1':>5} {'dep':>5}  " + " ".join(f"{a//1000:3d}k" for a in EMP_AGES))
-    print(f"{'EMPIRICAL BASES':18s} {'-':>2} {'0':>2} {'-':>4} {'-':>5} {'0.00':>4} {'0':>5} {'-':>5}  " + " ".join(f"{v:4.2f}" for v in EMP_CDF))
+    print(f"{'arm':22s} {'sd':>2} {'n0':>2} {'sh9':>4} {'med':>5} {'gap':>4} {'W1':>5} {'dep':>5}  " + " ".join(f"{a//1000:3d}k" for a in EMP_AGES))
+    print(f"{'EMPIRICAL BASES':22s} {'-':>2} {'0':>2} {'-':>4} {'-':>5} {'0.00':>4} {'0':>5} {'-':>5}  " + " ".join(f"{v:4.2f}" for v in EMP_CDF))
     for n_i, arm in enumerate(arms):
         for a, seed in enumerate(seeds):
             ser = z["base_series"][a, n_i, :, :, 2]  # middle fifth
@@ -323,7 +332,7 @@ def score(path, store, ways, countries, out):
             w1 = float(np.abs(cdf - EMP_CDF).sum() * 1000.0)
             on_b = z["base_series"][a, n_i, -1] >= peat.BOG_M
             dep_b = float(np.median(z["base_series"][a, n_i, -1][on_b])) if on_b.any() else 0.0
-            print(f"{arm:18s} {seed:2d} {no0:2d} {sh9:4.2f} {np.median(mine):5.0f} {gap:4.2f} {w1:5.0f} {dep_b:4.2f}m  " + " ".join(f"{v:4.2f}" for v in cdf))
+            print(f"{arm:22s} {seed:2d} {no0:2d} {sh9:4.2f} {np.median(mine):5.0f} {gap:4.2f} {w1:5.0f} {dep_b:4.2f}m  " + " ".join(f"{v:4.2f}" for v in cdf))
 
     # --- 2. BUILD PEAT DEPTH PROBES (part == 1, 647 probes) ---
     pd_raw = np.load(ROOT / "checks/data/peat_depth.npz")
@@ -393,8 +402,10 @@ def score(path, store, ways, countries, out):
         lies = np.where(g.tight[1], on, np.where(g.high, g.held * on, 0.0))
         return (lies * g.there).mean(1) * g.free
 
-    # Reference arm 0 (`exp:off:all`) for paired deltas over the same 50 km block draws
+    # Reference arm 0 (and `asymp:once:all` if present) for paired deltas over the same 50 km block draws
     base_shares = {a: bog_share(z["map_depth"][a, 0], peat.BOG_M) for a in range(len(seeds))}
+    once_i = arms.index("asymp:once:all") if "asymp:once:all" in arms else -1
+    once_shares = {a: bog_share(z["map_depth"][a, once_i], peat.BOG_M) for a in range(len(seeds))} if once_i >= 0 else {}
 
     print("\n=== 3. NATIONAL BUILD PEAT MAP (7,971 squares, part == 1, 17.2% mapped) ===")
     for n_i, arm in enumerate(arms):
@@ -413,14 +424,17 @@ def score(path, store, ways, countries, out):
                 dw = [lead(b0, peaty, w, g.wet) - lead(base_shares[a], peaty, w, g.wet) for w in draws]
                 dc = [lead(b0, peaty, w, cold["drained"]) - lead(base_shares[a], peaty, w, cold["drained"]) for w in draws]
                 text.append(f"vs {arms[0]} wet {np.nanpercentile(dw, [5, 95]).round(1).tolist()} cdr {np.nanpercentile(dc, [5, 95]).round(1).tolist()}")
+            if once_i >= 0 and n_i != once_i:
+                dw1 = [lead(b0, peaty, w, g.wet) - lead(once_shares[a], peaty, w, g.wet) for w in draws]
+                dc1 = [lead(b0, peaty, w, cold["drained"]) - lead(once_shares[a], peaty, w, cold["drained"]) for w in draws]
+                text.append(f"vs asymp:once:all wet {np.nanpercentile(dw1, [5, 95]).round(1).tolist()} cdr {np.nanpercentile(dc1, [5, 95]).round(1).tolist()}")
             st = z["map_start"][a, n_i]
             ok_st = (st >= 0) & (z["map_depth"][a, n_i] >= peat.BOG_M)
             med_st = float(np.median(st[ok_st])) if ok_st.any() else 0.0
             f500 = 100 * float((st[ok_st] >= peat.START - 500).mean()) if ok_st.any() else 0.0
-            print(f"seed {seed} {arm:16s} (start med {med_st:.0f}, <500y {f500:.0f}%): " + "; ".join(text), flush=True)
-            if a == 0:
-                bins = [f"{lo}-{hi}d:{100*b0[cool&(deg>=lo)&(deg<hi)].mean():.1f}%(m{100*peaty[cool&(deg>=lo)&(deg<hi)].mean():.1f}%)" for lo, hi in SLOPE_BINS]
-                print("   cool slopes: " + ", ".join(bins), flush=True)
+            print(f"seed {seed} {arm:22s} (start med {med_st:.0f}, <500y {f500:.0f}%): " + "; ".join(text), flush=True)
+            bins = [f"{lo}-{hi}d:{100*b0[cool&(deg>=lo)&(deg<hi)].mean():.1f}%(m{100*peaty[cool&(deg>=lo)&(deg<hi)].mean():.1f}%)" for lo, hi in SLOPE_BINS]
+            print("   cool slopes: " + ", ".join(bins), flush=True)
 
 
 if __name__ == "__main__":
