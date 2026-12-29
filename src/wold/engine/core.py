@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "2a0a19839d83"  # scripts/compiled_with.py
+_COMPILED_WITH = "56611d7ad7ca"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -141,6 +141,16 @@ def _full(base, sy, loose):
     """Water (mm) held over a floor when the ground is full."""
     zl = min(_LOOSE_M, base) if loose > 0 else 0.0
     return 1000 * (sy * base + (_LOOSE_YIELD - sy) * (zl - zl * zl / (2 * _LOOSE_M)))
+
+
+@nb.njit(cache=True)
+def _sloped(level, sea, mound):
+    """The water table (m over the stream) where the ground stands `mound` times the place's mean height, from its `level` were it flat. What stands
+    over the stream, or over the `sea` (m; none, minus infinity) where that is higher, rises with the ground; what lies below stays flat."""
+    if mound == 1.0:
+        return level
+    floor = max(sea, 0.0)
+    return floor + (level - floor) * mound if level > floor else level
 
 
 @nb.njit(cache=True)
@@ -345,6 +355,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
             for u in feeds[starts[j] : starts[j + 1]]:
                 purse[r, j, m] += max(purse[r, u, m] + gave[r, u, m], 0.0) * land[u] / land[j]
             left, limited, sent = np.inf if free[j] else purse[r, j, m], table_level[r] >= 3, flux[r, j, 3]
+            tidal = 2 <= table_level[r] <= 3  # the sea stands under the table only at these levels
             for h in range(H):
                 wet[r, j, h] = 0.0
                 deep[r, j, h] = 0.0 if table_level[r] > 0 and area[g, j, h] > 0 else np.nan
@@ -368,16 +379,12 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                                 break
                     p, e0 = pr[r, j, m] * dt, pet[r, j, m] * dt
                     reach, below = 0.0, 0.0
-                    river = 2 <= table_level[r] <= 3 and by_river[h]
+                    river = tidal and by_river[h]
                     if table_level[r] > 0:
                         if river:
                             level = stage[r, j, m]
                         else:
-                            level = table[r, j] / (1000 * sy[g, j])
-                            if mound[g, j, h] != 1.0:
-                                base_h = max(sea[g, j] / (1000 * sy[g, j]), 0.0) if 2 <= table_level[r] <= 3 and sea[g, j] > -np.inf else 0.0
-                                if level > base_h:
-                                    level = base_h + (level - base_h) * mound[g, j, h]
+                            level = _sloped(table[r, j] / (1000 * sy[g, j]), sea[g, j] / (1000 * sy[g, j]) if tidal else -np.inf, mound[g, j, h])
                         below = max(height[g, j, h] - level, 0.0)
                         perched = base[g, j, h] > 0 and not river and held[r, j, h] > EMPTY_MM
                         if perched:
@@ -461,12 +468,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                         held[r, j, h] = x - over - leak - down
                         if mean:
-                            end_level = table[r, j] / (1000 * sy[g, j])
-                            if mound[g, j, h] != 1.0:
-                                base_h = max(sea[g, j] / (1000 * sy[g, j]), 0.0) if 2 <= table_level[r] <= 3 and sea[g, j] > -np.inf else 0.0
-                                if end_level > base_h:
-                                    end_level = base_h + (end_level - base_h) * mound[g, j, h]
-                            ends = max(height[g, j, h] - end_level, 0.0)
+                            ends = max(height[g, j, h] - _sloped(table[r, j] / (1000 * sy[g, j]), sea[g, j] / (1000 * sy[g, j]) if tidal else -np.inf, mound[g, j, h]), 0.0)
                             if held[r, j, h] > EMPTY_MM:
                                 ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
                             gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
@@ -508,7 +510,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     if limited and out < 0:
                         out = max(near[r, j] * out, -max(left, 0.0))
                         table[r, j], left = was - out, left + out
-                    if 2 <= table_level[r] <= 3 and table[r, j] < sea[g, j]:
+                    if tidal and table[r, j] < sea[g, j]:
                         out -= sea[g, j] - table[r, j]
                         table[r, j] = sea[g, j]
                     if downhill and out > 0:  # ground water comes out over the foot of the slope, evenly; what no floor there has room for goes on to the stream
@@ -952,33 +954,22 @@ class Engine:
         """Depth (m) to water held over the floors: `held` is mm, (places, habitats) or, where each run has its own ground, with runs first."""
         return np.vectorize(_depth)(held, self._base, self._held_yield, self._loose)
 
-    def table_level(self, height: np.ndarray, table: np.ndarray | None = None) -> np.ndarray:
-        """Height (m) of the water table over the stream at ground `height` (m over the stream), from `table` (mm, place axis 0; or default current store `(runs, places)`)."""
-        by_run = table is None
-        s = self.state["table"] if by_run else np.asarray(table, float)
-        sy = self._yield
-        if by_run and sy.ndim == 1:
-            sy = sy[None, :]
+    def table_level(self, height: np.ndarray, table: np.ndarray | None = None, run: int = 0) -> np.ndarray:
+        """Height (m) of the water table over the stream, under ground `height` m over it: (places,) or with more axes behind, as habitats. Worked from
+        the store now, it gives runs first, and `height` has them first too where each run has its own ground. Or it is worked from `table` (mm; places first, then any axes, as years and months), held by ground and water level of run `run`."""
+        sy, mean, sea = self._yield, (self.ground.area * self.ground.height).sum(-1), self._sea
+        tidal, height = np.isin(self._table, [TABLE.index("river"), TABLE.index("limited")]), np.asarray(height, float)
+        if table is None:
+            s, tidal = self.state["table"], tidal[:, None]
+            runs = s.ndim - sy.ndim  # one axis more than the ground has, unless every run has its own
         else:
-            sy = sy.reshape(sy.shape + (1,) * (s.ndim - sy.ndim))
-        lvl = s / (1000 * sy)
-        if self.table_shape != "sloped":
-            return lvl
-        mean_h = (self.ground.area * self.ground.height).sum(-1)
-        h = np.maximum(np.asarray(height, float), 0.0)
-        if h.ndim > mean_h.ndim:
-            mean_h = mean_h.reshape(mean_h.shape + (1,) * (h.ndim - mean_h.ndim))
-        mult = np.where(mean_h > 0, h / np.where(mean_h > 0, mean_h, 1.0), 1.0)
-        if by_run:
-            if mult.ndim == 1:
-                mult = mult[None, :]
-            elif self._yield.ndim == 1:
-                lvl, mult = lvl[..., None], mult[None, ...]
-            elif mult.ndim > lvl.ndim:
-                lvl = lvl[..., None]
-        elif s.ndim > mult.ndim:
-            mult = mult.reshape(mult.shape + (1,) * (s.ndim - mult.ndim))
-        return np.where(lvl > 0, lvl * mult, lvl)
+            s, tidal, runs = np.asarray(table, float), tidal[run], 0
+            sy, mean, sea = (v[run] if v.ndim > 1 else v for v in (sy, mean, sea))
+        n = max(height.ndim, s.ndim - runs)
+        wide = lambda v, axes: np.reshape(v, np.shape(v) + (1,) * (axes - np.ndim(v)))  # noqa: E731
+        s, tidal, sy, mean, sea, height = wide(s, n + runs), wide(tidal, n + runs), *(wide(v, n) for v in (sy, mean, sea)), wide(height, n if table is not None else height.ndim)
+        mound = np.where(mean > 0, np.maximum(height, 0.0) / np.where(mean > 0, mean, 1.0), 1.0) if self.table_shape == "sloped" else np.ones(height.shape)
+        return np.vectorize(_sloped, otypes=[float])(s / (1000 * sy), np.where(tidal, sea / (1000 * sy), -np.inf), mound)
 
     # ---- books -----------------------------------------------------------------------------------
 

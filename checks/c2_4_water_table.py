@@ -48,8 +48,9 @@ def over_stream(d, datum) -> np.ndarray:
     return np.maximum(datum - (d["cell_height"] - (d["area"] * d["height"]).sum(1)), 0)
 
 
-def compare(data, rock_table: bool = False, table_shape: str = "flat"):
-    """Per well of the part: measured and modelled depths (summer, winter) and swing."""
+def compare(data, rock_table: bool = False, table_shape: str = "flat", mapped: bool = False):
+    """Per well of the part: measured and modelled depths (summer, winter) and swing. The well's height, and with it how far a sloped table rises
+    there, is over wold's own stream; `mapped`, over the nearest mapped river, nan where that has no bed."""
     at = {r["id"]: r for r in csv.DictReader(open(data.file("wells.csv")))}
     d = np.load(data.file("wells.npz"))
     on = np.array([at[i]["part"] == data.part for i in d["id"]])
@@ -58,6 +59,9 @@ def compare(data, rock_table: bool = False, table_shape: str = "flat"):
     d = {k: d[k] if k in ("habitats", "years") or k.startswith("year_") else d[k][on] for k in d.files}
     datum = np.array([float(at[i]["datum"]) for i in d["id"]])
     over = over_stream(d, datum)
+    if mapped:
+        place = {r["id"]: r for r in csv.DictReader(open(data.file("wells_place.csv")))}
+        over = np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]])
     with np.errstate(all="ignore"):
         seen = summary(d["level"].astype(float))
         made = summary(np.where(np.isnan(d["level"]), np.nan, modelled(d, rock_table=rock_table, table_shape=table_shape, height=over)))  # the same months
@@ -73,16 +77,12 @@ CLASSES = ("under_1m", "1_to_3m", "deeper")
 def score(data, rock_table: bool, mapped: bool, table_shape: str = "flat") -> dict:
     """Over the wells whose record does not look pumped and whose nearest mapped river has a bed: the class of the summer table's depth, and the
     middle yearly swing by rock. `mapped` measures from that river, else from wold's own stream."""
-    d, depth, guess, swing, swung = compare(data, rock_table, table_shape=table_shape)
-    at = {r["id"]: r for r in csv.DictReader(open(data.file("wells.csv")))}
+    d, depth, guess, swing, swung = compare(data, rock_table, table_shape, mapped)
     place = {r["id"]: r for r in csv.DictReader(open(data.file("wells_place.csv")))}
     river = np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]])
-    datum = np.array([float(r["datum"]) for r in (at[i] for i in d["id"])])
-    own = over_stream(d, datum)
     full = np.where((~np.isnan(d["level"])).sum(-1, keepdims=True) >= 8, d["level"].astype(float), np.nan)
     ok = ~pumped(full) & ~np.isnan(river)
-    summer = np.maximum(guess[:, 0] + (river - own if mapped else 0.0), 0.0)
-    seen, made = np.digitize(depth[ok, 0], [1, 3]), np.digitize(summer[ok], [1, 3])
+    seen, made = np.digitize(depth[ok, 0], [1, 3]), np.digitize(guess[ok, 0], [1, 3])
     rock = d["rock"][ok].astype(str)
     out = {"wells": int(ok.sum()), "right": float(np.mean(seen == made)), "commonest": float(np.bincount(seen).max() / len(seen))}
     for k, name in enumerate(CLASSES):

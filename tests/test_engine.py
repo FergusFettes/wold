@@ -499,6 +499,24 @@ def test_a_sloped_water_table_pins_to_the_stream_and_conserves_water():
     t_eng.edit("table", np.array([[t_eng._sea[0], 0.0]]), "set at sea")
     t_out = t_eng.month(np.full((1, 2), 9.0), np.full((1, 2), 0.0), np.full((1, 2), 40.0))
     assert t_out["deep"][0, 0, 0] == pytest.approx(0.0) and t_out["deep"][0, 0, 2] == pytest.approx(28.0)
+    # `table_level` lays the table as the engine does: from the sea up, 2 m under the hill as under the plain, not 3.6.
+    np.testing.assert_allclose(height[0] - t_eng.table_level(height)[0, 0], [-1.0, 3.0, 28.0])
+    for level in ("simple", "river", "limited"):
+        for shape in ("flat", "sloped"):
+            both = Engine(tidal, ["detailed"], [level], ["off"], cover="grass", rock_table=True, table_shape=shape, steps={"off": 1, "simple": 1, "fine": 1, "detailed": 1})
+            both.edit("table", np.array([[2.0 * both._sea[0], 0.6 * both._top[1]]]), "set over the sea")
+            level_then = both.table_level(height)[0]
+            np.testing.assert_allclose((area * level_then).sum(-1), both.state["table"][0] / (1000 * both._yield), rtol=1e-12)
+            np.testing.assert_allclose(both.table_level(height, both.state["table"][0]), level_then, rtol=1e-12)
+            seen = both.month(np.full((1, 2), 9.0), np.full((1, 2), 0.0), np.full((1, 2), 40.0))["deep"][0]  # one step a month: the depth it started with
+            np.testing.assert_allclose(seen, np.maximum(height - level_then, 0.0), atol=1e-12)
+    # Each run may stand on its own ground and at its own level: the store given is read as the run named.
+    mixed = Engine(tidal, ["detailed", "detailed"], ["simple", "river"], ["off", "off"], cover="grass", rock_table=True, table_shape="sloped")
+    own = np.stack([height, 2 * height])
+    mixed.reshape(height=own)
+    mixed.edit("table", np.full((2, 2), 200.0), "set")
+    for run in range(2):
+        np.testing.assert_allclose(mixed.table_level(own[run], mixed.state["table"][run], run=run), mixed.table_level(own)[run], rtol=1e-12)
     # Reshape updates the mound weights cleanly.
     sloped.reshape(height=np.array([[2.0, 2.0, 2.0], [1.0, 5.0, 30.0]]))
     np.testing.assert_allclose(sloped._mound[0], 1.0)

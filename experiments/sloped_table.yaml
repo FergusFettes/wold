@@ -5,8 +5,8 @@
 fault: >
   Engine models the water table as a flat horizontal sheet at height S / (1000 Sy) across every habitat in a 1 km cell.
   Under soil drainage (45 d, Sy ~ 0.08-0.21) the sheet stays near stream level (~0.02 m summer) so swings are 3-5x too small.
-  Under rock_table=True (60-180 d, Sy 0.024-0.086) the flat sheet lifts 1.4-3.6 m above the stream everywhere, drowning low habitats
-  (chalk floodplain wetness 0.166 -> 0.307, valley floor 0.076 -> 0.425), pushing shallow-well summer MAE from 1.05 to 1.40 m,
+  Under rock_table=True (60-180 d, Sy 0.024-0.086) the flat sheet lifts 1.4-3.6 m above the stream everywhere, wetting low habitats in the model
+  (chalk floodplain wetness 0.166 -> 0.307, valley floor 0.076 -> 0.425), raising the middle summer error of shallow wells from 1.05 to 1.40 m,
   and dropping depth-class accuracy by 4 points (79% -> 75% on build, 72% -> 68% on test). Fitting a flat sheet also forced
   chalk's specific yield to 0.041, 2-3x above Allen et al. 1997 (0.01-0.03).
 
@@ -15,38 +15,52 @@ rule:
   equation: >
     For S > 0 on non-tidal ground, level(z) = (S / (1000 Sy)) * (z / mean_z), where mean_z = sum(area_h * height_h).
     On tidal ground (table in river/limited and finite sea), mounding applies only to the excess above max(sea_h, 0).
+    The kernel and Engine.table_level both take it from one function, core._sloped.
     For S <= 0 (stream feeding ground), level stays flat at S / (1000 Sy).
   invariants:
     - zero free shape parameters
     - exact area-weighted volume conservation: sum(area_h * level(z_h)) == S / (1000 Sy)
-    - exact simultaneous saturation at S == S_top = 1000 Sy mean_z: level(z_h) == z_h everywhere
+    - exact simultaneous saturation at S == S_top = 1000 Sy mean_z: level(z_h) == z_h everywhere, away from the sea
     - exact water balance residual < 1e-8 mm
   rock_yields: >
-    ROCK_WATER_SLOPED fitted on unconfined (summer depth >= 0) build wells: chalk (180 d, 0.024), limestone (60 d, 0.021),
-    sandstone/conglomerate (120 d, 0.052), unconsolidated_tertiary (180 d, 0.070), clay rocks (90 d, 0.020 — bounded at Johnson 1967
-    clay yield because half of build mudstone boreholes tap confined limestone or greensand aquifers beneath, 7 of 28 artesian).
+    ROCK_WATER_SLOPED. Memories are ROCK_WATER's, from the timing of the wells' months (rock_water.py). Yields are fitted by
+    `sloped_table.py fit`: for each rock, the yield at which the middle yearly swing modelled equals the middle one measured, over free build
+    wells whose summer level lies under the ground. No depth or depth class is used. It gives chalk 0.0236 (140 wells), limestone 0.0210 (20),
+    sandstone and conglomerate 0.0515 (67), young sands 0.0696 (46), rounded to 0.024, 0.021, 0.052, 0.070. Clay rocks (21) end at the least
+    allowed, 0.020, the clay yield of Johnson 1967: half of the build mudstone boreholes tap limestone or greensand beneath, 7 of 28 artesian.
     Chalk and limestone now sit inside Allen et al. 1997 (0.01-0.03 and 0.01-0.05).
+    The same fit of a flat table gives 0.041, 0.026, 0.065, 0.076 and 0.021; ROCK_WATER, fitted before outside the engine, has 0.086 for sandstone.
 
+# Every `error` below is of the summer or winter depth at shallow free wells (0 <= measured summer depth < 3 m; 62 build, 72 test), from wold's own
+# stream: `middle` is the median of its size, `mean` its mean. Paired differences are of means. `mapped` works the table at the well's height over
+# the nearest mapped river. `wet` is calls of under 1 m: how many were said, true and false.
 build_diagnosis:
   # 303 ok build wells (commonest = 0.766); 9 of 19 <1 m wells are confined artesian boreholes (depth -0.24 to -10.38 m).
   factorial_build:
-    soil_flat: "right 0.792 (riv 0.799), wet 9/19 (said 30, unconf 5/10), shallow MAE_s 1.05 m / MAE_w 1.13 m, w1.5 0.18, swings 0.11-0.77, max |res| 6.4e-11"
-    soil_sloped: "right 0.795 (riv 0.799), wet 9/19 (said 29, unconf 5/10), shallow MAE_s 1.07 m / MAE_w 1.11 m, w1.5 0.15, swings 0.08-0.59, max |res| 4.9e-11"
-    rock_flat: "right 0.752 (riv 0.752), wet 9/19 (said 40, unconf 5/10), shallow MAE_s 1.40 m / MAE_w 1.28 m, w1.5 0.28, swings chalk 1.00 / lime 1.04 / sand 0.78 / ysands 1.12 / clay 0.49 (unconf 0.87), max |res| 4.9e-11"
-    rock_flat_yields_sloped: "right 0.789 (riv 0.792), wet 9/19 (said 31, unconf 5/10), shallow MAE_s 0.78 m / MAE_w 1.02 m, w1.5 0.26, swings chalk 0.58 / lime 0.84 / sand 0.53 / ysands 1.02 / clay 0.41, max |res| 5.1e-11"
-    rock_sloped: "right 0.795 (riv 0.792), wet 9/19 (said 30, unconf 5/10), shallow MAE_s 0.85 m / MAE_w 0.95 m, w1.5 0.28, swings chalk 0.99 / lime 1.00 / sand 0.88 / ysands 1.08 / clay 0.50 (unconf 0.80), max |res| 4.4e-11"
+    soil_flat: "right 0.792 (mapped 0.802), wet said 30, true 9, false 21, of 19; summer error middle 1.05, mean 2.27 m; winter 1.13, 2.35 m; w1.5 0.18, swings 0.11-0.77"
+    soil_sloped: "right 0.795 (mapped 0.799), wet said 29, true 9, false 20; summer error middle 1.07, mean 2.26 m; winter 1.11, 2.36 m; w1.5 0.15, swings 0.08-0.59"
+    rock_flat: "right 0.752 (mapped 0.752), wet said 40, true 9, false 31; summer error middle 1.40, mean 2.34 m; winter 1.28, 2.35 m; w1.5 0.28, swings chalk 1.00 / lime 1.04 / sand 0.78 / ysands 1.12 / clay 0.49 (unconf 0.87)"
+    rock_flat_yields_sloped: "right 0.789 (mapped 0.795), wet said 31, true 9, false 22; summer error middle 0.78, mean 2.16 m; winter 1.02, 2.18 m; w1.5 0.26, swings chalk 0.58 / lime 0.84 / sand 0.53 / ysands 1.02 / clay 0.41"
+    rock_sloped: "right 0.795 (mapped 0.792), wet said 30, true 9, false 21; summer error middle 0.85, mean 2.13 m; winter 0.95, 2.10 m; w1.5 0.28, swings chalk 0.99 / lime 1.00 / sand 0.88 / ysands 1.08 / clay 0.50 (unconf 0.80)"
+    water: "max |residual| 6.4e-11 mm in any arm"
   paired_block_ci_90_build:
-    rock_sloped_minus_rock_flat: "right +0.043 (+0.022 to +0.065); shallow abs err -0.21 m (-0.32 to -0.11)"
-    rock_sloped_minus_soil_flat: "right +0.003 (-0.009 to +0.016); shallow abs err -0.14 m (-0.24 to -0.04)"
-  habitat_wetness_build:
-    chalk: "floodplain 0.166 (soil_flat) -> 0.307 (rock_flat) -> 0.167 (rock_sloped); valley_floor 0.076 -> 0.425 -> 0.067"
-    limestone: "floodplain 0.107 -> 0.155 -> 0.098; valley_floor 0.145 -> 0.387 -> 0.028"
-    sandstone: "floodplain 0.118 -> 0.138 -> 0.116; valley_floor 0.060 -> 0.226 -> 0.032"
-  leave_region_out_4_quadrants:
-    SW: "rock_flat 0.782 -> rock_sloped 0.839 (+0.057); shallow MAE 1.58 -> 0.57 m"
-    SE: "rock_flat 0.734 -> rock_sloped 0.766 (+0.031); shallow MAE 1.42 -> 1.56 m"
-    NW: "rock_flat 0.812 -> rock_sloped 0.812 (+0.000); shallow MAE 1.32 -> 1.51 m"
-    NE: "rock_flat 0.693 -> rock_sloped 0.739 (+0.045); shallow MAE 1.12 -> 0.85 m"
+    rock_sloped_minus_rock_flat: "right +0.043 (+0.022 to +0.065), mapped +0.040 (+0.017 to +0.063); mean summer error -0.21 m (-0.32 to -0.11), winter -0.25 m (-0.36 to -0.14)"
+    rock_sloped_minus_soil_flat: "right +0.003 (-0.009 to +0.016), mapped -0.010 (-0.024 to +0.003); mean summer error -0.14 m (-0.24 to -0.04), winter -0.25 m (-0.42 to -0.11)"
+  modelled_wetness_build:  # between arms only: nothing measured stands beside it
+    chalk: "floodplain 0.166 (soil_flat), 0.307 (rock_flat), 0.167 (rock_sloped); valley_floor 0.076, 0.425, 0.067"
+    limestone: "floodplain 0.107, 0.155, 0.098; valley_floor 0.145, 0.387, 0.028"
+    sandstone: "floodplain 0.118, 0.138, 0.116; valley_floor 0.060, 0.226, 0.032"
+  leave_region_out:
+    # `sloped_table.py regions`. Yields of both rock tables fitted on three quarters of the country, scored on the fourth; parted at easting 500 km and
+    # northing 240 km, the middle of the wells' 10 km squares. Memories were not fitted again. A rock with under 5 wells to fit on takes all wells' yield.
+    # It replaces an earlier table here whose procedure was not kept. Mean summer error.
+    SW: "87 wells: right soil 0.851, flat 0.782, sloped 0.839; error 1.65, 2.25, 1.60 m"
+    SE: "59 wells: right soil 0.780, flat 0.729, sloped 0.763; error 4.99, 4.67, 4.52 m"
+    NW: "64 wells: right soil 0.812, flat 0.812, sloped 0.812; error 1.39, 1.40, 1.41 m"
+    NE: "93 wells: right soil 0.731, flat 0.688, sloped 0.731; error 1.66, 1.63, 1.54 m"
+    all, sloped less flat: "right +0.036 (+0.019 to +0.057); mean summer error -0.22 m (-0.34 to -0.12)"
+    all, sloped less soil: "right -0.007 (-0.017 to +0.003); mean summer error -0.15 m (-0.26 to -0.06)"
+    yields: "move with the wells: sloped chalk 0.022 to 0.032, limestone 0.016 to 0.059, sandstone 0.046 to 0.086, young sands 0.041 to 0.099. Limestone has only 20 wells"
 
 forecast_on_test:
   # Written before running `experiments/sloped_table.py test` (330 ok test wells, commonest = 0.752; baseline from checks/results/2.4.jsonl:
@@ -67,28 +81,32 @@ forecast_on_test:
   not_settled_here: "wet mineral soil (0-1 m) still needs shallow soil dipwell records (Tier 2), not deep rock boreholes; release default stays flat + soil"
 
 result_on_test:
-  # Label: building (Tier 1 dev-panel, spent v0.1.0 test half, paired regression bench; commit 923da08).
+  # Label: building (Tier 1 dev-panel, spent v0.1.0 test half, paired regression bench; forecast in commit 923da08).
+  # Scored again after review: mapped rivers now work the slope at the height over that river (before, the depth was shifted afterwards, which gave
+  # rock_flat 0.721, rock_sloped 0.739, soil_sloped 0.736 and rock_flat_yields_sloped 0.727), and middle and mean errors are told apart. No rule or yield was changed.
   # 330 ok test wells (commonest = 0.752); 10 of 23 <1 m wells are confined artesian boreholes (summer depth < 0).
   # Test med swings by rock: chalk 2.72 m, limestone 2.47 m, sandstone 1.03 m, young_sands 0.92 m, clay_rocks 1.90 m (vs build 3.89 m).
   factorial_test:
-    soil_flat: "right 0.721 (riv 0.733), wet 8/23 (said 30, unconf 3/13), shallow MAE_s 1.85 m / MAE_w 2.16 m, w1.5 0.10, swings 0.20-0.38, max |res| 4.9e-11"
-    soil_sloped: "right 0.727 (riv 0.736), wet 8/23 (said 30, unconf 3/13), shallow MAE_s 1.86 m / MAE_w 2.14 m, w1.5 0.08, swings 0.16-0.28, max |res| 6.0e-11"
-    rock_flat: "right 0.682 (riv 0.721), wet 6/23 (said 42, unconf 3/13), shallow MAE_s 1.53 m / MAE_w 1.61 m, w1.5 0.29, swings chalk 0.65 / lime 0.79 / sand 0.72 / ysands 0.63 / clay 1.70 (unconf 1.97), max |res| 5.3e-11"
-    rock_flat_yields_sloped: "right 0.715 (riv 0.727), wet 6/23 (said 27, unconf 3/13), shallow MAE_s 1.68 m / MAE_w 1.85 m, w1.5 0.24, swings chalk 0.45 / lime 0.87 / sand 0.50 / ysands 0.58 / clay 1.68, max |res| 5.1e-11"
-    rock_sloped: "right 0.709 (riv 0.739), wet 6/23 (said 27, unconf 3/13), shallow MAE_s 1.67 m / MAE_w 1.49 m, w1.5 0.27, swings chalk 0.73 / lime 1.04 / sand 0.83 / ysands 0.61 / clay 2.02 (unconf 2.45), max |res| 5.8e-11"
+    soil_flat: "right 0.721 (mapped 0.733), wet said 30, true 8, false 22, of 23; summer error middle 1.85, mean 3.53 m; winter 2.16, 3.62 m; w1.5 0.10, swings 0.20-0.38"
+    soil_sloped: "right 0.727 (mapped 0.739), wet said 30, true 8, false 22; summer error middle 1.86, mean 3.53 m; winter 2.14, 3.66 m; w1.5 0.08, swings 0.16-0.28"
+    rock_flat: "right 0.682 (mapped 0.715), wet said 42, true 6, false 36; summer error middle 1.53, mean 3.22 m; winter 1.61, 3.14 m; w1.5 0.29, swings chalk 0.65 / lime 0.79 / sand 0.72 / ysands 0.63 / clay 1.70 (unconf 1.97)"
+    rock_flat_yields_sloped: "right 0.715 (mapped 0.733), wet said 27, true 6, false 21; summer error middle 1.68, mean 3.28 m; winter 1.85, 3.29 m; w1.5 0.24, swings chalk 0.45 / lime 0.87 / sand 0.50 / ysands 0.58 / clay 1.68"
+    rock_sloped: "right 0.709 (mapped 0.742), wet said 27, true 6, false 21; summer error middle 1.67, mean 3.19 m; winter 1.49, 3.11 m; w1.5 0.27, swings chalk 0.73 / lime 1.04 / sand 0.83 / ysands 0.61 / clay 2.02 (unconf 2.45)"
+    water: "max |residual| 6.0e-11 mm in any arm"
   paired_block_ci_90_test:
-    rock_sloped_minus_rock_flat: "right +0.027 (+0.009 to +0.045); shallow abs err -0.03 m (-0.08 to +0.03)"
-    rock_sloped_minus_soil_flat: "right -0.012 (-0.030 to +0.004); shallow abs err -0.33 m (-0.49 to -0.20)"
-    rock_flat_yields_sloped_minus_rock_flat: "right +0.033 (+0.017 to +0.051); shallow abs err +0.06 m (+0.00 to +0.12)"
-  habitat_wetness_test:
-    chalk: "floodplain 0.133 (soil_flat) -> 0.314 (rock_flat) -> 0.124 (rock_sloped); valley_floor 0.067 -> 0.443 -> 0.061"
-    limestone: "floodplain 0.087 -> 0.160 -> 0.086; valley_floor 0.111 -> 0.283 -> 0.049"
-    sandstone: "floodplain 0.104 -> 0.158 -> 0.096; valley_floor 0.063 -> 0.214 -> 0.028"
-  against_forecast: >
-    All main directions confirmed: rock_sloped recovers depth class (+2.7 pts vs rock_flat on own stream, 90% CI +0.9 to +4.5;
-    0.739 on mapped rivers vs 0.733 soil_flat and 0.721 rock_flat), cuts false wet calls from 42 to 27, eliminates chalk/limestone/sandstone
-    floodplain and valley-floor false wetting (chalk valley_floor 0.443 -> 0.061 vs 0.067 soil_flat), brings chalk/limestone/sandstone
-    swings inside 1.5x (0.73, 1.04, 0.83), and improves paired shallow abs error by -0.33 m vs soil_flat (-0.49 to -0.20) and winter
-    shallow MAE from 1.61 to 1.49 m vs rock_flat (summer median MAE 1.67 vs 1.53 m, paired mean -0.03 m). Check 2.4 still fails overall
-    (0.709 < 0.752 always-deep; young_sands 0.61; clay_rocks 2.02; wet 6/23 with 10/23 artesian), so release defaults stay unchanged
-    until shallow soil dipwell records (Tier 2, requested in FergusFettes/swarm#20) are fetched.
+    rock_sloped_minus_rock_flat: "right +0.027 (+0.009 to +0.045), mapped +0.027 (+0.009 to +0.047); mean summer error -0.03 m (-0.08 to +0.03), winter -0.03 m (-0.11 to +0.05): neither told from none"
+    rock_sloped_minus_soil_flat: "right -0.012 (-0.030 to +0.004), mapped +0.009 (-0.006 to +0.024); mean summer error -0.33 m (-0.49 to -0.20), winter -0.51 m (-0.76 to -0.29)"
+    rock_flat_yields_sloped_minus_rock_flat: "right +0.033 (+0.017 to +0.051), mapped +0.018 (+0.003 to +0.036); mean summer error +0.06 m (+0.00 to +0.12), winter +0.15 m (+0.06 to +0.25)"
+  modelled_wetness_test:  # between arms only: nothing measured stands beside it
+    chalk: "floodplain 0.133 (soil_flat), 0.314 (rock_flat), 0.124 (rock_sloped); valley_floor 0.067, 0.443, 0.061"
+    limestone: "floodplain 0.087, 0.160, 0.086; valley_floor 0.111, 0.283, 0.049"
+    sandstone: "floodplain 0.104, 0.158, 0.096; valley_floor 0.063, 0.214, 0.028"
+  against_forecast:
+    depth_class: "met: 0.709, +0.027 on rock_flat. No better than soil_flat, and under always-deep, 0.752"
+    false_wet_calls: "the count said fell further than foretold, to 27 for 28 to 33. What was foretold is all calls; false ones went from 36 to 21, true ones stayed at 6"
+    shallow_mae: "MISSED against rock_flat, for a fall of 0.20 to 0.50 m: the middle summer error rose from 1.53 to 1.67 m, and the mean fell by 0.03 m with zero inside its range. Against soil_flat the middle fell 0.18 m, as foretold, and the mean 0.33"
+    swings_by_rock: "limestone, sandstone, young sands and clay rocks inside; chalk 0.73, just short of 0.75 to 1.15. Within 1.5 times on chalk, limestone and sandstone, not on young sands or clay rocks"
+    chalk_wetness: "floodplain 0.124, within 0.02 of soil_flat as foretold but under the 0.16 to 0.18 named; valley floor 0.061, met. This is the model against itself: it shows the sloped table takes back the wetness the flat rock table added, not that the ground is that dry"
+    wet_wells: "met: 6 of 23, still missed"
+    water_balance: "met"
+  so: "check 2.4 still fails, so the defaults stay flat and by soil. Shallow soil dipwells are asked for in FergusFettes/swarm#20"

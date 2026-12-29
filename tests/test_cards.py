@@ -1,5 +1,6 @@
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -88,6 +89,19 @@ def test_wells_are_measured_from_the_stream_the_engine_drains_to(monkeypatch):
 
     d = {"cell_height": np.array([100.0]), "area": np.array([[0.25, 0.75]]), "height": np.array([[0.0, 20.0]])}
     assert over_stream(d, np.array([95.0])) == pytest.approx([10.0])  # the stream lies at 85 m
+
+
+def test_a_well_measured_from_a_mapped_river_has_a_sloped_table_at_its_height_over_that_river(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(Path(__file__).parents[1] / "checks")
+    import c2_4_water_table as c24
+
+    (tmp_path / "wells.csv").write_text("id,part,datum\na,build,54\n")
+    (tmp_path / "wells_place.csv").write_text("id,over_river_m\na,2\n")
+    np.savez(tmp_path / "wells.npz", id=np.array(["a"]), habitats=np.array(["x"]), years=np.arange(3), cell_height=np.array([54.0]), area=np.ones((1, 1)), height=np.full((1, 1), 4.0), level=np.full((1, 2, 12), 53.0))
+    monkeypatch.setattr(c24, "modelled", lambda d, height, **how: np.broadcast_to((height / 2)[:, None, None], (1, 2, 12)))  # a store half full: the table halfway up
+    data = SimpleNamespace(part="build", file=lambda name: tmp_path / name)
+    for mapped, deep in ((False, 2.0), (True, 1.0)):
+        assert c24.compare(data, True, "sloped", mapped)[2] == pytest.approx(np.full((1, 2), deep))
 
 
 def test_a_check_set_aside_is_shown_with_its_reason_and_not_run(folder, capsys):
