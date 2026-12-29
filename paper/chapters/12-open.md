@@ -4,6 +4,14 @@
 
 **Which rules for bogs are right is not known.** The usual ones find where bogs are no better than rain does, begin them 5,130 years off and grow them too deep on hills. A second set can be had by name, never by default, and today's set must be shown beside it: it *fails for time, too late; nearer the mapped amount of bog; not shown to beat rain on where.* At 6,000 years ago the two differ by a factor of three in how much of the land is bog.
 
+Warm summers may be part of what is missing. On the building squares the map has peat on 46 % of those whose warmest month is 14.5 °C or cooler and on 2.7 % of the warmer ones, though these hold a tenth of all the mapped peat and a third of England's. Where 600 mm of rain or more is left after evaporation it is 52 and 9 %, and wold's standard rules grow bog on 83 and 63 %. The 14.5 °C is a published limit of blanket bog. With it, a trial set of rules grows about the mapped amount and is right by 8 points more than the wettest ground (`experiments/thin_floor.yaml`).
+
+*Growing the peat does not help the place.* Rain less evaporation and what the slope drains, kept to ground under the same limit and with no peat grown, is right by 1.4 to 1.6 points more than that trial set.
+
+The set that can be had by name, `cool`, is not the trial set. It is the standard rules with the limit, without the trial's slow layer under hill soil, its washing away of peat or its five parts to a square. It beats the wettest ground by 3.5 to 4.0 points, but grows bog on 25 % of the ground where 17 % is mapped, and is 5 to 6 points behind the simple rule under the same limit. It is no default.
+
+The limit was drawn from a world map with Britain in it, and warm flat ground is also farmed ground, so Britain cannot prove it. Bogs of southern Norway are grown by the trial set and frozen, to be judged by a map not yet opened (`experiments/norway_bogs.yaml`).
+
 **When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
 
 **The rivers of the drowned land failed.** Where the sea now lies wold keeps today's sea floor as ground and draws rivers by its shape. A quarter of their length lies near a mapped old channel, for a fifth by luck and three fifths asked. *No river, lake or crossing in the drowned land should be believed.*

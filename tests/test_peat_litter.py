@@ -34,3 +34,46 @@ def test_empty_bog_exposes_the_column_without_adding_mineral_depth():
     np.testing.assert_allclose(path[1, 0], [.2, .2, .35, 2.55])
     np.testing.assert_allclose(exposed[0], [.25, .25, .25, .5])
     assert peat.thicken(.12, path[:, 0, 0], 8., 100, exposed=.25) < peat.thicken(.12, path[:, 0, 0], 8., 100, exposed=0.)
+
+
+def test_no_peat_gathers_over_the_limit_and_what_is_there_rots_on():
+    water = np.full((2, 2), 0.05)
+    grown = peat.thicken(np.array([0.0, 1.0]), water, 8.0, 100, gathers=1.0)
+    none = peat.thicken(np.array([0.0, 1.0]), water, 8.0, 100, gathers=np.array([False, False]))
+    assert none[0] == 0 and 0.98 < none[1] < 1.0 < grown[1]
+
+
+def _hill(**kw):
+    one = np.ones((2, 1))
+    return peat.Places(["a", "b"], ["lower_slope"], one, 0.5 * one, 20 * one, 0 * one, np.full((2, 1), "sandy_loam"), slope=0.05 * one, to_channel=np.full(2, 280.0), **kw)
+
+
+def _air(age):
+    wave = -np.cos((np.arange(12) - 0.5) / 6 * np.pi)
+    ask = np.maximum(1 + wave, 0.05)
+    tas = np.stack([8 + 5 * wave, 11 + 5 * wave])  # warmest months of 12.8 and 15.8 degC
+    return {"tas": tas, "pr": np.full((2, 12), 1200 / 12), "pet": np.tile(510 * ask / ask.sum(), (2, 1))}
+
+
+def test_a_layer_that_shuts_and_a_warmest_month_act_on_a_bog_run():
+    run = lambda **kw: peat.bogs(_hill(perch=np.full((2, 1), 0.35), perch_leak=np.full((2, 1), 0.2)), _air, every=1000, years=4, **kw)[0][-1, 0]  # noqa: E731
+    usual = run()
+    assert np.array_equal(usual, run(closes=0.0, warmest=np.inf))
+    limited = run(warmest=peat.BLANKET_WARMEST)
+    assert limited[0] == usual[0] > 0 and limited[1] == 0 < usual[1]
+    assert (run(closes=0.05) >= usual).all()
+    with pytest.raises(ValueError, match="closes"):
+        peat.bogs(_hill(), _air, closes=0.05)
+
+
+def test_the_cool_rules_reach_a_national_run(tmp_path):
+    from wold.history import nation
+
+    n, one = 2, np.ones((2, 1))
+    k, at = _air(0), np.array([[600, 300], [600, 301]])
+    p = dict(area=one, soil_depth=0.5 * one, height=5 * one, wetness=0 * one, to_channel=np.full(n, 280.0), slope=0.02 * one, tight=np.ones((n, 1), bool), texture=np.full((n, 1), "sandy_loam"))
+    change = np.stack([np.zeros((13, 12, 63, 34)), *np.ones((2, 13, 12, 63, 34))])
+    np.savez(tmp_path / "in.npz", at=at, **{f"p_{a}": v for a, v in p.items()}, **{f"k_{a}": v for a, v in k.items()}, k_sun=k["pet"], change=change, floodplain=np.zeros(n))
+    grow = lambda rules: nation.whole((tmp_path / "in.npz", np.arange(n), 1, 1, dict(rules, sea=False)))[1][-1, 0]  # noqa: E731
+    usual, cool = grow(peat.RULES["standard"]), grow(peat.RULES["cool"])
+    assert cool[0] == usual[0] > peat.BOG_M and cool[1] == 0 < usual[1]
