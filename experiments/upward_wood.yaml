@@ -1,0 +1,98 @@
+status: building
+issue: 4
+question: >
+  Does water from below keep alder at Upavon where free drainage to the
+  river lost it in bench_floor.yaml? I expected over 30% of trunk area
+  with seed everywhere. This is a comparison of model woods.
+run: uv run --with WEALD python experiments/upward_wood.py STORE LINES OUT.csv
+versions: {wold: 4f71692, weald: aab279d}
+inputs:
+  STORE: wold-gb v1 natural, open profile, 1 km
+  LINES: britain-recorded-3f8ee24f.npz
+  weather: >
+    As bare_chalk_floor.py, monthly departures from 1990 to 2020 at
+    the nearest weather station located by a build well, on the store's
+    mean climate and PET. Each year's relative rain scales the local
+    river's monthly flows. Use the largest mean flow in the square,
+    falling back to neighbouring channels for squares without a river.
+    A square without any nearby channel gets no river supply.
+  bench: >
+    places_wet.csv and bench_wet.yaml. Four steps per month, limited river,
+    grass between crowns, mapped peat, annual flood days from the river,
+    no flood soaking. Average habitats of at least 1% by area within the
+    wet list. Martin Down has none so use its two dry slopes as a control.
+    Estimate river reach from distances to mapped channels in the square
+    and its eight neighbours, counting every pixel equally.
+  differences: >
+    The old local cuts and raw weather were unavailable. The map, weather,
+    stream reach and weald version differ from bench_floor.yaml.
+    Compare only within this batch. The earlier verdict stands.
+design:
+  arms: >
+    Shut, two-way exchange with old chalk, upward only with old chalk,
+    upward only with geometric bare chalk. At Upavon the bankfull ratios
+    are 6.99 and 6.26 times mean flow respectively, giving mean heads
+    0.946 and 0.873 m below ground. Both rules give 7.7 at Deeping Gate
+    and Dirtness. No other floor opens.
+  trees: >
+    british15+riparian in bins with reset disturbance. Seed everywhere
+    or sparse (0.02). Four 30 m patches per habitat per draw. Draws 1, 2,
+    3 in five-year weather blocks, matching tree cell IDs across arms for the
+    three replicates and runner seed 1. Years 201 to 300.
+  measures: >
+    October depth below ground in m, stems/ha, trunk area in m2/ha,
+    shares of that area by species. Average patches, habitats and years
+    before computing shares within each replicate. Compare by paired
+    replicate, giving the mean and range of the differences.
+means:  # October m, stems/ha, m2/ha, alder %, leading species, its %
+  # Shut, two-way, upward old, upward bare. Only shut shown where all four agree.
+  fp_chalk:
+    always: [[1.876, 657, 35.36, 21.9, white_willow, 33.5], [1.120, 437, 41.83, 0.7, beech, 40.7], [0.971, 526, 37.94, 39.7, white_willow, 56.6], [0.931, 543, 36.91, 40.3, white_willow, 56.0]]
+    sparse: [[1.924, 340, 20.29, 50.3, alder, 50.3], [1.120, 306, 34.42, 2.9, beech, 23.2], [0.983, 323, 20.65, 53.9, alder, 53.9], [0.941, 334, 20.60, 53.7, alder, 53.7]]
+  fp_clay:
+    always: [[2.172, 529, 41.87, 0.6, beech, 26.6], [0.781, 522, 41.54, 0.6, beech, 31.2], [0.764, 550, 34.10, 36.0, white_willow, 57.6], [0.764, 550, 34.10, 36.0, white_willow, 57.6]]
+    sparse: [[2.173, 309, 28.84, 7.5, lime, 29.1], [0.781, 308, 27.88, 8.9, lime, 29.8], [0.764, 337, 16.99, 51.3, alder, 51.3], [0.764, 337, 16.99, 51.3, alder, 51.3]]
+  fp_sand:
+    always: [[2.772, 590, 38.75, 0.9, beech, 32.9], [1.269, 614, 38.32, 1.3, beech, 29.4], [1.110, 525, 27.95, 36.1, white_willow, 59.1], [1.110, 525, 27.95, 36.1, white_willow, 59.1]]
+    sparse: [[2.745, 312, 25.01, 1.3, elm, 26.9], [1.292, 308, 25.95, 1.6, elm, 29.4], [1.143, 129, 7.07, 23.9, white_willow, 76.1], [1.143, 129, 7.07, 23.9, white_willow, 76.1]]
+  fen:
+    always: [[0.695, 680, 24.02, 32.4, white_willow, 50.1]]
+    sparse: [[0.691, 310, 12.73, 46.7, white_willow, 50.6]]
+  fen_swaton:
+    always: [[0.528, 635, 33.45, 40.6, white_willow, 54.1]]
+    sparse: [[0.524, 244, 13.34, 49.8, alder, 49.8]]
+  chalk:
+    always: [[30.991, 477, 42.73, 0.0, beech, 31.6]]
+    sparse: [[30.989, 342, 32.66, 0.0, lime, 42.9]]
+  dry_riverbank:
+    always: [[3.673, 475, 42.74, 0.3, beech, 36.5]]
+    sparse: [[3.659, 375, 31.34, 0.4, elm, 27.8]]
+paired:  # Mean [min, max] of three differences in October m, stems/ha, m2/ha and alder percentage points.
+  # Other four places give exactly zero in every column. At clay and sand both upward arms agree.
+  fp_chalk:
+    always:
+      two_way_minus_shut: "-0.755 [-0.782, -0.726],  -220 [-320, -152],  +6.47 [+2.05, +10.36],  -21.2 [-25.2, -18.0]"
+      up_old_minus_shut: "-0.905 [-0.932, -0.878],  -131 [-215, -14],  +2.58 [-0.19, +4.46],  +17.8 [+11.5, +26.4]"
+      up_old_minus_two_way: "-0.150 [-0.152, -0.146],  +89 [+24, +138],  -3.89 [-5.90, -2.24],  +39.0 [+31.8, +44.4]"
+      up_bare_minus_shut: "-0.944 [-0.973, -0.917],  -114 [-171, -8],  +1.56 [-0.14, +3.37],  +18.4 [+13.5, +26.1]"
+      up_bare_minus_two_way: "-0.189 [-0.191, -0.186],  +106 [+23, +149],  -4.92 [-8.92, -2.19],  +39.6 [+33.7, +44.1]"
+    sparse:
+      two_way_minus_shut: "-0.804 [-0.824, -0.794],  -34 [-140, +126],  +14.13 [+10.53, +18.83],  -47.5 [-87.4, -26.2]"
+      up_old_minus_shut: "-0.942 [-0.960, -0.932],  -17 [-61, +25],  +0.35 [+0.08, +0.58],  +3.6 [-1.2, +7.7]"
+      up_old_minus_two_way: "-0.138 [-0.140, -0.136],  +17 [-187, +164],  -13.78 [-18.25, -10.44],  +51.0 [+25.0, +91.6]"
+      up_bare_minus_shut: "-0.983 [-1.002, -0.972],  -6 [-39, +35],  +0.30 [+0.01, +0.84],  +3.4 [-1.7, +7.6]"
+      up_bare_minus_two_way: "-0.179 [-0.182, -0.178],  +28 [-164, +174],  -13.83 [-17.99, -10.52],  +50.8 [+24.5, +91.5]"
+  fp_clay:
+    always:
+      two_way_minus_shut: "-1.391 [-1.403, -1.383],  -7 [-55, +20],  -0.33 [-3.26, +1.89],  -0.0 [-0.1, +0.1]"
+      up_old_minus_shut: "-1.408 [-1.421, -1.400],  +21 [-50, +73],  -7.77 [-11.06, -5.89],  +35.4 [+26.6, +43.3]"
+    sparse:
+      two_way_minus_shut: "-1.392 [-1.410, -1.382],  -1 [-4, +2],  -0.96 [-1.56, -0.59],  +1.4 [+0.5, +3.0]"
+      up_old_minus_shut: "-1.409 [-1.428, -1.399],  +28 [-99, +220],  -11.85 [-13.18, -10.05],  +43.8 [+20.1, +56.5]"
+  fp_sand:
+    always:
+      two_way_minus_shut: "-1.503 [-1.554, -1.447],  +24 [-19, +100],  -0.43 [-2.92, +1.25],  +0.5 [+0.1, +0.8]"
+      up_old_minus_shut: "-1.662 [-1.700, -1.599],  -65 [-285, +138],  -10.80 [-13.19, -9.13],  +35.2 [+26.6, +44.2]"
+    sparse:
+      two_way_minus_shut: "-1.453 [-1.512, -1.387],  -4 [-37, +32],  +0.93 [+0.48, +1.25],  +0.3 [-0.1, +1.0]"
+      up_old_minus_shut: "-1.602 [-1.636, -1.543],  -183 [-356, -86],  -17.95 [-29.38, -11.19],  +22.6 [+0.0, +52.5]"
