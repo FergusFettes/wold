@@ -1,6 +1,6 @@
 """Hill bogs again with the mound's length mended, water that leaves a slope twice as fast, and a layer that shuts as peat thickens over it (thin_floor.yaml).
 
-uv run python experiments/thin_floor.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]     SEEDS as 0,1,2; ARM is DOUBLE:SOIL:CLOSES, 0 or 1; `shut` or mm a day; m of peat. 1:0.2:0.05
+uv run python experiments/thin_floor.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]     SEEDS as 0,1,2; ARM is DOUBLE:SOIL:CLOSES[:WARMEST], 0 or 1; `shut` or mm a day; m of peat; degC. 1:0.2:0.05:14.5
 uv run python experiments/thin_floor.py score IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz OUT.npz     FREE of pan_nation.py `grow`, for ground with nothing under it, where next to no bog grows
 
 What lies under each fifth is laid on afterwards by the rules of pit_layer.py. The peat map's building part alone is read."""
@@ -32,7 +32,7 @@ HILL_SIDE = 0.81  # m a day sideways over 200 m today, Maesnant (hill_side.yaml)
 
 def one(args):
     path, s, way, tan, clayey, high, arm, seed = args
-    double, soil, closes = arm.split(":")
+    double, soil, closes, *warm = arm.split(":")
     with np.load(path) as z:
         p, at = nation.take(z, s)
     n = (len(s), 1)
@@ -42,7 +42,7 @@ def one(args):
     side = np.where(high, HILL_SIDE, float(SIDE))[:, None] * 1000 / _look(p.texture, (2,))[..., 0]
     Working = type("Working", (Sloping,), {"clayey": clayey[:, None], "clogs": CLOGS, "side": side})
     with patch.object(peat, "Engine", Working):
-        bog, lost = peat.bogs(p, lambda age: {k: v[1:2] if k == "pet" else v for k, v in at(age).items()}, 1, seed=seed, washes=peat.WASHED, closes=float(closes), double_slope=double == "1", **nation.month(20))
+        bog, lost = peat.bogs(p, lambda age: {k: v[1:2] if k == "pet" else v for k, v in at(age).items()}, 1, seed=seed, washes=peat.WASHED, closes=float(closes), warmest=float((warm or ["inf"])[0]), double_slope=double == "1", **nation.month(20))
     assert lost < 1e-6 and np.isfinite(bog).all()
     return bog[-1, 0]
 
@@ -99,10 +99,10 @@ def score(path, store, ways, countries, free, out):
     arms = z["arms"].tolist()
     for a, seed in enumerate(z["seeds"]):
         for n, arm in enumerate(arms):
-            double, soil, _ = arm.split(":")
+            double, soil, _, *warm = arm.split(":")
             if soil == "shut":
                 continue
-            shut = z["bog"][a, arms.index(f"{double}:shut:0")]
+            shut = z["bog"][a, arms.index(":".join([double, "shut", "0", *warm]))]
             by = {d: rules(g, *(np.nan_to_num(v) >= d for v in (shut, z["bog"][a, n], bare))) for d in (peat.BOG_M, peat_deep.DEEP)}
             for name in by[peat.BOG_M]:
                 text = []

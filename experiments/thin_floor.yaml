@@ -5,3 +5,12 @@ written before the national run:
   double_slope: "helps the place, for it takes bog off steep ground: lead over the wettest up by 1 to 3 points, and over the harder rival by as much"
   closes: "more bog on England's dry hills, 9 to 15 squares' worth of deep bog where 41 are mapped; place unchanged within 1 point elsewhere"
   together: "England and Wales on deep peat +1 to +3 over the wettest, for -0.4 to +0.7 before; still behind the harder rival"
+the limit of warmth, added while the first run was still going:
+  why: "a look at the building squares, 8 folds of 50 km blocks. As many squares as are mapped, picked by spare rain and slope, are 57 % right, 46 in England. With the warmest month beside them 66 and 71 %. Drift, rock, the way to a stream and summer rain add less. At like spare rain England's cool squares are nearly all peat and its warm ones hardly any, where wold grows as much on both"
+  known before: "peat_early.yaml saw it on flat ground, and left the published limit out, since it was drawn from a world map with Britain in it. So a better score on Britain is no proof of it. A map outside Britain has to judge"
+  limit: "14.5 degC, blanket bog's warmest month in Gallego-Sala and Prentice 2013, not set here. While the month is warmer no peat is added, through history too, and what is there rots on"
+  laid over the bogs of hill_side.yaml's rule at 6 m a day, today's warmth alone, seed 0: "lead over the wettest +7.8 to +13.6 in all, -13.9 to +18.8 in England; over the harder rival +1.6 to +8.0 and -13.1 to +9.2. With both rivals kept to cool ground too, +11.9 and +5.2 in all, +8.6 and +3.8 in England"
+written before bogs are grown under the limit:
+  amount: "a quarter less bog than without, for summers 6,000 years ago were up to 1 degC warmer: 11 to 14 % of ground where 17.2 is mapped, so short of the 15.2 asked"
+  lead in all: "+11 to +15 over the wettest, +5 to +9 over the harder rival"
+  England and Wales on deep peat: "+8 to +16 over the wettest, for -0.4 to +0.7 in peat_deep.yaml"
