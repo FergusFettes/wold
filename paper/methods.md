@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 18 | 26 | 39 | 47 |
+| rules | 18 | 26 | 39 | 48 |
 | constants | 39 | 33 | 5 | 49 |
 | tables | 30 | 38 | 19 | 133 |
 
@@ -209,12 +209,12 @@ One number was mended since: water passes down through undrained marsh clay at $
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 186 | 103 | 55 % |
-| 5, water | 149 | 58 | 39 % |
+| 5, water | 150 | 59 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 476 | 229 | 48 % |
+| all | 477 | 230 | 48 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1495,6 +1495,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **snow** (published; read: source). `snow <- snow + share * (P - I) - melt; share by the month's mean: all snow at -1 degC or below, all rain at 3 or above; melts what the melt rule allows` *Source:* ForClim, Huber 2019 ch. 2. ForClim's limits.
 
 **snow by drawn days** (adapted; read: source). `share = E[f(T) (1 + rain_warmth (T - t))], f all snow at -1 degC and none at 3, T normal round the month with spread day_spread` *Source:* ForClim, Huber 2019 ch. 2. an option. The limits are ForClim's, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml).
+
+**snow on exposed ground and in hollows** (prior; read: none). `Move fresh snow into hollows up to a depth difference. Multiply exposed degree-day melt by 1 + exposure times extra thaw. Count days on the larger patch.` Daily experiment only (experiments/snow_drifts.yaml). The area split, transfer, relief and exposed melt increase are guesses..
 
 **worse years than recorded** (prior; read: none). `a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record's L-moments` an option, off. It failed on build and test spans (experiments/worse_years.yaml).
 

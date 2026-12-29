@@ -4,7 +4,8 @@ NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py rivers BASIN_CELLS.
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py cold
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py grid BUILD_ONLY.npz
 
-Each row gives seed, fraction moved, maximum gap in mm, scores and changes
+Append --thaw to cross limited drifts with faster exposed melt.
+Each row gives seed, fraction moved, relief, extra thaw fraction, scores and changes
 from uniform cover. Grid scores are the three median ratios of check 5.7.
 Rivers gives days by height, high February store, largest September mean
 store (both mm), median error factors overall and in the coldest tenth,
@@ -17,54 +18,26 @@ import csv
 import sys
 from pathlib import Path
 
-import numba as nb
 import numpy as np
 from snow_days import LEAST_MM, OFF, SHARE, SPREAD, YEARS, drawn, winter
 
 from wold import rivers
 from wold.engine.params import VALUE
-from wold.engine.water import T_RAIN, T_SNOW
+from wold.engine.water import T_RAIN, PatchRule, SnowDays, snow_patches
 
 ROOT = Path(__file__).parents[1]
 SEEDS = range(3)
-# Priors. A quarter of the area catches snow from the other three quarters.
-SHELTER = 0.25
-# Maximum difference between patches, in mm water. 120 mm is a prior
-# corresponding to one metre of relief at snow_days.yaml's fresh snow density.
-ARMS = ((0.0, np.inf), (0.5, np.inf), (0.6, np.inf), (0.8, np.inf), (0.6, 120.0))
+# Prior sensitivity to extra melt on the exposed patch, with and without drifts.
+ARMS = [(strength, relief, 0.0) for strength, relief in
+        ((0.0, np.inf), (0.5, np.inf), (0.6, np.inf), (0.8, np.inf), (0.6, 120.0))]
+THAW = [(strength, 120.0, extra) for strength in (0.0, 0.6) for extra in (0.0, 0.25, 0.5, 1.0)]
 
 
-@nb.njit(parallel=True, cache=True)
-def patches(t, p, transfer, days, noise, rain, melt, relief=np.inf):
-    """Time by cell. Only the larger patch can give more than half cover.
-
-    Depths on each patch are local mm of water. Unused melt on bare ground
-    cannot melt a drift. Return covered days, liquid input and area mean store.
-    """
-    cover = np.zeros_like(t)
-    liquid = np.zeros_like(t)
-    store = np.zeros_like(t)
-    for j in nb.prange(t.shape[1]):
-        bare = drift = 0.0
-        for k in range(len(days)):
-            for d in range(days[k]):
-                temp = t[k, j] + SPREAD * noise[k, d]
-                wet = p[k, j] * rain[k, d]
-                fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
-                # Moving x mm off the exposed patch increases the gap by x / SHELTER.
-                moved = min(
-                    fall * transfer[j], SHELTER * max(0.0, relief - (drift - bare))
-                )
-                bare += fall - moved
-                drift += fall + moved * (1 - SHELTER) / SHELTER
-                thaw = melt * max(temp, 0.0)
-                a, b = min(bare, thaw), min(drift, thaw)
-                bare -= a
-                drift -= b
-                liquid[k, j] += wet - fall + (1 - SHELTER) * a + SHELTER * b
-                cover[k, j] += bare >= LEAST_MM
-            store[k, j] = (1 - SHELTER) * bare + SHELTER * drift
-    return cover, liquid, store
+def patches(t, p, transfer, days, noise, rain, melt, relief=np.inf, exposure=None, extra_thaw=0.0):
+    if exposure is None:
+        exposure = np.zeros_like(transfer)
+    rule = PatchRule(melt, relief, extra_thaw, SPREAD, LEAST_MM)
+    return snow_patches(t, p, transfer, exposure, SnowDays(days, noise, rain), rule)
 
 
 def weather(years, seed):
@@ -82,22 +55,23 @@ def compare(t, p, z, years, score):
     print("cells", np.bincount(bands))
     for seed in SEEDS:
         w = weather(years, seed)
-        for strength, relief in ARMS:
+        for strength, relief, extra in ARMS:
             # Exposure proxy, a continuous rise between the card's two boundaries.
-            transfer = strength * np.clip((z - 200) / 200, 0, 1)
+            exposure = np.clip((z - 200) / 200, 0, 1)
             cover, liquid, store = patches(
-                t, p, transfer, *w, VALUE["melt_open"], relief
+                t, p, strength * exposure, *w, VALUE["melt_open"], relief, exposure, extra
             )
             np.testing.assert_allclose(
                 (p - liquid).sum(0), store[-1], atol=1e-7, rtol=0
             )
             result = score(cover, liquid, store, bands)
-            if not strength:
+            if not strength and not extra:
                 base = result
             print(
                 seed,
                 strength,
                 relief,
+                extra,
                 result.round(5),
                 "change",
                 (result - base).round(5),
@@ -206,7 +180,7 @@ def basins(path, folder):
             return x.reshape(-1, 12, len(z))[1:].mean(0).T
 
         # Already partitioned. Clamp below the growth threshold so no second snowfall.
-        q = rivers.soil_runoff(np.maximum(t, T_RAIN), years(liquid), e, table="simple")
+        q = rivers.soil_runoff(np.maximum(t, T_RAIN), years(liquid), e, table="simple", snow="month_mean")
         q = rivers.to_year(q, rivers.habitat.runoff(p, e))
         days = years(cover).sum(1)
         high = bands == 2
@@ -223,4 +197,7 @@ def basins(path, folder):
 
 
 if __name__ == "__main__":
+    if sys.argv[-1] == "--thaw":
+        sys.argv.pop()
+        ARMS = THAW
     {"rivers": basins, "grid": grid, "cold": cold}[sys.argv[1]](*sys.argv[2:])
