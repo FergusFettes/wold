@@ -40,11 +40,11 @@ rules:
     how: sizes rivers and wetness only; the engine has its own water balance
   channel width:
     code: [habitat.channel_width]
-    equation: 'W = width_coef * sqrt(bankfull_x_mean * Q_mean)'
+    equation: 'W = width_coef * sqrt(bankfull_x_mean * Q_mean) (rule="hey", default); or W = bankfull_at_mean * Q_mean^bankfull_exp (rule="rhs", opt-in)'
     status: adapted
-    cite: Hey and Thorne 1986
+    cite: Hey and Thorne 1986; opt-in rule fitted to 983 River Habitat Survey build sites (experiments/river_width_floods.yaml)
     read: secondhand
-    how: bankfull flow is taken as a fixed multiple of the mean
+    how: default takes bankfull flow as a fixed multiple of the mean; opt-in rhs rule uses measured British bankfull width
   bank height:
     code: [habitat.bank_top]
     equation: 'H = bank_top_coef * max(W, bank_top_min_width_m)^bank_top_exponent'
@@ -685,6 +685,20 @@ rules:
     cite: 'form and exponents at a station: Leopold and Maddock 1953; along rivers: fitted to the River Habitat Survey (experiments/river_size.py)'
     read: source
     how: water width at any flow
+  bankfull river width:
+    code: [rivers.bankfull_width, rivers.Network.bankfull_width]
+    equation: 'W = bankfull_at_mean * Qm^bankfull_exp'
+    status: measured
+    cite: 'River Habitat Survey (Environment Agency, OGL v3; experiments/river_width_floods.yaml)'
+    read: source
+    how: bankfull width at mean flow fitted by L1 to 983 least-modified English build sites
+  flood days over the natural bank:
+    code: [rivers.flood_days]
+    equation: 'days = exp(flood_days_intercept + flood_days_bare_chalk * bare_chalk + flood_days_runoff_exp * log(max(runoff_mm, flood_days_runoff_floor)) + flood_days_floodplain * min(floodplain, flood_days_floodplain_cap)); longest, wet_year and winter are fixed shares or multiples'
+    status: measured
+    cite: 'Environment Agency Hydrology API (OGL v3) and BGS 625k; experiments/river_width_floods.yaml and experiments/floods.yaml'
+    read: own
+    how: days a year over the 1.5-year annual maximum daily flood, fitted by L1 to 139 English build gauges; opt-in beside the pinned GAUGED_FLOOD_DAYS default
   river depth:
     code: [rivers.depth]
     equation: 'd = run_at_mean * Qm^depth_exp * S^depth_slope_exp * (Q / Qm)^station_depth_exp, times riffle_share on a riffle'
@@ -1159,6 +1173,18 @@ constants:
   day_spread: {read: own}
   flood_winter: {read: own}
   flood_power: {read: own}
+  bankfull_at_mean: {read: own}
+  bankfull_exp: {read: own}
+  flood_days_intercept: {read: own}
+  flood_days_bare_chalk: {read: own}
+  flood_days_runoff_exp: {read: own}
+  flood_days_floodplain: {read: own}
+  flood_days_floodplain_cap: {read: none}
+  flood_days_floodplain_default: {read: own}
+  flood_days_runoff_floor: {read: none}
+  flood_longest_share: {read: own}
+  flood_wet_year_mult: {read: own}
+  flood_winter_share: {read: own}
   gust_height: {read: source}
   gust_shake: {read: source}
   hill_shear: {read: source}
