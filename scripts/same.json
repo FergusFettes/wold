@@ -26,29 +26,29 @@
   "cut": {
    "aspect": "5a3670149531f9aa",
    "base_status": "f3565c25cf37b804",
-   "base_status[class]": "9b4d31db0024c369",
+   "base_status[class]": "186a245b293a5acf",
    "bedrock_class": "c43a2c4a8c1e318c",
    "clay_named": "020395ec8978c35b",
    "dtr": "8093cb7723388a21",
    "elevation": "ba8316301678de6c",
-   "height_over_stream[class]": "1495cdaf8a2e56be",
-   "hill_lift[class]": "ef4c0e8a09a08913",
+   "height_over_stream[class]": "0aecd1463a6b32df",
+   "hill_lift[class]": "018edf352fd74727",
    "land_fraction": "1c2424799e1a06de",
    "open_water_fraction": "211a256653e9f3a2",
    "pet": "9c7725fa55ce822b",
    "pet_hargreaves": "a9e70fca44db634f",
    "pr": "db8fe56620a704c6",
    "rsds": "8af75ab74570ffc4",
-   "site_fraction[class]": "5861ee7b135d17c5",
+   "site_fraction[class]": "eb9b93e2b2ec00af",
    "slope": "58d99518b2291792",
    "soil_depth": "c0c9e8756a5e41b0",
-   "soil_depth[class]": "92436caf369c6de0",
+   "soil_depth[class]": "d82b4bb082c3fcc7",
    "superficial_class": "765312792904d878",
    "tas": "3975b5f5b3bf5104",
    "texture_coarsest": "f0f9eee8edff1980",
    "texture_first": "ed66a02117c94f72",
-   "wetness[class]": "f65a147d66b948b4",
-   "wetness_rescaled[class]": "70b02bf377360288"
+   "wetness[class]": "5e97187a41f400db",
+   "wetness_rescaled[class]": "2432489eb1bf1b67"
   },
   "gates": {
    "gate 0 col": "d475c1d66b114f10",
@@ -182,7 +182,7 @@
   },
   "nation": {
    "aet_pet_tm": "fff7d172eb48a22c",
-   "base_status": "61fb0e35ba2575c0",
+   "base_status": "390b7b46314c91b0",
    "canopy_loss": "c46e94979346a028",
    "flood_days": "da6b89ffb2305577",
    "gdd5": "58307d3e7ffde7bc",
@@ -201,11 +201,11 @@
    "wetness": "c3c052a0854cddd6"
   },
   "peat": {
-   "bog": "459d1cb8ef2ef653",
-   "bog now": "5d6404cd369daf9c",
-   "fen": "59d181718510073d",
-   "fen now": "b2cd22774c2aa797",
-   "lost": "ac017a1b853041d2"
+   "bog": "10bef63eaa59fad6",
+   "bog now": "d6efd20bff04cc6f",
+   "fen": "10ad053e89c49f33",
+   "fen now": "4868ed93f0fa4254",
+   "lost": "a60132745c4383ff"
   },
   "rivers": {
    "area_km2": "6317c66028a06a5f",
