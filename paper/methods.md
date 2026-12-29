@@ -202,7 +202,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 |---|---|---|---|---|
 | rules | 14 | 25 | 39 | 47 |
 | constants | 17 | 33 | 5 | 47 |
-| tables | 26 | 36 | 17 | 132 |
+| tables | 26 | 37 | 19 | 132 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -212,9 +212,9 @@ One number was mended since: water passes down through undrained marsh clay at $
 | 5, water | 146 | 58 | 40 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 73 | 32 | 44 % |
+| 8, through time | 76 | 32 | 42 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 438 | 226 | 52 % |
+| all | 441 | 226 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1851,6 +1851,9 @@ Lookup tables and single numbers in the modules:
 | history.peat.REACH_M | 1.0 | prior | none | m of peat over which a fen lives on rain |  |
 | history.peat.SHUT | 1e-12 | prior | none | mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes` |  |
 | history.peat.BLANKET_WARMEST | 14.5 | published | secondhand | degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it | Gallego-Sala and Prentice 2013, p. 152 |
+| history.peat.HILL_K | 6.0 | adapted | source | m a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor | Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml) |
+| history.peat.CLOG_YR | 5000.0 | adapted | data | years in which young mineral soil sideways conductivity falls by e toward HILL_K | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml) |
+| history.peat.CORE_SCALE | 6.1 | published | source | ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog | Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml) |
 | history.peat.SPREAD | 0.3 | prior | none | swing of a month's rain, of its log |  |
 | history.peat.EVERY | 100 | measured | own | years between moves of the ground (experiments/peat_nation.yaml) |  |
 | history.peat.YEARS | 20 | measured | own | years of water worked for each move (experiments/peat_nation.yaml) |  |

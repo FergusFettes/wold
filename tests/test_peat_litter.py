@@ -64,6 +64,43 @@ def test_a_layer_that_shuts_and_a_warmest_month_act_on_a_bog_run():
     assert (run(closes=0.05) >= usual).all()
     with pytest.raises(ValueError, match="closes"):
         peat.bogs(_hill(), _air, closes=0.05)
+    with pytest.raises(ValueError, match="closes"):
+        peat.bogs(_hill(perch_leak=np.full((2, 1), 0.2)), _air, closes=0.05)
+    # given > 0 with closes reduces perch_leak before the first century too
+    start_closed = peat.bogs(_hill(perch=np.full((2, 1), 0.35), perch_leak=np.full((2, 1), 1.0)), _air, every=1000, years=4, given=0.04, closes=0.05)[0][0, 0]
+    start_open = peat.bogs(_hill(perch=np.full((2, 1), 0.35), perch_leak=np.full((2, 1), 1.0)), _air, every=1000, years=4, given=0.04, closes=0.0)[0][0, 0]
+    assert (start_closed >= start_open).all() and (start_closed > start_open).any()
+
+
+def test_side_k_and_clogs_drain_slopes_and_match_the_engine_mark():
+    from wold.engine import Engine
+    from wold.settings import mark
+
+    base = _hill(tight=np.ones((2, 1), bool))
+    fast = _hill(tight=np.ones((2, 1), bool), slab_k=np.full((2, 1), peat.HILL_K))
+    assert mark(base) == mark(_hill(tight=np.ones((2, 1), bool), slab_k=None))
+    assert mark(base) != mark(fast)
+    # Fast sideways conductivity drains a sloped tight slab deeper than texture conductivity
+    k = {a: v[None] for a, v in _air(0).items()}
+    d_base = Engine(base, ["detailed"], ["simple"], ["off"], cover="grass").year(k)["water_depth"][0, :, 0].mean(-1)
+    d_fast = Engine(fast, ["detailed"], ["simple"], ["off"], cover="grass").year(k)["water_depth"][0, :, 0].mean(-1)
+    assert (d_fast > d_base).all()
+    # In peat.bogs, side_k + clogs dries out steep ground, clayey keeps core*CORE_SCALE, and water is conserved
+    steep = _hill(tight=np.ones((2, 1), bool))
+    steep.slope = np.full((2, 1), 0.35)
+    steep.to_channel = np.full(2, 60.0)
+    plain, lost0 = peat.bogs(steep, _air, every=1000, years=4)
+    drained, lost1 = peat.bogs(steep, _air, every=1000, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_YR, clayey=np.array([False, True]))
+    assert lost0 < 1e-7 and lost1 < 1e-7
+    assert drained[-1, 0, 0] < plain[-1, 0, 0]  # non-clayey drains much faster and grows less bog
+    assert drained[-1, 0, 1] > drained[-1, 0, 0]  # clayey stays slower than HILL_K * exp(age/clogs)
+    # Validation guards
+    with pytest.raises(ValueError, match="clogs"):
+        peat.bogs(steep, _air, clogs=peat.CLOG_YR)
+    with pytest.raises(ValueError, match="side_k"):
+        peat.bogs(steep, _air, side_k=0.0)
+    with pytest.raises(ValueError, match="slab_k"):
+        Engine(_hill(tight=np.ones((2, 1), bool), slab_k=np.zeros((2, 1))), ["detailed"], ["simple"], ["off"])
 
 
 def test_the_cool_rules_reach_a_national_run(tmp_path):

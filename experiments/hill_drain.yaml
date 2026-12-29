@@ -1,0 +1,37 @@
+issue: 10
+status: building
+question: >
+  In thin_floor.yaml, the trial rule (0.81 m a day on hills >= 200 m, 6 m a day below 200 m, tight ground leaking 0.2 mm a day at 0.35 m, warmest <= 14.5 degC)
+  met the marks against the wettest ground, yet lost by 1.4 to 1.6 points to rain less evaporation and slope drainage under the same 14.5 degC limit.
+  Diagnostic decomposition on the building squares shows why: 0.81 m a day floods steep cool hills (61.8 % bog over 20 deg where 13.7 % is mapped) while the
+  200 m cliff dries cool Scottish lowlands (33.4 % grown for 46.5 % mapped). After the mound-length fix (#77), does restoring Svartberget's single published
+  hillside speed (HILL_K = 6.0 m a day everywhere, no 200 m cliff) with native shut tight ground (SOIL_M = 0.50 m) and double_slope (#83), implemented directly
+  in core.Places.slab_k and history.peat.bogs (no monkey-patching), clear steep slopes and beat rain less evaporation and slope drainage even under the same warmth limit?
+cheaper checks:
+  equivalence: "Built-in peat.bogs(..., side_k=HILL_K, clogs=CLOG_YR, clayey=...) matches the legacy Sloping subclass to 2.6e-18 m, with water conservation < 1e-9 mm."
+  warmth_coincidence: >
+    On 60 cool vs 60 warm wet building squares matched on spare rain (600-900 mm, < 8 deg; mapped 65.0 % vs 1.7 %), replacing annual mean water depth with
+    monthly warmth-weighted water depth and by_plant=True moved 1,000-yr warm bog only from 23.3 % to 21.7 %. Dropped as a replacement for the warmth limit.
+  scout_400: >
+    400 building squares (675 cool fifths, seed 0, warm squares zeroed), locally on 2 cores (11 min):
+    0.81/6_0.2_d0 gave 16.1 % bog, 77.0 % on cool slopes >= 15 deg (mapped 23.8 %), 30.9 % on cool < 6 deg (mapped 46.0 %), lead +3.5 over cool_drained;
+    6.0_shut35_d0 gave 16.7 % bog, 50.5 % steep, 44.9 % gentle, lead +6.4 (+2.9 pts at same amount);
+    6.0_shut35_d1 (double_slope=True) gave 13.7 % bog, 34.9 % steep, 38.8 % gentle, lead +8.7 (+5.2 pts).
+arms: "2x2 factorial on all 7,971 building squares, 3 paired seeds (0, 1, 2), all at side_k=6.0 m/d everywhere, clogs=5000 yr, washes=3.0, FAO-56 sun, warmest=14.5 degC: double_slope in {0, 1} x soil in {shut (0.50 m native tight), 0.2 (0.35 m perch leaking 0.2 mm/d)}. Combined as `tight shut, pits`, `tight and pits`, and `tight alone`."
+written before the national run:
+  0_shut_pits:
+    amount: "16.0 to 18.0 % of ground (17.2 mapped, 15.2 to 19.2 mark). MET"
+    lead_wettest: "+9.5 to +13.0 in all, +12 to +18 in England and Wales deep peat (85 to 115 squares' worth for 147 mapped). MET"
+    lead_cool_drained: "+0.5 to +2.5 in all three seeds (turning PR 85's -1.4 to -1.6 loss into a win)"
+    steep_cool: "bog on cool slopes >= 15 deg falls from ~55 % (PR 85) to 30 to 40 %"
+  1_shut_pits:
+    amount: "14.5 to 16.5 % of ground (near or inside the 15.2 % floor)"
+    lead_wettest: "+11.0 to +14.5 in all, +14 to +20 in England and Wales deep peat"
+    lead_cool_drained: "+2.0 to +4.5 in all three seeds, clear paired gain over PR 85 across 50 km blocks"
+    steep_cool: "bog on cool slopes >= 15 deg falls to 20 to 30 % (near mapped ~27 %)"
+  0_02_and_1_02:
+    amount: "12.5 to 14.5 % (d=0) and 11.0 to 13.0 % (d=1): both short of 15.2 %, with higher leads (+3 to +6 over cool_drained)"
+run: |
+  NUMBA_NUM_THREADS=1 uv run python experiments/hill_drain.py grow ~/data/wold/out/in.npz ~/data/wold/natural $SWARM_JOB_SUMMARY/hill_drain.npz 32 0,1,2 0:shut:6.0:14.5 1:shut:6.0:14.5 0:0.2:6.0:14.5 1:0.2:6.0:14.5
+  uv run python experiments/hill_drain.py score IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz hill_drain.npz warm.npz seeds.npz
+credit: "as thin_floor.yaml"
