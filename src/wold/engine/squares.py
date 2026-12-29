@@ -104,16 +104,19 @@ def squares(places: Places, land: ArrayLike, bounds: Sequence[float], res: float
         if v.shape not in (land.shape, ground.shape):
             raise ValueError(f"{f.name} must be one value a place, or one a place and habitat")
         w = by_land if v.ndim == 1 else kind
-        if f.name in ("slab_length", "slab_k"):
-            if f.name == "slab_length":
-                v = _local_length(places)
+        if f.name in ("slab_length", "slope_length", "slab_k"):
+            if f.name != "slab_k":
+                v = _local_length(places, f.name)
                 distance = np.full(land.shape, np.nan)
                 if places.to_channel is not None:
                     distance = np.asarray(places.to_channel, float)
                     if not np.isfinite(distance).all():
                         average = mean(distance, by_land * np.isfinite(distance))
                         distance = np.where(np.isfinite(distance), distance, average[of])
-                fallback = 2 * distance[:, None]
+                fallback = 2 * np.where(distance <= 0, 1.0, distance)[:, None]
+                if f.name == "slope_length" and places.slab_length is not None:
+                    slab = _local_length(places)
+                    fallback = np.where(np.isnan(slab), fallback, slab)
             else:
                 if v.shape != ground.shape or np.any(np.isfinite(v) & (v <= 0)):
                     raise ValueError("`slab_k` needs a positive conductivity per place and habitat where given")

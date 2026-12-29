@@ -28,14 +28,14 @@ def slope():
     return pairs, indices
 
 
-def run(rain, leak, steps, bypass, *, length=None, pet_scale=MEASURED):
+def run(rain, leak, steps, bypass, *, length=None, slope_length=None, pet_scale=MEASURED):
     pairs, indices = slope()
     one = np.ones((len(pairs), 2))
     degrees, texture, height = [np.array([[s[k] for s in pair] for pair in pairs]) for k in range(3)]
     places = Places(
         ["II", *WELLS], ["lower_slope", "upper_slope"], one * [1, RATIO] / (1 + RATIO),
         SOIL_M * one, height, 0 * one, texture, slope=np.tan(np.radians(degrees)),
-        slab_length=length, to_channel=np.full(len(pairs), WAY_M), perch=SOIL_M * one, perch_leak=leak * one,
+        slab_length=length, slope_length=slope_length, to_channel=np.full(len(pairs), WAY_M), perch=SOIL_M * one, perch_leak=leak * one,
     )
     e = Engine(places, ["simple"], ["simple"], ["off"], cover="grass",
                steps=STEPS | {"simple": steps}, downhill=True, bypass_perch=bypass,
