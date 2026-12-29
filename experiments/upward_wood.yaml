@@ -96,3 +96,60 @@ paired:  # Mean [min, max] of three differences in October m, stems/ha, m2/ha an
     sparse:
       two_way_minus_shut: "-1.453 [-1.512, -1.387],  -4 [-37, +32],  +0.93 [+0.48, +1.25],  +0.3 [-0.1, +1.0]"
       up_old_minus_shut: "-1.602 [-1.636, -1.543],  -183 [-356, -86],  -17.95 [-29.38, -11.19],  +22.6 [+0.0, +52.5]"
+reading: >
+  With seed everywhere, two-way flow almost removed alder at Upavon.
+  Upward flow kept it above 30% in every draw with either chalk rule.
+  White willow still led. The same upward flow cost more than a tenth
+  of mean trunk area at Deeping Gate and Dirtness with both seed supplies.
+  That fails the old wood safeguard. We have no observation here to
+  tell whether the change from beech to willow is right.
+chalk_springs:
+  status: building
+  code: 7bd367f
+  why: >
+    Trial fitted after seeing the woods. Use local chalk as a proxy for
+    spring supply. Gravel can carry water both ways and its presence
+    alone gives no reason to suppress drainage. Leave all other floors
+    shut in this arm. Keep the old basin chalk rule for stage since it
+    gave the smallest six-site error among the upward arms in all four
+    settings in bare_chalk_floor.yaml. No numeric parameter changed.
+  run:
+    woods: uv run --with WEALD python experiments/upward_wood.py STORE LINES OUT.csv 300 chalk_springs
+    water: uv run python experiments/bare_chalk_floor.py - STORE LINES
+  woods: >
+    All 42 site by seed by supply rows agree exactly in October depth,
+    stems, trunk area and all 16 shares with up_old at Upavon and shut
+    everywhere else. Both fens retain alder among the first two by
+    mean area. Upavon gains 2.58 m2/ha with seed everywhere and 0.35
+    with sparse seed against shut. This passes the safeguard by design.
+  water:  # bare_chalk_floor.yaml seasons, equal weight across six sites and two seasons, mean absolute error in m
+    columns: [shut, upward_old_chalk, chalk_springs]
+    pet_4: [0.408, 0.251, 0.249]
+    pet_20: [0.410, 0.258, 0.253]
+    hargreaves_4: [0.487, 0.235, 0.242]
+    hargreaves_20: [0.488, 0.234, 0.242]
+    paired_pet_20_against_shut_m:
+      Hunworth: -0.56418
+      Boxford: -0.37735
+      Tarland: 0
+      Robberby: 0
+      Invercauld: 0
+      Carlisle: 0
+    limits: >
+      Leave out Hunworth and the gain is 0.075 m, leave out Boxford
+      and it is 0.113 m. Without both it is zero. Hunworth in October
+      2009 moves from 1.78 to 0.43 m against a deepest reading of
+      0.73 m. Boxford summers in 2012 to 2014 move from 0.75 to 0.26 m
+      against 0.18 m. Winters starting in those years move from 0.38 to
+      0.01 m against 0.11 m. Wicken stays unchanged. Gravel plains
+      without chalk get no help. The wood safeguard says nothing about
+      how often chalk feeds a floodplain.
+cost: >
+  Ten years first showed a response at Upavon. CPU, three paired draws,
+  142 s and 900 MiB for the first four arms, 74 s and 851 MiB for the
+  fifth. Deterministic grass runs on 121 squares took 86 s and 934 MiB.
+  All water residuals below 1e-7 mm.
+next: >
+  Screen the metadata requested in FergusFettes/swarm#23 for an independent
+  floodplain on mapped chalk. Check that the candidate changes its forecast
+  before proposing a blind comparison. Yarnton Mead remains shut.
