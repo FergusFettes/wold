@@ -1215,3 +1215,12 @@ def test_slope_switch_leaves_floodplain_alone():
     second = _run(b)
     for key, value in _run(a).items():
         np.testing.assert_array_equal(value, second[key])
+
+
+def test_a_plain_that_drains_only_through_its_floor_needs_two_way_flow():
+    places = replace(PLACES, habitats=[*PLACES.habitats[:2], "floodplain", "steep"],
+                     both_ways=np.ones(len(PLACES.names), bool))
+    with pytest.raises(ValueError, match="both_ways.*upward_floor"):
+        Engine(places, ["simple"], ["simple"], ["off"], upward_floor=True)
+    Engine(places, ["simple"], ["simple"], ["off"])
+    Engine(replace(places, both_ways=~places.both_ways), ["simple"], ["simple"], ["off"], upward_floor=True)
