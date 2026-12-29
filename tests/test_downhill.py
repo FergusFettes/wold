@@ -59,3 +59,15 @@ def test_the_order_of_habitats_does_not_matter():
     turned = replace(SLOPE, habitats=[NAMES[i] for i in back], **{k: getattr(SLOPE, k)[:, back] for k in ("area", "soil_depth", "height", "wetness", "texture", "slope", "perch", "perch_leak")})
     a, b = (run(p, downhill=True)[1]["water_depth"][0] for p in (SLOPE, turned))
     np.testing.assert_allclose(b, a[:, back], atol=1e-9)
+
+
+def test_deep_flow_can_bypass_the_pan_while_shallow_flow_still_arrives():
+    _, alone = run(SLOPE)
+    both, y = run(SLOPE, downhill=True)
+    shallow, z = run(SLOPE, downhill=True, bypass_perch=True)
+    assert shallow.settings()["bypass_perch"]
+    assert np.abs(shallow.residual()).max() < 1e-7
+    foot = NAMES.index("lower_slope")
+    depth = [out["water_depth"][0, 0, foot].mean() for out in (y, z, alone)]
+    assert depth[0] < depth[1] < depth[2]
+    assert shallow.sent[0, 0].sum() > both.sent[0, 0].sum()

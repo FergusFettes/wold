@@ -408,7 +408,7 @@ rules:
     numbers: {4: of the drainage time, 1000: mm in a metre}
   slope feeds its foot:
     code: [engine.core.Engine._ranks, engine.core._months]
-    equation: 'what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. The rest goes to the stream'
+    equation: 'what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. With bypass_perch a tight layer takes none of this deep flow. All unused water goes to the stream'
     status: prior
     cite: experiments/slope_wells.yaml
     read: own

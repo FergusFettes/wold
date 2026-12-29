@@ -1,0 +1,40 @@
+issue: 8
+status: building
+code: c213d5b plus this change
+run: uv run python experiments/bypass_perch.py LEVELS.csv (hill_leak.py format)
+question: Does sending deep discharge past a tight layer reduce the wet bias at Bruntland II?
+design: >
+  Same soils, weather, integration double slope, evaporation adjustment, eight years, hole limits,
+  leak rates and paired rain draws as pressure_leak.yaml. Pressure off. Both arms use downhill.
+  Each section has 227 m of lower slope and 323 m of upper slope. Replace the representative
+  foot (II) or top (III) by the tube being scored. Both share one deep table. Shallow flow
+  arrives within the step. The earlier separate columns added all upper streamflow to lower rain.
+  Here only the fate of deep outflow changes. Bypass sends the share under perched soil to the stream.
+reference_mm: >
+  Scheliga II monthly depths average 264 and span 103. Constant 300 misses by 39.
+  The median of the eleven Blumstock Table II depths misses by 134 on average.
+average_weather_mm:
+  columns: K mm/day | II mean, swing and monthly MAE | eleven MAE (ordinary downhill / bypass, 20 steps)
+  rows:
+    - "0.20   3/32    5/123   262/232   133/131"
+    - "0.45   5/95    4/415   259/187   124/134"
+    - "1.00  12/297   6/650   253/269    86/272"
+  change_in_absolute_error_mm:
+    wells: [P1, P2, P3, P4, P5, P6, PG3, PG4, PG5, PP2, PP3]
+    low: [-29, -30, -30, -30, 30, 30, 30, -30, 31, 0, 0]
+    middle: [-20, -90, -92, -79, 90, 91, 90, 21, 94, 0, 0]
+    high: [264, 44, -215, 204, 361, 361, 361, 305, 361, 0, 0]
+paired_mae_change_mm:
+  columns: K | steps per month | II seeds 52/53/54 | eleven seeds 52/53/54 (bypass minus ordinary, rounded after subtraction)
+  rows:
+    - "0.20 20   -30 -22 -44     -3  -2  -2"
+    - "0.20 80   -28 -19 -42     -2  -2  -3"
+    - "0.45 20   -77 -76 -54     18   9  38"
+    - "0.45 80   -75 -75 -52     14   6  35"
+    - "1.00 20     9   4   1    220 156 158"
+    - "1.00 80    10   6   3    211 140 149"
+decision: >
+  Leave off. At the middle leak the gley still stands too wet on average and swings four
+  times as far as measured. At the low leak the swing comes close but the mean misses by
+  232 mm. One peaty hillside cannot settle mineral soil levels or card 2.4. For the next
+  comparison use the mineral soil tubes requested in FergusFettes/swarm#20.
