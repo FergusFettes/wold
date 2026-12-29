@@ -14,6 +14,8 @@ Combines OS Terrain 50, OS Open Rivers, OS VectorMap District, BGS Geology 625k,
 [Two hills, the same water](docs/hillslope.md) is a small groundwater experiment you can run offline.
 [What does a hill have to remember?](experiments/groundwater/README.md) collects 25 experiments on drainage, rain, roots, peat and what a well can tell us.
 
+**A question for later.** Do the trees surviving in western Scotland require once-connected woods, or could scattered refuges, recolonisation or planting explain them?
+
 ## Start
 
 ```sh
