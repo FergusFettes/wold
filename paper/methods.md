@@ -202,7 +202,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 |---|---|---|---|---|
 | rules | 14 | 25 | 39 | 47 |
 | constants | 17 | 33 | 5 | 47 |
-| tables | 26 | 36 | 17 | 132 |
+| tables | 26 | 37 | 19 | 132 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
@@ -212,9 +212,9 @@ One number was mended since: water passes down through undrained marsh clay at $
 | 5, water | 146 | 58 | 40 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 73 | 32 | 44 % |
+| 8, through time | 76 | 32 | 42 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 438 | 226 | 52 % |
+| all | 441 | 226 | 51 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1210,11 +1210,11 @@ Half of wold is assumed. These are the assumptions known to move a result, and b
 
 Warm summers may be part of what is missing. On the building squares the map has peat on 46 % of those whose warmest month is 14.5 °C or cooler and on 2.7 % of the warmer ones, though these hold a tenth of all the mapped peat and a third of England's. Where 600 mm of rain or more is left after evaporation it is 52 and 9 %, and wold's standard rules grow bog on 83 and 63 %. The 14.5 °C is a published limit of blanket bog. With it, a trial set of rules grows about the mapped amount and is right by 8 points more than the wettest ground (`experiments/thin_floor.yaml`).
 
-*Growing the peat does not help the place.* Rain less evaporation and what the slope drains, kept to ground under the same limit and with no peat grown, is right by 1.4 to 1.6 points more than that trial set.
+*Growing the peat does not help the place.* Rain less evaporation and what the slope drains, kept to ground under the same limit and with no peat grown, is right by 1.4 to 1.6 points more than that trial set. Restoring a single measured hillside drainage speed (`HILL_K = 6.0` m a day everywhere, with native shut tight ground and no 200 m speed cliff) removes the trial set's flood of bog on steep cool slopes (over 20° falls from 62 % to 26 %, or 15 % with `double_slope`, for 14 % mapped) and still meets all three Britain marks in every seed (16.2 to 16.3 % bog, +8.0 to +8.3 over the wettest ground), yet still trails the simple rival as grown by 1.4 to 1.8 points because ~133 squares' worth of early-Holocene peat survive on squares that are warmer than 14.5 °C today (`experiments/hill_drain.yaml`). On today's cool squares alone it leads that rival by 1.0 to 1.5 points, while the 0.2 mm a day leaking floor beats it as grown (+0.6 to +0.9, or +2.1 to +3.1 with `double_slope`) at the cost of falling under the mapped amount (11 to 14 %).
 
 The set that can be had by name, `cool`, is not the trial set. It is the standard rules with the limit, without the trial's slow layer under hill soil, its washing away of peat or its five parts to a square. It beats the wettest ground by 3.5 to 4.0 points, but grows bog on 25 % of the ground where 17 % is mapped, and is 5 to 6 points behind the simple rule under the same limit. It is no default.
 
-The limit was drawn from a world map with Britain in it, and warm flat ground is also farmed ground, so Britain cannot prove it. Bogs of southern Norway are grown by the trial set and frozen, to be judged by a map not yet opened (`experiments/norway_bogs.yaml`).
+The limit was drawn from a world map with Britain in it, and warm flat ground is also farmed ground, so Britain cannot prove it. Bogs of southern Norway are grown by both trial sets (0.81 m a day on hills and 6.0 m a day everywhere) and frozen, to be judged once by a map not yet opened (`experiments/norway_bogs.yaml`, `experiments/hill_drain.yaml`).
 
 **When a bog began cannot be told at 1 km.** Cores from one bog are 2,300 years apart, by dates of the building part. Only the share of bogs begun by a date can be asked, and wold has too many begun early.
 
@@ -1851,6 +1851,9 @@ Lookup tables and single numbers in the modules:
 | history.peat.REACH_M | 1.0 | prior | none | m of peat over which a fen lives on rain |  |
 | history.peat.SHUT | 1e-12 | prior | none | mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes` |  |
 | history.peat.BLANKET_WARMEST | 14.5 | published | secondhand | degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it | Gallego-Sala and Prentice 2013, p. 152 |
+| history.peat.HILL_K | 6.0 | adapted | source | m a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor | Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml) |
+| history.peat.CLOG_YR | 5000.0 | adapted | data | years in which young mineral soil sideways conductivity falls by e toward HILL_K | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml) |
+| history.peat.CORE_SCALE | 6.1 | published | source | ratio of hillslope sideways conductivity to small cores, kept on clayey drift that does not clog | Di Prima et al. 2017 (EGU2017-4710; middle of 5.8 and 6.4; experiments/peat_early.yaml) |
 | history.peat.SPREAD | 0.3 | prior | none | swing of a month's rain, of its log |  |
 | history.peat.EVERY | 100 | measured | own | years between moves of the ground (experiments/peat_nation.yaml) |  |
 | history.peat.YEARS | 20 | measured | own | years of water worked for each move (experiments/peat_nation.yaml) |  |

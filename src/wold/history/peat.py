@@ -8,6 +8,7 @@ import numpy as np
 from scipy.special import exp1, gamma, gammainc
 
 from ..engine import Engine, Places
+from ..engine.core import _look
 from ..engine.params import CANOPY, COVER_TEXTURE
 
 START = 11_700  # years before 1950
@@ -24,6 +25,9 @@ DEEP_M = 2.0  # prior: reeds and sedges grow under this much water, and lay peat
 REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, and lives on rain as a bog
 SHUT = 1e-12  # mm a day: next to nothing, but the engine still sends the water sideways over the layer
 BLANKET_WARMEST = 14.5  # degC, mean of the warmest month, over which no blanket bog is found: Gallego-Sala and Prentice 2013, p. 152, from a world map with Britain in it
+HILL_K = 6.0  # m a day: sideways conductivity of an old hillside soil over 0.35 m, Svartberget (Seibert et al. 2003, experiments/hill_speed.yaml)
+CLOG_YR = 5000.0  # years in which young hillside conductivity falls by e, middle of 3,900 and 6,700 (Maier and van Meerveld 2021, experiments/peat_early.yaml)
+CORE_SCALE = 6.1  # hillslope conductivity over small cores, middle of 5.8 and 6.4 (Di Prima et al. 2017, experiments/peat_early.yaml); kept on clayey drift
 SPREAD = 0.3  # prior: swing of a month's rain, of its log
 EVERY, YEARS = 100, 20  # years between moves of the ground, and years of water worked for each (checks/SCORECARDS.md, 0.7)
 
@@ -143,19 +147,40 @@ def _exposure(peat, depths):
     return np.where(on, np.minimum(depths, floor[..., None]).mean(-1), water), exposed
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, **engine):
+def _hill_k(p: Places, side_k, clogs: float, clayey, age: int) -> np.ndarray:
+    """Sideways conductivity (m a day) of mineral soil over a floor at `age` years before 1950."""
+    k = np.broadcast_to(np.asarray(side_k, float), p.area.shape)
+    if clogs:
+        k = k * np.exp(max(age, 0) / clogs)
+        if clayey is not None:
+            clay = np.asarray(clayey, bool)
+            clay = clay[:, None] if clay.ndim == 1 else clay
+            k = np.where(clay, _look(p.texture, (2,))[..., 0] / 1000 * CORE_SCALE, k)
+    return k
+
+
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
     bound_peat: count a month below the bog floor as full exposure, limiting the litter path to the column.
     `closes`: m of peat over which what a tight layer in hill soil lets down (`perch_leak`) falls evenly to nothing, and rises again if the peat goes; 0 leaves it as it is up to BOG_M, where a bog's own floor takes over.
-    `warmest`: degC; while the mean of the warmest month is over it no peat is added, and what is there rots on (BLANKET_WARMEST for blanket bog)."""
-    if closes and p.perch_leak is None:
+    `warmest`: degC; while the mean of the warmest month is over it no peat is added, and what is there rots on (BLANKET_WARMEST for blanket bog).
+    `side_k`: m a day, today's sideways conductivity of mineral soil over a tight or perched floor (HILL_K for old hillside soil); None uses the texture's own.
+    `clogs`: years in which young mineral soil's sideways conductivity falls by e toward `side_k` (CLOG_YR), except where `clayey` is true, which keeps CORE_SCALE times its texture conductivity."""
+    if closes and (p.perch is None or p.perch_leak is None):
         raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
-    e = Engine(p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
+    if clogs < 0 or (clogs and side_k is None):
+        raise ValueError("`clogs` must be 0 or more, and needs `side_k`")
+    if side_k is not None and not np.all(np.asarray(side_k, float) > 0):
+        raise ValueError("`side_k` must be over 0")
+    start_p = replace(p, slab_k=_hill_k(p, side_k, clogs, clayey, START)) if side_k is not None else p
+    e = Engine(start_p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand
     peat, rng, out = np.full((runs, len(p.names)), float(given)), np.random.default_rng(seed), []
     if given:
+        if closes:
+            e.places = replace(e.places, perch_leak=np.maximum(p.perch_leak * (1 - peat[..., None] / closes), SHUT))
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
     for age in range(START, 0, -every):
         k = climate(age)
@@ -165,8 +190,13 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         else:
             water, exposed = np.stack([d.mean(-1) for d in levels]), None
         peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed, gathers=k["tas"].max(-1) <= warmest) - washes / 1000 / DENSITY * every, 0)
+        updates = {}
         if closes:
-            e.places = replace(e.places, perch_leak=np.maximum(p.perch_leak * (1 - peat[..., None] / closes), SHUT))
+            updates["perch_leak"] = np.maximum(p.perch_leak * (1 - peat[..., None] / closes), SHUT)
+        if side_k is not None and clogs:
+            updates["slab_k"] = _hill_k(p, side_k, clogs, clayey, age - every)
+        if updates:
+            e.places = replace(e.places, **updates)
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
         if _kept(age, every):
             out.append(peat)

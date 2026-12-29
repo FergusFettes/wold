@@ -84,6 +84,7 @@ class Places:
     tight: np.ndarray | None = None  # (places, habitats), true where what lies under the soil cannot carry the rain away, so that water stands on it. Needs `to_channel`
     perch: np.ndarray | None = None  # (places, habitats), depth (m) of a layer in the subsoil that lets little water down; 0 for none. Needs `to_channel`
     perch_leak: np.ndarray | None = None  # (places, habitats), mm a day it lets down to the water table
+    slab_k: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), sideways conductivity (m a day) of mineral soil over a tight or perched floor; None takes the texture's own
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
     bog: np.ndarray | None = None  # (places,) or (places, habitats), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
@@ -733,6 +734,11 @@ class Engine:
     def _slab(p: Places, deep: np.ndarray) -> dict[str, np.ndarray]:
         """Yield and storage time of water standing in soil `deep` m thick, that leaves through the soil to a channel."""
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
+        if p.slab_k is not None:
+            slab = np.asarray(p.slab_k, float)
+            if not (slab[np.isfinite(slab)] > 0).all():
+                raise ValueError("`slab_k` must be over 0 where given")
+            k = np.where(np.isfinite(slab), 1000 * slab, k)
         length = 2 * np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
         a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * length**2) + (0.0 if p.slope is None else p.slope) / length) / sy
         return {"held_yield": sy, "seep_days": 1 / a_day}
