@@ -963,11 +963,11 @@ rules:
     how: The first building trial used all-chalk bedrock ratios from gravel_floor and fitted the two powers on build gauges whose slope the map shows; slope came out at 0 and area did not help on areas left out, so neither power was adopted. Replacing all chalk with bare chalk (excluding confining drift, BARE_CHALK_BANKFULL = 7.7 to 1.95 from build medians) cuts mean error on 81 spent gauges from 0.336 to 0.299 (linear) or 0.303 (geometric) mean-flow depths, with 90% area-bootstrap deltas strictly below zero. Only three build gauges set the chalk end. Linear bare chalk improves five of fifteen spent areas and fares slightly worse on build. Neither bare rule beats all chalk on the six floodplains with upward flow at twenty steps.
   springs on chalk floodplains:
     code: [engine.stream.chalk_floor]
-    equation: 'through = soil conductivity on floodplain over local chalk, optionally limited to tight_mm under tight cover, zero elsewhere'
+    equation: 'through = soil conductivity K on floodplain over local chalk and zero elsewhere. With tight cover and a limit use open_share * K + (1 - open_share) * min(K, tight_mm)'
     status: prior
     cite: experiments/upward_wood.yaml
     read: own
-    how: An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise. The optional limit uses the same cover classes as bare_chalk and a user-supplied conductivity (experiments/bare_chalk_floor.yaml)
+    how: An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise. The optional limit uses the same cover classes as bare_chalk and a user-supplied conductivity. A user may leave a fraction of tight ground open in parallel under the same head. The fraction is assumed (experiments/bare_chalk_floor.yaml)
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
     equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'

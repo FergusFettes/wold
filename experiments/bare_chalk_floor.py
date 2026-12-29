@@ -88,6 +88,7 @@ def gauge_section(flows_dir: Path, net: rivers.Network, bed: np.ndarray, sup: np
     chalk_idx = BEDROCK.index("chalk")
     ls_idx = BEDROCK.index("limestone")
     ss_idx = [BEDROCK.index(k) for k in ("sandstone", "conglomerate_breccia", "unconsolidated_tertiary")]
+    # Historical comparison for limestone and sandstone only. Bare chalk uses TIGHT_COVER including peat.
     tight = [SUPERFICIAL.index(k) for k in ("till", "glaciolacustrine", "lacustrine", "marine_estuarine", "other_diamicton")]
     sg_idx = [SUPERFICIAL.index(k) for k in ("glaciofluvial_sand_gravel", "river_terrace", "blown_sand", "raised_beach_marine_terrace")]
 
@@ -285,6 +286,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
         info.append(dict(ch=ch, bc=bc, deep=deep, q_mon=q_mon, perm=perm, half=500.0 * float(p.area[j, h])))
 
     limits = {f"tight_{rate}": rate for rate in (0, 0.2, 1, 5)}
+    gaps = {f"gap_{share}": share for share in (0.01, 0.03, 0.1, 0.3)}
     for pet_name in ("pet", "pet_hargreaves"):
         for soil_level in ("simple", "fine"):
             print(f"\n--- PET={pet_name}, soil={soil_level} ({4 if soil_level == 'simple' else 20} steps/mo) ---")
@@ -298,7 +300,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                 ("upward_bare_lin", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
                 ("upward_bare_exp", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
             ]
-            arms.extend((name, True, lambda i: bankfull_ratio(i["ch"], BANKFULL)) for name in limits)
+            arms.extend((name, True, lambda i: bankfull_ratio(i["ch"], BANKFULL)) for name in (*limits, *gaps))
             for arm_name, upward, bf_fn in arms:
                 is_open = bf_fn is not None
                 through = np.zeros(p.area.shape)
@@ -313,6 +315,8 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                     through = chalk_floor(p)
                 elif arm_name in limits:
                     through = chalk_floor(p, cover=g["cover"], tight_mm=limits[arm_name])
+                elif arm_name in gaps:
+                    through = chalk_floor(p, cover=g["cover"], tight_mm=1, open_share=gaps[arm_name])
                 e = Engine(replace(p, through=through if is_open else None), [soil_level], ["simple"], ["off"], cover="grass", bog=False, fen=True, held_floodplain=True, upward_floor=upward)
                 w = Weather(g["tas"], g["pr"], g[pet_name], rec, np.arange(ny)[None], np.zeros(1, int), ["simple"])
                 depths, wets = [], []

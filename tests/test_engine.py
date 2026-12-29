@@ -1252,6 +1252,25 @@ def test_chalk_floor_uses_local_rock_and_only_occupied_floodplain():
     assert p.through is None
 
 
+def test_chalk_floor_parallel_paths_share_the_head():
+    from wold.engine.stream import chalk_floor
+
+    p = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], rock=["chalk"] * 3)
+    cover = ["till", "peat", "alluvium"]
+    full = chalk_floor(p)
+    limited = chalk_floor(p, cover=cover, tight_mm=1)
+    np.testing.assert_array_equal(chalk_floor(p, cover=cover, tight_mm=1, open_share=0), limited)
+    np.testing.assert_array_equal(chalk_floor(p, cover=cover, tight_mm=1, open_share=1), full)
+    mixed = chalk_floor(p, cover=cover, tight_mm=1, open_share=[.25, .5, 1])
+    np.testing.assert_allclose(mixed[:2, 2], [.75 + full[0, 2] / 4, .5 + full[1, 2] / 2])
+    np.testing.assert_array_equal(chalk_floor(p, cover=["alluvium"] * 3, tight_mm=0, open_share=.1), full)
+    for bad in (-.1, 1.1, np.nan, [0], [0, 1, np.inf]):
+        with pytest.raises(ValueError, match="open_share"):
+            chalk_floor(p, cover=cover, tight_mm=1, open_share=bad)
+    with pytest.raises(ValueError, match="tight_mm"):
+        chalk_floor(p, open_share=.1)
+
+
 @pytest.mark.parametrize("fraction", [0.0, 0.01, 0.5, 1.0])
 def test_pressure_leak_uses_saturated_thickness_and_stops_at_empty(fraction):
     from wold.engine.params import DAYS
