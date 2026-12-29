@@ -61,6 +61,8 @@ in:
   - experiments/bank_level.py
   - experiments/bank_steps.py
   - experiments/bank_steps.yaml
+  - experiments/bankfull_shape.py
+  - experiments/bankfull_shape.yaml
   - experiments/bog_by_cell.yaml
   - experiments/bog_class.yaml
   - experiments/bog_dates_apart.py
