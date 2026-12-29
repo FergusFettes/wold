@@ -102,6 +102,7 @@ result_on_test:
     limestone: "floodplain 0.087, 0.160, 0.086; valley_floor 0.111, 0.283, 0.049"
     sandstone: "floodplain 0.104, 0.158, 0.096; valley_floor 0.063, 0.214, 0.028"
   against_forecast:
+    # 0.709 meets 0.71 only by rounding. The gain of 0.027 is inside the forecast.
     depth_class: "met: 0.709, +0.027 on rock_flat. No better than soil_flat, and under always-deep, 0.752"
     false_wet_calls: "the count said fell further than foretold, to 27 for 28 to 33. What was foretold is all calls; false ones went from 36 to 21, true ones stayed at 6"
     shallow_mae: "MISSED against rock_flat, for a fall of 0.20 to 0.50 m: the middle summer error rose from 1.53 to 1.67 m, and the mean fell by 0.03 m with zero inside its range. Against soil_flat the middle fell 0.18 m, as foretold, and the mean 0.33"

@@ -1237,3 +1237,25 @@ def test_chalk_floor_uses_local_rock_and_only_occupied_floodplain():
     expected[0, 2] = TEXTURES[p.texture[0, 2]][2]
     np.testing.assert_array_equal(chalk_floor(p), expected)
     assert p.through is None
+
+
+@pytest.mark.parametrize("fraction", [0.0, 0.01, 0.5, 1.0])
+def test_pressure_leak_uses_saturated_thickness_and_stops_at_empty(fraction):
+    from wold.engine.params import DAYS
+
+    one = np.ones((1, 1))
+    p = Places(["p"], ["steep"], one, 0.6 * one, 5 * one, 0 * one, np.array([["loam"]]),
+               to_channel=np.array([200.0]), perch=0.35 * one, perch_leak=0.2 * one)
+    for pressure in (False, True):
+        e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass",
+                   steps=STEPS | {"simple": 1}, pressure_leak=pressure)
+        assert e.settings()["pressure_leak"] is pressure
+        held = 1000 * 0.35 * e._held_yield.item() * fraction
+        e.state["held"][:] = held
+        e.state["soil"][:] = e.cap
+        e.start = e.stored()
+        e.month(10 * one, 0 * one, 0 * one)
+        down = DAYS * 0.2 * (1 + fraction if pressure else 1)
+        remaining = max(0, held - down) * np.exp(-DAYS / e._seep.item())
+        assert e.state["held"].item() == pytest.approx(remaining)
+        assert np.abs(e.residual()).max() < 1e-7

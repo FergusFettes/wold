@@ -1,0 +1,43 @@
+issue: 8
+status: building
+code: "04838d3 plus the change in this commit"
+run: "uv run python experiments/pressure_leak.py LEVELS.csv (hill_leak.py format)"
+question: "Does pressure above a tight layer bring the yearly swing at Bruntland gley II closer to the observed 0.11 m and improve mean depths on the slope?"
+rule: >
+  Engine pressure_leak, off by default. Add pressure head h to the gravity drop D through a freely draining layer.
+  Leakage is K (1 + h/D), limited by water present, K the existing perch_leak in mm/day.
+  Assume the layer as thick as the soil over it (prior). A full column doubles leakage.
+  Compare with both K and a constant 2K to separate the effect of the changing head from faster drainage.
+inputs: >
+  As slope_wells.py without a quick top, 0.6 m soil over a pan, upper outflow added to lower rain by area,
+  8 repetitions of the same year, score the last. Integration double slope with the site's existing
+  461/582 evaporation adjustment to hill_leak.py weather in place of national sun forcing.
+  Scheliga 2015–16 II from hill_leak.yaml, average the two August readings before scoring.
+  Blumstock Table II rounded means from slope_wells.yaml. No level fitted.
+  As before, clip model depths to the hole at II and 0.9 m for the eleven. Keep observed water above ground.
+  Seeds 52, 53, 54 perturb monthly rain by uniform factors 0.75 to 1.25 then restore the annual total.
+  These are paired sensitivities on one hillside. There is no second region to leave out.
+baseline_m: "II observed range 0.103 after averaging August. Constant 0.30 m misses by 0.039 m. Best single depth for eleven misses by 0.134 m."
+average_weather_20_steps_per_month_m:
+  columns: "K | II range off/on | II mean absolute monthly error off/on | eleven mean absolute error off/on | on minus constant 2K for eleven"
+  rows:
+    - "0.20  0.091/0.073  0.244/0.244  0.132/0.127  +0.002"
+    - "0.45  0.053/0.085  0.247/0.231  0.123/0.108  +0.018"
+    - "1.00  0.021/0.628  0.240/0.209  0.085/0.158  -0.075"
+  change_in_absolute_error_mm: # on minus off, rounded
+    wells: [P1, P2, P3, P4, P5, P6, PG3, PG4, PG5, PP2, PP3]
+    low: [-1, 0, 0, -1, 1, 0, 0, 0, 0, -26, -28]
+    middle: [-17, -17, -16, -17, 17, 17, 17, -17, 16, -73, -73]
+    high: [118, -102, -189, 58, 189, 189, 189, 158, 189, -148, 149]
+paired_changes_mm:
+  columns: "K | eleven MAE on minus off, seeds 52/53/54 | same at 80 steps | II absolute range error on minus off at 20 steps"
+  rows:
+    - "0.20    -7  -5  -4     -8  -4  -4    +102   0 -24"
+    - "0.45   -20 -11 -15    -23 -10 -15     +62   0 +26"
+    - "1.00   +84 +48 +62    +66 +27 +36    +225 +422 +516"
+decision: >
+  Leave off. The middle rate helps the two podzols most, but a constant double leak beats it on the eleven
+  by 9 to 14 mm across the three rain draws. The apparent gain in swing disappears under perturbed rain.
+  At 1 mm/day II swings 0.661 m even at 80 steps in average weather. No arm in average weather beats
+  one depth all year at II. A year's unusual storms cannot be reconstructed from average months.
+  These peaty soils do not settle card 2.4. Use mineral soil tube records requested in FergusFettes/swarm#20 next.

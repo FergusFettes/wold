@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "56611d7ad7ca"  # scripts/compiled_with.py
+_COMPILED_WITH = "a4cd0ed99258"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -274,6 +274,7 @@ class How(NamedTuple):
     days: float
     mean: bool
     power: float  # of the soil's fullness, for the share of the rain left over that passes it; 0 for none until it is full
+    pressure: bool
     upward: bool  # true: water enters through an open floor when the ground drops below `head`, and never drains down through it
 
 
@@ -330,7 +331,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
     area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean, power, upward = rules
+    soil_level, table_level, steps, beta, days, mean, power, pressure, upward = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -463,7 +464,11 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             soil[r, j, h] += up
                             x -= up
                         over = max(x - full, 0.0)  # at the surface; it runs off
-                        down = min(sink[g, j, h] * days * dt, x - over)
+                        rate = sink[g, j, h]
+                        if pressure and rate > 0:
+                            water_depth = _depth(x - over, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                            rate *= 1.0 + max(0.0, base[g, j, h] - water_depth) / base[g, j, h]
+                        down = min(rate * days * dt, x - over)
                         leak = (x - over - down) * shut[h]
                         if loose[g, j, h] > 0:
                             full_to = _depth(x - over - leak, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
@@ -473,7 +478,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             ends = max(height[g, j, h] - _sloped(table[r, j] / (1000 * sy[g, j]), sea[g, j] / (1000 * sy[g, j]) if tidal else -np.inf, mound[g, j, h]), 0.0)
                             if held[r, j, h] > EMPTY_MM:
                                 ends = min(ends, _depth(held[r, j, h], base[g, j, h], held_yield[g, j, h], loose[g, j, h]))
-                            gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf and (not upward or move > 0.0) else 0.0) + 1 / seep[g, j, h] + sink[g, j, h] / full)
+                            gone = days * dt * ((through[g, j, h] / full if head[r, j, m] < np.inf and (not upward or move > 0.0) else 0.0) + 1 / seep[g, j, h] + rate / full)
                             start = _weight_of_start(gone)
                             if loose[g, j, h] > 0:  # from the level just wetted down to the one just shed, along the curve that it sheds by
                                 below, start = min(full_to, ends), _weight_of_wetted(_LOOSE_FADE * math.log(10) * max(ends - full_to, 0.0))
@@ -563,6 +568,7 @@ class Engine:
 
     double_slope: bool = False  # uniform recharge travels half the strip on average (docs/mound.md)
     upward_floor: bool = False  # true: an open floor (`through`) feeds the ground when it drops below `head`, and never drains down through it
+    pressure_leak: bool = False  # perched water adds its head to the downward gradient across a layer as thick as the soil above
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
@@ -895,7 +901,7 @@ class Engine:
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes), self.upward_floor),
+            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor),
             Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),

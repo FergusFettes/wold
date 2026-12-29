@@ -124,6 +124,7 @@ ROCK_WATER = {
 # The same for `table_shape="sloped"` (a water table pinned at the stream, rising with height above it; experiments/sloped_table.yaml). Memories are
 # ROCK_WATER's. Yields make the middle swing of build wells right, those with summer water over the ground left out (`experiments/sloped_table.py fit`);
 # clay rocks are held at Johnson 1967's clay yield, 0.020, for half the mudstone boreholes tap limestone or greensand beneath. Chalk and limestone lie inside Allen et al. 1997.
+# Sandstone's 0.052 is below their 0.10 to 0.15 (experiments/rock_water.py).
 ROCK_WATER_SLOPED = {
     "chalk": (180.0, 0.024), "limestone": (60.0, 0.021), "sandstone": (120.0, 0.052), "conglomerate_breccia": (120.0, 0.052),
     "unconsolidated_tertiary": (180.0, 0.070), "mudstone_shale": (90.0, 0.020), "siltstone_heterolithic": (90.0, 0.020),
