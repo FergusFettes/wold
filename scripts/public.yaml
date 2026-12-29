@@ -162,6 +162,8 @@ in:
   - experiments/river_size.py
   - experiments/river_stage.py
   - experiments/river_width.py
+  - experiments/river_width_floods.py
+  - experiments/river_width_floods.yaml
   - experiments/sea_level.py
   - experiments/sea_squares.py
   - experiments/sea_wind.py

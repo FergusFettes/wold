@@ -18,7 +18,7 @@ cost: "local CPU, 166 s, <1 GB RAM, deterministic + 3-seed (1, 2, 3) cluster boo
 inputs:
   rivers: britain-recorded-3f8ee24f.npz (50 m national river network)
   store: gb-v1/natural (1 km static bedrock/superficial/elevation and habitat floodplain fraction)
-  survey: checks/data/river_survey.csv (build and spent test only; river_survey_sealed.csv unread)
+  survey: checks/data/river_survey.csv (build and spent test only; sealed RHS split unread)
   floods: checks/data/flood_days.csv, flood_basins.csv, flood_gauges.csv (build and spent test only; zero sealed rows)
   lidar: checks/data/ground_build.npz, ground_test.npz (build and spent test only; sealed unread)
   daily_flows: Environment Agency Hydrology API daily flows (Oct 2000 to Sep 2020, OGL v3) for build/spent gauges only
@@ -129,6 +129,6 @@ limits:
   - "The floodplain term in rivers.flood_days reads gb-v1's GFPLAIN floodplain fraction (GAP 3), capped at 0.25 so flat fenland basins stay physical (max 78 d/yr); without floodplain (default 0.076), spent ratio is 0.89x (short of 0.80x) while still cutting bare-chalk and covered-chalk errors sharply."
   - "In rivers.flood_days, the spent-test 3-seed area-bootstrap 90% CI on median ratio [0.57, 1.14] spans 0.80x; only 3 build gauges have bare_chalk > 0.5 (all in area 43)."
 next: >
-  Commit a frozen forecast for (a) rivers.bankfull_width / habitat.channel_width(rule='rhs') on river_survey_sealed.csv
-  (295 sealed RHS sites) and (b) rivers.flood_days on the 35 sealed flood gauges (or unread Scotland/Wales NRFA gauges
+  Commit a frozen forecast for (a) rivers.bankfull_width / habitat.channel_width(rule='rhs') on the 295 sealed RHS sites
+  and (b) rivers.flood_days on the 35 sealed flood gauges (or unread Scotland/Wales NRFA gauges
   outside sealed splits and gauge 55008) before opening any sealed or shut confirmation data.
