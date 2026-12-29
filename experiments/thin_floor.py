@@ -1,6 +1,7 @@
 """Hill bogs again with the mound's length mended, water that leaves a slope twice as fast, and a layer that shuts as peat thickens over it (thin_floor.yaml).
 
 uv run python experiments/thin_floor.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]     SEEDS as 0,1,2; ARM is DOUBLE:SOIL:CLOSES[:WARMEST], 0 or 1; `shut` or mm a day; m of peat; degC. 1:0.2:0.05:14.5
+uv run python experiments/thin_floor.py named IN.npz OUT.npz PROCESSES SEEDS RULES ... [squares=N]        sets of peat.RULES just as `wold peat run` grows them: one part a square, no added layer, no washing, by either evaporation
 uv run python experiments/thin_floor.py score IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz OUT.npz     FREE of pan_nation.py `grow`, for ground with nothing under it, where next to no bog grows
 uv run python experiments/thin_floor.py gain IN.npz STORE WAYS.npz COUNTRIES.geojson FREE.npz OUT.npz ...
 
@@ -70,6 +71,34 @@ def grow(path, store, out, processes, seeds, *arms):
             print(f"seed {seed}: {some.sum():,} squares, {len(i):,} fifths, {time.time() - t:.0f} s; % of fifths with bog, and with {peat_deep.DEEP} m:", {v: [round(100 * float((bog[a, n][i, k] >= d).mean()), 1) for d in (peat.BOG_M, peat_deep.DEEP)] for n, v in enumerate(arms)}, flush=True)
 
 
+def whole(args):
+    path, s, name, seed = args
+    use = dict(peat.RULES[name])
+    del use["sea"]  # of the fens alone, as in nation.whole
+    with np.load(path) as z:
+        p, at = nation.take(z, s)
+    bog, lost = peat.bogs(p, at, len(nation.ARMS), seed=seed, **nation.month(20), **use)
+    assert lost < 1e-6 and np.isfinite(bog).all()
+    return bog[-1]
+
+
+def named(path, out, processes, seeds, *names):
+    q = np.load(peat_sample.PICKED)
+    few = [int(a.split("=")[1]) for a in names if a.startswith("squares=")]
+    names, seeds, s = [a for a in names if "=" not in a], [int(v) for v in seeds.split(",")], q["square"]
+    order = np.random.default_rng(1).permutation(len(s))[: (few or [None])[0]]
+    bits = np.array_split(order, max(1, len(order) // 250))
+    bog = np.full((len(seeds), len(names) * len(nation.ARMS), len(s), 1), np.nan, "f4")
+    t, jobs = time.time(), [(a, n, b) for a in range(len(seeds)) for n in range(len(names)) for b in bits]
+    with ProcessPoolExecutor(int(processes)) as pool:
+        for (a, n, b), got in zip(jobs, pool.map(whole, [(path, s[b], names[n], seeds[a]) for a, n, b in jobs]), strict=True):
+            for e in range(len(nation.ARMS)):
+                bog[a, n * len(nation.ARMS) + e, b, 0] = got[e]
+    arms = [f"{n} by {e}" for n in names for e in nation.ARMS]
+    np.savez_compressed(out, at=q["at"], arms=np.array(arms), seeds=np.array(seeds), bog=bog)
+    print(f"{len(order):,} squares, {time.time() - t:.0f} s; % of squares with bog:", {v: [round(100 * float((bog[a, n, order] >= peat.BOG_M).mean()), 1) for a in range(len(seeds))] for n, v in enumerate(arms)})
+
+
 def rules(g, shut, layer, free):
     """Share of each square that is bog, by what is held to lie under its fifths. `layer`: grown over the leaking layer."""
     tight, high = g.tight[1], g.high
@@ -106,12 +135,12 @@ def score(path, store, ways, countries, free, out):
     arms = z["arms"].tolist()
     for a, seed in enumerate(z["seeds"]):
         for n, arm in enumerate(arms):
-            double, soil, _, *warm = arm.split(":")
+            double, soil, _, *warm = arm.split(":") if ":" in arm else (None,) * 3
             if soil == "shut":
                 continue
-            at = ":".join([double, "shut", "0", *warm])
+            at = ":".join([double, "shut", "0", *warm]) if double else None
             shut = z["bog"][a, arms.index(at)] if at in arms else None
-            by = {d: rules(g, *(None if v is None else np.nan_to_num(v) >= d for v in (shut, z["bog"][a, n], bare))) for d in (peat.BOG_M, peat_deep.DEEP)}
+            by = {d: {"as it stands": (z["bog"][a, n, :, 0] >= d) * g.free} if soil is None else rules(g, *(None if v is None else np.nan_to_num(v) >= d for v in (shut, z["bog"][a, n], bare))) for d in (peat.BOG_M, peat_deep.DEEP)}
             for name in by[peat.BOG_M]:
                 text = []
                 for k, (on, t, cut) in parts.items():
@@ -131,17 +160,19 @@ def gain(path, store, ways, countries, free, *files):
     peaty = (m["percent"][r, c] >= 50).astype(float)
     with np.load(free) as y:
         bare = np.nan_to_num(y["bog"][1, -1]) >= peat.BOG_M
-    grown = {(int(seed), arm): rules(g, None, np.nan_to_num(z["bog"][a, n]) >= peat.BOG_M, bare)["tight and pits"] for z in map(np.load, files) for a, seed in enumerate(z["seeds"]) for n, arm in enumerate(z["arms"].tolist())}
+    ground = lambda arm, v: rules(g, None, v >= peat.BOG_M, bare)["tight and pits"] if ":" in arm else (v[:, 0] >= peat.BOG_M) * g.free  # noqa: E731
+    limited = lambda arm: f"{arm}:{peat.BLANKET_WARMEST}" if ":" in arm else arm.replace("standard", "cool")  # noqa: E731
+    grown = {(int(seed), arm): ground(arm, np.nan_to_num(z["bog"][a, n])) for z in map(np.load, files) for a, seed in enumerate(z["seeds"]) for n, arm in enumerate(z["arms"].tolist())}
     blocks, rng = peat_sample.block(g.at, 50), np.random.default_rng(1)
     of = [np.flatnonzero(blocks == b) for b in np.unique(blocks)]
     draws = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(tight_leak.DRAWS)]
     lead = lambda b, i, by: float(np.subtract(*right(b[i], peaty[i], by[i])[:2]))  # noqa: E731
     for (seed, arm), b in sorted(grown.items()):
-        if (seed, arm + f":{peat.BLANKET_WARMEST}") in grown:
-            cool, every = grown[seed, arm + f":{peat.BLANKET_WARMEST}"], np.arange(len(r))
+        if limited(arm) != arm and (seed, limited(arm)) in grown:
+            cool, every = grown[seed, limited(arm)], np.arange(len(r))
             two = [lead(cool, d, g.wet) - lead(b, d, g.wet) for d in draws]
             print(f"seed {seed}, {arm}: bog {100 * b.mean():.1f} to {100 * cool.mean():.1f} % of ground, {100 * peaty.mean():.1f} mapped; lead {lead(b, every, g.wet):+.1f} to {lead(cool, every, g.wet):+.1f}, more by {np.percentile(two, [5, 95]).round(1).tolist()}")
 
 
 if __name__ == "__main__":
-    {"grow": grow, "score": score, "gain": gain}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "named": named, "score": score, "gain": gain}[sys.argv[1]](*sys.argv[2:])
