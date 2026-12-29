@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 14 | 25 | 39 | 46 |
+| rules | 14 | 25 | 39 | 47 |
 | constants | 17 | 33 | 5 | 47 |
 | tables | 26 | 35 | 17 | 131 |
 
@@ -209,12 +209,12 @@ One number was mended since: water passes down through undrained marsh clay at $
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 159 | 101 | 64 % |
-| 5, water | 145 | 57 | 39 % |
+| 5, water | 146 | 58 | 40 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 71 | 31 | 44 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 435 | 224 | 51 % |
+| all | 436 | 225 | 52 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1643,6 +1643,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **ground a stream feeds** (prior; read: none). `L = sqrt(K * DEEP_M * SEASON_D / yield); near = mean over 50 m pixels of exp(-distance to the nearest stream / L), less the riverbank share` *Source:* own; the reach of a change of level in ground of diffusivity K D / S after time t. the share of the land that may draw on its stream, at the levels limited and lent.
 
 **seasons of a stream** (measured; read: own). `flow of a month = mean flow of the lines * runoff of 100 squares spread over the country that month / their mean, three years to settle` *Source:* experiments/dry_months.py. one swing for every stream, for its own land alone leaves a stream of the dry east too little in summer.
+
+**bankfull flow by chalk, basin area and slope** (prior; read: own). `bankfull / mean flow = 1 + (R - 1) * (area / reference area)^a * (slope / reference slope)^b, where R varies linearly with chalk share between the two supplied ratios` *Source:* experiments/gravel_floor.yaml and experiments/bankfull_shape.yaml. The building trial used the chalk ratios from gravel_floor and fitted the two powers on build gauges. Zero powers give the chalk rule. Neither power was adopted..
 
 **ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. only for an open floor over gravel, which is off.
 
