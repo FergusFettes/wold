@@ -174,7 +174,7 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
     return k
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, clog_ratio: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, clog_ratio: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -186,7 +186,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `clog_ratio`: ratio of fresh to mature conductivity for asymptotic clogging (`1 + (clog_ratio - 1) * exp(-t / clogs)`, scaled to 1 at today); 0 uses pure exponential `exp(age / clogs)`.
     `spread_parts`: when > 1, places are grouped in contiguous blocks of `spread_parts` terrain parts (slowest-draining first); an established bog in part k-1 creeps laterally into part k at `spread_rate` (m/yr) over distance `spread_step` (m) while rain exceeds evaporation, warmest month <= `warmest`, and `spread_on` holds.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
-    of peat in each active interval. Parts update in order, so a newly reached part
+    of peat in each active interval. With `spread_once`, only the first crossing
+    supplies peat, even if the receiver already has bog. Later losses stand. Parts update in order, so a newly reached part
     can feed the next front in the same interval. This adds peat, not a transfer of water."""
     if closes and (p.perch is None or p.perch_leak is None):
         raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
@@ -210,6 +211,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         s_step = s_step.reshape(-1, spread_parts)
         s_on = s_on.reshape(-1, spread_parts)
         crept = np.zeros((runs, len(p.names) // spread_parts, spread_parts))
+    elif spread_once:
+        raise ValueError("`spread_once` needs `spread_parts`")
     elif spread_rate is not None or spread_step is not None or spread_on is not None:
         raise ValueError("`spread_rate`, `spread_step`, and `spread_on` need `spread_parts`")
     start_p = replace(p, slab_k=_hill_k(p, side_k, clogs, clayey, START, clog_ratio)) if side_k is not None else p
@@ -235,6 +238,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
             clim_ok = wet_ok & cool_ok & s_on[None]
             for part_i in range(1, spread_parts):
                 active = (pd[:, :, part_i - 1] >= BOG_M) & clim_ok[:, :, part_i]
+                if spread_once:
+                    active &= crept[:, :, part_i] < s_step[None, :, part_i]
                 crept[:, :, part_i] = np.where(active, crept[:, :, part_i] + s_rate[None, :, part_i] * every, crept[:, :, part_i])
                 arrived = active & (crept[:, :, part_i] >= s_step[None, :, part_i]) & (pd[:, :, part_i] < BOG_M)
                 pd[:, :, part_i] = np.where(arrived, BOG_M, pd[:, :, part_i])

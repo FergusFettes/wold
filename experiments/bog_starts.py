@@ -2,7 +2,7 @@
 and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using library settings in `wold.history.peat.bogs` (bog_starts.yaml).
 
 uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]
-    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
+    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz
 uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
@@ -52,8 +52,8 @@ SLOPE_BINS = ((0, 3), (3, 6), (6, 10), (10, 15), (15, 20), (20, 90))
 
 def _parse(arm: str):
     clog, spread, clay = arm.split(":")
-    assert clog in ("exp", "asymp") and spread in ("off", "on") and clay in ("all", "notill")
-    return clog, spread == "on", clay
+    assert clog in ("exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "notill")
+    return clog, spread, clay
 
 
 def save(path, out):
@@ -123,14 +123,14 @@ def _one(args):
     clay_f = np.repeat(clayey_flag, m)
 
     spread_kw = {}
-    if spread_on:
+    if spread_on != "off":
         slope_deg = np.degrees(np.arctan(np.where(there, pslope, 0.0)))
         rate = peat.creep_rate(slope_deg, fines[:, None], lat[:, None])
         step = np.full((n, m), peat.CREEP_FLOOR_M)
         dw = np.maximum(way[:, :-1] - way[:, 1:], peat.CREEP_FLOOR_M)
         step[:, 1:] = np.where(np.isfinite(dw), dw, peat.CREEP_FLOOR_M)
         eligible = there & (tight_m | hill_m)
-        spread_kw = dict(spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
+        spread_kw = dict(spread_once=spread_on == "once", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
     clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR
     clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
@@ -336,7 +336,9 @@ def score(path, store, ways, countries, out):
     psq = grid[pr_r, pr_c]
     elev_all = fetch(BRITAIN, "open", store).fields["elevation"]
     p_elev = elev_all[pr_r, pr_c]
-    p_mapped = pm["percent"][pr_r, pr_c] >= 50
+    build = pm["part"][pr_r, pr_c] == 1
+    p_mapped = np.zeros_like(build)
+    p_mapped[build] = pm["percent"][pr_r[build], pr_c[build]] >= 50
     hill_mapped = (psq >= 0) & (p_elev >= 10) & p_mapped & (pdepth >= 0.1)
     s_probe = z["s_probe"]
     p_pos = np.searchsorted(s_probe, psq[hill_mapped])
@@ -358,10 +360,10 @@ def score(path, store, ways, countries, out):
         print(f"  {arm:18s}: median {[round(v, 2) for v in meds]} m, IQR [{np.mean(iqr25):.2f}, {np.mean(iqr75):.2f}] (probes with bog {counts}/{len(ok_sq)}, observed medians there {observed} m)")
 
     # --- 3. NATIONAL BUILD PEAT MAP (7,971 squares, part == 1) ---
-    g = pit_layer.Ground(path, store, ways, countries)
-    if len(z["s_map"]) != len(g.at):
+    if len(z["s_map"]) != len(np.load(peat_sample.PICKED)["square"]):
         print(f"\nSkipping full 7,971-square map score (file has {len(z['s_map'])} squares).")
         return
+    g = pit_layer.Ground(path, store, ways, countries)
     np.testing.assert_array_equal(z["at_map"], g.at)
     rm, cm = g.at.T
     assert (pm["part"][rm, cm] == 1).all()
