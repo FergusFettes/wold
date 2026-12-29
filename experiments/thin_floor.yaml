@@ -1,0 +1,7 @@
+issue: 10
+status: building
+question: "Since the bogs were last scored, the mound's length was mended (#77) and water can leave a slope twice as fast (`double_slope`, #83, with no field check yet). A layer that shuts as the first 5 cm of peat thicken (`closes`) brought deep bog back on synthetic dry hills (peat_leak.yaml). Do the three together place bog on the building squares better than the wettest ground, and than rain less evaporation and what slope drains?"
+written before the national run:
+  double_slope: "helps the place, for it takes bog off steep ground: lead over the wettest up by 1 to 3 points, and over the harder rival by as much"
+  closes: "more bog on England's dry hills, 9 to 15 squares' worth of deep bog where 41 are mapped; place unchanged within 1 point elsewhere"
+  together: "England and Wales on deep peat +1 to +3 over the wettest, for -0.4 to +0.7 before; still behind the harder rival"

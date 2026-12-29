@@ -22,6 +22,7 @@ PLANTS = ((0.55, 0.09, 1.25), (0.45, 0.37, 2.1))  # moss, and a bog's other plan
 MER_BLEUE = 6.0 + 15.85 * np.sin(np.pi * (np.arange(12) - 3) / 6)  # degC by month, where those rots were set: Moore et al. 2007, a sine through its January and July
 DEEP_M = 2.0  # prior: reeds and sedges grow under this much water, and lay peat
 REACH_M = 1.0  # prior: peat this deep stands over the water that feeds a fen, and lives on rain as a bog
+SHUT = 1e-12  # mm a day: next to nothing, but the engine still sends the water sideways over the layer
 SPREAD = 0.3  # prior: swing of a month's rain, of its log
 EVERY, YEARS = 100, 20  # years between moves of the ground, and years of water worked for each (checks/SCORECARDS.md, 0.7)
 
@@ -139,11 +140,14 @@ def _exposure(peat, depths):
     return np.where(on, np.minimum(depths, floor[..., None]).mean(-1), water), exposed
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
-    bound_peat: count a month below the bog floor as full exposure, limiting the litter path to the column."""
+    bound_peat: count a month below the bog floor as full exposure, limiting the litter path to the column.
+    `closes`: m of peat over which what a tight layer in hill soil lets down (`perch_leak`) falls evenly to nothing, and rises again if the peat goes; 0 leaves it as it is up to BOG_M, where a bog's own floor takes over."""
+    if closes and p.perch_leak is None:
+        raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
     e = Engine(p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand
     peat, rng, out = np.full((runs, len(p.names)), float(given)), np.random.default_rng(seed), []
@@ -157,6 +161,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         else:
             water, exposed = np.stack([d.mean(-1) for d in levels]), None
         peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed) - washes / 1000 / DENSITY * every, 0)
+        if closes:
+            e.places = replace(e.places, perch_leak=np.maximum(p.perch_leak * (1 - peat[..., None] / closes), SHUT))
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
         if _kept(age, every):
             out.append(peat)
