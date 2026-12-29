@@ -392,15 +392,15 @@ rules:
     how: 'integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average'
   soil over full ground:
     code: [engine.core.Engine._full_below]
-    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L twice the mean distance to a channel, D the soil, s the slope'
+    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope'
     status: adapted
     cite: ''
     read: own
-    how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down a slope twice as long as the mean distance
+    how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab]
-    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L twice the mean distance to a channel, s the slope'
+    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L the local slab_length where given or twice the mean distance to a channel, s the slope'
     status: adapted
     cite: ''
     read: own
@@ -410,7 +410,7 @@ rules:
     code: [engine.core.Engine._ranks, engine.core._months]
     equation: 'what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. With bypass_perch a tight layer takes none of this deep flow. All unused water goes to the stream'
     status: prior
-    cite: experiments/slope_wells.yaml
+    cite: experiments/slope_wells.yaml and experiments/bypass_perch.yaml
     read: own
     how: off by default (`downhill`). The kinds of ground stand for a slope from top to foot, each giving all it sheds to the one below. Tried on 12 wells of one hillside, of levels read before; not yet confirmed on another
     numbers: {}

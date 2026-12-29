@@ -108,6 +108,7 @@ class Places:
     deep: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm that soil and rock together hold for roots; 0 where the soil's own water is all. Not under a floor. For the soil level "simple"
     deep_free: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm of it given in full before use slows
     deep_grass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats, 2), the same two, free first, where no crowns stand; `deep` is then under closed crowns, and between them it goes with cover. For one run
+    slab_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), full drainage length in m over tight or perched floors. NaN uses twice to_channel
 
 
 @dataclass
@@ -577,6 +578,8 @@ class Engine:
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
+        if self.bypass_perch and not self.downhill:
+            raise ValueError("bypass_perch needs downhill")
         if self.level not in ("start", "mean"):
             raise ValueError(f"no water level {self.level!r}: start or mean")
         if self.table_shape not in TABLE_SHAPES:
@@ -791,6 +794,11 @@ class Engine:
                 raise ValueError("`slab_k` must be over 0 where given")
             k = np.where(np.isfinite(slab), 1000 * slab, k)
         length = 2 * np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
+        if p.slab_length is not None:
+            local = np.asarray(p.slab_length, float)
+            if local.shape != p.area.shape or np.any(~np.isnan(local) & ((local <= 0) | ~np.isfinite(local))):
+                raise ValueError("`slab_length` needs a positive finite length or NaN per place and habitat")
+            length = np.where(np.isnan(local), length, local)
         a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * length**2) + (0.0 if p.slope is None else p.slope) / length) / sy
         return {"held_yield": sy, "seep_days": 1 / a_day}
 
