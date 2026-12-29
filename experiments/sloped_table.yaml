@@ -65,3 +65,30 @@ forecast_on_test:
   wet_wells: "still missed (about 6-9 of 23), because EA boreholes are drilled for deep rock water and mix confined artesian heads into <1 m"
   water_balance: "max |residual| < 1e-8 mm across all arms"
   not_settled_here: "wet mineral soil (0-1 m) still needs shallow soil dipwell records (Tier 2), not deep rock boreholes; release default stays flat + soil"
+
+result_on_test:
+  # Label: building (Tier 1 dev-panel, spent v0.1.0 test half, paired regression bench; commit 923da08).
+  # 330 ok test wells (commonest = 0.752); 10 of 23 <1 m wells are confined artesian boreholes (summer depth < 0).
+  # Test med swings by rock: chalk 2.72 m, limestone 2.47 m, sandstone 1.03 m, young_sands 0.92 m, clay_rocks 1.90 m (vs build 3.89 m).
+  factorial_test:
+    soil_flat: "right 0.721 (riv 0.733), wet 8/23 (said 30, unconf 3/13), shallow MAE_s 1.85 m / MAE_w 2.16 m, w1.5 0.10, swings 0.20-0.38, max |res| 4.9e-11"
+    soil_sloped: "right 0.727 (riv 0.736), wet 8/23 (said 30, unconf 3/13), shallow MAE_s 1.86 m / MAE_w 2.14 m, w1.5 0.08, swings 0.16-0.28, max |res| 6.0e-11"
+    rock_flat: "right 0.682 (riv 0.721), wet 6/23 (said 42, unconf 3/13), shallow MAE_s 1.53 m / MAE_w 1.61 m, w1.5 0.29, swings chalk 0.65 / lime 0.79 / sand 0.72 / ysands 0.63 / clay 1.70 (unconf 1.97), max |res| 5.3e-11"
+    rock_flat_yields_sloped: "right 0.715 (riv 0.727), wet 6/23 (said 27, unconf 3/13), shallow MAE_s 1.68 m / MAE_w 1.85 m, w1.5 0.24, swings chalk 0.45 / lime 0.87 / sand 0.50 / ysands 0.58 / clay 1.68, max |res| 5.1e-11"
+    rock_sloped: "right 0.709 (riv 0.739), wet 6/23 (said 27, unconf 3/13), shallow MAE_s 1.67 m / MAE_w 1.49 m, w1.5 0.27, swings chalk 0.73 / lime 1.04 / sand 0.83 / ysands 0.61 / clay 2.02 (unconf 2.45), max |res| 5.8e-11"
+  paired_block_ci_90_test:
+    rock_sloped_minus_rock_flat: "right +0.027 (+0.009 to +0.045); shallow abs err -0.03 m (-0.08 to +0.03)"
+    rock_sloped_minus_soil_flat: "right -0.012 (-0.030 to +0.004); shallow abs err -0.33 m (-0.49 to -0.20)"
+    rock_flat_yields_sloped_minus_rock_flat: "right +0.033 (+0.017 to +0.051); shallow abs err +0.06 m (+0.00 to +0.12)"
+  habitat_wetness_test:
+    chalk: "floodplain 0.133 (soil_flat) -> 0.314 (rock_flat) -> 0.124 (rock_sloped); valley_floor 0.067 -> 0.443 -> 0.061"
+    limestone: "floodplain 0.087 -> 0.160 -> 0.086; valley_floor 0.111 -> 0.283 -> 0.049"
+    sandstone: "floodplain 0.104 -> 0.158 -> 0.096; valley_floor 0.063 -> 0.214 -> 0.028"
+  against_forecast: >
+    All main directions confirmed: rock_sloped recovers depth class (+2.7 pts vs rock_flat on own stream, 90% CI +0.9 to +4.5;
+    0.739 on mapped rivers vs 0.733 soil_flat and 0.721 rock_flat), cuts false wet calls from 42 to 27, eliminates chalk/limestone/sandstone
+    floodplain and valley-floor false wetting (chalk valley_floor 0.443 -> 0.061 vs 0.067 soil_flat), brings chalk/limestone/sandstone
+    swings inside 1.5x (0.73, 1.04, 0.83), and improves paired shallow abs error by -0.33 m vs soil_flat (-0.49 to -0.20) and winter
+    shallow MAE from 1.61 to 1.49 m vs rock_flat (summer median MAE 1.67 vs 1.53 m, paired mean -0.03 m). Check 2.4 still fails overall
+    (0.709 < 0.752 always-deep; young_sands 0.61; clay_rocks 2.02; wet 6/23 with 10/23 artesian), so release defaults stay unchanged
+    until shallow soil dipwell records (Tier 2, requested in FergusFettes/swarm#20) are fetched.
