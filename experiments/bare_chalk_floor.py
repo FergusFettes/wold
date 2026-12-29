@@ -284,6 +284,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
         perm = permeable(str(g["rock"][j]), str(g["cover"][j]))
         info.append(dict(ch=ch, bc=bc, deep=deep, q_mon=q_mon, perm=perm, half=500.0 * float(p.area[j, h])))
 
+    limits = {f"tight_{rate}": rate for rate in (0, 0.2, 1, 5)}
     for pet_name in ("pet", "pet_hargreaves"):
         for soil_level in ("simple", "fine"):
             print(f"\n--- PET={pet_name}, soil={soil_level} ({4 if soil_level == 'simple' else 20} steps/mo) ---")
@@ -297,6 +298,7 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                 ("upward_bare_lin", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL)),
                 ("upward_bare_exp", True, lambda i: bankfull_ratio(i["bc"], BARE_CHALK_BANKFULL, geometric=True)),
             ]
+            arms.extend((name, True, lambda i: bankfull_ratio(i["ch"], BANKFULL)) for name in limits)
             for arm_name, upward, bf_fn in arms:
                 is_open = bf_fn is not None
                 through = np.zeros(p.area.shape)
@@ -309,6 +311,8 @@ def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict
                             through[j, h] = TEXTURES[str(p.texture[j, h])][2]
                 if arm_name == "chalk_springs":
                     through = chalk_floor(p)
+                elif arm_name in limits:
+                    through = chalk_floor(p, cover=g["cover"], tight_mm=limits[arm_name])
                 e = Engine(replace(p, through=through if is_open else None), [soil_level], ["simple"], ["off"], cover="grass", bog=False, fen=True, held_floodplain=True, upward_floor=upward)
                 w = Weather(g["tas"], g["pr"], g[pet_name], rec, np.arange(ny)[None], np.zeros(1, int), ["simple"])
                 depths, wets = [], []
