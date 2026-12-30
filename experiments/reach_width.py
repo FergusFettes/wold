@@ -65,11 +65,11 @@ def measure(tree, point):
     return [water.distance(point), area, *(sections(water, point, r) for r in (50, 100, 150))]
 
 
-def extract(source, dest, *, lines=False):
+def extract(source, dest, *, lines=False, spent=False):
     groups = defaultdict(set)
     with Path("checks/data/river_survey.csv").open() as f:
         for row in csv.DictReader(f):
-            if row["part"] == "build":
+            if row["part"] == "build" or (spent and row["part"] == "test"):
                 x, y = float(row["x"]), float(row["y"])
                 groups[x // 100000 * 100000, y // 100000 * 100000].add((x, y))
     with dest.open("x", newline="") as f:
@@ -94,4 +94,4 @@ def extract(source, dest, *, lines=False):
 
 
 if __name__ == "__main__":
-    extract(Path(sys.argv[1]), Path(sys.argv[2]), lines=sys.argv[3:] == ["--lines"])
+    extract(Path(sys.argv[1]), Path(sys.argv[2]), lines="--lines" in sys.argv[3:], spent="--spent" in sys.argv[3:])

@@ -121,6 +121,10 @@
 | summer_riffle_log | -0.86323078 | measured | source | measured: as summer_run_log, 365 riffles |
 | summer_riffle_flow | 0.25586961 | measured | source | measured: as summer_riffle_log, exponent on mean flow in m3/s |
 | summer_riffle_slope | 0.08859797 | measured | source | measured: as summer_riffle_log, exponent on slope |
+| mapped_riffle_log | -0.25847395 | measured | source | measured: experimental summer fit on 223 mapped riffles, experiments/mapped_depth.yaml |
+| mapped_riffle_flow | 0.34143238 | measured | source | measured: as mapped_riffle_log, exponent on mean flow in m3/s |
+| mapped_riffle_slope | 0.1077887 | measured | source | measured: as mapped_riffle_log, exponent on slope |
+| mapped_riffle_width | -0.22193719 | measured | source | measured: as mapped_riffle_log, exponent on mapped width in m |
 | slope_widths | 50.0 | prior | none | prior (landsim priors/rivers.yaml, 20 to 100): slope is taken over this many bankfull widths, several riffles and pools |
 | slope_min_m | 1000.0 | prior | none | prior (landsim): and over no less than this, above the noise of OS Terrain 50 |
 | slope_max_m | 10000.0 | prior | none | prior (landsim): and no more |

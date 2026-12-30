@@ -252,20 +252,20 @@ One number has been corrected since: the rate at which water passes down through
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
 | rules | 18 | 25 | 41 | 48 |
-| constants | 45 | 33 | 5 | 50 |
+| constants | 49 | 33 | 5 | 50 |
 | tables | 34 | 38 | 19 | 139 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 193 | 104 | 54 % |
+| 4, the maps | 197 | 104 | 53 % |
 | 5, water | 160 | 65 | 41 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 495 | 237 | 48 % |
+| all | 499 | 237 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1889,7 +1889,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **flood days over the natural bank** (measured; read: own). `days = exp(flood_days_intercept + flood_days_bare_chalk * bare_chalk + flood_days_runoff_exp * log(max(runoff_mm, flood_days_runoff_floor)) + flood_days_floodplain * min(floodplain, flood_days_floodplain_cap)); longest, wet_year and winter are fixed shares or multiples` *Source:* Environment Agency Hydrology API (OGL v3) and BGS 625k; experiments/river_width_floods.yaml and experiments/floods.yaml. days a year over the 1.5-year annual maximum daily flood, fitted by L1 to 139 English build gauges; opt-in beside the pinned GAUGED_FLOOD_DAYS default.
 
-**river depth** (adapted; read: source). `d = run_at_mean * Qm^depth_exp * S^depth_slope_exp * (Q / Qm)^station_depth_exp, times riffle_share on a riffle` *Source:* form and exponent at a station: Leopold and Maddock 1953; the rest fitted to the River Habitat Survey (experiments/river_size.py). water depth along a run or over a riffle, at any flow. Optional summer fits replace the first three factors with exp(intercept) times powers of mean flow and slope for each section, limiting riffle depth to run depth (experiments/summer_depth.yaml)..
+**river depth** (adapted; read: source). `d = run_at_mean * Qm^depth_exp * S^depth_slope_exp * (Q / Qm)^station_depth_exp, times riffle_share on a riffle` *Source:* form and exponent at a station: Leopold and Maddock 1953; the rest fitted to the River Habitat Survey (experiments/river_size.py). water depth along a run or over a riffle, at any flow. Optional summer fits replace the first three factors with exp(intercept) times powers of mean flow and slope for each section, limiting riffle depth to run depth (experiments/summer_depth.yaml). An experimental riffle fit includes a power of mapped channel width where available. It lost six hits on previously scored sites (experiments/mapped_depth.yaml).
 
 **river speed** (published; read: standard). `v = Q / (w d)` *Source:* continuity. mean speed of the water. No speed has been tested.
 
@@ -2088,6 +2088,10 @@ Readers for two climates whose makers state no terms are in the code and are not
 | summer_riffle_log | -0.86323078 | measured | source | measured: as summer_run_log, 365 riffles |
 | summer_riffle_flow | 0.25586961 | measured | source | measured: as summer_riffle_log, exponent on mean flow in m3/s |
 | summer_riffle_slope | 0.08859797 | measured | source | measured: as summer_riffle_log, exponent on slope |
+| mapped_riffle_log | -0.25847395 | measured | source | measured: experimental summer fit on 223 mapped riffles, experiments/mapped_depth.yaml |
+| mapped_riffle_flow | 0.34143238 | measured | source | measured: as mapped_riffle_log, exponent on mean flow in m3/s |
+| mapped_riffle_slope | 0.1077887 | measured | source | measured: as mapped_riffle_log, exponent on slope |
+| mapped_riffle_width | -0.22193719 | measured | source | measured: as mapped_riffle_log, exponent on mapped width in m |
 | slope_widths | 50.0 | prior | none | prior (landsim priors/rivers.yaml, 20 to 100): slope is taken over this many bankfull widths, several riffles and pools |
 | slope_min_m | 1000.0 | prior | none | prior (landsim): and over no less than this, above the noise of OS Terrain 50 |
 | slope_max_m | 10000.0 | prior | none | prior (landsim): and no more |
