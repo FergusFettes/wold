@@ -3,8 +3,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-from shapely import LineString
 from conftest import BOX, WATERS, X0, Y0
+from shapely import LineString
 
 from wold import habitat
 from wold.cut import cut
