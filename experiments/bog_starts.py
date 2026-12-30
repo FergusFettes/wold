@@ -58,7 +58,7 @@ def _parse(arm: str):
     bp = "bp" in extra
     ds = "ds" in extra
     assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds"}
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -148,7 +148,8 @@ def _one(args):
         1,
         seed=seed,
         washes=peat.WASHED,
-        warmest=peat.BLANKET_WARMEST,
+        warmest=np.inf if "unlimited" in arm.split(":") else peat.BLANKET_WARMEST,
+        monthly_rot="monthly" in arm.split(":"),
         bound_peat=bound_peat,
         double_slope=double_slope,
         side_k=peat.HILL_K,
@@ -412,7 +413,7 @@ def score(path, store, ways, countries, out):
         for a, seed in enumerate(seeds):
             b0 = bog_share(z["map_depth"][a, n_i], peat.BOG_M)
             b_deep = bog_share(z["map_depth"][a, n_i], peat_deep.DEEP)
-            text = []
+            text = [f"warm squares worth {b0[~cool].sum():.2f}"]
             for k, (on, t, cut) in parts.items():
                 b, i = (b0 if cut == peat.BOG_M else b_deep), np.flatnonzero(on)
                 line = f"{k} {100*b[i].mean():.1f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"

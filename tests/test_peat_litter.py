@@ -268,3 +268,31 @@ def test_replenished_middle_part_passes_interval_time_downstream():
     # whereas spread_once=True leaves part 2 without bog.
     assert renewed[3, 0, 2] >= peat.BOG_M and renewed[-1, 0, 2] >= peat.BOG_M
     assert once[3, 0, 2] < peat.BOG_M and once[-1, 0, 2] < peat.BOG_M
+
+
+@pytest.mark.parametrize("bound", [False, True])
+def test_monthly_rot_pairs_exposure_with_its_own_temperature(bound):
+    column = np.array([[.2, .2, .0]])
+    depths = np.full((2, 1, 3, 12), .1)
+    depths[1, 0, 0, :6] = .6
+    depths[1, 0, 1:, 6:] = .6
+    water, air = peat._exposure(column, depths, monthly=True, bound_peat=bound)
+    np.testing.assert_allclose(water[1, 0], [.2, .2, .35] if bound else [.35] * 3)
+    np.testing.assert_allclose(air[0, 2], .5)
+    months = np.repeat([16., 4.], 6)
+    end = peat.thicken(column, water, 10., 1, exposed=air, rot_months=months, gathers=0.)
+    wet = peat.ROT * peat.warmth(months).mean()
+    extra = (peat.OXIC - peat.ROT) * peat.warmth(np.array([16., 4.])) / 4
+    np.testing.assert_allclose(end[0, :2], .2 * np.exp(-wet - extra))
+    assert end[0, 0] < end[0, 1]
+    with pytest.raises(ValueError, match="twelve"):
+        peat.thicken(column, water, 10., 1, rot_months=months)
+
+
+@pytest.mark.parametrize("bound", [False, True])
+def test_monthly_rot_reaches_bogs_without_changing_water_balance(bound):
+    options = dict(every=1000, years=2, runs=2, given=.3, bound_peat=bound)
+    annual, _ = peat.bogs(_hill(), _air, **options)
+    monthly, loss = peat.bogs(_hill(), _air, monthly_rot=True, **options)
+    assert loss < 1e-7
+    assert np.isfinite(monthly).all() and np.any(monthly != annual)
