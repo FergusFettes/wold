@@ -14,6 +14,7 @@ BOXES = {
     "aqueduct": (210, 765, 220, 775, 10),
     "chalk": (400, 165, 415, 180, 10),
     "leam_avon": (425, 260, 445, 270, 20),
+    "thames": (440, 185, 460, 195, 15),
 }
 
 
@@ -32,7 +33,7 @@ def measure(raw, west, south, east, north, margin):
 
 
 if __name__ == "__main__":
-    # Read the lake polygons once across all four padded boxes.
+    # Read the lake polygons once across all five padded boxes.
     raw = Raw.default(download=False, reach=Grid("EPSG:27700", 1000, 195000, 150000, 505000, 790000))
     print("box flood_km2 flood_on_alluvium_km2 alluvium_km2 over_20m")
     for name, bounds in BOXES.items():
