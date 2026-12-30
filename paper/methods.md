@@ -200,7 +200,7 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 18 | 25 | 40 | 48 |
+| rules | 18 | 25 | 41 | 48 |
 | constants | 39 | 33 | 5 | 50 |
 | tables | 30 | 38 | 19 | 133 |
 
@@ -213,8 +213,8 @@ One number was mended since: water passes down through undrained marsh clay at $
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
-| 9, under a forest | 16 | 13 | 81 % |
-| all | 478 | 231 | 48 % |
+| 9, under a forest | 17 | 13 | 76 % |
+| all | 479 | 231 | 48 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1651,6 +1651,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **litter by plant** (adapted; read: source). `each part m of the litter rots by dm/dt = -k m^2 / m0; way z buried with it: z L / 50 = sum of a ln(1 + k t) / k, so what is left of each is 1 / (1 + k t)` *Source:* Frolking et al. 2010, table 1; Mao et al. 2018, p. 3; Moore et al. 2007, p. 3. option by_plant of a bog run, off. k follows warmth month by month over its sum at Mer Bleue, with no rot in frost.
 
 **litter under water and as roots** (adapted; read: source). `litter kept: P exp(-k d (z + 0.3 x 0.3) / P); a root put x under the surface has z - x + 0.09 m still to go, or 0.09 exp(-(x - z) / 0.3) under the water` *Source:* Frolking et al. 2010, equations 7 and 9, tables 1 and 2, section 2.1. options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole.
+
+**tree anchorage on gley and bog** (adapted; read: source). `gleyed = mapped share on mineral ground, zero on bog. creg_soil = 156.7 / 162 on bog, 1 elsewhere` *Source:* weald processes.rates.CREG_SOIL (Nicoll et al. 2006). Mapped or grown bog stands for deep peat regardless of depth. Use the fine soil map first, then its square, then zero in gaps. Omit gleyed where the whole window lacks data..
 
 **water for trees on a map** (adapted; read: source). `years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC` *Source:* weald's ground contract. ground for a tree model over a window of the national map.
 
