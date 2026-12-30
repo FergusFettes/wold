@@ -9,6 +9,7 @@ uv run python experiments/dutch_table_get.py levels    # needs the two csv files
 """
 
 import csv
+import gzip
 import hashlib
 import json
 import sqlite3
@@ -22,7 +23,6 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import numpy as np
 import shapely
 
 HERE = Path(__file__).parent
@@ -39,8 +39,9 @@ SALT = "dutch-table-2026-12-30"
 def get(url: str, data: bytes | None = None, tries: int = 6) -> bytes:
     for k in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": "python"}), timeout=120) as r:
-                return r.read()
+            with urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": "python", "Accept-Encoding": "gzip"}), timeout=120) as r:
+                raw = r.read()
+                return gzip.decompress(raw) if r.headers.get("Content-Encoding") == "gzip" else raw
         except urllib.error.HTTPError as e:
             if e.code in (204, 404):
                 return b""
@@ -264,6 +265,8 @@ def heights():
             return
         x, y = corner(q)
         a, b = x - PAD, y - PAD + j * 7250
+        if b + 7250 <= 306_250:  # south of the map
+            return
         url = ("https://service.pdok.nl/rws/ahn/wcs/v1_0?service=WCS&version=2.0.1&request=GetCoverage&coverageId=dtm_05m&format=image/tiff"
                f"&subset=x({a},{a + 29000})&subset=y({b},{b + 7250})&scalesize=x(1160),y(290)")
         tmp = path.with_suffix(".part")
@@ -296,15 +299,50 @@ def water():
 
 
 def weather():
-    """KNMI daily warmth, rain and Makkink evaporation at every main station, and rain at the rain stations."""
+    """KNMI daily warmth, rain and Makkink evaporation at every main station. The denser rain stations come without places, so are not used."""
     base = "https://www.daggegevens.knmi.nl/klimatologie/"
-    for name, path, ask in (("main", "daggegevens", "vars=TG:RH:EV24&stns=ALL&fmt=csv"), ("rain", "monv/reeksen", "stns=ALL")):
-        def one(y, name=name, path=path, ask=ask):
-            to = OUT / f"knmi_{name}_{y}.csv"
-            if not to.exists():
-                to.write_bytes(get(base + path, f"start={y}0101&end={y}1231&{ask}".encode()))
-        with ThreadPoolExecutor(3) as ex:
-            list(ex.map(one, range(1988, YEARS[1] + 1)))
+
+    def one(job):
+        name, path, ask, a, b = job
+        to = OUT / f"knmi_{name}_{a}.csv"
+        if not to.exists():
+            raw = get(base + path, f"start={a}&end={b}&{ask}".encode())
+            if raw.lstrip()[:1] == b"<":
+                raise ValueError(f"{to.name}: the service refused")
+            to.write_bytes(raw)
+
+    years = range(1988, YEARS[1] + 1)
+    jobs = [("main", "daggegevens", "vars=TG:RH:EV24&stns=ALL&fmt=csv", f"{y}0101", f"{y}1231") for y in years]
+    with ThreadPoolExecutor(3) as ex:
+        list(ex.map(one, jobs))
+
+
+
+def levels():
+    """The records of the chosen tubes, three files at once. Refuses unless the list of wells is as committed, and any well that is not on it."""
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", str(HERE / "dutch_table_wells.csv")], check=False).returncode:
+        raise ValueError("commit dutch_table_wells.csv first")
+    want = {(r["bro_id"], int(r["tube"])) for r in chosen()}
+    jobs = [(r["well"], r["tube"], r["record"], k, u) for r in json.loads((OUT / "tubes.json").read_text()) if (r["well"], r["tube"]) in want
+            for k, u in zip(("full", "preliminary", "unknown"), r["urls"], strict=True) if u]
+    allowed = building()
+
+    def one(job):
+        well, tube, record, kind, url = job
+        if well not in allowed:
+            raise ValueError(f"{well} is not a building well")
+        to = OUT / "levels" / f"{well}_{tube}_{record}_{kind}.csv"
+        if not to.exists():
+            raw = get(url)
+            tmp = to.with_suffix(".part")
+            tmp.write_bytes(raw)
+            tmp.rename(to)
+        return to.stat().st_size
+
+    (OUT / "levels").mkdir(exist_ok=True)
+    with ThreadPoolExecutor(3) as ex:
+        size = list(ex.map(one, jobs))
+    print(len(jobs), "files,", sum(n > 0 for n in size), "not empty, of", len({j[:2] for j in jobs}), "tubes")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,52 @@
+# wold's water table on shallow Dutch wells, in sand and on boulder clay, for ground wet from below. Label: building.
+# Rules for leaving wells out, and the forecast, were written before wold was compared with any level.
+
+question: is the depth of wold's table, and its rise from summer to winter, right on shallow ground water? Check 2.4 judged it on English boreholes, mostly deep and in rock
+wells: 420 of the 5,999 building wells the librarian dealt (Basisregistratie Ondergrond, CC0). Whole screen within 5 m of the ground, a record spanning five winters or more
+split: the 27 building squares of 25 km dealt whole into fit (14) and check (13) by a hash, those with 20 or more wells on mapped boulder clay first, then by zone. Wells within 1 km of the other half are out. Before any level was fetched
+taken: at most two wells to a 1 km cell. In each half 90 on sand, 50 on boulder clay, 30 on peaty ground, 30 on other old clay, 10 on the rest, turn by turn over the squares. Wells the soil map leaves blank (towns, water) are out
+years: 1991 to 2024; wold runs from 1988
+
+inputs:  # all open. None is made from water levels
+  height: AHN ground heights, 0.5 m, taken at 25 m by its web service. CC0. Gaps (water, buildings) take the nearest height
+  water: TOP10NL lines and areas, CC BY 4.0, Kadaster
+  soil: Bodemkaart 1:50,000, CC0. Its map of water table classes was not opened, nor the national depth map
+  weather: KNMI, daily, main stations; free with the source named. The nearest station for warmth and evaporation, the nearest three for rain
+stood_in_for:
+  drained ground: wold's own habitats, from 25 m heights in place of 50 m. Mapped water 3 m or wider, or marked as main drainage, stands for the national river lines
+  rock and drift: none taken. The table runs on soil's yield and 45 days, as wold's default does in Britain
+  topsoil: clay and silt of the soil map's own profile over the top metre, for the British parent material map
+  runoff: 300 mm a year, which sets channel widths only
+  evaporation: wold's own (Thornthwaite) by month, with each year's departure as KNMI's Makkink evaporation has it
+
+left_out:  # in the order counted; a well may fail several
+  short record: under five years with eight months or more read, or a calendar month never read
+  ground height in doubt: the register's ground is over 0.5 m from the height map's middle within 5 m
+  dry tube: over one month in twenty within 0.1 m of the foot of the screen, or under it
+  highest in July to November: as check 2.4, a sign of pumping or of levels held for farming
+  drift: a trend over the record of more than twice the yearly swing, as check 2.4
+  still water: a middle yearly swing under 0.1 m, held by a weir or stuck
+  over the ground: mean winter level more than 0.25 m over the ground, which is pressure or a flooded place
+  no ditch height: nothing to read at the nearest water
+under_clay: >
+  A screen under boulder clay reads the pressure below it. The map says only that the clay starts between 0.4 and 1.2 m. So wells on boulder clay and on other
+  old clay are each scored alone, never with sand, and those with a screen that starts under 1.2 m are told apart
+
+measures:
+  depth: middle over wells of the error in mean yearly depth; `lean` is wold less measured, over 0 too deep
+  months: mean error of the twelve months of the mean year. What each change is set by
+  swing: middle yearly swing over that measured
+  peak: share of wells with the month of highest water right within one
+  within 0.5 and 1 m: share of wells where "the mean winter table is within 0.5 m (1 m) of the ground" is said rightly
+simple_rules: set on the fit half with the least mean error. One depth; one depth by ground; height over the nearest mapped water, as it is and as a line; and that line with ground
+changes: one at a time, value set on the fit half. Memory; yield; the sloped table; the well's height from the nearest ditch in place of wold's stream; memory that grows with the ditches' spacing squared
+
+forecast:
+  seen first: wold's own spread of depths at the wells, and the records of the first 160 wells, each by itself. Never one beside the other
+  sand: >
+    wold is wrong by 0.6 to 0.9 m on the middle depth, with little lean. Its swing is a fifth to a third of the measured one. The peak is right within a month at half to three quarters
+  winter: right on "within 1 m" at 55 to 70 %, no better than always saying the commoner
+  simple rules: one depth for all beats wold on the error of depth. Height over the nearest water adds little to it (under 0.1 m), and ground adds less
+  boulder clay: water stands nearer the surface than on sand, and wold is too deep by 0.3 to 0.8 m
+  best change: yield, for the swing (about 0.05 to 0.08 for 0.2). No single change brings the depth level with one depth for all, for wold's table lies at the stream and Dutch water does not
+  sinks_it: likely. Height over the ditch with ground beats wold and every single change on depth
