@@ -1,0 +1,15 @@
+status: building
+issue: 33
+plan: |
+  Keep the snow model's winter warmth and rain link. Give wet days
+  independent gamma weights (shape 0.5, a prior for many small falls
+  and a few large ones). Try repeating yesterday's rank one day in
+  four instead of one in two since observed wet days can now include
+  traces below threshold. Keep the month fixed. Expect at least 25%
+  lower absolute error in the heaviest day's mm than drifts_wet.
+  Compare longest runs of days with >=1 mm and mean below 0 C,
+  within each month. Cold spells should match drifts_wet exactly
+  and beat random order in winter. Report all seasons separately
+  from November to March, where the original rule was measured.
+  COSMOS-UK BUNNY CARDT CRICH GLENS LIZRD, complete months 2015-22,
+  seeds 33-35. Pair on the same observed monthly means and sums.
