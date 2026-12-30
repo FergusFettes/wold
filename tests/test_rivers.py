@@ -341,3 +341,22 @@ def test_line_fit_only_replaces_missing_sections(net):
         rivers.survey_width(1, 100, line_match=np.nan)
     with pytest.raises(ValueError, match="cross-section"):
         rivers.survey_width(1, 100, mapped_m=8, line_match=True)
+
+
+def test_summer_sections(net):
+    n = net[2]
+    for flow in (None, n.mean, 0 * n.mean):
+        run = n.depth(flow, summer=True)
+        riffle = n.depth(flow, "riffle", summer=True)
+        assert (riffle <= run).all()
+        for at, depth in (("run", run), ("riffle", riffle)):
+            carried = n.width(flow) * depth * n.speed(flow, at, summer=True)
+            np.testing.assert_allclose(carried, n.flow if flow is None else flow, rtol=1e-5)
+    assert not np.allclose(n.depth(), n.depth(summer=True))
+    slope = np.array([0.001, 0.1])
+    run = rivers.depth(1, 1, slope, summer=True)
+    shallow = rivers.depth(1, 1, slope, "riffle", summer=True)
+    assert shallow[0] < run[0] and shallow[1] == run[1]
+    np.testing.assert_allclose(rivers.depth(2, 1, slope, summer=True), run * 2**0.4)
+    with pytest.raises(KeyError):
+        rivers.depth(1, 1, 0.001, "pool", summer=True)

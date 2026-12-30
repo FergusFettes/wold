@@ -720,7 +720,7 @@ rules:
     status: adapted
     cite: 'form and exponent at a station: Leopold and Maddock 1953; the rest fitted to the River Habitat Survey (experiments/river_size.py)'
     read: source
-    how: water depth along a run or over a riffle, at any flow
+    how: water depth along a run or over a riffle, at any flow. Optional summer fits replace the first three factors with exp(intercept) times powers of mean flow and slope for each section, limiting riffle depth to run depth (experiments/summer_depth.yaml).
   river speed:
     code: [rivers.speed]
     equation: 'v = Q / (w d)'

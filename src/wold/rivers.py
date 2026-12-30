@@ -56,6 +56,12 @@ PARAMS = {
     "depth_exp": (0.209, "measured: as run_at_mean"),
     "depth_slope_exp": (-0.120, "measured: as run_at_mean"),
     "riffle_share": (0.50, "measured: as run_at_mean; depth on a riffle over that of a run in a river of the same size and slope"),
+    "summer_run_log": (-1.62249233, "measured: log run depth in m at unit flow and slope, 240 summer build runs without reported ponding (Environment Agency River Habitat Survey, OGL v3, experiments/summer_depth.yaml)"),
+    "summer_run_flow": (0.16075641, "measured: as summer_run_log, exponent on mean flow in m3/s"),
+    "summer_run_slope": (-0.16567745, "measured: as summer_run_log, exponent on slope"),
+    "summer_riffle_log": (-0.86323078, "measured: as summer_run_log, 365 riffles"),
+    "summer_riffle_flow": (0.25586961, "measured: as summer_riffle_log, exponent on mean flow in m3/s"),
+    "summer_riffle_slope": (0.08859797, "measured: as summer_riffle_log, exponent on slope"),
     "slope_widths": (50.0, "prior (landsim priors/rivers.yaml, 20 to 100): slope is taken over this many bankfull widths, several riffles and pools"),
     "slope_min_m": (1000.0, "prior (landsim): and over no less than this, above the noise of OS Terrain 50"),
     "slope_max_m": (10_000.0, "prior (landsim): and no more"),
@@ -310,16 +316,30 @@ def flood_days(bare_chalk, runoff_mm, floodplain=None) -> dict[str, np.ndarray]:
     }
 
 
-def depth(flow, mean, slope, at: str = "run"):
-    """Depth (m) of the water along a `run`, or over the nearest `riffle`, the shallow place between two of them."""
+def depth(flow, mean, slope, at: str = "run", *, summer: bool = False):
+    """Depth (m) of the water along a `run`, or over the nearest `riffle`, the shallow place between two of them.
+
+    summer=True uses separate May to September fits for reaches without reported
+    ponding. Supply positive slope and select the season yourself. Neither
+    section estimates the minimum depth along a crossing.
+    """
     mean = np.maximum(mean, 1e-9)
+    if summer:
+        station = (np.maximum(flow, 0) / mean) ** P["station_depth_exp"]
+        run = np.exp(P["summer_run_log"]) * mean ** P["summer_run_flow"] * slope ** P["summer_run_slope"]
+        if at == "run":
+            return station * run
+        if at != "riffle":
+            raise KeyError(at)
+        riffle = np.exp(P["summer_riffle_log"]) * mean ** P["summer_riffle_flow"] * slope ** P["summer_riffle_slope"]
+        return station * np.minimum(run, riffle)
     d = P["run_at_mean"] * mean ** P["depth_exp"] * slope ** P["depth_slope_exp"] * (np.maximum(flow, 0) / mean) ** P["station_depth_exp"]
     return d * {"run": 1.0, "riffle": P["riffle_share"]}[at]
 
 
-def speed(flow, mean, slope, at: str = "run"):
+def speed(flow, mean, slope, at: str = "run", *, summer: bool = False):
     """Mean speed, m/s: the flow over width and depth."""
-    a = width(flow, mean) * depth(flow, mean, slope, at)
+    a = width(flow, mean) * depth(flow, mean, slope, at, summer=summer)
     return np.where(a > 0, flow / np.maximum(a, 1e-12), 0.0)
 
 
@@ -365,13 +385,13 @@ class Network:
     def bankfull_width(self):
         return bankfull_width(self.mean)
 
-    def depth(self, flow=None, at: str = "run"):
+    def depth(self, flow=None, at: str = "run", *, summer: bool = False):
         m = self._mean(flow)
-        return depth(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at)
+        return depth(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at, summer=summer)
 
-    def speed(self, flow=None, at: str = "run"):
+    def speed(self, flow=None, at: str = "run", *, summer: bool = False):
         m = self._mean(flow)
-        return speed(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at)
+        return speed(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at, summer=summer)
 
     def _mean(self, flow):
         return self.mean[:, None] if flow is None or np.ndim(flow) == 2 else self.mean

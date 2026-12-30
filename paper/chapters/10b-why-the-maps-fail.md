@@ -10,7 +10,7 @@ Scores are for the test sets, on the version scored in this report, where a chec
 
 **Width (3.3).** 64 % of surveyed sites are within a factor of 1.5, against the 70 % required. The rule is not biased, with a median of 1.05 times the survey; single rivers scatter around it. The flow on the day of the survey is not known, and the check uses the month's mean. Using drained area alone gives 51 %.
 
-**Summer depth (3.4).** 46 % are within a factor of 1.5, against the 50 % required. The survey measures one cross-section, and the model gives the mean of a stretch. Two surveys of the same site agree this well on only 63 % of depths, so no rule could be expected to do better than that. Using drained area alone gives 40 %.
+**Summer depth (3.4).** 46 % are within a factor of 1.5, against the 50 % required. The survey measures one cross-section. The model estimates a typical depth for a run or a riffle. At 27 development sites surveyed twice, the two depths agreed within a factor of 1.5 at 63 % of sites. This sets no upper limit on the score. Two depths can differ by a factor of 2.25 and both be within a factor of 1.5 of the same prediction. Using drained area alone gives 40 %.
 
 **Flood days (3.7).** A rule based on rock and season did better than one number on the development set and worse on the test set, where it was wrong by a factor of 1.51 against 1.48. It gives chalk rivers 8.8 days a year over their banks, where gauges have 2.9. It was dropped, and wold gives every floodplain 2.2 days. That number is within a factor of 2 at 76 % of the test gauges.
 

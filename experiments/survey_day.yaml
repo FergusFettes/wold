@@ -1,0 +1,54 @@
+status: building
+issue: 31
+base: 6878959
+question: Does the survey day's flow bring summer depths within a factor of 1.5 at half the sites?
+run: OPENBLAS_NUM_THREADS=1 uv run --with openpyxl python experiments/survey_day.py LINES RHS DAILY [new-pairs.csv]
+inputs:
+  LINES: britain-recorded-3f8ee24f.npz
+  RHS: River Habitat Survey zip as in summer_depth.yaml, latest matching date on build and spent sites only (Environment Agency OGL v3)
+  DAILY: >
+    Daily files named by gauge number, date and flow without header,
+    October 2000 to September 2020 as in the flood check. Local use only.
+    Use build and spent entries common to flood_gauges.csv and flood_basins.csv.
+    235 gauges matched by drained area within 1.5 km and a factor of 1.5.
+method: >
+  Use the summer_depth.yaml fits from all unponded build runs and riffles
+  (summer=True). Other sections retain the default. Build here is in sample.
+  The earlier blocked fit still scores 361 on build and 388 on spent with
+  or without the riffle cap. Keep the cap for physical ordering.
+  For each visit take the nearest snapped gauge within 25 km with that date
+  and at least 300 valid days for that calendar month. For linked require
+  one pixel to drain to the other with areas within a factor of two.
+  Nearby drops both requirements and may cross a divide. These distances,
+  coverage and overlap limits are exploratory. An initial intersection with
+  river_gauges.csv gave only five linked visits, so use the flood check's
+  own basin areas throughout. Multiply monthly model flow by daily gauge
+  flow divided by its long-term calendar month mean. Keep monthly flow
+  where unmatched. After seeing nearby gains for runs, also try changing
+  only runs or glides. No gauge data used to fit coefficients.
+  Optional CSV gives paired hits in summer match order. As in summer_depth.yaml
+  use the outer limits of three paired 90% intervals resampling 50 km blocks
+  2000 times each (seeds 1, 2, 3).
+columns: [sample, n, constant, area, default, summer, default_day, summer_day, summer_day_runs_only]
+hits:
+  - [linked_build_all, 820, 306, 310, 350, 365, 351, 366, 365]
+  - [linked_build_matched, 34, 8, 10, 12, 14, 13, 15, 14]
+  - [linked_spent_all, 793, 318, 320, 368, 388, 367, 386, 388]
+  - [linked_spent_matched, 33, 9, 15, 21, 22, 20, 20, 22]
+  - [nearby_build_all, 820, 306, 310, 350, 365, 351, 370, 371]
+  - [nearby_build_matched, 291, 104, 98, 114, 118, 115, 123, 124]
+  - [nearby_spent_all, 793, 318, 320, 368, 388, 363, 389, 392]
+  - [nearby_spent_matched, 230, 82, 88, 105, 104, 100, 105, 108]
+  - [nearby_spent_riffle, 146, 54, 61, 60, 61, 58, 63, 61]
+  - [nearby_spent_run, 45, 20, 18, 25, 23, 27, 27, 27]
+paired_points_summer_day_minus_summer:
+  linked_build_matched: [2.94, -20, 18.18]
+  linked_spent_matched: [-6.06, -16.13, 9.52]
+  nearby_build_matched: [1.72, -1.94, 5.46]
+  nearby_spent_matched: [0.43, -6.19, 6.67]
+  nearby_spent_runs_only_over_all_793: [0.50, 0, 1.07]
+decision: >
+  Keep summer depths optional. Leave the gauge correction out. Even the
+  post hoc run-only proxy misses 397 by five. Few same-river matches and
+  imperfect flow proxies leave the effect of actual local flows uncertain.
+  No independent confirmation, change of mark or evidence of a survey ceiling.
