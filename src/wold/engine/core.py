@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "b370457737f5"  # scripts/compiled_with.py
+_COMPILED_WITH = "b4feecb2e195"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -571,8 +571,8 @@ class Engine:
     held_floodplain: bool = True  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
-    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet"
-    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet")
+    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet", "drifts_bursts"
+    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet", "drifts_bursts")
     snow_relief: float = eq.SNOW_RELIEF_MM  # maximum drift depth excess over exposed ground, mm water
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
@@ -941,7 +941,9 @@ class Engine:
         if self.snow in eq.DAILY_SNOW_RULES:
             M = tas.shape[-1]
             pers = eq.SNOW_WET_PERSIST if self.snow == "drifts_wet" else None
-            weather, self._snow_ar = eq.snow_days_weather(M, self.snow_seed, self._snow_month, self._snow_ar, pers)
+            weather, self._snow_ar = eq.snow_days_weather(
+                M, self.snow_seed, self._snow_month, self._snow_ar, pers, bursts=self.snow == "drifts_bursts"
+            )
             self._snow_month += M
             lift = None if p.hill_lift is None else np.where(np.isfinite(p.hill_lift), p.hill_lift, 0.0)
             exposure = eq.snow_exposure(p.elevation, lift)
