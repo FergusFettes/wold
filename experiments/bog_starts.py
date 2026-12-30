@@ -2,7 +2,7 @@
 and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using library settings in `wold.history.peat.bogs` (bog_starts.yaml).
 
 uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]
-    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
+    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
 uv run python experiments/bog_starts.py replay
@@ -59,7 +59,7 @@ def _parse(arm: str):
     raw = next((e for e in extra if e.startswith("raw")), "")
     bp = "bp" in extra
     ds = "ds" in extra
-    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
+    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill")
     assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
@@ -185,7 +185,7 @@ def _one(args):
         dw = np.maximum(way[:, :-1] - way[:, 1:], peat.CREEP_FLOOR_M)
         step[:, 1:] = np.where(np.isfinite(dw), dw, peat.CREEP_FLOOR_M)
         eligible = there & (tight_m | hill_m)
-        spread_kw = dict(spread_once=spread_on == "once", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
+        spread_kw = dict(spread_once=spread_on in ("once", "timed"), spread_timed=spread_on == "timed", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
     clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
     clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
