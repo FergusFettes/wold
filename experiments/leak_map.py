@@ -277,6 +277,16 @@ def score(store, path):
             lo, hi, mid = base[arm][:, :1], base[arm][:, 1:], middle[arm]
             flips = {"leak, least to most": wet("0", lo) != wet("0", hi), "side flow, 0.81 to 6": wet("0", mid) != wet("3", mid), "side flow, 0.09 to 6": wet("1", mid) != wet("3", mid), "soil, 0.35 to 1 m": wet("4", mid) != wet("5", mid), "evaporation": wet("0", mid) != wet("8", mid)}
             print(f"  {arm}: % of ground whose class turns, each alone, leak else at its middle:", {k: round(100 * w[on][v[on]].sum() / w[on].sum(), 1) for k, v in flips.items()})
+    print("\npoints of ground that leave the decided class if one kind's leak were known to within a factor of three, told at four middles, mm a day; then if known exactly at any")
+    for zone, on in zones.items():
+        for arm in ("all", "flows"):
+            was = classed(m["0", "winter"], base[arm]) == 2
+            for i, name in enumerate(names):
+                q = on & (kind == i)
+                if 100 * w[q][was[q]].sum() / w[on].sum() < 1:
+                    continue
+                left = {v: classed(m["0", "winter"], np.clip(np.broadcast_to(np.array([v / 3**0.5, v * 3**0.5]), base[arm].shape), base[arm][:, :1], base[arm][:, 1:])) == 2 for v in (0.5, 1, 2, 4)}
+                print(f"  {zone}, {arm}, {name:22}", {k: round(100 * float(w[q][was[q] & ~v[q]].sum() / w[on].sum()), 1) for k, v in left.items()}, f"{100 * w[q][was[q]].sum() / w[on].sum():.1f}")
     scots = z["row"] < 690
     print("\nissue 117, till north of 540 km, hills and low ground: % of the ground there; called other till, of that with a fine first-named topsoil")
     for zone, on in zones.items():
@@ -302,7 +312,7 @@ def draw(store, path, to):
     fig, ax = plt.subplots(figsize=(6.6, 11.4))
     colours = ("#2b6ca3", "#e3c87a", "#b8433c")
     ax.imshow(out, cmap=ListedColormap(colours), vmin=-0.5, vmax=2.5, interpolation="nearest")
-    ax.legend([plt.Rectangle((0, 0), 1, 1, color=v) for v in colours], CLASSES, loc="upper right", frameon=False)
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=v) for v in colours], CLASSES, loc="upper left", frameon=False)
     ax.set_title("Hill soil in winter: does the leak under it decide?\nCommonest class of each square's five parts; rivers' ground left out", fontsize=10, loc="left")
     ax.axis("off")
     fig.savefig(to, dpi=130, bbox_inches="tight")
