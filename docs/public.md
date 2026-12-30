@@ -85,8 +85,8 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `Dealt`, `aged` | recorded years laid on an average climate; that average, century by century. `aged(..., evaporation="sun")` works evaporation from sun, wind and damp and not from warmth alone: it follows measured soil moisture better. Peat grown on it with streams where burns run has the mapped amount of bog, in no better a place, so it stays off by default: `settings.PROFILES` names the two bundles, release and integration |
 | `Grown` | peat and sea that change with the centuries, from the files of `wold peat` |
 
-Both have `pet_form`, which weald asks for before it uses its drought line: `"runs"` where evaporation is worked from warmth, on which that line was fitted, and `None` where it is worked from the
-sun or the weather does not say (`evaporation` on a weather of your own).
+Both have `pet_form`, which weald asks for before it uses its drought line: `"runs"` where evaporation is worked from warmth, `"sun"` where it is worked from sun, wind and damp, each on
+which that line was fitted, and `None` where the weather does not say (`evaporation` on a weather of your own).
 
 Options after the box are given by name. By place they still work, with a warning.
 
