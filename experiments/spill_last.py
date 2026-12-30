@@ -28,7 +28,7 @@ def demand(year):
 @contextmanager
 def by_day():
     """The engine's own code with a day where it has a month: rain, evaporation and thaw are then a day's, and `steps` are steps a day. It runs uncompiled, so for single places."""
-    with patch.multiple(c, DAYS=1.0, _months=c._months.py_func), patch.multiple(w, DAYS=1.0, CW=w.CW / c.DAYS, simple=w.simple.py_func):
+    with patch.multiple(c, DAYS=1.0, _months=c._months.py_func), patch.multiple(w, DAYS=1.0, CW=w.CW / c.DAYS, simple=w.simple.py_func, over_layer=w.over_layer.py_func):
         yield
 
 
