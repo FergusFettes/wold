@@ -278,7 +278,9 @@ class MapGround:
             self.bogs = np.flatnonzero(wet.any((0, 2)) if self.parted else wet.any(0))
             if not len(self.bogs):
                 self.bogs = np.array([0])  # an engine needs a place; this one is never read
-            self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
+            # Only the main engine routes rivers. The bog keeps its open cover and one free step.
+            mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
+            self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how, **mire_options)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
         if shore and rivers is None:
             raise ValueError("a shore needs `rivers`, which say what comes down to it")
