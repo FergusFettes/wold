@@ -9,11 +9,14 @@ design: >
   integration_monthly_rot with the 14.5 C limit and without it. Same
   weather seeds 0,1,2 throughout, 20 steps a month. Depth feeds back on
   water. On unbounded peat this also changes how exposure is counted.
-  Release and the existing integration profile stay pinned.
+  The profiles supply evaporation and monthly_rot. bog_starts.py also
+  sets asymptotic clogging, one arrival, and a perched layer on hills
+  outside tight ground. Release and the existing integration profile stay pinned.
 input_sha256: 82186b8e940f690d21a7700eb171329c55a040627a1563b3c3d86ccbc1874dd4
 run: |
   export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
   uv run python experiments/rot_relics.py probes IN.npz STORE probes.npz 0,1,2
+  uv run python experiments/rot_relics.py selection IN.npz ORIGINAL_BOG_STARTS.npz
   uv run python experiments/rot_relics.py relics IN.npz STORE scout.npz 0,1,2
 selection: >
   All 150 qualifying probes in 13 squares from the corrected build score.
