@@ -52,6 +52,31 @@ They are not a package of their own: some 350 lines do not earn one, and leaning
 - A name that moves keeps its old place for a while and warns, by `__getattr__` in its old module.
 - `tests/typed_use.py` uses the package as a stranger would. `ty check` runs on it and on `__init__.py`; the inside is not held to types.
 
+## Writing the report
+
+The report is read by people who have never seen the code. Write each sentence so that such a reader gets it the first time. The first version was read by one, and most of what stopped them is here.
+
+- **Everyday words keep their everyday meaning.** If a word needs a private meaning, use the standard term or explain it where it first appears, and add it to "Words used in this report" (chapter 1) and Appendix E.
+
+  | Do not write | Write |
+  |---|---|
+  | 0.98 m in the middle | a median of 0.98 m |
+  | the sea's floor, a floor in the soil | the water table is kept at or above sea level; a watertight layer at the base of the soil. *Seabed* is the bottom of the sea |
+  | building part, test part, a look | development set, test set, a scoring |
+  | by name | as an option |
+  | finds 32 %, 83 % right | finds 32 % of mapped peat; 83 % of what it calls peat is correct |
+  | luck; dealt; mended; told, foretold; booked | chance; drawn at random; corrected; described, predicted; counted |
+
+- **Give both sides of a comparison.** "1.19 times out for 1.25" becomes "wrong by a factor of 1.19, against 1.25 for the simplest rule". "35 % for 28" becomes "35 % instead of 28 %". A difference between two percentages is in percentage points.
+- **Say what a number is a number of.** "Only sand and hard rock rest on two woods" becomes "only the values for sand and hard rock are based on measurements from two or more woods".
+- **One idea to a sentence, and a list or a table for more than three results.** Start a hard section by saying what it found.
+- **Explain a setting's name before using it.** Say what `lent` does, then call it `lent`.
+- **No pull request numbers, seed numbers or variable names from a script.** Say what changed.
+- **Put file names and gap numbers in brackets at the end of the sentence.** The PDF turns them into footnotes.
+- **Write one to ten as words in running text,** and "two metres" where nothing is being measured against it. Keep digits in tables, equations, lists of results and comparisons.
+
+This covers `paper/chapters/` and `paper/boundary.md`. Experiment records and the frozen scores keep the words they were written in; `PLAIN` in `scripts/paper.py` puts the scores plainly when the tables are printed.
+
 ## Settings
 
 - What is made says how: a store's manifest and a run's `settings()` hold every option as plain values, a mark (hash) of each input, and the version and commit. A test makes the thing again from

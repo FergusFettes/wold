@@ -64,6 +64,32 @@ def front() -> str:
     return "\\begin{center}\nIndependent Researcher, Glasgow, UK\n\n\\medskip\\small\n" + "\\\\\n".join(rows) + "\n\\end{center}\n"
 
 
+RECORD = re.compile(r"(?:output in )?`(?:(?:experiments|checks|scripts)/[\w./-]+|[\w-]+\.(?:yaml|py|txt)|GAP \d+)`")
+
+
+def footnotes(text: str) -> str:
+    """For the PDF: file names and gap numbers that stand in brackets go to the foot of the page. Tables, code, captions and headings stay as they are."""
+    def move(m: re.Match) -> str:
+        parts = re.split(r"[,;] (?:and )?", m[1])
+        records = [p for p in parts if RECORD.fullmatch(p)]
+        if not records:
+            return m[0]
+        files, gaps = [p for p in records if "GAP" not in p], [p.strip("`").replace("GAP", "gap") for p in records if "GAP" in p]
+        note = " ".join([*([f"Record: {', '.join(files)}."] if files else []), *([f"See {' and '.join(gaps)} in the gap register."] if gaps else [])])
+        kept = m[1]
+        for p in records:
+            kept = re.sub(r"(?:[,;] (?:and )?)?" + re.escape(p), "", kept, count=1)
+        kept = re.sub(r"^[,;] ", "", kept)
+        return (f" ({kept})" if kept else "") + m[2] + f"^[{note}]"
+
+    out, code = [], False
+    for line in text.split("\n"):
+        code ^= line.startswith("```")
+        still = code or line.startswith(("|", "#", "*Figure", "```", "!["))
+        out.append(line if still else re.sub(r" \(([^()]*`[^()]*)\)([.,;:]?)", move, line))
+    return "\n".join(out)
+
+
 def render(out: Path) -> None:
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -76,7 +102,7 @@ def render(out: Path) -> None:
         # The title page metadata supplies the title and byline in the PDF.
         main = main[main.index("### Abstract"):].replace("### Abstract", "## Abstract", 1)
         source = temp / "main.md"
-        source.write_text(main)
+        source.write_text(footnotes(main))
         style = temp / "style.tex"
         style.write_text(
             r"\usepackage{xurl,fvextra,needspace}" "\n"

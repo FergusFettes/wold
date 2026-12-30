@@ -56,3 +56,16 @@ def test_references_are_whole_and_reach_the_bibliography():
         assert r["doi_or_address"].startswith(("10.", "http")) or r["doi_or_address"] in ("none given", "not confirmed"), r["cited_as"]
         assert re.fullmatch(r"\d{4}|not confirmed", r["year"]), r["cited_as"]
         assert not re.search(r"\b(and )?others\b|et al", r["authors"]), r["cited_as"]
+
+
+def test_plain_words_for_the_frozen_scores_still_find_them():
+    frozen = (ROOT / "checks/freeze.yaml").read_text()
+    assert not [k for k in PAPER["PLAIN"] if k not in frozen]
+
+
+def test_file_names_go_to_footnotes_in_the_pdf():
+    notes = RENDER["footnotes"]
+    assert notes("Rivers fit (`experiments/a.yaml`, `GAP 7`).") == "Rivers fit.^[Record: `experiments/a.yaml`. See gap 7 in the gap register.]"
+    assert notes("Banks flood (Nixon 1959, p. 162; `GAP 7`).") == "Banks flood (Nixon 1959, p. 162).^[See gap 7 in the gap register.]"
+    for same in ("| a (`experiments/a.yaml`) |", "A rule (rule `slope`).", "*Figure 1. Numbers (`GAP 7`).*"):
+        assert notes(same) == same
