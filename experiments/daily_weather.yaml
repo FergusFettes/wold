@@ -13,3 +13,60 @@ plan: |
   from November to March, where the original rule was measured.
   COSMOS-UK BUNNY CARDT CRICH GLENS LIZRD, complete months 2015-22,
   seeds 33-35. Pair on the same observed monthly means and sums.
+code: e3e0f83
+run: uv run python experiments/daily_weather.py
+inputs: |
+  COSMOS-UK ta and precip from the 1D API, 30 December 2026.
+  Contains data supplied by UK Centre for Ecology & Hydrology.
+  Stanley et al. 2026, doi 10.5285/dde10e2b-ee1a-4b2b-a247-176db2f7bb31.
+  See cosmos_uk in the source registry. Reject incomplete months
+  and negative precipitation. SHA256 of each input frame follows.
+  BUNNY 98e23f8083ca1368b24e8e2ca8ac1048b2b1375fadf9ae5fbc32c733c6f475c4
+  CARDT 1c0f9632d7fcbb771fc875cd263c9eb0341dc1ed89e5f5000f97bd89e0119138
+  CRICH cce18261d4f311332a62cac0515ce84dad20b1002b24298c0427513962902f5e
+  GLENS 5fbbfcb68afd9dda97aa2c4d998d70ff7504eb2ae7069071e9db63b04a068d2d
+  LIZRD 4234c2b5f496f7d42897d99a00cb99c1534f9fccab2becd8cf8676d4e14ac33f
+comparison: |
+  Each station gets the same synthetic sequence scaled to its own
+  monthly rain and temperature. Compare absolute errors month by
+  month, pooling 375 months (169 winter). Negative differences favour
+  drifts_bursts. Same seed order as above. Spells stop at month ends.
+
+  Mean absolute errors           wet days    cold days    peak mm
+  steady                         22.43       0.66         15.71
+  drifts_wet                     3.88–4.50   0.39–0.53    12.75–12.94
+  gamma keeping repeat at 0.5    1.74–1.84   0.39–0.53     7.36–8.49
+  drifts_bursts                  1.87–1.95   0.39–0.53     6.85–8.03
+
+  Paired changes from drifts_wet, cold unchanged throughout
+  seed or site    months    wet days          peak mm
+  33              375       -2.54             -5.90
+  34              375       -2.64             -5.74
+  35              375       -1.94             -4.87
+  BUNNY            68       -3.38 to -2.46    -5.43 to -5.34
+  CARDT            73       -3.67 to -2.64    -4.60 to -3.70
+  CRICH            72       -2.78 to -1.79    -6.82 to -4.25
+  GLENS            80       -2.21 to -1.54    -9.35 to -7.32
+  LIZRD            82       -1.82 to -1.40    -3.72 to -3.35
+
+  Any subset of stations retains both directions across all months.
+  Winter alone cuts peak error by 4.05, 4.01 and 3.30 mm and wet
+  spell error by 1.88, 1.97 and 1.19 days. LIZRD winter alone
+  can worsen by 0.52 mm and 0.17 days.
+verdict: |
+  The reduction in peak error clears 25% on every seed. Keeping
+  the old repeat probability with gamma gives better wet spells
+  but worse peaks. Against shuffling the new days together in
+  winter, wet spell errors fall by 0.18, 0.45 and 0.30 days.
+  Cold spell errors rise by 0.08, 0.24 and 0.01 days, contrary
+  to expectation. As a secondary check, sort the monthly longest
+  cold spells within each station before scoring, giving each
+  station equal weight (Wasserstein distance). Winter errors
+  then fall by 0.34, 0.38 and 0.21 days against shuffling.
+  This tests distributions without requiring a random sequence
+  to predict which particular month had a long freeze.
+limits: |
+  Monthly forcing is preserved to 1e-10. Snow and melt can change.
+  The engine still steps soil monthly. No held-back station opened.
+  No claim on monthly extremes beyond the record, storm timing,
+  spatial variation or the frequency of rare events.
