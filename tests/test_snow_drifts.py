@@ -9,11 +9,16 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
 from snow_days import LEAST_MM, SPREAD, lying_by_day
-from snow_drifts import patches, weather, wet_days
+from snow_drifts import patches, station_days, weather, wet_days
 
 from wold import rivers
 from wold.engine import Engine, Places
 from wold.engine.water import T_RAIN, T_SNOW, snow_days_weather, snow_exposure
+
+
+def test_station_days_count_only_october_through_april():
+    monthly = np.eye(12)
+    np.testing.assert_array_equal(station_days(monthly), [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1])
 
 
 def test_only_the_drift_holds_snow_after_a_partial_thaw():

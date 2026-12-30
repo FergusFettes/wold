@@ -375,6 +375,13 @@ def build_basins(out_path, store, network_path=None, mode=None):
     print(f"wrote {out_path}: {len(g_id)} build gauges, {len(here)} cells ({(f['elevation'][rr, cc] >= 400).sum()} >= 400 m)")
 
 
+def station_days(monthly):
+    """Count October to April only, keeping the full year for snow carry-over."""
+    from snow_stations import WINTER
+
+    return monthly[..., np.asarray(WINTER) - 1].sum(axis=-1)
+
+
 def stations_normals(store, mode=None):
     """Named build stations from snow_days.yaml (1981-2010 normals, no MIDAS snow depth read)."""
     from wold.engine import Engine, Places
@@ -398,6 +405,8 @@ def stations_normals(store, mode=None):
         hl, sf = f["hill_lift[class]"][0, 0], f["site_fraction[class]"][0, 0]
         lift.append(float(np.nansum(hl * sf) / max(np.nansum(sf), 1e-9)))
     clim = {k: np.asarray(v, float)[None] for k, v in (("tas", tas), ("pr", pr), ("pet", pet))}
+    for (name, _, _, z), value in zip(named, lift, strict=True):
+        print(f"{name} {z:g} m hill_lift {value:+.3f}", flush=True)
     n = len(named)
     one = np.ones((n, 1))
     for label, rule, z_in, hl_in in (
@@ -414,7 +423,7 @@ def stations_normals(store, mode=None):
             days = np.zeros(n)
             for _ in range(10):
                 e.year(clim)
-                days += e.snow_days[0, :, 0].sum(1)
+                days += station_days(e.snow_days[0, :, 0])
             print(label, seed, np.round(days / 10, 2), flush=True)
 
 

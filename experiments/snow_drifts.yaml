@@ -291,13 +291,13 @@ engine rules on 195 build gauges:
 topographic wind exposure:
   status: building
   reason: >
-    Using elevation alone (200 to 400 m) as the drift exposure proxy strips
-    27 to 40 percent of snow-lying days from sheltered Highland glens that
-    uniform daily snow already matched (Balmoral 283 m, hill_lift -0.070:
-    23.5/21.0 vs 32 seen; Braemar 339 m, hill_lift -0.043: 30.3/27.7 vs 46
-    seen). Every Highland glen build station above 200 m has negative
-    hill_lift, whereas high ground (>= 400 m) in the 22 build squares has
-    median hill_lift +0.041 (90th percentile +0.138).
+    Across three seeds, elevation-only drifts reduced mean October-April
+    snow days from 30.2 under uniform snow to 23.5 at Balmoral (22%) and
+    from 42.7 to 30.3 at Braemar (29%). Against 32 and 46 observed days,
+    those means fall short by 27% and 34%. With wet spells as well,
+    elevation-only drifts_wet gives 21.0 and 27.7 days, 34% and 40% below
+    observations. Both stations have negative hill_lift, suggesting that
+    elevation alone overstates their exposure.
   rule: >
     Replace the elevation-only exposure ramp with engine.water.snow_exposure:
     u = (1 + gust_height * max(z, 0)) * max(1 + hill_shear * hill_lift, 0),
@@ -319,6 +319,11 @@ topographic wind exposure:
     drifts_wind: [[28.3, 37.2, 45.8, 12.4, 6.3], [29.7, 42.6, 51.8, 10.5, 4.2], [32.6, 43.9, 52.1, 12.7, 6.0]]
     drifts_wet_elev: [[19.7, 25.2, 28.8, 10.3, 8.2], [22.2, 30.0, 36.6, 7.0, 5.7], [21.0, 28.0, 34.8, 6.2, 5.2]]
     drifts_wet_wind: [[22.5, 29.5, 36.6, 11.8, 7.9], [26.0, 36.3, 42.4, 8.3, 5.0], [24.2, 35.8, 43.2, 7.0, 4.7]]
+    scoring: October-April only, ten full years after one warm-up year. All 75 values matched the annual totals on rerun (12 s).
+    hill_lift: [-0.070, -0.043, -0.039, -0.022, +0.037]
+    paired_elev_minus_uniform:
+      drifts_balmoral: [-5.9, -7.4, -6.9]
+      drifts_braemar: [-10.2, -13.0, -13.8]
     paired_wind_minus_elev:
       drifts_balmoral: [+5.9, +7.4, +6.9]
       drifts_braemar: [+8.9, +11.7, +12.1]
