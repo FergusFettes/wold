@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "b0dcb7a4b651"  # scripts/compiled_with.py
+_COMPILED_WITH = "b370457737f5"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -111,6 +111,7 @@ class Places:
     slab_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), full drainage length in m over tight or perched floors. NaN uses twice to_channel
     slope_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), downhill term alone, m. NaN follows slab_length
     elevation: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,), elevation over sea level, m, for snow wind exposure
+    hill_lift: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,) or (places, habitats), topographic wind lift (engine.storm.lift); negative in sheltered valleys, positive on ridges. None counts as flat ground (0)
 
 
 @dataclass
@@ -603,6 +604,13 @@ class Engine:
         if self.snow in eq.DAILY_SNOW_RULES:
             if p.elevation is None or np.shape(p.elevation) != (len(p.names),) or not np.isfinite(p.elevation).all():
                 raise ValueError(f"snow={self.snow!r} requires a finite elevation for each place")
+            if p.hill_lift is not None:
+                hl = np.asarray(p.hill_lift, float)
+                if hl.shape not in ((len(p.names),), p.area.shape):
+                    raise ValueError(f"snow={self.snow!r} requires hill_lift of shape {(len(p.names),)} or {p.area.shape}, got {hl.shape}")
+                bad = ~np.isfinite(hl) if hl.ndim == 1 else (~np.isfinite(hl) & (p.area > 0))
+                if np.any(bad):
+                    raise ValueError(f"snow={self.snow!r} requires finite hill_lift on active ground")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -935,9 +943,11 @@ class Engine:
             pers = eq.SNOW_WET_PERSIST if self.snow == "drifts_wet" else None
             weather, self._snow_ar = eq.snow_days_weather(M, self.snow_seed, self._snow_month, self._snow_ar, pers)
             self._snow_month += M
-            lo, hi = eq.SNOW_EXPOSURE_M
-            exposure = np.clip((np.asarray(p.elevation, float) - lo) / (hi - lo), 0.0, 1.0)
-            transfer = np.ascontiguousarray(eq.SNOW_TRANSFER * exposure[None, :, None] * (1.0 - trees), float)
+            lift = None if p.hill_lift is None else np.where(np.isfinite(p.hill_lift), p.hill_lift, 0.0)
+            exposure = eq.snow_exposure(p.elevation, lift)
+            if exposure.ndim == 1:
+                exposure = exposure[:, None]
+            transfer = np.ascontiguousarray(eq.SNOW_TRANSFER * exposure[None, :, :] * (1.0 - trees), float)
             melt_rate = np.ascontiguousarray(VALUE["melt_open"] - VALUE["melt_shade"] * trees, float)
             p_net = np.ascontiguousarray(pr_m[:, :, None, :] * (1.0 - catch[..., None]), float)
             excess = np.minimum(self._snow_excess, np.maximum(s["snow"], 0.0) / eq.SNOW_SHELTER)

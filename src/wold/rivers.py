@@ -438,14 +438,15 @@ def ashore(n: Network, courses) -> Network:
     return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
 
 
-def soil_runoff(tas, pr, pet, years: tuple | None = None, settle: int = 3, table: str = "off", elevation=None, **rules) -> np.ndarray:
+def soil_runoff(tas, pr, pet, years: tuple | None = None, settle: int = 3, table: str = "off", elevation=None, hill_lift=None, **rules) -> np.ndarray:
     """Water that leaves the soil of each cell by month, mm, (cells, 12), by the engine under grass: in the average year, or as the mean of
     `years`, the pair `sources.records.haduk_years` gives. With the engine's `table` "simple" it has waited there already."""
     from .engine import Engine, Places
 
     one = np.ones((len(tas), 1))
     elev = None if elevation is None else np.asarray(elevation, float)
-    p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"), elevation=elev)
+    lift = None if hill_lift is None else np.asarray(hill_lift, float)
+    p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"), elevation=elev, hill_lift=lift)
     e = Engine(p, ["fine"], [table], ["off"], cover="grass", **rules)
     out, at, off = np.zeros((len(tas), 12)), *(years or (None, None))
     n = 1 if off is None else len(off["tas"])

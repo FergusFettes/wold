@@ -210,5 +210,6 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
         tex = np.where(on, COVER_TEXTURE["peat"], tex)
         bog = bog[:, None] | on
     elev = fields["elevation"].astype(float) if "elevation" in fields else None
+    hl = np.where(area > 0, fields["hill_lift[class]"], 0.0).astype(float) if "hill_lift[class]" in fields else None
     return Places(names, [c["name"] for c in classes], area.astype(float), depth.astype(float),
-                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, sea=sea, rock=[str(k) for k in fields["rock"]], elevation=elev), fields | {"classes": classes}
+                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, sea=sea, rock=[str(k) for k in fields["rock"]], elevation=elev, hill_lift=hl), fields | {"classes": classes}

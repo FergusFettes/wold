@@ -9,11 +9,16 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
 from snow_days import LEAST_MM, SPREAD, lying_by_day
-from snow_drifts import patches, weather, wet_days
+from snow_drifts import patches, station_days, weather, wet_days
 
 from wold import rivers
 from wold.engine import Engine, Places
-from wold.engine.water import T_RAIN, T_SNOW, snow_days_weather
+from wold.engine.water import T_RAIN, T_SNOW, snow_days_weather, snow_exposure
+
+
+def test_station_days_count_only_october_through_april():
+    monthly = np.eye(12)
+    np.testing.assert_array_equal(station_days(monthly), [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1])
 
 
 def test_only_the_drift_holds_snow_after_a_partial_thaw():
@@ -214,7 +219,7 @@ def test_rivers_monthly_runoff_accepts_daily_drift_snow():
     clim = _cold_climate(2)
     q = rivers.monthly_runoff(
         clim["tas"][0], clim["pr"][0], clim["pet"][0],
-        elevation=np.array([100.0, 500.0]), snow="drifts", snow_seed=0, settle=1,
+        elevation=np.array([100.0, 500.0]), hill_lift=np.array([-0.05, 0.05]), snow="drifts", snow_seed=0, settle=1,
     )
     assert q.shape == (2, 12) and np.isfinite(q).all() and (q >= 0).all()
 
@@ -226,3 +231,59 @@ def test_daily_snow_requires_one_finite_height_per_place(rule, height):
     p.elevation = height
     with pytest.raises(ValueError, match="elevation"):
         Engine(p, ["simple"], ["off"], ["off"], snow=rule)
+
+
+def test_snow_exposure_matches_elevation_on_flat_ground_and_shelters_valleys():
+    z = np.array([100.0, 200.0, 300.0, 400.0, 500.0])
+    flat = np.clip((z - 200.0) / 200.0, 0.0, 1.0)
+    np.testing.assert_allclose(snow_exposure(z, None), flat, atol=1e-12)
+    np.testing.assert_allclose(snow_exposure(z, np.zeros_like(z)), flat, atol=1e-12)
+    # Sheltered valley at 300 m has lower exposure than flat ground; exposed ridge has higher.
+    valley = snow_exposure(np.array([300.0]), np.array([-0.05]))[0]
+    ridge = snow_exposure(np.array([300.0]), np.array([0.05]))[0]
+    assert valley < 0.5 < ridge <= 1.0
+    # 2D per-habitat hill_lift broadcasts against 1D elevation.
+    two = snow_exposure(np.array([300.0]), np.array([[-0.05, 0.05]]))
+    assert two.shape == (1, 2) and two[0, 0] == valley and two[0, 1] == ridge
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
+def test_engine_hill_lift_shelters_valleys_and_validates_active_ground(rule):
+    # Two habitats at identical elevation (340 m): sheltered valley vs exposed ridge.
+    area = np.array([[0.5, 0.5]])
+    p = Places(
+        ["glen"],
+        ["valley_floor", "upper_slope"],
+        area,
+        np.ones_like(area) * 0.8,
+        np.ones_like(area) * 10.0,
+        np.ones_like(area) * 0.2,
+        np.full_like(area, "silt_loam", dtype=object),
+        elevation=np.array([340.0]),
+        hill_lift=np.array([[-0.07, 0.05]]),
+    )
+    clim = _cold_climate(1)
+    e = Engine(p, ["simple"], ["off"], ["off"], cover="grass", snow=rule, snow_seed=0)
+    e.year(clim)
+    assert np.abs(e.residual()).max() < 1e-9
+    # Sheltered habitat keeps more snow-covered days than exposed ridge at the same elevation.
+    assert e.snow_days[0, 0, 0].sum() > e.snow_days[0, 0, 1].sum()
+
+    # NaN on zero-area habitat is allowed; NaN on active habitat or wrong shape raises.
+    p_absent = Places(
+        ["glen"], ["valley_floor", "upper_slope"], np.array([[1.0, 0.0]]),
+        np.ones_like(area) * 0.8, np.ones_like(area) * 10.0, np.ones_like(area) * 0.2,
+        np.full_like(area, "silt_loam", dtype=object),
+        elevation=np.array([340.0]), hill_lift=np.array([[-0.05, np.nan]]),
+    )
+    Engine(p_absent, ["simple"], ["off"], ["off"], snow=rule).year(clim)
+
+    for bad in (np.array([[np.nan, 0.0]]), np.array([np.inf]), np.array([0.0, 0.0])):
+        p_bad = Places(
+            ["glen"], ["valley_floor", "upper_slope"], area,
+            np.ones_like(area) * 0.8, np.ones_like(area) * 10.0, np.ones_like(area) * 0.2,
+            np.full_like(area, "silt_loam", dtype=object),
+            elevation=np.array([340.0]), hill_lift=bad,
+        )
+        with pytest.raises(ValueError, match="hill_lift"):
+            Engine(p_bad, ["simple"], ["off"], ["off"], snow=rule)

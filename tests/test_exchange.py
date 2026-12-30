@@ -801,6 +801,20 @@ def test_missing_soil_maps_leave_weald_its_stand_ins(ground):
         assert {"gleyed", "creg_soil"}.isdisjoint(ground(1).slow)
 
 
+@pytest.mark.parametrize("snow", ["drifts", "drifts_wet"])
+def test_daily_snow_forcing_fields_and_omission_under_default(ground, snow):
+    f = exchange.fetch().fields
+    f["elevation"][:] = 400.0
+    f["tas"][..., [0, 1, 10, 11]] = -2.0
+    default = ground(1).forcing(range(1))
+    assert "snow_days" not in default and "snow_bare" not in default
+    daily = ground(1, snow=snow).forcing(range(1))
+    assert daily["snow_days"].shape == (1, 2, 3, 3, 12)
+    assert daily["snow_bare"].shape == (1, 2, 3, 3, 12)
+    assert (daily["snow_days"] >= 0).all() and (daily["snow_days"] <= 31).all()
+    assert (daily["snow_bare"] >= 0).all() and daily["snow_days"].sum() > 0
+
+
 def test_weald_gales_on_the_same_grown_stands(ground, monkeypatch):
     """Optional coupled check with weald installed. Change only the roots in the storm year."""
     pytest.importorskip("weald")

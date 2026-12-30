@@ -33,7 +33,7 @@ def made(monkeypatch):
 
     def read(path, bounds, r, c):
         one = np.ones((len(r), 3))
-        return Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), f["squares"]["site_fraction[class]"][r, c], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam")), {k: v[r, c] for k, v in f["squares"].items()}
+        return Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), f["squares"]["site_fraction[class]"][r, c], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"), elevation=f["squares"]["elevation"][r, c], hill_lift=f["squares"]["hill_lift[class]"][r, c]), {k: v[r, c] for k, v in f["squares"].items()}
 
     manifest = lambda path, *_: {"bounds": [0, 0, 2000, 1000], "res": 1000 if path == "squares" else 100, "classes": KINDS}  # noqa: E731
     for m in (exchange, finer):
@@ -273,3 +273,15 @@ def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):
     assert isinstance(g, LivingGround)
     d = datasets.of_run(g, g.forcing(range(1)), range(1))
     assert (float(d.x[0]), float(d.y[0])) == (50, 950) and d.attrs["res_m"] == 100
+
+
+@pytest.mark.parametrize("with_peat", [False, True])
+def test_cells_pass_through_daily_snow_forcing_when_enabled(made, with_peat):
+    made[0]["squares"]["elevation"][:] = 400.0
+    made[0]["squares"]["tas"][..., [0, 1, 10, 11]] = -2.0
+    default = FineGround(made[1](with_peat), "cells", BOX).forcing(range(1))
+    assert "snow_days" not in default and "snow_bare" not in default
+    daily = FineGround(made[1](with_peat, snow="drifts"), "cells", BOX).forcing(range(1))
+    assert daily["snow_days"].shape == daily["water_depth"].shape
+    assert daily["snow_bare"].shape == daily["water_depth"].shape
+    assert (daily["snow_days"] >= 0).all() and (daily["snow_bare"] >= 0).all() and daily["snow_days"].sum() > 0
