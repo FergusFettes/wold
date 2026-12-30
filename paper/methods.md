@@ -202,19 +202,19 @@ One number was mended since: water passes down through undrained marsh clay at $
 |---|---|---|---|---|
 | rules | 18 | 25 | 41 | 48 |
 | constants | 39 | 33 | 5 | 50 |
-| tables | 30 | 38 | 19 | 133 |
+| tables | 34 | 38 | 19 | 139 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 187 | 104 | 56 % |
-| 5, water | 150 | 59 | 39 % |
+| 5, water | 160 | 65 | 41 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 479 | 231 | 48 % |
+| all | 489 | 237 | 48 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -501,7 +501,7 @@ $I$ is rain caught, lost at once; $D$ is what plants want to draw. The 0.3 is Fo
 
 *What it leaves out:* the catch can exceed what the air could evaporate. It does so by 280 to 335 mm a year at the four wettest places (`experiments/water_budget.py`, `GAP 11`).
 
-**Snow.** All of it falls as snow at −1 °C or below and none at 3 °C or above, in proportion between, by the month's mean (ForClim; Huber 2019; `snow="month_mean"`, what the engine runs). The same limits laid on single days, `drawn_days`, are an option that failed (chapter 13), though the function `snow_share` takes them when called by itself. In the open 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980). Models fitted to Scottish snow surveys take 2 to 4.5 mm (Spencer 2016). Days are taken to spread round the month's mean by 2.7 °C, as winter days do in central England, so a month at 0 °C still melts some snow. ForClim's own rule, 0.5 mm above −1 °C on monthly means, stays as an option. It was fitted to American snow on 1 April, and it kept snow in the Scottish hills a month too long: on one river of the eastern Highlands the model gave no more water in winter than in summer. It now gives 2.4 times as much, near what the gauge has (`experiments/snow.yaml`).
+**Snow.** All of it falls as snow at −1 °C or below and none at 3 °C or above, in proportion between, by the month's mean (ForClim; Huber 2019; `snow="month_mean"`, what the engine runs). The same limits laid on single days, `drawn_days`, are an option that failed (chapter 13), though the function `snow_share` takes them when called by itself. Opt-in daily two-patch snow rules (`snow="drifts"` and `snow="drifts_wet"`, off by default; `experiments/snow_drifts.yaml`) move fresh snow from exposed open ground into sheltered hollows up to a finite depth limit so high-ground cover clears earlier without spoiling cold rivers, and remain experimental pending check 5.7 on the build snow grid. In the open 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980). Models fitted to Scottish snow surveys take 2 to 4.5 mm (Spencer 2016). Days are taken to spread round the month's mean by 2.7 °C, as winter days do in central England, so a month at 0 °C still melts some snow. ForClim's own rule, 0.5 mm above −1 °C on monthly means, stays as an option. It was fitted to American snow on 1 April, and it kept snow in the Scottish hills a month too long: on one river of the eastern Highlands the model gave no more water in winter than in summer. It now gives 2.4 times as much, near what the gauge has (`experiments/snow.yaml`).
 
 ### 5.3 Soil water
 
@@ -1496,7 +1496,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **snow by drawn days** (adapted; read: source). `share = E[f(T) (1 + rain_warmth (T - t))], f all snow at -1 degC and none at 3, T normal round the month with spread day_spread` *Source:* ForClim, Huber 2019 ch. 2. an option. The limits are ForClim's, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml).
 
-**snow on exposed ground and in hollows** (prior; read: none). `Move fresh snow into hollows up to a depth difference. Multiply exposed degree-day melt by 1 + exposure times extra thaw. Count days on the larger patch.` Daily experiment only (experiments/snow_drifts.yaml). The area split, transfer, relief and exposed melt increase are guesses..
+**snow on exposed ground and in hollows** (prior; read: own). `Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover. Count snow-lying days on the exposed patch (>= 1 mm water).` *Source:* experiments/snow_drifts.yaml. Opt-in engine rules snow="drifts" and snow="drifts_wet" (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); area split, transfer, relief, wet-day persistence and exposure ramp are priors..
 
 **worse years than recorded** (prior; read: none). `a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record's L-moments` an option, off. It failed on build and test spans (experiments/worse_years.yaml).
 
@@ -1820,6 +1820,16 @@ Lookup tables and single numbers in the modules:
 
 | Name | Value | Mark | Read | What it is | Source |
 |---|---|---|---|---|---|
+| engine.water.SNOW_OFF | in the code | measured | own | daily temperature deviation bins (degC) around monthly mean at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_SHARE | in the code | measured | own | ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_WET_CHANCE | in the code | measured | own | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_PERSIST | 0.77 | measured | own | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_WET_PERSIST | 0.5 | prior | own | chance of repeating yesterday wetness rank within a month for snow="drifts_wet" | experiments/snow_drifts.yaml |
+| engine.water.SNOW_LEAST_MM | 1.0 | prior | own | minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3) | experiments/snow_days.yaml |
+| engine.water.SNOW_SHELTER | 0.25 | prior | own | fraction of ground in sheltered hollows collecting wind-blown snow | experiments/snow_drifts.yaml |
+| engine.water.SNOW_TRANSFER | 0.6 | prior | own | fraction of fresh snowfall moved from open exposed ground to hollows at full exposure | experiments/snow_drifts.yaml |
+| engine.water.SNOW_RELIEF_MM | 240.0 | prior | own | maximum drift water-equivalent excess over exposed ground (mm, ~2 m at 120 kg/m3) | experiments/snow_drifts.yaml |
+| engine.water.SNOW_EXPOSURE_M | in the code | prior | own | elevation ramp (m) from zero to full wind exposure matching check 5.7 height bands | experiments/snow_drifts.yaml |
 | engine.params.SQUARE_M | 1000 | prior | none | m, side of the square of land that shares one stream |  |
 | sources.climate.LENDERS | 30 | prior | none | squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml) | own |
 | sources.climate.LENDER_M | 200.0 | prior | none | m; only land lower than this lends its air | own |

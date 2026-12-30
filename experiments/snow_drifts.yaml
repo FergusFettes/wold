@@ -159,6 +159,94 @@ wet spells:
     20.90 days. Cold river factors of 1.25336, 1.26461 and 1.25395 beat
     month_mean (1.27396) here but seed 1 loses against drifts alone.
     The middle band also loses days and low ground moves in both directions.
-    Keep this experimental. Run grid BUILD_ONLY.npz --wet on the verified
-    swarm 35 export before judging cover. The original colder rivers still
-    depend on swarm 36.
+    In the nine synthetic climates (January -3, 0, 3 degC by 80, 160, 320 mm),
+    spells with 120 mm drifts cut cold wet ground (-4.34, -5.62, -5.28 days
+    at -3 degC, 320 mm; -10.03, -7.62, -6.86 at 0 degC, 320 mm) but add days
+    in dry mild winter weather (+0.66, +1.48, +0.34 at 3 degC, 80 mm; -2.07,
+    +1.41, +0.79 at 0 degC, 80 mm). Keep this experimental. Comparing the
+    0.5 wet-day persistence prior against measured day_rain.py persistence
+    still waits on CEDA MIDAS access. Run grid BUILD_ONLY.npz --wet on the
+    verified swarm 35 export before judging cover.
+
+engine rules on 195 build gauges:
+  status: building
+  rule: >
+    Wire daily temperature spells and finite snow drifts into Engine as
+    opt-in rules snow="drifts" and snow="drifts_wet" (off by default;
+    release default stays snow="month_mean"). Exposure uses Places.elevation
+    (linear ramp from 200 to 400 m) and is suppressed by canopy cover
+    (1 - trees), while canopy shade slows melt (Kuusisto 1980). Default
+    drift relief is 240 mm water (~2 m at 120 kg/m3), which still gives
+    zero September accumulation trend (0.00 mm/yr, 6.3 to 6.7 of 30
+    Septembers with snow) at -3 degC and 320 mm a month. Engine exposes
+    monthly snow_days (exposed cover >= 1 mm) and snow_bare (mean exposed
+    water equivalent on covered days, mm) while keeping water balance exact.
+  sample: >
+    All 195 build gauges of checks/data/river_gauges.csv (23,582 1 km cells,
+    1,510 at 400 m and above, up to 913 m; coldest 20 basins span 0.50 to
+    2.39 degC mean winter temperature, including Findhorn 7001 with seen
+    winter-to-summer flow ratio 2.726). Basin cell weights extracted from the
+    cached national river network and national store; monthly flows from the
+    National River Flow Archive open web service, build gauges only.
+    Scored under both TWICE (table="simple", 47 d, as in snow_rivers.py)
+    and WAITS (table="off", 97 d, current rivers.py).
+  baselines:
+    month_mean:
+      TWICE: [1.2282, 1.3121, 1.312, 2.640] # all, coldest 20, cold model/seen, Findhorn
+      WAITS: [1.2241, 1.1966, 1.197, 2.627]
+    drawn_days:
+      TWICE: [1.2313, 1.3300, 1.330, 3.293]
+      WAITS: [1.2301, 1.2090, 1.209, 3.115]
+  paired: # Engine directly, 10 years after 1 settle year, seeds 0, 1, 2; exact water balance (<1e-7)
+    daily_uniform: # snow="drifts" with elevation=None
+      days_by_band: [[5.6, 22.1, 53.0], [3.0, 21.1, 58.6], [3.9, 24.3, 60.05]]
+      bare_cm_by_band: [[2.09, 4.10, 7.85], [1.43, 3.31, 7.20], [1.72, 3.45, 7.57]]
+      TWICE_cold: [1.3075, 1.3091, 1.3192]
+      TWICE_findhorn: [3.148, 3.021, 3.113]
+      WAITS_cold: [1.2016, 1.2017, 1.2029] # worse than month_mean in all 3 seeds (+0.0050..+0.0062)
+      WAITS_findhorn: [3.019, 2.920, 2.992]
+    drifts_120: # snow="drifts", snow_relief=120
+      days_by_band: [[5.6, 18.4, 33.6], [3.0, 17.1, 36.95], [3.9, 20.65, 38.2]]
+      TWICE_cold_vs_month_mean: [-0.0225, -0.0309, -0.0193]
+      WAITS_cold_vs_month_mean: [-0.0050, -0.0100, -0.0018]
+      WAITS_findhorn: [2.931, 2.824, 2.904]
+    drifts_240: # snow="drifts", default snow_relief=240
+      days_by_band: [[5.6, 18.4, 33.5], [3.0, 17.1, 36.7], [3.9, 20.65, 37.7]]
+      bare_cm_by_band: [[2.09, 2.96, 3.21], [1.43, 2.44, 2.73], [1.72, 2.48, 2.86]]
+      TWICE_cold: [1.2725, 1.2616, 1.2730]
+      TWICE_cold_vs_month_mean: [-0.0396, -0.0505, -0.0391]
+      TWICE_findhorn: [2.903, 2.780, 2.874]
+      WAITS_cold: [1.1854, 1.1871, 1.1870]
+      WAITS_cold_vs_month_mean: [-0.0112, -0.0095, -0.0097]
+      WAITS_findhorn: [2.848, 2.745, 2.820]
+    drifts_wet_120: # snow="drifts_wet", snow_relief=120
+      days_by_band: [[6.3, 15.7, 29.0], [4.0, 14.7, 35.15], [3.6, 13.8, 32.8]]
+      TWICE_cold_vs_month_mean: [-0.0297, -0.0429, -0.0177]
+      WAITS_cold_vs_month_mean: [-0.0096, -0.0097, +0.0001]
+    drifts_wet_240: # snow="drifts_wet", default snow_relief=240
+      days_by_band: [[6.3, 15.7, 28.5], [4.0, 14.7, 34.25], [3.6, 13.8, 31.7]]
+      bare_cm_by_band: [[3.25, 4.97, 4.80], [2.66, 4.42, 4.49], [2.50, 3.95, 3.96]]
+      TWICE_cold: [1.2658, 1.2467, 1.2743]
+      TWICE_cold_vs_month_mean: [-0.0463, -0.0654, -0.0378]
+      TWICE_findhorn: [2.895, 2.736, 2.871]
+      WAITS_cold: [1.1889, 1.1940, 1.1865]
+      WAITS_cold_vs_month_mean: [-0.0078, -0.0027, -0.0102]
+      WAITS_findhorn: [2.842, 2.718, 2.825]
+  build_22_squares_normals: # 1,000 stratified 1 km cells per height band from the 22 HadUK build 100 km squares, 3 seeds
+    grass_daily_uniform_days: [[4.8, 29.7, 87.5], [2.3, 30.8, 86.9], [3.1, 33.65, 93.85]]
+    grass_daily_uniform_bare_cm: [[1.91, 5.03, 16.44], [1.43, 4.05, 19.24], [1.57, 4.31, 20.03]]
+    grass_drifts_days: [[4.8, 26.2, 61.5], [2.3, 26.3, 67.6], [3.1, 29.5, 70.65]]
+    grass_drifts_bare_cm: [[1.91, 3.48, 7.35], [1.43, 2.89, 8.40], [1.57, 3.01, 8.88]]
+    grass_drifts_wet_days: [[5.7, 21.25, 50.75], [3.2, 23.55, 59.4], [2.9, 21.35, 60.15]]
+    grass_drifts_wet_bare_cm: [[2.90, 5.72, 10.18], [2.63, 5.31, 13.19], [2.42, 4.77, 11.45]]
+    forest_drifts_days: [[3.5, 29.35, 95.4], [1.2, 29.8, 95.75], [2.2, 33.4, 101.75]]
+    forest_drifts_wet_days: [[5.2, 24.5, 86.7], [3.0, 28.85, 94.05], [2.6, 26.05, 92.6]]
+  decision: >
+    Both Engine(snow="drifts") and Engine(snow="drifts_wet") at 240 mm relief
+    beat month_mean and drawn_days on the 20 coldest build rivers in every seed
+    under both TWICE and WAITS while cutting high-ground cover by 22 to 42 percent
+    on the 22 build squares. Wet spells also raise lowland exposed snow depth on
+    snow days by roughly half (1.4-1.9 cm to 2.4-2.9 cm), addressing the thin
+    lowland depth seen at build stations. Release default stays snow="month_mean"
+    until check 5.7 is scored on the observed 1971-2025 HadUK build export
+    (swarm #35) and snow depth is checked on MIDAS build stations.

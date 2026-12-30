@@ -1,6 +1,7 @@
 """Building comparison of snow on exposed ground and in drifts.
 
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py rivers BASIN_CELLS.npz FLOW_DIR
+NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py engine BUILD_BASINS_195.npz
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py cold
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py grid BUILD_ONLY.npz
 
@@ -10,9 +11,10 @@ Each row gives seed, fraction moved, relief, extra thaw fraction, scores and cha
 from uniform cover. Grid scores are the three median ratios of check 5.7.
 Rivers gives days by height, high February store, largest September mean
 store (both mm), median error factors overall and in the coldest tenth,
-then cold median predicted / observed. Cold gives days, Septembers with
-snow and annual change in September store, columns in order of January
-temperature then precipitation.
+then cold median predicted / observed. Engine runs the opt-in Engine snow rules
+("drifts" and "drifts_wet") directly on the 195 build gauges under both TWICE and
+WAITS routing. Cold gives days, Septembers with snow and annual change in
+September store, columns in order of January temperature then precipitation.
 """
 
 import argparse
@@ -225,12 +227,91 @@ def basins(path, folder, mode=None):
     compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score, mode)
 
 
+def engine_basins(path, mode=None):
+    """Score Engine(snow='drifts' | 'drifts_wet') directly on the 195 build gauges."""
+    from wold.engine import Engine, Places
+
+    rows = {r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"}
+    with np.load(path) as d:
+        ids = [str(int(i)) for i in d["id"]]
+        assert set(ids) <= rows
+        km2 = d["km2"].astype(float)
+        real_m = d["real_m"].astype(float)
+        tas, pr, pet = (np.nan_to_num(d[k].astype(float)) for k in ("tas", "pr", "pet"))
+        ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
+        z = np.nan_to_num(d["elevation"].astype(float))
+        rock = rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])
+
+    real = real_m[:, [11, 0, 1]].mean(1) / real_m[:, 5:8].mean(1)
+    bands = np.digitize(z, [200, 400])
+    cold = km2 @ tas[:, [11, 0, 1]].mean(1) / km2.sum(1)
+    low = cold <= np.quantile(cold, 0.1)
+    findhorn = ids.index("7001")
+    yr_runoff = rivers.habitat.runoff(pr, pet)
+    share_twice = np.array(list(rivers.TWICE.values()))[rock][:, None]
+    share_once = np.array(list(rivers.WAITS.values()))[rock][:, None]
+    clim = {"tas": tas[None], "pr": pr[None], "pet": pet[None]}
+    one = np.ones((len(z), 1))
+
+    def score(q_simple, q_off):
+        out = {}
+        for name, q, sh, wd in (("TWICE", q_simple, share_twice, rivers.TWICE_DAYS), ("WAITS", q_off, share_once, rivers.P["wait_days"])):
+            q2 = np.where(ok[:, None], q, 25.0)
+            f = km2 @ ((1 - sh) * q2 + sh * rivers.wait(q2, wd))
+            model = f[:, [11, 0, 1]].mean(1) / f[:, 5:8].mean(1)
+            miss = np.exp(np.abs(np.log(model / real)))
+            out[name] = (np.median(miss), np.median(miss[low]), np.median((model / real)[low]), model[findhorn])
+        return out
+
+    def run_arm(snow, seed=0, relief=240.0, use_elev=True):
+        p = Places(["c"] * len(z), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(z), 1), "silt_loam"), elevation=z if use_elev else None)
+        qs, days_yr, bare_cm = {}, None, None
+        for tbl in ("simple", "off"):
+            e = Engine(p, ["fine"], [tbl], ["off"], cover="grass", snow=snow, snow_seed=seed, snow_relief=relief)
+            daily = snow in ("drifts", "drifts_wet")
+            for _ in range(1 if daily else 3):
+                e.year(clim)
+            n_years = 10 if daily else 1
+            q_acc = np.zeros((len(z), 12))
+            sd_acc = np.zeros((len(z), 12))
+            sb_num = np.zeros(len(z))
+            sb_den = np.zeros(len(z))
+            for _ in range(n_years):
+                e.year(clim)
+                q_acc += e.sent[0] / n_years
+                if e.snow_days.shape[-1]:
+                    sd_acc += e.snow_days[0, :, 0] / n_years
+                    sb_num += (e.snow_bare[0, :, 0] * e.snow_days[0, :, 0]).sum(1)
+                    sb_den += e.snow_days[0, :, 0].sum(1)
+            assert np.abs(e.residual()).max() < 1e-7
+            qs[tbl] = rivers.to_year(q_acc, yr_runoff)
+            if tbl == "off" and daily:
+                days_yr = [float(np.median(sd_acc.sum(1)[bands == i])) for i in range(3)]
+                bare = np.divide(sb_num, sb_den, out=np.zeros(len(z)), where=sb_den > 0) / 1.2
+                bare_cm = [float(np.median(bare[bands == i])) for i in range(3)]
+        return score(qs["simple"], qs["off"]), days_yr, bare_cm
+
+    for rule in ("month_mean", "drawn_days"):
+        r, _, _ = run_arm(rule)
+        print(rule, r, flush=True)
+    for label, rule, rel, use_elev in (
+        ("daily_uniform", "drifts", 240.0, False),
+        ("drifts_120", "drifts", 120.0, True),
+        ("drifts_240", "drifts", 240.0, True),
+        ("drifts_wet_120", "drifts_wet", 120.0, True),
+        ("drifts_wet_240", "drifts_wet", 240.0, True),
+    ):
+        for seed in SEEDS:
+            r, dy, cm = run_arm(rule, seed=seed, relief=rel, use_elev=use_elev)
+            print(label, seed, np.round(dy, 2), np.round(cm, 2), r, flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("run", choices=["rivers", "grid", "cold"])
+    parser.add_argument("run", choices=["rivers", "engine", "grid", "cold"])
     parser.add_argument("paths", nargs="*")
     options = parser.add_mutually_exclusive_group()
     for mode in ("wet", "thaw"):
         options.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode)
     args = parser.parse_args()
-    {"rivers": basins, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)
+    {"rivers": basins, "engine": engine_basins, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)
