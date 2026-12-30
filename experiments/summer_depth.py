@@ -16,7 +16,7 @@ from rivers_data import by_area, factor, in_month, survey
 from wold import rivers
 
 
-def impoundment(path):
+def impoundment(path, dates=None):
     """Join the survey flag only to visits represented in the open file."""
     with LocalData().file("river_survey.csv").open() as f:
         rows = {
@@ -65,6 +65,8 @@ def impoundment(path):
         key = tuple(float(r[k]) for k in KEYS)
         assert key not in flags
         flags[key] = flag
+        if dates is not None:
+            dates[key] = date.date()
     return flags
 
 
@@ -105,7 +107,7 @@ def main(net, flags, output=None):
     riffle = s["at"] == "riffle"
     run = s["at"] == "run or glide"
     free = s["flag"] == "NO"
-    held = s["flag"] == "YES, <33%"
+    held = np.array([str(v).startswith("YES") for v in s["flag"]])
     base = rivers.depth(q, mean, slope)
     old = np.where(riffle, rivers.depth(q, mean, slope, "riffle"), base)
     pred = {"current": old, "constant": np.empty_like(y), "area": np.empty_like(y)}
@@ -139,6 +141,10 @@ def main(net, flags, output=None):
             model = pred.setdefault(name, old.copy())
             model[out & run] = run_depth[run[out]]
             model[out & riffle] = np.minimum(shallow, run_depth)[riffle[out]]
+            if name == "free":
+                uncapped = pred.setdefault("uncapped", old.copy())
+                uncapped[out & run] = run_depth[run[out]]
+                uncapped[out & riffle] = shallow[riffle[out]]
     assert all(np.all(np.isfinite(v) & (v > 0)) for v in pred.values())
     hits = {k: (factor(v, y) <= 1.5).astype(int) for k, v in pred.items()}
     print(list(hits))
