@@ -20,21 +20,22 @@ def valley(res=10.0, n=300, fall=0.01, side=0.1):
 
 @pytest.mark.parametrize("kind", ["canal", "chalk", "river"])
 def test_path_floodplain_needs_a_natural_channel(kind):
-    # Each row drains to its centre and then south, 3 km² at a time.
+    # Each row drains to its centre and then south, 0.75 km² at a time.
     # The mapped canal runs along a ridge above the adjoining land.
-    z = np.array([[104, 103, 104], [103, 102, 103], [102, 101, 102], [101, 100, 101]], float)
+    z = np.arange(115.0, 99.0, -1)[:, None] + [1, 0, 1]
     dug = np.zeros(z.shape, bool)
     if kind == "canal":
         z[:, 1] += 50
         dug[:, 1] = True
-    ways = np.tile(np.array([1, 4, 16], dtype="uint8"), (4, 1))
+    ways = np.tile(np.array([1, 4, 16], dtype="uint8"), (len(z), 1))
     ways[-1, 1] = 0
     flw = pyflwdir.from_array(ways, ftype="d8")
     share = habitat.channel_share(np.full(z.shape, kind == "chalk"))
-    rt = habitat.route(flw, z, 1000, np.zeros_like(dug), share, 300, dug, flood_rule="path")
-    assert rt.count[-1, 1] == 12
+    rt = habitat.route(flw, z, 500, np.zeros_like(dug), share, 300, dug, flood_rule="path")
+    assert rt.count[-1, 1] * 0.25 == 12
     if kind == "river":
-        assert rt.flood[-1].all()  # bank pixels can still flood from the river
+        assert rt.channel[-1].tolist() == [False, True, False]
+        assert rt.flood[-1].all()  # neighbouring land can flood too
         assert not rt.flood[0].any()
     else:
         assert not rt.flood.any()
