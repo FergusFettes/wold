@@ -1,0 +1,39 @@
+issue: 110
+tier: building
+script: experiments/flood_sources.py
+reproduce: |
+  uv run wold raw os_terrain50 os_vmd os_open_names os_open_rivers hydrolakes bgs625k
+  for rev in 9421f60 050b5a5 e66bbee; do
+    mkdir -p out/$rev
+    git archive "$rev" src/wold | tar -x -C out/$rev
+    PYTHONPATH="out/$rev/src" NUMBA_NUM_THREADS=2 .venv/bin/python experiments/flood_sources.py
+  done
+settings: Wild water, river arrows, even beds, 300 mm annual runoff, 50 m pixels, deterministic.
+columns: [9421f60_area_only, 050b5a5_active_channels, e66bbee_active_with_leam]
+# Sum the share left after mapped water and bank on floodplain pixels.
+floodplain_km2:
+  canal: [10.97768, 9.20958, 9.20958]
+  aqueduct: [1.52554, 1.33336, 1.33336]
+  chalk: [8.13674, 6.48924, 6.48924]
+  leam_avon: [34.56991, 26.99417, 33.78361]
+  thames: [54.37806, 54.29056, 54.29056]
+occupied_cells_over_20_m:
+  canal: [5, 0, 0]
+  aqueduct: [2, 0, 0]
+  other_boxes_each: [0, 0, 0]
+river_leam_links_dug_of_22: [22, 22, 0]
+# Only these two boxes have mapped BGS 625k alluvium.
+alluvium_km2: {canal: 4.965, thames: 33.5225}
+floodplain_on_alluvium_km2:
+  canal: [2.40661, 2.37984, 2.37984]
+  thames: [18.47753, 18.37003, 18.37003]
+verdict: |
+  147d922 missed the chalk forecast. The original screen found 12 bank-free
+  chalk squares above 5% floodplain at elevations of at least 50 m. Two
+  remained instead of zero. Both drained to active rivers across a cell edge.
+  The high-cell forecast passed. The Leam correction restored 6.79 km²
+  against the first patch, as expected in e66bbee.
+  The Thames box retained 99.4% of the original area on mapped alluvium,
+  above the 90% forecast in 876d98e. This compares totals on 50 m pixels.
+  The historical 62% used a wider region and overlap of fractions at 1 km.
+  Silt records past deposition and cannot establish today's flood extent.
