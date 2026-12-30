@@ -34,7 +34,7 @@ part1_boxford_river_vs_gravel:
     SW1_to_SW4_interp_vs_SB2_to_SB10: "MAE 0.0432 m (n=196 board comparisons)"
     leat_vs_river: "SB1 -0.008 m (n=34), SB2 +0.105 m (n=33), SB3 -0.013 m (n=33), SB4 -0.078 m (n=32), SB5 -0.002 m (n=32), SB6 -0.010 m (n=34) vs river SB1..SB11 interpolated by chainage on common dates (same-day leat readings averaged)"
   winter_bare_channel_stage_discharge_SW1_to_SW4:
-    # Datum-independent dh/d(ln Q) in Dec-Feb (minimal weed), compared against wold deep * 0.40 = 0.248 m.
+    # Regress stage on ln Q over the same Dec-Feb days for each well and model.
     # Q is the UKCEH modelled Boxford river discharge (EA Shaw 39019 + bypass regressed to monthly Boxford ADCP, R2=0.988).
     # summer_stage_residual_m is May-Sep stage minus the Dec-Feb h-ln(Q) regression: an estimate of possible seasonal backwater (does not isolate macrophytes alone).
     columns: [well, chainage_m, winter_dh_dlnQ_m, winter_R2, n_winter, summer_stage_mAOD, summer_Q_m3s, winter_stage_mAOD, winter_Q_m3s, winter_minus_summer_stage_m, summer_stage_residual_m]
@@ -60,18 +60,41 @@ part1_boxford_river_vs_gravel:
     dry_Feb_to_Jun_2012_drought: {n_wells: 13, gnd_minus_riv: 0.337, gravel_minus_riv: -0.001, gravel_minus_riv_iqr: [-0.052, 0.028], gnd_minus_gravel: 0.356}
   wold_modelled_boxford_plain_above_river_m:
     river: "wold Qm=1.661 m3/s (UKCEH modelled Boxford Q 2012-02 to 2014-09: mean 1.860 m3/s, n=973 d, from EA Shaw 39019 + bypass regressed to Boxford ADCP; 32 monthly ADCP gaugings mean 1.852 m3/s), deep=0.621 m, basin_chalk=1.00, bare_chalk=0.79"
+    # 1981-2010 monthly climatology only. Against the three 2012-14 summer summaries
+    # the two bare arms differ by 0.188 to 0.301 m (0.457 - 0.156 at most).
+    # These unmatched differences mix discharge and stage errors.
     old_chalk_bare: {May_Sep: 0.457, Dec_Feb: 0.261}
     bare_exp_bare: {May_Sep: 0.380, Dec_Feb: 0.183}
     old_chalk_weed_2x: {May_Sep: 0.287, Dec_Feb: 0.261}
     bare_exp_weed_2x: {May_Sep: 0.210, Dec_Feb: 0.183}
+  matched_discharge:
+    method: >
+      Apply the zero-lag under_plain rating to each UKCEH modelled daily Q divided
+      by the fixed network mean (1.661 m3/s). Cap stage at the plain before fitting
+      winter slopes or averaging. For each gravel well average observed minus modelled
+      river stage relative to local ground on common dates, then take the median
+      across qualifying wells. Positive means the model river stands too low.
+    winter_slopes:
+      columns: [well, days, observed_m_per_lnQ, old_chalk_m_per_lnQ, bare_exp_m_per_lnQ, old_chalk_days_capped, bare_exp_days_capped]
+      rows:
+        - [SW1, 180, 0.182, 0.263, 0.238, 24, 26]
+        - [SW2, 180, 0.206, 0.263, 0.238, 24, 26]
+        - [SW3, 180, 0.226, 0.263, 0.238, 24, 26]
+        - [SW4, 147, 0.255, 0.246, 0.226, 24, 26]
+    stage_deficit_m:
+      columns: [method, old_chalk_summer, bare_exp_summer, old_chalk_2x_summer, bare_exp_2x_summer, old_chalk_winter, bare_exp_winter]
+      rows:
+        - [SW1_to_SW4_inside, 0.277, 0.199, 0.099, 0.025, 0.062, 0.001]
+        - [SB_dates, 0.269, 0.191, 0.094, 0.025, 0.055, -0.019]
+        - [WQS_plus_SB_full, 0.260, 0.182, 0.088, 0.014, 0.055, -0.018]
   reading: >
-    Both hypotheses act, in opposite seasons. In winter (minimal weed), SW2-SW4 bare-channel
-    stage-discharge slope (0.206 to 0.255 m per ln Q, against UKCEH modelled discharge) matches
-    wold's Leopold-Maddock slope (0.621 * 0.40 = 0.248 m), and bare_exp (0.183 m) matches observed
-    winter ground-above-river (0.163 to 0.206 m). Winter gravel head stands 0.145 to 0.167 m above
-    the river because the recharged Chalk aquifer drives upward flow. In summer, gravel sits near
-    river stage (+0.041 to +0.053 m, and -0.001 m in the dry Feb-Jun 2012 drought), while wold's
-    bare-channel river stands 0.19 to 0.27 m lower than observed summer ground-above-river.
+    Both winter slopes are too steep at SW1 to SW3 and too shallow at SW4.
+    The bare_exp winter stage comes within 0.019 m of all three estimates even
+    though its slope differs. Winter gravel stands 0.145 to 0.167 m above the river.
+    Summer gravel stands only 0.041 to 0.053 m above it. At matched discharge
+    the bare river stands 0.182 to 0.277 m too low in summer across all six
+    comparisons. Doubling summer roughness leaves 0.014 to 0.099 m of that gap.
+    Discharge reconstruction and the height of the plain remain uncertain.
     Observed May-Sep stages sit +0.135 to +0.185 m (median +0.174 m) above the Dec-Feb
     stage-discharge regression; this residual estimates possible seasonal backwater without
     isolating macrophytes from other seasonal hydraulic shifts, though the six recorded weed cuts

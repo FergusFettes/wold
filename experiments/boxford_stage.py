@@ -244,6 +244,46 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
         leat_parts.append(f"SB{i} {np.mean(diffs):+.3f}m (n={len(diffs)})")
     print("  Leat vs interpolated river stage boards:", ", ".join(leat_parts))
 
+    # Compare against wold's modelled Boxford under_plain
+    row_n, col_n = np.divmod(net.cell, net.shape[1])
+    per = round(1000 / rivers.RES)
+    bx, by = SITES[1][1], SITES[1][2]
+    r0, c0 = int((bounds[3] - by) // 1000), int((bx - bounds[0]) // 1000)
+    here = np.flatnonzero((row_n // per == r0) & (col_n // per == c0))
+    at = here[net.mean[here].argmax()]
+    rr, cc, km2 = basin(net, bx, by)
+    ch = float(np.average(bed[rr, cc] == BEDROCK.index("chalk"), weights=km2))
+    bc = float(np.average(bchalk[rr, cc], weights=km2))
+    qm = float(net.mean[at])
+    deep = float(rivers.depth(qm, qm, net.slope[at]))
+    q_mon = net.flow[at] / qm
+    q_mod_mean = float(np.mean(list(q_day.values())))
+    q_adcp_mean = float(np.mean(adcp_q))
+    print(
+        f"  wold Boxford river: Qm={qm:.3f} m3/s "
+        f"(UKCEH modelled Q mean={q_mod_mean:.3f} m3/s, n={len(q_day)}d; "
+        f"ADCP gauged Q mean={q_adcp_mean:.3f} m3/s, n={len(adcp_q)}), "
+        f"deep={deep:.3f}m, ch={ch:.2f}, bc={bc:.2f}"
+    )
+    arms = (
+        ("old_chalk bare", float(bankfull_ratio(ch, BANKFULL)), 1.0),
+        ("bare_exp bare", float(bankfull_ratio(bc, BARE_CHALK_BANKFULL, geometric=True)), 1.0),
+        ("old_chalk weed=2", float(bankfull_ratio(ch, BANKFULL)), 1.0 + ch * WEED_SEASON),
+        ("bare_exp weed=2", float(bankfull_ratio(bc, BARE_CHALK_BANKFULL, geometric=True)), 1.0 + ch * WEED_SEASON),
+    )
+    # under_plain normalises by the supplied series mean. Use its zero-lag
+    # rating directly so short, wet records cannot redefine mean flow.
+    power = rivers.P["station_depth_exp"]
+    matched = {}
+    for lbl, r_bf, rough in arms:
+        hd = under_plain(q_mon[None, None, :], [deep], 0.0, r_bf, roughness=rough)[0, 0]
+        print(f"    1981-2010 climatology {lbl}: May-Sep={hd[4:9].mean():.3f}m, Dec-Feb={hd[[11,0,1]].mean():.3f}m")
+        season = np.broadcast_to(rough, (12,))
+        matched[lbl] = {
+            d: deep * max(0., r_bf**power - (season[d.month - 1] * q / qm)**power)
+            for d, q in q_day.items()
+        }
+
     # Stage-discharge slope and summer stage residual above the winter rating curve across SW1..SW4.
     # Discharge input is the UKCEH modelled series (EA Shaw 39019 + bypass regressed to Boxford ADCP, R2=0.988).
     print("  Stilling-well winter (Dec-Feb) dh/d(ln Q_modelled) and summer (May-Sep) stage residual above winter curve:")
@@ -259,6 +299,11 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
         res = float(np.mean(hv[sm] - (inter + slope * np.log(qv[sm]))))
         sw_res.append(res)
         print(f"    SW{k} (s={sw_s[k-1]:5.1f}m): winter dh/d(lnQ)={slope:.3f}m (R2={r2:.3f}, n={wm.sum()}) | S={hv[sm].mean():.3f} (Q={qv[sm].mean():.2f}) W={hv[wm].mean():.3f} (Q={qv[wm].mean():.2f}) W-S={hv[wm].mean()-hv[sm].mean():+.3f}m | S resid={res:+.3f}m")
+        for lbl, depths in matched.items():
+            if lbl.endswith(" bare"):
+                winter = np.array([depths[d] for d in ds])[wm]
+                model_slope = np.polyfit(np.log(qv[wm]), -winter, 1)[0]
+                print(f"      {lbl}: slope={model_slope:.4f}, capped={np.count_nonzero(winter == 0)}")
     print(f"    Median SW1..SW4 summer stage residual above winter curve (possible backwater): {np.median(sw_res):+.3f}m (range {min(sw_res):+.3f}..{max(sw_res):+.3f}m)")
 
     cut_drops = []
@@ -273,6 +318,7 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
     sb_off = np.array([np.mean([sb_dates[d][i] - wqs[d] for d in sb_dates if i in sb_dates[d] and d in wqs]) for i in sbs])
     for mode in ("SW1..SW4_inside", "SB_dates", "WQS_plus_SB_full"):
         gr_s_all, gr_w_all, gv_s_all, gv_w_all, dg_s_all, dg_w_all, dp_s_all, dp_w_all = ([] for _ in range(8))
+        biases = {lbl: [] for lbl in matched}
         for pid in sorted(G, key=lambda x: (int(re.sub(r"\D", "", x)), x)):
             if pid not in pz:
                 continue
@@ -285,7 +331,10 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
             off = float(np.interp(sm, chain, sb_off))
             a, b, c_, d_, e_, f_, g_, h_ = ([] for _ in range(8))
             dates = sorted(G[pid]) if mode != "SB_dates" else sorted(set(G[pid]) & set(sb_dates))
+            paired = []
             for day in dates:
+                if day not in q_day:
+                    continue
                 if mode == "SW1..SW4_inside":
                     if not all(day in sw_day[k] for k in (1, 2, 3, 4)):
                         continue
@@ -303,6 +352,8 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
                     if day not in wqs:
                         continue
                     riv = wqs[day] + off
+                if day.month in (12, 1, 2) or 5 <= day.month <= 9:
+                    paired.append((day, gnd - riv))
                 gh = G[pid][day]
                 if 5 <= day.month <= 9:
                     a.append(gnd - riv)
@@ -318,6 +369,11 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
                         h_.append(pgnd - P[p_id][day])
             min_s, min_w = (5, 3) if mode == "SB_dates" else (100, 50)
             if len(a) >= min_s and len(b) >= min_w:
+                for lbl, depths in matched.items():
+                    biases[lbl].append([
+                        np.mean([depths[d] - obs for d, obs in paired if d.month in months])
+                        for months in (range(5, 10), (12, 1, 2))
+                    ])
                 gr_s_all.append(float(np.mean(a)))
                 gr_w_all.append(float(np.mean(b)))
                 gv_s_all.append(float(np.mean(c_)))
@@ -334,6 +390,10 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
             f"gnd-G S/W={np.median(dg_s_all):+.3f}/{np.median(dg_w_all):+.3f}m | "
             f"gnd-P S/W={np.median(dp_s_all):+.3f}/{np.median(dp_w_all):+.3f}m"
         )
+
+        for lbl, values in biases.items():
+            summer, winter = np.median(values, axis=0)
+            print(f"    {lbl} stage deficit S/W={summer:+.5f}/{winter:+.5f}m")
 
     # Dry Feb-Jun 2012 drought check
     d12_gr, d12_gv, d12_dg = [], [], []
@@ -356,34 +416,6 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
             d12_dg.append(float(np.mean(c_)))
     print(f"  Dry Feb-Jun 2012   (n={len(d12_gr):2d}): gnd-riv={np.median(d12_gr):+.3f}m | G-riv={np.median(d12_gv):+.3f}m (IQR {np.percentile(d12_gv,25):+.3f}..{np.percentile(d12_gv,75):+.3f}) | gnd-G={np.median(d12_dg):+.3f}m")
 
-    # Compare against wold's modelled Boxford under_plain
-    row_n, col_n = np.divmod(net.cell, net.shape[1])
-    per = round(1000 / rivers.RES)
-    bx, by = SITES[1][1], SITES[1][2]
-    r0, c0 = int((bounds[3] - by) // 1000), int((bx - bounds[0]) // 1000)
-    here = np.flatnonzero((row_n // per == r0) & (col_n // per == c0))
-    at = here[net.mean[here].argmax()]
-    rr, cc, km2 = basin(net, bx, by)
-    ch = float(np.average(bed[rr, cc] == BEDROCK.index("chalk"), weights=km2))
-    bc = float(np.average(bchalk[rr, cc], weights=km2))
-    deep = float(rivers.depth(net.mean[at], net.mean[at], net.slope[at]))
-    q_mon = net.flow[at] / net.mean[at]
-    q_mod_mean = float(np.mean(list(q_day.values())))
-    q_adcp_mean = float(np.mean(adcp_q))
-    print(
-        f"  wold Boxford river: Qm={net.mean[at]:.3f} m3/s "
-        f"(UKCEH modelled Q mean={q_mod_mean:.3f} m3/s, n={len(q_day)}d; "
-        f"ADCP gauged Q mean={q_adcp_mean:.3f} m3/s, n={len(adcp_q)}), "
-        f"deep={deep:.3f}m, ch={ch:.2f}, bc={bc:.2f}"
-    )
-    for lbl, r_bf, rough in (
-        ("old_chalk bare", float(bankfull_ratio(ch, BANKFULL)), 1.0),
-        ("bare_exp bare", float(bankfull_ratio(bc, BARE_CHALK_BANKFULL, geometric=True)), 1.0),
-        ("old_chalk weed=2", float(bankfull_ratio(ch, BANKFULL)), 1.0 + ch * WEED_SEASON),
-        ("bare_exp weed=2", float(bankfull_ratio(bc, BARE_CHALK_BANKFULL, geometric=True)), 1.0 + ch * WEED_SEASON),
-    ):
-        hd = under_plain(q_mon[None, None, :], [deep], 0.0, r_bf, roughness=rough)[0, 0]
-        print(f"    wold {lbl:18s}: plain-above-river May-Sep={hd[4:9].mean():.3f}m, Dec-Feb={hd[[11,0,1]].mean():.3f}m")
 
 
 def engine_section(store: str, climate_store: str, net: rivers.Network, sf: dict, bounds: list[float], bed: np.ndarray, bchalk: np.ndarray) -> None:
