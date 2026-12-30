@@ -9,11 +9,14 @@ design: >
   integration_monthly_rot with the 14.5 C limit and without it. Same
   weather seeds 0,1,2 throughout, 20 steps a month. Depth feeds back on
   water. On unbounded peat this also changes how exposure is counted.
-  Release and the existing integration profile stay pinned.
+  The profiles supply evaporation and monthly_rot. bog_starts.py also
+  sets asymptotic clogging, one arrival, and a perched layer on hills
+  outside tight ground. Release and the existing integration profile stay pinned.
 input_sha256: 82186b8e940f690d21a7700eb171329c55a040627a1563b3c3d86ccbc1874dd4
 run: |
   export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
   uv run python experiments/rot_relics.py probes IN.npz STORE probes.npz 0,1,2
+  uv run python experiments/rot_relics.py selection IN.npz ORIGINAL_BOG_STARTS.npz
   uv run python experiments/rot_relics.py relics IN.npz STORE scout.npz 0,1,2
 selection: >
   All 150 qualifying probes in 13 squares from the corrected build score.
@@ -57,3 +60,56 @@ decision: >
   run monthly_rot.yaml batch on 7971 build squares for weighted warm area
   and cover against 15.2 to 19.2 percent. Use the job id printed by submit
   as id for wait and pull.
+
+full_build_map:
+  status: building
+  growth_commit: b607a65
+  scoring_commit: 699ba3f
+  run: See monthly_rot.yaml batch with the inputs and four arms above.
+  scout: >
+    20261230T185030Z-7ac9-rot93scout, 8 workers, 122 s. Seed 0 on 80
+    map squares passed conservation and finite depth checks. Monthly rot
+    changed bog fifths from 92 to 91 with the limit and 109 to 106 without.
+  batch: >
+    20261230T185259Z-069d-rot93, 24 workers, 1735 s wall, 11179 MB peak.
+    7971 build squares, 180 base and 48 probe squares, 8191 distinct,
+    5214 active. The four arms shared the same active set and weather.
+  measure: >
+    Seeds 0, 1, 2 in order. Count fifths at least 10 cm deep with the
+    area weights in bog_starts.score. Warm means today's warmest month
+    exceeds 14.5 C. Sum warm area in whole square equivalents. The 130
+    to 137 in hill_drain.yaml used different clogging and spread rules.
+    Use each concurrent annual run as the comparison. Cover uses all
+    7971 squares, with 17.2% mapped and a working range of 15.2 to 19.2%.
+  limited:
+    warm_annual: [142.34, 145.31, 139.10]
+    warm_monthly: [141.38, 144.78, 138.82]
+    warm_lost: [1.82, 1.28, 1.69]
+    warm_gained: [0.86, 0.75, 1.41]
+    warm_change: [-0.96, -0.53, -0.28]
+    cover_annual_percent: [16.935, 17.027, 17.075]
+    cover_monthly_percent: [17.032, 17.114, 17.185]
+    change_points: [0.098, 0.087, 0.110]
+    lead_over_wettest_points: >
+      Annual 7.8, 7.8, 7.7 and monthly 8.0, 7.9, 7.7. Paired 5th to
+      95th percentiles of the change across 300 draws of 50 km blocks
+      were [-0.2, 0.3], [-0.2, 0.3], [-0.2, 0.4].
+  unlimited:
+    warm_annual: [395.11, 404.87, 430.56]
+    warm_monthly: [393.52, 402.38, 428.22]
+    warm_change: [-1.59, -2.49, -2.35]
+    cover_annual_percent: [20.130, 20.327, 20.784]
+    cover_monthly_percent: [20.222, 20.393, 20.865]
+    change_points: [0.092, 0.066, 0.080]
+  depth: >
+    Both pairs reproduced the matched_m medians above on 101 probes in
+    seven squares. With the limit, monthly medians of 0.795, 0.634 and
+    0.802 m still exceed the observed 0.57 m by 64 to 232 mm.
+  decision: >
+    Keep monthly rot optional. It resolves the imposed seasonal contrast
+    in monthly_rot.yaml but removes less than one warm square in each
+    limited run. Gains on cooler ground more than offset that loss.
+    Without the limit, warm bog can still grow and cover stays too high.
+    These coupled runs also change how exposure is counted on unbounded
+    peat. They cannot isolate temperature timing or establish the age of
+    surviving warm bog. No release change or new aeration state.
