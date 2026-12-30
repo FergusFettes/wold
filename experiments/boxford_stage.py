@@ -46,8 +46,7 @@ WEED_CUTS = (
     dt.date(2014, 5, 21),
     dt.date(2014, 7, 23),
 )
-# Published chalk-stream macrophyte growing season (Dawson 1978; Cotton et al. 2006):
-# bare in winter (Nov-Mar), shoulder in Apr and Oct, peak in May-Sep.
+# Trial schedule assumes a bare channel in Nov-Mar despite a cut in November 2012.
 WEED_SEASON = np.array([0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.0, 0.0])
 
 
@@ -312,7 +311,7 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
         aft = [wqs[c + dt.timedelta(days=k)] for k in range(1, 4) if (c + dt.timedelta(days=k)) in wqs]
         if bef and aft:
             cut_drops.append((c.isoformat(), float(np.mean(aft) - np.mean(bef))))
-    print("  Weed-cut 3-day WQS stage drops:", [(d, round(v, 3)) for d, v in cut_drops], f"mean={np.mean([v for _, v in cut_drops]):+.3f}m")
+    print("  WQS stage changes around cuts (3-day means, unadjusted for flow):", [(d, round(v, 3)) for d, v in cut_drops], f"mean={np.mean([v for _, v in cut_drops]):+.3f}m")
 
     # Compare piezometers against adjacent river stage: (a) SW1..SW4 strictly inside, (b) SB dates, (c) full period via WQS + SB offset
     sb_off = np.array([np.mean([sb_dates[d][i] - wqs[d] for d in sb_dates if i in sb_dates[d] and d in wqs]) for i in sbs])
