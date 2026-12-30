@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
 from snow_days import LEAST_MM, SPREAD, lying_by_day
-from snow_drifts import patches, weather
+from snow_drifts import patches, weather, wet_days
 
 from wold.engine.water import T_RAIN, T_SNOW
 
@@ -78,3 +78,22 @@ def test_extra_thaw_only_spends_exposed_snow():
     np.testing.assert_array_equal(store[1], [2., 0.5])
     np.testing.assert_array_equal(liquid[1], [2., 3.5])
     np.testing.assert_allclose((p - liquid).cumsum(0), store, atol=1e-7, rtol=0)
+
+
+def test_wet_spells_keep_monthly_totals_and_calendar():
+    w = weather([2000, 2001], 2)
+    days, noise, rain = wet_days(w, 2, 0.5)
+    assert noise is w[1]
+    np.testing.assert_allclose(rain.sum(1), 1)
+    assert np.all(rain[w[2] == 0] == 0)
+    assert np.any(rain[w[2] > 0] == 0)
+    np.testing.assert_array_equal(rain, wet_days(w, 2, 0.5)[2])
+    np.testing.assert_allclose(w[2].sum(1), 1)
+
+
+def test_all_dry_draw_falls_back_to_the_months_allocation():
+    # Seed 2 draws 0.813 on day one and repeats it, above both wet probabilities.
+    noise = np.array([[-1., 1.]])
+    rain = np.array([[0.3, 0.7]])
+    _, _, share = wet_days((np.array([2]), noise, rain), 2, 1.)
+    np.testing.assert_array_equal(share, rain)

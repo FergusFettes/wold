@@ -100,3 +100,65 @@ exposed thaw:
     candidate. The much larger effect in cold wet weather makes extrapolating
     from these basin normals particularly unsafe. Run grid BUILD_ONLY.npz
     --thaw on the verified build export from swarm 35 to score both on 5.7.
+
+wet spells:
+  status: building
+  run: >
+    Append --wet to cold and rivers above. Same two sets of weather and
+    seeds. Cross no transfer and limited drifts with rain every day,
+    intermittent rain and rain in spells. No extra thaw.
+  reason: >
+    Spreading rain over every day lets even a light fall renew snow cover
+    after a thaw. Can dry days break that run without releasing water earlier?
+  rule: >
+    Draw a uniform rank each day. In the spells arm keep yesterday's rank
+    half the time within a month. A day is wet if the rank falls below a
+    probability rising linearly from 0.36 at 5.5 degrees below the monthly
+    mean to 0.78 at 5.5 above, constant beyond. The range comes from
+    day_rain.py as reported in snow_days.yaml. The line, persistence and
+    use outside winter and below the hill stations are priors.
+    Divide each wet day's original weight by its probability to preserve
+    its expectation before normalising to the monthly total. If all days
+    draw dry keep the original weights. This keeps monthly precipitation
+    exactly but can change the fraction falling as snow.
+  paired: # subtract daily rain with the same transfer, seeds 0, 1, 2
+    independent without transfer:
+      low days: [0.1, 0.7, 0.1]
+      middle days: [-3.8, -2.6, -3.4]
+      high days: [-5.35, -4.8, -6.9]
+      February high mm: [-0.42891, -0.08239, 0.67568]
+      all factor: [-0.00394, 0.00218, -0.00133]
+      cold factor: [-0.00333, 0.00051, -0.00349]
+      synthetic coldest wettest days: [-2.03, -4.76, -2.76]
+    independent with drifts:
+      low days: [0.1, 0.7, 0.1]
+      middle days: [-2.6, -1.4, -3.2]
+      high days: [-2.65, -1.95, -2.5]
+      February high mm: [-0.22818, -0.20494, 0.36065]
+      all factor: [-0.00385, 0.00221, -0.00151]
+      cold factor: [-0.00287, 0.00049, -0.00385]
+      synthetic coldest wettest days: [-3.21, -4.97, -2.83]
+    spells without transfer:
+      low days: [-0.4, 0.8, -0.2]
+      middle days: [-4.7, -4.4, -4.6]
+      high days: [-7.6, -8.75, -11.25]
+      February high mm: [-0.29252, 0.91363, -1.54796]
+      all factor: [-0.00511, 0.00293, -0.00601]
+      cold factor: [-0.00583, 0.00194, -0.00676]
+      synthetic coldest wettest days: [-3.31, -4.86, -4.62]
+    spells with drifts:
+      low days: [-0.4, 0.8, -0.2]
+      middle days: [-3.6, -3.1, -3.6]
+      high days: [-5.05, -4.55, -6.3]
+      February high mm: [-0.27028, 1.5291, 0.28809]
+      all factor: [-0.00521, 0.00305, -0.00637]
+      cold factor: [-0.00569, 0.00248, -0.00736]
+      synthetic coldest wettest days: [-4.34, -5.62, -5.28]
+  decision: >
+    With drifts and spells the median high cell has 21.50, 21.20 and
+    20.90 days. Cold river factors of 1.25336, 1.26461 and 1.25395 beat
+    month_mean (1.27396) here but seed 1 loses against drifts alone.
+    The middle band also loses days and low ground moves in both directions.
+    Keep this experimental. Run grid BUILD_ONLY.npz --wet on the verified
+    swarm 35 export before judging cover. The original colder rivers still
+    depend on swarm 36.

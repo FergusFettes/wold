@@ -5,6 +5,7 @@ NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py cold
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py grid BUILD_ONLY.npz
 
 Append --thaw to cross limited drifts with faster exposed melt.
+Append --wet instead to cross limited drifts with intermittent rain.
 Each row gives seed, fraction moved, relief, extra thaw fraction, scores and changes
 from uniform cover. Grid scores are the three median ratios of check 5.7.
 Rivers gives days by height, high February store, largest September mean
@@ -14,8 +15,8 @@ snow and annual change in September store, columns in order of January
 temperature then precipitation.
 """
 
+import argparse
 import csv
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -50,28 +51,45 @@ def weather(years, seed):
     return days, noise, rain / rain.sum(1, keepdims=True)
 
 
-def compare(t, p, z, years, score):
+def wet_days(weather, seed, persistence):
+    """Keep a random wetness rank from yesterday or draw a fresh one."""
+    days, noise, rain = weather
+    rng = np.random.default_rng([seed, 12])
+    rank = rng.random(noise.shape)
+    repeat = rng.random(noise.shape) < persistence
+    for d in range(1, rank.shape[1]):
+        rank[:, d] = np.where(repeat[:, d], rank[:, d - 1], rank[:, d])
+    # Prior straight line between the two reported MIDAS frequencies.
+    chance = np.interp(SPREAD * noise, OFF[[0, -1]], [0.36, 0.78])
+    amount = np.where(rank < chance, rain / chance, 0.0)
+    total = amount.sum(1, keepdims=True)
+    # Keep the original allocation if every real day was dry.
+    return days, noise, np.divide(amount, total, out=rain.copy(), where=total > 0)
+
+
+def compare(t, p, z, years, score, mode):
     bands = np.digitize(z, [200, 400])
     print("cells", np.bincount(bands))
     for seed in SEEDS:
         w = weather(years, seed)
-        for strength, relief, extra in ARMS:
+        for strength, relief, extra, draw, label in treatments(w, seed, mode):
             # Exposure proxy, a continuous rise between the card's two boundaries.
             exposure = np.clip((z - 200) / 200, 0, 1)
             cover, liquid, store = patches(
-                t, p, strength * exposure, *w, VALUE["melt_open"], relief, exposure, extra
+                t, p, strength * exposure, *draw, VALUE["melt_open"], relief, exposure, extra
             )
             np.testing.assert_allclose(
                 (p - liquid).sum(0), store[-1], atol=1e-7, rtol=0
             )
             result = score(cover, liquid, store, bands)
-            if not strength and not extra:
+            if not strength and not extra and not label:
                 base = result
             print(
                 seed,
                 strength,
                 relief,
                 extra,
+                *([label] if label else []),
                 result.round(5),
                 "change",
                 (result - base).round(5),
@@ -79,7 +97,18 @@ def compare(t, p, z, years, score):
             )
 
 
-def cold():
+def treatments(w, seed, mode):
+    if mode == "wet":
+        for persistence in (None, 0.0, 0.5):
+            draw = w if persistence is None else wet_days(w, seed, persistence)
+            for strength in (0.0, 0.6):
+                yield strength, 120.0, 0.0, draw, f"repeat={persistence}" if persistence is not None else ""
+    else:
+        for arm in THAW if mode == "thaw" else ARMS:
+            yield *arm, w, ""
+
+
+def cold(mode=None):
     """A repeated synthetic year. Does a drift ever clear by September?"""
     years = range(2000, 2030)
     jan = np.repeat([-3.0, 0.0, 3.0], 3)
@@ -97,10 +126,10 @@ def cold():
             ]
         )
 
-    compare(t, p, np.full_like(jan, 500), years, score)
+    compare(t, p, np.full_like(jan, 500), years, score, mode)
 
 
-def grid(path):
+def grid(path, mode=None):
     with np.load(path) as f:
         z = f["height"]
         t, p, seen = (f[k].astype(float) for k in ("tas", "rainfall", "snowLying"))
@@ -119,10 +148,10 @@ def grid(path):
         )
         return np.array([np.nanmedian(ratio[bands == i]) for i in range(3)])
 
-    compare(t.reshape(-1, len(z)), p.reshape(-1, len(z)), z, YEARS, score)
+    compare(t.reshape(-1, len(z)), p.reshape(-1, len(z)), z, YEARS, score, mode)
 
 
-def basins(path, folder):
+def basins(path, folder, mode=None):
     from rain_passes import flows
 
     rows = {
@@ -193,11 +222,15 @@ def basins(path, folder):
             ]
         )
 
-    compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score)
+    compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score, mode)
 
 
 if __name__ == "__main__":
-    if sys.argv[-1] == "--thaw":
-        sys.argv.pop()
-        ARMS = THAW
-    {"rivers": basins, "grid": grid, "cold": cold}[sys.argv[1]](*sys.argv[2:])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("run", choices=["rivers", "grid", "cold"])
+    parser.add_argument("paths", nargs="*")
+    options = parser.add_mutually_exclusive_group()
+    for mode in ("wet", "thaw"):
+        options.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode)
+    args = parser.parse_args()
+    {"rivers": basins, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)
