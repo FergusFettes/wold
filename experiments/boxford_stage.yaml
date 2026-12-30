@@ -96,20 +96,19 @@ part1_boxford_river_vs_gravel:
     comparisons. Doubling summer roughness leaves 0.014 to 0.099 m of that gap.
     Discharge reconstruction and the height of the plain remain uncertain.
     Observed May-Sep stages sit +0.135 to +0.185 m (median +0.174 m) above the Dec-Feb
-    stage-discharge regression; this residual estimates possible seasonal backwater without
-    isolating macrophytes from other seasonal hydraulic shifts, though the six recorded weed cuts
-    (-0.085 to -0.240 m, mean -0.172 m at WQS over 3 days) support seasonal weed growth as a
-    primary driver.
+    stage-discharge regression. This could reflect seasonal backwater. At WQS, mean stage
+    in the three days after each of six cuts was 0.085 to 0.240 m lower than in the three
+    days before (mean fall 0.172 m). These comparisons make no adjustment for changes in
+    flow, so they cannot establish how much of the summer excess came from weed growth.
 
 part2_roughness_in_under_plain:
   rule: >
     under_plain(..., roughness=1.0) multiplies Manning's n relative to the bare winter channel so
     water depth scales as (roughness * Q/Qm)^b using the existing station_depth_exp b = 0.40.
     Default roughness=1.0 is bit-identical to the old rule. Trial arms use a growing-season weight
-    [0, 0, 0, 0.5, 1, 1, 1, 1, 1, 0.5, 0, 0] (Apr-Oct shoulder, May-Sep peak; Dawson 1978,
-    Cotton et al. 2006) scaled by basin chalk share (or bare chalk in bare_bcweed_2.0) with peak
-    Manning's n multipliers 1.5, 2.0 and 3.0 (Dawson 1978 reports ~0.03-0.04 winter to 0.09-0.16
-    summer in English chalk streams). Only local chalk floors open (chalk_floor).
+    [0, 0, 0, 0.5, 1, 1, 1, 1, 1, 0.5, 0, 0] scaled by basin chalk share (or bare chalk
+    in bare_bcweed_2.0). The schedule and peak Manning's n multipliers of 1.5, 2.0 and 3.0
+    are trial assumptions. Only local chalk floors open (chalk_floor).
   six_site_mae_m:
     columns: [arm, pet_4, pet_20, hargreaves_4, hargreaves_20]
     rows:
@@ -177,7 +176,7 @@ part3_weald_wet_bench:
 
 limits:
   - "All six floodplains are spent dev-panel sites (building evidence). Removing both Hunworth and Boxford reduces the roughness gain to zero."
-  - "Two chalk sites cannot fix a single national Manning's n multiplier; 1.5x, 2.0x and 3.0x are literature-bracketed sensitivities."
-  - "The +0.135 to +0.185 m summer stage residual above the winter stage-discharge regression estimates possible seasonal backwater without isolating macrophytes from other seasonal hydraulic shifts, though the six weed-cut drops (mean -0.172 m) support weed growth as a primary driver."
+  - "Two chalk sites cannot fix a single national Manning's n multiplier."
+  - "Weed may persist into November. The trial assumes a bare channel then, yet stage fell 0.201 m across the cut on 13 November 2012."
   - "Under a closed wildwood canopy, shade suppresses aquatic macrophytes (Dawson 1978), though woody debris dams can raise summer stage instead. The roughness setting is opt-in and off by default."
   - "Boxford winter water depth still stays too wet (0.01 to 0.04 m vs 0.11 m 2012-15, or 0.07 m in 2012-14) under upward_floor=True; independent confirmation awaits blind chalk site metadata in FergusFettes/swarm#23."
