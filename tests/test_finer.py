@@ -245,7 +245,7 @@ def test_cells_refuse_a_past_year_after_loading(made, tmp_path):
 def test_cells_name_the_evaporation_of_their_squares(made):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     named = lambda **w: FineGround(made[1](False, **w), "cells", BOX).pet_form  # noqa: E731
-    assert named() == named(weather=known("warmth")) == "runs" and named(weather=known("sun")) is None
+    assert named() == named(weather=known("warmth")) == "runs" and named(weather=known("sun")) == "sun"
 
 
 def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):

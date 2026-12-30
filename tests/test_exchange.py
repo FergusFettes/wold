@@ -645,7 +645,8 @@ def test_the_ground_names_its_evaporation_for_the_trees(ground):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     named = lambda w: exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=w).pet_form  # noqa: E731
     assert named(None) == named(known("warmth")) == "runs"
-    assert named(known("sun")) is None and named(known(None)) is None and ground(1).pet_form is None  # of a caller's own weather nothing is known
+    assert named(known("sun")) == "sun"  # FAO-56 evaporation has its own fitted slopes (experiments/drought_line_ends_sun.yaml)
+    assert named(known(None)) is None and named(known("another")) is None and ground(1).pet_form is None  # of a caller's own weather nothing is known
 
 
 def test_options_by_place_still_work_and_warn(ground, monkeypatch):
