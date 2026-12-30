@@ -172,6 +172,8 @@ in:
   - experiments/reach_width.yaml
   - experiments/summer_depth.py
   - experiments/summer_depth.yaml
+  - experiments/mapped_depth.py
+  - experiments/mapped_depth.yaml
   - experiments/line_width.py
   - experiments/line_width.yaml
   - experiments/survey_banks.py
