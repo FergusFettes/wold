@@ -1,7 +1,9 @@
 """Water modes, channel starts on chalk, wetness and potential evaporation."""
 
 import numpy as np
+import pandas as pd
 import pytest
+from shapely import LineString
 from conftest import BOX, WATERS, X0, Y0
 
 from wold import habitat
@@ -14,7 +16,7 @@ from wold.sources.climate import (
     penman_monteith,
     thornthwaite,
 )
-from wold.sources.ground import os_vmd, os_vmd_natural
+from wold.sources.ground import dug, os_vmd, os_vmd_natural
 from wold.store import fetch
 
 F = Grid("EPSG:27700", 10, X0 + 4000, Y0 + 6000, X0 + 14_000, Y0 + 16_000)
@@ -23,6 +25,13 @@ F = Grid("EPSG:27700", 10, X0 + 4000, Y0 + 6000, X0 + 14_000, Y0 + 16_000)
 def at(mask, name):
     p = WATERS[name].centroid
     return bool(mask[int((F.ymax - p.y) // F.res), int((p.x - F.xmin) // F.res)])
+
+
+def test_river_leam_is_not_a_fen_drain():
+    names = pd.Series(["River Leam", "RIVER LEAM", "Morton's Leam", "River Leam", ""])
+    forms = pd.Series(["inlandRiver"] * 3 + ["canal", "inlandRiver"])
+    lines = np.array([LineString([(0, 0), (100, 0)])] * len(names))
+    assert dug(names, forms, lines).tolist() == [False, False, True, True, True]
 
 
 def test_natural_water_drops_what_was_dug(raw):
