@@ -359,6 +359,60 @@ def test_one_square_may_stand_for_its_neighbours(ground):
         ground(5, every=4)
 
 
+def test_grown_bogs_use_the_rock_of_their_own_squares(ground, monkeypatch):
+    read = exchange.read_cells
+
+    def rocks(*args, **kwargs):
+        places, fields = read(*args, **kwargs)
+        return dataclasses.replace(places, rock=["chalk", "limestone", "chalk", "sandstone", "chalk"]), fields
+
+    monkeypatch.setattr(exchange, "read_cells", rocks)
+    monkeypatch.setattr(exchange, "manifest_mark", lambda store: "store")
+    bog = np.zeros((1, 5, 5))
+    bog[:, [1, 3]] = 1
+    peat = parted(bog)
+    run = ground(1, grown=peat, rock_table=True, bog=False)
+    for g in (run, exchange.MapGround.again(run.settings(), weather=run.weather, grown=peat)):
+        g.forcing(range(1))
+        assert g.engine.rock_table and g.mire.rock_table
+        assert not g.mire.bog
+        assert g.mire.places.rock == ["limestone", "sandstone"]
+        np.testing.assert_array_equal(g.mire._recession, g.engine._recession[..., [1, 3]])
+
+
+def test_grown_bog_uses_the_runs_slope_and_snowmelt_even_after_restart(ground, tmp_path, monkeypatch):
+    monkeypatch.setattr(exchange, "manifest_mark", lambda store: "store")
+    peat = parted(np.ones((1, 5, 5)), way=200.0)
+    peat.tan.fill(0.08)
+
+    def weather(year, r, c):
+        return {"tas": np.tile([-3, -2, -1, 2, 5, 9, 10, 10, 9, 8, 7, 6], (len(r), 1)), "pr": np.full((len(r), 12), 2200 / 12), "pet": np.full((len(r), 12), 55.0)}
+
+    def make(**options):
+        return exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=weather, grown=peat, cover="forest", free_steps=2, **options)
+
+    def bog_depth(g):
+        return g.forcing(range(1))["water_depth"][0, 0, 0, -1, 3:9].mean()
+
+    run = make(double_slope=True, melt="forclim")
+    depth = bog_depth(run)
+    assert depth != pytest.approx(bog_depth(make(melt="forclim")))
+    assert depth != pytest.approx(bog_depth(make(double_slope=True)))
+    run.accept(0, {"crown_cover": np.zeros((2, 3, 4))})
+    run.save(tmp_path / "water", 1)
+    resumed = exchange.MapGround.again(run.settings(), weather=weather, grown=peat)
+    assert resumed.load(tmp_path / "water") == 1
+    plain, arrays = run._remembered(1)
+    del plain["mire_options"]
+    exchange.write_memory(tmp_path / "old", run.settings(), 1, plain, arrays)
+    with pytest.warns(UserWarning, match="older runs ignored engine options"):
+        assert make(double_slope=True, melt="forclim").load(tmp_path / "old") == 1
+    for g in (run, resumed):
+        assert g.mire.double_slope and g.mire.melt == "forclim"
+        assert g.mire.cover == "grass" and g.mire.free_steps == 1
+    np.testing.assert_array_equal(run.forcing(range(1, 2))["water_depth"], resumed.forcing(range(1, 2))["water_depth"])
+
+
 def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
     monkeypatch.setattr(exchange, "mark", lambda x: "store" if isinstance(x, Path) else mark(x))
     a = ground(5, water_steps=2, storms=4, fen=False)
