@@ -1,6 +1,6 @@
 status: building
 issue: 4
-code: e718c38
+code: "e718c38 plus the roughness change in this PR (5bbcea3)"
 question: >
   At Boxford (swarm #15), does wold's open floor stay too dry in summer because the modelled
   river stands too low or because gravel head stands above the river? And does adding seasonal
@@ -32,16 +32,18 @@ part1_boxford_river_vs_gravel:
     WQS_minus_SW1: "+0.0102 +- 0.0152 m (n=789 d; 4.2 m downstream along ~0.0020 slope)"
     SB2_minus_WQS: "-0.0010 +- 0.0092 m (n=39 board dates)"
     SW1_to_SW4_interp_vs_SB2_to_SB10: "MAE 0.0432 m (n=196 board comparisons)"
-    leat_vs_river: "SB1 -0.008 m, SB2 +0.108 m, SB3 -0.010 m, SB4 -0.074 m, SB5 -0.003 m, SB6 -0.011 m (n=33..35)"
+    leat_vs_river: "SB1 -0.008 m (n=34), SB2 +0.105 m (n=33), SB3 -0.013 m (n=33), SB4 -0.078 m (n=32), SB5 -0.002 m (n=32), SB6 -0.010 m (n=34) vs river SB1..SB11 interpolated by chainage on common dates (same-day leat readings averaged)"
   winter_bare_channel_stage_discharge_SW1_to_SW4:
     # Datum-independent dh/d(ln Q) in Dec-Feb (minimal weed), compared against wold deep * 0.40 = 0.248 m.
-    columns: [well, chainage_m, winter_dh_dlnQ_m, winter_R2, n_winter, summer_stage_mAOD, summer_Q_m3s, winter_stage_mAOD, winter_Q_m3s, winter_minus_summer_stage_m, summer_backwater_m]
+    # Q is the UKCEH modelled Boxford river discharge (EA Shaw 39019 + bypass regressed to monthly Boxford ADCP, R2=0.988).
+    # summer_stage_residual_m is May-Sep stage minus the Dec-Feb h-ln(Q) regression: an estimate of possible seasonal backwater (does not isolate macrophytes alone).
+    columns: [well, chainage_m, winter_dh_dlnQ_m, winter_R2, n_winter, summer_stage_mAOD, summer_Q_m3s, winter_stage_mAOD, winter_Q_m3s, winter_minus_summer_stage_m, summer_stage_residual_m]
     rows:
       - [SW1, 60.8, 0.182, 0.947, 180, 90.909, 1.31, 90.932, 3.35, 0.022, 0.135]
       - [SW2, 195.1, 0.206, 0.957, 180, 90.584, 1.30, 90.595, 3.35, 0.011, 0.170]
       - [SW3, 364.5, 0.226, 0.947, 180, 90.148, 1.28, 90.172, 3.35, 0.024, 0.179]
       - [SW4, 472.2, 0.255, 0.964, 147, 89.956, 1.27, 89.897, 2.74, -0.059, 0.185]
-    median_summer_macrophyte_backwater_m: "+0.174 (range +0.135 to +0.185)"
+    median_summer_stage_residual_m: "+0.174 (range +0.135 to +0.185; estimate of possible seasonal backwater above Dec-Feb h-ln(Q) curve)"
     weed_cut_3day_WQS_drops_m:
       - ["2012-05-23", -0.107]
       - ["2012-11-13", -0.201]
@@ -57,20 +59,24 @@ part1_boxford_river_vs_gravel:
     WQS_plus_SB_offset_full_Feb2012_Sep2014: {n_wells: 18, gnd_minus_riv: [0.192, 0.206], gravel_minus_riv: [0.048, 0.167], gnd_minus_gravel: [0.224, 0.115], gnd_minus_peat: [0.154, 0.074]}
     dry_Feb_to_Jun_2012_drought: {n_wells: 13, gnd_minus_riv: 0.337, gravel_minus_riv: -0.001, gravel_minus_riv_iqr: [-0.052, 0.028], gnd_minus_gravel: 0.356}
   wold_modelled_boxford_plain_above_river_m:
-    river: "Qm=1.661 m3/s (obs 2012-14 1.86), deep=0.621 m, basin_chalk=1.00, bare_chalk=0.79"
+    river: "wold Qm=1.661 m3/s (UKCEH modelled Boxford Q 2012-02 to 2014-09: mean 1.860 m3/s, n=973 d, from EA Shaw 39019 + bypass regressed to Boxford ADCP; 32 monthly ADCP gaugings mean 1.852 m3/s), deep=0.621 m, basin_chalk=1.00, bare_chalk=0.79"
     old_chalk_bare: {May_Sep: 0.457, Dec_Feb: 0.261}
     bare_exp_bare: {May_Sep: 0.380, Dec_Feb: 0.183}
     old_chalk_weed_2x: {May_Sep: 0.287, Dec_Feb: 0.261}
     bare_exp_weed_2x: {May_Sep: 0.210, Dec_Feb: 0.183}
   reading: >
     Both hypotheses act, in opposite seasons. In winter (minimal weed), SW2-SW4 bare-channel
-    stage-discharge slope (0.206 to 0.255 m per ln Q) matches wold's Leopold-Maddock slope
-    (0.621 * 0.40 = 0.248 m), and bare_exp (0.183 m) matches observed winter ground-above-river
-    (0.163 to 0.206 m). Winter gravel head stands 0.145 to 0.167 m above the river because the
-    recharged Chalk aquifer drives upward flow. In summer, gravel sits near river stage (+0.041 to
-    +0.053 m, and -0.001 m in the dry Feb-Jun 2012 drought), while wold's bare-channel river stands
-    0.19 to 0.27 m too low because seasonal Ranunculus macrophyte growth raises stage by +0.135 to
-    +0.185 m (median +0.174 m) above the winter rating curve even with 2 to 3 cuts per year.
+    stage-discharge slope (0.206 to 0.255 m per ln Q, against UKCEH modelled discharge) matches
+    wold's Leopold-Maddock slope (0.621 * 0.40 = 0.248 m), and bare_exp (0.183 m) matches observed
+    winter ground-above-river (0.163 to 0.206 m). Winter gravel head stands 0.145 to 0.167 m above
+    the river because the recharged Chalk aquifer drives upward flow. In summer, gravel sits near
+    river stage (+0.041 to +0.053 m, and -0.001 m in the dry Feb-Jun 2012 drought), while wold's
+    bare-channel river stands 0.19 to 0.27 m lower than observed summer ground-above-river.
+    Observed May-Sep stages sit +0.135 to +0.185 m (median +0.174 m) above the Dec-Feb
+    stage-discharge regression; this residual estimates possible seasonal backwater without
+    isolating macrophytes from other seasonal hydraulic shifts, though the six recorded weed cuts
+    (-0.085 to -0.240 m, mean -0.172 m at WQS over 3 days) support seasonal weed growth as a
+    primary driver.
 
 part2_roughness_in_under_plain:
   rule: >
@@ -122,7 +128,7 @@ part2_roughness_in_under_plain:
     finding that winter chalk gravel heads stand 0.15 to 0.17 m above river stage.
 
 part3_weald_wet_bench:
-  versions: {wold: e718c38, weald: 0a6b090}
+  versions: {wold: "e718c38 plus the roughness change in this PR (5bbcea3)", weald: 0a6b090}
   design: "Identical to upward_wood.yaml: 7 wet bench sites, 300 yr (years 201-300), 3 paired draws, both seed supplies."
   non_chalk_six_sites_max_abs_diff_vs_shut: 0.0
   upavon_means:
@@ -149,5 +155,6 @@ part3_weald_wet_bench:
 limits:
   - "All six floodplains are spent dev-panel sites (building evidence). Removing both Hunworth and Boxford reduces the roughness gain to zero."
   - "Two chalk sites cannot fix a single national Manning's n multiplier; 1.5x, 2.0x and 3.0x are literature-bracketed sensitivities."
+  - "The +0.135 to +0.185 m summer stage residual above the winter stage-discharge regression estimates possible seasonal backwater without isolating macrophytes from other seasonal hydraulic shifts, though the six weed-cut drops (mean -0.172 m) support weed growth as a primary driver."
   - "Under a closed wildwood canopy, shade suppresses aquatic macrophytes (Dawson 1978), though woody debris dams can raise summer stage instead. The roughness setting is opt-in and off by default."
   - "Boxford winter water depth still stays too wet (0.01 to 0.04 m vs 0.11 m 2012-15, or 0.07 m in 2012-14) under upward_floor=True; independent confirmation awaits blind chalk site metadata in FergusFettes/swarm#23."

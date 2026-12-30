@@ -165,6 +165,27 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
     sw_day = {k: {d: float(np.mean(v)) for d, v in dd.items()} for k, dd in sw_acc.items()}
     sw_s = [proj(*sw_coords[k])[0] for k in (1, 2, 3, 4)]
 
+    leat_acc: dict[dt.date, dict[int, list[float]]] = defaultdict(lambda: defaultdict(list))
+    leat_coords: dict[int, tuple[float, float]] = {}
+    with _find_csv(hy_dir, "Leat_Stage_Boards_Readings.csv").open(encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            if not r["Date"].strip():
+                continue
+            d = dt.datetime.strptime(r["Date"].strip(), "%d/%m/%Y").date()
+            if not (START <= d <= END):
+                continue
+            for i in range(1, 7):
+                ek, nk, sk = f"Easting SB{i}", f"Northing SB{i}", f"Stage at SB{i} mAOD"
+                if r[ek].strip() and r[nk].strip() and i not in leat_coords:
+                    leat_coords[i] = (float(r[ek]), float(r[nk]))
+                try:
+                    v = float(r[sk])
+                    if 88.0 < v < 93.0:
+                        leat_acc[d][i].append(v)
+                except ValueError:
+                    pass
+    leat_dates = {d: {i: float(np.mean(vs)) for i, vs in bvals.items()} for d, bvals in leat_acc.items()}
+
     q_acc: dict[dt.date, list[float]] = defaultdict(list)
     with _find_csv(hy_dir, "Boxford_River_&_Leat_Modelled_Discharges.csv").open(encoding="utf-8-sig") as f:
         next(f)
@@ -180,6 +201,20 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
                 pass
     q_day = {d: float(np.mean(v)) for d, v in q_acc.items()}
 
+    adcp_q: list[float] = []
+    with _find_csv(hy_dir, "River_ADCP_Stage_Discharge.csv").open(encoding="utf-8-sig") as f:
+        rows_adcp = list(csv.reader(f))
+        for row in rows_adcp[2:]:
+            if len(row) < 3 or not row[0].strip():
+                continue
+            try:
+                d = dt.datetime.strptime(row[0].strip()[:10], "%d/%m/%Y").date()
+                v = float(row[2])
+                if START <= d <= END and v > 0:
+                    adcp_q.append(v)
+            except ValueError:
+                pass
+
     print("=== Part 1: Boxford river stage vs gravel & peat heads (2012-02-01 to 2014-09-30, mAOD) ===")
     common_wqs_sw1 = sorted(set(wqs) & set(sw_day[1]))
     d_wqs_sw1 = np.array([wqs[d] - sw_day[1][d] for d in common_wqs_sw1])
@@ -194,10 +229,25 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
     sb_errs_arr = np.array(sb_errs)
     sb2_wqs = np.array([sb_dates[d][2] - wqs[d] for d in sb_dates if 2 in sb_dates[d] and d in wqs])
     print(f"  Datum checks: WQS-SW1={d_wqs_sw1.mean():+.4f}+-{d_wqs_sw1.std():.4f}m (n={len(d_wqs_sw1)}d) | SB2-WQS={sb2_wqs.mean():+.4f}+-{sb2_wqs.std():.4f}m (n={len(sb2_wqs)}) | SW1..4 vs SB2..10 MAE={np.abs(sb_errs_arr).mean():.4f}m (n={len(sb_errs_arr)})")
+    leat_parts = []
+    for i in sorted(leat_coords):
+        sm, _ = proj(*leat_coords[i])
+        diffs = []
+        for d in sorted(set(leat_dates) & set(sb_dates)):
+            if i not in leat_dates[d]:
+                continue
+            rvals = sb_dates[d]
+            ks = sorted(rvals)
+            xs = [chain[sbs.index(k)] for k in ks]
+            if len(ks) >= 2 and xs[0] <= sm <= xs[-1]:
+                diffs.append(leat_dates[d][i] - float(np.interp(sm, xs, [rvals[k] for k in ks])))
+        leat_parts.append(f"SB{i} {np.mean(diffs):+.3f}m (n={len(diffs)})")
+    print("  Leat vs interpolated river stage boards:", ", ".join(leat_parts))
 
-    # Stage-discharge slope and summer macrophyte backwater across SW1..SW4
-    print("  Stilling-well winter bare-channel dh/d(ln Q) and summer (May-Sep) macrophyte backwater:")
-    sw_bw = []
+    # Stage-discharge slope and summer stage residual above the winter rating curve across SW1..SW4.
+    # Discharge input is the UKCEH modelled series (EA Shaw 39019 + bypass regressed to Boxford ADCP, R2=0.988).
+    print("  Stilling-well winter (Dec-Feb) dh/d(ln Q_modelled) and summer (May-Sep) stage residual above winter curve:")
+    sw_res = []
     for k in (1, 2, 3, 4):
         ds = sorted(set(q_day) & set(sw_day[k]))
         qv = np.array([q_day[d] for d in ds])
@@ -206,10 +256,10 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
         sm = np.array([5 <= d.month <= 9 for d in ds])
         slope, inter = np.polyfit(np.log(qv[wm]), hv[wm], 1)
         r2 = float(np.corrcoef(np.log(qv[wm]), hv[wm])[0, 1] ** 2)
-        bw = float(np.mean(hv[sm] - (inter + slope * np.log(qv[sm]))))
-        sw_bw.append(bw)
-        print(f"    SW{k} (s={sw_s[k-1]:5.1f}m): winter dh/d(lnQ)={slope:.3f}m (R2={r2:.3f}, n={wm.sum()}) | S={hv[sm].mean():.3f} (Q={qv[sm].mean():.2f}) W={hv[wm].mean():.3f} (Q={qv[wm].mean():.2f}) W-S={hv[wm].mean()-hv[sm].mean():+.3f}m | S backwater={bw:+.3f}m")
-    print(f"    Median SW1..SW4 summer macrophyte backwater: {np.median(sw_bw):+.3f}m (range {min(sw_bw):+.3f}..{max(sw_bw):+.3f}m)")
+        res = float(np.mean(hv[sm] - (inter + slope * np.log(qv[sm]))))
+        sw_res.append(res)
+        print(f"    SW{k} (s={sw_s[k-1]:5.1f}m): winter dh/d(lnQ)={slope:.3f}m (R2={r2:.3f}, n={wm.sum()}) | S={hv[sm].mean():.3f} (Q={qv[sm].mean():.2f}) W={hv[wm].mean():.3f} (Q={qv[wm].mean():.2f}) W-S={hv[wm].mean()-hv[sm].mean():+.3f}m | S resid={res:+.3f}m")
+    print(f"    Median SW1..SW4 summer stage residual above winter curve (possible backwater): {np.median(sw_res):+.3f}m (range {min(sw_res):+.3f}..{max(sw_res):+.3f}m)")
 
     cut_drops = []
     for c in WEED_CUTS:
@@ -318,7 +368,14 @@ def boxford_stage_section(hy_dir: Path, gw_dir: Path, net: rivers.Network, bed: 
     bc = float(np.average(bchalk[rr, cc], weights=km2))
     deep = float(rivers.depth(net.mean[at], net.mean[at], net.slope[at]))
     q_mon = net.flow[at] / net.mean[at]
-    print(f"  wold Boxford river: Qm={net.mean[at]:.3f} m3/s, deep={deep:.3f}m, ch={ch:.2f}, bc={bc:.2f}")
+    q_mod_mean = float(np.mean(list(q_day.values())))
+    q_adcp_mean = float(np.mean(adcp_q))
+    print(
+        f"  wold Boxford river: Qm={net.mean[at]:.3f} m3/s "
+        f"(UKCEH modelled Q mean={q_mod_mean:.3f} m3/s, n={len(q_day)}d; "
+        f"ADCP gauged Q mean={q_adcp_mean:.3f} m3/s, n={len(adcp_q)}), "
+        f"deep={deep:.3f}m, ch={ch:.2f}, bc={bc:.2f}"
+    )
     for lbl, r_bf, rough in (
         ("old_chalk bare", float(bankfull_ratio(ch, BANKFULL)), 1.0),
         ("bare_exp bare", float(bankfull_ratio(bc, BARE_CHALK_BANKFULL, geometric=True)), 1.0),
