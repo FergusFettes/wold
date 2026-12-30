@@ -310,9 +310,17 @@ class MapGround:
             mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
             self._mire_options = bool(mire_options)
             opened = some(grown.open, self.bogs)
-            # The peat archive predates snow exposure. Use the same heights as the mineral ground.
+            # The peat archive predates snow exposure. Use the same heights and topographic lift as the mineral ground.
             if p.elevation is not None:
                 opened = replace(opened, elevation=p.elevation[self.bogs])
+            if p.hill_lift is not None:
+                if p.hill_lift.ndim == 2:
+                    of = p.area * self.under_bog
+                    w_bog = of.sum(1)
+                    hl_bog = np.where(w_bog > 0, (np.nan_to_num(p.hill_lift) * of).sum(1) / np.maximum(w_bog, 1e-9), np.nan_to_num(p.hill_lift).mean(1))
+                    opened = replace(opened, hill_lift=hl_bog[self.bogs, None])
+                else:
+                    opened = replace(opened, hill_lift=p.hill_lift[self.bogs])
             if engine.get("rock_table") and p.rock is not None:
                 # Grown peat stores no rock. Select the list by hand because some slices only arrays.
                 opened = replace(opened, rock=[p.rock[i] for i in self.bogs])
@@ -545,6 +553,9 @@ class MapGround:
     def _with_peat(self, out: dict, w: dict) -> dict:
         """The water of open bog in place of the wood's where a bog lies, and the river's own where it stands over the floodplain."""
         mire = self.mire.year({k: np.asarray(v, float)[None, self.bogs] for k, v in w.items()})
+        if self.mire.snow in DAILY_SNOW_RULES:
+            mire["snow_days"] = self.mire.snow_days
+            mire["snow_bare"] = self.mire.snow_bare
         if self.parted:
             out |= {k: np.concatenate([v, v[:, -1:]], 1) for k, v in out.items()}
         here = self.wet[self.bogs]
@@ -579,6 +590,9 @@ class MapGround:
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, *self.squares)
         out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
                                                   | ({} if self.passes is None else {"flow": self.comes[None]}) | ({"stage": np.repeat(np.maximum(np.nan_to_num(self.engine.places.sea), 0)[None, :, None], 12, 2)} if self.shore and self.engine.places.sea is not None else {})).items()}
+        if self.engine.snow in DAILY_SNOW_RULES:
+            out["snow_days"] = self.engine.snow_days[0]
+            out["snow_bare"] = self.engine.snow_bare[0]
         if self.grown is not None:
             out = self._with_peat(out, w)
         t, area = w["tas"], self.areas if self.parted else self.engine.places.area
@@ -590,6 +604,8 @@ class MapGround:
         self.levels.append(new)
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w,
                  "aet_pet_tm": out["index"], "wetness": out["wetness"], "moisture": (out["index"] * area).sum(-1), "water_depth": mean}
+        if self.engine.snow in DAILY_SNOW_RULES:
+            cells |= {"snow_days": out["snow_days"], "snow_bare": out["snow_bare"]}
         if self.level_years == 1:
             cells["water_depth_years"] = np.ones(len(t))
         return {k: self._lay(v) for k, v in cells.items()}, self.slow

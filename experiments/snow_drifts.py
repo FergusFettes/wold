@@ -1,8 +1,10 @@
 """Building comparison of snow on exposed ground and in drifts.
 
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py rivers BASIN_CELLS.npz FLOW_DIR
+NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py build-basins OUT.npz STORE [NETWORK.npz]
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py engine BUILD_BASINS_195.npz
-NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py normals out/natural
+NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py normals STORE
+NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py stations STORE
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py cold
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py grid BUILD_ONLY.npz
 
@@ -228,14 +230,15 @@ def basins(path, folder, mode=None):
     compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score, mode)
 
 
-def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False):
+def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, hill_lift=None):
     """One settling year, then ten scored. Zero heights explicitly switch off exposure."""
     from wold.engine import Engine, Places
 
     n = len(elevation)
     one = np.ones((n, 1))
     heights = np.zeros_like(elevation) if uniform else elevation
-    p = Places(["c"] * n, ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=heights)
+    lift = None if (uniform or hill_lift is None) else hill_lift
+    p = Places(["c"] * n, ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=heights, hill_lift=lift)
     e = Engine(p, ["fine"], [table], ["off"], cover=cover, snow=snow, snow_seed=seed, snow_relief=relief)
     e.year(clim)
     q = np.zeros((n, 12))
@@ -253,6 +256,168 @@ def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False):
     return q, [np.median(days[bands == i]) / 10 for i in range(3)], [np.median(cm[bands == i]) for i in range(3)]
 
 
+def build_basins(out_path, store, network_path=None, mode=None):
+    """Build the 195-gauge build-only basin file with elevation, hill_lift and NRFA open monthly flows."""
+    import json
+    import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+
+    import numba as nb
+    from scipy.spatial import cKDTree
+
+    from wold import hub
+    from wold.store import fetch
+
+    rows = [r for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"]
+    net_file = Path(network_path) if network_path else hub.data().rivers
+    n = rivers.Network.load(net_file)
+    g_e = np.array([float(r["easting"]) for r in rows])
+    g_n = np.array([float(r["northing"]) for r in rows])
+    g_a = np.array([float(r["area_km2"]) for r in rows])
+    g_id = [r["id"] for r in rows]
+
+    alike, near_m = 1.5, 1500.0
+    big = np.flatnonzero(n.area_km2 > g_a.min() / alike)
+    tree = cKDTree(np.c_[n.x[big], n.y[big]])
+    at = np.full(len(rows), -1)
+    for i, near in enumerate(tree.query_ball_point(np.c_[g_e, g_n], near_m)):
+        if near:
+            c = big[near]
+            miss = np.abs(np.log(n.area_km2[c] / g_a[i]))
+            at[i] = c[miss.argmin()] if miss.min() <= np.log(alike) else -1
+    assert (at >= 0).all(), f"unmatched build gauges: {(at < 0).sum()}"
+
+    inc = n.area_km2.astype(np.float64).copy()
+    has_down = n.down >= 0
+    np.subtract.at(inc, n.down[has_down], n.area_km2[has_down])
+    inc = np.maximum(inc, 0.0)
+
+    @nb.njit
+    def _trace(down, nodes, n_nodes):
+        label = np.full(n_nodes, -1, np.int32)
+        for k in range(len(nodes)):
+            label[nodes[k]] = k
+        path = np.empty(100000, np.int32)
+        for i in range(n_nodes):
+            if label[i] != -1:
+                continue
+            cnt, j = 0, i
+            while label[j] == -1:
+                label[j] = -2
+                path[cnt] = j
+                cnt += 1
+                nxt = down[j]
+                if nxt < 0:
+                    break
+                j = nxt
+            res = label[j] if j >= 0 and label[j] >= 0 else -2
+            for k in range(cnt):
+                label[path[k]] = res
+        return label
+
+    uniq, inv = np.unique(at, return_inverse=True)
+    label = _trace(n.down, uniq, len(n.cell))
+    g_down = np.array([label[n.down[node]] if n.down[node] >= 0 and label[n.down[node]] >= 0 else -1 for node in uniq], np.int32)
+    nx50 = (rivers.BRITAIN[2] - rivers.BRITAIN[0]) // 50
+    nx1k = (rivers.BRITAIN[2] - rivers.BRITAIN[0]) // 1000
+    ny1k = (rivers.BRITAIN[3] - rivers.BRITAIN[1]) // 1000
+    on_b = np.flatnonzero(label >= 0)
+    cell1k = ((n.cell[on_b] // nx50) // 20) * nx1k + ((n.cell[on_b] % nx50) // 20)
+    here = np.flatnonzero(np.bincount(cell1k, minlength=ny1k * nx1k))
+    num = np.zeros(ny1k * nx1k, np.int64)
+    num[here] = np.arange(here.size)
+    share = np.zeros((len(uniq), here.size), np.float64)
+    np.add.at(share, (label[on_b], num[cell1k]), inc[on_b])
+    depth = np.zeros(len(uniq), int)
+    for i in range(len(uniq)):
+        j = i
+        while g_down[j] >= 0:
+            j, depth[i] = g_down[j], depth[i] + 1
+    for k in np.argsort(-depth):
+        if g_down[k] >= 0:
+            share[g_down[k]] += share[k]
+    km2 = share[inv].astype(np.float32)
+
+    f = fetch(rivers.BRITAIN, "open", store, groups=("static", "climate", "habitat")).fields
+    rr, cc = here // nx1k, here % nx1k
+    hl = f["hill_lift[class]"][rr, cc]
+    sf = f["site_fraction[class]"][rr, cc]
+    hill_lift = (np.nansum(hl * sf, -1) / np.maximum(np.nansum(sf, -1), 1e-9)).astype(np.float32)
+
+    url = "https://nrfaapps.ceh.ac.uk/nrfa/ws/time-series?format=json-object&data-type=gmf&station={}"
+
+    def _one(gid):
+        with urllib.request.urlopen(urllib.request.Request(url.format(gid), headers={"User-Agent": "wold"}), timeout=60) as r:
+            s = json.load(r)["data-stream"]
+        by_m = [[] for _ in range(12)]
+        for t, v in zip(s[::2], s[1::2], strict=True):
+            if v is not None:
+                by_m[int(t[5:7]) - 1].append(float(v))
+        return [np.mean(x) if x else np.nan for x in by_m]
+
+    with ThreadPoolExecutor(4) as pool:
+        real_m = np.array(list(pool.map(_one, g_id)), dtype=np.float32)
+    assert np.isfinite(real_m).all(), "missing NRFA build monthly flow"
+
+    np.savez_compressed(
+        out_path,
+        id=np.array([int(i) for i in g_id], dtype=np.int32),
+        km2=km2,
+        real_m=real_m,
+        tas=f["tas"][rr, cc].astype(np.float32),
+        pr=f["pr"][rr, cc].astype(np.float32),
+        pet=f["pet"][rr, cc].astype(np.float32),
+        elevation=f["elevation"][rr, cc].astype(np.float32),
+        hill_lift=hill_lift,
+        bedrock_class=f["bedrock_class"][rr, cc],
+        superficial_class=f["superficial_class"][rr, cc],
+    )
+    print(f"wrote {out_path}: {len(g_id)} build gauges, {len(here)} cells ({(f['elevation'][rr, cc] >= 400).sum()} >= 400 m)")
+
+
+def stations_normals(store, mode=None):
+    """Named build stations from snow_days.yaml (1981-2010 normals, no MIDAS snow depth read)."""
+    from wold.engine import Engine, Places
+    from wold.store import fetch
+
+    named = [
+        ("Balmoral", 326060, 794651, 283.0),
+        ("Braemar", 315188, 791408, 339.0),
+        ("Dalwhinnie", 263936, 785421, 351.0),
+        ("Cwmystwyth", 277314, 274968, 301.0),
+        ("Okehampton", 258486, 92850, 372.0),
+    ]
+    tas, pr, pet, elev, lift = [], [], [], [], []
+    for _, x, y, z in named:
+        x0, y0 = (int(x) // 1000) * 1000, (int(y) // 1000) * 1000
+        f = fetch((x0, y0, x0 + 1000, y0 + 1000), "open", store, groups=("static", "climate", "habitat")).fields
+        tas.append(f["tas"][0, 0])
+        pr.append(f["pr"][0, 0])
+        pet.append(f["pet"][0, 0])
+        elev.append(z)
+        hl, sf = f["hill_lift[class]"][0, 0], f["site_fraction[class]"][0, 0]
+        lift.append(float(np.nansum(hl * sf) / max(np.nansum(sf), 1e-9)))
+    clim = {k: np.asarray(v, float)[None] for k, v in (("tas", tas), ("pr", pr), ("pet", pet))}
+    n = len(named)
+    one = np.ones((n, 1))
+    for label, rule, z_in, hl_in in (
+        ("uniform", "drifts", np.zeros(n), None),
+        ("drifts_elev", "drifts", np.asarray(elev, float), None),
+        ("drifts_wind", "drifts", np.asarray(elev, float), np.asarray(lift, float)),
+        ("drifts_wet_elev", "drifts_wet", np.asarray(elev, float), None),
+        ("drifts_wet_wind", "drifts_wet", np.asarray(elev, float), np.asarray(lift, float)),
+    ):
+        p = Places([s[0] for s in named], ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=z_in, hill_lift=hl_in)
+        for seed in SEEDS:
+            e = Engine(p, ["fine"], ["off"], ["off"], cover="grass", snow=rule, snow_seed=seed, snow_relief=240.0)
+            e.year(clim)
+            days = np.zeros(n)
+            for _ in range(10):
+                e.year(clim)
+                days += e.snow_days[0, :, 0].sum(1)
+            print(label, seed, np.round(days / 10, 2), flush=True)
+
+
 def normals(store, mode=None):
     """Sample only the build squares. Climate normals contain no snow observations."""
     from wold.store import fetch, load_manifest
@@ -266,23 +431,31 @@ def normals(store, mode=None):
     for square in squares:
         x, y = (int(i) * 100000 for i in square.split("_"))
         bounds = max(x, x0), max(y, y0), min(x + 100000, x1), min(y + 100000, y1)
-        f = fetch(bounds, "open", store, groups=("static", "climate")).fields
+        f = fetch(bounds, "open", store, groups=("static", "climate", "habitat")).fields
         land = f["land_fraction"] >= 0.5
-        rows = np.column_stack([f[k][land] for k in ("elevation", "tas", "pr", "pet")])
+        hl, sf = f["hill_lift[class]"][land], f["site_fraction[class]"][land]
+        hl_m = np.nansum(hl * sf, -1) / np.maximum(np.nansum(sf, -1), 1e-9)
+        rows = np.column_stack([f["elevation"][land], hl_m, f["tas"][land], f["pr"][land], f["pet"][land]])
         cells.append(rows[np.isfinite(rows).all(1)])
     pool = np.vstack(cells)
     bands = np.digitize(pool[:, 0], [200, 400])
     rng = np.random.default_rng(0)
     at = np.concatenate([rng.choice(np.flatnonzero(bands == i), 1000, replace=False) for i in range(3)])
     sample = pool[at].astype(float)
-    clim = dict(zip(("tas", "pr", "pet"), np.split(sample[None, :, 1:], 3, axis=-1), strict=True))
+    clim = dict(zip(("tas", "pr", "pet"), np.split(sample[None, :, 2:], 3, axis=-1), strict=True))
     for cover in ("grass", "forest"):
-        for label in ("uniform", "drifts", "drifts_wet"):
+        for label, rule, use_hl in (
+            ("uniform", "drifts", False),
+            ("drifts_elev", "drifts", False),
+            ("drifts_wind", "drifts", True),
+            ("drifts_wet_elev", "drifts_wet", False),
+            ("drifts_wet_wind", "drifts_wet", True),
+        ):
             if cover == "forest" and label == "uniform":
                 continue
             for seed in SEEDS:
                 uniform = label == "uniform"
-                _, days, cm = snow_run(clim, sample[:, 0], cover, "drifts" if uniform else label, seed, 240, "off", uniform)
+                _, days, cm = snow_run(clim, sample[:, 0], cover, rule, seed, 240, "off", uniform, hill_lift=sample[:, 1] if use_hl else None)
                 print(cover, label, seed, np.round(days, 2), np.round(cm, 2), flush=True)
 
 
@@ -298,6 +471,7 @@ def engine_basins(path, mode=None):
         tas, pr, pet = (np.nan_to_num(d[k].astype(float)) for k in ("tas", "pr", "pet"))
         ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
         z = d["elevation"].astype(float)
+        hl = d["hill_lift"].astype(float) if "hill_lift" in d.files else None
         rock = rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])
 
     real = real_m[:, [11, 0, 1]].mean(1) / real_m[:, 5:8].mean(1)
@@ -319,34 +493,38 @@ def engine_basins(path, mode=None):
             out[name] = (np.median(miss), np.median(miss[low]), np.median((model / real)[low]), model[findhorn])
         return out
 
-    def run_arm(snow, seed=0, relief=240.0, use_elev=True):
+    def run_arm(snow, seed=0, relief=240.0, use_elev=True, use_lift=False):
         qs = {}
         for tbl in ("simple", "off"):
-            q, days_yr, bare_cm = snow_run(clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev)
+            q, days_yr, bare_cm = snow_run(clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev, hill_lift=hl if use_lift else None)
             qs[tbl] = rivers.to_year(q, yr_runoff)
         return score(qs["simple"], qs["off"]), days_yr, bare_cm
 
     for rule in ("month_mean", "drawn_days"):
         r, _, _ = run_arm(rule)
         print(rule, r, flush=True)
-    for label, rule, rel, use_elev in (
-        ("daily_uniform", "drifts", 240.0, False),
-        ("drifts_120", "drifts", 120.0, True),
-        ("drifts_240", "drifts", 240.0, True),
-        ("drifts_wet_120", "drifts_wet", 120.0, True),
-        ("drifts_wet_240", "drifts_wet", 240.0, True),
-    ):
+    arms = [
+        ("daily_uniform", "drifts", 240.0, False, False),
+        ("drifts_240_elev", "drifts", 240.0, True, False),
+        ("drifts_wet_240_elev", "drifts_wet", 240.0, True, False),
+    ]
+    if hl is not None:
+        arms += [
+            ("drifts_240_wind", "drifts", 240.0, True, True),
+            ("drifts_wet_240_wind", "drifts_wet", 240.0, True, True),
+        ]
+    for label, rule, rel, use_elev, use_lift in arms:
         for seed in SEEDS:
-            r, dy, cm = run_arm(rule, seed=seed, relief=rel, use_elev=use_elev)
+            r, dy, cm = run_arm(rule, seed=seed, relief=rel, use_elev=use_elev, use_lift=use_lift)
             print(label, seed, np.round(dy, 2), np.round(cm, 2), r, flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("run", choices=["rivers", "engine", "normals", "grid", "cold"])
+    parser.add_argument("run", choices=["rivers", "build-basins", "engine", "normals", "stations", "grid", "cold"])
     parser.add_argument("paths", nargs="*")
     options = parser.add_mutually_exclusive_group()
     for mode in ("wet", "thaw"):
         options.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode)
     args = parser.parse_args()
-    {"rivers": basins, "engine": engine_basins, "normals": normals, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)
+    {"rivers": basins, "build-basins": build_basins, "engine": engine_basins, "normals": normals, "stations": stations_normals, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)

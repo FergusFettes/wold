@@ -306,7 +306,7 @@ class FineGround:
         s, w = self.under_squares, self._weather(year)
         t = w["tas"]
         cells = {"t_cold": t.min(-1), "t_warm": t.max(-1), "gdd5": (np.maximum(t - 5, 0) * DAYS).sum(-1), "gdd55": (np.maximum(t - 5.5, 0) * DAYS).sum(-1), **w}
-        cells |= {k: self._by_kind(theirs[k][s.at]) for k in BY_SQUARE}
+        cells |= {k: self._by_kind(v[s.at]) for k, v in theirs.items()}
         cells["moisture"] = (np.nan_to_num(cells["aet_pet_tm"]) * self.areas).sum(-1)
         if self.fifty is not None:
             cells["gust"] = storm.gust(self.fifty, storm.rarity(self.storms, year + 1)[year])
@@ -316,9 +316,10 @@ class FineGround:
         """Fields of each year, years first, as MapGround gives them."""
         self._hand_over()
         theirs = self.under_squares.forcing(years, slow=False)
+        by_sq = BY_SQUARE + tuple(k for k in ("snow_days", "snow_bare") if k in theirs)
         rows = []
         for i, y in enumerate(years):
-            now = self._year(y, {k: theirs[k][i] for k in BY_SQUARE})
+            now = self._year(y, {k: theirs[k][i] for k in by_sq})
             if "water_depth_years" in theirs:
                 now["water_depth_years"] = self._lay(np.ones(len(self.at[0])))
             rows.append({k: v[part] for k, v in (now | (self.slow if slow else {})).items()})

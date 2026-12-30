@@ -283,7 +283,80 @@ engine rules on 195 build gauges:
     beat month_mean and drawn_days on the 20 coldest build rivers in every seed
     under both TWICE and WAITS while cutting high-ground cover by 22 to 42 percent
     against uniform daily snow on grass in the 22 build squares. Wet spells also raise lowland exposed snow depth on
-    snow days by roughly half (1.4-2.0 cm to 2.4-3.1 cm), addressing the thin
+    snow days by half or more (1.4-2.0 cm to 2.4-3.1 cm), addressing the thin
     lowland depth seen at build stations. Release default stays snow="month_mean"
     until check 5.7 is scored on the observed 1971-2025 HadUK build export
     (swarm #35) and snow depth is checked on MIDAS build stations.
+
+topographic wind exposure:
+  status: building
+  reason: >
+    Using elevation alone (200 to 400 m) as the drift exposure proxy strips
+    27 to 40 percent of snow-lying days from sheltered Highland glens that
+    uniform daily snow already matched (Balmoral 283 m, hill_lift -0.070:
+    23.5/21.0 vs 32 seen; Braemar 339 m, hill_lift -0.043: 30.3/27.7 vs 46
+    seen). Every Highland glen build station above 200 m has negative
+    hill_lift, whereas high ground (>= 400 m) in the 22 build squares has
+    median hill_lift +0.041 (90th percentile +0.138).
+  rule: >
+    Replace the elevation-only exposure ramp with engine.water.snow_exposure:
+    u = (1 + gust_height * max(z, 0)) * max(1 + hill_shear * hill_lift, 0),
+    clipped linearly between flat-ground 200 and 400 m values (1.2 to 1.4).
+    Reuses gust_height (0.001, BS EN 1991-1-4) and hill_shear (2.0, Taylor &
+    Lee 1984) with zero new free parameters; reduces identically to the
+    elevation ramp when hill_lift is zero or absent. Places.hill_lift is read
+    per habitat from store hill_lift[class], inherited by grown bogs, and
+    MapGround/FineGround forcing now expose snow_days and snow_bare only when
+    snow is a daily rule.
+  commands:
+    build_basins: NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py build-basins BUILD_BASINS_195.npz STORE [NETWORK.npz]
+    stations: NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py stations STORE
+    normals: NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py normals STORE
+    engine: NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py engine BUILD_BASINS_195.npz
+  stations_normals: # 1981-2010 1 km normals, seeds 0, 1, 2; order Balmoral(32), Braemar(46), Dalwhinnie(37), Cwmystwyth(3), Okehampton(3)
+    uniform: [[28.3, 38.5, 48.6, 12.9, 13.4], [29.7, 43.9, 54.7, 11.0, 11.2], [32.6, 45.6, 55.4, 13.4, 14.3]]
+    drifts_elev: [[22.4, 28.3, 36.8, 11.1, 8.9], [22.3, 30.9, 41.3, 9.4, 5.9], [25.7, 31.8, 42.2, 11.9, 8.5]]
+    drifts_wind: [[28.3, 37.2, 45.8, 12.4, 6.3], [29.7, 42.6, 51.8, 10.5, 4.2], [32.6, 43.9, 52.1, 12.7, 6.0]]
+    drifts_wet_elev: [[19.7, 25.2, 28.8, 10.3, 8.2], [22.2, 30.0, 36.6, 7.0, 5.7], [21.0, 28.0, 34.8, 6.2, 5.2]]
+    drifts_wet_wind: [[22.5, 29.5, 36.6, 11.8, 7.9], [26.0, 36.3, 42.4, 8.3, 5.0], [24.2, 35.8, 43.2, 7.0, 4.7]]
+    paired_wind_minus_elev:
+      drifts_balmoral: [+5.9, +7.4, +6.9]
+      drifts_braemar: [+8.9, +11.7, +12.1]
+      drifts_dalwhinnie: [+9.0, +10.5, +9.9]
+      drifts_cwmystwyth: [+1.3, +1.1, +0.8]
+      drifts_okehampton: [-2.6, -1.7, -2.5]
+      drifts_wet_balmoral: [+2.8, +3.8, +3.2]
+      drifts_wet_braemar: [+4.3, +6.3, +7.8]
+      drifts_wet_okehampton: [-0.3, -0.7, -0.5]
+  build_22_squares_normals: # 3,000 cells, 1,000 per height band, seeds 0, 1, 2
+    grass_drifts_wind_days: [[5.25, 21.85, 64.45], [2.65, 21.75, 69.75], [3.6, 24.55, 72.95]]
+    grass_drifts_wind_bare_cm: [[2.01, 3.17, 8.73], [1.39, 2.58, 10.05], [1.59, 2.68, 10.21]]
+    grass_drifts_wet_wind_days: [[6.0, 17.55, 54.5], [3.8, 18.8, 62.5], [3.4, 17.65, 63.35]]
+    grass_drifts_wet_wind_bare_cm: [[3.05, 5.16, 11.59], [2.55, 4.67, 14.91], [2.42, 4.23, 12.77]]
+    high_grass_days_vs_uniform:
+      drifts_wind: [-23.75, -17.35, -21.3]
+      drifts_wet_wind: [-33.7, -24.6, -30.9]
+    forest: identical to drifts_elev and drifts_wet_elev (transfer is zero under closed canopy)
+  rivers_195_build_gauges: # Engine directly on 195 build gauges, relief 240 mm, seeds 0, 1, 2
+    drifts_240_wind:
+      TWICE_cold: [1.2752, 1.2660, 1.2774]
+      TWICE_cold_vs_month_mean: [-0.0369, -0.0461, -0.0347]
+      WAITS_cold: [1.1834, 1.1842, 1.1850]
+      WAITS_cold_vs_month_mean: [-0.0132, -0.0124, -0.0116]
+      WAITS_cold_vs_elev: [-0.0020, -0.0029, -0.0020]
+      WAITS_findhorn: [2.852, 2.752, 2.827]
+    drifts_wet_240_wind:
+      TWICE_cold: [1.2686, 1.2515, 1.2784]
+      TWICE_cold_vs_month_mean: [-0.0435, -0.0606, -0.0337]
+      WAITS_cold: [1.1868, 1.1909, 1.1868]
+      WAITS_cold_vs_month_mean: [-0.0099, -0.0057, -0.0098]
+      WAITS_cold_vs_elev: [-0.0021, -0.0031, +0.0004]
+      WAITS_findhorn: [2.847, 2.725, 2.832]
+  limits: >
+    Station days here use 1981-2010 climate normals rather than 1971-2025
+    station records. Sheltering negative-lift valleys restores Balmoral and
+    Braemar and cuts exposed Dartmoor (Okehampton), but also leaves wet
+    valley stations (Dalwhinnie, Cwmystwyth) higher than elevation-only
+    drifts under drifts_wind (drifts_wet_wind brings Dalwhinnie close to
+    seen). Observed check 5.7 build ratios (swarm #35) and MIDAS build
+    station depths and wet-day persistence (swarm #45) remain pending CEDA exports.

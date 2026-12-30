@@ -290,12 +290,12 @@ rules:
     read: source
     how: 'an option. The limits are ForClim''s, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml)'
   snow on exposed ground and in hollows:
-    code: [engine.water.snow_patches, engine.water.snow_step, engine.water.snow_days_weather]
-    equation: 'Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover. Count snow-lying days on the exposed patch (>= 1 mm water).'
+    code: [engine.water.snow_patches, engine.water.snow_step, engine.water.snow_days_weather, engine.water.snow_exposure]
+    equation: 'Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Scale wind exposure from (1 + gust_height z) max(1 + hill_shear hill_lift, 0) between flat-ground 200 and 400 m bounds (reducing to the elevation ramp when hill_lift is zero or absent). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover; snow_patches also supports an experimental exposed-ground extra-thaw multiplier. Count snow-lying days on the exposed patch (>= 1 mm water).'
     status: prior
     cite: experiments/snow_drifts.yaml
     read: own
-    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet" (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); area split, transfer, relief, wet-day persistence and exposure ramp are priors.'
+    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet" (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); area split, transfer, relief, wet-day persistence and flat-ground exposure bounds are priors.'
     numbers: {31: longest month length in days, 29: leap-year February length, 12: months in a year, 4: leap-year cycle}
   worse years than recorded:
     code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]

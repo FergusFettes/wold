@@ -66,6 +66,25 @@ SNOW_EXPOSURE_M = (200.0, 400.0)
 _MONTH_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 
 
+def snow_exposure(elevation, hill_lift=None) -> np.ndarray:
+    """Wind exposure for snow drifting, 0 to 1, from height over sea level (m) and topographic `hill_lift`.
+
+    Combines the UK wind altitude factor (`gust_height`) with Taylor and Lee 1984 linear terrain speed-up and
+    valley shelter (`hill_shear`), scaled between flat-ground `SNOW_EXPOSURE_M` bounds so flat terrain
+    (`hill_lift=0` or `None`) reduces to the linear elevation ramp."""
+    z = np.maximum(np.asarray(elevation, float), 0.0)
+    lo, hi = SNOW_EXPOSURE_M
+    gh = VALUE["gust_height"]
+    u = 1.0 + gh * z
+    if hill_lift is not None:
+        lift = np.asarray(hill_lift, float)
+        if lift.ndim == 2 and u.ndim == 1:
+            u = u[:, None]
+        u = u * np.maximum(1.0 + VALUE["hill_shear"] * lift, 0.0)
+    u_lo, u_hi = 1.0 + gh * lo, 1.0 + gh * hi
+    return np.clip((u - u_lo) / (u_hi - u_lo), 0.0, 1.0)
+
+
 def snow_share(t, rule: str = "drawn_days"):
     """Share of the rain of a month at mean temperature `t` that falls as snow: all of a day's at -1 degC and none at 3.
 
