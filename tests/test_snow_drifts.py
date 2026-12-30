@@ -217,3 +217,12 @@ def test_rivers_monthly_runoff_accepts_daily_drift_snow():
         elevation=np.array([100.0, 500.0]), snow="drifts", snow_seed=0, settle=1,
     )
     assert q.shape == (2, 12) and np.isfinite(q).all() and (q >= 0).all()
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
+@pytest.mark.parametrize("height", [None, np.array([np.nan]), np.array([np.inf]), np.array([])])
+def test_daily_snow_requires_one_finite_height_per_place(rule, height):
+    p = _test_places([500.0])
+    p.elevation = height
+    with pytest.raises(ValueError, match="elevation"):
+        Engine(p, ["simple"], ["off"], ["off"], snow=rule)

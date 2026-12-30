@@ -600,6 +600,9 @@ class Engine:
             raise ValueError(f"unknown snow rule {self.snow!r}; choose from {eq.SNOW_RULES + eq.DAILY_SNOW_RULES}")
         if self.snow in eq.DAILY_SNOW_RULES and self.melt != "degree_days":
             raise ValueError(f"snow={self.snow!r} requires melt='degree_days', got {self.melt!r}")
+        if self.snow in eq.DAILY_SNOW_RULES:
+            if p.elevation is None or np.shape(p.elevation) != (len(p.names),) or not np.isfinite(p.elevation).all():
+                raise ValueError(f"snow={self.snow!r} requires a finite elevation for each place")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -932,11 +935,8 @@ class Engine:
             pers = eq.SNOW_WET_PERSIST if self.snow == "drifts_wet" else None
             weather, self._snow_ar = eq.snow_days_weather(M, self.snow_seed, self._snow_month, self._snow_ar, pers)
             self._snow_month += M
-            if p.elevation is not None:
-                lo, hi = eq.SNOW_EXPOSURE_M
-                exposure = np.clip((np.nan_to_num(np.asarray(p.elevation, float)) - lo) / (hi - lo), 0.0, 1.0)
-            else:
-                exposure = np.zeros(shape[1])
+            lo, hi = eq.SNOW_EXPOSURE_M
+            exposure = np.clip((np.asarray(p.elevation, float) - lo) / (hi - lo), 0.0, 1.0)
             transfer = np.ascontiguousarray(eq.SNOW_TRANSFER * exposure[None, :, None] * (1.0 - trees), float)
             melt_rate = np.ascontiguousarray(VALUE["melt_open"] - VALUE["melt_shade"] * trees, float)
             p_net = np.ascontiguousarray(pr_m[:, :, None, :] * (1.0 - catch[..., None]), float)

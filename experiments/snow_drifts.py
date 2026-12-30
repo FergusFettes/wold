@@ -2,6 +2,7 @@
 
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py rivers BASIN_CELLS.npz FLOW_DIR
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py engine BUILD_BASINS_195.npz
+NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py normals out/natural
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py cold
 NUMBA_NUM_THREADS=2 uv run python experiments/snow_drifts.py grid BUILD_ONLY.npz
 
@@ -227,9 +228,66 @@ def basins(path, folder, mode=None):
     compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score, mode)
 
 
+def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False):
+    """One settling year, then ten scored. Zero heights explicitly switch off exposure."""
+    from wold.engine import Engine, Places
+
+    n = len(elevation)
+    one = np.ones((n, 1))
+    heights = np.zeros_like(elevation) if uniform else elevation
+    p = Places(["c"] * n, ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=heights)
+    e = Engine(p, ["fine"], [table], ["off"], cover=cover, snow=snow, snow_seed=seed, snow_relief=relief)
+    e.year(clim)
+    q = np.zeros((n, 12))
+    days, depth = np.zeros(n), np.zeros(n)
+    for _ in range(10):
+        e.year(clim)
+        q += e.sent[0] / 10
+        if e.snow_days.shape[-1]:
+            covered = e.snow_days[0, :, 0]
+            days += covered.sum(1)
+            depth += (e.snow_bare[0, :, 0] * covered).sum(1)
+    assert np.abs(e.residual()).max() < 1e-7
+    bands = np.digitize(elevation, [200, 400])
+    cm = np.divide(depth, days, out=np.zeros(n), where=days > 0) / 1.2
+    return q, [np.median(days[bands == i]) / 10 for i in range(3)], [np.median(cm[bands == i]) for i in range(3)]
+
+
+def normals(store, mode=None):
+    """Sample only the build squares. Climate normals contain no snow observations."""
+    from wold.store import fetch, load_manifest
+
+    with (ROOT / "checks/data/haduk_split.csv").open() as f:
+        squares = sorted(r["square_100km"] for r in csv.DictReader(f) if r["part"] == "build")
+    m = load_manifest(store, "open")
+    assert len(squares) == 22 and m["res"] == 1000
+    x0, y0, x1, y1 = m["bounds"]
+    cells = []
+    for square in squares:
+        x, y = (int(i) * 100000 for i in square.split("_"))
+        bounds = max(x, x0), max(y, y0), min(x + 100000, x1), min(y + 100000, y1)
+        f = fetch(bounds, "open", store, groups=("static", "climate")).fields
+        land = f["land_fraction"] >= 0.5
+        rows = np.column_stack([f[k][land] for k in ("elevation", "tas", "pr", "pet")])
+        cells.append(rows[np.isfinite(rows).all(1)])
+    pool = np.vstack(cells)
+    bands = np.digitize(pool[:, 0], [200, 400])
+    rng = np.random.default_rng(0)
+    at = np.concatenate([rng.choice(np.flatnonzero(bands == i), 1000, replace=False) for i in range(3)])
+    sample = pool[at].astype(float)
+    clim = dict(zip(("tas", "pr", "pet"), np.split(sample[None, :, 1:], 3, axis=-1), strict=True))
+    for cover in ("grass", "forest"):
+        for label in ("uniform", "drifts", "drifts_wet"):
+            if cover == "forest" and label == "uniform":
+                continue
+            for seed in SEEDS:
+                uniform = label == "uniform"
+                _, days, cm = snow_run(clim, sample[:, 0], cover, "drifts" if uniform else label, seed, 240, "off", uniform)
+                print(cover, label, seed, np.round(days, 2), np.round(cm, 2), flush=True)
+
+
 def engine_basins(path, mode=None):
     """Score Engine(snow='drifts' | 'drifts_wet') directly on the 195 build gauges."""
-    from wold.engine import Engine, Places
 
     rows = {r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"}
     with np.load(path) as d:
@@ -239,11 +297,10 @@ def engine_basins(path, mode=None):
         real_m = d["real_m"].astype(float)
         tas, pr, pet = (np.nan_to_num(d[k].astype(float)) for k in ("tas", "pr", "pet"))
         ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
-        z = np.nan_to_num(d["elevation"].astype(float))
+        z = d["elevation"].astype(float)
         rock = rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])
 
     real = real_m[:, [11, 0, 1]].mean(1) / real_m[:, 5:8].mean(1)
-    bands = np.digitize(z, [200, 400])
     cold = km2 @ tas[:, [11, 0, 1]].mean(1) / km2.sum(1)
     low = cold <= np.quantile(cold, 0.1)
     findhorn = ids.index("7001")
@@ -251,7 +308,6 @@ def engine_basins(path, mode=None):
     share_twice = np.array(list(rivers.TWICE.values()))[rock][:, None]
     share_once = np.array(list(rivers.WAITS.values()))[rock][:, None]
     clim = {"tas": tas[None], "pr": pr[None], "pet": pet[None]}
-    one = np.ones((len(z), 1))
 
     def score(q_simple, q_off):
         out = {}
@@ -264,30 +320,10 @@ def engine_basins(path, mode=None):
         return out
 
     def run_arm(snow, seed=0, relief=240.0, use_elev=True):
-        p = Places(["c"] * len(z), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(z), 1), "silt_loam"), elevation=z if use_elev else None)
-        qs, days_yr, bare_cm = {}, None, None
+        qs = {}
         for tbl in ("simple", "off"):
-            e = Engine(p, ["fine"], [tbl], ["off"], cover="grass", snow=snow, snow_seed=seed, snow_relief=relief)
-            daily = snow in ("drifts", "drifts_wet")
-            e.year(clim)  # One settling year for every rule.
-            n_years = 10
-            q_acc = np.zeros((len(z), 12))
-            sd_acc = np.zeros((len(z), 12))
-            sb_num = np.zeros(len(z))
-            sb_den = np.zeros(len(z))
-            for _ in range(n_years):
-                e.year(clim)
-                q_acc += e.sent[0] / n_years
-                if e.snow_days.shape[-1]:
-                    sd_acc += e.snow_days[0, :, 0] / n_years
-                    sb_num += (e.snow_bare[0, :, 0] * e.snow_days[0, :, 0]).sum(1)
-                    sb_den += e.snow_days[0, :, 0].sum(1)
-            assert np.abs(e.residual()).max() < 1e-7
-            qs[tbl] = rivers.to_year(q_acc, yr_runoff)
-            if tbl == "off" and daily:
-                days_yr = [float(np.median(sd_acc.sum(1)[bands == i])) for i in range(3)]
-                bare = np.divide(sb_num, sb_den, out=np.zeros(len(z)), where=sb_den > 0) / 1.2
-                bare_cm = [float(np.median(bare[bands == i])) for i in range(3)]
+            q, days_yr, bare_cm = snow_run(clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev)
+            qs[tbl] = rivers.to_year(q, yr_runoff)
         return score(qs["simple"], qs["off"]), days_yr, bare_cm
 
     for rule in ("month_mean", "drawn_days"):
@@ -307,10 +343,10 @@ def engine_basins(path, mode=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("run", choices=["rivers", "engine", "grid", "cold"])
+    parser.add_argument("run", choices=["rivers", "engine", "normals", "grid", "cold"])
     parser.add_argument("paths", nargs="*")
     options = parser.add_mutually_exclusive_group()
     for mode in ("wet", "thaw"):
         options.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode)
     args = parser.parse_args()
-    {"rivers": basins, "engine": engine_basins, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)
+    {"rivers": basins, "engine": engine_basins, "normals": normals, "grid": grid, "cold": cold}[args.run](*args.paths, mode=args.mode)

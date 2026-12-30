@@ -24,7 +24,7 @@ def ground(monkeypatch):
 
     def read(store, bounds, r, c):
         one = np.ones((len(r), 3))
-        p = Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), one * [0, 1 / 3, 2 / 3], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"))
+        p = Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), one * [0, 1 / 3, 2 / 3], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"), elevation=f["elevation"][r, c])
         return p, {k: v[r, c] for k, v in f.items()}
 
     kinds = [{"name": n, "wetness": 0.2, "treeless": n == "water", "flood_days": 0.0, "scour": 0.0} for n in NAMES]
@@ -32,7 +32,7 @@ def ground(monkeypatch):
     monkeypatch.setattr(exchange, "fetch", lambda *a: types.SimpleNamespace(fields=f))
     monkeypatch.setattr(exchange, "read_cells", read)
     wet = np.random.default_rng(3).lognormal(0, 0.5, (120, 12))
-    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block=block, weather=lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
+    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block=block, weather=lambda y, r, c: {"tas": np.tile(f["tas"][0, 0], (len(r), 1)), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
 
 
 def crowns(v):
@@ -633,7 +633,13 @@ def _gone_on(make, at, end, block, path, cover):
     first.save(path, at)
     again.forcing(range(1))  # a tree model looks at the ground before it takes up its state
     assert again.load(path) == at
+    for (_, p), (_, q) in zip(first._engines(), again._engines(), strict=True):
+        assert p._snow_month == q._snow_month and p._snow_ar == q._snow_ar
+        np.testing.assert_array_equal(p._snow_excess, q._snow_excess)
     a, b = on(whole, range(at, end)), on(again, range(at, end))
+    for (_, p), (_, q) in zip(whole._engines(), again._engines(), strict=True):
+        np.testing.assert_array_equal(p.snow_days, q.snow_days)
+        np.testing.assert_array_equal(p.snow_bare, q.snow_bare)
     assert all(set(x) == set(y) and all(np.array_equal(x[k], y[k], equal_nan=True) for k in x) for x, y in zip(a, b, strict=True))
     assert all(np.array_equal(p.books, q.books) and all(np.array_equal(v, q.state[k]) for k, v in p.state.items()) for (_, p), (_, q) in zip(whole._engines(), again._engines(), strict=True))
     return whole, again
@@ -641,7 +647,8 @@ def _gone_on(make, at, end, block, path, cover):
 
 @pytest.mark.parametrize("peat", [False, True])
 @pytest.mark.parametrize("more", [{}, {"block": 5, "yearly_level": True}, {"worked": 7, "held": 2, "block": 2}, {"deep": "low"}])
-def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more):
+@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet"])
+def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more, snow):
     from wold.sources.ground import ROCK_UNITS, SUPERFICIAL
 
     (tmp_path / "store/open").mkdir(parents=True)
@@ -653,7 +660,10 @@ def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypat
     monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c: (lambda p, g: (dataclasses.replace(p, rock=["clay"] * len(r)), g))(*read(s, b, r, c)))
     bog = np.zeros((10, 5, 5))
     bog[1:, 0, :2], bog[5:, 2] = 0.6, 1.2
-    how = {"block": 1} | more
+    if snow != "month_mean":
+        f["elevation"][:] = 500
+        f["tas"][..., [0, 1, 10, 11]] = -3
+    how = {"block": 1, "snow": snow} | more
     block = how.pop("block")
     make = lambda **k: ground(block, **how, **({"grown": parted(bog)} if peat else {}), **k)  # noqa: E731
     make_all = lambda: _long(make())  # noqa: E731
@@ -661,7 +671,15 @@ def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypat
     cover = lambda y: np.random.default_rng(y).random((2, 3, classes))  # noqa: E731
     for at in (90, 110):
         whole, _ = _gone_on(make_all, at, 130, block, tmp_path / "water", cover)
+        if peat and snow != "month_mean":
+            assert np.all(whole.mire.places.elevation == 500)
+            assert whole.mire._snow_excess.max() > 0
     assert (tmp_path / "water").stat().st_size < 200_000 and not (tmp_path / "water.tmp").exists()
+    if snow != "month_mean":
+        said, arrays = exchange.read_memory(tmp_path / "water", whole.settings())
+        del arrays["water.snow_ar"]
+        with pytest.raises(ValueError, match="daily snow memory"):
+            make_all()._recall(said, arrays)
     if "deep" in more:
         assert (whole.engine._free > 0).any()
     with pytest.raises(ValueError, match="stands at the end of year 129"):
