@@ -377,7 +377,7 @@ def main() -> None:
     bed = np.nan_to_num(sf["bedrock_class"]).astype(int)
     sup = np.nan_to_num(sf["superficial_class"]).astype(int)
     bchalk = bare_chalk({"bedrock_class": bed, "superficial_class": sup})
-    if sys.argv[1] != "-":
+    if args[0] != "-":
         gauge_section(flows_dir, net, bed, sup, bchalk)
     if carri_dir is not None and carri_dir.exists():
         carri_section(carri_dir)

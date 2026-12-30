@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import yaml
 from bare_chalk_floor import station_record
+from boxford_stage import WEED_SEASON
 from flood_winters import basin
 from open_floor import BANKFULL, permeable
 from scipy.spatial import cKDTree
@@ -42,7 +43,7 @@ def streams(store, lines, points, p, fields, rec):
     through = np.zeros_like(p.area)
     wet = rec.pr.mean(2) / rec.pr.mean((0, 2))
     flows = np.zeros((*wet.shape, 12))
-    heads = {k: np.full_like(flows, np.inf) for k in ("old", "bare")}
+    heads = {k: np.full_like(flows, np.inf) for k in ("old", "bare", "old_weed2", "bare_weed2")}
     near = np.zeros(len(points))
     for j, (name, x, y) in enumerate(points):
         top = int((net.bounds[3] - y) // 1000) * per
@@ -67,9 +68,16 @@ def streams(store, lines, points, p, fields, rec):
         rr, cc, weights = basin(net, x, y)
         deep = rivers.depth(q.mean(), q.mean(), net.slope[at])
         through[j, h] = TEXTURES[p.texture[j, h]][2]
-        for key, ratio in (("old", bankfull_ratio(np.average(chalk[rr, cc], weights=weights), BANKFULL)),
-                           ("bare", bankfull_ratio(np.average(bare[rr, cc], weights=weights), geometric=True))):
-            heads[key][:, j] = under_plain(flows[:, [j]], [deep], lag(500*p.area[j, h]), ratio)[:, 0]
+        ch = float(np.average(chalk[rr, cc], weights=weights))
+        bc = float(np.average(bare[rr, cc], weights=weights))
+        rough = 1.0 + ch * WEED_SEASON
+        for key, ratio, r_scale in (
+            ("old", bankfull_ratio(ch, BANKFULL), 1.0),
+            ("bare", bankfull_ratio(bc, geometric=True), 1.0),
+            ("old_weed2", bankfull_ratio(ch, BANKFULL), rough),
+            ("bare_weed2", bankfull_ratio(bc, geometric=True), rough),
+        ):
+            heads[key][:, j] = under_plain(flows[:, [j]], [deep], lag(500*p.area[j, h]), ratio, roughness=r_scale)[:, 0]
             print(name, key, float(ratio), heads[key][:, j].mean())
     return near, through, flows, heads
 
@@ -105,12 +113,19 @@ def main(store, lines, out, years="300", only=None):
         ("up_old", "old", True, through),
         ("up_bare", "bare", True, through),
         ("chalk_springs", "old", True, chalk_floor(p)),
+        ("chalk_old_weed2", "old_weed2", True, chalk_floor(p)),
+        ("chalk_bare_weed2", "bare_weed2", True, chalk_floor(p)),
     ]
-    if only and only not in {a[0] for a in arms}:
-        raise ValueError(f"unknown arm {only}")
+    if only:
+        wanted = set(only.split(","))
+        unknown = wanted - {a[0] for a in arms}
+        if unknown:
+            raise ValueError(f"unknown arm {sorted(unknown)}")
+    else:
+        wanted = None
     rows = []
     for arm, key, up, floor in arms:
-        if only and arm != only:
+        if wanted and arm not in wanted:
             continue
         for supply, rain in SUPPLY.items():
             engine = Engine(replace(p, near=near, through=floor), ["simple"]*n, ["limited"]*n, ["grass"]*n,
