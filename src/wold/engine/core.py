@@ -94,7 +94,7 @@ class Places:
     tight: np.ndarray | None = None  # (places, habitats), true where what lies under the soil cannot carry the rain away, so that water stands on it. Needs `to_channel`
     perch: np.ndarray | None = None  # (places, habitats), depth (m) of a layer in the subsoil that lets little water down; 0 for none. Needs `to_channel`
     perch_leak: np.ndarray | None = None  # (places, habitats), mm a day it lets down to the water table
-    slab_k: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), sideways conductivity (m a day) of mineral soil over a tight or perched floor; None takes the texture's own
+    slab_k: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), sideways conductivity (m a day) of mineral soil over a tight or perched floor; None or NaN takes the texture's own
     moss: np.ndarray | None = None  # (places, habitats), true where the cover is bog moss, which evaporates less over a deep table. Needs a floor
     bog: np.ndarray | None = None  # (places,) or (places, habitats), true on bog peat. `Engine` gives it a floor, loose peat and moss where no trees stand
     to_channel: np.ndarray | None = None  # (places,), mean distance of the land to a channel, m; bogs need it
@@ -132,10 +132,11 @@ def _fixed(habitats: list[str]) -> list[float]:
     return [FIXED_INDEX[h.split(", ")[0]] for h in habitats]
 
 
-def _local_length(p: Places, name: str = "slab_length") -> np.ndarray:
+def _slab_field(p: Places, name: str) -> np.ndarray:
     local = np.asarray(getattr(p, name), float)
-    if local.shape != p.area.shape or np.any(~np.isnan(local) & ((local <= 0) | ~np.isfinite(local))):
-        raise ValueError(f"`{name}` needs a positive finite length or NaN per place and habitat")
+    # Ground can gain a leading run axis on reshape. Drainage stays one value per place and habitat.
+    if local.shape != p.area.shape[-2:] or np.any(~np.isnan(local) & ((local <= 0) | ~np.isfinite(local))):
+        raise ValueError(f"`{name}` needs a positive finite value or NaN per place and habitat")
     return local
 
 
@@ -797,17 +798,15 @@ class Engine:
         """Yield and storage time of water standing in soil `deep` m thick, that leaves through the soil to a channel."""
         k, sy = np.moveaxis(_look(p.texture, (2, 3)), -1, 0)
         if p.slab_k is not None:
-            slab = np.asarray(p.slab_k, float)
-            if not (slab[np.isfinite(slab)] > 0).all():
-                raise ValueError("`slab_k` must be over 0 where given")
+            slab = _slab_field(p, "slab_k")
             k = np.where(np.isfinite(slab), 1000 * slab, k)
         length = 2 * np.where(np.asarray(p.to_channel, float) > 0, p.to_channel, 1.0)[..., None]
         if p.slab_length is not None:
-            local = _local_length(p)
+            local = _slab_field(p, "slab_length")
             length = np.where(np.isnan(local), length, local)
         downhill = length
         if p.slope_length is not None:
-            local = _local_length(p, "slope_length")
+            local = _slab_field(p, "slope_length")
             downhill = np.where(np.isnan(local), length, local)
         a_day = k / 1000 * (math.pi**2 * np.maximum(deep, 1e-6) / (4 * length**2) + (0.0 if p.slope is None else p.slope) / downhill) / sy
         return {"held_yield": sy, "seep_days": 1 / a_day}
