@@ -17,6 +17,7 @@ import numpy as np
 
 from wold.engine import Engine, Places
 from wold.engine.core import STEPS
+from wold.engine.held import PERCH_SPREAD
 from wold.engine.params import COVER_TEXTURE, ROCK_TEXTURE
 from wold.engine.site import named
 from wold.grid import Grid
@@ -37,11 +38,12 @@ SETTINGS = [(SIDE, SOIL_M, "sun", False), (0.09, SOIL_M, "sun", False), (2.2, SO
 
 
 def depths(climate, tan, way, texture, side, soil, seed, double=False, leaks=LEAKS):
-    """Mean depth to water by month over YEARS drawn years, m, no deeper than the soil: (places, leaks, 12). `climate`: tas, pr, pet, (places, 12)."""
-    n, m = len(tan), len(leaks)
+    """Mean depth to water by month over YEARS drawn years, m, no deeper than the soil: (places, leaks, 12). `leaks`: the same for all, or (places, leaks). `climate`: tas, pr, pet, (places, 12)."""
+    leaks = np.broadcast_to(leaks, (len(tan), np.shape(leaks)[-1]))
+    n, m = leaks.shape
     long = lambda v: np.repeat(np.asarray(v), m, 0)  # noqa: E731
     one = np.ones((n * m, 1))
-    p = Places([""] * (n * m), ["steep"], one, soil * one, 1000 * one, 0 * one, long(texture)[:, None], slope=long(tan)[:, None], to_channel=long(way), perch=soil * one, perch_leak=np.tile(leaks, n)[:, None], slab_k=side * one)
+    p = Places([""] * (n * m), ["steep"], one, soil * one, 1000 * one, 0 * one, long(texture)[:, None], slope=long(tan)[:, None], to_channel=long(way), perch=soil * one, perch_leak=leaks.reshape(-1, 1), slab_k=side * one)
     e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass", steps=STEPS | {"simple": 20}, double_slope=double)
     rng, total = np.random.default_rng(seed), 0.0
     c = {k: long(v) for k, v in climate.items()}
@@ -180,44 +182,133 @@ def country(store, raw):
 
 
 def one(job):
-    climate, tan, way, texture, setting, seed = job
+    climate, tan, way, texture, leaks, setting, seed = job
     side, soil, asked, double = setting
-    d = depths({"tas": climate["tas"], "pr": climate["pr"], "pet": climate[asked]}, tan, way, texture, side, soil, seed, double)
+    d = depths({"tas": climate["tas"], "pr": climate["pr"], "pet": climate[asked]}, tan, way, texture, side, soil, seed, double, leaks)
     return np.stack([d[..., s].mean(-1) for s in SEASONS.values()], 1).astype("f2")
 
 
-def run(pool, s, pick, setting, seeds):
-    """(squares, parts, seasons, leaks) depth to water, the mean of the seeds."""
+def run(pool, s, pick, setting, seed, leaks=LEAKS):
+    """Depth to water, (squares, parts, seasons, leaks); `leaks` the same for all, or (squares, leaks)."""
     i, k = np.repeat(pick, 5), np.tile(np.arange(5), len(pick))
     bits = np.array_split(np.arange(len(i)), max(1, len(i) // 400))
-    total = 0.0
-    for seed in seeds:
-        jobs = [({v: s[v][i[b]] for v in ("tas", "pr", setting[2])}, s["tan"][i[b], k[b]], s["way"][i[b], k[b]], s["texture"][i[b]], setting, seed) for b in bits]
-        total = total + np.concatenate(list(pool.map(one, jobs))).astype(float)
-    return (total / len(seeds)).reshape(len(pick), 5, len(SEASONS), len(LEAKS)).astype("f2")
+    leaks = np.broadcast_to(leaks, (len(pick), np.shape(leaks)[-1]))
+    jobs = [({v: s[v][i[b]] for v in ("tas", "pr", setting[2])}, s["tan"][i[b], k[b]], s["way"][i[b], k[b]], s["texture"][i[b]], leaks[b // 5], setting, seed) for b in bits]
+    return np.concatenate(list(pool.map(one, jobs))).reshape(len(pick), 5, len(SEASONS), -1)
 
 
 def grow(store, raw, out, squares, first="0", last="99"):
-    """N squares drawn evenly from hills and from the rest, by each of SETTINGS from `first` to `last`, seed 0; 0 for every square by the first setting."""
+    """N squares drawn evenly from hills and from the rest, by each of SETTINGS from `first` to `last`, seed 0; 0 for every square by the first setting, at the two ends of its own range alone."""
     s, n, t = country(store, raw), int(squares), time.time()
     rng = np.random.default_rng(1)
     pick = np.arange(len(s["row"])) if n == 0 else np.sort(np.concatenate([rng.permutation(np.flatnonzero(on))[: n // 2] for on in (s["high"], ~s["high"])]))
     with ProcessPoolExecutor(CORES) as pool:
         if n == 0:
-            got = {"0": run(pool, s, pick, SETTINGS[0], [0])}
+            got = {"0": run(pool, s, pick, SETTINGS[0], 0, np.array([v[0] for v in KINDS.values()])[s["kind"]])}
         else:
             got = {}
             for i, v in enumerate(SETTINGS):
                 if int(first) <= i <= int(last):
-                    got[str(i)] = run(pool, s, pick, v, [0])
+                    got[str(i)] = run(pool, s, pick, v, 0)
                     print(v, f"{time.time() - t:.0f} s", flush=True)
             if int(first) == 0:
-                got |= {f"seed {k}": run(pool, s, pick, SETTINGS[0], [k]) for k in (1, 2)}
+                got |= {f"seed {k}": run(pool, s, pick, SETTINGS[0], k) for k in (1, 2)}
     np.savez(out, pick=pick, **{k: v[pick] for k, v in s.items() if k not in ("tas", "pr", "warmth", "sun")}, spare=(s["pr"] - s["sun"]).sum(-1)[pick] / 365.25, **got)
 
+
+CLASSES = ("wet whatever the leak", "free whatever the leak", "decided by the leak")
+
+
+def ranges(kind, fine, arm):
+    """The least and most leak of each square, mm a day: by all sources, by flows alone; "named": till with a fine first-named topsoil taken as clayey (issue 117); "pan": hard rock as tight as till, for a pan none has measured;
+    "alike": no kind told, two soils in three within a third to three times 1 mm a day (hill_ground.yaml), tenth to nine tenths."""
+    names = list(KINDS)
+    if arm == "alike":
+        return np.broadcast_to(np.exp(1.2816 * PERCH_SPREAD * np.array([-1, 1])), (len(kind), 2))
+    if arm == "named":
+        kind = np.where((kind == names.index("other till")) & fine, names.index("clayey till"), kind)
+    ends = np.array([v[arm == "flows"] for v in KINDS.values()])[kind]
+    if arm == "pan":
+        ends[kind == names.index("hard rock"), 0] = KINDS["other till"][0][0]
+    return ends
+
+
+def classed(most_leak, ends):
+    """A place in CLASSES for each (squares, parts), from the largest leak that leaves it wet."""
+    return np.where(most_leak >= ends[:, 1:], 0, np.where(most_leak < ends[:, :1], 1, 2))
+
+
+def score(store, path):
+    z, names = np.load(path), list(KINDS)
+    w, high, kind = np.repeat(z["share"][:, None], 5, 1), z["high"], z["kind"]
+    zones = {"hills": high, "low ground": ~high}
+    m = {(k, season): most(z[k][:, :, j].astype(float)) for k in z.files if z[k].ndim == 4 for j, season in enumerate(SEASONS)}
+    parts = lambda c, on, n=3: " ".join(f"{100 * w[on][c[on] == i].sum() / w[on].sum():5.1f}" for i in range(n))  # noqa: E731
+    base = {arm: ranges(kind, z["fine"], arm) for arm in ("all", "flows", "named", "pan", "alike")}
+    print("% of ground off the river: wet, free, decided")
+    for zone, on in zones.items():
+        print(f"\n{zone}: {on.sum()} squares; spare rain, mm a day, tenth, middle, nine tenths {np.percentile(z['spare'][on], [10, 50, 90]).round(1).tolist()}; largest leak that leaves it wet, winter {np.percentile(m['0', 'winter'][on], [10, 50, 90]).round(2).tolist()}, summer {np.percentile(m['0', 'summer'][on], [10, 50, 90]).round(2).tolist()}")
+        for season in SEASONS:
+            for arm, ends in base.items():
+                print(f"  {season}, {arm:6} {parts(classed(m['0', season], ends), on)}")
+        for k in ("seed 1", "seed 2", *map(str, range(1, len(SETTINGS)))):
+            print(f"  winter, {k if 'seed' in k else SETTINGS[int(k)]}: all {parts(classed(m[k, 'winter'], base['all']), on)}; flows {parts(classed(m[k, 'winter'], base['flows']), on)}")
+        for at in (0.2, 0.4):
+            v = most(z["0"][:, :, 0].astype(float), at)
+            print(f"  winter, wet if within {at} m: all {parts(classed(v, base['all']), on)}; flows {parts(classed(v, base['flows']), on)}")
+        for arm in ("all", "flows"):
+            c = classed(m["0", "winter"], base[arm])
+            d = z["0"][:, :, 0].astype(float)
+            at = lambda x: np.clip(np.searchsorted(LEAKS, x), 1, len(LEAKS) - 1)  # noqa: E731
+            def depth(x):
+                i = at(x)[:, None, None]
+                lo, hi = (np.take_along_axis(d, np.broadcast_to(j, (*d.shape[:2], 1)), -1)[..., 0] for j in (i - 1, i))
+                part = np.clip((np.log(x) - np.log(LEAKS[at(x) - 1])) / (np.log(LEAKS[at(x)]) - np.log(LEAKS[at(x) - 1])), 0, 1)[:, None]
+                return lo + (hi - lo) * part
+            moves = depth(base[arm][:, 1]) - depth(base[arm][:, 0])
+            print(f"  {arm}: the range moves winter water by over 0.1 m on {100 * w[on][moves[on] > 0.1].sum() / w[on].sum():.0f} %, over 0.3 on {100 * w[on][moves[on] > 0.3].sum() / w[on].sum():.0f}")
+            for i, name in enumerate(names):
+                q = on & (kind == i)
+                if q.any():
+                    print(f"    {name:22} {100 * w[q].sum() / w[on].sum():5.1f} % of it; {parts(c, q)}; holds {100 * w[q][c[q] == 2].sum() / w[on][c[on] == 2].sum():5.1f} % of the decided; wet to {np.percentile(m['0', 'winter'][q], [10, 50, 90]).round(2).tolist()} mm a day")
+        middle = {arm: np.sqrt(base[arm].prod(-1))[:, None] for arm in ("all", "flows")}
+        wet = lambda k, leak: m[k, "winter"] >= leak  # noqa: E731
+        for arm in ("all", "flows"):
+            lo, hi, mid = base[arm][:, :1], base[arm][:, 1:], middle[arm]
+            flips = {"leak, least to most": wet("0", lo) != wet("0", hi), "side flow, 0.81 to 6": wet("0", mid) != wet("3", mid), "side flow, 0.09 to 6": wet("1", mid) != wet("3", mid), "soil, 0.35 to 1 m": wet("4", mid) != wet("5", mid), "evaporation": wet("0", mid) != wet("8", mid)}
+            print(f"  {arm}: % of ground whose class turns, each alone, leak else at its middle:", {k: round(100 * w[on][v[on]].sum() / w[on].sum(), 1) for k, v in flips.items()})
+    scots = z["row"] < 690
+    print("\nissue 117, till north of 540 km, hills and low ground: % of the ground there; called other till, of that with a fine first-named topsoil")
+    for zone, on in zones.items():
+        q, till = on & scots, kind == names.index("other till")
+        print(f"  {zone}: {100 * w[q & till].sum() / w[q].sum():.1f}, {100 * w[q & till & z['fine']].sum() / w[q & till].sum():.1f}; all {parts(classed(m['0', 'winter'], base['all']), q)}, named {parts(classed(m['0', 'winter'], base['named']), q)}")
+        ends = {"flows": base["flows"], "flows, named": np.where((till & z["fine"])[:, None], KINDS["clayey till"][1], base["flows"])}
+        print("   ", {k: parts(classed(m["0", "winter"], v), q & till) for k, v in ends.items()}, "on that till")
+
+
+def draw(store, path, to):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
+    z = np.load(path)
+    d, w = z["0"][:, :, 0], z["share"]
+    wet = d <= WET_M
+    c = np.stack([wet[..., 1], ~wet[..., 0], wet[..., 0] & ~wet[..., 1]])  # classes, squares, parts
+    for zone, on in {"hills": z["high"], "low ground": ~z["high"], "all": w > 0}.items():
+        print(f"{zone}: {on.sum():,} squares; wet, free, decided {[round(100 * float((v[on].mean(-1) * w[on]).sum() / w[on].sum()), 1) for v in c]}")
+    out = np.full((1230, 660), np.nan)
+    out[z["row"], z["col"]] = c.mean(-1).argmax(0)
+    fig, ax = plt.subplots(figsize=(6.6, 11.4))
+    colours = ("#2b6ca3", "#e3c87a", "#b8433c")
+    ax.imshow(out, cmap=ListedColormap(colours), vmin=-0.5, vmax=2.5, interpolation="nearest")
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=v) for v in colours], CLASSES, loc="upper right", frameon=False)
+    ax.set_title("Hill soil in winter: does the leak under it decide?\nCommonest class of each square's five parts; rivers' ground left out", fontsize=10, loc="left")
+    ax.axis("off")
+    fig.savefig(to, dpi=130, bbox_inches="tight")
 
 
 if __name__ == "__main__":
     t = time.time()
-    {"window": window, "grow": grow}[sys.argv[1]](*sys.argv[2:])
+    {"window": window, "grow": grow, "score": score, "draw": draw}[sys.argv[1]](*sys.argv[2:])
     print(f"{time.time() - t:.0f} s")
