@@ -1,0 +1,29 @@
+issue: 6
+status: building
+question: "Water shows where what arrives from above is more than the ground can carry sideways, q a > T s. Mapped on seven days at seven flows, does one small catchment give one T? If it does, T beyond what the soil can carry must be the rock's"
+run: |
+  uv run python experiments/moving_sources.py check HEIGHTS MAPS
+  uv run python experiments/moving_sources.py known HEIGHTS MAPS
+  uv run python experiments/moving_sources.py score HEIGHTS MAPS GAUGES
+inputs: "Jensen, McGuire and Prince 2017, wet networks of six forested Appalachian catchments on seven days each (doi 10.7294/17912018, CC0), the build part of stream-split.csv alone. Heights: USGS 3DEP lidar, 1 m, public domain; sfp70 from two neighbouring surveys, one raised 0.09 m to meet the other. Flow: the gauges' own daily series for fnw37, hb42 and cwt12"
+dates: "the GPS clock of each day's channel heads gives day and year of all 42 surveys, so no length was used to date one. 10 and 16 May 2016 at cwt12 are not swapped by it. The librarian's table of runoff by survey is not used, for it was matched by length"
+not blind: "the extent of each day's lines and the number of pieces in them were seen in the file headers. No length, and no survey beside another"
+
+ground: "heights smoothed over 2 m, cells of 2 m, hollows filled, steepest way down; slope over 20 m of the path down. A valley cell drains 0.1 ha or more, and is wet where a wet line passes within 6 m"
+T: "in mm a day x ha over slope, for the width that a valley's water flows through is not known. Such a T can be set beside itself, not beside a soil's conductivity"
+maps, step 2:  # check
+  in the valleys: "yes. The mapped lines lie 1.0 to 2.2 m in the middle from a valley line of 0.5 ha in five catchments, 2.9 in sfp70; within 10 m on 86 to 99 %. No shift of all lines does better by more than 4 m. Area at the lowest point 12, 33, 39, 42, 25 and 66 ha, by name 12, 33, 37, 42, 25 and 70"
+  what a head's place is worth: "area over slope at the tops moves 1.0 to 1.2 times in the middle by 0.1 or 0.3 m of error in the heights or cells of 4 m, 1.1 to 1.4 by cells of 10 m; 10 m along the valley 1.1 to 1.8, 25 m 1.3 to 2.7, but 14 downhill in cwt33, where side springs meet the main stream"
+  so: "height error alone does not reach three times in the middle. Single tops beside a main stream can be wrong by a hundred, so the test is on cells along valleys and not on heads"
+known answers: "a T that is given comes back within 1.8 times over a hundredfold range of flow, with area out by a third; one that goes as flow to 0.5 comes back as 0.48 to 0.50. Area alone tells made-up wet from dry at 0.81 to 0.97, so slope has little room to add"
+
+marks:
+  1, one T: "fnw37 and hb42: the T that gives each day's wet length differs by three times or less over the seven days"
+  2, size: "in both, one T set on the middling flow misses the other days' length by less, and overlaps the wet cells by more, than the same network every day, one drained area, and length as a power of flow taken from the other two gauged catchments and laid by area"
+  3, order, all six, no flow: "among valley metres wet on some days and dry on others, area over slope ranks a wet one above a dry one oftener than area does, by 0.02 or more in five of six, and oftener than how many of the other days it was wet in four of six"
+expected:
+  1: "FAIL. T goes as flow to 0.6 or so, and differs by 5 to 20 times: networks grow more slowly than flow, as I recall from the literature"
+  2: "FAIL. One T foretells too much growth; the power of flow does better"
+  3: "FAIL. Slope adds under 0.02, and where it was wet on other days tells far more, 0.85 to 0.65"
+  two surveys: "T as a power of flow mends the length, but that is a curve fitted and no property of the ground"
+if it sinks: "the way a head moves gives no carrying power, and no leak"
