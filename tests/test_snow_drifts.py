@@ -144,6 +144,13 @@ def _cold_climate(n):
 
 
 @pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
+@pytest.mark.parametrize("melt", ("forclim", "unknown"))
+def test_daily_snow_requires_degree_days(rule, melt):
+    with pytest.raises(ValueError, match="degree_days"):
+        Engine(_test_places([300.0]), ["simple"], ["off"], ["off"], snow=rule, melt=melt)
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
 @pytest.mark.parametrize("soil", ("simple", "detailed"))
 @pytest.mark.parametrize("cover", ("grass", "forest"))
 def test_engine_daily_snow_conserves_water_and_matches_month_by_month(rule, soil, cover):

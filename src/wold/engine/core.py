@@ -598,6 +598,8 @@ class Engine:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
         if self.snow not in eq.SNOW_RULES + eq.DAILY_SNOW_RULES:
             raise ValueError(f"unknown snow rule {self.snow!r}; choose from {eq.SNOW_RULES + eq.DAILY_SNOW_RULES}")
+        if self.snow in eq.DAILY_SNOW_RULES and self.melt != "degree_days":
+            raise ValueError(f"snow={self.snow!r} requires melt='degree_days', got {self.melt!r}")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])

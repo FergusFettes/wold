@@ -176,11 +176,19 @@ engine rules on 195 build gauges:
     release default stays snow="month_mean"). Exposure uses Places.elevation
     (linear ramp from 200 to 400 m) and is suppressed by canopy cover
     (1 - trees), while canopy shade slows melt (Kuusisto 1980). Default
-    drift relief is 240 mm water (~2 m at 120 kg/m3), which still gives
-    zero September accumulation trend (0.00 mm/yr, 6.3 to 6.7 of 30
-    Septembers with snow) at -3 degC and 320 mm a month. Engine exposes
+    drift relief is 240 mm water (~2 m at 120 kg/m3). Both daily rules
+    require melt="degree_days". Engine exposes
     monthly snow_days (exposed cover >= 1 mm) and snow_bare (mean exposed
     water equivalent on covered days, mm) while keeping water balance exact.
+  cold_240:
+    run: uv run python experiments/snow_drifts.py cold
+    case: January -3 degC, 320 mm each month, 500 m, transfer 0.6, seeds 0 to 2
+    uniform_septembers_with_snow_of_30: [4, 7, 7]
+    drift_septembers_with_snow_of_30: [6, 7, 7]
+    change_in_count: [2, 0, 0]
+    drift_september_mm_per_year: [0.0, 0.0, 0.0] # last minus first over 29 years
+    exposed_days_per_year: [230.62, 233.24, 231.52]
+    change_from_uniform_days: [-10.52, -10.76, -10.76]
   sample: >
     All 195 build gauges of checks/data/river_gauges.csv (23,582 1 km cells,
     1,510 at 400 m and above, up to 913 m; coldest 20 basins span 0.50 to
@@ -190,14 +198,28 @@ engine rules on 195 build gauges:
     National River Flow Archive open web service, build gauges only.
     Scored under both TWICE (table="simple", 47 d, as in snow_rivers.py)
     and WAITS (table="off", 97 d, current rivers.py).
-  baselines:
+  schedule_check:
+    method: >
+      At b4bf15c monthly rules settled for three years and scored one.
+      Daily rules settled for one and scored ten. Repeated both monthly
+      baselines on both schedules and kept the original daily scores.
+      Below are coldest-20 median error factors before and after matching.
+    TWICE_month_mean: [1.312124, 1.312114]
+    TWICE_drawn_days: [1.329994, 1.329986]
+    WAITS_month_mean: [1.196628, 1.196628]
+    WAITS_drawn_days: [1.209012, 1.209012]
+    result: >
+      Matching lowers each TWICE baseline by less than 0.000010 and leaves
+      WAITS unchanged. Both 240 mm rules still beat both baselines in all
+      three seeds. The smallest original gain over month_mean was 0.0027.
+  baselines: # Both schedules agree at the precision shown.
     month_mean:
       TWICE: [1.2282, 1.3121, 1.312, 2.640] # all, coldest 20, cold model/seen, Findhorn
       WAITS: [1.2241, 1.1966, 1.197, 2.627]
     drawn_days:
       TWICE: [1.2313, 1.3300, 1.330, 3.293]
       WAITS: [1.2301, 1.2090, 1.209, 3.115]
-  paired: # Engine directly, 10 years after 1 settle year, seeds 0, 1, 2; exact water balance (<1e-7)
+  paired: # Original differences against the three-year settling baselines. Daily rules scored 10 years after 1 settle year, seeds 0, 1, 2; exact water balance (<1e-7)
     daily_uniform: # snow="drifts" with elevation=None
       days_by_band: [[5.6, 22.1, 53.0], [3.0, 21.1, 58.6], [3.9, 24.3, 60.05]]
       bare_cm_by_band: [[2.09, 4.10, 7.85], [1.43, 3.31, 7.20], [1.72, 3.45, 7.57]]

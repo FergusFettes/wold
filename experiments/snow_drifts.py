@@ -32,7 +32,7 @@ ROOT = Path(__file__).parents[1]
 SEEDS = range(3)
 # Prior sensitivity to extra melt on the exposed patch, with and without drifts.
 ARMS = [(strength, relief, 0.0) for strength, relief in
-        ((0.0, np.inf), (0.5, np.inf), (0.6, np.inf), (0.8, np.inf), (0.6, 120.0))]
+        ((0.0, np.inf), (0.5, np.inf), (0.6, np.inf), (0.8, np.inf), (0.6, 120.0), (0.6, 240.0))]
 THAW = [(strength, 120.0, extra) for strength in (0.0, 0.6) for extra in (0.0, 0.25, 0.5, 1.0)]
 
 
@@ -269,9 +269,8 @@ def engine_basins(path, mode=None):
         for tbl in ("simple", "off"):
             e = Engine(p, ["fine"], [tbl], ["off"], cover="grass", snow=snow, snow_seed=seed, snow_relief=relief)
             daily = snow in ("drifts", "drifts_wet")
-            for _ in range(1 if daily else 3):
-                e.year(clim)
-            n_years = 10 if daily else 1
+            e.year(clim)  # One settling year for every rule.
+            n_years = 10
             q_acc = np.zeros((len(z), 12))
             sd_acc = np.zeros((len(z), 12))
             sb_num = np.zeros(len(z))
