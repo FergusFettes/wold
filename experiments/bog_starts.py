@@ -58,7 +58,7 @@ def _parse(arm: str):
     bp = "bp" in extra
     ds = "ds" in extra
     assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds"}
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -98,6 +98,24 @@ def mark(table):
     for name in list(rows[0])[2:]:
         print(name)
         bog_mark.time(z, np.array([float(q[name] or "nan") for q in rows]), np.random.default_rng(1))
+
+
+def _warmest(arm):
+    return np.inf if "unlimited" in arm.split(":") else peat.BLANKET_WARMEST
+
+
+def _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m):
+    # All arms share one set of squares. Only skip summers too warm for every arm.
+    limit = max(map(_warmest, arms))
+    active = (tight_m | hill_m).any(1)
+    if np.isfinite(limit):
+        with np.load(path) as z:
+            _, at_fn = nation.take(z, s_all)
+        ever_cool = np.zeros(len(s_all), bool)
+        for age in range(peat.START, 0, -100):
+            ever_cool |= at_fn(age)["tas"].max(-1) <= limit
+        active &= ever_cool
+    return active | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
 
 
 def _one(args):
@@ -148,7 +166,8 @@ def _one(args):
         1,
         seed=seed,
         washes=peat.WASHED,
-        warmest=peat.BLANKET_WARMEST,
+        warmest=_warmest(arm),
+        monthly_rot="monthly" in arm.split(":"),
         bound_peat=bound_peat,
         double_slope=double_slope,
         side_k=peat.HILL_K,
@@ -221,14 +240,7 @@ def grow(path, store, out, processes, seeds, *arms):
     tight_m = (1000 * (own[:, None] * fall + np.minimum(below[:, None] * fall, down[:, None])) < spare_sun[:, None]) & there
     hill_m = np.broadcast_to((np.nan_to_num(elev) >= peat_sample.HILL_M)[:, None], there.shape) & there
 
-    # Exact skip of squares that have no floor anywhere OR never cool below BLANKET_WARMEST in any Holocene century
-    with np.load(path) as z:
-        _, at_fn = nation.take(z, s_all)
-    ever_cool = np.zeros(len(s_all), bool)
-    for age in range(peat.START, 0, -100):
-        ever_cool |= at_fn(age)["tas"].max(-1) <= peat.BLANKET_WARMEST
-    # Always simulate all base and probe squares too for complete verification
-    active = ((tight_m | hill_m).any(1) & ever_cool) | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
+    active = _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m)
     act_i = np.flatnonzero(active)
     print(f"Total union squares: {len(s_all):,} (map {len(s_map):,}, base {len(s_base)}, probe {len(s_probe)}); active to simulate: {len(act_i):,}", flush=True)
 
@@ -240,7 +252,7 @@ def grow(path, store, out, processes, seeds, *arms):
     base_pos = np.searchsorted(s_all, s_base)
     probe_pos = np.searchsorted(s_all, s_probe)
     at_map = at_all[s_map].copy()
-    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, at_fn, pd_raw, grid
+    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, pd_raw, grid
     gc.collect()
 
     m = way.shape[1]
@@ -412,7 +424,7 @@ def score(path, store, ways, countries, out):
         for a, seed in enumerate(seeds):
             b0 = bog_share(z["map_depth"][a, n_i], peat.BOG_M)
             b_deep = bog_share(z["map_depth"][a, n_i], peat_deep.DEEP)
-            text = []
+            text = [f"warm squares worth {b0[~cool].sum():.2f}"]
             for k, (on, t, cut) in parts.items():
                 b, i = (b0 if cut == peat.BOG_M else b_deep), np.flatnonzero(on)
                 line = f"{k} {100*b[i].mean():.1f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"
