@@ -60,6 +60,7 @@ PARAMS = {
     "slope_min_m": (1000.0, "prior (landsim): and over no less than this, above the noise of OS Terrain 50"),
     "slope_max_m": (10_000.0, "prior (landsim): and no more"),
     "slope_floor": (1e-5, "prior (landsim): flat and tidal reaches"),
+    "carve_max_m": (10.0, "prior: deepest cut of a bed below the terrain of its own 50 m pixel. A deeper cut on the recorded network came from a pit on a feeder or a mapped line climbing a hill, not from a channel (experiments/carve_pits.yaml)"),
     "wait_days": (97.0, "measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). "
                   "On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out"),
 }
@@ -165,13 +166,41 @@ def _order(down):
 
 
 @nb.njit(cache=True)
-def carve(down, z):
-    """A bed that never rises downstream. Pixels are in order, upstream first (landsim rivers.py)."""
+def _carve(down, z, area, by_area, most):
     out = z.copy()
-    for i in range(out.size):
-        if down[i] >= 0 and out[down[i]] > out[i]:
-            out[down[i]] = out[i]
+    main = np.full(z.size, -1, np.int64)
+    if by_area:
+        best = np.full(z.size, -1.0)
+        for i in range(z.size):
+            d = down[i]
+            if d >= 0 and area[i] > best[d]:
+                best[d] = area[i]
+                main[d] = i
+    for i in range(z.size):
+        d = down[i]
+        if d >= 0 and (not by_area or main[d] == i) and out[d] > out[i]:
+            out[d] = max(out[i], z[d] - most)
+    lifted = np.zeros(z.size, np.bool_)
+    for i in range(z.size - 1, -1, -1):
+        d = down[i]
+        if d >= 0 and by_area and out[i] < out[d] and (main[d] != i or lifted[d]):
+            out[i] = out[d]
+            lifted[i] = True
     return out
+
+
+def carve(down, z, area=None):
+    """A bed that falls downstream along each stem of the river, cut no more than `carve_max_m` below the terrain of its own pixel.
+
+    Pixels are in order, upstream first. `area` is the ground drained at each pixel: where rivers join, only the largest
+    branch coming in may set the bed below the join, and a smaller branch is lifted at its mouth to the bed it joins, so a
+    pit on a feeder cannot pull a mainstem down to it. Where one stem's own terrain climbs by more than `carve_max_m` above
+    the bed cut along it -- a mapped line running uphill, against its arrow -- the bed climbs with the terrain instead, and
+    rises downstream there alone (landsim rivers.py, bounded so the fault stays on its own stem)."""
+    down, z = np.asarray(down), np.asarray(z, "float64")
+    if area is not None and np.shape(area) != z.shape:
+        raise ValueError("area must have one value a pixel, as z does")
+    return _carve(down, z, z if area is None else np.asarray(area, "float64"), area is not None, P["carve_max_m"])
 
 
 @nb.njit(cache=True)
@@ -301,7 +330,7 @@ class Network:
     cell: np.ndarray  # flat index on the grid of `bounds` at RES
     down: np.ndarray  # index into these arrays, -1 where the river leaves
     area_km2: np.ndarray
-    z: np.ndarray  # water surface, m, never rising downstream
+    z: np.ndarray  # water surface, m: the bed `carve` makes of `floor`, falling downstream along each stem
     floor: np.ndarray  # the terrain as given at the same pixel, m: on 50 m pixels wider than the river, mostly its bank
     slope: np.ndarray
     reach: np.ndarray
@@ -471,7 +500,7 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
     where[o] = np.arange(o.size)
     cell, down, area, flow = cell[o], np.where(down[o] >= 0, where[down[o]], -1).astype(np.int32), area[o], flow[o]
     raw = z.ravel()[cell].astype("float64")
-    bed = carve(down, raw)
+    bed = carve(down, raw, area)
     span = np.clip(P["slope_widths"] * habitat.P["width_coef"] * np.sqrt(habitat.P["bankfull_x_mean"] * flow.mean(1)), P["slope_min_m"], P["slope_max_m"])
     nx = z.shape[1]
     return Network(cell, down, area.astype("float32"), bed.astype("float32"), raw.astype("float32"), _slope(cell, down, bed, nx, RES, span, P["slope_floor"]), _reach(down), flow.astype("float32"),

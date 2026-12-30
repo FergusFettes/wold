@@ -672,11 +672,11 @@ rules:
     cite: 'fill and D8 by pyflwdir; mapped rivers from OS Open Rivers'
     read: standard
     how: which way each pixel drains
-  bed that never rises:
-    code: [rivers.carve]
-    equation: 'z(down) = min(z(down), z(here))'
-    status: published
-    cite: 'landsim rivers.py; standard'
+  bed along each stem:
+    code: [rivers.carve, rivers._carve]
+    equation: 'along the largest branch into each pixel, z(down) = min(z(down), z(here)) but no lower than the terrain there less carve_max_m; a smaller branch is lifted at its mouth to the bed it joins'
+    status: adapted
+    cite: 'landsim rivers.py, bounded so a pit on a feeder or a line climbing a hill cannot set the bed below it (experiments/carve_pits.yaml)'
     read: source
     how: surface of the river along its line
   river slope:
