@@ -3,7 +3,8 @@
 uv run --with-editable WEALD python experiments/drought_line.py fit RINGS.csv [EVAPORATION]                 writes the two ends beside this file; opens the fitting half alone
 uv run --with-editable WEALD python experiments/drought_line.py judge RINGS.csv [EVAPORATION]
 uv run --with-editable WEALD python experiments/drought_line.py ranges AIR.npz STANDS.csv [EVAPORATION]
-EVAPORATION is warmth, Thornthwaite's of each year, or runs, as a run of wold hands the trees: Thornthwaite's average month swung by Penman-Monteith's years."""
+EVAPORATION is warmth, Thornthwaite's of each year; runs, as a warmth run of wold hands the trees: Thornthwaite's average month swung by Penman-Monteith's years; or sun,
+Penman-Monteith's own evaporation of each year, as a run on FAO-56 evaporation hands the trees (drought_line_sun.yaml)."""
 
 import csv
 import sys
@@ -18,7 +19,7 @@ from wold.sources import Raw, records
 from wold.sources.climate import thornthwaite
 
 HERE = Path(__file__)
-ENDS = {"warmth": HERE.with_name("drought_line_ends.yaml"), "runs": HERE.with_name("drought_line_ends_runs.yaml")}
+ENDS = {"warmth": HERE.with_name("drought_line_ends.yaml"), "runs": HERE.with_name("drought_line_ends_runs.yaml"), "sun": HERE.with_name("drought_line_ends_sun.yaml")}
 COUNTED, LENT = ("oak", "beech", "pine"), ("elm", "lime", "hazel", "birch")
 STORE, BASE = 170.0, (1971, 2010)  # mm; the years whose average the swings are of
 
@@ -28,9 +29,13 @@ def line(b, short):
 
 
 def evaporation(form, warmth, penman, base):
-    """Of (..., years, 12): `warmth` itself, or its average over `base` (years, yes or no) swung as `penman` swings about its own."""
+    """Of (..., years, 12): `warmth` itself; `penman` itself, for sun, which is its own average over `base` (years, yes or no) swung as its years swing; or, for runs, the average of `warmth` swung as `penman` swings about its own."""
     if form == "warmth":
         return warmth
+    if form == "sun":
+        return penman
+    if form != "runs":
+        raise ValueError(f"evaporation is warmth, runs or sun, not {form!r}")
     mean = lambda a: a[..., base, :].mean(-2, keepdims=True)  # noqa: E731
     return mean(warmth) * penman / np.maximum(mean(penman), 1e-9)
 
