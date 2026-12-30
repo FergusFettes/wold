@@ -78,6 +78,8 @@ in:
   - experiments/bog_growth.py
   - experiments/bogs.py
   - experiments/bogs.yaml
+  - experiments/carve_pits.py
+  - experiments/carve_pits.yaml
   - experiments/cell_rivers.py
   - experiments/cell_rivers.yaml
   - experiments/cell_streams.py

@@ -46,6 +46,31 @@ def test_rivers_run_down_and_grow(net):
     assert (n.reach[n.down[on]] == n.reach[on])[~joins[n.down[on]]].all()
 
 
+def test_a_pit_on_a_small_tributary_leaves_the_mainstem_alone():
+    # A quarry pit at -20 m on a 1 km2 feeder (0) joins a 100 km2 river (1 to 5) at 3.
+    down = np.array([3, 2, 3, 4, 5, -1], np.int32)
+    z = np.array([-20.0, 15.0, 12.0, 10.0, 9.0, 8.0])
+    area = np.array([1.0, 90.0, 95.0, 100.0, 101.0, 102.0])
+    bed = rivers.carve(down, z, area)
+    np.testing.assert_allclose(bed[1:], z[1:])  # the mainstem keeps its own terrain profile
+    assert bed[0] == bed[3]  # the feeder's mouth is lifted to the mainstem, not the other way round
+
+
+def test_a_pit_on_one_stem_does_not_drag_its_whole_river_down():
+    # One stem with a pit in it, then ordinary falling ground.
+    down = np.array([1, 2, 3, -1], np.int32)
+    z = np.array([10.0, -20.0, 9.0, 8.0])
+    bed = rivers.carve(down, z, np.array([1.0, 2.0, 3.0, 4.0]))
+    assert (z - bed <= rivers.P["carve_max_m"]).all()  # never cut far below the terrain on the line
+    assert (bed[2:] > -20).all()  # in particular the pit does not set the bed below it
+
+
+def test_an_ordinary_sill_is_still_cut_through():
+    down = np.array([1, 2, 3, -1], np.int32)
+    bed = rivers.carve(down, np.array([10.0, 9.0, 12.0, 8.0]), np.array([1.0, 2.0, 3.0, 4.0]))
+    np.testing.assert_allclose(bed, [10.0, 9.0, 9.0, 8.0])
+
+
 def test_width_depth_and_speed_carry_the_flow(net):
     n = net[2]
     np.testing.assert_allclose(n.width() * n.depth() * n.speed(), n.flow, rtol=1e-4)

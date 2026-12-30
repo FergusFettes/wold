@@ -200,21 +200,21 @@ One number was mended since: water passes down through undrained marsh clay at $
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 18 | 26 | 39 | 48 |
-| constants | 39 | 33 | 5 | 49 |
+| rules | 18 | 25 | 40 | 48 |
+| constants | 39 | 33 | 5 | 50 |
 | tables | 30 | 38 | 19 | 133 |
 
 **So close to half of wold is assumed,** and which half matters (chapter 11). By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 186 | 103 | 55 % |
+| 4, the maps | 187 | 104 | 56 % |
 | 5, water | 150 | 59 | 39 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 16 | 13 | 81 % |
-| all | 477 | 230 | 48 % |
+| all | 478 | 231 | 48 % |
 
 **How a source was read** is marked too. *Source*: at the page. *Secondhand*: as another work quotes it, and the text says so. *Unread*: only an abstract or a search result was seen. *Own*: our own rule or fit. *Standard*: in any textbook. *Data*: a data set, not a claim. Sources known only at second hand are a doubt of their own (`GAP 18`). Some rules were carried over from landsim, another landscape model by the same hands. A rule of landsim's with no source of its own counts as assumed.
 
@@ -1598,7 +1598,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **directions of rivers** (adapted; read: standard). `terrain cut along mapped rivers, hollows filled, steepest of eight; then turned to follow the way the map says a river runs` *Source:* fill and D8 by pyflwdir; mapped rivers from OS Open Rivers. which way each pixel drains.
 
-**bed that never rises** (published; read: source). `z(down) = min(z(down), z(here))` *Source:* landsim rivers.py; standard. surface of the river along its line.
+**bed along each stem** (adapted; read: source). `along the largest branch into each pixel, z(down) = min(z(down), z(here)) but no lower than the terrain there less carve_max_m; a smaller branch is lifted at its mouth to the bed it joins` *Source:* landsim rivers.py, bounded so a pit on a feeder or a line climbing a hill cannot set the bed below it (experiments/carve_pits.yaml). surface of the river along its line.
 
 **river slope** (prior; read: source). `fall over a stretch of slope_widths bankfull widths, within slope_min_m and slope_max_m, and no less than slope_floor` *Source:* landsim rivers.py. slope used for depth and speed.
 
@@ -1805,6 +1805,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 | slope_min_m | 1000.0 | prior | none | prior (landsim): and over no less than this, above the noise of OS Terrain 50 |
 | slope_max_m | 10000.0 | prior | none | prior (landsim): and no more |
 | slope_floor | 1e-05 | prior | none | prior (landsim): flat and tidal reaches |
+| carve_max_m | 10.0 | prior | none | prior: deepest cut of a bed below the terrain of its own 50 m pixel. A deeper cut on the recorded network came from a pit on a feeder or a mapped line climbing a hill, not from a channel (experiments/carve_pits.yaml) |
 | wait_days | 97.0 | measured | source | measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out |
 | spacing_m | 2000.0 | prior | none | prior: one start place per square this wide |
 | gate_m | 500.0 | prior | none | prior: gates closer than this are one, and shutting a gate shuts this far around it, half each way |
