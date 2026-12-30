@@ -1,7 +1,7 @@
 status: building
 issues: [140, 141]
 code: "3ca62c6 plus the change in this commit"
-run: "uv run python experiments/hinxworth.py forecast | steps RAIN.csv STORE Rainfall-East_Anglia.txt"
+run: "uv run python experiments/hinxworth.py forecast | score | roots | steps RAIN.csv STORE Rainfall-East_Anglia.txt"
 question: "One undrained clay field in one winter, 1856-57. When does water first stand near the surface, how deep is it in January, and how fast does it go in a dry fortnight? Do spill_last and split_soil bring wold nearer?"
 evidence: "one hole in one field. It can show a fault, it cannot confirm a rule. No leak, depth or conductivity is set from it: old bush drains, water from the chalk and rain running into the hole all touch it"
 field: "field 33, Gault clay at the foot of the chalk, 63 % clay, under 1 % sand, 31 % lime at 0.6 m. No new drains; the land was drained before with bushes 0.38 to 0.46 m deep. Test hole 1.52 m deep"
@@ -35,3 +35,24 @@ scoring: # also fixed now
   - "date: days between, and never against a date is a plain miss. January: metres between the middles. February: metres between the falls, on the readings nearest the 13th and 28th"
   - "an arm beats the bucket if it is nearer on two of the three"
 would sink split_soil here: "water within 0.3 m before 27 November, or none all winter; or a January middle deeper than 0.5 m"
+result:  # hinxworth.py score; the forecast was committed at 99fabb4, and the four printed pages (Drainage of Land, pp. 279 to 285, column 14) opened after it
+  the hole: "read each morning from 27 November to 28 February, 94 readings. Water within 0.3 m first on 13 December, 0.70 m the morning before. January middle 0.30 m. 0.36 m on 13 February and 0.46 on the 28th, a fall of 0.10 m"
+  misses of the middles: # date, January m, February fall m
+    bucket: "a plain miss | 1.15 too deep | 0.10 too small"
+    wold, no layer: "a plain miss | 1.22 too deep | 0.10 too small"
+    layer, as it is: "a plain miss | 1.22 too deep | 0.10 too small"
+    layer, spill_last: "the same as it is"
+    layer, split_soil: "23 days late | 0.17 too shallow | 0.07 too small"
+    layer, both: "23 days late | 0.21 too shallow | 0.07 too small"
+  by the rule set before: "split_soil and both beat the bucket on all three. As it is, and spill_last, do not beat it on any. Every value of the hole lies within the range foretold for both, but that range runs to never and to an empty hole, so it is a weak claim"
+  the sinking marks: "none met"
+looked at after, no mark:
+  before 13 December: "the hole held water at 0.91 m on 27 November and it rose 0.2 m in two weeks. wold has the hole empty then. Water stood deep before it stood near the top, which a layer that fills first cannot give: cracks, chalk water, or a new hole filling from its sides. The page does not say which"
+  where it settles: "in dry spells the hole falls to 0.41 and 0.46 m and stays. The old bush drains lie at 0.38 to 0.46. So they may hold the level, and January would then stand deeper than undrained clay. wold's water at the surface in January is not shown wrong by it"
+  the jumps: "0.55 m by the morning after 11 mm of rain, 0.25 m after 14 mm. Rain running into the hole would do this too"
+  where roots drink: # both options, middles of 81 runs: first day, January, fall
+    - "by root share, the rule: 5 January, 0.10 m, 0.03 m"
+    - "none below the layer: 10 January, 0.13, 0.03"
+    - "evenly with depth: 5 January, 0.09, 0.03"
+  what this hole can and cannot tell of the root split: "it cannot tell the three apart. It was read in winter only, when plants draw little. The three part in summer: water on the layer on 13, 8 and 16 % of days from May to September 1856, when nobody read it. So the hole speaks for filling from the layer up, and not for the root rule. It says nothing on split_soil holding water into summer at 900 mm and a leak of 1.0. That needs levels from May to October over a known layer"
+so: "on this ground split_soil is the difference between no water near the surface all winter and water there from about the right month. It is one hole, old drains and all. No layer depth or leak is taken from it, though the runs with the layer at 0.20 m give 13 December to the day"
