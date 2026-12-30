@@ -118,6 +118,7 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
 
     slow = Grown(1000, np.array([1000, 900]), bog, fen, open_, sea, np.full(n, 0.5))
     assert [slow.century(y) for y in (0, 99, 100, 199, 200)] == [1000, 1000, 900, 900, 800]
+    exchange.fetch().fields["gleyed_share"] = np.full((2, 3), 0.35)
     plain, grown = ground(5), ground(5, grown=slow)
     a, b = ({} for _ in range(2))
     for g, got in ((plain, a), (grown, b)):
@@ -132,6 +133,11 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     bog = (last["n_avail"][0] < 1e5) & grown.grid.land[..., None]
     assert (first["n_avail"][:, grown.grid.land] == 1e6).all() and np.argwhere(bog.any(-1)).tolist() == [[0, 0]] and bog[0, 0].tolist() == [bool(v) for v in grown.under_bog]
     assert (last["n_avail"][0][bog] == 10).all() and (last["base_status"][0][bog] == np.float32(0.1)).all()
+    assert first["gleyed"].shape == first["creg_soil"].shape == first["site_fraction"].shape
+    np.testing.assert_allclose(first["gleyed"][:, 0, 0, 2], 0.35)
+    np.testing.assert_allclose(first["creg_soil"], 1)
+    np.testing.assert_allclose(last["gleyed"][0][bog], 0)
+    np.testing.assert_allclose(last["creg_soil"][0][bog], 156.7 / 162)
     rest = grown.grid.land[..., None] & ~bog
     np.testing.assert_array_equal(last["base_status"][0][rest], a[115]["base_status"][0][rest])
     assert "n_avail" not in a[115] and ground(5, grown=slow, nitrogen="high").bog_nitrogen == 30
@@ -169,7 +175,10 @@ def test_mapped_bog_has_the_same_base_status_as_grown_bog(ground, monkeypatch, b
     history = dataclasses.replace(parted(np.zeros((1, 5, 5))), bog=bog[None].astype(float), way=None, tan=None)
     grown = ground(1, grown=history).forcing(range(1))["base_status"][0]
     today = ground(1)
-    base = today.forcing(range(1))["base_status"][0]
+    out = today.forcing(range(1))
+    assert "gleyed" not in out
+    np.testing.assert_allclose(out["creg_soil"][0, 0, 0], [1, 1, 156.7 / 162])
+    base = out["base_status"][0]
     raw = ground(1, bog_soil=False).forcing(range(1))["base_status"][0]
     np.testing.assert_array_equal(raw, np.float32(0.4))
     assert base[0, 0, 2] == grown[0, 0, 2] == np.float32(0.1)
@@ -764,3 +773,47 @@ def test_a_toy_model_lives_on_the_ground_by_the_contract_alone(ground):
     d = datasets.of_run(g, g.forcing(range(6, 7)), range(6, 7))
     assert d.water_depth.dims == ("year", "y", "x", "class", "month") and d.tas.dims == ("year", "y", "x", "month") and list(d.x.values) == [2500, 3500, 4500] and list(d.y.values) == [5500, 4500]
     assert datasets.of_run(g, g.static()).elevation.dims == ("y", "x")
+
+
+def test_missing_soil_maps_leave_weald_its_stand_ins(ground):
+    fields = exchange.fetch().fields
+    for share in (None, np.full((2, 3), np.nan)):
+        if share is not None:
+            fields["gleyed_share"] = share
+        assert {"gleyed", "creg_soil"}.isdisjoint(ground(1).slow)
+
+
+def test_weald_gales_on_the_same_grown_stands(ground, monkeypatch):
+    """Optional coupled check with weald installed. Change only the roots in the storm year."""
+    pytest.importorskip("weald")
+    from weald.bench.common import runner
+    from weald.run.runner import RAW
+
+    exchange.fetch().fields["gleyed_share"] = np.ones((2, 3))
+    read = exchange.read_cells
+
+    def mapped(*args):
+        places, fields = read(*args)
+        return dataclasses.replace(places, bog=np.arange(5) < 2), fields
+
+    monkeypatch.setattr(exchange, "read_cells", mapped)
+    years = range(80)
+    g = ground(80, storms=1, shore=False)
+    r = runner("bins", g, seed_rain=1.0, disturbance="storm", storm_rule="gales", chunk=80)
+    f = r.forcing(years)
+    mineral = f | {"gleyed": np.zeros_like(f["gleyed"]), "creg_soil": np.ones_like(f["creg_soil"])}
+    for seed in (1, 2, 3):
+        for speed in (35, 65):
+            gust = np.zeros_like(f["gust"])
+            gust[-1] = speed
+            falls = []
+            for soil in (mineral, mineral | {"gleyed": f["gleyed"]}, mineral | {"creg_soil": f["creg_soil"]}, f):
+                raw = r.run(years, seed=seed, fields=soil | {"gust": gust})[1]
+                felled = float(raw[-1, ..., RAW.index("felled")].sum())
+                stems = float(raw[-2, ..., RAW.index("stems")].sum())
+                falls.append(100 * felled / stems)
+            print(seed, speed, falls)  # mineral, gley only, peat only, both
+            assert falls[3] >= falls[1]
+            assert falls[1] > falls[0]
+            if speed == 65:
+                assert falls[2] > falls[0]

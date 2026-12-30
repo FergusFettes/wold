@@ -19,6 +19,8 @@ from .exchange import (
     MapGround,
     Window,
     aged,
+    anchorage,
+    gley_share,
     manifest_mark,
     read_memory,
     write_memory,
@@ -108,6 +110,7 @@ class FineGround:
         self.water[..., self.sea_class] = 1
         self.high = np.nan_to_num(f["elevation"]).astype("f4")
         self.own = {"soil_depth": np.nan_to_num(f["soil_depth[class]"][self.at]), "base_status": np.nan_to_num(f["base_status[class]"][self.at], nan=0.5)}
+        self.gley = gley_share(f, self.at, None if squares.gley is None else squares.gley[self.of])
         if squares.mapped_bog is not None:
             self.own["base_status"][squares.mapped_bog[self.of]] = PEAT_BASE
         if squares.parted:
@@ -234,7 +237,7 @@ class FineGround:
             return
         self.slow_of = age
         theirs = s.ground(year)
-        lay = {k: self._by_kind(theirs[k][s.at]) for k in theirs if k not in ("site_fraction", "soil_maturity", "canopy_loss", "rsds", "rsds_month")}
+        lay = {k: self._by_kind(theirs[k][s.at]) for k in theirs if k not in ("gleyed", "creg_soil", "site_fraction", "soil_maturity", "canopy_loss", "rsds", "rsds_month")}
         share = self.area
         if s.parted:
             k = np.flatnonzero(s.grown.age >= age)
@@ -252,6 +255,12 @@ class FineGround:
                 lay["soil_depth"][:, -1] = np.where(on, np.maximum(self.cell_peat[k[-1]] if len(k) else 0, s.slope_soil[self.of]), lay["soil_depth"][:, -1])
             left = np.where(s.under_bog, 1 - (bog / np.maximum(self.free, 1e-30))[:, None], 1.0)
             share = np.c_[self.area * left, bog]
+        # Soil follows the actual class, even where its water comes from another kind.
+        mire = np.zeros_like(share, bool)
+        if s.parted:
+            mire[:, -1] = s.bog_soil
+        elif s.mapped_bog is not None:
+            mire = s.mapped_bog[self.of]
         self.areas = share
         own = np.arange(self.area.shape[1])
         if s.grown is None:
@@ -265,6 +274,7 @@ class FineGround:
         if self.coast is not None and age is not None:
             fraction = np.where(self.coast.sea(age)[..., None], self.water, fraction)
         self.slow = {k: self._lay(v) for k, v in lay.items()} | {"site_fraction": fraction, "soil_maturity": self._old(age), "canopy_loss": np.zeros(self.grid.shape, "f4")}
+        self.slow |= anchorage(self, mire, "creg_soil" in theirs)
         if self.fifty is not None:
             self.slow["gust_50"] = self._lay(self.fifty)
         if self.sun is not None:
