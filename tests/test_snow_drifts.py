@@ -7,7 +7,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
 from snow_days import LEAST_MM, SPREAD, lying_by_day
-from snow_drifts import T_RAIN, T_SNOW, patches, weather
+from snow_drifts import patches, weather
+
+from wold.engine.water import T_RAIN, T_SNOW
 
 
 def test_only_the_drift_holds_snow_after_a_partial_thaw():
@@ -62,3 +64,17 @@ def test_full_hollow_leaves_the_excess_on_exposed_ground():
     np.testing.assert_array_equal(cover[:, 0], [1, 0])
     np.testing.assert_array_equal(store[:, 0], [4, 1])
     np.testing.assert_array_equal(liquid[:, 0], [0, 3])
+
+
+def test_extra_thaw_only_spends_exposed_snow():
+    t = np.array([[-2., -2.], [2., 2.], [8., 8.]])
+    p = np.array([[4., 4.], [0., 0.], [0., 0.]])
+    cover, liquid, store = patches(
+        t, p, np.zeros(2), np.ones(3, int), np.zeros_like(t), np.ones_like(t),
+        melt=1., relief=120., exposure=np.array([0., 1.]), extra_thaw=1.,
+    )
+    # At full exposure only a quarter of the cell has two mm left.
+    np.testing.assert_array_equal(cover[1], [1, 0])
+    np.testing.assert_array_equal(store[1], [2., 0.5])
+    np.testing.assert_array_equal(liquid[1], [2., 3.5])
+    np.testing.assert_allclose((p - liquid).cumsum(0), store, atol=1e-7, rtol=0)

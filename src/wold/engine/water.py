@@ -6,6 +6,7 @@ two-layer store also returns what passed from the top layer to the one below, an
 """
 
 import math
+from typing import NamedTuple
 
 import numba as nb
 import numpy as np
@@ -177,3 +178,62 @@ def table(store, gain, top, days, recession):
     s = store * k + gain * recession / days * (1 - k)
     s = min(s, top)
     return s, store + gain - s
+
+
+class SnowDays(NamedTuple):
+    days: np.ndarray
+    noise: np.ndarray
+    rain: np.ndarray
+
+
+class PatchRule(NamedTuple):
+    melt: float
+    relief: float
+    extra_thaw: float
+    spread: float
+    least: float
+
+
+@nb.njit(parallel=True, cache=True)
+def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule):
+    """Time by cell. Only the larger patch can give more than half cover.
+
+    Depths on each patch are local mm of water. Unused melt on bare ground
+    cannot melt a drift. Return covered days, liquid input and area mean store.
+    Inputs are monthly degrees C and mm, daily standardised temperature
+    deviations and rain fractions shared by cells. Exposure and the fraction
+    of fresh snow moved are cell vectors. Relief limits deposition in mm
+    water equivalent. Extra thaw is fractional at full exposure.
+    """
+    days, noise, rain = weather
+    melt, relief, extra_thaw, spread, least = rule
+    if (p.shape != t.shape or days.size != len(t) or noise.shape != rain.shape
+            or len(noise) != len(t) or transfer.size != t.shape[1] or exposure.size != t.shape[1]):
+        raise ValueError("snow needs matching months, days and cells")
+    if np.any(days > noise.shape[1]) or np.any(days < 1):
+        raise ValueError("missing daily snow weather")
+    shelter = 0.25
+    cover = np.zeros(t.shape)
+    liquid = np.zeros(t.shape)
+    store = np.zeros(t.shape)
+    for j in nb.prange(t.shape[1]):
+        bare = drift = 0.0
+        for k in range(len(days)):
+            for d in range(days[k]):
+                temp = t[k, j] + spread * noise[k, d]
+                wet = p[k, j] * rain[k, d]
+                fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
+                # Moving x mm off the exposed patch increases the gap by x / shelter.
+                moved = min(
+                    fall * transfer[j], shelter * max(0.0, relief - (drift - bare))
+                )
+                bare += fall - moved
+                drift += fall + moved * (1 - shelter) / shelter
+                thaw = melt * max(temp, 0.0)
+                a, b = min(bare, thaw * (1 + extra_thaw * exposure[j])), min(drift, thaw)
+                bare -= a
+                drift -= b
+                liquid[k, j] += wet - fall + (1 - shelter) * a + shelter * b
+                cover[k, j] += bare >= least
+            store[k, j] = (1 - shelter) * bare + shelter * drift
+    return cover, liquid, store

@@ -182,6 +182,7 @@ in:
   - experiments/seepage.yaml
   - experiments/snow.yaml
   - experiments/snow_days.yaml
+  - experiments/snow_drifts.yaml
   - experiments/storage.py
   - experiments/stream.py
   - experiments/sunshine_check.py

@@ -60,3 +60,43 @@ next: >
   Run snow_drifts.py grid on the 3893 build cells (swarm issue 35).
   If the limited rule clears all three bands, repeat the seasonal flow
   comparison on the original 195 build gauges (swarm issue 36).
+
+exposed thaw:
+  status: building
+  run: >
+    Append --thaw to the cold and rivers commands in snow_drifts.py.
+    Same inputs and seeds as above. Eight arms in one batch, 76 seconds
+    for rivers on two CPU threads. The daily kernel is now in engine.water.
+  reason: >
+    At -3 degC and 320 mm, uniform snow lasts 241.14, 244.00 and 242.28
+    days. Finite drifts alone remove only 8.45, 8.66 and 8.52 days.
+    Once hollows fill, more snow stays on the exposed ground. Try more
+    rapid thaw there to represent heat brought by wind in mild spells.
+  priors: >
+    Multiply positive degree-day melt on the larger patch by 1 plus
+    exposure times the extra fraction. Use the same height ramp as for
+    transfer. Keep the smaller patch unchanged even in the no-transfer
+    arms. Relief limits new deposits, so differential thaw can leave a
+    larger gap. Neither wind nor the extra heat is measured.
+  paired: # differences of printed medians, seeds 0, 1, 2, from zero extra thaw at SAME transfer
+    # each row gives extra fraction, change in high days, change in cold river error factor
+    no transfer:
+      - [0.25, [-2.70, -3.25, -3.95], [0.00077, 0.00065, 0.00095]]
+      - [0.50, [-4.50, -5.45, -6.25], [0.00125, 0.00111, 0.00151]]
+      - [1.00, [-6.50, -7.65, -8.65], [0.00190, 0.00174, 0.00223]]
+    60 percent with limit:
+      - [0.25, [-0.95, -1.00, -1.00], [0.00026, 0.00027, 0.00031]]
+      - [0.50, [-1.85, -1.70, -1.65], [0.00043, 0.00045, 0.00051]]
+      - [1.00, [-2.85, -2.55, -2.30], [0.00067, 0.00068, 0.00077]]
+    half extra with limited drifts:
+      synthetic coldest wettest days change from drifts: [-21.03, -23.03, -22.97]
+      basin low days change from drifts: [0, 0, 0]
+      basin middle days change from drifts: [-0.4, -0.6, -0.6]
+      all factor change from drifts: [0.00012, 0.00012, 0.00014]
+      cold factor: [1.25948, 1.26258, 1.26182]
+  decision: >
+    Faster melt costs a little of the river gain on every draw. The combined
+    rule still beats uniform daily snow here. Keep drifts alone as the first
+    candidate. The much larger effect in cold wet weather makes extrapolating
+    from these basin normals particularly unsafe. Run grid BUILD_ONLY.npz
+    --thaw on the verified build export from swarm 35 to score both on 5.7.
