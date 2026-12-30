@@ -127,6 +127,8 @@ in:
   - experiments/moisture_check.py
   - experiments/month_steps.py
   - experiments/month_steps.yaml
+  - experiments/monthly_rot.py
+  - experiments/monthly_rot.yaml
   - experiments/old_years.py
   - experiments/old_years_district.py
   - experiments/open_floor.py

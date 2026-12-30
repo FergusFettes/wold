@@ -1,0 +1,80 @@
+issue: 93
+status: building
+code: 9169591
+run: NUMBA_NUM_THREADS=1 uv run python experiments/monthly_rot.py
+question: Does dry summer air cost old peat more than the same exposure in winter?
+decision: >
+  Keep monthly_rot as an integration option. On these imposed histories the gain
+  in accuracy earns the extra time. Keep release unchanged. No aeration state.
+design: >
+  Seeds 0,1,2 each give 1024 synthetic columns, 10 to 30 cm deep, with
+  annual means 7 to 11 C and sinusoidal amplitudes 4 to 8 C. Move 1, 3 or 5
+  dry months from July to January. No rain forcing in this comparison.
+  Prescribe the same depths in either order, 31 to 45 cm dry and 0 to 5 cm wet.
+  Each rule gets the same annual litter input within each bound_peat arm.
+  The soil sensitivity halves the amplitude and delays the peak one month.
+  These ranges and cycles are assumptions. The reference solves first-order
+  loss with steady litter input each day of a 360-day year, holding the floor
+  and each month's water level fixed. It cannot test submonthly water changes.
+columns_in_script: >
+  Present rule, monthly exposure at annual temperature, mean rate times mean
+  monthly warmth, monthly products, daily reference. The second column isolates
+  the change from thresholding annual mean depth on unbounded peat. Below 10 cm
+  the option retains the annual mineral exposure test but averages warmth by month.
+bounded_mm_per_year:
+  present_both_seasons: [-0.2315, -0.2412, -0.2062]
+  air_nonlinearity_minus_present: [-0.0448, -0.0465, -0.0452]
+  air_covariance_summer_increment: [-0.4322, -0.4344, -0.4320]
+  air_covariance_winter_increment: [0.3951, 0.3974, 0.3940]
+  air_monthly_minus_present_summer: [-0.4770, -0.4809, -0.4772]
+  air_monthly_minus_present_winter: [0.3503, 0.3509, 0.3488]
+  soil_monthly_minus_present_summer: [-0.1841, -0.1857, -0.1839]
+  soil_monthly_minus_present_winter: [0.1518, 0.1528, 0.1516]
+  summer_daily_mean: [-0.7097, -0.7233, -0.6846]
+  winter_daily_mean: [0.1191, 0.1100, 0.1428]
+  controls: >
+    Constant temperature or no exposure removes the covariance term to 1e-10.
+    With no exposure the mean air nonlinearity costs under 0.001 mm/year.
+unbounded_mm_per_year:
+  exposure_change_alone: [-0.9853, -0.9968, -0.9765]
+  air_monthly_minus_present_summer: [-1.4622, -1.4776, -1.4536]
+  air_monthly_minus_present_winter: [-0.6351, -0.6460, -0.6278]
+  interpretation: >
+    Annual mean water never reaches the 30 cm floor in these examples.
+    Counting dry months dominates even the winter effect. This is a deliberately
+    severe test of exposure, not an estimate of its frequency.
+error_against_daily: >
+  Across both bounds and all cycles the largest monthly product error was
+  0.0104 mm/year against an exploratory tolerance of 0.03. Bounded summer air
+  mean absolute errors were 0.478 to 0.482 present, 0.433 to 0.436 separate
+  means and 0.0012 paired. Present got summer growth signs wrong on 79,79,80
+  of 1024 and winter signs on 156,159,146. Among the 15,15,21 summer and
+  40,31,34 winter columns within 0.03 of zero it missed 4,4,9 and 26,19,16.
+  Monthly products missed none of those air signs. With soil temperatures
+  they still missed 1,1,0 near-zero bounded summer signs.
+cost: >
+  Local CPU, median ms per 1024 columns including the litter calculation,
+  present / separate means / products / daily reference (daily uses precomputed
+  gain). Bounded 1.03 / 1.08 / 1.15 / 8.80, unbounded 1.12 / 1.23 / 1.17 / 8.92.
+  These are kernel timings. A full history also needs water and monthly storage.
+coupled_smoke: >
+  Twelve synthetic hills, 2 water years per century, 30 cm initial peat,
+  117 centuries, same rain draws per seed. Mean final depth differences in m
+  (monthly minus present) without the summer limit were -0.021,-0.022,-0.022
+  unbounded and -0.071,-0.072,-0.071 bounded. With 14.5 C they were
+  +0.013,+0.012,+0.012 and -0.014,-0.014,-0.014. Counts stayed 12 without
+  and 6 with the limit. Water residuals below 1e-7. Feedback can reverse the
+  direction. These hills cannot settle the build map question.
+build_followup: >
+  Compute runner unreachable (swarm issue 39), scout submission failed.
+  Compare the two monthly pairs below on integration sun PET, single slope.
+  First use seed 0 and squares=80. Then score 7971 build squares and build
+  probes with bog_starts.py score. Compare warm area in whole-square equivalents
+  within each pair (hill_drain's 130 to 137 used different rules), cover against
+  15.2 to 19.2 percent and matched probe median against about 0.57 m. Unlimited
+  warm bogs can still grow, so their warm area cannot be called relics.
+batch: |
+  swarm jobs submit -p wold --mem 32 rot93 -- bash -c 'NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow ~/data/wold/out/in.npz ~/data/wold/natural "$SWARM_JOB_SUMMARY/rot.npz" 28 0,1,2 asymp:once:all{,:monthly,:unlimited,:unlimited:monthly}'
+  timeout 3600 swarm jobs wait "$id"
+  swarm jobs pull "$id" out/rot93
+  uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson out/rot93/rot.npz
