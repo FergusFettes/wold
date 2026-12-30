@@ -1,0 +1,37 @@
+status: building
+issues: [140, 141]
+code: "3ca62c6 plus the change in this commit"
+run: "uv run python experiments/hinxworth.py forecast | steps RAIN.csv STORE Rainfall-East_Anglia.txt"
+question: "One undrained clay field in one winter, 1856-57. When does water first stand near the surface, how deep is it in January, and how fast does it go in a dry fortnight? Do spill_last and split_soil bring wold nearer?"
+evidence: "one hole in one field. It can show a fault, it cannot confirm a rule. No leak, depth or conductivity is set from it: old bush drains, water from the chalk and rain running into the hole all touch it"
+field: "field 33, Gault clay at the foot of the chalk, 63 % clay, under 1 % sand, 31 % lime at 0.6 m. No new drains; the land was drained before with bushes 0.38 to 0.46 m deep. Test hole 1.52 m deep"
+inputs:
+  rain: "the gauge by the day. It was read at 8 in the morning, so each reading is given to the day before"
+  before the gauge: "Met Office monthly rain of East Anglia for 1855 and 1856, times 0.92 for the square, even through each month. It sets how dry the soil is in October. April to September 1856 is run at 0.8, 1 and 1.2 of it"
+  evaporation: "the square's mean of 1981 to 2010 in wold's store, by month, at 0.8, 1 and 1.2 of it; 107 mm from October to February in the middle. Short grass is assumed; the crop is not known"
+  ground: "wold's clay, 1.45 m of soil, slope 0.016, 800 m mean way to a stream. The field's own place in the square is not known"
+  layer: "wold has no layer for this field, so all nine of three depths and three leaks are run: 0.20, 0.31 and 0.55 m (perched.py's thirds of the pits), and 0.04, 0.2 and 1.0 mm a day. 81 runs an arm with rain and evaporation"
+how wold is given days: "wold is monthly. The engine's own code is run with a day where it has a month, 4 steps a day (spill_last.by_day). 1, 4 and 24 steps a day give the same dates, and January within 0.02 m"
+cannot be asked of it:
+  - "storms within a day, frost and snow: the days have no hours and no temperature here"
+  - "cracks. The clay had dried through a summer, and wold lets no rain past dry soil unless told to"
+  - "a hole: it is a free surface 1.52 m deep that cuts any layer, fills from the side and catches rain. wold gives the water in the soil, not in a hole through it"
+  - "the bush drains, and water rising from the chalk"
+  - "water under the layer. wold keeps the soil there wetted but not waterlogged, so when nothing stands on the layer the hole reads empty, 1.52 m"
+forecast: # committed before any outcome was opened. The middle of the runs, a tenth to nine tenths in brackets
+  columns: "arm | first day with water within 0.3 m | middle depth in January, m | fall from 13 to 28 February, m"
+  rows:
+    - "bucket (rain less evaporation, no leak) | never; 89 % of runs | 1.45 (1.45 to 1.45) | 0.00"
+    - "wold, no layer, the release             | never; all runs | 1.52, empty | 0.00"
+    - "layer, as it is                         | never; 89 % of runs | 1.52 (1.52 to 1.52) | 0.00"
+    - "layer, spill_last                       | never; 89 % of runs | 1.52 (1.52 to 1.52) | 0.00"
+    - "layer, split_soil                       | 5 January (27 November to never); never in 22 % | 0.13 (0.00 to 1.52) | 0.03 (0.00 to 1.37)"
+    - "layer, both                             | 5 January (27 November to never); never in 22 % | 0.10 (0.01 to 1.52) | 0.03 (0.00 to 1.37)"
+  the arm I stand by: "both"
+  what the range hangs on: "for the date, the depth of the layer: 13 December at 0.20 m, 10 January at 0.31, never at 0.55 in two runs of three. For the fall in February, the leak: 0.03 m at 0.04 mm a day, 0.15 at 0.2, and at 1.0 the water has gone before the 13th in every run"
+  spill_last: "moves nothing here that one hole could show: 0.03 m in January. By the day the old order does little harm"
+scoring: # also fixed now
+  - "the hole's own readings, with the model read on the same days. A reading over the surface counts as 0; a dry hole as 1.52 m"
+  - "date: days between, and never against a date is a plain miss. January: metres between the middles. February: metres between the falls, on the readings nearest the 13th and 28th"
+  - "an arm beats the bucket if it is nearer on two of the three"
+would sink split_soil here: "water within 0.3 m before 27 November, or none all winter; or a January middle deeper than 0.5 m"
