@@ -40,3 +40,18 @@ forecast for the pits:  # written before split_soil.py pits is run; the figures 
   spill_last: "alone moves no month by more than 1 point: the leak is 0.04 mm a day and there are 20 steps"
   score, mean winter depth, tight end: "0.67 as before, within 0.01. The pits tell where, not when"
   score, loose end: "0.62, within 0.01"
+result, pits, build:  # split_soil.py pits, four arms; 2,531 pits, committed forecast da638ce
+  tight ground with water within 40 cm, January to December, %, leak 0.04:
+    whole: "70 87 96 98 98 97 93 65 46 41 43 52"
+    spill: "70 87 96 98 98 97 93 65 47 41 43 52"
+    split: "100 100 100 100 97 77 44 38 47 61 86 99"
+    both: "the same as split"
+  score by mean winter depth, tight end then loose: "whole 0.670 and 0.624; split 0.668 and 0.625"
+  score by share of ground wet in winter, tight end: "whole 0.524, split 0.593; the free ground's old faults still rule that count"
+  the printed run: "perched.yaml had 80 % in May and 18 in August. The same script on today's code, options off, gives 98 and 65. The engine has changed since; not by these options"
+against the forecast:
+  met: "the peak is a level, January to April, all within a point, so filling the soil below the layer first was the lateness. August 38 % for 20 to 40. spill_last moves no month by more than a point. Scores within 0.01"
+  missed: "autumn comes sooner than foretold: October 61 % for 45, November 86 for 75, December 99 for 90"
+  not foretold: "June and July fall by 20 and 49 points, for roots over the layer empty a store of 0.2 to 0.55 m and not of the whole soil"
+so: "the option mends when water stands, and leaves where as it was: gley cannot judge the month. It needs levels by month"
+stands: "off by default"
