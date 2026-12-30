@@ -1,0 +1,49 @@
+status: building
+issue: 11
+question: Does a mapped stream line improve survey widths where no cross-section was usable?
+inputs:
+  sites: Environment Agency River Habitat Survey, England, OGL v3, build only
+  network: britain-recorded-3f8ee24f.npz
+  map: >
+    OS VectorMap District GB shapefile, os_vmd in src/wold/sources/registry.yaml,
+    checksum verified. Contains OS data © Crown copyright and database right 2026.
+code: Extraction a0a46db, fit alongside this record
+run:
+  - uv run python experiments/reach_width.py MAP lines.csv --lines
+  - OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 uv run python experiments/line_width.py NETWORK lines.csv paired.csv
+method: >
+  Keep the 595 perpendicular widths of reach_width.yaml (100 m radius, 25 m match).
+  For the other 388 sites measure distance to the nearest SurfaceWater_Line.
+  Without a match keep the general mean and specific flow fit. In the same five
+  spatial folds fit separate log width slopes and intercept on line matches.
+  After seeing that result also try a single multiplier, the median observed
+  to general fitted width ratio on matching training sites. Refit all terms
+  outside each fold. The paired file gives each site's hit minus each comparator hit.
+  A hit is within a factor of 1.5. Use 25 m for lines as for polygons.
+hits_needed: 689
+n: 983
+baseline_hits: {constant: 321, drained_area: 503, monthly: 619, general_flow: 643, sections: 655}
+columns: [line_distance_m, matches, separate_hits, multiplier_hits, full_build_multiplier]
+sensitivity:
+  - [10, 59, 659, 660, 0.704695]
+  - [25, 95, 654, 659, 0.790088]
+  - [50, 144, 649, 652, 0.855428]
+at_25_m:
+  separate_log_intercept_flow_specific: [1.580491, 0.462003, -0.018359]
+  separate_vs_sections: {won: 16, lost: 17}
+  multiplier_vs_sections: {won: 16, lost: 12, by_fold: [2, 6, -5, -1, 2]}
+  line_sites_only:
+    columns: [sections_with_flow_fallback, separate, multiplier]
+    hits: [46, 45, 50]
+    median_error_factor: [1.5271, 1.5169, 1.4765]
+  paired_90_percent_intervals:
+    method: Resample 50 km blocks 100 times per seed, refit within folds, percentage point differences
+    columns: [seed, multiplier_minus_sections, multiplier_minus_general_flow, separate_minus_sections]
+    rows:
+      - [1, [-0.96, 1.34], [-0.52, 2.88], [-1.32, 1.24]]
+      - [2, [-0.96, 1.20], [-0.94, 3.37], [-1.27, 1.05]]
+      - [3, [-0.83, 1.01], [-0.88, 2.92], [-1.07, 0.98]]
+limits: >
+  A nearby line can belong to a different stream. The gain changes sign at
+  50 m and every interval includes zero. The multiplier is exploratory and
+  off by default. No estimate of the survey ceiling or independent confirmation.

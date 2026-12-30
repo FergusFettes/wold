@@ -20,7 +20,10 @@ def test_sets_run_from_coarse_to_fine_and_an_axis_can_stand_apart():
 
 
 def test_the_named_profiles_name_rules_that_are_there():
-    assert set(PROFILES) == {"release", "integration"}
+    assert set(PROFILES) == {"release", "integration", "integration_monthly_rot"}
+    assert not PROFILES["release"].monthly_rot and not PROFILES["integration"].monthly_rot
+    monthly = PROFILES["integration_monthly_rot"]
+    assert monthly.monthly_rot and not monthly.double_slope and monthly.evaporation == "sun"
     for p in PROFILES.values():
         assert p.evaporation in EVAPORATION and p.peat_rules in RULES
     assert PROFILES["release"].evaporation == "warmth" and PROFILES["release"].perched is None  # the release default stays pinned

@@ -5,7 +5,7 @@ profile: integration sun PET with PR 88 single slope and perched hill layer held
 metric: >
   W1 here is a coarse approximation. Sum the absolute gaps between the shares begun at
   11 millennial boundaries and multiply by 1,000 years. Observed shares are rounded
-  to two decimals in bog_mark_time.txt. The reported maximum is over those boundaries
+  to two decimals in bog_mark_time.txt (see whole_place_correction for corrected scores). The reported maximum is over those boundaries
   only. This loses the pairing of ages to places, so cannot be compared with Mark 1 error.
   The model assigns zero age to bases with no surviving start in the nine squares.
 limits: >
@@ -260,7 +260,7 @@ raw_litter_and_national_once:
   against_the_forecast: >
     asymp:once:all missed its E&W deep forecast in seed 0 (+7.4 vs +7.7 to +8.1 foretold), while
     matching its other forecasts (n0 = 0, W1 869-1,297 yr, cover 16.9-17.1%, wettest +7.7 to +7.8,
-    E&W deep +7.9 in seeds 1 and 2, probe depth 0.64-0.80 m). Separately, it is the only rule that
+    E&W deep +7.9 in seeds 1 and 2, probe depth 0.64-0.80 m). Separately, it is the only one of these six arms that
     clears all three national build map marks in all 3 seeds (16.9-17.1% cover, wettest +7.7 to +7.8,
     E&W deep +7.4 to +7.9 vs >= +2.2 mark) while keeping all 14 build places (n0 = 0) and cutting
     binned timing distance by 1,571, 1,214 and 1,143 yr against exp:off:all.
@@ -287,3 +287,66 @@ raw_litter_and_national_once:
     Mark 1 once FergusFettes/swarm#28 supplies the build-only core ages. All new settings stay off
     by default. No shut dates or test splits were opened.
   credit: "As above, plus ONS Countries December 2023 UK BUC (Open Government Licence v3.0)"
+
+whole_place_correction:
+  status: building
+  run: uv run python experiments/bog_starts.py replay
+  reason: >
+    The scores above used the shares printed to two decimal places in bog_mark_time.txt.
+    Even a run matching every bin would score a positive distance. Each share identifies
+    one count out of 14. From 11 to 1 thousand years BP the counts are 0, 0, 0, 4, 5,
+    6, 9, 11, 13, 14, 14. Both score and replay now use those counts.
+  archive: >
+    The original six arms used f4b67ca. The asymp:once:all columns used a7ba6b6.
+    The :cap suffix labels the same grow argument asymp:once:all at 5e1bb6d,
+    which also made the ctill, raw37 and ds comparisons. The suffix belongs
+    only to the saved columns. The forecasts for that batch first appeared with
+    the results in 28640cc.
+  binned_W1_years_seeds_0_1_2:
+    exp_off_all: [2429, 2286, 2429]
+    asymp_once_all_cap: [857, 1071, 1286]
+    paired_cap_minus_exp_before_rounding: [-1571, -1214, -1143]
+    asymp_once_ctill: [929, 1214, 1357]
+    asymp_once_all_raw37: [2143, 1929, 2071]
+    none_once_ctill_raw37: [1429, 1286, 1429]
+    asymp_once_all_ds: [1643, 1571, 1571]
+  other_forecast_misses: >
+    On the original scores, ctill also missed on W1 (1,369 years), wettest
+    (+10.0 and +9.9 points) and national start (5,950 BP). With clogging,
+    raw37 missed on cover (13.7–13.8%) and wettest (+10.4 to +10.6 points).
+    Without clogging it missed on cover (12.1–12.2%), national start (8,950 BP)
+    and W1 (1,280 years). Double slope missed on depth (0.53 m) and seed 0
+    steep cover (14.6%, scored at 20 degrees and above).
+  limit: >
+    The ranking in the later six-arm batch against capped spread is unchanged in each seed.
+    The distribution cannot tell which place began first. Run bog_starts.py mark
+    with the build-only core table requested in FergusFettes/swarm#28 before
+    comparing individual predictions with the single age.
+
+local_crossing:
+  status: building
+  base_commit: 2d55de9
+  run: NUMBA_NUM_THREADS=1 uv run pytest tests/test_peat_litter.py -k 'timed_spread or local_establishment'
+  question: >
+    A locally grown bog reaching 10 cm during a century could spread for all
+    100 years. The earlier cap applied only to arrival from another part.
+    Does counting only time after establishment delay the neighbour by one
+    century when the journey takes exactly ten?
+  setting: >
+    asymp:timed:all adds spread_timed to asymp:once:all. Assume linear net
+    growth between water updates. If both a front and local growth cross
+    the threshold, the earlier crossing starts the next journey.
+  synthetic_pair: >
+    Wet hollow and steep slope in test_timed_spread_on_a_wet_hollow_and_dry_slope.
+    Travel takes 50 m / 0.05 m per year = 1,000 years. Four weather years
+    per century. Count the first end-of-century depth at least 10 cm,
+    even if peat is later lost.
+  seeds: [0, 1, 2]
+  source_year_both: [200, 200, 200]
+  receiving_year_once: [1100, 1100, 1100]
+  receiving_year_timed: [1200, 1200, 1200]
+  paired_delay_years: [100, 100, 100]
+  limit: >
+    The inferred crossing was only about 4, 20 and 19 years into the
+    second century. The hundred-year delay is a reporting boundary effect.
+    This gives no estimate of the change in Mark 1 error on surviving bogs.

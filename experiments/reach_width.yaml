@@ -1,0 +1,73 @@
+status: building
+issue: 11
+question: Can perpendicular widths across a reach bring 70% of survey predictions within a factor of 1.5?
+inputs:
+  LINES: britain-recorded-3f8ee24f.npz
+  sites: Environment Agency River Habitat Survey, England, OGL v3, build only
+  MAP: >
+    OS VectorMap District GB shapefile, os_vmd in src/wold/sources/registry.yaml,
+    checksum verified. Contains OS data © Crown copyright and database right 2026.
+run:
+  - uv run python experiments/reach_width.py MAP reach.csv
+  - OPENBLAS_NUM_THREADS=1 uv run python experiments/reach_fit.py LINES reach.csv deltas.csv
+method: >
+  A short pool may inflate twice the area divided by bank length. Find the nearest
+  water polygon within 25 m. Centre a 100 m circle on its nearest point and take
+  the long axis of the minimum rotated rectangle of the water in it. Cut across
+  this axis every 20 m from -80 to +80 m. At each of the seven interior stations,
+  turn the cut perpendicular to the line between neighbouring wet midpoints.
+  Measure only the continuous crossing containing the original midpoint.
+  Reject cuts that run out of line before leaving water. Use the median of
+  at least three widths. These distances and counts are exploratory choices.
+  Repeat with half and one and a half times the reach radius, scaling spacing
+  and line lengths with radius. Vary the matching distance independently.
+  A 10 m synthetic channel with a 40 m wide pool over 24 m gave 10.0 m
+  across the reach and 11.84 m by area.
+fit: >
+  Use check 3.3 matching and the five spatial folds and log width fit of
+  survey_width.yaml. Fit the polygon coefficient and flow terms anew for
+  each rule and fold. Without a width use the same mean and specific flow
+  fallback trained on all sites outside the fold. Deltas are primary hits
+  minus comparator hits by matched build row. Resample 50 km blocks with
+  replacement, refitting within the same folds for each draw.
+code: extraction bfa96a4, primary fit 06ecd47, interaction and rounded coefficients alongside these results
+cost: compute CPU 145 seconds and 557 MB peak including map download, local CPU 49 seconds for fits and refits
+n: 983
+required_hits: 689
+baseline_hits: {constant: 321, drained_area: 503, monthly: 619, mean_and_specific_flow: 643}
+columns: [method, match_distance_m, matched_sites, hits_with_fallback]
+results:
+  - [area, 10, 430, 651]
+  - [area, 25, 603, 654]
+  - [area, 50, 767, 659]
+  - [sections_50m, 10, 425, 642]
+  - [sections_50m, 25, 594, 644]
+  - [sections_50m, 50, 755, 645]
+  - [sections_100m, 10, 426, 650]
+  - [sections_100m, 25, 595, 655]
+  - [sections_100m, 50, 752, 658]
+  - [sections_150m, 10, 427, 649]
+  - [sections_150m, 25, 596, 653]
+  - [sections_150m, 50, 751, 659]
+sensitivity: >
+  Allow mapped width to matter differently on large streams by adding
+  log(mapped width / sqrt(mean flow)) times Qm / (1 + Qm) on matches,
+  in metres and m3/s. The square root and 1 m3/s transition are priors.
+  At 25 m, hits fell to 649 for area and rose to 656 for 100 m sections.
+paired_points: # difference, outer limits of 90% intervals from seeds 1, 2 and 3, 100 block draws each
+  sections_100m_25_minus_monthly: [3.66, 0.45, 5.72]
+  sections_100m_25_minus_network: [1.22, -0.56, 2.53]
+  sections_100m_25_minus_area_25: [0.10, -1.20, 1.32]
+  interaction_minus_area_25: [-0.51, -1.01, 0.96]
+  interaction_minus_sections_100m_25: [0.10, -0.81, 1.67]
+decision: >
+  Use section_m only for the median measured at 100 m radius with a 25 m
+  match. The rounded build fit agrees with the unrounded predictions to
+  relative tolerance 1e-5. Against the existing area fit it gained 13 sites
+  and lost 12. There is no clear reason to switch. Bends, nearby ponds and
+  side channels can still mislead the cuts. No setting reached 70%, and
+  these build scores cannot establish a survey ceiling. No default changed.
+next: >
+  For sites with no matching polygon, test a separate width fit for streams
+  mapped as lines only, using the same build folds and the flow fallback
+  where neither feature matches.

@@ -24,7 +24,7 @@ def ground(monkeypatch):
 
     def read(store, bounds, r, c):
         one = np.ones((len(r), 3))
-        p = Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), one * [0, 1 / 3, 2 / 3], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"))
+        p = Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), one * [0, 1 / 3, 2 / 3], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"), elevation=f["elevation"][r, c])
         return p, {k: v[r, c] for k, v in f.items()}
 
     kinds = [{"name": n, "wetness": 0.2, "treeless": n == "water", "flood_days": 0.0, "scour": 0.0} for n in NAMES]
@@ -32,7 +32,7 @@ def ground(monkeypatch):
     monkeypatch.setattr(exchange, "fetch", lambda *a: types.SimpleNamespace(fields=f))
     monkeypatch.setattr(exchange, "read_cells", read)
     wet = np.random.default_rng(3).lognormal(0, 0.5, (120, 12))
-    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block=block, weather=lambda y, r, c: {"tas": np.full((len(r), 12), 9.0), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
+    return lambda block, **more: exchange.MapGround("store", (2000, 4000, 5000, 6000), block=block, weather=lambda y, r, c: {"tas": np.tile(f["tas"][0, 0], (len(r), 1)), "pr": 60 * np.tile(wet[y], (len(r), 1)), "pet": np.full((len(r), 12), 55.0)}, **more)
 
 
 def crowns(v):
@@ -118,6 +118,7 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
 
     slow = Grown(1000, np.array([1000, 900]), bog, fen, open_, sea, np.full(n, 0.5))
     assert [slow.century(y) for y in (0, 99, 100, 199, 200)] == [1000, 1000, 900, 900, 800]
+    exchange.fetch().fields["gleyed_share"] = np.full((2, 3), 0.35)
     plain, grown = ground(5), ground(5, grown=slow)
     a, b = ({} for _ in range(2))
     for g, got in ((plain, a), (grown, b)):
@@ -132,6 +133,11 @@ def test_peat_and_sea_turn_with_the_century_and_the_trees_see_a_bog_grow(monkeyp
     bog = (last["n_avail"][0] < 1e5) & grown.grid.land[..., None]
     assert (first["n_avail"][:, grown.grid.land] == 1e6).all() and np.argwhere(bog.any(-1)).tolist() == [[0, 0]] and bog[0, 0].tolist() == [bool(v) for v in grown.under_bog]
     assert (last["n_avail"][0][bog] == 10).all() and (last["base_status"][0][bog] == np.float32(0.1)).all()
+    assert first["gleyed"].shape == first["creg_soil"].shape == first["site_fraction"].shape
+    np.testing.assert_allclose(first["gleyed"][:, 0, 0, 2], 0.35)
+    np.testing.assert_allclose(first["creg_soil"], 1)
+    np.testing.assert_allclose(last["gleyed"][0][bog], 0)
+    np.testing.assert_allclose(last["creg_soil"][0][bog], 156.7 / 162)
     rest = grown.grid.land[..., None] & ~bog
     np.testing.assert_array_equal(last["base_status"][0][rest], a[115]["base_status"][0][rest])
     assert "n_avail" not in a[115] and ground(5, grown=slow, nitrogen="high").bog_nitrogen == 30
@@ -169,7 +175,10 @@ def test_mapped_bog_has_the_same_base_status_as_grown_bog(ground, monkeypatch, b
     history = dataclasses.replace(parted(np.zeros((1, 5, 5))), bog=bog[None].astype(float), way=None, tan=None)
     grown = ground(1, grown=history).forcing(range(1))["base_status"][0]
     today = ground(1)
-    base = today.forcing(range(1))["base_status"][0]
+    out = today.forcing(range(1))
+    assert "gleyed" not in out
+    np.testing.assert_allclose(out["creg_soil"][0, 0, 0], [1, 1, 156.7 / 162])
+    base = out["base_status"][0]
     raw = ground(1, bog_soil=False).forcing(range(1))["base_status"][0]
     np.testing.assert_array_equal(raw, np.float32(0.4))
     assert base[0, 0, 2] == grown[0, 0, 2] == np.float32(0.1)
@@ -357,6 +366,60 @@ def test_one_square_may_stand_for_its_neighbours(ground):
     assert thin._how["every"] == 2 and "every" not in whole._how
     with pytest.raises(ValueError, match="multiple"):
         ground(5, every=4)
+
+
+def test_grown_bogs_use_the_rock_of_their_own_squares(ground, monkeypatch):
+    read = exchange.read_cells
+
+    def rocks(*args, **kwargs):
+        places, fields = read(*args, **kwargs)
+        return dataclasses.replace(places, rock=["chalk", "limestone", "chalk", "sandstone", "chalk"]), fields
+
+    monkeypatch.setattr(exchange, "read_cells", rocks)
+    monkeypatch.setattr(exchange, "manifest_mark", lambda store: "store")
+    bog = np.zeros((1, 5, 5))
+    bog[:, [1, 3]] = 1
+    peat = parted(bog)
+    run = ground(1, grown=peat, rock_table=True, bog=False)
+    for g in (run, exchange.MapGround.again(run.settings(), weather=run.weather, grown=peat)):
+        g.forcing(range(1))
+        assert g.engine.rock_table and g.mire.rock_table
+        assert not g.mire.bog
+        assert g.mire.places.rock == ["limestone", "sandstone"]
+        np.testing.assert_array_equal(g.mire._recession, g.engine._recession[..., [1, 3]])
+
+
+def test_grown_bog_uses_the_runs_slope_and_snowmelt_even_after_restart(ground, tmp_path, monkeypatch):
+    monkeypatch.setattr(exchange, "manifest_mark", lambda store: "store")
+    peat = parted(np.ones((1, 5, 5)), way=200.0)
+    peat.tan.fill(0.08)
+
+    def weather(year, r, c):
+        return {"tas": np.tile([-3, -2, -1, 2, 5, 9, 10, 10, 9, 8, 7, 6], (len(r), 1)), "pr": np.full((len(r), 12), 2200 / 12), "pet": np.full((len(r), 12), 55.0)}
+
+    def make(**options):
+        return exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=weather, grown=peat, cover="forest", free_steps=2, **options)
+
+    def bog_depth(g):
+        return g.forcing(range(1))["water_depth"][0, 0, 0, -1, 3:9].mean()
+
+    run = make(double_slope=True, melt="forclim")
+    depth = bog_depth(run)
+    assert depth != pytest.approx(bog_depth(make(melt="forclim")))
+    assert depth != pytest.approx(bog_depth(make(double_slope=True)))
+    run.accept(0, {"crown_cover": np.zeros((2, 3, 4))})
+    run.save(tmp_path / "water", 1)
+    resumed = exchange.MapGround.again(run.settings(), weather=weather, grown=peat)
+    assert resumed.load(tmp_path / "water") == 1
+    plain, arrays = run._remembered(1)
+    del plain["mire_options"]
+    exchange.write_memory(tmp_path / "old", run.settings(), 1, plain, arrays)
+    with pytest.warns(UserWarning, match="older runs ignored engine options"):
+        assert make(double_slope=True, melt="forclim").load(tmp_path / "old") == 1
+    for g in (run, resumed):
+        assert g.mire.double_slope and g.mire.melt == "forclim"
+        assert g.mire.cover == "grass" and g.mire.free_steps == 1
+    np.testing.assert_array_equal(run.forcing(range(1, 2))["water_depth"], resumed.forcing(range(1, 2))["water_depth"])
 
 
 def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):
@@ -570,7 +633,13 @@ def _gone_on(make, at, end, block, path, cover):
     first.save(path, at)
     again.forcing(range(1))  # a tree model looks at the ground before it takes up its state
     assert again.load(path) == at
+    for (_, p), (_, q) in zip(first._engines(), again._engines(), strict=True):
+        assert p._snow_month == q._snow_month and p._snow_ar == q._snow_ar
+        np.testing.assert_array_equal(p._snow_excess, q._snow_excess)
     a, b = on(whole, range(at, end)), on(again, range(at, end))
+    for (_, p), (_, q) in zip(whole._engines(), again._engines(), strict=True):
+        np.testing.assert_array_equal(p.snow_days, q.snow_days)
+        np.testing.assert_array_equal(p.snow_bare, q.snow_bare)
     assert all(set(x) == set(y) and all(np.array_equal(x[k], y[k], equal_nan=True) for k in x) for x, y in zip(a, b, strict=True))
     assert all(np.array_equal(p.books, q.books) and all(np.array_equal(v, q.state[k]) for k, v in p.state.items()) for (_, p), (_, q) in zip(whole._engines(), again._engines(), strict=True))
     return whole, again
@@ -578,7 +647,8 @@ def _gone_on(make, at, end, block, path, cover):
 
 @pytest.mark.parametrize("peat", [False, True])
 @pytest.mark.parametrize("more", [{}, {"block": 5, "yearly_level": True}, {"worked": 7, "held": 2, "block": 2}, {"deep": "low"}])
-def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more):
+@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet"])
+def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more, snow):
     from wold.sources.ground import ROCK_UNITS, SUPERFICIAL
 
     (tmp_path / "store/open").mkdir(parents=True)
@@ -590,7 +660,10 @@ def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypat
     monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c: (lambda p, g: (dataclasses.replace(p, rock=["clay"] * len(r)), g))(*read(s, b, r, c)))
     bog = np.zeros((10, 5, 5))
     bog[1:, 0, :2], bog[5:, 2] = 0.6, 1.2
-    how = {"block": 1} | more
+    if snow != "month_mean":
+        f["elevation"][:] = 500
+        f["tas"][..., [0, 1, 10, 11]] = -3
+    how = {"block": 1, "snow": snow} | more
     block = how.pop("block")
     make = lambda **k: ground(block, **how, **({"grown": parted(bog)} if peat else {}), **k)  # noqa: E731
     make_all = lambda: _long(make())  # noqa: E731
@@ -598,7 +671,15 @@ def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypat
     cover = lambda y: np.random.default_rng(y).random((2, 3, classes))  # noqa: E731
     for at in (90, 110):
         whole, _ = _gone_on(make_all, at, 130, block, tmp_path / "water", cover)
+        if peat and snow != "month_mean":
+            assert np.all(whole.mire.places.elevation == 500)
+            assert whole.mire._snow_excess.max() > 0
     assert (tmp_path / "water").stat().st_size < 200_000 and not (tmp_path / "water.tmp").exists()
+    if snow != "month_mean":
+        said, arrays = exchange.read_memory(tmp_path / "water", whole.settings())
+        del arrays["water.snow_ar"]
+        with pytest.raises(ValueError, match="daily snow memory"):
+            make_all()._recall(said, arrays)
     if "deep" in more:
         assert (whole.engine._free > 0).any()
     with pytest.raises(ValueError, match="stands at the end of year 129"):
@@ -645,7 +726,8 @@ def test_the_ground_names_its_evaporation_for_the_trees(ground):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     named = lambda w: exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=w).pet_form  # noqa: E731
     assert named(None) == named(known("warmth")) == "runs"
-    assert named(known("sun")) is None and named(known(None)) is None and ground(1).pet_form is None  # of a caller's own weather nothing is known
+    assert named(known("sun")) == "sun"  # FAO-56 evaporation has its own fitted slopes (experiments/drought_line_ends_sun.yaml)
+    assert named(known(None)) is None and named(known("another")) is None and ground(1).pet_form is None  # of a caller's own weather nothing is known
 
 
 def test_options_by_place_still_work_and_warn(ground, monkeypatch):
@@ -709,3 +791,47 @@ def test_a_toy_model_lives_on_the_ground_by_the_contract_alone(ground):
     d = datasets.of_run(g, g.forcing(range(6, 7)), range(6, 7))
     assert d.water_depth.dims == ("year", "y", "x", "class", "month") and d.tas.dims == ("year", "y", "x", "month") and list(d.x.values) == [2500, 3500, 4500] and list(d.y.values) == [5500, 4500]
     assert datasets.of_run(g, g.static()).elevation.dims == ("y", "x")
+
+
+def test_missing_soil_maps_leave_weald_its_stand_ins(ground):
+    fields = exchange.fetch().fields
+    for share in (None, np.full((2, 3), np.nan)):
+        if share is not None:
+            fields["gleyed_share"] = share
+        assert {"gleyed", "creg_soil"}.isdisjoint(ground(1).slow)
+
+
+def test_weald_gales_on_the_same_grown_stands(ground, monkeypatch):
+    """Optional coupled check with weald installed. Change only the roots in the storm year."""
+    pytest.importorskip("weald")
+    from weald.bench.common import runner
+    from weald.run.runner import RAW
+
+    exchange.fetch().fields["gleyed_share"] = np.ones((2, 3))
+    read = exchange.read_cells
+
+    def mapped(*args):
+        places, fields = read(*args)
+        return dataclasses.replace(places, bog=np.arange(5) < 2), fields
+
+    monkeypatch.setattr(exchange, "read_cells", mapped)
+    years = range(80)
+    g = ground(80, storms=1, shore=False)
+    r = runner("bins", g, seed_rain=1.0, disturbance="storm", storm_rule="gales", chunk=80)
+    f = r.forcing(years)
+    mineral = f | {"gleyed": np.zeros_like(f["gleyed"]), "creg_soil": np.ones_like(f["creg_soil"])}
+    for seed in (1, 2, 3):
+        for speed in (35, 65):
+            gust = np.zeros_like(f["gust"])
+            gust[-1] = speed
+            falls = []
+            for soil in (mineral, mineral | {"gleyed": f["gleyed"]}, mineral | {"creg_soil": f["creg_soil"]}, f):
+                raw = r.run(years, seed=seed, fields=soil | {"gust": gust})[1]
+                felled = float(raw[-1, ..., RAW.index("felled")].sum())
+                stems = float(raw[-2, ..., RAW.index("stems")].sum())
+                falls.append(100 * felled / stems)
+            print(seed, speed, falls)  # mineral, gley only, peat only, both
+            assert falls[3] >= falls[1]
+            assert falls[1] > falls[0]
+            if speed == 65:
+                assert falls[2] > falls[0]

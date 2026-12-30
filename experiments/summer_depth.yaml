@@ -1,0 +1,63 @@
+status: building
+issue: 31
+base: 3cf90a6
+question: Does fitting riffles and runs separately on reaches without reported impoundment bring summer depth to 50% within a factor of 1.5?
+run: OPENBLAS_NUM_THREADS=1 uv run --with openpyxl python experiments/summer_depth.py LINES RHS [new-pairs.csv]
+inputs:
+  LINES: britain-recorded-3f8ee24f.npz as in check 3.4
+  RHS: River Habitat Survey - Survey Details and Summary Results.xlsx in the zip used by split_survey.py
+  survey: checks/data/river_survey.csv, build and spent only, Environment Agency OGL v3
+  join: >
+    For the open site IDs take the latest HMS class 1 or 2 visit matching
+    month, all three dimensions and measurement location where given.
+    Conflicting flags on the same date count as unknown.
+    WATER_IMPOUNDED_DESCRIPTION records ponding. NO cannot rule out every weir.
+method: >
+  Use the May to September matches and mark of 3.4. Keep every match.
+  Leave out each of five groups of 50 km blocks for new fits on build,
+  then use all build for spent. Current uses existing coefficients throughout,
+  so its build score has seen the sites. The optional CSV pairs hit indicators
+  in summer match order within each part.
+  Fit log depth less 0.4 log(monthly flow / mean flow) by smoothed absolute
+  error on log mean flow and log slope separately for runs or glides and
+  riffles. Cap riffles at run depth after the first fits showed opposite
+  slope effects. Other locations keep the current run estimate.
+  Compare fitting both classes with all flags or only NO. Also try varying
+  just the riffle fraction with slope on NO sites, capped at one.
+  No prediction uses the impoundment flag.
+uncertainty: >
+  Paired percentage point changes with the outer limits of three 90% intervals
+  from resampling 50 km blocks 2000 times each, seeds 1, 2 and 3.
+  Predictions held fixed. Neither sample is independent confirmation.
+columns: [sample, n, current, constant, area, separate_all, share_only_NO, separate_NO]
+hits:
+  - [build, 820, 350, 306, 305, 360, 353, 361]
+  - [spent, 793, 368, 318, 320, 387, 380, 388]
+  - [spent_no_impoundment, 649, 305, 255, 264, 318, 313, 316]
+  - [spent_impounded, 11, 5, 8, 6, 6, 5, 6]
+  - [spent_unknown, 133, 58, 55, 50, 63, 62, 66]
+  - [spent_riffle, 465, 214, 203, 185, 233, 226, 234]
+  - [spent_run, 232, 106, 80, 104, 106, 106, 106]
+  - [spent_other, 96, 48, 35, 31, 48, 48, 48]
+paired_points_separate_NO_minus:
+  build:
+    current: [1.34, -0.63, 3.46]
+    separate_all: [0.12, -0.82, 1.05]
+    area: [6.83, 3.05, 10.59]
+  spent:
+    current: [2.52, 0.50, 4.55]
+    separate_all: [0.13, -1.02, 1.23]
+    area: [8.58, 4.48, 12.93]
+    current_on_riffles: [4.30, 1.19, 7.40]
+    current_on_runs: [0.00, -3.08, 3.08]
+    current_on_no_impoundment: [1.69, -0.46, 3.83]
+decision: >
+  Keep these fits in the experiment. The capped and uncapped separate NO
+  fits both score 361 and 388. The spent gain comes from riffles, with
+  little evidence that excluding ponding helps. Even correcting all five
+  remaining misses at known impoundments would give 393 of 397 hits needed.
+  This bound says nothing about the 133 unknowns or unrecorded barriers.
+  A run measurement cannot establish the reach mean or the shallowest ford.
+  Repeat agreement alone gives no ceiling on agreement with a typical depth.
+  Next try summer flow relative to the usual flow for the month using survey
+  dates and an independent daily flow series on open catchments.

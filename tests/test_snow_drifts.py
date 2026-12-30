@@ -1,0 +1,228 @@
+"""Two patches on made-up days."""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
+from snow_days import LEAST_MM, SPREAD, lying_by_day
+from snow_drifts import patches, weather, wet_days
+
+from wold import rivers
+from wold.engine import Engine, Places
+from wold.engine.water import T_RAIN, T_SNOW, snow_days_weather
+
+
+def test_only_the_drift_holds_snow_after_a_partial_thaw():
+    temp = np.array([[-2.0], [2.0], [10.0]])
+    rain = np.array([[4.0], [0.0], [0.0]])
+    cover, liquid, store = patches(
+        temp,
+        rain,
+        np.array([0.5]),
+        np.ones(3, int),
+        np.zeros_like(temp),
+        np.ones_like(temp),
+        1.0,
+    )
+    # 2 mm outside and 10 mm inside the drift. The first thaw leaves 8 mm on a quarter.
+    np.testing.assert_array_equal(cover[:, 0], [1, 0, 0])
+    np.testing.assert_array_equal(store[:, 0], [4, 2, 0])
+    np.testing.assert_array_equal(liquid[:, 0], [0, 2, 2])
+
+
+def test_no_transfer_matches_the_original_draw_and_every_month_balances():
+    days, noise, share = weather([2000], 3)
+    t = np.linspace(-3, 8, 24).reshape(12, 2)
+    p = np.full_like(t, 100.0)
+    control = lying_by_day(
+        t, p, noise[None], share[None], days, SPREAD, 3.0, T_SNOW, T_RAIN, LEAST_MM
+    )
+    for fraction in (0.0, 0.5, 0.8):
+        cover, liquid, store = patches(
+            t, p, np.full(2, fraction), days, noise, share, 3.0
+        )
+        if not fraction:
+            np.testing.assert_array_equal(cover, control)
+        assert (cover <= control).all()
+        np.testing.assert_allclose((p - liquid).cumsum(0), store, atol=1e-7, rtol=0)
+
+
+def test_full_hollow_leaves_the_excess_on_exposed_ground():
+    temp = np.array([[-2.0], [3.0]])
+    rain = np.array([[4.0], [0.0]])
+    cover, liquid, store = patches(
+        temp,
+        rain,
+        np.array([0.8]),
+        np.ones(2, int),
+        np.zeros_like(temp),
+        np.ones_like(temp),
+        1.0,
+        4.0,
+    )
+    # One mm moves. 3 and 7 mm remain, of which 3 melt on both patches.
+    np.testing.assert_array_equal(cover[:, 0], [1, 0])
+    np.testing.assert_array_equal(store[:, 0], [4, 1])
+    np.testing.assert_array_equal(liquid[:, 0], [0, 3])
+
+
+def test_extra_thaw_only_spends_exposed_snow():
+    t = np.array([[-2., -2.], [2., 2.], [8., 8.]])
+    p = np.array([[4., 4.], [0., 0.], [0., 0.]])
+    cover, liquid, store = patches(
+        t, p, np.zeros(2), np.ones(3, int), np.zeros_like(t), np.ones_like(t),
+        melt=1., relief=120., exposure=np.array([0., 1.]), extra_thaw=1.,
+    )
+    # At full exposure only a quarter of the cell has two mm left.
+    np.testing.assert_array_equal(cover[1], [1, 0])
+    np.testing.assert_array_equal(store[1], [2., 0.5])
+    np.testing.assert_array_equal(liquid[1], [2., 3.5])
+    np.testing.assert_allclose((p - liquid).cumsum(0), store, atol=1e-7, rtol=0)
+
+
+def test_wet_spells_keep_monthly_totals_and_calendar():
+    w = weather([2000, 2001], 2)
+    days, noise, rain = wet_days(w, 2, 0.5)
+    assert noise is w[1]
+    np.testing.assert_allclose(rain.sum(1), 1)
+    assert np.all(rain[w[2] == 0] == 0)
+    assert np.any(rain[w[2] > 0] == 0)
+    np.testing.assert_array_equal(rain, wet_days(w, 2, 0.5)[2])
+    np.testing.assert_allclose(w[2].sum(1), 1)
+
+
+def test_all_dry_draw_falls_back_to_the_months_allocation():
+    # Seed 2 draws 0.813 on day one and repeats it, above both wet probabilities.
+    noise = np.array([[-1., 1.]])
+    rain = np.array([[0.3, 0.7]])
+    _, _, share = wet_days((np.array([2]), noise, rain), 2, 1.)
+    np.testing.assert_array_equal(share, rain)
+
+
+def test_wet_days_favour_mild_days_and_spells_persist_longer_than_independent():
+    w = weather(range(2000, 2030), 0)
+    days, noise, _ = w
+    valid = np.arange(31)[None, :] < days[:, None]
+    _, _, ind = wet_days(w, 0, 0.0)
+    _, _, spl = wet_days(w, 0, 0.5)
+    for arr in (ind, spl):
+        wet = arr > 0
+        mild = valid & (noise > 1.0)
+        cold = valid & (noise < -1.0)
+        assert wet[mild].mean() > wet[cold].mean() + 0.15
+    # Conditional probability of a wet day following a wet day is higher with spells.
+    p_ind = np.mean((ind[:, 1:] > 0)[(ind[:, :-1] > 0) & valid[:, 1:]])
+    p_spl = np.mean((spl[:, 1:] > 0)[(spl[:, :-1] > 0) & valid[:, 1:]])
+    assert p_spl > p_ind + 0.10
+
+
+def _test_places(elevation):
+    n = len(elevation)
+    one = np.ones((n, 1))
+    return Places(
+        [f"p{i}" for i in range(n)],
+        ["lower_slope"],
+        one,
+        one * 0.8,
+        one * 10.0,
+        one * 0.2,
+        np.full((n, 1), "silt_loam"),
+        elevation=np.asarray(elevation, float),
+    )
+
+
+def _cold_climate(n):
+    m = np.arange(12)
+    tas = np.broadcast_to(-1.0 + 5.0 * (1 - np.cos(m * np.pi / 6)), (1, n, 12)).copy()
+    pr = np.full((1, n, 12), 140.0)
+    pet = np.broadcast_to(10.0 + 40.0 * (1 - np.cos(m * np.pi / 6)), (1, n, 12)).copy()
+    return {"tas": tas, "pr": pr, "pet": pet}
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
+@pytest.mark.parametrize("melt", ("forclim", "unknown"))
+def test_daily_snow_requires_degree_days(rule, melt):
+    with pytest.raises(ValueError, match="degree_days"):
+        Engine(_test_places([300.0]), ["simple"], ["off"], ["off"], snow=rule, melt=melt)
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
+@pytest.mark.parametrize("soil", ("simple", "detailed"))
+@pytest.mark.parametrize("cover", ("grass", "forest"))
+def test_engine_daily_snow_conserves_water_and_matches_month_by_month(rule, soil, cover):
+    p = _test_places([100.0, 500.0])
+    clim = _cold_climate(2)
+    whole = Engine(p, [soil], ["simple"], ["off"], cover=cover, snow=rule, snow_seed=1)
+    step = Engine(p, [soil], ["simple"], ["off"], cover=cover, snow=rule, snow_seed=1)
+    for _ in range(2):
+        out_w = whole.year(clim, keep=False)
+        out_s = step.year(clim, keep=True)
+    assert np.abs(whole.residual()).max() < 1e-9
+    assert np.abs(step.residual()).max() < 1e-9
+    for k in ("index", "wetness", "water_depth"):
+        np.testing.assert_allclose(out_w[k], out_s[k], atol=1e-12, equal_nan=True)
+    np.testing.assert_allclose(whole.state["snow"], step.state["snow"], atol=1e-12)
+    np.testing.assert_allclose(whole.snow_days, step.snow_days, atol=1e-12)
+    np.testing.assert_allclose(whole.snow_bare, step.snow_bare, atol=1e-12)
+    if cover == "forest":
+        assert np.all(whole._snow_excess == 0.0)
+    else:
+        assert whole._snow_excess[0, 0, 0] == 0.0
+
+
+def test_engine_drifts_cut_high_cover_keep_water_and_round_trip_settings():
+    p = _test_places([100.0, 500.0])
+    clim = _cold_climate(2)
+    e = Engine(p, ["simple"], ["off"], ["off"], cover="grass", snow="drifts", snow_seed=2, snow_relief=240.0)
+    again = Engine(p, **json.loads(json.dumps(e.settings())))
+    assert again.settings() == e.settings()
+    e.year(clim)
+    again.year(clim)
+    np.testing.assert_array_equal(e.snow_days, again.snow_days)
+    np.testing.assert_array_equal(e.state["snow"], again.state["snow"])
+    # High exposed cell has fewer covered days than the sheltered low cell with identical climate.
+    assert e.snow_days[0, 1, 0].sum() < e.snow_days[0, 0, 0].sum()
+    # Edit snow down to zero clamps drift excess and keeps balance exact.
+    e.edit("snow", -1e6, "clear")
+    assert np.all(e.state["snow"] == 0.0) and np.all(e._snow_excess == 0.0)
+    assert np.abs(e.residual()).max() < 1e-9
+
+
+def test_engine_rejects_unknown_snow_rule_and_weather_splits_identically():
+    p = _test_places([300.0])
+    with pytest.raises(ValueError, match="snow rule"):
+        Engine(p, ["simple"], ["off"], ["off"], snow="unknown")
+    w_all, ar_all = snow_days_weather(12, seed=3, persistence=0.5)
+    ar = 0.0
+    days, noise, rain = [], [], []
+    for m in range(12):
+        w_m, ar = snow_days_weather(1, seed=3, start_month=m, ar_prev=ar, persistence=0.5)
+        days.append(w_m.days)
+        noise.append(w_m.noise)
+        rain.append(w_m.rain)
+    assert ar == ar_all
+    np.testing.assert_array_equal(w_all.days, np.concatenate(days))
+    np.testing.assert_array_equal(w_all.noise, np.concatenate(noise))
+    np.testing.assert_array_equal(w_all.rain, np.concatenate(rain))
+
+
+def test_rivers_monthly_runoff_accepts_daily_drift_snow():
+    clim = _cold_climate(2)
+    q = rivers.monthly_runoff(
+        clim["tas"][0], clim["pr"][0], clim["pet"][0],
+        elevation=np.array([100.0, 500.0]), snow="drifts", snow_seed=0, settle=1,
+    )
+    assert q.shape == (2, 12) and np.isfinite(q).all() and (q >= 0).all()
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet"))
+@pytest.mark.parametrize("height", [None, np.array([np.nan]), np.array([np.inf]), np.array([])])
+def test_daily_snow_requires_one_finite_height_per_place(rule, height):
+    p = _test_places([500.0])
+    p.elevation = height
+    with pytest.raises(ValueError, match="elevation"):
+        Engine(p, ["simple"], ["off"], ["off"], snow=rule)

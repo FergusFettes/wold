@@ -34,7 +34,7 @@ All rates are for 10 °C, change with temperature as in Swinnen et al., and stop
 
 #### The climate used
 
-Each month's change since a past date comes from a climate model. It is applied to today's averages, using the measured change from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn at random on top. The default is the output of the climate model HadCM3 at every thousand years (Beyer et al. 2020). Other reconstructions of past climate exist, and the one most often used contains artefacts.
+Each month's change since a past date comes from a climate model. It is applied to today's averages, using the measured change from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn at random on top. The default is the output of the climate model HadCM3 at every thousand years (Beyer et al. 2020). Other reconstructions of past climate exist. The one most often used, TraCE-21ka, has known faults.
 
 Seven of HadCM3's thirteen dates carry a correction borrowed from other dates, so we also run the climate without those seven. With all of them there is a hot, dry climate 7,000 years ago, a cool, wet one 11,000 years ago, and a wet summer in the south-east of England 9,000 years ago. At that last date, rain on Breckland from May to September falls 119 mm short of evaporation, and 255 mm short without the seven dates (`experiments/finer_air.yaml`). These hot, cool and wet periods come from the climate model and its corrections, so they should not be described as real events.
 
@@ -100,19 +100,18 @@ These options are all off by default, and were tried only on the development set
 *A stricter version of spreading.* In that experiment the model topped the spreading bog up to 10 cm of peat whenever it fell below that depth. A stricter version supplies the peat only once, when the bog first arrives. If the bog crosses to the next fifth partway through a century, only the rest of that century is passed on. The results still hold:
 
 - All 14 places get a bog in all three runs.
-- The share of bogs begun by each date is closer to the observed share. A rough measure of the mismatch, which adds up the gaps at each millennium and expresses them in years, is 869, 1,083 and 1,297 years in the three runs. With exponential clogging alone it is 2,440, 2,297 and 2,440.
+- The share of bogs begun by each date is closer to the observed share. A rough measure of the mismatch, which adds up the gaps at each millennium and expresses them in years, is 857, 1,071 and 1,286 years in the three runs. With exponential clogging alone it is 2,429, 2,286 and 2,429.
 - On 7,971 squares it passes all three marks set for the development part of the peat map: 16.9–17.1 % of squares are bog; its lead over the wettest squares is 7.7 to 7.8 percentage points; and its lead on deep peat in England and Wales is 7.4 to 7.9 points.
 
 *Depth of peat.* An earlier comparison of depth used places from outside the development set by mistake. With both map and probes limited to that set, the model grows bog at 101 of 150 probed places. Its median depths there are 0.80, 0.64 and 0.80 m, against 0.57 m measured.
 
-*Three further adjustments* were then tried on the stricter version:
+*Three further adjustments* were then tried on the stricter version, one at a time. The three together have not been run. Each one alone takes bog below 15.2 % of the country, the minimum set beforehand:
 
 | Adjustment | What improved | What it cost |
 |---|---|---|
-| Faster litter decay on bare soil before a bog forms (`raw_k` = 0.37 a year, Frolking et al. 2010, table 1) | Median depth at the probes falls to 0.57–0.59 m. Fewer bogs start at least 9,000 years ago | Start dates get worse across the 14 places |
-| Drainage down slopes doubled | Median depth falls to 0.53–0.62 m. Bog on cool slopes of at least 20° falls from 26.6 % to 14.6 %, against 13.7 % mapped (slopes were scored in one run only) | Start dates get worse across the 14 places |
-| The rule for clay that does not clog limited to clayey till (`clayey_till`) | The national median start moves from 8,650–8,750 to 5,950–6,250 BP | |
-| All three together | | Bog falls to 13.7–14.4 % of the country, below the 15.2 % minimum set beforehand |
+| Faster litter decay on bare soil before a bog forms (`raw_k` = 0.37 a year, Frolking et al. 2010, table 1) | Median depth at the probes falls to 0.57–0.59 m. Fewer bogs start at least 9,000 years ago | Bog falls to 13.7–13.8 % of the country. Start dates get worse across the 14 places |
+| Drainage down slopes doubled | Median depth falls to 0.53–0.62 m. Bog on cool slopes of at least 20° falls from 26.6 % to 14.6 %, against 13.7 % mapped (slopes were scored in one run only) | Bog falls to 14.1–14.3 % of the country. Start dates get worse across the 14 places |
+| The rule for clay that does not clog limited to clayey till (`clayey_till`) | The national median start moves from 8,650–8,750 to 5,950–6,250 BP | Bog falls to 14.2–14.4 % of the country. Start dates get slightly worse across the 14 places |
 
 #### How deep the peat is
 

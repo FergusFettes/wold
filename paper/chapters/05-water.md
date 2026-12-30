@@ -37,6 +37,8 @@ $I$ is the rain caught by leaves, which is lost at once, and $D$ is the water th
 
 **Snow.** All precipitation falls as snow when the month's mean temperature is −1 °C or below, none at 3 °C or above, and a proportion in between (ForClim; Huber 2019). The engine uses this rule, `snow="month_mean"`. An option that applies the same limits to single days, `drawn_days`, failed its test (chapter 13), though the function `snow_share` uses it when called on its own.
 
+Two further options work by the day and let snow drift: `snow="drifts"` and `snow="drifts_wet"`. They move part of each fresh snowfall from exposed open ground into sheltered hollows, up to a set depth. High ground then clears of snow earlier, without making the match to the coldest rivers worse. Both are off by default and still experimental, because they have not yet been scored against observed snow (check 5.7; `experiments/snow_drifts.yaml`).
+
 In the open, 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980). Models fitted to Scottish snow surveys use 2 to 4.5 mm (Spencer 2016). Daily temperatures are assumed to vary around the month's mean by 2.7 °C, as winter days do in central England, so some snow still melts in a month that averages 0 °C.
 
 ForClim's own melting rule, 0.5 mm above −1 °C on monthly means, is kept as an option. It was fitted to American snow on 1 April, and it kept snow in the Scottish hills a month too long: on one river of the eastern Highlands the model gave no more water in winter than in summer. With the present rule winter flow there is 2.4 times summer flow, close to what the gauge shows (`experiments/snow.yaml`).

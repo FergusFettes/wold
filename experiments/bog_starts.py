@@ -2,9 +2,10 @@
 and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using library settings in `wold.history.peat.bogs` (bog_starts.yaml).
 
 uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]
-    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
+    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
+uv run python experiments/bog_starts.py replay
 uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
 
 Reads ONLY building parts (`part == "build"` of peat_bases_split.csv for coordinates only, `part == 1` of peat_map.npz and peat_depth.npz).
@@ -47,7 +48,8 @@ SAND = dict(sand=92, loamy_sand=82, sandy_loam=58, loam=43, silt_loam=17, sandy_
 
 # Committed empirical CDF of the 14 build places from experiments/bog_mark_time.txt
 EMP_AGES = np.array([11000, 10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 2000, 1000])
-EMP_CDF = np.array([0.00, 0.00, 0.00, 0.29, 0.36, 0.43, 0.64, 0.79, 0.93, 1.00, 1.00])
+# Each printed fraction identifies exactly one count out of 14.
+EMP_CDF = np.array([0, 0, 0, 4, 5, 6, 9, 11, 13, 14, 14]) / 14
 SAVED = Path(__file__).with_suffix(".csv")
 SLOPE_BINS = ((0, 3), (3, 6), (6, 10), (10, 15), (15, 20), (20, 90))
 
@@ -57,8 +59,8 @@ def _parse(arm: str):
     raw = next((e for e in extra if e.startswith("raw")), "")
     bp = "bp" in extra
     ds = "ds" in extra
-    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds"}
+    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill")
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -79,25 +81,72 @@ def save(path, out, target=SAVED):
             w.writerow([r, c, *(int(v) if np.isfinite(v) else "" for v in ages)])
 
 
-def mark(table):
-    """Use the original Mark 1 with the build-only core ages requested in swarm #28."""
+def _archive():
     with open(ROOT / "checks/data/peat_bases_split.csv") as f:
         deal = [q for q in csv.DictReader(f) if q["part"] == "build"]
+    with SAVED.open() as f:
+        rows = list(csv.DictReader(f))
+    at = np.array([(int(q["row"]), int(q["col"])) for q in rows])
+    x, y, place = (np.array([float(q[k]) for q in deal]) for k in ("x", "y", "place"))
+    return deal, rows, around(at, x, y), place
+
+
+def _distance(mine):
+    """Distance in years after binning both sets of place means by millennium."""
+    if len(mine) != 14:
+        raise ValueError("Expected 14 build places")
+    cdf = (mine[:, None] >= EMP_AGES).mean(axis=0)
+    delta = np.abs(cdf - EMP_CDF)
+    return cdf, delta.max(), delta.sum() * 1000
+
+
+def replay():
+    """Rescore the archived middle fifths without any individual core ages."""
+    _, rows, base, place = _archive()
+    for name in list(rows[0])[2:]:
+        starts = np.array([float(q[name] or "nan") for q in rows])
+        nine = np.where(base >= 0, starts[base], np.nan)
+        _, gap, w1 = _distance(_place_starts(nine, place))
+        print(f"{name:28s} gap {gap:.2f} W1 {w1:.0f}")
+
+
+def _place_starts(nine, place):
+    bases = np.array([np.nanmedian(v) if np.isfinite(v).any() else 0.0 for v in nine])
+    return bog_mark.by_place(bases, place)
+
+
+def mark(table):
+    """Use the original Mark 1 with the build-only core ages requested in swarm #28."""
+    deal, rows, base, place = _archive()
     cores = {(float(q["lon"]), float(q["lat"])): [] for q in deal}
     with open(table) as f:
         for q in csv.DictReader(f):
             cores[float(q["lon"]), float(q["lat"])].append(float(q["age_cal_bp"]))
     if len(cores) != 27 or not all(cores.values()):
         raise ValueError("Need dates for all 27 build bases")
-    with SAVED.open() as f:
-        rows = list(csv.DictReader(f))
-    at = np.array([(int(q["row"]), int(q["col"])) for q in rows])
-    x, y, place = (np.array([float(q[k]) for q in deal]) for k in ("x", "y", "place"))
-    z = dict(square=np.arange(len(at)), base=around(at, x, y), base_place=place,
+    z = dict(square=np.arange(len(rows)), base=base, base_place=place,
              base_age=np.array([np.median(v) for v in cores.values()]))
     for name in list(rows[0])[2:]:
         print(name)
         bog_mark.time(z, np.array([float(q[name] or "nan") for q in rows]), np.random.default_rng(1))
+
+
+def _warmest(arm):
+    return np.inf if "unlimited" in arm.split(":") else peat.BLANKET_WARMEST
+
+
+def _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m):
+    # All arms share one set of squares. Only skip summers too warm for every arm.
+    limit = max(map(_warmest, arms))
+    active = (tight_m | hill_m).any(1)
+    if np.isfinite(limit):
+        with np.load(path) as z:
+            _, at_fn = nation.take(z, s_all)
+        ever_cool = np.zeros(len(s_all), bool)
+        for age in range(peat.START, 0, -100):
+            ever_cool |= at_fn(age)["tas"].max(-1) <= limit
+        active &= ever_cool
+    return active | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
 
 
 def _one(args):
@@ -136,19 +185,21 @@ def _one(args):
         dw = np.maximum(way[:, :-1] - way[:, 1:], peat.CREEP_FLOOR_M)
         step[:, 1:] = np.where(np.isfinite(dw), dw, peat.CREEP_FLOOR_M)
         eligible = there & (tight_m | hill_m)
-        spread_kw = dict(spread_once=spread_on == "once", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
+        spread_kw = dict(spread_once=spread_on in ("once", "timed"), spread_timed=spread_on == "timed", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
     clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
     clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
     # Reproduce the PR 88 comparison, including its single slope and hill layer.
-    pet = {"warmth": 0, "sun": 1}[PROFILES["integration"].evaporation]
+    profile = PROFILES["integration_monthly_rot" if "monthly" in arm.split(":") else "integration"]
+    pet = {"warmth": 0, "sun": 1}[profile.evaporation]
     bog, lost = peat.bogs(
         p_rep,
         lambda age: {k: np.repeat(v[pet:pet + 1] if k == "pet" else v, m, axis=-2) for k, v in at_fn(age).items()},
         1,
         seed=seed,
         washes=peat.WASHED,
-        warmest=peat.BLANKET_WARMEST,
+        warmest=_warmest(arm),
+        monthly_rot=profile.monthly_rot,
         bound_peat=bound_peat,
         double_slope=double_slope,
         side_k=peat.HILL_K,
@@ -165,7 +216,7 @@ def _one(args):
     return res
 
 
-def grow(path, store, out, processes, seeds, *arms):
+def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=False):
     t0 = time.time()
     few = [int(a.split("=")[1]) for a in arms if a.startswith("squares=")]
     arms, seeds = [a for a in arms if "=" not in a], [int(v) for v in seeds.split(",")]
@@ -194,6 +245,15 @@ def grow(path, store, out, processes, seeds, *arms):
     s_probe = np.unique(grid[1229 - (pd_raw["y"][on_p] // 1000).astype(int), (pd_raw["x"][on_p] // 1000).astype(int)])
     s_probe = s_probe[s_probe >= 0]
 
+    if probes_only:
+        s_map, s_base = s_map[:0], s_base[:0]
+        pos, _ = probe_rows(s_probe, at_all, store)
+        s_probe = np.unique(s_probe[pos])
+    elif map_rows is not None:
+        # Small paired replay of selected build rows only.
+        s_map = q_pick["square"][map_rows]
+        s_base, s_probe = s_base[:0], s_probe[:0]
+
     s_all = np.unique(np.r_[s_map, s_base, s_probe])
     r, c = at_all[s_all].T
     f = before(store)
@@ -221,14 +281,7 @@ def grow(path, store, out, processes, seeds, *arms):
     tight_m = (1000 * (own[:, None] * fall + np.minimum(below[:, None] * fall, down[:, None])) < spare_sun[:, None]) & there
     hill_m = np.broadcast_to((np.nan_to_num(elev) >= peat_sample.HILL_M)[:, None], there.shape) & there
 
-    # Exact skip of squares that have no floor anywhere OR never cool below BLANKET_WARMEST in any Holocene century
-    with np.load(path) as z:
-        _, at_fn = nation.take(z, s_all)
-    ever_cool = np.zeros(len(s_all), bool)
-    for age in range(peat.START, 0, -100):
-        ever_cool |= at_fn(age)["tas"].max(-1) <= peat.BLANKET_WARMEST
-    # Always simulate all base and probe squares too for complete verification
-    active = ((tight_m | hill_m).any(1) & ever_cool) | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
+    active = _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m)
     act_i = np.flatnonzero(active)
     print(f"Total union squares: {len(s_all):,} (map {len(s_map):,}, base {len(s_base)}, probe {len(s_probe)}); active to simulate: {len(act_i):,}", flush=True)
 
@@ -240,7 +293,7 @@ def grow(path, store, out, processes, seeds, *arms):
     base_pos = np.searchsorted(s_all, s_base)
     probe_pos = np.searchsorted(s_all, s_probe)
     at_map = at_all[s_map].copy()
-    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, at_fn, pd_raw, grid
+    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, pd_raw, grid
     gc.collect()
 
     m = way.shape[1]
@@ -289,12 +342,59 @@ def grow(path, store, out, processes, seeds, *arms):
                 base_series=base_series[: a + 1],
                 probe_depth=probe_depth[: a + 1],
             )
+            if probes_only:
+                print(f"seed {seed} done in {time.time() - ts:.0f} s", flush=True)
+                continue
             print(
                 f"seed {seed} done in {time.time() - ts:.0f} s; % active map fifths >=0.1m:",
                 {arm: round(100 * float((map_depth[a, n_i] >= peat.BOG_M).mean()), 2) for n_i, arm in enumerate(arms)},
                 flush=True,
             )
     print(f"All {len(seeds)} seeds done in {time.time() - t0:.0f} s", flush=True)
+
+
+def probe_rows(s_probe, at_all, store):
+    # --- 2. BUILD PEAT DEPTH PROBES (part == 1, 647 probes) ---
+    pd_raw = np.load(ROOT / "checks/data/peat_depth.npz")
+    pm = np.load(pan_nation.PEAT)
+    on_p = (pd_raw["part"] == 1) & np.isfinite(pd_raw["depth"])
+    px, py, pdepth = pd_raw["x"][on_p], pd_raw["y"][on_p], pd_raw["depth"][on_p]
+    pr_r, pr_c = 1229 - (py // 1000).astype(int), (px // 1000).astype(int)
+    grid = np.full((1230, 660), -1)
+    grid[at_all[:, 0], at_all[:, 1]] = np.arange(len(at_all))
+    psq = grid[pr_r, pr_c]
+    elev_all = fetch(BRITAIN, "open", store).fields["elevation"]
+    p_elev = elev_all[pr_r, pr_c]
+    build = pm["part"][pr_r, pr_c] == 1
+    p_mapped = np.zeros_like(build)
+    p_mapped[build] = pm["percent"][pr_r[build], pr_c[build]] >= 50
+    hill_mapped = (psq >= 0) & (p_elev >= 10) & p_mapped & (pdepth >= 0.1)
+    p_pos = np.searchsorted(s_probe, psq[hill_mapped])
+    np.testing.assert_array_equal(s_probe[p_pos], psq[hill_mapped])
+    return p_pos, pdepth[hill_mapped]
+
+
+def score_probes(z, at_all, store):
+    arms, seeds = z["arms"].tolist(), z["seeds"].tolist()
+    p_pos, observed_depth = probe_rows(z["s_probe"], at_all, store)
+    print(f"\n=== 2. BUILD PEAT DEPTH PROBES (mapped hills >=10m, depth>=0.1m, n={len(observed_depth)} probes) ===")
+    print(f"  probed depth: median {np.median(observed_depth):.2f} m, IQR {np.percentile(observed_depth, [25, 75]).round(2).tolist()}")
+    for n_i, arm in enumerate(arms):
+        meds, iqr25, iqr75, counts, observed = [], [], [], [], []
+        for a in range(len(seeds)):
+            d5 = z["probe_depth"][a, n_i, p_pos]  # (n_probes, 5)
+            # Median over boggy fifths, conditional on at least one.
+            has_bog = d5 >= peat.BOG_M
+            sq_med = np.array([np.median(row[ok]) if ok.any() else np.nan for row, ok in zip(d5, has_bog, strict=True)])
+            ok_sq = np.isfinite(sq_med)
+            observed.append(round(float(np.median(observed_depth[ok_sq])), 2))
+            counts.append(int(ok_sq.sum()))
+            meds.append(float(np.median(sq_med[ok_sq])))
+            iqr25.append(float(np.percentile(sq_med[ok_sq], 25)))
+            iqr75.append(float(np.percentile(sq_med[ok_sq], 75)))
+        print(f"  {arm:18s}: median {[round(v, 2) for v in meds]} m, IQR [{np.mean(iqr25):.2f}, {np.mean(iqr75):.2f}] (probes with bog {counts}/{len(ok_sq)}, observed medians there {observed} m)")
+
+    return p_pos, observed_depth
 
 
 def score(path, store, ways, countries, out):
@@ -323,51 +423,16 @@ def score(path, store, ways, countries, out):
             st = start_age(ser)
             nine = np.where(base >= 0, st[idx_b], np.nan)
             has = ~np.isnan(nine)
-            run_b = np.array([np.median(v[k]) if k.any() else 0.0 for v, k in zip(nine, has, strict=True)])
-            mine = np.array([run_b[place == p_id].mean() for p_id in names])
+            mine = _place_starts(nine, place)
             no0 = int((np.array([has[place == p_id].any() for p_id in names]) == 0).sum())
             sh9 = float(np.mean([np.mean(has[place == p_id].sum(1) / land[place == p_id]) for p_id in names]))
-            cdf = np.array([np.mean(mine >= ag) for ag in EMP_AGES])
-            gap = float(np.abs(cdf - EMP_CDF).max())
-            w1 = float(np.abs(cdf - EMP_CDF).sum() * 1000.0)
+            cdf, gap, w1 = _distance(mine)
             on_b = z["base_series"][a, n_i, -1] >= peat.BOG_M
             dep_b = float(np.median(z["base_series"][a, n_i, -1][on_b])) if on_b.any() else 0.0
             print(f"{arm:22s} {seed:2d} {no0:2d} {sh9:4.2f} {np.median(mine):5.0f} {gap:4.2f} {w1:5.0f} {dep_b:4.2f}m  " + " ".join(f"{v:4.2f}" for v in cdf))
 
-    # --- 2. BUILD PEAT DEPTH PROBES (part == 1, 647 probes) ---
-    pd_raw = np.load(ROOT / "checks/data/peat_depth.npz")
+    score_probes(z, at_all, store)
     pm = np.load(pan_nation.PEAT)
-    on_p = (pd_raw["part"] == 1) & np.isfinite(pd_raw["depth"])
-    px, py, pdepth = pd_raw["x"][on_p], pd_raw["y"][on_p], pd_raw["depth"][on_p]
-    pr_r, pr_c = 1229 - (py // 1000).astype(int), (px // 1000).astype(int)
-    grid = np.full((1230, 660), -1)
-    grid[at_all[:, 0], at_all[:, 1]] = np.arange(len(at_all))
-    psq = grid[pr_r, pr_c]
-    elev_all = fetch(BRITAIN, "open", store).fields["elevation"]
-    p_elev = elev_all[pr_r, pr_c]
-    build = pm["part"][pr_r, pr_c] == 1
-    p_mapped = np.zeros_like(build)
-    p_mapped[build] = pm["percent"][pr_r[build], pr_c[build]] >= 50
-    hill_mapped = (psq >= 0) & (p_elev >= 10) & p_mapped & (pdepth >= 0.1)
-    s_probe = z["s_probe"]
-    p_pos = np.searchsorted(s_probe, psq[hill_mapped])
-    print(f"\n=== 2. BUILD PEAT DEPTH PROBES (mapped hills >=10m, depth>=0.1m, n={hill_mapped.sum()} probes) ===")
-    print(f"  probed depth: median {np.median(pdepth[hill_mapped]):.2f} m, IQR {np.percentile(pdepth[hill_mapped], [25, 75]).round(2).tolist()}")
-    for n_i, arm in enumerate(arms):
-        meds, iqr25, iqr75, counts, observed = [], [], [], [], []
-        for a in range(len(seeds)):
-            d5 = z["probe_depth"][a, n_i, p_pos]  # (n_probes, 5)
-            # Median over boggy fifths, conditional on at least one.
-            has_bog = d5 >= peat.BOG_M
-            sq_med = np.array([np.median(row[ok]) if ok.any() else np.nan for row, ok in zip(d5, has_bog, strict=True)])
-            ok_sq = np.isfinite(sq_med)
-            observed.append(round(float(np.median(pdepth[hill_mapped][ok_sq])), 2))
-            counts.append(int(ok_sq.sum()))
-            meds.append(float(np.median(sq_med[ok_sq])))
-            iqr25.append(float(np.percentile(sq_med[ok_sq], 25)))
-            iqr75.append(float(np.percentile(sq_med[ok_sq], 75)))
-        print(f"  {arm:18s}: median {[round(v, 2) for v in meds]} m, IQR [{np.mean(iqr25):.2f}, {np.mean(iqr75):.2f}] (probes with bog {counts}/{len(ok_sq)}, observed medians there {observed} m)")
-
     # --- 3. NATIONAL BUILD PEAT MAP (7,971 squares, part == 1) ---
     if len(z["s_map"]) != len(np.load(peat_sample.PICKED)["square"]):
         print(f"\nSkipping full 7,971-square map score (file has {len(z['s_map'])} squares).")
@@ -412,7 +477,7 @@ def score(path, store, ways, countries, out):
         for a, seed in enumerate(seeds):
             b0 = bog_share(z["map_depth"][a, n_i], peat.BOG_M)
             b_deep = bog_share(z["map_depth"][a, n_i], peat_deep.DEEP)
-            text = []
+            text = [f"warm squares worth {b0[~cool].sum():.2f}"]
             for k, (on, t, cut) in parts.items():
                 b, i = (b0 if cut == peat.BOG_M else b_deep), np.flatnonzero(on)
                 line = f"{k} {100*b[i].mean():.1f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"
@@ -438,4 +503,4 @@ def score(path, store, ways, countries, out):
 
 
 if __name__ == "__main__":
-    {"save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"replay": replay, "save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])

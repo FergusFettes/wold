@@ -1,5 +1,15 @@
 | table | what | status | source | read | value |
 |---|---|---|---|---|---|
+| engine.water.SNOW_OFF | daily temperature deviation bins (degC) around monthly mean at 19 MIDAS build stations | measured | experiments/snow_days.yaml | own | in the code |
+| engine.water.SNOW_SHARE | ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations | measured | experiments/snow_days.yaml | own | in the code |
+| engine.water.SNOW_WET_CHANCE | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | measured | experiments/snow_days.yaml | own | in the code |
+| engine.water.SNOW_PERSIST | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | measured | experiments/snow_days.yaml | own | 0.77 |
+| engine.water.SNOW_WET_PERSIST | chance of repeating yesterday wetness rank within a month for snow="drifts_wet" | prior | experiments/snow_drifts.yaml | own | 0.5 |
+| engine.water.SNOW_LEAST_MM | minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3) | prior | experiments/snow_days.yaml | own | 1.0 |
+| engine.water.SNOW_SHELTER | fraction of ground in sheltered hollows collecting wind-blown snow | prior | experiments/snow_drifts.yaml | own | 0.25 |
+| engine.water.SNOW_TRANSFER | fraction of fresh snowfall moved from open exposed ground to hollows at full exposure | prior | experiments/snow_drifts.yaml | own | 0.6 |
+| engine.water.SNOW_RELIEF_MM | maximum drift water-equivalent excess over exposed ground (mm, ~2 m at 120 kg/m3) | prior | experiments/snow_drifts.yaml | own | 240.0 |
+| engine.water.SNOW_EXPOSURE_M | elevation ramp (m) from zero to full wind exposure matching check 5.7 height bands | prior | experiments/snow_drifts.yaml | own | in the code |
 | engine.params.SQUARE_M | m, side of the square of land that shares one stream | prior |  | none | 1000 |
 | sources.climate.LENDERS | squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml) | prior | own | none | 30 |
 | sources.climate.LENDER_M | m; only land lower than this lends its air | prior | own | none | 200.0 |
@@ -150,7 +160,7 @@
 | engine.storm.GRID_M | spacing of the wind map, m | published | standard | standard | 100000 |
 | engine.chemistry.STAGNANT | drainage below which nothing leaves a layer, m a year | prior |  | none | 0.01 |
 | sources.ground.SPMM_NAMES | the texture class each name on the map stands for | prior |  | none | in the code |
-| sources.ground.DUG | names of dug channels | prior |  | none | in the code |
+| sources.ground.DUG | names suggesting dug channels (River Leam excepted) | prior |  | none | in the code |
 | sources.ground.DUG_POOL | names of dug pools | prior |  | none | in the code |
 | sources.ground.NATURAL_POOL | names of natural pools | prior |  | none | in the code |
 | sources.ground.STRAIGHT | length over distance below which an unnamed channel is dug | prior |  | none | 1.02 |

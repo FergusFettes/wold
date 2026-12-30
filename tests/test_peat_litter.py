@@ -135,7 +135,7 @@ def test_asymptotic_clogging_and_lateral_spread():
 
 
 
-def test_spread_waits_for_distance_and_respects_the_mask():
+def _spread_pair():
     # Coupled 2-part spread: wet flat part 0 initiates bog and creeps into steeper/drier part 1 when eligible, conserving water
     one = np.ones((2, 1))
     pair = peat.Places(
@@ -151,6 +151,26 @@ def test_spread_waits_for_distance_and_respects_the_mask():
         tight=np.array([[True], [True]]),
     )
     cool_air = lambda age: {k: np.tile(v[:1], (2, 1)) for k, v in _air(age).items()}  # noqa: E731
+    return pair, cool_air
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_timed_spread_on_a_wet_hollow_and_dry_slope(seed):
+    pair, climate = _spread_pair()
+    for timed, arrival in [(False, 10), (True, 11)]:
+        bog, lost = peat.bogs(
+            pair, climate, seed=seed, every=100, years=4, side_k=peat.HILL_K,
+            clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO,
+            spread_parts=2, spread_rate=0.05, spread_step=50.,
+            spread_once=True, spread_timed=timed,
+        )
+        assert lost < 1e-7
+        assert (bog[:, 0] >= peat.BOG_M).any(axis=0).all()
+        np.testing.assert_array_equal((bog[:, 0] >= peat.BOG_M).argmax(axis=0), [1, arrival])
+
+
+def test_spread_waits_for_distance_and_respects_the_mask():
+    pair, cool_air = _spread_pair()
     no_spread, lost0 = peat.bogs(pair, cool_air, every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO)
     options = dict(
         every=500, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR,
@@ -268,3 +288,68 @@ def test_replenished_middle_part_passes_interval_time_downstream():
     # whereas spread_once=True leaves part 2 without bog.
     assert renewed[3, 0, 2] >= peat.BOG_M and renewed[-1, 0, 2] >= peat.BOG_M
     assert once[3, 0, 2] < peat.BOG_M and once[-1, 0, 2] < peat.BOG_M
+
+
+@pytest.mark.parametrize("bound", [False, True])
+def test_monthly_rot_pairs_exposure_with_its_own_temperature(bound):
+    column = np.array([[.2, .2, .0]])
+    depths = np.full((2, 1, 3, 12), .1)
+    depths[1, 0, 0, :6] = .6
+    depths[1, 0, 1:, 6:] = .6
+    water, air = peat._exposure(column, depths, monthly=True, bound_peat=bound)
+    np.testing.assert_allclose(water[1, 0], [.2, .2, .35] if bound else [.35] * 3)
+    np.testing.assert_allclose(air[0, 2], .5)
+    months = np.repeat([16., 4.], 6)
+    end = peat.thicken(column, water, 10., 1, exposed=air, rot_months=months, gathers=0.)
+    wet = peat.ROT * peat.warmth(months).mean()
+    extra = (peat.OXIC - peat.ROT) * peat.warmth(np.array([16., 4.])) / 4
+    np.testing.assert_allclose(end[0, :2], .2 * np.exp(-wet - extra))
+    assert end[0, 0] < end[0, 1]
+    with pytest.raises(ValueError, match="twelve"):
+        peat.thicken(column, water, 10., 1, rot_months=months)
+
+
+@pytest.mark.parametrize("bound", [False, True])
+def test_monthly_rot_reaches_bogs_without_changing_water_balance(bound):
+    options = dict(every=1000, years=2, runs=2, given=.3, bound_peat=bound)
+    annual, _ = peat.bogs(_hill(), _air, **options)
+    monthly, loss = peat.bogs(_hill(), _air, monthly_rot=True, **options)
+    assert loss < 1e-7
+    assert np.isfinite(monthly).all() and np.any(monthly != annual)
+
+
+def test_local_establishment_limits_spread_to_time_after_crossing(monkeypatch):
+    # In 100 years the source grows from zero to twice the threshold.
+    # At 1 m/year it can reach 50 m exactly, but cannot reach 51 m.
+    one = np.ones((3, 1))
+    tri = peat.Places(
+        ["source", "middle", "end"], ["lower_slope"], one, 0.5 * one,
+        20 * one, 0 * one, np.full((3, 1), "sandy_loam"), to_channel=np.full(3, 50.),
+    )
+
+    def climate(age):
+        return {k: np.tile(v[:1], (3, 1)) for k, v in _air(age).items()}
+
+    def grow(middle, distance, timed=True):
+        def local(depth, *args, **kwargs):
+            return depth + peat.BOG_M * np.array([2, middle, 0])
+
+        monkeypatch.setattr(peat, "thicken", local)
+        bog, lost = peat.bogs(
+            tri, climate, every=100, years=1, spread_parts=3, spread_once=True,
+            spread_timed=timed, spread_rate=1., spread_step=[1., 20., distance],
+        )
+        assert lost < 1e-7
+        return bog[0, 0, 2]
+
+    assert grow(0, 31, timed=False) == peat.BOG_M
+    assert grow(0, 30) == peat.BOG_M
+    assert grow(0, 31) == 0
+    # Local growth in the middle reaches the threshold at year 100 or 50.
+    # The incoming front gets there at year 70. The earlier event wins.
+    assert grow(1, 30) == peat.BOG_M
+    assert grow(1, 31) == 0
+    assert grow(2, 50) == peat.BOG_M
+    assert grow(2, 51) == 0
+    with pytest.raises(ValueError, match="spread_parts"):
+        peat.bogs(tri, climate, spread_timed=True)

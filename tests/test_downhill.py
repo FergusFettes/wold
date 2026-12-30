@@ -139,3 +139,65 @@ def test_missing_channel_distance_uses_other_cells_in_same_square():
     length[0, 2] = 90
     p = replace(SLOPE, to_channel=np.array([100.0, np.nan, 250.0]), slab_length=length)
     assert merge_cells(p).slab_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 200) / 0.75)
+
+
+def test_slope_length_changes_only_downhill_drainage():
+    p = replace(SLOPE, slab_length=100 * ONE)
+    short = replace(p, slope_length=10 * ONE)
+    flat = replace(short, slope=0 * ONE)
+
+    def rate(site):
+        return 1 / Engine._slab(site, site.soil_depth)["seep_days"]
+    np.testing.assert_allclose(rate(short) - rate(flat), 10 * (rate(p) - rate(flat)))
+    np.testing.assert_array_equal(rate(flat), rate(replace(flat, slope_length=None)))
+    np.testing.assert_array_equal(rate(p), rate(replace(p, slope_length=ONE * np.nan)))
+    with pytest.raises(ValueError, match="slope_length"):
+        rate(replace(p, slope_length=-ONE))
+    e, _ = run(short, downhill=True)
+    assert np.abs(e.residual()).max() < 1e-7
+
+
+def test_merged_lengths_use_each_cells_fallback():
+    length = np.full_like(ONE, np.nan)
+    length[0, 2] = 90
+    slope = np.full_like(ONE, np.nan)
+    slope[1, 2] = 30
+    p = replace(SLOPE, to_channel=np.array([100., 0., 250.]), slab_length=length, slope_length=slope)
+    merged = merge_cells(p)
+    assert merged.slab_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 2) / 0.75)
+    assert merged.slope_length[0, 2] == pytest.approx((0.4 * 90 + 0.35 * 30) / 0.75)
+    assert np.isnan(merged.slope_length[1]).all()
+
+
+@pytest.mark.parametrize("bad", [np.arange(1., 5.), ONE[:, :1], ONE * np.inf, -ONE * np.inf])
+def test_conductivity_cannot_broadcast_or_silently_revert_to_texture(bad):
+    p = replace(SLOPE, slab_k=bad)
+    for build in (run, merge_cells):
+        with pytest.raises(ValueError, match="slab_k"):
+            build(p)
+
+
+def test_sparse_conductivity_changes_only_one_drainage_time():
+    from wold.engine.params import TEXTURES
+
+    sparse = np.full_like(ONE, np.nan)
+    sparse[0, 2] = 2 * TEXTURES["loam"][2] / 1000
+    original, _ = run(SLOPE)
+    local, _ = run(replace(SLOPE, slab_k=sparse))
+    expected = original._seep.copy()
+    expected[0, 2] /= 2
+    np.testing.assert_allclose(local._seep, expected)
+    assert np.abs(local.residual()).max() < 1e-7
+
+
+@pytest.mark.parametrize("field", ["slab_length", "slope_length", "slab_k"])
+def test_local_drainage_survives_ground_per_run(field):
+    local = np.full_like(ONE, np.nan)
+    local[0, 2] = 0.9 if field == "slab_k" else 90
+    p = replace(SLOPE, **{field: local})
+    e = Engine(p, ["simple"] * 2, ["simple"] * 2, ["off"] * 2, cover="grass")
+    before = e._seep.copy()
+    e.reshape(soil_depth=np.stack([p.soil_depth, p.soil_depth / 2]))
+    np.testing.assert_array_equal(e._seep[0], before)
+    assert e._seep[1, 0, 2] > before[0, 2]
+    assert np.abs(e.residual()).max() < 1e-7

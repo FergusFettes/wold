@@ -90,6 +90,11 @@
 | survey_intercept | 2.251752 | measured | source | measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml) |
 | survey_flow_exp | 0.450535 | measured | source | measured: as survey_intercept, slope on log mean flow |
 | survey_specific_exp | 0.092735 | measured | source | measured: as survey_intercept, slope on log flow per square kilometre |
+| line_scale | 0.790088 | measured | source | measured: median survey to flow width ratio on 95 English build reaches with a mapped line and no section (Environment Agency, OGL v3, experiments/line_width.yaml) |
+| section_intercept | 1.630606 | measured | source | measured: log survey width intercept for mapped cross-sections, English River Habitat Survey build sites (Environment Agency, OGL v3, experiments/reach_width.yaml) |
+| section_flow_exp | 0.322946 | measured | source | measured: as section_intercept, slope on log mean flow |
+| section_specific_exp | 0.086836 | measured | source | measured: as section_intercept, slope on log specific flow |
+| section_width_exp | 0.294807 | measured | source | measured: as section_intercept, slope on log median cross-section width |
 | mapped_intercept | 1.722311 | measured | source | measured: log survey width intercept where a water polygon matches, experiments/survey_width.yaml |
 | mapped_flow_exp | 0.336143 | measured | source | measured: as mapped_intercept, slope on log mean flow |
 | mapped_specific_exp | 0.083784 | measured | source | measured: as mapped_intercept, slope on log specific flow |
@@ -114,6 +119,7 @@
 | slope_min_m | 1000.0 | prior | none | prior (landsim): and over no less than this, above the noise of OS Terrain 50 |
 | slope_max_m | 10000.0 | prior | none | prior (landsim): and no more |
 | slope_floor | 1e-05 | prior | none | prior (landsim): flat and tidal reaches |
+| carve_max_m | 10.0 | prior | none | prior: deepest cut of a bed below the terrain of its own 50 m pixel. A deeper cut on the recorded network came from a pit on a feeder or a mapped line climbing a hill, not from a channel (experiments/carve_pits.yaml) |
 | wait_days | 97.0 | measured | source | measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out |
 | spacing_m | 2000.0 | prior | none | prior: one start place per square this wide |
 | gate_m | 500.0 | prior | none | prior: gates closer than this are one, and shutting a gate shuts this far around it, half each way |

@@ -31,6 +31,11 @@ PARAMS = {
     "survey_intercept": (2.251752, "measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml)"),
     "survey_flow_exp": (0.450535, "measured: as survey_intercept, slope on log mean flow"),
     "survey_specific_exp": (0.092735, "measured: as survey_intercept, slope on log flow per square kilometre"),
+    "line_scale": (0.790088, "measured: median survey to flow width ratio on 95 English build reaches with a mapped line and no section (Environment Agency, OGL v3, experiments/line_width.yaml)"),
+    "section_intercept": (1.630606, "measured: log survey width intercept for mapped cross-sections, English River Habitat Survey build sites (Environment Agency, OGL v3, experiments/reach_width.yaml)"),
+    "section_flow_exp": (0.322946, "measured: as section_intercept, slope on log mean flow"),
+    "section_specific_exp": (0.086836, "measured: as section_intercept, slope on log specific flow"),
+    "section_width_exp": (0.294807, "measured: as section_intercept, slope on log median cross-section width"),
     "mapped_intercept": (1.722311, "measured: log survey width intercept where a water polygon matches, experiments/survey_width.yaml"),
     "mapped_flow_exp": (0.336143, "measured: as mapped_intercept, slope on log mean flow"),
     "mapped_specific_exp": (0.083784, "measured: as mapped_intercept, slope on log specific flow"),
@@ -55,6 +60,7 @@ PARAMS = {
     "slope_min_m": (1000.0, "prior (landsim): and over no less than this, above the noise of OS Terrain 50"),
     "slope_max_m": (10_000.0, "prior (landsim): and no more"),
     "slope_floor": (1e-5, "prior (landsim): flat and tidal reaches"),
+    "carve_max_m": (10.0, "prior: deepest cut of a bed below the terrain of its own 50 m pixel. A deeper cut on the recorded network came from a pit on a feeder or a mapped line climbing a hill, not from a channel (experiments/carve_pits.yaml)"),
     "wait_days": (97.0, "measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). "
                   "On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out"),
 }
@@ -160,13 +166,41 @@ def _order(down):
 
 
 @nb.njit(cache=True)
-def carve(down, z):
-    """A bed that never rises downstream. Pixels are in order, upstream first (landsim rivers.py)."""
+def _carve(down, z, area, by_area, most):
     out = z.copy()
-    for i in range(out.size):
-        if down[i] >= 0 and out[down[i]] > out[i]:
-            out[down[i]] = out[i]
+    main = np.full(z.size, -1, np.int64)
+    if by_area:
+        best = np.full(z.size, -1.0)
+        for i in range(z.size):
+            d = down[i]
+            if d >= 0 and area[i] > best[d]:
+                best[d] = area[i]
+                main[d] = i
+    for i in range(z.size):
+        d = down[i]
+        if d >= 0 and (not by_area or main[d] == i) and out[d] > out[i]:
+            out[d] = max(out[i], z[d] - most)
+    lifted = np.zeros(z.size, np.bool_)
+    for i in range(z.size - 1, -1, -1):
+        d = down[i]
+        if d >= 0 and by_area and out[i] < out[d] and (main[d] != i or lifted[d]):
+            out[i] = out[d]
+            lifted[i] = True
     return out
+
+
+def carve(down, z, area=None):
+    """A bed that falls downstream along each stem of the river, cut no more than `carve_max_m` below the terrain of its own pixel.
+
+    Pixels are in order, upstream first. `area` is the ground drained at each pixel: where rivers join, only the largest
+    branch coming in may set the bed below the join, and a smaller branch is lifted at its mouth to the bed it joins, so a
+    pit on a feeder cannot pull a mainstem down to it. Where one stem's own terrain climbs by more than `carve_max_m` above
+    the bed cut along it -- a mapped line running uphill, against its arrow -- the bed climbs with the terrain instead, and
+    rises downstream there alone (landsim rivers.py, bounded so the fault stays on its own stem)."""
+    down, z = np.asarray(down), np.asarray(z, "float64")
+    if area is not None and np.shape(area) != z.shape:
+        raise ValueError("area must have one value a pixel, as z does")
+    return _carve(down, z, z if area is None else np.asarray(area, "float64"), area is not None, P["carve_max_m"])
 
 
 @nb.njit(cache=True)
@@ -207,17 +241,37 @@ def width(flow, mean):
     return P["width_at_mean"] * mean ** P["width_exp"] * (np.maximum(flow, 0) / mean) ** P["station_width_exp"]
 
 
-def survey_width(mean, area_km2, mapped_m=None):
+def survey_width(mean, area_km2, mapped_m=None, *, section_m=None, line_match=None):
     """Typical wetted width (m) for habitat surveys, given mean flow (m3/s) and drained area.
 
     mapped_m is twice the water polygon area over bank length within 100 m of the
-    site (experiments/survey_banks.py). Use NaN where no polygon matches.
+    site (experiments/survey_banks.py). Alternatively, section_m is the median
+    perpendicular width of the mapped reach (experiments/reach_width.py,
+    100 m radius, 25 m match). Crossings reaching either end of the 200 m
+    cut are discarded. Supply only one measure. Where section_m is missing
+    (NaN), set line_match for a mapped stream line within 25 m to use the
+    line fit. Otherwise missing widths use the general flow and area fit.
     """
     mean, area = np.asarray(mean, float), np.asarray(area_km2, float)
     if np.any(area <= 0) or np.any(mean < 0):
         raise ValueError("survey width needs positive area and non-negative mean flow")
     specific = mean / area
     plain = np.exp(P["survey_intercept"]) * mean ** P["survey_flow_exp"] * specific ** P["survey_specific_exp"]
+    if line_match is not None:
+        line = np.asarray(line_match)
+        if line.dtype != bool:
+            raise ValueError("line_match must be boolean")
+        if mapped_m is not None:
+            raise ValueError("line_match needs the cross-section method")
+        plain = np.where(line, plain * P["line_scale"], plain)
+    if section_m is not None:
+        if mapped_m is not None:
+            raise ValueError("supply only one of mapped_m and section_m")
+        section = np.asarray(section_m, float)
+        if np.any(section <= 0) or np.any(np.isinf(section)):
+            raise ValueError("section width must be positive and finite or NaN")
+        adjusted = np.exp(P["section_intercept"]) * mean ** P["section_flow_exp"] * specific ** P["section_specific_exp"] * section ** P["section_width_exp"]
+        return np.where(np.isnan(section), plain, adjusted)
     if mapped_m is None:
         return plain
     mapped = np.asarray(mapped_m, float)
@@ -276,7 +330,7 @@ class Network:
     cell: np.ndarray  # flat index on the grid of `bounds` at RES
     down: np.ndarray  # index into these arrays, -1 where the river leaves
     area_km2: np.ndarray
-    z: np.ndarray  # water surface, m, never rising downstream
+    z: np.ndarray  # water surface, m: the bed `carve` makes of `floor`, falling downstream along each stem
     floor: np.ndarray  # the terrain as given at the same pixel, m: on 50 m pixels wider than the river, mostly its bank
     slope: np.ndarray
     reach: np.ndarray
@@ -304,9 +358,9 @@ class Network:
     def width(self, flow=None):
         return width(self.flow if flow is None else flow, self._mean(flow))
 
-    def survey_width(self, mapped_m=None):
+    def survey_width(self, mapped_m=None, *, section_m=None, line_match=None):
         """Typical wetted width (m) on a habitat survey, one per pixel. Use width() for monthly hydraulics."""
-        return survey_width(self.mean, self.area_km2, mapped_m)
+        return survey_width(self.mean, self.area_km2, mapped_m, section_m=section_m, line_match=line_match)
 
     def bankfull_width(self):
         return bankfull_width(self.mean)
@@ -384,13 +438,14 @@ def ashore(n: Network, courses) -> Network:
     return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
 
 
-def soil_runoff(tas, pr, pet, years: tuple | None = None, settle: int = 3, table: str = "off", **rules) -> np.ndarray:
+def soil_runoff(tas, pr, pet, years: tuple | None = None, settle: int = 3, table: str = "off", elevation=None, **rules) -> np.ndarray:
     """Water that leaves the soil of each cell by month, mm, (cells, 12), by the engine under grass: in the average year, or as the mean of
     `years`, the pair `sources.records.haduk_years` gives. With the engine's `table` "simple" it has waited there already."""
     from .engine import Engine, Places
 
     one = np.ones((len(tas), 1))
-    p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"))
+    elev = None if elevation is None else np.asarray(elevation, float)
+    p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"), elevation=elev)
     e = Engine(p, ["fine"], [table], ["off"], cover="grass", **rules)
     out, at, off = np.zeros((len(tas), 12)), *(years or (None, None))
     n = 1 if off is None else len(off["tas"])
@@ -446,7 +501,7 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
     where[o] = np.arange(o.size)
     cell, down, area, flow = cell[o], np.where(down[o] >= 0, where[down[o]], -1).astype(np.int32), area[o], flow[o]
     raw = z.ravel()[cell].astype("float64")
-    bed = carve(down, raw)
+    bed = carve(down, raw, area)
     span = np.clip(P["slope_widths"] * habitat.P["width_coef"] * np.sqrt(habitat.P["bankfull_x_mean"] * flow.mean(1)), P["slope_min_m"], P["slope_max_m"])
     nx = z.shape[1]
     return Network(cell, down, area.astype("float32"), bed.astype("float32"), raw.astype("float32"), _slope(cell, down, bed, nx, RES, span, P["slope_floor"]), _reach(down), flow.astype("float32"),

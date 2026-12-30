@@ -77,6 +77,9 @@ def test_cells_take_the_water_of_their_kind_of_ground_in_their_square(made):
 def test_mapped_bog_keeps_its_acidity_on_fine_cells(made, monkeypatch, bog_soil):
     fields, squares = made
     fields["cells"]["base_status[class]"].fill(0.6)
+    fields["squares"]["gleyed_share"] = np.array([[0.4, 0.2]])
+    fields["cells"]["gleyed_share"] = np.full((N, 2 * N), 0.75)
+    fields["cells"]["gleyed_share"][:, N] = np.nan
     read = exchange.read_cells
 
     def mapped(*args):
@@ -89,7 +92,18 @@ def test_mapped_bog_keeps_its_acidity_on_fine_cells(made, monkeypatch, bog_soil)
     expected[:, -1] = 0  # sea
     if bog_soil:
         expected[:, 3:N] = 0.1  # slopes of the left square
-    base = g.forcing(range(1))["base_status"][0]
+    out = g.forcing(range(1))
+    assert out["gleyed"].shape == out["site_fraction"].shape
+    np.testing.assert_allclose(out["gleyed"][0, :, N, 2], 0.2)
+    np.testing.assert_allclose(out["gleyed"][0, :, :3, 1], 0.75)
+    np.testing.assert_allclose(out["gleyed"][0, :, 3:N, 2], 0 if bog_soil else 0.75)
+    if bog_soil:
+        assert out["creg_soil"].shape == out["site_fraction"].shape
+        np.testing.assert_allclose(out["creg_soil"][0, :, 3:N, 2], 156.7 / 162)
+        np.testing.assert_allclose(out["creg_soil"][0, :, :3, 1], 1)
+    else:
+        assert "creg_soil" not in out
+    base = out["base_status"][0]
     np.testing.assert_array_equal(base[:, :3, 1], expected[:, :3])
     np.testing.assert_array_equal(base[:, 3:, 2], expected[:, 3:])
     np.testing.assert_array_equal(g.static()["base_status"], expected)
@@ -104,7 +118,8 @@ def test_a_cell_over_its_square_is_colder(made):
 
 
 def test_bog_lies_on_the_gentlest_cells_and_keeps_its_area(made):
-    _, squares = made
+    fields, squares = made
+    fields["squares"]["gleyed_share"] = np.array([[0.4, 0.2]])
     s = squares()
     g = FineGround(s, "cells", BOX)
     assert g.classes[-1].name == "bog"
@@ -115,6 +130,9 @@ def test_bog_lies_on_the_gentlest_cells_and_keeps_its_area(made):
         assert np.allclose([bog[:, :N].sum() / 100, bog[:, N:].sum() / 100], s.share[0, :, -1], atol=0.011)
     assert np.allclose(bog[:, 3:N].mean(0), [1, 1, 0.8, 0, 0, 0, 0], atol=1e-6) and not bog[:, :3].any()
     w = g.forcing(range(200, 201))
+    assert w["gleyed"].shape == w["creg_soil"].shape == w["site_fraction"].shape
+    np.testing.assert_allclose(w["gleyed"][0, 0, 5, 2:], [0.4, 0])
+    np.testing.assert_allclose(w["creg_soil"][0, 0, 5, 2:], [1, 156.7 / 162])
     assert np.array_equal(w["water_depth"][0, 0, 3, -1], s.forcing(range(200, 201))["water_depth"][0, 0, 0, -1])
 
 
@@ -245,7 +263,7 @@ def test_cells_refuse_a_past_year_after_loading(made, tmp_path):
 def test_cells_name_the_evaporation_of_their_squares(made):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     named = lambda **w: FineGround(made[1](False, **w), "cells", BOX).pet_form  # noqa: E731
-    assert named() == named(weather=known("warmth")) == "runs" and named(weather=known("sun")) is None
+    assert named() == named(weather=known("warmth")) == "runs" and named(weather=known("sun")) == "sun"
 
 
 def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):

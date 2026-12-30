@@ -166,7 +166,7 @@ def build(tables: dict | None = None, *, main: bool = False) -> str:
     parts = {"boundary": shared, "count": count, "scores": scores(), "trust": scores(short=True),
              "assumed": assumed(tables), "gaps": gaps(), "references": references()}
     if main:
-        parts["scores"] = "The full score table, including sample sizes and look counts, is in the methods supplement."
+        parts["scores"] = "The full score table, including sample sizes and how often each check had been scored before, is in the methods supplement."
         parts["gaps"] = "The numbered gap register is in the methods supplement."
     else:
         parts.update(rules=rules(tables), numbers=numbers(tables), data=data())

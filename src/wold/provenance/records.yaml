@@ -91,7 +91,7 @@ rules:
     numbers: {20000: links worked at a time, 255: 'no code: the pixel leads to no other of its river'}
   floodplain by flow path:
     code: [habitat.route]
-    equation: 'flooded where the height over the river <= area^floodplain_b'
+    equation: 'only active channels draining at least floodplain_min_km2 seed floods. Dug links and dry valleys below the chalk channel threshold cannot seed them. Ground floods where height over the source <= area^floodplain_b'
     status: adapted
     cite: Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir
     read: source
@@ -289,6 +289,14 @@ rules:
     cite: 'ForClim, Huber 2019 ch. 2'
     read: source
     how: 'an option. The limits are ForClim''s, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml)'
+  snow on exposed ground and in hollows:
+    code: [engine.water.snow_patches, engine.water.snow_step, engine.water.snow_days_weather]
+    equation: 'Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover. Count snow-lying days on the exposed patch (>= 1 mm water).'
+    status: prior
+    cite: experiments/snow_drifts.yaml
+    read: own
+    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet" (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); area split, transfer, relief, wet-day persistence and exposure ramp are priors.'
+    numbers: {31: longest month length in days, 29: leap-year February length, 12: months in a year, 4: leap-year cycle}
   worse years than recorded:
     code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
     equation: 'a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record''s L-moments'
@@ -392,7 +400,7 @@ rules:
     how: 'integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average'
   soil over full ground:
     code: [engine.core.Engine._full_below]
-    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope'
+    equation: 'a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope'
     status: adapted
     cite: ''
     read: own
@@ -400,7 +408,7 @@ rules:
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab]
-    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L the local slab_length where given or twice the mean distance to a channel, s the slope'
+    equation: 'water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), over the surface it runs off. D the soil over the layer, S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, s the slope'
     status: adapted
     cite: ''
     read: own
@@ -664,11 +672,11 @@ rules:
     cite: 'fill and D8 by pyflwdir; mapped rivers from OS Open Rivers'
     read: standard
     how: which way each pixel drains
-  bed that never rises:
-    code: [rivers.carve]
-    equation: 'z(down) = min(z(down), z(here))'
-    status: published
-    cite: 'landsim rivers.py; standard'
+  bed along each stem:
+    code: [rivers.carve, rivers._carve]
+    equation: 'along the largest branch into each pixel, z(down) = min(z(down), z(here)) but no lower than the terrain there less carve_max_m; a smaller branch is lifted at its mouth to the bed it joins'
+    status: adapted
+    cite: 'landsim rivers.py, bounded so a pit on a feeder or a line climbing a hill cannot set the bed below it (experiments/carve_pits.yaml)'
     read: source
     how: surface of the river along its line
   river slope:
@@ -687,11 +695,11 @@ rules:
     how: water width at any flow
   survey water width:
     code: [rivers.survey_width, rivers.Network.survey_width]
-    equation: 'w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp'
+    equation: 'w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp. For median cross-sections use section coefficients and section_m^section_width_exp. With a line match and no section multiply the flow estimate by line_scale'
     status: measured
-    cite: 'River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml)'
+    cite: 'River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml, experiments/reach_width.yaml and experiments/line_width.yaml)'
     read: source
-    how: typical wetted width fitted by smoothed absolute log error on English build sites
+    how: typical wetted width fitted by smoothed absolute log error on English build sites, with the median observed to predicted ratio for lines
   bankfull river width:
     code: [rivers.bankfull_width, rivers.Network.bankfull_width]
     equation: 'W = bankfull_at_mean * Qm^bankfull_exp'
@@ -884,6 +892,14 @@ rules:
     read: source
     numbers: {1.0e-6: 'keeps a division from nought'}
     how: 'options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole'
+  tree anchorage on gley and bog:
+    code: [exchange.gley_share, exchange.anchorage]
+    equation: 'gleyed = mapped share on mineral ground, zero on bog. creg_soil = 156.7 / 162 on bog, 1 elsewhere'
+    status: adapted
+    cite: 'weald processes.rates.CREG_SOIL (Nicoll et al. 2006)'
+    read: source
+    numbers: {156.7: 'Sitka spruce on deep peat, group D', 162: 'Sitka spruce on freely draining mineral soil, group A'}
+    how: 'Mapped or grown bog stands for deep peat regardless of depth. Use the fine soil map first, then its square, then zero in gaps. Omit gleyed where the whole window lacks data.'
   water for trees on a map:
     code: [exchange.Window.global_cells, exchange.Window.cell_area, exchange.Window.shape, exchange.Window.land_mask, exchange.MapGround.__init__, exchange.MapGround.yearly, exchange.MapGround.ground, exchange.MapGround._lay, exchange.MapGround.static, exchange.MapGround._year, exchange.MapGround._again, exchange._mean_level, exchange.MapGround._sweet, exchange.MapGround._turn, exchange.aged, exchange.MapGround._with_peat, history.grown.some, history.grown.Grown.read, history.grown.Grown.century, history.grown.Grown.at, exchange.MapGround.forcing, exchange.MapGround._blown, exchange.MapGround.accept, exchange.Dealt.__init__, exchange.Dealt.__call__, settings.Settings.water, settings.Settings.peat, settings.Settings.but]
     equation: 'years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC'
@@ -930,7 +946,7 @@ rules:
     status: adapted
     cite: own
     read: own
-    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml). With `clog_ratio`, off, young hillside conductivity relaxes asymptotically toward `side_k` instead of pure exponential decay; with `raw_k`, off, mineral soil before `BOG_M` uses that initial litter rot rate instead of `LITTER_K`; with `spread_parts`, off, bog spreads laterally across ordered terrain parts carrying only leftover interval time after a crossing'
+    how: 'peat from bare soil to today. Bogs start too early; fens lie where the caller says. With monthly_rot, off, old peat rots at each month’s warmth and exposure (experiments/monthly_rot.yaml). With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml). With `clog_ratio`, off, young hillside conductivity relaxes asymptotically toward `side_k` instead of pure exponential decay; with `raw_k`, off, mineral soil before `BOG_M` uses that initial litter rot rate instead of `LITTER_K`; with `spread_parts`, off, bog spreads laterally across ordered terrain parts carrying only leftover interval time after a crossing. With `spread_timed`, off, linear net growth (a prior) also limits travel to time after local establishment'
   lateral spread of bog:
     code: [history.peat.creep_rate]
     equation: 'm a year = exp(a + b_s * slope_deg + b_f * fines_pct + b_l * lat) / 100'
@@ -970,11 +986,11 @@ rules:
     how: An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise. The optional limit uses the same cover classes as bare_chalk and a user-supplied conductivity. A user may leave a fraction of tight ground open in parallel under the same head. The fraction is assumed (experiments/bare_chalk_floor.yaml)
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
-    equation: 'river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
+    equation: 'river below the plain = deep * (bankfull^b - (roughness * Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
     status: published
     cite: 'the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml'
     read: standard
-    how: For an open floor (off by default). The optional monthly mean integrates the exponential over each month at constant river stage and carries the end level into the next month (experiments/bare_chalk_floor.yaml).
+    how: For an open floor (off by default). The optional monthly mean integrates the exponential over each month at constant river stage and carries the end level into the next month (experiments/bare_chalk_floor.yaml). Optional seasonal channel roughness multiplies Manning's n relative to the bare winter channel (experiments/boxford_stage.yaml)
   warmth and rain on the coast that HadUK-Grid leaves out:
     code: [sources.climate.beside_the_sea, sources.climate._heights]
     equation: 'as averages of the air carried over land the sea has taken, for monthly warmth and rain; no rain under nil'
@@ -1231,6 +1247,16 @@ constants:
 implied:    # numbers a library or a formula sets without saying so
   floodplain coefficient: {value: 1.0, status: prior, read: none, source: 'flood depth in m = 1.0 * area^0.3 in km2, as pyflwdir has it; Nardi et al. 2019 give no coefficient'}
 tables:     # lookup tables and single constants in the modules
+  engine.water.SNOW_OFF: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'daily temperature deviation bins (degC) around monthly mean at 19 MIDAS build stations'}
+  engine.water.SNOW_SHARE: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations'}
+  engine.water.SNOW_WET_CHANCE: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations'}
+  engine.water.SNOW_PERSIST: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations'}
+  engine.water.SNOW_WET_PERSIST: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'chance of repeating yesterday wetness rank within a month for snow="drifts_wet"'}
+  engine.water.SNOW_LEAST_MM: {status: prior, read: own, cite: experiments/snow_days.yaml, what: 'minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3)'}
+  engine.water.SNOW_SHELTER: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'fraction of ground in sheltered hollows collecting wind-blown snow'}
+  engine.water.SNOW_TRANSFER: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'fraction of fresh snowfall moved from open exposed ground to hollows at full exposure'}
+  engine.water.SNOW_RELIEF_MM: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'maximum drift water-equivalent excess over exposed ground (mm, ~2 m at 120 kg/m3)'}
+  engine.water.SNOW_EXPOSURE_M: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'elevation ramp (m) from zero to full wind exposure matching check 5.7 height bands'}
   engine.params.SQUARE_M: {status: prior, cite: '', what: 'm, side of the square of land that shares one stream'}
   sources.climate.LENDERS: {status: prior, cite: own, what: "squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml)"}
   sources.climate.LENDER_M: {status: prior, cite: own, what: "m; only land lower than this lends its air"}
@@ -1386,7 +1412,7 @@ tables:     # lookup tables and single constants in the modules
   engine.storm.GRID_M: {status: published, read: standard, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
   sources.ground.SPMM_NAMES: {status: prior, cite: '', what: 'the texture class each name on the map stands for'}
-  sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
+  sources.ground.DUG: {status: prior, cite: '', what: names suggesting dug channels (River Leam excepted)}
   sources.ground.DUG_POOL: {status: prior, cite: '', what: names of dug pools}
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
   sources.ground.STRAIGHT: {status: prior, cite: '', what: length over distance below which an unnamed channel is dug}

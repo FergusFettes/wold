@@ -40,3 +40,23 @@ def test_monthly_head_integrates_delay_but_carries_end_level():
     assert mean[1, 1, 1] == pytest.approx(start + change * (1 - np.exp(-1)))
     with pytest.raises(ValueError, match="lag_days"):
         under_plain(flow, [1, 1], -1, monthly_mean=True)
+
+
+def test_under_plain_roughness_raises_summer_river_and_validates_input():
+    flow = np.ones((2, 2, 12))
+    bare = under_plain(flow, [0.6, 0.6], 0, [3.2, 7.7])
+    np.testing.assert_array_equal(bare, under_plain(flow, [0.6, 0.6], 0, [3.2, 7.7], roughness=1.0))
+    # Doubling Manning's n in May-Sep (months 4..8) on place 0 only raises water depth by 2^0.40 - 1.
+    rough = np.ones((2, 12))
+    rough[0, 4:9] = 2.0
+    weedy = under_plain(flow, [0.6, 0.6], 0, [3.2, 7.7], roughness=rough)
+    np.testing.assert_array_equal(weedy[:, 1, :], bare[:, 1, :])
+    np.testing.assert_array_equal(weedy[:, 0, :4], bare[:, 0, :4])
+    expected_drop = 0.6 * (2.0**0.40 - 1.0)
+    np.testing.assert_allclose(bare[:, 0, 4:9] - weedy[:, 0, 4:9], expected_drop)
+    # Huge roughness clamps cleanly at the floodplain surface (zero depth below plain).
+    clamped = under_plain(flow, [0.6, 0.6], 0, [3.2, 7.7], roughness=20.0)
+    np.testing.assert_array_equal(clamped, 0.0)
+    for bad in (0.0, -1.0, np.nan, np.ones(3)):
+        with pytest.raises(ValueError, match="roughness"):
+            under_plain(flow, [0.6, 0.6], 0, [3.2, 7.7], roughness=bad)

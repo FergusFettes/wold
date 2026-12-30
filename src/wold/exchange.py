@@ -35,6 +35,7 @@ from .engine.params import (
     VALUE,
 )
 from .engine.site import read_cells
+from .engine.water import DAILY_SNOW_RULES
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .habitat import P as HABITAT
 from .history.climate import box
@@ -157,6 +158,32 @@ def read_memory(path: str | Path, settings: dict) -> tuple[dict, dict[str, np.nd
     return said, arrays
 
 
+def gley_share(fields, at, fallback=None):
+    """Use the square where the finer soil map has a gap. Omit wholly unknown shares."""
+    if "gleyed_share" not in fields:
+        return fallback
+    share = fields["gleyed_share"][at]
+    known = np.isfinite(share)
+    if not known.any():
+        return fallback
+    return np.where(known, share, 0.0 if fallback is None else fallback).clip(0, 1)
+
+
+def anchorage(ground, bog, peat_known):
+    """Weald's gales rule applies group B to the gleyed share and creg_soil to the rest.
+    Use bog as a proxy for group D (Nicoll 2006, Sitka spruce, weald rates.CREG_SOIL).
+    Peat replaces the underlying mineral ground. No inference from water level or acidity.
+    """
+    out = {}
+    if ground.gley is not None:
+        out["gleyed"] = ground._lay(np.where(bog, 0.0, ground.gley[:, None]))
+    if peat_known:
+        factor = np.ones((*ground.grid.shape, len(ground.classes)), "f4")
+        factor[ground.at] = np.where(bog, 156.7 / 162.0, 1.0)
+        out["creg_soil"] = factor
+    return out
+
+
 def _placeless(v):
     """Settings as they come back from a file, without the places of files: the same content is the same ground wherever it lies."""
     if isinstance(v, dict):
@@ -183,6 +210,7 @@ class MapGround:
     water of open bog whatever stands on it; a fen lies on the floodplain. Under a bog that grew, trees meet the acidity of peat and, as `n_avail`, kg N/ha a year, a bog's `nitrogen`: "low", "middle"
     or "high". Elsewhere `n_avail` is AMPLE: nothing is said of it.
     On today's ground, bog classes take the acidity of peat unless `bog_soil=False` leaves the stored value in place. Today's ground supplies no `n_avail`.
+    For storms the soil map supplies `gleyed` where known (zero in gaps). With `bog_soil`, mapped or grown bog replaces gley and takes deep peat anchorage (`creg_soil`).
     Without `bog_soil` trees on a bog that grew meet its water alone, and the rock's acidity: to tell what the soil does.
     With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
     in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
@@ -233,7 +261,7 @@ class MapGround:
         self.grid = Window(*land.shape, y0 // every, x0 // every, int((north - south) // wide), int((east - west) // wide), land, wide)
         self.block, self.at, self.weather = block, np.nonzero(land), weather
         by = "warmth" if weather is None else getattr(weather, "evaporation", None)
-        self.pet_form = "runs" if by == "warmth" else None  # weald's name for the evaporation its drought line was fitted on; None: another, or not known
+        self.pet_form = {"warmth": "runs", "sun": "sun"}.get(by)  # weald's name for the evaporation its drought line was fitted on; None: another, or not known
         if grown is not None and by not in (None, grown.evaporation or "warmth"):
             raise ValueError(f"the peat was grown on evaporation by {grown.evaporation or 'warmth'}, and the weather has it by {by}")
         near = tuple(v * every + every // 2 for v in self.at)
@@ -278,7 +306,17 @@ class MapGround:
             self.bogs = np.flatnonzero(wet.any((0, 2)) if self.parted else wet.any(0))
             if not len(self.bogs):
                 self.bogs = np.array([0])  # an engine needs a place; this one is never read
-            self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how)
+            # Only the main engine routes rivers. The bog keeps its open cover and one free step.
+            mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
+            self._mire_options = bool(mire_options)
+            opened = some(grown.open, self.bogs)
+            # The peat archive predates snow exposure. Use the same heights as the mineral ground.
+            if p.elevation is not None:
+                opened = replace(opened, elevation=p.elevation[self.bogs])
+            if engine.get("rock_table") and p.rock is not None:
+                # Grown peat stores no rock. Select the list by hand because some slices only arrays.
+                opened = replace(opened, rock=[p.rock[i] for i in self.bogs])
+            self.mire = Engine(opened, ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how, **mire_options)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
         if shore and rivers is None:
             raise ValueError("a shore needs `rivers`, which say what comes down to it")
@@ -319,7 +357,10 @@ class MapGround:
         bog = np.broadcast_to(False, p.area.shape) if p.bog is None else p.bog
         if bog.ndim == 1:
             bog = np.broadcast_to(bog[:, None], p.area.shape)
+        self.gley = gley_share(f, self.at)
         self.mapped_bog = bog & self.under_bog if grown is None and bog_soil else None
+        if grown is None:
+            self.slow |= anchorage(self, bog & self.under_bog & bog_soil, p.bog is not None and bog_soil)
         if self.mapped_bog is not None:
             self.slow["base_status"][self.at] = np.where(self.mapped_bog, PEAT_BASE, self.rock_base)
         self.sweet = None
@@ -490,7 +531,8 @@ class MapGround:
         if self.parted:
             mire, depth = np.zeros((len(bog), len(self.classes)), bool), np.c_[depth, np.maximum(bog, self.slope_soil)]
             mire[:, -1] = True
-        self.slow = self.slow | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire & self.bog_soil, PEAT_BASE, self.rock_base)),
+        soil = anchorage(self, mire & self.bog_soil, self.bog_soil)
+        self.slow = self.slow | soil | {"soil_depth": self._lay(np.where(mire, np.maximum(bog[:, None], depth), depth)), "base_status": self._lay(np.where(mire & self.bog_soil, PEAT_BASE, self.rock_base)),
                                  "n_avail": self._lay(np.where(mire & self.bog_soil, self.bog_nitrogen, AMPLE))}
         if self.sweet is not None:
             self.slow["sweet_share"] = self._sweet(age, mire)
@@ -594,14 +636,29 @@ class MapGround:
         if self.last != year - 1:
             raise ValueError(f"the water stands at the end of year {self.last}, not at the start of {year}")
         out = {f"{n}.{k}": v for n, e in self._engines() for k, v in (e.state | {"books": e.books, "seen": e.seen}).items()}
+        for name, e in self._engines():
+            if e.snow in DAILY_SNOW_RULES:
+                # Held years may reuse forcing without running another snow year.
+                out[f"{name}.snow_days"] = e.snow_days
+                out[f"{name}.snow_bare"] = e.snow_bare
+                out[f"{name}.snow_excess"] = e._snow_excess
+                out[f"{name}.snow_month"] = np.asarray(e._snow_month)
+                out[f"{name}.snow_ar"] = np.asarray(e._snow_ar)
         out |= {f"level.{i}": v for i, v in enumerate(self.levels)} | {"level_sum": self.level_sum}
         out |= {f"crowns.{y}": v for y, v in self.crowns.items()} | {f"kept.{k}.{n}": v for k, (cells, _) in self.kept.items() for n, v in cells.items()}
         plain = {"turned": self.turned, "kept_of": self.kept_of, "kept_year": {str(k): y for k, y in self.kept_year.items()}, "levels": len(self.levels)}
         if self.weather is not None:
             plain["weather"] = mark(self.weather(year - 1, *self.squares))
+        if self.grown is not None and self._mire_options:
+            plain["mire_options"] = True
         return plain, out
 
     def _recall(self, said: dict, arrays: dict[str, np.ndarray]) -> None:
+        if self.grown is not None and self._mire_options and not said.get("mire_options"):
+            warnings.warn("older runs ignored engine options on grown bogs. Start fresh to apply them from the first year.", stacklevel=3)
+        for name, e in self._engines():
+            if e.snow in DAILY_SNOW_RULES and any(f"{name}.{k}" not in arrays for k in ("snow_excess", "snow_month", "snow_ar", "snow_days", "snow_bare")):
+                raise ValueError("saved run lacks daily snow memory. Start fresh to restore the weather stream and drifts.")
         year = said["year"]
         if self.weather is not None and mark(self.weather(year - 1, *self.squares)) != said["weather"]:
             raise ValueError(f"the weather of year {year - 1} is not what the saved run had")
@@ -614,6 +671,12 @@ class MapGround:
             self._turn(said["turned"])
         self.kept_of = said["kept_of"]
         for name, e in self._engines():
+            if e.snow in DAILY_SNOW_RULES:
+                e.snow_days = arrays[f"{name}.snow_days"]
+                e.snow_bare = arrays[f"{name}.snow_bare"]
+                e._snow_excess = arrays[f"{name}.snow_excess"]
+                e._snow_month = arrays[f"{name}.snow_month"].item()
+                e._snow_ar = arrays[f"{name}.snow_ar"].item()
             e.seen = arrays[f"{name}.seen"]
             e._derive()  # what roots reach may go with the crowns
             e.state, e.books = {k: arrays[f"{name}.{k}"] for k in e.state}, arrays[f"{name}.books"]

@@ -129,11 +129,11 @@ Shares are of the squares that are at least half land. **The limits are assumed.
 
 **Height above the stream** is a pixel's height less that of the channel pixel it drains to. Hydrologists call it HAND, height above the nearest drainage (Nobre et al. 2011, abstract). The bands above use the ground height of that channel pixel. The height of roots above the water is a different figure, corrected for the height of the bank: section 5.1.
 
-**Floodplain** (rule `floodplain by flow path`). Ground counts as floodplain if its height above its river is no more than
+**Floodplain** (rule `floodplain by flow path`). Only channels that carry water in the model can start a flood. Dug channels that the map leaves out cannot, and nor can dry valleys on bare chalk that drain too little land to count as a channel. Low ground in either can still be flooded from a river downstream. Ground counts as floodplain if its height above its river is no more than
 
 $$h = A^{0.3}$$
 
-with $h$ in m and $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The coefficient of 1 is the one used in the program pyflwdir, and is assumed here. **It gives a flood 15 m deep for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so the floodplains of great rivers come out too narrow. Beside the Thames, wold's floodplain covers 62 % of the mapped river silt (`checks/LIMITS.md`).
+with $h$ in m and $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The coefficient of 1 is the one used in the program pyflwdir, and is assumed here. **It gives a flood 15 m deep for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so the floodplains of great rivers come out too narrow. Beside the Thames, wold's floodplain covered 62 % of the mapped river silt before floods were limited to channels that carry water (`checks/LIMITS.md`).
 
 **Riverbank.** The smallest and largest widths are assumed. For a channel drawn as a line, we fit its direction locally and count the part of each pixel that falls inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This gives the correct area for a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
 

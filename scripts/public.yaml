@@ -66,6 +66,8 @@ in:
   - experiments/bankfull_shape.yaml
   - experiments/bare_chalk_floor.py
   - experiments/bare_chalk_floor.yaml
+  - experiments/boxford_stage.py
+  - experiments/boxford_stage.yaml
   - experiments/bench_floor.yaml
   - experiments/bench_wet.yaml
   - experiments/places_wet.csv
@@ -78,6 +80,8 @@ in:
   - experiments/bog_growth.py
   - experiments/bogs.py
   - experiments/bogs.yaml
+  - experiments/carve_pits.py
+  - experiments/carve_pits.yaml
   - experiments/cell_rivers.py
   - experiments/cell_rivers.yaml
   - experiments/cell_streams.py
@@ -125,6 +129,8 @@ in:
   - experiments/moisture_check.py
   - experiments/month_steps.py
   - experiments/month_steps.yaml
+  - experiments/monthly_rot.py
+  - experiments/monthly_rot.yaml
   - experiments/old_years.py
   - experiments/old_years_district.py
   - experiments/open_floor.py
@@ -161,6 +167,11 @@ in:
   - experiments/river_pass.py
   - experiments/river_recorded.yaml
   - experiments/river_size.py
+  - experiments/reach_fit.py
+  - experiments/reach_width.py
+  - experiments/reach_width.yaml
+  - experiments/line_width.py
+  - experiments/line_width.yaml
   - experiments/survey_banks.py
   - experiments/river_release_forecast.yaml
   - experiments/survey_width.py
@@ -177,6 +188,7 @@ in:
   - experiments/seepage.yaml
   - experiments/snow.yaml
   - experiments/snow_days.yaml
+  - experiments/snow_drifts.yaml
   - experiments/storage.py
   - experiments/stream.py
   - experiments/sunshine_check.py
@@ -198,6 +210,8 @@ in:
   - experiments/bypass_perch.yaml
   - experiments/slab_length.py
   - experiments/slab_length.yaml
+  - experiments/slope_length.py
+  - experiments/slope_length.yaml
   - experiments/sloped_table.py
   - experiments/sloped_table.yaml
   - experiments/rain_passes.yaml

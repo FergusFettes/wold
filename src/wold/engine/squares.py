@@ -8,7 +8,7 @@ from dataclasses import dataclass, fields, replace
 import numpy as np
 from numpy.typing import ArrayLike
 
-from .core import FLOODED, Places, _local_length, _look
+from .core import FLOODED, Places, _look, _slab_field
 from .params import SQUARE_M
 
 PEATS = ("bog", "fen")
@@ -104,19 +104,20 @@ def squares(places: Places, land: ArrayLike, bounds: Sequence[float], res: float
         if v.shape not in (land.shape, ground.shape):
             raise ValueError(f"{f.name} must be one value a place, or one a place and habitat")
         w = by_land if v.ndim == 1 else kind
-        if f.name in ("slab_length", "slab_k"):
-            if f.name == "slab_length":
-                v = _local_length(places)
+        if f.name in ("slab_length", "slope_length", "slab_k"):
+            v = _slab_field(places, f.name)
+            if f.name != "slab_k":
                 distance = np.full(land.shape, np.nan)
                 if places.to_channel is not None:
                     distance = np.asarray(places.to_channel, float)
                     if not np.isfinite(distance).all():
                         average = mean(distance, by_land * np.isfinite(distance))
                         distance = np.where(np.isfinite(distance), distance, average[of])
-                fallback = 2 * distance[:, None]
+                fallback = 2 * np.where(distance <= 0, 1.0, distance)[:, None]
+                if f.name == "slope_length" and places.slab_length is not None:
+                    slab = _slab_field(places, "slab_length")
+                    fallback = np.where(np.isnan(slab), fallback, slab)
             else:
-                if v.shape != ground.shape or np.any(np.isfinite(v) & (v <= 0)):
-                    raise ValueError("`slab_k` needs a positive conductivity per place and habitat where given")
                 fallback = _look(places.texture, (2,))[..., 0] / 1000
             given = np.isfinite(v)
             new[f.name] = np.where(total(given, kind) > 0, mean(np.where(given, v, fallback), kind), np.nan)

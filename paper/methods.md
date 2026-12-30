@@ -251,21 +251,21 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 18 | 26 | 39 | 47 |
-| constants | 34 | 33 | 5 | 49 |
-| tables | 30 | 38 | 19 | 133 |
+| rules | 18 | 25 | 41 | 48 |
+| constants | 39 | 33 | 5 | 50 |
+| tables | 34 | 38 | 19 | 139 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 181 | 103 | 57 % |
-| 5, water | 149 | 58 | 39 % |
+| 4, the maps | 187 | 104 | 56 % |
+| 5, water | 160 | 65 | 41 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
-| 9, under a forest | 16 | 13 | 81 % |
-| all | 471 | 229 | 49 % |
+| 9, under a forest | 17 | 13 | 76 % |
+| all | 489 | 237 | 48 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -418,11 +418,11 @@ Shares are of the squares that are at least half land. **The limits are assumed.
 
 **Height above the stream** is a pixel's height less that of the channel pixel it drains to. Hydrologists call it HAND, height above the nearest drainage (Nobre et al. 2011, abstract). The bands above use the ground height of that channel pixel. The height of roots above the water is a different figure, corrected for the height of the bank: section 5.1.
 
-**Floodplain** (rule `floodplain by flow path`). Ground counts as floodplain if its height above its river is no more than
+**Floodplain** (rule `floodplain by flow path`). Only channels that carry water in the model can start a flood. Dug channels that the map leaves out cannot, and nor can dry valleys on bare chalk that drain too little land to count as a channel. Low ground in either can still be flooded from a river downstream. Ground counts as floodplain if its height above its river is no more than
 
 $$h = A^{0.3}$$
 
-with $h$ in m and $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The coefficient of 1 is the one used in the program pyflwdir, and is assumed here. **It gives a flood 15 m deep for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so the floodplains of great rivers come out too narrow. Beside the Thames, wold's floodplain covers 62 % of the mapped river silt (`checks/LIMITS.md`).
+with $h$ in m and $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The coefficient of 1 is the one used in the program pyflwdir, and is assumed here. **It gives a flood 15 m deep for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so the floodplains of great rivers come out too narrow. Beside the Thames, wold's floodplain covered 62 % of the mapped river silt before floods were limited to channels that carry water (`checks/LIMITS.md`).
 
 **Riverbank.** The smallest and largest widths are assumed. For a channel drawn as a line, we fit its direction locally and count the part of each pixel that falls inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This gives the correct area for a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
 
@@ -555,6 +555,8 @@ $I$ is the rain caught by leaves, which is lost at once, and $D$ is the water th
 *What this leaves out:* the calculated amount caught can be more than the air could evaporate. At the four wettest places it is, by 280 to 335 mm a year (`experiments/water_budget.py`, `GAP 11`).
 
 **Snow.** All precipitation falls as snow when the month's mean temperature is −1 °C or below, none at 3 °C or above, and a proportion in between (ForClim; Huber 2019). The engine uses this rule, `snow="month_mean"`. An option that applies the same limits to single days, `drawn_days`, failed its test (chapter 13), though the function `snow_share` uses it when called on its own.
+
+Two further options work by the day and let snow drift: `snow="drifts"` and `snow="drifts_wet"`. They move part of each fresh snowfall from exposed open ground into sheltered hollows, up to a set depth. High ground then clears of snow earlier, without making the match to the coldest rivers worse. Both are off by default and still experimental, because they have not yet been scored against observed snow (check 5.7; `experiments/snow_drifts.yaml`).
 
 In the open, 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980). Models fitted to Scottish snow surveys use 2 to 4.5 mm (Spencer 2016). Daily temperatures are assumed to vary around the month's mean by 2.7 °C, as winter days do in central England, so some snow still melts in a month that averages 0 °C.
 
@@ -815,7 +817,7 @@ All rates are for 10 °C, change with temperature as in Swinnen et al., and stop
 
 #### The climate used
 
-Each month's change since a past date comes from a climate model. It is applied to today's averages, using the measured change from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn at random on top. The default is the output of the climate model HadCM3 at every thousand years (Beyer et al. 2020). Other reconstructions of past climate exist, and the one most often used contains artefacts.
+Each month's change since a past date comes from a climate model. It is applied to today's averages, using the measured change from 1901–1930 to 1981–2010, with straight lines between dates. Wet and dry months are drawn at random on top. The default is the output of the climate model HadCM3 at every thousand years (Beyer et al. 2020). Other reconstructions of past climate exist. The one most often used, TraCE-21ka, has known faults.
 
 Seven of HadCM3's thirteen dates carry a correction borrowed from other dates, so we also run the climate without those seven. With all of them there is a hot, dry climate 7,000 years ago, a cool, wet one 11,000 years ago, and a wet summer in the south-east of England 9,000 years ago. At that last date, rain on Breckland from May to September falls 119 mm short of evaporation, and 255 mm short without the seven dates (`experiments/finer_air.yaml`). These hot, cool and wet periods come from the climate model and its corrections, so they should not be described as real events.
 
@@ -881,19 +883,18 @@ These options are all off by default, and were tried only on the development set
 *A stricter version of spreading.* In that experiment the model topped the spreading bog up to 10 cm of peat whenever it fell below that depth. A stricter version supplies the peat only once, when the bog first arrives. If the bog crosses to the next fifth partway through a century, only the rest of that century is passed on. The results still hold:
 
 - All 14 places get a bog in all three runs.
-- The share of bogs begun by each date is closer to the observed share. A rough measure of the mismatch, which adds up the gaps at each millennium and expresses them in years, is 869, 1,083 and 1,297 years in the three runs. With exponential clogging alone it is 2,440, 2,297 and 2,440.
+- The share of bogs begun by each date is closer to the observed share. A rough measure of the mismatch, which adds up the gaps at each millennium and expresses them in years, is 857, 1,071 and 1,286 years in the three runs. With exponential clogging alone it is 2,429, 2,286 and 2,429.
 - On 7,971 squares it passes all three marks set for the development part of the peat map: 16.9–17.1 % of squares are bog; its lead over the wettest squares is 7.7 to 7.8 percentage points; and its lead on deep peat in England and Wales is 7.4 to 7.9 points.
 
 *Depth of peat.* An earlier comparison of depth used places from outside the development set by mistake. With both map and probes limited to that set, the model grows bog at 101 of 150 probed places. Its median depths there are 0.80, 0.64 and 0.80 m, against 0.57 m measured.
 
-*Three further adjustments* were then tried on the stricter version:
+*Three further adjustments* were then tried on the stricter version, one at a time. The three together have not been run. Each one alone takes bog below 15.2 % of the country, the minimum set beforehand:
 
 | Adjustment | What improved | What it cost |
 |---|---|---|
-| Faster litter decay on bare soil before a bog forms (`raw_k` = 0.37 a year, Frolking et al. 2010, table 1) | Median depth at the probes falls to 0.57–0.59 m. Fewer bogs start at least 9,000 years ago | Start dates get worse across the 14 places |
-| Drainage down slopes doubled | Median depth falls to 0.53–0.62 m. Bog on cool slopes of at least 20° falls from 26.6 % to 14.6 %, against 13.7 % mapped (slopes were scored in one run only) | Start dates get worse across the 14 places |
-| The rule for clay that does not clog limited to clayey till (`clayey_till`) | The national median start moves from 8,650–8,750 to 5,950–6,250 BP | |
-| All three together | | Bog falls to 13.7–14.4 % of the country, below the 15.2 % minimum set beforehand |
+| Faster litter decay on bare soil before a bog forms (`raw_k` = 0.37 a year, Frolking et al. 2010, table 1) | Median depth at the probes falls to 0.57–0.59 m. Fewer bogs start at least 9,000 years ago | Bog falls to 13.7–13.8 % of the country. Start dates get worse across the 14 places |
+| Drainage down slopes doubled | Median depth falls to 0.53–0.62 m. Bog on cool slopes of at least 20° falls from 26.6 % to 14.6 %, against 13.7 % mapped (slopes were scored in one run only) | Bog falls to 14.1–14.3 % of the country. Start dates get worse across the 14 places |
+| The rule for clay that does not clog limited to clayey till (`clayey_till`) | The national median start moves from 8,650–8,750 to 5,950–6,250 BP | Bog falls to 14.2–14.4 % of the country. Start dates get slightly worse across the 14 places |
 
 #### How deep the peat is
 
@@ -1246,7 +1247,7 @@ This does not prove the flood rule. The meadow was full by January 2010, before 
 - *Together they pass on the second set:* means within 0.10 m and yearly lows within 0.15 m at all three.
 - *The gain is in dry summers, not in the mean.* On the second set the mean error is 0.05 m with or without them, and 0.07 m for a guess of 0.10 m everywhere.
 - *How well the numbers are known.* Everything about loose peat comes from two raised bogs in the Irish Midlands. The 0.15 m is read off a figure that ends there. The sideways flow was measured with water no deeper than some 0.2 m. At the surface it ranges from 16 to 160,000 m² a day between 35 sites, with a median of about 800, so a single bog may be a hundred times off. The moss's 0.15 m and 30 % are for one species, *Sphagnum papillosum*, in a tank in the Netherlands. Peat under the loose top lets $4.4 \times 10^{-10}$ m/s through (Morris et al. 2022, with their term for the wettest climates, which is based on three samples of blanket peat). Without that term it would be 28 times more. On 1,520 bog habitats that changes the mean water level by under 0.1 mm at nine in ten (`experiments/bog_flow.py`).
-- *The loose peat sheds too much water near channels.* At Auchencorth the water is within 0.04 m of the surface in 62 % of months, but never in the model. At Whixall it is within 0.10 m for 53 % of the time, against 2 % in the model. The slope that drives the flow is probably too large. So the model should not be used to say how often water stands at a bog's surface.
+- *The loose peat sheds too much water near channels.* At Auchencorth the water is within 0.04 m of the surface in 62 % of months, but never in the model. At Whixall it is within 0.10 m for 53 % of the time, against 2 % in the model. The difference in water level that drives the flow is probably too large. So the model should not be used to say how often water stands at a bog's surface.
 - *All three rules are the default on open bog:* peat on the map where the average year has more rain than evaporation, with no trees, and with the water table on. They use peat's own storage and conductivity, and need the land's mean distance to a channel. Under trees, on fens and with `bog=False`, peat is treated as silt loam with nothing under it. The rain rule is an assumption; a fen in a wet place would be taken for a bog.
 - *The measurements are uneven.* Auchencorth's 0.35 is the mean of only the three years with dry spells. Whixall's 0.10 is worked out from the share of wells within a depth and is not printed in the source.
 - *Limits.* At Cross Lochs the model does not tell dry years from wet ones. Whixall and Portmoak were drained and later dammed. Auchencorth is 3 km from Whim. The map gives Portmoak as gravel and Auchencorth as till; both were run as peat, and by default the model would not recognise them as bogs (`GAP 20`). Several levels are read off figures.
@@ -1499,7 +1500,7 @@ The map counts all kinds of mire, not only bog. This map has now been used and c
 | GAP 22 | One storm a year strikes the whole map alike. | On a map of Britain every wood would meet its worst storm in the same year. | Footprints of past storms (XWS, 24 km). | None within one district. |
 | GAP 23 | **Water that stays after a flood.** The floodplain floods only on the days the river tops its bank. Hollows hold water for longer, and embanked land may not flood at all. | Flood-tolerant trees have too little ground in the model. | Flood length by height at a gauged river reach with a surveyed floodplain. | Unknown. |
 | GAP 24 | **Nitrogen is mostly guessed.** A fixed low, middle and high for each kind of ground. Of ten kinds, only sand and hard rock rest on two or more measured woods, all abroad or at second hand. pH, humus and the trees themselves change nothing. | It can hold back growth, and ash, elm and lime most. | A year of mineralisation measured in the field under old British woods on chalk, clay, till and alluvium. | The middles run from 60 to 120 except on bog (10), while each low and high lie a factor of three apart. So the range within a kind of ground is wider than the differences between them. |
-| **GAP 25** | **Floodplains go into winter too dry.** By default the ground under a floodplain is shut: no water comes up from gravel or chalk below, and floods wet the trees but not the soil. | Riverside woods stand on drier ground than they should, and the options that mend it could each be hiding the other. | Test the chalk spring rule on a held-back chalk floodplain. A separate rule is needed for gravel. | At Hunworth in October 2009 water at 1.42 m, where the well was never under 0.73 m. At four of five places winter rain gives half to two thirds of what the ground lacks; the hill beside gives much at one (`refill.yaml`). Allowing water up over chalk cuts seasonal depth error from 0.410 to 0.253 m on six already read plains. All the gain comes from Hunworth and Boxford. Opening gravel and sandstone as well thins two model woods by 19 and 28 % with seed everywhere (`upward_wood.yaml`). |
+| **GAP 25** | **Floodplains go into winter too dry.** By default the ground under a floodplain is shut: no water comes up from gravel or chalk below, and floods wet the trees but not the soil. | Riverside woods stand on drier ground than they should, and the options that mend it could each be hiding the other. | Test the chalk spring rule on a held-back chalk floodplain. A separate rule is needed for gravel. | At Hunworth in October 2009 water at 1.42 m, where the well was never under 0.73 m. At four of five places winter rain gives half to two thirds of what the ground lacks; the hill beside gives much at one (`refill.yaml`). Allowing water up over chalk cuts seasonal depth error from 0.410 to 0.253 m on six already read plains. All the gain comes from Hunworth and Boxford. Opening gravel and sandstone as well thins two model woods by 19 and 28 % with seed everywhere (`upward_wood.yaml`). At Boxford in 2012 to 2014, the model raises winter stage too quickly with flow at three wells and too slowly at the fourth. At the same estimated daily flow the bare river stands 0.18 to 0.28 m too low in summer. Measured summer stages stand 0.14 to 0.19 m above the winter stage–discharge curve. Stage fell by an average of 0.17 m across six weed cuts. Changes in flow could explain some or all of that fall. Gravel stands 0.15 to 0.17 m above the river only in winter. Doubling summer channel roughness on chalk cuts the six-site error by a further 11 to 17 mm while keeping alder at Upavon (`boxford_stage.yaml`). |
 | **GAP 26** | **The soil under trees takes four steps a month.** Rain and drying of a week fall at once. | Fens and floodplains come out a little too dry. | More steps, where the cost allows. | On 153 squares four steps put the level 0.02 m from that of 20 steps at the middle place and up to 0.11 m at one in ten; one step 0.12 and 0.8 (`month_steps.yaml`). With four, weald's woods at Wicken stand at 14 m²/ha, thin for a fen wood, and Carrifran's hill goes to beech before pine (`bench_floor.yaml`). |
 | **GAP 27** | **On a map a river is one square wide.** Its water is handed down from square to square, but not out over a wide plain. | Squares beside a great lowland river run short: the Fens' floodplain is near the surface in winter on 4 % of its ground, for 21 % when nothing limits the river. | A river's reach over flat ground at its own level. | 53 % of the Fens' floodplain is in squares that drain less than 5 km². Where the sea holds rivers up no limit is set, which covers half of it 3,000 years ago and none 7,000 years ago. The runs of single places have no net: there a stream still lends the same water in every square it passes, 5.9 m³/s from June to September in the Fens, where the largest river carries 7.9 (`lent_water.yaml`). |
 | GAP 28 | **Map runs through time have no floor at the sea's level and no river level under the bank,** unless asked for by name (`shore`). Single places have both, and so have runs of today's ground that are given the river lines. | Without the river lines, tidal low ground and riverbanks lie too deep on today's ground. In runs through time little changes. | Through time, woods grown both ways on a tidal and a riverside box. | Five boxes, 9,587 squares. Today's ground: the floor lifts summer water by 0.4 m on tidal floodplain and 0.9 on tidal valley floor, the river's level by 0.4 m under banks. Runs through time: 0.0 and 0.2 m by the floor; by the river's level 0.0 to 0.1 m off the tide, and tidal banks 0.1 to 0.6 m drier in winter (`map_shore.yaml`). |
@@ -1722,7 +1723,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **national rivers by the map's arrows** (prior; read: none). `a mapped river stands at the level of its end plus 2 mm a km, ten times that by canal, and 2 m to run against an arrow; other land 30 m higher. Each river pixel leads to the next of its own river, a shared one of the larger. Water stops at the open sea` for the national river lines only, and for routing, never as a height. Water takes the way of least rise, which is the shortest with the arrows (experiments/river_arrows.yaml).
 
-**floodplain by flow path** (adapted; read: source). `flooded where the height over the river <= area^floodplain_b` *Source:* Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir. the source gives h in proportion to A^b with b = 0.30 and names no coefficient; pyflwdir takes 1, in m and km2. That is 15 m for the Trent at Newark.
+**floodplain by flow path** (adapted; read: source). `only active channels draining at least floodplain_min_km2 seed floods. Dug links and dry valleys below the chalk channel threshold cannot seed them. Ground floods where height over the source <= area^floodplain_b` *Source:* Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir. the source gives h in proportion to A^b with b = 0.30 and names no coefficient; pyflwdir takes 1, in m and km2. That is 15 m for the Trent at Newark.
 
 **floodplain by level** (prior; read: none). `z <= z(river) + area^floodplain_b, and joined to the river` an option; a ditch cannot divert it.
 
@@ -1774,6 +1775,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **snow by drawn days** (adapted; read: source). `share = E[f(T) (1 + rain_warmth (T - t))], f all snow at -1 degC and none at 3, T normal round the month with spread day_spread` *Source:* ForClim, Huber 2019 ch. 2. an option. The limits are ForClim's, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml).
 
+**snow on exposed ground and in hollows** (prior; read: own). `Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover. Count snow-lying days on the exposed patch (>= 1 mm water).` *Source:* experiments/snow_drifts.yaml. Opt-in engine rules snow="drifts" and snow="drifts_wet" (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); area split, transfer, relief, wet-day persistence and exposure ramp are priors..
+
 **worse years than recorded** (prior; read: none). `a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record's L-moments` an option, off. It failed on build and test spans (experiments/worse_years.yaml).
 
 **snowmelt** (published; read: source). `M = (melt_open - melt_shade * canopy) * days * E[max(T, 0)], T normal round the month with spread day_spread` *Source:* Kuusisto 1980. the old rule, melt="forclim": 0.5 mm a degree-day over -1 degC, and all that is left from 5.5 degC (Huber 2019).
@@ -1802,9 +1805,9 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **mean travel under uniform recharge** (prior; read: own). `double_slope uses 2s in the slope term for loose peat and slabs, keeping L in mound flow` integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average.
 
-**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip.
+**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip.
 
-**tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / L)), over the surface it runs off. D the soil over the layer, L the local slab_length where given or twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml).
+**tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), over the surface it runs off. D the soil over the layer, S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml).
 
 **slope feeds its foot** (prior; read: own). `what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. With bypass_perch a tight layer takes none of this deep flow. All unused water goes to the stream` *Source:* experiments/slope_wells.yaml and experiments/bypass_perch.yaml. off by default (`downhill`). The kinds of ground stand for a slope from top to foot, each giving all it sheds to the one below. Tried on 12 wells of one hillside, of levels read before; not yet confirmed on another.
 
@@ -1874,13 +1877,13 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **directions of rivers** (adapted; read: standard). `terrain cut along mapped rivers, hollows filled, steepest of eight; then turned to follow the way the map says a river runs` *Source:* fill and D8 by pyflwdir; mapped rivers from OS Open Rivers. which way each pixel drains.
 
-**bed that never rises** (published; read: source). `z(down) = min(z(down), z(here))` *Source:* landsim rivers.py; standard. surface of the river along its line.
+**bed along each stem** (adapted; read: source). `along the largest branch into each pixel, z(down) = min(z(down), z(here)) but no lower than the terrain there less carve_max_m; a smaller branch is lifted at its mouth to the bed it joins` *Source:* landsim rivers.py, bounded so a pit on a feeder or a line climbing a hill cannot set the bed below it (experiments/carve_pits.yaml). surface of the river along its line.
 
 **river slope** (prior; read: source). `fall over a stretch of slope_widths bankfull widths, within slope_min_m and slope_max_m, and no less than slope_floor` *Source:* landsim rivers.py. slope used for depth and speed.
 
 **river width** (adapted; read: source). `w = width_at_mean * Qm^width_exp * (Q / Qm)^station_width_exp` *Source:* form and exponents at a station: Leopold and Maddock 1953; along rivers: fitted to the River Habitat Survey (experiments/river_size.py). water width at any flow.
 
-**survey water width** (measured; read: source). `w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp` *Source:* River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml). typical wetted width fitted by smoothed absolute log error on English build sites.
+**survey water width** (measured; read: source). `w = exp(survey_intercept) * Qm^survey_flow_exp * (Qm / area_km2)^survey_specific_exp. With a matched polygon use mapped coefficients instead and multiply by mapped_m^mapped_width_exp. For median cross-sections use section coefficients and section_m^section_width_exp. With a line match and no section multiply the flow estimate by line_scale` *Source:* River Habitat Survey (Environment Agency, OGL v3, experiments/survey_width.yaml, experiments/reach_width.yaml and experiments/line_width.yaml). typical wetted width fitted by smoothed absolute log error on English build sites, with the median observed to predicted ratio for lines.
 
 **bankfull river width** (measured; read: source). `W = bankfull_at_mean * Qm^bankfull_exp` *Source:* River Habitat Survey (Environment Agency, OGL v3; experiments/river_width_floods.yaml). bankfull width at mean flow fitted by L1 to 983 least-modified English build sites.
 
@@ -1928,6 +1931,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **litter under water and as roots** (adapted; read: source). `litter kept: P exp(-k d (z + 0.3 x 0.3) / P); a root put x under the surface has z - x + 0.09 m still to go, or 0.09 exp(-(x - z) / 0.3) under the water` *Source:* Frolking et al. 2010, equations 7 and 9, tables 1 and 2, section 2.1. options of a peat run, off (experiments/peat_rules.yaml). Each litter is taken to be buried at the rate of the whole.
 
+**tree anchorage on gley and bog** (adapted; read: source). `gleyed = mapped share on mineral ground, zero on bog. creg_soil = 156.7 / 162 on bog, 1 elsewhere` *Source:* weald processes.rates.CREG_SOIL (Nicoll et al. 2006). Mapped or grown bog stands for deep peat regardless of depth. Use the fine soil map first, then its square, then zero in gaps. Omit gleyed where the whole window lacks data..
+
 **water for trees on a map** (adapted; read: source). `years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC` *Source:* weald's ground contract. ground for a tree model over a window of the national map.
 
 **water of squares on finer cells** (prior; read: none). `a cell takes the water of its own kind of ground in its square; tas = its climate + LAPSE x (its height - the evened mean of its square); a square's parts that are bog lie on the cells that hold the same place in the order of slope` *Source:* own. a window on cells finer than 1 km, by name (experiments/arran_cells.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground.
@@ -1938,7 +1943,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **the sea behind the rivers** (adapted; read: source). `level = mean sea level + POND * SPRING * the moon's tide; a river stands at it where every bed between it and the sea lies below. Silt fills what it stands over at SILT_M * exp(-far / SILT_E_M) a year` *Source:* Bradley et al. 2011 and Ward et al. 2016 in PALTIDE, Scourse et al. 2024; the backing up is landsim hydro.coastal_stage. an option of the fens' run, off (experiments/peat_sea.yaml). Beds and ground are today's, the silt and peat laid since in them, unless `laid_since` takes them off. By the name `shore` a map run also takes the change of this level since today as that of the mean sea, any change of the tide in it.
 
-**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml). With `clog_ratio`, off, young hillside conductivity relaxes asymptotically toward `side_k` instead of pure exponential decay; with `raw_k`, off, mineral soil before `BOG_M` uses that initial litter rot rate instead of `LITTER_K`; with `spread_parts`, off, bog spreads laterally across ordered terrain parts carrying only leftover interval time after a crossing.
+**bogs and fens through time** (adapted; read: own). `every EVERY years: YEARS years of water on the ground as it stands, then the peat of that time` *Source:* own. peat from bare soil to today. Bogs start too early; fens lie where the caller says. With monthly_rot, off, old peat rots at each month’s warmth and exposure (experiments/monthly_rot.yaml). With bound_peat, an experimental prior, the loose litter path ends at the bog floor and months below it count as exposure of the whole column. With `warmest`, off, no litter is kept while the warmest month is over it. With `closes`, off, what a tight layer lets down falls evenly to nothing over so much peat; it did not help the place of bogs (experiments/thin_floor.yaml). With `clog_ratio`, off, young hillside conductivity relaxes asymptotically toward `side_k` instead of pure exponential decay; with `raw_k`, off, mineral soil before `BOG_M` uses that initial litter rot rate instead of `LITTER_K`; with `spread_parts`, off, bog spreads laterally across ordered terrain parts carrying only leftover interval time after a crossing. With `spread_timed`, off, linear net growth (a prior) also limits travel to time after local establishment.
 
 **lateral spread of bog** (published; read: source). `m a year = exp(a + b_s * slope_deg + b_f * fines_pct + b_l * lat) / 100` *Source:* Juselius-Rajamaki et al. 2023, table 3 (27 mire margins in Finland, 61.8 to 69.3 N, CC BY). lateral paludification speed used when `spread_parts` couples ordered terrain parts inside a square (experiments/bog_starts.yaml).
 
@@ -1950,7 +1955,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **springs on chalk floodplains** (prior; read: own). `through = soil conductivity K on floodplain over local chalk and zero elsewhere. With tight cover and a limit use open_share * K + (1 - open_share) * min(K, tight_mm)` *Source:* experiments/upward_wood.yaml. An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise. The optional limit uses the same cover classes as bare_chalk and a user-supplied conductivity. A user may leave a fraction of tight ground open in parallel under the same head. The fraction is assumed (experiments/bare_chalk_floor.yaml).
 
-**ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. For an open floor (off by default). The optional monthly mean integrates the exponential over each month at constant river stage and carries the end level into the next month (experiments/bare_chalk_floor.yaml)..
+**ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (roughness * Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. For an open floor (off by default). The optional monthly mean integrates the exponential over each month at constant river stage and carries the end level into the next month (experiments/bare_chalk_floor.yaml). Optional seasonal channel roughness multiplies Manning's n relative to the bare winter channel (experiments/boxford_stage.yaml).
 
 **warmth and rain on the coast that HadUK-Grid leaves out** (measured; read: data). `as averages of the air carried over land the sea has taken, for monthly warmth and rain; no rain under nil` *Source:* own. option `coast` of a cut, off by default. 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one.
 
@@ -2052,6 +2057,11 @@ Readers for two climates whose makers state no terms are in the code and are not
 | survey_intercept | 2.251752 | measured | source | measured: log water width in metres at mean and specific flows of one in m3/s and m3/s/km2. River Habitat Survey, 983 English build sites (Environment Agency, OGL v3, experiments/survey_width.yaml) |
 | survey_flow_exp | 0.450535 | measured | source | measured: as survey_intercept, slope on log mean flow |
 | survey_specific_exp | 0.092735 | measured | source | measured: as survey_intercept, slope on log flow per square kilometre |
+| line_scale | 0.790088 | measured | source | measured: median survey to flow width ratio on 95 English build reaches with a mapped line and no section (Environment Agency, OGL v3, experiments/line_width.yaml) |
+| section_intercept | 1.630606 | measured | source | measured: log survey width intercept for mapped cross-sections, English River Habitat Survey build sites (Environment Agency, OGL v3, experiments/reach_width.yaml) |
+| section_flow_exp | 0.322946 | measured | source | measured: as section_intercept, slope on log mean flow |
+| section_specific_exp | 0.086836 | measured | source | measured: as section_intercept, slope on log specific flow |
+| section_width_exp | 0.294807 | measured | source | measured: as section_intercept, slope on log median cross-section width |
 | mapped_intercept | 1.722311 | measured | source | measured: log survey width intercept where a water polygon matches, experiments/survey_width.yaml |
 | mapped_flow_exp | 0.336143 | measured | source | measured: as mapped_intercept, slope on log mean flow |
 | mapped_specific_exp | 0.083784 | measured | source | measured: as mapped_intercept, slope on log specific flow |
@@ -2076,6 +2086,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 | slope_min_m | 1000.0 | prior | none | prior (landsim): and over no less than this, above the noise of OS Terrain 50 |
 | slope_max_m | 10000.0 | prior | none | prior (landsim): and no more |
 | slope_floor | 1e-05 | prior | none | prior (landsim): flat and tidal reaches |
+| carve_max_m | 10.0 | prior | none | prior: deepest cut of a bed below the terrain of its own 50 m pixel. A deeper cut on the recorded network came from a pit on a feeder or a mapped line climbing a hill, not from a channel (experiments/carve_pits.yaml) |
 | wait_days | 97.0 | measured | source | measured: with WAITS, fitted to winter over summer flow of 195 near-natural gauges, water waiting once (experiments/autumn_rise.py). On basins left out, the middle river is 1.26 times out, 69 % are within 1.5, and each month is 0.22 of the mean flow out |
 | spacing_m | 2000.0 | prior | none | prior: one start place per square this wide |
 | gate_m | 500.0 | prior | none | prior: gates closer than this are one, and shutting a gate shuts this far around it, half each way |
@@ -2088,6 +2099,16 @@ Lookup tables and single numbers in the modules:
 
 | Name | Value | Mark | Read | What it is | Source |
 |---|---|---|---|---|---|
+| engine.water.SNOW_OFF | in the code | measured | own | daily temperature deviation bins (degC) around monthly mean at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_SHARE | in the code | measured | own | ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_WET_CHANCE | in the code | measured | own | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_PERSIST | 0.77 | measured | own | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.water.SNOW_WET_PERSIST | 0.5 | prior | own | chance of repeating yesterday wetness rank within a month for snow="drifts_wet" | experiments/snow_drifts.yaml |
+| engine.water.SNOW_LEAST_MM | 1.0 | prior | own | minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3) | experiments/snow_days.yaml |
+| engine.water.SNOW_SHELTER | 0.25 | prior | own | fraction of ground in sheltered hollows collecting wind-blown snow | experiments/snow_drifts.yaml |
+| engine.water.SNOW_TRANSFER | 0.6 | prior | own | fraction of fresh snowfall moved from open exposed ground to hollows at full exposure | experiments/snow_drifts.yaml |
+| engine.water.SNOW_RELIEF_MM | 240.0 | prior | own | maximum drift water-equivalent excess over exposed ground (mm, ~2 m at 120 kg/m3) | experiments/snow_drifts.yaml |
+| engine.water.SNOW_EXPOSURE_M | in the code | prior | own | elevation ramp (m) from zero to full wind exposure matching check 5.7 height bands | experiments/snow_drifts.yaml |
 | engine.params.SQUARE_M | 1000 | prior | none | m, side of the square of land that shares one stream |  |
 | sources.climate.LENDERS | 30 | prior | none | squares of land that lend a drowned one its air. Chosen, not tuned (experiments/drowned_air.yaml) | own |
 | sources.climate.LENDER_M | 200.0 | prior | none | m; only land lower than this lends its air | own |
@@ -2238,7 +2259,7 @@ Lookup tables and single numbers in the modules:
 | engine.storm.GRID_M | 100000 | published | standard | spacing of the wind map, m | standard |
 | engine.chemistry.STAGNANT | 0.01 | prior | none | drainage below which nothing leaves a layer, m a year |  |
 | sources.ground.SPMM_NAMES | in the code | prior | none | the texture class each name on the map stands for |  |
-| sources.ground.DUG | in the code | prior | none | names of dug channels |  |
+| sources.ground.DUG | in the code | prior | none | names suggesting dug channels (River Leam excepted) |  |
 | sources.ground.DUG_POOL | in the code | prior | none | names of dug pools |  |
 | sources.ground.NATURAL_POOL | in the code | prior | none | names of natural pools |  |
 | sources.ground.STRAIGHT | 1.02 | prior | none | length over distance below which an unnamed channel is dug |  |

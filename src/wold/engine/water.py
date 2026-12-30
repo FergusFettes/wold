@@ -6,6 +6,7 @@ two-layer store also returns what passed from the top layer to the one below, an
 """
 
 import math
+from typing import NamedTuple
 
 import numba as nb
 import numpy as np
@@ -14,7 +15,7 @@ from .params import DAYS, VALUE
 
 _COMPILED_WITH = "0107dd335568"  # scripts/compiled_with.py
 
-CW, T_SNOW, T_RAIN = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t"))
+CW, T_SNOW, T_RAIN, DAY_SPREAD = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t", "day_spread"))
 EASY = VALUE["easy_share"]
 
 
@@ -48,6 +49,21 @@ def thaw(t, canopy, rule: str = "degree_days"):
 
 
 SNOW_RULES = ("drawn_days", "month_mean")
+DAILY_SNOW_RULES = ("drifts", "drifts_wet")
+
+# Measured winter daily rain/warmth and persistence at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py).
+SNOW_OFF = np.array([-5.5, -3.75, -2.25, -0.75, 0.75, 2.25, 3.75, 5.5])
+SNOW_SHARE = np.array([0.35, 0.48, 0.70, 0.88, 1.11, 1.32, 1.49, 1.63])
+SNOW_WET_CHANCE = np.array([0.36, 0.78])
+SNOW_PERSIST = 0.77
+# Priors for daily cover, wind-blown drifts and wet spells (experiments/snow_days.yaml, experiments/snow_drifts.yaml).
+SNOW_WET_PERSIST = 0.5
+SNOW_LEAST_MM = 1.0
+SNOW_SHELTER = 0.25
+SNOW_TRANSFER = 0.6
+SNOW_RELIEF_MM = 240.0
+SNOW_EXPOSURE_M = (200.0, 400.0)
+_MONTH_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 
 
 def snow_share(t, rule: str = "drawn_days"):
@@ -177,3 +193,171 @@ def table(store, gain, top, days, recession):
     s = store * k + gain * recession / days * (1 - k)
     s = min(s, top)
     return s, store + gain - s
+
+
+class SnowDays(NamedTuple):
+    days: np.ndarray
+    noise: np.ndarray
+    rain: np.ndarray
+
+
+class PatchRule(NamedTuple):
+    melt: float
+    relief: float
+    extra_thaw: float
+    spread: float
+    least: float
+
+
+@nb.njit(parallel=True, cache=True)
+def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule):
+    """Time by cell. Only the larger patch can give more than half cover.
+
+    Depths on each patch are local mm of water. Unused melt on bare ground
+    cannot melt a drift. Return covered days, liquid input and area mean store.
+    Inputs are monthly degrees C and mm, daily standardised temperature
+    deviations and rain fractions shared by cells. Exposure and the fraction
+    of fresh snow moved are cell vectors. Relief limits deposition in mm
+    water equivalent. Extra thaw is fractional at full exposure.
+    """
+    days, noise, rain = weather
+    melt, relief, extra_thaw, spread, least = rule
+    if (p.shape != t.shape or days.size != len(t) or noise.shape != rain.shape
+            or len(noise) != len(t) or transfer.size != t.shape[1] or exposure.size != t.shape[1]):
+        raise ValueError("snow needs matching months, days and cells")
+    if np.any(days > noise.shape[1]) or np.any(days < 1):
+        raise ValueError("missing daily snow weather")
+    shelter = SNOW_SHELTER
+    cover = np.zeros(t.shape)
+    liquid = np.zeros(t.shape)
+    store = np.zeros(t.shape)
+    for j in nb.prange(t.shape[1]):
+        bare = drift = 0.0
+        for k in range(len(days)):
+            for d in range(days[k]):
+                temp = t[k, j] + spread * noise[k, d]
+                wet = p[k, j] * rain[k, d]
+                fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
+                # Moving x mm off the exposed patch increases the gap by x / shelter.
+                moved = min(
+                    fall * transfer[j], shelter * max(0.0, relief - (drift - bare))
+                )
+                bare += fall - moved
+                drift += fall + moved * (1 - shelter) / shelter
+                thaw = melt * max(temp, 0.0)
+                a, b = min(bare, thaw * (1 + extra_thaw * exposure[j])), min(drift, thaw)
+                bare -= a
+                drift -= b
+                liquid[k, j] += wet - fall + (1 - shelter) * a + shelter * b
+                cover[k, j] += bare >= least
+            store[k, j] = (1 - shelter) * bare + shelter * drift
+    return cover, liquid, store
+
+
+def _ar_within_sd(n: int, r: float) -> float:
+    """Standard deviation of a unit-variance AR(1) series around its n-day sample mean."""
+    var_mean = (1.0 / n) * (1.0 + 2.0 * r / (1.0 - r) - 2.0 * r * (1.0 - r**n) / (n * (1.0 - r) ** 2))
+    return math.sqrt(max(1.0 - var_mean, 1e-12))
+
+
+def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_prev: float = 0.0, persistence: float | None = None) -> tuple[SnowDays, float]:
+    """Deterministic daily temperature anomalies and precipitation fractions for `n_months` starting at `start_month`.
+
+    Each month draws from its own stream `[seed, month]` while carrying `ar_prev` from the last day of the prior month,
+    so stepping one month at a time matches a multi-month call bit-for-bit. When `persistence` is given, wet days are drawn
+    in spells from the measured MIDAS wet-day frequency range while preserving every month's rain total.
+    """
+    days = np.empty(n_months, np.int64)
+    noise = np.zeros((n_months, 31), float)
+    rain = np.zeros((n_months, 31), float)
+    scale_e = math.sqrt(1.0 - SNOW_PERSIST**2)
+    s = VALUE["day_spread"]
+    ar = float(ar_prev)
+    for k in range(n_months):
+        idx = start_month + k
+        m = idx % 12
+        n = 29 if m == 1 and (idx // 12) % 4 == 0 else _MONTH_DAYS[m]
+        days[k] = n
+        rng = np.random.default_rng([seed, idx])
+        e = rng.normal(size=n)
+        x = np.empty(n, float)
+        for d in range(n):
+            ar = SNOW_PERSIST * ar + scale_e * e[d]
+            x[d] = ar
+        z = (x - x.mean()) / _ar_within_sd(n, SNOW_PERSIST)
+        w = np.interp(s * z, SNOW_OFF, SNOW_SHARE)
+        w /= w.sum()
+        if persistence is not None:
+            rank = rng.random(n)
+            repeat = rng.random(n) < persistence
+            for d in range(1, n):
+                if repeat[d]:
+                    rank[d] = rank[d - 1]
+            chance = np.interp(s * z, SNOW_OFF[[0, -1]], SNOW_WET_CHANCE)
+            amt = np.where(rank < chance, w / chance, 0.0)
+            tot = amt.sum()
+            if tot > 0:
+                w = amt / tot
+        noise[k, :n] = z
+        rain[k, :n] = w
+    return SnowDays(days, noise, rain), ar
+
+
+@nb.njit(parallel=True, cache=True)
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays):
+    """Stateful habitat-level daily two-patch snow step for the engine.
+
+    `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
+    are (runs, places, habitats); `active` is (runs,) bool. Updates `bare` and `drift` in place and returns monthly
+    snow-covered days, liquid input (mm), and mean exposed snow water equivalent on covered days (mm).
+    """
+    days, noise, rain = weather
+    R, P, H, M = p_net.shape
+    spread = DAY_SPREAD
+    least = SNOW_LEAST_MM
+    shelter = SNOW_SHELTER
+    cover = np.zeros((R, P, H, M))
+    liquid = np.zeros((R, P, H, M))
+    bare_depth = np.zeros((R, P, H, M))
+    for rp in nb.prange(R * P):
+        r = rp // P
+        j = rp % P
+        if not active[r]:
+            for h in range(H):
+                for m in range(M):
+                    liquid[r, j, h, m] = p_net[r, j, h, m]
+            continue
+        for h in range(H):
+            b = bare[r, j, h]
+            dr = drift[r, j, h]
+            mr = melt_rate[r, j, h]
+            tr = transfer[r, j, h]
+            for m in range(M):
+                n = days[m]
+                cov = 0.0
+                liq = 0.0
+                bsum = 0.0
+                tm = tas[r, j, m]
+                pm = p_net[r, j, h, m]
+                for d in range(n):
+                    temp = tm + spread * noise[m, d]
+                    wet = pm * rain[m, d]
+                    fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
+                    moved = min(fall * tr, shelter * max(0.0, relief - (dr - b)))
+                    b += fall - moved
+                    dr += fall + moved * (1.0 - shelter) / shelter
+                    th = mr * max(temp, 0.0)
+                    a = min(b, th)
+                    c = min(dr, th)
+                    b -= a
+                    dr -= c
+                    liq += wet - fall + (1.0 - shelter) * a + shelter * c
+                    if b >= least:
+                        cov += 1.0
+                        bsum += b
+                cover[r, j, h, m] = cov
+                liquid[r, j, h, m] = liq
+                bare_depth[r, j, h, m] = bsum / cov if cov > 0.0 else 0.0
+            bare[r, j, h] = b
+            drift[r, j, h] = dr
+    return cover, liquid, bare_depth
