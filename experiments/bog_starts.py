@@ -100,6 +100,24 @@ def mark(table):
         bog_mark.time(z, np.array([float(q[name] or "nan") for q in rows]), np.random.default_rng(1))
 
 
+def _warmest(arm):
+    return np.inf if "unlimited" in arm.split(":") else peat.BLANKET_WARMEST
+
+
+def _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m):
+    # All arms share one set of squares. Only skip summers too warm for every arm.
+    limit = max(map(_warmest, arms))
+    active = (tight_m | hill_m).any(1)
+    if np.isfinite(limit):
+        with np.load(path) as z:
+            _, at_fn = nation.take(z, s_all)
+        ever_cool = np.zeros(len(s_all), bool)
+        for age in range(peat.START, 0, -100):
+            ever_cool |= at_fn(age)["tas"].max(-1) <= limit
+        active &= ever_cool
+    return active | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
+
+
 def _one(args):
     path, s, way, drain, pslope, there, tight_m, hill_m, clayey_flag, fines, lat, arm, seed = args
     clog, spread_on, _, raw_k, bound_peat, double_slope = _parse(arm)
@@ -148,7 +166,7 @@ def _one(args):
         1,
         seed=seed,
         washes=peat.WASHED,
-        warmest=np.inf if "unlimited" in arm.split(":") else peat.BLANKET_WARMEST,
+        warmest=_warmest(arm),
         monthly_rot="monthly" in arm.split(":"),
         bound_peat=bound_peat,
         double_slope=double_slope,
@@ -222,14 +240,7 @@ def grow(path, store, out, processes, seeds, *arms):
     tight_m = (1000 * (own[:, None] * fall + np.minimum(below[:, None] * fall, down[:, None])) < spare_sun[:, None]) & there
     hill_m = np.broadcast_to((np.nan_to_num(elev) >= peat_sample.HILL_M)[:, None], there.shape) & there
 
-    # Exact skip of squares that have no floor anywhere OR never cool below BLANKET_WARMEST in any Holocene century
-    with np.load(path) as z:
-        _, at_fn = nation.take(z, s_all)
-    ever_cool = np.zeros(len(s_all), bool)
-    for age in range(peat.START, 0, -100):
-        ever_cool |= at_fn(age)["tas"].max(-1) <= peat.BLANKET_WARMEST
-    # Always simulate all base and probe squares too for complete verification
-    active = ((tight_m | hill_m).any(1) & ever_cool) | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
+    active = _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m)
     act_i = np.flatnonzero(active)
     print(f"Total union squares: {len(s_all):,} (map {len(s_map):,}, base {len(s_base)}, probe {len(s_probe)}); active to simulate: {len(act_i):,}", flush=True)
 
@@ -241,7 +252,7 @@ def grow(path, store, out, processes, seeds, *arms):
     base_pos = np.searchsorted(s_all, s_base)
     probe_pos = np.searchsorted(s_all, s_probe)
     at_map = at_all[s_map].copy()
-    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, at_fn, pd_raw, grid
+    del f, ft, parts_f, elev, at_all, pr_all, sun_all, to_ch_all, own, below, down, fall, spare_sun, pd_raw, grid
     gc.collect()
 
     m = way.shape[1]

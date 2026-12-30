@@ -71,8 +71,10 @@ build_followup: >
   First use seed 0 and squares=80. Then score 7971 build squares and build
   probes with bog_starts.py score. Compare warm area in whole-square equivalents
   within each pair (hill_drain's 130 to 137 used different rules), cover against
-  15.2 to 19.2 percent and matched probe median against about 0.57 m. Unlimited
-  warm bogs can still grow, so their warm area cannot be called relics.
+  15.2 to 19.2 percent and matched probe median against about 0.57 m.
+  See bog_starts.yaml (map_7971 for cover and correction for the observed
+  median on 101 matched build probes). Unlimited warm bogs can still grow,
+  so their warm area cannot be called relics.
 batch: |
   swarm jobs submit -p wold --mem 32 rot93 -- bash -c 'NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow ~/data/wold/out/in.npz ~/data/wold/natural "$SWARM_JOB_SUMMARY/rot.npz" 28 0,1,2 asymp:once:all{,:monthly,:unlimited,:unlimited:monthly}'
   timeout 3600 swarm jobs wait "$id"
