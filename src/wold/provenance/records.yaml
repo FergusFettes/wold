@@ -412,7 +412,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml)
+    how: off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml). With spill_last (off by default), rain comes evenly through a step and the leak and sideways flow are taken as it comes, solved exactly, before the rest spills; otherwise a step's rain lands at once and spills first (experiments/spill_last.yaml)
     numbers: {4: of the drainage time, 1000: mm in a metre}
   slope feeds its foot:
     code: [engine.core.Engine._ranks, engine.core._months]

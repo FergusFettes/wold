@@ -1291,3 +1291,54 @@ def test_pressure_leak_uses_saturated_thickness_and_stops_at_empty(fraction):
         remaining = max(0, held - down) * np.exp(-DAYS / e._seep.item())
         assert e.state["held"].item() == pytest.approx(remaining)
         assert np.abs(e.residual()).max() < 1e-7
+
+
+def _over_layer(steps, soil="clay", leak=2.0, depth=0.6, perch=0.6, level="simple", rain=1800.0, asks=450.0, years=6, **how):
+    one = np.ones((1, 1))
+    p = Places(["p"], ["mid_slope"], one, depth * one, 20 * one, 0 * one, np.array([[soil]]), to_channel=np.array([130.0]), slope=0.1 * one, perch=perch * one, perch_leak=leak * one)
+    e = Engine(p, [level], ["simple"], ["off"], cover="grass", steps=STEPS | {level: steps}, **how)
+    pet = asks / 12 * (1 - 0.85 * np.cos(2 * np.pi * (np.arange(12) + 0.5) / 12))
+    for _ in range(years):
+        out = e.year({"tas": np.full((1, 1, 12), 8.0), "pr": np.full((1, 1, 12), rain / 12), "pet": pet[None, None]})
+    assert np.abs(e.residual()).max() < 1e-7
+    return e, out["water_depth"][0, 0, 0]
+
+
+@pytest.mark.parametrize("pressure", [False, True])
+def test_soil_over_a_leaking_layer_stays_full_under_steady_rain_at_any_step(pressure):
+    winter = [11, 0, 1]
+    few, many = (_over_layer(n, spill_last=True, pressure_leak=pressure)[1][winter].mean() for n in (4, 320))
+    assert abs(few - many) < 0.05
+    assert _over_layer(4, pressure_leak=pressure)[1][winter].mean() > 10  # the rule it stands beside
+    assert _over_layer(4, spill_last=True)[0].settings()["spill_last"] and not _over_layer(4, years=1)[0].settings()["spill_last"]
+
+
+def test_a_step_over_a_floor_is_the_sum_of_many_small_ones():
+    from wold.engine.core import _drained
+
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        full = rng.uniform(5, 100)
+        was, came, leak = rng.uniform(0, full), rng.choice([0.0, 1.0]) * rng.uniform(0, 80), rng.choice([0.0, 1.0]) * rng.uniform(0, 60)
+        steeper, side = rng.choice([0.0, 1.0]) * leak / full, rng.choice([0.0, 1e-9, 1.0]) * rng.uniform(0, 3)
+        got = np.array(_drained(was, came, full, leak, steeper, side))
+        assert was + came == pytest.approx(got[:4].sum(), abs=1e-10) and (got >= 0).all() and got[0] <= full
+        n, h, sums = 4000, was, np.zeros(4)
+        for _ in range(n):
+            h, spilt, down, aside, mean = _drained(h, came / n, full, leak / n, steeper / n, side / n)
+            sums += spilt, down, aside, mean / n
+        np.testing.assert_allclose(got, [h, *sums], atol=1e-6)
+    assert _drained(10.0, 0.0, 50.0, 0.0, 0.0, 0.0) == (10.0, 0.0, 0.0, 0.0, 10.0)
+    assert _drained(3.0, 0.0, 50.0, 60.0, 60 / 50, 0.0)[2] == pytest.approx(3.0)  # with pressure too, no more than is there
+
+
+@pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_spilling_last_keeps_the_books_over_every_kind_of_floor(level):
+    p = replace(PLACES, bog=np.arange(PLACES.area.shape[0]) == 0, to_channel=np.full(PLACES.area.shape[0], 150.0), slope=np.full(PLACES.area.shape, 0.05),
+                perch=np.full(PLACES.area.shape, 0.4), perch_leak=np.full(PLACES.area.shape, 1.0))
+    for how in ({}, {"downhill": True}, {"level": "start"}):
+        e = Engine(p, [level], ["simple"], ["off"], cover="grass", spill_last=True, **how)
+        shape = (1, PLACES.area.shape[0], 12)
+        for _ in range(3):
+            out = e.year({"tas": np.full(shape, 6.0), "pr": np.full(shape, 130.0), "pet": np.full(shape, 40.0)})
+        assert np.abs(e.residual()).max() < 1e-7 and np.nanmin(out["water_depth"]) >= 0 and min(v.min() for v in e.state.values()) >= -1e-9

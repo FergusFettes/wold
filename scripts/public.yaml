@@ -207,6 +207,8 @@ in:
   - experiments/slope_wells.yaml
   - experiments/pressure_leak.yaml
   - experiments/pressure_leak.py
+  - experiments/spill_last.py
+  - experiments/spill_last.yaml
   - experiments/hill_leak.py
   - experiments/slope_feeds.py
   - experiments/slope_wells.py
