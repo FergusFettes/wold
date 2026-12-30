@@ -5,6 +5,7 @@ uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEED
     SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
+uv run python experiments/bog_starts.py replay
 uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
 
 Reads ONLY building parts (`part == "build"` of peat_bases_split.csv for coordinates only, `part == 1` of peat_map.npz and peat_depth.npz).
@@ -47,7 +48,8 @@ SAND = dict(sand=92, loamy_sand=82, sandy_loam=58, loam=43, silt_loam=17, sandy_
 
 # Committed empirical CDF of the 14 build places from experiments/bog_mark_time.txt
 EMP_AGES = np.array([11000, 10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 2000, 1000])
-EMP_CDF = np.array([0.00, 0.00, 0.00, 0.29, 0.36, 0.43, 0.64, 0.79, 0.93, 1.00, 1.00])
+# Each printed fraction identifies exactly one count out of 14.
+EMP_CDF = np.array([0, 0, 0, 4, 5, 6, 9, 11, 13, 14, 14]) / 14
 SAVED = Path(__file__).with_suffix(".csv")
 SLOPE_BINS = ((0, 3), (3, 6), (6, 10), (10, 15), (15, 20), (20, 90))
 
@@ -79,21 +81,50 @@ def save(path, out, target=SAVED):
             w.writerow([r, c, *(int(v) if np.isfinite(v) else "" for v in ages)])
 
 
-def mark(table):
-    """Use the original Mark 1 with the build-only core ages requested in swarm #28."""
+def _archive():
     with open(ROOT / "checks/data/peat_bases_split.csv") as f:
         deal = [q for q in csv.DictReader(f) if q["part"] == "build"]
+    with SAVED.open() as f:
+        rows = list(csv.DictReader(f))
+    at = np.array([(int(q["row"]), int(q["col"])) for q in rows])
+    x, y, place = (np.array([float(q[k]) for q in deal]) for k in ("x", "y", "place"))
+    return deal, rows, around(at, x, y), place
+
+
+def _distance(mine):
+    """Distance in years after binning both sets of place means by millennium."""
+    if len(mine) != 14:
+        raise ValueError("Expected 14 build places")
+    cdf = (mine[:, None] >= EMP_AGES).mean(axis=0)
+    delta = np.abs(cdf - EMP_CDF)
+    return cdf, delta.max(), delta.sum() * 1000
+
+
+def replay():
+    """Rescore the archived middle fifths without any individual core ages."""
+    _, rows, base, place = _archive()
+    for name in list(rows[0])[2:]:
+        starts = np.array([float(q[name] or "nan") for q in rows])
+        nine = np.where(base >= 0, starts[base], np.nan)
+        _, gap, w1 = _distance(_place_starts(nine, place))
+        print(f"{name:28s} gap {gap:.2f} W1 {w1:.0f}")
+
+
+def _place_starts(nine, place):
+    bases = np.array([np.nanmedian(v) if np.isfinite(v).any() else 0.0 for v in nine])
+    return bog_mark.by_place(bases, place)
+
+
+def mark(table):
+    """Use the original Mark 1 with the build-only core ages requested in swarm #28."""
+    deal, rows, base, place = _archive()
     cores = {(float(q["lon"]), float(q["lat"])): [] for q in deal}
     with open(table) as f:
         for q in csv.DictReader(f):
             cores[float(q["lon"]), float(q["lat"])].append(float(q["age_cal_bp"]))
     if len(cores) != 27 or not all(cores.values()):
         raise ValueError("Need dates for all 27 build bases")
-    with SAVED.open() as f:
-        rows = list(csv.DictReader(f))
-    at = np.array([(int(q["row"]), int(q["col"])) for q in rows])
-    x, y, place = (np.array([float(q[k]) for q in deal]) for k in ("x", "y", "place"))
-    z = dict(square=np.arange(len(at)), base=around(at, x, y), base_place=place,
+    z = dict(square=np.arange(len(rows)), base=base, base_place=place,
              base_age=np.array([np.median(v) for v in cores.values()]))
     for name in list(rows[0])[2:]:
         print(name)
@@ -392,13 +423,10 @@ def score(path, store, ways, countries, out):
             st = start_age(ser)
             nine = np.where(base >= 0, st[idx_b], np.nan)
             has = ~np.isnan(nine)
-            run_b = np.array([np.median(v[k]) if k.any() else 0.0 for v, k in zip(nine, has, strict=True)])
-            mine = np.array([run_b[place == p_id].mean() for p_id in names])
+            mine = _place_starts(nine, place)
             no0 = int((np.array([has[place == p_id].any() for p_id in names]) == 0).sum())
             sh9 = float(np.mean([np.mean(has[place == p_id].sum(1) / land[place == p_id]) for p_id in names]))
-            cdf = np.array([np.mean(mine >= ag) for ag in EMP_AGES])
-            gap = float(np.abs(cdf - EMP_CDF).max())
-            w1 = float(np.abs(cdf - EMP_CDF).sum() * 1000.0)
+            cdf, gap, w1 = _distance(mine)
             on_b = z["base_series"][a, n_i, -1] >= peat.BOG_M
             dep_b = float(np.median(z["base_series"][a, n_i, -1][on_b])) if on_b.any() else 0.0
             print(f"{arm:22s} {seed:2d} {no0:2d} {sh9:4.2f} {np.median(mine):5.0f} {gap:4.2f} {w1:5.0f} {dep_b:4.2f}m  " + " ".join(f"{v:4.2f}" for v in cdf))
@@ -475,4 +503,4 @@ def score(path, store, ways, countries, out):
 
 
 if __name__ == "__main__":
-    {"save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"replay": replay, "save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])

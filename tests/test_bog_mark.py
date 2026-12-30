@@ -78,3 +78,22 @@ def test_a_run_whose_peat_comes_late_loses_by_it_and_no_record_is_left_out(capsy
     out = capsys.readouterr().out
     assert "39 records, 39 places" in out and "1 records from before" in out  # 11,800 alone is older than any run
     assert "hits 0.487" in out  # 19 of 39: the twenty old records count as misses
+
+
+def test_binned_distance_counts_whole_places():
+    import bog_starts
+
+    # Four begun by 8k, five by 7k, six by 6k, nine by 5k, eleven by 4k,
+    # thirteen by 3k and all fourteen by 2k.
+    ages = np.array([8] * 4 + [7, 6, 5, 5, 5, 4, 4, 3, 3, 2]) * 1000
+    assert bog_starts._distance(ages)[1:] == (0, 0)
+    ages[0] -= 1
+    assert bog_starts._distance(ages)[1:] == pytest.approx((1 / 14, 1000 / 14))
+
+
+def test_bog_archive_replays_the_capped_runs(capsys):
+    import bog_starts
+
+    bog_starts.replay()
+    rows = capsys.readouterr().out.splitlines()
+    assert [int(row.split()[-1]) for row in rows if row.startswith("asymp:once:all:cap/")] == [857, 1071, 1286]
