@@ -359,6 +359,27 @@ def test_one_square_may_stand_for_its_neighbours(ground):
         ground(5, every=4)
 
 
+def test_grown_bogs_use_the_rock_of_their_own_squares(ground, monkeypatch):
+    read = exchange.read_cells
+
+    def rocks(*args, **kwargs):
+        places, fields = read(*args, **kwargs)
+        return dataclasses.replace(places, rock=["chalk", "limestone", "chalk", "sandstone", "chalk"]), fields
+
+    monkeypatch.setattr(exchange, "read_cells", rocks)
+    monkeypatch.setattr(exchange, "manifest_mark", lambda store: "store")
+    bog = np.zeros((1, 5, 5))
+    bog[:, [1, 3]] = 1
+    peat = parted(bog)
+    run = ground(1, grown=peat, rock_table=True, bog=False)
+    for g in (run, exchange.MapGround.again(run.settings(), weather=run.weather, grown=peat)):
+        g.forcing(range(1))
+        assert g.engine.rock_table and g.mire.rock_table
+        assert not g.mire.bog
+        assert g.mire.places.rock == ["limestone", "sandstone"]
+        np.testing.assert_array_equal(g.mire._recession, g.engine._recession[..., [1, 3]])
+
+
 def test_grown_bog_uses_the_runs_slope_and_snowmelt_even_after_restart(ground, tmp_path, monkeypatch):
     monkeypatch.setattr(exchange, "manifest_mark", lambda store: "store")
     peat = parted(np.ones((1, 5, 5)), way=200.0)
@@ -381,6 +402,11 @@ def test_grown_bog_uses_the_runs_slope_and_snowmelt_even_after_restart(ground, t
     run.save(tmp_path / "water", 1)
     resumed = exchange.MapGround.again(run.settings(), weather=weather, grown=peat)
     assert resumed.load(tmp_path / "water") == 1
+    plain, arrays = run._remembered(1)
+    del plain["mire_options"]
+    exchange.write_memory(tmp_path / "old", run.settings(), 1, plain, arrays)
+    with pytest.warns(UserWarning, match="older runs ignored engine options"):
+        assert make(double_slope=True, melt="forclim").load(tmp_path / "old") == 1
     for g in (run, resumed):
         assert g.mire.double_slope and g.mire.melt == "forclim"
         assert g.mire.cover == "grass" and g.mire.free_steps == 1

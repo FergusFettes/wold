@@ -280,7 +280,12 @@ class MapGround:
                 self.bogs = np.array([0])  # an engine needs a place; this one is never read
             # Only the main engine routes rivers. The bog keeps its open cover and one free step.
             mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
-            self.mire = Engine(some(grown.open, self.bogs), ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how, **mire_options)
+            self._mire_options = bool(mire_options)
+            opened = some(grown.open, self.bogs)
+            if engine.get("rock_table") and p.rock is not None:
+                # Grown peat stores no rock. Select the list by hand because some slices only arrays.
+                opened = replace(opened, rock=[p.rock[i] for i in self.bogs])
+            self.mire = Engine(opened, ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how, **mire_options)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
         if shore and rivers is None:
             raise ValueError("a shore needs `rivers`, which say what comes down to it")
@@ -601,9 +606,13 @@ class MapGround:
         plain = {"turned": self.turned, "kept_of": self.kept_of, "kept_year": {str(k): y for k, y in self.kept_year.items()}, "levels": len(self.levels)}
         if self.weather is not None:
             plain["weather"] = mark(self.weather(year - 1, *self.squares))
+        if self.grown is not None and self._mire_options:
+            plain["mire_options"] = True
         return plain, out
 
     def _recall(self, said: dict, arrays: dict[str, np.ndarray]) -> None:
+        if self.grown is not None and self._mire_options and not said.get("mire_options"):
+            warnings.warn("older runs ignored engine options on grown bogs. Start fresh to apply them from the first year.", stacklevel=3)
         year = said["year"]
         if self.weather is not None and mark(self.weather(year - 1, *self.squares)) != said["weather"]:
             raise ValueError(f"the weather of year {year - 1} is not what the saved run had")
