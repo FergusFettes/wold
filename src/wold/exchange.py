@@ -35,6 +35,7 @@ from .engine.params import (
     VALUE,
 )
 from .engine.site import read_cells
+from .engine.water import DAILY_SNOW_RULES
 from .engine.weather import RUN_OF_YEARS, _trend, draw
 from .habitat import P as HABITAT
 from .history.climate import box
@@ -309,6 +310,9 @@ class MapGround:
             mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
             self._mire_options = bool(mire_options)
             opened = some(grown.open, self.bogs)
+            # The peat archive predates snow exposure. Use the same heights as the mineral ground.
+            if p.elevation is not None:
+                opened = replace(opened, elevation=p.elevation[self.bogs])
             if engine.get("rock_table") and p.rock is not None:
                 # Grown peat stores no rock. Select the list by hand because some slices only arrays.
                 opened = replace(opened, rock=[p.rock[i] for i in self.bogs])
@@ -632,6 +636,14 @@ class MapGround:
         if self.last != year - 1:
             raise ValueError(f"the water stands at the end of year {self.last}, not at the start of {year}")
         out = {f"{n}.{k}": v for n, e in self._engines() for k, v in (e.state | {"books": e.books, "seen": e.seen}).items()}
+        for name, e in self._engines():
+            if e.snow in DAILY_SNOW_RULES:
+                # Held years may reuse forcing without running another snow year.
+                out[f"{name}.snow_days"] = e.snow_days
+                out[f"{name}.snow_bare"] = e.snow_bare
+                out[f"{name}.snow_excess"] = e._snow_excess
+                out[f"{name}.snow_month"] = np.asarray(e._snow_month)
+                out[f"{name}.snow_ar"] = np.asarray(e._snow_ar)
         out |= {f"level.{i}": v for i, v in enumerate(self.levels)} | {"level_sum": self.level_sum}
         out |= {f"crowns.{y}": v for y, v in self.crowns.items()} | {f"kept.{k}.{n}": v for k, (cells, _) in self.kept.items() for n, v in cells.items()}
         plain = {"turned": self.turned, "kept_of": self.kept_of, "kept_year": {str(k): y for k, y in self.kept_year.items()}, "levels": len(self.levels)}
@@ -644,6 +656,9 @@ class MapGround:
     def _recall(self, said: dict, arrays: dict[str, np.ndarray]) -> None:
         if self.grown is not None and self._mire_options and not said.get("mire_options"):
             warnings.warn("older runs ignored engine options on grown bogs. Start fresh to apply them from the first year.", stacklevel=3)
+        for name, e in self._engines():
+            if e.snow in DAILY_SNOW_RULES and any(f"{name}.{k}" not in arrays for k in ("snow_excess", "snow_month", "snow_ar", "snow_days", "snow_bare")):
+                raise ValueError("saved run lacks daily snow memory. Start fresh to restore the weather stream and drifts.")
         year = said["year"]
         if self.weather is not None and mark(self.weather(year - 1, *self.squares)) != said["weather"]:
             raise ValueError(f"the weather of year {year - 1} is not what the saved run had")
@@ -656,6 +671,12 @@ class MapGround:
             self._turn(said["turned"])
         self.kept_of = said["kept_of"]
         for name, e in self._engines():
+            if e.snow in DAILY_SNOW_RULES:
+                e.snow_days = arrays[f"{name}.snow_days"]
+                e.snow_bare = arrays[f"{name}.snow_bare"]
+                e._snow_excess = arrays[f"{name}.snow_excess"]
+                e._snow_month = arrays[f"{name}.snow_month"].item()
+                e._snow_ar = arrays[f"{name}.snow_ar"].item()
             e.seen = arrays[f"{name}.seen"]
             e._derive()  # what roots reach may go with the crowns
             e.state, e.books = {k: arrays[f"{name}.{k}"] for k in e.state}, arrays[f"{name}.books"]

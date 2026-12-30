@@ -16,7 +16,7 @@ SOURCED = (("habitat", "PARAMS"), ("engine.params", "P"), ("engine.params", "CHE
 NOT_RULES = {
     "habitat": {"PARAMS", "P", "NAMES", "WATER", "BANK", "FLOODPLAIN", "FLOOR", "LOWER", "MID", "UPPER", "STEEP", "PRESETS", "HEIGHTS", "BEDS", "FOLLOW", "WIDTH_RULES", "NODATA"},
     "engine.core": {"SOIL", "TABLE", "TABLE_SHAPES", "BANK", "FEEDBACK", "STORES", "INPUTS", "FLUXES", "GROUND"},
-    "engine.water": {"CW", "T_SNOW", "T_RAIN", "EASY", "MELT_RULES", "SNOW_RULES"},
+    "engine.water": {"CW", "T_SNOW", "T_RAIN", "DAY_SPREAD", "EASY", "MELT_RULES", "SNOW_RULES", "DAILY_SNOW_RULES"},
     "finer": {"BY_SQUARE"}, "history.drowned": {"UNITS", "UNITS_LAYER", "MATERIAL", "THICKNESS", "REST", "ALSO", "CLIMATE", "SET", "ICE_CLAY", "TILL", "SAND", "BARE", "BORROWED"}, "history.nation": {"FLOODPLAIN", "ARMS", "KEYS", "COMMANDS"},
     "rivernet": {"PIXEL_M", "ACROSS", "NORTH"},
     "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES"},

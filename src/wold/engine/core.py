@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "23a86612cc5a"  # scripts/compiled_with.py
+_COMPILED_WITH = "b0dcb7a4b651"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -110,6 +110,7 @@ class Places:
     deep_grass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats, 2), the same two, free first, where no crowns stand; `deep` is then under closed crowns, and between them it goes with cover. For one run
     slab_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), full drainage length in m over tight or perched floors. NaN uses twice to_channel
     slope_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), downhill term alone, m. NaN follows slab_length
+    elevation: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,), elevation over sea level, m, for snow wind exposure
 
 
 @dataclass
@@ -421,10 +422,10 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         rise, drain = 0.0, p - pi - e
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
-                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h], power)
+                            soil[r, j, h], snow[r, j, h], p, e0, white[r, j, h, m], thaw[r, j, h, m], c, q, cap[g, j, h], reach, dt, free_mm[g, j, h], power)
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
-                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
+                            soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, h, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
                             top_roots[g, j, h], reach, dt, power)
                         passed[r, j, h] += spill
                         drawn_top[r, j, h] += top
@@ -569,7 +570,9 @@ class Engine:
     held_floodplain: bool = True  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
-    snow: str = "month_mean"  # or "drawn_days"
+    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet"
+    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet")
+    snow_relief: float = eq.SNOW_RELIEF_MM  # maximum drift depth excess over exposed ground, mm water
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
     passes: float = 0.0  # over 0: the share of the rain that evaporation leaves which passes a soil not yet full, its fullness to this power; 0: none passes until it is full
@@ -593,6 +596,13 @@ class Engine:
             raise ValueError(f"no water level {self.level!r}: start or mean")
         if self.table_shape not in TABLE_SHAPES:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
+        if self.snow not in eq.SNOW_RULES + eq.DAILY_SNOW_RULES:
+            raise ValueError(f"unknown snow rule {self.snow!r}; choose from {eq.SNOW_RULES + eq.DAILY_SNOW_RULES}")
+        if self.snow in eq.DAILY_SNOW_RULES and self.melt != "degree_days":
+            raise ValueError(f"snow={self.snow!r} requires melt='degree_days', got {self.melt!r}")
+        if self.snow in eq.DAILY_SNOW_RULES:
+            if p.elevation is None or np.shape(p.elevation) != (len(p.names),) or not np.isfinite(p.elevation).all():
+                raise ValueError(f"snow={self.snow!r} requires a finite elevation for each place")
         self.ground = Ground(*(getattr(p, k) for k in GROUND))
         self._soil, self._table = (np.array([names.index(x) for x in v]) for names, v in ((SOIL, self.soil), (TABLE, self.table)))
         self._fed = np.array([x != "off" for x in self.canopy])
@@ -614,6 +624,11 @@ class Engine:
         self.start = self.stored()
         self.last = {}
         self.sent = np.zeros((*shape[:2], 0))  # what each place gave its stream less what it took, mm over its land in each month last run
+        self._snow_excess = np.zeros(shape)
+        self._snow_month = 0
+        self._snow_ar = 0.0
+        self.snow_days = np.zeros((*shape, 0))
+        self.snow_bare = np.zeros((*shape, 0))
         self._cut = None
         self.free = np.zeros(shape[1], bool)  # places whose stream has no limit, for the sea or a greater river stands in it
         if self.net_land is None:
@@ -856,6 +871,8 @@ class Engine:
             new = np.where((self._table > 0)[:, None], np.minimum(new, np.maximum(self._top, s)), s)
         moved = new - s
         self.state[store] = np.ascontiguousarray(new)
+        if store == "snow":
+            self._snow_excess = np.minimum(self._snow_excess, np.maximum(new, 0.0) / eq.SNOW_SHELTER)
         self.books[..., FLUXES.index("edited")] += moved if store == "table" else (moved * self.ground.area).sum(-1)
         self.log.append((store, why, moved))
         return moved
@@ -912,7 +929,29 @@ class Engine:
         monthly = lambda v: np.ascontiguousarray(np.broadcast_to(v, tas.shape), float)  # noqa: E731
         catch, demand = (np.ascontiguousarray(np.broadcast_to(v, shape)) for v in self._canopy())
         trees = catch / VALUE["interception"]
-        thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[:, :, None], trees[..., None], self.melt), water.shape))
+        pr_m = monthly(pr)
+        if self.snow in eq.DAILY_SNOW_RULES:
+            M = tas.shape[-1]
+            pers = eq.SNOW_WET_PERSIST if self.snow == "drifts_wet" else None
+            weather, self._snow_ar = eq.snow_days_weather(M, self.snow_seed, self._snow_month, self._snow_ar, pers)
+            self._snow_month += M
+            lo, hi = eq.SNOW_EXPOSURE_M
+            exposure = np.clip((np.asarray(p.elevation, float) - lo) / (hi - lo), 0.0, 1.0)
+            transfer = np.ascontiguousarray(eq.SNOW_TRANSFER * exposure[None, :, None] * (1.0 - trees), float)
+            melt_rate = np.ascontiguousarray(VALUE["melt_open"] - VALUE["melt_shade"] * trees, float)
+            p_net = np.ascontiguousarray(pr_m[:, :, None, :] * (1.0 - catch[..., None]), float)
+            excess = np.minimum(self._snow_excess, np.maximum(s["snow"], 0.0) / eq.SNOW_SHELTER)
+            bare = np.ascontiguousarray(s["snow"] - eq.SNOW_SHELTER * excess, float)
+            drift = np.ascontiguousarray(s["snow"] + (1.0 - eq.SNOW_SHELTER) * excess, float)
+            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather)
+            self._snow_excess = np.where((self._soil > 0)[:, None, None], np.maximum(drift - bare, 0.0), 0.0)
+            self.snow_days, self.snow_bare = cover, bare_depth
+            delta = p_net - liquid
+            white = np.ascontiguousarray(np.where(delta > 0, np.divide(delta, p_net, out=np.zeros_like(delta), where=p_net > 0), 0.0), float)
+            thaw = np.ascontiguousarray(np.where(delta < 0, -delta, 0.0), float)
+        else:
+            white = np.ascontiguousarray(np.broadcast_to(eq.snow_share(tas, self.snow)[:, :, None, :], water.shape), float)
+            thaw = np.ascontiguousarray(np.broadcast_to(eq.thaw(tas[:, :, None], trees[..., None], self.melt), water.shape))
         index = self._in("index", np.broadcast_to(_fixed(p.habitats), shape))
         grows = tas >= VALUE["grow_t"]
         gave, flow = np.empty(tas.shape), np.array(np.broadcast_to(0.0 if self.net is not None and np.ndim(flow) == 0 and np.isinf(flow) else flow, tas.shape), float)
@@ -924,7 +963,7 @@ class Engine:
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
             How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch),
-            Months(monthly(pr), monthly(pet), monthly(eq.snow_share(tas, self.snow)), thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
+            Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),
         )  # fmt: skip
@@ -961,14 +1000,21 @@ class Engine:
         if keep or "flooded" in climate:
             e, d, w, n = np.zeros(shape), np.zeros(shape), np.zeros(shape), np.zeros((*shape[:2], 1))
             deep = np.empty((*shape, 12))
+            sd_list, sb_list = [], []
             for m in range(12):
                 t = self._in("tas", climate["tas"][..., m])
                 f = self.month(climate["tas"][..., m], climate["pr"][..., m], climate["pet"][..., m], *(climate[k][..., m] if k in climate else v for k, v in (("flow", np.inf), ("stage", 0.0), ("flooded", None), ("head", np.inf))))
                 on = (t >= VALUE["grow_t"])[..., None]
                 e, d, w, n = e + f["evap"] * on, d + f["want"] * on, w + f["wet"] * on, n + on
                 deep[..., m] = f["deep"]
+                if self.snow in eq.DAILY_SNOW_RULES:
+                    sd_list.append(self.snow_days)
+                    sb_list.append(self.snow_bare)
                 if keep:
                     months.append(f | {k: v.copy() for k, v in self.state.items()})
+            if sd_list:
+                self.snow_days = np.concatenate(sd_list, -1)
+                self.snow_bare = np.concatenate(sb_list, -1)
         else:
             given = [np.stack([self._in(k, np.asarray(climate[k][..., m], float)) for m in range(12)], -1) if k in self.supply or k in self.scale else np.asarray(climate[k], float)
                      for k in ("tas", "pr", "pet")]
