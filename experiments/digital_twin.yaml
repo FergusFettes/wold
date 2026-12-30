@@ -1,0 +1,40 @@
+issue: 6
+status: building
+question: "How many pits with paired tubes, read how often and for how long, would tell the middle and the spread of the leak under hill soil? Which reading earns its keep?"
+run: |
+  uv run python experiments/digital_twin.py own OUT
+  uv run python experiments/digital_twin.py grow OUT
+  uv run python experiments/digital_twin.py score OUT
+  uv run python experiments/digital_twin.py draw OUT TO.png
+inputs: "none. Every hill, storm and reading is invented, and no field reading was opened"
+
+leak: "what the layer lets down with 0.2 m of water on it and nothing pushing from below, mm a day, over 20 m each way. Not the flow that happens: a full rock takes less"
+truth: "hourly; a slope of 40 cells with two bodies of water, over the layer and under it, each flowing down the slope by its own level. Leak by the difference of head, up as well as down, and patchy. Sideways speed falls with depth. Soil drips by an exponential law, some rain goes straight through"
+fit: "daily; one bucket at the spot. A steady leak while there is water; sideways either a drain that grows with level or a slope whose water runs out from the top; drip by a power law. Wet from below is a second bucket. Nothing down the slope, no holes, no layer thickness, no give and take between the two"
+shared: "the storm's daily sum but for the gauge's miss (12 % for good, 25 % a day), evaporation asked for and how a dry soil cuts it, slope, and the way to the top within 15 %. Middles of soil depth, yield and store are the same in both; those of sideways speed are not (3 m a day in truth, 2 in the fit)"
+invented ranges:  # 5 to 95 % or so
+  leak: "a campaign's middle 0.03 to 10 mm a day, evenly by log; its spread 0.2 to 0.9 decades (one sd). Flows into hard rock of 2 to 840 mm a year are 0.005 to 2.3 mm a day (hard-rock-leak-1), and ground can take more than what flowed"
+  ground: "layer at 0.3 to 0.8 m, 0.1 to 0.4 m thick; sideways 0.35 to 25 m a day, three times what a tube shows, that within a factor of 4; yield 0.04 to 0.17; slope 0.07 to 0.45; hills of 100 to 500 m; rain 900 to 2,500 mm. No snow. All guesses, by no source but the leak's"
+hidden troubles: "each at three spots in ten when alone, at three in twenty when all are in: holes 10 to 100 times leakier near the spot; water of 1 to 5 times the upslope ground's; deep tube's seal leaking; shallow tube through the layer; tubes slow, silted and creeping; a third of visits missed; readings out by 5 cm with one in ten off by 10; and the wettest of three places chosen"
+known when: "middle within three times and spread, the sd in decades, within twice, each in nine campaigns of ten"
+
+practice, before the forecast:  # seeds 7 and 11, not used again
+  own: "on readings from the fit's own model a spot's true leak falls evenly through its range (400 spots). Ten-spot ranges, said to hold nine in ten, hold 0.85 to 0.88 of middles; at 40 spots 0.85 for the full plan and 0.71 to 0.78 for two winters, a logger or no deep tube, for 600 guesses a leak are few when readings are many. Those readings had full weight there; on the ground they have half or less"
+  what it cost: "with a plain bucket the leak came out 20 times too small. Soil drips for weeks after rain, some 1 mm a day, and sideways flow is slight low in the soil. Both were put into the fit, in other forms than the truth's. It still reads the leak about half of what it is, whatever the number of spots, and two winters make that worse"
+  so: "the fit carries an offset with a doubt, set on 80-spot practice campaigns plan by plan: 0.38 decades and 0.27 for the full plan, 0.60 and 0.34 for two winters, 0.58 and 0.30 for levels alone. Nine in ten within three times allows 0.29 at most. Real campaigns would have to borrow it from a twin such as this"
+  limits seen: "leaks under some 0.3 mm a day look alike. Truly wet from below, a fifth is called from above; the other way almost none"
+  weight of readings: "readings 14 days apart count half, for misses hang together over some 28 days (TAU). A guess that lets 28 days nearly match 14; told beside it with 14"
+
+forecast, before the main ground was grown:
+  spots: "clean ground 20 for the middle, 10 for the spread. With all troubles 40 for the middle; the spread 20"
+  a floor: "past 40 spots the middle gets little better, for the fit's own fault is shared by all spots"
+  by size: "middles under 0.3 mm a day are told as small, no closer; 0.6 to 2 is hardest"
+  leak or side flow: "partly told apart. Telling the fit that water runs sideways three times faster or slower moves the middle by 1.3 to 2 times, not by three, at 80 spots and at 320 alike"
+  ranges with all troubles: "hold the middle 0.80 to 0.85 of the time for 0.90 claimed: the second way to sink is LIKELY"
+  readings: "deep tube matters most for above or below, and little for the leak. Bail-out next for the leak. The highest-level marker is the one to drop. Pit sets the depth of the layer, and losing it costs as much as the bail-out"
+  how often: "28 days loses little against 14; a second winter gains less than ten more spots"
+  money: "more spots beat loggers"
+  above or below: "with a deep tube wrong at 1 to 5 % of spots truly wet from above, 20 to 30 % of those from below; without it 30 % and more either way"
+  worst mistake: "a deep tube whose seal leaks for above or below; a shallow tube through the layer for the leak"
+  pilot of 10, February to April: "middle within some 6 to 10 times; shows which spots are wet from below, and little of the spread"
+  the reading that would mend it: "a ring of water on the bared layer in the pit, timed. Taken as within 0.5 decades of the ground about it, with 0.2 shared by all rings. Better than any tube reading for the leak, if those guesses hold"
