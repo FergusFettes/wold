@@ -66,6 +66,8 @@ in:
   - experiments/bankfull_shape.yaml
   - experiments/bare_chalk_floor.py
   - experiments/bare_chalk_floor.yaml
+  - experiments/boxford_stage.py
+  - experiments/boxford_stage.yaml
   - experiments/bench_floor.yaml
   - experiments/bench_wet.yaml
   - experiments/places_wet.csv
