@@ -1,7 +1,9 @@
 """3.4 Depth of the water from May to September, on little-modified English rivers, by where it was measured.
 
 The mark was 70 % until a first score of 32 % on test. At 27 build sites surveyed twice, the surveys agree within 1.5 on 63 % of depths,
-so 70 % was out of any rule's reach (on 93 % of widths, so the mark of 3.3 stays)."""
+which prompted the lower mark (widths agreed on 93 %, so the mark of 3.3 stayed).
+Two visits can each lie within a factor of 1.5 of a prediction yet differ by up to 2.25.
+Their agreement therefore gives no hard ceiling on this score."""
 
 import sys
 from pathlib import Path
