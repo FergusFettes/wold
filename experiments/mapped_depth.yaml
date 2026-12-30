@@ -1,0 +1,53 @@
+status: building
+issue: 31
+question: Can a mapped channel width bring summer depth to 50% within a factor of 1.5?
+code: Extraction e93df91, model and fit alongside this record
+inputs:
+  MAP: >
+    OS VectorMap District GB shapefile, os_vmd in src/wold/sources/registry.yaml,
+    checksum verified. Contains OS data © Crown copyright and database right 2026.
+  NETWORK: britain-recorded-3f8ee24f.npz
+  RHS: Environment Agency River Habitat Survey zip as in summer_depth.yaml, OGL v3, build and spent visits only
+run:
+  - NUMBA_NUM_THREADS=1 uv run python experiments/reach_width.py MAP width.csv --spent
+  - OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 uv run --with openpyxl python experiments/mapped_depth.py NETWORK RHS width.csv pairs.csv
+cost: Map extraction on CPU 104 seconds including download, 565 MB peak. Local fit under one minute.
+method: >
+  Follow summer_depth.yaml, five folds of 50 km build blocks then all build for spent.
+  Fit only visits reporting no impoundment. Use reach_width.yaml perpendicular widths
+  at 100 m radius within 25 m. Missing widths retain the summer fit from the same fold.
+  Matched refits the same model on map matches. Mapped adds log mapped width
+  for both sections. Riffle_only uses the mapped riffle fit with the original
+  summer run as ceiling and leaves runs alone. Of 365 build riffles and 240
+  runs without reported ponding, 223 and 152 have a mapped width.
+  The other three alternatives each add one log term to summer for both sections
+  on all eligible training visits. Specific uses mean flow per drained area,
+  seasonal uses monthly over mean flow, observed uses same-visit water width
+  as a diagnostic unavailable for prediction. Other locations keep release depth.
+columns: [sample, n, summer, matched, riffle_only, mapped, specific, seasonal, observed]
+hits:
+  - [build, 820, 361, 362, 362, 357, 358, 354, 355]
+  - [build_riffle, 442, 196, 198, 197, 197, 197, 193, 195]
+  - [build_run, 273, 127, 126, 127, 122, 123, 123, 122]
+  - [spent, 793, 388, 385, 382, 378, 384, 384, 386]
+  - [spent_riffle, 465, 234, 234, 228, 229, 229, 236, 233]
+  - [spent_run, 232, 106, 103, 106, 101, 107, 100, 105]
+  - [spent_mapped_riffle, 283, 133, 133, 127, 128, 130, 134, 132]
+  - [spent_mapped_run, 143, 68, 65, 68, 63, 69, 65, 66]
+uncertainty: Paired points and outer 90% limits over 2000 resamples of 50 km blocks per seed (1, 2, 3), fixed predictions.
+paired_points:
+  build:
+    riffle_only_minus_summer: [0.12, -0.64, 0.84]
+    mapped_minus_summer: [-0.49, -1.51, 0.47]
+    mapped_minus_matched: [-0.61, -1.67, 0.32]
+  spent:
+    riffle_only_minus_summer: [-0.76, -1.48, -0.10]
+    mapped_minus_summer: [-1.26, -2.41, 0.00]
+    mapped_minus_matched: [-0.88, -2.00, 0.24]
+decision: >
+  Leave section_m off. Even the same-visit width failed to lift this fit.
+  The earlier summer gain over release on spent visits came entirely from riffles
+  (234 versus 214). Runs stayed at 106. The best summer score here remains nine
+  short of 397. No independent test or ford minimum follows.
+  Next test a measure of flow persistence, the driest month's flow divided
+  by annual mean flow, as a predictor of run depth in these same folds.

@@ -52,7 +52,7 @@ paired_points_separate_NO_minus:
     current_on_runs: [0.00, -3.08, 3.08]
     current_on_no_impoundment: [1.69, -0.46, 3.83]
 decision: >
-  Keep these fits in the experiment. The capped and uncapped separate NO
+  At the time these fits stayed in the experiment. See survey_day.yaml for the later summer option. The capped and uncapped separate NO
   fits both score 361 and 388. The spent gain comes from riffles, with
   little evidence that excluding ponding helps. Even correcting all five
   remaining misses at known impoundments would give 393 of 397 hits needed.

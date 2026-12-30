@@ -360,3 +360,23 @@ def test_summer_sections(net):
     np.testing.assert_allclose(rivers.depth(2, 1, slope, summer=True), run * 2**0.4)
     with pytest.raises(KeyError):
         rivers.depth(1, 1, 0.001, "pool", summer=True)
+
+
+def test_mapped_summer_riffle(net):
+    n = net[2]
+    options = dict(at="riffle", summer=True)
+    widths = np.linspace(2, 20, len(n.mean))
+    widths[0] = np.nan
+    for flow in (None, n.mean):
+        d = n.depth(flow, **options, section_m=widths)
+        np.testing.assert_array_equal(d[0], n.depth(flow, **options)[0])
+        assert (d <= n.depth(flow, summer=True)).all()
+        speed = n.speed(flow, **options, section_m=widths)
+        np.testing.assert_allclose(d * speed * n.width(flow), n.flow if flow is None else flow, rtol=1e-5)
+    shallow = rivers.depth(1, 1, 0.001, **options, section_m=[5, 10])
+    assert shallow[1] < shallow[0]
+    for bad in (0, -1, np.inf):
+        with pytest.raises(ValueError, match="section width"):
+            rivers.depth(1, 1, 0.001, **options, section_m=bad)
+    with pytest.raises(ValueError, match="summer riffle"):
+        rivers.depth(1, 1, 0.001, section_m=5)

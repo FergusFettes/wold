@@ -62,6 +62,10 @@ PARAMS = {
     "summer_riffle_log": (-0.86323078, "measured: as summer_run_log, 365 riffles"),
     "summer_riffle_flow": (0.25586961, "measured: as summer_riffle_log, exponent on mean flow in m3/s"),
     "summer_riffle_slope": (0.08859797, "measured: as summer_riffle_log, exponent on slope"),
+    "mapped_riffle_log": (-0.25847395, "measured: experimental summer fit on 223 mapped riffles, experiments/mapped_depth.yaml"),
+    "mapped_riffle_flow": (0.34143238, "measured: as mapped_riffle_log, exponent on mean flow in m3/s"),
+    "mapped_riffle_slope": (0.10778870, "measured: as mapped_riffle_log, exponent on slope"),
+    "mapped_riffle_width": (-0.22193719, "measured: as mapped_riffle_log, exponent on mapped width in m"),
     "slope_widths": (50.0, "prior (landsim priors/rivers.yaml, 20 to 100): slope is taken over this many bankfull widths, several riffles and pools"),
     "slope_min_m": (1000.0, "prior (landsim): and over no less than this, above the noise of OS Terrain 50"),
     "slope_max_m": (10_000.0, "prior (landsim): and no more"),
@@ -247,6 +251,13 @@ def width(flow, mean):
     return P["width_at_mean"] * mean ** P["width_exp"] * (np.maximum(flow, 0) / mean) ** P["station_width_exp"]
 
 
+def _section_width(section_m):
+    section = np.asarray(section_m, float)
+    if np.any(section <= 0) or np.any(np.isinf(section)):
+        raise ValueError("section width must be positive and finite or NaN")
+    return section
+
+
 def survey_width(mean, area_km2, mapped_m=None, *, section_m=None, line_match=None):
     """Typical wetted width (m) for habitat surveys, given mean flow (m3/s) and drained area.
 
@@ -273,9 +284,7 @@ def survey_width(mean, area_km2, mapped_m=None, *, section_m=None, line_match=No
     if section_m is not None:
         if mapped_m is not None:
             raise ValueError("supply only one of mapped_m and section_m")
-        section = np.asarray(section_m, float)
-        if np.any(section <= 0) or np.any(np.isinf(section)):
-            raise ValueError("section width must be positive and finite or NaN")
+        section = _section_width(section_m)
         adjusted = np.exp(P["section_intercept"]) * mean ** P["section_flow_exp"] * specific ** P["section_specific_exp"] * section ** P["section_width_exp"]
         return np.where(np.isnan(section), plain, adjusted)
     if mapped_m is None:
@@ -316,14 +325,20 @@ def flood_days(bare_chalk, runoff_mm, floodplain=None) -> dict[str, np.ndarray]:
     }
 
 
-def depth(flow, mean, slope, at: str = "run", *, summer: bool = False):
+def depth(flow, mean, slope, at: str = "run", *, summer: bool = False, section_m=None):
     """Depth (m) of the water along a `run`, or over the nearest `riffle`, the shallow place between two of them.
 
     summer=True uses separate May to September fits for reaches without reported
     ponding. Supply positive slope and select the season yourself. Neither
     section estimates the minimum depth along a crossing.
+
+    For summer riffles only, section_m tries the mapped crossing width
+    defined in survey_width (NaN keeps the ordinary fit). Experimental,
+    it lost six hits on spent sites (experiments/mapped_depth.yaml).
     """
     mean = np.maximum(mean, 1e-9)
+    if section_m is not None and not (summer and at == "riffle"):
+        raise ValueError("section_m needs a summer riffle")
     if summer:
         station = (np.maximum(flow, 0) / mean) ** P["station_depth_exp"]
         run = np.exp(P["summer_run_log"]) * mean ** P["summer_run_flow"] * slope ** P["summer_run_slope"]
@@ -332,14 +347,18 @@ def depth(flow, mean, slope, at: str = "run", *, summer: bool = False):
         if at != "riffle":
             raise KeyError(at)
         riffle = np.exp(P["summer_riffle_log"]) * mean ** P["summer_riffle_flow"] * slope ** P["summer_riffle_slope"]
+        if section_m is not None:
+            section = _section_width(section_m)
+            mapped = np.exp(P["mapped_riffle_log"]) * mean ** P["mapped_riffle_flow"] * slope ** P["mapped_riffle_slope"] * section ** P["mapped_riffle_width"]
+            riffle = np.where(np.isnan(section), riffle, mapped)
         return station * np.minimum(run, riffle)
     d = P["run_at_mean"] * mean ** P["depth_exp"] * slope ** P["depth_slope_exp"] * (np.maximum(flow, 0) / mean) ** P["station_depth_exp"]
     return d * {"run": 1.0, "riffle": P["riffle_share"]}[at]
 
 
-def speed(flow, mean, slope, at: str = "run", *, summer: bool = False):
+def speed(flow, mean, slope, at: str = "run", *, summer: bool = False, section_m=None):
     """Mean speed, m/s: the flow over width and depth."""
-    a = width(flow, mean) * depth(flow, mean, slope, at, summer=summer)
+    a = width(flow, mean) * depth(flow, mean, slope, at, summer=summer, section_m=section_m)
     return np.where(a > 0, flow / np.maximum(a, 1e-12), 0.0)
 
 
@@ -385,13 +404,19 @@ class Network:
     def bankfull_width(self):
         return bankfull_width(self.mean)
 
-    def depth(self, flow=None, at: str = "run", *, summer: bool = False):
+    def depth(self, flow=None, at: str = "run", *, summer: bool = False, section_m=None):
+        """With summer=True the May to September fit applies to every supplied flow, all twelve months if omitted."""
         m = self._mean(flow)
-        return depth(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at, summer=summer)
+        if m.ndim == 2 and np.ndim(section_m) == 1:
+            section_m = np.asarray(section_m)[:, None]
+        return depth(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at, summer=summer, section_m=section_m)
 
-    def speed(self, flow=None, at: str = "run", *, summer: bool = False):
+    def speed(self, flow=None, at: str = "run", *, summer: bool = False, section_m=None):
+        """With summer=True the May to September fit applies to every supplied flow, all twelve months if omitted."""
         m = self._mean(flow)
-        return speed(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at, summer=summer)
+        if m.ndim == 2 and np.ndim(section_m) == 1:
+            section_m = np.asarray(section_m)[:, None]
+        return speed(self.flow if flow is None else flow, m, self.slope if m.ndim == 1 else self.slope[:, None], at, summer=summer, section_m=section_m)
 
     def _mean(self, flow):
         return self.mean[:, None] if flow is None or np.ndim(flow) == 2 else self.mean
