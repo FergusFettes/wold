@@ -2,7 +2,8 @@
 
 uv run python experiments/moving_sources.py check HEIGHTS MAPS     do the lines sit in the valleys, and how well does a head fix area over slope? Compares no survey with another
 uv run python experiments/moving_sources.py known HEIGHTS MAPS     does the scoring find a T that is known? Made-up wet networks on the real ground
-uv run python experiments/moving_sources.py score HEIGHTS MAPS GAUGES     the forecast against the surveys"""
+uv run python experiments/moving_sources.py score HEIGHTS MAPS GAUGES     the forecast against the surveys
+uv run python experiments/moving_sources.py after HEIGHTS MAPS GAUGES     looked at after: T on ground that was ever wet, and at the tops of the wet pieces; pieces and gaps counted"""
 
 import heapq
 import os
@@ -352,7 +353,46 @@ def score(heights, maps, gauges):
                 report(p, *got[p][:2], q[p], np.mean([x for k, x in own.items() if k != p]))
 
 
+def after(heights, maps, gauges):
+    """On two tellings that do not lean on valleys that never run: T by length on ever-wet cells alone, and T at each day's own channel heads, joined from day to day where they stand within 100 m."""
+    for place in PLACES:
+        g, v = ground(heights, place), valley(heights, maps, place)
+        wet, _ = wetted(v, maps, place)
+        days, index, ever = dates(maps, place), v["area"] / v["slope"], wet.any(0)
+        length = (wet * v["m"]).sum(1)
+        pieces = []
+        for md in days:
+            f = gpd.read_file(f"{maps}/{place}_streams_{md}.shp")
+            parts = gpd.GeoSeries([f.geometry.buffer(0.5).union_all()]).explode(index_parts=False)
+            pieces.append(len(parts))
+        print(f"\n{place}: wet length by day, m {length.round().astype(int).tolist()}, separate wet pieces {pieces}")
+        if place not in GAUGED:
+            continue
+        daily = dict(ln.strip().split(",") for ln in open(f"{gauges}/daily-runoff-{place}.csv").readlines()[1:])
+        q = np.array([float(daily[d]) for d in days.values()])
+        o = np.argsort(q)
+        T = np.array([a * cut(index[ever], v["m"][ever], b) for a, b in zip(q, length, strict=True)])
+        print(f"  flow {q[o].round(2).tolist()}; most over least {q.max() / q.min():.0f}; ever-wet cells alone, T in order of flow {(T[o] / T[o][3]).round(2).tolist()}, most over least {T.max() / T.min():.1f}")
+        heads = []
+        for t, md in enumerate(days):
+            p = gpd.read_file(f"{maps}/origin_{place}_{md}.shp").geometry
+            xy = np.array([(a.x, a.y) for a in p])
+            at = snap(g, xy, 5.0)
+            heads.append(np.c_[xy, q[t] * g["area"][at] / g["slope"][at], np.full(len(xy), t)])
+        first, ratios, moved = heads[o[3]], [], []
+        for x, y, value, _ in first:
+            line = [value]
+            for h in heads:
+                d = np.hypot(h[:, 0] - x, h[:, 1] - y)
+                if h is not first and d.min() <= 100:
+                    line.append(h[d.argmin(), 2])
+                    moved.append(d.min())
+            if len(line) >= 5:
+                ratios.append(max(line) / min(line))
+        print(f"  heads of the middling day found on four other days or more: {len(ratios)} of {len(first)}; T of each, most over least, {np.sort(ratios).round(1).tolist()}; they moved {np.median(moved):.0f} m in the middle, nine tenths {np.percentile(moved, 90):.0f}")
+
+
 if __name__ == "__main__":
     t = time.time()
-    {"check": check, "known": known, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"check": check, "known": known, "score": score, "after": after}[sys.argv[1]](*sys.argv[2:])
     print(f"{time.time() - t:.0f} s")
