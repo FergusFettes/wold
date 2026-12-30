@@ -5,7 +5,7 @@ profile: integration sun PET with PR 88 single slope and perched hill layer held
 metric: >
   W1 here is a coarse approximation. Sum the absolute gaps between the shares begun at
   11 millennial boundaries and multiply by 1,000 years. Observed shares are rounded
-  to two decimals in bog_mark_time.txt. The reported maximum is over those boundaries
+  to two decimals in bog_mark_time.txt (see whole_place_correction for corrected scores). The reported maximum is over those boundaries
   only. This loses the pairing of ages to places, so cannot be compared with Mark 1 error.
   The model assigns zero age to bases with no surviving start in the nine squares.
 limits: >
@@ -318,7 +318,35 @@ whole_place_correction:
     and W1 (1,280 years). Double slope missed on depth (0.53 m) and seed 0
     steep cover (14.6%, scored at 20 degrees and above).
   limit: >
-    The ranking of these six arms against capped spread is unchanged in each seed.
+    The ranking in the later six-arm batch against capped spread is unchanged in each seed.
     The distribution cannot tell which place began first. Run bog_starts.py mark
     with the build-only core table requested in FergusFettes/swarm#28 before
     comparing individual predictions with the single age.
+
+local_crossing:
+  status: building
+  base_commit: 2d55de9
+  run: NUMBA_NUM_THREADS=1 uv run pytest tests/test_peat_litter.py -k 'timed_spread or local_establishment'
+  question: >
+    A locally grown bog reaching 10 cm during a century could spread for all
+    100 years. The earlier cap applied only to arrival from another part.
+    Does counting only time after establishment delay the neighbour by one
+    century when the journey takes exactly ten?
+  setting: >
+    asymp:timed:all adds spread_timed to asymp:once:all. Assume linear net
+    growth between water updates. If both a front and local growth cross
+    the threshold, the earlier crossing starts the next journey.
+  synthetic_pair: >
+    Wet hollow and steep slope in test_timed_spread_on_a_wet_hollow_and_dry_slope.
+    Travel takes 50 m / 0.05 m per year = 1,000 years. Four weather years
+    per century. Count the first end-of-century depth at least 10 cm,
+    even if peat is later lost.
+  seeds: [0, 1, 2]
+  source_year_both: [200, 200, 200]
+  receiving_year_once: [1100, 1100, 1100]
+  receiving_year_timed: [1200, 1200, 1200]
+  paired_delay_years: [100, 100, 100]
+  limit: >
+    The inferred crossing was only about 4, 20 and 19 years into the
+    second century. The hundred-year delay is a reporting boundary effect.
+    This gives no estimate of the change in Mark 1 error on surviving bogs.

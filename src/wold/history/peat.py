@@ -192,7 +192,7 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
     return k
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -207,7 +207,10 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `spread_parts`: when > 1, places are grouped in contiguous blocks of `spread_parts` terrain parts (slowest-draining first); an established bog in part k-1 creeps laterally into part k at `spread_rate` (m/yr) over distance `spread_step` (m) while rain exceeds evaporation, warmest month <= `warmest`, and `spread_on` holds.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
     of peat in each active interval. With `spread_once`, only the first crossing
-    supplies peat, even if the receiver already has bog. Later losses stand. A newly crossed part only passes the time remaining in the interval to the next front. This adds peat, not a transfer of water."""
+    supplies peat, even if the receiver already has bog. Later losses stand. A newly crossed part only passes the time remaining in the interval to the next front. This adds peat, not a transfer of water.
+    With spread_timed, a local rise through BOG_M also leaves only the fraction
+    after crossing, assuming linear net accumulation within the interval.
+    As before, a local source must still have bog at the end of the interval."""
     if closes and (p.perch is None or p.perch_leak is None):
         raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
     if clogs < 0 or (clogs and side_k is None):
@@ -234,6 +237,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         s_step = s_step.reshape(-1, spread_parts)
         s_on = s_on.reshape(-1, spread_parts)
         crept = np.zeros((runs, len(p.names) // spread_parts, spread_parts))
+    elif spread_timed:
+        raise ValueError("`spread_timed` needs `spread_parts`")
     elif spread_once:
         raise ValueError("`spread_once` needs `spread_parts`")
     elif spread_rate is not None or spread_step is not None or spread_on is not None:
@@ -253,16 +258,21 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
             water, exposed = _exposure(peat, np.stack(list(levels)), monthly=monthly_rot, bound_peat=bound_peat)
         else:
             water, exposed = np.stack([d.mean(-1) for d in levels]), None
+        previous = peat
         peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed, rot_months=k["tas"] if monthly_rot else None, gathers=k["tas"].max(-1) <= warmest, raw_k=raw_k) - washes / 1000 / DENSITY * every, 0)
         if spread_parts:
             pd = peat.reshape(runs, -1, spread_parts)
             wet_ok = np.broadcast_to(k["pr"].sum(-1) > k["pet"].sum(-1), peat.shape).reshape(pd.shape)
             cool_ok = np.broadcast_to(k["tas"].max(-1) <= warmest, peat.shape).reshape(pd.shape)
             clim_ok = wet_ok & cool_ok & s_on[None]
-            had_bog = pd >= BOG_M
+            local_time = np.where(pd >= BOG_M, float(every), 0.0)
+            if spread_timed:
+                before = previous.reshape(pd.shape)
+                rising = (before < BOG_M) & (pd >= BOG_M)
+                local_time[rising] *= (pd[rising] - BOG_M) / (pd[rising] - before[rising])
             carry = np.zeros(pd.shape[:-1])
             for part_i in range(1, spread_parts):
-                dt = np.where(had_bog[:, :, part_i - 1], float(every), carry)
+                dt = np.maximum(local_time[:, :, part_i - 1], carry)
                 active = (dt > 0) & clim_ok[:, :, part_i]
                 was_below = crept[:, :, part_i] < s_step[None, :, part_i]
                 if spread_once:
@@ -274,7 +284,9 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
                 arrived = active & (crept[:, :, part_i] >= step_i) & (pd[:, :, part_i] < BOG_M)
                 pd[:, :, part_i] = np.where(arrived, BOG_M, pd[:, :, part_i])
                 leftover = np.minimum((crept[:, :, part_i] - step_i) / np.where(rate_i > 0, rate_i, 1.0), dt)
-                carry = np.where(arrived, np.where(crossed, leftover, dt), 0.0)
+                # A front may beat local growth to the threshold. Use the earlier
+                # crossing downstream even if the final depth needs no top-up.
+                carry = np.where(arrived | (spread_timed & crossed), np.where(crossed, leftover, dt), 0.0)
             peat = pd.reshape(runs, -1)
         updates = {}
         if closes:
