@@ -91,7 +91,7 @@ rules:
     numbers: {20000: links worked at a time, 255: 'no code: the pixel leads to no other of its river'}
   floodplain by flow path:
     code: [habitat.route]
-    equation: 'flooded where the height over the river <= area^floodplain_b'
+    equation: 'only active channels draining at least floodplain_min_km2 seed floods. Dug links and dry valleys below the chalk channel threshold cannot seed them. Ground floods where height over the source <= area^floodplain_b'
     status: adapted
     cite: Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir
     read: source
@@ -1394,7 +1394,7 @@ tables:     # lookup tables and single constants in the modules
   engine.storm.GRID_M: {status: published, read: standard, cite: standard, what: 'spacing of the wind map, m'}
   engine.chemistry.STAGNANT: {status: prior, cite: '', what: 'drainage below which nothing leaves a layer, m a year'}
   sources.ground.SPMM_NAMES: {status: prior, cite: '', what: 'the texture class each name on the map stands for'}
-  sources.ground.DUG: {status: prior, cite: '', what: names of dug channels}
+  sources.ground.DUG: {status: prior, cite: '', what: names suggesting dug channels (River Leam excepted)}
   sources.ground.DUG_POOL: {status: prior, cite: '', what: names of dug pools}
   sources.ground.NATURAL_POOL: {status: prior, cite: '', what: names of natural pools}
   sources.ground.STRAIGHT: {status: prior, cite: '', what: length over distance below which an unnamed channel is dug}

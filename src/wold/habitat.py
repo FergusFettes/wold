@@ -669,7 +669,8 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
     if flood_rule == "level":
         flood = flood_by_level(np.where(land, z, np.inf), channel, upa)
     else:
-        flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(land, upa, NODATA).ravel(),
+        # Only channels seed floods. Other pixels can still flood from downstream.
+        flood = _floodplains(flw.idxs_ds, flw.idxs_seq, zf.ravel(), np.where(channel, upa, 0.0).ravel(),
                              P["floodplain_min_km2"], P["floodplain_b"]).reshape(z.shape) == 1
     meets = _carry(flw.idxs_ds, flw.idxs_seq, drain.ravel(), np.arange(1, z.size + 1)).reshape(z.shape) - 1 if streams else None
     return Routing(count, flow, hand, flood, channel, drop, meets, np.asarray(flw.idxs_ds).reshape(z.shape).astype(np.int64) if streams else None)

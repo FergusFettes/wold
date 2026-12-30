@@ -365,11 +365,11 @@ Shares are of the squares that are half land or more. **The limits are assumed.*
 
 **Height over the stream** is a pixel's height less that of the channel pixel it drains to. Hydrologists call it HAND, height above the nearest drainage (Nobre et al. 2011, abstract). These bands use the ground of that pixel. How far roots stand over the water is another height, corrected for the bank: section 5.1.
 
-**Floodplain** (rule `floodplain by flow path`). Ground is flooded if it stands no higher over its river than
+**Floodplain** (rule `floodplain by flow path`). Only active channels start floods. Where the map excludes dug links, they cannot start a flood. Nor can dry valleys below the channel threshold on bare chalk. Low ground in either can still flood from a river downstream. Ground is flooded if it stands no higher over its river than
 
 $$h = A^{0.3}$$
 
-$h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The 1 is that of the program pyflwdir and is assumed here. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so great floodplains are too narrow. Beside the Thames the floodplain holds 62 % of the mapped river silt (`checks/LIMITS.md`).
+$h$ in m, $A$ the drained area in km², for rivers that drain 10 km² or more (assumed). Nardi et al. (2019, eq. 1) say only that $h$ is *in proportion to* $A^{0.3}$ and give no coefficient. The 1 is that of the program pyflwdir and is assumed here. **It gives a 15 m flood for the Trent at Newark** (`GAP 3`). *A known fault:* land beside a great river is judged by the small stream it drains to, so great floodplains are too narrow. Before this restriction to active channels, the Thames floodplain held 62 % of the mapped river silt (`checks/LIMITS.md`).
 
 **Riverbank.** The least and greatest width are assumed. For a channel drawn as a line we fit its direction locally and count the part of each pixel inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This keeps the area of a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
 
@@ -1444,7 +1444,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **national rivers by the map's arrows** (prior; read: none). `a mapped river stands at the level of its end plus 2 mm a km, ten times that by canal, and 2 m to run against an arrow; other land 30 m higher. Each river pixel leads to the next of its own river, a shared one of the larger. Water stops at the open sea` for the national river lines only, and for routing, never as a height. Water takes the way of least rise, which is the shortest with the arrows (experiments/river_arrows.yaml).
 
-**floodplain by flow path** (adapted; read: source). `flooded where the height over the river <= area^floodplain_b` *Source:* Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir. the source gives h in proportion to A^b with b = 0.30 and names no coefficient; pyflwdir takes 1, in m and km2. That is 15 m for the Trent at Newark.
+**floodplain by flow path** (adapted; read: source). `only active channels draining at least floodplain_min_km2 seed floods. Dug links and dry valleys below the chalk channel threshold cannot seed them. Ground floods where height over the source <= area^floodplain_b` *Source:* Nardi et al. 2019 (GFPLAIN) eq. 1, through pyflwdir. the source gives h in proportion to A^b with b = 0.30 and names no coefficient; pyflwdir takes 1, in m and km2. That is 15 m for the Trent at Newark.
 
 **floodplain by level** (prior; read: none). `z <= z(river) + area^floodplain_b, and joined to the river` an option; a ditch cannot divert it.
 
@@ -1968,7 +1968,7 @@ Lookup tables and single numbers in the modules:
 | engine.storm.GRID_M | 100000 | published | standard | spacing of the wind map, m | standard |
 | engine.chemistry.STAGNANT | 0.01 | prior | none | drainage below which nothing leaves a layer, m a year |  |
 | sources.ground.SPMM_NAMES | in the code | prior | none | the texture class each name on the map stands for |  |
-| sources.ground.DUG | in the code | prior | none | names of dug channels |  |
+| sources.ground.DUG | in the code | prior | none | names suggesting dug channels (River Leam excepted) |  |
 | sources.ground.DUG_POOL | in the code | prior | none | names of dug pools |  |
 | sources.ground.NATURAL_POOL | in the code | prior | none | names of natural pools |  |
 | sources.ground.STRAIGHT | 1.02 | prior | none | length over distance below which an unnamed channel is dug |  |

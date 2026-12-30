@@ -149,7 +149,7 @@ engine.storm.HILL_REACH_M,"land needed round a place to work out how far it stan
 engine.storm.GRID_M,"spacing of the wind map, m",published,standard,standard,100000
 engine.chemistry.STAGNANT,"drainage below which nothing leaves a layer, m a year",prior,,none,0.01
 sources.ground.SPMM_NAMES,the texture class each name on the map stands for,prior,,none,in the code
-sources.ground.DUG,names of dug channels,prior,,none,in the code
+sources.ground.DUG,names suggesting dug channels (River Leam excepted),prior,,none,in the code
 sources.ground.DUG_POOL,names of dug pools,prior,,none,in the code
 sources.ground.NATURAL_POOL,names of natural pools,prior,,none,in the code
 sources.ground.STRAIGHT,length over distance below which an unnamed channel is dug,prior,,none,1.02

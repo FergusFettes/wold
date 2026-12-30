@@ -153,7 +153,10 @@ def os_tile(x: float, y: float) -> str:
 
 def dug(name: pd.Series, form: pd.Series, line: np.ndarray) -> np.ndarray:
     """Which links of OS Open Rivers people dug: by `name`, empty where it has none, by `form`, or, if unnamed, by how straight the `line` runs."""
-    return (name.str.contains(DUG, case=False) | (form == "canal") | ((name == "") & (form == "inlandRiver") & (_sinuosity(line) < STRAIGHT))).to_numpy(bool)
+    # The River Leam is a tributary of the Avon. Other leams include Fen drains.
+    named = name.str.contains(DUG, case=False) & ~name.str.fullmatch("River Leam", case=False)
+    straight = (name == "") & (form == "inlandRiver") & (_sinuosity(line) < STRAIGHT)
+    return (named | (form == "canal") | straight).to_numpy(bool)
 
 
 @lru_cache(maxsize=1)
