@@ -137,7 +137,7 @@ def scenes():
     print(Counter((r["time"][:4], r["base"], r["taken_off"], tuple(r["scale"])) for r in out.values()))
 
 
-QUICK = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "5", "GDAL_HTTP_RETRY_DELAY": "2", "GDAL_HTTP_MERGE_CONSECUTIVE_RANGES": "YES", "GDAL_HTTP_USERAGENT": "python", "GDAL_CACHEMAX": 256, "GDAL_HTTP_TIMEOUT": "60"}
+QUICK = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "5", "GDAL_HTTP_RETRY_DELAY": "2", "GDAL_HTTP_MERGE_CONSECUTIVE_RANGES": "YES", "GDAL_HTTP_USERAGENT": "python", "GDAL_CACHEMAX": 256, "GDAL_HTTP_LOW_SPEED_TIME": "60", "GDAL_HTTP_LOW_SPEED_LIMIT": "500"}
 
 
 def home_tile(rows, xy):
@@ -224,6 +224,9 @@ def _cells(job):
     from rasterio.windows import Window
 
     row, pts, owner = job
+    kept = OUT / "cells" / f"{row['id']}.npy"
+    if kept.exists() and (old := np.load(kept)).shape == (2, len(pts)):
+        return old
     x, y = Transformer.from_crs(28992, row["epsg"], always_xy=True).transform(*pts.T)
     out = np.full((2, len(pts)), np.nan)
     more = 1000 if (row["base"] or "") >= "04.00" and not row["taken_off"] else 0
@@ -241,6 +244,8 @@ def _cells(job):
             except rasterio.errors.RasterioError as e:
                 if tries == 3:
                     print(row["id"], band, e, flush=True)
+                    return out
+    np.save(kept, out)
     return out
 
 
@@ -259,8 +264,9 @@ def cells():
     print(len(chosen), "scenes for", (main > 0).sum(), "wells,", sum(w.sum() for _, w in chosen), "reads", flush=True)
     red, nir = np.full((2, len(chosen), len(point)), np.nan, np.float32)
     jobs = [(rows[s], c["points"][point[w[owner]]], owner[w[owner]]) for s, w in chosen]
+    (OUT / "cells").mkdir(exist_ok=True)
     t = time.time()
-    with ThreadPoolExecutor(12) as pool:
+    with ThreadPoolExecutor(8) as pool:
         for j, got in enumerate(pool.map(_cells, jobs)):
             red[j, chosen[j][1][owner]], nir[j, chosen[j][1][owner]] = got
             if j % 20 == 19:
