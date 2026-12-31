@@ -148,14 +148,14 @@ def _cold_climate(n):
     return {"tas": tas, "pr": pr, "pet": pet}
 
 
-@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts"))
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells"))
 @pytest.mark.parametrize("melt", ("forclim", "unknown"))
 def test_daily_snow_requires_degree_days(rule, melt):
     with pytest.raises(ValueError, match="degree_days"):
         Engine(_test_places([300.0]), ["simple"], ["off"], ["off"], snow=rule, melt=melt)
 
 
-@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts"))
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells"))
 @pytest.mark.parametrize("soil", ("simple", "detailed"))
 @pytest.mark.parametrize("cover", ("grass", "forest"))
 def test_engine_daily_snow_conserves_water_and_matches_month_by_month(rule, soil, cover):
@@ -224,7 +224,7 @@ def test_rivers_monthly_runoff_accepts_daily_drift_snow():
     assert q.shape == (2, 12) and np.isfinite(q).all() and (q >= 0).all()
 
 
-@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts"))
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells"))
 @pytest.mark.parametrize("height", [None, np.array([np.nan]), np.array([np.inf]), np.array([])])
 def test_daily_snow_requires_one_finite_height_per_place(rule, height):
     p = _test_places([500.0])
@@ -247,7 +247,7 @@ def test_snow_exposure_matches_elevation_on_flat_ground_and_shelters_valleys():
     assert two.shape == (1, 2) and two[0, 0] == valley and two[0, 1] == ridge
 
 
-@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts"))
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells"))
 def test_engine_hill_lift_shelters_valleys_and_validates_active_ground(rule):
     # Two habitats at identical elevation (340 m): sheltered valley vs exposed ridge.
     area = np.array([[0.5, 0.5]])
@@ -312,7 +312,7 @@ def test_snow_transfer_is_a_fraction(fraction):
         Engine(_test_places([500.0]), ["simple"], ["off"], ["off"], snow="drifts_wet", snow_transfer=fraction)
 
 
-@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts"))
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells"))
 def test_snow_transfer_moves_only_exposed_snow(rule):
     p = _test_places([100.0, 500.0])
     clim = _cold_climate(2)
@@ -328,17 +328,18 @@ def test_snow_transfer_moves_only_exposed_snow(rule):
 
 
 @pytest.mark.parametrize("taper", [False, True])
-def test_grid_snow_cover_matches_engine_with_fitted_transfer(taper):
+@pytest.mark.parametrize("snow", ["drifts_wet", "drifts_spells"])
+def test_grid_snow_cover_matches_engine_with_fitted_transfer(taper, snow):
     from wold.engine import water
     from wold.engine.params import VALUE
 
     heights = np.array([100., 300., 500.])
     clim = _cold_climate(3)
-    engine = Engine(_test_places(heights), ["fine"], ["off"], ["off"], cover="grass", snow="drifts_wet", snow_transfer=0.7, snow_seed=2, snow_taper=taper)
+    engine = Engine(_test_places(heights), ["fine"], ["off"], ["off"], cover="grass", snow=snow, snow_transfer=0.7, snow_seed=2, snow_taper=taper)
     assert engine.settings()["snow_taper"] is taper
     engine.year(clim)
     exposure = snow_exposure(heights)
-    draws, _ = snow_days_weather(12, seed=2, persistence=water.SNOW_WET_PERSIST)
+    draws, _ = snow_days_weather(12, seed=2, persistence=water.SNOW_WET_PERSIST, bursts=snow == "drifts_spells", shape=1.0)
     rule = water.PatchRule(VALUE["melt_open"], water.SNOW_RELIEF_MM, 0., water.DAY_SPREAD, water.SNOW_LEAST_MM)
     cover, _, _ = water.snow_patches(clim["tas"][0].T, clim["pr"][0].T, 0.7 * exposure, exposure, draws, rule, taper)
     np.testing.assert_array_equal(engine.snow_days[0, :, 0], cover.T)

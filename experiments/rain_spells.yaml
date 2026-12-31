@@ -1,0 +1,84 @@
+status: building
+question: Does repeating the wetness rank half the time help when gamma weights make some wet days very light?
+forecast: |
+  Try drifts_spells, the existing gamma bursts with the drifts_wet repeat
+  probability (0.5 instead of 0.25). Expect at least 0.1 day less error
+  in the distribution of longest wet runs (>=1 mm) across adjacent complete
+  months, at a cost of under 1 mm in peak daily rain. Temperature and monthly
+  inputs must be unchanged. Check cold runs below zero and snow cover too.
+  Use MIDAS build only, 1971–2025, seeds 0,1,2. Compare sorted two-month
+  maxima within station, averaging absolute gaps then stations equally.
+run: |
+  uv run python experiments/rain_spells.py BUILD/midas-build/midas
+  NUMBA_NUM_THREADS=1 uv run python experiments/rain_spells.py BUILD/midas-build/midas snow
+  MIDAS Open v202607 build export (swarm 45). Initial repeat trial at
+  50f14d4. Final comparison with the shape change in this commit.
+  Seeds 0, 1, 2 in order throughout. No test or sealed data.
+sample: |
+  19 stations with at least 20 overlapping pairs of consecutive complete
+  months, 4284 pairs in all. Daily rain and mean of high and low ending
+  at 09 per day_rain.py. Skip missing, nonfinite or negative rain and
+  missing or nonfinite temperatures. Use model year three for 1971.
+  A spell can run across the join, though the rank resets each month.
+  Windows share days and stations share draws. No independence assumed.
+forecast_result: |
+  Miss. With the original gamma shape 0.5, raising repeat probability
+  from 0.25 to 0.5 reduced wet spell error by 0.386, 0.574, 0.581 days
+  but increased peak error by 1.384, 1.987, 2.249 mm.
+integration_rain_spells:
+  snow: drifts_spells
+  status: fitted
+  choice: |
+    After that miss, try exponential weights (gamma shape 1) to reduce
+    both the very light falls that break a spell and the very heavy ones
+    that take most of a month's rain. Keep the higher repeat probability
+    for its shorter gap in wet spells. Quarter repeat with exponential
+    weights is better for peaks. No change to any existing setting.
+errors:
+  units: Mean absolute distance between sorted two-month maxima per station, then mean across stations. Wet and cold in days, peak in mm.
+  steady: {wet: 49.4452, peak: 27.5889, cold: 1.9791}
+  drifts_wet: {wet: [2.5216, 2.3951, 2.1705], peak: [20.8072, 20.7569, 20.8301]}
+  drifts_bursts: {wet: [3.6550, 3.7759, 3.7611], peak: [11.1504, 13.3195, 11.0233]}
+  original_shape_half_repeat: {wet: [3.2695, 3.2024, 3.1805], peak: [12.5346, 15.3064, 13.2720]}
+  exponential_quarter_repeat: {wet: [2.2264, 2.4567, 2.5364], peak: [4.7614, 4.8332, 5.6960]}
+  drifts_spells: {wet: [1.4193, 1.5246, 1.5927], peak: [5.7482, 5.4401, 5.7627]}
+  spells_minus_bursts: {wet: [-2.236, -2.251, -2.168], peak: [-5.402, -7.879, -5.261]}
+  cold_all_daily_arms: [0.3807, 0.3772, 0.3921]
+  omit_each_200km_northing_band: {wet_range: [-2.3722, -2.0828], peak_range: [-8.3780, -4.7848]}
+  station_columns: MIDAS id, windows, three wet differences, three peak differences. Spells minus bursts.
+  paired_by_station:
+    - ['00111', 333, -2.105, -2.369, -1.841, -3.759, -8.25, -4.429]
+    - ['00144', 36, -2.139, -2.222, -2.083, -0.97, -1.237, 3.239]
+    - ['00147', 370, -1.789, -1.927, -1.538, -2.676, -4.57, -2.994]
+    - ['00218', 62, -1.855, -1.968, -2.177, 0.098, -1.637, 0.141]
+    - ['00285', 35, -1.371, -1.229, -1.4, -9.215, -6.813, -3.527]
+    - ['00506', 93, -2.29, -2.108, -2.355, -6.125, -7.628, -6.106]
+    - ['00509', 480, -2.481, -2.492, -2.373, -8.646, -12.175, -9.498]
+    - ['00539', 582, -2.364, -2.383, -2.265, -5.89, -7.268, -6.634]
+    - ['00634', 256, -2.023, -2.219, -2.074, -0.413, -1.831, -1.03]
+    - ['00955', 85, -1.988, -1.941, -2.035, -5.2, -5.802, -3.455]
+    - ['00983', 528, -2.64, -2.504, -2.665, -8.725, -13.723, -10.256]
+    - ['01187', 326, -2.899, -2.598, -2.531, -10.283, -11.896, -11.974]
+    - ['01211', 457, -2.676, -2.606, -2.311, -8.649, -11.839, -10.542]
+    - ['01269', 115, -1.609, -2.009, -1.852, -5.002, -11.359, -5.635]
+    - ['01274', 37, -2.108, -2.054, -2.432, -0.619, -2.364, 4.598]
+    - ['01276', 126, -2.349, -2.698, -2.548, -7.272, -10.076, -7.826]
+    - ['01345', 168, -2.607, -2.881, -2.917, -8.552, -10.136, -8.261]
+    - ['01351', 148, -1.885, -1.973, -1.527, -4.808, -9.311, -7.487]
+    - ['16611', 47, -3.298, -2.596, -2.277, -5.933, -11.796, -8.274]
+snow:
+  method: |
+    As in snow_build.yaml, 37 build stations, local temperature and HadUK
+    monthly rain. Keep that study's model year zero start for comparison.
+    Median station days over October to April with 60% maximum transfer.
+    The script also prints 70% and depth on covered days.
+  uplands_16: {seen: 19.11, bursts: [13.84, 16.08, 13.83], spells: [14.68, 15.87, 14.52], difference: [0.84, -0.21, 0.69]}
+  highland_glens_7: {seen: 14.55, bursts: [16.17, 15.73, 16.57], spells: [17.02, 14.28, 16.33], difference: [0.85, -1.45, -0.24]}
+  lowland_south_14: {seen: 5.18, bursts: [3.76, 3.78, 4.10], spells: [4.34, 4.10, 4.42], difference: [0.58, 0.32, 0.32]}
+limits: |
+  Cold spells are unchanged. Monthly rainfall and mean temperature agree
+  within 1e-10. Snow and liquid water can change. The uplands still have
+  too few snow days. These are distributions, not event forecasts.
+  No evidence here on unseen stations, annual storms or beyond-record years.
+  Next compare carrying the rank through month ends against resetting it,
+  scoring wet-to-wet transitions at the join separately from interior days.

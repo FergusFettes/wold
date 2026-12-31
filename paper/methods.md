@@ -240,32 +240,33 @@ One number has been corrected since: the rate at which water passes down through
 
 ## 3. How to read a rule
 
-**Every rule and number that shapes a result has a record.** The record gives the rule's name, its equation, its numbers, where they come from and how well they are known. The names are the same in this text, in the tables of Appendices A and B and in the code, and an automatic test fails if a number in the code has no record. Each rule and number has one of four marks:
+**Every rule and number that shapes a result has a record.** The record gives the rule's name, its equation, its numbers, where they come from and how well they are known. The names are the same in this text, in the tables of Appendices A and B and in the code, and an automatic test fails if a number in the code has no record. Each rule and number has one of five marks.
 
 | Mark | Meaning |
 |---|---|
 | *measured* | fitted here, to data that is named |
+| *fitted* | chosen after comparing model results with observations on the development set |
 | *published* | taken unchanged from a source |
 | *adapted* | taken from a source and changed for use here; the record says how |
 | *prior*, in the text "assumed" | no source: our own guess |
 
-| of | measured | published | adapted | prior |
-|---|---|---|---|---|
-| rules | 18 | 25 | 42 | 48 |
-| constants | 49 | 34 | 5 | 50 |
-| tables | 34 | 39 | 20 | 142 |
+| of | measured | published | adapted | prior | fitted |
+|---|---|---|---|---|---|
+| rules | 18 | 25 | 42 | 48 | 0 |
+| constants | 49 | 34 | 5 | 50 | 0 |
+| tables | 34 | 39 | 20 | 142 | 1 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 197 | 104 | 53 % |
-| 5, water | 164 | 68 | 41 % |
+| 5, water | 165 | 68 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 506 | 240 | 47 % |
+| all | 507 | 240 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1775,7 +1776,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **snow by drawn days** (adapted; read: source). `share = E[f(T) (1 + rain_warmth (T - t))], f all snow at -1 degC and none at 3, T normal round the month with spread day_spread` *Source:* ForClim, Huber 2019 ch. 2. an option. The limits are ForClim's, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml).
 
-**snow on exposed ground and in hollows** (prior; read: own). `Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Scale wind exposure from (1 + gust_height z) max(1 + hill_shear hill_lift, 0) between flat-ground 200 and 400 m bounds (reducing to the elevation ramp when hill_lift is zero or absent). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover; snow_patches also supports an experimental exposed-ground extra-thaw multiplier. Count snow-lying days on the exposed patch (>= 1 mm water).` *Source:* experiments/snow_drifts.yaml. Opt-in engine rules snow="drifts" and snow="drifts_wet", plus snow="drifts_bursts" with independent gamma weights on wet days (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); using negative lift for valley shelter is our extension. Multiplying the two factors may count height twice. Area split, default transfer, relief, wet-day persistence and flat-ground exposure bounds are priors. The optional snow_retention holds liquid melt separately on each patch up to a fraction of remaining solid snow water, without refreezing. The 5% trial is a prior. The optional snow_taper reduces transfer linearly from full at freezing to zero at the rain threshold, a prior for sticky wet snow. The snow_transfer setting scales the share moved at full exposure. The optional 0.7 transfer is fitted on build snow cover (experiments/snow_build.yaml)..
+**snow on exposed ground and in hollows** (prior; read: own). `Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Scale wind exposure from (1 + gust_height z) max(1 + hill_shear hill_lift, 0) between flat-ground 200 and 400 m bounds (reducing to the elevation ramp when hill_lift is zero or absent). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover; snow_patches also supports an experimental exposed-ground extra-thaw multiplier. Count snow-lying days on the exposed patch (>= 1 mm water).` *Source:* experiments/snow_drifts.yaml. Opt-in engine rules snow="drifts" and snow="drifts_wet", plus snow="drifts_bursts" and snow="drifts_spells" with independent gamma weights on wet days (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); using negative lift for valley shelter is our extension. Multiplying the two factors may count height twice. Area split, default transfer, relief, wet-day persistence and flat-ground exposure bounds are priors. The optional snow_retention holds liquid melt separately on each patch up to a fraction of remaining solid snow water, without refreezing. The 5% trial is a prior. The optional snow_taper reduces transfer linearly from full at freezing to zero at the rain threshold, a prior for sticky wet snow. The snow_transfer setting scales the share moved at full exposure. The optional 0.7 transfer is fitted on build snow cover (experiments/snow_build.yaml)..
 
 **worse years than recorded** (prior; read: none). `a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record's L-moments` an option, off. It failed on build and test spans (experiments/worse_years.yaml).
 
@@ -2117,8 +2118,9 @@ Lookup tables and single numbers in the modules:
 | engine.water.SNOW_WET_CHANCE | in the code | measured | own | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | experiments/snow_days.yaml |
 | engine.water.SNOW_PERSIST | 0.77 | measured | own | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | experiments/snow_days.yaml |
 | engine.water.BURST_PERSIST | 0.25 | prior | own | chance of repeating the wetness rank for drifts_bursts | experiments/daily_weather.yaml |
-| engine.water.BURST_SHAPE | 0.5 | prior | own | gamma shape for wet-day amounts before monthly normalisation | experiments/daily_weather.yaml |
-| engine.water.SNOW_WET_PERSIST | 0.5 | prior | own | chance of repeating yesterday wetness rank within a month for snow="drifts_wet" | experiments/snow_drifts.yaml |
+| engine.water.SPELL_SHAPE | 1.0 | fitted | own | gamma shape for drifts_spells selected on MIDAS build stations | experiments/rain_spells.yaml |
+| engine.water.BURST_SHAPE | 0.5 | prior | own | gamma shape for drifts_bursts wet-day amounts before monthly normalisation | experiments/daily_weather.yaml |
+| engine.water.SNOW_WET_PERSIST | 0.5 | prior | own | chance of repeating yesterday wetness rank within a month for drifts_wet and drifts_spells | experiments/snow_drifts.yaml |
 | engine.water.SNOW_LEAST_MM | 1.0 | prior | own | minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3) | experiments/snow_days.yaml |
 | engine.water.SNOW_SHELTER | 0.25 | prior | own | fraction of ground in sheltered hollows collecting wind-blown snow | experiments/snow_drifts.yaml |
 | engine.water.SNOW_TRANSFER | 0.6 | prior | own | fraction of fresh snowfall moved from open exposed ground to hollows at full exposure | experiments/snow_drifts.yaml |

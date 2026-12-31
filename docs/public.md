@@ -119,7 +119,9 @@ def live(ground: wold.LivingGround, years: int):
 | `site_fraction`, `soil_depth`, `base_status`, `flood_days`, `scour` | classes | the ground, which changes by the century if at all. `slow=False` leaves these out |
 | `soil_maturity`, `canopy_loss` | | |
 | `gust`, `gust_50`, `rsds`, `rsds_month`, `n_avail`, `sweet_share` | | only where asked for: `storms`, `sunshine`, `grown`, `sweet` |
-| `snow_days`, `snow_bare` | classes, months | only under daily snow rules (`snow="drifts"`, `"drifts_wet"`): exposed snow-covered days and mean exposed snow water equivalent on covered days, mm |
+| `snow_days`, `snow_bare` | classes, months | only under daily snow rules (`snow="drifts"`, `"drifts_wet"`, `"drifts_bursts"`, `"drifts_spells"`): exposed snow-covered days and mean exposed snow water equivalent on covered days, mm |
+
+For daily rain in the snow calculation, `snow="drifts_spells"` gives wet days exponential weights and repeats yesterday’s wetness rank half the time within a month. This option was fitted on MIDAS build stations. The earlier `"drifts_bursts"` uses more variable gamma weights and repeats the rank a quarter of the time. Both preserve monthly rain and mean temperature. Snow cover and melt can change.
 
 ## Rivers, storms, ways
 
