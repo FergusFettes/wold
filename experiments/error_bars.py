@@ -188,6 +188,7 @@ def design(path, out, rows, seed, cores):
     print(f"{n:,} rows in {time.time() - t:.0f} s; bog today on {np.mean(start > 0):.1%}")
 
 
+MEASURED_TILL = (0.01, 0.30)  # mm a day, flows through thick clay till
 LAW = ("between", "with_slope")  # the leak's own inputs, beside one for each kind of ground
 
 
@@ -195,7 +196,10 @@ def ranges(which=0):
     """Middle and deviation of the log leak of each kind in leak_map.KINDS: all its sources (0) or flows alone (1), the least and most as the 5 and 95 % ends."""
     from leak_map import KINDS
 
-    lo, hi = np.log(np.array([v[which] for v in KINDS.values()])).T
+    of = {k: v[which] for k, v in KINDS.items()}
+    if which and "clayey till" in of:
+        of["clayey till"] = MEASURED_TILL
+    lo, hi = np.log(np.array(list(of.values()))).T
     return (lo + hi) / 2, (hi - lo) / 2 / 1.645
 
 

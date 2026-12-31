@@ -1,8 +1,9 @@
 """The stand-in for error_bars.py's bogs, and everything read from it (error_bars.yaml). Building squares only.
 
-uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py learn PREPARED.npz ROWS.npz WHOLE.npz MODEL.pkl      and is it good enough? No map read
-uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py hidden PREPARED.npz WHOLE.npz MODEL.pkl              made-up Britains: does the filter keep the hidden leak? No map read
-uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py read PREPARED.npz MODEL.pkl COUNTRIES.geojson        spread, shares of variance, the marks, one reading"""
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py learn PREPARED.npz ROWS.npz WHOLE.npz MODEL.pkl      and is it good enough? No map read; learn_deep likewise, with ENGLAND.geojson before the file it makes
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py ensemble PREPARED.npz MODEL.pkl DEEP.pkl ENGLAND.geojson OUT.npz | sobol, the same     no map read
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py hidden OUT.npz              made-up Britains: does the filter keep the hidden leak? No map read
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py read PREPARED.npz OUT.npz SOBOL.npz              spread, shares of variance, the marks, one reading"""
 
 import pickle
 import sys
@@ -83,6 +84,41 @@ def learn(ground, path, whole, out):
     check(g, whole, m)
 
 
+def scots_wales(g, england):
+    """Which squares are in Scotland and which in Wales, by England's outline."""
+    from outline import inside
+
+    x, y = g["at"][:, 1] * 1000.0 + 500, (1229 - g["at"][:, 0]) * 1000.0 + 500
+    out = ~inside(england, x, y)
+    return out & (y > 500_000), out & (y <= 500_000) & (x < 360_000)
+
+
+def learn_deep(ground, path, whole, england, out):
+    """A second stand-in: is today's bog 0.4 m deep, 0.5 in Scotland? For the exploratory mark on deep peat."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    g = load(ground)
+    cut = np.where(scots_wales(g, england)[0], 0.5, 0.4)
+    x, y = [], []
+    for p in path.split(","):
+        i, k, v, leak, _ = rows(p)
+        x.append(table(g, i, k, v, leak, 0.0)[:, :-1])
+        y.append(np.load(p)["deep"] >= cut[i])
+    x, y = np.concatenate(x), np.concatenate(y)
+    signs = [-1 if c in DOWN else 1 if c in UP else 0 for c in FEATURES[:-1]]
+    m = HistGradientBoostingClassifier(max_iter=1500, learning_rate=0.06, max_leaf_nodes=48, min_samples_leaf=40, l2_regularization=2.0, monotonic_cst=signs, early_stopping=True, validation_fraction=0.08, random_state=0).fit(x, y)
+    with open(out, "wb") as f:
+        pickle.dump(m, f)
+    z, d = np.load(whole), []
+    for j in range(len(z["i"])):
+        i, k = z["i"][j], z["k"][j]
+        v = {a: np.full(len(i), b[0]) for a, b in spread(z["u"][j : j + 1, : len(NAMES)]).items()}
+        told = m.predict_proba(table(g, i, k, v, np.log(np.clip(z["leak"][j], 0.01, 30)), 0.0)[:, :-1])[:, 1].mean()
+        d.append((told, (z["deep"][j] >= cut[i]).mean()))
+    d = 100 * np.array(d)
+    print(f"deep bog: {m.n_iter_} rounds; 32 whole draws off by {np.sqrt((np.subtract(*d.T) ** 2).mean()):.2f} points, {np.subtract(*d.T).mean():+.2f} in the mean; true shares {np.percentile(d[:, 1], [0, 50, 100]).round(1)}")
+
+
 def check(g, whole, m):
     with np.load(whole) as z:
         z = {k: z[k] for k in z.files}
@@ -105,7 +141,7 @@ def check(g, whole, m):
 KIND = ("clayey till", "other till", "gravel and sand", "lake clay", "head and brickearth", "hard rock", "mudstone and coal rock", "soft clay", "open rock")
 INS = (*NAMES, *(f"leak, {k}" for k in KIND), "between", "with_slope")
 LEAKS = np.arange(len(NAMES), len(INS))
-OUT = ("all", "Scotland", "England and Wales", "their low ground", "their hills", "right", "found", "one", "in time", "in time, middle fifth", "start at bases", "start of the middle bog", "start, mean")
+OUT = ("all", "Scotland", "England and Wales", "their low ground", "their hills", "right", "found", "one", "in time", "in time, middle fifth", "start at bases", "start of the middle bog", "start, mean", "deep, all", "deep, England", "deep, Wales", "deep, Scotland")
 GRID = np.array([0, 2000, 4000, 6000, 7000, 8000, 9000, 10_000, 11_000, 11_650.0])
 MAPPED = "out/mapped.npz"
 
@@ -121,10 +157,8 @@ def unit(u):
 class Britain:
     """The fifths every whole draw is judged on, each soil with its own fixed place in the spread of leaks. Wet squares are taken more often and weighed less."""
 
-    def __init__(self, g, model, england, squares=1500, seed=3):
-        from outline import inside
-
-        rng, self.g, self.model = np.random.default_rng(seed), g, model
+    def __init__(self, g, model, deep, england, squares=1500, seed=3):
+        rng, self.g, self.model, self.deep = np.random.default_rng(seed), g, model, deep
         on = np.flatnonzero(g["sampled"])
         spare = (g["pr"] - g["sun"]).sum(1)[on]
         odds = np.where(spare > 300, 4.0, 1.0)
@@ -132,8 +166,9 @@ class Britain:
         take = rng.random(len(on)) < odds
         self.s, self.w = on[take], 1 / odds[take]
         self.i, self.k = np.repeat(self.s, 5), np.tile(np.arange(5), len(self.s))
-        x, y = g["at"][:, 1] * 1000.0 + 500, (1229 - g["at"][:, 0]) * 1000.0 + 500
-        scots, high = (~inside(england, x, y) & (y > 500_000))[self.s], g["elevation"][self.s] >= HILL_M
+        scots, wales = (v[self.s] for v in scots_wales(g, england))
+        high = g["elevation"][self.s] >= HILL_M
+        self.nations = {"all": scots | True, "England": ~scots & ~wales, "Wales": wales, "Scotland": scots}
         self.of = {"all": scots | True, "Scotland": scots, "England and Wales": ~scots, "their low ground": ~scots & ~high, "their hills": ~scots & high}
         self.free, self.there = g["free"][self.s], g["there"][self.i, self.k].reshape(-1, 5)
         one, two = rng.normal(size=len(g["square"])), rng.normal(size=(len(g["square"]), 5))
@@ -147,13 +182,16 @@ class Britain:
         self.base_mean = old.mean()
         self.some = rng.random(len(self.i)) < 0.12
         self.i_all, self.k_all = np.r_[self.i, self.di, self.bi], np.r_[self.k, self.dk, np.full(len(self.bi), 2)]
-        self.mapped, self.live = None, None
+        self.mapped, self.live, self.which, self.shared, self.fixed = None, None, 0, 0.0, None
 
     def bogs(self, u):
         """(bog share of each square, P(bog by the date) at the dated squares, start at each base's squares, start among today's bog) of one draw."""
         g, (v, z, between, steep) = self.g, unit(u)
         i, k = self.i_all, self.k_all
-        leak = law(z, between, steep, g["kind"][i], g["slope"][i, k]) + between * self.eps[i, k]
+        z = np.sqrt(1 - self.shared) * z + np.sqrt(self.shared) * z.mean() * 3  # z.mean() * 3 is one more even-handed draw, the same for every kind
+        leak = law(z, between, steep, g["kind"][i], g["slope"][i, k], self.which) + between * self.eps[i, k]
+        if self.fixed is not None:
+            leak = np.full(len(i), np.log(self.fixed))
         x = table(g, i, k, {a: np.full(len(i), b) for a, b in v.items()}, np.clip(leak, np.log(0.01), np.log(30)), 0.0)
         n, d = len(self.i), len(self.di)
         x[n : n + d, -1] = g["near_age"][self.date]
@@ -165,6 +203,9 @@ class Britain:
         p, live = np.zeros(len(rows)), np.ones(len(rows), bool) if self.live is None else self.live[where]
         p[live] = self.model.predict_proba(rows[live])[:, 1]
         self.last = p[:a]
+        q, on = np.zeros(n), np.ones(n, bool) if self.live is None else self.live[:n]
+        q[on] = self.deep.predict_proba(x[:n][on][:, :-1])[:, 1]
+        self.deeper = (q.reshape(-1, 5) * self.there).mean(1) * self.free
         soft = p[a : a + 9 * len(some)].reshape(9, -1)
         at_base = np.concatenate([p[None, n + d : a], p[a + 9 * len(some) :].reshape(9, b)])
         share = (p[:n].reshape(-1, 5) * self.there).mean(1) * self.free
@@ -173,7 +214,7 @@ class Britain:
     def read(self, u):
         """OUT for one draw."""
         share, dated, at_base, some = self.bogs(u)
-        w = self.w
+        self.share, w = share, self.w
         out = [100 * (share * w * on).sum() / (w * on).sum() for on in self.of.values()]
         if self.mapped is None:
             out += [np.nan] * 3
@@ -193,6 +234,7 @@ class Britain:
         curve = (np.minimum.accumulate(some, 0) * ww).sum(1)
         out.append(float(np.interp(-0.5, -curve / max(curve[0], 1e-9), GRID)) if curve[0] > 0 else np.nan)
         out.append(np.trapezoid(curve, GRID) / max(curve[0], 1e-9))
+        out += [100 * (self.deeper * w * on).sum() / (w * on).sum() for on in self.nations.values()]
         return np.array(out)
 
 
@@ -208,14 +250,15 @@ def _ready(b):
 
 
 def _read(u):
-    return WORK.read(u)
+    y = WORK.read(u)
+    return y, WORK.share.astype("f2")
 
 
 def many(b, us, cores=7):
     if len(us) < 50:
-        return np.stack([b.read(u) for u in us])
+        return tuple(np.stack(v) for v in zip(*((b.read(u), b.share.astype("f2")) for u in us), strict=True))
     with ProcessPoolExecutor(cores, initializer=_ready, initargs=(b,)) as pool:
-        return np.stack(list(pool.map(_read, us, chunksize=16)))
+        return tuple(np.stack(v) for v in zip(*pool.map(_read, us, chunksize=16), strict=True))
 
 
 def settle(b):
@@ -248,21 +291,40 @@ def draws(n, seed):
     return qmc.Sobol(len(INS), seed=seed).random(n)
 
 
-def bring(ground, model):
+def bring(ground, model, deep, england):
     g = load(ground)
-    with open(model, "rb") as f:
-        return g, pickle.load(f)
+    with open(model, "rb") as f, open(deep, "rb") as h:
+        return settle(Britain(g, pickle.load(f), pickle.load(h), england))
 
 
-def ensemble(ground, model, england, out, n=8192):
-    """Every whole draw read through the stand-in. No map read: place comes later."""
-    t, (g, m) = time.time(), bring(ground, model)
-    b = settle(Britain(g, m, england))
-    print(f"{b.live.mean():.0%} of fifths can hold bog; {time.time() - t:.0f} s")
-    u = draws(int(n), 11)
-    y = many(b, u)
-    np.savez_compressed(out, u=u, y=y)
-    print(f"{n} draws in {time.time() - t:.0f} s, on {len(b.s):,} squares")
+def ensemble(ground, model, deep, england, out, n=8192):
+    """Every whole draw read through the stand-in: as designed, with flows alone behind the leaks, and with half of each kind's error shared by all. No map read."""
+    t, b = time.time(), bring(ground, model, deep, england)
+    print(f"{b.live.mean():.0%} of fifths can hold bog; {time.time() - t:.0f} s", flush=True)
+    u, got = draws(int(n), 11), {}
+    for name, which, shared, size in (("", 0, 0.0, int(n)), ("_flows", 1, 0.0, int(n) // 4), ("_shared", 0, 0.5, int(n) // 4)):
+        b.which, b.shared = which, shared
+        got[f"y{name}"], got[f"share{name}"] = many(b, u[:size])
+        print(f"{size} draws{name}: {time.time() - t:.0f} s", flush=True)
+    b.which, b.shared = 0, 0.0
+    for mm in (0.02, 0.28, 1.0, 4.0):
+        b.fixed = mm
+        got[f"y_{mm}"], got[f"share_{mm}"] = many(b, u[: int(n) // 8])
+    print(f"one leak everywhere: {time.time() - t:.0f} s")
+    np.savez_compressed(out, u=u, s=b.s, w=b.w, base=b.base_mean, **{f"of_{k}": v for k, v in b.of.items()}, **got)
+
+
+def sobol(ground, model, deep, england, out, n=1024):
+    """Saltelli's design: first and total shares of variance of each input, and of all the leak's together."""
+    from scipy.stats import qmc
+
+    b = bring(ground, model, deep, england)
+    t, ab = time.time(), qmc.Sobol(2 * len(INS), seed=13).random(int(n))
+    first, second = ab[:, : len(INS)], ab[:, len(INS) :]
+    mixes = [np.where(np.isin(np.arange(len(INS)), j), second, first) for j in [[j] for j in range(len(INS))] + [LEAKS]]
+    y = many(b, np.concatenate([first, second, *mixes]))[0].reshape(len(mixes) + 2, int(n), -1)
+    np.savez_compressed(out, y=y)
+    print(f"{y.shape[0] * y.shape[1]} draws in {time.time() - t:.0f} s")
 
 
 def ridge(u, ok):
@@ -300,4 +362,4 @@ def hidden(path, truths=40):
 
 
 if __name__ == "__main__":
-    {"learn": learn, "ensemble": ensemble, "hidden": hidden}[sys.argv[1]](*sys.argv[2:])
+    {"learn": learn, "learn_deep": learn_deep, "ensemble": ensemble, "sobol": sobol, "hidden": hidden}[sys.argv[1]](*sys.argv[2:])
