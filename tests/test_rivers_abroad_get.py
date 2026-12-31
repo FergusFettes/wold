@@ -7,7 +7,7 @@ import pytest
 
 GET = runpy.run_path(str(Path(__file__).parents[1] / "experiments/rivers_abroad_get.py"))
 NAME = GET["PACKS"]["CAMELS-DE"]["name"]
-HEAD = "date,discharge_vol,discharge_spec,water_level,precipitation_mean,temperature_min,temperature_mean,temperature_max,humidity_mean,radiation_global_mean\n"
+HEAD = "date,discharge_vol_obs,discharge_spec_obs,water_level_obs,precipitation_mean,temperature_min,temperature_mean,temperature_max,humidity_mean,radiation_global_mean\n"
 
 
 @pytest.fixture

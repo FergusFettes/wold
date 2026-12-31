@@ -15,7 +15,7 @@ import requests
 
 TO = Path(__file__).parents[1] / "data/raw/rivers-abroad"
 PACKS = {
-    "CAMELS-DE": dict(url="https://zenodo.org/api/records/13837553/files/camels_de.zip/content", name="timeseries/CAMELS_DE_hydromet_timeseries_{}.csv", flow=["discharge_spec"],
+    "CAMELS-DE": dict(url="https://zenodo.org/api/records/13837553/files/camels_de.zip/content", name="timeseries/CAMELS_DE_hydromet_timeseries_{}.csv", flow=["discharge_spec_obs"],
                       weather=["precipitation_mean", "temperature_min", "temperature_mean", "temperature_max", "humidity_mean", "radiation_global_mean"]),
     "CAMELS-DK": dict(url="https://dataverse.geus.dk/api/access/datafile/83022", name="Gauged_catchments/CAMELS_DK_obs_based_{}.csv", flow=["Qobs"], weather=["precipitation", "temperature", "pet"]),
 }
