@@ -8,6 +8,7 @@ import csv
 import io
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -93,20 +94,28 @@ def take(z: zipfile.ZipFile, pack: str, kind: str, ids, split: Path, go: bool = 
             yield i, months(io.TextIOWrapper(f, "utf-8", newline=""), PACKS[pack][kind])
 
 
-def main(kind: str, split: str, go: bool) -> None:
+def rows(job) -> list[list]:
+    pack, kind, ids, split, go = job
+    with zipfile.ZipFile(io.BufferedReader(Far(PACKS[pack]["url"]), 1 << 19)) as z:
+        return [[i, m, v[0], *(f"{x:.4f}" for x in v[1:])] for i, by in take(z, pack, kind, ids, split, go) for m, v in by.items()]
+
+
+def main(kind: str, split: Path, go: bool) -> None:
+    """Four at once: the German basins in three parts, the Danish in one."""
+    if kind == "flow" and not go:
+        raise PermissionError("flow is shut until the GO")
+    ids = {pack: sorted(build(split, pack)) for pack in PACKS}
+    jobs = [("CAMELS-DE", kind, ids["CAMELS-DE"][k::3], split, go) for k in range(3)] + [("CAMELS-DK", kind, ids["CAMELS-DK"], split, go)]
+    with ThreadPoolExecutor(4) as ex:
+        got = list(ex.map(rows, jobs))
     for pack, p in PACKS.items():
-        ids = build(Path(split), pack)
-        if kind == "flow" and not go:
-            raise PermissionError("flow is shut until the GO")
         path = TO / f"{pack.lower()}_{kind}_build.csv"
-        with zipfile.ZipFile(io.BufferedReader(Far(p["url"]), 1 << 19)) as z, open(path.with_suffix(".part"), "w", newline="") as f:
+        with open(path, "w", newline="") as f:
             out = csv.writer(f, lineterminator="\n")
             out.writerow(["gauge_id", "month", "days", *p[kind]])
-            for i, by in take(z, pack, kind, ids, Path(split), go):
-                out.writerows([i, m, v[0], *(f"{x:.4f}" for x in v[1:])] for m, v in by.items())
-        path.with_suffix(".part").rename(path)
-        print(path.name, len(ids), "basins")
+            out.writerows(sorted(r for job, part in zip(jobs, got, strict=True) if job[0] == pack for r in part))
+        print(path.name, len(ids[pack]), "basins")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], "--go" in sys.argv[3:])
+    main(sys.argv[1], Path(sys.argv[2]), "--go" in sys.argv[3:])

@@ -1,3 +1,4 @@
+import io
 import runpy
 import zipfile
 from pathlib import Path
@@ -56,3 +57,17 @@ def test_flow_after_the_go(made_up):
 def test_no_wanted_column_is_a_flow():
     for p in GET["PACKS"].values():
         assert not any(k in c.lower() for c in p["weather"] for k in ("discharge", "level", "q", "flow", "dkm"))
+
+
+def test_side_by_side_takes_every_build_basin_once_and_no_other(made_up, tmp_path, monkeypatch, capsys):
+    main = GET["main"].__globals__
+    pack = (tmp_path / "pack.zip").read_bytes()
+    monkeypatch.setitem(main, "Far", lambda url: io.BytesIO(pack))
+    monkeypatch.setitem(main, "TO", tmp_path)
+    monkeypatch.setitem(main, "PACKS", {k: v | {"name": NAME, "weather": v["weather"] if k == "CAMELS-DE" else ["precipitation_mean"]} for k, v in GET["PACKS"].items()})
+    GET["main"]("weather", made_up[1], False)
+    german = (tmp_path / "camels-de_weather_build.csv").read_text().splitlines()
+    assert [r.split(",")[0] for r in german[1:]] == ["B1", "B2"]
+    assert "777" not in "".join(german)
+    with pytest.raises(PermissionError, match="GO"):
+        GET["main"]("flow", made_up[1], False)
