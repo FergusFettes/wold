@@ -34,6 +34,7 @@ def forest(store: Path, lines: Path, inputs: Path, run: Path) -> dict[str, np.nd
 
 
 def blown(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    _ = wold.storm.fifty_year_gust(x, y, 0.0, coast_km=10.0)
     return wold.storm.gust(wold.storm.fifty_year_gust(x, y, 0.0), wold.storm.rarity(1, 10)[3])
 
 

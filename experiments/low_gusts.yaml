@@ -1,0 +1,39 @@
+# British lowland winter gusts on MIDAS build stations from open NOAA ISD WMO SYNOP (90710 911ff).
+# Label: building (Tier 1 dev-panel only; part == "test", part == "sealed", Moor House, Cairn Gorm and Ireland stay strictly shut).
+status: building
+issue: "FergusFettes/wold#32"
+data:
+  source: "NOAA NCEI Integrated Surface Database (Public Domain), raw WMO FM-12 SYNOP Section 3 group 90710 911ff (hourly max 3-second gust in knots), October to March 1993 to 2024"
+  stations: "49 Great Britain lowland stations (<250 m) matched (<3 km) strictly to part == 'build' in checks/data/midas_split.csv; 32 have >=14 clean TAC-911 winters (1993-2024) and 28 in the modern post-MMS window (2003-2024)"
+  terrain: "OS Terrain 50 (Open Government Licence v3.0): 200 m hill_lift (wold.cut.hill_lift) and 1 km isotropic distance to sea"
+  qc: "reject individual raw SYNOP peaks >58 m/s, peaks >35 m/s with gust/10-min-mean >2.5, and uncorroborated >12 m/s jumps above the winter's second-highest gust above 40 m/s (removes 12 telemetry glitches; uses no ERA5)"
+why_earlier_sources_disagreed:
+  noaa_oc1_bug: "experiments/hill_gusts.yaml read ISD's OC1 field, which omits UK 911ff hourly gusts in most years and otherwise copies 910ff (10-minute gust): same-winter OC1 / 911 median is 0.940 (IQR 0.898-0.983, n=393 winters), biasing annual maxima 6 % low"
+  bufr_gap: "2015-2021 BUFR-ingested winters without 911ff average 0.874 of ERA5 (n=54) against 0.996 for TAC-911 winters (n=563) and are excluded"
+  instrument_shift: "UK Met Office replacement of legacy Munro Mk4/Dines anemographs with automated MMS/Vector 3-second moving averages lowered gust/10-min-mean (mean >= 10 m/s) across all six checked stations between 1993-1997 and 2008-2024 (Eskdalemuir 1.80 -> 1.62-1.66, Tiree 1.44 -> 1.40, Lerwick 1.46 -> 1.41, Valley 1.42 -> 1.36, Cranwell 1.45 -> 1.41-1.42, Camborne 1.64 -> 1.59-1.62), and lowered pooled TAC-911 / ERA5 from 1.072 (1993-1998, n=129) to 0.960-0.980 (2005-2024, n=464); Forestry Commission Bulletin 114 (1995) fig. 2.12 reflects pre-1994 records read by eye"
+results_1993_2024:  # low_gusts.py, n=32 build stations; Gumbel L-moments; 90% station bootstrap CI & 200 km N-band leave-region-out (LRO) delta vs default
+  spread_a_over_g50: "median 0.0718 (IQR 0.0637-0.0766), matching wold's gust_spread = 0.075"
+  baseline_constant: "rms50 0.130 (d=+0.0327, CI +0.0044..+0.0599), <=10% 17/32; rms10 0.131, <=10% 16/32; coast -0.095, inland +0.094"
+  old_altitude: "rms50 0.128 (d=+0.0303, CI +0.0070..+0.0523), <=10% 18/32; rms10 0.123, <=10% 17/32"
+  default_rise_1_04: "rms50 0.098, mean -0.013, median -0.0%, <=10% 22/32; rms10 0.097, <=10% 23/32; coast -0.037, inland +0.016"
+  opt_in_coast_bs6399: "rms50 0.093 (d=-0.0045, CI -0.0150..+0.0055, LRO -0.0105..+0.0001), mean +0.006, <=10% 20/32; rms10 0.091 (d=-0.0062), <=10% 25/32; coast +0.014, inland 0.000"
+  coast_rise_0_98: "rms50 0.094 (d=-0.0037, CI -0.0130..+0.0059, LRO -0.0058..-0.0022), <=10% 23/32; rms10 0.094, <=10% 25/32"
+  shelter_low_0_10_s1: "rms50 0.099 (d=+0.0019, CI -0.0087..+0.0111), rms10 0.101 (d=+0.0042); helps Aviemore (+15.9% -> +6%) but hurts mountain-wave valley Capel Curig (-18.1% -> -25%) and headland St Catherine's Point; rejected"
+  shelter_low_0_15_s2: "rms50 0.103 (d=+0.0050, CI -0.0138..+0.0201), rms10 0.106 (d=+0.0087); rejected (also worsens German build valleys 0.053 -> 0.075)"
+  higher_rise_1_16_b114: "rms50 0.137 (d=+0.0390, CI +0.0119..+0.0632, LRO +0.0272..+0.0504), mean +0.096, <=10% 14/32; rms10 0.129, <=10% 14/32; falsifies the 10-13% low-bias claim"
+  three_check_5_4_stations:
+    Larkhill: "n=23, obs50 36.0 m/s, default 36.0 (+0.0%), coast 35.4 (-1.7%); obs10 31.0, default 31.6 (+1.7%), coast 31.0 (-0.0%)"
+    Eskdalemuir: "n=32, obs50 36.0 m/s, default 38.7 (+7.6%), coast 38.2 (+6.3%); obs10 32.3, default 33.9 (+5.0%), coast 33.5 (+3.8%)"
+    Tiree: "n=32, obs50 43.3 m/s, default 45.5 (+5.2%), coast 48.0 (+11.0%); obs10 39.1, default 39.9 (+2.0%), coast 42.1 (+7.6%)"
+results_2003_2024:  # modern post-MMS 3-second gusts, n=28 build stations
+  spread_a_over_g50: "median 0.0698 (IQR 0.0606-0.0769)"
+  baseline_constant: "rms50 0.118 (d=+0.0162), rms10 0.121 (d=+0.0216)"
+  old_altitude: "rms50 0.139 (d=+0.0378), rms10 0.132 (d=+0.0329)"
+  default_rise_1_04: "rms50 0.102, mean +0.017, median +4.5%, <=10% 19/28; rms10 0.099, <=10% 20/28; coast -0.015, inland +0.051"
+  opt_in_coast_bs6399: "rms50 0.100 (d=-0.0013, CI -0.0114..+0.0096), mean +0.033, <=10% 14/28; rms10 0.095 (d=-0.0037), <=10% 22/28; coast +0.037, inland +0.035 (gap 6.6 -> 0.2 pp)"
+  coast_rise_0_98: "rms50 0.095 (d=-0.0061, CI -0.0154..+0.0031, LRO -0.0079..-0.0042), rms10 0.093 (d=-0.0060)"
+  higher_rise_1_16_b114: "rms50 0.161 (d=+0.0595, CI +0.0342..+0.0809), mean +0.126, <=10% 9/28"
+decision:
+  - "Keep the release default (gust_rise=1.04, gust_spread=0.075, no negative-lift shelter) pinned; raising gusts by 10-13 % to match pre-1995 Bulletin 114 curves is falsified on modern British 3-second gusts."
+  - "Add opt-in coastal exposure (storm.near_sea and coast_km in storm.fifty_year_gust, BS 6399-2:1997 table 4, off by default), which closes the 5-7 pp coast-vs-inland bias gap and trims RMS by 0.004-0.006 (90 % CI spans zero)."
+  - "Next step: cross-check against Met Office qc-version-1 MIDAS Open mean-wind build stations (FergusFettes/swarm#49), then freeze a replacement Check 5.4 and forecast before any Tier-2 confirmation on part == 'test'."
