@@ -1,0 +1,108 @@
+status: building
+question: When can monthly water hide drought onset? Synthetic only, issue 94.
+run: |
+  uv run python experiments/groundwater/stress_days.py
+  uv run python experiments/groundwater/stress_days.py stress.npy
+design: |
+  Batch a010d9a. Seeds 0..31 each supply the same four years of lognormal
+  monthly multipliers (mound_slope.rains) to all arms. Mean rain targets
+  500/650/800/1000/1300/1800/2400 mm per year span dry to wet Britain.
+  No site data. PET 500 mm/year, seasonal cosine, all rain, grass demand,
+  no interception. Three prior years at 40 or 160% rain, six consecutive
+  wet bins per month, daily steps and full access. Copy that January state
+  into every comparison. Same six equal showers in year four, consecutive
+  or five bins apart, random phase modulo month (clusters can wrap).
+  Loam at 10/20/30/50/75/100/150 cm, no water table. Engine simple soil
+  with one or the usual four equal steps per month, checked against
+  Engine.year. Compare 30 day bins per 30.5-day month and 16 or 32 steps
+  per bin, uniform within each wet bin. Score daily sums even at fine steps.
+  April-November (TAS >= 5.5 C) ratio of summed uptake to summed demand as
+  for aet_pet_tm. First bin below each cut, number below it. First unmet
+  uses 1 minus 1e-9. Assign a monthly ratio to every bin of its month,
+  giving monthly detection the earliest possible date. A month-end report
+  adds 29 bins. A missing crossing never contributes to lead time.
+peat: |
+  Separate fixed 30 cm peat, three slopes and lengths from empty_bog.HILLS.
+  Engine detailed soil (all in top layer), spill first. Isolate perched
+  water, no regional supply, no moss demand reduction. Saturation refill
+  unchanged. Full access, sharp tips at 25 cm or root share below water
+  from Engine beta, each with and without rise. Only direct draw varies.
+  Full roots already touch any perched water. Sharp tips allow rise_max
+  across the gap, gradual roots use climb on residual demand. Dry means
+  below half soil capacity. Take start-of-step depth capped at the floor
+  into peat.thicken at 8 C for one year. This isolates the depth effect,
+  with no feedback on storage or claim about long-term peat accumulation.
+one_month: |
+  Full 10 cm loam, July PET, 1..60 mm rain in 1 mm increments crossed
+  with all 30 phases. At 32 steps per bin, just 1/1800 pairs had uptake
+  within 0.01 mm and at least five days' difference below 0.70. With
+  31 mm rain starting day 9, scattered vs clustered gave 41.2766 vs
+  41.2847 mm, first crossing day 7 vs 4, 24 vs 19 days below, drainage
+  0 vs 4.4844 mm. Earlier onset need not mean longer stress.
+loam: |
+  Daily minus monthly (four equal steps), 6272 pairs. Seasonal index
+  mean -0.0865 (seed means -0.1011 to -0.0726), absolute shift >0.03
+  in 2609 (64..94 of 196 per seed). Against one step -0.0656, 2948.
+  Below 0.70 for 23.09 extra bins (19.74..28.65). Among pairs with both
+  crossings, positive lead means daily earlier. No monthly-only hits.
+  Cut     daily only   both   earlier   median lead   extra bins (mean)
+  unmet      2151      2700     1720         12           17.56
+  0.37       2376        96       76         32.5         18.66
+  0.50       2576       494      419         28           21.63
+  0.60       2526       956      814         25           23.47
+  0.70       2492      1428     1203         23           23.09
+  At 0.70 with a single monthly step, daily alone 1876, monthly alone
+  2, both 2044, median lead 28. Thresholding the whole seasonal ratio
+  instead changes sides in 0/448/542/922 pairs at the four cuts (four steps).
+map: |
+  Percent shifting by >0.03, 64 pairs per cell. Columns in increasing depth
+  order as above. Scattered left, clustered right. A full shallow bucket
+  loses a burst to drainage and can run short between showers even at high
+  annual rain. These are frequencies in the design, not areas of Britain.
+   500    0 0 0 0 0 0 0     100 100 100  78 66 50 27
+   650   25 0 0 0 0 0 0     100 100 100  91 78 69 25
+   800   66 0 0 0 0 0 0     100 100 100 100 91 53  6
+  1000   94 6 3 0 0 0 0     100 100 100 100 94 22  0
+  1300  100 0 0 0 0 0 0     100 100 100 100 75  9  0
+  1800  100 0 0 0 0 0 0     100 100 100 100 72  3  0
+  2400  100 0 0 0 0 0 0     100 100 100 100 72  3  0
+resolution: |
+  Mean absolute differences against 32 steps per bin. Monthly uptake and
+  external drainage in mm, annual peat increment in mm (full access).
+  Schedule        loam uptake/drain    peat uptake/drain/growth
+  four/month       3.392  6.094         1.027  8.280  0.01325
+  daily            0.178  0.154         0.095  1.213  0.00573
+  16/day           0.004  0.003         0.003  0.049  0.00019
+  Daily differs from fine by >0.03 in 2 loams and zero peats. Daily misses
+  the first trace of unmet demand by a median one bin late on loam. At
+  0.70 median lead is zero but daily alone flags 65 and fine alone one.
+  Halving from 32 to 16 changes 17 loam onset dates including two lost
+  crossings at 0.70. The fine run is a numerical reference only.
+rain: |
+  At 32 steps/bin clustered minus scattered on loam gives -0.149 seasonal
+  ratio (-0.176 to -0.115 by seed), +39.79 bins below 0.70 (33.67..47.72).
+  In 9/3136 pairs seasonal ratios differ by <0.001 yet duration differs by
+  at least a week. Peat gives +12.30 bins (2.14..19.52), mean absolute
+  growth difference 0.0208 mm/year, uptake 1.78 and drainage 12.24 mm/month.
+roots: |
+  Dry starts 255/672 after dry histories, 0/672 after wet, none with
+  perched water. During the season 19482/129414 dry bin starts had perched
+  water under full access, only 188 above 25 cm. Against full at 32 steps
+  per bin (2688 pairs each), mean extra bins below 0.70, count changing
+  duration, count shifting seasonal ratio by >0.03, largest absolute
+  growth shift in mm/year. Full with rise exactly repeats full without.
+  sharp             1.013  622  30  0.00519
+  sharp + rise      0.706  738   4  0.00454
+  gradual           0.751  666   4  0.00449
+  gradual + rise    0.667  738   4  0.00437
+decision: |
+  Retain daily uptake and demand or first crossing and duration by cut
+  for drought work alongside water depth for peat. Depth alone cannot
+  recover storm timing. None of the root substitutions flipped any of
+  the four seasonal threshold decisions. Keep them experimental. A
+  duration rule could distinguish otherwise similar seasons, but no
+  tree response or seedling deaths were tested. Leave interfaces alone.
+cost: |
+  Compute job stress94sync, 92 s CPU box wall time, 644 MB peak, 32 seeds.
+  Local replay for rows (job returned only log), same 112000 rows and
+  maximum absolute monthly soil or perched budget residual 1.60e-11 mm.
