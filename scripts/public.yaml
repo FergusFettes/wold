@@ -278,6 +278,7 @@ waits:
   experiments/perched.*: works on single soil pits, which stay till orch says otherwise
   experiments/split_soil.*: the same, by perched.py
   experiments/take_back.*: the same, by split_soil.py
+  experiments/grass_roots.*: the same, by perched.py
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
   experiments/perched_chalk.*: the same

@@ -1,0 +1,39 @@
+# Grass on grass's own roots, over every open water score. Rule and forecast written before any score was run
+status: building
+question: wold gives every plant the roots of a broadleaf forest. What does each open water score do when grass has the roots of grass?
+data: "every set is spent or a building half (exposure ledger, tier 1). No number here was fitted"
+run: "uv run python experiments/grass_roots.py PART, as its first lines say"
+
+roots:  # Jackson et al. 1996, table 1, read in print. Share of roots above d cm: 1 - beta^d
+  temperate deciduous forest: {beta: 0.966, r2: 0.97, over 0.3 m: 0.65, 95 % within: 0.87 m}
+  temperate grassland: {beta: 0.943, r2: 0.88, over 0.3 m: 0.83, 95 % within: 0.51 m}
+  crops: {beta: 0.961, r2: 0.82, over 0.3 m: 0.70}
+  conifers: {beta: 0.976, r2: 0.93, over 0.3 m: 0.52}
+  care: "root mass, not what roots drink; a whole world of grass, not British pasture"
+
+option: "Engine(roots='cover'), off by default. Grass told no crowns takes 0.943; all else keeps 0.966"
+where the number is read:
+  share of the soil's draw taken from the top layer (core `_derive`): "changes. Used by two-layer soil (`detailed`) and by soil parted at a tight layer (`split_soil`) alone"
+  roots under water (core `_months`, `wetness`): "changes. The output only; it slows nothing"
+  nutrients taken from each layer (chemistry.py): "should change under grass, but does not yet: the chemistry is not told its cover"
+  how far water climbs to the roots: "does not read it. It goes by the depth of the soil"
+  soil of one store (`simple`, `fine`): "does not read it. Its water cannot change; its `wetness` can"
+  crowns that come and go (canopy on or grass): "keeps 0.966 for now. It should be blended by crown cover, and is not"
+
+rule:
+  a score is: "better or worse if nine in ten of the differences, whole blocks of places drawn again, lie on one side of nought. Else no change. Where there are too few places to draw, the figure alone is given"
+  all go in: "every score of the brief, whatever it says"
+
+forecast:
+  check 2.4, building wells: "no change in the class of summer depth, under 0.01. Two-layer soil with more of its draw at the top leaves more water to drain: the table some 0.05 m nearer in summer where it is shallow"
+  rivers, build gauges: "yearly flow up 5 to 15 mm. Winter over summer no change, or a little better in the dry east"
+  500 Dutch wells: "tables nearer the ground by under 0.05 m. They stand too deep in summer, so a little better"
+  five floodplains, one-sided: "under 0.03 m, no change"
+  Hunworth as scored: "the same digits, by construction: one store. With two layers under 0.05 m"
+  Wicken's fen: "the same digits, by construction. With two layers under 0.03 m"
+  pits, soil whole: "ranks move under 0.01"
+  pits, soil split: "wet share a little less in summer; ranks move under 0.01"
+  COSMOS soil water: "one store the same digits. Two layers: the top 0.3 m follows the months better, by 0.01 to 0.03; the whole soil no change"
+  yearly evaporation of grass: "5 to 20 mm less under 800 mm of rain, under 2 mm less over 1,500. The driest year of ten loses about twice that"
+  drought, drawn over asked: "down 0.01 to 0.04 under 700 mm, nought in the wet west"
+  roots under water: "less wherever the table is under the ground; a third less in the middle"
