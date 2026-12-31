@@ -4,6 +4,7 @@ WOLD_RAW_PATH set, NUMBA_NUM_THREADS=1. The wells' file is in copyright: nothing
 uv run python experiments/wet_layer.py depths UNITS LANDIS_FOLDER            how deep the layer lies in the building pits, by kind of ground
 uv run python experiments/wet_layer.py rehearse PATHS                        the scorer on made-up wells: could a true candidate pass?
 uv run python experiments/wet_layer.py score PATHS
+uv run python experiments/wet_layer.py parts PATHS                           after the score: how much of the miss is the leak, the months, the map
 uv run python experiments/wet_layer.py rivers PATHS BASINS.npz FLOWS ARM     ARM: none | sourced | LEAK:DEPTH. Some minutes an arm on one core
 uv run python experiments/wet_layer.py plains PATHS LEAK:DEPTH               the five floodplains of dry_tubes.yaml: does their water move?"""
 
@@ -159,6 +160,65 @@ def score(j: Judge):
         print(f"   {z:4.2f} " + "".join(f"{np.abs(j.grid[k, z] - j.seen).mean():6.0f}" for k in LEAKS))
 
 
+def in_bursts(j: Judge, leak, depth, seed, cut=10):
+    """The rows' days with each month run as `cut` short ones, its rain dealt to its days in bursts (as wet_days.step), and the water kept at the end of each. The same months' totals."""
+    from wold.engine import Engine, core
+    from wold.engine import water as eq
+    from wold.engine.core import EMPTY_MM, STEPS
+
+    s, rng = j.s, np.random.default_rng(seed)
+    n, days, years = np.arange(len(s.at)), 30, wd.LAST - wd.FIRST + 1
+    mean = {k: s.g[k].astype(float) for k in ("tas", "pr", "pet")}
+    e = Engine(layered(s.p, j.unit, leak, depth), ["detailed"], ["simple"], ["off"], cover="grass", steps=STEPS | {"detailed": 4}, **HOW)
+    was, held, table = (core.DAYS, eq.DAYS), [], []
+    core.DAYS, eq.DAYS = was[0] / cut, was[1] / cut
+    try:
+        for y in range(-3, years):
+            for m in range(12):
+                t = mean["tas"][:, m] + (s.weather["tas"][y, :, m] if y >= 0 else 0)
+                pr, pet = (mean[k][:, m] * (s.weather[k][y, :, m] if y >= 0 else 1) for k in ("pr", "pet"))
+                burst = (rng.gamma(0.5, 2, days) * (rng.random(days) < 0.5)).reshape(cut, -1).sum(1) + 1e-9  # one weather for all places
+                for b in burst / burst.sum():
+                    e.month(t[None], (pr * b)[None], (pet / cut)[None])
+                    if y >= 0:
+                        held.append(e.state["held"][0, n, s.hab].copy())
+                        table.append(e.state["table"][0].copy())
+    finally:
+        core.DAYS, eq.DAYS = was
+    if np.abs(e.residual()).max() > 1e-6:
+        raise ValueError("the books do not balance")
+    held, table = np.stack(held, 1), np.stack(table, 1)
+    deep = np.maximum(s.p.height[n, s.hab][:, None] - table / (1000 * e._yield[:, None]), 0)
+    base = e._base[n, s.hab][:, None]
+    z = np.where((base > 0) & (held > EMPTY_MM), np.minimum(base - held / (1000 * e._held_yield[n, s.hab][:, None]), deep), deep)
+    d = wd.count(z[:, 6 * cut : -6 * cut].reshape(len(n), years - 1, -1))
+    return j.mean(s.of(j.rows, d))
+
+
+def parts(j: Judge):
+    """After the score. Each fault taken away in turn, by an answer no rule could know, so each is the most that mending it could give."""
+    (leak, depth), real = j.learnt(j.seen)[2], j.seen
+    now, base = j.grid[leak, depth], j.line(real)
+    off = ~np.isin(j.s.land[j.here], ("riverbank", "floodplain"))
+    named = np.isin(j.unit[j.here], TIGHT) & off
+    size = lambda v: np.abs(v - real).mean(0).round(0).tolist()  # noqa: E731
+    print(f"  mean miss within 40 | 70 cm: the line {size(base)}, learnt {size(now)}, {leak} mm a day at {depth} m")
+    units, j.unit = j.unit, np.full(len(j.unit), "till")
+    every = j.told((leak, depth))
+    j.unit = units
+    either = np.where((np.abs(every - real).sum(1) <= np.abs(j.wold - real).sum(1))[:, None], every, j.wold)
+    print(f"  the map: a layer under all {off.sum()} places off the river, for {named.sum()} named tight {size(every)}; under those that want one and no others {size(either)}")
+    far = np.array([np.abs(v - real).sum(1) for v in j.grid.values()])
+    own = np.array(list(j.grid.values()))[far.argmin(0), np.arange(len(real))]
+    print(f"  the leak and depth: each place its own best of the {len(j.grid)} pairs {size(own)}; on the {named.sum()} with a layer {np.abs(own - real)[named].mean(0).round(0)} for {np.abs(now - real)[named].mean(0).round(0)}")
+    which = np.array([list(j.grid)[i][0] for i in far.argmin(0)])[named]
+    print("     the leaks they pick, a quarter, middle, three quarters:", np.quantile(which, [0.25, 0.5, 0.75]))
+    gusty = np.stack([in_bursts(j, leak, depth, k) for k in range(3)])
+    print(f"  the months: rain by the day, water kept each 3 days, same leak and depth {size(gusty.mean(0))} ({[size(v) for v in gusty]}); it moves a place's days by {(gusty.mean(0) - now).mean(0).round(0)} in the mean, {np.abs(gusty.mean(0) - now).mean(0).round(0)} in size")
+    for k, z in ((1.0, 0.5), (2.0, 0.5), (1.0, 0.65), (0.7, 0.8), (3.0, 0.5)):
+        print(f"     and with {k} mm a day at {z} m {size(in_bursts(j, k, z, 0))}, by the month {size(j.grid[k, z])}")
+
+
 def rivers(paths, basins, flows, name):
     import engine_rivers as er
     import rivers_data as rd
@@ -183,7 +243,20 @@ def rivers(paths, basins, flows, name):
         return engine(p, *args, **kw) if a is None else engine(layered(replace(p, slope=np.repeat(steep[:, None], p.area.shape[1], 1)), u, *a), *args, **kw, **HOW)
 
     wold.engine.Engine = with_layer
-    wr.to_year = lambda m, y: (raw.append(m), to_year(m, y))[1]
+
+    class Kept:
+        """The scaled months, which also keep the unscaled ones by basin when the check gathers its squares."""
+
+        __array_ufunc__ = None
+
+        def __init__(self, m, y):
+            self.m, self.scaled = m, to_year(m, y)
+
+        def __rmatmul__(self, w):
+            raw.append(w @ self.m)
+            return w @ self.scaled
+
+    wr.to_year = Kept
     er.land_of = lambda ids, part="build": None
     root = Path(er.__file__).parent
     r = er.run("full", cards.Data(root / "data", "build"))
@@ -239,4 +312,4 @@ if __name__ == "__main__":
     elif what == "plains":
         plains(rest[:4], rest[4])
     else:
-        {"rehearse": rehearse, "score": score}[what](Judge(*rest[:4]))
+        {"rehearse": rehearse, "score": score, "parts": parts}[what](Judge(*rest[:4]))

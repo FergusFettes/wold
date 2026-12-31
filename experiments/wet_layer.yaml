@@ -1,5 +1,5 @@
 # Can water on a tight layer tell wet days better than rain does? One candidate from sources, one with two learnt numbers. Marks first
-status: "marks and forecast written 31 December 2026, before either candidate was run on the wells"
+status: "SCORED once, 31 December 2026: both candidates FAIL on the wells. The learnt one does the rivers no harm and mends part of their season. Marks and forecast frozen in 8bcfa12"
 issue: 8
 question: "wet_days.yaml found no water where soils hold it up from above, and a line through each year's rain nearer than every arm of wold. Does a layer under ground that wold's maps call tight beat that line, and what does it do to rivers?"
 label: building
@@ -32,3 +32,45 @@ forecast:
   learnt: "FAILS, 55 and 60. Some 1.5 mm a day at 0.5 m. Odds of meeting the mark 1 in 10"
   rivers, sourced: "months nearer, 0.225 to 0.20, as water runs off sooner; summer's share worse, by 0.03; 20 mm a year more flow, for roots get less"
   rivers, learnt: "between the two"
+
+result, wells:  # 57 places, 19 squares. Within 40 | 70 cm: right within 45 days, mean miss in days; share of redrawn squares in which the miss is less than the line's, 90 % asked
+  the line through each year's rain: "54 %, 49 | 60 %, 51"
+  wold as it is: "32 %, 89 | 19 %, 133; 0 % | 0 %"
+  sourced, 0.3 mm a day: "18 %, 144 | 14 %, 119; 0 % | 0 %. Too wet by 117 and 77 days"
+  learnt: "53 %, 54 | 58 %, 62; 20 % | 8 %. 1.5 mm a day at 0.5 m, the same pair whichever square is left out. Too dry by 16 and 18 days"
+  mark: "FAILS, both. The learnt one comes within 5 (-6 to +15) and 11 (-2 to +22) days of the line, so it is not shown to be worse either"
+  where it lies: "38 of the 57 places stand on the layer: learnt 52 and 48 there, the line 49 and 42, wold as it is 104 and 155"
+
+result, rivers:  # 195 build gauges, check 3.16's way. None, sourced, learnt
+  months out, middle river: [0.225, 0.168, 0.191]
+  winter over summer, times out; share within 1.5: ["1.27; 0.70", "1.38; 0.59", "1.21; 0.73"]
+  June to August as a share of the year's mean, 0.48 measured: [0.40, 0.38, 0.43]
+  its miss, middle river: [0.083, 0.109, 0.066]
+  lowest month, 0.42 measured: [0.30, 0.30, 0.34]
+  the year's flow, mm, less measured, and middle size of the miss: ["-67; 91", "-54; 86", "-64; 92"]
+  rivers with nothing in summer: [5, 15, 5]
+  under 800 mm of rain, 30 rivers, months out; summer's miss: ["0.63; 0.35", "0.49; 0.52", "0.55; 0.32"]
+  marks: "learnt MET: the year loses 1 mm, nothing else is lost. Sourced FAILS: summer's share is worse by 0.026 and ten more rivers run dry in summer, though its months are the best of the three"
+  care: "3.16's own mark, months within 0.13, is met by none. The map's rule has 0.12. 43 % of the basins' squares have the layer"
+result, floodplains: "MET. 0.008 m at most by either candidate, at Robberby; nothing at the other four"
+
+what the miss is made of, after the score:  # each fault taken away by an answer no rule could know, so the most that mending it could give. Learnt candidate, 54 | 62; the line, 49 | 51
+  the leak: >
+    The most of it. If each place had its own best leak and depth the 38 on the layer would miss by 10 and 9 for 52 and 48. That flatters, as two numbers are set to two at each place, but the leaks they pick are not wild: 0.7, 1.0 and 1.5 mm a day at the
+    quarters and middle. One number for all clay is what fails, and no map here tells one clay's leak from another's
+  the map: "some. A layer under all 48 places off the river, not the 38 named tight, gives 50 | 54; under just those that want one 50 | 51. So the ten left out were wet too, and wold's names do not find them"
+  the months: "little. Rain dealt by the day and the water kept each 3 days gives 50 | 63 with the same leak and depth. It moves a place's days by 13 and 21 in size, but not towards the wells"
+  and rain does the work: "a line that knows no soil is as near as any of these, so the wells differ among themselves more by the year's rain than by anything wold's maps say of their ground"
+
+against the forecast:
+  right: "both fail; 1.5 mm a day at 0.5 m; 54 and 62 for 55 and 60. Sourced months better, summer worse"
+  wrong: "sourced far wetter than told, 144 and 119 for 90 and 70. Its year gained 13 mm for 20. The learnt candidate helps summer too, where I looked for something between no layer and the sourced one"
+
+what this says:
+  - "the leak that clay's own subsoil lets down, 0.01 to 1 mm a day, floods these places far too long. The wells want 1 to 2. By Marks et al. most of the spare rain on till leaves sideways, and wold has no furrow or ditch nearer than its streams, hundreds of metres off. So 1.5 is not a leak but a stand-in for that, and may not be told as clay's own"
+  - "the held wells are not asked for: the mark is not met"
+  - "worth a look of its own, on rivers: the learnt layer, set on wells alone, takes 0.03 off the middle river's months and helps summer. It was not aimed at them. A finding, not a change"
+limits:
+  - "the leak was seen on these wells before, and 57 places in 19 squares could tell a true layer from the line only where a place's own miss is not much over 60 days"
+  - "`split_soil` was taken for both and not tried without. The whole of tight ground has the layer, where 54 % of pits do"
+  - "dry, clayey England; crops run as grass; undrained means that no drain was seen"
