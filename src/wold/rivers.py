@@ -628,7 +628,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
     z = os_terrain50(raw, fine).astype("float32")
     say("terrain")
-    high, land = block_mean(np.nan_to_num(z).astype(float), round(1000 / RES)), np.isfinite(block_mean(z, round(1000 / RES)))
+    high, land = block_mean(np.nan_to_num(z).astype(float), round(1000 / RES)), block_mean((z > 0).astype(float), round(1000 / RES)) > 0  # at or under 0 m it is sea, as in `ashore`
     clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1], (land, high) if coast == "carried" else None)
     years, off = None, land & ~np.isfinite(clim["dtr"]).all(-1)  # `dtr` is not carried by climate_fields: these squares are past the grids' end
     if waits == "recorded":

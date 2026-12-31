@@ -2,7 +2,7 @@
 
 uv run python experiments/coast_air.py forecast STORE LINES     from the old lines and the store alone; no new line is cut, no flow of a gauge is read
 uv run python experiments/coast_air.py lines FOLDER flat|carried [stem|lowest]     cuts the national lines, never over a file that is there
-uv run python experiments/coast_air.py result STORE PUBLISHED FLAT CARRIED"""
+uv run python experiments/coast_air.py result STORE PUBLISHED AGAIN FLAT CARRIED"""
 
 import csv
 import sys
@@ -107,13 +107,19 @@ def lines(folder, coast, beds="stem"):
     print(out.name, flush=True)
 
 
-def result(store, before, flat, carried):
-    """The new lines beside the published ones, and both at the build gauges."""
-    old, n = (rivers.Network.load(p) for p in (before, carried))
-    print(f"the old way, cut again: {rivers.Network.load(flat).name()}, published: {old.name()}; the file to the byte: {Path(flat).read_bytes() == Path(before).read_bytes()}")
+def parts(name, old, n):
+    print(name)
     for k in ("cell", "down", "area_km2", "z", "floor", "reach", "slope", "flow"):
         a, b = getattr(old, k), getattr(n, k)
         print(f"  {k}: " + ("the same to the bit" if np.array_equal(a, b) else f"{(a != b).reshape(len(a), -1).any(1).sum():,} pixels differ"))
+
+
+def result(store, published, again, flat, carried):
+    """The old way cut again beside the published lines; then the coast's weather alone, beds by today's rule on both sides; and the build gauges."""
+    was, old, n = (rivers.Network.load(p) for p in (published, flat, carried))
+    print(f"published {was.name()}, cut again by the old ways {rivers.Network.load(again).name()}, flat {old.name()}, carried {n.name()}")
+    parts("published against flat, the beds of issue 109", was, old)
+    parts("flat against carried, the coast alone", old, n)
     f = fetch(BRITAIN, "open", store).fields
     had = np.isfinite(hadukgrid(Raw.default(download=False), rivers.Grid("EPSG:27700", 1000.0, *BRITAIN))["tas"]).all(-1)
     land = np.nan_to_num(f["land_fraction"]) > 0
