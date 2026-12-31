@@ -6,8 +6,8 @@ authors:
   - family-names: Fettes
     given-names: Fergus
     affiliation: Independent Researcher, Glasgow, UK
-version: 0.1.0
-date-released: 2026-12-26
+version: 0.2.0
+date-released: 2026-12-31
 license: Apache-2.0
 repository-code: https://github.com/FergusFettes/wold
 keywords:
@@ -26,6 +26,6 @@ references:
     authors:
       - family-names: Fettes
         given-names: Fergus
-    version: v1
+    version: v2
     license: CC-BY-4.0
     url: https://huggingface.co/datasets/fergusfettes/wold-gb
