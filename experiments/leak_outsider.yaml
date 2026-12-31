@@ -216,3 +216,22 @@ fourth round, results:
   sources that might tell before a field is walked: >
     Countryside Survey's vegetation plots, open by DOI for 1978 (10.5285/67bbfabb-d981-4ced-b7e7-225205de9c96) and 2007 (10.5285/57f97915-8ff1-473b-8c77-2564cbd747bc), 16,992 plots by 2007 (Wood et al. 2017, search summary; https://essd.copernicus.org/articles/9/445/2017/). Whether bog plots have moss cover was not seen, and nothing was opened. It needs dealing first.
     A survey of 56 European bogs (https://www.nature.com/articles/s41467-017-01350-5), found by title and summary, not opened: it may hold shut sites
+  mended after the coordinator's rerun: >
+    Two sentences above are too strong and are kept as written. "Under 13, -0.01": only with height left out; at like height Scotland falls under 13 too, -0.44 (-0.65 to -0.24). "One curve": July cuts under 1 % of the misfit in Scotland, and Wales's range is too wide to say. The warm edge is mainly England's
+
+fifth round:  # leak_moss.py, beside this file. Written before any run of it. No plant value of the survey is read by it or by me
+  asked: "could Countryside Survey 2007's moss cover, with July known only as the mean of land class within county, support or refute mosses that give way to warmth? And do the driest summers stand in for July"
+  held: "310 build squares by county, class and zone, of which 20 lie in England's uplands, 35 in Wales's, 23 in Scotland's true uplands and 52 in its middle uplands and islands (bog-moss-build-squares.csv, which holds no plant value)"
+  stand-in for classes: >
+    The land class map waits on a licence. In its place, squares of each nation gathered by likeness (k-means) into as many classes as the survey names there, 21, 8 and 17: once by height, slope, rain, warmth of July and January and place, once with warmth left out. Counties from the nearest of Ordnance Survey's open names, joined to the survey's own
+  bog-like ground: "never-ploughed building squares with a fifth or more deep peat"
+  claim: >
+    Moss cover on bog falls 18 points for each degree of July over 13, beside rain and nation. Support: the slope's 5 to 95 % range lies wholly under half the fall that would be seen; refute: wholly over that half. A count is enough if each verdict, when true, comes nine times in ten.
+    Spread of moss cover about its line is not known to me and is not read: 20 points between squares and 25 between plots of one square are taken, and 15 and 30 between squares tried
+  claim, mark: "if the count needed is over twice the bog-like squares the build half can hold, it cannot refute, and we do not open it"
+  claim, forecast: "a square's July lies 0.6 degrees from its class mean; the fall is flattened little, to 0.8 or more, since a mean of a group blurs and does not bias; but the spread of July left is about 0.5 degrees, so some 200 squares are needed and some 60 are there. Not opened"
+  dry years: >
+    Thirty summers, 1981 to 2010, Met Office 12 km rain and warmth by the month (on no shut list; the 5 km set is left alone, since part of it judges snow), each year's share of the mean laid on the 1 km means. Evaporation of a year moves 9 % for a degree from its mean.
+    Rain alone: the driest three summers; the driest two months running, three worst years; how uneven summers are. Rain less evaporation: the driest three summers; the deepest running lack of water, three worst years; share of summer months with a lack
+  dry years, mark: "a measure stands in for July if in England it cuts the misfit as much as July and July beside it loses half. The rain-only measures are the clean test: evaporation has July inside it"
+  dry years, forecast: "rain alone does not: cuts 15 % for July's 27, July loses under a tenth. With evaporation: 22 %, July loses a third. FAILS"
