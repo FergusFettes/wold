@@ -1,0 +1,45 @@
+# One table that drains by the square of what it holds: slow when low, quick when full. Slice 15, on paper. Label: building
+status: "STOPPED at step 2, 31 December 2026. No river scored, no well read, nothing in the engine"
+question: "Levels in wells turn early and the river map's rivers rise late. Could one table that sheds quickly when full and slowly when low give both?"
+premise withdrawn: "that levels turn early. hillwater withdrew it on 31 December, before this was committed: those wells ran on wold's evaporation by warmth, which comes a month late, and these rivers on the sun. The wells are being run again. So the square is judged here for the rivers alone, and nothing below rests on when levels turn"
+tried before: "in part. The table with two outlets (two_outlets.yaml, dutch_table.yaml) is also slow when low and quick when full, with three numbers set on rivers. It beat wold on Dutch wells and lost to a straight line. The square, with no number set, was not tried"
+rule: "q = s^2 / k (Boussinesq, a free table on a level floor; Brutsaert and Nieber 1977, named from memory, not read here). Flow falls away at a pace sqrt(k / q) / 2 days: quick at high flow, slow at low"
+the one constant: # 45 days (Brutsaert 2008, secondhand as in wold) at which flow?
+  low flow: "RIGHT by its source: his 45 days are read from the lowest flows. Taken as half the mean. Then the pace is 32 days at the mean"
+  the mean: "45 there, 64 at half of it"
+  high flow, twice the mean: "45 there, 64 at the mean, 90 at half. No source for it"
+fed by: "what leaves the soil in fields_abroad's judged arm, 401 build rivers, each river's own"
+result:  # April and May, July and August, September to November, over the mean month; level's highest, days after 45 days throughout; its yearly swing over that
+  Germany:
+    measured, from fields_abroad:  [0.98, 0.53, 0.67]
+    leaves the soil:               [0.36, 0.44, 1.07]
+    42 % waits 122 days:           [0.72, 0.57, 0.93, 27, 0.64]
+    45 days throughout, wold's table: [1.05, 0.43, 0.73, 0, 1.00]
+    square, 45 at low flow:        [0.89, 0.41, 0.77, -7, 0.79]
+    square, 45 at the mean:        [1.01, 0.47, 0.73, 2, 0.98]
+    square, 45 at high flow:       [1.10, 0.55, 0.71, 11, 1.17]
+    64 days throughout:            [1.15, 0.52, 0.70, 10, 1.21]
+  Denmark:
+    measured, from fields_abroad:  [0.77, 0.42, 0.86]
+    leaves the soil:               [0.13, 0.34, 1.44]
+    42 % waits 122 days:           [0.54, 0.46, 1.16, 27, 0.62]
+    45 days throughout, wold's table: [0.84, 0.27, 0.89, 0, 1.00]
+    square, 45 at low flow:        [0.66, 0.26, 0.96, -6, 0.81]
+    square, 45 at the mean:        [0.80, 0.32, 0.86, 2, 1.00]
+    square, 45 at high flow:       [0.93, 0.41, 0.79, 11, 1.17]
+    64 days throughout:            [0.99, 0.36, 0.81, 10, 1.19]
+does the square move autumn down and spring up:
+  against 45 days throughout: "NO. At low flow, the choice its source asks for, both go the wrong way. At the mean, spring goes down. At high flow both go right, but 64 days throughout does as much: it is the longer wait, not the square"
+  against 42 % and 122 days: "yes, but so does 45 days throughout, and more in spring"
+  what the square does give: "0.02 to 0.05 more in July and August than an even table of the same pace at the mean"
+level, told only: "highest within 2 days of an even table with the same pace at the mean. By its source's choice the yearly swing falls to 0.8 of today's"
+snow: "0.05 of rain in the middle German basin and 0.08 in the Danish by the sets' own figures. wold's soil has it. Both countries are short of spring water by the split alike, so snow is not needed to tell it"
+step 3, how fast rivers fall, from engine_flow.yaml: >
+  Off chalk the pace slows from 16 days in the first week to 36 after three, in falls of 30 days on open British build gauges. Over that time the flow halves (0.51), so a square would slow by 1.4 times. The rivers slow by 2.25.
+  Quicker when full: yes. By the square: no, by far more. A quick part beside a slow one does that too
+found on the way: >
+  The river map's rule was out, more than the soil. With crops and passing rain, wold's own table, 45 days throughout and nothing set, gives the season nearly as measured: 1.05, 0.43, 0.73 for 0.98, 0.53, 0.67 in Germany, and 0.84, 0.27, 0.89 for 0.77, 0.42, 0.86 in Denmark.
+  The rule of the map lets 58 % go in its own month. That is where fields_abroad's autumn came from. So its lead, a hold-up of weeks to months between soil and river, may be no more than the table wold has.
+  A likely reason, not shown: the map's rule was fitted in Britain on a soil under grass that gave autumn too little, and a quick share made that good.
+care: "middles of three seasons, seen here, and not each river's months. The summer floor in Denmark, 0.27 for 0.42, and Denmark's year stay out. rivers_abroad had the same table on grass, and there it was no better than the split, 0.223 and 0.219"
+next, asks for a GO: "one arm, frozen: fields and passes=2 through 45 days throughout, on the 401 and on the British build gauges with their own fields, beside the map's rule on the same soil. The British half is the test, as its seasons under this soil have not been looked at here"
