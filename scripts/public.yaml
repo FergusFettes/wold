@@ -96,7 +96,6 @@ in:
   - experiments/day_rain.py
   - experiments/day_spread.py
   - experiments/dry_months.py
-  - experiments/dry_tubes.py
   - experiments/dry_tubes.yaml
   - experiments/fens.py
   - experiments/fens.yaml
