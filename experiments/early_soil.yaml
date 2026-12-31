@@ -74,3 +74,4 @@ limits:
 against the forecast:
   right: "the shape on Dutch sand; nothing to tell on shallow chalk; it leaves some days; the cereal brings Dutch sand near 0"
   wrong: "HELPS foretold, and the mark on sandstone missed. Dutch sand came 10 days nearer, not 5. Wells in crops foretold earliest, and they are the latest of the four. More told in crops than under heath and wood foretold: not so"
+note, 31 December 2026: "all of this ran on evaporation by warmth, the default. By the sun 5 of the 20 early days on Dutch sand go, and 10 of the 15 on shallow chalk; with `passes=2` as well, 15 of the 20 (sun_wells.yaml). Less thirst is then no longer asked for on Dutch sand. On chalk it still is, but its yearly water is more than the rivers carry"

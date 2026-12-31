@@ -4,7 +4,9 @@ WOLD_RAW_PATH must hold HadUK-Grid's averages of warmth, its daily range, sun, d
 uv run python experiments/sun_wells.py flow      # soil outflow by the sun, kept in out/early-soil beside the others. No level
 uv run python experiments/sun_wells.py amounts   # thirst and water out of the soil, mm a month. No level
 uv run python experiments/sun_wells.py made      # can the measures tell sun from warmth at these wells? Made-up levels
-uv run python experiments/sun_wells.py score     # the wells: delay, fit, and the days of highest and lowest water apart"""
+uv run python experiments/sun_wells.py score     # the wells: delay, fit, and the days of highest and lowest water apart
+uv run python experiments/sun_wells.py pairs     # one arm less another
+uv run python experiments/sun_wells.py deeper    # deep_late.py's own question again, by the sun"""
 
 import csv
 import sys
@@ -120,6 +122,37 @@ def score():
     E.__file__ = __file__
     E.side_by_side([("fits", a) for a in SHOWN])
     tell(E.rows_of("now"), *({a: np.load(OUT / f"{k} {a}.npy") for a in SHOWN} for k in ("fit", "turns")))
+
+
+def pairs():
+    """One arm less another, well by well, in share told."""
+    rows = E.rows_of("now")
+    square, f = np.array([r["square"] for r in rows]), {a: np.load(OUT / f"fit {a}.npy")[:, 2] for a in SHOWN}
+    ground = E.parts(rows, f["now"])
+    for a, b in (("sun, less", "sun"), ("sun, passes", "sun"), ("Makkink", "sun"), ("Makkink, less", "Makkink"), ("crops", "sun, passes"), ("sun, passes", "less, all year")):
+        print(f"{a} over {b}:", "; ".join(f"{n} {'{:+.3f} ({:+.3f} to {:+.3f})'.format(*E.middle((f[a] - f[b])[q], square[q]))}, better at {np.mean((f[a] - f[b])[q] > 0):.2f}" for n, q in ground.items() if n in ("Dutch sand", "chalk under 5 m", "chalk deeper", "sandstone") and not (a in DUTCH_ONLY and "Dutch" not in n)))
+
+
+def deeper_one(arm):
+    """deep_late.py's question again on one arm's outflow, Dutch sand and chalk: days of delay a metre. As it is, with plants let draw on the table, and with no delay or 5 days a metre planted."""
+    rows, f = E.rows_of(arm), np.load(OUT / f"fit {arm}.npy")
+    ground = D.groups(rows)
+    for name in ("Dutch sand",) if arm in DUTCH_ONLY else ("Dutch sand", "chalk"):
+        on = np.flatnonzero(ground[name] & (f[:, 2] >= D.FIT))
+        mine = [rows[i] for i in on]
+        depth, over, square = (np.array([r[k] for r in mine]) for k in ("depth", "over", "square"))
+        say = lambda late: D.show(D.slope(np.array(late), depth, over, square, 300))  # noqa: E731, B023
+        bins = [(a, b, np.median(f[on, 0][(depth >= a) & (depth < b)])) for a, b in ((-9, 0.75), (0.75, 1.25), (1.25, 2), (2, 5)) if ((depth >= a) & (depth < b)).sum() >= 5]
+        print(f"{arm}, {name}, {len(on)} wells: {say(f[on, 0])}; plants let draw {say([D.drawn_on(r['q'], r['pet'], r['y'])[0] for r in mine])}; delay by depth", [f"{a} to {b} m {v:+.0f}" for a, b, v in bins])
+        for rate in (0.0, 5.0):
+            for seed in (1, 2, 3):
+                y = D.world(mine, "divide", rate, seed, np.clip(1 - f[on, 2], 0.05, 0.7))
+                print(f"   planted {rate:.0f}: {say([D.fitted(r['q'], v)[0] for r, v in zip(mine, y, strict=True)])}")
+
+
+def deeper():
+    E.__file__ = __file__
+    E.side_by_side([("deeper_one", a) for a in ("now", "sun", "sun, passes", "Makkink")])
 
 
 def amounts():
