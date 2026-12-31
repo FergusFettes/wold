@@ -1,0 +1,35 @@
+# Does rain that passes a soil not yet full mend the levels that turn before wold's soil lets go? Opened wells. Label: building
+status: building
+from: "deep_late.yaml: Dutch levels on sand turn 20 days before wold's soil outflow, shallow chalk 10. Those days were seen before this idea, and the option was met first on rivers (rain_passes.yaml)"
+question: "does Engine(passes=2) bring the delay to 0 on Dutch sand and shallow chalk, and does its outflow fit the levels better than the same outflow simply moved earlier?"
+run: |
+  uv run python experiments/deep_late.py flow and score, first
+  uv run --with pyogrio --with pyproj python experiments/early_soil.py flow
+  uv run python experiments/early_soil.py made     then score, then covers
+arms:
+  now: "the engine as it stands, under grass"
+  passes: "Engine(passes=2): of the rain that evaporation leaves, the soil's fullness squared goes through. No other power, nothing fitted"
+  now, earlier: "THE RIVAL. The outflow as now, 15 days sooner at every well: halfway between the 20 and the 10 seen, so it has been told the answer. It moves the delay by 15 and cannot change how much of the level is told"
+  told beside: "both rules with a winter cereal's thirst in place of grass's (rain_passes.py `fields`) at every well"
+who ran without: "rivers_abroad_score.py sets no `passes`. summer_water.py uses that same engine and sends a fixed share of the rain by, none to a third: another rule"
+measure: "deep_late.py's, nothing changed. The wells it kept as the engine stands, the same for every arm"
+cover: "grass at every well, in both countries, as in check 2.4 and dutch-table. What truly stands is known only for the first 420 Dutch wells"
+
+seen before the forecast:  # no level beside a new outflow
+  the season: "passes=2 moves the middle of the outflow's year 8 days sooner on chalk, 9 on sandstone, 11 on Dutch sand, and adds 7 to 11 % of water. Crops for grass move it 24, 26 and 36 days sooner and add 63 to 83 %"
+  made-up wells: "they can be told apart. Where rain passes, `passes` tells 0.005 to 0.016 more of the level, ranges above 0, at 74 to 100 % of the wells. Where it does not, or the outflow is only earlier, it tells 0.003 to 0.016 less"
+  and a warning: "where rain passes, the engine as it stands reads 0 to 5 days early, not 20. So `passes` can mend a quarter of it at best"
+
+marks:
+  days: "the middle delay at least 5 days nearer to 0 on Dutch sand AND on chalk under 5 m"
+  no harm: "chalk deeper and sandstone not more than 5 days further from 0"
+  shape: "`passes` tells more of the level, well by well, its range over squares above 0, on Dutch sand, and not less on any of the four grounds. Only this parts it from the rival"
+  said: "MENDS IT if all three hold and what is left on Dutch sand is within 10 days; HELPS if all three hold and more is left; NOT SHOWN otherwise"
+
+forecast:
+  days: "Dutch sand -20 to -15, shallow chalk -10 to -5: just met"
+  no harm: "met: deep chalk 0 to 5"
+  shape: "met on Dutch sand, by about 0.01; nothing to tell on chalk under 5 m, 15 wells"
+  so: "HELPS, and leaves 15 days"
+  crops: "Dutch delay near 0 or late by some days. Told more at wells that stand in crops and less at those under heath and wood"
+  by cover, as it stands: "crops earliest, by 10 days or so before grass; wood latest"
