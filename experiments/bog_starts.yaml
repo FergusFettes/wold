@@ -350,3 +350,17 @@ local_crossing:
     The inferred crossing was only about 4, 20 and 19 years into the
     second century. The hundred-year delay is a reporting boundary effect.
     This gives no estimate of the change in Mark 1 error on surviving bogs.
+
+primary_till_forecast:
+  status: building
+  question: >
+    Does using the first named texture to split till remove the regional jump
+    and bring asymp:once:ctill back above the 15.2% cover floor?
+  forecast: >
+    Expect the clayey share on Highland and central Scottish till to rise from
+    about 5% toward 76%, closer to England and Wales (about 82%). Expect cover
+    to rise from 14.2-14.4% to above 15.2% in each seed.
+  comparison: >
+    Pair the coarsest and first named textures on the same 7,971 build squares,
+    seeds 0, 1, 2. Keep the sandy loam boundary. Recompute both flow and the
+    clay flag from the split. No change to the peat settings or earlier verdict.
