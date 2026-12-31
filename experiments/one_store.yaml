@@ -1,0 +1,24 @@
+# One store for the soil and the table under it, on the Dutch wells already opened. Label: building. Follows standing_table.yaml
+
+question: does the season come right if the soil and the table are one store, with the yield read off a water-holding curve?
+wells: 500 of the 714 opened wells off clay, 22 squares. No new level is read here
+scored_by: mean error of the twelve monthly depths of the mean year. The line, and any number that is set, are set with the well's own square left out
+to_open_more: the rule's mean error at or under the line's, and the peak month right as often as wold's
+
+before_the_curve:  # seen before any porosity was at hand; drains as frozen in slice 2 (1,000 days, 0.1 m), one yield at every depth
+  evaporation: >
+    A second cause, not in the brief. wold's evaporation comes from warmth. Makkink's, measured at KNMI stations, is 31 mm higher in February to May and 92 mm lower in July to December,
+    and 586 mm a year for 657. Summer comes too late and winter stays too dry with wold's
+  error, lean in June, lean in December, peak month right:  # m
+    slice 2's rule:                       [0.463, -0.24, +0.17, 0.59]
+    table drawn first:                    [0.459, -0.06, +0.11, 0.76]
+    measured evaporation:                 [0.464, -0.24, +0.01, 0.76]
+    both:                                 [0.456, -0.04, -0.04, 0.83]
+    wold:                                 [0.591, -0.04, +0.21, 0.77]
+    line:                                 [0.426, 0.00, 0.00, 0.87]
+  so: "drawing from the table first mends June, the measured evaporation mends December. Neither closes the gap in mean error, 0.03 m, so what is left lies between places and not between months"
+
+forecast:  # of the curve, written before its numbers came
+  season: "the curve by itself, with the soil's water still drawn first, does little for June: under 0.08 m"
+  swing: "table first by the curve swings more than measured in shallow ground, 1.1 to 1.6 of it, since the curve gives little water near the surface"
+  error: "within 0.02 m of the even yield's either way. The line is not reached, so no new well is opened"
