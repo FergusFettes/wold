@@ -1,0 +1,25 @@
+# Trees meet today's mapped bog as dry ground. An option gives it the water of open bog, and sends what bogs shed to their stream. Issue 206. Label: building
+found by: "hillwater's review of 31 December 2026: under grass, as for the wells, mapped bog has its water at the surface; with crowns on it has none held up. Engine._boggy says so, `None under trees`, but LIMITS did not"
+rule: >
+  `MapGround(bog_water=True)`, off by default. The classes of a square that are mapped bog are worked as one flat piece of open bog, by the engine that a grown bog has: two layers, moss,
+  a floor at the foot of the peat, the slope of the square, and the mean distance to the mapped river lines. Peat is as deep as the store's soil there, 0.6 to 1.4 m in these boxes. Nothing is fitted.
+  The trees' engine works the rest of the square alone, on ground, table and plain as before. So each piece of land is worked once.
+  What the bog sheds joins its square's stream month by month and runs on down the river lines. The same holds for grown bog, whose streams had what the slopes would give without it
+asked: {within 0.5 m of water: "over 0.9 of mapped bog", squares without bog: "not one digit changed", books: "1e-7 mm"}
+result:  # bog_water.py; store gb-a1ade48-coast, average weather, 12 years, no crowns handed back, boxes of 400 squares
+  mapped bog, middle depth to water, m, as it is to open bog: {Rannoch: "9.60 to 0.12", Lakes: "95.8 to 0.13"}
+  within 0.5 m of water: {Rannoch: "0.15 to 1.00", Lakes: "0.10 to 1.00"}
+  squares with mapped bog: {Rannoch: "12 of 400", Lakes: "22 of 400"}
+  squares without bog that changed: "0 of 388 and 0 of 378, by depth, wetness, dryness and moisture, with the rivers run and with each stream alone"
+  books: "within 9e-11 mm in every engine"
+  sent to the stream by squares with mapped bog, mm a year: {Rannoch: "1,654 to 1,721", Lakes: "2,524 to 2,648"}
+  sent by squares with grown bog: {Rannoch: "1,861 to 1,960, 370 squares", Lakes: "2,212 to 2,372, 392 squares"}
+  option left off: "every field and every book the same to the bit as on main, in six runs: two boxes, each plain, with rivers, and with rivers and grown peat"
+MET: "all three"
+care:
+  the first numbers: "the review had the middle at 3.0 and 6.1 m, and 0.09 and 0.06 within 0.5 m. Those count classes that have no ground in their square, which are handed on as 3 m, twice the rooted depth. By that count the option can reach only 0.55 and 0.65, and does"
+  downstream: "a square without bog, below one with bog, may change where its low ground takes all that its stream has. None did here"
+  the plain beside a bog: "worked on its own land alone, so its table no longer has the slopes' rain. At Rannoch it stands up to 0.07 m lower"
+  needs: "`rivers`, for the distance to a stream. Without them mapped bog is refused with the option on"
+  not tested: "against wells or a river. It is the rule of grown bog on other ground, not a new finding"
+not in it: "what a tree does to a bog's water once it stands there. The bog drinks as moss and heather do under any crown. Fen and mapped peat with less rain than evaporation are as they were"
