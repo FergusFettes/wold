@@ -171,15 +171,15 @@ def _heights(raw: Raw) -> np.ndarray:
     return out
 
 
-def beside_the_sea(raw: Raw, grid: Grid, want: np.ndarray, elevation: np.ndarray) -> dict[str, np.ndarray]:
-    """HadUK-Grid's monthly 'tas' and 'pr' carried by `carried_in` to the cells `want`, (cells, 12), from all the squares it gives in Great Britain; so a cell has the same whatever box it is cut in."""
+def beside_the_sea(raw: Raw, grid: Grid, want: np.ndarray, elevation: np.ndarray, layers: tuple[str, ...] = ("tas", "pr")) -> dict[str, np.ndarray]:
+    """HadUK-Grid's monthly `layers`, of 'tas', 'pr' and 'dtr', carried by `carried_in` to the cells `want`, (cells, 12), from all the squares it gives in Great Britain; so a cell has the same whatever box it is cut in."""
     whole = Grid("EPSG:27700", 1000.0, 0, 0, 660_000, 1_230_000)
     high, had = _heights(raw), hadukgrid(raw, whole)
     r, c = np.nonzero(np.isfinite(high) & np.isfinite(had["tas"]).all(-1) & np.isfinite(had["pr"]).all(-1))
     i, j = np.nonzero(want)
     to = np.c_[grid.xmin + (j + 0.5) * grid.res, grid.ymax - (i + 0.5) * grid.res] / 1000
-    got = carried_in(np.c_[had["tas"][r, c], had["pr"][r, c]].astype(float), np.c_[c + 0.5, 1229.5 - r], high[r, c], to, elevation[want].astype(float))
-    return {"tas": got[:, :12], "pr": np.maximum(got[:, 12:], 0)}
+    got = carried_in(np.concatenate([had[k][r, c] for k in layers], 1).astype(float), np.c_[c + 0.5, 1229.5 - r], high[r, c], to, elevation[want].astype(float))
+    return {k: a if k == "tas" else np.maximum(a, 0) for k, a in zip(layers, np.split(got, len(layers), 1), strict=True)}
 
 
 def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None = None) -> np.ndarray:
