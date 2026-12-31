@@ -79,3 +79,16 @@ fresh_test:  # FROZEN with this commit. No level of the new wells and no flow of
     rivers: "1.20 to 1.27; each month 0.12 to 0.15 for 0.21 to 0.23. Months 19 in 20, winter over summer 17 in 20"
     all marks: "three in five"
   looks: one each, and no second draw
+
+fresh_result_rivers:  # one reading, 31 December 2026, rule and marks as pushed in 8268cbe; code as in 6166e25. Times out, within 1.5, lean, each month's miss
+  gauges: "198 of the 201. 26010, 26015 and 9009 have no basin on our river map, so nothing can be scored there; 198 is the ledger's count too"
+  mended before the reading: "the first start stopped with an error before any score was printed: one of 38,539 squares is all water and has no soil. It takes silt loam, as the checks' soil does. The rehearsal gives the same digits as before"
+  all, 198:             {hold from the map: [1.212, 0.75, 0.90, 0.152], one outlet: [1.214, 0.74, 1.12, 0.220], the checks' rule: [1.207, 0.82, 0.95, 0.110]}
+  chalk, 17:            {hold from the map: [1.752, 0.24, 0.69, 0.233], one outlet: [2.744, 0.29, 1.64, 0.326], the checks' rule: [1.577, 0.47, 0.69, 0.209]}
+  under 800 mm, 31:     {hold from the map: [1.640, 0.39, 0.69, 0.265], one outlet: [1.310, 0.58, 1.28, 0.296], the checks' rule: [1.558, 0.42, 1.23, 0.206]}
+  over 1500 mm, 54:     {hold from the map: [1.132, 0.94, 1.06, 0.122], one outlet: [1.130, 0.93, 1.07, 0.224], the checks' rule: [1.120, 0.98, 0.92, 0.112]}
+  marks:
+    months: "MET. 0.063 under one outlet in the middle river, 0.045 to 0.085 over river areas"
+    winter over summer: "MET, 1.21 and 75 %. But one outlet meets it as well, 1.21 and 74 %, so this mark does not tell the two apart"
+  against_forecast: "1.20 to 1.27 was right. Months were given as 0.12 to 0.15 and came to 0.152, a hair worse"
+  so: "the gain is in the months alone. In dry country the rule is worse than one outlet on winter over summer, 1.64 for 1.31, with too little winter over summer (0.69). The checks' own rule, which has a wait by rock, is still the best on both"
