@@ -57,3 +57,57 @@ decision:
   - Keep coastal exposure optional. On measured winds alone its lower RMS comes with fewer stations within 10 percent at both return periods.
   - Raising gust_rise to 1.16 improves RMS50 with estimated winds included and worsens it without them. This comparison cannot settle the size of a national correction.
   - Cross-check the build stations against quality-controlled MIDAS Open mean-wind records (FergusFettes/swarm#49) before freezing a forecast for Check 5.4.
+
+storm_bearings:
+  status: building
+  code: cf3db2f
+  run: uv run python experiments/low_gusts.py --common-winters --cache out/common.json --terrain out/coast.json
+  question: Does using the coast upwind bring more stations within 10 percent at both return periods?
+  method: >
+    Replace the height-based sea mask with Natural Earth land at 1 to 10 million
+    (v5.1.2, checksum in script). Compare nearest coast with the mean of six gusts,
+    one for each direction used for hill lift (180 to 330 degrees from grid north
+    in 30 degree steps). Apply near_sea at the first coast along each ray, up to
+    100 km. Equal weights are a prior. A short channel counts as sea.
+    Keep the old OS Terrain 50 hill lifts and the release gust spread.
+  outline: >
+    Five of 49 stations fell outside the outline by 0.29 to 1.05 km.
+    Give them open-coast exposure in both coast rules and repeat the paired
+    comparison without them. Stop for discrepancies over 2 km.
+  sample: >
+    Same 49 build matches as above. Refresh NOAA ISD for 1999 through 2013
+    and score the 14 complete winters starting in 1999 through 2012.
+    Same selection and quality checks as above.
+  columns: [rms50, rms10, within50, within10, within_both]
+  downloads: 735 station-years requested, 16 missing as above, 037690 in 2002 has July to September only. No unresolved failures.
+  cost: 49 stations, about 4 minutes including downloads, CPU only, reused cached hill lifts.
+  measured:
+    constant: [0.130, 0.123, 11, 12, 11]
+    altitude: [0.157, 0.141, 13, 12, 12]
+    default: [0.114, 0.098, 14, 14, 14]
+    nearest: [0.109, 0.091, 12, 14, 12]
+    bearings: [0.116, 0.098, 12, 16, 12]
+  explicit_including_estimates:
+    constant: [0.137, 0.129, 10, 10, 9]
+    altitude: [0.181, 0.158, 8, 9, 8]
+    default: [0.148, 0.124, 9, 10, 9]
+    nearest: [0.131, 0.107, 12, 15, 12]
+    bearings: [0.146, 0.121, 12, 13, 12]
+  paired: >
+    Six bearings minus default on the same 22 stations. On measured winds
+    RMS50 rose 0.0022 (90 percent station bootstrap -0.0113 to +0.0154).
+    Leaving out each 200 km northing band in turn gave -0.0070 to +0.0113.
+    Excluding the three stations outside mapped land raised RMS50 by 0.0104
+    against default on the remaining 19. Including estimated winds the
+    corresponding changes were -0.0021 for 22 and +0.0079 for 19.
+  shared_winters: >
+    Refit after resampling winters together across stations, 1000 draws each
+    for seeds 42, 43 and 44. Median paired changes in RMS50 were +0.0032,
+    +0.0029 and +0.0030 on measured winds. Each seed gave a median of two
+    fewer stations passing both marks (5th to 95th percentile -4 to +1).
+    Including estimated winds gave a median of zero (-3 to +3) each time.
+  decision: >
+    Keep the six-bearing rule in the experiment. It loses two joint passes
+    on measured winds and does no better than nearest coast on joint counts.
+    These winter peaks cannot establish annual return levels at unseen sites.
+    Next compare hourly peaks against MIDAS Open build data (swarm#49).
