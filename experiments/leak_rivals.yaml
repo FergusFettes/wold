@@ -268,3 +268,31 @@ sixth round, second part:  # marks above stand; written while they were still gr
     water needed: "about 2 cm or less at 4 to 7 degrees, over 5 cm at 9 or more. Real bogs stand 5 to 15 cm down in the mean, so depth cannot mend it"
     leans: "no group left out takes the slope over 12 % a degree; missing thin cores could turn 30 into 20, not into 6"
     terms: "burial doubles to trebles the slope of growth, but growth alone is 23 % a degree at 5, 1.134 over the warmth: already too steep"
+
+sixth round, results:  # seed 0, mapped streams, shut tight ground; ranges by 50 km blocks. Now, (a) by plant, (b) growth held under 7 degrees
+  Scotland, never ploughed: "tight ground 19.2, 32.8 (+13.5, 11.5 to 15.7), 47.3 (+28.1, 21.5 to 33.3); all of that ground 13.1, 22.3, 32.2 for 23.9 mapped. The 5 points MET, so growth is not ended as the cause"
+  Scotland, all: "23.1, 27.8, 30.5 for 23.0; its ploughable rest 28.2, 30.5, 29.7 for 22.5. (a) MET by 0.2, (b) FAILS"
+  England: "2.5, 2.7, 2.7 for 3.4: MET, nearer"
+  Wales: "13.9, 14.1, 14.1 for 4.5: 0.2 further where 0.1 was allowed. FAILS, both"
+  place: "Scotland -1.9 (-3.4 to 1.0) and -1.5 (-4.2 to 2.7): FAILS, both. England 0.0 and +1.7, Wales 0.0. On Scotland's never-ploughed squares alone +4.7 (-0.6 to 9.0) and +14.1 (4.6 to 22.3)"
+  dates: "798 hill fifths: begun by 9,000 years ago 22.1, 32.1, 37.7 %; middle start 5,650, 6,250, 7,400 years ago. FAILS, both"
+  verdict: "neither passes. (a) puts the right amount on Scotland's hills, unfitted, and fails on Wales, place and dates. Growth has a part; it is not shown to be a mend"
+  against the forecast: "(a) Scotland as foretold; Wales far less than foretold; dates failed by three times as much. (b) as foretold but for Scotland's total, 30.5 for 35"
+  growth or map:
+    peaty tops: "never-ploughed Scottish squares tight on half or more (610): 37 % of ground has 0.1 to 0.5 m, 42 % is mapped peaty top. By square the thin peat goes with peats, 0.26 (0.17 to 0.35), not with peaty tops, -0.04 (-0.12 to 0.05). So it stands where peat is mapped deep: growth"
+    line: "the mapped amount would need a line at some 0.26 m, for a class of over 0.5: too far for generosity alone"
+    England: "cold squares tight on half or more (57): of ground over 0.1 m, 0.50 (0.37 to 0.59) is mapped over 0.5 m and 0.72 (0.45 to 0.85) grown. So no shortfall of deep peat there. But the middle year is 7.7 degrees, for 6.5 on Scotland's hills"
+    so: "leans to growth, not settled. Only probed depths would settle it"
+  cores, slope:
+    cores: "41 sites, 58 sound cores: +6.5 % a degree (4.9 to 8.2); over 4 degrees, 16 sites, +0.4 (-4.9 to 8.2)"
+    wold, over 4 degrees, 5 cm: "default +47, by plant +27; both nought at a yearly mean of 0 or less, 22 to 23 of the 41 sites. FAILS, both. At 4 to 10 degrees in even steps, 57 and 31"
+    level, 4 to 7 degrees, 5 cm: "default 34, by plant 60, cores 60. 7 to 12: 84, 109, 62"
+    water needed: "default 0 cm at 4 to 7 degrees and 8 at 7 to 12; by plant 5 and 12. No depth serves under 4 degrees. One search extract gives a yearly mean of 29 cm at a northern bog's middle (Roehm et al. 2003), so 0 to 5 cm is wet for a whole bog. Little evidence"
+    age: "3,000 to 11,000 years moves the slope by 3 and the level by a quarter"
+  cores, leans: "slope without frozen ground 5.1 (2.0 to 8.6), without fens 7.1, without Canada 8.2 (5.8 to 11.4), without coasts 7.4, without under 2 degrees -2.4 (-6.2 to 3.5); coasts alone, 7 sites, not told. Missing thin cores: with least gain of 25 and the cores' scatter doubled, a true 15 is seen as 8 and a true 30 as 18, with 7 % of the coldest ground cored. So the truth may be 6 to 15, not 27 or more"
+  terms, 4 to 10 degrees, 5 cm: "as it is 57 % a degree; burial held 16; growth held -2; rot of old peat held 61. Growth makes the slope and burial multiplies it three to four times"
+  proposed, not fitted, not run on any bog of Britain:
+    change: "the shape of growth from moss measured at 60 sites, 187 + 17.2 T g/m2 a year (Moore 1989, r2 0.31, in Yu and Campbell 1998), with wold's level kept at 7 degrees, in place of T^1.134. 6.5 % a degree at 5, for 25.6. It is not nought at 0 degrees"
+    cores: "alone +13 % a degree over 4 degrees and 28 over all. With by_plant -1 and 14, and by warmth 6, 43, 57, 70, 70 for the cores' 25, 38, 52, 60, 62 at 5 cm; 6 to 7 cm would match from -3 to 12 degrees"
+    care: "moss is about half of a bog's growth; its authors say the few cold sites pull the line; the 7 degrees is mine; looked at after the table was seen. The 68 kept cores are its judge, once the rule and water depth are frozen"
+  slips: "a search for bog water depths showed figures from Howson 2021, which is shut (sealed register, wooded bogs). Not opened, not used"
