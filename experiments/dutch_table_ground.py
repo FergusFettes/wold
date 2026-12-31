@@ -20,7 +20,7 @@ from rasterio.features import rasterize
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).parent))
-from dutch_table_get import OUT, PAD, SIDE, Soil, chosen, corner, get, used
+from dutch_table_get import KEPT, OUT, PAD, SIDE, Soil, chosen, corner, get, used
 
 from wold import habitat
 from wold.grid import Grid
@@ -115,12 +115,12 @@ def squares():
     with ProcessPoolExecutor(4) as ex:
         rows = {o["id"]: o for part in ex.map(square, used()) for o in part}
     order = [r["bro_id"] for r in chosen()]
-    np.savez(OUT / "ground.npz", **{k: np.array([rows[i][k] for i in order]) for k in rows[order[0]]})
+    np.savez(KEPT / "ground.npz", **{k: np.array([rows[i][k] for i in order]) for k in rows[order[0]]})
 
 
 def banks():
     """Water stands about as high as the lowest ground at its edge: the 5th percentile of the 0.5 m heights within 10 m of the nearest point of mapped water. `well` is the ground at the well, the middle within 5 m."""
-    d = np.load(OUT / "ground.npz")
+    d = np.load(KEPT / "ground.npz")
     rows = chosen()
 
     def one(job):
@@ -142,7 +142,7 @@ def banks():
     jobs += [(r["bro_id"], "well", float(r["x_rd"]), float(r["y_rd"]), 5, 50) for r in rows]
     with ThreadPoolExecutor(4) as ex:
         got = np.array(list(ex.map(one, jobs))).reshape(4, -1)
-    np.savez(OUT / "banks.npz", id=d["id"], **dict(zip(("any", "main", "dry", "well"), got, strict=True)))
+    np.savez(KEPT / "banks.npz", id=d["id"], **dict(zip(("any", "main", "dry", "well"), got, strict=True)))
     print("found", np.isfinite(got).mean(1).round(2))
 
 

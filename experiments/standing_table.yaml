@@ -1,0 +1,57 @@
+# A water table that stands up between streams, on shallow Dutch wells off clay. Label: building. Follows dutch_table.yaml
+# Rule, numbers, marks and forecast were frozen before any level of the new wells was fetched.
+
+question: can a rule of water, with believable numbers, do as well as a straight line in height over the main water, which answers to nothing?
+why: in wold's table one store gives both the level (store over yield) and the flow (store over memory), so a table cannot both stand high and swing far
+opened_wells: 206 of the 420 of dutch_table.yaml. Off clay, kept by its rules, with a height over water 3 m or wider or main drainage; 22 squares
+scored_by: mean error of the twelve monthly depths of the mean year, as before. Each square's wells are said with numbers set on the other squares
+
+rule:
+  what: >
+    One column of wold's soil at the well, grass over it, in 20 steps a month. What the soil lets go, less what roots draw, goes to a table counted from the main water. The table loses its
+    height over `slow` days to that water, and draws on it when it lies lower. Where it stands over the water of the nearest ditch, wet or dry, it loses that height too, over `quick` days. Over the ground it runs off
+  slow: {value: 1000 days, set: on the opened wells, range: "flat from 800 to 1,300. It asks for ground that carries 4 to 940 m2 a day (10 to 90 % of wells), 32 in the middle. No measured range has been read: asked of the librarian"}
+  cut: {value: 0.1 m, set: on the opened wells, range: "how far a ditch's water or bed lies under the lowest ground at its edge. 0 to 0.2 m do as well. A small correction to a height read from the map, not a property of ground"}
+  quick: "not set by fitting: x (2 W - x) / (2 T), x the way to the ditch and W half the way between ditches, both from the map. T is 40 m2 a day, 10 m of sand at 4 m a day, a prior; 10 to 400 move the error by 0.01 m. 25 days in the middle, 4 to 210"
+  yield: "not set: wold's by texture (Johnson 1967), 0.26 for sand and 0.21 for loamy sand and sandy loam. Inside the measured range"
+  soil_water: "not set: British cores by texture (`wold.engine.storage`), 100 mm in sand and 122 in loamy sand for 1.45 m. wold's default holds 218 mm in both. Inside the measured range"
+
+opened:  # out/dutch/standing.txt. Error, m; less the line, with 90 % over squares; swing over measured
+  line:                                 {error: 0.422, swing: 0.98}
+  wold:                                 {error: 0.610, less_line: "+0.188 (+0.11 to +0.26)", swing: 0.32}
+  # with the soil water of British cores
+  one drain, memory and yield:          {error: 0.500, less_line: "+0.078 (+0.04 to +0.12)", swing: 1.00, asks: "yield of 0.05 to 0.07, outside sand's range"}
+  ground's own drainage alone:          {error: 0.503, less_line: "+0.082 (+0.04 to +0.12)", swing: 0.15}
+  ground's own drainage, and yield:     {error: 0.503, less_line: "+0.081 (+0.04 to +0.12)", swing: 0.16}
+  two drains, second at a set depth:    {error: 0.472, less_line: "+0.050 (+0.02 to +0.08)", swing: 0.80}
+  two drains, second at mapped ditch:   {error: 0.450, less_line: "+0.029 (0.00 to +0.06)", swing: 0.73}
+  taken, two drains, ditch cut deeper:  {error: 0.447, less_line: "+0.026 (0.00 to +0.05)", swing: 0.75}
+  one ground for both drains, and cut:  {error: 0.465, less_line: "+0.043 (0.00 to +0.08)", swing: 0.14}
+  # with wold's own soil water
+  taken rule:                           {error: 0.459, less_line: "+0.037 (0.00 to +0.07)", swing: 0.53}
+  sink: "not met: 0.026 is within 0.03 m of the line. By little, and as the best of 22 tries (11 rules, two soils), so it flatters the rule. The mapped ditch and the slow drain do most of the work"
+  sloped: the sloped table of idea 1 was tried inside the engine on the first half (dutch_table.yaml, after_the_result) and did not mend it. It was not tried again here
+
+new_wells:
+  drawn: "`choose`: from the 3,697 unread building wells over 1 km from any opened one, by map and dates alone. 260 on sand, 100 on peaty ground, 40 on the rest; two to a 1 km cell at most; 17 squares"
+  boulder_clay: left out. 33 wells in two squares, under the 40 in four that were asked
+  left_unread: 3,297 of those 3,697
+  weak: they lie in the same 27 squares, often beside opened wells, so this is a weaker test than new country
+  rules: wells are left out as in dutch_table.yaml. The line is set on all opened wells
+marks:
+  - mean error of the monthly depths under wold's, the 90 % range over squares clear of nought
+  - and under the line's
+  - middle swing 0.7 to 1.4 of that measured
+  - books balance to 1e-7 mm
+forecast:
+  against wold: "better by 0.10 to 0.22 m, the range clear of nought: met"
+  against the line: "worse by 0.01 to 0.04 m: MISSED. On peaty ground it is level or better, on sand worse"
+  swing: "0.65 to 0.85 of measured; about two chances in three that it is met"
+  peak: "within a month at 60 to 75 %, under wold's 80 %: the ditches hold the winter table flat"
+
+if_the_world_moves:  # no measurement stands beside this. The opened wells, middle depth, m
+  as it was: {winter: 0.85, summer: 1.05}
+  rain a fifth less: {winter: 1.08, summer: 1.24}
+  forest for grass: {winter: 0.92, summer: 1.06}
+  both: {winter: 1.15, summer: 1.26}
+  weak: "with less rain the main water feeds the ground, 47 mm a year in the middle account, and evaporation falls only from 646 to 635 mm. The rule lets that water never run dry, and roots reach the table too easily. It answers the right way, but too mildly"

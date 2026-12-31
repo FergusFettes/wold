@@ -12,6 +12,7 @@ import csv
 import gzip
 import hashlib
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -32,6 +33,8 @@ SPLIT = Path.home() / "worldtree/personal/swarm/projects/landscape/dutch-well-sp
 RD = "http://www.opengis.net/def/crs/EPSG/0/28992"
 WELLS = "https://api.pdok.nl/tno/bro-grondwatermonitoring-in-samenhang-karakteristieken/ogc/v1/collections"
 TOP10 = "https://api.pdok.nl/brt/top10nl/ogc/v1/collections"
+LIST = os.environ.get("DUTCH_WELLS", "dutch_table_wells.csv")  # which wells; another list keeps its results in a folder of its own
+KEPT = OUT if LIST == "dutch_table_wells.csv" else OUT / Path(LIST).stem
 SIDE, PAD = 25_000, 2_000
 SALT = "dutch-table-2026-12-30"
 
@@ -245,8 +248,8 @@ def deal():
 
 
 def chosen() -> list[dict]:
-    """The wells of dutch_table_wells.csv, every one of them on the building list."""
-    allowed, rows = building(), list(csv.DictReader(open(HERE / "dutch_table_wells.csv")))
+    """The wells of the list, every one of them on the building list."""
+    allowed, rows = building(), list(csv.DictReader(open(HERE / LIST)))
     if bad := [r["bro_id"] for r in rows if r["bro_id"] not in allowed]:
         raise ValueError(f"not building wells: {bad[:5]}")
     return rows
@@ -320,8 +323,8 @@ def weather():
 
 def levels():
     """The records of the chosen tubes, three files at once. Refuses unless the list of wells is as committed, and any well that is not on it."""
-    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", str(HERE / "dutch_table_wells.csv")], check=False).returncode:
-        raise ValueError("commit dutch_table_wells.csv first")
+    if any(subprocess.run(["git", *ask, str(HERE / LIST)], check=False, capture_output=True).returncode for ask in (("ls-files", "--error-unmatch"), ("diff", "--quiet", "HEAD", "--"))):
+        raise ValueError(f"commit {LIST} first")
     want = {(r["bro_id"], int(r["tube"])) for r in chosen()}
     jobs = [(r["well"], r["tube"], r["record"], k, u) for r in json.loads((OUT / "tubes.json").read_text()) if (r["well"], r["tube"]) in want
             for k, u in zip(("full", "preliminary", "unknown"), r["urls"], strict=True) if u]
@@ -347,5 +350,5 @@ def levels():
 
 if __name__ == "__main__":
     what = sys.argv[1]
-    OUT.mkdir(parents=True, exist_ok=True)
+    KEPT.mkdir(parents=True, exist_ok=True)
     globals()[what]()

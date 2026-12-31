@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from dutch_table_get import OUT, YEARS, chosen
+from dutch_table_get import KEPT, OUT, YEARS, chosen
 from pyproj import Transformer
 
 from wold.engine import Engine, Places
@@ -90,13 +90,13 @@ def months():
     print("weather, yearly means over wells:", {k: np.round(w[k].mean((0, 1)).sum() / (12 if k == "tas" else 1), 1) for k in ("tas", "pr", "ev")}, "gaps", {k: int(np.isnan(w[k]).sum()) for k in ("tas", "pr", "ev")}, "station km", np.percentile(w["far"], [50, 90]).round())
     level, days, words = records()
     print(words)
-    np.savez(OUT / "months.npz", id=np.array([r["bro_id"] for r in rows]), level=level, days=days, **w)
+    np.savez(KEPT / "months.npz", id=np.array([r["bro_id"] for r in rows]), level=level, days=days, **w)
 
 
 def load() -> dict:
     rows = chosen()
-    d = {k: v for name in ("months", "ground") for k, v in np.load(OUT / f"{name}.npz").items()}
-    banks = np.load(OUT / "banks.npz")
+    d = {k: v for name in ("months", "ground") for k, v in np.load(KEPT / f"{name}.npz").items()}
+    banks = np.load(KEPT / "banks.npz")
     for k, kind in (("x_rd", float), ("y_rd", float), ("ground_m_nap", float), ("screen_top_m", float), ("screen_bottom_m", float), ("half", str), ("square", str)):
         d[k] = np.array([kind(r[k]) for r in rows])
     d["soil"] = np.array([r["ground"] for r in rows])
