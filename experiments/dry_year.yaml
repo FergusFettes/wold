@@ -13,3 +13,9 @@ forecast:  # mine
   average year: "10 to 25 mm less"
   on the 12 rivers: "no table 0.90 of the measured; crops and towns 0.95; both, over 1.05"
   over 1500 mm: "nothing moves the year by over 3 %"
+
+second look, written after the first and before it was run:
+  why: >
+    Without a table the engine's own ground sends 152 mm a year under 800 mm and the map's soil 200. The two differ in two things. The store's soil is 1.38 m deep in the middle dry square,
+    207 mm of water for roots, and the map's is 1 m, 150 mm. And the store's is worked in two layers and the map's in one, which gives less as it dries. Every texture holds the same 150 mm a metre
+  forecast: "depth is most of it, 30 of the 48 mm. At 1 m with crops and towns the 12 rivers come to 1.05 of the measured"

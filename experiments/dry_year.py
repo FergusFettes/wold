@@ -1,6 +1,6 @@
 """Where does the engine lose the year's water of dry country? British build basins, one thing changed at a time (experiments/dry_year.yaml, issue 207).
 
-uv run python experiments/dry_year.py run      # each arm's year by square. No flow. WOLD_RAW_PATH and WOLD_GB_STORE set
+uv run python experiments/dry_year.py run [dry]     # each arm's year by square; `dry` is the second look. No flow. Seven minutes and two. WOLD_RAW_PATH and WOLD_GB_STORE set
 uv run python experiments/dry_year.py tell     # by rain, against the river map's formula; and on rivers without towns, against the gauges"""
 
 import csv
@@ -27,6 +27,17 @@ ARMS = {  # soil, table, land, passes, recorded years
     "average year": ("detailed", "simple", "grass", 0.0, False),
     "no table, map's soil": ("map", "off", "grass", 0.0, True),
 }
+# The second look, on the squares of the 30 dry rivers alone. The first look's two soils without a table differ in depth and in how they dry; here one goes at a time. The last number is the most a soil may be deep, m
+DRY = {
+    "no table, one layer": ("fine", "off", "grass", 0.0, True, 9.0),
+    "no table, 1 m": ("detailed", "off", "grass", 0.0, True, 1.0),
+    "no table, one layer, 1 m": ("fine", "off", "grass", 0.0, True, 1.0),
+    "1 m": ("detailed", "simple", "grass", 0.0, True, 1.0),
+    "0.7 m": ("detailed", "simple", "grass", 0.0, True, 0.7),
+    "1 m, crops, towns": ("detailed", "simple", "fields", 0.0, True, 1.0),
+    "1 m, crops, towns, passes": ("detailed", "simple", "fields", 2.0, True, 1.0),
+    "as check 3.16, again": ("detailed", "simple", "grass", 0.0, True, 9.0),
+}
 BANDS = {"under 800 mm": (0, 800), "800 to 1500": (800, 1500), "over 1500": (1500, 1e9)}
 
 
@@ -41,10 +52,14 @@ def one(name) -> None:
     from wold.history.start import to_channel
 
     nb.set_num_threads(1)
-    soil, table, land, passes, recorded = ARMS[name]
+    soil, table, land, passes, recorded, *most = (ARMS | DRY)[name]
     ids, w, row, col, (tas, pr, pet), (at, off), whole, _ = ot.ground()
     if land == "fields":
         pet = pet * ot.thirst(ids, w)
+    if most:
+        dry = w @ pr.sum(1) < 800
+        s = (w[dry] > 0).any(0)
+        ids, w, row, col, tas, pr, pet, at, whole = [i for i, d in zip(ids, dry, strict=True) if d], w[dry][:, s], row[s], col[s], tas[s], pr[s], pet[s], at[s], whole[s]
     if soil == "map":
         q = rivers.soil_runoff(tas, pr, pet, years=(at, off), passes=passes).sum(1)
         np.savez(OUT / f"{name}.npz", sent=q, whole=whole, rain=pr.sum(1), w=w, id=ids)
@@ -52,6 +67,8 @@ def one(name) -> None:
     p, _ = read_cells(er.STORE, BRITAIN, row, col)
     from dataclasses import replace
 
+    if most:
+        p = replace(p, soil_depth=np.minimum(p.soil_depth, most[0]))
     e = Engine(replace(p, to_channel=to_channel(er.NETWORK, np.c_[row, col])), [soil], [table], ["off"], cover="grass", passes=passes)
     n = len(off["tas"])
     sums = {k: np.zeros(p.area.shape) for k in ("evap", "risen", "want")}
@@ -71,10 +88,15 @@ def one(name) -> None:
     np.savez(OUT / f"{name}.npz", sent=sent, whole=whole, rain=pr.sum(1), w=w, id=ids, area=p.area, kinds=p.habitats, **sums)
 
 
-def run() -> None:
+def run(which="first") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(4) as ex:
-        list(ex.map(one, ARMS))
+        list(ex.map(one, {"first": ARMS, "dry": DRY}[which]))
+
+
+def line(name, made, flow, area) -> None:
+    r = np.maximum(made, 1) / flow
+    print(f"    {name:26s}{np.median(r):.2f}  {np.median(made - flow):+5.0f}  {np.median(er.factor(r, 1)):.2f}   " + "mean miss {:+.0f} ({:+.0f} to {:+.0f})".format(*ot.drawn(made - flow, area)))
 
 
 def tell() -> None:
@@ -92,16 +114,19 @@ def tell() -> None:
     flow = er.months("build", ids).mean(1) * 86400 * 365.25 / np.array([km2[i] for i in ids]) / 1000
     town = {r["id"]: r["below_towns"] == "1" for r in csv.DictReader((ROOT / "checks/data/below_towns.csv").open())}
     clear, wet, area = np.array([not town[i] for i in ids]), w @ rain, np.array([int(i) // 1000 for i in ids])
+    b = {k: np.load(OUT / f"{k}.npz") for k in DRY if (OUT / f"{k}.npz").exists()}
     print("RIVERS without towns: made over measured, middle; mm made less measured, middle; times out, middle")
     made = {"the river map": w @ whole} | {k: w @ v["sent"] for k, v in a.items()}
     for b, (lo, hi) in BANDS.items():
         s = clear & (wet >= lo) & (wet < hi)
         print(f"  {b}, {s.sum()} rivers in {len(set(area[s]))} areas, measured {np.median(flow[s]):.0f} mm")
         for k, v in made.items():
-            r = np.maximum(v[s], 1) / flow[s]
-            print(f"    {k:26s}{np.median(r):.2f}  {np.median((v - flow)[s]):+5.0f}  {np.median(er.factor(r, 1)):.2f}   " + "mean miss {:+.0f} ({:+.0f} to {:+.0f})".format(*ot.drawn((v - flow)[s], area[s])))
+            line(k, v[s], flow[s], area[s])
+        if lo == 0:
+            for k, v in b.items():
+                line(k, np.array([dict(zip(v["id"], v["w"] @ v["sent"], strict=True))[i] for i in np.array(ids)[s]]), flow[s], area[s])
 
 
 if __name__ == "__main__":
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    {"run": run, "tell": tell}[sys.argv[1]]()
+    {"run": run, "tell": tell}[sys.argv[1]](*sys.argv[2:])
