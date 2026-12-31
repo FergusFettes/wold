@@ -2,7 +2,8 @@
 
 uv run python experiments/deep_late.py flow       # wold's own soil outflow at each well, kept in out/deep-late. No level
 uv run python experiments/deep_late.py made       # the measure tried on made-up wells that stand where the real ones do. No level's timing
-uv run python experiments/deep_late.py score      # the wells"""
+uv run python experiments/deep_late.py score      # the wells
+uv run python experiments/deep_late.py after      # looks chosen with the score in sight, and the made-up wells that go with them"""
 
 import csv
 import os
@@ -47,7 +48,7 @@ def english():
     named = [next((k for k, v in NAMED.items() if any(x in at[i]["aquifer"].lower() for x in v)), "") for i in ids]
     rock = np.array([n or r for n, r in zip(named, d["rock"].astype(str), strict=True)])
     tight = np.isin(d["cover"], TIGHT) | ((rock != d["rock"]) & np.isin(d["rock"], ("mudstone_shale", "siltstone_heterolithic", "unconsolidated_tertiary")))
-    np.savez(OUT / "england.npz", id=ids, square=[at[i]["square"] for i in ids], rock=rock, tight=tight, flow=flow, depth=datum - np.nanmean(level, (1, 2)), level=level - datum[:, None, None], over=[float(place[i]["over_river_m"] or "nan") for i in ids])
+    np.savez(OUT / "england.npz", id=ids, square=[at[i]["square"] for i in ids], rock=rock, tight=tight, flow=flow, pet=np.swapaxes(d["year_pet"][:, w].astype(float), 0, 1), depth=datum - np.nanmean(level, (1, 2)), level=level - datum[:, None, None], over=[float(place[i]["over_river_m"] or "nan") for i in ids])
 
 
 def dutch(name):
@@ -69,7 +70,7 @@ def dutch(name):
     level[:, t.SEEN] = -d["seen"]
     why = t.left_out(d)
     bad = np.any([v for k, v in why.items() if k not in ("highest in July to November", "drift")], 0)
-    np.savez(OUT / f"{Path(name).stem}.npz", id=d["id"], square=d["square"], rock=np.array(["Dutch " + ("clay" if s in t.CLAY else "peaty" if s == "peaty" else "sand") for s in d["soil"]]), tight=np.isin(d["soil"], t.CLAY), flow=flow,
+    np.savez(OUT / f"{Path(name).stem}.npz", id=d["id"], square=d["square"], rock=np.array(["Dutch " + ("clay" if s in t.CLAY else "peaty" if s == "peaty" else "sand") for s in d["soil"]]), tight=np.isin(d["soil"], t.CLAY), flow=flow, pet=d["pet"],
              depth=np.nanmean(d["seen"], (1, 2)), level=level, over=np.minimum(d["over_any"], 5), bad=bad)
 
 
@@ -115,6 +116,29 @@ def fitted(q, y):
     return DELAY[j] * STEP, MEMORY[i], told.max(), told[:, DELAY == 0].max()
 
 
+def drawn_on(q, pet, y):
+    """As `fitted`, with plants that may draw on the table itself: their thirst goes through the same store at once, and only the soil's outflow may wait."""
+    ok = np.isfinite(y)
+    t = np.arange(len(y))[ok]
+    hat = np.linalg.qr(np.column_stack([np.ones(len(t)), t - t.mean()]))[0]
+    clean = lambda v: v - (v @ hat) @ hat.T  # noqa: E731
+    yy, s, need = clean(y[ok]), stores(q), clean(months_of(stores(pet), 0)[:, ok])
+    all_ = yy @ yy
+    nn, ny = (need**2).sum(1), need @ yy
+    told, share = np.zeros((len(MEMORY), len(DELAY))), np.zeros((len(MEMORY), len(DELAY)))
+    for j, k in enumerate(DELAY):
+        x = clean(months_of(s, k)[:, ok])
+        xx, xy, xn = (x**2).sum(1), x @ yy, (x * need).sum(1)
+        base = np.maximum(xy, 0) ** 2 / (xx * all_)
+        det = xx * nn - xn**2
+        g, h = (xy * nn - ny * xn) / det, (ny * xx - xy * xn) / det
+        both = (g > 0) & (h < 0)
+        told[:, j] = np.where(both, (g * xy + h * ny) / all_, base)
+        share[:, j] = np.where(both, -h / g, 0)
+    i, j = np.unravel_index(told.argmax(), told.shape)
+    return DELAY[j] * STEP, MEMORY[i], told[i, j], share[i, j]
+
+
 def harmonic(q, y):
     """Days by which the level's yearly wave follows the flow's, the same months of each; -182 to 183."""
     ok = np.isfinite(y)
@@ -133,7 +157,7 @@ def load():
         for i in np.flatnonzero(~bad):
             y = g["level"][i].ravel()
             if np.isfinite(y).sum() >= FEWEST and np.isfinite(g["over"][i]):
-                rows.append({"id": g["id"][i], "square": str(g["square"][i]), "rock": str(g["rock"][i]), "tight": bool(g["tight"][i]), "q": g["flow"][i].ravel(), "y": y, "depth": g["depth"][i], "over": max(g["over"][i], 0.0)})
+                rows.append({"id": g["id"][i], "square": str(g["square"][i]), "rock": str(g["rock"][i]), "tight": bool(g["tight"][i]), "q": g["flow"][i].ravel(), "pet": g["pet"][i].ravel(), "y": y, "depth": g["depth"][i], "over": max(g["over"][i], 0.0)})
     return rows
 
 
@@ -165,9 +189,10 @@ def slope(late, depth, over, square, many=400):
     return (line(x, late)[1], *np.quantile(v, (0.05, 0.95)))
 
 
-def table(rows, y=None, many=400, only=None):
+def table(rows, y=None, many=400, only=None, fit=None, f=None):
     """By group: the wells kept, their delay, its slope with depth, and how many answer later than one store can."""
-    f = np.array([(*fitted(r["q"], r["y"] if y is None else y[i]), harmonic(r["q"], r["y"] if y is None else y[i])) for i, r in enumerate(rows)])
+    if f is None:
+        f = np.array([(*(fit or (lambda r, v: fitted(r["q"], v)))(r, r["y"] if y is None else y[i]), harmonic(r["q"], r["y"] if y is None else y[i])) for i, r in enumerate(rows)])
     depth, over, square = (np.array([r[k] for r in rows]) for k in ("depth", "over", "square"))
     out = {}
     for name, g in groups(rows).items():
@@ -195,11 +220,11 @@ def slab(q, memory, place):
     return out
 
 
-def world(rows, kind, rate, seed, share=0.25):
+def world(rows, kind, rate, seed, share=0.25):  # `share` one for all or by well
     """Made-up levels at the real places and months. Memory grows with height over the river, 60 days at the foot to three years, times luck."""
     rng = np.random.default_rng(seed)
     out = []
-    for r in rows:
+    for r, much in zip(rows, np.broadcast_to(share, len(rows)), strict=True):
         memory = np.clip(60 * np.exp(rng.normal(0, 0.7)) * (1 + r["over"] / 5), 15, 1500)
         q = r["q"]
         if kind == "slab":
@@ -217,7 +242,9 @@ def world(rows, kind, rate, seed, share=0.25):
                 s = lfilter([1 - k], [1.0, -k], s, zi=[k * s[0]])[0]
         else:
             s = months_of(s, int(round(late))).repeat(PER)
-        out.append(noisy(rng, s.reshape(-1, PER).mean(1), np.isfinite(r["y"]), share))
+        if kind == "drawn":  # plants drink from the table itself, less by a factor of e for each half metre deeper
+            s = s - np.exp(-max(r["depth"], 0) / 0.5) * slab(r["pet"], memory, 1.0)
+        out.append(noisy(rng, s.reshape(-1, PER).mean(1), np.isfinite(r["y"]), much))
     return out
 
 
@@ -249,6 +276,66 @@ def score():
     t, f = table(rows)
     tell("wells", t)
     np.savez(OUT / "fits.npz", id=[r["id"] for r in rows], fit=f)
+
+
+def after_one(what, rate="0"):
+    rows = load()
+    if what == "found":  # delays planted at the wells the score kept, each with the noise its own level showed
+        f = np.load(OUT / "fits.npz")["fit"]
+        got = groups(rows)
+        for name, least in (("chalk", FIT), ("sandstone", FIT), ("limestone", 0.3), ("Dutch sand", FIT)):
+            on = np.flatnonzero(got[name] & (f[:, 2] >= least))
+            mine = [rows[i] for i in on]
+            depth, over, square = (np.array([r[k] for r in mine]) for k in ("depth", "over", "square"))
+            for seed in (1, 2, 3):
+                y = world(mine, "divide", float(rate), seed, np.clip(1 - f[on, 2], 0.05, 0.7))
+                late = np.array([fitted(r["q"], v)[0] for r, v in zip(mine, y, strict=True)])
+                print(f"{name:12s} {len(on):3d} wells, planted {rate}: {show(slope(late, depth, over, square, 200))}; later than 91 d {np.mean(late > 91):.2f}")
+        return
+    if what == "late":
+        f = np.load(OUT / "fits.npz")["fit"]
+        for name, g in groups(rows).items():
+            q = np.flatnonzero(g & (f[:, 2] >= FIT))
+            z = q[f[q, 0] > 91]
+            print(f"{name}: {len(z)} of {len(q)} wells wait over 91 d;", [(rows[i]["square"], round(float(rows[i]["depth"]), 1), round(f[i, 0]), round(f[i, 1]), round(f[i, 2], 2), round(f[i, 3], 2)) for i in z], "square, depth, delay, memory, told, told with none")
+        return
+    keys = ("chalk", "sandstone", "limestone", "Dutch sand", "Dutch peaty")
+    draw = lambda r, v: drawn_on(r["q"], r["pet"], v)  # noqa: E731
+    if what == "planted":
+        for rate in (0.0, 2.0, 5.0):
+            y = world(rows, "drawn", rate, 2, 0.3)
+            tell(f"drawn on, {rate} d/m", table(rows, y, 200, ("chalk", "Dutch sand"))[0])
+            tell(f"  draw let in, {rate} d/m", table(rows, y, 200, ("chalk", "Dutch sand"), draw)[0])
+        return
+    if what == "draw":
+        t, f = table(rows, only=keys, fit=draw)
+        tell("draw let in", t)
+        np.savez(OUT / "fits_draw.npz", fit=f)
+        return
+    depth, over, square = (np.array([r[k] for r in rows]) for k in ("depth", "over", "square"))
+    f = np.array([fitted(r["q"], r["y"]) for r in rows])
+    for name, g in groups(rows).items():
+        print(f"{name}: share told, 5 to 95 % {np.percentile(f[g, 2], [5, 25, 50, 75, 95]).round(2)}")
+        for least in (0.3, 0.5, 0.7):
+            q = g & (f[:, 2] >= least)
+            if q.sum() >= 12:
+                print(f"   told {least} or more: {q.sum():3d} wells, days a metre {show(slope(f[q, 0], depth[q], over[q], square[q]))}; at the ends of the delays {np.mean((f[q, 0] < -58) | (f[q, 0] > 300)):.2f}")
+        q = g & (f[:, 2] >= FIT)
+        for a, b in ((-9, 0.75), (0.75, 1.25), (1.25, 2), (2, 5), (5, 20), (20, 40), (40, 200)):
+            z = q & (depth >= a) & (depth < b)
+            if z.sum() >= 5:
+                print(f"   {a} to {b} m: {z.sum():3d} wells, delay {np.percentile(f[z, 0], [25, 50, 75]).round()} d, memory {np.median(f[z, 1]):.0f}")
+        z = q & (depth > 5)
+        if z.sum() >= 12:
+            print(f"   deeper than 5 m: {z.sum():3d} wells, days a metre {show(slope(f[z, 0], depth[z], over[z], square[z]))}")
+
+
+def after():
+    jobs = [["planted"], ["draw"], ["looks"], ["late"], *(["found", v] for v in ("0", "0.5", "2", "5"))]
+    for k in range(0, len(jobs), 4):
+        runs = [subprocess.Popen([sys.executable, "-W", "ignore", __file__, "after_one", *w], stdout=subprocess.PIPE, text=True) for w in jobs[k : k + 4]]
+        for r in runs:
+            print(r.communicate()[0], flush=True)
 
 
 def one(name):

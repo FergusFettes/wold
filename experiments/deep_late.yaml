@@ -37,3 +37,40 @@ forecast:
   Dutch sand: "3 (0 to 6). A layer, but only a few days at such small depths"
   at the shallowest: "delay near 0, or some days early, as wold's outflow comes a little late in autumn"
   so: "a real wait of some days a metre at most: a month or two at the deepest wells, days at the shallow ones. Too little to make a shallow table late"
+
+result:  # `score`. Days of delay for each metre deeper, height over the river given, nine in ten over squares drawn again
+  chalk: {wells: 73 of 105, squares: 59, depths: 1.5 to 75 m, slope: "0.23 (0.05 to 0.45)", by the marks: "cannot be told: above 0, but under 0.3", delay: "-10 days at 2 to 5 m, 0 at 5 to 20, -3 at 20 to 40, 5 beyond 40 m", memory: 60 days}
+  sandstone: {wells: 31 of 73, squares: 24, depths: 3 to 37 m, slope: "-0.07 (-0.38 to 5.80)", by the marks: cannot be told, delay: "5 days, half of them between -20 and 30", memory: 500 days}
+  limestone: {wells: 10 of 32, by the marks: "too few; with a looser fit, 0.3, 27 wells and 0.00 (-0.27 to 0.46)"}
+  Dutch sand: {wells: 401 of 573, squares: 20, depths: 0.6 to 2.7 m, slope: "2.51 (0.52 to 4.71)", by the marks: "a layer; but it does not stand, see below", delay: "-20 days", memory: 35 days}
+  told beside:
+    Dutch peaty: "53 wells, 3.3 (-1.2 to 11.3)"
+    Dutch clay: "71 wells, 3.9 (-7.1 to 6.5)"
+    chalk under tight cover: "20 wells, 0.17 (-0.07 to 1.98)"
+  waits past 91 days: "none of 73 chalk, 10 limestone, 401 Dutch sand wells. 2 of 31 on sandstone: 157 days at 27 m and 183 at 45 m. Under tight cover 1 of 20 on chalk, 96 days at 87 m, and 1 of 5 on sandstone, 279 at 35 m"
+
+after, chosen with the result in sight:  # `after`
+  Dutch sand does not stand: >
+    Let plants draw on the table itself, at once, and the slope is -2.5 (-4.3 to 3.2). And with no delay planted at the 401 kept wells, each with its own noise, the measure still gives 0.3, 0.6 and 1.7 days a metre in three tries, two with ranges above 0.
+    By depth the delay is -23 days under 0.75 m, -20 from 0.75 to 2, -15 beyond: five days or so in all
+  what would have been found:  # planted at the wells kept, each with its own noise, three tries
+    chalk: "0.5 comes back as 0.51 to 0.62, always above 0; none as -0.02 to 0.08. At 2 days a metre a third of the wells would wait past 91 days; none do"
+    sandstone: "2 comes back as 1.9 to 2.4, always above 0; 0.5 comes back as 0.3 to 0.8, not always above 0"
+    limestone: "at the looser fit, 0.5 comes back as 0.64 to 0.67"
+    Dutch sand: "2 comes back as 3.2 to 4.8, and 5 as 4.7 to 7.1: too large by half and more"
+  chalk, other cuts: "0.21 (-0.04 to 0.49) at a fit of 0.3, 0.11 (-0.06 to 0.73) at 0.7, 0.13 (0.00 to 0.33) deeper than 5 m, 0.23 (0.03 to 0.45) with plants let in"
+
+verdict: >
+  No layer worth the name on chalk: 0.2 days a metre, half a day at most, so some two weeks between a table at 2 m and one at 70. On sandstone cannot be told: most wells wait for nothing, two deep ones wait five or six months. On limestone too few.
+  On Dutch sand not shown, and at most some ten days at depths under 3 m
+what it means for wold: >
+  A wait below the roots is not what makes a shallow table late. The Dutch levels turn some 20 days BEFORE wold's soil lets its water out, and those of shallow chalk wells 10 days before, so a wait there would put wold further out.
+  Why they come early was not tried here. Either wold's soil lets go too late, or water passes by it, or both; letting plants draw on the table does not mend it
+limits:
+  - "less than half of the sandstone wells, and a third of the limestone, move as any store filled by wold's outflow would. The rest are left out, and late wells could be among them"
+  - "chalk may pass pressure on at once while the water itself takes years. The level tells of pressure, which is what wold's table needs"
+  - "English levels are one dip a month, the day not kept. Months of weather come from 51 places"
+  - "nothing told of pumping but a line in time"
+against the forecast:
+  right: "chalk small and near 0.4 (0.23); limestone cannot be told"
+  wrong: "sandstone, 1 foretold and none seen in most wells. Dutch sand met its mark at 2.5 for 3 foretold, but does not stand. The shallow delays were foretold near 0 and are 10 to 20 days early"
