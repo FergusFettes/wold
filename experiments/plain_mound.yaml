@@ -52,3 +52,45 @@ forecast:
     mound 300: "0.18, 0.20. MEETS both"
     mound 90: "0.15, 0.08. MEETS both"
   verdict: "`mound 300, everywhere` meets all three, `mound 90` fails the tubes"
+
+result:
+  gate, 2,000 squares a band:  # wet under 650 mm, over 800, driest band, %; chance that a gleyed pit stands wetter
+    gravel at the river's level: [42, 39, 33, 0.55]
+    the same, every plain served: [51, 38, 32, 0.55]   # both FAIL by a hair
+    mound 300, everywhere: [63, 64, 59, 0.56]          # PASSES
+    mound 300, by the map: [33, 83, 29, 0.49]
+    mound 90, everywhere: [61, 86, 57, 0.51]           # PASSES
+    mound 90, by the map: [34, 93, 27, 0.47]
+  tubes:  # mean miss, m, summer and winter; bar 0.32 and 0.29
+    gravel at the river's level: [0.16, 0.24]
+    the same, every plain served: [0.17, 0.26]
+    mound 300, everywhere: [0.17, 0.22]
+    mound 300, by the map: [0.27, 0.38]
+    mound 90, everywhere: [0.18, 0.31]
+    mound 90, by the map: [0.28, 0.42]
+    mound 300, by site: "winter says 0.13 0.45 0.27 1.01 0.60, misses 0.02 0.30 0.53 0 0.23. Nearer than 0.5 m with any one site left out, in both seasons"
+  Hunworth:  # mean miss, m, summer and winter; bar 0.21 and 0.44
+    gravel at the river's level: [0.27, 0.36]
+    mound 300: [0.25, 0.27]
+    mound 90: [0.25, 0.09]
+verdict: >
+  No arm meets all three marks. `Mound 300, everywhere` comes nearest of all so far: it passes the gate and the tubes, and Hunworth's winter, and fails Hunworth's summer by 0.04 m, 0.25 for 0.21.
+  `Mound 90` mends Hunworth's winters and Robberby's, 0.15 m for 0.16, and drowns Tarland and Carlisle. By the map alone both fail the gate. Not a candidate by the marks set
+what it shows:
+  winter: "a mound does what an open bed at the river's level could not: wet ground at every rain, and Boxford within 0.02 m"
+  summer: "no mound then. Grass takes more than the rain gives, so the gravel's water lies level with the river or under it. All of Hunworth's miss is the wet summer of 2007, 0.49 m for 0.10; 2009 is a little too deep and 2008 too"
+  one number for gravel: "will not do. Robberby and Hunworth want tens, Invercauld 300. A map of gravel would have to say"
+  care: "`everywhere` is still a guess about what lies under silt. The pits' rank is no better than luck, so the gate is passed on how much is wet and not on where. All sets were read before"
+against the forecast:
+  right: "mound 300 passes the gate at 62 and 60, tubes 0.18 and 0.27 foretold; mound 90 fails the tubes in winter; both fail by the map"
+  wrong: "the verdict. I had mound 300 meet Hunworth's summer at 0.18; it is 0.25. I forgot that grass drinks from the gravel in summer, and so takes the mound away"
+  in between: "mound 90 wets the dry east no more than 300 does, 61 % for the 80 foretold: slow gravel follows the river less, and grass draws it down in summer"
+
+two outlets and the mound in one engine:  # two_outlets.yaml, hold_from_ground.yaml, by dutch-table
+  the same water: "yes, in part. His slow outlet lets the whole square's store out to the stream over 90 days. That is the hill's water on its way through the valley, which here comes in at the back of the gravel. A plain wetted by both the table and the mound would count it twice"
+  how they would sit: >
+    In a row, not side by side. Hill soil drains to the store. The store's slow outlet goes to the back of the gravel and not to the stream. The gravel, with the plain's own rain, drains to the river.
+    The plain's land is left out of the store's area, and its soil takes its level from the gravel alone. The quick outlet, over `hold`, goes straight to the stream: small channels
+  the delay: "the gravel adds 4 S b2 / (pi2 T) to the slow outlet's days: 14 days at 250 m wide and 300 m2 a day, 47 at 90. At 90 his 90 days would have to be set again, or rivers run late"
+  hold: "his is the height of the lowest valley ground, often the plain itself. With the plain on its own water, the seep where the mound meets the surface is that outlet. So on plains `hold` goes"
+  does the delay mend summer: "no. At Hunworth, hill water held 90 days in place of none brings June to September 0.01 m nearer the ground at 300 and 0.05 at 90, and takes 0.04 and 0.16 m off the winter's mound. A sum, not an arm"
