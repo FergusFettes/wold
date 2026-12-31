@@ -1,8 +1,9 @@
 """Rain spills before roots draw in two layers of soil: what the right order changes (roots_first.yaml, #168).
 
 uv run python experiments/roots_first.py free STORE             # 900 squares, all ground without a floor, by steps a month, against 200 steps
-uv run python experiments/roots_first.py floors STORE           # the same squares with floodplains and bogs on their floors, the order changed over floors or not
+uv run python experiments/roots_first.py floors STORE           # the same squares with bogs, fens and floodplains on their floors, the order changed over floors or not
 uv run python experiments/roots_first.py peat SQUARES.npz       # 600 build squares of the peat map grown for 11,700 years, as the release does and with the order right
+uv run python experiments/roots_first.py finer SQUARES.npz      # the same at 80 steps, to see which is nearer; five minutes
 
 WOLD_RAW_PATH set. Average climate of each square, grass, the third year."""
 
@@ -81,7 +82,7 @@ def free(store):
 
 def floors(store):
     p, air = ground(store)
-    for title, rules in (("as the engine is", {}), ("floodplains hold water too", {"held_floodplain": True}), ("the same, spill_last", {"held_floodplain": True, "spill_last": True})):
+    for title, rules in (("as the engine is", {}), ("with spill_last", {"spill_last": True})):
         print(title)
         table([(n, first) for n in (4, 20) for first in ROOTS_FIRST], p, air, rules, (200, "everywhere"))
 
@@ -94,6 +95,26 @@ def _peat(job):
     with patch.object(peat, "Engine", partial(Engine, **how)):
         _, bog, fen, _ = nation.one((squares, s, steps, 2, RULES["standard"]))
     return bog[-1, 0], fen[-1, 0]
+
+
+def finer(squares):
+    """The same squares at 80 steps a month over floors, in both orders, and how far each order at 20 steps lies from that."""
+    at, m = np.load(squares)["at"], np.load(ROOT / "checks/data/peat_map.npz")
+    part, percent = (m[k][at[:, 0], at[:, 1]] for k in ("part", "percent"))
+    s = np.sort(np.random.default_rng(5).permutation(np.flatnonzero((part == 1) & np.isfinite(percent.astype(float))))[:600])
+    jobs = [(how, n) for n in (80, 20) for how in ("never", "everywhere")]
+    with ProcessPoolExecutor(4) as pool:
+        made = list(pool.map(_peat, [({"roots_first": how}, n, squares, s[k::12]) for how, n in jobs for k in range(12)]))
+    got = {j: np.concatenate([v[0] for v in made[12 * i : 12 * i + 12]]) for i, j in enumerate(jobs)}
+    side = lambda j: got[j] >= 0.1  # noqa: E731
+    print("bog, 80 steps, the two orders: mean", {how: round(float(np.nanmean(got[how, 80])), 4) for how in ("never", "everywhere")}, "sides apart", int(np.sum(side(("never", 80)) != side(("everywhere", 80)))))
+    for truth in ("never", "everywhere"):
+        for how in ("never", "everywhere"):
+            t, v = got[truth, 80], got[how, 20]
+            on = (t >= 0.1) & (v >= 0.1)
+            print(f"  20 steps {how:10s} against 80 {truth:10s}: sides wrong {np.sum(side((how, 20)) != (t >= 0.1))}; mean depth {np.nanmean(v) - np.nanmean(t):+.4f} m; where both have bog, share out, middle and 90 %: {np.round(np.quantile(np.abs(v / t - 1)[on], [0.5, 0.9]), 4)}")
+    odd = np.flatnonzero(np.any([side(j) != side(jobs[0]) for j in jobs], axis=0))
+    print("  squares that change sides, depth m", {f"{h} {n}": got[h, n][odd].round(2).tolist() for h, n in jobs})
 
 
 def peat(squares):
@@ -116,4 +137,4 @@ def peat(squares):
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    {f.__name__: f for f in (free, floors, peat)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (free, floors, peat, finer)}[sys.argv[1]](*sys.argv[2:])

@@ -17,3 +17,37 @@ forecast:
   over floors: "less to win. Soil under held water takes back what roots drew, so the order hardly shows while the floor is wet. At 20 steps under 0.01 m of depth. At 4 steps better, but the floor's own steps stay in error"
   peat: "free ground: no bog changes sides, as peat_speed.yaml found bogs alike at one step there. Everywhere: depth moves by under 2 %, under 1 square in 100 changes sides"
   same.py if it were the default: "peat moves; nation, joined, cut, rivers, gates and climates do not. site moves a little, as it has two layers under trees"
+
+result:
+  short: "the fault is real and the mend holds, over floors too. Drainage is no longer late at any step. The release grows a few bogs that are not there at finer steps, one of them 4.3 m deep"
+  free ground:  # 900 squares, 150 a band of rain, average year, against 200 steps. A month's flow out, mm, mean; days late; year's evaporation, mm
+    1 step:   {never: [7.1, 10.5, -25.2], free ground: [1.6, -1.0, -0.3]}
+    4 steps:  {never: [1.8, 3.5, -2.6], free ground: [0.35, -0.1, 0.0]}
+    20 steps: {never: [0.35, 0.7, -0.4], free ground: [0.06, 0.0, 0.0]}
+    what is left at one step: "one square in twenty is still out by over 11 mm a month. Those are wet squares, where the table is stepped too"
+  over floors:  # the same squares with bogs, fens and floodplains as the engine has them. Depth to water out, m; evaporation, mm a year
+    4 steps:  {never: [0.044, -0.51], everywhere: [0.023, -0.64]}
+    20 steps: {never: [0.013, -0.07], everywhere: [0.007, -0.11]}
+    with spill_last, 20 steps: {never: [0.008, -0.07], everywhere: [0.002, -0.12]}
+    so: "depth to water is about twice as near the truth, or four times with spill_last. Evaporation is out by 0.04 to 0.13 mm a year more, which is nothing"
+  peat:  # 600 build squares, 11,700 years, 20 steps over floors and one on free ground, as the release
+    free ground: "the same digits. Bogs and fens stand on floors, so the late drainage at one step never reaches them"
+    everywhere: "mean bog 0.559 to 0.549 m, fen 0.288 to 0.286. Four squares lose their bog. Named and right 34.1 to 34.9 % (+0.3 to +1.3)"
+    which is nearer:  # the same squares at 80 steps over floors, where both orders give the same bogs on every square
+      bogs on the wrong side at 20 steps: {never: 3, everywhere: 1}
+      depth at 20 steps, middle share out: {never: "0.4 to 0.5 %", everywhere: "0.4 to 0.6 %, on the thin side"}
+      the four squares, m: {80 steps: [0.54, 0.08, 0.07, 0.06], never at 20: [0.55, 0.59, 0.16, 4.31], everywhere at 20: [0.07, 0.07, 0.06, 0.06]}
+    so: "these are squares at the brink, where a little water decides between no bog and a deep one. The right order gets three of the four right and today's one"
+
+if `everywhere` were the default:  # the pieces of same.py
+  no field moves: "nation, joined, cut, rivers, gates, climates"
+  site: "4 of 39 fields, those of two layers under trees: index by 0.004 at most, wetness 0.011, depth to water 0.14 m, stored water 2.3 mm"
+  peat: "5 of 5. Mean bog 2 % thinner, fen 2 %, single squares by up to 2.8 m"
+  so: "the nation's peat would have to be grown again. Nothing that feeds trees changes, for that runs on one layer"
+if `free ground` were the default: "the peat keeps its digits; site moves"
+
+against the forecast:
+  wrong:
+    - "free ground at one step: said under 1 mm, it is 1.6, for the table's own steps. Said two weeks late now, it is ten days"
+    - "over floors I said less to win. It is where the release changes: single bogs by metres"
+  right: "peat on free ground; mean depth everywhere by under 2 %; under 1 square in 100 changes sides; which pieces of same.py move"
