@@ -119,7 +119,7 @@ def live(ground: wold.LivingGround, years: int):
 | `site_fraction`, `soil_depth`, `base_status`, `flood_days`, `scour` | classes | the ground, which changes by the century if at all. `slow=False` leaves these out |
 | `soil_maturity`, `canopy_loss` | | |
 | `gust`, `gust_50`, `rsds`, `rsds_month`, `n_avail`, `sweet_share` | | only where asked for: `storms`, `sunshine`, `grown`, `sweet` |
-| `snow_days`, `snow_bare` | classes, months | only under daily snow rules (`snow="drifts"`, `"drifts_wet"`): exposed snow-covered days and mean exposed snow water equivalent on covered days, mm |
+| `snow_days`, `snow_bare` | classes, months | only under daily snow rules (`snow="drifts"`, `"drifts_wet"`, `"drifts_bursts"`, `"drifts_spells"`): exposed snow-covered days and mean exposed snow water equivalent on covered days, mm |
 
 ## Rivers, storms, ways
 

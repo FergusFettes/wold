@@ -75,7 +75,7 @@ def thaw(t, canopy, rule: str = "degree_days"):
 
 
 SNOW_RULES = ("drawn_days", "month_mean")
-DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts")
+DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells")
 
 # Measured winter daily rain/warmth and persistence at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py).
 SNOW_OFF = np.array([-5.5, -3.75, -2.25, -0.75, 0.75, 2.25, 3.75, 5.5])
