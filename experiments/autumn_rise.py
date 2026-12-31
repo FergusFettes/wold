@@ -11,6 +11,7 @@ import numpy as np
 from pyproj import Transformer
 from scipy.optimize import least_squares
 
+from waited_twice import TWICE, TWICE_DAYS
 from wold import rivers
 from wold.engine import Engine, Places, Record
 from wold.sources import Raw
@@ -101,12 +102,12 @@ def main(path: str) -> None:
     ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
     tas, pr, pet = (share @ np.where(ok[:, None], np.nan_to_num(d[c].astype(float)), 0) / (share @ ok)[:, None] for c in ("tas", "pr", "pet"))
     group = rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])
-    held = share @ np.array(list(rivers.TWICE.values()))[group]
+    held = share @ np.array(list(TWICE.values()))[group]
     lead = np.array([share[:, group == j].sum(1) for j in range(len(rivers.WAITS))]).argmax(0)
     sup, bed = np.nan_to_num(d["superficial_class"]).astype(int), np.nan_to_num(d["bedrock_class"]).astype(int)
     from wold.sources.ground import BEDROCK, SUPERFICIAL
     till, mud, peat = share @ (sup == SUPERFICIAL.index("till")), share @ (bed == BEDROCK.index("mudstone_shale")), share @ (sup == SUPERFICIAL.index("peat"))
-    river = lambda q: (1 - held)[:, None] * q + held[:, None] * rivers.wait(q, rivers.TWICE_DAYS)  # noqa: E731
+    river = lambda q: (1 - held)[:, None] * q + held[:, None] * rivers.wait(q, TWICE_DAYS)  # noqa: E731
     months = seen(ids)
     real, want = climb(months), winter(months)
     x, y = (np.array([float(place[i][c]) for i in ids]) for c in ("easting", "northing"))

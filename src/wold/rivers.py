@@ -5,7 +5,7 @@ any flow handed in, so a flood, a dry week or another century works the same way
 
     python -m wold.rivers out/rivers                    all of Great Britain, as britain-<name by content>.npz; about 10 GB of memory
     python -m wold.rivers FILE XMIN YMIN XMAX YMAX      a box; rivers that rise outside it come out too small
-    ... --waits recorded                                on evaporation by the sun and thirty recorded years, as the report's lines; without it by warmth (`cut`)
+    ... --waits once                                    by warmth and one average year; without it by the sun and thirty recorded years, as the report's lines (`cut`)
 """
 
 from __future__ import annotations
@@ -84,10 +84,7 @@ WAITS = {"chalk": 1.0, "limestone": 0.86, "sand and sandstone": 0.90, "other": 0
 # (experiments/river_recorded.yaml).
 RECORDED = {"chalk": 1.0, "limestone": 0.51, "sand and sandstone": 0.52, "other": 0.36}
 RECORDED_DAYS = 122.0
-# The rule before 2026-12-23: water passed the engine's water table first and then waited again, so the whole year ran a month late.
-TWICE = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
-TWICE_DAYS = 47.0
-WAITING = {"recorded": ("off", RECORDED, RECORDED_DAYS), "once": ("off", WAITS, P["wait_days"]), "twice": ("simple", TWICE, TWICE_DAYS)}  # the engine's table, shares, days
+WAITING = {"recorded": (RECORDED, RECORDED_DAYS), "once": (WAITS, P["wait_days"])}  # shares, days
 USUAL_WAIT = "recorded" if USUAL == "sun" else "once"  # `recorded` is the one with evaporation by the sun
 
 
@@ -487,7 +484,7 @@ def waiting_rock(bedrock, superficial) -> np.ndarray:
 def wait(monthly, days):
     """`monthly` (..., 12) after a store that empties by 1 - exp(-t / days), in an average year repeated for ever. The year's sum is kept.
     Each month's water goes in at the start of the month, so it waits less than `days` in the mean: 107 for 122, 32 for 45. The shares
-    and days of WAITS, RECORDED and TWICE were fitted with this sum. Do not set them beside days from river falls or the engine's table."""
+    and days of WAITS and RECORDED were fitted with this sum. Do not set them beside days from river falls or the engine's table."""
     r = np.exp(-YEAR_DAYS / 12 / days)
     return sum((1 - r) * r**k * np.roll(monthly, k, -1) for k in range(12)) / (1 - r**12)
 
@@ -522,16 +519,22 @@ def ashore(n: Network, courses) -> Network:
     return Network(**{f.name: getattr(n, f.name)[keep] for f in fields(n) if f.name not in ("down", "bounds", "complete")}, down=down, bounds=n.bounds, complete=n.complete)
 
 
+def map_soil(n: int, elevation=None, hill_lift=None):
+    """`n` places on the one soil of the river map, silt loam 1 m deep."""
+    from .engine import Places
+
+    one = np.ones((n, 1))
+    return Places([str(i) for i in range(n)], ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=elevation, hill_lift=hill_lift)
+
+
 def soil_runoff(tas, pr, pet, years: tuple | None = None, settle: int = 3, table: str = "off", elevation=None, hill_lift=None, **rules) -> np.ndarray:
     """Water that leaves the soil of each cell by month, mm, (cells, 12), by the engine under grass: in the average year, or as the mean of
     `years`, the pair `sources.records.haduk_years` gives. With the engine's `table` "simple" it has waited there already."""
-    from .engine import Engine, Places
+    from .engine import Engine
 
-    one = np.ones((len(tas), 1))
     elev = None if elevation is None else np.asarray(elevation, float)
     lift = None if hill_lift is None else np.asarray(hill_lift, float)
-    p = Places(["cell"] * len(tas), ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((len(tas), 1), "silt_loam"), elevation=elev, hill_lift=lift)
-    e = Engine(p, ["fine"], [table], ["off"], cover="grass", **rules)
+    e = Engine(map_soil(len(tas), elev, lift), ["fine"], [table], ["off"], cover="grass", **rules)
     out, at, off = np.zeros((len(tas), 12)), *(years or (None, None))
     n = 1 if off is None else len(off["tas"])
     for y in range(-settle, n):
@@ -597,7 +600,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
     """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
     the flow directions in, the slow part: with it, a second run for new weather is quick.
     `waits` "recorded" runs the thirty years 1981 to 2010 on evaporation from sun, damp, wind and warmth; "once" one average year on evaporation
-    from warmth; "twice" is the older rule for how long water takes to reach the river. `follow` "terrain" cuts every mapped river equally deep, as before
+    from warmth. `follow` "terrain" cuts every mapped river equally deep, as before
     2026-12-23, and low rivers may then run against the map's arrows."""
     from .cut import climate_fields, plan_sources
     from .sources.climate import sunny
@@ -610,7 +613,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
         raise ValueError(f"waits is one of {', '.join(WAITING)}, not {waits!r}")
     if follow not in ("arrows", "terrain"):
         raise ValueError(f"follow is arrows or terrain, not {follow!r}")
-    table, shares, days = WAITING[waits]
+    shares, days = WAITING[waits]
     say = stages(log)
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
     z = os_terrain50(raw, fine).astype("float32")
@@ -625,7 +628,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
         years = haduk_years(raw, bounds[0] + 1000 * col + 500.0, bounds[3] - 1000 * row - 500.0, clim["dtr"][ok].astype(float))
     runoff = np.full((*cells.shape, 12), habitat.P["runoff_unknown_mm"] / 12)
     air = [clim[k][ok].astype(float) for k in ("tas", "pr", "pet")]
-    soil, whole = soil_runoff(*air, table=table, years=years), habitat.runoff(*air[1:])
+    soil, whole = soil_runoff(*air, years=years), habitat.runoff(*air[1:])
     runoff[ok] = to_year(soil, whole)
     more = whole - soil.sum(1)
     say(f"the engine's soil loses {np.mean(more):+.0f} mm a year more than the river map's formula, {np.percentile(more, 10):+.0f} to {np.percentile(more, 90):+.0f} in eight squares of ten")
