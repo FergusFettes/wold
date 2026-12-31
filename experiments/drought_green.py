@@ -2,7 +2,8 @@
 
 uv run python experiments/drought_green.py look      # greenness alone: days, checks of the images, spread. No level
 uv run python experiments/drought_green.py wells     # wells by cover, ground and depth. No greenness
-uv run python experiments/drought_green.py score     # the two set together"""
+uv run python experiments/drought_green.py score     # the two set together
+uv run python experiments/drought_green.py after     # looks chosen with the score in sight"""
 
 import json
 import os
@@ -188,6 +189,46 @@ def score():
     tell("grass on sandy topsoil, no clay, no peat", grass & ~clay & (d["texture"] == "sand"))
     tell("grass over clay", grass & clay)
     tell("wood over clay", (kind == WOOD) & clay)
+
+
+def after():
+    kind, out, days = green()
+    x, plain, each = drop(kind, out, days)
+    d = levels()
+    clay, grass, wood = d["ground"] == "clay", np.isin(kind, (FARM, ROUGH)), kind == WOOD
+    groups = {"grass": grass & ~clay, "grass on sand": grass & ~clay & (d["texture"] == "sand"), "rough grass": (kind == ROUGH) & ~clay, "wood": wood & ~clay, "wood on sand": wood & ~clay & (d["texture"] == "sand")}
+
+    def left(name, green_, y, ok, over):
+        q = ok & np.isfinite(green_) & np.isfinite(y)
+        own = [v for v in ((d["texture"][q] == "loam") * 1.0, (d["texture"][q] == "peaty") * 1.0, (kind[q] == FARM) * 1.0) if 0 < v.mean() < 1]
+        a, b, h = -green_[q], y[q], over[q]
+        print(f"   {name:34s} {q.sum():3d} wells: by itself {show(drawn(lambda i: rho(a[i], b[i]), d['square'][q], 400))}; height and soil given {show(drawn(lambda i: rho(a[i], b[i], [rankdata(h[i]), *(o[i] for o in own)]), d['square'][q], 400))}; height {rho(h, b):+.2f}")
+
+    for name, g in groups.items():
+        print(name)
+        left("both droughts", x, d["summer"], g & d["ok"], d["over"])
+        for i, y in enumerate(DRY):
+            left(f"{y} alone", each[i], d["summer"], g & d["ok"], d["over"])
+        left("depth in the droughts themselves", x, d["droughts"], g & d["ok"], d["over"])
+        left("height over water 3 m or wider", x, d["summer"], g & d["ok"], d["over_main"])
+        deep = np.where(d["dry tube"], 9.0, d["summer"])
+        left("dry tubes as the deepest", x, deep, g & (d["ok"] | d["dry tube"]), d["over"])
+        left("spring greenness's stand-in: ordinary", plain, d["summer"], g & d["ok"], d["over"])
+        q = g & d["ok"] & np.isfinite(x)
+        got = [rho(-x[q & (d["square"] != s)], d["summer"][q & (d["square"] != s)], [rankdata(d["over"][q & (d["square"] != s)])]) for s in set(d["square"][q])]
+        print(f"   height given, each square left out {min(got):+.2f} to {max(got):+.2f}; spread of the drop, 5 to 95 %, {np.percentile(x[q], [5, 95]).round(3)}")
+    q = grass & ~clay & d["ok"] & np.isfinite(x)
+    print("grass, change less its cover's middle, and summer depth, by topsoil")
+    for t in ("sand", "loam", "peaty"):
+        for near in (True, False):
+            r = q & (d["texture"] == t) & ((d["summer"] < NEAR_M) == near)
+            if r.any():
+                print(f"   {t:6s} water {'within' if near else 'below '} {NEAR_M} m: {r.sum():3d} wells, change {np.median(x[r]):+.3f}")
+    r = q & (d["texture"] != "sand")
+    print("rank order of topsoil (loam or peat) with greenness kept", round(rho(r[q] * 1.0, x[q]), 2), "; with depth", round(rho(r[q] * 1.0, d["summer"][q]), 2))
+    for name, g in (("farm", (kind == FARM) & ~clay), ("farm over clay", (kind == FARM) & clay), ("rough over clay", (kind == ROUGH) & clay)):
+        g = g & d["ok"] & np.isfinite(x)
+        print(f"{name}: {g.sum()} wells, change and depth {rho(-x[g], d['summer'][g]):+.2f}, change in 2018 and 2022 {np.nanmedian(each[0][g]):+.2f} {np.nanmedian(each[1][g]):+.2f}")
 
 
 if __name__ == "__main__":
