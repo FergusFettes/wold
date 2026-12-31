@@ -28,4 +28,4 @@ these test gauges: "spent for this rule. Read before for older ones"
 note, 31 December 2026, on holes in checks/results/3.2.jsonl: >
   Four of the ten test runs there have no number for "each month out". The scores in them are right; that figure alone is not.
   The check goes through a set of two parts and then uses the gauges of whichever came last. Python orders such a set by chance, run by run. When build comes last it looks for build gauges among the test flows and finds none of 195.
-  No test gauge was scored to find this. The figure for the test gauges is the 0.110 above. The check still has the fault
+  No test gauge was scored to find this. The figure for the test gauges is the 0.110 above. Mended in the pull request of branch fix/check-3-2-order
