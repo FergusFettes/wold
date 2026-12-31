@@ -1,0 +1,38 @@
+# Where the quick outlet opens, from the map and not from a fit. Follows two_outlets.yaml, which failed as marked and stays so
+status: building
+idea: "water leaves fast once the table reaches low ground. So hold = 1000 x yield x height of that ground over the stream"
+paper:  # `paper`. The 38,176 squares of the build basins; nothing scored
+  readings:
+    lowest valley ground: "TAKEN. Height over the stream of the lowest of floodplain, valley floor and lower slope in the square; where a square has none, that of the nearest square that has. The bank is left out, as its top stands over the very channel it holds"
+    wettest tenth: "the height under which a tenth of the dry land lies. LEFT: a tenth is a number chosen by us, and it gives 1,300 mm in the middle square, near four times over what plains can hold"
+  hold, mm, 10, 50 and 90 % of squares; share of squares with no valley of their own:
+    all:                  ["55, 152, 682", "19 %"]
+    bare chalk:           ["65, 175, 765", "46 %"]
+    bare mudstone, shale: ["46, 118, 620", "16 %"]
+    till:                 ["73, 175, 663", "13 %"]
+    sand and gravel:      ["71, 245, 692", "5 %"]
+    bare sandstone:       ["63, 201, 1093", "20 %"]
+    alluvium:             ["60, 151, 382", "1 %"]
+    a third or more floodplain: ["67, 138, 326", "0 %"]
+  beside the fit: "the rivers' setting half chose 150 mm in slice 8, and the middle square by the map has 152. The heights are 1.5 m or so nearly everywhere, and the yield mostly 0.08. The agreement was not looked for, but one number met by one middle is weak proof: the spread between squares is fourteenfold and untested"
+  clay: "hold is smaller there, 118 mm, not tiny: wold's clay land is mostly clay loam, 0.07, with river-laid silt in its valleys, 0.08. True clay, 0.02, would hold 30 mm. That clay rivers shed at once agrees with daily_flows.yaml, where tight ground makes them flashier"
+  sand: "about twice the middle"
+  chalk: "46 % of squares have no valley. Bare chalk keeps no quick outlet at all, as in slice 8"
+  where it breaks:
+    - "the height is a habitat's mean, so half of that ground lies lower and would let water out sooner. The outlet opens too late, by some decimetres"
+    - "hills with thin soil and no valley of their own take a neighbour's. That is a guess about where their water comes out"
+    - "a tenth of the squares hold over 680 mm, which 90 days of rain cannot fill: there it is one outlet of 90 days"
+    - "tidal ground: the stream there is the sea at some state of the tide. 25 such squares here, so it cannot be judged"
+    - "land without ditches: today's stream lies lower than it did before drainage. The Fens stay too dry by any hold (two_times.yaml)"
+  the engine's full table: >
+    It is the same outlet, set too high. `_top` lets no more in once the table stands at the square's MEAN height, 3,200 mm in the middle square, which is never reached but on wide plains (311 mm).
+    The page says so itself: low ground can be under water while the table is under the limit. In an engine this outlet should REPLACE `_top`, not stand beside it. Spill off the soil is another thing: rain that finds the soil full
+  plains: >
+    The table alone does not wet them. Slow 90, quick 3: the middle plain has water 1.1 m down in winter under 650 mm of rain, 0.9 at 650 to 1,200 and 0.5 over. Within 0.3 m in winter: 6, 12, 19 and 43 % of the plain. One outlet of 45 days gives 6, 10, 13 and 44 %.
+    So it lives on its own rain as before. A gate that asks only for wet shares within 30 points would let it through for being dry everywhere, while pits on plains are gleyed at 66 % under 650 mm
+rule, frozen before the run:
+  numbers set: "two, slow and quick, by slice 8's loss, grid and setting half. hold from the map; bare chalk without a quick outlet"
+  arms: "hold from the map; 150 mm as frozen in slice 8; one outlet, 45 days"
+  known: "slice 8's other half has been read. It is told as a known, not a test"
+  forecast: "slow 90 to 160, quick 3. On the setting half each month 0.11 to 0.14, a little worse than the fitted 150. On the known half 1.20 to 1.28 and 0.14 to 0.17"
+  goes on to a fresh test if: "on the known half it beats one outlet on both scores"
