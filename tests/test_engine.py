@@ -1451,3 +1451,92 @@ def test_parted_soil_keeps_its_books_when_the_ground_moves(level):
         e.edit("subsoil", 5.0, "test")
         e.edit("soil", -5.0, "test")
         assert np.abs(e.residual()).max() < 1e-7 and min(v.min() for v in e.state.values()) >= -1e-9
+
+
+def _near_water(first, soil="sand", steps=20, level="simple", kind="valley_floor", height=1.0, table="simple", rain=60.0, years=5, asks=600.0, share=1.0, flow=None, **how):
+    one, more = np.ones((1, 2)), {} if flow is None else {"flow": np.full((1, 1, 12), flow)}
+    p = Places(["p"], [kind, "steep"], np.array([[share, 1 - share]]), 1.45 * one, np.array([[height, 30.0]]), 0 * one, np.array([[soil, soil]]))
+    e = Engine(p, [level], [table], ["off"], cover="grass", steps=STEPS | {level: steps}, table_first=first, **how)
+    pet = asks / 12 * (1 - 0.85 * np.cos(2 * np.pi * (np.arange(12) + 0.5) / 12))
+    for _ in range(years):
+        out = e.year({"tas": np.full((1, 1, 12), 9.0), "pr": np.full((1, 1, 12), rain), "pet": pet[None, None]} | more, keep=True)
+    assert np.abs(e.residual()).max() < 1e-7 and min(v.min() for k, v in e.state.items() if k != "table") >= -1e-9
+    return e, out
+
+
+@pytest.mark.parametrize("first", ["foot", "roots"])
+@pytest.mark.parametrize("level", ["simple", "fine", "detailed"])
+def test_plants_that_draw_on_the_table_first_leave_the_soil_full(level, first):
+    (_, was), (_, now) = (_near_water(f, level=level, height=0.6) for f in ("off", first))
+    a, b = was["months"], now["months"]
+    full = lambda m: (m["soil"] + m["subsoil"])[0, 0, 0].min()  # noqa: E731
+    assert full(b) > full(a) + 20
+    assert b["risen"][0, 0, 0].sum() > a["risen"][0, 0, 0].sum()
+    assert now["water_depth"][0, 0, 0].max() > was["water_depth"][0, 0, 0].max()
+    assert (b["evap"] <= b["want"] + 1e-9).all()
+
+
+@pytest.mark.parametrize("first", ["foot", "roots"])
+def test_a_table_out_of_reach_changes_nothing(first):
+    (_, was), (_, now) = (_near_water(f, height=60.0) for f in ("off", first))
+    for k in ("evap", "soil", "table"):
+        np.testing.assert_allclose(now["months"][k], was["months"][k], rtol=1e-3, atol=1e-3)
+
+
+def test_a_dry_soil_is_wetted_from_below_by_no_more_than_it_lacks():
+    one = np.ones((1, 1))
+    for level in ("simple", "detailed"):
+        for first in ("off", "foot", "roots"):
+            e, _ = _near_water(first, height=0.5, level=level, years=1)
+            e.state["soil"][:], e.state["subsoil"][:], e.state["table"][:] = 5.0, 0.0, 0.0
+            e.start, e.books[:] = e.stored(), 0
+            e.month(9 * one, 0 * one, 0 * one)
+            filled = (e.state["soil"] + e.state["subsoil"])[0, 0, 0]
+            assert np.abs(e.residual()).max() < 1e-9 and filled <= e.cap[0, 0] + 1e-9
+            assert filled == pytest.approx(5.0) if first == "off" else filled > 20
+
+
+@pytest.mark.parametrize(("soil", "steps", "near"), [("sand", 4, 0.05), ("silt_loam", 4, 0.05), ("clay", 20, 0.1)])  # clay gives 0.02 of its volume, so a step moves its level far
+@pytest.mark.parametrize("first", ["foot", "roots"])
+@pytest.mark.parametrize("kind", ["valley_floor", "floodplain"])
+def test_drawing_on_the_table_first_does_not_hang_on_the_step(kind, first, soil, steps, near):
+    few, many = (_near_water(first, soil=soil, steps=n, kind=kind, height=1.2)[1]["months"] for n in (steps, 320))
+    assert few["evap"][0, 0, 0].sum() == pytest.approx(many["evap"][0, 0, 0].sum(), rel=0.02)
+    assert abs(few["deep"][0, 0, 0] - many["deep"][0, 0, 0]).max() < near
+
+
+def test_what_climbs_is_what_the_level_it_leaves_can_give():
+    from wold.engine import water as eq
+
+    look = (100.0, 0.1, 0.4)
+    for below, to, fall in ((0.5, 1.45, 0.02), (1.5, 1.45, 0.004), (1.0, 0.2, 0.05), (3.0, 0.2, 0.0)):
+        got = eq.climbs(80.0, below, to, fall, *look, 7.6)
+        rate = lambda mm, below=below, to=to, fall=fall: eq.rise_max(below + mm * fall - to, *look) * 7.6  # noqa: E731
+        assert 0 <= got <= 80 and (got == 80 and rate(80.0) >= 80 or rate(got * 0.999) >= got * 0.999 and rate(got * 1.001) <= got * 1.001)
+    assert eq.climbs(0.0, 0.1, 1.0, 0.0, *look, 7.6) == 0
+
+
+@pytest.mark.parametrize("first", ["foot", "roots"])
+@pytest.mark.parametrize("table", ["limited", "lent"])
+def test_a_stream_lends_no_more_than_it_has_to_plants_that_draw_first(table, first):
+    for flow in (0.0, 5.0):
+        for kind in ("riverbank", "valley_floor"):
+            e, _ = _near_water(first, table=table, kind=kind, flow=flow, rain=20.0, height=0.6)
+            assert e.sent.min() >= -flow - 1e-9
+
+
+@pytest.mark.parametrize("first", ["foot", "roots"])
+@pytest.mark.parametrize("level", ["simple", "fine", "detailed"])
+def test_drawing_on_the_table_first_keeps_the_books_on_every_ground(level, first):
+    n = PLACES.area.shape[0]
+    p = replace(PLACES, bog=np.arange(n) == 0, to_channel=np.full(n, 150.0), slope=np.full(PLACES.area.shape, 0.05), perch=np.full(PLACES.area.shape, 0.4), perch_leak=np.full(PLACES.area.shape, 1.0))
+    last = {"spill_last": True, "within_step": True}
+    for table in ("simple", "river", "limited", "lent"):
+        for how in ({}, {"downhill": True, "table_shape": "sloped"}, {"split_soil": True}, last, last | {"split_soil": True, "level": "start"}):
+            e = Engine(p, [level], [table], ["off"], cover="grass", table_first=first, **how)
+            shape = (1, n, 12)
+            for wet in (130.0, 10.0, 60.0):
+                out = e.year({"tas": np.full(shape, 6.0), "pr": np.full(shape, wet), "pet": np.full(shape, 60.0), "flow": np.full(shape, 20.0)})
+            assert np.abs(e.residual()).max() < 1e-7 and np.nanmin(out["water_depth"]) >= 0 and min(v.min() for k, v in e.state.items() if k != "table") >= -1e-9
+    with pytest.raises(ValueError, match="table_first"):
+        Engine(p, ["simple"], ["simple"], ["off"], table_first="yes")

@@ -251,7 +251,7 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 18 | 25 | 41 | 48 |
+| rules | 18 | 25 | 41 | 49 |
 | constants | 49 | 33 | 5 | 50 |
 | tables | 34 | 38 | 19 | 141 |
 
@@ -260,12 +260,12 @@ One number has been corrected since: the rate at which water passes down through
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 197 | 104 | 53 % |
-| 5, water | 162 | 67 | 41 % |
+| 5, water | 163 | 68 | 42 % |
 | 6, weather and storms | 20 | 10 | 50 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 501 | 239 | 48 % |
+| all | 502 | 240 | 48 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1815,7 +1815,9 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **nitrogen by ground** (prior; read: none). `low, middle and high for the surface layer, or for the rock where none is mapped; river-laid on banks and floodplains; peat by whether it is bog` offered to weald, which decides what it does to growth. wold follows no nitrogen.
 
-**rise from the water table** (published; read: secondhand). `q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks` *Source:* Gardner 1958. the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil.
+**rise from the water table** (published; read: secondhand). `q = Ks (pi / (n sin(pi / n)) * hb / z)^n, n = 2 + 3 lambda, at most Ks` *Source:* Gardner 1958. the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil, but for the option below.
+
+**plants draw on the water table first** (prior; read: own). `take = min(asked + what the soil lacks, q(z + take / (1000 Sy)) days), plants before soil; q as above, z from the level to the foot of the soil, or to the middle of the roots, ln 0.5 / ln beta cm down` *Source:* experiments/table_first.yaml. off by default (`table_first`). What the step's rain does not meet of demand is met by water that climbs, then by the soil's own store, and what more can climb wets the soil. The rate is that of the level the water leaves, so a step cannot take more than the ground can lift. Suggested by 500 shallow Dutch wells, in a column beside the engine.
 
 **river under the bank** (prior; read: none). `level = stage under the riverbank, 0 unless given` level river. The bank draws on and drains to the river. A monthly stage can be passed in; nothing does so by default.
 

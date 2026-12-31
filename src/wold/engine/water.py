@@ -30,6 +30,23 @@ def rise_max(depth, ks, bubbling, lam):
     return min(ks, ks * (a / math.sin(a) * bubbling / depth) ** n)
 
 
+@nb.njit(cache=True)
+def climbs(want, below, to, fall, ks, bubbling, lam, days):
+    """Of `want` mm, what rises in `days` from water `below` m down to `to` m down, by `rise_max` from the level it leaves: each mm lowers the water by `fall` m."""
+    if want <= 0:
+        return 0.0
+    if rise_max(below + want * fall - to, ks, bubbling, lam) * days >= want:
+        return want
+    lo, hi = 0.0, want
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if rise_max(below + mid * fall - to, ks, bubbling, lam) * days >= mid:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
 MELT_RULES = ("degree_days", "forclim")
 
 

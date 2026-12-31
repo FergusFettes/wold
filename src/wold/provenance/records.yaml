@@ -442,7 +442,15 @@ rules:
     status: published
     cite: Gardner 1958
     read: secondhand
-    how: the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil
+    how: the formula agrees with a numerical integral, in a test. Rise meets demand; it never refills the soil, but for the option below
+  plants draw on the water table first:
+    code: [engine.water.climbs, engine.core._months]
+    equation: 'take = min(asked + what the soil lacks, q(z + take / (1000 Sy)) days), plants before soil; q as above, z from the level to the foot of the soil, or to the middle of the roots, ln 0.5 / ln beta cm down'
+    status: prior
+    cite: experiments/table_first.yaml
+    read: own
+    how: off by default (`table_first`). What the step's rain does not meet of demand is met by water that climbs, then by the soil's own store, and what more can climb wets the soil. The rate is that of the level the water leaves, so a step cannot take more than the ground can lift. Suggested by 500 shallow Dutch wells, in a column beside the engine
+    numbers: {0.5: half the roots, 100: cm in a metre, 1000: mm in a metre, 40: halvings to find the take}
   river under the bank:
     code: [engine.core._months]
     equation: 'level = stage under the riverbank, 0 unless given'
