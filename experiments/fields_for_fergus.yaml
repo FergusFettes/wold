@@ -1,0 +1,35 @@
+# Should the river map see towns and fields? 31 December 2026. Label: building. Every river here had been read before
+the choice: "the river map makes its water as if all Britain were grass, and no rain passes a soil before it is full. Should it use the land as it is, and let some rain pass?"
+in short: "not as it stands. It mends rivers below towns and makes farmed rivers a little worse. Most of the gain rests on one number for towns that was written from memory"
+
+what he gains:  # one_table.py land. Miss of each month, share of the mean flow, middle river. Lower is better
+  under 800 mm of rain, 30 rivers: {now: 0.303, land as it is: 0.169, same year for every river: 0.225}
+  what that mends: "checks/LIMITS.md says the map is weak in the dry east, out by 0.30, and that it gives too little summer flow there. Winter over summer goes from 2.5 times out to 1.4"
+  how sure: "mean gain 0.093, and 0.033 to 0.147 when whole river areas are drawn again. But there are only 5 areas"
+  few or most: "19 of 30 get better by over 0.02 and 10 get worse by over 0.02"
+  which ones: "TOWNS. This split was made after the scores were seen"
+  by land, under 800 mm:
+    towns, a tenth or more built up, 18: {now: 0.336, land as it is: 0.130, same year: 0.158, better: 17}
+    farmed, over a fifth crops and few towns, 12: {now: 0.166, land as it is: 0.209, same year: 0.292, worse: "10, of them 9 by over 0.02"}
+  by land, all rain:
+    towns, 27: {now: 0.309, land as it is: 0.114, mean gain: "0.134 (0.072 to 0.166)"}
+    farmed, 40: {now: 0.148, land as it is: 0.171, mean loss: "0.021 (0.004 to 0.037)"}
+    neither, 128: "no change, 0.105 and 0.108"
+  over all 195: "0.119 to 0.114; mean gain 0.014, and the range reaches a small loss (-0.027 to +0.002)"
+crops, towns and passing rain apart: "not kept apart on these 195. On 96 other English rivers through the engine's table, crops and towns gave most, 0.887 to 0.320, and passing rain then 0.262 (rain_passes.yaml). Abroad, crops and towns made the months worse, 0.219 to 0.234, and passing rain alone made them better, 0.196 (fields_abroad.yaml)"
+
+what it costs:
+  the year: "the map's yearly flow has its own rule and would not move. But the soil's own year, measured over made, goes from 1.27 to 0.84 under 800 mm: from too little water to too much. No nearer, about 1.34 times out either way"
+  how long water waits: "the shares by rock were fitted to these same gauges on grass. A new soil asks for a new fit, and that may be why farmed rivers get worse. Not tried"
+  thirst of crops: "from memory. With FAO-56's own table for winter wheat the months were a little worse, 0.262 to 0.269 on the 96 rivers, and the year nearer. September is from memory in both"
+  thirst of towns: "0.4 of grass, from memory, with no source. The gain rests on it. Works also let out used water all year, which steadies a summer flow, and wold has none. So 0.4 may be right for the wrong reason"
+  a map of land: "basins here used shares of Land Cover Map 2015 that came with the river archive, whose copies go by 22 January. The map needs every square. ESA WorldCover 2021 has crops and built land for all Britain, CC BY 4.0, and we have used it abroad. It counts roofs and roads and not gardens, so towns come out smaller and 0.4 would not carry over"
+  what else reads the map: "summer depth and speed (check 3.4), winter over summer (3.2), the crossing places (6.11, 6.12) and the river lines given out with a release. Width and the bed follow the year's flow and should stay. The map would have to be made again and all of these run again"
+
+what would confirm it: "check 3.2's test gauges, once, with everything frozen first: towns and farms told apart, and a mark for each. They have been read many times for older rules, so they are not fresh. NOT opened for this. His call"
+
+the choices:
+  1, leave it: "costs nothing. The dry east stays weak, and LIMITS.md says so. It can now say why: mostly towns"
+  2, land as it is with passing rain, now: "mends towns, harms farms, on a number from memory. Not on this evidence"
+  3, one more slice, towns first: "find a source for how much towns evaporate and what their works let out. Then freeze towns, crops and passing rain as separate arms, fit the shares on half the build gauges and score the other half. Only then ask for the test gauges"
+advice: "1 now. 3 if town rivers matter to him: wold is about wild land, and off towns nothing here is gained"

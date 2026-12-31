@@ -1,0 +1,61 @@
+# One plain table and an honest soil, or the river map's rule? Slice 16. Label: building
+status: "SCORED once, 31 December 2026: the story is WRONG in Britain, months missed. Frozen in af57c1a and 1787c1c before any arm here was run. GO by hillwater for the 195 British build gauges, all opened before. No test or sealed gauge"
+claim: "with the land as it is and rain that passes the soil, wold's own table of 45 days makes the river's year. The map's rule, a share waiting 122 days, was mending a soil under grass that was wrong"
+looked up first:
+  engine_flow.yaml, part C, these 195: "on grass, sun evaporation, years scaled: the engine 0.225 and 1.27, the map's rule 0.119 and 1.21. The engine's spring too full, its autumn too empty. The map's rule was fitted to these same gauges, so 0.119 flatters it"
+  rain_passes.yaml, 143 other English gauges: "fields and passes=2, wold's table: months 0.262 on 96. Never beside the map's rule"
+  autumn_rise.yaml: "the older river rule waited twice, first in the table and then by the map. The map's rule here takes the soil's water with no table, so nothing waits twice"
+  river falls: "off chalk, 16 days in the first week. 45 is a mixture"
+  read with fields and passes before: "16 of the 195 by the archive's number. The other 179 are judged. Some of their basins may still hold squares run for rain_passes. dry_east.yaml read the crops of all 195 beside grass runs"
+arms, nothing fitted:
+  soils: {grass: "as check 3.16", honest: "each basin's crops and towns as rain_passes.fields has them (Land Cover Map 2015), and passes=2"}
+  rules: {45 days: "the engine with its own table, as check 3.16", map's rule: "rivers.soil_runoff and RECORDED, as the river map", 45 days on the map's soil: "told: the map's soil through a plain 45 days, so that only the rule differs"}
+  judged: "honest soil, 45 days"
+  the same for all: "evaporation by the sun, thirty recorded years, basins, and each square's year scaled to the river map's"
+marks, on the 179:
+  months: "middle river within 0.13"
+  winter over summer: "within 1.25, and three in four within 1.5"
+  better than the same year: "for every river, 0.142 on all 195"
+  the story: "the map's rule helps on grass (90 % range under 0), does not help on the honest soil (range reaches 0 or over), and the second less the first is over 0 throughout. If the rule helps on both, the story is WRONG, whatever the months"
+a weakness seen before the run: >
+  The middle basin of the 195 has 2 % crops, three in four have under 20 %, nine in ten under 42 %. Its towns are 1 %. So fields change little on most of these rivers, and missing fields cannot be why the map's rule was needed there.
+  If anything is, it is rain that passes. My reason as told in square_table.yaml is weak before it is tried
+forecast:  # mine
+  honest, 45 days: "months 0.19 (0.16 to 0.22), winter over summer 1.27. Autumn better, spring still too full, as 45 days is too slow for hill rivers"
+  honest, map's rule: "0.125 (0.11 to 0.15)"
+  the two by two, mean: "on grass -0.10; on the honest soil -0.06; the second less the first +0.04"
+  odds: {months: "1 in 12", winter over summer: "1 in 3", better than the same year: "1 in 8", the story: "1 in 10"}
+  where crops are over a fifth: "the rule's help is smallest there; 1 in 3 that it is gone"
+  chalk: "45 days fails, over 0.28, and the map's rule stays near 0.23"
+  over 1500 mm: "the soil changes little; the map's rule better by 0.08"
+  bogs: "side_passes is off. Bog rivers are not told apart here"
+abroad, told: "each river's months on the honest soil: 45 days about 0.15, the map's rule about 0.21, and the same year 0.135 stays better"
+year: "cannot be judged where squares are scaled. The score tells the unscaled year"
+result, the 179 never so read:  # each month's miss, middle (mean); winter over summer, times out; within 1.5
+  grass, 45 days: [0.230 (0.329), 1.29, 68 %]
+  grass, map's rule: [0.122 (0.151), 1.23, 78 %]
+  honest, 45 days: [0.198 (0.211), 1.22, 75 %]
+  honest, map's rule: [0.118 (0.136), 1.22, 84 %]
+  same year: [0.144 (0.168), 1.32, 69 %]
+marks: {months: "MISSED, 0.198 for 0.13", winter over summer: "MET, 1.22 and 75 %, just", better than the same year: "MISSED", the story: "WRONG"}
+two by two, the map's rule less wold's 45 days, mean, 90 %: {grass: "-0.177 (-0.260 to -0.111)", honest: "-0.075 (-0.086 to -0.062)", second less first: "+0.102 (+0.040 to +0.182)"}
+says:
+  - "The map's rule helps on both soils, so it was not mending the grass. The two water books do not become one"
+  - "The honest soil does take away over half of the rule's help beside wold's table, and a third beside an even 45 days, which has no rivers run dry. Most of that is in the dry east: under 800 mm, 45 days goes from 0.676 to 0.265 and the map's rule from 0.303 to 0.169. Over 1500 mm the soil changes nothing"
+  - "The best pair is the honest soil with the map's rule: 0.118 for 0.122, and under 800 mm 0.169 for 0.303. The rule was fitted to these gauges on grass, never on this soil"
+  - "check 3.16 does not come within reach by the soil: 0.225 to 0.198 on all 195"
+where it fails: "chalk, as foretold: 0.384 with 45 days, 0.235 by the map. Hills over 1500 mm: 0.204 against 0.101. Rivers with crops over a fifth: 0.203 against 0.162, so the rule's help is smaller there and not gone"
+against_forecast: "months and both honest arms within their ranges; chalk and hills right. The rule helps more on grass than said, -0.18 for -0.10. The story, at 1 in 10, was rightly doubted"
+abroad, told, 401 rivers:
+  months: {honest and 45 days: 0.133, honest and the map's rule: 0.225, grass and 45 days: 0.225, grass and the map's rule: 0.215, same year: 0.135}
+  two by two: "the map's rule less 45 days: on grass -0.010 (-0.023 to +0.004), on the honest soil +0.073 (+0.062 to +0.084)"
+  by land: "Denmark 0.141 for the same year's 0.190. Germany 0.133 for 0.119. Over all, 45 days is worse than the same year by 0.013 in the mean (0.004 to 0.022)"
+  so: "there the story holds, but that is where I found it. British rivers were the test and they say no. The pace of a river is not one number for all lands. Why Britain is quicker is not known"
+found after the score:  # one_table.py after. No mark rests on it
+  what: "rivers.wait puts each month's water in at the month's start. So `45 days` lets 49 % go in its own month, where a store fed evenly lets 27 % go; `122 days` 23 %, not 13 %. Its water waits 32 and 107 days in the mean"
+  proof: "fed evenly, a plain 45 days gives 0.230 and 0.202 on the 179, and wold's own table 0.230 and 0.198. So wold's table does what it says, and nothing else in the engine makes the season late"
+  my third arm: "`45 days on the map's soil` was therefore a wait of about 32 days. It scored 0.154 on grass and 0.137 on the honest soil, better than 45 days on both. By an even 45 days the rule's help is -0.110 and -0.077, so the verdict stands"
+  the map's rule: "its shares and days were fitted with the same sum, so its scores stand. Its 122 days are not to be set beside days from river falls or an engine table"
+  a lead: "British rivers off chalk want their water sooner than a table of 45 days gives it. Seen on these gauges, so it is no test, and no new number is set"
+year: "unscaled, the measured year over wold's in the middle river: 1.10 on grass, 1.06 on the honest soil, a tenth of rivers under 0.79 and a tenth over 1.21. The honest soil's year is not shown to be right"
+correction, 31 December 2026, to `says` on the dry east: "it is towns, not fields. Under 800 mm the map's rule gains 0.179 on the 18 basins a tenth or more built up, and LOSES 0.035 on the 12 farmed ones. See fields_for_fergus.yaml"
