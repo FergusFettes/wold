@@ -183,9 +183,48 @@ def design(path, out, rows, seed, cores):
     i, k = lot(g, n, np.random.default_rng([int(seed), 7]))
     u = qmc.Sobol(len(NAMES) + 1, seed=int(seed)).random(n)
     v, leak = spread(u[:, :-1]), spread_leak(u[:, -1])
-    start, deep = spread_out(path, i, k, v, leak, np.arange(n) % 40 + 1000 * int(seed), cores)
+    start, deep = spread_out(path, i, k, v, leak, np.arange(n) % 40 + 1000 * int(seed), cores, steps=10, years=10)
     np.savez_compressed(out, i=i, k=k, u=u.astype("f4"), start=start, deep=deep)
     print(f"{n:,} rows in {time.time() - t:.0f} s; bog today on {np.mean(start > 0):.1%}")
+
+
+LAW = ("between", "with_slope")  # the leak's own inputs, beside one for each kind of ground
+
+
+def ranges(which=0):
+    """Middle and deviation of the log leak of each kind in leak_map.KINDS: all its sources (0) or flows alone (1), the least and most as the 5 and 95 % ends."""
+    from leak_map import KINDS
+
+    lo, hi = np.log(np.array([v[which] for v in KINDS.values()])).T
+    return (lo + hi) / 2, (hi - lo) / 2 / 1.645
+
+
+def law(z, between, with_slope, kind, tan, which=0):
+    """Log of the middle leak at fifths of a kind and slope. `z`: how far each kind's middle is off, in deviations."""
+    m, s = ranges(which)
+    return (m + s * z)[kind] + with_slope * np.maximum(tan, 0)
+
+
+def members(n, seed):
+    """Whole draws: values of INPUTS and of the leak's law, one a member."""
+    from scipy.special import ndtri
+
+    u = qmc.Sobol(len(NAMES) + 11, seed=seed).random(n)
+    m = len(NAMES)
+    return u, spread(u[:, :m]), ndtri(np.clip(u[:, m : m + 9], 1e-4, 1 - 1e-4)), 0.7 + 0.9 * u[:, m + 9], 3 + 2 * u[:, m + 10]
+
+
+def whole(path, out, many, cores):
+    t, g, n, each = time.time(), load(path), int(many), 1500
+    u, v, z, between, steep = members(n, 77)
+    rng, ok = np.random.default_rng(78), np.argwhere(g["there"] & g["sampled"][:, None])
+    i, k = (a.reshape(n, each) for a in ok[rng.integers(len(ok), size=n * each)].T)
+    leak = np.stack([np.exp(law(z[j], between[j], steep[j], g["kind"][i[j]], g["slope"][i[j], k[j]]) + between[j] * rng.normal(size=each)) for j in range(n)])
+    start, deep = spread_out(path, i.ravel(), k.ravel(), {a: np.repeat(b, each) for a, b in v.items()}, np.clip(leak, *LEAK).ravel(), np.repeat(np.arange(n) + 5000, each), cores, steps=10, years=10)
+    start, deep = start.reshape(n, each), deep.reshape(n, each)
+    np.savez_compressed(out, u=u, i=i, k=k, leak=leak, start=start, deep=deep)
+    share = (start > 0).mean(1)
+    print(f"{n} whole draws in {time.time() - t:.0f} s; bog on {np.percentile(100 * share, [5, 50, 95]).round(1)} % of fifths")
 
 
 def same(path):
@@ -218,4 +257,4 @@ def steps(path):
 
 
 if __name__ == "__main__":
-    {"prepare": prepare, "same": same, "steps": steps, "grow": design}[sys.argv[1]](*sys.argv[2:])
+    {"prepare": prepare, "same": same, "steps": steps, "grow": design, "whole": whole}[sys.argv[1]](*sys.argv[2:])

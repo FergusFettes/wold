@@ -1,0 +1,303 @@
+"""The stand-in for error_bars.py's bogs, and everything read from it (error_bars.yaml). Building squares only.
+
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py learn PREPARED.npz ROWS.npz WHOLE.npz MODEL.pkl      and is it good enough? No map read
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py hidden PREPARED.npz WHOLE.npz MODEL.pkl              made-up Britains: does the filter keep the hidden leak? No map read
+uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py read PREPARED.npz MODEL.pkl COUNTRIES.geojson        spread, shares of variance, the marks, one reading"""
+
+import pickle
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from error_bars import HILL_M, INPUTS, NAMES, law, load, members, spread, spread_leak
+
+from wold.engine.core import _look
+from wold.history.climate import _between
+
+AGES = (0, 6000, 9000)
+FEATURES = ("leak", "side", "young", "thin", "depth", "tan", "way", "sy", "k", "spare", "spare_bog", "summer", "rain", "tas", "off", "off_to", "flux", "beside", "warm_now", "warm_6", "warm_9", "wet_6", "wet_9", "dry_9", "growth", "litter", "washed", "t")
+DOWN, UP = ("leak", "side", "flux", "beside", "warm_now", "t"), ("spare", "spare_bog")
+
+
+def table(g, i, k, v, log_leak, t):
+    """The stand-in's inputs, (rows, FEATURES)."""
+    n, f = len(i), {}
+    high = 1 + (v["rain"] - 1) * np.clip(g["elevation"][i] / HILL_M, 0, 1)
+    pr, pet = g["pr"][i].sum(1) * high, g["sun"][i].sum(1)
+    f["leak"], f["side"], f["young"], f["thin"], f["depth"] = log_leak, np.log(v["side"]), np.log(v["young"]), np.log(v["thin"]), v["depth"]
+    f["tan"], f["way"] = g["tan"][i, k], np.log(g["way"][i, k])
+    kinds, code = np.unique(g["texture"], return_inverse=True)
+    f["sy"], f["k"] = _look(kinds[:, None], (3,))[:, 0, 0][code][i], np.log(_look(kinds[:, None], (2,))[:, 0, 0])[code][i]
+    f["spare"], f["spare_bog"] = pr - pet * v["thirst_ground"], pr - pet * v["thirst_bog"]
+    f["summer"] = g["pr"][i][:, 4:9].sum(1) * high - g["sun"][i][:, 4:9].sum(1) * v["thirst_ground"]
+    f["rain"], f["tas"] = pr, g["tas"][i].mean(1)
+    long = 2 * g["way"][i, k]
+    side = 1000 * v["side"] * (np.pi**2 * v["depth"] / (4 * long**2) + g["tan"][i, k] / long) * v["depth"]  # mm a day when full
+    f["flux"], f["off"], f["off_to"] = np.log(side), v["past"], v["finer"]
+    f["beside"] = np.log((np.exp(log_leak) + side) / np.maximum(f["spare"], 20) * 365)
+    hot = g["tas"][i].argmax(1)
+    for age in AGES:
+        warm, wet, dry = ((_between(np.moveaxis(g["change"][0][c], 0, 0), age) * 1.0, _between(g["change"][1][c], age) * 1.0) for c in range(3))
+        w = warm[0][:, i] * (1 - v["finer"]) + warm[1][:, i] * v["finer"]
+        name = {0: "now", 6000: "6", 9000: "9"}[age]
+        f[f"warm_{name}"] = (g["tas"][i].T + w * v["past"]).max(0) - v["warm_limit"]
+        if age:
+            f[f"wet_{name}"] = v["past"] * np.log((wet[0][:, i] * (1 - v["finer"]) + wet[1][:, i] * v["finer"]).mean(0))
+        if age == 9000:
+            f["dry_9"] = v["past"] * np.log((dry[0][:, i] * (1 - v["finer"]) + dry[1][:, i] * v["finer"]).mean(0))
+    f["growth"], f["litter"], f["washed"], f["t"] = np.log(v["growth"]), np.log(v["litter"]), v["washed"], np.broadcast_to(np.asarray(t, float), n)
+    return np.stack([f[c] for c in FEATURES], 1).astype("f4")
+
+
+TIMES = np.r_[0, np.arange(1000, 12_000, 1000), 11_300, 11_650].astype(float)
+
+
+def rows(path):
+    with np.load(path) as z:
+        z = {k: z[k] for k in z.files}
+    return z["i"], z["k"], spread(z["u"][:, :-1].astype(float)), np.log(spread_leak(z["u"][:, -1].astype(float))), z["start"].astype(float)
+
+
+def learn(ground, path, whole, out):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    t0, g, rng = time.time(), load(ground), np.random.default_rng(0)
+    got = [rows(p) for p in path.split(",")]
+    i, k, leak, start = (np.concatenate([q[n] for q in got]) for n in (0, 1, 3, 4))
+    v = {a: np.concatenate([q[2][a] for q in got]) for a in NAMES}
+    test = np.zeros(len(i), bool)
+    test[rng.choice(len(i), len(i) // 10, replace=False)] = True
+    x = table(g, i, k, v, leak, 0.0)
+    at = np.stack([np.zeros(len(i)), *(rng.uniform(0, 11_700, len(i)) for _ in range(4))])
+    X = np.concatenate([np.c_[x[:, :-1], a] for a in at])
+    y = np.concatenate([start > a for a in at])
+    keep = np.tile(~test, len(at))
+    signs = [-1 if c in DOWN else 1 if c in UP else 0 for c in FEATURES]
+    m = HistGradientBoostingClassifier(max_iter=2500, learning_rate=0.06, max_leaf_nodes=64, min_samples_leaf=50, l2_regularization=2.0, monotonic_cst=signs, early_stopping=True, validation_fraction=0.08, random_state=0)
+    m.fit(X[keep], y[keep])
+    with open(out, "wb") as f:
+        pickle.dump(m, f)
+    p = m.predict_proba(x[test])[:, 1]
+    print(f"{m.n_iter_} rounds, {time.time() - t0:.0f} s. Rows kept back: right about bog today on {np.mean((p > 0.5) == (start[test] > 0)):.1%} of {test.sum():,}; mean told {p.mean():.3f}, true {(start[test] > 0).mean():.3f}")
+    check(g, whole, m)
+
+
+def check(g, whole, m):
+    with np.load(whole) as z:
+        z = {k: z[k] for k in z.files}
+    told, true = [], []
+    for j in range(len(z["i"])):
+        i, k = z["i"][j], z["k"][j]
+        v = {a: np.full(len(i), b[0]) for a, b in spread(z["u"][j : j + 1, : len(NAMES)]).items()}
+        x = table(g, i, k, v, np.log(np.clip(z["leak"][j], 0.01, 30)), 0.0)
+        p = np.stack([m.predict_proba(np.c_[x[:, :-1], np.full(len(x), t)])[:, 1] for t in TIMES])
+        told.append([p[0].mean(), np.trapezoid(p.mean(1), TIMES) / p[0].mean(), p[7].mean()])
+        s = z["start"][j]
+        true.append([(s > 0).mean(), s[s > 0].mean(), (s > 7000).mean()])
+    told, true = np.array(told), np.array(true)
+    d = told - true
+    print(f"32 whole draws kept from learning: share of bog off by {100 * np.sqrt((d[:, 0] ** 2).mean()):.2f} points (root mean square), {100 * d[:, 0].mean():+.2f} in the mean, at most {100 * np.abs(d[:, 0]).max():.2f}; true shares {np.round(100 * np.percentile(true[:, 0], [0, 50, 100]), 1)}")
+    big = true[:, 0] > 0.02
+    print(f"mean start off by {np.sqrt((d[big, 1] ** 2).mean()):.0f} years, {d[big, 1].mean():+.0f} in the mean, on the {big.sum()} with 2 % of bog or more; begun by 7,000 off by {100 * np.sqrt((d[:, 2] ** 2).mean()):.2f} points")
+
+
+KIND = ("clayey till", "other till", "gravel and sand", "lake clay", "head and brickearth", "hard rock", "mudstone and coal rock", "soft clay", "open rock")
+INS = (*NAMES, *(f"leak, {k}" for k in KIND), "between", "with_slope")
+LEAKS = np.arange(len(NAMES), len(INS))
+OUT = ("all", "Scotland", "England and Wales", "their low ground", "their hills", "right", "found", "one", "in time", "in time, middle fifth", "start at bases", "start of the middle bog", "start, mean")
+GRID = np.array([0, 2000, 4000, 6000, 7000, 8000, 9000, 10_000, 11_000, 11_650.0])
+MAPPED = "out/mapped.npz"
+
+
+def unit(u):
+    """A whole draw from evens of 0 to 1 in the order of INS."""
+    from scipy.special import ndtri
+
+    m = len(NAMES)
+    return {a: b[0] for a, b in spread(u[None, :m]).items()}, ndtri(np.clip(u[m : m + 9], 1e-4, 1 - 1e-4)), 0.7 + 0.9 * u[m + 9], 3 + 2 * u[m + 10]
+
+
+class Britain:
+    """The fifths every whole draw is judged on, each soil with its own fixed place in the spread of leaks. Wet squares are taken more often and weighed less."""
+
+    def __init__(self, g, model, england, squares=1500, seed=3):
+        from outline import inside
+
+        rng, self.g, self.model = np.random.default_rng(seed), g, model
+        on = np.flatnonzero(g["sampled"])
+        spare = (g["pr"] - g["sun"]).sum(1)[on]
+        odds = np.where(spare > 300, 4.0, 1.0)
+        odds = np.minimum(odds * squares / odds.sum(), 1)
+        take = rng.random(len(on)) < odds
+        self.s, self.w = on[take], 1 / odds[take]
+        self.i, self.k = np.repeat(self.s, 5), np.tile(np.arange(5), len(self.s))
+        x, y = g["at"][:, 1] * 1000.0 + 500, (1229 - g["at"][:, 0]) * 1000.0 + 500
+        scots, high = (~inside(england, x, y) & (y > 500_000))[self.s], g["elevation"][self.s] >= HILL_M
+        self.of = {"all": scots | True, "Scotland": scots, "England and Wales": ~scots, "their low ground": ~scots & ~high, "their hills": ~scots & high}
+        self.free, self.there = g["free"][self.s], g["there"][self.i, self.k].reshape(-1, 5)
+        one, two = rng.normal(size=len(g["square"])), rng.normal(size=(len(g["square"]), 5))
+        self.eps = (one[:, None] + two) / np.sqrt(2)  # half of the spread is the square's, half the fifth's
+        pair = np.argwhere(g["near"] >= 0)
+        self.date, self.di, self.dk = np.repeat(pair[:, 0], 5), np.repeat(g["near"][pair[:, 0], pair[:, 1]], 5), np.tile(np.arange(5), len(pair))
+        pair = np.argwhere(g["base"] >= 0)
+        self.bp, self.bi = pair, g["base"][pair[:, 0], pair[:, 1]]
+        self.places = np.unique(g["base_place"], return_inverse=True)[1]
+        old = np.array([g["base_age"][self.places == p].mean() for p in range(self.places.max() + 1)])
+        self.base_mean = old.mean()
+        self.some = rng.random(len(self.i)) < 0.12
+        self.i_all, self.k_all = np.r_[self.i, self.di, self.bi], np.r_[self.k, self.dk, np.full(len(self.bi), 2)]
+        self.mapped, self.live = None, None
+
+    def bogs(self, u):
+        """(bog share of each square, P(bog by the date) at the dated squares, start at each base's squares, start among today's bog) of one draw."""
+        g, (v, z, between, steep) = self.g, unit(u)
+        i, k = self.i_all, self.k_all
+        leak = law(z, between, steep, g["kind"][i], g["slope"][i, k]) + between * self.eps[i, k]
+        x = table(g, i, k, {a: np.full(len(i), b) for a, b in v.items()}, np.clip(leak, np.log(0.01), np.log(30)), 0.0)
+        n, d = len(self.i), len(self.di)
+        x[n : n + d, -1] = g["near_age"][self.date]
+        grid = lambda a: [np.c_[a[:, :-1], np.full(len(a), t, "f4")] for t in GRID[1:]]  # noqa: E731
+        some = x[:n][self.some]
+        rows = np.concatenate([x, *grid(some), *grid(x[n + d :])])
+        b, a = len(self.bi), len(x)
+        where = np.concatenate([np.arange(a), np.tile(np.flatnonzero(self.some), len(GRID) - 1), np.tile(np.arange(n + d, a), len(GRID) - 1)])
+        p, live = np.zeros(len(rows)), np.ones(len(rows), bool) if self.live is None else self.live[where]
+        p[live] = self.model.predict_proba(rows[live])[:, 1]
+        self.last = p[:a]
+        soft = p[a : a + 9 * len(some)].reshape(9, -1)
+        at_base = np.concatenate([p[None, n + d : a], p[a + 9 * len(some) :].reshape(9, b)])
+        share = (p[:n].reshape(-1, 5) * self.there).mean(1) * self.free
+        return share, p[n : n + d], at_base, np.concatenate([p[None, :n][:, self.some], soft])
+
+    def read(self, u):
+        """OUT for one draw."""
+        share, dated, at_base, some = self.bogs(u)
+        w = self.w
+        out = [100 * (share * w * on).sum() / (w * on).sum() for on in self.of.values()]
+        if self.mapped is None:
+            out += [np.nan] * 3
+        else:
+            both, mine, theirs = (share * self.mapped * w).sum(), (share * w).sum(), (self.mapped * w).sum()
+            out += [100 * both / max(mine, 1e-9), 100 * both / theirs, 200 * both / (mine + theirs)]
+        has = np.zeros(len(self.g["near_age"]), bool)
+        has[self.date] = True
+        for on in (np.ones(len(dated), bool), self.dk == 2):
+            hit = np.zeros(len(has))
+            np.maximum.at(hit, self.date[on], dated[on])
+            out.append(100 * (hit[has] > 0.5).mean())
+        begun = np.where(at_base[0] > 0.5, np.trapezoid(np.minimum(at_base, at_base[0]), GRID, axis=0) / np.maximum(at_base[0], 0.5), np.nan)
+        base = np.array([np.nanmedian(q) if np.isfinite(q := begun[self.bp[:, 0] == j]).any() else 0.0 for j in range(len(self.places))])
+        out.append(np.mean([base[self.places == p].mean() for p in range(self.places.max() + 1)]))
+        ww = (np.repeat(w * self.free, 5) * self.g["there"][self.i, self.k])[self.some]
+        curve = (np.minimum.accumulate(some, 0) * ww).sum(1)
+        out.append(float(np.interp(-0.5, -curve / max(curve[0], 1e-9), GRID)) if curve[0] > 0 else np.nan)
+        out.append(np.trapezoid(curve, GRID) / max(curve[0], 1e-9))
+        return np.array(out)
+
+
+WORK = None
+
+
+def _ready(b):
+    global WORK
+    from threadpoolctl import threadpool_limits
+
+    WORK = b
+    threadpool_limits(1)
+
+
+def _read(u):
+    return WORK.read(u)
+
+
+def many(b, us, cores=7):
+    if len(us) < 50:
+        return np.stack([b.read(u) for u in us])
+    with ProcessPoolExecutor(cores, initializer=_ready, initargs=(b,)) as pool:
+        return np.stack(list(pool.map(_read, us, chunksize=16)))
+
+
+def settle(b):
+    """Leaves out fifths with no bog in any of 200 draws, one in fifty of them checked by the draws kept for it."""
+    top = np.zeros(len(b.i_all))
+    for u in draws(256, 5)[:200]:
+        b.bogs(u)
+        top = np.maximum(top, b.last)
+    b.live = top > 0.01
+    return b
+
+
+# least and most; the sources are in error_bars.yaml
+MARKS = {"Scotland": (22, 42), "England and Wales": (2, 8), "their low ground": (0, 5), "their hills": (10, 36), "in time": (85, 100)}
+
+
+def fits(y, marks=None, base=None, apart=1500):
+    """Which draws meet every mark."""
+    ok = np.ones(len(y), bool)
+    for k, (lo, hi) in (marks or MARKS).items():
+        ok &= (y[:, OUT.index(k)] >= lo) & (y[:, OUT.index(k)] <= hi)
+    if base is not None:
+        ok &= np.abs(y[:, OUT.index("start at bases")] - base) <= apart
+    return ok
+
+
+def draws(n, seed):
+    from scipy.stats import qmc
+
+    return qmc.Sobol(len(INS), seed=seed).random(n)
+
+
+def bring(ground, model):
+    g = load(ground)
+    with open(model, "rb") as f:
+        return g, pickle.load(f)
+
+
+def ensemble(ground, model, england, out, n=8192):
+    """Every whole draw read through the stand-in. No map read: place comes later."""
+    t, (g, m) = time.time(), bring(ground, model)
+    b = settle(Britain(g, m, england))
+    print(f"{b.live.mean():.0%} of fifths can hold bog; {time.time() - t:.0f} s")
+    u = draws(int(n), 11)
+    y = many(b, u)
+    np.savez_compressed(out, u=u, y=y)
+    print(f"{n} draws in {time.time() - t:.0f} s, on {len(b.s):,} squares")
+
+
+def ridge(u, ok):
+    """What is left of each input: the middle nine tenths in shares of its range, before and after."""
+    for j, name in enumerate(INS):
+        q = np.quantile(u[ok, j], (0.05, 0.5, 0.95))
+        yield name, q, 1 - (q[2] - q[0]) / 0.9
+
+
+def hidden(path, truths=40):
+    """Made-up Britains: draws of the ensemble itself, whose marks are given to the filter with the real marks' widths. Does what is left keep the hidden leak?"""
+    with np.load(path) as z:
+        u, y = z["u"], z["y"]
+    rng = np.random.default_rng(4)
+    middle = u[:, LEAKS[:9]].mean(1)
+    full = np.isfinite(y[:, [OUT.index(k) for k in MARKS]]).all(1) & (y[:, 0] > 5) & (y[:, 0] < 30)
+    kept, narrow, left, shift = [], [], [], []
+    half = {k: (hi - lo) / 2 for k, (lo, hi) in MARKS.items()}
+    for j in rng.choice(np.flatnonzero(full), int(truths), replace=False):
+        marks = {}
+        for k, h in half.items():
+            off = y[j, OUT.index(k)] + rng.uniform(-0.8, 0.8) * h
+            marks[k] = (off - h, off + h) if k != "in time" else (y[j, OUT.index(k)] - 15, 100)
+        ok = fits(y, marks, y[j, OUT.index("start at bases")] + rng.normal() * 700)
+        ok[j] = False
+        if ok.sum() < 10:
+            continue
+        lo, hi = np.quantile(middle[ok], (0.05, 0.95))
+        kept.append(lo <= middle[j] <= hi)
+        wide = np.quantile(u[ok][:, LEAKS[:9]], (0.05, 0.95), axis=0)
+        narrow.append(((wide[0] <= u[j, LEAKS[:9]]) & (u[j, LEAKS[:9]] <= wide[1])).mean())
+        left.append(ok.mean())
+        shift.append((hi - lo) / np.subtract(*np.quantile(middle, (0.95, 0.05))))
+    print(f"{len(kept)} made-up Britains; the leak that was hidden (mean of nine kinds) lies in the 5 to 95 % of what is left in {np.mean(kept):.0%}, each kind's own in {np.mean(narrow):.0%}; {np.median(left):.1%} of draws left; what is left spans {np.median(shift):.0%} of the range it had")
+
+
+if __name__ == "__main__":
+    {"learn": learn, "ensemble": ensemble, "hidden": hidden}[sys.argv[1]](*sys.argv[2:])
