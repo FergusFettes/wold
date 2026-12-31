@@ -1,4 +1,4 @@
-# The engine option told below was not merged, because it made the five British floodplains worse in summer and mended nothing on the Dutch wells.
+# The engine option told below was not merged, because it mended nothing on the Dutch wells and was worse at the two British floodplains whose summer level is known.
 # It is `table_first` in engine commit 46532d6, on branch feat/table-first. `wells`, `tubes` and `forest` of table_first.py run only there; `sun`, `climb` and `ridges` run anywhere
 # Carrying the two causes of the late Dutch table towards the engine. Label: building. Follows one_store.yaml
 # No new level is read: the same 500 opened wells, 22 squares
@@ -160,3 +160,7 @@ engine_result:  # 31 December 2026, engine at 46532d6. All above stands as it wa
     With the option off 400 set-ups give the same bits as 682611a. scripts/same.py: peat, rivers, gates and site the same; nation differs in `creg_soil` and the hill cut in seven fields, as on main before this.
     `joined` and `climates` could not run: the Beyer 2020 climate file is not on this machine
   advice: "leave it off. Keep it as the plain test of the order. Next, if anything, soil and water that fall together, from one water-holding curve; and drains in the engine before any more is asked of its table"
+
+engine_result_corrected: >  # 31 December 2026, later the same day
+  The British summer verdict above is WITHDRAWN. At Tarland, Invercauld and Carlisle the recorders stood dry on most summer days, so their summer depths say only `at least this deep` (falling_together.yaml).
+  Read so, the summer miss is 0.39 m as now, 0.33 as written and 0.39 by reach. Both arms are still worse at Boxford and Robberby. The Dutch and forest results stand, and so does leaving the option off
