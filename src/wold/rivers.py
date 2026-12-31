@@ -448,7 +448,9 @@ def waiting_rock(bedrock, superficial) -> np.ndarray:
 
 
 def wait(monthly, days):
-    """`monthly` (..., 12) after a store that empties by 1 - exp(-t / days), in an average year repeated for ever. The year's sum is kept."""
+    """`monthly` (..., 12) after a store that empties by 1 - exp(-t / days), in an average year repeated for ever. The year's sum is kept.
+    Each month's water goes in at the start of the month, so it waits less than `days` in the mean: 107 for 122, 32 for 45. The shares
+    and days of WAITS, RECORDED and TWICE were fitted with this sum. Do not set them beside days from river falls or the engine's table."""
     r = np.exp(-YEAR_DAYS / 12 / days)
     return sum((1 - r) * r**k * np.roll(monthly, k, -1) for k in range(12)) / (1 - r**12)
 
