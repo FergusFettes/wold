@@ -1,0 +1,54 @@
+# What decides where wold's bogs stand, what of cool summers is farming, and whether water goes down through till. Label: building
+status: building
+asked: "hillwater, leak, round two of `other ways`. Round one's scripts are in leak_outsider_one, as they were run, with their home folder taken out"
+data: "building squares of the peat map (part 1), the 7,971 of peat_sample.npz among them; peat_deep.npz; the peats of Scotland's open 1:250,000 soil map; LandIS building borings; bogs already grown. All read before"
+run: "leak_outsider.py, as its first lines say"
+
+swap:  # is the map of tight ground worth anything to the place of bogs?
+  how: >
+    The working rules, sun and streams, grown twice on every fifth of every square: shut, and free. The rule for tight ground only picks between the two, so one pair of growths gives the true map and any number of dealt ones.
+    That is checked first: a dealt map grown outright on 200 squares must be the one laid together, and the true map must give back out/evaporation-peat/working-sun-streams.npz
+  dealt two ways, inside each 50 km block:
+    fifths: "each square gets the finished tight map of another. Its slope, rain and streams no longer fit its tight ground. The block keeps its share"
+    rock: "each square gets another's rock and drift, and the rule is worked out again with its own slope, rain and way to a stream. Only geology is lost"
+  told: "three dealings one by one, and the middle and spread of 30, as they cost nothing. Bog from 0.1 m on the map's 17.2 %; bog of 0.4 m, 0.5 in Scotland, on deep peat's 10.2 %; by nation; on never-ploughed ground, over 11 degrees or 350 m, by whole squares"
+  care: "less bog is easier to have right. `overlap`, twice what is shared over the sum of both, is told beside it, and the wettest ground in equal amount"
+  what each outcome means, by the fall in points right from the true map to the dealt, middle of 30, on deep peat and on the map alike:
+    under 2 by fifths: "the tight map carries nothing. wold's bogs stand where rain puts them, and no measured leak for rock or drift can mend their place"
+    2 or more by fifths, under 2 by rock: "the rule carries place, but by slope, rain and streams. Geology carries none, so the leak of a rock or till is worth measuring for the amount of bog alone"
+    2 or more by both: "geology does place bogs, and its leak is worth measuring first"
+    right goes up when dealt: "the map of tight ground, or of rock, puts bogs in the wrong place. It needs mending before any leak on it is measured"
+    the two peats disagree: "deep peat is believed, as bog of 0.1 m is not what the map counts in Wales"
+  forecast:
+    time: "200 squares both ways some 70 s of processor; 7,971 some 45 minutes of it, 12 by four"
+    check: "laid together and grown outright alike to 1e-6 m. The saved set given back within 0.3 points of ground, as the engine has changed since 25 December"
+    fifths: "right falls by 5 on the map (3 to 8) and 5 on deep peat; amount within 1 point of ground"
+    rock: "falls by 1 on the map (-1 to 2.5) and 1 on deep peat: under 2, so geology carries little"
+    never ploughed: "fifths 3, rock 1. Scotland: fifths 3, rock 0. England: fifths 8, rock 3. Wales: rock -1, geology there puts bog wrong"
+
+wild:  # saved bogs on ground that was not farmed, with a guess learnt on other 100 km blocks beside them
+  arms: "the six saved sets and working, warmth, streams; from the later runs 6, 2.2 and 0.81 m a day on hills (hill_side.yaml) under three rules for the ground, and the arms of hill_drain.yaml, three seeds each"
+  ground: "never ploughed, over 11 degrees or 350 m; 0 to 3 names of OS Open Names in 3 x 3 km; and, for the national runs, LandIS borings on rough ground in England and Wales. Scotland has no borings here, so it is judged by the first two"
+  ends it: "surplus of bog over peat on warm flats, July over 14.5 and under 3 degrees. If on ground with 0 to 3 names, and at rough borings, it stays within a quarter of its size elsewhere, farming does not excuse it"
+  forecast:
+    place: "every arm is over the wettest ground by more on never-ploughed ground and 0 to 3 names than on all, and behind the guess everywhere, by 10 points or more on all and 4 on never ploughed"
+    best: "hill_drain's shut arm nearest the guess on deep peat"
+    amount: "on never-ploughed ground every arm grows too much deep bog in Wales and England by a factor of 1.5 or more"
+    warm flats: "surplus on the usual sets 10 points on settled ground and larger, not smaller, on empty ground: 20. Working sets 3 and 8. So farming is no excuse"
+    borings: "usual national set, warm flats: farmed over by 5, rough over by 5"
+
+dry:  # is summer dryness behind July warmth, or land use behind both?
+  known: "the doubter's third round (3-rivals.md): on never-ploughed ground of England and Wales July keeps its effect and dryness does not, at some 6,111 wet borings. This was read first. What is new here is the split below and Scotland"
+  idea: "dryness is evaporation less rain, and evaporation by the sun has warmth inside it. If drying is the cause, a mm more of summer rain must do as much for peat as a mm less evaporation, beside rain of the year and slope. If it does not, `dryness` is warmth under another name"
+  marks:
+    dryness is the cause: "per mm, summer rain does half or more of what evaporation does, on never-ploughed ground, its range over 0; and July is within 0 of its range once both are in"
+    dryness is warmth's shadow: "summer rain does under a quarter, or the wrong sign, and July keeps its sign with its range under 0"
+    land use for both: "July and evaporation both lose over half on never-ploughed ground against ploughable"
+    else: "not told apart"
+  forecast: "map, never ploughed: summer rain near 0, -0.2 to +0.3 a 100 mm; evaporation -1.5; July -0.8 a degree, holding with all in. Land use takes under half. So: warmth's shadow. Borings the same way, too few to show it on rough ground"
+
+lime:  # does spare rain go down through a till?
+  idea: "rain carries lime off the top of a limy till. If spare rain sinks through, the depth to lime grows with it, one for one by the sum of round one; if it goes sideways, it does not"
+  how: "borings under 4 degrees. A hole that ends without lime is only deeper than its foot. Series are named partly by their lime depth, so whole tills are judged, chalky till as seven series together, and single series told"
+  marks: "rank of depth to lime with spare rain 0.1 or more, its range over 0, in chalky till: water goes down in proportion to what is spare. Under 0.1: the front does not read today's spare rain, and this way of measuring the leak ends"
+  forecast: "chalky till +0.12 (0.02 to 0.22); red till +0.10, wide; Holderness 0, too narrow a range of rain. Middle depth rises by under a third from the driest third to the wettest, where the spare rain doubles"
