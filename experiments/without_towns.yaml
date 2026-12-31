@@ -1,5 +1,5 @@
 # Does wold look worse than it is because some rivers run below towns? Which gauges are fit to test it. Label: building
-status: "FROZEN 31 December 2026, before any score here. British build gauges only. No test or sealed flow"
+status: "SCORED 31 December 2026 on the British build gauges, rule and forecast frozen in 75bd560. No test or sealed flow opened"
 asked by: "Fergus: \"we dont know if these really are errors or just ditch and town effects? towns can surely vary so much. can we exclude below towns from our tests?\" wold is ground without people, so a river made by a town does not test it"
 
 the rule, by facts of the basin alone:  # without_towns.py, fit_to_test
@@ -33,3 +33,59 @@ forecast:  # mine
   passing rain: "power 2 stays level with 1 and ahead of none under fields through 45 days, with and without towns"
 what counts as moved: "the days or the share that waits fall outside the 90 % range of the kept set, whole river areas drawn again. For passing rain: another power is best by over 0.01 on the kept rivers"
 how told: "both numbers always, all rivers first. Beside each gain, what leaving out as many rivers by chance would do. Past verdicts stand"
+
+result, build gauges:  # all 195 first, then the 168 without towns. Middle river
+  check 3.2, the river map:  # winter over summer times out; within 1.5; months, share of the mean flow
+    all: {out: 1.225, within: "155 of 195, 79 %", months: 0.119, verdict: PASS}
+    without towns: {out: 1.176, within: "146 of 168, 87 %", months: 0.114, verdict: PASS}
+  check 3.16, the engine's own table:
+    all: {months: 0.225, out: 1.268, within: "136 of 195, 70 %", verdict: FAIL}
+    without towns: {months: 0.216, out: 1.218, within: "130 of 168, 77 %", verdict: "FAIL, by its months. Its two marks for winter over summer are met without towns and missed with them"}
+  the same year for every river, months: "0.142 on all, 0.137 without towns. The engine is worse than it by 0.093 (0.072 to 0.111) without towns"
+  the year, within 2: "the map 186 of 195, 95.4 %, and 161 of 168, 95.8 %. Within a tenth 52 and 57 %. The engine's own year within a tenth 39 and 45 %"
+  as many left out by chance, 90 %: "the map's months 0.117 to 0.124, the engine's 0.221 to 0.231, its winter over summer 1.25 to 1.29. So the gains are real, and small in the months"
+by rain, all then without towns:  # rivers; months of the map, of the engine, of the same year
+  under 800 mm: "30 then 12; map 0.302, 0.167; engine 0.676, 0.546; same year 0.229, 0.189. The engine's winter over summer 3.10, 1.73 times out"
+  800 to 1500: "116 then 108; map 0.119, 0.118; engine 0.230, 0.223; same year 0.136 on both"
+  over 1500: "49 then 48; map 0.101 on both; engine 0.203, 0.204; same year 0.071 on both"
+the 27 left out: "map 0.307, engine 0.597, same year 0.149. They are not strange rivers: a plain middle year fits them nearly as well as it fits the rest. wold as grass gives them too little summer flow"
+the cut, 5, 10, 20 %: "3.2: 1.174, 1.176, 1.182, months 0.111, 0.114, 0.114. 3.16: months 0.213, 0.216, 0.217, and winter over summer 1.209, 1.218, 1.237. No verdict turns on the cut"
+marked natural too, 107 at 10 %: "3.2: 1.196, 89 %, months 0.107. 3.16: months 0.210, 1.193, 83 %. The same year 0.120. Only 4 are under 800 mm. Same verdicts"
+against the forecast: "verdicts, months, the same year and the cut as foretold. Winter over summer came out better than foretold on both checks, 1.18 for 1.20 and 1.22 for 1.25"
+
+so: >
+  Fergus is right for the dry east: more than half of its rivers here, 18 of 30, run below towns, and the river map's miss there falls by nearly half without them. It is not the whole answer.
+  The engine's own table fails without them too, nearly everywhere, and in the wet west there are no towns to blame.
+care: >
+  Leaving out towns leaves 12 dry rivers in 4 areas. That is thin, and most of what is wrong with dry ground could then hide in a good middle number. So the dry ones must be told apart, always.
+  That the 27 miss more does not prove a town's work did it. Their ground is also drier, and town and dry go together here. The engine still misses by 0.546 on dry rivers without towns
+
+do the fitted rules move:  # shares and days fitted anew on grass, months and seasons together, as river_recorded.yaml
+  first: "the river map's rule in use was already fitted without towns, on these same 168. River maps before it (rivers.WAITS) were fitted with towns in"
+  in use: "chalk 1.0, limestone 0.51, sand 0.52, the rest 0.36; 122 days. 45 % of the water waits, the mean of the 195"
+  found again on the 168: "the same shares to 0.01, 122 days (106 to 154 when river areas are drawn again), 46 % waits (39 to 51)"
+  with towns in: "limestone 0.46, sand 0.61, the rest 0.37; 141 days (117 to 185), 48 % waits (42 to 53). Longer, but inside the range above. On the 168 it would do worse: months 0.121 for 0.113"
+  cut at 5 and 20 %: "130 and 123 days; 44 and 47 %"
+  marked natural too: "122 days (106 to 136), 43 %"
+  so: "does not move. Leaving towns out was right, and it was done"
+  foretold: "130 days with towns in; it is 141. At 5 %, 130 is 8 days off, for 6 foretold"
+  not found: "the brief's 42 %. I looked and found no rule that gives it. 45 % is the like number here"
+  in-sample: "check 3.2 on the 168 is read on the rivers its rule was fitted to. With river areas left out of the fit the months are 0.112, winter over summer 1.19 and 83 % within 1.5, so it flatters little"
+passing rain:  # months, all then without towns. The soil through 45 days, water coming evenly
+  fields, by power: {none: "0.220, 0.217", 1: "0.191, 0.197", 2, in use as an option: "0.202, 0.203", 4: "0.214, 0.209"}
+  grass, by power: {none: "0.231, 0.223", 1: "0.204, 0.199", 2: "0.215, 0.206", 4: "0.222, 0.217"}
+  under the map's rule fitted anew, areas left out: "fields: none 0.117, power 1 0.111, 2 0.108, 4 0.111 without towns"
+  so: "does not move. Power 1 is ahead by 0.006 through 45 days and 2 by 0.003 under the map's rule, both under the 0.01 written down. Rain passing helps with and without towns"
+
+test gauges, counted only:  # the built-up share alone was fetched, no note, no flow. Sealed gauges not looked up
+  kept: "173, 182 and 189 of 201 at 5, 10 and 20 %. Under 800 mm, 21, 22 and 26 of 31. So the test half has fewer towns than the build half, and nearly twice as many dry rivers without them"
+
+PROPOSED, nothing changed:
+  the marks: "stay on all rivers, as they were written. No verdict of the past is touched"
+  checks 3.2 and 3.16: "give a second line in `parts`: the same numbers on rivers without towns, how many were left out, and the rivers under 800 mm apart. Always both"
+  a later mark on rivers without towns: "may be written, but only for a new rule, before its score, and with one for the dry rivers"
+  SCORECARDS 3.2: "PASS: winter over summer 1.22 on all 195 build rivers and 1.18 on the 168 without towns; months 0.119 and 0.114; under 800 mm of rain 0.302 on 30 and 0.167 on 12. Test, all 197: 1.19"
+  3.16, wherever it is told: "FAIL: months 0.225 on all and 0.216 without towns, for 0.13. Leaving out towns does not mend it"
+  LIMITS: "wold has no towns. Rivers below them get too little summer flow, and are told apart. Field drains cannot be told apart"
+  a source to keep: "the archive's shares must be deleted by 22 January 2027, and git may not hold them. So the checks need a built-up share of our own, from open land cover such as ESA WorldCover 2021 (CC BY 4.0). It sees less as built, so its cut must be set on the build gauges against this one first"
+  the test gauges: "not run. That waits for a GO"

@@ -1,9 +1,10 @@
 """The British build rivers told twice: all of them, and without those below towns or changed by works (experiments/without_towns.yaml).
 
 uv run python experiments/without_towns.py count     # what the rule keeps. No flow
+uv run python experiments/without_towns.py test_gauges     # how many test gauges it would keep. No flow
 uv run python experiments/without_towns.py soil      # what leaves the soil by rock, with none and some rain passing. No flow. WOLD_RAW_PATH and WOLD_GB_STORE set
 uv run python experiments/without_towns.py score     # checks 3.1, 3.2 and 3.16 on both. Wants the kept arm of one_table.py
-uv run python experiments/without_towns.py refit     # shares and days of the river map, and the power of passing rain, on both"""
+uv run python experiments/without_towns.py refit | passing     # shares and days of the river map; the power of passing rain; on both"""
 
 import json
 import os
@@ -61,6 +62,33 @@ def count() -> None:
     for name, on in sets_of(notes).items():
         print(f"{name:36s}{on.sum():4d}: under 800 mm {(on & (rain < 800)).sum()}, to 1500 {(on & (rain >= 800) & (rain < 1500)).sum()}, over {(on & (rain >= 1500)).sum()}; by rock {[int((on & (rock == j)).sum()) for j in range(4)]}; "
               f"over a fifth crops, off chalk and lime, so perhaps drained {(on & (crop > 0.2) & (rock > 1)).sum()}")
+
+
+def test_gauges() -> None:
+    """How many test gauges the built-up share would keep, by rain. The share alone is fetched, no note and no flow. Git ignores the copy; it goes with the others by 22 January 2027."""
+    import csv
+    import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+
+    kept = er.FLOWS / "built_test.json"
+    ids = [r["id"] for r in csv.DictReader((ROOT / "checks/data/river_gauges.csv").open()) if r["part"] == "test"]
+
+    def share(i):
+        url = f"https://nrfaapps.ceh.ac.uk/nrfa/ws/station-info?format=json-object&fields=lcm2015-built-up-areas&station={i}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "python-client"}), timeout=60) as r:
+            return json.load(r)["data"][0]
+
+    if not kept.exists():
+        with ThreadPoolExecutor(3) as ex:
+            kept.write_text(json.dumps(dict(zip(ids, ex.map(share, ids), strict=True))))
+    built, d = json.loads(kept.read_text()), np.load(er.BASINS)
+    km2, pr = d["km2"].astype(float), np.nan_to_num(d["pr"].astype(float)).sum(1)
+    rain = {str(int(i)): v for i, v in zip(d["id"], km2 @ pr / (km2 @ (pr > 0)), strict=True)}
+    b, wet = np.array([np.nan if (v := built[i].get("lcm2015-built-up-areas")) is None else float(v) for i in ids]), np.array([rain.get(i, np.nan) for i in ids])
+    print(f"{len(ids)} test gauges, {np.isnan(b).sum()} with no share given, {np.isnan(wet).sum()} with no basin")
+    for c in CUTS:
+        on = b < c
+        print(f"  built under {c:.0%}: {on.sum()}; under 800 mm {(on & (wet < 800)).sum()} of {(wet < 800).sum()}, to 1500 {(on & (wet >= 800) & (wet < 1500)).sum()}, over {(on & (wet >= 1500)).sum()}")
 
 
 def leaves(what) -> None:
@@ -150,12 +178,12 @@ def waiting(p, v) -> float:
 
 
 def refit() -> None:
-    ids, real, notes, rain, _ = basins()
+    ids, real, notes, *_ = basins()
     sets, area = sets_of(notes), np.array([int(i) // 1000 for i in ids])
     v = np.load(OUT / "grass_0.npz")["scaled"]
     print("RIVER MAP'S RULE. In use:", rivers.RECORDED, rivers.RECORDED_DAYS, f"days; {waiting(np.array(list(rivers.RECORDED.values())), v):.2f} of the water waits, mean of the 195")
     rng, names = np.random.default_rng(1), np.unique(area)
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for name, on in sets.items():
             if name == "left out":
                 continue
@@ -163,6 +191,11 @@ def refit() -> None:
             jobs = [(v, real, np.concatenate([np.flatnonzero(on & (area == a)) for a in rng.choice(names, len(names))])) for _ in range(200)]
             days, held = np.array(list(ex.map(redrawn, jobs, chunksize=10))).T
             print(f"  {name:36s}{on.sum():4d}: shares {p[:4].round(2).tolist()}, {np.exp(p[4]):.0f} days ({np.percentile(days, 5):.0f} to {np.percentile(days, 95):.0f}); {waiting(p, v):.2f} waits ({np.percentile(held, 5):.2f} to {np.percentile(held, 95):.2f}); on the kept: {line(made_by(p, v), real, sets[f'built under {CUT:.0%}'])}")
+
+
+def passing() -> None:
+    ids, real, notes, *_ = basins()
+    sets, area = sets_of(notes), np.array([int(i) // 1000 for i in ids])
     print("PASSING RAIN, by the power of the soil's fullness; 0 is none. Months, middle river")
     kept, basin = f"built under {CUT:.0%}", np.unique(area)
     for land in LANDS:
@@ -180,4 +213,4 @@ def refit() -> None:
 
 if __name__ == "__main__":
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    {"count": count, "soil": soil, "score": score, "refit": refit}[sys.argv[1]]()
+    {"count": count, "test_gauges": test_gauges, "soil": soil, "score": score, "refit": refit, "passing": passing}[sys.argv[1]]()
