@@ -42,3 +42,12 @@ forecast:
   learn: "points right in equal amount: rain and slope 57; rock and drift +2; warmth +8; all 68. Wold's own bogs add under 2 to rain, slope and warmth"
   peat: "bog grown falls by under 2 points of ground from 0.1 to 0.4 m, while the mapped halves"
   people: "+3 points of ground, so 20 for 17.2"
+
+clay, by hand, before its run:
+  is 1.5 mm a day a leak: "no. Over 120 winter days it is 180 mm, more than the 100 to 150 mm that dry clay country has to spare in winter; recharge under Anglian till is 5 to 40 mm a YEAR, 0.01 to 0.11 a day (wet_layer.yaml, Marks et al. 2004). The wells want 14 times the most of that"
+  with bogs: "bogs want tight ground to leak 0.2 or less, clay wells 0.5 to 2 on the same tills. One number cannot be both"
+  what else could take it: >
+    Sideways, by furrow or ditch: time to empty is yield x length / (speed x (2.5 depth / length + slope)). wold's clay loam, 0.048 m a day, 20 m, 0.4 m deep, slope 0.02: 420 days, so length hardly showed in leak_spread.yaml.
+    At 0.3 m a day, the topsoil of Irish gleys (Mulqueen 1998, second hand from wet_layer.yaml), and 10 m: 20 days, some 1 mm a day at half full. Length was tried only with the slow speed
+run of it: "leak_rivals.py clay WELLS STORE UNITS LINES. Leak 0.1 mm a day, layer at 0.5 m under ground named tight, `split_soil`; speed and length turned. The 57 places, read many times: a look, no mark"
+forecast of clay: "speed 0.3 and 10 m does as well as 1.5 mm a day: 55 and 62 days for 54 and 62. None beats the line through rain, 49 and 51"
