@@ -2,6 +2,7 @@
 
 
 
+import shutil
 import sys
 
 import numpy as np
@@ -46,6 +47,18 @@ def test_a_store_gains_the_sun_and_keeps_all_else(lit, tmp_path, monkeypatch):
     monkeypatch.setattr(sys.modules["wold.cut"].store, "load_manifest", lambda *a: abroad)
     with pytest.raises(ValueError, match="end at the United Kingdom"):
         with_sun(root, tmp_path / "abroad")
+
+
+def test_a_store_kept_from_writing_can_still_gain_the_sun(old_store, store, tmp_path):
+    shutil.copytree(old_store, tmp_path / "kept")
+    held = [tmp_path / "kept/open", *(tmp_path / "kept/open").iterdir()]
+    for p in held:
+        p.chmod(p.stat().st_mode & ~0o222)
+    try:
+        assert with_sun(tmp_path / "kept", tmp_path / "sun", store[2])["fields"]["pet_sun"]["status"] == "present"
+    finally:
+        for p in held:
+            p.chmod(p.stat().st_mode | 0o200)
 
 
 def _spoil(monkeypatch, store, field):

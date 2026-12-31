@@ -659,6 +659,8 @@ def with_sun(was: str | Path, out: str | Path, raw: Raw | None = None, profile: 
     m["code"] = {"before": m.get("code"), "sun": code()}
     with store.replacing(out) as new:
         shutil.copytree(was, new, dirs_exist_ok=True)
+        for p in (new, *new.iterdir()):  # the old store may be kept from being written to
+            p.chmod(p.stat().st_mode | 0o200)
         there = {(b["row"], b["col"]) for b in m["blocks"]}
         for r, c, rs, cs, block in _windows(g, m["block_cells"]):
             if (r, c) in there:
