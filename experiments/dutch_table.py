@@ -4,6 +4,8 @@ uv run python experiments/dutch_table.py months   # weather and levels to months
 uv run python experiments/dutch_table.py look     # what the records look like and what each rule leaves out, no model
 uv run python experiments/dutch_table.py score    # wold as it stands, and simple rules set on the fit half
 uv run python experiments/dutch_table.py change   # one thing changed at a time, set on the fit half
+uv run python experiments/dutch_table.py doubts   # written after the result: what it hangs on
+uv run python experiments/dutch_table.py borrow   # written after the result: what in the height rule does the work
 """
 
 import csv
@@ -349,6 +351,87 @@ def drawn(diff: np.ndarray, square: np.ndarray, many: int = 4000) -> tuple[float
     pick = np.random.default_rng(0).integers(0, len(names), (many, len(names)))
     v = total[pick].sum(1) / n[pick].sum(1)
     return float(diff.mean()), *(float(x) for x in np.quantile(v, (0.05, 0.95)))
+
+
+def doubts():
+    """Written after the scores were seen. The height rule against wold and each change with its value from the fit half, over other choices of wells and of water."""
+    d, seen = ready()
+    ok, fit, check = d["ok"], d["half"] == "fit", d["half"] == "check"
+    dry = ~np.any([v for k, v in left_out(d).items() if k != "dry tube"], 0) & np.isfinite(d["over_any"])
+    late = ~np.any([v for k, v in left_out(d).items() if k not in ("highest in July to November", "drift")], 0) & np.isfinite(d["over_any"])
+    n = len(ok)
+
+    def errors(on, groups, over="over_any") -> dict[str, np.ndarray]:
+        e = d | {"over_any": d[over]}
+        out = {"wold": made_by(e, on), "from the ditch": made_by(e, on, over=e["over_any"][on])}
+        out["yield"] = {"year": np.full((n, 12), np.nan)}
+        for q, v in ((~np.isin(d["soil"], CLAY), 0.03), (d["soil"] == "boulder clay", 0.02), (d["soil"] == "other old clay", 0.08)):
+            if (on & q).any():
+                out["yield"]["year"][on & q] = made_by(e, on & q, yields=v)["year"][on & q]
+        out["line"] = {"year": np.full((n, 12), np.nan)}
+        for q in groups:
+            out["line"]["year"][on & q] = rules(e, on & q, on & q & fit, seen)["height over water, line"]["year"]
+        return {k: np.abs(m["year"] - seen["year"]).mean(1) for k, m in out.items()}
+
+    sand, till, old = ~np.isin(d["soil"], CLAY), d["soil"] == "boulder clay", d["soil"] == "other old clay"
+    apart = (sand, till, old)
+    base = errors(ok, apart)
+    sets = {"as scored": (base, ok), "dry tubes kept": (errors(dry, apart), dry), "late and drifting wells kept": (errors(late, apart), late)}
+    water = ok & np.isfinite(d["over_main"])
+    sets["water 3 m or wider, or main"] = (errors(water, apart, "over_main"), water)
+    sets["well under 3 m over its ditch"] = (base, ok & (d["over_any"] < 3))
+    sets["ditch within 100 m"] = (base, ok & (d["any_m"] < 100))
+    sets["screen starts within 1.2 m"] = (base, ok & (d["screen_top_m"] <= 1.2))
+    sets["screen starts deeper"] = (base, ok & (d["screen_top_m"] > 1.2))
+    print("check half: mean (middle) error of the mean year's months, m; then the line less wold, less wold from the ditch and less the yield, with 90 % ranges over squares")
+    for name, (e, on) in sets.items():
+        for group, q in (("all but clay", sand), ("boulder clay", till)):
+            q = q & on & check
+            if q.sum() < 5:
+                print(f"{name:32s}{group:14s}{q.sum():4d} wells: too few")
+                continue
+            print(f"{name:32s}{group:14s}{q.sum():4d}", "  ".join(f"{k} {e[k][q].mean():.2f} ({np.median(e[k][q]):.2f})" for k in e), " | ",
+                  "  ".join("{:+.2f} ({:+.2f} to {:+.2f})".format(*drawn(e["line"][q] - e[k][q], d["square"][q])) for k in ("wold", "from the ditch", "yield")))
+    print("\nby check square, all but clay: wells, wold, from the ditch, line")
+    for sq in sorted(set(d["square"][ok & check & sand])):
+        q = ok & check & sand & (d["square"] == sq)
+        print(" ", sq, q.sum(), *(f"{base[k][q].mean():.2f}" for k in ("wold", "from the ditch", "line")))
+    print("\nlines set on the fit half: depth = a + b times height over the ditch, by month from January")
+    for name, q in (("all but clay", sand), ("sand", d["soil"] == "sand"), ("boulder clay", till), ("other old clay", old)):
+        q = q & ok & fit
+        w = np.stack([least(np.column_stack([np.ones(q.sum()), np.minimum(d["over_any"][q], HIGH)]), seen["year"][q, m]) for m in range(12)])
+        print(f"  {name:14s} a", w[:, 0].round(2), "b", w[:, 1].round(2))
+    q = ok & check & sand
+    print("\nheight over water, check, all but clay: 5 to 95 %", np.percentile(d["over_any"][q], [5, 25, 50, 75, 95]).round(2), " wold's own", np.percentile(whole(d, ok, own(d, ok))[q], [5, 25, 50, 75, 95]).round(2))
+    from scipy.stats import spearmanr
+
+    print("rank order with measured depth: over the ditch {:.2f}, over water 3 m or wider {:.2f}, over wold's stream {:.2f}".format(
+        *(spearmanr(v[q], seen["middle"][q], nan_policy="omit")[0] for v in (d["over_any"], d["over_main"], whole(d, ok, own(d, ok))))))
+
+
+def borrow():
+    """Written after the scores were seen, so a lead and no test. Is it the ditch that makes the height rule good, or its line? And can wold's sloped table make that line with a longer memory?"""
+    d, seen = ready()
+    ok = d["ok"] & np.isfinite(d["over_main"])
+    mine = whole(d, ok, own(d, ok))
+    over = {"nearest water": d["over_any"], "water 3 m or wider": d["over_main"], "wold's stream": mine}
+    fit, check = ok & (d["half"] == "fit"), ok & (d["half"] == "check")
+    for name, g in (("all but clay", ~np.isin(d["soil"], CLAY)), ("boulder clay", d["soil"] == "boulder clay")):
+        q, f, c = ok & g, fit & g, check & g
+        arms = {"wold": made_by(d, q)}
+        for k, h in over.items():
+            m = rules(d | {"over_any": np.nan_to_num(h)}, q, f, seen)["height over water, line"]
+            arms[f"line, {k}"] = {a: whole(d, q, v) for a, v in m.items()}
+        for k, h in over.items():
+            for shape in ("flat", "sloped"):
+                tried = {(t, y): made_by(d, q, over=h[q], shape=shape, memory=t, yields=y) for t in (45, 180, 730) for y in (0.05, 0.1, 0.2)}
+                best = min(tried, key=lambda v: marks(tried[v], seen, f)["months"])
+                arms[f"{shape}, {k}, {best[0]} d, {best[1]}"] = tried[best]
+        print(f"\n{name}, check half, {c.sum()} wells: error of the mean year's months, mean (middle); winter; swing over measured; winter within 1 m right; less wold")
+        error = {k: np.abs(m["year"] - seen["year"]).mean(1) for k, m in arms.items()}
+        for k, m in arms.items():
+            v = marks(m, seen, c)
+            print(f"  {k:44s}{error[k][c].mean():.2f} ({np.median(error[k][c]):.2f})  {v['winter']:.2f}  {v['swing']:.2f}  {v['within 1']:.2f}  " + "{:+.2f} ({:+.2f} to {:+.2f})".format(*drawn(error[k][c] - error["wold"][c], d["square"][c])))
 
 
 if __name__ == "__main__":
