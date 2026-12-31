@@ -1,0 +1,78 @@
+# Can maps say which plains have gravel under their silt? (issue #4), after plain_mound.yaml. Marks and forecast written before any answer was set beside a map
+status: building
+issue: 4
+question: "Can maps wold already reads say which floodplains have sand or gravel next below the silt, better than always saying yes?"
+run: "uv run python experiments/gravel_map.py maps|power|build|test HOLES"
+data:
+  answer: "British Geological Survey, holes bored for roads and buildings (AGS), Open Government Licence. One a kilometre square on the 1:625,000 alluvium, picked by hash; 167 have 0.5 m or more of fine cover and an answer. Sand or gravel next below: 113 of them"
+  maps: "BGS 1:625,000 rock and drift; wold's rivers britain-recorded-3f8ee24f; Met Office rain, 1991 to 2020"
+  not used: "the survey's own borings for gravel. They were sunk where gravel was looked for"
+known before: "the share as a whole, 0.68, and by rain: 85, 58, 40 and 68 % from dry to wet. The survey's borings fail in clay vales and on old lake and till ground. So the kept part is unread by map, but not by rain"
+split: "blocks of 50 km, in the order of a hash of their names, until a third of the holes is kept back: 56 holes in 23 blocks. 111 holes in 26 blocks to build on. First drawn so that the last block overshot to 78; mended before any answer was read"
+predictors:  # within 1 km of the hole, about what the map can place
+  terrace: "river terrace or glacial sand and gravel mapped. The bed of a plain is the same gravel, cut into"
+  clay: "soft clay or mudstone beneath: Jurassic, Cretaceous, Tertiary, Mercia. It makes no gravel of its own"
+  ice: "till or lake clay mapped. Gravel there may lie deep under other clay, or be missing"
+  flow: "mean flow of the largest river. Large rivers carried and spread gravel; ditches did not"
+  slope: "fall of that river, not under 5 cm in 500 m. Steep rivers carry gravel"
+  rain: "last, by itself, as no trend was found"
+rules: "logistic, each weight held near none with a spread of 1. Learned on all blocks but one, said of that one"
+looks beside: "rock alone in three groups (clay; chalk, limestone, sand and sandstone; the rest). Rivers under 5 m over the sea, where estuary mud lies and the map calls it alluvium: half of the holes"
+
+what could be seen:  # 60 made-up sets on the true places, a gap in the share carried by the terrace mark alone; how often the marks below are met
+  gap 0: "maps 0 to 2 %, terrace alone 0 to 2 %"
+  gap 0.2: "8 to 10, 18 to 30"
+  gap 0.3: "23 to 27, 48 to 60"
+  gap 0.4: "50 to 65, 78 to 83"
+  gap 0.5: "82 to 93, 97 to 100"
+  so: "a rule is found only if it parts plains as 0.85 and 0.45 do. A lesser one may be there and be missed. The gain in squared miss is then 0.03 to 0.04 of 0.22"
+
+marks:
+  a rule: "`maps`, or failing it `terrace alone`: squared miss less than always yes at the build share by 0.01 or more, nine in ten of blocks drawn again above 0, rank above 0.5 likewise, and less than rock alone"
+  then: "it is frozen and read once on the kept part, where it must beat always yes in the middle"
+  none: "one number for all, with its range over blocks. The kept part stays unread"
+forecast:
+  share: "0.68 on the build blocks, 0.58 to 0.77"
+  terrace: "0.74 with, 0.62 without"
+  clay: "0.66 with, 0.69 without"
+  ice: "0.58 with, 0.72 without"
+  low rivers: "0.75 under 5 m, 0.60 over"
+  maps: "gain -0.005 to 0.005, rank 0.55 to 0.60. NOT MET"
+  terrace alone: "gain 0.00, rank 0.55. NOT MET"
+  verdict: "one number for all"
+  silt and gravel: "cover 2.4 m in the middle and 0.7 to 7; thicker by low rivers, 3.5 m. Gravel 3 m whatever the map says"
+
+result:  # 111 holes in 26 build blocks; nine in ten of blocks drawn again
+  share: "0.69 (0.56 to 0.78). A metre or more of it proved: 0.58 (0.45 to 0.66). Gravel and not sand: 0.47 (0.30 to 0.58)"
+  by mark:  # with, without
+    terrace: "0.74 (0.60 to 0.81), 0.65 (0.46 to 0.78)"
+    clay: "0.72, 0.67"
+    ice: "0.54 (0.35 to 0.71), 0.76 (0.63 to 0.83)"
+    larger river, over 6.9 m3/s: "0.80 (0.66 to 0.87), 0.59 (0.44 to 0.72)"
+    steeper river: "0.65, 0.74"
+    river under 5 m over the sea: "0.73, 0.65"
+    wetter half: "0.51 (0.38 to 0.64), 0.88 (0.79 to 0.93). The librarian's table had shown this for all the holes; it is no fresh finding"
+  against always yes at the build share, 0.222:  # fall in squared miss; rank
+    rock alone: "0.000 (-0.018 to 0.015); 0.45"
+    terrace alone: "-0.002 (-0.010 to 0.004); 0.33"
+    maps: "-0.004 (-0.029 to 0.028); 0.57 (0.46 to 0.68)"
+    maps and rain: "0.008 (-0.012 to 0.031); 0.63 (0.53 to 0.72)"
+  care with rank: "each block is told by the others, so a block rich in gravel is told a little low. That pulls every rank down: always yes gets 0.21 where luck is 0.5"
+  gravel and not sand: "the maps do best here, 0.024 (-0.003 to 0.058), rank 0.65 (0.56 to 0.77). Not the question set, and it reaches none"
+  where there is some:  # 77 holes, 10/50/90 %, m
+    fine cover: "0.8 / 2.0 / 6.2; by rivers under 5 m over the sea 1.0 / 3.8 / 8.4, by others 0.6 / 1.3 / 3.5"
+    sand and gravel: "0.8 / 3.2 / 8.4, many holes stopping in it. Much the same whatever the map says"
+verdict: "NOT MET by either rule. One number for all by the marks. The kept part stays unread: 56 holes in 23 blocks"
+after, chosen with the result in sight:
+  two leads: "till and river size were the widest gaps. Tried again on the survey's borings, 161 with a place that can be trusted, 28 reports drawn again"
+  larger river: "holes 0.80 and 0.59, apart by 0.21 (0.04 to 0.37). Survey 0.89 and 0.64, apart by 0.25 (0.10 to 0.38), at the same 6.9 m3/s. It repeats"
+  till within 1 km: "holes apart by -0.22 (-0.42 to -0.01). Survey -0.08 (-0.24 to 0.13). It does not clearly repeat"
+  for all plains: "24 % of mapped alluvium lies within 1 km of a river over 6.9 m3/s, against half of the holes. Weighed so, the share is 0.64 (0.52 to 0.73)"
+  so: "use 0.65 for all, 0.5 to 0.75. If a rule is wanted, 0.8 by rivers over 7 m3/s and 0.6 by the rest. That rule was picked after the look; the kept part could test it, but 56 holes would often miss a gap of 0.2"
+limits:
+  small set: "a gap in the share under about 0.35 could be missed. This does not show that terraces or rock tell nothing"
+  the ends: "sand counts as gravel here, and some is old sand deep under clay. The map's alluvium holds estuary mud. Holes follow towns and roads"
+  the river: "gravel being there does not prove it is open to the river"
+against the forecast:
+  right: "the share, 0.69 for 0.68; terrace 0.74 for 0.74; ice 0.54 for 0.58; no gain from maps; the verdict; cover by low rivers 3.8 m for 3.5"
+  wrong: "clay ground has no less gravel, 0.72 where 0.66 was foretold. Rank of terrace alone 0.33 for 0.55, by the pull that blocks give. River size was not foretold as the widest gap"
