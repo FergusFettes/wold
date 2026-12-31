@@ -2,7 +2,8 @@
 
 uv run python experiments/side_flow.py run now|straight     # check 3.16's own run with the option off or on, kept river by river in out/side-flow/; about a minute, 5.5 GB, one at a time
 uv run python experiments/side_flow.py score                # rivers with bog over a tenth of their basin apart
-uv run python experiments/side_flow.py bogs BOGS_FOLDER     # the water of six British bogs and of the ground beside them, by the model alone; no measured level is read
+uv run python experiments/side_flow.py bogs     # the kilometre squares of six British bogs, and the ground beside the bog there, by the model alone; no measured level is read
+uv run python experiments/side_flow.py beside   # squares with a shut floor under bog, or under floodplain alone: what the ground beside it and the stream lose; average year
 WOLD_RAW_PATH and WOLD_GB_STORE set, as for checks/engine_rivers.py"""
 
 import sys
@@ -94,8 +95,11 @@ def score():
             print(f"  straight less now, {what}: middle {np.median(x):+.3f} ({' to '.join(f'{v:+.3f}' for v in np.quantile(np.median(x[draw], 1), [0.05, 0.95]))}); nearer at {(x < 0).sum()} of {len(x)}")
 
 
-def bogs(root):
-    """wold's default engine on the stores of bogs.py, twenty recorded years after five to settle."""
+SIX = ("whim", "auchencorth", "cross_lochs", "portmoak", "whitendale", "whixall")
+
+
+def bogs():
+    """wold's default engine on the national store, twenty recorded years after five to settle."""
     import yaml
     from pyproj import Transformer
 
@@ -104,15 +108,17 @@ def bogs(root):
     from wold.sources import Raw
     from wold.sources.records import terraclimate
 
-    raw, root = Raw.default(download=False), Path(root)
+    from wold.history.start import to_channel
+
+    raw = Raw.default(download=False)
     book = yaml.safe_load((Path(__file__).parent / "bogs.yaml").read_text())
-    sites = {k: s for block in ("sites", "second") for k, s in book[block].items() if (root / k).exists()}
+    sites = {k: s for block in ("sites", "second") for k, s in (book.get(block) or {}).items() if k in SIX}
+    assert len(sites) == len(SIX)
     points = [(k, float(s["x"]), float(s["y"])) for k, s in sites.items()]
-    p, f = read([root / q[0] for q in points], points)
+    p, f = read([check.STORE] * len(points), points)
     to = Transformer.from_crs(27700, 4326, always_xy=True)
     record = Record.of([terraclimate(raw, *to.transform(x, y)) for _, x, y in points])
-    z = [np.load(root / f"{q[0]}.npz") for q in points]
-    far = np.array([(np.minimum(v["d"], 5000) * v["a"]).sum() / v["a"].sum() for v in z])
+    far = to_channel(check.NETWORK, np.array([(1229 - int(y // 1000), int(x // 1000)) for _, x, y in points]))
     n = min(20, len(record.years))
     w = Weather(f["tas"], f["pr"], f["pet"], record, np.arange(n)[None], np.zeros(1, int), ["simple"])
     said = {}
@@ -135,5 +141,51 @@ def bogs(root):
             print(f"{k:14s} {what:9s} {p.area[j, q].sum():4.0%} of the place; summer {a[:, 5:8].mean():.3f} now, {b[:, 5:8].mean():.3f} straight; winter {a[:, [11, 0, 1]].mean():.3f}, {b[:, [11, 0, 1]].mean():.3f} m; a month moves by {np.abs(b - a).max():.3f} at most")
 
 
+def beside():
+    from wold.history.guard import BRITAIN
+    from wold.sources.ground import SUPERFICIAL
+    from wold.store import fetch, load_manifest
+
+    f = fetch(BRITAIN, "open", check.STORE).fields
+    ok = (np.nan_to_num(f["site_fraction[class]"])[..., 1:].sum(-1) > 0.9) & np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1)
+    peat = f["superficial_class"] == SUPERFICIAL.index("peat")
+    h = [c["name"] for c in load_manifest(check.STORE, "open")["classes"]].index("floodplain")
+    for what, on_ in (("PEAT ON THE MAP", ok & peat), ("FLOODPLAIN, NO PEAT", ok & ~peat & (np.nan_to_num(f["site_fraction[class]"][..., h]) > 0.05))):
+        print(what)
+        _beside(f, *np.nonzero(on_))
+
+
+def _beside(f, r, c):
+    from wold.engine import Engine
+    from wold.engine.site import read_cells
+    from wold.history.guard import BRITAIN
+    from wold.history.start import to_channel
+
+    k = np.random.default_rng(7).choice(len(r), min(3000, len(r)), replace=False)
+    p, g = read_cells(check.STORE, BRITAIN, r[k], c[k])
+    p = replace(p, to_channel=to_channel(check.NETWORK, np.c_[r[k], c[k]]))
+    w = {q: np.asarray(g[q], float)[None] for q in ("tas", "pr", "pet")}
+    for downhill in (False, True):
+        deep, flow = {}, {}
+        for on in (False, True):
+            e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=on, downhill=downhill)
+            for _ in range(8):
+                was = e.books[0, :, 3].copy()
+                o = e.year(w, keep=True)["months"]
+            deep[on], flow[on] = o["deep"][0], e.books[0, :, 3] - was
+        floor = (e._base.reshape(-1, *p.area.shape)[-1] > 0) & (p.area > 0)
+        mixed = floor.any(1) & ((p.area > 0) & ~floor).any(1)
+        a, b = flow[False], flow[True]
+        print(f"downhill {downhill}: {floor.any(1).sum()} squares with a floor, {mixed.sum()} with other ground beside it; year's stream moved by {np.abs(b - a).max():.1f} mm at most, {np.median(np.abs(b - a)):.2f} in the middle")
+        for h, name in enumerate(p.habitats):
+            q = floor.any(1) & (p.area[:, h] > 0)
+            if q.sum() < 20:
+                continue
+            has = floor[q, h].mean()
+            a, b = (deep[v][q, h][:, 5:8].mean(1) for v in (False, True))
+            u, v = (deep[x][q, h][:, [11, 0, 1]].mean(1) for x in (False, True))
+            print(f"  {name:12s} {q.sum():4d} squares, floor under {has:.0%}: summer water {np.median(a):.2f} m now, {np.median(b):.2f} straight, deeper by over 0.1 m at {(b - a > 0.1).mean():.0%}; winter {np.median(u):.2f}, {np.median(v):.2f}, {(v - u > 0.1).mean():.0%}")
+
+
 if __name__ == "__main__":
-    {"run": run, "bogs": bogs, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"run": run, "bogs": bogs, "score": score, "beside": beside}[sys.argv[1]](*sys.argv[2:])

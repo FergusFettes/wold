@@ -22,3 +22,40 @@ forecast:
   the rest: "months out unchanged within 0.003"
   all: "0.225 to 0.215; share within 1.5 falls by a few points"
   bogs: "their own water moves by under 0.01 m in the mean. Ground beside them that drinks from the table loses some of it, by up to 0.5 m in winter"
+
+result, build:  # 195 rivers; now, then straight on. Nine in ten of rivers drawn again. `now` gives check 3.16's own digits
+  bog over a tenth of the basin, 43 rivers:
+    months out: "0.180, 0.163. Nearer at 43 of 43, by 0.014 in the middle (0.012 to 0.018)"
+    days late: "26, 21"
+    April and October over measured: "1.51 and 0.78, 1.39 and 0.82"
+    winter over summer: "1.21 and 1.24 times out; 93 and 84 % within 1.5. Worse at 40 of 43. Made over measured 1.19, 1.24"
+    June to August over measured: "0.85, 0.83"
+    nothing in summer: "0, 0"
+  bog over 30 %, 11 rivers: "months 0.147, 0.114, nearer at 11; days late 19, 11; April 1.51, 1.27; October 0.88, 0.99; winter over summer 1.21, 1.28 out; summer 0.83, 0.79"
+  the rest, 152: "months 0.248, 0.248; days late 28, 28; winter over summer 1.36, 1.37; dry in summer 5, 5"
+  all: "months 0.225, 0.221; winter over summer 1.27, 1.30; 70 and 66 % within 1.5. Check 3.16 fails either way"
+  the bogs' own water:  # squares of the national store, twenty recorded years
+    Whim, Whitendale, Cross Lochs: "do not move, to 0.001 m"
+    Whixall: "winter 0.122 to 0.134 m, summer the same; one month by 0.079"
+    Portmoak, Auchencorth: "are not bog on wold's national squares, so they say nothing here"
+what else it moves:  # `beside`, average year
+  ground beside a bog: "a square with bog is bog on all but its banks, and some lower slope. So only banks can lose"
+  riverbanks in bog country: "winter water 0.00 to 0.64 m down, summer 0.36 to 0.65, at table level `simple`, where a bank drinks from the table. At `river` and `limited` a bank follows the stream and is not reached by the table"
+  floodplain floors off peat: "nothing over 0.02 m, on them or beside them"
+  with `downhill`: "ground water that comes out at the slope's foot is less, as the table holds less. Off peat, floodplain water 0.46 to 0.48 m in summer and 0.19 to 0.24 in winter. On peat the valley floor is wetter in summer, 0.13 to 0.06 m"
+  what reads it:  # by reading the code
+    lending between streams: "what a place gives its stream goes on to the places downstream as `purse`. It comes sooner, in winter and spring, and there is less to lend in summer. Read, not run"
+    lending within a square: "a square's own side flow is not in its purse in the same month, before or after"
+    records of flow: "engine.stream and engine.flood take the stream's books, so their months move where bogs are"
+    not touched: "flood.river, bog and floors off, and the river network, which takes the soil's runoff with the table off"
+real bogs in storms: >
+  No open place we hold measures what a bog itself sheds, by storm or in a dry spell. Bruntland Burn's open part is water levels. Moor House, Hafren, Coalburn and Mharcaidh are shut and were not looked at.
+  The nearest is the daily flow of build rivers with much bog. That is a whole basin and not a bog, and wold steps by the month
+verdict: >
+  The wait in the table is a fault, not a choice, and taking it out brings bog rivers nearer in their months, every one of them. It is a small part of why rivers run late: 5 days of 26 where bog is over a tenth, and none of the 28 elsewhere.
+  It takes a little more water from summers that are already short. So the bog's slow water is still missing: the table had stood in for it, in the wrong months
+what I would do: "keep it off. Turn it on when bog ground has a slow store with a source, and with banks that follow the stream. Then judge both together"
+against the forecast:
+  right: "nearer in months and worse in winter over summer; none more dry in summer; the rest within 0.003; the bogs' own water"
+  wrong: "the size. I took basins to be mostly bog. The middle one of the 43 has bog on 18 % of its basin, so 5 days came off for 25 foretold, and summers fell by 0.02 of measured for 0.4. 43 rivers, for 20 to 30. I did not foresee that only banks stand beside a bog"
+checks: "scripts/same.py: all eight pieces the same with the option off"
