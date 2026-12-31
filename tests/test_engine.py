@@ -821,6 +821,27 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
             parted(p, [(np.full(3, bad), 0.3, 1.0)])
 
 
+def test_grass_can_have_the_roots_of_grass():
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 60.0), "pet": PET[None]}
+    grass = lambda **how: Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", **how)  # noqa: E731
+    was, now = grass(), grass(roots="cover")
+    assert was.beta == VALUE["root_beta"] and now.beta == VALUE["root_beta_grass"] == 0.943
+    deep = PLACES.soil_depth
+    np.testing.assert_allclose(now.top_roots, (1 - 0.943 ** (100 * np.minimum(deep, now.top_m))) / (1 - 0.943 ** (100 * deep)))
+    a, b = was.year(year, keep=True), now.year(year, keep=True)
+    there = np.isfinite(b["water_depth"][0]).all(-1) & (PLACES.area > 0)
+    assert (b["wetness"][0][there] <= a["wetness"][0][there]).all()  # shallower roots stand less in water
+    assert np.abs(now.residual()).max() < 1e-7
+    assert (now.top_roots >= was.top_roots).all()
+    forest = Engine(PLACES, ["detailed"], ["simple"], ["off"], roots="cover")
+    assert forest.beta == VALUE["root_beta"]
+    assert Engine(PLACES, ["detailed"], ["simple"], ["on"], cover="grass", roots="cover").beta == VALUE["root_beta"]  # told its crowns: the roots are trees'
+    with pytest.raises(ValueError, match="some runs"):
+        Engine(PLACES, ["simple"] * 2, ["simple"] * 2, ["off", "on"], cover="grass", roots="cover")
+    with pytest.raises(ValueError, match="no roots"):
+        grass(roots="grass")
+
+
 def test_bare_chalk_gets_no_layer_and_other_ground_keeps_its_own():
     p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), rock=["chalk", "chalk", "limestone"])
     unknown = perched(replace(p, rock=None))

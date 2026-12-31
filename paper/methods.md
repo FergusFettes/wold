@@ -252,7 +252,7 @@ One number has been corrected since: the rate at which water passes down through
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
 | rules | 18 | 25 | 42 | 48 |
-| constants | 49 | 33 | 5 | 50 |
+| constants | 49 | 34 | 5 | 50 |
 | tables | 34 | 39 | 20 | 141 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
@@ -260,12 +260,12 @@ One number has been corrected since: the rate at which water passes down through
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 197 | 104 | 53 % |
-| 5, water | 162 | 67 | 41 % |
+| 5, water | 163 | 67 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 504 | 239 | 47 % |
+| all | 505 | 239 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1819,7 +1819,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **river under the bank** (prior; read: none). `level = stage under the riverbank, 0 unless given` level river. The bank draws on and drains to the river. A monthly stage can be passed in; nothing does so by default.
 
-**roots under water** (adapted; read: source). `wetness = root_beta^(100 z), z the depth to water` *Source:* Jackson et al. 1996 table 1. the share of roots below the water table stands for waterlogging; it does not slow evaporation.
+**roots under water** (adapted; read: source). `wetness = root_beta^(100 z), z the depth to water` *Source:* Jackson et al. 1996 table 1. the share of roots below the water table stands for waterlogging; it does not slow evaporation. A broadleaf forest's roots under every cover, unless `roots` is `cover` (off by default), which gives grass without crowns a grassland's (experiments/grass_roots.yaml).
 
 **water a soil holds** (published; read: source). `mm = 10 (percent (1 - stones) + hard_stone stones) depth` *Source:* Agricultural Land Classification JP069, 2025, tables 14 and 15. used by the final drought runs. The engine's default is awc_mm_m.
 
@@ -2012,6 +2012,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 | awc_mm_m | 150.0 | prior | none | prior: water a metre of soil holds for plants, the value weald uses |
 | top_m | 0.3 | prior | none | prior: thickness of the top layer, the value weald uses |
 | root_beta | 0.966 | published | source | Jackson et al. 1996 table 1, temperate deciduous forest: share of roots above d cm is 1 - beta^d |
+| root_beta_grass | 0.943 | published | source | Jackson et al. 1996 table 1, temperate grassland |
 | easy_share | 0.5 | prior | none | prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7) |
 | recession_days | 45.0 | published | secondhand | Brutsaert 2008: storage time scale of low flows, 45 +- 15 days |
 | loose_yield | 0.4 | published | source | van der Schaaf 1999 section 6.2.4: storage coefficient at the top of little humified peat, without pools |

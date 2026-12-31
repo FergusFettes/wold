@@ -18,6 +18,7 @@ P = {
     # two layers
     "top_m": (0.3, "prior: thickness of the top layer, the value weald uses"),
     "root_beta": (0.966, "Jackson et al. 1996 table 1, temperate deciduous forest: share of roots above d cm is 1 - beta^d"),
+    "root_beta_grass": (0.943, "Jackson et al. 1996 table 1, temperate grassland"),
     "easy_share": (0.5, "prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7)"),
     # water table
     "recession_days": (45.0, "Brutsaert 2008: storage time scale of low flows, 45 +- 15 days"),

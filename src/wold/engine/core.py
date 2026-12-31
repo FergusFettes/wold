@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "c89b823c355c"  # scripts/compiled_with.py
+_COMPILED_WITH = "63e9b8dbdab7"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -763,6 +763,7 @@ class Engine:
     bypass_perch: bool = False  # downhill: deep discharge bypasses tight layers at the foot, sideways flow still reaches them
     spill_last: bool = False  # true: over a floor, rain comes evenly through a step and what leaks and seeps goes before the rest spills; false: it all lands first, and what is over full spills
     within_step: bool = False  # true, with spill_last: over a floor, a step's rain fills the soil before any drains, and soil under water takes back what roots draw as they draw it, less as the level falls; false: rain drains evenly through the step, and the soil takes back all it lacks as the step begins
+    roots: str = "forest"  # how roots thin out with depth. "forest": as a broadleaf forest's under any cover; "cover": as a grassland's where the engine stands under grass and is told no crowns
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
 
     def __post_init__(self):
@@ -771,6 +772,11 @@ class Engine:
             raise ValueError("bypass_perch needs downhill")
         if self.within_step and not self.spill_last:
             raise ValueError("within_step needs spill_last")
+        if self.roots not in ("forest", "cover"):
+            raise ValueError(f"no roots {self.roots!r}: forest or cover")
+        if self.roots == "cover" and self.cover == "grass" and 0 < sum(c == "off" for c in self.canopy) < self.runs:
+            raise ValueError("roots by cover: some runs are told their crowns and some are not. Give each kind its own engine")
+        self.beta = VALUE["root_beta_grass" if self.roots == "cover" and self.cover == "grass" and all(c == "off" for c in self.canopy) else "root_beta"]
         if self.level not in ("start", "mean"):
             raise ValueError(f"no water level {self.level!r}: start or mean")
         if self.table_shape not in TABLE_SHAPES:
@@ -845,7 +851,7 @@ class Engine:
             top = np.where(self._split, p.base, top)
             self.cap_top = np.where(self._split, VALUE["awc_mm_m"] * top, self.cap_top)
         self._part_m = top
-        beta = VALUE["root_beta"]
+        beta = self.beta
         self.top_roots = (1 - beta ** (100 * top)) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
         hyd = _look(p.texture, range(4))
         self._hyd = np.ascontiguousarray(hyd[..., [2, 0, 1]])
@@ -1171,7 +1177,7 @@ class Engine:
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._split)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, VALUE["root_beta"], DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step),
+            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step),
             Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),
