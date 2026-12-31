@@ -142,3 +142,18 @@ def test_short_download_cannot_stand_in_for_full_panel(monkeypatch, tmp_path):
     assert years == set(range(1999, 2014))
     with pytest.raises(ValueError, match="short ISD cache"):
         gusts.load_cache(cache)
+
+
+def test_october_year_keeps_summer_peak_and_checks_both_halves(monkeypatch):
+    winter = report("90710 91130")
+    summer = report("90710 91150").replace("20010101", "20010930")
+    autumn = report("90710 91160").replace("20010101", "20011001")
+    monkeypatch.setattr(gusts, "read_year", lambda *_: "\n".join([winter, summer, autumn]))
+    _, halves = gusts._parse_isd_year(("one", "123450-99999", 2001))
+    records = {str(k): dict(v, n_hrs=3500, n_measured=150) for k, v in halves.items()}
+    args = records, 2000, ("measured",)
+    assert gusts.period_peak(*args, annual=False) == 15.43
+    assert gusts.period_peak(*args, annual=True) == 25.72
+    records["summer2000"]["n_hrs"] -= 1
+    assert gusts.np.isnan(gusts.period_peak(*args, annual=True))
+    assert gusts.np.isnan(gusts.period_peak(records, 2001, ("measured",), annual=True))

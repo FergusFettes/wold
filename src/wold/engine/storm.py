@@ -59,15 +59,15 @@ def near_sea(distance_km: ArrayLike) -> np.ndarray:
     return np.asarray(np.interp(np.log10(np.clip(d, COAST_KM[0], COAST_KM[-1])), np.log10(COAST_KM), COAST_EXPOSURE), float)
 
 
-def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float | None = None, *, coast_km: ArrayLike | None = None) -> np.ndarray:
+def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float | None = None, *, coast_km: ArrayLike | None = None, shelter: float = 0.0) -> np.ndarray:
     """The gust passed on average once in 50 years where the ground stands `lift` into the wind (`lift`, a store's hill_lift).
     `rise` is the wind over low ground against the UK map (default `gust_rise`, or 1.0 when opt-in `coast_km` supplies
-    distance to the sea in km through `near_sea`)."""
+    distance to the sea in km through `near_sea`). `shelter` caps the fractional loss of mean wind from negative lift."""
     if coast_km is None:
         scale = VALUE["gust_rise"] if rise is None else rise
-        return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift)
+        return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift, shelter=shelter)
     scale = 1.0 if rise is None else rise
-    return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift) * near_sea(coast_km)
+    return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift, shelter=shelter) * near_sea(coast_km)
 
 
 def fifty_year_gust_by_altitude(x, y, height) -> np.ndarray:
@@ -92,11 +92,13 @@ def lift(z, step: float) -> np.ndarray:
     return np.fft.ifft2(np.fft.fft2((z - z.mean()) * np.outer(*edge)) * along / size).real
 
 
-def on_hill(lift) -> np.ndarray:
-    """The gust on a hill over that on flat land. The hill adds the same speed to the gust as to the mean wind, and no place
-    is calmer than flat land."""
+def on_hill(lift, *, shelter: float = 0.0) -> np.ndarray:
+    """The gust on a hill over that on flat land. The hill adds the same speed to the gust as to the mean wind, and negative lift
+    can reduce the mean wind by up to `shelter` (zero by default)."""
+    if not 0 <= shelter <= 1:
+        raise ValueError("shelter must be a fraction between zero and one")
     shake = VALUE["gust_shake"]
-    return (np.clip(VALUE["hill_shear"] * np.asarray(lift, float), 0.0, VALUE["hill_most"]) + 1 + shake) / (1 + shake)
+    return (np.clip(VALUE["hill_shear"] * np.asarray(lift, float), -shelter, VALUE["hill_most"]) + 1 + shake) / (1 + shake)
 
 
 def rarity(seed: int, years: int) -> np.ndarray:
