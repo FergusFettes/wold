@@ -31,13 +31,14 @@ def test_a_failed_cut_keeps_the_old_store(raw, tmp_path, monkeypatch):
     assert [p.name for p in (tmp_path / "out").iterdir()] == ["open"]
 
 
-def test_split_equals_whole_on_fine_terrain(raw, tmp_path, monkeypatch):
-    monkeypatch.setitem(terrain.ELEVATION, "ea_lidar", fine_terrain)
+@pytest.mark.parametrize("source", ["ea_lidar", "os_terrain50_smooth"])
+def test_split_equals_whole_on_fine_terrain(raw, tmp_path, monkeypatch, source):
+    monkeypatch.setitem(terrain.ELEVATION, source, fine_terrain)
     box = Grid(BNG, 1000, X0 + 5000, Y0 + 7000, X0 + 13_000, Y0 + 13_000)
     _, plan = plan_sources(box, None, None)
     rain = 200 + 7 * np.arange(48.0).reshape(6, 8)
-    a, _ = habitats(raw, box, plan, "mosaic", terrain="ea_lidar", runoff=rain)
-    b, _ = habitats(raw, box, plan, "mosaic", terrain="ea_lidar", runoff=rain, scratch=tmp_path, group_px=256, block=3)
+    a, _ = habitats(raw, box, plan, "mosaic", terrain=source, runoff=rain)
+    b, _ = habitats(raw, box, plan, "mosaic", terrain=source, runoff=rain, scratch=tmp_path, group_px=256, block=3)
     for k in a:
         np.testing.assert_array_equal(a[k], b[k], err_msg=k)
 
