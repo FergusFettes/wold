@@ -89,6 +89,8 @@ in:
   - experiments/coast.py
   - experiments/coast.yaml
   - experiments/cut_off.py
+  - experiments/daily_weather.py
+  - experiments/daily_weather.yaml
   - experiments/dammed_lakes.py
   - experiments/dammed_lakes.yaml
   - experiments/day_rain.py
