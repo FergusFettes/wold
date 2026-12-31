@@ -503,7 +503,7 @@ def score(path, store, ways, countries, out):
             text = [f"warm squares worth {b0[~cool].sum():.2f}"]
             for k, (on, t, cut) in parts.items():
                 b, i = (b0 if cut == peat.BOG_M else b_deep), np.flatnonzero(on)
-                line = f"{k} {100*b[i].mean():.1f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"
+                line = f"{k} {100*b[i].mean():.3f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"
                 if k in ("all", "E&W deep"):
                     two = np.array([(lead(b, t, j, g.wet), lead(b, t, j, cold["drained"])) for w in draws for j in [w[on[w]]]])
                     line += " " + str(np.nanpercentile(two, [5, 95], axis=0).T.round(1).tolist())

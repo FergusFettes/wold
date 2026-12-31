@@ -364,3 +364,64 @@ primary_till_forecast:
     Pair the coarsest and first named textures on the same 7,971 build squares,
     seeds 0, 1, 2. Keep the sandy loam boundary. Recompute both flow and the
     clay flag from the split. No change to the peat settings or earlier verdict.
+
+primary_till_result:
+  status: building
+  forecast: e72a1bf
+  grow_commit: 41647b4
+  inputs: >
+    Same open natural store and in.npz as rot93. SHA256 prefixes for scoring
+    are 82186b8e940f (in.npz), 5ad4ea01b5fa (open manifest), ee010ae818fe
+    (ways), 93c1fb14536c (countries) and 4b5be02a248f (peat_sample).
+  run: |
+    uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
+    for t in coarsest first; do
+      NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow IN.npz STORE "$t.npz" 24 0,1,2 asymp:once:ctill till=$t
+      uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson "$t.npz"
+    done
+  jobs: >
+    Seed 0 on 80 map squares with first texture passed conservation and gave
+    22% of fifths at least 10 cm deep before weighting (20261231T003507Z-963d-till117look).
+    Both splits on the full build sample took 801 s (20261231T003714Z-5a2f-till117).
+  till_squares:
+    columns: [total, clayey_coarsest, clayey_first]
+    build_scotland: [1047, 55, 899]
+    build_england_wales: [1134, 934, 1037]
+    whole_map_scotland: [40621, 2723, 28652]
+    whole_map_england_wales: [35411, 29383, 32350]
+    scotland_650_to_950_km_north: [24155, 1182, 20093]
+  geography: >
+    On the build sample the country gap fell from 77.1 to 5.6 percentage points.
+    The original 23,188-square boundary was unspecified. For a reproducible
+    central and northern comparison use Scottish centres at OS northings
+    650 to 950 km. Here 18,013 name clay loam first and 19,364 have sandy loam
+    as their coarsest texture. The clayey share rose from 4.9 to 83.2%.
+    The rule also counts loam, silt loam and clay. Across all Scottish till
+    it rose from 6.7 to 70.5%, against 83.0 to 91.4% in England and Wales.
+  arm: asymp:once:ctill
+  seeds: [0, 1, 2]
+  cover_percent_7971:
+    mapped_squares: 1373
+    coarsest: [14.232, 14.334, 14.428]
+    first: [17.287, 17.380, 17.423]
+    paired_points_from_printed_shares: [3.055, 3.046, 2.995]
+  scotland_cover_percent:
+    coarsest: [33.914, 34.135, 34.483]
+    first: [42.731, 42.931, 43.140]
+  wettest_lead_points:
+    coarsest: [10.0, 9.9, 9.8]
+    first: [7.7, 7.6, 7.6]
+  cool_drained_lead_points:
+    coarsest: [0.2, -0.1, -0.3]
+    first: [-2.0, -2.2, -2.5]
+  binned_W1_years_14_places:
+    coarsest: [929, 1214, 1357]
+    first: [786, 1071, 1214]
+  verdict: >
+    All three clear 15.2% and lie close to the mapped 17.2%. Scotland alone
+    goes from too little to too much (1,166-1,177 equivalent squares against
+    1,044 mapped). Both location leads fall. Probe depths are identical across
+    splits. The first texture is a proxy for till, not a measurement of how
+    fast it drains. This revisits the old cover failure without changing the
+    earlier verdict or selecting a peat default. Existing stores keep their
+    original drift units until recut.
