@@ -1,0 +1,24 @@
+# What each cover loses in wold beside what was measured. Slice 2 of one evaporation (one_evaporation.yaml), issue 209. 31 December 2026
+status: building
+run: "uv run python -W ignore experiments/one_evaporation.py covers STORE IN.npz, 9 seconds; 1,500 squares by lot, the usual year, one soil layer, no bog floor"
+
+wold now, mm a year, evaporation by the sun:  # rain under 800; 800 to 1,500; over 1,500
+  asked: [629, 565, 479]
+  grass: [575, 548, 479]
+  closed wood, all: [610, 634, 781]
+  of it caught by leaves: [203, 320, 623]
+  bare ground: [252, 226, 191]
+a slip put right: >
+  Issue 209 says woods and grass send streams the same water over 1,500 mm of rain, 1,628 and 1,627 mm. Both runs were grass: ground made for weald has no crowns until weald hands them back, and no one had.
+  With crowns the wood sends 1,296 and grass 1,599
+
+the question: "is the wood's 300 mm over grass on wet hills right, and for which trees? And do bog, open water and bare ground lie far off"
+marks, written before any measured loss was asked back:
+  matters: "a cover is wrong by enough to matter if wold lies outside the measured range by over 50 mm a year, at two places or more in open data"
+  then: "a cover factor goes in only where a source gives its number. None is fitted to a river"
+  known before: "Coalburn: conifers 590 ±17, wold 597; grass 472 ±21, wold 422 (coalburn.yaml). Oak on sandstone 60 mm over grass, beech on chalk from 60 under to the same (felled_rivers.yaml). Balquhidder: forest lost less than moor, by how much not known here"
+  forecast:
+    conifers on wet hills: "within 50 mm"
+    broadleaves: "wold too thirsty: by 0 to 60 mm in the dry lowlands, by 100 to 200 on wet hills, for a leaf share of 0.30 is a conifer's"
+    bog: "within 50 mm: 0.85 of the equilibrium rate for 0.8 measured (north_bogs.yaml)"
+    open water: "wold gives it none, as it is not land. Measured some 1.05 to 1.2 of grass"

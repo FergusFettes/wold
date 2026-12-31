@@ -1,13 +1,16 @@
 """What moves when wold has one evaporation, by the sun: counts over the national store (experiments/one_evaporation.yaml).
 
-uv run python experiments/one_evaporation.py moves STORE IN.npz      IN: what `wold peat prepare` and `sea` wrote"""
+uv run python experiments/one_evaporation.py moves STORE IN.npz      IN: what `wold peat prepare` and `sea` wrote
+uv run python experiments/one_evaporation.py covers STORE IN.npz     what grass, a closed wood and bare ground lose, by rain"""
 
 import sys
 
 import numpy as np
 
 from wold import fetch, habitat
-from wold.engine.site import hill_peat
+from wold.engine import Engine
+from wold.engine.core import FLUXES
+from wold.engine.site import hill_peat, read_cells
 from wold.grid import YEAR_DAYS
 from wold.history.guard import BRITAIN
 from wold.sources.ground import SUPERFICIAL, transmissivity
@@ -35,5 +38,33 @@ def moves(store: str, path: str) -> None:
         print(f"  {name}: {on.sum():,} squares, asked {np.median((b - a)[on]):+.0f} mm, runoff {np.median(more[on]):.3f}")
 
 
+def lost(places, tas, pr, pet, cover: str, canopy: str = "off", crowns: float | None = None, years: int = 8) -> dict:
+    """Caught, drawn and all, mm a year over each place's land, in the last of `years` usual years, by the soil trees have."""
+    e = Engine(places, ["simple"], ["simple"], [canopy], cover=cover, bog=False)
+    if crowns is not None:
+        e.seen[:] = crowns
+    for y in range(years):
+        if y == years - 1:
+            was = e.books[0].copy()
+        e.year({"tas": tas[None], "pr": pr[None], "pet": pet[None]})
+    f = dict(zip(FLUXES, (e.books[0] - was).T, strict=True))
+    return {"caught": f["intercepted"], "drawn": f["evaporated"], "sent": f["stream"]}
+
+
+def covers(store: str, path: str, n: str = "1500") -> None:
+    z, share = np.load(path), np.nan_to_num(fetch(BRITAIN, "open", store).fields["site_fraction[class]"])
+    ok = np.flatnonzero(np.isfinite(z["k_sun"]).all(1) & (share[z["at"][:, 0], z["at"][:, 1], 1:].sum(1) > 0.9))
+    s = np.sort(np.random.default_rng(7).choice(ok, int(n), replace=False))
+    places, _ = read_cells(store, BRITAIN, *z["at"][s].T)
+    tas, pr = z["k_tas"][s].astype(float), z["k_pr"][s].astype(float)
+    year = pr.sum(1)
+    for by, k in (("warmth", "k_pet"), ("sun", "k_sun")):
+        pet = z[k][s].astype(float)
+        for name, how in (("grass", {"cover": "grass"}), ("bare", {"cover": "bare"}), ("closed wood", {"cover": "forest"}), ("weald's ground, no crowns told", {"cover": "forest", "canopy": "on"}), ("weald's ground, crowns 0.9", {"cover": "forest", "canopy": "on", "crowns": 0.9})):
+            f = lost(places, tas, pr, pet, **how)
+            print(f"{by:6} {name:31}", " | ".join(f"{a}-{b}: asked {pet.sum(1)[m].mean():.0f}, caught {f['caught'][m].mean():.0f}, drawn {f['drawn'][m].mean():.0f}, all {(f['caught'] + f['drawn'])[m].mean():.0f}, sent {f['sent'][m].mean():.0f}"
+                                                  for a, b in ((0, 800), (800, 1500), (1500, 9999)) for m in [(year >= a) & (year < b)]))
+
+
 if __name__ == "__main__":
-    {"moves": moves}[sys.argv[1]](*sys.argv[2:])
+    {"moves": moves, "covers": covers}[sys.argv[1]](*sys.argv[2:])
