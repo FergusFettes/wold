@@ -735,7 +735,7 @@ $$G_{50} = 1.52 \times 1.04\; v(x, y)\,\frac{1 + g + 0.566}{1 + 0.566}$$
 - $v$ is the 50-year, 10-minute mean wind at sea level from the UK wind map: 21.5 m/s around Oxford and 30 in Shetland. We read it by eye at the corners of the 100 km grid (SCI P394, figure 5.1).
 - 1.52 turns that mean into a gust over open country (EN 1991-1-4).
 - 1.04 adjusts the map to agree with ERA5, a global weather reconstruction, after ERA5 was itself corrected using German stations.
-- $g$ is how much faster the mean wind blows because of the shape of the ground, for each habitat in a cell. It is zero on flat land and in valleys, and at most 1.2.
+- $g$ is how much faster the mean wind blows because of the shape of the ground, for each habitat in a cell. By default it is zero on flat land and in valleys, and at most 1.2.
 - 0.566 is the part of a gust that comes from turbulence, which a hill does not increase.
 
 Each year one number $p$ is drawn, evenly from 0 to 1, for all places at once:
@@ -751,7 +751,7 @@ The 0.075 is fitted to the curves of three stations in Forestry Commission Bulle
 Fourteen Dutch and Irish stations by the sea agree with ERA5: they give 0.98 to 1.00 of its value (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher. Small errors matter. Raising the map's wind by 17 % instead of 4 % changes the number of years between damaging gusts on a hill three- to fivefold (`experiments/hill_storms.py`).
 
 *What this leaves out:*
-- Shelter behind hills and the direction of each storm (`GAP 21`). A deep glen gets the wind of flat land. An option raises gusts near the sea. The standard calculation leaves this out.
+- Shelter behind hills and the direction of each storm (`GAP 21`). By default a deep glen gets the wind of flat land. One option lets surrounding hills slow the wind. Another replaces the 4 % increase everywhere with up to 10 % near the sea and none from 100 km inland.
 - Any link between a year's storm and its rain.
 - The size of a storm (`GAP 22`). A single draw suits a map some tens of kilometres across, not all of Britain.
 
@@ -1869,7 +1869,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **water a flood leaves in the soil** (prior; read: none). `in = min(K d, what soil and the water over the floor lack)` an option. K is the soil's own, wet through, under a head of 1. On riverbank and floodplain only. Booked as taken from the river.
 
-**gust on a hill** (adapted; read: source). `gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)` *Source:* Taylor and Lee 1984; Walmsley et al. 1989. their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml).
+**gust on a hill** (adapted; read: source). `gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), -shelter, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)` *Source:* Taylor and Lee 1984; Walmsley et al. 1989. their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml). Allowing negative lift down to a chosen loss of mean wind is a prior (shelter, default zero)..
 
 **strongest gust of a year** (measured; read: source). `G = G50 * (1 + gust_spread * (y(p) - y(0.98))), y(p) = -ln(-ln p), p uniform, one a year for the map` *Source:* Forestry Commission Bulletin 114, figure 2.12. a Gumbel curve fitted to three stations' curves read by eye.
 

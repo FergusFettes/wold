@@ -644,11 +644,11 @@ rules:
     how: an option. K is the soil's own, wet through, under a head of 1. On riverbank and floodplain only. Booked as taken from the river
   gust on a hill:
     code: [engine.storm.lift, engine.storm.on_hill]
-    equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), 0, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
+    equation: 'gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), -shelter, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)'
     status: adapted
     cite: Taylor and Lee 1984; Walmsley et al. 1989
     read: source
-    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml)'
+    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml). Allowing negative lift down to a chosen loss of mean wind is a prior (shelter, default zero).'
     numbers: {0.25: 'taper of the height map near its border'}
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]

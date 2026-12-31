@@ -73,3 +73,19 @@ def test_opt_in_coastal_exposure_matches_bs6399_knots_and_keeps_default_unchange
     assert storm.fifty_year_gust(450_000, 200_000, 0.0, rise=1.02, coast_km=10.0) == pytest.approx(1.02 * inland * (1.73 / 1.62))
     with pytest.raises(ValueError, match="non-negative"):
         storm.near_sea(-1.0)
+
+
+@pytest.mark.parametrize("coast", [None, 2.0, 100.0])
+def test_shelter_limits_mean_wind_loss_only(coast):
+    lift = np.array([-1, -0.025, 0, 0.1])
+    base = storm.fifty_year_gust(400000, 300000, lift, coast_km=coast)
+    sheltered = storm.fifty_year_gust(400000, 300000, lift, coast_km=coast, shelter=0.15)
+    assert base[0] == base[1] == base[2]
+    assert np.array_equal(base[2:], sheltered[2:])
+    assert sheltered[:2] / base[:2] == pytest.approx(1 - np.array([0.15, 0.05]) / (1 + storm.VALUE["gust_shake"]))
+
+
+@pytest.mark.parametrize("bad", [-0.1, 1.1, np.nan])
+def test_invalid_shelter(bad):
+    with pytest.raises(ValueError, match="shelter"):
+        storm.fifty_year_gust(400000, 300000, 0, shelter=bad)

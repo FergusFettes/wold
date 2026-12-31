@@ -1,4 +1,4 @@
-"""British lowland winter gusts from NOAA ISD WMO SYNOP (90710 911ff) on MIDAS build stations only (experiments/low_gusts.yaml).
+"""British lowland winter and annual gusts from NOAA ISD WMO SYNOP (90710 911ff) on MIDAS build stations only (experiments/low_gusts.yaml).
 
 uv run python experiments/low_gusts.py --cache OUT.json --terrain TERR.json [--fetch] [--common-winters]
 Strictly reads stations matched to part == 'build' in checks/data/midas_split.csv; test, sealed, Moor House, Cairn Gorm and Ireland stay shut."""
@@ -79,7 +79,7 @@ def select_build_stations() -> list[dict]:
 HEADER = re.compile(r"AAXX\s+\d{4}([0134])\s")
 BARE = re.compile(r"(\d{5})\s+[\d/]{5}\s+[\d/]{3}(\d{2})(?=\s)")
 HOURLY = re.compile(r"(?<!\S)90710\s+911(\d{2})(?:\s+00(\d{3}))?(?=\s|$)")
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 
 def hourly_gust(line: str, mean: float) -> tuple[float, str] | None:
@@ -145,9 +145,10 @@ def _parse_isd_year(args):
     for line in raw.splitlines():
         dt = line[15:25]
         mo = int(dt[4:6])
-        if mo not in (10, 11, 12, 1, 2, 3):
-            continue
-        win = yr - int(mo <= 3)
+        # Both halves belong to the year starting in October.
+        win = yr - int(mo <= 9)
+        if 4 <= mo <= 9:
+            win = f"summer{win}"
         d = by_win.setdefault(win, {"hrs": set(), "nbufr": 0, "explicit": [], "matched": [], "measured": []})
         d["hrs"].add(dt)
         d["nbufr"] += int("BUFR" in line)
@@ -195,7 +196,7 @@ def fetch_isd(out_path: Path, *, common=False) -> list[dict]:
     if failures:
         raise RuntimeError("Incomplete ISD fetch, no cache written:\n" + "\n".join(missing + failures))
     for s in stations:
-        s["isd"] = {str(k): v for k, v in sorted(merged[s["src_id"]].items())}
+        s["isd"] = {str(k): v for k, v in sorted(merged[s["src_id"]].items(), key=lambda item: str(item[0]))}
     out_path.write_text(json.dumps(dict(version=CACHE_VERSION, common=common, missing=missing, stations=stations), indent=1))
     return load_cache(out_path, common=common)
 
@@ -268,7 +269,7 @@ def build_terrain(stations: list[dict], out_path: Path) -> dict:
 
 
 def qc_911(peaks: list) -> float:
-    """Quality-control an un-QC'd raw SYNOP 911ff winter record using internal gust/mean and top-2 checks only."""
+    """Quality-control an un-QC'd raw SYNOP 911ff half-year record using internal gust/mean and top-2 checks only."""
     valid = [t for t in peaks if t[0] <= 58.0 and not (t[1] >= 0 and t[0] > 35.0 and t[0] > 2.5 * max(t[1], 0.1))]
     if not valid:
         return np.nan
@@ -287,7 +288,7 @@ def storm_coast(x, y, lift, distances):
 
 
 def winter_pairs(peaks, default, candidate, seed):
-    """Resample whole winters together across stations, refitting both return levels."""
+    """Resample whole periods together across stations, refitting both return levels."""
     n = peaks.shape[1]
     draws = np.random.default_rng(seed).integers(n, size=(1000, n))
     ordered = np.sort(peaks[:, draws], axis=-1)
@@ -308,24 +309,41 @@ def winter_pairs(peaks, default, candidate, seed):
     return np.quantile([rms - base_rms, count - base_count], [0.05, 0.5, 0.95], axis=1).T
 
 
-def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters: int = 14, *, panel: str = "explicit") -> None:
+def period_peak(records, year, keys, *, annual):
+    """Require the same coverage and peak checks in each half of an October year."""
+    halves = [str(year)]
+    if annual:
+        halves.append(f"summer{year}")
+    peaks = []
+    for half in halves:
+        d = records.get(half)
+        if not d or d["n_hrs"] < 3500 or d["nbufr"] > 300 or sum(d["n_" + k] for k in keys) < 150:
+            return np.nan
+        top = sorted((peak for k in keys for peak in d[k]), key=lambda t: -t[0])[:3]
+        peak = qc_911(top)
+        if not np.isfinite(peak):
+            return np.nan
+        peaks.append(peak)
+    return max(peaks)
+
+
+def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_periods: int = 14, *, panel: str = "explicit", annual=False) -> None:
     rows = []
-    winters = []
+    periods = []
+    summer_wins = 0
     keys = ("explicit", "matched") if panel == "combined" else (panel,)
     for s in stations:
         t = terr[s["src_id"]]
         vals = {}
-        for wk, d in s["isd"].items():
-            w = int(wk)
-            count = sum(d["n_" + key] for key in keys)
-            if y0 <= w <= y1 and d["n_hrs"] >= 3500 and count >= 150 and d["nbufr"] <= 300:
-                peaks = [peak for key in keys for peak in d[key]]
-                g = qc_911(sorted(peaks, key=lambda t: -t[0])[:3])
-                if np.isfinite(g):
-                    vals[w] = g
-        if len(vals) < min_winters:
+        for w in range(y0, y1 + 1):
+            peak = period_peak(s["isd"], w, keys, annual=annual)
+            if np.isfinite(peak):
+                vals[w] = peak
+        if len(vals) < min_periods:
             continue
-        winters.extend(vals)
+        periods.extend(vals)
+        if annual:
+            summer_wins += sum(v > period_peak(s["isd"], w, keys, annual=False) for w, v in vals.items())
         arr = np.array([vals[w] for w in sorted(vals)])
         g50, sp = fifty(arr)
         g10 = g50 * (1 + sp * (Y10 - Y50))
@@ -335,11 +353,13 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
             "reg": int(s["y"] // 200_000), "years": sorted(vals), "peaks": arr,
         })
 
-    print(f"Unit selection: {panel}")
+    print("October to September" if annual else "October to March", panel)
     if len(rows) < 2:
-        print(f"{y0}-{y1}: only {len(rows)} qualifying stations at >= {min_winters} winters")
+        print(f"{y0}-{y1}: only {len(rows)} qualifying stations at >= {min_periods} periods")
         return
-    print(f"{len(winters)} station-winters, first {min(winters)}, last {max(winters)} (winter starting year)")
+    print(f"{len(periods)} station-periods, first {min(periods)}, last {max(periods)} (October starting year)")
+    if annual:
+        print(f"April to September beat winter in {summer_wins} of {len(periods)} station-years")
     o50 = np.array([r["g50"] for r in rows])
     o10 = np.array([r["g10"] for r in rows])
     const50 = float(np.exp(np.mean(np.log(o50))))
@@ -358,7 +378,8 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
         ("storm bearings",            lambda r: storm_coast(r["x"], r["y"], r["lift"], r["fetch"])),
         ("coast + rise=0.98",        lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], rise=0.98, coast_km=r["d_sea"]))),
         ("shelter (low=-0.10, s=1)", lambda r: shelter_gust(r, -0.10, 1.0)),
-        ("shelter (low=-0.15, s=2)", lambda r: shelter_gust(r, -0.15, 2.0)),
+        ("shelter",                   lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], shelter=0.15))),
+        ("coast + shelter",           lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], coast_km=r["d_sea"], shelter=0.15))),
         ("higher rise=1.16 (B114)",  lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], rise=1.16))),
     ]
 
@@ -389,14 +410,15 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
         both = (np.abs(p50 / o50 - 1) <= 0.10) & (np.abs(p10 / o10 - 1) <= 0.10)
         print(f"  {label:26s}: rms50={np.sqrt(e50.mean()):.3f} (d={d50:+.4f}, CI[{lo:+.4f},{hi:+.4f}], LRO[{min(lro):+.4f},{max(lro):+.4f}]) mean_log={l50.mean():+.3f} mean_relative={(p50/o50-1).mean():+.1%} med={np.median(p50/o50-1):+.1%} <=10%={w50:2d}/{len(rows)} | rms10={np.sqrt(e10.mean()):.3f} (d={d10:+.4f}) <=10%={w10:2d}/{len(rows)} both={both.sum()} | coast_log={l50[cst].mean():+.3f} inland_log={l50[inl].mean():+.3f}")
 
-        if label == "storm bearings":
+        print(f"    Worst absolute relative error 50/10: {np.max(np.abs(p50/o50-1)):.1%} {np.max(np.abs(p10/o10-1)):.1%}")
+        if label in ("storm bearings", "shelter", "coast + shelter"):
             for r, change50, change10 in zip(rows, np.abs(l50) - np.sqrt(be50), np.abs(l10) - np.sqrt(be10), strict=True):
                 print(f"    {r['name']} change in absolute log error 50/10: {change50:+.4f} {change10:+.4f}")
             if all(r["years"] == rows[0]["years"] for r in rows):
                 peaks = np.stack([r["peaks"] for r in rows])
                 for seed in (42, 43, 44):
                     rms, count = winter_pairs(peaks, b50, p50, seed)
-                    print(f"    Shared winter bootstrap {seed} delta RMS50 {rms.round(4)}, delta both {count}")
+                    print(f"    Shared period bootstrap {seed} delta RMS50 {rms.round(4)}, delta both {count}")
             if mapped.any():
                 print(f"    On mapped land ({mapped.sum()} stations): "
                       f"delta RMS50={np.sqrt(e50[mapped].mean()) - np.sqrt(be50[mapped].mean()):+.4f}, "
@@ -417,7 +439,7 @@ def main() -> None:
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--terrain", type=Path, required=True)
     ap.add_argument("--fetch", action="store_true")
-    ap.add_argument("--common-winters", action="store_true", help="only winters starting in 1999 through 2012")
+    ap.add_argument("--common-winters", action="store_true", help="only periods starting in 1999 through 2012")
     a = ap.parse_args()
     stations = fetch_isd(a.cache, common=a.common_winters) if a.fetch or not a.cache.exists() else load_cache(a.cache, common=a.common_winters)
     terr = build_terrain(stations, a.terrain) if a.fetch or not a.terrain.exists() else json.loads(a.terrain.read_text())
@@ -426,7 +448,8 @@ def main() -> None:
     periods = [(1999, 2012)] if a.common_winters else [(1993, 2024), (2003, 2024)]
     for panel in ("explicit", "measured", "combined"):
         for start, end in periods:
-            score_period(stations, terr, start, end, panel=panel)
+            for annual in (False, True):
+                score_period(stations, terr, start, end, panel=panel, annual=annual)
 
 
 if __name__ == "__main__":
