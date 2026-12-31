@@ -821,6 +821,34 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
             parted(p, [(np.full(3, bad), 0.3, 1.0)])
 
 
+def test_a_layer_can_be_held_to_its_share_of_roots():
+    ask = lambda top, low, limit, roots=0.8, d=1.0: eq._two(top, low, 22.0, 80.0, d, roots, limit)  # noqa: E731  mm left in each
+    drawn = lambda top, low, limit, **k: np.subtract((top, low), ask(top, low, limit, **k))  # noqa: E731
+    np.testing.assert_allclose(drawn(40.0, 150.0, 1.0), (0.8, 0.2))  # both wet: each gives its share, at any limit
+    np.testing.assert_allclose(drawn(40.0, 150.0, 0.5), (0.8, 0.2))
+    np.testing.assert_allclose(drawn(0.0, 150.0, 0.0), (0.0, 1.0))  # as the engine is: all from below
+    np.testing.assert_allclose(drawn(0.0, 150.0, 1.0), (0.0, 0.2))
+    np.testing.assert_allclose(drawn(0.0, 150.0, 0.5), (0.0, 0.4))  # a fifth of the roots at work, of a half needed
+    np.testing.assert_allclose(drawn(40.0, 0.0, 0.5), (1.0, 0.0))  # and the top makes up for a dry layer below
+    for top, low, limit, d in itertools.product((0.0, 5.0, 21.0, 45.0), (0.0, 30.0, 150.0), (0.0, 0.3, 0.5, 1.0), (0.01, 3.0, 50.0)):
+        got = drawn(top, low, limit, d=d)
+        assert (got >= 0).all() and got.sum() <= d + 1e-12 and got[0] <= top and got[1] <= low
+
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 45.0), "pet": PET[None]}
+    engines = {k: Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", **how) for k, how in (("now", {}), ("off", {"share_draw": 0.0}), ("half", {"share_draw": 0.5}), ("none", {"share_draw": 1.0}))}
+    evap = {}
+    for k, e in engines.items():
+        for _ in range(3):
+            evap[k] = np.nansum(e.year(year, keep=True)["months"]["evap"])
+        assert np.abs(e.residual()).max() < 1e-7
+    assert evap["now"] == evap["off"] > evap["none"] < evap["half"]  # at a half the top makes up for the layer below too, so it may give more than now
+    assert Engine(PLACES, ["detailed"], ["simple"], ["off"], share_draw=0.5).settings()["share_draw"] == 0.5
+    with pytest.raises(ValueError, match="share_draw"):
+        Engine(PLACES, ["detailed"], ["simple"], ["off"], share_draw=1.5)
+    with pytest.raises(ValueError, match="two layers"):
+        Engine(PLACES, ["simple"], ["simple"], ["off"], share_draw=0.5)
+
+
 def test_grass_can_have_the_roots_of_grass():
     year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 60.0), "pet": PET[None]}
     grass = lambda **how: Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", **how)  # noqa: E731
