@@ -34,4 +34,52 @@ ridges:  # part C, a lead only. out/dutch/table_first_ridges.txt. Table first, b
     at 1 to 3 m gets worse. Half the width comes from the length of main water within 500 m and is capped at 2 km, which is poor on high ground
 
 tried: "5 new rules (three with the sun, two for ridges). With the 35 before, 40 on wells that overlap"
-engine: part B waits for perch-fix
+engine:  # part B. Written 31 December 2026 from the code at 20202cf, before any of the option is written. The code waits for perch-fix
+  option: "`Engine(table_first=True)`, off by default. No fitted number"
+  now:  # core.py `_months`, and water.py
+    order: >
+      Each step the soil gives first (`simple`, `detailed`, `over_layer`), and water rises only for what demand is left: rise = min(reach, demand - soil's). `reach` is `rise_max` from the level as the step
+      begins to the soil's foot, and without end where the level is within the soil
+    refill: "rising water never wets the soil (GAP 10). Only soil that stands under water held on a floor takes water back (`_taken_back`)"
+    limits: "reach is cut to the water held, where it is held on a floor; and to what the stream has left, under a bank at the river's own level. Elsewhere the stream's limit falls on the table as a whole, after the step"
+  what_the_option_does:
+    1: "demand that the step's rain does not meet is met from the table, up to `reach`; then from the soil"
+    2: "reach that is left over wets the soil, the lower layer first, up to what the soil lacks. Rain then fills what is still lacking, and the rest drains"
+    3: "both count as `risen`, so every cut of `reach` still holds, and the stream's purse pays for both"
+  what_follows_from_the_code:
+    same step, same water: "from the same stores a step gives plants min(demand, reach + soil's) under either rule with one store, and close to it with two. Only the store that pays changes. Trees gain by the soil water kept for later, and by a lower table, which loses less to the stream and draws more from it"
+    within the soil: "a level inside the soil gives without end, so the table pays for all until it falls below the soil's foot. The foot is 1.45 m on level ground, which is deeper than most grass roots"
+    held floodplains: >
+      Their floor lies at the soil's foot, so held water is ALWAYS within reach. It will be drawn to the last before the soil gives any. Silt loam holds 0.08 of 1.5 m, some 120 mm, about a dry summer's shortfall
+  differs_from_the_column_of_one_store:
+    level: "one table for a 1 km cell, 45 days and no ditches, for a level at the well with two drains"
+    ground: "on the opened Dutch wells 55 % of a cell is floodplain, whose drainage does not reach the table, and 58 % of the first list's wells lie on it. The score reads the cell's table, not the held water; both will be given"
+    steps: "4 a month in the release for 20. A month's 120 mm drawn in 4 steps from clay, yield 0.02, is 1.5 m a step"
+    soil: "one store that gives by its fullness (`simple`), or two layers; the column gave in full until half was gone"
+  care_in_the_code:
+    steps: "a step may take from a table no more than brings it to the depth where it can no longer give that much, worked backward in time. Without this 4 steps and 320 will not agree"
+    layer: "with `split_soil`, water on the layer wets the soil over it only, and the table the soil below only"
+    order: "perch-fix is moving `_taken_back` and `_drained` into the step. Climbing water must go before `_taken_back`, so that the same want is not filled twice"
+    moss, rain passed (`passes`), soil "off": "moss dries by the level as now; `passes` meets a fuller soil, so more rain passes; with no soil the option does nothing"
+  tests:
+    - "off: every array equal, bit for bit, to the engine before; scripts/same.py; `--split` cuts the same"
+    - "table far down (reach nil): the option changes nothing"
+    - "table at the root foot, and just under it: the table pays first, the soil stays full, `risen` is never over `reach`"
+    - "table within the soil: the soil dries only once the level is below its foot"
+    - "a dry soil over a near table is wetted with no demand, by no more than it lacks"
+    - "water on a layer, with and without split_soil, with perch-fix's options on and off"
+    - "a stream with little: banks and table at `limited` and `lent` take no more than the purse; an empty stream lends nothing"
+    - "4 against 320 steps on sand, silt loam and clay: levels within 0.05 m, evaporation within 2 %"
+    - "balance to 1e-7 for soil simple, fine and detailed, each table level, flat and sloped, downhill on and off"
+    - "scripts/compiled_with.py after the edit; a test that fails on stale code"
+  runs:
+    dutch: "the 500 opened wells through the engine as `dutch_table.wold` does, option by evaporation, warmth and sun. The cell's table, and the held water where the well's ground is floodplain"
+    british: "the five floodplains of 5.4 (Boxford, Robberby, Tarland, Invercauld, Carlisle), as experiments/silt_water.py. All spent. wold's figures are of floodplain squares near by, except at Boxford"
+    forest: "valley floor and floodplain under closed forest: yearly evaporation, the drought index, and what the stream lends, at `simple` and `lent`"
+  forecast:  # before any code
+    dutch, table of the cell: "a small change. Swing 0.35 to 0.50 of measured, from 0.31. Mean error within 0.02 m of today's 0.591. June deeper by 0.02 to 0.10 m. December stays 0.1 m or more too deep with warmth, and mends by under 0.1 m with the sun"
+    dutch, peak month: "right at 75 to 82 % of wells, from 77. The engine has no quick drain, so slice 3's gain does not all carry over"
+    british, summer: "WORSE. Held water 0.9 to 1.3 m down, for 0.5 to 0.9 today and 0.2 to 0.9 measured. Mean miss over the five 0.4 to 0.6 m, from 0.39"
+    british, winter: "within 0.1 m of today, still too wet at three of the five"
+    forest: "evaporation up 0 to 40 mm a year, drought a little less, and the stream lends 10 to 50 % more at `simple`; at `lent` the gain is smaller"
+    if the british summer fails: "the cause to look at first is the reach to the soil's foot, not the order. Nothing will be set to these five sites"
