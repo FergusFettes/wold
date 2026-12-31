@@ -7,6 +7,7 @@ uv run python experiments/rivers_abroad_get.py flow SPLIT.csv --go   # flow by m
 import csv
 import io
 import sys
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -30,7 +31,12 @@ class Far(io.RawIOBase):
         self.size = int(self._ask(0, 0).headers["Content-Range"].split("/")[1])
 
     def _ask(self, a: int, b: int):
-        r = requests.get(self.url, headers={"User-Agent": "python", "Range": f"bytes={a}-{b}"}, timeout=120)
+        for k in range(8):
+            r = requests.get(self.url, headers={"User-Agent": "python", "Range": f"bytes={a}-{b}"}, timeout=120)
+            if r.status_code not in (429, 502, 503, 504):
+                break
+            wait = r.headers.get("Retry-After", "")
+            time.sleep(min(int(wait) if wait.isdigit() else 15 * 2**k, 600))
         r.raise_for_status()
         if r.status_code != 206:
             raise ValueError("the server does not give parts of a file")
@@ -101,12 +107,12 @@ def rows(job) -> list[list]:
 
 
 def main(kind: str, split: Path, go: bool) -> None:
-    """Four at once: the German basins in three parts, the Danish in one."""
+    """The two servers side by side, one reader each: Zenodo turns away more."""
     if kind == "flow" and not go:
         raise PermissionError("flow is shut until the GO")
     ids = {pack: sorted(build(split, pack)) for pack in PACKS}
-    jobs = [("CAMELS-DE", kind, ids["CAMELS-DE"][k::3], split, go) for k in range(3)] + [("CAMELS-DK", kind, ids["CAMELS-DK"], split, go)]
-    with ThreadPoolExecutor(4) as ex:
+    jobs = [(pack, kind, ids[pack], split, go) for pack in PACKS]
+    with ThreadPoolExecutor(2) as ex:
         got = list(ex.map(rows, jobs))
     for pack, p in PACKS.items():
         path = TO / f"{pack.lower()}_{kind}_build.csv"
