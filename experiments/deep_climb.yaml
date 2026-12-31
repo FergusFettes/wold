@@ -111,3 +111,21 @@ against the forecast:
     - "evaporation: said 35 to 45 mm less under 800 mm; 31 to 36"
   right:
     - "rivers by rock 0.50, all rivers month by month 0.215, COSMOS and pits as 0.943 none, peat worse, floodplains' mean, and Dutch held water better in summer and worse in winter"
+
+corrected 31 December 2026, dry rivers without towns:  # asked by a review (its part B): 18 of the 30 basins have a tenth or more built on, and are run as grass
+  care: "a correction and no finding: the parting was made after the scores, on build gauges read many times"
+  forecast: "in the 12 without towns winter over summer goes from about 1.5 times the measured to about 1.9, so the cost is there, but far smaller than 3.0 to 3.8; month by month and the year better there too"
+  result:  # deep_climb.py, both arms run again, as only sums over basins had been kept; the 30 give the same figures as above. As it is, then this arm
+    no towns, 12 basins, wold's table:
+      winter over summer, made over measured: "1.59, 2.51. Its log out 0.54, 0.92; by river +0.19 (+0.14 to +0.23), worse in 10 of 12"
+      each month out: "0.539, 0.444; by river -0.10 (-0.14 to -0.02), better in 10 of 12"
+      year less the measured, mm: "-51, -14"
+    towns, 18 basins, wold's table:
+      winter over summer, made over measured: "3.47, 4.46. Its log out 1.24, 1.49; by river +0.25 (+0.20 to +0.33), worse in 18 of 18"
+      each month out: "0.776, 0.638; better in 17 of 18"
+      year less the measured, mm: "-126, -90"
+    no towns, table by rock: "0.40, 0.57; its log out 0.91, 0.56, better in 10 of 12"
+  so: >
+    The cost stands. Without towns the season is less wrong to begin with, 1.6 times out and not 3.0, but the rule worsens it by nearly as much a river: about a fifth. What towns put in the figure is its size, not its direction.
+    There too the rule betters each month and the year, and by rock it betters the season, so the fault is still the table's. Twelve rivers, three of them on chalk by the review's count: enough to see the direction, not to give a size to trust
+  against the forecast: "right that the cost is there and smaller; said 1.5 to 1.9, it is 1.6 to 2.5, so I made too little of it"

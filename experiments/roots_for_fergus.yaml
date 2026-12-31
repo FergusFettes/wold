@@ -15,6 +15,7 @@ what each does:  # drought: drunk over potential in the driest tenth of summers,
 better with it: "rivers month by month, wells' yearly swing, Dutch wells in summer, topsoil water at 40 stations, wet soils on pits. Most by little"
 what it breaks:
   - "dry rivers' season: summer flow stays as it was and winter flow grows. The rule sends the right water, and wold's table, which empties in 45 days, loses it before summer. On a slower table the rule helps"
+  - "NOTE, 31 December 2026: 18 of the 30 dry rivers are towns run as grass, which makes 3.0 and 3.8 too large. In the 12 without towns it is 1.6 and 2.5, worse in 10 of them. So this cost stands, and its size does not. In the same 12 the year comes right, 14 mm short for 51, and each month is nearer (deep_climb.yaml, corrected)"
   - "peat: bogs 5 cm deeper, and 2 more squares in a hundred wrongly named. The nation's peat would need a new run"
   - "in a usual year grass drinks 5 % less than now on floodplains, and real wet meadows drink more than wold's do"
 weak points: "drought rests on three places against two German meadows with nearer water. Real plants make up somewhat for a dry top; the only numbers for grass are three fits at one wet site, so none is used. Trees are not tested: no open data"
