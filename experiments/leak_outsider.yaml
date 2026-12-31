@@ -25,6 +25,8 @@ swap:  # is the map of tight ground worth anything to the place of bogs?
     fifths: "right falls by 5 on the map (3 to 8) and 5 on deep peat; amount within 1 point of ground"
     rock: "falls by 1 on the map (-1 to 2.5) and 1 on deep peat: under 2, so geology carries little"
     never ploughed: "fifths 3, rock 1. Scotland: fifths 3, rock 0. England: fifths 8, rock 3. Wales: rock -1, geology there puts bog wrong"
+  added before any of the swap was scored: >
+    the same dealings with tight ground leaking 0.2 mm a day in place of shut (sun-working-0 of pan_nation.yaml). Forecast: right falls by 7 by fifths and 2 by rock on the map, as a leak lets the driest tight ground go and leaves less to chance
 
 wild:  # saved bogs on ground that was not farmed, with a guess learnt on other 100 km blocks beside them
   arms: "the six saved sets and working, warmth, streams; from the later runs 6, 2.2 and 0.81 m a day on hills (hill_side.yaml) under three rules for the ground, and the arms of hill_drain.yaml, three seeds each"
@@ -56,14 +58,14 @@ lime:  # does spare rain go down through a till?
 result, building:  # ranges 5 to 95 % by blocks of 50 km drawn anew; 20 km for borings in `dry` and `lime`
   trial of the swap, 200 squares: "a dealt map that changes 22 % of fifths, grown outright and laid together: 0.0 m apart. 37 s for both growths by four processes, and shut ground grows all the bog: 36 % of fifths for 0.0 on free"
   wild:
-    never ploughed, deep, 1,339 squares, 15.2 % peat: "right 24 to 34 % for the working and later arms, the learnt guess 39 to 57 in equal amount, the wettest 7 to 12. So 11 to 23 points behind the guess. On all squares 8 to 19 behind"
+    never ploughed, deep, 1,339 squares, 15.2 % peat: "right 24 to 34 % for the working and later arms, the learnt guess 39 to 57 in equal amount, the wettest 7 to 12. So 14 to 23 points behind the guess. On all squares 10 to 19 behind"
     best on deep peat, all squares: >
       hill_drain 1:0.2 with leak and pits, 41 right for the guess's 57, but 5.2 % of ground; 0:0.2 with leak and pits 7.6 %, 37 for 50; the same with tight ground shut 9.9 %, 32 for 45.
       working, sun, streams 12.1 %, 26 for 41. Never ploughed: 28 for 47 and 27 for 44
     warm flats, surplus over the map in points, settled | 0 to 3 names: "usual, warmth +3.9 (2.2 to 6.3) | -4.0 (-13.6 to 4.6); working, sun, streams +1.8 (0.8 to 3.1) | -10.8 (-18.2 to -2.1). With tight ground leaking 0.2 +0.1 | -10.4"
     borings, usual national run, over peat by points, farmed | rough: "warm flats +2 (0 to 5) | -2 (-9 to 6), 412 rough. Over 400 mm to spare +30 (19 to 43) | +51 (25 to 65), 1,486 rough; not called bog +53"
     by the mark: "NOT MET on warm flats: the surplus does not stay on empty ground, it turns to a lack. So farming may excuse it there, but it is under 2 points of all ground. On wet land, where most of the surplus is, it is larger on rough ground than on farmed: farming does not excuse that"
-    not found: "outputs of thin_floor.py and tight_leak.py's later arms beyond tight-working (on hermes and copied, not scored). hill_side, pan_nation and hill_drain were on hermes and are scored"
+    not found: "outputs of thin_floor.py, here or on hermes. tight_leak.py's were on hermes and are copied but not scored. hill_side, pan_nation and hill_drain were on hermes and are scored"
   dry, log odds of deep peat beside rain of the year and slope, per 100 mm or degree:
     never ploughed, 1,339 squares: "summer rain +0.20 (-0.40 to 0.94), summer evaporation -2.58 (-3.56 to -1.95): rain does 8 % of what evaporation does. With all in: July -0.23 (-0.69 to 0.10), evaporation -1.68 (-3.32 to 0.19)"
     never ploughed, England and Wales, 437: "July alone -2.17 (-3.11 to -1.63), for -1.52 on ploughable squares of Britain. All in: July -3.97 (-7.03 to -3.35), rain -0.67 (-4.33 to 1.10)"
@@ -82,4 +84,4 @@ result, building:  # ranges 5 to 95 % by blocks of 50 km drawn anew; 20 km for b
     so: "more water to spare, deeper lime: some of it goes down through chalky till. Not how much. The chalkiest till lies in the driest country, and more lime makes a shallower front with no water in it"
   against the forecast:
     right: "the check; chalky till's rank in range; summer rain near nothing; hill_drain best"
-    wrong: "the guess leads by 11 to 23 on never-ploughed ground, called 4. Warm flats on empty ground called +20, found a lack. Lime depth called a third deeper, found more than twice. July's fall by land use called under half: over half in all Britain, none in England and Wales"
+    wrong: "the guess leads by 14 to 23 on never-ploughed ground, called 4. Warm flats on empty ground called +20, found a lack. Lime depth called a third deeper, found more than twice. July's fall by land use called under half: over half in all Britain, none in England and Wales"

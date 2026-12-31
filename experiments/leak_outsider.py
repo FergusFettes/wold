@@ -3,7 +3,7 @@
 OUT is wold's out folder, STORE a folder of stores, ARMS the later growths of hill_side.py, hill_drain.py, tight_leak.py and pan_nation.py, KEPT where this keeps its own. WOLD_RAW_PATH set.
 uv run --with scikit-learn python experiments/leak_outsider.py grow OUT KEPT PROCESSES [SQUARES]    each fifth of each square on shut and on free ground, by the working rules, sun and streams
 uv run --with scikit-learn python experiments/leak_outsider.py direct OUT KEPT PROCESSES SQUARES    a dealt tight map grown outright, beside the same laid together from `grow`
-uv run --with scikit-learn python experiments/leak_outsider.py swap OUT KEPT ARMS COUNTRIES         the true tight map beside dealt ones
+uv run --with scikit-learn python experiments/leak_outsider.py swap OUT KEPT ARMS COUNTRIES [leaks]    the true tight map beside dealt ones; leaks: tight ground lets down 0.2 mm a day
 uv run --with scikit-learn python experiments/leak_outsider.py wild OUT KEPT ARMS COUNTRIES         saved bogs on ground never ploughed or little settled, with a learnt guess beside them
 uv run --with scikit-learn python experiments/leak_outsider.py borings OUT KEPT ARMS COUNTRIES LANDIS       the national bogs at soil borings, rough ground and farmed
 uv run --with scikit-learn python experiments/leak_outsider.py dry OUT KEPT ARMS COUNTRIES LANDIS   summer rain, summer evaporation and July warmth, a mm and a degree at a time
@@ -209,11 +209,16 @@ def place(b, t, by, i):
     return (100 * b[i].mean(), *right(b[i], t[i], by[i]), 200 * (b[i] * t[i]).sum() / (b[i].sum() + t[i].sum()))
 
 
-def swap(out, kept, arms, countries, dealings="3", more="30"):
+def swap(out, kept, arms, countries, leaks="", dealings="3", more="30"):
     s = Squares(out, kept, countries)
     z, slope = np.load(Path(kept) / "swap-0.npz"), slopes(out, s.at)
     assert (z["square"] == s.square).all()
-    lay = lambda tight: np.where(tight, z["shut"][-1], z["free"][-1]) * z["there"]  # noqa: E731
+    if leaks:  # the later growths, with tight ground over a layer that leaks 0.2 mm a day in place of a shut one
+        with np.load(Path(arms) / "sun-working-0.npz") as v:
+            under = {"shut": v["bog"][pit_layer.TIGHTEST], "free": v["bog"][pit_layer.FREE]}
+    else:
+        under = {k: z[k] for k in ("shut", "free")}
+    lay = lambda tight: np.where(tight, under["shut"][-1], under["free"][-1]) * z["there"]  # noqa: E731
     with np.load(s.out / SAVED["working, sun, streams"]) as v:
         old = v["bog"][-1]
     true = lay(z["tight"])
