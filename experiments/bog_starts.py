@@ -5,6 +5,7 @@ uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEED
     SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
+uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
 uv run python experiments/bog_starts.py replay
 uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
 
@@ -35,7 +36,7 @@ from wold.engine.held import PERCH_DEPTH_M
 from wold.engine.params import COVER_TEXTURE, ROCK_TEXTURE
 from wold.history import nation, peat
 from wold.history.guard import BRITAIN, LAID, before
-from wold.sources.ground import BEDROCK, DRIFT_UNITS, SUPERFICIAL, flows
+from wold.sources.ground import BEDROCK, DRIFT_UNITS, SOIL_TEXTURE, SUPERFICIAL, flows, part_till
 from wold.store import fetch
 from wold.settings import PROFILES
 
@@ -52,6 +53,26 @@ EMP_AGES = np.array([11000, 10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 200
 EMP_CDF = np.array([0, 0, 0, 4, 5, 6, 9, 11, 13, 14, 14]) / 14
 SAVED = Path(__file__).with_suffix(".csv")
 SLOPE_BINS = ((0, 3), (3, 6), (6, 10), (10, 15), (15, 20), (20, 90))
+
+
+def till_counts(store, countries):
+    """Count mapped till by country and texture, without reading peat observations."""
+    f = fetch(BRITAIN, "open", store, groups=("static",)).fields
+    till, clayey = (DRIFT_UNITS.index(k) for k in ("till", "clayey_till"))
+    r, c = np.where(np.isin(f["drift_unit"], [till, clayey]))
+    scots = pan_nation.scotland(countries, np.column_stack((r, c)))
+    first, coarse = (f[k][r, c] for k in ("texture_first", "texture_coarsest"))
+    raw = np.full(len(r), till)
+    old, new = (part_till(raw, t) == clayey for t in (coarse, first))
+    north = 1229 - r
+    build = np.zeros_like(f["drift_unit"], dtype=bool)
+    build[tuple(np.load(peat_sample.PICKED)["at"].T)] = True
+    for name, on in {"Scotland": scots, "England and Wales": ~scots,
+                     "Scotland 650-950 km north": scots & (north >= 650) & (north < 950),
+                     "build Scotland": build[r, c] & scots, "build England and Wales": build[r, c] & ~scots}.items():
+        print(name, on.sum(), "first clay loam", (first[on] == SOIL_TEXTURE.index("clay_loam")).sum(),
+              "coarsest sandy loam", (coarse[on] == SOIL_TEXTURE.index("sandy_loam")).sum(),
+              "clayey before/after", old[on].sum(), new[on].sum())
 
 
 def _parse(arm: str):
@@ -505,4 +526,4 @@ def score(path, store, ways, countries, out):
 
 
 if __name__ == "__main__":
-    {"replay": replay, "save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"till": till_counts, "replay": replay, "save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])

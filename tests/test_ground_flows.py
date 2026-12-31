@@ -73,3 +73,29 @@ def test_solid_clay_is_shut_and_thin_drift_carries_little():
     assert low < middle < high < 0.1
     side = flows(np.zeros(2, int), np.array([peat, gravel]))[0]
     assert side[0] == pytest.approx(0.5 * 2) and side[1] == pytest.approx(3.4 * 10)
+
+
+def test_till_uses_first_texture_in_ground_block(raw, monkeypatch):
+    from importlib import import_module
+
+    from conftest import X0, Y0
+
+    from wold.grid import Grid
+    from wold.sources.ground import named_textures
+
+    # Scottish range, English/Welsh fine till, sandy till, unknown, missing map.
+    names = ["CLAYEY LOAM TO SANDY LOAM", "CLAYEY LOAM TO CLAY", "SANDY LOAM", "VARIED"]
+    ranges = [named_textures(name) or [0] for name in names]
+    first = np.array([[v[0] for v in ranges] + [np.nan]])
+    coarsest = np.array([[min(v) for v in ranges] + [np.nan]])
+    till, clayey = (DRIFT_UNITS.index(n) for n in ("till", "clayey_till"))
+    drift = np.full(first.shape, till, dtype=float)
+    assert part_till(drift, coarsest).tolist() == [[till, clayey, till, till, till]]
+
+    cut = import_module("wold.cut")
+    grid = Grid("EPSG:27700", 200, X0 + 4000, Y0 + 4000, X0 + 5000, Y0 + 4200)
+    _, plan = cut.plan_sources(grid, None, None)
+    monkeypatch.setitem(cut.SOIL, "bgs_spmm", lambda *_: dict(texture_first=first, texture_coarsest=coarsest))
+    monkeypatch.setattr(cut, "bgs625k_units", lambda *_: dict(rock_unit=np.zeros_like(drift), drift_unit=drift))
+    fields, _ = cut.ground_block(raw, grid, plan, units=True)
+    assert fields["drift_unit"].tolist() == [[clayey, clayey, till, till, till]]
