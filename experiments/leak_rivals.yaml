@@ -132,3 +132,24 @@ third round:
     forecast: "Scottish squares like Wales are overgrown too, by half as much. Nine tenths of the Welsh surplus stands on ground called tight for mudstone and slate with no drift; the rule is the rock's flow, set from pumped holes. On ground not tight Wales grows none. The map does not miss much: borings within 3 points of it"
     ends it: "like squares of Scotland overgrown as much: a kind of ground, not Wales"
   target again: "half of Scotland's peaty tops deep makes 15.1. The survey's word for a peaty top is under 50 cm, so that is a far end and no middle; the 2025 map at 15 % of Scotland makes 7.6. Both belong in a range of definition, beside the 8.3 to 12.6 of sampling"
+
+third round, result, building:  # log odds of peat a spread (July 1.1 degC, dryness 172 mm); ranges 5 to 95 % over 20 km blocks. leak_rivals_third.py
+  borings: "24,768 on building squares, 6,111 with over 400 mm to spare, 361 peat. Rough: 66 % of peat, 22 of the rest"
+  all | rough | never ploughed: "July -1.01 | -0.27 (-0.52 to -0.09) | -0.54 (-1.16 to -0.19). Dryness -1.98 | -0.07 (-0.98 to 0.77) | +0.35 (-1.23 to 1.35). With both in, on all ground: July -0.91 (-1.46 to -0.35), dryness -0.40 (-2.13 to 0.99)"
+  a bent line: "all ground weighted to the climate of rough ground: July -0.80, dryness -0.45"
+  made-up peat, climate wholly true, share left on rough ground: "July 0.73, dryness 0.69, with rough land tied to hidden wetness as strongly as real rough land is to peat; the wettest all rough 0.45 and 0.41"
+  a slip in the reasoning: "picking by peat alone was said to change nothing. It leaves 0.81 of July and 0.70 of dryness, for on cool ground nearly all land with peat or without is rough, and the odds bend"
+  never ploughed beside the rest at like climate: "July -0.54 for -0.48, difference -0.06 (-0.89 to 0.86); dryness +0.35 for -1.86, +2.21 (0.41 to 4.21). Rough: July -0.27 for -1.35, +1.09 (-0.50 to 2.18)"
+  squares of the map, steep or over 350 m, beside the rest at like climate: "England and Wales July -1.68 for -2.12, +0.44 (-0.40 to 2.57); dryness -1.55 for -2.07. Scotland July +0.19 for -0.28, dryness -0.15 for -0.61: neither climate marks peat on its high or steep ground, nor much on the cool rest"
+  both on squares of England and Wales: "July -2.76 (-3.44 to -2.34), dryness +1.02 (-0.12 to 2.43), the wrong sign"
+  peat % of borings by July, under 13 | 13 to 14 | 14 to 15 | over 15: "over 350 m 23.6 | 20.6 | 4.2 of 118 | none there; rough but low and gentle too few | 8.8 | 13.6 | 17.6 of 216"
+  Wales beside Scotland, weighted to like rain, dryness, slope, tight ground and July (worth 84 squares): "mapped deep 4.5 for 10.4 (4.7 to 15.2). Grown: working warmth 20.5 for 21.9; working sun 29.5 for 28.3; working streams 14.5 for 12.0; usual warmth 53.5 for 48.8"
+  Welsh bog by fifths: "tight by rock 19.9 of 20.5 points, 28.7 of 29.5, 12.3 of 14.5; by drift 0.5 to 1.4; not tight 0.0 to 0.8. Tight ground is 52, 54 and 22 % of Wales: the first two take the way to a stream as 375 m, the last as 127"
+  if rock carried 3 times more: "tight ground 23, 24 and 9 %; if 0.2 mm a day leaked besides, 48, 51 and 20. No bog was grown for either"
+  under the leak of 0.2 mm, from peat_deep.yaml: "deep bog in Wales 104 to 115 squares' worth, 14 to 15 %, for 27 mapped"
+  the Welsh map: "1,756 borings, peat 6.8 %; the map gives those squares 6.4. It misses little"
+third round, against the forecast: "dryness falls more than foretold, to nothing. Picking 27 % and not 15, 55 and not 35 at the far end. July on never-ploughed ground 0.54, as foretold, but the bent line and not farming takes it there. Wales: the tight rule and rock right, 85 to 97 % of its bog and not nine tenths of the surplus alone; the rock is older hard rock at 18.7 m2 a day more than mudstone; Scotland alike in what is grown, not half"
+third round, verdict: >
+  By the rule set, raw shares of 0.54 (borings) and 0.68 (squares) read shared. At like climate the July effect on never-ploughed ground is not less than elsewhere, so farming is not needed to explain it, though half of it could be hidden in the range.
+  The fall on rough ground is real: a bent line and picking leave 0.58 where 0.27 is seen, unless rough land is picked almost wholly by wetness. Dryness does worse than July on every test in England and Wales; the second round's word that dryness does most of what warmth does is withdrawn for them.
+  Wales is overgrown by the test that calls ground tight by its rock and shuts it, alike in Scotland on like ground; nothing in wold then stops bog where summers are warm
