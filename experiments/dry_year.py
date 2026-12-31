@@ -114,7 +114,7 @@ def tell() -> None:
     flow = er.months("build", ids).mean(1) * 86400 * 365.25 / np.array([km2[i] for i in ids]) / 1000
     town = {r["id"]: r["below_towns"] == "1" for r in csv.DictReader((ROOT / "checks/data/below_towns.csv").open())}
     clear, wet, area = np.array([not town[i] for i in ids]), w @ rain, np.array([int(i) // 1000 for i in ids])
-    b = {k: np.load(OUT / f"{k}.npz") for k in DRY if (OUT / f"{k}.npz").exists()}
+    again = {k: np.load(OUT / f"{k}.npz") for k in DRY if (OUT / f"{k}.npz").exists()}
     print("RIVERS without towns: made over measured, middle; mm made less measured, middle; times out, middle")
     made = {"the river map": w @ whole} | {k: w @ v["sent"] for k, v in a.items()}
     for b, (lo, hi) in BANDS.items():
@@ -123,7 +123,7 @@ def tell() -> None:
         for k, v in made.items():
             line(k, v[s], flow[s], area[s])
         if lo == 0:
-            for k, v in b.items():
+            for k, v in again.items():
                 line(k, np.array([dict(zip(v["id"], v["w"] @ v["sent"], strict=True))[i] for i in np.array(ids)[s]]), flow[s], area[s])
 
 

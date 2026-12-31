@@ -19,3 +19,40 @@ second look, written after the first and before it was run:
     Without a table the engine's own ground sends 152 mm a year under 800 mm and the map's soil 200. The two differ in two things. The store's soil is 1.38 m deep in the middle dry square,
     207 mm of water for roots, and the map's is 1 m, 150 mm. And the store's is worked in two layers and the map's in one, which gives less as it dries. Every texture holds the same 150 mm a metre
   forecast: "depth is most of it, 30 of the 48 mm. At 1 m with crops and towns the 12 rivers come to 1.05 of the measured"
+
+# Below here: written after both runs, 31 December 2026
+result, mm a year sent under 800 mm of rain, mean of the squares:
+  first look, 13,286 squares: {the river map: 235, as check 3.16: 135, no table: 152, crops and towns: 215, rain passes: 145, crops towns and passes: 220, no table with crops and towns: 223, average year: 108, "no table, map's soil": 200}
+  second look, 11,155 squares of the 30 dry rivers: {the river map: 231, as check 3.16: 130, 1 m: 154, 0.7 m: 184, no table and one layer: 174, no table and 1 m: 181, "no table, one layer, 1 m": 197, 1 m with crops and towns: 235, the same with passes: 238}
+  so: "cover is the most of it: 80 of the 100 mm. A soil of 1 m for 1.38 gives 24, an engine with no table 17, rain that passes 10. They overlap, so they do not add up. An average year in place of thirty hides 27 more"
+  first roots at the table: "small. Roots draw 15 mm a year from water under them, mostly on floodplain and valley floor"
+result, 12 dry rivers without towns, in 4 areas, made over measured and times out, middle river:
+  the river map: [1.15, 1.21]
+  as check 3.16: [0.71, 1.81]
+  no table: [0.76, 1.63]
+  crops and towns: [0.91, 1.32]
+  crops, towns, passes: [0.96, 1.27]
+  1 m: [0.86, 1.64]
+  1 m, crops, towns: [1.04, 1.26]
+  "no table, map's soil": [1.01, 1.42]
+  care: "twelve rivers in four areas. The mean miss of every arm but as check 3.16 and the average year has a range that holds nought, over 150 mm wide. They cannot choose among the mended arms"
+result, wetter rivers without towns, made over measured and times out:
+  800 to 1500 mm, 109 rivers: {the river map: [0.98, 1.08], as check 3.16: [0.91, 1.13], crops and towns: [0.95, 1.11]}
+  over 1500 mm, 48 rivers: "every arm 0.93 to 0.94, and the map 0.94. All miss about 90 mm: that is not the soil"
+against_forecast:
+  the largest part: "WRONG. I said the table, 40 to 60 mm. It is 17, and cover is the largest at 80"
+  crops and towns: "80 for 30 to 50: too low"
+  rain passes: "10, at the edge of 10 to 25"
+  average year: "27 less for 10 to 25: just outside"
+  on the 12 rivers: "no table 0.76 for 0.90, crops and towns 0.91 for 0.95, both 0.94 for over 1.05: all too high"
+  over 1500 mm: "held, under 1 %"
+  second look: "depth gives 29 of the 45 mm between the two soils with no table, for 30 of 48: held. The 12 rivers at 1.04 for 1.05: held"
+not settled:
+  cover abroad: "the same crops made the year worse in Germany, 1.05 to 0.89, and in Denmark, 0.87 to 0.73 (fields_abroad.yaml), on a soil of 1 m. So crops may be right in Britain for a wrong reason"
+  depth: "1.5 m at most and 150 mm a metre are both priors. No well or pit was used here. Trees drink from the same store, so a shallower one moves droughts in woods"
+  pumping: "not looked at. Water pumped out makes a gauge read low, so the engine's shortfall would be greater, not less"
+  woods: "every arm is grass, with no crowns. What the engine sends under trees is not told"
+who should own the year: >
+  The river map's formula, for now. It is nearer than every engine arm on the 109 middling rivers and no worse on the 12 dry ones, though it was fitted to gauges and the engine was not.
+  The engine should first get its crops and towns. Nothing is changed in src/wold by this
+check: "3.17, checks/two_years.py. It guards the gap and says nothing of which is right. Its marks were set from the known gaps, so its first PASS is no evidence"
