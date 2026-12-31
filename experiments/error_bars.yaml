@@ -1,0 +1,62 @@
+# How wide are wold's answers on bog and on wet clay, what makes them so, and where would one measured leak tell most? Design and forecast, written before the ensemble
+issue: 18
+status: "FROZEN before the ensemble. The loop, its clock and nothing else has been run; no map or date has been read by this script beyond where the dated places lie"
+label: building
+run: "uv run python experiments/error_bars.py, as its first lines say"
+squares: "the 7,971 building squares of peat_sample.npz, their five parts; and the squares round 208 building peat dates and 27 building bases. No test or sealed square"
+
+soil model: >
+  peat.bogs' own loop, with a layer under all soil that lets down a leak. No ground is called tight or free by rock: the leak alone says it. One speed sideways for all soil, clay too, unlike hill_side.yaml.
+  A bog over 0.1 m has wold's shut floor. So in wold the leak acts on bare soil and under the first 0.1 m alone; a bog that leaks for good is NOT in the ranges
+clock: "10 steps a month, 10 years a century. Beside 20 and 20, on 1,200 rows: another answer on 2.0 % of them, where another seed alone changes 1.0; share of bog 0.4 points higher; 40 ms a row for 113"
+loop check: "beside peat.bogs on 60 fifths, at most 6e-7 m apart"
+
+inputs, even over the range, by ratio where marked r:
+  side: "0.09 to 6 m a day, r. Podzol under spruce, Chappell 1996, to Svartberget (hill_side.yaml). SOURCED"
+  young: "young soil lets water off sideways 1.05 to 11.66 times as fast as today's, r. No clogging to Maier and van Meerveld 2021 (bog_starts.yaml). SOURCED at the top"
+  thirst_ground: "0.80 to 1.20 of the evaporation by sun, before a bog. 0.81 is what western rivers lose (river_miss.yaml), 1.20 is warmth over sun on wet hills (pan_nation.yaml). SOURCED"
+  thirst_bog: "0.75 to 1.15 of it, on bog. Stormossen's months 0.71 to 0.85 of equilibrium, wold's own 0.85 (north_bogs.yaml). The top is a GUESS"
+  rain: "0.95 to 1.15 at 200 m and over, nearer 1 below. Gauges miss 5 to 10 % on hills (river_miss, sun_wind_evaporation). The top is a GUESS"
+  depth: "of the layer, 0.25 to 0.50 m. Quarters of pits, 24 and 48 cm (wet_layer.yaml). SOURCED"
+  growth: "0.7 to 1.4 of Swinnen 2019's, r. GUESS"
+  litter: "first rot 0.09 to 0.37 a year, r. Moss alone and the rest alone, Frolking 2010 table 1. SOURCED"
+  washed: "1.1 to 5.5 t/km2 a year (peat_sample.yaml). SOURCED"
+  past: "0 to 1.5 of the climate's changes since 11,700. GUESS"
+  finer: "0 to 1, from the usual to the finer dates of HadCM3. Both ends SOURCED"
+  warm_limit: "no peat gathers over 13.5 to 18.5 degC in the warmest month. 14.5 is published (Gallego-Sala 2013); 18.5 is no limit. The range is a GUESS"
+  thin: "leak under 5 cm of peat over that of the bare soil, 0.03 to 1, r. No source: GUESS"
+leak:
+  law: "log-normal between soils of one kind. Middle on the flat by kind; exp(slope x tangent) as much on a slope"
+  middle by kind, mm a day: "leak_map.yaml's nine kinds, all sources: the middle by ratio of the least and the most, and those two taken as the 5 and 95 % ends. Each kind its own error. Read again with flows alone, and with errors half shared"
+  between soils: "deviation of the log 0.7 to 1.6 about held.PERCH_SPREAD's 1.1. GUESS"
+  slope: "3 to 5 (held.PERCH_SLOPE). SOURCED from Scotland's soil map"
+
+method: >
+  1. 65,536 rows. Each is one fifth by lot with its own Sobol draw of all inputs and its own leak, 0.01 to 30 mm a day: start and depth of its bog. 32 whole draws, one for all Britain on 1,500 fifths, are kept from all learning.
+  2. A stand-in learns from the rows the chance that a fifth has had bog since a date t, forced to fall with leak, side flow and thirst and to rise with rain. It is used only if it gives the whole draws' share of bog to 1.5 points (root mean square) and mean start to 400 years.
+  3. Hidden truths: the whole draws serve as made-up Britains. Their marks, with the map's own uncertainty, are given to the filter of step 5, and the leak it leaves is held beside the hidden one. Before any map is read.
+  4. Shares of variance, first and total, by Saltelli's design, the leak's inputs also as one group.
+  5. What the marks leave: draws that meet all of the marks below.
+  6. One reading: a leak read at a spot of a kind, off by a factor 2, 3 or 10 in nine of ten, with that soil's own place in the spread. How far do n of them narrow the national answer, before and after the marks?
+
+how well the marks are known, set before they are used:
+  Scotland, % of ground: "22 to 42. The map read here has 38.3 % of squares. Peat over 0.5 m is put at close to 2 million ha, 24-25 % of the land, and at 23,958 km2, 30 % (gov.scot land use strategy; Aitkenhead, James Hutton Institute; both by a search summary). wold counts from 0.1 m"
+  England and Wales: "2 to 8. 2.8 % over 0.4 m deep (peat_deep.yaml), 6.3 % by any peat; thin and lost peat above that"
+  their low ground, under 200 m: "0 to 5. 1.4 mapped; mosses cut and drained are the room above"
+  their hills: "10 to 36. By any peat 32, by deep peat about 12"
+  dated peats: "at least 85 % of 208 with bog by their date in one of nine squares. Payne 2016, building part. 3 are older than the run"
+  start: "mean of 14 places within 1,500 years of the 27 bases'"
+  place: "told, with no bar: right and found in one"
+
+forecast:
+  bog share: "5 to 95 %: 7 to 32 % of ground, ten times wider than the seeds and two to three times wider than the map is unsure"
+  start: "the middle bog's start, 5 to 95 %: 5,000 to 11,000 years ago"
+  place: "right and found 35 to 55 %"
+  first: "the leak's inputs together make half the spread of the amount; side flow 15 %, thirst of the ground 10 to 15, the warm limit 10 to 15. For place the warm limit is first. For the start it is litter, young soil and the past, NOT the leak"
+  marks: "leave 5 to 15 % of draws. Leak under hard rock is bounded above, near 4 mm a day, and not below. It trades against side flow, one for one in the log, and less against thirst"
+  one reading: "narrows the national answer by under a tenth, whatever its error up to a factor of 3, as one soil says little of its kind. Some ten places a kind are enough. Hard rock first, till second"
+clay, on the 57 undrained places:
+  inputs: "leak 0.05 to 10 mm a day, r; depth 0.25 to 0.8 m; ditch to ditch 5 to 500 m, r; side flow 0.09 to 6 m a day, r; thirst 0.8 to 1.2; rain 0.97 to 1.08. One value for all places, `split_soil`, a layer under ground named tight, as wet_layer.yaml"
+  marks: "mean days within 40 and 70 cm, each within 20 days of the wells' (their own readings 7 to 14 days apart, and 57 places); mean miss no more than 10 days over the best draw's"
+  forecast: "leak makes half the spread or more, side flow with ditch length a third. Leak is NOT bounded below: it trades against ditch length"
+what would show this wrong: "the stand-in fails its bar; or the filter leaves out the hidden leak in more than 1 made-up Britain in 5"

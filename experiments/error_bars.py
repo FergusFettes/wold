@@ -1,0 +1,221 @@
+"""How wide are wold's answers on bog, which input makes them so, and where would one measured leak tell most? (error_bars.yaml). Building squares only.
+
+IN = out/peat-nation-a1ade48-coast/in-sea-open.npz, STORE = out/gb-a1ade48-coast/natural. NUMBA_NUM_THREADS=1.
+uv run python experiments/error_bars.py prepare IN STORE OUT.npz                   the ground and air of every fifth of the 7,971 squares and of the squares round dated peats
+uv run python experiments/error_bars.py same PREPARED.npz                          this loop beside peat.bogs, digit for digit
+uv run python experiments/error_bars.py steps PREPARED.npz                         how much a coarser clock would change
+uv run python experiments/error_bars.py grow PREPARED.npz OUT.npz ROWS SEED CORES  the design: each row a fifth by lot, its own draw of every input and its own leak
+uv run python experiments/error_bars.py whole PREPARED.npz OUT.npz MEMBERS CORES   whole draws, one for all of Britain, to test the stand-in on"""
+
+import os
+
+os.environ.setdefault("NUMBA_NUM_THREADS", "1")
+
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import qmc
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from wold.engine import Engine, Places  # noqa: E402
+from wold.engine.params import CANOPY  # noqa: E402
+from wold.history import climate, nation, peat  # noqa: E402
+
+# name: least, most, by ratio or not. Sources in error_bars.yaml
+INPUTS = {
+    "side": (0.09, 6.0, True), "young": (1.05, 11.66, True), "thirst_ground": (0.80, 1.20, False), "thirst_bog": (0.75, 1.15, False), "rain": (0.95, 1.15, False), "depth": (0.25, 0.50, False),
+    "growth": (0.7, 1.4, True), "litter": (0.09, 0.37, True), "washed": (1.1, 5.5, False), "past": (0.0, 1.5, False), "finer": (0.0, 1.0, False), "warm_limit": (13.5, 18.5, False), "thin": (0.03, 1.0, True),
+}
+NAMES = tuple(INPUTS)
+LEAK = (0.01, 30.0)  # mm a day, wide enough that both ends are flat
+HILL_M, THIN_M = 200.0, 0.05
+
+
+def spread(u, names=NAMES):
+    """Even draws of 0 to 1, (rows, inputs), as values."""
+    out = {}
+    for k, v in zip(names, np.asarray(u).T, strict=True):
+        lo, hi, ratio = INPUTS[k]
+        out[k] = lo * (hi / lo) ** v if ratio else lo + (hi - lo) * v
+    return out
+
+
+def spread_leak(u):
+    return LEAK[0] * (LEAK[1] / LEAK[0]) ** np.asarray(u)
+
+
+def prepare(path, store, out):
+    import csv
+
+    import pan_nation
+    import peat_dates
+    import peat_sample
+    from leak_map import kinds
+
+    from wold.history.guard import BRITAIN
+    from wold.store import fetch
+
+    q, f, root = np.load(peat_sample.PICKED), fetch(BRITAIN, "open", store).fields, Path(__file__).parents[1]
+    with np.load(path) as z:
+        z = {k: z[k] for k in ("at", "p_texture", "k_tas", "k_pr", "k_pet", "k_sun", "change")}
+    r = peat_dates.records()
+    with open(root / "checks/data/peat_bases_split.csv") as g:
+        deal = [v for v in csv.DictReader(g) if v["part"] == "build"]
+    near = peat_dates.around(z["at"], r["x"], r["y"])
+    base = peat_dates.around(z["at"], *(np.array([float(v[k]) for v in deal]) for k in ("x", "y")))
+    s = np.unique(np.r_[q["square"], near[near >= 0], base[base >= 0]])
+    at = z["at"][s]
+    way, tan, slope, there = pan_nation.parts(store, at)
+    codes = {k: np.nan_to_num(f[k][at[:, 0], at[:, 1]]).astype(int) for k in ("rock_unit", "drift_unit")}
+    sun, warmth = z["k_sun"][s], z["k_pet"][s]
+    lost = (sun == warmth).all(1)
+    x, y = at[:, 1] * 1000.0 + 500, (1229 - at[:, 0]) * 1000.0 + 500
+    fine = climate.fine_dates(np.moveaxis(z["change"], 1, 0))
+    change = np.stack([np.stack([[climate._spread(a, x, y, (0.0, 0.0)) for a in v] for v in c]) for c in (z["change"], np.moveaxis(fine, 0, 1))])  # (usual or finer, 3, dates, 12, squares)
+    with open(root / "checks/data/peat_bases_split.csv") as g:
+        pass
+    ages = {}
+    for v in csv.DictReader(open(peat_dates.file("peat-dates/gallego-sala2016-build.csv"))):
+        ages.setdefault((v["lon"], v["lat"]), []).append(float(v["age_cal_bp"]))
+    np.savez_compressed(
+        out, square=s, at=at, sampled=np.isin(s, q["square"]), way=way, tan=tan, slope=slope, there=there, texture=z["p_texture"][s, 0], elevation=np.nan_to_num(f["elevation"][at[:, 0], at[:, 1]]).astype(float),
+        kind=kinds(codes["rock_unit"], codes["drift_unit"]), **codes, tas=z["k_tas"][s], pr=z["k_pr"][s], sun=sun, warmth=warmth, change=change.astype("f4"),
+        free=np.nan_to_num(f["site_fraction[class]"][at[:, 0], at[:, 1]])[:, 3:].sum(1),
+        near=np.where(near >= 0, np.searchsorted(s, near), -1), near_age=peat_dates.calendar(r["oldest_uncal"]), near_place=r["place"],
+        base=np.where(base >= 0, np.searchsorted(s, base), -1), base_age=np.array([np.median(ages[v["lon"], v["lat"]]) for v in deal]), base_place=np.array([v["place"] for v in deal]))
+    print(f"{len(s):,} squares, {np.isin(s, q['square']).sum():,} of the sample; {there.sum():,} fifths; {lost.sum()} without the grids of sun; {len(near)} dated peats, {len(base)} bases")
+
+
+def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100):
+    """Peat, m, (centuries, rows): the k-th fifths of squares i under inputs v, a value a row, and leaks, mm a day. `peat.bogs` with a layer in all soil; what differs by row is given by row."""
+    n = len(i)
+    one, texture = np.ones((n, 1)), g["texture"][i][:, None]
+    p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, texture, bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k], slope=g["tan"][i, k][:, None],
+               perch=v["depth"][:, None], perch_leak=leak[:, None])
+    high = 1 + (v["rain"] - 1) * np.clip(g["elevation"][i] / HILL_M, 0, 1)
+    now = {"tas": g["tas"][i].astype(float), "pr": g["pr"][i] * high[:, None], "pet": g["sun"][i].astype(float)}
+    a, w = v["past"], v["finer"]
+    c = g["change"][0][..., i] * (1 - w) + g["change"][1][..., i] * w  # (3, dates, 12, rows)
+    c = np.stack([c[0] * a, np.exp(np.log(c[1]) * a), np.exp(np.log(c[2]) * a)])
+
+    def air(age):
+        warm, wet, dry = (climate._between(b, age).T for b in c)
+        return now["tas"] + warm, now["pr"] * wet, now["pet"] * dry
+
+    def side(age):
+        old = 1 + (v["young"] - 1) * np.exp(-max(peat.START - max(age, 0), 0.0) / peat.CLOG_ASYMP_YR)
+        return (v["side"] * old / (1 + (v["young"] - 1) * np.exp(-peat.START / peat.CLOG_ASYMP_YR)))[:, None]
+
+    e = Engine(replace(p, slab_k=side(peat.START)), ["detailed"], ["simple"], ["off"], cover="grass", **nation.month(steps))
+    e._open = np.full_like(e._open, CANOPY["grass"][1])
+    was, rng, out = np.zeros((1, n)), np.random.default_rng(seed), []
+    made, k0 = peat.made, peat.LITTER_K
+    peat.made, peat.LITTER_K = (lambda t: made(t) * v["growth"]), v["litter"]
+    try:
+        for age in range(peat.START, 0, -every):
+            tas, pr, pet = air(age)
+            pet = pet * np.where(was[0] >= peat.BOG_M, v["thirst_bog"], v["thirst_ground"])[:, None]
+            m = {"tas": tas, "pr": pr, "pet": pet}
+            water = np.stack([e.year(peat.weather(m, 1, rng))["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
+            was = np.maximum(peat.thicken(was, water, tas.mean(-1), every, gathers=tas.max(-1) <= v["warm_limit"]) - v["washed"] / 1000 / peat.DENSITY * every, 0)
+            less = 1 - (1 - v["thin"]) * np.minimum(was[0] / THIN_M, 1)
+            e.places = replace(e.places, perch_leak=(leak * less)[:, None], slab_k=side(age - every))
+            e.reshape(bog=(was >= peat.BOG_M)[..., None], **peat.ground(was, peat.SOIL_M, texture))
+            out.append(was[0])
+    finally:
+        peat.made, peat.LITTER_K = made, k0
+    lost = float(np.abs(e.residual()).max())
+    if lost > 1e-6 or not np.isfinite(out[-1]).all():
+        raise ValueError(f"the books are out by {lost} mm")
+    return np.stack(out)
+
+
+def begun(series, every=100):
+    """Years before 1950 of the first century with a bog that has not wholly gone since; 0 where there is none today (bog_mark.start)."""
+    j = np.arange(len(series))[:, None]
+    first = ((series >= peat.BOG_M) & (j > np.where(series < 0.01, j, -1).max(0))).argmax(0)
+    return np.where(series[-1] >= peat.BOG_M, peat.START - every / 2 - every * first, 0.0)
+
+
+GROUND = None
+
+
+def load(path):
+    global GROUND
+    with np.load(path) as z:
+        GROUND = {k: z[k] for k in z.files}
+    return GROUND
+
+
+def part(job):
+    i, k, v, leak, seed, kw = job
+    d = grow(GROUND, i, k, v, leak, seed, **kw)
+    return begun(d, kw.get("every", 100)), d[-1]
+
+
+def spread_out(path, i, k, v, leak, seeds, cores, bit=400, **kw):
+    """Start and depth today of many rows. `seeds`: one a row; rows of one seed are worked together."""
+    start, deep, jobs = np.zeros(len(i), "f4"), np.zeros(len(i), "f4"), []
+    for s in np.unique(seeds):
+        on = np.flatnonzero(seeds == s)
+        jobs += [(b, int(s)) for b in np.array_split(on, max(1, len(on) // bit))]
+    with ProcessPoolExecutor(int(cores), initializer=load, initargs=(path,)) as pool:
+        for (b, _), (t, d) in zip(jobs, pool.map(part, [(i[b], k[b], {n: a[b] for n, a in v.items()}, leak[b], s, kw) for b, s in jobs]), strict=True):
+            start[b], deep[b] = t, d
+    return start, deep
+
+
+def lot(g, n, rng):
+    """Fifths by lot from the 7,971 squares: half evenly, half from those with over 300 mm of rain to spare."""
+    ok = g["there"] & g["sampled"][:, None]
+    wet = (g["pr"] - g["sun"]).sum(1) > 300
+    every, some = np.argwhere(ok), np.argwhere(ok & wet[:, None])
+    return np.concatenate([a[rng.integers(len(a), size=m)] for a, m in ((every, n // 2), (some, n - n // 2))]).T
+
+
+def design(path, out, rows, seed, cores):
+    t, g, n = time.time(), load(path), int(rows)
+    i, k = lot(g, n, np.random.default_rng([int(seed), 7]))
+    u = qmc.Sobol(len(NAMES) + 1, seed=int(seed)).random(n)
+    v, leak = spread(u[:, :-1]), spread_leak(u[:, -1])
+    start, deep = spread_out(path, i, k, v, leak, np.arange(n) % 40 + 1000 * int(seed), cores)
+    np.savez_compressed(out, i=i, k=k, u=u.astype("f4"), start=start, deep=deep)
+    print(f"{n:,} rows in {time.time() - t:.0f} s; bog today on {np.mean(start > 0):.1%}")
+
+
+def same(path):
+    g, n = load(path), 60
+    rng = np.random.default_rng(3)
+    i, k = lot(g, n, rng)
+    v = {a: np.full(n, b) for a, b in dict(side=0.81, young=peat.CLOG_RATIO, thirst_ground=1.0, thirst_bog=1.0, rain=1.0, depth=0.35, growth=1.0, litter=peat.LITTER_K, washed=3.0, past=1.0, finer=0.0, warm_limit=14.5, thin=1.0).items()}
+    leak = np.geomspace(0.05, 2, n)
+    mine = grow(g, i, k, v, leak, 0)
+    one = np.ones((n, 1))
+    p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, g["texture"][i][:, None], bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k], slope=g["tan"][i, k][:, None], perch=0.35 * one, perch_leak=leak[:, None])
+    warm, wet, dry = g["change"][0][..., i]
+    at = lambda age: {"tas": g["tas"][i].astype(float) + climate._between(warm, age).T, "pr": g["pr"][i].astype(float) * climate._between(wet, age).T, "pet": (g["sun"][i].astype(float) * climate._between(dry, age).T)[None]}  # noqa: E731
+    theirs, _ = peat.bogs(p, at, 1, seed=0, washes=3.0, warmest=14.5, side_k=0.81, clogs=peat.CLOG_ASYMP_YR, clog_ratio=peat.CLOG_RATIO, **nation.month(20))
+    print(f"{n} fifths, bog on {np.mean(mine[-1] >= 0.1):.0%}; the two loops part by at most {np.abs(mine - theirs[:, 0]).max():.1e} m")
+
+
+def steps(path):
+    g, n = load(path), 1200
+    i, k = lot(g, n, np.random.default_rng(5))
+    u = qmc.Sobol(len(NAMES) + 1, seed=9).random(n)
+    v, leak, got = spread(u[:, :-1]), spread_leak(u[:, -1]), {}
+    for name, seed, kw in (("20 steps, 20 years", 0, {}), ("another seed", 1, {}), ("10 steps", 0, {"steps": 10}), ("10 steps, 10 years", 0, {"steps": 10, "years": 10}), ("6 steps, 10 years", 0, {"steps": 6, "years": 10}), ("80 steps", 0, {"steps": 80})):
+        t = time.time()
+        got[name] = spread_out(path, i, k, v, leak, np.full(n, seed), 7, bit=100, **kw)
+        s, d = got[name]
+        a, b = got["20 steps, 20 years"]
+        both = (s > 0) & (a > 0)
+        print(f"{name:20s} bog {np.mean(s > 0):6.1%}, other than the first on {np.mean((s > 0) != (a > 0)):.1%}, start off by {np.median(np.abs(s - a)[both]):.0f} years in the middle, {np.mean(np.abs(s - a)[both]):.0f} mean, depth {np.median(d[both] / b[both]):.2f}; {1000 * 7 * (time.time() - t) / n:.0f} ms of a core a row", flush=True)
+
+
+if __name__ == "__main__":
+    {"prepare": prepare, "same": same, "steps": steps, "grow": design}[sys.argv[1]](*sys.argv[2:])
