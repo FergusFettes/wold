@@ -17,7 +17,7 @@ CHECK = dict(
 
 def run(level, data):
     n, seen, model = network(), {}, {}
-    for part in {"build", data.part}:
+    for part in dict.fromkeys(("build", data.part)):  # the part asked for comes last: g and at are read after the loop
         g, at, _ = gauges(data, n, part)
         seen[part] = g["djf_q"] / g["jja_q"]
         model[part] = n.flow[at][:, [11, 0, 1]].mean(1) / n.flow[at][:, 5:8].mean(1)
