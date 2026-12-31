@@ -39,6 +39,6 @@ The 0.075 is fitted to the curves of three stations in Forestry Commission Bulle
 Fourteen Dutch and Irish stations by the sea agree with ERA5: they give 0.98 to 1.00 of its value (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher. Small errors matter. Raising the map's wind by 17 % instead of 4 % changes the number of years between damaging gusts on a hill three- to fivefold (`experiments/hill_storms.py`).
 
 *What this leaves out:*
-- Shelter behind hills, open coasts and wind direction (`GAP 21`). A deep glen gets the wind of flat land.
+- Shelter behind hills and the direction of each storm (`GAP 21`). A deep glen gets the wind of flat land. An option raises gusts near the sea. The standard calculation leaves this out.
 - Any link between a year's storm and its rain.
 - The size of a storm (`GAP 22`). A single draw suits a map some tens of kilometres across, not all of Britain.

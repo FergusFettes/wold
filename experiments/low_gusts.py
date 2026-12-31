@@ -1,11 +1,12 @@
 """British lowland winter gusts from NOAA ISD WMO SYNOP (90710 911ff) on MIDAS build stations only (experiments/low_gusts.yaml).
 
-uv run python experiments/low_gusts.py --cache OUT.json --terrain TERR.json [--fetch]
+uv run python experiments/low_gusts.py --cache OUT.json --terrain TERR.json [--fetch] [--common-winters]
 Strictly reads stations matched to part == 'build' in checks/data/midas_split.csv; test, sealed, Moor House, Cairn Gorm and Ireland stay shut."""
 
 import argparse
 import csv
 import gzip
+import hashlib
 import io
 import json
 import math
@@ -16,21 +17,20 @@ import urllib.request
 import zlib
 from http.client import HTTPException
 from urllib.error import HTTPError
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+import shapely as sh
 from hill_pairs import fifty
 from pyproj import Transformer
-from scipy.ndimage import distance_transform_edt
 
 from wold.cut import HILL_REACH_M, LIFT_M
 from wold.engine import storm
 from wold.engine.params import VALUE
 from wold.grid import Grid
 from wold.sources import Raw
-from wold.sources.terrain import TERRAIN50, os_square, os_terrain50
+from wold.sources.terrain import os_terrain50
 
 ROOT = Path(__file__).parents[1]
 KNOT = 0.514444
@@ -169,9 +169,10 @@ def _parse_isd_year(args):
     return src_id, by_win
 
 
-def fetch_isd(out_path: Path) -> list[dict]:
+def fetch_isd(out_path: Path, *, common=False) -> list[dict]:
     stations = select_build_stations()
-    tasks = [(s["src_id"], s["isd_id"], yr) for s in stations for yr in range(1993, 2026)]
+    years = range(1999, 2014) if common else range(1993, 2026)
+    tasks = [(s["src_id"], s["isd_id"], yr) for s in stations for yr in years]
     merged = {s["src_id"]: {} for s in stations}
     missing, failures = [], []
     with ThreadPoolExecutor(16) as ex:
@@ -195,41 +196,62 @@ def fetch_isd(out_path: Path) -> list[dict]:
         raise RuntimeError("Incomplete ISD fetch, no cache written:\n" + "\n".join(missing + failures))
     for s in stations:
         s["isd"] = {str(k): v for k, v in sorted(merged[s["src_id"]].items())}
-    out_path.write_text(json.dumps(dict(version=CACHE_VERSION, missing=missing, stations=stations), indent=1))
-    return load_cache(out_path)
+    out_path.write_text(json.dumps(dict(version=CACHE_VERSION, common=common, missing=missing, stations=stations), indent=1))
+    return load_cache(out_path, common=common)
 
 
-def load_cache(path: Path) -> list[dict]:
+def load_cache(path: Path, *, common=False) -> list[dict]:
     cache = json.loads(path.read_text())
     if not isinstance(cache, dict) or cache.get("version") != CACHE_VERSION:
         raise ValueError("Unvalidated ISD cache, rerun with --fetch")
+    if cache.get("common", False) and not common:
+        raise ValueError("short ISD cache, rerun with --fetch or use --common-winters")
     for gap in cache["missing"]:
         print("Unavailable station-year", gap, file=sys.stderr)
     return cache["stations"]
 
 
+LAND_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_land.geojson"
+LAND_SHA256 = "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416"
+
+
+def british_land():
+    """Natural Earth 1:10m land, clipped well outside the 100 km reach of the coast rule."""
+    with urllib.request.urlopen(LAND_URL, timeout=60) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != LAND_SHA256:
+        raise ValueError("unexpected Natural Earth land file")
+    return project_land(data)
+
+
+def project_land(data):
+    land = sh.clip_by_rect(sh.from_geojson(data), -13, 47, 6, 63)
+    tr = Transformer.from_crs(4326, 27700, always_xy=True)
+    return sh.union_all(sh.get_parts(sh.transform(land, tr.transform, interleaved=False)))
+
+
+def coast_distances(land, x, y):
+    """Nearest coast and first sea along each storm bearing, in km."""
+    site = sh.Point(x, y)
+    if not land.covers(site):
+        # A small island or headland can fall outside the generalised outline.
+        if site.distance(land) > 1000 * storm.COAST_KM[0]:
+            raise ValueError(f"station outside mapped land at {x}, {y}")
+        return 0.0, None
+    coast = land.boundary
+    angles = np.radians(storm.STORM_WINDS)
+    reach = storm.COAST_KM[-1]
+    distances = []
+    for angle in angles:
+        end = (x + reach * 1000 * np.sin(angle), y + reach * 1000 * np.cos(angle))
+        hits = sh.LineString([(x, y), end]).intersection(coast)
+        distances.append(reach if hits.is_empty else site.distance(hits) / 1000)
+    return site.distance(coast) / 1000, distances
+
+
 def build_terrain(stations: list[dict], out_path: Path) -> dict:
     raw = Raw.default(download=False)
-    xmin, ymin, xmax, ymax = -50_000, -50_000, 700_000, 1_300_000
-    ny, nx = (ymax - ymin) // 1000, (xmax - xmin) // 1000
-    land = np.zeros((ny, nx), dtype=bool)
-    with zipfile.ZipFile(raw.get("os_terrain50", TERRAIN50)) as outer:
-        for name in outer.namelist():
-            if not name.endswith(".zip"):
-                continue
-            e, n = os_square(name.rsplit("/", 1)[-1][:4])
-            if not (xmin <= e < xmax and ymin <= n < ymax):
-                continue
-            with zipfile.ZipFile(io.BytesIO(outer.read(name))) as inner:
-                asc = next((m for m in inner.namelist() if m.endswith(".asc")), None)
-                if not asc:
-                    continue
-                txt = inner.read(asc).decode("ascii").splitlines()
-                has_nd = txt[5].lower().startswith("nodata")
-                arr = np.loadtxt(txt[6 if has_nd else 5 :], dtype=np.float32)
-                valid = (arr != float(txt[5].split()[1])) & (arr > 0.0) if has_nd else arr > 0.0
-                land[(ymax - (n + 10_000)) // 1000 : (ymax - n) // 1000, (e - xmin) // 1000 : (e + 10_000 - xmin) // 1000] = valid.reshape(10, 20, 10, 20).any(axis=(1, 3))
-    d_sea = distance_transform_edt(land)
+    land = british_land()
     out = {}
     for s in stations:
         x, y, h = s["x"], s["y"], s["height_m"]
@@ -238,8 +260,9 @@ def build_terrain(stations: list[dict], out_path: Path) -> dict:
         z = np.nan_to_num(os_terrain50(raw, Grid("EPSG:27700", LIFT_M, a - pad, b - pad, a + pad + LIFT_M, b + pad + LIFT_M)))
         up, m = storm.lift(z, LIFT_M), z.shape[0] // 2
         _, lift_near, z_near = min((abs(z[r, c] - h), float(up[r, c]), float(z[r, c])) for r in range(m - 1, m + 2) for c in range(m - 1, m + 2))
+        nearest, fetch = coast_distances(land, x, y)
         out[s["src_id"]] = {"lift_near": round(lift_near, 4), "z_near": round(z_near, 1),
-                            "d_sea_iso_km": round(float(d_sea[int((ymax - y) // 1000), int((x - xmin) // 1000)]), 1), "v_map": round(float(storm.region(x, y)), 3)}
+                            "nearest_km": nearest, "storm_km": fetch}
     out_path.write_text(json.dumps(out, indent=1))
     return out
 
@@ -252,6 +275,37 @@ def qc_911(peaks: list) -> float:
     if len(valid) >= 2 and valid[0][0] > 40.0 and valid[0][0] - valid[1][0] > 12.0:
         return float(valid[1][0])
     return float(valid[0][0])
+
+
+def storm_coast(x, y, lift, distances):
+    """Average the six exposure multipliers after applying the nonlinear coast rule."""
+    if distances is None:
+        return float(storm.fifty_year_gust(x, y, lift, coast_km=0))
+    if len(distances) != len(storm.STORM_WINDS):
+        raise ValueError("need one distance per storm bearing")
+    return float(np.mean(storm.fifty_year_gust(x, y, lift, coast_km=distances)))
+
+
+def winter_pairs(peaks, default, candidate, seed):
+    """Resample whole winters together across stations, refitting both return levels."""
+    n = peaks.shape[1]
+    draws = np.random.default_rng(seed).integers(n, size=(1000, n))
+    ordered = np.sort(peaks[:, draws], axis=-1)
+    # Vectorised hill_pairs.fifty, one L-moment fit per station and draw.
+    mean = ordered.mean(axis=-1)
+    scale = (2 * (ordered * np.arange(n)).sum(axis=-1) / (n * (n - 1)) - mean) / np.log(2)
+    g50 = mean + scale * (3.902 - 0.5772)
+    g10 = g50 + scale * (Y10 - Y50)
+
+    def scores(pred):
+        ratio = pred[:, None] / g50
+        ten = storm.gust(pred, 0.9)[:, None] / g10
+        both = (np.abs(ratio - 1) <= 0.10) & (np.abs(ten - 1) <= 0.10)
+        return np.sqrt(np.mean(np.log(ratio)**2, axis=0)), both.sum(axis=0)
+
+    rms, count = scores(candidate)
+    base_rms, base_count = scores(default)
+    return np.quantile([rms - base_rms, count - base_count], [0.05, 0.5, 0.95], axis=1).T
 
 
 def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters: int = 14, *, panel: str = "explicit") -> None:
@@ -277,8 +331,8 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
         g10 = g50 * (1 + sp * (Y10 - Y50))
         rows.append({
             "name": s["name"], "n": len(vals), "x": s["x"], "y": s["y"], "z": s["height_m"],
-            "lift": t["lift_near"], "d_sea": t["d_sea_iso_km"], "g10": float(g10), "g50": float(g50), "sp": float(sp),
-            "reg": int(s["y"] // 200_000),
+            "lift": t["lift_near"], "d_sea": t["nearest_km"], "fetch": t["storm_km"], "g10": float(g10), "g50": float(g50), "sp": float(sp),
+            "reg": int(s["y"] // 200_000), "years": sorted(vals), "peaks": arr,
         })
 
     print(f"Unit selection: {panel}")
@@ -301,6 +355,7 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
         ("old: altitude 0.001/m",    lambda r: float(storm.fifty_year_gust_by_altitude(r["x"], r["y"], r["z"]))),
         ("default (rise=1.04)",      lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"]))),
         ("opt-in coast (BS 6399-2)", lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], coast_km=r["d_sea"]))),
+        ("storm bearings",            lambda r: storm_coast(r["x"], r["y"], r["lift"], r["fetch"])),
         ("coast + rise=0.98",        lambda r: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], rise=0.98, coast_km=r["d_sea"]))),
         ("shelter (low=-0.10, s=1)", lambda r: shelter_gust(r, -0.10, 1.0)),
         ("shelter (low=-0.15, s=2)", lambda r: shelter_gust(r, -0.15, 2.0)),
@@ -318,6 +373,7 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
     inl = np.array([r["d_sea"] > 20 for r in rows])
 
     print(f"\n=== British build lowland stations ({y0}-{y1}, n={len(rows)}, median spread={np.median([r['sp'] for r in rows]):.4f}, IQR={np.quantile([r['sp'] for r in rows], [0.25, 0.75]).round(4)}) ===")
+    mapped = np.array([r["fetch"] is not None for r in rows])
     for label, fn in rules:
         p50 = np.array([fn(r) for r in rows])
         p10 = storm.gust(p50, 0.9)
@@ -330,7 +386,21 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
         lro = [float(np.sqrt(e50[np.array([r["reg"] != rg for r in rows])].mean()) - np.sqrt(be50[np.array([r["reg"] != rg for r in rows])].mean())) for rg in regs]
         w50 = int((np.abs(p50 / o50 - 1) <= 0.10).sum())
         w10 = int((np.abs(p10 / o10 - 1) <= 0.10).sum())
-        print(f"  {label:26s}: rms50={np.sqrt(e50.mean()):.3f} (d={d50:+.4f}, CI[{lo:+.4f},{hi:+.4f}], LRO[{min(lro):+.4f},{max(lro):+.4f}]) mean_log={l50.mean():+.3f} mean_relative={(p50/o50-1).mean():+.1%} med={np.median(p50/o50-1):+.1%} <=10%={w50:2d}/{len(rows)} | rms10={np.sqrt(e10.mean()):.3f} (d={d10:+.4f}) <=10%={w10:2d}/{len(rows)} | coast_log={l50[cst].mean():+.3f} inland_log={l50[inl].mean():+.3f}")
+        both = (np.abs(p50 / o50 - 1) <= 0.10) & (np.abs(p10 / o10 - 1) <= 0.10)
+        print(f"  {label:26s}: rms50={np.sqrt(e50.mean()):.3f} (d={d50:+.4f}, CI[{lo:+.4f},{hi:+.4f}], LRO[{min(lro):+.4f},{max(lro):+.4f}]) mean_log={l50.mean():+.3f} mean_relative={(p50/o50-1).mean():+.1%} med={np.median(p50/o50-1):+.1%} <=10%={w50:2d}/{len(rows)} | rms10={np.sqrt(e10.mean()):.3f} (d={d10:+.4f}) <=10%={w10:2d}/{len(rows)} both={both.sum()} | coast_log={l50[cst].mean():+.3f} inland_log={l50[inl].mean():+.3f}")
+
+        if label == "storm bearings":
+            for r, change50, change10 in zip(rows, np.abs(l50) - np.sqrt(be50), np.abs(l10) - np.sqrt(be10), strict=True):
+                print(f"    {r['name']} change in absolute log error 50/10: {change50:+.4f} {change10:+.4f}")
+            if all(r["years"] == rows[0]["years"] for r in rows):
+                peaks = np.stack([r["peaks"] for r in rows])
+                for seed in (42, 43, 44):
+                    rms, count = winter_pairs(peaks, b50, p50, seed)
+                    print(f"    Shared winter bootstrap {seed} delta RMS50 {rms.round(4)}, delta both {count}")
+            if mapped.any():
+                print(f"    On mapped land ({mapped.sum()} stations): "
+                      f"delta RMS50={np.sqrt(e50[mapped].mean()) - np.sqrt(be50[mapped].mean()):+.4f}, "
+                      f"delta RMS10={np.sqrt(e10[mapped].mean()) - np.sqrt(be10[mapped].mean()):+.4f}")
 
     for target in ("LARKHILL", "ESKDALEMUIR", "TIREE"):
         r = next((x for x in rows if target in x["name"]), None)
@@ -347,12 +417,16 @@ def main() -> None:
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--terrain", type=Path, required=True)
     ap.add_argument("--fetch", action="store_true")
+    ap.add_argument("--common-winters", action="store_true", help="only winters starting in 1999 through 2012")
     a = ap.parse_args()
-    stations = fetch_isd(a.cache) if a.fetch or not a.cache.exists() else load_cache(a.cache)
+    stations = fetch_isd(a.cache, common=a.common_winters) if a.fetch or not a.cache.exists() else load_cache(a.cache, common=a.common_winters)
     terr = build_terrain(stations, a.terrain) if a.fetch or not a.terrain.exists() else json.loads(a.terrain.read_text())
+    if any("storm_km" not in terr[s["src_id"]] for s in stations):
+        raise ValueError("old terrain cache, rebuild with a new --terrain path")
+    periods = [(1999, 2012)] if a.common_winters else [(1993, 2024), (2003, 2024)]
     for panel in ("explicit", "measured", "combined"):
-        for start in (1993, 2003):
-            score_period(stations, terr, start, 2024, panel=panel)
+        for start, end in periods:
+            score_period(stations, terr, start, end, panel=panel)
 
 
 if __name__ == "__main__":
