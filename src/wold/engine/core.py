@@ -410,6 +410,7 @@ class How(NamedTuple):
     within_step: bool
     limit: float  # share of roots with water at which one layer of soil no longer makes up in full for the other; 0 for the layer below making up for all
     share_climb: bool
+    side_passes: bool  # true: what leaves a shut floor sideways goes to the ground below or the stream, not to the table
     roots_first: int  # 0 never, 1 where no floor holds water up, 2 everywhere
 
 
@@ -466,7 +467,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
     area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, split, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, roots_first = rules
+    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, side_passes, roots_first = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -694,6 +695,12 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                                 passed[r, j, h] += wets
                                 down -= wets
                             gain += a * (down - out_of_table)
+                        elif side_passes:
+                            if below_it >= 0:
+                                comes[below_it] += a * leak
+                            else:
+                                straight += a * leak
+                            gain -= a * out_of_table
                         else:
                             gain += a * (leak - out_of_table)
                     elif river:
@@ -779,6 +786,7 @@ class Engine:
     roots: str = "forest"  # how roots thin out with depth. "forest": as a broadleaf forest's under any cover; "cover": as a grassland's where the engine stands under grass and is told no crowns
     share_draw: float = 0.0  # of two layers of soil. 0: the layer below is asked for all that the top cannot give, however few roots it has; over 0: each gives by its share of roots, and makes up for the other until this share of all roots has water; 1: neither makes up
     share_climb: bool = False  # with share_draw 1: water climbing from the table is drunk only by the roots it reaches, out of their own share (`water.climb`). False: it meets all that is wanting
+    side_passes: bool = False  # true: what leaves sideways over a shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream; false: it joins the place's water table and waits there again
     roots_first: str = "never"  # of two layers of soil: where roots draw before what the soil cannot hold spills, which makes a whole month nearly exact in one step. "never", "free ground" (no floor under it) or "everywhere"
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
 
@@ -1203,7 +1211,7 @@ class Engine:
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._split)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, ROOTS_FIRST.index(self.roots_first)),
+            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, self.side_passes, ROOTS_FIRST.index(self.roots_first)),
             Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),

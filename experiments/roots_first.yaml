@@ -3,7 +3,7 @@ status: building
 issue: 168
 question: In two-layer soil a step's rain spills to the layer below before roots draw, so a full soil drains its rain less the evaporation of the step before. What does the right order change, on free ground, over floors, in peat and in the release?
 data: "no measurement but the peat map's build squares. The rest is the engine against itself at 200 steps a month"
-run: "uv run python experiments/roots_first.py free|floors|peat, as its first lines say"
+run: "uv run python experiments/roots_first.py free|floors out/gb-a1ade48-coast/natural; peat|finer out/peat-nation/in-sea-open.npz. Another store moves the last digit: 10.8 days late for 10.5"
 
 rule: "add the rain, draw on the top, spill, draw on the layer below, drain. Engine(roots_first='free ground') does so where no floor holds water up; 'everywhere' over floors too; 'never' is as it was, and the default"
 on paper:  # 1,500 made-up soils and years, worst month's drainage out, mm: middle, 95 %, most; against 2,000 steps, where both orders agree
