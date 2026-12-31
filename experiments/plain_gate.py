@@ -33,6 +33,7 @@ class Gate:
     pit: np.ndarray  # square of each pit
     gleyed: np.ndarray  # within 40 cm
     patch: np.ndarray  # 20 km square of each pit
+    at: np.ndarray  # row and column of each square
 
 
 def ground(store: str, kinds: str, landis: str) -> Gate:
@@ -62,7 +63,7 @@ def ground(store: str, kinds: str, landis: str) -> Gate:
     n = sum(map(len, at))
     at = np.concatenate([*at, squares])
     p, g = _places(((store, str(k), m, {key: v[r, c] for key, v in f.items()}) for k, (r, c) in enumerate(at)), "named", "mapped")
-    return Gate(replace(p, to_channel=np.full(len(at), 275.0)), g, g["pr"].sum(-1), g["elevation"] > LOW_M, np.r_[np.concatenate(km2), np.zeros(len(squares))], n + pit.ravel(), found[:, 2] > 0, found[:, 3])
+    return Gate(replace(p, to_channel=np.full(len(at), 275.0)), g, g["pr"].sum(-1), g["elevation"] > LOW_M, np.r_[np.concatenate(km2), np.zeros(len(squares))], n + pit.ravel(), found[:, 2] > 0, found[:, 3], at)
 
 
 def engine(steps: int | None = None, **options) -> Depth:
