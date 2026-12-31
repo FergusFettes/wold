@@ -162,6 +162,8 @@ def score(out, store, countries, arms, floors):
     for k, i in places.items():
         a, b = (i & on & w for w in (wild, ~wild))
         print(f"grown less mapped, {k}: never ploughed {lr.ranged(d, lambda q, a=a: 100 * (v - d.deep)[q[a[q]]].mean())}, the rest {lr.ranged(d, lambda q, b=b: 100 * (v - d.deep)[q[b[q]]].mean())}")
+        for text, warm in (("July 14.5 or under", d.g.warm <= 14.5), ("July over 14.5", d.g.warm > 14.5)):
+            print(f"    {text}, grown for mapped:", {n: f"{(j & warm).sum()} squares, {100 * v[j & warm].mean():.1f} for {100 * d.deep[j & warm].mean():.1f}" for n, j in (("never ploughed", a), ("the rest", b)) if (j & warm).any()})
 
 
 if __name__ == "__main__":
