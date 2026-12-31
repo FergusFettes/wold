@@ -4,6 +4,8 @@ WOLD_RAW_PATH set; HOLES is the librarian's engineering-holes.csv, LINES a file 
 uv run python experiments/gravel_map.py maps HOLES LINES     # what the maps say round each hole, into out/gravel; reads no answer
 uv run python experiments/gravel_map.py power HOLES          # what gain could be seen; answers made up
 uv run python experiments/gravel_map.py build HOLES          # the build blocks
+uv run python experiments/gravel_map.py leads HOLES SURVEY LINES     # after: till and river size, there and in the survey's borings
+uv run python experiments/gravel_map.py plains HOLES LINES    # after: how much of Britain's mapped alluvium lies by larger rivers, and the share that gives
 uv run python experiments/gravel_map.py test HOLES           # the blocks kept back, once"""
 
 import hashlib
@@ -26,6 +28,7 @@ BLOCK, KEPT = 50_000, 1 / 3  # m; share of the holes kept back, by whole blocks
 LOW = 5  # m over the sea: a river this low may lie in estuary mud, which the map calls alluvium
 NEAR = 1000  # m: about half the width of a large British plain, and the least the 1:625,000 map can place
 CLAY = ("soft_clay", "tertiary_clay", "mercia_mudstone")
+ICE = ("till", "glaciolacustrine", "lacustrine", "other_diamicton")
 OPEN = ("chalk", "limestone", "sandstone", "permo_triassic_sandstone", "unconsolidated_tertiary", "conglomerate_breccia")
 RULES = {"rock alone": ["clay", "open"], "terrace alone": ["terrace"], "maps": ["terrace", "clay", "ice", "flow", "slope"], "maps and rain": ["terrace", "clay", "ice", "flow", "slope", "rain"]}
 DRAWS = 4000
@@ -49,7 +52,7 @@ def maps(path, lines):
     at = shapely.points(d.e, d.n)
     out = {}
     drift = _bgs(str(raw.get("bgs625k", "bgs/superficial625k.geojson")), "EPSG:27700", "superficial")
-    for name, kinds in (("terrace", ("river_terrace", "glaciofluvial_sand_gravel")), ("ice", ("till", "glaciolacustrine", "lacustrine", "other_diamicton"))):
+    for name, kinds in (("terrace", ("river_terrace", "glaciofluvial_sand_gravel")), ("ice", ICE)):
         tree = shapely.STRtree(drift.geometry[drift["cls"].isin([SUPERFICIAL.index(k) for k in kinds])].values)
         i, far = tree.query_nearest(at, return_distance=True, all_matches=False)
         out[name + "_m"] = np.full(len(d), np.inf)
@@ -206,6 +209,75 @@ def build(path):
             w = on & (t[k] == v)
             print(f"  {k} {'yes' if v else 'no':3s} {w.sum():3d}: {spread(d.fine_cover_m[w])}; {spread(d.sand_gravel_m[w])}")
     print(f"  all {on.sum()}: {spread(d.fine_cover_m[on])}; {spread(d.sand_gravel_m[on])}")
+
+
+def apart(name, on, y, block):
+    """The share with a mark less the share without, blocks drawn again."""
+    w = weights(block)
+    a, b = (np.divide(w @ (y * q), w @ q, out=np.full(len(w), np.nan), where=w @ q > 0) for q in (on * 1.0, 1.0 - on))
+    lo, hi = np.nanquantile(a - b, [0.05, 0.95])
+    print(f"  {name}: {y[on].mean():.2f} of {on.sum()} and {y[~on].mean():.2f} of {(~on).sum()}, apart {y[on].mean() - y[~on].mean():+.2f} ({lo:+.2f} to {hi:+.2f}), {len(np.unique(block))} blocks")
+
+
+def leads(path, survey, lines):
+    d = holes(path)
+    q, m = ~d.kept.to_numpy(), pd.read_csv(OUT / "maps.csv")
+    y, block = d.next_below.isin(["sand", "gravel"]).to_numpy(float)[q], d.block[q].to_numpy()
+    cut = float(m.flow_m3s[q].median())
+    print(f"holes; rivers parted at {cut:.1f} m3/s")
+    apart("till or lake clay within 1 km", (m.ice_m[q] <= NEAR).to_numpy(), y, block)
+    apart("larger river", (m.flow_m3s[q] > cut).to_numpy(), y, block)
+    v, raw = pd.read_csv(survey), Raw.default(download=False)
+    print("survey, all:", v.result.value_counts(dropna=False).to_dict(), "; no place", v.e.isna().sum())
+    v = v[v.e.notna() & (v.cover_m.fillna(0) >= 0.5) | (v.e.notna() & v.gravel_m.isna())].reset_index(drop=True)
+    y, block = (v.gravel_m > 0).to_numpy(float), v.report.to_numpy()
+    at = shapely.points(v.e, v.n)
+    drift = _bgs(str(raw.get("bgs625k", "bgs/superficial625k.geojson")), "EPSG:27700", "superficial")
+    tree = shapely.STRtree(drift.geometry[drift["cls"].isin([SUPERFICIAL.index(k) for k in ICE])].values)
+    ice = np.zeros(len(v), bool)
+    ice[tree.query(at, predicate="dwithin", distance=NEAR)[0]] = True
+    net = rivers.Network.load(lines)
+    x, n, mean, flow = net.x, net.y, net.mean, np.zeros(len(v))
+    for j, (a, b) in enumerate(zip(v.e, v.n, strict=True)):
+        k = np.flatnonzero((abs(x - a) < NEAR) & (abs(n - b) < NEAR))
+        k = k[np.hypot(x[k] - a, n[k] - b) < NEAR]
+        flow[j] = mean[k].max() if len(k) else 0
+    print("survey, drawn again by report;", f"{y.mean():.2f} of {len(y)}")
+    apart("till or lake clay within 1 km", ice, y, block)
+    apart("larger river", flow > cut, y, block)
+
+
+def plains(path, lines):
+    d, raw = holes(path), Raw.default(download=False)
+    q, m = ~d.kept.to_numpy(), pd.read_csv(OUT / "maps.csv")
+    y, block, cut = d.next_below.isin(["sand", "gravel"]).to_numpy(float)[q], d.block[q].to_numpy(), float(m.flow_m3s[q].median())
+    drift = _bgs(str(raw.get("bgs625k", "bgs/superficial625k.geojson")), "EPSG:27700", "superficial")
+    g = drift.geometry[drift["cls"] == SUPERFICIAL.index("alluvium")].values
+    rng, parts = np.random.default_rng(0), shapely.get_parts(shapely.make_valid(np.asarray(g)))
+    pick, at = rng.choice(len(parts), 3000, p=shapely.area(parts) / shapely.area(parts).sum()), []
+    for k in pick:  # a point at random in a patch picked by its area
+        x0, y0, x1, y1 = shapely.bounds(parts[k])
+        shapely.prepare(parts[k])
+        while True:
+            xy = rng.uniform((x0, y0), (x1, y1), (400, 2))
+            on = shapely.contains_xy(parts[k], xy[:, 0], xy[:, 1])
+            if on.any():
+                at.append(xy[on][0])
+                break
+    at = np.array(at)
+    at = at[at[:, 1] < 1_220_000]
+    net = rivers.Network.load(lines)
+    row = np.argsort(net.x, kind="stable")
+    x, n, mean, flow = net.x[row], net.y[row], net.mean[row], np.zeros(len(at))
+    for j, (a, b) in enumerate(at):
+        k = slice(*np.searchsorted(x, (a - NEAR, a + NEAR)))
+        near = np.hypot(x[k] - a, n[k] - b) < NEAR
+        flow[j] = mean[k][near].max() if near.any() else 0
+    big, w, on = (flow > cut).mean(), weights(block), (m.flow_m3s[q] > cut).to_numpy() * 1.0
+    a, b = (w @ (y * v) / np.maximum(w @ v, 1) for v in (on, 1 - on))
+    whole = big * y[on == 1].mean() + (1 - big) * y[on == 0].mean()
+    print(f"{len(at)} places on alluvium: {big:.0%} within 1 km of a river over {cut:.1f} m3/s; no river {(flow == 0).mean():.0%}")
+    print("share by river, weighed so:", f"{whole:.2f}", np.quantile(big * a + (1 - big) * b, [0.05, 0.95]).round(2))
 
 
 def test(path):
