@@ -1,10 +1,11 @@
 ## 3. How to read a rule
 
-**Every rule and number that shapes a result has a record.** The record gives the rule's name, its equation, its numbers, where they come from and how well they are known. The names are the same in this text, in the tables of Appendices A and B and in the code, and an automatic test fails if a number in the code has no record. Each rule and number has one of four marks:
+**Every rule and number that shapes a result has a record.** The record gives the rule's name, its equation, its numbers, where they come from and how well they are known. The names are the same in this text, in the tables of Appendices A and B and in the code, and an automatic test fails if a number in the code has no record. Each rule and number has one of five marks.
 
 | Mark | Meaning |
 |---|---|
 | *measured* | fitted here, to data that is named |
+| *fitted* | chosen after comparing model results with observations on the development set |
 | *published* | taken unchanged from a source |
 | *adapted* | taken from a source and changed for use here; the record says how |
 | *prior*, in the text "assumed" | no source: our own guess |

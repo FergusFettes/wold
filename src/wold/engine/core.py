@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "686d3f1247e6"  # scripts/compiled_with.py
+_COMPILED_WITH = "2afdfa16bab4"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -1195,6 +1195,7 @@ class Engine:
             weather, self._snow_ar = eq.snow_days_weather(
                 M, self.snow_seed, self._snow_month, self._snow_ar, pers,
                 bursts=self.snow in ("drifts_bursts", "drifts_spells"),
+                shape=eq.SPELL_SHAPE if self.snow == "drifts_spells" else eq.BURST_SHAPE,
             )
             self._snow_month += M
             lift = None if p.hill_lift is None else np.where(np.isfinite(p.hill_lift), p.hill_lift, 0.0)

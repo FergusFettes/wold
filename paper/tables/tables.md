@@ -5,7 +5,8 @@
 | engine.water.SNOW_WET_CHANCE | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | measured | experiments/snow_days.yaml | own | in the code |
 | engine.water.SNOW_PERSIST | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | measured | experiments/snow_days.yaml | own | 0.77 |
 | engine.water.BURST_PERSIST | chance of repeating the wetness rank for drifts_bursts | prior | experiments/daily_weather.yaml | own | 0.25 |
-| engine.water.BURST_SHAPE | gamma shape for wet-day amounts before monthly normalisation | prior | experiments/daily_weather.yaml | own | 0.5 |
+| engine.water.SPELL_SHAPE | gamma shape for drifts_spells selected on MIDAS build stations | fitted | experiments/rain_spells.yaml | own | 1.0 |
+| engine.water.BURST_SHAPE | gamma shape for drifts_bursts wet-day amounts before monthly normalisation | prior | experiments/daily_weather.yaml | own | 0.5 |
 | engine.water.SNOW_WET_PERSIST | chance of repeating yesterday wetness rank within a month for drifts_wet and drifts_spells | prior | experiments/snow_drifts.yaml | own | 0.5 |
 | engine.water.SNOW_LEAST_MM | minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3) | prior | experiments/snow_days.yaml | own | 1.0 |
 | engine.water.SNOW_SHELTER | fraction of ground in sheltered hollows collecting wind-blown snow | prior | experiments/snow_drifts.yaml | own | 0.25 |

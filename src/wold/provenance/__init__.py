@@ -2,7 +2,10 @@
 
 from pathlib import Path
 
-from .walk import READ, STATUSES, Book
+from .walk import READ, Book
+from .walk import STATUSES as BASE_STATUSES
+
+STATUSES = (*BASE_STATUSES, "fitted")
 
 MODULES = ("physics.hillslope", "habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.gley", "engine.squares", "engine.storm", "engine.flood", "engine.params",
            "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "history.nation", "exchange", "finer", "rivernet", "settings",
@@ -32,7 +35,7 @@ NOT_RULES = {
     "sources.climate": {"HADUK", "CHELSA", "DAYS", "MID_MONTH", "CLIMATE", "PERIOD"},
 }
 
-BOOK = Book("wold", MODULES, Path(__file__).with_name("records.yaml"), SOURCED, NOT_RULES)
+BOOK = Book("wold", MODULES, Path(__file__).with_name("records.yaml"), SOURCED, NOT_RULES, statuses=STATUSES)
 records, functions, module_tables, constants, missing, tables, write = BOOK.records, BOOK.functions, BOOK.module_tables, BOOK.constants, BOOK.missing, BOOK.tables, BOOK.write
 
 __all__ = ["BOOK", "READ", "STATUSES", "Book", "constants", "functions", "missing", "module_tables", "records", "tables", "write"]

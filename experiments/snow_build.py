@@ -138,7 +138,7 @@ def persistence(folder):
     print("wet after wet", len(stations), np.mean(stations, axis=0))
 
 
-def stations(folder, tapered_transfer=None):
+def stations(folder, tapered_transfer=None, *, draws=None):
     arms = (
         [(tapered_transfer, False), (tapered_transfer, True)]
         if tapered_transfer is not None
@@ -200,9 +200,12 @@ def stations(folder, tapered_transfer=None):
             )
             exposure = w.snow_exposure(float(r["height_m"]))
             for seed in range(3):
-                weather, _ = w.snow_days_weather(
-                    len(t), seed, persistence=w.SNOW_WET_PERSIST
-                )
+                if draws is None:
+                    weather, _ = w.snow_days_weather(
+                        len(t), seed, persistence=w.SNOW_WET_PERSIST
+                    )
+                else:
+                    weather = draws[seed]
                 seen = 7 * np.mean(
                     [
                         weather.days[k] * np.mean(np.array(have[k]) >= 1)
