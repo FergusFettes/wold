@@ -36,3 +36,4 @@ recorded results at four steps:
 release: "has no leaking layer and the option is off. Fingerprints of every piece of scripts/same.py are as on the clean tree"
 fingerprints: "on the clean tree 8d8c365, scripts/same.json already differs for creg_soil and seven fields of the cut. Sameness was judged against fingerprints made from that clean tree"
 decision: "off by default. Use it wherever a layer leaks at under 20 steps a month"
+corrected 2026-12-31: "the decision above holds for even rain only. The table was run on even rain. Where rain is uneven, clay at four steps is still far out: soil takes back at the start of a step all that roots drew, and empties a layer that holds 7 mm. On a held clay plain 30 m wide, with 250 mm every third month, spill_last at four steps misses by 0.27 m where the old rule misses by 0.15. The mend, and what to use, are in take_back.yaml"

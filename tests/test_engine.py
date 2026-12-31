@@ -1330,14 +1330,62 @@ def test_a_step_over_a_floor_is_the_sum_of_many_small_ones():
         np.testing.assert_allclose(got, [h, *sums], atol=1e-6)
     assert _drained(10.0, 0.0, 50.0, 0.0, 0.0, 0.0) == (10.0, 0.0, 0.0, 0.0, 10.0)
     assert _drained(3.0, 0.0, 50.0, 60.0, 60 / 50, 0.0)[2] == pytest.approx(3.0)  # with pressure too, no more than is there
+    for full, leak in ((0.2, 94.55), (7.0, 400.0), (1.0, 60.0)):  # rain that is the leak to the last digit nears empty and never meets it
+        for came in np.nextafter(leak, [0, leak, np.inf]):
+            got = _drained(full, came, full, leak, leak / full, 1e-3)
+            assert np.isfinite(got).all() and min(got) >= 0 and sum(got[:4]) == pytest.approx(full + came)
 
 
+def test_soil_takes_back_through_a_step_as_the_sum_of_many_small_ones():
+    from wold.engine.core import _drained_back, _filled_first
+
+    rng = np.random.default_rng(1)
+    for _ in range(150):
+        full, room = rng.uniform(5, 60), rng.uniform(10, 80)
+        was, came, leak, side = rng.uniform(0, full), rng.choice([0.0, 1.0]) * rng.uniform(0, 40), rng.uniform(0, 20), rng.uniform(0, 2)
+        line, none = (room / full, 0.0, room), (0.0, 0.0, 0.0)
+        top0 = rng.uniform(room * was / full, room)
+        top1 = max(top0 - rng.uniform(0, 30), 0.0)
+        got = np.array(_drained_back(was, came, full, leak, 0.0, side, top0, top1, line, room, 0.0, 0.0, none, 0.0))
+        assert was + came == pytest.approx(got[:4].sum() + got[6:].sum(), abs=1e-9) and got.min() >= 0 and got[0] <= full and got[5] <= 1
+        n, h, top, sums = 200, was, top0, np.zeros(7)
+        for _ in range(n):
+            h, *rest = _drained_back(h, came / n, full, leak / n, 0.0, side / n, top, top + (top1 - top0) / n, line, room, 0.0, 0.0, none, 0.0)
+            top += (top1 - top0) / n + rest[5]
+            sums += np.array(rest) * [1, 1, 1, 1 / n, 1 / n, 1, 1]
+        np.testing.assert_allclose(got[[0, 1, 2, 3, 4, 6]], [h, *sums[[0, 1, 2, 3, 5]]], atol=0.03 * full)
+    dry = _filled_first(0.0, 30.0, 30.0, 40.0, 0.0, 0.0, 0.0, 20.0, 50.0, (0.0, 0.0, 0.0), 50.0, 0.0, 0.0, (0.0, 0.0, 0.0), 0.0)
+    assert dry[0] == pytest.approx(30) and dry[5] == pytest.approx(0.5) and dry[4] == pytest.approx(7.5)  # 60 mm of rain, half of it to fill the soil
+
+
+@pytest.mark.parametrize("split", [False, True])
+def test_uneven_rain_on_clay_over_a_layer_keeps_its_wet_months_at_few_steps(split):
+    def wet(steps, first, **how):
+        one = np.ones((1, 1))
+        p = Places(["p"], ["lower_slope"], one, 1.36 * one, 20 * one, 0 * one, np.array([["clay"]]), to_channel=np.array([130.0]), slope=0.03 * one, perch=0.35 * one, perch_leak=0.2 * one)
+        e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass", steps=STEPS | {"simple": steps}, spill_last=True, split_soil=split, **how)
+        pet = 500 / 12 * (1 - 0.85 * np.cos(2 * np.pi * (np.arange(12) + 0.5) / 12))
+        for _ in range(8):
+            out = e.year({"tas": np.full((1, 1, 12), 8.0), "pr": np.tile([150.0, 0.0] if first else [0.0, 150.0], 6)[None, None], "pet": pet[None, None]})
+        assert np.abs(e.residual()).max() < 1e-7
+        return int((out["water_depth"] < 0.34).sum())
+
+    for first in (True, False):
+        assert abs(wet(4, first, within_step=True) - wet(320, first, within_step=True)) <= 1
+        assert abs(wet(320, first) - wet(320, first, within_step=True)) <= 1  # both come to the same with many steps
+    if split:
+        assert wet(320, True) - wet(4, True) >= 3  # the rule it stands beside
+    with pytest.raises(ValueError, match="needs spill_last"):
+        _over_layer(4, years=1, within_step=True)
+
+
+@pytest.mark.parametrize("within", [False, True])
 @pytest.mark.parametrize("level", ["simple", "detailed"])
-def test_spilling_last_keeps_the_books_over_every_kind_of_floor(level):
+def test_spilling_last_keeps_the_books_over_every_kind_of_floor(level, within):
     p = replace(PLACES, bog=np.arange(PLACES.area.shape[0]) == 0, to_channel=np.full(PLACES.area.shape[0], 150.0), slope=np.full(PLACES.area.shape, 0.05),
                 perch=np.full(PLACES.area.shape, 0.4), perch_leak=np.full(PLACES.area.shape, 1.0))
-    for how in ({}, {"downhill": True}, {"level": "start"}):
-        e = Engine(p, [level], ["simple"], ["off"], cover="grass", spill_last=True, **how)
+    for how in ({}, {"downhill": True}, {"level": "start"}, {"split_soil": True, "pressure_leak": True}):
+        e = Engine(p, [level], ["simple"], ["off"], cover="grass", spill_last=True, within_step=within, **how)
         shape = (1, PLACES.area.shape[0], 12)
         for _ in range(3):
             out = e.year({"tas": np.full(shape, 6.0), "pr": np.full(shape, 130.0), "pet": np.full(shape, 40.0)})
@@ -1378,6 +1426,16 @@ def test_parts_as_full_as_each_other_give_what_one_store_would():
             one = water.simple(200 * full, 0.0, 1.0, pet, 0.0, 0.0, 0.1, 0.9, 200.0, 0.0, 0.05)
             two = water.over_layer(60 * full, 140 * full, 0.0, 1.0, pet, 0.0, 0.0, 0.1, 0.9, 200.0, 60.0, 0.7, 0.0, 0.05, False)
             assert two[4] == pytest.approx(one[4]) and two[0] + two[1] == pytest.approx(one[0]) and min(two[:2]) >= 0
+
+
+@pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_water_stays_in_the_soil_as_its_foot_crosses_the_layer(level):
+    for depth, to, perch in ((0.61, 0.60, 0.6), (0.60, 0.61, 0.6), (0.25, 0.2, 0.2), (1.2, 0.6, 0.6), (0.6, 1.2, 0.6)):
+        e, _ = _over_layer(20, depth=depth, perch=perch, level=level, years=1, split_soil=True)
+        e.state["soil"][:], e.state["subsoil"][:], e.state["held"][:] = e._holds("soil"), e._holds("subsoil"), 0.0
+        was, room = (e.state["soil"] + e.state["subsoil"]).item(), VALUE["awc_mm_m"] * to
+        e.reshape(soil_depth=np.full((1, 1), to))
+        assert (e.state["soil"] + e.state["subsoil"]).item() == pytest.approx(min(was, room))
 
 
 @pytest.mark.parametrize("level", ["simple", "detailed"])
