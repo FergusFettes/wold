@@ -7,7 +7,6 @@ uv run --with pandas python experiments/one_table.py abroad SPLIT.csv    # told:
 """
 
 import csv
-import json
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -18,7 +17,7 @@ import numpy as np
 ROOT = Path(__file__).parents[1]
 sys.path[:0] = [str(ROOT / "checks"), str(Path(__file__).parent)]
 import engine_rivers as er  # noqa: E402
-from rain_passes import CROP, TOWN  # noqa: E402
+from engine_rivers import CROP, land_of  # noqa: E402, F401
 
 from wold import rivers  # noqa: E402
 
@@ -56,18 +55,8 @@ def ground():
     return ids, w, row, col, air, years, habitat.runoff(*air[1:]), rock
 
 
-def land_of(ids) -> np.ndarray:
-    """Crops and towns by basin, shares: Land Cover Map 2015 as the river archive gives them. A basin with none given is taken as grass."""
-    note = json.loads(NOTES.read_text())
-    return np.array([[float(note.get(i, {}).get(f"lcm2015-{k}") or 0) for k in ("cropland", "built-up-areas")] for i in ids])
-
-
 def thirst(ids, w) -> np.ndarray:
-    """Demand over grass's, (squares, 12), as rain_passes.fields: a square in two basins has the land of the smaller."""
-    land, mine = land_of(ids), np.zeros((w.shape[1], 2))
-    for k in np.argsort(-(w > 0).sum(1)):
-        mine[w[k] > 0] = land[k]
-    return 1 + mine[:, :1] * (CROP - 1) + mine[:, 1:] * (TOWN - 1)
+    return er.thirst(land_of(ids), w)
 
 
 def run(what) -> str:
@@ -88,7 +77,7 @@ def run(what) -> str:
     if engine:
         from dataclasses import replace
 
-        p, _ = read_cells(er.STORE, BRITAIN, row, col)
+        p, _ = read_cells(er.STORE, BRITAIN, row, col, evaporation="warmth")  # tells bog from fen in the store; the air is by the sun
         got = {"45 days": er.sent(Engine(replace(p, to_channel=to_channel(er.NETWORK, np.c_[row, col])), ["detailed"], ["simple"], ["off"], cover="grass", **how), (tas, pr, pet), years)}
     else:
         off = rivers.soil_runoff(tas, pr, pet, years=years, **how)

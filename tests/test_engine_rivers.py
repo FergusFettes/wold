@@ -20,3 +20,13 @@ def test_a_river_dry_in_summer_is_far_out():
     made = real.copy()
     made[:, 5:8] = 0
     assert CHECK["miss"](made, real)[1] > 1e6
+
+
+def test_land_asks_by_its_crops_and_towns():
+    w = np.array([[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]])
+    got = CHECK["thirst"](np.array([[0.0, 0.0], [0.5, 0.25]]), w)
+    assert np.allclose(got[:2], 1) and np.allclose(got[2], 1 + 0.5 * (CHECK["CROP"] - 1) + 0.25 * (CHECK["TOWN"] - 1))
+
+
+def test_a_part_whose_land_was_not_fetched_has_none():
+    assert CHECK["land_of"](["1001"], "no such part") is None

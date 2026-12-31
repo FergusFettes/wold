@@ -91,7 +91,7 @@ def from_store(root: Path, name: str, commit: str) -> dict:
                   "Habitat classes, in the order of the bands `site_fraction[class].0` on: " + ", ".join(c["name"] for c in m["classes"]) + "." if m["classes"] else "No habitat classes."],
         "how": ["Heights, mapped water, geology and climate are averaged from finer open maps to each square.",
                 "Habitats follow from height over the nearest river and from slope, on 50 m pixels, and are given as shares of the square. The rules and every number behind them are listed with their sources in the wold package.",
-                *([f"`pet_sun` was laid beside the other fields by wold at commit {m['code']['sun']['commit']}; nothing else in the store was changed. wold runs on it, and on `pet` where told `evaporation=\"warmth\"`."] if "sun" in (m.get("code") or {}) else [])],
+                *([f"`pet_sun` was laid beside the other fields by wold at commit {m['code']['sun']['commit']}; nothing else in the store was changed. wold 0.1.0 runs on `pet`; later versions run on this one, unless told `evaporation=\"warmth\"`."] if "sun" in (m.get("code") or {}) else [])],
         "guessed": guessed, "faults": card.faults(m) + ([BY_WARMTH, *([BY_SUN] if "pet_sun" in fields else []), *MAP_FAULTS] if m["region"] == "britain" and m["res"] == 1000 else []),
         "not_for": ["Planning, building, flood risk or farming decisions on a real site.", "Judging one field or one wood: a square is an average, and its habitats have shares but no places.",
                     f"Use as measurements: {', '.join(f'`{k}`' for k in NOT_FACTS)} are guesses by rule."],
