@@ -33,7 +33,7 @@ ridges:  # part C, a lead only. out/dutch/table_first_ridges.txt. Table first, b
     NO. The lean on high ground goes, so wide ridges do stand wetter than one number says. But the error there stays, 1.4 to 1.5 m, so it is right on average and wrong at each well, and the ground
     at 1 to 3 m gets worse. Half the width comes from the length of main water within 500 m and is capped at 2 km, which is poor on high ground
 
-tried: "5 new rules (three with the sun, two for ridges). With the 35 before, 40 on wells that overlap"
+tried: "5 new rules (three with the sun, two for ridges). With the 35 before, 40 on wells that overlap. 44 with `second_arm`"
 engine:  # part B. Written 31 December 2026 from the code at 20202cf, before any of the option is written. The code waits for perch-fix
   option: "`Engine(table_first=True)`, off by default. No fitted number"
   now:  # core.py `_months`, and water.py
@@ -83,3 +83,30 @@ engine:  # part B. Written 31 December 2026 from the code at 20202cf, before any
     british, winter: "within 0.1 m of today, still too wet at three of the five"
     forest: "evaporation up 0 to 40 mm a year, drought a little less, and the stream lends 10 to 50 % more at `simple`; at `lent` the gain is smaller"
     if the british summer fails: "the cause to look at first is the reach to the soil's foot, not the order. Nothing will be set to these five sites"
+  second_arm:  # asked by hillwater after the forecast above, and written before any engine code
+    names: "`as written`, the option above. `by reach`: the table gives what water can climb by `eq.rise_max` from its level to the middle of the roots, also when the level lies within the soil"
+    middle_of_the_roots: "0.20 m, ln 0.5 / ln 0.966, the root curve wold has. Nothing new is set. Under grassland's 0.943 it is 0.12 m; the default is not changed here"
+    another_height: >
+      The curve could also be used whole: each slice of roots asks its share and is given what climbs to it. Not made a third arm: where the climb outruns demand, as in silt loam, it gives the
+      same, and in sand it lies between the two arms
+    climb_mm_a_day:  # to 0.2 m, from a level at 0.5, 1 and 1.5 m
+      sand: [26, 0.5, 0.1]
+      loamy sand: [25, 0.7, 0.1]
+      silt loam: [219, 15.5, 4.2]
+      clay: [14, 4.3, 1.3]
+    so: >
+      It does not guard the floodplains. In silt loam water climbs 4 mm a day even from the floor at 1.5 m, about all that a summer day asks. It bites on sand, where it cuts the table off at some 0.7 m
+    seen_in_the_column:  # slice 3's column, not the engine; the 500 opened wells, drains frozen, one yield, sun. out/dutch/table_first_climb.txt
+      columns: [mean error m, June, December, peak month right, swing, evaporation mm a year]
+      soil first, to the soil's foot:            [0.458, -0.18, 0.09, 0.71, 0.78, 634]
+      table first, to the soil's foot:           [0.456, 0.01, 0.02, 0.83, 1.01, 638]
+      table first, to the middle of the roots:   [0.461, -0.13, 0.01, 0.83, 0.76, 609]
+      note: "the peak month and December hold, June is mended by a third only. Four more runs, so 44 rules tried on these wells"
+    forecast:
+      british, summer: "as bad as `as written`: 0.9 to 1.3 m down, within 0.1 m of it at each of the five where the soil is silt loam"
+      british, winter: "within 0.1 m of today"
+      dutch, table of the cell: "less change than `as written`: swing 0.31 to 0.40 of measured, mean error within 0.02 m of today's"
+      forest on a valley floor: "less water than `as written`. On sand it may fall below today's by up to 40 mm a year, for today water climbs to the soil's foot; on silt loam as `as written`"
+    if both fail on the five: >
+      Neither the order nor the reach is then the cause. What is left is that `rise_max` is the pull of DRY soil. Soil that is still damp pulls less, so water and soil should fall together, as in slice 3's
+      one store. That would need the water-holding curve in the engine, and the published curves disagree. It would be a new slice and not a third arm here

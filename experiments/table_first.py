@@ -1,6 +1,7 @@
 """What the late Dutch table asks of the engine (experiments/table_first.yaml).
 
 uv run python experiments/table_first.py sun      # evaporation by the sun, by Makkink and by warmth, and what each makes of the table
+uv run python experiments/table_first.py climb    # the table gives only what water can climb to the middle of the roots
 uv run python experiments/table_first.py ridges   # the slow drain slower on wide ridges
 """
 
@@ -21,6 +22,8 @@ import dutch_table_get as get
 import one_store as one
 import standing_table as st
 
+from wold.engine import water as eq
+from wold.engine.params import TEXTURES, VALUE
 from wold.sources.climate import penman_monteith, steam
 
 FIRST = 1988
@@ -104,6 +107,23 @@ def sun():
 
 
 GRID = list(itertools.product((600, 800, 1000, 1300, 1600), (0.0, 0.1, 0.2, 0.3)))
+
+
+def climb():
+    """In slice 3's column, not the engine: water climbs to the foot of the soil, or to the middle of the roots, by the root curve wold has. And how fast each soil lifts it."""
+    middle = float(np.log(0.5) / np.log(VALUE["root_beta"]) / 100)
+    print(f"middle of the roots {middle:.2f} m down. mm a day lifted to it from a level at 0.5, 0.75, 1, 1.25 and 1.5 m")
+    for t in ("sand", "loamy_sand", "sandy_loam", "silt_loam", "clay_loam", "clay"):
+        hb, lam, ks, _ = TEXTURES[t]
+        print(f"  {t:11s}", [round(eq.rise_max(x - middle, ks, hb, lam), 1) for x in (0.5, 0.75, 1.0, 1.25, 1.5)])
+    d, seen, _ = opened()
+    on, sq = np.ones(len(d["square"]), bool), d["square"]
+    line = one.simple(d, seen)["line"]
+    for air, k in (("warmth", "pet"), ("sun", "sun")):
+        for name, order, roots in (("soil first", one.BUCKET_FIRST, 1.45), ("table first, to the soil's foot", one.TABLE_FIRST, 1.45), ("soil first, to the middle of the roots", one.BUCKET_FIRST, middle),
+                                   ("table first, to the middle of the roots", one.TABLE_FIRST, middle)):
+            m, flux = one.Wells(d | {"pet": d[k]}, on, curve="even", roots=roots).go(order, **st.FROZEN)
+            one.say(f"{name}; {air}", m, seen, sq, line, f"evaporation {flux.sum(1).mean(0)[4]:.0f} mm a year")
 
 
 def ridges():
