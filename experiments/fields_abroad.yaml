@@ -1,0 +1,81 @@
+# Were the rivers abroad short of fields? Slice 14. Label: building. These rivers are open and have been read before; this confirms nothing
+status: "FROZEN 31 December 2026, before the soil was run with any cover but grass, and so before any score"
+question: "`rivers_abroad.yaml` ran on grass everywhere, with no rain passing a soil not yet full. In Britain grass was most of the same fault (`rain_passes.yaml`: months out by 0.89 with grass, 0.32 with fields, 0.26 with passes=2, on 96 rivers). Is it the summer fault abroad?"
+known beforehand: "every number of rivers_abroad: July and August 0.53 of a mean month in Germany and 0.43 in Denmark, wold's 0.36 and 0.27; the year right within 5 % in Germany, 15 % too much in Denmark"
+land:  # `cover`: ESA WorldCover 2021, CC BY 4.0, every 32nd pixel in the basin's outline. No flow
+  why: "Germany's own description counts ploughed land and pasture as one, and none was found for Denmark"
+  checked: "against Germany's own: farmland 0.53 for 0.60, alike 0.97; wood 0.44 for 0.33, alike 0.96; towns 0.02 for 0.05, alike 0.88, as it counts roofs and roads and not gardens"
+  middle basin: {Germany: {wood: 0.44, grass: 0.15, crops: 0.32, towns: 0.02}, Denmark: {wood: 0.19, grass: 0.19, crops: 0.55, towns: 0.02}}
+arms, none fitted:
+  grass: "as rivers_abroad"
+  fields: "demand by each basin's crops and towns, `rain_passes.fields` as it stands: winter grain by month, stubble 0.35, towns 0.4"
+  grass, passes: "passes=2"
+  fields, passes: "both. THE ONE JUDGED: it met its forecast in Britain"
+  as grown, passes: "told. Crops as sown abroad in place of winter grain alone"
+  as grown and wood, passes: "told. The same, and the wooded share under wold's forest"
+after the soil: "42 % waits 122 days, as frozen in a6b8dbb. The same rivers as there, 401"
+does `fields` carry over: # shares of ploughed land and demand from memory, FAO-56 for the demand. Not read here
+  Germany: "65 % winter grain and rape, 22 maize, 6 beet and potatoes, 5 spring grain, 2 leys"
+  Denmark: "49 % winter grain and rape, 28 spring grain, 12 leys, 7 maize, 4 beet and potatoes"
+  wrong abroad: "maize and beet drink most in July and August, when `fields` has stubble. So `fields` asks too little there"
+what each does to demand in July and August, middle basin, over grass's:  # by hand, before the run
+  fields: {Germany: [0.89, 0.78], Denmark: [0.83, 0.64]}
+  as grown: {Germany: [0.94, 0.86], Denmark: [0.92, 0.75]}
+  passes: "nothing on demand. In a mean July evaporation asks for all the rain, so little is left to pass; in wet ones some"
+  wood: "catches rain before it lands, so less leaves the soil at all times"
+marks, on the judged arm, all three needed:
+  month: "each month's miss of the middle river no more than `same year for every river` gives, 0.134"
+  summer: "July and August of the middle river within 0.10 of the measured, in Germany and in Denmark"
+  year: "measured flow over wold's between 0.85 and 1.18 in the middle river of each. Denmark was at 0.87 with grass, on the edge, and fields let out more: a better summer with this missed is NO PASS"
+forecast:  # mine
+  judged arm: "month 0.18 (0.15 to 0.21), for 0.219 with grass. Summer 0.44 in Germany and 0.35 in Denmark. Year 0.92 and 0.73"
+  odds: {month: "1 in 7", summer: "1 in 3", year: "1 in 6, for Denmark", all three: "1 in 20"}
+  fields alone: "gives more than passes alone. I expect 0.19 and 0.21"
+  as grown: "between grass and fields, 0.01 worse in the month than the judged arm, and nearer in the year"
+  wood: "worse in summer, and the year in Germany over 1.05"
+
+# Below here: written after the one scoring, 31 December 2026. Land, arms, marks and forecast as frozen in 7f44e25
+what leaves the soil, middle basin:  # `soil`: mm a year, then July and August over the mean month
+  grass: {Germany: [278, 0.22], Denmark: [324, 0.08]}
+  fields: {Germany: [326, 0.32], Denmark: [389, 0.16]}
+  grass, passes: {Germany: [283, 0.33], Denmark: [328, 0.20]}
+  fields, passes: {Germany: [329, 0.44], Denmark: [390, 0.34]}
+result:  # 401 rivers. Each month's miss, middle river; winter over summer, times out; July and August in Germany, for 0.53, and Denmark, for 0.42; measured year over wold's in each
+  verdict: "NO PASS. The judged arm mends July and August and misses the month and the year"
+  same year for every river: [0.135, 1.31]   # 0.134 in rivers_abroad, where the ten snowy rivers helped to make it
+  grass:                     [0.219, 1.76, 0.36, 0.26, 1.05, 0.87]
+  fields:                    [0.234, 1.58, 0.40, 0.31, 0.89, 0.73]
+  grass, passes:             [0.196, 1.47, 0.43, 0.35, 1.01, 0.86]
+  fields, passes, JUDGED:    [0.223, 1.35, 0.50, 0.44, 0.87, 0.73]
+  as grown, passes:          [0.207, 1.38, 0.47, 0.40, 0.88, 0.75]
+  as grown and wood, passes: [0.203, 1.33, 0.48, 0.41, 0.96, 0.77]
+  marks: {month: "MISSED, 0.223 for 0.135", summer: "MET, 0.50 for 0.53 and 0.44 for 0.42", year: "MISSED in Denmark, 0.73 for 0.85 at least; met in Germany, 0.87"}
+  each month's miss less that of grass, mean over rivers, 90 % range over blocks:
+    fields: "+0.014 (+0.008 to +0.020). Worse"
+    fields, passes: "-0.002 (-0.012 to +0.009). No change"
+    grass, passes: "-0.027 (-0.032 to -0.021)"
+    as grown, passes: "-0.018 (-0.027 to -0.009)"
+    as grown and wood, passes: "-0.024 (-0.034 to -0.013)"
+against_forecast:
+  judged arm: "month 0.223, foretold 0.18 (0.15 to 0.21): worse. Summer foretold 0.44 and 0.35, was 0.50 and 0.44: better. Year foretold 0.92 and 0.73, was 0.87 and 0.73"
+  which helps more: "WRONG. I said fields alone, 0.19, over passes alone, 0.21. It was passes, 0.196, and fields made the months worse, 0.234"
+  as grown: "WRONG in the month, better than the judged arm by 0.016 and not worse by 0.01. The year barely nearer"
+  wood: "WRONG in summer, a little better. The year in Germany 0.96, not over 1.05"
+after_the_marks:  # `after`. No mark rests on these
+  what misses now: "Germany, judged arm: April and May 0.77 and 0.59 for 1.12 and 0.84, too little; September to November 0.95 for 0.68, too much. Denmark: 0.59 and 0.38 for 0.91 and 0.63; 1.20 for 0.88"
+  not Britain's fault: "there grass gave too little in autumn, and stubble mended it. Here grass already gives too much in autumn, 0.79 for 0.68, and stubble adds more"
+  more crops, worse: "with over 0.6 crops the judged arm misses by 0.261 for grass's 0.222; with under 0.2 the two are near, 0.205 and 0.189"
+  a lead: "rivers here rise late in autumn and stay high into spring. That is a hold-up of weeks to months between soil and river and not a lack of water in summer. slow_way_down.yaml has one such hold-up, on paper, for tables 5 m under the soil and more"
+what falls and what stands:
+  rivers_abroad:
+    stands: "all three marks missed. No arm here comes near `same year` in the month"
+    falls: "`the fault is a soil that gives no water in summer`, and `a small part waiting cannot fill a summer`. That was grass and no passing rain. With both put right the same frozen rule gives July and August as measured. What stays wrong is autumn and spring"
+  summer_water:
+    stands: "NO ANSWER, as read"
+    falls: "its reason for asking, and its made rivers as pictures of wold: all were made with the grass soil. `No made kind does what real rivers do` holds for those four kinds alone"
+  slow_way_down: "its boxes at Askov and Brandis stood under crops and were fed by wold's grass. The order of loess, till and sand does not hang on that; the sizes may. Not run again"
+care:
+  - "`grass, passes` has the best months and a right year, but was not the one judged, and passes=2 on grass is known in Britain to make good missing fields. It is not put forward"
+  - "crop shares and demand abroad are from memory. The land is of 2021, the flows of 1951 to 2020"
+  - "Denmark's year is 13 % short of wold's even with grass. Its evaporation comes from the set and not from wold, and water may leave under the gauges. Not looked at"
+follows: "no default changes. Nothing here asks for test or sealed rivers"

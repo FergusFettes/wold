@@ -37,7 +37,7 @@ Hard cut-offs in the code: what is exactly zero, or capped, or the same every ye
 | No place is calmer than flat land | Sheltered valleys: storms there are too many, not too few | 5.8 |
 | Every stream's dry months are the country's: no stream runs dry before another, and what one square takes the next still has | Winterbournes and small streams that stop in summer; long droughts down one river | 3.2 |
 | How long a river's water waits goes by four classes of rock, and was fitted to British gauges. In Britain's dry east it is weak: under 800 mm of rain each month is out by 0.30 of the mean flow on the build gauges and 0.21 on the test gauges, for 0.12 and 0.11 over all | Summer flow of lowland rivers in the east, which wold gives as too low | 3.2, 3.16 |
-| The same wait does not hold in Germany and Denmark. On 401 basins each month is out by 0.22, worse than giving every river the same year (0.13): wold's soil lets out almost no water in summer, and the rivers there still run at about half their mean (experiments/rivers_abroad.yaml) | Rivers outside Britain, in summer most of all | none yet |
+| The same wait does not hold in Germany and Denmark. On 401 basins each month is out by 0.22, worse than giving every river the same year (0.13): that was with grass everywhere. With crops, towns and rain that passes the soil, July and August come right, but each month is still out by 0.22: too much flow in autumn and too little in spring (experiments/rivers_abroad.yaml, fields_abroad.yaml) | Rivers outside Britain, in autumn and spring most of all | none yet |
 
 Closed data that was touched:
 
