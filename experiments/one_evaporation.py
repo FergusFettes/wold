@@ -1,7 +1,8 @@
 """What moves when wold has one evaporation, by the sun: counts over the national store (experiments/one_evaporation.yaml).
 
 uv run python experiments/one_evaporation.py moves STORE IN.npz      IN: what `wold peat prepare` and `sea` wrote
-uv run python experiments/one_evaporation.py covers STORE IN.npz     what grass, a closed wood and bare ground lose, by rain"""
+uv run python experiments/one_evaporation.py covers STORE IN.npz     what grass, a closed wood and bare ground lose, by rain
+uv run python experiments/one_evaporation.py places STORE IN.npz     grass and a closed wood at places with a measured loss"""
 
 import sys
 
@@ -66,5 +67,26 @@ def covers(store: str, path: str, n: str = "1500") -> None:
                                                   for a, b in ((0, 800), (800, 1500), (1500, 9999)) for m in [(year >= a) & (year < b)]))
 
 
+MEASURED = {"Clipstone, sand": (643, range(457, 461), range(361, 365)), "Black Wood, chalk": (None, range(452, 456), range(141, 145)),
+            "Kirkton, Balquhidder": (2354, range(251, 254), range(721, 725)), "Monachyle, Balquhidder": (2770, range(246, 249), range(721, 725))}  # fmt: skip  # rain printed, and squares about it, km east and north
+
+
+def places(store: str, path: str) -> None:
+    """Each cover at the open places with a measured loss, by the sun, the rain brought to what was measured there."""
+    z = np.load(path)
+    row, col = z["at"].T
+    for name, (rain, east, north) in MEASURED.items():
+        s = np.flatnonzero(np.isin(col, list(east)) & np.isin(1229 - row, list(north)) & np.isfinite(z["k_sun"]).all(1))
+        p, _ = read_cells(store, BRITAIN, *z["at"][s].T)
+        tas, pr, pet = (z[k][s].astype(float) for k in ("k_tas", "k_pr", "k_sun"))
+        own = pr.sum(1).mean()
+        pr = pr * (rain or own) / own
+        say = []
+        for what, how in (("grass", {"cover": "grass"}), ("closed wood", {"cover": "forest"})):
+            f = lost(p, tas, pr, pet, **how)
+            say.append(f"{what}: caught {f['caught'].mean():.0f}, all {(f['caught'] + f['drawn']).mean():.0f}")
+        print(f"{name:24} {len(s)} squares, rain {own:.0f} in wold, {pr.sum(1).mean():.0f} given; asked {pet.sum(1).mean():.0f};", "; ".join(say))
+
+
 if __name__ == "__main__":
-    {"moves": moves, "covers": covers}[sys.argv[1]](*sys.argv[2:])
+    {"moves": moves, "covers": covers, "places": places}[sys.argv[1]](*sys.argv[2:])
