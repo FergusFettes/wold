@@ -295,7 +295,7 @@ rules:
     status: prior
     cite: experiments/snow_drifts.yaml
     read: own
-    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet" (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); area split, transfer, relief, wet-day persistence and flat-ground exposure bounds are priors.'
+    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet", plus snow="drifts_bursts" with independent gamma weights on wet days (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); area split, transfer, relief, wet-day persistence and flat-ground exposure bounds are priors.'
     numbers: {31: longest month length in days, 29: leap-year February length, 12: months in a year, 4: leap-year cycle}
   worse years than recorded:
     code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
@@ -1251,6 +1251,8 @@ tables:     # lookup tables and single constants in the modules
   engine.water.SNOW_SHARE: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations'}
   engine.water.SNOW_WET_CHANCE: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations'}
   engine.water.SNOW_PERSIST: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations'}
+  engine.water.BURST_PERSIST: {status: prior, read: own, cite: experiments/daily_weather.yaml, what: 'chance of repeating the wetness rank for drifts_bursts'}
+  engine.water.BURST_SHAPE: {status: prior, read: own, cite: experiments/daily_weather.yaml, what: 'gamma shape for wet-day amounts before monthly normalisation'}
   engine.water.SNOW_WET_PERSIST: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'chance of repeating yesterday wetness rank within a month for snow="drifts_wet"'}
   engine.water.SNOW_LEAST_MM: {status: prior, read: own, cite: experiments/snow_days.yaml, what: 'minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3)'}
   engine.water.SNOW_SHELTER: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'fraction of ground in sheltered hollows collecting wind-blown snow'}
