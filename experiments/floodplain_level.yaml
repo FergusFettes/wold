@@ -70,3 +70,5 @@ fens and coast under grass, weald's own set-up, tree cover held at a half:  # wo
   dry riverbank: "bare 0.99 and 4.0; grass 0.89 and 4.2; held 0.92 and 2.5"
   so: "the held rule does reach them, as their ground is floodplain by class, but where grass drinks more than it rains it only keeps what fell. Fens stay wet by water from outside, which the fen rule gives: 10 mm a month, from one site, secondhand"
   missing: "a coastal marsh has no water from sea or ditch"
+dry tubes, 31 December 2026:  # dry_tubes.yaml. All above stands as it was written
+  "At Tarland, Invercauld and Carlisle most tubes were dry in summer, and at Invercauld in winter too. Their depths say `at least this deep`. Read so, the test at Invercauld and Carlisle is 0.42 m held and 0.49 not, and the bar of half is not met"

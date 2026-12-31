@@ -486,7 +486,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it misses by 0.36 m on test, where the table alone misses by 2.0 (experiments/floodplain_level.yaml). With `through` set and `upward_floor=True` (off by default), water enters from `head` below when the floodplain drops under it and never drains down through the floor (experiments/bare_chalk_floor.yaml)'
+    how: 'the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it missed by 0.36 m on test, where the table alone missed by 2.0 (experiments/floodplain_level.yaml). Many of those tubes were dry; counted as at least that deep, 0.42 and 0.49 (experiments/dry_tubes.yaml). With `through` set and `upward_floor=True` (off by default), water enters from `head` below when the floodplain drops under it and never drains down through the floor (experiments/bare_chalk_floor.yaml)'
     numbers: {4: of the drainage time}
   winter rain held up by the subsoil:
     code: [engine.held.held_up]

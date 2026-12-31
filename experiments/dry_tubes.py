@@ -2,7 +2,7 @@
 
 uv run python experiments/dry_tubes.py marks RIPARIAN_ZIP            # each tube: months measured, months dry
 uv run python experiments/dry_tubes.py score RIPARIAN_ZIP STORE      # `held_floodplain` on and off at the five floodplains (WOLD_RAW_PATH set)
-uv run python experiments/dry_tubes.py others RIPARIAN_ZIP BOXFORD   # the same fault in the other open sets"""
+uv run python experiments/dry_tubes.py others RIPARIAN_ZIP BOXFORD WHIM_ZIP   # the same fault in the other open sets"""
 
 import csv
 import io
@@ -188,6 +188,7 @@ def score():
     for arm in ("on", "off"):
         a = np.array([[abs(said[arm, 20, s, "mean"][q] - before[s][q]) for q in (0, 1)] for s in PLACES])
         print(f"  {arm:4s}", {s: tuple(np.round(said[arm, 20, s, 'mean'], 2).tolist()) for s in PLACES}, "mean miss", np.round(a.mean(0), 2), f"both {a.mean():.2f}; the two test sites {a[3:].mean():.2f}")
+    print("the same figures, a dry tube one-sided:", {arm: f"{np.mean([miss(said[arm, 20, s, 'mean'][q], seen(s, q)) for s in PLACES for q in (0, 1)]):.2f}; the two test sites {np.mean([miss(said[arm, 20, s, 'mean'][q], seen(s, q)) for s in ('Invercauld', 'Carlisle') for q in (0, 1)]):.2f}" for arm in ("on", "off")})
     for q, what in enumerate(("summer", "winter")):
         print(f"\n{what}, one-sided. measured:", {s: tell(seen(s, q)) for s in PLACES})
         for arm, steps in [("on", 20), ("off", 20), ("on", 4), ("off", 4), *((k, 20) for k in FLAT)]:
@@ -221,7 +222,54 @@ def score():
                 print(f"    {s:11s} no month measured")
 
 
+def others():
+    """Readings at the bottom of the hole in the other sets that are open and on disk. Where no foot is printed, the lowest the tube ever read stands in for it."""
+    for site, ts in tubes(sys.argv[2], ("AR", "DF")).items():
+        for t in ts:
+            if t.own:
+                print(f"  {'Allt Roy' if site == 'AR' else 'Dun Fell':9s}{t.name} foot {t.foot:.2f}, summer {tell(season(t, SUMMER))}, winter {tell(season(t, WINTER))}, hours dry {t.dry()[np.isfinite(t.depth)].mean():.0%}")
+    where = Path(sys.argv[3])
+    ground = {r["id"].lower(): float(r["Ground level"]) for r in csv.DictReader((where / "Piezometer_Datums_Ground_Levels.csv").open(encoding="utf-8-sig"))}
+    for what in ("Peat", "Gravel"):
+        with (where / f"{what}_Piezometer_Logged_Heads.csv").open(encoding="utf-8-sig") as f:
+            head = [x.strip().lower() for x in next(f).split(",")]
+            rows = [r for r in csv.reader(f) if r and r[0]]
+        when, at = np.unique(np.array([f"{r[0][6:10]}-{r[0][3:5]}-{r[0][:2]}T{r[0][11:13]}" for r in rows], "datetime64[h]"), return_inverse=True)
+        for k, name in enumerate(head[1:], 1):
+            v = np.array([float(r[k]) if k < len(r) and r[k] else np.nan for r in rows])
+            ok = np.isfinite(v)
+            with np.errstate(invalid="ignore"):
+                v = np.bincount(at, np.where(ok, v, 0)) / np.where((n := np.bincount(at, ok)) > 0, n, np.nan)
+            if name in ground and np.isfinite(v).sum() > 1000:
+                d = ground[name] - v
+                t = Tube(name, True, float(np.nanmax(d)), when, d, d)
+                print(f"  Boxford {what.lower():7s}{name:4s} deepest {t.foot:.2f}, summer {tell(season(t, SUMMER))}, winter {tell(season(t, WINTER))}, hours within 2 cm of the deepest {t.dry(still=False)[np.isfinite(d)].mean():.1%}, standing still {t.still().sum() / np.isfinite(d).sum():.1%}")
+    z = zipfile.ZipFile(sys.argv[4])
+    with z.open(next(n for n in z.namelist() if n.endswith("whim_met_2002_2023.csv"))) as f:
+        rows = csv.reader(io.TextIOWrapper(f, "latin-1"))
+        i = next(rows).index("WTD_(cm)")
+        v = np.array([float(r[i]) for r in rows if re.fullmatch(r"-?\d+(\.\d+)?", r[i].strip())]) / 100
+    print(f"  Whim: {len(v)} readings, deepest {np.nanmax(v):.2f} m, within 2 cm of it {np.mean(v > np.nanmax(v) - 0.02):.3%}")
+    data = Path(__file__).parents[1] / "checks/data"
+    part = {r["id"]: r for r in csv.DictReader((data / "wells.csv").open())}
+    d = np.load(data / "wells.npz")
+    if any(part[i]["part"] == "sealed" for i in d["id"]):
+        raise ValueError("sealed wells in the file")
+    level = d["level"].reshape(len(d["id"]), -1).astype(float)
+    n, low = np.isfinite(level).sum(1), np.nanmin(level, 1)
+    at = (level < low[:, None] + 0.02).sum(1)
+    flat = at / n > 0.1
+    deep = np.array([float(part[i]["datum"]) for i in d["id"]]) - np.nanmean(level[:, [k for k in range(level.shape[1]) if k % 12 in (5, 6, 7, 8)]], 1)
+    kind = np.digitize(deep, (1, 3))
+    print(f"  boreholes of check 2.4: {len(n)}; over a tenth of months within 2 cm of the lowest: {flat.sum()}; of them by summer class (under 1 m, 1 to 3, deeper): {np.bincount(kind[flat], minlength=3)}, of all {np.bincount(kind, minlength=3)}")
+    for i in np.nonzero(flat)[0][np.argsort(-(at / n)[flat])][:12]:
+        print(f"    {part[d['id'][i]]['name'][:28]:30s}{part[d['id'][i]]['part']:6s} {n[i]} months, {at[i]} at the lowest, summer depth {deep[i]:.2f} m, whole swing {np.nanmax(level[i]) - low[i]:.2f} m, borehole {part[d['id'][i]]['deep'] or 'not given'}")
+    from hinxworth import HOLE, HOLE_M
+
+    print(f"  Hinxworth: deepest reading {max(HOLE) * 0.0254:.2f} m in a hole of {HOLE_M} m")
+
+
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
     sys.path.insert(0, str(Path(__file__).parent))
-    {"marks": marks, "score": score}[sys.argv[1]]()
+    {"marks": marks, "score": score, "others": others}[sys.argv[1]]()
