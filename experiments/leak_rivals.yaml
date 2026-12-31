@@ -1,0 +1,44 @@
+# Is a leak what keeps wold's bogs in the wrong places? Rivals sized by hand, then looked for in results on disk
+status: building
+issue: 18
+question: "The project takes the leak under wet ground to be its missing number. What else could do it, and what mark would each leave?"
+run: "uv run --with scikit-learn python experiments/leak_rivals.py ground|like|learn|peat|people OUT STORE COUNTRIES.geojson, as its first lines say"
+data: "the 7,971 building squares of peat_sample.npz, part 1 of the peat map, bogs already grown (out/evaporation-peat, out/finer-peat), peat_deep.npz, OS Open Names counts. All read before. Nothing is grown"
+bar, from the brief: "a rival that cannot move the amount by 5 points of ground or the place by 2 points right is out"
+
+by hand, before any run:
+  rate of exchange:
+    summer water: "the sun asks 77 mm a year less than warmth and bog goes up 7.0 points: 11 mm a point"
+    rain all year: "brink_bogs.yaml and bog_push.yaml, 2,400 squares: 2 % more rain +1.0 point, 10 % +3.6. At some 1,100 mm, 30 mm a point"
+    leak: "0.2 mm a day is 73 mm a year. Tight ground 0.2 for shut takes 18.3 to 13.5 %, 4.8 points (pan_nation.yaml)"
+    so: "5 points ask for 55 mm of summer water or 150 mm of rain"
+  what a slope sheds beside a leak: >
+    speed x depth x fall / way. 0.35 m of soil on 5 degrees, 150 m to a hollow: 0.81 m a day gives 0.17 mm a day, 6 gives 1.2.
+    So on a gentle hill side flow equals the 0.2 mm leak at the slow speed and is six times it at the fast one. Neither can be read off a map of bog without the other
+  peat map: "Scotland 38.3 % of 2,728 squares, 1,045; England 292; Wales 27. Deep peat in England 120 (peat_deep.yaml). Scotland, a quarter found and 69 % peat soil, the rest 42 % (peat_missed.yaml): 0.49, so 510. In all 657 of 7,971, 8.2 % for 17.2. Moves the target 9 points: IN"
+  bog cut and fen ploughed: "695 and 1,922 km2 on record (peat_early.yaml) of 209,709: 1.2 points: OUT for amount. Thin peat ploughed in is on no record: `people`"
+  drains, burning, erosion: "thin peat and seldom clear a square of it, and the map counts from 0.1 m in England: OUT"
+  bog's own loss: "wold 0.85 of equilibrium, Stormossen 0.8 (north_bogs.yaml): 15 mm, 1.4 points, and only once there is bog: OUT"
+  heather or grass before the bog: "10 % of 500 mm is 50 mm, 4.5 points: AT THE BAR. In the wet west rivers say wold loses some 107 mm too much, which would add bog where there is too much already"
+  fog and drizzle: "10 % more water over 400 m, some 15 % of ground, much of it bog now: under 1 point: OUT"
+  snow: "20 mm lost or moved from winter, when soil is full: under 1 point: OUT"
+  monthly step: "10 or 80 steps for 20, 0.5 points; roots first 4 squares of 600, 0.7. Rain by the day lets soil stand wet at half as large a leak again (leak_map.yaml); 0.2 to 1 mm takes 12.7 points, 1.5 times some 3: OUT, though not nothing"
+  woods and clearing: "a bog's start under a wood's thirst moves the date. Today's water is the same whatever stood before, and bog_push.yaml moves 1 square in 600: OUT for amount and place, IN for dates"
+  warmth: "takes 18.4 to 16.6 %, 1.8 points, but the place by +4.5 (thin_floor.yaml): IN"
+  ground under mapped peat: "the run may not read peat, so where the geology has it the drift is struck out and bare rock is judged. 437 sample squares, 5.5 %, nearly all true bog. If half are called loose for it, 2.7 points of ground, all of it right: IN"
+
+looked for, and what the leak foretells:
+  ground: "437 squares with geology's peat: how many are called tight, by rock alone, and by the drift of the nearest squares that have none of it"
+  like: "mapped peat on ground that lets water down slowly over that on ground that lets it down fast, at like rain, slope and warmth. By the leak story bog is on 77 % of shut ground and none of free (hill_side.yaml), so the ratio should be large, and over 2 on ground no one settled"
+  learn: >
+    trees learnt on whole 50 km blocks, judged on others: rain and slope; then with rock and drift; with warmth; with settlement. If a leak that goes by the kind of ground is what is missing, rock and drift must add most.
+    A leak that follows no mapped kind of ground cannot be put on a map by measuring it in a few places
+  peat: "bog and mapped peat counted from 0.1 and from 0.4 m"
+  people: "mapped share of empty squares lent to settled ones of like rain, slope and warmth. The most that people can explain, as people shun bogs"
+
+forecast:
+  ground: "45 % called tight by rock alone, 75 % by their neighbours' drift"
+  like: "1.4 times; 1.6 on empty ground"
+  learn: "points right in equal amount: rain and slope 57; rock and drift +2; warmth +8; all 68. Wold's own bogs add under 2 to rain, slope and warmth"
+  peat: "bog grown falls by under 2 points of ground from 0.1 to 0.4 m, while the mapped halves"
+  people: "+3 points of ground, so 20 for 17.2"
