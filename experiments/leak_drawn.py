@@ -188,6 +188,17 @@ def place(out, store, countries, arms, landis, terrain):
             for name, t in signs.items():
                 lp.told(name, t, k & on, flag, b.like, b.block)
 
+    print("looked at after, for the light peats were too few")
+    k = b.loose & b.rough
+    near = b.mapped >= lp.PEAT
+    for title, q in {"peat on light soil": k & b.peat & light, "peat on clay or clay loam": k & b.peat & b.told & ~light, "peat, soil below not told": k & b.peat & ~b.told, "free light soil": k & free_soil, "slowly permeable by class": k & (b.what == "slowly permeable")}.items():
+        print(f"  {title}: {q.sum()} in {len(np.unique(b.block[q]))} blocks, over 200 m {100 * (b.high[q] >= 200).mean():.0f} %, spare {np.median(b.spare[q]):.0f} mm, {np.degrees(np.arctan(np.median(b.slope[q]))):.0f} degrees; " + ", ".join(f"{n} {100 * t[q].mean():.0f}" for n, t in signs.items()) + f"; way to a stream {np.median(stream[q]):.0f} m, sheds to it {np.median(area[q]):.1f} ha")
+    for pair, on, flag in (("all loose rough peat, for soils free by class", b.peat | (b.what == "free"), b.peat), ("the same over 200 m", (b.peat | (b.what == "free")) & (b.high >= 200), b.peat), ("the same, both on squares with peat mapped", (b.peat | (b.what == "free")) & near, b.peat)):
+        print(f"  {pair}")
+        for name, t in signs.items():
+            lp.told(name, t, k & on, flag, b.like, b.block)
+
+
 
 def north(out, store, countries, arms):
     g = Ground(out, store, countries, arms)

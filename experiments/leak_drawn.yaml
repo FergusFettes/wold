@@ -19,3 +19,22 @@ forecast:
   place, peat on light soil: "water from beside at 65 % for 50 of free light soils; 5 m under the ground about it 1.5 times as often; hollow slopes 1.3"
   the dull answer falls if: "clay or clay loam is no commoner under loose peat than in peatless soil at like climate, the range taking in 1, and the pits' slowly permeable layer is under 25 % where peat is mapped"
 Cost: "minutes, 1 process"
+result:  # leak_drawn.py soil, place, north
+  texture, loose rough ground: "65 of 166 peat borings are told of mineral soil below. Clay or clay loam under 65 %, for 87 of soils with no peat mapped at like climate: 0.74 times (0.61 to 0.87). Clay alone 11 for 22, 0.48 (0.23 to 0.87). In the first layer alone 0.69 (0.57 to 0.81). Sand 18 for 7, 2.8 (1.1 to 4.9). Stony 2 for 6. Grey 25 for 6, 4.2 (1.1 to 9.8), and that may be the bog's own doing"
+  beside the peat, mineral soils: "clay or clay loam 0.83 times (0.67 to 0.94), over 200 m 0.67 (0.50 to 0.80)"
+  class, loose rough mineral soils: "peat mapped, 750: slowly permeable 46 %, wet from below 7, wet over podzol 17, free 29. None, 509: 33, 14, 10, 43. At like climate slowly permeable 46 for 44, 1.06 (0.73 to 1.51); free 29 for 33"
+  tight rough ground, class: "free 52 % of 299 where peat is mapped, 26 % of 95 where none; slowly permeable 18 and 35. Every use: free 50 and 20"
+  pits, slowly permeable layer: "loose 37 % of 636, tight 48 % of 394. Rough: loose 20 % of 55, tight 45 % of 40. Loose, rough, peat mapped 5 of 24; none 4 of 27"
+  mis-drawn: "of peat on loose rough ground 14 % by clay, 22 by clay or clay loam; over 200 m 12 and 27, 32 borings. With the odds of all loose pits, 24 and 33. The class of the soils beside says 46, but a bog can make that class"
+  Scotland: "loose never-ploughed squares with peat: gleys 54, pans 35, free 11 % of the mineral soil; without, 14, 41, 45. Tight squares: free 26 and 54. The missing peat certain to be on loose ground is drawn in units whose first other soil is a gley 49 %, pan 9, free 3, rock or ranker 1, and in units of peat alone 38"
+  place, as marked: "23 light peats: too few"
+  verdict: "THE DULL ANSWER FALLS by the mark set: heavy soil is no commoner under loose peat, and pits have the layer in 21 % where peat is mapped. Wrong in the forecast: texture, mis-drawn, class free on tight ground"
+looked at after, no mark:  # leak_drawn.py place
+  light peats: "23 in 14 blocks: 48 % within 150 m of a mapped stream, 52 % with 1 ha or more shedding to them, for 14 and 34 of free light soils"
+  all loose rough peat, for soils free by class, at like climate: "5 m under the ground about it 28 % for 14, 2.0 times (1.3 to 3.2); 1 ha sheds to it 49 for 33, 1.5 (1.2 to 2.1); within 150 m of a stream 27 for 9, 3.1 (1.6 to 5.3); water from beside by any sign 65 for 41, 1.6 (1.3 to 2.0)"
+  over 200 m: "water from beside 48 for 37, 1.3 (1.0 to 1.9); near a stream not shown"
+so: "the map is wrong on much rough ground, but as often without peat as with it. Mending it would move bog about and give new bog where none is. It may cover an eighth to a third of the loose peat"
+care:
+  - "the peat map is a square's, the borings are a spot's; peat borings are told below only where the peat is thin"
+  - "heavy soil here is texture alone. Dense light till is missed, and so is a peaty floor"
+  - "55 loose rough pits set the odds"
