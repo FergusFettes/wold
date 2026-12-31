@@ -1,0 +1,114 @@
+# Are the levels that turn before wold's soil lets go only an effect of its evaporation by warmth? Opened wells. Label: building
+status: building
+from: "deep_late.yaml and early_soil.yaml: Dutch sand turns 20 days before wold's soil lets go, shallow chalk 15; a cereal's thirst, or 0.71 of grass's all year, mends most of it, crops or no crops"
+idea: "hillwater's: those wells ran on evaporation by warmth, which asks too much from July to December. By the sun it would be right, and the cereal only stood in for that"
+is it so in the code: "yes. England's wells.npz holds the store's default, Thornthwaite, with TerraClimate's departures by year. The Dutch wells take Thornthwaite's average months with Makkink's departures (dutch_table.load)"
+run: |
+  WOLD_RAW_PATH with HadUK-Grid's averages of warmth, its range, sun, damp and wind; early_soil.py flow, score and after first
+  uv run --with pyogrio --with pyproj python experiments/sun_wells.py flow
+  uv run python experiments/sun_wells.py amounts, made     then score
+arms:
+  sun: "wold's own evaporation='sun', FAO-56. England: `climate.sunny` on the averages of 1981 to 2010, with the same departures by year as before. Netherlands: `table_first.by_sun`, KNMI's own months"
+  sun, passes: "with Engine(passes=2)"
+  Makkink: "KNMI's own, Dutch wells only"
+  sun, less and Makkink, less: "0.71 of it all year. Is there still a gain from less thirst once the season is right?"
+  for scale: "now; less, all year; crops: as early_soil.yaml"
+measure: "deep_late.py's delay and share of the level told; the wells kept as before"
+highest and lowest apart: "by two waves through the months read: the day of highest and of lowest water, less those of the best store that waits for nothing"
+
+seen before the forecast, no level beside the sun:
+  mm a year, Dutch sand:  # thirst; its share from July to December; water out of the soil; middle of that water's season, day of the year
+    now: [657, 0.57, 268, 34]
+    sun: [640, 0.49, 282, 18]
+    Makkink: [586, 0.48, 328, 12]
+    "sun, passes": [640, 0.49, 310, 9]
+    "less, all year": [466, 0.57, 466, 11]
+    crops: [472, "", 432, 363]
+  mm a year, chalk under 5 m: {now: [647, 0.58, 262, 24], sun: [652, 0.51, 262, 14], crops: [454, "", 411, 0]}
+  made-up wells:
+    if the sun were all: "read by warmth, Dutch sand would come 5 days early and not 20. The sun would tell 0.03 more. And less thirst all year would tell 0.08 LESS than now on Dutch sand and 0.03 to 0.06 less in England, where the real wells gave 0.058 more on Dutch sand and 0.05 on shallow chalk"
+    if less thirst were all: "read by warmth, Dutch sand 20 days early and shallow chalk 15, as the real wells are; the sun would tell 0.01 more on Dutch sand and less than now in England"
+    highest and lowest: "found within 5 days on Dutch sand and shallow chalk. On deep chalk and sandstone, where levels are flat for long, up to 10 out, and up to 22 when read by the wrong rule"
+
+marks:
+  days: "the delay by the sun at least 5 days nearer 0 on Dutch sand and on chalk under 5 m"
+  no harm: "deep chalk and sandstone not over 5 days further from 0"
+  fit: "more told than now, range above 0, on Dutch sand; and on no ground less, range below 0"
+  how much of the cereal: "on Dutch sand, the sun's gain in share told over the cereal's, 0.101; and its days over the cereal's 15. Both 0.8 or more: the cereal is EXPLAINED. Both 0.6 or less: something is LEFT. Between: in part"
+  is less thirst still asked for: "yes if `sun, less` tells more than `sun` on Dutch sand, its range above 0"
+
+forecast:
+  days: "Dutch sand -20 to -15, shallow chalk -15 to -10. MET, just"
+  no harm: "sandstone 5 to 10, deep chalk 5 to 10. MET, just"
+  fit: "+0.03 to +0.04 on Dutch sand, about 0 to 0.02 on chalk. MET"
+  of the cereal: "a third. Something is LEFT, and grass's thirst stands"
+  Makkink: "-10 days, +0.05: its year is 54 mm less"
+  sun, passes: "-5 to -10 days, +0.06"
+  sun, less: "near 0 days, +0.10, as the cereal"
+  season: "the sun brings both the highest and the lowest nearer, by 7 to 10 days each. The lowest stays the earlier one"
+
+result:  # `score`, `pairs`. Middle delay in days; share of the level told less now's, well by well; days of highest and of lowest water after the store's. Nine in ten over squares drawn again
+  Dutch sand, 401 wells:
+    now: "-20 (-20 to -20); told 0.655; highest -7, lowest -23"
+    sun: "-15 (-15 to -10); +0.026 (0.019 to 0.036); 0, -11"
+    Makkink: "-10 (-10 to -5); +0.058 (0.051 to 0.063); +1, -5"
+    "sun, passes": "-5 (-5 to 0); +0.062 (0.049 to 0.073); +1, +2"
+    "less, all year": "-5 (-5 to 0); +0.058 (0.035 to 0.074); +3, -9"
+    crops: "-5 (-5 to 0); +0.101 (0.086 to 0.110); +1, +14"
+    "sun, less": "0; +0.048 (0.022 to 0.071); +7, +10"
+    "Makkink, less": "0; +0.044 (0.017 to 0.072); +7, +18"
+  chalk under 5 m, 15 wells:
+    now: "-15 (-20 to 0); told 0.670; -8, -6"
+    sun: "-5 (-15 to 3); -0.004 (-0.013 to 0.001); 0, -5"
+    "sun, passes": "0 (-5 to 10); +0.005 (-0.009 to 0.011); +2, +6"
+    "less, all year": "0 (-5 to 5); +0.051 (0.030 to 0.070); -1, +5"
+    "sun, less": "5 (-3 to 10); +0.054 (0.033 to 0.085); +3, +6"
+  chalk deeper, 58 wells: {now: "5; told 0.719", sun: "5; -0.001 (-0.004 to 0.002)", "sun, passes": "10; -0.008 (-0.013 to -0.001)", "sun, less": "10; +0.027 (0.009 to 0.040)"}
+  sandstone, 31 wells: {now: "5; told 0.632", sun: "10; -0.005 (-0.008 to -0.002)", "sun, passes": "15; +0.006 (-0.011 to 0.012)", "sun, less": "25; -0.002"}
+  one arm over another, share told:
+    less thirst on top of the sun: "Dutch sand +0.021 (-0.010 to 0.051); chalk under 5 m +0.058 (0.039 to 0.098); chalk deeper +0.023 (0.008 to 0.038); sandstone -0.007 (-0.019 to 0.025)"
+    less thirst on top of Makkink: "Dutch sand -0.012 (-0.033 to 0.014)"
+    passing rain on top of the sun: "Dutch sand +0.032 (0.023 to 0.037), better at 93 %; no other ground"
+marks met:
+  days: "MET. 5 days nearer on Dutch sand, 10 on shallow chalk"
+  no harm: "MET, just: sandstone 5 further, deep chalk none"
+  fit: "MISSED by a hair. Told more on Dutch sand; but on sandstone 0.005 less, its range below 0"
+  how much of the cereal: "0.26 of what it told and 5 of its 15 days, on Dutch sand. Something is LEFT"
+  is less thirst still asked for: "NOT SHOWN on Dutch sand, for its range crosses 0. On chalk, which the mark did not name, it is"
+season: >
+  The sun mends the highest water fully on Dutch sand, from 7 days early to 0, and half of the lowest, from 23 early to 11. Passing rain mends the other half of the lowest.
+  On shallow chalk it mends the highest, 8 days early to 0, and not the lowest, 6 to 5. Each is good to some 5 days
+amounts:
+  out of the soil, mm a year:  # grass
+    Dutch sand: {now: 268, sun: 282, "sun, passes": 310, Makkink: 328, crops: 432, "less, all year": 466, "sun, less": 475}
+    chalk under 5 m: {now: 262, sun: 262, "sun, passes": 278, "less, all year": 400, "sun, less": 397}
+    chalk deeper: {now: 252, sun: 252, "sun, passes": 263, "less, all year": 375, "sun, less": 373}
+    sandstone: {now: 222, sun: 230, "sun, passes": 243, "less, all year": 358, "sun, less": 365}
+  measured, England: "rivers under 800 mm of rain: by the sun the engine loses 45 mm a year too much, 3 at the 12 basins without towns; by warmth 29 (sun_wind_evaporation.yaml). Less thirst gives 121 to 135 mm more water, so some 80 to 130 too much. As a rule for the year's water it is wrong there"
+  measured, Dutch sand: "no river or box of its own is held here. The nearest box, St. Arnold's grass on sand just over the border, gave 420 mm, sheltered by trees; its oak 287 (the librarian's summer-water-1). The two are too far apart to choose by"
+verdict: >
+  In part. Evaporation by warmth is a true cause of the early levels and about a quarter to a third of what the cereal mended on Dutch sand. It is not the whole.
+  On Dutch sand the sun with passing rain does about all that less thirst did, highest and lowest within 2 days, at 310 mm a year and not 466. There grass's thirst no longer needs cutting.
+  And with the season right, a wait of 6 to 9 days a metre below the roots shows on Dutch sand, which deep_late.yaml had not found.
+  On chalk it does: the sun moves the date and tells no more of the level, and less thirst still tells more. But its yearly water is refused by the rivers, so on chalk it too stands in for something not yet found
+what is then an effect of the default evaporation:
+  early_soil.yaml: "of the 20 days on Dutch sand 5, by Makkink 10; of the 15 on shallow chalk 10. The reading that grass drinks too much from August to November: true of the season, which the sun mends. Not shown of the year's sum"
+  deep_late.yaml: "the early levels, by as much. And its verdict on Dutch sand, 'not shown', falls: see below. Chalk stands"
+the wait below the roots, asked again:  # `deeper`, after the score. Days of delay for each metre deeper, height over water given
+  Dutch sand: {now: "2.5 (0.6 to 5.0)", sun: "7.7 (6.4 to 9.4)", "sun, passes": "7.4 (5.5 to 9.1)", Makkink: "8.9 (6.8 to 11.1)"}
+  with plants let draw on the table: {now: "-0.7 (-4.1 to 3.9)", sun: "5.7 (2.8 to 10.4)", "sun, passes": "7.5 (5.0 to 11.2)", Makkink: "7.9 (5.3 to 10.4)"}
+  by depth, by the sun: "-20 days under 0.75 m, -15 to 1.25, -10 to 2, 0 beyond"
+  with none planted: "by the sun, nine tries of three arms, -0.2 to 0.5; 5 a metre comes back as 4.3 to 6.8"
+  chalk: {now: "0.23 (0.05 to 0.45)", sun: "0.23 (-0.06 to 0.48)", "sun, passes": "0.08 (-0.04 to 0.52)"}
+  so: "water does wait between the roots and the table in Dutch sand, 6 to 9 days for each metre. Evaporation by warmth hid it. It was looked for after the score, on wells all seen, so a lead"
+  its name is in doubt: "the lowest water moves 7 days a metre and the highest under 3, and ground over a wet foot gives no wait above 2 m. Soil kept moist by near water would do as much (unread_wells.yaml)"
+  what it does not do: "it makes deep tables later, and wold's shallow ones are still the early ones. A wait alone would not mend those"
+limits:
+  - "all wells seen, and the sun had been tried on 500 of the Dutch ones before (table_first.yaml)"
+  - "the better showing of `sun, passes` was one of eight arms. It was foretold at -5 to -10 days and +0.06, and `passes` missed its own mark in England under warmth"
+  - "15 wells of shallow chalk"
+  - "England's sun has average months of 1981 to 2010 with TerraClimate's departures by year"
+  - "the cereal still tells the most, 0.032 over `sun, passes` on Dutch sand, though it puts the lowest water 14 days off"
+against the forecast:
+  right: "days on Dutch sand, no harm, a third of the cereal, Makkink's -10 and +0.05, `sun, passes`; the highest and lowest both nearer, the lowest still early"
+  wrong: "the fit in England, 0 to 0.02 foretold and 0 or less found. `sun, less` tells half of what I said on Dutch sand"

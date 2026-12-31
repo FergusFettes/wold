@@ -58,14 +58,15 @@ after, chosen with the result in sight:  # `after`
     sandstone: "2 comes back as 1.9 to 2.4, always above 0; 0.5 comes back as 0.3 to 0.8, not always above 0"
     limestone: "at the looser fit, 0.5 comes back as 0.64 to 0.67"
     Dutch sand: "2 comes back as 3.2 to 4.8, and 5 as 4.7 to 7.1: too large by half and more"
-  chalk, other cuts: "0.21 (-0.04 to 0.49) at a fit of 0.3, 0.11 (-0.06 to 0.73) at 0.7, 0.13 (0.00 to 0.33) deeper than 5 m, 0.23 (0.03 to 0.45) with plants let in"
+  chalk, other cuts: "0.21 (-0.04 to 0.49) at a fit of 0.3, 0.11 (-0.06 to 0.73) at 0.7, 0.13 (0.00 to 0.33) deeper than 5 m, 0.41 (0.03 to 0.61) with plants let in, 79 wells"
 
 verdict: >
-  No layer worth the name on chalk: 0.2 days a metre, half a day at most, so some two weeks between a table at 2 m and one at 70. On sandstone cannot be told: most wells wait for nothing, two deep ones wait five or six months. On limestone too few.
+  No layer worth the name on chalk: 0.2 days a metre, half a day at most, or 0.4 and 0.6 with plants let in: some two to four weeks between a table at 2 m and one at 70. On sandstone cannot be told: most wells wait for nothing, two deep ones wait five or six months. On limestone too few.
   On Dutch sand not shown, and at most some ten days at depths under 3 m
 what it means for wold: >
   A wait below the roots is not what makes a shallow table late. The Dutch levels turn some 20 days BEFORE wold's soil lets its water out, and those of shallow chalk wells 10 days before, so a wait there would put wold further out.
   Why they come early was not tried here. Either wold's soil lets go too late, or water passes by it, or both; letting plants draw on the table does not mend it
+corrected, 31 December 2026: "chalk with plants let in was first given as 0.23 (0.03 to 0.45). England's thirst had gone in as a ratio to its mean and not in mm, so nothing was let in there. Sandstone the same way: 1.31 (-0.37 to 5.97), still cannot be told. The score and the Dutch lines never used it"
 limits:
   - "less than half of the sandstone wells, and a third of the limestone, move as any store filled by wold's outflow would. The rest are left out, and late wells could be among them"
   - "chalk may pass pressure on at once while the water itself takes years. The level tells of pressure, which is what wold's table needs"
@@ -74,3 +75,4 @@ limits:
 against the forecast:
   right: "chalk small and near 0.4 (0.23); limestone cannot be told"
   wrong: "sandstone, 1 foretold and none seen in most wells. Dutch sand met its mark at 2.5 for 3 foretold, but does not stand. The shallow delays were foretold near 0 and are 10 to 20 days early"
+note, 31 December 2026: "all of this ran on evaporation by warmth, the default. Part of the early levels is its effect: 5 of 20 days on Dutch sand, 10 of 15 on shallow chalk (sun_wells.yaml). The verdict on Dutch sand FALLS: with the sun, Makkink, or the sun and passing rain the delay grows by 7.7, 8.9 and 7.4 days a metre, ranges from 5.5 up; it stands when plants may draw on the table, and wells with no delay planted do not give it. So water does wait there, some 20 days between a table at half a metre and one at 2 to 5 m. Chalk's 0.23 stands, now with 0 in its range; sandstone cannot be told still"

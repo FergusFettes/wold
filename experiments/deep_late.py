@@ -48,7 +48,7 @@ def english():
     named = [next((k for k, v in NAMED.items() if any(x in at[i]["aquifer"].lower() for x in v)), "") for i in ids]
     rock = np.array([n or r for n, r in zip(named, d["rock"].astype(str), strict=True)])
     tight = np.isin(d["cover"], TIGHT) | ((rock != d["rock"]) & np.isin(d["rock"], ("mudstone_shale", "siltstone_heterolithic", "unconsolidated_tertiary")))
-    np.savez(OUT / "england.npz", id=ids, square=[at[i]["square"] for i in ids], rock=rock, tight=tight, flow=flow, pet=np.swapaxes(d["year_pet"][:, w].astype(float), 0, 1), depth=datum - np.nanmean(level, (1, 2)), level=level - datum[:, None, None], over=[float(place[i]["over_river_m"] or "nan") for i in ids])
+    np.savez(OUT / "england.npz", id=ids, square=[at[i]["square"] for i in ids], rock=rock, tight=tight, flow=flow, pet=np.stack([weather.year(y)["pet"].reshape(len(w), 12) for y in range(len(r.years))], 1), depth=datum - np.nanmean(level, (1, 2)), level=level - datum[:, None, None], over=[float(place[i]["over_river_m"] or "nan") for i in ids])
 
 
 def dutch(name):
