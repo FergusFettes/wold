@@ -45,3 +45,26 @@ what else feeds summer rivers: # `bound`, from the sets' descriptions
 limits:
   - "`old` means what leaves wold's soil in the cool half-year. Snow lying into spring is in it"
   - "one kind of new water only: a fixed share of all rain. If only cloudbursts go by, months cannot show it"
+
+# Below here: written after the one reading, 31 December 2026, with hillwater's GO, as frozen in f825f69
+result:
+  verdict: "NO ANSWER in all three sets. Neither soil fits anywhere: left over is 3.6 to 14.4 where under 3 was asked. The shares are printed below and mean nothing"
+  Germany, 341:       {wold's soil: {old: 0.00, new: 0.00, steady: 1.00, left over: 14.4}, less thirsty: {old: 0.00, new: 0.00, steady: 1.00, left over: 11.0}}
+  Denmark, 70:        {wold's soil: {old: 0.05, new: 0.95, steady: 0.00, left over: 7.8}, less thirsty: {old: 0.14, new: 0.29, steady: 0.57, left over: 3.6}}
+  dry Britain, 48:    {wold's soil: {old: 0.00, new: 0.80, steady: 0.20, left over: 6.3}, less thirsty: {old: 0.00, new: 0.74, steady: 0.26, left over: 5.6}}
+  told, Germany with few towns, 167: {left over: [8.3, 7.8]}
+  told, wet Britain, 89: {left over: [7.2, 8.0]}
+against_forecast: "Germany no answer, given 1 in 2. Denmark no answer, given 1 in 3. For dry Britain I named old at 1 in 2 and gave no odds on no answer: an omission"
+seen_after: # the signs themselves, middle river. No rule rests on them
+  measured, winter before / winter before that / month's rain / rain of the month before:
+    Germany: [0.13, 0.00, 0.40, 0.27]
+    Denmark: [0.15, 0.09, 0.28, 0.24]
+    dry Britain: [0.08, 0.06, 0.30, 0.15]
+  what no made kind does, with wold's soil:
+    rain of the month before: "0.24 to 0.27 abroad and 0.15 in dry Britain. The four kinds give 0.08 to 0.15 abroad and 0.05 to 0.07 in dry Britain: about half"
+    winter before: "0.13, 0.15 and 0.08. The kinds give 0.20 to 0.41, 0.18 to 0.35 and 0.17 to 0.38: real rivers follow the winter less than any of them"
+  a thought and no finding: "summer rain that reaches the river over weeks, not at once, would raise the second sign. My `new` could not do that: it sends over half through in its own month. Errors in wold's winter outflow would also weaken the link to winter, so this is no proof against old water. To be tried only with a freeze of its own"
+follows:
+  - "nothing changes in wold. Neither a longer wait nor a way past the soil has been shown"
+  - "this method is not to be read again on these rivers with other kinds until something from outside says which: a lysimeter's summer seepage, or the age of summer water"
+  - "design B, daily flow, waits for hillwater and the librarian"
