@@ -141,6 +141,20 @@ def test_water_waits_once():
         rivers.cut(None, waits="thrice")
 
 
+def test_the_command_says_which_evaporation_the_lines_are_cut_on(monkeypatch, tmp_path):
+    """`recorded` has evaporation by the sun, `once` and `twice` by warmth."""
+    told = []
+    monkeypatch.setattr(rivers, "cut", lambda raw, box, kept=None, waits=None: told.append((box, waits)) or type("N", (), {"save": lambda self, p: None})())
+    monkeypatch.setattr("wold.sources.Raw.default", lambda download: None)
+    out = str(tmp_path / "a.npz")
+    rivers.main([out])
+    rivers.main([out, "0", "0", "1000", "1000", "--waits", "recorded"])
+    assert told == [(rivers.BRITAIN, "once"), ((0, 0, 1000, 1000), "recorded")]
+    for bad in ([out, "0", "0"], [out, "--waits", "sun"]):
+        with pytest.raises(SystemExit):
+            rivers.main(bad)
+
+
 def test_recorded_years_give_the_average_year_when_none_differs():
     """Wet and dry years by turns let more water go than an average year: a dry soil cannot give what it lacks."""
     m = np.arange(12)

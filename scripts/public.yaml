@@ -50,6 +50,8 @@ in:
   - scripts/toy_grass.py
   - scripts/store_numbers.py
   - scripts/national_summary.py
+  - experiments/bog_water.py
+  - experiments/bog_water.yaml
   - experiments/groundwater/
   - experiments/deep_store.*
   - experiments/coast_rain.*
