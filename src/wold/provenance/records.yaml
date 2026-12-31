@@ -1108,6 +1108,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - sources.ground.cropped
   - sources.climate._uk
   - sources.climate.hadukgrid
+  - sources.climate.chelsa_url
   - sources.climate.chelsa_v21
   - sources.climate.chelsa_trace21k
   - engine.core.Engine.settings
