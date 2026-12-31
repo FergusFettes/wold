@@ -1,10 +1,11 @@
 """Bog initiation timing, peat depth, and spatial map under asymptotic soil clogging (Maier & van Meerveld 2021)
 and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using library settings in `wold.history.peat.bogs` (bog_starts.yaml).
 
-uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N]
+uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N] [till=stored|coarsest|first]
     SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
+uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
 uv run python experiments/bog_starts.py replay
 uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
 
@@ -35,7 +36,7 @@ from wold.engine.held import PERCH_DEPTH_M
 from wold.engine.params import COVER_TEXTURE, ROCK_TEXTURE
 from wold.history import nation, peat
 from wold.history.guard import BRITAIN, LAID, before
-from wold.sources.ground import BEDROCK, DRIFT_UNITS, SUPERFICIAL, flows
+from wold.sources.ground import BEDROCK, DRIFT_UNITS, SOIL_TEXTURE, SUPERFICIAL, flows, part_till
 from wold.store import fetch
 from wold.settings import PROFILES
 
@@ -52,6 +53,26 @@ EMP_AGES = np.array([11000, 10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 200
 EMP_CDF = np.array([0, 0, 0, 4, 5, 6, 9, 11, 13, 14, 14]) / 14
 SAVED = Path(__file__).with_suffix(".csv")
 SLOPE_BINS = ((0, 3), (3, 6), (6, 10), (10, 15), (15, 20), (20, 90))
+
+
+def till_counts(store, countries):
+    """Count mapped till by country and texture, without reading peat observations."""
+    f = fetch(BRITAIN, "open", store, groups=("static",)).fields
+    till, clayey = (DRIFT_UNITS.index(k) for k in ("till", "clayey_till"))
+    r, c = np.where(np.isin(f["drift_unit"], [till, clayey]))
+    scots = pan_nation.scotland(countries, np.column_stack((r, c)))
+    first, coarse = (f[k][r, c] for k in ("texture_first", "texture_coarsest"))
+    raw = np.full(len(r), till)
+    old, new = (part_till(raw, t) == clayey for t in (coarse, first))
+    north = 1229 - r
+    build = np.zeros_like(f["drift_unit"], dtype=bool)
+    build[tuple(np.load(peat_sample.PICKED)["at"].T)] = True
+    for name, on in {"Scotland": scots, "England and Wales": ~scots,
+                     "Scotland 650-950 km north": scots & (north >= 650) & (north < 950),
+                     "build Scotland": build[r, c] & scots, "build England and Wales": build[r, c] & ~scots}.items():
+        print(name, on.sum(), "first clay loam", (first[on] == SOIL_TEXTURE.index("clay_loam")).sum(),
+              "coarsest sandy loam", (coarse[on] == SOIL_TEXTURE.index("sandy_loam")).sum(),
+              "clayey before/after", old[on].sum(), new[on].sum())
 
 
 def _parse(arm: str):
@@ -218,6 +239,7 @@ def _one(args):
 
 def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=False):
     t0 = time.time()
+    till = next((a.split("=")[1] for a in arms if a.startswith("till=")), "stored")
     few = [int(a.split("=")[1]) for a in arms if a.startswith("squares=")]
     arms, seeds = [a for a in arms if "=" not in a], [int(v) for v in seeds.split(",")]
 
@@ -257,7 +279,7 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
     s_all = np.unique(np.r_[s_map, s_base, s_probe])
     r, c = at_all[s_all].T
     f = before(store)
-    ft = tight_leak.ground(store)
+    ft = tight_leak.ground(store, till=till)
     parts_f = fetch(BRITAIN, "open", store, groups=("parts",)).fields
     elev = fetch(BRITAIN, "open", store).fields["elevation"][r, c]
     way = parts_f["part_to_hollow"][r, c].astype(float)
@@ -331,6 +353,7 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
 
             np.savez_compressed(
                 out,
+                till=till,
                 arms=np.array(arms),
                 seeds=np.array(seeds[: a + 1]),
                 s_map=s_map,
@@ -437,7 +460,7 @@ def score(path, store, ways, countries, out):
     if len(z["s_map"]) != len(np.load(peat_sample.PICKED)["square"]):
         print(f"\nSkipping full 7,971-square map score (file has {len(z['s_map'])} squares).")
         return
-    g = pit_layer.Ground(path, store, ways, countries)
+    g = pit_layer.Ground(path, store, ways, countries, till=str(z.get("till", "stored")))
     np.testing.assert_array_equal(z["at_map"], g.at)
     rm, cm = g.at.T
     assert (pm["part"][rm, cm] == 1).all()
@@ -480,7 +503,7 @@ def score(path, store, ways, countries, out):
             text = [f"warm squares worth {b0[~cool].sum():.2f}"]
             for k, (on, t, cut) in parts.items():
                 b, i = (b0 if cut == peat.BOG_M else b_deep), np.flatnonzero(on)
-                line = f"{k} {100*b[i].mean():.1f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"
+                line = f"{k} {100*b[i].mean():.3f}% ({b[i].sum():.0f}/{t[i].sum():.0f}) wet {lead(b, t, i, g.wet):+.1f} cdr {lead(b, t, i, cold['drained']):+.1f}"
                 if k in ("all", "E&W deep"):
                     two = np.array([(lead(b, t, j, g.wet), lead(b, t, j, cold["drained"])) for w in draws for j in [w[on[w]]]])
                     line += " " + str(np.nanpercentile(two, [5, 95], axis=0).T.round(1).tolist())
@@ -503,4 +526,4 @@ def score(path, store, ways, countries, out):
 
 
 if __name__ == "__main__":
-    {"replay": replay, "save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"till": till_counts, "replay": replay, "save": save, "mark": mark, "grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
