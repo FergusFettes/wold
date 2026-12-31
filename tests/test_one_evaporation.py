@@ -129,3 +129,18 @@ def test_every_default_is_the_one_name():
         assert inspect.signature(f).parameters["evaporation"].default == air.USUAL, f
     assert inspect.signature(rivers.cut).parameters["waits"].default == {"warmth": "once", "sun": "recorded"}[air.USUAL]
     assert PROFILES["release"].evaporation == air.USUAL
+
+
+@pytest.mark.parametrize("asked, of", [("sun", 0.7), ("warmth", 1.0)])
+def test_streams_swing_by_the_one_asked_for(lit, tmp_path, monkeypatch, asked, of):
+    from wold.engine import stream
+
+    got = []
+    monkeypatch.setattr(stream, "beside", lambda lines, raw, out: (np.full((240, 240), 25.0), np.ones((240, 240))))
+    monkeypatch.setattr(stream, "flow_swing", lambda tas, pr, pet, record: got.append(pet) or np.ones((2, 12)))
+    (tmp_path / "lines").touch()
+    places, _ = site.read_cells(lit[2], BOX.bounds, np.array([3]), np.array([3]))
+    stream.limits(places, BOX.bounds, 1000, [3], [3], None, tmp_path / "lines", lit[2], None, evaporation=asked)
+    f = fetch(BOX.bounds, "open", lit[0]).fields
+    pick = stream.some(np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1) & (f["land_fraction"] > 0.5))
+    np.testing.assert_allclose(got[0], of * f["pet"][pick[:, 0], pick[:, 1]], rtol=1e-6)

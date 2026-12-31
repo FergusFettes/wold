@@ -314,3 +314,14 @@ def test_cells_pass_through_daily_snow_forcing_when_enabled(made, with_peat):
     assert daily["snow_days"].shape == daily["water_depth"].shape
     assert daily["snow_bare"].shape == daily["water_depth"].shape
     assert (daily["snow_days"] >= 0).all() and (daily["snow_bare"] >= 0).all() and daily["snow_days"].sum() > 0
+
+
+def test_cells_take_the_stores_evaporation_that_their_squares_go_by(made):
+    f, squares = made
+    f["cells"]["pet_sun"], f["cells"]["pet"] = 0.7 * f["cells"]["pet"], np.full_like(f["cells"]["pet"], np.nan)
+    known = type("Known", (), {"evaporation": "sun", "__call__": lambda self, y, r, c: None})()
+    g = FineGround(squares(False, weather=known), "cells", BOX)
+    np.testing.assert_array_equal(g.fields["pet"], f["cells"]["pet_sun"][g.at])
+    del f["cells"]["pet_sun"]
+    with pytest.raises(ValueError, match="no evaporation by the sun"):
+        FineGround(squares(False, weather=known), "cells", BOX)
