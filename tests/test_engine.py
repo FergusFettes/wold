@@ -821,6 +821,23 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
             parted(p, [(np.full(3, bad), 0.3, 1.0)])
 
 
+def test_bare_chalk_gets_no_layer_and_other_ground_keeps_its_own():
+    p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), rock=["chalk", "chalk", "limestone"])
+    unknown = perched(replace(p, rock=None))
+    q = perched(p, cover=["none_mapped", "till", "none_mapped"])
+    n = len(p.habitats)
+    np.testing.assert_array_equal(q.area[0, :n], p.area[0])
+    assert (q.area[0, n:] == 0).all()
+    np.testing.assert_array_equal(q.area[1:], unknown.area[1:])
+    np.testing.assert_array_equal(perched(p, cover=np.array(["head_colluvium"] * 3)).area[0], q.area[0])
+    with pytest.raises(ValueError, match="cover"):
+        perched(p)
+    with pytest.raises(ValueError, match="unknown loose deposit"):
+        perched(p, cover=["bare", "till", "till"])
+    no_chalk = replace(p, rock=["limestone"] * 3)
+    np.testing.assert_array_equal(perched(no_chalk).area, unknown.area)
+
+
 def test_ground_over_a_layer_can_become_a_bog_run_by_run():
     """Peat growing reshapes the ground by the run; the layer, which does not, must still be read (found by perched_bogs.py grow)."""
     p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), bog=np.zeros(3, bool))

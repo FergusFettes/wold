@@ -12,7 +12,7 @@ import numpy as np
 
 from ..store import fetch, load_manifest
 from .core import BANK, Places
-from .held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, perch_shares
+from .held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, lets_through, perch_shares
 from .params import (
     COARSE_RAIN_MM,
     COVER_TEXTURE,
@@ -151,10 +151,11 @@ def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
     return replace(p, **out, habitats=names, perch=layer(1), perch_leak=layer(2))
 
 
-def perched(p: Places, middle: float = PERCH_MIDDLE[1]) -> Places:
+def perched(p: Places, middle: float = PERCH_MIDDLE[1], cover: Sequence[str] | None = None) -> Places:
     """The places with dry land parted by the layer of `held.perch_shares`, at its depth and leaks, by each place's mean slope.
     Needs `slope`, rise over run, and the `to_channel` the engine's layer asks for. Ground the rule leaves free stays as it was,
-    but any `perch` layer the places already carry is replaced by this one, not kept beside it."""
+    but any `perch` layer the places already carry is replaced by this one, not kept beside it.
+    Bare chalk gets no layer. Where the places name chalk as their rock, `cover` must name the loose deposit over each: `read`'s fields have it."""
     if p.slope is None:
         raise ValueError("ground over a layer needs `slope`, rise over run")
     slope = np.broadcast_to(np.asarray(p.slope, float), p.area.shape)
@@ -162,7 +163,12 @@ def perched(p: Places, middle: float = PERCH_MIDDLE[1]) -> Places:
         raise ValueError("ground over a layer needs finite slope")
     total = p.area.sum(1)
     tan = np.divide((slope * p.area).sum(1), total, out=np.zeros_like(total), where=total > 0)
-    return parted(p, [(s, PERCH_DEPTH_M, leak) for s, leak in zip(perch_shares(tan, middle), PERCH_LEAKS, strict=True)])
+    shares = perch_shares(tan, middle)
+    if p.rock is not None and "chalk" in p.rock:
+        if cover is None or len(cover) != len(p.names):
+            raise ValueError("a layer under chalk needs `cover`, the loose deposit over each place")
+        shares = np.where(lets_through(p.rock, cover), 0.0, shares)
+    return parted(p, [(s, PERCH_DEPTH_M, leak) for s, leak in zip(shares, PERCH_LEAKS, strict=True)])
 
 
 def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:

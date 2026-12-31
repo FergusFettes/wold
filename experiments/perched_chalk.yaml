@@ -1,0 +1,16 @@
+# Hill soil's layer on bare chalk (issue #159). The fault was found by the geographer's review of 31 December 2026
+status: building
+issue: 159
+question: "`engine.site.perched`, an option that is off, wets bare chalk more than till. Pits say the reverse. Does giving bare chalk no layer mend it, and change nothing else?"
+pits: "building pits of the National Soil Inventory, off floodplain and riverbank, share gleyed within 40 cm: bare chalk 3 % of 201, till 56 %, bare limestone 33 %. Nothing is fitted to them"
+rule: >
+  Chalk with no till, clay, silt or peat over it gets no layer. This is `sources.ground.bare_chalk`, which was there before. Where chalk is named and what lies over it is not,
+  `perched` now stops and asks for `cover`. Where no rock is named it does as before
+result:  # perched_chalk.py: 500 squares a kind, average year, grass. Share of hill land with water within 0.5 m, December to March, at the low, middle and high leak
+  bare chalk: {before: [0.54, 0.44, 0.35], after: [0.01, 0.01, 0.01]}
+  chalk under sand and gravel: {before: [0.22, 0.19, 0.15], after: [0, 0, 0]}   # 12 % of 17 pits gleyed
+  chalk under till: {before: [0.08, 0.06, 0.05], after: [0.08, 0.06, 0.05]}
+  bare limestone: {before: [0.57, 0.47, 0.38], after: [0.57, 0.47, 0.38]}
+  till: {before: [0.39, 0.33, 0.27], after: [0.39, 0.33, 0.27]}
+  bare mudstone: {before: [0.64, 0.53, 0.42], after: [0.64, 0.53, 0.42]}
+so: "chalk is mended. Limestone still comes out wetter than till, 47 % to 33 %, where the pits have 33 % and 56 %. It is left, as a third of its pits are gleyed and no map here tells which"
