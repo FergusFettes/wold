@@ -37,9 +37,8 @@ def held(told: dict) -> bool:
     return all(n > 0 and abs(a - b) <= MOST[k][2] for k, (n, a, b) in told.items())
 
 
-def run(level, data):
-    from wold import habitat
-    from wold.engine import Engine
+def dealt():
+    """MANY squares by lot: their air by the sun, their recorded years and the store's places."""
     from wold.engine.site import read_cells
     from wold.grid import Grid
     from wold.history.guard import BRITAIN
@@ -60,7 +59,15 @@ def run(level, data):
     air = f["tas"][row, col].astype(float), f["pr"][row, col].astype(float), pet[row, col].astype(float)
     years = haduk_years(raw, col * 1000 + 500.0, (ok.shape[0] - 1 - row) * 1000 + 500.0, f["dtr"][row, col].astype(float))
     p, _ = read_cells(STORE, BRITAIN, row, col)
-    e = Engine(replace(p, to_channel=to_channel(NETWORK, np.c_[row, col])), ["detailed"], ["simple"], ["off"], cover="grass")
+    return air, years, replace(p, to_channel=to_channel(NETWORK, np.c_[row, col]))
+
+
+def run(level, data):
+    from wold import habitat
+    from wold.engine import Engine
+
+    air, years, p = dealt()
+    e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass")
     told = apart(habitat.runoff(*air[1:]), sent(e, air, years).sum(1), air[1].sum(1))
     gap = {k: a - b for k, (_, a, b) in told.items()}
     return dict(value=gap["under 800 mm"], unit="mm a year, the formula's less the engine's, under 800 mm of rain", n=MANY, passed=held(told), parts={k: {"squares": n, "formula": a, "engine": b} for k, (n, a, b) in told.items()})
