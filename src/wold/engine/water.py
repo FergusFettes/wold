@@ -328,7 +328,7 @@ class PatchRule(NamedTuple):
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule):
+def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False):
     """Time by cell. Only the larger patch can give more than half cover.
 
     Depths on each patch are local mm of water. Unused melt on bare ground
@@ -356,9 +356,10 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule):
                 temp = t[k, j] + spread * noise[k, d]
                 wet = p[k, j] * rain[k, d]
                 fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
+                loose = min(1.0, max(0.0, (T_RAIN - temp) / T_RAIN)) if taper else 1.0
                 # Moving x mm off the exposed patch increases the gap by x / shelter.
                 moved = min(
-                    fall * transfer[j], shelter * max(0.0, relief - (drift - bare))
+                    fall * transfer[j] * loose, shelter * max(0.0, relief - (drift - bare))
                 )
                 bare += fall - moved
                 drift += fall + moved * (1 - shelter) / shelter
@@ -432,7 +433,7 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays):
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False):
     """Stateful habitat-level daily two-patch snow step for the engine.
 
     `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
@@ -471,7 +472,8 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                     temp = tm + spread * noise[m, d]
                     wet = pm * rain[m, d]
                     fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
-                    moved = min(fall * tr, shelter * max(0.0, relief - (dr - b)))
+                    loose = min(1.0, max(0.0, (T_RAIN - temp) / T_RAIN)) if taper else 1.0
+                    moved = min(fall * tr * loose, shelter * max(0.0, relief - (dr - b)))
                     b += fall - moved
                     dr += fall + moved * (1.0 - shelter) / shelter
                     th = mr * max(temp, 0.0)

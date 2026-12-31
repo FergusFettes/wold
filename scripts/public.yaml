@@ -227,6 +227,7 @@ in:
   - experiments/sloped_table.py
   - experiments/sloped_table.yaml
   - experiments/rain_passes.yaml
+  - experiments/rain_passes.py
   - experiments/water_drops.yaml
   - experiments/wet_ground.py
   - experiments/wet_ground_fetch.py
@@ -244,6 +245,9 @@ in:
   - experiments/flat_slope.yaml
   - experiments/floods.yaml
   - experiments/snow_days.py
+  - experiments/snow_build.py
+  - experiments/snow_drifts.py
+  - experiments/snow_stations.py
   - experiments/peat_nation.yaml
   - experiments/cell_height.*
   - experiments/arran_cells.*

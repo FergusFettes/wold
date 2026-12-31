@@ -29,7 +29,7 @@ from snow_days import LEAST_MM, OFF, SHARE, SPREAD, YEARS, drawn, winter
 
 from wold import rivers
 from wold.engine.params import VALUE
-from wold.engine.water import T_RAIN, PatchRule, SnowDays, snow_patches
+from wold.engine.water import SNOW_TRANSFER, T_RAIN, PatchRule, SnowDays, snow_patches
 
 ROOT = Path(__file__).parents[1]
 SEEDS = range(3)
@@ -230,7 +230,7 @@ def basins(path, folder, mode=None):
     compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score, mode)
 
 
-def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, hill_lift=None, snow_transfer=0.6):
+def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, hill_lift=None, snow_transfer=SNOW_TRANSFER, taper=False):
     """One settling year, then ten scored. Zero heights explicitly switch off exposure."""
     from wold.engine import Engine, Places
 
@@ -239,7 +239,7 @@ def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, h
     heights = np.zeros_like(elevation) if uniform else elevation
     lift = None if (uniform or hill_lift is None) else hill_lift
     p = Places(["c"] * n, ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=heights, hill_lift=lift)
-    e = Engine(p, ["fine"], [table], ["off"], cover=cover, snow=snow, snow_seed=seed, snow_relief=relief, snow_transfer=snow_transfer)
+    e = Engine(p, ["fine"], [table], ["off"], cover=cover, snow=snow, snow_seed=seed, snow_relief=relief, snow_transfer=snow_transfer, snow_taper=taper)
     e.year(clim)
     q = np.zeros((n, 12))
     days, depth = np.zeros(n), np.zeros(n)
@@ -468,7 +468,7 @@ def normals(store, mode=None):
                 print(cover, label, seed, np.round(days, 2), np.round(cm, 2), flush=True)
 
 
-def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True):
+def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True, taper=False):
     """Score Engine(snow='drifts' | 'drifts_wet') directly on the 195 build gauges."""
 
     rows = {r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"}
@@ -516,10 +516,10 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True)
             out[name] = (np.median(miss), np.median(miss[low]), np.median((model / real)[low]), model[findhorn])
         return out
 
-    def run_arm(snow, seed=0, relief=240.0, use_elev=True, use_lift=False, transfer=0.6):
+    def run_arm(snow, seed=0, relief=240.0, use_elev=True, use_lift=False, transfer=SNOW_TRANSFER):
         qs = {}
         for tbl in ("simple", "off"):
-            q, days_yr, bare_cm = snow_run(clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev, hill_lift=hl if use_lift else None, snow_transfer=transfer)
+            q, days_yr, bare_cm = snow_run(clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev, hill_lift=hl if use_lift else None, snow_transfer=transfer, taper=taper)
             qs[tbl] = rivers.to_year(q, yr_runoff)
         return score(qs["simple"], qs["off"]), days_yr, bare_cm
 

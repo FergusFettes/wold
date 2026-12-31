@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "fa10f9fa5771"  # scripts/compiled_with.py
+_COMPILED_WITH = "93bcdf86cc0b"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -790,6 +790,7 @@ class Engine:
     roots_first: str = "never"  # of two layers of soil: where roots draw before what the soil cannot hold spills, which makes a whole month nearly exact in one step. "never", "free ground" (no floor under it) or "everywhere"
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
     snow_transfer: float = eq.SNOW_TRANSFER  # fraction of fresh snow moved at full exposure
+    snow_taper: bool = False  # reduce drifting above freezing to zero at the rain threshold
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
@@ -1195,7 +1196,7 @@ class Engine:
             excess = np.minimum(self._snow_excess, np.maximum(s["snow"], 0.0) / eq.SNOW_SHELTER)
             bare = np.ascontiguousarray(s["snow"] - eq.SNOW_SHELTER * excess, float)
             drift = np.ascontiguousarray(s["snow"] + (1.0 - eq.SNOW_SHELTER) * excess, float)
-            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather)
+            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper)
             self._snow_excess = np.where((self._soil > 0)[:, None, None], np.maximum(drift - bare, 0.0), 0.0)
             self.snow_days, self.snow_bare = cover, bare_depth
             delta = p_net - liquid
