@@ -11,14 +11,18 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from error_bars import HILL_M, NAMES, law, load, ranges, spread, spread_leak
+from error_bars import HILL_M, NAMES, TWO, law, load, ranges, spread, spread_leak
 
 from wold.engine.core import _look
+from wold.history import peat
 from wold.history.climate import _between
 
 AGES = (0, 6000, 9000)
 FEATURES = ("leak", "side", "young", "thin", "depth", "tan", "way", "sy", "k", "spare", "spare_bog", "summer", "rain", "tas", "off", "off_to", "flux", "beside", "warm_now", "warm_6", "warm_9", "wet_6", "wet_9", "dry_9", "growth", "litter", "washed", "t")
 DOWN, UP = ("leak", "side", "flux", "beside", "warm_now", "t"), ("spare", "spare_bog")
+if TWO:
+    FEATURES = (*(k for k in FEATURES if k not in ("thin", "t")), "thin_days", "deep_days", "bare", "full_0.05", "full_0.4", "full_1", "full_3", "t")
+    DOWN, UP = (*DOWN, "bare"), (*UP, "thin_days", "deep_days")
 
 
 def table(g, i, k, v, log_leak, t):
@@ -26,7 +30,14 @@ def table(g, i, k, v, log_leak, t):
     n, f = len(i), {}
     high = 1 + (v["rain"] - 1) * np.clip(g["elevation"][i] / HILL_M, 0, 1)
     pr, pet = g["pr"][i].sum(1) * high, g["sun"][i].sum(1)
-    f["leak"], f["side"], f["young"], f["thin"], f["depth"] = log_leak, np.log(v["side"]), np.log(v["young"]), np.log(v["thin"]), v["depth"]
+    f["leak"], f["side"], f["young"], f["depth"] = log_leak, np.log(v["side"]), np.log(v["young"]), v["depth"]
+    if TWO:
+        f |= {a: np.log(v[a]) for a in ("thin_days", "deep_days", "bare")}
+        for h in (0.05, 0.4, 1, 3):
+            passes = peat.passes(np.full(n, float(h)), v["thin_days"], v["deep_days"], v["bare"])
+            f[f"full_{h}"] = np.log(np.minimum(passes, (h + v["depth"]) / (h / passes + v["depth"] / np.exp(log_leak)))) - np.log(np.maximum(pr - pet * v["thirst_bog"], 20) / 365)
+    else:
+        f["thin"] = np.log(v["thin"])
     f["tan"], f["way"] = g["tan"][i, k], np.log(g["way"][i, k])
     kinds, code = np.unique(g["texture"], return_inverse=True)
     f["sy"], f["k"] = _look(kinds[:, None], (3,))[:, 0, 0][code][i], np.log(_look(kinds[:, None], (2,))[:, 0, 0])[code][i]
@@ -36,7 +47,7 @@ def table(g, i, k, v, log_leak, t):
     long = 2 * g["way"][i, k]
     side = 1000 * v["side"] * (np.pi**2 * v["depth"] / (4 * long**2) + g["tan"][i, k] / long) * v["depth"]  # mm a day when full
     f["flux"], f["off"], f["off_to"] = np.log(side), v["past"], v["finer"]
-    f["beside"] = np.log((np.exp(log_leak) + side) / np.maximum(f["spare"], 20) * 365)
+    f["beside"] = np.log(((np.minimum(np.exp(log_leak), v["bare"]) if TWO else np.exp(log_leak)) + side) / np.maximum(f["spare"], 20) * 365)
     for age in AGES:
         warm, wet, dry = ((_between(np.moveaxis(g["change"][0][c], 0, 0), age) * 1.0, _between(g["change"][1][c], age) * 1.0) for c in range(3))
         w = warm[0][:, i] * (1 - v["finer"]) + warm[1][:, i] * v["finer"]

@@ -5,7 +5,9 @@ uv run python experiments/error_bars.py prepare IN STORE OUT.npz                
 uv run python experiments/error_bars.py same PREPARED.npz                          this loop beside peat.bogs, digit for digit
 uv run python experiments/error_bars.py steps PREPARED.npz                         how much a coarser clock would change
 uv run python experiments/error_bars.py grow PREPARED.npz OUT.npz ROWS SEED CORES  the design: each row a fifth by lot, its own draw of every input and its own leak
-uv run python experiments/error_bars.py whole PREPARED.npz OUT.npz MEMBERS CORES   whole draws, one for all of Britain, to test the stand-in on"""
+uv run python experiments/error_bars.py whole PREPARED.npz OUT.npz MEMBERS CORES   whole draws, one for all of Britain, to test the stand-in on
+uv run python experiments/error_bars.py arm PREPARED.npz OUT.npz NAME CORES        second round: every fifth at the middle values, NAME in ARMS
+FLOORS=two in front of any: the second round's inputs"""
 
 import os
 
@@ -31,6 +33,10 @@ INPUTS = {
     "side": (0.09, 6.0, True), "young": (1.05, 11.66, True), "thirst_ground": (0.80, 1.20, False), "thirst_bog": (0.75, 1.15, False), "rain": (0.95, 1.15, False), "depth": (0.25, 0.50, False),
     "growth": (0.7, 1.4, True), "litter": (0.09, 0.37, True), "washed": (1.1, 5.5, False), "past": (0.0, 1.5, False), "finer": (0.0, 1.0, False), "warm_limit": (13.5, 18.5, False), "thin": (0.03, 1.0, True),
 }
+TWO = os.environ.get("FLOORS") == "two"  # the second round: peat and mineral ground in a row (peat.SEAL), in place of a shut floor under 0.1 m
+if TWO:
+    del INPUTS["thin"]
+    INPUTS |= {"thin_days": (40.0, 1000.0, True), "deep_days": (3000.0, 100_000.0, True), "bare": (1.1, 1000.0, True)}
 NAMES = tuple(INPUTS)
 LEAK = (0.01, 30.0)  # mm a day, wide enough that both ends are flat
 HILL_M, THIN_M = 200.0, 0.05
@@ -97,6 +103,10 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100):
     one, texture = np.ones((n, 1)), g["texture"][i][:, None]
     p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, texture, bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k], slope=g["tan"][i, k][:, None],
                perch=v["depth"][:, None], perch_leak=leak[:, None])
+    two = "bare" in v
+    sealed = lambda h: {"peat_m": h[..., None], "peat_pass": peat.passes(h, v["thin_days"], v["deep_days"], v["bare"])[..., None]}  # noqa: E731
+    if two:
+        p = replace(p, **sealed(np.zeros(n)))
     high = 1 + (v["rain"] - 1) * np.clip(g["elevation"][i] / HILL_M, 0, 1)
     now = {"tas": g["tas"][i].astype(float), "pr": g["pr"][i] * high[:, None], "pet": g["sun"][i].astype(float)}
     a, w = v["past"], v["finer"]
@@ -123,8 +133,8 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100):
             m = {"tas": tas, "pr": pr, "pet": pet}
             water = np.stack([e.year(peat.weather(m, 1, rng))["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
             was = np.maximum(peat.thicken(was, water, tas.mean(-1), every, gathers=tas.max(-1) <= v["warm_limit"]) - v["washed"] / 1000 / peat.DENSITY * every, 0)
-            less = 1 - (1 - v["thin"]) * np.minimum(was[0] / THIN_M, 1)
-            e.places = replace(e.places, perch_leak=(leak * less)[:, None], slab_k=side(age - every))
+            floor = sealed(was) if two else {"perch_leak": (leak * (1 - (1 - v["thin"]) * np.minimum(was[0] / THIN_M, 1)))[:, None]}
+            e.places = replace(e.places, slab_k=side(age - every), **floor)
             e.reshape(bog=(was >= peat.BOG_M)[..., None], **peat.ground(was, peat.SOIL_M, texture))
             out.append(was[0])
     finally:
@@ -231,6 +241,27 @@ def whole(path, out, many, cores):
     print(f"{n} whole draws in {time.time() - t:.0f} s; bog on {np.percentile(100 * share, [5, 50, 95]).round(1)} % of fifths")
 
 
+MIDDLE = dict(side=0.81, young=peat.CLOG_RATIO, thirst_ground=1.0, thirst_bog=1.0, rain=1.0, depth=0.35, growth=1.0, litter=peat.LITTER_K, washed=peat.WASHED, past=1.0, finer=0.0, warm_limit=peat.BLANKET_WARMEST)
+SEALED = dict(zip(("thin_days", "deep_days", "bare"), peat.SEAL, strict=True))
+ARMS = {"middle": SEALED, "spread": SEALED, "bare 1.1": SEALED | {"bare": 1.1}, "bare 1000": SEALED | {"bare": 1000.0}, "warm": SEALED | {"warm_limit": 99.0}, "shut": {"thin": 1.0}}
+
+
+def arm(path, out, name, cores):
+    """Every fifth at the middle of every input. `spread`: each soil its own place in the spread of leaks. Arms beside the judged one: a coarser clock, and only squares with 100 mm or more to spare."""
+    t, g = time.time(), load(path)
+    ok = g["there"] if name == "middle" else g["there"] & ((g["pr"] - g["sun"]).sum(1) > 100)[:, None]
+    i, k = np.nonzero(ok)
+    leak = law(np.zeros(9), 0.0, 4.0, g["kind"][i], g["slope"][i, k], 1)
+    if name == "spread":
+        leak = leak + 1.1 * np.random.default_rng(31).normal(size=g["there"].shape)[i, k]
+    clock = {} if name == "middle" else {"steps": 10, "years": 10}
+    start, deep = spread_out(path, i, k, {a: np.full(len(i), float(b)) for a, b in (MIDDLE | ARMS[name]).items()}, np.exp(leak), np.zeros(len(i), int), cores, **clock)
+    got = np.zeros((2, *ok.shape), "f4")
+    got[:, i, k] = start, deep
+    np.savez_compressed(out, start=got[0], deep=got[1])
+    print(f"{name}: {len(i):,} fifths in {time.time() - t:.0f} s; bog on {np.mean(got[0][g['sampled']][g['there'][g['sampled']]] > 0):.1%}", flush=True)
+
+
 def same(path):
     g, n = load(path), 60
     rng = np.random.default_rng(3)
@@ -261,4 +292,4 @@ def steps(path):
 
 
 if __name__ == "__main__":
-    {"prepare": prepare, "same": same, "steps": steps, "grow": design, "whole": whole}[sys.argv[1]](*sys.argv[2:])
+    {"prepare": prepare, "same": same, "steps": steps, "grow": design, "whole": whole, "arm": arm}[sys.argv[1]](*sys.argv[2:])
