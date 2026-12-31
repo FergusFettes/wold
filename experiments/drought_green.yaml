@@ -8,6 +8,9 @@ run: |
 inputs:
   greenness: "Sentinel-2 surface reflectance, red and near infrared at 10 m, from the open store sentinel-cogs on AWS, listed by Element 84's Earth Search. No account. Contains modified Copernicus Sentinel data 2017 to 2023; free and open, source to be named. Small windows round each well"
   parcels: "BRP Gewaspercelen 2017, 2018, 2021, 2022, by RVO through PDOK, public domain. 2023's file is 3 GB and was left"
+  parcels, from where: >
+    https://service.pdok.nl/rvo/gewaspercelen/atom/downloads/brpgewaspercelen_definitief_YEAR, .zip for 2017 and 2018 (unzip it), .gpkg for 2021 and 2022. Put in out/green as brp_YEAR.
+    sha256 of 2021 e47a98dd04cf, 557,543,424 bytes; of 2022 eea4c3efe331, 882,376,704 bytes. Both removed after use, 31 December 2026, and still there to fetch
   land cover: "TOP10NL terrain, Kadaster, CC BY 4.0"
   levels, heights over water, soil, weather: "read from the dutch-table worktree as they stand there. No other level is opened. The soil map's water table classes are not opened"
 
