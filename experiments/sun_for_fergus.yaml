@@ -1,7 +1,8 @@
 # Which evaporation should wold's water use: by warmth as now, by the sun, or by the sun with rain that passes the soil? What is on file, and the choice. 31 December 2026
 in short: >
+  One cost to know first: by the sun, summer water on wet ground fits worse. The miss grows by over 0.05 m at four of five measured floodplains (0.10 to 0.23 m) and at Wicken Fen in its usual year (0.11). Winter is the same or better at all but Wicken in one year.
   wold is not at one with itself. The river map runs on the sun since 24 December, and so do the engine's river check and the swing from one year to the next. The average year that trees, wells and bogs drink from still runs on warmth.
-  The sun is nearer to what was measured at weather stations, in soil and in rivers. What holds it back is peat: bogs grown on it spread too far. Passing rain helps rivers and Dutch wells, and is not proven. The engine has not been changed
+  The sun is nearer to what was measured at weather stations, in soil and in rivers. What holds it back most is peat: bogs grown on it spread too far. Passing rain helps rivers and Dutch wells, and is not proven. The engine has not been changed
 
 the two ways: "by warmth (Thornthwaite) sees temperature and day length alone, and runs a month behind the sun. By the sun (FAO-56) sees sun, damp, wind and warmth; every number in it is the paper's, none fitted. Passing rain: some rain gets through a soil that is not yet full, more as it fills; the power, 2, is from river models"
 the finding that matters most: "on hills warmth asks for a fifth too much water, some 90 to 110 mm a year. In the lowlands the two agree on the year and differ on the months: warmth asks too little from January to April and too much from July to December"
@@ -21,8 +22,11 @@ gains and costs:  # warmth, then sun, then sun with passing rain. `-`: not run
   "English chalk and sandstone wells, 104: share told":                                        {warmth: "0.63 to 0.72", sun: "-0.001 to -0.005", with rain passing: "-0.008 to +0.006", record: sun_wells, data: "seen. No gain"}
   "check 2.4, class of summer depth right":                                                    {warmth: "79.2 %", sun: "79.2 %", with rain passing: "-", record: evaporation_again, data: "seen. Always saying the commonest gives 76.6"}
   "bog on the ground, mapped 17.2 %: usual rules; working rules":                              {warmth: "28.0; 15.4", sun: "35.0; 22.5", with rain passing: "-", record: evaporation_peat, data: seen}
+  "floodplain water in summer, how far off, m, five sites":                                    {warmth: "0.42", sun: "0.52", with rain passing: "-", record: sun_wet_ground, data: "seen. Three sites known only as `at least this deep`"}
+  "the same in winter":                                                                       {warmth: "0.49", sun: "0.45", with rain passing: "-", record: sun_wet_ground, data: "seen. All of the gain is Boxford's"}
+  "Wicken Fen, summer: wells of 2010, 0.48 m; usual year 1928 to 1930, 0.33":                  {warmth: "0.45; 0.40", sun: "0.50; 0.51", with rain passing: "-", record: sun_wet_ground, data: seen}
   "how well trees are watered on slopes, 1 is never short: Breckland; Lakes; Rannoch":         {warmth: "0.822; 0.947; 0.889", sun: "0.826; 0.979; 0.966", with rain passing: "0.784; 0.978; 0.964", record: "sun_for_fergus.py", data: "no measurement"}
-the one honest test so far: "198 test gauges, read once. The river map on the sun met every mark written before: months missed by 0.110 for 0.243, the year within a tenth at 54 % of rivers for 36. But evaporation, real years and waits were changed together, so not all of the gain is the sun's (river_recorded.yaml)"
+the nearest to an honest test so far: "198 test gauges, one look with this rule, but they had been read before for older rules (river_recorded.yaml), so they were not unseen. The river map on the sun met every mark written before: months missed by 0.110 for 0.243, the year within a tenth at 54 % of rivers for 36. But evaporation, real years and waits were changed together, so not all of the gain is the sun's (river_recorded.yaml)"
 rivers abroad: >
   401 German and Danish rivers, all on the sun, with a stand-in for wind, or in Denmark on the Dutch formula. Grass everywhere gave summers far too low (rivers_abroad.yaml).
   With towns, crops and passing rain July and August come out as measured, 0.50 of a mean month for 0.53 in Germany and 0.44 for 0.42 in Denmark (fields_abroad.yaml).
@@ -33,7 +37,8 @@ past climates: "either way works for any century: the change through time multip
 
 can water take the sun while peat keeps warmth:  # tried through MapGround on three boxes of 10 km, 18 seconds: sun_for_fergus.py
   today's ground: "YES, now. `aged(..., evaporation='sun')` as the weather. Where the mapped peat lies does not change; the water in it follows the sun, as it should"
-  peat grown through time: "NO. A run on the sun refuses peat grown on warmth, on purpose, so every run through the past is shut to it. To split them the grown bog must keep its own evaporation beside that of the soil: a change in exchange.py, with tests. It is not built"
+  peat grown through time, corrected 31 December 2026: "YES, by an option built since and in main, off by default: `MapGround(..., peat_evaporation='own')`, with `aged(..., peat_evaporation=...)` (peat_own_air.yaml). It covers bogs grown through time. Fens are not covered: they share the floodplain's water and go by the weather"
+  without that option, as first written: "NO. A run on the sun refuses peat grown on warmth, on purpose, so every run through the past is shut to it. To split them the grown bog must keep its own evaporation beside that of the soil: a change in exchange.py, with tests"
   what the split would mean: "on northern hills bog and wood side by side would be asked for 100 mm a year apart. It keeps a known fault in one place; it does not mend it"
   passing rain: "`MapGround(..., passes=2)`, takes no new code on today's ground. With grown peat it would reach the bogs too, which were not grown on it"
 why peat cannot simply follow: "with streams where burns run, bogs on the sun have the right amount, 17.7 to 18.4 % for 17.2 mapped, but lie no better than the wettest ground would. Warmth has been hiding ground that drains wrongly (north_bogs.yaml, issue 18)"
@@ -53,5 +58,5 @@ an honest test:  # yours to allow; nobody has opened or asked for it
 
 the choices:
   1, warmth as now: "costs nothing. The river map and the soil go on disagreeing, and hills go on being asked for about a fifth too much"
-  2, the sun for water, warmth for grown peat: "right by the stations, and one evaporation for rivers and soil. Costs the small split in the code, weald's boxes run again, and a stated fault: bogs keep the old way until their ground is mended. MY ADVICE, in that order: build the split, run the boxes, and change the default if nothing breaks"
+  2, the sun for water, warmth for grown peat: "right by the stations, and one evaporation for rivers and soil. The split in the code is built, off by default. It costs weald's boxes run again, summer water on wet ground further off by some 0.1 m, and a stated fault: bogs keep the old way until their ground is mended. MY ADVICE: run weald's boxes, wet ones among them, and change the default if nothing breaks"
   3, the sun with passing rain: "not yet. Best on rivers' months and on Dutch sand, but it was picked there from eight; it missed its mark on English sandstone (early_soil.yaml); and it leaves trees shorter of water in the dry east. Keep it as an option, and let the Dutch test squares decide it, if you allow them"
