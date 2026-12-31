@@ -1,0 +1,29 @@
+# Slice 5: soil and water that fall together, in a column. The cheap check came first and stopped it: no column was built
+status: building
+question: What sets the water in the five British floodplain soils, and can their tubes judge a soil rule?
+data: "Boxford as read in river_soil_water.yaml. Tarland, Robberby, Invercauld and Carlisle from Stutter et al. 2026, with its own notes and table of tubes. All spent. Dun Fell and Allt Roy not read"
+run: uv run python experiments/who_sets_the_level.py RIPARIAN_ZIP
+result:  # 31 December 2026. Tubes with a recorder of their own; the others are partly a neighbour's record shifted
+  the tubes run dry: >
+    A recorder hangs 0.5 to 1.1 m down and cannot read a level below itself. Water within 2 cm of it, share of summer days: Tarland 99, 9 and 89 %; Invercauld 92 and 80 %; Carlisle 46, 74, 79, 8, 13 and 50 %; Robberby 22 and 0 %.
+    In such spells the reading stays flat, within 8 mm for 120 days at one Tarland tube and 9 mm for 125 days at one Invercauld tube
+  so: >
+    The summer depths of 0.90 m at Tarland, 0.77 at Invercauld and 0.78 at Carlisle are near the depth of the recorder. They say `at least this deep`, not `this deep`. Only Boxford and Robberby have a summer depth.
+    Winter is better, but Invercauld's tubes stand at their foot on 68 and 31 % of winter days and one of Tarland's on 26 %
+  who sets the level:
+    Boxford: "the rock and the river. Peat, gravel and chalk heads lie within 0.02 to 0.10 m of each other, all year"
+    Robberby: "unclear. Water stands 0.7 to 0.9 m over the river and moves with it, r2 0.67 and 0.47 by day. Rain and the hill can do that as well as the river"
+    Invercauld: "the river, at the tube beside it: a metre a metre, r2 0.96. The far tube is dry nearly all year"
+    Carlisle: "the river at the three near tubes, 0.85 to 1.0 m a metre, r2 0.85 to 0.87. The three far ones stand 2.2 to 2.6 m over it in summer and follow it little, r2 0.25 to 0.36: rain and plants"
+    Tarland: "cannot be told, two of its three recorders being dry most of the summer"
+    care: "to move with the river is not to be set by it, since rain drives both"
+  the five sites as a judge:  # arms of table_first.yaml, summer miss, m; a level below a dry tube counts as no miss at Tarland, Invercauld and Carlisle
+    as scored before: {as now: 0.39, as written: 0.61, by reach: 0.75}
+    as the tubes allow: {as now: 0.39, as written: 0.33, by reach: 0.39}
+    without Boxford: {as now: 0.32, as written: 0.19, by reach: 0.21}
+    care: "a one-sided score favours the deeper arm: any depth passes at three sites. It does not show that table first is right. It shows that these tubes cannot say it is wrong"
+follows:
+  - "the slice 4 verdict `worse on the British floodplains in summer` is withdrawn. At Boxford and Robberby both arms are still worse; at the other three nobody can tell"
+  - "wold's held floodplain, 0.47 to 0.52 m in summer, is too wet at those three, by at least 0.25 to 0.43 m. That is firmer than before, not weaker"
+  - "the mark set for this slice, a summer miss at or under 0.39 m on the five, cannot be judged. One of the two sites with a summer level is set by rock and river, which no soil rule mends"
+  - "the held rule's test, 0.36 m, and `0.2 to 0.9 m below` in the methods rest on the same summer figures and need a word on dry tubes"

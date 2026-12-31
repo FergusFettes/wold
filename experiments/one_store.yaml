@@ -77,3 +77,8 @@ limits:
   - building label, and all of it on wells already read. The two causes were found there and no unread well has tested them
   - Makkink's evaporation is KNMI's reference for grass, worked out from measured sun and warmth. Beyond Holland it needs sunshine
   - wold's evaporation was never meant to be Makkink's. Its yearly sum is 71 mm higher here
+
+correction:  # 31 December 2026. The words above are left as they were
+  measured_evaporation: >
+    Where this file, one_store.py and commits 7a9629e and 89e76c8 say "measured evaporation", read "Makkink's reference evaporation". It is a formula too, worked out by KNMI from measured sun and
+    warmth, for grass. So the 92 and 31 mm are the gap between two formulas and not wold's error against a measurement. wold's own evaporation by the sun gives the same months (table_first.yaml)
