@@ -119,6 +119,33 @@ def test_the_cool_rules_reach_a_national_run(tmp_path):
     assert cool[0] == usual[0] > peat.BOG_M and cool[1] == 0 < usual[1]
 
 
+def test_grown_peat_is_prepared_and_run_on_one_evaporation(tmp_path, monkeypatch):
+    """Ground that can carry off the rain left over by warmth may not by the sun. One file, one evaporation, for the water and for the ground."""
+    from wold.history import nation, start
+
+    f = {"tas": np.full((1, 1, 12), 8.0), "pr": np.full((1, 1, 12), 100.0), "pet": np.full((1, 1, 12), 60.0), "slope": np.full((1, 1), 2.0), "bedrock_class": np.ones((1, 1)), "superficial_class": np.zeros((1, 1)),
+         "site_fraction[class]": np.full((1, 1, 3), 1 / 3), "elevation": np.full((1, 1), 300.0)}  # fmt: skip
+    between = (1200 - 660) / 365.25 / 1000  # m a day: over what is left by warmth, 480 mm, under what is left by the sun, 600
+    monkeypatch.setattr(start, "before", lambda store: f)
+    monkeypatch.setattr(start, "to_channel", lambda lines, at: np.full(len(at), 100.0))
+    monkeypatch.setattr(start, "transmissivity", lambda ground: np.full(1, between * 200 / np.tan(np.radians(2.0))))
+    monkeypatch.setattr(nation, "fetch", lambda *a: type("T", (), {"fields": f})())
+    monkeypatch.setattr(nation.Raw, "default", lambda download: None)
+    monkeypatch.setattr(nation, "sunny", lambda *a: np.full((1230, 660, 12), 50.0))
+    monkeypatch.setattr(nation, "lattice", lambda *a: np.ones(1))
+    a, b = str(tmp_path / "warmth.npz"), str(tmp_path / "sun.npz")
+    nation.prepare("store", "lines", a)
+    nation.prepare("store", "lines", b, "sun")
+    a_, b_ = np.load(a), np.load(b)
+    assert not a_["p_tight"].any() and b_["p_tight"].all()
+    assert "evaporation" not in a_ and str(b_["evaporation"]) == "sun" and (a_["k_pet"] == 60).all() and (b_["k_pet"] == 50).all() and (a_["k_sun"] == 50).all()
+    for path, say in ((a, "tight by warmth"), (b, "one evaporation")):
+        with pytest.raises(ValueError, match=say):
+            nation.run(path, "out.npz", "1", "1", "2")
+    with pytest.raises(ValueError, match="warmth, sun"):
+        nation.prepare("store", "lines", a, "hargreaves")
+
+
 def test_asymptotic_clogging_and_lateral_spread():
     # Asymptotic clogging matches side_k at age=0, exceeds it at START, and relaxes faster in mid-Holocene than pure exp
     steep = _hill(tight=np.ones((2, 1), bool))

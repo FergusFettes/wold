@@ -262,8 +262,37 @@ def test_cells_refuse_a_past_year_after_loading(made, tmp_path):
 
 def test_cells_name_the_evaporation_of_their_squares(made):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
-    named = lambda **w: FineGround(made[1](False, **w), "cells", BOX).pet_form  # noqa: E731
-    assert named() == named(weather=known("warmth")) == "runs" and named(weather=known("sun")) == "sun"
+    named = lambda climate=None, **w: FineGround(made[1](False, **w), "cells", BOX, climate=climate).pet_form  # noqa: E731
+    assert named() == named(weather=known("warmth")) == "runs" and named(known("sun"), weather=known("sun")) == "sun"
+
+
+def test_cells_refuse_another_evaporation_than_their_squares(made):
+    known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
+    lay = lambda squares, cells: FineGround(made[1](False, weather=squares), "cells", BOX, climate=cells)  # noqa: E731
+    for squares, cells in ((known("sun"), None), (known("sun"), known("warmth")), (known("warmth"), known("sun")), (None, known("sun"))):
+        with pytest.raises(ValueError, match="evaporation by"):
+            lay(squares, cells)
+    for squares, cells in ((None, None), (known("sun"), known("sun")), (known(None), None), (known("sun"), known(None))):  # of a caller's own weather nothing is known
+        lay(squares, cells)
+
+
+def test_a_window_through_time_takes_one_evaporation_for_squares_and_cells(monkeypatch):
+    asked, laid = [], []
+    bare = types.SimpleNamespace(squares=([0], [0]), at=([0], [0]), fields={"dtr": 0})
+    monkeypatch.setattr(finer, "MapGround", lambda *a, **k: laid.append(k) or bare)
+    monkeypatch.setattr(finer.Grown, "read", classmethod(lambda cls, *a, **k: types.SimpleNamespace(way=0, evaporation=None)))
+    monkeypatch.setattr(finer, "aged", lambda store, *a, **k: asked.append((store, k)))
+    monkeypatch.setattr(finer, "Dealt", lambda *a: "weather")
+    monkeypatch.setattr(finer, "shore_of", lambda *a: "shore")
+    monkeypatch.setattr(finer, "load_manifest", lambda *a: {"res": 100, "classes": KINDS})
+    monkeypatch.setattr(finer, "fetch", lambda *a: types.SimpleNamespace(fields=store(1, 1, np.ones((1, 1, 3)), np.ones((1, 1))) | {"land_fraction": 1}))
+    monkeypatch.setattr(FineGround, "__init__", lambda self, *a, **k: None)
+    go = lambda **k: FineGround.through_time("squares", "cells", BOX, inputs="a", bogs="b", lines="c", start=100, raw=object(), **k)  # noqa: E731
+    go()
+    go(evaporation="sun", peat_evaporation="own")
+    assert asked == [("squares", {"evaporation": "warmth", "peat_evaporation": None}), ("cells", {"evaporation": "warmth"}),
+                     ("squares", {"evaporation": "sun", "peat_evaporation": "warmth"}), ("cells", {"evaporation": "sun"})]  # fmt: skip
+    assert [k["peat_evaporation"] for k in laid if k] == [None, "own"]
 
 
 def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):
