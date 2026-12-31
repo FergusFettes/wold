@@ -13,3 +13,31 @@ part 2, wild rivers:
   known before: "over 1500 mm wood sends 1340 for grass 1599, on an average year (issue 209)"
   forecast, mm a year under crowns of 0.9: {under 800 mm: "55 for grass 107 and the formula 220", 800 to 1500 mm: "390 for 548 and 591", over 1500 mm: "1340 for 1583 and 1591"}
   the trap: "as grass, within 15 mm"
+
+# Below here: written after the one run of each, 31 December 2026
+result, part 1, check 3.16 on the 195 build gauges:  # months out; winter over summer times out; within 1.5. Grass, which is the score, then today's land
+  all, 195: {grass: [0.225, 1.27, 70 %], today's land: [0.215, 1.25, 72 %]}
+  without towns, 169: {grass: [0.215, 1.22, 78 %], today's land: [0.210, 1.22, 78 %]}
+  under 800 mm, 30: {grass: [0.676, 3.10, 13 %], today's land: [0.365, 1.82, 27 %]}
+  under 800 mm without towns, 12: {grass: [0.546, 1.73, 25 %], today's land: [0.393, 1.72, 42 %]}
+  rivers with nothing in summer: "5 on grass, none on today's land"
+  verdict: "FAIL, first line to the same digits as before. Today's land would FAIL too"
+  so: "today's farms and towns are near half of the dry east's miss and hardly any of the whole country's. Most of what is wrong with the engine's months is not farming"
+result, part 2, mm a year sent, mean of the squares:
+  under 800 mm, 379: {the formula: 220, grass: 107, "wood, crowns 0.9": 83, "half open, 0.45": 102, no crowns told: 107}
+  800 to 1500 mm, 421: {the formula: 591, grass: 548, "wood, crowns 0.9": 468, "half open, 0.45": 527, no crowns told: 545}
+  over 1500 mm, 200: {the formula: 1591, grass: 1583, "wood, crowns 0.9": 1310, "half open, 0.45": 1493, no crowns told: 1581}
+  trees' own soil, no crowns then 0.9: "124 to 93, 556 to 473, 1583 to 1311"
+what it says of the wild map: >
+  Closed wood takes 24, 80 and 272 mm a year from the rivers, by rain. If the formula stands for open ground, mapped rivers under closed wood carry too much by about 17 % over 1500 mm and 15 % between.
+  Under 800 mm it is 24 mm, or 11 %, if the loss is taken off as it is, and 49 mm, or 22 %, if the formula's year is cut by the engine's share.
+  Widths go with the root of the flow, so 17 % less flow is a channel 9 % narrower. Half open wood takes far less, 5, 20 and 90 mm
+care:
+  - "nothing scores this. The engine's wood is only as good as its share of rain caught, 30 % for every tree in every month, and issue 209 asks if that is too much for broadleaved wood"
+  - "in dry country the engine's grass already sends half of the formula's year. Little is left for wood to take, so its 24 mm may be too low"
+  - "the formula was fitted to basins as they are, some wooded. It is not a formula for grass. What is told is the difference that wood makes, not the wild river's year"
+  - "every square under one cover. Real wild land has glades, bogs and mixed crowns, and no trees above the tree line"
+against_forecast:
+  part 1: {all: "0.215 for 0.205", without towns: "0.210 for 0.203", under 800 mm: "0.365 for 0.30", under 800 mm without towns: "0.393 for 0.35", so: "every one less good than foretold. Still FAIL, as foretold"}
+  part 2: {under 800 mm: "83 for 55: too low", 800 to 1500 mm: "468 for 390: too low", over 1500 mm: "1310 for 1340: held", the trap: "held, within 3 mm of grass"}
+stopped here: "as asked. No default changed, no option made, no edit in src/wold"

@@ -23,12 +23,11 @@ ARMS = {  # soil, cover, canopy, crowns told; None: `accept` is never called
 
 
 def one(name) -> tuple:
-    """Rain, the formula's year and the arm's, mm by square; the arm's by month; and the rain its leaves caught."""
+    """By square, mm: rain, the formula's year and the arm's months. And the crowns the engine held."""
     import numba as nb
 
     from wold import habitat
     from wold.engine import Engine
-    from wold.engine.core import FLUXES
 
     nb.set_num_threads(1)
     soil, cover, canopy, crowns = ARMS[name]
@@ -39,15 +38,14 @@ def one(name) -> tuple:
     q = sent(e, air, years)
     if crowns is not None and not np.allclose(e.seen, crowns):
         raise ValueError("the crowns were lost on the way")
-    caught = e.month(*(v[None, :, 0] for v in air))["interception"][0] if "interception" in FLUXES else None
-    return air[1].sum(1), habitat.runoff(*air[1:]), q, float(e.seen.mean()), None if caught is None else float((caught * p.area).sum(1).mean())
+    return air[1].sum(1), habitat.runoff(*air[1:]), q, float(e.seen.mean())
 
 
 def main() -> None:
     with ProcessPoolExecutor(3) as ex:
         got = dict(zip(ARMS, ex.map(one, ARMS), strict=True))
     rain, whole = got["grass"][:2]
-    print("crowns the engine held, and rain caught in the last January, mm:", {k: (round(v[3], 2), v[4] and round(v[4], 1)) for k, v in got.items()})
+    print("crowns the engine held:", {k: round(v[3], 2) for k, v in got.items()})
     for b, (lo, hi, _) in ty.MOST.items():
         s = (rain >= lo) & (rain < hi)
         f, g = whole[s].mean(), got["grass"][2].sum(1)[s].mean()

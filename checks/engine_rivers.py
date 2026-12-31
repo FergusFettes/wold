@@ -1,6 +1,6 @@
 """3.16 The rivers wold's own water table makes, month by month. Check 3.2 reads the river network, which never sees that table (experiments/engine_rivers.yaml).
 
-Run by name, on no scorecard: uv run python checks/engine_rivers.py [build | test]     (WOLD_RAW_PATH and WOLD_GB_STORE set; about a minute a part)"""
+Run by name, on no scorecard: uv run python checks/engine_rivers.py [build | test]     (WOLD_RAW_PATH and WOLD_GB_STORE set; about two minutes a part). `todays_land` is told beside and never judged: wold is land without people, and these gauges are not"""
 
 import csv
 import datetime
@@ -16,7 +16,7 @@ from rivers_data import FLOWS, LICENCE, NETWORK, beside, factor, months  # noqa:
 
 CHECK = dict(
     id="3.16", mark="the middle river's months within 0.13 of its mean flow; winter over summer within a factor of 1.25, and three in four within 1.5", data=["checks/data/river_gauges.csv", "checks/data/below_towns.csv"], licence=LICENCE,
-    kind="split", parts=["build", "test"], expected="FAIL. Build is known: months 0.225 out, winter over summer 1.27, 70 % within 1.5. Test: months 0.21 to 0.24, winter over summer 1.20 to 1.30", levels=["full"], minutes=1,
+    kind="split", parts=["build", "test"], expected="FAIL. Build is known: months 0.225 out, winter over summer 1.27, 70 % within 1.5. Test: months 0.21 to 0.24, winter over summer 1.20 to 1.30", levels=["full"], minutes=2,
 )
 STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-01851de/natural"))
 BASINS = NETWORK.parent / "basins.npz"
