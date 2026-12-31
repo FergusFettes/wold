@@ -213,7 +213,10 @@ def swap(out, kept, arms, countries, leaks="", dealings="3", more="30"):
     s = Squares(out, kept, countries)
     z, slope = np.load(Path(kept) / "swap-0.npz"), slopes(out, s.at)
     assert (z["square"] == s.square).all()
-    if leaks:  # the later growths, with tight ground over a layer that leaks 0.2 mm a day in place of a shut one
+    if leaks == "plants":  # leak_warmth.py's growth of every fifth on shut ground, litter by plant; free ground, where 0.3 % have bog, as before
+        with np.load(Path(kept) / "law-plants.npz") as v:
+            under = {"shut": v["bog"][None], "free": z["free"]}
+    elif leaks:  # the later growths, with tight ground over a layer that leaks 0.2 mm a day in place of a shut one
         with np.load(Path(arms) / "sun-working-0.npz") as v:
             under = {"shut": v["bog"][pit_layer.TIGHTEST], "free": v["bog"][pit_layer.FREE]}
     else:

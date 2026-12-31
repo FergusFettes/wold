@@ -103,6 +103,11 @@ def paper(out, kept, countries):
         even.append(gain(1, 0.15, "trial") - gain(0, 0.15, "trial"))
     del LAWS["trial"]
     print("rot of all litter for 10 degrees at which a warmer degree adds no peat, water 0.15 m down:", next((float(q) for q, v in zip(np.arange(1, 20, 0.25), even, strict=True) if v <= 0), "over 20"))
+    was = PLANTS
+    for moss in (0.55, 0.45, 0.35, 0.25, 0.1, 0.0):  # tried after the results: the plants change with warmth, not the rot of each
+        globals()["PLANTS"] = ((moss, *was[0][1:]), (1 - moss, *was[1][1:]))
+        print(f"  moss {100 * moss:.0f} % of growth, water 0.1 and 0.2 m down: {gain(0, 0.1, 'plants'):.0f} and {gain(0, 0.2, 'plants'):.0f} g/m2 a year; a degree warmer {gain(1, 0.1, 'plants'):.0f} and {gain(1, 0.2, 'plants'):.0f}")
+    globals()["PLANTS"] = was
     print(f"a whole bog warmed (Hanson et al. 2020): 31.3 g of carbon a degree, some {31.3 / 0.5:.0f} g of peat, {1000 * 31.3 / 0.5 / 1000 / peat.DENSITY:.2f} mm a year")
 
 
@@ -154,7 +159,7 @@ def edge(out, kept, countries):
         told = []
         for where, on in sets.items():
             many = [leaning(x[i[on[i]]], y[i[on[i]]])[2] for i in s.draws[:150]]
-            told.append(f"{where} {leaning(x[on], y[on])[2]:+.2f} ({np.quantile(many, 0.05):+.2f} to {np.quantile(many, 0.95):+.2f})")
+            told.append(f"{where} {leaning(x[on], y[on])[2]:+.2f} ({np.quantile(many, 0.05):+.2f} to {np.quantile(many, 0.95):+.2f}), of squares half deep {lo.logit(x[on], y[on] >= 0.5)[2]:+.2f}")
         i = np.flatnonzero(s.known)
         a = lo.place(y, (s.deep >= 0.5).astype(float), s.wet, i)
         print(f"{name}: {'; '.join(told)} | {[round(100 * float(y[wet & s.known & (band == b)].mean()), 1) for b in range(5)]} | {a[0]:.1f}, right {a[1]:.1f}, overlap {a[3]:.1f}", flush=True)

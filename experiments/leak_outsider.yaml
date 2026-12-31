@@ -115,7 +115,7 @@ third round:  # leak_warmth.py, beside this file. Forecasts written before any r
     litter: "Mao et al. 2018, boreal bog plants at 10 and 20 degC: moss breathes 25 % more and loses 19 % more, other plants 84 to 135 and 49 to 85 (abstract, by a search summary). Breeuwer et al. 2008, four bogs from north Sweden to north-east Germany: cottongrass rots faster southward, moss does not (the same)"
     peat: "peat under moss 3.1 times for 10 degrees, under feather moss 4.4, upland boreal forest (search summary). The strongest found"
     whole bog: "Hanson et al. 2020, Minnesota, 0 to 9 degrees of warming, three years: 31.3 g of carbon a square metre a year lost for each degree (search summary)"
-    growth: "Gunnarsson 2005: the year's warmth is the best single guide to moss growth, rising. Gallego-Sala et al. 2018: peat gathered faster in warmer places up to the low latitudes, where it turns. Abstracts"
+    growth: "Gunnarsson 2005: the year's warmth is the best single guide to moss growth, rising. Abstract. A second paper was named here and is taken out: it was ruled shut on 31 December, see `exposure`"
   laws: >
     One litter; by plant, as measured; `strong rot`, 3.1 and 4.4 for 10 degrees; growth held flat; both. All give the same rot at the middle climate of today's deep peat. And by plant with the warm part of evaporation taken out: what a degree adds with sun, wind and relative damp held.
     Tight map as the working set has it; 10 steps a month and 10 years a century (error_bars.yaml: another answer on 2 % of fifths)
@@ -150,3 +150,22 @@ third round, results:
   tight leaks: >
     Deep peat, seeds 0 to 2: 0.50 m with ground's own flow 4.6 to 5.0 % of ground, 34 to 35 right, the guess 58 to 60; 0.35 m and own flow 3.8 to 4.1, 36 to 38 for 62; high flow 4.0 to 4.3, 37 to 38 for 61; 0.2 mm 8.2 to 8.6, 29 to 30 for 47 to 48; shut 11.7 to 12.2, 25 for 41 to 42.
     They are right more often only as they grow less. None is within 16 points of the guess
+  edge: >
+    Log odds of deep peat a degree of July on never-ploughed ground of England and Wales, by share of ground (5 to 95 % by blocks), and by squares half deep: mapped -1.17 (-1.59 to -0.83), -2.17; by plant -0.07 (-0.50 to +0.33), +0.46; one litter +0.20, +0.62;
+    strong rot -0.17 (-0.60 to +0.27), +0.35; flat growth -0.46 (-0.89 to +0.06), -0.64; both -0.50 (-0.91 to +0.02), -0.64; evaporation without its warm part +0.01, +0.74. The forecast's -2.2 was the second measure, and -1.0 for `plants` was wrong: these bogs have no warm edge there.
+    All Britain, by share: mapped -0.93, by plant -0.66, strong rot -0.74, flat growth -0.96, both -1.03, without warm evaporation -0.56
+  edge, by the marks: >
+    Rot does not do it: strong rot is outside the mapped range and adds 0.8 of overlap, for 2. Rot is out: with growth flat too it goes 39 % of the way by share, 42 % by squares, under half. Of that, rot is 0.04 and flat growth 0.39.
+    Evaporation: the mark asked for half of an edge that `plants` does not have, so it cannot be read. Its warm part is worth 0.08 a degree by share and 0.28 by squares, 7 and 11 % of what is missing
+  edge, by July: >
+    % deep on squares with over 600 mm to spare, July under 12.5, 13.5, 14.5, 15.5 and over: mapped 31, 38, 25, 8, 1; by plant 29, 41, 32, 20, 22; strong rot 36, 42, 31, 19, 21; flat growth 50, 44, 29, 18, 17; both 52, 45, 29, 16, 13.
+    Flat growth wins its log odds over all Britain mostly by too much peat on the coldest squares
+  against cores abroad, seen after the forecast: >
+    The librarian's 70 build cores (C-PEAT, none British; read in their report, 58 sound cores in 42 sites): what is left after decay rises 6.4 % a degree of the yearly mean, 5.3 % over the last 1,000 years. Under steady water wold's by-plant law gives 37 %, one litter 50, strong rot 17, flat growth -7.
+    So wold's net gain rises some six times too fast with warmth. Drawn between by plant and flat growth, 6 % would give July about -0.35 by share, a quarter of what is missing. The cores are living bogs somebody chose, and steady water is not a growing bog: this is no fit
+  swap by plant: >
+    True map, deep, 13.5 % of ground (10.7 before; the saved set 12.1); bog from 0.1 m 16.9 (15.8; the saved set 16.0). True less dealt, right on deep peat: fifths +2.9 (1.4 to 5.0), rock and drift +1.2 (0.2 to 2.3); never ploughed +5.2 (2.2 to 9.4) and +1.1 (-0.5 to 2.9); map +4.0 (2.2 to 6.3) and +2.9 (1.6 to 4.3). Round two stands
+  fewer mosses, tried after the results, on paper alone: >
+    With moss 55 % of growth 57 g/m2 a year reaches old peat at 0.1 m, with 35 % 40, with none 19. A warmer degree's growth, 57 to 78, is undone if moss falls by some 18 points of growth a degree. Whether it does was not looked for
+  exposure: >
+    Before the ruling reached me I had read a search tool's summary of the abstract of Gallego-Sala et al. 2018, now shut, and one line on peat gathered over the last thousand years that may be from the same work: that gain rises with warmth in the north. It shaped the paper forecast's sign, no law or arm. Neither paper was opened
