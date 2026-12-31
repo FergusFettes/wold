@@ -77,7 +77,7 @@ def made(rain, asked):
 
 
 def pieces(rain, asked, side, tan, seed, soil, sy, daily=True, narrow=1.0, length=260.0, n=40, leaks=LEAKS):
-    """The orchestrator's sketch (evidence/leakwin.py), its weather by day or spread evenly over the month; `narrow`: how much wider the top of the slope is than its foot. Winter and summer depth, (seasons, leaks), and the foot's lowest fifth."""
+    """A one-store sketch of the slope, with weather by day or spread evenly over the month; `narrow`: how much wider the top of the slope is than its foot. Winter and summer depth, (seasons, leaks), and the foot's lowest fifth."""
     rng, dx, most_mm = np.random.default_rng(seed), length / n, 125 * soil
     wide = np.linspace(narrow, 1, n + 1)
     cell = (wide[1:] + wide[:-1]) / 2
