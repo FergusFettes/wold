@@ -9,6 +9,8 @@ import pytest
 
 ROOT = Path(__file__).parents[1]
 MADE_UP = """
+import pathlib
+import tempfile
 import types
 import numpy as np
 import c3_2_winter_summer as c
@@ -26,11 +28,20 @@ def gauges(data, n, part):
 def months(part, ids):
     return np.array([FLOW[int(i)] * 1.1 if i in IDS[part] else np.full(12, np.nan) for i in ids])
 
+TOWNS = pathlib.Path(tempfile.mkdtemp()) / "below_towns.csv"
+TOWNS.write_text("part,id,below_towns,dry\\nbuild,1,1,1\\nbuild,2,0,1\\nbuild,3,0,0\\nbuild,4,0,0\\nbuild,5,0,0\\n")
 c.gauges, c.months = gauges, months
 for part in ("build", "test"):
-    r = c.run("full", types.SimpleNamespace(part=part))
+    r = c.run("full", types.SimpleNamespace(part=part, file=lambda name: TOWNS))
     assert r["n"] == len(IDS[part])
     assert abs(r["parts"]["each_month_out_by_share_of_mean"]) < 1e-9, part
+    beside = r["parts"]["without_towns"]
+    if part == "build":
+        assert (beside["n"], beside["left_out"]) == (4, 1)
+        assert (r["parts"]["under_800_mm"]["n"], r["parts"]["under_800_mm_without_towns"]["n"]) == (2, 1)
+        assert "not_listed" not in beside
+    else:
+        assert beside == "no list for this part"
 """
 
 

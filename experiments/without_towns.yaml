@@ -89,3 +89,13 @@ PROPOSED, nothing changed:
   LIMITS: "wold has no towns. Rivers below them get too little summer flow, and are told apart. Field drains cannot be told apart"
   a source to keep: "the archive's shares must be deleted by 22 January 2027, and git may not hold them. So the checks need a built-up share of our own, from open land cover such as ESA WorldCover 2021 (CC BY 4.0). It sees less as built, so its cut must be set on the build gauges against this one first"
   the test gauges: "not run. That waits for a GO"
+
+taken up, 31 December 2026:  # accepted by hillwater. Marks and past verdicts stay on all rivers
+  a list to keep: >
+    checks/data/below_towns.csv says of each build and test gauge whether it lies below towns, and whether its basin has under 800 mm of rain. It is made by built_share.py.
+    Towns come from the area of buildings in OS VectorMap District, which was already here. WorldCover was not, so nothing was fetched
+  licence: "Open Government Licence v3 for the buildings (contains OS data, Crown copyright and database right) and for the rain (Met Office, HadUK-Grid). It lets a derived list stay in git. No share of the archive's is in the list. The one thing taken from them is the cut"
+  the cut: "4.3 % of the basin under buildings. It sorts 193 of 194 build gauges as 10 % built up does, and one of the 27 town rivers is kept by it. Likeness of rank 0.97. The gauge with no share given lies off towns by this map too"
+  so the count is: "26 left out and 169 kept on build, for 27 and 168 above. On test 15 and 183 of 198 with a basin; 23 dry ones kept"
+  works: "not in the list. landsim's choice had already dropped every gauge with a code for them"
+  build run: "3.2: 1.178, 87 %, months 0.114 without towns; 3.16: 0.215, 1.218, 78 %. On all rivers every digit as before. Test and sealed not run. Sealed gauges are not listed, and the check then says so"

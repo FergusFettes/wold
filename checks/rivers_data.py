@@ -70,6 +70,20 @@ def months(part: str, ids) -> np.ndarray | None:
     return np.array([[np.mean(total.get((int(i), m), np.nan)) for m in range(12)] for i in ids])
 
 
+def beside(data, ids, tell) -> dict:
+    """`tell(on)`, a dict of numbers, again on the rivers without towns, on those under 800 mm of rain, and on those that are both: told beside the score
+    on all rivers, never in its place. checks/data/below_towns.csv says which are which, from open maps alone (experiments/built_share.py)."""
+    kind = {int(r["id"]): (r["below_towns"] == "1", r["dry"] == "1") for r in csv.DictReader(open(data.file("below_towns.csv")))}
+    known = np.array([int(i) in kind for i in ids])
+    if not known.any():
+        return {"without_towns": "no list for this part"}
+    town, dry = np.array([kind.get(int(i), (False, False)) for i in ids]).T
+    sets = {"without_towns": known & ~town, "under_800_mm": known & dry, "under_800_mm_without_towns": known & dry & ~town}
+    out = {k: {"n": int(on.sum())} | (tell(on) if on.any() else {}) for k, on in sets.items()}
+    out["without_towns"] |= {"left_out": int((known & town).sum())} | ({"not_listed": int((~known).sum())} if not known.all() else {})
+    return out
+
+
 def factor(model, seen) -> np.ndarray:
     """How many times too large or too small, always 1 or more."""
     return np.exp(np.abs(np.log(np.asarray(model) / np.asarray(seen))))
