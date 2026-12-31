@@ -4,7 +4,12 @@ uv run python scripts/same.py            compares with scripts/same.json, and na
 uv run python scripts/same.py --write    keeps today's fingerprints, for a change that is meant to change results
 uv run python scripts/same.py PIECE ...  only these pieces
 
-Needs the national stores under WOLD_OUT and the raw files under WOLD_RAW_PATH, so it is for the machine that has them. Another kind of processor rounds
+Needs the national stores under WOLD_OUT and the raw files under WOLD_RAW_PATH, so it is for the machine that has them. In a worktree, start it from the checkout
+that does, for data/raw and the climates' extracts, out/snapshots-britain-*.npz and out/modern-step.npz, are looked for under the folder the run starts in:
+
+cd CHECKOUT && WOLD_OUT=$PWD/out WOLD_RAW_PATH=OTHER/raw uv run --project WORKTREE python WORKTREE/scripts/same.py
+
+A piece whose input is not there says so, is not compared, and nothing is written. Another kind of processor rounds
 otherwise: fingerprints are kept by kind."""
 
 import hashlib
@@ -167,6 +172,8 @@ def work(name):
     t = time.time()
     try:
         return name, {k: mark(v) for k, v in PIECES[name]().items()}, time.time() - t
+    except FileNotFoundError as e:
+        return name, {"missing": str(e)}, time.time() - t
     except Exception as e:  # one broken piece does not hide the rest
         traceback.print_exc()
         return name, {"broken": repr(e)}, time.time() - t
@@ -175,17 +182,24 @@ def work(name):
 def main():
     ask = [a for a in sys.argv[1:] if a != "--write"] or list(PIECES)
     kept, here = json.loads(KEPT.read_text()) if KEPT.exists() else {}, f"{platform.system()} {platform.machine()}"
-    old, bad = kept.get(here, {}), 0
+    old, bad, gone = kept.get(here, {}), 0, []
     with ProcessPoolExecutor(2) as pool:
         for name, got, s in pool.map(work, ask):
+            if "missing" in got:
+                gone.append(name)
+                print(f"{name:9s} INPUT MISSING, not compared: {got['missing']}", flush=True)
+                continue
             was = old.get(name, {})
             off = sorted(k for k in got.keys() | was.keys() if got.get(k) != was.get(k))
             bad += bool(off)
             print(f"{name:9s} {len(got):4d} fields {s:5.0f} s  " + ("the same" if not off else f"{len(off)} DIFFER: {', '.join(off[:6])}"), flush=True)
             old[name] = got
-    if "--write" in sys.argv and not any("broken" in v for v in old.values()):
+    broken = [k for k, v in old.items() if "broken" in v]
+    if "--write" in sys.argv and (gone or broken):
+        sys.exit(f"nothing written: {', '.join(gone + broken)} could not be worked out")
+    if "--write" in sys.argv:
         KEPT.write_text(json.dumps(kept | {here: dict(sorted(old.items()))}, indent=1, sort_keys=True) + "\n")
-    elif bad or any("broken" in v for v in old.values()):
+    elif bad or gone:
         sys.exit(1)
 
 

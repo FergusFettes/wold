@@ -103,6 +103,12 @@ class Raw:
         """Where a file is, without checking it or counting it as used."""
         return next((d / rel for d in self.dirs if (d / rel).exists()), None)
 
+    def need(self, rel: str) -> Path:
+        """As `find`, for a file that must be there."""
+        if (found := self.find(rel)) is None:
+            raise MissingRaw(f"{rel} is in none of {[str(d) for d in self.dirs]}")
+        return found
+
     def exists(self, rel: str) -> bool:
         return self.find(rel) is not None
 
