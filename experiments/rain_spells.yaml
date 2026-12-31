@@ -1,0 +1,10 @@
+status: building
+question: Does repeating the wetness rank half the time help when gamma weights make some wet days very light?
+forecast: |
+  Try drifts_spells, the existing gamma bursts with the drifts_wet repeat
+  probability (0.5 instead of 0.25). Expect at least 0.1 day less error
+  in the distribution of longest wet runs (>=1 mm) across adjacent complete
+  months, at a cost of under 1 mm in peak daily rain. Temperature and monthly
+  inputs must be unchanged. Check cold runs below zero and snow cover too.
+  Use MIDAS build only, 1971–2025, seeds 0,1,2. Compare sorted two-month
+  maxima within station, averaging absolute gaps then stations equally.
