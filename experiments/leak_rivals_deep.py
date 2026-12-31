@@ -183,9 +183,9 @@ def sets(s):
     j = Judge(s, (s.deep >= 0.5).astype(float), s.known, held(s, "blocks"))
     base = [v["first round's start"], v["July"], v["lived"]]
     j.learn("guess", base)
-    j.got |= {"wettest": s.g.wet if hasattr(s.g, "wet") else s.spare, "harder": s.g.drained}
+    j.got |= {"wettest": s.spare, "harder": s.g.drained}
     where = {"all": s.m >= 0, **s.nations}
-    print("deep squares right in equal amount, wettest | less what slope drains | learnt:", {k: [round(right(j.got[a], j.t, np.flatnonzero(on & s.known)), 1) for a in ("wettest", "harder", "guess")] for k, on in where.items()})
+    print("deep squares right in equal amount, wettest | less what slope drains | learnt:", {k: [round(float(right(j.got[a], j.t, np.flatnonzero(on & s.known))), 1) for a in ("wettest", "harder", "guess")] for k, on in where.items()})
     for name, path in BOGS.items():
         b = s.grown(path)
         j.got[name] = b + 1e-6 * np.argsort(np.argsort(j.got["wettest"])) / len(b)  # ties go to the wetter

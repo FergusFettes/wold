@@ -91,3 +91,26 @@ second round:
     forecast, regions: "first: dryness 5, season 5, height 3, July 6, coast 0, latitude below 0. The warmth group on top of dryness 3; drainage speed on top of warmth and settlement 2, for 3 by blocks"
     ends it: "if dryness takes up the whole gain of the warmth group (group last under 1 point with its range over 0 on both sides), warmth is water. If the warmth group's gain goes when regions are held out, it is the north-west. The same for drainage speed"
   speed of 0.3 m a day: "a guess from here on. Its source was second hand and is not followed"
+
+second round, result, building:  # as above; `within` is each held-out part judged in its own amount
+  deep share by ground: "England 3.4 %, Wales 4.5, Scotland 23.0, all 10.2 (8.3 to 12.6 by redrawn blocks); 9.8 with England cut at 0.5 m, 10.7 at 0.3. Squares half deep 7.8 %. Half of Scotland's peaty tops deep would make 15.1. 7,896 squares; 36 left out for sealed probes, 39 off the soil map"
+  deep bog grown, England | Wales | Scotland | all: >
+    usual: warmth 6.3 | 53.5 | 45.1 | 24.1; sun 8.3 | 65.7 | 58.1 | 30.8; sun and streams 4.3 | 33.9 | 27.7 | 15.1.
+    working: warmth 3.1 | 20.5 | 22.2 | 11.3; sun 4.3 | 29.5 | 35.0 | 17.2; sun and streams 2.7 | 14.5 | 27.0 | 12.1
+  added to the learnt guess at deep peat: "usual warmth +1.6 (0.0 to 2.9); usual sun +0.2; usual streams 0.0; working warmth +0.7 (-1.2 to 1.7); working sun +0.2; working streams +0.5 (-1.1 to 1.3). Alone, right: guess 52.3, less what slope drains 23.1, wettest 15.8, working warmth 34.7, usual warmth 20.4"
+  wettest ground: "a weak rival for deep peat. In Scotland it is right on 13.7 %, under the 17.4 of a blind draw, for the wettest fifth is steep and has peaty tops"
+  gain first | in order | last:  # points right
+    map, blocks: "dryness 4.9 | 4.9 | 0.1; season 5.9 | 2.6 | 0.4; height 2.3 | 0.9 | 0.3; July 15.1 | 7.6 | 1.7; coast 1.2 | 0.0 | 1.2; latitude 15.8 | 6.8 | 6.8"
+    map, regions: "dryness 3.8 | 3.8 | -0.1; season 2.5 | 0.4 | -0.2; height 2.6 | -4.5 | -2.0; July 14.4 | 7.4 | 2.5; coast -1.7 | 0.1 | -0.3; latitude 3.7 | -0.1 | -0.1"
+    deep, blocks: "dryness 10.6 | 10.6 | 0.8; season 7.7 | 1.8 | 0.5; height 4.9 | -0.2 | 0.2; July 11.7 | 1.6 | -0.3; coast 2.8 | 0.2 | -0.7; latitude 9.9 | 1.3 | 1.3"
+    deep, regions: "dryness 10.6 | 10.6 | 2.3; season 9.6 | 2.4 | -0.3; height 3.4 | -1.3 | 0.3; July 13.7 | 2.4 | 2.8; coast -1.1 | -2.1 | -2.6; latitude 7.0 | -0.8 | -0.8"
+  warmth group on top of dryness: "map 11.1 (6.9 to 15.3) by blocks, 3.4 (0.3 to 7.0) by regions; deep 3.3 (-0.5 to 6.8) and 3.6 (-0.9 to 7.3)"
+  warmth group last: "map 3.9 (1.5 to 6.5), 5.0 (2.0 to 7.6); deep 2.8 (0.2 to 6.2), 5.5 (2.3 to 9.0)"
+  drainage speed on top of warmth and settlement: "map 3.1 (1.0 to 5.4) by blocks, 1.6 (-0.8 to 4.2) by regions; deep 1.5 (-0.6 to 3.8), 1.1 (-1.9 to 3.6). With coast and latitude too: 0.5, 1.5 (0.0 to 2.9), 1.3, 2.4 (0.6 to 5.7)"
+second round, against the forecast: "amount near: 10.2 for 9.5. Wrong that every set grows over 2 points too much: working warmth +1.1, working streams +1.9. Added to the guess, one set passes 1 point. July twice as strong as foretold; dryness twice as strong on deep peat; latitude is not below 0 by regions. Drainage speed by regions 1.6 for 2"
+second round, verdict: >
+  The target for bog of 0.4 m and more (0.5 in Scotland) is 10 % of ground. Two working sets come near it in England and Scotland and grow three to five times too much in Wales.
+  By the rule set, five sets of bogs are dropped and `usual, warmth` is kept for place, with 14 points too much bog.
+  On deep peat summer dryness does most of what July warmth does, and warmth on top of it is not shown; nor is warmth out, for it still adds when put last. The two go together at rank -0.90.
+  Drainage speed is not shown once regions are held out. It is not shown to be nothing
+care: "ranges redraw 50 km blocks, not regions, so by regions they are too narrow. Eight regions, two maps, many gains: single ones of 2 points mean little"
