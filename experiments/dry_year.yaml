@@ -1,0 +1,15 @@
+# Under 800 mm of rain the engine sends rivers half the water that the river map does. Where does it go? Issue 207. Label: building
+status: "FORECAST written 31 December 2026, before any arm here was run. British build basins; every gauge read many times before"
+known before:
+  - "1,000 squares by lot: map 219 and engine 106 mm a year under 800 mm; 576 and 534; 1,635 and 1,627 (hillwater)"
+  - "12 dry build rivers without towns: the map 1.14 times the measured year, the engine 0.71 (without_towns.yaml)"
+  - "all 30 dry build rivers: the map's soil, silt loam with no table, gives the year at about 0.79 on grass and 1.19 with crops, towns and passing rain. The engine on grass gives 0.58 (one_table.py)"
+  - "344 German basins on the map's soil, each year's own weather: the year right within 5 % on grass"
+arms: "one thing at a time from check 3.16's engine: no water table; crops and towns; rain that passes a soil not yet full; an average year in place of thirty; the map's soil"
+forecast:  # mine
+  the largest part: "water that roots draw from the table and the stream, on floodplain, bank and low slopes. Without a table the engine sends 40 to 60 mm a year more under 800 mm"
+  crops and towns: "30 to 50 mm more"
+  rain passes: "10 to 25 mm more"
+  average year: "10 to 25 mm less"
+  on the 12 rivers: "no table 0.90 of the measured; crops and towns 0.95; both, over 1.05"
+  over 1500 mm: "nothing moves the year by over 3 %"
