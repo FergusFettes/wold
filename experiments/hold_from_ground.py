@@ -69,6 +69,23 @@ def valley(store) -> tuple[np.ndarray, np.ndarray]:
     return low[tuple(distance_transform_edt(none, return_distances=False, return_indices=True))].astype(float), none
 
 
+def holds(store, path) -> tuple[np.ndarray, int]:
+    """The hold from the map, mm, for the squares of two_outlets.water; a square that is all water has no soil of its own and takes silt loam, as the checks' soil has it. And how many of those there are."""
+    from daily_flows import places
+    from wold.history.guard import BRITAIN
+
+    from wold.engine.site import read_cells
+    from wold.store import fetch, load_manifest
+
+    d, use, f = np.load(path), np.load(two.WATER)["use"], fetch(BRITAIN, "open", store).fields
+    row, col = np.divmod(places(d, f)[use], 660)
+    dry = [i for i, c in enumerate(load_manifest(store, "open")["classes"]) if not c["treeless"]]
+    land = np.nan_to_num(f["site_fraction[class]"][row, col][:, dry]).sum(-1) > 0
+    y = np.full(len(use), TEXTURES["silt_loam"][3])
+    y[land] = yields(read_cells(store, BRITAIN, row[land], col[land])[0])
+    return 1000 * y * valley(store)[0][row, col], int((~land).sum())
+
+
 def yields(p) -> np.ndarray:
     return (np.vectorize(lambda t: TEXTURES[t][3])(p.texture) * p.area).sum(1)
 
@@ -236,8 +253,9 @@ def rivers(part="test"):
     if not two.WATER.exists():
         two.water()
     n, r = json.loads((two.OUT / "hold_from_ground.json").read_text()), two.Rivers(path, folder)
-    p, _, row, col = ground(store, path)
-    hold = np.where(r.chalk, two.NEVER, 1000 * yields(p) * valley(store)[0][row, col])
+    hold, lakes = holds(store, path)
+    hold = np.where(r.chalk, two.NEVER, hold)
+    print(f"{len(hold)} squares, {lakes} of them all water")
     flow = lambda slow, h, quick: r.year(two.run(r.gain, float(slow), h, float(quick))[1])  # noqa: E731
     held = np.array(list(two.rivers.RECORDED.values()))[r.group][:, None]
     mean = r.gain.reshape(len(r.gain), -1, 12).mean(1)
