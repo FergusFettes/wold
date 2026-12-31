@@ -4,6 +4,7 @@ uv run --with pandas python experiments/rivers_abroad_score.py soil SPLIT.csv   
 uv run --with pandas python experiments/rivers_abroad_score.py rehearse SPLIT.csv   # the whole of `balance` and `score` on made-up flows of known kinds
 uv run --with pandas python experiments/rivers_abroad_score.py balance SPLIT.csv    # THE FLOW, first look: the year alone, and who is dropped
 uv run --with pandas python experiments/rivers_abroad_score.py score SPLIT.csv      # THE FLOW: the marks
+uv run --with pandas python experiments/rivers_abroad_score.py after SPLIT.csv      # is the miss a slip? Looks taken after the marks
 """
 
 import sys
@@ -256,6 +257,25 @@ def score(split: str, flow_from: Path = RAW, tell=print) -> dict[str, bool]:
     return marks(b[k], off[k], on[k], shape(np.nan_to_num(flow), on)[k], tell)
 
 
+def after(split: str) -> None:
+    """Looks taken after the marks were read, to see whether the miss is a slip or real. No mark rests on them."""
+    b, rain, off, flow = read(split, RAW)
+    k = balance(split, tell=lambda *a: None)
+    b, rain, off, flow, on = b[k], rain[k], off[k], np.nan_to_num(flow[k]), whole_years(flow)[k]
+    real, year = shape(flow, on), [np.corrcoef(o[y].sum(1), q[y].sum(1))[0, 1] for o, q, y in zip(off, flow, on, strict=True)]
+    arms = {"measured": real, "leaves the soil": shape(off, on), "one share": shape((1 - SHARE) * off + SHARE * waited(off, SLOW), on), "one outlet": shape(waited(off, FAST), on)}
+    far = {n: np.abs(v - real).mean(1) for n, v in arms.items()}
+    print("year by year, what leaves the soil against flow, r at 10, 50, 90 % of rivers:", np.percentile(year, [10, 50, 90]).round(2))
+    print("each month's miss with the made year moved by -1, 0, 1 months:", {n: [round(float(np.median(np.abs(np.roll(arms[n], m, 1) - real).mean(1))), 3) for m in (-1, 0, 1)] for n in ("one share", "one outlet")})
+    wet, danish = np.array([r[y].mean() for r, y in zip(rain, on, strict=True)]), (b.set == "CAMELS-DK").to_numpy()
+    for name, at in {"Germany": ~danish, "Denmark": danish}.items():
+        print(name, {n: np.median(v[at], 0).round(2).tolist() for n, v in arms.items()})
+    for low, high in ((0, 700), (700, 800), (800, 1000), (1000, 9999)):
+        at = (wet >= low) & (wet < high)
+        swing = {n: round(float(np.median(v[at][:, [11, 0, 1]].mean(1) / np.maximum(v[at][:, 5:8].mean(1), 1e-9))), 1) for n, v in arms.items()}
+        print(f"rain {low} to {high} mm, {at.sum()} rivers: miss", {n: round(float(np.median(far[n][at])), 3) for n in ("one share", "one outlet")}, "winter over summer", swing)
+
+
 KINDS = {"one outlet of 45 days": dict(a=False, b=False, c=False), "one share for all": dict(a=True, b=True, c=False), "rock, five times as strong": dict(a=True, c=True)}
 
 
@@ -294,4 +314,4 @@ if __name__ == "__main__":
     if what in ("soil", "rehearse"):
         globals()[what]()
     else:
-        {"balance": balance, "score": score}[what](sys.argv[2])
+        {"balance": balance, "score": score, "after": after}[what](sys.argv[2])
