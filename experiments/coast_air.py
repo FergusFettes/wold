@@ -1,7 +1,7 @@
 """What the river map's coast would carry with the store's air on it (experiments/coast_air.yaml, issue 230).
 
 uv run python experiments/coast_air.py forecast STORE LINES     from the old lines and the store alone; no new line is cut, no flow of a gauge is read
-uv run python experiments/coast_air.py lines FOLDER             cuts the national lines both ways, never over a file that is there
+uv run python experiments/coast_air.py lines FOLDER flat|carried     cuts the national lines, never over a file that is there
 uv run python experiments/coast_air.py result STORE PUBLISHED FLAT CARRIED"""
 
 import csv
@@ -96,16 +96,15 @@ def forecast(store, lines):
     print(f"build gauges on the lines: {len(ids)}; {(share == 0).sum()} drain no such square. The rest, by most: " + ", ".join(f"{ids[i]} {100 * move[i]:+.2f} % ({100 * share[i]:.2f} % of its land)" for i in np.argsort(-np.abs(move)) if share[i] > 0))
 
 
-def lines(folder):
-    """The national lines both ways, one set of flow directions for the two."""
+def lines(folder, coast):
+    """The national lines one way, on the flow directions kept in the folder. Up to 16 GB of memory."""
     folder, raw = Path(folder), Raw.default(download=False)
     folder.mkdir(parents=True, exist_ok=True)
-    for coast in rivers.COASTS:
-        n = rivers.cut(raw, kept=folder / "britain.d8.npy", waits="recorded", coast=coast)
-        out = folder / f"britain-recorded-{coast}-{n.name()}.npz"
-        if not out.exists():
-            n.save(out)
-        print(out.name, flush=True)
+    n = rivers.cut(raw, kept=folder / "britain.d8.npy", waits="recorded", coast=coast)
+    out = folder / f"britain-recorded-{coast}-{n.name()}.npz"
+    if not out.exists():
+        n.save(out)
+    print(out.name, flush=True)
 
 
 def result(store, before, flat, carried):
