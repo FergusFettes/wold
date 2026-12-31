@@ -316,148 +316,148 @@ sources:
     doi: 10.16904/envidat.228
     files:
     - path: chelsa_v21/pr_01.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_01_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_01_1981-2010_V.2.1.tif
       sha256: d362e1bf676697ddef8d2cf3f0486b9977f6d4090eeb4e5025aae208dcf41fab
     - path: chelsa_v21/pr_02.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_02_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_02_1981-2010_V.2.1.tif
       sha256: 0d51f55c188e2983f1704259bf8957f8c5997bc619267885a5516779051fc029
     - path: chelsa_v21/pr_03.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_03_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_03_1981-2010_V.2.1.tif
       sha256: edb5dcd8b6307185638499606f6c4545ef7f80ad4079248523316edb8596c58d
     - path: chelsa_v21/pr_04.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_04_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_04_1981-2010_V.2.1.tif
       sha256: 7ed8adb1071620f3fb254121c5a2a8729605d73bd16a2d66509d916c6622c328
     - path: chelsa_v21/pr_05.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_05_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_05_1981-2010_V.2.1.tif
       sha256: ddea09eebe821e00d28763fdec99d4911f717da3ca92486040ec51b27c0c01f8
     - path: chelsa_v21/pr_06.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_06_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_06_1981-2010_V.2.1.tif
       sha256: f11c235eb06c5dd098d91969273a67d7785962c08a421f75ba27d6522188616a
     - path: chelsa_v21/pr_07.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_07_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_07_1981-2010_V.2.1.tif
       sha256: e1d14079ad07ae1ac873e50b7f63535d4b213849953eff4c990a24b173c1e786
     - path: chelsa_v21/pr_08.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_08_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_08_1981-2010_V.2.1.tif
       sha256: 8db20c6d6cce241f8c30e86bcf4fb9e841c1bd18ea5e2ca30de363a07bef4b4a
     - path: chelsa_v21/pr_09.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_09_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_09_1981-2010_V.2.1.tif
       sha256: b7a56d5eb3e8044455f6c4a8849759ddad476c8f449f0803f63e2e0c65415c43
     - path: chelsa_v21/pr_10.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_10_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_10_1981-2010_V.2.1.tif
       sha256: a1f544c7e35b7e286b2fada5a4900f9b4e763f9db6abc42a89ec75322b5964e0
     - path: chelsa_v21/pr_11.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_11_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_11_1981-2010_V.2.1.tif
       sha256: 5fdd927c674757d8349a82c0533174fe55dfe597fc8bbdc57ff8d5a4725856d8
     - path: chelsa_v21/pr_12.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/pr/CHELSA_pr_12_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_12_1981-2010_V.2.1.tif
       sha256: 3960ee49b403879de181fe6c195d5382d04feb343ff4fa75a2be24efdc668107
     - path: chelsa_v21/tas_01.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_01_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_01_1981-2010_V.2.1.tif
       sha256: e6e6d11c3cf33f8c27866ff36e8692e5701e9863b3d7ce1f3f95d7d4eb09a918
     - path: chelsa_v21/tas_02.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_02_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_02_1981-2010_V.2.1.tif
       sha256: 9317c1c6984e0bc02acabb9a9a0cbb4b54b342922273a8dc08ce5e283eb94e66
     - path: chelsa_v21/tas_03.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_03_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_03_1981-2010_V.2.1.tif
       sha256: c1c0aee7481a2d8a49e57580001463d8d3db2b9fc78ffc0aea6cd94e61cec4f0
     - path: chelsa_v21/tas_04.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_04_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_04_1981-2010_V.2.1.tif
       sha256: 18fd13b7a09d53a74694fe14830429d97b517878b5cd916ebe8e182c8a660d78
     - path: chelsa_v21/tas_05.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_05_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_05_1981-2010_V.2.1.tif
       sha256: 9932b3559882ff259d1c88a6df6327323b420ac86bd8931dae6fcfca4900e458
     - path: chelsa_v21/tas_06.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_06_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_06_1981-2010_V.2.1.tif
       sha256: 5791374ca3ae7546e61fa1a9fe3ce7c0022e189005cd2657a303da82e60d3fd5
     - path: chelsa_v21/tas_07.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_07_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_07_1981-2010_V.2.1.tif
       sha256: a011f7624f1bce1c3a8ee35b84e25688686f50907e89344b1ac4a6060f4a4824
     - path: chelsa_v21/tas_08.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_08_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_08_1981-2010_V.2.1.tif
       sha256: 4e3edd5b87a4c53b45bdc2521c8587e92499577e7d5786640615e2b1ed75644e
     - path: chelsa_v21/tas_09.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_09_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_09_1981-2010_V.2.1.tif
       sha256: c917791aadbc68442d49f8649d022cc306f5b0bb248cbc840bcf3157d2ec447c
     - path: chelsa_v21/tas_10.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_10_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_10_1981-2010_V.2.1.tif
       sha256: 1f65e38d00b7221eebe31673b77a3a22b25489009a4bd5bf0233a2c40c3b1a24
     - path: chelsa_v21/tas_11.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_11_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_11_1981-2010_V.2.1.tif
       sha256: c004b471c8b7f919ec67f7c10d78b9204f13dc1be74c29f2600cd66ec7dc83a5
     - path: chelsa_v21/tas_12.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_12_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_12_1981-2010_V.2.1.tif
       sha256: 3f29cacdc7888de5dd8d8a7e405d607fb7cf942c1d98febef2b225f262b284ed
     - path: chelsa_v21/tasmax_01.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_01_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_01_1981-2010_V.2.1.tif
       sha256: ccfea079104183d4bb839b1f52d6f68dafe739971ea6a7328949a05923078bf1
     - path: chelsa_v21/tasmax_02.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_02_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_02_1981-2010_V.2.1.tif
       sha256: 414b4090c35f2e74df77968e29e16211af171dd4f7c5c355c2fe052bbf8f2e16
     - path: chelsa_v21/tasmax_03.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_03_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_03_1981-2010_V.2.1.tif
       sha256: 50a218c264a6da60e013aa6da26359538d449e96549e26b067bb4959eff0ab6e
     - path: chelsa_v21/tasmax_04.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_04_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_04_1981-2010_V.2.1.tif
       sha256: 03a721085d9ea92f2cd3e4cbd28ea4e891521638d45b26e66519d10c91361c72
     - path: chelsa_v21/tasmax_05.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_05_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_05_1981-2010_V.2.1.tif
       sha256: 41ef6bbc913dbe26195d6067c900e8789d1d7bb3b18240bdf36226a96536af34
     - path: chelsa_v21/tasmax_06.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_06_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_06_1981-2010_V.2.1.tif
       sha256: 466247f863fbc498021f989844ca62e40f816bc312a40699ec00ac341c058621
     - path: chelsa_v21/tasmax_07.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_07_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_07_1981-2010_V.2.1.tif
       sha256: 38cfb30b929e472730c48ce8850e8e143a88ec20515c940994af821721d8c8f0
     - path: chelsa_v21/tasmax_08.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_08_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_08_1981-2010_V.2.1.tif
       sha256: f1254649077c86d8d767c1ee12198cab0f39fad33bd8e941bdd63ca40ef6a0b6
     - path: chelsa_v21/tasmax_09.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_09_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_09_1981-2010_V.2.1.tif
       sha256: 230741154ffb1802d27f5627840f12bdd274af74a468001d52c9c0f8b750ad6d
     - path: chelsa_v21/tasmax_10.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_10_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_10_1981-2010_V.2.1.tif
       sha256: c9918fe345a387262b781462b1062d021cbdbeaa1d729f92c3eaf780cb3b5c6b
     - path: chelsa_v21/tasmax_11.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_11_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_11_1981-2010_V.2.1.tif
       sha256: 2b60d426244a21b679a244bb9ed69635d9f621a539de94c9405118b70779ab76
     - path: chelsa_v21/tasmax_12.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmax/CHELSA_tasmax_12_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1981-2010/CHELSA_tasmax_12_1981-2010_V.2.1.tif
       sha256: 9b295394fae8ca2b6108ef10921682f2ae6fefead2a053807a14cb7378f2ce4a
     - path: chelsa_v21/tasmin_01.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_01_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_01_1981-2010_V.2.1.tif
       sha256: 2f677dc3277722ed647f9ae4a5c15e4514e1d1b2da5fa19c028aba46bf2208b5
     - path: chelsa_v21/tasmin_02.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_02_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_02_1981-2010_V.2.1.tif
       sha256: 94186f52a28f11c792ca95c0c33d5bcf64584f615195dd09595059841d3731b1
     - path: chelsa_v21/tasmin_03.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_03_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_03_1981-2010_V.2.1.tif
       sha256: cb818ff7cedea4b0bab5850af0d9ef31e20f5e244f5a00b60f7b70eeb10c2cdd
     - path: chelsa_v21/tasmin_04.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_04_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_04_1981-2010_V.2.1.tif
       sha256: f81675906070825735348eef0954448ad5c4d4f9c5901303d0bd61d4544c186f
     - path: chelsa_v21/tasmin_05.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_05_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_05_1981-2010_V.2.1.tif
       sha256: 8d53a8dd075e2255a027cff7a0a234546c94bc9c63c91f390cdf4573bd9e2f89
     - path: chelsa_v21/tasmin_06.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_06_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_06_1981-2010_V.2.1.tif
       sha256: 8af3dc5b942c4b873ac5336ce6401e9643c2140fba6934a98b3aa3da261b889f
     - path: chelsa_v21/tasmin_07.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_07_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_07_1981-2010_V.2.1.tif
       sha256: ccf2100634d69dc79ff348332bf9a806c89376d3635731b27cc27bc1cab3f959
     - path: chelsa_v21/tasmin_08.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_08_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_08_1981-2010_V.2.1.tif
       sha256: 900e9e44d077a2f896ed240691e869552ad110e965530516a4b1f1af8f1c79a7
     - path: chelsa_v21/tasmin_09.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_09_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_09_1981-2010_V.2.1.tif
       sha256: 23a1be51244e9a7c501390cfbbbe3314778c2072d96aef63b5d3751545641227
     - path: chelsa_v21/tasmin_10.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_10_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_10_1981-2010_V.2.1.tif
       sha256: ce7b0a4b3e84354b5d74cbd7506ee46c5337795f9a49d5ed41033ce1dad320f7
     - path: chelsa_v21/tasmin_11.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_11_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_11_1981-2010_V.2.1.tif
       sha256: 8c928be088ac5d4de003dca24ff519fddd9983256efc57b6687284e2caebc845
     - path: chelsa_v21/tasmin_12.tif
-      url: https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tasmin/CHELSA_tasmin_12_1981-2010_V.2.1.tif
+      url: https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmin/1981-2010/CHELSA_tasmin_12_1981-2010_V.2.1.tif
       sha256: fd641255a0c66fce510c533181a9d1d87e88dc2f221db5a96c27a46d2f35bab4
   chelsa_trace21k:
     title: CHELSA-TraCE21k v1.0 monthly tasmin/tasmax/pr, glacier extent and palaeo-DEM

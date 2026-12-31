@@ -1,6 +1,7 @@
 import json
 import types
 
+import conftest
 import numpy as np
 import pytest
 import rasterio
@@ -45,6 +46,29 @@ def test_a_file_that_comes_without_its_projection_is_read_again(tmp_path, monkey
     with pytest.raises(RasterioIOError, match="without its projection"):
         rasters.crop_remote("https://x/far.tif", BOX, tmp_path / "never.tif")
     assert not (tmp_path / "never.tif").exists()
+
+
+def test_a_file_in_a_larger_unit_is_kept_in_the_old_one(tmp_path, monkeypatch):
+    real, a = rasterio.open, np.full((20, 20), 143, "uint16")
+    a[5, 5] = 65535
+    with real(tmp_path / "far.tif", "w", driver="GTiff", dtype="uint16", count=1, width=20, height=20, crs=BOX.crs, transform=rasterio.transform.from_origin(-500, 1500, 100, 100), nodata=65535) as f:
+        f.write(a, 1)
+    monkeypatch.setattr(rasters.rasterio, "open", lambda path, *more, **kw: real(tmp_path / "far.tif" if str(path).startswith("/vsicurl/") else path, *more, **kw))
+    rasters.crop_remote("https://x/far.tif", BOX, tmp_path / "near.tif", times=100)
+    with real(tmp_path / "near.tif") as f:
+        near = f.read(1)
+    assert near.dtype == "uint16" and near[4, 4] == 65535 and (np.delete(near.ravel(), 4 * near.shape[1] + 4) == 14300).all()
+    with pytest.raises(ValueError, match="do not fit"):
+        rasters.crop_remote("https://x/far.tif", BOX, tmp_path / "never.tif", times=1000)
+
+
+def test_sunshine_alone_is_asked_for_a_hundredfold(raw, monkeypatch):
+    from wold.sources import climate
+
+    asked, real = {}, climate.cropped
+    monkeypatch.setattr(climate, "cropped", lambda r, s, rel, url, grid, times=1: asked.setdefault(url.rsplit("CHELSA_", 1)[1].split("_")[0], set()).add(times) or real(r, s, rel, url, grid, times))
+    climate.chelsa_v21(raw, conftest.BOX)
+    assert asked == {"tas": {1}, "pr": {1}, "tasmin": {1}, "tasmax": {1}, "rsds": {100}}
 
 
 def test_every_source_says_how_it_is_had():

@@ -927,9 +927,9 @@ def hutton_soils250k(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
 SOIL = {"bgs_spmm": bgs_spmm, "hutton_soils250k": hutton_soils250k}
 
 
-def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid):
+def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid, times: int = 1):
     """The local copy if it covers the whole cut (`raw.reach`), else a crop made for the cut and named by
-    its box. A grid outside the cut stands for itself."""
+    its box. A grid outside the cut stands for itself. `times`: as `rasters.crop_remote`."""
     r = raw.reach
     if r is not None and r.crs == grid.crs and box(*r.bounds).covers(box(*grid.bounds)):
         grid = r
@@ -940,7 +940,7 @@ def cropped(raw: Raw, source: str, rel: str, url: str, grid: Grid):
     mine = f"{stem}/{grid.crs.replace(':', '')}_{key}/{name}"
     if raw.exists(mine):
         return raw.get(source, mine)
-    return raw.add(source, mine, url, lambda tmp: rasters.crop_remote(url, grid, tmp))
+    return raw.add(source, mine, url, lambda tmp: rasters.crop_remote(url, grid, tmp, **({} if times == 1 else {"times": times})))
 
 
 def __getattr__(name: str):
