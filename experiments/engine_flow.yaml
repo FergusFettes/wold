@@ -1,0 +1,44 @@
+# How fast British rivers run down, and what wold's own table would send them. Follows two_times.yaml. Forecast and rules written before any run
+status: building
+data: "National River Flow Archive, the 195 build gauges only: daily flow 2000 to 2024 and the mean months. No gauge is named and no value of one is given. Copies go by 22 January 2027. Test and sealed gauges not opened"
+run: |
+  uv run python experiments/engine_flow.py falls BASINS.npz NRFA_FOLDER
+  uv run python experiments/engine_flow.py flow STORE BASINS.npz NRFA_FOLDER
+correction to two_times.yaml: >
+  It says the checks' rivers wait 77 to 100 % of their water for 97 days, and sets the marks of its test B at 1.26 and 0.24. That is the older map. The map in use since 24 December (britain-recorded-3f8ee24f)
+  runs thirty recorded years, on evaporation from the sun, and waits 100 % on chalk, 51 % on limestone, 52 % on sand and sandstone and 36 % elsewhere, for 122 days.
+  Check 3.2 on the build gauges with it: 1.225 times out, 79 % within 1.5, each month 0.119 of the mean flow. `No worse than now` in B means these. The point that these checks never see the engine's table stands
+
+A, falls:
+  rule, frozen:
+    a fall: "a run of days with flow, none above the day before. Day 0 is its first and highest"
+    kept: "10 days or more after day 0. Placed by the month of day 0: November to April, or May to October"
+    time: "(last day - first day used) / ln(flow then / flow at the end). First day used 5; 3 on the same falls and 10 on falls of 15 days or more beside it. A flat end counts as a time without limit"
+    a gauge: "5 falls or more. Its middle fall, and its slowest tenth, the 90th centile"
+    said by: "the rock that leads in the basin, middle gauge, 10 and 90 % of gauges, and the count"
+    is it still growing: "falls of 20 days or more, the same falls throughout: the time over days 5 to 10, 10 to 15 and 15 to 20; and of 30 days or more, 20 to 30 too. A gauge's time in a window is days over the mean of its falls' ln(ratio). Growing if the last window over the one before is over 1.15 in the middle gauge, with a 90 % range over river areas clear of 1"
+  forecast:  # the first two from two_times.yaml
+    middle fall: "35 to 60 days"
+    slowest tenth: "60 to 120 days"
+    chalk: "over 100"
+    first day 3, 10: "a fifth shorter, a third longer"
+    summer: "within a fifth of winter's"
+    growing: "yes, by 1.2 to 1.4 a window. So 45 is the short look"
+
+C, flow:
+  the same for all: "grass on every square, as the checks have it; no towns, no crops, no pumping; the thirty years 1981 to 2010; evaporation from the sun; each square's year scaled to the river map's yearly runoff, as the map does; squares summed by their share of the basin. All the build basins, no draw"
+  arms:
+    checks' network: check 3.2 itself, build part
+    "soil, waits": "the same rule through this script, square by square without the network. Must come back near the check"
+    "soil, no wait": "what leaves the soil, at once"
+    "plain table": "the checks' own soil and one habitat, over the engine's table, 45 days"
+    "engine as it is": "each square's own habitats, heights, textures and soil depths, detailed soil at 20 steps, table `simple`, 45 days. What it sends its stream, less what it takes"
+    "engine, by rock": "the same with memory and yield by rock (`rock_table`), off by default"
+  scores: "as check 3.2: winter over summer, times out, middle river; share within 1.5; each month's miss as a share of the mean flow. A river that gives nothing in summer is out without limit, and counted"
+  forecast:  # times out, each month
+    checks' network: "1.225, 0.119, known"
+    soil, waits: "1.20 to 1.25, 0.115 to 0.125"
+    soil, no wait: "1.8 to 2.6, 0.22 to 0.32"
+    plain table: "1.3 to 1.6, 0.15 to 0.22"
+    engine as it is: "1.4 to 2.0, 0.18 to 0.28; chalk 2.5 or more; 1 to 5 % of rivers dry in summer. It fails 3.2's mark of 1.3"
+    engine, by rock: "1.3 to 1.7, better on chalk"
