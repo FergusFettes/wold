@@ -1,0 +1,43 @@
+published 3f8ee24f, cut again by the old ways 3f8ee24f, flat be547275, carried cf208b4c
+published against flat, the beds of issue 109
+  cell: the same to the bit
+  down: the same to the bit
+  area_km2: the same to the bit
+  z: 147,139 pixels differ
+  floor: the same to the bit
+  reach: the same to the bit
+  slope: 205,448 pixels differ
+  flow: the same to the bit
+flat against carried, the coast alone
+  cell: the same to the bit
+  down: the same to the bit
+  area_km2: the same to the bit
+  z: the same to the bit
+  floor: the same to the bit
+  reach: the same to the bit
+  slope: 6 pixels differ
+  flow: 77,833 pixels differ
+flow moves on 77,833 pixels, 30,588 of them where no such square is known to drain; slope moves on 6, 0 of them there
+  on the coast squares, 1 to 10 km2:    17,350 pixels,  64.6 % move by over 1 %; those by [-0.14  0.03  0.19], bank width by [-0.1   0.03  0.22] m
+  on the coast squares, 10 to 100 km2:     7,518 pixels,  40.2 % move by over 1 %; those by [-0.07  0.02  0.14], bank width by [-0.11  0.05  0.33] m
+  on the coast squares, 100 to 1e+09 km2:     7,282 pixels,  10.6 % move by over 1 %; those by [-0.05 -0.02  0.02], bank width by [-0.14 -0.08  0.11] m
+  all pixels, 1 to 10 km2: 1,822,013 pixels,   1.2 % move by over 1 %; those by [-0.12  0.02  0.17], bank width by [-0.09  0.03  0.21] m
+  all pixels, 10 to 100 km2:   672,466 pixels,   0.9 % move by over 1 %; those by [-0.06  0.01  0.14], bank width by [-0.1   0.04  0.33] m
+  all pixels, 100 to 1e+09 km2:   296,133 pixels,   0.5 % move by over 1 %; those by [-0.04 -0.01  0.02], bank width by [-0.13 -0.06  0.18] m
+  of the 15,000 on the coast that move by over 1 %, 32 % lose water; bankfull width by over 0.5 m on 754 pixels
+  months of small coast rivers over their mean, before: [1.67 1.33 1.24 0.78 0.54 0.45 0.45 0.59 0.75 1.2  1.43 1.56]
+  months of small coast rivers over their mean, after: [1.72 1.35 1.26 0.76 0.52 0.42 0.41 0.56 0.73 1.21 1.46 1.6 ]
+mouths of 10 km2 or more: 1,162, 185 by over 1 %, 20 by over 10 %
+build gauges on the lines: 195; 193 the same to the bit in every month. The rest: 27099 -0.003 %, 49008 +0.012 %
+by the flow directions: 9,978 squares have new weather and 77,833 pixels drain some of them; flow moves on 77,833, 0 of them where none drains
+build gauges that drain some: 27099 0.2075 km2 of 1344, moves, 49008 0.0100 km2 of 14, moves; that move and drain none: 0
+the past sea by britain-recorded-carried-stem-cf208b4c against britain-recorded-3f8ee24f, 239,559 squares: 
+  0 years ago: reaches 21,763 and 20,322, not the same squares on 1,441
+  3000 years ago: reaches 17,123 and 15,176, not the same squares on 1,947
+  6000 years ago: reaches 11,582 and 10,415, not the same squares on 1,167
+  9000 years ago: reaches 5,407 and 5,012, not the same squares on 395
+the past sea by britain-recorded-carried-stem-cf208b4c against britain-recorded-flat-be547275, 239,559 squares: the same to the bit
+  0 years ago: reaches 20,322 and 20,322, not the same squares on 0
+  3000 years ago: reaches 15,176 and 15,176, not the same squares on 0
+  6000 years ago: reaches 10,415 and 10,415, not the same squares on 0
+  9000 years ago: reaches 5,012 and 5,012, not the same squares on 0

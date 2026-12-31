@@ -58,7 +58,7 @@ Months are counted alike in rivers, a twelfth of a year each. Water in the groun
 - *The year's water in dry country.* Under 800 mm of rain the river map sends rivers 219 mm a year and the engine 106. Check 3.17 guards the gap (`experiments/dry_year.yaml`).
 - *The season of a river.* Months from the map and from the engine lie apart, most in dry country. Banks hardly feel it (`experiments/two_boxes.yaml`).
 - *Bog mapped today.* Trees meet it dry unless a run asks for `bog_water`.
-- *Coast.* On 9,389 coast squares, 0.9 % of the land, the river map has no weather and lets 300 mm a year run off. The store has weather there, carried from the nearest land (`experiments/coast_air.yaml`).
+- *Coast.* On 9,389 coast squares, 0.9 % of the land, the river map has no weather and lets 300 mm a year run off. The store has weather there, carried from the nearest land. `rivers.cut(coast="carried")` gives the river map the same, off for now (`experiments/coast_air.yaml`).
 - *Tight ground.* Three rules, each now called by what it asks: drains too slowly for its rain (bogs), held up by its subsoil (`held_up`), a tight layer guessed from slope (`perch_shares`) (`experiments/three_tights.yaml`).
 - *Peat's air.* Peat may be grown on evaporation by warmth. A run by the sun must say so (`peat_evaporation="own"`).
 - *Widths.* Stream widths, and so banks and floodplains, still follow evaporation by warmth.

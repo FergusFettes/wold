@@ -1,5 +1,6 @@
 issue: 230
-status: forecast, 31 December 2026, written before the mend and before any new line was cut. Building data; no flow of any gauge was read for it
+status: >
+  prepared, 31 December 2026, not switched on: Fergus decides. Building data. The forecast below was written before the mend and before any new line was cut, and stands as written
 script: coast_air.py
 question: The river map has no air on 9,389 coast squares and lets a flat 300 mm a year run off them. What moves if it takes the store's?
 
@@ -29,3 +30,48 @@ forecast:  # from the old lines and the store's yearly runoff; the months are no
 not_covered: >
   Where a river runs a kilometre or more at sea level the map drops that stretch and starts it again below. What comes from above is not followed over the gap
   here, so the tidal ends of the largest rivers may move by a little that is not told. Pixels on 112 km2 where the store has no land are not counted either.
+
+result:  # coast_air.txt; `flat` and `carried` below have the same beds, today's, so the coast is judged alone
+  verdict: >
+    Three marks were set. The old way gives the published lines again: MET. No pixel that drains no such square moves: MET, once what drains there was traced rightly. No inland
+    gauge moves: NOT MET as written. The forecast had 194 of 195 build gauges still and 193 are; 27099 moves by -0.003 % as well
+  why_the_miss: >
+    The forecast gave a hillside to the square its river pixel stands in. By the lines' own flow directions the 9,978 squares with new weather drain to 77,833
+    pixels, not 42,806, and the flow moves on exactly those 77,833 and on no other. Gauge 27099 drains 0.21 km2 of them out of 1,344, and 49008 0.01 km2 of 14
+  lines: "heights, areas, ways down and beds the same to the bit; slope differs on 6 pixels"
+  flow_on_the_coast_squares:  # share of pixels that move by over 1 %; of those the tenth, middle and ninetieth in a hundred; bankfull width of the same
+    1 to 10 km2: {pixels: 17350, move: 65 %, flow: [-14 %, +3 %, +19 %], width_m: [-0.10, 0.03, 0.22]}
+    10 to 100 km2: {pixels: 7518, move: 40 %, flow: [-7 %, +2 %, +14 %], width_m: [-0.11, 0.05, 0.33]}
+    over 100 km2: {pixels: 7282, move: 11 %, flow: [-5 %, -2 %, +2 %], width_m: [-0.14, -0.08, 0.11]}
+  against_the_forecast: "the shares that move are near; the size of the move in small rivers is half or less of what was told, from the same coarse tracing"
+  gain_or_lose: "of 29,546 pixels in all Britain that move by over 1 %, 17,952 gain and 11,594 lose. So the small coast rivers are not all too small, as the issue had it: in the dry east they were too large"
+  banks: "riverbanks are one channel width a side, so they move by these widths: over 0.5 m on 754 pixels, 1.5 m at the most, in Lewis"
+  months: "small coast rivers get a little more season: January 1.67 to 1.72 of the mean, July 0.45 to 0.41"
+  mouths: "of 1,162 of 10 km2 or more, 185 move by over 1 % and 20 by over 10 % (told: 186 and 23)"
+  water: "18.7 m3/s more at the rivers' ends, where water that crosses a stretch at sea level is counted twice; 10.0 without those (told: 18.5)"
+  checks_on_build_gauges: "3.2, 3.16 and 3.17 are the same to the last digit: 1.225 times out, 0.225 of the mean and 116.8 mm. 3.16 and 3.17 cannot see this change. 3.2 could, and has no gauge there to see it with"
+  cannot_tell: "Whether the coast's flow is now right. No build gauge drains more than a quarter of a km2 of these squares. It is the store's weather, tested as such in coast_rain.yaml, and no more"
+
+  left_flat: "225 of the store's 9,389 coast squares have no ground over 0 m on the 50 m map and keep 300 mm. One of them has a river line"
+
+found: >
+  The published lines cannot be cut again from today's code without asking for a second old way. Issue 109 changed the rule for beds on 30 December, after they were cut, and
+  its record leaves the stored file as it is "until the next national cut". So any new national cut moves the water level z on 147,139 pixels and the slope on 205,448, whether
+  or not the coast is switched. That reaches further than the coast does: how far the past sea backs up a river is read from these beds (history/sea.py). With the new ones it
+  comes to 20,322 squares today and not 21,763, on 1,441 of them a change of side; 1,947 at 3,000 years ago, 1,167 at 6,000. With the coast's weather alone it is the same to the bit
+  on all 239,559 squares. rivers.cut(coast="flat", beds="lowest") gives britain-recorded-3f8ee24f to the bit in every field.
+
+memory: "A national cut takes 2 to 3 minutes with the flow directions kept, a minute more without, and 14 to 16 GB at its peak"
+
+if_switched_a_release_carries:
+  two_decisions: "the coast, and the beds of issue 109. They need not go together"
+  lines: "one new file of 163 MB in place of the old. For the coast alone: coast carried with beds `lowest`, not cut yet, 3 minutes. For both: britain-recorded-cf208b4c"
+  store: "none. The store never reads the lines: it cuts its own channels, from weather it already carries to the coast"
+  data_version: "v3. A version never changes, so v2 keeps the old lines. The store goes in it unchanged"
+  code: "USUAL_COAST to `carried`; hub.VERSION to v3; the new file's mark in release.KNOWN_RIVERS (46e1ca65a7ec for cf208b4c); checks/data/network.txt; a new package version, since the package names its data"
+  words: "chapter 4 and the appendix of the report, the data card, and the river checks run once more on build gauges"
+  not_told_by_the_file: "a file of lines does not say by which `waits`, `coast` or `beds` it was cut. The release should"
+  to_grow_again: >
+    For the coast alone nothing: grown peat reads of the lines where they run and their beds, and both stay the same to the bit. With the new beds, the sea's part of peat's input and so
+    the fens and silt of the lowlands. Runs of trees and water with rivers move on the coast either way, by the flow
+  advice: "the coast alone, with the old beds. The new beds wait for the next growing of peat"

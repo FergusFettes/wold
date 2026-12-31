@@ -2,7 +2,9 @@
 
 uv run python experiments/coast_air.py forecast STORE LINES     from the old lines and the store alone; no new line is cut, no flow of a gauge is read
 uv run python experiments/coast_air.py lines FOLDER flat|carried [stem|lowest]     cuts the national lines, never over a file that is there
-uv run python experiments/coast_air.py result STORE PUBLISHED AGAIN FLAT CARRIED"""
+uv run python experiments/coast_air.py result STORE PUBLISHED AGAIN FLAT CARRIED
+uv run python experiments/coast_air.py drains FLAT CARRIED D8
+uv run python experiments/coast_air.py sea STORE LINES LINES..."""
 
 import csv
 import sys
@@ -148,5 +150,41 @@ def result(store, published, again, flat, carried):
     print(f"build gauges on the lines: {len(ids)}; {(~gone).sum()} the same to the bit in every month. The rest: " + ", ".join(f"{ids[i]} {100 * (now[at[i]] / was[at[i]] - 1):+.3f} %" for i in np.flatnonzero(gone)))
 
 
+def drains(flat, carried, d8):
+    """Which pixels any changed square reaches, by the lines' own flow directions: water let fall on those squares alone. Up to 8 GB."""
+    from wold.grid import Grid
+    from wold.sources.ground import bare_chalk, bgs625k
+    from wold.sources.terrain import os_terrain50
+
+    old, n, raw = rivers.Network.load(flat), rivers.Network.load(carried), Raw.default(download=False)
+    cells = Grid("EPSG:27700", 1000.0, *BRITAIN)
+    z = os_terrain50(raw, Grid("EPSG:27700", rivers.RES, *BRITAIN)).astype("float32")
+    ground = np.stack([(z[i * 20:i * 20 + 20] > 0).reshape(20, 660, 20).any((0, 2)) for i in range(1230)])
+    changed = ground & ~np.isfinite(hadukgrid(raw, cells)["tas"]).all(-1)
+    wet = rivers.network(z, np.load(d8), np.broadcast_to(changed.astype(float), (12, *changed.shape)), BRITAIN, 20, chalk=bare_chalk(bgs625k(raw, cells)))
+    order = np.argsort(wet.cell)
+    at = order[np.searchsorted(wet.cell[order], n.cell)]
+    assert np.array_equal(wet.cell[at], n.cell)
+    reached, moved = wet.flow[at, 0] > 0, (old.flow != n.flow).any(1)
+    print(f"by the flow directions: {changed.sum():,} squares have new weather and {reached.sum():,} pixels drain some of them; flow moves on {moved.sum():,}, {(moved & ~reached).sum():,} of them where none drains")
+    ids, g = build_gauges(n)
+    km2 = wet.flow[at[g], 0] * (rivers.YEAR_S / 12) / 1000  # 1 mm a month over 1 km2
+    print("build gauges that drain some: " + ", ".join(f"{ids[i]} {km2[i]:.4f} km2 of {n.area_km2[g[i]]:.0f}, {'moves' if moved[g[i]] else 'does not move'}" for i in np.flatnonzero(reached[g])) + f"; that move and drain none: {(moved[g] & ~reached[g]).sum()}")
+
+
+def sea(store, *lines):
+    """Where the past sea backs up the rivers by each set of lines, against the first."""
+    from wold.history.sea import behind
+
+    f, raw = fetch(BRITAIN, "open", store).fields, Raw.default(download=False)
+    at = np.argwhere((np.nan_to_num(f["land_fraction"]) > 0) & np.isfinite(f["slope"]))
+    first, *rest = (behind(p, raw, at) for p in lines)
+    for p, b in zip(lines[1:], rest, strict=True):
+        print(f"the past sea by {Path(p).stem} against {Path(lines[0]).stem}, {len(at):,} squares: " + ("the same to the bit" if all(np.array_equal(getattr(first, k), getattr(b, k)) for k in ("z", "sill", "far", "levels")) else ""))
+        for age in (0, 3000, 6000, 9000):
+            x, y = first(age) > 0, b(age) > 0
+            print(f"  {age} years ago: reaches {x.sum():,} and {y.sum():,}, not the same squares on {(x != y).sum():,}")
+
+
 if __name__ == "__main__":
-    {"forecast": forecast, "lines": lines, "result": result}[sys.argv[1]](*sys.argv[2:])
+    {"forecast": forecast, "lines": lines, "result": result, "drains": drains, "sea": sea}[sys.argv[1]](*sys.argv[2:])
