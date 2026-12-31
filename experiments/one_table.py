@@ -2,7 +2,7 @@
 
 uv run python experiments/one_table.py soil     # what leaves each soil and table, by basin and month. No flow. WOLD_RAW_PATH and WOLD_GB_STORE set
 uv run python experiments/one_table.py score    # THE GAUGES
-uv run python experiments/one_table.py after    # looked at after the score
+uv run python experiments/one_table.py after | land    # looked at after the score
 uv run --with pandas python experiments/one_table.py abroad SPLIT.csv    # told: the 401 rivers of rivers_abroad.py through the same rules
 """
 
@@ -171,6 +171,25 @@ def score() -> None:
     print("measured year over wold's, unscaled, at 10, 50, 90 % of rivers:", {", ".join(k): np.percentile(year / v["bare"].sum(1), [10, 50, 90]).round(2).tolist() for k, v in made.items()})
 
 
+def land() -> None:
+    """After the score: where does the honest soil help the map's rule, by rain and by land? Told by group, never by gauge."""
+    ids, real = er.rivers_of("build")
+    rain, (crop, town) = np.load(OUT / "basins.npz")["rain"], land_of(ids).T
+    area = np.array([int(i) // 1000 for i in ids])
+    km2 = {r["id"]: float(r["area_km2"]) for r in csv.DictReader((ROOT / "checks/data/river_gauges.csv").open())}
+    year = er.months("build", ids).mean(1) * 86400 * 365.25 / np.array([km2[i] for i in ids]) / 1000
+    v, seen = {s: np.load(OUT / f"{s}_map's-rule.npz") for s in SOILS}, np.median(real, 0)
+    m = {s: far(v[s]["scaled"] / v[s]["scaled"].mean(1, keepdims=True), real) for s in SOILS} | {"same year": far(np.broadcast_to(seen / seen.mean(), real.shape), real)}
+    farm, built, dry = (crop > 0.2) & (town < 0.1), town >= 0.1, rain < 800
+    sets = {"under 800 mm": dry, "800 to 1000 mm": (rain >= 800) & (rain < 1000), "1000 to 1500 mm": (rain >= 1000) & (rain < 1500), "over 1500 mm": rain >= 1500, "all": rain > 0}
+    sets |= {"under 800 mm, towns": dry & built, "under 800 mm, farmed": dry & farm, "towns": built, "farmed": farm, "neither": ~farm & ~built}
+    for name, on in sets.items():
+        gain, beside = ((m["honest"][0] - m[k][0])[on] for k in ("grass", "same year"))
+        print(f"{name}, {on.sum()} rivers in {len(set(area[on]))} areas: month", {k: round(float(np.median(x[0][on])), 3) for k, x in m.items()}, "winter over summer", {k: round(float(np.median(x[1][on])), 2) for k, x in m.items()})
+        print("  honest less grass {:+.3f} ({:+.3f} to {:+.3f});".format(*drawn(gain, area[on])), "less same year {:+.3f} ({:+.3f} to {:+.3f});".format(*drawn(beside, area[on])), f"better by over 0.02 {(gain < -0.02).sum()}, worse by it {(gain > 0.02).sum()};",
+              "measured year over made, at 10, 50, 90 %", {s: np.percentile(year[on] / v[s]["bare"].sum(1)[on], [10, 50, 90]).round(2).tolist() for s in SOILS})
+
+
 def even_wait(v, days) -> np.ndarray:
     """`rivers.wait` for water that comes evenly through each month, not all at its start: an average year repeated for ever."""
     dt = rivers.YEAR_DAYS / 12
@@ -220,4 +239,4 @@ def abroad(split: str) -> None:
 
 if __name__ == "__main__":
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    {"soil": soil, "score": score, "after": after, "abroad": abroad}[sys.argv[1]](*sys.argv[2:])
+    {"soil": soil, "score": score, "after": after, "land": land, "abroad": abroad}[sys.argv[1]](*sys.argv[2:])
