@@ -1,0 +1,34 @@
+# Can water on a tight layer tell wet days better than rain does? One candidate from sources, one with two learnt numbers. Marks first
+status: "marks and forecast written 31 December 2026, before either candidate was run on the wells"
+issue: 8
+question: "wet_days.yaml found no water where soils hold it up from above, and a line through each year's rain nearer than every arm of wold. Does a layer under ground that wold's maps call tight beat that line, and what does it do to rivers?"
+label: building
+seen before: "wet_days.yaml's ladder on these same wells: a layer under the whole place, one store of soil, nearest at 0.5 to 1 mm a day. So the learnt candidate is no blind test, only its numbers are learnt away from the square it is judged on"
+run: "uv run python experiments/wet_layer.py depths | rehearse | score | rivers | plains, as its first lines say"
+
+sources:
+  leak down:
+    - "Irish gley soils: subsoil 0.1 to 1 mm a day, topsoil 300 (Mulqueen 1998, p. 39, stated for the kind and not measured there)"
+    - "thick chalky till, East Anglia: 5 to 20 mm a year to the chalk, 15 to 25 in its weathered top, so 0.01 to 0.07 mm a day; older estimates 20 to 40 (Marks et al. 2004, BGS IR/04/179). Of some 155 mm of spare rain nearly all must go sideways, by runoff, drains and soil"
+    - "Shropshire till in winter 0.08 to 0.28 mm a day, held already (Cuthbert 2010, hill_speed.yaml)"
+    - "so clay lets down less than the 0.5 to 1 that these wells seemed to want. A larger number stands for water that leaves sideways too, by furrow, ditch and crack, which wold does not draw nearer than its streams"
+  depth: "LandIS building pits (Data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence): a layer in 54 % of 1,228 pits on ground named tight, 24 % of 1,303 others; 24, 30 and 48 cm down at the quarters and middle"
+
+candidates:
+  same for both: >
+    A layer (`perch`) under all land off the river where drift, or rock where no drift is mapped, is till, mudstone, coal rock, clay or lake and sea clay. The whole of it, though 54 % of pits have one: a share would give no place its days. Ground named tight and not all ground,
+    since chalk and sand pits seldom have a layer, and a layer there would shut chalk rivers' water out. `split_soil` on, so that the soil over the layer fills first (split_soil.yaml): with one store the water comes a month or more late. River's ground, bog and fen untouched. Evaporation by the sun, 20 steps
+  sourced: "0.3 mm a day, the middle by factors of Mulqueen's 0.1 to 1; depth by kind from the pits, 0.26 to 0.40 m. Nothing learnt"
+  learnt: "one leak of 0.1 to 5 mm a day and one depth of 0.3 to 1 m, the pair with the least mean miss over both lines in the other 20 km squares"
+
+could the mark be met: "yes. On made-up wells with a true layer and a miss of 15 to 60 days of each place's own, the learnt candidate meets it in 38 to 40 worlds of 40"
+marks:
+  wells: "a smaller mean miss than the line through each year's rain at both lines, each in nine of ten redrawn sets of squares. The same 57 places as before"
+  rivers, 195 build gauges, check 3.16's way: "no worse than wold without it by more than 0.01 in the middle river's months and in summer's share of the year, nor by more than 10 mm in the year's flow"
+  floodplains: "their water moves by no more than 0.01 m. Run before the freeze, sourced candidate: 0.008 m at most, at one site of five"
+
+forecast:
+  sourced: "FAILS. Too wet, by 60 days within 40 cm and 20 within 70; mean miss 90 and 70 for the line's 49 and 51"
+  learnt: "FAILS, 55 and 60. Some 1.5 mm a day at 0.5 m. Odds of meeting the mark 1 in 10"
+  rivers, sourced: "months nearer, 0.225 to 0.20, as water runs off sooner; summer's share worse, by 0.03; 20 mm a year more flow, for roots get less"
+  rivers, learnt: "between the two"

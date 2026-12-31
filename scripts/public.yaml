@@ -103,6 +103,8 @@ in:
   - experiments/dry_tubes.yaml
   - experiments/wet_days.py
   - experiments/wet_days.yaml
+  - experiments/wet_layer.py
+  - experiments/wet_layer.yaml
   - experiments/fens.py
   - experiments/fens.yaml
   - experiments/fens_networks.py
