@@ -1,0 +1,35 @@
+# Does wold look worse than it is because some rivers run below towns? Which gauges are fit to test it. Label: building
+status: "FROZEN 31 December 2026, before any score here. British build gauges only. No test or sealed flow"
+asked by: "Fergus: \"we dont know if these really are errors or just ditch and town effects? towns can surely vary so much. can we exclude below towns from our tests?\" wold is ground without people, so a river made by a town does not test it"
+
+the rule, by facts of the basin alone:  # without_towns.py, fit_to_test
+  towns: "under 10 % of the basin built up (Land Cover Map 2015, as the river archive gives it). 10 % is the cut river_refit.yaml has used since 23 December. 5 and 20 % are always told beside it"
+  works: "no code of the archive for pumping, sewage, dams or other change. N, natural, is kept. A gauge with no code is kept: no code says nothing"
+  no share given: "kept only if marked natural or of the UK Benchmark Network. One gauge, and it is kept"
+  told beside: "the stricter set, only gauges marked N or of the Benchmark Network"
+what the notes can and cannot do: "all 195 build gauges have the code N or none. landsim had picked them so, and no river known to be pumped, dammed or fed by works was ever in. So the notes take none away. They cannot tell what was never noted"
+do the notes tell of flows: "N is the archive's judgement that people change low flow little, and a benchmark gauge is also picked for good measuring. So both lean on knowledge of the river. They are used on build only. The built-up share does not"
+left in: "field drains. No gauge can be cleared of them. 29 of the 168 kept have over a fifth crops and lie mostly off chalk and limestone, where drains are likely"
+kept:  # of 195; under 800 mm of rain, 800 to 1500, over 1500
+  built under 5 %: "151: 7, 96, 48"
+  built under 10 %: "168: 12, 108, 48"
+  built under 20 %: "177: 15, 113, 49"
+  the same, marked natural: "104, 107 and 109; under 800 mm 3, 4 and 4, too few to tell"
+  left out at 10 %: "27: 18, 8, 1"
+
+known before, so not forecasts:
+  check 3.2 on all: "1.225 times out, 79 % within 1.5, months 0.119"
+  check 3.16 on all: "months 0.225, 1.27, 70 %; without towns 0.216, by hillwater. Under 800 mm winter over summer is 1.55 times out without towns for 3.52 with"
+  the map under 800 mm: "months 0.336 on 18 below towns, 0.166 on 12 others"
+  the fit: "river_refit.yaml and river_recorded.yaml left towns out already, at this same 10 %. 122 days and the shares were fitted to these 168. So the refit asks what 27 town rivers would have done, not what they did"
+forecast:  # mine
+  check 3.2, kept: "months 0.112 (0.105 to 0.118), 1.20, 82 %. PASS on both"
+  check 3.16, kept: "1.25, 73 %. FAIL on both, by its months. No cut, and no mark of the archive, brings it to 0.13"
+  the same year for all, kept: "0.135, for 0.142. So 3.16 still loses to it"
+  the year, the map: "within 2 at 95 % on all, 97 % kept"
+  the cut: "3.16 moves by under 0.01 between 5 and 20 %"
+  odds that a verdict turns on 3.2 or 3.16 by leaving towns out: "1 in 30"
+  the refit: "with towns in, 130 days for 122 and about 0.03 more of the water waits. Cut at 5 or 20 %: within 6 days"
+  passing rain: "power 2 stays level with 1 and ahead of none under fields through 45 days, with and without towns"
+what counts as moved: "the days or the share that waits fall outside the 90 % range of the kept set, whole river areas drawn again. For passing rain: another power is best by over 0.01 on the kept rivers"
+how told: "both numbers always, all rivers first. Beside each gain, what leaving out as many rivers by chance would do. Past verdicts stand"
