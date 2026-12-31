@@ -1,10 +1,11 @@
 """wold's peat over all Britain, 11,700 years at 1 km: the files that `history.grown.Grown.read` takes, and what they are grown from (experiments/peat_nation.yaml).
 
-wold peat prepare STORE LINES IN.npz     what the run reads, with no raw map in it; needs the raw maps
+wold peat prepare STORE LINES IN.npz [sun]     what the run reads, with no raw map in it; needs the raw maps. The ground is tight by the evaporation it is prepared for, warmth unless told; by
+                                         the sun the file holds that one alone
 wold peat sea STORE LINES IN.npz OUT.npz [FLOOR.npz]   IN with the sea behind the rivers, which the standard rules need. FLOOR, from experiments/fen_floor.py: on the ground as it was, given and
                                          never scored in the lowlands
 wold peat climate IN.npz MODEL OUT.npz   IN under another of climate.MODELS; TraCE's in a folder of its own
-wold peat run IN.npz OUT.npz PROCESSES STEPS [ARMS RULES]   bogs and fens"""
+wold peat run IN.npz OUT.npz PROCESSES STEPS [1 RULES]   bogs and fens"""
 
 import json
 import sys
@@ -32,7 +33,9 @@ ARMS = ["warmth", "sun"]
 KEYS = ("area", "soil_depth", "height", "wetness", "to_channel", "slope", "tight", "texture")
 
 
-def prepare(store: str, lines: str, out: str) -> None:
+def prepare(store: str, lines: str, out: str, evaporation: str = "warmth") -> None:
+    if evaporation not in ARMS:
+        raise ValueError(f"evaporation is one of {', '.join(ARMS)}, not {evaporation!r}")
     f, raw = fetch(BRITAIN, "open", store).fields, Raw.default(download=False)
     share = f["site_fraction[class]"]
     at = np.argwhere(np.isfinite(f["pr"].sum(-1)) & np.isfinite(f["slope"]) & (share[..., 1:].sum(-1) > 0))
@@ -40,7 +43,11 @@ def prepare(store: str, lines: str, out: str) -> None:
     sun = sunny(raw, Grid("EPSG:27700", 1000.0, *BRITAIN), np.nan_to_num(f["elevation"].astype(float)))[at[:, 0], at[:, 1]]
     lost = ~np.isfinite(sun).all(-1)
     sun[lost] = k["pet"][lost]
-    np.savez_compressed(out, at=at, **{f"p_{n}": getattr(p, n) for n in KEYS}, **{f"k_{n}": v.astype("f4") for n, v in k.items()}, k_sun=sun.astype("f4"),
+    alone = {}
+    if evaporation == "sun":
+        (p, k), alone = places(store, at[:, 0], at[:, 1], lines, pet=sun), {"evaporation": "sun"}
+        k["pet"] = sun
+    np.savez_compressed(out, at=at, **{f"p_{n}": getattr(p, n) for n in KEYS}, **{f"k_{n}": v.astype("f4") for n, v in k.items()}, k_sun=sun.astype("f4"), **alone,
                         change=lattice(BRITAIN, raw), floodplain=np.nan_to_num(share[at[:, 0], at[:, 1], FLOODPLAIN]))
     print(f"{len(at):,} squares; {lost.sum()} without the grids of sun and wind take Thornthwaite's evaporation; floodplain on {(share[at[:, 0], at[:, 1], FLOODPLAIN] > 0.01).mean():.0%}")
 
@@ -101,11 +108,13 @@ def whole(args):
 
 
 def run(path: str, out: str, processes: str, steps: str, arms: str = "1", rules: str = "standard") -> None:
-    """`arms`: how many of ARMS, from the first. `rules`: one of peat.RULES, or JSON of what differs from the plain ones."""
+    """`arms`: 1; two on one ground are refused. `rules`: one of peat.RULES, or JSON of what differs from the plain ones."""
     use = RULES[rules] if rules in RULES else RULES["plain"] | json.loads(rules)
     n, t = len(np.load(path)["at"]), time.time()
     if "evaporation" in np.load(path) and int(arms) > 1:
         raise ValueError(f"{path} holds one evaporation, not two")
+    if int(arms) > 1:
+        raise ValueError(f"in {path} the ground is tight by warmth, which is wrong for the sun: grow each from a file of its own (prepare STORE LINES IN.npz sun)")
     order = np.random.default_rng(0).permutation(n)
     peat = {k: np.zeros((START // 100, int(arms), n), "f4") for k in ("bog", "fen", "silt")}
     with ProcessPoolExecutor(int(processes)) as pool:
