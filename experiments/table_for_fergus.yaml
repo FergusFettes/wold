@@ -1,0 +1,31 @@
+# The water table in wold: what ten slices of work showed, and the choice. 31 December 2026
+in short: "wold's table empties too fast and runs its year late. Two outlets in place of one mend about half of it. They missed our own pass marks both times, by little. The engine has not been changed"
+
+how it stands now: "each square has one store that empties in 45 days, whatever the rock. In winter the ground lies too dry, 0.2 m too deep at the Dutch wells; in the year it moves a quarter to a third as much as real wells"
+the finding that matters most: >
+  No check we had could see the table's rivers. The new one can (checks/engine_rivers.py). The engine's rivers miss each month by 0.225 of the mean flow, as much as a true river running a month late.
+  Giving every river in Britain the same average year misses by 0.142, and on the test rivers it beats two outlets as well. So on the season, wold's own table is worse than knowing nothing of place. The river map used for depths and widths is a separate rule, and it passes
+
+what each does:  # rivers: miss of each month, share of the mean flow; winter over summer, times out. Lower is better. Wells: mean miss of the monthly depth, m, on 294 and then 220 Dutch wells
+  one outlet, wold now:        {build rivers: [0.225, 1.27], test rivers: [0.229, 1.25], Dutch wells: [0.577, 0.510]}
+  two outlets, 90 and 3 days:  {build rivers: [0.132, 1.21], test rivers: [0.152, 1.21], Dutch wells: [0.494, 0.438]}  # its times were set on half the build rivers
+  slow drain, and drain to mapped ditches: {rivers: not run, Dutch wells: [0.484, not run]}  # slice 2. Two numbers set on wells, and it needs a map of ditches
+  times by rock, from wells:   {build rivers: [0.280, 1.48], test rivers: not run, Dutch wells: not run}  # already in wold, off. It mends English wells and breaks rivers
+  a line in height over water: {build rivers: a line has no flow, Dutch wells: [0.428, 0.394]}
+  same year for every river:   {build rivers: [0.142, 1.29], test rivers: [0.143, 1.25]}  # the middle of the measured build rivers
+  the river map's own rule:    {build rivers: [0.119, 1.23], test rivers: [0.110, 1.21]}
+
+failed:
+  - "every rule lost to a straight line on the Dutch wells: wold, the slow and ditch drains (slice 2), soil and water in one store (slice 3) and two outlets. A line cannot answer to less rain or to trees, so it is no use inside wold"
+  - "two outlets failed as frozen twice: two of eight marks in slice 8, one in slice 9, by 0.002 m. In country under 800 mm of rain their winter over summer is worse than one outlet's on the test rivers, 1.64 for 1.31"
+  - "roots drinking from the table first, built into the engine as an option: no gain, left off"
+  - "a verdict of ours against that option on British floodplains was wrong, as the tubes had run dry. Withdrawn"
+  - "none of it wets the floodplains of the dry east. That is separate work"
+rules tried: "5 changes to wold and 5 simple rules in slice 1; 22 rules in slice 2; 13 in slice 3; 2 options in slice 4; then two outlets, in 320 settings on rivers and 40 again with the map's level. Some 50 kinds of rule. The best of so many flatters itself, which is why only the fresh tests count"
+tests used up: "1,111 of 5,999 open Dutch wells. The river gauges were used before. No sealed data"
+
+the choice:
+  1, leave it: "costs nothing now. Rivers from the table stay a month late, wells barely move, and the new check stays red"
+  2, two outlets as an option, off: "one more slice of engine work, then every check again. It replaces the present cap on the table. Three numbers: two times from rivers, and a level from the map with none fitted. It would still fail the new check. My advice, as a thing to compare with and not as an answer"
+  3, two outlets on for all: "as 2, and every map and score that uses the table moves, plants above all. Not on this evidence: it failed its marks, and nothing fresh has tested its level on undrained British ground"
+  4, times by rock as well: "the only rule that passes the new check has them, but it sits outside the engine. So this is where the real mend lies. It needs a new setting and fresh gauges, and Britain has none left open"
