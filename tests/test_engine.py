@@ -1468,3 +1468,22 @@ def test_parted_soil_keeps_its_books_when_the_ground_moves(level):
         e.edit("subsoil", 5.0, "test")
         e.edit("soil", -5.0, "test")
         assert np.abs(e.residual()).max() < 1e-7 and min(v.min() for v in e.state.values()) >= -1e-9
+
+
+@pytest.mark.parametrize("downhill", [False, True])
+def test_side_flow_of_a_bog_can_pass_the_table_by(downhill):
+    names, one = ["upper_slope", "lower_slope"], np.ones((1, 2))
+    p = Places(["p"], names, one / 2, one, 5 * one, 0 * one, np.array([["loam", "loam"]]), base=np.array([[1.0, 0.0]]), held_yield=0.1 * one, seep_days=60.0 * one)
+    year = {"tas": np.full((1, 1, 12), 8.0), "pr": np.full((1, 1, 12), 100.0), "pet": np.full((1, 1, 12), 40.0)}
+    got = {}
+    for on in (False, True):
+        e = Engine(p, ["simple"], ["simple"], ["off"], cover="grass", side_passes=on, downhill=downhill)
+        assert e.settings()["side_passes"] is on
+        for _ in range(4):
+            e.year(year)
+        assert np.abs(e.residual()).max() < 1e-7
+        got[on] = e.state["table"].item(), e.books[0, 0, 3]
+    if downhill:  # the ground below has no floor, so what comes to it sinks to the table there, as before
+        assert got[True] == pytest.approx(got[False], rel=1e-9)
+    else:  # less waits in the table, and more has reached the stream
+        assert got[True][0] < 0.8 * got[False][0] and got[True][1] > got[False][1]

@@ -404,7 +404,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip
+    how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml)
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab, engine.water.over_layer, engine.core._drained, engine.core._drained_back, engine.core._filled_first, engine.core._need, engine.core._evened, engine.core._step_mean]

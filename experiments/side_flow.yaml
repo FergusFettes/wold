@@ -1,0 +1,24 @@
+# Where should water go that leaves a bog sideways? (issue #167). Written before any river was scored with the option
+status: building
+issue: 167
+question: "Side flow over a shut floor joins the place's water table, which gives it to the stream over 45 days. The floor had already made it wait for its way to the stream. Is the river nearer when it goes straight on?"
+run: "uv run python experiments/side_flow.py run now, run straight, score, bogs. The option is Engine(side_passes=True), off by default"
+data: "check 3.16's build gauges, read before: 195. The six British bogs by the model alone"
+
+what was meant: >
+  By default, as far as can be told. The line came in 8a56268, 22 December 2026, with the first floor. Neither its message nor its records say where the side flow goes or why. The field beside it reads "draining sideways to the stream's ground".
+  Section 5 of the paper gives the wait as that of a slab beside its river, so the river is what it was worked out for. No experiment names summer flow, or any other reason, for sending it on to the table.
+  When leaking layers came later their side flow was sent to the ground below or the stream, with a comment that says so. The older floors were left as they were.
+
+with `downhill`: "the side flow goes to the ground below. If that has no floor it sinks to the table there, so nothing changes. The option acts only where the ground below has a floor, or there is none below"
+marks: "none set. Both ways are a result. Read by rivers with bog over a tenth of their basin: months out, winter over summer, days late, June to August"
+forecast:
+  rivers with bog: "20 to 30 of 195"
+  their months out: "0.20 now, 0.15 straight. Nearer: they run about a month late now"
+  days late: "30 now, 5 straight"
+  winter over summer: "worse: made summers fall to 0.6 of measured, for 1.0 now. Real bog rivers have some slow store, wold's bog then has none"
+  April: "from 1.4 of measured to 1.0. October from 0.75 to 1.0"
+  rivers dry in summer: "0 or 1 more"
+  the rest: "months out unchanged within 0.003"
+  all: "0.225 to 0.215; share within 1.5 falls by a few points"
+  bogs: "their own water moves by under 0.01 m in the mean. Ground beside them that drinks from the table loses some of it, by up to 0.5 m in winter"
