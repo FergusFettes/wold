@@ -4,8 +4,12 @@ uv run python scripts/same.py            compares with scripts/same.json, and na
 uv run python scripts/same.py --write    keeps today's fingerprints, for a change that is meant to change results
 uv run python scripts/same.py PIECE ...  only these pieces
 
-Needs the national stores under WOLD_OUT and the raw files under WOLD_RAW_PATH, so it is for the machine that has them. In a worktree, point both at the checkout that does; a piece whose
-input is not there says so, is not compared, and nothing is written. Another kind of processor rounds
+Needs the national stores under WOLD_OUT and the raw files under WOLD_RAW_PATH, so it is for the machine that has them. In a worktree, start it from the checkout
+that does, for data/raw and the climates' extracts, out/snapshots-britain-*.npz and out/modern-step.npz, are looked for under the folder the run starts in:
+
+cd CHECKOUT && WOLD_OUT=$PWD/out WOLD_RAW_PATH=OTHER/raw uv run --project WORKTREE python WORKTREE/scripts/same.py
+
+A piece whose input is not there says so, is not compared, and nothing is written. Another kind of processor rounds
 otherwise: fingerprints are kept by kind."""
 
 import hashlib
@@ -73,18 +77,11 @@ def peat():
 def climates():
     """The climates through time, at five places; those whose data are at hand."""
     from wold.history import climate
-    from wold.sources import MissingRaw, Raw
 
-    class Here(Raw):
-        def find(self, rel):
-            if (found := super().find(rel)) is None:
-                raise MissingRaw(f"{rel} is in none of {[str(d) for d in self.dirs]}")
-            return found
-
-    here, x, y = Here.default(download=False),  np.array([587e3, 480e3, 355e3, 325e3, 250e3]), np.array([283e3, 190e3, 559e3, 786e3, 60e3])
+    x, y = np.array([587e3, 480e3, 355e3, 325e3, 250e3]), np.array([283e3, 190e3, 559e3, 786e3, 60e3])
     out = {}
     for model in climate.MODELS:
-        warm, rain, pet = climate.changes(x, y, here, model)
+        warm, rain, pet = climate.changes(x, y, raw(), model)
         out |= {f"{model} warmth": warm, f"{model} rain": rain, f"{model} evaporation": pet}
     return out
 

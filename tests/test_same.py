@@ -4,7 +4,11 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 import pytest
+
+from wold.history import climate
+from wold.sources import MissingRaw, Raw
 
 SAME = Path(__file__).parents[1] / "scripts/same.py"
 
@@ -27,3 +31,11 @@ def test_a_missing_input_is_named_and_neither_compared_nor_written(tmp_path, mon
             main()
         assert end.value.code == said and "INPUT MISSING" in (told := capsys.readouterr().out) and "DIFFER" not in told
     assert json.loads(kept.read_text()) == {}
+
+
+@pytest.mark.parametrize("read", [climate._snapshots, lambda raw: climate.modern_step(raw, np.zeros(1), np.zeros(1))])
+def test_a_climate_file_that_is_not_here_is_named(read, tmp_path, monkeypatch):
+    """The century's climate under grown peat needs them, and so does the piece `joined`."""
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(MissingRaw, match="is in none of"):
+        read(Raw([tmp_path / "raw"], download=False))
