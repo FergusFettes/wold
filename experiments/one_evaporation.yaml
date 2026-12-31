@@ -36,3 +36,15 @@ ready, behind the name and off by default:
   mixed on purpose only: "peat_evaporation=own; and a weather by the sun over a store without it, which tells mapped bog from fen by warmth and warns"
   shown: "tests/test_one_evaporation.py: with the other evaporation spoilt in the store, each run keeps every digit. same.py: all eight pieces the same by default. The store's sun and the raw grids' agree to 4e-6 mm"
   still by warmth: "stream widths, which are cut into the store by its runoff (1.02 times by the sun at the middle square), until the next national cut"
+
+peat, the one exception (slice 4):
+  what: "peat grown through time stays on warmth and is carried by peat_evaporation=own; soil, wood, streams and floodplain beside it go by the sun (peat_own_air.yaml)"
+  why: "grown on the sun, bogs cover 35.0 % of ground for 28.0 by warmth and 17.2 mapped, 7 points further off for 1 allowed; the working set 22.5 for 15.4 (evaporation_peat.yaml). Its cost: a bog loses some 77 mm a year more than by the sun"
+  ends when, in this order:
+    1: "a leak downward measured under thin peat, and under bare ground like it, that is not from this map (#18; asked for in swarm#9)"
+    2: "the ground's drainage set by that number, not by the bogs it gives"
+    3: "bogs grown again by the sun, streams undug, on the building squares, each nation by itself, on the marks of evaporation_peat.yaml: amount, place, dates"
+    4: "then peat, its inputs and `own` go over in one step"
+  not an end: "a better fit to the peat map by moving a rate. Until 1 is here nothing new is run"
+
+the five wet sites (slice 5): "cover_water.yaml brought no change of cover, so sun_wet_ground.yaml stands to the digit: summer 0.42 to 0.52 m off over the five floodplains, Boxford too dry, the north too wet. The misses go both ways, so no one factor on evaporation could mend them. Not tuned"
