@@ -1,7 +1,8 @@
 """One store for the soil and the table under it, at the Dutch wells already opened (experiments/one_store.yaml). Two drains as in standing_table.py.
 
 uv run python experiments/one_store.py apart    # the drains held as slice 2 froze them; each change by itself, and with the measured evaporation
-uv run python experiments/one_store.py build    # the drains set again, each square left out in turn
+uv run python experiments/one_store.py curves   # what each water-holding curve gives
+uv run python experiments/one_store.py build    # the drains set again, each square left out in turn; `build wold` and `build measured` do half each
 """
 
 import itertools
@@ -24,18 +25,37 @@ STEPS = 20
 GRID, DEEPEST = 0.01, 20.0  # m
 EASY = VALUE["easy_share"]
 BUCKET_FIRST, TABLE_FIRST, ALONE = 0, 1, 2
-# Share of the ground that fills and empties (effective porosity), by texture; None until its source is read
-HOLDS: dict[str, float] | None = None
+# Effective porosity by texture: Rawls, Brakensiek and Miller 1983, table 2. Clay loam is printed 0.309, outside the middle of its own range; 0.390 is that middle.
+HOLDS = {"sand": 0.417, "loamy_sand": 0.401, "sandy_loam": 0.412, "loam": 0.434, "silt_loam": 0.486, "clay_loam": 0.390, "silty_clay": 0.423, "clay": 0.385}
+# Clapp and Hornberger's laboratory rows as Brauer et al. 2014 give them, table 2: b, bubbling pressure (m), full
+CLAPP = {"sand": (4.05, 0.121, 0.395), "loamy_sand": (4.38, 0.090, 0.410), "sandy_loam": (4.90, 0.218, 0.435), "loam": (5.39, 0.478, 0.451), "silt_loam": (5.30, 0.786, 0.485),
+         "clay_loam": (8.52, 0.630, 0.476), "silty_clay": (10.40, 0.490, 0.492), "clay": (11.40, 0.405, 0.482)}
+# The Dutch Staring series, 2018 update (Heinen et al. 2020, table 3): dry, full, alpha (1/cm), n of topsoil and subsoil. Which class stands for which texture is a prior; loams take Rawls's curve
+STARING = {"sand": ((0.02, 0.427, 0.0217, 1.735), (0.01, 0.366, 0.0160, 2.163)), "loamy_sand": ((0.02, 0.434, 0.0216, 1.349), (0.02, 0.387, 0.0161, 1.524)),
+           "sandy_loam": ((0.02, 0.443, 0.0150, 1.505), (0.01, 0.340, 0.0172, 1.703))}
+TOP = 0.3  # m of topsoil, as `wold.engine.storage`
 
 
-def missing(texture: str) -> np.ndarray:
-    """m of water gone from the column over a table at rest, for each depth on the grid: Brooks and Corey's curve, full up to the bubbling pressure."""
-    if HOLDS is None:
-        raise ValueError("no effective porosity yet")
-    hb, lam = TEXTURES[texture][:2]
+def missing(texture: str, whose: str = "Rawls") -> np.ndarray:
+    """m of water gone from the column over a table at rest, for each depth on the grid."""
     d = np.arange(0, DEEPEST + GRID / 2, GRID)
+    if whose == "Staring" and texture in STARING:
+        top, sub = (_dried(d, *v) for v in STARING[texture])
+        under = np.maximum(d - TOP, 0.0)  # the topsoil is what stands highest over the table
+        return np.interp(under, d, sub) + top - np.interp(under, d, top)
+    if whose == "Clapp":
+        b, hb, holds = CLAPP[texture]
+        lam = 1 / b
+    else:
+        (hb, lam), holds = TEXTURES[texture][:2], HOLDS[texture]
     over = np.maximum(d, hb)
-    return HOLDS[texture] * ((over - hb) - hb**lam * (over ** (1 - lam) - hb ** (1 - lam)) / (1 - lam))
+    return holds * ((over - hb) - hb**lam * (over ** (1 - lam) - hb ** (1 - lam)) / (1 - lam))
+
+
+def _dried(d, dry, full, alpha, n) -> np.ndarray:
+    """Van Genuchten's curve, summed from the table up."""
+    gone = (full - dry) * (1 - (1 + (100 * alpha * d) ** n) ** (1 / n - 1))
+    return np.concatenate([[0.0], np.cumsum((gone[1:] + gone[:-1]) / 2) * GRID])
 
 
 @nb.njit(cache=False)
@@ -120,14 +140,14 @@ def columns(order, pr, pet, white, thaw, cap, cap_top, top_roots, deep, hyd, cur
 
 
 class Wells(st.Wells):
-    """As in slice 2, with `curve` "even" (one yield at every depth, wold's) or "rest" (the water-holding curve), and `air` "wold" or "measured" (Makkink's, at KNMI stations)."""
+    """As in slice 2, with `curve` "even" (one yield at every depth, wold's) or whose water-holding curve, and `air` "wold" or "measured" (Makkink's, at KNMI stations)."""
 
-    def __init__(self, d, on, curve: str = "rest", air: str = "wold", roots: float = 1.45, **how):
+    def __init__(self, d, on, curve: str = "Rawls", air: str = "wold", roots: float = 1.45, **how):
         super().__init__(d | {"pet": d["ev"]} if air == "measured" else d, on, **how)
         self.reach_to = np.full(len(self.z), roots)
         texture = d["own_texture"][on]
         grid = np.arange(0, DEEPEST + GRID / 2, GRID)
-        self.curve = np.array([grid * TEXTURES[t][3] for t in texture]) if curve == "even" else np.array([missing(t) for t in texture])
+        self.curve = np.array([grid * TEXTURES[t][3] for t in texture]) if curve == "even" else np.array([missing(t, curve) for t in texture])
 
     def go(self, order: int, slow: float, cut: float):
         full = lambda v: np.ascontiguousarray(np.broadcast_to(np.asarray(v, float), self.z.shape).copy())  # noqa: E731
@@ -166,6 +186,16 @@ def say(name, m, seen, sq, line, note=""):
           + f"  lean Mar {lean[2]:+.2f} Jun {lean[5]:+.2f} Sep {lean[8]:+.2f} Dec {lean[11]:+.2f}  peak {v['peak']:.2f}  swing {v['swing']:.2f} ", note)
 
 
+def curves():
+    at = (0.5, 1.0, 1.5, 2.0)
+    print("mm gone over a table at rest 0.5, 1, 1.5 and 2 m down; and the yield there. wold's yield is the same at every depth")
+    for t in ("sand", "loamy_sand", "sandy_loam", "loam"):
+        for whose in ("Rawls", "Clapp", "Staring"):
+            c = missing(t, whose)
+            k = [round(a / GRID) for a in at]
+            print(f"  {t:11s}{whose:8s}", [round(1000 * c[i]) for i in k], [round((c[i + 1] - c[i - 1]) / (2 * GRID), 2) for i in k], "wold", TEXTURES[t][3])
+
+
 def by_height(name, m, seen, d, line):
     """Mean error, and lean in brackets, by height over the main water, with the line's error after the stroke."""
     e, a = m["year"] - seen["year"], np.abs(line["year"] - seen["year"]).mean(1)
@@ -186,8 +216,9 @@ def simple(d, seen) -> dict:
     return out
 
 
-CHANGES = {"slice 2's rule": ("even", BUCKET_FIRST), "yield by the curve": ("rest", BUCKET_FIRST), "table first": ("even", TABLE_FIRST),
-           "both: table first, by the curve": ("rest", TABLE_FIRST), "one store alone": ("rest", ALONE)}
+CHANGES = {"slice 2's rule": ("even", BUCKET_FIRST), "yield by the curve": ("Rawls", BUCKET_FIRST), "table first": ("even", TABLE_FIRST),
+           "table first, by the curve": ("Rawls", TABLE_FIRST), "one store alone": ("Rawls", ALONE),
+           "table first, Staring's curve": ("Staring", TABLE_FIRST), "table first, Clapp's curve": ("Clapp", TABLE_FIRST)}
 
 
 def apart():
@@ -199,8 +230,6 @@ def apart():
         say(name, m, seen, sq, arms["line"])
     for air in ("wold", "measured"):
         for name, (curve, order) in CHANGES.items():
-            if curve == "rest" and HOLDS is None:
-                continue
             arms[f"{name}; {air} evaporation"] = Wells(d, on, curve=curve, air=air).go(order, **st.FROZEN)[0]
             say(f"{name}; {air} evaporation", arms[f"{name}; {air} evaporation"], seen, sq, arms["line"])
     print("By height over the main water: error (lean) / the line's error, wells")
@@ -211,25 +240,24 @@ def apart():
 SLOW, CUT = (400, 600, 800, 1000, 1300, 1600, 2400), (0.0, 0.1, 0.2, 0.3, 0.45)
 
 
-def build():
+def build(airs=("wold", "measured")):
     d, seen, wold = opened()
     sq, on = d["square"], np.ones(len(d["square"]), bool)
     arms = simple(d, seen) | {"wold": wold}
     for name, m in arms.items():
         say(name, m, seen, sq, arms["line"])
-    for air in ("wold", "measured"):
+    for air in airs:
         for name, (curve, order) in CHANGES.items():
-            if curve == "rest" and HOLDS is None:
-                continue
             w, values = Wells(d, on, curve=curve, air=air), list(itertools.product(SLOW, CUT))
             made = [w.go(order, *v)[0] for v in values]
             error = np.array([np.abs(m["year"] - seen["year"]).mean(1) for m in made])
             pick = st.left_square(sq, error)
-            m = {k: np.array([made[p][k][i] for i, p in enumerate(pick)]) for k in ("year", "swing")}
+            arms[f"{name}; {air} evaporation"] = m = {k: np.array([made[p][k][i] for i, p in enumerate(pick)]) for k in ("year", "swing")}
             say(f"{name}; {air} evaporation", m, seen, sq, arms["line"], f"all: {values[int(np.argmin(error.mean(1)))]}; picks {sorted({values[p] for p in pick})}")
+            by_height("", m, seen, d, arms["line"])
 
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    nb.set_num_threads(4)
-    globals()[sys.argv[1]]()
+    nb.set_num_threads(2 if len(sys.argv) > 2 else 4)
+    globals()[sys.argv[1]](*([sys.argv[2:]] if len(sys.argv) > 2 else []))
