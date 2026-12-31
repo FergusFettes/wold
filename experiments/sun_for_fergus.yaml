@@ -23,7 +23,11 @@ gains and costs:  # warmth, then sun, then sun with passing rain. `-`: not run
   "bog on the ground, mapped 17.2 %: usual rules; working rules":                              {warmth: "28.0; 15.4", sun: "35.0; 22.5", with rain passing: "-", record: evaporation_peat, data: seen}
   "how well trees are watered on slopes, 1 is never short: Breckland; Lakes; Rannoch":         {warmth: "0.822; 0.947; 0.889", sun: "0.826; 0.979; 0.966", with rain passing: "0.784; 0.978; 0.964", record: "sun_for_fergus.py", data: "no measurement"}
 the one honest test so far: "198 test gauges, read once. The river map on the sun met every mark written before: months missed by 0.110 for 0.243, the year within a tenth at 54 % of rivers for 36. But evaporation, real years and waits were changed together, so not all of the gain is the sun's (river_recorded.yaml)"
-rivers abroad: "415 German and Danish rivers were run on the sun, with a stand-in for wind, or in Denmark on the Dutch formula. The year is right within a few per cent in the middle, and the summers run far too low. Warmth was not run beside it, so it does not choose (rivers_abroad.yaml)"
+rivers abroad: >
+  401 German and Danish rivers, all on the sun, with a stand-in for wind, or in Denmark on the Dutch formula. Grass everywhere gave summers far too low (rivers_abroad.yaml).
+  With towns, crops and passing rain July and August come out as measured, 0.50 of a mean month for 0.53 in Germany and 0.44 for 0.42 in Denmark (fields_abroad.yaml).
+  That arm still failed there: the months together are no better than with grass, 0.223 for 0.219, and it lets out too much in a year, 15 % in Germany and 37 % in Denmark.
+  Passing rain on grass alone made the months better, 0.196, but was not the arm judged. Warmth was not run beside any of it, so this does not choose between warmth and the sun
 trees: "the old objection has mostly gone: the drought line has been fitted for the sun as well, on tree rings, and stands on places already seen (drought_line_sun.yaml). Alder, oak and pine moved only at Rannoch, pine 6.4 to 5.1 m2 a hectare, oak 2.4 to 3.0, alder 0.7 to 2.4 (evaporation_again.yaml); that was before the new line and wants running again"
 past climates: "either way works for any century: the change through time multiplies today's evaporation. Today's sun is taken for every age"
 
