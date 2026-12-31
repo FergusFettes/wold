@@ -85,3 +85,20 @@ result, building:  # ranges 5 to 95 % by blocks of 50 km drawn anew; 20 km for b
   against the forecast:
     right: "the check; chalky till's rank in range; summer rain near nothing; hill_drain best"
     wrong: "the guess leads by 14 to 23 on never-ploughed ground, called 4. Warm flats on empty ground called +20, found a lack. Lime depth called a third deeper, found more than twice. July's fall by land use called under half: over half in all Britain, none in England and Wales"
+  swap:  # points right, true map less dealt; middle of 30 dealings, then 5 to 95 % by blocks for the mean of the first three
+    check: "the true map laid together gives 15.8 % of ground for the saved set's 16.0; 0.74 % of fifths differ on bog, a few by metres. MET, 0.27 for the 0.3 allowed. The store and engine are not those of 25 December"
+    cost: "40 minutes with three processes on a machine others were using"
+    amount hangs on it: "shut ground grows bog on 31.8 % of fifths, free on 0.3. The rule calls 36 % tight"
+    map from 0.1 m, all, 53.9 right: "fifths +3.9 (2.2 to 6.5), rock +2.5 (1.4 to 4.2)"
+    deep, all, 26.7 right: "fifths +3.0 (1.2 to 5.6), rock +1.0 (0.1 to 2.6)"
+    deep, by nation, fifths | rock: "England +6.7 (0.7 to 15.3) | +1.4 (-2.6 to 7.5); Wales +4.7 | 0.0; Scotland +2.8 (0.7 to 5.5) | +0.8 (-0.1 to 2.4)"
+    deep, never ploughed: "+7.4 (2.7 to 14.2) | +1.0 (-0.7 to 4.5)"
+    amount: "true 10.7 % of ground deep; fifths 9.9 to 10.1, rock 10.8 to 11.1. Mapped 10.2"
+    three dealings, deep, all, right: "fifths 22.9, 23.9, 23.7; rock 25.4, 25.2, 25.4"
+    tight ground leaking 0.2, deep, 33.0 right: "all +3.6 (1.4 to 7.6) | +0.7 (0.0 to 3.4); England +12.8 (3.4 to 23.2) | +5.7 (2.0 to 14.0); Scotland +2.8 | 0.0; never ploughed +8.3 | +2.4 (0.4 to 6.5)"
+    by the marks: >
+      Fifths 2 or more on both peats, so the tight map does carry place. Rock 2.5 on the map and 1.0 on deep peat: the two disagree, and deep peat is believed. So slope, rain and streams carry it and geology carries little:
+      a rock's or a till's leak is worth measuring for the amount of bog, not for its place. England is the exception once tight ground leaks
+    care: "geology is dealt inside 50 km only, so what it does between regions is kept in every arm. It is the 1:625,000 map. The middle of 30 is under the mean of the first three by 0.2 to 0.9 on all squares"
+    so: "a floor dealt by lot costs 3 points of place, where the learnt guess stands 15 ahead of these same rules. Most of what is missing is not in this map"
+    against the forecast: "map: fifths 5 called, 3.9 found; rock 1 called, 2.5 found, over the mark. Deep: 5 called, 3.0; rock 1, 1.0. Never ploughed 3 called, 7.4 on deep peat. England's fifths 8, found 7 to 11. Leaking: 7 and 2 called on the map, found 3.2 and 1.7"
