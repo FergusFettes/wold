@@ -1,5 +1,5 @@
 # A spread of leaks under ground named tight, in place of one. The last candidate of this line. Marks and forecast first
-status: "marks and forecast written 31 December 2026, before the spread was set beside any measurement"
+status: "SCORED once, 31 December 2026: all four marks FAIL, two of them on one half only. The map passes: no switch. This line of work stops here. Marks and forecast frozen in 2870ae5"
 issue: 8
 label: building
 why: "layer_elsewhere.yaml: one leak of 1.5 mm a day is a switch on winter's rain. Rivers gained by it, pits and stations did not"
@@ -28,3 +28,45 @@ forecast:
   stations: "nearer than one leak, 0.25 for 0.39, but not than wold without, 0.20. FAILS"
   rivers: "0.18 for 0.225: passes against wold without, and FAILS against the same months, 0.14"
   the map: "no switch: steps of 0.2 or less, from 0.2 of named ground in the dry east to 0.8 in the wettest hills. Britain 0.25"
+
+result:  # nine of ten redraws asked, against both
+  length learnt: "20 m from drain to drain, in 18 squares of 19 left out. It hardly matters: 5 m to wold's own streams moves the wells' mean miss by 3 days at most"
+  wells, 57 places: "mean miss 60 and 71 days within 40 and 70 cm; the line through rain 49 and 51, wold without 89 and 133, one number for all 71 and 71. Less than without in 99 % and all of redraws, than the line in 4 % and none. The one leak of wet_layer had 54 and 62. FAIL against the line"
+  wells, the line told: "right within 45 days at 54 % and 60 % of places, likeness of rank 0.56 at both; the spread 47 % and 37 %, 0.43 and 0.47"
+  pits, 1,228 on named ground: "0.605; held_up 0.587, over it in 92 % of redraws; wold without 0.587, over it in 80 %; winter's rain 0.478. FAIL by the second. On all 2,531 it is under held_up, 0.639 for 0.650"
+  stations, 21: "topsoil full for 0.45 of winter for 0.21 measured; mean miss 0.38, wold without 0.20, the other stations' mean 0.24. Nearer than either in 2 and 4 % of redraws. FAIL against both"
+  rivers, 195 building: "months out 0.197; without 0.225, nearer in all redraws; the same months for all 0.145, nearer in none. FAIL against the second. Where over half the basin is named, 0.268 to 0.197 and nearer on 99 % of rivers; where under a fifth, no change. Summer's share there is worse, 0.080 to 0.116, and ten rivers have nothing in summer for five"
+
+the map:  # 6,397 squares, one in 36; within 40 cm, December to March
+  Britain: "0.065 without, 0.253 with; north of 580 km 0.12 and 0.28"
+  named ground by winter's spare rain, wet without, with, pits gleyed: {under 100 mm: [0.00, 0.53, 0.58], 100 to 150: [0.00, 0.43, 0.53], 150 to 200: [0.01, 0.39, 0.57], 200 to 300: [0.01, 0.32, 0.52], 300 to 500: [0.02, 0.41, 0.49], over 500: [0.02, 0.57, 0.46]}
+  mark: "PASS, the last by a hair: no step over 0.16, and no band further than 0.195 from the pits. One leak of 1.5 had 0.02 to 1.00"
+  by kind, wet with and pits gleyed: {soft_clay: [0.76, 0.64], clayey_till: [0.42, 0.58], till: [0.34, 0.45], mudstone_shale: [0.38, 0.31], coal_bearing: [0.36, 0.53], mercia_mudstone: [0.26, 0.38], tertiary_clay: [0.71, 0.61], lacustrine: [0.68, 0.71], other_diamicton: [0.15, 0.15]}
+  care: "the law for the shares was taken on these pits for its rank, though never fitted to their level"
+
+what a tree model would be handed:
+  do the slowest parts stand wet first and longest: "longest, yes: at the wells' places, layer at 0.5 m, water within 40 cm for 138, 106 and 10 days a year on parts letting down 0.15, 0.7 and 3 mm a day, and the slower is never the shorter. In winter over Britain 0.94, 0.96, 0.24 and none of those parts are wet. First was not looked at"
+  MapGround today: "one depth for a kind of land in a square, by month, the mean of ten years. It has no way to take parts by leak"
+  what the mean loses: "nearly all. On the lower slopes of named squares 43 % of the ground is wet in winter by parts, and 2 % by the mean of them: at the middle square the mean is 3.2 m, the wettest part 0.01 m and the driest 6.3 m. Trees would see dry ground everywhere"
+  so: "it would have to hand over parts, as grown bog already is, a class of its own with its share: one wet class and one free would keep most of it, for the two slow parts are alike and the two fast ones nearly so. Not built"
+
+against the forecast:
+  right: "all four fail, and the map is no switch. Wells within 40 cm 60, Britain 0.25, rivers beat wold without and not the same months, and the length hardly matters"
+  wrong: "stations no better than with one leak, 0.38 where I said 0.25. Pits better than told, 0.605 for 0.56, and over held_up. The dry clays of the east are as wet as the hills, 0.53, where I said 0.2. Wells within 70 cm 71 for 65"
+
+what this line of work says:
+  - "true so far as it goes: ground that the map names tight sends its autumn and winter water off sooner than wold does. Seen with one leak and with a spread, on building and test rivers, and only where such ground is"
+  - "not shown: how long the soil above stands wet. A line through the year's rain tells the wells' days better than any layer tried, and topsoil is full for half as long as every layer says"
+  - "measured conductivities, with nothing fitted, put about the right share of ground wet in every band of rain. They do not tell which field, nor for how long"
+
+the reading that would settle it, ready for an issue: |
+  How fast does tight subsoil let winter's water down, and how much leaves sideways?
+  We cannot tell from what is open. Tubes read one water level, and a wet tube may be water held up on clay or a water table come up from below.
+  Wanted: pairs of tubes a metre or two apart, one ending just above the tight layer, one sealed into the ground below it, read each day by logger or at least each week, from one July to the next, for two winters or more. With each pair: depth of the layer, rain at the place, and the distance to the nearest ditch, furrow or drain. Grass, no pipe drains.
+  What it would tell: water above and none below is held up. How fast the upper level falls on dry days from December to February, when plants draw next to nothing, times the soil's yield, is the leak and the sideways loss together. Pairs near a ditch and far from it part the two.
+  Where, in order: clayey till and soft clay under 150 mm of spare winter rain (East Anglia, the Midlands), where wold and the wells differ most; the same tills over 200 mm (Cheshire, Lancashire, lowland Scotland), where one leak and a spread say opposite things; then mudstone, whose numbers are a guess from one place in Devon.
+  How many: fields of one kind differ by about a factor of three either way. Ten fields of a kind would give its middle leak to within a factor of two. Three pairs a field would show whether one field is itself a mixture.
+  What would change our mind: a middle leak under 0.5 mm a day with the upper tube dry within days of rain means the water goes sideways, and wold needs furrows and ditches, not a leak. A middle of 1 to 3 with wet spells of weeks means the layer is right and the map of where is wrong.
+limits:
+  - "`split_soil`, the two depths and the four leaks were set and not tried otherwise"
+  - "a well, pit or station stands on one part of its square, and is judged by the mean of all parts. Made-up wells say this alone would not have failed the wells' mark"

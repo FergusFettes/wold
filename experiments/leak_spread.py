@@ -219,7 +219,7 @@ def land(store, units, lines, landis, side):
     print("  named ground by spare rain of December to March, mm: wet without, with; pits gleyed")
     for a, b in BANDS:
         q, z = named & (spare >= a) & (spare < b), pn & (ps >= a) & (ps < b)
-        print(f"     {a:4d} to {b:4d}  {was[q].mean():.2f} {now[q].mean():.2f}, {q.sum()} squares; {yes[z].mean():.2f}, {z.sum()} pits")
+        print(f"     {a:4d} to {b:4d}  {was[q].mean():.3f} {now[q].mean():.3f}, {q.sum()} squares; {yes[z].mean():.3f}, {z.sum()} pits")
     print("  by kind: wet with; pits gleyed")
     for k, n in Counter(u[named]).most_common():
         z = pu == k
@@ -231,9 +231,14 @@ def land(store, units, lines, landis, side):
     h = p.habitats.index("lower_slope")
     q = named & (area[..., h].sum(1) > 0)
     part = area[q][..., h] / area[q][..., h].sum(1, keepdims=True)
-    mean, mid = (part * w[q][..., h]).sum(1), (w[q][..., h] <= NEAR_CM / 100)
+    deep = np.where(part > 0, w[q][..., h], 0.0)  # a part with no ground has no depth
+    if not np.isfinite(deep).all():
+        raise ValueError("ground without a depth to water")
+    mean, mid = (part * deep).sum(1), (part > 0) & (deep <= NEAR_CM / 100)
     print(f"  lower slopes of {q.sum()} named squares, winter. By parts {(part * mid).sum(1).mean():.0%} of the ground is wet within {NEAR_CM} cm. By one mean depth a kind of land {np.mean(mean <= NEAR_CM / 100):.0%} is; the middle square's mean depth is {np.median(mean):.1f} m")
-    print("     the wet share of the parts, by leak:", {f"{k} mm": round(float(np.mean(mid[:, 1 + len(DEPTHS) * i : 1 + len(DEPTHS) * (i + 1)])), 2) for i, k in enumerate(LEAKS)}, "free", round(float(mid[:, 0].mean()), 2))
+    told = lambda k: round(float((part * mid)[:, k].sum() / part[:, k].sum()), 2)  # noqa: E731
+    print("     the wet share of the parts, by leak:", {f"{k} mm": told(slice(1 + len(DEPTHS) * i, 1 + len(DEPTHS) * (i + 1))) for i, k in enumerate(LEAKS)}, "free", told(slice(0, 1)))
+    print(f"     capped at 20 m; at the middle square the wettest part stands at {np.median(np.where(part > 0, deep, 99).min(1)):.2f} m and the driest at {np.median(deep.max(1)):.1f} m")
 
 
 def spread():
