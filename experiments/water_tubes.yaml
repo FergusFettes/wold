@@ -1,0 +1,36 @@
+# How many water-level tubes, read how often, tell what holds ground wet? The plan built on it is docs/water-tubes.md
+issues: [4, 6, 8, 18]
+status: building
+question: "Can tubes in the ground tell soil held wet from above from soil wetted from below, name what sets a floodplain's level, and read its yearly swing? How many tubes, places and visits does each need?"
+run: |
+  uv run python experiments/water_tubes.py hills OUT 7      # 7 is practice, 41 the main ground
+  uv run python experiments/water_tubes.py plains OUT 7
+  uv run python experiments/water_tubes.py hills OUT 41
+  uv run python experiments/water_tubes.py plains OUT 41
+  uv run python experiments/water_tubes.py score OUT 41
+inputs: "none. Every hill, plain, storm and reading is invented, and no field reading was opened"
+not asked: "how leaky the layer is. digital_twin.yaml found that no number of tubes tells it"
+
+truth:
+  hills: "digital_twin.py's, hourly, with its holes and its water from upslope. Held: water over the layer on over one day in twenty, with the head below under the layer's top on most such days. From below: the head is over it"
+  plains: "daily, 30 cells from the river to the hill's foot, silt over gravel. Three kinds in equal lots: shut below, open to the gravel, open and fed by the hill. An open plain is called a mound where its gravel stands over 0.25 m above the river in winter at the hill's side"
+  invented ranges: "all guesses but the gravel's, whose 300 m2 a day and its spread are gravel-flow figures used in plain_sourced.yaml. Silt 0.6 to 5 m, river 0.2 to 2.5 m under the plain, rain 560 to 1,700 mm"
+what goes wrong: "seals leak at three pairs in ten; a pour test finds eight leaks in ten, and seven refits in ten then hold; the shallow tube goes through the layer at three in twenty; readings are out by 1.5 cm, one in twenty by 10; three visits in twenty are missed. All guesses"
+reading a pair: "by eye. Of visits with water in the shallow tube, the deep one's level over the layer's top on most: from below. Else held. Water met on fewer than two visits: none"
+reading a plain: "a rule learned on practice plains from heights over the river, how far each tube goes with it, and deep less shallow; scored on other plains. The numbers are the best a careful reader could do, not what an eye would"
+contrast: "one spot on tight ground and one on open at each site. Planted: 0.60 of the tight held and 0.25 of the open, near the two groups of pits in hill_held.yaml. Beside it 0.75 and 0.10, as when the auger and not the map picks the pair. Sites differ by 1 in log odds"
+wood: "a tube in the wood and one out of it on the same slope. How far two like spots differ, 0.15 or 0.25 m, is a guess"
+
+forecast:  # practice ground, seed 7, had been scored when this was written, so it is a forecast of whether other ground agrees
+  a pair, a year, every 4 weeks, seal tested: "held called held 0.82, called from below 0.09; from below called so 0.91"
+  no seal test: "held called from below 0.19: the test halves it"
+  how often: "4 weeks as good as weekly within 0.03. Eight weeks loses 0.04 of the held and 0.12 of those from below. A summer alone loses a quarter to a half"
+  contrast: "0.60 for 0.25 is seen eight times in ten at 60 sites; 0.75 for 0.10 at 16 to 20. Fewer than 8 sites see neither"
+  plains, named rightly: "one tube 0.55; with the river 0.67; a pair and the river 0.92; the full line 0.95; the same without the river 0.92"
+  so: "on a plain the deep tube earns most, the river next, the second and third tube least"
+  share of open plains: "within 0.15 at 30 plains, 0.26 at 10"
+  wold's rain cliff: "four plains in dry country and four in wet, one tube each, tell wold's 5 and 95 % wet from half and half, nine times in ten"
+  depth: "a foot at 0.8 m is dry for a tenth of the year on 0.6 of plains, at 2 m on 0.02"
+  swing: "nine plains in ten within 0.06 m weekly, 0.2 at 4 weeks, 0.4 at 8"
+  wood: "12 pairs see a level 0.2 m lower nine times in ten where like spots differ by 0.15 m; 0.1 m lower asks some 20"
+sinks if: "a seal-tested pair calls under 0.75 of held spots held, or a pair and the river names under 0.80 of plains"
