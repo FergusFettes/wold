@@ -6,7 +6,7 @@ uv run python experiments/layer_elsewhere.py stations STORE UNITS LINES SITES.js
 uv run python experiments/layer_elsewhere.py pits STORE UNITS LINES LANDIS_FOLDER          gleyed soil in the building pits
 uv run python experiments/layer_elsewhere.py months STORE UNITS LINES BASINS.npz FLOWS PART ARM OUT.npz   a part's rivers, ARM: none | layer. Two minutes on one core
 uv run python experiments/layer_elsewhere.py rivers NONE.npz LAYER.npz                     the two beside the gauges
-uv run python experiments/layer_elsewhere.py land STORE UNITS LINES LANDIS_FOLDER OUT.png  how much of Britain turns wet, by kind of ground and region"""
+uv run python experiments/layer_elsewhere.py land STORE UNITS LINES LANDIS_FOLDER OUT.png  (uv run --with matplotlib) how much of Britain turns wet, by kind of ground and region"""
 
 import json
 import sys
@@ -152,6 +152,10 @@ def pits(store, units, lines, landis):
     for k in deep:
         wet = deep[k] <= NEAR_CM / 100
         print(f"  called wet, {k}: {wet.mean():.0%} of pits; finds {wet[yes].mean():.0%} of the gleyed, leaves {(~wet)[~yes].mean():.0%} of the others; on named ground {wet[named].mean():.0%} called for {yes[named].mean():.0%} gleyed")
+    wet = over_land(p, 1.0 * (average(p, g, u, True)[0][..., WINTER].mean(-1) <= NEAR_CM / 100))
+    spare = {f"{lo} to {hi} mm": named & (rain >= lo) & (rain < hi) for lo, hi in ((-99, 150), (150, 200), (200, 9999))}
+    for k, q in ({k: u == k for k, n in Counter(u[named]).most_common() if n >= 20} | spare).items():
+        print(f"     {k:18s} {q.sum()} pits: gleyed {yes[q].mean():.2f}, the layer's wet share of their squares {wet[q].mean():.2f}")
     print(f"  called wet by the name alone: finds {named[yes].mean():.0%}, leaves {(~named)[~yes].mean():.0%}")
 
 
