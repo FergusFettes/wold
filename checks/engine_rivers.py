@@ -74,7 +74,7 @@ def run(level, data, **engine):
     from wold.sources import Raw
     from wold.sources.climate import sunny
     from wold.sources.records import haduk_years
-    from wold.store import fetch
+    from wold.store import fetch, load_manifest
 
     for p in (BASINS, STORE, NETWORK):
         if not p.exists():
@@ -87,7 +87,8 @@ def run(level, data, **engine):
     mine = {str(int(v)): k for k, v in enumerate(d["id"])}
     share, at = d["km2"][[mine[i] for i in ids]].astype(float), squares(d, f)
     pet = sunny(raw, Grid("EPSG:27700", 1000.0, *BRITAIN), np.nan_to_num(f["elevation"].astype(float))).reshape(-1, 12)
-    land = np.nan_to_num(f["site_fraction[class]"]).sum(-1).ravel() > 0
+    dry = [not c["treeless"] for c in load_manifest(STORE, "open")["classes"]]
+    land = np.nan_to_num(f["site_fraction[class]"][..., dry]).sum(-1).ravel() > 0  # a square that is all water has no table and is left out
     use = np.flatnonzero((share > 0).any(0) & np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1) & (at >= 0))
     use = use[np.isfinite(pet[at[use]]).all(1) & land[at[use]]]
     row, col = np.divmod(at[use], f["elevation"].shape[1])
