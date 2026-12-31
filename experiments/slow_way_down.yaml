@@ -1,0 +1,26 @@
+# The slow way down below the roots. Slice 13, on paper: no engine edit, no river, no well. Label: building
+status: "FORECAST, committed before it was set beside the boxes. But everyone here had seen the boxes' numbers first (the librarian's page summer-water-1), so this tests a rule and is no true forecast"
+question: "wold gives water to the table the moment it leaves the soil, however deep the table. Boxes 1 m deep give almost nothing in summer, as wold; sand boxes 3 m deep give half a mean month. Is the ground between what is missing?"
+rule:
+  way down: "each depth lets go at K = Ks S^(3 + 2/lam), S its wetness: the curve of `rise_max`, told by wetness. Ks, bubbling pressure and lam are wold's TEXTURES. No fitted number"
+  one number added: "how much the pores can hold: effective porosity by texture, Rawls, Brakensiek and Miller 1983, the source of wold's Ks. Checked against the reprint in the Texas road manual, table 4-27: all eight the same"
+  own weight: "the rule as asked for: water falls by its weight alone, through cells of 50 mm"
+  over a wet foot: "the same ground with the pull of its pores (Richards' equation). Water leaves only where the lowest ground is full, as in a box with an open bottom, and as in ground that stands on a water table"
+fed by: "wold's own soil, 1 m, under grass or forest, on the place's TerraClimate months. Boxes' crops are taken as grass, pine as forest"
+one store for the whole depth: # `stores`, St. Arnold's grass, against the fine column of `own weight`; each month's miss over the mean month
+  1 m: "0.05 in sand, 0.09 in silt loam. Good enough"
+  2 m: "0.12 and 0.19. Summer 0.35 for 0.37, and 0.48 for 0.58"
+  5 m: "0.28 and 0.35. Not good enough: summer 0.63 for 0.85, and 0.77 for 1.19. Four stores in a row: 0.09 and 0.12"
+  over a wet foot: "no one-store form tried"
+size of cells, over a wet foot: "50, 100 or 200 mm move the summer by 0.02 at most"
+forecast: # June to August, of a mean month
+  Askov 1 m:                 {own weight: 0.13, over a wet foot: 0.13}
+  Brandis loess 3 m:         {own weight: 1.05, over a wet foot: 0.03}
+  Brandis till 3 m:          {own weight: 0.86, over a wet foot: 0.13}   # wold's texture for till, clay loam. As sandy loam 0.97 and 0.15
+  Brandis sand 3 m:          {own weight: 0.70, over a wet foot: 0.35}
+  St. Arnold oak and beech 3.5 m:  {own weight: 0.61, over a wet foot: 0.44}
+  St. Arnold pine 3.5 m:     {own weight: 0.61, over a wet foot: 0.44}
+  St. Arnold grass 3.5 m, MAY TO OCTOBER: {own weight: 0.52, over a wet foot: 0.40}
+marks, for each of the two:
+  order: "sand over till over loess at Brandis"
+  size: "each of the seven within 0.15"
