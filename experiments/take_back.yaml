@@ -1,0 +1,17 @@
+issue: 141
+status: building
+code: "c023c45 plus the change in the commit after this one"
+run: "uv run python experiments/take_back.py steps | plain | balance | cost | grass"
+question: "Over a layer in clay, uneven rain still gives another answer at four steps a month than at 320. Can that be mended within the step?"
+found by: "a review of spill_last and split_soil. Clay, 1.36 m of soil, layer at 0.35 m, leak 0.2 mm a day, 150 mm of rain every other month, 500 mm asked, grass. Months with water within the layer's depth at 4, 8, 20, 80 and 320 steps, both options on: 0, 2, 3, 5, 5; both off: 0, 6, 6, 7, 7"
+cause:  # worked out from the equations before any run of the mend
+  the rule: "soil that stands under water must be full. As the water over a layer falls, the soil it leaves may dry; as roots dry soil still under water, it takes the lack from that water"
+  the fault: "the lack is made good at the start of a step from the level at the start of a step, all of it. In truth the level falls as it gives and as it leaks, and soil it has left needs nothing. Clay over 0.35 m holds 7 mm of free water and 52 mm for plants, so each mm the level falls lets go 7.5 mm of need. Where water goes evenly at a rate q to roots and L to the leak, soil needs back (q - 7.5 L) / 8.5 of it, and none if 7.5 L is over q. At four steps it takes back all of q"
+forecast:
+  the mend: "solve the taking back along with the leak and the spill, in small parts within a step, and only in steps where there is something to take back. Count the share of the step for which water stands"
+  the case, 4 steps: "5 months for 5 at 320, 4 to 6; the other phase the same"
+  the 30 m clay plain, 250 mm every third month, spill_last, 4 steps: "mean miss 0.10 m against 1,280 steps, where spill_last alone has 0.27 and neither 0.15; over 0.15 would not do"
+  what stays: "evaporation is still taken from the soil as the step begins, so four steps will not match to the mm"
+  the limit: "at 320 steps the option and spill_last alone agree within 0.05 m in months with water, for both solve the same ground"
+  the pits: "at 20 steps in mean weather, no month of the tight end moves by more than 3 points, nor a score by more than 0.005"
+  grass roots at 0.943 for 0.966: "87 % of roots over a layer at 0.35 m for 71. Wet months over a layer with split_soil fall by 0 to 4 a year, most where they last into summer: 12 become 8 at 900 mm and a leak of 1.0. Winter months do not move"
