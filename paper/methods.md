@@ -252,21 +252,21 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
-| rules | 18 | 25 | 43 | 48 | 0 |
+| rules | 18 | 25 | 44 | 48 | 0 |
 | constants | 49 | 34 | 5 | 50 | 0 |
-| tables | 32 | 39 | 20 | 141 | 1 |
+| tables | 32 | 39 | 20 | 143 | 1 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 195 | 104 | 53 % |
-| 5, water | 165 | 68 | 41 % |
+| 5, water | 166 | 68 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 80 | 32 | 40 % |
+| 8, through time | 82 | 34 | 41 % |
 | 9, under a forest | 18 | 13 | 72 % |
-| all | 505 | 239 | 47 % |
+| all | 508 | 241 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1810,6 +1810,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), over the surface it runs off. D the soil over the layer, S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml). With spill_last (off by default), rain comes evenly through a step and the leak and sideways flow are taken as it comes, solved exactly, before the rest spills; otherwise a step's rain lands at once and spills first (experiments/spill_last.yaml). With within_step beside it (off by default), over any floor but loose peat, a step's rain fills the soil before any drains, and soil under water takes back what roots draw as they draw it and less as the level falls, in small parts of the step; otherwise it takes back all it lacks as the step begins (experiments/take_back.yaml). With split_soil (off by default), soil over a layer shallower than its foot is a store of its own, which fills and drains onto the layer, and below it only the leak wets the soil. Roots draw on each part by its fullness and its share of the roots, by the root depth curve (experiments/split_soil.yaml).
 
+**peat and the layer under it, in a row** (adapted; read: secondhand). `q = min(f h / R, (f h + H) / (R + H / K_layer)); R the resistance of h m of peat, f the share of it under water, H the depth of the layer` *Source:* Tomassen et al. 2011 for the resistance of peat. off unless `peat_pass` is given, or `peat.bogs` a `seal`. Darcy's law down through two layers; where the lower would carry more than the upper gives, it is not full and does not pull. Every ground then has a layer, and no peat shuts its floor.
+
 **slope feeds its foot** (prior; read: own). `what runs off over a floor, or sideways over a tight layer, goes in the same step to the next kind of ground down that the place has, over all its land; what the water table gives the stream is spread over floodplain, valley floor and lower slope, and floors there take what they have room for. With bypass_perch a tight layer takes none of this deep flow. All unused water goes to the stream` *Source:* experiments/slope_wells.yaml and experiments/bypass_perch.yaml. off by default (`downhill`). The kinds of ground stand for a slope from top to foot, each giving all it sheds to the one below. Tried on 12 wells of one hillside, of levels read before; not yet confirmed on another.
 
 **fen** (prior; read: secondhand). `low ground on mapped peat that is not bog: a floor at the foot of the soil with no leak, and up to 10 mm a month from the stream while there is room` *Source:* Holman et al. 2026, lowland peat review pp. 23 to 31; Wheeler et al. 2004 pp. 40 to 61. the default; `fen=False` turns it off. Any cover, where a water table is on. Water over the surface runs off.
@@ -2204,6 +2206,8 @@ Lookup tables and single numbers in the modules:
 | history.peat.WASHED | 3.0 | measured | source | solid peat lost under whole vegetation, t/km2 a year: a round number for six catchments whose middle is 3.35; worn or ploughed bogs in the same tables lose 10 to 110 | Li et al. 2018, table 1; Pawson et al. 2008, table 2 |
 | history.peat.REACH_M | 1.0 | prior | none | m of peat over which a fen lives on rain |  |
 | history.peat.SHUT | 1e-12 | prior | none | mm a day, next to nothing: what a layer lets down once peat has shut it, for `closes` |  |
+| history.peat.SEAL | in the code | prior | secondhand | days that 0.2 m and 1.6 m of peat hold water back, and mm a day that bare topsoil passes. The first is the middle of twelve tests on Dutch cut-over peat, 40 to 1,000; the second is set under eight tests at the foot of deep peat; the third has no measurement | Tomassen et al. 2011, tables 9.2 and 9.3 |
+| history.peat.SEAL_M | in the code | prior | own | m: thickness at which the first of SEAL is told, up to which peat passes the same at any thickness, and at which the second is told |  |
 | history.peat.BLANKET_WARMEST | 14.5 | published | secondhand | degC, the warmest month over which no blanket bog lies; from a world map with Britain in it, so no map of Britain can confirm it | Gallego-Sala and Prentice 2013, p. 152 |
 | history.peat.HILL_K | 6.0 | adapted | source | m a day, sideways conductivity of an old hillside mineral soil over a tight or perched floor | Seibert et al. 2003, Svartberget (8.6 m a day at 0.1 m, tenfold slower each 0.45 m, integrated over 0.35 m; experiments/hill_speed.yaml) |
 | history.peat.CLOG_YR | 5000.0 | adapted | data | years in which young mineral soil sideways conductivity falls by e toward HILL_K | Maier and van Meerveld 2021 (10.5880/fidgeo.2021.011; 3,900 yr on granite and 6,700 on limestone moraines; experiments/peat_early.yaml) |
