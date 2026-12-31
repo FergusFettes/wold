@@ -9,6 +9,7 @@ uv run python experiments/error_bars.py whole PREPARED.npz OUT.npz MEMBERS CORES
 uv run python experiments/error_bars.py arm PREPARED.npz OUT.npz NAME CORES        second round: every fifth at the middle values, NAME in ARMS
 FLOORS=two in front of any: the second round's inputs"""
 
+import json
 import os
 
 os.environ.setdefault("NUMBA_NUM_THREADS", "1")
@@ -243,7 +244,14 @@ def whole(path, out, many, cores):
 
 MIDDLE = dict(side=0.81, young=peat.CLOG_RATIO, thirst_ground=1.0, thirst_bog=1.0, rain=1.0, depth=0.35, growth=1.0, litter=peat.LITTER_K, washed=peat.WASHED, past=1.0, finer=0.0, warm_limit=peat.BLANKET_WARMEST)
 SEALED = dict(zip(("thin_days", "deep_days", "bare"), peat.SEAL, strict=True))
-ARMS = {"middle": SEALED, "spread": SEALED, "bare 1.1": SEALED | {"bare": 1.1}, "bare 1000": SEALED | {"bare": 1000.0}, "warm": SEALED | {"warm_limit": 99.0}, "shut": {"thin": 1.0}}
+ARMS = {"middle": SEALED, "middle, seed 1": SEALED, "middle, seed 2": SEALED, "spread": SEALED, "bare 1.1": SEALED | {"bare": 1.1}, "bare 1000": SEALED | {"bare": 1000.0}, "warm": SEALED | {"warm_limit": 99.0}, "shut": {"thin": 1.0}}
+
+
+def leak_of(g, name):
+    """Middle leak of every fifth, mm a day."""
+    i, k = np.indices(g["there"].shape)
+    out = law(np.zeros(9), 0.0, 4.0, g["kind"][i], g["slope"], 1)
+    return np.exp(out + 1.1 * np.random.default_rng(31).normal(size=out.shape) if name == "spread" else out).astype("f4")
 
 
 def arm(path, out, name, cores):
@@ -251,14 +259,12 @@ def arm(path, out, name, cores):
     t, g = time.time(), load(path)
     ok = g["there"] if name == "middle" else g["there"] & ((g["pr"] - g["sun"]).sum(1) > 100)[:, None]
     i, k = np.nonzero(ok)
-    leak = law(np.zeros(9), 0.0, 4.0, g["kind"][i], g["slope"][i, k], 1)
-    if name == "spread":
-        leak = leak + 1.1 * np.random.default_rng(31).normal(size=g["there"].shape)[i, k]
-    clock = {} if name == "middle" else {"steps": 10, "years": 10}
-    start, deep = spread_out(path, i, k, {a: np.full(len(i), float(b)) for a, b in (MIDDLE | ARMS[name]).items()}, np.exp(leak), np.zeros(len(i), int), cores, **clock)
+    leak = leak_of(g, name)[i, k].astype(float)
+    clock, seed = {} if name.startswith("middle") else {"steps": 10, "years": 10}, int(name[-1]) if "seed" in name else 0
+    start, deep = spread_out(path, i, k, {a: np.full(len(i), float(b)) for a, b in (MIDDLE | ARMS[name]).items()}, leak, np.full(len(i), seed), cores, **clock)
     got = np.zeros((2, *ok.shape), "f4")
     got[:, i, k] = start, deep
-    np.savez_compressed(out, start=got[0], deep=got[1])
+    np.savez_compressed(out, start=got[0], deep=got[1], square=g["square"], at=g["at"], sampled=g["sampled"], leak=leak_of(g, name), settings=json.dumps({"arm": name, "seed": seed, "streams": "part_to_hollow", "clock": clock or "20 steps, 20 years"} | MIDDLE | ARMS[name]))
     print(f"{name}: {len(i):,} fifths in {time.time() - t:.0f} s; bog on {np.mean(got[0][g['sampled']][g['there'][g['sampled']]] > 0):.1%}", flush=True)
 
 
