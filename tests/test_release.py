@@ -41,6 +41,7 @@ def test_split_equals_whole_on_fine_terrain(raw, tmp_path, monkeypatch, source):
     b, _ = habitats(raw, box, plan, "mosaic", terrain=source, runoff=rain, scratch=tmp_path, group_px=256, block=3)
     for k in a:
         np.testing.assert_array_equal(a[k], b[k], err_msg=k)
+    assert a["height_over_stream"].tobytes() == b["height_over_stream"].tobytes()
 
 
 def test_a_new_download_must_match_the_recorded_checksum(raw):
