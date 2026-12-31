@@ -1,0 +1,85 @@
+"""Bogs over two floors in a row, held against deep peat (error_bars.yaml, second round). Building squares only.
+
+RIVALS is a checkout of exp/leak-rivals, whose leak_rivals_deep.py says what deep peat is; OUT, STORE and COUNTRIES as there. WOLD_RAW_PATH set.
+uv run --with scikit-learn python experiments/two_floors.py edge PREPARED.npz RIVALS OUT STORE COUNTRIES             by hand: from how much spare water is deep peat found on loose ground? Nothing grown is read
+uv run --with scikit-learn python experiments/two_floors.py score PREPARED.npz RIVALS OUT STORE COUNTRIES ARM.npz ..."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+LOOSE = ("gravel and sand", "head and brickearth", "open rock")
+BINS = (-900, 200, 400, 600, 800, 1000, 1300, 1700, 9000)
+
+
+def deep(rivals, *paths):
+    sys.path.insert(0, str(Path(rivals) / "experiments"))
+    import leak_rivals_deep as ld
+
+    return ld, ld.Deep(*paths)
+
+
+def own(ground, s):
+    """The prepared ground's rows of the judge's squares."""
+    g = dict(np.load(ground))
+    where = {tuple(v): n for n, v in enumerate(g["at"])}
+    return g, np.array([where[tuple(v)] for v in s.g.at])
+
+
+def edge(ground, rivals, *paths):
+    from leak_map import KINDS
+
+    _, s = deep(rivals, *paths)
+    g, n = own(ground, s)
+    names = list(KINDS)
+    spare = (g["pr"] - g["sun"])[n].sum(1)
+    loose = np.isin(g["kind"][n], [names.index(k) for k in LOOSE])
+    cool = g["tas"][n].max(1) <= 14.5
+    for text, on in {"loose ground": loose, "loose, warmest month 14.5 or under": loose & cool, "the rest": ~loose, "hard rock": g["kind"][n] == names.index("hard rock")}.items():
+        share = [(int(q.sum()), round(100 * float(s.deep[q].mean()), 1) if q.sum() > 4 else None) for a, b in zip(BINS[:-1], BINS[1:], strict=True) for q in [on & s.known & (spare >= a) & (spare < b)]]
+        print(f"{text}: deep peat, % of ground, by spare water {BINS}: {share}")
+        q = np.flatnonzero(on & s.known)
+        order = q[np.argsort(spare[q])]
+        parts = np.cumsum(s.deep[order]) / s.deep[order].sum()
+        print(f"  5, 10, 25, 50 % of its deep peat lies under {[round(float(spare[order][np.searchsorted(parts, v)])) for v in (0.05, 0.1, 0.25, 0.5)]} mm; ground: {[round(float(np.quantile(spare[q], v))) for v in (0.05, 0.1, 0.25, 0.5)]}")
+
+
+def score(ground, rivals, out, store, countries, *arms):
+    from leak_map import KINDS
+
+    ld, s = deep(rivals, out, store, countries)
+    g, n = own(ground, s)
+    v = ld.parts(s)
+    j = ld.Judge(s, (s.deep >= 0.5).astype(float), s.known, ld.held(s, "blocks"))
+    j.learn("guess", [v["first round's start"], v["July"], v["lived"]])
+    where, on = {"all": s.known, **{k: i & s.known for k, i in s.nations.items()}}, s.known
+    pct = lambda x: {k: round(100 * float(x[i].mean()), 1) for k, i in where.items()}  # noqa: E731
+    print("mapped deep:", pct(s.deep), f"; squares half deep {int(j.t[on].sum())}")
+    ties = 1e-6 * np.argsort(np.argsort(s.spare)) / len(s.m)
+    show = lambda p: {k: round(float(ld.right(p, j.t, np.flatnonzero(i))), 1) for k, i in where.items()}  # noqa: E731
+    print("right in equal amount: the learnt guess", show(j.got["guess"]), "| wettest", show(s.spare))
+    for name, path in ld.BOGS.items():
+        b = s.grown(path)
+        print(f"  saved, {name}: grows {pct(b)}; right {show(b + ties)}")
+    names = list(KINDS)
+    loose = np.isin(g["kind"][n], [names.index(k) for k in LOOSE])
+    for path in arms:
+        z = np.load(path)
+        d, start = z["deep"][n], z["start"]
+        cut = np.where(s.scots, 0.5, 0.4)[:, None]
+        b, thin = ((d >= c).mean(1) * s.free for c in (cut, 0.1))
+        near, has = g["near"], (g["near"] >= 0).any(1)
+        age = np.where(near[..., None] >= 0, start[np.maximum(near, 0)], 0)  # (dated, nine, fifths)
+        hit = age > g["near_age"][:, None, None]
+        print(f"{Path(path).stem}: deep {pct(b)}; of 0.1 m or more {pct(thin)}; right {show(b + ties)}, lead over the wettest {j_gain(ld, j, b + ties, s)}")
+        print(f"   dated peats in time: any fifth {100 * hit.any((1, 2))[has].mean():.0f} %, middle fifth {100 * hit[..., 2].any(1)[has].mean():.0f}; loose ground: bog on {100 * thin[loose & on].mean():.1f} %, deep {100 * b[loose & on].mean():.1f} for {100 * s.deep[loose & on].mean():.1f} mapped; deep where July or August is over 14.5: {100 * b[on & (g['tas'][n].max(1) > 14.5)].mean():.1f} for {100 * s.deep[on & (g['tas'][n].max(1) > 14.5)].mean():.1f}", flush=True)
+
+
+def j_gain(ld, j, p, s):
+    j.got["arm"], j.got["wet"] = p, s.spare
+    return j.gain("arm", "wet")
+
+
+if __name__ == "__main__":
+    {"edge": edge, "score": score}[sys.argv[1]](*sys.argv[2:])

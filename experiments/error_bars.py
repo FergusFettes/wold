@@ -233,7 +233,7 @@ def whole(path, out, many, cores):
     u, v, z, between, steep = members(n, 77)
     rng, ok = np.random.default_rng(78), np.argwhere(g["there"] & g["sampled"][:, None])
     i, k = (a.reshape(n, each) for a in ok[rng.integers(len(ok), size=n * each)].T)
-    leak = np.stack([np.exp(law(z[j], between[j], steep[j], g["kind"][i[j]], g["slope"][i[j], k[j]]) + between[j] * rng.normal(size=each)) for j in range(n)])
+    leak = np.stack([np.exp(law(z[j], between[j], steep[j], g["kind"][i[j]], g["slope"][i[j], k[j]], int(TWO)) + between[j] * rng.normal(size=each)) for j in range(n)])
     start, deep = spread_out(path, i.ravel(), k.ravel(), {a: np.repeat(b, each) for a, b in v.items()}, np.clip(leak, *LEAK).ravel(), np.repeat(np.arange(n) + 5000, each), cores, steps=10, years=10)
     start, deep = start.reshape(n, each), deep.reshape(n, each)
     np.savez_compressed(out, u=u, i=i, k=k, leak=leak, start=start, deep=deep)

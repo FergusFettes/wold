@@ -5,13 +5,14 @@ uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.
 uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py hidden OUT.npz              made-up Britains: does the filter keep the hidden leak? No map read
 uv run --with scikit-learn --with matplotlib python experiments/error_bars_read.py read PREPARED.npz OUT.npz SOBOL.npz              spread, shares of variance, the marks, one reading"""
 
+import os
 import pickle
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from error_bars import HILL_M, NAMES, TWO, law, load, ranges, spread, spread_leak
+from error_bars import HILL_M, INPUTS, NAMES, TWO, law, load, ranges, spread, spread_leak
 
 from wold.engine.core import _look
 from wold.history import peat
@@ -85,7 +86,7 @@ def learn(ground, path, whole, out):
     y = np.concatenate([start > a for a in at])
     keep = np.tile(~test, len(at))
     signs = [-1 if c in DOWN else 1 if c in UP else 0 for c in FEATURES]
-    m = HistGradientBoostingClassifier(max_iter=2500, learning_rate=0.06, max_leaf_nodes=64, min_samples_leaf=50, l2_regularization=2.0, monotonic_cst=signs, early_stopping=True, validation_fraction=0.08, random_state=0)
+    m = HistGradientBoostingClassifier(max_iter=1000, learning_rate=0.06, max_leaf_nodes=64, min_samples_leaf=50, l2_regularization=2.0, monotonic_cst=signs, early_stopping=True, validation_fraction=0.08, random_state=0)
     m.fit(X[keep], y[keep])
     with open(out, "wb") as f:
         pickle.dump(m, f)
@@ -192,7 +193,7 @@ class Britain:
         self.base_mean = old.mean()
         self.some = rng.random(len(self.i)) < 0.12
         self.i_all, self.k_all = np.r_[self.i, self.di, self.bi], np.r_[self.k, self.dk, np.full(len(self.bi), 2)]
-        self.mapped, self.live, self.which, self.shared, self.fixed, self.loose = None, None, 0, 0.0, None, False
+        self.mapped, self.live, self.which, self.shared, self.fixed, self.loose = None, None, int(TWO), 0.0, None, False
 
     def bogs(self, u):
         """(bog share of each square, P(bog by the date) at the dated squares, start at each base's squares, start among today's bog) of one draw."""
@@ -249,7 +250,7 @@ class Britain:
         return np.array(out)
 
 
-WORK = None
+WORK, CORES = None, int(os.environ.get("CORES", "4"))
 
 
 def _ready(b):
@@ -265,7 +266,7 @@ def _read(u):
     return y, WORK.share.astype("f2")
 
 
-def many(b, us, cores=7):
+def many(b, us, cores=CORES):
     if len(us) < 50:
         return tuple(np.stack(v) for v in zip(*((b.read(u), b.share.astype("f2")) for u in us), strict=True))
     with ProcessPoolExecutor(cores, initializer=_ready, initargs=(b,)) as pool:
@@ -313,12 +314,12 @@ def ensemble(ground, model, deep, england, out, n=8192):
     t, b = time.time(), bring(ground, model, deep, england)
     print(f"{b.live.mean():.0%} of fifths can hold bog; {time.time() - t:.0f} s", flush=True)
     u, got = draws(int(n), 11), {}
-    for name, which, shared, size in (("", 0, 0.0, int(n)), ("_flows", 1, 0.0, int(n) // 4), ("_shared", 0, 0.5, int(n) // 4)):
+    for name, which, shared, size in ((("", 1, 0.0, int(n)),) if TWO else (("", 0, 0.0, int(n)), ("_flows", 1, 0.0, int(n) // 4), ("_shared", 0, 0.5, int(n) // 4))):
         b.which, b.shared = which, shared
         got[f"y{name}"], got[f"share{name}"] = many(b, u[:size])
         print(f"{size} draws{name}: {time.time() - t:.0f} s", flush=True)
-    b.which, b.shared = 0, 0.0
-    for mm in (0.02, 0.28, 1.0, 4.0):
+    b.which, b.shared = int(TWO), 0.0
+    for mm in () if TWO else (0.02, 0.28, 1.0, 4.0):
         b.fixed = mm
         got[f"y_{mm}"], got[f"share_{mm}"] = many(b, u[: int(n) // 8])
     print(f"one leak everywhere: {time.time() - t:.0f} s")
@@ -372,6 +373,9 @@ def hidden(path, truths=40):
     print(f"{len(kept)} made-up Britains; the leak that was hidden (mean of nine kinds) lies in the 5 to 95 % of what is left in {np.mean(kept):.0%}, each kind's own in {np.mean(narrow):.0%}; {np.median(left):.1%} of draws left; what is left spans {np.median(shift):.0%} of the range it had")
 
 
+PEATS = 1.0  # deviation of the log between peats: twelve tests from 40 to 1,000 days
+
+
 def spans(y):
     return np.nanpercentile(y, [5, 50, 95], 0)
 
@@ -401,13 +405,13 @@ def shares(path, share=None):
         print(f"  {OUT[c]}: " + "; ".join(f"{names[j]} {whole[j, 0]:.2f}, {whole[j, 1]:.2f} ({again[0, j, 1]:.2f} to {again[1, j, 1]:.2f})" for j in order))
 
 
-def learnt(u, y):
+def learnt(u, y, names=("all", *(k for k in MARKS if k != "in time"))):
     """The amounts as smooth functions of the inputs, from the whole draws: for draws beyond those made."""
     from scipy.spatial.distance import cdist
     from sklearn.gaussian_process import GaussianProcessRegressor
     from sklearn.gaussian_process.kernels import RBF, WhiteKernel
 
-    names, fold = ("all", *(k for k in MARKS if k != "in time")), np.arange(len(u)) % 10 == 0
+    fold = np.arange(len(u)) % 10 == 0
     t = np.log1p(y[:, [OUT.index(k) for k in names]])
     mean, sd = t.mean(0), t.std(0)
     gp = GaussianProcessRegressor(RBF(np.full(u.shape[1], 2.0), (0.1, 100)) + WhiteKernel(0.02), n_restarts_optimizer=0, random_state=0, alpha=1e-6)
@@ -422,16 +426,16 @@ def learnt(u, y):
     return names, f
 
 
-def telling(names, f, marks, truths=60, each=1500):
+def telling(names, f, marks, truths=60, each=1500, bars=MARKS):
     """How far n readings of the leak on flat ground of some kinds, each on a soil of its own and off by a factor in nine of ten, narrow the national answer: spread left over spread before, over made-up truths.
     A kind's middle and its readings are both normal in the log, so what readings leave of it is known exactly."""
     from scipy.special import ndtr, ndtri
 
-    m, s = ranges(0)
+    m, s = ranges(int(TWO))
     rng = np.random.default_rng(6)
 
     def meets(v):
-        return np.all([(v[:, names.index(k)] >= lo) & (v[:, names.index(k)] <= hi) for k, (lo, hi) in MARKS.items() if k in names], 0) if marks else np.ones(len(v), bool)
+        return np.all([(v[:, names.index(k)] >= lo) & (v[:, names.index(k)] <= hi) for k, (lo, hi) in bars.items() if k in names], 0) if marks else np.ones(len(v), bool)
 
     pool = rng.random((20_000, len(INS)))
     y = f(pool)
@@ -443,7 +447,13 @@ def telling(names, f, marks, truths=60, each=1500):
     def left(kinds, n, factor):
         got, blank = [], rng.random((truths * each, len(INS)))
         for t in range(truths):
-            v, on = blank[t * each : (t + 1) * each], list(kinds)
+            v, on = blank[t * each : (t + 1) * each], [k for k in kinds if isinstance(k, int)]
+            for a in (k for k in kinds if isinstance(k, str)):  # a floor of peat: even in the log over its range, and peats differ by PEATS
+                at, (lo, hi, _) = NAMES.index(a), INPUTS[a]
+                sd = np.sqrt((PEATS**2 + (np.log(factor) / 1.645) ** 2) / n) / np.log(hi / lo)
+                seen = truth[t, at] + sd * noise[t, 0]
+                a, b = ndtr((0 - seen) / sd), ndtr((1 - seen) / sd)
+                v[:, at] = np.clip(seen + sd * ndtri(a + (b - a) * v[:, at]), 0, 1)
             between = 0.7 + 0.9 * truth[t, LEAKS[9]]
             sd = np.sqrt((between**2 + (np.log(factor) / 1.645) ** 2) / n) / s[on]
             seen = ndtri(np.clip(truth[t, LEAKS[on]], 1e-4, 1 - 1e-4)) + sd * noise[t, on]
@@ -459,6 +469,10 @@ def telling(names, f, marks, truths=60, each=1500):
     for k, name in enumerate(KIND):
         if name in ("hard rock", "other till", "clayey till", "mudstone and coal rock", "open rock"):
             print(f"  {name:24s} one reading, factor 2, 3, 10: " + ", ".join(f"{left([k], 1, x):.2f}" for x in (2, 3, 10)) + "; 3, 10, 30 and 1000 readings at factor 3: " + ", ".join(f"{left([k], n, 3):.2f}" for n in (3, 10, 30, 1000)), flush=True)
+    if TWO:
+        for a in ("thin_days", "deep_days", "bare"):
+            print(f"  {a:24s} one reading, factor 2, 3, 10: " + ", ".join(f"{left([a], 1, x):.2f}" for x in (2, 3, 10)) + "; 3, 10, 30 and 1000 readings at factor 3: " + ", ".join(f"{left([a], n, 3):.2f}" for n in (3, 10, 30, 1000)), flush=True)
+        print("  every kind and all three of peat, 1, 10, 1000 readings each at factor 3: " + ", ".join(f"{left([*range(9), 'thin_days', 'deep_days', 'bare'], n, 3):.2f}" for n in (1, 10, 1000)), flush=True)
     two = [KIND.index("hard rock"), KIND.index("other till")]
     for text, on in {"hard rock and other till": two, "every kind": list(range(9))}.items():
         print(f"  {text}, 1, 3, 10, 30, 1000 readings each at factor 3: " + ", ".join(f"{left(on, n, 3):.2f}" for n in (1, 3, 10, 30, 1000)) + "; at factor 10: " + ", ".join(f"{left(on, n, 10):.2f}" for n in (1, 3, 10, 30)), flush=True)
@@ -466,7 +480,7 @@ def telling(names, f, marks, truths=60, each=1500):
 
 def trade(u, y):
     """Exchange rates: by how much each input must move to undo twice the leak under all ground, along the slope of the log of bog share."""
-    m, s = ranges(0)
+    m, s = ranges(int(TWO))
     from scipy.special import ndtri
 
     logs = m + s * ndtri(np.clip(u[:, LEAKS[:9]], 1e-4, 1 - 1e-4))
@@ -498,13 +512,13 @@ def read(ground, path, variance):
         q = spans(z[k])
         print(f"{k or 'as designed'}, {len(z[k])} draws: " + "; ".join(f"{n} {q[1, j]:.1f} ({q[0, j]:.1f} to {q[2, j]:.1f})" for j, n in enumerate(OUT)))
     print("the same draws at one leak everywhere, against 0.02 mm a day:")
-    for k in ("y_0.28", "y_1.0", "y_4.0"):
+    for k in () if TWO else ("y_0.28", "y_1.0", "y_4.0"):
         d = z[k] - z["y_0.02"]
         print(f"  {k[2:]}: " + "; ".join(f"{n} {np.nanmedian(d[:, OUT.index(n)]):+.1f} ({np.nanpercentile(d[:, OUT.index(n)], 5):+.1f} to {np.nanpercentile(d[:, OUT.index(n)], 95):+.1f})" for n in ("all", "Scotland", "England and Wales", "one", "right", "start, mean", "deep, all")))
     print("shares of variance, first and total:")
     shares(variance)
     deep = {"deep, England": (1.5, 5.5), "deep, Wales": (2, 9), "deep, Scotland": (17, 29), "deep, all": (8.3, 12.6)}
-    for name in ("y", "y_flows", "y_shared"):
+    for name in (k for k in ("y", "y_flows", "y_shared") if k in z):
         yy = z[name]
         uu = u[: len(yy)]
         print(f"MARKS on {name}: alone " + ", ".join(f"{k} {fits(yy, {k: v}).mean():.1%}" for k, v in (MARKS | deep).items()) + f", start {fits(yy, {}, base, 1600).mean():.1%}")
@@ -514,10 +528,11 @@ def read(ground, path, variance):
             if ok.sum() >= 40:
                 print("    narrowed: " + "; ".join(f"{n} {q.round(2).tolist()}" for n, q, much in ridge(uu, ok) if much > 0.12 or abs(q[1] - 0.5) > 0.12))
     ok = fits(y, {k: v for k, v in MARKS.items() if k != "in time"})
+    kinds(g, z, mapped, ok)
     lean(u, ok)
     print("TRADE")
     trade(u, y)
-    m, sd = ranges(0)
+    m, sd = ranges(int(TWO))
     from scipy.special import ndtri
 
     for text, q in {"before": slice(None), "after the amounts": ok}.items():
@@ -528,20 +543,28 @@ def read(ground, path, variance):
         half, top = (lo + hi) / 200, np.zeros(len(w))
         top[rainy] = np.cumsum(w[rainy]) <= half * w.sum()
         cells = []
-        for k in ("y", "y_flows", "y_0.02", "y_0.28", "y_1.0"):
+        for k in (q for q in ("y", "y_flows", "y_0.02", "y_0.28", "y_1.0") if q in z):
             q = (z[k][:, 0] >= lo) & (z[k][:, 0] < hi)
             cells.append(f"{k} {np.median(z[k][q, OUT.index('one')]):.1f} ({q.sum()})" if q.sum() > 5 else f"{k} -")
         print(f"  bog on {lo} to {hi} %: " + "; ".join(cells) + f"; the wettest ground {place(top[None], w, mapped)[0, 2]:.1f}")
-    for k in ("y_0.02", "y_0.28", "y_1.0", "y_4.0"):
+    for k in () if TWO else ("y_0.02", "y_0.28", "y_1.0", "y_4.0"):
         yy = z[k]
         a = fits(yy, {n: v for n, v in MARKS.items() if n != "in time"})
         print(f"  one leak, {k[2:]}: amounts met {a.mean():.1%}; with start {(a & fits(yy, {}, base, 1600)).mean():.1%}; all marks {fits(yy, None, base, 1600).mean():.1%}; deep by nation {fits(yy, deep).mean():.1%}; in time {fits(yy, {'in time': MARKS['in time']}).mean():.1%}")
+    if TWO:
+        q = fits(y, {"deep, Scotland": (17, 29)})
+        print(f"WALES, deep, where Scotland is 17 to 29: {q.sum()} draws, {np.percentile(y[q, OUT.index('deep, Wales')], [5, 50, 95]).round(1)}, 9 or less in {np.mean(y[q, OUT.index('deep, Wales')] <= 9):.0%}; England {np.percentile(y[q, OUT.index('deep, England')], [5, 50, 95]).round(1)}")
+        names, f = learnt(u, y, ("deep, all", "deep, England", "deep, Wales", "deep, Scotland"))
+        print("READINGS on deep bog, before the marks")
+        telling(names, f, False)
+        print("and after deep peat by nation")
+        telling(names, f, True, bars=deep)
+        return
     names, f = learnt(u, y)
     print("READINGS, before the marks")
     telling(names, f, False)
     print("and after the amounts")
     telling(names, f, True)
-    kinds(g, z, mapped, ok)
 
 
 def lean(u, ok):
