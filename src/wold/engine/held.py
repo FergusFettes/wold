@@ -1,12 +1,20 @@
 """How much of the ground has its winter rain held up by a tight subsoil, near enough to the surface to soften it under trees (experiments/winter_held.yaml)."""
 
+from collections.abc import Sequence
 from statistics import NormalDist
 
 import numpy as np
 from numpy.typing import ArrayLike
 from scipy.special import ndtr
 
-from ..sources.ground import DRIFT_FLOW, DRIFT_UNITS, ROCK_UNITS
+from ..sources.ground import (
+    BEDROCK,
+    DRIFT_FLOW,
+    DRIFT_UNITS,
+    ROCK_UNITS,
+    SUPERFICIAL,
+    bare_chalk,
+)
 from .params import DAYS
 
 WINTER = [11, 0, 1, 2]
@@ -56,7 +64,7 @@ def perch_shares(tan: ArrayLike, middle: float = PERCH_MIDDLE[1]) -> np.ndarray:
     The leak of a soil is log-normal about `middle` mm a day on flat ground, rising with slope: steep soils are freer because fewer of them
     stand on a layer, or the layer leaks more, which no map tells apart. What is left over drains freely, so the shares add to under 1.
     Fitted to where Scotland's hill soils are held wet (gleys and peaty gleyed podzols, squares held back: rain and slope rank them at
-    0.69, and the rock or drift under them was not shown to add anything, so no kind of ground is read here), with the depth of pans and
+    0.69, and the rock or drift under them was not shown to add anything, so no kind of ground is read here. Scotland has next to no chalk: see `lets_through`), with the depth of pans and
     tight layers from pits of England and Wales. Scotland's level held too much ground there by 0.09 to 0.18, so `middle` is carried as
     a band, PERCH_MIDDLE. Off unless a run asks for it. Scotland's peat map is drawn in part from the same soils, so it cannot judge this."""
     leaks = np.array(PERCH_LEAKS)
@@ -65,3 +73,13 @@ def perch_shares(tan: ArrayLike, middle: float = PERCH_MIDDLE[1]) -> np.ndarray:
     centre = np.log(middle) + PERCH_SLOPE * np.asarray(tan, float)
     cum = ndtr((np.log(edges).reshape(-1, *np.ones(np.ndim(tan), int)) - centre) / PERCH_SPREAD)
     return np.diff(cum, axis=0, prepend=np.zeros_like(cum[:1]))
+
+
+def lets_through(rock: Sequence[str], cover: Sequence[str]) -> np.ndarray:
+    """Which places, by the names of their rock and of the loose deposit over it, have no layer that holds water up: bare chalk, as `sources.ground.bare_chalk`
+    has it. Chalk lets water down, and 3 % of 201 building pits on it are gleyed within 40 cm, against 56 % on till (experiments/perched_chalk.yaml)."""
+    if unknown := set(cover) - set(SUPERFICIAL):
+        raise ValueError(f"unknown loose deposit {sorted(unknown)}")
+    chalk = np.asarray(rock) == "chalk"
+    code = np.array([SUPERFICIAL.index(c) for c in cover])
+    return bare_chalk({"bedrock_class": np.where(chalk, BEDROCK.index("chalk"), 0), "superficial_class": code})
