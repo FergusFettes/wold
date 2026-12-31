@@ -235,3 +235,23 @@ fifth round:
     3: "today's run already passes it as written, so it could tell nothing. Now 0.8 to 1.25 in place of 0.6 to 1.7. Today fails that over 8 degrees with most rain (0.72)"
     4: "deep bog on free ground, points of all ground, at least: England 2.2, Wales 2.6, Scotland 5.3; today 0"
     7: "a start with 0.3 m already moves shut hill ground by 17 to 34 points, seal or none. So the true arm may move no more than RIVAL A does"
+
+sixth round:
+  asked: "Scotland's thin peat: is it wold's growth in the cold, or is the map's class of over 0.5 m too generous there?"
+  numbers checked first: "my own march of one year's litter through the air, from the constants alone, gives what `thicken` gives without roots at 5 to 8 degrees and water 2, 5 and 10 cm down, within 0.2 g. The report's figures come back: 22, 15, 9 g/m2 a year at 5 degrees; 39, 27, 16 at 6. Growth as if at 7 on ground at 5 makes 1.46 times the litter and 3.0 to 3.1 times the peat"
+  growth law: "60.06 T^1.134, from one place at some 5 degrees and its warmer lower ground (Garnett 1998 in Swinnen et al. 2019, second hand)"
+  by_plant: "Frolking et al. 2010 for moss 55 % and other plants 45 % and their first rots, Mao et al. 2018 for how each goes with warmth, Moore et al. 2007 for the warmth where they were set. Off because its gain was small (peat_early.yaml: 0.9 points more bog, a quarter deeper) and it neither mended dates nor the warm lowland (hill_drain.yaml). It broke none of its bars and was kept in the set there for being the measured rule"
+  arms: "tight fifths by `mapped` streams, shut, seed 0, all three nations. (a) by_plant; (b) growth at 7 degrees where the year is colder, a sensitivity and no rule. Now: the shut arm of the fourth round; and for dates 798 hill fifths grown again. Free ground is left as saved"
+  marks:
+    Scotland: "never-ploughed tight ground gains 5 points or more, or growth is ended as the cause; and all Scotland stays at 28 % or under, for 23.0 mapped"
+    England, Wales: "grown less mapped no larger than now, by 0.1"
+    place: "right on squares half deep: no nation worse by over 1 point"
+    dates: "share of tight fifths with 0.1 m by 9,000 and by 6,000 years ago no more than now by over 2 points; middle start no earlier by over 100 years"
+  forecast:
+    a: "Scotland's hills +10; all Scotland 28; England 2.5 to 3.0, nearer; Wales 14 to 16, FAILS; place within 1; starts 200 years earlier, FAILS"
+    b: "Scotland's hills +20; all Scotland 35, FAILS; England 3.0; Wales 15.5, FAILS; starts 500 years earlier, FAILS"
+  growth or map, how to tell, before looking:
+    peaty tops: "if thin peat is right, it stands where the soil map has peaty tops, not where it has peats. Scottish squares, tight on half or more: ground with 0.1 to 0.5 m grown, beside peats and peaty tops. Expected: 25 % thin for 25 % peaty tops, but no better placed on them than on peats"
+    England: "its map is of depths, not a class. On cold squares (July 14.5 or under), of ground with 0.1 m or more, the share over 0.5 m: mapped against grown, tight ground. If wold's is low there too, the growth is at fault and not Scotland's class. Expected 0.75 mapped, 0.6 grown"
+    line: "the depth at which Scotland's hills would have the mapped amount. Under 0.3 m no class could be that generous"
+    what would settle it: "probed depths on Scottish hills, half kept, from ground the soil map calls peat and peaty top alike"
