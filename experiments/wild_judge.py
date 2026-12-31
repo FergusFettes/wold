@@ -4,7 +4,8 @@ NAMES is the folder of OS Open Names' csv files; OUT is wold's out folder with t
 uv run python experiments/wild_judge.py lived NAMES OUT     entries by square km; once
 uv run python experiments/wild_judge.py count OUT           squares, bog and warm bog by class. No mapped peat
 uv run python experiments/wild_judge.py made OUT            what the marks say of made-up maps. No mapped peat
-uv run python experiments/wild_judge.py score OUT PART      PART: national, sample, places, steep; a minute each"""
+uv run python experiments/wild_judge.py score OUT PART      PART: national, sample, places, steep; a minute each
+uv run python experiments/wild_judge.py after OUT           looked at after the marks"""
 
 import csv
 import sys
@@ -247,6 +248,42 @@ def score(out, part):
             a, z = js["0"], js["13 or more"]
             both = [j.share(b[j.i], m[j.i]) - j.rival(b[j.i], m[j.i], g.spare[j.i]) for j in (a, z)]
             print("  lead on empty ground less that on settled", say(both[0] - both[1]))
+
+
+def after(out):
+    """After the marks: does the ratio on empty ground hang on the degrees taken, the north against the south, height, the block, or one place?"""
+    g = Ground(out)
+    m, b = g.mapped(), dict(g.national())["nation-washes, coast rain"]
+    with np.load(g.out / "peat-nation-a1ade48-coast/in-sea-open.npz") as z:
+        rain = z["k_pr"][g.square].sum(1)
+    north = 1229 - g.at[:, 0] >= 560
+    flat, empty = g.slope < STEEP, g.lived == 0
+
+    def one(title, on, bog=b, lo=LINE, hi=99.0, below=1.0):
+        j = Judge(g, on)
+        i = j.i
+        h, c = ((g.warm[i] > lo) & (g.warm[i] <= hi)).astype(float), ((g.warm[i] > lo - below) & (g.warm[i] <= lo)).astype(float)
+        y, v = m[i], bog[i]
+        r = j.ratio(v, y, h, c)
+        plain = [(v * k * y).sum() / max((v * k).sum(), 1) for k in (h, c)]
+        print(f"  {title}: warm {(v * h).sum():.0f}, mapped {100 * plain[0]:.0f} %; cooler {(v * c).sum():.0f}, {100 * plain[1]:.0f} %; ratio as it stands {plain[0] / max(plain[1], 1e-9):.2f}, at like rain and slope {say(r, 1, 2)}", flush=True)
+
+    whole = np.ones(len(b))
+    for k, q in {"no entries": empty, "0 to 3": g.lived <= 3}.items():
+        print(k)
+        one("bog, as marked", flat & q)
+        one("bog, 14.5 to 15.5 alone", flat & q, hi=15.5)
+        one("the naturalist's ground, bog or not: 400 mm to spare, under 12 degrees, to 15.5", q & (g.spare >= 400) & (g.slope < 12), whole, hi=15.5)
+        one("north of 560 km", flat & q & north)
+        one("south of it", flat & q & ~north)
+        one("a line where none is drawn: 13.5", flat & q, lo=13.5, hi=14.5)
+        one("a line where none is drawn: 12.5", flat & q, lo=12.5, hi=13.5)
+    on = flat & empty & (b > 0) & (g.warm > LINE)
+    print("warm bog on empty ground, by 50 km block, south-west corner, km: squares, mapped")
+    for k in np.unique(g.block[on]):
+        q = on & (g.block == k)
+        if q.sum() >= 8:
+            print("  ", int(g.at[q, 1].min() // 50 * 50), int((1229 - g.at[q, 0]).min() // 50 * 50), int(q.sum()), int(m[q].sum()), f"rain {np.median(rain[q]):.0f}")
 
 
 if __name__ == "__main__":
