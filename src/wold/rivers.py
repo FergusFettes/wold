@@ -22,6 +22,7 @@ import numpy as np
 
 from . import habitat
 from .grid import YEAR_DAYS, YEAR_S, Grid, block_mean
+from .sources.climate import USUAL
 
 RES = 50.0
 BRITAIN = (0, 0, 660_000, 1_230_000)
@@ -87,6 +88,7 @@ RECORDED_DAYS = 122.0
 TWICE = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
 TWICE_DAYS = 47.0
 WAITING = {"recorded": ("off", RECORDED, RECORDED_DAYS), "once": ("off", WAITS, P["wait_days"]), "twice": ("simple", TWICE, TWICE_DAYS)}  # the engine's table, shares, days
+USUAL_WAIT = "recorded" if USUAL == "sun" else "once"  # `recorded` is the one with evaporation by the sun
 
 
 @nb.njit(cache=True)
@@ -591,7 +593,7 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
                    tuple(bounds), complete)
 
 
-def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "once", follow: str = "arrows") -> Network:
+def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = USUAL_WAIT, follow: str = "arrows") -> Network:
     """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
     the flow directions in, the slow part: with it, a second run for new weather is quick.
     `waits` "recorded" runs the thirty years 1981 to 2010 on evaporation from sun, damp, wind and warmth; "once" one average year on evaporation
@@ -651,7 +653,7 @@ def main(argv: list[str] | None = None):
     ap = argparse.ArgumentParser(prog="python -m wold.rivers")
     ap.add_argument("out", type=Path)
     ap.add_argument("box", type=int, nargs="*")
-    ap.add_argument("--waits", choices=WAITING, default="once")
+    ap.add_argument("--waits", choices=WAITING, default=USUAL_WAIT)
     a = ap.parse_args(argv)
     if len(a.box) not in (0, 4):
         ap.error("a box is XMIN YMIN XMAX YMAX")

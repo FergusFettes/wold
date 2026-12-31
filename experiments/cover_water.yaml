@@ -1,0 +1,46 @@
+# What each cover loses in wold beside what was measured. Slice 2 of one evaporation (one_evaporation.yaml), issue 209. 31 December 2026
+status: building
+run: "uv run python -W ignore experiments/one_evaporation.py covers STORE IN.npz, 9 seconds; 1,500 squares by lot, the usual year, one soil layer, no bog floor"
+
+wold now, mm a year, evaporation by the sun:  # rain under 800; 800 to 1,500; over 1,500
+  asked: [629, 565, 479]
+  grass: [575, 548, 479]
+  closed wood, all: [610, 634, 781]
+  of it caught by leaves: [203, 320, 623]
+  bare ground: [252, 226, 191]
+a slip put right: >
+  Issue 209 says woods and grass send streams the same water over 1,500 mm of rain, 1,628 and 1,627 mm. Both runs were grass: ground made for weald has no crowns until weald hands them back, and no one had.
+  With crowns the wood sends 1,296 and grass 1,599
+
+the question: "is the wood's 300 mm over grass on wet hills right, and for which trees? And do bog, open water and bare ground lie far off"
+marks, written before any measured loss was asked back:
+  matters: "a cover is wrong by enough to matter if wold lies outside the measured range by over 50 mm a year, at two places or more in open data"
+  then: "a cover factor goes in only where a source gives its number. None is fitted to a river"
+  known before: "Coalburn: conifers 590 ±17, wold 597; grass 472 ±21, wold 422 (coalburn.yaml). Oak on sandstone 60 mm over grass, beech on chalk from 60 under to the same (felled_rivers.yaml). Balquhidder: forest lost less than moor, by how much not known here"
+  forecast:
+    conifers on wet hills: "within 50 mm"
+    broadleaves: "wold too thirsty: by 0 to 60 mm in the dry lowlands, by 100 to 200 on wet hills, for a leaf share of 0.30 is a conifer's"
+    bog: "within 50 mm: 0.85 of the equilibrium rate for 0.8 measured (north_bogs.yaml)"
+    open water: "wold gives it none, as it is not land. Measured some 1.05 to 1.2 of grass"
+
+result:  # sources and tables in the commit that brought this; `places` of the same script, by the sun, the rain brought to the measured one
+  measured and wold, mm a year:
+    Clipstone, sand, 643 mm of rain: {measured: "grass 507, oak 567, pine 605 to 609 (a model fitted to soil water)", wold: "grass 550, wood 585"}
+    Black Wood, chalk: {measured: "beech loses 3 % less than grass", wold: "wood 69 more than grass, 646 and 577"}
+    Kirkton, Balquhidder, 39 % conifers then felled to 20 %: {measured: "valley 423", wold: "594 with 39 % wood, 520 with 20 %; wood 831, grass 442"}
+    Monachyle, Balquhidder, heather and grass: {measured: "valley 621", wold: "445, all as grass"}
+    conifers over the grass they stand on, Balquhidder: {measured: "300 to 350, the authors' model with their measured catch of 28 % of the rain", wold: "389; it catches 30 %"}
+  against the marks:
+    conifers on wet hills: "forecast held for what they lose over grass: 39 mm outside at Kirkton, and Coalburn's whole loss 7 off. The Kirkton as a valley loses 100 to 170 too much in wold, wood and grass both"
+    broadleaves in the lowlands: "18 mm over at Clipstone; at Black Wood some 85 too much beside grass. One place, so not enough by the mark"
+    broadleaves on wet hills: "not tested: no open measured pair was found. Every broadleaf pair has under 850 mm of rain"
+    lowland pine: "whole loss 22 under at Clipstone; 65 short in what it loses over grass. One place"
+    heather: "wold has no such cover. Read as grass the Monachyle loses 176 too little; heather there catches 0.21 to 0.23 of the rain. One place"
+    bog, open water, bare ground: "no open British loss was found beside evaporation by the sun. FAO-56 gives water under 2 m deep 1.05 and short wetland 1.10 of grass; no measured loss asks for them"
+  verdict: "no cover is shown wrong at two open places, so no factor goes in. What evaporation by the sun means for each cover stays as it is"
+  caught rain is taken off the demand, not added to it: >
+    The Balquhidder numbers do not ask for adding. The valley's 423 mm and the 428 mm a wood there loses over grass (167 for its 39 %) make 256 for grass and 684 for wood, of which 28 % of
+    2,354 mm is 659. That leaves 25 mm for breathing, more if the low forest gets less rain than the valley. wold leaves 125. Adding all the demand would leave 440.
+    My sums from their printed numbers; their loss is good to some 15 %
+  not run: "St. Arnold, Castricum and Tharandt, outside the store. St. Arnold has broadleaves 125 and pine 203 over grass, Tharandt spruce 116 under it"
+  spent: "all of these places: they may not test a later cover rule"

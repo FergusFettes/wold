@@ -127,3 +127,23 @@ def test_it_goes_on_to_the_bit_midway(mapped, ground, rivers, tmp_path, monkeypa
     assert all(np.abs(e.residual()).max() < 1e-6 for _, e in done._engines())
     if peat != "mapped":
         assert done.bog_part[0] > 0
+
+
+def test_bog_and_the_ground_beside_it_take_the_one_evaporation_asked_for(mapped, rivers, monkeypatch):
+    """With `evaporation="sun"` too: both engines drink by the sun, and the store's `pet` by warmth is not looked at."""
+    read, f = exchange.read_cells, exchange.fetch().fields
+    monkeypatch.setattr(exchange, "read_cells", lambda *a, evaporation="warmth": (lambda p, got: (p, got | {"pet": exchange.asked_by(got, evaporation)["pet"]}))(*read(*a)))
+    make = lambda by: exchange.MapGround("store", (2000, 4000, 5000, 6000), rivers=rivers, shore=False, bog_water=True, evaporation=by)  # noqa: E731
+    was, sun = f["pet"], 0.6 * f["pet"]
+    warm = run(make("warmth"), 5)
+    f["pet"] = sun
+    want = run(make("warmth"), 5)
+    f["pet"], f["pet_sun"] = np.full_like(was, np.nan), sun
+    g = make("sun")
+    got = run(g, 5)
+    for k in want:
+        np.testing.assert_array_equal(got[k], want[k], err_msg=k)
+    assert g.mire is not None and g._how["bog_water"] is True and g._how["evaporation"] == "sun" and g.pet_form == "sun"
+    bog, plain = [0, 3], [1, 2, 4]
+    assert all((got["water_depth"][at] != warm["water_depth"][at]).any() for at in (bog, plain))
+    assert all(np.abs(e.residual()).max() < 1e-7 for _, e in g._engines())

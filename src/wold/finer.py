@@ -18,6 +18,7 @@ from .exchange import (
     Dealt,
     MapGround,
     Window,
+    _told,
     aged,
     anchorage,
     gley_share,
@@ -33,6 +34,7 @@ from .history.peat import BOG_M
 from .settings import mark
 from .sources import Raw
 from .sources.climate import DAYS as MONTHS
+from .sources.climate import USUAL, asked_by
 from .store import fetch, load_manifest
 
 MATURE = 1000.0  # years; soil of this age is taken as old, as MapGround has all soil
@@ -63,7 +65,7 @@ class FineGround:
     """`squares`: the ground of whole squares of the national map that hold the window `bounds`, as a run of 1 km would have it, with its weather, peat, sea and rivers. `store`: a finer cut
     of the same window, its classes the same. It answers as `MapGround` does, on the cells of `store`.
 
-    `climate`: the averages of each century on the cells, `aged(store, bounds, at, start)`, as of the squares; a cell over or under its square's height is put right by LAPSE. The years swing about them as they do about the squares'. Without it the store's own stand in every year, by warmth. Its evaporation must be the squares'.
+    `climate`: the averages of each century on the cells, `aged(store, bounds, at, start)`, as of the squares; a cell over or under its square's height is put right by LAPSE. The years swing about them as they do about the squares'. Without it the store's own stand in every year. Its evaporation must be the squares'.
     A kind of ground that a cell has and its square has not takes the water of the nearest kind by wetness that the square has. On today's ground each cell takes its square's bog acidity by class, keeping its own base status elsewhere.
     A grown bog lies on the gentlest cells: each of the square's parts
     that is bog, slowest to drain first, takes the ground that holds the same place in the order of slope (experiments/bog_cells.yaml), so its area by square is that of the squares' run. Where the
@@ -84,13 +86,15 @@ class FineGround:
             raise ValueError("the squares are to be of 1 km, without storms or a coast of their own: give those for the cells")
         if squares.grown is not None and not squares.parted:
             raise ValueError("peat must be grown in parts of a square, or cut in them by Grown.in_parts, to be laid on cells")
-        theirs, own = ("warmth" if w is None else getattr(w, "evaporation", None) for w in (squares.weather, climate))
+        theirs = squares.evaporation
+        own = theirs if climate is None else getattr(climate, "evaporation", None)
         if theirs != own and None not in (theirs, own):
             raise ValueError(f"the squares have evaporation by {theirs} and the cells by {own}: give `climate`, aged(store, bounds, at, start, evaporation={theirs!r})")
         self._given = {"squares": squares.settings(), "store": {"path": str(store), "mark": manifest_mark(store)}, "coast": None if coast is None else {"mark": mark(coast)}, "storms": storms, "bounds": [float(v) for v in bounds]}
         self.under_squares, self.climate, self.coast, self.storms = squares, climate, coast, storms
         self.block, self.classes, self.pet_form = squares.block, squares.classes, squares.pet_form  # the drought index is the squares'
         f = fetch(bounds, "open", store).fields
+        f = asked_by(f, _told(f, theirs, climate is not None))
         base = squares.classes[: len(squares.under_bog)] if squares.parted else squares.classes
         if [c["name"] for c in m["classes"]] != [c.name for c in base]:
             raise ValueError("the two stores name their classes differently")
@@ -151,7 +155,7 @@ class FineGround:
 
     @classmethod
     @by_name
-    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], *, inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None, evaporation: str = "warmth", peat_evaporation: str | None = None) -> "FineGround":
+    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], *, inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None, evaporation: str = USUAL, peat_evaporation: str | None = None) -> "FineGround":
         """A window from `start` years ago to today: `squares` the national store and `store` the finer cut, with recorded years laid on each century's climate, peat from the two files of
         `wold peat` (`inputs`, `bogs`; whole squares are cut in parts; `peat` false: none anywhere), rivers from `lines`, and the shore, storms and years of `seed`. Needs the raw maps.
         `years`: how many to deal, if not `start`; with `start` 0 a run goes on from today, on today's climate and peat, for which the last century of `bogs` is enough.

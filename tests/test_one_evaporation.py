@@ -1,0 +1,146 @@
+"""One evaporation for all that asks for water: a run that names one has no drop of the other in it."""
+
+
+
+import sys
+
+import numpy as np
+import pytest
+from conftest import BOX
+
+from wold import datasets, exchange, finer
+from wold.cut import with_sun
+from wold.engine import site
+from wold.grid import Grid
+from wold.history import climate
+from wold.settings import PROFILES
+from wold.sources import climate as air
+from wold.store import fetch, load_manifest
+
+READERS = (exchange, finer, datasets, site, climate)
+
+
+@pytest.fixture
+def lit(store, tmp_path, monkeypatch):
+    """The made-up store with evaporation by the sun, 0.7 of its own by warmth."""
+    root, _, raw = store
+    f = fetch(BOX.bounds, "open", root).fields
+    monkeypatch.setattr(sys.modules["wold.cut"], "sunny_land", lambda raw, g, high, land, heights: (np.where(land[..., None], 0.7 * f["pet"], np.nan), land))
+    return root, with_sun(root, tmp_path / "sun", raw), tmp_path / "sun"
+
+
+def test_a_store_gains_the_sun_and_keeps_all_else(lit, tmp_path, monkeypatch):
+    root, m, out = lit
+    a, b = (fetch(BOX.bounds, "open", v, verify=True).fields for v in (root, out))
+    assert set(b) - set(a) == {"pet_sun"} and all(np.array_equal(a[k], b[k], equal_nan=True) for k in a)
+    on = a["land_fraction"] > 0
+    np.testing.assert_allclose(b["pet_sun"][on], 0.7 * a["pet"][on], rtol=1e-6)
+    assert "pet_sun" not in load_manifest(root, "open")["fields"]
+    assert m["fields"]["pet_sun"]["status"] == "present" and set(m["fields"]["pet_sun"]["sources"]) <= set(m["sources"])
+    assert "pet_sun, " in (out / "open/LICENCE.md").read_text() and "`pet_sun`" in (out / "open/CARD.md").read_text()
+    with pytest.raises(FileExistsError):
+        with_sun(root, out)
+    with pytest.raises(ValueError, match="already"):
+        with_sun(out, tmp_path / "again")
+    abroad = m | {"region": "global"}
+    monkeypatch.setattr(sys.modules["wold.cut"].store, "load_manifest", lambda *a: abroad)
+    with pytest.raises(ValueError, match="end at the United Kingdom"):
+        with_sun(root, tmp_path / "abroad")
+
+
+def _spoil(monkeypatch, store, field):
+    """Every reader meets a store whose `field` is no number."""
+
+    def spoilt(bounds, profile="open", root=store, *more, **how):
+        t = fetch(bounds, profile, root, *more, **how)
+        t.fields[field] = np.full_like(t.fields[field], np.nan)
+        return t
+
+    for m in READERS:
+        monkeypatch.setattr(m, "fetch", spoilt)
+
+
+@pytest.mark.parametrize("asked, other", [("sun", "pet"), ("warmth", "pet_sun")])
+def test_a_run_by_one_has_nothing_of_the_other(lit, monkeypatch, asked, other):
+    store = lit[2]
+    whole = (exchange.MapGround(store, BOX.bounds, evaporation=asked, shore=False).forcing(range(1)), datasets.average_water(store, evaporation=asked))
+    _spoil(monkeypatch, store, other)
+    g = exchange.MapGround(store, BOX.bounds, evaporation=asked, shore=False)
+    f, w = g.forcing(range(1)), datasets.average_water(store, evaporation=asked)
+    assert g.evaporation == asked and g.pet_form == {"warmth": "runs", "sun": "sun"}[asked]
+    for k, v in whole[0].items():
+        np.testing.assert_array_equal(f[k], v, err_msg=k)
+    for k in ("water_depth", "wetness", "index"):
+        np.testing.assert_array_equal(w[k], whole[1][k], err_msg=k)
+
+
+def test_the_two_are_told_apart(lit):
+    store = lit[2]
+    a, b = (exchange.MapGround(store, BOX.bounds, evaporation=e, shore=False) for e in ("warmth", "sun"))
+    x, y = a.forcing(range(1))["pet"], b.forcing(range(1))["pet"]
+    on = np.isfinite(x) & (x > 0)
+    np.testing.assert_allclose(y[on], 0.7 * x[on], rtol=1e-5)
+    assert "evaporation" not in a.settings()["how"] and b.settings()["how"]["evaporation"] == "sun"
+
+
+def test_it_is_not_given_in_silence(store, lit):
+    """A store without the sun does not fall back on warmth, nor does a ground take another than its weather's."""
+    with pytest.raises(ValueError, match="no evaporation by the sun"):
+        exchange.MapGround(store[0], BOX.bounds, evaporation="sun")
+    with pytest.raises(ValueError, match="warmth, sun"):
+        datasets.average_water(store[0], evaporation="hargreaves")
+    by = lambda e: type("Known", (), {"evaporation": e, "__call__": lambda self, y, r, c: None})()  # noqa: E731
+    for e in ("warmth", None):
+        with pytest.raises(ValueError, match="its weather has it by"):
+            exchange.MapGround(lit[2], BOX.bounds, weather=by(e), evaporation="sun")
+    with pytest.warns(UserWarning, match="bog from fen by warmth"):
+        exchange.MapGround(store[0], BOX.bounds, weather=by("sun"), shore=False)
+    assert exchange.MapGround(lit[2], BOX.bounds, weather=by("sun"), shore=False).fields["pet"].sum() < exchange.MapGround(lit[2], BOX.bounds, shore=False).fields["pet"].sum()
+
+
+def test_the_past_takes_the_stores_sun(lit, monkeypatch):
+    monkeypatch.setattr(climate, "lattice", lambda *a: (0, 1, 2))
+    monkeypatch.setattr(climate, "_between", lambda v, age: v)
+    monkeypatch.setattr(climate, "_spread", lambda v, x, y, low: np.full((12, len(x)), [0.0, 1.0, 0.9][v]))
+    monkeypatch.setattr(climate, "sunny_land", None)  # the raw grids are not asked
+    f = fetch(BOX.bounds, "open", lit[2]).fields
+    np.testing.assert_allclose(climate.box(lit[2], BOX.bounds, evaporation="sun")(3000)["pet"], 0.9 * f["pet_sun"], rtol=1e-6)
+
+
+def test_land_the_grids_miss_is_carried_or_the_run_stops(monkeypatch):
+    grid, high = Grid("EPSG:27700", 1000.0, 0, 0, 3000, 1000), np.zeros((1, 3))
+    bare, full = np.full((1, 3, 12), 40.0), np.full((1, 3, 12), 30.0)
+    bare[0, 1:] = np.nan
+    monkeypatch.setattr(air, "sunny", lambda raw, g, z, carry=None: (bare if carry is None else full).copy())
+    out, off = air.sunny_land(None, grid, high, np.array([[True, True, False]]), high)
+    assert out[0, :2, 0].tolist() == [40, 30] and np.isnan(out[0, 2]).all() and off.tolist() == [[False, True, False]]
+    full[0, 1] = np.nan
+    with pytest.raises(ValueError, match="1 of 2 land cells"):
+        air.sunny_land(None, grid, high, np.array([[True, True, False]]), high)
+
+
+def test_every_default_is_the_one_name():
+    import inspect
+
+    from wold import rivers
+    from wold.finer import FineGround
+
+    for f in (climate.box, exchange.aged, datasets.average_water, site.read, site.read_cells, inspect.unwrap(FineGround.through_time.__func__)):
+        assert inspect.signature(f).parameters["evaporation"].default == air.USUAL, f
+    assert inspect.signature(rivers.cut).parameters["waits"].default == {"warmth": "once", "sun": "recorded"}[air.USUAL]
+    assert PROFILES["release"].evaporation == air.USUAL
+
+
+@pytest.mark.parametrize("asked, of", [("sun", 0.7), ("warmth", 1.0)])
+def test_streams_swing_by_the_one_asked_for(lit, tmp_path, monkeypatch, asked, of):
+    from wold.engine import stream
+
+    got = []
+    monkeypatch.setattr(stream, "beside", lambda lines, raw, out: (np.full((240, 240), 25.0), np.ones((240, 240))))
+    monkeypatch.setattr(stream, "flow_swing", lambda tas, pr, pet, record: got.append(pet) or np.ones((2, 12)))
+    (tmp_path / "lines").touch()
+    places, _ = site.read_cells(lit[2], BOX.bounds, np.array([3]), np.array([3]))
+    stream.limits(places, BOX.bounds, 1000, [3], [3], None, tmp_path / "lines", lit[2], None, evaporation=asked)
+    f = fetch(BOX.bounds, "open", lit[0]).fields
+    pick = stream.some(np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1) & (f["land_fraction"] > 0.5))
+    np.testing.assert_allclose(got[0], of * f["pet"][pick[:, 0], pick[:, 1]], rtol=1e-6)
