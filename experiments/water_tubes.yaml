@@ -34,3 +34,32 @@ forecast:  # practice ground, seed 7, had been scored when this was written, so 
   swing: "nine plains in ten within 0.06 m weekly, 0.2 at 4 weeks, 0.4 at 8"
   wood: "12 pairs see a level 0.2 m lower nine times in ten where like spots differ by 0.15 m; 0.1 m lower asks some 20"
 sinks if: "a seal-tested pair calls under 0.75 of held spots held, or a pair and the river names under 0.80 of plains"
+
+result:  # seed 41, 1,600 hill spots and 1,500 plains. The forecast had seen the practice ground, so this shows only that other made-up ground agrees
+  verdict: "stands. A seal-tested pair calls 0.83 of held spots held, and a pair and the river names 0.91 of plains"
+  a pair, a year, every 4 weeks:
+    seal tested: "held: 0.83 called held, 0.09 from below, 0.08 no water met. From below: 0.90 called so, 0.04 held. Hardly wet: 0.97 called so"
+    no seal test: "held: 0.70, and 0.21 called from below. The test halves the worst mistake"
+  how often: "weekly 0.86 and 0.98, 4 weeks 0.83 and 0.90, 8 weeks 0.79 and 0.79. October to March alone 0.82 and 0.89; April to September alone 0.69 and 0.52. Weekly calls 0.19 of hardly wet spots held, for one storm's water is met twice"
+  contrast:  # sites with a pair on each ground; share of campaigns that see it
+    0.60 held against 0.25: "0.15 at 12 sites, 0.40 at 20, 0.65 at 40, 0.89 at 60"
+    0.75 against 0.10: "0.29 at 8, 0.62 at 12, 0.81 at 16, 0.91 at 20"
+    0.50 against 0.25: "0.74 at 80"
+    side by side or at different sites: "no clear gain here from side by side: 0.89 and 0.81 at 60, 0.40 and 0.31 at 20. The twin gives sites no difference in rain or in the reader, which is where pairing earns more"
+    wettest of three chosen: "sees the contrast as often, but the shares themselves are then wrong: 0.25 truly held becomes 0.58 by the sum"
+    no contrast: "called one in 0.04 of campaigns or fewer"
+    under 6 sites: "nothing can be shown by count. A small campaign tells its own spots and no more"
+  plains named rightly: "one tube 0.52, with the river 0.63; a pair without the river 0.77, with it 0.91; three tubes and the river 0.86; three, a deep one and the river 0.93, without the river 0.89. Every 2 weeks 0.95, every 8 weeks 0.92; half a year 0.91, either half"
+  share of open plains: "nine campaigns in ten within 0.27 at 10 plains, 0.17 at 20, 0.15 at 30, 0.11 at 60"
+  wold's rain cliff: "4 plains a side with one tube each: told 0.94 of the time if it is there, 0.97 if not"
+  depth of foot on a plain: "dry a tenth of the year or more: 0.61 of plains at 0.8 m, 0.19 at 1.2, 0.07 at 1.6, 0.02 at 2"
+  swing: "nine in ten within 0.06 m weekly, 0.08 every 2 weeks, 0.14 every 4, 0.31 every 8. Middle yearly swing 0.87 m, 0.51 to 1.33"
+  wood: "0.2 m lower: 0.83 of campaigns see it at 6 pairs, 0.94 at 8 where like spots differ by 0.15 m; 0.62 at 8, 0.84 at 12 where they differ by 0.25. 0.1 m lower: 0.68 and 0.37 at 12. Four pairs never show it, for four coins fall alike one time in sixteen"
+against the forecast: "wrong on one point: 4 weeks is not as good as weekly within 0.03 for spots wet from below, 0.90 to 0.98. Better than said: the contrast at 60 sites, 0.89; 12 wood pairs, all for nine in ten; the swing, 0.14 m for 0.2 at 4 weeks and 0.31 for 0.4 at 8. The rest within 0.05"
+care:
+  - "every range is a guess, and so is every trouble. Seals above all: if six in ten leak, the numbers for pairs fall"
+  - "the call by eye is close to how the truth is defined, and the plains' reader learned on plains of the same kind. Both are best cases"
+  - "a mound is defined by its height over the river, which the third tube reads. So the third tube looks useful by definition, and still adds little to a pair and the river"
+  - "left out: snow, frost, stones that stop an auger, ditches, pumps, tide, a tight layer inside the silt, a river that is itself dry"
+  - "holds nothing of how leaky a layer is"
+Cost: "hills 15 s, plains 2 s, score 14 s; 4 cores"
