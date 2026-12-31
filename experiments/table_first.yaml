@@ -110,3 +110,51 @@ engine:  # part B. Written 31 December 2026 from the code at 20202cf, before any
     if both fail on the five: >
       Neither the order nor the reach is then the cause. What is left is that `rise_max` is the pull of DRY soil. Soil that is still damp pulls less, so water and soil should fall together, as in slice 3's
       one store. That would need the water-holding curve in the engine, and the published curves disagree. It would be a new slice and not a third arm here
+
+engine_result:  # 31 December 2026, engine at 46532d6. All above stands as it was before the code
+  verdict: "built, off by default, and NOT to be turned on. It makes the British floodplains worse in summer, does nothing for the mean error on the Dutch wells, and gives trees next to nothing"
+  option: '`Engine(table_first="foot")` is `as written`, `"roots"` is `by reach`, `"off"` the default'
+  one_change_from_the_plan: "rain fills the soil before climbing water does, not after. The sums are the same unless reach runs out"
+  british:  # five floodplains, grass, 20 steps, warmth. out/dutch/table_first_tubes.txt. Summer and winter, m
+    Boxford:    {measured: [0.18, 0.11], as now: [0.87, 1.15], as written: [1.09, 0.15], by reach: [1.29, 0.44]}
+    Robberby:   {measured: [0.30, 0.15], as now: [0.59, 0.03], as written: [1.06, 0.01], by reach: [1.16, 0.01]}
+    Tarland:    {measured: [0.90, 0.70], as now: [0.47, 0.14], as written: [0.97, 0.14], by reach: [0.98, 0.15]}
+    Invercauld: {measured: [0.77, 0.64], as now: [0.52, 0.11], as written: [1.87, 0.05], by reach: [2.05, 0.07]}
+    Carlisle:   {measured: [0.78, 0.37], as now: [0.49, 0.02], as written: [1.01, 0.01], by reach: [1.22, 0.01]}
+    mean miss, summer: {as now: 0.39, as written: 0.61, by reach: 0.75}
+    mean miss, winter: {as now: 0.52, as written: 0.34, by reach: 0.39}
+    winter: "the gain is Boxford's alone, 1.15 to 0.15 m, as its soil no longer has to fill first. The other four move by under 0.1 m"
+    Invercauld: "over 1.5 m, since once the held water is gone the depth read is that of the table under the floor"
+  dutch:  # 500 opened wells. out/dutch/table_first_wells.txt. Mean error m, June, December, peak month right, swing over measured
+    line:                [0.426, 0.00, 0.00, 0.87, 1.00]
+    as now, warmth:      [0.591, -0.04, 0.21, 0.77, 0.31]
+    as written, warmth:  [0.595, 0.07, 0.19, 0.73, 0.72]
+    by reach, warmth:    [0.594, 0.02, 0.22, 0.72, 0.55]
+    as now, sun:         [0.590, -0.04, 0.18, 0.79, 0.32]
+    as written, sun:     [0.594, 0.12, 0.16, 0.76, 0.67]
+    by reach, sun:       [0.592, 0.09, 0.18, 0.78, 0.54]
+    with held water:     "read where the well lies on floodplain, every arm is worse, 0.72 to 0.73, and too wet all year"
+    so: "the swing doubles and nothing else mends. What mended in the column did so with a slow drain to the main water and a quick one to ditches. The engine has neither, so the order of drawing alone does not carry over"
+  forest:  # closed forest at twelve places, 76 recorded years, mm a year: as now, as written, by reach. out/dutch/table_first_forest.txt
+    most places:                          "no change: they have all the water they ask for under every rule"
+    valley floor, sand, coast:            {stream without limit: [474, 474, 460], no water from upstream: [439, 435, 421]}
+    valley floor, clay loam, sandy heath: {stream without limit: [457, 457, 449], no water from upstream: [452, 454, 441]}
+    floodplain 4.1 m up, dry riverbank:   {stream without limit: [441, 465, 444], no water from upstream: [414, 416, 415]}
+    so: "as written 24 mm more at one place and 4 mm less to 10 more elsewhere; by reach up to 18 mm less, on sand"
+  against_forecast:
+    british summer: "right that it is worse. As written 0.97 to 1.09 m at four sites, inside 0.9 to 1.3; Invercauld 1.87, outside. The miss of 0.61 is at the edge of 0.4 to 0.6"
+    by reach like as written: "wrong at two of five: 0.20 and 0.21 m deeper at Boxford and Carlisle, not within 0.1. Invercauld 0.18. It is worse, not as bad"
+    british winter: "right at four, wrong at Boxford"
+    dutch: "right on the mean error and the peak month within 0.05; wrong on the swing, 0.72 and 0.55 for 0.35 to 0.50 and 0.31 to 0.40"
+    forest: "right for as written, 0 to 40 mm more, but for 4 mm less on coastal sand when nothing comes from upstream. By reach falls by up to 18 mm, inside the 40"
+  why:
+    order and reach are not the cause: >
+      Both arms fail on silt loam. As forecast, what is left is that `rise_max` is the pull of dry soil. While the soil is damp it pulls less, and soil and water should fall together.
+      Today's rule, soil first, stands nearer the summer tubes because it errs the other way
+  steps: >
+    On sand and silt loam 4 steps lie within 0.05 m of 320, as planned. Clay does NOT meet that: 0.2 to 0.4 m at 4 steps, where today's rule has 0.12 to 0.21, and under 0.1 m at 20. Evaporation agrees to 0.1 % everywhere.
+    On the floodplains 4 steps differ from 20 by up to 0.25 m at Invercauld, where the held water runs out within the step
+  checks: >
+    With the option off 400 set-ups give the same bits as 682611a. scripts/same.py: peat, rivers, gates and site the same; nation differs in `creg_soil` and the hill cut in seven fields, as on main before this.
+    `joined` and `climates` could not run: the Beyer 2020 climate file is not on this machine
+  advice: "leave it off. Keep it as the plain test of the order. Next, if anything, soil and water that fall together, from one water-holding curve; and drains in the engine before any more is asked of its table"
