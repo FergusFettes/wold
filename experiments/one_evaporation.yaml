@@ -1,0 +1,30 @@
+# One evaporation for wold: by sun, damp, wind and warmth (FAO-56), for everything that asks for water. The plan, 31 December 2026. Decided by Fergus; the default has not moved yet
+status: building
+in short: >
+  Seven places still take evaporation by warmth. Five need only a layer that is made in 35 seconds. Two need long work: the store's stream widths, a national cut, and grown peat, which waits on its streams.
+  Three places can mix the two today without a word: rivers.cut, FineGround and grown peat's input file. They are shut first.
+counts: "uv run python experiments/one_evaporation.py moves STORE IN.npz, 5 seconds; gb-a1ade48-coast and peat-nation-a1ade48-coast/in-sea-open.npz"
+
+the form: "one name, `evaporation`, `warmth` or `sun`, from one constant that every default reads. The store keeps `pet` as it is, by warmth, and gains `pet_sun` beside it, so an old store and an old run give their old digits. `warmth` stays by name"
+
+who takes it now, and what each becomes:  # digit: does a number that a release holds or prints move when the default flips
+  1 average months of a run: {where: "store `pet`; MapGround without weather, exchange.aged, history.climate.box, datasets.average_water", becomes: "`pet_sun`, by the one name", make again: "one layer over Britain, 35 s, no land square left without; the marks of saved runs, scripts/same.py", digit: "YES: water, wells, trees"}
+  2 finer cells: {where: "FineGround's own months and `through_time`", becomes: "the squares' evaporation; refused if another. Today a run by the sun on squares and warmth on cells passes in silence", make again: "nothing", digit: "YES, with 1"}
+  3 river lines: {where: "rivers.cut, `waits`", becomes: "`recorded`, which has the sun, as the default, and the command told how; `once` and `twice` stay by name", make again: "nothing: britain-recorded-3f8ee24f has it. Lines cut anew: about 10 GB, not on this Mac", digit: "NO for the lines on file"}
+  4 stream widths in the store: {where: "habitat.runoff in cut.py, twice, and so riverbank and floodplain", becomes: "the sun", make again: "a national cut, on the rented box; no time is on file", size: "runoff 1.045 times at the middle square, 0.96 to 1.12 in nine of ten; widths 1.02, 0.98 to 1.06", digit: "YES, small. LAST: with the next cut that is made for another reason, and told as a known gap till then"}
+  5 mapped peat, bog or fen: {where: "engine.site, rain over evaporation", becomes: "the sun", make again: "nothing", size: "13 of 14,190 squares change", digit: "YES, hardly"}
+  6 peat grown through time: {where: "history.start and nation: k_pet, k_sun and which ground is tight", becomes: "stays on warmth by `peat_evaporation='own'`, with an end (slice 4)", make again: "nothing now. Later one arm over Britain: 20 minutes on the box or 2.4 hours here by the usual rules, 45 minutes or 5.5 hours by the working ones", fault: "`wold peat prepare` works out tight ground by warmth for both arms: 54 % of squares, 57 by the sun. evaporation_peat.py made it again; the module does not", digit: "NO while it keeps its own"}
+  7 fens: {where: "the floodplain's engine", becomes: "the sun, as the weather", make again: "nothing", digit: "YES: they are not covered by `own`"}
+  options, off: "peat_rule='hill' (11.4 to 13.4 % of land), gley ranks, held_up: they take what they are handed. The two cuts, HILL_PEAT_MM and the gley rank, were set on warmth and need their sun values before use"
+  the sun already: "swings between years (Dealt); changes through past ages (history.climate), as a ratio; check 3.16"
+  checks: "2.4 reads warmth from its own data file: it gets both, 79.2 % either way on the half already seen. 2.2 has a cut set on warmth: it keeps warmth by name"
+  report: "chapters 4, 5, 6, 8, 13 and 14, LIMITS, release.MAP_FAULTS, public.md, tile-format.md"
+  weald: "reads `pet_form` and refuses a crossed drought line. It needs nothing once the ground says `sun`"
+  outside Britain: "NOT ready. The grids of sun, damp and wind end at the United Kingdom. A cut elsewhere, such as Davos, has no `pet_sun`; asking for it must stop with a reason, and warmth must be asked for by name. Hargreaves is in the store and is within 8 % at 50 stations, 15 % where it is wettest: not taken in silence"
+
+order:
+  a: "one name, the store's layer, the three shut doors and the test, default untouched (slice 3). Doors first, for they are faults today"
+  b: "cover (slice 2): measured losses beside wold's by the sun, never added on top of warmth"
+  c: "peat: what ends the exception (slice 4); the five wet sites again (slice 5)"
+  d: "the flip, one PR, after weald's trees: 1, 2, 3, 5 and 7 together, forecast then result. No national run is needed for it"
+  e: "4 and 6 after it"
