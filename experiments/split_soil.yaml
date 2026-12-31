@@ -1,0 +1,57 @@
+issue: 141
+status: building
+code: "d6d85d7 plus the change in this commit"
+run: "uv run python experiments/split_soil.py months | roots | both | days; then pits STORE LINES LANDIS_FOLDER whole | spill | split | both"
+question: "Water stood on a layer only once all the soil was full, what lies below the layer included. Does filling the soil from the layer up bring winter water sooner, and is that from where the water collects or from roots losing their store?"
+rule: >
+  Engine split_soil, off by default. Soil over a perch layer shallower than the soil's foot is a store of its own. It fills, and drains onto the layer.
+  The soil below gets only what leaks. What it has no room for goes on to the water table. Roots drink from both: each part gives as the one store
+  does, by its own fullness, times its share of the roots by the root depth curve. With two layers they part at the layer in place of 0.3 m.
+  A layer at the soil's foot changes nothing.
+place: "synthetic. 1.36 m of soil, layer at 0.35 m, slope 0.03, 130 m mean way to a stream, mean weather, 20 steps a month"
+two causes: # whole: as it is; split: the option; cut: the soil ends at the layer, so roots lose what lies below. Clay loam, grass
+  water within the layer's depth from:
+    - "642 mm, leak 0.2: whole January, split November, cut December"
+    - "642 mm, leak 1.0: whole January, split December, cut December"
+    - "900 mm, leak 1.0: whole November, split October, cut November"
+    - "900 mm at 0.2, and 2,346 mm at both: no difference"
+  so: "the late start is all from where water collects. Roots losing their store works the other way: cut has fewer wet months than split everywhere it differs, for its roots drain the ground over the layer"
+  how long it stays rests on the roots: "with no roots below the layer, split goes dry a month or more sooner, near cut. With roots spread evenly over the depth it stays wet all year at 642 mm, which is wrong on its face. The root depth curve puts seven tenths of them over the layer"
+evaporation and drought: # mm a year, and share of what plants ask
+  forest, 550 mm of rain for 620 asked:
+    - "clay loam, leak 0.2: whole 385 (83 %), split 336 (72 %), cut 310 (67 %)"
+    - "clay, leak 0.2: whole 385 (83 %), split 319 (69 %), cut 298 (64 %)"
+    - "either, leak 1.0: whole 385 (83 %), split 385 (83 %), cut 298 (64 %)"
+  forest, 642 mm for 520: "leak 0.2: whole 344 (100 %), split 337 in clay loam and 321 (93 %) in clay; leak 1.0 no change"
+  so: "over a tight layer on dry land split gives trees more drought, by 11 to 14 points: the soil below is not wetted again in winter, as rain runs off above it. Nothing here says that is right. It is the price of the option"
+showers by the day: # 642 mm, four draws of 12 years; days a year with the ground over the layer more than half full, whole then split
+  - "clay loam, grass: 157 then 183 at 0.2; 56 then 123 at 1.0. October to December: 1 then 39; 0 then 36"
+  - "clay, grass: 111 then 158 at 0.2; 38 then 80 at 1.0"
+  - "clay, forest: 66 then 131 at 0.2; 15 then 55 at 1.0"
+two by two, with spill_last: # winter depth in m, 4 steps a month; the two act apart
+  - "clay loam, 642 mm, leak 1.0: whole 4.26, spill 4.28, split 0.12, both 0.03"
+  - "clay, 642 mm, leak 1.0: whole 19.18, spill 4.20, split 19.69, both 0.00"
+  - "clay, 900 mm, leak 1.0: whole 18.05, spill 0.00, split 18.36, both 0.00"
+so of the two by two: "split sets when water comes on dry land, spill_last whether it stays at few steps. On leaky clay split alone at four steps does nothing. Use both. By the day spill_last moves 5 days a year or fewer"
+forecast for the pits:  # written before split_soil.py pits is run; the figures of perched.yaml are known
+  what is asked: "the tight end (0.04 mm a day): share of tight ground with water within 40 cm by month. It was 72, 90, 97 and 98 % from January to April, 80 in May, 18 in August and 52 in December: fullest in March and April"
+  split: "October 45 %, November 75, December 90, January 97, February 99. Fullest February to April, all within 2 points, so the peak becomes a level and not a month. If March and April still stand 5 points or more over January, the lateness has another cause"
+  August: "20 to 40 %: roots now drink part of their water from below"
+  spill_last: "alone moves no month by more than 1 point: the leak is 0.04 mm a day and there are 20 steps"
+  score, mean winter depth, tight end: "0.67 as before, within 0.01. The pits tell where, not when"
+  score, loose end: "0.62, within 0.01"
+result, pits, build:  # split_soil.py pits, four arms; 2,531 pits, committed forecast da638ce
+  tight ground with water within 40 cm, January to December, %, leak 0.04:
+    whole: "70 87 96 98 98 97 93 65 46 41 43 52"
+    spill: "70 87 96 98 98 97 93 65 47 41 43 52"
+    split: "100 100 100 100 97 77 44 38 47 61 86 99"
+    both: "the same as split"
+  score by mean winter depth, tight end then loose: "whole 0.670 and 0.624; split 0.668 and 0.625"
+  score by share of ground wet in winter, tight end: "whole 0.524, split 0.593; the free ground's old faults still rule that count"
+  the printed run: "perched.yaml had 80 % in May and 18 in August. The same script on today's code, options off, gives 98 and 65. The engine has changed since; not by these options"
+against the forecast:
+  met: "the peak is a level, January to April, all within a point, so filling the soil below the layer first was the lateness. August 38 % for 20 to 40. spill_last moves no month by more than a point. Scores within 0.01"
+  missed: "autumn comes sooner than foretold: October 61 % for 45, November 86 for 75, December 99 for 90"
+  not foretold: "June and July fall by 20 and 49 points, for roots over the layer empty a store of 0.2 to 0.55 m and not of the whole soil"
+so: "the option mends when water stands, and leaves where as it was: gley cannot judge the month. It needs levels by month"
+stands: "off by default"

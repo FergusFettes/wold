@@ -209,6 +209,8 @@ in:
   - experiments/slope_wells.yaml
   - experiments/pressure_leak.yaml
   - experiments/pressure_leak.py
+  - experiments/spill_last.py
+  - experiments/spill_last.yaml
   - experiments/hill_leak.py
   - experiments/slope_feeds.py
   - experiments/slope_wells.py
@@ -271,6 +273,7 @@ waits:
   experiments/peat_early.py: leans on peat_dates, peat_sample
   experiments/peat_sample.*: tells results of a climate without terms
   experiments/perched.*: works on single soil pits, which stay till orch says otherwise
+  experiments/split_soil.*: the same, by perched.py
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
   experiments/hill_held.*: works on single soil pits and borings, which stay till orch says otherwise

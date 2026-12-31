@@ -207,6 +207,35 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
 
 
 @nb.njit(cache=True)
+def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, layered, power=0.0):
+    """`simple`, or `detailed` where `layered`, for soil parted by a layer: `w` lies over it, under `cap_top`, and what will not fit drains onto the layer. `sub` lies below and gets no rain.
+    Each part gives as the one store does, by its own fullness and its share of the roots, `top_roots` over the layer: parts as full as each other give what one store would."""
+    pi = catch * p
+    d = demand * max(pet - pi, 0.0)
+    snow, wet = _snow(snow, p - pi, white, dt, thaw)
+    past = _past(wet - d, w, cap_top, power)
+    wet -= past
+    if layered:
+        w += wet
+        drain = max(w - cap_top, 0.0)
+        w -= drain
+        w1 = _layer(w, (1 - EASY) * cap_top, d * top_roots)
+        top = w - w1
+        s1 = _layer(sub, (1 - EASY) * (cap - cap_top), d - top)
+    else:
+        top = CW * dt * top_roots * w / max(cap_top, 1e-9)
+        low = CW * dt * (1 - top_roots) * sub / max(cap - cap_top, 1e-9)
+        less = min(d / max(top + low, 1e-9), 1.0)
+        top, s1 = min(less * top, w + wet), max(sub - less * low, 0.0)
+        w1 = w + wet - top
+        drain = max(w1 - cap_top, 0.0)
+        w1 -= drain
+    e = top + sub - s1
+    rise = min(reach, max(d - e, 0.0))
+    return w1, s1, snow, pi, e + rise, d, rise, drain + past, top
+
+
+@nb.njit(cache=True)
 def table(store, gain, top, days, recession):
     """The store above stream level (mm over the cell; below zero the stream feeds the ground), drained
     in proportion to itself, exactly for a steady gain. Returns it and what reached the stream."""

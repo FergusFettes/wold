@@ -1,0 +1,38 @@
+issue: 140
+status: building
+code: "8d8c365 plus the change in this commit"
+run: "uv run python experiments/spill_last.py table | bursts | peat | pressure | crossing"
+question: "Soil over a leaking layer spilled before it leaked. How far out did that put the water, and how much of the odds is the fault and how much weather?"
+rule: >
+  Engine spill_last, off by default. Rain comes evenly through a step. The leak and the sideways flow are taken as it comes, and only what
+  the soil then has no room for spills. The step is solved exactly, so its length does not matter over an even month. With pressure_leak the
+  leak is a fixed part and a part that goes with the water, in the same solution. Loose peat sheds before it spills too.
+place: "synthetic. 0.6 m of soil over the layer, slope 0.1, 130 m mean way to a stream, water table free to fall to 20 m, grass, 8 degrees all year"
+even rain, winter depth in m at 4 steps a month against 320:
+  as it is: "up to 16.5 m apart (clay leaking 2 mm a day)"
+  spill_last: "within 0.001 m at every soil, leak and rain tried; the same with pressure_leak, 0.01 m or less"
+showers by the day: # rain in spells, each month's total kept, 4 draws of 10 years; the engine's own code run by the day
+  columns: "rain mm a year, soil, leak mm a day | winter depth m: 4 steps as it is, 4 steps spill_last, showers | winter days with water over the layer, showers"
+  rows:
+    - "1800 loam 1       | 0.10  0.00  0.02 | 100 %"
+    - "1800 clay loam 2  | 0.22  0.00  0.07 | 100 %"
+    - "1800 clay 1       | 0.38  0.00  0.29 |  98 %"
+    - "1800 clay 2       | 16.46 0.00  1.66 |  86 %"
+    - "1200 loam 1       | 0.10  0.00  0.05 | 100 %"
+    - "1200 loam 2       | 0.19  0.02  0.19 | 100 %"
+    - "1200 clay loam 2  | 0.22  0.01  0.29 |  99 %"
+    - "1200 clay 1       | 0.38  0.00  1.11 |  93 %"
+    - "1200 clay 2       | 16.52 0.00  3.83 |  71 %"
+  wet ground: "at 1,800 mm on loams, showers draw the water down by 0.01 to 0.07 m and the fault by 0.05 to 0.22 m. So about a quarter of the old depth is weather and the rest is the fault"
+  dry ground: "at 1,200 mm with a leak of 2, and on clay, weather does as much as the fault or more. The old rule comes near the showers there by luck, twice nearer than spill_last: clay leaking 1, and clay loam leaking 2"
+  so: "spill_last is right for the rain it is given, and a month of even rain is too kind. It leaves the ground too wet by what weather does. Daily rain needs daily steps; with them the old rule is out by a third as much again as the weather, not by metres"
+  caution: "means of depth are ruled by the few days when the layer is dry and the depth jumps to the table 20 m down. The share of wet days is the steadier measure. The showers are drawn, not recorded"
+loose peat: "_shed had the same order. On a slope it never fills, so nothing changes: 0.116 m at 20 and at 320 steps either way. On flat bog 1 km from a channel the old rule stands 0.004 m low at 4 steps, and spill_last 0.000. What is left between 4 and 320 steps on slopes, up to 0.03 m, is another matter: how fast wet peat sheds within a step"
+recorded results at four steps:
+  which: "two have leaking layers at the default four steps: the till arms of downhill_nation.yaml and the arm of passes_under.yaml where till holds water. Both leak 0.2 mm a day, where the fault is 0.02 m in loam and 0.08 m in clay. Their till is a little wetter than printed. Neither verdict rests on these arms"
+  the rest: "ran at 10, 20 or 80 steps. At 20 steps and leaks up to 1 the fault is 0.01 to 0.04 m, and 0.08 in clay. At 20 steps, leaks of 2 or more on clay are out by 0.15 m in winter"
+  the leak that still holds water: "hill_ground.yaml puts it at 1.36 to 1.5 times the year's spare rain, at 20 steps in sandy loam and clay loam. The same crossing is unmoved by spill_last on those soils"
+  could change: "none of the verdicts found. Old verdicts stay as written"
+release: "has no leaking layer and the option is off. Fingerprints of every piece of scripts/same.py are as on the clean tree"
+fingerprints: "on the clean tree 8d8c365, scripts/same.json already differs for creg_soil and seven fields of the cut. Sameness was judged against fingerprints made from that clean tree"
+decision: "off by default. Use it wherever a layer leaks at under 20 steps a month"
