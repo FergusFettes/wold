@@ -151,6 +151,25 @@ def test_bands_rise_from_the_stream_and_cliffs_are_steep():
     assert (px.hand[250, 151:270] >= px.hand[250, 150]).all()
 
 
+def test_even_bed_cancels_a_bump_under_the_channel():
+    z = np.full((12, 3), 10.0)
+    ways = np.tile(np.array([1, 4, 16], dtype="uint8"), (len(z), 1))
+    ways[-1, 1] = 0
+    flw = pyflwdir.from_array(ways, ftype="d8")
+    dry = np.zeros(z.shape, bool)
+
+    def neighbour():
+        rt = habitat.route(flw, z, 500, dry, np.ones_like(z), 300)
+        assert rt.channel[6, 1] and not rt.channel[6, 0]
+        assert np.all(rt.hand >= 0)
+        return habitat.pixel_shares(z, 500, dry, rt, dry, np.zeros_like(z)).height[6, 0]
+
+    flat = neighbour()
+    assert flat > 0
+    z[6, 1] += 5
+    assert neighbour() == pytest.approx(flat, abs=1e-5)
+
+
 def test_heights_count_from_the_water_or_the_ground():
     n = np.zeros(F.shape, bool)
     old, new = (habitat.classify(valley(), F, n, 300.0, heights=k) for k in ("ground", "water"))
