@@ -367,9 +367,9 @@ def dry(out, kept, _arms, countries, landis):
             print(f"  {trial}: " + "; ".join(f"{k} {a:+.2f} ({p:+.2f} to {q:+.2f})" for k, a, p, q in zip(labels[trial], logit(v[i], t[i])[2:], lo[2:], hi[2:], strict=True)), flush=True)
 
 
-def ahead(wet, depth, met):
-    """Rank of depth with wetness, -1 to 1, over pairs whose order is known: a hole that ends without lime is only deeper than those met above its foot."""
-    first = met[:, None] & ((depth[:, None] < depth[None]) | ((depth[:, None] == depth[None]) & ~met[None]))
+def ahead(wet, depth, met, pairs=True):
+    """Rank of depth with wetness, -1 to 1, over `pairs` whose order is known: a hole that ends without lime is only deeper than those met above its foot."""
+    first = pairs & met[:, None] & ((depth[:, None] < depth[None]) | ((depth[:, None] == depth[None]) & ~met[None]))
     d = np.sign(wet[None] - wet[:, None])
     return (d * first).sum() / max((first & (d != 0)).sum(), 1)
 
@@ -408,6 +408,10 @@ def lime(out, landis):
             told.append(f"{ahead(w[n[i]], depth[i], met[i]):+.2f} ({lo:+.2f} to {hi:+.2f})")
         thirds = np.array_split(i[np.argsort(spare[n[i]])], 3)
         deep = lambda j: np.quantile(np.where(met[j], depth[j], 1e9), 0.5, method="higher")  # noqa: E731
+        for km in (25, 50):  # looked at after: tills far apart hold different lime
+            near = lambda d, km=km: np.hypot(*(at[n[d]][:, None] - at[n[d]][None]).transpose(2, 0, 1)) <= km  # noqa: E731
+            lo, hi = np.quantile([ahead(spare[n[d]], depth[d], met[d], near(d)) for d in draws], (0.05, 0.95))
+            told.append(f"pairs within {km} km {ahead(spare[n[i]], depth[i], met[i], near(i)):+.2f} ({lo:+.2f} to {hi:+.2f})")
         print(f"{till}: {len(i)} in {len(of)} blocks, {100 * met[i].mean():.0f} %, {np.quantile(spare[n[i]], (0.1, 0.5, 0.9)).round().tolist()}; {' and '.join(told)}; " + ", ".join(f"{spare[n[j]].mean():.0f} mm {'over the hole' if deep(j) > 1e8 else round(float(deep(j)))}" for j in thirds), flush=True)
 
 

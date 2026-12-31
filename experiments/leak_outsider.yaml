@@ -52,3 +52,34 @@ lime:  # does spare rain go down through a till?
   how: "borings under 4 degrees. A hole that ends without lime is only deeper than its foot. Series are named partly by their lime depth, so whole tills are judged, chalky till as seven series together, and single series told"
   marks: "rank of depth to lime with spare rain 0.1 or more, its range over 0, in chalky till: water goes down in proportion to what is spare. Under 0.1: the front does not read today's spare rain, and this way of measuring the leak ends"
   forecast: "chalky till +0.12 (0.02 to 0.22); red till +0.10, wide; Holderness 0, too narrow a range of rain. Middle depth rises by under a third from the driest third to the wettest, where the spare rain doubles"
+
+result, building:  # ranges 5 to 95 % by blocks of 50 km drawn anew; 20 km for borings in `dry` and `lime`
+  trial of the swap, 200 squares: "a dealt map that changes 22 % of fifths, grown outright and laid together: 0.0 m apart. 37 s for both growths by four processes, and shut ground grows all the bog: 36 % of fifths for 0.0 on free"
+  wild:
+    never ploughed, deep, 1,339 squares, 15.2 % peat: "right 24 to 34 % for the working and later arms, the learnt guess 39 to 57 in equal amount, the wettest 7 to 12. So 11 to 23 points behind the guess. On all squares 8 to 19 behind"
+    best on deep peat, all squares: >
+      hill_drain 1:0.2 with leak and pits, 41 right for the guess's 57, but 5.2 % of ground; 0:0.2 with leak and pits 7.6 %, 37 for 50; the same with tight ground shut 9.9 %, 32 for 45.
+      working, sun, streams 12.1 %, 26 for 41. Never ploughed: 28 for 47 and 27 for 44
+    warm flats, surplus over the map in points, settled | 0 to 3 names: "usual, warmth +3.9 (2.2 to 6.3) | -4.0 (-13.6 to 4.6); working, sun, streams +1.8 (0.8 to 3.1) | -10.8 (-18.2 to -2.1). With tight ground leaking 0.2 +0.1 | -10.4"
+    borings, usual national run, over peat by points, farmed | rough: "warm flats +2 (0 to 5) | -2 (-9 to 6), 412 rough. Over 400 mm to spare +30 (19 to 43) | +51 (25 to 65), 1,486 rough; not called bog +53"
+    by the mark: "NOT MET on warm flats: the surplus does not stay on empty ground, it turns to a lack. So farming may excuse it there, but it is under 2 points of all ground. On wet land, where most of the surplus is, it is larger on rough ground than on farmed: farming does not excuse that"
+    not found: "outputs of thin_floor.py and tight_leak.py's later arms beyond tight-working (on hermes and copied, not scored). hill_side, pan_nation and hill_drain were on hermes and are scored"
+  dry, log odds of deep peat beside rain of the year and slope, per 100 mm or degree:
+    never ploughed, 1,339 squares: "summer rain +0.20 (-0.40 to 0.94), summer evaporation -2.58 (-3.56 to -1.95): rain does 8 % of what evaporation does. With all in: July -0.23 (-0.69 to 0.10), evaporation -1.68 (-3.32 to 0.19)"
+    never ploughed, England and Wales, 437: "July alone -2.17 (-3.11 to -1.63), for -1.52 on ploughable squares of Britain. All in: July -3.97 (-7.03 to -3.35), rain -0.67 (-4.33 to 1.10)"
+    never ploughed, Scotland, 902: "July alone -0.54 (-0.80 to -0.33); on the map from 0.1 m +0.16 (-0.02 to 0.30)"
+    ploughable: "rain +1.22 (0.49 to 2.22), evaporation -4.35: 28 %"
+    borings, rough, 1,486: "rain -0.40 (-1.27 to 0.55), evaporation -1.34 (-2.37 to -0.51); all in, July -0.78 (-1.47 to -0.07)"
+    by the marks: >
+      Dryness as the cause: OUT on never-ploughed ground, as rain's range ends under half of evaporation's effect. Warmth's shadow: MET in England and Wales and at rough borings; in all Britain July and evaporation cannot be told apart.
+      Land use for both: MET by the letter on the map from 0.1 m, July 87 % and evaporation 81 % less; not on deep peat, 62 and 41 %. But the loss is all Scotland's, where July is cool nearly everywhere; in England and Wales July loses nothing without the plough
+    so: "round one's finding 3 went too far. Farming is not needed for July's effect. Its fall on rough ground is not repeated where no plough went"
+  lime:
+    chalky till, 2,121 borings under 4 degrees, 87 % meet lime: "rank +0.24 (0.13 to 0.34); middle depth 25, 32 and 60 cm at -54, -5 and 60 mm to spare. MET"
+    looked at after, borings within 25 km of each other: "+0.13 (0.03 to 0.28): still met. Inside one series +0.04, +0.04, -0.05 and -0.08, but series are named by this depth"
+    red till of the north-west: "+0.37 (0.20 to 0.54), 11 % meet lime; within 25 km +0.31"
+    Holderness, 249: "-0.07 (-0.31 to 0.11)"
+    so: "more water to spare, deeper lime: some of it goes down through chalky till. Not how much. The chalkiest till lies in the driest country, and more lime makes a shallower front with no water in it"
+  against the forecast:
+    right: "the check; chalky till's rank in range; summer rain near nothing; hill_drain best"
+    wrong: "the guess leads by 11 to 23 on never-ploughed ground, called 4. Warm flats on empty ground called +20, found a lack. Lime depth called a third deeper, found more than twice. July's fall by land use called under half: over half in all Britain, none in England and Wales"
