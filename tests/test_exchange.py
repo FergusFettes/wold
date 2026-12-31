@@ -541,6 +541,115 @@ def test_a_run_refuses_peat_grown_on_another_evaporation(ground, tmp_path):
         assert Grown.read(tmp_path / "in.npz", tmp_path / "run.npz", [1], [1], 100).evaporation == by
 
 
+def _by(ground, by, beside=None, beside_by="warmth", grown_by=None, **more):
+    """A ground under weather that says which evaporation it has, and which it brings beside for peat."""
+    from dataclasses import replace
+
+    class Known:
+        evaporation, peat_evaporation = by, beside and beside_by
+
+        def __call__(self, y, r, c):
+            w = plain.weather(y % 120, r, c)
+            took = {"warmth": 1.0, "sun": 0.7}
+            return w | {"pet": w["pet"] * took[by]} | ({"pet_peat": w["pet"] * took[beside_by]} if beside else {})
+
+    plain = ground(1)
+    peat = np.zeros((3, 5, 5))
+    peat[:, 0, :2], peat[1:, 2], peat[:, 3, :4] = 0.6, 1.2, 0.3
+    return exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=Known(), grown=replace(parted(peat), evaporation=grown_by), **more)
+
+
+def _years(g, years):
+    got = []
+    for y in years:
+        got.append({k: v.copy() for k, v in g.forcing(range(y, y + 1)).items()})
+        g.accept(y, {"crown_cover": np.random.default_rng(y).random((*g.grid.shape, len(g.classes)))})
+    return got
+
+
+def _alike(a, b, but=()):
+    return all(np.array_equal(x[k], y[k], equal_nan=True) for x, y in zip(a, b, strict=True) for k in x.keys() | y.keys() if k not in but)
+
+
+def test_peat_may_keep_its_own_evaporation_and_the_rest_take_the_weathers(ground):
+    """The bog's class is to the bit that of a run by warmth, every other class that of a run by the sun."""
+    years, how = range(130), {"yearly_level": True}  # else a new bog's level holds some of the slope's from before
+    warm, mix = _years(_by(ground, "warmth", **how), years), _years(g := _by(ground, "sun", beside=True, peat_evaporation="own", **how), years)
+    sun = _years(_by(ground, "sun", grown_by="sun", **how), years)
+    assert g.pet_form == "sun" and g._how["peat_evaporation"] == "own"
+    by_class = ("water_depth", "aet_pet_tm", "wetness")
+    for w, m, s in zip(warm, mix, sun, strict=True):
+        assert m.keys() == s.keys()
+        bog = m["site_fraction"][0, ..., -1] > 0  # elsewhere the class has no ground
+        for k in by_class:
+            np.testing.assert_array_equal(m[k][0][bog][:, -1], w[k][0][bog][:, -1])
+            np.testing.assert_array_equal(m[k][0][:, :, :-1], s[k][0][:, :, :-1])
+        assert all(np.array_equal(m[k], s[k]) for k in m if k not in (*by_class, "moisture"))
+    on = mix[-1]["site_fraction"][0, ..., -1] > 0
+    assert np.abs(mix[-1]["water_depth"] - sun[-1]["water_depth"])[0][on][:, -1].max() > 1e-3
+    for _, e in g._engines():
+        assert np.abs(e.residual()).max() < 1e-7
+
+
+def test_peat_that_keeps_its_own_is_as_before_where_both_are_one(ground):
+    years = range(12)
+    asked, plain, beside = (_by(ground, "warmth", **k) for k in ({"peat_evaporation": "own"}, {}, {"beside": True, "beside_by": "sun"}))
+    a, b, c = (_years(g, years) for g in (asked, plain, beside))
+    assert _alike(a, b) and _alike(b, c) and "peat_evaporation" not in plain._how  # what a weather brings beside is not used unasked
+
+
+def test_peat_keeps_its_own_only_where_the_weather_brings_it(ground):
+    with pytest.raises(ValueError, match="the peat was grown on evaporation by warmth, and the weather has it by sun.*own"):
+        _by(ground, "sun", beside=True)
+    for more in ({}, {"beside": True, "beside_by": "sun"}):
+        with pytest.raises(ValueError, match="brings none by warmth"):
+            _by(ground, "sun", peat_evaporation="own", **more)
+    with pytest.raises(ValueError, match="brings none by sun"):
+        ground(1, grown=dataclasses.replace(parted(np.ones((1, 5, 5))), evaporation="sun"), peat_evaporation="own")  # nothing is known of a caller's own weather
+    with pytest.raises(ValueError, match="needs `grown`"):
+        ground(1, peat_evaporation="own")
+    with pytest.raises(ValueError, match="not 'sun'"):
+        _by(ground, "sun", beside=True, peat_evaporation="sun")
+
+
+def test_water_kept_with_peat_on_its_own_goes_on_and_is_refused_elsewhere(ground, tmp_path, monkeypatch):
+    monkeypatch.setattr(exchange, "manifest_mark", lambda v: "x")
+    make = lambda: _by(ground, "sun", beside=True, peat_evaporation="own")  # noqa: E731
+    whole = make()
+    _years(whole, range(5))
+    whole.save(tmp_path / "own", 5)
+    again = make()
+    assert again.load(tmp_path / "own") == 5
+    assert _alike(_years(whole, range(5, 12)), _years(again, range(5, 12)))
+    plain = _by(ground, "warmth")
+    with pytest.raises(ValueError, match="how.peat_evaporation"):
+        plain.load(tmp_path / "own")
+    _years(plain, range(5))
+    plain.save(tmp_path / "plain", 5)
+    with pytest.raises(ValueError, match="how.peat_evaporation"):
+        make().load(tmp_path / "plain")
+
+
+def test_weather_brings_evaporation_beside_for_the_peat(monkeypatch):
+    """The past's changes and the years' swing move it as they move the weather's own."""
+    level = {"warmth": 50.0, "sun": 40.0}
+    monkeypatch.setattr(exchange, "box", lambda store, bounds, raw, model, by: lambda age: {k: np.full((1, 2, 12), v) for k, v in (("tas", 9.0), ("pr", 80.0), ("pet", level[by] * (1 + age / 10000)))})
+    at = np.array([0, 0]), np.array([0, 1])
+    base = exchange.aged("store", None, at, 1000, evaporation="sun", peat_evaporation="warmth")
+    alone = {by: exchange.aged("store", None, at, 1000, evaporation=by) for by in level}
+    assert (base.evaporation, base.peat_evaporation) == ("sun", "warmth") and alone["sun"].peat_evaporation is None
+    assert "pet_peat" not in alone["sun"](0) and "pet_peat" not in exchange.aged("store", None, at, 1000, evaporation="sun", peat_evaporation="sun")(0)
+    v = {k: np.random.default_rng(1).lognormal(0, 0.3, (40, 2, 12)) for k in ("tas", "pr", "pet")}
+    monkeypatch.setattr(exchange, "haduk_years", lambda *a: (np.array([0, 1]), v))
+    deal = lambda b: exchange.Dealt(None, *at, None, b, 200, seed=2)  # noqa: E731
+    both, sun, warm = deal(base), deal(alone["sun"]), deal(alone["warmth"])
+    assert both.peat_evaporation == "warmth"
+    for year in (0, 150):
+        w = both(year, *at)
+        np.testing.assert_array_equal(w.pop("pet_peat"), warm(year, *at)["pet"])
+        assert w.keys() == sun(year, *at).keys() and all(np.array_equal(w[k], x) for k, x in sun(year, *at).items())
+
+
 def test_roots_draw_on_bare_chalk_and_on_nothing_else(ground, monkeypatch):
     whole, fetched = exchange.read_cells, exchange.fetch().fields
     fetched["superficial_class"] = np.array([[0, 1, 0], [0, 0, 0]])
