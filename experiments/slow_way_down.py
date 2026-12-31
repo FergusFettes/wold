@@ -4,6 +4,7 @@ No river, no well. What comes in at the top is what leaves wold's own soil.
 uv run python experiments/slow_way_down.py weather     # three places from TerraClimate, 1950 on
 uv run python experiments/slow_way_down.py stores      # how far one store, or a few, are from the fine column
 uv run python experiments/slow_way_down.py forecast    # the boxes: what the rule says, by month, nothing measured beside it
+uv run python experiments/slow_way_down.py compare     # the forecast beside the measured boxes
 uv run python experiments/slow_way_down.py cells       # does the size of the cells matter?
 uv run python experiments/slow_way_down.py britz       # 60 mm in a day on 5 m of sand
 uv run python experiments/slow_way_down.py wold        # what it would do to rivers' summers and to the table, by depth
@@ -183,6 +184,41 @@ def forecast():
             print("\n".join([f"{name}: {lines[0]}", *lines[1:]]))
 
 
+# June to August over a mean month, but May to October for the grass; and mm a year. From the librarian's page summer-water-1, mostly read off charts
+MEASURED = {"Askov, 1 m": (0.08, 344), "Brandis loess, 3 m": (0.1, 57), "Brandis till, 3 m": (0.3, 120), "Brandis sand, 3 m": (0.5, 187),
+            "St. Arnold oak and beech, 3.5 m": (0.4, 287), "St. Arnold pine, 3.5 m": (0.4, 215), "St. Arnold grass, 3.5 m": (0.45, 420)}
+
+
+def beside(what):
+    name, scaled = what
+    place, tex, cover, depth, first, last = BOXES[name]
+    off, _ = above(place, cover, tex, first, last)
+    if scaled:
+        off = off * MEASURED[name][1] / off.sum(1).mean()
+    look = (lambda v: v.mean(0)[4:10].mean() / v.mean()) if name == "St. Arnold grass, 3.5 m" else summer
+    days, deep = by_day(off), depth - SOIL_M
+    return [look(v) for v in (off, by_month(column(days, tex, deep)), by_month(box(days, tex, deep)))]
+
+
+def compare():
+    """The forecast beside the boxes; then again with the box's own water a year in place of wold's, a look taken after."""
+    with ProcessPoolExecutor(4) as ex:
+        for scaled in (False, True):
+            print("with each box's own yearly water" if scaled else "as forecast", "| measured, at once, own weight, over a wet foot")
+            got = dict(zip(MEASURED, ex.map(beside, [(k, scaled) for k in MEASURED]), strict=True))
+            for k, v in got.items():
+                print(f"  {k:32s} {MEASURED[k][0]:.2f} |", " ".join(f"{x:.2f}" for x in v))
+            for i, arm in enumerate(("at once", "own weight", "over a wet foot")):
+                off = [abs(v[i] - MEASURED[k][0]) for k, v in got.items()]
+                loess, till, sand = (got[f"Brandis {t}, 3 m"][i] for t in ("loess", "till", "sand"))
+                print(f"  {arm:16s} mean miss {np.mean(off):.2f}, within 0.15: {sum(o <= 0.15 for o in off)} of 7; sand over till over loess: {bool(sand > till > loess)}")
+
+
+def storm(q, steady):
+    """The box over a wet foot, settled for four years at `steady` mm a day before the storm."""
+    return box(np.concatenate([np.full(1460, steady), q]), "sand", 4.0)[1460:] - steady
+
+
 def britz():
     ks, m, holds, _, _ = curve("sand")
     for year in (50.0, 100.0, 200.0):
@@ -190,8 +226,9 @@ def britz():
             q = np.full(365, year / 365)
             q[100] += 60 - lost
             out = column(q, "sand", 4.0, turns=0, before=year / 365) - year / 365
-            more = np.flatnonzero(out > 0.1 * out.max())
-            print(f"{year:.0f} mm a year before, {lost:.0f} mm of the storm kept by the soil: first seepage {more[0] - 100} days, peak {out.argmax() - 100} days, half through {np.searchsorted(np.cumsum(np.maximum(out, 0)), out[out > 0].sum() / 2) - 100} days")
+            for how, out in (("own weight", out), ("over a wet foot", storm(q, year / 365))):
+                more = np.flatnonzero(out[100:] > 0.1 * out[100:].max())
+                print(f"{how}, {year:.0f} mm a year before, {lost:.0f} mm of the storm kept by the soil: first seepage {more[0]} days, peak {out[100:].argmax()} days, half through {np.searchsorted(np.cumsum(np.maximum(out[100:], 0)), np.maximum(out[100:], 0).sum() / 2)} days")
 
 
 def table(v):
@@ -236,4 +273,4 @@ def cells():
 
 if __name__ == "__main__":
     assert abs(DAYS - 365 / 12) < 0.1
-    {"weather": weather, "stores": stores, "forecast": forecast, "britz": britz, "wold": wold, "cells": cells}[sys.argv[1]]()
+    {"weather": weather, "stores": stores, "forecast": forecast, "britz": britz, "wold": wold, "cells": cells, "compare": compare}[sys.argv[1]]()
