@@ -86,6 +86,8 @@ RECORDED = {"chalk": 1.0, "limestone": 0.51, "sand and sandstone": 0.52, "other"
 RECORDED_DAYS = 122.0
 WAITING = {"recorded": (RECORDED, RECORDED_DAYS), "once": (WAITS, P["wait_days"])}  # shares, days
 USUAL_WAIT = "recorded" if USUAL == "sun" else "once"  # `recorded` is the one with evaporation by the sun
+COASTS, USUAL_COAST = ("flat", "carried"), "flat"  # what a square past the end of the Met Office's grids has
+BEDS = ("stem", "lowest")  # what may set a bed: the largest branch alone, or any pixel above
 
 
 @nb.njit(cache=True)
@@ -233,18 +235,18 @@ def _carve(down, z, area, by_area, most):
     return out
 
 
-def carve(down, z, area=None):
+def carve(down, z, area=None, most=None):
     """A bed that falls downstream along each stem of the river, cut no more than `carve_max_m` below the terrain of its own pixel.
 
     Pixels are in order, upstream first. `area` is the ground drained at each pixel: where rivers join, only the largest
     branch coming in may set the bed below the join, and a smaller branch is lifted at its mouth to the bed it joins, so a
     pit on a feeder cannot pull a mainstem down to it. Where one stem's own terrain climbs by more than `carve_max_m` above
     the bed cut along it -- a mapped line running uphill, against its arrow -- the bed climbs with the terrain instead, and
-    rises downstream there alone (landsim rivers.py, bounded so the fault stays on its own stem)."""
+    rises downstream there alone (landsim rivers.py, bounded so the fault stays on its own stem). `most`: another bound, m, than `carve_max_m`."""
     down, z = np.asarray(down), np.asarray(z, "float64")
     if area is not None and np.shape(area) != z.shape:
         raise ValueError("area must have one value a pixel, as z does")
-    return _carve(down, z, z if area is None else np.asarray(area, "float64"), area is not None, P["carve_max_m"])
+    return _carve(down, z, z if area is None else np.asarray(area, "float64"), area is not None, P["carve_max_m"] if most is None else most)
 
 
 @nb.njit(cache=True)
@@ -570,9 +572,9 @@ def directions(z, courses) -> np.ndarray:
     return habitat.steer(d8, z, courses) if hasattr(courses, "level") else d8
 
 
-def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) -> Network:
+def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None, beds: str = "stem") -> Network:
     """z and `directions` on RES pixels; `runoff` mm a month, (12, cells down, cells across), cells of f pixels. `chalk`: which
-    cells are bare chalk, where channels start lower down (habitat.channel_share)."""
+    cells are bare chalk, where channels start lower down (habitat.channel_share). `beds`: one of BEDS, as in `cut`."""
     land = np.isfinite(z)
     km2 = RES * RES / 1e6
     share = habitat.channel_share(np.zeros(runoff.shape[1:], bool) if chalk is None else chalk)
@@ -589,21 +591,25 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
     where[o] = np.arange(o.size)
     cell, down, area, flow = cell[o], np.where(down[o] >= 0, where[down[o]], -1).astype(np.int32), area[o], flow[o]
     raw = z.ravel()[cell].astype("float64")
-    bed = carve(down, raw, area)
+    bed = carve(down, raw, area) if beds == "stem" else carve(down, raw, most=np.inf)
     span = np.clip(P["slope_widths"] * habitat.P["width_coef"] * np.sqrt(habitat.P["bankfull_x_mean"] * flow.mean(1)), P["slope_min_m"], P["slope_max_m"])
     nx = z.shape[1]
     return Network(cell, down, area.astype("float32"), bed.astype("float32"), raw.astype("float32"), _slope(cell, down, bed, nx, RES, span, P["slope_floor"]), _reach(down), flow.astype("float32"),
                    tuple(bounds), complete)
 
 
-def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = USUAL_WAIT, follow: str = "arrows") -> Network:
+def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = USUAL_WAIT, follow: str = "arrows", coast: str = USUAL_COAST, beds: str = "stem") -> Network:
     """The network of a box of Great Britain, from OS Terrain 50, OS Open Rivers, HadUK-Grid and BGS 625k. `kept` is a file to keep
     the flow directions in, the slow part: with it, a second run for new weather is quick.
     `waits` "recorded" runs the thirty years 1981 to 2010 on evaporation from sun, damp, wind and warmth; "once" one average year on evaporation
     from warmth. `follow` "terrain" cuts every mapped river equally deep, as before
-    2026-12-23, and low rivers may then run against the map's arrows."""
+    2026-12-23, and low rivers may then run against the map's arrows.
+    `coast`: what falls on land past the end of the Met Office's grids. "flat" lets 300 mm a year run off it, whatever its weather; "carried" gives it warmth, rain
+    and evaporation from the nearest land, as the store has them (experiments/coast_air.yaml).
+    `beds` "lowest" sets each bed no higher than any above it, on whatever feeder, as before 2026-12-30 (experiments/carve_pits.yaml). `coast` "flat" with
+    `beds` "lowest" gives britain-recorded-3f8ee24f, the published lines."""
     from .cut import climate_fields, plan_sources
-    from .sources.climate import sunny
+    from .sources.climate import beside_the_sea, sunny, sunny_land
     from .sources.ground import bare_chalk, bgs625k, river_courses, river_ways
     from .sources.records import haduk_years
     from .sources.terrain import os_terrain50
@@ -613,23 +619,30 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
         raise ValueError(f"waits is one of {', '.join(WAITING)}, not {waits!r}")
     if follow not in ("arrows", "terrain"):
         raise ValueError(f"follow is arrows or terrain, not {follow!r}")
+    if coast not in COASTS:
+        raise ValueError(f"coast is one of {', '.join(COASTS)}, not {coast!r}")
+    if beds not in BEDS:
+        raise ValueError(f"beds is one of {', '.join(BEDS)}, not {beds!r}")
     shares, days = WAITING[waits]
     say = stages(log)
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
     z = os_terrain50(raw, fine).astype("float32")
     say("terrain")
-    clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1])
-    years = None
+    high, land = block_mean(np.nan_to_num(z).astype(float), round(1000 / RES)), block_mean((z > 0).astype(float), round(1000 / RES)) > 0  # at or under 0 m it is sea, as in `ashore`
+    clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1], (land, high) if coast == "carried" else None)
+    years, off = None, land & ~np.isfinite(clim["dtr"]).all(-1)  # `dtr` is not carried by climate_fields: these squares are past the grids' end
     if waits == "recorded":
-        clim["pet"] = sunny(raw, cells, block_mean(np.nan_to_num(z).astype(float), round(1000 / RES)))
+        clim["pet"] = sunny(raw, cells, high) if coast == "flat" else sunny_land(raw, cells, high, land)[0]
+        if coast == "carried" and off.any():
+            clim["dtr"][off] = beside_the_sea(raw, cells, off, high, ("dtr",))["dtr"]
     ok = np.isfinite(clim["pr"]).all(-1) & np.isfinite(clim["pet"]).all(-1) & np.isfinite(clim["tas"]).all(-1)
+    row, col = np.concatenate([np.argwhere(ok & ~off), np.argwhere(ok & off)]).T  # carried squares last: haduk_years takes a cell's daily range from the first it is given
     if waits == "recorded":
-        row, col = np.nonzero(ok)
-        years = haduk_years(raw, bounds[0] + 1000 * col + 500.0, bounds[3] - 1000 * row - 500.0, clim["dtr"][ok].astype(float))
+        years = haduk_years(raw, bounds[0] + 1000 * col + 500.0, bounds[3] - 1000 * row - 500.0, clim["dtr"][row, col].astype(float), **({} if coast == "flat" else {"reach": np.inf}))  # as far as the rest is carried
     runoff = np.full((*cells.shape, 12), habitat.P["runoff_unknown_mm"] / 12)
-    air = [clim[k][ok].astype(float) for k in ("tas", "pr", "pet")]
+    air = [clim[k][row, col].astype(float) for k in ("tas", "pr", "pet")]
     soil, whole = soil_runoff(*air, years=years), habitat.runoff(*air[1:])
-    runoff[ok] = to_year(soil, whole)
+    runoff[row, col] = to_year(soil, whole)
     more = whole - soil.sum(1)
     say(f"the engine's soil loses {np.mean(more):+.0f} mm a year more than the river map's formula, {np.percentile(more, 10):+.0f} to {np.percentile(more, 90):+.0f} in eight squares of ten")
     rock = bgs625k(raw, cells)
@@ -644,7 +657,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
     else:
         d8 = np.load(kept)
     say("flow directions")
-    n = network(z, d8, np.moveaxis(runoff, -1, 0), bounds, round(1000 / RES), complete=tuple(bounds) == BRITAIN, chalk=bare_chalk(rock))
+    n = network(z, d8, np.moveaxis(runoff, -1, 0), bounds, round(1000 / RES), complete=tuple(bounds) == BRITAIN, chalk=bare_chalk(rock), beds=beds)
     n = ashore(n, courses)
     say(f"{n.cell.size} channel pixels")
     return n
@@ -657,6 +670,8 @@ def main(argv: list[str] | None = None):
     ap.add_argument("out", type=Path)
     ap.add_argument("box", type=int, nargs="*")
     ap.add_argument("--waits", choices=WAITING, default=USUAL_WAIT)
+    ap.add_argument("--coast", choices=COASTS, default=USUAL_COAST)
+    ap.add_argument("--beds", choices=BEDS, default="stem")
     a = ap.parse_args(argv)
     if len(a.box) not in (0, 4):
         ap.error("a box is XMIN YMIN XMAX YMAX")
@@ -665,8 +680,8 @@ def main(argv: list[str] | None = None):
         if out.exists():
             sys.exit(f"{out} exists, and others may be reading it. Give another name")
         out.parent.mkdir(parents=True, exist_ok=True)
-        return cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy"), waits=a.waits).save(out)
-    n = cut(Raw.default(download=False), box, waits=a.waits)
+        return cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy"), waits=a.waits, coast=a.coast, beds=a.beds).save(out)
+    n = cut(Raw.default(download=False), box, waits=a.waits, coast=a.coast, beds=a.beds)
     out /= f"{'britain' if box == BRITAIN else 'box'}-{n.name()}.npz"
     if not out.exists():
         n.save(out)

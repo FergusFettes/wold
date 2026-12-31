@@ -1,4 +1,4 @@
-"""How much of the ground has its winter rain held up by a tight subsoil, near enough to the surface to soften it under trees (experiments/winter_held.yaml)."""
+"""How much of the ground has its winter rain held up by its subsoil, near enough to the surface to soften it under trees (experiments/winter_held.yaml)."""
 
 from collections.abc import Sequence
 from statistics import NormalDist
@@ -33,11 +33,11 @@ SHUT = ("glaciolacustrine", "lacustrine", "marine_estuarine", "peat")  # let dow
 
 
 def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, subsoil: bool = True, gradient: float = 1.0) -> np.ndarray:
-    """The share, 0 to 1, of each place's ground that a tight subsoil keeps wet in winter: where either its subsoil, or the drift under that, or the rock where no
+    """The share, 0 to 1, of each place's ground held up by its subsoil in winter: where either its subsoil, or the drift under that, or the rock where no
     drift is mapped, lets down less than the spare rain of December to March, by the spread of conductivities measured in each. Without `subsoil`, by the ground below alone. `gradient` is the pull down on the water as a part of its weight: a
     layer lets down its conductivity times that; 0.5 in a Shropshire till in winter (Cuthbert 2010, p. 267). `drift` and `rock`: a store's `drift_unit` and `rock_unit`, NaN where unmapped; `pr`, `pet`: (..., 12), mm a month.
     For ground off bogs, floodplains and riverbanks, whose water the engine tells. nan where neither drift nor rock is known, or no climate.
-    A map of tight ground, not of wet winters: it must not be read as telling wet times or places from dry. Scotland is not judged,
+    A map of what holds rain up, not of wet winters: it must not be read as telling wet times or places from dry. Scotland is not judged,
     and the lower layer of plain till stands on 13 tests in Morayshire."""
     drift, rock = (np.array(names)[np.nan_to_num(np.asarray(v, float)).astype(int)] for names, v in ((DRIFT_UNITS, drift), (ROCK_UNITS, rock)))
     unit = np.where(drift == "none_mapped", rock, drift)
@@ -51,7 +51,7 @@ def held_up(drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, su
     return np.where(np.isfinite(spare) & (unit != "unknown"), out, np.nan)
 
 
-# Water held in hill soil over a pan or tight layer (GAP 29): the leak as a spread over soils, from where soils are held wet, never from a peat map.
+# Water held in hill soil over a tight layer guessed from slope, a pan or dense subsoil (GAP 29): the leak as a spread over soils, from where soils are held wet, never from a peat map.
 PERCH_DEPTH_M = 0.35  # the layer's depth: middles of 0.30 m (tight layers) and 0.35 (pans) in pits over 200 m (experiments/hill_held.yaml)
 PERCH_LEAKS = (0.2, 1.0, 5.0)  # mm a day let down by each part of the ground: the ends and middle already in use for layers (experiments/hill_speed.yaml)
 PERCH_MIDDLE = (0.6, 1.0, 1.5)  # mm a day, low, middle and high: the leak at which half of flat hill soil is held wet (experiments/hill_ground.yaml)
@@ -60,7 +60,7 @@ PERCH_SLOPE = 4.0  # a slope lets go exp(this x tangent) as much: twice at 10 de
 
 
 def perch_shares(tan: ArrayLike, middle: float = PERCH_MIDDLE[1]) -> np.ndarray:
-    """The share of a place's ground over a layer that lets down each of PERCH_LEAKS, (parts, ...), from its slope alone, rise over run.
+    """The tight layer guessed from slope: the share of a place's ground over a layer that lets down each of PERCH_LEAKS, (parts, ...), from its slope alone, rise over run.
     The leak of a soil is log-normal about `middle` mm a day on flat ground, rising with slope: steep soils are freer because fewer of them
     stand on a layer, or the layer leaks more, which no map tells apart. What is left over drains freely, so the shares add to under 1.
     Fitted to where Scotland's hill soils are held wet (gleys and peaty gleyed podzols, squares held back: rain and slope rank them at

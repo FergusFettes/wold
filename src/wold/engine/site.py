@@ -130,8 +130,8 @@ def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] |
 
 
 def parted(p: Places, parts: list[tuple[np.ndarray, float, float]]) -> Places:
-    """The places with each kind of dry land split in free ground and tight ground side by side. Each part is its share of that land, (places,), the
-    depth (m) of the layer that lets little water down, and the mm a day it does let down. Names of tight ground end in `, tight 1` and on.
+    """The places with each kind of dry land split in free ground and ground over a tight layer side by side. Each part is its share of that land, (places,), the
+    depth (m) of the layer that lets little water down, and the mm a day it does let down. Names of ground over a layer end in `, tight 1` and on.
     Riverbank, floodplain, bog and fen stay whole. Any `perch` and `perch_leak` the places already carry are replaced by these parts."""
     shares = np.stack([np.broadcast_to(s, len(p.names)) for s, _, _ in parts])
     if not np.isfinite(shares).all() or (shares < 0).any() or (shares.sum(0) > 1 + 1e-9).any():

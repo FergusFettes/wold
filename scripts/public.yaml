@@ -55,6 +55,7 @@ in:
   - experiments/groundwater/
   - experiments/deep_store.*
   - experiments/coast_rain.*
+  - experiments/coast_air.*
   - experiments/places.csv
   # what the report cites, and what that leans on
   - experiments/acidity.py

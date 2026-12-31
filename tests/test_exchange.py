@@ -497,7 +497,7 @@ def test_a_map_run_may_ask_for_evaporation_by_the_sun(monkeypatch):
     full = by_sun.copy()
     full[0, 1] = 30.0
     monkeypatch.setattr(climate, "load_manifest", lambda *a: {"bounds": climate.BRITAIN})
-    monkeypatch.setattr("wold.sources.climate.sunny", lambda raw, g, z, carry=None: (by_sun if carry is None else full).copy())
+    monkeypatch.setattr("wold.sources.climate.sunny", lambda raw, g, z, carry=None, want=None: (by_sun if carry is None else full).copy())
     monkeypatch.setattr(climate, "lattice", lambda *a: (0, 1, 2))
     monkeypatch.setattr(climate, "_between", lambda v, age: v)
     monkeypatch.setattr(climate, "_spread", lambda v, x, y, low: np.full((12, len(x)), [0.0, 1.0, 0.9][v]))

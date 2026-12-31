@@ -10,6 +10,7 @@ from test_exchange import ground, parted  # noqa: F401
 from test_finer import made  # noqa: F401
 
 from wold import rivers as river_map
+from wold.cut import climate_fields
 from wold.engine import Engine, Places
 from wold.finer import FineGround
 from wold.history import nation, peat, start
@@ -116,6 +117,32 @@ def test_the_river_map_and_the_store_ask_for_one_evaporation(raw, store, monkeyp
     for k, of in (("tas", "tas"), ("pr", "pr"), ("pet", "pet_sun")):
         np.testing.assert_allclose(asked[k], f[of][:, :10].reshape(-1, 12), rtol=0.01, err_msg=k)
     assert np.nanmax(np.abs(f["pet"] / f["pet_sun"] - 1)) > 0.05  # by warmth it would not pass
+
+
+def test_past_the_end_of_the_grids_the_river_map_can_have_the_stores_weather(raw, store, monkeypatch):
+    """Weather on the coast: the store's own maker, given the store's land, against what `coast="carried"` gives the rivers. Inland not a bit moves, and "flat" has no weather there."""
+    asked, given = [], []
+    bounds = (BOX.xmin, BOX.ymin, BOX.xmax, BOX.ymax)
+
+    def stop(*air, **how):
+        asked.append(air)
+        raise InterruptedError
+
+    monkeypatch.setattr(river_map, "soil_runoff", stop)
+    monkeypatch.setattr("wold.sources.records.haduk_years", lambda raw, x, y, dtr, **how: given.append((x, y, dtr)))
+    for coast in river_map.COASTS:
+        with pytest.raises(InterruptedError):
+            river_map.cut(raw, bounds, log=lambda *a, **k: None, waits="recorded", coast=coast)
+    f = fetch(bounds, "open", store[0]).fields
+    clim, _ = climate_fields(raw, BOX, {"climate": ["hadukgrid"]}, (np.ones(BOX.shape, bool), f["elevation"]))
+    for old, new in zip(asked[0] + given[0], asked[1] + given[1], strict=True):
+        assert len(old) == 120 and len(new) == 144 and np.isfinite(new).all()
+        np.testing.assert_array_equal(old, new[:120])
+    (x, y, _), has = given[1], np.isfinite(f["pet_sun"]).all(-1)
+    r, c = ((BOX.ymax - y) // 1000).astype(int), ((x - BOX.xmin) // 1000).astype(int)
+    assert set(c[120:]) == {10, 11}  # the two eastern columns, after all the others
+    for mine, theirs in zip(asked[1], (clim["tas"], clim["pr"], f["pet_sun"]), strict=True):
+        np.testing.assert_allclose(mine[has[r, c]], theirs[r, c][has[r, c]], rtol=1e-5)
 
 
 def test_fine_cells_keep_their_own_air_and_take_the_squares_swing(made):  # noqa: F811

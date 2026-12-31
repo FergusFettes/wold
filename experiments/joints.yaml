@@ -52,6 +52,6 @@ marks: >
   the bog's rain went from 95 to 60 mm a month, since at 95 it stood full all year and could show nothing.
 
 found_on_the_way: >
-  The river map and the store ask for the same evaporation wherever both have it. But the river map has none on 9,389 coast squares, 2,010 km2 or 0.9 % of
-  the land, and there lets a flat 300 mm a year run off (`runoff_unknown_mm`). The store carries its evaporation in from inland there, and by it the
-  formula gives 687 mm in the mean. Not mended: it moves digits.
+  The river map and the store ask for the same evaporation wherever both have it. But the river map has no air at all, neither rain, warmth nor evaporation, on 9,389
+  coast squares, 2,010 km2 or 0.9 % of the land, where the Met Office's grids end, and there lets a flat 300 mm a year run off (`runoff_unknown_mm`). The store carries
+  all three in from inland, and by it the formula gives 687 mm in the mean. Issue 230, experiments/coast_air.yaml. (First written as a lack of evaporation alone, which was wrong.)

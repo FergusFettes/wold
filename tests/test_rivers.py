@@ -139,17 +139,21 @@ def test_water_waits_once():
     assert 0.5 < angle(late) - angle(q) < 2
     with pytest.raises(ValueError, match="recorded, once, not"):
         rivers.cut(None, waits="twice")
+    with pytest.raises(ValueError, match="coast is one of flat, carried"):
+        rivers.cut(None, coast="next")
+    with pytest.raises(ValueError, match="beds is one of stem, lowest"):
+        rivers.cut(None, beds="even")
 
 
 def test_the_command_says_which_evaporation_the_lines_are_cut_on(monkeypatch, tmp_path):
     """`recorded` has evaporation by the sun, `once` by warmth."""
     told = []
-    monkeypatch.setattr(rivers, "cut", lambda raw, box, kept=None, waits=None: told.append((box, waits)) or type("N", (), {"save": lambda self, p: None})())
+    monkeypatch.setattr(rivers, "cut", lambda raw, box, kept=None, waits=None, coast=None, beds=None: told.append((box, waits, coast, beds)) or type("N", (), {"save": lambda self, p: None})())
     monkeypatch.setattr("wold.sources.Raw.default", lambda download: None)
     out = str(tmp_path / "a.npz")
     rivers.main([out])
-    rivers.main([out, "0", "0", "1000", "1000", "--waits", "once"])
-    assert told == [(rivers.BRITAIN, "recorded"), ((0, 0, 1000, 1000), "once")]
+    rivers.main([out, "0", "0", "1000", "1000", "--waits", "once", "--coast", "carried", "--beds", "lowest"])
+    assert told == [(rivers.BRITAIN, "recorded", "flat", "stem"), ((0, 0, 1000, 1000), "once", "carried", "lowest")]
     for bad in ([out, "0", "0"], [out, "--waits", "sun"]):
         with pytest.raises(SystemExit):
             rivers.main(bad)

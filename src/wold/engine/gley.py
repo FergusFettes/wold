@@ -37,7 +37,7 @@ def _among(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass(frozen=True)
 class GleyRanks:
-    """Where tightness and shedding stand among the mineral ground of a whole country. A box alone cannot tell it: make it once from a national store (`of`) and keep it (`save`, `read`).
+    """Where `held_up` (kept as `tight`) and shedding stand among the mineral ground of a whole country. A box alone cannot tell it: make it once from a national store (`of`) and keep it (`save`, `read`).
     `cut`: the sum of ranks from which ground counts as wet. The one given belongs to all of Britain, set on the published area of gleys in England and Wales."""
 
     tight: tuple[np.ndarray, np.ndarray]

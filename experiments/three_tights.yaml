@@ -1,5 +1,5 @@
 issue: 210
-status: a comparison, 31 December 2026. Nothing is joined, averaged or judged. No well, soil or peat map was read
+status: a comparison, 31 December 2026. The names below are now used in the source, the report and LIMITS. Nothing is joined, averaged or judged. No well, soil or peat map was read
 script: three_tights.py, output three_tights.txt
 question: wold has three rules that call ground tight. What is each asked, how often do they part, and where?
 
@@ -14,7 +14,7 @@ what_each_is_asked:
     Held up by this soil, guessed from the lie of the land. How much of a square has a tighter layer at some depth, by its steepness? Fitted to
     Scotland's hill soils and used elsewhere as if the same held. In engine/held.py `perch_shares`; off unless asked. A share of the square, none on bare chalk.
 
-names_proposed: {bogs: "drains too slowly for its rain", subsoil: "held up by its subsoil", slope: "tight layer guessed from slope"}  # the last two answer one question, the first another
+names_given: {bogs: "drains too slowly for its rain", subsoil: "held up by its subsoil", slope: "tight layer guessed from slope"}  # the last two answer one question, the first another
 
 result:  # 223,774 squares with 90 % land or more; tight means over half the ground
   mean_share_tight: {bogs: 0.55, subsoil: 0.27, slope: 0.61}
@@ -38,4 +38,4 @@ places_to_measure:  # kinds of ground in a square of 100 km (south-west corner, 
   - "Bare sandstone, 500 100: 0.05, 0.00, 0.69. The slope rule alone says tight"
 
 cannot_tell: Which is right anywhere. The three share the same maps of rock and slope, so where they agree is no proof either.
-to_rule: "Names only, or a change? The slope rule has least to stand on outside Scotland"
+ruled: "Names only, no rule changed (hillwater, 31 December 2026)"
