@@ -1,6 +1,6 @@
 """Rot or evaporation: which could give the warm edge of Britain's deep peat (leak_outsider.yaml, third round). Building squares alone.
 
-OUT, KEPT, ARMS, COUNTRIES as leak_outsider.py. RANGE is error_bars.py's own out folder, its script beside it.
+OUT, KEPT, ARMS, COUNTRIES as leak_outsider.py. RANGE is error_bars.py's own out folder.
 uv run --with scikit-learn python experiments/leak_warmth.py paper OUT KEPT COUNTRIES              what a degree does to peat under steady water, by each law
 uv run --with scikit-learn python experiments/leak_warmth.py grow OUT KEPT COUNTRIES PROCESSES     shut ground by each law; `plants` on every fifth, the rest where the rule calls it tight
 uv run --with scikit-learn python experiments/leak_warmth.py edge OUT KEPT COUNTRIES               the warm edge of each beside the mapped one
@@ -94,9 +94,9 @@ def paper(out, kept, countries):
         for water in (0.10, 0.20):
             base = gain(0, water, law)
             up = gain(1, water, law)
-            d = np.linspace(0, 0.3, 301)
+            d = np.linspace(-0.08, 0.3, 381)
             rise = np.interp(-base, [-gain(1, water + v, law) for v in d], d)  # how much deeper the water may stand in the warmer place for the same gain
-            print(f"  {law}, water {water} m down: {base:.0f} g/m2 a year, a degree warmer {up:.0f}; the same as water {100 * rise:+.1f} cm {'deeper' if up > base else 'nearer'}")
+            print(f"  {law}, water {water} m down: {base:.0f} g/m2 a year, a degree warmer {up:.0f}; the same as water {100 * rise:+.1f} cm deeper")
     even = []
     for q in np.arange(1, 20, 0.25):
         LAWS["trial"] = ((q, q), True, True)
@@ -163,7 +163,7 @@ def edge(out, kept, countries):
 def standin(out, kept, countries, folder):
     import pickle
 
-    sys.path.append(str(Path(folder).parent / "experiments"))
+    sys.path.append(str(Path(kept) / "range/experiments"))  # error_bars.py and error_bars_read.py as committed in db8b0b8
     import error_bars_read as eb
     from scipy.stats import qmc
 
@@ -175,7 +175,7 @@ def standin(out, kept, countries, folder):
     u = qmc.Sobol(len(eb.NAMES) + 1, seed=9).random(n)
     v, leak = eb.spread(u[:, :-1]), np.log(eb.spread_leak(u[:, -1]))
     models = {"any bog": "model2.pkl", "deep bog": "deep.pkl"}
-    lift = {"growth, 14 %": {"growth": 1.14}, "rot of litter, 5 % (measured)": {"litter": 1.05}, "rot of litter, 15 % (strongest)": {"litter": 1.15}, f"evaporation, {100 * part:.1f} %, before and on bog": {"thirst_ground": np.exp(part), "thirst_bog": np.exp(part)}, "evaporation as it goes with warmth between squares, 7 %": {"thirst_ground": 1.07, "thirst_bog": 1.07}}
+    lift = {"growth, 14 %": {"growth": 1.14}, "rot of litter, 5 % (measured)": {"litter": 1.05}, "rot of litter, 15 % (strongest)": {"litter": 1.15}, f"evaporation, {100 * part:.1f} %, before and on bog": {"thirst_ground": np.exp(part), "thirst_bog": np.exp(part)}, "evaporation as it goes with warmth between squares, 9 %": {"thirst_ground": 1.09, "thirst_bog": 1.09}}
     for name, file in models.items():
         with open(Path(folder) / file, "rb") as f:
             m = pickle.load(f)
