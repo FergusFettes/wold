@@ -1,0 +1,23 @@
+# Did wood, and its going, start the bogs that the release misses? On paper first; the runs below only try the paper. Written before them
+status: building
+issue: 168
+question: "brink_bogs.yaml: 459 of 2,400 build squares are bare in the release but would hold bog today had one stood there at the start. They hold 78 of the 88 mapped peat squares that it misses. Was the push the felling of the woods?"
+data: "the squares of brink_bogs.py; England's peat map, build squares only, for `push` and `beside`. `wood` is not scored"
+run: "uv run python experiments/bog_push.py paper|wood|push|beside, as its first lines say; stores as brink_bogs.yaml, and out/nation-sea-open/out/peat-nation/nation-sea-open.npz for `beside`"
+before this: "bog_history.yaml grew bogs under trees that stand till a square is a bog: the same starts and depths, on 400 squares. Nobody had tried wood that goes at a date"
+
+on paper:
+  sign: "the release grows its peat on open grass from the first year. Wood catches rain and adds no water, so while it stands the ground is drier than the release's or the same. When it goes the ground is the release's again, within a year or so. The ground remembers nothing but its peat, and wood gave it no more of that. So a square that is bare in the release stays bare, whenever its wood goes. Felling can take bogs from the release and give it none"
+  size, by felled_rivers.yaml: "broadleaves that catch 0.175 of rain cost 45 mm a year over Britain, 4 % of rain, and 130 on hills with over 1,500 mm, some 7 %. Conifers' 0.30 costs 115 mm, 10 %. Measured broadleaves on chalk and clay cost from 60 mm less than grass to 60 mm more"
+  against the two states: "bare brink squares need some 5 % of rain to turn, and a bog there lasts to 20 % less. So the size is near what the brink asks, and the sign is wrong"
+  what would have to be so: "felled ground wetter than grass ever is: less evaporation than short grass for some years, or soil that lets less water through after the trees. Neither is in wold, and neither is tried here"
+
+runs:
+  wood: "broadleaves on all ground that is not bog, gone at 6,000, 4,000 or 2,000 years ago, or never; and closed conifers' leaves to 4,000. Dates are made up, to try the sign. No source was asked for, and nothing is scored"
+  push: "the 459 with 2 to 30 % more rain, for all time, or for 200 or 1,000 years from 4,000 ago"
+  beside: "how the 78 differ from the 381. A look, no rule"
+forecast:
+  wood: "no square gains a bog. Under a twentieth of the bogs is lost with broadleaves that go, a tenth with broadleaves all along"
+  push: "5 % more rain for all time turns a fifth of the 459, 20 % turns over half. A spell of 1,000 years does nearly as much as all time; 200 years does half"
+  the 78: "turned no more often than the 381"
+  beside: "bogs next door tell the 78 best, by 0.65; slope and wetness hardly, under 0.6"
