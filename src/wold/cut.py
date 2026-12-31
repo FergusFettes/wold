@@ -84,7 +84,7 @@ STATIC = {
     "texture_coarsest": ("enum", "coarsest topsoil texture named for that ground"),
     "clay_named": ("0-1", "1 where clay is among the textures named"),
     "rock_unit": ("enum", "most common rock by how it carries water, `sources.ground.flows`"),
-    "drift_unit": ("enum", "most common loose cover by how it carries water, `sources.ground.flows`; till is clayey where no sandy topsoil is named on it"),
+    "drift_unit": ("enum", "most common loose cover by how it carries water, `sources.ground.flows`; till is clayey where the first named topsoil is finer than sandy loam"),
     "depth_class": ("enum", "how deep the ground can be dug, as the soil parent material map has it; soil_depth does not use it"),
     "gleyed_share": ("1", "share of the soil map unit that is gley soil, kept wet long enough to lose its rust colour"),
 }

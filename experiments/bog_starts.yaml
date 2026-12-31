@@ -425,3 +425,5 @@ primary_till_result:
     fast it drains. This revisits the old cover failure without changing the
     earlier verdict or selecting a peat default. Existing stores keep their
     original drift units until recut.
+    After a recut, the split also affects deep clay water storage and the
+    held-up layer. This replay tested only bog growth and scoring.
