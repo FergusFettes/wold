@@ -11,10 +11,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from rivers_data import FLOWS, LICENCE, NETWORK, factor, months  # noqa: E402
+from rivers_data import FLOWS, LICENCE, NETWORK, beside, factor, months  # noqa: E402
 
 CHECK = dict(
-    id="3.16", mark="the middle river's months within 0.13 of its mean flow; winter over summer within a factor of 1.25, and three in four within 1.5", data=["checks/data/river_gauges.csv"], licence=LICENCE,
+    id="3.16", mark="the middle river's months within 0.13 of its mean flow; winter over summer within a factor of 1.25, and three in four within 1.5", data=["checks/data/river_gauges.csv", "checks/data/below_towns.csv"], licence=LICENCE,
     kind="split", parts=["build", "test"], expected="FAIL. Build is known: months 0.225 out, winter over summer 1.27, 70 % within 1.5. Test: months 0.21 to 0.24, winter over summer 1.20 to 1.30", levels=["full"], minutes=1,
 )
 STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-01851de/natural"))
@@ -103,10 +103,11 @@ def run(level, data, **engine):
     seen = np.median(rivers_of("build")[1], 0)
     same, flat = (miss(np.broadcast_to(v / v.mean(), real.shape), real) for v in (seen, np.ones(12)))
     month, out, within = miss(made, real)
+    again = beside(data, ids, lambda on: dict(zip(("months", "winter_over_summer_times_out", "within_1.5"), miss(made[on], real[on]), strict=True)))
     lean = np.median(made, 0) / np.median(real, 0)
     return dict(value=month, unit="of the mean flow out, middle river's months", n=len(ids), baseline=same[0], passed=month <= 0.13 and out <= 1.25 and within >= 0.75,
                 parts={"winter_over_summer_times_out": out, "within_1.5": within, "nothing_in_summer": int((made[:, 5:8].mean(1) <= 0).sum()), "april_over_measured": float(lean[3]), "october_over_measured": float(lean[9]),
-                       "same_months_for_all": same, "no_season": flat})
+                       "same_months_for_all": same, "no_season": flat} | again)
 
 
 if __name__ == "__main__":
