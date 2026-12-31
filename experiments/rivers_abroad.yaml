@@ -1,0 +1,85 @@
+# Does a river's wait hold abroad, and does it go by rock? DESIGN ONLY, 31 December 2026. No flow and no flow statistic from abroad has been opened
+status: "design, not frozen. Waits for a GO"
+rivers: "CAMELS-DE 1.0 (CC BY 4.0, Loritz et al. 2024) and CAMELS-DK (CC0, Liu et al. 2025), dealt in fresh-river-split.csv. Build 415 basins, 71 Danish; test 258, 89 Danish; sealed 154, 67 Danish"
+fetched: "descriptions of place, rock, soil, height, climate and dams, and outlines. The hydrologic attributes, signatures, benchmark and model files were not fetched"
+
+in short:
+  - "ROCK CANNOT BE SETTLED WITH THESE BASINS. Without chalk the British rule by rock gains 0.004 of the mean flow a month over the same rule with rocks shuffled, on the very gauges it was fitted to (range -0.0085 to +0.0003). Abroad that could be seen with a chance of about one in two at best, one in three more likely"
+  - "WHAT CAN BE SETTLED is the plainer half of the rule: part of the water leaves at once and part waits 122 days. That is where nearly all the gain over one outlet of 45 days lies"
+  - "One share for all, 42 % waiting, no rock, does as well as the rule by rock on the 178 British build gauges without chalk: 0.114 for 0.116 in the middle river. It needs two numbers and no rock map"
+
+what rock is worth in Britain:  # `gain`, build gauges only, each month's miss, middle river and mean
+  all 195:            {same year: [0.147, 0.169], rock: [0.119, 0.148], one share: [0.122, 0.165], shuffled: [0.129, 0.176], each river's own best share: [0.082, 0.108]}
+  no chalk, 178:      {same year: [0.136, 0.149], rock: [0.116, 0.141], one share: [0.114, 0.143], shuffled: [0.117, 0.145], each river's own best share: [0.080, 0.101]}
+  rock less shuffled: "all: -0.028 (-0.050 to -0.009). No chalk: -0.0040 (-0.0085 to +0.0003). So it is chalk that does the work"
+  care: "the shares were fitted on these gauges, so these gains flatter rock. `same year` here leaves the river's own area out"
+  own best share: "rivers do differ much in how much waits, by ten times what rock explains (0.042 for 0.004 in the mean). Something else sets it: slope, drains, soil depth? Not to be looked for on these gauges"
+
+1, weather:
+  from the set, Germany: "rain, warmth with daily high and low, damp and light from the sun, by day. Everything wold's evaporation (`penman_monteith`) asks but wind. Light is turned back to sun hours by the formula's own line, so nothing is lost"
+  wind: "2 m/s at 2 m, FAO-56's own stand-in. In Britain that lowers evaporation from 543 to 508 mm and moves the months by 0.015, nine in ten under 0.050. The year's flow goes up 5 %"
+  from the set, Denmark: "rain, warmth and Makkink's evaporation. No light, damp or wind. wold's formula CANNOT be made, so Makkink is taken as it is. Denmark is told apart for that reason too"
+  one weather a basin: "the sets give means over the basin, wold's map works by square kilometre. In Britain that moves the months by 0.014, nine in ten under 0.052"  # `weather`
+  both together: "0.025. Six times what rock is worth. It is the same for all arms, so it blurs them more than it favours one"
+  years: "each basin runs on its own weather month by month, and is scored on the months that have flow. No average year is needed"
+  soil: "the river checks' own: grass, silt loam, one soil"
+  first look after the GO: >
+    Yearly balance on build alone: rain less wold's evaporation against yearly flow, by basin. A basin is dropped if flow is over the rain, or under a fifth or over five times what wold leaves: an outline, a diversion or pumping is wrong there.
+    Said by rock and country, with the count dropped, before any month is looked at. The drop rule is by the year, so it cannot favour an arm on the months. The same rule then holds on test
+2, rock:  # shares of the basin's area, written before any flow
+  limestone: "German map's `cavity_fissure_karst`"
+  sand and sandstone: "German map's `aquifer`, less the karst. That holds Triassic sandstone and river gravel. Also some basalt and hard-rock aquifers, which Britain calls other: 5 % of the area is igneous"
+  other: "all the rest: slate, mudstone, clay, granite, and `mixed`"
+  Denmark: "wind-blown, marine, beach, meltwater and downwash sand to `sand and sandstone`; till and clay to other"
+  no match, left out of the rock mark:
+    - "loose ground on a third or more of a German basin: the map does not part till from sand. Leaves 251 of 344 German build basins and 54 of 169 in test"
+    - "mudstone, slate and soft clay are one class. All are `other` in the British rule, so it does no harm to the marks, but nothing is learned of clay"
+    - "chalk: none. Denmark has 8 used basins with chalk under 20 m, and 39 under 50 m. The British map would call all of these chalk, till or no till, and make all their water wait. They are run as till or sand, and said apart"
+  what that leaves, build:  {basins: 322, two thirds or more: {limestone: 15, sand and sandstone: 20, other: 217}, share that waits: "0.36, 0.40, 0.47 at 10, 50, 90 %, spread 0.041; Britain without chalk 0.059"}
+  what that leaves, test:   {basins: 143, two thirds or more: {limestone: 10, sand and sandstone: 29, other: 64}, spread: 0.049}
+  sealed: "9 limestone and 1 sandstone. It cannot speak of sandstone at all"
+  so untested: "chalk, German till, soft clay"
+3, arms:  # five, nothing refitted
+  same year: "the middle months of the build rivers. On build, of the blocks other than the river's own"
+  one outlet: "45 days, the engine as it is"
+  one share for all: "42 % waits 122 days, the rest leaves in its month. PUT IN for two outlets"
+  rule by rock: "rivers.RECORDED as it stands: limestone 51 %, sand and sandstone 52 %, other 36 % for 122 days"
+  rock shuffled: "the same shares dealt anew among the basins of the same country, 300 times, the mean miss of each river"
+  left out: "two outlets with the hold from the map. The sets have no height over the stream, it has failed twice, and it lost to `same year` on the British test gauges. My advice; if you want it, it runs with a hold of 150 mm as a sixth, told and not judged"
+4, marks, on build:
+  score: "as check 3.16: each month's miss and winter over summer, middle river. Ranges of 90 % over squares of 50 km, by gauge: 63 on build, 49 on test. Three river areas are too few to draw from, and neighbours and nested basins are alike"
+  a, the wait: "one share for all less one outlet, range clear of nought"
+  b, against knowing no place: "one share for all under `same year` in the middle river, and at 0.13 or less; winter over summer within 1.25 and three in four within 1.5"
+  c, rock: "rule by rock less rock shuffled, range clear of nought, on the 322 basins whose rock is known. And less one share for all, the same"
+  Denmark and Germany: each told apart; a mark is met only on both together
+  snow: >
+    wold melts by warmth. Snow is 15 % of the rain or more in 10 build basins and 16 in test, a tenth or more in 40 and 56. Whether a river has a spring peak from it cannot be said without flow.
+    Those of 15 % and more are run and told apart, not in the marks. 88 of 258 test basins lie over 600 m, 15 of 415 on build: the test is a harder, more Alpine country
+5, if it fails:
+  a or b fails: "two numbers may be set on build: one share and one time, for all rock. Grid: share 0.1 to 1 by 0.1, days 30, 45, 60, 90, 122, 180, 270. Set on half the blocks, by hash, and looked at on the other half"
+  c fails: "rock is dropped from the question. No shares by rock are set, as these basins could not show them right"
+  c holds and a or b fails: "shares for the three rocks and one time, four numbers"
+  then: "one freeze, and one reading of the test part. Sealed stays shut"
+6, what could be seen:  # from the scatter of British build rivers over areas, scaled by the count of blocks and the spread of the shares
+  a, wait against one outlet: "gap 0.09 in Britain, standard error about 0.01. Sure to be seen if it is there"
+  b, against the same year: "gap 0.006 in the mean and 0.022 in the middle river, standard error 0.008. It will likely NOT come clear of nought, so the mark asks no range. It is weak for that"
+  c, rock against shuffled: "least gain that would come clear: 0.0027 on build, 0.0038 on test. Expected, if Britain's holds: 0.002 to 0.003. Chance 0.3 to 0.5 on build, 0.3 to 0.4 on test"
+  so: "a miss on c says nothing against rock. Only chalk could settle it, and that means the French set"
+could the engine use it:
+  yes, on paper: "part of what leaves the soil goes to the stream in its month, and the rest to the one store, which empties in 122 days and not 45. No new store, no height, no map"
+  the level: "0.42 of the water for 122 days stands as high in the mean as all of it for 45: 51 to 45. So the mean table hardly moves, and floodplains and dry winters are not mended"
+  the swing: "a slower store fed by less water moves less in the year, and wold's wells already move a quarter to a third of what they should. This would mend rivers and make that worse. To be tried on opened wells before any engine work"
+getting the flow:
+  script: "experiments/rivers_abroad_get.py, NOT RUN. Reads build basins by name from the far packs, by byte ranges; the packs are never fetched whole. Weather and flow lie side by side in the same files, so `weather` drops the flow columns as it reads and writes months only. `flow` is shut without --go"
+  tests: "tests/test_rivers_abroad_get.py, on a made-up pack: test, sealed, undealt, unused, wrong-set and unknown basins are each refused before anything is opened; the flow does not come out with the weather"
+forecast:  # for build, before any flow
+  same year: "0.13 to 0.18"
+  one outlet: "0.18 to 0.25"
+  one share and rule by rock: "0.12 to 0.17, within 0.004 of each other"
+  a: nineteen in twenty
+  b: one in three. "The 0.13 comes from Britain; drier summers and drained Danish ground will not help"
+  c: one in three
+asked of hillwater:
+  - "is one share for all right in place of two outlets?"
+  - "is it worth running without chalk? I say yes, for a and b, and that c be told as weak from the start. Or wait for the French set"
+  - "read the script; then may `weather` run on build?"
