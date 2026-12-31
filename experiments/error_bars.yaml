@@ -76,3 +76,31 @@ result:  # stand-in unless marked; whole output in error_bars_bog.txt and error_
   place: "at like bog, one leak for all beats a leak by kind of ground by 4.7 points (-0.6 to 16.9). With the soils' unmapped scatter put back it does not, -1.8 (-5.4 to 7.2). Three of the 40 grown in full agree"
   one reading: "leaves 0.97 of the spread before the marks and 0.98 or more after. All nine kinds known for certain: 0.74 and 0.96"
   clay: "leak 0.62 of the variance of days within 40 cm and 0.83 within 70; depth of the layer 0.37 and 0.06. Left after the wells: 0.08 to 1.2 mm a day on 33 draws"
+
+second round, frozen before any bog is grown by it or any map read for it:
+  asked: "the way down as two resistances in a row, with no switch at 0.1 m and no ground called tight. An option of the engine, off by default"
+  rule: >
+    Peat h thick, its water standing the share f of it, over a mineral layer H = 0.35 m thick. Water between them unbroken: the flow is (f h + H) over both resistances. Where the layer would take more than the peat gives, the ground under the peat is not full
+    and the flow is f h over the peat's resistance alone. It is always the less of the two. The layer's resistance is H over the flow measured for its kind of ground
+  peat: "180 days at 0.2 m, so 1.1 mm a day when full; as much passes at any thickness from 0.1 to 0.4 m; then resistance grows by equal factors to 10,000 days at 1.6 m, and with thickness beyond. Tomassen et al. 2011, tables 9.2 and 9.3, by 2-evidence.md. Dutch, low confidence"
+  under 0.1 m: "NOTHING IS MEASURED. Topsoil with no peat passes `bare` mm a day; peat from 0 to 0.1 m goes from there to 1.1 by equal factors. Middle 33, the middle by ratio of 1.1 (seals at once) and 1,000 (does not hold water back)"
+  spread: "peat at 0.2 m 40 to 1,000 days, r; at 1.6 m 3,000 to 100,000, r (cores at the foot give 40,000 and more, whole bogs 16,000 to 40,000); bare 1.1 to 1,000, r"
+  judged arm: "every input at its middle: leak by kind of ground from the measured flows with clay till at 0.01 to 0.3, times exp(4 x tangent), no spread between soils; side flow 0.81 m a day, young soil 11.66 times; layer at 0.35 m; evaporation by the sun, rain as mapped; growth and litter as wold has them; 3 t/km2 washed; 14.5 degC; HadCM3. Seed 0. 20 steps, 20 years. Streams by each fifth's way to a hollow, as in the first round"
+  told beside it, not judged: "soils spread by 1.1 about the middle; bare at 1.1 and at 1,000; no warm limit; the shut floor on the same leaks"
+  marks:
+    amount: "deep bog 8.3 to 12.6 % of ground, 10.2 the target. By nation England 3.4, Wales 4.5, Scotland 23.0; each within a half: 1.7 to 5.1, 2.3 to 6.8, 17 to 29"
+    Wales: "9 or less where Scotland is 17 to 29"
+    place: "squares half deep, right in equal amount, by leak_rivals_deep.py: over 32, the best saved arm near the right amount by the coordinator's word; recomputed beside it"
+    dates: "85 % of the 208 dated peats in time, any fifth of nine squares; middle fifth told beside"
+  the edge, by hand:
+    sum: "1.1 mm a day is 400 mm a year. On open rock, gravel and head, peat can keep itself wet only over that; under 0.1 m it must first get through 33 to 1.1 mm a day"
+    asked: "squares over half gravel, head or open rock: at how much spare water a year does mapped deep peat pass a quarter of its share on the wettest such ground?"
+    forecast: "700 mm, not 400. Some deep peat on such ground stands under 400: the lowland mosses and fens, which other water feeds"
+  forecast:
+    loose ground: "in the judged arm still grows none: a bare soil that passes 33 mm a day never holds water, and litter on dry soil does not gather. The switch is then in `bare`, not cured. With bare at 1.1 it grows bog wherever spare water is over some 500 mm"
+    amount: "judged arm 6 %: England 1, Wales 5, Scotland 15. FAILS on Scotland"
+    Wales under 9 where Scotland is right: "half of the ensemble's draws, from under a third"
+    place: "28, FAILS"
+    dates: "60 %, FAILS"
+    ensemble: "deep bog 6 % (1 to 20). Leak of the mineral ground 0.35 of the variance from 0.41, bare and thin peat 0.25 together"
+    one reading: "of mineral leak still leaves 0.95 or more before the marks. A reading of thin peat itself leaves 0.93"
