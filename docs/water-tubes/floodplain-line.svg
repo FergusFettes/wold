@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="River on the left, hill on the right, silt over gravel, three short tubes, one long one, and a mark at the river." font-family="Helvetica, Arial, sans-serif">
+<title>A line of tubes across a floodplain</title>
+<rect x="0.0" y="0.0" width="960.0" height="560.0" fill="#fbf8f1" stroke="none" stroke-width="1" />
+<text x="30.0" y="40.0" font-size="22" fill="#1d1d1b" text-anchor="start" font-weight="bold">A line of tubes from the river to the foot of the hill</text>
+<text x="30.0" y="64.0" font-size="15" fill="#5c5a55" text-anchor="start">Heights are stretched. All tube tops are levelled to one mark, and the river is read to it too.</text>
+<polygon points="150.0,215.0 600.0,215.0 720.0,200.0 930.0,110.0 930.0,440.0 30.0,440.0 30.0,340.0 100.0,340.0" fill="#c9c6bf" />
+<polygon points="165.0,215.0 600.0,215.0 720.0,200.0 680.0,300.0 120.0,300.0" fill="#d9c4a0" />
+<polygon points="108.0,300.0 680.0,300.0 740.0,390.0 60.0,390.0" fill="#e3d3a4" />
+<polygon points="30.0,285.0 127.0,285.0 100.0,340.0 30.0,340.0" fill="#2f7fc4" />
+<polyline points="150.0,215.0 600.0,215.0 720.0,200.0 930.0,110.0" fill="none" stroke="#1d1d1b" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="165.0,226.0 420.0,224.0 690.0,222.0" fill="none" stroke="#4c7a3a" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="127.0,285.0 420.0,283.0 680.0,281.0" fill="none" stroke="#2f7fc4" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline points="127.0,285.0 300.0,262.0 500.0,240.0 700.0,218.0" fill="none" stroke="#c2452d" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<rect x="198.5" y="185.0" width="13.0" height="107.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<polyline points="195.5,239.0 201.5,239.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,239.0 214.5,239.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="195.5,247.0 201.5,247.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,247.0 214.5,247.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="195.5,255.0 201.5,255.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,255.0 214.5,255.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="195.5,263.0 201.5,263.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,263.0 214.5,263.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="195.5,271.0 201.5,271.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,271.0 214.5,271.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="195.5,279.0 201.5,279.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,279.0 214.5,279.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="195.5,287.0 201.5,287.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="208.5,287.0 214.5,287.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="413.5" y="185.0" width="13.0" height="107.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<polyline points="410.5,239.0 416.5,239.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,239.0 429.5,239.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410.5,247.0 416.5,247.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,247.0 429.5,247.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410.5,255.0 416.5,255.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,255.0 429.5,255.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410.5,263.0 416.5,263.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,263.0 429.5,263.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410.5,271.0 416.5,271.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,271.0 429.5,271.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410.5,279.0 416.5,279.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,279.0 429.5,279.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="410.5,287.0 416.5,287.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="423.5,287.0 429.5,287.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="633.5" y="185.0" width="13.0" height="103.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<polyline points="630.5,239.0 636.5,239.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="643.5,239.0 649.5,239.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="630.5,247.0 636.5,247.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="643.5,247.0 649.5,247.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="630.5,255.0 636.5,255.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="643.5,255.0 649.5,255.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="630.5,263.0 636.5,263.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="643.5,263.0 649.5,263.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="630.5,271.0 636.5,271.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="643.5,271.0 649.5,271.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="630.5,279.0 636.5,279.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="643.5,279.0 649.5,279.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="438.5" y="270.0" width="27.0" height="45.0" fill="#3b3a38" stroke="none" stroke-width="1" />
+<rect x="445.5" y="185.0" width="13.0" height="165.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<polyline points="442.5,329.0 448.5,329.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="455.5,329.0 461.5,329.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="442.5,337.0 448.5,337.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="455.5,337.0 461.5,337.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="442.5,345.0 448.5,345.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="455.5,345.0 461.5,345.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="70.0,200.0 70.0,340.0" fill="none" stroke="#1d1d1b" stroke-width="4" stroke-linejoin="round"/>
+<text x="70.0" y="190.0" font-size="14" fill="#1d1d1b" text-anchor="middle">river mark</text>
+<text x="205.0" y="172.0" font-size="14" fill="#1d1d1b" text-anchor="middle">1. near the bank</text>
+<text x="425.0" y="172.0" font-size="14" fill="#1d1d1b" text-anchor="middle">2. half way, with a long tube</text>
+<text x="645.0" y="172.0" font-size="14" fill="#1d1d1b" text-anchor="middle">3. by the hill</text>
+<text x="560.0" y="270.0" font-size="14" fill="#1d1d1b" text-anchor="start">silt</text>
+<text x="560.0" y="350.0" font-size="14" fill="#1d1d1b" text-anchor="start">gravel</text>
+<text x="845.0" y="330.0" font-size="15" fill="#1d1d1b" text-anchor="start">hill</text>
+<polyline points="30.0,457.0 75.0,457.0" fill="none" stroke="#4c7a3a" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="85.0" y="462.0" font-size="15" fill="#1d1d1b" text-anchor="start">Its own rain: level near the surface in winter, no tie to the river. The long tube goes its own way.</text>
+<polyline points="30.0,484.0 75.0,484.0" fill="none" stroke="#2f7fc4" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="85.0" y="489.0" font-size="15" fill="#1d1d1b" text-anchor="start">The river: level near the river's, and moves with it at every tube.</text>
+<polyline points="30.0,511.0 75.0,511.0" fill="none" stroke="#c2452d" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<text x="85.0" y="516.0" font-size="15" fill="#1d1d1b" text-anchor="start">The hill: highest by the hill, falling to the river, and over the river all year.</text>
+<text x="30.0" y="545.0" font-size="15" fill="#5c5a55" text-anchor="start">One rule in wold today: each floodplain lives on its own rain.</text>
+</svg>
