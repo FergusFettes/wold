@@ -291,7 +291,7 @@ class MapGround:
         if self.peat_pet == "pet_peat" and getattr(weather, "peat_evaporation", None) != peat_by:
             raise ValueError(f"the peat keeps evaporation by {peat_by}, and the weather brings none by {peat_by} beside its own: aged(..., peat_evaporation={peat_by!r})")
         if grown is not None and not peat_evaporation and by not in (None, peat_by):
-            raise ValueError(f"the peat was grown on evaporation by {peat_by}, and the weather has it by {by}; peat_evaporation='own' lets each keep its own")
+            raise ValueError(f"the peat was grown on evaporation by {peat_by}, and the {'weather' if weather is not None else 'ground'} has it by {by}; peat_evaporation='own' lets each keep its own, with a weather by aged(..., peat_evaporation={peat_by!r}); evaporation={peat_by!r} has all by the one")
         near = tuple(v * every + every // 2 for v in self.at)
         if squares is not None:
             self.grid = Window(*land.shape, 0, 0, *land.shape, land, square_m)
@@ -489,7 +489,7 @@ class MapGround:
         new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path")}
         if odd := [k for k, v in new.items() if (v is None) != (k not in was)]:
             raise ValueError(f"the run had {', '.join(sorted(was))}; see to {', '.join(odd)}")
-        how = {"shore": False} | settings["how"]  # it is written down only where it was on
+        how = {"shore": False} | ({"evaporation": "warmth"} if weather is None else {}) | settings["how"]  # written down only where the shore was on, and the evaporation not by warmth
         out = cls(new.pop("store"), how.pop("bounds"), **new, **how)
         now = out.settings()["given"]
         if odd := [k for k in was if {**now[k], "path": 0} != {**was[k], "path": 0}]:

@@ -127,7 +127,7 @@ STREAMS = {
     "next_east": ("cells", "for cells with a stream of their own: how far east the next such cell lies that this stream runs into. nan elsewhere, and where the stream ends or leaves the box and its margin of a kilometre"),
     "next_south": ("cells", "how far south the next one lies"),
 }
-MORE = ("units", "parts", "convergent", "valleys", "streams", "depth_class", "sun")
+MORE = ("units", "parts", "convergent", "valleys", "streams", "depth_class")
 COASTS = ("next", "carried")
 MARGIN_M, STREAMS_MARGIN_M = 1000, 5000  # fine ground about a box; the least with which its streams are the same wherever its edge lies
 
@@ -618,7 +618,7 @@ def recut(was: str | Path, out: str | Path, raw: Raw | None = None, profile: str
     old = store.load_manifest(was, profile)
     if "call" not in old:
         raise ValueError(f"{was} was cut before stores kept their settings")
-    how = dict(old["call"])
+    how = {"sun": False} | old["call"]  # a store from before the sun was laid has none
     if not how.pop("by_basin"):
         scratch = None
     elif scratch is None:
@@ -659,6 +659,8 @@ def with_sun(was: str | Path, out: str | Path, raw: Raw | None = None, profile: 
     m["code"] = {"before": m.get("code"), "sun": code()}
     with store.replacing(out) as new:
         shutil.copytree(was, new, dirs_exist_ok=True)
+        for p in (new, *new.iterdir()):  # the old store may be kept from being written to
+            p.chmod(p.stat().st_mode | 0o200)
         there = {(b["row"], b["col"]) for b in m["blocks"]}
         for r, c, rs, cs, block in _windows(g, m["block_cells"]):
             if (r, c) in there:
@@ -676,8 +678,8 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
         floodplain: str = "path", scratch: str | Path | None = None, heights: str = "water", bank: dict | None = None,
-        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = (), more: Sequence[str] = (), margin: float = MARGIN_M, coast: str = "next", width_rule: str = "hey") -> dict:
-    """Write `<out>/<profile>/` and return its manifest."""
+        follow: str = "arrows", beds: str = "even", bands: Sequence[float] = (), more: Sequence[str] = (), margin: float = MARGIN_M, coast: str = "next", width_rule: str = "hey", sun: bool | None = None) -> dict:
+    """Write `<out>/<profile>/` and return its manifest. `sun`: lay evaporation by the sun beside that by warmth; if not said, wherever the Met Office's grids come first, which is Britain."""
     t0 = time.perf_counter()
     raw = raw or Raw.default()
     region, plan = plan_sources(grid, region, use)
@@ -694,6 +696,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         raise ValueError(f"the margin is {MARGIN_M} m or more, and no other in a cut split by basin")
     if "streams" in more and scratch is None and margin < STREAMS_MARGIN_M:
         raise ValueError(f"with less fine ground about the box its streams change as the box is moved: give a margin of {STREAMS_MARGIN_M} m or more")
+    sun = plan["climate"][:1] == ["hadukgrid"] if sun is None else sun
     if coast not in COASTS:
         raise ValueError(f"coast is one of {', '.join(COASTS)}, not {coast!r}")
     if coast == "carried" and (plan["climate"][:1] != ["hadukgrid"] or context is not None or margin > MARGIN_M):
@@ -716,11 +719,11 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
             raise FileExistsError(f"{root} already holds a store; pass overwrite to replace it")
 
     call = {"region": region, "use": use or {}, "habitat_preset": habitat_preset, "terrain": terrain, "context": context and {"crs": context.crs, "res": context.res, "bounds": list(context.bounds)}, "block": block,
-            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "width_rule": width_rule, "bands": list(bands), "by_basin": scratch is not None, "more": sorted(more), "margin": margin, "coast": coast}  # fmt: skip
+            "water": water, "floodplain": floodplain, "heights": heights, "bank": bank or {}, "follow": follow, "beds": beds, "width_rule": width_rule, "bands": list(bands), "by_basin": scratch is not None, "more": sorted(more), "sun": sun, "margin": margin, "coast": coast}  # fmt: skip
     raw.reach = grid
     raw.used.clear()
     wins = list(_windows(grid, block))
-    parts = [ground_block(raw, g, plan, water, "units" in more, "depth_class" in more, coast, "sun" in more) for *_, g in wins]
+    parts = [ground_block(raw, g, plan, water, "units" in more, "depth_class" in more, coast, sun) for *_, g in wins]
     names = [k for k in (*STATIC, *CLIMATE_FIELDS) if k in parts[0][0]]
     full = {}
     for k in names:
@@ -764,7 +767,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
                 extra["enum"] = SOIL_TEXTURE
             declare(k, "static", *STATIC[k], ok, share, **extra)
     for k, (units, note) in (STATIC | CLIMATE_FIELDS).items():
-        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake") and ("depth_class" in more or k != "depth_class") and ("sun" in more or k != "pet_sun"):
+        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake") and ("depth_class" in more or k != "depth_class") and (sun or k != "pet_sun"):
             fields[k] = {"group": "static" if k in STATIC else "climate", "units": units, "status": "missing", "land_coverage": 0.0, "sources": {},
                          "note": f"no source selected for this box: {note}"}
 

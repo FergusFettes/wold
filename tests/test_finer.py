@@ -17,7 +17,7 @@ BOX, N = (0, 0, 2000, 1000), 10  # two squares side by side, cells of 100 m
 
 def store(ny, nx, share, high):
     full = lambda v: np.full((ny, nx, 12), v)  # noqa: E731
-    return {"site_fraction[class]": share, "pr": full(90.0), "pet": full(40.0), "tas": full(9.0), "elevation": high, "soil_depth[class]": np.ones((ny, nx, 3)), "base_status[class]": np.full((ny, nx, 3), 0.4),
+    return {"site_fraction[class]": share, "pr": full(90.0), "pet": full(40.0), "pet_sun": full(40.0), "tas": full(9.0), "elevation": high, "soil_depth[class]": np.ones((ny, nx, 3)), "base_status[class]": np.full((ny, nx, 3), 0.4),
             "hill_lift[class]": np.zeros((ny, nx, 3)), "rsds": full(5.0)}  # fmt: skip
 
 
@@ -31,7 +31,7 @@ def made(monkeypatch):
     coarse = np.array([[[0, 0.3, 0.7], [0.1, 0, 0.9]]])
     f = {"squares": store(1, 2, coarse, np.array([[4.5, 14.0]])), "cells": store(N, 2 * N, fine, high) | {"part_slope": np.tile(np.arange(2.0 * N)[None, :, None] + 1, (N, 1, 5))}}
 
-    def read(path, bounds, r, c):
+    def read(path, bounds, r, c, **how):
         one = np.ones((len(r), 3))
         return Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), f["squares"]["site_fraction[class]"][r, c], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"), elevation=f["squares"]["elevation"][r, c], hill_lift=f["squares"]["hill_lift[class]"][r, c]), {k: v[r, c] for k, v in f["squares"].items()}
 
@@ -47,7 +47,7 @@ def made(monkeypatch):
     peat[1:, 0, :2], peat[2:, 1, 0] = 0.5, 0.5  # two parts of the left square from 300 years ago, one of the right from 200
     open_ = Places(["a", "b"], ["lower_slope"], one, one * 0.5, one * 5.0, one * 0, np.full((2, 1), "loam"), bog=np.zeros((2, 1), bool), to_channel=np.array([100.0, 100]), slope=one * 0.05, tight=np.ones((2, 1), bool))
     grown = Grown(400, np.array([400, 300, 200, 100]), peat, np.zeros((4, 2)), open_, way=np.full((2, 5), 100.0), tan=np.full((2, 5), 0.05), label="made up")
-    return f, lambda with_peat=True, **more: exchange.MapGround("squares", BOX, water_steps=1, grown=grown if with_peat else None, **more)
+    return f, lambda with_peat=True, **more: exchange.MapGround("squares", BOX, water_steps=1, grown=grown if with_peat else None, **({"evaporation": "warmth"} if with_peat and "weather" not in more else {}), **more)
 
 
 def test_parts_of_a_square_go_to_its_cells_in_the_order_they_drain():
@@ -263,16 +263,16 @@ def test_cells_refuse_a_past_year_after_loading(made, tmp_path):
 def test_cells_name_the_evaporation_of_their_squares(made):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     named = lambda climate=None, **w: FineGround(made[1](False, **w), "cells", BOX, climate=climate).pet_form  # noqa: E731
-    assert named() == named(weather=known("warmth")) == "runs" and named(known("sun"), weather=known("sun")) == "sun"
+    assert named() == named(known("sun"), weather=known("sun")) == "sun" and named(evaporation="warmth") == named(known("warmth"), weather=known("warmth")) == "runs"
 
 
 def test_cells_refuse_another_evaporation_than_their_squares(made):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     lay = lambda squares, cells: FineGround(made[1](False, weather=squares), "cells", BOX, climate=cells)  # noqa: E731
-    for squares, cells in ((known("sun"), None), (known("sun"), known("warmth")), (known("warmth"), known("sun")), (None, known("sun"))):
+    for squares, cells in ((known("sun"), known("warmth")), (known("warmth"), known("sun")), (None, known("warmth"))):
         with pytest.raises(ValueError, match="evaporation by"):
             lay(squares, cells)
-    for squares, cells in ((None, None), (known("sun"), known("sun")), (known(None), None), (known("sun"), known(None))):  # of a caller's own weather nothing is known
+    for squares, cells in ((None, None), (None, known("sun")), (known("sun"), known("sun")), (known(None), None), (known("sun"), known(None))):  # of a caller's own weather nothing is known
         lay(squares, cells)
 
 
@@ -288,11 +288,11 @@ def test_a_window_through_time_takes_one_evaporation_for_squares_and_cells(monke
     monkeypatch.setattr(finer, "fetch", lambda *a: types.SimpleNamespace(fields=store(1, 1, np.ones((1, 1, 3)), np.ones((1, 1))) | {"land_fraction": 1}))
     monkeypatch.setattr(FineGround, "__init__", lambda self, *a, **k: None)
     go = lambda **k: FineGround.through_time("squares", "cells", BOX, inputs="a", bogs="b", lines="c", start=100, raw=object(), **k)  # noqa: E731
-    go()
-    go(evaporation="sun", peat_evaporation="own")
+    go(evaporation="warmth")
+    go(peat_evaporation="own")
     assert asked == [("squares", {"evaporation": "warmth", "peat_evaporation": None}), ("cells", {"evaporation": "warmth"}),
                      ("squares", {"evaporation": "sun", "peat_evaporation": "warmth"}), ("cells", {"evaporation": "sun"})]  # fmt: skip
-    assert [k["peat_evaporation"] for k in laid if k] == [None, "own"]
+    assert [k["peat_evaporation"] for k in laid if "weather" in k] == [None, "own"] and [k["evaporation"] for k in laid if "weather" not in k] == ["warmth", "sun"]
 
 
 def test_cells_are_ground_to_live_on_and_say_where_they_lie(made):
@@ -325,3 +325,10 @@ def test_cells_take_the_stores_evaporation_that_their_squares_go_by(made):
     del f["cells"]["pet_sun"]
     with pytest.raises(ValueError, match="no evaporation by the sun"):
         FineGround(squares(False, weather=known), "cells", BOX)
+
+
+def test_grown_peat_stops_a_usual_run_until_it_is_told(made):
+    grown = made[1]()._given["grown"]
+    with pytest.raises(ValueError, match="peat_evaporation='own'.*evaporation='warmth'"):
+        exchange.MapGround("squares", BOX, water_steps=1, grown=grown)
+    exchange.MapGround("squares", BOX, water_steps=1, grown=grown, evaporation="warmth")

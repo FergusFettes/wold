@@ -21,8 +21,9 @@ def ground(monkeypatch):
     f = {"site_fraction[class]": share, "pr": np.full((2, 3, 12), 60.0), "pet": np.full((2, 3, 12), 55.0), "tas": np.full((2, 3, 12), 9.0), "elevation": np.arange(6.0).reshape(2, 3),
          "soil_depth[class]": np.ones((2, 3, 3)), "base_status[class]": np.full((2, 3, 3), 0.4), "hill_lift[class]": np.tile([0.0, 0.0, 0.1], (2, 3, 1)),
          "rsds": np.tile(np.arange(12.0), (2, 3, 1))}  # fmt: skip
+    f["pet_sun"] = f["pet"]
 
-    def read(store, bounds, r, c):
+    def read(store, bounds, r, c, **how):
         one = np.ones((len(r), 3))
         p = Places([f"{i}_{j}" for i, j in zip(r, c, strict=True)], list(NAMES), one * [0, 1 / 3, 2 / 3], one * 0.6, one * [0, 0.5, 9], one * 0.2, np.full(one.shape, "loam"), elevation=f["elevation"][r, c])
         return p, {k: v[r, c] for k, v in f.items()}
@@ -445,7 +446,7 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
     from wold.rivernet import Net, lots
 
     n, read, down = 5, exchange.read_cells, np.full(5, -1)
-    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (replace(p, sea=np.where(np.arange(n) == 1, -0.2, np.nan)), f))(*read(*a)))
+    monkeypatch.setattr(exchange, "read_cells", lambda *a, **k: (lambda p, f: (replace(p, sea=np.where(np.arange(n) == 1, -0.2, np.nan)), f))(*read(*a, **k)))
     monkeypatch.setattr(exchange, "net", lambda *a: Net(down, *lots(down), np.zeros((n, 12)), np.zeros(n, bool)))
     lines = tmp_path / "lines.npz"
     np.savez(lines, cell=[0], down=[0], area_km2=[0], flow=[0])
@@ -466,7 +467,7 @@ def test_by_the_shore_the_sea_holds_water_up_and_follows_the_century(monkeypatch
     assert held[1] < 9.25 < free[1] - 0.2 and np.array_equal(np.delete(held, 1), np.delete(free, 1))
     one = np.ones((n, 1))
     open_ = Places([str(i) for i in range(n)], ["lower_slope"], one, 0.5 * one, 5 * one, 0 * one, np.full((n, 1), "loam"), to_channel=np.full(n, 400.0), slope=0.01 * one, tight=np.ones((n, 1), bool))
-    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (p, f | {"elevation": (p.area * p.height).sum(-1) + 0.1, "land_fraction": np.ones(n)}))(*read(*a)))  # streams 0.1 m over the sea
+    monkeypatch.setattr(exchange, "read_cells", lambda *a, **k: (lambda p, f: (p, f | {"elevation": (p.area * p.height).sum(-1) + 0.1, "land_fraction": np.ones(n)}))(*read(*a, **k)))  # streams 0.1 m over the sea
 
     class Sea:
         def __call__(self, age):
@@ -654,7 +655,7 @@ def test_weather_brings_evaporation_beside_for_the_peat(monkeypatch):
 def test_roots_draw_on_bare_chalk_and_on_nothing_else(ground, monkeypatch):
     whole, fetched = exchange.read_cells, exchange.fetch().fields
     fetched["superficial_class"] = np.array([[0, 1, 0], [0, 0, 0]])
-    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (exchange.replace(p, rock=["chalk", "chalk", "mudstone_shale", "chalk", "limestone"]), f))(*whole(*a)))
+    monkeypatch.setattr(exchange, "read_cells", lambda *a, **k: (lambda p, f: (exchange.replace(p, rock=["chalk", "chalk", "mudstone_shale", "chalk", "limestone"]), f))(*whole(*a, **k)))
     g = ground(1, deep=True)
     assert (g.engine._free > 0).tolist() == [[False, False, on] for on in (True, False, False, True, False)] and g._how["deep"] and "deep" not in ground(1)._how
     assert np.array_equal(ground(1).engine.cap[1], g.engine.cap[1]) and g.engine.cap[0, 2] == 370
@@ -665,7 +666,7 @@ def test_clay_and_sand_have_two_ends_and_two_covers(ground, monkeypatch):
     fetched["superficial_class"], fetched["drift_unit"] = np.array([[0, 0, 1], [0, 2, 0]]), np.array([[0, 0, exchange.DRIFT_UNITS.index("clayey_till")], [0, 2, 0]])
     fetched["rock_unit"] = np.full((2, 3), exchange.ROCK_UNITS.index("older_hard_rock"))
     fetched["rock_unit"][0, 1] = exchange.ROCK_UNITS.index("soft_clay")
-    monkeypatch.setattr(exchange, "read_cells", lambda *a: (lambda p, f: (exchange.replace(p, rock=["chalk"] + ["mudstone_shale"] * 4), f))(*whole(*a)))
+    monkeypatch.setattr(exchange, "read_cells", lambda *a, **k: (lambda p, f: (exchange.replace(p, rock=["chalk"] + ["mudstone_shale"] * 4), f))(*whole(*a, **k)))
     g = ground(1, deep="high")
     assert g.engine.cap[:, 2].tolist() == [370, 290, 290, 90, 180]
     g.engine.accept(np.ones((1, 5, 3)))
@@ -717,7 +718,7 @@ def test_thin_soil_lies_on_bare_chalk_and_limestone_alone(ground, monkeypatch):
     f["superficial_class"] = np.full((2, 3), float(SUPERFICIAL.index("none_mapped")))
     f["superficial_class"][1, 0] = SUPERFICIAL.index("till")
     read = exchange.read_cells
-    monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c: (lambda p, g: (dataclasses.replace(p, rock=[rock[i][j] for i, j in zip(r, c, strict=True)]), g))(*read(s, b, r, c)))
+    monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c, **k: (lambda p, g: (dataclasses.replace(p, rock=[rock[i][j] for i, j in zip(r, c, strict=True)]), g))(*read(s, b, r, c, **k)))
     with pytest.raises(ValueError, match="depth_class"):
         ground(1, thin=True, deep=True)
     f["depth_class"] = np.full((2, 3), float(DEPTH_CLASS.index("shallow")))
@@ -768,7 +769,7 @@ def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypat
     f = exchange.fetch().fields
     f |= {"rock_unit": np.full((2, 3), float(ROCK_UNITS.index("soft_clay"))), "drift_unit": np.zeros((2, 3)), "superficial_class": np.full((2, 3), float(SUPERFICIAL.index("none_mapped")))}
     read = exchange.read_cells
-    monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c: (lambda p, g: (dataclasses.replace(p, rock=["clay"] * len(r)), g))(*read(s, b, r, c)))
+    monkeypatch.setattr(exchange, "read_cells", lambda s, b, r, c, **k: (lambda p, g: (dataclasses.replace(p, rock=["clay"] * len(r)), g))(*read(s, b, r, c, **k)))
     bog = np.zeros((10, 5, 5))
     bog[1:, 0, :2], bog[5:, 2] = 0.6, 1.2
     if snow != "month_mean":
@@ -838,8 +839,8 @@ def test_a_past_year_is_refused_and_the_water_left_as_it_was(ground, tmp_path, m
 def test_the_ground_names_its_evaporation_for_the_trees(ground):
     known = lambda by: type("Known", (), {"evaporation": by, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     named = lambda w: exchange.MapGround("store", (2000, 4000, 5000, 6000), weather=w).pet_form  # noqa: E731
-    assert named(None) == named(known("warmth")) == "runs"
-    assert named(known("sun")) == "sun"  # FAO-56 evaporation has its own fitted slopes (experiments/drought_line_ends_sun.yaml)
+    assert named(known("warmth")) == "runs"
+    assert named(None) == named(known("sun")) == "sun"  # FAO-56 evaporation has its own fitted slopes (experiments/drought_line_ends_sun.yaml)
     assert named(known(None)) is None and named(known("another")) is None and ground(1).pet_form is None  # of a caller's own weather nothing is known
 
 

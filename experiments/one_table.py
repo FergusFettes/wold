@@ -77,7 +77,7 @@ def run(what) -> str:
     if engine:
         from dataclasses import replace
 
-        p, _ = read_cells(er.STORE, BRITAIN, row, col)
+        p, _ = read_cells(er.STORE, BRITAIN, row, col, evaporation="warmth")  # tells bog from fen in the store; the air is by the sun
         got = {"45 days": er.sent(Engine(replace(p, to_channel=to_channel(er.NETWORK, np.c_[row, col])), ["detailed"], ["simple"], ["off"], cover="grass", **how), (tas, pr, pet), years)}
     else:
         off = rivers.soil_runoff(tas, pr, pet, years=years, **how)

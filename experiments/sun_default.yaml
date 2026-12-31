@@ -1,0 +1,51 @@
+# The default evaporation goes from warmth to the sun. Forecast and marks, frozen 31 December 2026 before the default is moved in any run. The plan is one_evaporation.yaml
+status: done
+decided: "Fergus, 31 December 2026: one improved evaporation method. This file is not whether, but what must hold before it lands"
+candidate: "83ee633, with the changes below and no other"
+not opened until: "perch-fix's trees by the sun pass their own marks (weald, brief weald-sun) and hillwater has run them again. If they fail, this stops"
+
+changes:
+  code: "sources.climate.USUAL to `sun`, from which rivers.cut takes `recorded`; the `release` profile in settings.py; a British cut lays `pet_sun` without being asked"
+  store: "`wold sun` on the store the release uses and on gb-01851de, which scripts/same.py reads"
+  words: "chapters 4, 5, 6, 8, 13 and 14, LIMITS, release.MAP_FAULTS, public.md, tile-format.md; scripts/same.json written anew"
+  not changed: "any number of the water, a cover, the peat rules, the river lines on file, stream widths, a check or its mark"
+
+what stops for someone who names nothing:  # wanted: a stop with a reason, no silent warmth
+  published data: "v1 on the hub is a cut without `pet_sun`, so wold.britain() stops. EITHER a new version of the data goes out with the code, OR the merge waits for it. Fergus's to say, as it publishes"
+  grown peat: "all of it is grown on warmth, so a run with it stops until told peat_evaporation='own', and a weather by aged() until told peat_evaporation='warmth'. No default is made of it: it is the exception, and should be seen"
+  outside Britain: "a cut there has no sun; warmth by name"
+  old saved runs: "one that names no evaporation had warmth. It must be refused or read as warmth, never taken up by the sun"
+
+marks, all to be met or the default stays:
+  1 the same water: "a run that names nothing gives, to the bit, what evaporation='sun' gives at 83ee633, for MapGround, FineGround, average_water and stream.limits"
+  2 the way back: "evaporation='warmth' gives, to the bit, what a run that names nothing gives at 83ee633. scripts/same.py told warmth: all eight pieces the same"
+  3 nothing else moves: "scripts/same.py told nothing: joined, nation and site differ. cut differs by the field pet_sun and by no other. peat, climates, rivers and gates are the same"
+  4 every stop above is a stop: "a test each, with the way out in its words"
+  5 checks: "no check that passes now fails. 2.2 keeps warmth by name and its digit. Test halves already spent are not scored again for this, and no shut data is opened"
+  6 trees: "perch-fix's marks, as run again by hillwater"
+  7 books: "water and bases to 1e-7, full suite, ruff, ty"
+
+forecast:
+  marks 1 to 5 and 7: met
+  "2.4, on its build half": "79.2 % both ways, as known"
+  water given to trees, told and not judged:  # nation, one average year, the slope's level in June to August, sun less warmth, middle square
+    over 1,500 mm of rain: "nearer the surface, by 0 to 0.10 m"
+    under 800 mm: "within 0.05 m either way"
+  known costs, which stay: "floodplains in summer 0.42 to 0.52 m off over five sites; Wicken's usual year 0.07 to 0.18 (sun_wet_ground.yaml)"
+  known gains: "the year's evaporation over 300 m 1.18 to 0.99 of the stations'; soil moisture 0.929 to 0.960 alike; rivers within a tenth 32 to 48 % (sun_for_fergus.yaml)"
+seen before: "every number under known and 2.4. New are marks 1 to 4 and the national water; trees are forecast in weald's own record"
+
+result:  # 31 December 2026, after weald's trees passed; experiments/sun_default.py, scripts/same.py
+  1 the same water: "MET. Told nothing now, and told `sun` at 83ee633: MapGround, FineGround, average_water and stream.limits the same to the bit"
+  2 the way back: "MET. same.py told warmth: all eight pieces the same. It keeps both sets of digits from here on"
+  3 nothing else moves: "MET. Told nothing, joined, nation and site differ, and cut by pet_sun alone; peat, climates, rivers and gates are the same"
+  4 every stop above is a stop: "MET, a test each. One stop was found that should not have been: FineGround.through_time told warmth stopped on an old store. Mended"
+  5 checks: "MET. Two files in checks/ take the default, engine_rivers.py (3.16) and two_years.py (3.17), and would have stopped on their old store. Both now name warmth for telling bog from fen, which is all they took from it, and keep their digits. No check was scored again"
+  6 trees: "MET, by perch-fix's marks and hillwater's rerun of four of 66 runs, the same"
+  7 books: "MET: full suite, ruff, ty; bog_water and the sun together within 1e-7"
+  water given to trees, told and not judged:  # slopes, June to August, sun less warmth, 10th, middle and 90th percentile, m
+    under 800 mm of rain: "+0.01, +0.03, +0.07: as forecast, a little drier"
+    800 to 1,500: "-0.03, +0.01, +0.05"
+    over 1,500: "-0.19, -0.08, -0.02: as forecast, wetter"
+  data v2: "v1's 80 tiles and river lines to the bit, and 20 tiles of pet_sun. The old code reads it as it reads v1; the new code told warmth gives v1's digits"
+so: "the default may move, once v2 is on the hub"

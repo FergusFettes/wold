@@ -12,7 +12,7 @@ Temperature uses the first formula and rain the second; evaporation is treated i
 
 **Rain varies from year to year as much as gauges show.** At seven British stations kept back for testing, the spread between years in the grid's half-year rain is 0.97 to 0.99 of the gauge's. For TerraClimate, another data set, it is 0.80 to 0.87 (`experiments/rain_grid.py`). These gauges are probably among those that the grid is made from.
 
-*What this leaves out:* there are never years worse than those on record, and dry years do not come in groups more than chance would give (`GAP 16`). TerraClimate's evaporation is Penman-Monteith, and its departures are applied to a Thornthwaite mean (`GAP 12`).
+*What this leaves out:* there are never years worse than those on record, and dry years do not come in groups more than chance would give (`GAP 16`). The departures of evaporation are of the Penman-Monteith kind, so a run that asks for Thornthwaite's mean, and peat grown through time, mix two kinds (`GAP 12`).
 
 ### 6.2 The year's strongest gust
 

@@ -4,13 +4,13 @@ None of these rules is a default. Each entry says what the rule gave and why it 
 
 ### 13.1 Evaporation and rain
 
-**Evaporation from sunshine, humidity, wind and temperature** (FAO-56, `--evaporation sun`, `sun_soil`).
+**Evaporation from sunshine, humidity, wind and temperature** (FAO-56). *Taken up as the default for water on 31 December 2026 (`sun_default.yaml`); it stays off for peat grown through time.*
 
 - *In its favour.* It gives yearly evaporation within 7 % at 50 weather stations at every height, where Thornthwaite's formula is up to 18 % too high on hills. Yearly river flow comes within a tenth of the measured value at 48 % of the gauges of the development set, up from 32 %.
-- *Why it is off.* Bogs grown with it spread too far (`evaporation_peat.yaml`). The standard bog rules then put bog on 35 % of ground instead of 28 %, and the second set on 22.5 % instead of 15.4 %, where 17.2 % is mapped. Nearly all of the rise is in the north.
+- *Why it is off for peat.* Bogs grown with it spread too far (`evaporation_peat.yaml`). The standard bog rules then put bog on 35 % of ground instead of 28 %, and the second set on 22.5 % instead of 15.4 %, where 17.2 % is mapped. Nearly all of the rise is in the north.
 - *A second fault behind it.* Thornthwaite's excess had hidden another error. On northern hills the median distance to a stream is 408 m in wold, where it is 132 m on the map. The bogs' own loss of water to the air is not the cause. With both errors corrected, the second set of rules covers 17.7 to 18.4 % of ground, about the right amount. But its bogs are no better located than the wettest squares. Improving that will need water held in the soil above the rock (`GAP 29`, `north_bogs.yaml`).
 - *Effect on trees.* This is not an obstacle. Over 300 years and three random seeds, weald's woods changed by more than chance only at Rannoch: pine from 6.4 to 5.1 m² a hectare, alder from 0.7 to 2.4, oak from 2.4 to 3.0. With the corrected fen rule (5.4) the two formulas do equally well at the wells, and soil moisture at 43 stations follows the year better, with a correlation of 0.96 against 0.93 (`evaporation_again.yaml`).
-- *Where it can be used.* It is available as an option for water alone.
+- *What it costs.* Summer water on floodplains fits worse: 0.52 m off over five sites, against 0.42 (`sun_wet_ground.yaml`).
 
 **Wider variation of rain between years** (`--rain-swing`). It corrects TerraClimate's spread at gauges. It is not needed with the Met Office's grid, and is up to a fifth too wide where the spread was already right (`rain_swing.yaml`).
 

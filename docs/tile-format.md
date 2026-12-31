@@ -59,7 +59,8 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `depth_to_bedrock` | m | | only if a source for it was asked for |
 | `soil_depth` | m | | **prior**: `1.5 exp(-slope / 20 deg)`. No soil survey is behind it |
 | `tas`, `pr` | degC, mm/month | 12 | monthly means; `period` says of when |
-| `pet` | mm/month | 12 | potential evaporation, Thornthwaite and Mather 1957, from `tas` and latitude. ForClim's drought tolerances assume it |
+| `pet` | mm/month | 12 | potential evaporation, Thornthwaite and Mather 1957, from `tas` and latitude. ForClim's drought tolerances assume it. Runs use it only where told `evaporation="warmth"` |
+| `pet_sun` | mm/month | 12 | potential evaporation of short grass, Penman-Monteith (FAO-56 eq. 6), from the Met Office's averages of warmth, daily range, sun, damp and wind. What runs use. British cuts only; an older store gains it by `wold sun` |
 | `pet_hargreaves` | mm/month | 12 | potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from `tas`, `dtr` and latitude |
 | `dtr` | K | 12 | mean daily maximum less mean daily minimum |
 | `rsds` | MJ/m2/day | 12 | sunshine on a level surface. Some 4 % over what the Met Office's hours of sun give for Britain, most in spring (experiments/sunshine_check.yaml). CHELSA v2.1 only; `missing` under CHELSA-TraCE21k |

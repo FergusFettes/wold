@@ -3,6 +3,7 @@
 uv run python scripts/same.py            compares with scripts/same.json, and names each piece and field that differs
 uv run python scripts/same.py --write    keeps today's fingerprints, for a change that is meant to change results
 uv run python scripts/same.py PIECE ...  only these pieces
+WOLD_SAME_BY=warmth uv run ...           told evaporation by warmth throughout; its fingerprints are kept apart
 
 Needs the national stores under WOLD_OUT and the raw files under WOLD_RAW_PATH, so it is for the machine that has them. In a worktree, start it from the checkout
 that does, for data/raw and the climates' extracts, out/snapshots-britain-*.npz and out/modern-step.npz, are looked for under the folder the run starts in:
@@ -26,7 +27,9 @@ from pathlib import Path
 import numpy as np
 
 OUT = Path(os.environ.get("WOLD_OUT", "out"))
-STORE = OUT / "gb-01851de/natural"
+STORE = OUT / "gb-01851de-sun/natural"  # gb-01851de with evaporation by the sun laid in it: `wold sun`
+WARMTH = os.environ.get("WOLD_SAME_BY") == "warmth"  # everything told evaporation by warmth, which must keep the digits it had while it was the default
+ASK = {"evaporation": "warmth"} if WARMTH else {}
 LINES = OUT / "rivers/britain-280331b6.npz"
 SQUARES, PEAT = OUT / "peat-nation/in-sea-open.npz", OUT / "nation-sea-open/out/peat-nation/nation-sea-open.npz"
 KEPT = Path(__file__).with_suffix(".json")
@@ -45,10 +48,10 @@ def joined():
     from wold.exchange import Dealt, MapGround, aged
     from wold.history.grown import Grown
 
-    start, at = 7000, MapGround(STORE, TILE)
+    start, at = 7000, MapGround(STORE, TILE, **ASK)
     rows, columns = at.at[0] + at.grid.y0, at.at[1] + at.grid.x0
-    weather = Dealt(raw(), rows, columns, np.full((len(rows), 12), 7.0), aged(STORE, TILE, at.at, start, raw()), 4, seed=3)
-    g = MapGround(STORE, TILE, weather=weather, water_steps=4, grown=Grown.read(SQUARES, PEAT, rows, columns, start, bare=True), rivers=LINES, storms=1)
+    weather = Dealt(raw(), rows, columns, np.full((len(rows), 12), 7.0), aged(STORE, TILE, at.at, start, raw(), **(ASK or {"peat_evaporation": "warmth"})), 4, seed=3)
+    g = MapGround(STORE, TILE, weather=weather, water_steps=4, grown=Grown.read(SQUARES, PEAT, rows, columns, start, bare=True), rivers=LINES, storms=1, peat_evaporation=None if WARMTH else "own")
     out, rng = {f"static {k}": v for k, v in g.static().items()}, np.random.default_rng(1)
     for year in range(4):
         out |= {f"year {year} {k}": v for k, v in g.forcing(range(year, year + 1)).items()}
@@ -61,7 +64,7 @@ def nation():
     from wold.exchange import MapGround
     from wold.history.guard import BRITAIN
 
-    return MapGround(STORE, BRITAIN, rivers=LINES, shore=False).forcing(range(1))
+    return MapGround(STORE, BRITAIN, rivers=LINES, shore=False, **ASK).forcing(range(1))
 
 
 def peat():
@@ -93,7 +96,7 @@ def cut():
     from wold.store import fetch
 
     with tempfile.TemporaryDirectory() as d:
-        cut(Grid("EPSG:27700", 1000, *HILL), "open", d, raw(), habitat_preset="mosaic", water="natural")
+        cut(Grid("EPSG:27700", 1000, *HILL), "open", d, raw(), habitat_preset="mosaic", water="natural", sun=False if WARMTH else None)
         return fetch(HILL, "open", d).fields
 
 
@@ -138,11 +141,11 @@ def site():
     keep = []
     for p in points:
         try:
-            read([STORE], [p])
+            read([STORE], [p], **ASK)
             keep.append(p)
         except (KeyError, ValueError, IndexError):
             continue
-    p, f = read([STORE] * len(keep), keep)
+    p, f = read([STORE] * len(keep), keep, **ASK)
     climate, out = {k: np.asarray(f[k], float)[None] for k in ("tas", "pr", "pet")}, {}
     for name, soil, table, canopy, how in (
         ("simple", "simple", "simple", "on", {}), ("detailed", "detailed", "simple", "on", {}), ("river", "simple", "river", "on", {}), ("no table", "simple", "off", "off", {}),
@@ -181,7 +184,7 @@ def work(name):
 
 def main():
     ask = [a for a in sys.argv[1:] if a != "--write"] or list(PIECES)
-    kept, here = json.loads(KEPT.read_text()) if KEPT.exists() else {}, f"{platform.system()} {platform.machine()}"
+    kept, here = json.loads(KEPT.read_text()) if KEPT.exists() else {}, f"{platform.system()} {platform.machine()}{', by warmth' if WARMTH else ''}"
     old, bad, gone = kept.get(here, {}), 0, []
     with ProcessPoolExecutor(2) as pool:
         for name, got, s in pool.map(work, ask):

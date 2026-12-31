@@ -42,10 +42,13 @@ HOMES = r"/Users/\w|/home/\w|[A-Z]:\\\\?Users\\"
 EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 NOT_FACTS = ("soil_depth", "base_status", "wetness", "wetness_rescaled")
 MAP_FAULTS = (
-    "Potential evaporation comes from warmth alone: 17 to 20 % too high over 200 m, too low in spring everywhere.",
     "A square of 1 km has one warmth from foot to top.",
     "The floodplain is too narrow along great rivers: beside the Thames it holds 62 % of the mapped river silt.",
 )  # from the list of known limits, checks/LIMITS.md
+
+
+BY_WARMTH = "`pet` comes from warmth alone: 17 to 20 % too high over 200 m, too low in spring everywhere."
+BY_SUN = "`pet_sun` is 7 % under the weather stations' own below 100 m and 1 % under over 300 m, in the middle of 50 stations. Stream widths, and so banks and floodplains, still follow `pet`."
 
 
 class ReleaseError(ValueError):
@@ -87,8 +90,9 @@ def from_store(root: Path, name: str, commit: str) -> dict:
         "holds": [f"`{stem}/`: {ny} x {nx} cells of {m['res']:g} m, {m['crs']}, {len(m['blocks'])} GeoTIFFs. {water}",
                   "Habitat classes, in the order of the bands `site_fraction[class].0` on: " + ", ".join(c["name"] for c in m["classes"]) + "." if m["classes"] else "No habitat classes."],
         "how": ["Heights, mapped water, geology and climate are averaged from finer open maps to each square.",
-                "Habitats follow from height over the nearest river and from slope, on 50 m pixels, and are given as shares of the square. The rules and every number behind them are listed with their sources in the wold package."],
-        "guessed": guessed, "faults": card.faults(m) + (list(MAP_FAULTS) if m["region"] == "britain" and m["res"] == 1000 else []),
+                "Habitats follow from height over the nearest river and from slope, on 50 m pixels, and are given as shares of the square. The rules and every number behind them are listed with their sources in the wold package.",
+                *([f"`pet_sun` was laid beside the other fields by wold at commit {m['code']['sun']['commit']}; nothing else in the store was changed. wold 0.1.0 runs on `pet`; later versions run on this one, unless told `evaporation=\"warmth\"`."] if "sun" in (m.get("code") or {}) else [])],
+        "guessed": guessed, "faults": card.faults(m) + ([BY_WARMTH, *([BY_SUN] if "pet_sun" in fields else []), *MAP_FAULTS] if m["region"] == "britain" and m["res"] == 1000 else []),
         "not_for": ["Planning, building, flood risk or farming decisions on a real site.", "Judging one field or one wood: a square is an average, and its habitats have shares but no places.",
                     f"Use as measurements: {', '.join(f'`{k}`' for k in NOT_FACTS)} are guesses by rule."],
         "try": f'import rasterio\nground = rasterio.open("{first["path"]}"); print(ground.descriptions[0], ground.read(1).shape)\n', "map": files,

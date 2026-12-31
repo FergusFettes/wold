@@ -59,9 +59,9 @@ $$Q = P - \frac{P}{\left(1 + (P/PET)^{2}\right)^{1/2}}$$
 
 $Q$, $P$ and $PET$ are the year's runoff, rain and potential evaporation, in mm (Turc 1954; Pike 1964; we have read neither). Evaporation, the term subtracted, approaches $PET$ where rain is plentiful and approaches the rainfall where rain is scarce. **This formula is used only to work out the size of channels and rivers.** The engine has its own water balance (chapter 5). The two differ, and every time the river lines are made the program prints by how much.
 
-**Two versions of potential evaporation (PET) are in use.** The habitats' channels, and the default water balance, use Thornthwaite's formula. The river lines use the Penman-Monteith formula, as the reference evapotranspiration $ET_0$ of FAO-56, calculated from the Met Office's averages of temperature, sunshine, humidity and wind for 1981 to 2010.
+**Two versions of potential evaporation (PET) are in use.** The water balance and the river lines use the Penman-Monteith formula, as the reference evapotranspiration $ET_0$ of FAO-56, calculated from the Met Office's averages of temperature, sunshine, humidity and wind for 1981 to 2010. The habitats' channels, and peat grown through time, use Thornthwaite's formula (1948).
 
-**Thornthwaite's formula (1948) is the default** for two reasons. ForClim's drought tolerances assume it. And bogs grown with the FAO-56 formula spread too far: over 35 % of ground, against 28 % with Thornthwaite's, where 17.2 % is mapped (chapter 13). The formula is known to give too much evaporation on hills, by 17 to 18 % above 200 m:
+**FAO-56 has been the default for the water balance since 31 December 2026.** Before that it was Thornthwaite's, and the results in chapters 10 and 11 were measured with Thornthwaite's unless they say otherwise. Peat keeps Thornthwaite's, as a stated exception, because bogs grown with FAO-56 spread too far: over 35 % of ground, against 28 % with Thornthwaite's, where 17.2 % is mapped (chapter 13). Outside Britain only Thornthwaite's can be used, and it has to be asked for. It gives too much evaporation on hills, by 17 to 18 % above 200 m:
 
 $$PET_m = 16 \left(\frac{10\,T_m}{I}\right)^{a} \frac{L_m}{12}\frac{d_m}{30}, \qquad I = \sum_m \left(\frac{T_m}{5}\right)^{1.514}$$
 
@@ -195,7 +195,7 @@ with $D$ in m and $s$ the slope in degrees. The shape of the curve is landsim's,
 
 ### 4.8 Climate today
 
-**The climate is one average year, 1981 to 2010, by month.** Mean temperature, rain and daily temperature range come from the Met Office's HadUK-Grid at 1 km. CHELSA 2.1 is used on the 9,389 squares of shore that HadUK-Grid leaves out, 811 of them at least half land. The whole of a square has one temperature, whatever the height within it. Potential evaporation is calculated from temperature and latitude, as above.
+**The climate is one average year, 1981 to 2010, by month.** Mean temperature, rain and daily temperature range come from the Met Office's HadUK-Grid at 1 km. CHELSA 2.1 is used on the 9,389 squares of shore that HadUK-Grid leaves out, 811 of them at least half land. The whole of a square has one temperature, whatever the height within it. Potential evaporation is calculated in both ways, as above; where the Met Office's grids leave land out, their temperature, sunshine, humidity and wind are carried from the nearest squares.
 
 **Sunshine** comes from CHELSA for every square. For Britain it is about 4 % higher than the Met Office's hours of sunshine imply, 9.83 against 9.47 MJ/m² a day, and the difference is largest in spring (`experiments/sunshine_check.yaml`).
 

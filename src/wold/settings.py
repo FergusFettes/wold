@@ -57,7 +57,7 @@ class Profile:
 
 
 PROFILES = {
-    "release": Profile(evaporation="warmth", peat_rules="standard", perched=None),
+    "release": Profile(evaporation="sun", peat_rules="standard", perched=None),
     "integration_monthly_rot": Profile(evaporation="sun", peat_rules="standard", perched=None, monthly_rot=True, label="building: monthly old-peat rot with single slope (experiments/rot_relics.yaml)"),
     "integration": Profile(evaporation="sun", double_slope=True, peat_rules="standard", perched=None, label="building: double_slope is experimental (#63). Before doubling, evaporation by the sun with bogs in parts and streams where burns run gives the mapped amount of bog (experiments/north_bogs.yaml), but its place is no better than rain. The layer in hill soil is left out: beside tight rock it did not better the place (experiments/pan_nation.yaml). Not the release rules"),
 }

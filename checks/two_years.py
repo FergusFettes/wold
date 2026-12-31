@@ -58,7 +58,7 @@ def dealt():
     row, col = np.divmod(np.sort(np.random.default_rng(SEED).choice(np.flatnonzero(ok), MANY, replace=False)), ok.shape[1])
     air = f["tas"][row, col].astype(float), f["pr"][row, col].astype(float), pet[row, col].astype(float)
     years = haduk_years(raw, col * 1000 + 500.0, (ok.shape[0] - 1 - row) * 1000 + 500.0, f["dtr"][row, col].astype(float))
-    p, _ = read_cells(STORE, BRITAIN, row, col)
+    p, _ = read_cells(STORE, BRITAIN, row, col, evaporation="warmth")  # tells bog from fen in the store; the air is by the sun
     return air, years, replace(p, to_channel=to_channel(NETWORK, np.c_[row, col]))
 
 

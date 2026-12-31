@@ -31,7 +31,7 @@ def server(folder, tmp_path_factory):
     root = tmp_path_factory.mktemp("web")
     shutil.copytree(folder, root / f"datasets/someone/ground/resolve/{STATE}")
     (root / "api/datasets/someone/ground/revision").mkdir(parents=True)
-    for tag in ("v1", "main"):
+    for tag in (hub.VERSION, "main"):
         (root / f"api/datasets/someone/ground/revision/{tag}").write_text(json.dumps({"sha": STATE}))
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
