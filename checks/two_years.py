@@ -1,5 +1,8 @@
 """3.17 The year's water, worked twice: the river map's formula (`habitat.runoff`) and the engine's soil, from the same rain and air (experiments/dry_year.yaml, issue 207).
 
+The marks belong to the store gb-01851de, where the gaps are 113, 43 and 8 mm. Another store deals other squares: gb-a1ade48-coast gives 117 under 800 mm, 3 from its mark.
+The engine is worked on grass, nearer to land without people than ploughed fields are, so part of the gap is today's farming and no fault.
+
 Run by name, on no scorecard: uv run python checks/two_years.py     (WOLD_RAW_PATH and WOLD_GB_STORE set; under a minute). It opens no gauge."""
 
 import datetime
@@ -15,7 +18,7 @@ from engine_rivers import NETWORK, STORE, sent  # noqa: E402
 MOST = {"under 800 mm": (0, 800, 120.0), "800 to 1500 mm": (800, 1500, 50.0), "over 1500 mm": (1500, np.inf, 20.0)}  # rain, and the most they may be apart, mm a year
 CHECK = dict(
     id="3.17", mark="the two years no further apart than when first told: 120 mm under 800 mm of rain, 50 to 1500, 20 over it. It guards; it does not say that either is right",
-    data=[], licence="Open Government Licence v3 (land, rivers, weather)", kind="open", expected="PASS, by how it was set: 113, 42 and 8 mm on another 1,000 squares", levels=["full"], minutes=1,
+    data=[], licence="Open Government Licence v3 (land, rivers, weather)", kind="open", expected="PASS, by how it was set, from 113, 42 and 8 mm on another 1,000 squares", levels=["full"], minutes=1,
 )
 MANY, SEED = 1000, 207
 
