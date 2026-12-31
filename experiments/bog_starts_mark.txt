@@ -1,0 +1,144 @@
+exp:off:all/0
+  TIME FAIL: miss 3613 years, one age for all 2191 (no); as good by luck 13.86 % (no); middle lead -2020 (no)
+     places with no start 1; share of the nine with one 0.55
+     begun by 11000: 0.07/0.00, 10000: 0.14/0.00, 9000: 0.21/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.50/0.93, 2000: 0.50/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.50
+exp:off:all/1
+  TIME FAIL: miss 3668 years, one age for all 2191 (no); as good by luck 17.34 % (no); middle lead -1547 (no)
+     places with no start 0; share of the nine with one 0.56
+     begun by 11000: 0.07/0.00, 10000: 0.14/0.00, 9000: 0.21/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.57/0.93, 2000: 0.57/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.43
+exp:off:all/2
+  TIME FAIL: miss 3723 years, one age for all 2191 (no); as good by luck 16.08 % (no); middle lead -1849 (no)
+     places with no start 0; share of the nine with one 0.56
+     begun by 11000: 0.07/0.00, 10000: 0.14/0.00, 9000: 0.21/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.50/0.93, 2000: 0.57/1.00, 1000: 0.79/1.00 (run/bases); largest gap 0.50
+asymp:off:all/0
+  TIME FAIL: miss 3182 years, one age for all 2191 (no); as good by luck 14.79 % (no); middle lead -545 (yes)
+     places with no start 1; share of the nine with one 0.57
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.57/0.79, 3000: 0.57/0.93, 2000: 0.79/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.36
+asymp:off:all/1
+  TIME FAIL: miss 3340 years, one age for all 2191 (no); as good by luck 23.58 % (no); middle lead +96 (yes)
+     places with no start 0; share of the nine with one 0.59
+     begun by 11000: 0.00/0.00, 10000: 0.21/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.57/0.79, 3000: 0.71/0.93, 2000: 0.79/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.29
+asymp:off:all/2
+  TIME FAIL: miss 3461 years, one age for all 2191 (no); as good by luck 17.96 % (no); middle lead -572 (yes)
+     places with no start 0; share of the nine with one 0.57
+     begun by 11000: 0.07/0.00, 10000: 0.21/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.50/0.79, 3000: 0.57/0.93, 2000: 0.71/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.43
+asymp:on:all/0
+  TIME FAIL: miss 2733 years, one age for all 2191 (no); as good by luck 20.91 % (no); middle lead -545 (yes)
+     places with no start 0; share of the nine with one 0.62
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.57/0.71, 4000: 0.79/0.79, 3000: 0.93/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:on:all/1
+  TIME FAIL: miss 3009 years, one age for all 2191 (no); as good by luck 26.32 % (no); middle lead +96 (yes)
+     places with no start 0; share of the nine with one 0.63
+     begun by 11000: 0.00/0.00, 10000: 0.21/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.71/0.79, 3000: 0.86/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:on:all/2
+  TIME FAIL: miss 2990 years, one age for all 2191 (no); as good by luck 25.94 % (no); middle lead -132 (yes)
+     places with no start 0; share of the nine with one 0.64
+     begun by 11000: 0.00/0.00, 10000: 0.21/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.64/0.71, 4000: 0.64/0.79, 3000: 0.79/0.93, 2000: 0.86/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+exp:off:notill/0
+  TIME FAIL: miss 3507 years, one age for all 2191 (no); as good by luck 10.96 % (no); middle lead -2458 (no)
+     places with no start 1; share of the nine with one 0.50
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.21/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.43/0.93, 2000: 0.43/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.57
+exp:off:notill/1
+  TIME FAIL: miss 3516 years, one age for all 2191 (no); as good by luck 12.33 % (no); middle lead -2686 (no)
+     places with no start 0; share of the nine with one 0.51
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.14/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.43/0.93, 2000: 0.43/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.57
+exp:off:notill/2
+  TIME FAIL: miss 3615 years, one age for all 2191 (no); as good by luck 12.07 % (no); middle lead -3011 (no)
+     places with no start 0; share of the nine with one 0.51
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.14/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.36/0.79, 3000: 0.43/0.93, 2000: 0.43/1.00, 1000: 0.79/1.00 (run/bases); largest gap 0.57
+asymp:off:notill/0
+  TIME FAIL: miss 3011 years, one age for all 2191 (no); as good by luck 11.67 % (no); middle lead -497 (yes)
+     places with no start 1; share of the nine with one 0.53
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.43/0.71, 4000: 0.50/0.79, 3000: 0.64/0.93, 2000: 0.79/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.43
+asymp:off:notill/1
+  TIME FAIL: miss 3086 years, one age for all 2191 (no); as good by luck 16.84 % (no); middle lead -1016 (no)
+     places with no start 0; share of the nine with one 0.54
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.29/0.50, 5000: 0.43/0.71, 4000: 0.43/0.79, 3000: 0.71/0.93, 2000: 0.79/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.43
+asymp:off:notill/2
+  TIME FAIL: miss 3234 years, one age for all 2191 (no); as good by luck 13.59 % (no); middle lead -1330 (no)
+     places with no start 0; share of the nine with one 0.52
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.43/0.71, 4000: 0.43/0.79, 3000: 0.57/0.93, 2000: 0.71/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.50
+asymp:on:notill/0
+  TIME FAIL: miss 2567 years, one age for all 2191 (no); as good by luck 16.29 % (no); middle lead -427 (yes)
+     places with no start 0; share of the nine with one 0.57
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.71/0.79, 3000: 0.93/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:on:notill/1
+  TIME FAIL: miss 2776 years, one age for all 2191 (no); as good by luck 18.57 % (no); middle lead -930 (yes)
+     places with no start 0; share of the nine with one 0.58
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.43/0.71, 4000: 0.57/0.79, 3000: 0.86/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.36
+asymp:on:notill/2
+  TIME FAIL: miss 2820 years, one age for all 2191 (no); as good by luck 18.27 % (no); middle lead -821 (yes)
+     places with no start 0; share of the nine with one 0.59
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.57/0.71, 4000: 0.57/0.79, 3000: 0.79/0.93, 2000: 0.86/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all/0
+  TIME FAIL: miss 2735 years, one age for all 2191 (no); as good by luck 21.02 % (no); middle lead -545 (yes)
+     places with no start 0; share of the nine with one 0.62
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.57/0.71, 4000: 0.79/0.79, 3000: 0.93/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all/1
+  TIME FAIL: miss 3009 years, one age for all 2191 (no); as good by luck 26.32 % (no); middle lead +96 (yes)
+     places with no start 0; share of the nine with one 0.63
+     begun by 11000: 0.00/0.00, 10000: 0.21/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.71/0.79, 3000: 0.86/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all/2
+  TIME FAIL: miss 3038 years, one age for all 2191 (no); as good by luck 26.24 % (no); middle lead -132 (yes)
+     places with no start 0; share of the nine with one 0.63
+     begun by 11000: 0.07/0.00, 10000: 0.21/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.57/0.71, 4000: 0.64/0.79, 3000: 0.79/0.93, 2000: 0.86/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all:cap/0
+  TIME FAIL: miss 2719 years, one age for all 2191 (no); as good by luck 20.27 % (no); middle lead -545 (yes)
+     places with no start 0; share of the nine with one 0.61
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.79/0.79, 3000: 0.93/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all:cap/1
+  TIME FAIL: miss 3013 years, one age for all 2191 (no); as good by luck 26.22 % (no); middle lead +96 (yes)
+     places with no start 0; share of the nine with one 0.63
+     begun by 11000: 0.00/0.00, 10000: 0.21/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.71/0.79, 3000: 0.86/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all:cap/2
+  TIME FAIL: miss 3038 years, one age for all 2191 (no); as good by luck 25.94 % (no); middle lead -132 (yes)
+     places with no start 0; share of the nine with one 0.63
+     begun by 11000: 0.07/0.00, 10000: 0.21/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.57/0.71, 4000: 0.64/0.79, 3000: 0.79/0.93, 2000: 0.86/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:ctill/0
+  TIME FAIL: miss 2571 years, one age for all 2191 (no); as good by luck 16.67 % (no); middle lead -427 (yes)
+     places with no start 0; share of the nine with one 0.57
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.43/0.71, 4000: 0.71/0.79, 3000: 0.93/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:ctill/1
+  TIME FAIL: miss 2801 years, one age for all 2191 (no); as good by luck 19.76 % (no); middle lead -930 (yes)
+     places with no start 0; share of the nine with one 0.59
+     begun by 11000: 0.00/0.00, 10000: 0.14/0.00, 9000: 0.29/0.00, 8000: 0.29/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.43/0.71, 4000: 0.57/0.79, 3000: 0.86/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.36
+asymp:once:ctill/2
+  TIME FAIL: miss 2869 years, one age for all 2191 (no); as good by luck 20.15 % (no); middle lead -883 (yes)
+     places with no start 0; share of the nine with one 0.59
+     begun by 11000: 0.00/0.00, 10000: 0.21/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.29/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.57/0.79, 3000: 0.79/0.93, 2000: 0.86/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.29
+asymp:once:all:raw37/0
+  TIME FAIL: miss 3398 years, one age for all 2191 (no); as good by luck 6.26 % (no); middle lead -1263 (no)
+     places with no start 1; share of the nine with one 0.42
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.07/0.00, 8000: 0.21/0.29, 7000: 0.21/0.43, 6000: 0.29/0.50, 5000: 0.43/0.71, 4000: 0.50/0.79, 3000: 0.50/0.93, 2000: 0.57/1.00, 1000: 0.79/1.00 (run/bases); largest gap 0.43
+asymp:once:all:raw37/1
+  TIME FAIL: miss 3230 years, one age for all 2191 (no); as good by luck 6.51 % (no); middle lead -896 (yes)
+     places with no start 1; share of the nine with one 0.42
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.07/0.00, 8000: 0.21/0.29, 7000: 0.21/0.43, 6000: 0.29/0.50, 5000: 0.43/0.71, 4000: 0.50/0.79, 3000: 0.50/0.93, 2000: 0.64/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.43
+asymp:once:all:raw37/2
+  TIME FAIL: miss 3443 years, one age for all 2191 (no); as good by luck 7.15 % (no); middle lead -1202 (no)
+     places with no start 1; share of the nine with one 0.44
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.07/0.00, 8000: 0.21/0.29, 7000: 0.21/0.43, 6000: 0.29/0.50, 5000: 0.36/0.71, 4000: 0.50/0.79, 3000: 0.50/0.93, 2000: 0.64/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.43
+none:once:ctill:raw37/0
+  TIME FAIL: miss 3150 years, one age for all 2191 (no); as good by luck 31.23 % (no); middle lead +807 (yes)
+     places with no start 1; share of the nine with one 0.46
+     begun by 11000: 0.00/0.00, 10000: 0.07/0.00, 9000: 0.36/0.00, 8000: 0.43/0.29, 7000: 0.43/0.43, 6000: 0.50/0.50, 5000: 0.50/0.71, 4000: 0.71/0.79, 3000: 0.71/0.93, 2000: 0.79/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.36
+none:once:ctill:raw37/1
+  TIME FAIL: miss 3031 years, one age for all 2191 (no); as good by luck 28.34 % (no); middle lead +794 (yes)
+     places with no start 1; share of the nine with one 0.47
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.36/0.00, 8000: 0.43/0.29, 7000: 0.43/0.43, 6000: 0.50/0.50, 5000: 0.50/0.71, 4000: 0.71/0.79, 3000: 0.79/0.93, 2000: 0.93/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.36
+none:once:ctill:raw37/2
+  TIME FAIL: miss 3229 years, one age for all 2191 (no); as good by luck 35.25 % (no); middle lead +1051 (no)
+     places with no start 1; share of the nine with one 0.47
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.36/0.00, 8000: 0.43/0.29, 7000: 0.50/0.43, 6000: 0.50/0.50, 5000: 0.57/0.71, 4000: 0.71/0.79, 3000: 0.79/0.93, 2000: 0.86/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.36
+asymp:once:all:ds/0
+  TIME FAIL: miss 3254 years, one age for all 2191 (no); as good by luck 8.39 % (no); middle lead +73 (yes)
+     places with no start 0; share of the nine with one 0.46
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.21/0.43, 6000: 0.29/0.50, 5000: 0.50/0.71, 4000: 0.57/0.79, 3000: 0.64/0.93, 2000: 0.79/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.36
+asymp:once:all:ds/1
+  TIME FAIL: miss 3327 years, one age for all 2191 (no); as good by luck 8.77 % (no); middle lead -127 (yes)
+     places with no start 0; share of the nine with one 0.50
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.14/0.00, 8000: 0.21/0.29, 7000: 0.21/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.50/0.79, 3000: 0.64/0.93, 2000: 0.86/1.00, 1000: 0.86/1.00 (run/bases); largest gap 0.36
+asymp:once:all:ds/2
+  TIME FAIL: miss 3284 years, one age for all 2191 (no); as good by luck 9.40 % (no); middle lead +23 (yes)
+     places with no start 0; share of the nine with one 0.49
+     begun by 11000: 0.07/0.00, 10000: 0.07/0.00, 9000: 0.21/0.00, 8000: 0.21/0.29, 7000: 0.21/0.43, 6000: 0.36/0.50, 5000: 0.50/0.71, 4000: 0.50/0.79, 3000: 0.64/0.93, 2000: 0.86/1.00, 1000: 0.93/1.00 (run/bases); largest gap 0.36
