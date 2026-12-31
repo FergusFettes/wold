@@ -1,0 +1,59 @@
+# British lowland gusts, development stations only. Supersedes the unchecked 911ff comparison.
+status: building
+issue: "FergusFettes/wold#32"
+data:
+  source: NOAA NCEI Integrated Surface Database, raw FM-12 SYNOP, October to March by starting year
+  selection: 49 British stations below 250 m within 3 km of a MIDAS build station. No test or sealed stations.
+  downloads: 1577 station-years retrieved for 1993 through 2025. NOAA returned HTTP 404 for 40. No unresolved failures.
+  missing_by_usaf: {"031634": "1993-94", "033840": "2003-11", "033730": "1996-2000, 2023-25", "033050": "1993", "030230": "1993-95", "035220": "1993-2000", "037690": "1993-2001"}
+  terrain: OS Terrain 50, 200 m hill lift and 1 km isotropic distance to sea
+  period: Require 90710 immediately before 911ff in section 3. Use at least 3500 reporting hours, 150 hourly gusts and at most 300 BUFR records per winter. Require 14 winters.
+  explicit: Use AAXX wind indicator 0 or 1 for m/s and 3 or 4 for knots. No eligible stations for the 2003-2024 window.
+  measured: Exclude estimated winds (0 and 3) as a sensitivity. At Boulmer on 28 January 2002 the indicator switches from 4 to 0 at 17 UTC and back to 4 at 18 UTC.
+  combined: As a separate sensitivity add headerless reports only where the station matches and the coded mean wind agrees with ISD to 0.051 m/s in exactly one unit.
+  qc: Drop gusts above 35 m/s with a known mean below 10 m/s. Of the three largest remaining, drop those above 58 m/s or above 35 m/s and 2.5 times a known mean. Replace a peak above 40 m/s more than 12 m/s above the next with that next value when available.
+  limits: Changes in instruments or averaging could affect gusts. These winter peaks provide no instrument history or ERA5 comparison and cannot establish a cause.
+scores:
+  method: Gumbel L-moments. RMS of log ratios and counts within 10 percent for 50 and 10 years. Mean relative error is the arithmetic mean of predicted divided by observed minus one.
+  uncertainty: Paired RMS50 difference from default with 90 percent interval from 2000 station bootstrap samples. Does not include uncertainty from shared winters or extrapolation to 50 years.
+  # Each row gives RMS50, RMS10, count50, count10, mean relative error50 (%), delta50, lower, upper.
+  explicit_1999_2012:  # 308 station-winters, 22, median spread=0.0800, IQR=[0.0737 0.0906]
+    constant: [0.137, 0.129, 10, 10, +0.9, -0.0117, -0.0513, +0.0287]
+    altitude: [0.181, 0.158, 8, 9, -6.8, +0.0324, +0.0126, +0.0541]
+    default: [0.148, 0.124, 9, 10, -7.4, +0.0000, +0.0000, +0.0000]
+    coast: [0.132, 0.108, 12, 15, -5.0, -0.0163, -0.0280, -0.0044]
+    coast_rise_098: [0.142, 0.117, 10, 14, -6.9, -0.0062, -0.0171, +0.0039]
+    shelter_1: [0.149, 0.125, 10, 11, -8.0, +0.0005, -0.0054, +0.0055]
+    shelter_2: [0.151, 0.128, 10, 11, -8.5, +0.0027, -0.0070, +0.0127]
+    rise_116: [0.124, 0.109, 11, 14, +3.2, -0.0241, -0.0566, +0.0121]
+  measured_1999_2012:  # 308 station-winters, 22, median spread=0.0750, IQR=[0.0653 0.0803]
+    constant: [0.130, 0.123, 11, 12, +0.8, +0.0158, -0.0152, +0.0463]
+    altitude: [0.157, 0.141, 13, 12, -0.9, +0.0433, +0.0144, +0.0694]
+    default: [0.114, 0.098, 14, 14, -1.7, +0.0000, +0.0000, +0.0000]
+    coast: [0.109, 0.091, 12, 13, +0.9, -0.0050, -0.0169, +0.0079]
+    coast_rise_098: [0.110, 0.093, 13, 17, -1.1, -0.0038, -0.0135, +0.0071]
+    shelter_1: [0.112, 0.097, 14, 14, -2.3, -0.0019, -0.0105, +0.0055]
+    shelter_2: [0.113, 0.098, 15, 16, -2.9, -0.0013, -0.0168, +0.0126]
+    rise_116: [0.141, 0.125, 10, 11, +9.7, +0.0269, -0.0071, +0.0590]
+  combined_1999_2024:  # 631 station-winters, 32, median spread=0.0742, IQR=[0.0669 0.0847]
+    constant: [0.146, 0.139, 14, 15, +1.1, +0.0157, -0.0153, +0.0465]
+    altitude: [0.156, 0.141, 12, 16, -1.7, +0.0257, +0.0062, +0.0461]
+    default: [0.131, 0.117, 14, 17, -3.4, +0.0000, +0.0000, +0.0000]
+    coast: [0.124, 0.110, 18, 22, -1.6, -0.0063, -0.0166, +0.0025]
+    coast_rise_098: [0.130, 0.115, 17, 22, -3.5, -0.0011, -0.0117, +0.0074]
+    shelter_1: [0.132, 0.120, 15, 20, -4.4, +0.0012, -0.0063, +0.0086]
+    shelter_2: [0.134, 0.123, 17, 20, -5.3, +0.0032, -0.0095, +0.0157]
+    rise_116: [0.141, 0.130, 16, 16, +7.8, +0.0101, -0.0192, +0.0393]
+  combined_2003_2024:  # 488 station-winters, 28, median spread=0.0691, IQR=[0.0616 0.0766]
+    constant: [0.117, 0.121, 14, 13, +0.7, +0.0164, -0.0030, +0.0351]
+    altitude: [0.140, 0.133, 17, 15, +5.0, +0.0387, +0.0119, +0.0617]
+    default: [0.101, 0.099, 18, 20, +2.6, +0.0000, +0.0000, +0.0000]
+    coast: [0.100, 0.095, 15, 21, +4.2, -0.0006, -0.0106, +0.0098]
+    coast_rise_098: [0.095, 0.092, 18, 21, +2.1, -0.0062, -0.0157, +0.0030]
+    shelter_1: [0.100, 0.101, 18, 23, +1.4, -0.0010, -0.0121, +0.0103]
+    shelter_2: [0.100, 0.103, 21, 23, +0.3, -0.0006, -0.0198, +0.0178]
+    rise_116: [0.163, 0.152, 9, 9, +14.4, +0.0621, +0.0377, +0.0829]
+decision:
+  - Keep coastal exposure optional. On measured winds alone its lower RMS comes with fewer stations within 10 percent at both return periods.
+  - Raising gust_rise to 1.16 improves RMS50 with estimated winds included and worsens it without them. This comparison cannot settle the size of a national correction.
+  - Cross-check the build stations against quality-controlled MIDAS Open mean-wind records (FergusFettes/swarm#49) before freezing a forecast for Check 5.4.

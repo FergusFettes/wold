@@ -251,9 +251,9 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior |
 |---|---|---|---|---|
-| rules | 18 | 25 | 41 | 48 |
+| rules | 18 | 25 | 42 | 48 |
 | constants | 49 | 33 | 5 | 50 |
-| tables | 34 | 38 | 19 | 141 |
+| tables | 34 | 39 | 20 | 141 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
@@ -261,11 +261,11 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|
 | 4, the maps | 197 | 104 | 53 % |
 | 5, water | 162 | 67 | 41 % |
-| 6, weather and storms | 20 | 10 | 50 % |
+| 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 501 | 239 | 48 % |
+| all | 504 | 239 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1496,7 +1496,7 @@ The map counts all kinds of mire, not only bog. This map has now been used and c
 | GAP 18 | Sources cited through other works, marked `unread` or `secondhand` in the tables. | A misquoted constant would pass every test. | Check the originals, first Gardner 1958, Brutsaert 2008, Hey and Thorne 1986. | Unknown. |
 | GAP 19 | The width rule gives about half the mapped width on two upland streams. | Bank height goes with width, so banks there are up to a third too low. | Mapped width where there is mapped water, or measured British bankfull width. | Banks at Carrifran and Moor House: 0.85 and 0.70 m, against 1.07 and 1.00 from mapped width. An opt-in bankfull rule fitted to 983 RHS build sites (`rivers.bankfull_width`, `habitat.channel_width(..., rule="rhs")`) lifts bankfull within-1.5× from 50 % to 62 % (CV) and 66 % (spent), fixes small-stream (`<10 km²`) median bias from 0.51–0.55× to 0.96–1.03×, cuts Check 1.6 river-level miss on build lidar from 0.594 to 0.563 m, and puts those two upland banks at 1.06 and 0.95 m (`river_width_floods.yaml`). |
 | GAP 20 | **Bogs the map misses.** The cover map calls Portmoak Moss gravel and Auchencorth Moss till, two of the six bogs tested. Rain above evaporation is all that tells bog from fen. | A missed bog is dry ground in the model, open to trees. | A second open peat map. Never landsim's peat-map holdout: it must not be used to mend or to judge this. | Without its bog water, Auchencorth's table is 19 m down, against 0.04 m measured. |
-| GAP 21 | **Wind has no shelter.** Hills raise the wind but never lower it. Open coasts and direction are left out. | Glens are too windy and exposed coasts too calm, so storms fell the wrong trees. | A rule from the skyline's height (the Forestry Commission's DAMS score) to gusts; the one found scores mean wind and prints no gust. | Three British stations are 10 to 13 % windier than the model; the outer Atlantic coast perhaps 10 %. Shelter: unknown. |
+| GAP 21 | **Wind has no shelter.** Hills raise the wind but never lower it. Coastal exposure is optional. | Glens may be too windy and exposed coasts too calm. | Check the hourly gusts against quality-controlled station records before changing the rule. | Across 22 British lowland development stations with explicit wind units, the predicted 50-year gust averaged 7.4 % below the estimate from 14 winters starting in 1999 to 2012. Excluding reports marked as estimated winds reduced the shortfall to 1.7 %. On those measured winds, coastal exposure lowered root mean square log error from 0.114 to 0.109 for 50-year gusts and from 0.098 to 0.091 for ten-year gusts. Yet the number of stations within 10 % fell from 14 to 12 and from 14 to 13 respectively. The cause of the difference from older curves remains uncertain (`low_gusts.yaml`). |
 | GAP 22 | One storm a year strikes the whole map alike. | On a map of Britain every wood would meet its worst storm in the same year. | Footprints of past storms (XWS, 24 km). | None within one district. |
 | GAP 23 | **Water that stays after a flood.** The floodplain floods only on the days the river tops its bank. Hollows hold water for longer, and embanked land may not flood at all. | Flood-tolerant trees have too little ground in the model. | Flood length by height at a gauged river reach with a surveyed floodplain. | Unknown. |
 | GAP 24 | **Nitrogen is mostly guessed.** A fixed low, middle and high for each kind of ground. Of ten kinds, only sand and hard rock rest on two or more measured woods, all abroad or at second hand. pH, humus and the trees themselves change nothing. | It can hold back growth, and ash, elm and lime most. | A year of mineralisation measured in the field under old British woods on chalk, clay, till and alluvium. | The middles run from 60 to 120 except on bog (10), while each low and high lie a factor of three apart. So the range within a kind of ground is wider than the differences between them. |
@@ -1857,7 +1857,9 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **pH a laboratory finds** (prior; read: none). `pH after diluting soil water to 2.5 l a kg, base saturation held` a sensitivity, for comparison with measured pH.
 
-**strongest gust in 50 years** (adapted; read: source). `G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift)` *Source:* SCI P394 (UK National Annex to BS EN 1991-1-4). a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter behind hills and open coasts are left out.
+**strongest gust in 50 years** (adapted; read: source). `G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift)  (default);  gust_factor * v_map(x, y) * on_hill(lift) * near_sea(coast_km)  (opt-in coast_km)` *Source:* SCI P394 (UK National Annex to BS EN 1991-1-4); BS 6399-2:1997 table 4. a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter behind hills stays off; opt-in coastal exposure from distance to the sea (coast_km) uses BS 6399-2 table 4 (off by default, experiments/low_gusts.yaml).
+
+**coastal exposure for gusts** (adapted; read: secondhand). `S_b(d) / S_b(100 km), linear in log10(clip(d, 2, 100 km)) through BS 6399-2 table 4 knots at 10 m over country terrain` *Source:* BS 6399-2:1997 table 4. opt-in multiplier passed via coast_km in fifty_year_gust (1.099 at <=2 km, 1.068 at 10 km, 1.000 at >=100 km); tested on 22 British lowland build stations with explicit wind units (experiments/low_gusts.yaml).
 
 **strongest gust in 50 years, by altitude** (adapted; read: source). `G50 = gust_factor * v_map(x, y) * (1 + gust_height * height)` *Source:* SCI P394 (UK National Annex to BS EN 1991-1-4). an option. 28 % too strong above 700 m in Germany (experiments/hill_pairs.yaml).
 
@@ -2269,6 +2271,8 @@ Lookup tables and single numbers in the modules:
 | engine.storm.STORM_WINDS | in the code | prior | none | where storm winds come from, degrees: south through west to north-west |  |
 | engine.storm.HILL_REACH_M | 25000 | prior | none | land needed round a place to work out how far it stands into the wind, m |  |
 | engine.storm.GRID_M | 100000 | published | standard | spacing of the wind map, m | standard |
+| engine.storm.COAST_KM | in the code | published | secondhand | distances to the sea for country-terrain coastal exposure at 10 m, km | BS 6399-2:1997 table 4 |
+| engine.storm.COAST_EXPOSURE | in the code | adapted | secondhand | 10 m country-terrain gust factor S_b over its >=100 km inland value (1.78, 1.73, 1.62 over 1.62) | BS 6399-2:1997 table 4 |
 | engine.chemistry.STAGNANT | 0.01 | prior | none | drainage below which nothing leaves a layer, m a year |  |
 | sources.ground.SPMM_NAMES | in the code | prior | none | the texture class each name on the map stands for |  |
 | sources.ground.DUG | in the code | prior | none | names suggesting dug channels (River Leam excepted) |  |
