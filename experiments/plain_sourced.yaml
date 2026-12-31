@@ -1,0 +1,56 @@
+# Floodplain water with sourced numbers, once (issue #4), after plain_mound.yaml and gravel_map.yaml. One arm, named before it is run
+status: building
+issue: 4
+question: "Gravel is under some two plains in three, and we cannot say which. Does a plain made of both kinds pass the gate, with every number from a source?"
+run: "uv run python experiments/plain_sourced.py arm ... shut|60|300|1500, then mix. No engine code is new"
+data: "plain_gate.yaml's squares and build pits, read before. Building only"
+arm:
+  share with gravel: "0.65; 0.5 and 0.75 beside it (gravel_map.yaml)"
+  gravel carries: "300 m2 a day; 60 and 1,500 beside it. 40 Scottish pumping tests have a middle of 350, two at Staines 1,620 and 2,585"
+  laid as: "2 m of silt over 3.2 m of gravel, the middles of the engineering holes and the survey's borings. The gravel's thickness acts only through what it carries"
+  river: "every plain without one takes the nearest line's"
+  the rest: "the shut floor, as wold is now"
+  beside it: "a range to print, not a choice to make"
+how the mix is counted: "each plain counts twice: 0.65 of its area with the open floor, 0.35 with the shut one. The wet share is the wet area. No plain is drawn by lot, and the two depths are not averaged: a mean of 0.2 and 1.5 m is a depth found nowhere"
+marks: "the gate's two, on 2,000 squares a band: wet under 650 mm and over 800 within 30 points; no band under a third"
+forecast:  # from the arms of plain_mound.yaml: 63, 64 and 59 % with the mound at 300; 2, 98 and 0 % with the floor shut
+  0.65 at 300: "42 % and 76 %, 34 apart. Ends NOT MET, by some 4 points. Driest band 38 %, met"
+  0.75 at 300: "48 and 72, 24 apart. Both met"
+  0.5 at 300: "32 and 81. NOT MET"
+  60: "the dry end little changed, the wet end near 90: further apart, 50 points"
+  1,500: "45 and 40 with it everywhere, so 30 and 60 in the mix. NOT MET"
+  why: "the shut third keeps the cliff: it is dry under 650 mm and wet over 800"
+
+wells in the Bain's gravel, before any level:  # Environment Agency; stopped at this step
+  question: "are there three wells to test the mound and the tie to the river?"
+  rule: "out if 1 ha or more of flooded ground lies within 250 m. Set before any level, with the distances in sight"
+  Tattershall 2: "out: 5.1 ha at 20 m. 3.1 m over the river's water"
+  Tattershall 3: "out: 1.1 ha at 158 m. 5.3 m over"
+  Leedsgate Farm: "left. 766 m from the river, 5.3 m over"
+  Tumby Park: "left. 374 m, 6.1 m over. Its datum is given as 0"
+  setting: "all four stand on mapped glacial sand and gravel, 390 to 851 m from alluvium. They are wells of a terrace and not of a floodplain with silt"
+  so: "two are left, fewer than three, and not the right ground. No level read, nothing frozen"
+
+result:  # 2,000 squares a band; nine in ten, 20 km squares drawn again
+  floors alone, under every plain:  # wet under 650 mm, over 800, driest band
+    shut: "3, 98, 1 %"
+    300: "63, 63, 58 %"
+    60: "58, 91, 51 %"
+    1500: "58, 44, 36 %"
+  the arm, 0.65 at 300: "42 and 75 %, 33 points apart (31 to 35). Ends NOT MET. Driest band 41 % (39 to 43), met"
+  the range:  # points apart, driest band %; the gate as a whole
+    0.50: "60: 64, 26, fails. 300: 48, 32, fails. 1,500: 40, 30, fails"
+    0.65: "60: 55, 34, fails. 300: 33, 41, fails. 1,500: 24, 38, passes"
+    0.75: "60: 49, 39, fails. 300: 24, 48, passes. 1,500: 13, 43, passes"
+  by band, the arm: "41 43 62 75 76 76 72 84 % from 500 mm to over 1,600"
+  a gleyed pit stands wetter: "0.55, and 0.50 to 0.56 over the range. Shut 0.52. Hardly better than luck"
+verdict: "NOT MET. The one arm fails the gate by 3 points of the 30 allowed, and the range over blocks does not reach 30. Not a candidate"
+what it shows:
+  the cliff: "is the shut third. The floor with gravel has none, 63 % at both ends. The shut one has 95 points. So at 300 the gap is 95 points times the share left shut, and the gate wants 0.68 or more with gravel"
+  against now: "33 points apart where wold today has 95. Far nearer, and no number fitted"
+  the sources: "span the line. 0.68 lies inside 0.5 to 0.75, so the gate cannot say more until the share is known better, or the shut third gets its own way to let water in and out"
+  where the fault is now: "the plains without gravel. Under 650 mm they are 3 % wet and over 800 they are 98 %. Pits there are gleyed at 66 and 49 %"
+the used places, for the record: "not run again. Mound at 300 everywhere, plain_mound.yaml: tubes 0.17 and 0.22 m, Hunworth 0.25 and 0.27. They hold one floor each and cannot test a share"
+against the forecast:
+  right: "the arm fails its ends by 3 points where 4 were foretold, 42 and 75 % for 42 and 76. 0.75 passes, 0.5 fails, 60 is 55 apart for 50"
+  wrong: "1,500 at 0.65 passes, 39 and 63 %, where 30 and 60 were foretold. I took the mound to vanish in the dry east; it still wets 58 %, for 45 foretold"
