@@ -1,0 +1,57 @@
+issue: 211
+status: table of 31 December 2026, main at 0865508, written before any new check. The checks and what they found were added the same day
+question: For each quantity that wold held in two ways, are there still two, and does a test fail when the two part?
+way: >
+  Each joint was broken on purpose by one changed line in a copy of the repository, and the tests were run: first those nearest, then, where they
+  passed, all the rest. The nearest were run at d46ba11, the rest at 0865508, which differ in the river map's soil and the rule `twice` alone.
+  "Told by the water" means that a test of water or air failed. scripts/same.py holds digits, not joints: it would tell of most
+  of these breaks, and would as well tell of any true change, and it needs a national store. It is not counted.
+
+pairs:  # numbers of the integrator's list of the same day
+  1 what the air asks: {now: "joined, by the sun; warmth by name", broken: "every reader takes warmth", caught: yes}
+  1b the same, in the river map: {now: "two makers of one number: the store's pet_sun, and rivers.cut from the raw grids", broken: "the map asks a fifth more", caught: NO}
+  2 swing between years: {now: joined, broken: "dealt years leave evaporation's swing out", caught: yes}
+  2b the same, on fine cells: {now: "a ratio carried from square to cell", broken: "cells take the square's own rain and evaporation", caught: NO}
+  3 past over present evaporation: {now: "apart by design, a ratio only", broken: "today's in every age", caught: yes}
+  4 peat's own air: {now: "two where a run says so by name, else it stops", broken: "the bogs take the run's", caught: yes}
+  5 water of today's mapped bog: {now: "joined with bog_water=True. By default still two: trees meet it dry", broken: "its stream three times as far", caught: NO}
+  5b water of a grown bog, when grown and when read: {now: "one engine set up twice, in peat.bogs and in MapGround", broken: "stream three times as far: caught; rock and snow rules dropped: caught; drinks as under a wood: caught; today's run gives it half its peat; today's run does not hold it up as a bog", caught: "NO for the last two"}
+  6 what a bog sheds: {now: "joined with bog_water=True", broken: "half reaches the stream", caught: yes}
+  7 the year in rivers: {now: "still two. Months are scaled to the formula; the engine's own year is lower in dry country", broken: "months a tenth over the formula", caught: "yes; the gap itself by check 3.17, which needs the store and is not in the quick suite"}
+  8 soil under the rivers: {now: "still two: silt loam everywhere for the map, each square's own for the engine", broken: "not broken: the two are not meant to agree", caught: "3.17 sees its effect with 7"}
+  9 copies of that soil: {now: "joined, rivers.map_soil", broken: "no second copy left to break", caught: "-"}
+  10 how long water waits: {now: "apart by design", broken: "the map's store twice as fast: caught. The engine's table 90 days", caught: "the last by the record of numbers alone, not by the water"}
+  11 a river at the edge of a box: {now: "map outside, engine inside; joined by one step of units", broken: "twice the water enters; a river that leaves and comes back counted twice", caught: "NO. The first failed only because 6 is no number on record"}
+  11b water from square to square down a river: {now: one, broken: "mm handed on without weighing the land", caught: NO}
+  12 days of the wait: {now: "said in true days, 107 for 122", broken: as 10, caught: yes}
+  13 three waits: {now: "two, `recorded` by default and `once` by name; `twice` is out", broken: "-", caught: "asking for `twice` stops"}
+  14 how soil gives water: {now: "apart by design, the gap small", broken: "-", caught: "-"}
+  15 tight ground: {now: "still three rules, #210", broken: "bogs' rule turned round; subsoil's rule turned round", caught: "yes, each on its own; nothing sets them beside each other"}
+  16 way to a stream: {now: "still two: river lines for bogs, hollows for parts of a square", broken: "twice as far for bogs", caught: NO}
+  17 the laboratory and the engine's strip: {now: "apart by design", broken: "the strip drains four times too slowly, the old fault", caught: yes}
+  18 peat ground and today's ground: {now: "apart by design; peat goes over once a century", broken: "peat read ten times too thin; peat grown on half the depth to water", caught: yes}
+  19 steps in a month: {now: "apart by design", broken: "-", caught: "-"}
+  20 a square's water on fine cells: {now: "apart by design", broken: "each kind of ground takes another's water", caught: yes}
+  21 crowns to water: {now: "one owner, the tree model", broken: "half the crowns reach the water", caught: NO}
+  22 the century's sea: {now: one, broken: "today's run leaves out its rise", caught: yes}
+
+not_caught_before: [river at the edge, square to square, crowns to water, way to a stream (both bogs), a grown bog's peat and its hold on water, the river map's air, swing on fine cells]
+
+corrected: "The first table said a grown bog's leaves could change unseen. That break changed a number the bog's engine never reads, so it was no break. Two others at the same joint, half the peat and no hold on water, are real and were not caught"
+
+checks:  # tests/test_joints.py, seven, about 11 seconds in all; every break above marked NO now fails its check, and unbroken code passes
+  river at the edge: "m3/s on a line become mm a month over a square's land, by hand; a river that leaves and comes back is counted once"
+  square to square: "what a thirsty square draws is all that the smaller one above sends, by land"
+  crowns to water: "the engine has the crowns it was given, on each kind of ground and with bog in the square"
+  way to a stream: "500 and 1,500 m in the mean from a stream along a square's side, within 6 %; a mapped bog drains over the way it is told"
+  grown bog: "the engine that grew it and today's have one peat, and one depth to water in each month within 0.02 m"
+  the river map's air: "rain, warmth and evaporation of the map and the store within 1 %"
+  swing on fine cells: "a year's ratio on the square is the same ratio on its cells, by hand"
+marks: >
+  By hand or from the other side of the joint. The allowances (6 %, 0.02 m, 1 %) were set before the values were seen. One thing was changed after a first run:
+  the bog's rain went from 95 to 60 mm a month, since at 95 it stood full all year and could show nothing.
+
+found_on_the_way: >
+  The river map and the store ask for the same evaporation wherever both have it. But the river map has none on 9,389 coast squares, 2,010 km2 or 0.9 % of
+  the land, and there lets a flat 300 mm a year run off (`runoff_unknown_mm`). The store carries its evaporation in from inland there, and by it the
+  formula gives 687 mm in the mean. Not mended: it moves digits.
