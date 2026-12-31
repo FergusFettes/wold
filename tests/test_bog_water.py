@@ -39,7 +39,7 @@ def run(g, years, cover=0.8):
 
 
 def test_mapped_bog_is_wet_under_trees_and_no_other_square_changes(mapped, rivers):
-    off, on = mapped(1, rivers=rivers, shore=False), mapped(1, rivers=rivers, shore=False, bog_water=True)
+    off, on = mapped(1, rivers=rivers, shore=False, bog_water=False), mapped(1, rivers=rivers, shore=False)
     a, b = run(off, 15), run(on, 15)
     bog, slope = np.array([0, 3]), 2
     assert (a["water_depth"][bog, slope] > 2).all() and (b["water_depth"][bog, slope] < 0.5).all()
@@ -93,6 +93,18 @@ def test_a_square_that_is_all_bog_has_a_stream_still(mapped, rivers, monkeypatch
     f = run(g, 3)
     assert g.beside[0] == 1 and g.bog_part[0] == 1 and (g._stream()["flow"][0, 0] > 0).any()
     assert np.isfinite(f["wetness"]).all() and np.abs(g.engine.residual()).max() < 1e-7
+
+
+def test_a_run_kept_from_before_it_was_the_default_comes_back_without_it(mapped, rivers, monkeypatch):
+    monkeypatch.setattr(exchange, "mark", lambda x: "one")
+    new, old = (mapped(1, rivers=rivers, shore=False, **how) for how in ({}, {"bog_water": False}))
+    weather, new, old = new.weather, new.settings(), old.settings()
+    assert "bog_water" not in old["how"]
+    assert not exchange.MapGround.again(old, weather=weather).bog_water and exchange.MapGround.again(new, weather=weather).bog_water
+
+
+def test_without_rivers_it_is_off(mapped):
+    assert not mapped(1).bog_water
 
 
 def test_mapped_bog_needs_rivers_and_ground_without_bog_needs_none(mapped, monkeypatch):

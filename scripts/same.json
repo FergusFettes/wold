@@ -186,14 +186,14 @@
    "year 3 wetness": "e9a13781390e4550"
   },
   "nation": {
-   "aet_pet_tm": "f5d636a3a0029af1",
+   "aet_pet_tm": "c3bde2241c06eec4",
    "base_status": "76e391969ae99798",
    "canopy_loss": "c46e94979346a028",
    "creg_soil": "12b5e47f199a0de8",
    "flood_days": "da6b89ffb2305577",
    "gdd5": "58307d3e7ffde7bc",
    "gdd55": "bf47547bba8f1035",
-   "moisture": "0c88700b69ac4fe9",
+   "moisture": "b7816d9843585d54",
    "pet": "cf6ef7c0092cc7aa",
    "pr": "78840d549dbbd102",
    "scour": "7d4febf1228789ac",
@@ -203,8 +203,8 @@
    "t_cold": "05e02f634691cb05",
    "t_warm": "1c2619efc16ca2d9",
    "tas": "3a91619dd8507808",
-   "water_depth": "9ddf98b6624dded9",
-   "wetness": "7a49aafadac59f58"
+   "water_depth": "c000b8478d6a0530",
+   "wetness": "fcd9723319caa90a"
   },
   "peat": {
    "bog": "10bef63eaa59fad6",
