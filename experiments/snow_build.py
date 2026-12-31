@@ -21,7 +21,7 @@ INTEGRATION_SNOW = {"snow": "drifts_wet", "snow_transfer": 0.7}
 TRANSFERS = (w.SNOW_TRANSFER, INTEGRATION_SNOW["snow_transfer"])
 
 
-def grid(folder):
+def grid(folder, tapered_transfer=None):
     with np.load(folder / "haduk_5km_build.npz") as f:
         allowed = {
             r["square_100km"]
@@ -45,12 +45,18 @@ def grid(folder):
     rule = w.PatchRule(
         VALUE["melt_open"], w.SNOW_RELIEF_MM, 0.0, w.DAY_SPREAD, w.SNOW_LEAST_MM
     )
-    for seed in range(3):
-        for name, transfer in [
+    taper = tapered_transfer is not None
+    arms = (
+        [("drifts_wet", tapered_transfer)]
+        if taper
+        else [
             ("drifts", 0.6),
             ("drifts_bursts", 0.6),
             *(("drifts_wet", x) for x in (*TRANSFERS, 0.65, 0.75)),
-        ]:
+        ]
+    )
+    for seed in range(3):
+        for name, transfer in arms:
             weather, _ = w.snow_days_weather(
                 len(t),
                 seed,
@@ -58,7 +64,7 @@ def grid(folder):
                 bursts=name == "drifts_bursts",
             )
             cover, liquid, store = w.snow_patches(
-                t, p, transfer * exposure, exposure, weather, rule
+                t, p, transfer * exposure, exposure, weather, rule, taper
             )
             np.testing.assert_allclose(
                 (p - liquid).sum(0), store[-1], atol=1e-7, rtol=0
@@ -66,7 +72,9 @@ def grid(folder):
             ratio = winter(cover.reshape(-1, 12, len(z))).mean(0) / np.maximum(
                 seen, 0.1
             )
-            if name == "drifts_wet" and transfer == INTEGRATION_SNOW["snow_transfer"]:
+            if taper or (
+                name == "drifts_wet" and transfer == INTEGRATION_SNOW["snow_transfer"]
+            ):
                 omitted = np.array(
                     [
                         [
@@ -130,7 +138,12 @@ def persistence(folder):
     print("wet after wet", len(stations), np.mean(stations, axis=0))
 
 
-def stations(folder):
+def stations(folder, tapered_transfer=None):
+    arms = (
+        [(0.7, False), (tapered_transfer, True)]
+        if tapered_transfer is not None
+        else [(x, False) for x in TRANSFERS]
+    )
     base = folder / "midas-build"
     where = {p.name[:5]: p.name for p in (base / "midas/daily-weather").iterdir()}
     with np.load(base / "haduk_5km_build_stations_rainfall.npz") as f:
@@ -197,7 +210,7 @@ def stations(folder):
                     ]
                 )
                 pair = []
-                for transfer in TRANSFERS:
+                for transfer, taper in arms:
                     unit = np.ones((1, 1, 1))
                     cover, _, depth = w.snow_step(
                         t[None, None],
@@ -209,11 +222,12 @@ def stations(folder):
                         unit * 0,
                         np.array([True]),
                         weather,
+                        taper,
                     )
                     counts = cover.ravel()[ok]
                     cm = np.average(depth.ravel()[ok], weights=counts) * 100 / DENSITY
                     pair.append([7 * counts.mean(), cm])
-                    results.setdefault((group(r), seed, transfer), []).append(
+                    results.setdefault((group(r), seed, transfer, taper), []).append(
                         [seen, 7 * counts.mean(), observed.mean(), cm]
                     )
                 print(
@@ -231,7 +245,15 @@ if __name__ == "__main__":
     mode = sys.argv[2] if len(sys.argv) > 2 else "snow"
     basins = folder / "BASINS.build.npz"
     flows = folder / "river_flows.csv"
-    if mode == "snow":
+    transfer = float(sys.argv[3]) if len(sys.argv) > 3 else 0.7
+    if mode == "taper":
+        grid(folder, transfer)
+        stations(folder, transfer)
+    elif mode == "taper_rivers":
+        engine_basins(
+            basins, seasonal=flows, trials=[(transfer, w.SNOW_RELIEF_MM)], taper=True
+        )
+    elif mode == "snow":
         grid(folder)
         stations(folder)
         persistence(folder)

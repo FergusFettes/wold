@@ -327,16 +327,35 @@ def test_snow_transfer_moves_only_exposed_snow(rule):
     assert runs[1][1] < runs[0][1]
 
 
-def test_grid_snow_cover_matches_engine_with_fitted_transfer():
+@pytest.mark.parametrize("taper", [False, True])
+def test_grid_snow_cover_matches_engine_with_fitted_transfer(taper):
     from wold.engine import water
     from wold.engine.params import VALUE
 
     heights = np.array([100., 300., 500.])
     clim = _cold_climate(3)
-    engine = Engine(_test_places(heights), ["fine"], ["off"], ["off"], cover="grass", snow="drifts_wet", snow_transfer=0.7, snow_seed=2)
+    engine = Engine(_test_places(heights), ["fine"], ["off"], ["off"], cover="grass", snow="drifts_wet", snow_transfer=0.7, snow_seed=2, snow_taper=taper)
+    assert engine.settings()["snow_taper"] is taper
     engine.year(clim)
     exposure = snow_exposure(heights)
     draws, _ = snow_days_weather(12, seed=2, persistence=water.SNOW_WET_PERSIST)
     rule = water.PatchRule(VALUE["melt_open"], water.SNOW_RELIEF_MM, 0., water.DAY_SPREAD, water.SNOW_LEAST_MM)
-    cover, _, _ = water.snow_patches(clim["tas"][0].T, clim["pr"][0].T, 0.7 * exposure, exposure, draws, rule)
+    cover, _, _ = water.snow_patches(clim["tas"][0].T, clim["pr"][0].T, 0.7 * exposure, exposure, draws, rule, taper)
     np.testing.assert_array_equal(engine.snow_days[0, :, 0], cover.T)
+
+
+def test_taper_keeps_half_the_moveable_snow_at_half_the_rain_threshold():
+    from wold.engine import water
+
+    # One day without thaw. Halfway to rain, half the usual transfer stays put.
+    t = np.array([[[0.], [T_RAIN / 2], [T_RAIN]]])
+    unit = np.ones((1, 3, 1))
+    weather = water.SnowDays(np.array([1]), np.zeros((1, 1)), np.ones((1, 1)))
+    bare, drift = unit * 0, unit * 0
+    _, liquid, _ = water.snow_step(
+        t, unit[..., None] * 40, unit * 0, unit * 0.8, 240., bare, drift,
+        np.array([True]), weather, True,
+    )
+    # 30, 15 and 0 mm fall as snow. Move 80%, 40% and nothing.
+    np.testing.assert_allclose(bare.ravel(), [6., 9., 0.])
+    np.testing.assert_allclose(liquid[..., 0] + bare * 0.75 + drift * 0.25, 40., atol=1e-7, rtol=0)
