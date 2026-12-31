@@ -22,6 +22,7 @@ from scipy import ndimage
 from ..grid import YEAR_S, Grid
 from ..habitat import P as BED
 from ..rivers import P as RIVER
+from ..rivers import map_soil
 from ..sources import Raw
 from ..sources.climate import USUAL, asked_by
 from ..store import fetch, load_manifest
@@ -53,10 +54,9 @@ def reach(places: Places) -> np.ndarray:
 def flow_swing(tas, pr, pet, record: Record) -> np.ndarray:
     """Runoff of some cells together, (years + 1, 12), over that of their mean year. The last row is the average year's. `record` has one place."""
     n, years = len(tas), len(record.years)
-    one = np.ones((n, 1))
     same = Record(record.years, *(np.repeat(getattr(record, k)[:, :1], n, 1) for k in ("tas", "pr", "pet")))
     w = Weather(tas, pr, pet, same, np.arange(years)[None], np.zeros(2, int), ["simple", "off"])
-    e = Engine(Places([str(i) for i in range(n)], ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam")), ["fine"] * 2, ["simple"] * 2, ["off"] * 2, cover="grass")
+    e = Engine(map_soil(n), ["fine"] * 2, ["simple"] * 2, ["off"] * 2, cover="grass")
     out = np.zeros((2, years, 12))
     for y in range(-3, years):  # three years to settle
         year = w.year(max(y, 0))

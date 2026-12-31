@@ -26,7 +26,7 @@ All rates are for 10 °C, change with temperature as in Swinnen et al., and stop
 
 #### Where a bog can start
 
-**Start.** A square begins as 0.5 m of mineral soil (Swinnen et al. assume this too) with no peat. Its texture is that of the rock or loose deposit. In some places the ground beneath can carry away less water than rain leaves over after evaporation (section 5.4 gives the rates). There the soil is given a watertight layer at its base, and water stands on it. A square counts as bog once it has 0.1 m of peat.
+**Start.** A square begins as 0.5 m of mineral soil (Swinnen et al. assume this too) with no peat. Its texture is that of the rock or loose deposit. Some ground drains too slowly for its rain: what lies beneath can carry away less water than rain leaves over after evaporation (section 5.4 gives the rates). There the soil is given a watertight layer at its base, and water stands on it. A square counts as bog once it has 0.1 m of peat.
 
 **Drainage and erosion.** Bogs drain down their slope as well as to the stream. Peat can also wash off them, at 3 t/km² a year in the runs shown here. That is a round number based on six catchments with intact vegetation, which lose 1.1 to 5.5, with a median of 3.35 (Li et al. 2018; Pawson et al. 2008). Worn or ploughed bogs in the same tables lose 10 to 110.
 

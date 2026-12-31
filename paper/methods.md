@@ -236,7 +236,7 @@ The engine has no single default when it is used alone: each run says which leve
 | | coastal climate, `--coast carried` | cells of the same climate grid, hidden for the test (4.8) |
 | | `wold.britain`, `wold.datasets`, `LivingGround` | software tests only; these are ways of using wold and add no rule |
 
-One number has been corrected since: the rate at which water passes down through undrained marsh clay. Its median is $2.2 \times 10^{-5}$ m a day, where $0.7 \times 10^{-5}$ was used. The correction does not affect the published data, the test of bog cell by cell (8.1), or the check of watertight ground under dated peats, because the last two leave marsh clay out. The count of squares on watertight ground was made with an earlier value that let more water through, and has not been repeated (`marsh_clay.yaml`).
+One number has been corrected since: the rate at which water passes down through undrained marsh clay. Its median is $2.2 \times 10^{-5}$ m a day, where $0.7 \times 10^{-5}$ was used. The correction does not affect the published data, the test of bog cell by cell (8.1), or the check of whether the ground under dated peats drains too slowly for its rain, because the last two leave marsh clay out. The count of squares that drain too slowly for their rain was made with an earlier value that let more water through, and has not been repeated (`marsh_clay.yaml`).
 
 ## 3. How to read a rule
 
@@ -254,19 +254,19 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|---|---|
 | rules | 18 | 25 | 43 | 48 | 0 |
 | constants | 49 | 34 | 5 | 50 | 0 |
-| tables | 34 | 39 | 20 | 141 | 1 |
+| tables | 32 | 39 | 20 | 141 | 1 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 197 | 104 | 53 % |
+| 4, the maps | 195 | 104 | 53 % |
 | 5, water | 165 | 68 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 18 | 13 | 72 % |
-| all | 507 | 239 | 47 % |
+| all | 505 | 239 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -366,7 +366,7 @@ $T_m$ is the month's mean temperature (°C, not below 0), $L_m$ day length in ho
 | limestone | 0.51 |
 | all other | 0.36 |
 
-The shares and the 122 days are *measured*: fitted to the monthly flows of 168 river gauges (`experiments/river_recorded.yaml`). This is the option `waits="recorded"`. The code's own default is an older rule, `waits="once"`, with one average year, shares of 1.00, 0.86, 0.90 and 0.77, and 97 days. The river lines of this report do not use it.
+The shares and the 122 days are *measured*: fitted to the monthly flows of 168 river gauges (`experiments/river_recorded.yaml`). Each month's water enters the store at the start of the month, so it waits 107 days on average, not 122. The days cannot be compared with times read from how fast rivers fall. This is the option `waits="recorded"`, the default. An older rule, `waits="once"`, has one average year on evaporation by warmth, shares of 1.00, 0.86, 0.90 and 0.77, and 97 days.
 
 *A doubt.* In the dry east, calculated flow from June to September is only 0.60 of what the gauges measure. Most of the difference is at gauges below towns, and we take it to be waste water, but the evidence comes from few rivers (`experiments/river_networks.yaml`).
 
@@ -651,7 +651,7 @@ The flow a stream carries varies with the year's weather, by the same proportion
 | till, sandy; clayey | 0.027; 0.0025 | MacDonald et al. 2012, 13 sites; Klinck et al. and Wealthall et al. |
 | chalk, limestone; other sandstone; river mud, peat | 100; 20; 1 and 0.5 | assumed |
 
-Most rock values are medians from pumped boreholes. Boreholes are drilled where water is expected, so these values are probably too high. The Scottish values for loose deposits come from one county, Moray. **Runs of today's water do not use this rule.** Peat grown through time does (8.1), to find ground that rain cannot drain away from. An optional map of watertight subsoils also uses it.
+Most rock values are medians from pumped boreholes. Boreholes are drilled where water is expected, so these values are probably too high. The Scottish values for loose deposits come from one county, Moray. **Runs of today's water do not use this rule.** Peat grown through time does (8.1), to find ground that drains too slowly for its rain. An optional map of ground held up by its subsoil also uses it. The two are different questions, and give different answers on 46 % of squares (`three_tights.yaml`).
 
 **Water rising from below.** Water can rise from the water table to the bottom of the soil, $z$ m above it, at no more than this rate (Gardner 1958):
 
@@ -810,7 +810,7 @@ All rates are for 10 °C, change with temperature as in Swinnen et al., and stop
 
 #### Where a bog can start
 
-**Start.** A square begins as 0.5 m of mineral soil (Swinnen et al. assume this too) with no peat. Its texture is that of the rock or loose deposit. In some places the ground beneath can carry away less water than rain leaves over after evaporation (section 5.4 gives the rates). There the soil is given a watertight layer at its base, and water stands on it. A square counts as bog once it has 0.1 m of peat.
+**Start.** A square begins as 0.5 m of mineral soil (Swinnen et al. assume this too) with no peat. Its texture is that of the rock or loose deposit. Some ground drains too slowly for its rain: what lies beneath can carry away less water than rain leaves over after evaporation (section 5.4 gives the rates). There the soil is given a watertight layer at its base, and water stands on it. A square counts as bog once it has 0.1 m of peat.
 
 **Drainage and erosion.** Bogs drain down their slope as well as to the stream. Peat can also wash off them, at 3 t/km² a year in the runs shown here. That is a round number based on six catchments with intact vegetation, which lose 1.1 to 5.5, with a median of 3.35 (Li et al. 2018; Pawson et al. 2008). Worn or ploughed bogs in the same tables lose 10 to 110.
 
@@ -1537,7 +1537,7 @@ None of these rules is a default. Each entry says what the rule gave and why it 
 - *The sloped version* is within a factor of 1.5 for the yearly rise and fall on three rocks of five in the test set. Fixing the water table to the level of the stream (`table_shape="sloped"`, `ROCK_WATER_SLOPED`) recovers the depth class: 4.3 points better on the development set (3.6 with its yields fitted elsewhere), and 2.7 points better on the test set, to 71 %. That becomes 74 % using mapped rivers, and is 71.5 % even with the old yields. It also puts chalk's specific yield within the range of Allen et al. 1997 (0.024). And it takes back the extra wetness that the flat version adds to chalk valley floors (0.44 to 0.06, where the default gives 0.07), which no measurement has tested (`sloped_table.yaml`).
 - *Why both are off.* Even the sloped version is below always saying "deep" (75 %). Its depth at shallow test wells is no nearer than with the flat one: the median summer error is 1.67 m against 1.53, and the mean is 0.03 less, which is within chance. On clay rocks the yearly rise and fall is 2.0 times the measured one in the test set. Also, 10 of 23 test wells under 1 m are artesian, meaning that water rises in them under pressure. Shallow wells in the soil itself are needed before the default can change.
 
-**Water held on top of watertight subsoil** (`perch`). It adds little to what the share of watertight ground says by itself, with no water calculated. It makes rivers no better, and the leak that it needs is 100 to 1,000 times smaller than those measured near the surface (`perched.yaml`).
+**Water held up by the subsoil** (`perch`). It adds little to what the share of ground held up by its subsoil says by itself, with no water calculated. It makes rivers no better, and the leak that it needs is 100 to 1,000 times smaller than those measured near the surface (`perched.yaml`).
 
 **Seepage at the foot of slopes.** It makes wet ground less well located: 3.3 times better than chance at finding fen, down from 4.2. Dropped (`seepage.yaml`).
 
@@ -1806,7 +1806,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **mean travel under uniform recharge** (prior; read: own). `double_slope uses 2s in the slope term for loose peat and slabs, keeping L in mound flow` integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average.
 
-**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope` only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml).
+**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope` only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml).
 
 **tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), over the surface it runs off. D the soil over the layer, S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml). With spill_last (off by default), rain comes evenly through a step and the leak and sideways flow are taken as it comes, solved exactly, before the rest spills; otherwise a step's rain lands at once and spills first (experiments/spill_last.yaml). With within_step beside it (off by default), over any floor but loose peat, a step's rain fills the soil before any drains, and soil under water takes back what roots draw as they draw it and less as the level falls, in small parts of the step; otherwise it takes back all it lacks as the step begins (experiments/take_back.yaml). With split_soil (off by default), soil over a layer shallower than its foot is a store of its own, which fills and drains onto the layer, and below it only the leak wets the soil. Roots draw on each part by its fullness and its share of the roots, by the root depth curve (experiments/split_soil.yaml).
 
@@ -1830,7 +1830,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **held floodplain water** (adapted; read: own). `a floor at the foot of floodplain soil; water over it leaves to the river in 4 Sy L^2 / (pi^2 K D), L half the width of the floodplain, D the soil. The width is the share of floodplain in the 1 km square round the cell, one stream to a square` the default; `held_floodplain=False` turns it off. The drainage time of a slab beside a stream. Against soil tubes beside rivers it missed by 0.36 m on test, where the table alone missed by 2.0 (experiments/floodplain_level.yaml). Many of those tubes were dry; counted as at least that deep, 0.42 and 0.49 (experiments/dry_tubes.yaml). With `through` set and `upward_floor=True` (off by default), water enters from `head` below when the floodplain drops under it and never drains down through the floor (experiments/bare_chalk_floor.yaml).
 
-**winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml).
+**winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of what holds rain up, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml).
 
 **water held on a layer in hill soil** (measured; read: source). `share of the ground over a layer leaking under l mm a day = the normal curve of (log l - log middle - PERCH_SLOPE x tangent of slope) / PERCH_SPREAD, told at the leaks of PERCH_LEAKS; the layer at PERCH_DEPTH_M, and the water over it the engine's own` *Source:* the soil map of Scotland at 1:250,000; pits and borings over 200 m (experiments/hill_held.yaml). an option, off. Bare chalk gets no layer (experiments/perched_chalk.yaml). Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share's and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so no other is read. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year's spare rain as printed, which reads low and is nearer 1.5, putting the map's half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland's cannot judge it, being drawn in part from the same soils.
 
@@ -1920,7 +1920,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **evaporation of another climate** (published; read: source). `FAO-56 Penman-Monteith at sea level, sunshine as 1 - cloud` *Source:* Allen et al. 1998. read only as a ratio of two climates.
 
-**ground at the start** (adapted; read: source). `one flat piece a square on 0.5 m of soil, texture by drift or rock; tight where T tan(slope) / 2L is less than rain less evaporation` *Source:* Swinnen et al. 2019 for the soil; tight ground from Darcy's law, own. what bogs start on.
+**ground at the start** (adapted; read: source). `one flat piece a square on 0.5 m of soil, texture by drift or rock; it drains too slowly for its rain where T tan(slope) / 2L is less than rain less evaporation` *Source:* Swinnen et al. 2019 for the soil; ground too slow for its rain from Darcy's law, own. what bogs start on.
 
 **distance to a channel** (adapted; read: own). `mean over 25 points of a square of the distance to the nearest mapped channel` *Source:* own. how far a bog's water runs. The rivers are today's.
 
@@ -1962,7 +1962,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **ground water under a plain** (published; read: standard). `river below the plain = deep * (bankfull^b - (roughness * Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)` *Source:* the slowest term of drainage from a strip between two streams, standard; experiments/gravel_floor.yaml. For an open floor (off by default). The optional monthly mean integrates the exponential over each month at constant river stage and carries the end level into the next month (experiments/bare_chalk_floor.yaml). Optional seasonal channel roughness multiplies Manning's n relative to the bare winter channel (experiments/boxford_stage.yaml).
 
-**warmth and rain on the coast that HadUK-Grid leaves out** (measured; read: data). `as averages of the air carried over land the sea has taken, for monthly warmth and rain; no rain under nil` *Source:* own. option `coast` of a cut, off by default. 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one.
+**warmth and rain on the coast that HadUK-Grid leaves out** (measured; read: data). `as averages of the air carried over land the sea has taken, for monthly warmth and rain; no rain under nil` *Source:* own. option `coast` of a store's cut and of the river lines', off by default. For the rivers the daily range of warmth is carried too, for the good and bad years alone (experiments/coast_air.yaml). 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one.
 
 **thin soil on chalk and limestone** (prior; read: secondhand). `depth = THIN[class] exp(-slope / 20)` *Source:* own. option `thin`, off by default. The classes say what can be dug at 0.5 and 1 m; their middles are taken. 49,952 borings in England and Wales bear it out on chalk and limestone, and lean shallow; 1,962 pits did not, and lean deep (experiments/thin_soils.yaml).
 
@@ -2219,8 +2219,6 @@ Lookup tables and single numbers in the modules:
 | rivers.WAITS | in the code | measured | own | share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py) |  |
 | rivers.RECORDED | in the code | measured | own | the same shares under thirty recorded years (experiments/river_recorded.yaml) |  |
 | rivers.RECORDED_DAYS | 122.0 | measured | own | days of that wait (experiments/river_recorded.yaml) |  |
-| rivers.TWICE | in the code | measured | own | the older rule, in which water waited twice |  |
-| rivers.TWICE_DAYS | 47.0 | measured | own | days of that wait |  |
 | sources.records.GRID_REACH_M | 15000 | prior | none | m, how far a point may take its rain from the 5 km grid |  |
 | sources.records.ISLAND_REACH_M | 75000 | prior | none | m, how far an island may take the good and bad years of the coast |  |
 | sources.records.REACH | 3 | prior | none | nodes to look outward for land when the nearest is sea |  |

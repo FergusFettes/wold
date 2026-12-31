@@ -117,4 +117,8 @@ def test_evaporation_from_the_sun_reaches_drowned_land_only_when_asked(monkeypat
     without, carried = (air.sunny(raw, grid, np.full(grid.shape, 20.0), **how) for how in ({}, {"carry": high}))
     assert np.isnan(without[:, 10:]).all() and np.isfinite(carried).all()
     assert np.array_equal(without[:, :10], carried[:, :10])
+    want = np.zeros(grid.shape, bool)
+    want[2:5, 11:13] = True
+    some = air.sunny(raw, grid, np.full(grid.shape, 20.0), carry=high, want=want)  # a square has the same whichever others are asked for
+    assert np.array_equal(some[want], carried[want]) and np.isnan(some[:, 10:][~want[:, 10:]]).all()
     assert np.abs(carried[:, 10:].sum(-1) / carried[:, [9]].sum(-1) - 1).max() < 0.02

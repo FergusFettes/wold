@@ -1,0 +1,41 @@
+issue: 210
+status: a comparison, 31 December 2026. The names below are now used in the source, the report and LIMITS. Nothing is joined, averaged or judged. No well, soil or peat map was read
+script: three_tights.py, output three_tights.txt
+question: wold has three rules that call ground tight. What is each asked, how often do they part, and where?
+
+what_each_is_asked:
+  bogs: >
+    Drains too slowly for its rain. Can this square's rock or drift carry the year's spare rain sideways, down its slope, to a stream? It turns on rain and
+    on the way to a stream as much as on the ground. In history/start.py `places`; used to grow bogs. Yes or no for a square.
+  subsoil: >
+    Held up by this soil. Does the subsoil, or what lies under it, let down less than the spare rain of December to March? It turns on the
+    ground, and little on rain. In engine/held.py `held_up`; an option. A share of the square. It gives a share in Scotland too, but was never tested there.
+  slope: >
+    Held up by this soil, guessed from the lie of the land. How much of a square has a tighter layer at some depth, by its steepness? Fitted to
+    Scotland's hill soils and used elsewhere as if the same held. In engine/held.py `perch_shares`; off unless asked. A share of the square, none on bare chalk.
+
+names_given: {bogs: "drains too slowly for its rain", subsoil: "held up by its subsoil", slope: "tight layer guessed from slope"}  # the last two answer one question, the first another
+
+result:  # 223,774 squares with 90 % land or more; tight means over half the ground
+  mean_share_tight: {bogs: 0.55, subsoil: 0.27, slope: 0.61}
+  squares_where_they_part_%: {bogs and subsoil: 46, bogs and slope: 45, subsoil and slope: 65}
+  rank_likeness: {bogs and subsoil: 0.24, bogs and slope: -0.17, subsoil and slope: 0.23}
+  all_say_tight_%: 13.9
+  all_say_open_%: 7.8
+  against_the_issue: "It had 57, 26 and 65 % tight, and likeness 0.27 and -0.25. Bogs' rule has since gone over to evaporation by the sun. The slope rule is here without bare chalk. Same picture"
+
+where_they_part:
+  bogs and slope: "They run against each other. With steeper ground the bogs' rule goes from 0.34 to 0.76 tight and the slope rule from 0.69 to 0.41. With more rain, 0.20 to 0.90 and 0.66 to 0.51. Most apart on limestone (95 % of squares), sandstone (87) and river terrace (84), in dry lowland England"
+  subsoil and slope: "Two answers to one question, and they part most often, on 65 % of squares. Mercia mudstone 100 %, sandstone 99 %, gravel 90 %: the slope rule sees no rock but chalk"
+  bogs and subsoil: "Old hard rock in the wet west: Dalradian 95 %, other old hard rock 69 %, till 66 %. The subsoil rule calls bare hard rock open; under bogs it is tight"
+
+places_to_measure:  # kinds of ground in a square of 100 km (south-west corner, km), not sites: a tube above and one below the layer, or a measured leak
+  - "Till, 200 600 and 300 800: bogs' rule 0.97 and 0.82 tight, subsoil 0.38 and 0.19, slope 0.66 and 0.65. The first two part on 88 and 82 % of its squares"
+  - "Bare old hard rock, 200 200: 0.83, 0.00, 0.58"
+  - "Bare Dalradian, 200 700: 0.97, 0.00, 0.41. The bogs' rule alone says tight"
+  - "Chalky and clayey till, 500 200: 0.04, 0.24, 0.74. The slope rule alone says tight, on 96 % of squares against the bogs' rule"
+  - "Bare soft clay, 400 200: 0.17, 0.75, 0.72. The bogs' rule alone says open: held up by its soil, and not too slow for so little rain"
+  - "Bare sandstone, 500 100: 0.05, 0.00, 0.69. The slope rule alone says tight"
+
+cannot_tell: Which is right anywhere. The three share the same maps of rock and slope, so where they agree is no proof either.
+ruled: "Names only, no rule changed (hillwater, 31 December 2026)"

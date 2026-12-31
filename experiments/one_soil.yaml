@@ -1,0 +1,14 @@
+issue: "212, and what is left of 184"
+status: done
+question: Can the river map's soil be set up in one place, and the rule `twice` go, with every digit kept?
+needs_twice: >
+  No released lines. Cut again on a box of 20 km (400-420, 300-320 km), 2,245 headwater pixels: britain-280331b6 is the rule `once`, months 0.000 of
+  the mean apart at the middle pixel (0.249 for `twice`), and britain-recorded-3f8ee24f, the one in use and in the data's v1 and v2, is
+  `recorded`, 0.000 apart (0.603). Four old experiments still read its shares and days, so those move beside them.
+the_122_days: Untouched. What a day means in rivers.wait was put in its docstring at 9fd03f5; the report gets the same words. No fit is run again
+forecast: "No digit moves: soil_runoff in the average year, by recorded years and with the engine's table; flow_swing; rivers.cut by `once` and `recorded`; all eight pieces of same.py, told nothing and told warmth"
+mark: All of these the same to the bit, before and after. One that is not, and the change does not go in
+result: >
+  MET. The same to the bit: soil_runoff in the average year, by recorded years, with the engine's table and with height; flow_swing; rivers.cut on a box by
+  `once` and by `recorded`; and same.py, eight of eight both ways. The shares and days of `twice` are in experiments/waited_twice.py. Two stale lines were
+  mended: the report and the command's help still called `once` the default, which it has not been since the sun became it

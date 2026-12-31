@@ -67,7 +67,7 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `Places`, `read_cells` | the ground of the places to be worked; read from cells of a store |
 | `Engine` | soil water, snow and the water table by the month |
 | `limits` | how much each place's stream can give it |
-| `held_up` | the share of a place's ground whose winter rain is held up by a tight subsoil, off bogs and floodplains; tells tight ground, not wet winters; low on average in England and Wales |
+| `held_up` | the share of a place's ground whose winter rain is held up by its subsoil, off bogs and floodplains; tells what holds rain up, not wet winters; low on average in England and Wales |
 | `squares`, `Squares` | cells under 1 km worked as the square kilometres they lie in, and the water laid back on them. Run them no other way: ground water does not pass between cells |
 | `runoff` | what a year's rain leaves over, mm |
 | `Record`, `Weather`, `draw` | recorded weather; years dealt from it; which years are dealt |

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from waited_twice import TWICE, TWICE_DAYS
 from wold import rivers
 
 ROOT = Path(__file__).parents[1]
@@ -22,12 +23,12 @@ def main(basins: str, flows: str) -> None:
     real = np.array([float(rows[i]["djf_q"]) / float(rows[i]["jja_q"]) for i in ids])
     ok = np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1)
     tas, pr, pet = (np.nan_to_num(d[c].astype(float)) for c in ("tas", "pr", "pet"))
-    share = np.array(list(rivers.TWICE.values()))[rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])][:, None]
+    share = np.array(list(TWICE.values()))[rivers.waiting_rock(d["bedrock_class"], d["superficial_class"])][:, None]
     cold = km2 @ tas[:, [11, 0, 1]].mean(1) / km2.sum(1)
     edge = np.quantile(cold, (0, 0.1, 0.2, 0.5, 1))
     for rule in ("month_mean", "drawn_days"):
         q = np.where(ok[:, None], rivers.monthly_runoff(tas, pr, pet, table="simple", snow=rule), 25.0)
-        f = km2 @ ((1 - share) * q + share * rivers.wait(q, rivers.TWICE_DAYS))
+        f = km2 @ ((1 - share) * q + share * rivers.wait(q, TWICE_DAYS))
         model = f[:, [11, 0, 1]].mean(1) / f[:, 5:8].mean(1)
         miss = np.exp(np.abs(np.log(model / real)))
         print(f"{rule}: {len(ids)} basins, middle {np.median(miss):.3f} times out, within 1.5 {np.mean(miss <= 1.5):.0%}; Findhorn {model[ids.index('7001')]:.2f} (seen {real[ids.index('7001')]:.2f})")
