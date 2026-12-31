@@ -21,9 +21,9 @@ READERS = (exchange, finer, datasets, site, climate)
 
 
 @pytest.fixture
-def lit(store, tmp_path, monkeypatch):
+def lit(store, old_store, tmp_path, monkeypatch):
     """The made-up store with evaporation by the sun, 0.7 of its own by warmth."""
-    root, _, raw = store
+    root, raw = old_store, store[2]
     f = fetch(BOX.bounds, "open", root).fields
     monkeypatch.setattr(sys.modules["wold.cut"], "sunny_land", lambda raw, g, high, land, heights: (np.where(land[..., None], 0.7 * f["pet"], np.nan), land))
     return root, with_sun(root, tmp_path / "sun", raw), tmp_path / "sun"
@@ -83,19 +83,19 @@ def test_the_two_are_told_apart(lit):
     assert "evaporation" not in a.settings()["how"] and b.settings()["how"]["evaporation"] == "sun"
 
 
-def test_it_is_not_given_in_silence(store, lit):
+def test_it_is_not_given_in_silence(old_store, lit):
     """A store without the sun does not fall back on warmth, nor does a ground take another than its weather's."""
     with pytest.raises(ValueError, match="no evaporation by the sun"):
-        exchange.MapGround(store[0], BOX.bounds, evaporation="sun")
+        exchange.MapGround(old_store, BOX.bounds, evaporation="sun")
     with pytest.raises(ValueError, match="warmth, sun"):
-        datasets.average_water(store[0], evaporation="hargreaves")
+        datasets.average_water(old_store, evaporation="hargreaves")
     by = lambda e: type("Known", (), {"evaporation": e, "__call__": lambda self, y, r, c: None})()  # noqa: E731
     for e in ("warmth", None):
         with pytest.raises(ValueError, match="its weather has it by"):
             exchange.MapGround(lit[2], BOX.bounds, weather=by(e), evaporation="sun")
     with pytest.warns(UserWarning, match="bog from fen by warmth"):
-        exchange.MapGround(store[0], BOX.bounds, weather=by("sun"), shore=False)
-    assert exchange.MapGround(lit[2], BOX.bounds, weather=by("sun"), shore=False).fields["pet"].sum() < exchange.MapGround(lit[2], BOX.bounds, shore=False).fields["pet"].sum()
+        exchange.MapGround(old_store, BOX.bounds, weather=by("sun"), shore=False)
+    assert exchange.MapGround(lit[2], BOX.bounds, weather=by("sun"), shore=False).fields["pet"].sum() < exchange.MapGround(lit[2], BOX.bounds, evaporation="warmth", shore=False).fields["pet"].sum()
 
 
 def test_the_past_takes_the_stores_sun(lit, monkeypatch):
@@ -144,3 +144,38 @@ def test_streams_swing_by_the_one_asked_for(lit, tmp_path, monkeypatch, asked, o
     f = fetch(BOX.bounds, "open", lit[0]).fields
     pick = stream.some(np.isfinite(f["pr"]).all(-1) & np.isfinite(f["pet"]).all(-1) & (f["land_fraction"] > 0.5))
     np.testing.assert_allclose(got[0], of * f["pet"][pick[:, 0], pick[:, 1]], rtol=1e-6)
+
+
+def test_a_british_cut_has_the_sun_unasked_and_a_ground_goes_by_it(store, old_store):
+    root, m, _ = store
+    new, old = (fetch(BOX.bounds, "open", v).fields for v in (root, old_store))
+    assert set(new) - set(old) == {"pet_sun"} and all(np.array_equal(new[k], old[k], equal_nan=True) for k in old)
+    land = old["land_fraction"] > 0
+    assert np.isfinite(new["pet_sun"][land]).all() and m["call"]["sun"] is True and m["fields"]["pet_sun"]["status"] == "present"
+    g = exchange.MapGround(root, BOX.bounds, shore=False)
+    assert g.evaporation == "sun" and np.array_equal(g.fields["pet"], new["pet_sun"][g.at])
+
+
+def test_a_store_without_the_sun_stops_and_says_the_way_out(old_store):
+    for run in (lambda **k: exchange.MapGround(old_store, BOX.bounds, shore=False, **k), lambda **k: datasets.average_water(old_store, **k)):
+        with pytest.raises(ValueError, match="wold sun STORE --out OUT.*evaporation='warmth'"):
+            run()
+        run(evaporation="warmth")
+
+
+def test_a_land_beyond_the_grids_has_no_sun(raw, davos_box, tmp_path):
+    from wold.cut import cut
+
+    assert cut(davos_box, "open", tmp_path, raw)["call"]["sun"] is False
+    with pytest.raises(ValueError, match="end at the United Kingdom"):
+        cut(davos_box, "open", tmp_path / "asked", raw, sun=True)
+
+
+def test_a_run_kept_from_before_goes_on_by_warmth(lit):
+    was = exchange.MapGround(lit[2], BOX.bounds, evaporation="warmth", shore=False)
+    kept = was.settings()
+    assert "evaporation" not in kept["how"]
+    again = exchange.MapGround.again(kept)
+    assert again.evaporation == "warmth" and np.array_equal(again.fields["pet"], was.fields["pet"])
+    now = exchange.MapGround(lit[2], BOX.bounds, shore=False)
+    assert exchange.MapGround.again(now.settings()).evaporation == now.evaporation == "sun"

@@ -26,7 +26,7 @@ def test_the_named_profiles_name_rules_that_are_there():
     assert monthly.monthly_rot and not monthly.double_slope and monthly.evaporation == "sun"
     for p in PROFILES.values():
         assert p.evaporation in EVAPORATION and p.peat_rules in RULES
-    assert PROFILES["release"].evaporation == "warmth" and PROFILES["release"].perched is None  # the release default stays pinned
+    assert PROFILES["release"].evaporation == "sun" and PROFILES["release"].perched is None  # the release default stays pinned
     assert PROFILES["integration"].evaporation == "sun" and PROFILES["integration"].perched is None and PROFILES["integration"].label.startswith("building")
     assert mark(PROFILES) == mark(dict(PROFILES))
 

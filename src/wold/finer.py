@@ -161,7 +161,7 @@ class FineGround:
         `years`: how many to deal, if not `start`; with `start` 0 a run goes on from today, on today's climate and peat, for which the last century of `bogs` is enough.
         `evaporation`, `peat_evaporation`: as `aged` and MapGround have them, for squares and cells alike."""
         raw = raw or Raw.default(download=False)
-        bare = MapGround(squares, bounds)
+        bare = MapGround(squares, bounds, evaporation=evaporation)
         grown = Grown.read(Path(inputs), Path(bogs), *bare.squares, start, bare=True)
         grown = grown.in_parts() if grown.way is None else grown
         grown = grown if peat else replace(grown, bog=grown.bog * 0)

@@ -627,7 +627,7 @@ def test_the_streams_of_a_square_are_read_off_the_national_lines(tmp_path, monke
     monkeypatch.setattr(ground, "_links", lambda raw, bounds: (np.array([dug]), np.array([True])))
     land = np.ones((10, 10, 12))
     monkeypatch.setattr(stream, "load_manifest", lambda *a: {"bounds": [0, 0, 1, 1]})
-    monkeypatch.setattr(stream, "fetch", lambda *a: SimpleNamespace(fields={"tas": 9 * land, "pr": 80 * land, "pet": 45 * land, "land_fraction": land[..., 0]}))
+    monkeypatch.setattr(stream, "fetch", lambda *a: SimpleNamespace(fields={"tas": 9 * land, "pr": 80 * land, "pet": 45 * land, "pet_sun": 45 * land, "land_fraction": land[..., 0]}))
     years = np.arange(1990, 1996)
     record = Record(years, *(np.ones((len(years), 1, 12)) * v for v in (9.0, 80.0, 45.0)))
     record.pr[2] *= 0.3  # a dry year

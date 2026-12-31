@@ -112,7 +112,8 @@ def raw_dir(tmp_path_factory):
     x = X0 + 500 + 1000 * np.arange(20.0)
     y = Y0 + 500 + 1000 * np.arange(20.0)
     season = -np.cos(2 * np.pi * (np.arange(12) + 0.5) / 12)[:, None, None]
-    for name, a in (("tas", 9 + 6 * season + 0 * x), ("tasmin", 5 + 6 * season + 0 * x), ("tasmax", 13 + 6 * season + 0 * x), ("rainfall", 80 + 0 * season + y[:, None] / 1e5 + 0 * x)):
+    for name, a in (("tas", 9 + 6 * season + 0 * x), ("tasmin", 5 + 6 * season + 0 * x), ("tasmax", 13 + 6 * season + 0 * x), ("rainfall", 80 + 0 * season + y[:, None] / 1e5 + 0 * x),
+                    ("sun", 120 + 60 * season + 0 * x), ("pv", 9 + 3 * season + 0 * x), ("sfcWind", 4 + 0 * season + 0 * x)):
         a = np.broadcast_to(a, (12, 20, 20)).copy()
         a[:, :, 14:] = np.nan
         (d / "hadukgrid").mkdir(exist_ok=True)
@@ -170,3 +171,13 @@ def store(raw_dir, tmp_path_factory):
     raw = Raw([root / "data/raw", raw_dir], reg, download=False)
     m = cut(BOX, "open", root / "out", raw, habitat_preset="mosaic", block=5)
     return root / "out", json.loads(json.dumps(m)), raw
+
+
+@pytest.fixture(scope="session")
+def old_store(store, tmp_path_factory):
+    """The same as a cut was before evaporation by the sun was laid in it."""
+    from wold.cut import cut
+
+    root = tmp_path_factory.mktemp("old")
+    cut(BOX, "open", root, store[2], habitat_preset="mosaic", block=5, sun=False)
+    return root

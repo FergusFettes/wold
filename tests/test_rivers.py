@@ -148,8 +148,8 @@ def test_the_command_says_which_evaporation_the_lines_are_cut_on(monkeypatch, tm
     monkeypatch.setattr("wold.sources.Raw.default", lambda download: None)
     out = str(tmp_path / "a.npz")
     rivers.main([out])
-    rivers.main([out, "0", "0", "1000", "1000", "--waits", "recorded"])
-    assert told == [(rivers.BRITAIN, "once"), ((0, 0, 1000, 1000), "recorded")]
+    rivers.main([out, "0", "0", "1000", "1000", "--waits", "once"])
+    assert told == [(rivers.BRITAIN, "recorded"), ((0, 0, 1000, 1000), "once")]
     for bad in ([out, "0", "0"], [out, "--waits", "sun"]):
         with pytest.raises(SystemExit):
             rivers.main(bad)
