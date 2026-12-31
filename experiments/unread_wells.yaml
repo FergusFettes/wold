@@ -1,0 +1,37 @@
+# Would the unread Dutch building wells test the sun with passing rain, and the wait below the roots? Counted before any freeze. No well was opened. Label: building
+status: "STOPPED before the freeze. Nothing drawn, no level fetched, the 4,888 unread wells still unread"
+asked: "sun_wells.yaml found two things on wells already seen: `sun, passes` as the best of eight arms on Dutch sand, and a wait of 5 to 11 days a metre there. Are the unread building wells a real test of either?"
+run: |
+  uv run --with pyogrio --with pyproj python experiments/unread_wells.py count
+  uv run python experiments/unread_wells.py lists, which     then uv run --with pyproj --with rasterio python experiments/unread_wells.py foot
+
+count:  # places, screens and dates alone; every id and square looked up in the split and in the list of spent wells
+  building squares: "27 dealt, 23 with wells, all 23 read already"
+  unread wells on free sand, whole screen within 5 m, five winters or more: "1,724, in 19 squares. IN SQUARES NEVER READ: NONE"
+  how near: "half stand within 0.56 km of a well already read, 95 in 100 within 1.95 km. Over 1 km from any: 320, in 6 squares"
+  by 5 km: "35 of the 1,724 wells stand in 13 cells of 5 km where none has been read"
+could such a test fail:  # `lists`. The three lists already read were drawn one after another in these squares, each over 1 km from the ones before
+  first, 103 wells: "delay 0 (-5 to 0) for -20; told +0.061 (0.047 to 0.074); wait 7.8 (4.2 to 9.8)"
+  second, 142 wells: "-5 (-5 to 0); +0.054 (0.045 to 0.069); 9.0 (6.5 to 11.0)"
+  third, 156 wells: "-5 (-5 to -5); +0.066 (0.050 to 0.079); 5.0 (3.8 to 8.0)"
+  so: "each by itself passes every mark one would set. A fourth from the same squares would pass as well, true or not elsewhere. A mark that could not fail is no mark"
+what such a draw could tell: "that the finding is not luck of the wells within these squares, which the three lists already show"
+what it could not tell: "whether it holds on ground not looked at while the arms were chosen, which is the question"
+
+is it a wait:  # looked at on wells already read, so a lead
+  ground over a wet foot, by slow_way_down.py, read by this same measure:  # days more than with nothing between; m of ground under wold's 1 m of soil
+    sand: {0.5: 0, 1: 0, 1.5: 5, 2: 15, 4: 36}
+    loamy sand: {0.5: 0, 1: 0, 1.5: 10, 2: 20, 4: 46}
+    sandy loam: {0.5: 0, 1: 5, 1.5: 5, 2: 10, 4: 41}
+  beside the wells: "it gives nothing for a table within 2 m of the surface, and 5 to 15 days at 2.5 m or so. The wells differ by 5 days already between 0.75 and 1.25 m, and by 5 to 10 from there to over 2 m. So the physics can make the deep end, and not the shallow one"
+  high and low water apart, by depth: >
+    With `sun, passes` the lowest water comes 7.0 days later a metre (3.9 to 9.6), the highest 2.7 (1.5 to 4.3). By the sun alone 7.0 (2.9 to 9.8) and 4.0 (2.1 to 5.5).
+    A plain wait moves both alike. The ranges touch, so this leans and does not prove
+  what else could do it: "soil over near water stays moist, so it fills sooner in autumn and lets go sooner, and the turn from lowest water comes early at shallow wells. wold's soil dries as if no water lay near. That is lateness with depth and no wait: the shallow wells are early, -13 days for the lowest water under 0.75 m, and those from 0.75 to 2 m within 2"
+  not the cause: "squares that differ: inside squares alone 6.8 a metre. Longer memory at depth: given it, 8.2. Height over water is given throughout"
+  not looked at: "coarser sand at depth"
+  so: "the number stands, 7 days a metre at these wells. Its name does not: 'a wait below the roots' is the part below 2 m at most"
+
+what would be a real test: >
+  The Dutch TEST squares: 25 of 25 km, about 3,400 wells on sand, no level read. Shut, and mine neither to open nor to ask for: they need Fergus's word and the librarian. One reading, of one frozen arm, `sun, passes`.
+  Before that, the moist soil should be worked out, as it may change the arm. The unread building wells are best kept for setting it
