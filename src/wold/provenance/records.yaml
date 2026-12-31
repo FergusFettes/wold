@@ -335,12 +335,13 @@ rules:
     how: off by default (`passes`). GR4J's form for small rains, with 2 for the power (Perrin and others 2003, eq. 3; checked by the project's librarian). Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken
     numbers: {}
   two soil layers:
-    code: [engine.water.detailed, engine.water._layer, engine.water._two]
+    code: [engine.water.detailed, engine.water._layer, engine.water._two, engine.water.climb]
     equation: 'each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots'
     status: prior
     cite: shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996
     read: secondhand
-    how: level detailed, 20 steps a month; what the top cannot give is asked of the layer below. With `share_draw` over 0 (off by default) each layer gives by its share of roots, and one makes up for the other only until that share of all roots has water (experiments/deep_draw.yaml)
+    how: level detailed, 20 steps a month; what the top cannot give is asked of the layer below. With `share_draw` over 0 (off by default) each layer gives by its share of roots, and one makes up for the other only until that share of all roots has water (experiments/deep_draw.yaml). With `share_climb` too, water climbing from the table goes only to the roots it reaches, out of their own share (experiments/deep_climb.yaml)
+    numbers: {24: halvings}
   drought index:
     code: [engine.core.Engine.year]
     equation: 'index = sum(E) / sum(D) over months of 5.5 degC or more'

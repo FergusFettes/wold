@@ -11,7 +11,7 @@ uv run python experiments/grass_roots.py cosmos STORE COSMOS_FOLDER [trees]
 uv run python experiments/grass_roots.py bands STORE [trees]                         # evaporation and drought by rain, 30 recorded years; and days of flood
 uv run python experiments/grass_roots.py peat SQUARES.npz                            # 600 build squares of the peat map, 11,700 years
 
-Another pair: WOLD_ROOTS="forest cover/0.5", the second with share_draw 0.5 (deep_draw.yaml). A minute each at most, the pits two; WOLD_RAW_PATH set. Run them side by side."""
+Another pair: WOLD_ROOTS="forest cover/0.5", the second with share_draw 0.5, or `cover/climb`, share_draw 1 and share_climb (deep_draw.yaml, deep_climb.yaml). A minute each at most, the pits two; WOLD_RAW_PATH set. Run them side by side."""
 
 import csv
 import os
@@ -42,7 +42,7 @@ def under(roots: str, soil: str | None = None):
             canopy, cover = ["off"] * len(canopy), "grass"
         soils, (shape, _, draw) = [soil] * len(soils) if soil else soils, roots.partition("/")
         if draw and "detailed" in soils:
-            how["share_draw"] = float(draw)
+            how |= {"share_draw": 1.0, "share_climb": True} if draw == "climb" else {"share_draw": float(draw)}
         return Engine(p, soils, table, canopy, *a, cover=cover, roots=shape, **how)
 
     return make

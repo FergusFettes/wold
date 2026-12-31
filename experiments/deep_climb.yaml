@@ -1,0 +1,31 @@
+# Water that climbs from the table, drunk only by the roots it reaches. One arm, the last on roots. Rule and forecast written before any score of it was run
+status: building
+question: deep_draw.yaml held each layer of soil to its share of roots, but water climbing from the table still met all that was wanting. With the climb held to the roots too, is this how grass should drink, and what breaks?
+data: "as deep_draw.yaml: every set is spent or a building half"
+run: "WOLD_ROOTS='forest cover/climb', the parts of grass_roots.py; and deep_draw.py drought STORE"
+
+rule:
+  one line: "climb = the greatest, over depth z, of min(the rate at which water can climb from the table to z, what the roots below z still lack of their share)"
+  engine: "Engine(roots='cover', share_draw=1, share_climb=True), off by default. Two layers of soil only"
+  no new number: "the rate is `water.rise_max`, as before; the roots are the curve of 0.943"
+  which layer it feeds: "whichever roots stand below the height it reaches. With the table in or just under the top layer those are roots of both; from further down those of the lower layer alone, and the deepest of them"
+  soil and climb together: "roots drink from the soil first, and climb is counted against what is left of the same share. Never both in full"
+  table at the surface: "every root is reached and nothing goes short. Want of air is told by `wetness`, which slows nothing here, so it is not counted twice"
+  table far down: "no climb: `none` of deep_draw.yaml"
+
+known before: >
+  Rivers under 800 mm, as the engine is: nothing flows from August to October in the middle basin, where 0.59, 0.58 and 0.83 of the mean month is measured, and winter over summer is
+  3.1 times the measured one. With 0.943 none, 4.3 times: June and July fall further, as more climbs out of the table. By rock the table gives in summer, and its low comes in October, late
+forecast:  # beside 0.966, full; in brackets 0.943 none
+  rivers under 800 mm, winter over summer, log out: "1.12 becomes 0.8 to 1.1 (1.47): less climbs, so streams keep more in June and July. August to October still near nothing, for the table there falls under the stream"
+  rivers by rock: "0.53 becomes 0.35 to 0.5 (0.45). The late low stays"
+  rivers, all, each month: "better, 0.225 becomes about 0.21 (0.215)"
+  meadows in drought, held water: "Humber 0.98 becomes 0.85 to 0.92, Severn 0.96 becomes 0.82 to 0.90, Trent 0.77 becomes 0.62 to 0.70. Measured 0.81 to 0.85. Water in those summers 0.3 to 0.8 m nearer the ground"
+  Dutch wells: "tables nearer the ground by some 0.05 m in summer. The table as it stands better by 0.01; with held water summer better, winter worse"
+  floodplains: "on: nearer the ground again by 0.05 to 0.2 m, so better at Boxford and worse at the dry ones. No change in the mean over 0.05 from 0.943 none"
+  Hunworth and Wicken on two layers: "summers nearer the ground by 0.1 to 0.3 m, so Hunworth as good as now or better, and Wicken's lowest better"
+  check 2.4: "class no change; swing better, about 1.0 (1.06)"
+  COSMOS: "within 0.01 of 0.943 none"
+  pits: "within 0.01 of 0.943 none"
+  peat: "deeper bogs than 0.943 none, more wrongly named"
+  evaporation of grass: "35 to 45 mm a year less under 800 mm of rain (18 to 30)"

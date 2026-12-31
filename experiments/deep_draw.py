@@ -76,7 +76,7 @@ def drought(store: str) -> None:
     w = Weather(f["tas"], f["pr"], f["pet"], record, np.arange(n)[None], np.zeros(1, int), ["simple"])
     print("measured, wet meadows: 1.1 with water enough, 0.85 and 0.81 in dry 2018 with water at 0.8 to 1.3 m.", *p.names)
     for held in (False, True):
-        for arm in ("forest", "cover", "forest/0.5", "cover/0.5", "forest/1", "cover/1"):
+        for arm in ("forest", "cover", "forest/0.5", "cover/0.5", "forest/1", "cover/1", "cover/climb"):
             e, got = under(arm)(p, ["detailed"], ["simple"], ["off"], cover="grass", held_floodplain=held), []
             for y in range(-3, n):
                 c = w.year(max(y, 0))

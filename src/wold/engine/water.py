@@ -30,6 +30,32 @@ def rise_max(depth, ks, bubbling, lam):
     return min(ks, ks * (a / math.sin(a) * bubbling / depth) ** n)
 
 
+@nb.njit(cache=True)
+def climb(below, soil_m, ks, bubbling, lam, beta, low_roots, d, top, low, days):
+    """Water from a table `below` m down that roots drink in `days`, mm, when only the roots it reaches may drink it. Water can climb to any depth z at `rise_max` of the height,
+    and the roots under z take of it at most what they lack: their share of what is asked, `d`, less their part of what the soil gave, `top` and `low` mm from its two layers.
+    Of all z the plant has the best. Roots thin out as beta^(100 z) down to the soil's foot, `soil_m`; `low_roots` is the share of the lower layer. A table at the surface leaves no root short."""
+    foot = beta ** (100 * soil_m)
+
+    def lack(z):
+        s = (beta ** (100 * z) - foot) / (1 - foot)
+        gave = low * s / low_roots if s <= low_roots and low_roots > 0 else low + top * (s - low_roots) / (1 - low_roots)
+        return max(s * d - gave, 0.0)
+
+    if below <= 0:
+        return lack(0.0)
+    near, far = 0.0, soil_m  # as z goes down more arrives, and fewer roots want it: they meet once
+    if rise_max(below, ks, bubbling, lam) * days >= lack(0.0):
+        return lack(0.0)
+    for _ in range(24):
+        z = (near + far) / 2
+        if rise_max(below - z, ks, bubbling, lam) * days < lack(z):
+            near = z
+        else:
+            far = z
+    return lack(far)
+
+
 MELT_RULES = ("degree_days", "forclim")
 
 

@@ -849,6 +849,38 @@ def test_a_layer_can_be_held_to_its_share_of_roots():
         Engine(PLACES, ["simple"], ["simple"], ["off"], share_draw=0.5)
 
 
+def test_the_climb_can_be_held_to_the_roots_it_reaches():
+    k, hb, lam, beta, soil_m = 500.0, 0.3, 0.3, 0.943, 1.45  # mm a day, m
+    under = lambda z: (beta ** (100 * z) - beta ** (100 * soil_m)) / (1 - beta ** (100 * soil_m))  # noqa: E731  share of roots below z
+    fed = lambda below, d=3.0, top=0.0, low=0.0: eq.climb(below, soil_m, k, hb, lam, beta, under(0.3), d, top, low, 1.0)  # noqa: E731  mm in a day
+    assert fed(0.0) == pytest.approx(3.0) and fed(-0.5) == pytest.approx(3.0)  # table at the surface: no plant goes short
+    assert fed(0.0, top=2.0, low=0.4) == pytest.approx(0.6)  # nor is it given more than it lacks
+    assert fed(30.0) <= eq.rise_max(30.0 - soil_m, k, hb, lam) < 0.002  # far down: next to nothing, so what is left is each layer's share
+    got = np.array([fed(b) for b in np.linspace(0, 4, 60)])
+    assert (np.diff(got) <= 1e-9).all() and (got >= 0).all()
+    # by hand, on a fine line of depths: the best depth to climb to, of what arrives there and what the roots below it want
+    z = np.linspace(0, soil_m, 20001)
+    for below in (0.4, 0.9, 1.6, 2.5):
+        by_hand = np.minimum([eq.rise_max(below - x, k, hb, lam) for x in z], 3.0 * under(z)).max()
+        assert fed(below) == pytest.approx(by_hand, abs=2e-3)
+    roots = 1.0 - under(0.3)
+    assert fed(1.6, top=3.0 * roots, low=3.0 * (1 - roots)) == pytest.approx(0.0, abs=1e-9)  # soil that gives every root its share leaves nothing to climb for
+    assert eq.climb(0.2, 0.25, k, hb, lam, beta, 0.0, 3.0, 0.0, 0.0, 1.0) > 0  # soil of one layer
+
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 45.0), "pet": PET[None]}
+    risen, drunk = {}, {}
+    for name, how in (("none", {"share_draw": 1.0}), ("held", {"share_draw": 1.0, "share_climb": True})):
+        e = Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", roots="cover", **how)
+        for _ in range(3):
+            m = e.year(year, keep=True)["months"]
+        risen[name], drunk[name] = np.nansum(m["risen"]), np.nansum(m["evap"])
+        assert np.abs(e.residual()).max() < 1e-7
+    assert risen["held"] < risen["none"] and drunk["held"] <= drunk["none"]
+    assert e.settings()["share_climb"]
+    with pytest.raises(ValueError, match="share_climb"):
+        Engine(PLACES, ["detailed"], ["simple"], ["off"], share_climb=True)
+
+
 def test_grass_can_have_the_roots_of_grass():
     year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 60.0), "pet": PET[None]}
     grass = lambda **how: Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", **how)  # noqa: E731

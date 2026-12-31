@@ -280,6 +280,7 @@ waits:
   experiments/take_back.*: the same, by split_soil.py
   experiments/grass_roots.*: the same, by perched.py
   experiments/deep_draw.*: the same, by grass_roots.py
+  experiments/deep_climb.*: the same, by grass_roots.py
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
   experiments/perched_chalk.*: the same
