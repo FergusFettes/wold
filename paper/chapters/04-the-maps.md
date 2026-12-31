@@ -137,7 +137,7 @@ with $h$ in m and $A$ the drained area in km², for rivers that drain 10 km² or
 
 **Riverbank.** The smallest and largest widths are assumed. For a channel drawn as a line, we fit its direction locally and count the part of each pixel that falls inside the water and bank strips. Both strips end half a grid step beyond the last channel centre, measured along the line. This gives the correct area for a straight strip even when it is narrower than a pixel and runs diagonally. The fitted direction is approximate on bends and stepped lines. Mapped water over 200 m wide counts as lake or estuary and has no bank (assumed).
 
-An earlier version of this rule lost up to 29 % of the water and bank area on narrow channels running at 45°. The table above still comes from `gb-68f4a91`, which was cut with the earlier rule. We have yet to cut Britain again with the corrected one.
+An earlier version of this rule lost up to 29 % of the water and bank area on narrow channels running at 45°. The table above still comes from `gb-68f4a91`, which was cut with the earlier rule. Its floodplain share, 9.01 %, is also from before floods were limited to channels that carry water. We have yet to cut Britain again with the corrected one.
 
 **A habitat has an area but no position** (`GAP 6`). The store does not say where in the square it lies.
 
