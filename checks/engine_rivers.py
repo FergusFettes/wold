@@ -4,6 +4,7 @@ Run by name, on no scorecard: uv run python checks/engine_rivers.py [build | tes
 
 import csv
 import datetime
+import json
 import os
 import sys
 from pathlib import Path
@@ -20,6 +21,8 @@ CHECK = dict(
 STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-01851de/natural"))
 BASINS = NETWORK.parent / "basins.npz"
 SETTLE = 3  # years run before any is counted
+CROP = np.array([0.6, 0.6, 0.8, 1.0, 1.15, 1.1, 0.7, 0.35, 0.35, 0.35, 0.45, 0.55])  # winter cereal's thirst over grass's, by month, after FAO-56
+TOWN = 0.4
 
 
 def squares(d, f) -> np.ndarray:
@@ -41,6 +44,23 @@ def sent(e, air, years) -> np.ndarray:
     if np.abs(e.residual()).max() > 1e-6:
         raise ValueError(f"the books are {np.abs(e.residual()).max():.1e} mm out")
     return out
+
+
+def land_of(ids, part: str = "build") -> np.ndarray | None:
+    """Crops and towns by basin, shares: Land Cover Map 2015 as the river archive gives them, or None where they were not fetched. A basin with none given is taken as grass."""
+    path = FLOWS / f"notes_{part}.json"
+    if not path.exists():
+        return None
+    note = json.loads(path.read_text())
+    return np.array([[float(note.get(i, {}).get(f"lcm2015-{k}") or 0) for k in ("cropland", "built-up-areas")] for i in ids])
+
+
+def thirst(land, w) -> np.ndarray:
+    """Demand over grass's, (squares, 12), as rain_passes.fields: a square in two basins has the land of the smaller. `land` by basin, `w` each basin's share of each square."""
+    mine = np.zeros((w.shape[1], 2))
+    for k in np.argsort(-(w > 0).sum(1)):
+        mine[w[k] > 0] = land[k]
+    return 1 + mine[:, :1] * (CROP - 1) + mine[:, 1:] * (TOWN - 1)
 
 
 def rivers_of(part: str) -> tuple[list[str], np.ndarray]:
@@ -95,15 +115,24 @@ def run(level, data, **engine):
     air = d["tas"][use].astype(float), d["pr"][use].astype(float), pet[at[use]].astype(float)
     years = haduk_years(raw, col * 1000 + 500.0, (1229 - row) * 1000 + 500.0, f["dtr"].reshape(-1, 12)[at[use]].astype(float))
     p, _ = read_cells(STORE, BRITAIN, row, col)
-    e = Engine(replace(p, to_channel=to_channel(NETWORK, np.c_[row, col])), ["detailed"], ["simple"], ["off"], cover="grass", **engine)
-    w = share[:, use] / share[:, use].sum(1, keepdims=True)
-    made = w @ rivers.to_year(sent(e, air, years), habitat.runoff(*air[1:]))
-    made /= made.mean(1, keepdims=True)
+    p, w = replace(p, to_channel=to_channel(NETWORK, np.c_[row, col])), share[:, use] / share[:, use].sum(1, keepdims=True)
+
+    def months_of(asked=1.0) -> np.ndarray:
+        e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", **engine)
+        q = w @ rivers.to_year(sent(e, (*air[:2], air[2] * asked), years), habitat.runoff(*air[1:]))
+        return q / q.mean(1, keepdims=True)
+
+    made, farmed = months_of(), land_of(ids, data.part)
 
     seen = np.median(rivers_of("build")[1], 0)
     same, flat = (miss(np.broadcast_to(v / v.mean(), real.shape), real) for v in (seen, np.ones(12)))
     month, out, within = miss(made, real)
-    again = beside(data, ids, lambda on: dict(zip(("months", "winter_over_summer_times_out", "within_1.5"), miss(made[on], real[on]), strict=True)))
+    told = lambda q: beside(data, ids, lambda on: dict(zip(("months", "winter_over_summer_times_out", "within_1.5"), miss(q[on], real[on]), strict=True)))  # noqa: E731
+    again = {"todays_land": "no shares for this part"}
+    if farmed is not None:  # a second line, never judged: each basin's own crops and towns in place of grass. Its woods stay grass
+        q = months_of(thirst(farmed, w))
+        again = {"todays_land": dict(zip(("months", "winter_over_summer_times_out", "within_1.5"), miss(q, real), strict=True)) | {"nothing_in_summer": int((q[:, 5:8].mean(1) <= 0).sum())} | told(q)}
+    again |= told(made)
     lean = np.median(made, 0) / np.median(real, 0)
     return dict(value=month, unit="of the mean flow out, middle river's months", n=len(ids), baseline=same[0], passed=month <= 0.13 and out <= 1.25 and within >= 0.75,
                 parts={"winter_over_summer_times_out": out, "within_1.5": within, "nothing_in_summer": int((made[:, 5:8].mean(1) <= 0).sum()), "april_over_measured": float(lean[3]), "october_over_measured": float(lean[9]),

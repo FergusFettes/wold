@@ -18,6 +18,9 @@ from wold.engine.site import _places
 from wold.store import load_manifest
 
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "checks"))
+from engine_rivers import CROP, TOWN  # noqa: E402
+
 FIRST, AUTUMN, SUMMER = 2001, slice(8, 11), slice(5, 8)
 ARMS = {"as it is": {}, "power 1": dict(passes=1.0), "power 2": dict(passes=2.0)}  # of the rain that evaporation leaves. A share of all rain stood in the engine at c499ecd
 CONTROLS = {"less thirst": dict(thirst=0.8), "thinner soil": dict(depth=0.5), "less thirst, power 2": dict(thirst=0.8, passes=2.0)}  # the same water by other roads
@@ -117,10 +120,6 @@ def rivers(path: str, where: str) -> None:
         print(f"           {dry.sum()} dry basins: year {np.median(A[dry].sum(1)):.0f} mm seen {np.median(B[dry].sum(1)):.0f} told, Sep-Nov {np.median(by[0][dry]):.0f} and {np.median(by[1][dry]):.0f}; wetter: {np.median(A[~dry].sum(1)):.0f} and {np.median(B[~dry].sum(1)):.0f}, {np.median(by[0][~dry]):.0f} and {np.median(by[1][~dry]):.0f};"
               f" year to year swing, dry, {np.nanmedian(swing[0][dry]):.2f} and {np.nanmedian(swing[1][dry]):.2f}")
         print("           " + ("seen " + " ".join(f"{v:.2f}" for v in 12 * a_.mean(0)) + "\n           " if name == "as it is" else "") + "told " + " ".join(f"{v:.2f}" for v in 12 * b_.mean(0)))
-
-
-CROP = np.array([0.6, 0.6, 0.8, 1.0, 1.15, 1.1, 0.7, 0.35, 0.35, 0.35, 0.45, 0.55])  # winter cereal's thirst over grass's, by month, after FAO-56
-TOWN = 0.4
 
 
 def fields(path: str, where: str, land: str) -> None:

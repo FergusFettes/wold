@@ -1,0 +1,15 @@
+# Check 3.16 on today's land, told beside; and what rivers under wild wood carry beside the river map's formula. Label: building
+status: "FORECAST written 31 December 2026, before either was run. British build gauges, all read many times; the second part opens no gauge"
+ruled by hillwater: "crops and towns do not go into wold, which is land without people. Today's land belongs in the checks that read today's gauges. The river map's formula keeps the year for now"
+part 1, check 3.16: >
+  A second line beside the first: each basin's own crops and towns (Land Cover Map 2015, as the river archive gives them) ask for water in place of grass. No mark is set on it and the first line is not touched.
+  No rain passes the soil, as in the first line. Woods stay grass, as their share was not fetched. The shares are the archive's and go with its copies; without them the line says so
+  known before: "with crops, towns AND passing rain: 0.198 on all 195; 0.265 under 800 mm (one_table.yaml). Crops and towns alone in months: not run"
+  forecast, months out of the middle river: {all: "0.205 for 0.225", without towns: "0.203 for 0.216", under 800 mm: "0.30 for 0.676", under 800 mm without towns: "0.35 for 0.546"}
+  verdict it would have: "still FAIL"
+part 2, wild rivers:
+  why: "the formula was fitted to gauges on today's land, and it has rain and evaporation in it and no cover. The wild map draws its rivers by it under any wood"
+  how: "the engine on check 3.17's 1,000 squares, thirty recorded years: grass; wood with crowns of 0.9 TOLD; half open, 0.45; and the trap of issue 209, wood whose crowns nobody told, shown so that it is seen. The trees' own soil beside"
+  known before: "over 1500 mm wood sends 1340 for grass 1599, on an average year (issue 209)"
+  forecast, mm a year under crowns of 0.9: {under 800 mm: "55 for grass 107 and the formula 220", 800 to 1500 mm: "390 for 548 and 591", over 1500 mm: "1340 for 1583 and 1591"}
+  the trap: "as grass, within 15 mm"
