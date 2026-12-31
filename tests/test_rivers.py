@@ -1,5 +1,6 @@
 """Rivers on made-up ground."""
 
+import hashlib
 from dataclasses import replace
 
 import numpy as np
@@ -20,6 +21,32 @@ def net():
     z = valley()
     runoff = np.ones((12, 6, 6)) * (50 + 40 * np.cos(np.arange(12) / 6 * np.pi))[:, None, None]
     return z, runoff, rivers.network(z, rivers.directions(z, np.zeros(z.shape, bool)), runoff, (0, 0, 6000, 6000), 20)
+
+
+def test_network_matches_full_grid_sums():
+    """Fingerprints from ae09d11, with mixed chalk, a hole and different runoff in every block."""
+    rng = np.random.default_rng(0)
+    z = rng.uniform(0, 200, (240, 240)).astype("float32")
+    z[:30, :30] = np.nan
+    d8 = rng.choice(np.array([2, 4, 8], np.uint8), z.shape)
+    runoff = rng.uniform(1, 150, (12, 12, 12))
+    chalk = rng.random((12, 12)) < 0.2
+    n = rivers.network(z, d8, runoff, (0, 0, 12000, 12000), 20, chalk=chalk)
+    assert {k: hashlib.sha256(v.tobytes()).hexdigest()[:16] for k, v in vars(n).items() if isinstance(v, np.ndarray)} == {
+        "cell": "29c82af4a9e242d1",
+        "down": "af39dceddf63b289",
+        "area_km2": "855c0617b4436b0b",
+        "z": "98fe28396b4e5263",
+        "floor": "813afaa2ad704f2b",
+        "slope": "abf81087d49e7368",
+        "reach": "02bbb3c91a492781",
+        "flow": "43e89c1a670af7e4",
+    }
+
+
+def test_loop_above_channel_heads_is_rejected():
+    with pytest.raises(ValueError, match="loop"):
+        rivers.network(np.zeros((1, 2)), np.array([[1, 16]], np.uint8), np.ones((12, 1, 2)), (0, 0, 100, 50), 1)
 
 
 def test_all_rain_that_runs_off_arrives(net):

@@ -666,7 +666,7 @@ rules:
     read: none
     how: takes a cell's streams to lie at one level
   river lines:
-    code: [rivers.network, rivers._links, rivers._gather, rivers._order]
+    code: [rivers.network, rivers._links, rivers._gather, rivers._runoff, rivers._order]
     equation: 'flow(pixel) = sum of the runoff of all that drains to it, by month; a channel starts where that area, weighted by rock, passes the channel threshold'
     status: published
     cite: 'flow accumulation on D8 directions, standard; the threshold is habitat.channel_share'
