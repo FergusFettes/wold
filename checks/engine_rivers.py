@@ -94,7 +94,7 @@ def run(level, data, **engine):
     row, col = np.divmod(at[use], f["elevation"].shape[1])
     air = d["tas"][use].astype(float), d["pr"][use].astype(float), pet[at[use]].astype(float)
     years = haduk_years(raw, col * 1000 + 500.0, (1229 - row) * 1000 + 500.0, f["dtr"].reshape(-1, 12)[at[use]].astype(float))
-    p, _ = read_cells(STORE, BRITAIN, row, col)
+    p, _ = read_cells(STORE, BRITAIN, row, col, evaporation="warmth")  # tells bog from fen in the store; the air is `pet`, by the sun
     e = Engine(replace(p, to_channel=to_channel(NETWORK, np.c_[row, col])), ["detailed"], ["simple"], ["off"], cover="grass", **engine)
     w = share[:, use] / share[:, use].sum(1, keepdims=True)
     made = w @ rivers.to_year(sent(e, air, years), habitat.runoff(*air[1:]))
