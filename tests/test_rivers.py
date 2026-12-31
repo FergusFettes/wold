@@ -137,12 +137,12 @@ def test_water_waits_once():
     q, late = rivers.monthly_runoff(tas, pr, pet), rivers.monthly_runoff(tas, pr, pet, table="simple")
     angle = lambda v: np.angle((v * np.exp(2j * np.pi * m / 12)).sum()) * 6 / np.pi  # noqa: E731
     assert 0.5 < angle(late) - angle(q) < 2
-    with pytest.raises(ValueError, match="recorded, once, twice"):
-        rivers.cut(None, waits="thrice")
+    with pytest.raises(ValueError, match="recorded, once, not"):
+        rivers.cut(None, waits="twice")
 
 
 def test_the_command_says_which_evaporation_the_lines_are_cut_on(monkeypatch, tmp_path):
-    """`recorded` has evaporation by the sun, `once` and `twice` by warmth."""
+    """`recorded` has evaporation by the sun, `once` by warmth."""
     told = []
     monkeypatch.setattr(rivers, "cut", lambda raw, box, kept=None, waits=None: told.append((box, waits)) or type("N", (), {"save": lambda self, p: None})())
     monkeypatch.setattr("wold.sources.Raw.default", lambda download: None)

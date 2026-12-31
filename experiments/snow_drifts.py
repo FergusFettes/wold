@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 from snow_days import LEAST_MM, OFF, SHARE, SPREAD, YEARS, drawn, winter
 
+from waited_twice import TWICE, TWICE_DAYS
 from wold import rivers
 from wold.engine.params import VALUE
 from wold.engine.water import SNOW_TRANSFER, T_RAIN, PatchRule, SnowDays, snow_patches
@@ -194,10 +195,10 @@ def basins(path, folder, mode=None):
         cold[valid][low].min(),
         cold[valid][low].max(),
     )
-    share = np.array(list(rivers.TWICE.values()))[rock][:, None]
+    share = np.array(list(TWICE.values()))[rock][:, None]
 
     def errors(q):
-        routed = (1 - share) * q + share * rivers.wait(q, rivers.TWICE_DAYS)
+        routed = (1 - share) * q + share * rivers.wait(q, TWICE_DAYS)
         pred = ratio(np.stack([mean(m) for m in routed.T], 1)[valid])
         miss = np.exp(np.abs(np.log(pred / real)))
         return [np.median(miss), np.median(miss[low]), np.median((pred / real)[low])]
@@ -493,7 +494,7 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True,
     low = cold <= np.quantile(cold, 0.1)
     findhorn = ids.index("7001")
     yr_runoff = rivers.habitat.runoff(pr, pet)
-    share_twice = np.array(list(rivers.TWICE.values()))[rock][:, None]
+    share_twice = np.array(list(TWICE.values()))[rock][:, None]
     share_once = np.array(list(rivers.WAITS.values()))[rock][:, None]
     clim = {"tas": tas[None], "pr": pr[None], "pet": pet[None]}
 
@@ -501,7 +502,7 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True,
 
     def score(q_simple, q_off):
         out = {}
-        for name, q, sh, wd in (("TWICE", q_simple, share_twice, rivers.TWICE_DAYS), ("WAITS", q_off, share_once, rivers.P["wait_days"])):
+        for name, q, sh, wd in (("TWICE", q_simple, share_twice, TWICE_DAYS), ("WAITS", q_off, share_once, rivers.P["wait_days"])):
             q2 = np.where(ok[:, None], q, 25.0)
             f = km2 @ ((1 - sh) * q2 + sh * rivers.wait(q2, wd))
             model = f[:, [11, 0, 1]].mean(1) / f[:, 5:8].mean(1)

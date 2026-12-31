@@ -76,7 +76,7 @@ $T_m$ is the month's mean temperature (°C, not below 0), $L_m$ day length in ho
 | limestone | 0.51 |
 | all other | 0.36 |
 
-The shares and the 122 days are *measured*: fitted to the monthly flows of 168 river gauges (`experiments/river_recorded.yaml`). This is the option `waits="recorded"`. The code's own default is an older rule, `waits="once"`, with one average year, shares of 1.00, 0.86, 0.90 and 0.77, and 97 days. The river lines of this report do not use it.
+The shares and the 122 days are *measured*: fitted to the monthly flows of 168 river gauges (`experiments/river_recorded.yaml`). Each month's water enters the store at the start of the month, so it waits 107 days on average, not 122. The days cannot be compared with times read from how fast rivers fall. This is the option `waits="recorded"`, the default. An older rule, `waits="once"`, has one average year on evaporation by warmth, shares of 1.00, 0.86, 0.90 and 0.77, and 97 days.
 
 *A doubt.* In the dry east, calculated flow from June to September is only 0.60 of what the gauges measure. Most of the difference is at gauges below towns, and we take it to be waste water, but the evidence comes from few rivers (`experiments/river_networks.yaml`).
 

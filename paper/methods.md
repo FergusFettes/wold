@@ -254,19 +254,19 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|---|---|
 | rules | 18 | 25 | 43 | 48 | 0 |
 | constants | 49 | 34 | 5 | 50 | 0 |
-| tables | 34 | 39 | 20 | 141 | 1 |
+| tables | 32 | 39 | 20 | 141 | 1 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 197 | 104 | 53 % |
+| 4, the maps | 195 | 104 | 53 % |
 | 5, water | 165 | 68 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 18 | 13 | 72 % |
-| all | 507 | 239 | 47 % |
+| all | 505 | 239 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -366,7 +366,7 @@ $T_m$ is the month's mean temperature (°C, not below 0), $L_m$ day length in ho
 | limestone | 0.51 |
 | all other | 0.36 |
 
-The shares and the 122 days are *measured*: fitted to the monthly flows of 168 river gauges (`experiments/river_recorded.yaml`). This is the option `waits="recorded"`. The code's own default is an older rule, `waits="once"`, with one average year, shares of 1.00, 0.86, 0.90 and 0.77, and 97 days. The river lines of this report do not use it.
+The shares and the 122 days are *measured*: fitted to the monthly flows of 168 river gauges (`experiments/river_recorded.yaml`). Each month's water enters the store at the start of the month, so it waits 107 days on average, not 122. The days cannot be compared with times read from how fast rivers fall. This is the option `waits="recorded"`, the default. An older rule, `waits="once"`, has one average year on evaporation by warmth, shares of 1.00, 0.86, 0.90 and 0.77, and 97 days.
 
 *A doubt.* In the dry east, calculated flow from June to September is only 0.60 of what the gauges measure. Most of the difference is at gauges below towns, and we take it to be waste water, but the evidence comes from few rivers (`experiments/river_networks.yaml`).
 
@@ -2219,8 +2219,6 @@ Lookup tables and single numbers in the modules:
 | rivers.WAITS | in the code | measured | own | share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py) |  |
 | rivers.RECORDED | in the code | measured | own | the same shares under thirty recorded years (experiments/river_recorded.yaml) |  |
 | rivers.RECORDED_DAYS | 122.0 | measured | own | days of that wait (experiments/river_recorded.yaml) |  |
-| rivers.TWICE | in the code | measured | own | the older rule, in which water waited twice |  |
-| rivers.TWICE_DAYS | 47.0 | measured | own | days of that wait |  |
 | sources.records.GRID_REACH_M | 15000 | prior | none | m, how far a point may take its rain from the 5 km grid |  |
 | sources.records.ISLAND_REACH_M | 75000 | prior | none | m, how far an island may take the good and bad years of the coast |  |
 | sources.records.REACH | 3 | prior | none | nodes to look outward for land when the nearest is sea |  |

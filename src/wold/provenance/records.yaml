@@ -737,7 +737,7 @@ rules:
     read: standard
     how: mean speed of the water. No speed has been tested
   runoff by month:
-    code: [rivers.soil_runoff, rivers.monthly_runoff, rivers.to_year]
+    code: [rivers.map_soil, rivers.soil_runoff, rivers.monthly_runoff, rivers.to_year]
     equation: 'months = what the engine passes below the soil under grass on silt loam 1 m deep, scaled to the yearly runoff of habitat.runoff'
     status: adapted
     cite: 'own; the scaling keeps the year, which is nearer the gauges (experiments/two_balances.yaml)'
@@ -1377,8 +1377,6 @@ tables:     # lookup tables and single constants in the modules
   rivers.WAITS: {status: measured, read: own, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}
   rivers.RECORDED: {status: measured, read: own, cite: '', what: 'the same shares under thirty recorded years (experiments/river_recorded.yaml)'}
   rivers.RECORDED_DAYS: {status: measured, read: own, cite: '', what: 'days of that wait (experiments/river_recorded.yaml)'}
-  rivers.TWICE: {status: measured, read: own, cite: '', what: 'the older rule, in which water waited twice'}
-  rivers.TWICE_DAYS: {status: measured, read: own, cite: '', what: 'days of that wait'}
   sources.records.GRID_REACH_M: {status: prior, cite: '', what: 'm, how far a point may take its rain from the 5 km grid'}
   sources.records.ISLAND_REACH_M: {status: prior, cite: '', what: 'm, how far an island may take the good and bad years of the coast'}
   sources.records.REACH: {status: prior, cite: '', what: 'nodes to look outward for land when the nearest is sea'}

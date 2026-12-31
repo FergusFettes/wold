@@ -104,8 +104,6 @@
 | rivers.WAITS | share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py) | measured |  | own | in the code |
 | rivers.RECORDED | the same shares under thirty recorded years (experiments/river_recorded.yaml) | measured |  | own | in the code |
 | rivers.RECORDED_DAYS | days of that wait (experiments/river_recorded.yaml) | measured |  | own | 122.0 |
-| rivers.TWICE | the older rule, in which water waited twice | measured |  | own | in the code |
-| rivers.TWICE_DAYS | days of that wait | measured |  | own | 47.0 |
 | sources.records.GRID_REACH_M | m, how far a point may take its rain from the 5 km grid | prior |  | none | 15000 |
 | sources.records.ISLAND_REACH_M | m, how far an island may take the good and bad years of the coast | prior |  | none | 75000 |
 | sources.records.REACH | nodes to look outward for land when the nearest is sea | prior |  | none | 3 |
