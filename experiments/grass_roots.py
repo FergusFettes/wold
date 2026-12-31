@@ -134,14 +134,20 @@ def rivers(most: int = 40):
         runs = dict(zip([(n, r) for n in rules for r in ROOTS], pool.map(_sent, [(r, how, p, air, years) for how in rules.values() for r in ROOTS]), strict=True))
     print(f"{len(use)} squares, at most {most} a basin")
     for name in rules:
-        got, flow = {}, {}
+        got, flow, shown = {}, {}, {}
         for r in ROOTS:
             own = runs[name, r]
             v = w @ rv.to_year(own, whole)
             v = np.maximum(v / v.mean(1, keepdims=True), 1e-6)
+            shown[r] = v
             got[r], flow[r] = (np.abs(np.log(swing(v) / swing(real))), np.abs(v - real).mean(1)), w @ own.sum(1)
         print(f"rivers, {len(ids)} build gauges, engine {name}. Yearly flow before scaling, middle basin, mm: {np.median(flow[ROOTS[0]]):.1f} to {np.median(flow[ROOTS[1]]):.1f}")
         for title, on in (("all", rain > 0), ("under 800 mm", rain < 800)):
+            say = lambda v, on=on: " ".join(f"{x:.2f}" for x in np.median(v[on], 0))  # noqa: E731
+            print(f"  {title}, share of the mean month, January to December: measured {say(real)}")
+            for r in ROOTS:
+                v = shown[r]
+                print(f"    {r:10s} {say(v)}; winter over summer against measured, middle {np.median((swing(v) / swing(real))[on]):.2f}, over 1 at {np.mean((swing(v) / swing(real))[on] > 1):.0%}")
             for k, what in enumerate(("winter over summer, log out", "each month out, share of the mean")):
                 print(f"  {title}, {on.sum()}, {what}: {apart(lambda v, k=k: np.median(v[k]), *(tuple(x[on] for x in got[r]) for r in ROOTS), area[on])}")
 
