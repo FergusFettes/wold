@@ -104,3 +104,33 @@ second round, frozen before any bog is grown by it or any map read for it:
     dates: "60 %, FAILS"
     ensemble: "deep bog 6 % (1 to 20). Leak of the mineral ground 0.35 of the variance from 0.41, bare and thin peat 0.25 together"
     one reading: "of mineral leak still leaves 0.95 or more before the marks. A reading of thin peat itself leaves 0.93"
+
+second round, result, building:  # two_floors.txt. Judged by the marks above
+  judged arm: "FAILS in three seeds. Deep bog 3.7, 3.6, 3.9 % (England 0.8, Wales 3.8, Scotland 8.5); right 24.3, 24.4, 26.5; dated peats in time 27 %; deep on loose ground 0.1 for 3.1 mapped. As foretold, the switch is in `bare` and not cured"
+  the edge: "loose ground passes a quarter of its share at some 550 mm to spare, and near 400 where the warmest month is 14.5 or under. Forecast 700. But hard rock has the same edge, so it is no mark of a seal on loose ground"
+  beside it, not judged: "soils spread by 1.1: 4.0 %, right 35.5, in time 59. Bare at 1.1: deep 9.5 (1.5, 8.4, 22.9), right 42.2, in time 47, loose 2.2. It fails on England, on Wales by nation, and on dates"
+  saved arms, recomputed: "right 34.7 at 11.3 % (working, warmth) and 30.5 at 12.1 (working, sun, streams)"
+  not run: "bare at 1,000, no warm limit, the shut floor, and the ensemble: stopped by the rule given once loose ground grew nothing. So whether one reading helps under this floor is NOT answered"
+
+third round, frozen before its arms are grown:
+  asked: "break the arm with bare at 1.1. It was beside the judged one and is the far end of a guess, so all here is exploratory and no value is chosen"
+  arms: "10 steps, 10 years; seed 0 but for the two seeds"
+  the curve: "bare at 0.3, 2, 4, 10 beside 1.1 and 33"
+  no peat law: "`steady` c: every ground lets down its own leak or c mm a day, the less, whatever peat lies on it. c = 0.4, 0.7, 1.1"
+  no kinds of ground: "`alike` x: the peat law with bare at 1.1 over one leak for all, x = 0.3, 1, 1000 (no ground gate). `steady alike` c = 0.4, 0.7: neither law nor kinds"
+  second streams: "every fifth's way times the map's stream way over the hollows' in its square (ways-1225.npz); for bare 1.1 and steady 0.7"
+  a start: "0.3 m of peat at 11,700; for the same two"
+  equal amount: "place at 9.5 % of deep bog, or what bare 1.1 grows, by a straight line between the two arms of a family on either side; differences by redrawn 50 km blocks"
+  marks:
+    seeds: "right within 1.5 points of each other"
+    seal earns: "bare 1.1 less `steady` at equal amount: 2 points or more and over 0 at the 5 % end. Else the peat law earns nothing in place"
+    kinds earn: "the same, less `alike`"
+    peak: "right is highest at a bare whose deep bog is 8.3 to 12.6"
+  forecast:
+    seeds: "41 to 43"
+    curve: "deep 12, 9.5, 8, 6, 5 at 0.3, 1.1, 2, 4, 10; right 43, 42, 40, 34, 29: no peak, it flattens. Place follows amount"
+    seal: "earns nothing: within 1 point. The two are the same rule until 0.4 m, the depth deep bog is counted from"
+    kinds: "earn nothing, or lose: `alike` 0 to 3 points better"
+    streams: "deep 7, right 40"
+    start: "deep 13, right 42; the steady arm moves as much"
+    where it wins: "over the saved arm (working, sun, streams): six in ten of the deep squares won have a slope under 0.10, on hard rock and till that was called free. `bare` is not a soil's number: it is the spare rain of the wettest third of Britain, so the arm is a rule of climate and slope"

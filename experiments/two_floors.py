@@ -62,6 +62,9 @@ def score(ground, rivals, out, store, countries, *arms):
     for name, path in ld.BOGS.items():
         b = s.grown(path)
         print(f"  saved, {name}: grows {pct(b)}; right {show(b + ties)}")
+    warm, spare = g["tas"][n].max(1), (g["pr"] - g["sun"])[n].sum(1)
+    plain = np.where(warm <= 14.5, spare, spare - 1e5)
+    print("no model at all: the wettest squares with a warmest month of 14.5 or under", show(plain), "| those with 400 mm or more to spare as well, % of squares", pct((warm <= 14.5) & (spare >= 400)))
     names = list(KINDS)
     loose = np.isin(g["kind"][n], [names.index(k) for k in LOOSE])
     for path in arms:
@@ -72,12 +75,12 @@ def score(ground, rivals, out, store, countries, *arms):
         near, has = g["near"], (g["near"] >= 0).any(1)
         age = np.where(near[..., None] >= 0, start[np.maximum(near, 0)], 0)  # (dated, nine, fifths)
         hit = age > g["near_age"][:, None, None]
-        print(f"{Path(path).stem}: deep {pct(b)}; of 0.1 m or more {pct(thin)}; right {show(b + ties)}, lead over the wettest {j_gain(ld, j, b + ties, s)}")
+        print(f"{Path(path).stem}: deep {pct(b)}; of 0.1 m or more {pct(thin)}; right {show(b + ties)}, lead over the wettest {j_gain(j, b + ties, s.spare)}, over the wettest cool squares {j_gain(j, b + ties, plain)}")
         print(f"   dated peats in time: any fifth {100 * hit.any((1, 2))[has].mean():.0f} %, middle fifth {100 * hit[..., 2].any(1)[has].mean():.0f}; loose ground: bog on {100 * thin[loose & on].mean():.1f} %, deep {100 * b[loose & on].mean():.1f} for {100 * s.deep[loose & on].mean():.1f} mapped; deep where July or August is over 14.5: {100 * b[on & (g['tas'][n].max(1) > 14.5)].mean():.1f} for {100 * s.deep[on & (g['tas'][n].max(1) > 14.5)].mean():.1f}", flush=True)
 
 
-def j_gain(ld, j, p, s):
-    j.got["arm"], j.got["wet"] = p, s.spare
+def j_gain(j, p, rival):
+    j.got["arm"], j.got["wet"] = p, rival
     return j.gain("arm", "wet")
 
 

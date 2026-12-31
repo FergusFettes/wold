@@ -102,12 +102,12 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100):
     """Peat, m, (centuries, rows): the k-th fifths of squares i under inputs v, a value a row, and leaks, mm a day. `peat.bogs` with a layer in all soil; what differs by row is given by row."""
     n = len(i)
     one, texture = np.ones((n, 1)), g["texture"][i][:, None]
-    p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, texture, bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k], slope=g["tan"][i, k][:, None],
+    p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, texture, bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k] * v.get("nearer", 1.0), slope=g["tan"][i, k][:, None],
                perch=v["depth"][:, None], perch_leak=leak[:, None])
-    two = "bare" in v
-    sealed = lambda h: {"peat_m": h[..., None], "peat_pass": peat.passes(h, v["thin_days"], v["deep_days"], v["bare"])[..., None]}  # noqa: E731
+    two, given = "bare" in v or "steady" in v, v.get("given", np.zeros(n))
+    sealed = lambda h: {"peat_m": 0 * h[..., None], "peat_pass": np.broadcast_to(v["steady"], h.shape)[..., None]} if "steady" in v else {"peat_m": h[..., None], "peat_pass": peat.passes(h, v["thin_days"], v["deep_days"], v["bare"])[..., None]}  # noqa: E731
     if two:
-        p = replace(p, **sealed(np.zeros(n)))
+        p = replace(p, **sealed(given))
     high = 1 + (v["rain"] - 1) * np.clip(g["elevation"][i] / HILL_M, 0, 1)
     now = {"tas": g["tas"][i].astype(float), "pr": g["pr"][i] * high[:, None], "pet": g["sun"][i].astype(float)}
     a, w = v["past"], v["finer"]
@@ -124,7 +124,9 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100):
 
     e = Engine(replace(p, slab_k=side(peat.START)), ["detailed"], ["simple"], ["off"], cover="grass", **nation.month(steps))
     e._open = np.full_like(e._open, CANOPY["grass"][1])
-    was, rng, out = np.zeros((1, n)), np.random.default_rng(seed), []
+    was, rng, out = given[None].copy(), np.random.default_rng(seed), []
+    if given.any():
+        e.reshape(bog=(was >= peat.BOG_M)[..., None], **peat.ground(was, peat.SOIL_M, texture))
     made, k0 = peat.made, peat.LITTER_K
     peat.made, peat.LITTER_K = (lambda t: made(t) * v["growth"]), v["litter"]
     try:
@@ -244,7 +246,10 @@ def whole(path, out, many, cores):
 
 MIDDLE = dict(side=0.81, young=peat.CLOG_RATIO, thirst_ground=1.0, thirst_bog=1.0, rain=1.0, depth=0.35, growth=1.0, litter=peat.LITTER_K, washed=peat.WASHED, past=1.0, finer=0.0, warm_limit=peat.BLANKET_WARMEST)
 SEALED = dict(zip(("thin_days", "deep_days", "bare"), peat.SEAL, strict=True))
-ARMS = {"middle": SEALED, "middle, seed 1": SEALED, "middle, seed 2": SEALED, "spread": SEALED, "bare 1.1": SEALED | {"bare": 1.1}, "bare 1000": SEALED | {"bare": 1000.0}, "warm": SEALED | {"warm_limit": 99.0}, "shut": {"thin": 1.0}}
+ARMS = {"middle": SEALED, "middle, seed 1": SEALED, "middle, seed 2": SEALED, "spread": SEALED, "bare 1.1": SEALED | {"bare": 1.1}, "bare 1000": SEALED | {"bare": 1000.0}, **{f"bare {x}": SEALED | {"bare": x} for x in (0.3, 2.0, 4.0, 10.0)}, "bare 1.1, seed 1": SEALED | {"bare": 1.1}, "bare 1.1, seed 2": SEALED | {"bare": 1.1},
+        **{f"steady {x}": {"steady": x} for x in (0.4, 0.7, 1.1)}, **{f"alike {x}": SEALED | {"bare": 1.1, "leak": x} for x in (0.3, 1.0, 1000.0)}, **{f"steady alike {x}": {"steady": x, "leak": 1000.0} for x in (0.4, 0.7)},
+        "bare 1.1, mapped": SEALED | {"bare": 1.1}, "steady 0.7, mapped": {"steady": 0.7}, "bare 1.1, start": SEALED | {"bare": 1.1, "given": 0.3}, "steady 0.7, start": {"steady": 0.7, "given": 0.3},
+        "warm": SEALED | {"warm_limit": 99.0}, "shut": {"thin": 1.0}}
 
 
 def leak_of(g, name):
@@ -254,17 +259,29 @@ def leak_of(g, name):
     return np.exp(out + 1.1 * np.random.default_rng(31).normal(size=out.shape) if name == "spread" else out).astype("f4")
 
 
-def arm(path, out, name, cores):
+def peat_sample_picked():
+    import peat_sample
+
+    return peat_sample.PICKED
+
+
+def arm(path, out, name, cores, ways=None):
     """Every fifth at the middle of every input. `spread`: each soil its own place in the spread of leaks. Arms beside the judged one: a coarser clock, and only squares with 100 mm or more to spare."""
     t, g = time.time(), load(path)
     ok = g["there"] if name == "middle" else g["there"] & ((g["pr"] - g["sun"]).sum(1) > 100)[:, None]
     i, k = np.nonzero(ok)
-    leak = leak_of(g, name)[i, k].astype(float)
+    leak, v = leak_of(g, name)[i, k].astype(float), {a: np.full(len(i), float(b)) for a, b in (MIDDLE | ARMS[name]).items()}
+    leak = v.pop("leak", leak)
+    if "mapped" in name:  # every way shortened, or lengthened, as the map's streams stand to the hollows of its square
+        w = np.load(ways)
+        nearer = np.ones(len(g["square"]))
+        nearer[np.searchsorted(g["square"], np.load(peat_sample_picked())["square"])] = w["mapped"] / w["hollow"]
+        v["nearer"] = nearer[i]
     clock, seed = {} if name.startswith("middle") else {"steps": 10, "years": 10}, int(name[-1]) if "seed" in name else 0
-    start, deep = spread_out(path, i, k, {a: np.full(len(i), float(b)) for a, b in (MIDDLE | ARMS[name]).items()}, leak, np.full(len(i), seed), cores, **clock)
+    start, deep = spread_out(path, i, k, v, leak, np.full(len(i), seed), cores, **clock)
     got = np.zeros((2, *ok.shape), "f4")
     got[:, i, k] = start, deep
-    np.savez_compressed(out, start=got[0], deep=got[1], square=g["square"], at=g["at"], sampled=g["sampled"], leak=leak_of(g, name), settings=json.dumps({"arm": name, "seed": seed, "streams": "part_to_hollow", "clock": clock or "20 steps, 20 years"} | MIDDLE | ARMS[name]))
+    np.savez_compressed(out, start=got[0], deep=got[1], square=g["square"], at=g["at"], sampled=g["sampled"], leak=leak_of(g, name), settings=json.dumps({"arm": name, "seed": seed, "streams": "mapped" if "mapped" in name else "part_to_hollow", "clock": clock or "20 steps, 20 years"} | MIDDLE | ARMS[name]))
     print(f"{name}: {len(i):,} fifths in {time.time() - t:.0f} s; bog on {np.mean(got[0][g['sampled']][g['there'][g['sampled']]] > 0):.1%}", flush=True)
 
 
