@@ -1,0 +1,31 @@
+# Do soils closed by a pan or a humus layer lie on loose ground where peat is mapped? Then a floor that closes with age, by hand. Written before any count; only the names of soils and layers had been read
+label: building
+why: "wold grows no bog on ground it calls loose. At least 77 % of England's missing hill peat and 97 % of Wales's must stand there (leak_rivals.yaml, exp/leak-rivals, fifth round)"
+data:
+  borings: "LandIS auger borings, building part. Data originated from the Cranfield University, Land Information System LandIS Portal, AUGERsite, AUGERprofile, as Public Data 2026, subject to the Open Licence. Counts and shares are told, never a boring"
+  Scotland: "National Soil Map of Scotland, 1:250,000, copyright and database right The James Hutton Institute. Arran, nine pinewoods and Carrifran cut out"
+  peat: "building part of checks/data/peat_map.npz. Peat is mapped where 20 % of a square or more is peat, none where 2 % or less; between is left out"
+loose: "borings: the ground sheds its year's spare rain by wold's flows, with the boring's own slope and 140 m to a burn (hill_held.yaml), what was laid since the ice struck out. Squares of Scotland: under 0.2 tight by wold's five parts, and tight 0.8 or more beside"
+signs:
+  iron pan: "subgroups 6.51, 6.52, 6.41 as hill_held.py, or a layer noted Bf. Scotland: peaty gleyed podzols"
+  humus or cemented layer: "a layer noted Bh, or B with m"
+  peaty or raw humus top: "first layer noted O, H, F or L, soils of peat left out"
+  wet podzol of any kind: "6.41 and all 6.5"
+alike: "logistic fit on spare rain, root of slope and July, each with its square, and peat or none; the rate without peat is then told at the peat squares' climate. Ranges by 20 km blocks"
+forecast:
+  south, loose rough mineral soil: "iron pan 1.5 times as often with peat, range over 1; humus layer 1.3, range takes in 1; peaty top 1.8, over 1; any 1.4. Tight ground beside it: peaty top 1.5, pan 1.2"
+  rain, where no peat is mapped: "pans rise from under 2 % below 400 mm to 15 % over 1,000"
+  under thin peat: "few borings go through; pans under a tenth of those, gleyed grey under most"
+  north: "pan soils 2.5 times as often with peat on loose squares; 1.5 from units that name no peat"
+  the reverse, sample: "borings lie on a quarter of the missing peat or less; a pan is found on squares with 30 % of it, any sign 70, for 10 and 40 of the others"
+  the reverse, Scotland: "pan soils on 5 % of the square or more with 60 % of it, for 40 of those without"
+  drops the idea: "any sign on loose rough ground under 1.2 times as often with peat, or its range takes in 1. Scotland alone cannot carry it, for one eye drew peat and pan in the same units"
+the hand sum:  # leak_pans.py closing; today's rain all through, nothing grown
+  rule: "leak = 100 x (1 / 100) ^ (W / 7.9), mm a day, never under 1; W is km of water drained since the ice. A bog can start once the leak is under the year's mean spare rain"
+  7.9 km: "GUESS from one place: a cemented pan by some 3,500 years on dune sand at 2,800 mm of rain (Calvert Island, UNBC thesis 58869), less 550 mm taken by the air, which is my guess"
+  1 mm a day: "GUESS. No pan's leak has been measured. Middle of 0.2, 1 and 5"
+  100 mm a day: "GUESS. Mineral podzol topsoil 14 to 1,790 mm a day when full"
+  11,700 years: "end of the last cold spell; high ground was free of ice earlier, some of it"
+  water and not years: "GUESS. Two very wet coasts cannot tell a clock from a water meter"
+  forecast: "at 1,000 mm to spare, a bog can start some 5,500 years ago; at 600 mm hardly by today; at 2,000 mm 9,000 years ago"
+  beside: "Faroe starts spread evenly over 9,000 years at some 1,400 mm of rain (Lawson et al. 2007). wold's note on dated British bases: 0.43 begun by 6,000 years ago (peat_early.yaml). No British date is read here"
