@@ -49,7 +49,7 @@ def thaw(t, canopy, rule: str = "degree_days"):
 
 
 SNOW_RULES = ("drawn_days", "month_mean")
-DAILY_SNOW_RULES = ("drifts", "drifts_wet")
+DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts")
 
 # Measured winter daily rain/warmth and persistence at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py).
 SNOW_OFF = np.array([-5.5, -3.75, -2.25, -0.75, 0.75, 2.25, 3.75, 5.5])
@@ -58,6 +58,8 @@ SNOW_WET_CHANCE = np.array([0.36, 0.78])
 SNOW_PERSIST = 0.77
 # Priors for daily cover, wind-blown drifts and wet spells (experiments/snow_days.yaml, experiments/snow_drifts.yaml).
 SNOW_WET_PERSIST = 0.5
+BURST_PERSIST = 0.25
+BURST_SHAPE = 0.5
 SNOW_LEAST_MM = 1.0
 SNOW_SHELTER = 0.25
 SNOW_TRANSFER = 0.6
@@ -279,13 +281,18 @@ def _ar_within_sd(n: int, r: float) -> float:
     return math.sqrt(max(1.0 - var_mean, 1e-12))
 
 
-def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_prev: float = 0.0, persistence: float | None = None) -> tuple[SnowDays, float]:
+def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_prev: float = 0.0, persistence: float | None = None, *, bursts: bool = False) -> tuple[SnowDays, float]:
     """Deterministic daily temperature anomalies and precipitation fractions for `n_months` starting at `start_month`.
 
     Each month draws from its own stream `[seed, month]` while carrying `ar_prev` from the last day of the prior month,
     so stepping one month at a time matches a multi-month call bit-for-bit. When `persistence` is given, wet days are drawn
     in spells from the measured MIDAS wet-day frequency range while preserving every month's rain total.
+    With bursts, multiply wet-day amounts by independent gamma weights before normalising.
+    Use BURST_PERSIST unless given a repeat probability. Multiply rain by monthly mm
+    and add noise times VALUE["day_spread"] to monthly degC, taking only days[k] entries.
     """
+    if bursts and persistence is None:
+        persistence = BURST_PERSIST
     days = np.empty(n_months, np.int64)
     noise = np.zeros((n_months, 31), float)
     rain = np.zeros((n_months, 31), float)
@@ -314,6 +321,11 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
                     rank[d] = rank[d - 1]
             chance = np.interp(s * z, SNOW_OFF[[0, -1]], SNOW_WET_CHANCE)
             amt = np.where(rank < chance, w / chance, 0.0)
+            if bursts:
+                amt *= rng.gamma(BURST_SHAPE, size=n)
+                if not amt.any():
+                    # No wet day drawn. Put the month's rain on the closest miss.
+                    amt[np.argmin(rank - chance)] = 1.0
             tot = amt.sum()
             if tot > 0:
                 w = amt / tot
