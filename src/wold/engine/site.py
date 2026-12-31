@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..sources.climate import USUAL, asked_by
 from ..store import fetch, load_manifest
 from .core import BANK, Places
 from .held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, lets_through, perch_shares
@@ -78,10 +79,11 @@ def named(first: str, coarsest: str, rain: float) -> str | None:
     return None if k == "unknown" else k
 
 
-def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
+def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL) -> tuple[Places, dict]:
     """`texture_rule` says where topsoil texture comes from: "named", by the soil parent material map with the lookup for what it
     leaves out, or "lookup", by cover and rock alone. Riverbanks and floodplains are river-laid under both.
     `peat_rule` "hill" adds the peat that `hill_peat` expects to what the geology maps.
+    `evaporation`: which of the store's the fields have as `pet`, and tells bog from fen (sources.climate.EVAPORATION).
 
     The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
     has no soil and is left out of the areas."""
@@ -95,7 +97,7 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
                 around = [max(math.floor(x / SQUARE_M) * SQUARE_M, b[0]), max(math.floor(y / SQUARE_M) * SQUARE_M, b[1])]
                 around += [min(around[0] // SQUARE_M * SQUARE_M + SQUARE_M, b[2]), min(around[1] // SQUARE_M * SQUARE_M + SQUARE_M, b[3])]
                 wide.append(plain_width(fetch(around, profile, root).fields["site_fraction[class]"], m, res, around)[0, 0])
-            yield root, name, m, {k: v[0, 0] for k, v in fetch([x0, y0, x0 + res, y0 + res], profile, root).fields.items()}
+            yield root, name, m, {k: v[0, 0] for k, v in asked_by(fetch([x0, y0, x0 + res, y0 + res], profile, root).fields, evaporation).items()}
 
     wide = []
     p, f = _places(cells(), texture_rule, peat_rule)
@@ -118,9 +120,9 @@ def plain_width(share, manifest, res: float, bounds) -> np.ndarray:
     return SQUARE_M * (total[0] / np.maximum(total[1], 1e-9))[r[:, None], c[None]]
 
 
-def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped") -> tuple[Places, dict]:
+def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL) -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
-    m, fields = load_manifest(store, profile), fetch(bounds, profile, store).fields
+    m, fields = load_manifest(store, profile), asked_by(fetch(bounds, profile, store).fields, evaporation)
     p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
     if m["res"] >= SQUARE_M:
         return p, f

@@ -23,6 +23,7 @@ from ..grid import YEAR_S, Grid
 from ..habitat import P as BED
 from ..rivers import P as RIVER
 from ..sources import Raw
+from ..sources.climate import USUAL, asked_by
 from ..store import fetch, load_manifest
 from .core import Engine
 from .params import DAYS, SQUARE_M, TEXTURES, VALUE
@@ -99,14 +100,14 @@ def beside(lines: Path, raw, bounds) -> tuple[np.ndarray, np.ndarray]:
     return np.where(d <= FAR_M, d, np.inf).astype("float32"), np.where(d <= FAR_M, q, 0).astype("float32")
 
 
-def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike, columns: ArrayLike, record: Record, lines: Path, nation: Path, raw: Raw, cache: Path | None = None) -> Streams:
+def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike, columns: ArrayLike, record: Record, lines: Path, nation: Path, raw: Raw, cache: Path | None = None, evaporation: str = USUAL) -> Streams:
     """The streams of many cells of one box. `places` is what `read_cells` gave for `rows` and `columns`, which count cells of `res` metres from
     the north-west corner of `bounds`; `record` has one place, so all streams have their dry years together. `lines` is the file of
     python -m wold.rivers. How the flow swings is that of `nation`, a national store, under the record's weather. Its own
     land would leave a stream of the dry east with 0.02 of its mean flow in the driest month of twenty, where gauges have 0.19 and the
     whole country gives 0.20 (experiments/dry_months.py). With `cache`, a folder, what is read off the lines is kept there.
 
-    For an Engine: places.near = s.near, and each month flow = s.flow[year][s.index]."""
+    `evaporation`: the national store's that the flow swings by. For an Engine: places.near = s.near, and each month flow = s.flow[year][s.index]."""
     if res % PIXEL_M or SQUARE_M % res:
         raise ValueError(f"cells must be a whole number of {PIXEL_M} m pixels and fit in {SQUARE_M} m, not {res}")
     if any(v % SQUARE_M for v in bounds):
@@ -139,7 +140,7 @@ def limits(places: Places, bounds: Sequence[float], res: float, rows: ArrayLike,
     share = np.maximum(share - bank, 0) / np.maximum(1 - bank, 1e-6)
     most = q.reshape(q.shape[0] // k, k, q.shape[1] // k, k).max((1, 3))
     square, index = np.unique(r // k * most.shape[1] + c // k, return_inverse=True)
-    t = fetch(load_manifest(nation, "open")["bounds"], "open", nation).fields
+    t = asked_by(fetch(load_manifest(nation, "open")["bounds"], "open", nation).fields, evaporation)
     pick = some(np.isfinite(t["pr"]).all(-1) & np.isfinite(t["pet"]).all(-1) & (t["land_fraction"] > 0.5))
     months = flow_swing(*(t[v][pick[:, 0], pick[:, 1]].astype(float) for v in ("tas", "pr", "pet")), record)
     mm = most.ravel()[square] * YEAR_S / 1000  # m3/s, as mm a year over a square kilometre

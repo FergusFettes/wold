@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import math
+import re
+import shutil
 import time
 import warnings
 from collections.abc import Sequence
@@ -26,6 +29,7 @@ from .sources.climate import (
     _uk,
     beside_the_sea,
     hargreaves,
+    sunny_land,
     thornthwaite,
 )
 from .sources.ground import (
@@ -93,6 +97,7 @@ CLIMATE_FIELDS = {
     "pr": ("mm/month", "monthly total"),
     "pet": ("mm/month", "potential evaporation, Thornthwaite and Mather 1957, from tas and latitude; the one ForClim's drought tolerances assume"),
     "pet_hargreaves": ("mm/month", "potential evaporation of short grass, Hargreaves and Samani 1985 (FAO-56 eq. 52), from tas and dtr"),
+    "pet_sun": ("mm/month", "potential evaporation of short grass, Penman-Monteith (FAO-56 eq. 6), from the Met Office's averages of warmth, daily range, sun, damp and wind; carried to land its grids leave out"),
     "dtr": ("K", "mean daily maximum less mean daily minimum"),
     "rsds": ("MJ/m2/day", "sunshine reaching a level surface, monthly mean"),
 }
@@ -122,7 +127,7 @@ STREAMS = {
     "next_east": ("cells", "for cells with a stream of their own: how far east the next such cell lies that this stream runs into. nan elsewhere, and where the stream ends or leaves the box and its margin of a kilometre"),
     "next_south": ("cells", "how far south the next one lies"),
 }
-MORE = ("units", "parts", "convergent", "valleys", "streams", "depth_class")
+MORE = ("units", "parts", "convergent", "valleys", "streams", "depth_class", "sun")
 COASTS = ("next", "carried")
 MARGIN_M, STREAMS_MARGIN_M = 1000, 5000  # fine ground about a box; the least with which its streams are the same wherever its edge lies
 
@@ -199,7 +204,7 @@ def _mode(a: np.ndarray, f: int) -> np.ndarray:
     return np.where(n.sum(-1) > 0, n.argmax(-1), np.nan)
 
 
-def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: bool = False, depths: bool = False, coast: str = "next") -> tuple[dict, dict]:
+def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: bool = False, depths: bool = False, coast: str = "next", sun: bool = False) -> tuple[dict, dict]:
     """Static and climate fields for one block, and the cells each source filled."""
     out, by = {}, {}
     f = max(1, round(g.res / NATIVE_M[plan["elevation"][0]]))
@@ -260,7 +265,16 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: b
         by["depth_class"] = {"bgs_spmm": np.isfinite(out["depth_class"])}
 
     clim, cby = climate_fields(raw, g, plan, (np.nan_to_num(out["land_fraction"]) > 0, out["elevation"]) if coast == "carried" else None)
+    if sun:
+        if plan["climate"][:1] != ["hadukgrid"]:
+            raise ValueError("evaporation by the sun needs the Met Office's grids of sun, damp and wind, which end at the United Kingdom")
+        clim["pet_sun"], cby["pet_sun"] = _by_sun(raw, g, out["elevation"], out["land_fraction"])
     return out | clim, by | cby
+
+
+def _by_sun(raw: Raw, g: Grid, elevation: np.ndarray, land_fraction: np.ndarray, heights: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+    out, _ = sunny_land(raw, g, np.nan_to_num(elevation.astype(float)), np.nan_to_num(land_fraction) > 0, heights)
+    return out, {s: np.isfinite(out).all(-1) for s in ("hadukgrid", "os_terrain50")}
 
 
 def climate_fields(raw: Raw, g: Grid, plan: dict, carry: tuple[np.ndarray, np.ndarray] | None = None) -> tuple[dict, dict]:
@@ -617,6 +631,47 @@ def recut(was: str | Path, out: str | Path, raw: Raw | None = None, profile: str
     return new, [k for of in (files, blocks) for a, b in [(of(old), of(new))] for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
 
 
+def with_sun(was: str | Path, out: str | Path, raw: Raw | None = None, profile: str = "open") -> dict:
+    """The store `was` again as `out`, every block of it as it is, with `pet_sun` beside its `pet`. Returns the new manifest. For British stores."""
+    was, out = Path(was) / profile, Path(out) / profile
+    m = copy.deepcopy(store.load_manifest(was.parent, profile))  # the one read is kept for others
+    if out.exists():
+        raise FileExistsError(f"{out} is there already; give a new name")
+    if m["region"] != "britain" or m["crs"] != "EPSG:27700":
+        raise ValueError("evaporation by the sun needs the Met Office's grids of sun, damp and wind, which end at the United Kingdom")
+    if "pet_sun" in m["fields"]:
+        raise ValueError(f"{was} has evaporation by the sun already")
+    raw = raw or Raw.default()
+    f, g = store.fetch(m["bounds"], profile, was.parent).fields, Grid(m["crs"], m["res"], *m["bounds"])
+    raw.used.clear()
+    whole = tuple(m["bounds"]) == (0, 0, 660_000, 1_230_000) and m["res"] == 1000
+    a, by = _by_sun(raw, g, f["elevation"], f["land_fraction"], f["elevation"] if whole else None)
+    land = f["land_fraction"] >= 0.5
+    ok = np.isfinite(a).all(-1)
+    units, note = CLIMATE_FIELDS["pet_sun"]
+    m["fields"]["pet_sun"] = {"group": "sun", "units": units, "status": "present" if ok[land].all() else "partial", "land_coverage": round(float(ok[land].mean()), 6), "land_cells_missing": int((land & ~ok).sum()),
+                              "blocks_with_gaps": [], "sources": {s: round(float(v.mean()), 6) for s, v in by.items()}, "note": note, "period": [PERIOD["hadukgrid"]]}  # fmt: skip
+    m["groups"]["sun"] = [{"field": "pet_sun", "index": k} for k in range(12)]
+    for s in by:
+        v = raw.registry[s]
+        entry = m["sources"].setdefault(s, {"title": v["title"], "version": v["version"], "licence": v["licence"], "notes": v.get("notes", ""), "files": {}})
+        entry["files"] = entry["files"] | raw.used.get(s, {})
+    m["code"] = {"before": m.get("code"), "sun": code()}
+    with store.replacing(out) as new:
+        shutil.copytree(was, new, dirs_exist_ok=True)
+        there = {(b["row"], b["col"]) for b in m["blocks"]}
+        for r, c, rs, cs, block in _windows(g, m["block_cells"]):
+            if (r, c) in there:
+                m["blocks"].append(store.write_block(new, "sun", r, c, block, [(f"pet_sun.{k}", a[rs, cs, k]) for k in range(12)]))
+        report = (new / "LICENCE.md").read_text()
+        for s in by:
+            report = re.sub(rf"(\(`{s}`\) \|[^|]*\|[^|]*\| )", r"\1pet_sun, ", report)
+        (new / "LICENCE.md").write_text(report)
+        (new / "manifest.json").write_text(json.dumps(m, indent=1, ensure_ascii=False))
+        card.write(new)
+    return m
+
+
 def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, region: str | None = None,
         use: dict[str, list[str]] | None = None, habitat_preset: str | None = None, terrain: str | None = None,
         context: Grid | None = None, block: int = 256, overwrite: bool = False, water: str = "present",
@@ -665,7 +720,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     raw.reach = grid
     raw.used.clear()
     wins = list(_windows(grid, block))
-    parts = [ground_block(raw, g, plan, water, "units" in more, "depth_class" in more, coast) for *_, g in wins]
+    parts = [ground_block(raw, g, plan, water, "units" in more, "depth_class" in more, coast, "sun" in more) for *_, g in wins]
     names = [k for k in (*STATIC, *CLIMATE_FIELDS) if k in parts[0][0]]
     full = {}
     for k in names:
@@ -696,7 +751,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
         share = {s: round(n / land.size, 6) for s, n in share.items() if n}
         ok = np.isfinite(full[k]) if full[k].ndim == 2 else np.isfinite(full[k]).all(-1)
         if k in CLIMATE_FIELDS:
-            declare(k, "climate", *CLIMATE_FIELDS[k], ok, share, period=sorted({PERIOD[s] for s in share}))
+            declare(k, "climate", *CLIMATE_FIELDS[k], ok, share, period=sorted({PERIOD[s] for s in share if s in PERIOD}))
         else:
             extra = {"confidence": "prior"} if k in PRIOR else {}
             if k.endswith("_class"):
@@ -709,7 +764,7 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
                 extra["enum"] = SOIL_TEXTURE
             declare(k, "static", *STATIC[k], ok, share, **extra)
     for k, (units, note) in (STATIC | CLIMATE_FIELDS).items():
-        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake") and ("depth_class" in more or k != "depth_class"):
+        if k not in names and ("units" in more or not k.endswith("_unit")) and (water == "wild" or k != "dammed_lake") and ("depth_class" in more or k != "depth_class") and ("sun" in more or k != "pet_sun"):
             fields[k] = {"group": "static" if k in STATIC else "climate", "units": units, "status": "missing", "land_coverage": 0.0, "sources": {},
                          "note": f"no source selected for this box: {note}"}
 

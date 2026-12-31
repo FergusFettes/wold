@@ -19,7 +19,7 @@ NEAREST = 30  # prior: a square draws its lender from so many of the nearest slo
 BORROWED = ("slope", "aspect", "texture_first", "texture_coarsest", "clay_named", "soil_depth", "base_status", "bedrock_class", "site_fraction[class]", "soil_depth[class]", "wetness[class]",
             "height_over_stream[class]", "wetness_rescaled[class]", "base_status[class]", "hill_lift[class]")  # fmt: skip
 ALSO = ("rock_unit", "drift_unit", "part_to_hollow", "part_drain", "part_slope")  # borrowed too, from a store that has them
-CLIMATE, SET = ("tas", "pr", "pet", "pet_hargreaves", "dtr", "rsds"), ("elevation", "land_fraction", "open_water_fraction", "superficial_class", "dammed_lake")
+CLIMATE, SET = ("tas", "pr", "pet", "pet_hargreaves", "pet_sun", "dtr", "rsds"), ("elevation", "land_fraction", "open_water_fraction", "superficial_class", "dammed_lake")
 
 UNITS, UNITS_LAYER, MATERIAL, THICKNESS = "bgs_offshore/offshore_quaternary_250k.gpkg", "Offshore_Quaternary_250k_v1", "bgs/offshore_quaternary.geojson", "bgs/offshore_quaternary_thickness.geojson"
 ICE_CLAY, TILL, SAND, BARE = (SUPERFICIAL.index(k) for k in ("glaciolacustrine", "till", "glaciofluvial_sand_gravel", "none_mapped"))
@@ -103,7 +103,7 @@ def fill(fields: dict, gone, height, drift, slope, cells) -> dict:
         v = fields[k]
         out[k][gone] = v.reshape(-1, *v.shape[2:])[at]
     near = distance_transform_edt(~(whole & np.isfinite(fields["pr"]).all(-1)), return_indices=True)[1][:, gone]
-    for k in CLIMATE:
+    for k in (k for k in CLIMATE if k in fields or k != "pet_sun"):  # not every store has the sun's
         out[k][gone] = fields[k][tuple(near)]
     out["elevation"][gone], out["land_fraction"][gone], out["open_water_fraction"][gone] = height[gone], 1.0, out["site_fraction[class]"][gone][:, 0]
     out["superficial_class"][gone] = drift[gone]

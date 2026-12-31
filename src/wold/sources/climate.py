@@ -207,5 +207,31 @@ def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None 
     return penman_monteith(v["tas"], v["tasmax"] - v["tasmin"], v["sun"] / DAYS, v["pv"] / 10, v["sfcWind"], grid.latitudes(), elevation)
 
 
+def sunny_land(raw: Raw, grid: Grid, elevation: np.ndarray, land: np.ndarray, heights: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """`sunny` on every cell of `land`, and which of them the Met Office's grids do not reach, coast and drowned ground, where it is carried. `heights`: of every square kilometre
+    of Britain, from the raw terrain if not given."""
+    out = sunny(raw, grid, elevation)
+    off = land & ~np.isfinite(out).all(-1)
+    if off.any():
+        out[off] = sunny(raw, grid, elevation, carry=_heights(raw) if heights is None else heights)[off]
+    if lost := int((land & ~np.isfinite(out).all(-1)).sum()):
+        raise ValueError(f"no evaporation by the sun on {lost} of {land.sum()} land cells")
+    return out, off
+
+
+EVAPORATION = {"warmth": "pet", "sun": "pet_sun"}  # by name, the field of a store that has it: Thornthwaite's, and `penman_monteith`'s from sun, damp, wind and warmth
+USUAL = "warmth"  # the one a run has that names none; every default reads it here
+
+
+def asked_by(fields: dict, evaporation: str = USUAL) -> dict:
+    """A store's fields with one evaporation, `pet`: the one named."""
+    if evaporation not in EVAPORATION:
+        raise ValueError(f"evaporation is one of {', '.join(EVAPORATION)}, not {evaporation!r}")
+    if evaporation != "warmth" and "pet" in fields and EVAPORATION[evaporation] not in fields:
+        raise ValueError("the store has no evaporation by the sun: make one that has it with `wold sun STORE --out OUT`, or ask for evaporation='warmth'")
+    rest = {k: v for k, v in fields.items() if k != "pet_sun"}
+    return rest | {"pet": fields["pet_sun"]} if evaporation == "sun" and "pet_sun" in fields else rest
+
+
 CLIMATE = {"hadukgrid": hadukgrid, "chelsa_v21": chelsa_v21, "chelsa_trace21k": chelsa_trace21k}
 PERIOD = {"hadukgrid": "1981-2010", "chelsa_v21": "1981-2010", "chelsa_trace21k": "13.7 ka BP"}

@@ -47,6 +47,7 @@ from .rivernet import net
 from .settings import code, mark
 from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
+from .sources.climate import EVAPORATION, USUAL, asked_by
 from .sources.ground import (
     BEDROCK,
     DEPTH_CLASS,
@@ -197,6 +198,15 @@ def _odd(a, b, name: str = "") -> list[str]:
     return [] if a == b else [name]
 
 
+def _told(fields: dict, by: str | None, given: bool) -> str:
+    """Which evaporation of a store's to read for a run by `by`. With its weather `given` the store's only tells mapped bog from fen, and one without the sun may do that by warmth."""
+    told = by if by in EVAPORATION else USUAL
+    if given and told == "sun" and "pet_sun" not in fields:
+        warnings.warn("the store has no evaporation by the sun, so mapped peat is told bog from fen by warmth: `wold sun STORE --out OUT` makes one that has it", stacklevel=3)
+        return "warmth"
+    return told
+
+
 class MapGround:
     """The ground of a window of a national store, `bounds` in metres on the National Grid. `weather(year, rows, columns)` gives a year's tas, pr and pet,
     (cells, 12), at cells of the national map; without it every year is the store's average. `block`: years between meetings, and the most `forcing` may be
@@ -231,20 +241,26 @@ class MapGround:
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks.
     `peat_evaporation`: "own" lets the bogs of `grown` keep the evaporation they were grown on where the weather has another, which must then bring it beside its own (`aged(..., peat_evaporation=...)`). Bog drinks from
     its own water table, so nothing else changes. The rest goes by the weather: soil, wood, `pet`, and the fens, which share the floodplain's water. Without it such peat is refused.
+    `evaporation`: "warmth" or "sun", the store's to run on when no `weather` is given; a weather brings its own.
     `squares`, in place of `every`: whole numbers, (rows, columns, 2), the row and column on the national map of the square that stands for each cell of a grid, -1 where a cell is empty, which is then
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, evaporation: str | None = None, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
             raise ValueError(f"the store's cells are {m['res']} m, not {CELL_M}")
+        by = (evaporation or USUAL) if weather is None else getattr(weather, "evaporation", None)
+        if evaporation not in (None, by):
+            raise ValueError(f"the ground is asked for evaporation by {evaporation}, and its weather has it by {by or 'a rule it does not name'}")
         f = fetch(bounds, "open", store).fields
+        told = _told(f, by, weather is not None)
+        self.evaporation, f = by, asked_by(f, told)
         y0, x0 = int((north - bounds[3]) // CELL_M), int((bounds[0] - west) // CELL_M)
         if every < 1 or y0 % every or x0 % every:
             raise ValueError(f"a window worked one square in {every} by {every} begins at a multiple of that from the map's north west corner, not at row {y0}, column {x0}")
@@ -262,7 +278,6 @@ class MapGround:
         wide = CELL_M * every
         self.grid = Window(*land.shape, y0 // every, x0 // every, int((north - south) // wide), int((east - west) // wide), land, wide)
         self.block, self.at, self.weather = block, np.nonzero(land), weather
-        by = "warmth" if weather is None else getattr(weather, "evaporation", None)
         self.pet_form = {"warmth": "runs", "sun": "sun"}.get(by)  # weald's name for the evaporation its drought line was fitted on; None: another, or not known
         if peat_evaporation not in (None, "own"):
             raise ValueError(f"peat_evaporation is 'own' or not given, not {peat_evaporation!r}")
@@ -279,7 +294,7 @@ class MapGround:
             self.grid = Window(*land.shape, 0, 0, *land.shape, land, square_m)
             near = at_map[0][self.at] - y0, at_map[1][self.at] - x0
         self.squares = near[0] + y0, near[1] + x0
-        p, self.fields = read_cells(store, bounds, *near)
+        p, self.fields = read_cells(store, bounds, *near, **({} if told == USUAL else {"evaporation": told}))
         thinner = np.ones(p.area.shape)
         if thin:
             if not deep:
@@ -731,7 +746,7 @@ class MapGround:
         self.crowns[year][part] = fields["crown_cover"]
 
 
-def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = "warmth", peat_evaporation: str | None = None) -> Callable:
+def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = USUAL, peat_evaporation: str | None = None) -> Callable:
     """`base` for `Dealt`: the average climate of each century at the land cells `at` of a window, where year 0 of the run is `start` years before 1950,
     by the climate named `model` (history.climate.MODELS), with potential evaporation from "warmth" or from "sun", damp, wind and warmth. `start` 0 is today.
     `peat_evaporation`: bring this one too, as `pet_peat`, for `MapGround(..., peat_evaporation="own")`."""

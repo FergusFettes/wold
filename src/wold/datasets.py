@@ -13,6 +13,7 @@ from .engine import Engine
 from .engine.params import SQUARE_M
 from .engine.site import read_cells
 from .engine.squares import squares
+from .sources.climate import USUAL
 from .store import Tile, fetch, load_manifest
 
 NATIONAL = "EPSG:27700"
@@ -56,9 +57,10 @@ def of_tile(tile: Tile) -> xr.Dataset:
     return _dataset(fields, [c["name"] for c in tile.classes], ("y", "x"), _edges(g.xmin, g.ymax, g.res, g.shape), said, about)
 
 
-def average_water(store: str | Path, bounds: Sequence[float] | None = None, profile: str = "open") -> xr.Dataset:
+def average_water(store: str | Path, bounds: Sequence[float] | None = None, profile: str = "open", evaporation: str = USUAL) -> xr.Dataset:
     """From a store to its water in one call: `water_depth`, m under the surface, by kind of ground and month, `wetness` and `index` (water drawn over water wanted) by kind of ground, in
-    the store's average year under closed crowns. Cells under 1 km are worked as the squares they lie in. No river net and no trees: for those use `MapGround`."""
+    the store's average year under closed crowns. Cells under 1 km are worked as the squares they lie in. No river net and no trees: for those use `MapGround`.
+    `evaporation`: "warmth" or "sun" (sources.climate.EVAPORATION)."""
     m = load_manifest(store, profile)
     bounds = m["bounds"] if bounds is None else bounds
     tile = fetch(bounds, profile, store)
@@ -67,7 +69,7 @@ def average_water(store: str | Path, bounds: Sequence[float] | None = None, prof
     at = np.nonzero((share > 0) & np.isfinite(f["pr"]).all(-1) & np.isfinite(f["elevation"]))
     if not len(at[0]):
         raise ValueError("no land with a climate in this box")
-    places, fields = read_cells(store, bounds, *at, profile)
+    places, fields = read_cells(store, bounds, *at, profile, evaporation=evaporation)
     climate, lay = {k: np.asarray(fields[k], float) for k in ("tas", "pr", "pet")}, lambda v: v
     if g.res < SQUARE_M:
         whole = squares(places, share[at], bounds, g.res, *at)

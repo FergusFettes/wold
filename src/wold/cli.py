@@ -14,6 +14,7 @@ from .cut import (
     WATER_MODES,
     cut,
     recut,
+    with_sun,
 )
 from .grid import Grid, utm_grid
 from .habitat import BEDS, FOLLOW, HEIGHTS, PRESETS, WIDTH_RULES
@@ -64,7 +65,7 @@ def main(argv=None) -> None:
     c.add_argument("--follow", choices=FOLLOW, default="arrows", help="which way mapped rivers run in Great Britain: as the map says, or as the terrain lets them, as before 2026-12-23")
     c.add_argument("--width-rule", choices=WIDTH_RULES, default="hey", help="bankfull channel width from five times mean flow (hey) or the River Habitat Survey fit (rhs)")
     c.add_argument("--beds", choices=BEDS, default="even", help="the level of a river pixel: evened along the river, or its own ground, as before 2026-12-23")
-    c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. depth_class: how deep the soil parent material map says the ground can be dug. valleys: with parts, place inferred channels at slope minima near convergent channels (building). convergent: with parts, require a local peak in drained area for inferred channels (building). parts: each cell's free ground in fifths by its drainage. streams: which cell's stream each cell drains to, and its flow; boxes only")
+    c.add_argument("--more", metavar="WHAT[,WHAT]", default="", help="more fields. units: rock and drift by how they carry water. depth_class: how deep the soil parent material map says the ground can be dug. valleys: with parts, place inferred channels at slope minima near convergent channels (building). convergent: with parts, require a local peak in drained area for inferred channels (building). parts: each cell's free ground in fifths by its drainage. streams: which cell's stream each cell drains to, and its flow; boxes only. sun: evaporation by sun, damp, wind and warmth beside that by warmth; British boxes")
     c.add_argument("--margin", type=float, default=MARGIN_M, metavar="M", help=f"fine ground read about the box, m; streams need {STREAMS_MARGIN_M} or more")
     c.add_argument("--coast", choices=COASTS, default="next", help="warmth and rain on land that HadUK-Grid leaves out: from the next source, or carried from HadUK-Grid's nearest squares")
     c.add_argument("--no-download", action="store_true")
@@ -75,6 +76,11 @@ def main(argv=None) -> None:
     r.add_argument("--profile", choices=sorted(PROFILES), default="open")
     r.add_argument("--split", metavar="DIR", help="scratch directory, if the store was cut basin by basin")
     r.add_argument("--no-download", action="store_true")
+    b = sub.add_parser("sun", help="a store again with evaporation by the sun beside its own by warmth, all else as it is")
+    b.add_argument("store")
+    b.add_argument("--out", required=True)
+    b.add_argument("--profile", choices=sorted(PROFILES), default="open")
+    b.add_argument("--no-download", action="store_true")
     sub.add_parser("peat", help="grow the peat of all Britain through 11,700 years: wold peat says how", add_help=False)
     sub.add_parser("release", help="lay out, check and describe a dataset release: wold release -h", add_help=False)
     sub.add_parser("raw", help="which raw maps are here, and the fetching of the open ones: wold raw -h", add_help=False)
@@ -104,6 +110,13 @@ def main(argv=None) -> None:
     if a.cmd == "sources":
         for s, v in load_registry().items():
             print(f"{s:22} {v['licence']['class']:14} {v['licence']['name'][:40]:42} {v['title']}")
+        return
+    if a.cmd == "sun":
+        try:
+            m = with_sun(a.store, a.out, Raw.default(download=not a.no_download), a.profile)
+        except (LicenceError, ValueError, FileExistsError) as e:
+            sys.exit(f"wold: {e}")
+        print(f"{a.out}/{a.profile}: pet_sun on {m['fields']['pet_sun']['land_coverage']:.2%} of land")
         return
     if a.cmd == "recut":
         try:

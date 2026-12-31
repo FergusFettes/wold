@@ -22,7 +22,6 @@
 | history.climate.KYR | thousands of years before 1950 of the snapshots | published | Beyer et al. 2020 | source | in the code |
 | history.climate.FINE_KYR | thousands of years before 1950 of the finer model's runs | published | Beyer et al. 2020, Methods | source | in the code |
 | history.climate.MODELS | names of the climates through time | prior | own | none | in the code |
-| history.climate.EVAPORATION | names of the two potential evaporations a map run may ask for | prior | own | none | in the code |
 | history.climate.LAST_BP | years before 1950 of the oldest date | published | start of the Holocene, rounded up | standard | 12000 |
 | history.climate.TRACE | folder of the second model; changes no result | published | Karger et al. 2023 | data | chelsa_trace21k |
 | history.climate.SHORE_M | m from today's land within which a pixel of the second model counts as land | prior |  | none | 10000 |

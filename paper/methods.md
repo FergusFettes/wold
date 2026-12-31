@@ -254,7 +254,7 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|---|---|
 | rules | 18 | 25 | 42 | 48 | 0 |
 | constants | 49 | 34 | 5 | 50 | 0 |
-| tables | 34 | 39 | 20 | 142 | 1 |
+| tables | 34 | 39 | 20 | 141 | 1 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
@@ -264,9 +264,9 @@ One number has been corrected since: the rate at which water passes down through
 | 5, water | 165 | 68 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
-| 8, through time | 81 | 33 | 41 % |
+| 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 507 | 240 | 47 % |
+| all | 506 | 239 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -2135,7 +2135,6 @@ Lookup tables and single numbers in the modules:
 | history.climate.KYR | in the code | published | source | thousands of years before 1950 of the snapshots | Beyer et al. 2020 |
 | history.climate.FINE_KYR | in the code | published | source | thousands of years before 1950 of the finer model's runs | Beyer et al. 2020, Methods |
 | history.climate.MODELS | in the code | prior | none | names of the climates through time | own |
-| history.climate.EVAPORATION | in the code | prior | none | names of the two potential evaporations a map run may ask for | own |
 | history.climate.LAST_BP | 12000 | published | standard | years before 1950 of the oldest date | start of the Holocene, rounded up |
 | history.climate.TRACE | chelsa_trace21k | published | data | folder of the second model; changes no result | Karger et al. 2023 |
 | history.climate.SHORE_M | 10000 | prior | none | m from today's land within which a pixel of the second model counts as land |  |
