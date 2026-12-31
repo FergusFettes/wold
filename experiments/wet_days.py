@@ -3,7 +3,7 @@
 WOLD_RAW_PATH set, NUMBA_NUM_THREADS=1. The wells' file is in copyright: nothing printed here is a single place's value.
 uv run python experiments/wet_days.py step                    how months become days, on made-up daily water. No well, no map
 uv run python experiments/wet_days.py ground WELLS STORE UNITS LINES   the ground, and wold's own days. The wells' days are dropped as the file is read
-uv run python experiments/wet_days.py score WELLS STORE UNITS LINES    beside the wells; `rehearse` in its place: the same on made-up wells"""
+uv run python experiments/wet_days.py score WELLS STORE UNITS LINES    beside the wells; `rehearse` in its place: the same on made-up wells; `after`: beside a line through rain"""
 
 import csv
 import sys
@@ -329,6 +329,58 @@ def score(rows, s: Side, seen=None):
               {k: np.round([np.corrcoef(off(v)[:, j], off(seen)[:, j])[0, 1] if np.ptp(off(v)[:, j]) > 0 else np.nan for j in (0, 1)], 2).tolist() for k, v in told.items() if "topsoil" not in k})
 
 
+def after(rows, s: Side):
+    """Written after the score was read. Is a layer nearer than a line through rain, learnt in the other squares; and does it matter that it lies only under ground named tight?"""
+    from scipy.stats import spearmanr
+
+    from wold.engine.held import LETS_DOWN
+
+    seen = np.array([[float(r["days_within_40cm"]), float(r["days_within_70cm"])] for r in rows])
+    at = np.array([s.at.index(r["place"]) for r in rows])
+    on = np.array([r["land_use"] != "wood" and r["kind"] != "wood" and r["remark"] == "" for r in rows])
+    here = np.unique(at[on])
+    mean = lambda v: np.stack([v[on & (at == i)].mean(0) for i in here])  # noqa: E731
+    real, square = mean(seen), s.square[here]
+    year = np.array([int(r["year_from_july"]) - FIRST for r in rows])
+    share = s.weather["pr"] * s.g["pr"][None]  # mm, (years, places, 12)
+    own = np.array([share[y, i, 6:].sum() + share[y + 1, i, :6].sum() for y, i in zip(year, at, strict=True)])  # July to June
+    usual, own_mean = s.g["pr"].sum(1)[here], mean(own[:, None])[:, 0]
+
+    def line(x):
+        out = np.empty(real.shape)
+        for i in range(len(real)):
+            q = square != square[i]
+            for j in (0, 1):
+                out[i, j] = np.clip(np.polyval(np.polyfit(x[q], real[q, j], 1), x[i]), 0, 365)
+        return out
+
+    river = np.isin(s.land, ("riverbank", "floodplain"))
+    named = np.isin(np.where(s.drift == "none_mapped", s.rock, s.drift), list(LETS_DOWN)) & ~river
+    free = s.days()[0]
+    say = {"one number": guess(real, square), "a line through the usual rain": line(usual), "a line through the years' own rain": line(own_mean)}
+    print(f"{len(here)} places; off the river's ground {np.sum(~river[here])}, named tight {named[here].sum()}")
+    for z in LAYER_M:
+        for k in (0.2, 0.5, 1.0):
+            d = s.days(parts=[(np.ones(len(s.at)), z, k)])[1]
+            for what, q in (("all off the river", ~river), ("named tight", named)):
+                say[f"layer {z} m, {k}, {what}"] = mean(s.of(rows, np.where(q[:, None, None], d, free)))
+    rng, blocks = np.random.default_rng(0), [np.flatnonzero(square == b) for b in np.unique(square)]
+    again = [np.concatenate([blocks[i] for i in rng.integers(len(blocks), size=len(blocks))]) for _ in range(1000)]
+    base = np.abs(say["a line through the years' own rain"] - real)
+    print("  within 40 | 70 cm: right within 45 days, mean miss, and less that of the line through the years' own rain (90 % by squares), likeness of rank")
+    for name, v in say.items():
+        miss = np.abs(v - real)
+        cell = []
+        for j in (0, 1):
+            d = miss[:, j] - base[:, j]
+            lo, hi = np.quantile([d[q].mean() for q in again], [0.05, 0.95])
+            cell.append(f"{np.mean(miss[:, j] <= RIGHT):4.0%} {miss[:, j].mean():4.0f} {d.mean():+4.0f} ({lo:+4.0f} to {hi:+4.0f}) {spearmanr(v[:, j], real[:, j]).statistic:+.2f}")
+        print(f"  {name:38s} {cell[0]} | {cell[1]}")
+    many = [i for i in here if np.sum(on & (at == i)) >= 2]
+    off = lambda v: np.concatenate([v[on & (at == i)] - v[on & (at == i)].mean(0) for i in many])  # noqa: E731
+    print("  likeness of a year's departure at one place with that year's rain:", np.round([np.corrcoef(off(own), off(seen)[:, j])[0, 1] for j in (0, 1)], 2).tolist())
+
+
 def rehearse(rows, s: Side):
     """The scorer on made-up wells: one arm's own days with noise. That arm must come out best."""
     v = s.of(rows, s.days(parts=[(np.ones(len(s.at)), 0.8, 0.5)])[1])
@@ -340,5 +392,5 @@ if __name__ == "__main__":
     if sys.argv[1] == "step":
         step()
     else:
-        ROWS = wells(sys.argv[2], sys.argv[1] == "score")
-        {"ground": ground, "rehearse": rehearse, "score": score}[sys.argv[1]](ROWS, Side(ROWS, *sys.argv[3:6]))
+        ROWS = wells(sys.argv[2], sys.argv[1] in ("score", "after"))
+        {"ground": ground, "rehearse": rehearse, "score": score, "after": after}[sys.argv[1]](ROWS, Side(ROWS, *sys.argv[3:6]))
