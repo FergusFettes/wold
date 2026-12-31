@@ -405,7 +405,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml)
+    how: only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml)
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab, engine.water.over_layer, engine.core._drained, engine.core._drained_back, engine.core._filled_first, engine.core._need, engine.core._evened, engine.core._step_mean]
@@ -495,7 +495,7 @@ rules:
     status: prior
     cite: ''
     read: none
-    how: 'an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml)'
+    how: 'an option, off: a map of what holds rain up, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml)'
     numbers: {1000: mm in a metre}
   water held on a layer in hill soil:
     code: [engine.held.perch_shares, engine.held.lets_through, engine.site.perched]
@@ -737,7 +737,7 @@ rules:
     read: standard
     how: mean speed of the water. No speed has been tested
   runoff by month:
-    code: [rivers.soil_runoff, rivers.monthly_runoff, rivers.to_year]
+    code: [rivers.map_soil, rivers.soil_runoff, rivers.monthly_runoff, rivers.to_year]
     equation: 'months = what the engine passes below the soil under grass on silt loam 1 m deep, scaled to the yearly runoff of habitat.runoff'
     status: adapted
     cite: 'own; the scaling keeps the year, which is nearer the gauges (experiments/two_balances.yaml)'
@@ -847,9 +847,9 @@ rules:
     how: read only as a ratio of two climates
   ground at the start:
     code: [history.start.places]
-    equation: 'one flat piece a square on 0.5 m of soil, texture by drift or rock; tight where T tan(slope) / 2L is less than rain less evaporation'
+    equation: 'one flat piece a square on 0.5 m of soil, texture by drift or rock; it drains too slowly for its rain where T tan(slope) / 2L is less than rain less evaporation'
     status: adapted
-    cite: "Swinnen et al. 2019 for the soil; tight ground from Darcy's law, own"
+    cite: "Swinnen et al. 2019 for the soil; ground too slow for its rain from Darcy's law, own"
     read: source
     how: what bogs start on
   distance to a channel:
@@ -923,7 +923,7 @@ rules:
     cite: own
     read: none
     numbers: {5.0: 'm over the stream, as the ground that grown bog starts from', 1.0e-9: 'keeps a division from nought; under this share of the land a square is all bog'}
-    how: 'an option, off. Mapped bog gets the engine, slope and distance to a stream that grown bog has, and the depth of soil the store gives it (experiments/bog_water.yaml). Not tested against wells or rivers'
+    how: 'on where rivers are given; bog_water=False is without. Mapped bog gets the engine, slope and distance to a stream that grown bog has, and the depth of soil the store gives it (experiments/bog_water.yaml). Not tested against wells or rivers'
   water of squares on finer cells:
     code: [finer.shares, finer.FineGround.__init__, finer.FineGround._above, finer.FineGround._by_kind, finer.FineGround._kinds, finer.FineGround._lay, finer.FineGround._old, finer.FineGround._since, finer.FineGround._squares_of, finer.FineGround._turn, finer.FineGround._weather, finer.FineGround._year, finer.FineGround.accept, finer.FineGround._hand_over, finer.FineGround.forcing, finer.FineGround.through_time, finer.FineGround.ground, finer.FineGround.static, finer.FineGround.yearly]
     equation: "a cell takes the water of its own kind of ground in its square; tas = its climate + LAPSE x (its height - the evened mean of its square); a square's parts that are bog lie on the cells that hold the same place in the order of slope"
@@ -1013,7 +1013,7 @@ rules:
     status: measured
     cite: own
     read: data
-    how: "option `coast` of a cut, off by default. 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one"
+    how: "option `coast` of a store's cut and of the river lines', off by default. For the rivers the daily range of warmth is carried too, for the good and bad years alone (experiments/coast_air.yaml). 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one"
     numbers: {1230: 'km, height of the map of Britain', 660: 'km, its width', 1230000: the same in m, 660000: the same in m, 1229.5: 'km, middle of the northernmost row'}
   thin soil on chalk and limestone:
     code: [sources.ground.depth_class]
@@ -1377,8 +1377,6 @@ tables:     # lookup tables and single constants in the modules
   rivers.WAITS: {status: measured, read: own, cite: '', what: 'share of runoff that waits in the rock, with wait_days (experiments/autumn_rise.py)'}
   rivers.RECORDED: {status: measured, read: own, cite: '', what: 'the same shares under thirty recorded years (experiments/river_recorded.yaml)'}
   rivers.RECORDED_DAYS: {status: measured, read: own, cite: '', what: 'days of that wait (experiments/river_recorded.yaml)'}
-  rivers.TWICE: {status: measured, read: own, cite: '', what: 'the older rule, in which water waited twice'}
-  rivers.TWICE_DAYS: {status: measured, read: own, cite: '', what: 'days of that wait'}
   sources.records.GRID_REACH_M: {status: prior, cite: '', what: 'm, how far a point may take its rain from the 5 km grid'}
   sources.records.ISLAND_REACH_M: {status: prior, cite: '', what: 'm, how far an island may take the good and bad years of the coast'}
   sources.records.REACH: {status: prior, cite: '', what: 'nodes to look outward for land when the nearest is sea'}

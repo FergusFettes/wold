@@ -1,0 +1,48 @@
+# Birch's own drought slope on evaporation by the sun, and if it cannot be had, whose it should borrow. weald issue 130. Scorer: drought_birch.py; the line, its fit and its marks: drought_line.yaml, drought_line_sun.yaml
+status: building
+why: "weald lends birch the steepest slope counted, beech's 2.68. On ground by the sun that guess moves the dry east from birch to pine (weald experiments/sun_boxes.yaml)"
+rings: "the librarian's RINGS.csv, 145 building places, every one in drought_line_deal.csv; not in git. Birch has four: Finland, Lithuania, Norway (GenTree) and Tychy, south Poland (Sitko 2021). Its four kept GenTree places are not in the file, and stay shut"
+known before:
+  birch: "the four are not fresh. By warmth and by the runs' evaporation they lost -0.07 in their dry years, the middle place, and loss hardly goes with shortage: r -0.15 to 0.08 (drought_line.yaml, drought_line_runs.yaml). The worst tenth cost a third to a half"
+  on the sun: "no slope of birch and no fresh stand has been read"
+how many places are enough:  # `enough`: oak, beech and pine of the fit and judge halves, places drawn again 1,000 times. No birch read
+  rule: "a slope of its own needs so many places that a kind whose slope is known comes out nearest its own slope nine times in ten"
+  with all their years: "pine passes at 20 places, beech at 40, oak at none up to 40, for oak and pine lie 0.25 apart"
+  with 16 years each, about what three of birch's four have: "beech is named right 63 % of the time at 40 places and pine 50 %. Short records pull beech's slope down, 2.68 to 2.1. So more places of that length would not do"
+  four places of 16 years: "the hard end of oak comes out at 0.77 to 2.08, of pine at 1.03 to 2.16, of beech at 1.31 to 3.50, nine in ten"
+  so: "FOUR ARE NOT ENOUGH, whatever they say. Wanted: 20 places or more with 40 years or more. Birch gets no slope of its own here; its slope is counted and told"
+what is done instead, fixed before the count:
+  1 refuse: "a slope to borrow is refused if its hard end takes from birch's dry years over twice what birch lost in the worst tenth of its years, whatever caused that; the middle dry place. It can only refuse, not choose"
+  2 choose: "among those left, the kind whose drought limit in weald is nearest birch's: 0.25 by ForClim's classes (Huber 2019, expert judgement), the same as oak's; pine 0.37, beech 0.25 too. Oak and beech tie, and the rings part them: the one with the smaller mean miss over birch's dry years"
+  3 told against it: "any open count that says birch is hurt more than oak"
+  label: "a GUESS, whichever comes out. weald's default stays; the change is Fergus's"
+marks for the fresh stands of oak, beech and pine: "mark 6 of drought_line.yaml, word for word, on slopes of drought_line_ends_sun.yaml as they stand. No slope moves"
+forecast:
+  birch, middle place: "kind end -0.6 to 0.3; hard end 1.3 to 3.5, wide, as its places are cool and their dry years hardly short. Loss goes with shortage at r under 0.2 at all four"
+  refused: "none of the three"
+  chosen: "oak's, 0.33 and 1.23"
+  mark 6: "oak met; beech met; pine told, within the ends; birch FAILS as on both other indexes"
+result:  # drought_birch.py count; drought_line.py judge RINGS.csv sun
+  birch, place by place:  # counted years; shortage and loss in the dry years; loss in the worst tenth; slopes, kind and hard end; r of loss with shortage
+    Finland: [34, 0.15, 0.09, 0.35, "0.75, 2.83", 0.00]
+    Lithuania: [15, 0.26, 0.00, 0.35, "0.00, 1.51", -0.17]
+    Tychy: [24, 0.20, -0.13, 0.49, "-0.66, 2.47", -0.05]
+    Norway: [17, 0.04, 0.03, 0.34, "not dry by the index, left out", -0.24]
+  birch's slope, three dry places: "kind end 0.00, from -0.66 to 0.75; hard end 2.47, from 1.51 to 2.83. THREE PLACES, TWO OF THEM WITH TWO DRY YEARS EACH. Not a slope to run on"
+  what it says: "birch lost nothing in the years we call dry, and a third to a half in its worst years, which are others. So the hard end is not shown to be drought at all"
+  beside each to borrow, hard end:  # loss it takes from birch's dry years (counted 0.00); over the worst tenth counted, 0.35; mean miss in the dry years, where no loss at all misses by 0.147
+    oak 1.23: [0.24, 0.69, 0.247]
+    pine 1.48: [0.29, 0.83, 0.274]
+    beech 2.68, today's: [0.53, 1.51, 0.483]
+  1 refused: "none, for the bar was twice. Beech's takes half as much again as birch's worst years ever cost"
+  2 chosen: "OAK'S, 0.33 and 1.23: beech has oak's drought limit in weald and nearly twice its miss. A GUESS"
+  3 told against it:
+    birch's own hard end: "2.47 lies nearest beech's. Not for its cool places alone: on their own fresh stands oak comes to 1.67, beech to 2.16, pine to 1.02"
+    deaths, young trees: "silver birch 43 % dead at Freiburg by 2019, among the worst there; 8 % bare in Bavaria in 2018, among the least hurt (young-drought-deaths-1.md)"
+    another birch: "downy birch in a north Spanish mountain wood lost more than beech, and oak least (Rubio-Cuadrado 2018)"
+    another scale: "LPJ-GUESS has birch need the most water of these, 0.42 beside oak's 0.25; ForClim has them level"
+  mark 6, slopes as they stand, counted and the two ends: "oak, 6 places: 0.06, 0.07 to 0.26, met. Beech, 6: 0.22, 0.21 to 0.56, met. Pine, 3 dry of 4: 0.10, 0.23 to 0.46, outside half to twice of either; told only, by the mark. Birch, 3 dry of 4: 0.00, 0.06 to 0.53, FAILED as on both other indexes"
+  marks 1, on the librarian's own file: "met again by all three, on 23, 9 and 22 places. The line stands on the sun with mark 6 read; mark 5, ranges, is still not"
+verdict: "FOUR PLACES ARE TOO FEW, AND BIRCH HAS NO SLOPE OF ITS OWN. If it must borrow, oak's 1.23 is a better guess than beech's 2.68, on thin ground. No default is changed here"
+forecast scored: "right on birch's slopes, on the choice, and on oak, beech and birch in mark 6. Wrong on pine there, which lost less than its gentle end"
+care: "the rule leans to the gentle: where birch lost nothing, the least slope misses least. 20 places of 40 years would settle it"

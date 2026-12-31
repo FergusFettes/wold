@@ -1,0 +1,98 @@
+# How many days a year does ground stand wet? wold beside shallow tubes in English mineral soil. Ground and marks first, wells after
+status: "SCORED once, 31 December 2026: wold as it is FAILS, and so does its perched water by the full mark. Marks and forecast frozen in 679a9da, before any day from the wells was set beside wold's"
+issue: 8
+question: "Does wold tell how many days a year water stands within 40 and within 70 cm of the ground more often right than a plain guess, on which ground does it not, and does its perched water help?"
+data: >
+  Robson and Thomasson 1977, Soil Water Regimes, Soil Survey Technical Monograph 11, tables 9 to 22, the build half: 149 site-years at 85 places, 148 without a misprinted row. In copyright: only counts, middles
+  and scores of five places or more are told. A site is three wells in 20 by 20 m, read every 7 to 14 days. The book's own means and rules were not read, nor any paper that quotes them
+label: building
+run: "uv run python experiments/wet_days.py step | ground | rehearse | score, as its first lines say; each under a minute on one core"
+
+ground, no well read:
+  kinds by the book: "50 places on soils held from above (surface-water soils), 18 fed from below (ground-water soils), 8 gleyic and brown, 6 red, 3 wood"
+  kind of land in wold: "mid slope 33, lower slope 22, floodplain 21, valley floor 6, other 3. A place takes the land whose share of the square, from the lowest up, holds its height on 50 m terrain"
+  rock: "soft clay 42, Mercia Mudstone 15, young sands 12, London-type clay 7, other 9"
+  drift: "none mapped 25, clayey till 24, alluvium 23, other till 6, other 7. None on mapped peat"
+  weather: "577 to 710 mm of rain and 605 to 670 of evaporation at a tenth and nine tenths of places: dry country. Every year is held, 1963 to 1973, on the Met Office's 5 km grid. Wind is mapped from 1969, so half the rows have the average's wind"
+  can wold tell the two kinds apart: >
+    Yes, though it does nothing with it. A place held from above ranks over one fed from below at 0.89 by its height over the stream, 0.86 by the square's slope, 0.83 by `held_up`, the share of ground over a tight subsoil. 12 of the
+    18 fed from below lie on wold's floodplain. But `held_up` gives the places held from above a middle share of only 0.26
+
+from months to days:
+  way: "what the ground holds as each month ends, joined by straight lines, over a floor and in the water table each by itself; the depth from that; then days at or above each line, July to June"
+  why not the month's mean depth: "where water stands on a layer for half a month and lies 10 m down for the rest, the mean is a depth it never had"
+  test: "made-up daily water, 27 grounds, 40 years each: rain in bursts by the day against the same rain spread over the month"
+  miss it makes alone: "mean size 19 and 22 days in one year, lean +5 and +2. On one ground over all its years up to 45 days, with a layer 0.35 m down; under 10 for a water table in the soil. Reading a well each 7 to 14 days makes 8 and 6 of its own"
+  so: "a miss under 45 days is not told from the step. `Right` is within 45 days"
+
+arms, nothing fitted:
+  wold: "evaporation by the sun, grass, no options, two layers of soil and 20 water steps a month; one store and 4 steps, as the release has, beside it; trees told for the wood"
+  plain guesses: "one number for all; one for each mapped drift, or rock where no drift is mapped; one for each topsoil wold names. Each is the middle of places in other 20 km squares, five or more, else of all"
+  perched: "`parted`, under the share of ground that `held_up` gives; river's ground has no layer. Tight end 0.04 mm a day, leaky end 4, 27 and 120 in equal parts (perched.yaml). Layer at 0.35 m, held.PERCH_DEPTH_M, and at 0.8 m, assumed, since a layer at 0.35 m can never tell the two lines apart"
+  a ladder: "the whole place on a layer, 0.04 to 5 mm a day. Told as a finding only"
+sets: "rows with no drain seen on open land are judged. Drained and subsoiled rows together, and wood, are told apart. The two marked `Drained?` are in no set"
+
+marks:  # places, not rows; each place the mean of its years; the set with no drain seen
+  wold as it is: "right at more places than each of the plain guesses, and a smaller mean miss, at both lines. All four parts, else it FAILS"
+  its perched water, each end: "the same mark. And beside wold as it is: a smaller mean miss at both lines"
+  one leak would serve: "a step of the ladder whose mean miss is under every plain guess's at both lines, with nine in ten redrawn squares under one number's. A finding, not a change"
+
+forecast:
+  measured: "middle 100 days within 40 cm and 170 within 70"
+  wold as it is: "FAILS, all four parts. Never wet within 70 cm at 86 % of rows, so its miss is nearly the days themselves: 100 and 155 days, for one number's 60 and 65. Right at 25 and 10 % of places. Rank likeness under 0.2"
+  by kind: "worst on ground held from above, where it says 0 days at the middle. On ground fed from below 50 and 100 days told for 130 and 200"
+  perched, tight end: "mean miss 85 and 105: better than wold, worse than one number. Too few days, since `held_up` gives a quarter of the ground where the wells say all of it"
+  perched, leaky end: "within 5 days of wold as it is"
+  the ladder: "0.2 to 0.5 mm a day at 0.8 m comes nearest; odds 1 in 3 that it beats every guess"
+  drained: "fewer days than undrained, by 40 or more within 40 cm"
+  the first change: "a layer under ground that wold can already tell is tight, at more than the share `held_up` gives"
+
+result, no drain seen, open land:  # 99 site-years, 57 places, 19 squares. Within 40 | 70 cm: places right within 45 days, mean miss in days
+  measured: "middle 75 and 141 days; quarters 20 to 143 and 73 to 194"
+  one number for all: "26 %, 71 | 37 %, 71"
+  one for each drift or rock: "28 %, 72 | 37 %, 72"
+  one for each topsoil: "40 %, 66 | 39 %, 68"
+  wold as it is: "32 %, 89 | 19 %, 133. Too few days by 76 and 116. Rank likeness -0.16 and -0.10"
+  wold as the release steps: "32 %, 91 | 16 %, 136"
+  its perched water, tight end: "layer at 0.35 m 49 %, 56 | 26 %, 84; at 0.8 m 47 %, 59 | 28 %, 85. Rank likeness 0.46 to 0.50"
+  its perched water, leaky end: "within a day of wold as it is, at both depths"
+  whole place on a layer at 0.35 m, by leak, mm a day: {0.04: "114 | 90", 0.2: "86 | 71", 0.5: "62 | 58", 1: "53 | 68", 2: "61 | 95", 5: "87 | 132"}  # mean miss
+  the same at 0.8 m: {0.04: "81 | 99", 0.2: "64 | 77", 0.5: "57 | 64", 1: "63 | 82", 2: "79 | 113", 5: "89 | 132"}
+marks met:
+  wold as it is: "FAILS. It misses by more than every guess at both lines, and is right at fewer places within 70 cm"
+  perched, tight end: "beats every guess within 40 cm and none within 70, so it FAILS the full mark. It is nearer than wold as it is at both lines: MET"
+  perched, leaky end: "FAILS, and is no better than wold as it is"
+  one leak would serve: "NOT SHOWN. 0.5 mm a day has a smaller mean miss than every guess at both lines, at either depth, but redrawn squares do not settle it: less one number's by 9 (-31 to +10) and 12 (-32 to +6) at 0.35 m"
+
+which ground is missed:
+  held from above, 43 places: "the gap. Measured 92 and 154 days at the middle, wold says 0 and 0, as its only water lies in the rock. Tight end 59 and 59"
+  red soils, 5 places: "the same: 48 and 141 measured, 0 and 0 told"
+  fed from below, 8 places: "10 and 92 measured, 12 and 31 told; mean miss 58 and 78, for one number's 61 and 81. No better than a guess, no worse. Too few to say more"
+  can wold see it: >
+    It can see where: by height over the stream, slope or `held_up` it ranks a place held from above over one fed from below at 0.83 to 0.89, over all 68 such places. That is mostly hill against floodplain. It cannot see how wet: `held_up` ranks the days
+    at 0.32 only, and gives this ground a middle share of 0.26 where water stands over the whole of it
+  wet and dry years: "24 places with two years or more. A year's departure is 33 and 38 days in the mean. wold's own departures go with it at 0.22 and 0.21, over a tight layer at 0.68 and 0.68"
+told apart:
+  drained or subsoiled: "37 site-years, 32 places. Measured 0 and 14 days at the middle. wold misses by 98 and 154, for one number's 63 and 105, and ranks them backwards, -0.42 and -0.56: it knows no drains. More of these lie on river's ground, so the two sets do not show what drains do"
+  wood: "10 site-years at 4 places: too few to tell"
+
+after the score:  # wet_days.py after. No mark rests on it
+  why: "yearly rain alone ranks the places at 0.62 and 0.63, as well as any layer"
+  a line through the years' own rain, learnt in other squares: "54 %, 49 | 60 %, 51. Nearer than every arm of wold at both lines"
+  the best layers less that line: "0.5 mm a day at 0.35 m, +13 (-5 to +29) and +7 (-8 to +20); 1 mm a day, +4 (-9 to +15) and +17 (+3 to +29)"
+  under all ground off the river, or only where rock or drift is named tight: "within 5 days of each other. So the map of tight ground earned nothing here; 40 of the 48 places off the river are named tight anyway"
+
+against the forecast:
+  right: "wold fails; never wet at most rows; ground held from above the worst; leaky end no better; drained places have fewer days; the ladder nearest at 0.5 mm a day"
+  wrong: "the wells were drier, 75 and 141 days for 100 and 170. The tight end did better, 56 and 84 for 85 and 105. Ground fed from below was far drier, 10 and 92 for 130 and 200. wold was right at 32 and 19 % of places, for 25 and 10; so it is not under every guess within 40 cm"
+
+answer: >
+  No. wold is right less often than the plain guesses within 70 cm, no more often than the best of them within 40, and further out at both. It fails on ground held from above, three in four of these places, where it has no water near the surface at all
+first change asked for: >
+  Water on a layer under tight ground off the river, for the whole of that ground and not `held_up`'s quarter, with a leak of the order of 0.5 to 1 mm a day: near neither end carried now. The evidence is for the layer, not for a number:
+  the leak was seen on these wells, and no layer yet beats a line through rain. That line is the guess a candidate must beat before the held wells are asked for
+limits:
+  - "dry, clayey England, 1963 to 1973, 57 places in 19 squares. The leak and the layer's depth trade against each other"
+  - "the step from months to days misses by up to 45 days on one ground with a layer at 0.35 m, and leans to too many days there at leaks of 0.5 and under. So a leak read off this ladder is no measurement"
+  - "`no drain seen` is not proof of none. Crops are run as grass. Half the rows have the average's wind"
+  - "which kind of land a place stands on is told from its height in the square, not from a map of the river's ground"

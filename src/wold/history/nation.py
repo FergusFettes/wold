@@ -1,6 +1,6 @@
 """wold's peat over all Britain, 11,700 years at 1 km: the files that `history.grown.Grown.read` takes, and what they are grown from (experiments/peat_nation.yaml).
 
-wold peat prepare STORE LINES IN.npz [sun]     what the run reads, with no raw map in it; needs the raw maps. The ground is tight by the evaporation it is prepared for, warmth unless told; by
+wold peat prepare STORE LINES IN.npz [sun]     what the run reads, with no raw map in it; needs the raw maps. Which ground drains too slowly for its rain goes by the evaporation it is prepared for, warmth unless told; by
                                          the sun the file holds that one alone
 wold peat sea STORE LINES IN.npz OUT.npz [FLOOR.npz]   IN with the sea behind the rivers, which the standard rules need. FLOOR, from experiments/fen_floor.py: on the ground as it was, given and
                                          never scored in the lowlands
@@ -114,7 +114,7 @@ def run(path: str, out: str, processes: str, steps: str, arms: str = "1", rules:
     if "evaporation" in np.load(path) and int(arms) > 1:
         raise ValueError(f"{path} holds one evaporation, not two")
     if int(arms) > 1:
-        raise ValueError(f"in {path} the ground is tight by warmth, which is wrong for the sun: grow each from a file of its own (prepare STORE LINES IN.npz sun)")
+        raise ValueError(f"in {path} which ground drains too slowly for its rain is reckoned by warmth, which is wrong for the sun: grow each from a file of its own (prepare STORE LINES IN.npz sun)")
     order = np.random.default_rng(0).permutation(n)
     peat = {k: np.zeros((START // 100, int(arms), n), "f4") for k in ("bog", "fen", "silt")}
     with ProcessPoolExecutor(int(processes)) as pool:

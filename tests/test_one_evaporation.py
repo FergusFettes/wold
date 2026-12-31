@@ -124,7 +124,7 @@ def test_land_the_grids_miss_is_carried_or_the_run_stops(monkeypatch):
     grid, high = Grid("EPSG:27700", 1000.0, 0, 0, 3000, 1000), np.zeros((1, 3))
     bare, full = np.full((1, 3, 12), 40.0), np.full((1, 3, 12), 30.0)
     bare[0, 1:] = np.nan
-    monkeypatch.setattr(air, "sunny", lambda raw, g, z, carry=None: (bare if carry is None else full).copy())
+    monkeypatch.setattr(air, "sunny", lambda raw, g, z, carry=None, want=None: (bare if carry is None else full).copy())
     out, off = air.sunny_land(None, grid, high, np.array([[True, True, False]]), high)
     assert out[0, :2, 0].tolist() == [40, 30] and np.isnan(out[0, 2]).all() and off.tolist() == [[False, True, False]]
     full[0, 1] = np.nan

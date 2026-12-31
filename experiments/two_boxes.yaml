@@ -1,0 +1,34 @@
+issue: 208
+status: done  # forecast and marks pushed before any box was run
+question: Does the same bank keep another season in a small box, whose river comes in by the river map's months, than in a large one that holds all the land upstream, where the engine makes the months?
+way: >
+  Rivers by lot, seed 1, among squares with a riverbank and a floodplain, inland, over 10 m, with 100 to 400 km2 upstream and at least half
+  of that over 5 km away. Wet: over 1,500 mm of rain on the basin. Dry: under 800. The first drawn of each kind is judged, two more of each are told.
+  Small box: 11 km wide about the outlet. Large: that, stretched to hold the whole basin. wold as it comes (the sun, the store v2, a shore), the
+  average year 30 times over, the last one read. No measured river or well is used, so nothing shut is near this.
+marks:
+  settled: The depth at the outlet moves by less than 0.005 m between the last two years. If not, more years before anything is read
+  depth: >
+    The issue's. On riverbank and floodplain in every square the river crosses in the small box down to the outlet, the worst month's
+    depth differs by under 0.1 m: write the size in LIMITS and close #208. At 0.1 m or more in either river: say so and stop.
+    If only a told river is over, it is told as plainly and the issue stays open.
+forecast:
+  riverbank: Under 0.01 m in both. It stands at the river's own level, and the store under it runs short only where the stream does
+  floodplain: "Under 0.02 m in the wet river, under 0.05 in the dry"
+  other_ground: "Under 0.01 m: only bank and floodplain draw on the stream"
+  flow_months: "Apart by 0.1 to 0.3 of the year's mean in the wet river, 0.3 to 0.7 in the dry; the least flow a month later in the large box"
+  flow_year: "Within 10 % in the wet river. In the dry one the large box has 30 to 60 % less, as the engine sends its streams less there than the map holds (check 3.17)"
+run: uv run python experiments/two_boxes.py run STORE LINES
+result:  # two_boxes.txt, the first of each kind judged; range over all three in brackets
+  settled: "MET. Nothing moves between the last two years"
+  depth: >
+    MET. Judged: 0.000 m in the wet river, 0.000 in the dry, on riverbank and floodplain in every river square. Told: at most 0.079 m,
+    on floodplain beside the third dry river.
+  flow_months: "Apart by 0.13 of the mean in the wet river (0.13 to 0.16), 0.45 in the dry (0.39 to 0.58). Low water comes a month later in the large box in all three wet rivers; in the dry, two months later, the same and one earlier"
+  flow_year: "Large box less small: -4 % in the wet river (-4 to +2), -34 % in the dry (-25 to -42)"
+  low_water: "Dry rivers all but stop in the large box, 0.02 m3/s or less for three or four months from August, where the small one keeps 0.1 to 0.6"
+  against_the_forecast: >
+    One part missed: other ground beside the river moved by up to 0.12 m, where under 0.01 was foretold. It is valley floor and slopes
+    in one square of the second dry river, in October and November, when that river has run dry in the large box. In the judged pair and the wet rivers, nothing.
+  why: Bank and floodplain take what they lack from the stream. While any water runs, its amount does not matter to them, so a season out of step changes nothing until the stream is empty
+so: The season itself does not reach the ground. What does is the dry country's lack of stream water, which check 3.17 already guards. No change to the river map's months is called for

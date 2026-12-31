@@ -55,6 +55,7 @@ in:
   - experiments/groundwater/
   - experiments/deep_store.*
   - experiments/coast_rain.*
+  - experiments/coast_air.*
   - experiments/places.csv
   # what the report cites, and what that leans on
   - experiments/acidity.py
@@ -101,6 +102,8 @@ in:
   - experiments/day_spread.py
   - experiments/dry_months.py
   - experiments/dry_tubes.yaml
+  - experiments/wet_days.py
+  - experiments/wet_days.yaml
   - experiments/fens.py
   - experiments/fens.yaml
   - experiments/fens_networks.py
@@ -255,6 +258,7 @@ in:
   - experiments/peat_nation.yaml
   - experiments/cell_height.*
   - experiments/arran_cells.*
+  - experiments/waited_twice.py
 never:
   - experiments/acid_ground.*
   - experiments/sweet_ground.*
@@ -295,6 +299,9 @@ waits:
   experiments/bog_push.*: the same, by grass_roots.py
   experiments/roots_for_fergus.yaml: tells what deep_draw and deep_climb found
   experiments/pits_gley.*: the same
+  experiments/wet_layer.*: the same, by perched.py
+  experiments/layer_elsewhere.*: the same, by perched.py
+  experiments/leak_spread.*: the same, by perched.py
   experiments/winter_held.*: the same
   experiments/perched_chalk.*: the same
   experiments/plain_gate.*: the same

@@ -243,15 +243,16 @@ class MapGround:
     `peat_evaporation`: "own" lets the bogs of `grown` keep the evaporation they were grown on where the weather has another, which must then bring it beside its own (`aged(..., peat_evaporation=...)`). Bog drinks from
     its own water table, so nothing else changes. The rest goes by the weather: soil, wood, `pet`, and the fens, which share the floodplain's water. Without it such peat is refused.
     `evaporation`: "warmth" or "sun", the store's to run on when no `weather` is given; a weather brings its own.
-    `bog_water`: today's mapped bog keeps the water of open bog whatever stands on it, as a grown one does; without it trees meet it as dry ground. And what a bog sheds, mapped or grown, goes to its stream
+    `bog_water`: on where `rivers` are given, unless False is asked for. Today's mapped bog keeps the water of open bog whatever stands on it, as a grown one does; without it trees meet it as dry ground. And what a bog sheds, mapped or grown, goes to its stream
     in place of what its slopes would give without it: the rest of the square is worked on its own land alone. Mapped bog needs `rivers`, for its distance to a stream. What trees do to a bog's water is not told.
     `squares`, in place of `every`: whole numbers, (rows, columns, 2), the row and column on the national map of the square that stands for each cell of a grid, -1 where a cell is empty, which is then
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool = False, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
+        bog_water = bog_water if bog_water is not None else rivers is not None
         self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
@@ -357,7 +358,7 @@ class MapGround:
                 if rivers is None:
                     raise ValueError("bog_water on mapped bog needs `rivers`, which tell how far it lies from a stream")
                 opened, self.on_bog = self._mapped(p, on, rivers), on
-        if grown is not None or bog_water and len(self.bogs):
+        if grown is not None or bog_water and p.bog is not None and len(self.bogs):
             # Only the main engine routes rivers. The bog keeps its open cover and one free step.
             mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
             self._mire_options = bool(mire_options)
@@ -489,7 +490,7 @@ class MapGround:
         new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path")}
         if odd := [k for k, v in new.items() if (v is None) != (k not in was)]:
             raise ValueError(f"the run had {', '.join(sorted(was))}; see to {', '.join(odd)}")
-        how = {"shore": False} | ({"evaporation": "warmth"} if weather is None else {}) | settings["how"]  # written down only where the shore was on, and the evaporation not by warmth
+        how = {"shore": False, "bog_water": False} | ({"evaporation": "warmth"} if weather is None else {}) | settings["how"]  # written down only where the shore or the bogs' water was on, and the evaporation not by warmth
         out = cls(new.pop("store"), how.pop("bounds"), **new, **how)
         now = out.settings()["given"]
         if odd := [k for k in was if {**now[k], "path": 0} != {**was[k], "path": 0}]:

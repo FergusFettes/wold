@@ -67,7 +67,7 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `Places`, `read_cells` | the ground of the places to be worked; read from cells of a store |
 | `Engine` | soil water, snow and the water table by the month |
 | `limits` | how much each place's stream can give it |
-| `held_up` | the share of a place's ground whose winter rain is held up by a tight subsoil, off bogs and floodplains; tells tight ground, not wet winters; low on average in England and Wales |
+| `held_up` | the share of a place's ground whose winter rain is held up by its subsoil, off bogs and floodplains; tells what holds rain up, not wet winters; low on average in England and Wales |
 | `squares`, `Squares` | cells under 1 km worked as the square kilometres they lie in, and the water laid back on them. Run them no other way: ground water does not pass between cells |
 | `runoff` | what a year's rain leaves over, mm |
 | `Record`, `Weather`, `draw` | recorded weather; years dealt from it; which years are dealt |
@@ -93,7 +93,8 @@ Options after the box are given by name. By place they still work, with a warnin
 `MapGround` of today's ground with `rivers` holds the water under a bank at the river's level, and lets no water table fall below the sea where the tide comes (`shore`). This is the default since
 26 December 2026; `shore=False` is as before, and settings kept from an older run still give that run. Without `rivers` it cannot be had, and the first year worked warns.
 
-On today's mapped bog trees meet dry ground unless `bog_water=True` is asked for. Then it keeps the water of open bog whatever stands on it, and what any bog sheds, mapped or grown, goes to its stream. Mapped bog needs `rivers` for this.
+With `rivers`, today's mapped bog keeps the water of open bog whatever stands on it, and what any bog sheds, mapped or grown, goes to its stream (`bog_water`). `bog_water=False` is as before, and settings kept from an
+older run still give that run. Without `rivers` trees meet mapped bog as dry ground. What a tree does to a bog's water is not told.
 
 ### A model of your own
 

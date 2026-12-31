@@ -25,8 +25,8 @@ def to_channel(lines, at: np.ndarray) -> np.ndarray:
 
 
 def places(store, r, c, lines, pet=None):
-    """Places for the squares at rows `r` and columns `c` of the national `store`, and their climate today. Ground is tight where rock or drift
-    cannot carry the spare rain away down its slope. `pet`: evaporation, (squares, 12), to reckon that by, if not the store's."""
+    """Places for the squares at rows `r` and columns `c` of the national `store`, and their climate today. Ground drains too
+    slowly for its rain, `tight`, where rock or drift cannot carry the year's spare rain away down its slope: not `engine.held.held_up`, which asks if the subsoil holds it up. `pet`: evaporation, (squares, 12), to reckon that by, if not the store's."""
     f = before(store)
     k = {v: f[v][r, c].astype(float) for v in ("tas", "pr", "pet")}
     bed, sup = (np.nan_to_num(f[v][r, c]).astype(int) for v in ("bedrock_class", "superficial_class"))

@@ -3,7 +3,7 @@
 uv run python scripts/same.py            compares with scripts/same.json, and names each piece and field that differs
 uv run python scripts/same.py --write    keeps today's fingerprints, for a change that is meant to change results
 uv run python scripts/same.py PIECE ...  only these pieces
-WOLD_SAME_BY=warmth uv run ...           told evaporation by warmth throughout; its fingerprints are kept apart
+WOLD_SAME_BY=warmth uv run ...           told evaporation by warmth throughout, and mapped bog dry under trees; its fingerprints are kept apart
 
 Needs the national stores under WOLD_OUT and the raw files under WOLD_RAW_PATH, so it is for the machine that has them. In a worktree, start it from the checkout
 that does, for data/raw and the climates' extracts, out/snapshots-britain-*.npz and out/modern-step.npz, are looked for under the folder the run starts in:
@@ -30,6 +30,7 @@ OUT = Path(os.environ.get("WOLD_OUT", "out"))
 STORE = OUT / "gb-01851de-sun/natural"  # gb-01851de with evaporation by the sun laid in it: `wold sun`
 WARMTH = os.environ.get("WOLD_SAME_BY") == "warmth"  # everything told evaporation by warmth, which must keep the digits it had while it was the default
 ASK = {"evaporation": "warmth"} if WARMTH else {}
+BOG = {"bog_water": False} if WARMTH else {}
 LINES = OUT / "rivers/britain-280331b6.npz"
 SQUARES, PEAT = OUT / "peat-nation/in-sea-open.npz", OUT / "nation-sea-open/out/peat-nation/nation-sea-open.npz"
 KEPT = Path(__file__).with_suffix(".json")
@@ -51,7 +52,7 @@ def joined():
     start, at = 7000, MapGround(STORE, TILE, **ASK)
     rows, columns = at.at[0] + at.grid.y0, at.at[1] + at.grid.x0
     weather = Dealt(raw(), rows, columns, np.full((len(rows), 12), 7.0), aged(STORE, TILE, at.at, start, raw(), **(ASK or {"peat_evaporation": "warmth"})), 4, seed=3)
-    g = MapGround(STORE, TILE, weather=weather, water_steps=4, grown=Grown.read(SQUARES, PEAT, rows, columns, start, bare=True), rivers=LINES, storms=1, peat_evaporation=None if WARMTH else "own")
+    g = MapGround(STORE, TILE, weather=weather, water_steps=4, grown=Grown.read(SQUARES, PEAT, rows, columns, start, bare=True), rivers=LINES, storms=1, peat_evaporation=None if WARMTH else "own", **BOG)
     out, rng = {f"static {k}": v for k, v in g.static().items()}, np.random.default_rng(1)
     for year in range(4):
         out |= {f"year {year} {k}": v for k, v in g.forcing(range(year, year + 1)).items()}
@@ -64,7 +65,7 @@ def nation():
     from wold.exchange import MapGround
     from wold.history.guard import BRITAIN
 
-    return MapGround(STORE, BRITAIN, rivers=LINES, shore=False, **ASK).forcing(range(1))
+    return MapGround(STORE, BRITAIN, rivers=LINES, shore=False, **ASK, **BOG).forcing(range(1))
 
 
 def peat():
