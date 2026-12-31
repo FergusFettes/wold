@@ -233,6 +233,155 @@ def batch(small):
     np.save("stress.npy", a)
 
 
+def single():
+    own = rules(
+        Engine(strips([100], deep=0.1), ["simple"], ["off"], ["off"], cover="grass"), 0
+    )
+    matches = []
+    for total in range(1, 61):
+        for offset in range(N):
+            pairs = []
+            for step in (5, 1):
+                rain = np.zeros((12, N))
+                rain[0, (offset + step * np.arange(6)) % N] = total / 6
+                _, m, u = year(
+                    own, (own[0], 0.0), rain, np.full(12, PET[6]), 960, -1, False
+                )
+                hits = np.flatnonzero(u[0] < 0.7)
+                pairs.append(
+                    (m[0, 0], m[0, 2], hits[0] + 1 if hits.size else 0, hits.size)
+                )
+            x, y = pairs
+            if abs(x[0] - y[0]) < 0.01 and abs(x[3] - y[3]) >= 5:
+                matches.append((total, offset, pairs))
+    print("single", len(matches), matches[:1])
+
+
+def compare(a, b):
+    """Rows paired in generation order. Positive lead means a crosses first."""
+    delta = a[:, 12] - b[:, 12]
+    for col in (12, 11, 24):
+        means = (a[:, col] - b[:, col]).reshape(32, -1).mean(1)
+        print(
+            "column, paired mean, range by seed",
+            col,
+            means.mean(),
+            means.min(),
+            means.max(),
+        )
+    changes = np.abs(delta) > 0.03
+    print(
+        "pairs, mean index change, >.03, range of counts by seed",
+        len(a),
+        delta.mean(),
+        changes.sum(),
+        np.percentile(changes.reshape(32, -1).sum(1), [0, 100]),
+    )
+    print(
+        "monthly MAE uptake, discharge, annual peat MAE",
+        *(np.abs(a[:, s] - b[:, s]).mean() for s in [slice(25, 37), slice(37, 49), 11]),
+    )
+    for i, cut in enumerate(CUTS):
+        j = 15 + 2 * i
+        print("seasonal flips", cut, np.sum((a[:, 12] < cut) != (b[:, 12] < cut)))
+        both = (a[:, j] > 0) & (b[:, j] > 0)
+        lead = b[both, j] - a[both, j]
+        print(
+            round(cut, 2),
+            "a only,b only,both,earlier,tied,later,median lead,median positive lead,mean days change",
+            ((a[:, j] > 0) & (b[:, j] == 0)).sum(),
+            ((b[:, j] > 0) & (a[:, j] == 0)).sum(),
+            len(lead),
+            (lead > 0).sum(),
+            (lead == 0).sum(),
+            (lead < 0).sum(),
+            np.median(lead) if len(lead) else None,
+            np.median(lead[lead > 0]) if (lead > 0).any() else None,
+            (a[:, j + 1] - b[:, j + 1]).mean(),
+        )
+
+
+def report(path):
+    """Rows in batch order, columns numbered from zero.
+
+    0..7 seed, rain, wet history, depth or hill, cluster, access, rise, steps.
+    8..11 dry start, held and soil mm, annual peat increment mm.
+    12..14 seasonal ratio, annual discharge, worst monthly residual.
+    15..24 first and count for each cut (zero first means no crossing).
+    25..48 twelve monthly uptakes then twelve discharges.
+    49..51 dry bins, of those with perched water, of those above tips.
+    """
+    a = np.load(path)
+    print(a.shape, a[:, 14].max())
+    for bog in (False, True):
+        m, q, d, f, r = (
+            a[a[:, 5] == (0 if bog else -1)]
+            .reshape(-1, 5, a.shape[1])
+            .transpose(1, 0, 2)
+        )
+        if bog:
+            m, q, d, f, r = [x[x[:, 6] == 0] for x in (m, q, d, f, r)]
+        assert np.all(d[:, :7] == q[:, :7])
+        for name, x, y in [
+            ("daily-four", d, q),
+            ("daily-one", d, m),
+            ("daily-fine", d, r),
+            ("four-fine", q, r),
+            ("half", f, r),
+            ("rain", r[1::2], r[::2]),
+        ]:
+            print(bog, name)
+            compare(x, y)
+        if not bog:
+            for cluster in (0, 1):
+                x = d[:, 4] == cluster
+                print(
+                    "grid",
+                    cluster,
+                    np.mean(
+                        (np.abs(d[x, 12] - q[x, 12]) > 0.03).reshape(32, 7, 2, 7),
+                        axis=(0, 2),
+                    ),
+                )
+            x, y = r[::2], r[1::2]
+            for j in (15, 17, 23):
+                match = (np.abs(x[:, 12] - y[:, 12]) < 0.001) & (
+                    np.abs(x[:, j + 1] - y[:, j + 1]) >= 7
+                )
+                print("match", j, match.sum())
+                if match.any():
+                    i = np.flatnonzero(match)[0]
+                    print(x[i, :25], y[i, :25])
+        else:
+            for wet in (0, 1):
+                t = r[(r[:, 2] == wet) & (r[:, 4] == 0)]
+                print(
+                    "starts",
+                    wet,
+                    len(t),
+                    t[:, 8].sum(),
+                    ((t[:, 8] > 0) & (t[:, 9] > EMPTY)).sum(),
+                    ((t[:, 8] > 0) & (t[:, 9] > 8.5)).sum(),
+                )
+            print("dry days", r[:, 49:].sum(0))
+            for mode, wick in product(range(3), range(2)):
+                t = a[(a[:, 5] == mode) & (a[:, 6] == wick) & (a[:, 7] == 960)]
+                print(
+                    mode,
+                    wick,
+                    "root vs full",
+                    np.max(np.abs(t[:, 12] - r[:, 12])),
+                    np.sum(t[:, 24] != r[:, 24]),
+                    np.max(np.abs(t[:, 11] - r[:, 11])),
+                )
+                if mode:
+                    compare(t, r)
+
+
 if __name__ == "__main__":
-    check()
-    batch("small" in sys.argv)
+    if len(sys.argv) > 1 and sys.argv[1] != "small":
+        report(sys.argv[1])
+        single()
+    else:
+        check()
+        batch("small" in sys.argv)
