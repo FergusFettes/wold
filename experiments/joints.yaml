@@ -1,0 +1,38 @@
+issue: 211
+status: table of 31 December 2026, main at 0865508; written before any new check
+question: For each quantity that wold held in two ways, are there still two, and does a test fail when the two part?
+way: >
+  Each joint was broken on purpose by one changed line in a copy of the repository, and the tests were run: first those nearest, then, where they
+  passed, all the rest. The nearest were run at d46ba11, the rest at 0865508, which differ in the river map's soil and the rule `twice` alone.
+  "Told by the water" means that a test of water or air failed. scripts/same.py holds digits, not joints: it would tell of most
+  of these breaks, and would as well tell of any true change, and it needs a national store. It is not counted.
+
+pairs:  # numbers of the integrator's list of the same day
+  1 what the air asks: {now: "joined, by the sun; warmth by name", broken: "every reader takes warmth", caught: yes}
+  1b the same, in the river map: {now: "two makers of one number: the store's pet_sun, and rivers.cut from the raw grids", broken: "the map asks a fifth more", caught: NO}
+  2 swing between years: {now: joined, broken: "dealt years leave evaporation's swing out", caught: yes}
+  2b the same, on fine cells: {now: "a ratio carried from square to cell", broken: "cells take the square's own rain and evaporation", caught: NO}
+  3 past over present evaporation: {now: "apart by design, a ratio only", broken: "today's in every age", caught: yes}
+  4 peat's own air: {now: "two where a run says so by name, else it stops", broken: "the bogs take the run's", caught: yes}
+  5 water of today's mapped bog: {now: "joined with bog_water=True. By default still two: trees meet it dry", broken: "its stream three times as far", caught: NO}
+  5b water of a grown bog, when grown and when read: {now: "one engine set up twice, in peat.bogs and in MapGround", broken: "stream three times as far: caught; rock and snow rules dropped: caught; drinks as ground without grass", caught: "NO for the last"}
+  6 what a bog sheds: {now: "joined with bog_water=True", broken: "half reaches the stream", caught: yes}
+  7 the year in rivers: {now: "still two. Months are scaled to the formula; the engine's own year is lower in dry country", broken: "months a tenth over the formula", caught: "yes; the gap itself by check 3.17, which needs the store and is not in the quick suite"}
+  8 soil under the rivers: {now: "still two: silt loam everywhere for the map, each square's own for the engine", broken: "not broken: the two are not meant to agree", caught: "3.17 sees its effect with 7"}
+  9 copies of that soil: {now: "joined, rivers.map_soil", broken: "no second copy left to break", caught: "-"}
+  10 how long water waits: {now: "apart by design", broken: "the map's store twice as fast: caught. The engine's table 90 days", caught: "the last by the record of numbers alone, not by the water"}
+  11 a river at the edge of a box: {now: "map outside, engine inside; joined by one step of units", broken: "twice the water enters; a river that leaves and comes back counted twice", caught: "NO. The first failed only because 6 is no number on record"}
+  11b water from square to square down a river: {now: one, broken: "mm handed on without weighing the land", caught: NO}
+  12 days of the wait: {now: "said in true days, 107 for 122", broken: as 10, caught: yes}
+  13 three waits: {now: "two, `recorded` by default and `once` by name; `twice` is out", broken: "-", caught: "asking for `twice` stops"}
+  14 how soil gives water: {now: "apart by design, the gap small", broken: "-", caught: "-"}
+  15 tight ground: {now: "still three rules, #210", broken: "bogs' rule turned round; subsoil's rule turned round", caught: "yes, each on its own; nothing sets them beside each other"}
+  16 way to a stream: {now: "still two: river lines for bogs, hollows for parts of a square", broken: "twice as far for bogs", caught: NO}
+  17 the laboratory and the engine's strip: {now: "apart by design", broken: "the strip drains four times too slowly, the old fault", caught: yes}
+  18 peat ground and today's ground: {now: "apart by design; peat goes over once a century", broken: "peat read ten times too thin; peat grown on half the depth to water", caught: yes}
+  19 steps in a month: {now: "apart by design", broken: "-", caught: "-"}
+  20 a square's water on fine cells: {now: "apart by design", broken: "each kind of ground takes another's water", caught: yes}
+  21 crowns to water: {now: "one owner, the tree model", broken: "half the crowns reach the water", caught: NO}
+  22 the century's sea: {now: one, broken: "today's run leaves out its rise", caught: yes}
+
+not_caught: [river at the edge, square to square, crowns to water, way to a stream (both bogs), a grown bog's leaves, the river map's air, swing on fine cells]
