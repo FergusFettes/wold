@@ -1,0 +1,47 @@
+# Where does a river's summer water come from? Slice 12, asked by hillwater after `rivers_abroad.yaml`: the year is right in Germany and Denmark and the summer is not. Label: building
+status: "FROZEN 31 December 2026, before any river's change from year to year was read. Real flow has given one number a river so far: its mean July and August over its mean month, to set the made rivers by"
+question: "wold's soil lets almost nothing out in summer and rivers run at half their mean. Is that water OLD, from the winter before or earlier, NEW, from the summer's own rain, or STEADY, the same each year whatever falls?"
+rivers: "build only, all opened before: 341 German, 70 Danish, 48 British under 1,000 mm of rain. With 15 summers or more and ten whole years, and by the drop rule of `rivers_abroad.yaml`. 89 British over 1,000 mm are told, not judged"
+method:
+  signs: >
+    For each river, July and August of each year over the mean month, by least squares on four things: what left wold's soil in October to May before; the same a year earlier; the month's own rain; the rain of the month before.
+    Each month has its own level, and a line through the years takes slow change
+  kinds, made with wold's soil and the river's own weather: # one free number each, set so that the made river's mean July and August are the real one's
+    old: "a share of the soil's water waits 180 days"
+    old, 365 days: "the same with 365; the two are added in the telling"
+    new: "a share of all rain goes by the soil, then as the river map's rule"
+    steady: "the river map's rule, and the same amount each month. Towns, deep rock, dams let down"
+  shares: "flows add, so the signs add. The shares, none under nought and one in sum, that come nearest to the middle river's four signs. 5 and 95 % over whole blocks"
+  left over: "how far the best mixture stays from the rivers, in spreads of the signs"
+  two soils: "wold's, and the same asked for 15 % less evaporation, as the wind abroad is a stand-in"
+tried on made rivers first: # `made`. 20 % error on each month and 25 % on each year's summer
+  first form, thrown away: "summer as one, on the winter before and the summer's rain. Water a year old looked like half old, half new; steady looked like new by the winter and old by the rain"
+  right soil, Germany: "old 0.98, a year old 0.98, new 0.93, steady 1.00, each of its own kind. Half old, half new: 0.53 and 0.47. Left over 0.1 to 2.5"
+  right soil, Denmark and dry Britain: "0.86 to 0.96 and 0.80 to 0.97 of its own kind"
+  wrong soil: "shares are wrong, and left over tells: 7.9 to 16 in Germany, 3.0 to 7.7 in Denmark. In dry Britain 1.4 to 3.4, so there it tells poorly"
+  valley plants that drink the river's water by day, 5 % of the basin: "look like new water: 0.11 in Germany, 0.18 in Denmark, 0.51 in dry Britain. Left over 6.9, 3.9, 2.8. So `new` is an upper bound, in dry Britain most of all"
+  Britain over 1,000 mm: "cannot be told: new and steady look alike, and ranges run from nought to one. Not judged"
+  half old, half steady: "Germany 0.34 and 0.54, with 0.12 new. A tenth or two between old and steady is not to be trusted"
+rule, for each of the three sets:
+  fits: "a soil fits when left over is under 3. If neither fits there is NO ANSWER, whatever the shares"
+  carries it: "a kind carries the summer when the low end of its range is over 0.5, in every soil that fits"
+  is absent: "when the high end is under 0.25, in every soil that fits"
+  else: "MIXED, or not known"
+  read: "once, both soils. Germany with under 5 % built over is told beside it"
+forecast: # mine, before the reading
+  Germany: "no answer 1 in 2, as real rivers are not of four kinds. If one: old carries it 1 in 4, new 1 in 10, steady 1 in 10, mixed the rest"
+  Denmark: "old and steady together over new. No answer 1 in 3"
+  dry Britain: "old carries it 1 in 2, as chalk is there"
+what each answer would mean for wold:
+  old: "more of the water waits longer. It holds the table up in summer and lowers its yearly swing, already too small in wells: the 0.62 of `rivers_abroad.yaml` again, and worse"
+  new: "a way past the soil for summer rain. The table is left alone, but what feeds rivers no longer feeds grass"
+  steady: "water from deep rock or from outside the basin. A floor under each river, and no change to soil or table"
+  mixed: "both, by share"
+  no answer: "then daily flow, design B, with hillwater's GO and its own freeze: flow long after rain is old by definition"
+what else feeds summer rivers: # `bound`, from the sets' descriptions
+  dams: "none. The deal took no German basin with a dam (319 of the set's 1,582 have one). Denmark's descriptions do not say"
+  towns: "half the German basins are under 5.1 % built over, nine in ten under 11.6. With 2,600 people to a built km2 and 0.12 m3 a head a day, all from outside the basin, waste water is 0.04 of July and August's flow in the middle basin and 0.10 at nine in ten. An upper bound, as much of it is the basin's own water. The two figures are round ones of mine, not of a paper"
+  drains: "no description names them"
+limits:
+  - "`old` means what leaves wold's soil in the cool half-year. Snow lying into spring is in it"
+  - "one kind of new water only: a fixed share of all rain. If only cloudbursts go by, months cannot show it"
