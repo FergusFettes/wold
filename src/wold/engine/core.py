@@ -244,7 +244,7 @@ def _drained(was, came, full, leak, steeper, side):
         end = full if end > full else 0.0
         t = (end - h) / speed
         if k > 0:
-            t = -math.log1p(-k * t) / k
+            t = min(-math.log1p(-min(k * t, 1 - 1e-16)) / k, 1.0)
     mean = (net * t - (end - h)) / k if k > 1e-6 else (h + end) / 2 * t
     if t < 1 and end > 0:
         mean += full * (1 - t)

@@ -1330,6 +1330,10 @@ def test_a_step_over_a_floor_is_the_sum_of_many_small_ones():
         np.testing.assert_allclose(got, [h, *sums], atol=1e-6)
     assert _drained(10.0, 0.0, 50.0, 0.0, 0.0, 0.0) == (10.0, 0.0, 0.0, 0.0, 10.0)
     assert _drained(3.0, 0.0, 50.0, 60.0, 60 / 50, 0.0)[2] == pytest.approx(3.0)  # with pressure too, no more than is there
+    for full, leak in ((0.2, 94.55), (7.0, 400.0), (1.0, 60.0)):  # rain that is the leak to the last digit nears empty and never meets it
+        for came in np.nextafter(leak, [0, leak, np.inf]):
+            got = _drained(full, came, full, leak, leak / full, 1e-3)
+            assert np.isfinite(got).all() and min(got) >= 0 and sum(got[:4]) == pytest.approx(full + came)
 
 
 @pytest.mark.parametrize("level", ["simple", "detailed"])
