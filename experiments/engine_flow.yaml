@@ -3,7 +3,7 @@ status: building
 data: "National River Flow Archive, the 195 build gauges only: daily flow 2000 to 2024 and the mean months. No gauge is named and no value of one is given. Copies go by 22 January 2027. Test and sealed gauges not opened"
 run: |
   uv run python experiments/engine_flow.py falls BASINS.npz NRFA_FOLDER
-  uv run python experiments/engine_flow.py flow STORE BASINS.npz NRFA_FOLDER
+  uv run python experiments/engine_flow.py flow STORE BASINS.npz NRFA_FOLDER LINES.npz
 correction to two_times.yaml: >
   It says the checks' rivers wait 77 to 100 % of their water for 97 days, and sets the marks of its test B at 1.26 and 0.24. That is the older map. The map in use since 24 December (britain-recorded-3f8ee24f)
   runs thirty recorded years, on evaporation from the sun, and waits 100 % on chalk, 51 % on limestone, 52 % on sand and sandstone and 36 % elsewhere, for 122 days.
@@ -42,3 +42,54 @@ C, flow:
     plain table: "1.3 to 1.6, 0.15 to 0.22"
     engine as it is: "1.4 to 2.0, 0.18 to 0.28; chalk 2.5 or more; 1 to 5 % of rivers dry in summer. It fails 3.2's mark of 1.3"
     engine, by rock: "1.3 to 1.7, better on chalk"
+
+# Below here: written after the runs, 31 December 2026. All above stands as frozen in 01d4e89, but for the name of a file `flow` also needs
+
+A_result:  # 21,096 falls. Days, middle gauge, 10 and 90 % of gauges
+  November to April, from day 5:  # gauges, middle fall, slowest tenth. "none" for a flat end
+    all:                [182, "17 (10 to 36)", "32 (17 to 70)"]
+    chalk:              [10, "54 (42 to 81)", "104 (67 to none)"]
+    limestone:          [19, "16 (11 to 35)", "26 (18 to 62)"]
+    sand and sandstone: [49, "19 (10 to 31)", "35 (17 to 69)"]
+    other:              [104, "16 (9 to 27)", "29 (16 to 61)"]
+  first day used, all, winter: {3: [14, 28], 5: [17, 32], 10: [23, 38]}
+  May to October, all:         {3: [16, 34], 5: [20, 40], 10: [27, 44]}
+  still growing:  # the same falls throughout, days 5 to 10, 10 to 15, 15 to 20, 20 to 30
+    falls of 20 days, 154 gauges: "13, 21, 27. Last over the one before 1.30 (1.26 to 1.34)"
+    falls of 30 days, 41 gauges:  "16, 23, 30, 36. 1.20 (1.14 to 1.27). Winter alone, 24 gauges: 17, 26, 30, 39; 1.25 (1.19 to 1.34)"
+    chalk, 5 to 9 gauges: "does not grow, 31 to 45 throughout"
+  says: >
+    Yes, still growing, off chalk. A river has no one time: it is near 15 days in the first week and near 40 after a month, and had not settled when the longest falls ended.
+    45 is about what a fall of a month gives, so it is the length of the look and not a property of the ground, whose own time is longer and not seen here.
+    A strip of slow ground after one rain gives twice the days since: 15, 25, 35, 50 for these windows. The rivers follow that at first and then lag it. Said after the numbers were seen
+  care: "small rains hide in a fall that never rises and make it slower. The falls of 30 days come from a fifth of the gauges"
+  against_forecast: "middle fall MISSED, 17 for 35 to 60. Slowest tenth MISSED, 32 for 60 to 120. Chalk's middle fall MISSED, 54 for over 100, if its slowest tenth is not. First day 3 and 10: right. Summer: right for the middle fall, 1.18; a quarter slower in the slowest tenth. Growing: right"
+
+C_result:  # 195 basins, 38,176 squares. Times out, within 1.5, winter over summer against measured, each month's miss, basins with nothing in summer
+  checks' network:  [1.225, 0.79, 1.00, 0.119, 0]
+  soil, waits:      [1.211, 0.79, 1.00, 0.119, 0]
+  soil, no wait:    [2.087, 0.31, 2.09, 0.253, 2]
+  plain table:      [1.290, 0.68, 1.23, 0.234, 0]
+  engine as it is:  [1.268, 0.70, 1.23, 0.225, 5]
+  engine, by rock:  [1.478, 0.53, 0.71, 0.280, 0]
+  engine as it is, by rock and rain:  # times out, each month
+    {chalk: [2.34, 0.315], limestone: [1.20, 0.224], sand and sandstone: [1.37, 0.251], other: [1.22, 0.211], under 800 mm: [3.89, 0.676], over 1500 mm: [1.13, 0.203]}
+  the checks' rule there:
+    {chalk: [1.39, 0.232], limestone: [1.13, 0.127], sand and sandstone: [1.20, 0.120], other: [1.22, 0.113], under 800 mm: [2.46, 0.303], over 1500 mm: [1.14, 0.101]}
+  middle river's months over its mean, January to December:
+    engine as it is: [1.85, 1.74, 1.49, 1.16, 0.80, 0.51, 0.37, 0.32, 0.36, 0.69, 1.19, 1.55]
+    soil, waits:     [1.74, 1.37, 1.22, 0.83, 0.57, 0.46, 0.42, 0.44, 0.52, 1.20, 1.46, 1.71]
+  says:
+    - "The present table does not break the rivers by check 3.2: 1.27 out and 70 % within 1.5, inside its mark of 1.3 and two in three"
+    - "But its year runs late. Spring is too full and autumn too empty, and each month misses by nearly twice as much. Winter over summer cannot see that"
+    - "It fails on chalk and in the dry east, where 5 of 30 rivers give nothing in summer. The checks' rule is weak there too"
+    - "Rock's numbers from wells make rivers too even: 0.71 of the swing. What mends the wells breaks the rivers, with one outlet"
+    - "Real places and the checks' bare soil give much the same flow. The table decides, not the soil"
+  against_forecast: "checks and soil with waits as said. No wait: right. Plain table: swing right, months just over, 0.234 for 0.22. Engine: MISSED, 1.27 for 1.4 to 2.0 and it passes 3.2's mark; months right; chalk 2.34 for 2.5; 2.6 % dry, right. By rock: right, but it errs the other way"
+  care: "grass on all land, no towns or pumping. The waits of `soil, waits` were fitted to these same gauges, so 0.119 flatters it. The engine had no number set on them"
+
+for_B:
+  - "Two outlets look better than before: rivers ask for a quick part, 48 to 64 % of the water off chalk, beside a slow one of 122 days (rivers.RECORDED). The engine makes all of it wait 45"
+  - "B's quick part of 45 days is wrong as written. The first weeks run down in 13 to 21 days; 45 is already a mixture of quick and slow"
+  - "`No worse` should mean the engine's own flow, 1.268 and 0.225, with the checks' 1.225 and 0.119 as the aim"
+  - "a new number for the quick part must come from a source or from half the gauges, not from the falls above and then be scored on the same rivers"

@@ -1,11 +1,12 @@
 """How fast British rivers run down, and what the engine's own table sends them (experiments/engine_flow.yaml). Build gauges only.
 
 uv run python experiments/engine_flow.py falls BASINS.npz NRFA_FOLDER
-uv run python experiments/engine_flow.py flow STORE BASINS.npz NRFA_FOLDER     (WOLD_RAW_PATH set)"""
+uv run python experiments/engine_flow.py flow STORE BASINS.npz NRFA_FOLDER LINES.npz     (WOLD_RAW_PATH set)"""
 
 import csv
 import sys
 import warnings
+from dataclasses import replace
 from pathlib import Path
 
 import numba as nb
@@ -108,6 +109,7 @@ def sent(e, air, years, settle=3):
 def flow():
     from daily_flows import places
     from wold.history.guard import BRITAIN
+    from wold.history.start import to_channel
     from sun_wind_evaporation import forms
 
     from wold import habitat
@@ -140,6 +142,7 @@ def flow():
     arms = {"soil, waits": (1 - held) * off + held * rivers.wait(off, rivers.RECORDED_DAYS), "soil, no wait": off}
     own = {"plain table": rivers.soil_runoff(*air, table="simple", years=years)}
     p, _ = read_cells(sys.argv[2], BRITAIN, row, col)
+    p = replace(p, to_channel=to_channel(sys.argv[5], np.c_[row, col]))
     for name, how in (("engine as it is", {}), ("engine, by rock", {"rock_table": True})):
         own[name] = sent(Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", **how), air, years)
     arms |= {k: rivers.to_year(v, whole) for k, v in own.items()}
