@@ -2,7 +2,8 @@
 
 uv run python experiments/brink_bogs.py grow SQUARES.npz OUT.npz [MOST]     # build squares of the peat map grown under every nudge, bogs alone; MOST squares, 600 if left out
 uv run python experiments/brink_bogs.py tell SQUARES.npz OUT.npz            # which change sides, where they lie, and how they score
-uv run python experiments/brink_bogs.py sweep SQUARES.npz OUT.npz           # the brink squares by rain, from bare ground and from a bog"""
+uv run python experiments/brink_bogs.py sweep SQUARES.npz OUT.npz           # the brink squares by rain, from bare ground and from a bog
+uv run python experiments/brink_bogs.py lines SQUARES.npz OUT.npz           # 600 of them by the depth of peat at which ground turns to a bog's"""
 
 import sys
 import warnings
@@ -86,10 +87,13 @@ def tell(path, out):
     deepest, least = every.max(0)[brink], every.min(0)[brink]
     print("depth of a brink square when it is most a bog, m, 10, 50, 90 %:", np.quantile(deepest, [0.1, 0.5, 0.9]).round(2), "and least:", np.quantile(least, [0.1, 0.5, 0.9]).round(2))
     print("depth in the release, squares by m:", dict(zip(("0-.05", ".05-.1", ".1-.2", ".2-.5", ".5-1", "1-2", "2+"), np.histogram(d["release"], [0, 0.05, 0.1, 0.2, 0.5, 1, 2, 99])[0].tolist(), strict=True)))
-    for name, v, edges in (("rain, mm", z["k_pr"][s].sum(-1), BANDS), ("slope, degrees", z["p_slope"][s, 0], SLOPES)):
+    for name, v, edges in (("rain, mm", z["k_pr"][s].sum(-1), BANDS), ("slope, degrees", np.degrees(np.arctan(z["p_slope"][s, 0])), SLOPES)):
         for a, b in zip(edges, edges[1:], strict=False):
             k = (v >= a) & (v < b)
             print(f"  {name} {a} to {b}: {k.sum()} squares, {(k & base).sum()} bogs, {(k & brink).sum()} on the brink")
+    two = side["a bog of 0.3 m at the start"] & ~base
+    rain = z["k_pr"][s].sum(-1)
+    print(f"bare in the release, bog today if one stood there at the start: {two.sum()} ({two.mean():.1%}), {d['a bog of 0.3 m at the start'][two].mean():.2f} m deep; rain, mm, 10, 50, 90 %: {np.quantile(rain[two], [0.1, 0.5, 0.9]).round()}; peat on the map at {real[two].mean():.1%} of them, at {real[~base & ~two].mean():.1%} of the other bare squares, at {real[base].mean():.1%} of the bogs")
     print("peat on the map:", int(real.sum()), "squares")
     for name, k in (("named and right", base & real), ("named and wrong", base & ~real), ("missed", ~base & real), ("rightly none", ~base & ~real)):
         print(f"  {name}: {k.sum()}, on the brink {(k & brink).sum()} ({(k & brink).sum() / max(k.sum(), 1):.1%})")
@@ -98,6 +102,17 @@ def tell(path, out):
     share = lambda v: v[1][v[0]].mean()  # noqa: E731
     print("named and right, all bogs, then without brink squares:", apart(share, (base, real), (base & ~brink, real), block))
     print("share on the brink, named and right, then named and wrong:", apart(share, (base & real, brink), (base & ~real, brink), block))
+
+
+def lines(path, out):
+    """Bogs of the first 600 squares by the depth of peat at which ground turns to bog ground."""
+    s = np.random.default_rng(1).permutation(np.load(out)["s"])[:600]
+    hows = {(g, x): {"line": x, "given": g} for g in (0.0, 0.3) for x in (0.03, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2, 0.3)}
+    got = spread(path, s, hows, 2)
+    for g in (0.0, 0.3):
+        print(f"from {g} m, squares of {len(s)} with over 0.1 m today, by the line, m:", {x: int((got[g, x] >= 0.1).sum()) for x in (0.03, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2, 0.3)})
+    never = got[0.0, 0.3]
+    print("peat that gathers on ground that never turned, m, 50, 90, 100 %:", np.quantile(never[never < 0.3], [0.5, 0.9, 1]).round(3))
 
 
 def sweep(path, out):
@@ -117,4 +132,4 @@ def sweep(path, out):
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    {f.__name__: f for f in (grow, tell, sweep)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (grow, tell, sweep, lines)}[sys.argv[1]](*sys.argv[2:])

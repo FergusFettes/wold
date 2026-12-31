@@ -3,7 +3,7 @@ status: building
 issue: 168
 question: How many of the release's bogs hang on a nudge, where do they lie, are they mostly the wrong ones, and is the brink in the ground or in the code?
 data: "England's peat map, build squares only (checks/data/peat_map.npz, part 1), in 1 km squares; peat where at least half of a square has it. Climate and ground of out/peat-nation/in-sea-open.npz"
-run: "uv run python experiments/brink_bogs.py grow|tell|sweep out/peat-nation/in-sea-open.npz OUT.npz, as its first lines say"
+run: "uv run python experiments/brink_bogs.py grow|tell|sweep|lines out/peat-nation/in-sea-open.npz OUT.npz, as its first lines say"
 
 how: "11,700 years of rain-fed bog alone, warmth's evaporation, release rules. A square is on the brink if any one nudge changes which side of 0.1 m it ends on"
 nudges: "rain 2 % less or more at all times; three other draws of the wet and dry years (one draw serves the whole country, with a fixed seed); 10 or 80 steps a month for 20; 0.05 m of peat at the start for none"
@@ -16,3 +16,42 @@ forecast:
   where: "rain of 800 to 1,300 mm, slopes under 5 degrees"
   scores: "named and wrong on the brink 15 %, named and right 5 %. So brink squares are mostly wrong, but most wrong bogs are not on the brink: leaving them out lifts named and right by under 3 in 100"
   real or code: "both. Bare ground and a bog can each last under the same rain, as peat holds up its own water; so a start of 0.3 m keeps bog on many squares that bare ground does not. But the place of the line is the code's: from 0.08 or 0.12 m as many squares change sides as for 2 % of rain"
+
+result:  # 2,400 build squares, 709 bogs in the release; `lines` on 600
+  short: "brinks are few: 2 squares in 100. Brink bogs are nearly all wrong, but nearly all wrong bogs are not on the brink. What decides far more is whether a bog stood there at the start: 19 squares in 100"
+  on the brink: "45 squares, 1.9 %: 19 of them bogs in the release (2.7 % of its bogs) and 26 bare"
+  by nudge, bogs lost and gained:
+    rain 2 % less: [18, 0]
+    rain 2 % more: [0, 24]
+    three other draws of the years: [[6, 13], [0, 19], [3, 7]]
+    10 steps: [1, 12]
+    80 steps: [10, 0]
+    0.05 m of peat at the start: [0, 0]
+  depth: "a brink square at its most holds 0.8 m in the middle, 2.7 m at nine in ten; at its least 0.05 m. Squares that keep their bog move by 1.6 % or less"
+  where:  # squares, bogs, on the brink
+    rain, mm: {under 800: [864, 0, 1], 800 to 1000: [457, 21, 5], 1000 to 1300: [367, 117, 19], 1300 to 1700: [346, 234, 19], over 1700: [366, 337, 1]}
+    slope, degrees: {under 2: [640, 52, 8], 2 to 5: [822, 171, 12], 5 to 10: [597, 251, 19], over 10: [341, 235, 6]}
+    so: "rain of 1,000 to 1,700 mm, 5 squares in 100 there. No band of slope: 1 to 3 in 100 in each"
+  against the peat map:
+    named and wrong: "422, of them 18 on the brink, 4.3 %"
+    named and right: "287, of them 1 on the brink, 0.3 %. The two differ by 3.9 in 100 (2.1 to 5.9)"
+    bogs without the brink ones: "40.5 to 41.4 % right (+0.5 to +1.5)"
+    so: "`may or may not be bog` would be honest on 19 of 709 bogs. It does not mend the map"
+  is it real:
+    probe: "40 brink squares grown at 0.8 to 1.2 of their rain, from bare ground and from 0.3 m of peat"
+    from bare ground: "no bog at 0.95 of the rain, bog on every square at 1.05, 1.9 m deep"
+    from a bog: "bog on 36 of 40 at 0.95, and on 23 at 0.8"
+    so: "two states, in the model. A bog's floor holds its own water, so it outlasts the rain that it needed to begin. The brink is the edge where bare ground turns, and it is 5 to 10 % of rain wide for all these squares"
+    the switch at 0.1 m: "of 600 squares 212 end with bog if ground turns at 0.03 m, 173 at 0.1, 164 at 0.3. So most bogs begin on ground wet enough without it. The switch places the edge: 0.08 for 0.1 moves as many squares as 2 % of rain"
+    not shown: "that real ground under 0.3 m of peat holds water as a bog's floor does here. The width of the two states rests on that"
+  found by the way:
+    two states over the country: "459 bare squares, 19.1 %, would carry bog today, 2.1 m deep, had 0.3 m of peat lain there 11,700 years ago. A big push and no nudge"
+    against the map: "peat on 17.0 % of those, on 0.8 % of the other bare squares. They hold 78 of the 88 peat squares that the release misses. But 381 of them have none, so to start all as bog would name 1,168 and be right on 31 %"
+
+against the forecast:
+  wrong:
+    - "share: said 4 % of squares and one bog in ten, it is 1.9 % and one in 37"
+    - "rain: said 800 to 1,300 mm, it is 1,000 to 1,700. Slope: said under 5 degrees, there is no band"
+    - "named and wrong: said 15 % on the brink, it is 4.3 %; named and right: said 5 %, it is 0.3 %"
+  right: "rain and the draw of years do most; few squares end between 0.1 and 0.3 m; brink bogs are mostly wrong but most wrong bogs are not on the brink; the start decides on many squares; the line at 0.08 or 0.12 m does as much as 2 % of rain"
+  near: "depth at its most, 0.8 m for the 1 m said"
