@@ -1,5 +1,5 @@
-# Does a river's wait hold abroad, and does it go by rock? DESIGN ONLY, 31 December 2026. No flow and no flow statistic from abroad has been opened
-status: "design, not frozen. Waits for a GO"
+# Does a river's wait hold abroad, and does it go by rock? Design and code FROZEN 31 December 2026, before any flow or flow statistic from abroad was opened
+status: "frozen. Waits for the GO to open the flow of the 415 build basins"
 rivers: "CAMELS-DE 1.0 (CC BY 4.0, Loritz et al. 2024) and CAMELS-DK (CC0, Liu et al. 2025), dealt in fresh-river-split.csv. Build 415 basins, 71 Danish; test 258, 89 Danish; sealed 154, 67 Danish"
 fetched: "descriptions of place, rock, soil, height, climate and dams, and outlines. The hydrologic attributes, signatures, benchmark and model files were not fetched"
 
@@ -51,6 +51,9 @@ what rock is worth in Britain:  # `gain`, build gauges only, each month's miss, 
   a, the wait: "one share for all less one outlet, range clear of nought"
   b, against knowing no place: "one share for all under `same year` in the middle river, and at 0.13 or less; winter over summer within 1.25 and three in four within 1.5"
   c, rock: "rule by rock less rock shuffled, range clear of nought, on the 322 basins whose rock is known. And less one share for all, the same"
+  as code: >
+    experiments/rivers_abroad_score.py. A month counts with 27 days of flow or more, a year with all twelve months, a river with 10 such years or more. Every arm and the measured river are meaned over the same years.
+    The marks a and c are on the mean over rivers of the difference in each month's miss; b is on the middle river. 4,000 draws of whole blocks. All waits, the 45 days too, use the river map's own monthly store, run through the years as they came
   Denmark and Germany: each told apart; a mark is met only on both together
   snow: >
     wold melts by warmth. Snow is 15 % of the rain or more in 10 build basins and 16 in test, a tenth or more in 40 and 56. Whether a river has a spring peak from it cannot be said without flow.
@@ -65,12 +68,18 @@ what rock is worth in Britain:  # `gain`, build gauges only, each month's miss, 
   b, against the same year: "gap 0.006 in the mean and 0.022 in the middle river, standard error 0.008. It will likely NOT come clear of nought, so the mark asks no range. It is weak for that"
   c, rock against shuffled: "least gain that would come clear: 0.0027 on build, 0.0038 on test. Expected, if Britain's holds: 0.002 to 0.003. Chance 0.3 to 0.5 on build, 0.3 to 0.4 on test"
   so: "a miss on c says nothing against rock. Only chalk could settle it, and that means the French set"
+after the marks are read, and only then: >
+  Rivers differ in how much waits by ten times what rock explains. Build may then be used to ask what does set it: slope, soil depth, drains, wetness. That is a new question with a freeze of its own. Said here so that it is not `found` afterwards
 could the engine use it:
   yes, on paper: "part of what leaves the soil goes to the stream in its month, and the rest to the one store, which empties in 122 days and not 45. No new store, no height, no map"
   the level: "0.42 of the water for 122 days stands as high in the mean as all of it for 45: 51 to 45. So the mean table hardly moves, and floodplains and dry winters are not mended"
-  the swing: "a slower store fed by less water moves less in the year, and wold's wells already move a quarter to a third of what they should. This would mend rivers and make that worse. To be tried on opened wells before any engine work"
+  the price: >
+    For an inflow that goes up and down once a year this can be worked out exactly (hillwater's mathematician; checked here by hand). The table's yearly swing falls to 0.62 of today's, and wells already move a quarter to a third of what they should.
+    With a share of 0.42 it cannot pass 0.69 whatever the time. Today's swing needs a share over 0.61. The table peaks 65 days after the inflow and not 38.
+    So a rule that mends rivers by a small slow share must make wells worse, unless wells and rivers are not the same water. This is to be named beside any gain. The score tells each arm's swing over today's, and does not judge it
+  when: "NOT to be built before this test is read"
 getting the flow:
-  script: "experiments/rivers_abroad_get.py, NOT RUN. Reads build basins by name from the far packs, by byte ranges; the packs are never fetched whole. Weather and flow lie side by side in the same files, so `weather` drops the flow columns as it reads and writes months only. `flow` is shut without --go"
+  script: "experiments/rivers_abroad_get.py, `weather` run on build with a GO, `flow` not. Reads build basins by name from the far packs, by byte ranges; the packs are never fetched whole. Weather and flow lie side by side in the same files, so `weather` drops the flow columns as it reads and writes months only. `flow` is shut without --go"
   tests: "tests/test_rivers_abroad_get.py, on a made-up pack: test, sealed, undealt, unused, wrong-set and unknown basins are each refused before anything is opened; the flow does not come out with the weather"
 forecast:  # for build, before any flow
   same year: "0.13 to 0.18"
@@ -79,7 +88,14 @@ forecast:  # for build, before any flow
   a: nineteen in twenty
   b: one in three. "The 0.13 comes from Britain; drier summers and drained Danish ground will not help"
   c: one in three
-asked of hillwater:
-  - "is one share for all right in place of two outlets?"
-  - "is it worth running without chalk? I say yes, for a and b, and that c be told as weak from the start. Or wait for the French set"
-  - "read the script; then may `weather` run on build?"
+ruled by hillwater, 31 December 2026: "one share for all in place of two outlets: agreed. Run without chalk: yes, for the wait. Rock is told as weak from the start, and mark c cannot fail rock, only fail to show it"
+weather in, 31 December 2026:  # `rivers_abroad_get.py weather`, build only; no flow written
+  Germany, 344 basins, 1951 to 2020: "a year, at 10, 50 and 90 % of basins: rain 666, 791, 976 mm; evaporation asked 548, 584, 628; leaves wold's soil 149, 278, 464"
+  Denmark, 71 basins, 1989 to 2019:  "rain 771, 808, 871; evaporation asked 558, 574, 596; leaves the soil 287, 324, 380"
+rehearsed on made-up flows:  # `rehearse`, 4 seconds. Files of the same form as the real ones, with noise, gaps and 20 rivers of impossible years. Real weather, no real flow
+  dropped: "the 20 put in, and no other"
+  made by one outlet:      {a: missed, b: missed, c: missed, one share less one outlet: "+0.096 (+0.092 to +0.100)"}
+  made by one share:       {a: met, b: met, c: missed, one share less one outlet: "-0.086 (-0.089 to -0.083)", rock less shuffled: "0.000 (-0.001 to +0.001)"}
+  made by rock five times as strong as Britain's: {a: met, b: missed, c: met, rock less shuffled: "-0.016 (-0.018 to -0.013)"}
+  so: "the code finds what was put in. Real rivers err together over whole areas, which these do not, so the ranges will be wider"
+  seen here first: "in all three, `same year` misses Danish rivers by about 0.2, as most build rivers are German. Mark b is therefore easier on Danish rivers; both are told apart"
