@@ -1385,6 +1385,16 @@ def test_parts_as_full_as_each_other_give_what_one_store_would():
 
 
 @pytest.mark.parametrize("level", ["simple", "detailed"])
+def test_water_stays_in_the_soil_as_its_foot_crosses_the_layer(level):
+    for depth, to, perch in ((0.61, 0.60, 0.6), (0.60, 0.61, 0.6), (0.25, 0.2, 0.2), (1.2, 0.6, 0.6), (0.6, 1.2, 0.6)):
+        e, _ = _over_layer(20, depth=depth, perch=perch, level=level, years=1, split_soil=True)
+        e.state["soil"][:], e.state["subsoil"][:], e.state["held"][:] = e._holds("soil"), e._holds("subsoil"), 0.0
+        was, room = (e.state["soil"] + e.state["subsoil"]).item(), VALUE["awc_mm_m"] * to
+        e.reshape(soil_depth=np.full((1, 1), to))
+        assert (e.state["soil"] + e.state["subsoil"]).item() == pytest.approx(min(was, room))
+
+
+@pytest.mark.parametrize("level", ["simple", "detailed"])
 def test_parted_soil_keeps_its_books_when_the_ground_moves(level):
     """The layer comes to lie at the soil's foot and back: water is shared out, and what does not fit is sent off and booked."""
     one = np.ones((1, 1))

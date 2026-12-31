@@ -733,6 +733,7 @@ class Engine:
             self._split = (self._sink > 0) & (p.base < p.soil_depth - 1e-9)
             top = np.where(self._split, p.base, top)
             self.cap_top = np.where(self._split, VALUE["awc_mm_m"] * top, self.cap_top)
+        self._part_m = top
         beta = VALUE["root_beta"]
         self.top_roots = (1 - beta ** (100 * top)) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))
         hyd = _look(p.texture, range(4))
@@ -797,12 +798,14 @@ class Engine:
             new["bog"] = np.broadcast_to(new["bog"][:, None], flat["bog"])
         if any(v is not None and v.ndim > len(flat[k]) for k, v in new.items()):
             new = {k: v if v is None else np.broadcast_to(v, (self.runs, *flat[k])) for k, v in new.items()}
-        was, parted = self.stored(), self._parted()
+        was, parted, line, foot = self.stored(), self._parted(), self._part_m, self.ground.soil_depth
         self.ground = Ground(**new)
         self._derive()
         if self.split_soil:  # one store that a layer comes to part shares its water out by room; two that it no longer parts are one again
             both, now = self.state["soil"] + self.state["subsoil"], self._parted()
             over = np.where(now & ~parted, both * self.cap_top / np.maximum(self.cap, 1e-9), np.where(parted & ~now, both, self.state["soil"]))
+            moved = self._part_m - line  # and where the line between two stores moves, what lies between goes with it
+            over = over + np.where(now & parted, np.where(moved < 0, self.state["soil"] * moved / np.maximum(line, 1e-9), self.state["subsoil"] * np.clip(moved / np.maximum(foot - line, 1e-9), 0, 1)), 0.0)
             self.state["soil"], self.state["subsoil"] = (np.ascontiguousarray(v) for v in (over, both - over))
         kept = self.stored()
         full = {"soil": self._holds("soil"), "subsoil": self._holds("subsoil"), "table": self._top,
