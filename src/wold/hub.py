@@ -21,7 +21,7 @@ from .store import is_remote
 
 HUB = "https://huggingface.co"
 REPO: str | None = "fergusfettes/wold-gb"  # "owner/name" of the data on the hub
-VERSION = "v1"  # the release that this wold was made with
+VERSION = "v2"  # the release that this wold was made with
 FORMAT = "wold-release/1"  # as release.FORMAT
 STATE = re.compile(r"[0-9a-f]{40}")
 
