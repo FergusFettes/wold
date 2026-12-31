@@ -1,14 +1,15 @@
 """Every open water score under grass, with a forest's roots (0.966) and a grassland's (0.943), all else alike (grass_roots.yaml). Building: every set here is spent or a building half.
 
 uv run python experiments/grass_roots.py wells                                       # check 2.4, build
-uv run python experiments/grass_roots.py rivers STORE BASINS.npz NRFA_FOLDER LINES.npz    # as engine_flow.py flow
+uv run python experiments/grass_roots.py rivers STORE BASINS.npz NRFA_FOLDER LINES.npz    # as engine_flow.py flow, with at most 40 squares a basin
 uv run python experiments/grass_roots.py dutch DUTCH_FOLDER                          # the 500 opened wells off clay
 uv run python experiments/grass_roots.py plains ROOTS RIPARIAN_ZIP STORE             # dry_tubes.py score; ROOTS is forest or cover
 uv run python experiments/grass_roots.py meadow ROOTS SOIL STORE                     # hunworth.py; SOIL is simple, as it was scored, or detailed
 uv run python experiments/grass_roots.py fen STORE                                   # Wicken, as fen_budget.py
 uv run python experiments/grass_roots.py pits STORE LINES LANDIS_FOLDER              # perched.py, a layer in the soil, whole and split
 uv run python experiments/grass_roots.py cosmos STORE COSMOS_FOLDER
-uv run python experiments/grass_roots.py bands STORE                                 # evaporation and drought by rain, 30 recorded years
+uv run python experiments/grass_roots.py bands STORE                                 # evaporation and drought by rain, 30 recorded years; and days of flood
+uv run python experiments/grass_roots.py peat SQUARES.npz                            # 600 build squares of the peat map, 11,700 years
 
 A minute each at most; WOLD_RAW_PATH set. Run them side by side."""
 
@@ -80,7 +81,14 @@ def wells():
             print(f"  {name}: {apart(lambda v, k=k, stat=stat: stat(v[k]), got['forest'], got['cover'], block)}")
 
 
-def rivers():
+def _sent(job):
+    import engine_flow as ef
+
+    roots, how, p, air, years = job
+    return ef.sent(under(roots)(p, ["detailed"], ["simple"], ["off"], cover="grass", **how), air, years)
+
+
+def rivers(most: int = 40):
     import engine_flow as ef
     from daily_flows import places
     from sun_wind_evaporation import forms
@@ -98,6 +106,11 @@ def rivers():
     d, ids, share = ef.basins(basins)
     f, raw = fetch(BRITAIN, "open", store).fields, Raw.default(download=False)
     at, pet = places(d, f), forms(raw, f)["FAO 56"].reshape(-1, 12)
+    draw, keep = np.random.default_rng(0), np.zeros(share.shape, bool)
+    for i, v in enumerate(share):
+        there = np.flatnonzero(v > 0)
+        keep[i, draw.permutation(there)[:most]] = True
+    share = share * keep
     use = np.flatnonzero((share > 0).any(0) & np.isfinite(d["tas"]).all(1) & np.isfinite(d["pr"]).all(1) & (at >= 0))
     use = use[np.isfinite(pet[at[use]]).all(1)]
     row, col = np.divmod(at[use], 660)
@@ -112,10 +125,14 @@ def rivers():
     p, _ = read_cells(store, BRITAIN, row, col)
     p = replace(p, to_channel=to_channel(lines, np.c_[row, col]))
     area, rain = np.array([int(i) // 1000 for i in ids]), w @ air[1].sum(1)
-    for name, how in (("as it is", {}), ("table by rock", {"rock_table": True})):
+    rules = {"as it is": {}, "table by rock": {"rock_table": True}}
+    with ProcessPoolExecutor(4) as pool:
+        runs = dict(zip([(n, r) for n in rules for r in ROOTS], pool.map(_sent, [(r, how, p, air, years) for how in rules.values() for r in ROOTS]), strict=True))
+    print(f"{len(use)} squares, at most {most} a basin")
+    for name in rules:
         got, flow = {}, {}
         for r in ROOTS:
-            own = ef.sent(under(r)(p, ["detailed"], ["simple"], ["off"], cover="grass", **how), air, years)
+            own = runs[name, r]
             v = w @ rv.to_year(own, whole)
             v = np.maximum(v / v.mean(1, keepdims=True), 1e-6)
             got[r], flow[r] = (np.abs(np.log(swing(v) / swing(real))), np.abs(v - real).mean(1)), w @ own.sum(1)
@@ -280,6 +297,7 @@ def cosmos():
 
 
 def bands():
+    from wold.engine.flood import flood_years
     from wold.engine.site import _places
     from wold.history.guard import BRITAIN
     from wold.sources import Raw
@@ -287,27 +305,36 @@ def bands():
     from wold.store import fetch, load_manifest
 
     store, raw = sys.argv[2], Raw.default(download=False)
-    m, f = load_manifest(store, "open"), fetch(BRITAIN, "open", store).fields
+    about, f = load_manifest(store, "open"), fetch(BRITAIN, "open", store).fields
     rain, land = f["pr"].sum(-1), np.nansum(f["site_fraction[class]"][..., 1:], -1)
     ok, rng = (land > 0.5) & np.isfinite(rain) & np.isfinite(f["dtr"].sum(-1)) & np.isfinite(f["bedrock_class"]), np.random.default_rng(0)
     at = np.concatenate([(k := np.argwhere(ok & (rain >= a) & (rain < b)))[rng.permutation(len(k))[:150]] for a, b in BANDS])
-    p, g = _places(((store, str(n), m, {k: v[r, c] for k, v in f.items()}) for n, (r, c) in enumerate(at)), "named", "mapped")
+    p, g = _places(((store, str(n), about, {k: v[r, c] for k, v in f.items()}) for n, (r, c) in enumerate(at)), "named", "mapped")
     p = replace(p, to_channel=np.full(len(at), 275.0))
     where, off = haduk_years(raw, at[:, 1] * 1000 + 500.0, (1229 - at[:, 0]) * 1000 + 500.0, g["dtr"].astype(float))
-    got = {}
+    got, over = {}, {}
     for r in ROOTS:
-        e, out = under(r)(p, ["detailed"], ["simple"], ["off"], cover="grass"), []
+        e, out, sent = under(r)(p, ["detailed"], ["simple"], ["off"], cover="grass"), [], []
         for y in [0, 1, 2, *range(len(off["tas"]))]:
             c = {"tas": g["tas"] + off["tas"][y][where], "pr": g["pr"] * off["pr"][y][where], "pet": g["pet"] * off["pet"][y][where]}
             o = e.year({k: v[None].astype(float) for k, v in c.items()}, keep=True)
             q = o["months"]
             out.append([(v * p.area).sum(-1) for v in (q["evap"][0].sum(-1), q["want"][0].sum(-1), q["evap"][0][..., 5:8].sum(-1), o["index"][0], o["wetness"][0], (o["water_depth"][0].mean(-1) < 0.5))])
-        got[r] = np.array(out)[3:]
+        e = under(r)(p, ["detailed"], ["simple"], ["off"], cover="grass")
+        for y in [0, *range(len(off["tas"]))]:
+            sent.append(np.zeros(len(at)))
+            for m in range(12):
+                was = e.books[0, :, 3].copy()
+                e.month((g["tas"][:, m] + off["tas"][y][where, m])[None], (g["pr"][:, m] * off["pr"][y][where, m])[None], (g["pet"][:, m] * off["pet"][y][where, m])[None])
+                sent[-1] += (e.books[0, :, 3] - was) * (m in (0, 1, 2, 9, 10, 11))
+        got[r], over[r] = np.array(out)[3:], flood_years(np.array(sent)[1:], 0)
         if np.abs(e.residual()).max() > 1e-6:
             raise ValueError("the books do not balance")
     a, b = got["forest"], got["cover"]
     pr = g["pr"].sum(-1)
     print("grass, 30 recorded years, two layers of soil; with a forest's roots, and the change with grass's own")
+    top = lambda v, q: np.quantile(v[:, q], 0.9, axis=0).mean()  # noqa: E731
+    print("days of flood in the wettest year of ten, over the mean year's:", "; ".join(f"{lo}-{hi} mm {top(over['forest'], q):.2f} {top(over['cover'], q) - top(over['forest'], q):+.2f}" for lo, hi in BANDS for q in [(pr >= lo) & (pr < hi)]))
     print("rain mm   | evaporation, mm a year | June to August | driest year of ten, evaporation | drawn over asked, growing months; driest year of ten | share of roots under water | change of yearly evaporation, places from 5 to 95 %")
     for lo, hi in BANDS:
         q = (pr >= lo) & (pr < hi)
@@ -315,6 +342,30 @@ def bands():
         t = lambda k, q=q: f"{a[:, k][:, q].mean():.3f} {b[:, k][:, q].mean() - a[:, k][:, q].mean():+.3f}"  # noqa: E731
         change = (b[:, 0] - a[:, 0]).mean(0)[q]
         print(f"{lo:4d}-{hi:4d} | {a[:, 0][:, q].mean():.0f} {(b - a)[:, 0][:, q].mean():+.1f} | {a[:, 2][:, q].mean():.0f} {(b - a)[:, 2][:, q].mean():+.1f} | {low(a, 0):.0f} {low(b, 0) - low(a, 0):+.1f} | {t(3)}; {low(a, 3):.3f} {low(b, 3) - low(a, 3):+.3f} | {t(4)} | {np.quantile(change, 0.05):+.1f} to {np.quantile(change, 0.95):+.1f}")
+
+
+def _peat(job):
+    from wold.history import nation, peat
+    from wold.history.peat import RULES
+
+    roots, squares, s = job
+    with patch.object(peat, "Engine", under(roots)):
+        _, bog, _fen, _lost = nation.one((squares, s, 20, 2, RULES["standard"]))
+    return bog[-1, 0]
+
+
+def peat():
+    at, m = np.load(sys.argv[2])["at"], np.load(ROOT / "checks/data/peat_map.npz")
+    here = {k: m[k][at[:, 0], at[:, 1]] for k in ("part", "percent")}
+    s = np.sort(np.random.default_rng(5).permutation(np.flatnonzero((here["part"] == 1) & np.isfinite(here["percent"].astype(float))))[:600])
+    with ProcessPoolExecutor(4) as pool:
+        made = list(pool.map(_peat, [(r, sys.argv[2], k) for r in ROOTS for k in np.array_split(s, 4)]))
+    a, b = (np.concatenate(v) for v in (made[:4], made[4:]))
+    real, block = here["percent"][s] >= 50, at[s, 0] // 50 * 1000 + at[s, 1] // 50
+    named = lambda v: v >= 0.10  # noqa: E731  m, as peat_beside.py
+    print(f"peat, {len(s)} build squares, {real.mean():.0%} mapped as half peat or more; mean depth of bog, m, {np.nanmean(a):.3f} to {np.nanmean(b):.3f}")
+    for name, stat in (("share of all squares named", lambda v: v[0].mean()), ("share of mapped peat found", lambda v: v[0][v[1]].mean()), ("share of the named that are right", lambda v: v[1][v[0]].mean())):
+        print(f"  {name}: {apart(stat, (named(a), real), (named(b), real), block)}")
 
 
 if __name__ == "__main__":
