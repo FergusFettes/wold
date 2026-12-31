@@ -29,3 +29,85 @@ forecast:  # beside 0.966, full; in brackets 0.943 none
   pits: "within 0.01 of 0.943 none"
   peat: "deeper bogs than 0.943 none, more wrongly named"
   evaporation of grass: "35 to 45 mm a year less under 800 mm of rain (18 to 30)"
+
+result:
+  short: >
+    With the climb held to the roots as well, grass at last goes short in drought where the table is deep: 0.79 and 0.76 of potential on two floodplains that stood at 0.98 and 0.96.
+    It is the honest way to drink, by what is published and with no number fitted. What it breaks is the dry rivers' season on wold's own table, and that fault is the table's. It also makes the peat map somewhat worse
+  meadows in drought:  # April to September, drunk over potential; three places. Measured, German wet meadows: 0.85 and 0.81 in dry 2018, 1.1 with water enough
+    driest tenth of years, held water: {Humber: "0.98, 0.79", Trent: "0.77, 0.70", Severn: "0.96, 0.76"}  # 0.966 full, then this arm; 0.943 none gave 0.98, 0.71, 0.93
+    mean of all years: {Humber: "1.00, 0.95", Trent: "0.93, 0.90", Severn: "0.99, 0.94"}
+    care: "in those summers wold's water stands at 1.7 to 3.3 m, the German meadows' at 0.8 to 1.3, so grass there should go shorter than theirs, and does. It is the right size, not a test passed. In a usual year it now drinks 0.05 less than before, away from the 1.1"
+  grass over 30 recorded years, change of evaporation, mm a year:
+    rain, mm: [500-600, 600-700, 700-800, 800-1000, 1000-1500, over 1500]
+    this arm: [-31, -36, -34, -27, -16, -7]
+    drawn over asked, driest year of ten: [0.825 to 0.751, 0.788 to 0.714, 0.798 to 0.728, 0.806 to 0.748, 0.883 to 0.832, 0.952 to 0.919]
+  each figure, engine as it is, 0.943 none, this arm:  # rule as grass_roots.yaml, against the engine as it is
+    "check 2.4: right class of summer depth": [0.7921, 0.7921, "0.7921 same"]
+    "check 2.4: size of the log of swing over measured": [1.1126, 1.0610, "1.0740 better"]
+    "check 2.4: summer depth out, m": [4.7800, 4.9021, "4.7739 same"]
+    "check 2.4: winter depth out, m": [4.8768, 4.8192, "4.8194 same"]
+    "check 2.4, by rock: right class of summer depth": [0.7525, 0.7492, "0.7459 same"]
+    "check 2.4, by rock: size of the log of swing over measured": [0.6930, 0.7019, "0.6987 same"]
+    "check 2.4, by rock: summer depth out, m": [4.7238, 4.7012, "4.7008 same"]
+    "check 2.4, by rock: winter depth out, m": [4.8438, 4.7547, "4.8634 same"]
+    "rivers: all, 195, winter over summer, log out": [0.2363, 0.2705, "0.2625 same"]
+    "rivers: all, 195, each month out, share of the mean": [0.2248, 0.2153, "0.2153 better"]
+    "rivers: under 800 mm, 30, winter over summer, log out": [1.1224, 1.4650, "1.3974 WORSE"]
+    "rivers: under 800 mm, 30, each month out, share of the mean": [0.6322, 0.5909, "0.5467 better"]
+    "rivers, by rock: all, 195, winter over summer, log out": [0.3843, 0.3690, "0.3734 same"]
+    "rivers, by rock: all, 195, each month out, share of the mean": [0.2787, 0.2663, "0.2660 better"]
+    "rivers, by rock: under 800 mm, 30, winter over summer, log out": [0.5336, 0.4484, "0.4997 same"]
+    "rivers, by rock: under 800 mm, 30, each month out, share of the mean": [0.4838, 0.4690, "0.4011 better"]
+    "dutch: the table, months of the mean year out, m": [0.5905, 0.5872, "0.5864 better"]
+    "dutch: the table, winter out, m": [0.6116, 0.6050, "0.6043 better"]
+    "dutch: the table, summer out, m": [0.5686, 0.5659, "0.5648 better"]
+    "dutch: the table, peak month right": [0.7660, 0.7960, "0.8020 better"]
+    "dutch: with held water, months of the mean year out, m": [0.7229, 0.7217, "0.7239 same"]
+    "dutch: with held water, winter out, m": [0.7027, 0.7279, "0.7281 WORSE"]
+    "dutch: with held water, summer out, m": [0.7240, 0.6856, "0.6910 better"]
+    "dutch: with held water, peak month right": [0.6240, 0.6660, "0.6660 better"]
+    "pits, whole: tight end, rank by share wet": [0.5241, 0.5451, "0.5455 better"]
+    "pits, whole: tight end, rank by mean depth": [0.6697, 0.6702, "0.6703 same"]
+    "pits, whole: loose end, rank by share wet": [0.5168, 0.5314, "0.5329 better"]
+    "pits, whole: loose end, rank by mean depth": [0.6246, 0.6249, "0.6249 same"]
+    "pits, split: tight end, rank by share wet": [0.5936, 0.5986, "0.5987 better"]
+    "pits, split: tight end, rank by mean depth": [0.6683, 0.6679, "0.6679 same"]
+    "pits, split: loose end, rank by share wet": [0.5164, 0.5328, "0.5347 better"]
+    "pits, split: loose end, rank by mean depth": [0.6254, 0.6254, "0.6254 same"]
+    "cosmos: detailed, all the soil, likeness of the yearly cycle": [0.9433, 0.9535, "0.9535 same"]
+    "cosmos: detailed, all the soil, likeness of months out of the usual": [0.6209, 0.5766, "0.5766 WORSE"]
+    "cosmos: detailed, all the soil, share gone March to June, out": [0.1114, 0.0976, "0.0976 same"]
+    "cosmos: detailed, top 0.3 m, likeness of the yearly cycle": [0.8067, 0.8372, "0.8372 better"]
+    "cosmos: detailed, top 0.3 m, likeness of months out of the usual": [0.4681, 0.5188, "0.5188 better"]
+    "cosmos: detailed, top 0.3 m, share gone March to June, out": [0.1388, 0.0916, "0.0916 same"]
+    "peat: share of all squares named": [0.2883, 0.3050, "0.3067 WORSE"]
+    "peat: share of mapped peat found": [0.7024, 0.7024, "0.7024 same"]
+    "peat: share of the named that are right": [0.3410, 0.3224, "0.3207 WORSE"]
+  count of 41: "17 better, 5 worse, 19 the same. No vote, as in deep_draw.yaml"
+  too few places for a range: "five floodplains one-sided, Hunworth and Wicken on two layers: as 0.943 none to within 0.01 m, so floodplains better (0.30 m in summer, 0.43 in winter, now 0.40 and 0.59), Hunworth and Wicken worse"
+  why wet meadows do not change: "where the table is within a metre or so of the surface, water climbs through silt faster than grass drinks (8 mm a day through a metre of silt loam), so nearly every root is fed as before. The rule bites where the table is deeper"
+
+dry rivers, whose fault:  # deep_climb.py. 30 basins under 800 mm of rain, mm a month January to December | year
+  to the stream, as it is:   "27.1 30.0 24.8 18.2 11.9 6.5 3.0 -0.1 -1.5 -0.7 4.4 14.2 | 138"
+  to the stream, this arm:   "35.4 35.5 28.0 20.0 12.6 6.6 2.9 0.3 -0.6 1.5 9.6 22.1 | 174"
+  more to the table:         "5.5 1.9 0.7 0.5 0.1 0.5 0.1 0.1 0.4 5.9 9.6 11.1 | 37"
+  winter over summer, over the measured:
+    wold's table: "2.98, 3.84. Too high before the rule, and higher after"
+    table by rock: "0.62, 0.74. Too low before, and nearer after"
+    the water that reaches the table less the climb, through one store of days: {45: "4.85, 7.96", 90: "1.35, 1.53", 180: "0.63, 0.71"}
+  each month out: "better on both tables: 0.632 to 0.547, and by rock 0.484 to 0.401"
+  yearly flow less the measured 247 mm, middle basin: "-104 (-140 to -63) becomes -71 (-101 to -21). Water put back by towns is not taken off, and would hold some of what is left"
+  so: >
+    The table's. The rule takes nothing from summer flow, 9.4 mm in June to August before and 9.8 after. It sends 37 mm more to the table, nearly all from October to January, which the rivers' yearly sum asks for.
+    A table that empties in 45 days has let it go before summer, so winter rises and the ratio with it. A store of between 90 and 180 days would put either arm right
+
+against the forecast:
+  wrong:
+    - "rivers under 800 mm, winter over summer: said 0.8 to 1.1, it is 1.40. I took the fault to be the climb; it is the table's short memory"
+    - "drought: said 0.85 to 0.92 and 0.82 to 0.90 on the Humber and Severn; it is 0.79 and 0.76. Said water 0.3 to 0.8 m nearer; it is within 0.1"
+    - "Hunworth and Wicken: said better than 0.943 none; the same"
+    - "wells' swing: said about 1.0; 1.07. Dutch table: said better by 0.01; by 0.004"
+    - "evaporation: said 35 to 45 mm less under 800 mm; 31 to 36"
+  right:
+    - "rivers by rock 0.50, all rivers month by month 0.215, COSMOS and pits as 0.943 none, peat worse, floodplains' mean, and Dutch held water better in summer and worse in winter"
