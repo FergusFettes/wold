@@ -1,0 +1,106 @@
+# wold's water table on shallow Dutch wells, in sand and on boulder clay, for ground wet from below. Label: building.
+# Rules for leaving wells out, and the forecast, were written before wold was compared with any level.
+
+question: is the depth of wold's table, and its rise from summer to winter, right on shallow ground water? Check 2.4 judged it on English boreholes, mostly deep and in rock
+wells: 420 of the 5,999 building wells the librarian dealt (Basisregistratie Ondergrond, CC0). Whole screen within 5 m of the ground, a record spanning five winters or more
+split: the 27 building squares of 25 km dealt whole into fit (14) and check (13) by a hash, those with 20 or more wells on mapped boulder clay first, then by zone. Wells within 1 km of the other half are out. Before any level was fetched
+taken: at most two wells to a 1 km cell. In each half 90 on sand, 50 on boulder clay, 30 on peaty ground, 30 on other old clay, 10 on the rest, turn by turn over the squares. Wells the soil map leaves blank (towns, water) are out
+years: 1991 to 2024; wold runs from 1988
+
+inputs:  # all open. None is made from water levels
+  height: AHN ground heights, 0.5 m, taken at 25 m by its web service. CC0. Gaps (water, buildings) take the nearest height
+  water: TOP10NL lines and areas, CC BY 4.0, Kadaster
+  soil: Bodemkaart 1:50,000, CC0. Its map of water table classes was not opened, nor the national depth map
+  weather: KNMI, daily, main stations; free with the source named. The nearest station for warmth and evaporation, the nearest three for rain
+stood_in_for:
+  drained ground: wold's own habitats, from 25 m heights in place of 50 m. Mapped water 3 m or wider, or marked as main drainage, stands for the national river lines
+  rock and drift: none taken. The table runs on soil's yield and 45 days, as wold's default does in Britain
+  topsoil: clay and silt of the soil map's own profile over the top metre, for the British parent material map
+  runoff: 300 mm a year, which sets channel widths only
+  evaporation: wold's own (Thornthwaite) by month, with each year's departure as KNMI's Makkink evaporation has it
+
+left_out:  # in the order counted; a well may fail several
+  short record: under five years with eight months or more read, or a calendar month never read
+  ground height in doubt: the register's ground is over 0.5 m from the height map's middle within 5 m
+  dry tube: over one month in twenty within 0.1 m of the foot of the screen, or under it
+  highest in July to November: as check 2.4, a sign of pumping or of levels held for farming
+  drift: a trend over the record of more than twice the yearly swing, as check 2.4
+  still water: a middle yearly swing under 0.1 m, held by a weir or stuck
+  over the ground: mean winter level more than 0.25 m over the ground, which is pressure or a flooded place
+  no ditch height: nothing to read at the nearest water
+under_clay: >
+  A screen under boulder clay reads the pressure below it. The map says only that the clay starts between 0.4 and 1.2 m. So wells on boulder clay and on other
+  old clay are each scored alone, never with sand, and those with a screen that starts under 1.2 m are told apart
+
+measures:
+  depth: middle over wells of the error in mean yearly depth; `lean` is wold less measured, over 0 too deep
+  months: mean error of the twelve months of the mean year. What each change is set by
+  swing: middle yearly swing over that measured
+  peak: share of wells with the month of highest water right within one
+  within 0.5 and 1 m: share of wells where "the mean winter table is within 0.5 m (1 m) of the ground" is said rightly
+simple_rules: set on the fit half with the least mean error. One depth; one depth by ground; height over the nearest mapped water, as it is and as a line; and that line with ground
+changes: one at a time, value set on the fit half. Memory; yield; the sloped table; the well's height from the nearest ditch in place of wold's stream; memory that grows with the ditches' spacing squared
+
+forecast:
+  seen first: wold's own spread of depths at the wells, and the records of the first 160 wells, each by itself. Never one beside the other
+  sand: >
+    wold is wrong by 0.6 to 0.9 m on the middle depth, with little lean. Its swing is a fifth to a third of the measured one. The peak is right within a month at half to three quarters
+  winter: right on "within 1 m" at 55 to 70 %, no better than always saying the commoner
+  simple rules: one depth for all beats wold on the error of depth. Height over the nearest water adds little to it (under 0.1 m), and ground adds less
+  boulder clay: water stands nearer the surface than on sand, and wold is too deep by 0.3 to 0.8 m
+  best change: yield, for the swing (about 0.05 to 0.08 for 0.2). No single change brings the depth level with one depth for all, for wold's table lies at the stream and Dutch water does not
+  sinks_it: likely. Height over the ditch with ground beats wold and every single change on depth
+
+result:  # 314 of 420 wells kept: 1 no ditch height, 35 short records, 39 ground heights in doubt, 51 dry tubes, 6 late, 3 drifting, 1 still, 2 over the ground; some fail twice
+  # check half. Depth and winter are middle errors, m; months is the mean error of the mean year's months, m; swing is over the measured; the last two are shares right
+  sand:  # 73 wells, 9 squares. Measured: depth 1.23 m, winter 1.00, swing 0.80; winter water within 0.5 m at 22 %, within 1 m at 49 %
+    wold:                   {depth: 0.51, winter: 0.51, months: 0.65, swing: 0.29, peak: 0.89, within_0.5: 0.77, within_1: 0.64}
+    memory, 45 days again:  {depth: 0.51, winter: 0.51, months: 0.65, swing: 0.29, peak: 0.89, within_0.5: 0.77, within_1: 0.64}
+    yield, 0.03:            {depth: 0.51, winter: 0.50, months: 0.64, swing: 1.16, peak: 0.86, within_0.5: 0.63, within_1: 0.64}
+    sloped:                 {depth: 0.51, winter: 0.48, months: 0.65, swing: 0.26, peak: 0.86, within_0.5: 0.77, within_1: 0.64}
+    from the nearest ditch: {depth: 0.35, winter: 0.27, months: 0.59, swing: 0.22, peak: 0.88, within_0.5: 0.74, within_1: 0.75}
+    memory by ditches:      {depth: 0.53, winter: 0.49, months: 0.66, swing: 0.02, peak: 0.78, within_0.5: 0.78, within_1: 0.63}
+    one depth:              {depth: 0.40, winter: 0.42, months: 0.59, swing: 0.78, peak: 0.90, within_0.5: 0.78, within_1: 0.49}
+    depth by ground:        {depth: 0.42, winter: 0.46, months: 0.58, swing: 0.89, peak: 0.78, within_0.5: 0.78, within_1: 0.51}
+    height over water:      {depth: 0.33, winter: 0.27, months: 0.60, swing: 0, within_0.5: 0.79, within_1: 0.75}
+    height, as a line:      {depth: 0.28, winter: 0.30, months: 0.48, swing: 0.78, peak: 0.85, within_0.5: 0.79, within_1: 0.78}
+    height and ground:      {depth: 0.32, winter: 0.28, months: 0.49, swing: 0.91, peak: 0.90, within_0.5: 0.78, within_1: 0.73}
+  boulder clay:  # 24 wells, 3 squares; 21 have a screen that starts under 1.2 m, so most may read the pressure under the clay. Measured: depth 1.32 m, winter 0.86, swing 1.01
+    wold:                   {depth: 0.34, winter: 0.54, months: 0.69, swing: 0.25, peak: 1.00, within_0.5: 0.79, within_1: 0.75}
+    memory, 1460 days:      {depth: 0.50, winter: 0.56, months: 0.75, swing: 0.14, peak: 0.33, within_0.5: 0.62, within_1: 0.71}
+    yield, 0.02:            {depth: 0.44, winter: 0.52, months: 0.61, swing: 1.03, peak: 0.96, within_0.5: 0.62, within_1: 0.71}
+    sloped:                 {depth: 0.32, winter: 0.49, months: 0.69, swing: 0.18, peak: 1.00, within_0.5: 0.79, within_1: 0.71}
+    from the nearest ditch: {depth: 0.65, winter: 0.49, months: 0.66, swing: 0.25, peak: 0.88, within_0.5: 0.71, within_1: 0.79}
+    memory by ditches:      {depth: 0.40, winter: 0.50, months: 0.60, swing: 0.21, peak: 0.58, within_0.5: 0.75, within_1: 0.75}
+    one depth:              {depth: 0.37, winter: 0.39, months: 0.49, swing: 1.05, peak: 1.00, within_0.5: 0.75, within_1: 0.54}
+    height over water:      {depth: 0.60, winter: 0.42, months: 0.64, swing: 0, within_0.5: 0.75, within_1: 0.79}
+    height, as a line:      {depth: 0.27, winter: 0.26, months: 0.40, swing: 1.05, peak: 1.00, within_0.5: 0.75, within_1: 0.79}
+  peaty, 22 wells: "months: wold 0.42, height and ground 0.37. Too few to part them"
+  other old clay, 28 wells: "months: wold 0.36, height as a line 0.24, from the nearest ditch 0.27"
+  all ground but clay, 103 wells, months less wold's (90 % over squares): >
+    height and ground -0.11 (-0.20 to -0.04), the line alone -0.10 (-0.18 to -0.02). Yield -0.02 (-0.05 to +0.02), nearest ditch 0.00 (-0.11 to +0.10), sloped 0.00,
+    memory unchanged, memory by ditches +0.02. The line less the ditch arm is -0.09 (-0.14 to -0.05), less the yield arm -0.08 (-0.14 to -0.03)
+against_forecast:
+  wold on sand: "better than foretold: wrong by 0.51 m for 0.6 to 0.9, no lean as foretold. Swing 0.29 of measured, foretold. Peak right at 89 %, better than foretold"
+  winter: "within 1 m right at 64 %, inside the forecast; but better than the commoner answer, 51 %, which was not foretold. On within 0.5 m it is level with it, 77 for 78 %"
+  one depth beats wold: "on sand yes, 0.40 for 0.51; on all but clay no, 0.49 for 0.43"
+  height adds under 0.1 m: "MISSED. It adds 0.12 m on sand. Ground adds nothing on top, foretold"
+  boulder clay nearer the surface than sand: "MISSED on the check half, 1.32 m for 1.23. wold too deep by 0.25 m, just under the 0.3 foretold"
+  best change: "yield mends the swing, at 0.03 and not 0.05 to 0.08, and does not mend the depth, foretold"
+  sinks_it: met. The height rule beats wold and every single change, on sand and on boulder clay
+after_the_result:  # written with the check half seen, so leads and no tests
+  holds: "with dry tubes kept (range then reaches +0.01), with late wells kept, with wells under 3 m over the ditch. With a screen starting deeper than 1.2 m the gain over wold is -0.06 (-0.16 to +0.03)"
+  it is the line, not the nearest ditch: >
+    set on wold's own stream the same line scores 0.48, on the nearest water 0.49, on water 3 m or wider or main drainage 0.41. Unfitted, wold's table from that wider water
+    scores 0.49 for 0.58 (yield 0.1 set on the fit half). Rank order with measured depth: 0.52 nearest ditch, 0.62 wold's stream, 0.70 the wider water
+  the line: "all but clay: depth is 0.33 m in January and 0.77 in August, and 0.6 of the height over the ditch. So the table climbs about 0.4 m for each metre the ground rises, and lies under the foot of the bank"
+  why wold misses it: "its store empties to 0.05 m over the stream in the middle, so there is next to no table to slope. Memory of 180 days or more with a sloped table did not mend it (-0.01, -0.09 to +0.07)"
+  yield: "0.03 is far under sand's 0.2 to 0.26. It makes up for a store that drains too fast and holds the wrong height; it is no yield of sand"
+so: >
+  The one change worth making is where the table is pinned: height over mapped water of 3 m or wider, or main drainage, in place of wold's own stream. It is a lead, found after the check half was seen;
+  the version named beforehand, the nearest ditch, mended the middle error on sand (0.51 to 0.35 m) and not the mean. From the simple rule wold should borrow a table that climbs 0.4 m for each metre of
+  ground and falls 0.4 m from winter to summer everywhere. Test both on building wells not used here
+limits: >
+  Flat, ditched country; says nothing of hills or hard rock. Drinking-water pumping is not removed. Boulder clay in the check half is 24 wells in 3 squares, most in one. Depth to ditch water is read from the lowest
+  bank, not the water. 51 dry tubes, whose water falls to the foot of the screen, were left out. Ditches are as mapped today, levels from 1991 on
+rerun: "after perch-fix: `score`, `change`, `doubts` and `borrow` of experiments/dutch_table.py; inputs are in out/dutch of the worktree"
