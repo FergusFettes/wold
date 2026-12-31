@@ -359,3 +359,57 @@ def test_taper_keeps_half_the_moveable_snow_at_half_the_rain_threshold():
     # 30, 15 and 0 mm fall as snow. Move 80%, 40% and nothing.
     np.testing.assert_allclose(bare.ravel(), [6., 9., 0.])
     np.testing.assert_allclose(liquid[..., 0] + bare * 0.75 + drift * 0.25, 40., atol=1e-7, rtol=0)
+
+
+def test_meltwater_follows_each_patch_until_it_disappears():
+    from wold.engine import water
+
+    one = np.ones((1, 1, 1))
+    weather = water.SnowDays(np.array([1]), np.zeros((1, 1)), np.ones((1, 1)))
+    bare, drift = one * 11, one * 21
+    held = np.zeros((2, 1, 1, 1))
+
+    def thaw(degrees):
+        _, liquid, depth = water.snow_step(
+            one * degrees, one[..., None] * 0, one, one * 0, 240., bare, drift,
+            np.array([True]), weather, retention=0.05, held=held,
+        )
+        return liquid.item(), depth.item()
+
+    assert thaw(1) == (0.375, 10)
+    np.testing.assert_array_equal(held.ravel(), [0.5, 1])
+    assert thaw(10) == (10.5, 0)
+    np.testing.assert_array_equal(held.ravel(), [0, 0.5])
+    assert thaw(10) == (2.625, 0)
+    assert not held.any()
+
+
+@pytest.mark.parametrize("rule, fraction", [("month_mean", 0.05), ("drifts", -1), ("drifts", np.nan), ("drifts", 1.1)])
+def test_invalid_meltwater_rule(rule, fraction):
+    with pytest.raises(ValueError, match="snow_retention"):
+        Engine(_test_places([500.]), ["simple"], ["off"], ["off"], snow=rule, snow_retention=fraction)
+
+
+def test_retention_changes_total_water_but_keeps_solid_depth_and_days():
+    p = _test_places([100., 500.])
+    clim = _cold_climate(2)
+    dry, wet = [
+        Engine(p, ["simple"], ["off"], ["off"], cover="grass", snow="drifts_wet",
+               snow_transfer=0.7, snow_retention=capacity)
+        for capacity in (0., 0.05)
+    ]
+    assert wet.settings()["snow_retention"] == 0.05
+    for _ in range(2):
+        dry.year(clim)
+        wet.year(clim, keep=True)
+        np.testing.assert_array_equal(wet.snow_days, dry.snow_days)
+        np.testing.assert_allclose(wet.snow_bare, dry.snow_bare, atol=1e-10)
+        bare, drift = wet._snow_liquid
+        np.testing.assert_allclose(wet.state["snow"] - dry.state["snow"], 0.75 * bare + 0.25 * drift, atol=1e-10)
+    assert wet._snow_liquid.max() > 0
+    before = wet._snow_liquid.copy()
+    wet.edit("snow", -0.5 * wet.state["snow"], "halve")
+    np.testing.assert_allclose(wet._snow_liquid, before / 2)
+    wet.edit("snow", -1e6, "clear")
+    assert not wet._snow_liquid.any()
+    assert np.abs(wet.residual()).max() < 1e-9

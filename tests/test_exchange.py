@@ -745,6 +745,7 @@ def _gone_on(make, at, end, block, path, cover):
     for (_, p), (_, q) in zip(first._engines(), again._engines(), strict=True):
         assert p._snow_month == q._snow_month and p._snow_ar == q._snow_ar
         np.testing.assert_array_equal(p._snow_excess, q._snow_excess)
+        np.testing.assert_array_equal(p._snow_liquid, q._snow_liquid)
     a, b = on(whole, range(at, end)), on(again, range(at, end))
     for (_, p), (_, q) in zip(whole._engines(), again._engines(), strict=True):
         np.testing.assert_array_equal(p.snow_days, q.snow_days)
@@ -756,7 +757,7 @@ def _gone_on(make, at, end, block, path, cover):
 
 @pytest.mark.parametrize("peat", [False, True])
 @pytest.mark.parametrize("more", [{}, {"block": 5, "yearly_level": True}, {"worked": 7, "held": 2, "block": 2}, {"deep": "low"}])
-@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet", "drifts_bursts"])
+@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet", "drifts_bursts", "retained"])
 def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more, snow):
     from wold.sources.ground import ROCK_UNITS, SUPERFICIAL
 
@@ -773,6 +774,8 @@ def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypat
         f["elevation"][:] = 500
         f["tas"][..., [0, 1, 10, 11]] = -3
     how = {"block": 1, "snow": snow} | more
+    if snow == "retained":
+        how.update(snow="drifts_wet", snow_retention=0.05)
     block = how.pop("block")
     make = lambda **k: ground(block, **how, **({"grown": parted(bog)} if peat else {}), **k)  # noqa: E731
     make_all = lambda: _long(make())  # noqa: E731

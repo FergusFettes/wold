@@ -668,6 +668,8 @@ class MapGround:
                 # Held years may reuse forcing without running another snow year.
                 out[f"{name}.snow_days"] = e.snow_days
                 out[f"{name}.snow_bare"] = e.snow_bare
+                if e._snow_liquid is not None:
+                    out[f"{name}.snow_liquid"] = e._snow_liquid
                 out[f"{name}.snow_excess"] = e._snow_excess
                 out[f"{name}.snow_month"] = np.asarray(e._snow_month)
                 out[f"{name}.snow_ar"] = np.asarray(e._snow_ar)
@@ -684,6 +686,8 @@ class MapGround:
         if self.grown is not None and self._mire_options and not said.get("mire_options"):
             warnings.warn("older runs ignored engine options on grown bogs. Start fresh to apply them from the first year.", stacklevel=3)
         for name, e in self._engines():
+            if e._snow_liquid is not None and f"{name}.snow_liquid" not in arrays:
+                raise ValueError("saved run lacks retained meltwater")
             if e.snow in DAILY_SNOW_RULES and any(f"{name}.{k}" not in arrays for k in ("snow_excess", "snow_month", "snow_ar", "snow_days", "snow_bare")):
                 raise ValueError("saved run lacks daily snow memory. Start fresh to restore the weather stream and drifts.")
         year = said["year"]
@@ -701,6 +705,8 @@ class MapGround:
             if e.snow in DAILY_SNOW_RULES:
                 e.snow_days = arrays[f"{name}.snow_days"]
                 e.snow_bare = arrays[f"{name}.snow_bare"]
+                if e._snow_liquid is not None:
+                    e._snow_liquid = arrays[f"{name}.snow_liquid"]
                 e._snow_excess = arrays[f"{name}.snow_excess"]
                 e._snow_month = arrays[f"{name}.snow_month"].item()
                 e._snow_ar = arrays[f"{name}.snow_ar"].item()
