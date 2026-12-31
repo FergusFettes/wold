@@ -27,3 +27,16 @@ forecast, test: "months 0.21 to 0.24; winter over summer 1.20 to 1.30; 65 to 75 
 not on the scorecard:
   how: "its file does not begin with c3_, so `wold cards` and the paper's count do not see it. It is not in cards.yaml. Results go to results/3.16.jsonl and looks to looks.txt as for any check"
   adding it would: "put one more FAIL on card 3, for plants, animals and people; need a line in cards.yaml and freeze.yaml and the name c3_16_engine_rivers.py; change the count of checks in the paper; add two minutes and 5.5 GB to every run of the cards"
+
+result, test, 198 gauges:  # one reading, 31 December 2026, at e155ba5. Mark and forecast as pushed in ff6e56f. Months, winter over summer, share within 1.5
+  engine as it is:                  [0.229, 1.253, 0.75]
+  the same months for every river:  [0.143, 1.250, 0.71]
+  no season at all:                 [0.422, 3.17, 0.01]
+  read before, in hold_from_ground.yaml: {two outlets: [0.152, 1.212, 0.75], one outlet of 45 days: [0.220, 1.214, 0.74], "the checks' own rule": [0.110, 1.207, 0.82]}
+  verdict: "FAIL, on the months by far, and by a hair on winter over summer. April is 1.45 of measured and October 0.72: the year runs late. 2 rivers have nothing in summer"
+  against_forecast: "right in all"
+  so:
+    - "on the months the engine is beaten by a guess that knows no place, on both parts"
+    - "so are two outlets on this part, 0.152 for 0.143, though on build they beat it, 0.132 for 0.142. They would fail this check. Only the checks' own rule would pass"
+    - "winter over summer cannot part the engine, one outlet, two outlets and the guess: 1.21 to 1.25"
+mended before the reading: "the first start stopped on a square that is all water, before any score. Such squares are now left out; the build part gives the same digits"
