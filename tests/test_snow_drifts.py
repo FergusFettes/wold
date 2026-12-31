@@ -304,3 +304,23 @@ def test_bursts_preserve_months_and_resume_with_the_same_cold_spells():
     assert end == resumed
     np.testing.assert_array_equal(rest.rain, burst.rain[7:])
     np.testing.assert_array_equal(rest.noise, burst.noise[7:])
+
+
+@pytest.mark.parametrize("fraction", [-0.01, 1.01, np.nan])
+def test_snow_transfer_is_a_fraction(fraction):
+    with pytest.raises(ValueError, match="snow_transfer"):
+        Engine(_test_places([500.0]), ["simple"], ["off"], ["off"], snow="drifts_wet", snow_transfer=fraction)
+
+
+def test_snow_transfer_moves_only_exposed_snow():
+    p = _test_places([100.0, 500.0])
+    clim = _cold_climate(2)
+    runs = []
+    for fraction in (0.0, 0.7):
+        e = Engine(p, ["simple"], ["off"], ["off"], cover="grass", snow="drifts_wet", snow_transfer=fraction)
+        assert e.settings()["snow_transfer"] == fraction
+        e.year(clim)
+        assert np.abs(e.residual()).max() < 1e-7
+        runs.append(e.snow_days[0, :, 0].sum(1))
+    assert runs[0][0] == runs[0][1] == runs[1][0]
+    assert runs[1][1] < runs[0][1]
