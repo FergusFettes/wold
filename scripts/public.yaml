@@ -299,6 +299,7 @@ waits:
   experiments/roots_for_fergus.yaml: tells what deep_draw and deep_climb found
   experiments/pits_gley.*: the same
   experiments/wet_layer.*: the same, by perched.py
+  experiments/layer_elsewhere.*: the same, by perched.py
   experiments/winter_held.*: the same
   experiments/perched_chalk.*: the same
   experiments/plain_gate.*: the same
