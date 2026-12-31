@@ -304,3 +304,39 @@ def test_bursts_preserve_months_and_resume_with_the_same_cold_spells():
     assert end == resumed
     np.testing.assert_array_equal(rest.rain, burst.rain[7:])
     np.testing.assert_array_equal(rest.noise, burst.noise[7:])
+
+
+@pytest.mark.parametrize("fraction", [-0.01, 1.01, np.nan])
+def test_snow_transfer_is_a_fraction(fraction):
+    with pytest.raises(ValueError, match="snow_transfer"):
+        Engine(_test_places([500.0]), ["simple"], ["off"], ["off"], snow="drifts_wet", snow_transfer=fraction)
+
+
+@pytest.mark.parametrize("rule", ("drifts", "drifts_wet", "drifts_bursts"))
+def test_snow_transfer_moves_only_exposed_snow(rule):
+    p = _test_places([100.0, 500.0])
+    clim = _cold_climate(2)
+    runs = []
+    for fraction in (0.0, 0.7):
+        e = Engine(p, ["simple"], ["off"], ["off"], cover="grass", snow=rule, snow_transfer=fraction)
+        assert e.settings()["snow_transfer"] == fraction
+        e.year(clim)
+        assert np.abs(e.residual()).max() < 1e-7
+        runs.append(e.snow_days[0, :, 0].sum(1))
+    assert runs[0][0] == runs[0][1] == runs[1][0]
+    assert runs[1][1] < runs[0][1]
+
+
+def test_grid_snow_cover_matches_engine_with_fitted_transfer():
+    from wold.engine import water
+    from wold.engine.params import VALUE
+
+    heights = np.array([100., 300., 500.])
+    clim = _cold_climate(3)
+    engine = Engine(_test_places(heights), ["fine"], ["off"], ["off"], cover="grass", snow="drifts_wet", snow_transfer=0.7, snow_seed=2)
+    engine.year(clim)
+    exposure = snow_exposure(heights)
+    draws, _ = snow_days_weather(12, seed=2, persistence=water.SNOW_WET_PERSIST)
+    rule = water.PatchRule(VALUE["melt_open"], water.SNOW_RELIEF_MM, 0., water.DAY_SPREAD, water.SNOW_LEAST_MM)
+    cover, _, _ = water.snow_patches(clim["tas"][0].T, clim["pr"][0].T, 0.7 * exposure, exposure, draws, rule)
+    np.testing.assert_array_equal(engine.snow_days[0, :, 0], cover.T)
