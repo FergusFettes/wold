@@ -250,7 +250,7 @@ def ground_block(raw: Raw, g: Grid, plan: dict, water: str = "present", units: b
         on = np.isfinite(u["drift_unit"])
         till = on & (u["drift_unit"] == DRIFT_UNITS.index("till"))
         out["rock_unit"] = u["rock_unit"]
-        out["drift_unit"] = np.where(on, part_till(np.nan_to_num(u["drift_unit"]), np.nan_to_num(out["texture_coarsest"])), np.nan)
+        out["drift_unit"] = part_till(u["drift_unit"], out["texture_first"])
         by["rock_unit"], by["drift_unit"] = {"bgs625k": np.isfinite(u["rock_unit"])}, {"bgs625k": on, "bgs_spmm": till}
 
     if depths:

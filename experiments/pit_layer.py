@@ -25,8 +25,8 @@ SHUT, FREE, TIGHTEST, MIDDLE = range(4)  # pan_nation.SOILS
 
 
 class Ground:
-    def __init__(self, path, store, ways, countries):
-        q, w, f = np.load(peat_sample.PICKED), np.load(ways), tight_leak.ground(store)
+    def __init__(self, path, store, ways, countries, *, till="stored"):
+        q, w, f = np.load(peat_sample.PICKED), np.load(ways), tight_leak.ground(store, till=till)
         self.at, s = q["at"], q["square"]
         r, c = self.at.T
         assert (w["at"] == self.at).all()

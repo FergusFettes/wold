@@ -24,7 +24,7 @@ from wold.engine.core import _look
 from wold.engine.held import perch_shares
 from wold.history import nation, peat
 from wold.history.guard import LAID, before
-from wold.sources.ground import DRIFT_UNITS, SUPERFICIAL, flows
+from wold.sources.ground import DRIFT_UNITS, SUPERFICIAL, flows, part_till
 from wold.store import fetch
 
 ROAD, SHUT, DRAWS = "undug", 1e-12, 1000  # SHUT: virtually nothing sinks, but the soil keeps the layer's depth (tight_floor.py)
@@ -46,8 +46,14 @@ def carried(path, f, ways, road=ROAD, level="middle"):
     return 1000 * (own * fall + np.minimum(below * fall, down)), spare, there
 
 
-def ground(store):
+def ground(store, *, till="stored"):
     f = dict(fetch(pan_nation.BRITAIN, "open", store).fields)
+    if till != "stored":
+        # Undo either split before replaying an archived store.
+        key = {"first": "texture_first", "coarsest": "texture_coarsest"}[till]
+        drift = f["drift_unit"]
+        raw = np.where(drift == DRIFT_UNITS.index("clayey_till"), DRIFT_UNITS.index("till"), drift)
+        f["drift_unit"] = part_till(raw, f[key])
     q = np.load(peat_sample.PICKED)
     return f | {"parts": pan_nation.parts(store, q["at"])}
 
