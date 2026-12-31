@@ -124,6 +124,8 @@ in:
   - experiments/holds.py
   - experiments/hunworth.py
   - experiments/hunworth.yaml
+  - experiments/low_gusts.py
+  - experiments/low_gusts.yaml
   - experiments/map_shore.py
   - experiments/map_shore.yaml
   - experiments/moisture_check.py
