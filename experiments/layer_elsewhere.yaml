@@ -1,0 +1,42 @@
+# Is the layer learnt on 57 wells real ground, or a number that suits those wells? Tests on evidence it was not set on, marks first
+status: "marks and forecast written 31 December 2026, before the layer was set beside any of these"
+issue: 8
+label: building
+what: "the learnt candidate of wet_layer.yaml, 1.5 mm a day at 0.5 m under ground named tight, `split_soil` on. Nothing tuned. Default engine without it, the same store by the sun"
+run: "uv run python experiments/layer_elsewhere.py reach | stations | pits | months | rivers | land, as its first lines say"
+
+seen before: "every set here has been opened for other questions, so none is blind. pits_gley.yaml: a tight layer in a pit ranks gley at 0.72, and wold's own winter water at 0.51 to 0.62. held_up, which names much the same ground, 0.65. winter_drying.yaml: stations stand no fuller in winter on ground likely tight. The layer itself has been run on none"
+looked at and left:
+  Dun Fell: "one hill place with peaty soil. It cannot tell a rule by the map from luck"
+  the 195 build rivers: "scored already in wet_layer.yaml"
+  test pits, the 41 gleyed and 19 water-held test profiles: "shut, not opened"
+
+tests:
+  pits:
+    data: "2,531 building pits of the National Soil Inventory, gleyed within 40 cm or not. Data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence"
+    can tell: "whether winter water stands near the top where soil has been wet for long, over all England and Wales"
+    cannot tell: "how many days, or the leak. Gley may be old, and drained soil keeps it. The surveyors' own gley and tight layers go together, and wold's list of tight ground was partly made with such pits in mind"
+    plain guess: "the name alone: tight or not. On named ground, where the name says nothing, winter's spare rain"
+    mark: "by winter's mean depth to water, the layer ranks gleyed pits over others better than wold without it in 95 % of redrawn 20 km squares, and better than the plain guess in 90 %, both on all pits and on named ground. If it beats wold without it and not the guess, the map's name does the work and the water adds nothing"
+  stations:
+    data: "COSMOS-UK, 41 stations on mineral soil, 22 of them on ground named tight; daily water content of the top 15 cm or so, 2015 to 2025, against the pores left by the soil's bulk density"
+    can tell: "whether the topsoil stands full in winter. Run without a measurement read: with the layer, water lies within 15 cm for 2.5 months of the average year on named ground, and 0.1 without. So the two say different things"
+    cannot tell: "water at 20 to 70 cm, which the wells were judged by. Farmed fields may be drained, so a dry topsoil speaks only weakly against the layer; the pores are known to about a twentieth"
+    plain guess: "the mean of the other stations, whatever their ground"
+    mark: "a smaller mean miss in the share of December to February with the topsoil nine tenths full than wold without it and than the guess, each in 90 % of redrawn stations"
+  rivers:
+    data: "198 gauges of the test half, monthly. Tier 1, spent: read for check 3.16 today by wold as it is. This is one more look, and is counted in checks/results/looks.txt. Data from the UK National River Flow Archive, under its own terms"
+    can tell: "whether the gain in the build rivers' months holds on others, and whether it lies where named ground is, as it must if the layer is the cause"
+    cannot tell: "water in the soil. Anything that hurries autumn's water would look the same. The rivers have people, drains and pumps"
+    plain guess: "the same months for all rivers, from the build half"
+    mark: "the middle river's months nearer than without it in 90 % of redrawn 50 km squares; summer's share of the year not worse by more than 0.01; and more gained on rivers with over half their basin named tight than on those with under a fifth. Whether it beats the plain guess is told beside, for wold as it is does not"
+
+harm, told and not judged but for one line:
+  what: "one square in 16 of Britain: the share of dry land off the river with water within 40 cm from December to March of the average year, with and without, by kind of ground and by region, beside the share of building pits that are gleyed"
+  mark for sane: "on each kind of named ground with 20 pits or more, wold's wet share within 0.2 of the pits' gleyed share"
+
+forecast:
+  pits: "0.64 with, 0.60 without, the name alone 0.65. FAILS against the name. On named ground no better than luck, for one leak for all leaves only rain to tell pits apart, and gley does not follow rain"
+  stations: "FAILS. The topsoil is full for a tenth of winter on named ground, and the layer says two thirds"
+  rivers: "PASSES. Months 0.21 to 0.18, summer a little nearer, the gain two times as great where over half is named. Still behind the same months for all"
+  harm: "wet ground from a tenth of Britain to four tenths. Too much: over 0.8 of named ground, for 0.55 of pits gleyed; worst in the wet west and Scotland, where any leak of 1.5 mm a day is outrun by winter's rain. Not sane by the mark"
