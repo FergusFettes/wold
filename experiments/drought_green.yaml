@@ -1,0 +1,42 @@
+# Does ground with water near below stay greener in a drought? Seen from Sentinel-2 at the 420 Dutch wells already opened (dutch_table_wells.csv of exp/dutch-table). Label: building. For wold#35
+status: building
+question: "in a dry summer, does ground with water near below stay greener than ground of the same kind with water far below? If so, drought greenness could map springs and wet slope feet in Britain"
+run: |
+  uv run --with pyogrio python experiments/drought_green_get.py cover WELLS.csv
+  uv run python experiments/drought_green_get.py scenes     then clear WELLS.csv, then cells
+  uv run python experiments/drought_green.py look     then wells, then score     (DUTCH=the dutch-table worktree, at 6da4488)
+inputs:
+  greenness: "Sentinel-2 surface reflectance, red and near infrared at 10 m, from the open store sentinel-cogs on AWS, listed by Element 84's Earth Search. No account. Contains modified Copernicus Sentinel data 2017 to 2023; free and open, source to be named. Small windows round each well"
+  parcels: "BRP Gewaspercelen 2017, 2018, 2021, 2022, by RVO through PDOK, public domain. 2023's file is 3 GB and was left"
+  land cover: "TOP10NL terrain, Kadaster, CC BY 4.0"
+  levels, heights over water, soil, weather: "read from the dutch-table worktree as they stand there. No other level is opened. The soil map's water table classes are not opened"
+
+fixed before any greenness was read:
+  dry weeks: "by KNMI's rain less evaporation over the 60 days before: driest on 7 August 2018 and 30 August 2022. Weeks taken are 15 July to 14 August for 2018, 5 August to 4 September for 2022"
+  ordinary years: "2017, 2021, 2023, in the same weeks. 2019 is left out, for it was dry too, 243 mm short by September. 2023 was dry until mid July"
+  measure: "greenness is (near infrared - red) / (near infrared + red). Mean over the 10 m cells within 40 m of the well that hold its own cover, 5 m inside the edge of their field, eight cells or more; mean over clear days, up to four in each year's weeks. The drought's less the mean of the ordinary years', then less the middle of its cover, then the mean of the two droughts, or the one there is"
+  clear: "the image's own classes call all of 100 m about the well plants or bare ground. Two such days in the drought, one in each of two ordinary years"
+  covers: "farm grass: booked as lasting grass in all four years. Heath and rough grass: heath, nature's grass, or grass on the map that no farm books, so verges and parks too. Wood: on the map and never booked. The well's cover is the one with most cells"
+  wells: "those dutch-table keeps, by its own rules. Clay is told apart, for a screen under clay reads the pressure beneath and not a table"
+  summer depth: "June to September of the mean year, 1991 to 2024, as dutch-table has it; not the drought's own, for many records end earlier"
+  baselines: "height over the nearest mapped water, topsoil and peat by the soil map, greenness of the ordinary years alone. Depths are foretold by a line set on the other half of the squares"
+
+seen before the forecast:
+  wells: "no clay beneath: 18 farm grass, 63 of 67 heath and rough grass, 48 wood with days enough. Over clay 26, 30, 17"
+  depths: "summer water on heath and rough grass over sand lies at 0.26 to 2.43 m, 5 to 95 %, 1.25 in the middle; 73 % within 1.5 m. Farm grass 0.73 to 1.98, 75 %. So the wells hold few truly dry places, and always saying 'within' is right three times in four"
+  the scorer: "finds a planted signal of 0.15 of greenness a metre over noise of 0.06, and does not find one of 0.05. No greenness has been set beside a level"
+
+marks, on grass of both kinds with no clay beneath:
+  adds: "once height over water, soil and kind of grass are given, greenness kept still goes with nearer water: rank order 0.2 or more, and its nine-in-ten range over squares above 0"
+  use: "a line with greenness kept says 'summer water within 1.5 m' rightly at 0.03 more of the wells than height and soil do"
+  sinks: "neither holds"
+
+forecast:
+  by itself: "greenness kept goes with nearer water, rank order 0.2 to 0.3 on grass and 0.1 or less on wood, whose roots go deep"
+  given height and soil: "0.1 to 0.15 on grass, its range across 0. The first mark is MISSED"
+  use: "adds 0 to 0.02. The second is MISSED"
+  height over water: "0.4 to 0.5 by itself, better than greenness in every cover"
+  ordinary greenness: "as good as the drought's change or nearly: wet rough ground differs in its plants every year"
+  soil: "peat stays greener and lies wetter, so much of the raw signal goes once peat is given"
+  irrigation: "cannot be seen from this measure by itself. Its sign would be farm grass that shows no order with depth while rough grass, which nobody waters, does. 18 farm wells are too few to be sure"
+  so: "expected to SINK, by a weak signal among few wells and a narrow range of depths, not by proof of none"
