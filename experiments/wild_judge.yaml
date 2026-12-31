@@ -1,0 +1,49 @@
+# Is the 14.5 degC line warmth, or people? Bogs already grown, judged on ground that few people settled. Label: building
+status: "FROZEN 31 December 2026: classes, marks, code and forecast, before any mapped peat was read by this script"
+from: "hillwater's naturalist: mapped peat on wet gentle ground falls with warmth and with how lived-in the land is. wold is a Britain without people, judged against a map with people in it"
+data: "build squares of the peat map alone, open and read many times. Entries of OS Open Names, Open Government Licence: postcodes, named roads and settlements within 3 x 3 km. Today's, not the past's"
+run: |
+  uv run python experiments/wild_judge.py lived NAMES OUT     then count, made, and score OUT national | sample | places | steep, side by side
+the line: "laid over: bog is struck out where today's warmest month is over 14.5 degC. No bog was grown under it"
+sets:
+  national, 95,654 build squares: "nation-sea-open, the usual rules, warmth; nation-washes, the same with washing, on the store with its coast rain mended"
+  7,971 squares: "usual rules and bogs in five parts, by warmth, by the sun, and by the sun with mapped burns"
+not blind: "the naturalist's table was read first: on wet gentle ground of no entries peat is mapped on 42 % of squares at 14.5 to 15.5 degC for 61 a degree cooler, 0.69; at 13 entries or more 3 for 20. And that the line helps over all squares (thin_floor.yaml)"
+
+counted before the freeze:  # no mapped peat. Slopes of 20 degrees and more, 1,924 squares, are told apart
+  nation-washes, squares, bog, bog over the line: {"0": [14909, 11751, 285], 1 to 3: [10597, 5536, 792], 4 to 12: [16024, 4167, 2012], 13 or more: [52200, 5184, 4415]}
+  so: "on empty ground the line can touch 2 bogs in 100, and on settled ground 85. It can hardly move the lead on empty ground, right or wrong. So the line is judged by the squares it strips, not by the lead"
+  leads: "bog covers 79 % of empty squares, so most of it lies on the wettest ground by need. The most a perfect map could lead by is told beside each lead"
+
+measures:
+  lead: "share of bog that is mapped, less that of the wettest ground in equal amount in the same class. The line's bog is also set against the wettest COOL ground"
+  floor: "the same amount of bog laid by lot among squares of like rain and slope in the class, worked out exactly"
+  cut: "mapped share of what the line strips, less that of as much bog stripped from the driest end"
+  ratio: "mapped share of bog over the line against bog up to a degree under it, at the same rain and slope. 1: warmth does nothing. This part tells warmth from people, as the class holds people still"
+  ranges: "nine in ten, 400 draws of whole 50 km blocks"
+breaking the circle:  # people shun bogs, so an empty square is partly empty for its peat
+  ring: "class by entries 3 to 7 km off, the square's own 5 x 5 km left out"
+  like ground: "class by the entries that dry ground, under 150 mm to spare, holds at the same warmth, slope and ring. No blanket bog kept people off that"
+  common land: "would help, as enclosure drew a line across like ground. Not on disk, not fetched, licence not looked up"
+
+marks, on nation-washes:
+  1, better on empty ground: "lead over the wettest on no entries less that on 13 or more, range above 0"
+  2, warmth or people: >
+    WARMTH IS REAL if the ratio on no entries is 0.67 or less and its range is under 1. PEOPLE if it is over 0.67 there and 0.67 or less on 13 or more. Else UNDECIDED.
+    It must come out alike by both ways of breaking the circle, or it is told as leaning only
+  3, the judge may stand beside the full score: "on 0 to 3 entries the lead's range is 8 points wide or less, a perfect map could lead by 5 or more, and mark 2 comes out alike by the ring"
+what the marks can tell:  # `made`, 25 made-up maps each, nation-washes, blocks unlike one another
+  warmth does nothing: "ratio on empty ground 0.99, never under two thirds; clear under 1 in 4 of 100"
+  leaves two thirds: "0.65; under two thirds in 64 of 100, a toss-up, as it must be at the mark"
+  leaves a third: "0.35; always"
+  care: "on 0 to 3 entries the ratio reads under 1 in 40 of 100 maps where warmth does nothing, as people differ inside the class. So that class is told and not judged. The cut wins only where warmth takes two thirds or more"
+
+forecast:
+  1: "NOT MET. Lead +2 on empty ground and +1 on settled, for bog fills the empty ground"
+  2: "ratio 0.72 (0.55 to 0.9) on empty ground, 0.25 on settled: PEOPLE by the letter, but near the mark. By the ring 0.6: so leaning only"
+  the line on empty ground: "strips bog of which 45 % is mapped. No better than stripping the driest. The lead moves by under half a point"
+  the line on settled ground: "the lead up by 8 points, and the cut wins"
+  over lot among like rain and slope: "+1 to +3 everywhere: little place beyond rain and slope"
+  3: "range and room met; alike by the ring in doubt"
+  steep: "bog on 85 %, mapped on 11; the lead near 0"
+  sun and warmth: "the sun's sets lead less on empty ground, by a point"
