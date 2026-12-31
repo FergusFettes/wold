@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
-import one_table as ot  # noqa: E402
+import one_table as ot
 
-from wold import rivers  # noqa: E402
+from wold import rivers
 
 RNG = np.random.default_rng(3)
 AREA = np.repeat(np.arange(30), 5)

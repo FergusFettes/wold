@@ -127,7 +127,7 @@ def story(month, area, tell=print) -> dict[str, bool]:
         gain = {s: month[s, "map's rule"] - month[s, plain] for s in SOILS}
         g, h, x = (drawn(v, area) for v in (gain["grass"], gain["honest"], gain["honest"] - gain["grass"]))
         tell(f"  map's rule less {name}: " + "; ".join(f"{t} {a:+.3f} ({b:+.3f} to {c:+.3f})" for t, (a, b, c) in (("on grass", g), ("on the honest soil", h), ("the second less the first", x))))
-        out[name] = g[2] < 0 and h[2] >= 0 and x[1] > 0
+        out[name] = bool(g[2] < 0 and h[2] >= 0 and x[1] > 0)
     return out
 
 
