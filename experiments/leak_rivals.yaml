@@ -193,3 +193,29 @@ fourth round:
     forecast: "floors: right on which marks fail, but for low in Wales and England, not foretold as such; Wales 9 foretold for 6.0, Scotland 16 for 13.2"
     care: "one seed for the floors. Wales has 27 squares half deep, so one is 3.7 points of place. Any steady loss of a like size would do what the leak does here"
     cost: "4 growths of 16,163 fifths, 55 minutes on 3 processes of a busy machine"
+
+what would show that a self-sealing floor is a true mend:  # written before any result of exp/leak-range was seen; that branch not opened. Deep bog as above, building squares
+  the fear: "peat that shuts its own floor holds more water and so grows more peat. That gives more bog almost anywhere, and any amount can be had by turning one number"
+  held against: "RIVAL A, the same floor with a steady leak and no sealing, its leak turned until it grows the same amount in Great Britain. RIVAL B, rain drained by slope, in equal amount. Not against today's default alone"
+  0 set first: "how the floor closes with depth comes from measured conductivity, one curve for every nation and rock, committed before a peat map is read. Three seeds, both `mapped` and `undug` streams. If the curve was turned to fit bogs, stop here: not shown"
+  1 nations, all at once: "England 2.7 to 4.4 % (mapped 3.4), Wales 8 or less (4.5), Scotland 18 to 28 (23.0). No arm yet does it. A wrong mend lifts all three together, Wales most"
+  2 hills apart from the rest: "never-ploughed squares: England 22 % or more (mapped 30.3, now 14.2), Scotland 18 or more (23.9, now 13.0), Wales 7 to 13 (9.8). The rest: England 3 or less (2.0), Wales 8 or less (2.4, now 12.2), Scotland 26 or less (22.5, now 27.9). A wrong mend fills the lowland first, where bog is already too much"
+  3 slope and rain: "nine cells, mean slope under 4, 4 to 8 and over 8 degrees by thirds of spare rain. Where 5 % or more is mapped on 100 squares, grown is between 0.6 and 1.7 of it; where under 2 % is mapped, under 3 % is grown. A wrong mend fills flat wet cells and leaves steep wet ones empty"
+  4 tightness: "at like rain, slope and warmth, peat is mapped 0.84 (0.64 to 1.09) times as often on till as on bare fast rock, and 1.30 times on slow rock as on fast. wold's own bogs gave 4.03 on till. The mend brings wold's to 2.0 or less. And bog stands on ground not called tight, at least as much as the squares' peat cannot fit elsewhere (fifth round, below). A wrong mend thickens bog on tight ground alone and keeps the 4"
+  5 place: "3 points or more right over RIVAL A over all squares, 5 % bound over 0, and no nation worse; never behind RIVAL B in Scotland"
+  6 depth: "a floor that closes gives two states, bare or deep, with little between. Of English ground over 0.3 m, the share under 0.5 m is within half to twice the mapped share. A wrong mend heaps bogs just over the line they are counted from"
+  7 memory: "started with 0.3 m of peat everywhere, the amount in no nation moves by over 2 points. If it does, the start decides and not the climate"
+  8 a sham: "the same closing by the clock, not by the peat, each age given the mean leak the true arm has then. The true arm beats it by 2 points of place. If not, peat's sealing is not what did it"
+  verdict: "TRUE if 0, 1, 2, 4 and 5 hold and at most one of 3, 6, 7 and 8 fails. NOT A MEND if 4 or 5 fails, whatever the amount. Anything between is not shown. If the maker cannot run 7 or 8, I count them as failed"
+
+fifth round:
+  asked: "how much of the missing hill peat stands on ground not called tight, and why tight ground falls short; Wales, rough against farmed at like July"
+  how much is on free ground: "gross missing is mapped less grown, on squares where that is over 0. The map does not say where in a square peat lies. CERTAIN on free ground: mapped peat over the tight share. EVEN: the missing spread evenly over what grew none. MOST: the lesser of missing and free share. By `mapped` streams, seed 0, all squares and never-ploughed ones"
+  shut everywhere: "the saved growth of every fifth on shut ground says what is left if the free ground were shut"
+  why the rest falls short: "1,500 random fifths of never-ploughed squares, all shut, grown again with one change: rain up 10 %; evaporation down 20 %; sideways flow 0.81 m a day for 6; growth as if 2 degrees warmer, rot as it is; 0.3 m of peat at the start; no peat washed out. Compared fifth by fifth, by nation"
+  Wales: "LandIS building borings, rough and farmed by their land use, July over 14.5 and under: peat found, and bog grown on the square each lies in. Counts and shares alone"
+  mark: "a cause is named if it moves deep bog on never-ploughed ground by 3 points or more. Free ground is the whole shortfall if shutting it brings each nation within 3 points of the map"
+  forecast:
+    free: "CERTAIN 25 to 30 % of the missing in each nation, EVEN 60. Not the whole: shut everywhere, England grows 22 for 30, Scotland 19 for 24, Wales 18 for 10"
+    causes: "sideways flow +5, rain +3, evaporation +3, colder growth +3, start +2, washing +1"
+    Wales: "rough ground over 14.5 degrees has 5 % peat for 1 on farmed, and grown is 12 on both: so the surplus is there on rough ground too, about 7 for 11, and farming explains a third at most"
