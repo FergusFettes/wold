@@ -21,3 +21,46 @@ forecast:
   push: "5 % more rain for all time turns a fifth of the 459, 20 % turns over half. A spell of 1,000 years does nearly as much as all time; 200 years does half"
   the 78: "turned no more often than the 381"
   beside: "bogs next door tell the 78 best, by 0.65; slope and wetness hardly, under 0.6"
+
+result:
+  short: "no. In wold wood hardly touches the bogs, standing or going. The sum on paper had the sign wrong too. What sets the missed peat apart is cool summers"
+  wood:  # 600 squares, 175 bogs; the open arm is the release's to the bit
+    broadleaves, gone at 6,000, 4,000 or 2,000: "no bog lost, 1 gained, the same one, while the wood still stood"
+    broadleaves all along: "none lost, 2 gained"
+    closed conifers' leaves, gone at 4,000: "none lost, 3 gained"
+    closed leaves all along, on 2,400 squares (`why`): "none lost of 709, 24 gained"
+    first bogs: "the same to 125 years in every arm. So nothing here for #9"
+  why:
+    water: "closed leaves cost 93 mm a year on the 459, and 8 of them from May to September. In summer what evaporates from leaves is taken off what roots draw, mm for mm. In winter it is a loss, but then this ground is full and sheds it"
+    depth to water in summer: "nearer the top under wood on 51 % of them and deeper on 49 %. Peat gathers by the summer's water, so a few squares at the brink tip, toward bog"
+    not the cause: "shade on snow (24 gained without it as with it) or the order of roots and spill (31 with roots first)"
+    what it rests on: "that a wood's leaves and roots share one sum of asked evaporation, as in felled_rivers.yaml. Were a wood to lose more than short grass in summer, by rough crowns or deeper roots, it would dry the ground then. wold has no such loss, so this says what wold does and not what woods did"
+  push:  # the 459, 78 with mapped peat; turned to bog today, all and of the 78
+    for all time: {2 % more rain: [20, 2], 5 %: [44, 6], 10 %: [86, 15], 20 %: [179, 26], 30 %: [232, 27]}
+    200 years from 4,000 ago: {10 %: [4, 0], 20 %: [42, 1], 30 %: [117, 11]}
+    1,000 years from 4,000 ago: {10 %: [4, 0], 20 %: [51, 5], 30 %: [132, 15]}
+    so: "most of the 459 are far from the brink. No push by water picks the 78: it turns them as often as the rest, or less"
+  beside:  # the chance that a square of the 78 has more of it than one of the 381; 0.5 is none
+    warmest month: "0.14 (0.11 to 0.18): 13.4 degC in the middle against 15.2"
+    rain: "0.60 (0.54 to 0.65)"
+    bogs of the release next door: "0.60 (0.54 to 0.65)"
+    slope: "0.51 (0.46 to 0.57)"
+    way to a stream: "0.48 (0.41 to 0.54)"
+    wet hollow within the square: "cannot be told: the wetness of these squares is 0 throughout, and a square has one slope"
+    under 14.5 degC: "72 of the 78, and 115 of the 381. That line is BLANKET_WARMEST, from a world map, known and tried in thin_floor.yaml"
+  laid over the counts of brink_bogs.py, a look after the fact:  # 2,400 squares, 375 with peat: named, right, missed
+    release: "709, 40 %, 88"
+    release, cool ground alone: "507, 53 %, 108"
+    a bog at the start: "1,168, 31 %, 10"
+    a bog at the start, cool ground alone: "694, 49 %, 36"
+    cool ground, no peat grown: "784, 44 %, 32"
+    so: "a bog at the start on cool ground names as many as the release and is right more often, but cool ground by itself does nearly as well. thin_floor.yaml came to the same. Today's warmth, not that of each century"
+not done: "histories against the map, and the date of felling from a source. The brief stops at a push that is too small, and this one is nearly none"
+
+against the forecast:
+  wrong:
+    - "the paper: wood is not always drier. In summer, which counts, it is as wet, and it can tip a square to bog"
+    - "wood: said no bog gained and up to a tenth lost; none is lost and 1 or 2 in 600 gained"
+    - "push: said 5 % more rain turns a fifth and 20 % over half; it is 10 % and 39 %. Said a spell of 1,000 years does nearly as much as all time; it does a third as much at 20 %"
+    - "beside: said bogs next door tell best, by 0.65; it is warmth"
+  right: "a push by water turns the 78 no more often than the 381; slope tells nothing"
