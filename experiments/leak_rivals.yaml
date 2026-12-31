@@ -296,3 +296,16 @@ sixth round, results:  # seed 0, mapped streams, shut tight ground; ranges by 50
     cores: "alone +13 % a degree over 4 degrees and 28 over all. With by_plant -1 and 14, and by warmth 6, 43, 57, 70, 70 for the cores' 25, 38, 52, 60, 62 at 5 cm; 6 to 7 cm would match from -3 to 12 degrees"
     care: "moss is about half of a bog's growth; its authors say the few cold sites pull the line; the 7 degrees is mine; looked at after the table was seen. The 68 kept cores are its judge, once the rule and water depth are frozen"
   slips: "a search for bog water depths showed figures from Howson 2021, which is shut (sealed register, wooded bogs). Not opened, not used"
+
+seventh round:
+  asked: "make the growth law ready to freeze, without freezing it: more sources of moss and of shrub and sedge growth against warmth; a sourced yearly mean of the water in living bogs; whether nought at 0 degrees bites in the past; a script for the kept cores, tested on the build half"
+  how sources are chosen: "every open one found by quantity, whatever it says, with rows of Britain and Ireland dropped by a filter before any is looked at. Slopes are taken over the yearly mean, as % a degree at 5 degrees, and told as a spread. None is dropped for what cores or Scotland's map would like"
+  rule for the law, set before the sources are read: "level at 7 degrees as wold has it. Shape for moss, 55 % of growth, the middle of the moss slopes; for other plants, 45 %, the slope of their own source, and moss's where there is none. If the slopes straddle nought and 15 % a degree, the law is not ready and I say so"
+  rule for the water: "the middle of yearly means of living bogs abroad, each site once, the range beside. Growing-season means and depths from hummock tops are marked and kept apart. The law is then run at that depth and not at 5 cm. If its level at 7 to 12 and at 4 to 7 degrees is off by over a third there, the law does not work as it stands"
+  marks for the kept cores: "slope of wold at the cores' own sites and warmth, 0 to 15 % a degree, taken as wold less nothing: all sites over which wold holds peat, and none may hold nought; level, the middle gain over all sites within a third of the cores' middle; added, over 4 degrees the slope of wold within the 5 to 95 % range of the cores' own"
+  forecast:
+    sources: "moss 3 to 10 % a degree at 5; shrubs and sedges 0 to 10, few"
+    water: "middle 12 to 20 cm in the yearly mean, range 0 to 35"
+    level: "at 15 cm by plant with the new law, some 25 g at 4 to 7 degrees for the cores' 60: FAILS by over a third. So the law as proposed works only wet"
+    past: "yearly means of 0 or less reach Scotland's high squares before 11,000 years ago and in few or no squares after"
+    script: "old law: slope over 100 %, nought at half the sites, FAILS all"
