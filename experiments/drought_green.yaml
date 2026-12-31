@@ -1,0 +1,81 @@
+# Does ground with water near below stay greener in a drought? Seen from Sentinel-2 at the 420 Dutch wells already opened (dutch_table_wells.csv of exp/dutch-table). Label: building. For wold#35
+status: building
+question: "in a dry summer, does ground with water near below stay greener than ground of the same kind with water far below? If so, drought greenness could map springs and wet slope feet in Britain"
+run: |
+  uv run --with pyogrio python experiments/drought_green_get.py cover WELLS.csv
+  uv run python experiments/drought_green_get.py scenes     then clear WELLS.csv, then cells
+  uv run python experiments/drought_green.py look     then wells, then score     (DUTCH=the dutch-table worktree, at 6da4488)
+inputs:
+  greenness: "Sentinel-2 surface reflectance, red and near infrared at 10 m, from the open store sentinel-cogs on AWS, listed by Element 84's Earth Search. No account. Contains modified Copernicus Sentinel data 2017 to 2023; free and open, source to be named. Small windows round each well"
+  parcels: "BRP Gewaspercelen 2017, 2018, 2021, 2022, by RVO through PDOK, public domain. 2023's file is 3 GB and was left"
+  parcels, from where: >
+    https://service.pdok.nl/rvo/gewaspercelen/atom/downloads/brpgewaspercelen_definitief_YEAR, .zip for 2017 and 2018 (unzip it), .gpkg for 2021 and 2022. Put in out/green as brp_YEAR.
+    sha256 of 2021 e47a98dd04cf, 557,543,424 bytes; of 2022 eea4c3efe331, 882,376,704 bytes. Both removed after use, 31 December 2026, and still there to fetch
+  land cover: "TOP10NL terrain, Kadaster, CC BY 4.0"
+  levels, heights over water, soil, weather: "read from the dutch-table worktree as they stand there. No other level is opened. The soil map's water table classes are not opened"
+
+fixed before any greenness was read:
+  dry weeks: "by KNMI's rain less evaporation over the 60 days before: driest on 7 August 2018 and 30 August 2022. Weeks taken are 15 July to 14 August for 2018, 5 August to 4 September for 2022"
+  ordinary years: "2017, 2021, 2023, in the same weeks. 2019 is left out, for it was dry too, 243 mm short by September. 2023 was dry until mid July"
+  measure: "greenness is (near infrared - red) / (near infrared + red). Mean over the 10 m cells within 40 m of the well that hold its own cover, 5 m inside the edge of their field, eight cells or more; mean over clear days, up to four in each year's weeks. The drought's less the mean of the ordinary years', then less the middle of its cover, then the mean of the two droughts, or the one there is"
+  clear: "the image's own classes call all of 100 m about the well plants or bare ground. Two such days in the drought, one in each of two ordinary years"
+  covers: "farm grass: booked as lasting grass in all four years. Heath and rough grass: heath, nature's grass, or grass on the map that no farm books, so verges and parks too. Wood: on the map and never booked. The well's cover is the one with most cells"
+  wells: "those dutch-table keeps, by its own rules. Clay is told apart, for a screen under clay reads the pressure beneath and not a table"
+  summer depth: "June to September of the mean year, 1991 to 2024, as dutch-table has it; not the drought's own, for many records end earlier"
+  baselines: "height over the nearest mapped water, topsoil and peat by the soil map, greenness of the ordinary years alone. Depths are foretold by a line set on the other half of the squares"
+
+seen before the forecast:
+  wells: "no clay beneath: 18 farm grass, 63 of 67 heath and rough grass, 48 wood with days enough. Over clay 26, 30, 17"
+  depths: "summer water on heath and rough grass over sand lies at 0.26 to 2.43 m, 5 to 95 %, 1.25 in the middle; 73 % within 1.5 m. Farm grass 0.73 to 1.98, 75 %. So the wells hold few truly dry places, and always saying 'within' is right three times in four"
+  the scorer: "finds a planted signal of 0.15 of greenness a metre over noise of 0.06, and does not find one of 0.05. No greenness has been set beside a level"
+
+mended after the forecast and before any level was set beside a greenness:
+  offset: "15 scenes of August and September 2022 are flagged as still holding the 1,000 that newer makings add. Taking it off put red under 0 on 98 % of their cells and near infrared over wood at 0.20 where all other images have 0.29. So the flag is wrong, and nothing is taken off"
+  download: "each scene is kept as it lands, over 8 lines and not 12. The same cells and days"
+
+marks, on grass of both kinds with no clay beneath:
+  adds: "once height over water, soil and kind of grass are given, greenness kept still goes with nearer water: rank order 0.2 or more, and its nine-in-ten range over squares above 0"
+  use: "a line with greenness kept says 'summer water within 1.5 m' rightly at 0.03 more of the wells than height and soil do"
+  sinks: "neither holds"
+
+forecast:
+  by itself: "greenness kept goes with nearer water, rank order 0.2 to 0.3 on grass and 0.1 or less on wood, whose roots go deep"
+  given height and soil: "0.1 to 0.15 on grass, its range across 0. The first mark is MISSED"
+  use: "adds 0 to 0.02. The second is MISSED"
+  height over water: "0.4 to 0.5 by itself, better than greenness in every cover"
+  ordinary greenness: "as good as the drought's change or nearly: wet rough ground differs in its plants every year"
+  soil: "peat stays greener and lies wetter, so much of the raw signal goes once peat is given"
+  irrigation: "cannot be seen from this measure by itself. Its sign would be farm grass that shows no order with depth while rough grass, which nobody waters, does. 18 farm wells are too few to be sure"
+  so: "expected to SINK, by a weak signal among few wells and a narrow range of depths, not by proof of none"
+
+result:  # `score`. Rank order of greenness kept with nearer summer water, nine in ten over squares drawn again
+  seen in the images: "grass browned by 0.24 in 2018 and 0.14 in 2022, heath and rough grass by 0.09 and 0.04, wood not at all. The two droughts agree on which place browns: 0.73 on rough grass, 0.48 on farm grass, 0.25 in wood"
+  by cover, no clay beneath:  # wells; greenness by itself; height over water by itself; greenness with height and soil given
+    grass, both kinds, THE MARK: [81, "0.21 (0.01 to 0.43)", "0.53 (0.38 to 0.65)", "-0.03 (-0.25 to 0.21)"]
+    heath and rough grass: [63, "0.24 (-0.02 to 0.48)", "0.57 (0.38 to 0.70)", "-0.04 (-0.28 to 0.19)"]
+    wood: [48, "0.49 (0.16 to 0.72)", "0.62 (0.45 to 0.75)", "0.48 (0.08 to 0.73)"]
+    grass on sandy topsoil: [60, "-0.09 (-0.30 to 0.19)", "0.48 (0.36 to 0.58)", "-0.12 (-0.33 to 0.19)"]
+    farm grass: "18 wells, too few"
+  over clay: {grass: [56, "0.29 (0.04 to 0.42)", "0.69 (0.49 to 0.74)", "0.23 (0.03 to 0.43)"], wood: "17 wells, too few"}
+  right on summer water within 1.5 m:  # share of wells, squares of one half told by the other
+    grass: {always yes: 0.77, soil: 0.68, height: 0.75, ordinary greenness: 0.77, drought greenness: 0.75, "height, soil": 0.70, "height, soil, drought greenness": 0.69}
+    wood: {always yes: 0.67, soil: 0.67, height: 0.85, ordinary greenness: 0.67, drought greenness: 0.62, "height, soil": 0.79, "height, soil, drought greenness": 0.79}
+    greenness adds: "grass -0.01 (-0.03 to 0.00), wood 0.00 (-0.10 to 0.09)"
+  ordinary greenness by itself: "0.00 on grass, 0.05 in wood: tells nothing"
+verdict: "both marks MISSED. On grass, drought greenness adds nothing to height over water and soil. It SINKS as a witness for wold#35 on grass"
+soil or water, can they be parted: >
+  In part. On sandy topsoil alone, 60 wells, near water does not keep grass greener: those with water within 1.5 m browned a little more, 0.06 below the middle for 0.01. So the raw 0.21 on grass is peat: peaty wells kept 0.06 more green, and 18 of the 20 have near water.
+  On peat the two cannot be parted, as almost no peaty well is deep
+irrigation: "not seen, and not ruled out. Farm grass, 18 wells, browned most of all, so watering cannot be the rule there. Its order with depth, 0.19, is as weak as rough grass's"
+after, chosen with the result in sight:  # `after`
+  grass: "the same for 2018 alone, 2022 alone, the droughts' own depths, height over water 3 m or wider, and dry tubes counted as deepest: between -0.09 and 0.07 with height and soil given"
+  wood: "0.32 (-0.19 to 0.64) in 2018 and 0.41 (0.16 to 0.54) in 2022; 0.36 to 0.59 with each square left out; 0.52 (0.12 to 0.79) on sand"
+  wood is a lead and no more: "one of seven groups looked at, 48 wells in 15 squares, foretold at 0.1. The change is tiny, 0.06 down to 0.04 up, and kinds of tree are not told apart: pine stands on dry sand and alder and willow in wet ground. It adds nothing to saying where water is within 1.5 m"
+  to test it: "other wells in wood, with the kind of tree known. None is asked for here"
+limits:
+  - "81 wells, and 77 % have water within 1.5 m. Planted signals of 0.15 of greenness a metre are found and of 0.05 are not. So a weak effect may be there; one strong enough to map with is not"
+  - "summer depth is the mean year's. The wells are Dutch, flat and mostly ditched. A spring on a British slope is another thing, but it was to be shown here first"
+  - "rough grass takes in verges and parks"
+against the forecast:
+  right: "both marks missed; 0.21 by itself on grass; height 0.53, better in every cover; peat carries the raw signal; it sinks"
+  wrong: "wood, 0.49 for 0.1 or less. Ordinary greenness is no use at all, where I had it nearly as good. Given height and soil, grass has -0.03 and not 0.1 to 0.15"
