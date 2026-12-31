@@ -1,0 +1,162 @@
+# The engine option told below was not merged, because it made the five British floodplains worse in summer and mended nothing on the Dutch wells.
+# It is `table_first` in engine commit 46532d6, on branch feat/table-first. `wells`, `tubes` and `forest` of table_first.py run only there; `sun`, `climb` and `ridges` run anywhere
+# Carrying the two causes of the late Dutch table towards the engine. Label: building. Follows one_store.yaml
+# No new level is read: the same 500 opened wells, 22 squares
+
+sun:  # part A. out/dutch/table_first_sun.txt
+  question: does wold's own evaporation by the sun (Penman-Monteith, FAO-56) mend December and the peak month as Makkink's did?
+  inputs: "KNMI daily warmth, coldest and warmest hour, hours of sun, damp and wind, by month, from the nearest station with 25 days of each. Free with the source named"
+  mm_a_month:  # January to December, mean over the wells, 1988 to 2024
+    warmth:  [9, 12, 27, 48, 84, 107, 121, 107, 71, 44, 20, 10]   # 658 a year
+    sun:     [10, 17, 38, 65, 95, 104, 109, 94, 58, 32, 13, 8]    # 645
+    Makkink: [8, 16, 36, 62, 89, 96, 99, 84, 53, 28, 12, 6]       # 588
+  by_season: "July to December has 57 % of the year's evaporation by warmth, 49 % by the sun, 48 % by Makkink. The sun's year is 57 mm higher than Makkink's"
+  drains_frozen:  # mean error m, June, December, peak month right, swing over measured
+    slice 2's rule, warmth:  [0.463, -0.24, 0.17, 0.59, 0.78]
+    slice 2's rule, Makkink: [0.464, -0.24, 0.01, 0.76, 0.68]
+    slice 2's rule, sun:     [0.458, -0.18, 0.09, 0.71, 0.78]
+    table first, warmth:     [0.459, -0.06, 0.11, 0.76, 1.01]
+    table first, Makkink:    [0.456, -0.04, -0.04, 0.83, 0.92]
+    table first, sun:        [0.456, 0.01, 0.02, 0.83, 1.01]
+    line:                    [0.426, 0.00, 0.00, 0.87, 1.00]
+  drains_set_again: "table first, sun: 0.458, less the line +0.032 (+0.01 to +0.05), the same leans and peak. With the table drawn by the curve 0.460"
+  answer: >
+    YES with the table drawn first: December and the peak month come as right as with Makkink. By itself the sun does about half of what Makkink does for December (+0.09 for +0.01) since its year asks for
+    57 mm more, and gets the peak month right at 71 % of wells for 76. The profile the engine has will do; Makkink is not needed
+
+ridges:  # part C, a lead only. out/dutch/table_first_ridges.txt. Table first, by Rawls's curve, Makkink; one number set, and the ditch's cut, with squares left out
+  question: "does high ground mend if the slow drain slows as distance squared?"
+  columns: [mean error m, less the line, "error over 3 m, 24 wells", lean there, "error 1 to 3 m, 223 wells"]
+  one number for all:            [0.460, "+0.034 (+0.02 to +0.05)", 1.45, +1.42, 0.44]
+  by width of the ridge squared: [0.488, "+0.062 (+0.03 to +0.10)", 1.53, 0.00, 0.49]
+  as a strip, by the well's place: [0.485, "+0.060 (+0.03 to +0.10)", 1.43, -0.07, 0.50]
+  line:                          [0.426, "", 1.03, +0.68, 0.40]
+  answer: >
+    NO. The lean on high ground goes, so wide ridges do stand wetter than one number says. But the error there stays, 1.4 to 1.5 m, so it is right on average and wrong at each well, and the ground
+    at 1 to 3 m gets worse. Half the width comes from the length of main water within 500 m and is capped at 2 km, which is poor on high ground
+
+tried: "5 new rules (three with the sun, two for ridges). With the 35 before, 40 on wells that overlap. 44 with `second_arm`"
+engine:  # part B. Written 31 December 2026 from the code at 20202cf, before any of the option is written. The code waits for perch-fix
+  option: "`Engine(table_first=True)`, off by default. No fitted number"
+  now:  # core.py `_months`, and water.py
+    order: >
+      Each step the soil gives first (`simple`, `detailed`, `over_layer`), and water rises only for what demand is left: rise = min(reach, demand - soil's). `reach` is `rise_max` from the level as the step
+      begins to the soil's foot, and without end where the level is within the soil
+    refill: "rising water never wets the soil (GAP 10). Only soil that stands under water held on a floor takes water back (`_taken_back`)"
+    limits: "reach is cut to the water held, where it is held on a floor; and to what the stream has left, under a bank at the river's own level. Elsewhere the stream's limit falls on the table as a whole, after the step"
+  what_the_option_does:
+    1: "demand that the step's rain does not meet is met from the table, up to `reach`; then from the soil"
+    2: "reach that is left over wets the soil, the lower layer first, up to what the soil lacks. Rain then fills what is still lacking, and the rest drains"
+    3: "both count as `risen`, so every cut of `reach` still holds, and the stream's purse pays for both"
+  what_follows_from_the_code:
+    same step, same water: "from the same stores a step gives plants min(demand, reach + soil's) under either rule with one store, and close to it with two. Only the store that pays changes. Trees gain by the soil water kept for later, and by a lower table, which loses less to the stream and draws more from it"
+    within the soil: "a level inside the soil gives without end, so the table pays for all until it falls below the soil's foot. The foot is 1.45 m on level ground, which is deeper than most grass roots"
+    held floodplains: >
+      Their floor lies at the soil's foot, so held water is ALWAYS within reach. It will be drawn to the last before the soil gives any. Silt loam holds 0.08 of 1.5 m, some 120 mm, about a dry summer's shortfall
+  differs_from_the_column_of_one_store:
+    level: "one table for a 1 km cell, 45 days and no ditches, for a level at the well with two drains"
+    ground: "on the opened Dutch wells 55 % of a cell is floodplain, whose drainage does not reach the table, and 58 % of the first list's wells lie on it. The score reads the cell's table, not the held water; both will be given"
+    steps: "4 a month in the release for 20. A month's 120 mm drawn in 4 steps from clay, yield 0.02, is 1.5 m a step"
+    soil: "one store that gives by its fullness (`simple`), or two layers; the column gave in full until half was gone"
+  care_in_the_code:
+    steps: "a step may take from a table no more than brings it to the depth where it can no longer give that much, worked backward in time. Without this 4 steps and 320 will not agree"
+    layer: "with `split_soil`, water on the layer wets the soil over it only, and the table the soil below only"
+    order: "perch-fix is moving `_taken_back` and `_drained` into the step. Climbing water must go before `_taken_back`, so that the same want is not filled twice"
+    moss, rain passed (`passes`), soil "off": "moss dries by the level as now; `passes` meets a fuller soil, so more rain passes; with no soil the option does nothing"
+  tests:
+    - "off: every array equal, bit for bit, to the engine before; scripts/same.py; `--split` cuts the same"
+    - "table far down (reach nil): the option changes nothing"
+    - "table at the root foot, and just under it: the table pays first, the soil stays full, `risen` is never over `reach`"
+    - "table within the soil: the soil dries only once the level is below its foot"
+    - "a dry soil over a near table is wetted with no demand, by no more than it lacks"
+    - "water on a layer, with and without split_soil, with perch-fix's options on and off"
+    - "a stream with little: banks and table at `limited` and `lent` take no more than the purse; an empty stream lends nothing"
+    - "4 against 320 steps on sand, silt loam and clay: levels within 0.05 m, evaporation within 2 %"
+    - "balance to 1e-7 for soil simple, fine and detailed, each table level, flat and sloped, downhill on and off"
+    - "scripts/compiled_with.py after the edit; a test that fails on stale code"
+  runs:
+    dutch: "the 500 opened wells through the engine as `dutch_table.wold` does, option by evaporation, warmth and sun. The cell's table, and the held water where the well's ground is floodplain"
+    british: "the five floodplains of 5.4 (Boxford, Robberby, Tarland, Invercauld, Carlisle), as experiments/silt_water.py. All spent. wold's figures are of floodplain squares near by, except at Boxford"
+    forest: "valley floor and floodplain under closed forest: yearly evaporation, the drought index, and what the stream lends, at `simple` and `lent`"
+  forecast:  # before any code
+    dutch, table of the cell: "a small change. Swing 0.35 to 0.50 of measured, from 0.31. Mean error within 0.02 m of today's 0.591. June deeper by 0.02 to 0.10 m. December stays 0.1 m or more too deep with warmth, and mends by under 0.1 m with the sun"
+    dutch, peak month: "right at 75 to 82 % of wells, from 77. The engine has no quick drain, so slice 3's gain does not all carry over"
+    british, summer: "WORSE. Held water 0.9 to 1.3 m down, for 0.5 to 0.9 today and 0.2 to 0.9 measured. Mean miss over the five 0.4 to 0.6 m, from 0.39"
+    british, winter: "within 0.1 m of today, still too wet at three of the five"
+    forest: "evaporation up 0 to 40 mm a year, drought a little less, and the stream lends 10 to 50 % more at `simple`; at `lent` the gain is smaller"
+    if the british summer fails: "the cause to look at first is the reach to the soil's foot, not the order. Nothing will be set to these five sites"
+  second_arm:  # asked by hillwater after the forecast above, and written before any engine code
+    names: "`as written`, the option above. `by reach`: the table gives what water can climb by `eq.rise_max` from its level to the middle of the roots, also when the level lies within the soil"
+    middle_of_the_roots: "0.20 m, ln 0.5 / ln 0.966, the root curve wold has. Nothing new is set. Under grassland's 0.943 it is 0.12 m; the default is not changed here"
+    another_height: >
+      The curve could also be used whole: each slice of roots asks its share and is given what climbs to it. Not made a third arm: where the climb outruns demand, as in silt loam, it gives the
+      same, and in sand it lies between the two arms
+    climb_mm_a_day:  # to 0.2 m, from a level at 0.5, 1 and 1.5 m
+      sand: [26, 0.5, 0.1]
+      loamy sand: [25, 0.7, 0.1]
+      silt loam: [219, 15.5, 4.2]
+      clay: [14, 4.3, 1.3]
+    so: >
+      It does not guard the floodplains. In silt loam water climbs 4 mm a day even from the floor at 1.5 m, about all that a summer day asks. It bites on sand, where it cuts the table off at some 0.7 m
+    seen_in_the_column:  # slice 3's column, not the engine; the 500 opened wells, drains frozen, one yield, sun. out/dutch/table_first_climb.txt
+      columns: [mean error m, June, December, peak month right, swing, evaporation mm a year]
+      soil first, to the soil's foot:            [0.458, -0.18, 0.09, 0.71, 0.78, 634]
+      table first, to the soil's foot:           [0.456, 0.01, 0.02, 0.83, 1.01, 638]
+      table first, to the middle of the roots:   [0.461, -0.13, 0.01, 0.83, 0.76, 609]
+      note: "the peak month and December hold, June is mended by a third only. Four more runs, so 44 rules tried on these wells"
+    forecast:
+      british, summer: "as bad as `as written`: 0.9 to 1.3 m down, within 0.1 m of it at each of the five where the soil is silt loam"
+      british, winter: "within 0.1 m of today"
+      dutch, table of the cell: "less change than `as written`: swing 0.31 to 0.40 of measured, mean error within 0.02 m of today's"
+      forest on a valley floor: "less water than `as written`. On sand it may fall below today's by up to 40 mm a year, for today water climbs to the soil's foot; on silt loam as `as written`"
+    if both fail on the five: >
+      Neither the order nor the reach is then the cause. What is left is that `rise_max` is the pull of DRY soil. Soil that is still damp pulls less, so water and soil should fall together, as in slice 3's
+      one store. That would need the water-holding curve in the engine, and the published curves disagree. It would be a new slice and not a third arm here
+
+engine_result:  # 31 December 2026, engine at 46532d6. All above stands as it was before the code
+  verdict: "built, off by default, and NOT to be turned on. It makes the British floodplains worse in summer, does nothing for the mean error on the Dutch wells, and gives trees next to nothing"
+  option: '`Engine(table_first="foot")` is `as written`, `"roots"` is `by reach`, `"off"` the default'
+  one_change_from_the_plan: "rain fills the soil before climbing water does, not after. The sums are the same unless reach runs out"
+  british:  # five floodplains, grass, 20 steps, warmth. out/dutch/table_first_tubes.txt. Summer and winter, m
+    Boxford:    {measured: [0.18, 0.11], as now: [0.87, 1.15], as written: [1.09, 0.15], by reach: [1.29, 0.44]}
+    Robberby:   {measured: [0.30, 0.15], as now: [0.59, 0.03], as written: [1.06, 0.01], by reach: [1.16, 0.01]}
+    Tarland:    {measured: [0.90, 0.70], as now: [0.47, 0.14], as written: [0.97, 0.14], by reach: [0.98, 0.15]}
+    Invercauld: {measured: [0.77, 0.64], as now: [0.52, 0.11], as written: [1.87, 0.05], by reach: [2.05, 0.07]}
+    Carlisle:   {measured: [0.78, 0.37], as now: [0.49, 0.02], as written: [1.01, 0.01], by reach: [1.22, 0.01]}
+    mean miss, summer: {as now: 0.39, as written: 0.61, by reach: 0.75}
+    mean miss, winter: {as now: 0.52, as written: 0.34, by reach: 0.39}
+    winter: "the gain is Boxford's alone, 1.15 to 0.15 m, as its soil no longer has to fill first. The other four move by under 0.1 m"
+    Invercauld: "over 1.5 m, since once the held water is gone the depth read is that of the table under the floor"
+  dutch:  # 500 opened wells. out/dutch/table_first_wells.txt. Mean error m, June, December, peak month right, swing over measured
+    line:                [0.426, 0.00, 0.00, 0.87, 1.00]
+    as now, warmth:      [0.591, -0.04, 0.21, 0.77, 0.31]
+    as written, warmth:  [0.595, 0.07, 0.19, 0.73, 0.72]
+    by reach, warmth:    [0.594, 0.02, 0.22, 0.72, 0.55]
+    as now, sun:         [0.590, -0.04, 0.18, 0.79, 0.32]
+    as written, sun:     [0.594, 0.12, 0.16, 0.76, 0.67]
+    by reach, sun:       [0.592, 0.09, 0.18, 0.78, 0.54]
+    with held water:     "read where the well lies on floodplain, every arm is worse, 0.72 to 0.73, and too wet all year"
+    so: "the swing doubles and nothing else mends. What mended in the column did so with a slow drain to the main water and a quick one to ditches. The engine has neither, so the order of drawing alone does not carry over"
+  forest:  # closed forest at twelve places, 76 recorded years, mm a year: as now, as written, by reach. out/dutch/table_first_forest.txt
+    most places:                          "no change: they have all the water they ask for under every rule"
+    valley floor, sand, coast:            {stream without limit: [474, 474, 460], no water from upstream: [439, 435, 421]}
+    valley floor, clay loam, sandy heath: {stream without limit: [457, 457, 449], no water from upstream: [452, 454, 441]}
+    floodplain 4.1 m up, dry riverbank:   {stream without limit: [441, 465, 444], no water from upstream: [414, 416, 415]}
+    so: "as written 24 mm more at one place and 4 mm less to 10 more elsewhere; by reach up to 18 mm less, on sand"
+  against_forecast:
+    british summer: "right that it is worse. As written 0.97 to 1.09 m at four sites, inside 0.9 to 1.3; Invercauld 1.87, outside. The miss of 0.61 is at the edge of 0.4 to 0.6"
+    by reach like as written: "wrong at two of five: 0.20 and 0.21 m deeper at Boxford and Carlisle, not within 0.1. Invercauld 0.18. It is worse, not as bad"
+    british winter: "right at four, wrong at Boxford"
+    dutch: "right on the mean error and the peak month within 0.05; wrong on the swing, 0.72 and 0.55 for 0.35 to 0.50 and 0.31 to 0.40"
+    forest: "right for as written, 0 to 40 mm more, but for 4 mm less on coastal sand when nothing comes from upstream. By reach falls by up to 18 mm, inside the 40"
+  why:
+    order and reach are not the cause: >
+      Both arms fail on silt loam. As forecast, what is left is that `rise_max` is the pull of dry soil. While the soil is damp it pulls less, and soil and water should fall together.
+      Today's rule, soil first, stands nearer the summer tubes because it errs the other way
+  steps: >
+    On sand and silt loam 4 steps lie within 0.05 m of 320, as planned. Clay does NOT meet that: 0.2 to 0.4 m at 4 steps, where today's rule has 0.12 to 0.21, and under 0.1 m at 20. Evaporation agrees to 0.1 % everywhere.
+    On the floodplains 4 steps differ from 20 by up to 0.25 m at Invercauld, where the held water runs out within the step
+  checks: >
+    With the option off 400 set-ups give the same bits as 682611a. scripts/same.py: peat, rivers, gates and site the same; nation differs in `creg_soil` and the hill cut in seven fields, as on main before this.
+    `joined` and `climates` could not run: the Beyer 2020 climate file is not on this machine
+  advice: "leave it off. Keep it as the plain test of the order. Next, if anything, soil and water that fall together, from one water-holding curve; and drains in the engine before any more is asked of its table"
