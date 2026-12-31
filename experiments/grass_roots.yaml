@@ -1,0 +1,119 @@
+# Grass on grass's own roots, over every open water score. Rule and forecast written before any score was run
+status: building
+question: wold gives every plant the roots of a broadleaf forest. What does each open water score do when grass has the roots of grass?
+data: "every set is spent or a building half (exposure ledger, tier 1). No number here was fitted"
+run: "uv run python experiments/grass_roots.py PART, as its first lines say"
+
+roots:  # Jackson et al. 1996, table 1, read in print. Share of roots above d cm: 1 - beta^d
+  temperate deciduous forest: {beta: 0.966, r2: 0.97, over 0.3 m: 0.65, 95 % within: 0.87 m}
+  temperate grassland: {beta: 0.943, r2: 0.88, over 0.3 m: 0.83, 95 % within: 0.51 m}
+  crops: {beta: 0.961, r2: 0.82, over 0.3 m: 0.70}
+  conifers: {beta: 0.976, r2: 0.93, over 0.3 m: 0.52}
+  care: "root mass, not what roots drink; a whole world of grass, not British pasture"
+
+option: "Engine(roots='cover'), off by default. Grass told no crowns takes 0.943; all else keeps 0.966"
+where the number is read:
+  share of the soil's draw taken from the top layer (core `_derive`): "changes. Used by two-layer soil (`detailed`) and by soil parted at a tight layer (`split_soil`) alone"
+  roots under water (core `_months`, `wetness`): "changes. The output only; it slows nothing"
+  nutrients taken from each layer (chemistry.py): "should change under grass, but does not yet: the chemistry is not told its cover"
+  how far water climbs to the roots: "does not read it. It goes by the depth of the soil"
+  soil of one store (`simple`, `fine`): "does not read it. Its water cannot change; its `wetness` can"
+  crowns that come and go (canopy on or grass): "keeps 0.966 for now. It should be blended by crown cover, and is not"
+
+rule:
+  a score is: "better or worse if nine in ten of the differences, whole blocks of places drawn again, lie on one side of nought. Else no change. Where there are too few places to draw, the figure alone is given"
+  all go in: "every score of the brief, whatever it says"
+
+forecast:
+  check 2.4, building wells: "no change in the class of summer depth, under 0.01. Two-layer soil with more of its draw at the top leaves more water to drain: the table some 0.05 m nearer in summer where it is shallow"
+  rivers, build gauges: "yearly flow up 5 to 15 mm. Winter over summer no change, or a little better in the dry east"
+  500 Dutch wells: "tables nearer the ground by under 0.05 m. They stand too deep in summer, so a little better"
+  five floodplains, one-sided: "under 0.03 m, no change"
+  Hunworth as scored: "the same digits, by construction: one store. With two layers under 0.05 m"
+  Wicken's fen: "the same digits, by construction. With two layers under 0.03 m"
+  pits, soil whole: "ranks move under 0.01"
+  pits, soil split: "wet share a little less in summer; ranks move under 0.01"
+  COSMOS soil water: "one store the same digits. Two layers: the top 0.3 m follows the months better, by 0.01 to 0.03; the whole soil no change"
+  yearly evaporation of grass: "5 to 20 mm less under 800 mm of rain, under 2 mm less over 1,500. The driest year of ten loses about twice that"
+  drought, drawn over asked: "down 0.01 to 0.04 under 700 mm, nought in the wet west"
+  roots under water: "less wherever the table is under the ground; a third less in the middle"
+
+result:  # 0.966, then 0.943. In brackets nine in ten of the differences, whole blocks of places drawn again
+  check 2.4, 303 building wells, drawn by 10 km squares:
+    class of summer depth right: ["0.792, 0.792", "no change"]
+    swing, size of the log over measured: ["1.113, 1.172, +0.059 (+0.018 to +0.118)", WORSE]
+    summer and winter depth out: ["4.78 and 4.78 m; 4.88 and 4.89", "no change"]
+    table by rock: "class the same; swing 0.693, 0.724, +0.031 (+0.003 to +0.079), WORSE; depths no change"
+  rivers, 195 build gauges, drawn by river areas:  # at most 40 squares a basin, 6,892 in all; the full run of engine_flow.yaml gives 1.268 times out, this 1.267
+    winter over summer, log out: ["0.236, 0.238 (-0.013 to +0.004)", "no change"]
+    each month out: ["0.225, 0.227 (-0.002 to +0.004)", "no change"]
+    under 800 mm, 30 gauges: ["winter over summer 1.122, 1.080, -0.042 (-0.068 to -0.011), BETTER, and still 2.9 times out", "each month no change"]
+    table by rock: "winter over summer no change; each month 0.279, 0.282 (+0.0004 to +0.005), WORSE by a hair. Under 800 mm no change"
+  500 Dutch wells, drawn by 22 squares:
+    the table: ["months of the mean year out 0.5905, 0.5909 m (+0.0001 to +0.0006); winter +0.001", "WORSE by the rule, by under 1 mm in the year; no use to anyone"]
+    with held water: ["year 0.723, 0.727 (+0.003 to +0.005); summer 0.724, 0.734 (+0.007 to +0.013); peak month right 0.624, 0.594 (-0.043 to -0.014)", WORSE]
+    with held water, winter: ["0.703, 0.699 (-0.005 to -0.002)", BETTER]
+  five floodplains, one-sided, mean miss, m:  # five places: no range
+    held_floodplain on: ["summer 0.40, 0.42; winter 0.59, 0.60", "a little worse. The table comes nearer by 0.02 to 0.05 at four, where it stood too near already"]
+    off: ["summer 0.85, 0.86; winter 1.18, 1.22", "a little worse"]
+    does the answer of dry_tubes.yaml move: "no"
+  Hunworth, m:  # one meadow: no range
+    as scored, one store: ["the same digits", "no change"]
+    two layers, held water always, sun: ["summers 0.12, 0.64, 0.76 to 0.11, 0.61, 0.72, measured 0.10, 0.33, 0.57", "better by 0.03 in the mean. Winters the same"]
+  Wicken, m:  # one fen: no range
+    as scored, one store: ["the same digits", "no change"]
+    two layers, warmth: ["winter 0.56, 0.55, measured 0.11; summer 0.50, 0.46, measured 0.48 and 0.33", "winter better by 0.02; summer lies inside the two wells either way"]
+  pits, rank by the share of wet ground, drawn by 20 km squares:
+    soil whole: ["tight layer 0.524, 0.531 (+0.002 to +0.012), BETTER", "loose layer 0.517, 0.519, no change"]
+    soil split: ["tight layer 0.594, 0.591 (-0.004 to -0.001), WORSE", "loose layer 0.516, 0.517, no change"]
+    by mean depth: "no change in any of the four"
+  COSMOS, 40 stations not under trees:
+    one store: ["the same digits", "no change"]
+    two layers, top 0.3 m: ["likeness of the year 0.807, 0.837 (+0.018 to +0.045); of months out of the usual 0.468, 0.519 (+0.030 to +0.073)", BETTER]
+    top 0.3 m, share gone March to June, out: ["0.139, 0.092 (-0.088 to +0.008)", "no change by the rule"]
+    two layers, all the soil: ["0.943, 0.939; 0.621, 0.633", "no change"]
+  count of the scores that carry a range: "better: COSMOS top soil twice, dry rivers once, Dutch winters once, pits whole once. Worse: well swing twice, Dutch held water three times and the table twice by a millimetre or less, pits split once, rivers by rock once"
+
+grass over 30 recorded years:  # 150 squares a band, two layers. With 0.966, and the change with 0.943
+  rain, mm:                             [500-600, 600-700, 700-800, 800-1000, 1000-1500, over 1500]
+  evaporation, mm a year:               [589, 576, 575, 572, 572, 565]
+  change:                               [+3, +6, +7, +6, +4, +2]
+  change, June to August:               [0, +2, +3, +3, +3, +1]
+  change, driest year of ten:           [+3, +7, +8, +8, +4, +1]
+  drawn over asked, growing months:     [0.910, 0.902, 0.911, 0.915, 0.957, 0.984]
+  its change:                           [+0.005, +0.010, +0.011, +0.011, +0.007, +0.003]
+  share of roots under water:           [0.058, 0.037, 0.038, 0.038, 0.097, 0.077]
+  the change in that:                   [-0.021, -0.013, -0.009, -0.007, -0.018, -0.010]
+  why it rises: >
+    Shallow roots do not dry grass here. What the top layer cannot give is asked of the layer below in full, however few roots are there (engine.water.detailed).
+    So more roots at the top use summer rain where it falls, and lose nothing below. Real grass with 17 % of its roots below 0.3 m should not draw all it wants
+    from there. The root shape by itself is not grass's thrift in drought, which wold lacks (checks/LIMITS.md); a draw from below that is held to its share of roots would be another rule, not tried
+
+rooting depth: >
+  Not changed. wold roots every plant to 1.5 m on level ground, some 1.45 on a gentle slope, and holds 218 mm there. By 0.943 grass has 95 % of its roots within 0.51 m
+  and 99 % within 0.78; 0.02 % lie below 1.45 m. For the forest it is 0.87 and 1.33 m, and 0.7 %. So 1.45 m fits a broadleaf forest and does not agree with grass at 0.943.
+  The table tells mass and not reach, and a few deep roots can drink much, so it does not say what depth to use
+
+if it were the default:
+  release fields: "none moves in a new cut, the nation's forcing, a coupled tile, rivers or gates (the pieces of same.py: 0 of 25, 19, 92, 15 and 38). `site` 0 of 39: it stands under forest"
+  what moves: "the history of peat, all of it. The well check. The flood years of `engine.flood.river`: the wettest year of ten by -0.15 times the mean year's days under 600 mm, by 0.04 at most elsewhere"
+  peat, 600 build squares of the peat map:  # drawn by 50 km squares
+    bog, mean depth, m: "0.559, 0.621"
+    squares named as bog: "28.8 %, 31.0 % (+1.0 to +3.4); 14 % are mapped"
+    mapped peat found: "70.2 %, 70.2 %"
+    named and right: "34.1 %, 31.7 % (-4.0 to -1.2), WORSE"
+    so: "the national peat would have to be run and scored again, and starts from a worse place"
+  verdicts: "check 2.4's class score does not move on the building half; its swing gets worse. No other frozen check runs the engine itself. Those that lean on the peat history were not run"
+  weald: "nothing. It does not read the engine's `wetness`. It takes the class values of the store, or the depth to water with each tree's own root shape. Its own default is 0.966, for trees, and right. Its grass has none"
+  still to settle first: "crowns over grass should blend the two shapes by cover, and chemistry.py should be told its cover. Neither is done"
+
+against the forecast:
+  wrong:
+    - "evaporation and drought. Said 5 to 20 mm less; it is 2 to 7 more. Said yearly flow up 5 to 15 mm; it is down 5"
+    - "Dutch wells. Said a little better; a little worse"
+    - "the well check: the class holds as said, but the swing gets worse, which was not foreseen"
+    - "roots under water: said a third less in the middle; it is an eighth to a third less"
+  right:
+    - "Hunworth and Wicken as scored, one store of COSMOS and the class of the wells: the same digits"
+    - "COSMOS top soil better, by more than said: 0.03 and 0.05 for 0.01 to 0.03. The whole soil no change"
+    - "rivers no change, better in the dry east; floodplains under 0.03 m but for Boxford's winter; pits under 0.01"

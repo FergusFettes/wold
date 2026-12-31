@@ -821,6 +821,87 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
             parted(p, [(np.full(3, bad), 0.3, 1.0)])
 
 
+def test_a_layer_can_be_held_to_its_share_of_roots():
+    ask = lambda top, low, limit, roots=0.8, d=1.0: eq._two(top, low, 22.0, 80.0, d, roots, limit)  # noqa: E731  mm left in each
+    drawn = lambda top, low, limit, **k: np.subtract((top, low), ask(top, low, limit, **k))  # noqa: E731
+    np.testing.assert_allclose(drawn(40.0, 150.0, 1.0), (0.8, 0.2))  # both wet: each gives its share, at any limit
+    np.testing.assert_allclose(drawn(40.0, 150.0, 0.5), (0.8, 0.2))
+    np.testing.assert_allclose(drawn(0.0, 150.0, 0.0), (0.0, 1.0))  # as the engine is: all from below
+    np.testing.assert_allclose(drawn(0.0, 150.0, 1.0), (0.0, 0.2))
+    np.testing.assert_allclose(drawn(0.0, 150.0, 0.5), (0.0, 0.4))  # a fifth of the roots at work, of a half needed
+    np.testing.assert_allclose(drawn(40.0, 0.0, 0.5), (1.0, 0.0))  # and the top makes up for a dry layer below
+    for top, low, limit, d in itertools.product((0.0, 5.0, 21.0, 45.0), (0.0, 30.0, 150.0), (0.0, 0.3, 0.5, 1.0), (0.01, 3.0, 50.0)):
+        got = drawn(top, low, limit, d=d)
+        assert (got >= 0).all() and got.sum() <= d + 1e-12 and got[0] <= top and got[1] <= low
+
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 45.0), "pet": PET[None]}
+    engines = {k: Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", **how) for k, how in (("now", {}), ("off", {"share_draw": 0.0}), ("half", {"share_draw": 0.5}), ("none", {"share_draw": 1.0}))}
+    evap = {}
+    for k, e in engines.items():
+        for _ in range(3):
+            evap[k] = np.nansum(e.year(year, keep=True)["months"]["evap"])
+        assert np.abs(e.residual()).max() < 1e-7
+    assert evap["now"] == evap["off"] > evap["none"] < evap["half"]  # at a half the top makes up for the layer below too, so it may give more than now
+    assert Engine(PLACES, ["detailed"], ["simple"], ["off"], share_draw=0.5).settings()["share_draw"] == 0.5
+    with pytest.raises(ValueError, match="share_draw"):
+        Engine(PLACES, ["detailed"], ["simple"], ["off"], share_draw=1.5)
+    with pytest.raises(ValueError, match="two layers"):
+        Engine(PLACES, ["simple"], ["simple"], ["off"], share_draw=0.5)
+
+
+def test_the_climb_can_be_held_to_the_roots_it_reaches():
+    k, hb, lam, beta, soil_m = 500.0, 0.3, 0.3, 0.943, 1.45  # mm a day, m
+    under = lambda z: (beta ** (100 * z) - beta ** (100 * soil_m)) / (1 - beta ** (100 * soil_m))  # noqa: E731  share of roots below z
+    fed = lambda below, d=3.0, top=0.0, low=0.0: eq.climb(below, soil_m, k, hb, lam, beta, under(0.3), d, top, low, 1.0)  # noqa: E731  mm in a day
+    assert fed(0.0) == pytest.approx(3.0) and fed(-0.5) == pytest.approx(3.0)  # table at the surface: no plant goes short
+    assert fed(0.0, top=2.0, low=0.4) == pytest.approx(0.6)  # nor is it given more than it lacks
+    assert fed(30.0) <= eq.rise_max(30.0 - soil_m, k, hb, lam) < 0.002  # far down: next to nothing, so what is left is each layer's share
+    got = np.array([fed(b) for b in np.linspace(0, 4, 60)])
+    assert (np.diff(got) <= 1e-9).all() and (got >= 0).all()
+    # by hand, on a fine line of depths: the best depth to climb to, of what arrives there and what the roots below it want
+    z = np.linspace(0, soil_m, 20001)
+    for below in (0.4, 0.9, 1.6, 2.5):
+        by_hand = np.minimum([eq.rise_max(below - x, k, hb, lam) for x in z], 3.0 * under(z)).max()
+        assert fed(below) == pytest.approx(by_hand, abs=2e-3)
+    roots = 1.0 - under(0.3)
+    assert fed(1.6, top=3.0 * roots, low=3.0 * (1 - roots)) == pytest.approx(0.0, abs=1e-9)  # soil that gives every root its share leaves nothing to climb for
+    assert eq.climb(0.2, 0.25, k, hb, lam, beta, 0.0, 3.0, 0.0, 0.0, 1.0) > 0  # soil of one layer
+
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 45.0), "pet": PET[None]}
+    risen, drunk = {}, {}
+    for name, how in (("none", {"share_draw": 1.0}), ("held", {"share_draw": 1.0, "share_climb": True})):
+        e = Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", roots="cover", **how)
+        for _ in range(3):
+            m = e.year(year, keep=True)["months"]
+        risen[name], drunk[name] = np.nansum(m["risen"]), np.nansum(m["evap"])
+        assert np.abs(e.residual()).max() < 1e-7
+    assert risen["held"] < risen["none"] and drunk["held"] <= drunk["none"]
+    assert e.settings()["share_climb"]
+    with pytest.raises(ValueError, match="share_climb"):
+        Engine(PLACES, ["detailed"], ["simple"], ["off"], share_climb=True)
+
+
+def test_grass_can_have_the_roots_of_grass():
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 60.0), "pet": PET[None]}
+    grass = lambda **how: Engine(PLACES, ["detailed"], ["simple"], ["off"], cover="grass", **how)  # noqa: E731
+    was, now = grass(), grass(roots="cover")
+    assert was.beta == VALUE["root_beta"] and now.beta == VALUE["root_beta_grass"] == 0.943
+    deep = PLACES.soil_depth
+    np.testing.assert_allclose(now.top_roots, (1 - 0.943 ** (100 * np.minimum(deep, now.top_m))) / (1 - 0.943 ** (100 * deep)))
+    a, b = was.year(year, keep=True), now.year(year, keep=True)
+    there = np.isfinite(b["water_depth"][0]).all(-1) & (PLACES.area > 0)
+    assert (b["wetness"][0][there] <= a["wetness"][0][there]).all()  # shallower roots stand less in water
+    assert np.abs(now.residual()).max() < 1e-7
+    assert (now.top_roots >= was.top_roots).all()
+    forest = Engine(PLACES, ["detailed"], ["simple"], ["off"], roots="cover")
+    assert forest.beta == VALUE["root_beta"]
+    assert Engine(PLACES, ["detailed"], ["simple"], ["on"], cover="grass", roots="cover").beta == VALUE["root_beta"]  # told its crowns: the roots are trees'
+    with pytest.raises(ValueError, match="some runs"):
+        Engine(PLACES, ["simple"] * 2, ["simple"] * 2, ["off", "on"], cover="grass", roots="cover")
+    with pytest.raises(ValueError, match="no roots"):
+        grass(roots="grass")
+
+
 def test_bare_chalk_gets_no_layer_and_other_ground_keeps_its_own():
     p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), rock=["chalk", "chalk", "limestone"])
     unknown = perched(replace(p, rock=None))

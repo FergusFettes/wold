@@ -13,7 +13,7 @@ import numpy as np
 
 from .params import DAYS, VALUE
 
-_COMPILED_WITH = "0107dd335568"  # scripts/compiled_with.py
+_COMPILED_WITH = "9562fff00604"  # scripts/compiled_with.py
 
 CW, T_SNOW, T_RAIN, DAY_SPREAD = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t", "day_spread"))
 EASY = VALUE["easy_share"]
@@ -28,6 +28,32 @@ def rise_max(depth, ks, bubbling, lam):
     n = 2 + 3 * lam
     a = math.pi / n
     return min(ks, ks * (a / math.sin(a) * bubbling / depth) ** n)
+
+
+@nb.njit(cache=True)
+def climb(below, soil_m, ks, bubbling, lam, beta, low_roots, d, top, low, days):
+    """Water from a table `below` m down that roots drink in `days`, mm, when only the roots it reaches may drink it. Water can climb to any depth z at `rise_max` of the height,
+    and the roots under z take of it at most what they lack: their share of what is asked, `d`, less their part of what the soil gave, `top` and `low` mm from its two layers.
+    Of all z the plant has the best. Roots thin out as beta^(100 z) down to the soil's foot, `soil_m`; `low_roots` is the share of the lower layer. A table at the surface leaves no root short."""
+    foot = beta ** (100 * soil_m)
+
+    def lack(z):
+        s = (beta ** (100 * z) - foot) / (1 - foot)
+        gave = low * s / low_roots if s <= low_roots and low_roots > 0 else low + top * (s - low_roots) / (1 - low_roots)
+        return max(s * d - gave, 0.0)
+
+    if below <= 0:
+        return lack(0.0)
+    near, far = 0.0, soil_m  # as z goes down more arrives, and fewer roots want it: they meet once
+    if rise_max(below, ks, bubbling, lam) * days >= lack(0.0):
+        return lack(0.0)
+    for _ in range(24):
+        z = (near + far) / 2
+        if rise_max(below - z, ks, bubbling, lam) * days < lack(z):
+            near = z
+        else:
+            far = z
+    return lack(far)
 
 
 MELT_RULES = ("degree_days", "forclim")
@@ -156,6 +182,19 @@ def _layer(w, dry, d):
 
 
 @nb.njit(cache=True)
+def _two(w, sub, dry, dry_sub, d, top_roots, limit):
+    """What is left in two layers of which `d` is asked. `limit` 0: the top is asked for its share of roots, and the layer below for all that is still wanting, however few roots
+    it has. Over 0: each is asked for its own share, and while the share of roots with water is under 1 each is asked for more, by at most 1 / `limit`. At 1 neither makes up for the other."""
+    if limit <= 0:
+        w1 = _layer(w, dry, d * top_roots)
+        return w1, _layer(sub, dry_sub, d - (w - w1))
+    a = min(w / dry, 1.0) if dry > 0 else 0.0
+    b = min(sub / dry_sub, 1.0) if dry_sub > 0 else 0.0
+    d /= max(top_roots * a + (1 - top_roots) * b, limit)
+    return _layer(w, dry, d * top_roots), _layer(sub, dry_sub, d * (1 - top_roots))
+
+
+@nb.njit(cache=True)
 def _past(over, w, cap, power):
     """Of the rain `over` what evaporation asks, the mm that pass a store holding `w` of `cap`: ground is uneven, and parts of it are full before the whole is."""
     return over * min(max(w / cap, 0.0), 1.0) ** power if power > 0 and cap > 0 and over > 0 else 0.0
@@ -184,8 +223,8 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0
 
 
 @nb.njit(cache=True)
-def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, power=0.0):
-    """Two layers. Roots draw first on the top one by their share there, then on the one below."""
+def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, power=0.0, limit=0.0):
+    """Two layers. Roots draw first on the top one by their share there, then on the one below; or as `limit` says (`_two`)."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     cap_sub = cap - cap_top
@@ -198,16 +237,15 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     sub += spill
     drain = max(sub - cap_sub, 0.0)
     sub -= drain
-    w1 = _layer(w, (1 - EASY) * cap_top, d * top_roots)
+    w1, s1 = _two(w, sub, (1 - EASY) * cap_top, (1 - EASY) * cap_sub, d, top_roots, limit)
     e = w - w1
-    s1 = _layer(sub, (1 - EASY) * cap_sub, d - e)
     e += sub - s1
     rise = min(reach, max(d - e, 0.0))
     return w1, s1, snow, pi, e + rise, d, rise, drain + past, spill, w - w1
 
 
 @nb.njit(cache=True)
-def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, layered, power=0.0):
+def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, layered, power=0.0, limit=0.0):
     """`simple`, or `detailed` where `layered`, for soil parted by a layer: `w` lies over it, under `cap_top`, and what will not fit drains onto the layer. `sub` lies below and gets no rain.
     Each part gives as the one store does, by its own fullness and its share of the roots, `top_roots` over the layer: parts as full as each other give what one store would."""
     pi = catch * p
@@ -219,9 +257,8 @@ def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, t
         w += wet
         drain = max(w - cap_top, 0.0)
         w -= drain
-        w1 = _layer(w, (1 - EASY) * cap_top, d * top_roots)
+        w1, s1 = _two(w, sub, (1 - EASY) * cap_top, (1 - EASY) * (cap - cap_top), d, top_roots, limit)
         top = w - w1
-        s1 = _layer(sub, (1 - EASY) * (cap - cap_top), d - top)
     else:
         top = CW * dt * top_roots * w / max(cap_top, 1e-9)
         low = CW * dt * (1 - top_roots) * sub / max(cap - cap_top, 1e-9)

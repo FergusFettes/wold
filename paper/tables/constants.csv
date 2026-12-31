@@ -42,6 +42,7 @@ day_spread,2.7,measured,own,"measured: standard deviation of daily means within 
 awc_mm_m,150.0,prior,none,"prior: water a metre of soil holds for plants, the value weald uses"
 top_m,0.3,prior,none,"prior: thickness of the top layer, the value weald uses"
 root_beta,0.966,published,source,"Jackson et al. 1996 table 1, temperate deciduous forest: share of roots above d cm is 1 - beta^d"
+root_beta_grass,0.943,published,source,"Jackson et al. 1996 table 1, temperate grassland"
 easy_share,0.5,prior,none,prior: share of a layer's water drawn without stress (FAO-56 table 22 spans about 0.3 to 0.7)
 recession_days,45.0,published,secondhand,"Brutsaert 2008: storage time scale of low flows, 45 +- 15 days"
 loose_yield,0.4,published,source,"van der Schaaf 1999 section 6.2.4: storage coefficient at the top of little humified peat, without pools"

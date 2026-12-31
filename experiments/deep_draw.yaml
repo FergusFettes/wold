@@ -1,0 +1,148 @@
+# May a plant drink in full from soil its roots hardly reach? The count was made before any score
+status: building
+question: In wold's two layers of soil, what the top cannot give is asked of the layer below in full, however few roots are there. How often does that matter, and what does each score do when the draw is held to the share of roots?
+data: "every set is spent or a building half (exposure ledger, tier 1)"
+run: "uv run python experiments/deep_draw.py PART, as its first lines say"
+
+rules:
+  full, as now: "the top gives by its share of roots; the layer below is asked for all that is still wanting. The top never makes up for a dry layer below"
+  none: "Engine(share_draw=1). Each layer gives at most its share of roots, less when it is under half full"
+  not touched: "one store of soil (`simple`, `fine`). Water climbing from the table still meets all that is wanting, so on wet ground `none` leaves a way round"
+
+how often:  # `full`, 150 squares a band of rain, 30 recorded years. Under 1,000 mm it is not rare
+  rain, mm:                                                    [500-600, 600-700, 700-800, 800-1000, 1000-1500, over 1500]
+  months April to September, top under half full, below over it, %:
+    grass, 0.966:  [13, 14, 13, 10, 6, 3]
+    grass, 0.943:  [23, 24, 24, 20, 14, 7]
+    closed forest: [14, 16, 16, 13, 9, 4]
+  drawn from below over its share of roots, mm a year:  # the most that `none` could take away, before the soil answers
+    grass, 0.966:  [21, 19, 17, 13, 6, 2]
+    grass, 0.943:  [65, 64, 58, 47, 26, 10]
+    closed forest: [24, 25, 23, 18, 9, 3]
+  the same, driest year of ten:
+    grass, 0.966:  [46, 38, 34, 27, 16, 6]
+    grass, 0.943:  [102, 90, 82, 70, 49, 26]
+    closed forest: [50, 44, 40, 33, 23, 10]
+
+a number from a source:
+  form: "Jarvis 1989: a layer gives demand x its share of roots x its own stress, over the greater of the whole stress and a threshold. Engine(share_draw=threshold)"
+  threshold: >
+    About 0.1 for oats on clay, fitted (Jarvis 1989). 0.43, 0.45 and 0.54 for ryegrass and clover at one wet German site, fitted, and making up barely bettered the fit
+    (Rufullayev 2020, table 4, a master's thesis). 0.8 for winter wheat, the same story (Cai et al. 2017). None fitted for trees. Feddes 1978 has no making up, by Jarvis 2011.
+    None of it is measured, and each goes with its own curve of stress, which is not wold's
+  used here: "grass at 0.5, as a middle, not as a measured number, with the two ends. Trees at the two ends only"
+  what the form does that the ends do not: "it lets the top make up for a dry layer below too, and gives all that is asked until half of the roots stand dry. So 0.5 can give more than `full`"
+
+rule: "as grass_roots.yaml. Every arm is set beside the engine as it is, 0.966 and `full`. No number is set on a score"
+
+forecast:  # beside 0.966, full
+  what can tell: "the summer wells, the dry rivers, COSMOS and the meadows in drought. Hunworth, Wicken and COSMOS on one store cannot"
+  evaporation of grass, none: "10 to 15 mm a year less at 0.966 under 800 mm, 35 to 50 less at 0.943; twice that in the driest year of ten; under 5 over 1,500"
+  evaporation of grass, 0.5: "within 5 mm of `full`, either way"
+  drawn over asked, driest year of ten, none: "down 0.03 at 0.966 and 0.10 at 0.943, under 800 mm"
+  COSMOS, top 0.3 m: "none: the same digits at 0.966 and as `full` at 0.943, for the top is asked for the same. 0.5: better, as the top dries further"
+  COSMOS, all the soil: "none: worse, as too little is drawn from below"
+  check 2.4: "class no change. Swing better with none, as more rain passes to the table"
+  Dutch wells: "tables nearer the ground with none, a little better: they stand too deep. By 0.01 to 0.05 m"
+  rivers: "none: yearly flow up by 10 mm at 0.966 and 30 at 0.943. Under 800 mm winter over summer better, for a table that is fuller in summer"
+  floodplains: "little; the table there is fed from the river's side. `on` a little worse, nearer still"
+  pits: "ranks within 0.01"
+  meadows in drought: "none at 0.943 brings the driest tenth down by 0.05 to 0.15 where water is deep, towards 0.81 to 0.85. Where it is near, the climb from the table hides it"
+  peat: "none: deeper bogs, more squares wrongly named. Worse"
+  trees: "none: 15 to 25 mm a year less under 800 mm. Three woodland stations of COSMOS cannot tell"
+
+result:
+  short: >
+    `none` with grass's own roots betters 14 of 41 figures and worsens 5, the best of the arms by count, but not by enough to choose it. It is worst where it matters: dry rivers and peat.
+    It gives grass about a third of the thrift that wold lacks in a dry summer (some 30 mm of 75 to 95), and next to none on floodplains, where that was measured. On wet ground it is not tried at all, for the climb from the table makes up what the soil below withholds
+  each figure, engine as it is, then ["0.943 full", "0.966 none", "0.966 at 0.5", "0.943 at 0.5", "0.943 none"]:  # better or worse if nine in ten of the differences, blocks drawn again, lie on one side of nought, however small
+    "check 2.4: right class of summer depth": [0.7921, "0.7921 same", "0.7921 same", "0.7921 same", "0.7921 same", "0.7921 same"]
+    "check 2.4: size of the log of swing over measured": [1.1126, "1.1720 WORSE", "1.1031 same", "1.2657 WORSE", "1.1105 same", "1.0610 better"]
+    "check 2.4: summer depth out, m": [4.7800, "4.7813 same", "4.7787 same", "4.7819 same", "4.7872 same", "4.9021 same"]
+    "check 2.4: winter depth out, m": [4.8768, "4.8936 same", "4.8441 same", "4.9029 same", "4.8491 same", "4.8192 same"]
+    "check 2.4, by rock: right class of summer depth": [0.7525, "0.7525 same", "0.7525 same", "0.7525 same", "0.7525 same", "0.7492 same"]
+    "check 2.4, by rock: size of the log of swing over measured": [0.6930, "0.7237 WORSE", "0.6946 same", "0.7754 WORSE", "0.7007 same", "0.7019 same"]
+    "check 2.4, by rock: summer depth out, m": [4.7238, "4.7808 same", "4.7515 same", "4.7451 same", "4.7599 same", "4.7012 same"]
+    "check 2.4, by rock: winter depth out, m": [4.8438, "4.9047 same", "4.7043 same", "4.9377 same", "4.7136 same", "4.7547 same"]
+    "rivers: all, 195, winter over summer, log out": [0.2363, "0.2384 same", "0.2537 same", "0.2398 same", "0.2446 same", "0.2705 same"]
+    "rivers: all, 195, each month out, share of the mean": [0.2248, "0.2272 same", "0.2241 better", "0.2272 same", "0.2211 better", "0.2153 better"]
+    "rivers: under 800 mm, 30, winter over summer, log out": [1.1224, "1.0803 better", "1.2422 WORSE", "1.1189 same", "1.2593 WORSE", "1.4650 WORSE"]
+    "rivers: under 800 mm, 30, each month out, share of the mean": [0.6322, "0.6348 same", "0.6394 same", "0.6355 same", "0.6286 same", "0.5909 same"]
+    "rivers, by rock: all, 195, winter over summer, log out": [0.3843, "0.3834 same", "0.3757 same", "0.3893 same", "0.3747 better", "0.3690 same"]
+    "rivers, by rock: all, 195, each month out, share of the mean": [0.2787, "0.2815 WORSE", "0.2746 better", "0.2825 WORSE", "0.2737 better", "0.2663 better"]
+    "rivers, by rock: under 800 mm, 30, winter over summer, log out": [0.5336, "0.5182 same", "0.4083 same", "0.5870 same", "0.4859 same", "0.4484 same"]
+    "rivers, by rock: under 800 mm, 30, each month out, share of the mean": [0.4838, "0.5199 same", "0.4669 better", "0.5049 same", "0.4600 better", "0.4690 same"]
+    "dutch: the table, months of the mean year out, m": [0.5905, "0.5909 WORSE", "0.5895 better", "0.5912 WORSE", "0.5888 better", "0.5872 better"]
+    "dutch: the table, winter out, m": [0.6116, "0.6127 WORSE", "0.6097 better", "0.6134 WORSE", "0.6088 better", "0.6050 better"]
+    "dutch: the table, summer out, m": [0.5686, "0.5689 same", "0.5678 same", "0.5690 same", "0.5674 same", "0.5659 same"]
+    "dutch: the table, peak month right": [0.7660, "0.7700 same", "0.7840 better", "0.7860 better", "0.8020 better", "0.7960 better"]
+    "dutch: with held water, months of the mean year out, m": [0.7229, "0.7269 WORSE", "0.7222 better", "0.7169 better", "0.7224 same", "0.7217 same"]
+    "dutch: with held water, winter out, m": [0.7027, "0.6994 better", "0.7066 WORSE", "0.6935 better", "0.7014 same", "0.7279 WORSE"]
+    "dutch: with held water, summer out, m": [0.7240, "0.7342 WORSE", "0.7158 better", "0.7211 better", "0.7178 better", "0.6856 better"]
+    "dutch: with held water, peak month right": [0.6240, "0.5940 WORSE", "0.6420 better", "0.6280 same", "0.5960 WORSE", "0.6660 better"]
+    "pits, whole: tight end, rank by share wet": [0.5241, "0.5306 better", "0.5248 same", "0.5449 better", "0.5261 same", "0.5451 better"]
+    "pits, whole: tight end, rank by mean depth": [0.6697, "0.6704 same", "0.6693 same", "0.6722 same", "0.6714 better", "0.6702 same"]
+    "pits, whole: loose end, rank by share wet": [0.5168, "0.5187 same", "0.5178 same", "0.5169 same", "0.5227 better", "0.5314 better"]
+    "pits, whole: loose end, rank by mean depth": [0.6246, "0.6245 same", "0.6246 same", "0.6243 WORSE", "0.6247 same", "0.6249 same"]
+    "pits, split: tight end, rank by share wet": [0.5936, "0.5912 WORSE", "0.5941 same", "0.5930 same", "0.5955 same", "0.5986 better"]
+    "pits, split: tight end, rank by mean depth": [0.6683, "0.6684 same", "0.6682 same", "0.6687 same", "0.6685 same", "0.6679 same"]
+    "pits, split: loose end, rank by share wet": [0.5164, "0.5168 same", "0.5206 better", "0.5171 same", "0.5235 better", "0.5328 better"]
+    "pits, split: loose end, rank by mean depth": [0.6254, "0.6250 same", "0.6255 same", "0.6251 same", "0.6252 same", "0.6254 same"]
+    "cosmos: detailed, all the soil, likeness of the yearly cycle": [0.9433, "0.9394 same", "0.9443 same", "0.9334 WORSE", "0.9406 same", "0.9535 same"]
+    "cosmos: detailed, all the soil, likeness of months out of the usual": [0.6209, "0.6332 same", "0.6073 same", "0.6064 same", "0.6174 same", "0.5766 WORSE"]
+    "cosmos: detailed, all the soil, share gone March to June, out": [0.1114, "0.1088 same", "0.1067 same", "0.1232 same", "0.1244 same", "0.0976 same"]
+    "cosmos: detailed, top 0.3 m, likeness of the yearly cycle": [0.8067, "0.8372 better", "0.8067 same", "0.8659 better", "0.8575 better", "0.8372 better"]
+    "cosmos: detailed, top 0.3 m, likeness of months out of the usual": [0.4681, "0.5188 better", "0.4681 same", "0.4844 same", "0.5293 better", "0.5188 better"]
+    "cosmos: detailed, top 0.3 m, share gone March to June, out": [0.1388, "0.0916 same", "0.1388 same", "0.1492 same", "0.0915 same", "0.0916 same"]
+    "peat: share of all squares named": [0.2883, "0.3100 WORSE", "0.2883 same", "0.3183 WORSE", "0.3150 WORSE", "0.3050 WORSE"]
+    "peat: share of mapped peat found": [0.7024, "0.7024 same", "0.7024 same", "0.7143 same", "0.7024 same", "0.7024 same"]
+    "peat: share of the named that are right": [0.3410, "0.3172 WORSE", "0.3410 same", "0.3141 WORSE", "0.3122 WORSE", "0.3224 WORSE"]
+  count, better and worse of 41: {0.943 full: [5, 11], 0.966 none: [10, 2], 0.966 at 0.5: [6, 9], 0.943 at 0.5: [13, 4], 0.943 none: [14, 5]}
+  care with the count: "many figures share the same places, and some differences are a millimetre. It is no vote"
+  too few places for a range:  # engine as it is, 0.943 none
+    five floodplains one-sided, held_floodplain on, mean miss, m: "summer 0.40, 0.30; winter 0.59, 0.43. Better, most of it Boxford: 0.91 and 0.96 m said become 0.54 and 0.20, measured 0.18 and 0.11. The other arms lie within 0.04 of now"
+    Hunworth, two layers, held water always, sun, m: "summers 0.12, 0.64, 0.76, become 0.11, 0.76, 0.94; measured 0.10, 0.33, 0.57. WORSE by 0.10 in the mean"
+    Wicken, two layers, warmth, m: "winter 0.56, 0.64, measured 0.11; middle of the lowest 0.76, 1.05, measured 0.66 and 0.40. WORSE"
+    Hunworth, Wicken and COSMOS on one store: "the same digits in every arm"
+  grass over 30 recorded years, change of evaporation, mm a year:
+    rain, mm:     [500-600, 600-700, 700-800, 800-1000, 1000-1500, over 1500]
+    0.966 none:   [-4, -7, -7, -6, -4, -2]
+    0.966 at 0.5: [+6, +12, +13, +12, +7, +2]
+    0.943 at 0.5: [-2, -5, -6, -5, -4, -2]
+    0.943 none:   [-18, -28, -30, -25, -15, -6]
+    0.943 none, June to August:  [-20, -31, -32, -28, -16, -6]
+    0.943 none, drawn over asked, driest year of ten: [0.825 to 0.794, 0.788 to 0.740, 0.798 to 0.742, 0.806 to 0.756, 0.883 to 0.836, 0.952 to 0.919]
+  meadows in drought:  # April to September, drunk over potential, driest tenth of years, held water; measured 0.85 and 0.81 with water at 0.8 to 1.3 m
+    places: "Humber, Trent and Severn. The Great Ouse and Thames squares have no floodplain land in the stores tried"
+    as it is: [0.98, 0.77, 0.96]
+    0.943 none: [0.98, 0.71, 0.93]
+    so: "does not mend it. The two that drink too much go on doing so, and the one under the measured goes lower"
+  the way round:  # water climbing from the table into the roots, mm a year
+    grass under 600 mm of rain: "45 as it is, 65 with 0.943 none"
+    floodplains under 800 mm: "72 to 113, and they drink 633 and 628. With held water 60 to 116"
+    so: "`none` moves the draw from the soil below to the table under it, which then falls in summer. That is why Hunworth and Wicken get worse. A fair rule for wet ground would count the climb in the lower layer's share. Not built"
+
+trees:
+  what it does: "`none` takes 5, 10, 12, 11, 7 and 3 mm a year from a closed forest, band by band from the driest. The driest year of ten falls from 0.75 to 0.73 of what is asked at 600 to 700 mm"
+  scored: "three woodland stations of COSMOS: no change in any of six figures, and too few to tell. Wytham is kept shut and was not read. No other open score of water under trees was found"
+  where it reaches: "two-layer soil only. The coupled run, the nation and weald's water run on one store, so none of this touches them"
+
+issue 94:  # not posted
+  first box: "in part. How often dry soil lies over water that roots can reach is counted above, and full access, a sharp cut and one in between are compared with the climb from the table. Not from paired wet and dry histories, and not without the climb. Leave it open"
+  second and third box: "no. Rain here falls evenly through the month, so nothing is learnt of the first day of stress"
+
+against the forecast:
+  wrong:
+    - "size of the loss. Said 35 to 50 mm at 0.943 none, it is 18 to 30; said 10 to 15 at 0.966, it is 4 to 7. Said twice that in the driest year; it is about the same. The climb and wetter soil give much of it back"
+    - "0.5 at 0.966 gives 6 to 13 mm more, not within 5"
+    - "dry rivers, winter over summer: said better, it is worse with the table as it stands. By rock no change"
+    - "floodplains: said a little worse, they are better, through Boxford"
+    - "pits: up to 0.021, not within 0.01"
+    - "peat at 0.966 none: said worse, it does not move"
+    - "trees: 5 to 12 mm, not 15 to 25"
+    - "COSMOS, all the soil: worse only at 0.943, and only in months out of the usual"
+  right:
+    - "COSMOS top soil: `none` the same as `full` at either root shape, 0.5 better"
+    - "the class of the wells; their swing better at 0.943 none, though not at 0.966"
+    - "Dutch tables a little better with `none`, by 1 to 3 mm over the mean year, less than said"
+    - "peat worse in all arms of 0.943. Wet floodplains hide the rule behind the climb"
