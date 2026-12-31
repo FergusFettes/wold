@@ -1,0 +1,98 @@
+"""What the river map's coast would carry with the store's air on it (experiments/coast_air.yaml, issue 230).
+
+uv run python experiments/coast_air.py forecast STORE LINES     from the old lines and the store alone; no new line is cut, no flow of a gauge is read"""
+
+import csv
+import sys
+from pathlib import Path
+
+import numba as nb
+import numpy as np
+from scipy.spatial import cKDTree
+
+from wold import habitat, rivers
+from wold.history.guard import BRITAIN
+from wold.sources import Raw
+from wold.sources.climate import hadukgrid
+from wold.store import fetch
+
+DATA = Path(__file__).parents[1] / "checks/data"
+YEAR_MM = rivers.YEAR_S / 1000  # 1 m3/s in a year, as mm over 1 km2
+MOST_KM2 = 5.0
+NEAR_M, ALIKE = 1500.0, 1.5  # as checks/rivers_data.py puts a gauge on the lines
+
+
+@nb.njit
+def down_the_line(own, down):
+    """Each pixel's own water and all that comes from above; a pixel stands before the one it drains to."""
+    out = own.copy()
+    for i in range(down.size):
+        if down[i] >= 0:
+            out[down[i]] += out[i]
+    return out
+
+
+def own_land(n):
+    """km2 that reach each pixel without passing another. A river that goes on past a stretch at sea (rivers.ashore) starts there with all its basin; over MOST_KM2, none of it is counted."""
+    above = np.zeros(n.cell.size)
+    on = n.down >= 0
+    np.add.at(above, n.down[on], n.area_km2[on].astype(float))
+    out = np.maximum(n.area_km2 - above, 0)
+    return np.where(out > MOST_KM2, 0.0, out)
+
+
+def square_of(n):
+    """Row and column of each pixel's square of 1 km."""
+    return n.cell // 13_200 // 20, n.cell % 13_200 // 20
+
+
+def build_gauges(n):
+    """Build gauges by where they are and what they drain, no flow read: ids and pixels."""
+    rows = [r for r in csv.DictReader(open(DATA / "river_gauges.csv")) if r["part"] == "build"]
+    big = np.flatnonzero(n.area_km2 > min(float(r["area_km2"]) for r in rows) / ALIKE)
+    near = cKDTree(np.c_[n.x[big], n.y[big]]).query_ball_point([(float(r["easting"]), float(r["northing"])) for r in rows], NEAR_M)
+    out = []
+    for r, at in zip(rows, near, strict=True):
+        if at:
+            miss = np.abs(np.log(n.area_km2[big[at]] / float(r["area_km2"])))
+            if miss.min() <= np.log(ALIKE):
+                out.append((r["id"], big[at][miss.argmin()]))
+    return [i for i, _ in out], np.array([p for _, p in out])
+
+
+def told(name, was, now, km2):
+    """How far pixels move, by what they drain."""
+    for lo, hi in ((1, 10), (10, 100), (100, 1e9)):
+        on = (km2 >= lo) & (km2 < hi)
+        more = now[on] / np.maximum(was[on], 1e-12) - 1
+        w = rivers.bankfull_width(now[on]) - rivers.bankfull_width(was[on])
+        up = np.abs(more) > 0.01
+        print(f"  {name}, {lo} to {hi:g} km2: {on.sum():9,} pixels, {100 * up.mean():5.1f} % move by over 1 %; those by {np.percentile(more[up], [10, 50, 90]).round(2) if up.any() else '-'}, bank width by {np.percentile(w[up], [10, 50, 90]).round(2) if up.any() else '-'} m")
+
+
+def forecast(store, lines):
+    f, n = fetch(BRITAIN, "open", store).fields, rivers.Network.load(lines)
+    had = np.isfinite(hadukgrid(Raw.default(download=False), rivers.Grid("EPSG:27700", 1000.0, *BRITAIN))["tas"]).all(-1)
+    land = np.nan_to_num(f["land_fraction"]) > 0
+    q = np.where(land, habitat.runoff(f["pr"].astype(float), np.where(np.isfinite(f["pet_sun"]), f["pet_sun"], 0).astype(float)), np.nan)
+    r, c = square_of(n)
+    lacks, by = ~had[r, c], own_land(n)
+    coast = lacks & land[r, c]
+    print(f"{n.cell.size:,} pixels; {coast.sum():,} on land squares without air, {(lacks & ~land[r, c]).sum():,} on squares the store has no land in. Own land there {by[coast].sum():,.0f} and {by[lacks & ~land[r, c]].sum():,.0f} km2")
+    extra = down_the_line(np.where(coast, by * (np.where(coast, q[r, c], 0) - habitat.P["runoff_unknown_mm"]), 0) / YEAR_MM, n.down)
+    was, reached = n.mean.astype(float), down_the_line(np.where(lacks, by, 0.0), n.down) > 0
+    now = was + extra
+    out = n.down < 0
+    print(f"water to the sea, more by {extra[out].sum():+.1f} m3/s: {np.where(coast, by * np.nan_to_num(q[r, c]), 0).sum() / YEAR_MM:.1f} where {by[coast].sum() * habitat.P['runoff_unknown_mm'] / YEAR_MM:.1f} ran. Pixels that no such square drains to: {(~reached).sum():,}, 0 change")
+    told("on the coast squares", was[coast], now[coast], n.area_km2[coast])
+    told("all pixels", was, now, n.area_km2)
+    big = np.flatnonzero(out & (n.area_km2 >= 10) & (np.abs(extra) > 0.01 * was))
+    print(f"mouths of 10 km2 or more: {(out & (n.area_km2 >= 10)).sum():,}, {big.size:,} by over 1 %, {(np.abs(extra[big]) > 0.1 * was[big]).sum():,} by over 10 %")
+    ids, at = build_gauges(n)
+    share = down_the_line(np.where(lacks, by, 0.0), n.down)[at] / n.area_km2[at]
+    move = extra[at] / was[at]
+    print(f"build gauges on the lines: {len(ids)}; {(share == 0).sum()} drain no such square. The rest, by most: " + ", ".join(f"{ids[i]} {100 * move[i]:+.2f} % ({100 * share[i]:.2f} % of its land)" for i in np.argsort(-np.abs(move)) if share[i] > 0))
+
+
+if __name__ == "__main__":
+    {"forecast": forecast}[sys.argv[1]](*sys.argv[2:])
