@@ -281,6 +281,7 @@ waits:
   experiments/grass_roots.*: the same, by perched.py
   experiments/deep_draw.*: the same, by grass_roots.py
   experiments/deep_climb.*: the same, by grass_roots.py
+  experiments/roots_first.*: the same, by grass_roots.py
   experiments/roots_for_fergus.yaml: tells what deep_draw and deep_climb found
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
