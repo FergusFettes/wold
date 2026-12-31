@@ -1,0 +1,114 @@
+# Where the quick outlet opens, from the map and not from a fit. Follows two_outlets.yaml, which failed as marked and stays so
+status: building
+idea: "water leaves fast once the table reaches low ground. So hold = 1000 x yield x height of that ground over the stream"
+paper:  # `paper`. The 38,176 squares of the build basins; nothing scored
+  readings:
+    lowest valley ground: "TAKEN. Height over the stream of the lowest of floodplain, valley floor and lower slope in the square; where a square has none, that of the nearest square that has. The bank is left out, as its top stands over the very channel it holds"
+    wettest tenth: "the height under which a tenth of the dry land lies. LEFT: a tenth is a number chosen by us, and it gives 1,300 mm in the middle square, near four times over what plains can hold"
+  hold, mm, 10, 50 and 90 % of squares; share of squares with no valley of their own:
+    all:                  ["55, 152, 682", "19 %"]
+    bare chalk:           ["65, 175, 765", "46 %"]
+    bare mudstone, shale: ["46, 118, 620", "16 %"]
+    till:                 ["73, 175, 663", "13 %"]
+    sand and gravel:      ["71, 245, 692", "5 %"]
+    bare sandstone:       ["63, 201, 1093", "20 %"]
+    alluvium:             ["60, 151, 382", "1 %"]
+    a third or more floodplain: ["67, 138, 326", "0 %"]
+  beside the fit: "the rivers' setting half chose 150 mm in slice 8, and the middle square by the map has 152. The heights are 1.5 m or so nearly everywhere, and the yield mostly 0.08. The agreement was not looked for, but one number met by one middle is weak proof: the spread between squares is fourteenfold and untested"
+  clay: "hold is smaller there, 118 mm, not tiny: wold's clay land is mostly clay loam, 0.07, with river-laid silt in its valleys, 0.08. True clay, 0.02, would hold 30 mm. That clay rivers shed at once agrees with daily_flows.yaml, where tight ground makes them flashier"
+  sand: "about twice the middle"
+  chalk: "46 % of squares have no valley. Bare chalk keeps no quick outlet at all, as in slice 8"
+  where it breaks:
+    - "the height is a habitat's mean, so half of that ground lies lower and would let water out sooner. The outlet opens too late, by some decimetres"
+    - "hills with thin soil and no valley of their own take a neighbour's. That is a guess about where their water comes out"
+    - "a tenth of the squares hold over 680 mm, which 90 days of rain cannot fill: there it is one outlet of 90 days"
+    - "tidal ground: the stream there is the sea at some state of the tide. 25 such squares here, so it cannot be judged"
+    - "land without ditches: today's stream lies lower than it did before drainage. The Fens stay too dry by any hold (two_times.yaml)"
+  the engine's full table: >
+    It is the same outlet, set too high. `_top` lets no more in once the table stands at the square's MEAN height, 3,200 mm in the middle square, which is never reached but on wide plains (311 mm).
+    The page says so itself: low ground can be under water while the table is under the limit. In an engine this outlet should REPLACE `_top`, not stand beside it. Spill off the soil is another thing: rain that finds the soil full
+  plains: >
+    The table alone does not wet them. Slow 90, quick 3: the middle plain has water 1.1 m down in winter under 650 mm of rain, 0.9 at 650 to 1,200 and 0.5 over. Within 0.3 m in winter: 6, 12, 19 and 43 % of the plain. One outlet of 45 days gives 6, 10, 13 and 44 %.
+    So it lives on its own rain as before. A gate that asks only for wet shares within 30 points would let it through for being dry everywhere, while pits on plains are gleyed at 66 % under 650 mm
+rule, frozen before the run:
+  numbers set: "two, slow and quick, by slice 8's loss, grid and setting half. hold from the map; bare chalk without a quick outlet"
+  arms: "hold from the map; 150 mm as frozen in slice 8; one outlet, 45 days"
+  known: "slice 8's other half has been read. It is told as a known, not a test"
+  forecast: "slow 90 to 160, quick 3. On the setting half each month 0.11 to 0.14, a little worse than the fitted 150. On the known half 1.20 to 1.28 and 0.14 to 0.17"
+  goes on to a fresh test if: "on the known half it beats one outlet on both scores"
+
+set_result:  # one run, 31 December 2026, after f215c2c. Times out, within 1.5, each month's miss
+  numbers: {slow: 90 days, quick: 3 days}  # as slice 8 found with a hold of 150 mm. Quick is again at the edge of the grid
+  setting half, 98:   {hold from the map: [1.150, 0.82, 0.127], hold 150 mm: [1.183, 0.87, 0.110], one outlet: [1.201, 0.74, 0.220]}
+  known half, 97:     {hold from the map: [1.255, 0.72, 0.140], hold 150 mm: [1.231, 0.74, 0.148], one outlet: [1.270, 0.68, 0.211]}
+  known, under 800 mm, 24: {hold from the map: [1.70, 0.38, 0.283], hold 150 mm: [1.55, 0.42, 0.362], one outlet: [2.42, 0.21, 0.420]}
+  known, chalk, 6:    {hold from the map: [2.25, 0.33, 0.329], hold 150 mm: [2.01, 0.33, 0.310], one outlet: [5.05, 0.00, 0.505]}
+  English build wells, known: "238 of 303 in the right class for the engine's 240, 0.7 of a point under; swing 0.911 for 1.162, mean size of the log"
+  so: "a number read off the map does about as well as one fitted, and beats one outlet on both scores of the known half. On to the fresh test"
+  against_forecast: "right on all: slow, quick, both halves"
+  care: "winter over summer gains only 0.015 over one outlet there. The gain is in the months"
+
+fresh_test:  # FROZEN with this commit. No level of the new wells and no flow of the test gauges has been opened for it
+  rule: "hold from the map as above, slow 90 days, quick 3 days, no quick outlet on bare chalk. On Dutch ground the quick outlet opens at the mapped ditch, no cut. The column of slice 8: table first, Rawls's curve, Makkink's evaporation"
+  so on Dutch wells: "this is slice 8's frozen rule to the letter, since the map's hold is not used where ditches are mapped. The wells test the two times and the ditch, NOT the hold"
+  Dutch wells:
+    drawn: "`draw`: 2,226 unread building wells lie over 1 km from all 820 opened; 786 of them, off clay, have five winters on record. 291 taken, by hash: 260 sand, 26 peaty, 5 other, in 13 squares. hold_from_ground_wells.csv"
+    short: "400 were asked; peaty ground gives 26 for 100 and the rest 5 for 40, since that is all there is. No more are added"
+    weak: "all 13 squares have opened wells in them, so it is new wells and not new country. Nearly all sand"
+    left out: "by the rules of dutch_table.yaml"
+    line: "set on all kept opened wells of both lists"
+  rivers: "the 201 test gauges of the archive. The ledger calls them dev-panel: open, and spent for checks 3.1, 3.2 and rivers.RECORDED. Not read for this rule or in slices 7 to 9"
+  marks:
+    Dutch: "mean error at least 0.05 m under the engine's, and the 90 % range over squares clear of nought"
+    rivers, months: "each month's miss less that of one outlet, middle river, with the 90 % range over river areas under nought"
+    rivers, winter over summer: "check 3.2's own mark: 1.3 or less, and two in three within 1.5"
+    English wells: "class no worse than the engine by more than one point: known already, 0.7. Not fresh"
+    books: 1e-7 mm
+  told beside: "the line on the Dutch wells and the checks' own rule on the rivers; chalk, under 800 mm and over 1,500 mm apart"
+  what each can tell:
+    Dutch: "whether the two times and a ditch place the table better than the engine on Dutch sand. Nothing of the hold, clay, slopes or undrained land"
+    rivers: "whether the hold from the map, with the two times, sends the months. Nothing of where the table stands"
+    English: "little: classes of 1 and 3 m, and 77 % is had by always saying deep"
+    none: "no fresh data tests the hold as a LEVEL. That needs shallow wells on undrained British ground, which we do not have"
+  rehearsed on opened data, same code:
+    Dutch, the second opened list, 294: "two outlets 0.494, wold 0.577, line 0.428; less wold -0.084 (-0.154 to -0.016)"
+    rivers, all 195 build: "1.211 and 0.132; one outlet 1.246 and 0.218; months less one outlet -0.083 (-0.099 to -0.072)"
+  forecast:
+    kept wells: "200 to 250 of 291"
+    Dutch: "0.48 to 0.55 m, wold 0.56 to 0.65; 0.05 to 0.11 under. Three chances in four. The line still wins by 0.04 to 0.08"
+    rivers: "1.20 to 1.27; each month 0.12 to 0.15 for 0.21 to 0.23. Months 19 in 20, winter over summer 17 in 20"
+    all marks: "three in five"
+  looks: one each, and no second draw
+
+fresh_result_rivers:  # one reading, 31 December 2026, rule and marks as pushed in 8268cbe; code as in 6166e25. Times out, within 1.5, lean, each month's miss
+  gauges: "198 of the 201. 26010, 26015 and 9009 have no basin on our river map, so nothing can be scored there; 198 is the ledger's count too"
+  mended before the reading: "the first start stopped with an error before any score was printed: one of 38,539 squares is all water and has no soil. It takes silt loam, as the checks' soil does. The rehearsal gives the same digits as before"
+  all, 198:             {hold from the map: [1.212, 0.75, 0.90, 0.152], one outlet: [1.214, 0.74, 1.12, 0.220], the checks' rule: [1.207, 0.82, 0.95, 0.110]}
+  chalk, 17:            {hold from the map: [1.752, 0.24, 0.69, 0.233], one outlet: [2.744, 0.29, 1.64, 0.326], the checks' rule: [1.577, 0.47, 0.69, 0.209]}
+  under 800 mm, 31:     {hold from the map: [1.640, 0.39, 0.69, 0.265], one outlet: [1.310, 0.58, 1.28, 0.296], the checks' rule: [1.558, 0.42, 1.23, 0.206]}
+  over 1500 mm, 54:     {hold from the map: [1.132, 0.94, 1.06, 0.122], one outlet: [1.130, 0.93, 1.07, 0.224], the checks' rule: [1.120, 0.98, 0.92, 0.112]}
+  marks:
+    months: "MET. 0.063 under one outlet in the middle river, 0.045 to 0.085 over river areas"
+    winter over summer: "MET, 1.21 and 75 %. But one outlet meets it as well, 1.21 and 74 %, so this mark does not tell the two apart"
+  against_forecast: "1.20 to 1.27 was right. Months were given as 0.12 to 0.15 and came to 0.152, a hair worse"
+  so: "the gain is in the months alone. In dry country the rule is worse than one outlet on winter over summer, 1.64 for 1.31, with too little winter over summer (0.69). The checks' own rule, which has a wait by rock, is still the best on both"
+
+fresh_result_dutch:  # one reading, 31 December 2026, rule, wells and mark as pushed in 8268cbe
+  wells: "220 of 291 kept, 12 squares: 204 sand, 14 peaty, 2 other"
+  mean error of the months, m: {two outlets: 0.438, wold: 0.510, line: 0.394}
+  two outlets less wold: "-0.072 (-0.163 to +0.002)"
+  two outlets less the line: "+0.044 (+0.00 to +0.09)"
+  peak month right: {two outlets: 0.83, wold: 0.79, line: 0.88}
+  swing over measured: {two outlets: 0.63, wold: 0.26, line: 0.86}
+  leans, March, June, September, December, m: {two outlets: [-0.13, -0.19, -0.19, -0.12], wold: [0.19, -0.08, -0.11, 0.21], line: [-0.11, -0.12, -0.11, -0.12]}
+  by ground: {sand: {two outlets: 0.445, wold: 0.515, line: 0.390}, peaty: {two outlets: 0.204, wold: 0.489, line: 0.352}}
+  mark: "MISSED. The 0.05 m is had, 0.072, but the range over squares touches nought by 0.002. The mark asked for both"
+  books: "8e-10 mm, MET"
+  against_forecast: "the gap, the count of wells and the line's lead were right. Both errors came lower than forecast. The mark was given three chances in four"
+verdict: >
+  FAILED as frozen: the rivers' two marks and the books are met, the Dutch mark is not. The English class was known and within the point.
+  The hold from the map is not what failed, since the Dutch wells do not use it. What is not shown on new wells, by the bar we set, is that slow 90 and quick 3 days place the table better than the engine
+care:
+  - "a second draw would not be a fair retry, and there is little left: off clay, with five winters, 495 building wells were in the pool and not drawn, nearly all sand and in the same squares"
+  - "12 squares make a wide range. The mark was a hard one for so few, and that was to be seen before the freeze"
+spent: "1,111 of 5,999 Dutch building wells"

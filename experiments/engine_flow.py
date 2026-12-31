@@ -17,11 +17,12 @@ from wold import rivers
 ROOT = Path(__file__).parents[1]
 DAY0 = np.datetime64("2000-01-01")
 NAMES = list(rivers.WAITS)
+PART = "build"  # whose gauges
 
 
 def basins(path):
     d = np.load(path)
-    build = {r["id"] for r in csv.DictReader((ROOT / "checks/data/river_gauges.csv").open()) if r["part"] == "build"}
+    build = {r["id"] for r in csv.DictReader((ROOT / "checks/data/river_gauges.csv").open()) if r["part"] == PART}
     k = np.array([str(int(i)) in build for i in d["id"]])
     km2 = d["km2"][k].astype(float)
     return d, [str(int(i)) for i in d["id"][k]], km2 / km2.sum(1, keepdims=True)
