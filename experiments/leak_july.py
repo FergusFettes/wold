@@ -3,7 +3,9 @@
 uv run --with lerc --with scikit-learn python experiments/leak_july.py gather OUT KEPT COUNTRIES    layers and peat of each square, into KEPT/july.npz; England's depth is fetched
 uv run --with scikit-learn python experiments/leak_july.py height OUT KEPT COUNTRIES               July at like height, height at like July
 uv run --with scikit-learn python experiments/leak_july.py stand OUT KEPT COUNTRIES                each layer in the place of July and of height
-uv run --with scikit-learn python experiments/leak_july.py thin OUT KEPT COUNTRIES                 shallow peat beside deep"""
+uv run --with scikit-learn python experiments/leak_july.py thin OUT KEPT COUNTRIES                 shallow peat beside deep
+uv run --with scikit-learn python experiments/leak_july.py lie OUT KEPT COUNTRIES                  how peat and each layer fall with height, northward and eastward
+uv run --with scikit-learn python experiments/leak_july.py bend OUT KEPT COUNTRIES                 one curve of July for the three nations"""
 
 import sys
 from pathlib import Path
@@ -146,12 +148,17 @@ class Told:
 
 
 def fit(x, y):
-    from sklearn.linear_model import LogisticRegression
-
+    """A share's log odds by Newton's steps, with a faint pull to nought."""
     m, d = x.mean(0), np.maximum(x.std(0), 1e-9)
-    n = len(y)
-    g = LogisticRegression(C=100, max_iter=500).fit(np.r_[(x - m) / d, (x - m) / d], np.r_[np.ones(n), np.zeros(n)], sample_weight=np.r_[y, 1 - y])
-    return g.coef_[0] / d, lambda w: g.predict_proba((w - m) / d)[:, 1]
+    z = np.c_[np.ones(len(y)), (x - m) / d]
+    g, pull = np.zeros(z.shape[1]), np.r_[0.0, np.full(x.shape[1], 0.01)]
+    for _ in range(30):
+        p = 1 / (1 + np.exp(-np.clip(z @ g, -30, 30)))
+        step = np.linalg.solve((z * (p * (1 - p))[:, None]).T @ z + np.diag(pull + 1e-9), z.T @ (y - p) - pull * g)
+        g += np.clip(step, -3, 3)
+        if np.abs(step).max() < 1e-6:
+            break
+    return g[1:] / d, lambda w: 1 / (1 + np.exp(-np.clip(g[0] + (w - m) / d @ g[1:], -30, 30)))
 
 
 def off(p, y):
@@ -233,5 +240,69 @@ def thin(out, kept, countries):
             print(f"  July {lo_} to {hi_}, over 1,100 mm of rain: {len(j)} squares, " + (f"deep {100 * t.deep[j].mean():.0f} %, thin {100 * thin_[j].mean():.0f} %" if len(j) else ""))
 
 
+def lie(out, kept, countries):
+    """What peat follows must fall with height, northward and eastward in peat's own proportions. Added after `height` and `stand` were read."""
+    t = Told(kept)
+    t.v["east"] = t.at[:, 1] / 100.0
+    three, steep = ("height", "north", "east"), t.v["slope"] ** 2
+    sets = {k: t.sets[k] for k in ("England and Wales", "England", "Wales", "Scotland")}
+    sets |= {f"{k}, over 350 m": on & (t.v["height"] > 3.5) for k, on in sets.items()} | {f"{k}, under 350 m, so steep": on & (t.v["height"] <= 3.5) for k, on in sets.items()}
+    for name, on in sets.items():
+        i, nation = np.flatnonzero(on), name.split(",")[0]
+        told = []
+        for layers in (("July",), ("July", "height")):
+            a, (p, q) = ranged(t, nation, t.deep, i, layers, len(layers))
+            told.append("+".join(layers) + " " + ", ".join(f"{b:+.2f} ({c:+.2f} to {d:+.2f})" for b, c, d in zip(a, p, q, strict=True)))
+        lo_, hi_ = np.quantile(t.v["July"][i], (0.05, 0.95))
+        print(f"{name}: {len(i)} squares, {100 * t.deep[i].mean():.0f} % deep, July {lo_:.1f} to {hi_:.1f}, slope in the middle {np.median(steep[i]):.0f} degrees; " + "; ".join(told), flush=True)
+    for name in ("England", "Wales", "Scotland", "England and Wales"):
+        i = np.flatnonzero(t.sets[name])
+        x = t.x(name, *three)
+        draws = t.draws(i)
+        peat = np.array([fit(x[d], t.deep[d])[0][:3] for d in [i, *draws]])
+        print(f"{name}: peat's log odds for 100 m, 100 km north, 100 km east {peat[0].round(2).tolist()}, 5 to 95 % {np.quantile(peat[1:], (0.05, 0.95), axis=0).round(2).tolist()}")
+        for k in ("July", "day's highest, July", "coldest month", "yearly swing", "summer evaporation", "sun hours, May to September", "height over the cloud base, summer", "height over the cloud base, year", "damp of the air, summer", "wind", "rain falling as snow"):
+            y = t.v[k]
+            own = np.array([np.linalg.lstsq(np.c_[np.ones(len(d)), x[d]], y[d], rcond=None)[0][1:4] for d in [i, *draws]])
+            step = x[i][:, :3].std(0)
+            cos = [float((a * step) @ (b * step) / np.linalg.norm(a * step) / np.linalg.norm(b * step)) for a, b in zip(peat, own, strict=True)]
+            sign = np.sign(cos[0])
+            gone = np.linalg.lstsq(np.c_[np.ones(len(i)), x[i]], y[i], rcond=None)[0]
+            left = 1 - np.var(y[i] - np.c_[np.ones(len(i)), x[i]] @ gone) / np.var(y[i])
+            print(f"  {k}: {own[0].round(2).tolist()}, likeness {sign * cos[0]:.2f} ({np.quantile(sign * np.array(cos[1:]), 0.05):.2f} to {np.quantile(sign * np.array(cos[1:]), 0.95):.2f}), {100 * left:.0f} % of it told by place, height and rain", flush=True)
+
+
+def bend(out, kept, countries):
+    """One curve of July for the nations: nothing to a warmth, then a steady fall. Added after `lie` was read."""
+    t = Told(kept)
+    july = t.v["July"]
+    bends = np.arange(11, 15.1, 0.5)
+    every = np.flatnonzero(t.nation >= 0)
+    for k in bends:
+        t.v["over"], t.v["under"] = np.maximum(july - k, 0), np.minimum(july - k, 0)
+        cut = {n: ahead(t, n, t.deep, np.flatnonzero(t.sets[n]), "over") for n in ("Britain, nations apart", *NATIONS)}
+        print(f"bend at {k}: misfit cut " + ", ".join(f"{n} {v:+.1f} %" for n, v in cut.items()))
+    for k in (12.5, 13.0, 13.5):
+        t.v["over"], t.v["under"] = np.maximum(july - k, 0), np.minimum(july - k, 0)
+        for name in ("Britain, nations apart", "England and Wales", *NATIONS):
+            i = np.flatnonzero(t.sets[name])
+            for layers in (("under", "over"), ("under", "over", "height")):
+                a, (p, q) = ranged(t, name, t.deep, i, layers, len(layers))
+                print(f"bend at {k}, {name}, {int((july[i] > k).sum())} squares over: " + ", ".join(f"{n} {b:+.2f} ({c:+.2f} to {d:+.2f})" for n, b, c, d in zip(layers, a, p, q, strict=True)), flush=True)
+    for name in ("England and Wales", "Scotland"):
+        t.v["over"] = np.maximum(july - 13.0, 0)
+        i, j = np.flatnonzero(t.sets[name]), np.setdiff1d(every, np.flatnonzero(t.sets[name]))
+        g = fit(np.c_[t.v["over"], t.base][j], t.deep[j])[0][0]
+        y, x = t.deep[i], t.base[i]
+        best = min(np.arange(-6, 3, 0.02), key=lambda a, x=x, y=y, i=i, g=g: off(1 / (1 + np.exp(-(a + g * t.v["over"][i] + shared(t, j)(x)))), y))
+        told = off(1 / (1 + np.exp(-(best + g * t.v["over"][i] + shared(t, j)(x)))), y)
+        print(f"{name} foretold from the rest, its level alone fitted: fall over 13 there {g:+.2f}; misfit {told:.4f}, for {off(np.full(len(i), y.mean()), y):.4f} by its mean", flush=True)
+
+
+def shared(t, j):
+    c = fit(np.c_[np.maximum(t.v["July"] - 13.0, 0), t.base][j], t.deep[j])[0][1:]
+    return lambda x: (x - t.base[j].mean(0)) @ c
+
+
 if __name__ == "__main__":
-    {"gather": gather, "height": height, "stand": stand, "thin": thin}[sys.argv[1]](*sys.argv[2:])
+    {"gather": gather, "height": height, "stand": stand, "thin": thin, "lie": lie, "bend": bend}[sys.argv[1]](*sys.argv[2:])
