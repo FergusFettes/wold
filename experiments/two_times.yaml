@@ -1,0 +1,78 @@
+# Rivers say 45 days and Dutch wells say 1,000. Which, and can both be true? Arithmetic and reading; nothing scored, no engine change
+status: building
+run: "uv run python experiments/two_times.py units | slab | streams | dutch | britain STORE | rivers NRFA_FOLDER"
+short:
+  - "The two numbers are not times of the same thing. 45 is how fast a store runs down (M). 1,000 is height over flow (R). M is yield times R. On sand the Dutch rule's M is 260 days and wold's R is 173, so they lie 6 times apart, not 22. On silt loam 80 against 45. On clay the Dutch rule is the FASTER, 20 against 45"
+  - "One strip of ground cannot give 45 in the river and 260 in the wells. Both run down at the same pace in the end"
+  - "Both can be true of one store with two outlets: a slow one always open, and a quick one that opens when the level is high"
+  - "The Dutch rule as it stands must not go to all of Britain. Its flow is 13 times as great in winter as in summer; the build gauges have 2.0 to 5.6, 3.3 in the middle"
+
+one, the arithmetic:
+  R and M:  # days
+    wold, M 45:           {sand: 173, loamy sand: 214, silt loam: 562, clay: 2250}  # R
+    Dutch rule, R 1000:   {sand: 260, loamy sand: 210, silt loam: 80, clay: 20}  # M
+    British wells by rock:  # ROCK_WATER, set on wells alone, off by default. M, then R
+      {chalk: [180, 4390], limestone: [60, 2400], sandstone: [120, 1395], young sands: [180, 2432], clay rocks: [90, 3750]}
+    so: "British wells, by other means, also ask for an R over 1,000, and for M of 60 to 180. The wells of both countries agree that 45 days with a topsoil's yield drains too fast, but on clay"
+  measured R: "Dutch sand, summer 80 to 5,000, 1,900 in the middle; winter with ditches running 70 to 650, 360 in the middle (Wit et al. 1991, by the librarian)"
+  level it gives: "250 mm a year holds 0.12 m over the stream on sand and 0.39 on silt loam by wold; 0.68 m on either by R 1,000"
+  strip:  # Boussinesq, linear, water at the stream held still
+    law: "M = 4 y L2 / (pi2 T). R = L2 / 3T in the mean and L2 / 2T at the divide. So y R is 0.82 M in the mean and 1.23 M at the divide, whatever L, T and yield"
+    in the river, sand with R 1,000, so M 316:  # -Q / Q', by days since the rain stopped: 5, 10, 20, 30, 60, 120
+      after a settled wet season: [101, 137, 181, 211, 263, 303]
+      after one day's rain:       [10, 20, 40, 60, 120, 231]
+    where it can mislead: "after a single rain the river of slow ground looks like 40 to 60 days at 20 to 30 days. A 45 read off short dry spells need not be the ground's own time. Brutsaert takes the slowest falls, which should escape this; how long his spells were was not read"
+    where it fails: >
+      Mapped rivers stand 1.0 to 2.7 km apart in seven boxes, L 0.5 to 1.35 km. For 45 days that asks T of 620 to 4,300 m2 a day on sand and 50 to 330 on clay. Ten metres of wold's own ground carries 57 on sand, 14 on loamy sand, 3 on silt loam and 0.1 on clay.
+      So 45 days is not the time of the ground between mapped rivers. It must be that of nearer drains: small streams, ditches, springs, or ground that carries far more near the top
+two, the least change:
+  what: "keep one store a place. Give it two outlets: S loses level / R_slow always, and (level - d) / R_quick more when the level is over d"
+  numbers:
+    R_slow: {value: 1900, from: "published, middle of 18 Dutch sands in summer, 80 to 5,000. Not our own 1,000, which was set on wells"}
+    quick: {value: "M of 45 days, so R_quick = 45 / yield", from: "published, Brutsaert 2008, 45 +- 15. wold's present number, now only for the quick part"}
+    d: "ditched land: the ditch's bed, as in the Dutch rule, from the map. Land without ditches: the height of the lowest dry habitat over the stream, where water comes out at the surface. No number for this is published: it is the weak part"
+  why not the other way, the river's store with a level under it: "that is the same rule with the quick part's floor at d. Two stores would need a share of rain for each, one more number"
+  clay: "R_slow of 1,900 is for sand. On clay R 2,250 stands already, so the change should do nothing there"
+three, the trap:
+  what runs today: >
+    NOTHING. Checks 3.2 and 3.4 read the river network, which takes water from the soil with the engine's table off and makes it wait by its own rule: 77 to 100 % of it for 97 days (rivers.WAITS).
+    An engine table that broke every river would leave those checks unmoved. The engine's own flow to its streams is scored nowhere
+  so wold already holds three times: "45 days in the engine, 97 in the rivers, 60 to 180 by rock for wells, off. None is derived from another"
+  what gauges would show: "no ditch and R 1,000 on Dutch weather: winter over summer 2.7, as rivers have. With the Dutch ditches: 12.8, as ditches carry 125 of the 152 mm a year and run dry in summer. Low flows would vanish"
+  care: "the same column gives M 45 a flow below nought in summer, since roots draw on the stream without limit"
+four, land without ditches:
+  Dutch wells, 206:  # winter and summer depth, m; share within 0.1 and 0.3 m of the surface in the middle winter
+    as frozen, ditches:  [0.85, 1.05, "0 %", "14 %"]
+    no ditches, R 1000:  [0.53, 0.75, "8 %", "33 %"]
+    no ditches, R 2000:  [0.41, 0.56, "5 %", "38 %"]
+  British low ground:  # level over the stream by wold, R 1,000, R 2,000; the floodplain's height over it, m
+    Fens:         [0.22, 0.39, 0.78, 1.04]
+    Vale of York: [0.27, 0.48, 0.96, 2.21]
+    Norfolk:      [0.33, 0.59, 1.18, 1.71]
+    Lambourn:     [0.44, 0.78, 1.55, 1.81]
+    Weald clay:   [0.46, 0.82, 1.64, 1.72]
+  believable: >
+    NO for the Fens. They were fen and bog before they were drained, and by R 1,000 the water stands 0.65 m under the ground. No drain time mends it: 142 mm a year is too little to fill 1 m at R 2,000.
+    The height itself is wrong for that age: today's ground has sunk and today's rivers are embanked and pumped down. Undrained, the outlet stood near the ground.
+    For the Dutch sand it is wetter by 0.3 m but not a bog, with the main water at today's kept level, so the same doubt holds
+  care: "that the Fens and much of the Dutch lowland were wet is general knowledge here, not a source read for this page"
+
+is this why the table lies low: "partly. On sand yes, by a factor of six in height. But memory alone did not mend the Dutch wells (dutch_table.yaml), and on clay wold is not fast. On fen and floodplain the height of the outlet matters more than the time"
+
+proposed_test:  # opened data only. Not run
+  A, rivers first: >
+    Daily flows of the 195 build gauges (on disk, to be deleted by 22 January 2027). Falls of 10 days or more, from the fifth day on, November to April, so that roots matter little. Each gauge's own time to run down, the slowest tenth of its falls and the middle, by rock.
+    Decides whether 45 holds for British rivers or is the short look after rain that the strip shows
+  B, one store with two outlets, the numbers above, nothing set: >
+    outside the engine: the same column on the 500 opened Dutch wells, and on the soil runoff of the build basins in place of rivers.WAITS, with d at nought to start and 0.5 m as the other end
+  marks, all three:
+    - "Dutch wells: mean error no worse than 0.460 m, slice 3's rule, which had a number set on them"
+    - "gauges, winter over summer: middle river no more than 1.26 times out, as now on basins left out"
+    - "gauges, each month: no more than 0.24 of the mean flow out, as now"
+  forecast:
+    A: "middle gauge 35 to 60 days for the middle fall and 60 to 120 for the slowest tenth; chalk over 100. So 45 is right for the common fall and not for the last of the water"
+    B wells: "0.46 to 0.50 m. One chance in three to pass"
+    B gauges: "winter over summer 1.25 to 1.45 out, each month 0.20 to 0.28. One chance in three to pass both"
+    all: "one chance in six"
+  if it fails: "keep one store, and take R by rock and texture from wells for the level, with the rivers' own wait for flow, and say openly that they are two rules"
+  first, before either: "a check that scores the engine's own flow by month on the build gauges, or no change to the table can be told safe"
