@@ -87,7 +87,7 @@ TWICE_DAYS = 47.0
 
 
 @nb.njit(cache=True)
-def _links(d8, keep):
+def _links(d8, keep, visited):
     """For the kept pixels, numbered along the grid: the number of the pixel downstream, -1 where the river leaves."""
     ny, nx = d8.shape
     number = np.full(ny * nx, -1, np.int32)
@@ -95,12 +95,19 @@ def _links(d8, keep):
     for i in range(cells.size):
         number[cells[i]] = i
     down = np.full(cells.size, -1, np.int32)
-    for i in range(cells.size):
-        r, c = cells[i] // nx, cells[i] % nx
+    # Share only grows downstream. Once a channel starts, every land pixel
+    # below it is a channel too. Walk back uphill to label its feeders.
+    for j in range(visited.size - 1, -1, -1):
+        i = visited[j]
+        r, c = i // nx, i % nx
         dr, dc = _to(d8[r, c])
         if (dr or dc) and 0 <= r + dr < ny and 0 <= c + dc < nx:
-            down[i] = number[(r + dr) * nx + c + dc]
-    return cells, down
+            target = number[(r + dr) * nx + c + dc]
+            if number[i] >= 0:
+                down[number[i]] = target
+            else:
+                number[i] = target
+    return cells, down, number.reshape(d8.shape)
 
 
 @nb.njit(cache=True, inline="always")
@@ -117,9 +124,9 @@ def _to(code):
 
 
 @nb.njit(cache=True)
-def _gather(d8, land, layer, f):
-    """`layer` (cells of f pixels) summed down the rivers, each pixel with its own, and the number of pixels reached. Pixels with
-    nothing upstream start, and each is passed on once all that drain to it are in."""
+def _gather(d8, land, share, f):
+    """Count upstream pixels and sum their channel shares in the same walk.
+    Keep the visit order so each pixel can later inherit its downstream label."""
     ny, nx = d8.shape
     waits = np.zeros((ny, nx), np.uint8)
     for r in range(ny):
@@ -127,6 +134,8 @@ def _gather(d8, land, layer, f):
             dr, dc = _to(d8[r, c])
             if land[r, c] and (dr or dc) and 0 <= r + dr < ny and 0 <= c + dc < nx:
                 waits[r + dr, c + dc] += 1
+    count = np.zeros((ny, nx), np.int32)
+    visited = np.empty(land.sum(), np.int32)
     total = np.zeros((ny, nx))
     done = 0
     for r0 in range(ny):
@@ -136,18 +145,41 @@ def _gather(d8, land, layer, f):
             r, c = r0, c0
             while True:
                 waits[r, c] = 255  # taken
+                visited[done] = r * nx + c
                 done += 1
-                total[r, c] += layer[r // f, c // f]
+                count[r, c] += 1
+                total[r, c] += share[r // f, c // f]
                 dr, dc = _to(d8[r, c])
                 if not (dr or dc) or not (0 <= r + dr < ny and 0 <= c + dc < nx) or not land[r + dr, c + dc]:
                     break
                 n, m = r + dr, c + dc
+                count[n, m] += count[r, c]
                 total[n, m] += total[r, c]
                 waits[n, m] -= 1
                 if waits[n, m] != 0:
                     break
                 r, c = n, m
-    return total, done
+    if done != visited.size:
+        raise ValueError("the flow directions hold a loop")
+    return count, total >= 1 - 1e-9, visited
+
+
+@nb.njit(cache=True)
+def _runoff(number, runoff, f, down, order):
+    """Add each pixel's months to its first channel, then pass them downstream."""
+    flow = np.zeros((down.size, runoff.shape[2]))
+    for r in range(number.shape[0]):
+        for c in range(number.shape[1]):
+            i = number[r, c]
+            if i >= 0:
+                for m in range(flow.shape[1]):
+                    flow[i, m] += runoff[r // f, c // f, m]
+    for i in order:
+        d = down[i]
+        if d >= 0:
+            for m in range(flow.shape[1]):
+                flow[d, m] += flow[i, m]
+    return flow
 
 
 @nb.njit(cache=True)
@@ -534,17 +566,17 @@ def network(z, d8, runoff, bounds, f: int, complete: bool = True, chalk=None) ->
     """z and `directions` on RES pixels; `runoff` mm a month, (12, cells down, cells across), cells of f pixels. `chalk`: which
     cells are bare chalk, where channels start lower down (habitat.channel_share)."""
     land = np.isfinite(z)
-    count, done = _gather(d8, land, np.ones(runoff.shape[1:]), f)
-    if done != land.sum():
-        raise ValueError("the flow directions hold a loop")
     km2 = RES * RES / 1e6
     share = habitat.channel_share(np.zeros(runoff.shape[1:], bool) if chalk is None else chalk)
-    cell, down = _links(d8, _gather(d8, land, share * km2, f)[0] >= 1 - 1e-9)
+    count, keep, visited = _gather(d8, land, share * km2, f)
+    cell, down, number = _links(d8, keep, visited)
     area = count.ravel()[cell] * km2
-    del count
-    flow = np.stack([_gather(d8, land, layer, f)[0].ravel()[cell] for layer in runoff.astype("float64")], 1) * (RES * RES / 1e3 / (YEAR_S / 12))
-    del d8
+    del count, keep, visited, land, d8
     o = _order(down)
+    months = np.ascontiguousarray(runoff.transpose(1, 2, 0), dtype=np.float64)
+    flow = _runoff(number, months, f, down, o)
+    flow *= RES * RES / 1e3 / (YEAR_S / 12)
+    del number
     where = np.empty(o.size, np.int32)
     where[o] = np.arange(o.size)
     cell, down, area, flow = cell[o], np.where(down[o] >= 0, where[down[o]], -1).astype(np.int32), area[o], flow[o]
