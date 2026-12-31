@@ -229,14 +229,16 @@ class MapGround:
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks.
+    `peat_evaporation`: "own" lets the bogs of `grown` keep the evaporation they were grown on where the weather has another, which must then bring it beside its own (`aged(..., peat_evaporation=...)`). Bog drinks from
+    its own water table, so nothing else changes. The rest goes by the weather: soil, wood, `pet`, and the fens, which share the floodplain's water. Without it such peat is refused.
     `squares`, in place of `every`: whole numbers, (rows, columns, 2), the row and column on the national map of the square that stands for each cell of a grid, -1 where a cell is empty, which is then
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"thin": True} if thin else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -262,8 +264,16 @@ class MapGround:
         self.block, self.at, self.weather = block, np.nonzero(land), weather
         by = "warmth" if weather is None else getattr(weather, "evaporation", None)
         self.pet_form = {"warmth": "runs", "sun": "sun"}.get(by)  # weald's name for the evaporation its drought line was fitted on; None: another, or not known
-        if grown is not None and by not in (None, grown.evaporation or "warmth"):
-            raise ValueError(f"the peat was grown on evaporation by {grown.evaporation or 'warmth'}, and the weather has it by {by}")
+        if peat_evaporation not in (None, "own"):
+            raise ValueError(f"peat_evaporation is 'own' or not given, not {peat_evaporation!r}")
+        if peat_evaporation and grown is None:
+            raise ValueError("peat_evaporation needs `grown`")
+        peat_by = None if grown is None else grown.evaporation or "warmth"
+        self.peat_pet = "pet_peat" if peat_evaporation and by != peat_by else "pet"
+        if self.peat_pet == "pet_peat" and getattr(weather, "peat_evaporation", None) != peat_by:
+            raise ValueError(f"the peat keeps evaporation by {peat_by}, and the weather brings none by {peat_by} beside its own: aged(..., peat_evaporation={peat_by!r})")
+        if grown is not None and not peat_evaporation and by not in (None, peat_by):
+            raise ValueError(f"the peat was grown on evaporation by {peat_by}, and the weather has it by {by}; peat_evaporation='own' lets each keep its own")
         near = tuple(v * every + every // 2 for v in self.at)
         if squares is not None:
             self.grid = Window(*land.shape, 0, 0, *land.shape, land, square_m)
@@ -588,13 +598,14 @@ class MapGround:
         if self.grown is not None:
             self._turn(year)
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, *self.squares)
+        of_peat, w = w[self.peat_pet], {k: v for k, v in w.items() if k != "pet_peat"}
         out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
                                                   | ({} if self.passes is None else {"flow": self.comes[None]}) | ({"stage": np.repeat(np.maximum(np.nan_to_num(self.engine.places.sea), 0)[None, :, None], 12, 2)} if self.shore and self.engine.places.sea is not None else {})).items()}
         if self.engine.snow in DAILY_SNOW_RULES:
             out["snow_days"] = self.engine.snow_days[0]
             out["snow_bare"] = self.engine.snow_bare[0]
         if self.grown is not None:
-            out = self._with_peat(out, w)
+            out = self._with_peat(out, w | {"pet": of_peat})
         t, area = w["tas"], self.areas if self.parted else self.engine.places.area
         if self.level_sum is None:
             self.level_sum = np.zeros(out["water_depth"].shape)
@@ -714,19 +725,21 @@ class MapGround:
         self.crowns[year][part] = fields["crown_cover"]
 
 
-def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = "warmth") -> Callable:
+def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.ndarray], start: int, raw: Raw | None = None, model: str = "hadcm3", evaporation: str = "warmth", peat_evaporation: str | None = None) -> Callable:
     """`base` for `Dealt`: the average climate of each century at the land cells `at` of a window, where year 0 of the run is `start` years before 1950,
-    by the climate named `model` (history.climate.MODELS), with potential evaporation from "warmth" or from "sun", damp, wind and warmth. `start` 0 is today."""
+    by the climate named `model` (history.climate.MODELS), with potential evaporation from "warmth" or from "sun", damp, wind and warmth. `start` 0 is today.
+    `peat_evaporation`: bring this one too, as `pet_peat`, for `MapGround(..., peat_evaporation="own")`."""
     climate = box(store, bounds, raw, model, evaporation)
+    beside = None if peat_evaporation in (None, evaporation) else box(store, bounds, raw, model, peat_evaporation)
 
     @lru_cache(2)
     def of(age):
-        return {k: v[at] for k, v in climate(age).items()}
+        return {k: v[at] for k, v in climate(age).items()} | ({} if beside is None else {"pet_peat": beside(age)["pet"][at]})
 
     def base(year: int) -> dict[str, np.ndarray]:
         return of(max(start - year // CENTURY * CENTURY, 0))
 
-    base.evaporation = evaporation
+    base.evaporation, base.peat_evaporation = evaporation, peat_evaporation
     return base
 
 
@@ -739,7 +752,7 @@ class Dealt:
         self.at, v = haduk_years(raw, (self.cells[1] + 0.5) * CELL_M, (north - self.cells[0] - 0.5) * CELL_M, dtr, *RECORD, OUTLIER_M)
         ratio = {k: v[k] / np.maximum(_trend(v[k]), 1e-3) for k in ("pr", "pet")}
         self.swing = {"tas": v["tas"] - _trend(v["tas"])} | {k: r / r.mean(0) for k, r in ratio.items()}
-        self.evaporation = getattr(base, "evaporation", None)  # not known of a caller's own
+        self.evaporation, self.peat_evaporation = (getattr(base, k, None) for k in ("evaporation", "peat_evaporation"))  # not known of a caller's own
         self.how = {"years": years, "seed": seed, "north": north}
         self.years = draw(seed, RECORD[1] - RECORD[0] + 1, years, RUN_OF_YEARS)
 
@@ -751,4 +764,5 @@ class Dealt:
         if not (np.array_equal(rows, self.cells[0]) and np.array_equal(columns, self.cells[1])):
             raise ValueError("this weather was made for other cells")
         now, k = self.base(year), self.years[year]
-        return {"tas": now["tas"] + self.swing["tas"][k][self.at], "pr": now["pr"] * self.swing["pr"][k][self.at], "pet": now["pet"] * self.swing["pet"][k][self.at]}
+        out = {"tas": now["tas"] + self.swing["tas"][k][self.at], "pr": now["pr"] * self.swing["pr"][k][self.at], "pet": now["pet"] * self.swing["pet"][k][self.at]}
+        return out | {"pet_peat": now["pet_peat"] * self.swing["pet"][k][self.at]} if "pet_peat" in now else out

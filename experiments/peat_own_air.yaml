@@ -1,0 +1,25 @@
+# Grown peat that keeps its own evaporation while the rest of the ground's water takes the sun: an option, off by default. A measure of the seam, not a test: nothing here is held against data
+status: building
+question: "sun_for_fergus.yaml advises the sun for water and warmth for grown peat, and MapGround refused the mix. What does the mix mean, and how large is the seam where bog lies beside other ground?"
+run: "WOLD_RAW_PATH set; uv run python experiments/peat_own_air.py out/gb-a1ade48-coast/natural out/rivers/britain-recorded-3f8ee24f.npz out/peat-nation-a1ade48-coast/in-sea-open.npz out/peat-nation-a1ade48-coast/nation-washes-3.0-lakes.npz Rannoch|Lakes. Sixteen seconds for both"
+how to ask for it: "weather by aged(..., evaporation='sun', peat_evaporation='warmth'), and MapGround(..., peat_evaporation='own'). Without the second the refusal stands"
+
+what `own` means:
+  the bog: "its water is worked each century with the evaporation its peat was grown on, moved by the same changes of climate and the same wet and dry years as the rest. It is to the bit the bog of a run by warmth alone"
+  the rest: "soil, wood, riverbank, floodplain, and the `pet` and `pet_form` told to the trees go by the weather, to the bit as in a run by the sun"
+  fens do not keep theirs: "a fen lies on the floodplain and shares its engine and its water table, where one place has one evaporation. Its peat was grown on warmth and its water then goes by the sun. To keep it would take an evaporation by habitat in the engine"
+  a new bog: "`water_depth` is the mean of the last thirty years, so for thirty years after a square turns to bog it still holds some of the slope's level, which goes by the sun. That memory is as before; `yearly_level` is without it"
+the water table: "no bog shares one with wood. Bog is worked in an engine of its own with its own table, and what it sheds goes nowhere. The place's table and stream get what the mineral ground under the bog would give, bog or no bog: so by the sun. checks/LIMITS.md has that gap already"
+
+seam:  # 10 km boxes, today's climate, 15 dealt years after 5, crowns 0.9. All by warmth; sun with peat its own; all by the sun on the same peat
+  asked on bog squares, mm a year: {Rannoch: "540 by warmth, 433 by the sun: 107 apart", Lakes: "566, 460: 106 apart"}
+  bog loses to the air, mm a year: {Rannoch: [415, 415, 339], Lakes: [413, 413, 335]}
+  bog's summer level, m: {Rannoch: [0.311, 0.311, 0.191], Lakes: [0.180, 0.180, 0.169]}
+  table and stream get from bog squares, mm a year: {Rannoch: [1062, 1127, 1127], Lakes: [1903, 1961, 1961]}
+  bog sheds, mm a year: {Rannoch: [1418, 1418, 1494], Lakes: [2468, 2468, 2546]}
+  floodplain beside the bog, summer level, m: {Rannoch: [0.577, 0.402, 0.402], Lakes: [0.708, 0.643, 0.643]}
+  so:
+    - "the bog goes on losing some 77 mm a year more than it would by the sun: that is the fault kept in one place"
+    - "the gap between what a bog sheds and what the stream is given shrinks by 65 mm at Rannoch, 356 to 291, and by 58 in the Lakes, 565 to 507. The mix makes that old gap no worse"
+    - "Rannoch's bog stands 0.12 m lower in summer than it would by the sun; in the Lakes 0.01"
+checks: "water books of both engines to 1e-7 in tests/test_exchange.py; here within 1e-10 mm. MapGround works no chemistry, so there are no books of bases to hold; the base status it tells the trees is the same as in a run by the sun"
