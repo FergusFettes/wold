@@ -30,3 +30,27 @@ wells in the Bain's gravel, before any level:  # Environment Agency; stopped at 
   Tumby Park: "left. 374 m, 6.1 m over. Its datum is given as 0"
   setting: "all four stand on mapped glacial sand and gravel, 390 to 851 m from alluvium. They are wells of a terrace and not of a floodplain with silt"
   so: "two are left, fewer than three, and not the right ground. No level read, nothing frozen"
+
+result:  # 2,000 squares a band; nine in ten, 20 km squares drawn again
+  floors alone, under every plain:  # wet under 650 mm, over 800, driest band
+    shut: "3, 98, 1 %"
+    300: "63, 63, 58 %"
+    60: "58, 91, 51 %"
+    1500: "58, 44, 36 %"
+  the arm, 0.65 at 300: "42 and 75 %, 33 points apart (31 to 35). Ends NOT MET. Driest band 41 % (39 to 43), met"
+  the range:  # points apart, driest band %; the gate as a whole
+    0.50: "60: 64, 26, fails. 300: 48, 32, fails. 1,500: 40, 30, fails"
+    0.65: "60: 55, 34, fails. 300: 33, 41, fails. 1,500: 24, 38, passes"
+    0.75: "60: 49, 39, fails. 300: 24, 48, passes. 1,500: 13, 43, passes"
+  by band, the arm: "41 43 62 75 76 76 72 84 % from 500 mm to over 1,600"
+  a gleyed pit stands wetter: "0.55, and 0.50 to 0.56 over the range. Shut 0.52. Hardly better than luck"
+verdict: "NOT MET. The one arm fails the gate by 3 points of the 30 allowed, and the range over blocks does not reach 30. Not a candidate"
+what it shows:
+  the cliff: "is the shut third. The floor with gravel has none, 63 % at both ends. The shut one has 95 points. So at 300 the gap is 95 points times the share left shut, and the gate wants 0.68 or more with gravel"
+  against now: "33 points apart where wold today has 95. Far nearer, and no number fitted"
+  the sources: "span the line. 0.68 lies inside 0.5 to 0.75, so the gate cannot say more until the share is known better, or the shut third gets its own way to let water in and out"
+  where the fault is now: "the plains without gravel. Under 650 mm they are 3 % wet and over 800 they are 98 %. Pits there are gleyed at 66 and 49 %"
+the used places, for the record: "not run again. Mound at 300 everywhere, plain_mound.yaml: tubes 0.17 and 0.22 m, Hunworth 0.25 and 0.27. They hold one floor each and cannot test a share"
+against the forecast:
+  right: "the arm fails its ends by 3 points where 4 were foretold, 42 and 75 % for 42 and 76. 0.75 passes, 0.5 fails, 60 is 55 apart for 50"
+  wrong: "1,500 at 0.65 passes, 39 and 63 %, where 30 and 60 were foretold. I took the mound to vanish in the dry east; it still wets 58 %, for 45 foretold"
