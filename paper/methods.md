@@ -253,19 +253,19 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|---|
 | rules | 18 | 25 | 42 | 48 |
 | constants | 49 | 34 | 5 | 50 |
-| tables | 34 | 39 | 20 | 141 |
+| tables | 34 | 39 | 20 | 142 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 197 | 104 | 53 % |
-| 5, water | 163 | 67 | 41 % |
+| 5, water | 164 | 68 | 41 % |
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 81 | 33 | 41 % |
 | 9, under a forest | 17 | 13 | 76 % |
-| all | 505 | 239 | 47 % |
+| all | 506 | 240 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1787,7 +1787,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **rain past a soil not yet full** (prior; read: own). `drain = max(P - D, 0) (W / Wmax)^passes besides what is over Wmax; only the rest of the rain enters the store` *Source:* experiments/rain_passes.yaml. off by default (`passes`). GR4J's form for small rains, with 2 for the power (Perrin and others 2003, eq. 3; checked by the project's librarian). Foretold, then met on 96 English rivers with their own crops and towns; no gain on wells, and little at Wicken.
 
-**two soil layers** (prior; read: secondhand). `each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots` *Source:* shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996. level detailed, 20 steps a month; what the top cannot give is asked of the layer below. With `share_draw` over 0 (off by default) each layer gives by its share of roots, and one makes up for the other only until that share of all roots has water (experiments/deep_draw.yaml). With `share_climb` too, water climbing from the table goes only to the roots it reaches, out of their own share (experiments/deep_climb.yaml).
+**two soil layers** (prior; read: secondhand). `each layer gives all that is asked until half empty, then in proportion to what is left; the top is asked first, for its share of roots` *Source:* shape as in FAO-56 (eq. 84 idea); root share from Jackson et al. 1996. level detailed, 20 steps a month; what the top cannot give is asked of the layer below. With `share_draw` over 0 (off by default) each layer gives by its share of roots, and one makes up for the other only until that share of all roots has water (experiments/deep_draw.yaml). With `share_climb` too, water climbing from the table goes only to the roots it reaches, out of their own share (experiments/deep_climb.yaml). By default rain spills before roots draw, so a full soil drains a step's rain less the evaporation of the step before; `roots_first` (off by default) mends the order (experiments/roots_first.yaml).
 
 **drought index** (adapted; read: source). `index = sum(E) / sum(D) over months of 5.5 degC or more` *Source:* Bugmann 1996 eq. 6, which gives the shortfall over the whole year; here the share met, in months of 5.5 degC or more, as Huber 2019. the water that rises from the table counts as drawn.
 
@@ -2222,6 +2222,7 @@ Lookup tables and single numbers in the modules:
 | sources.records.ISLAND_REACH_M | 75000 | prior | none | m, how far an island may take the good and bad years of the coast |  |
 | sources.records.REACH | 3 | prior | none | nodes to look outward for land when the nearest is sea |  |
 | habitat.CLASSES | in the code | prior | none | wetness, flood days, soil depth and scour by class | bank scour: Janes et al. 2017; bank flood days: Nixon 1959, p. 162 |
+| engine.core.ROOTS_FIRST | in the code | prior | own | names of where roots draw before two-layer soil spills |  |
 | engine.core.DRY_GROUND | in the code | adapted | own | names of the wet-ground rules, all off, to go back to the ground of before 2026-12-23 |  |
 | engine.core.FEN_GROUND | in the code | prior | none | habitats that count as fen where the map has fen peat |  |
 | engine.core.DOWNHILL | in the code | prior | none | habitats from the foot of a slope up, for water that runs on from one to the next |  |

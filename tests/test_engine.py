@@ -821,6 +821,51 @@ def test_hill_soil_can_stand_on_a_layer_by_its_slope():
             parted(p, [(np.full(3, bad), 0.3, 1.0)])
 
 
+@pytest.mark.parametrize("limit", [0.0, 1.0])
+def test_roots_that_draw_before_the_soil_spills_need_no_small_steps(limit):
+    def drained(depth, rain, n, first):
+        """mm a month from two layers that began full, in the fourth year."""
+        cap, top = 150 * depth, 150 * min(depth, 0.3)
+        roots = (1 - 0.966 ** (100 * min(depth, 0.3))) / (1 - 0.966 ** (100 * depth))
+        w, sub, out = top, cap - top, np.zeros(12)
+        for _ in range(4):
+            out[:] = 0
+            for m in range(12):
+                for _ in range(n):
+                    was = w + sub
+                    w, sub, _s, _pi, e, d, _r, drain, _sp, _t = eq.detailed(w, sub, 0.0, rain / 12 / n, PET[0, m] / n, 0.0, 0.0, 0.0, 1.0, cap, top, roots, 0.0, 1 / n, 0.0, limit, first)
+                    assert was + rain / 12 / n == pytest.approx(w + sub + e + drain, abs=1e-9)
+                    assert -1e-12 <= e <= d + 1e-12 and 0 <= w <= top + 1e-9 and -1e-9 <= sub <= cap - top + 1e-9
+                    out[m] += drain
+        return out
+
+    for depth, rain in ((0.2, 900.0), (1.0, 900.0), (1.0, 1500.0)):
+        truth = drained(depth, rain, 1000, True)
+        np.testing.assert_allclose(drained(depth, rain, 1000, False), truth, atol=0.3)  # the order is lost in small steps
+        assert np.abs(drained(depth, rain, 1, True) - truth).mean() < 1.0
+        assert np.abs(drained(depth, rain, 1, False) - truth).mean() > 5.0
+
+
+def test_roots_first_goes_where_it_is_asked_to():
+    year = {"tas": TAS[None], "pr": np.full((1, 3, 12), 110.0), "pet": PET[None]}
+    floor = replace(PLACES, habitats=["water", "riverbank", "floodplain", "steep"], base=np.array([[0, 0, 1.2, 0]] * 3), held_yield=np.full((3, 4), 0.1), seep_days=np.full((3, 4), 400.0))
+    ran = {}
+    for how in ("never", "free ground", "everywhere"):
+        e = Engine(floor, ["detailed"], ["simple"], ["off"], cover="grass", roots_first=how, steps=STEPS | {"detailed": 1})
+        for _ in range(3):
+            ran[how] = e.year(year, keep=True)["months"]["evap"][0]
+        assert np.abs(e.residual()).max() < 1e-7
+    held = (e._base > 0) & (floor.area > 0)
+    assert held.any() and not held.all()
+    plain = ~held & (floor.area > 0) & (floor.soil_depth > 0)
+    assert np.abs(ran["free ground"] - ran["never"])[plain].max() > 0.01
+    assert np.abs(ran["everywhere"] - ran["free ground"])[held].max() > 0.0
+    with pytest.raises(ValueError, match="roots_first"):
+        Engine(PLACES, ["detailed"], ["simple"], ["off"], roots_first="yes")
+    with pytest.raises(ValueError, match="two layers"):
+        Engine(PLACES, ["simple"], ["simple"], ["off"], roots_first="everywhere")
+
+
 def test_a_layer_can_be_held_to_its_share_of_roots():
     ask = lambda top, low, limit, roots=0.8, d=1.0: eq._two(top, low, 22.0, 80.0, d, roots, limit)  # noqa: E731  mm left in each
     drawn = lambda top, low, limit, **k: np.subtract((top, low), ask(top, low, limit, **k))  # noqa: E731

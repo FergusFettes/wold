@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "56dc1192cb5e"  # scripts/compiled_with.py
+_COMPILED_WITH = "fa10f9fa5771"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -390,6 +390,9 @@ class Under(NamedTuple):
     sea: np.ndarray
 
 
+ROOTS_FIRST = ("never", "free ground", "everywhere")
+
+
 class How(NamedTuple):
     """Which rules, by run, and how finely."""
 
@@ -407,6 +410,7 @@ class How(NamedTuple):
     within_step: bool
     limit: float  # share of roots with water at which one layer of soil no longer makes up in full for the other; 0 for the layer below making up for all
     share_climb: bool
+    roots_first: int  # 0 never, 1 where no floor holds water up, 2 everywhere
 
 
 class Months(NamedTuple):
@@ -462,7 +466,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
     area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, split, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb = rules
+    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, roots_first = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -534,6 +538,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     most = reach
                     if share_climb and how == 3:
                         reach = 0.0  # the soil gives first; `eq.climb` below
+                    first = roots_first == 2 or (roots_first == 1 and base[g, j, h] <= 0)
                     c, q = catch[r, j, h], demand[r, j, h]
                     soil_was, sub_was = soil[r, j, h], sub[r, j, h]
                     if moss[g, j, h] and base[g, j, h] > 0 and table_level[r] > 0 and not river and below > _MOSS_DRY_M:
@@ -546,7 +551,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     elif split[g, j, h]:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, top = eq.over_layer(
                             soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, h, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
-                            top_roots[g, j, h], reach, dt, how == 3, power, limit)
+                            top_roots[g, j, h], reach, dt, how == 3, power, limit, first)
                         drawn_top[r, j, h] += top
                     elif how < 3:
                         soil[r, j, h], _z, snow[r, j, h], pi, e, d, rise, drain = eq.simple(
@@ -554,7 +559,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                     else:
                         soil[r, j, h], sub[r, j, h], snow[r, j, h], pi, e, d, rise, drain, spill, top = eq.detailed(
                             soil[r, j, h], sub[r, j, h], snow[r, j, h], p, e0, white[r, j, h, m], thaw[r, j, h, m], c, q, cap[g, j, h], cap_top[g, j, h],
-                            top_roots[g, j, h], reach, dt, power, limit)
+                            top_roots[g, j, h], reach, dt, power, limit, first)
                         passed[r, j, h] += spill
                         drawn_top[r, j, h] += top
                     if share_climb and how == 3 and most > 0:
@@ -774,6 +779,7 @@ class Engine:
     roots: str = "forest"  # how roots thin out with depth. "forest": as a broadleaf forest's under any cover; "cover": as a grassland's where the engine stands under grass and is told no crowns
     share_draw: float = 0.0  # of two layers of soil. 0: the layer below is asked for all that the top cannot give, however few roots it has; over 0: each gives by its share of roots, and makes up for the other until this share of all roots has water; 1: neither makes up
     share_climb: bool = False  # with share_draw 1: water climbing from the table is drunk only by the roots it reaches, out of their own share (`water.climb`). False: it meets all that is wanting
+    roots_first: str = "never"  # of two layers of soil: where roots draw before what the soil cannot hold spills, which makes a whole month nearly exact in one step. "never", "free ground" (no floor under it) or "everywhere"
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
 
     def __post_init__(self):
@@ -786,6 +792,10 @@ class Engine:
             raise ValueError(f"share_draw is a share, 0 to 1, not {self.share_draw}")
         if self.share_draw and "detailed" not in self.soil:
             raise ValueError("share_draw is for two layers of soil, `detailed`")
+        if self.roots_first not in ROOTS_FIRST:
+            raise ValueError(f"roots_first is one of {', '.join(ROOTS_FIRST)}, not {self.roots_first!r}")
+        if self.roots_first != "never" and "detailed" not in self.soil:
+            raise ValueError("roots_first is for two layers of soil, `detailed`")
         if self.share_climb and self.share_draw != 1:
             raise ValueError("share_climb goes with share_draw=1")
         if self.roots not in ("forest", "cover"):
@@ -1193,7 +1203,7 @@ class Engine:
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._split)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb),
+            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, ROOTS_FIRST.index(self.roots_first)),
             Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),

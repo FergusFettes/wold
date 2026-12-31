@@ -1,0 +1,19 @@
+# Rain spills before roots draw in two layers of soil (#168). The rule on paper and the forecast were written before the engine was run
+status: building
+issue: 168
+question: In two-layer soil a step's rain spills to the layer below before roots draw, so a full soil drains its rain less the evaporation of the step before. What does the right order change, on free ground, over floors, in peat and in the release?
+data: "no measurement but the peat map's build squares. The rest is the engine against itself at 200 steps a month"
+run: "uv run python experiments/roots_first.py free|floors|peat, as its first lines say"
+
+rule: "add the rain, draw on the top, spill, draw on the layer below, drain. Engine(roots_first='free ground') does so where no floor holds water up; 'everywhere' over floors too; 'never' is as it was, and the default"
+on paper:  # 1,500 made-up soils and years, worst month's drainage out, mm: middle, 95 %, most; against 2,000 steps, where both orders agree
+  1 step:   {spill first: [29.8, 76.8, 100.7], roots first: [0.0, 3.2, 9.3]}
+  4 steps:  {spill first: [5.9, 26.1, 61.1], roots first: [0.0, 1.2, 5.1]}
+  20 steps: {spill first: [1.1, 3.2, 4.6], roots first: [0.0, 0.3, 1.2]}
+  held to the share of roots (share_draw 1): "the same"
+
+forecast:
+  free ground: "at one step a month flow goes from some 10 mm a month out to under 1, and from two weeks late to under a day; at 20 steps from under 1 mm to nothing"
+  over floors: "less to win. Soil under held water takes back what roots drew, so the order hardly shows while the floor is wet. At 20 steps under 0.01 m of depth. At 4 steps better, but the floor's own steps stay in error"
+  peat: "free ground: no bog changes sides, as peat_speed.yaml found bogs alike at one step there. Everywhere: depth moves by under 2 %, under 1 square in 100 changes sides"
+  same.py if it were the default: "peat moves; nation, joined, cut, rivers, gates and climates do not. site moves a little, as it has two layers under trees"

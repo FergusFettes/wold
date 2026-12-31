@@ -195,6 +195,31 @@ def _two(w, sub, dry, dry_sub, d, top_roots, limit):
 
 
 @nb.njit(cache=True)
+def _roots_first(w, sub, cap_top, cap_sub, d, top_roots, limit, joined):
+    """Two layers that already hold the step's rain, even over full: roots draw on the top, what it cannot hold goes on, and they draw on the layer below before that drains. So a full
+    soil drains its rain less the same step's evaporation, however long the step. `joined`: the top's spill goes to the layer below; if not, it is what drains.
+    Returns what is left in each, the spill, what drains and what the top gave. `limit` as in `_two`."""
+    dry, dry_sub = (1 - EASY) * cap_top, (1 - EASY) * cap_sub
+    each = d
+    if limit > 0:
+        a = min(w / dry, 1.0) if dry > 0 else 0.0
+        b = min(sub / dry_sub, 1.0) if dry_sub > 0 else 0.0
+        each = d / max(top_roots * a + (1 - top_roots) * b, limit)
+    left = _layer(w, dry, each * top_roots)
+    top = w - left
+    spill = max(left - cap_top, 0.0)
+    left -= spill
+    if joined:
+        sub += spill
+    s1 = _layer(sub, dry_sub, min(each * (1 - top_roots), d - top) if limit > 0 else d - top)
+    low = sub - s1
+    drain = max(s1 - cap_sub, 0.0) if joined else spill
+    if joined:
+        s1 -= drain
+    return left, s1, spill, drain, top, low
+
+
+@nb.njit(cache=True)
 def _past(over, w, cap, power):
     """Of the rain `over` what evaporation asks, the mm that pass a store holding `w` of `cap`: ground is uneven, and parts of it are full before the whole is."""
     return over * min(max(w / cap, 0.0), 1.0) ** power if power > 0 and cap > 0 and over > 0 else 0.0
@@ -223,8 +248,8 @@ def simple(w, snow, p, pet, white, thaw, catch, demand, cap, reach, dt, free=0.0
 
 
 @nb.njit(cache=True)
-def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, power=0.0, limit=0.0):
-    """Two layers. Roots draw first on the top one by their share there, then on the one below; or as `limit` says (`_two`)."""
+def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, power=0.0, limit=0.0, first=False):
+    """Two layers. Roots draw first on the top one by their share there, then on the one below; or as `limit` says (`_two`). With `first`, before the soil spills (`_roots_first`)."""
     pi = catch * p
     d = demand * max(pet - pi, 0.0)
     cap_sub = cap - cap_top
@@ -232,6 +257,10 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
     past = _past(wet - d, w + sub, cap, power)
     wet -= past
     w = w + wet
+    if first:
+        w1, s1, spill, drain, top, low = _roots_first(w, sub, cap_top, cap_sub, d, top_roots, limit, True)
+        rise = min(reach, max(d - top - low, 0.0))
+        return w1, s1, snow, pi, top + low + rise, d, rise, drain + past, spill, top
     spill = max(w - cap_top, 0.0)
     w -= spill
     sub += spill
@@ -245,7 +274,7 @@ def detailed(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top
 
 
 @nb.njit(cache=True)
-def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, layered, power=0.0, limit=0.0):
+def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, top_roots, reach, dt, layered, power=0.0, limit=0.0, first=False):
     """`simple`, or `detailed` where `layered`, for soil parted by a layer: `w` lies over it, under `cap_top`, and what will not fit drains onto the layer. `sub` lies below and gets no rain.
     Each part gives as the one store does, by its own fullness and its share of the roots, `top_roots` over the layer: parts as full as each other give what one store would."""
     pi = catch * p
@@ -253,7 +282,9 @@ def over_layer(w, sub, snow, p, pet, white, thaw, catch, demand, cap, cap_top, t
     snow, wet = _snow(snow, p - pi, white, dt, thaw)
     past = _past(wet - d, w, cap_top, power)
     wet -= past
-    if layered:
+    if layered and first:
+        w1, s1, _s, drain, top, _l = _roots_first(w + wet, sub, cap_top, cap - cap_top, d, top_roots, limit, False)
+    elif layered:
         w += wet
         drain = max(w - cap_top, 0.0)
         w -= drain
