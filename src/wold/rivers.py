@@ -5,10 +5,12 @@ any flow handed in, so a flood, a dry week or another century works the same way
 
     python -m wold.rivers out/rivers                    all of Great Britain, as britain-<name by content>.npz; about 10 GB of memory
     python -m wold.rivers FILE XMIN YMIN XMAX YMAX      a box; rivers that rise outside it come out too small
+    ... --waits recorded                                on evaporation by the sun and thirty recorded years, as the report's lines; without it by warmth (`cut`)
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -84,6 +86,7 @@ RECORDED_DAYS = 122.0
 # The rule before 2026-12-23: water passed the engine's water table first and then waited again, so the whole year ran a month late.
 TWICE = {"chalk": 1.0, "limestone": 0.48, "sand and sandstone": 0.66, "other": 0.39}
 TWICE_DAYS = 47.0
+WAITING = {"recorded": ("off", RECORDED, RECORDED_DAYS), "once": ("off", WAITS, P["wait_days"]), "twice": ("simple", TWICE, TWICE_DAYS)}  # the engine's table, shares, days
 
 
 @nb.njit(cache=True)
@@ -601,12 +604,11 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     from .sources.terrain import os_terrain50
     from .split import stages
 
-    rules = {"recorded": ("off", RECORDED, RECORDED_DAYS), "once": ("off", WAITS, P["wait_days"]), "twice": ("simple", TWICE, TWICE_DAYS)}
-    if waits not in rules:
-        raise ValueError(f"waits is one of {', '.join(rules)}, not {waits!r}")
+    if waits not in WAITING:
+        raise ValueError(f"waits is one of {', '.join(WAITING)}, not {waits!r}")
     if follow not in ("arrows", "terrain"):
         raise ValueError(f"follow is arrows or terrain, not {follow!r}")
-    table, shares, days = rules[waits]
+    table, shares, days = WAITING[waits]
     say = stages(log)
     fine, cells = Grid("EPSG:27700", RES, *bounds), Grid("EPSG:27700", 1000.0, *bounds)
     z = os_terrain50(raw, fine).astype("float32")
@@ -643,17 +645,23 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = "
     return n
 
 
-def main():
+def main(argv: list[str] | None = None):
     from .sources import Raw
 
-    box = tuple(int(v) for v in sys.argv[2:]) or BRITAIN
-    out = Path(sys.argv[1])
+    ap = argparse.ArgumentParser(prog="python -m wold.rivers")
+    ap.add_argument("out", type=Path)
+    ap.add_argument("box", type=int, nargs="*")
+    ap.add_argument("--waits", choices=WAITING, default="once")
+    a = ap.parse_args(argv)
+    if len(a.box) not in (0, 4):
+        ap.error("a box is XMIN YMIN XMAX YMAX")
+    box, out = tuple(a.box) or BRITAIN, a.out
     if out.suffix == ".npz":
         if out.exists():
             sys.exit(f"{out} exists, and others may be reading it. Give another name")
         out.parent.mkdir(parents=True, exist_ok=True)
-        return cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy")).save(out)
-    n = cut(Raw.default(download=False), box)
+        return cut(Raw.default(download=False), box, kept=out.with_suffix(".d8.npy"), waits=a.waits).save(out)
+    n = cut(Raw.default(download=False), box, waits=a.waits)
     out /= f"{'britain' if box == BRITAIN else 'box'}-{n.name()}.npz"
     if not out.exists():
         n.save(out)
