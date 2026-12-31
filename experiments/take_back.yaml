@@ -1,7 +1,7 @@
 issue: 141
 status: building
 code: "c023c45 plus the change in the commit after this one"
-run: "uv run python experiments/take_back.py steps | plain | balance | cost | grass"
+run: "uv run python experiments/take_back.py steps | plain | balance | cost | grass; then pits STORE LINES LANDIS_FOLDER"
 question: "Over a layer in clay, uneven rain still gives another answer at four steps a month than at 320. Can that be mended within the step?"
 found by: "a review of spill_last and split_soil. Clay, 1.36 m of soil, layer at 0.35 m, leak 0.2 mm a day, 150 mm of rain every other month, 500 mm asked, grass. Months with water within the layer's depth at 4, 8, 20, 80 and 320 steps, both options on: 0, 2, 3, 5, 5; both off: 0, 6, 6, 7, 7"
 cause:  # worked out from the equations before any run of the mend
@@ -15,3 +15,25 @@ forecast:
   the limit: "at 320 steps the option and spill_last alone agree within 0.05 m in months with water, for both solve the same ground"
   the pits: "at 20 steps in mean weather, no month of the tight end moves by more than 3 points, nor a score by more than 0.005"
   grass roots at 0.943 for 0.966: "87 % of roots over a layer at 0.35 m for 71. Wet months over a layer with split_soil fall by 0 to 4 a year, most where they last into summer: 12 become 8 at 900 mm and a leak of 1.0. Winter months do not move"
+rule: >
+  Engine within_step, off by default. It needs spill_last. Over any floor but loose peat, soil under water takes back what roots draw as they draw it, along with the leak,
+  the sideways flow and the spill, in 8 to 96 small parts of a step. Where nothing is taken back the step stays the exact one. Where no water stands as a step begins, its rain fills
+  the soil before any drains. Depth counts the share of the step for which water stood
+why its own option: "spill_last has results on record at 4 to 20 steps. Widening it would move them. Both come to the same with many steps"
+result:  # take_back.py, the code of this commit
+  the case, 4, 8, 20, 80 and 320 steps: "6, 6, 5, 5, 5 months, where it was 0, 2, 3, 5, 5. With the wet and dry months changed over: 5 at every step, where it too was 0, 2, 3, 5, 5"
+  the same without split_soil: "8, 8, 7, 7, 7, and 8 at every step"
+  24 cases: "clay and clay loam, leaks of 0.05, 0.2 and 1.0, four patterns of rain. With split_soil 4 steps lie up to 2 months from 320, where they lay up to 5; 8 steps up to 1; 20 steps none, where they lay up to 2"
+  30 m clay plain, 250 mm every third month: "mean miss 0.08 m at 4 steps, where spill_last has 0.27 and neither 0.15"
+  36 plains: "mean miss 0.009 m, spill_last 0.036, neither 0.054. None is worse than neither by more than 0.005 m"
+  books: "51,840 runs of three years on drawn ground, out by 2e-11 mm at most"
+  at 320 steps: "0.04 m or less from spill_last alone"
+  cost: "none that can be measured at 4 steps, 12 us a place a year; 80 steps cost 18 times as much"
+  two layers of soil: "no gain at 4 steps: a mean miss of 0.036 m a month against 0.033, over 24 cases. At 20 steps 0.008 against 0.009. What is left there is the soil's own step"
+  the pits, tight end, 20 steps: "no month moves by a point, and neither score"
+against the forecast:
+  met: "the case, the plain, the limit, the pits"
+  missed: "the taking back alone left other cases up to 4 months too wet at 4 steps. Rain drained from the start of the step in which it filled the soil, so a layer looked wet before it was. The rule that rain fills first was added for that, after the forecast"
+  a slip on the way: "a first form of that rule took a change of draw between months for soil still filling, and dried the pits by 10 points in August and 16 in September. 160 steps showed it wrong. It now holds only where no water stands as the step begins"
+steps to use on clay: "with within_step, 4 a month for one layer of soil if a month or two either way will do, 8 to be within one. 20 for two layers, as is the default. Without it, 80"
+decision: "off by default. With split_soil or any leaking layer under rain that is not even, set spill_last and within_step together"
