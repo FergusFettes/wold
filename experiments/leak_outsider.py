@@ -50,7 +50,7 @@ def fifths(out, k, s, tight, processes):
     each, far, on, clayey = np.repeat(s, many), np.stack([k["way"].ravel(), k["tan"].ravel()], 1), np.flatnonzero(k["there"].ravel()), np.repeat(k["clayey"], many)
     bits, bog = np.array_split(np.random.default_rng(0).permutation(on), max(4 * processes, len(on) // 500)), np.zeros((3, len(each)), "f4")
     with ProcessPoolExecutor(processes) as pool:
-        for i, b in zip(bits, pool.map(one, [(False, path, each[i], None, bog_set.SIDE, bog_set.CLOGS, clayey[i], far[i], tight.ravel()[i]) for i in bits]), strict=True):
+        for i, b in zip(bits, pool.map(one, [(True, path, each[i], None, bog_set.SIDE, bog_set.CLOGS, clayey[i], far[i], tight.ravel()[i]) for i in bits]), strict=True):
             bog[:, i] = b
     return bog.reshape(3, len(s), many)
 
