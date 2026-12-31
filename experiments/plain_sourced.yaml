@@ -30,6 +30,7 @@ wells in the Bain's gravel, before any level:  # Environment Agency; stopped at 
   Tumby Park: "left. 374 m, 6.1 m over. Its datum is given as 0"
   setting: "all four stand on mapped glacial sand and gravel, 390 to 851 m from alluvium. They are wells of a terrace and not of a floodplain with silt"
   so: "two are left, fewer than three, and not the right ground. No level read, nothing frozen"
+  label: "TEST, all four, since 31 December 2026, and shut. They were dealt as building by mistake: checks/data/wells.csv already had Tattershall 2 and 3 as test"
 
 result:  # 2,000 squares a band; nine in ten, 20 km squares drawn again
   floors alone, under every plain:  # wet under 650 mm, over 800, driest band
