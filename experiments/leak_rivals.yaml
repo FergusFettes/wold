@@ -70,3 +70,24 @@ against the forecast: "ground wrong. like right for rock, wrong for till. learn 
 verdict: >
   Drainage of the ground has a hand in where peat is, some 3 points beyond warmth and settlement, in rock more than in till, and not shown in England. Warmth or what goes with it has as much again.
   A leak set by mapped drift is out as the main cause. wold's bogs tell nothing that rain, slope, warmth and settlement do not. The clay's 1.5 mm a day is no leak
+
+second round:
+  asked: "deep peat by nation, and what warmth stands for; whole regions held out as well as 50 km blocks. Leak against side speed is left to the ensemble of another session"
+  layers: >
+    England, England Peat Map depth as peat_deep.npz has it, over 0.4 m; Wales, its map as it is, 0.4 m; Scotland, the peats of the National Soil Map 1:250,000, whose peats have over 0.5 m, by the share of each square.
+    The soil map is on no shut list and was read on building squares before (peat_missed.yaml). It gives a class and not a depth, and spreads a map unit's share evenly over the unit, so it is fair for amount and blunt for place. The 100 m peat map of 2016 is not opened
+  deep:
+    counting: "amount by ground: share of ground deep, by nation. Place by squares half deep or more, in equal amount. wold's bog from 0.4 m in England and Wales, 0.5 in Scotland"
+    range: "England's cut at 0.3 and 0.5 m; England's squares under 20 % peaty counted as none and as all deep; half of Scotland's peaty tops deep would be the far end and is told apart"
+    forecast: "by hand: Scotland, mapped squares half deep (512 of 1,045) and 4 % of the others, 21 % of its ground; England 3.1; Wales 3.5. In all 9.5 %, 8 to 11.5. All six saved sets of bogs over it but none by less than 2 points. Over rain, slope, warmth and settlement learnt on the deep map each set adds under 1 point"
+    ends it: "a set that adds under 1 point is dropped"
+  warmth:
+    a slip in the first round: "its `rain and slope` held spare rain and May to September rain less evaporation by the sun. So its gain for warmth was already on top of summer dryness. Here the start is rain of the year, slope and the ways to streams and hollows alone"
+    order of adding, fixed now: "summer dryness by the sun (May to September), growing season (days over 5 degC), height, July warmth (warmest month), distance to the west coast, latitude: water first, then warmth, then mere place"
+    told: "each one's gain when added first to the start, in that order, and last to all the others. Also in groups, since they go together: season, height and July as warmth; coast and latitude as place"
+    held out: "50 km blocks in ten folds as before; and eight whole regions, by k-means on the squares' places, seed 0, set before any score. Ranges by redrawn 50 km blocks in both"
+    finding 1 again: "drainage speed on top of warmth and settlement, and of place too, with regions held out"
+    forecast, blocks: "first: dryness 5, season 7, height 3, July 8, coast 6, latitude 6. Last: none over 1"
+    forecast, regions: "first: dryness 5, season 5, height 3, July 6, coast 0, latitude below 0. The warmth group on top of dryness 3; drainage speed on top of warmth and settlement 2, for 3 by blocks"
+    ends it: "if dryness takes up the whole gain of the warmth group (group last under 1 point with its range over 0 on both sides), warmth is water. If the warmth group's gain goes when regions are held out, it is the north-west. The same for drainage speed"
+  speed of 0.3 m a day: "a guess from here on. Its source was second hand and is not followed"
