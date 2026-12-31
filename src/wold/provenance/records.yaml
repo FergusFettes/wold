@@ -1013,7 +1013,7 @@ rules:
     status: measured
     cite: own
     read: data
-    how: "option `coast` of a cut, off by default. 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one"
+    how: "option `coast` of a store's cut and of the river lines', off by default. For the rivers the daily range of warmth is carried too, for the good and bad years alone (experiments/coast_air.yaml). 4,880 hidden coastal squares miss the year's rain by 30 mm and its warmth by 0.06 K, for 149 and 0.36 by CHELSA (experiments/coast_rain.yaml). Squares with little land lie further out than any hidden one"
     numbers: {1230: 'km, height of the map of Britain', 660: 'km, its width', 1230000: the same in m, 660000: the same in m, 1229.5: 'km, middle of the northernmost row'}
   thin soil on chalk and limestone:
     code: [sources.ground.depth_class]

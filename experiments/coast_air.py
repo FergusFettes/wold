@@ -1,7 +1,8 @@
 """What the river map's coast would carry with the store's air on it (experiments/coast_air.yaml, issue 230).
 
 uv run python experiments/coast_air.py forecast STORE LINES     from the old lines and the store alone; no new line is cut, no flow of a gauge is read
-uv run python experiments/coast_air.py lines FOLDER             cuts the national lines both ways, never over a file that is there"""
+uv run python experiments/coast_air.py lines FOLDER             cuts the national lines both ways, never over a file that is there
+uv run python experiments/coast_air.py result STORE PUBLISHED FLAT CARRIED"""
 
 import csv
 import sys
@@ -107,5 +108,40 @@ def lines(folder):
         print(out.name, flush=True)
 
 
+def result(store, before, flat, carried):
+    """The new lines beside the published ones, and both at the build gauges."""
+    old, n = (rivers.Network.load(p) for p in (before, carried))
+    print(f"the old way, cut again: {rivers.Network.load(flat).name()}, published: {old.name()}; the file to the byte: {Path(flat).read_bytes() == Path(before).read_bytes()}")
+    for k in ("cell", "down", "area_km2", "z", "floor", "reach", "slope", "flow"):
+        a, b = getattr(old, k), getattr(n, k)
+        print(f"  {k}: " + ("the same to the bit" if np.array_equal(a, b) else f"{(a != b).reshape(len(a), -1).any(1).sum():,} pixels differ"))
+    f = fetch(BRITAIN, "open", store).fields
+    had = np.isfinite(hadukgrid(Raw.default(download=False), rivers.Grid("EPSG:27700", 1000.0, *BRITAIN))["tas"]).all(-1)
+    land = np.nan_to_num(f["land_fraction"]) > 0
+    r, c = square_of(n)
+    lacks, by = ~had[r, c], own_land(n)
+    # a start past a stretch at sea has a basin nobody can follow here, so it counts as reached
+    above = np.zeros(n.cell.size)
+    np.add.at(above, n.down[n.down >= 0], n.area_km2[n.down >= 0].astype(float))
+    reached = down_the_line(np.where(lacks | (n.area_km2 - above > MOST_KM2), 1.0, 0.0), n.down) > 0
+    moved = (old.flow != n.flow).any(1)
+    print(f"flow moves on {moved.sum():,} pixels, {(moved & ~reached).sum():,} of them where no such square is known to drain; slope moves on {(old.slope != n.slope).sum():,}, {((old.slope != n.slope) & ~reached).sum():,} of them there")
+    was, now, coast = old.mean.astype(float), n.mean.astype(float), lacks & land[r, c]
+    told("on the coast squares", was[coast], now[coast], n.area_km2[coast])
+    told("all pixels", was, now, n.area_km2)
+    up = coast & (np.abs(now / was - 1) > 0.01)
+    print(f"  of the {up.sum():,} on the coast that move by over 1 %, {100 * (now[up] < was[up]).mean():.0f} % lose water; bankfull width by over 0.5 m on {(np.abs(rivers.bankfull_width(now) - rivers.bankfull_width(was)) > 0.5).sum():,} pixels")
+    small = coast & (n.area_km2 < 10) & (by > 0)
+    for name, v in (("before", old), ("after", n)):
+        m = v.flow[small].mean(0)
+        print(f"  months of small coast rivers over their mean, {name}: {(m / m.mean()).round(2)}")
+    out = (n.down < 0) & (n.area_km2 >= 10)
+    more = np.abs(now[out] / was[out] - 1)
+    print(f"mouths of 10 km2 or more: {out.sum():,}, {(more > 0.01).sum():,} by over 1 %, {(more > 0.1).sum():,} by over 10 %")
+    ids, at = build_gauges(n)
+    gone = (old.flow[at] != n.flow[at]).any(1)
+    print(f"build gauges on the lines: {len(ids)}; {(~gone).sum()} the same to the bit in every month. The rest: " + ", ".join(f"{ids[i]} {100 * (now[at[i]] / was[at[i]] - 1):+.3f} %" for i in np.flatnonzero(gone)))
+
+
 if __name__ == "__main__":
-    {"forecast": forecast, "lines": lines}[sys.argv[1]](*sys.argv[2:])
+    {"forecast": forecast, "lines": lines, "result": result}[sys.argv[1]](*sys.argv[2:])
