@@ -36,4 +36,11 @@ against the forecast:
   missed: "the taking back alone left other cases up to 4 months too wet at 4 steps. Rain drained from the start of the step in which it filled the soil, so a layer looked wet before it was. The rule that rain fills first was added for that, after the forecast"
   a slip on the way: "a first form of that rule took a change of draw between months for soil still filling, and dried the pits by 10 points in August and 16 in September. 160 steps showed it wrong. It now holds only where no water stands as the step begins"
 steps to use on clay: "with within_step, 4 a month for one layer of soil if a month or two either way will do, 8 to be within one. 20 for two layers, as is the default. Without it, 80"
+grass with grass's roots:  # take_back.py grass; split_soil with the other two, 20 steps, layer at 0.35 m of 1.36, even rain, 27 cases
+  figure: "0.943 for temperate grassland, r2 0.88, 83 % of roots in the top 0.3 m; 0.966 is temperate deciduous forest, 65 %. Crops 0.961. Jackson et al. 1996, table 1, read in print"
+  wet months: "fall by 0.6 a year in the mean, 0 to 4. 17 of 27 cases do not move, all of them wet all year but two"
+  most: "900 mm on clay loam leaking 1.0: 12 months become 8, June to September dry. 642 mm on sandy loam leaking 0.5: 12 become 9"
+  winter: "December to February never move"
+  evaporation: "12 mm a year less at most, 5 more at most"
+  so: "do not quote wet summers over a layer under grass from 0.966. An experiment only; the release runs grass on 0.966 and keeps it"
 decision: "off by default. With split_soil or any leaking layer under rain that is not even, set spill_last and within_step together"
