@@ -54,7 +54,7 @@ never filled with a default. **`confidence: prior` marks a value that comes from
 | `dammed_lake` | enum | | **prior**; `wild` water only. A natural lake that a dam changed, given back at about its size of 1904. Not for scoring lakes |
 | `texture_first`, `texture_coarsest` | enum | | topsoil texture named first, and the coarsest named, for the ground the soil forms from |
 | `clay_named` | 0-1 | | 1 where clay is among the textures named |
-| `rock_unit`, `drift_unit` | enum | | commonest rock and loose cover by how they carry water. Only if units were asked for |
+| `rock_unit`, `drift_unit` | enum | | commonest rock and loose cover by how they carry water. Till counts as clayey if the first named texture is finer than sandy loam. Only if units were asked for |
 | `gleyed_share` | 1 | | share of the soil map unit that is gley. `missing` unless a source for it was asked for |
 | `depth_to_bedrock` | m | | only if a source for it was asked for |
 | `soil_depth` | m | | **prior**: `1.5 exp(-slope / 20 deg)`. No soil survey is behind it |

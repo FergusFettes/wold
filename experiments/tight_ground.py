@@ -19,8 +19,8 @@ def units(to: str) -> None:
     raw, fine = Raw.default(download=False), BRITAIN.refine(F)
     old, new = bgs625k(raw, fine), bgs625k_units(raw, fine)
     out = {k: np.nan_to_num(_mode(v, F), nan=255).astype("uint8") for k, v in new.items()}
-    coarsest = bgs_spmm(raw, BRITAIN)["texture_coarsest"]
-    out["drift_unit"] = part_till(out["drift_unit"], np.nan_to_num(coarsest)).astype("uint8")
+    first = bgs_spmm(raw, BRITAIN)["texture_first"]
+    out["drift_unit"] = part_till(out["drift_unit"], first).astype("uint8")
     np.savez_compressed(to, **out, rock_names=np.array(ROCK_UNITS), drift_names=np.array(DRIFT_UNITS), bounds=np.array(BRITAIN.bounds))
     land = out["rock_unit"] < 255
     was = np.nan_to_num(_mode(old["bedrock_class"], F)).astype(int)

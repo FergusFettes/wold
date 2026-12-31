@@ -93,7 +93,7 @@ def laid_since(drift, elevation, fens=None) -> np.ndarray:
 
 def levels(raw: Raw, x, y) -> np.ndarray:
     """Where fresh rivers stand as they meet the sea, m over today's mean sea level, (thousand years, points)."""
-    with np.load(raw.find(DATA)) as g:
+    with np.load(raw.need(DATA)) as g:
         lon, lat, sea, moon, wet = g["lon"], g["lat"], g["rsl"][KYR].astype(float), g["amp_m2"][KYR], g["wet"][KYR] == 1
     points, one = np.unique(np.stack([x, y], 1), axis=0, return_inverse=True)
     lo, la = Transformer.from_crs(27700, 4326, always_xy=True).transform(*points.T)

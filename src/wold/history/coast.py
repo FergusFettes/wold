@@ -45,12 +45,12 @@ def coast(raw: Raw, land, elevation, bounds=(0, 0, 660_000, 1_230_000), res: flo
     `foreshore`: the least the sea floor falls by, m a metre from the land; for cells finer than GEBCO's, some of which hold land and sea together."""
     shape = land.shape
     floor = np.full(shape, np.nan, "f4")
-    with rasterio.open(raw.find(FLOOR)) as f:
+    with rasterio.open(raw.need(FLOOR)) as f:
         reproject(rasterio.band(f, 1), floor, dst_crs="EPSG:27700", dst_transform=rasterio.transform.from_origin(bounds[0], bounds[3], res, res), resampling=Resampling.average if res >= RES else Resampling.bilinear)
     dry = np.nan_to_num(land) >= 0.5
     y, x = np.mgrid[bounds[3] - res / 2 : bounds[1] : -res, bounds[0] + res / 2 : bounds[2] : res]
     lon, lat = Transformer.from_crs(27700, 4326, always_xy=True).transform(x, y)
-    with np.load(raw.find(DATA)) as g:
+    with np.load(raw.need(DATA)) as g:
         at = [np.interp(v, ax, np.arange(len(ax))) if ax[1] > ax[0] else np.interp(v, ax[::-1], np.arange(len(ax))[::-1]) for v, ax in ((lat, g["lat"]), (lon, g["lon"]))]
         level = np.stack([map_coordinates(g["rsl"][k].astype(float), at, order=1, mode="nearest") for k in KYR])
     ours = binary_dilation(np.nan_to_num(land) > 0, iterations=2)  # beyond it, dry land today is another country's

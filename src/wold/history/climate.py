@@ -68,7 +68,7 @@ def modern_step(raw: Raw, x, y):
             for first in (1901, 1981):
                 total = 0
                 for year in range(first, first + 30):
-                    with h5py.File(raw.find(f"ceda/haduk-5km/{name}/{name}_hadukgrid_uk_5km_mon_{year}01-{year}12.nc")) as f:
+                    with h5py.File(raw.need(f"ceda/haduk-5km/{name}/{name}_hadukgrid_uk_5km_mon_{year}01-{year}12.nc")) as f:
                         v = f[name][:].astype(float)
                         if not got:
                             got["e"], got["n"] = np.meshgrid(f["projection_x_coordinate"][:], f["projection_y_coordinate"][:])
@@ -92,7 +92,7 @@ def _weights(cx, cy, x, y, smooth=SMOOTH_M, reach=REACH_M, share=1.0):
 def _snapshots(raw: Raw):
     """Latitudes, longitudes and the model's variables around Britain, (13, 12, latitudes, longitudes). Kept in out/, as the world's file takes half a minute to read."""
     if not SNAPSHOTS.exists():
-        with h5py.File(raw.find(DATA)) as f:
+        with h5py.File(raw.need(DATA)) as f:
             la, lo, t = f["latitude"][:], f["longitude"][:], f["time"][:]
             i, j = np.flatnonzero((la > 48) & (la < 62)), np.flatnonzero((lo > -10) & (lo < 4))
             k = [int(np.flatnonzero(t == -1000 * v)[0]) for v in KYR]

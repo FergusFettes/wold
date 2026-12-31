@@ -794,9 +794,13 @@ def drift_unit(lex: str, cls: int) -> int:
     return DRIFT_UNITS.index("river_terrace" if "RIVER TERRACE" in lex else "brickearth" if "BRICKEARTH" in lex else SUPERFICIAL[cls])
 
 
-def part_till(drift: np.ndarray, coarsest: np.ndarray) -> np.ndarray:
-    """`drift`, codes of DRIFT_UNITS, with till called clayey where the coarsest topsoil the parent material map names (`texture_coarsest`) is finer than sandy loam."""
-    return np.where((drift == DRIFT_UNITS.index("till")) & (coarsest > SOIL_TEXTURE.index("sandy_loam")), DRIFT_UNITS.index("clayey_till"), drift)
+def part_till(drift: np.ndarray, first: np.ndarray) -> np.ndarray:
+    """`drift`, codes of DRIFT_UNITS, with till called clayey where the first named topsoil texture is finer than sandy loam.
+
+    A range ending in sandy loam can still start with clayey loam.
+    Unknown (zero) and missing textures leave till undivided.
+    """
+    return np.where((drift == DRIFT_UNITS.index("till")) & (first > SOIL_TEXTURE.index("sandy_loam")), DRIFT_UNITS.index("clayey_till"), drift)
 
 
 def bgs625k_units(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:

@@ -284,3 +284,6 @@ chalk_response:
     winter worsens from 0.07 to 0.05. The summer gain does not establish
     the response time or solve excess winter wetness. Keep the original
     unrestricted chalk comparison for screening swarm issue 23 metadata.
+dry_tubes_31_december_2026: >
+  Summer targets at Tarland, Invercauld and Carlisle, and Invercauld's winter, are those of dry tubes: at least that deep (dry_tubes.yaml).
+  Where a tube was dry its height over the river is the most it can be, so a positive median is not shown at Invercauld.

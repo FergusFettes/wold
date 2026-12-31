@@ -1,0 +1,25 @@
+# A gate for any rule of floodplain water (issue #4)
+status: building
+issue: 4
+question: "Is a floodplain in wold wet or dry by its own rain, where soils are not?"
+run: "uv run python experiments/plain_gate.py STORE KINDS.npy LANDIS_FOLDER, some five seconds. A candidate is a function from places and their fields to depth by month: `show(gate, name, depth)`"
+data: "19,230 km2 of floodplain off mapped peat, told by 400 squares a band of rain. 266 building pits of the National Soil Inventory, England and Wales, whose own 50 m pixel is floodplain. Average year, grass. Wet is water within 0.5 m, mean of December to March"
+mark:  # set by hillwater before any candidate was run
+  1: "wet share under 650 mm of rain and over 800 mm within 30 points of each other"
+  2: "no band of rain under a third wet. A third is a judgement: pits are gleyed at 48 to 74 % in every band, and gley may be older than drainage"
+  why two: "the first alone passes a rule that dries every plain. `held_floodplain` off meets it, 2 % and 27 %"
+result:
+  pits, gleyed within 40 cm, under 650 mm and over 800:  # nine in ten, 20 km squares drawn again
+    all: "66 % of 135 (58 to 73), 49 % of 49 (38 to 60)"
+    under 10 m above the sea: "79 % of 67 (70 to 89), 67 % of 6, too few to say"
+    over 10 m: "53 % of 68 (42 to 63), 47 % of 43 (36 to 58)"
+  wold, wet, under 650 mm and over 800:
+    default: "FAILS both. 2 % and 98 %. The step lies between 600 and 750 mm: 3, 63 and 91 %. Under 10 m, 2 and 100 %; over 10 m, 1 and 97 %"
+    held_floodplain off: "FAILS the second. 2 % and 27 %. It puts gleyed pits over others with chance 0.64, for 0.53 with the rule on"
+  for scale: "0.49 m everywhere passes, as any one shallow depth must. So a pass says a rule is not absurd, and no more. Give the chance that a gleyed pit stands wetter beside it: 0.50 is luck"
+what gley cannot tell:
+  - "when. It stays for centuries after ditches and pumps dry the ground, and much of the dry east is drained. So 66 % is not how wet it is today"
+  - "why. Tidal mud is grey from the day it was laid. Under 10 m that may be much of the 79 %"
+  - "how deep or how long. It marks weeks without air within 40 cm, not a mean winter depth"
+  - "Scotland, where no pit is open here, holds much of the wet plain"
+  - "so the firm ground is over 10 m: about half gleyed at both ends, where wold has 1 % and 97 %"
