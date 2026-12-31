@@ -15,6 +15,8 @@ result:  # hill_held.py; 282 pits and 4,479 borings over 200 m; ranges over 20 k
   depth: "tight layers 24, 30, 38 cm, pans 30, 35, 40 cm, quarters"
   the point: "where wold's rock can carry the spare rain off, so that no bog can start, 0.37 (0.29 to 0.45) of pits and 0.41 (0.33 to 0.51) of borings are held; where it cannot, 0.60 by both"
   against the forecast: "half on sandstone, met; pans fewer than foretold in the pits; steep ground 0.28 for 0.2"
+mended after:  # 6.41 is a gley podzol closed by humus: of 252 borings of it none notes an iron pan (leak_pans.yaml). It now counts as wet over podzol
+  what moved: "2 borings of 753 on sandstone over 200 m. Thin iron pan 0.12 to 0.11, wet over podzol 0.05 as before; at 6 to 10 degrees wet over podzol 0.04 to 0.05. hill_drift.py: pans 475 to 473, wet podzols 341 to 343. No share of ground held, no pit and no depth moved"
 second count, can the soil itself carry the rain away over a layer:  # hill_sheds.py, written before it is run
   rule: "over a layer d deep the soil carries T, m2 a day; ground stays wet where T times slope over twice the way to a burn is under the spare rain, the form wold has for rock. d is 0.35 m. T at the high end by Svartberget's podzol, 8.6 m a day to 0.1 m and ten times slower each 0.45 m below, 2.1; at the low end by Maesnant's 0.81 m a day all through, 0.28. Nothing fitted"
   asks:

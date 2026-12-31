@@ -23,9 +23,9 @@ def kind(group: str) -> str:
     """What holds the water, by the subgroups of Avery's classification."""
     if group.startswith("10."):
         return "peat"
-    if group in ("6.51", "6.52", "6.41"):
+    if group in ("6.51", "6.52"):
         return "thin iron pan"
-    if group.startswith("6.5"):
+    if group.startswith("6.5") or group == "6.41":  # 6.41, a gley podzol closed by humus and not by iron
         return "wet over podzol"
     if group.startswith(("7.", "8.")):
         return "tight or wet subsoil"
