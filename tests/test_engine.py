@@ -436,7 +436,7 @@ def test_the_simple_store_is_forclims():
     water = pytest.importorskip("weald.processes.water", reason="weald is not installed")
     if not hasattr(water, "forclim_bucket"):
         pytest.skip("this weald has no ForClim bucket")
-    e = Engine(PLACES, ["simple"], ["off"], ["off"])
+    e = Engine(PLACES, ["simple"], ["off"], ["off"], steps={"simple": 1})  # Match weald’s monthly bucket.
     w = weather([-1])
     for y in range(2):
         out = e.year(w.year(y))
