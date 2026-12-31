@@ -25,6 +25,10 @@ LAYER = (1.5, 0.5)  # mm a day, m: as learnt on the wells
 SPIN = 8  # average years run before the one that is read
 
 
+def laid(p, u):
+    return wl.layered(p, u, *LAYER)
+
+
 def places(store, units, lines, r, c):
     from wold.engine.site import read_cells
     from wold.history.guard import BRITAIN
@@ -179,7 +183,7 @@ def months(store, units, lines, basins, flows, part, name, out):
         u = wl.unit(drift[r, c], rock[r, c])
         kept["named"] = np.isin(u, wl.TIGHT).astype(float)
         steep = np.tan(np.radians(np.nan_to_num(f["slope"][r, c].astype(float))))
-        return engine(p, *args, **kw) if name == "none" else engine(wl.layered(replace(p, slope=np.repeat(steep[:, None], p.area.shape[1], 1)), u, *LAYER), *args, **kw, **wl.HOW)
+        return engine(p, *args, **kw) if name == "none" else engine(laid(replace(p, slope=np.repeat(steep[:, None], p.area.shape[1], 1)), u), *args, **kw, **wl.HOW)
 
     class Kept:
         """The scaled months, which also keep what each basin made before scaling and its share of named ground."""
