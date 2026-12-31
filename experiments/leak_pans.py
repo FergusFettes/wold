@@ -2,6 +2,7 @@
 
 Run with the experiments folder of exp/leak-rivals (71aae26) on PYTHONPATH and WOLD_RAW_PATH set. OUT STORE COUNTRIES ARMS as leak_rivals_fifth.py; LANDIS holds the building borings.
 uv run --with scikit-learn python experiments/leak_pans.py south OUT STORE COUNTRIES ARMS LANDIS     borings of England and Wales; counts and shares are told, never a boring
+uv run --with scikit-learn python experiments/leak_pans.py after OUT STORE COUNTRIES ARMS LANDIS     looked at after: iron pans apart from humus podzols, and what lies under peat
 uv run --with scikit-learn python experiments/leak_pans.py north OUT STORE COUNTRIES ARMS            the soil map of Scotland
 uv run --with scikit-learn python experiments/leak_pans.py closing OUT STORE COUNTRIES ARMS          the hand sum: when a floor that closes with the water drained would hold a bog"""
 
@@ -161,6 +162,50 @@ def south(out, store, countries, arms, landis):
             print(f"      {name}: squares with {100 * over[a][hit[a]].sum() / max(over[a].sum(), 1e-9):.0f} % of that peat; {100 * hit[b].mean():.0f} % of those without")
 
 
+def after(out, store, countries, arms, landis):
+    g = Ground(out, store, countries, arms)
+    at, what, signs, rough, england, spare, july, slope, free, layers, rows = read(out, landis, countries, g.f)
+    texture = {(q["AUGERID"], q["UPPER_DEPTH"]): str(q["TEXTURE"]).lower() for q in table(Path(landis) / "AUGERprofile.build.jsonl")}
+    ids, sub = [q["AUGERID"] for q in rows], np.array([str(q["SUBGROUP"]) for q in rows])
+    mapped = np.load(l3.lr.wild_judge.ROOT / "checks/data/peat_map.npz")["percent"][at[:, 0], at[:, 1]]
+    noted = np.array([any("Bf" in h for _, h in layers[n]) for n in ids])
+    for k in ("6.51", "6.52", "6.41"):
+        print(f"  {k}: {(sub == k).sum()} borings, iron pan layer noted in {noted[sub == k].sum()}, humus layer in {signs['humus or cemented layer'][sub == k].sum()}")
+    mineral, pan = what != "peat", noted | np.isin(sub, ("6.51", "6.52"))
+    wet = pan | np.char.startswith(sub, "6.5")
+    humus = signs["humus or cemented layer"] | (sub == "6.41")
+    use = free & rough & mineral & ((mapped >= PEAT) | (mapped <= NONE))
+    for title, land in {"England and Wales": england | ~england, "England": england, "Wales": ~england}.items():
+        print(f"  {title}, loose and rough")
+        for name, t in {"iron pan": pan, "iron pan or other 6.5": wet, "humus podzol or layer": humus, "any of them": wet | humus}.items():
+            told(name, t, use & land, mapped >= PEAT, (spare, np.sqrt(slope), july), at[:, 0] // 20 * 1000 + at[:, 1] // 20)
+    key, first = np.unique(at[:, 0] * 1000 + at[:, 1], return_index=True)
+    of = np.searchsorted(key, at[:, 0] * 1000 + at[:, 1])
+    n = np.bincount(of)
+    over = np.maximum(mapped[first] / 100 - np.bincount(of, ~free) / n, 0)
+    for title, land in {"England": england, "Wales": ~england}.items():
+        s = land[first] & (n >= 3)
+        a, b = s & (over > 0), s & (mapped[first] <= NONE) & (spare[first] > 400)
+        for name, t in {"iron pan": pan, "any of them": wet | humus, "or a peaty top": wet | humus | signs["peaty or raw humus top"]}.items():
+            hit = np.bincount(of, t & mineral) > 0
+            print(f"  {title}, {name}: squares with {100 * over[a][hit[a]].sum() / over[a].sum():.0f} % of the loose peat; {100 * hit[b].mean():.0f} % of those without; {n[a].mean():.1f} and {n[b].mean():.1f} borings a square")
+    organic, clay = (lambda h: re.match(r"\d*b?(O|H|F|L)", h)), re.compile(r"clay")
+    for title, k in {"loose": free, "tight": ~free}.items():
+        under = []
+        for i in np.flatnonzero(k & ~mineral):
+            lay = sorted(layers[ids[i]])
+            if lay and organic(lay[0][1]):
+                m = [(d, h, texture[ids[i], d]) for d, h in lay if not organic(h) and h != "None" and 10 <= d < 900]
+                if m:
+                    under.append(m)
+        n = lambda test: sum(any(test(*v) for v in m) for m in under)  # noqa: B023,E731
+        print(f"  under peat on {title} ground, {len(under)} borings with named layers, peat {np.median([m[0][0] for m in under]):.0f} cm: iron pan {n(lambda d, h, t: 'Bf' in h)}, humus or cemented {n(lambda d, h, t: re.search('Bh|B[a-z]*m', h))}, bleached {n(lambda d, h, t: 'E' in h)}, grey {n(lambda d, h, t: re.search('g|G', h))}, clay or clay loam {n(lambda d, h, t: clay.search(t))}")
+    named = np.array([any(h not in ("None", "") for _, h in layers[n]) for n in ids])
+    deep_clay = np.array([any(d >= 25 and d < 900 and clay.search(texture.get((n, d), "")) for d, _ in layers[n]) for n in ids])
+    k = free & mineral & named & (mapped >= PEAT)
+    print(f"  beside: mineral soils with named layers where peat is mapped, loose, {k.sum()}: iron pan {noted[k].sum()}, clay or clay loam from 25 cm {deep_clay[k].sum()}")
+
+
 def map_north(on):
     """Shares of each square: peat, pan soils, other podzols, brown soils, gleys; and the same from map units that name no peat."""
     of = Grid("EPSG:27700", 200, *BRITAIN)
@@ -234,4 +279,4 @@ def closing(out, store, countries, arms):
 
 
 if __name__ == "__main__":
-    {"south": south, "north": north, "closing": closing}[sys.argv[1]](*sys.argv[2:])
+    {"south": south, "after": after, "north": north, "closing": closing}[sys.argv[1]](*sys.argv[2:])

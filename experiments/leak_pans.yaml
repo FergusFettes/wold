@@ -29,3 +29,20 @@ the hand sum:  # leak_pans.py closing; today's rain all through, nothing grown
   water and not years: "GUESS. Two very wet coasts cannot tell a clock from a water meter"
   forecast: "at 1,000 mm to spare, a bog can start some 5,500 years ago; at 600 mm hardly by today; at 2,000 mm 9,000 years ago"
   beside: "Faroe starts spread evenly over 9,000 years at some 1,400 mm of rain (Lawson et al. 2007). wold's note on dated British bases: 0.43 begun by 6,000 years ago (peat_early.yaml). No British date is read here"
+result:  # leak_pans.py south, north, closing; exp/leak-rivals at 71aae26 gives the same 77, 97 and 27 % as before
+  south, loose rough mineral soil: "750 borings with peat mapped on the square, 509 without. Iron pan 14 % with peat, 6 without at like climate, 2.5 times (1.3 to 5.6); humus layer 1.1 (0 to 76); peaty top 9.5 (2.0 to 353); wet podzol 1.2 (0.9 to 4.0); any 37 for 21, 1.7 (1.1 to 5.3). NOT DROPPED by its mark, but the mark leans on the peaty tops, which are thin peat"
+  rain, where next to no peat is mapped: "iron pans 2, 0, 3, 3, 8 % from under 400 mm to over 1,500; wet podzols 2, 0, 8, 17, 49. Closed soils come with rain and without peat"
+  the reverse, sample: "too thin: English borings touch 17 % of the missing peat, Welsh 1. Iron pan on squares with 16 % of what they touch"
+  the reverse, wider: "424 English and 39 Welsh squares of 3 borings or more: iron pan on squares with 30 and 28 % of the loose peat, any sign 48 and 41; without peat 3 and 8, 5 and 25"
+  north: "WRONG. Loose never-ploughed squares: pan soils lead 75 % of them with peat, 70 without at like climate, 1.07 times (0.89 to 1.30); from units that name no peat 0.77 (0.54 to 0.95). Pan soils on 5 % of the square or more with 61 % of the missing loose peat, and on 63 % of those without peat"
+  the hand sum: "a bog could start 9,200, 5,500, 3,500 and 0 years ago at 2,000, 1,000, 800 and 600 mm to spare. Never-ploughed loose ground closed by today, and by 6,000 years ago: England 69 and 43 %, Wales 95 and 69, Scotland 92 and 74. Peat is mapped over the tight share on 23, 7 and 14 % of it: 3 to 13 times too much ground closes"
+looked at after, no mark:  # leak_pans.py after
+  6.41 is no iron pan: "of 252 borings of it none notes an iron pan layer and 156 note a humus layer. hill_held.py counts it as a thin iron pan; so did `iron pan` above"
+  without it: "iron pan 13 % for 6, 2.1 times (1.1 to 5.6). Iron pan, other wet podzol or humus podzol 21 for 18, 1.2 (0.9 to 3.4): not shown. On squares with 36 and 35 % of the loose peat, 4 and 23 % of those without"
+  under peat on loose ground: "160 borings name a layer under it: iron pan in 1, humus or cemented 8, bleached 36, grey 137. Mineral soils beside, on squares with peat: pan noted in 106 of 696. The auger misses pans, noting one in 48 of 221 iron pan soils of 6.51, but it missed them on both. All peat is in this, fens too. A pan can dissolve under standing water, so it does not clear pans of blame"
+care:
+  - "one eye drew peat and pan in Scotland. In England and Wales the peat map is another's work"
+  - "borings crowd where surveyors worked"
+  - "today's pans may have come after the peat, and wet ground makes peaty tops with no peat needed"
+so: "pans keep company with English loose peat but most of it has none mapped, Scotland shows no tie, and the peat itself seldom lies on one. Age and rain alone close far too much ground. Not a rule to put in wold as it is"
+Cost: "seconds each, 1 process"
