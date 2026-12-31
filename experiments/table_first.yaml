@@ -1,0 +1,37 @@
+# Carrying the two causes of the late Dutch table towards the engine. Label: building. Follows one_store.yaml
+# No new level is read: the same 500 opened wells, 22 squares
+
+sun:  # part A. out/dutch/table_first_sun.txt
+  question: does wold's own evaporation by the sun (Penman-Monteith, FAO-56) mend December and the peak month as Makkink's did?
+  inputs: "KNMI daily warmth, coldest and warmest hour, hours of sun, damp and wind, by month, from the nearest station with 25 days of each. Free with the source named"
+  mm_a_month:  # January to December, mean over the wells, 1988 to 2024
+    warmth:  [9, 12, 27, 48, 84, 107, 121, 107, 71, 44, 20, 10]   # 658 a year
+    sun:     [10, 17, 38, 65, 95, 104, 109, 94, 58, 32, 13, 8]    # 645
+    Makkink: [8, 16, 36, 62, 89, 96, 99, 84, 53, 28, 12, 6]       # 588
+  by_season: "July to December has 57 % of the year's evaporation by warmth, 49 % by the sun, 48 % by Makkink. The sun's year is 57 mm higher than Makkink's"
+  drains_frozen:  # mean error m, June, December, peak month right, swing over measured
+    slice 2's rule, warmth:  [0.463, -0.24, 0.17, 0.59, 0.78]
+    slice 2's rule, Makkink: [0.464, -0.24, 0.01, 0.76, 0.68]
+    slice 2's rule, sun:     [0.458, -0.18, 0.09, 0.71, 0.78]
+    table first, warmth:     [0.459, -0.06, 0.11, 0.76, 1.01]
+    table first, Makkink:    [0.456, -0.04, -0.04, 0.83, 0.92]
+    table first, sun:        [0.456, 0.01, 0.02, 0.83, 1.01]
+    line:                    [0.426, 0.00, 0.00, 0.87, 1.00]
+  drains_set_again: "table first, sun: 0.458, less the line +0.032 (+0.01 to +0.05), the same leans and peak. With the table drawn by the curve 0.460"
+  answer: >
+    YES with the table drawn first: December and the peak month come as right as with Makkink. By itself the sun does about half of what Makkink does for December (+0.09 for +0.01) since its year asks for
+    57 mm more, and gets the peak month right at 71 % of wells for 76. The profile the engine has will do; Makkink is not needed
+
+ridges:  # part C, a lead only. out/dutch/table_first_ridges.txt. Table first, by Rawls's curve, Makkink; one number set, and the ditch's cut, with squares left out
+  question: "does high ground mend if the slow drain slows as distance squared?"
+  columns: [mean error m, less the line, "error over 3 m, 24 wells", lean there, "error 1 to 3 m, 223 wells"]
+  one number for all:            [0.460, "+0.034 (+0.02 to +0.05)", 1.45, +1.42, 0.44]
+  by width of the ridge squared: [0.488, "+0.062 (+0.03 to +0.10)", 1.53, 0.00, 0.49]
+  as a strip, by the well's place: [0.485, "+0.060 (+0.03 to +0.10)", 1.43, -0.07, 0.50]
+  line:                          [0.426, "", 1.03, +0.68, 0.40]
+  answer: >
+    NO. The lean on high ground goes, so wide ridges do stand wetter than one number says. But the error there stays, 1.4 to 1.5 m, so it is right on average and wrong at each well, and the ground
+    at 1 to 3 m gets worse. Half the width comes from the length of main water within 500 m and is capped at 2 km, which is poor on high ground
+
+tried: "5 new rules (three with the sun, two for ridges). With the 35 before, 40 on wells that overlap"
+engine: part B waits for perch-fix

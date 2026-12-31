@@ -302,7 +302,7 @@ def water():
 
 
 def weather():
-    """KNMI daily warmth, rain and Makkink evaporation at every main station. The denser rain stations come without places, so are not used."""
+    """KNMI daily warmth, rain and Makkink evaporation at every main station; and coldest and warmest hour, sun (hours, and J/cm2), damp and wind. The denser rain stations come without places, so are not used."""
     base = "https://www.daggegevens.knmi.nl/klimatologie/"
 
     def one(job):
@@ -315,7 +315,7 @@ def weather():
             to.write_bytes(raw)
 
     years = range(1988, YEARS[1] + 1)
-    jobs = [("main", "daggegevens", "vars=TG:RH:EV24&stns=ALL&fmt=csv", f"{y}0101", f"{y}1231") for y in years]
+    jobs = [(name, "daggegevens", f"vars={want}&stns=ALL&fmt=csv", f"{y}0101", f"{y}1231") for name, want in (("main", "TG:RH:EV24"), ("sun", "TG:TN:TX:SQ:Q:UG:FG")) for y in years]
     with ThreadPoolExecutor(3) as ex:
         list(ex.map(one, jobs))
 
