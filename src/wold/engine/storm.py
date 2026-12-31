@@ -33,6 +33,9 @@ WIND_MAP = np.array([
 GRID_M = 100_000
 STORM_WINDS = (180, 210, 240, 270, 300, 330)  # degrees the wind comes from
 HILL_REACH_M = 25_000
+# BS 6399-2:1997 table 4, factor S_b at 10 m over country terrain by closest distance to the sea (km), relative to >=100 km inland.
+COAST_KM = np.array([2.0, 10.0, 100.0])
+COAST_EXPOSURE = np.array([1.78, 1.73, 1.62]) / 1.62
 
 
 def region(x, y) -> np.ndarray:
@@ -47,10 +50,24 @@ def region(x, y) -> np.ndarray:
     return (1 - up) * row(south) + up * row(south + 1)
 
 
-def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float = VALUE["gust_rise"]) -> np.ndarray:
+def near_sea(distance_km: ArrayLike) -> np.ndarray:
+    """Coastal exposure multiplier at 10 m over flat country terrain, relative to >=100 km inland (BS 6399-2:1997 table 4).
+    Interpolated linearly in log10(distance), clamped at 2 km (open coast, 1.099) and 100 km (inland, 1.000)."""
+    d = np.asarray(distance_km, float)
+    if np.any(d < 0):
+        raise ValueError("distance_km must be non-negative")
+    return np.asarray(np.interp(np.log10(np.clip(d, COAST_KM[0], COAST_KM[-1])), np.log10(COAST_KM), COAST_EXPOSURE), float)
+
+
+def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float | None = None, *, coast_km: ArrayLike | None = None) -> np.ndarray:
     """The gust passed on average once in 50 years where the ground stands `lift` into the wind (`lift`, a store's hill_lift).
-    `rise` is the wind over low ground against the UK map."""
-    return VALUE["gust_factor"] * rise * region(x, y) * on_hill(lift)
+    `rise` is the wind over low ground against the UK map (default `gust_rise`, or 1.0 when opt-in `coast_km` supplies
+    distance to the sea in km through `near_sea`)."""
+    if coast_km is None:
+        scale = VALUE["gust_rise"] if rise is None else rise
+        return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift)
+    scale = 1.0 if rise is None else rise
+    return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift) * near_sea(coast_km)
 
 
 def fifty_year_gust_by_altitude(x, y, height) -> np.ndarray:

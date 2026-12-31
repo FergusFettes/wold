@@ -62,3 +62,14 @@ def test_height_alone_adds_no_wind_and_the_old_rule_keeps_its_name():
     assert flat == pytest.approx(1.52 * 1.04 * storm.region(450_000, 200_000)) and storm.fifty_year_gust(450_000, 200_000, -0.3) == flat
     assert storm.fifty_year_gust_by_altitude(450_000, 200_000, 500) == pytest.approx(1.52 * 1.5 * storm.region(450_000, 200_000))
     assert storm.fifty_year_gust(450_000, 200_000, 0.0, rise=1.04 * 1.1) == pytest.approx(1.1 * flat)
+
+
+def test_opt_in_coastal_exposure_matches_bs6399_knots_and_keeps_default_unchanged():
+    assert storm.near_sea([0.0, 2.0, 10.0, 100.0, 250.0]) == pytest.approx([1.78 / 1.62, 1.78 / 1.62, 1.73 / 1.62, 1.0, 1.0])
+    inland = storm.fifty_year_gust(450_000, 200_000, 0.0, coast_km=120.0)
+    coast = storm.fifty_year_gust(450_000, 200_000, 0.0, coast_km=1.0)
+    assert inland == pytest.approx(1.52 * storm.region(450_000, 200_000))
+    assert coast == pytest.approx(inland * (1.78 / 1.62))
+    assert storm.fifty_year_gust(450_000, 200_000, 0.0, rise=1.02, coast_km=10.0) == pytest.approx(1.02 * inland * (1.73 / 1.62))
+    with pytest.raises(ValueError, match="non-negative"):
+        storm.near_sea(-1.0)

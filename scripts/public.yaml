@@ -126,6 +126,8 @@ in:
   - experiments/holds.py
   - experiments/hunworth.py
   - experiments/hunworth.yaml
+  - experiments/low_gusts.py
+  - experiments/low_gusts.yaml
   - experiments/map_shore.py
   - experiments/map_shore.yaml
   - experiments/moisture_check.py
@@ -274,6 +276,7 @@ waits:
   experiments/peat_sample.*: tells results of a climate without terms
   experiments/perched.*: works on single soil pits, which stay till orch says otherwise
   experiments/split_soil.*: the same, by perched.py
+  experiments/take_back.*: the same, by split_soil.py
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
   experiments/hill_held.*: works on single soil pits and borings, which stay till orch says otherwise
