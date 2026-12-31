@@ -3,7 +3,8 @@
 uv run python experiments/early_soil.py flow      # soil outflow at each well under each rule, kept in out/early-soil. No level
 uv run python experiments/early_soil.py made      # can the measure tell the rules apart at these wells? Made-up levels
 uv run python experiments/early_soil.py score     # the wells
-uv run python experiments/early_soil.py covers    # delay by the cover that really stands at 420 Dutch wells"""
+uv run python experiments/early_soil.py covers    # delay by the cover that really stands at 420 Dutch wells
+uv run python experiments/early_soil.py after     # chosen with the score in sight: how much the plants drink, or when"""
 
 import subprocess
 import sys
@@ -19,6 +20,8 @@ OUT = D.ROOT / "out" / "early-soil"
 GREEN = Path.home() / "wkt/wold-drought-green/out/green/cover.npz"
 CROP = np.array([0.6, 0.6, 0.8, 1.0, 1.15, 1.1, 0.7, 0.35, 0.35, 0.35, 0.45, 0.55])  # winter cereal's thirst over grass's, by month, as rain_passes.py has it
 ARMS = {"now": (0.0, 1.0), "passes": (2.0, 1.0), "crops": (0.0, CROP), "crops, passes": (2.0, CROP)}
+SHARE = 0.71  # of grass's thirst in a year, what the cereal asks at these wells: 0.72 in the Netherlands, 0.70 in England
+AFTER = {"less, all year": (0.0, SHARE), "cereal's season": (0.0, CROP / SHARE)}  # chosen with the score in sight: the two halves of `crops`
 EARLIER = 15  # days, the rival: the outflow as now, sooner by this at every well
 ALL = ("england", *D.LISTS)
 
@@ -29,7 +32,7 @@ def one(name, arm):
 
     import wold.engine as w
 
-    real, (power, thirst) = w.Engine, ARMS[arm]
+    real, (power, thirst) = w.Engine, (ARMS | AFTER)[arm]
 
     def engine(*a, **k):
         e = real(*a, passes=power, **k)
@@ -122,6 +125,14 @@ def made_one(truth, seed):
 def made():
     np.save(OUT / "told.npy", np.load(D.ROOT / "out" / "deep-late" / "fits.npz")["fit"][:, 2])
     side_by_side([("made_one", t, s) for s in (1, 2) for t in ("now", "passes", "earlier")], 3)
+
+
+def after():
+    """Is it how much the cereal drinks, or when?"""
+    side_by_side([("one", n, a) for a in AFTER for n in ALL])
+    side_by_side([("fits", a) for a in AFTER])
+    names = ("now", "crops", *AFTER)
+    tell(rows_of("now"), {a: np.load(OUT / f"fit {a}.npy") for a in names}, "now", names)
 
 
 def standing():

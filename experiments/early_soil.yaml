@@ -33,3 +33,44 @@ forecast:
   so: "HELPS, and leaves 15 days"
   crops: "Dutch delay near 0 or late by some days. Told more at wells that stand in crops and less at those under heath and wood"
   by cover, as it stands: "crops earliest, by 10 days or so before grass; wood latest"
+
+result:  # `score`. Middle delay, days, nine in ten over squares drawn again; and how much more of the level is told than now, well by well
+  Dutch sand, 401 wells: {now: "-20 (-20 to -20), told 0.655", passes: "-10 (-10 to -5), +0.044 (0.034 to 0.049), better at 97 %", "now, earlier": "-5, +0", crops: "-5 (-5 to 0), +0.101 (0.086 to 0.110)", "crops, passes": "0, +0.100"}
+  chalk under 5 m, 15 wells: {now: "-15 (-20 to 0), told 0.670", passes: "-5 (-10 to 5), +0.003 (-0.005 to 0.019)", "now, earlier": "0, +0", crops: "10 (3 to 10), +0.055 (0.050 to 0.080)", "crops, passes": "10, +0.044"}
+  chalk deeper, 58 wells: {now: "5 (0 to 5), told 0.719", passes: "5 (5 to 10), -0.003 (-0.007 to 0.005)", "now, earlier": "20, +0", crops: "15 (15 to 20), +0.017 (0.003 to 0.040)", "crops, passes": "20, +0.005"}
+  sandstone, 31 wells: {now: "5 (0 to 20), told 0.632", passes: "15 (0 to 25), +0.004 (-0.005 to 0.016)", "now, earlier": "20, +0", crops: "20 (10 to 46), +0.001", "crops, passes": "36, +0.010"}
+  told beside: "Dutch peaty ground and clay go as the sand does: 5 days nearer by `passes` and +0.04 and +0.03 told; +0.09 and +0.11 by crops"
+marks met:
+  days: "MET: 10 days nearer on Dutch sand, 10 on shallow chalk"
+  no harm: "MISSED: sandstone goes from 5 days late to 15, for 5 more allowed. Its ranges overlap"
+  shape: "MET on Dutch sand. Elsewhere no difference that stands out of its range"
+verdict: >
+  NOT SHOWN, by the mark on sandstone. It is a help on Dutch ground and more than an earlier date, which could not have raised the fit; on English wells it moves the date and tells no more of the level.
+  And it is not the main thing. Less thirst tells twice as much more on Dutch sand, and passing rain adds nothing to the fit once thirst is less
+
+after, chosen with the score in sight:  # `after`. The cereal's thirst taken in two halves: 0.71 of grass's all year, or its season alone with the year's sum kept
+  Dutch sand: {"less, all year": "-5 days, +0.058 (0.035 to 0.074)", "cereal's season": "-15 days, +0.047 (0.042 to 0.053)", both: "-5 days, +0.101"}
+  chalk under 5 m: {"less, all year": "0 days, +0.051 (0.030 to 0.070)", "cereal's season": "0 days, +0.001"}
+  chalk deeper: {"less, all year": "10 days, +0.022 (0.000 to 0.044)", "cereal's season": "10 days, -0.006"}
+  sandstone: {"less, all year": "20 days, -0.004", "cereal's season": "15 days, -0.019 (-0.030 to -0.006)"}
+  so: "how much the plants drink mends most of the date on Dutch sand and shallow chalk. When they drink sharpens the fit on Dutch ground only"
+
+cover:
+  used: "grass at every well"
+  crops in its place: "bring the outflow 24 to 36 days sooner, and move the delay 15 days on Dutch sand and 25 on shallow chalk, which it overshoots"
+  but it is not the crops: "at the few Dutch wells on sand whose cover is known the cereal's thirst tells more where none is sown as well: +0.149 at 7 wells in grass, +0.066 at 7 under heath, +0.040 at 13 in wood, +0.032 at 5 in crops. The delay as it stands is -20, -20, -15 and -10 there: crops are not the early ones"
+  so: "the cereal stands in for something that holds on all covers: wold's grass drinks too much, most of all from August to November, or its soil gives it too much to drink. Which, this cannot say"
+
+could confirm it, unopened, none opened here:
+  - "the 4,888 building wells of the Dutch register not yet read. A rule of less thirst must be frozen first, with its number from evaporation measured elsewhere and not from these wells"
+  - "the Dutch test squares, once, after that"
+  - "evaporation itself, measured over grass from August to November, would judge the cause and not only the date"
+limits:
+  - "the share by which the level answers is free at every well, so only the timing of the outflow is judged and never its amount. Less thirst gives Dutch sand 430 to 470 mm a year for 270: that sum is not tested here and may be too much"
+  - "that 0.71 is a cereal's number, from memory after FAO-56 (rain_passes.py), and no estimate of what is right"
+  - "the gain from `passes` on Dutch sand, 0.044, is three times what the made-up wells give where the rule is true: the level wants more change than the rule makes"
+  - "15 wells of shallow chalk"
+  - "all these wells had been seen, and so had the 20 days"
+against the forecast:
+  right: "the shape on Dutch sand; nothing to tell on shallow chalk; it leaves some days; the cereal brings Dutch sand near 0"
+  wrong: "HELPS foretold, and the mark on sandstone missed. Dutch sand came 10 days nearer, not 5. Wells in crops foretold earliest, and they are the latest of the four. More told in crops than under heath and wood foretold: not so"
