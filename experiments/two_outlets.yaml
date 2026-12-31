@@ -1,0 +1,43 @@
+# Can one store with two outlets hold the wells up and give the rivers their months? Follows engine_flow.yaml. Written before any run
+status: building
+paper:  # `paper`. Level over the stream at a steady 250 mm a year, and height over flow in days
+  by share: >
+    A share s waits M days, the rest never meets the table. Height over flow is s M / y. With the shares and 122 days of `rivers.RECORDED`: sand 169 to 244 off chalk, loamy sand 209 to 302, silt loam 549 to 793, clay 1,500 to 3,200.
+    wold's one outlet has 173, 214, 562 and 2,250. The Dutch wells, on sand and loamy sand, want about 1,000. To give that, half the water would have to wait 500 days and not 122
+  so: "DROPPED. By share the wells of sand stand where they stand now. It can hold up silt and clay, but no better than one outlet does"
+  by level: >
+    All the water meets the table. The height is that of the level at which the quick outlet opens, and under it the slow one alone holds: height over flow is M / y, 469 on sand for 122 days and 1,000 for 260.
+    So it can give the heights, if the rivers let the slow outlet be slow
+rule, frozen:
+  store: "dS/dt = water from the soil - S / slow - max(S - hold, 0) / quick. S in mm over the stream; level = S / yield, yield by texture as wold has it (Johnson 1967)"
+  why in mm: "a river sees only mm and days, so the yield, which is ill known, touches wells alone. In metres, one height over flow for all would drain silt in 80 days and clay in 20"
+  numbers set: "three, the same everywhere: slow (days), hold (mm), quick (days). None is in print for a store of this form. Set on half the build gauges"
+  how set: "least of the mean miss of the months over 0.225, plus the mean log miss of winter over summer, no more than fourfold, over ln 1.27; on the grid in two_outlets.py, 320 tries"
+  ditched land: "the quick outlet opens at the mapped ditch, not at `hold`; no cut below it, since slice 2's 0.1 m was set on wells"
+  other land: "`hold` stands for small channels, springs and the ground's loose top. It is a fitted number with no source of its own: the weak part"
+  chalk: >
+    No quick outlet on bare chalk. Reason: the quick outlet is the small channels, and wold already lets channels start on bare chalk only at 16 km2 and not 1 (habitat.channel_share), from a map. So no number is added.
+    But I had seen that chalk's falls do not slow and that one outlet served chalk better (engine_flow.yaml), on all build gauges. So it is a rule with a reason, chosen after the look. It is run without it too.
+    `Rock's numbers on chalk, two outlets elsewhere` would be a patch: a switch, and two more numbers set on wells, five in all. Not run
+split: "river areas in the order of a hash of their number, till half the gauges are in: 98 to set (27 areas; chalk 5, limestone 12, sand and sandstone 20, other 61), 97 to judge (14 areas; 6, 8, 32, 51). Areas are listed by `split`"
+care of the split: "all 195 were read whole in slice 7, and rivers.RECORDED was fitted to them all. The numbers here do not come from the judging half, but the form was chosen with it in sight"
+soil: "as the river checks: grass, one soil, thirty recorded years, evaporation from the sun, the year scaled to the river map's. Roots do not draw on the store there. They do at the wells"
+wells:
+  Dutch: "the 500 opened, 22 squares. The column that gave 0.460: table first, yield by Rawls's curve, Makkink's evaporation. Slow and quick are the rivers' days over the yield. The engine's order, yield and evaporation beside it, told and not judged"
+  English: "the 410 build wells of wells.csv, opened long ago and used to set ROCK_WATER; those not pumped and with a bed near, as check 2.4 has them. Recharge as rock_water.py. Test and sealed wells not touched"
+marks, all:
+  rivers left out:
+    - "winter over summer 1.27 times out or less"
+    - "each month 0.225 of the mean flow or less"
+    - "rivers with nothing in summer: no more than the engine now on the same half"
+  Dutch wells: ["mean error 0.46 m or less", "peak month right at 0.76 or more"]
+  English wells, no worse than the engine now: ["share in the right class of summer depth", "mean size of the log of swing over measured, over the rocks"]
+  books: 1e-7 mm
+forecast:
+  numbers: "slow 120 to 210 days, hold 40 to 110 mm, quick 3 to 20 days"
+  rivers left out: "1.20 to 1.28 out, each month 0.11 to 0.16. Four chances in five to pass both. Chalk 1.4 to 2.0; under 800 mm still over 1.6"
+  Dutch wells: "0.47 to 0.52 m, one chance in five. Peak 0.72 to 0.82"
+  Dutch wells alone would ask: "slow 210 to 280 days"
+  English wells: "swing nearer, class of depth worse by 1 to 5 points, so one chance in four to pass both"
+  all: "one chance in twenty"
+if it fails: "say which mark, and whether rivers or wells cannot be served. No second try on the same halves"
