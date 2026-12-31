@@ -53,12 +53,12 @@ rules:
     read: source
     how: fitted in experiments/bank_height.py to half the least modified sites, tested on the rest
   height over the water:
-    code: [habitat._carry, habitat.route]
-    equation: 'height = z - z(channel pixel) + H * max(1 - W / pixel, 0)'
+    code: [habitat._carry, habitat.route, habitat.pixel_shares]
+    equation: 'height = max(z - channel level + H * max(1 - W / terrain spacing, 0), 0)'
     status: adapted
     cite: 'height above nearest drainage: Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051'
     read: unread
-    how: a channel narrower than its pixel lies one bank height below the pixel's ground; mapped water is at the terrain's height
+    how: use the evened or raw channel level before clipping negative heights. Mapped water has no bank correction
   where channels begin:
     code: [habitat.channel_share]
     equation: 'channel where the sum upstream of area / threshold(ground) reaches 1'
@@ -135,7 +135,7 @@ rules:
     how: for channels drawn as lines we fit the direction from connected pixels within two steps (sigma^2 = 2 pixels). We count the area of each pixel inside each strip, clipping both strips half a grid step beyond the terminal centres.
     numbers: {8: 'maximum vertices after clipping a square by four strip edges, each adding at most one vertex', 150: 'm; a large unmapped channel this near a mapped river is that river', 100: 'm; a mapped river takes the widest channel this near'}
   habitat classes:
-    code: [habitat.pixel_shares, habitat.classes]
+    code: [habitat.Routing.hand, habitat.pixel_shares, habitat.classes]
     equation: 'steep, else floodplain, else by height over the stream in band_edges_m'
     status: prior
     cite: bands follow the idea of Swenson et al. 2019

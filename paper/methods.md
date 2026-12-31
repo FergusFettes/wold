@@ -1713,7 +1713,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **bank height** (measured; read: source). `H = bank_top_coef * max(W, bank_top_min_width_m)^bank_top_exponent` *Source:* River Habitat Survey (Environment Agency). fitted in experiments/bank_height.py to half the least modified sites, tested on the rest.
 
-**height over the water** (adapted; read: unread). `height = z - z(channel pixel) + H * max(1 - W / pixel, 0)` *Source:* height above nearest drainage: Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051. a channel narrower than its pixel lies one bank height below the pixel's ground; mapped water is at the terrain's height.
+**height over the water** (adapted; read: unread). `height = max(z - channel level + H * max(1 - W / terrain spacing, 0), 0)` *Source:* height above nearest drainage: Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051. use the evened or raw channel level before clipping negative heights. Mapped water has no bank correction.
 
 **where channels begin** (prior; read: none). `channel where the sum upstream of area / threshold(ground) reaches 1` *Source:* threshold on chalk measured on OS Open Rivers. chalk starts channels later than other rock.
 

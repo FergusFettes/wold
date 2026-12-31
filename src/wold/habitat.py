@@ -627,12 +627,17 @@ class Routing:
 
     count: np.ndarray  # pixels drained, itself included
     flow: np.ndarray  # yearly runoff drained, mm km2
-    hand: np.ndarray  # height above the stream it drains to, m
+    signed_hand: np.ndarray  # ground minus ground at the drain, m
     flood: np.ndarray
     channel: np.ndarray
     drop: np.ndarray  # from the ground of that stream's pixel to its water, m
     meets: np.ndarray | None = None  # that stream's pixel, as a flat index; -1 if none
     down: np.ndarray | None = None  # the next pixel down, as a flat index; itself where water ends
+
+    @property
+    def hand(self) -> np.ndarray:
+        """Height for ground classes, with depressions counted as valley floor."""
+        return np.maximum(self.signed_hand, 0)
 
 
 def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, runoff_mm,
@@ -659,7 +664,7 @@ def route(flw, z: np.ndarray, res: float, water: np.ndarray, share: np.ndarray, 
         outlet = zf.ravel()[np.asarray(flw.idxs_pit)]
         basin = np.asarray(flw.basins()).astype(int)
         hand[lost] = (zf - np.r_[np.float32(0), outlet][np.clip(basin, 0, len(outlet))])[lost]
-    hand = np.where(land, np.maximum(hand, 0), 0).astype("float32")
+    hand[~land] = 0
     # A pixel wider than its channel is mostly bank. Mapped water is at the height the terrain gives it.
     width = channel_width(flow, rule=width_rule)
     under = np.where(channel & ~water, bank_top(width) * np.maximum(1 - width / (res * over), 0), 0).astype("float32")
@@ -725,11 +730,13 @@ def pixel_shares(z: np.ndarray, res: float, mapped: np.ndarray, rt: Routing, riv
     bank = np.minimum(bank, 1 - wshare)
 
     slope = np.nan_to_num(slope_deg(z, res, over)[0])
-    kind = FLOOR + np.digitize(rt.hand, P["band_edges_m"])
+    hand = rt.hand
+    kind = FLOOR + np.digitize(hand, P["band_edges_m"])
     kind = np.where(rt.flood, FLOODPLAIN, kind)
     kind = np.where(slope >= P["steep_deg"], STEEP, kind)
-    over = (np.maximum(rt.hand + rt.drop, 0), bank_top(beside)) if heights == "water" else (rt.hand, rt.hand)
-    return Pixels(wshare, bank, kind, slope, rt.hand, upa, wet, *over)
+    # A high channel pixel cancels against its share of the drop only before clipping.
+    over = (np.maximum(rt.signed_hand + rt.drop, 0), bank_top(beside)) if heights == "water" else (hand, hand)
+    return Pixels(wshare, bank, kind, slope, hand, upa, wet, *over)
 
 
 def classify(z: np.ndarray, grid: Grid, water: np.ndarray, runoff_mm, rivers: Rivers | None = None,

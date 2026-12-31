@@ -550,7 +550,8 @@ def _by_basin(raw: Raw, box: Box, rules: Rules, how: Parts, up: np.ndarray | Non
         for cached in (_uk, _bgs, _lakes, _all_links, _network):  # routing needs the memory
             cached.cache_clear()
         say("source layers")
-        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say, rules.beds, width_rule=rules.width_rule)
+        over = _over(terrain, fine)
+        split.pixels(px, fine, runoff, f, lambda w: _share(ground(w), px.z[w].shape), group_px, say, rules.beds, over=over, width_rule=rules.width_rule)
         wet_area = habitat.drained_km2(wet_z, res * k_wet, wet_course) if k_wet > 1 else None
         out = {}
         for r in range(top, end, block):
@@ -564,7 +565,7 @@ def _by_basin(raw: Raw, box: Box, rules: Rules, how: Parts, up: np.ndarray | Non
                 wet = habitat.wetness(z, res, q, transmissivity(gr) if gr else habitat.P["transmissivity_unknown"], f,
                                       area_km2=rt.count * (res * res / 1e6) if wet_area is None else
                                       wet_area[tuple(slice(s.start // k_wet, s.stop // k_wet) for s in w)])
-                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights, _over(terrain, fine), width_rule=rules.width_rule)
+                p = habitat.pixel_shares(z, res, water | ~np.isfinite(z), rt, np.asarray(px.river[w]), wet, rules.heights, over, width_rule=rules.width_rule)
                 core = (slice(halo * f, -halo * f),) * 2
                 p = habitat.Pixels(**{k: v[core] for k, v in vars(p).items() if v is not None})
                 free = habitat.free_share(p) if rules.parts else None

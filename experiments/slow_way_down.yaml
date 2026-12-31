@@ -1,0 +1,55 @@
+# The slow way down below the roots. Slice 13, on paper: no engine edit, no river, no well. Label: building
+status: "FORECAST, committed before it was set beside the boxes. But everyone here had seen the boxes' numbers first (the librarian's page summer-water-1), so this tests a rule and is no true forecast"
+question: "wold gives water to the table the moment it leaves the soil, however deep the table. Boxes 1 m deep give almost nothing in summer, as wold; sand boxes 3 m deep give half a mean month. Is the ground between what is missing?"
+rule:
+  way down: "each depth lets go at K = Ks S^(3 + 2/lam), S its wetness: the curve of `rise_max`, told by wetness. Ks, bubbling pressure and lam are wold's TEXTURES. No fitted number"
+  one number added: "how much the pores can hold: effective porosity by texture, Rawls, Brakensiek and Miller 1983, the source of wold's Ks. Checked against the reprint in the Texas road manual, table 4-27: all eight the same"
+  own weight: "the rule as asked for: water falls by its weight alone, through cells of 50 mm"
+  over a wet foot: "the same ground with the pull of its pores (Richards' equation). Water leaves only where the lowest ground is full, as in a box with an open bottom, and as in ground that stands on a water table"
+fed by: "wold's own soil, 1 m, under grass or forest, on the place's TerraClimate months. Boxes' crops are taken as grass, pine as forest"
+one store for the whole depth: # `stores`, St. Arnold's grass, against the fine column of `own weight`; each month's miss over the mean month
+  1 m: "0.05 in sand, 0.09 in silt loam. Good enough"
+  2 m: "0.12 and 0.19. Summer 0.35 for 0.37, and 0.48 for 0.58"
+  5 m: "0.28 and 0.35. Not good enough: summer 0.63 for 0.85, and 0.77 for 1.19. Four stores in a row: 0.09 and 0.12"
+  over a wet foot: "no one-store form tried"
+size of cells, over a wet foot: "50, 100 or 200 mm move the summer by 0.02 at most"
+forecast: # June to August, of a mean month
+  Askov 1 m:                 {own weight: 0.13, over a wet foot: 0.13}
+  Brandis loess 3 m:         {own weight: 1.05, over a wet foot: 0.03}
+  Brandis till 3 m:          {own weight: 0.86, over a wet foot: 0.13}   # wold's texture for till, clay loam. As sandy loam 0.97 and 0.15
+  Brandis sand 3 m:          {own weight: 0.70, over a wet foot: 0.35}
+  St. Arnold oak and beech 3.5 m:  {own weight: 0.61, over a wet foot: 0.44}
+  St. Arnold pine 3.5 m:     {own weight: 0.61, over a wet foot: 0.44}
+  St. Arnold grass 3.5 m, MAY TO OCTOBER: {own weight: 0.52, over a wet foot: 0.40}
+marks, for each of the two:
+  order: "sand over till over loess at Brandis"
+  size: "each of the seven within 0.15"
+
+# Below here: written after the forecast above was committed in ed583d5
+beside the boxes:  # `compare`. Measured, then: at once as wold now, own weight, over a wet foot
+  Askov 1 m:                 [0.08, 0.13, 0.13, 0.13]
+  Brandis loess 3 m:         [0.10, 0.03, 1.05, 0.03]
+  Brandis till 3 m:          [0.30, 0.03, 0.86, 0.13]
+  Brandis sand 3 m:          [0.50, 0.03, 0.70, 0.35]
+  St. Arnold oak and beech:  [0.40, 0.11, 0.61, 0.44]
+  St. Arnold pine:           [0.40, 0.11, 0.61, 0.44]
+  St. Arnold grass, May to October: [0.45, 0.27, 0.52, 0.40]
+marks met:
+  own weight, the rule asked for: "order MISSED, it puts loess first. Size MISSED, 2 of 7 within 0.15, mean miss 0.32. Worse than wold now, 0.23"
+  over a wet foot: "order MET. Size MISSED by one box, the till: 6 of 7, mean miss 0.08"
+why loess gives least: "fine pores over a wet foot stay nearly full. Rain at the top then pushes water out at the foot within the month, and little is left to drain in summer. Sand empties further and fills again, slowly"
+a look taken after: "with each box's own yearly water in place of wold's: 5 of 7, mean miss 0.10, order the same. wold's soil gives Brandis 123 mm a year on all three grounds, and the boxes 57, 120 and 187. It gives Askov 513 for 344"
+Britz, 60 mm in a day on 5 m of sand: >
+  MISSED. Measured: first seepage in about 2 days, peak after 6 to 27. Over a wet foot: first in 16 to 55, peak after 25 to 101, by how much came before and how much the soil kept. Own weight is slower still.
+  Only the wettest case touches the range. Real sand has quicker ways through, which an even column lacks
+what it would do to wold, over a wet foot:  # `wold`, St. Arnold's grass, 1991 to 2010, sand to clay loam, table of 45 days below. Depth is under wold's 1 m soil
+  1 m:  "nothing. In summer 0.03 to 0.04 of a mean month comes in, leaves the table at 0.24 to 0.28; swing as today"
+  2 m:  "little. 0.03 to 0.15 comes in, 0.31 to 0.52 leaves; swing 0.90 to 0.99 of today's"
+  5 m:  "much. 0.67 to 0.83 comes in, 1.06 to 1.17 leaves; swing 0.55 to 0.64; table highest in April or May, lowest in November"
+  10 m: "summer is the wet season. 1.27 to 1.28 comes in, 1.18 to 1.32 leaves; swing 0.23 to 0.34; highest in July or August"
+  price: "none where the table is within 3 m of the ground. Below that, the feed that mends summer rivers takes away the table's yearly swing, which wells already show too small in wold"
+  rivers of Germany and Denmark at 0.4 to 0.65: "asks for tables a few metres under the soil over much of a basin, or a mixture of shallow and deep. Not looked at here"
+not shown:
+  - "rock. Cracks in chalk, limestone and sandstone pass water in other ways, and this is loose ground only"
+  - "a table that moves up and down in this ground. The foot stands still here"
+  - "a form for the engine. One store follows own weight, the rule that failed. None was tried for the wet foot"

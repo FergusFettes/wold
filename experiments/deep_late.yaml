@@ -1,0 +1,76 @@
+# Does a water table answer later where it lies deeper? Opened English and Dutch wells beside wold's own soil outflow. Label: building
+status: building
+question: "wold gives water to the table the moment it leaves the soil. Does the ground between roots and table hold it, for longer the deeper the table lies?"
+run: |
+  uv run --with pyogrio --with pyproj python experiments/deep_late.py flow     (DUTCH=the dutch-table worktree, at 89e76c8)
+  uv run python experiments/deep_late.py made     then score
+inputs:
+  England: "check 2.4's building part and nothing else: 410 wells dipped by hand, 1991 to 2020, monthly. Environment Agency, Open Government Licence v3; weather HadUK-Grid and TerraClimate as in that check"
+  Netherlands: "the 1,111 building wells logged as opened (dutch-wells-spent.csv), 1991 to 2024, months of daily or fortnightly readings. BRO, public domain; weather KNMI. The third list is at 8268cbe of exp/dutch-table"
+  not read: "dutch-table's own work on the same question"
+
+fixed before any well's timing was read:
+  outflow: "what wold's soil lets down at the well's square, month by month, under grass, engine as in check 2.4"
+  delay: "at each well, a store with a free memory (10 days to 8 years) is filled by the outflow, let in evenly through each month, and all of it comes late by a free number of days, -61 to 304 in steps of 5. A line in time is let in for pumping that grows or ends. The pair that tells most of the level's changes is kept"
+  why it tells: "a store, or a slab between river and divide, answers the moment water comes in, however slow it is. So slowness goes into the memory and only waiting goes into the delay"
+  slope: "days of delay for each metre from the ground to the mean level, height over the nearest mapped river given, by the line of least mean miss. Ranges, nine in ten, from whole squares drawn again"
+  wells kept: "60 months or more, a mapped river, and a store that tells half of the level's changes. Check 2.4's rule that a peak from July to November means pumping is NOT used: it would leave out the late wells"
+  rock: "the aquifer the record names; where it names none, the rock mapped at the surface. Ground under till, other mixed drift or lake clay, and aquifers under clay rock, stand apart: there the well reads pressure and not a free table"
+
+tried on made-up wells at the real places, depths and months:  # `made`
+  no delay: "delay 0 (-10 to 5 days), and its slope -0.1 on all three rocks, 0 within every range: slabs with memory growing with height over the river, wells anywhere along them, noise of a quarter and of 45 % of all change, soil a month early or late by chance"
+  planted: "0.5 days a metre comes back as 0.40, 0.46 and 0.49 on chalk, limestone and sandstone, 2 as 1.9 to 2.1. When the delay is itself spread out it comes back smaller, 0.2 for 0.5 and 1.5 for 2. On Dutch sand 2 is found and 0.5 is not"
+  soil late everywhere: "half the outflow a month later puts 15 to 20 days on every well and no slope on the rocks, but 1.2 days a metre (-0.5 to 2.0) on Dutch sand. So the level of the delay judges wold's soil and only its slope judges the ground"
+  the yearly wave is no judge: "with no delay at all 3 to 9 % of English wells come more than 100 days late by it, and up to 19 % when the soil's month is off by chance. Told, not judged by"
+
+marks:
+  a layer, by rock: "slope of 0.3 days a metre or more in England, 2 or more in the Netherlands, with its range above 0"
+  no layer: "range across 0 and its upper end under 0.5 in England, 2 in the Netherlands"
+  else: "cannot be told"
+  judged on: [chalk, limestone, sandstone, Dutch sand]
+  told beside: "Dutch peaty ground, clay, ground under tight cover, young sands"
+
+forecast:
+  chalk: "0.4 days a metre (0.2 to 0.7): passed on by pressure through cracks and full pores. A layer, just"
+  limestone: "0.2, range across 0, as it is cracked. Cannot be told with 32 wells"
+  sandstone: "1 (0.3 to 2). A layer"
+  Dutch sand: "3 (0 to 6). A layer, but only a few days at such small depths"
+  at the shallowest: "delay near 0, or some days early, as wold's outflow comes a little late in autumn"
+  so: "a real wait of some days a metre at most: a month or two at the deepest wells, days at the shallow ones. Too little to make a shallow table late"
+
+result:  # `score`. Days of delay for each metre deeper, height over the river given, nine in ten over squares drawn again
+  chalk: {wells: 73 of 105, squares: 59, depths: 1.5 to 75 m, slope: "0.23 (0.05 to 0.45)", by the marks: "cannot be told: above 0, but under 0.3", delay: "-10 days at 2 to 5 m, 0 at 5 to 20, -3 at 20 to 40, 5 beyond 40 m", memory: 60 days}
+  sandstone: {wells: 31 of 73, squares: 24, depths: 3 to 37 m, slope: "-0.07 (-0.38 to 5.80)", by the marks: cannot be told, delay: "5 days, half of them between -20 and 30", memory: 500 days}
+  limestone: {wells: 10 of 32, by the marks: "too few; with a looser fit, 0.3, 27 wells and 0.00 (-0.27 to 0.46)"}
+  Dutch sand: {wells: 401 of 573, squares: 20, depths: 0.6 to 2.7 m, slope: "2.51 (0.52 to 4.71)", by the marks: "a layer; but it does not stand, see below", delay: "-20 days", memory: 35 days}
+  told beside:
+    Dutch peaty: "53 wells, 3.3 (-1.2 to 11.3)"
+    Dutch clay: "71 wells, 3.9 (-7.1 to 6.5)"
+    chalk under tight cover: "20 wells, 0.17 (-0.07 to 1.98)"
+  waits past 91 days: "none of 73 chalk, 10 limestone, 401 Dutch sand wells. 2 of 31 on sandstone: 157 days at 27 m and 183 at 45 m. Under tight cover 1 of 20 on chalk, 96 days at 87 m, and 1 of 5 on sandstone, 279 at 35 m"
+
+after, chosen with the result in sight:  # `after`
+  Dutch sand does not stand: >
+    Let plants draw on the table itself, at once, and the slope is -2.5 (-4.3 to 3.2). And with no delay planted at the 401 kept wells, each with its own noise, the measure still gives 0.3, 0.6 and 1.7 days a metre in three tries, two with ranges above 0.
+    By depth the delay is -23 days under 0.75 m, -20 from 0.75 to 2, -15 beyond: five days or so in all
+  what would have been found:  # planted at the wells kept, each with its own noise, three tries
+    chalk: "0.5 comes back as 0.51 to 0.62, always above 0; none as -0.02 to 0.08. At 2 days a metre a third of the wells would wait past 91 days; none do"
+    sandstone: "2 comes back as 1.9 to 2.4, always above 0; 0.5 comes back as 0.3 to 0.8, not always above 0"
+    limestone: "at the looser fit, 0.5 comes back as 0.64 to 0.67"
+    Dutch sand: "2 comes back as 3.2 to 4.8, and 5 as 4.7 to 7.1: too large by half and more"
+  chalk, other cuts: "0.21 (-0.04 to 0.49) at a fit of 0.3, 0.11 (-0.06 to 0.73) at 0.7, 0.13 (0.00 to 0.33) deeper than 5 m, 0.23 (0.03 to 0.45) with plants let in"
+
+verdict: >
+  No layer worth the name on chalk: 0.2 days a metre, half a day at most, so some two weeks between a table at 2 m and one at 70. On sandstone cannot be told: most wells wait for nothing, two deep ones wait five or six months. On limestone too few.
+  On Dutch sand not shown, and at most some ten days at depths under 3 m
+what it means for wold: >
+  A wait below the roots is not what makes a shallow table late. The Dutch levels turn some 20 days BEFORE wold's soil lets its water out, and those of shallow chalk wells 10 days before, so a wait there would put wold further out.
+  Why they come early was not tried here. Either wold's soil lets go too late, or water passes by it, or both; letting plants draw on the table does not mend it
+limits:
+  - "less than half of the sandstone wells, and a third of the limestone, move as any store filled by wold's outflow would. The rest are left out, and late wells could be among them"
+  - "chalk may pass pressure on at once while the water itself takes years. The level tells of pressure, which is what wold's table needs"
+  - "English levels are one dip a month, the day not kept. Months of weather come from 51 places"
+  - "nothing told of pumping but a line in time"
+against the forecast:
+  right: "chalk small and near 0.4 (0.23); limestone cannot be told"
+  wrong: "sandstone, 1 foretold and none seen in most wells. Dutch sand met its mark at 2.5 for 3 foretold, but does not stand. The shallow delays were foretold near 0 and are 10 to 20 days early"
