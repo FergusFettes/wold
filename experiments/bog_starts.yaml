@@ -427,3 +427,29 @@ primary_till_result:
     original drift units until recut.
     After a recut, the split also affects deep clay water storage and the
     held-up layer. This replay tested only bog growth and scoring.
+
+place_by_place:  # Mark 1 on single dates; written and pushed on 31 December 2026 before any prediction was set against a date
+  status: forecast
+  question: Do the saved starts of capped spread, `asymp:once:all:cap`, name the age of a place better than one age for all?
+  input: >
+    The build extract of Gallego-Sala et al. 2016 from FergusFettes/swarm#28: 27 bases in 14 places, 51 dates where the older
+    mark had 43. Seven bases have more than one core and take the middle one. No licence is stated, so it is not in git.
+    The 20 test and 3 sealed bases stay shut.
+  read_before_this:  # from the dates alone, or from the saved starts beside the ages by thousands of years in bog_mark_time.txt
+    one_age_for_all: "2,191 years on this file, 2,032 on the older one. By the oldest core 2,419, once 2,245"
+    luck: >
+      Starts dealt to places at random miss by 2,893, 3,093 and 3,129 years in the middle for capped spread, seeds 0 to 2
+      (nine in ten between 2,137 and 3,857), and by 3,954 to 4,018 for exp:off:all. So a fair spread of ages is not enough:
+      to win, the runs must tell early places from late ones.
+  marks:
+    beats_it: "asymp:once:all:cap misses by less than 2,191 years in each of seeds 0, 1 and 2. Two of three is not a pass"
+    knows_places: "In each seed no more than 1 in 120 random deals of its own starts does as well. The older mark's bar, kept"
+    no_lean: "In each seed the middle place is within 1,000 years. The older mark's bar, kept"
+    reading: "All three: the rule goes on to ask for the test bases. The first alone: better than one age, by no shown knowledge of places. Not the first: #9 stays open, and spread is right about how many bogs began when, not where"
+  told_not_judged: Every other saved arm, and the pairs by seed against exp:off:all. No arm is picked by this run.
+  forecast:
+    beats_it: "No. Miss 2,300 to 3,100 years in each seed; one chance in ten that all three beat 2,191"
+    knows_places: "No. 5 to 60 % of random deals do as well"
+    no_lean: "Yes, within 1,000 years in each seed"
+    against_exp_off_all: "Better by 500 to 1,500 years in each seed"
+  run: uv run python experiments/bog_starts.py mark gallego-sala2016-build.csv, once
