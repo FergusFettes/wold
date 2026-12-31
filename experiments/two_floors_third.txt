@@ -1,0 +1,55 @@
+arm: deep bog, % of all, England, Wales, Scotland | squares right in equal amount | right and found in one, by ground | dated peats in time
+  alike-0.3                     12.1   1.9  12.3  29.0 |  44.5 |  41.9 |  64
+  alike-1.0                      8.8   1.1   8.6  21.5 |  40.9 |  37.9 |  46
+  alike-1000.0                   8.6   1.1   8.0  21.3 |  40.2 |  37.7 |  45
+  bare-0.3                      11.1   1.9  10.6  26.4 |  43.5 |  40.9 |  59
+  bare-1.1-mapped                8.5   1.4   8.2  20.3 |  36.6 |  35.0 |  47
+  bare-1.1-seed-1                9.6   1.6   8.5  23.1 |  42.2 |  38.7 |  50
+  bare-1.1-seed-2                9.9   1.6   8.9  23.7 |  42.0 |  39.2 |  51
+  bare-1.1-start                18.9   5.4  23.5  39.9 |  38.9 |  39.3 |  91
+  bare-1.1                       9.5   1.5   8.4  22.9 |  42.2 |  38.8 |  47
+  bare-10.0                      4.5   1.0   4.3  10.5 |  27.2 |  23.6 |  28
+  bare-2.0                       8.1   1.4   6.5  19.7 |  37.1 |  35.2 |  38
+  bare-4.0                       6.6   1.2   5.8  15.6 |  30.9 |  29.6 |  32
+  middle-seed-1                  3.6   0.8   3.7   8.3 |  24.4 |  20.6 |  27
+  middle-seed-2                  3.9   0.8   3.9   8.8 |  26.5 |  21.6 |  26
+  middle                         3.7   0.8   3.8   8.5 |  24.3 |  21.0 |  27
+  spread                         4.0   0.8   3.2   9.4 |  35.5 |  21.5 |  59
+  steady-0.4                    14.2   2.5  14.6  33.3 |  43.8 |  42.7 |  70
+  steady-0.7-mapped             11.1   2.0  11.4  26.0 |  40.6 |  39.0 |  58
+  steady-0.7-start              21.7   6.4  25.4  46.1 |  42.3 |  38.8 |  91
+  steady-0.7                    12.1   2.1  11.6  28.7 |  42.7 |  42.0 |  58
+  steady-1.1                     9.6   1.5   8.5  23.2 |  42.3 |  38.9 |  48
+  steady-alike-0.4              13.9   2.2  14.4  33.0 |  43.8 |  42.7 |  67
+  steady-alike-0.7              11.5   1.7  11.2  27.9 |  42.5 |  41.7 |  56
+  saved: working, sun, streams  12.1   2.7  14.5  27.0 |  30.5 |  34.1 | nan
+bare 1.1 less each family at the same amount of deep bog, points:
+  steady, squares right: -0.2 (-0.6 to +0.5); its arms grow 9.6 to 14.2
+  steady, right and found: -0.1 (-0.3 to -0.0); its arms grow 9.6 to 14.2
+  alike, squares right: +0.6 (-0.9 to +2.2); its arms grow 8.6 to 12.1
+  alike, right and found: +0.1 (-0.6 to +0.7); its arms grow 8.6 to 12.1
+  steady alike, squares right: -0.3 (-3.7 to +2.2); its arms grow 11.5 to 13.9
+  steady alike, right and found: -2.9 (-4.9 to -1.2); its arms grow 11.5 to 13.9
+families at 6, 9.5 and 12 % (none is told where it does not reach): bare 29.9 | 27.9, 42.2 | 38.8, -; steady -, -, 42.7 | 42.0; alike -, 41.6 | 38.7, 44.3 | 41.7; steady alike -, -, 42.8 | 41.9
+where bare 1.1 differs from the saved arm (sun, streams): squares; % of ground mapped deep, grown by it, by the saved arm, by steady 0.7; gain in right ground less gain in wrong, points of all ground
+  slope 0 to 0.05             2979   5.6   3.4   5.9   4.8   right -0.12, wrong -0.82
+  slope 0.05 to 0.1           2142   9.6   9.8  14.5  12.3   right -0.06, wrong -1.23
+  slope 0.1 to 0.2            1755  15.7  17.4  18.9  21.7   right -0.12, wrong -0.22
+  slope 0.2 to 9              1020  15.2  12.9  13.4  16.4   right -0.03, wrong -0.03
+  spare -900 to 400 mm        4191   1.1   0.0   1.0   0.1   right -0.05, wrong -0.48
+  spare 400 to 700 mm         1132  10.3   3.1  14.6   7.8   right -0.28, wrong -1.37
+  spare 700 to 1100 mm        1116  21.6  18.7  28.5  24.2   right -0.32, wrong -1.06
+  spare 1100 to 1700 mm        889  27.5  36.6  27.9  44.1   right +0.41, wrong +0.57
+  spare 1700 to 9000 mm        568  27.6  31.4  32.2  34.8   right -0.09, wrong +0.04
+  clayey till                  982   2.0   3.7   7.5   3.9   right +0.03, wrong -0.50
+  other till                  1243  12.8  10.4  25.7  12.1   right -0.43, wrong -1.96
+  gravel and sand              649   1.8   3.6   3.3   6.2   right +0.04, wrong -0.02
+  lake clay                     84   1.4   0.0   0.0   0.0   right +0.00, wrong +0.00
+  head and brickearth           34   0.9   0.5   0.0   0.5   right +0.00, wrong +0.00
+  hard rock                   2600  20.9  20.9  19.0  26.8   right +0.07, wrong +0.56
+  mudstone and coal rock       447   3.6   0.2   9.7   1.7   right -0.11, wrong -0.43
+  soft clay                    897   1.5   0.0   0.1   0.1   right -0.01, wrong -0.00
+  open rock                    951   4.1   1.2   0.1   1.7   right +0.07, wrong +0.08
+squares where it grows at least a fifth more: 129 mapped deep, middle slope 0.081, spare 1149 mm; 284 not, 0.139, 1237
+slope, spare water and warmth alone tell 61% of what bare-1.1 grows, square by square
+slope, spare water and warmth alone tell 65% of what steady-0.7 grows, square by square
