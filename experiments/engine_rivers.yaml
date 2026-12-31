@@ -1,0 +1,29 @@
+# A check that sees the rivers wold's own water table makes: checks/engine_rivers.py, id 3.16
+status: building
+why: "check 3.2 reads the river network, which takes water from the soil with the engine's table off. A table that broke every river would leave it unmoved (two_times.yaml, engine_flow.yaml)"
+run: uv run python checks/engine_rivers.py [build | test]   # 58 s and 5.5 GB a part, 4 threads. All the basins, no draw
+what: "the engine as it is, on each square's own ground, under grass, thirty recorded years, evaporation from the sun, the year scaled to the river map's. As `engine as it is` of engine_flow.yaml, and it gives the same digits on build"
+
+mark:  # set on the build gauges with the engine's score known, 0.225 and 1.27, and before the test part was read
+  words: "months within 0.13 of the mean flow, middle river. Winter over summer within 1.25, and three rivers in four within 1.5"
+  build, 195:  # each month's miss, winter over summer times out, share within 1.5
+    no season at all:                      [0.436, 3.35, 0.04]
+    the same months for every river:       [0.142, 1.29, 0.69]  # the middle of the build gauges, so it is told the answer on average and knows no place
+    the checks' own rule, 3.2:             [0.119, 1.23, 0.79]  # four shares and a wait fitted on these gauges
+    a river's own odd years for its even:  [0.128, 1.09, 0.98]
+    a river's own months, half a month late: [0.113, 1.07, 0.99]
+    a river's own months, a month late:    [0.225, 1.15, 0.91]
+    engine as it is:                       [0.225, 1.27, 0.70]
+    engine, by rock:                       [0.280, 1.48, 0.53]
+    two outlets, hold from the map:        [0.132, 1.21, 0.77]
+    one outlet of 45 days, same soil:      [0.218, 1.25, 0.71]
+  months, why 0.13: >
+    Two halves of one river's record lie 0.128 apart, so nobody should be asked for much closer. A rule that knows no place gets 0.142, so a table that does worse than that has told us nothing about rivers.
+    0.13 lies between that guess and the rule the checks use
+  winter over summer, why not 3.2's own mark: "the same months for every river meet 1.3 and two in three. So 3.2's mark can be passed by a guess that knows no place. 1.25 and three in four lie half way from that guess to the checks' rule"
+  care: "two outlets miss it on build by 0.002. That was seen before the mark was written, and the mark was not moved for it"
+  simplest rule: the same months for every river, from the build gauges, on both parts
+forecast, test: "months 0.21 to 0.24; winter over summer 1.20 to 1.30; 65 to 75 % within 1.5. FAIL, nineteen in twenty"
+not on the scorecard:
+  how: "its file does not begin with c3_, so `wold cards` and the paper's count do not see it. It is not in cards.yaml. Results go to results/3.16.jsonl and looks to looks.txt as for any check"
+  adding it would: "put one more FAIL on card 3, for plants, animals and people; need a line in cards.yaml and freeze.yaml and the name c3_16_engine_rivers.py; change the count of checks in the paper; add two minutes and 5.5 GB to every run of the cards"
