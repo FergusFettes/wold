@@ -182,16 +182,16 @@ def beside_the_sea(raw: Raw, grid: Grid, want: np.ndarray, elevation: np.ndarray
     return {k: a if k == "tas" else np.maximum(a, 0) for k, a in zip(layers, np.split(got, len(layers), 1), strict=True)}
 
 
-def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None = None) -> np.ndarray:
+def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None = None, want: np.ndarray | None = None) -> np.ndarray:
     """Potential evaporation by `penman_monteith`, mm/month, (ny, nx, 12), on the Met Office's averages of 1981 to 2010. NaN off the United Kingdom's land, unless `carry`:
-    the height of every square kilometre of Britain, (1230, 660), NaN where unknown. Then all five averages are carried by `carried_in` to each place that lacks one of them."""
+    the height of every square kilometre of Britain, (1230, 660), NaN where unknown. Then all five averages are carried by `carried_in` to each place that lacks one of them, or to those of `want` alone, which over all Britain spares the open sea."""
     v, whole = {}, {}
     for k in ("tas", "tasmax", "tasmin", "sun", "pv", "sfcWind"):
         a, t, res = _uk(str(raw.get("hadukgrid", f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc")), k)
         method = "average" if grid.res >= res else "bilinear"
         v[k], whole[k] = np.stack([rasters.warp(m.astype(float), t, "EPSG:27700", grid, method) for m in a], -1), a
     if carry is not None:
-        lost = ~np.isfinite(np.stack(list(v.values()))).all((0, -1))
+        lost = ~np.isfinite(np.stack(list(v.values()))).all((0, -1)) & (True if want is None else want)
         layers = np.concatenate([a.astype(float) for a in whole.values()])
         r, c = np.nonzero(np.isfinite(layers).all(0))
         x, y = t.c + (c + 0.5) * res, t.f - (r + 0.5) * res
@@ -213,7 +213,7 @@ def sunny_land(raw: Raw, grid: Grid, elevation: np.ndarray, land: np.ndarray, he
     out = sunny(raw, grid, elevation)
     off = land & ~np.isfinite(out).all(-1)
     if off.any():
-        out[off] = sunny(raw, grid, elevation, carry=_heights(raw) if heights is None else heights)[off]
+        out[off] = sunny(raw, grid, elevation, carry=_heights(raw) if heights is None else heights, want=off)[off]
     if lost := int((land & ~np.isfinite(out).all(-1)).sum()):
         raise ValueError(f"no evaporation by the sun on {lost} of {land.sum()} land cells")
     return out, off
