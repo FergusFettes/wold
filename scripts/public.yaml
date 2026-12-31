@@ -299,6 +299,7 @@ waits:
   experiments/pits_gley.*: the same
   experiments/wet_layer.*: the same, by perched.py
   experiments/layer_elsewhere.*: the same, by perched.py
+  experiments/leak_spread.*: the same, by perched.py
   experiments/winter_held.*: the same
   experiments/perched_chalk.*: the same
   experiments/plain_gate.*: the same

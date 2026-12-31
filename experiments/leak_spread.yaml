@@ -1,0 +1,30 @@
+# A spread of leaks under ground named tight, in place of one. The last candidate of this line. Marks and forecast first
+status: "marks and forecast written 31 December 2026, before the spread was set beside any measurement"
+issue: 8
+label: building
+why: "layer_elsewhere.yaml: one leak of 1.5 mm a day is a switch on winter's rain. Rivers gained by it, pits and stations did not"
+run: "uv run python experiments/leak_spread.py spread | rehearse | wells | pits | stations | months | rivers | land, as its first lines say"
+
+candidate:
+  parts: "ground named tight, off the river, bog and fen, in parts that let down 0.15, 0.7, 3 and 12 mm a day; what lets down more than 24 is free"
+  shares, from sources: "the law `held_up` already uses. The slower of the subsoil's own conductivity (Lilly 1994, 94 tests on till; Armstrong and Garwood 1991, clay in Devon) and that of the ground below (MacDonald et al. 2012; Klinck et al., W28; the Kimmeridge Clay boreholes; Hobbs 2002), each log-normal. Middle leak some 2 to 3 mm a day on till and mudstone, 0.1 on soft clay. The numbers are as `held.py` has them, not read again. Mudstone and coal rock are guesses there"
+  depth: "0.25 and 0.5 m, half each: the quarters of the tight layers' depth in building pits (24 and 48 cm). Their gley is not used, but the same surveyors wrote both"
+  learnt, one number: "the length from drain to drain that water over the layer runs sideways, m: 5 to 160, or wold's own streams (`slab_length`). It stands for furrow and ditch. Learnt on the wells in other 20 km squares; the one learnt on all wells is carried to the other three sets"
+  set beforehand: "`split_soil`, 20 steps, sun, grass, all as before"
+
+looks these sets have had: "none is fresh. Wells: two scorings, some 80 arms in all (wet_days, wet_layer). Building pits: in a score or more of experiments, and the law for the shares was itself taken on them for its rank (winter_held.yaml), so they lean its way. Stations: at least four (card 4.4, sun_wind_evaporation, winter_drying, layer_elsewhere). The 195 building rivers: many, one of them wet_layer. The test gauges are not looked at"
+could the wells' mark be met: "yes. On made-up wells, each standing on one part of a true mixture, it is met in 53 to 58 worlds of 60, with a miss of 0 or 30 days of the well's own"
+
+marks, each in nine of ten redraws:  # all four must pass
+  wells: "the 57 places: a smaller mean miss than the line through each year's rain and than wold without a layer, at both depths"
+  pits: "1,228 on ground named tight, by the share of the square wet within 40 cm in winter: ranks gleyed pits over others better than wold without a layer, and than `held_up`, which knows the same ground and no water. If it does not beat held_up the water adds nothing"
+  stations: "21 on named ground: a smaller mean miss in the share of December to February with the topsoil nine tenths full than wold without, and than the mean of the other stations"
+  rivers: "195 building gauges, months: nearer than wold without, and than the same months for all, learnt in other 50 km squares"
+the map, beside them: "not a switch: on named ground no step of over 0.3 in the wet share between neighbouring bands of winter's rain, and each band with 50 pits or more within 0.2 of the pits' gleyed share"
+
+forecast:
+  wells: "FAILS. 60 and 65 for the line's 49 and 51. Soft clay too wet, the length hardly matters"
+  pits: "0.56. FAILS: about even with held_up, a little under wold without"
+  stations: "nearer than one leak, 0.25 for 0.39, but not than wold without, 0.20. FAILS"
+  rivers: "0.18 for 0.225: passes against wold without, and FAILS against the same months, 0.14"
+  the map: "no switch: steps of 0.2 or less, from 0.2 of named ground in the dry east to 0.8 in the wettest hills. Britain 0.25"
