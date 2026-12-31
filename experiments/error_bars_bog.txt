@@ -1,0 +1,114 @@
+mapped on these squares 17.0 %. Bases' mean 6222
+y, 4096 draws: all 7.1 (1.6 to 17.4); Scotland 16.0 (3.3 to 38.8); England and Wales 2.4 (0.5 to 8.3); their low ground 0.8 (0.0 to 5.2); their hills 11.0 (2.6 to 29.3); right 58.2 (38.9 to 70.7); found 23.7 (5.7 to 50.4); one 33.2 (10.3 to 51.6); in time 62.8 (30.4 to 85.1); in time, middle fifth 46.9 (15.5 to 74.9); start at bases 4424.1 (625.6 to 9070.2); start of the middle bog 9901.1 (5544.9 to 11195.1); start, mean 8244.7 (5393.5 to 10141.5); deep, all 4.9 (0.4 to 15.1); deep, England 1.2 (0.1 to 5.1); deep, Wales 6.3 (0.7 to 22.7); deep, Scotland 10.5 (0.8 to 32.8)
+y_flows, 1024 draws: all 10.0 (3.1 to 21.8); Scotland 22.7 (7.1 to 46.3); England and Wales 3.5 (0.8 to 11.0); their low ground 1.4 (0.0 to 7.6); their hills 14.4 (4.3 to 31.3); right 53.8 (34.8 to 68.0); found 30.5 (10.8 to 57.0); one 37.7 (17.7 to 53.1); in time 69.6 (37.8 to 88.9); in time, middle fifth 54.6 (20.8 to 81.6); start at bases 4837.0 (1080.3 to 9465.0); start of the middle bog 9826.5 (5553.8 to 11190.0); start, mean 8184.6 (5325.6 to 10080.6); deep, all 7.1 (0.8 to 18.9); deep, England 1.9 (0.2 to 7.3); deep, Wales 8.8 (1.1 to 25.8); deep, Scotland 15.1 (1.3 to 38.9)
+y_shared, 1024 draws: all 6.4 (0.8 to 22.3); Scotland 14.5 (1.8 to 48.1); England and Wales 2.1 (0.2 to 9.8); their low ground 0.6 (0.0 to 6.1); their hills 10.3 (1.1 to 34.6); right 59.3 (41.1 to 71.0); found 22.0 (2.9 to 59.7); one 31.8 (5.6 to 54.2); in time 61.4 (22.9 to 88.4); in time, middle fifth 44.9 (10.1 to 80.7); start at bases 4249.1 (123.0 to 9348.6); start of the middle bog 9800.2 (5374.9 to 11194.1); start, mean 8177.8 (5278.3 to 10136.7); deep, all 4.3 (0.3 to 18.5); deep, England 1.0 (0.1 to 6.2); deep, Wales 5.7 (0.4 to 25.9); deep, Scotland 9.1 (0.5 to 39.4)
+y_0.02, 512 draws: all 28.3 (15.6 to 41.0); Scotland 63.4 (39.4 to 79.6); England and Wales 10.8 (3.4 to 22.3); their low ground 4.2 (0.1 to 15.0); their hills 48.7 (22.5 to 67.6); right 47.0 (35.2 to 61.6); found 78.3 (57.0 to 85.9); one 57.7 (49.2 to 64.4); in time 84.5 (60.2 to 93.2); in time, middle fifth 81.6 (55.1 to 91.8); start at bases 9017.5 (5511.2 to 10846.6); start of the middle bog 10998.1 (8055.6 to 11306.6); start, mean 9450.2 (7059.5 to 10802.2); deep, all 21.7 (3.3 to 37.2); deep, England 5.1 (0.7 to 13.7); deep, Wales 32.4 (4.6 to 62.5); deep, Scotland 48.7 (7.6 to 73.9)
+y_0.28, 512 draws: all 24.2 (13.0 to 37.5); Scotland 57.2 (33.2 to 77.2); England and Wales 8.3 (2.8 to 18.3); their low ground 2.6 (0.0 to 10.6); their hills 40.1 (17.6 to 63.2); right 50.9 (38.1 to 64.1); found 73.8 (48.7 to 85.2); one 58.5 (51.2 to 64.2); in time 74.6 (51.0 to 91.8); in time, middle fifth 72.0 (44.5 to 90.1); start at bases 7858.6 (3895.1 to 10428.1); start of the middle bog 10420.5 (7148.6 to 11268.4); start, mean 8913.5 (6359.9 to 10600.8); deep, all 18.4 (2.5 to 33.3); deep, England 3.9 (0.6 to 10.4); deep, Wales 23.9 (3.1 to 55.3); deep, Scotland 42.1 (5.7 to 68.9)
+y_1.0, 512 draws: all 14.6 (5.8 to 23.4); Scotland 37.2 (15.0 to 56.0); England and Wales 3.1 (1.2 to 7.7); their low ground 0.4 (0.0 to 2.6); their hills 18.8 (7.8 to 38.5); right 61.9 (52.5 to 70.3); found 53.3 (24.1 to 73.3); one 57.2 (35.7 to 62.1); in time 42.0 (21.7 to 66.2); in time, middle fifth 37.9 (17.7 to 64.2); start at bases 3541.9 (1096.8 to 6976.6); start of the middle bog 9303.5 (4438.6 to 11176.0); start, mean 7841.6 (4753.9 to 10137.3); deep, all 10.4 (0.8 to 21.2); deep, England 1.5 (0.2 to 4.2); deep, Wales 9.6 (1.0 to 27.7); deep, Scotland 25.3 (1.5 to 50.1)
+y_4.0, 512 draws: all 0.1 (0.0 to 1.0); Scotland 0.3 (0.0 to 2.8); England and Wales 0.0 (0.0 to 0.1); their low ground 0.0 (0.0 to 0.0); their hills 0.1 (0.0 to 0.7); right 54.4 (40.7 to 68.7); found 0.4 (0.0 to 2.9); one 0.7 (0.0 to 5.5); in time 0.0 (0.0 to 1.4); in time, middle fifth 0.0 (0.0 to 0.5); start at bases 0.0 (0.0 to 613.2); start of the middle bog 1511.9 (1109.9 to 6010.2); start, mean 2606.4 (1407.5 to 5374.7); deep, all 0.0 (0.0 to 0.4); deep, England 0.0 (0.0 to 0.0); deep, Wales 0.0 (0.0 to 0.2); deep, Scotland 0.0 (0.0 to 1.0)
+the same draws at one leak everywhere, against 0.02 mm a day:
+  0.28: all -3.5 (-6.1 to -1.6); Scotland -5.5 (-9.6 to -2.2); England and Wales -2.5 (-4.8 to -0.5); one +1.5 (-3.0 to +3.4); right +3.5 (+1.9 to +6.1); start, mean -466.2 (-853.7 to -74.5); deep, all -3.0 (-5.9 to -0.7)
+  1.0: all -13.7 (-20.3 to -7.6); Scotland -26.0 (-34.6 to -18.0); England and Wales -7.5 (-15.4 to -1.8); one -1.9 (-22.0 to +10.4); right +14.1 (+6.3 to +20.5); start, mean -1530.8 (-2450.3 to -575.0); deep, all -11.1 (-18.7 to -2.5)
+  4.0: all -28.1 (-40.6 to -15.6); Scotland -62.7 (-77.9 to -39.4); England and Wales -10.8 (-22.3 to -3.4); one -56.2 (-63.1 to -46.0); right +8.0 (-13.2 to +25.9); start, mean -6334.9 (-7795.5 to -4693.3); deep, all -21.7 (-37.1 to -3.3)
+shares of variance, first and total:
+  all: THE LEAK, all together 0.53, 0.61 (0.54 to 0.70); leak, hard rock 0.39, 0.42 (0.37 to 0.48); leak, other till 0.12, 0.15 (0.14 to 0.18); thirst_ground 0.10, 0.15 (0.13 to 0.17); litter 0.06, 0.10 (0.08 to 0.11); growth 0.04, 0.07 (0.06 to 0.08); side 0.04, 0.06 (0.05 to 0.07); warm_limit 0.03, 0.05 (0.04 to 0.06); leak, clayey till 0.00, 0.03 (0.02 to 0.04)
+  Scotland: THE LEAK, all together 0.66, 0.72 (0.65 to 0.80); leak, hard rock 0.45, 0.47 (0.41 to 0.53); leak, other till 0.19, 0.24 (0.21 to 0.27); litter 0.05, 0.09 (0.07 to 0.10); thirst_ground 0.05, 0.08 (0.07 to 0.09); side 0.05, 0.06 (0.05 to 0.07); growth 0.04, 0.06 (0.05 to 0.07); between 0.00, 0.02 (0.01 to 0.02); rain 0.02, 0.01 (0.01 to 0.02)
+  England and Wales: THE LEAK, all together 0.25, 0.38 (0.32 to 0.46); thirst_ground 0.19, 0.33 (0.27 to 0.39); leak, hard rock 0.15, 0.19 (0.16 to 0.23); warm_limit 0.13, 0.18 (0.15 to 0.23); leak, clayey till 0.08, 0.18 (0.14 to 0.22); litter 0.06, 0.09 (0.08 to 0.11); growth 0.02, 0.08 (0.07 to 0.10); side 0.02, 0.05 (0.04 to 0.06); rain 0.03, 0.03 (0.03 to 0.04)
+  in time: THE LEAK, all together 0.35, 0.38 (0.33 to 0.42); leak, hard rock 0.19, 0.23 (0.19 to 0.27); thirst_ground 0.18, 0.21 (0.18 to 0.23); litter 0.17, 0.20 (0.18 to 0.23); growth 0.09, 0.12 (0.10 to 0.14); between 0.08, 0.11 (0.09 to 0.12); leak, other till 0.05, 0.08 (0.07 to 0.10); warm_limit 0.03, 0.06 (0.05 to 0.08); past 0.04, 0.06 (0.05 to 0.07)
+  start at bases: THE LEAK, all together 0.50, 0.54 (0.48 to 0.60); leak, hard rock 0.41, 0.44 (0.39 to 0.49); litter 0.10, 0.13 (0.12 to 0.15); thirst_ground 0.08, 0.12 (0.11 to 0.14); between 0.04, 0.10 (0.09 to 0.12); side 0.06, 0.08 (0.07 to 0.10); growth 0.04, 0.07 (0.06 to 0.08); past 0.03, 0.06 (0.05 to 0.07); rain 0.01, 0.02 (0.02 to 0.03)
+  start, mean: past 0.49, 0.48 (0.43 to 0.53); side 0.12, 0.16 (0.14 to 0.18); litter 0.12, 0.15 (0.14 to 0.18); THE LEAK, all together 0.04, 0.12 (0.10 to 0.13); young 0.08, 0.09 (0.08 to 0.11); leak, hard rock 0.09, 0.08 (0.07 to 0.10); growth 0.01, 0.06 (0.05 to 0.07); between 0.02, 0.03 (0.02 to 0.03); thirst_ground 0.02, 0.02 (0.02 to 0.02)
+  deep, all: THE LEAK, all together 0.31, 0.41 (0.35 to 0.48); leak, hard rock 0.25, 0.29 (0.25 to 0.34); litter 0.18, 0.27 (0.24 to 0.32); growth 0.10, 0.17 (0.14 to 0.19); thirst_ground 0.08, 0.12 (0.10 to 0.14); leak, other till 0.05, 0.10 (0.08 to 0.12); warm_limit 0.04, 0.05 (0.04 to 0.06); side 0.01, 0.03 (0.03 to 0.04); leak, clayey till -0.00, 0.03 (0.02 to 0.03)
+MARKS on y: alone Scotland 27.4%, England and Wales 51.4%, their low ground 94.7%, their hills 53.4%, in time 5.5%, deep, England 35.6%, deep, Wales 46.4%, deep, Scotland 20.3%, deep, all 15.5%, start 31.9%
+  amounts: 893 of 4096 left; one 46.4, in time 75 (most 91)
+    narrowed: leak, other till [0.03, 0.33, 0.91]; leak, hard rock [0.02, 0.2, 0.73]
+  all but in time: 471 of 4096 left; one 45.8, in time 72 (most 91)
+    narrowed: leak, other till [0.03, 0.26, 0.88]; leak, hard rock [0.02, 0.19, 0.78]
+  all: 17 of 4096 left; one 37.9, in time 86 (most 91)
+  deep by nation: 41 of 4096 left; one 41.6, in time 75 (most 86)
+    narrowed: young [0.06, 0.38, 0.91]; thirst_ground [0.04, 0.29, 0.76]; depth [0.1, 0.63, 0.94]; growth [0.12, 0.75, 0.94]; litter [0.02, 0.28, 0.91]; warm_limit [0.06, 0.22, 0.72]; leak, clayey till [0.04, 0.3, 0.9]; leak, other till [0.02, 0.17, 0.85]/Users/fergusfettes/.cache/uv/archive-v0/3Ls0WSQpL34ae4m9xoDZN/lib/python3.12/site-packages/sklearn/gaussian_process/kernels.py:451: ConvergenceWarning: The optimal value found for dimension 16 of parameter k1__length_scale is close to the specified upper bound 100.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/Users/fergusfettes/.cache/uv/archive-v0/3Ls0WSQpL34ae4m9xoDZN/lib/python3.12/site-packages/sklearn/gaussian_process/kernels.py:451: ConvergenceWarning: The optimal value found for dimension 21 of parameter k1__length_scale is close to the specified upper bound 100.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+
+  deep by nation and start: 24 of 4096 left; one 42.7, in time 78 (most 86)
+MARKS on y_flows: alone Scotland 43.3%, England and Wales 59.1%, their low ground 85.6%, their hills 66.8%, in time 15.1%, deep, England 47.2%, deep, Wales 39.1%, deep, Scotland 27.4%, deep, all 21.4%, start 33.3%
+  amounts: 322 of 1024 left; one 45.7, in time 77 (most 92)
+    narrowed: leak, hard rock [0.04, 0.31, 0.84]
+  all but in time: 196 of 1024 left; one 45.1, in time 76 (most 92)
+    narrowed: leak, hard rock [0.04, 0.33, 0.83]
+  all: 16 of 1024 left; one 36.9, in time 86 (most 92)
+  deep by nation: 26 of 1024 left; one 44.3, in time 75 (most 86)
+  deep by nation and start: 20 of 1024 left; one 45.3, in time 78 (most 86)
+MARKS on y_shared: alone Scotland 24.0%, England and Wales 43.9%, their low ground 93.4%, their hills 46.6%, in time 9.8%, deep, England 30.3%, deep, Wales 42.5%, deep, Scotland 17.6%, deep, all 13.0%, start 29.2%
+  amounts: 201 of 1024 left; one 48.0, in time 75 (most 89)
+    narrowed: leak, other till [0.05, 0.38, 0.92]; leak, hard rock [0.02, 0.27, 0.83]
+  all but in time: 101 of 1024 left; one 48.5, in time 73 (most 86)
+    narrowed: thirst_ground [0.04, 0.63, 0.93]; leak, other till [0.03, 0.35, 0.88]; leak, head and brickearth [0.02, 0.34, 0.83]; leak, hard rock [0.03, 0.29, 0.85]; leak, mudstone and coal rock [0.03, 0.42, 0.82]; leak, open rock [0.03, 0.35, 0.88]
+  all: 4 of 1024 left; one 37.2, in time 85 (most 86)
+  deep by nation: 8 of 1024 left; one 50.3, in time 75 (most 86)
+  deep by nation and start: 2 of 1024 left; one 54.9, in time 74 (most 74)
+RIDGE, likeness between inputs of the draws that are left (0 before): leak, all kinds with thirst_ground -0.15; side with thirst_ground -0.12; thirst_ground with litter -0.12; growth with litter +0.11; thirst_ground with growth +0.11; thirst_ground with warm_limit +0.10; past with warm_limit -0.09; side with litter -0.08
+TRADE
+  Scotland, 2370 draws: twice the leak everywhere multiplies bog by 0.72; undone by side flow x 0.02; thirst before bog -32 % points; rain +35 % points; warm limit +22.0 degC; litter rot x 0.29; growth x 2.16
+  England and Wales, 2457 draws: twice the leak everywhere multiplies bog by 0.70; undone by side flow x 0.03; thirst before bog -13 % points; rain +20 % points; warm limit +2.6 degC; litter rot x 0.42; growth x 1.63
+LEAK, middle of a kind, mm a day, 5, 50, 95 %, before: clayey till 0.02, 0.37, 6.79; other till 0.08, 2.83, 99.62; hard rock 0.44, 1.50, 5.13
+LEAK, middle of a kind, mm a day, 5, 50, 95 %, after the amounts: clayey till 0.02, 0.40, 7.21; other till 0.05, 1.09, 54.98; hard rock 0.31, 0.80, 2.36
+PLACE at like amount, right and found in one, middle draw:
+  bog on 8 to 12 %: y 40.9 (932); y_flows 39.9 (263); y_0.02 49.3 (7); y_0.28 51.2 (16); y_1.0 49.1 (106); the wettest ground 44.7
+  bog on 12 to 16 %: y 46.7 (523); y_flows 45.5 (200); y_0.02 58.2 (22); y_0.28 57.4 (39); y_1.0 56.5 (131); the wettest ground 51.5
+  bog on 16 to 20 %: y 49.2 (195); y_flows 45.2 (112); y_0.02 59.8 (43); y_0.28 59.8 (80); y_1.0 60.0 (100); the wettest ground 54.7
+  one leak, 0.02: amounts met 6.8%; with start 4.7%; all marks 0.0%; deep by nation 0.6%; in time 49.2%
+  one leak, 0.28: amounts met 13.7%; with start 6.4%; all marks 0.0%; deep by nation 0.6%; in time 28.7%
+  one leak, 1.0: amounts met 41.4%; with start 3.7%; all marks 0.0%; deep by nation 0.2%; in time 0.0%
+  one leak, 4.0: amounts met 0.0%; with start 0.0%; all marks 0.0%; deep by nation 0.0%; in time 0.0%
+smooth stand-in for the amounts, on draws kept from it: 0.49 points off, of a spread of 5.04
+READINGS, before the marks
+  spread of the national answer before: 5.0 points (one deviation)
+  clayey till              one reading, factor 2, 3, 10: 1.00, 0.99, 0.99; 3, 10, 30 and 1000 readings at factor 3: 1.00, 1.00, 1.00, 0.99
+  other till               one reading, factor 2, 3, 10: 0.96, 0.96, 0.98; 3, 10, 30 and 1000 readings at factor 3: 0.95, 0.95, 0.94, 0.94
+  hard rock                one reading, factor 2, 3, 10: 0.97, 0.97, 0.98; 3, 10, 30 and 1000 readings at factor 3: 0.93, 0.88, 0.84, 0.82
+  mudstone and coal rock   one reading, factor 2, 3, 10: 1.00, 1.00, 1.00; 3, 10, 30 and 1000 readings at factor 3: 1.00, 1.00, 1.00, 1.00
+  open rock                one reading, factor 2, 3, 10: 1.00, 1.00, 1.00; 3, 10, 30 and 1000 readings at factor 3: 1.00, 1.00, 1.00, 1.00
+  hard rock and other till, 1, 3, 10, 30, 1000 readings each at factor 3: 0.93, 0.88, 0.82, 0.78, 0.75; at factor 10: 0.96, 0.92, 0.84, 0.80
+  every kind, 1, 3, 10, 30, 1000 readings each at factor 3: 0.93, 0.87, 0.81, 0.78, 0.74; at factor 10: 0.95, 0.91, 0.84, 0.79
+and after the amounts
+  spread of the national answer before: 2.2 points (one deviation)
+  clayey till              one reading, factor 2, 3, 10: 0.99, 0.99, 0.99; 3, 10, 30 and 1000 readings at factor 3: 0.98, 0.99, 0.98, 0.98
+  other till               one reading, factor 2, 3, 10: 0.98, 0.99, 0.98; 3, 10, 30 and 1000 readings at factor 3: 0.98, 0.98, 0.98, 0.98
+  hard rock                one reading, factor 2, 3, 10: 0.99, 0.99, 0.99; 3, 10, 30 and 1000 readings at factor 3: 0.99, 0.98, 0.99, 0.98
+  mudstone and coal rock   one reading, factor 2, 3, 10: 0.99, 0.98, 1.00; 3, 10, 30 and 1000 readings at factor 3: 0.98, 0.99, 0.98, 0.99
+  open rock                one reading, factor 2, 3, 10: 0.99, 0.98, 0.99; 3, 10, 30 and 1000 readings at factor 3: 0.99, 0.99, 0.99, 0.99
+  hard rock and other till, 1, 3, 10, 30, 1000 readings each at factor 3: 0.99, 0.98, 0.98, 0.98, 0.98; at factor 10: 0.99, 0.99, 0.99, 0.98
+  every kind, 1, 3, 10, 30, 1000 readings each at factor 3: 0.98, 0.98, 0.98, 0.97, 0.96; at factor 10: 0.98, 0.99, 0.98, 0.97
+WHERE the draws left disagree: % of ground; spread of a square's share, points; part of the national variance, %; mapped, %
+  clayey till                   13.3   8.7  10.5   5.1
+  other till                    14.6  21.0  36.9  22.1
+  gravel and sand                8.6   2.4   0.9   4.2
+  lake clay                      1.3   0.3   0.0   0.0
+  head and brickearth            0.4   0.0   0.0  11.1
+  hard rock                     32.1  12.3  50.6  35.2
+  mudstone and coal rock         5.8   1.8   0.4   6.2
+  soft clay                     11.4   1.0   0.6   1.7
+  open rock                     12.3   0.6   0.2   6.1
+  slope 0 to 0.03               21.0   1.8   3.8   2.5
+  slope 0.03 to 0.08            38.1   7.1  30.5  10.4
+  slope 0.08 to 0.15            20.0  13.4  30.7  28.4
+  slope 0.15 to 9               20.8  13.9  35.0  32.8
+  spare water -900 to 200 mm    40.8   0.8   2.6   0.4
+  spare water 200 to 500 mm     19.1   8.0  18.6   6.7
+  spare water 500 to 900 mm     16.1  13.3  27.3  22.0
+  spare water 900 to 1500 mm    14.0  18.4  30.3  42.9
+  spare water 1500 to 9000 mm    9.9  20.8  21.2  60.2
+  warmest month 0 to 13         11.0  19.9  25.2  59.6
+  warmest month 13 to 14.5      22.0  18.4  48.8  40.7
+  warmest month 14.5 to 16      24.6   8.4  23.5   5.3
+  warmest month 16 to 30        42.4   0.9   2.6   0.5
+  grown in full, draw 0, own leaks: bog 15.0 %, right and found 55.1; the stand-in bog 15.3 %, right and found 55.8
+  grown in full, draw 0, one leak: bog 14.4 %, right and found 60.6; the stand-in bog 14.8 %, right and found 59.4
+  grown in full, draw 1, own leaks: bog 12.0 %, right and found 34.0; the stand-in bog 11.4 %, right and found 33.5
+  grown in full, draw 1, one leak: bog 11.6 %, right and found 53.3; the stand-in bog 10.2 %, right and found 52.0
+  grown in full, draw 2, own leaks: bog 11.9 %, right and found 46.0; the stand-in bog 13.1 %, right and found 47.3
+  grown in full, draw 2, one leak: bog 10.5 %, right and found 51.1; the stand-in bog 12.1 %, right and found 55.0
+40 draws that meet the amounts; bog, right, found, in one, in time, middle draw: own leaks [12.  55.7 38.8 45.7 75.6]; one leak [11.8 62.8 43.8 51.5 30.7], at [1.02 1.47 1.9 ] mm a day; one leak with the soils' spread [11.9 54.2 37.7 45.2 77.8], at [0.76 1.8  2.82]
+  one leak less own, right and found: +4.7 (-0.6 to +16.9), better in 92%
+  one leak with spread less own, right and found: -1.8 (-5.4 to +7.2), better in 25%
