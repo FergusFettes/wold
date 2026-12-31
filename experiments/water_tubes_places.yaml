@@ -1,0 +1,31 @@
+# Where in Britain would water tubes teach wold most? For docs/water-tubes.md
+issues: [4, 6]
+status: building
+question: "Which open squares of 1 km part wold's own rules the most, for the money?"
+run: |
+  uv run python experiments/water_tubes_places.py hills STORE RAW OUT
+  uv run python experiments/water_tubes_places.py plains STORE RAW RIVERS.npz OUT
+  uv run python experiments/water_tubes_places.py rank STORE OUT experiments/water_tubes_places.csv
+data: "store gb-a1ade48-coast, rivers britain-recorded-3f8ee24f, HadUK-Grid sun, vapour and wind. No water level and no peat map read, but for the mapped peat that is left out"
+left out:
+  - "within 10 km of shut places and 15 km of the nine pinewoods and Carrifran (names in the script)"
+  - "10 km squares that wells.csv, wet_ground_split.csv or ground_split.csv hold as test or sealed. Stricter than needed, and it halves England"
+  - "mapped peat; plains under 10 m over the sea, and plains on under 8 % of their square"
+drawn: "2,400 squares of each kind by lot from those left"
+arms:
+  hills: "the middle fifth of the square, grass, 0.6 m of soil. Leak at the low and high end of its ground's flows (leak_map.yaml), each with evaporation by warmth and by the sun"
+  plains: "floor shut as now; gravel at the river's level; gravel with a mound at 300 m2 a day. Each with both evaporations. Average year"
+worth: "bits: how much one site's winter and summer levels would tell of which arm is right, if two spots of a square differ by 0.2 m. For the money: 60 pounds a pair, 150 a line, travel and all. By how often a hand auger gets through: 0.3 on rock, 0.6 on till and mudstone, 0.9 elsewhere. The spread, the money and the auger are guesses"
+picked: "15 from each of four bands of rain, for hills and for plains; none within 25 km of another in its band; no ground over a quarter of a band"
+set aside: "by the hash of the square's name, a fifth or so, before any level: 27 of 120. No forecast is printed for them"
+result:
+  bits: "hills 0.04, 0.57 and 0.85, plains 0.32, 0.92 and 1.26 at a tenth, the middle and nine tenths"
+  hills: "clayey till teaches almost nothing, 0.05: it is wet at either end of its leak. Till 0.47, hard rock 0.8 but hard to dig. Under 700 mm 0.04: the dry country is dry or tight either way"
+  plains: "worth more a place than hillsides in every band of rain. In winter the shut floor and the gravel stand 0.3 to 0.7 m apart, and trade places: under 700 mm the shut one is the drier, over 700 the wetter"
+  warmth or sun: "tubes hardly tell it, 0.02 m on hills and 0.3 m only on shut plains under 700 mm"
+care:
+  - "ranks wold's doubts, not nature's. A place where every rule of wold is wrong alike scores nothing: hence the volunteers' spots, drawn by lot"
+  - "from maps alone. Several squares are part town, dune or beach. Go to the next on the list"
+  - "sand and beach rank high on hills by a leak range that stands on few sources, and hold no tight layer to go through: they serve as the open half of a pair"
+  - "what a site adds falls as others like it are read. No sum over sites is claimed; how many are enough is from water_tubes.yaml"
+Cost: "hills 31 s, plains 46 s, rank 3 s; 4 cores"
