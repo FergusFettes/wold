@@ -1,5 +1,5 @@
 # Does evaporation by the sun, in place of warmth, make floodplains and fens fit worse? Mark and forecast written 31 December 2026, before the runs
-status: building
+status: "building. Marks and forecast as first written; run once, 31 December 2026. Results from `result` on"
 why: "sun_for_fergus.yaml, the page on which way wold's water should take its evaporation, has no row for wet ground"
 run: "sun_wet_ground.py sites | gate | fen, as its first lines say"
 data: "all seen before: the five floodplains with open water tubes, a dry tube read as `at least this deep` (dry_tubes.yaml); 266 building pits and 19,230 km2 of floodplain (plain_gate.yaml); Wicken's wells of 2010 and Godwin's year (wicken.yaml)"
@@ -10,3 +10,34 @@ forecast:
   sites: "Boxford's summer miss grows by 0.02 to 0.10, for wold is too deep there and the sun asks more of a lowland spring. The four in the north and Scotland get wetter by 0.03 to 0.15 in summer: worse at Tarland, Invercauld and Carlisle, which are too wet, better at Robberby. Winter within 0.03 everywhere"
   gate: "fails both parts either way, wet shares within 5 points"
   Wicken: "summer 0.03 to 0.08 deeper, winter 0.02 to 0.05. Worse by about 0.05 in both"
+
+result:  # warmth to sun. Depth said, then how far outside what was measured, m; four steps a month, as the release
+  floodplains, summer, May to September:
+    Boxford:    "0.79 to 1.02; miss 0.61 to 0.84. GROWS. Too deep, and deeper"
+    Robberby:   "0.63 to 0.57; 0.27 to 0.21"
+    Tarland:    "0.44 to 0.34; 0.51 to 0.61. GROWS. Too wet, and wetter"
+    Invercauld: "0.51 to 0.40; 0.30 to 0.41. GROWS. The same"
+    Carlisle:   "0.44 to 0.34; 0.42 to 0.52. GROWS. The same. On finer soil and 20 steps it grows by 0.03 only"
+    mean of five: "0.42 to 0.52"
+  floodplains, winter:
+    Boxford:    "0.51 to 0.31; 0.40 to 0.20. Mended by half"
+    the other four: "water at the surface both ways, within 0.01"
+  mean of all ten: "0.03 worse as the release runs it; no change, 0.002, on finer soil and 20 steps, where Boxford, Tarland and Invercauld still grow in summer"
+  Wicken:  # June to August; December to February
+    the wells' year: "0.45 to 0.50 for 0.48; 0.23 to 0.27 for 0.11. Summer as good, winter miss 0.12 to 0.16"
+    Godwin's usual year: "0.40 to 0.51 for 0.33. GROWS, 0.07 to 0.18. Winter 0.36 to 0.34 for 0.12"
+  the gate: "fails both parts either way, so no change by the mark. Winter water within 0.5 m on 2 to 13 % of floodplain under 650 mm of rain, still 98 % over 800; the gap 96 to 85 points. But a gleyed pit stands the wetter with chance 0.53 to 0.50, which is luck"
+  by the mark: "five misses grow by over 0.05 m, all in summer: four of five floodplains, and Wicken's usual year. One, Boxford's winter, shrinks by 0.20"
+why, as far as this shows: "in the north the sun asks 40 to 75 mm a year less, and wold's floodplain was too wet there in summer already; at Boxford and Wicken it asks more in spring and early summer, and wold was too deep there already. So the sun pushes each way on faults that warmth has too: in winter neither moves the four wet sites off the surface. That is a reading of the depths, not a test of cause"
+limits:
+  - "five sites, one of them one square, and one fen. Three of the five have a summer level only as `at least this deep`, so the sun's harm there is a least"
+  - "2021 to 2024 and 2011 to 2014, few years; Godwin's levels secondhand, off a figure"
+  - "grass, no trees, no river let in from the map. The gate asks where the plain is wet in the mean, not when"
+  - "Hunworth was left out: hunworth.yaml says no second look. Chippenham, Catfield were not run"
+  - "evaporation_again.yaml says Wicken was run at one step a month; its figures are those of four steps today. One step today gives 0.55 to 0.54"
+against the forecast:
+  right: "Tarland, Invercauld and Carlisle worse and Robberby better, by 0.06 to 0.11; the gate fails both ways"
+  wrong: "Boxford grew by 0.23, for 0.10 at most; its winter moved by 0.20, for 0.03. The dry plain's wet share moved 11 points, for 5. Wicken's wells' year came out no worse in summer"
+so: >
+  The sun does harm summer water on wet ground as wold draws it, by some 0.1 m at floodplains and at Wicken in the usual year, and by 0.23 at Boxford.
+  Winter is the same or better but at Wicken in the wells' year. It is a cost to be told with the choice, not by itself a reason against the sun
