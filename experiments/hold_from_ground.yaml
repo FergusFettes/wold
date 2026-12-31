@@ -92,3 +92,23 @@ fresh_result_rivers:  # one reading, 31 December 2026, rule and marks as pushed 
     winter over summer: "MET, 1.21 and 75 %. But one outlet meets it as well, 1.21 and 74 %, so this mark does not tell the two apart"
   against_forecast: "1.20 to 1.27 was right. Months were given as 0.12 to 0.15 and came to 0.152, a hair worse"
   so: "the gain is in the months alone. In dry country the rule is worse than one outlet on winter over summer, 1.64 for 1.31, with too little winter over summer (0.69). The checks' own rule, which has a wait by rock, is still the best on both"
+
+fresh_result_dutch:  # one reading, 31 December 2026, rule, wells and mark as pushed in 8268cbe
+  wells: "220 of 291 kept, 12 squares: 204 sand, 14 peaty, 2 other"
+  mean error of the months, m: {two outlets: 0.438, wold: 0.510, line: 0.394}
+  two outlets less wold: "-0.072 (-0.163 to +0.002)"
+  two outlets less the line: "+0.044 (+0.00 to +0.09)"
+  peak month right: {two outlets: 0.83, wold: 0.79, line: 0.88}
+  swing over measured: {two outlets: 0.63, wold: 0.26, line: 0.86}
+  leans, March, June, September, December, m: {two outlets: [-0.13, -0.19, -0.19, -0.12], wold: [0.19, -0.08, -0.11, 0.21], line: [-0.11, -0.12, -0.11, -0.12]}
+  by ground: {sand: {two outlets: 0.445, wold: 0.515, line: 0.390}, peaty: {two outlets: 0.204, wold: 0.489, line: 0.352}}
+  mark: "MISSED. The 0.05 m is had, 0.072, but the range over squares touches nought by 0.002. The mark asked for both"
+  books: "8e-10 mm, MET"
+  against_forecast: "the gap, the count of wells and the line's lead were right. Both errors came lower than forecast. The mark was given three chances in four"
+verdict: >
+  FAILED as frozen: the rivers' two marks and the books are met, the Dutch mark is not. The English class was known and within the point.
+  The hold from the map is not what failed, since the Dutch wells do not use it. What is not shown on new wells, by the bar we set, is that slow 90 and quick 3 days place the table better than the engine
+care:
+  - "a second draw would not be a fair retry, and there is little left: off clay, with five winters, 495 building wells were in the pool and not drawn, nearly all sand and in the same squares"
+  - "12 squares make a wide range. The mark was a hard one for so few, and that was to be seen before the freeze"
+spent: "1,111 of 5,999 Dutch building wells"
