@@ -5,13 +5,13 @@ uv run --with scikit-learn python experiments/leak_rivals.py ground OUT STORE CO
 uv run --with scikit-learn python experiments/leak_rivals.py like OUT STORE COUNTRIES [BOGS] mapped peat on slow and fast ground at like rain, slope and warmth; BOGS: a grown file taken for the map, to see what the test can tell
 uv run --with scikit-learn python experiments/leak_rivals.py learn OUT STORE COUNTRIES     what adds to rain and slope, on blocks left out
 uv run --with scikit-learn python experiments/leak_rivals.py peat OUT STORE COUNTRIES      bog and mapped peat by the depth they are counted from
-uv run --with scikit-learn python experiments/leak_rivals.py people OUT STORE COUNTRIES    settled squares lent the peat of empty ones"""
+uv run --with scikit-learn python experiments/leak_rivals.py people OUT STORE COUNTRIES    settled squares lent the peat of empty ones
+uv run python experiments/leak_rivals.py clay WELLS STORE UNITS LINES [LEAST]     WOLD_RAW_PATH set. Water sideways in place of a leak, on the clay wells of wet_layer.py; nothing printed is one place's"""
 
 import sys
 from pathlib import Path
 
 import numpy as np
-import pan_nation
 import peat_deep
 import peat_sample
 import wild_judge
@@ -138,8 +138,6 @@ def standard(s, on, off, k, i):
 def like(s, as_if=None):
     laid, none = bare(s)
     own, below, down = flows(s.rock, none)
-    lets = np.where(none > 0, 1000 * down, np.inf)
-    carries = own + np.where(none > 0, np.minimum(below, 1e9), below)
     till = np.isin(none, [DRIFT_UNITS.index(v) for v in ("till", "clayey_till", "glaciolacustrine", "lacustrine", "other_diamicton")])
     slow_rock = (none == 0) & (below <= 5)
     fast_rock = (none == 0) & (below > 5)
@@ -162,10 +160,10 @@ def like(s, as_if=None):
                 print(f"  {name}, at like rain{', slope and warmth' if warm else ' and slope'}: {a.sum():.0f} and {b.sum():.0f} squares; peat on {100 * x:.0f} for {100 * y:.0f} %; ratio " + ranged(s, lambda i, k=k, a=a, b=b: np.divide(*standard(s, a, b, k, i)), 2))
 
 
-def learn(s):
+def learn(s, short=""):
     from sklearn.ensemble import HistGradientBoostingClassifier
 
-    _, none = bare(s)
+    laid, none = bare(s)
     one = lambda v: np.column_stack([v == k for k in np.unique(v)]).astype(float)  # noqa: E731
     own, below, down = flows(s.rock, none)
     ground = np.column_stack([one(s.rock), one(none), np.log10(own + 1e-3), np.log10(below + 1e-3), np.log10(np.minimum(down, 1e3) + 1e-6), s.tight(none), s.tight(none, "lines")])
@@ -179,6 +177,10 @@ def learn(s):
         "+ warmth, settlement": [base, warm, lived], "+ warmth, settlement, rock and drift": [base, warm, lived, ground], "+ warmth, settlement, wold's bogs": [base, warm, lived, grown],
         "+ all but the bogs": [base, warm, lived, ground, nation], "+ all": [base, warm, lived, ground, nation, grown],
     }  # fmt: skip
+    if short:  # is it how fast the ground drains, or what it is called?
+        speed, names = ground[:, -5:], ground[:, :-5]
+        sets = {"rain and slope": [base], "+ warmth, settlement": [base, warm, lived], "+ how fast the ground drains": [base, speed], "+ names of rock and drift": [base, names],
+                "+ warmth, settlement, how fast": [base, warm, lived, speed], "+ warmth, settlement, names": [base, warm, lived, names]}  # fmt: skip
     folds = np.random.default_rng(3).permutation(len(s.of)) % 10
     fold = np.empty(len(s.m), int)
     for j, i in zip(folds, s.of, strict=True):
@@ -202,12 +204,19 @@ def learn(s):
 
     first = got["rain and slope"]
     where = {"all": np.ones(len(s.m), bool), "0 to 3 names, under 20 degrees": (s.g.lived <= 3) & (s.g.slope < 20), "England": s.england, "Scotland": s.scots}
+    if short:
+        where["no peat or mud on the geology map"] = ~laid
     for title, on in where.items():
         print(f"{title}, {on.sum()} squares, {100 * s.m[on].mean():.1f} % mapped. % right in the mapped amount, learnt on other blocks; more than rain and slope; surprise less than theirs, %")
         for name, p in got.items():
             keep = lambda i, on=on: i[on[i]]  # noqa: E731
             print(f"  {name}: {right(p, np.flatnonzero(on)):.1f}; " + ranged(s, lambda i, p=p: right(p, keep(i)) - right(first, keep(i))) + "; " + ranged(s, lambda i, p=p: 100 * (1 - surprise(p, keep(i)) / surprise(first, keep(i)))))
-    a, b = got["+ warmth, settlement"], got["+ warmth, settlement, rock and drift"]
+    a = got["+ warmth, settlement"]
+    if short:
+        for name in ("how fast", "names"):
+            print(f"{name}, on top of warmth and settlement, points right:", ranged(s, lambda i, b=got[f"+ warmth, settlement, {name}"]: right(b, i) - right(a, i)))
+        return
+    b = got["+ warmth, settlement, rock and drift"]
     print("rock and drift on top of warmth and settlement, points right:", ranged(s, lambda i: right(b, i) - right(a, i)), "| warmth and settlement on top of rock and drift:", ranged(s, lambda i: right(b, i) - right(got["+ rock and drift"], i)))
     print("wold's bogs on top of warmth and settlement:", ranged(s, lambda i: right(got["+ warmth, settlement, wold's bogs"], i) - right(a, i)))
 
@@ -240,5 +249,31 @@ def people(s):
     print("empty by the ring 3 to 7 km off, the square's own ground left out: " + ranged(s, lambda i: lent(i)[0]) + f"; squares lent {lent(np.arange(len(k)))[1]:.0f} %; England {lent(np.flatnonzero(s.england))[0]:.1f}")
 
 
+def clay(wells, store, units, lines, least="0"):
+    """Can water that leaves sideways by furrows stand in for the leak that the clay wells ask for? One tight layer, 0.1 mm a day at 0.5 m.
+    `least`: m of water over the layer before a tube is taken to show any. By wet_days.py a film counts, and only a leak ends a film."""
+    from dataclasses import replace
+
+    import wet_layer as wl
+
+    from wold.engine import core
+
+    wl.LEAKS, wl.DEPTHS = (1.5, 0.1), (0.5,)
+    j = wl.Judge(wells, store, units, lines)
+    if float(least):
+        core.EMPTY_MM = 1000 * 0.07 * float(least)  # read by wet_days.Side.days alone from here on: the engine is compiled
+        j.grid = {k: j.told(k) for k in j.grid}
+    arms, s, p = {"leak 1.5, wold's streams": j.grid[1.5, 0.5], "leak 0.1, wold's streams": j.grid[0.1, 0.5]}, j.s, j.s.p
+    for k in (None, 0.3, 0.81, 3.0):
+        for length in (10.0, 20.0, 50.0):
+            full = lambda v, p=p: np.full(p.area.shape, v)  # noqa: E731
+            s.p = replace(p, slab_length=full(length), **({} if k is None else {"slab_k": full(k)}))
+            arms[f"leak 0.1, {k or 'texture'} m a day, {length:.0f} m"] = j.told((0.1, 0.5))
+            s.p = p
+    wl.tell(j, j.seen, {"wold as it is": j.wold, **arms})
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "clay":
+        sys.exit(clay(*sys.argv[2:7]))
     {"ground": ground, "like": like, "learn": learn, "peat": peat, "people": people}[sys.argv[1]](Squares(*sys.argv[2:5]), *sys.argv[5:])
