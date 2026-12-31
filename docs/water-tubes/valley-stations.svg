@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-label="Plan of one valley side with six stations: two on the ridge, two on the slope and two at its foot." font-family="Helvetica, Arial, sans-serif">
+<title>A steep replanted valley: where the pairs go</title>
+<rect x="0.0" y="0.0" width="960.0" height="660.0" fill="#fbf8f1" stroke="none" stroke-width="1" />
+<text x="30.0" y="40.0" font-size="22" fill="#1d1d1b" text-anchor="start" font-weight="bold">A steep, replanted valley: where the tubes go</text>
+<text x="30.0" y="64.0" font-size="15" fill="#5c5a55" text-anchor="start">One side of the valley seen from above. A sketch, not a survey: the real spots are drawn by the rule in the text.</text>
+<rect x="30.0" y="90.0" width="900.0" height="120.0" fill="#e6e0d2" stroke="none" stroke-width="1" />
+<text x="920.0" y="108.0" font-size="14" fill="#1d1d1b" text-anchor="end">gentle top, thin peat in places</text>
+<rect x="30.0" y="210.0" width="900.0" height="90.0" fill="#cfcabf" stroke="none" stroke-width="1" />
+<text x="920.0" y="228.0" font-size="14" fill="#1d1d1b" text-anchor="end">steep rock and scree: no tubes</text>
+<rect x="30.0" y="300.0" width="900.0" height="130.0" fill="#d9c4a0" stroke="none" stroke-width="1" />
+<text x="920.0" y="318.0" font-size="14" fill="#1d1d1b" text-anchor="end">slope on till</text>
+<rect x="30.0" y="430.0" width="900.0" height="90.0" fill="#cdb283" stroke="none" stroke-width="1" />
+<text x="920.0" y="448.0" font-size="14" fill="#1d1d1b" text-anchor="end">gentle foot, hummocky till</text>
+<rect x="30.0" y="520.0" width="900.0" height="26.0" fill="#2f7fc4" stroke="none" stroke-width="1" />
+<text x="920.0" y="538.0" font-size="14" fill="#ffffff" text-anchor="end">burn</text>
+<rect x="60.0" y="105.0" width="400.0" height="92.0" fill="#4a3a2c" stroke="none" stroke-width="1" rx="26"/>
+<text x="80.0" y="187.0" font-size="14" fill="#ffffff" text-anchor="start">thin peat</text>
+<rect x="60.0" y="312.0" width="400.0" height="196.0" fill="#4c7a3a" stroke="none" stroke-width="1" rx="26" opacity="0.45"/>
+<text x="80.0" y="498.0" font-size="14" fill="#1d1d1b" text-anchor="start">young wood</text>
+<circle cx="321" cy="145" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<circle cx="339" cy="145" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<text x="356.0" y="152.0" font-size="17" fill="#ffffff" text-anchor="start" font-weight="bold">P  peat</text>
+<circle cx="288" cy="145" r="13" fill="none" stroke="#c2452d" stroke-width="3.5"/>
+<polyline points="430.0,145.0 568.0,145.0" fill="none" stroke="#5c5a55" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<circle cx="581" cy="145" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<circle cx="599" cy="145" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<text x="616.0" y="152.0" font-size="17" fill="#1d1d1b" text-anchor="start" font-weight="bold">Q  bare</text>
+<circle cx="548" cy="145" r="13" fill="none" stroke="#c2452d" stroke-width="3.5"/>
+<circle cx="321" cy="360" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<circle cx="339" cy="360" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<text x="356.0" y="367.0" font-size="17" fill="#1d1d1b" text-anchor="start" font-weight="bold">W  wood</text>
+<polyline points="430.0,360.0 568.0,360.0" fill="none" stroke="#5c5a55" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<circle cx="581" cy="360" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<circle cx="599" cy="360" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<text x="616.0" y="367.0" font-size="17" fill="#1d1d1b" text-anchor="start" font-weight="bold">O  open</text>
+<circle cx="321" cy="465" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<circle cx="339" cy="465" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<text x="356.0" y="472.0" font-size="17" fill="#1d1d1b" text-anchor="start" font-weight="bold">w  wood</text>
+<polyline points="430.0,465.0 568.0,465.0" fill="none" stroke="#5c5a55" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<circle cx="581" cy="465" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<circle cx="599" cy="465" r="6" fill="#ffffff" stroke="#1d1d1b" stroke-width="2.5"/>
+<text x="616.0" y="472.0" font-size="17" fill="#1d1d1b" text-anchor="start" font-weight="bold">o  open</text>
+<text x="30.0" y="578.0" font-size="15" fill="#1d1d1b" text-anchor="start">Two dots: a short tube and a long one, 1 m apart. Red ring: a lidded ring through the peat, or in the bare soil.</text>
+<text x="30.0" y="602.0" font-size="15" fill="#1d1d1b" text-anchor="start">Each dashed line joins two places alike in height, slope and drift, 20 to 50 m apart, that differ in one thing.</text>
+<text x="30.0" y="626.0" font-size="15" fill="#1d1d1b" text-anchor="start">P and Q ask how fast water leaks under thin peat. W and O, w and o ask if the wood dries the ground.</text>
+</svg>

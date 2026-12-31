@@ -252,7 +252,7 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
-| rules | 18 | 25 | 42 | 48 | 0 |
+| rules | 18 | 25 | 43 | 48 | 0 |
 | constants | 49 | 34 | 5 | 50 | 0 |
 | tables | 34 | 39 | 20 | 141 | 1 |
 
@@ -265,8 +265,8 @@ One number has been corrected since: the rate at which water passes down through
 | 6, weather and storms | 23 | 10 | 43 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
-| 9, under a forest | 17 | 13 | 76 % |
-| all | 506 | 239 | 47 % |
+| 9, under a forest | 18 | 13 | 72 % |
+| all | 507 | 239 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1937,6 +1937,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **tree anchorage on gley and bog** (adapted; read: source). `gleyed = mapped share on mineral ground, zero on bog. creg_soil = 156.7 / 162 on bog, 1 elsewhere` *Source:* weald processes.rates.CREG_SOIL (Nicoll et al. 2006). Mapped or grown bog stands for deep peat regardless of depth. Use the fine soil map first, then its square, then zero in gaps. Omit gleyed where the whole window lacks data..
 
 **water for trees on a map** (adapted; read: source). `years of water worked with the crowns of the block before; warm and cold month, degree days over 5 and 5.5 degC` *Source:* weald's ground contract. ground for a tree model over a window of the national map.
+
+**water of mapped bog and its stream** (adapted; read: none). `a stream's water = what comes from upstream + the bog's shed x its share of the land; the rest of the square is worked on its own land alone` *Source:* own. an option, off. Mapped bog gets the engine, slope and distance to a stream that grown bog has, and the depth of soil the store gives it (experiments/bog_water.yaml). Not tested against wells or rivers.
 
 **water of squares on finer cells** (prior; read: none). `a cell takes the water of its own kind of ground in its square; tas = its climate + LAPSE x (its height - the evened mean of its square); a square's parts that are bog lie on the cells that hold the same place in the order of slope` *Source:* own. a window on cells finer than 1 km, by name (experiments/arran_cells.yaml). Ground water passes between kinds of ground of a square and not between cells. Land from the sea comes with soil of no age, and grows a bog no sooner after than its square did from bare ground.
 
