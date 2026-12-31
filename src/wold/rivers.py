@@ -638,7 +638,7 @@ def cut(raw, bounds=BRITAIN, log=print, kept: Path | None = None, waits: str = U
     ok = np.isfinite(clim["pr"]).all(-1) & np.isfinite(clim["pet"]).all(-1) & np.isfinite(clim["tas"]).all(-1)
     row, col = np.concatenate([np.argwhere(ok & ~off), np.argwhere(ok & off)]).T  # carried squares last: haduk_years takes a cell's daily range from the first it is given
     if waits == "recorded":
-        years = haduk_years(raw, bounds[0] + 1000 * col + 500.0, bounds[3] - 1000 * row - 500.0, clim["dtr"][row, col].astype(float))
+        years = haduk_years(raw, bounds[0] + 1000 * col + 500.0, bounds[3] - 1000 * row - 500.0, clim["dtr"][row, col].astype(float), **({} if coast == "flat" else {"reach": np.inf}))  # as far as the rest is carried
     runoff = np.full((*cells.shape, 12), habitat.P["runoff_unknown_mm"] / 12)
     air = [clim[k][row, col].astype(float) for k in ("tas", "pr", "pet")]
     soil, whole = soil_runoff(*air, years=years), habitat.runoff(*air[1:])

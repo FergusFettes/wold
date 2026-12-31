@@ -129,7 +129,7 @@ def test_past_the_end_of_the_grids_the_river_map_can_have_the_stores_weather(raw
         raise InterruptedError
 
     monkeypatch.setattr(river_map, "soil_runoff", stop)
-    monkeypatch.setattr("wold.sources.records.haduk_years", lambda raw, x, y, dtr: given.append((x, y, dtr)))
+    monkeypatch.setattr("wold.sources.records.haduk_years", lambda raw, x, y, dtr, **how: given.append((x, y, dtr)))
     for coast in river_map.COASTS:
         with pytest.raises(InterruptedError):
             river_map.cut(raw, bounds, log=lambda *a, **k: None, waits="recorded", coast=coast)
