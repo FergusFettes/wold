@@ -114,3 +114,21 @@ second round, verdict: >
   On deep peat summer dryness does most of what July warmth does, and warmth on top of it is not shown; nor is warmth out, for it still adds when put last. The two go together at rank -0.90.
   Drainage speed is not shown once regions are held out. It is not shown to be nothing
 care: "ranges redraw 50 km blocks, not regions, so by regions they are too narrow. Eight regions, two maps, many gains: single ones of 2 points mean little"
+
+third round:
+  asked: "is the cool-July signal farming, as the outsider's finding 3 has it (farm.py, LandIS building borings, over 400 mm to spare: -0.98 log odds a degree on all ground, -0.32 on rough), and is dryness the same; and which rule overgrows Wales"
+  farming:
+    data: "LandIS building borings of England and Wales on building squares of the peat map; peat is subgroup 10, so deep peat alone. Dev-panel, read before by others. Counts and fits alone are told"
+    models: "log odds of peat on winter spare rain, root of slope and: July; or May to September dryness by the sun; or both. Told per spread of each over the wet borings"
+    picking by wetness, by reasoning: >
+      If rough land is picked by climate, or by whether there is peat, the slope of log odds on July does not change, only the level. Only picking by the hidden wetness that also decides peat flattens it.
+      Made-up peat: the climate effect fitted on all ground taken as wholly true, a hidden wetness beside it, and rough land picked by climate and hidden wetness together, as strongly as real rough land goes with real peat; and at the far end the wettest borings all rough
+    never farmed, not picked by wetness: "the boring's own slope over 11 degrees, the usual end of the plough; ground over 350 m; and either. Steep ground still grazes and is limed, so it is never ploughed and not never used. Stones are not in the site file"
+    beside it: "all ground weighted to the climate of rough ground, so that a bent line is not read as farming. And squares of the peat map, Scotland too, steep or high against the rest"
+    forecast: "dryness falls on rough ground by half to two thirds, as July does. Made-up picking takes 15 % off July's effect, 35 at the far end: not the whole drop. On never-ploughed ground July keeps half its effect. So farming a third to a half, picking a sixth, climate the rest"
+    who is right if: "the effect on never-ploughed ground is over two thirds of that on all ground: climate. Under one third: farming. Between: shared"
+  Wales:
+    method: "saved working bogs, deep. Scottish squares weighted to the rain, dryness and slope of Welsh ones; then to tight ground too. By rock and by share of ground tight. Mapped deep peat beside, and peat in Welsh borings beside the Welsh map"
+    forecast: "Scottish squares like Wales are overgrown too, by half as much. Nine tenths of the Welsh surplus stands on ground called tight for mudstone and slate with no drift; the rule is the rock's flow, set from pumped holes. On ground not tight Wales grows none. The map does not miss much: borings within 3 points of it"
+    ends it: "like squares of Scotland overgrown as much: a kind of ground, not Wales"
+  target again: "half of Scotland's peaty tops deep makes 15.1. The survey's word for a peaty top is under 50 cm, so that is a far end and no middle; the 2025 map at 15 % of Scotland makes 7.6. Both belong in a range of definition, beside the 8.3 to 12.6 of sampling"
