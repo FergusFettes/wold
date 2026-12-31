@@ -138,7 +138,14 @@ def score(out, store, countries, arms, floors):
             print(f"{road}, {name}: tight, % of fifths", {k: round(100 * float(held[i & on].sum() / there[i & on].sum())) for k, i in {**d.nations, "all": on}.items()})
         held = tight(path, f, way, {})[0]
         got |= {(road, f"floors {k}", 0): share(np.where(held, v, grown[0][1])) for k, v in over.items()}
+        coal = tight(path, f, way, {"coal_bearing": SOURCED["coal_bearing"]})[0]
+        got |= {(road, f"floors {k}, and coal's flow, looked at after", 0): share(np.where(coal, v, grown[0][1])) for k, v in over.items()}
         got |= {(road, f"looked at after: {leak} mm until 0.1 m of peat, then shut", n): share(np.where(held, b[j], b[1])) for j, leak in ((2, 0.2), (3, 1.0)) for n, b in enumerate(grown)}
+    own = np.load(Path(arms) / "tight-working-0.npz")  # tight_leak.py `grow`: on `undug` streams alone
+    held = tight(path, f, ways["undug"], {})[0]
+    lone = own["bog"][own["arms"].tolist().index("0.35:shut")]
+    print(f"floor at 0.35 m and shut: {100 * np.isfinite(lone[held]).mean():.1f} % of the tight fifths were grown")
+    got["undug", "looked at after: shut, floor at 0.35 m for 0.5", 0] = share(np.where(held & np.isfinite(lone), np.nan_to_num(lone) >= least, grown[0][1]))
     places = {**d.nations, "all": np.ones(len(on), bool)}
     kinds = {"": on, "never ploughed ": on & wild, "the rest of ": on & ~wild}
     right = lambda v, i: ld.right(v + 1e-6 * np.argsort(np.argsort(d.spare)) / len(v), t, i) - ld.right(d.g.drained, t, i)  # noqa: E731
