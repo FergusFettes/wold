@@ -1,0 +1,38 @@
+# Five floodplains scored again, with dry tubes read as `at least this deep`. Rule and forecast written before the engine was run
+status: building
+issue: 154
+question: Most tubes at Tarland, Invercauld and Carlisle stood dry in summer. With those read one-sided, does what is left still support `held_floodplain`?
+data: "Boxford as in river_soil_water.yaml. The rest from Stutter et al. 2026, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2. All spent, so nothing here is a test"
+run: "uv run python experiments/dry_tubes.py marks|score|others, as its first lines say"
+
+rule for dry:  # chosen before scoring. `marks` was run first: it reads tubes only
+  an hour is dry if: "the water reads within 2 cm of the sensor's printed height or under it; or the daily mean moved less than 5 mm over 14 days, within 10 cm of the lowest the tube ever read"
+  why the second: "a printed height can be a little out. At one Carlisle tube, CR1, the level stands flat 3 cm over it. This adds 13 % of the hours there and none elsewhere"
+  a month or season is: "the middle hour's depth. Measured if half its hours or fewer are dry, else `at least` that depth. A middle does not care how deep the dry hours were, so nothing is guessed"
+  a site is: "the middle of its tubes, with the same rule: `at least` if too many of them are"
+  tubes without a sensor: "nine are a neighbour's record moved by one height or partly so. They take the neighbour's marks. They count in a site's middle, as before, and not when tubes are counted"
+  other rules tried beside it: "1, 5 and 10 cm; printed height only; `at least` from a tenth or a quarter of hours dry"
+
+tubes:  # m below ground, middle hour, summer | winter. Six tubes a site
+  Boxford: 0.18 | 0.11
+  Robberby: 0.36 | 0.16
+  Tarland: at least 0.95 | 0.81
+  Invercauld: at least 0.81 | at least 0.76
+  Carlisle: at least 0.86 | 0.37
+  does it hang on the cut-off: "only Robberby's summer does. It turns to `at least 0.36` when 10 cm over the sensor counts as dry, or when a tenth of hours is enough. All else is the same under all seven rules"
+
+score:
+  miss: "nought if the depth said is within what the tube allows; else how far outside. A dry tube faults only water that is too near the ground"
+  care: "this favours the deeper arm. So a flat 10 m is scored beside the two, to show how much a silly answer gets for nothing, and each tube is asked if it can tell the arms apart by over 0.1 m"
+  arms: "`held_floodplain` on and off, today's engine, grass, 20 steps a month and 4; squares, weather and years as silt_water.py. One figure a season: the middle over months and years, then over squares"
+  answer, set before the run: >
+    YES if `on` has the smaller mean miss in summer and in winter, with all five sites and with each left out, under every rule for dry. NO if `off` has, in the same way. Else CANNOT TELL, and each season is told alone
+
+known before the forecast: "the old scores of both arms (floodplain_level.yaml), today's `on` (table_first.yaml, `as now`), and the marks above. So the forecast is mostly sums; what is new is `off` in today's engine"
+forecast:
+  summer: "a near tie: `on` 0.35 to 0.45 m, `off` 0.40 to 0.60. All of `off`'s miss is Boxford's and Robberby's. Leave out Robberby and `off` is nearer"
+  winter: "`on` nearer, 0.5 to 0.6 m to 0.6 to 0.9, and it hangs on Carlisle: leave that out and `off` is nearer"
+  tubes with their own sensor, summer: "5 measured, all nearer to `on`; 10 dry, all nearer to `off`, as they can be to nothing else"
+  tubes with their own sensor, winter: "13 measured, some 9 nearer to `on`; 2 dry"
+  10 m all year: "beats `on` at three sites in summer"
+  answer: "CANNOT TELL"
