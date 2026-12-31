@@ -143,17 +143,33 @@ def pits(landis, out, countries, f, b):
             print(f"  {title}, by {name}: {len(i)} borings, the sign {100 * has[i].mean():.0f} %, the layer by the pits' odds {est(i):.0f} ({np.quantile([est(j) for j in again], 0.05):.0f} to {np.quantile([est(j) for j in again], 0.95):.0f})")
 
 
-def lie(b, terrain):
-    """From 50 m terrain and mapped rivers, at each boring: height over the mean within 500 m, ground above that sheds to it, ha, way to a stream and to a stream's head, m."""
+def where(rows):
+    return np.array([(float(q["EASTING"]), float(q["NORTHING"])) for q in rows])
+
+
+def to_gather(flow, area, least=5.0):
+    """Metres down the flow path to the first pixel that `least` ha shed to."""
+    down, order = flow.idxs_ds, flow.idxs_seq  # the order runs from the mouths up
+    way, a = np.zeros(area.size), area.ravel()
+    ny, nx = area.shape
+    for i in order:
+        j = down[i]
+        if a[i] < least and j != i:
+            way[i] = way[j] + 50 * np.hypot(i // nx - j // nx, i % nx - j % nx)
+    return way.reshape(ny, nx)
+
+
+def lie(x, terrain):
+    """From 50 m terrain and mapped rivers, at places `x`, metres east and north: height over the mean within 500 m, ground above that sheds to it, ha, way to a stream and to a stream's head, m;
+    then slope, degrees, how hollow the ground is, m a neighbour stands over it at 100 m, and the way down to where 5 ha gather, m."""
     raw = Raw([Path(terrain), *map(Path, os.environ["WOLD_RAW_PATH"].split(":"))], download=False)
     rivers = gpd.read_file(f"/vsizip/{raw.find('os_open_rivers/oprvrs_gpkg_gb.zip').resolve()}/Data/oprvrs_gb.gpkg", layer="watercourse_link")
     ends = [(g.coords[0][:2], g.coords[-1][:2]) for g in rivers.geometry]
     count = Counter(p for pair in ends for p in pair)
     heads = STRtree(points([a for a, _ in ends if count[a] == 1]))  # links run downstream: where one starts and nothing else meets
     lines = STRtree(rivers.geometry.values)
-    x = np.array([(float(q["EASTING"]), float(q["NORTHING"])) for q in b.rows])
     spot = points(x)
-    out = np.full((len(x), 4), np.nan)
+    out = np.full((len(x), 7), np.nan)
     for tree, col in ((lines, 2), (heads, 3)):
         i, d = tree.query_nearest(spot, return_distance=True, all_matches=False)
         out[i[0], col] = d
@@ -163,11 +179,17 @@ def lie(b, terrain):
         g = Grid("EPSG:27700", 50, max(e * 20_000 - m, 0), max(n * 20_000 - m, 0), (e + 1) * 20_000 + m, (n + 1) * 20_000 + m)
         z = os_terrain50(raw, g)
         full = np.where(np.isfinite(z), z, 0.0)
-        area = habitat._flow(z, 50).upstream_area("km2") * 100
+        flow = habitat._flow(z, 50)
+        area = flow.upstream_area("km2") * 100
+        way = to_gather(flow, area)
+        tilt = np.degrees(np.arctan(np.hypot(*np.gradient(full, 50))))
+        bowl = uniform_filter(full, 5) - full
         over = full - uniform_filter(full, 21)
         i = np.flatnonzero((key == (e, n)).all(1))
         r, c = np.clip(((g.ymax - x[i, 1]) / 50).round().astype(int), 1, z.shape[0] - 1), np.clip(((x[i, 0] - g.xmin) / 50).round().astype(int), 1, z.shape[1] - 1)
         out[i, 0] = np.mean([over[r - a, c - d] for a in (0, 1) for d in (0, 1)], 0)
+        for v, col in ((tilt, 4), (bowl, 5), (way, 6)):
+            out[i, col] = np.mean([v[r - a, c - d] for a in (0, 1) for d in (0, 1)], 0)
         out[i, 1] = np.exp(np.mean([np.log(np.maximum(area[r - a, c - d], 0.25)) for a in (0, 1) for d in (0, 1)], 0))
     return out
 
@@ -175,7 +197,7 @@ def lie(b, terrain):
 def place(out, store, countries, arms, landis, terrain):
     f = Ground(out, store, countries, arms).f
     b = Borings(out, countries, landis, f)
-    over, area, stream, head = lie(b, terrain).T
+    over, area, stream, head = lie(where(b.rows), terrain).T[:4]
     form = np.array([str(q["SLOPE_FORM"]) for q in b.rows])
     light = b.told & ~b.has(SIGNS["clay or clay loam"])
     free_soil = light & (b.what == "free")

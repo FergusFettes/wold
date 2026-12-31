@@ -1,0 +1,27 @@
+# Does water from beside place hill peat on loose ground, and is it climate, terrain or ground that tells where deep peat lies? Written before any of these counts
+label: building
+why: "looked at after in leak_drawn.yaml: over 200 m water from beside reached 48 % of loose peat borings for 37 of free soils, 1.3 times (1.0 to 1.9)"
+sources and credit: "as leak_drawn.yaml"
+fresh ground: "TOO LITTLE. Every building boring was in the last count. Hill pits on loose rough squares without borings are 33, building peat probes 43 in 3 blocks of 20 km. Counted by place, no peat read. So the same borings are split by 100 km blocks: each left out in turn, and alone where it has 10 peats and 10 free soils. This tests that no one block makes the result; it is no fresh test"
+hills:
+  who: "loose rough borings over 200 m: peat for soils free by the survey's class"
+  signs: "any sign as before: 5 m under the mean within 500 m, 1 ha or more shedding to it, or a mapped stream within 150 m. Beside it the 1 ha alone, 2 ha, and 300 m or more down the flow to where 5 ha gather. 50 m terrain; borings are placed to 100 m"
+  held equal: "spare rain, July and the boring's slope; then the terrain's slope; then how hollow it is, the mean ground within 100 m or so less the place itself"
+  least it could show: "2.49 spreads of the log ratio over 20 km blocks drawn again: seen four times in five at a one-sided 5 %"
+  ends it: "any sign, all held equal, 1.2 times or less. If the least it could show is over 1.5, a null is told as not known"
+flat or gathering: "the outsider found flat ground and a long way to a hollow at dated peats against squares 3 to 10 km off. Here at the spot: flat is under 4 degrees by the terrain, gathering 1 ha or more. Two kinds of bog if both flat and dry above, and steeper and gathering, hold more than their share of peat"
+where deep peat lies:
+  who: "7,896 squares of the sample, deep peat on half or more; never-ploughed ones; over 200 m. Guesses are learnt on whole 100 km blocks and judged on others"
+  climate: "rain, spare rain by year, summer and wet months, July, year's and coldest month's warmth"
+  terrain: "slope, and quarters over 16 places of height over the ground about, gathering, way to a stream, slope, hollowness, way down"
+  ground: "gate: the share wold calls tight. Ground: that, how fast rock and drift carry water, and their names. Beside it the same shuffled"
+  texture: "clay, heavy, sandy, stony share of mineral borings in the square, on squares with 3 or more; England and Wales, a fifth peat or more by the map"
+  score: "squares right in equal amount, and the surprise taken away"
+  almost nothing: "ground adds under 2 points right over climate and terrain, or its range takes in 0, on all squares and over 200 m"
+known before: "rock and drift added 9.6 points to rain and slope, 3.0 (0.9 to 5.4) once warmth and settlement were in, on 50 km blocks (leak_rivals.yaml)"
+forecast:
+  hills: "any sign 1.15 times all held equal, not told from 1; least it could show 1.4. So ended"
+  kinds: "flat with nothing gathering 1.6 times, flat and gathering 1.6, steeper and gathering 0.8, steeper and nothing 0.6: flatness, and one kind"
+  way down: "1.2 at like climate, 1.0 at like slope"
+  squares: "climate 50 points right, terrain +6, ground +1.5 with 0 in its range, texture +1. The gate 1.3 times at like climate, 1.1 with terrain"
+Cost: "minutes, 1 process"
