@@ -229,6 +229,8 @@ def dutch():
     print("numbers:", n, "| mean error (middle), m")
     for name, m in arms.items():
         one.say(name, m, seen, sq, arms["line"])
+    err = {k: np.abs(m["year"] - seen["year"]).mean(1) for k, m in arms.items()}
+    print("  two outlets less wold, mean and 90 % over squares: {:+.3f} ({:+.3f} to {:+.3f})".format(*dt.drawn(err["TWO OUTLETS, frozen"] - err["wold"], sq)))
     tried = {v: np.abs(made(w, one.TABLE_FIRST, *v)["year"] - seen["year"]).mean() for v in itertools.product(SLOW, QUICK)}
     print("what these wells alone would ask for, slow and quick days, mean error:", [(v, round(float(tried[v]), 3)) for v in sorted(tried, key=tried.get)[:5]])
     for j, name in enumerate(("slow", "quick")):
