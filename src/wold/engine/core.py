@@ -789,6 +789,7 @@ class Engine:
     side_passes: bool = False  # true: what leaves sideways over a shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream; false: it joins the place's water table and waits there again
     roots_first: str = "never"  # of two layers of soil: where roots draw before what the soil cannot hold spills, which makes a whole month nearly exact in one step. "never", "free ground" (no floor under it) or "everywhere"
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
+    snow_transfer: float = eq.SNOW_TRANSFER  # fraction of fresh snow moved at full exposure
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
@@ -815,6 +816,8 @@ class Engine:
             raise ValueError(f"no water level {self.level!r}: start or mean")
         if self.table_shape not in TABLE_SHAPES:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
+        if not 0.0 <= self.snow_transfer <= 1.0:
+            raise ValueError("snow_transfer must be between 0 and 1")
         if self.snow not in eq.SNOW_RULES + eq.DAILY_SNOW_RULES:
             raise ValueError(f"unknown snow rule {self.snow!r}; choose from {eq.SNOW_RULES + eq.DAILY_SNOW_RULES}")
         if self.snow in eq.DAILY_SNOW_RULES and self.melt != "degree_days":
@@ -1186,7 +1189,7 @@ class Engine:
             exposure = eq.snow_exposure(p.elevation, lift)
             if exposure.ndim == 1:
                 exposure = exposure[:, None]
-            transfer = np.ascontiguousarray(eq.SNOW_TRANSFER * exposure[None, :, :] * (1.0 - trees), float)
+            transfer = np.ascontiguousarray(self.snow_transfer * exposure[None, :, :] * (1.0 - trees), float)
             melt_rate = np.ascontiguousarray(VALUE["melt_open"] - VALUE["melt_shade"] * trees, float)
             p_net = np.ascontiguousarray(pr_m[:, :, None, :] * (1.0 - catch[..., None]), float)
             excess = np.minimum(self._snow_excess, np.maximum(s["snow"], 0.0) / eq.SNOW_SHELTER)

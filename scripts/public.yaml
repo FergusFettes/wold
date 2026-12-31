@@ -198,6 +198,7 @@ in:
   - experiments/snow.yaml
   - experiments/snow_days.yaml
   - experiments/snow_drifts.yaml
+  - experiments/snow_build.yaml
   - experiments/storage.py
   - experiments/stream.py
   - experiments/sunshine_check.py

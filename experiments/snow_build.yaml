@@ -1,0 +1,126 @@
+status: building
+code: d6d67c5 with the snow_transfer change in this commit, continuing 3e2da21
+question: Can wind strip enough snow to pass the three build bands without worsening winter flow relative to summer flow?
+run: |
+  NUMBA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 uv run python experiments/snow_build.py BUILD MODE
+  Run each of snow, rivers, spells and relief. BUILD holds the build exports
+  from swarm 35 and 45, BASINS.build.npz (gauge_basins.py subset) and
+  river_flows.csv (NRFA build seasonal means). No held-out observations.
+  Seeds 0, 1, 2 in order throughout. Cost about five CPU minutes in small
+  batches. The grid and each engine run check water balance to 1e-7.
+integration_snow:
+  snow: drifts_wet
+  snow_transfer: 0.70
+  snow_relief: 240
+  status: fitted
+  choice: |
+    Increase the maximum share blown off exposed ground from 60% to 70%.
+    We chose 70% after seeing build results. Test 65% and 75% either side.
+    Use height alone throughout so the grid, stations and basins agree
+    on exposure. No canopy on the grid or at the stations.
+grid:
+  method: |
+    HadUK-Grid 5 km, 1971–2025, as in snow_days.yaml. The 3,893 cells
+    occupy 21 of the 22 allowed squares (none in 2_10). Median ratio of
+    model to observed days per July–June year, averaging 54 years per
+    cell first. Columns below 200 m, 200 to below 400 m, 400 m and above.
+    Use the engine's four-year leap cycle starting with a leap year,
+    so February lengths do not always match the observation calendar.
+  cells: [2837, 668, 388]
+  mark: all three medians between 0.75 and 1.25
+  monthly_original: [0.25, 0.50, 1.46]
+  drifts_60: [[0.8902, 1.0361, 1.4326], [0.8753, 1.0346, 1.4241], [0.9617, 1.0396, 1.3550]]
+  bursts_60: [[0.7406, 0.8122, 1.2211], [0.7659, 0.8570, 1.2608], [0.8054, 0.8434, 1.1892]]
+  wet_60: [[0.8478, 0.9118, 1.2739], [0.8524, 0.8931, 1.2708], [0.8852, 0.9009, 1.2084]]
+  wet_65: [[0.8478, 0.8915, 1.2411], [0.8524, 0.8743, 1.2386], [0.8852, 0.8858, 1.1746]]
+  wet_70: [[0.8478, 0.8730, 1.2102], [0.8524, 0.8593, 1.2010], [0.8852, 0.8707, 1.1368]]
+  wet_75: [[0.8478, 0.8479, 1.1687], [0.8524, 0.8470, 1.1600], [0.8852, 0.8520, 1.0957]]
+  wet_70_minus_60_high: [-0.0637, -0.0698, -0.0716]
+  wet_70_minus_60_middle: [-0.0388, -0.0338, -0.0302]
+  wet_70_omit_each_100km_square_range_over_seeds: [[0.8238, 0.8979], [0.7953, 0.9366], [1.0519, 1.2283]]
+stations:
+  method: |
+    MIDAS build with local monthly air temperature and gridded rain,
+    October–April as in snow_stations.py. Seven times the mean count
+    per qualifying month. Depth on days with at least 1 cm observed
+    or 1 mm exposed snow water modelled, using 120 kg per cubic metre.
+    Medians of station means. Stations need not represent a 5 km cell.
+  uplands_16:
+    measured_days_cm: [19.11, 7.28]
+    wet_60_days: [15.96, 17.09, 15.94]
+    wet_70_days: [14.32, 15.26, 14.99]
+    wet_60_cm: [4.80, 5.91, 5.54]
+    wet_70_cm: [4.51, 5.19, 4.96]
+    change_cm: [-0.29, -0.72, -0.58]
+  glens_7:
+    measured_days_cm: [14.55, 6.16]
+    both_days: [16.61, 15.77, 18.30]
+    wet_60_cm: [8.95, 9.70, 10.81]
+    wet_70_cm: [8.91, 9.38, 10.81]
+  south_14:
+    measured_days_cm: [5.18, 5.13]
+    both_days: [4.72, 4.24, 4.98]
+    both_cm: [2.95, 3.50, 3.22]
+rivers:
+  method: |
+    Original snow_rivers.py panel and seasonal observations. Grass on
+    38,177 cells with repeated monthly climate, one settling year then
+    ten scored. Median error factor for the ratio of December–February
+    to June–August flow, all 195 build gauges and the coldest 20.
+    TWICE delays water in soil and rock, WAITS only in rock (current).
+    Compare within this panel. The later snow_drifts.yaml run used a
+    different basin export with 23,582 cells and monthly NRFA means.
+  TWICE:
+    monthly_all_cold: [1.23986, 1.27190]
+    drawn_all_cold: [1.23791, 1.29023]
+    wet_60_cold: [1.25093, 1.26220, 1.25231]
+    wet_70_all: [1.24217, 1.23789, 1.23846]
+    wet_70_cold: [1.24555, 1.25799, 1.24686]
+    wet_70_minus_monthly_cold: [-0.02635, -0.01391, -0.02505]
+  WAITS:
+    monthly_all_cold: [1.25738, 1.24599]
+    drawn_all_cold: [1.25410, 1.25025]
+    wet_60_cold: [1.26063, 1.25126, 1.25413]
+    wet_70_all: [1.26435, 1.26104, 1.26154]
+    wet_70_cold: [1.25776, 1.25698, 1.25251]
+    wet_70_minus_monthly_cold: [0.01177, 0.01098, 0.00652]
+    wet_70_minus_60_cold: [-0.00287, 0.00571, -0.00162]
+sensitivity:
+  wet_spells: |
+    44 MIDAS build stations with at least 20 complete November to March
+    months with rain and matching month lengths. Average station probability
+    of at least 0.2 mm after a day that wet, within months. Observed 0.809.
+    With the same monthly totals, repeating yesterday's wetness rank with
+    probability 0.5 gives 0.763, 0.755, 0.770. Raising that probability to
+    0.6 gives 0.795, 0.787, 0.806. This improves persistence but the high
+    ratio still reaches 1.2548 at 60% transfer. At 65% all bands pass but
+    WAITS still loses. At 70% upland station depths are 4.45, 4.70, 5.28 cm.
+  repeat_60_transfer_65_high: [1.2120, 1.2169, 1.1733]
+  repeat_60_transfer_65_WAITS_cold: [1.25607, 1.25279, 1.25219]
+  wet_70_relief_120_mm_WAITS_cold: [1.26976, 1.24855, 1.25942]
+  wet_70_relief_480_mm_WAITS_cold: [1.25470, 1.27149, 1.25362]
+earlier_comparison: |
+  In snow_drifts.yaml the hill_lift option helped WAITS but hurt TWICE
+  on the other panel. TWICE_cold_vs_elev was +0.0027, +0.0044, +0.0044
+  for drifts and +0.0028, +0.0048, +0.0041 for drifts_wet. Valley shelter
+  also worsened Dalwhinnie under drifts. The new grid test uses no lift.
+paired_rivers:
+  comparison: wet_70 minus month_mean at each gauge, then median over the coldest 20
+  TWICE_improved: [16, 15, 16]
+  TWICE_median_change: [-0.0543, -0.0552, -0.0370]
+  TWICE_within_factor_1_5_of_195: [151, 150, 150] # monthly 150
+  WAITS_improved: [15, 14, 15]
+  WAITS_median_change: [-0.0371, -0.0354, -0.0305]
+  WAITS_within_factor_1_5_of_195: [148, 149, 149] # monthly 148
+  WAITS_worse_all_seeds: [2002, 7002, 16003, 27047, 27096]
+decision: |
+  Keep the option off. All bands pass even when dropping any one square.
+  Most cold rivers improve individually, but the median of the errors
+  rises under current routing. The median of paired changes answers a
+  different question. Keep the original mark. The exposed snow depth
+  shortfall also rules out relying on this fit for deer.
+next: |
+  Test moving only loose new snow. Taper transfer from its full value
+  at freezing to zero at the rain threshold, keeping more wet snow on
+  exposed ground. Compare the same three bands, upland depth and the
+  five consistently worse cold basins alongside both river medians.
