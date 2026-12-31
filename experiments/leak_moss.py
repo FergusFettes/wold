@@ -152,6 +152,9 @@ def dry(out, kept, folder):
         "rain alone: driest three summers": worst(summer), "rain alone: driest two months, three worst years": worst(two), "rain alone: spread of summers, share of their mean": -summer.std(1) / summer.mean(1),
         "with evaporation: driest three summers": worst(gain[..., 4:9].sum(-1)), "with evaporation: deepest lack, three worst years": -np.sort(lack(gain), 1)[:, -3:].mean(1), "with evaporation: summer months with a lack": -(gain[..., 4:9] < 0).mean((1, 2)),
         "mean summer rain": summer.mean(1),
+        # added after the others were read: is it the worst years, and is it July inside evaporation
+        "with evaporation: deepest lack, the mean year": -lack((pr - sun)[:, None])[:, 0], "with evaporation: deepest lack, worst years, a degree worth 4.2 %": -np.sort(lack(rain - sun[:, None] * np.exp(0.042 * (warm - warm.mean(1, keepdims=True)))), 1)[:, -3:].mean(1),
+        "rain alone: deepest lack, worst years, one evaporation for all squares": -np.sort(lack(rain - sun.mean(0)), 1)[:, -3:].mean(1),
     }  # fmt: skip
     names = [k for k in t.v if k.startswith(("rain alone", "with evap", "mean summer"))]
     for k in names:
