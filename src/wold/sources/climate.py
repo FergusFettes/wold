@@ -220,7 +220,7 @@ def sunny_land(raw: Raw, grid: Grid, elevation: np.ndarray, land: np.ndarray, he
 
 
 EVAPORATION = {"warmth": "pet", "sun": "pet_sun"}  # by name, the field of a store that has it: Thornthwaite's, and `penman_monteith`'s from sun, damp, wind and warmth
-USUAL = "warmth"  # the one a run has that names none; every default reads it here
+USUAL = "sun"  # the one a run has that names none; every default reads it here
 
 
 def asked_by(fields: dict, evaporation: str = USUAL) -> dict:
@@ -228,7 +228,7 @@ def asked_by(fields: dict, evaporation: str = USUAL) -> dict:
     if evaporation not in EVAPORATION:
         raise ValueError(f"evaporation is one of {', '.join(EVAPORATION)}, not {evaporation!r}")
     if evaporation != "warmth" and "pet" in fields and EVAPORATION[evaporation] not in fields:
-        raise ValueError("the store has no evaporation by the sun: make one that has it with `wold sun STORE --out OUT`, or ask for evaporation='warmth'")
+        raise ValueError("the store has no evaporation by the sun, wold's usual one: make a British store that has it with `wold sun STORE --out OUT`, or ask for evaporation='warmth'")
     rest = {k: v for k, v in fields.items() if k != "pet_sun"}
     return rest | {"pet": fields["pet_sun"]} if evaporation == "sun" and "pet_sun" in fields else rest
 

@@ -443,7 +443,7 @@ class MapGround:
         new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path")}
         if odd := [k for k, v in new.items() if (v is None) != (k not in was)]:
             raise ValueError(f"the run had {', '.join(sorted(was))}; see to {', '.join(odd)}")
-        how = {"shore": False} | settings["how"]  # it is written down only where it was on
+        how = {"shore": False} | ({"evaporation": "warmth"} if weather is None else {}) | settings["how"]  # written down only where the shore was on, and the evaporation not by warmth
         out = cls(new.pop("store"), how.pop("bounds"), **new, **how)
         now = out.settings()["given"]
         if odd := [k for k in was if {**now[k], "path": 0} != {**was[k], "path": 0}]:
