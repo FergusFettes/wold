@@ -1,0 +1,54 @@
+# Water that stands over the river: a mound in the gravel under the plain (issue #4), after plain_river.yaml. Marks and forecast written before any arm was run
+status: building
+issue: 4
+question: "Tubes stand over the river: 0.6 to 0.8 m at Robberby, 2.2 to 2.6 at Carlisle's far row. Does rain, and water from the hill, make a mound of that size in the gravel, with no number fitted?"
+run: "uv run python experiments/plain_river.py heights|gate|tubes|hunworth ... MOUNDS, and experiments/plain_unserved.py. No engine code is new"
+data: "all read before: plain_gate.yaml, the five floodplains, Hunworth 2007 to 2010. Building only"
+rule: >
+  A strip of gravel from river to hill, b wide. Rain r on it, hill water Q in at the back. The water stands (r b2 / 3 + Q b / 2) / T over the river on the mean of the strip, and (r (b x - x2 / 2) + Q x) / T at x from the river.
+  b is half the plain's share of the square; r is the open plain's rain less what its grass takes; Q is what the square's other ground sends, by wold, half to each side
+
+on paper:  # plain_river.py heights
+  the 300 m2 a day: >
+    A prior: 3 m of gravel at 100 m a day (params.py). No source. wold's own table of drift has glacial gravel at 3.4 m a day, 0.9 to 6.2, from 8 Scottish sites, and reads river terraces the same: 10 m2 a day for 3 m.
+    At Boxford gravel fitted by House et al. is 25 m a day over 3 to 4 m: some 90. So 300 is the high end, not the middle
+  by rain band:  # December to March, mean of the strip at the middle square, m, for 10, 30, 100, 300 and 3,000 m2 a day; rain and hill together
+    500 to 600 mm: [5.65, 1.88, 0.56, 0.19, 0.02]
+    650 to 700 mm: [5.26, 1.75, 0.53, 0.18, 0.02]
+    800 to 1000 mm: [7.54, 2.51, 0.75, 0.25, 0.03]
+    1600 to 4000 mm: [11.30, 3.77, 1.13, 0.38, 0.04]
+    reading: "rain alone does it in the dry east, where plains are wide, 0.54 of 0.56 m at 100. The hill does it in the west, where they are narrow, 1.00 of 1.13. Together the mound hardly knows the rain. At 30 or less it would stand over the ground nearly everywhere, and seep; at 3,000 there is none"
+  at the sites:  # gravel that gives the winter's middle height at the far row, m2 a day
+    Robberby: "16 with the hill; 0.3 by rain alone. The plain is 30 m wide, so only the hill can do it. At 300: 0.04 m for 0.77"
+    Tarland: "41 with the hill, 13 by rain alone"
+    Carlisle: "58 by rain alone over half its 5 km valley, no hill being near. At 300: 0.37 m for 1.93"
+    Invercauld: "309 with the hill; its water stands only 0.1 to 0.3 m over the river"
+    believable: "yes in size. Tens of m2 a day is what 3 m of ordinary gravel carries. But one number does not serve four rivers: they span 16 to 309"
+    care: "distances of the tubes are read off a figure, give or take 3 m, and Robberby and Tarland were told by their printed row, near or far. All the square's hill water is sent through the gravel, which is the most there could be"
+  so: "at 300 the mound is a tenth to a fifth of what Robberby and Carlisle need. The order is right only for a gravel of tens. So a second arm at 90, Boxford's, is run beside 300. It was picked from House et al. and not from the four sites, but with their needs already seen"
+
+plains with no river on the lines:  # plain_unserved.py: two boxes, the Fens and the Somerset Levels, 448 of 1,675 km2
+  whose: "1,675 of 19,235 km2. 1,202 lie under 650 mm of rain, some seven tenths of those under 5 m: fen and marsh. Nearly all have a river in the next square"
+  by flow path: "their water meets a line after 1.0 to 1.3 km in the middle, for 93 and 96 % of the ground; the rest ends in a pit or the sea. It is a small one, 0.01 m3/s in the middle: a dyke or a stream, not the great river near by"
+  which to use: "the nearest line. It is the same pixel for only 24 and 28 %, but as deep within 0.03 m in the middle, over 0.2 m out at 29 and 25 %. The largest river of the nearest square is 0.1 m too deep and out by over 0.2 m at 43 and 47 %"
+  care: "those dykes are pumped and their level is kept by people. The rule gives them a wild stream's"
+
+arms:  # both ways through the silt, 20 steps; every plain served by the nearest line. As in plain_river.yaml else
+  the same, every plain served: "gravel at the river's level, for what serving alone does"
+  mound 300 | mound 90: "everywhere, and by the map alone"
+  the mound's water: "reckoned once from a plain at the river's level. A plain stood higher drinks more, so it is a little too high. It cannot stand over the ground: the rest seeps out"
+marks: "as plain_river.yaml: the gate's two; tubes under 0.32 and 0.29 m; Hunworth under 0.21 and 0.44. The gate on 2,000 squares a band, since 400 misled"
+forecast:
+  gate:  # wet under 650 mm, over 800, driest band
+    served: "49, 38, 32. FAILS by a hair"
+    mound 300, everywhere: "62, 60, 55. PASSES"
+    mound 300, by the map: "35, 80, 30. FAILS"
+    mound 90, everywhere: "80, 90, 78. PASSES"
+    mound 90, by the map: "42, 92, 38. FAILS"
+  tubes:  # mean miss, summer, winter
+    mound 300, everywhere: "0.18, 0.27: meets both, by less than the gravel at the river's level did in winter"
+    mound 90, everywhere: "0.24, 0.40: FAILS in winter. Tarland, Invercauld and Carlisle come out too wet"
+  Hunworth:
+    mound 300: "0.18, 0.20. MEETS both"
+    mound 90: "0.15, 0.08. MEETS both"
+  verdict: "`mound 300, everywhere` meets all three, `mound 90` fails the tubes"
