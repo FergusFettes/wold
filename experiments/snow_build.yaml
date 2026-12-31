@@ -200,3 +200,84 @@ wet_snow_taper:
     snow up to 5% of its water equivalent as a sensitivity, releasing all
     on exhaustion. Track winter runoff at the same five gauges and both
     medians. Count only solid snow for cover and depth.
+
+fixed_transfer_depth:
+  status: building
+  run: NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/snow_build.py BUILD taper 0.75
+  method: |
+    Station part only. Compare the two transfer rules at the same maximum
+    of 75%. The previous comparison also changed the maximum from 70%.
+    Differences below use the displayed medians for the same 16 stations.
+  untapered_upland_days: [12.61, 13.77, 14.35]
+  untapered_upland_cm: [4.31, 4.90, 4.94]
+  tapered_minus_untapered_days: [0.92, 0.47, 0.57]
+  tapered_minus_untapered_cm: [0.08, 0.01, -0.18]
+  verdict: |
+    Taper adds snow days in all three draws. Its effect on depth changes
+    sign. Both fall short of the observed 19.11 days and 7.28 cm.
+
+retained_melt:
+  status: building
+  code: ea51c12 with the experiment driver in this commit
+  question: Does delaying meltwater release recover the loss on the five cold rivers?
+  method: |
+    Keep integration_snow above, no taper. Each patch holds melt up to
+    5% of the water equivalent of its remaining solid snow. This is a
+    sensitivity assumption. Rain passes through and liquid never refreezes.
+    Release excess each day and everything on exhaustion. Only solid snow
+    counts for depth and days, so the wet_70 grid comparison still applies.
+    Same seasonal score and gauges as rivers above, seeds 0, 1 and 2.
+  run: |
+    For FRACTION in 0 and 0.05 run
+    NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/snow_build.py BUILD retention FRACTION
+  checks: |
+    The zero run reproduces wet_70. Residuals below 1e-7 in every run.
+    Basin medians for snow days and depth agree to the displayed precision
+    with and without retention. Differences below use unrounded medians.
+  TWICE:
+    all: [1.24509, 1.23716, 1.23986]
+    cold: [1.24608, 1.25024, 1.24740]
+    all_minus_monthly: [0.00523, -0.00271, 0.00000]
+    cold_minus_monthly: [-0.02583, -0.02166, -0.02451]
+    all_minus_zero: [0.00292, -0.00073, 0.00140]
+    cold_minus_zero: [0.00052, -0.00775, 0.00054]
+  WAITS:
+    all: [1.25834, 1.26178, 1.26064]
+    cold: [1.25462, 1.25955, 1.24905]
+    all_minus_monthly: [0.00096, 0.00440, 0.00326]
+    cold_minus_monthly: [0.00862, 0.01356, 0.00306]
+    all_minus_zero: [-0.00601, 0.00074, -0.00089]
+    cold_minus_zero: [-0.00315, 0.00257, -0.00346]
+    cold_improved_over_monthly: [15, 14, 15]
+    gauge_method: |
+      Winter change in percent from zero retention, then seasonal error
+      factor changes. Divide the two winter flows relative to monthly snow
+      to get the paired change. Gauge differences use five-place outputs.
+    winter_percent_vs_zero:
+      "2002": [-0.074, -0.102, -0.073]
+      "7002": [-0.368, -0.495, -0.420]
+      "16003": [-0.165, -0.222, -0.181]
+      "27047": [-0.106, -0.147, -0.118]
+      "27096": [-0.069, -0.099, -0.070]
+    error_minus_monthly:
+      "2002": [0.03364, 0.03971, 0.02347]
+      "7002": [0.05952, 0.01221, 0.05391]
+      "16003": [0.03118, 0.04880, 0.02635]
+      "27047": [0.05093, 0.06254, 0.04541]
+      "27096": [0.03187, 0.03794, 0.02429]
+    error_minus_zero:
+      "2002": [0.00159, 0.00223, 0.00160]
+      "7002": [-0.00827, -0.01043, -0.00920]
+      "16003": [0.00350, 0.00474, 0.00383]
+      "27047": [0.00206, 0.00292, 0.00228]
+      "27096": [0.00116, 0.00176, 0.00120]
+  decision: |
+    Leave retention off. Delaying melt helps only 7002 of these five.
+    Both current medians still lose to monthly snow on every draw.
+    The alternative routing still wins on cold rivers, as it did without
+    retention. Neither comparison establishes the right delay for snow.
+  next: |
+    Test faster melt in hollows alone with wet_70 and zero retention.
+    Double the drift melt rate as a sensitivity. Check the same five
+    gauges and both medians, and repeat the grid because shallower
+    drifts can take more fresh snow before reaching the relief limit.

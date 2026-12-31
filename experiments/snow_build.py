@@ -140,7 +140,7 @@ def persistence(folder):
 
 def stations(folder, tapered_transfer=None):
     arms = (
-        [(0.7, False), (tapered_transfer, True)]
+        [(tapered_transfer, False), (tapered_transfer, True)]
         if tapered_transfer is not None
         else [(x, False) for x in TRANSFERS]
     )
@@ -249,6 +249,8 @@ if __name__ == "__main__":
     if mode == "taper":
         grid(folder, transfer)
         stations(folder, transfer)
+    elif mode == "retention":
+        engine_basins(basins, seasonal=flows, trials=[(0.7, w.SNOW_RELIEF_MM)], retention=float(sys.argv[3]))
     elif mode == "taper_rivers":
         engine_basins(
             basins, seasonal=flows, trials=[(transfer, w.SNOW_RELIEF_MM)], taper=True

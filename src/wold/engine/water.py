@@ -433,13 +433,17 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False):
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None):
     """Stateful habitat-level daily two-patch snow step for the engine.
 
     `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
     are (runs, places, habitats); `active` is (runs,) bool. Updates `bare` and `drift` in place and returns monthly
     snow-covered days, liquid input (mm), and mean exposed snow water equivalent on covered days (mm).
+    With retention, held stores local liquid mm on open ground and in
+    hollows separately. Only melt can fill it. Rain passes straight through.
     """
+    if retention and held is None:
+        raise ValueError("snow retention requires liquid stores")
     days, noise, rain = weather
     R, P, H, M = p_net.shape
     spread = DAY_SPREAD
@@ -481,6 +485,15 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                     c = min(dr, th)
                     b -= a
                     dr -= c
+                    if held is not None:
+                        for patch in range(2):
+                            available = held[patch, r, j, h] + (a if patch == 0 else c)
+                            keep = min(available, retention * (b if patch == 0 else dr))
+                            held[patch, r, j, h] = keep
+                            if patch == 0:
+                                a = available - keep
+                            else:
+                                c = available - keep
                     liq += wet - fall + (1.0 - shelter) * a + shelter * c
                     if b >= least:
                         cov += 1.0
