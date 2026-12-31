@@ -4,6 +4,7 @@ Build basins only, all opened before. The rule after the soil is as frozen in a6
 uv run --with pandas --with geopandas python experiments/fields_abroad.py cover SPLIT.csv    # shares of crops, grass, wood and towns by basin, from ESA WorldCover 2021. No flow
 uv run --with pandas python experiments/fields_abroad.py soil SPLIT.csv     # what leaves the soil under each arm. No flow
 uv run --with pandas python experiments/fields_abroad.py score SPLIT.csv    # THE MARKS
+uv run --with pandas python experiments/fields_abroad.py after SPLIT.csv    # which months miss. Looks taken after the marks
 """
 
 import sys
@@ -156,19 +157,25 @@ def measures(off, on, flow, real) -> dict[str, np.ndarray]:
     return {"month": far, "swing": swing, "summer": v[:, 6:8].mean(1), "year": year(flow) / np.maximum(year(off), 1e-9)}
 
 
-def score(split: str) -> dict[str, bool]:
+def scored(split: str):
+    """The rivers of rivers_abroad that are scored, their years, flow and mean year, and what leaves the soil under each arm."""
     b, _, off, flow = sc.read(split, sc.RAW)
     k, on = sc.balance(split, tell=lambda *a: None) & (b.snow.to_numpy() < sc.SNOW), sc.whole_years(flow)
-    row, got = {i: n for n, i in enumerate(b.index)}, {}
-    real = sc.shape(np.nan_to_num(flow), on)
+    row, soils = {i: n for n, i in enumerate(b.index)}, {}
     for arm in ARMS:
         v = np.zeros_like(off)
         for name, (a, z) in sc.SETS.items():
             v[[row[i] for i in np.load(sc.OUT / f"{name}.npz")["id"]], a - 1951 : z - 1950] = np.load(out_file(name, arm))
         if arm == "grass" and not np.allclose(v, off, atol=1e-6):
             raise ValueError("grass is not what rivers_abroad had")
-        got[arm] = measures(v[k], on[k], np.nan_to_num(flow)[k], real[k])
-    b, real = b[k], real[k]
+        soils[arm] = v[k]
+    flow = np.nan_to_num(flow)
+    return b[k], on[k], flow[k], sc.shape(flow, on)[k], soils
+
+
+def score(split: str) -> dict[str, bool]:
+    b, on, flow, real, soils = scored(split)
+    got = {a: measures(v, on, flow, real) for a, v in soils.items()}
     block, danish = b.block.to_numpy(), (b.set == "CAMELS-DK").to_numpy()
     same, s = sc.miss(sc.same_year(real, block), real)
     got["same year"] = {"month": same, "swing": s, "summer": sc.same_year(real, block)[:, 6:8].mean(1)}
@@ -185,5 +192,21 @@ def score(split: str) -> dict[str, bool]:
     return met
 
 
+def after(split: str) -> None:
+    """Looks taken after the marks were read: which months miss, and by how much land is ploughed. No mark rests on them."""
+    b, on, flow, real, soils = scored(split)
+    crops = pd.read_csv(COVER, dtype={"gauge_id": str}).set_index("gauge_id").crops.loc[b.index].to_numpy()
+    made = {a: sc.shape((1 - sc.SHARE) * v + sc.SHARE * sc.waited(v, sc.SLOW), on) for a, v in soils.items()}
+    danish = (b.set == "CAMELS-DK").to_numpy()
+    for title, at in {"Germany": ~danish, "Denmark": danish}.items():
+        print(title, "January to December, middle river")
+        for a, v in {"measured": real, **made}.items():
+            print(f"  {a:26s}", " ".join(f"{x:.2f}" for x in np.median(v[at], 0)), "| September to November", f"{np.median(v[at][:, 8:11].mean(1)):.2f}")
+    print("each month's miss, middle river, by share of crops")
+    for low, high in ((0, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 1.01)):
+        at = (crops >= low) & (crops < high)
+        print(f"  {low:.1f} to {min(high, 1):.1f}, {at.sum()} rivers:", {a: round(float(np.median(sc.miss(v[at], real[at])[0])), 3) for a, v in made.items()})
+
+
 if __name__ == "__main__":
-    {"cover": cover, "soil": soil, "score": score}[sys.argv[1]](sys.argv[2])
+    {"cover": cover, "soil": soil, "score": score, "after": after}[sys.argv[1]](sys.argv[2])

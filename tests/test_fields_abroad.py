@@ -8,7 +8,7 @@ import pytest
 
 pd = pytest.importorskip("pandas")
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments"))
-import fields_abroad as fa
+import fields_abroad as fa  # noqa: E402
 
 LAND = pd.DataFrame({"wood": [0.0, 0.5, 0.0], "grass": [1.0, 0.0, 0.0], "crops": [0.0, 0.5, 1.0], "towns": [0.0, 0.0, 0.0]})
 

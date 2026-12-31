@@ -33,3 +33,49 @@ forecast:  # mine
   fields alone: "gives more than passes alone. I expect 0.19 and 0.21"
   as grown: "between grass and fields, 0.01 worse in the month than the judged arm, and nearer in the year"
   wood: "worse in summer, and the year in Germany over 1.05"
+
+# Below here: written after the one scoring, 31 December 2026. Land, arms, marks and forecast as frozen in 7f44e25
+what leaves the soil, middle basin:  # `soil`: mm a year, then July and August over the mean month
+  grass: {Germany: [278, 0.22], Denmark: [324, 0.08]}
+  fields: {Germany: [326, 0.32], Denmark: [389, 0.16]}
+  grass, passes: {Germany: [283, 0.33], Denmark: [328, 0.20]}
+  fields, passes: {Germany: [329, 0.44], Denmark: [390, 0.34]}
+result:  # 401 rivers. Each month's miss, middle river; winter over summer, times out; July and August in Germany, for 0.53, and Denmark, for 0.42; measured year over wold's in each
+  verdict: "NO PASS. The judged arm mends July and August and misses the month and the year"
+  same year for every river: [0.135, 1.31]   # 0.134 in rivers_abroad, where the ten snowy rivers helped to make it
+  grass:                     [0.219, 1.76, 0.36, 0.26, 1.05, 0.87]
+  fields:                    [0.234, 1.58, 0.40, 0.31, 0.89, 0.73]
+  grass, passes:             [0.196, 1.47, 0.43, 0.35, 1.01, 0.86]
+  fields, passes, JUDGED:    [0.223, 1.35, 0.50, 0.44, 0.87, 0.73]
+  as grown, passes:          [0.207, 1.38, 0.47, 0.40, 0.88, 0.75]
+  as grown and wood, passes: [0.203, 1.33, 0.48, 0.41, 0.96, 0.77]
+  marks: {month: "MISSED, 0.223 for 0.135", summer: "MET, 0.50 for 0.53 and 0.44 for 0.42", year: "MISSED in Denmark, 0.73 for 0.85 at least; met in Germany, 0.87"}
+  each month's miss less that of grass, mean over rivers, 90 % range over blocks:
+    fields: "+0.014 (+0.008 to +0.020). Worse"
+    fields, passes: "-0.002 (-0.012 to +0.009). No change"
+    grass, passes: "-0.027 (-0.032 to -0.021)"
+    as grown, passes: "-0.018 (-0.027 to -0.009)"
+    as grown and wood, passes: "-0.024 (-0.034 to -0.013)"
+against_forecast:
+  judged arm: "month 0.223, foretold 0.18 (0.15 to 0.21): worse. Summer foretold 0.44 and 0.35, was 0.50 and 0.44: better. Year foretold 0.92 and 0.73, was 0.87 and 0.73"
+  which helps more: "WRONG. I said fields alone, 0.19, over passes alone, 0.21. It was passes, 0.196, and fields made the months worse, 0.234"
+  as grown: "WRONG in the month, better than the judged arm by 0.016 and not worse by 0.01. The year barely nearer"
+  wood: "WRONG in summer, a little better. The year in Germany 0.96, not over 1.05"
+after_the_marks:  # `after`. No mark rests on these
+  what misses now: "Germany, judged arm: April and May 0.77 and 0.59 for 1.12 and 0.84, too little; September to November 0.95 for 0.68, too much. Denmark: 0.59 and 0.38 for 0.91 and 0.63; 1.20 for 0.88"
+  not Britain's fault: "there grass gave too little in autumn, and stubble mended it. Here grass already gives too much in autumn, 0.79 for 0.68, and stubble adds more"
+  more crops, worse: "with over 0.6 crops the judged arm misses by 0.261 for grass's 0.222; with under 0.2 the two are near, 0.205 and 0.189"
+  a lead: "rivers here rise late in autumn and stay high into spring. That is a hold-up of weeks to months between soil and river and not a lack of water in summer. slow_way_down.yaml has one such hold-up, on paper, for tables 5 m under the soil and more"
+what falls and what stands:
+  rivers_abroad:
+    stands: "all three marks missed. No arm here comes near `same year` in the month"
+    falls: "`the fault is a soil that gives no water in summer`, and `a small part waiting cannot fill a summer`. That was grass and no passing rain. With both put right the same frozen rule gives July and August as measured. What stays wrong is autumn and spring"
+  summer_water:
+    stands: "NO ANSWER, as read"
+    falls: "its reason for asking, and its made rivers as pictures of wold: all were made with the grass soil. `No made kind does what real rivers do` holds for those four kinds alone"
+  slow_way_down: "its boxes at Askov and Brandis stood under crops and were fed by wold's grass. The order of loess, till and sand does not hang on that; the sizes may. Not run again"
+care:
+  - "`grass, passes` has the best months and a right year, but was not the one judged, and passes=2 on grass is known in Britain to make good missing fields. It is not put forward"
+  - "crop shares and demand abroad are from memory. The land is of 2021, the flows of 1951 to 2020"
+  - "Denmark's year is 13 % short of wold's even with grass. Its evaporation comes from the set and not from wold, and water may leave under the gauges. Not looked at"
+follows: "no default changes. Nothing here asks for test or sealed rivers"
