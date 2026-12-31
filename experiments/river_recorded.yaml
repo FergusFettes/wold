@@ -24,3 +24,8 @@ result, 198 test gauges, one look at a9d0db4, rule in use to new:  # every bar h
   worse: "under 800 mm, 31 gauges, towns among them: winter over summer 1.46 to 1.56 out, year within a tenth 39 to 35 %. Its months are nearer, 0.361 to 0.206. Less bad than the 2.0 to 2.6 expected"
   chalk: "17 gauges, better: 1.77 to 1.58 out, though it now swings too little, 0.69"
 these test gauges: "spent for this rule. Read before for older ones"
+
+note, 31 December 2026, on holes in checks/results/3.2.jsonl: >
+  Four of the ten test runs there have no number for "each month out". The scores in them are right; that figure alone is not.
+  The check goes through a set of two parts and then uses the gauges of whichever came last. Python orders such a set by chance, run by run. When build comes last it looks for build gauges among the test flows and finds none of 195.
+  No test gauge was scored to find this. The figure for the test gauges is the 0.110 above. The check still has the fault

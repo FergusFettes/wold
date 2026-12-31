@@ -59,3 +59,5 @@ against the forecast:
   right: "nearer in months and worse in winter over summer; none more dry in summer; the rest within 0.003; the bogs' own water"
   wrong: "the size. I took basins to be mostly bog. The middle one of the 43 has bog on 18 % of its basin, so 5 days came off for 25 foretold, and summers fell by 0.02 of measured for 0.4. 43 rivers, for 20 to 30. I did not foresee that only banks stand beside a bog"
 checks: "scripts/same.py: all eight pieces the same with the option off"
+
+note, 31 December 2026, on "nearer at 43 of 43": "these rivers ran 26 days late before the change, as all the engine's rivers run late (check 3.16). Any quicker way out was then nearly bound to bring the months nearer, so 43 of 43 is no evidence for this way over another"
