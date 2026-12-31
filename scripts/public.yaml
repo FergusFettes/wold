@@ -97,7 +97,6 @@ in:
   - experiments/day_spread.py
   - experiments/dry_months.py
   - experiments/dry_tubes.yaml
-  - experiments/perched_chalk.yaml
   - experiments/fens.py
   - experiments/fens.yaml
   - experiments/fens_networks.py
@@ -281,6 +280,7 @@ waits:
   experiments/take_back.*: the same, by split_soil.py
   experiments/pits_gley.*: the same
   experiments/winter_held.*: the same
+  experiments/perched_chalk.*: the same
   experiments/hill_held.*: works on single soil pits and borings, which stay till orch says otherwise
   experiments/hill_ground.*: works on a soil map under its makers' copyright, by the peat map's parts
   experiments/hill_speed.*: leans on a librarian's report of measured leaks, which stays

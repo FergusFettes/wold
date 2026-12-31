@@ -77,7 +77,7 @@ def perch_shares(tan: ArrayLike, middle: float = PERCH_MIDDLE[1]) -> np.ndarray:
 
 def lets_through(rock: Sequence[str], cover: Sequence[str]) -> np.ndarray:
     """Which places, by the names of their rock and of the loose deposit over it, have no layer that holds water up: bare chalk, as `sources.ground.bare_chalk`
-    has it. Chalk lets water down, and 3 % of 201 building pits on it are gleyed within 40 cm, against 56 % on till (experiments/perched_chalk.yaml)."""
+    has it. Chalk lets water down (experiments/perched_chalk.yaml)."""
     if unknown := set(cover) - set(SUPERFICIAL):
         raise ValueError(f"unknown loose deposit {sorted(unknown)}")
     chalk = np.asarray(rock) == "chalk"
