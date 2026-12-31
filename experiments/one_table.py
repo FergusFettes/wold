@@ -2,6 +2,7 @@
 
 uv run python experiments/one_table.py soil     # what leaves each soil and table, by basin and month. No flow. WOLD_RAW_PATH and WOLD_GB_STORE set
 uv run python experiments/one_table.py score    # THE GAUGES
+uv run python experiments/one_table.py after    # looked at after the score
 uv run --with pandas python experiments/one_table.py abroad SPLIT.csv    # told: the 401 rivers of rivers_abroad.py through the same rules
 """
 
@@ -170,6 +171,29 @@ def score() -> None:
     print("measured year over wold's, unscaled, at 10, 50, 90 % of rivers:", {", ".join(k): np.percentile(year / v["bare"].sum(1), [10, 50, 90]).round(2).tolist() for k, v in made.items()})
 
 
+def even_wait(v, days) -> np.ndarray:
+    """`rivers.wait` for water that comes evenly through each month, not all at its start: an average year repeated for ever."""
+    dt = rivers.YEAR_DAYS / 12
+    r = np.exp(-dt / days)
+    first = days / dt * (1 - r) ** 2  # leaves in the next month
+    return (1 - days / dt * (1 - r)) * v + sum(first * r**k * np.roll(v, k + 1, -1) for k in range(12)) / (1 - r**12)
+
+
+def after() -> None:
+    """After the score: does `rivers.wait` wait as long as it says?"""
+    ids, real = er.rivers_of("build")
+    before = {r["id"] for r in csv.DictReader((ROOT / "checks/data/leak_basins.csv").open()) if r["part"] == "build"}
+    new, area = np.array([i not in before for i in ids]), np.array([int(i) // 1000 for i in ids])
+    month = np.eye(12)[:1]
+    print("leaves in its own month:", {d: (round(float(rivers.wait(month, d)[0, 0]), 2), round(float(even_wait(month, d)[0, 0]), 2)) for d in (45.0, 122.0)}, "(rivers.wait, water coming evenly)")
+    for s in SOILS:
+        v = {k: np.load(OUT / f"{s}_{k.replace(' ', '-')}.npz")["scaled"] for k in ("leaves the map's soil", *RULES)}
+        v["45 days, water coming evenly"] = even_wait(v["leaves the map's soil"], 45.0)
+        m = {k: far(x / x.mean(1, keepdims=True), real)[0][new] for k, x in v.items()}
+        print(s, {k: (round(float(np.median(x)), 3), round(float(x.mean()), 3)) for k, x in m.items()})
+        print("  map's rule less 45 days, evenly", np.round(drawn(m["map's rule"] - m["45 days, water coming evenly"], area[new]), 3))
+
+
 def abroad(split: str) -> None:
     import fields_abroad as fa
     import square_table as st
@@ -196,4 +220,4 @@ def abroad(split: str) -> None:
 
 if __name__ == "__main__":
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    {"soil": soil, "score": score, "abroad": abroad}[sys.argv[1]](*sys.argv[2:])
+    {"soil": soil, "score": score, "after": after, "abroad": abroad}[sys.argv[1]](*sys.argv[2:])

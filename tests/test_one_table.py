@@ -53,3 +53,18 @@ def test_a_square_in_two_basins_has_the_land_of_the_smaller(monkeypatch):
     w = np.array([[0.25, 0.25, 0.25, 0.25], [0.0, 0.0, 0.5, 0.5]])
     got = ot.thirst(["a", "b"], w)
     assert np.allclose(got[:2], 1) and np.allclose(got[2:], ot.CROP)
+
+
+def test_an_even_wait_keeps_the_water_and_matches_small_steps():
+    v = soil(0.5)[:3]
+    got = ot.even_wait(v, 45.0)
+    assert np.allclose(got.sum(1), v.sum(1))
+    steps, dt = 200, rivers.YEAR_DAYS / 12
+    r, held, out = np.exp(-dt / steps / 45.0), np.zeros(3), np.zeros((3, 12))
+    for y in range(8):
+        for m in range(12):
+            for _ in range(steps):
+                gone = (held + v[:, m] / steps / 2) * (1 - r)
+                held = held + v[:, m] / steps - gone
+                out[:, m] += gone * (y == 7)
+    assert np.allclose(got, out, rtol=5e-3)

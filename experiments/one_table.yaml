@@ -1,5 +1,5 @@
 # One plain table and an honest soil, or the river map's rule? Slice 16. Label: building
-status: "FROZEN 31 December 2026, before any arm here was run. GO by hillwater for the 195 British build gauges, all opened before. No test or sealed gauge"
+status: "SCORED once, 31 December 2026: the story is WRONG in Britain, months missed. Frozen in af57c1a and 1787c1c before any arm here was run. GO by hillwater for the 195 British build gauges, all opened before. No test or sealed gauge"
 claim: "with the land as it is and rain that passes the soil, wold's own table of 45 days makes the river's year. The map's rule, a share waiting 122 days, was mending a soil under grass that was wrong"
 looked up first:
   engine_flow.yaml, part C, these 195: "on grass, sun evaporation, years scaled: the engine 0.225 and 1.27, the map's rule 0.119 and 1.21. The engine's spring too full, its autumn too empty. The map's rule was fitted to these same gauges, so 0.119 flatters it"
@@ -31,3 +31,30 @@ forecast:  # mine
   bogs: "side_passes is off. Bog rivers are not told apart here"
 abroad, told: "each river's months on the honest soil: 45 days about 0.15, the map's rule about 0.21, and the same year 0.135 stays better"
 year: "cannot be judged where squares are scaled. The score tells the unscaled year"
+result, the 179 never so read:  # each month's miss, middle (mean); winter over summer, times out; within 1.5
+  grass, 45 days: [0.230 (0.329), 1.29, 68 %]
+  grass, map's rule: [0.122 (0.151), 1.23, 78 %]
+  honest, 45 days: [0.198 (0.211), 1.22, 75 %]
+  honest, map's rule: [0.118 (0.136), 1.22, 84 %]
+  same year: [0.144 (0.168), 1.32, 69 %]
+marks: {months: "MISSED, 0.198 for 0.13", winter over summer: "MET, 1.22 and 75 %, just", better than the same year: "MISSED", the story: "WRONG"}
+two by two, the map's rule less wold's 45 days, mean, 90 %: {grass: "-0.177 (-0.260 to -0.111)", honest: "-0.075 (-0.086 to -0.062)", second less first: "+0.102 (+0.040 to +0.182)"}
+says:
+  - "The map's rule helps on both soils, so it was not mending the grass. The two water books do not become one"
+  - "The honest soil does take away over half of the rule's help beside wold's table, and a third beside an even 45 days, which has no rivers run dry. Most of that is in the dry east: under 800 mm, 45 days goes from 0.676 to 0.265 and the map's rule from 0.303 to 0.169. Over 1500 mm the soil changes nothing"
+  - "The best pair is the honest soil with the map's rule: 0.118 for 0.122, and under 800 mm 0.169 for 0.303. The rule was fitted to these gauges on grass, never on this soil"
+  - "check 3.16 does not come within reach by the soil: 0.225 to 0.198 on all 195"
+where it fails: "chalk, as foretold: 0.384 with 45 days, 0.235 by the map. Hills over 1500 mm: 0.204 against 0.101. Rivers with crops over a fifth: 0.203 against 0.162, so the rule's help is smaller there and not gone"
+against_forecast: "months and both honest arms within their ranges; chalk and hills right. The rule helps more on grass than said, -0.18 for -0.10. The story, at 1 in 10, was rightly doubted"
+abroad, told, 401 rivers:
+  months: {honest and 45 days: 0.133, honest and the map's rule: 0.225, grass and 45 days: 0.225, grass and the map's rule: 0.215, same year: 0.135}
+  two by two: "the map's rule less 45 days: on grass -0.010 (-0.023 to +0.004), on the honest soil +0.073 (+0.062 to +0.084)"
+  by land: "Denmark 0.141 for the same year's 0.190. Germany 0.133 for 0.119. Over all, 45 days is worse than the same year by 0.013 in the mean (0.004 to 0.022)"
+  so: "there the story holds, but that is where I found it. British rivers were the test and they say no. The pace of a river is not one number for all lands. Why Britain is quicker is not known"
+found after the score:  # one_table.py after. No mark rests on it
+  what: "rivers.wait puts each month's water in at the month's start. So `45 days` lets 49 % go in its own month, where a store fed evenly lets 27 % go; `122 days` 23 %, not 13 %. Its water waits 32 and 107 days in the mean"
+  proof: "fed evenly, a plain 45 days gives 0.230 and 0.202 on the 179, and wold's own table 0.230 and 0.198. So wold's table does what it says, and nothing else in the engine makes the season late"
+  my third arm: "`45 days on the map's soil` was therefore a wait of about 32 days. It scored 0.154 on grass and 0.137 on the honest soil, better than 45 days on both. By an even 45 days the rule's help is -0.110 and -0.077, so the verdict stands"
+  the map's rule: "its shares and days were fitted with the same sum, so its scores stand. Its 122 days are not to be set beside days from river falls or an engine table"
+  a lead: "British rivers off chalk want their water sooner than a table of 45 days gives it. Seen on these gauges, so it is no test, and no new number is set"
+year: "unscaled, the measured year over wold's in the middle river: 1.10 on grass, 1.06 on the honest soil, a tenth of rivers under 0.79 and a tenth over 1.21. The honest soil's year is not shown to be right"
