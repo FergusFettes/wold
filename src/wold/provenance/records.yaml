@@ -405,7 +405,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: only where a place says it is tight. The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml)
+    how: only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml)
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab, engine.water.over_layer, engine.core._drained, engine.core._drained_back, engine.core._filled_first, engine.core._need, engine.core._evened, engine.core._step_mean]
@@ -495,7 +495,7 @@ rules:
     status: prior
     cite: ''
     read: none
-    how: 'an option, off: a map of tight ground, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml)'
+    how: 'an option, off: a map of what holds rain up, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml)'
     numbers: {1000: mm in a metre}
   water held on a layer in hill soil:
     code: [engine.held.perch_shares, engine.held.lets_through, engine.site.perched]
@@ -847,9 +847,9 @@ rules:
     how: read only as a ratio of two climates
   ground at the start:
     code: [history.start.places]
-    equation: 'one flat piece a square on 0.5 m of soil, texture by drift or rock; tight where T tan(slope) / 2L is less than rain less evaporation'
+    equation: 'one flat piece a square on 0.5 m of soil, texture by drift or rock; it drains too slowly for its rain where T tan(slope) / 2L is less than rain less evaporation'
     status: adapted
-    cite: "Swinnen et al. 2019 for the soil; tight ground from Darcy's law, own"
+    cite: "Swinnen et al. 2019 for the soil; ground too slow for its rain from Darcy's law, own"
     read: source
     how: what bogs start on
   distance to a channel:

@@ -131,7 +131,7 @@ The flow a stream carries varies with the year's weather, by the same proportion
 | till, sandy; clayey | 0.027; 0.0025 | MacDonald et al. 2012, 13 sites; Klinck et al. and Wealthall et al. |
 | chalk, limestone; other sandstone; river mud, peat | 100; 20; 1 and 0.5 | assumed |
 
-Most rock values are medians from pumped boreholes. Boreholes are drilled where water is expected, so these values are probably too high. The Scottish values for loose deposits come from one county, Moray. **Runs of today's water do not use this rule.** Peat grown through time does (8.1), to find ground that rain cannot drain away from. An optional map of watertight subsoils also uses it.
+Most rock values are medians from pumped boreholes. Boreholes are drilled where water is expected, so these values are probably too high. The Scottish values for loose deposits come from one county, Moray. **Runs of today's water do not use this rule.** Peat grown through time does (8.1), to find ground that drains too slowly for its rain. An optional map of ground held up by its subsoil also uses it. The two are different questions, and give different answers on 46 % of squares (`three_tights.yaml`).
 
 **Water rising from below.** Water can rise from the water table to the bottom of the soil, $z$ m above it, at no more than this rate (Gardner 1958):
 

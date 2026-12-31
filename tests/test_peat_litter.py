@@ -139,7 +139,7 @@ def test_grown_peat_is_prepared_and_run_on_one_evaporation(tmp_path, monkeypatch
     a_, b_ = np.load(a), np.load(b)
     assert not a_["p_tight"].any() and b_["p_tight"].all()
     assert "evaporation" not in a_ and str(b_["evaporation"]) == "sun" and (a_["k_pet"] == 60).all() and (b_["k_pet"] == 50).all() and (a_["k_sun"] == 50).all()
-    for path, say in ((a, "tight by warmth"), (b, "one evaporation")):
+    for path, say in ((a, "reckoned by warmth"), (b, "one evaporation")):
         with pytest.raises(ValueError, match=say):
             nation.run(path, "out.npz", "1", "1", "2")
     with pytest.raises(ValueError, match="warmth, sun"):

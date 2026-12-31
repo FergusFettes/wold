@@ -92,7 +92,7 @@ class Places:
     seep_days: np.ndarray | None = None  # storage time of the water held there, draining sideways to the stream's ground
     loose: np.ndarray | None = None  # (places, habitats), mean distance (m) to a channel through loose peat. Zero without loose peat. Needs a floor
     slope: np.ndarray | None = None  # (places, habitats), rise over run of the ground; drains loose peat. Flat if not given
-    tight: np.ndarray | None = None  # (places, habitats), true where what lies under the soil cannot carry the rain away, so that water stands on it. Needs `to_channel`
+    tight: np.ndarray | None = None  # (places, habitats), true on ground that drains too slowly for its rain: what lies under the soil cannot carry it away, so that water stands on it. Needs `to_channel`
     perch: np.ndarray | None = None  # (places, habitats), depth (m) of a layer in the subsoil that lets little water down; 0 for none. Needs `to_channel`
     perch_leak: np.ndarray | None = None  # (places, habitats), mm a day it lets down to the water table
     slab_k: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), sideways conductivity (m a day) of mineral soil over a tight or perched floor; None or NaN takes the texture's own
