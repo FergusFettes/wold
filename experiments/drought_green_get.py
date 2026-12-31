@@ -218,7 +218,7 @@ def pick(rows, good):
 
 
 def _cells(job):
-    """Red and near infrared, as shares of light sent back, at points; NaN outside the scene. A making of 04.00 or later holds 1,000 too much unless the store took it off."""
+    """Red and near infrared, as shares of light sent back, at points; NaN outside the scene. The store took the 1,000 off that makings of 04.00 and later add, also where its own flag says it did not: else red is under 0 on 98 % of cells (drought_green.yaml)."""
     import rasterio
     from pyproj import Transformer
     from rasterio.windows import Window
@@ -229,7 +229,6 @@ def _cells(job):
         return old
     x, y = Transformer.from_crs(28992, row["epsg"], always_xy=True).transform(*pts.T)
     out = np.full((2, len(pts)), np.nan)
-    more = 1000 if (row["base"] or "") >= "04.00" and not row["taken_off"] else 0
     for b, band in enumerate(("red", "nir")):
         for tries in range(4):
             try:
@@ -239,7 +238,7 @@ def _cells(job):
                         q = owner == i
                         c0, r0 = c[q].min(), r[q].min()
                         got = f.read(1, window=Window(c0, r0, np.ptp(c[q]) + 1, np.ptp(r[q]) + 1), boundless=True, fill_value=0).astype(float)
-                        out[b, q] = np.where(got == 0, np.nan, (got - more) / 1e4)[r[q] - r0, c[q] - c0]
+                        out[b, q] = np.where(got == 0, np.nan, got / 1e4)[r[q] - r0, c[q] - c0]
                 break
             except rasterio.errors.RasterioError as e:
                 if tries == 3:

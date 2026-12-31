@@ -26,6 +26,10 @@ seen before the forecast:
   depths: "summer water on heath and rough grass over sand lies at 0.26 to 2.43 m, 5 to 95 %, 1.25 in the middle; 73 % within 1.5 m. Farm grass 0.73 to 1.98, 75 %. So the wells hold few truly dry places, and always saying 'within' is right three times in four"
   the scorer: "finds a planted signal of 0.15 of greenness a metre over noise of 0.06, and does not find one of 0.05. No greenness has been set beside a level"
 
+mended after the forecast and before any level was set beside a greenness:
+  offset: "15 scenes of August and September 2022 are flagged as still holding the 1,000 that newer makings add. Taking it off put red under 0 on 98 % of their cells and near infrared over wood at 0.20 where all other images have 0.29. So the flag is wrong, and nothing is taken off"
+  download: "each scene is kept as it lands, over 8 lines and not 12. The same cells and days"
+
 marks, on grass of both kinds with no clay beneath:
   adds: "once height over water, soil and kind of grass are given, greenness kept still goes with nearer water: rank order 0.2 or more, and its nine-in-ten range over squares above 0"
   use: "a line with greenness kept says 'summer water within 1.5 m' rightly at 0.03 more of the wells than height and soil do"
