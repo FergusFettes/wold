@@ -1,0 +1,401 @@
+bro_id,tube,square,half,x_rd,y_rd,ground_m_nap,screen_top_m,screen_bottom_m,ground,texture,soil
+GMW000000003983,1,06-18,new,163830.0,453500.0,6.41,2.1,2.6,sand,loamy_sand,Kalkloze zandgronden
+GMW000000004165,1,09-19,new,242470.0,494409.0,10.34,1.81,2.31,peaty,sand,Moerige gronden
+GMW000000004166,1,09-19,new,243151.0,495381.0,11.14,1.61,2.11,peaty,loamy_sand,Moerige gronden
+GMW000000004175,1,09-19,new,242405.0,494997.0,11.1,1.76,2.26,peaty,loamy_sand,Veengronden
+GMW000000004194,1,09-19,new,243154.0,494147.0,10.76,1.69,2.19,peaty,sand,Moerige gronden
+GMW000000004195,1,09-19,new,242731.0,495296.0,10.75,1.76,2.26,peaty,sandy_loam,Veengronden
+GMW000000004398,1,08-18,new,206343.1,463167.3,7.31,2.07,3.07,sand,loamy_sand,Podzolgronden
+GMW000000005863,1,10-18,new,251185.0,465661.0,29.23,3.37,3.87,sand,sand,Podzolgronden
+GMW000000005886,1,10-18,new,251502.0,459958.0,33.33,2.37,2.87,sand,sand,Podzolgronden
+GMW000000005887,1,10-18,new,251269.0,459930.0,33.24,2.01,2.51,other,sand,Gedefinieerde associaties
+GMW000000008091,2,04-16,new,104013.27,400328.29,1.9,0.87,1.87,sand,loamy_sand,Podzolgronden
+GMW000000008092,1,04-16,new,104439.41,400237.47,2.92,1.98,2.98,sand,sand,Dikke eerdgronden
+GMW000000008093,1,04-15,new,104016.57,399984.68,1.99,1.27,2.27,sand,loamy_sand,Podzolgronden
+GMW000000008094,1,04-16,new,103577.13,400092.51,3.32,1.98,2.98,sand,loamy_sand,Podzolgronden
+GMW000000008265,1,04-16,new,122177.5,403424.62,6.52,3.3,4.3,sand,sand,Kalkloze zandgronden
+GMW000000009733,1,04-16,new,122180.0,403460.0,6.58,3.18,3.68,sand,sand,Kalkloze zandgronden
+GMW000000009929,1,08-15,new,211539.24,384937.84,20.51,0.26,0.76,sand,sand,Podzolgronden
+GMW000000013051,1,07-14,new,182483.0,369273.0,29.39,1.3,3.3,sand,loamy_sand,Podzolgronden
+GMW000000013055,1,07-14,new,185610.0,363254.0,30.33,2.35,4.35,sand,sand,Kalkloze zandgronden
+GMW000000013057,1,07-14,new,182935.0,365900.0,31.21,1.55,3.55,sand,loamy_sand,Podzolgronden
+GMW000000013059,1,07-14,new,184853.0,368734.0,30.32,1.25,3.25,sand,loamy_sand,Podzolgronden
+GMW000000014773,1,08-19,new,202027.9,492505.1,3.75,2.62,3.62,sand,sand,Podzolgronden
+GMW000000014920,1,06-19,new,167801.0,475159.0,7.7,3.01,4.01,sand,loamy_sand,Kalkloze zandgronden
+GMW000000014962,1,06-16,new,167340.0,418070.0,10.35,2.55,3.05,sand,sand,Kalkloze zandgronden
+GMW000000015001,1,06-19,new,168112.0,479472.0,4.59,2.59,3.59,sand,sand,Kalkloze zandgronden
+GMW000000015675,1,06-19,new,168693.0,477751.0,8.25,3.49,4.49,sand,loamy_sand,Dikke eerdgronden
+GMW000000015782,1,08-19,new,212547.5,495567.6,3.08,2.02,3.02,sand,sand,Kalkloze zandgronden
+GMW000000015797,1,08-19,new,221563.0,491540.8,7.5,1.99,2.99,sand,loamy_sand,Dikke eerdgronden
+GMW000000015801,1,08-19,new,216762.2,490268.3,5.93,1.97,2.97,sand,loamy_sand,Podzolgronden
+GMW000000015825,1,08-19,new,216649.3,487926.8,6.752,2.49,3.49,sand,loamy_sand,Dikke eerdgronden
+GMW000000016381,2,07-15,new,186288.5,390104.0,26.681,0.32,1.32,peaty,loamy_sand,Moerige gronden
+GMW000000016492,1,07-15,new,187952.1,381869.5,29.627,1.3,2.3,peaty,sand,Veengronden
+GMW000000016543,1,07-15,new,187367.1,379080.2,27.61,2.32,3.32,sand,loamy_sand,Kalkloze zandgronden
+GMW000000016552,1,07-15,new,186765.1,380733.9,29.771,1.96,2.96,sand,sand,Podzolgronden
+GMW000000016616,1,07-15,new,190322.0,381582.0,31.52,1.54,2.54,peaty,sand,Veengronden
+GMW000000016617,1,07-15,new,192239.0,378478.0,31.87,1.4,2.4,peaty,loamy_sand,Moerige gronden
+GMW000000016905,1,08-18,new,223383.0,457506.0,12.69,0.99,2.99,river or sea clay,sandy_loam,Rivierkleigronden
+GMW000000017190,1,10-18,new,255172.0,461559.0,36.47,2.28,4.28,sand,sand,Podzolgronden
+GMW000000017288,1,06-16,new,169037.5,408805.7,14.39,3.14,4.14,sand,sand,Kalkloze zandgronden
+GMW000000017299,1,07-15,new,183896.5,394161.3,26.783,1.91,2.91,peaty,loamy_sand,Moerige gronden
+GMW000000017320,1,06-16,new,168595.3,408533.3,10.173,3.35,4.35,sand,sand,Kalkloze zandgronden
+GMW000000017336,1,06-16,new,156341.4,401492.9,8.473,3.34,4.34,sand,sand,Dikke eerdgronden
+GMW000000017342,1,07-15,new,178488.6,383283.0,19.627,1.82,2.82,peaty,loamy_sand,Veengronden
+GMW000000017367,1,06-16,new,168816.0,403316.0,10.37,3.94,4.94,sand,sand,Podzolgronden
+GMW000000017378,1,07-15,new,187655.8,381673.0,30.117,1.54,2.54,peaty,sand,Moerige gronden
+GMW000000017431,1,06-16,new,169043.8,409191.9,14.41,2.91,3.91,sand,sand,Kalkloze zandgronden
+GMW000000017457,1,07-15,new,190769.5,379033.8,31.159,0.67,1.67,sand,sand,Podzolgronden
+GMW000000017463,1,07-15,new,180320.4,383075.9,21.758,2.19,3.19,sand,loamy_sand,Kalkloze zandgronden
+GMW000000017514,1,07-15,new,178859.9,383327.5,20.54,2.01,3.01,peaty,loamy_sand,Moerige gronden
+GMW000000017554,1,07-15,new,187995.0,380736.0,30.046,0.91,1.91,peaty,sand,Veengronden
+GMW000000017556,1,07-14,new,181985.4,372773.0,27.372,2.11,3.11,sand,loamy_sand,Podzolgronden
+GMW000000017562,1,07-15,new,187612.7,389259.7,29.265,0.98,1.98,sand,sand,Podzolgronden
+GMW000000017567,1,07-14,new,181984.9,372774.4,27.362,0.49,1.49,sand,loamy_sand,Podzolgronden
+GMW000000017771,1,04-15,new,112746.0,392005.0,5.04,1.45,1.95,sand,sand,Dikke eerdgronden
+GMW000000017827,1,06-16,new,162696.0,413291.0,6.86,2.36,2.86,sand,sand,Podzolgronden
+GMW000000017829,1,07-14,new,177643.0,373415.0,27.3,2.85,3.35,sand,loamy_sand,Podzolgronden
+GMW000000017970,1,04-15,new,115587.0,398561.0,4.38,2.81,3.81,sand,sand,Podzolgronden
+GMW000000017975,1,04-16,new,123647.0,407562.0,1.36,2.63,3.63,sand,sand,Dikke eerdgronden
+GMW000000017995,1,04-15,new,112747.0,392005.0,5.6,2.03,2.53,sand,sand,Dikke eerdgronden
+GMW000000018013,1,04-16,new,121977.0,404588.0,5.08,2.42,2.92,sand,sand,Dikke eerdgronden
+GMW000000018479,1,09-21,new,230670.0,545919.0,14.36,1.22,2.22,other,loamy_sand,Gedefinieerde associaties
+GMW000000018486,1,08-19,new,222470.0,478858.0,11.59,1.85,2.85,sand,loamy_sand,Podzolgronden
+GMW000000018498,1,09-21,new,239037.0,541192.0,16.83,2.66,3.66,sand,sand,Podzolgronden
+GMW000000018604,1,08-19,new,219030.0,489649.0,6.9,2.28,3.28,sand,loamy_sand,Podzolgronden
+GMW000000018664,1,08-21,new,217993.0,534809.1,4.88,1.36,2.36,peaty,sandy_loam,Veengronden
+GMW000000018793,1,08-19,new,211095.0,476265.0,5.8,1.03,2.03,loam and loess,loam,Leemgronden
+GMW000000018892,1,08-21,new,222417.0,532336.0,8.1,0.69,1.69,other,loamy_sand,Gedefinieerde associaties
+GMW000000018944,1,08-21,new,212864.0,541515.0,5.557,1.09,2.09,sand,sand,Podzolgronden
+GMW000000019597,1,09-19,new,248811.0,483099.2,12.55,2.03,3.03,sand,loamy_sand,Dikke eerdgronden
+GMW000000019599,1,10-18,new,254497.2,464106.5,32.82,1.94,2.94,sand,sand,Podzolgronden
+GMW000000019600,1,10-18,new,253214.4,468247.1,27.68,1.18,2.18,sand,loamy_sand,Kalkloze zandgronden
+GMW000000019626,1,10-18,new,269065.9,473535.7,37.41,2.04,3.04,sand,loamy_sand,Kalkloze zandgronden
+GMW000000019637,1,09-19,new,234316.4,478289.0,12.09,1.5,2.5,sand,loamy_sand,Dikke eerdgronden
+GMW000000019648,1,10-18,new,251505.7,469920.9,24.61,1.7,2.7,sand,sand,Podzolgronden
+GMW000000019650,1,09-19,new,247640.8,494173.7,17.12,1.64,2.64,sand,loamy_sand,Podzolgronden
+GMW000000020410,1,10-18,new,252570.17,465178.66,28.935,1.07,1.57,sand,sand,Podzolgronden
+GMW000000020526,1,10-21,new,251719.0,537260.0,18.76,2.38,3.38,sand,sand,Podzolgronden
+GMW000000020555,1,09-21,new,245791.0,530833.0,15.25,2.96,3.46,sand,sand,Podzolgronden
+GMW000000020567,1,10-21,new,252627.0,534532.0,15.73,3.71,4.71,peaty,sandy_loam,Veengronden
+GMW000000020609,1,10-21,new,252627.0,534532.0,15.68,1.46,2.46,peaty,sandy_loam,Veengronden
+GMW000000020623,1,09-21,new,246974.0,526318.0,12.98,1.92,2.42,sand,loamy_sand,Podzolgronden
+GMW000000020633,1,09-21,new,237952.0,529684.0,15.29,1.91,2.41,peaty,sand,Moerige gronden
+GMW000000020642,1,09-21,new,246497.0,529635.0,14.17,3.03,3.53,sand,sand,Podzolgronden
+GMW000000023795,1,06-18,new,155790.0,457577.0,1.76,1.47,2.47,other,sandy_loam,Gedefinieerde associaties
+GMW000000023850,1,06-18,new,165665.0,455826.0,7.75,0.39,1.39,sand,sand,Podzolgronden
+GMW000000024011,1,06-18,new,154360.0,459085.0,7.24,2.51,3.51,sand,sand,Podzolgronden
+GMW000000025423,1,08-19,new,208570.0,476600.0,5.28,2.8,3.8,sand,loamy_sand,Dikke eerdgronden
+GMW000000026062,1,06-18,new,157880.0,468920.0,1.81,1.92,3.0,peaty,loamy_sand,Moerige gronden
+GMW000000026107,1,06-18,new,159220.0,462753.0,3.963,3.45,4.45,sand,loamy_sand,Kalkloze zandgronden
+GMW000000026190,1,06-18,new,159649.0,451949.0,5.46,2.99,4.99,sand,sand,Kalkloze zandgronden
+GMW000000026448,1,08-19,new,207702.5,478455.8,5.377,1.95,2.95,sand,sand,Podzolgronden
+GMW000000026495,1,08-19,new,215466.7,476969.1,7.991,1.99,2.99,sand,sandy_loam,Kalkloze zandgronden
+GMW000000027385,1,06-18,new,165573.0,461609.0,6.68,0.55,1.55,sand,loamy_sand,Kalkloze zandgronden
+GMW000000027407,1,06-18,new,158520.0,463529.0,2.39,0.82,1.82,sand,loamy_sand,Kalkloze zandgronden
+GMW000000027416,1,06-18,new,165506.0,466032.0,7.15,2.05,3.05,other,sandy_loam,Gedefinieerde associaties
+GMW000000027433,1,06-18,new,168063.0,463677.0,10.28,1.45,2.45,sand,loamy_sand,Dikke eerdgronden
+GMW000000027438,1,08-18,new,206366.0,460193.0,8.05,2.51,3.51,sand,loamy_sand,Podzolgronden
+GMW000000027446,1,06-18,new,165667.0,465978.0,7.16,1.82,2.82,other,sandy_loam,Gedefinieerde associaties
+GMW000000027511,1,06-18,new,163245.0,466264.0,4.46,0.16,1.16,other,sandy_loam,Gedefinieerde associaties
+GMW000000027525,1,08-18,new,206002.0,460702.0,8.62,3.02,4.02,sand,loamy_sand,Podzolgronden
+GMW000000027534,1,05-18,new,147744.0,474481.0,0.02,0.86,1.86,peaty,sandy_loam,Moerige gronden
+GMW000000027538,1,08-18,new,205631.0,457717.0,8.95,2.22,3.22,sand,sand,Podzolgronden
+GMW000000027543,1,08-18,new,206068.0,457924.0,9.12,2.14,3.14,sand,sand,Podzolgronden
+GMW000000029204,1,09-19,new,248986.0,487872.0,16.48,1.76,2.76,sand,loamy_sand,Kalkloze zandgronden
+GMW000000029255,1,06-18,new,163170.0,459128.0,6.08,1.68,2.68,sand,sand,Podzolgronden
+GMW000000029359,1,07-14,new,190969.5,374106.1,32.729,1.58,2.58,sand,sand,Kalkloze zandgronden
+GMW000000029368,1,07-15,new,189440.8,383726.5,30.918,3.23,4.23,peaty,sand,Veengronden
+GMW000000030097,1,08-18,new,204649.0,457147.0,11.1,2.41,3.41,sand,sand,Podzolgronden
+GMW000000030195,1,09-19,new,238116.0,488568.0,9.7,2.0,3.0,peaty,loamy_sand,Moerige gronden
+GMW000000035024,1,07-15,new,190835.0,376418.0,32.01,1.64,2.64,sand,sand,Podzolgronden
+GMW000000039197,1,04-15,new,101761.0,396240.0,6.76,1.4,2.4,sand,sand,Podzolgronden
+GMW000000039278,1,04-15,new,103450.0,395380.0,8.63,3.5,4.5,sand,sand,Podzolgronden
+GMW000000039415,1,08-15,new,210617.0,386765.0,17.26,2.36,3.36,sand,sand,Kalkloze zandgronden
+GMW000000039577,1,04-15,new,102355.0,396214.0,6.8,1.55,3.55,sand,loamy_sand,Kalkloze zandgronden
+GMW000000039628,1,04-15,new,104454.0,395638.0,7.24,0.5,1.5,sand,loamy_sand,Podzolgronden
+GMW000000039811,1,04-15,new,102390.0,397243.0,6.84,4.0,5.0,sand,sand,Podzolgronden
+GMW000000039913,1,06-16,new,155422.0,413637.0,5.07,2.52,3.52,sand,sand,Kalkloze zandgronden
+GMW000000040314,1,04-15,new,104373.0,397037.0,9.06,1.5,2.5,sand,loamy_sand,Dikke eerdgronden
+GMW000000040489,1,08-19,new,220148.0,491989.1,10.51,1.67,2.67,sand,sand,Podzolgronden
+GMW000000040497,1,09-19,new,225503.0,493547.0,7.09,1.6,2.6,sand,sand,Podzolgronden
+GMW000000040531,1,08-21,new,205322.0,540078.0,3.78,2.99,3.99,sand,loamy_sand,Podzolgronden
+GMW000000040557,1,09-21,new,231424.6,532918.3,13.882,2.99,3.99,sand,loamy_sand,Podzolgronden
+GMW000000040559,1,09-21,new,231631.1,532584.7,12.541,3.93,4.93,other,loamy_sand,Gedefinieerde associaties
+GMW000000040938,1,09-19,new,234740.0,482420.0,9.4,2.1,2.1,sand,loamy_sand,Kalkloze zandgronden
+GMW000000040941,1,09-19,new,237420.0,489540.0,9.95,2.78,3.78,peaty,loamy_sand,Moerige gronden
+GMW000000040942,1,08-19,new,220492.3,492775.0,6.727,3.19,4.19,sand,sand,Podzolgronden
+GMW000000040949,1,08-19,new,217010.0,483690.0,7.74,2.3,3.3,sand,loamy_sand,Podzolgronden
+GMW000000041019,1,09-19,new,246162.6,490160.1,13.3,3.08,4.08,sand,sand,Podzolgronden
+GMW000000041148,1,09-19,new,247687.4,493655.8,16.46,1.43,1.93,other,loamy_sand,Gedefinieerde associaties
+GMW000000041149,1,09-19,new,247687.4,493655.8,16.8,2.61,3.61,other,loamy_sand,Gedefinieerde associaties
+GMW000000041183,1,10-18,new,256764.0,461687.0,37.01,1.19,1.69,sand,sand,Podzolgronden
+GMW000000041238,1,10-18,new,252577.1,468378.6,27.39,2.09,3.09,sand,loamy_sand,Kalkloze zandgronden
+GMW000000041497,1,09-19,new,247424.0,491674.0,15.5,1.54,2.54,sand,sand,Podzolgronden
+GMW000000041502,1,09-19,new,236229.0,491462.0,8.48,1.24,2.24,peaty,loamy_sand,Moerige gronden
+GMW000000041552,1,10-18,new,256063.4,466554.4,35.32,1.7,2.7,sand,sand,Podzolgronden
+GMW000000041563,1,09-19,new,238412.0,484618.0,8.55,0.77,1.77,peaty,sandy_loam,Veengronden
+GMW000000041813,1,08-21,new,212591.0,548717.0,6.95,2.8,3.8,sand,sand,Podzolgronden
+GMW000000041817,1,08-21,new,204544.0,546483.0,3.01,1.46,2.46,sand,sand,Podzolgronden
+GMW000000042862,1,08-19,new,212427.0,482642.0,4.9,2.93,3.93,sand,sand,Podzolgronden
+GMW000000042871,1,09-19,new,237453.0,489569.0,9.76,2.34,2.84,peaty,loamy_sand,Moerige gronden
+GMW000000042902,1,09-19,new,232176.0,485259.0,9.35,2.99,3.99,sand,sand,Podzolgronden
+GMW000000043003,1,08-18,new,216134.0,472891.0,8.69,2.18,3.18,sand,sandy_loam,Kalkloze zandgronden
+GMW000000045506,1,08-15,new,205337.0,396571.0,17.3,2.9,3.9,sand,sand,Podzolgronden
+GMW000000046513,1,06-18,new,161619.0,467857.0,3.39,2.11,3.11,sand,loamy_sand,Kalkloze zandgronden
+GMW000000046533,1,06-18,new,160302.0,470301.0,0.903,1.6,2.6,sand,loamy_sand,Dikke eerdgronden
+GMW000000046535,1,06-18,new,162738.0,466917.0,4.12,1.83,2.83,other,loamy_sand,Gedefinieerde associaties
+GMW000000046539,1,06-18,new,161660.0,465172.0,4.2,3.0,4.0,sand,loamy_sand,Kalkloze zandgronden
+GMW000000046548,1,06-18,new,162808.0,471029.0,1.75,2.23,3.23,sand,sandy_loam,Kalkloze zandgronden
+GMW000000050382,1,09-19,new,233640.0,481250.0,9.12,3.5,4.0,sand,loamy_sand,Kalkloze zandgronden
+GMW000000051153,1,08-18,new,204996.0,472388.0,6.9,2.0,3.0,sand,loamy_sand,Dikke eerdgronden
+GMW000000051160,1,08-18,new,202464.0,469519.0,5.9,2.0,3.0,sand,loamy_sand,Kalkloze zandgronden
+GMW000000053595,1,09-21,new,230570.0,540100.0,13.46,2.55,3.05,sand,sand,Podzolgronden
+GMW000000053656,1,08-21,new,218440.0,535780.0,5.55,1.6,2.1,peaty,sandy_loam,Veengronden
+GMW000000054013,1,10-21,new,262360.0,542120.0,11.51,2.25,2.75,peaty,loamy_sand,Moerige gronden
+GMW000000054262,1,08-19,new,212160.0,475850.0,6.47,3.91,4.91,sand,loamy_sand,Podzolgronden
+GMW000000054947,1,08-18,new,220180.0,470020.0,11.31,3.3,3.8,sand,sand,Podzolgronden
+GMW000000055063,1,10-18,new,267420.0,473070.0,36.21,1.46,1.96,sand,loamy_sand,Kalkloze zandgronden
+GMW000000056743,1,07-14,new,198360.0,365380.0,28.09,1.92,2.92,sand,loamy_sand,Kalkloze zandgronden
+GMW000000056813,1,08-15,new,202960.0,391840.0,17.52,2.81,3.31,sand,loamy_sand,Dikke eerdgronden
+GMW000000056834,1,08-15,new,208310.0,396580.0,18.87,2.21,2.71,sand,sand,Podzolgronden
+GMW000000056860,1,08-15,new,200400.0,395540.0,17.15,2.4,2.9,sand,loamy_sand,Dikke eerdgronden
+GMW000000057694,1,07-14,new,193289.15,371283.96,33.05,3.04,4.04,sand,loamy_sand,Podzolgronden
+GMW000000057876,1,08-15,new,204734.13,389686.23,18.94,2.56,3.06,sand,sand,Kalkloze zandgronden
+GMW000000057936,1,08-15,new,203050.75,392317.44,17.02,2.98,3.98,sand,loamy_sand,Dikke eerdgronden
+GMW000000057984,1,07-15,new,190797.72,391573.63,28.69,2.16,2.66,sand,sand,Kalkloze zandgronden
+GMW000000058037,1,08-15,new,200705.91,388745.85,23.51,2.87,3.87,sand,sand,Podzolgronden
+GMW000000058251,1,04-15,new,123189.0,399457.0,9.07,3.96,4.96,sand,sand,Podzolgronden
+GMW000000058530,1,06-16,new,152431.45,413038.35,3.88,2.39,3.39,sand,sand,Dikke eerdgronden
+GMW000000058544,1,06-16,new,155397.17,416452.23,3.541,2.52,3.52,sand,loamy_sand,Kalkloze zandgronden
+GMW000000058559,1,06-16,new,152118.6,410190.53,3.494,2.09,3.09,sand,sand,Kalkloze zandgronden
+GMW000000059105,1,08-15,new,203031.06,389337.133,20.46,2.43,3.43,other,loamy_sand,Gedefinieerde associaties
+GMW000000061038,1,04-16,new,123360.0,406420.0,2.66,1.54,2.04,sand,sand,Dikke eerdgronden
+GMW000000063197,1,06-16,new,172591.2,420516.1,8.0,2.95,3.95,sand,loamy_sand,Dikke eerdgronden
+GMW000000063346,1,09-19,new,229026.39,477937.1,14.25,3.85,4.85,sand,loamy_sand,Dikke eerdgronden
+GMW000000063348,1,09-19,new,228945.06,483306.55,10.0,0.57,2.57,peaty,loamy_sand,Moerige gronden
+GMW000000063630,1,10-18,new,255945.65,473773.99,31.23,2.14,3.14,sand,sand,Podzolgronden
+GMW000000063642,1,09-19,new,237869.15,481813.82,8.13,0.1,0.5,peaty,loamy_sand,Moerige gronden
+GMW000000063667,1,09-19,new,232880.29,482602.93,8.68,1.44,2.44,other,sandy_loam,Gedefinieerde associaties
+GMW000000063760,1,09-19,new,225900.157,495623.764,6.6,1.92,2.92,sand,sand,Podzolgronden
+GMW000000063802,1,08-19,new,221967.31,478782.82,11.21,2.78,3.78,sand,loamy_sand,Podzolgronden
+GMW000000063807,1,08-19,new,220184.12,479179.45,8.92,3.02,4.02,sand,loamy_sand,Kalkloze zandgronden
+GMW000000063919,1,09-19,new,232926.0,484474.0,9.55,3.4,4.2,sand,sand,Podzolgronden
+GMW000000064399,1,07-15,new,196595.8,395869.6,19.53,3.01,4.01,sand,sand,Kalkloze zandgronden
+GMW000000065418,1,09-21,new,249130.0,548140.0,12.44,0.91,1.91,peaty,loamy_sand,Moerige gronden
+GMW000000065419,1,10-21,new,253900.0,548120.0,9.32,2.04,2.54,peaty,silt_loam,Veengronden
+GMW000000065435,1,10-21,new,264340.0,547280.0,9.07,1.5,2.0,peaty,loamy_sand,Moerige gronden
+GMW000000065445,1,10-21,new,262330.0,542900.0,10.7,1.26,1.76,peaty,loamy_sand,Moerige gronden
+GMW000000065456,1,10-21,new,262050.0,541630.0,10.95,2.27,2.77,peaty,loamy_sand,Moerige gronden
+GMW000000065460,1,10-21,new,263800.0,536940.0,13.4,1.67,2.17,peaty,loamy_sand,Moerige gronden
+GMW000000065465,1,10-21,new,264140.0,534920.0,13.57,1.87,2.37,peaty,loamy_sand,Moerige gronden
+GMW000000065467,1,10-21,new,262170.0,536240.0,12.98,1.32,1.82,peaty,loamy_sand,Veengronden
+GMW000000065473,1,10-21,new,265400.0,529100.0,15.8,1.4,1.9,peaty,loamy_sand,Moerige gronden
+GMW000000065475,1,10-21,new,266540.0,528740.0,16.45,2.26,2.76,peaty,sand,Veengronden
+GMW000000065793,1,09-19,new,237660.0,479270.0,10.16,2.48,2.98,sand,loamy_sand,Kalkloze zandgronden
+GMW000000065798,1,09-19,new,237250.0,482440.0,9.66,2.24,3.24,sand,loamy_sand,Dikke eerdgronden
+GMW000000065813,1,09-19,new,246710.0,495380.0,15.29,1.96,2.96,peaty,sand,Moerige gronden
+GMW000000066214,1,09-21,new,236095.0,540990.0,15.34,1.59,2.09,sand,sand,Podzolgronden
+GMW000000066582,1,07-14,new,195200.0,367790.0,31.0,2.42,2.92,sand,sand,Podzolgronden
+GMW000000066583,1,07-14,new,194363.0,373914.0,33.95,2.35,2.85,sand,sand,Podzolgronden
+GMW000000066807,1,06-16,new,162690.0,413260.0,6.07,1.57,2.07,sand,sand,Kalkloze zandgronden
+GMW000000066820,1,06-16,new,166720.0,404460.0,9.16,1.56,2.06,sand,sand,Kalkloze zandgronden
+GMW000000067031,1,07-15,new,185070.0,380450.0,28.22,2.4,3.4,sand,sand,Dikke eerdgronden
+GMW000000067080,1,07-12,new,190145.0,315769.0,85.81,3.63,4.63,river or sea clay,loam,Rivierkleigronden
+GMW000000067081,1,07-15,new,188440.0,376060.0,30.47,2.0,3.0,sand,sand,Dikke eerdgronden
+GMW000000067223,1,07-14,new,184000.0,372420.0,28.57,2.6,3.1,peaty,loamy_sand,Moerige gronden
+GMW000000067940,1,08-21,new,218690.0,548850.0,9.34,1.08,1.58,sand,sand,Kalkloze zandgronden
+GMW000000067943,1,08-21,new,216960.0,548680.0,8.42,3.07,3.57,peaty,loamy_sand,Moerige gronden
+GMW000000067955,1,08-21,new,219150.0,544650.0,9.87,2.51,3.01,sand,sand,Podzolgronden
+GMW000000067958,1,08-21,new,218900.0,545150.0,10.11,2.52,3.02,sand,sand,Podzolgronden
+GMW000000067960,1,08-21,new,216340.0,545350.0,9.14,2.54,3.04,sand,sand,Podzolgronden
+GMW000000067961,1,08-21,new,216060.0,546110.0,9.6,2.64,3.14,sand,sand,Podzolgronden
+GMW000000068016,1,08-21,new,212343.0,542459.0,4.97,1.41,1.91,sand,loamy_sand,Kalkloze zandgronden
+GMW000000068056,1,08-21,new,203860.0,536200.0,1.18,2.27,2.67,sand,sand,Podzolgronden
+GMW000000068125,1,09-21,new,227260.0,537550.0,13.19,0.65,1.35,other,sand,Gedefinieerde associaties
+GMW000000068156,1,09-21,new,225419.0,538144.0,15.24,1.3,1.8,other,sand,Gedefinieerde associaties
+GMW000000068161,1,09-21,new,225449.0,538505.0,13.86,0.46,0.96,sand,sand,Podzolgronden
+GMW000000068184,1,06-16,new,170650.0,418440.0,9.99,1.19,1.69,sand,sand,Kalkloze zandgronden
+GMW000000068254,1,09-21,new,238973.0,546888.0,16.23,1.48,1.98,sand,loamy_sand,Kalkloze zandgronden
+GMW000000068262,3,09-21,new,238425.0,547150.0,14.25,0.02,0.32,peaty,sandy_loam,Veengronden
+GMW000000068548,1,08-21,new,216150.0,545720.0,9.61,2.51,3.01,sand,sand,Podzolgronden
+GMW000000068564,1,08-21,new,212640.0,542205.0,5.63,0.93,1.37,sand,sand,Podzolgronden
+GMW000000068705,1,06-16,new,167500.0,415550.0,16.36,3.35,3.85,sand,sand,Podzolgronden
+GMW000000068768,1,06-16,new,170655.0,418500.0,10.05,1.28,1.78,sand,sand,Kalkloze zandgronden
+GMW000000068862,1,06-18,new,158457.0,451095.0,6.91,1.8,2.33,sand,sand,Kalkloze zandgronden
+GMW000000068910,1,09-19,new,237840.0,482045.0,7.95,2.86,3.06,peaty,loamy_sand,Moerige gronden
+GMW000000068930,1,09-19,new,237840.0,481830.0,8.06,2.85,3.05,peaty,loamy_sand,Moerige gronden
+GMW000000068999,1,08-18,new,202258.0,452320.0,6.69,2.0,2.5,sand,loamy_sand,Podzolgronden
+GMW000000069693,1,10-18,new,251060.0,460010.0,33.55,2.21,2.71,other,sand,Gedefinieerde associaties
+GMW000000069700,1,10-18,new,251060.0,460060.0,34.03,0.74,1.24,sand,sand,Podzolgronden
+GMW000000070196,1,07-15,new,189800.0,381294.0,30.47,1.1,1.6,peaty,sand,Veengronden
+GMW000000070216,1,07-15,new,188680.0,388930.0,29.51,1.31,1.59,peaty,sand,Veengronden
+GMW000000070296,1,04-15,new,114500.0,390220.0,7.38,3.04,3.14,sand,sand,Kalkloze zandgronden
+GMW000000070297,1,04-15,new,114790.0,389980.0,6.95,1.06,1.49,sand,sand,Podzolgronden
+GMW000000070328,1,04-15,new,110732.0,396596.0,1.94,0.65,1.65,sand,sand,Dikke eerdgronden
+GMW000000070388,1,04-15,new,122688.0,390226.0,21.99,0.61,0.89,sand,sand,Podzolgronden
+GMW000000070576,1,07-15,new,183590.0,394370.0,26.6,1.68,1.96,sand,sand,Podzolgronden
+GMW000000070587,1,07-15,new,199870.0,388260.0,22.23,0.81,1.01,sand,loamy_sand,Kalkloze zandgronden
+GMW000000070705,1,07-15,new,189805.0,382376.0,31.07,3.57,4.07,peaty,sand,Veengronden
+GMW000000070838,1,07-15,new,199130.0,381360.0,26.07,0.88,1.13,peaty,loamy_sand,Moerige gronden
+GMW000000070855,1,07-15,new,197730.0,376960.0,28.52,2.17,2.43,peaty,loamy_sand,Moerige gronden
+GMW000000070876,2,07-15,new,192613.0,380883.0,32.57,0.97,1.27,sand,sand,Podzolgronden
+GMW000000070881,2,07-15,new,193284.0,379581.0,32.76,0.99,1.29,sand,sand,Podzolgronden
+GMW000000070882,2,07-15,new,193195.0,379525.0,33.36,1.22,1.52,sand,sand,Podzolgronden
+GMW000000071167,1,07-14,new,188930.0,369480.0,28.05,0.59,0.89,peaty,loamy_sand,Veengronden
+GMW000000071169,1,07-14,new,189230.0,369430.0,28.36,1.32,1.82,peaty,loamy_sand,Veengronden
+GMW000000071205,1,07-14,new,184030.0,370920.0,28.68,2.63,3.13,sand,loamy_sand,Podzolgronden
+GMW000000071209,1,07-14,new,183670.0,374820.0,26.74,2.2,3.2,peaty,sand,Veengronden
+GMW000000071221,1,07-14,new,185050.0,371240.0,30.5,3.31,4.31,sand,loamy_sand,Podzolgronden
+GMW000000071237,1,07-14,new,183800.0,371050.0,28.26,1.63,2.63,sand,loamy_sand,Podzolgronden
+GMW000000071256,1,07-14,new,188135.0,368960.0,28.39,1.45,1.7,peaty,loamy_sand,Moerige gronden
+GMW000000071277,1,07-14,new,197930.0,366980.0,29.04,2.52,3.1,loam and loess,loam,Leemgronden
+GMW000000071304,2,07-14,new,190712.0,374710.0,32.49,0.99,1.49,sand,sand,Podzolgronden
+GMW000000071312,1,07-14,new,191080.0,374600.0,32.54,1.24,1.51,sand,sand,Podzolgronden
+GMW000000071313,1,07-14,new,191530.0,374960.0,32.93,1.08,1.36,sand,loamy_sand,Kalkloze zandgronden
+GMW000000071999,2,09-21,new,225048.0,534178.0,10.93,1.54,2.04,other,sand,Gedefinieerde associaties
+GMW000000072143,1,09-21,new,225314.0,534967.0,11.35,0.45,0.95,sand,loamy_sand,Podzolgronden
+GMW000000072160,1,08-21,new,224654.0,533685.0,10.2,1.65,2.15,peaty,loamy_sand,Moerige gronden
+GMW000000072175,1,09-21,new,225407.0,537154.0,13.34,0.3,0.8,sand,sand,Kalkloze zandgronden
+GMW000000072177,1,09-21,new,225411.0,537177.0,12.75,0.25,0.75,sand,sand,Kalkloze zandgronden
+GMW000000072187,1,08-21,new,224875.0,534260.0,10.14,1.55,2.05,peaty,loamy_sand,Moerige gronden
+GMW000000072189,1,08-21,new,224524.0,533784.0,9.6,1.58,2.08,peaty,loamy_sand,Moerige gronden
+GMW000000072191,1,09-21,new,225607.0,536769.0,11.56,0.82,1.32,other,sand,Gedefinieerde associaties
+GMW000000072206,1,08-21,new,223774.0,528750.0,8.88,1.03,1.53,peaty,loamy_sand,Moerige gronden
+GMW000000072394,1,09-21,new,244992.0,548990.0,15.03,1.15,1.65,peaty,sandy_loam,Veengronden
+GMW000000072528,1,10-21,new,263040.0,530740.0,19.02,0.82,0.92,peaty,sand,Veengronden
+GMW000000072575,1,10-21,new,262780.0,531940.0,18.62,0.9,1.9,peaty,sand,Veengronden
+GMW000000072581,1,10-21,new,265443.0,531423.0,15.89,0.49,1.49,peaty,sand,Veengronden
+GMW000000072583,1,10-21,new,264920.0,531791.0,17.56,0.87,1.87,peaty,sand,Veengronden
+GMW000000072584,1,10-21,new,264658.0,531411.0,17.14,0.9,1.9,peaty,sand,Veengronden
+GMW000000073915,1,07-15,new,186379.591,389974.699,27.278,2.4,3.4,peaty,loamy_sand,Moerige gronden
+GMW000000073954,1,07-15,new,189150.43,383116.872,30.402,0.95,1.95,peaty,sand,Veengronden
+GMW000000073972,1,07-14,new,183726.0,374756.0,26.3,1.41,2.41,peaty,sand,Veengronden
+GMW000000073987,1,07-15,new,181380.505,381938.792,22.196,1.6,2.6,sand,loamy_sand,Kalkloze zandgronden
+GMW000000074004,1,07-15,new,180038.98,390926.17,22.14,3.89,4.89,sand,sand,Kalkloze zandgronden
+GMW000000074258,1,09-21,new,235390.0,532310.0,15.42,0.62,1.12,sand,sand,Podzolgronden
+GMW000000074259,1,09-21,new,235390.0,532310.0,15.42,0.48,0.98,sand,sand,Podzolgronden
+GMW000000074376,1,08-19,new,218092.0,493122.0,5.36,2.56,3.06,sand,loamy_sand,Kalkloze zandgronden
+GMW000000074401,1,08-19,new,221732.0,482878.0,11.32,0.41,0.91,sand,sand,Podzolgronden
+GMW000000074479,1,08-18,new,216175.0,471520.0,7.77,0.71,1.21,sand,loamy_sand,Kalkloze zandgronden
+GMW000000074566,1,08-18,new,205662.0,457801.0,8.89,2.01,3.01,sand,sand,Podzolgronden
+GMW000000074572,1,08-18,new,203340.0,454455.0,11.71,1.04,2.04,sand,loamy_sand,Kalkloze zandgronden
+GMW000000074585,1,06-18,new,163350.0,467025.0,4.38,0.35,0.85,other,sandy_loam,Gedefinieerde associaties
+GMW000000074588,1,06-18,new,162348.0,466238.0,3.73,0.39,0.89,other,loamy_sand,Gedefinieerde associaties
+GMW000000074591,1,06-18,new,165057.0,472821.0,1.86,1.13,1.63,sand,sand,Dikke eerdgronden
+GMW000000074595,1,06-18,new,164680.0,472025.0,1.98,0.51,1.01,sand,loamy_sand,Dikke eerdgronden
+GMW000000075792,1,07-15,new,181295.0,396420.0,23.2,2.12,2.62,sand,sand,Podzolgronden
+GMW000000075795,1,07-15,new,185646.0,392931.0,27.58,0.84,1.84,sand,sand,Podzolgronden
+GMW000000076160,1,07-12,new,184605.0,309040.0,128.69,0.98,1.48,loam and loess,loam,Leemgronden
+GMW000000076165,1,07-12,new,194406.0,308885.0,126.52,1.03,1.48,other,silt_loam,Gedefinieerde associaties
+GMW000000076199,2,07-12,new,183981.0,308569.0,125.91,0.95,1.45,other,silt_loam,Gedefinieerde associaties
+GMW000000077562,1,08-21,new,213968.0,536135.0,4.53,0.0,0.5,peaty,loamy_sand,Moerige gronden
+GMW000000077563,1,08-21,new,213968.0,536135.0,4.57,0.07,0.57,peaty,loamy_sand,Moerige gronden
+GMW000000077585,2,08-21,new,214625.0,535770.0,4.88,0.95,1.45,peaty,sand,Moerige gronden
+GMW000000077671,1,09-21,new,237351.0,533055.0,17.34,2.99,3.99,sand,sand,Podzolgronden
+GMW000000077769,1,09-21,new,246210.0,530675.0,13.53,0.45,1.45,peaty,loamy_sand,Moerige gronden
+GMW000000077770,1,09-21,new,246210.0,530675.0,13.36,0.38,1.38,peaty,loamy_sand,Moerige gronden
+GMW000000077829,1,09-21,new,245894.0,530435.0,13.47,1.14,1.64,peaty,loamy_sand,Moerige gronden
+GMW000000077968,1,08-21,new,220360.0,534090.0,8.84,0.74,1.74,sand,sand,Podzolgronden
+GMW000000079122,1,06-19,new,169663.0,475320.0,13.8,3.4,4.4,sand,loamy_sand,Dikke eerdgronden
+GMW000000079710,1,06-18,new,165830.0,462508.0,6.42,0.5,1.0,sand,loamy_sand,Kalkloze zandgronden
+GMW000000079736,1,08-19,new,201084.0,489752.0,3.92,3.58,4.58,sand,loamy_sand,Dikke eerdgronden
+GMW000000080535,1,08-21,new,222024.0,531777.0,7.46,3.07,4.07,other,loamy_sand,Gedefinieerde associaties
+GMW000000080559,1,08-21,new,221378.0,539254.0,8.05,1.12,2.12,peaty,loamy_sand,Moerige gronden
+GMW000000080572,1,08-21,new,218885.0,537110.0,6.25,1.38,2.38,peaty,sandy_loam,Veengronden
+GMW000000080576,1,08-21,new,214466.0,547708.0,8.38,2.41,3.41,peaty,sand,Moerige gronden
+GMW000000080586,1,08-21,new,218555.0,537930.0,6.23,1.32,2.32,sand,loamy_sand,Kalkloze zandgronden
+GMW000000080592,1,08-21,new,220825.0,548555.0,10.63,2.12,3.12,sand,sand,Podzolgronden
+GMW000000080606,1,08-21,new,222013.0,532355.0,8.55,2.15,3.15,sand,sand,Podzolgronden
+GMW000000080692,1,09-21,new,236027.0,538459.9,15.45,0.86,1.86,sand,loamy_sand,Podzolgronden
+GMW000000080795,1,08-21,new,222036.0,531787.0,7.35,1.4,2.4,other,loamy_sand,Gedefinieerde associaties
+GMW000000080848,1,08-21,new,213274.0,544695.0,6.74,0.97,1.97,sand,loamy_sand,Kalkloze zandgronden
+GMW000000081396,1,08-15,new,201207.0,387401.0,20.4,1.5,2.5,other,loamy_sand,Gedefinieerde associaties
+GMW000000081504,1,08-15,new,201192.0,389094.0,21.2,1.2,1.8,sand,loamy_sand,Podzolgronden
+GMW000000081582,1,08-15,new,203029.0,389337.0,20.5,1.8,2.85,other,loamy_sand,Gedefinieerde associaties
+GMW000000083850,1,09-19,new,240016.0,480513.0,10.29,2.74,3.74,sand,sandy_loam,Kalkloze zandgronden
+GMW000000083889,1,09-19,new,240744.0,478705.0,9.984,1.92,2.92,sand,loamy_sand,Kalkloze zandgronden
+GMW000000087370,1,08-15,new,201185.0,383005.0,23.82,2.0,4.0,sand,loamy_sand,Dikke eerdgronden
+GMW000000087510,1,07-15,new,197000.0,385160.0,28.9,2.77,3.77,sand,sand,Kalkloze zandgronden
+GMW000000087662,1,10-18,new,251970.0,472040.0,24.51,2.5,3.5,sand,sand,Podzolgronden
+GMW000000087669,1,10-18,new,251331.0,471567.0,22.86,2.0,4.0,sand,sand,Podzolgronden
+GMW000000087719,1,10-18,new,251710.0,472030.0,23.25,2.5,3.5,sand,sand,Podzolgronden
+GMW000000089285,1,04-15,new,115820.0,381523.0,15.33,0.58,1.08,sand,sand,Kalkloze zandgronden
+GMW000000089286,1,04-15,new,115528.0,381661.0,14.68,1.15,1.35,sand,sand,Kalkloze zandgronden
+GMW000000089397,1,07-14,new,184149.0,374477.0,27.71,2.0,3.0,peaty,loamy_sand,Moerige gronden
+GMW000000090310,1,06-16,new,162710.0,419260.0,5.43,2.55,3.05,sand,sand,Podzolgronden
+GMW000000090871,1,09-19,new,236833.4,479255.6,9.2,2.53,4.53,other,loamy_sand,Gedefinieerde associaties
+GMW000000091479,1,07-15,new,199700.17,388579.71,21.72,1.13,1.63,peaty,loamy_sand,Veengronden
+GMW000000091485,1,07-12,new,193750.52,323129.77,78.68,0.5,1.0,river or sea clay,sandy_loam,Rivierkleigronden
+GMW000000091933,1,08-18,new,211379.0,468246.0,7.97,2.83,3.83,sand,sand,Podzolgronden
+GMW000000092132,1,07-14,new,182095.94,364467.5,30.7,2.94,3.94,sand,loamy_sand,Dikke eerdgronden
+GMW000000092573,1,08-15,new,212624.9,387661.43,18.77,0.66,1.16,sand,loamy_sand,Kalkloze zandgronden
+GMW000000092574,1,08-15,new,210538.06,384749.69,16.44,0.7,1.2,sand,sand,Kalkloze zandgronden
+GMW000000092575,1,08-15,new,211361.06,384012.14,21.69,0.79,1.29,sand,sand,Podzolgronden
+GMW000000092600,1,07-12,new,185779.22,322002.41,103.26,0.66,1.16,loam and loess,loam,Leemgronden
+GMW000000092617,1,07-14,new,180219.49,361472.45,27.94,0.71,1.21,peaty,loamy_sand,Moerige gronden
+GMW000000092620,1,07-14,new,195188.16,362618.92,19.62,1.51,2.51,other,sandy_loam,Gedefinieerde associaties
+GMW000000092626,1,08-15,new,206437.25,396703.41,18.63,0.42,0.92,sand,sand,Kalkloze zandgronden
+GMW000000092628,1,07-15,new,192843.86,379357.15,32.45,0.73,1.23,sand,sand,Podzolgronden
+GMW000000092632,1,07-14,new,192716.41,361527.8,23.45,0.77,1.27,other,sandy_loam,Gedefinieerde associaties
+GMW000000092639,1,07-14,new,178830.97,360495.09,27.85,0.72,1.22,peaty,loamy_sand,Veengronden
+GMW000000092656,1,07-12,new,184046.09,308485.17,118.44,0.74,1.24,loam and loess,loam,Leemgronden
+GMW000000092658,1,07-14,new,197562.46,352515.14,20.52,0.77,1.27,river or sea clay,sandy_loam,Rivierkleigronden
+GMW000000092683,1,07-14,new,184984.28,372722.9,28.16,0.99,1.49,peaty,loamy_sand,Moerige gronden
+GMW000000092684,1,07-14,new,185178.64,371868.54,28.41,0.88,1.38,peaty,loamy_sand,Moerige gronden
+GMW000000092695,1,07-14,new,196931.11,351867.4,20.9,0.69,1.19,other,sandy_loam,Gedefinieerde associaties
+GMW000000092729,1,07-14,new,195298.49,362786.22,19.83,2.02,3.02,other,sandy_loam,Gedefinieerde associaties
+GMW000000092741,1,08-15,new,207707.8,395412.92,17.96,0.5,1.0,sand,sand,Podzolgronden
+GMW000000092750,1,07-15,new,192789.58,378261.58,31.98,0.63,1.13,peaty,sand,Veengronden
+GMW000000092752,1,07-14,new,178874.6,361071.57,28.42,0.78,1.28,peaty,loamy_sand,Veengronden
+GMW000000092753,1,07-14,new,179522.22,360639.34,27.82,0.78,1.28,peaty,loamy_sand,Veengronden
+GMW000000092754,1,07-14,new,187754.29,368984.98,30.06,0.58,1.08,peaty,loamy_sand,Moerige gronden
+GMW000000092755,1,07-14,new,188126.3,368997.5,28.29,0.63,1.13,peaty,loamy_sand,Moerige gronden
+GMW000000092756,1,07-14,new,189362.63,369289.46,28.22,1.03,1.48,peaty,loamy_sand,Veengronden
+GMW000000092785,1,08-15,new,211895.9,386895.21,20.42,0.7,1.2,sand,sand,Podzolgronden
+GMW000000092789,1,08-15,new,211182.96,385297.41,21.99,0.75,1.25,sand,sand,Podzolgronden
+GMW000000092794,1,07-14,new,182291.46,363357.58,28.79,0.69,1.19,sand,sand,Podzolgronden
+GMW000000092801,1,07-14,new,183932.58,364549.46,28.29,0.11,0.61,peaty,loamy_sand,Moerige gronden
+GMW000000092821,1,07-14,new,186276.83,365380.81,29.12,1.21,1.71,peaty,loamy_sand,Moerige gronden
+GMW000000094720,1,09-21,new,245150.0,535900.0,18.4,3.6,4.6,sand,loamy_sand,Podzolgronden
+GMW000000094755,1,09-19,new,247000.0,481700.0,14.64,1.9,2.4,sand,loamy_sand,Dikke eerdgronden
+GMW000000094800,1,09-19,new,244010.0,485310.0,11.18,2.34,3.34,sand,sand,Podzolgronden
+GMW000000094846,1,09-21,new,236764.0,542087.0,15.23,2.25,3.25,sand,sand,Podzolgronden
+GMW000000094851,1,09-21,new,236493.0,542012.0,15.35,2.07,3.07,sand,loamy_sand,Podzolgronden
+GMW000000094895,1,09-19,new,242830.0,479120.0,13.99,2.47,2.97,sand,sand,Podzolgronden
+GMW000000094917,1,10-18,new,251045.0,466556.0,27.16,2.65,3.65,sand,sand,Podzolgronden
+GMW000000095000,1,10-21,new,250510.0,534980.0,17.72,2.4,2.9,sand,loamy_sand,Podzolgronden
+GMW000000095367,1,08-19,new,217140.0,498800.0,3.86,1.62,2.12,sand,loamy_sand,Kalkloze zandgronden
+GMW000000095908,1,04-15,new,119290.0,389560.0,13.99,1.47,1.97,sand,loamy_sand,Dikke eerdgronden
+GMW000000096088,1,07-14,new,185590.0,372440.0,30.35,2.45,3.45,peaty,loamy_sand,Moerige gronden
+GMW000000096518,1,06-16,new,160070.0,402030.0,9.42,1.7,2.2,sand,sand,Podzolgronden
+GMW000000096693,1,06-16,new,159800.0,402420.0,9.78,2.5,3.0,sand,sand,Podzolgronden
+GMW000000096794,1,06-16,new,159862.0,402703.0,10.83,4.05,4.55,sand,sand,Dikke eerdgronden
+GMW000000097195,1,08-15,new,202640.0,391350.0,21.16,2.5,3.0,sand,loamy_sand,Kalkloze zandgronden
+GMW000000097508,1,10-18,new,256401.0,473096.0,32.27,1.65,2.15,sand,sandy_loam,Kalkloze zandgronden
+GMW000000099824,1,10-21,new,258100.0,547580.0,8.93,1.61,2.11,peaty,loamy_sand,Moerige gronden
+GMW000000099876,1,09-21,new,228520.0,542990.0,12.6,1.61,2.11,peaty,sand,Moerige gronden
+GMW000000099907,1,08-21,new,222810.0,540790.0,9.17,1.12,1.62,peaty,loamy_sand,Moerige gronden
+GMW000000099920,1,09-21,new,244880.0,542300.0,18.54,2.56,3.06,sand,sand,Podzolgronden
+GMW000000100075,1,08-21,new,224120.0,537740.0,11.62,1.55,2.05,peaty,sand,Veengronden
+GMW000000100109,1,10-21,new,256180.0,548000.0,8.38,1.53,2.03,peaty,loamy_sand,Moerige gronden
+GMW000000100111,1,08-21,new,224430.0,542270.0,9.75,1.3,1.8,peaty,loamy_sand,Moerige gronden
+GMW000000100126,1,08-21,new,223680.0,538740.0,9.93,1.54,2.04,sand,sand,Podzolgronden
+GMW000000100199,1,09-21,new,228520.0,542990.0,12.62,2.06,3.06,peaty,sand,Moerige gronden
+GMW000000104269,1,08-21,new,209621.93,531229.95,1.45,2.48,3.48,sand,sand,Podzolgronden
+GMW000000104302,1,09-19,new,230021.54,478490.95,11.59,3.79,4.79,peaty,loamy_sand,Moerige gronden
+GMW000000104827,1,08-18,new,212780.0,467815.0,8.79,3.23,4.23,sand,sand,Podzolgronden
+GMW000000104845,1,08-18,new,212870.0,460620.0,8.28,3.41,4.41,sand,loamy_sand,Dikke eerdgronden
+GMW000000104958,1,10-18,new,256489.78,473918.03,33.08,3.93,4.93,sand,sand,Podzolgronden
+GMW000000105021,1,06-18,new,168290.0,471300.0,10.11,2.04,3.12,sand,sand,Podzolgronden
+GMW000000106872,1,06-18,new,162930.0,470170.0,2.72,1.94,3.02,sand,sandy_loam,Kalkloze zandgronden
+GMW000000106933,1,06-18,new,168995.401,452045.415,7.72,3.17,4.17,sand,sand,Kalkloze zandgronden
+GMW000000107007,1,08-18,new,201910.0,469320.0,6.3,3.94,4.94,sand,sand,Podzolgronden
+GMW000000108352,1,08-18,new,211825.0,467300.0,8.2,3.22,4.22,sand,sand,Podzolgronden
+GMW000000108410,1,08-18,new,216265.0,469915.0,9.5,3.65,4.65,sand,sand,Podzolgronden
+GMW000000116759,1,04-16,new,118549.0,400682.0,7.21,4.36,4.86,sand,sand,Dikke eerdgronden
+GMW000000117217,1,07-14,new,176482.0,371525.0,28.86,2.88,4.88,sand,sand,Podzolgronden
+GMW000000117261,1,04-15,new,118719.0,395086.0,10.16,2.88,4.88,sand,sand,Podzolgronden
+GMW000000117265,1,04-15,new,118482.0,393812.0,8.12,1.18,1.68,sand,sand,Dikke eerdgronden
+GMW000000117279,1,04-15,new,119697.0,393870.0,11.98,2.59,3.09,sand,sand,Podzolgronden
+GMW000000124372,1,10-18,new,253636.0,472362.0,26.02,1.95,3.45,sand,loamy_sand,Dikke eerdgronden

@@ -1,0 +1,47 @@
+issue: 6
+status: building
+question: "Water shows where what arrives from above is more than the ground can carry sideways, q a > T s. Mapped on seven days at seven flows, does one small catchment give one T? If it does, T beyond what the soil can carry must be the rock's"
+run: |
+  uv run python experiments/moving_sources.py check HEIGHTS MAPS
+  uv run python experiments/moving_sources.py known HEIGHTS MAPS
+  uv run python experiments/moving_sources.py score HEIGHTS MAPS GAUGES
+inputs: "Jensen, McGuire and Prince 2017, wet networks of six forested Appalachian catchments on seven days each (doi 10.7294/17912018, CC0), the build part of stream-split.csv alone. Heights: USGS 3DEP lidar, 1 m, public domain; sfp70 from two neighbouring surveys, one raised 0.09 m to meet the other. Flow: the gauges' own daily series for fnw37, hb42 and cwt12"
+dates: "the GPS clock of each day's channel heads gives day and year of all 42 surveys, so no length was used to date one. 10 and 16 May 2016 at cwt12 are not swapped by it. The librarian's table of runoff by survey is not used, for it was matched by length"
+not blind: "the extent of each day's lines and the number of pieces in them were seen in the file headers. No length, and no survey beside another"
+
+ground: "heights smoothed over 2 m, cells of 2 m, hollows filled, steepest way down; slope over 20 m of the path down. A valley cell drains 0.1 ha or more, and is wet where a wet line passes within 6 m"
+T: "in mm a day x ha over slope, for the width that a valley's water flows through is not known. Such a T can be set beside itself, not beside a soil's conductivity"
+maps, step 2:  # check
+  in the valleys: "yes. The mapped lines lie 1.0 to 2.2 m in the middle from a valley line of 0.5 ha in five catchments, 2.9 in sfp70; within 10 m on 86 to 99 %. No shift of all lines does better by more than 4 m. Area at the lowest point 12, 33, 39, 42, 25 and 66 ha, by name 12, 33, 37, 42, 25 and 70"
+  what a head's place is worth: "area over slope at the tops moves 1.0 to 1.2 times in the middle by 0.1 or 0.3 m of error in the heights or cells of 4 m, 1.1 to 1.4 by cells of 10 m; 10 m along the valley 1.1 to 1.8, 25 m 1.3 to 2.7, but 14 downhill in cwt33, where side springs meet the main stream"
+  so: "height error alone does not reach three times in the middle. Single tops beside a main stream can be wrong by a hundred, so the test is on cells along valleys and not on heads"
+known answers: "a T that is given comes back within 1.8 times over a hundredfold range of flow, with area out by a third; one that goes as flow to 0.5 comes back as 0.48 to 0.50. Area alone tells made-up wet from dry at 0.81 to 0.97, so slope has little room to add"
+
+marks:
+  1, one T: "fnw37 and hb42: the T that gives each day's wet length differs by three times or less over the seven days"
+  2, size: "in both, one T set on the middling flow misses the other days' length by less, and overlaps the wet cells by more, than the same network every day, one drained area, and length as a power of flow taken from the other two gauged catchments and laid by area"
+  3, order, all six, no flow: "among valley metres wet on some days and dry on others, area over slope ranks a wet one above a dry one oftener than area does, by 0.02 or more in five of six, and oftener than how many of the other days it was wet in four of six"
+expected:
+  1: "FAIL. T goes as flow to 0.6 or so, and differs by 5 to 20 times: networks grow more slowly than flow, as I recall from the literature"
+  2: "FAIL. One T foretells too much growth; the power of flow does better"
+  3: "FAIL. Slope adds under 0.02, and where it was wet on other days tells far more, 0.85 to 0.65"
+  two surveys: "T as a power of flow mends the length, but that is a curve fitted and no property of the ground"
+if it sinks: "the way a head moves gives no carrying power, and no leak"
+
+result:  # score, cells of 2 m; cells of 5 m and 0.3 m of error in the heights give the same verdicts
+  1, one T: "FAIL. T differs 51 times over the seven days at fnw37 and 14 at hb42, for 3 allowed. It goes as flow to 0.83 and 0.91, where 0.6 was foretold: nearly all of the flow, for the network hardly answers. Length goes as flow to 0.13 in both. cwt12 beside them 23 times and 0.94, length to 0.06"
+  2, size: "FAIL. One T misses length by 1.83 and 1.90 times and overlaps 0.30 and 0.44. The same network every day misses by 1.19 and 1.14 and overlaps 0.85 and 0.89; the power of flow 1.07 and 1.09, 0.34 and 0.51. T by two surveys mends length, 1.02 and 1.09, and not place, 0.34 and 0.52"
+  3, order: "FAIL. Among metres that turn, area over slope ranks wet over dry 0.49, 0.60, 0.44, 0.53, 0.59, 0.71 of the time (cwt12, cwt33, fnw37, hb42, pvy25, sfp70), a coin's toss in most. Slope adds 0.056 in cwt12 and from -0.019 to 0.019 in the rest. Where it was wet on other days tells 0.78 to 0.98, better in all six"
+  against the forecast: "all three fail as foretold, and by more"
+looked at after, no mark:  # after
+  ground that was ever wet, alone: "T differs 4.4 times at fnw37, 3.7 at hb42, 9.7 at cwt12. The kindest telling, for it is given the valleys that run and can grow no further; still over three"
+  at the heads themselves: "a head of the middling day is found within 0 m in the middle, 5 to 34 at nine tenths, on the other days, while flow changes 36 to 98 times. So T at a head follows the flow: 3 to 372 times at hb42, 42 to 394 at fnw37. A head within 100 m counts as the same one"
+  what does change: "gaps. The wet length lies in 20 to 35 pieces at fnw37, 50 to 100 at hb42, 9 to 15 at cwt12, 16 to 21 at cwt33, 11 to 36 at sfp70, 23 to 62 at pvy25, by day. In the two that judge there are fewer at the highest flow than at the middling one"
+so: "SINKS. In these six the network fills in and dries out between heads that stay, and does not climb the valley as q a > T s has it. Neither area nor slope tells which reach runs"
+the leak: "NOT SUPPORTED. The step from T to water carried by the rock needs a T that is a property of the place, and there is none. Even had there been one, it would have rested on two catchments, hb42 on till. Heads that stay while flow changes a hundredfold look like springs at set places, which would fit water fed from rock or a deep crack in the soil; the maps cannot say which"
+care:
+  - "six forested catchments of 12 to 70 ha in one range of hills, seven days each. The test half was not opened"
+  - "flow is the gauge's mean of the day. At hb42 on 16 June it fell fast, so the hour's may have been well under it"
+  - "heights are of 2016 to 2024, surveys of 2015 and 2016"
+  - "a wet cell is one within 6 m of a line, so a side spring by a main stream may be counted wet with it; 81 to 90 % of sfp70's mapped length has a valley cell near, 94 % or more elsewhere"
+Cost: "check 4 s, known 2 s, score 3 s, after 7 s, up to 6 cores"

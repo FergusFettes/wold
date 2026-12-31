@@ -1,0 +1,79 @@
+# One store for the soil and the table under it, on the Dutch wells already opened. Label: building. Follows standing_table.yaml
+
+question: does the season come right if the soil and the table are one store, with the yield read off a water-holding curve?
+wells: 500 of the 714 opened wells off clay, 22 squares. No new level is read here
+scored_by: mean error of the twelve monthly depths of the mean year. The line, and any number that is set, are set with the well's own square left out
+to_open_more: the rule's mean error at or under the line's, and the peak month right as often as wold's
+
+before_the_curve:  # seen before any porosity was at hand; drains as frozen in slice 2 (1,000 days, 0.1 m), one yield at every depth
+  evaporation: >
+    A second cause, not in the brief. wold's evaporation comes from warmth. Makkink's, measured at KNMI stations, is 31 mm higher in February to May and 92 mm lower in July to December,
+    and 586 mm a year for 657. Summer comes too late and winter stays too dry with wold's
+  error, lean in June, lean in December, peak month right:  # m
+    slice 2's rule:                       [0.463, -0.24, +0.17, 0.59]
+    table drawn first:                    [0.459, -0.06, +0.11, 0.76]
+    measured evaporation:                 [0.464, -0.24, +0.01, 0.76]
+    both:                                 [0.456, -0.04, -0.04, 0.83]
+    wold:                                 [0.591, -0.04, +0.21, 0.77]
+    line:                                 [0.426, 0.00, 0.00, 0.87]
+  so: "drawing from the table first mends June, the measured evaporation mends December. Neither closes the gap in mean error, 0.03 m, so what is left lies between places and not between months"
+
+forecast:  # of the curve, written before its numbers came
+  season: "the curve by itself, with the soil's water still drawn first, does little for June: under 0.08 m"
+  swing: "table first by the curve swings more than measured in shallow ground, 1.1 to 1.6 of it, since the curve gives little water near the surface"
+  error: "within 0.02 m of the even yield's either way. The line is not reached, so no new well is opened"
+
+# Below here: after the curves were read
+curves:  # yield with the table 0.5, 1 and 2 m down
+  main: "Brooks and Corey with wold's own bubbling pressures and pore indices, and the effective porosity of Rawls et al. 1983, table 2. Clay loam is printed 0.309; 0.390, the middle of its own range, is used"
+  sand:       {Rawls: [0.31, 0.35, 0.38], Clapp and Hornberger: [0.12, 0.16, 0.20], Staring: [0.09, 0.17, 0.27], wold at every depth: 0.26}
+  loamy sand: {Rawls: [0.25, 0.30, 0.33], Clapp and Hornberger: [0.13, 0.17, 0.21], Staring: [0.06, 0.11, 0.18], wold at every depth: 0.21}
+  so: published curves differ by two to four times near the surface. None was fitted
+rules:
+  slice 2's rule: the soil's own water is drawn first, and the table meets what is left
+  table first: the table gives as fast as water can climb to 1.45 m, wold's root depth, then the soil. Climbing water and rain wet the soil again first. The soil lags by its own conductivity, and no lag is fitted
+  one store alone: no soil water but that over the table. Evaporation is never cut
+
+result:  # drains set again with each square left out. out/dutch/one_store_wold.txt and one_store_measured.txt
+  verdict: "the season is mended and the line is not reached, so NO new well was opened"
+  tried: "13 new rules here (seven, with two evaporations, less slice 2's own). With slice 2's 22 that makes 35 on wells that overlap. The best of them flatters itself"
+  columns: [mean error m, less the line, June, December, peak month right, swing over measured]
+  line:                                        [0.426, "", 0.00, 0.00, 0.87, 1.00]
+  one depth:                                   [0.544, "+0.118 (+0.08 to +0.16)", 0.01, 0.00, 0.87, 1.00]
+  wold:                                        [0.591, "+0.165 (+0.10 to +0.23)", -0.04, 0.21, 0.77, 0.31]
+  with wold's evaporation:
+    slice 2's rule:                            [0.462, "+0.036 (+0.02 to +0.05)", -0.18, 0.22, 0.62, 0.73]
+    yield by the curve:                        [0.465, "+0.039 (+0.02 to +0.06)", -0.19, 0.21, 0.54, 0.61]
+    table first:                               [0.463, "+0.038 (+0.02 to +0.06)", -0.06, 0.11, 0.77, 1.00]
+    table first, by the curve:                 [0.463, "+0.038 (+0.02 to +0.05)", -0.10, 0.11, 0.73, 0.83]
+    one store alone:                           [0.480, "+0.054 (+0.03 to +0.08)", -0.06, 0.12, 0.77, 0.84]
+    table first, Staring's curve:              [0.470, "+0.044 (+0.03 to +0.06)", 0.11, 0.04, 0.82, 1.25]
+    table first, Clapp's curve:                [0.469, "+0.043 (+0.03 to +0.06)", 0.05, 0.06, 0.81, 1.25]
+  with the measured evaporation:
+    slice 2's rule:                            [0.463, "+0.037 (+0.02 to +0.06)", -0.14, 0.10, 0.79, 0.64]
+    yield by the curve:                        [0.466, "+0.040 (+0.02 to +0.06)", -0.15, 0.11, 0.76, 0.53]
+    table first:                               [0.462, "+0.036 (+0.02 to +0.06)", 0.02, 0.02, 0.81, 0.88]
+    table first, by the curve:                 [0.460, "+0.034 (+0.02 to +0.05)", -0.03, 0.04, 0.81, 0.71]
+    one store alone:                           [0.467, "+0.042 (+0.02 to +0.06)", -0.02, 0.05, 0.81, 0.75]
+    table first, Staring's curve:              [0.460, "+0.035 (+0.02 to +0.05)", 0.12, -0.05, 0.79, 1.23]
+    table first, Clapp's curve:                [0.462, "+0.037 (+0.02 to +0.06)", 0.07, -0.04, 0.79, 1.16]
+the_idea_apart:  # drains as slice 2 froze them, wold's evaporation. out/dutch/one_store_apart.txt
+  order of drawing: "RIGHT. June goes from -0.24 to -0.06 m, December from +0.17 to +0.11, the peak month from 59 to 76 % of wells"
+  yield by the curve: "NOT the cause. June goes from -0.24 to -0.23 m, the peak month from 59 to 56 %"
+  evaporation: "a second cause, which the brief did not name. December goes from +0.17 to +0.01 m, the peak month from 59 to 76 %, June not at all"
+deep_tables: "one store alone fails on high ground: 1.75 m of error over 3 m, slice 2's rule 1.41. There the soil needs water of its own"
+high_ground:  # over 3 m above the main water, 24 wells; nothing was set to them
+  error: "1.45 m for the best rule, 1.03 for the line. The rule lies 1.42 m too deep"
+  share: "these 24 of 500 wells make about 0.02 m of the 0.034 m gap to the line. On the other 476 the gap is about 0.015 m"
+against_forecast:
+  season: "right, the curve alone moves June by 0.01 m"
+  swing: "wrong for Rawls's curve, 0.8 and not 1.1 to 1.6, since it gives much water even near the surface. Right for the other two"
+  error: "right, within 0.02 m of the even yield's, and the line is not reached"
+
+so: >
+  Two things to carry to the engine as trials: roots draw on the table before the soil's own water where water can climb to them, and evaporation that follows the sun and not the warmth.
+  Neither has a fitted number. Do not add a yield by depth: published curves disagree too much, and it mends nothing here
+limits:
+  - building label, and all of it on wells already read. The two causes were found there and no unread well has tested them
+  - Makkink's evaporation is KNMI's reference for grass, worked out from measured sun and warmth. Beyond Holland it needs sunshine
+  - wold's evaporation was never meant to be Makkink's. Its yearly sum is 71 mm higher here
