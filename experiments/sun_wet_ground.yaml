@@ -1,0 +1,12 @@
+# Does evaporation by the sun, in place of warmth, make floodplains and fens fit worse? Mark and forecast written 31 December 2026, before the runs
+status: building
+why: "sun_for_fergus.yaml, the page on which way wold's water should take its evaporation, has no row for wet ground"
+run: "sun_wet_ground.py sites | gate | fen, as its first lines say"
+data: "all seen before: the five floodplains with open water tubes, a dry tube read as `at least this deep` (dry_tubes.yaml); 266 building pits and 19,230 km2 of floodplain (plain_gate.yaml); Wicken's wells of 2010 and Godwin's year (wicken.yaml)"
+only change: "the average year's evaporation. Each year's departure is the same both ways"
+what was known: "evaporation_again.yaml ran boxes and Wicken at one water step a month: Wicken 0.45 to 0.50 m in summer and 0.23 to 0.27 in winter; other floodplain 0.05 to 0.16 m nearer the surface in the north and west, 0.10 to 0.16 deeper in Breckland and the Fens. NEW here: levels measured on floodplains, the gate, four steps a month as the release has"
+mark: "any miss that grows by over 0.05 m, at a site in a season, as the release runs it, goes into the page's first lines. The gate has no miss in metres: there, any change of pass to fail"
+forecast:
+  sites: "Boxford's summer miss grows by 0.02 to 0.10, for wold is too deep there and the sun asks more of a lowland spring. The four in the north and Scotland get wetter by 0.03 to 0.15 in summer: worse at Tarland, Invercauld and Carlisle, which are too wet, better at Robberby. Winter within 0.03 everywhere"
+  gate: "fails both parts either way, wet shares within 5 points"
+  Wicken: "summer 0.03 to 0.08 deeper, winter 0.02 to 0.05. Worse by about 0.05 in both"
