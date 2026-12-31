@@ -55,3 +55,46 @@ if_the_world_moves:  # no measurement stands beside this. The opened wells, midd
   forest for grass: {winter: 0.92, summer: 1.06}
   both: {winter: 1.15, summer: 1.26}
   weak: "with less rain the main water feeds the ground, 47 mm a year in the middle account, and evaporation falls only from 646 to 635 mm. The rule lets that water never run dry, and roots reach the table too easily. It answers the right way, but too mildly"
+
+# Below here: written after the levels of the new wells were read, once, on 31 December 2026. All above stands as frozen in 6da4488.
+
+result:  # out/dutch/standing_test.txt. 294 of 400 wells kept, in 16 squares: 188 on sand, 76 on peaty ground, 30 on the rest
+  verdict: FAILED. The rule beats wold and loses to the line
+  marks: {beats wold with range clear: met, beats the line: MISSED, "swing 0.7 to 1.4": "met, 0.79", books: "met, 8e-10 mm"}
+  error:  # mean, and middle, m
+    line:                {mean: 0.428, middle: 0.27, swing: 0.97, peak month right: 0.83}
+    line, nearest ditch: {mean: 0.436, middle: 0.29, swing: 0.96, peak month right: 0.87}
+    standing table:      {mean: 0.484, middle: 0.28, swing: 0.79, peak month right: 0.53}
+    one depth:           {mean: 0.525, middle: 0.41, swing: 1.00, peak month right: 0.88}
+    wold:                {mean: 0.577, middle: 0.37, swing: 0.28, peak month right: 0.73}
+  standing table less:   # mean, 90 % over squares
+    wold: "-0.093 (-0.164 to -0.027)"
+    line: "+0.056 (+0.031 to +0.084)"
+    line, nearest ditch: "+0.047 (-0.007 to +0.104)"
+    one depth: "-0.042 (-0.104 to +0.023): not shown better than saying the same depth everywhere"
+  by_ground:             # mean error: standing table, line, wold
+    sand:  [0.522, 0.466, 0.643]
+    peaty: [0.376, 0.357, 0.456]
+    rest:  [0.519, 0.364, 0.474]
+against_forecast:
+  against wold: "range clear, as forecast; the gain of 0.093 is just under the 0.10 to 0.22 forecast"
+  against the line: "worse, as forecast, but by 0.056 and not 0.01 to 0.04. On peaty ground it was forecast level or better: it is 0.018 worse, not clear of nought"
+  swing: 0.79, inside the 0.65 to 0.85 forecast
+  peak: "53 %, under the 60 to 75 % forecast, and worse than wold's 73 %"
+
+after_the_result:  # leads found on the same wells, not tests
+  high ground: "13 wells stand over 3 m above the main water. There the rule lies far too deep, by 1.3 m at 3 to 5 m (line 1.05 m of error, rule 1.35). Without the 15 worst wells of 294 the gap to the line falls from 0.056 to 0.022 m. The line has height capped at 5 m and the rule has not; two wells lie over that"
+  low ground: "under 2 m, 261 wells, the rule lies 0.13 to 0.20 m too shallow in the mean"
+  season: "0.28 m too shallow in June and 0.14 m too deep in December. The table falls too late in spring, and comes back too little in winter"
+  carries: >
+    The 32 m2 a day given above for `slow` is not a property of the sand. Studies of these sands use 2,500 to 3,000 for the whole of it. The days are what stands: 80 to 5,000 have been
+    measured in summer over 18 areas in Drenthe, middle about 1,900, and 400 to 4,000 at 21 wells in East Gelderland at low water. So 1,000 days is inside the measured range. In winter the two drains together are what compares with 70 to 650 days; that was not worked out
+
+so: >
+  Two drains are better than wold's one store on this ground, with a yield and a slow drain inside measured ranges. They are not as good as a line in height, and they time the year worse than wold does.
+  Not ready for the engine. What a next rule must mend is the season, and high ground
+limits:
+  - building label. The same 27 squares as the wells it was set on, so not new country
+  - the 400 new wells are now spent; 3,297 building wells over 1 km from the first 420 have had no level read
+  - one year-round grass over every well; no pumping, no managed ditch levels
+rerun: "DUTCH_WELLS=standing_table_wells.csv for dutch_table_get.py levels, dutch_table_ground.py squares and banks, dutch_table.py months; then standing_table.py test"
