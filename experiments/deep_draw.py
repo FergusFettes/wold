@@ -1,6 +1,8 @@
 """May a plant drink in full from soil its roots hardly reach? (deep_draw.yaml)
 
-uv run python experiments/deep_draw.py often STORE COVER ROOTS    # how often the top is dry and the layer below is not. COVER is grass or forest, ROOTS as Engine's; WOLD_RAW_PATH set"""
+uv run python experiments/deep_draw.py often STORE COVER ROOTS    # how often the top is dry and the layer below is not. COVER is grass or forest, ROOTS as Engine's; WOLD_RAW_PATH set
+uv run python experiments/deep_draw.py drought STORE    # grass on five floodplains in the driest years, beside German wet meadows in 2018 (grass_water.yaml)
+WOLD_ROOTS="forest cover/1" uv run python experiments/grass_roots.py PART ...    # every score of grass_roots.yaml, two arms at a time"""
 
 import sys
 from dataclasses import replace
@@ -56,5 +58,36 @@ def often(store: str, cover: str, roots: str) -> None:
         print(f"{a}-{b} | {v[:, 0][:, q][..., 3:9].mean():.0%} | {v[:, 1][:, q][..., 3:9].mean():.0%} | {o.mean():.0f}; {np.quantile(o, 0.9, axis=0).mean():.0f} | {v[:, 3][:, q].sum(-1).mean():.0f} | {v[:, 4][:, q].sum(-1).mean():.0f}")
 
 
+def drought(store: str) -> None:
+    """April to September: drunk over potential, in all recorded years and the driest tenth, as grass_water.py; and mean depth of water in those."""
+    from grass_roots import under
+    from grass_water import PLACES, SEASON
+    from pyproj import Transformer
+
+    from wold.engine import Record, Weather
+    from wold.engine.site import read
+    from wold.sources import Raw
+    from wold.sources.records import terraclimate
+
+    points, to, raw = [(k, *v) for k, v in PLACES.items()], Transformer.from_crs(27700, 4326, always_xy=True), Raw.default(download=False)
+    p, f = read([store] * len(points), points)
+    record = Record.of([terraclimate(raw, *to.transform(x, y)) for _, x, y in points])
+    n, j = len(record.years), p.habitats.index("floodplain")
+    w = Weather(f["tas"], f["pr"], f["pet"], record, np.arange(n)[None], np.zeros(1, int), ["simple"])
+    print("measured, wet meadows: 1.1 with water enough, 0.85 and 0.81 in dry 2018 with water at 0.8 to 1.3 m.", *p.names)
+    for held in (False, True):
+        for arm in ("forest", "cover", "forest/0.5", "cover/0.5", "forest/1", "cover/1"):
+            e, got = under(arm)(p, ["detailed"], ["simple"], ["off"], cover="grass", held_floodplain=held), []
+            for y in range(-3, n):
+                c = w.year(max(y, 0))
+                o = e.year(c, keep=True)
+                if y >= 0:
+                    want = c["pet"][0][:, SEASON].sum(-1)
+                    got.append((o["months"]["evap"][0, :, j][..., SEASON].sum(-1) / want, o["water_depth"][0, :, j][..., SEASON].mean(-1), want - c["pr"][0][:, SEASON].sum(-1)))
+            v = np.array(got)
+            dry = np.argsort(v[:, 2].mean(1))[-n // 10 :]
+            print(f"  held {held!s:5s} {arm:10s} mean {v[:, 0].mean(0).round(2)}, driest tenth {v[dry, 0].mean(0).round(2)}, water then {v[dry, 1].mean(0).round(2)} m")
+
+
 if __name__ == "__main__":
-    {f.__name__: f for f in (often,)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (often, drought)}[sys.argv[1]](*sys.argv[2:])

@@ -7,13 +7,14 @@ uv run python experiments/grass_roots.py plains ROOTS RIPARIAN_ZIP STORE        
 uv run python experiments/grass_roots.py meadow ROOTS SOIL STORE                     # hunworth.py; SOIL is simple, as it was scored, or detailed
 uv run python experiments/grass_roots.py fen STORE                                   # Wicken, as fen_budget.py
 uv run python experiments/grass_roots.py pits STORE LINES LANDIS_FOLDER              # perched.py, a layer in the soil, whole and split
-uv run python experiments/grass_roots.py cosmos STORE COSMOS_FOLDER
-uv run python experiments/grass_roots.py bands STORE                                 # evaporation and drought by rain, 30 recorded years; and days of flood
+uv run python experiments/grass_roots.py cosmos STORE COSMOS_FOLDER [trees]
+uv run python experiments/grass_roots.py bands STORE [trees]                         # evaporation and drought by rain, 30 recorded years; and days of flood
 uv run python experiments/grass_roots.py peat SQUARES.npz                            # 600 build squares of the peat map, 11,700 years
 
-A minute each at most; WOLD_RAW_PATH set. Run them side by side."""
+Another pair: WOLD_ROOTS="forest cover/0.5", the second with share_draw 0.5 (deep_draw.yaml). A minute each at most, the pits two; WOLD_RAW_PATH set. Run them side by side."""
 
 import csv
+import os
 import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -29,7 +30,7 @@ from wold.engine import Engine
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
-ROOTS = ("forest", "cover")
+ROOTS = tuple(os.environ.get("WOLD_ROOTS", "forest cover").split())  # the two that are set side by side: `roots`, or `roots/share_draw`
 BANDS = ((500, 600), (600, 700), (700, 800), (800, 1000), (1000, 1500), (1500, 4000))
 
 
@@ -39,7 +40,10 @@ def under(roots: str, soil: str | None = None):
     def make(p, soils, table, canopy, *a, cover="forest", **how):
         if all(c == "grass" for c in canopy):
             canopy, cover = ["off"] * len(canopy), "grass"
-        return Engine(p, [soil] * len(soils) if soil else soils, table, canopy, *a, cover=cover, roots=roots, **how)
+        soils, (shape, _, draw) = [soil] * len(soils) if soil else soils, roots.partition("/")
+        if draw and "detailed" in soils:
+            how["share_draw"] = float(draw)
+        return Engine(p, soils, table, canopy, *a, cover=cover, roots=shape, **how)
 
     return make
 
@@ -78,7 +82,7 @@ def wells():
         block = np.array([at[i]["square"] for i in d["id"][ok]])
         print(f"check 2.4, {ok.sum()} building wells, table {'by rock' if rock else 'as it stands'}")
         for k, (name, stat) in enumerate((("right class of summer depth", np.mean), ("size of the log of swing over measured", np.median), ("summer depth out, m", np.median), ("winter depth out, m", np.median))):
-            print(f"  {name}: {apart(lambda v, k=k, stat=stat: stat(v[k]), got['forest'], got['cover'], block)}")
+            print(f"  {name}: {apart(lambda v, k=k, stat=stat: stat(v[k]), got[ROOTS[0]], got[ROOTS[1]], block)}")
 
 
 def _sent(job):
@@ -136,7 +140,7 @@ def rivers(most: int = 40):
             v = w @ rv.to_year(own, whole)
             v = np.maximum(v / v.mean(1, keepdims=True), 1e-6)
             got[r], flow[r] = (np.abs(np.log(swing(v) / swing(real))), np.abs(v - real).mean(1)), w @ own.sum(1)
-        print(f"rivers, {len(ids)} build gauges, engine {name}. Yearly flow before scaling, middle basin, mm: {np.median(flow['forest']):.1f} to {np.median(flow['cover']):.1f}")
+        print(f"rivers, {len(ids)} build gauges, engine {name}. Yearly flow before scaling, middle basin, mm: {np.median(flow[ROOTS[0]]):.1f} to {np.median(flow[ROOTS[1]]):.1f}")
         for title, on in (("all", rain > 0), ("under 800 mm", rain < 800)):
             for k, what in enumerate(("winter over summer, log out", "each month out, share of the mean")):
                 print(f"  {title}, {on.sum()}, {what}: {apart(lambda v, k=k: np.median(v[k]), *(tuple(x[on] for x in got[r]) for r in ROOTS), area[on])}")
@@ -165,7 +169,7 @@ def dutch():
         got = {r: (np.abs(join(made[r, floor], "year") - join(seen, "year")).mean(1), np.abs(join(made[r, floor], "winter") - join(seen, "winter")), np.abs(join(made[r, floor], "summer") - join(seen, "summer")),
                    np.abs((join(made[r, floor], "peak") - join(seen, "peak") + 6) % 12 - 6) <= 1) for r in ROOTS}  # fmt: skip
         for k, what in enumerate(("months of the mean year out, m", "winter out, m", "summer out, m", "peak month right")):
-            print(f"  {'with held water' if floor else 'the table'}, {what}: {apart(lambda v, k=k: np.mean(v[k]), got['forest'], got['cover'], block)}")
+            print(f"  {'with held water' if floor else 'the table'}, {what}: {apart(lambda v, k=k: np.mean(v[k]), got[ROOTS[0]], got[ROOTS[1]], block)}")
 
 
 def plains():
@@ -197,7 +201,7 @@ def fen():
                 with patch.object(fb, "Engine", under(r)):
                     e, _, m = fb.run(p, g, rec, pet, soil)
                 d = m["depth"]
-                print(f"  {air:7s}{soil:9s}{r:7s} winter {np.median(d[:, [0, 1, 11]].mean(1)):.3f}, summer {np.median(d[:, 5:8].mean(1)):.3f}, lowest {np.median(d.max(1)):.3f}; evaporation {np.median(m['evap'].sum(1)):.0f} mm")
+                print(f"  {air:7s}{soil:9s}{r:10s} winter {np.median(d[:, [0, 1, 11]].mean(1)):.3f}, summer {np.median(d[:, 5:8].mean(1)):.3f}, lowest {np.median(d.max(1)):.3f}; evaporation {np.median(m['evap'].sum(1)):.0f} mm")
 
 
 def _pits(job):
@@ -254,10 +258,10 @@ def cosmos():
     from wold.sources import Raw
     from wold.sources.records import terraclimate
 
-    store, folder = sys.argv[2], Path(sys.argv[3])
+    store, folder, trees = sys.argv[2], Path(sys.argv[3]), "trees" in sys.argv
     raw, to, kept = Raw.default(download=False), Transformer.from_crs(4326, 27700, always_xy=True), []
     for s in json.loads((folder / "sites.json").read_text()):
-        if "wood" in s["cover"].lower() or "forest" in s["cover"].lower():
+        if ("wood" in s["cover"].lower() or "forest" in s["cover"].lower()) != trees or s["id"] == "WYTH1":  # Wytham is kept shut
             continue
         v, xy = series(s["id"], folder / "vwc"), to.transform(s["lon"], s["lat"])
         if np.isfinite(v).sum() < 48:
@@ -271,11 +275,11 @@ def cosmos():
         kept.append((s["id"], v, xy, terraclimate(raw, s["lon"], s["lat"])))
     p, _ = site.read([store] * len(kept), [(i, *xy) for i, _, xy, _ in kept])
     big, seen, first = p.area.argmax(1), np.array([v for _, v, *_ in kept]), kept[0][3]["years"]
-    print(f"COSMOS-UK, {len(kept)} stations not under trees")
+    print(f"COSMOS-UK, {len(kept)} stations {'' if trees else 'not '}under trees")
     for soil in ("simple", "detailed"):
         water = {}
         for r in ROOTS:
-            e, out = under(r)(p, [soil], ["off"], ["off"], cover="grass"), []
+            e, out = under(r)(p, [soil], ["off"], ["off"], cover="forest" if trees else "grass"), []
             for y in range(YEARS[0] - 5, YEARS[-1] + 1):
                 i = int(np.flatnonzero(first == y)[0])
                 m = e.year({k: np.stack([c[k][i] for *_, c in kept])[None] for k in ("tas", "pr", "pet")}, keep=True)["months"]
@@ -293,7 +297,7 @@ def cosmos():
                 ok = np.isfinite(seen)
                 got[r] = like, np.array([np.corrcoef(a[k], b[k])[0, 1] for a, b, k in zip(ax, av, ok, strict=True)]), np.abs(gone(cx) - gone(cv))
             for k, what in enumerate(("likeness of the yearly cycle", "likeness of months out of the usual", "share gone March to June, out")):
-                print(f"  {soil}, {title}, {what}: {apart(lambda v, k=k: np.nanmedian(v[k]), got['forest'], got['cover'], np.arange(len(kept)))}")
+                print(f"  {soil}, {title}, {what}: {apart(lambda v, k=k: np.nanmedian(v[k]), got[ROOTS[0]], got[ROOTS[1]], np.arange(len(kept)))}")
 
 
 def bands():
@@ -304,7 +308,7 @@ def bands():
     from wold.sources.records import haduk_years
     from wold.store import fetch, load_manifest
 
-    store, raw = sys.argv[2], Raw.default(download=False)
+    store, raw, cover = sys.argv[2], Raw.default(download=False), "forest" if "trees" in sys.argv else "grass"
     about, f = load_manifest(store, "open"), fetch(BRITAIN, "open", store).fields
     rain, land = f["pr"].sum(-1), np.nansum(f["site_fraction[class]"][..., 1:], -1)
     ok, rng = (land > 0.5) & np.isfinite(rain) & np.isfinite(f["dtr"].sum(-1)) & np.isfinite(f["bedrock_class"]), np.random.default_rng(0)
@@ -314,13 +318,13 @@ def bands():
     where, off = haduk_years(raw, at[:, 1] * 1000 + 500.0, (1229 - at[:, 0]) * 1000 + 500.0, g["dtr"].astype(float))
     got, over = {}, {}
     for r in ROOTS:
-        e, out, sent = under(r)(p, ["detailed"], ["simple"], ["off"], cover="grass"), [], []
+        e, out, sent = under(r)(p, ["detailed"], ["simple"], ["off"], cover=cover), [], []
         for y in [0, 1, 2, *range(len(off["tas"]))]:
             c = {"tas": g["tas"] + off["tas"][y][where], "pr": g["pr"] * off["pr"][y][where], "pet": g["pet"] * off["pet"][y][where]}
             o = e.year({k: v[None].astype(float) for k, v in c.items()}, keep=True)
             q = o["months"]
             out.append([(v * p.area).sum(-1) for v in (q["evap"][0].sum(-1), q["want"][0].sum(-1), q["evap"][0][..., 5:8].sum(-1), o["index"][0], o["wetness"][0], (o["water_depth"][0].mean(-1) < 0.5))])
-        e = under(r)(p, ["detailed"], ["simple"], ["off"], cover="grass")
+        e = under(r)(p, ["detailed"], ["simple"], ["off"], cover=cover)
         for y in [0, *range(len(off["tas"]))]:
             sent.append(np.zeros(len(at)))
             for m in range(12):
@@ -330,11 +334,11 @@ def bands():
         got[r], over[r] = np.array(out)[3:], flood_years(np.array(sent)[1:], 0)
         if np.abs(e.residual()).max() > 1e-6:
             raise ValueError("the books do not balance")
-    a, b = got["forest"], got["cover"]
+    a, b = got[ROOTS[0]], got[ROOTS[1]]
     pr = g["pr"].sum(-1)
-    print("grass, 30 recorded years, two layers of soil; with a forest's roots, and the change with grass's own")
+    print(f"{'closed forest' if cover == 'forest' else cover}, 30 recorded years, two layers of soil; with {ROOTS[0]}, and the change with {ROOTS[1]}")
     top = lambda v, q: np.quantile(v[:, q], 0.9, axis=0).mean()  # noqa: E731
-    print("days of flood in the wettest year of ten, over the mean year's:", "; ".join(f"{lo}-{hi} mm {top(over['forest'], q):.2f} {top(over['cover'], q) - top(over['forest'], q):+.2f}" for lo, hi in BANDS for q in [(pr >= lo) & (pr < hi)]))
+    print("days of flood in the wettest year of ten, over the mean year's:", "; ".join(f"{lo}-{hi} mm {top(over[ROOTS[0]], q):.2f} {top(over[ROOTS[1]], q) - top(over[ROOTS[0]], q):+.2f}" for lo, hi in BANDS for q in [(pr >= lo) & (pr < hi)]))
     print("rain mm   | evaporation, mm a year | June to August | driest year of ten, evaporation | drawn over asked, growing months; driest year of ten | share of roots under water | change of yearly evaporation, places from 5 to 95 %")
     for lo, hi in BANDS:
         q = (pr >= lo) & (pr < hi)

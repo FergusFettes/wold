@@ -23,3 +23,30 @@ how often:  # `full`, 150 squares a band of rain, 30 recorded years. Under 1,000
     grass, 0.966:  [46, 38, 34, 27, 16, 6]
     grass, 0.943:  [102, 90, 82, 70, 49, 26]
     closed forest: [50, 44, 40, 33, 23, 10]
+
+a number from a source:
+  form: "Jarvis 1989: a layer gives demand x its share of roots x its own stress, over the greater of the whole stress and a threshold. Engine(share_draw=threshold)"
+  threshold: >
+    About 0.1 for oats on clay, fitted (Jarvis 1989). 0.43, 0.45 and 0.54 for ryegrass and clover at one wet German site, fitted, and making up barely bettered the fit
+    (Rufullayev 2020, table 4, a master's thesis). 0.8 for winter wheat, the same story (Cai et al. 2017). None fitted for trees. Feddes 1978 has no making up, by Jarvis 2011.
+    None of it is measured, and each goes with its own curve of stress, which is not wold's
+  used here: "grass at 0.5, as a middle, not as a measured number, with the two ends. Trees at the two ends only"
+  what the form does that the ends do not: "it lets the top make up for a dry layer below too, and gives all that is asked until half of the roots stand dry. So 0.5 can give more than `full`"
+
+rule: "as grass_roots.yaml. Every arm is set beside the engine as it is, 0.966 and `full`. No number is set on a score"
+
+forecast:  # beside 0.966, full
+  what can tell: "the summer wells, the dry rivers, COSMOS and the meadows in drought. Hunworth, Wicken and COSMOS on one store cannot"
+  evaporation of grass, none: "10 to 15 mm a year less at 0.966 under 800 mm, 35 to 50 less at 0.943; twice that in the driest year of ten; under 5 over 1,500"
+  evaporation of grass, 0.5: "within 5 mm of `full`, either way"
+  drawn over asked, driest year of ten, none: "down 0.03 at 0.966 and 0.10 at 0.943, under 800 mm"
+  COSMOS, top 0.3 m: "none: the same digits at 0.966 and as `full` at 0.943, for the top is asked for the same. 0.5: better, as the top dries further"
+  COSMOS, all the soil: "none: worse, as too little is drawn from below"
+  check 2.4: "class no change. Swing better with none, as more rain passes to the table"
+  Dutch wells: "tables nearer the ground with none, a little better: they stand too deep. By 0.01 to 0.05 m"
+  rivers: "none: yearly flow up by 10 mm at 0.966 and 30 at 0.943. Under 800 mm winter over summer better, for a table that is fuller in summer"
+  floodplains: "little; the table there is fed from the river's side. `on` a little worse, nearer still"
+  pits: "ranks within 0.01"
+  meadows in drought: "none at 0.943 brings the driest tenth down by 0.05 to 0.15 where water is deep, towards 0.81 to 0.85. Where it is near, the climb from the table hides it"
+  peat: "none: deeper bogs, more squares wrongly named. Worse"
+  trees: "none: 15 to 25 mm a year less under 800 mm. Three woodland stations of COSMOS cannot tell"
