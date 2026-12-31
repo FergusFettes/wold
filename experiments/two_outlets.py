@@ -145,7 +145,7 @@ class Rivers:
         self.rock, group = ef.lead(self.d, share)
         self.group, self.rain, self.on = group[z["use"]], self.w @ z["rain"], halves(self.ids)
         total = {}
-        for r in csv.DictReader((Path(folder) / "monthly_build.csv").open()):
+        for r in csv.DictReader((Path(folder) / f"monthly_{ef.PART}.csv").open()):
             total.setdefault((r["id"], int(r["month"][5:]) - 1), []).append(float(r["m3s"]))
         v = np.array([[np.mean(total[i, m]) for m in range(12)] for i in self.ids])
         self.real = v / v.mean(1, keepdims=True)

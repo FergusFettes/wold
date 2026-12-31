@@ -2,18 +2,27 @@
 
 uv run python experiments/hold_from_ground.py paper STORE BASINS.npz     # what two readings of the map give, by ground, and how wet plains would stand. Nothing is scored
 uv run python experiments/hold_from_ground.py set STORE BASINS.npz NRFA_FOLDER     # slow and quick, on slice 8's setting half
+uv run python experiments/hold_from_ground.py british STORE     # England's build wells, known
+uv run python experiments/hold_from_ground.py draw     # new Dutch wells from maps and dates; writes hold_from_ground_wells.csv
+uv run python experiments/hold_from_ground.py rehearse [STORE BASINS.npz NRFA_FOLDER]     # the two tests below on what is opened: Dutch wells, or rivers
+uv run python experiments/hold_from_ground.py dutch    # THE TEST on the new wells
+uv run python experiments/hold_from_ground.py rivers STORE BASINS.npz NRFA_FOLDER     # THE TEST on the archive's test gauges
 """
 
+import csv
 import itertools
 import json
 import sys
 import warnings
+from collections import Counter, defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 import numba as nb
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import engine_flow as ef
 import two_outlets as two
 
 from wold.engine.params import TEXTURES
@@ -132,7 +141,148 @@ def choose():
             r.say(name, v, on)
 
 
+NEW = "hold_from_ground_wells.csv"
+
+
+def draw():
+    """Building wells over 1 km from every one opened, by map and dates alone, as standing_table.choose: turn by turn over the squares, two to a 1 km cell at most."""
+    import dutch_table as dt
+    import dutch_table_get as get
+
+    wells, opened = get.building(), []
+    for name in ("dutch_table_wells.csv", "standing_table_wells.csv"):
+        get.LIST = name
+        opened += get.chosen()
+    ox, oy = (np.array([float(r[k]) for r in opened]) for k in ("x_rd", "y_rd"))
+    far = {i for i, r in wells.items() if np.hypot(ox - float(r["x_rd"]), oy - float(r["y_rd"])).min() > 1000}
+    where = dict(zip(wells, get.Soil().at([float(r["x_rd"]) for r in wells.values()], [float(r["y_rd"]) for r in wells.values()]), strict=True))
+    records = defaultdict(lambda: defaultdict(list))
+    for r in json.loads((get.OUT / "tubes.json").read_text()):
+        g = float(wells[r["well"]]["ground_m_nap"])
+        if r["well"] in far and g - r["top"] >= 0 and g - r["bottom"] <= 5 and r["first"] and r["last"]:
+            records[r["well"]][r["tube"], round(g - r["top"], 2), round(g - r["bottom"], 2)].append((r["first"][:10], r["last"][:10]))
+    mark, pool = (lambda *a: get._hash("two outlets", *a)), defaultdict(lambda: defaultdict(list))
+    for i in sorted(far, key=mark):
+        kind, text, unit = where[i]
+        tubes = [k for k, spans in records[i].items() if get._winters(spans) >= 5]
+        if kind != "not mapped" and kind not in dt.CLAY and tubes:
+            pool[kind if kind in ("sand", "peaty") else "rest"][wells[i]["square"]].append((i, min(tubes, key=lambda k: (k[2], k[0])), kind, text, unit))
+    print(f"{len(opened)} opened; {len(far)} unread over 1 km from any of them;", {k: (sum(map(len, by.values())), len(by)) for k, by in pool.items()}, "with five winters: wells, squares")
+    taken, cells = [], Counter()
+    cell = lambda i: tuple(int(float(wells[i][k]) // 1000) for k in ("x_rd", "y_rd"))  # noqa: E731
+    for kind, many in (("sand", 260), ("peaty", 100), ("rest", 40)):
+        n, queue = 0, sorted(pool[kind], key=mark)
+        while n < many and queue:
+            for s in list(queue):
+                at = pool[kind][s]
+                while at and cells[cell(at[0][0])] >= 2:
+                    at.pop(0)
+                if not at:
+                    queue.remove(s)
+                elif n < many:
+                    cells[cell(at[0][0])] += 1
+                    taken.append(at.pop(0))
+                    n += 1
+    with open(get.HERE / NEW, "w", newline="") as f:
+        out = csv.writer(f, lineterminator="\n")
+        out.writerow(["bro_id", "tube", "square", "half", "x_rd", "y_rd", "ground_m_nap", "screen_top_m", "screen_bottom_m", "ground", "texture", "soil"])
+        for i, tube, kind, text, unit in sorted(taken):
+            r = wells[i]
+            out.writerow([i, tube[0], r["square"], "new", r["x_rd"], r["y_rd"], r["ground_m_nap"], tube[1], tube[2], kind, text, unit])
+    print(len(taken), Counter(t[2] for t in taken), "in squares", dict(Counter(wells[t[0]]["square"] for t in taken)))
+
+
+def dutch(new=True):
+    """The frozen rule, wold and the line on the new wells; `rehearse` runs the same code on the second opened list. The line is set on opened wells only."""
+    import dutch_table as dt
+    import dutch_table_get as get
+    import one_store as one
+    import standing_table as st
+
+    n = json.loads((two.OUT / "hold_from_ground.json").read_text())
+    kept = {}
+    for name in ("dutch_table_wells.csv", "standing_table_wells.csv", *([NEW] if new else [])):
+        get.LIST, dt.KEPT = name, get.OUT if name == "dutch_table_wells.csv" else get.OUT / Path(name).stem
+        d, seen = dt.ready()
+        kept[name] = d, seen, st.off_clay(d)
+    fit = list(kept.values())[:2] if new else list(kept.values())[:1]
+    d, seen, q = list(kept.values())[-1]
+    sq = d["square"][q]
+    seen = {k: v[q] for k, v in seen.items()}
+    x = np.concatenate([np.minimum(e["over_main"][k], dt.HIGH) for e, _, k in fit])
+    target = np.concatenate([np.column_stack([s["year"], s["swing"]])[k] for _, s, k in fit])
+    at = np.column_stack([np.ones(q.sum()), np.minimum(d["over_main"][q], dt.HIGH)])
+    made = np.maximum(at @ np.stack([dt.least(np.column_stack([np.ones(len(x)), x]), target[:, k]) for k in range(13)], 1), 0)
+    w = one.Wells({k: d[k] for k in one.NEEDS}, q, curve="Rawls", air="measured")
+    full = lambda v: np.ascontiguousarray(np.broadcast_to(np.asarray(v, float), w.z.shape).copy())  # noqa: E731
+    out, _, worst = one.columns(one.TABLE_FIRST, *w.weather, w.cap, w.cap_top, w.top_roots, w.reach_to, w.hyd, w.curve, w.z, full(n["slow"] / w.sy), full(n["quick"] / w.sy), full(w.z - w.under))
+    arms = {"line": {"year": made[:, :12], "swing": made[:, 12]}, "wold": {k: v[q] for k, v in dt.made_by(d, q).items()},
+            "two outlets": dt.summary(np.where(np.isnan(d["seen"][q]), np.nan, out.reshape(len(out), dt.N, 12)[:, dt.SEEN]))}
+    err = {k: np.abs(m["year"] - seen["year"]).mean(1) for k, m in arms.items()}
+    print(f"{q.sum()} of {len(q)} wells kept, {len(set(sq))} squares. Mean error of the mean year's months (middle), m. Numbers {n}")
+    for name, m in arms.items():
+        one.say(name, m, seen, sq, arms["line"])
+    for g in ("sand", "peaty"):
+        on = d["soil"][q] == g
+        print(f"  {g}, {on.sum()}:", {k: round(float(v[on].mean()), 3) for k, v in err.items()})
+    less = dt.drawn(err["two outlets"] - err["wold"], sq)
+    print("two outlets less wold {:+.3f} ({:+.3f} to {:+.3f});".format(*less), f"MARK, 0.05 or more under and clear of nought: {less[0] <= -0.05 and less[2] < 0}; books {worst.max():.1e}, met {worst.max() < 1e-7}")
+
+
+def rivers(part="test"):
+    """The frozen rule at the gauges of `part`; needs `two_outlets.water` for them, made here."""
+    ef.PART, two.WATER = part, two.OUT / f"two_outlets_water_{part}.npz"
+    store, path, folder = sys.argv[2:5]
+    if not two.WATER.exists():
+        two.water()
+    n, r = json.loads((two.OUT / "hold_from_ground.json").read_text()), two.Rivers(path, folder)
+    p, _, row, col = ground(store, path)
+    hold = np.where(r.chalk, two.NEVER, 1000 * yields(p) * valley(store)[0][row, col])
+    flow = lambda slow, h, quick: r.year(two.run(r.gain, float(slow), h, float(quick))[1])  # noqa: E731
+    held = np.array(list(two.rivers.RECORDED.values()))[r.group][:, None]
+    mean = r.gain.reshape(len(r.gain), -1, 12).mean(1)
+    arms = {"hold from the map": flow(n["slow"], hold, n["quick"]), "one outlet, 45 days": flow(45, np.full(len(hold), two.NEVER), 1),
+            "the checks' rule": r.year((1 - held) * mean + held * two.rivers.wait(mean, two.rivers.RECORDED_DAYS))}
+    whole = np.isfinite(r.real).all(1)
+    sets = {"all": whole, "chalk": whole & (r.rock == 0), "under 800 mm": whole & (r.rain < 800), "over 1500 mm": whole & (r.rain >= 1500)}
+    for t, on in sets.items():
+        print(f"  {part}, {t}, {on.sum()}")
+        for name, v in arms.items():
+            r.say(name, v, on)
+    area, rng = np.array([int(i) // 1000 for i in r.ids])[whole], np.random.default_rng(1)
+    less = (r.miss(arms["hold from the map"])[1] - r.miss(arms["one outlet, 45 days"])[1])[whole]
+    by = [less[area == a] for a in np.unique(area)]
+    draws = [np.median(np.concatenate([by[i] for i in rng.integers(0, len(by), len(by))])) for _ in range(2000)]
+    bias = r.miss(arms["hold from the map"])[0][whole]
+    print(f"each month, map less one outlet, middle river {np.median(less):+.3f} ({np.percentile(draws, 5):+.3f} to {np.percentile(draws, 95):+.3f} over river areas). MARKS: months {np.percentile(draws, 95) < 0}; winter over summer within 1.3 and two in three within 1.5: "
+          f"{np.exp(np.median(np.abs(bias))) <= 1.3 and np.mean(np.abs(bias) <= np.log(1.5)) >= 2 / 3}")
+
+
+def british():
+    """The build wells of England, known: slice 8's comparison with the hold from the map."""
+    import rock_water as rw
+    from c2_4_water_table import SWING_ROCKS, compare, over_stream, pumped, summary
+
+    data = SimpleNamespace(part="build", file=lambda name: Path("checks/data") / name)
+    n = json.loads((two.OUT / "hold_from_ground.json").read_text())
+    d, depth, guess, swing, swung = compare(data)
+    at, place = ({r["id"]: r for r in csv.DictReader(open(data.file(f)))} for f in ("wells.csv", "wells_place.csv"))
+    over = over_stream(d, np.array([float(at[i]["datum"]) for i in d["id"]]))
+    full = np.where((~np.isnan(d["level"])).sum(-1, keepdims=True) >= 8, d["level"].astype(float), np.nan)
+    ok = ~pumped(full) & ~np.isnan(np.array([float(place[i]["over_river_m"] or "nan") for i in d["id"]]))
+    y = np.array([sum(a * TEXTURES[t][3] for a, t in zip(row, tex, strict=True)) / row.sum() for row, tex in zip(d["area"].astype(float), d["texture"].astype(str), strict=True)])
+    row, col = (np.array([int(v) for v in x]) for x in zip(*((1230 - 1 - float(at[i]["y"]) // 1000, float(at[i]["x"]) // 1000) for i in d["id"]), strict=True))
+    hold = np.where(d["rock"].astype(str) == "chalk", two.NEVER, 1000 * y * valley(sys.argv[2])[0][row, col])
+    s = two.run(np.ascontiguousarray(rw.recharge(d).astype(float)), float(n["slow"]), hold, float(n["quick"]), 24)[0][:, 12:].reshape(d["level"].shape) / 1000 / y[:, None, None]
+    got = summary(np.where(np.isnan(d["level"]), np.nan, s))
+    rock = d["rock"][ok].astype(str)
+    for name, deep, sw in (("engine now", guess[:, 0], swung), ("hold from the map", np.maximum(over - got[0], 0), got[2])):
+        right = np.digitize(depth[ok, 0], [1, 3]) == np.digitize(deep[ok], [1, 3])
+        by = {k: round(float(np.median(sw[ok][np.isin(rock, v)]) / np.median(swing[ok][np.isin(rock, v)])), 2) for k, v in SWING_ROCKS.items() if np.isin(rock, v).sum() >= 10}
+        print(f"  {name:20s}{right.sum()} of {ok.sum()} in the right class, {right.mean():.1%}; swing over measured {by}, mean log miss {np.mean(np.abs(np.log(list(by.values())))):.3f}")
+
+
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
     nb.set_num_threads(4)
-    {"set": choose}.get(sys.argv[1], globals().get(sys.argv[1]))()
+    {"set": choose, "rehearse": lambda: rivers("build") if len(sys.argv) > 2 else dutch(new=False)}.get(sys.argv[1], globals().get(sys.argv[1]))()
