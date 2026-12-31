@@ -10,7 +10,12 @@ import io
 import json
 import math
 import re
+import sys
+import time
 import urllib.request
+import zlib
+from http.client import HTTPException
+from urllib.error import HTTPError
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -70,74 +75,137 @@ def select_build_stations() -> list[dict]:
     return sorted(cands, key=lambda d: d["src_id"])
 
 
-def _parse_isd_year(args: tuple[str, str, int]) -> tuple[str, int, dict]:
+# FM-12 AAXX YYGGiw. iw 0/1 denotes m/s, 3/4 knots.
+HEADER = re.compile(r"AAXX\s+\d{4}([0134])\s")
+BARE = re.compile(r"(\d{5})\s+[\d/]{5}\s+[\d/]{3}(\d{2})(?=\s)")
+HOURLY = re.compile(r"(?<!\S)90710\s+911(\d{2})(?:\s+00(\d{3}))?(?=\s|$)")
+CACHE_VERSION = 3
+
+
+def hourly_gust(line: str, mean: float) -> tuple[float, str] | None:
+    """Return m/s and the wind indicator, or "matched" when inferred."""
+    start = line.find("REMSYN")
+    if start < 0 or line[41:46] != "FM-12":
+        return None
+    report = line[start + 9:].strip().rstrip(";=")
+    header = HEADER.match(report)
+    if header:
+        unit = KNOT if header[1] in "34" else 1.0
+    else:
+        # Some archives keep the station and Nddff but strip YYGGiw.
+        # For a separate sensitivity, require the coded mean to reproduce
+        # ISD's independently normalised tenths of m/s in exactly one unit.
+        bare = BARE.match(report)
+        if not bare or bare[1] != line[4:9] or bare[2] == "99":
+            return None
+        units = [u for u in (KNOT, 1.0) if abs(int(bare[2]) * u - mean) <= 0.051]
+        if len(units) != 1:
+            return None
+        unit = units[0]
+    _, sep, section = report.partition(" 333 ")
+    if not sep:
+        return None
+    section = re.split(r"(?<!\S)(?:444|555)\b|[;=]", section, maxsplit=1)[0]
+    match = HOURLY.search(section)
+    if not match:
+        return None
+    speed = int(match[1])
+    if speed == 99 and match[2]:
+        speed = int(match[2])
+        if speed < 100:
+            return None
+    gust = speed * unit
+    if not 0 < gust < 140 * KNOT or (gust > 35 and mean < 10):
+        return None
+    return gust, header[1] if header else "matched"
+
+
+def read_year(isd_id: str, yr: int) -> str:
+    name = f"{isd_id}-{yr}.gz"
+    url = f"https://www.ncei.noaa.gov/pub/data/noaa/{yr}/{name}"
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=25) as response:
+                data = response.read()
+            raw = gzip.decompress(data).decode("latin1")
+            if not raw or raw[4:19] != isd_id.replace("-", "") + str(yr):
+                raise ValueError("empty or wrong station-year")
+            return raw
+        except (OSError, EOFError, HTTPException, zlib.error, ValueError) as exc:
+            if attempt == 2 or isinstance(exc, HTTPError) and exc.code == 404:
+                raise
+            time.sleep(2**attempt)
+    raise AssertionError
+
+
+def _parse_isd_year(args):
     src_id, isd_id, yr = args
-    url = f"https://www.ncei.noaa.gov/pub/data/noaa/{yr}/{isd_id}-{yr}.gz"
-    try:
-        raw = gzip.decompress(urllib.request.urlopen(url, timeout=25).read()).decode("latin1", "replace")
-    except Exception:
-        return src_id, yr, {}
+    raw = read_year(isd_id, yr)
     by_win = {}
     for line in raw.splitlines():
-        if len(line) < 70:
-            continue
         dt = line[15:25]
         mo = int(dt[4:6])
         if mo not in (10, 11, 12, 1, 2, 3):
             continue
-        win = int(dt[:4]) - (1 if mo <= 3 else 0)
-        d = by_win.setdefault(win, {"hrs": set(), "n911": 0, "n910": 0, "noc1": 0, "nbufr": 0, "g911": [], "g910": [], "goc1": [], "wmax": 0.0})
+        win = yr - int(mo <= 3)
+        d = by_win.setdefault(win, {"hrs": set(), "nbufr": 0, "explicit": [], "matched": [], "measured": []})
         d["hrs"].add(dt)
-        if "BUFR" in line:
-            d["nbufr"] += 1
-        w = int(line[65:69]) / 10.0 if (line[65:69] != "9999" and line[69] in "01459") else np.nan
-        if np.isfinite(w) and w < 80:
-            d["wmax"] = max(d["wmax"], w)
-        m = re.search(r"OC1(\d{4})([01459])", line)
-        if m and m.group(1) != "9999":
-            v = int(m.group(1)) / 10.0
-            if 0 < v < 80 and not (np.isfinite(w) and v > 35 and w < 10):
-                d["noc1"] += 1
-                d["goc1"].append((v, w if np.isfinite(w) else -1.0, dt))
-        idx = line.find(" 333 ")
-        if idx != -1:
-            sec3 = line[idx:]
-            s5 = sec3.find(" 555 ")
-            if s5 != -1:
-                sec3 = sec3[:s5]
-            for tag, key, nkey in (("911", "g911", "n911"), ("910", "g910", "n910")):
-                for gm in re.finditer(rf" {tag}(\d{{2}})(?: 00(\d{{3}}))?", sec3):
-                    val = int(gm.group(2)) if gm.group(1) == "99" and gm.group(2) else int(gm.group(1))
-                    if 0 < val < 140:
-                        v = val * KNOT
-                        if not (np.isfinite(w) and v > 35 and w < 10):
-                            d[nkey] += 1
-                            d[key].append((v, w if np.isfinite(w) else -1.0, dt))
-    compact = {}
-    for win, d in by_win.items():
-        top = lambda arr: [[round(v, 2), round(w, 2), dt] for v, w, dt in sorted(arr, key=lambda t: -t[0])[:3]]  # noqa: E731
-        compact[win] = {"n_hrs": len(d["hrs"]), "n911": d["n911"], "n910": d["n910"], "noc1": d["noc1"], "nbufr": d["nbufr"],
-                        "wmax": round(d["wmax"], 2), "top911": top(d["g911"]), "top910": top(d["g910"]), "topoc1": top(d["goc1"])}
-    return src_id, yr, compact
+        d["nbufr"] += int("BUFR" in line)
+        if "911" not in line:
+            continue
+        w = int(line[65:69]) / 10.0 if line[65:69] != "9999" and line[69] in "01459" else math.nan
+        result = hourly_gust(line, w)
+        if result:
+            v, indicator = result
+            peak = [round(v, 2), w if math.isfinite(w) else -1, dt]
+            d["matched" if indicator == "matched" else "explicit"].append(peak)
+            if indicator in ("1", "4"):
+                d["measured"].append(peak)
+    for d in by_win.values():
+        d["n_hrs"] = len(d.pop("hrs"))
+        for key in ("explicit", "matched", "measured"):
+            d["n_" + key] = len(d[key])
+            d[key] = sorted(d[key], key=lambda t: -t[0])[:3]
+    return src_id, by_win
 
 
 def fetch_isd(out_path: Path) -> list[dict]:
     stations = select_build_stations()
-    tasks = [(s["src_id"], s["isd_id"], yr) for s in stations for yr in range(1992, 2026)]
+    tasks = [(s["src_id"], s["isd_id"], yr) for s in stations for yr in range(1993, 2026)]
     merged = {s["src_id"]: {} for s in stations}
-    with ThreadPoolExecutor(24) as ex:
-        for src_id, _, comp in ex.map(_parse_isd_year, tasks):
+    missing, failures = [], []
+    with ThreadPoolExecutor(16) as ex:
+        jobs = [(task, ex.submit(_parse_isd_year, task)) for task in tasks]
+        for (_, station, year), job in jobs:
+            try:
+                src_id, comp = job.result()
+            except HTTPError as exc:
+                (missing if exc.code == 404 else failures).append(f"{station}/{year}: {exc}")
+                continue
+            except (OSError, EOFError, HTTPException, zlib.error, ValueError) as exc:
+                failures.append(f"{station}/{year}: {exc}")
+                continue
             for win, d in comp.items():
-                cur = merged[src_id].setdefault(win, {"n_hrs": 0, "n911": 0, "n910": 0, "noc1": 0, "nbufr": 0, "wmax": 0.0, "top911": [], "top910": [], "topoc1": []})
-                for k in ("n_hrs", "n911", "n910", "noc1", "nbufr"):
+                cur = merged[src_id].setdefault(win, {"n_hrs": 0, "nbufr": 0, "n_explicit": 0, "n_matched": 0, "n_measured": 0, "explicit": [], "matched": [], "measured": []})
+                for k in ("n_hrs", "nbufr", "n_explicit", "n_matched", "n_measured"):
                     cur[k] += d[k]
-                cur["wmax"] = max(cur["wmax"], d["wmax"])
-                for k in ("top911", "top910", "topoc1"):
+                for k in ("explicit", "matched", "measured"):
                     cur[k] = sorted(cur[k] + d[k], key=lambda t: -t[0])[:3]
+    if failures:
+        raise RuntimeError("Incomplete ISD fetch, no cache written:\n" + "\n".join(missing + failures))
     for s in stations:
         s["isd"] = {str(k): v for k, v in sorted(merged[s["src_id"]].items())}
-    out_path.write_text(json.dumps(stations, indent=1))
-    return stations
+    out_path.write_text(json.dumps(dict(version=CACHE_VERSION, missing=missing, stations=stations), indent=1))
+    return load_cache(out_path)
+
+
+def load_cache(path: Path) -> list[dict]:
+    cache = json.loads(path.read_text())
+    if not isinstance(cache, dict) or cache.get("version") != CACHE_VERSION:
+        raise ValueError("Unvalidated ISD cache, rerun with --fetch")
+    for gap in cache["missing"]:
+        print("Unavailable station-year", gap, file=sys.stderr)
+    return cache["stations"]
 
 
 def build_terrain(stations: list[dict], out_path: Path) -> dict:
@@ -176,9 +244,9 @@ def build_terrain(stations: list[dict], out_path: Path) -> dict:
     return out
 
 
-def qc_911(d: dict) -> float:
+def qc_911(peaks: list) -> float:
     """Quality-control an un-QC'd raw SYNOP 911ff winter record using internal gust/mean and top-2 checks only."""
-    valid = [t for t in d["top911"] if t[0] <= 58.0 and not (t[1] >= 0 and t[0] > 35.0 and t[0] > 2.5 * max(t[1], 0.1))]
+    valid = [t for t in peaks if t[0] <= 58.0 and not (t[1] >= 0 and t[0] > 35.0 and t[0] > 2.5 * max(t[1], 0.1))]
     if not valid:
         return np.nan
     if len(valid) >= 2 and valid[0][0] > 40.0 and valid[0][0] - valid[1][0] > 12.0:
@@ -186,19 +254,24 @@ def qc_911(d: dict) -> float:
     return float(valid[0][0])
 
 
-def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters: int = 14) -> None:
+def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters: int = 14, *, panel: str = "explicit") -> None:
     rows = []
+    winters = []
+    keys = ("explicit", "matched") if panel == "combined" else (panel,)
     for s in stations:
         t = terr[s["src_id"]]
         vals = {}
         for wk, d in s["isd"].items():
             w = int(wk)
-            if y0 <= w <= y1 and d["n_hrs"] >= 3500 and d["n911"] >= 150 and d["nbufr"] <= 300:
-                g = qc_911(d)
+            count = sum(d["n_" + key] for key in keys)
+            if y0 <= w <= y1 and d["n_hrs"] >= 3500 and count >= 150 and d["nbufr"] <= 300:
+                peaks = [peak for key in keys for peak in d[key]]
+                g = qc_911(sorted(peaks, key=lambda t: -t[0])[:3])
                 if np.isfinite(g):
                     vals[w] = g
         if len(vals) < min_winters:
             continue
+        winters.extend(vals)
         arr = np.array([vals[w] for w in sorted(vals)])
         g50, sp = fifty(arr)
         g10 = g50 * (1 + sp * (Y10 - Y50))
@@ -208,6 +281,11 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
             "reg": int(s["y"] // 200_000),
         })
 
+    print(f"Unit selection: {panel}")
+    if len(rows) < 2:
+        print(f"{y0}-{y1}: only {len(rows)} qualifying stations at >= {min_winters} winters")
+        return
+    print(f"{len(winters)} station-winters, first {min(winters)}, last {max(winters)} (winter starting year)")
     o50 = np.array([r["g50"] for r in rows])
     o10 = np.array([r["g10"] for r in rows])
     const50 = float(np.exp(np.mean(np.log(o50))))
@@ -250,9 +328,9 @@ def score_period(stations: list[dict], terr: dict, y0: int, y1: int, min_winters
         boot = np.sqrt(e50[boot_idx].mean(1)) - np.sqrt(be50[boot_idx].mean(1))
         lo, hi = np.quantile(boot, [0.05, 0.95])
         lro = [float(np.sqrt(e50[np.array([r["reg"] != rg for r in rows])].mean()) - np.sqrt(be50[np.array([r["reg"] != rg for r in rows])].mean())) for rg in regs]
-        w50 = int((np.abs(p50 / o50 - 1) < 0.10).sum())
-        w10 = int((np.abs(p10 / o10 - 1) < 0.10).sum())
-        print(f"  {label:26s}: rms50={np.sqrt(e50.mean()):.3f} (d={d50:+.4f}, CI[{lo:+.4f},{hi:+.4f}], LRO[{min(lro):+.4f},{max(lro):+.4f}]) mean={l50.mean():+.3f} med={np.median(p50/o50-1):+.1%} <=10%={w50:2d}/{len(rows)} | rms10={np.sqrt(e10.mean()):.3f} (d={d10:+.4f}) <=10%={w10:2d}/{len(rows)} | cst={l50[cst].mean():+.3f} inl={l50[inl].mean():+.3f}")
+        w50 = int((np.abs(p50 / o50 - 1) <= 0.10).sum())
+        w10 = int((np.abs(p10 / o10 - 1) <= 0.10).sum())
+        print(f"  {label:26s}: rms50={np.sqrt(e50.mean()):.3f} (d={d50:+.4f}, CI[{lo:+.4f},{hi:+.4f}], LRO[{min(lro):+.4f},{max(lro):+.4f}]) mean_log={l50.mean():+.3f} mean_relative={(p50/o50-1).mean():+.1%} med={np.median(p50/o50-1):+.1%} <=10%={w50:2d}/{len(rows)} | rms10={np.sqrt(e10.mean()):.3f} (d={d10:+.4f}) <=10%={w10:2d}/{len(rows)} | coast_log={l50[cst].mean():+.3f} inland_log={l50[inl].mean():+.3f}")
 
     for target in ("LARKHILL", "ESKDALEMUIR", "TIREE"):
         r = next((x for x in rows if target in x["name"]), None)
@@ -270,10 +348,11 @@ def main() -> None:
     ap.add_argument("--terrain", type=Path, required=True)
     ap.add_argument("--fetch", action="store_true")
     a = ap.parse_args()
-    stations = fetch_isd(a.cache) if a.fetch or not a.cache.exists() else json.loads(a.cache.read_text())
+    stations = fetch_isd(a.cache) if a.fetch or not a.cache.exists() else load_cache(a.cache)
     terr = build_terrain(stations, a.terrain) if a.fetch or not a.terrain.exists() else json.loads(a.terrain.read_text())
-    score_period(stations, terr, 1993, 2024)
-    score_period(stations, terr, 2003, 2024)
+    for panel in ("explicit", "measured", "combined"):
+        for start in (1993, 2003):
+            score_period(stations, terr, start, 2024, panel=panel)
 
 
 if __name__ == "__main__":

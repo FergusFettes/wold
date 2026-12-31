@@ -611,7 +611,7 @@ rules:
     status: adapted
     cite: BS 6399-2:1997 table 4
     read: secondhand
-    how: opt-in multiplier passed via coast_km in fifty_year_gust (1.099 at <=2 km, 1.068 at 10 km, 1.000 at >=100 km); tested on 32 British lowland build stations (experiments/low_gusts.yaml)
+    how: opt-in multiplier passed via coast_km in fifty_year_gust (1.099 at <=2 km, 1.068 at 10 km, 1.000 at >=100 km); tested on 22 British lowland build stations with explicit wind units (experiments/low_gusts.yaml)
   strongest gust in 50 years, by altitude:
     code: [engine.storm.fifty_year_gust_by_altitude]
     equation: 'G50 = gust_factor * v_map(x, y) * (1 + gust_height * height)'
