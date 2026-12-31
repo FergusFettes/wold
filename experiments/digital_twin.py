@@ -2,7 +2,9 @@
 
 uv run python experiments/digital_twin.py own OUT                 the fit on readings made by the fit's own model: do its ranges hold?
 uv run python experiments/digital_twin.py grow OUT [POOL ...]     ground, readings and each spot's fit, by trouble; the pool "practice" sets the fit's offset
-uv run python experiments/digital_twin.py score OUT [PART ...]    campaigns drawn from them"""
+uv run python experiments/digital_twin.py score OUT [PART ...]    campaigns drawn from them, by the marks
+uv run python experiments/digital_twin.py after OUT               other ground, worse rings, and the leak that matters
+uv run python experiments/digital_twin.py draw OUT TO.png         the picture"""
 
 import os
 
@@ -499,11 +501,11 @@ SHAPE = np.exp(-0.5 * ((LOG_L - MID[:, None, None]) / SPREAD[:, None]) ** 2)
 SHAPE /= SHAPE.sum(-1, keepdims=True)
 
 
-def people(logs, ring=None, offset=(0.0, 0.0)):
+def people(logs, ring=None, offset=(0.0, 0.0), ring_sd=RING):
     """The middle and the spread of a campaign's leaks from its spots' chances (spots, bins + 1): low, middle and high of a nine-in-ten range each.
     offset: decades by which this fit reads leaks too small, the same at every spot, and the doubt in it."""
     p = np.exp(logs - logs.max(1, keepdims=True))
-    seen = 1.0 if ring is None else np.exp(-0.5 * ((LOG_L - np.log10(ring)[:, None]) / RING) ** 2)
+    seen = 1.0 if ring is None else np.exp(-0.5 * ((LOG_L - np.log10(ring)[:, None]) / ring_sd) ** 2)
     total = 0.0
     turns = np.linspace(-2, 2, 9) if offset[1] else np.zeros(1)
     parts = []
@@ -522,7 +524,7 @@ def people(logs, ring=None, offset=(0.0, 0.0)):
     return np.array(out)
 
 
-def campaigns(pool, plan, n, times, seed, wet_bias=False, loggers=0, logger="logger", ring=False, mid=None, offset=(0.0, 0.0)):
+def campaigns(pool, plan, n, times, seed, wet_bias=False, loggers=0, logger="logger", ring=False, mid=None, offset=(0.0, 0.0), ring_off=(0.0, 0.2)):
     """Rows of true middle, true spread, then the two ranges. Leaks of a campaign are spread evenly by log about a middle, evenly within MIDS and SPREADS."""
     r = np.random.default_rng([seed, 5])
     order = np.argsort(pool["leak0"])
@@ -543,7 +545,7 @@ def campaigns(pool, plan, n, times, seed, wet_bias=False, loggers=0, logger="log
         f = pool["fit"][idx, names.index(plan)]
         if loggers:  # those spots' chances by the other plan
             f = np.concatenate([pool["fit"][idx[:loggers], names.index(logger)], f[loggers:]])
-        rows.append(np.r_[q[1], (q[2] - q[0]) / 2, people(f, pool["ring"][idx] * 10 ** r.normal(0, 0.2) if ring else None, offset).ravel()])
+        rows.append(np.r_[q[1], (q[2] - q[0]) / 2, people(f, pool["ring"][idx] * 10 ** (r.normal(0, ring_off[1]) + r.normal(0, ring_off[0], n)) if ring else None, offset, (RING**2 + ring_off[0] ** 2) ** 0.5).ravel()])
     return np.array(rows)
 
 
@@ -591,6 +593,7 @@ PRACTICE, MAIN = 11, 23
 POOLS = {"practice": ("clean", PRACTICE, TAU, 1, True), "clean": ("clean", MAIN, TAU, 1, True), "all": ("all", MAIN, TAU, 1, True)}
 POOLS |= {k: (k, MAIN, TAU, 1, False) for k in ("holes", "upslope", *TROUBLES)}
 POOLS |= {"tau 14": ("clean", MAIN, 14.0, 1, False), "side x3": ("clean", MAIN, TAU, 3.0, False), "side /3": ("clean", MAIN, TAU, 1 / 3, False)}
+POOLS |= {"clean again": ("clean", 31, TAU, 1, False), "all again": ("all", 31, TAU, 1, False), "practice all": ("all", PRACTICE, TAU, 1, False)}  # looked at after
 
 
 def offsets(out):
@@ -620,7 +623,31 @@ def main():
             print(name, "water books' worst miss", got["books"], f"{time.time() - t0:.0f} s", flush=True)
     if what == "score":
         score_all(out)
+    if what == "after":
+        after(out)
+    if what == "draw":
+        draw(out, sys.argv[3])
     print(f"{time.time() - t0:.0f} s")
+
+
+def after(out):
+    """Looked at once the marks were scored: other ground, an offset that knows of the troubles, worse rings, and which side of a leak that matters the middle falls."""
+    off = offsets(out)["full"]
+    x = campaigns(dict(np.load(out / "practice all.npz")), "full", 80, 200, 2)
+    v = x[:, 0] - x[:, 3]
+    known = (np.median(v), v.std())
+    print(f"offset set on practice ground with every trouble: {known[0]:.2f}, {known[1]:.2f}")
+    base = {"plan": "full", "times": 400, "seed": 3}
+    table([(f"{pool}, {n}", out / f"{pool}.npz", base | {"n": n, "offset": off}) for pool in ("clean again", "all again") for n in (10, 20, 40, 80, 320)]
+          + [(f"{pool}, offset knows the troubles, {n}", out / f"{pool}.npz", base | {"n": n, "offset": known}) for pool in ("all", "all again") for n in (20, 40, 80, 320)])
+    print("\nrings alone, every trouble in: each ring off by so many decades, all of a campaign's together by so many")
+    table([(f"{(0.43**2 + one**2) ** 0.5:.2f} each, {every} shared, {n} spots", out / "all.npz", base | {"plan": "no visits", "n": n, "ring": True, "ring_off": (one, every)}) for one in (0.0, 0.9) for every in (0.2, 0.5) for n in (10, 20, 40)])
+    print("\nis the middle leak over or under 2.4 mm a day, where winter soil turns at 1,100 mm of rain (leak_map.yaml)? share told right, by its true size")
+    for pool in ("clean", "all"):
+        for n in (10, 40):
+            x = campaigns(dict(np.load(out / f"{pool}.npz")), "full", n, 600, 4, offset=off)
+            t, right = 10 ** x[:, 0], (x[:, 3] > np.log10(2.4)) == (x[:, 0] > np.log10(2.4))
+            print(pool, n, {f"{a:g} to {b:g}": round(float(right[(t >= a) & (t < b)].mean()), 2) for a, b in ((0, 0.3), (0.3, 1), (1, 2.4), (2.4, 5), (5, 99))})
 
 
 def score_all(out):
@@ -665,6 +692,55 @@ def score_all(out):
                     print(f"   {plan:14s} {share(says, above):.2f} {share(~says, below):.2f} {share(below, says):.2f}")
             eye = x["rule"]
             print(f"   {'by eye':14s} {share(eye == 2, above & (eye > 0)):.2f} {share(eye == 1, below & (eye > 0)):.2f} {share(below, eye == 2):.2f}   cannot tell {share(eye == 0, above | below):.2f}")
+
+
+def draw(out, to):
+    import matplotlib.pyplot as plt
+
+    ink, grey, blue, orange = "#191919", "#666666", "#257de0", "#f47230"
+    plt.rcParams |= {"font.family": "sans-serif", "font.size": 11, "text.color": ink, "axes.edgecolor": "#cccccc", "xtick.color": grey, "ytick.color": grey}
+    fig = plt.figure(figsize=(10, 9.6), facecolor="white")
+    fig.text(0.05, 0.965, "Two tubes tell you where the water comes from. They do not tell you the leak.", fontsize=15, weight="bold")
+    fig.text(0.05, 0.94, "From invented hills and invented readings. Nothing here was measured.", color=grey)
+    for k, (title, low, say) in enumerate((("Held up from above", 0.12, "deep tube low or dry:\nthe layer is holding rain up"), ("Pushed up from below", 0.80, "deep tube as high as the shallow:\nthe ground beneath is full, or the seal leaks"))):
+        ax = fig.add_axes([0.05 + 0.47 * k, 0.50, 0.43, 0.40])
+        ax.set(xlim=(0, 10), ylim=(-0.75, 1.42))
+        ax.axis("off")
+        ax.fill_between([0, 10], 0.32, 1, color="#eadfce", lw=0)
+        ax.fill_between([0, 10], 0.20, 0.32, color="#8a7560", lw=0)
+        ax.fill_between([0, 10], -0.62, 0.20, color="#dcdcdc", lw=0)
+        ax.fill_between([0, 10], 0.32, 0.80, color=blue, alpha=0.25, lw=0)
+        if k:
+            ax.fill_between([0, 10], -0.62, 0.20, color=blue, alpha=0.25, lw=0)
+        for x, foot, level in ((3, 0.35, 0.80), (6, -0.45, low if k else -0.36)):
+            ax.fill_between([x - 0.17, x + 0.17], foot, 1.12, color="white", ec=ink, lw=1.3, zorder=3)
+            ax.fill_between([x - 0.17, x + 0.17], foot, level, color=blue, lw=0, zorder=4)
+        ax.text(3, 1.16, "shallow", ha="center")
+        ax.text(6, 1.16, "deep, sealed", ha="center")
+        ax.text(0.15, 1.33, title, fontsize=13, weight="bold")
+        ax.text(9.85, 0.91, "soil", ha="right", va="center")
+        ax.text(9.85, 0.26, "tight layer", ha="right", va="center", color="white")
+        ax.text(9.85, -0.5, "weathered rock", ha="right", va="center")
+        ax.text(0.15, -0.72, say, va="top", color=ink)
+    ax = fig.add_axes([0.10, 0.085, 0.84, 0.30])
+    n = [5, 10, 20, 40, 80]
+    off = offsets(out)["full"]
+    miss = lambda **kw: [10 ** np.quantile(np.abs((x := campaigns(dict(np.load(out / "all.npz")), n=k, times=400, seed=3, **kw))[:, 3] - x[:, 0]), 0.9) for k in n]  # noqa: E731
+    ax.axhline(3, color=grey, lw=1)
+    ax.text(84, 2.92, "good enough:\nwithin 3 times", va="top", color=grey)
+    for y, c, name in ((miss(plan="full", offset=off), blue, "tubes"), (miss(plan="no visits", ring=True), orange, "ring test on the layer,\nif its error is as guessed")):
+        ax.plot(n, y, color=c, lw=2, marker="o", ms=8, clip_on=False)
+        ax.text(n[1] * 1.04, y[1] * 1.07, name, va="bottom", ha="left")
+    ax.set(xscale="log", yscale="log", xlim=(4.7, 118), ylim=(1.8, 14))
+    ax.set_xticks(n, n)
+    ax.set_yticks([2, 3, 5, 10], ["2 times", "3", "5", "10"])
+    ax.minorticks_off()
+    ax.set_xlabel("spots dug, one winter, with the usual mistakes", color=ink)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", color="#eeeeee")
+    ax.set_axisbelow(True)
+    ax.set_title("How far out the middle leak may be (nine campaigns in ten do better)", loc="left", fontsize=12, weight="bold")
+    fig.savefig(to, dpi=130)
 
 
 if __name__ == "__main__":

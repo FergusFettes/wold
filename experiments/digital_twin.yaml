@@ -5,7 +5,8 @@ run: |
   uv run python experiments/digital_twin.py own OUT
   uv run python experiments/digital_twin.py grow OUT
   uv run python experiments/digital_twin.py score OUT
-  uv run python experiments/digital_twin.py draw OUT TO.png
+  uv run python experiments/digital_twin.py after OUT
+  uv run --with matplotlib python experiments/digital_twin.py draw OUT TO.png
 inputs: "none. Every hill, storm and reading is invented, and no field reading was opened"
 
 leak: "what the layer lets down with 0.2 m of water on it and nothing pushing from below, mm a day, over 20 m each way. Not the flow that happens: a full rock takes less"
@@ -38,3 +39,49 @@ forecast, before the main ground was grown:
   worst mistake: "a deep tube whose seal leaks for above or below; a shallow tube through the layer for the leak"
   pilot of 10, February to April: "middle within some 6 to 10 times; shows which spots are wet from below, and little of the spread"
   the reading that would mend it: "a ring of water on the bared layer in the pit, timed. Taken as within 0.5 decades of the ground about it, with 0.2 shared by all rings. Better than any tube reading for the leak, if those guesses hold"
+
+result:  # score; 1,600 spots a ground, 400 campaigns a row, so shares are good to some 0.03, and more between grounds
+  verdict: "SINKS for the leak, by the second way: with the troubles in, no number of spots tells the middle within three times nine times in ten, and the ranges hold it less often than they claim. The tubes do tell wet from above from wet from below, if the seal holds"
+  middle within three times, all troubles: "0.57, 0.68, 0.74, 0.80, 0.80 at 5, 10, 20, 40, 80 spots; 0.65 at 320. Two winters 0.81 at 80. With no visit at all 0.40. Nine campaigns in ten miss by under 11, 8, 6, 4, 4 times"
+  middle, clean ground: "0.71, 0.78, 0.83, 0.88, 0.86, and 0.90 at 320; two winters reach 0.93 at 80. So the fit's own fault is a floor even there"
+  by size, 40 spots, all troubles: "0.97 when the middle is 0.05 mm a day, 0.68 at 0.2, 0.64 at 0.6, 0.84 at 2, 0.91 at 6"
+  spread: "NO TEST. Within twice in 0.85 to 0.96, but a guess with no visit makes 0.90 to 0.98, for only spreads of 0.2 to 0.9 were tried. More readings make it worse: its range holds 0.91 at 5 spots, 0.36 at 80"
+  ranges, all troubles: "nine in ten claimed for the middle; 0.86, 0.83, 0.86, 0.78 held at 10, 20, 40, 80 spots, 0.42 at 320. Clean ground 0.94 to 0.88, then 0.84. Digging more makes the campaign surer, not righter"
+  leak or side flow: "partly told apart. Telling the fit that water runs sideways three times faster makes the middle 1.7 times smaller, three times slower 1.6 times larger, at 80 spots; the same at 20 and 320 to within 0.3"
+  readings, 80 spots, all troubles, middle within three times (full 0.80):
+    highest-level marker: "without it 0.84. DROP IT. At 20 spots 0.74 either way"
+    bail-out: "without it 0.60; the one that earns its keep for the leak. At 20 spots 0.69 for 0.74"
+    pit: "without it 0.80, at 20 spots 0.69; on clean ground 0.76 for 0.86"
+    deep tube: "no help to the leak, 0.86 without. It is what tells above from below"
+    levels alone: "0.55"
+    28 days for 14: "no loss, 0.81. With 14-day readings given full weight ranges hold less often still (clean ground, 80 spots, 0.73 for 0.88), so weight does not buy the leak"
+    an hourly logger: "no gain, 0.76 for all 80; 4 among 20 spots 0.73, for 0.80 from 40 spots without. Spend on spots. The fit uses a day's mean and not the shape of a storm, so a logger may hold more than this"
+  above or below, spots of a middling campaign, 12 in 100 truly below:
+    clean: "by eye, deep level above the layer on most visits when the shallow tube is wet: 0 wrong of those from above, 0.03 of those from below. The fit 0 and 0.16. Without a deep tube 0.13 and 0.67"
+    all troubles: "by eye 0.12 and 0.01, and 0.06 cannot be told; so of spots called below only 0.56 are"
+    why: "a leaking seal, at three spots in ten, makes 0.24 of those from above look like below, some four in five of the spots it strikes. Slow, missed and misread tubes do little"
+    care: "the eye's rule is near to how the truth is defined, so 0.03 is the best case"
+  mistakes, 40 spots, middle within three times (none 0.88):
+    choosing wet spots: "0.47, the leak told 3 times too small. The WORST. The wettest of three places each time"
+    others: "water from upslope 0.58, no mistake but ground; silted 0.79, holes 0.81, visits missed 0.84, leaking seal 0.85, through the layer 0.88, misread 0.88"
+  pilot of 10, February to April, all troubles: "middle within three times 0.71, nine in ten within 7 times, its range 38 times wide. No worse than ten spots all winter. It can show which spots fill from below, if seals are tested, and whether people can put tubes in. It cannot show the leak, nor its spread"
+  against the forecast: "wrong on the spots needed: 40 foretold with troubles, none found. Right on the floor, the ranges, the marker, loggers and 28 days. Wrong that the shallow tube through the layer does most harm to the leak: wet-spot choice does, which I had listed as a trouble and not weighed. The pit was foretold to cost as much as the bail-out; with troubles it costs less"
+looked at after, no mark:  # after
+  other ground: "all troubles 0.68, 0.73, 0.80, 0.84, 0.77 at 10, 20, 40, 80, 320 spots; the same verdict"
+  an offset learned on ground with the same troubles: "0.88 and 0.90 at 80 spots on the two grounds, ranges held 0.86 and 0.93; at 320 0.81 and 0.90, held 0.51 and 0.75. The best case, and it needs the troubles known beforehand"
+  for the leak map: "is the middle over 2.4 mm a day, where winter soil turns at 1,100 mm of rain? Middles under 1 are placed right at 0.95 to 1.00 with 10 spots; those of 2.4 to 5 only at 0.45 to 0.47, with 10 or 40, all troubles in. So the plan can show tight ground to be tight, and errs to calling leaky ground tight"
+what would mend it:
+  how: "a direct test of the layer: water stood 0.2 m deep in a ring on the bared layer at the pit's foot, and timed"
+  if a ring is right within 0.5 decades, all together within 0.2: "rings alone tell the middle within three times 0.91, 0.93, 0.96 at 10, 20, 40 spots with all troubles; tubes beside them add nothing to the leak"
+  each ring worse, 1.0 decade: "0.86, 0.90, 0.93"
+  all rings off together by 0.5 decades: "0.71, 0.67, 0.72: no better than tubes"
+  so: "it hangs on a guess. No source here says how far a ring is from the ground 20 m about it, and a ring misses cracks. Ranges of rings above hold too seldom, 0.3 to 0.9, for the fit does not carry the shared error. That error should be asked of the literature, or measured, before any digging"
+plan that follows, a suggestion: "10 to 20 spots chosen by map before anyone goes; pit, two tubes, bail-out, ring; read every four weeks; no marker, no loggers; test each seal by pouring water in the deep tube and watching the shallow one, and the other way. Not tried here: the seal test and the four-weekly pilot"
+picture: "digital_twin.png"
+care:
+  - "every range but the leak's is a guess by me. Shares shift with them; the direction of the bias comes from ground that drips and feeds from upslope, which real hills do"
+  - "the fit was mended on practice ground until its worst faults went; a better one may do better, and a real campaign would not know its offset"
+  - "the bogus sureness of many spots is partly the fit's, which has no name for upslope water or holes"
+  - "snow, frost, roots, stones that stop an auger, and tubes that cannot be got into rock are left out"
+  - "a logger is priced as two or five spots by guess"
+Cost: "own 75 s; a ground 80 s, or 200 with every plan; score 220 s, after 72 s, draw 18 s; 4 cores"
