@@ -109,6 +109,8 @@ class Places:
     deep: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm that soil and rock together hold for roots; 0 where the soil's own water is all. Not under a floor. For the soil level "simple"
     deep_free: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm of it given in full before use slows
     deep_grass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats, 2), the same two, free first, where no crowns stand; `deep` is then under closed crowns, and between them it goes with cover. For one run
+    peat_m: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), m of peat over the mineral layer that `perch` and `perch_leak` tell of. With `peat_pass`: two floors in a row
+    peat_pass: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), mm a day that this peat, or the bare topsoil, lets down when full of water with nothing under it to hold water up. A bog then leaks too, by both
     slab_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), full drainage length in m over tight or perched floors. NaN uses twice to_channel
     slope_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), downhill term alone, m. NaN follows slab_length
     elevation: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,), elevation over sea level, m, for snow wind exposure
@@ -382,6 +384,7 @@ class Under(NamedTuple):
     through: np.ndarray
     free: np.ndarray
     mound: np.ndarray
+    law: np.ndarray  # by habitat, for two floors in a row: what the upper passes when full, and what both pass when empty and full less empty, mm a day; 0 for none
     split: np.ndarray  # true where a layer parts the soil: `soil` over it, `sub` below
     sy: np.ndarray  # from here by place
     top_table: np.ndarray
@@ -466,7 +469,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
-    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, split, sy, top_table, recession, near, sea = under
+    area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, law, split, sy, top_table, recession, near, sea = under
     soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, side_passes, roots_first = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
@@ -652,6 +655,9 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             if pressure and rate > 0:
                                 water_depth = _depth(x - over, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
                                 rate *= 1.0 + max(0.0, base[g, j, h] - water_depth) / base[g, j, h]
+                            if law[g, j, h, 0] > 0:
+                                stands = 1 - _depth(x - over, base[g, j, h], held_yield[g, j, h], loose[g, j, h]) / base[g, j, h]
+                                rate = min(law[g, j, h, 0] * stands, law[g, j, h, 1] + law[g, j, h, 2] * stands)
                             down = min(rate * days * dt, x - over)
                             leak = (x - over - down) * shut[h]
                             if loose[g, j, h] > 0:
@@ -797,6 +803,8 @@ class Engine:
         self.runs, p = len(self.soil), self.places
         if self.bypass_perch and not self.downhill:
             raise ValueError("bypass_perch needs downhill")
+        if p.peat_pass is not None and (self.spill_last or self.pressure_leak):
+            raise ValueError("`peat_pass` has its own pull and is not worked out with spill_last or pressure_leak")
         if self.within_step and not self.spill_last:
             raise ValueError("within_step needs spill_last")
         if not 0 <= self.share_draw <= 1:
@@ -881,6 +889,7 @@ class Engine:
         self.silty, p = self._silty(p)
         p = self._full_below(p)
         self._sink, p = self._perching(p)
+        self._law = self._in_a_row(p)
         self.cap = VALUE["awc_mm_m"] * p.soil_depth
         self.cap_top = VALUE["awc_mm_m"] * np.minimum(p.soil_depth, self.top_m)
         for peat in (self.boggy, self.fenny):
@@ -1062,6 +1071,25 @@ class Engine:
         deep, new = np.minimum(p.perch, p.soil_depth), self._slab(p, np.minimum(p.perch, p.soil_depth))
         return np.where(on, leak, 0.0), replace(p, base=np.where(on, deep, was["base"]), **{k: np.where(on, new[k], was[k]) for k in new})
 
+    def _in_a_row(self, p: Places) -> np.ndarray:
+        """Two floors in a row, peat over a mineral layer: (places, habitats, 3), as `Under.law`. Water stands the share f of the peat's thickness h over its foot, and the mineral layer is H thick. Where water
+        fills all between, the flow is the whole head over both resistances, (f h + H) / (h / peat_pass + H / perch_leak). Where the lower would carry more than the peat gives, it is not full, nothing pulls or pushes at the peat's foot, and the
+        flow is the peat's own, f x peat_pass. It is always the less of the two. `perch_leak` is then what the mineral layer lets down when wet with none on it."""
+        out = np.zeros((*p.area.shape, 3))
+        if p.peat_pass is None:
+            return out
+        if p.peat_m is None or p.perch is None or p.perch_leak is None:
+            raise ValueError("`peat_pass` needs `peat_m`, `perch` and `perch_leak`")
+        thick, upper, under, leak = (np.broadcast_to(np.asarray(v, float), p.area.shape) for v in (p.peat_m, p.peat_pass, p.perch, p.perch_leak))
+        on = (self._sink > 0) | (self.boggy & (under > 0) & (p.area > 0))
+        if not ((upper[on] > 0).all() and (leak[on] > 0).all() and (thick[on] >= 0).all()):
+            raise ValueError("`peat_pass` and `perch_leak` must be over 0, and `peat_m` 0 or more, on every layer")
+        upper, leak, under = (np.where(on, v, 1.0) for v in (upper, leak, under))
+        days = thick / upper + under / leak
+        out[on] = np.stack([upper, under / days, thick / days], -1)[on]
+        self._sink = np.where(on, np.minimum(upper, (under + thick) / days), self._sink)
+        return out
+
     @staticmethod
     def _slab(p: Places, deep: np.ndarray) -> dict[str, np.ndarray]:
         """Yield and storage time of water standing in soil `deep` m thick, that leaves through the soil to a channel."""
@@ -1229,7 +1257,7 @@ class Engine:
         given = (
             Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
-                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._split)),
+                g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._law, self._split)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
             How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, self.side_passes, ROOTS_FIRST.index(self.roots_first)),
             Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),

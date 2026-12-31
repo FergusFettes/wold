@@ -36,6 +36,8 @@ SPREAD = 0.3  # prior: swing of a month's rain, of its log
 EVERY, YEARS = 100, 20  # years between moves of the ground, and years of water worked for each (checks/SCORECARDS.md, 0.7)
 
 WASHED = 3.0  # t/km2 a year of solid peat from peat catchments under whole vegetation, the middle of six
+SEAL = (180.0, 10_000.0, 33.0)  # days that 0.2 m of peat and 1.6 m hold water back, and mm a day that bare topsoil passes. The first two Tomassen et al. 2011, tables 9.2 and 9.3 (Dutch, mostly cut-over: low confidence); the third is a prior, the middle by ratio of 1.1 and 1000
+SEAL_M = (0.2, 0.4, 1.6)  # m: thickness at which the first is told, up to which peat passes as much at any thickness, and at which the second is told
 RULES = {  # sets of rules by name. `sea`: fens where the water, backed up by the sea, makes them; else on every floodplain, fed
     "standard": {"drowned": True, "roots": True, "sea": True},
     "cool": {"drowned": True, "roots": True, "sea": True, "warmest": BLANKET_WARMEST},  # as standard, and no rain-fed bog gathers where summers are too warm. Not the set that met the marks in experiments/thin_floor.yaml: scored there by itself, it is better placed than standard and grows half as much bog again as is mapped
@@ -137,6 +139,16 @@ def _kept_peat(peat, water, tas, years, rots, reaches, wastes):
     return np.maximum(peat * np.exp(-rots * years) + kept + dry * np.expm1(-OXIC * warmth(tas) * years), 0)
 
 
+def passes(peat, thin=SEAL[0], deep=SEAL[1], bare=SEAL[2]):
+    """mm a day that `peat` m of peat lets down when full of water with free ground under it: its thickness over its resistance, days. Resistance grows with thickness up to 0.4 m, then by equal factors
+    for equal thickness to `deep` at 1.6 m, then with thickness again. Under BOG_M nothing is measured: from `bare` for topsoil with no peat, by equal factors, to what BOG_M of peat passes."""
+    at, even, full = SEAL_M
+    peat, own = np.asarray(peat, float), 1000 * at / np.asarray(thin, float)
+    first = even * 1000 / own
+    days = np.where(peat <= full, first * (np.asarray(deep, float) / first) ** np.clip((peat - even) / (full - even), 0, 1), deep * peat / full)
+    return np.where(peat < BOG_M, np.asarray(bare, float) ** (1 - np.minimum(peat / BOG_M, 1)) * own ** np.minimum(peat / BOG_M, 1), np.where(peat <= even, own, 1000 * peat / days))
+
+
 def ground(peat, bare, texture):
     """Soil depth and texture where `peat` m of peat lies over mineral soil."""
     on = peat >= BOG_M
@@ -192,7 +204,7 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
     return k
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, seal: tuple | None = None, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -204,6 +216,7 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `clogs`: years in which young mineral soil's sideways conductivity falls toward `side_k` (CLOG_YR for pure exponential, or CLOG_ASYMP_YR with `clog_ratio=CLOG_RATIO` for asymptotic relaxation), except where `clayey` is true, which keeps CORE_SCALE times its texture conductivity.
     `clog_ratio`: ratio of fresh to mature conductivity for asymptotic clogging (`1 + (clog_ratio - 1) * exp(-t / clogs)`, scaled to 1 at today); 0 uses pure exponential `exp(age / clogs)`.
     `raw_k`: initial litter rot a year while `peat < BOG_M` (raw mineral soil before bog moss establishes); 0 uses LITTER_K throughout.
+    `seal`: SEAL or three such numbers, for `passes`: peat and the mineral layer under it hold water back in a row, from bare soil on, and a bog's floor leaks by both. `perch` and `perch_leak` then stand for the mineral ground of every place, loose ground too. None keeps the shut floor under BOG_M.
     `spread_parts`: when > 1, places are grouped in contiguous blocks of `spread_parts` terrain parts (slowest-draining first); an established bog in part k-1 creeps laterally into part k at `spread_rate` (m/yr) over distance `spread_step` (m) while rain exceeds evaporation, warmest month <= `warmest`, and `spread_on` holds.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
     of peat in each active interval. With `spread_once`, only the first crossing
@@ -213,6 +226,11 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     As before, a local source must still have bog at the end of the interval."""
     if closes and (p.perch is None or p.perch_leak is None):
         raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
+    if seal is not None:
+        if closes or p.perch is None or p.perch_leak is None:
+            raise ValueError("`seal` needs `perch` and `perch_leak`, and stands in place of `closes`")
+        if len(seal) != 3 or not all(np.all(np.asarray(v, float) > 0) for v in seal):
+            raise ValueError("`seal` is three numbers over 0")
     if clogs < 0 or (clogs and side_k is None):
         raise ValueError("`clogs` must be 0 or more, and needs `side_k`")
     if not np.isfinite(clog_ratio) or (clog_ratio and (clog_ratio <= 1 or not clogs)):
@@ -244,6 +262,9 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     elif spread_rate is not None or spread_step is not None or spread_on is not None:
         raise ValueError("`spread_rate`, `spread_step`, and `spread_on` need `spread_parts`")
     start_p = replace(p, slab_k=_hill_k(p, side_k, clogs, clayey, START, clog_ratio)) if side_k is not None else p
+    sealed = lambda peat: {"peat_m": peat[..., None], "peat_pass": passes(peat, *seal)[..., None]}  # noqa: E731
+    if seal is not None:
+        start_p = replace(start_p, **sealed(np.full(len(p.names), float(given))))
     e = Engine(start_p, ["detailed"] * runs, ["simple"] * runs, ["off"] * runs, cover="grass", **engine)
     e._open = np.full_like(e._open, CANOPY["grass"][1])  # grass where no crowns stand
     peat, rng, out = np.full((runs, len(p.names)), float(given)), np.random.default_rng(seed), []
@@ -293,6 +314,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
             updates["perch_leak"] = np.maximum(p.perch_leak * (1 - peat[..., None] / closes), SHUT)
         if side_k is not None and clogs:
             updates["slab_k"] = _hill_k(p, side_k, clogs, clayey, age - every, clog_ratio)
+        if seal is not None:
+            updates |= sealed(peat)
         if updates:
             e.places = replace(e.places, **updates)
         e.reshape(bog=(peat >= BOG_M)[..., None], **ground(peat, SOIL_M, p.texture))
