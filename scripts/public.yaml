@@ -285,6 +285,7 @@ waits:
   experiments/thin_floor.*: the script imports pan_nation and the record relies on its input notes, both outside the public copy
   experiments/hill_drain.*: the script imports pan_nation and thin_floor, both outside the public copy
   experiments/norway_bogs.*: the script imports thin_floor, which is outside the public copy
+  experiments/table_first.*: leans on dutch_table, standing_table and one_store, none of them on the list yet
   experiments/norway_hill_drain.npz: companion frozen forecast to norway_bogs, unscored and outside the one authorised comparison
   experiments/bog_starts.*: the script imports pan_nation and pit_layer, both outside the public copy
   experiments/steep_hollows.*: the script imports pan_nation and the record relies on its input notes, both outside the public copy
