@@ -429,7 +429,7 @@ primary_till_result:
     held-up layer. This replay tested only bog growth and scoring.
 
 place_by_place:  # Mark 1 on single dates; written and pushed on 31 December 2026 before any prediction was set against a date
-  status: forecast
+  status: done, building evidence only
   question: Do the saved starts of capped spread, `asymp:once:all:cap`, name the age of a place better than one age for all?
   input: >
     The build extract of Gallego-Sala et al. 2016 from FergusFettes/swarm#28: 27 bases in 14 places, 51 dates where the older
@@ -453,3 +453,13 @@ place_by_place:  # Mark 1 on single dates; written and pushed on 31 December 202
     no_lean: "Yes, within 1,000 years in each seed"
     against_exp_off_all: "Better by 500 to 1,500 years in each seed"
   run: uv run python experiments/bog_starts.py mark gallego-sala2016-build.csv, once
+  result:  # bog_starts_mark.txt; seeds 0, 1, 2
+    beats_it: "NO. 2,719, 3,013 and 3,038 years, against 2,191 for one age"
+    knows_places: "NO. 20, 26 and 26 % of random deals do as well, where 1 in 120 was asked"
+    no_lean: "MET. The middle place is 545 years late, 96 early and 132 late"
+    against_exp_off_all: "Better by 894, 655 and 685 years"
+    other_arms: "None beats one age in any seed. The least miss of the 36 runs is 2,567, asymp:on:notill at seed 0"
+    forecast: Every part held.
+  so: >
+    Capped spread mends the lean and the pile-up of late starts, not the ages of places. #9 stays open and the test bases stay shut.
+    Until a rule tells early places from late ones, one age for all is the better guess at any one place.
