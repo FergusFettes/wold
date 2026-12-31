@@ -111,3 +111,53 @@ storm_bearings:
     on measured winds and does no better than nearest coast on joint counts.
     These winter peaks cannot establish annual return levels at unseen sites.
     Next compare hourly peaks against MIDAS Open build data (swarm#49).
+
+annual_shelter:
+  status: building
+  code: b49755b
+  run: uv run python experiments/low_gusts.py --common-winters --cache out/common.json --terrain out/coast.json
+  reproduction: >
+    Use fresh paths and local OS Terrain 50. This run recomputed hill lifts.
+    The first coast rows above use the old height mask at fbf50af.
+    The storm_bearings run reused lifts locally, its script recomputes them on a fresh run.
+  data: >
+    Same NOAA ISD 49 build matches, 735 station-years requested, 16 HTTP 404,
+    no other download failures. Cache v4 keeps April to September separately.
+    Require the winter coverage thresholds and peak checks in each half.
+    Take the larger peak each October to September from 1999-2000 to 2012-13.
+    On measured reports 13 stations qualified for all 14 years, against 22 for
+    winter alone. April to September beat winter in 13 of 182 station-years.
+  rule: >
+    Carry the earlier shelter_2 trial into fifty_year_gust with shelter=0.15.
+    Apply the same hill shear below zero lift, limiting the loss of mean wind
+    to 15 percent (prior). Keep the turbulence contribution fixed.
+    Cross with nearest coastline as in storm_bearings. Release shelter stays zero.
+  columns: [rms_log50, rms_log10, within50, within10, within_both, worst_percent50, worst_percent10]
+  measured:
+    constant: [0.121, 0.104, 9, 8, 8, 32.3, 24.6]
+    altitude: [0.162, 0.140, 8, 7, 7, 42.2, 33.9]
+    default: [0.120, 0.100, 8, 8, 8, 19.7, 15.6]
+    shelter: [0.116, 0.097, 8, 9, 8, 19.5, 15.6]
+    coast: [0.116, 0.092, 6, 8, 6, 18.4, 16.4]
+    coast_shelter: [0.111, 0.089, 6, 9, 6, 16.6, 16.4]
+  paired: >
+    Shelter minus default changed absolute log error equally at both periods
+    at Eskdalemuir (-0.0435), Lossiemouth (-0.0061), Kirkwall (+0.0077)
+    and Boulmer (+0.0055). The other nine were unchanged.
+    RMS50 fell 0.0038. Leaving out each 200 km northing band gave changes
+    from -0.0058 to +0.0001. The 90 percent station bootstrap interval
+    was -0.0123 to +0.0015 (seed 42, 2000 draws).
+    Resampling years together across stations (1000 draws each, seeds 42,
+    43 and 44) gave median paired changes of -0.0041 in RMS50 and zero
+    joint passes gained for each seed. Adding coast to shelter instead
+    gave median joint changes of -1, -1 and -1 against default.
+  sensitivity: >
+    On measured winter peaks shelter raised joint passes from 14 to 15 of 22.
+    Including estimates in annual peaks gave 5 of 13 with or without shelter.
+    Including inferred units as well gave 5 of 17 with either rule.
+  decision: >
+    Keep shelter optional. It cannot raise weak gusts and gains no joint
+    passes on the annual comparison. Fourteen years of reports with gaps
+    leave considerable uncertainty in a 50-year extrapolation.
+    Compare these annual peaks to MIDAS Open build records (swarm#49)
+    before any confirmation forecast.
