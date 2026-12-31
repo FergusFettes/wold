@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="Two holes side by side. Left, rain stands on a tight layer: water in the short tube, little in the long one. Right, water pushes up from below: the long tube is as full as the short one." font-family="Helvetica, Arial, sans-serif">
+<title>Held from above, or wet from below</title>
+<rect x="0.0" y="0.0" width="960.0" height="560.0" fill="#fbf8f1" stroke="none" stroke-width="1" />
+<text x="30.0" y="40.0" font-size="22" fill="#1d1d1b" text-anchor="start" font-weight="bold">Is the soil held wet from above, or fed from below?</text>
+<text x="30.0" y="78.0" font-size="18" fill="#1d1d1b" text-anchor="start" font-weight="bold">Held from above</text>
+<text x="30.0" y="99.0" font-size="15" fill="#5c5a55" text-anchor="start">rain stands on a tight layer</text>
+<rect x="30.0" y="170.0" width="440.0" height="120.0" fill="#d9c4a0" stroke="none" stroke-width="1" />
+<rect x="30.0" y="290.0" width="440.0" height="45.0" fill="#7d6448" stroke="none" stroke-width="1" />
+<rect x="30.0" y="335.0" width="440.0" height="105.0" fill="#c9c6bf" stroke="none" stroke-width="1" />
+<rect x="30.0" y="205.0" width="440.0" height="85.0" fill="#2f7fc4" stroke="none" stroke-width="1" opacity="0.35"/>
+<rect x="30.0" y="412.0" width="440.0" height="28.0" fill="#2f7fc4" stroke="none" stroke-width="1" opacity="0.35"/>
+<rect x="152.0" y="135.0" width="16.0" height="149.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<rect x="153.5" y="205.0" width="13.0" height="78.0" fill="#2f7fc4" stroke="none" stroke-width="1" />
+<polyline points="149.0,229.0 155.0,229.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,229.0 171.0,229.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="149.0,237.0 155.0,237.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,237.0 171.0,237.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="149.0,245.0 155.0,245.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,245.0 171.0,245.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="149.0,253.0 155.0,253.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,253.0 171.0,253.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="149.0,261.0 155.0,261.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,261.0 171.0,261.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="149.0,269.0 155.0,269.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,269.0 171.0,269.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="149.0,277.0 155.0,277.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.0,277.0 171.0,277.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="275.0" y="290.0" width="30.0" height="90.0" fill="#3b3a38" stroke="none" stroke-width="1" />
+<rect x="282.0" y="135.0" width="16.0" height="290.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<rect x="283.5" y="412.0" width="13.0" height="12.0" fill="#2f7fc4" stroke="none" stroke-width="1" />
+<polyline points="279.0,394.0 285.0,394.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="295.0,394.0 301.0,394.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="279.0,402.0 285.0,402.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="295.0,402.0 301.0,402.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="279.0,410.0 285.0,410.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="295.0,410.0 301.0,410.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="279.0,418.0 285.0,418.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="295.0,418.0 301.0,418.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<text x="160.0" y="125.0" font-size="14" fill="#1d1d1b" text-anchor="middle">short tube</text>
+<text x="290.0" y="125.0" font-size="14" fill="#1d1d1b" text-anchor="middle">long tube, sealed</text>
+<text x="460.0" y="190.0" font-size="14" fill="#1d1d1b" text-anchor="end">soil</text>
+<text x="460.0" y="317.0" font-size="14" fill="#ffffff" text-anchor="end">tight layer</text>
+<text x="460.0" y="358.0" font-size="14" fill="#1d1d1b" text-anchor="end">ground below</text>
+<polyline points="80.0,236.0 80.0,276.0" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="80.0,280.0 74.0,267.0 86.0,267.0" fill="#2f7fc4" />
+<polyline points="225.0,236.0 225.0,276.0" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="225.0,280.0 219.0,267.0 231.0,267.0" fill="#2f7fc4" />
+<polyline points="345.0,236.0 345.0,276.0" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="345.0,280.0 339.0,267.0 351.0,267.0" fill="#2f7fc4" />
+<text x="490.0" y="78.0" font-size="18" fill="#1d1d1b" text-anchor="start" font-weight="bold">Fed from below</text>
+<text x="490.0" y="99.0" font-size="15" fill="#5c5a55" text-anchor="start">ground water pushes up</text>
+<rect x="490.0" y="170.0" width="440.0" height="120.0" fill="#d9c4a0" stroke="none" stroke-width="1" />
+<rect x="490.0" y="290.0" width="440.0" height="45.0" fill="#7d6448" stroke="none" stroke-width="1" />
+<rect x="490.0" y="335.0" width="440.0" height="105.0" fill="#c9c6bf" stroke="none" stroke-width="1" />
+<rect x="490.0" y="205.0" width="440.0" height="85.0" fill="#2f7fc4" stroke="none" stroke-width="1" opacity="0.35"/>
+<rect x="490.0" y="335.0" width="440.0" height="105.0" fill="#2f7fc4" stroke="none" stroke-width="1" opacity="0.35"/>
+<rect x="612.0" y="135.0" width="16.0" height="149.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<rect x="613.5" y="205.0" width="13.0" height="78.0" fill="#2f7fc4" stroke="none" stroke-width="1" />
+<polyline points="609.0,229.0 615.0,229.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,229.0 631.0,229.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="609.0,237.0 615.0,237.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,237.0 631.0,237.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="609.0,245.0 615.0,245.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,245.0 631.0,245.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="609.0,253.0 615.0,253.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,253.0 631.0,253.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="609.0,261.0 615.0,261.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,261.0 631.0,261.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="609.0,269.0 615.0,269.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,269.0 631.0,269.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="609.0,277.0 615.0,277.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.0,277.0 631.0,277.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="735.0" y="290.0" width="30.0" height="90.0" fill="#3b3a38" stroke="none" stroke-width="1" />
+<rect x="742.0" y="135.0" width="16.0" height="290.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="2" />
+<rect x="743.5" y="196.0" width="13.0" height="228.0" fill="#2f7fc4" stroke="none" stroke-width="1" />
+<polyline points="739.0,394.0 745.0,394.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="755.0,394.0 761.0,394.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="739.0,402.0 745.0,402.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="755.0,402.0 761.0,402.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="739.0,410.0 745.0,410.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="755.0,410.0 761.0,410.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="739.0,418.0 745.0,418.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="755.0,418.0 761.0,418.0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round"/>
+<text x="620.0" y="125.0" font-size="14" fill="#1d1d1b" text-anchor="middle">short tube</text>
+<text x="750.0" y="125.0" font-size="14" fill="#1d1d1b" text-anchor="middle">long tube, sealed</text>
+<text x="920.0" y="190.0" font-size="14" fill="#1d1d1b" text-anchor="end">soil</text>
+<text x="920.0" y="317.0" font-size="14" fill="#ffffff" text-anchor="end">tight layer</text>
+<text x="920.0" y="358.0" font-size="14" fill="#1d1d1b" text-anchor="end">ground below</text>
+<polyline points="540.0,428.0 540.0,352.0" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="540.0,348.0 546.0,361.0 534.0,361.0" fill="#2f7fc4" />
+<polyline points="685.0,428.0 685.0,352.0" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="685.0,348.0 691.0,361.0 679.0,361.0" fill="#2f7fc4" />
+<polyline points="805.0,428.0 805.0,352.0" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="805.0,348.0 811.0,361.0 799.0,361.0" fill="#2f7fc4" />
+<text x="30.0" y="474.0" font-size="16" fill="#1d1d1b" text-anchor="start">Short tube: water in it.</text>
+<text x="30.0" y="494.8" font-size="16" fill="#1d1d1b" text-anchor="start">Long tube: dry, or water well under the layer.</text>
+<text x="490.0" y="474.0" font-size="16" fill="#1d1d1b" text-anchor="start">Short tube: water in it.</text>
+<text x="490.0" y="494.8" font-size="16" fill="#1d1d1b" text-anchor="start">Long tube: water over the layer, as high as in the short one</text>
+<text x="490.0" y="515.6" font-size="16" fill="#1d1d1b" text-anchor="start">or higher.</text>
+<text x="30.0" y="542.0" font-size="15" fill="#c2452d" text-anchor="start">If the seal leaks, the left hole reads like the right one. That is why each seal is tested.</text>
+</svg>
