@@ -46,3 +46,54 @@ forecast:
     c. floods, out by silt: "0.50, 0.60. FAILS"
   Hunworth: "gravel both ways: summers 0.6, 0.6, 0.7, winters 0.4, better than 0.5 m in winter and worse in summer. Floods change only the last winter"
   verdict: "no arm meets all three. `gravel everywhere` comes nearest on the tubes, and `floods, gravel by the map` on the gate"
+
+result:
+  gate, 400 squares a band:  # wet under 650 mm, over 800, driest band, %; chance that a gleyed pit stands wetter than another
+    as now: [2, 98, 0, 0.53]
+    a. silt: [4, 100, 1, 0.48]
+    b. gravel by the map: [22, 72, 19, 0.50]
+    b. gravel by the map, up only: [32, 98, 24, 0.48]
+    b. gravel everywhere: [41, 39, 33, 0.55]
+    c. floods, out by silt: [100, 100, 100, 0.52]
+    c. floods, gravel by the map: [78, 72, 69, 0.57]
+    c. floods, gravel everywhere: [55, 39, 34, 0.57]
+  gravel everywhere, on 2,000 squares a band:  # run after the first draw passed by a hair; nine in ten, 20 km squares drawn again
+    wet, by band: "42, 42, 44, 48, 46, 41, 33 and 51 %. The band from 1,000 to 1,600 mm is 32.7 % (30 to 36): under a third. So the pass was luck of the draw. It FAILS, or stands on the line"
+    with floods: "58, 53, 49, 50, 47, 42, 33.2 and 52 %. The same: under a third by a hair"
+    pits' rank: "0.55 (0.50 to 0.62), and 0.57 (0.50 to 0.63) with floods. Hardly better than luck"
+    without a mapped river: "2 to 16 % of plains, most in the dry east. There nothing changes, and the rain cliff stays"
+  tubes:  # mean miss, m, summer and winter; 20 steps
+    as now: [0.40, 0.59]
+    a. silt: [0.39, 0.58]
+    b. gravel by the map: [0.27, 0.43]
+    b. gravel by the map, up only: [0.30, 0.44]
+    b. gravel everywhere: [0.16, 0.24]
+    c. floods, out by silt: [0.30, 0.44]
+    c. floods, gravel by the map: [0.29, 0.43]
+    c. floods, gravel everywhere: [0.16, 0.24]
+    0.5 m, all year: [0.32, 0.29]
+    gravel everywhere, by site: "says 0.47 0.73 0.80 1.39 1.10 in summer and 0.25 0.53 0.51 1.23 0.75 in winter, at Boxford, Robberby, Tarland, Invercauld and Carlisle"
+    each site left out: "summer, nearer than 0.5 m every time. Winter, not without Invercauld, 0.30 to 0.29, nor clearly without Boxford, 0.26 to 0.26. At Invercauld the tubes were dry, so any deep answer is right there"
+    worse than now: "Robberby, in both seasons: 0.37 and 0.38 for 0.27 and 0.14. Its water stands 0.6 to 0.8 m over its river"
+  Hunworth:  # mean miss of three years, m, summer and winter
+    as now: [0.22, 0.30]
+    a. silt: [0.17, 0.21]
+    b. gravel both ways, by the map or everywhere: [0.27, 0.36]
+    b. gravel by the map, up only: [0.13, 0.05]
+    c. floods, out by silt: [0.12, 0.06]
+    c. floods, gravel: [0.26, 0.36]
+    0.5 m, all year: [0.21, 0.44]   # the mark above says 0.23 for summer, a slip of mine. No arm lies between the two
+
+verdict: >
+  No arm meets all three marks. By arm: `gravel everywhere` meets the tubes' marks, misses the gate by a hair and fails Hunworth's summer. `Floods, out by silt` passes the gate and Hunworth
+  and fails the tubes' winter, as it stands every plain at the surface. `Up only` is as near as any at Hunworth and fails the gate and the tubes' winter. Nothing here is a default
+what it shows:
+  the cliff: "is the shut floor. Tie the plain to its river and the cliff goes: 42 % wet under 650 mm and 33 to 51 % over 800. The river's stage hardly knows the rain, and pits do not either"
+  the way: "must be up through the silt from an open bed. Sideways through silt does nothing"
+  the map: "cannot say where that bed is. By the map alone half the plains stay on their own rain. The tubes at Tarland and Invercauld, where it maps gravel at 23 and 17 % of squares, lean to a bed that is not mapped. Those tubes are mostly dry, so they lean to any deep answer"
+  what is missing: "water that stands over the river, from the hill or the valley's slope: Robberby 0.6 to 0.8 m over it, Hunworth's winters near the surface where the river says 0.44 m. A plain at the river's own level is the low case"
+  dutch-table's store: "not run as an arm. By its author one store with two outlets wets 6 % of plains under 650 mm and 43 % over 1,200, within 0.3 m, so it does not do the work of the river"
+against the forecast:
+  right: "no arm meets all three; a does nothing; floods with no way out fill every plain; gravel by the map fails both parts of the gate"
+  wrong: "gravel everywhere on the tubes, 0.16 and 0.24 for 0.30 and 0.30: far better. Its driest band is 1,000 to 1,600 mm at 33 %, not the wettest at 9 %. `Paper` counted the river alone, and in the wettest band rain holds the soil over it. Hunworth's summers were 0.57 to 0.65, near enough, and its winters 0.39 to 0.44, as said"
+to settle it: "is there gravel under alluvium at most British plains? Borehole logs through mapped alluvium would say. And how far does ground water in such gravel stand over its river, away from the bank?"
