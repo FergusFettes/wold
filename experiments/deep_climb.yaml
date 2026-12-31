@@ -111,3 +111,7 @@ against the forecast:
     - "evaporation: said 35 to 45 mm less under 800 mm; 31 to 36"
   right:
     - "rivers by rock 0.50, all rivers month by month 0.215, COSMOS and pits as 0.943 none, peat worse, floodplains' mean, and Dutch held water better in summer and worse in winter"
+
+corrected 31 December 2026, dry rivers without towns:  # asked by a review (its part B): 18 of the 30 basins have a tenth or more built on, and are run as grass
+  care: "a correction and no finding: the parting was made after the scores, on build gauges read many times"
+  forecast: "in the 12 without towns winter over summer goes from about 1.5 times the measured to about 1.9, so the cost is there, but far smaller than 3.0 to 3.8; month by month and the year better there too"

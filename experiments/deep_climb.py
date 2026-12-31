@@ -5,6 +5,7 @@ uv run python experiments/deep_climb.py STORE BASINS.npz NRFA_FOLDER LINES.npz  
 Two roots, two tables. What leaves the soil for the table, what climbs back, and what the stream gets, mm by month; then the soil's own water sent through one store of each length of days."""
 
 import csv
+import json
 import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -19,6 +20,7 @@ sys.path.insert(0, str(HERE))
 from grass_roots import under  # noqa: E402
 
 ARMS, TABLES, WAITS = ("forest", "cover/climb"), {"as it is": {}, "by rock": {"rock_table": True}}, (45, 90, 180, 365, 730)
+TOWN = 0.1  # share of a basin built on, and over: a town
 
 
 def run(job):
@@ -85,7 +87,9 @@ def main(store, basins, folder, lines):
     swing = lambda v: v[:, [11, 0, 1]].mean(1) / v[:, 5:8].mean(1)  # noqa: E731
     out = lambda v: np.log(swing(np.maximum(v / v.mean(1, keepdims=True), 1e-6)) / swing(real))  # noqa: E731
     say = lambda v: " ".join(f"{x:5.1f}" for x in v.mean(0)) + f" | {v.sum(1).mean():.0f}"  # noqa: E731
-    jobs = [(a, t) for t in TABLES for a in ARMS]
+    note = json.loads((Path(folder) / "notes_build.json").read_text())
+    town = np.array([float(note.get(i, {}).get("lcm2015-built-up-areas") or 0) >= TOWN for i in ids])
+    jobs, sent = [(a, t) for t in TABLES for a in ARMS], {}
     with ProcessPoolExecutor(4) as pool:
         got = dict(zip(jobs, pool.map(run, [(a, TABLES[t], p, air, years) for a, t in jobs]), strict=True))
     print(f"{len(ids)} basins under 800 mm, {len(use)} squares; mm a month over the basins, January to December | year")
@@ -94,6 +98,7 @@ def main(store, basins, folder, lines):
         print(f"table {t}, {a}")
         for k, what in enumerate(("to the table", "climbs", "to the stream")):
             print(f"  {what:14s}{say(v[..., k].mean(0))}")
+        sent[a, t] = v[..., 2].mean(0)
         miss = v[..., 2].mean(0).sum(1) - flow
         rng = np.random.default_rng(0)
         few = np.quantile([np.median(miss[rng.integers(len(ids), size=len(ids))]) for _ in range(1000)], [0.05, 0.95]).round()
@@ -102,6 +107,19 @@ def main(store, basins, folder, lines):
         if t == "as it is":
             net = v[..., 0] - v[..., 1]
             print("  to the table less climb, through one store of days:", ", ".join(f"{n} {np.exp(np.median(out(q))):.2f}, month out {np.median(np.abs(np.maximum(q / q.mean(1, keepdims=True), 0) - real).mean(1)):.2f}" for n in WAITS for q in [wait(net, n)]))
+
+    print(f"\nthe same rivers parted by towns, {TOWN:.0%} of the basin or more built on; medians, and nine in ten of the change when basins are drawn again")
+    for t in TABLES:
+        for name, on in (("all", town >= 0), ("towns", town), ("no towns", ~town)):
+            a, b = (sent[k, t][on] for k in ARMS)
+            la, lb = (out(sent[k, t])[on] for k in ARMS)
+            ma, mb = (np.abs(v / v.mean(1, keepdims=True) - real[on]).mean(1) for v in (a, b))
+            few = np.random.default_rng(0).integers(on.sum(), size=(2000, on.sum()))
+            change = lambda x, y, few=few: f"{np.median(y - x):+.3f} ({np.quantile(np.median((y - x)[few], 1), 0.05):+.3f} to {np.quantile(np.median((y - x)[few], 1), 0.95):+.3f})"  # noqa: E731
+            print(f"  table {t}, {name}, {on.sum()}: winter over summer, made over measured {np.exp(np.median(la)):.2f} to {np.exp(np.median(lb)):.2f}; its log out {np.median(np.abs(la)):.2f} to {np.median(np.abs(lb)):.2f}, by river {change(np.abs(la), np.abs(lb))}, worse in {np.sum(np.abs(lb) > np.abs(la))}")
+            print(f"      each month out {np.median(ma):.3f} to {np.median(mb):.3f}, by river {change(ma, mb)}, worse in {np.sum(mb > ma)}; year less measured {np.median(a.sum(1) - flow[on]):+.0f} to {np.median(b.sum(1) - flow[on]):+.0f} mm")
+            if name == "no towns":
+                print("      river by river, made over measured:", ", ".join(f"{i} {x:.2f} to {y:.2f}" for i, x, y in zip(np.array(ids)[on], np.exp(la), np.exp(lb), strict=True)))
 
 
 if __name__ == "__main__":
