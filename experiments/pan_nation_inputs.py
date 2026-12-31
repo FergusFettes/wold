@@ -20,7 +20,7 @@ from wold.history.guard import BRITAIN
 from wold.history.nation import FLOODPLAIN, KEYS
 from wold.history.start import places
 from wold.sources import Raw, rasters
-from wold.sources.climate import CHELSA, DAYS, day_length, extraterrestrial, penman_monteith, steam
+from wold.sources.climate import DAYS, chelsa_url, day_length, extraterrestrial, penman_monteith, steam
 from wold.store import fetch
 
 SERIES = "https://www.metoffice.gov.uk/pub/data/weather/uk/climate/datasets/{}/date/{}.txt"
@@ -73,7 +73,7 @@ def air(folder: str, out: str) -> None:
     def wind(m):
         to = folder / f"wind-{m:02d}.tif"
         if not to.exists():
-            rasters.crop_remote(f"{CHELSA}/sfcWind/CHELSA_sfcWind_{m:02d}_1981-2010_V.2.1.tif", grid, to)
+            rasters.crop_remote(chelsa_url("sfcWind", m), grid, to, times=10)
         return rasters.read(to, grid, "average", nodata=(65535,), scale=0.001)
 
     with ThreadPoolExecutor(6) as pool:

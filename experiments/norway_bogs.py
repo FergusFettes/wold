@@ -34,7 +34,7 @@ from wold.engine.held import PERCH_DEPTH_M
 from wold.grid import YEAR_DAYS, Grid
 from wold.history import climate, nation, peat
 from wold.sources import rasters
-from wold.sources.climate import CHELSA, day_length, extraterrestrial, penman_monteith, steam, thornthwaite
+from wold.sources.climate import chelsa_url, day_length, extraterrestrial, penman_monteith, steam, thornthwaite
 from wold.sources.ground import ROCK_UNITS, flows
 
 CRS, SOUTH_OF, RES, BLOCK, MARGIN = "EPSG:25833", 66.56, 50, 10_000, 5000  # up to the Arctic Circle; the margin is `habitat`'s farthest way to a channel
@@ -119,7 +119,7 @@ def chelsa(folder, grid, x, y, name, scale, offset=0.0):
         to = folder / f"{name}-{m:02d}.tif"
         if not to.exists():
             part = to.with_suffix(".part.tif")
-            rasters.crop_remote(f"{CHELSA}/{name}/CHELSA_{name}_" + ("1981-2010_{:02d}" if name == "rsds" else "{:02d}_1981-2010").format(m) + "_V.2.1.tif", grid, part)
+            rasters.crop_remote(chelsa_url(name, m), grid, part, times=100 if name == "rsds" else 1)
             part.rename(to)
         v = rasters.read(to, grid, "average", nodata=(65535,), scale=scale, offset=offset)
         return v[((grid.ymax - y) // grid.res).astype(int), ((x - grid.xmin) // grid.res).astype(int)]

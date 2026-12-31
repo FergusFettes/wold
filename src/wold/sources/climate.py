@@ -43,7 +43,11 @@ def hadukgrid(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     return out
 
 
-CHELSA = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010"
+CHELSA = "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies"
+
+
+def chelsa_url(name: str, month: int) -> str:
+    return f"{CHELSA}/{name}/1981-2010/CHELSA_{name}_{month:02d}_1981-2010_V.2.1.tif"
 
 
 def chelsa_v21(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
@@ -52,8 +56,7 @@ def chelsa_v21(raw: Raw, grid: Grid) -> dict[str, np.ndarray]:
     with ThreadPoolExecutor(8) as ex:
         paths = list(ex.map(lambda k: cropped(
             raw, "chelsa_v21", f"chelsa_v21/{k[0]}_{k[1]:02d}.tif",
-            f"{CHELSA}/{k[0]}/CHELSA_{k[0]}_" + ("1981-2010_{:02d}" if k[0] == "rsds" else "{:02d}_1981-2010").format(k[1])
-            + "_V.2.1.tif", grid), keys))
+            chelsa_url(*k), grid, times=100 if k[0] == "rsds" else 1), keys))  # sunshine comes in 0.1 MJ; wold's copies are in 0.001
     out = {}
     for (v, _), p in zip(keys, paths, strict=True):
         kw = {"pr": dict(scale=0.1), "rsds": dict(scale=0.001)}.get(v, dict(scale=0.1, offset=-273.15))

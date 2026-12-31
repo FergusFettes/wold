@@ -62,8 +62,8 @@ def read(path: Path, grid: Grid, method: str = "average", nodata: tuple = (), sc
     return warp(a * scale + offset, t, crs, grid, method)
 
 
-def crop_remote(url: str, grid: Grid, out: Path, tries: int = 5) -> None:
-    """Copy the part of a remote raster under the grid into a local GeoTIFF, values untouched. A line that drops can leave a file open without its projection, so what breaks is read afresh."""
+def crop_remote(url: str, grid: Grid, out: Path, tries: int = 5, times: int = 1) -> None:
+    """Copy the part of a remote raster under the grid into a local GeoTIFF, values untouched but for `times`, for a file whose unit is that much larger than the one wold keeps. A line that drops can leave a file open without its projection, so what breaks is read afresh."""
     for left in reversed(range(tries)):
         try:
             with rasterio.Env(**GDAL_HTTP, CPL_VSIL_CURL_NON_CACHED="/vsicurl/"), rasterio.open(f"/vsicurl/{url}") as src:
@@ -75,6 +75,11 @@ def crop_remote(url: str, grid: Grid, out: Path, tries: int = 5) -> None:
                 prof = dict(driver="GTiff", dtype=src.dtypes[0], count=1, width=w.width, height=w.height,
                             crs=src.crs, transform=src.window_transform(w), nodata=src.nodata, compress="deflate")
                 a = src.read(1, window=w)
+                if times != 1:
+                    here = a != src.nodata
+                    if a[here].size and int(a[here].max()) * times >= np.iinfo(a.dtype).max:
+                        raise ValueError(f"{url}: its numbers times {times} do not fit {a.dtype}")
+                    a = np.where(here, a * a.dtype.type(times), a)
             break
         except RasterioIOError:
             if not left:
