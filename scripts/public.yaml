@@ -255,6 +255,7 @@ in:
   - experiments/peat_nation.yaml
   - experiments/cell_height.*
   - experiments/arran_cells.*
+  - experiments/waited_twice.py
 never:
   - experiments/acid_ground.*
   - experiments/sweet_ground.*
