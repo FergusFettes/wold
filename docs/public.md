@@ -93,6 +93,8 @@ Options after the box are given by name. By place they still work, with a warnin
 `MapGround` of today's ground with `rivers` holds the water under a bank at the river's level, and lets no water table fall below the sea where the tide comes (`shore`). This is the default since
 26 December 2026; `shore=False` is as before, and settings kept from an older run still give that run. Without `rivers` it cannot be had, and the first year worked warns.
 
+On today's mapped bog trees meet dry ground unless `bog_water=True` is asked for. Then it keeps the water of open bog whatever stands on it, and what any bog sheds, mapped or grown, goes to its stream. Mapped bog needs `rivers` for this.
+
 ### A model of your own
 
 Anything that grows can stand on this ground: ask for some years, live through them, hand back how much of each kind of ground is under leaves. The next years' water is worked under that.

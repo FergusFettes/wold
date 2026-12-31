@@ -19,8 +19,8 @@ import requests
 from numpy.typing import ArrayLike
 
 from .contract import by_name
-from .engine import Engine, storm
-from .engine.core import FLOODED
+from .engine import Engine, Places, storm
+from .engine.core import FLOODED, FLUXES
 from .engine.params import (
     CANOPY,
     COVER_TEXTURE,
@@ -43,6 +43,7 @@ from .history.coast import Coast
 from .history.grown import CENTURY, Grown, lasting, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
+from .history.start import to_channel
 from .rivernet import net
 from .settings import code, mark
 from .sources import AGENT, Raw
@@ -231,14 +232,16 @@ class MapGround:
     of those worked on the national map of 1 km, for `Dealt`, `aged` and `Grown.read`. For quick looks.
     `peat_evaporation`: "own" lets the bogs of `grown` keep the evaporation they were grown on where the weather has another, which must then bring it beside its own (`aged(..., peat_evaporation=...)`). Bog drinks from
     its own water table, so nothing else changes. The rest goes by the weather: soil, wood, `pet`, and the fens, which share the floodplain's water. Without it such peat is refused.
+    `bog_water`: today's mapped bog keeps the water of open bog whatever stands on it, as a grown one does; without it trees meet it as dry ground. And what a bog sheds, mapped or grown, goes to its stream
+    in place of what its slopes would give without it: the rest of the square is worked on its own land alone. Mapped bog needs `rivers`, for its distance to a stream. What trees do to a bog's water is not told.
     `squares`, in place of `every`: whole numbers, (rows, columns, 2), the row and column on the national map of the square that stands for each cell of a grid, -1 where a cell is empty, which is then
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, bog_water: bool = False, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -316,9 +319,6 @@ class MapGround:
             self.bogs = np.flatnonzero(wet.any((0, 2)) if self.parted else wet.any(0))
             if not len(self.bogs):
                 self.bogs = np.array([0])  # an engine needs a place; this one is never read
-            # Only the main engine routes rivers. The bog keeps its open cover and one free step.
-            mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
-            self._mire_options = bool(mire_options)
             opened = some(grown.open, self.bogs)
             # The peat archive predates snow exposure. Use the same heights and topographic lift as the mineral ground.
             if p.elevation is not None:
@@ -334,6 +334,18 @@ class MapGround:
             if engine.get("rock_table") and p.rock is not None:
                 # Grown peat stores no rock. Select the list by hand because some slices only arrays.
                 opened = replace(opened, rock=[p.rock[i] for i in self.bogs])
+        self.mire, self.whole, self.bog_water = None, p.area, bog_water
+        if bog_water and grown is None and p.bog is not None:
+            on = (p.bog if p.bog.ndim > 1 else p.bog[:, None]) & self.under_bog & (p.area > 0)
+            self.bogs, self.wet = np.flatnonzero(on.any(1)), on.any(1)
+            if len(self.bogs):
+                if rivers is None:
+                    raise ValueError("bog_water on mapped bog needs `rivers`, which tell how far it lies from a stream")
+                opened, self.on_bog = self._mapped(p, on, rivers), on
+        if grown is not None or bog_water and len(self.bogs):
+            # Only the main engine routes rivers. The bog keeps its open cover and one free step.
+            mire_options = {k: v for k, v in engine.items() if k not in ("net", "net_land", "cover", "free_steps")}
+            self._mire_options = bool(mire_options)
             self.mire = Engine(opened, ["detailed"], ["simple"], ["off"], cover="grass", free_steps=1, **how, **mire_options)
             self.mire._open = np.full_like(self.mire._open, CANOPY["grass"][1])
         if shore and rivers is None:
@@ -348,6 +360,7 @@ class MapGround:
             dry_land = np.maximum(share[self.at][:, dry].sum(-1), 1e-3)
             self.passes, self.comes, table = n.passes, n.enters / dry_land[:, None], "limited" if shore else "lent"
             how |= {"net": n, "net_land": dry_land}
+            self.dry_land = dry_land
         self.parted = grown is not None and grown.way is not None
         if nitrogen not in NITROGEN_LEVELS:
             raise ValueError(f"nitrogen is one of {', '.join(NITROGEN_LEVELS)}, not {nitrogen!r}")
@@ -364,6 +377,8 @@ class MapGround:
         self.engine = Engine(p, ["simple"], [table], ["on"], **how, **engine)
         if rivers is not None:
             self.engine.free = self.passes.copy()
+        if self.mire is not None and grown is None:
+            self._give_way(on)
         water = np.zeros((*land.shape, len(self.classes)))  # open sea and squares without data are water
         water[..., dry.index(False)] = 1
         self.share = np.where(land[..., None], share / np.maximum(share.sum(-1, keepdims=True), 1e-9), water).astype("f4")
@@ -405,6 +420,37 @@ class MapGround:
         self.level_years = 1 if yearly_level else LEVEL_YEARS
         if self.parted:
             self._part_ground()
+
+    def _mapped(self, p, on: np.ndarray, rivers: Path):
+        """Today's mapped bog, `on` by square and class, as one flat piece of open bog a square, the ground that grown bog has."""
+        b, of = self.bogs, (p.area * on)[self.bogs]
+        mean = lambda v: ((np.nan_to_num(v[b]) * of).sum(1) / of.sum(1))[:, None]  # noqa: E731
+        one = np.ones((len(b), 1))
+        lift = None if p.hill_lift is None else p.hill_lift[b] if p.hill_lift.ndim == 1 else mean(p.hill_lift)
+        tan = np.tan(np.radians(np.nan_to_num(np.asarray(self.fields["slope"][b], float))))[:, None] if "slope" in self.fields else 0 * one
+        return Places([p.names[i] for i in b], ["lower_slope"], one, np.maximum(mean(p.soil_depth), BOG_M), one * 5.0, one * 0, np.full(one.shape, COVER_TEXTURE["peat"]), bog=np.ones(len(b), bool),
+                      to_channel=to_channel(rivers, np.stack(self.squares, 1)[b]), slope=tan, elevation=None if p.elevation is None else p.elevation[b], hill_lift=lift, rock=None if p.rock is None else [p.rock[i] for i in b])
+
+    def _give_way(self, bog: np.ndarray) -> None:
+        """Take bog's land from the main engine, for the bog's own works it: `bog` is its share of each class, (squares, classes). What is left is worked as the whole
+        of its square, so its table takes the rain of that ground alone. `bog_part` turns mm over the bog to mm over the land whose stream this is."""
+        gone, all_of = self.whole * bog, self.whole.sum(1)
+        part = gone.sum(1) / np.maximum(all_of, 1e-9)
+        left = np.where((self.whole - gone).sum(1) > 1e-9, 1 - part, 0.0)
+        over = np.where(left > 0, left, 1.0)  # a square that is all bog has a stream still
+        self.bog_part = part / over
+        self._land(np.where(part[:, None] > 0, (self.whole - gone) * (left > 0)[:, None] / over[:, None], self.whole))
+        if self.passes is not None:
+            self.engine.net_land, self.beside = self.dry_land * over, over
+
+    def _land(self, area: np.ndarray) -> None:
+        """Let the main engine work `area` of its ground, (squares, classes), as part of the whole: the table, the plain and what holds water up stay those of the whole square."""
+        e = self.engine
+        was, now = e.stored(), e.ground.area.shape
+        e.ground = replace(e.ground, area=np.broadcast_to(self.whole, now))
+        e._derive()
+        e.ground = replace(e.ground, area=np.broadcast_to(area, now).copy())
+        e.books[..., FLUXES.index("edited")] += e.stored() - was
 
     def settings(self) -> dict:
         """What this ground runs by, as plain values: `how`, the options, and `given`, a mark of each thing it was handed, with the place of each file
@@ -477,7 +523,7 @@ class MapGround:
         """Give bog a class of its own, with no ground yet."""
         self.classes += (Kind("bog", 1.0, False, 0.0, 0.0),)
         self.bog_parts = lasting(self.grown.bog, BOG_M)
-        self.land_share, self.area = self.share, self.engine.places.area
+        self.land_share, self.area = self.share, self.whole
         self.share = np.concatenate([self.share, np.zeros((*self.share.shape[:-1], 1), "f4")], -1)
         of = self.area * self.under_bog
         self.slopes = of.sum(1)
@@ -502,7 +548,7 @@ class MapGround:
         i = np.argmax(wet.cumsum(1) == (many // 2 + 1)[:, None], 1)  # the middle wet part, the drier of two
         peat = np.where(many > 0, self.grown.bog[k[-1]][np.arange(n), i], 0.0) if len(k) else np.zeros(n)
         of = many / parts
-        self.wet = many > 0
+        self.wet, self.bog_share = many > 0, of
         self.areas = np.c_[self.area * np.where(self.under_bog, 1 - of[:, None], 1.0), self.slopes * of]
         gone = np.zeros(self.grid.shape, "f4")
         gone[self.at] = of
@@ -542,10 +588,14 @@ class MapGround:
             self.engine.places = replace(self.engine.places, both_ways=np.isfinite(over), **sea)
             if self.passes is not None:
                 self.engine.free = self.passes | np.isfinite(over)
+        if self.bog_water:
+            self._land(self.whole)
         self.engine.reshape(soil_depth=depth, texture=texture)
         peat = bog[self.bogs]
         self.mire.reshape(bog=(peat >= BOG_M)[:, None], **peaty(peat, SOIL_M, self.grown.open.texture[self.bogs]))
         mire = self.wet[:, None] & self.under_bog
+        if self.bog_water:
+            self._give_way(self.under_bog * (self.bog_share[:, None] if self.parted else self.wet[:, None]))
         if self.parted:
             mire, depth = np.zeros((len(bog), len(self.classes)), bool), np.c_[depth, np.maximum(bog, self.slope_soil)]
             mire[:, -1] = True
@@ -560,18 +610,42 @@ class MapGround:
             sea[[c.treeless for c in self.classes].index(True)] = 1
             self.slow["site_fraction"] = np.where(coast.sea(age)[window][..., None], sea, self.share)
 
-    def _with_peat(self, out: dict, w: dict) -> dict:
-        """The water of open bog in place of the wood's where a bog lies, and the river's own where it stands over the floodplain."""
+    def _bog_year(self, w: dict) -> dict:
+        """The year of the open bogs."""
         mire = self.mire.year({k: np.asarray(v, float)[None, self.bogs] for k, v in w.items()})
         if self.mire.snow in DAILY_SNOW_RULES:
             mire["snow_days"] = self.mire.snow_days
             mire["snow_bare"] = self.mire.snow_bare
+        return mire
+
+    def _stream(self) -> dict[str, np.ndarray]:
+        """What comes down to each square's stream, mm over the land that the main engine works: from upstream of the window and, with `bog_water`, from its own bog."""
+        if self.passes is None:
+            return {}
+        comes = self.comes
+        if self.bog_water and self.mire is not None:
+            comes, here = comes / self.beside[:, None], self.wet[self.bogs]
+            at = self.bogs[here]
+            comes[at] += self.mire.sent[0][here] * self.bog_part[at, None]
+        return {"flow": comes[None]}
+
+    def _with_peat(self, out: dict, mire: dict) -> dict:
+        """The water of open bog in place of the wood's where a bog lies, and the river's own where it stands over the floodplain."""
         if self.parted:
             out |= {k: np.concatenate([v, v[:, -1:]], 1) for k, v in out.items()}
         here = self.wet[self.bogs]
         cells = self.bogs[here]
+        if self.grown is None:
+            row, kind = np.nonzero(self.on_bog)
+            for k, v in out.items():
+                v[row, kind] = mire[k][0][np.searchsorted(self.bogs, row), 0]
+            return out
         for k, v in out.items():
             v[np.ix_(cells, [-1] if self.parted else np.flatnonzero(self.under_bog))] = mire[k][0][here]
+        if self.parted and self.bog_water:  # a class whose whole ground is bog has none of its own to tell of
+            row, kind = np.nonzero((self.bog_share[:, None] >= 1) & self.under_bog)
+            for v in out.values():
+                v[row, kind] = v[row, -1]
         if self.head is not None:
             j = np.flatnonzero(self.drowned)
             h = int(np.flatnonzero(self.low)[0])
@@ -599,14 +673,15 @@ class MapGround:
             self._turn(year)
         w = {k: f[k] for k in ("tas", "pr", "pet")} if self.weather is None else self.weather(year, *self.squares)
         of_peat, w = w[self.peat_pet], {k: v for k, v in w.items() if k != "pet_peat"}
+        mire = None if self.mire is None else self._bog_year(w | {"pet": of_peat})
         out = {k: v[0] for k, v in self.engine.year({k: np.asarray(v, float)[None] for k, v in w.items()} | ({} if self.head is None else {"head": self.head})
-                                                  | ({} if self.passes is None else {"flow": self.comes[None]}) | ({"stage": np.repeat(np.maximum(np.nan_to_num(self.engine.places.sea), 0)[None, :, None], 12, 2)} if self.shore and self.engine.places.sea is not None else {})).items()}
+                                                  | self._stream() | ({"stage": np.repeat(np.maximum(np.nan_to_num(self.engine.places.sea), 0)[None, :, None], 12, 2)} if self.shore and self.engine.places.sea is not None else {})).items()}
         if self.engine.snow in DAILY_SNOW_RULES:
             out["snow_days"] = self.engine.snow_days[0]
             out["snow_bare"] = self.engine.snow_bare[0]
-        if self.grown is not None:
-            out = self._with_peat(out, w | {"pet": of_peat})
-        t, area = w["tas"], self.areas if self.parted else self.engine.places.area
+        if mire is not None:
+            out = self._with_peat(out, mire)
+        t, area = w["tas"], self.areas if self.parted else self.whole
         if self.level_sum is None:
             self.level_sum = np.zeros(out["water_depth"].shape)
         new, mean = (np.empty(self.level_sum.shape, "f4") for _ in range(2))
@@ -711,14 +786,17 @@ class MapGround:
                 e._snow_month = arrays[f"{name}.snow_month"].item()
                 e._snow_ar = arrays[f"{name}.snow_ar"].item()
             e.seen = arrays[f"{name}.seen"]
-            e._derive()  # what roots reach may go with the crowns
+            if self.bog_water and self.mire is not None and e is self.engine:
+                self._land(e.ground.area)
+            else:
+                e._derive()  # what roots reach may go with the crowns
             e.state, e.books = {k: arrays[f"{name}.{k}"] for k in e.state}, arrays[f"{name}.books"]
         self.levels, self.level_sum = deque(arrays[f"level.{i}"] for i in range(said["levels"])), arrays["level_sum"]
         self.crowns = {int(k.split(".")[1]): v for k, v in arrays.items() if k.startswith("crowns.")}
         self.done, self.last = {}, year - 1
 
     def _engines(self) -> list[tuple[str, Engine]]:
-        return [("water", self.engine)] + ([] if self.grown is None else [("mire", self.mire)])
+        return [("water", self.engine)] + ([] if self.mire is None else [("mire", self.mire)])
 
     def ground(self, year: int, part: tuple = (...,)) -> dict[str, np.ndarray]:
         """The fields that hold for the whole century of `year`, one of the years at hand, without years."""
