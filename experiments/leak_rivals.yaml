@@ -153,3 +153,28 @@ third round, verdict: >
   By the rule set, raw shares of 0.54 (borings) and 0.68 (squares) read shared. At like climate the July effect on never-ploughed ground is not less than elsewhere, so farming is not needed to explain it, though half of it could be hidden in the range.
   The fall on rough ground is real: a bent line and picking leave 0.58 where 0.27 is seen, unless rough land is picked almost wholly by wetness. Dryness does worse than July on every test in England and Wales; the second round's word that dryness does most of what warmth does is withdrawn for them.
   Wales is overgrown by the test that calls ground tight by its rock and shuts it, alike in Scotland on like ground; nothing in wold then stops bog where summers are warm
+
+fourth round:
+  asked: "what sources say of the flow of each rock, and bogs by it; the floors of the evidence report beside it; saved bogs on never-ploughed ground"
+  where the numbers come from:
+    report: "Jones et al. 2000, WD/00/04 (nora.nerc.ac.uk/12663), read in part: pages 171, 176, 200, 201, 242, 243 of the file. Six pages that name a shut place or Ireland were left out by a word search and not read. A shut Scottish catchment came up in a web search and was not opened"
+    older hard rock, 18.7: "the report's own median, of 8 tests of pre-Devonian rock (quarters 2.5 and 150, geometric mean 26.2). It thinks they come from sites where conditions are anomalous, so high. Weathering at outcrop is several metres thick in valleys but thin or absent in upland locations. NO source for a rise. Southern Scotland: four values, 1 to 46, a mean of some 20, from search summaries of BGS reports"
+    coal bearing, 5: "was assumed. Report: Coal Measures by the Pennines, median 16, quarters 8 and 33, viewed with some caution as likely too high; south Wales, Lower 3 to 15, Middle 11, Upper mostly 30 to 65. TAKEN: 16"
+    mudstone and siltstone, 5: "were assumed. Report: Culm of Devon median 2.8, its mudstone formation 3.0, quarters 1 and 6. TAKEN: 3, so LESS flow and more tight ground"
+    no figure for: "weathered mudstone or slate by itself. Pumped holes take the weathered top in with the rest"
+  how: "nothing is grown for the rocks. pan_nation.yaml's growths of every fifth on tight, free and leaking soil (sun, working, seeds 0, 1, 2; copies in another session's worktree, read only) are laid out anew by which fifths are tight"
+  arms:
+    now: "flows as they stand; tight ground shut, the rest free; streams as mapped, and by `undug` beside"
+    sourced: "coal 16, mudstone and siltstone 3"
+    three times: "sensitivity alone, no source: older hard rock, coal, mudstone and siltstone times 3"
+    floors: "tight ground is gley, over a layer at 0.35 m; once 0.4 m of peat lies on it, the floor is deep peat's. Low 0.1 then 0.05, middle 0.3 then 0.15, high 1 then 0.4 mm a day. Ground not tight is a rooted podzol, open. Grown on tight fifths alone, seed 0; flows as they stand. How an iron pan does is not known, and left out"
+  marks, in the middle of three seeds where there are three:
+    Wales: "deep bog 9.5 % or less, so half of the surplus gone, mapped 4.5"
+    Scotland: "18 % or more"
+    England: "no less than now, by 0.1"
+    place: "squares half deep, right in equal amount less the rival of rain drained by slope: no worse than now by over 1 point in each nation"
+  forecast:
+    sourced: "Wales 14.5 to 13, FAILS; Scotland and England within 0.5"
+    three times: "Wales to 6, Scotland to 24, England 2.7 to 2.2: fails England"
+    floors: "middle: Wales 9, Scotland 16, England 1.5: FAILS on Scotland and England. Low: 12, 22, 2.2. High: 3, 6, 0.5"
+    never ploughed (mean slope 11 degrees or over, or 350 m): "Wales grows 22 % for 9 mapped there, so its surplus is as large as elsewhere, and farming does not excuse it; in England what is grown falls short there"
