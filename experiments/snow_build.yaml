@@ -281,3 +281,83 @@ retained_melt:
     Double the drift melt rate as a sensitivity. Check the same five
     gauges and both medians, and repeat the grid because shallower
     drifts can take more fresh snow before reaching the relief limit.
+
+faster_hollows:
+  status: building
+  code: 6b9d1c6
+  question: Does earlier release from drifts recover the seasonal flow lost with wet_70?
+  method: |
+    Same integration_snow, scoring, basins and seeds 0, 1, 2 as above.
+    No taper or retention. Double the degree-day melt rate in hollows
+    only until their snow water equals that on exposed ground. This
+    limits extra melt to the drift and keeps the depth difference
+    nonnegative across years. The multiplier is a sensitivity prior.
+    Faster melt frees room under the relief limit for more fresh snow
+    to blow off exposed ground. Repeat the grid and station checks.
+  run: |
+    Set NUMBA_NUM_THREADS=1 and OPENBLAS_NUM_THREADS=1. For M in 1 and 2 run
+    uv run python experiments/snow_build.py BUILD hollows M
+    uv run python experiments/snow_build.py BUILD hollow_stations 2
+    Compare station medians to wet_70 above. Grid and engine water
+    residuals within 1e-7. All differences are trial minus control.
+  grid:
+    ratios: [[0.8478, 0.8627, 1.1131], [0.8524, 0.8552, 1.1098], [0.8852, 0.8650, 1.0401]]
+    minus_wet_70_middle: [-0.0103, -0.0041, -0.0057]
+    minus_wet_70_high: [-0.0971, -0.0912, -0.0967]
+    omit_each_100km_square_range_over_seeds: [[0.8238, 0.8979], [0.7953, 0.9263], [0.9715, 1.1357]]
+  uplands_16:
+    days: [14.32, 15.26, 14.99]
+    cm: [4.51, 5.04, 4.69]
+    days_minus_wet_70: [0, 0, 0]
+    cm_minus_wet_70: [0, -0.15, -0.27]
+  cost: Grid and basins 108 s at twice the rate and 91 s at the usual rate, stations 26 s. One CPU per run, peak 647 MiB, three seeds.
+  TWICE:
+    all: [1.24170, 1.23597, 1.23606]
+    cold: [1.24855, 1.25099, 1.25290]
+    all_minus_monthly: [0.00184, -0.00389, -0.00380]
+    cold_minus_monthly: [-0.02336, -0.02091, -0.01900]
+    all_minus_wet_70: [-0.00047, -0.00192, -0.00240]
+    cold_minus_wet_70: [0.00299, -0.00700, 0.00604]
+  WAITS:
+    all: [1.26374, 1.26053, 1.25968]
+    cold: [1.25901, 1.26388, 1.24814]
+    all_minus_monthly: [0.00636, 0.00315, 0.00230]
+    cold_minus_monthly: [0.01301, 0.01788, 0.00215]
+    all_minus_wet_70: [-0.00061, -0.00052, -0.00186]
+    cold_minus_wet_70: [0.00124, 0.00690, -0.00437]
+    cold_improved_over_monthly: [15, 14, 14]
+    gauge_method: |
+      Same five gauges as retained_melt. Divide winter flows relative
+      to monthly snow for the paired percent change. Gauge differences
+      use five-place outputs. Median differences use unrounded scores.
+    winter_percent_vs_wet_70:
+      "2002": [0.718, 1.003, 0.883]
+      "7002": [2.682, 3.202, 2.999]
+      "16003": [1.565, 1.965, 1.851]
+      "27047": [1.194, 1.820, 1.686]
+      "27096": [0.789, 1.219, 0.991]
+    error_minus_monthly:
+      "2002": [0.01595, 0.01557, 0.00276]
+      "7002": [0.13569, 0.09918, 0.13640]
+      "16003": [-0.00650, 0.00226, -0.01640]
+      "27047": [0.02536, 0.02473, 0.01124]
+      "27096": [0.01732, 0.01528, 0.00628]
+    error_minus_wet_70:
+      "2002": [-0.01610, -0.02191, -0.01911]
+      "7002": [0.06790, 0.07654, 0.07329]
+      "16003": [-0.03418, -0.04180, -0.03892]
+      "27047": [-0.02351, -0.03489, -0.03189]
+      "27096": [-0.01339, -0.02090, -0.01681]
+  decision: |
+    Keep the usual melt rate. Faster thaw raises winter flow at all five
+    gauges, helping four against wet_70 but hurting 7002 most. The earlier
+    5% retention trial gave the opposite pattern for that capacity alone.
+    Both current medians still lose to monthly snow on every draw, even
+    though most individual cold gauges improve. The grid passes but
+    exposed snow remains too shallow at upland stations.
+  next: |
+    Test extra thaw only after the exposed patch clears. Cap it at the
+    unused exposed melt potential, weighted by area, and at one extra
+    hollow melt rate. This tests whether warmth from adjacent bare ground
+    can speed late thaw without accelerating melt under continuous cover.
+    Repeat both river medians, the five gauges, grid and station depth.
