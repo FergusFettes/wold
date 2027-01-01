@@ -230,7 +230,7 @@ def size(a, folder):
                 o = np.argsort(-v.ravel())
                 deep, have, want = v.ravel()[o], np.cumsum(w[o]), a.soil[q].mean()
                 far = np.interp(want, have, deep) - cut
-                print(f"  {name}, {nation}, {lo} to {hi} mm: deep {100 * ((v >= cut).mean(1) * a.s.free[q]).mean():.0f}, any bog {100 * ((v >= 0.1).mean(1) * a.s.free[q]).mean():.0f}, map {100 * want:.0f}; " + (f"take {far:.2f} m off all, {1000 * far * 128 / 8:.0f} t a km2 a year over 8,000 years" if far > 0 else f"{-far:.2f} m lacking"))
+                print(f"  {name}, {nation}, {lo} to {hi} mm: deep {100 * ((v >= cut).mean(1) * a.s.free[q]).mean():.0f}, any bog {100 * ((v >= 0.1).mean(1) * a.s.free[q]).mean():.0f}, map {100 * want:.0f}; " + (f"take {far:.2f} m off all, {far * 128 * 1000 / 8000:.1f} t a km2 a year over 8,000 years" if far > 0 else f"{-far:.2f} m lacking"))
 
 
 def nations(a):

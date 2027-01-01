@@ -1,0 +1,127 @@
+== look
+Scotland
+  400 to 700 mm, 465 squares: own map 17 (7 to 27); soil map 17 (8 to 26); d0031 4 (1 to 7), d0083 4 (1 to 8); of hill kind 76 % of the soil map's; over 14.5 degC 27 % of ground, 7 % of its peat; slope 5.4, height 162
+  700 to 1000 mm, 491 squares: own map 29 (22 to 36); soil map 29 (22 to 36); d0031 19 (14 to 23), d0083 18 (14 to 22); of hill kind 64 % of the soil map's; over 14.5 degC 15 % of ground, 8 % of its peat; slope 6.4, height 188
+  1000 to 1500 mm, 608 squares: own map 33 (26 to 40); soil map 33 (26 to 39); d0031 39 (34 to 44), d0083 39 (33 to 44); of hill kind 57 % of the soil map's; over 14.5 degC 5 % of ground, 3 % of its peat; slope 8.8, height 257
+  1500 to 2000 mm, 390 squares: own map 33 (30 to 36); soil map 33 (30 to 36); d0031 48 (44 to 52), d0083 49 (45 to 54); of hill kind 50 % of the soil map's; over 14.5 degC 6 % of ground, 4 % of its peat; slope 10.8, height 290
+  2000 to 9000 mm, 286 squares: own map 23 (20 to 26); soil map 23 (20 to 26); d0031 39 (34 to 46), d0083 43 (38 to 49); of hill kind 39 % of the soil map's; over 14.5 degC 1 % of ground, 1 % of its peat; slope 16.9, height 405
+    at like slope, height and July, 400 to 1000 beside 1000 to 1500 mm (485 squares alike): soil map 21 then 34, up 13 (7 to 18); hill kind alone 14 then 19, up 5 (0 to 10); d0031 11 then 41, up 30 (25 to 34); d0083 11 then 40, up 29 (23 to 32)
+    at like slope, height and July, 400 to 1000 beside 1500 to 9000 mm (314 squares alike): soil map 20 then 33, up 13 (9 to 19); hill kind alone 13 then 15, up 2 (-4 to 8); d0031 10 then 50, up 40 (35 to 43); d0083 11 then 53, up 41 (37 to 46)
+    at like slope, height and July, 1000 to 1500 beside 1500 to 9000 mm (406 squares alike): soil map 29 then 31, up 2 (-3 to 7); hill kind alone 16 then 15, up -1 (-6 to 3); d0031 35 then 49, up 14 (10 to 18); d0083 35 then 51, up 16 (11 to 21)
+England
+  400 to 700 mm, 454 squares: own map 7 (4 to 12); soil map 2 (1 to 5); d0031 0 (0 to 1), d0083 0 (0 to 1); of hill kind 54 % of the soil map's; over 14.5 degC 83 % of ground, 15 % of its peat; slope 6.0, height 173; pits 2 of 102
+  700 to 1000 mm, 143 squares: own map 18 (10 to 28); soil map 11 (5 to 17); d0031 8 (2 to 14), d0083 8 (3 to 15); of hill kind 94 % of the soil map's; over 14.5 degC 72 % of ground, 11 % of its peat; slope 6.4, height 241; pits 2 of 28
+  1000 to 1500 mm, 96 squares: own map 31 (20 to 43); soil map 15 (8 to 19); d0031 30 (20 to 38), d0083 31 (21 to 39); of hill kind 100 % of the soil map's; over 14.5 degC 38 % of ground, 19 % of its peat; slope 7.8, height 308; pits 3 of 20
+  1500 to 2000 mm, 35 squares: own map 36 (20 to 70); soil map 31 (18 to 66); d0031 46 (29 to 80), d0083 46 (30 to 78); of hill kind 100 % of the soil map's; over 14.5 degC 26 % of ground, 5 % of its peat; slope 10.3, height 323; pits 1 of 8
+  2000 to 9000 mm, 31 squares: own map 36 (28 to 97); soil map 45 (39 to 92); d0031 46 (40 to 96), d0083 47 (41 to 96); of hill kind 100 % of the soil map's; over 14.5 degC 3 % of ground, 2 % of its peat; slope 18.5, height 483; pits 2 of 13
+    at like slope, height and July, 400 to 1000 beside 1000 to 1500 mm (92 squares alike): soil map 10 then 14, up 4 (-2 to 9); hill kind alone 10 then 14, up 4 (-2 to 10); d0031 6 then 30, up 23 (12 to 31); d0083 7 then 30, up 23 (14 to 31)
+    at like slope, height and July, 400 to 1000 beside 1500 to 9000 mm (32 squares alike): soil map 10 then 28, up 18 (11 to 40); hill kind alone 10 then 28, up 18 (11 to 41); d0031 7 then 38, up 32 (19 to 68); d0083 8 then 39, up 30 (21 to 58)
+    at like slope, height and July, 1000 to 1500 beside 1500 to 9000 mm (25 squares alike): soil map 19 then 27, up 7 (-2 to 33); hill kind alone 19 then 27, up 7 (-4 to 32); d0031 30 then 39, up 9 (-8 to 15); d0083 30 then 40, up 10 (-3 to 14)
+Wales
+  400 to 700 mm, 213 squares: own map 2 (1 to 4); soil map 2 (0 to 4); d0031 0 (0 to 0), d0083 0 (0 to 0); of hill kind 81 % of the soil map's; over 14.5 degC 100 % of ground, 100 % of its peat; slope 4.5, height 76; pits 0 of 63
+  700 to 1000 mm, 227 squares: own map 2 (1 to 3); soil map 2 (0 to 4); d0031 2 (1 to 6), d0083 2 (1 to 5); of hill kind 100 % of the soil map's; over 14.5 degC 88 % of ground, 55 % of its peat; slope 6.5, height 165; pits 1 of 41
+  1000 to 1500 mm, 199 squares: own map 6 (4 to 8); soil map 4 (2 to 5); d0031 23 (13 to 29), d0083 23 (14 to 29); of hill kind 100 % of the soil map's; over 14.5 degC 61 % of ground, 21 % of its peat; slope 9.6, height 276; pits 2 of 25
+  1500 to 2000 mm, 54 squares: own map 18 (8 to 37); soil map 10 (7 to 18); d0031 49 (35 to 74), d0083 49 (38 to 71); of hill kind 100 % of the soil map's; over 14.5 degC 26 % of ground, 10 % of its peat; slope 12.4, height 386; pits 1 of 12
+  2000 to 9000 mm, 13 squares: own map 28 (6 to 33); soil map 18 (6 to 21); d0031 72 (68 to 87), d0083 72 (70 to 82); of hill kind 100 % of the soil map's; over 14.5 degC 0 % of ground, 0 % of its peat; slope 13.8, height 545; pits 0 of 1
+    at like slope, height and July, 400 to 1000 beside 1000 to 1500 mm (124 squares alike): soil map 2 then 3, up 0 (-1 to 1); hill kind alone 2 then 3, up 0 (-2 to 1); d0031 3 then 13, up 9 (5 to 15); d0083 3 then 13, up 10 (5 to 17)
+    at like slope, height and July, 400 to 1000 beside 1500 to 9000 mm (29 squares alike): soil map 4 then 10, up 6 (1 to 15); hill kind alone 4 then 10, up 6 (2 to 15); d0031 8 then 36, up 28 (10 to 62); d0083 8 then 39, up 32 (15 to 56)
+    at like slope, height and July, 1000 to 1500 beside 1500 to 9000 mm (46 squares alike): soil map 6 then 9, up 4 (-2 to 15); hill kind alone 6 then 9, up 4 (-3 to 16); d0031 39 then 45, up 6 (1 to 9); d0083 38 then 47, up 9 (2 to 11)
+smeared: wold's own curve when each square takes the mean of its neighbours
+  Scotland, 0 km: 4, 19, 39, 48, 39
+  Scotland, 5 km: 6, 19, 39, 46, 37
+  Scotland, 10 km: 9, 20, 38, 43, 36
+  Scotland, 20 km: 11, 22, 37, 41, 35
+  England, 0 km: 0, 8, 30, 46, 46
+  England, 5 km: 1, 8, 31, 43, 42
+  England, 10 km: 2, 10, 25, 41, 38
+  England, 20 km: 3, 10, 22, 33, 33
+  Wales, 0 km: 0, 2, 23, 49, 72
+  Wales, 5 km: 0, 3, 23, 48, 63
+  Wales, 10 km: 2, 5, 23, 39, 37
+  Wales, 20 km: 4, 11, 18, 28, 23
+== mark
+pits over the soil map, England and Wales: 400 to 1,000 mm 0.84 (0.43 to 1.37), over 1,000 mm 0.69 (0.50 to 1.05)
+  England, THE MARK, lean: soil map 72 (41 to 102); by pits 65 (34 to 104); own map 37; 759 squares, 31 blocks
+  England, told, at like slope, height and July: soil map 15 (8 to 20); by pits 13 (3 to 22); own map 5; 759 squares, 31 blocks
+  Wales, THE MARK, lean: soil map 30 (19 to 45); by pits 26 (7 to 50); own map 38; 706 squares, 15 blocks
+  Wales, told, at like slope, height and July: soil map 3 (-4 to 11); by pits 2 (-7 to 11); own map 6; 706 squares, 15 blocks
+  Scotland, THE MARK, lean: soil map 6 (-0 to 14); by pits 6 (-0 to 14); own map 6; 2240 squares, 59 blocks
+  Scotland, told, at like slope, height and July: soil map 11 (7 to 15); by pits 11 (7 to 15); own map 11; 2240 squares, 59 blocks
+== size
+Scotland
+  400 to 700 mm: soil map 17; grown at leaks 0.1: 53, 0.2: 48, 0.4: 39, 0.7: 26, 1.2: 15, 2.4: 0, 4.8: 0, 9.6: 0; leak asked for 1.08 mm a day, 70 % of the water to spare
+  700 to 1000 mm: soil map 29; grown at leaks 0.1: 61, 0.2: 60, 0.4: 56, 0.7: 50, 1.2: 36, 2.4: 11, 4.8: 0, 9.6: 0; leak asked for 1.46 mm a day, 63 % of the water to spare
+  1000 to 1500 mm: soil map 33; grown at leaks 0.1: 61, 0.2: 60, 0.4: 59, 0.7: 56, 1.2: 51, 2.4: 33, 4.8: 6, 9.6: 0; leak asked for 2.41 mm a day, 72 % of the water to spare
+  1500 to 2000 mm: soil map 33; grown at leaks 0.1: 57, 0.2: 56, 0.4: 55, 0.7: 53, 1.2: 50, 2.4: 41, 4.8: 12, 9.6: 0; leak asked for 2.95 mm a day, 63 % of the water to spare
+  2000 to 9000 mm: soil map 23; grown at leaks 0.1: 34, 0.2: 33, 0.4: 32, 0.7: 30, 1.2: 28, 2.4: 21, 4.8: 8, 9.6: 0; leak asked for 1.94 mm a day, 29 % of the water to spare
+    leaks varied within ground by 1.0 times: off by 8.7 points at best, middle leak 1.66; curve 8, 25, 43, 46, 25
+    leaks varied within ground by 1.6 times: off by 7.0 points at best, middle leak 1.82; curve 8, 22, 38, 42, 23
+    leaks varied within ground by 2.7 times: off by 4.2 points at best, middle leak 1.82; curve 12, 24, 35, 37, 21
+    leaks varied within ground by 4.5 times: off by 2.6 points at best, middle leak 1.82; curve 15, 26, 35, 36, 20
+    leaks varied within ground by 7.4 times: off by 2.1 points at best, middle leak 1.99; curve 17, 27, 34, 35, 20
+    leaks varied within ground by 20.1 times: off by 2.0 points at best, middle leak 3.72; curve 18, 27, 33, 34, 19
+England
+  400 to 700 mm: soil map 2; grown at leaks 0.1: 17, 0.2: 14, 0.4: 10, 0.7: 6, 1.2: 1, 2.4: 0, 4.8: 0, 9.6: 0; leak asked for 1.04 mm a day, 72 % of the water to spare
+  700 to 1000 mm: soil map 11; grown at leaks 0.1: 36, 0.2: 34, 0.4: 29, 0.7: 20, 1.2: 8, 2.4: 2, 4.8: 0, 9.6: 0; leak asked for 1.07 mm a day, 47 % of the water to spare
+  1000 to 1500 mm: soil map 15; grown at leaks 0.1: 64, 0.2: 63, 0.4: 60, 0.7: 53, 1.2: 41, 2.4: 17, 4.8: 8, 9.6: 0; leak asked for 2.81 mm a day, 86 % of the water to spare
+  1500 to 2000 mm: soil map 31; grown at leaks 0.1: 65, 0.2: 65, 0.4: 65, 0.7: 60, 1.2: 55, 2.4: 41, 4.8: 22, 9.6: 5; leak asked for 3.38 mm a day, 72 % of the water to spare
+  2000 to 9000 mm: soil map 45; grown at leaks 0.1: 36, 0.2: 35, 0.4: 34, 0.7: 32, 1.2: 29, 2.4: 20, 4.8: 12, 9.6: 6; leak asked for nan mm a day, nan % of the water to spare
+    leaks varied within ground by 1.0 times: off by 12.4 points at best, middle leak 2.17; curve 0, 3, 20, 42, 21
+    leaks varied within ground by 1.6 times: off by 12.3 points at best, middle leak 2.38; curve 0, 4, 21, 39, 20
+    leaks varied within ground by 2.7 times: off by 12.2 points at best, middle leak 2.60; curve 1, 6, 23, 36, 19
+    leaks varied within ground by 4.5 times: off by 12.2 points at best, middle leak 3.11; curve 2, 8, 24, 35, 19
+    leaks varied within ground by 7.4 times: off by 12.2 points at best, middle leak 4.46; curve 3, 9, 24, 34, 19
+    leaks varied within ground by 20.1 times: off by 12.3 points at best, middle leak 10.00; curve 4, 10, 26, 36, 20
+Wales
+  400 to 700 mm: soil map 2; grown at leaks 0.1: 4, 0.2: 3, 0.4: 2, 0.7: 1, 1.2: 0, 2.4: 0, 4.8: 0, 9.6: 0; leak asked for 0.37 mm a day, 24 % of the water to spare
+  700 to 1000 mm: soil map 2; grown at leaks 0.1: 23, 0.2: 22, 0.4: 18, 0.7: 11, 1.2: 5, 2.4: 4, 4.8: 0, 9.6: 0; leak asked for 3.60 mm a day, 158 % of the water to spare
+  1000 to 1500 mm: soil map 4; grown at leaks 0.1: 51, 0.2: 50, 0.4: 48, 0.7: 43, 1.2: 24, 2.4: 13, 4.8: 7, 9.6: 0; leak asked for 6.50 mm a day, 198 % of the water to spare
+  1500 to 2000 mm: soil map 10; grown at leaks 0.1: 71, 0.2: 70, 0.4: 68, 0.7: 66, 1.2: 60, 2.4: 22, 4.8: 13, 9.6: 1; leak asked for 5.56 mm a day, 121 % of the water to spare
+  2000 to 9000 mm: soil map 18; grown at leaks 0.1: 64, 0.2: 64, 0.4: 64, 0.7: 55, 1.2: 46, 2.4: 12, 4.8: 9, 9.6: 0; leak asked for 2.14 mm a day, 35 % of the water to spare
+    leaks varied within ground by 1.0 times: off by 4.4 points at best, middle leak 4.88; curve 0, 0, 7, 12, 9
+    leaks varied within ground by 1.6 times: off by 4.6 points at best, middle leak 4.46; curve 0, 1, 8, 14, 9
+    leaks varied within ground by 2.7 times: off by 4.3 points at best, middle leak 6.38; curve 0, 2, 7, 14, 10
+    leaks varied within ground by 4.5 times: off by 4.4 points at best, middle leak 10.00; curve 0, 2, 9, 16, 12
+    leaks varied within ground by 7.4 times: off by 7.2 points at best, middle leak 10.00; curve 0, 4, 13, 23, 18
+    leaks varied within ground by 20.1 times: off by 13.2 points at best, middle leak 10.00; curve 1, 7, 20, 32, 27
+peat to take off, or lacking, in the two grown Britains
+  d0031, Scotland, 400 to 700 mm: deep 4, any bog 4, map 17; 0.46 m lacking
+  d0031, Scotland, 700 to 1000 mm: deep 17, any bog 26, map 29; 0.42 m lacking
+  d0031, Scotland, 1000 to 1500 mm: deep 38, any bog 64, map 33; take 0.17 m off all, 2.7 t a km2 a year over 8,000 years
+  d0031, Scotland, 1500 to 2000 mm: deep 47, any bog 75, map 33; take 0.25 m off all, 4.1 t a km2 a year over 8,000 years
+  d0031, Scotland, 2000 to 9000 mm: deep 39, any bog 69, map 23; take 0.20 m off all, 3.2 t a km2 a year over 8,000 years
+  d0031, England, 400 to 700 mm: deep 0, any bog 1, map 2; 0.35 m lacking
+  d0031, England, 700 to 1000 mm: deep 7, any bog 11, map 11; 0.26 m lacking
+  d0031, England, 1000 to 1500 mm: deep 29, any bog 45, map 15; take 0.57 m off all, 9.2 t a km2 a year over 8,000 years
+  d0031, England, 1500 to 2000 mm: deep 45, any bog 61, map 31; take 0.36 m off all, 5.7 t a km2 a year over 8,000 years
+  d0031, England, 2000 to 9000 mm: deep 45, any bog 68, map 45; take 0.03 m off all, 0.5 t a km2 a year over 8,000 years
+  d0031, Wales, 400 to 700 mm: deep 0, any bog 0, map 2; 0.40 m lacking
+  d0031, Wales, 700 to 1000 mm: deep 2, any bog 3, map 2; take 0.25 m off all, 4.0 t a km2 a year over 8,000 years
+  d0031, Wales, 1000 to 1500 mm: deep 23, any bog 34, map 4; take 1.04 m off all, 16.6 t a km2 a year over 8,000 years
+  d0031, Wales, 1500 to 2000 mm: deep 49, any bog 66, map 10; take 0.97 m off all, 15.4 t a km2 a year over 8,000 years
+  d0031, Wales, 2000 to 9000 mm: deep 72, any bog 86, map 18; take 0.76 m off all, 12.1 t a km2 a year over 8,000 years
+  d0083, Scotland, 400 to 700 mm: deep 4, any bog 6, map 17; 0.46 m lacking
+  d0083, Scotland, 700 to 1000 mm: deep 16, any bog 31, map 29; 0.39 m lacking
+  d0083, Scotland, 1000 to 1500 mm: deep 37, any bog 71, map 33; take 0.27 m off all, 4.3 t a km2 a year over 8,000 years
+  d0083, Scotland, 1500 to 2000 mm: deep 49, any bog 81, map 33; take 0.41 m off all, 6.5 t a km2 a year over 8,000 years
+  d0083, Scotland, 2000 to 9000 mm: deep 42, any bog 81, map 23; take 0.38 m off all, 6.0 t a km2 a year over 8,000 years
+  d0083, England, 400 to 700 mm: deep 0, any bog 1, map 2; 0.36 m lacking
+  d0083, England, 700 to 1000 mm: deep 6, any bog 15, map 11; 0.20 m lacking
+  d0083, England, 1000 to 1500 mm: deep 29, any bog 50, map 15; take 0.60 m off all, 9.6 t a km2 a year over 8,000 years
+  d0083, England, 1500 to 2000 mm: deep 45, any bog 71, map 31; take 0.49 m off all, 7.9 t a km2 a year over 8,000 years
+  d0083, England, 2000 to 9000 mm: deep 47, any bog 78, map 45; take 0.11 m off all, 1.8 t a km2 a year over 8,000 years
+  d0083, Wales, 400 to 700 mm: deep 0, any bog 0, map 2; 0.38 m lacking
+  d0083, Wales, 700 to 1000 mm: deep 2, any bog 7, map 2; take 0.07 m off all, 1.1 t a km2 a year over 8,000 years
+  d0083, Wales, 1000 to 1500 mm: deep 24, any bog 47, map 4; take 0.99 m off all, 15.9 t a km2 a year over 8,000 years
+  d0083, Wales, 1500 to 2000 mm: deep 49, any bog 79, map 10; take 1.01 m off all, 16.2 t a km2 a year over 8,000 years
+  d0083, Wales, 2000 to 9000 mm: deep 72, any bog 95, map 18; take 0.92 m off all, 14.7 t a km2 a year over 8,000 years
+== nations
+Wales and Scotland at like slope, July and water to spare: soil map 5 and 15, 0.31 times (0.15 to 0.53); hill kind alone 5 and 4, 1.08 times (0.65 to 2.04); d0031 20 and 13, 1.48 times (1.22 to 1.80); d0083 19 and 13, 1.45 times (1.06 to 1.90)
+Wales and England at like slope, July and water to spare: soil map 4 and 7, 0.54 times (0.25 to 1.13); hill kind alone 3 and 6, 0.54 times (0.30 to 1.14); d0031 12 and 10, 1.18 times (0.92 to 1.39); d0083 12 and 10, 1.16 times (0.89 to 1.37)
+England and Scotland at like slope, July and water to spare: soil map 12 and 13, 0.90 times (0.59 to 1.27); hill kind alone 11 and 4, 2.44 times (1.36 to 3.66); d0031 14 and 11, 1.35 times (1.14 to 1.72); d0083 14 and 11, 1.36 times (1.10 to 1.85)
+Wales and Scotland at like the same and height: soil map 2 and 10, 0.16 times (0.06 to 0.78); hill kind alone 1 and 1, 1.40 times (0.35 to 5.86); d0031 3 and 4, 0.92 times (0.00 to 1.67); d0083 3 and 4, 0.62 times (0.03 to 1.46)
+Wales and England at like the same and height: soil map 3 and 5, 0.58 times (0.24 to 1.27); hill kind alone 3 and 5, 0.57 times (0.26 to 1.05); d0031 9 and 8, 1.13 times (0.80 to 1.43); d0083 9 and 8, 1.09 times (0.76 to 1.45)
+England and Scotland at like the same and height: soil map 10 and 9, 1.14 times (0.57 to 1.72); hill kind alone 8 and 3, 2.66 times (0.74 to 4.36); d0031 10 and 8, 1.26 times (0.81 to 1.86); d0083 10 and 8, 1.13 times (0.80 to 1.81)
+Wales and Scotland at like the same as the first, and May to September's water: soil map 5 and 16, 0.29 times (0.12 to 0.49); hill kind alone 5 and 5, 0.98 times (0.62 to 1.94); d0031 21 and 14, 1.47 times (1.20 to 1.76); d0083 20 and 14, 1.45 times (1.16 to 1.86)
+Wales and England at like the same as the first, and May to September's water: soil map 4 and 7, 0.53 times (0.28 to 1.19); hill kind alone 3 and 6, 0.52 times (0.28 to 1.08); d0031 13 and 11, 1.18 times (0.99 to 1.41); d0083 12 and 11, 1.15 times (0.90 to 1.45)
+England and Scotland at like the same as the first, and May to September's water: soil map 12 and 14, 0.83 times (0.55 to 1.23); hill kind alone 10 and 4, 2.29 times (1.19 to 3.65); d0031 14 and 11, 1.28 times (1.02 to 1.71); d0083 14 and 11, 1.26 times (1.05 to 1.76)

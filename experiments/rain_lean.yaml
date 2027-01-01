@@ -24,3 +24,16 @@ forecast:
 amended after the look and the mark, before sizes were seen:
   kinds: "south of Scotland hill peat is the series Winter Hill (10.11) and Crowdy (10.13); I had taken 10.13 alone, which left Winter Hill, the commonest, among the fed kinds. The first printing of 'hill kind' is void. The mark does not use kinds"
   size: "the saved one-leak Britains with enough leaks are reading-R2-0.1 to 9.6, not R0"
+mended after the sizes: "the loss in t a km2 a year was printed 1,000 times too large, by units; metres were right"
+
+result:  # rain_lean_scores.txt
+  stands: "by the rule. At like slope, height and July, from 400-1,000 to 1,000-1,500 mm: Scotland's soil map 21 then 34 %, up 13 (7 to 18), wold 11 then 41, up 30 (25 to 34); England up 4 (-2 to 9) for 23 (12 to 31); Wales 0 (-1 to 1) for 9 (5 to 15). Hill peat alone says the same"
+  but the dry end is Scotland's alone: "England's pits under 1,000 mm: 4 of 130 deep, 3 %; wold 2. What wold lacked there was the England Peat Map's excess. Over 1,000 mm pits have 6 of 41 in England and 3 of 38 in Wales, where wold has 30 to 46 and 23 to 72 %"
+  not the cause: "smear: wold's own squares meaned over 20 km give Scotland 11, 22, 37, 41, 35 for the map's 17, 29, 33, 33, 23. Peat on ground over 14.5 degC: 7 and 8 % of Scotland's in the two dry bands. Shut-in and basin peat: 24 % of Scotland's peat at 400 to 700 mm, so at most 4 of the 13 points lacking"
+  the mark: {England: "65 (34 to 104)", Wales: "26 (7 to 50)", Scotland: "6 (0 to 14)"}
+  leak by band: "Scotland's map asks for 1.1, 1.5, 2.4, 3.0 and 1.9 mm a day from dry to wet: 63 to 72 % of the water to spare in the first four bands, 29 in the last"
+  varied ground: "Scotland fits to 2.6 points with leaks spread 4.5 times (one deviation), 2.1 with 7.4, 8.7 with one leak. Till in Morayshire: 13 tests, 6.7 times, by me from table 1 of MacDonald 2012. Nothing is gained in England or Wales"
+  loss: "off all ground over 1,000 mm, beyond what wold washes: Scotland 3 to 7 t a km2 a year, England 0.5 to 10, Wales 12 to 16. Both draws already wash 5.3 to 5.5 everywhere, the top of the range"
+  weather: "Scotland's water to spare would have to be 200 to 260 mm more on the two dry bands, 120, 620 and 1,420 less on the wet"
+  Wales: "0.31 times Scotland's deep peat at like slope, July and water (0.15 to 0.53); 0.29 with May to September's water alike too. wold has 1.48 times. Blanket peat alone 1.08 (0.65 to 2.04): Scotland's surplus is peat of basins and half-shut ground, by the two surveys' own names"
+  forecast: "right: it stands, the spread of leaks, Wales at a third, the warm line in Scotland. Wrong: the warm line in England (11 to 19 %, not much of it), England's lean (65, not 25), the share of shut-in peat at the dry end (24 %, not a third)"
