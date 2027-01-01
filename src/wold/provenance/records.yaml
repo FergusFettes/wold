@@ -657,7 +657,7 @@ rules:
     status: prior
     cite: ""
     read: none
-    how: Estimate one multiplier for the period with equal weight per year. The mean of a standard Gumbel variable is Euler’s constant. For the optional 50-year fit, estimate L2 as half the mean absolute difference between years at the same station, averaging over common stations then over year pairs. Keep the simulated yearly spread fixed (experiments/midas_gusts.yaml)
+    how: Estimate one multiplier for the period with equal weight per year. The mean of a standard Gumbel variable is Euler’s constant. For the optional 50-year fit, estimate L2 as half the mean absolute difference between years at the same station, averaging over common stations then over year pairs. Optional station weights apply within each year and each pair separately. Keep the simulated yearly spread fixed (experiments/midas_gusts.yaml)
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]
     equation: 'G = G50 * (1 + gust_spread * (y(p) - y(0.98))), y(p) = -ln(-ln p), p uniform, one a year for the map'
