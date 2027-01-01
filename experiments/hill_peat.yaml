@@ -1,0 +1,26 @@
+# What share of England's and Wales's wet hills has 0.4 m of peat? Two maps beside pits dug by rule. Building squares only (peat_part.py); nothing wold grows is scored; label: building
+known before: "leak/2's count (pennine.yaml): 6 % of 170 English hill pits have 40 cm, 3 to 9, the soil map 8 on the same squares. leak_marks.yaml: the England map counts twice the borings' deep peat on never-ploughed squares, and the mark of 1.4 to 3.4 already halves it there. So this recount is not blind"
+what each map is:
+  England Peat Map: "Natural England, 2025. A tree model on 10 m cells, taught on probes collected mostly from known bogs, and told of bedrock and superficial geology at 1:625,000, heights and satellite views. Peaty from 20 % organic matter, called from a chance of 0.4 up; 40 cm is the sum of peaty layers that start in the top metre. Own test, points held back by lot and not by place: 4,083 of 82,823 bare points called peaty, 1,002 of 27,827 peaty ones missed. Depth off by 21 cm in the middle, 31 by root mean square, 46 and 68 away from probes. Readers told its makers the uplands were over in extent and under in depth. The soil map is not among its predictors, nor the pits in its teaching list"
+  soil map: "Soil Survey of England and Wales, 1983, line work 2001. 1:250,000; a quarter of the land from older maps at 1:25,000 to 1:100,000, the rest a quick survey, 2 to 3 looks a square kilometre outside detailed ground. A unit is an association of soils; its peat share here is the series' share over the whole country and not at the spot. Small bogs in other units are lost to the eye but counted in those shares as far as the surveyors knew them. Peat soil: over 40 cm of peat in the top 80 cm, or 30 straight on rock (from memory of the survey's rules, not read today)"
+  Wales's own: "Forest Research's of 2012 by leak_marks.yaml, deep over 50 cm, derived in part from the soil map. The 2022 map took in the pits, so they judge neither"
+  not apart: "the pits and the soil map are of one institute and the same years, and some surveyors will have used the one for the other. The depth in a pit is a measurement all the same"
+pits:
+  which: "LandIS 5 km grid, building half, crossing and spot both on building squares of the peat map; spots to 100 m"
+  deep: "layers with peat in their name, 40 cm together. Told beside: 30 cm; with humose layers, of which 23 % pass the England map's 20 % organic matter; only pits dug on the crossing"
+  the map at a pit: "share of cells over 40 cm within 150 m, as the spot is known to 100 m"
+  cut and ploughed: "the pits are of 1978 to 1983 and the map of 2025. What went between makes the pits too many for today, so it cannot explain a map that has more. What was cut before is gone from both"
+the test:  # hill_peat.py test
+  on: "England, 400 mm or more to spare; peat names, 40 cm"
+  how: "deep pits counted, beside 20,000 made-up counts from each map's own shares at those pits, each 20 km block with its own luck (deviation 0.5 in log odds, a GUESS)"
+  marks: "the England map is too high if so few come in under 1 in 20; the soil map too low if so many come in under 1 in 20. One fails: the other stands. Both: neither is used. Neither: not decided"
+  the shut half: "the same once, by leave of the coordinator and the librarian. Those pits alone; not added to the building ones"
+one yardstick for the marks, pushed before it is worked out:
+  rule: "deep peat on each nation's scored squares by the soil map, times deep pits over the soil map's share at the pits, both nations together, apart for 400 mm or more to spare and the rest. Ends: 5 and 95 %, drawing 50 km blocks of squares and 20 km blocks of pits again. Then the times of natural_marks.yaml, least, likely, most, as they stand"
+  Scotland: "untouched; neither source reaches it"
+  use: "proposed only. No draw is scored by it in this round"
+forecast:
+  England, 400 mm up: "pits 7 %, soil map 8, England map 19 near the pits; the England map too high, soil map stands, 85 in 100"
+  1,000 to 1,500 mm: "some 30 pits: too few to settle 16 from 37 by themselves; 45 are needed for nine in ten"
+  shut half: "some 170 crossings with 400 mm or more, enough"
+  marks: "England 1.3 / 2.2 / 4.5, Wales 2.0 / 3.2 / 5.5"
