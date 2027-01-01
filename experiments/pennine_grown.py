@@ -5,10 +5,11 @@ from pathlib import Path
 
 import numpy as np
 import peat_part
+import rock_leak
 from pennine import BOXES, drawn, told
 
 
-def main(ranged, prepared, rivals, out, store, countries, tenths, kept):
+def main(ranged, prepared, rivals, out, store, countries, tenths, kept, landis):
     sys.path.insert(0, ranged)
     import whole_sample as ws
 
@@ -35,7 +36,8 @@ def main(ranged, prepared, rivals, out, store, countries, tenths, kept):
             for i in range(3)
         ]
         grown[draw] = 100 * np.mean([(v >= 0.4).mean(1) for v in runs], 0) * s.free
-    deep = 100 * s.deep
+    deep, soil = 100 * s.deep, np.full(len(on), np.nan)
+    soil[on] = 100 * rock_leak.soil_peat(landis, row[on], col[on])
     for k in (*BOXES, "Wales"):
         q = on & (place == k)
         blocks = len(np.unique(block[q]))
@@ -51,6 +53,23 @@ def main(ranged, prepared, rivals, out, store, countries, tenths, kept):
                 for d, v in grown.items()
             )
         )
+
+    print(
+        "told after the look: the soil map on the same squares, and both by yearly water to spare"
+    )
+    for k in (*BOXES, "Wales"):
+        q = on & (place == k)
+        if q.sum() >= 20:
+            print(
+                f"  {k}: nation's map {deep[q].mean():.0f}, soil map {soil[q].mean():.0f}, d0031 grows {grown['d0031'][q].mean():.0f}, d0083 {grown['d0083'][q].mean():.0f}"
+            )
+    for a, b in ((400, 700), (700, 1000), (1000, 1500), (1500, 9000)):
+        for k, v in (("England", s.england), ("Wales", s.wales)):
+            q = on & v & (spare >= a) & (spare < b)
+            if q.sum() >= 20:
+                print(
+                    f"  {a} to {b} mm, {k}: {q.sum()} squares, warmest month {np.median(warm[q]):.1f}; nation's map {deep[q].mean():.0f}, soil map {soil[q].mean():.0f}, d0031 grows {grown['d0031'][q].mean():.0f}, d0083 {grown['d0083'][q].mean():.0f}"
+                )
 
 
 if __name__ == "__main__":

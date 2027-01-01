@@ -39,3 +39,25 @@ look 2, shelves:
   how: "the same model learns on all hills outside the Pennines and Bowland, and is asked for the Pennine grit: by climate alone, then with shelves, with lift, with both"
   rule: "a thing is out as the main cause if the high end of the gap it closes is under half. It stays in the running, no more, if the middle is over half"
   forecast: {shelves: "closes 3 % (-5 to 12)", lift: "10 (0 to 30)", both out: "75 in 100"}
+
+result:  # pennine_scores.txt; rules pushed first in 1bb2009
+  look 1, places:  # deep peat, % by the soil map: has; what the Pennines would have there; what Wales would have
+    Dartmoor: "35 (1 to 45); 21; 7"
+    Northumberland fells: "51 (11 to 80); 40; 17"
+    Bowland: "27 (7 to 44); 17; 6"
+    Lake hills: "27 (22 to 31); 42; 14"
+    Cheviot: "28 (20 to 34); 49; 15"
+    Exmoor: "7 (2 to 10); 13; 5"
+    North York Moors: "5 (3 to 10); 16; 9"
+    Glamorgan uplands: "0; 4; 4, on 25 squares"
+    Bodmin Moor: "13 squares, too few"
+    bands not needed: "NOT shown by the rule. Dartmoor has 1.6 times the Pennines' share but its low end is 29 %; the Lake hills have 64 %, the Cheviot 58"
+    bands not enough: "NOT shown. The North York Moors have 32 % of the Pennines' share, but up to 131; the Northumberland fells have 127"
+    odd one: "neither. Three places side with the Pennines, four with Wales, Glamorgan with either"
+  look 1b: "over in Wales by 22 (18 to 26) and the Lake hills by 10 (5 to 14); Exmoor not sure; under in the Pennines by 16, Bowland 12 to 15, Cheviot 22, North York Moors 20. Two of six places over, so the rule's 'most' is not met"
+  look 2, shelves: "the grit has 27 (17 to 39), hills elsewhere would have 12 (6 to 18) in its climate. Shelves close -10 % of the gap (-38 to 6), lift 5 (-10 to 20), both -3 (-31 to 13). Both OUT as the main cause"
+  forecast: "right: both out; neither odd; bands not settled; Wales and the Lake hills over. Wrong: Lake hills 25 foretold and 64 came; Dartmoor 60 and 162; Exmoor and Dartmoor foretold over, one unsure and one too few; the Pennines not merely not over, but under"
+told after the looks, a lead only:
+  two yardsticks: "leak/3 judges England by the England Peat Map and Wales by its own. On the same squares the England map has 24, 35, 37 and 39 % at 400 to 700, 700 to 1,000, 1,000 to 1,500 and over 1,500 mm to spare, the soil map 8, 21, 16 and 41. In Wales the two maps are close: 4, 8, 21 against 5, 6, 12 from 700 mm up"
+  by the one soil map: "at 1,000 to 1,500 mm wold grows 37 % in England where 16 is mapped, and 36 in Wales where 6 is; over 1,500, 50 against 41 and 57 against 12; at 400 to 700, 1 against 8 in England. So it overfills wet hills in both nations, Wales the more"
+  pits: "pennine_pits.py: in England's hills with 400 mm or more, 6 % of 170 building pits have 40 cm of peat (3 to 9), the soil map 8 (4 to 13) on the same squares. They side with the soil map, on few pits and by one institute"

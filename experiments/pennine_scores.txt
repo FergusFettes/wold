@@ -1,3 +1,4 @@
+SIZES (no peat read)
 600 to 1,500 mm to spare, warmest month to 14.5
   Pennines, grit: 137 squares, 12 blocks | spare 816, summer 21, warm 13.9, sun 458, high 400, lift 112, flat 15, broad 12, stepped 15, till 12, head 0
   Pennines, other rock: 365 squares, 12 blocks | spare 977, summer 47, warm 13.4, sun 425, high 423, lift 54, flat 15, broad 11, stepped 15, till 22, head 0
@@ -24,3 +25,59 @@
   Dartmoor: 163 squares, 6 blocks | spare 1431, summer 127, warm 14.2, sun 534, high 448, lift 122, flat 22, broad 18, stepped 22, till 0, head 0
   Bodmin Moor: 13 squares, 3 blocks | spare 1037, summer 63, warm 14.8, sun 568, high 290, lift 88, flat 37, broad 33, stepped 33, till 0, head 0
   Wales: 3244 squares, 79 blocks | spare 1137, summer 74, warm 14.3, sun 472, high 338, lift 56, flat 14, broad 10, stepped 14, till 5, head 0
+
+LOOK 1, places
+  Bowland (not in the verdict): 232 squares in 4 blocks; has 27 (7 to 44); as the Pennines 17 (-0 to 34); as Wales 6 (2 to 11); of the Pennines' share 161 (94 to 792) %; climate within theirs 97 %
+  Lake hills (no bands): 834 squares in 12 blocks; has 27 (22 to 31); as the Pennines 42 (21 to 56); as Wales 14 (9 to 18); of the Pennines' share 64 (50 to 123) %; climate within theirs 60 %
+  Cheviot (no bands): 308 squares in 8 blocks; has 28 (20 to 34); as the Pennines 49 (34 to 59); as Wales 15 (7 to 24); of the Pennines' share 58 (41 to 85) %; climate within theirs 99 %
+  Northumberland fells (bands): 85 squares in 5 blocks; has 51 (11 to 80); as the Pennines 40 (22 to 57); as Wales 17 (8 to 23); of the Pennines' share 127 (33 to 224) %; climate within theirs 100 %
+  North York Moors (bands): 229 squares in 11 blocks; has 5 (3 to 10); as the Pennines 16 (4 to 23); as Wales 9 (2 to 10); of the Pennines' share 32 (17 to 131) %; climate within theirs 100 %
+  Glamorgan uplands (bands): 25 squares in 4 blocks; has 0 (0 to 0); as the Pennines 4 (-6 to 35); as Wales 4 (1 to 9); of the Pennines' share 0 (0 to 0) %; climate within theirs 88 %
+  Exmoor (not in the verdict): 328 squares in 7 blocks; has 7 (2 to 10); as the Pennines 13 (-1 to 25); as Wales 5 (3 to 8); of the Pennines' share 51 (14 to 589) %; climate within theirs 98 %
+  Dartmoor (no bands): 163 squares in 6 blocks; has 35 (1 to 45); as the Pennines 21 (-2 to 41); as Wales 7 (3 to 12); of the Pennines' share 162 (29 to 2466) %; climate within theirs 78 %
+  Bodmin Moor: 13 squares in 3 blocks, too few
+  Wales (not in the verdict): 3244 squares in 79 blocks; has 8 (5 to 10); as the Pennines 19 (6 to 32); as Wales 8 (5 to 10); of the Pennines' share 39 (21 to 137) %; climate within theirs 89 %
+
+LOOK 1b, grown
+  Bowland: 21 squares in 4 blocks; mapped 46 (29 to 61); d0031 grows 34 (18 to 48), over by -12 (-16 to -7); d0083 grows 32 (14 to 47), over by -15 (-18 to -8)
+  Pennines: 92 squares in 20 blocks; mapped 29 (23 to 37); d0031 grows 13 (6 to 19), over by -16 (-26 to -8); d0083 grows 14 (7 to 20), over by -16 (-25 to -7)
+  Lake hills: 65 squares in 12 blocks; mapped 26 (22 to 31); d0031 grows 36 (32 to 41), over by 10 (6 to 14); d0083 grows 36 (32 to 41), over by 10 (5 to 14)
+  Cheviot: 27 squares in 8 blocks; mapped 39 (28 to 52); d0031 grows 16 (8 to 23), over by -23 (-31 to -16); d0083 grows 17 (9 to 26), over by -22 (-29 to -15)
+  Northumberland fells: 6 squares in 3 blocks, too few
+  North York Moors: 34 squares in 6 blocks; mapped 22 (9 to 38); d0031 grows 2 (0 to 4), over by -20 (-38 to -7); d0083 grows 2 (0 to 5), over by -19 (-37 to -6)
+  Glamorgan uplands: 1 squares in 1 blocks, too few
+  Exmoor: 24 squares in 6 blocks; mapped 17 (8 to 28); d0031 grows 22 (5 to 42), over by 5 (-11 to 23); d0083 grows 24 (9 to 41), over by 7 (-8 to 23)
+  Dartmoor: 18 squares in 3 blocks, too few
+  Bodmin Moor: 3 squares in 1 blocks, too few
+  Wales: 271 squares in 63 blocks; mapped 10 (6 to 14); d0031 grows 32 (26 to 38), over by 22 (18 to 26); d0083 grows 32 (26 to 38), over by 22 (18 to 26)
+told after the look: the soil map on the same squares, and both by yearly water to spare
+  Bowland: nation's map 46, soil map 38, d0031 grows 34, d0083 32
+  Pennines: nation's map 29, soil map 12, d0031 grows 13, d0083 14
+  Lake hills: nation's map 26, soil map 28, d0031 grows 36, d0083 36
+  Cheviot: nation's map 39, soil map 22, d0031 grows 16, d0083 17
+  North York Moors: nation's map 22, soil map 3, d0031 grows 2, d0083 2
+  Exmoor: nation's map 17, soil map 8, d0031 grows 22, d0083 24
+  Wales: nation's map 10, soil map 7, d0031 grows 32, d0083 32
+  400 to 700 mm, England: 137 squares, warmest month 14.4; nation's map 24, soil map 8, d0031 grows 1, d0083 1
+  700 to 1000 mm, England: 67 squares, warmest month 14.3; nation's map 35, soil map 21, d0031 grows 16, d0083 16
+  700 to 1000 mm, Wales: 71 squares, warmest month 14.7; nation's map 4, soil map 5, d0031 grows 7, d0083 7
+  1000 to 1500 mm, England: 78 squares, warmest month 14.1; nation's map 37, soil map 16, d0031 grows 37, d0083 38
+  1000 to 1500 mm, Wales: 129 squares, warmest month 14.4; nation's map 8, soil map 6, d0031 grows 36, d0083 36
+  1500 to 9000 mm, England: 61 squares, warmest month 13.3; nation's map 39, soil map 41, d0031 grows 50, d0083 50
+  1500 to 9000 mm, Wales: 62 squares, warmest month 13.6; nation's map 21, soil map 12, d0031 grows 57, d0083 58
+
+LOOK 2, shelves
+268 grit squares, 5730 elsewhere; the grit has 27 (17 to 39)
+  climate: others would have 12 (6 to 18); gap closed beside climate alone 0 (0 to 0) %
+  and slope of the square: others would have 10 (5 to 18); gap closed beside climate alone -10 (-39 to 6) %
+  and shelves: others would have 10 (5 to 17); gap closed beside climate alone -10 (-38 to 6) %
+  and lift: others would have 13 (7 to 19); gap closed beside climate alone 5 (-10 to 20) %
+  and shelves and lift: others would have 11 (6 to 18); gap closed beside climate alone -3 (-31 to 13) %
+
+TOLD AFTER: pits
+  400 to 1000 mm, England: 129 pits; 40 cm of peat or more 3 (1 to 7); soil map on the same squares 3 (0 to 8)
+  400 to 1000 mm, Wales: 104 pits; 40 cm of peat or more 1 (0 to 3); soil map on the same squares 0 (0 to 0)
+  1000 to 9000 mm, England: 41 pits; 40 cm of peat or more 15 (8 to 23); soil map on the same squares 23 (16 to 33)
+  1000 to 9000 mm, Wales: 38 pits; 40 cm of peat or more 8 (2 to 17); soil map on the same squares 5 (2 to 10)
+  400 to 9000 mm, England: 170 pits; 40 cm of peat or more 6 (3 to 9); soil map on the same squares 8 (4 to 13)
+  400 to 9000 mm, Wales: 142 pits; 40 cm of peat or more 3 (1 to 5); soil map on the same squares 1 (0 to 3)
