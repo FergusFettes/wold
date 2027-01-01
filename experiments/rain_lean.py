@@ -17,7 +17,8 @@ import peat_part
 ROOT = Path(__file__).parents[1]
 BANDS = ((400, 700), (700, 1000), (1000, 1500), (1500, 2000), (2000, 9000))
 DRAWS, LEAST, MANY = ("d0031", "d0083"), 400, 2000
-LEAKS = (0.1, 0.2, 0.4, 0.7, 1.2, 2.4, 4.8)
+LEAKS = (0.1, 0.2, 0.4, 0.7, 1.2, 2.4, 4.8, 9.6)
+HILL = (2242, 262)  # Winter Hill and Crowdy, series of LandIS
 
 
 def scottish(at):
@@ -40,14 +41,14 @@ def scottish(at):
 
 
 def southern(landis, x, y):
-    """Shares of each square that are peat soils of hill blankets (subgroup 10.13), and all other peat soils."""
+    """Shares of each square that are the two hill peats, Winter Hill and Crowdy, and all other peat soils."""
     import shapely
     from wet_clay import mapped, table
 
     sub, part = {r["SERIES"]: float(r["SUBGROUP"] or 0) for r in table(landis, "SOILSERIES")}, {}
     for r in table(landis, "NATMAPassociations"):
         k, a = sub.get(r["SERIES"], 0), part.setdefault(r["MUSID"], np.zeros(3))
-        a += r["SERIES_PC"] * np.array([abs(k - 10.13) < 1e-6, 10 <= k < 11 and abs(k - 10.13) > 1e-6, 1])
+        a += r["SERIES_PC"] * np.array([r["SERIES"] in HILL, 10 <= k < 11 and r["SERIES"] not in HILL, 1])
     units = mapped(landis, shapely.box(x - 500, y - 500, x + 500, y + 500))
     return np.array([sum(v * part[u][:2] / max(part[u][2], 1) for u, v in q.items() if u in part) / max(sum(q.values()), 1e-9) if q else np.zeros(2) for q in units]).T
 
@@ -63,7 +64,7 @@ class Ground:
         self.s, self.spare = s, (g["pr"] - g["sun"])[n].sum(1)
         self.on = s.known & peat_part.building(r, c) & (self.spare >= LEAST) & np.isfinite(self.slope)
         self.nation = np.select([s.england, s.wales], ["England", "Wales"], "Scotland")
-        kept = hill_peat.KEPT / "lean.npz"
+        kept = hill_peat.KEPT / "lean-2.npz"
         if not kept.exists():
             x, y, q = c * 1000.0 + 500, (1229 - r) * 1000.0 + 500, np.flatnonzero(self.on & ~s.scots)
             hill, other = np.zeros(len(r)), np.zeros(len(r))
@@ -193,10 +194,10 @@ def mark(a):
 
 
 def size(a, folder):
-    """Curves of Britains grown with one leak each (reading-R0-*): the leak each band asks for, and the spread of leaks within ground that would give the whole curve."""
+    """Curves of Britains grown with one leak each (reading-R2-*): the leak each band asks for, and the spread of leaks within ground that would give the whole curve."""
     got = {}
     for k in LEAKS:
-        with np.load(Path(folder) / f"reading-R0-{k}.npz") as z:
+        with np.load(Path(folder) / f"reading-R2-{k}.npz") as z:
             got[k] = (z["deep"][a.n] >= a.cut).mean(1) * a.s.free
     logs, fine = np.log(LEAKS), np.linspace(np.log(0.02), np.log(30), 200)
     for nation in ("Scotland", "England", "Wales"):
