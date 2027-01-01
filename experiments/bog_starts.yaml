@@ -463,3 +463,81 @@ place_by_place:  # Mark 1 on single dates; written and pushed on 31 December 202
   so: >
     Capped spread mends the lean and the pile-up of late starts, not the ages of places. #9 stays open and the test bases stay shut.
     Until a rule tells early places from late ones, one age for all is the better guess at any one place.
+
+summer_start:
+  status: building
+  code: 21a8e92
+  question: Can cooler summers distinguish earlier starts among the build places?
+  rule: >
+    A prior. Below 10 cm of peat, multiply fresh input by the fraction of
+    the chosen temperature band below 14.5 C reached by the warmest month,
+    clipped to [0, 1]. Apply the same fraction to the front's speed at the
+    destination. Established bog keeps the sharp summer limit for litter.
+    Try widths of 1, 2 and 4 C alongside the sharp limit. No fit or default change.
+  inputs: >
+    Integration sun PET, single slope, stored till, same in.npz and open manifest
+    as primary_till_result (82186b8e940f and 5ad4ea01b5fa). Same build dates and
+    Mark 1 as place_by_place. All 180 neighbourhood squares, 27 bases, 14 places.
+    No held dates. A place with no start in any of its bases counts as age zero.
+  commands: |
+    export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    uv run python experiments/bog_starts.py grow IN.npz STORE pilot.npz 1 0 asymp:timed:all:band2 bases
+    uv run python experiments/bog_starts.py grow IN.npz STORE batch.npz 2 0,1,2 asymp:timed:all:years4{,:band1,:band2,:band4} bases
+    for run in pilot batch; do
+      uv run python experiments/bog_starts.py save IN.npz "$run.npz" "$run.csv"
+      uv run python experiments/bog_starts.py mark BUILD_ONLY.csv "$run.csv"
+    done
+  pilot: >
+    At 20 weather years per century the 2 C band missed by 2,922 years
+    in seed 0, with one place lost and 13.03% of random deals as good.
+    This took 114 s (three chunks of 60 before grouping the 180 together).
+    For a local paired screen use four weather years per century throughout,
+    including the timed control. Compare only within this batch.
+  seeds: [0, 1, 2]
+  one_age_years: 2191
+  cost: 130 seconds for the paired batch on two CPUs. All water errors below 1e-7.
+  miss_years:
+    sharp: [2776, 2283, 2239]
+    band1: [2869, 2756, 2881]
+    band2: [3363, 2981, 3159]
+    band4: [3832, 3848, 3962]
+  paired_minus_sharp_before_rounding:
+    band1: [93, 472, 643]
+    band2: [587, 698, 920]
+    band4: [1056, 1565, 1723]
+  middle_lead_years:
+    sharp: [381, 726, 1212]
+    band1: [131, 475, 81]
+    band2: [-1420, 106, -1315]
+    band4: [-1755, -1893, -1904]
+  random_deals_as_good_percent:
+    sharp: [23.19, 12.30, 4.70]
+    band1: [21.38, 23.07, 26.88]
+    band2: [27.22, 26.40, 30.96]
+    band4: [19.97, 19.30, 22.43]
+  places_without_starts_each_seed: {sharp: 0, band1: 1, band2: 1, band4: 2}
+  paired_place_errors_years:
+    order: [8, 9, 11, 13, 14, 15, 17, 19, 22, 25, 27, 31, 32, 34]
+    band1:
+      - [575, -1600, 325, 0, 0, 550, 200, 0, -300, -200, 1750, 0, 0, 0]
+      - [688, 100, 675, 0, 0, 500, 350, 0, -600, -250, 5150, 0, 0, 0]
+      - [512, -400, 325, 1600, 0, 0, 100, 0, -550, -150, 7558, 0, 0, 0]
+    band2:
+      - [2238, 1100, 1450, 500, 0, 450, 1000, -400, 748, -200, 1750, -422, 0, 0]
+      - [2138, 500, 2250, 500, -100, 300, 950, -200, -900, -350, 5150, -467, 0, 0]
+      - [2300, -200, 1325, 1950, 50, -150, 650, -450, 198, -350, 7558, 6, 0, 0]
+    band4:
+      - [3538, 1400, 4025, -600, 900, 100, 2350, -538, 1448, 1325, 1750, 82, -600, -400]
+      - [3925, 3100, 5200, -800, 2652, 50, 2600, -1988, 1248, 1425, 5150, 343, -500, -500]
+      - [4000, 3750, 3875, 1200, 950, -500, 2450, -988, 1348, 1400, 7558, -118, -500, -300]
+  sensitivity: >
+    Omit each 300 km band of mean place northing in turn, starting at zero.
+    Only the 1 C band in seed 0 changes sign, to -35 years when omitting
+    600 to 900 km (place 27 alone). For that omission the other two
+    seeds still worsen by 112 and 111 years.
+  verdict: >
+    Reject this slow start. The 1 C band brings the middle lead within
+    500 years in each seed but loses a place and increases absolute error
+    in every seed. No arm beats one age. Keep test dates shut.
+    Next try varying the distance a front must travel with the local
+    extent of wet ground, holding the sharp summer limit fixed.
