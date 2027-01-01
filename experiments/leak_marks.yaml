@@ -1,0 +1,21 @@
+# How much deep peat have England, Wales and Scotland on wold's scored squares, by maps and soil records alone. Written before these counts
+label: building
+why: "England's map counted twice the deep peat of soil borings on the same squares (leak_wales.yaml). The marks are to be ruled on once, for all three, before the next arms. Nothing wold grows is read here"
+known before: "2.01 times by borings (1.78 to 2.56), 7 peats in 50 English pits for 29 % mapped. 14.2 % of borings have 40 cm of peat or peaty soil, 18.1 have 30"
+England counted as its map counts: "all peaty layers that start in the top metre, over 40 cm together. Peaty is 20 % organic matter, 11.6 % carbon"
+names into organic matter:
+  low: "every kind of peat, and peaty loam or sand. By the survey's own rule these are over 20 %"
+  high: "humose layers as well, all of them. By the rule they are under it; topsoils with measured carbon tell how many are over (names and carbon were set side by side before this was written: about a third of humose topsoils)"
+  highest: "with that, profiles that end at 40 cm or less while still in peat"
+the map's own errors: "3.6 % of peaty points missed and 4.93 % of others called peaty, laid on the soil's own share; then a depth error of 31 cm, or 68 far from probes, laid on the soil's own depths. Laid on by chance, this is the most such error can add: a smoothed guess adds less"
+what is left: "the factor over the error's factor, low and high. 50 km blocks drawn again"
+the grid: "building crossings on never-ploughed squares with no soil record: those in the features file with no site, and those in no file. Worst case: all of them deep peat"
+Wales: "the 2022 map on the scored squares, a square not in the file having none. It is not set beside borings"
+true shares: "each nation low, best, high, from maps, pits and borings"
+field check: "squares by lot, probes by lot in each, 4,000 made-up surveys from the map's own shares; 15 told from 30 % nine times in ten"
+forecast:
+  factor: "1.9 by peat names, 1.6 with humose; 1.2 to 1.4 of it by the map's own errors; 1.2 to 1.6 left, 1 within the range at the far end"
+  grid: "under 5 hill crossings lost in England; the worst case lifts 14 % to 20"
+  Wales: "3.3 % for 4.5"
+  field check: "60 to 80 squares of 5"
+Cost: "a minute, 1 process"

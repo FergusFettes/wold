@@ -5,8 +5,11 @@ uv run --with scikit-learn python experiments/leak_wales.py blind OUT STORE COUN
 uv run --with scikit-learn python experiments/leak_wales.py like OUT STORE COUNTRIES ARMS JULY LANDIS       each nation beside another on like ground, by three ways of knowing peat
 uv run --with scikit-learn python experiments/leak_wales.py border OUT STORE COUNTRIES ARMS JULY LANDIS     the step at the true borders
 uv run --with scikit-learn python experiments/leak_wales.py after OUT STORE COUNTRIES ARMS JULY LANDIS GROWN     looked at after. GROWN holds wold's deep share by leak on its sample (reading.py)
-uv run --with scikit-learn python experiments/leak_wales.py points OUT STORE COUNTRIES ARMS JULY LANDIS MAPS     looked at after. MAPS is landsim's raw peat_obs folder"""
+uv run --with scikit-learn python experiments/leak_wales.py points OUT STORE COUNTRIES ARMS JULY LANDIS MAPS     looked at after. MAPS is landsim's raw peat_obs folder
+uv run --with scikit-learn python experiments/leak_wales.py words|grid|probes OUT STORE COUNTRIES ARMS JULY LANDIS     sixth round: counted as England's map counts; crossings of the grid with no soil; a field check
+uv run --with scikit-learn python experiments/leak_wales.py scored OUT STORE COUNTRIES ARMS JULY LANDIS WALES22     the maps on wold's scored squares"""
 
+import re
 import sys
 from pathlib import Path
 
@@ -289,5 +292,178 @@ def points(out, store, countries, arms, july, landis, maps):
         print(f"    never ploughed: {peat[wild].sum()} of {wild.sum()}, {100 * peat[wild].mean():.0f} % ({lo(peat[wild].sum(), wild.sum())}); deep by the map on their squares {100 * s.deep[j[wild]].mean():.0f} %, on every one {100 * s.deep[s.of(s.at)[1] == n].mean():.0f}")
 
 
+PEATY = re.compile(r"peat|^organic")
+CARBON = 20 / 1.724  # % carbon at 20 % organic matter
+
+
+def peaty(rows, key, top, low):
+    """Cm of soil the map would count, and the cm the profile reaches, by name: layers that start in the top metre."""
+    got, deep = {}, {}
+    for q in rows:
+        if q[top] is None or q[low] is None:
+            continue
+        k, t = q[key], str(q["TEXTURE"]).strip().lower()
+        deep[k] = max(deep.get(k, 0), q[low])
+        if q[top] < 100 and (PEATY.search(t) or t.startswith("humose") or str(q.get("HORIZON_NOTATION") or "").startswith("O")):
+            got.setdefault(k, []).append((q[low] - q[top], "humose" if t.startswith("humose") and "peat" not in t else "loamy or sandy peat" if "loamy" in t or "sandy" in t or "loam" in t else "peat"))
+    return got, deep
+
+
+def reach(layers, kinds):
+    return sum(d for d, k in layers if k in kinds)
+
+
+def words(out, store, countries, arms, july, landis):
+    """Borings and pits counted as England's map counts, and what its printed errors explain."""
+    s, (b, at, _, _, wales) = start(out, store, countries, arms, july, landis)
+    pits, tops = table(Path(landis) / "NSIprofile.build.jsonl"), {q["NSI_ID"]: q["CARBON"] for q in table(Path(landis) / "NSItopsoil1.build.jsonl")}
+    first = {}
+    for q in pits:
+        if q["UPPERDEPTH"] is not None and q["UPPERDEPTH"] <= 5 and q["LOWERDEPTH"] and q["LOWERDEPTH"] >= 10:
+            first.setdefault(q["NSI_ID"], str(q["TEXTURE"]).strip().lower())
+    for name, on in {"humose": lambda t: t.startswith("humose") and "peat" not in t, "loamy or sandy peat": lambda t: "peat" in t and ("loam" in t or "sandy" in t), "peat": lambda t: "peat" in t and "loam" not in t and "sandy" not in t, "neither": lambda t: "peat" not in t and not t.startswith("humose")}.items():
+        v = np.array([float(tops[k]) for k, t in first.items() if on(t) and tops.get(k) is not None])
+        print(f"  {name}: {len(v)} topsoils with carbon, {100 * (v >= CARBON).mean():.0f} % of them over 20 % organic matter")
+    strict, wide = ("peat", "loamy or sandy peat"), ("peat", "loamy or sandy peat", "humose")
+    mine = {tuple(v): n for n, v in enumerate(s.at)}
+    bore, depth = peaty(table(Path(landis) / "AUGERprofile.build.jsonl"), "AUGERID", "UPPER_DEPTH", "LOWER_DEPTH")
+    pit, pdepth = peaty(pits, "NSI_ID", "UPPERDEPTH", "LOWERDEPTH")
+    ok = {tuple(v) for v in l3.building(out)[0]}
+    rows = [q for q in table(Path(landis) / "NSIsite.build.jsonl") if q["EASTING"] and q["SUBGROUP"]]
+    rows = [q for q in rows if (1229 - int(q["NORTHING"]) // 1000, int(q["EASTING"]) // 1000) in ok]
+    sets_ = {"borings": (b.at, [bore.get(q["AUGERID"], []) for q in b.rows], [depth.get(q["AUGERID"], 0) for q in b.rows], ~b.england), "pits": (at, [pit.get(q["NSI_ID"], []) for q in rows], [pdepth.get(q["NSI_ID"], 0) for q in rows], wales)}
+    rng = np.random.default_rng(1)
+    for title, (where, layers, to, welsh) in sets_.items():
+        i = np.array([mine.get(tuple(v), -1) for v in where])
+        k = np.flatnonzero((i >= 0) & ~welsh)
+        lo, hi = (np.array([reach(layers[j], kinds) for j in k]) for kinds in (strict, wide))
+        _, sq = np.unique(i[k], return_inverse=True)
+        by = lambda v: np.bincount(sq, v.astype(float)) / np.bincount(sq)  # noqa: B023,E731
+        mapped, of = by(s.deep[i[k]]), by(blocks(where[k], 50))
+        groups = [np.flatnonzero(of == g) for g in np.unique(of)]
+        draw = [np.concatenate([groups[g] for g in rng.integers(len(groups), size=len(groups))]) for _ in range(DRAWS)]
+        ends_ = np.array(to)[k]
+        print(f"  England's {title}, never ploughed: {len(k)} on {len(mapped)} squares, {len(groups)} blocks of 50 km; {100 * (ends_ <= 40).mean():.0f} % end at 40 cm or less; deep by the map {100 * mapped.mean():.1f} %, any {100 * by(s.any[i[k]]).mean():.1f}")
+        cases = {"peat and peaty names, over 40": lo > 40, "the same, 40 or over": lo >= 40, "humose as well, over 40": hi > 40, "humose as well, 40 or over": hi >= 40, "that, and peaty to the foot of a profile of 40 or less": (hi >= 40) | ((lo > 0) & (lo >= ends_ - 1) & (ends_ <= 40))}
+        for name, t in cases.items():
+            p = by(t)
+            r = [mapped[j].mean() / max(p[j].mean(), 1e-3) for j in draw]
+            print(f"    {name}: {t.sum()}, {100 * p.mean():.1f} %; the map {mapped.mean() / p.mean():.2f} times ({np.quantile(r, 0.05):.2f} to {np.quantile(r, 0.95):.2f})")
+        any_ = by(lo >= 10).mean(), by(hi >= 10).mean()
+        for n, p in zip(("names of peat", "humose as well"), any_, strict=True):
+            says = 0.964 * p + 0.0493 * (1 - p)
+            print(f"    peaty of 10 cm, {n}: {100 * p:.1f} %; with the printed 3.6 % missed and 4.93 % wrongly called it would map {100 * says:.1f}, {says / p:.2f} times; it maps {100 * by(s.any[i[k]]).mean():.1f}")
+        for rms in (31, 68):
+            out_ = []
+            for v in (lo, hi):
+                noisy = np.mean([((v >= 10) * 0.964 * ((v + rms * rng.standard_normal(len(v))) > 40) + (v < 10) * 0.0493 * (rng.choice(v[v >= 10], len(v)) + rms * rng.standard_normal(len(v)) > 40)) for _ in range(200)], 0)
+                out_.append(by(noisy).mean() / by(v > 40).mean())
+            print(f"    with those rates and a depth error of {rms} cm laid on the soil's own depths, deep would be mapped {out_[0]:.2f} times (peat names), {out_[1]:.2f} (humose too)")
+
+
+def grid(out, store, countries, arms, july, landis):
+    """Crossings of the 5 km grid with no soil record, on hills."""
+    from collections import Counter
+
+    s = Squares(out, countries, july, store)
+    site, feature = ({q["NSI_ID"]: q for q in table(Path(landis) / f"{v}.build.jsonl")} for v in ("NSIsite", "NSIfeatures"))
+    profile = {q["NSI_ID"] for q in table(Path(landis) / "NSIprofile.build.jsonl")}
+    print(f"  {len(site)} sites, {len(set(site) - profile)} with no profile; {len(feature)} in the features file, {len(set(feature) - set(site))} with no site record")
+    every, wild = {tuple(v): n for n, v in enumerate(s.every)}, {tuple(v): n for n, v in enumerate(s.at)}
+    place = lambda q: (1229 - int(q["NORTH_NSI"]) // 1000, int(q["EAST_NSI"]) // 1000)  # noqa: E731
+    nation, land = s.of(s.every)[1], s.of(s.at)[1]
+    lost = [feature[k] for k in set(feature) - set(site)]
+    print("  those: by the features file's texture", Counter(str(q["TEXTURE"]) for q in lost).most_common(8), "rock depth told", sum(q["DROCK"] is not None for q in lost), "organic top", Counter(str(q["ORG_TOP"]) for q in lost).most_common(4))
+    for n, name in enumerate(NATIONS[:2]):
+        here = [q for q in lost if place(q) in every and nation[every[place(q)]] == n]
+        hill = [q for q in here if place(q) in wild]
+        have = [q for q in site.values() if place(q) in wild and land[wild[place(q)]] == n]
+        v = s.deep[[wild[place(q)] for q in hill]] if hill else np.zeros(0)
+        print(f"  {name}: lost on building squares {len(here)}, never ploughed {len(hill)}, deep by the map there {100 * v.mean() if len(v) else 0:.0f} %, {[(q['TEXTURE'], q['ORG_TOP']) for q in hill]}; with a site there {len(have)}")
+    e = np.array([float(q["EAST_NSI"]) for q in site.values()]), np.array([float(q["NORTH_NSI"]) for q in site.values()])
+    print("  grid's own offsets, m in 5,000:", Counter((int(a) % 5000, int(b) % 5000) for a, b in zip(*e, strict=True)).most_common(3))
+    known = {(int(q["EAST_NSI"]) // 5000, int(q["NORTH_NSI"]) // 5000) for q in feature.values()} | {(int(q["EAST_NSI"]) // 5000, int(q["NORTH_NSI"]) // 5000) for q in site.values()}
+    import hashlib
+
+    part = lambda a, b: int(hashlib.sha256(f"landis-20261223:{int(a // 20000)}:{int(b // 20000)}".encode()).hexdigest()[:8], 16) / 2**32 < 0.45  # noqa: E731
+    a0, b0 = Counter((int(a) % 5000, int(b) % 5000) for a, b in zip(*e, strict=True)).most_common(1)[0][0]
+    for n, name in enumerate(NATIONS[:2]):
+        cells = [(r, c) for (r, c), m in wild.items() if land[m] == n and (c * 1000 <= (c * 1000 // 5000) * 5000 + a0 < c * 1000 + 1000) and ((1229 - r) * 1000 <= ((1229 - r) * 1000 // 5000) * 5000 + b0 < (1229 - r) * 1000 + 1000)]
+        cells = [(r, c) for r, c in cells if part(c * 1000 // 5000 * 5000 + a0, (1229 - r) * 1000 // 5000 * 5000 + b0)]
+        none = [(r, c) for r, c in cells if (c * 1000 // 5000, (1229 - r) * 1000 // 5000) not in known]
+        v = s.deep[[wild[q] for q in none]] if none else np.zeros(0)
+        print(f"  {name}, never-ploughed building squares that hold a crossing of the building half: {len(cells)}; in no file {len(none)}, deep by the map there {100 * v.mean() if len(v) else 0:.0f} %")
+
+
+def scored(out, store, countries, arms, july, landis, wales22):
+    """The maps on wold's scored squares, and how much of each nation's deep peat lies on never-ploughed ground."""
+    import csv
+
+    d = Ground(out, store, countries, arms).d
+    with open(wales22) as f:
+        new = {(1229 - int(q["km_north"]), int(q["km_east"])): float(q["percent_deep_peat_2022"]) / 100 for q in csv.DictReader(f)}
+    s = Squares(out, countries, july, store)
+    wild = {tuple(v) for v in s.at}
+    at, deep, known = d.g.at, d.deep, d.known
+    steep = np.array([tuple(v) in wild for v in at])
+    of, rng = blocks(at, 50), np.random.default_rng(1)
+    for n, on in d.nations.items():
+        k = np.flatnonzero(on & known)
+        print(f"  {n}: {len(k)} scored squares, {steep[k].sum()} never ploughed; deep by the map {100 * deep[k].mean():.2f} %, of which on never-ploughed ground {100 * (deep[k] * steep[k]).mean():.2f}")
+        if n == "Wales":
+            v = np.array([new.get(tuple(q), 0.0) for q in at[k]])
+            g = [np.flatnonzero(of[k] == b) for b in np.unique(of[k])]
+            draw = [np.concatenate([g[j] for j in rng.integers(len(g), size=len(g))]) for _ in range(DRAWS)]
+            r = [v[j].mean() / deep[k][j].mean() for j in draw]
+            print(f"    by the 2022 map {100 * v.mean():.2f} %, {v.mean() / deep[k].mean():.2f} of wold's layer ({np.quantile(r, 0.05):.2f} to {np.quantile(r, 0.95):.2f}); never ploughed {100 * (v * steep[k]).mean():.2f}")
+    w = s.of(s.every)[1] == 1
+    v = np.array([new.get(tuple(q), 0.0) for q in s.every[w]])
+    print(f"  every building square of Wales: 2022 {100 * v.mean():.2f} %, {v.sum():.0f} km2; wold's layer {100 * s.percent[w].mean():.2f} %, {s.percent[w].sum():.0f}")
+    east, k = d.scots & known, np.nan_to_num(d.peaty)
+    print(f"  Scotland's soils with a peaty top on the scored squares {100 * k[east].mean():.1f} %")
+
+
+def probes(out, store, countries, arms, july, landis):
+    """A field check: squares by lot, probes by lot in each. The map is right, or twice too high."""
+    s, (b, *_) = start(out, store, countries, arms, july, landis)
+    land = s.of(s.at)[1]
+    p = s.deep[land == 0]
+    print(f"  {len(p)} never-ploughed English squares, {100 * p.mean():.1f} % deep by the map; likeness inside a square by the map {p.var() / (p.mean() * (1 - p.mean())):.2f}")
+    i = {tuple(v): n for n, v in enumerate(s.at)}
+    k = np.array([tuple(v) in i for v in b.at]) & b.england
+    _, sq = np.unique(b.at[k, 0] * 1000 + b.at[k, 1], return_inverse=True)
+    n, y = np.bincount(sq), np.bincount(sq, b.peat[k].astype(float))
+    two = n > 1
+    q = y.sum() / n.sum()
+    print(f"  and by pairs of borings {((y[two] * (y[two] - 1)).sum() / (n[two] * (n[two] - 1)).sum() - q * q) / (q * (1 - q)):.2f}")
+    rng = np.random.default_rng(1)
+
+    def told(squares, each, share, ground):
+        """One survey of squares from `ground`; the share of probes over 40 cm and its error by squares."""
+        v = share[rng.integers(len(share), size=(4000, squares))] if ground is None else ground(squares)
+        y = rng.binomial(each, v) / each
+        return y.mean(1), y.std(1, ddof=1) / np.sqrt(squares)
+
+    gone = lambda m: np.where(rng.random((4000, m)) < 0.5, 0.0, p[rng.integers(len(p), size=(4000, m))])  # noqa: E731
+    for each in (5, 10):
+        for squares in (30, 40, 60, 80, 100, 150):
+            full, half, lost = told(squares, each, p, None), told(squares, each, p / 2, None), told(squares, each, None, gone)
+            # the verdict: twice a probe-share's error away from 30 % is not the map; from 15 % is not the half
+            a = [np.mean(m + 1.645 * e < p.mean()) for m, e in (half, lost)]
+            c = np.mean(full[0] - 1.645 * full[1] > p.mean() / 2)
+            print(f"    {squares} squares, {each} probes: half of it, every square halved, told from the map {100 * a[0]:.0f} %, half the squares bare {100 * a[1]:.0f} %; the map right, told from half {100 * c:.0f} %")
+    # probes placed only on ground the map calls deep
+    for squares in (20, 30, 40, 60):
+        for each in (5, 10):
+            on = []
+            for truth in (0.85, 0.5):
+                like = 0.5
+                a, c = truth * (1 / like - 1), (1 - truth) * (1 / like - 1)
+                y = rng.binomial(each, rng.beta(a, c, (4000, squares))) / each
+                m, e = y.mean(1), y.std(1, ddof=1) / np.sqrt(squares)
+                on.append(np.mean(m - 1.645 * e > 0.5) if truth > 0.6 else np.mean(m + 1.645 * e < 0.85))
+            print(f"    on ground mapped deep alone, {squares} squares, {each} probes: 85 % deep told from 50 {100 * on[0]:.0f} %, 50 told from 85 {100 * on[1]:.0f} %")
+
+
 if __name__ == "__main__":
-    {"blind": blind, "like": like, "border": border, "after": after, "points": points}[sys.argv[1]](*sys.argv[2:])
+    {"blind": blind, "like": like, "border": border, "after": after, "points": points, "words": words, "grid": grid, "scored": scored, "probes": probes}[sys.argv[1]](*sys.argv[2:])
