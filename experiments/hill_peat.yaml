@@ -27,3 +27,15 @@ forecast:
 amended after the building pits were read, before any shut pit:
   why: "the marks asked only whether the soil map is too LOW. At the building pits it came out near too high, which they could not say. And the count of crossings stopped at 330 km east and north"
   marks now: "each map is asked both ways, too high or too low under 1 in 20, and stands if neither. The England map's own mark is unchanged"
+
+result:  # hill_peat_scores.txt; building pits; the map reader agrees with peat_deep.npz to 1e-7 on the 6 squares both have
+  England, 400 mm up: "171 pits, 10 with 40 cm: 6 % (3 to 9). The England map foretells 22.0 of them near the pits, the soil map 15.6. So few come under 1 in 10,000 if the England map is right, 14 in 1,000 if the soil map is. Pits over the England map 0.46 (0.26 to 0.63), over the soil map 0.64"
+  verdict: "the England map is too high. By the mark added later the soil map is too high too, by about a third, less surely"
+  words do not mend it: "30 cm, or humose layers counted in, gives 11 pits for 10. Pits dug on the crossing, 136: 7 %, England map 14, soil map 10"
+  where the map errs: "where it has under a tenth near a pit, 1 in 100 has peat; where over half (82 % in the middle), 32 in 100. It knows where the peaty ground is and calls too much of it deep, as leak_marks.yaml had it"
+  by water: "400 to 1,000 mm: pits 3 % (1 to 7), England map 9, soil map 4. 1,000 to 1,500: 3 of 20, 15 (0 to 26), for 27 and 15. Over 1,500: 3 of 21, 14, for 26 and 32"
+  Wales, 400 mm up: "4 of 142, 3 % (1 to 4), soil map 3"
+  how many are needed: "at 1,000 to 1,500 mm about 60 pits to tell the maps apart nine times in ten; there are 20, and 15 shut crossings. At 400 mm up the shut half has 120: some 9 in 10 to call the England map too high if half of it is true, 5 to 6 in 10 if the soil map is right"
+  marks by the rule: {England: "2.34 (1.40 to 3.80) as it is; natural 1.4 / 2.7 / 6.0, now 1.4 / 2.6 / 4.7", Wales: "2.21 (0.92 to 3.71); natural 0.9 / 2.4 / 4.7, now 2.5 / 3.6 / 5.7", resting on: "14 deep pits in the hills and 10 elsewhere"}
+  forecast: "right: England map too high; the shut count large enough in all, too small in the band. Wrong: the soil map stands; 19 % foretold for the England map near the pits, 13 came; 170 shut crossings, 120 there; 45 pits needed, 60 are; the top of England's mark and all of Wales's"
+  the look at the shut pits: "written, tried on building pits, locked. NOT MADE"

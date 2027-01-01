@@ -1,0 +1,39 @@
+== count
+1183 pits on building squares; 241 dug off the crossing, by 100 m in the middle
+  England, -9999 to 400 mm, 849 pits, 10 of 40 cm: peat 40 cm 1 (0 to 2); peat 30 cm 1 (1 to 2); peat or humose 40 cm 2 (1 to 3); soil map 1 (0 to 1)
+  England, 400 to 1000 mm, 130 pits, 4 of 40 cm: peat 40 cm 3 (1 to 7); peat 30 cm 4 (1 to 8); peat or humose 40 cm 4 (1 to 8); soil map 4 (2 to 9); England map near 9 (5 to 13); England map, square 9 (5 to 14)
+  England, 1000 to 1500 mm, 20 pits, 3 of 40 cm: peat 40 cm 15 (0 to 26); peat 30 cm 15 (0 to 27); peat or humose 40 cm 15 (0 to 27); soil map 15 (6 to 22); England map near 27 (16 to 41); England map, square 33 (19 to 47)
+  England, 1500 to 9999 mm, 21 pits, 3 of 40 cm: peat 40 cm 14 (12 to 15); peat 30 cm 14 (12 to 15); peat or humose 40 cm 14 (12 to 15); soil map 32 (24 to 47); England map near 26 (15 to 50); England map, square 27 (21 to 42)
+  England, 400 to 9999 mm, 171 pits, 10 of 40 cm: peat 40 cm 6 (3 to 9); peat 30 cm 6 (3 to 10); peat or humose 40 cm 6 (3 to 10); soil map 9 (4 to 15); England map near 13 (9 to 17); England map, square 14 (9 to 19)
+  Wales, -9999 to 400 mm, 18 pits, 0 of 40 cm: peat 40 cm 0 (0 to 0); peat 30 cm 0 (0 to 0); peat or humose 40 cm 0 (0 to 0); soil map 0 (0 to 0)
+  Wales, 400 to 1000 mm, 104 pits, 1 of 40 cm: peat 40 cm 1 (0 to 3); peat 30 cm 2 (0 to 4); peat or humose 40 cm 4 (1 to 7); soil map 0 (0 to 1)
+  Wales, 1000 to 1500 mm, 25 pits, 2 of 40 cm: peat 40 cm 8 (0 to 25); peat 30 cm 12 (0 to 35); peat or humose 40 cm 8 (0 to 25); soil map 11 (5 to 20)
+  Wales, 1500 to 9999 mm, 13 pits, 1 of 40 cm: peat 40 cm 8 (0 to 17); peat 30 cm 23 (0 to 29); peat or humose 40 cm 15 (0 to 19); soil map 5 (1 to 9)
+  Wales, 400 to 9999 mm, 142 pits, 4 of 40 cm: peat 40 cm 3 (1 to 4); peat 30 cm 6 (3 to 8); peat or humose 40 cm 6 (3 to 8); soil map 3 (1 to 4)
+  England, 400 mm up, 136 pits dug on the crossing: peat 40 cm 7, soil map 10, England map near 14
+  where the England map has 0 to 0.1 near: 127 pits, mapped 0, peat 40 cm 1, 30 cm 1, soil map 4
+  where the England map has 0.1 to 0.5 near: 25 pits, mapped 24, peat 40 cm 12, 30 cm 12, soil map 13
+  where the England map has 0.5 to 1 near: 19 pits, mapped 82, peat 40 cm 32, 30 cm 37, soil map 41
+== test
+THE TEST, 400 mm up, peat 40 cm: 171 pits, 10 deep; England map foretells 22.0, soil map 15.6; chance of so few, so many, by the England map 0.0000, 1.000, by the soil map 0.014, 0.996; pits over England map 0.46 (0.26 to 0.63): England map too high, soil map too high
+THE TEST, 400 mm up, peat 30 cm (told): 171 pits, 11 deep; England map foretells 22.0, soil map 15.6; chance of so few, so many, by the England map 0.0000, 1.000, by the soil map 0.040, 0.987; pits over England map 0.50 (0.28 to 0.70): England map too high, soil map too high
+THE TEST, 400 mm up, peat or humose 40 cm (told): 171 pits, 11 deep; England map foretells 22.0, soil map 15.6; chance of so few, so many, by the England map 0.0001, 1.000, by the soil map 0.041, 0.987; pits over England map 0.50 (0.30 to 0.70): England map too high, soil map too high
+told, 1,000 to 1,500 mm, peat 40 cm (told): 20 pits, 3 deep; England map foretells 5.5, soil map 3.0; chance of so few, so many, by the England map 0.0430, 0.997, by the soil map 0.713, 0.723; pits over England map 0.55 (0.00 to 0.81): England map too high, soil map stands
+told, 1,000 to 1,500 mm, peat 30 cm (told): 20 pits, 3 deep; England map foretells 5.5, soil map 3.0; chance of so few, so many, by the England map 0.0425, 0.997, by the soil map 0.713, 0.719; pits over England map 0.55 (0.00 to 0.80): England map too high, soil map stands
+told, 1,000 to 1,500 mm, peat or humose 40 cm (told): 20 pits, 3 deep; England map foretells 5.5, soil map 3.0; chance of so few, so many, by the England map 0.0400, 0.997, by the soil map 0.712, 0.723; pits over England map 0.55 (0.00 to 0.81): England map too high, soil map stands
+== need
+crossings by rule on England's building squares of the peat map, 400 mm up, and 1,000 to 1,500 mm: {'building': [173, 20], 'shut test': [120, 15]}
+  all with 400 mm or more, 20 pits: England map right: England map called too high 2 %, soil map too high 5, too low 28; soil map right: England map called too high 18 %, soil map too high 0, too low 2; half the England map: England map called too high 26 %, soil map too high 22, too low 8
+  all with 400 mm or more, 40 pits: England map right: England map called too high 2 %, soil map too high 3, too low 36; soil map right: England map called too high 26 %, soil map too high 1, too low 2; half the England map: England map called too high 46 %, soil map too high 29, too low 5
+  all with 400 mm or more, 60 pits: England map right: England map called too high 3 %, soil map too high 2, too low 40; soil map right: England map called too high 40 %, soil map too high 1, too low 2; half the England map: England map called too high 65 %, soil map too high 29, too low 3
+  all with 400 mm or more, 80 pits: England map right: England map called too high 2 %, soil map too high 1, too low 52; soil map right: England map called too high 41 %, soil map too high 2, too low 2; half the England map: England map called too high 78 %, soil map too high 38, too low 2
+  all with 400 mm or more, 170 pits: England map right: England map called too high 2 %, soil map too high 1, too low 72; soil map right: England map called too high 69 %, soil map too high 2, too low 1; half the England map: England map called too high 99 %, soil map too high 53, too low 1
+  1,000 to 1,500 mm, 20 pits: England map right: England map called too high 2 %, soil map too high 0, too low 57; soil map right: England map called too high 44 %, soil map too high 1, too low 1; half the England map: England map called too high 61 %, soil map too high 22, too low 12
+  1,000 to 1,500 mm, 40 pits: England map right: England map called too high 3 %, soil map too high 0, too low 82; soil map right: England map called too high 77 %, soil map too high 1, too low 1; half the England map: England map called too high 82 %, soil map too high 22, too low 11
+  1,000 to 1,500 mm, 60 pits: England map right: England map called too high 3 %, soil map too high 0, too low 92; soil map right: England map called too high 90 %, soil map too high 3, too low 4; half the England map: England map called too high 95 %, soil map too high 21, too low 8
+  1,000 to 1,500 mm, 80 pits: England map right: England map called too high 4 %, soil map too high 0, too low 96; soil map right: England map called too high 96 %, soil map too high 4, too low 2; half the England map: England map called too high 98 %, soil map too high 31, too low 8
+  1,000 to 1,500 mm, 170 pits: England map right: England map called too high 6 %, soil map too high 0, too low 100; soil map right: England map called too high 100 %, soil map too high 4, too low 1; half the England map: England map called too high 100 %, soil map too high 34, too low 8
+== marks
+deep pits over the soil map's share, both nations: hills 14 for 19.3, 0.72 (0.54 to 1.00); the rest 10 for 6.3, 1.60 (0.92 to 2.78)
+  England, 4438 scored squares: its own map 3.44, soil map 2.25, by pits 2.34 (1.40 to 3.80); hills are 1.45 of the soil map's; natural 1.4 / 2.7 / 6.0
+  Wales, 769 scored squares: its own map 4.48, soil map 3.06, by pits 2.21 (0.92 to 3.71); hills are 3.06 of the soil map's; natural 0.9 / 2.4 / 4.7
