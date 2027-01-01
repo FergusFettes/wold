@@ -1,0 +1,29 @@
+issue: 18
+status: building
+question: "Round 7 found that wold takes the mineral soil, and its drain downhill, out of the sum once peat is 0.1 m thick. Does putting that drain back under the peat, held by the peat's own tightness, give bogs their slope?"
+rule:
+  under peat of 0.1 m or more: "let down, mm a day when the peat is full = the less of (a) the steady leak + what 0.35 m of soil sheds downhill when full, at the fifth's own slope, way and the soil's speed of that age, and (b) peat.passes(depth). It falls with the water in the peat, as the steady leak does now"
+  bare or thinner: as round 7
+  not the engine's two heads in a row: "that law multiplies the lower floor by the weight of water over it. Right for a leak straight down, wrong for a drain driven by the slope. And on flat ground it would change the leak, 0.81 mm a day under 0.2 m of peat for 0.7"
+faults seen before the run:
+  the peat's tightness leaves little to gain: "peat.passes gives 1.11 mm a day up to 0.4 m, 0.73 at 0.8, 0.36 at 1.2, 0.16 from 1.6. Over a leak of 0.7 the drain can add 0.41 at most, under thin peat, and nothing from 0.8 m on. Any slope over some 7 degrees reaches that roof, whatever its steepness"
+  flat ground does change: "where peat is over 0.8 m its tightness now cuts the steady leak itself, from 0.7 to 0.16. That makes more deep bog. U4 shows how much"
+  soil under peat is tighter than 6 m a day: "no speed in place was found for soil under British blanket peat. Nearest, Llyn Brianne by way of 2-evidence.md: gley subsoil 0.07 to 1.0 m a day, rooted podzol below the peat 0.2 to 5.0. So 6 is over the top of the range, and kind to the drain. At 1 m a day the roof is still reached from 11 degrees; at 0.07 the drain adds 0.1 at 15 to 25"
+  basis of peat.passes: "Dutch, mostly cut-over peat, second hand, low confidence; 0.2 m held water back 40 to 1,000 days, 180 used"
+  water shed on a slope: "is not given to the ground below it, here or on bare ground"
+arms: "R2 reading, side 6 m a day, leak 0.7, seed 0. U0: round 7's judged arm, and its like with the cores' law, both saved. U1, judged: the rule, wold's growth law. U2, judged apart: the rule, cores' law. U3: U1 with the peat letting all through. U4: the peat's tightness on the steady leak, no drain downhill"
+marks for U1 and for U2:
+  amounts: "England 2.3 to 4.5 %, band over 5.2, Scotland under 30, Wales 9 or less. Told beside: England at 1.3 to 1.9. That turns no fail into a pass"
+  place: "no worse than R0 at like amounts, or beside the nearest where R0 does not reach"
+  slope: "Scottish squares with 700 mm or more to spare, by their mean slope: deep bog over 12 degrees (528 squares) over that at 4 to 8 (512). Mapped 0.58 (0.49 to 0.65 by blocks). Pass within 1.5 times: 0.39 to 0.87. Both sides count, as wold's present law falls too fast. Chosen from the map alone, over least squares on tenths of a square (0.36, 0.20 to 0.54), as the steadiest"
+  no slope mark for England and Wales: "no cut of spare rain or slope gave the map a steady score there; the best is 0.60 (0.27 to 1.29). It is told"
+  thinning: >
+    middle depth of peat of 0.1 m or more at 3 to 5, 5 to 7 and 7 to 10 degrees over that at 0 to 3, fifths with 900 to 1,700 mm to spare and 7 to 9 degC yearly. Measured 0.48 (0.36 to 0.93), 0.28 (0.21 to 1.3), 0.16 (0.10 to 0.29), by redraws of 1 km squares.
+    Pass: root mean square of the logs within 0.82 of the measured, as 90 % of redraws are; nearer than one depth for all in 95 % of redraws; and 7 to 10 degrees at 0.10 to 0.29
+known when this was written: "the scorer was tried on the saved arms. U0 has slope 0.28, U0 with the cores' law 0.93: both fail. Thinning at 7 to 10 degrees is 0.44 and 0.52. The first two thinning rules were too loose to fail U0, which is why the third stands. Switched off, the new path gives round 7's bogs to the bit on 400 fifths"
+forecast:  # England, Wales, Scotland
+  U1: "1.9, 12, 29; slope 0.26, thinning 0.40. FAILS on England, Wales, slope and thinning"
+  U2: "5.2, 21, 61; slope 0.90, thinning 0.50. FAILS on all but the band and England's lower end"
+  U3: "1.5, 7, 23; slope 0.1. Peat that lets all through loses its steep bogs"
+  U4: "2.1, 13, 30.5; slope 0.29"
+  why: "peat is too tight for the soil under it to matter. What is left for the drain is under half a mm a day, and much the same on any slope over 7 degrees"

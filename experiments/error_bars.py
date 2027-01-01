@@ -41,6 +41,7 @@ if TWO:
 NAMES = tuple(INPUTS)
 LEAK = (0.01, 30.0)  # mm a day, wide enough that both ends are flat
 HILL_M, THIN_M = 200.0, 0.05
+UNDER = {1.0: (1, True), 2.0: (1, False), 3.0: (0, True)}  # the soil under peat drains downhill; the peat's own tightness holds
 
 
 def spread(u, names=NAMES):
@@ -109,6 +110,16 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100, told=None, cap
                perch=v["depth"][:, None], perch_leak=leak[:, None])
     two, given = "bare" in v or "steady" in v, v.get("given", np.zeros(n))
     sealed = lambda h: {"peat_m": 0 * h[..., None], "peat_pass": np.broadcast_to(v["steady"], h.shape)[..., None]} if "steady" in v else {"peat_m": h[..., None], "peat_pass": peat.passes(h, v["thin_days"], v["deep_days"], v["bare"])[..., None]}  # noqa: E731
+    hill = 1e6 * v["depth"] * (g["tan"][i, k] / (2 * p.to_channel) + np.pi**2 * v["depth"] / (4 * (2 * p.to_channel) ** 2)) if "under" in v else None
+
+    def below(h, age):
+        """Under bog of slope_under.yaml: the steady leak, with what the soil under it sheds downhill when full (`downhill`), and no more than the peat gives (`held`)."""
+        if "under" not in v:
+            return sealed(h)
+        takes = v["steady"] + UNDER[v["under"][0]][0] * side(age)[:, 0] * hill / 1000
+        takes = np.minimum(takes, peat.passes(h)) if UNDER[v["under"][0]][1] else np.broadcast_to(takes, h.shape)
+        return {"peat_m": 0 * h[..., None], "peat_pass": np.where(h >= peat.BOG_M, takes, v["steady"])[..., None]}
+
     if two:
         p = replace(p, **sealed(given))
     high = 1 + (v["rain"] - 1) * np.clip(g["elevation"][i] / HILL_M, 0, 1)
@@ -152,7 +163,7 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100, told=None, cap
             if told is not None:
                 told.append((months[:, 0], tas, (e.books[0] - books)[:, :4] / years))
             was = np.maximum(peat.thicken(was, water, tas.mean(-1), every, gathers=tas.max(-1) <= v["warm_limit"], exposed=air_share, months=tas if by_plant else None) - v["washed"] / 1000 / peat.DENSITY * every, 0)
-            floor = sealed(was) if two else {"perch_leak": (leak * (1 - (1 - v["thin"]) * np.minimum(was[0] / THIN_M, 1)))[:, None]}
+            floor = below(was, age - every) if two else {"perch_leak": (leak * (1 - (1 - v["thin"]) * np.minimum(was[0] / THIN_M, 1)))[:, None]}
             e.places = replace(e.places, slab_k=side(age - every), **floor)
             e.reshape(bog=(was >= peat.BOG_M)[..., None], **peat.ground(was, peat.SOIL_M, texture))
             out.append(was[0])
