@@ -1,0 +1,22 @@
+# What holds a peaty top under 40 cm where the soil below drains? Grows nothing. Building squares only, sums only; the soil map is for looking and never feeds history.
+question: wold puts deep bog on Welsh hills where the surveyors found 10 to 40 cm of peat over soil that drains. Which term lets it through, and could any process that knows only what wold knows take that bog away and leave Scotland's and England's?
+data:
+  runs: saved loam runs of d0031 and d0083, three seeds. They hold the start (10 cm passed for good), today's depth and today's water, and no history by century.
+  soils: leak/2's classes at 8bd82d1, 100 points a square. Draining means classes 1 and 2, a peaty top over an iron pan, a podzol or thin soil on rock.
+  squares: 400 mm or more to spare and a July to 15 degC, as leak/2's.
+terms:
+  fifths: Welsh, half or more of the square's bare soil draining, under 5 % mapped peat, deep bog in all three seeds.
+  reckoned: with today's climate and the draw's own numbers, at 10, 20, 40 and 80 cm of peat. Water to lose, what the foot lets down, growth, old rot, washing, and the share of months with an empty layer that would stop growth. Two saved ends, 10 cm at the start and today's depth, fix one steady water depth; from it the years to 20 and 40 cm follow.
+  not: a grown run. Water here does not answer to the peat.
+who:
+  parts: surplus on draining soils = wold's bog off mapped peat x share of bare ground that drains, Wales beside Scotland and England.
+  gates: take wold's bog away in the order of one thing until Wales has lost 38 % (leak/2's cure), and read what Scotland and England lose. Steepest fifths first; driest summer first; warmest July first; least water to spare first; and a learned order, trained on blocks left out, to find bog that is off mapped peat by water, summer, July and slope together, then with height.
+  why: no process can part two fifths that wold sees as the same. The learned order is near the best that any process on those four can do.
+bar: a driver is worth growing if Scotland loses at most half of Wales's share (19 %) and England at most two thirds (25 %), in both draws. None that fails is proposed as a cure for Wales, whatever its source.
+odds:
+  growth beats rot and washing together by three times or more at 20 cm in both draws: 85
+  no term stops growth at 20 cm unless the layer is empty in a quarter of months or more: 80
+  slope passes the bar: 20
+  dry summer passes: 25
+  warm July passes: 45
+  the learned order passes: 50
