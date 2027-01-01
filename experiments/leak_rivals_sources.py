@@ -1,4 +1,4 @@
-"""Yearly growth of bog moss, and of shrubs and sedges, against yearly warmth; water under moss (leak_rivals.yaml, seventh round). Rows of Britain and Ireland are dropped before any is used.
+"""Yearly growth of bog moss, and of shrubs and sedges, against yearly warmth; water under moss (leak_rivals.yaml, seventh round). Rows of Britain and Ireland, and of the Netherlands, where a bog is shut to wold, are dropped before any value is used.
 
 uv run python experiments/leak_rivals_sources.py MOSS.csv NPP.db WARMTH.tif     Bengtsson 2020 (Zenodo 4001413), Rodal 2025 (Figshare 29085488), WorldClim 2.1 yearly mean at 10 minutes"""
 
@@ -10,10 +10,11 @@ import numpy as np
 import rasterio
 
 TABLE = (("Alberta 1", 54.68, -113.47, 98, 155), ("Alberta 2", 54.68, -113.47, 151, 212), ("Manitoba 1", 49.88, -95.9, 267, 17), ("Manitoba 2", 49.88, -95.9, 308, 55))  # Thormann and Bayley 1997, table II: herbs and shrubs, moss
+SHUT = ((49.5, 61, -11, 2), (50.7, 53.7, 3.3, 7.3))  # Britain and Ireland; the Netherlands: south, north, west, east
 
 
-def ours(lat, lon):
-    return 49.5 < lat < 61 and -11 < lon < 2
+def shut(lat, lon):
+    return any(a < lat < b and c < lon < d for a, b, c, d in SHUT)
 
 
 def warmth(path, lat, lon):
@@ -36,7 +37,7 @@ def told(name, t, y):
 
 
 def moss(path, tif):
-    rows = [q for q in csv.DictReader(open(path, encoding="latin1")) if q["Patch_coord_lat"] not in ("", "NA") and not ours(float(q["Patch_coord_lat"]), float(q["Patch_coord_lon"]))]
+    rows = [q for q in csv.DictReader(open(path, encoding="latin1")) if q["Patch_coord_lat"] not in ("", "NA") and not shut(float(q["Patch_coord_lat"]), float(q["Patch_coord_lon"]))]
     get = lambda k: np.array([float(q[k]) if q[k] not in ("", "NA", "NaN") else np.nan for q in rows])  # noqa: E731
     site, kind = (np.array([q[k] for q in rows]) for k in ("Site", "Species"))
     site = np.char.add(np.char.add(np.array([q["Region"] for q in rows]), "|"), site)
@@ -51,7 +52,8 @@ def moss(path, tif):
 
 def others(path, tif):
     lon = "longitude * (case when upper(east_west) = 'W' then -1 else 1 end)"
-    q = f"select site_ID, latitude, {lon}, ANPP_herbs_shrubs, n.non_vascular from site_information join NPP_estimates n using (site_ID) where lower(biome) like '%peat%' and not (latitude between 49.5 and 61 and {lon} between -11 and 2) and ANPP_herbs_shrubs > 0 and n.non_vascular > 0"
+    box = " ".join(f"and not (latitude between {a} and {b} and {lon} between {c} and {d})" for a, b, c, d in SHUT)
+    q = f"select site_ID, latitude, {lon}, ANPP_herbs_shrubs, n.non_vascular from site_information join NPP_estimates n using (site_ID) where lower(biome) like '%peat%' {box} and ANPP_herbs_shrubs > 0 and n.non_vascular > 0"
     rows = [*sqlite3.connect(f"file:{path}?mode=ro", uri=True).execute(q), *TABLE]
     t = warmth(tif, [r[1] for r in rows], [r[2] for r in rows])
     place = np.array([f"{r[1]:.1f} {r[2]:.1f}" for r in rows])
