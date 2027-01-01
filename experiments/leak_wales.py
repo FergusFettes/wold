@@ -6,7 +6,7 @@ uv run --with scikit-learn python experiments/leak_wales.py like OUT STORE COUNT
 uv run --with scikit-learn python experiments/leak_wales.py border OUT STORE COUNTRIES ARMS JULY LANDIS     the step at the true borders
 uv run --with scikit-learn python experiments/leak_wales.py after OUT STORE COUNTRIES ARMS JULY LANDIS GROWN     looked at after. GROWN holds wold's deep share by leak on its sample (reading.py)
 uv run --with scikit-learn python experiments/leak_wales.py points OUT STORE COUNTRIES ARMS JULY LANDIS MAPS     looked at after. MAPS is landsim's raw peat_obs folder
-uv run --with scikit-learn python experiments/leak_wales.py words|grid|probes OUT STORE COUNTRIES ARMS JULY LANDIS     sixth round: counted as England's map counts; crossings of the grid with no soil; a field check
+uv run --with scikit-learn python experiments/leak_wales.py words|foot|grid|probes OUT STORE COUNTRIES ARMS JULY LANDIS     sixth round: counted as England's map counts; crossings of the grid with no soil; a field check
 uv run --with scikit-learn python experiments/leak_wales.py scored OUT STORE COUNTRIES ARMS JULY LANDIS WALES22     the maps on wold's scored squares"""
 
 import re
@@ -361,6 +361,43 @@ def words(out, store, countries, arms, july, landis):
             print(f"    with those rates and a depth error of {rms} cm laid on the soil's own depths, deep would be mapped {out_[0]:.2f} times (peat names), {out_[1]:.2f} (humose too)")
 
 
+def foot(out, store, countries, arms, july, landis):
+    """Looked at after: the profiles that stop at 40 cm or less still in peat, by the surveyor's own class; and pits and borings off the never-ploughed ground."""
+    from collections import Counter
+
+    s, (b, *_) = start(out, store, countries, arms, july, landis)
+    d = Ground(out, store, countries, arms).d
+    bore, depth = peaty(table(Path(landis) / "AUGERprofile.build.jsonl"), "AUGERID", "UPPER_DEPTH", "LOWER_DEPTH")
+    pit, _ = peaty(table(Path(landis) / "NSIprofile.build.jsonl"), "NSI_ID", "UPPERDEPTH", "LOWERDEPTH")
+    strict, wide = ("peat", "loamy or sandy peat"), ("peat", "loamy or sandy peat", "humose")
+    wild, scored_ = {tuple(v) for v in s.at}, {tuple(v): n for n, v in enumerate(d.g.at) if d.known[n]}
+    steep = np.array([tuple(v) in wild for v in b.at])
+    cm, end = np.array([reach(bore.get(q["AUGERID"], []), strict) for q in b.rows]), np.array([depth.get(q["AUGERID"], 0) for q in b.rows])
+    more = np.array([reach(bore.get(q["AUGERID"], []), wide) for q in b.rows])
+    k = steep & b.england & (cm > 0) & (cm >= end - 1) & (end <= 40)
+    k &= cm < 40
+    print(f"  England, {k.sum()} borings stop under 40 cm still in peat; by class {Counter(str(b.rows[j]['SUBGROUP']) for j in np.flatnonzero(k)).most_common(8)}; by series {Counter(str(b.rows[j]['SERIES_NAME']) for j in np.flatnonzero(k)).most_common(8)}; cm {np.percentile(end[k], [10, 50, 90])}")
+    rows = [q for q in table(Path(landis) / "NSIsite.build.jsonl") if q["EASTING"] and q["SUBGROUP"]]
+    where = np.array([(1229 - int(q["NORTHING"]) // 1000, int(q["EASTING"]) // 1000) for q in rows])
+    ok = {tuple(v) for v in s.every}
+    keep = np.array([tuple(v) in ok and tuple(v) not in wild for v in where])
+    eng = s.of(where)[1]
+    from scipy.stats import beta
+
+    for n, name in enumerate(NATIONS[:2]):
+        q = np.flatnonzero(keep & (eng == n))
+        for title, kinds in {"peat names": strict, "humose too": wide}.items():
+            y = sum(reach(pit.get(rows[j]["NSI_ID"], []), kinds) > 40 for j in q)
+            print(f"  {name}, pits off the never-ploughed ground, {title}: {y} of {len(q)}, {100 * y / len(q):.2f} % ({100 * beta.ppf(0.05, y, len(q) - y + 1) if y else 0:.2f} to {100 * beta.ppf(0.95, y + 1, len(q) - y):.2f})")
+        m = np.array([tuple(v) not in wild for v in d.g.at]) & d.known & (d.england if n == 0 else d.wales)
+        print(f"    deep by the map on scored squares there {100 * d.deep[m].mean():.2f} % of {m.sum()}")
+        i = np.array([scored_.get(tuple(v), -1) for v in b.at])
+        j = (i >= 0) & ~steep & (b.england if n == 0 else ~b.england)
+        sq = np.unique(i[j], return_inverse=True)[1]
+        by = lambda v: (np.bincount(sq, v.astype(float)) / np.bincount(sq)).mean()  # noqa: B023,E731
+        print(f"    borings on them: {j.sum()} on {sq.max() + 1}; over 40 cm {100 * by(cm[j] > 40):.2f} %, humose too {100 * by(more[j] > 40):.2f}; deep by the map {100 * by(d.deep[i[j]]):.2f}")
+
+
 def grid(out, store, countries, arms, july, landis):
     """Crossings of the 5 km grid with no soil record, on hills."""
     from collections import Counter
@@ -466,4 +503,4 @@ def probes(out, store, countries, arms, july, landis):
 
 
 if __name__ == "__main__":
-    {"blind": blind, "like": like, "border": border, "after": after, "points": points, "words": words, "grid": grid, "scored": scored, "probes": probes}[sys.argv[1]](*sys.argv[2:])
+    {"blind": blind, "like": like, "border": border, "after": after, "points": points, "words": words, "foot": foot, "grid": grid, "scored": scored, "probes": probes}[sys.argv[1]](*sys.argv[2:])
