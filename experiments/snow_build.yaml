@@ -361,3 +361,140 @@ faster_hollows:
     hollow melt rate. This tests whether warmth from adjacent bare ground
     can speed late thaw without accelerating melt under continuous cover.
     Repeat both river medians, the five gauges, grid and station depth.
+
+spare_thaw:
+  status: building
+  code: 2edcb09 plus the 60% comparison in this commit
+  question: Does waiting for clear ground keep the snow gain without spoiling seasonal flow?
+  method: |
+    Same integration_snow and seeds 0, 1, 2 as faster_hollows. No taper
+    or retention. Once exposed snow melts, multiply the unused daily
+    melt by three (open area divided by hollow area). Add the smaller
+    of that and one ordinary melt allowance to the hollow allowance.
+    This assumes bare ground can supply warmth to adjacent drifts.
+    The cap is a prior. No unused warmth carries to the next day.
+    A five-day check first gave 0 extra under continuous cover, then
+    0.75 mm extra from 0.25 mm spare and hit the cap the following day.
+  run: |
+    NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/snow_build.py BUILD MODE
+    Run spare, hollows 1 (wet_70 control) and spare_stations (read the
+    0.7 and 0.6 rows). Compare station medians with wet_70 above. Differences
+    are trial minus control. Gauge arithmetic as in faster_hollows.
+  grid:
+    ratios: [[0.8478, 0.8695, 1.1511], [0.8524, 0.8562, 1.1469], [0.8852, 0.8674, 1.0713]]
+    minus_wet_70_middle: [-0.0035, -0.0031, -0.0033]
+    minus_wet_70_high: [-0.0591, -0.0541, -0.0655]
+    omit_each_100km_square_range_over_seeds: [[0.8238, 0.8979], [0.7953, 0.9311], [0.9968, 1.1688]]
+  TWICE:
+    all: [1.24184, 1.23986, 1.23607]
+    all_minus_monthly: [0.00198, 0.0, -0.00379]
+    all_minus_wet_70: [-0.00033, 0.00197, -0.00239]
+    cold: [1.25152, 1.25539, 1.25507]
+    cold_minus_monthly: [-0.02038, -0.01651, -0.01683]
+    cold_minus_wet_70: [0.00596, -0.0026, 0.00822]
+  WAITS:
+    all: [1.26455, 1.26057, 1.26028]
+    all_minus_monthly: [0.00717, 0.00319, 0.0029]
+    all_minus_wet_70: [0.0002, -0.00048, -0.00126]
+    cold: [1.26489, 1.25163, 1.25481]
+    cold_minus_monthly: [0.0189, 0.00564, 0.00882]
+    cold_minus_wet_70: [0.00713, -0.00534, 0.0023]
+    cold_improved_over_monthly: [14, 14, 15]
+    error_minus_monthly:
+      "2002": [0.0183, 0.01984, 0.00547]
+      "3006": [-0.0511, -0.03383, -0.052]
+      "7001": [-0.10088, -0.09573, -0.1111]
+      "7002": [0.11065, 0.06774, 0.10683]
+      "7005": [-0.0264, -0.02069, -0.00448]
+      "7006": [-0.02994, -0.02322, -0.00541]
+      "7008": [-0.0232, -0.02952, -0.01242]
+      "11001": [-0.02367, -0.02359, -0.00981]
+      "11002": [-0.02871, -0.03409, -0.01371]
+      "11003": [-0.03534, -0.04708, -0.01889]
+      "11006": [-0.04721, -0.08368, -0.0322]
+      "13004": [0.03285, 0.00942, 0.0353]
+      "13009": [-0.01237, -0.02437, -0.00474]
+      "13012": [-0.17528, -0.11833, -0.16134]
+      "16003": [0.00156, 0.01548, -0.00578]
+      "18008": [-0.03446, -0.01415, -0.03781]
+      "27024": [-0.02361, -0.02122, -0.00852]
+      "27047": [0.02749, 0.02865, 0.01288]
+      "27096": [0.01846, 0.01725, 0.00709]
+      "85003": [-0.0562, -0.03139, -0.05652]
+    winter_percent_vs_wet_70:
+      "2002": [0.6065, 0.80617, 0.75608]
+      "7002": [1.77629, 2.01533, 1.87329]
+      "16003": [1.19063, 1.34397, 1.33691]
+      "27047": [1.07625, 1.61454, 1.59874]
+      "27096": [0.7178, 1.1083, 0.94285]
+    error_minus_wet_70:
+      "2002": [-0.01375, -0.01764, -0.0164]
+      "7002": [0.04286, 0.0451, 0.04372]
+      "16003": [-0.02612, -0.02858, -0.0283]
+      "27047": [-0.02138, -0.03097, -0.03025]
+      "27096": [-0.01225, -0.01893, -0.016]
+  uplands_16:
+    days: [14.32, 15.26, 14.99]
+    cm: [4.51, 5.16, 4.77]
+    cm_minus_wet_70_rounded: [0, -0.03, -0.19]
+  at_60_percent:
+    reason: |
+      After seeing the 70% results, try the original transfer to keep
+      more depth on exposed ground. Same draws, controls and method.
+    ratios: [[0.8478, 0.9102, 1.2398], [0.8524, 0.8901, 1.2366], [0.8852, 0.9001, 1.1622]]
+    minus_wet_60_high: [-0.0341, -0.0342, -0.0462]
+    omit_each_100km_square_range_over_seeds: [[0.8238, 0.8979], [0.8174, 0.9680], [1.0771, 1.2565]]
+    uplands_16:
+      days: [15.96, 17.09, 15.94]
+      cm: [4.80, 5.91, 5.47]
+      cm_minus_wet_60_rounded: [0, 0, -0.07]
+    TWICE:
+      all: [1.24183, 1.2395, 1.23607]
+      all_minus_monthly: [0.00196, -0.00036, -0.00379]
+      cold: [1.25171, 1.25569, 1.2555]
+      cold_minus_monthly: [-0.02019, -0.01621, -0.0164]
+    WAITS:
+      all: [1.26397, 1.26053, 1.26023]
+      all_minus_monthly: [0.00659, 0.00315, 0.00285]
+      cold: [1.26327, 1.25316, 1.2532]
+      cold_minus_monthly: [0.01728, 0.00716, 0.00721]
+      cold_improved_over_monthly: [15, 14, 15]
+      error_minus_monthly:
+        "2002": [0.0172, 0.01851, 0.00434]
+        "3006": [-0.05221, -0.03506, -0.05304]
+        "7001": [-0.09593, -0.10059, -0.106]
+        "7002": [0.11514, 0.07211, 0.11152]
+        "7005": [-0.02587, -0.01975, -0.00381]
+        "7006": [-0.02938, -0.02205, -0.00466]
+        "7008": [-0.02094, -0.02689, -0.00988]
+        "11001": [-0.02192, -0.02128, -0.00784]
+        "11002": [-0.02607, -0.03062, -0.01072]
+        "11003": [-0.03156, -0.04214, -0.0146]
+        "11006": [-0.03877, -0.07307, -0.0227]
+        "13004": [0.03627, 0.01285, 0.03878]
+        "13009": [-0.00918, -0.02114, -0.00148]
+        "13012": [-0.17972, -0.12317, -0.16605]
+        "16003": [-0.00059, 0.01298, -0.00786]
+        "18008": [-0.0363, -0.01627, -0.03967]
+        "27024": [-0.02249, -0.01956, -0.00728]
+        "27047": [0.02592, 0.02598, 0.01095]
+        "27096": [0.01756, 0.01583, 0.00608]
+        "85003": [-0.05789, -0.03321, -0.05801]
+  cost: About five CPU minutes across separate runs under two minutes each, one thread each, three paired seeds.
+  decision: |
+    Keep off. Both transfers pass all three grid bands, though at 60%
+    the high band can fail when one square is omitted. Upland station
+    depths still miss 7.28 cm. Grid and basin water checks pass at 1e-7.
+    As with doubled melt, the change in cold median against wet_70
+    switches sign between seeds. At 70%, winter flow rises at all five
+    problem gauges, helping four against wet_70 and hurting 7002. Both
+    transfers lose to monthly snow on both current medians every time,
+    despite improving most individual cold gauges. Only the cold median consistently beats monthly snow
+    with TWICE.
+  next: |
+    Stop speeding hollow melt. Test the timing of melt on both patches
+    with the ordinary rate scaled by day length divided by 12 hours,
+    using latitude and month, at 60% transfer. Short winter days should
+    hold more snow for spring and cut excess winter flow at 7002.
+    Check the other four gauges for a loss, both river medians, grid
+    cover and station depth on the same three draws.

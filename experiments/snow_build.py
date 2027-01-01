@@ -57,7 +57,9 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False):
             *(("drifts_wet", x) for x in (*TRANSFERS, 0.65, 0.75)),
         ]
     )
-    if drift_melt is not None or spare_thaw:
+    if spare_thaw:
+        arms = [("drifts_wet", x) for x in TRANSFERS]
+    elif drift_melt is not None:
         arms = [("drifts_wet", INTEGRATION_SNOW["snow_transfer"])]
     for seed in range(3):
         for name, transfer in arms:
@@ -76,7 +78,7 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False):
             ratio = winter(cover.reshape(-1, 12, len(z))).mean(0) / np.maximum(
                 seen, 0.1
             )
-            if taper or (
+            if taper or spare_thaw or (
                 name == "drifts_wet" and transfer == INTEGRATION_SNOW["snow_transfer"]
             ):
                 omitted = np.array(
@@ -259,7 +261,7 @@ if __name__ == "__main__":
         stations(folder, transfer)
     elif mode == "spare":
         grid(folder, spare_thaw=True)
-        engine_basins(basins, seasonal=flows, trials=[(INTEGRATION_SNOW["snow_transfer"], w.SNOW_RELIEF_MM)], spare_thaw=True)
+        engine_basins(basins, seasonal=flows, trials=[(x, w.SNOW_RELIEF_MM) for x in TRANSFERS], spare_thaw=True)
     elif mode == "spare_stations":
         stations(folder, spare_thaw=True)
     elif mode == "hollow_stations":
