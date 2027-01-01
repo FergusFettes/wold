@@ -105,3 +105,15 @@ def test_period_levels_exclude_entire_band_and_fill_missing_years():
     assert missing == [1, 0]
     with pytest.raises(ValueError, match="outside"):
         gusts.period_rises(targets, donors[1:])
+
+
+def test_tail_fit_recovers_station_return_level_in_target_years():
+    site = dict(x=300000, y=300000, lift=0., reg=1, years=[1990, 1991, 1992, 1993])
+    unit = gusts.storm.fifty_year_gust(site["x"], site["y"], 0., rise=1.)
+    peaks = np.array([28., 35., 30., 80.])
+    donors = [dict(site, arr=peaks), dict(site, reg=2, arr=peaks * 2)]
+    targets = [dict(reg=2, years=site["years"][:3])]
+    _, matched, missing = gusts.period_rises(targets, donors, fit_tail=True)
+    # The station scorer rounds Euler's constant and the Gumbel quantile.
+    assert matched[0] * unit == pytest.approx(gusts.fifty(peaks[:3])[0], abs=.001)
+    assert missing == [0]
