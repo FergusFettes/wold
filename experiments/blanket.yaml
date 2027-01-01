@@ -1,0 +1,103 @@
+issue: 18
+status: building
+decision: >
+  Keep the release rules. The Norway rule meets all three British marks but grows
+  65 to 67% bog on Scottish hills against 44.5% mapped. Giving pits the last
+  word on hills without mapped drift fixes that amount and loses the place.
+  Neither choice warrants a default change.
+comparison: >
+  Both use sun evaporation and single slope. The release comparison is standard
+  by sun in thin_floor.named, one part per square. It lacks the 14.5 degree
+  summer limit through history, washing at 3 tonnes per square km a year,
+  and the division into five parts with a floor at 0.35 m leaking 0.2 mm/day
+  on tight ground and the pits' share of the remaining hills. The cool set
+  alone adds only the limit. On the floor, sideways conductivity falls with
+  age (5000 years) to 0.81 m/day at 200 m and above and 6 below, except
+  clayey drift at 6.1 times core conductivity. Norway had no drift.
+method: >
+  Use the British terrain fifths for growth and distance to undug streams
+  for the test of whether rock and drift can carry the spare rain away.
+  Reclassify till by first named texture (#117). As in norway_bogs.told,
+  count zero outside the held share. The older thin_floor.score added a
+  free-ground run there, even reusing one seed across draws. Keep Britain's
+  five equal shares and available land fraction. Use the same archived
+  depths for both till classifications and both choices of held share.
+  Those choices only change area weights after growth.
+inputs: >
+  IN, STORE manifest, WAYS, COUNTRIES SHA256 prefixes 82186b8e940f,
+  5ad4ea01b5fa, ee010ae818fe, 93c1fb14536c. British growth from thin_floor.yaml
+  (warm-limit, warm-seeds, named-cool), warm, seeds and named files
+  5698848a67fb, cfe9f2fd93b7, a93e98b5bf41. No Norwegian map read.
+  Code base 2f7d7c6. Recreate just the required arms with the first two
+  commands or pass warm.npz seeds.npz in place of layer.npz below.
+run: |
+  uv run python experiments/thin_floor.py grow IN STORE layer.npz 24 0,1,2 0:0.2:0:14.5
+  uv run python experiments/thin_floor.py named IN named.npz 24 0,1,2 standard
+  uv run python experiments/blanket.py replay IN STORE layer.npz
+  for t in coarsest first; do
+    uv run python experiments/blanket.py score IN STORE WAYS COUNTRIES named.npz "$t" layer.npz
+  done
+replay: >
+  Regrew the first shuffled batch, 250 fifths in each seed, with the native
+  conductivity settings. All 750 depths match at saved float32 precision,
+  maximum water loss below 3e-8 mm. Reused all 7971 squares of saved growth
+  for scoring. No new national water run.
+reading: >
+  Each triple is seeds 0, 1, 2. Cover in percent, change from standard by
+  sun in points. Lead in percentage points of the chosen ground mapped
+  as peat over the same area picked by rain less Thornthwaite evaporation
+  within the row. Same seed labels, different rain draws between one and
+  five parts. Britain and Scotland use 10 cm grown against half the square
+  mapped peaty. Southern rows use 40 cm on both sides as in peat_deep.yaml,
+  excluding 36 English squares in blocks with sealed probes. Rows therefore
+  do not sum to Britain. Three rain draws on one familiar sample.
+columns: [squares, mapped_percent, cover, change, lead]
+first_texture:
+  Britain: [7971, 17.22, [17.40, 17.58, 17.79], [-16.59, -16.77, -17.28], [8.06, 7.74, 7.51]]
+  Scotland: [2728, 38.27, [43.51, 43.95, 44.61], [-24.02, -23.84, -23.79], [5.40, 5.14, 4.88]]
+  Scottish hills: [1182, 44.50, [65.07, 65.55, 66.93], [-15.13, -14.65, -13.68], [2.31, 2.04, 1.87]]
+  Scottish lowlands: [1546, 33.51, [27.03, 27.43, 27.55], [-30.82, -30.86, -31.53], [11.36, 10.83, 10.95]]
+  England: [4438, 2.70, [1.69, 1.70, 1.75], [-6.84, -7.04, -7.56], [12.81, 12.84, 11.76]]
+  Wales: [769, 3.51, [7.17, 7.08, 7.43], [-52.15, -53.66, -55.82], [3.59, 4.06, 3.50]]
+  England and Wales: [5207, 2.82, [2.50, 2.49, 2.58], [-13.53, -13.93, -14.69], [11.15, 11.06, 10.06]]
+marks: >
+  MET as in thin_floor.yaml, Britain 15.2 to 19.2%, lead at least 2.2
+  across Britain and in England and Wales together. No separate nation
+  or hill mark was set. Wales grows twice the deep peat mapped, England
+  too little. In Wales 20 to 21 squares' worth on tight ground and 23 to
+  25 on the other hills fall outside mapped deep peat, against 16 missed.
+  Rain less sun evaporation and slope drainage beats the rule by 5.25
+  to 6.08 points in Wales and 2.12 to 2.38 on Scottish hills.
+Scottish hills:
+  coarsest_texture_cover: [61.85, 62.29, 63.66]
+  first_minus_coarsest_points_rounded: [3.2, 3.3, 3.3]
+  tight_alone_square_equivalents: [690, 694, 709]
+  added_by_pits: [79, 81, 82]
+  mapped: 526
+  resampling: "1000 draws of 43 occupied 50 km blocks with replacement, 5th to 95th percentiles, rival selected afresh"
+  excess_points: [[15.04, 25.77], [15.44, 26.37], [16.90, 27.74]]
+  lead_points: [[-1.93, 6.12], [-2.31, 5.92], [-2.56, 5.79]]
+  reading: >
+    Excess persists across blocks. A placement advantage is uncertain.
+    The till fix increases the excess, but even the old split overshoots.
+    The 57.5 to 60.2% in hill_side predates the mound correction and the
+    warmth limit and cannot isolate either change.
+pits_first:
+  reason: >
+    The slope curve in hill_share.yaml was fitted on hills without mapped
+    drift, across rock types. Apply it there even where the rock counts
+    as tight. Leave drift, low ground, leakage and growth unchanged.
+    There were no Scottish pits in the fit.
+  Scottish_hill_cover: [43.46, 44.15, 45.31]
+  change_points: [-21.61, -21.39, -21.62]
+  lead_change_points: [-5.45, -4.96, -5.30]
+  Britain_cover: [13.71, 13.91, 14.08]
+  verdict: >
+    Fails British amount and falls behind the wettest Scottish hills every
+    time. The excess is sensitive to counting every tight fifth in full.
+    This cannot tell how much of each fifth actually holds water.
+next: >
+  On building borings without mapped drift, compare observed held shares
+  on tight and other rock within the same slope bands, holding out whole
+  blocks. Test whether rock justifies overriding the slope curve before
+  changing which hills get the floor.
