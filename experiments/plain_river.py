@@ -88,7 +88,7 @@ class Rivers:
         side, (row, col) = round(1000 / rivers.RES), np.divmod(self.net.cell, self.net.shape[1])
         return cKDTree(np.stack([row, col], 1)).query(np.stack([rows, cols], 1) * side + side / 2)[1]
 
-    def under(self, rows, cols, width_m, scale=None, transmits: float = VALUE["gravel_transmits"], served: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    def under(self, rows, cols, width_m, scale, transmits: float = VALUE["gravel_transmits"], served: bool = False) -> tuple[np.ndarray, np.ndarray]:
         """Metres from the plain down to the ground water in gravel that follows the river, (years, places, 12), infinite where no river is mapped; and which places have one.
         `scale` (years, places): each year's flow over the mean year's."""
         k = self.best[rows, cols]
@@ -97,7 +97,7 @@ class Rivers:
         on = k >= 0
         n, k = self.net, np.where(on, k, 0)
         flow = n.flow[k] / np.maximum(n.flow[k].mean(-1, keepdims=True), 1e-9)
-        flow = flow[None] if scale is None else flow[None] * np.asarray(scale)[..., None]
+        flow = flow[None] * np.asarray(scale)[..., None]
         deep = rivers.depth(n.mean[k], n.mean[k], n.slope[k])
         out = under_plain(flow, deep, lag(np.asarray(width_m) / 2, transmits=transmits), bankfull_ratio(np.clip(self.chalk[k], 0, 1), BARE_CHALK_BANKFULL))
         return np.where(on[None, :, None], out, np.inf), on
@@ -298,10 +298,11 @@ def heights(store, kinds, landis, lines):
     off = np.isin(p.habitats, ["water", "riverbank", "floodplain"])
 
     def sums(p, g, rows, cols):
-        half, d_r = 500 * p.area[:, h], net.under(rows, cols, 1000 * p.area[:, h])
+        half = 500 * p.area[:, h]
         years = [{k: np.asarray(g[k], float)[None] for k in ("tas", "pr", "pet")}] * plain_gate.YEARS
-        own, sent = waters(p, g, np.repeat(d_r[0], plain_gate.YEARS, 0), d_r[1], years)
-        return half, d_r[0][0], d_r[1], own[0], sent[0], sent[0] / 1000 * 500 * p.area[:, ~off].sum(1)[:, None]  # the hill's water, m2 a day a metre of river, one side
+        d, river = net.under(rows, cols, 2 * half, np.ones((len(years), len(rows))))
+        own, sent = waters(p, g, d, river, years)
+        return half, d[-1], river, own[0], sent[0], sent[0] / 1000 * 500 * p.area[:, ~off].sum(1)[:, None]  # the hill's water, m2 a day a metre of river, one side
 
     half, d, river, own, sent, back = sums(p, g, *on.at.T)
     print("December to March, middle square by floodplain area. half width m | plain gives, hill gives, mm a day | hill's ground over plain's | mound of rain, then with the hill, m, by gravel of", GRAVELS, "m2 a day | plains wet with it")
@@ -338,8 +339,8 @@ def paper(store, kinds, landis, lines):
     on_ = plain_gate.ground(store, kinds, landis)
     p, g, h = on_.places, on_.fields, on_.places.habitats.index("floodplain")
     wide = 1000 * p.area[:, h]
-    d, on = Rivers(store, lines).under(*on_.at.T, wide)
-    d = d[0]
+    d, on = Rivers(store, lines).under(*on_.at.T, wide, np.ones((plain_gate.YEARS, len(wide))))
+    d = d[-1]
     open_ = opens(g)
     k, sy = np.array([TEXTURES[str(t)][2:] for t in p.texture[:, h]], float).T
     soil, half = p.soil_depth[:, h], wide / 2
