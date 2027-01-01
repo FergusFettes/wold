@@ -44,3 +44,12 @@ before any verdict on all the ground:
   would it matter: "1,107 of 61,440 spreads have dates under 60. Were all 7 points lower, 3,573; none would reach 14.2, the three sets stay, and one spread of the three moves (b0054, to 3.97, 1.47, 0.82)"
   sample: "no spread and no single leak has joint chance 0.05, on the whole or on the filter half. So the filter keeps none, and there is nothing for the test half to judge"
   chosen, by the joint score on the whole sample, best spread of the three best sets: "c0049 3.31 mm a day, width 0.93, mapped 0.84 (15.6); b0054 3.72, 0.87, 0.84 (16.1); c0141 5.24, 0.71, 0.67 (16.5). Beside them c0106 at its own one leak, 2.37"
+result:  # spread_leak_scores.txt; building
+  verdicts: "both fail. Box: no spread meets all eight marks on any seed. Joint, all the ground, seeds 0 to 2: c0049 16.0, 16.2, 15.2 (chance 0.027, 0.024, 0.035); b0054 18.5, 17.3, 15.5 (0.011 to 0.032); c0141 18.7, 19.3, 19.2 (0.008 to 0.010)"
+  one leak beside them: "c0106 at 2.37 everywhere: 15.9, 13.8, 15.8 (0.028, 0.058, 0.028). It passes on one seed of three, so fails"
+  against one leak: "best of the sample 15.6 for a spread, 15.0 for one leak; median gain set by set -0.2; over 6.0 in 3 of 30 sets, none of which ends ahead of the best single leak. The two added numbers are not earned"
+  eighth mark: "met by 55 % of spreads and 52 % of single leaks. Ground that leaks 2 to 4 mm a day still loses only 0.2 to 0.3 through the foot of its deep bogs, as the peat holds it. So the readings under bogs never spoke against a fast leak"
+  stricter reading, ground's own leak under deep bog 0.10 to 0.41: "a quarter of spreads; least joint score 34, Wales 7.2 %, place -2.7"
+  what a spread changes: "in c0049 and b0054 Wales passes on all seeds (3.98 to 4.48 %) with dates at 59.9 to 64. England (1.14 to 1.33 %), slope (0.34 to 0.39) and thinning (0.30 to 0.43) then fail"
+  limits: "14 near sets were near under one leak, and the other inputs were not searched again under a spread. So this shows no gain at 30 sets, and not that none exists. The far sets end at 24.9 and 24.7"
+  forecast: "right: proof; box; stricter reading makes too much bog. Wrong: eighth mark by one in three (55 %); width over 1.2 (0.7 to 2.0); mapped part not told (the nearest have over half); joint chance 0.05 in 5 sets (none); one of three on all the ground (none); gain 4 to 8 from the eighth mark (none); stricter reading by one in ten (a quarter); a third pass on the test half (the filter kept none)"
