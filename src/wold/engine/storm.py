@@ -119,3 +119,24 @@ def heights(elevation, over_stream, area) -> np.ndarray:
     over = np.where((area > 0) & np.isfinite(over_stream), over_stream, 0.0)
     mean = (over * area).sum(-1, keepdims=True) / area.sum(-1, keepdims=True)
     return np.asarray(elevation, float)[..., None] + np.where(area > 0, over - mean, 0.0)
+
+
+def rise_from_peaks(peaks: ArrayLike, unit_fifty: ArrayLike) -> float:
+    """Estimate the storm level for a period from yearly maxima at reference stations.
+
+    Give a year by station array of gusts (m/s, NaN for missing) and each station's
+    fifty_year_gust at rise=1 with the intended shelter. Every year needs a report.
+    Use the result as gust_rise for the period, keeping the model's yearly spread.
+    Each year counts once however many stations reported that year.
+    """
+    observed, unit = np.asarray(peaks, float), np.asarray(unit_fifty, float)
+    if observed.ndim != 2 or not observed.size or unit.shape != (observed.shape[1],):
+        raise ValueError("expected years by stations and one reference gust per station")
+    if not np.all(np.isfinite(unit) & (unit > 0)) or np.any(np.isinf(observed) | (observed <= 0)):
+        raise ValueError("gusts must be finite and positive or missing observations")
+    if np.isnan(observed).all(axis=1).any():
+        raise ValueError("each year needs at least one observed gust")
+    # The standard Gumbel has mean Euler's constant. Evaluate the existing
+    # affine gust rule at the corresponding probability to get its mean.
+    expected = gust(unit, np.exp(-np.exp(-np.euler_gamma)))
+    return float(np.nanmean(observed / expected, axis=1).mean())

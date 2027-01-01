@@ -252,7 +252,7 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
-| rules | 18 | 25 | 43 | 48 | 0 |
+| rules | 18 | 25 | 43 | 49 | 0 |
 | constants | 49 | 34 | 5 | 50 | 0 |
 | tables | 32 | 39 | 20 | 141 | 1 |
 
@@ -262,11 +262,11 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|
 | 4, the maps | 195 | 104 | 53 % |
 | 5, water | 165 | 68 | 41 % |
-| 6, weather and storms | 23 | 10 | 43 % |
+| 6, weather and storms | 24 | 11 | 46 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 18 | 13 | 72 % |
-| all | 505 | 239 | 47 % |
+| all | 506 | 240 | 47 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1871,6 +1871,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **water a flood leaves in the soil** (prior; read: none). `in = min(K d, what soil and the water over the floor lack)` an option. K is the soil's own, wet through, under a head of 1. On riverbank and floodplain only. Booked as taken from the river.
 
 **gust on a hill** (adapted; read: source). `gain = clip(hill_shear * ifft(fft(z) * mean((k.w)^2) / |k|), -shelter, hill_most); G / G_flat = (1 + gain + gust_shake) / (1 + gust_shake)` *Source:* Taylor and Lee 1984; Walmsley et al. 1989. their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml) Allowing negative lift down to a chosen loss of mean wind (shelter, default zero) is a prior; at MIDAS build stations in hollows it is the direction the records ask for (experiments/midas_gusts.yaml)..
+
+**wind level from yearly peaks** (prior; read: none). `rise = mean over years of mean over reporting stations of observed peak / expected peak at unit rise` Estimate one multiplier for the period with equal weight per year. The mean of a standard Gumbel variable is Euler’s constant. Keep the yearly spread fixed (experiments/midas_gusts.yaml).
 
 **strongest gust of a year** (measured; read: source). `G = G50 * (1 + gust_spread * (y(p) - y(0.98))), y(p) = -ln(-ln p), p uniform, one a year for the map` *Source:* Forestry Commission Bulletin 114, figure 2.12. a Gumbel curve fitted to three stations' curves read by eye.
 

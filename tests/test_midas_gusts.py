@@ -89,3 +89,19 @@ def test_skyline_replaces_hollow_loss_and_keeps_cap():
     actual = gusts.skyline_gust(x, y, lifts, np.array([0., .01, .5]))
     expected = gusts.storm.fifty_year_gust(x, y, [.02, -.01, -.075], **gusts.CANDIDATE)
     np.testing.assert_allclose(actual, expected)
+
+
+def test_period_levels_exclude_entire_band_and_fill_missing_years():
+    x = y = 300000
+    unit = gusts.storm.fifty_year_gust(x, y, 0., rise=1.)
+    expected = gusts.storm.gust(unit, np.exp(-np.exp(-np.euler_gamma)))
+    site = dict(x=x, y=y, lift=0., years=[1990, 1991])
+    donors = [dict(site, reg=1, arr=expected * np.array([.8, 1.2])),
+              dict(site, reg=2, arr=expected * np.array([3., 4.]))]
+    targets = [dict(reg=2, years=[1991, 1992]), dict(reg=1, years=[1990])]
+    pooled, matched, missing = gusts.period_rises(targets, donors)
+    np.testing.assert_allclose(pooled, [1., 3.5])
+    np.testing.assert_allclose(matched, [(1.2 + gusts.CANDIDATE["rise"]) / 2, 3.])
+    assert missing == [1, 0]
+    with pytest.raises(ValueError, match="outside"):
+        gusts.period_rises(targets, donors[1:])

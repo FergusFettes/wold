@@ -183,3 +183,50 @@ skyline:
     scored region reverses that gain. The climate panels gain one or two under
     regional fitting but the whole record of 66 stations loses one either way.
     Leave the forecast, sealed and test stations and default untouched.
+
+period_rise:
+  status: building
+  code: e9479a1
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  inputs: Same MIDAS Open build delivery a21a57cdfc29 and terrain as skyline.
+  question: Can matching the years of storms elsewhere correct the level without choosing a single era?
+  rule: >
+    For each target exclude all stations in its 200 km northing band. Use the
+    remaining stations with at least 20 covered years over the full record.
+    For the winter comparison use winter coverage and winter peaks throughout.
+    Calculate expected annual maximum gust at each reference station at unit
+    rise, shelter 0.15, using the mean of the model Gumbel distribution.
+    Divide each recorded annual peak by this expectation. Average the ratios
+    within each year then across the target's covered years (matched) or all
+    available years (pooled). Supply that one number as gust_rise, with the
+    same shelter and spread as the frozen candidate. All target years had
+    reference data, so the fallback to 1.10 was never used. No target peaks
+    enter this calculation. The target's reporting years are known.
+  # Stations, joint passes default / frozen / pooled / matched, pooled RMS50,
+  # matched RMS50 / RMS10, worst matched percent error at 50 / 10 years.
+  panels:
+    climate_25: [21, 10, 17, 17, 16, 0.0830, 0.0829, 0.0718, 22.1, 18.3]
+    climate_20: [29, 14, 24, 24, 21, 0.0820, 0.0826, 0.0717, 22.1, 18.3]
+    whole_30: [36, 24, 30, 25, 29, 0.0864, 0.0781, 0.0692, 18.7, 15.6]
+    whole_20: [66, 40, 48, 42, 51, 0.0983, 0.0888, 0.0817, 25.9, 24.5]
+    modern_1999_2024: [48, 36, 26, 24, 35, 0.1097, 0.0868, 0.0798, 20.6, 20.4]
+    winters_1999_2012: [39, 25, 23, 20, 24, 0.1121, 0.1027, 0.0892, 20.2, 20.1]
+  paired: >
+    Matched minus frozen RMS log error at 50 years, median of 2000 paired
+    station resamples for seeds 42, 43, 44 respectively. Whole_20 gave
+    -0.0055, -0.0053, -0.0054. Climate_25 gave +0.0005, +0.0002, +0.0005.
+    Only modern excluded zero in all three central 90% intervals, with
+    medians -0.0147, -0.0147, -0.0145 (outer limits -0.0205 to -0.0077).
+    These resample predictions, keeping shared years and reference estimates
+    fixed. Dropping each northing band from scoring changed the joint gain
+    to -2 through +5 for whole_20, -2 through 0 for climate_25 and +6 through
+    +9 for modern. The script prints each station's error changes.
+  decision: >
+    Keep rise_from_peaks for reconstructing a period with reference observations.
+    Matching years gained nine whole-record stations over pooling, three over
+    the frozen candidate, but the worst error rose from 24.7% frozen to 25.9%.
+    On climate_25 it rose from 18.0% to 22.1%, worse than the station mean
+    (18.7%). Modern still trails the default by one joint pass. Changing
+    stations over time could mimic changing weather. This cannot choose the
+    decades for a simulation without observations (swarm#59). Keep the frozen
+    forecast and release default unchanged. No test or sealed records read.
