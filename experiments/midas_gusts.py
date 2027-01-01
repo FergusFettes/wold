@@ -3,11 +3,14 @@
 uv run python experiments/midas_gusts.py MIDAS_FOLDER build
 MIDAS_FOLDER holds mean-wind/ of MIDAS Open hourly files (scripts/fetch_midas.py). Only stations
 whose part in checks/data/midas_split.csv is the one named are read; sealed is refused. Yearly
-peaks and terrain are cached in out/. Height, place and part come from the split, never the folder.
+peaks and terrain are cached in out/ under a hash of the files and split rows they came from, so
+a changed delivery is never scored from an older cache. Height, place and part come from the split.
 """
 
+import calendar
 import csv
 import gzip
+import hashlib
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -27,7 +30,13 @@ ROOT = Path(__file__).parents[1]
 KNOT = 0.514444
 LOW_M = 250
 COVER = 0.8  # share of a half-year's hours that must hold a gust
-W_HOURS, S_HOURS = 4368, 4392  # October to March, April to September
+S_HOURS = 4392  # April to September, every year
+
+
+def w_hours(year: int) -> int:
+    """Hours from October of `year` to March. February falls in year + 1, so a winter is
+    4,392 hours when that February has 29 days and 4,368 otherwise."""
+    return 4392 if calendar.isleap(year + 1) else 4368
 CANDIDATE = {"rise": 1.10, "shelter": 0.15}  # frozen in midas_gusts.yaml before any test look
 Y10, Y50 = float(-np.log(-np.log(0.9))), float(-np.log(-np.log(0.98)))
 
@@ -70,13 +79,25 @@ def station(folder: Path) -> tuple[str, dict]:
     }
 
 
+def delivery_mark(folder: Path, jobs: list[Path]) -> str:
+    """A hash of the delivered files themselves (names and bytes). The job list already follows
+    the split, so a changed delivery or a changed split both move the cache to a new name."""
+    mark = hashlib.sha256()
+    for p in sorted(f for s in jobs for f in s.glob("*.csv.gz")):
+        mark.update(p.relative_to(folder).as_posix().encode())
+        with open(p, "rb") as raw:
+            for chunk in iter(lambda: raw.read(1 << 20), b""):
+                mark.update(chunk)
+    return mark.hexdigest()[:12]
+
+
 def peaks(folder: Path, part: str, deal: dict) -> dict:
-    keep = ROOT / f"out/midas-gusts-{part}.json"
-    if keep.exists():
-        return json.loads(keep.read_text())
     jobs = [p for p in sorted((folder / "mean-wind").iterdir()) if p.name[:5] in deal]
     if not jobs:
         raise ValueError(f"no {part} stations under {folder}/mean-wind")
+    keep = ROOT / f"out/midas-gusts-{part}-{delivery_mark(folder, jobs)}.json"
+    if keep.exists():
+        return json.loads(keep.read_text())
     with ProcessPoolExecutor(2) as ex:
         got = dict(ex.map(station, jobs))
     keep.parent.mkdir(exist_ok=True)
@@ -95,7 +116,7 @@ def panel(got: dict, deal: dict, terrain: dict, least: int, era: tuple | None = 
         vals = {
             int(y): d["winter" if winter else "gust"]
             for y, d in years.items()
-            if d["w_n"] >= COVER * W_HOURS and (winter or d["s_n"] >= COVER * S_HOURS) and (era is None or era[0] <= int(y) <= era[1])
+            if d["w_n"] >= COVER * w_hours(int(y)) and (winter or d["s_n"] >= COVER * S_HOURS) and (era is None or era[0] <= int(y) <= era[1])
         }
         if len(vals) < least:
             continue
@@ -141,6 +162,48 @@ def score(rows: list[dict], label: str) -> None:
     for reg in sorted({r["reg"] for r in rows}):
         m = np.array([r["reg"] != reg for r in rows])
         print(f"  leaving out northing band {reg}: candidate rms50 {np.sqrt((np.log(candidate[m] / o50[m]) ** 2).mean()):.3f}, default {np.sqrt((np.log(default[m] / o50[m]) ** 2).mean()):.3f}")
+    diagnostics(rows)
+
+
+def diagnostics(rows: list[dict]) -> None:
+    """Leftover 50-year error by distance to the sea, and the shelter test the candidate rests on:
+    with each 200 km northing band held out in turn, the rise is fitted on the rest with shelter
+    0 and with shelter 0.15, and the held-out stations are scored under each."""
+    if len(rows) < 10:
+        return
+    o50 = np.array([r["g50"] for r in rows])
+    o10 = np.array([r["g10"] for r in rows])
+    dsea, lift = np.array([r["dsea"] for r in rows]), np.array([r["lift"] for r in rows])
+    gust = lambda r, **kw: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], **kw))  # noqa: E731
+    cand = np.array([gust(r, **CANDIDATE) for r in rows])
+    deft = np.array([gust(r) for r in rows])
+    print("  by distance to the sea, mean log error at 50 years (candidate, then default):")
+    for lo, hi in ((0, 5), (5, 15), (15, 30), (30, 60), (60, None)):
+        m = (dsea >= lo) & (dsea < hi if hi else True)
+        if m.any():
+            print(f"    {lo}-{hi if hi else '+'} km: n {m.sum():2d}, candidate {np.log(cand[m] / o50[m]).mean():+.3f}, default {np.log(deft[m] / o50[m]).mean():+.3f}")
+    corr = np.corrcoef(np.log10(np.maximum(dsea, 0.1)), np.log(cand / o50))[0, 1]
+    print(f"    correlation of candidate log error with log10(distance): {corr:+.2f}")
+    base = {sh: np.array([1.52 * float(storm.region(r["x"], r["y"])) * float(storm.on_hill(r["lift"], shelter=sh)) for r in rows]) for sh in (0.0, 0.15)}
+    hollow = lift < -0.02
+    if hollow.any() and (~hollow).any():
+        print(f"  implied rise at stations of lift under -0.02 ({hollow.sum()} stations): {np.exp(np.log(o50[hollow] / base[0.0][hollow]).mean()):.3f};"
+              f" at the rest: {np.exp(np.log(o50[~hollow] / base[0.0][~hollow]).mean()):.3f}")
+    pooled = {0.0: [0, 0.0], 0.15: [0, 0.0]}  # held-out stations within 10% at both periods, squared log errors
+    for reg in sorted({r["reg"] for r in rows}):
+        out_m = np.array([r["reg"] == reg for r in rows])
+        held = f"  held-out band {reg} ({out_m.sum()} stations):"
+        for sh in (0.0, 0.15):
+            rise = float(np.exp(np.log(o50[~out_m] / base[sh][~out_m]).mean()))
+            p50 = np.array([gust(r, rise=rise, shelter=sh) for r in rows])
+            both = (np.abs(p50 / o50 - 1) <= 0.1) & (np.abs(storm.gust(p50, 0.9) / o10 - 1) <= 0.1)
+            pooled[sh][0] += int(both[out_m].sum())
+            pooled[sh][1] += float((np.log(p50[out_m] / o50[out_m]) ** 2).sum())
+            held += f" shelter {sh}: rise {rise:.3f}, rms50 {np.sqrt((np.log(p50[out_m] / o50[out_m]) ** 2).mean()):.3f}, both {both[out_m].sum()}/{out_m.sum()};"
+        print(held)
+    n = len(rows)
+    print(f"  pooled held-out: shelter 0 both {pooled[0.0][0]}/{n}, rms50 {np.sqrt(pooled[0.0][1] / n):.3f};"
+          f" shelter 0.15 both {pooled[0.15][0]}/{n}, rms50 {np.sqrt(pooled[0.15][1] / n):.3f}")
 
 
 def eras(got: dict, deal: dict) -> None:
@@ -150,7 +213,7 @@ def eras(got: dict, deal: dict) -> None:
     for src, years in got.items():
         if src not in deal:
             continue
-        ok = {int(y): d for y, d in years.items() if d["w_n"] >= COVER * W_HOURS and d["s_n"] >= COVER * S_HOURS}
+        ok = {int(y): d for y, d in years.items() if d["w_n"] >= COVER * w_hours(int(y)) and d["s_n"] >= COVER * S_HOURS}
         for key in diff:
             sides = [[d[key] for y, d in ok.items() if (y < 1995) == early and d[key]] for early in (True, False)]
             if min(map(len, sides)) >= 12:
@@ -186,12 +249,10 @@ def main(folder: Path, part: str) -> None:
         raise ValueError("sealed stations are never read here")
     deal = {r["src_id"]: r for r in csv.DictReader(open(ROOT / "checks/data/midas_split.csv")) if r["part"] == part and float(r["height_m"]) < LOW_M}
     got = peaks(folder, part, deal)
-    keep = ROOT / f"out/midas-gusts-terrain-{part}.json"
-    if keep.exists():
-        terrain = json.loads(keep.read_text())
-    else:
-        stations = [{"src_id": s, "x": float(deal[s]["x"]), "y": float(deal[s]["y"]), "height_m": float(deal[s]["height_m"])} for s in sorted(got) if s in deal]
-        terrain = terrain_of(stations, keep)
+    stations = [{"src_id": s, "x": float(deal[s]["x"]), "y": float(deal[s]["y"]), "height_m": float(deal[s]["height_m"])} for s in sorted(got) if s in deal]
+    rows_mark = hashlib.sha256("\n".join(f"{s['src_id']},{s['x']},{s['y']},{s['height_m']}" for s in stations).encode()).hexdigest()[:12]
+    keep = ROOT / f"out/midas-gusts-terrain-{part}-{rows_mark}.json"
+    terrain = json.loads(keep.read_text()) if keep.exists() else terrain_of(stations, keep)
     eras(got, deal)
     for label, rows in [
         ("1981-2010 climate (October years 1980-2009), 25 years or more", panel(got, deal, terrain, 25, (1980, 2009))),
