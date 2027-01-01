@@ -455,3 +455,43 @@ def test_drift_melt_with_retention_conserves_across_years():
     for _ in range(3):
         engine.year(_cold_climate(2))
         assert np.abs(engine.residual()).max() < 1e-7
+
+
+def test_spare_thaw_waits_for_clear_ground_and_respects_area():
+    from wold.engine import water
+
+    t = np.array([[-2.], [1.], [2.25], [1.], [8.]])
+    p = np.array([[6.], [0.], [0.], [0.], [0.]])
+    weather = water.SnowDays(np.ones(5, int), np.zeros_like(t), np.ones_like(t))
+    rule = water.PatchRule(1., 240., 0., 0., 1.)
+    cover, liquid, store = water.snow_patches(
+        t, p, np.array([0.5]), np.ones(1), weather, rule, spare_thaw=True,
+    )
+    # 3 and 15 mm. After 1 mm thaw, clearing 2 mm leaves 0.25 mm
+    # spare, worth 0.75 mm in the hollow. Next day hits the rate cap.
+    np.testing.assert_array_equal(liquid.ravel(), [0., 1., 2.25, 0.5, 2.25])
+    np.testing.assert_array_equal(store, (p - liquid).cumsum(0))
+    one = np.ones((1, 1, 1))
+    days, runoff, _ = water.snow_step(
+        t.reshape(1, 1, 5), p.reshape(1, 1, 1, 5), one, one / 2, 240.,
+        one * 0, one * 0, np.array([True]), weather, spare_thaw=True,
+    )
+    np.testing.assert_array_equal(days.ravel(), cover.ravel())
+    np.testing.assert_array_equal(runoff.ravel(), liquid.ravel())
+
+
+@pytest.mark.parametrize("rule,multiplier", [("month_mean", 1.), ("drifts_wet", 2.)])
+def test_spare_thaw_requires_ordinary_daily_melt(rule, multiplier):
+    with pytest.raises(ValueError, match="snow_spare_thaw"):
+        Engine(_test_places([500.]), ["simple"], ["off"], ["off"],
+               snow=rule, snow_spare_thaw=True, snow_drift_melt=multiplier)
+
+
+def test_spare_thaw_with_liquid_carryover():
+    engine = Engine(_test_places([100., 500.]), ["simple"], ["off"], ["off"],
+                    cover="grass", snow="drifts_wet", snow_transfer=0.7,
+                    snow_spare_thaw=True, snow_retention=0.05)
+    assert engine.settings()["snow_spare_thaw"] is True
+    for _ in range(3):
+        engine.year(_cold_climate(2))
+        assert np.abs(engine.residual()).max() < 1e-7

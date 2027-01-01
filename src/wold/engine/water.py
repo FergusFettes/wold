@@ -328,12 +328,18 @@ class PatchRule(NamedTuple):
     least: float
 
 
+@nb.njit(inline="always")
+def _spare_thaw(thaw, used, shelter):
+    """Unused open-ground melt in hollow mm, capped at one extra thaw."""
+    return min(thaw, max(0.0, thaw - used) * (1.0 - shelter) / shelter)
+
+
 @nb.njit(parallel=True, cache=True)
-def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False, drift_melt=1.0):
+def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False, drift_melt=1.0, spare_thaw=False):
     """Time by cell. Only the larger patch can give more than half cover.
 
-    Depths on each patch are local mm of water. Unused melt on bare ground
-    cannot melt a drift. Return covered days, liquid input and area mean store.
+    Depths on each patch are local mm of water. Only spare_thaw lets bare ground
+    supply unused melt to a drift. Return covered days, liquid input and area mean store.
     Inputs are monthly degrees C and mm, daily standardised temperature
     deviations and rain fractions shared by cells. Exposure and the fraction
     of fresh snow moved are cell vectors. Relief limits deposition in mm
@@ -367,7 +373,9 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, t
                 thaw = melt * max(temp, 0.0)
                 a, b = min(bare, thaw * (1 + extra_thaw * exposure[j])), min(drift, thaw)
                 bare -= a
-                if drift_melt > 1.0:
+                if spare_thaw:
+                    b = min(drift, thaw + _spare_thaw(thaw, a, shelter))
+                elif drift_melt > 1.0:
                     b = min(drift - bare, drift_melt * thaw)
                 drift -= b
                 liquid[k, j] += wet - fall + (1 - shelter) * a + shelter * b
@@ -436,7 +444,7 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0):
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0, spare_thaw=False):
     """Stateful habitat-level daily two-patch snow step for the engine.
 
     `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
@@ -488,7 +496,9 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                     c = min(dr, th)
                     b -= a
                     # Only the excess can thaw faster. Carry a nonnegative gap across years.
-                    if drift_melt > 1.0:
+                    if spare_thaw:
+                        c = min(dr, th + _spare_thaw(th, a, shelter))
+                    elif drift_melt > 1.0:
                         c = min(dr - b, drift_melt * th)
                     dr -= c
                     if held is not None:
