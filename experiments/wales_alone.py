@@ -4,6 +4,7 @@ By SCRIPT=wales_alone.py, as bases_mark.py, then WHAT LANDIS LAND (leak/2's land
 number   Wales and England beside Scotland at like ground, by what is left out and what else is made alike
 borings  the soil map beside borings and pits, nation by nation
 soils    what the surveyors called the ground where there is no deep peat
+pits     how soon the survey's own pits meet gleyed soil and a slow layer, Wales beside England at like water
 tubes    what wold foretells for water on wet slopes without peat
 Soil data (c) Cranfield University (LandIS), Open Licence, and James Hutton Institute, OGL v3; only for looking."""
 
@@ -35,7 +36,7 @@ def ground(land, store):
         z["place"][(c >= w) & (c < e) & (north >= s) & (north < n) & (z["nation"] == "England")] = k
     tas = f["tas"][r, c]
     z |= {"height": f["elevation"][r, c], "year's warmth": tas.mean(1), "coldest month": tas.min(1), "rain itself": f["pr"][r, c].sum(1), "day and night": f["dtr"][r, c].mean(1), "sun": f["rsds"][r, c].mean(1),
-          "never ploughed": np.nan_to_num(f["site_fraction[class]"][r, c])[:, 3:].sum(1), "depth to rock": np.nan_to_num(f["depth_to_bedrock"][r, c])}  # fmt: skip
+          "never ploughed": np.nan_to_num(f["site_fraction[class]"][r, c])[:, 3:].sum(1)}  # fmt: skip
     return z
 
 
@@ -80,7 +81,7 @@ def number(z):
     wild = z["never ploughed"] >= 0.95
     print(f"  squares at least 95 % never ploughed: {[int((wild & k).sum()) for k in (wales, england, scots)]}; Wales for Scotland", share(z, v, wales & wild, scots & wild), "; England", share(z, v, england & wild, scots & wild))
     print("Wales for Scotland, one thing more made alike:")
-    for k in ("height", "year's warmth", "coldest month", "rain itself", "day and night", "sun", "never ploughed", "depth to rock"):
+    for k in ("height", "year's warmth", "coldest month", "rain itself", "day and night", "sun", "never ploughed"):
         print(f"  {k}:", share(z, v, wales, scots, (*LIKE, k)))
 
 
@@ -96,7 +97,8 @@ def borings(z, landis):
         peat = {}
         for r in rows(landis, f"{name}profile", "build"):
             if "peat" in (r["TEXTURE"] or "").lower():
-                peat[r[key]] = peat.get(r[key], 0) + r["LOWERDEPTH"] - r["UPPERDEPTH"]
+                top, foot = ("UPPER_DEPTH", "LOWER_DEPTH") if name == "AUGER" else ("UPPERDEPTH", "LOWERDEPTH")
+                peat[r[key]] = peat.get(r[key], 0) + r[foot] - r[top]
         s = [r for r in rows(landis, f"{name}site", "build") if r["EASTING"] and r["NORTHING"]]
         x, y = (np.array([float(r[k]) for r in s]) for k in ("EASTING", "NORTHING"))
         at = list(zip(*hill_peat.squares(x, y), strict=True))
@@ -159,6 +161,38 @@ def soils(z, landis):
             print(f"  {who}, any wet soil or peat:", share(z, k[:, [0, 1, 3]].sum(1), on & (n == who), on & (n == "Scotland")))
 
 
+
+def pits(z, landis):
+    from hill_peat import rows
+
+    at = {(a, b): i for i, (a, b) in enumerate(zip(z["row"], z["col"], strict=True))}
+    peat, signs = {}, {r["NSI_ID"]: r for r in rows(landis, "NSIfeatures", "build")}
+    for r in rows(landis, "NSIprofile", "build"):
+        if "peat" in (r["TEXTURE"] or "").lower():
+            peat[r["NSI_ID"]] = peat.get(r["NSI_ID"], 0) + r["LOWERDEPTH"] - r["UPPERDEPTH"]
+    got = []
+    for r in rows(landis, "NSIsite", "build"):
+        i, f = at.get(tuple(int(v) for v in hill_peat.squares(r["EASTING"], r["NORTHING"]))), signs.get(r["NSI_ID"])
+        if i is not None and f and z["nation"][i] in ("Wales", "England"):
+            cm = peat.get(r["NSI_ID"], 0)
+            got.append((z["nation"][i] == "Wales", z["spare"][i], z["block"][i], cm >= 40, cm >= 10, f["DGLEY"] <= 40, f["DSPL"] <= 80, f["DGLEY"] <= 40 or cm >= 40, f["DGLEY"] > 80 and cm < 10))
+    v = np.array(got, float)
+    band, rng = np.digitize(v[:, 1], (700, 1000, 1500)), np.random.default_rng(1603)
+    for lo in (400, 1000):
+        print(f"{lo} mm or more: {int((v[:, 0][v[:, 1] >= lo]).sum())} pits in Wales, {int((1 - v[:, 0][v[:, 1] >= lo]).sum())} in England, England's weighted to Wales's water")
+
+        def pair(q, j):
+            w, e = q[v[q, 0] == 1], q[v[q, 0] == 0]
+            n = np.bincount(band[w], minlength=4)
+            m = np.array([v[e[band[e] == b], j].mean() if (band[e] == b).any() else np.nan for b in range(4)])
+            return v[w, j].mean(), np.nansum(n * m) / n[np.isfinite(m)].sum()
+
+        q = np.flatnonzero(v[:, 1] >= lo)
+        for j, name in enumerate(("peat of 40 cm", "peat of 10 cm", "gleyed within 40 cm", "a slow layer within 80 cm", "wet: gleyed within 40 cm, or deep peat", "dry: no gley within 80 cm, no peat"), 3):
+            a, b = pair(q, j)
+            c = [np.divide(*pair(drawn(v[:, 2], q, rng), j)) for _ in range(1000)]
+            print(f"  {name}: Wales {100 * a:.0f} %, England {100 * b:.0f}; {a / b:.2f} times ({np.nanquantile(c, 0.05):.2f} to {np.nanquantile(c, 0.95):.2f})")
+
 def tubes(paths):
     sys.path.insert(0, paths[0])
     import whole_sample as ws
@@ -183,13 +217,25 @@ def tubes(paths):
             sq = np.array([water[i][q[i]].mean() for i in np.flatnonzero(q.any(1))])
             print(f"  {name}, {nation}: {q.any(1).sum()} squares, {q.sum()} fifths; bog on {100 * (~no)[q].mean():.0f} %; water where wold has bog {say(water[q & ~no])}, where it has none {say(water[q & no])}; spread between squares {100 * sq.std():.0f} cm")
 
+    print("the same slopes, whatever July: share of all months with no water over wold's layer (some 0.35 m down), %, mean and half between")
+    any_july = (bare & (spare >= 1000) & (spare < 2000))[:, None] & g["there"][n] & (steep >= 4) & (steep < 12)
+    for k in (0.4, 0.7, 1.2, 2.4, 4.8, 9.6):
+        z = np.load(Path(ranged).parent / f"out/reading-R2-{k}.npz")
+        deep, empty = z["deep"][n], 100 * z["empty"][n]
+        line = []
+        for nation, w in who.items():
+            q = any_july & w[:, None]
+            sq = np.array([empty[i][q[i]].mean() for i in np.flatnonzero(q.any(1))])
+            line += [f"{nation} {text} {empty[r].mean():.0f} ({np.quantile(empty[r], 0.25):.0f} to {np.quantile(empty[r], 0.75):.0f}), {r.sum()} fifths" for text, r in (("all", q), ("where wold has no bog", q & (deep < 0.1))) if r.sum() >= 10] + [f"spread between squares {sq.std():.0f}"]
+        print(f"  one leak of {k}: " + "; ".join(line))
+
 
 def main(*a):
     paths, what, landis, land = a[:10], a[10], a[11], a[12]
     if what == "tubes":
         return tubes(paths)
     z = ground(land, paths[4])
-    return {"number": lambda: number(z), "borings": lambda: borings(z, landis), "soils": lambda: soils(z, landis)}[what]()
+    return {"number": lambda: number(z), "borings": lambda: borings(z, landis), "soils": lambda: soils(z, landis), "pits": lambda: pits(z, landis)}[what]()
 
 
 if __name__ == "__main__":

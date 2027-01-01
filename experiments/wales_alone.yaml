@@ -5,3 +5,7 @@ borings: "deep peat in LandIS building holes over the soil map at the same spots
 soils: "if Wales's wet hills have as much peat and peaty-topped soil together as Scotland's, its ground is as wet and the peat is missing from it; if that is short too, the ground looks drier. Two surveys drew the lines, so only a gap of 1.5 times or more is read"
 tubes: "B1 parts the ideas only if wold's own water on bare slopes differs by more between a leaky and a usual ground than between places with and without peat under one ground"
 odds: {England without the Pennines under 0.8: 60, any one thing lifts Wales over 0.63: 15, Wales's holes twice the map: 10, peat and peaty tops together within 1.5 times: 55, B1 fails as drawn: 65}
+added after the number, the soils and the tubes were seen, before any pit's gley was:
+  pits: "Wales's ground is called drier if its pits are wet (gleyed within 40 cm, or 40 cm of peat) under 0.67 times as often as England's at like water, with the range short of 1; as wet if the ratio is 0.8 or more. Else not told"
+  odds: {drier: 30, as wet: 35, not told: 35}
+  mended: "the store has no depth to rock, so that arm was dropped; borings name their depths differently from pits"
