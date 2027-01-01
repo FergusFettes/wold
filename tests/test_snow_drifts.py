@@ -414,3 +414,44 @@ def test_retention_changes_total_water_but_keeps_solid_depth_and_days():
     wet.edit("snow", -1e6, "clear")
     assert not wet._snow_liquid.any()
     assert np.abs(wet.residual()).max() < 1e-9
+
+
+@pytest.mark.parametrize("rule, multiplier", [("month_mean", 2), ("drifts", 0.9), ("drifts", np.nan), ("drifts", np.inf)])
+def test_invalid_drift_melt(rule, multiplier):
+    with pytest.raises(ValueError, match="snow_drift_melt"):
+        Engine(_test_places([500.]), ["simple"], ["off"], ["off"], snow=rule, snow_drift_melt=multiplier)
+
+
+def test_faster_melt_stops_when_the_hollow_is_level():
+    from wold.engine import water
+
+    t = np.array([[-2.], [1.], [3.], [8.]])
+    p = np.array([[12.], [0.], [0.], [0.]])
+    weather = water.SnowDays(np.ones(4, int), np.zeros_like(t), np.ones_like(t))
+    rule = water.PatchRule(1., 240., 0., 0., 1.)
+    cover, liquid, store = water.snow_patches(
+        t, p, np.array([1 / 16]), np.ones(1), weather, rule, drift_melt=2.,
+    )
+    # Start at 11.25 and 14.25 mm. The second thaw closes the remaining
+    # 2 mm gap, so the hollow melts 5 mm rather than 6.
+    np.testing.assert_array_equal(liquid.ravel(), [0., 1.25, 3.5, 7.25])
+    np.testing.assert_array_equal(store, (p - liquid).cumsum(0))
+    one = np.ones((1, 1, 1))
+    bare, drift = one * 0, one * 0
+    days, runoff, _ = water.snow_step(
+        t.reshape(1, 1, 4), p.reshape(1, 1, 1, 4), one, one / 16, 240.,
+        bare, drift, np.array([True]), weather, drift_melt=2.,
+    )
+    np.testing.assert_array_equal(days.ravel(), cover.ravel())
+    np.testing.assert_array_equal(runoff.ravel(), liquid.ravel())
+    assert bare.item() == drift.item() == 0.
+
+
+def test_drift_melt_with_retention_conserves_across_years():
+    engine = Engine(_test_places([100., 500.]), ["simple"], ["off"], ["off"],
+                    cover="grass", snow="drifts_wet", snow_transfer=0.7,
+                    snow_drift_melt=2., snow_retention=0.05)
+    assert engine.settings()["snow_drift_melt"] == 2.
+    for _ in range(3):
+        engine.year(_cold_climate(2))
+        assert np.abs(engine.residual()).max() < 1e-7

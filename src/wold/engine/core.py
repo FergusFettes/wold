@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "2afdfa16bab4"  # scripts/compiled_with.py
+_COMPILED_WITH = "d94986c03af5"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -792,6 +792,7 @@ class Engine:
     snow_transfer: float = eq.SNOW_TRANSFER  # fraction of fresh snow moved at full exposure
     snow_taper: bool = False  # reduce drifting above freezing to zero at the rain threshold
     snow_retention: float = 0.0  # liquid capacity per mm of solid snow water
+    snow_drift_melt: float = 1.0  # melt multiplier in hollows until the patches are level
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
@@ -818,6 +819,8 @@ class Engine:
             raise ValueError(f"no water level {self.level!r}: start or mean")
         if self.table_shape not in TABLE_SHAPES:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
+        if not 1 <= self.snow_drift_melt < np.inf or (self.snow_drift_melt != 1 and self.snow not in eq.DAILY_SNOW_RULES):
+            raise ValueError("snow_drift_melt requires daily snow and a finite multiplier of at least one")
         if not 0 <= self.snow_retention <= 1 or (self.snow_retention and self.snow not in eq.DAILY_SNOW_RULES):
             raise ValueError("snow_retention requires daily snow and a fraction between 0 and 1")
         if not 0.0 <= self.snow_transfer <= 1.0:
@@ -1212,7 +1215,7 @@ class Engine:
             excess = np.minimum(self._snow_excess, np.maximum(solid, 0.0) / eq.SNOW_SHELTER)
             bare = np.ascontiguousarray(solid - eq.SNOW_SHELTER * excess, float)
             drift = np.ascontiguousarray(solid + (1.0 - eq.SNOW_SHELTER) * excess, float)
-            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid)
+            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt)
             self._snow_excess = np.where((self._soil > 0)[:, None, None], np.maximum(drift - bare, 0.0), 0.0)
             self.snow_days, self.snow_bare = cover, bare_depth
             delta = p_net - liquid
