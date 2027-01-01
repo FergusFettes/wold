@@ -1,0 +1,39 @@
+issue: 18
+status: building; frozen before any of these pits was fetched, to be read once, on the commit that hillwater has read
+question: "Is 23 % of Scotland under more than 50 cm of peat, as its soil map says? The mark is 23, 14 to 28 (leak_marks.yaml)"
+what the 23 counts: >
+  the 1:250,000 soil map, surveyed 1947 to 1981: the share of each map unit given to soils named peat, which the survey defines as over 60 % organic matter and over 50 cm thick (Handbook 8, 5.1).
+  A share of ALL ground: farmland, forest and drained ground count as they stood, and blank units and bare rock count as having none. It is a plain mean of wold's scored squares, with no weight for ploughing. On all 32,291 building squares it is 22.4
+  wold's own side is not quite like it: it counts never-ploughed ground alone. That hides 0.1 point of the map's peat at the least and 1.1 if peat lies alike over each square
+data: "National Soil Inventory of Scotland 1978 to 1988 through ISRIC WoSIS (GB-SCT-NSIS1, CC BY 4.0, 10.17027/isric-wdcsoils-20231130). The librarian's nsis-deal-1: 144 building pits, b_share, one use. All found in the service by place. No other pit is asked for"
+like with like:
+  ground: "all 144 pits, wet or dry, ploughed or not, one weight each"
+  soil alone: "no pit was dug in rock, water or town, so a pit speaks for the share of its square with soil on it, 99.3 % at these squares"
+  same squares: "the map has 20.9 % at the pits' own squares. So the answer is 23 plus what the pits hold over the map there, square by square, not the plain share, which is told beside it. Each pit goes with the kilometre north-east of its crossing. Two lie off the soil map and count in the plain share alone"
+a pit is deep: >
+  over 50 cm of peat (600 g/kg organic matter, or carbon times 1.724), from the top down to the first mineral layer, 50 itself not counted. The layer rules of pits_scots.py, with more than 10 cm of mineral soil on top meaning no
+changed from the other half, after its look: >
+  27 of its 98 pits had unsampled ground and no layer had a letter. So every pit is now read three ways: surely deep (peat as sampled, from the first sample's top to the last one's foot); main (unsampled ground halved, as before); possibly deep (all unsampled or unvalued ground is peat).
+  Unsampled ground over a first sample of peat is now peat in the main rule; before, over 10 cm of it made the pit bare, which was a fault.
+  A pit that ends in peat at 50 cm or above is not deep by the main rule and possibly deep by the third. A layer with no value and no letter under 50 cm or less of peat leaves the main rule without an answer
+drained and cut ground: >
+  none of it touches this check, for map and pits both show the ground as surveyed, in the same years. It matters when the mark judges a wold with no drains or spades. With the worst loss of pits_scots.yaml, 0.74 to 0.83 of wold's deep peat would still be over 50 cm (six Britains, wet ground; 0.3 m lost is a GUESS).
+  So beside the mark's top stands the same top over 0.76, for a natural Britain. The low end stays
+what becomes of the mark:  # ranges are 5 to 95 % with 50 km blocks drawn again
+  moved: "23 lies outside 1 to 99 % by all three readings. The middle becomes the main rule's answer, the ends the outermost of the three ranges. The pits are believed in full"
+  not settled, widened: "23 lies outside 5 to 95 % by the main rule, but the first does not hold. 23 stays, and the ends go out to take in the three ranges"
+  narrowed: "23 lies inside. It stays, for map and pits come of one institute and agreement is weak support. An end comes in to the outermost of the three ranges where that is nearer than 14 or 28"
+  left: "the same, and neither end is nearer"
+  not used for it: "the share from 35 % organic, told beside it"
+what is expected:  # pits_share.py plan; no pit read
+  error: "4 points either way if the map is right about places, 7.5 if it is no guide to them"
+  were the map right: "called moved in 4 % of made-up surveys at most"
+  were the truth 15 %: "moved in 26 to 72 %, not settled in 16 to 32 %. At 11.5 %, moved in 64 to 97 %"
+  so: "it can find a map that is out by half, not one that is out by a fifth"
+forecast:
+  basis: "the other half's look has been seen: on wet ground a metre of peat in 20 to 27 %. So this is no blind guess"
+  Scotland: "21 %, 16 to 26; plain share 19 %, 27 pits of 144"
+  doubtful: "12 pits, which lift the top by up to 8 points"
+  the mark: "narrowed 65 %, not settled 15, moved 10, left 10. Likeliest: 23 (16 to 28)"
+tried: "21 made-up pits, and the rule for the mark on made-up answers. No layer of these pits has been seen"
+to run: "pits_share.py read out/pits-share DEAL FROZEN   once; it stops if it, this file or pits_scots.py differs from the pushed FROZEN commit, or if the pits were read before"
