@@ -326,6 +326,8 @@ waits:
   experiments/river_networks.py: a folder of one machine
   experiments/river_recorded.py: leans on daily_flows, perched, pits_gley
   experiments/two_balances.py: leans on daily_flows, perched, pits_gley
+  tests/test_plain_river.py: imports plain_river which stays here
+  tests/test_plain_sourced.py: imports plain_sourced which needs plain_river
   tests/test_light_score.py: runs a script that stays
   tests/test_wet_pixels.py: runs a script that stays
   tests/test_past_ground.py: reads scripts that stay
