@@ -33,6 +33,7 @@ import numba as nb
 import numpy as np
 
 from ..rivernet import Net, feeders, pieces
+from . import storage
 from . import water as eq
 from .params import (
     CANOPY,
@@ -797,7 +798,11 @@ class Engine:
     snow_spare_thaw: bool = False  # share unused open-ground melt with hollows
     snow_daylight: bool = False  # scale daily thaw by daylight hours / 12
 
+    awc_structure: str | None = None  # None keeps uniform mineral storage. Otherwise use JP069 by texture and subsoil structure.
+
     def __post_init__(self):
+        if self.awc_structure is not None and self.awc_structure not in storage.STRUCTURE:
+            raise ValueError(f"unknown awc_structure {self.awc_structure!r}, choose from {storage.STRUCTURE}")
         self.runs, p = len(self.soil), self.places
         if self.bypass_perch and not self.downhill:
             raise ValueError("bypass_perch needs downhill")
@@ -888,6 +893,22 @@ class Engine:
         """The levels and options this engine runs by, as plain values: `Engine(places, **settings)` is the same engine. A `net` is ground, not a setting, and is left out."""
         return {f.name: (dict if isinstance(v, dict) else list if isinstance(v, (list, tuple)) else lambda x: x)(v) for f in fields(self) if f.name not in ("places", "net", "net_land") for v in [getattr(self, f.name)]}
 
+    def _mineral_capacity(self, capacity, depth):
+        """Replace the uniform allowance only where bog and fen rules have not taken over."""
+        mineral = ~(self.boggy | self.fenny)
+        for texture in np.unique(self.ground.texture):
+            use = mineral & (self.ground.texture == texture)
+            capacity[use] = sum(storage.available_water(texture, depth[use], self.awc_structure))
+
+    def rooted_capacity(self, metres: float) -> np.ndarray:
+        """Water in reach of roots in the soil, excluding any separate deep rock supply."""
+        depth = np.minimum(self.ground.soil_depth, metres)
+        capacity = VALUE["awc_mm_m"] * depth
+        if self.awc_structure is not None:
+            self._mineral_capacity(capacity, depth)
+        capacity[self.boggy | self.fenny] = 1000 * VALUE["bog_held"] * depth[self.boggy | self.fenny]
+        return capacity
+
     def _derive(self) -> None:
         """What follows from the ground: what the soil holds, how water moves in it, and the floors under bog, fen and floodplain."""
         p = replace(self.places, **{k: getattr(self.ground, k) for k in GROUND})
@@ -909,6 +930,9 @@ class Engine:
             self._split = (self._sink > 0) & (p.base < p.soil_depth - 1e-9)
             top = np.where(self._split, p.base, top)
             self.cap_top = np.where(self._split, VALUE["awc_mm_m"] * top, self.cap_top)
+        if self.awc_structure is not None:
+            self._mineral_capacity(self.cap, p.soil_depth)
+            self._mineral_capacity(self.cap_top, top)
         self._part_m = top
         beta = self.beta
         self.top_roots = (1 - beta ** (100 * top)) / (1 - beta ** (100 * np.maximum(p.soil_depth, 1e-6)))

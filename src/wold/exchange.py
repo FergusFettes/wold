@@ -524,7 +524,14 @@ class MapGround:
         dry = np.array([not c.treeless for c in self.classes])
         by_land = self.share * dry / np.maximum((self.share * dry).sum(-1, keepdims=True), 1e-9)
         deep, base = ((self.slow[k] * by_land).sum(-1) for k in ("soil_depth", "base_status"))
-        return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)}
+        awc = VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)
+        if self.engine.awc_structure is not None:
+            held = self.engine.rooted_capacity(ROOTED_M)
+            if self.parted:  # the extra bog class belongs to the separate mire engine
+                peat = np.minimum(self.slow["soil_depth"][self.at][:, -1], ROOTED_M)
+                held = np.c_[held, 1000 * VALUE["bog_held"] * peat]
+            awc[self.at] = (held * by_land[self.at]).sum(-1)
+        return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": awc}
 
     @staticmethod
     def _named(squares, every: int, corner: tuple[int, int], shape: tuple[int, int]) -> np.ndarray:

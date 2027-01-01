@@ -982,3 +982,11 @@ def test_weald_gales_on_the_same_grown_stands(ground, monkeypatch):
             assert falls[1] > falls[0]
             if speed == 65:
                 assert falls[2] > falls[0]
+
+
+def test_texture_water_reaches_the_tree_grid(ground):
+    g = ground(1, awc_structure="moderate")
+    held = g.static()["awc"]
+    np.testing.assert_allclose(held[g.at], 190 * 0.3 + 170 * 0.3)
+    assert held[1, 2] == 0
+    assert g.settings()["how"]["awc_structure"] == "moderate"
