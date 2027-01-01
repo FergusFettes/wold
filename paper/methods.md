@@ -2389,7 +2389,7 @@ What the checks are scored on. None of it goes into a store.
 | 1.1 | Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50) |
 | 1.2 | Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50) |
 | 1.6 | Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50, Open Rivers; HadUK-Grid) |
-| 2.2 | Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute), Welsh Government (deep peat) |
+| 2.2 | Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute). Non-Commercial Government Licence: Welsh Government (deep peat, derived in part from the National Soil Map, © Cranfield University (NSRI) and for the Controller of HMSO 2022) |
 | 2.4 | Open Government Licence v3, Environment Agency (levels) and Met Office HadUK-Grid (climate); TerraClimate, CC BY 4.0 (years) |
 | 2.5 | Open Government Licence v3: Natural England, EPM Peat Depth Survey v1 |
 | 3.13 | Open Government Licence v3 (OS Open Rivers, OS Terrain 50) |

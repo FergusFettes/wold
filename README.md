@@ -87,7 +87,7 @@ HadUK-Grid, the better climate for Britain, needs a free account; with it, leave
 
 ## Licences
 
-The code is under [Apache 2.0](https://github.com/FergusFettes/wold/blob/main/LICENSE). That does not cover the tiles: each store carries its own terms and credits in its `LICENCE.md`, which follow from the data it was cut from.
+The code is under [Apache 2.0](https://github.com/FergusFettes/wold/blob/main/LICENSE). It does not cover `checks/data/peat_map.npz`, whose Welsh squares come from a Welsh Government map for non-commercial use only. Nor does it cover the tiles: each store carries its own terms and credits in its `LICENCE.md`, which follow from the data it was cut from.
 
 **A profile limits the inputs; it is not the output licence.** `open` allows open, attribution and share-alike sources. `noncommercial` swaps share-alike for
 non-commercial. `everything` allows any one of them. No profile lets share-alike meet a non-commercial source, or
