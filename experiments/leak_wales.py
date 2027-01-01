@@ -3,7 +3,9 @@
 PYTHONPATH and WOLD_RAW_PATH as leak_pans.py. OUT, STORE, COUNTRIES, ARMS as leak_pans.py; JULY is leak_july.py's file, every never-ploughed building square with its deep peat; LANDIS holds the building borings and pits.
 uv run --with scikit-learn python experiments/leak_wales.py blind OUT STORE COUNTRIES ARMS JULY LANDIS      squares and pits on each side, and made-up borders, before any true one is read
 uv run --with scikit-learn python experiments/leak_wales.py like OUT STORE COUNTRIES ARMS JULY LANDIS       each nation beside another on like ground, by three ways of knowing peat
-uv run --with scikit-learn python experiments/leak_wales.py border OUT STORE COUNTRIES ARMS JULY LANDIS     the step at the true borders"""
+uv run --with scikit-learn python experiments/leak_wales.py border OUT STORE COUNTRIES ARMS JULY LANDIS     the step at the true borders
+uv run --with scikit-learn python experiments/leak_wales.py after OUT STORE COUNTRIES ARMS JULY LANDIS GROWN     looked at after. GROWN holds wold's deep share by leak on its sample (reading.py)
+uv run --with scikit-learn python experiments/leak_wales.py points OUT STORE COUNTRIES ARMS JULY LANDIS MAPS     looked at after. MAPS is landsim's raw peat_obs folder"""
 
 import sys
 from pathlib import Path
@@ -37,14 +39,15 @@ def climate(out, at):
 
 
 def over(x, t, flag):
-    """What `t` is where `flag`, and what the rest have at like ground: by a curve, and by the five nearest within reach."""
-    z = (x - x[flag].mean(0)) / x[flag].std(0)
+    """What `t` is where `flag`, and what the rest have at like ground: by a curve, and by the five nearest within reach. Columns past the fourth count in the curve alone."""
+    every = (x - x[flag].mean(0)) / x[flag].std(0)
+    z = every[:, :4]
     a, b = np.flatnonzero(flag), np.flatnonzero(~flag)
     far, near = cKDTree(z[b]).query(z[a], 5)
     a, near = a[far[:, 0] <= CALIPER], near[far[:, 0] <= CALIPER]
     if len(a) < 5 or t[b].sum() == 0:
         return (np.nan,) * 4
-    w = np.column_stack([np.ones(len(z)), z, z * z])
+    w = np.column_stack([np.ones(len(z)), every, every**2])
     curve = 1 / (1 + np.exp(-np.clip(w[a] @ lp.fits(w[b], t[b]), -30, 30)))
     return t[a].mean(), curve.mean(), t[b[near]].mean(), len(a) / flag.sum()
 
@@ -204,5 +207,87 @@ def border(*args):
         against(f"borings of peat soil, Wales from England, {k} km", x[on], b.peat[on].astype(float), d[on] > 0, blocks(b.at, 20)[on])
 
 
+LAYERS = {"how flat": ("x flat share, under 4 degrees", "x flattest fifth"), "how high over the land round": ("x above the 2 km round", "x above the 7 km round"), "height": ("x height",), "tight by wold's rock": ("x tight",), "summer damp": ("x summer rain", "x height over the cloud base, summer"), "settlement": ("x names in 3 km", "x names in 15 km", "x ploughable ground in 11 km")}
+REGIONS = {"the south-west": lambda e, n: n < 200, "the Lakes": lambda e, n: (n >= 460) & (n < 560) & (e < 360), "the Pennines": lambda e, n: (n >= 350) & (n < 560) & (e >= 360) & (e < 440), "the Cheviots and Kielder": lambda e, n: n >= 560}
+
+
+def after(out, store, countries, arms, july, landis, grown):
+    """Looked at after: what parts the two nations, which England it is, whether each map agrees with its borings, and wold's own bogs put to the same test."""
+    s, (b, *_) = start(out, store, countries, arms, july, landis)
+    land, x = s.of(s.at)[1], climate(s.out, s.at)
+    with np.load(july) as z:
+        where = {tuple(v): n for n, v in enumerate(z["at"])}
+        n = np.array([where[tuple(v)] for v in s.at])
+        layer = {k: np.column_stack([z[q][n] for q in v]) for k, v in LAYERS.items()}
+    layer = {k: np.where(np.isfinite(v), v, np.nanmean(v, 0)) for k, v in layer.items()}
+    on, block = land != 2, blocks(s.at, 50)
+    for name, t in {"nations' maps": s.deep, "one geology map": s.rock[s.at[:, 0], s.at[:, 1]]}.items():
+        print(f"  {name}, Wales for England, never ploughed, held equal beside the four")
+        for k, v in {"nothing": np.empty((len(x), 0)), **layer, "all of these": np.column_stack(list(layer.values()))}.items():
+            against(k, np.column_stack([x, v])[on], t[on], land[on] == 1, block[on])
+    print("  Wales for each part of England, nations' maps, the four alone; then flatness and height over the land round as well")
+    east, north = s.at[:, 1], 1229 - s.at[:, 0]
+    for k, here in REGIONS.items():
+        q = (land == 1) | ((land == 0) & here(east, north))
+        for v in (np.empty((len(x), 0)), np.column_stack([layer["how flat"], layer["how high over the land round"]])):
+            against(f"{k}, which has {100 * s.deep[(land == 0) & here(east, north)].mean():.0f} %", np.column_stack([x, v])[q], s.deep[q], land[q] == 1, block[q])
+    print("  each map beside the borings on the same never-ploughed squares")
+    mine = {tuple(v): n for n, v in enumerate(s.at)}
+    i = np.array([mine.get(tuple(v), -1) for v in b.at])
+    small, rng = blocks(b.at, 20), np.random.default_rng(1)
+    for name, k in {"England": (i >= 0) & b.england, "Wales": (i >= 0) & ~b.england}.items():
+        _, sq = np.unique(i[k], return_inverse=True)
+        peat, mapped, of = (np.bincount(sq, v) / np.bincount(sq) for v in (b.peat[k].astype(float), s.deep[i[k]], small[k].astype(float)))
+        draw = [np.concatenate([np.flatnonzero(of == g) for g in rng.choice(np.unique(of), len(np.unique(of)))]) for _ in range(DRAWS)]
+        lo, hi = np.nanquantile([mapped[j].mean() / max(peat[j].mean(), 1e-3) for j in draw], (0.05, 0.95))
+        print(f"    {name}: {k.sum()} borings on {len(peat)} squares in {len(np.unique(of))} blocks of 20 km; peat soil {100 * peat.mean():.1f} % of borings, square by square, deep by the map {100 * mapped.mean():.1f}, {mapped.mean() / peat.mean():.2f} times ({lo:.2f} to {hi:.2f})")
+    print("  wold's own bogs on its sample, every kind of land, Wales for England")
+    with np.load(grown) as z:
+        k = z["known"] & (z["england"] | z["wales"])
+        at, wales, x = z["at"][k], z["wales"][k], climate(s.out, z["at"][k])
+        for name, t in {"mapped": z["deep"][k], "grown, leak 0.7": z["0.7"][k], "grown, leak 1.2": z["1.2"][k], "grown, the nearest mix": 0.36 * z["0.1"][k] + 0.64 * z["9.6"][k]}.items():
+            against(f"{name}, England {100 * t[~wales].mean():.1f} and Wales {100 * t[wales].mean():.1f}", x, t, wales, blocks(at, 50))
+
+
+def points(out, store, countries, arms, july, landis, maps):
+    """Looked at after: whether surveyors bored the peaty part of each square, by the maps' own outlines at the boring; and the pits of the 5 km grid beside the maps. MAPS holds england.gpkg and wales.gpkg."""
+    s, (b, at, peat, thick, wales) = start(out, store, countries, arms, july, landis)
+    mine = {tuple(v): n for n, v in enumerate(s.at)}
+    i = np.array([mine.get(tuple(v), -1) for v in b.at])
+    xy = dr.where(b.rows)
+    for name, land in {"England": b.england, "Wales": ~b.england}.items():
+        k = np.flatnonzero((i >= 0) & land)
+        p = gpd.GeoDataFrame({"n": np.arange(len(k))}, geometry=gpd.points_from_xy(xy[k, 0] + 50, xy[k, 1] + 50), crs=27700)
+        g = gpd.read_file(Path(maps) / f"{name.lower()}.gpkg", bbox=tuple(p.total_bounds))[["geometry"]].to_crs(27700)
+        inside = np.zeros(len(k), bool)
+        inside[gpd.sjoin(p, g, predicate="within")["n"].unique()] = True
+        whole = s.any[i[k]] if name == "England" else s.deep[i[k]]
+        rng, small = np.random.default_rng(1), blocks(b.at[k], 20)
+        draw = [np.concatenate([np.flatnonzero(small == v) for v in rng.choice(np.unique(small), len(np.unique(small)))]) for _ in range(DRAWS)]
+        ends = lambda f: "{:.2f} to {:.2f}".format(*np.nanquantile([f(j) for j in draw], (0.05, 0.95)))  # noqa: E731
+        bias, t, deep = lambda j: inside[j].mean() / whole[j].mean(), b.peat[k], s.deep[i[k]]  # noqa: B023
+        fair = lambda j: deep[j].mean() / t[j].mean() * bias(j)  # noqa: B023,E731
+        every = np.arange(len(k))
+        print(f"  {name}: {len(k)} borings; on the map's outline ({'peaty of any depth' if name == 'England' else 'deep peat'}) {100 * inside.mean():.1f} % of them, for {100 * whole.mean():.1f} % of their squares, {bias(every):.2f} times ({ends(bias)}); peat soil {100 * t[inside].mean():.0f} % on it, {100 * t[~inside].mean():.0f} % off it; the map for the borings, with that put right, {fair(every):.2f} ({ends(fair)})")
+    wide = {}  # cm of layers named peat, loamy or sandy peat, peaty loam or sand, as England's map counts
+    for q in table(Path(landis) / "AUGERprofile.build.jsonl"):
+        if q["UPPER_DEPTH"] is not None and q["LOWER_DEPTH"] is not None and ("peat" in str(q["TEXTURE"]).lower() or str(q["HORIZON_NOTATION"]).startswith("O")):
+            wide[q["AUGERID"]] = wide.get(q["AUGERID"], 0) + q["LOWER_DEPTH"] - q["UPPER_DEPTH"]
+    cm = np.array([wide.get(q["AUGERID"], 0) for q in b.rows])
+    for name, land in {"England": b.england, "Wales": ~b.england}.items():
+        k = (i >= 0) & land
+        print(f"  {name}, % of borings with so much peat or peaty soil: " + ", ".join(f"{d} cm {100 * (cm[k] >= d).mean():.1f}" for d in (10, 20, 30, 35, 40, 50)) + f"; peat soil by class {100 * b.peat[k].mean():.1f}; deep by the map {100 * s.deep[i[k]].mean():.1f}, any {100 * np.nanmean(s.any[i[k]]):.1f}; peat soils told of no such layer {(b.peat[k] & (cm[k] == 0)).sum()}")
+    j = np.array([mine.get(tuple(v), -1) for v in at])
+    percent = np.load(l3.lr.wild_judge.ROOT / "checks/data/peat_map.npz")["percent"]
+    nation = s.of(s.every)[1]
+    from scipy.stats import beta
+
+    for name, land, n in (("England", ~wales, 0), ("Wales", wales, 1)):
+        k, wild = land, land & (j >= 0)
+        lo = lambda a, m: f"{100 * beta.ppf(0.05, a, m - a + 1) if a else 0:.1f} to {100 * beta.ppf(0.95, a + 1, m - a):.1f}"  # noqa: E731
+        print(f"  pits of the grid, {name}: {peat[k].sum()} of {k.sum()} peat soil, {100 * peat[k].mean():.1f} % ({lo(peat[k].sum(), k.sum())}), 40 cm of peat or more {(thick[k] >= 40).sum()}; the map's share of their squares {percent[at[k, 0], at[k, 1]].mean():.1f} %, of every building square {100 * s.percent[nation == n].mean():.1f}")
+        print(f"    never ploughed: {peat[wild].sum()} of {wild.sum()}, {100 * peat[wild].mean():.0f} % ({lo(peat[wild].sum(), wild.sum())}); deep by the map on their squares {100 * s.deep[j[wild]].mean():.0f} %, on every one {100 * s.deep[s.of(s.at)[1] == n].mean():.0f}")
+
+
 if __name__ == "__main__":
-    {"blind": blind, "like": like, "border": border}[sys.argv[1]](*sys.argv[2:])
+    {"blind": blind, "like": like, "border": border, "after": after, "points": points}[sys.argv[1]](*sys.argv[2:])
