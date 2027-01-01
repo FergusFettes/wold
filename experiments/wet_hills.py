@@ -28,6 +28,7 @@ NEAR, LOT = ("d0083", "d0031", "c0003"), 1101
 ARMS = {"none": (), "even": ("even",), "A": ("A",), "B": ("B",), "AB": ("A", "B")}
 LEAST_YEARS, DAILY, COARSE = 5, 30, 10
 K0, FADE_M = 8.6 * 10 ** (0.1 / 0.45), 0.45  # m a day at the top, and the depth over which it falls tenfold: Svartberget's podzol, Seibert 2003 (hill_speed.yaml)
+CUTS = (0.15, 0.4, 2.5)
 SPELLS = None
 
 
@@ -188,6 +189,49 @@ def grow(folder, kept, cores, seed, *arms):
                 print(f"{to.name} {time.time() - t:.0f} s", flush=True)
 
 
+def back(folder, kept, cores):
+    """Chosen after seed 0 was read: the near draws with the leak cut, so that A's Scotland comes back; for Wales at like Scotland."""
+    at, t, ground = np.load(Path(folder) / "out/whole-sample.npz")["at"].T, time.time(), str(Path(folder) / "out/prepared.npz")
+    lo, hi, _ = wr.INPUTS["leak"]
+    with ProcessPoolExecutor(int(cores), initializer=begin, initargs=(ground, kept)) as pool:
+        for n in NEAR:
+            for arm in ("none", "even", "A"):
+                for cut in CUTS:
+                    u, to = drawn(folder)[n].copy(), Path(kept) / f"back-{n}-{arm}-{cut}.npz"
+                    if to.exists():
+                        continue
+                    u[0] += np.log(cut) / np.log(hi / lo)
+                    bits = np.array_split(np.arange(at.shape[1]), 24)
+                    got = list(pool.map(one, [(u, (at[0][b], at[1][b]), ARMS[arm], 0) for b in bits]))
+                    np.savez_compressed(to, **{v: np.concatenate([z[v] for z in got]) for v in got[0]})
+                    print(f"{to.name} {time.time() - t:.0f} s", flush=True)
+
+
+def like(folder, kept, rivals, out, store, countries, tenths, points):
+    """Wales at like Scotland, by A and without."""
+    import whole_last as wl
+    import whole_loam as lo
+
+    f = Path(folder) / "out"
+    t = wl.told([str(f / "prepared.npz"), rivals, out, store, countries, str(f), tenths, str(f / "whole-sample.npz"), str(f / "whole"), points])
+    t.z["stands"] = np.ones(len(t.z["dated"]))
+    r, w = [wl.ratios(t, h) for h in range(3)], np.ones((len(t.z["at"]), 1))
+    for n in NEAR:
+        line = {}
+        for arm in ("none", "even", "A"):
+            for cut in (*CUTS, 1.0):
+                z = np.load(Path(kept) / (f"wet-{n}-{arm}-0.npz" if cut == 1 else f"back-{n}-{arm}-{cut}.npz"))
+                y = np.array([[q[k] for k in wl.KEYS] for q in tl.Mixed(t, {v: np.nan_to_num(z[v].astype("f4"))[:, None] for v in lo.V})(w)])
+                line.setdefault(arm, []).append(y[0, :3])
+                print(f"{n} {arm:5s} leak times {cut}: whole, filter, test {', '.join(f'{v:.1f}' for v in lo.scores(y, r))}; {lo.by_mark(y, r)}")
+        for s in (20, 25, 30):
+            got = {}
+            for arm, v in line.items():
+                v = np.array(sorted(v, key=lambda q: q[2]))
+                got[arm] = [round(float(np.interp(s, v[:, 2], v[:, c], left=np.nan, right=np.nan)), 1) for c in (0, 1)]
+            print(f"   Scotland at {s} %: England, Wales {got}")
+
+
 def judge(folder, kept, seeds, rivals, out, store, countries, tenths, points):
     import whole_last as wl
     import whole_loam as lo  # sets the marks of one yardstick
@@ -228,4 +272,4 @@ def judge(folder, kept, seeds, rivals, out, store, countries, tenths, points):
 
 
 if __name__ == "__main__":
-    {"spells": spells, "prove": prove, "grow": grow, "judge": judge}[sys.argv[1]](*sys.argv[2:])
+    {"back": back, "like": like, "spells": spells, "prove": prove, "grow": grow, "judge": judge}[sys.argv[1]](*sys.argv[2:])
