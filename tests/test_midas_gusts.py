@@ -3,6 +3,7 @@
 import gzip
 
 import midas_gusts as gusts
+import numpy as np
 import pytest
 
 
@@ -27,3 +28,43 @@ def test_sparse_means_exclude_both_maxima(winter, summer, capsys):
     output = capsys.readouterr().out
     for key in ("gust", "mean"):
         assert f"{key}: median +0.000, mean +0.000, 1 stations" in output
+
+
+def test_inclusive_band_and_worst_ten_year_miss():
+    p50 = np.array([44., 36., 40., 44.01])
+    p10 = gusts.storm.gust(p50, 0.9)
+    o10 = p10.copy()
+    o10[2] /= 1.2
+    e = gusts.errors(p50, np.full(4, 40.), o10)
+    assert e.both == 2
+    assert e.worst50 == pytest.approx(0.10025)
+    assert e.worst10 == pytest.approx(0.2)
+    assert not gusts.errors(p50[:2], np.full(2, 40.), o10[:2]).all_below
+
+
+@pytest.mark.parametrize("n, least, passed", [(9, 20, True), (10, 25, False)])
+def test_climate_fallback_and_separate_station_mark(n, least, passed, capsys):
+    site = dict(x=300000, y=300000, lift=0.)
+    p = float(gusts.storm.fifty_year_gust(**site, **gusts.CANDIDATE))
+    good = dict(site, g50=p, g10=float(gusts.storm.gust(p, .9)), sp=.075)
+    # The ten-year miss leaves the aggregate mark intact on the fallback panel.
+    miss = dict(good, g10=good["g10"] / 1.2)
+    long_records = [dict(good, sp=.09)] * n
+    short = long_records + [good] * 10 + [miss]
+    gusts.forecast(long_records, short, short)
+    output = capsys.readouterr().out
+    assert f"at least {least} years" in output
+    assert f"climate: forecast marks met {passed}" in output
+    assert "whole record: forecast marks met True" in output
+    assert "candidate 20.0%, station mean" in output
+    assert "candidate below 10% everywhere False" in output
+
+
+def test_minimax_balances_a_ten_year_miss_against_a_fifty_year_miss():
+    p50 = np.array([40., 40.])
+    o50 = np.array([50., 40.])
+    o10 = gusts.storm.gust(p50, 0.9) / [1., 1.3]
+    rise, floor = gusts.minimax(p50, o50, o10)
+    assert rise == pytest.approx(2 / (0.8 + 1.3))
+    assert floor == pytest.approx(1 - 0.8 * rise)
+    assert floor == pytest.approx(1.3 * rise - 1)
