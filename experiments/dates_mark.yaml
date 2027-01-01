@@ -23,3 +23,25 @@ amended after a trial of 40 worlds at c61794f, before the run:
   what was wrong: "scatter was turned to starts by a line of depth on start between fifths, 0.4 to 1.6 by draw. That line is flattened by all else that differs between fifths, and at 0.4 it sends most spots to the 11,700 limit. And the spots' median, not their mean, was given the fifth's depth, which made every fifth too deep"
   seen: "the trial's middle was 62 % for all ground. No real score was touched. Any amendment here moves the share up, so a reader should know it"
   new forecast: "all 76 %, 5 % point 64; no patches 83"
+
+MARK, share of the 207 dates met, %:  # 4,000 made worlds at b9053d3; dates_mark_scores.txt
+  all: {middle: 62.7, least: 45.5}
+  filter: {middle: 66.2, least: 47.3}
+  test: {middle: 59.2, least: 37.9}
+  how to use it: "`least` is the 5 % point. In a joint score the charge is (1.645 (middle - share) / (middle - least))^2 under the middle and none over it. Each part of the ground by its own row"
+  not scored: "no real draw was held against it here"
+what makes it:  # middle, all ground, and its 5 % point
+  no patches and no pockets: "82.6, 73.3"
+  no patches: "79.3, 69.1"
+  the mark: "62.7, 45.5"
+  cored spot one of one, deepest of five: "72.5 and 55.7"
+  a quarter and three quarters of studies at the base: "71.9 and 51.5"
+  laboratory, pockets, wrong places, growth power: "within 2 points each"
+  patches on starts: "one sigma of depth, 0.62 in the log, is 1.9 times as deep; if all of it is age, about 2.1 times as old, if half, 1.7. Every spot is held against the earliest of 45 fifths, but the deepest spot is the oldest, and 11,700 stops all"
+  truths: "the nine 61.6 to 69.8. Far: 61.3, 69.1, 67.0, 69.9 and, with a leak of 4.8, 45.1"
+  halves: "a right wold meets some 7 points fewer on the test half"
+  older than wold begins: "5 of 207, 3 on the filter half and 2 on the test half, missed by any wold"
+  left out: "30 % of dates in the mean, where the made Britain has no bog in the nine squares. So the range is a little wide for 207"
+power: "weak. The 5 % point lies 17 points under the middle, most of it from three guesses: how much of the patches is age, how the spot was picked, and how many dates are bases. With these known the gap would be about 6 to 10"
+one-sided: "yes. Bog everywhere at 11,700 meets 202 of 207, 98 %, and no charge falls on it. For bogs too early, open data that allow a mark: the building bases, 27 in the prepared ground, 43 dates in 14 places in bog_curve.py, which date a start and not `peat by then`; peat_early.py has such a score, and by it wold's first bogs were too early. Also to be looked for: dated tree stumps, field walls and hearths on the mineral soil under blanket peat, each of which says no peat yet. Not made here"
+against the forecast: "88 and 80 first, 76 and 64 after the trial; 62.7 and 45.5 found. Patches do far more than I thought, pockets far less, far truths within 8 but one"
