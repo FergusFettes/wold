@@ -2,7 +2,9 @@
 
 uv run --with scikit-learn python experiments/spread_leak.py sample PREPARED SAMPLE SPREAD TOLD          the ground, with eight fifths for each dated peat, and the 30 sets
 uv run --with scikit-learn python experiments/spread_leak.py grow PREPARED SPREAD CORES                  each set at six leaks, and two sets with leaks dealt out
-uv run --with scikit-learn python experiments/spread_leak.py {prove,mix,full,verdict} PREPARED RIVALS OUT STORE COUNTRIES FOLDER TENTHS SAMPLE WHOLE POINTS SPREAD"""
+uv run --with scikit-learn python experiments/spread_leak.py {prove,mix,full,verdict} PREPARED RIVALS OUT STORE COUNTRIES FOLDER TENTHS SAMPLE WHOLE POINTS SPREAD
+uv run --with scikit-learn python experiments/spread_leak.py dates PREPARED SPREAD                       the proof's two sets on every fifth near a dated peat
+uv run --with scikit-learn python experiments/spread_leak.py pits PREPARED SPREAD PITS                   THREE on the squares of the Scottish pits, for pits_scots.py of exp/leak-pans; no pit is read"""
 
 import os
 
@@ -188,7 +190,7 @@ def told(a):
     global T
     ground, rivals, out, store, countries, folder, tenths, _, whole, points, here = a
     with contextlib.redirect_stdout(io.StringIO()):
-        T = wr.Told(rivals, out, store, countries, tenths, ground, Path(here) / "sample.npz", points, [str(p) for p in Path(whole).glob("r0-*.npz")])
+        T = wr.Told(rivals, out, store, countries, tenths, ground, Path(here) / "sample.npz", points)
     at = np.load(Path(whole).parent / "whole-sample.npz")["at"]  # R0 was grown on round 9's rows, which hold all the nations' fifths
     row = {tuple(v): j for j, v in enumerate(at)}
     back = np.array([row.get(tuple(v), -1) for v in T.z["at"]])
@@ -283,36 +285,72 @@ def report(x, names, here):
     print(f"  told beside: spreads whose ground itself leaks {UNDER[0]} to {UNDER[1]} under deep bog, {strict.mean():.1%}; their least joint score {d['s0'][strict].min() if strict.any() else np.nan:.1f}")
 
 
-def picks(here, many=3):
-    z = np.load(Path(here) / "mixed.npz")
-    d = {k: z["x"][:, j] for j, k in enumerate(z["names"])}
-    got = []
-    for j in np.argsort(np.where(d["width"] > 0, d["s0"], np.inf)):
-        if d["set"][j] not in [v[0] for v in got]:
-            got.append((int(d["set"][j]), d["middle"][j], d["width"][j], d["mapped"][j]))
-        if len(got) == many:
-            return got
+THREE = {"c0049": (3, 3.3052, 0.9322, 0.8356), "b0054": (12, 3.7168, 0.8743, 0.8384), "c0141": (13, 5.2373, 0.7065, 0.6656)}  # the best spread of the three best sets, by `mix`
+BESIDE = {"c0106": (1, None, 0.0, 0.0)}  # the best of one leak on all the ground, at its own leak
+
+
+def deal(k, how, u, seed):
+    """Leaks for rows of kinds `k` standardised as `kinds` of all the ground."""
+    middle_, *rest = how
+    return lean(wr.values(u)["leak"] if middle_ is None else middle_, *rest, k, np.random.default_rng(seed).normal(size=len(k)))
+
+
+def dates(ground, folder):
+    g, folder = np.load(ground), Path(folder)
+    near, u, score = g["near"], np.load(folder / "sets.npz")["u"], kinds(g)
+    has = (near >= 0).any(1)
+    rows = np.array([(j, q, f) for j in np.flatnonzero(has) for q in near[j][near[j] >= 0] for f in np.flatnonzero(g["there"][q])])
+    at, back = np.unique(rows[:, 1:], axis=0, return_inverse=True)
+    k, bits = score[g["kind"][at[:, 0]]], np.array_split(np.arange(len(at)), 12)
+    with ProcessPoolExecutor(CORES, initializer=eb.load, initargs=(ground,)) as pool:
+        for c, *how in TRIED:
+            got = []
+            for d in range(DEALS):
+                x = lean(*how, k, np.random.default_rng([940, d]).normal(size=len(k)))
+                start = np.concatenate([z["start"] for z in pool.map(wr.one, [("s", u[c], "", tuple(at[b].T), 0, x[b]) for b in bits])])
+                hit = np.zeros(len(near), bool)
+                np.logical_or.at(hit, rows[:, 0], start[back.ravel()] > g["near_age"][rows[:, 0]])
+                got.append(100 * hit[has].mean())
+            print(f"set {c}, all {len(at):,} fifths near a dated peat, leaks dealt, grown: dates {np.round(got, 1).tolist()}, mean {np.mean(got):.1f}", flush=True)
+
+
+def pits(ground, folder, pits):
+    g, pits, u = np.load(ground), Path(pits), np.load(Path(folder) / "sets.npz")["u"]
+    score, p, h = kinds(g), np.load(pits / "pits.npz"), eb.load(str(pits / "prepared.npz"))
+    i, k = np.nonzero(h["there"][p["row"]])
+    at = p["row"][i], k
+    for name, (c, *how) in THREE.items():
+        for seed in range(3):
+            path = pits / f"spread-{name}-{seed}.npz"
+            if path.exists():
+                continue
+            every = np.repeat(score[h["kind"]], 5)  # a leak for each fifth of each square, so that two pits on one square share it
+            x = deal(every, how, u[c], [924, seed]).reshape(-1, 5)[at]
+            deep = np.full(h["there"][p["row"]].shape, np.nan)
+            deep[i, k] = wr.one(("s", u[c], "", at, seed, x))["deep"]
+            np.savez_compressed(path, deep=deep, how=np.array(how))
+            print(path.name, deep.shape, flush=True)
 
 
 def full(*a):
-    """The three best spreads, each of another set, grown on all the ground with leaks dealt out; the seed turns the weather and the deal."""
+    """THREE, and BESIDE, grown on all the ground with leaks dealt out; the seed turns the weather and the deal."""
     ground, here = a[0], Path(a[-1])
     g, u = eb.load(ground), np.load(here / "sets.npz")["u"]
     at = np.nonzero(g["there"] & ((g["pr"] - g["sun"]).sum(1) > 100)[:, None])
     bits, k = np.array_split(np.arange(len(at[0])), 90), kinds(g)[g["kind"][at[0]]]
     with ProcessPoolExecutor(CORES, initializer=eb.load, initargs=(ground,)) as pool:
-        for c, *how in picks(here):
+        for name, (c, *how) in (THREE | BESIDE).items():
             for seed in range(3):
-                path = here / f"full-{c:02d}-{seed}.npz"
+                path = here / f"full-{name}-{seed}.npz"
                 if path.exists():
                     continue
-                x = lean(*how, k, np.random.default_rng([923, seed]).normal(size=len(k)))
+                x = deal(k, how, u[c], [923, seed])
                 got = {v: np.zeros(g["there"].shape, "f4") for v in ("start", "deep", "season", "down", "leak")}
                 got["leak"][at] = x
                 for b, z in zip(bits, pool.map(wr.one, [("s", u[c], "", (at[0][b], at[1][b]), seed, x[b]) for b in bits]), strict=True):
                     for v in ("start", "deep", "season", "down"):
                         got[v][at[0][b], at[1][b]] = z[v]
-                np.savez_compressed(path, how=np.array(how), **got)
+                np.savez_compressed(path, how=np.array(how, float), **got)
                 print(path.name, flush=True)
 
 
@@ -334,4 +372,4 @@ def verdict(*a):
 
 
 if __name__ == "__main__":
-    {"sample": sample, "grow": grow, "prove": prove, "mix": mix, "full": full, "verdict": verdict}[sys.argv[1]](*sys.argv[2:])
+    {"sample": sample, "grow": grow, "prove": prove, "mix": mix, "full": full, "dates": dates, "pits": pits, "verdict": verdict}[sys.argv[1]](*sys.argv[2:])

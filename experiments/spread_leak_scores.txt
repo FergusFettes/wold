@@ -1,0 +1,49 @@
+set 0, leaks about 1.4 mm a day, width 1.7, part with the map 0.6: dealt and grown | the same leaks by weights between nodes
+  England 2.12 | 2.41, Wales 7.64 | 7.85, Scotland 29.45 | 28.60, slope 0.64 | 0.58, thinning 0.38 | 0.41, place -4.01 | -3.61, dates 77.29 | 78.11, down 0.51 | 0.53; joint 47.8 | 48.2
+  England 2.32 | 2.06, Wales 8.98 | 8.64, Scotland 26.03 | 25.84, slope 0.59 | 0.62, thinning 0.34 | 0.44, place -4.19 | -3.84, dates 77.29 | 79.03, down 0.43 | 0.50; joint 52.8 | 53.7
+  England 2.42 | 2.35, Wales 8.11 | 7.61, Scotland 27.05 | 27.48, slope 0.67 | 0.65, thinning 0.42 | 0.43, place -4.48 | -4.31, dates 77.78 | 79.56, down 0.48 | 0.53; joint 54.1 | 51.0
+  England 2.34 | 2.36, Wales 8.28 | 8.04, Scotland 27.97 | 28.54, slope 0.59 | 0.60, thinning 0.43 | 0.43, place -2.70 | -3.46, dates 76.33 | 78.14, down 0.48 | 0.52; joint 46.3 | 48.9
+  by weights over all deals: England 2.31, Wales 8.18, Scotland 28.06, slope 0.59, thinning 0.42, place -3.29, dates 84.56, down 0.52
+set 20, leaks about 1.4 mm a day, width 1.7, part with the map 0.6: dealt and grown | the same leaks by weights between nodes
+  England 5.87 | 5.87, Wales 17.51 | 18.01, Scotland 69.29 | 69.72, slope 1.03 | 1.03, thinning 0.58 | 0.58, place -3.46 | -3.66, dates 86.47 | 86.24, down 0.37 | 0.37; joint 165.1 | 169.4
+  England 5.60 | 5.62, Wales 18.70 | 18.83, Scotland 69.33 | 69.14, slope 1.02 | 1.01, thinning 0.58 | 0.58, place -4.18 | -3.35, dates 87.44 | 87.19, down 0.37 | 0.37; joint 174.8 | 170.6
+  England 5.78 | 5.82, Wales 18.56 | 18.69, Scotland 70.13 | 69.39, slope 1.00 | 1.02, thinning 0.58 | 0.58, place -2.72 | -2.93, dates 87.44 | 87.15, down 0.37 | 0.37; joint 167.8 | 169.1
+  England 5.79 | 5.92, Wales 18.53 | 19.23, Scotland 67.45 | 68.82, slope 1.01 | 1.01, thinning 0.58 | 0.59, place -4.94 | -3.97, dates 85.02 | 85.96, down 0.37 | 0.37; joint 178.5 | 177.9
+  by weights over all deals: England 5.74, Wales 18.63, Scotland 69.47, slope 1.02, thinning 0.58, place -3.46, dates 88.09, down 0.37
+root mean square, and mean, of weights less grown (slope, thinning, down by log): England 0.15, +0.02, Wales 0.39, +0.07, Scotland 0.70, +0.10, slope 0.04, -0.01, thinning 0.10, +0.04, place 0.57, +0.19, dates 1.19, +0.79, down 0.07, +0.04
+
+DATES ON EVERY FIFTH NEAR A DATED PEAT, leaks dealt, grown (the command dates)
+5900 fifths
+set 0 all fifths near, leaks dealt, grown: [86.5 86.  85.5 84.5] mean 85.6
+set 20 all fifths near, leaks dealt, grown: [88.9 89.9 88.4 88.9] mean 89.0
+
+[exited with code 0]
+
+SPREADS AND SINGLE LEAKS, by the sample
+eight marks: a score of 14.2 has chance 0.05. 30 sets; one leak at 60 values, and 2,048 spreads
+one leak: meet all eight marks, whole 0, filter half 0, test half 0; fewest marks failed 2
+  joint chance 0.05 or more: whole 0 in 0 sets; filter half 0 in 0 sets, of them on the test half 0; test half, all 1.222%
+  best on the filter half: 23.4 (chance 0.002), on the test half 22.2 (0.003)
+  c0015 middle 6.87, width 0.00, mapped 0.00: joint 15.0 (chance 0.038), halves 23.4, 20.8; England 1.15, Wales 4.22, Scotland 20.87, slope 0.89, thinning 0.27, place -0.72, dates 59.56, down 0.11; ground's own leak under deep bog 6.87, over 1 mm a day under 100 %
+  b0054 middle 2.98, width 0.00, mapped 0.00: joint 16.3 (chance 0.024), halves 30.4, 12.8; England 1.34, Wales 4.99, Scotland 18.31, slope 0.45, thinning 0.38, place 5.93, dates 65.69, down 0.29; ground's own leak under deep bog 2.98, over 1 mm a day under 100 %
+  c0049 middle 2.47, width 0.00, mapped 0.00: joint 17.1 (chance 0.018), halves 30.2, 8.8; England 1.37, Wales 5.30, Scotland 16.55, slope 0.41, thinning 0.31, place 7.19, dates 66.26, down 0.33; ground's own leak under deep bog 2.47, over 1 mm a day under 100 %
+  c0106 middle 2.98, width 0.00, mapped 0.00: joint 17.5 (chance 0.016), halves 32.9, 14.7; England 1.26, Wales 5.28, Scotland 18.80, slope 1.03, thinning 0.20, place -0.92, dates 65.45, down 0.28; ground's own leak under deep bog 2.98, over 1 mm a day under 100 %
+  c0148 middle 3.94, width 0.00, mapped 0.00: joint 18.7 (chance 0.010), halves 26.8, 22.5; England 1.58, Wales 4.85, Scotland 24.31, slope 0.57, thinning 0.45, place 2.69, dates 57.14, down 0.40; ground's own leak under deep bog 3.94, over 1 mm a day under 100 %
+  b0058 middle 4.74, width 0.00, mapped 0.00: joint 20.6 (chance 0.005), halves 26.0, 31.9; England 1.14, Wales 4.49, Scotland 18.92, slope 0.90, thinning 0.09, place 0.18, dates 57.64, down 0.50; ground's own leak under deep bog 4.74, over 1 mm a day under 100 %
+  c0048 middle 5.71, width 0.00, mapped 0.00: joint 21.0 (chance 0.004), halves 33.1, 27.4; England 1.18, Wales 4.87, Scotland 22.94, slope 0.92, thinning 0.24, place -0.85, dates 56.29, down 0.51; ground's own leak under deep bog 5.71, over 1 mm a day under 100 %
+  c0110 middle 6.26, width 0.00, mapped 0.00: joint 22.7 (chance 0.002), halves 36.8, 20.3; England 1.72, Wales 4.79, Scotland 18.61, slope 0.42, thinning 0.40, place 4.99, dates 65.75, down 0.73; ground's own leak under deep bog 6.26, over 1 mm a day under 100 %
+a spread: meet all eight marks, whole 0, filter half 0, test half 0; fewest marks failed 2
+  joint chance 0.05 or more: whole 0 in 0 sets; filter half 0 in 0 sets, of them on the test half 0; test half, all 2.798%
+  best on the filter half: 26.5 (chance 0.000), on the test half 13.6 (0.061)
+  c0049 middle 3.31, width 0.93, mapped 0.84: joint 15.6 (chance 0.030), halves 27.9, 11.3; England 1.27, Wales 4.96, Scotland 16.06, slope 0.44, thinning 0.30, place 4.92, dates 66.45, down 0.33; ground's own leak under deep bog 2.69, over 1 mm a day under 91 %
+  b0054 middle 3.72, width 0.87, mapped 0.84: joint 16.1 (chance 0.026), halves 29.8, 13.9; England 1.30, Wales 4.87, Scotland 17.68, slope 0.46, thinning 0.38, place 3.98, dates 64.90, down 0.29; ground's own leak under deep bog 3.08, over 1 mm a day under 95 %
+  c0141 middle 5.24, width 0.71, mapped 0.67: joint 16.5 (chance 0.022), halves 29.0, 23.9; England 1.38, Wales 4.39, Scotland 18.61, slope 0.59, thinning 0.50, place -0.64, dates 65.68, down 0.19; ground's own leak under deep bog 3.75, over 1 mm a day under 99 %
+  c0148 middle 5.28, width 1.00, mapped 0.81: joint 18.1 (chance 0.012), halves 32.8, 15.1; England 1.52, Wales 4.90, Scotland 22.86, slope 0.55, thinning 0.43, place -0.56, dates 62.93, down 0.42; ground's own leak under deep bog 3.86, over 1 mm a day under 96 %
+  c0106 middle 4.87, width 1.02, mapped 0.00: joint 18.8 (chance 0.010), halves 26.5, 13.6; England 1.13, Wales 5.41, Scotland 16.48, slope 0.94, thinning 0.20, place -0.93, dates 80.22, down 0.25; ground's own leak under deep bog 2.09, over 1 mm a day under 80 %
+  c0075 middle 4.40, width 1.83, mapped 0.62: joint 20.3 (chance 0.005), halves 38.0, 30.3; England 1.37, Wales 4.39, Scotland 14.90, slope 0.71, thinning 0.31, place -1.97, dates 77.07, down 0.59; ground's own leak under deep bog 0.99, over 1 mm a day under 50 %
+  c0028 middle 5.28, width 1.00, mapped 0.81: joint 21.1 (chance 0.004), halves 34.6, 14.1; England 1.55, Wales 5.34, Scotland 18.72, slope 0.50, thinning 0.41, place 1.77, dates 70.41, down 0.53; ground's own leak under deep bog 3.95, over 1 mm a day under 96 %
+  c0089 middle 4.06, width 1.05, mapped 0.85: joint 22.2 (chance 0.003), halves 30.4, 18.1; England 1.24, Wales 5.11, Scotland 19.00, slope 0.67, thinning 0.25, place -1.47, dates 61.03, down 0.72; ground's own leak under deep bog 2.81, over 1 mm a day under 91 %
+gain of a spread on one leak, eight marks: best of all 15.0 to 15.6; set by set, 5, 50, 95 % [-18.2, -0.2, 6.7], over 6.0 (two numbers, 5 %) in 3 of 30; the old seven marks 12.8 to 12.0
+the 201 nearest spreads, 5, 50, 95 %: middle 2.63, 3.72, 5.07; width 0.73, 1.15, 2.02; mapped 0.53, 0.76, 0.84; own 1.79, 2.43, 3.55; fast 0.69, 0.85, 0.97
+  least joint score by middle to 0.70: 41.2, to 1.40: 28.2, to 2.80: 16.5, to 5.36: 15.6; width to 1.10: 15.6, to 1.50: 16.1, to 1.90: 16.4, to 2.31: 16.6; mapped to 0.20: 18.8, to 0.40: 18.1, to 0.60: 16.9, to 0.86: 15.6
+  told beside: spreads whose ground itself leaks 0.1 to 0.41 under deep bog, 25.5%; their least joint score 34.0
