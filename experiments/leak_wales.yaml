@@ -1,0 +1,32 @@
+# Is Wales poorer in deep peat than like ground in England and Scotland, or does its map count less, or has its peat been cut and drained? Written before any nation was set beside another
+label: building
+why: "with wold's water read right, England at 2.3 % deep bog goes with 10.8 or more in Wales; the map has 4.5 (the coordinator's leak_mix.py, sixth round)"
+what each nation calls deep: "England over 0.4 m, a model of 2025 at 10 m, learnt from field depths and satellite pictures. Wales the Welsh Government's deep peat, put together from older soil, geology, forest and habitat surveys. Scotland over 0.5 m, soil map at 1:250,000"
+sources and credit: "England Peat Map (Natural England 2025), Welsh Government deep peat, soil map of Scotland (James Hutton Institute), geology at 1:625,000 (BGS), all Open Government Licence v3; LandIS borings and pits, building files (Cranfield)"
+ground: "never-ploughed building squares, over 350 m or 11 degrees: 2,510 English, 2,643 Welsh, 9,744 Scottish. England's depth has been read on these and on no others nearby, and no more is fetched. Every building square where the geology alone is used"
+three ways of knowing peat:
+  the nations' maps: "as wold is scored"
+  one geology map: "one maker and one rule, near 1 m, on both sides. Coarse"
+  one soil survey: "borings and the pits of the 5 km grid, one rule on both sides, peat soil from 40 cm. England and Wales alone. The pits stand on a grid, so they also give a share of ground; borings stand where the survey went"
+like ground: "spare rain, July, yearly warmth and slope. What the other nation has there by a curve with squares of each, and by the five nearest within half a spread. Squares with no fellow are left out and counted. 50 km blocks drawn again"
+the border: "the same within 10, 20 and 40 km of the line; made-up lines 20 to 60 km each side of it, wholly inside one nation, tell how big a step is by chance"
+blind count:
+  Welsh line: "130 and 55 squares at 10 km, 283 and 97 at 20, 1,401 and 408 at 40. Made-up steps mean nothing under 4.7, 3.2 and 8 times (8, 5 and 18 points) can be trusted. TOO WEAK to see a map that misses half"
+  Scottish line: "76 and 270, 194 and 293, 477 and 305. 4.0, 1.8 and 1.3 times (18, 5 and 8 points)"
+  geology: "too little peat near either line for a ratio"
+  pits: "1,040 English and 159 Welsh"
+marks:
+  Wales is truly poorer: "the nations' maps, the borings and the pits all put it under like English ground, with the range of the first wholly under 1, and the survey no nearer to 1 than the maps"
+  the map counts less: "the survey puts Wales level with like English ground while the maps do not, or the Welsh map misses peat soils the English one holds"
+  neither: "the Welsh share is level on the nations' maps"
+forecast:
+  Wales for England, maps: "0.7 times (0.45 to 1.1)"
+  Wales for Scotland, maps: "0.5 times"
+  geology: "0.8 times England, wide"
+  borings on rough land: "0.9 times, 1 in its range"
+  pits: "peat soil on 4 % of Welsh pits; ratio unreadable"
+  the map at peat soils: "holds six in ten of peat borings in both nations"
+  borders: "Wales 0.8, not told from 1. Scotland 1.3, told at 40 km alone"
+  cut, drained or lost: "under a tenth of Wales's deep peat is gone; much is drained, which thins it but leaves it mapped"
+  of the gap, 6.3 points: "map 0 to 1.5, cut and lost 0 to 1, truly poorer 0 to 2, the rest wold's"
+Cost: "half a minute, 1 process"
