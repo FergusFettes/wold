@@ -1,0 +1,137 @@
+fifths of 0 to 3 degrees: 17,040, way 412 m; full bare layer sheds at 0.81, 2, 6 m a day: 0.01, 0.02, 0.07 mm a day
+fifths of 3 to 7 degrees: 11,700, way 222 m; full bare layer sheds at 0.81, 2, 6 m a day: 0.06, 0.14, 0.41 mm a day
+fifths of 7 to 11 degrees: 5,092, way 126 m; full bare layer sheds at 0.81, 2, 6 m a day: 0.19, 0.46, 1.38 mm a day
+fifths of 11 to 15 degrees: 2,661, way 80 m; full bare layer sheds at 0.81, 2, 6 m a day: 0.43, 1.07, 3.20 mm a day
+fifths of 15 to 25 degrees: 2,279, way 46 m; full bare layer sheds at 0.81, 2, 6 m a day: 1.12, 2.77, 8.32 mm a day
+fifths of 25 to 90 degrees: 728, way 25 m; full bare layer sheds at 0.81, 2, 6 m a day: 3.37, 8.31, 24.93 mm a day
+2 degrees, 170 m, soil at 0.81 m a day: bare and full 0.03; 0.3 m of peat, floor at 0.3 m, water down 0 m 88.69, 0.1 m 3.38, 0.2 m 0.13, 0.25 m 0.03
+2 degrees, 170 m, soil at 2.0 m a day: bare and full 0.08; 0.3 m of peat, floor at 0.3 m, water down 0 m 88.69, 0.1 m 3.38, 0.2 m 0.13, 0.25 m 0.03
+2 degrees, 170 m, soil at 6.0 m a day: bare and full 0.23; 0.3 m of peat, floor at 0.3 m, water down 0 m 88.69, 0.1 m 3.38, 0.2 m 0.13, 0.25 m 0.03
+7 degrees, 170 m, soil at 0.81 m a day: bare and full 0.10; 0.3 m of peat, floor at 0.3 m, water down 0 m 298.74, 0.1 m 11.55, 0.2 m 0.45, 0.25 m 0.09
+7 degrees, 170 m, soil at 2.0 m a day: bare and full 0.26; 0.3 m of peat, floor at 0.3 m, water down 0 m 298.74, 0.1 m 11.55, 0.2 m 0.45, 0.25 m 0.09
+7 degrees, 170 m, soil at 6.0 m a day: bare and full 0.77; 0.3 m of peat, floor at 0.3 m, water down 0 m 298.74, 0.1 m 11.55, 0.2 m 0.45, 0.25 m 0.09
+20 degrees, 170 m, soil at 0.81 m a day: bare and full 0.31; 0.3 m of peat, floor at 0.3 m, water down 0 m 875.34, 0.1 m 33.99, 0.2 m 1.32, 0.25 m 0.26
+20 degrees, 170 m, soil at 2.0 m a day: bare and full 0.75; 0.3 m of peat, floor at 0.3 m, water down 0 m 875.34, 0.1 m 33.99, 0.2 m 1.32, 0.25 m 0.26
+20 degrees, 170 m, soil at 6.0 m a day: bare and full 2.26; 0.3 m of peat, floor at 0.3 m, water down 0 m 875.34, 0.1 m 33.99, 0.2 m 1.32, 0.25 m 0.26
+fifths with over 700 mm to spare: % with peat of 0.1 m or more / of 0.4 m or more / when such peat began, years ago, the middle one
+  under 7 degC, 0 to 3 degrees, 137: R2-0.7 93 / 83 / 9,450; R2-0.7-side-6 91 / 79 / 8,250; R2-0.7-cores 100 / 100 / 11,550; R2-0.7-side-6-cores 100 / 100 / 11,450
+  under 7 degC, 3 to 7 degrees, 689: R2-0.7 93 / 61 / 8,650; R2-0.7-side-6 86 / 48 / 6,750; R2-0.7-cores 100 / 100 / 11,550; R2-0.7-side-6-cores 99 / 99 / 10,950
+  under 7 degC, 7 to 11 degrees, 870: R2-0.7 91 / 32 / 7,850; R2-0.7-side-6 70 / 19 / 4,950; R2-0.7-cores 100 / 99 / 11,450; R2-0.7-side-6-cores 97 / 94 / 10,350
+  under 7 degC, 11 to 15 degrees, 727: R2-0.7 91 / 18 / 7,250; R2-0.7-side-6 54 / 8 / 4,150; R2-0.7-cores 100 / 95 / 11,150; R2-0.7-side-6-cores 94 / 88 / 9,550
+  under 7 degC, 15 to 25 degrees, 816: R2-0.7 78 / 2 / 5,850; R2-0.7-side-6 23 / 0 / 1,850; R2-0.7-cores 100 / 84 / 10,650; R2-0.7-side-6-cores 84 / 76 / 9,250
+  under 7 degC, 25 to 90 degrees, 356: R2-0.7 58 / 0 / 4,150; R2-0.7-side-6 3 / 0 / 800; R2-0.7-cores 99 / 70 / 10,250; R2-0.7-side-6-cores 86 / 67 / 8,650
+  7 to 9 degC, 0 to 3 degrees, 970: R2-0.7 94 / 91 / 11,050; R2-0.7-side-6 92 / 88 / 9,950; R2-0.7-cores 100 / 98 / 11,550; R2-0.7-side-6-cores 98 / 96 / 11,450
+  7 to 9 degC, 3 to 7 degrees, 2371: R2-0.7 92 / 85 / 10,450; R2-0.7-side-6 83 / 72 / 8,050; R2-0.7-cores 98 / 95 / 11,550; R2-0.7-side-6-cores 93 / 90 / 10,650
+  7 to 9 degC, 7 to 11 degrees, 1575: R2-0.7 91 / 78 / 9,750; R2-0.7-side-6 73 / 58 / 6,150; R2-0.7-cores 96 / 92 / 11,350; R2-0.7-side-6-cores 86 / 80 / 9,050
+  7 to 9 degC, 11 to 15 degrees, 939: R2-0.7 90 / 63 / 8,950; R2-0.7-side-6 62 / 37 / 4,350; R2-0.7-cores 96 / 84 / 11,050; R2-0.7-side-6-cores 79 / 68 / 7,850
+  7 to 9 degC, 15 to 25 degrees, 849: R2-0.7 86 / 29 / 7,450; R2-0.7-side-6 42 / 9 / 1,750; R2-0.7-cores 93 / 68 / 10,350; R2-0.7-side-6-cores 65 / 48 / 6,800
+  7 to 9 degC, 25 to 90 degrees, 271: R2-0.7 76 / 3 / 5,550; R2-0.7-side-6 20 / 0 / 750; R2-0.7-cores 87 / 41 / 9,050; R2-0.7-side-6-cores 62 / 32 / 4,950
+mapped: all 10.2, England 3.4, Wales 4.5, Scotland 23.0, 400-700 10.3, flat 5.6, loose 3.1
+arm: deep bog % | squares right; less R0's at like amounts (R0 grows 8.1 to 13.9); right and found in one | dated peats in time
+  R0-0.7: all 11.5 (9.0 to 14.6), England 1.7 (0.8 to 2.8), Wales 11.2 (6.0 to 15.1), Scotland 27.9 (21.1 to 33.2), 400-700 6.9 (3.0 to 11.3), flat 4.4 (2.1 to 7.7), loose 3.5 (2.2 to 5.2) | 42.5 (33.7 to 49.8); +0.0 (0.0 to 0.0); 41.7 (35.6 to 46.8) | 56
+  R2-0.7: all 16.5 (13.0 to 20.5), England 3.1 (1.6 to 5.0), Wales 20.1 (10.6 to 27.1), Scotland 37.6 (29.8 to 44.0), 400-700 13.4 (7.7 to 19.1), flat 6.1 (3.3 to 10.1), loose 5.2 (3.4 to 7.6) | 43.0 (35.0 to 49.7); -0.8 (-3.1 to 1.3); 42.6 (36.7 to 47.5) | 72
+  R2-0.7-side-2: all 15.3 (12.1 to 18.9), England 2.8 (1.4 to 4.4), Wales 17.3 (9.5 to 23.1), Scotland 35.5 (27.7 to 41.8), 400-700 11.8 (6.4 to 17.0), flat 5.8 (3.1 to 9.7), loose 4.7 (3.0 to 6.9) | 41.2 (32.7 to 47.9); -2.6 (-4.6 to -0.4); 42.5 (36.9 to 47.3) | 72
+  R2-0.7-side-6: all 12.5 (9.7 to 15.6), England 2.0 (1.0 to 3.2), Wales 12.8 (7.6 to 17.1), Scotland 29.8 (22.5 to 35.7), 400-700 9.2 (4.7 to 13.8), flat 5.3 (2.7 to 8.9), loose 3.9 (2.4 to 5.7) | 43.6 (35.2 to 50.6); +0.6 (-1.2 to 2.5); 41.8 (35.9 to 46.7) | 61
+  R2-0.4: all 19.4 (15.5 to 23.9), England 4.2 (2.3 to 6.7), Wales 24.1 (12.9 to 32.9), Scotland 43.1 (35.5 to 49.5), 400-700 20.4 (13.2 to 27.2), flat 7.4 (4.1 to 11.7), loose 6.8 (4.5 to 9.7) | 42.5 (34.7 to 49.7); -1.3 (-4.7 to 2.2); 41.8 (36.3 to 46.7) | 82
+  R2-0.4-side-6: all 14.5 (11.4 to 17.9), England 2.7 (1.4 to 4.2), Wales 15.3 (9.3 to 20.4), Scotland 33.7 (26.6 to 39.7), 400-700 13.2 (7.7 to 18.6), flat 6.3 (3.5 to 10.1), loose 4.9 (3.3 to 7.1) | 42.0 (34.0 to 49.2); -1.8 (-3.4 to 0.3); 42.1 (36.3 to 46.8) | 77
+  R2-0.7-cores: all 31.0 (26.0 to 37.9), England 7.2 (4.1 to 11.2), Wales 30.4 (16.7 to 40.8), Scotland 70.6 (64.6 to 75.8), 400-700 34.8 (25.3 to 43.7), flat 9.0 (5.7 to 13.5), loose 9.2 (6.4 to 13.3) | 27.0 (22.7 to 32.7); -16.8 (-20.8 to -10.2); 41.9 (38.1 to 46.1) | 89
+  R2-0.7-side-6-cores: all 26.5 (22.2 to 32.5), England 5.3 (3.0 to 8.4), Wales 21.5 (11.5 to 28.4), Scotland 62.9 (56.8 to 68.3), 400-700 26.1 (18.3 to 33.6), flat 8.0 (4.9 to 12.3), loose 7.2 (5.0 to 10.4) | 33.4 (26.3 to 40.8); -10.4 (-15.1 to -4.9); 44.1 (40.2 to 48.0) | 89
+deep bog by slope, %, classes of (0, 3, 7, 11, 15, 25, 90) degrees; 15 to 25 over 3 to 7
+  Scotland, under 6 degC, 309 squares, [2, 16, 23, 20, 27, 11] % of ground in each
+    mapped: 96 (76 to 100), 59 (41 to 79), 42 (21 to 66), 21 (0 to 42), 14 (3 to 22), 2 (0 to 8); 0.24 (0.05 to 0.42)
+    R0-0.7: 49 (2 to 83), 2 (0 to 12), 1 (0 to 3), 0 (0 to 0), 0 (0 to 0), 0 (0 to 0); 0.00 (0.00 to 0.00)
+    R2-0.7: 52 (7 to 85), 3 (0 to 12), 1 (0 to 3), 0 (0 to 1), 0 (0 to 0), 0 (0 to 0); 0.00 (0.00 to 0.00)
+    R2-0.7-side-2: 52 (7 to 85), 3 (0 to 12), 1 (0 to 3), 0 (0 to 1), 0 (0 to 0), 0 (0 to 0); 0.00 (0.00 to 0.00)
+    R2-0.7-side-6: 48 (2 to 85), 2 (0 to 11), 0 (0 to 1), 0 (0 to 0), 0 (0 to 0), 0 (0 to 0); 0.00 (0.00 to 0.00)
+    R2-0.4: 71 (12 to 100), 1 (0 to 14), 2 (0 to 4), 0 (0 to 1), 0 (0 to 0), 0 (0 to 0); 0.00 (0.00 to 0.00)
+    R2-0.4-side-6: 57 (11 to 87), 3 (0 to 14), 1 (0 to 3), 0 (0 to 1), 0 (0 to 0), 0 (0 to 0); 0.00 (0.00 to 0.00)
+    R2-0.7-cores: 90 (71 to 96), 98 (95 to 100), 98 (93 to 100), 86 (77 to 97), 93 (84 to 100), 76 (57 to 90); 0.95 (0.86 to 1.01)
+    R2-0.7-side-6-cores: 85 (63 to 94), 96 (90 to 100), 98 (90 to 100), 70 (61 to 89), 86 (72 to 98), 81 (62 to 96); 0.89 (0.77 to 0.99)
+  England and Wales, under 7.5, never ploughed, 136 squares, [8, 32, 23, 12, 18, 7] % of ground in each
+    mapped: 100 (80 to 100), 50 (34 to 65), 47 (19 to 71), 23 (0 to 64), 26 (0 to 38), 9 (0 to 64); 0.52 (0.00 to 0.99)
+    R0-0.7: 0 (0 to 38), 60 (24 to 86), 46 (14 to 90), 32 (0 to 58), 4 (0 to 28), 4 (0 to 11); 0.07 (0.00 to 0.47)
+    R2-0.7: 0 (0 to 74), 79 (47 to 96), 44 (9 to 93), 63 (12 to 90), 1 (0 to 35), 5 (0 to 36); 0.02 (0.00 to 0.56)
+    R2-0.7-side-2: 0 (0 to 63), 74 (45 to 93), 42 (8 to 88), 44 (0 to 72), 3 (0 to 38), 1 (0 to 10); 0.04 (0.00 to 0.53)
+    R2-0.7-side-6: 0 (0 to 60), 64 (32 to 86), 28 (1 to 68), 21 (0 to 49), 0 (0 to 13), 1 (0 to 8); 0.00 (0.00 to 0.24)
+    R2-0.4: 53 (21 to 100), 86 (71 to 99), 60 (25 to 96), 60 (6 to 94), 5 (0 to 40), 7 (0 to 31); 0.06 (0.00 to 0.46)
+    R2-0.4-side-6: 28 (2 to 83), 71 (47 to 90), 33 (2 to 69), 22 (0 to 48), 0 (0 to 19), 1 (0 to 8); 0.00 (0.00 to 0.31)
+    R2-0.7-cores: 87 (71 to 100), 100 (98 to 100), 99 (90 to 100), 96 (84 to 100), 71 (36 to 100), 100 (77 to 100); 0.71 (0.36 to 1.00)
+    R2-0.7-side-6-cores: 81 (65 to 100), 100 (92 to 100), 79 (62 to 100), 80 (60 to 100), 68 (16 to 100), 83 (25 to 100); 0.68 (0.16 to 1.05)
+  Scotland, all, 2599 squares, [26, 31, 18, 11, 11, 4] % of ground in each
+    mapped: 26 (12 to 39), 23 (19 to 29), 30 (22 to 38), 21 (12 to 30), 16 (11 to 20), 5 (1 to 11); 0.67 (0.46 to 0.90)
+    R0-0.7: 24 (11 to 37), 38 (29 to 47), 40 (26 to 54), 25 (9 to 39), 3 (0 to 8), 3 (0 to 9); 0.08 (0.00 to 0.23)
+    R2-0.7: 30 (15 to 46), 56 (44 to 67), 52 (37 to 65), 26 (7 to 42), 8 (1 to 14), 3 (0 to 9); 0.14 (0.02 to 0.27)
+    R2-0.7-side-2: 29 (15 to 45), 52 (41 to 63), 48 (34 to 62), 25 (8 to 42), 6 (0 to 13), 2 (0 to 8); 0.12 (0.00 to 0.26)
+    R2-0.7-side-6: 28 (14 to 42), 44 (34 to 54), 38 (25 to 51), 19 (3 to 34), 2 (0 to 8), 1 (0 to 5); 0.05 (0.00 to 0.19)
+    R2-0.4: 36 (21 to 52), 66 (55 to 76), 56 (41 to 68), 27 (8 to 43), 9 (1 to 16), 3 (0 to 10); 0.13 (0.02 to 0.25)
+    R2-0.4-side-6: 33 (18 to 48), 51 (40 to 61), 41 (28 to 53), 21 (5 to 36), 4 (0 to 9), 1 (0 to 6); 0.07 (0.00 to 0.19)
+    R2-0.7-cores: 39 (24 to 56), 84 (77 to 90), 87 (81 to 93), 79 (69 to 89), 80 (72 to 88), 79 (64 to 88); 0.96 (0.83 to 1.08)
+    R2-0.7-side-6-cores: 37 (21 to 53), 72 (64 to 79), 79 (71 to 87), 70 (57 to 81), 71 (61 to 80), 83 (71 to 91); 0.99 (0.83 to 1.18)
+  England and Wales, all, 5164 squares, [56, 28, 9, 4, 3, 0] % of ground in each
+    mapped: 1 (1 to 2), 5 (3 to 8), 11 (6 to 16), 0 (0 to 5), 13 (6 to 23), 11 (0 to 20); 2.54 (0.95 to 5.42)
+    R0-0.7: 0 (0 to 0), 4 (2 to 7), 14 (8 to 20), 14 (1 to 27), 16 (7 to 27), 11 (3 to 27); 3.78 (1.41 to 9.19)
+    R2-0.7: 0 (0 to 0), 9 (5 to 14), 20 (10 to 29), 22 (6 to 36), 31 (16 to 46), 12 (0 to 49); 3.51 (1.56 to 6.62)
+    R2-0.7-side-2: 0 (0 to 0), 8 (5 to 13), 18 (8 to 26), 19 (3 to 32), 23 (11 to 38), 9 (0 to 38); 2.88 (1.22 to 5.71)
+    R2-0.7-side-6: 0 (0 to 0), 7 (4 to 10), 13 (7 to 19), 12 (2 to 22), 12 (3 to 22), 1 (0 to 20); 1.77 (0.43 to 4.04)
+    R2-0.4: 0 (0 to 0), 12 (7 to 17), 26 (14 to 36), 26 (6 to 43), 37 (21 to 53), 14 (0 to 42); 3.21 (1.60 to 5.77)
+    R2-0.4-side-6: 0 (0 to 0), 9 (6 to 13), 16 (8 to 22), 14 (2 to 25), 13 (3 to 26), 1 (0 to 24); 1.48 (0.33 to 3.31)
+    R2-0.7-cores: 0 (0 to 0), 16 (11 to 23), 34 (20 to 47), 31 (10 to 48), 64 (45 to 90), 93 (47 to 100); 3.93 (2.29 to 7.12)
+    R2-0.7-side-6-cores: 0 (0 to 0), 13 (8 to 18), 25 (14 to 34), 20 (4 to 37), 44 (26 to 73), 70 (15 to 100); 3.51 (1.76 to 7.13)
+by the slope of wold's own fifths
+  Scotland, R0-0.7: 37, 41, 35, 19, 2, 0; 0.06 (0.03 to 0.08)
+  Scotland, R2-0.7: 47, 55, 45, 30, 9, 0; 0.15 (0.09 to 0.21)
+  Scotland, R2-0.7-side-2: 46, 52, 42, 27, 7, 0; 0.13 (0.06 to 0.18)
+  Scotland, R2-0.7-side-6: 44, 45, 33, 17, 3, 0; 0.07 (0.03 to 0.09)
+  Scotland, R2-0.4: 55, 63, 50, 33, 10, 1; 0.16 (0.09 to 0.22)
+  Scotland, R2-0.4-side-6: 50, 51, 36, 19, 4, 0; 0.07 (0.04 to 0.10)
+  Scotland, R2-0.7-cores: 64, 81, 87, 83, 71, 56; 0.88 (0.78 to 0.97)
+  Scotland, R2-0.7-side-6-cores: 61, 73, 76, 71, 61, 51; 0.84 (0.72 to 0.95)
+  England and Wales, R0-0.7: 1, 6, 10, 9, 3, 0; 0.52 (0.15 to 1.05)
+  England and Wales, R2-0.7: 2, 9, 15, 16, 8, 0; 0.85 (0.40 to 1.44)
+  England and Wales, R2-0.7-side-2: 2, 9, 13, 12, 5, 0; 0.53 (0.20 to 1.10)
+  England and Wales, R2-0.7-side-6: 2, 7, 8, 6, 1, 0; 0.15 (0.05 to 0.32)
+  England and Wales, R2-0.4: 3, 12, 18, 21, 11, 0; 0.89 (0.47 to 1.41)
+  England and Wales, R2-0.4-side-6: 2, 9, 10, 6, 1, 0; 0.15 (0.05 to 0.31)
+  England and Wales, R2-0.7-cores: 4, 16, 25, 30, 32, 37; 2.01 (1.03 to 3.18)
+  England and Wales, R2-0.7-side-6-cores: 3, 12, 17, 19, 18, 25; 1.49 (0.52 to 3.03)
+  Scotland, 700 mm or more to spare, R0-0.7: 78, 61, 44, 22, 2, 0; 0.04 (0.02 to 0.06)
+  Scotland, 700 mm or more to spare, R2-0.7: 91, 79, 56, 35, 9, 0; 0.12 (0.07 to 0.16)
+  Scotland, 700 mm or more to spare, R2-0.7-side-2: 91, 76, 52, 31, 7, 0; 0.10 (0.05 to 0.13)
+  Scotland, 700 mm or more to spare, R2-0.7-side-6: 88, 67, 42, 20, 3, 0; 0.05 (0.02 to 0.07)
+  Scotland, 700 mm or more to spare, R2-0.4: 93, 84, 61, 39, 11, 1; 0.13 (0.08 to 0.18)
+  Scotland, 700 mm or more to spare, R2-0.4-side-6: 92, 73, 45, 22, 4, 0; 0.06 (0.03 to 0.08)
+  Scotland, 700 mm or more to spare, R2-0.7-cores: 97, 98, 97, 90, 77, 57; 0.78 (0.73 to 0.83)
+  Scotland, 700 mm or more to spare, R2-0.7-side-6-cores: 96, 95, 89, 80, 67, 52; 0.70 (0.63 to 0.76)
+  England and Wales, 700 mm or more, R0-0.7: 19, 26, 25, 17, 4, 0; 0.17 (0.07 to 0.32)
+  England and Wales, 700 mm or more, R2-0.7: 37, 41, 39, 31, 13, 0; 0.31 (0.20 to 0.48)
+  England and Wales, 700 mm or more, R2-0.7-side-2: 36, 39, 34, 22, 7, 0; 0.19 (0.10 to 0.35)
+  England and Wales, 700 mm or more, R2-0.7-side-6: 33, 32, 22, 11, 2, 0; 0.05 (0.02 to 0.10)
+  England and Wales, 700 mm or more, R2-0.4: 45, 48, 47, 39, 16, 0; 0.34 (0.23 to 0.52)
+  England and Wales, 700 mm or more, R2-0.4-side-6: 41, 38, 26, 12, 2, 0; 0.05 (0.02 to 0.12)
+  England and Wales, 700 mm or more, R2-0.7-cores: 54, 55, 58, 57, 49, 45; 0.90 (0.63 to 1.35)
+  England and Wales, 700 mm or more, R2-0.7-side-6-cores: 47, 47, 43, 36, 28, 31; 0.61 (0.27 to 1.21)
+by yearly warmth, under 6, 6 to 7, 7 to 8, 8 to 9, over 9, %: mapped 30, 29, 27, 13, 2
+  R0-0.7: 2, 23, 34, 22, 2
+  R2-0.7: 2, 28, 47, 34, 3
+  R2-0.7-side-2: 2, 26, 43, 32, 3
+  R2-0.7-side-6: 1, 20, 35, 26, 2
+  R2-0.4: 2, 36, 56, 38, 3
+  R2-0.4-side-6: 2, 25, 41, 29, 3
+  R2-0.7-cores: 92, 87, 77, 46, 4
+  R2-0.7-side-6-cores: 87, 78, 66, 37, 3
+MARKS
+  R2-0.7: England at least 2.3: 3.1 passes; England at most 4.5: 3.1 passes; Wales at most 9.0: 20.1 FAILS; Scotland at most 30.0: 37.6 FAILS; 400-700 at least 5.2: 13.4 passes; place -0.8 FAILS; slope, Scotland, all 0.14 passes; slope, England and Wales, under 7.5, never ploughed 0.02 passes
+  R2-0.7-side-2: England at least 2.3: 2.8 passes; England at most 4.5: 2.8 passes; Wales at most 9.0: 17.3 FAILS; Scotland at most 30.0: 35.5 FAILS; 400-700 at least 5.2: 11.8 passes; place -2.6 FAILS; slope, Scotland, all 0.12 passes; slope, England and Wales, under 7.5, never ploughed 0.04 passes
+  R2-0.7-side-6: England at least 2.3: 2.0 FAILS; England at most 4.5: 2.0 passes; Wales at most 9.0: 12.8 FAILS; Scotland at most 30.0: 29.8 passes; 400-700 at least 5.2: 9.2 passes; place +0.6 passes; slope, Scotland, all 0.05 passes; slope, England and Wales, under 7.5, never ploughed 0.00 passes
+  R2-0.4: England at least 2.3: 4.2 passes; England at most 4.5: 4.2 passes; Wales at most 9.0: 24.1 FAILS; Scotland at most 30.0: 43.1 FAILS; 400-700 at least 5.2: 20.4 passes; place -1.3 FAILS; slope, Scotland, all 0.13 passes; slope, England and Wales, under 7.5, never ploughed 0.06 passes
+  R2-0.4-side-6: England at least 2.3: 2.7 passes; England at most 4.5: 2.7 passes; Wales at most 9.0: 15.3 FAILS; Scotland at most 30.0: 33.7 FAILS; 400-700 at least 5.2: 13.2 passes; place -1.8 FAILS; slope, Scotland, all 0.07 passes; slope, England and Wales, under 7.5, never ploughed 0.00 passes
+  R2-0.7-cores: England at least 2.3: 7.2 passes; England at most 4.5: 7.2 FAILS; Wales at most 9.0: 30.4 FAILS; Scotland at most 30.0: 70.6 FAILS; 400-700 at least 5.2: 34.8 passes; place -16.8 FAILS; slope, Scotland, under 6 degC 0.95 FAILS; slope, England and Wales, under 7.5, never ploughed 0.71 FAILS
+  R2-0.7-side-6-cores: England at least 2.3: 5.3 passes; England at most 4.5: 5.3 FAILS; Wales at most 9.0: 21.5 FAILS; Scotland at most 30.0: 62.9 FAILS; 400-700 at least 5.2: 26.1 passes; place -10.4 FAILS; slope, Scotland, under 6 degC 0.89 FAILS; slope, England and Wales, under 7.5, never ploughed 0.68 FAILS
+ANY SPEED at a leak of 0.7, by a line in the log between 0.81, 2 and 6
+  England at least 2.3: met from 0.81 to 3.86 m a day
+  England at most 4.5: met from 0.81 to 6.00 m a day
+  Wales at most 9.0: never met
+  Scotland at most 30.0: met from 5.80 to 6.00 m a day
+  400-700 at least 5.2: met from 0.81 to 6.00 m a day
+  place: met from 4.89 to 6.00 m a day
+  all at once: no

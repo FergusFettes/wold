@@ -1,7 +1,8 @@
 """What drains a slope, bare and under peat, and bogs grown with faster soil on it (slope_drain.yaml). Building squares only; the arms are grown by reading.py.
 
 uv run --with scikit-learn python experiments/slope_drain.py drain PREPARED.npz                                                                  by the engine's own law, mm a day
-uv run --with scikit-learn python experiments/slope_drain.py score PREPARED.npz RIVALS OUT STORE COUNTRIES FOLDER TENTHS KEPT CORES     TENTHS and KEPT as leak_cold.py of exp/leak-outsider"""
+uv run --with scikit-learn python experiments/slope_drain.py score PREPARED.npz RIVALS OUT STORE COUNTRIES FOLDER TENTHS KEPT CORES     TENTHS and KEPT as leak_cold.py of exp/leak-outsider
+uv run --with scikit-learn python experiments/slope_drain.py starts PREPARED.npz FOLDER                                                          where a bog gets going, and when"""
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -133,5 +134,17 @@ def score(ground, rivals, out, store, countries, folder, tenths, kept, cores):
     print("  all at once:", "yes" if np.all(list(met.values()), 0).any() else "no")
 
 
+def starts(ground, folder):
+    """Where a bog gets going at all, and how long ago, on wet sloping ground."""
+    g, arms = np.load(ground), ("R2-0.7", "R2-0.7-side-6", "R2-0.7-cores", "R2-0.7-side-6-cores")
+    d, warm = np.degrees(np.arctan(g["slope"])), g["tas"].mean(1)[:, None]
+    here, arm = g["there"] & g["sampled"][:, None] & ((g["pr"] - g["sun"]).sum(1)[:, None] > 700), {k: np.load(Path(folder) / f"reading-{k}.npz") for k in arms}
+    print("fifths with over 700 mm to spare: % with peat of 0.1 m or more / of 0.4 m or more / when such peat began, years ago, the middle one")
+    for name, c in (("under 7 degC", warm < 7), ("7 to 9 degC", (warm >= 7) & (warm < 9))):
+        for a, b in zip(SLOPES[:-1], SLOPES[1:], strict=True):
+            q = here & c & (d >= a) & (d < b)
+            print(f"  {name}, {a} to {b} degrees, {q.sum()}: " + "; ".join(f"{k} {100 * (v['deep'][q] >= 0.1).mean():.0f} / {100 * (v['deep'][q] >= 0.4).mean():.0f} / {np.median(v['start'][q][v['deep'][q] >= 0.1]):,.0f}" for k, v in arm.items()))
+
+
 if __name__ == "__main__":
-    {"drain": drain, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"drain": drain, "score": score, "starts": starts}[sys.argv[1]](*sys.argv[2:])
