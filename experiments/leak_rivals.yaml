@@ -381,3 +381,17 @@ ninth round:
     against the forecast: "all-site slope half a point over the range foretold; over 4 degrees, level and Mer Bleue's share as foretold; the coldest sites' share just under"
     where it fails: "the slope over 4 degrees is mended; the miss lies with the 25 colder sites, where the law gains too little beside the mild ones. What makes that is not tested"
   what a pass of all four would not have shown: "that the water is right: eight depths, one for every site. That growth's slope is right: one value between two sources, 2.4 and 6.3. That the level is right: at 85 % moss cover it failed with Bengtsson's growth in the eighth round. Nor anything of British bogs"
+
+tenth round:  # where wold's bogs start too late. Building dates alone, 208 of Payne 2016
+  asked: "all nine draws grown on all the ground meet 35 to 59 % of dates on the test half of the blocks and 60 to 77 on the filter half (whole_last.yaml). First whether so wide a gap is luck of the deal; only if not, where and why"
+  the doubt, set before any is reckoned:  # leak_rivals_dates.py
+    gap: "share of dates met on the filter half less that on the test half, the middle of three seeds for each draw, then the mean over the nine draws. Two-sided, as either half could have been the worse"
+    as good everywhere: "every date is met with the same odds for its age, by a straight line in the log of the odds over all 208. Dates of one cluster share their luck, as strongly as the real ones do. Clusters are tried as the 10 km place, the study, and the 50 km block. Dealt halves as they are, 10,000 times. The widest answer is told first"
+    dealt again: "the real hits and misses, blocks dealt in pairs as whole_sample.py deals them, 10,000 times"
+    beside them: "the 360 draws of the first wave, which were picked by nobody; the six to nine that made the finding were partly picked by their score on the filter half"
+    rule: "it stands if the chance is under 0.05 with places and with studies as clusters, and when dealt again. Else it does not, and I stop there: no map of causes"
+  forecast:
+    chance: "0.05 to 0.20 by place, as much or more by study, 0.1 when dealt again. So it more likely falls than stands"
+    first wave: "gap about half as wide as in the nine"
+    ages: "the test half's dates are somewhat older, and take a third of the gap"
+  not in the table: "what was dated (base or not, bulk or wood), and the lab. It has counts of dates, a flag for stratigraphy, and the study"
