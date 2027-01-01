@@ -495,3 +495,50 @@ def test_spare_thaw_with_liquid_carryover():
     for _ in range(3):
         engine.year(_cold_climate(2))
         assert np.abs(engine.residual()).max() < 1e-7
+
+
+@pytest.mark.parametrize("rule, latitude", [
+    ("month_mean", [55.]), ("drifts", None), ("drifts", [np.nan]),
+    ("drifts", [91.]), ("drifts", [55., 56.]),
+])
+def test_daylight_needs_daily_snow_and_valid_latitudes(rule, latitude):
+    p = _test_places([500.])
+    p.latitude = None if latitude is None else np.array(latitude)
+    with pytest.raises(ValueError, match="snow_daylight"):
+        Engine(p, ["simple"], ["off"], ["off"], snow=rule, snow_daylight=True)
+
+
+def test_daylight_follows_month_and_latitude_in_both_kernels():
+    from wold.engine import water
+    from wold.sources.climate import day_length
+
+    p = _test_places([500., 500.])
+    p.latitude = np.array([0., 58.])
+    whole = Engine(p, ["simple"], ["off"], ["off"], cover="grass",
+                   snow="drifts_wet", snow_daylight=True)
+    step = Engine(p, **whole.settings())
+    assert step.snow_daylight
+    climate = _cold_climate(2)
+    for _ in range(2):
+        whole.year(climate)
+        step.year(climate, keep=True)
+        np.testing.assert_allclose(whole.snow_bare, step.snow_bare, rtol=0, atol=1e-12)
+        assert np.abs(whole.residual()).max() < 1e-7
+    assert whole.snow_bare[0, 1, 0, 0] > whole.snow_bare[0, 0, 0, 0]
+
+    # A snowfall followed by one degree-day while both patches are covered.
+    t = np.array([[-2., -2.], [1., 1.]])
+    rain = np.array([[20., 20.], [0., 0.]])
+    weather = water.SnowDays(np.ones(2, int), np.zeros_like(t), np.ones_like(t))
+    scale = day_length(p.latitude) / 12
+    unit = np.ones((1, 2, 1))
+    _, liquid, _ = water.snow_step(
+        t.T[None], rain.T[None, :, None], unit, unit / 2, 240.,
+        unit * 0, unit * 0, np.array([True]), weather, thaw_scale=scale,
+    )
+    _, grid, _ = water.snow_patches(
+        t, rain, np.full(2, 0.5), np.ones(2), weather,
+        water.PatchRule(1., 240., 0., 0., 1.), thaw_scale=scale,
+    )
+    np.testing.assert_allclose(grid[1], scale[:, 1])
+    np.testing.assert_array_equal(grid.T, liquid[0, :, 0])

@@ -45,7 +45,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "be765e272ac1"  # scripts/compiled_with.py
+_COMPILED_WITH = "0955356dadbd"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -113,6 +113,7 @@ class Places:
     slope_length: np.ndarray | None = field(default=None, metadata={"new": True})  # (places, habitats), downhill term alone, m. NaN follows slab_length
     elevation: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,), elevation over sea level, m, for snow wind exposure
     hill_lift: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,) or (places, habitats), topographic wind lift (engine.storm.lift); negative in sheltered valleys, positive on ridges. None counts as flat ground (0)
+    latitude: np.ndarray | None = field(default=None, metadata={"new": True})  # degrees north per place, for daylight thaw
 
 
 @dataclass
@@ -794,6 +795,7 @@ class Engine:
     snow_retention: float = 0.0  # liquid capacity per mm of solid snow water
     snow_drift_melt: float = 1.0  # melt multiplier in hollows until the patches are level
     snow_spare_thaw: bool = False  # share unused open-ground melt with hollows
+    snow_daylight: bool = False  # scale daily thaw by daylight hours / 12
 
     def __post_init__(self):
         self.runs, p = len(self.soil), self.places
@@ -820,6 +822,15 @@ class Engine:
             raise ValueError(f"no water level {self.level!r}: start or mean")
         if self.table_shape not in TABLE_SHAPES:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
+        self._thaw_scale = None
+        if self.snow_daylight:
+            from ..sources.climate import day_length
+
+            if self.snow not in eq.DAILY_SNOW_RULES or np.shape(p.latitude) != (len(p.names),):
+                raise ValueError("snow_daylight requires daily snow and one latitude per place")
+            if not np.all(np.abs(p.latitude) <= 90):
+                raise ValueError("snow_daylight needs latitudes in [-90, 90]")
+            self._thaw_scale = day_length(p.latitude) / 12
         if self.snow_spare_thaw and (self.snow not in eq.DAILY_SNOW_RULES or self.snow_drift_melt != 1):
             raise ValueError("snow_spare_thaw requires daily snow and ordinary drift melt")
         if not 1 <= self.snow_drift_melt < np.inf or (self.snow_drift_melt != 1 and self.snow not in eq.DAILY_SNOW_RULES):
@@ -1203,6 +1214,9 @@ class Engine:
                 bursts=self.snow in ("drifts_bursts", "drifts_spells"),
                 shape=eq.SPELL_SHAPE if self.snow == "drifts_spells" else eq.BURST_SHAPE,
             )
+            scale = self._thaw_scale
+            if scale is not None and self._snow_month % 12:
+                scale = np.roll(scale, -self._snow_month % 12, axis=1)
             self._snow_month += M
             lift = None if p.hill_lift is None else np.where(np.isfinite(p.hill_lift), p.hill_lift, 0.0)
             exposure = eq.snow_exposure(p.elevation, lift)
@@ -1218,7 +1232,7 @@ class Engine:
             excess = np.minimum(self._snow_excess, np.maximum(solid, 0.0) / eq.SNOW_SHELTER)
             bare = np.ascontiguousarray(solid - eq.SNOW_SHELTER * excess, float)
             drift = np.ascontiguousarray(solid + (1.0 - eq.SNOW_SHELTER) * excess, float)
-            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt, self.snow_spare_thaw)
+            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt, self.snow_spare_thaw, scale)
             self._snow_excess = np.where((self._soil > 0)[:, None, None], np.maximum(drift - bare, 0.0), 0.0)
             self.snow_days, self.snow_bare = cover, bare_depth
             delta = p_net - liquid

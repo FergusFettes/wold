@@ -335,7 +335,7 @@ def _spare_thaw(thaw, used, shelter):
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False, drift_melt=1.0, spare_thaw=False):
+def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False, drift_melt=1.0, spare_thaw=False, thaw_scale=None):
     """Time by cell. Only the larger patch can give more than half cover.
 
     Depths on each patch are local mm of water. Only spare_thaw lets bare ground
@@ -345,6 +345,8 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, t
     of fresh snow moved are cell vectors. Relief limits deposition in mm
     water equivalent. Extra thaw is fractional at full exposure.
     """
+    if thaw_scale is not None and thaw_scale.shape != (t.shape[1], 12):
+        raise ValueError("thaw_scale needs 12 months per cell")
     days, noise, rain = weather
     melt, relief, extra_thaw, spread, least = rule
     if (p.shape != t.shape or days.size != len(t) or noise.shape != rain.shape
@@ -359,6 +361,7 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, t
     for j in nb.prange(t.shape[1]):
         bare = drift = 0.0
         for k in range(len(days)):
+            rate = melt if thaw_scale is None else melt * thaw_scale[j, k % 12]
             for d in range(days[k]):
                 temp = t[k, j] + spread * noise[k, d]
                 wet = p[k, j] * rain[k, d]
@@ -370,7 +373,7 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, t
                 )
                 bare += fall - moved
                 drift += fall + moved * (1 - shelter) / shelter
-                thaw = melt * max(temp, 0.0)
+                thaw = rate * max(temp, 0.0)
                 a, b = min(bare, thaw * (1 + extra_thaw * exposure[j])), min(drift, thaw)
                 bare -= a
                 if spare_thaw:
@@ -444,7 +447,7 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0, spare_thaw=False):
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0, spare_thaw=False, thaw_scale=None):
     """Stateful habitat-level daily two-patch snow step for the engine.
 
     `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
@@ -457,6 +460,8 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
         raise ValueError("snow retention requires liquid stores")
     days, noise, rain = weather
     R, P, H, M = p_net.shape
+    if thaw_scale is not None and thaw_scale.shape != (P, 12):
+        raise ValueError("thaw_scale needs 12 months per place")
     spread = DAY_SPREAD
     least = SNOW_LEAST_MM
     shelter = SNOW_SHELTER
@@ -483,6 +488,7 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                 bsum = 0.0
                 tm = tas[r, j, m]
                 pm = p_net[r, j, h, m]
+                rate = mr if thaw_scale is None else mr * thaw_scale[j, m % 12]
                 for d in range(n):
                     temp = tm + spread * noise[m, d]
                     wet = pm * rain[m, d]
@@ -491,7 +497,7 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                     moved = min(fall * tr * loose, shelter * max(0.0, relief - (dr - b)))
                     b += fall - moved
                     dr += fall + moved * (1.0 - shelter) / shelter
-                    th = mr * max(temp, 0.0)
+                    th = rate * max(temp, 0.0)
                     a = min(b, th)
                     c = min(dr, th)
                     b -= a
