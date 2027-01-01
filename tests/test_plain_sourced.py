@@ -25,3 +25,8 @@ def test_rank_matches_all_pairs_including_ties(share):
     differences = depths[:, ~gleyed].ravel() - depths[:, gleyed].reshape(-1, 1)
     expected = (differences > 0).mean() + 0.5 * (differences == 0).mean()
     assert mixed_rank(gravel, shut, gleyed, share) == pytest.approx(expected)
+
+
+def test_missing_pit_depth_cannot_change_the_pairs():
+    with pytest.raises(ValueError, match="finite pit depths"):
+        mixed_rank([0.1, np.nan], [0.8, 0.9], [True, False], 0.65)
