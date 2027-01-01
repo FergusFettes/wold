@@ -193,6 +193,8 @@ def test_timed_spread_on_a_wet_hollow_and_dry_slope(seed):
         )
         assert lost < 1e-7
         assert (bog[:, 0] >= peat.BOG_M).any(axis=0).all()
+        before, after = bog[:2, 0, 0]
+        assert round(100 * (peat.BOG_M - before) / (after - before)) == [4, 20, 19][seed]
         np.testing.assert_array_equal((bog[:, 0] >= peat.BOG_M).argmax(axis=0), [1, arrival])
 
 
@@ -357,19 +359,24 @@ def test_local_establishment_limits_spread_to_time_after_crossing(monkeypatch):
     def climate(age):
         return {k: np.tile(v[:1], (3, 1)) for k, v in _air(age).items()}
 
-    def grow(middle, distance, timed=True):
+    def grow(middle, distance, timed=True, band=0):
         def local(depth, *args, **kwargs):
             return depth + peat.BOG_M * np.array([2, middle, 0])
 
         monkeypatch.setattr(peat, "thicken", local)
         bog, lost = peat.bogs(
             tri, climate, every=100, years=1, spread_parts=3, spread_once=True,
+            start_band=band, warmest=climate(0)["tas"].max() + 1,
             spread_timed=timed, spread_rate=1., spread_step=[1., 20., distance],
         )
         assert lost < 1e-7
         return bog[0, 0, 2]
 
     assert grow(0, 31, timed=False) == peat.BOG_M
+    # One degree below the limit in a two-degree band halves both speeds.
+    # The front has 50 years to cover 25 m, including the first 20 m.
+    assert grow(0, 5, band=2) == peat.BOG_M
+    assert grow(0, 6, band=2) == 0
     assert grow(0, 30) == peat.BOG_M
     assert grow(0, 31) == 0
     # Local growth in the middle reaches the threshold at year 100 or 50.
@@ -380,3 +387,22 @@ def test_local_establishment_limits_spread_to_time_after_crossing(monkeypatch):
     assert grow(2, 51) == 0
     with pytest.raises(ValueError, match="spread_parts"):
         peat.bogs(tri, climate, spread_timed=True)
+
+
+def test_start_band_scales_only_new_bog_litter():
+    pair, climate = _spread_pair()
+    limit = climate(0)["tas"].max() + 1
+
+    def first(band, given):
+        depths, lost = peat.bogs(pair, climate, every=100, years=1, warmest=limit,
+                                 start_band=band, given=given)
+        assert lost < 1e-7
+        return depths[0]
+
+    full = first(0, 0)
+    assert full.max() > 0
+    np.testing.assert_allclose(first(2, 0), full / 2)
+    np.testing.assert_array_equal(first(2, peat.BOG_M), first(0, peat.BOG_M))
+    for band in (-1, np.nan, np.inf, 1):
+        with pytest.raises(ValueError, match="start_band"):
+            peat.bogs(pair, climate, start_band=band)

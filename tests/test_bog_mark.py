@@ -97,3 +97,20 @@ def test_bog_archive_replays_the_capped_runs(capsys):
     bog_starts.replay()
     rows = capsys.readouterr().out.splitlines()
     assert [int(row.split()[-1]) for row in rows if row.startswith("asymp:once:all:cap/")] == [857, 1071, 1286]
+
+
+def test_bog_mark_rejects_incomplete_predictions(tmp_path):
+    import bog_starts
+
+    path = tmp_path / "starts.csv"
+    path.write_text("row,col,arm/0\n1,2,350\n")
+    with pytest.raises(ValueError, match="build squares"):
+        bog_starts._archive(path)
+
+
+def test_bog_start_band_needs_one_summer_limit():
+    import bog_starts
+
+    for extra in ("band1:band2", "band4:unlimited"):
+        with pytest.raises(ValueError, match="start band"):
+            bog_starts._parse("asymp:timed:all:" + extra)
