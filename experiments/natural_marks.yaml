@@ -1,0 +1,28 @@
+issue: 18
+status: building; the marks for a Britain with no spades, drains, forest or gullies. They hold from the round after leak/1's Round 10
+question: "How much more deep peat had each nation before people cut and drained it, on never-ploughed ground outside the lowland fens?"
+not used: "how any Britain scores. Old arms' scores were seen in passing while looking for the slope mark; no number here was set by them"
+marks, % of ground:  # least of the low end, likely of the middle, most of the top
+  England, over 40 cm: {as it is: [1.4, 2.4, 3.4], natural: [1.4, 2.6, 4.7], times: [1.03, 1.17, 1.57]}
+  Wales, over 40 cm: {as it is: [2.5, 3.3, 4.5], natural: [2.5, 3.6, 5.7], times: [1.00, 1.08, 1.26]}
+  Scotland, over 50 cm: {as it is: [20, 23, 28], natural: [20, 25, 35], times: [1.01, 1.08, 1.26]}
+how the ends move: "the least is what is measured and moves the low end; the likely moves the middle; the most is a bound and moves the top alone"
+England's hills alone: "the times are for the hills. 31 % of the mark is on never-ploughed squares (leak_marks.yaml), 65 % of mapped deep peat is inside the Moorland Line (320,570 of 495,829 ha); 48 % is the middle. The rest stays as it is, so lost fen and lowland bog are NOT in the mark"
+sources, by loss:
+  cutting: >
+    MEASURED for the Peak District alone: 6,070 to 10,059 ha of deep peat cut away, about 1 m thick (Ardron 1999); 6,020 to 7,258 without the limestone White Peak. Over the 30,262 ha left there that is 20 to 24 %, or 27 to 33 if 27 % of that mapped peat is under 40 cm, as at the map's checked sites.
+    Least: the Peak alone, 1.9 % of England's upland deep peat. Likely, a GUESS from Ardron's words: 27 % in the Peak and South Pennines, 13 in the Dales, Bowland, Dartmoor, Exmoor and North York Moors, 7 in the North Pennines, Northumberland and Lakes, Cornwall's doubled; 13 % in all. Most, a GUESS: 40 % everywhere.
+    Wales: no area found. Ardron tells of wide cutting, mostly of the surface and not to the mineral soil. 0, 7 and 20 %, all GUESSES.
+    Scotland: 44,923 ha of cuttings seen in 1988, 2.3 %, still mapped as peat; the count is called far too low. 0, 3 and 10 %, GUESSES
+  drains: >
+    share drained: England 15.2 % (48,704 ha), Wales 3.5 (3,176), Scotland 13.5 (the last a flat 27.5 % of modified bog). Loss MEASURED on the Migneint: 535,000 m3 by 430 km of ditches, 1.4 cm over the whole estate, 12 cm in the 9 m strip each touches. Likely 5 cm, for strips 20 m apart, a GUESS.
+    A few cm push only 2 to 16 % of deep peat under the line, by England's 647 building probes
+  gullies: >
+    gullied ground: England 12.8 %, Scotland 14.0, Wales 0.25. Of it 12.5 % is bare (the inventory's) and at most 35 % gully (Bleaklow, the worst; mean depth 2.06 m). Least nought, as some would have come without people
+  forest: "England 10.4 %, Wales 10.6, Scotland 17.1. MEASURED once: 57 cm of 4.35 m gone in 50 years, 13 % (Caithness). Least 5 % of the depth and most 30 cm are GUESSES. Much of Scotland's forest was planted near the survey, so its loss is at the high side"
+  Scotland's old 0.76: "dropped. It took 0.3 m off all drained ground, over twice the most and 6 times the likely"
+not counted: "growth lost to drains, fires and grazing (24 % of England's upland deep peat is burnt), which would lift the marks; and bog that began because people cleared the woods, which would lower them"
+how sure: "England's direction is sure, its size is not: nearly all of it is cutting, measured in one district. Wales is a guess from end to end. What would prove it wrong: a count of cut ground in the North Pennines or mid-Wales by Ardron's signs (bank, tracks, mat-grass or purple moor-grass on thin soil)"
+Dartmoor's thinning by slope: >
+  the mark stands at 0.10 to 0.29. It is 0.16 now. A metre cut from all the flat ground would make the natural one 0.11; 0.3 m cut from all the slopes 0.29; both 0.20. Each is far more than can have happened: cuttings are 1,071 ha at most of its 18,694 by air photographs, though old ones hide.
+  Cutting is told of on the flat tops (lowered "several feet") and as thin turf off commons. Ground stripped bare is not among the points, which were set on mapped blanket peat, so the mark says nothing of where peat ends
