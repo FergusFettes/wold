@@ -21,7 +21,9 @@ INTEGRATION_SNOW = {"snow": "drifts_wet", "snow_transfer": 0.7}
 TRANSFERS = (w.SNOW_TRANSFER, INTEGRATION_SNOW["snow_transfer"])
 
 
-def grid(folder, tapered_transfer=None, *, drift_melt=None):
+def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False):
+    if sum((tapered_transfer is not None, drift_melt is not None, spare_thaw)) > 1:
+        raise ValueError("choose one grid trial at a time")
     with np.load(folder / "haduk_5km_build.npz") as f:
         allowed = {
             r["square_100km"]
@@ -55,7 +57,7 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None):
             *(("drifts_wet", x) for x in (*TRANSFERS, 0.65, 0.75)),
         ]
     )
-    if drift_melt is not None:
+    if drift_melt is not None or spare_thaw:
         arms = [("drifts_wet", INTEGRATION_SNOW["snow_transfer"])]
     for seed in range(3):
         for name, transfer in arms:
@@ -66,7 +68,7 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None):
                 bursts=name == "drifts_bursts",
             )
             cover, liquid, store = w.snow_patches(
-                t, p, transfer * exposure, exposure, weather, rule, taper, 1.0 if drift_melt is None else drift_melt
+                t, p, transfer * exposure, exposure, weather, rule, taper, 1.0 if drift_melt is None else drift_melt, spare_thaw
             )
             np.testing.assert_allclose(
                 (p - liquid).sum(0), store[-1], atol=1e-7, rtol=0
@@ -140,7 +142,7 @@ def persistence(folder):
     print("wet after wet", len(stations), np.mean(stations, axis=0))
 
 
-def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0):
+def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare_thaw=False):
     arms = (
         [(tapered_transfer, False), (tapered_transfer, True)]
         if tapered_transfer is not None
@@ -228,7 +230,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0):
                         np.array([True]),
                         weather,
                         taper,
-                        drift_melt=drift_melt,
+                        drift_melt=drift_melt, spare_thaw=spare_thaw,
                     )
                     counts = cover.ravel()[ok]
                     cm = np.average(depth.ravel()[ok], weights=counts) * 100 / DENSITY
@@ -255,6 +257,11 @@ if __name__ == "__main__":
     if mode == "taper":
         grid(folder, transfer)
         stations(folder, transfer)
+    elif mode == "spare":
+        grid(folder, spare_thaw=True)
+        engine_basins(basins, seasonal=flows, trials=[(INTEGRATION_SNOW["snow_transfer"], w.SNOW_RELIEF_MM)], spare_thaw=True)
+    elif mode == "spare_stations":
+        stations(folder, spare_thaw=True)
     elif mode == "hollow_stations":
         stations(folder, drift_melt=float(sys.argv[3]))
     elif mode == "hollows":
