@@ -1,3 +1,4 @@
+COUNT (no peat read)
   hollow, % of ground as it is: Scotland 7.2, Wales 3.7, England 5.4; at like water and slope: Scotland 7.2 (6.3 to 8.1), Wales 5.4 (4.4 to 6.2), England 5.2 (4.6 to 5.9); Wales over Scotland 0.75 (0.63 to 0.82); 100 % of Scotland's squares have likes in both
   fed, % of ground as it is: Scotland 6.3, Wales 3.4, England 5.0; at like water and slope: Scotland 6.3 (5.4 to 7.2), Wales 5.1 (4.2 to 5.8), England 4.8 (4.2 to 5.5); Wales over Scotland 0.81 (0.68 to 0.89); 100 % of Scotland's squares have likes in both
   shut, % of ground as it is: Scotland 1.4, Wales 0.4, England 0.5; at like water and slope: Scotland 1.4 (1.1 to 1.6), Wales 0.4 (0.3 to 0.6), England 0.5 (0.4 to 0.6); Wales over Scotland 0.32 (0.17 to 0.45); 100 % of Scotland's squares have likes in both
@@ -6,3 +7,33 @@
   1000 to 1500 mm: Scotland 21 (813), 7 (2263), 2 (3642); Wales 16 (70), 6 (506), 2 (938); England 11 (47), 5 (420), 2 (430)
   1500 to 2000 mm: Scotland 19 (204), 6 (907), 2 (2838); Wales 4 (93), 1 (437); England 5 (81), 2 (212)
   2000 to 9000 mm: Scotland 15 (24), 5 (233), 1 (2480); Wales 1 (79); England 1 (301)
+
+MAPS
+  LandIS: 1958 pieces; half the points lie in pieces over 2581 ha; half the pieces are over 223 ha
+  Hutton: 10629 pieces; half the points lie in pieces over 1092 ha; half the pieces are over 92 ha
+
+LOOKS 1 and 2
+  Scotland: 10948 squares; deep peat on hollows 35 (31 to 39), off them 36 (32 to 40); times 0.97 (0.94 to 1.00); of all its deep peat on hollow ground 10 %
+  Wales: 899 squares; deep peat on hollows 16 (9 to 22), off them 11 (6 to 16); times 1.42 (1.26 to 1.59); of all its deep peat on hollow ground 7 %
+  England: 1393 squares; deep peat on hollows 24 (17 to 32), off them 21 (14 to 29); times 1.13 (1.10 to 1.19); of all its deep peat on hollow ground 6 %
+  Scotland's soil map and wold's water, July and slope; 300 draws of 20 km blocks
+  Wales over Scotland, like water, July and slope: 0.40 (0.28 to 0.54); of the gap gone 0 (0 to 0) %
+  Wales over Scotland, and hollows alike: 0.41 (0.28 to 0.55); of the gap gone 3 (0 to 6) %
+  Wales over Scotland, and fed and shut alike, each: 0.40 (0.28 to 0.55); of the gap gone 0 (-1 to 4) %
+  Wales over Scotland, peat off the hollows only: 0.39 (0.28 to 0.52); of the gap gone -2 (-5 to -0) %
+  Wales over Scotland, peat 150 m and more from them: 0.35 (0.23 to 0.49); of the gap gone -14 (-24 to -6) %
+  England over Scotland, like water, July and slope: 1.09 (0.89 to 1.34); of the gap gone 0 (0 to 0) %
+  England over Scotland, and hollows alike: 1.12 (0.91 to 1.36); of the gap gone -28 (-134 to 98) %
+  England over Scotland, and fed and shut alike, each: 1.12 (0.91 to 1.35); of the gap gone -25 (-126 to 90) %
+  England over Scotland, peat off the hollows only: 1.10 (0.89 to 1.32); of the gap gone -4 (-48 to 40) %
+  England over Scotland, peat 150 m and more from them: 1.14 (0.90 to 1.36); of the gap gone -48 (-134 to 111) %
+
+LOOK 3, wet slopes
+  d0031, Scotland: all such 461: mapped 25, grown 38, over by 13 (11 to 16); no hollow 286: mapped 23, grown 36, over by 13 (10 to 16); some 175: mapped 28, grown 41, over by 13 (10 to 17)
+  d0031, Wales: all such 41: mapped 9, grown 50, over by 42 (30 to 57); no hollow 29: mapped 10, grown 52, over by 42 (29 to 60); some 12 squares, too few
+  d0031, England: all such 42: mapped 33, grown 39, over by 6 (6 to 10); no hollow 27: mapped 37, grown 37, over by 0 (-15 to 5); some 15: mapped 26, grown 44, over by 18 (9 to 37)
+  d0031, all: all such 544: mapped 24, grown 39, over by 15 (12 to 18); no hollow 342: mapped 23, grown 37, over by 15 (12 to 18); some 202: mapped 26, grown 41, over by 15 (12 to 19)
+  d0083, Scotland: all such 461: mapped 25, grown 41, over by 16 (14 to 19); no hollow 286: mapped 23, grown 40, over by 17 (14 to 20); some 175: mapped 28, grown 42, over by 15 (11 to 19)
+  d0083, Wales: all such 41: mapped 9, grown 50, over by 41 (31 to 54); no hollow 29: mapped 10, grown 52, over by 42 (31 to 57); some 12 squares, too few
+  d0083, England: all such 42: mapped 33, grown 40, over by 7 (6 to 9); no hollow 27: mapped 37, grown 38, over by 1 (-23 to 5); some 15: mapped 26, grown 43, over by 17 (8 to 37)
+  d0083, all: all such 544: mapped 24, grown 41, over by 17 (15 to 20); no hollow 342: mapped 23, grown 41, over by 18 (15 to 21); some 202: mapped 26, grown 43, over by 16 (13 to 21)

@@ -19,3 +19,19 @@ odds:
   between: {the gap by my model: "0.32 (0.2 to 0.5)", gone with hollows: "4 % (0 to 10)", off the hollows: "2 % (-5 to 8)", carry it: "3 in 100", out: "92 in 100"}
   wet slopes: {hollows do not touch the fault: "93 in 100"}
 limits known before: "no piece of either soil map is meant to show a hollow of a few hectares: on such a map 1 cm is 2.5 km. So the contrast inside squares is blurred, the more where pieces are larger, and the two surveys may blur unlike. The bound above does not lean on the soil maps"
+
+result:  # hollows_scores.txt; rules pushed first in ce27124
+  inside, peat on hollows over off them: {Scotland: "35 and 36 %, 0.97 times (0.94 to 1.00): does not follow", Wales: "16 and 11 %, 1.42 (1.26 to 1.59)", England: "24 and 21 %, 1.13 (1.10 to 1.19)"}
+  between, Wales over Scotland: {like water, July and slope: "0.40 (0.28 to 0.54)", hollows alike too: "0.41 (0.28 to 0.55), 3 % of the gap gone (0 to 6)", fed and shut each: "0 % gone (-1 to 4)", peat off the hollows: "0.39, -2 % (-5 to 0)", 150 m from them: "0.35, -14 % (-24 to -6)"}
+  verdict: "OUT as the main cause, in every arm"
+  England over Scotland, told beside: "1.09 (0.89 to 1.34) at like water, July and slope. By one kind of map Wales alone is short"
+  wet slopes: {all three nations: "544 squares, over by 15 points (12 to 18); 342 without hollows, over by 15 (12 to 18)", Wales: "42 and 42, on 29 squares without", d0083: "17 and 18", verdict: "hollows do not touch the fault"}
+  odds: "right: the gap hardly moves, out, wet slopes untouched, Wales and England inside. Wrong: Scotland's peat was to follow hollows at 1.3 times, so 'all three' failed; the gap is 0.40 by my model where I had 0.32 and leak/3 0.31"
+  limits: "half of Scotland's points lie in map pieces over 1,092 ha, half of those in England and Wales over 2,581; hollows are a few ha. So look 1 cannot show that Scotland's hollows are no peatier than the slopes, only that the map does not say so. The area bound, 6 %, stands without the maps. And 50 m heights miss hollows under some 100 m across"
+
+peat cut in Wales:
+  counted: "nobody, in anything found by six searches, one thesis and two reports read in part"
+  said: "widespread on hilltops in mid-Wales, the Black Mountains and the Brecon Beacons; mostly the surface cut and not down to the soil, and hidden by purple moor grass (Ardron 1999, no area)"
+  small counts: "five places of cutting, no sizes, in 9.5 km2 of east Snowdonia walked by archaeologists (Oxford Archaeology North, 2004-05). One recorded cutting is 25 by 20 m and up to 0.7 m deep (Coflein, from a search summary)"
+  official: "Natural Resources Wales's 2016 sum of gases from its peat has classes for drained and modified bog, and the text never names cutting (report 276)"
+  needed: "three-fold loss means some 1,400 km2 of Wales stripped below 40 cm, if 3.3 % of Wales is deep peat now (natural_marks.yaml). The whole Peak District count is 61 to 101 km2, so 14 to 23 Peak Districts"
