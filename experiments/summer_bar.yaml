@@ -1,0 +1,21 @@
+# England's true share of deep peat on wet hills, then thin_top.py's `who` once more with that as England's bar. Grows nothing. Building squares only, sums only.
+known_before: pits 6 deep for 9.5 by the soil map, borings 89 for 185.1 (wales_alone_scores.txt); wold has 23.8 points of bog on England's 303 squares, the map 20.4; the July order costs England 33 and 32 % of it, the learned order 35 and 31. So this rule was written knowing that an England at under some 0.78 of the soil map lets July pass.
+truth:
+  rule: true share = soil map's share x F, apart for squares of 400 to 1,000 mm and of over 1,000. F is holes of 40 cm over what the soil map foretells at the same spots.
+  grid pits: laid by rule, so no lean. Error the larger of the 20 km blocks' and of the count's own.
+  borings: laid by surveyors. A hole is deep with 40 cm of peat told or a peat soil named, as some logs may stop short. F told five ways, as counted by depth alone; depth or name; each map unit's holes weighed by the unit's area on the hills; holes with one unit within 150 m; holes with more than one. Middle is the middle by ratio of the least and the most, and their spread is added to the error as its 5 to 95 %.
+  together: mean of the logs weighed by error. Low is its 5 % end. High is its 95 % end or the soil map whole, whichever is more. England's own map is told beside them and not used, for the grid pits refused it in round 14.
+  also: borings beside map units, share of holes and of ground on units that are mostly peat, to say which way the surveyors leaned.
+bar:
+  England may lose (wold's bog - true share) / wold's bog, at the low, middle and high. Scotland's stays 19 %. A driver passes if it does so at the middle in both draws; it is called firm only if at the high too.
+  orders: the same as before, none added.
+july:
+  asked: at like water, summer and slope, how much warmer is July in Wales than in Scotland? At like July as well, what has Wales beside Scotland by the map, by wold, and by wold after the July order has run? Where the July order cuts in Scotland, how much peat does the map have there, and in Wales?
+  rule: if wold after the cut still has twice the map's ratio or more at like ground, warm July moves bog from a warmer nation but is not what parts the two.
+odds:
+  F over 1,000 mm between 0.5 and 0.7: 75
+  July passes at the middle: 60
+  the learned order passes at the middle: 55
+  either is firm: 3
+  Wales's July is warmer by 0.3 degrees or more at like water, summer and slope: 65
+  after the cut wold still has twice the map's ratio at like ground: 85
