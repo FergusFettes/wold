@@ -1,0 +1,56 @@
+# How fast does water go down through old Welsh shale and through Millstone Grit country, and through the soil and drift on each? Evidence only: nothing frozen, nothing judged
+question: "wet_clay.yaml (exp/leak-rivals 2511138) needs some 4 mm a day down under Welsh shale and under 2 under grit. Has anyone measured it?"
+answer: "No. Nothing found gives a downward rate for either, in place, at any depth below the soil. No test across the beds was found at all"
+label: building
+credit: "Soil data (c) Cranfield University (LandIS: NSIsite, NSIprofile, NSIfeatures, SOILSERIES, NATMAP, NATMAPassociations, HORIZONhydraulics), Open Licence. Only for looking, never an input to peat through time"
+
+measured:  # mm a day unless said; along = along the beds or broken zones, by pumping
+  shale, Teifi valley bedrock: {value: "transmissivity 0.3 to 1.1 m2 a day; over some 40 m of hole, 7 to 28 along", tests: 3, how: pumping, source: shand2005}
+  old rock, England and Wales: {value: "transmissivity middle 18.7, quarter to three quarters 2.5 to 150 m2 a day", tests: "8 values; the manual says the sites were likely picked by high yield, and gravel may have fed them", how: pumping, source: jones2000}
+  shale soil in till, Pontbren (Cegin subsoil): {value: "18 middle; 2 to 39 by quarters, 2 to 42 for the middle's 95 % range", tests: 18, how: "Guelph and falling head, a few cm across; dye reached drains at 0.75 m in 2 hours", source: frmrc2008}
+  grit, Pennines: {value: "transmissivity middle 26, quarter to three quarters 7 to 80 m2 a day", tests: 81, how: "pumping, on water-supply holes at the edges of the outcrop", source: jones2000}
+  grit sandstone, unbroken: {value: "40 middle, 0.3 to 700", tests: "cores; count not given", how: laboratory, source: abesser2005}
+  red beds, Wales and borders: {value: "transmissivity middle 14.3, quarter to three quarters 4 to 53 m2 a day", tests: 66, how: pumping, source: jones2000}
+  shale beds between the grits: "none; both reports only call them barriers"
+  till or soil on the grit: "none found"
+  cores of Cambrian, Ordovician or Silurian rock: "none exist in the national database, says the manual"
+reckoned, not measured:
+  sound rock, Builth: "of the order of 1; up to 100 where broken (Edmunds 1998, in jones2000)"
+  Afon Dulas, water into shale bedrock: "316 mm a year, 0.9 a day; the source calls it likely too high (Glendining 1981, in robins2002)"
+  Teifi, slow flow to the river: "535 mm a year, 1.5 a day, from a base flow share of 0.54; holds soil and gravel water too (shand2005)"
+  Dee basin, national recharge model: "0.72 on average, 2.91 at most (mansour2014); no check on hard rock"
+  subsoils, by LandIS's formula from texture: "over broken shale (Hafren, Manod, Hiraethog) 73 to 126; over broken grit sandstone (Belmont, Withnell) 67 to 94; in drift (Wilcocks, Cegin) 3 to 7; on soft clay shale (Onecote) 6 to 7. Formula alone, and it ignores cracks"
+
+pits:  # rock_leak.py pits; LandIS 5 km grid, building squares; ranges by drawing 20 km blocks again
+  over 400 mm to spare, soils that are not peat:
+    slowly permeable layer seen, %: {England grit: "48 (35 to 60), 60 pits", Wales old rock: "25 (18 to 32), 171", England old rock: "7 (0 to 18), 27", Wales red beds: "18 (9 to 26), 45"}
+    the same at 6 degrees or less: {England grit: "62 (49 to 74), 40", Wales old rock: "34 (24 to 46), 87"}
+    soil named as over broken rock, %: {England grit: "30 (20 to 40)", Wales old rock: "57 (48 to 64)", England old rock: "63 (55 to 75)"}
+  cool and wet, 600 to 1,500 mm, warmest month to 14.5: {England grit: "22 (0 to 42), 18 pits", Wales old rock: "24 (11 to 38), 38", reading: "no difference where it matters; but half the grit pits there are peat, which hides the ground below"}
+  peat soil in that band, %: {England grit: "51 (40 to 62), 37 pits", Wales old rock: "24 (15 to 32), 50"}
+map:  # rock_leak.py map; deep peat by the soil map at the middle of every open square in that same band
+  England grit: {all: "59 (51 to 65), 1,503 squares", under 4 deg: 79, 4 to 8: 66, over 8: 41}
+  England old rock: {all: "15 (11 to 19), 607 squares", under 4 deg: 15, 4 to 8: 12, over 8: 15}
+  Wales old rock: {all: "12 (9 to 14), 2,736 squares", under 4 deg: 25, 4 to 8: 17, over 8: 7}
+  Wales red beds: {all: "7 (3 to 12), 384 squares"}
+  Wales grit: {all: "6 (0 to 9), 47 squares in 8 blocks"}
+  reading: "the gap is not between nations: England's own old rock has as little as Wales's. Nor is it grit as such: Wales's few grit squares have little too. It is the Pennine grit country"
+  scope: "the soil map was never dealt into halves, and this read it on all squares not sealed, so on squares outside wold's building set as well. Sums alone"
+
+other reasons, needed some 4 to 8 times:
+  cutting, drains, gullies, forest: "at most 1.26 times in Wales (natural_marks.yaml)"
+  anything by nation, farming or law: "England's old rock is as bare, so a Welsh habit cannot be the whole cause"
+  till: "mapped on 8 % of cool wet grit squares, 9 of Welsh and 27 of English old rock: wrong way round. But peat hides till on the grit map"
+  climate: "squares alike in yearly water and warmest month; snow and frost not looked at on their own"
+  slope: "at 4 to 8 degrees still 66 against 17 and 12; flat tops inside a square not seen"
+  pipes: "every one of 160 British blanket bogs surveyed had them (Holden 2005, summary only); no count by rock"
+  richer water, grazing: "no source found that sizes either by rock"
+
+sources:
+  jones2000: "Jones and others 2000, minor aquifers manual, BGS WD/00/04, NORA 12663; read in part"
+  shand2005: "Shand and others 2005, CR/05/034N, NORA 3550; read in part"
+  abesser2005: "Abesser and others 2005, CR/05/015N, NORA 3551; read in part"
+  robins2002: "Regional hydrogeological assessment of Wales, NORA 8809; read in part"
+  frmrc2008: "FRMRC report UR16, NORA 5890; read in part"
+  mansour2014: "Mansour and Hughes 2014, OR/14/018, NORA 507537; read in part"
+  licence: "BGS, UKRI and FRMRC reports: open to read, copyright kept; figures quoted with credit"

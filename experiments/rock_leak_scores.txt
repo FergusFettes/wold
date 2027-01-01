@@ -1,0 +1,90 @@
+water to spare 600 to 1,500 mm, warmest month to 14.5: deep peat, % of ground, by the soil map at each square's middle
+  England, millstone_grit: 1503 squares in 25 blocks: 59 (51 to 65); 0 to 4 deg 79 (70 to 88), 179; 4 to 8 deg 66 (56 to 74), 802; 8 to 90 deg 41 (34 to 47), 522; till mapped on 8
+  England, older_hard_rock: 607 squares in 21 blocks: 15 (11 to 19); 0 to 4 deg 15 (7 to 20), 20; 4 to 8 deg 12 (7 to 20), 164; 8 to 90 deg 15 (12 to 20), 423; till mapped on 27
+  Wales, older_hard_rock: 2736 squares in 40 blocks: 12 (9 to 14); 0 to 4 deg 25 (16 to 34), 166; 4 to 8 deg 17 (13 to 22), 1055; 8 to 90 deg 7 (4 to 9), 1515; till mapped on 9
+  Wales, old_red_wales: 384 squares in 7 blocks: 7 (3 to 12); 0 to 4 deg 5 (3 to 9), 32; 4 to 8 deg 7 (3 to 20), 144; 8 to 90 deg 7 (2 to 12), 208; till mapped on 3
+  Wales, millstone_grit: 47 squares in 8 blocks: 6 (0 to 9); 0 to 4 deg 12 (0 to 14), 8; 4 to 8 deg 6 (0 to 8), 36; 8 to 90 deg 0 (0 to 0), 3; till mapped on 13
+2735 building pits, 2734 on open squares of wold's own split
+
+water to spare 400 to 9000 mm, warmest month to 30
+  England, older_hard_rock: 29 pits in 7 blocks; slope 8 deg, to spare 989; peat soil 7 (0 to 12)
+    the 27 not peat: slowly permeable layer seen 7 (0 to 18); grey within 40 cm 19 (9 to 33)
+    by the series named: over broken rock 63 (55 to 75); in drift 11 (5 to 19); over clay or soft mudstone 0 (0 to 0); other 26
+    of them at 6 deg or less, 10: tight 10 (0 to 29); over broken rock 70 (60 to 100)
+    drift mapped: none_mapped 18, till 5, alluvium 2, clayey_till 2, peat 2
+  Wales, older_hard_rock: 190 pits in 32 blocks; slope 6 deg, to spare 827; peat soil 10 (6 to 14)
+    the 171 not peat: slowly permeable layer seen 25 (18 to 32); grey within 40 cm 34 (28 to 40)
+    by the series named: over broken rock 57 (48 to 64); in drift 29 (22 to 37); over clay or soft mudstone 0 (0 to 0); other 14
+    of them at 6 deg or less, 87: tight 34 (24 to 46); over broken rock 44 (34 to 53)
+    drift mapped: none_mapped 152, clayey_till 21, till 8, alluvium 4, peat 3, glaciofluvial_sand_gravel 2
+  England, old_red_wales: 24 pits in 6 blocks; slope 5 deg, to spare 689; peat soil 0 (0 to 0)
+    the 24 not peat: slowly permeable layer seen 0 (0 to 0); grey within 40 cm 25 (8 to 44)
+    by the series named: over broken rock 58 (39 to 72); in drift 33 (19 to 53); over clay or soft mudstone 0 (0 to 0); other 8
+    of them at 6 deg or less, 19: tight 0 (0 to 0); over broken rock 63 (36 to 78)
+    drift mapped: none_mapped 18, alluvium 2, clayey_till 2, peat 1, river_terrace 1
+  Wales, old_red_wales: 46 pits in 14 blocks; slope 5 deg, to spare 646; peat soil 2 (0 to 5)
+    the 45 not peat: slowly permeable layer seen 18 (9 to 26); grey within 40 cm 18 (7 to 31)
+    by the series named: over broken rock 42 (30 to 56); in drift 38 (24 to 52); over clay or soft mudstone 2 (0 to 5); other 18
+    of them at 6 deg or less, 30: tight 17 (7 to 27); over broken rock 43 (28 to 61)
+    drift mapped: none_mapped 42, clayey_till 2, alluvium 1, glaciofluvial_sand_gravel 1
+  England, millstone_grit: 81 pits in 18 blocks; slope 4 deg, to spare 703; peat soil 26 (16 to 37)
+    the 60 not peat: slowly permeable layer seen 48 (35 to 60); grey within 40 cm 73 (61 to 83)
+    by the series named: over broken rock 30 (20 to 40); in drift 43 (34 to 53); over clay or soft mudstone 2 (0 to 5); other 25
+    of them at 6 deg or less, 40: tight 62 (49 to 74); over broken rock 20 (10 to 29)
+    drift mapped: none_mapped 31, peat 22, clayey_till 21, till 5, alluvium 2
+  Wales, millstone_grit: 11 pits in 7 blocks; slope 5 deg, to spare 692; peat soil 0 (0 to 0)
+    the 11 not peat: slowly permeable layer seen 18 (0 to 27); grey within 40 cm 36 (22 to 56)
+    by the series named: over broken rock 55 (29 to 71); in drift 36 (22 to 56); over clay or soft mudstone 0 (0 to 0); other 9
+    of them at 6 deg or less, 8: tight 25 (0 to 40); over broken rock 50 (29 to 71)
+    drift mapped: none_mapped 7, clayey_till 4
+
+water to spare 600 to 1500 mm, warmest month to 14.5
+  England, older_hard_rock: 4 pits, too few
+  Wales, older_hard_rock: 50 pits in 14 blocks; slope 8 deg, to spare 982; peat soil 24 (15 to 32)
+    the 38 not peat: slowly permeable layer seen 24 (11 to 38); grey within 40 cm 45 (32 to 56)
+    by the series named: over broken rock 61 (47 to 72); in drift 29 (17 to 42); over clay or soft mudstone 0 (0 to 0); other 11
+    of them at 6 deg or less, 14: tight 43 (18 to 71); over broken rock 36 (18 to 50)
+    drift mapped: none_mapped 41, clayey_till 5, peat 3, till 1
+  England, old_red_wales: 3 pits, too few
+  Wales, old_red_wales: 8 pits in 3 blocks; slope 12 deg, to spare 905; peat soil 12 (0 to 33)
+    the 7 not peat: slowly permeable layer seen 14 (0 to 40); grey within 40 cm 14 (0 to 22)
+    by the series named: over broken rock 57 (20 to 83); in drift 0 (0 to 0); over clay or soft mudstone 0 (0 to 0); other 43
+    drift mapped: none_mapped 8
+  England, millstone_grit: 37 pits in 11 blocks; slope 4 deg, to spare 934; peat soil 51 (40 to 62)
+    the 18 not peat: slowly permeable layer seen 22 (0 to 42); grey within 40 cm 61 (38 to 83)
+    by the series named: over broken rock 61 (44 to 80); in drift 17 (6 to 25); over clay or soft mudstone 0 (0 to 0); other 22
+    of them at 6 deg or less, 8: tight 25 (0 to 50); over broken rock 50 (0 to 75)
+    drift mapped: peat 21, none_mapped 12, clayey_till 2, till 2
+  Wales, millstone_grit: 2 pits, too few
+
+water to spare 600 to 9000 mm, warmest month to 30
+  England, older_hard_rock: 27 pits in 6 blocks; slope 8 deg, to spare 1054; peat soil 7 (0 to 12)
+    the 25 not peat: slowly permeable layer seen 8 (0 to 20); grey within 40 cm 20 (9 to 38)
+    by the series named: over broken rock 60 (53 to 70); in drift 12 (6 to 21); over clay or soft mudstone 0 (0 to 0); other 28
+    of them at 6 deg or less, 10: tight 10 (0 to 29); over broken rock 70 (60 to 100)
+    drift mapped: none_mapped 17, till 5, clayey_till 2, peat 2, alluvium 1
+  Wales, older_hard_rock: 158 pits in 24 blocks; slope 6 deg, to spare 917; peat soil 12 (8 to 16)
+    the 139 not peat: slowly permeable layer seen 25 (18 to 33); grey within 40 cm 37 (30 to 44)
+    by the series named: over broken rock 58 (48 to 65); in drift 27 (20 to 35); over clay or soft mudstone 0 (0 to 0); other 15
+    of them at 6 deg or less, 70: tight 37 (26 to 49); over broken rock 40 (29 to 51)
+    drift mapped: none_mapped 127, clayey_till 16, till 7, alluvium 3, peat 3, glaciofluvial_sand_gravel 2
+  England, old_red_wales: 14 pits in 4 blocks; slope 4 deg, to spare 830; peat soil 0 (0 to 0)
+    the 14 not peat: slowly permeable layer seen 0 (0 to 0); grey within 40 cm 36 (14 to 100)
+    by the series named: over broken rock 57 (0 to 75); in drift 43 (25 to 100); over clay or soft mudstone 0 (0 to 0); other 0
+    of them at 6 deg or less, 13: tight 0 (0 to 0); over broken rock 62 (0 to 80)
+    drift mapped: none_mapped 9, clayey_till 2, alluvium 1, peat 1, river_terrace 1
+  Wales, old_red_wales: 26 pits in 9 blocks; slope 6 deg, to spare 871; peat soil 4 (0 to 9)
+    the 25 not peat: slowly permeable layer seen 20 (8 to 33); grey within 40 cm 32 (15 to 52)
+    by the series named: over broken rock 40 (21 to 61); in drift 44 (22 to 66); over clay or soft mudstone 0 (0 to 0); other 16
+    of them at 6 deg or less, 14: tight 21 (0 to 40); over broken rock 36 (14 to 62)
+    drift mapped: none_mapped 24, alluvium 1, clayey_till 1
+  England, millstone_grit: 53 pits in 13 blocks; slope 4 deg, to spare 869; peat soil 38 (25 to 51)
+    the 33 not peat: slowly permeable layer seen 39 (18 to 55); grey within 40 cm 70 (48 to 85)
+    by the series named: over broken rock 42 (31 to 55); in drift 30 (20 to 39); over clay or soft mudstone 0 (0 to 0); other 27
+    of them at 6 deg or less, 19: tight 53 (31 to 68); over broken rock 26 (8 to 42)
+    drift mapped: peat 22, none_mapped 17, clayey_till 8, till 4, alluvium 2
+  Wales, millstone_grit: 7 pits in 5 blocks; slope 3 deg, to spare 1203; peat soil 0 (0 to 0)
+    the 7 not peat: slowly permeable layer seen 14 (0 to 27); grey within 40 cm 43 (20 to 80)
+    by the series named: over broken rock 57 (20 to 80); in drift 29 (0 to 57); over clay or soft mudstone 0 (0 to 0); other 14
+    of them at 6 deg or less, 6: tight 17 (0 to 38); over broken rock 50 (20 to 80)
+    drift mapped: none_mapped 4, clayey_till 3
