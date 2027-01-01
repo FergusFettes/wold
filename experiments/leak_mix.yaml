@@ -1,0 +1,44 @@
+issue: 18
+status: building
+question: "Is it a fault to give all ground the same leak? If leaks vary from spot to spot, a square's bog is a weighted sum of arms. Is there any mix, the same for all Britain, that gives each nation its deep bog?"
+seen before this was written: "R0, R1 and R2 at 0.4, 0.7 and 1.2 (reading_scores.txt). No other leak, and no mix"
+arms: "R2 of reading.yaml, seed 0, at 0.1, 0.2, 2.4, 4.8 and 9.6 mm a day, beside 0.4, 0.7 and 1.2"
+what a mix is: "each spot of a square has its own leak by lot, and no water passes between spots. So a square's share of deep bog is the sum of the arms' shares by weight"
+
+the sourced mix, fixed here:
+  tight ground: >
+    0.08, 0.6 and 1.2 mm a day as the 5, 50 and 95 % points, by straight lines in the log: what the 57 undrained clay places leave (error_bars.yaml). That range says how unsure one leak for all those places is, and not how places differ; no source gives the second, so it is taken for it. A GUESS in that.
+    Beside it, a gley's 0.1, 0.3, 1 (2-evidence.md; Mulqueen's 0.1 to 1)
+  free ground: "1.75, 3.9 and 9.45 as the same points. 3.9 is one rooted podzol's year at Llyn Brianne, rain less what the trees took, so it is the least that soil can pass and no limit. It sets and never judges. 1.75 and 9.45 are leak_map.yaml's flows under gravel and sand, by rivers, from a fit that failed its mark"
+  weight of tight ground: >
+    0.39. Building pits of England and Wales have a slowly permeable layer in 54 % of 1,228 on ground named tight and 24 % of 1,303 on other ground (wet_layer.yaml; Data originated from the Cranfield University, Land Information System LandIS Portal, NSIfeatures, NSIsite, as Public Data 2026, subject to the Open Licence): 976 of 2,531.
+    NOTHING sources it for Scotland, where no pit is open. So it is a range besides, 0.24 to 0.61: other ground's pits, to the 0.61 of Scotland's hill soils that its map calls held (hill_ground.yaml), which leans on rain as well as on the floor
+  another, whole: "one log-normal, middle 1.1 mm a day, half of it within 2.2 times either way: the rain at which half of Scotland's hill soils are held, in the engine's terms, and its spread (hill_ground.yaml). That map's peat is left out of it"
+  onto the ladder: "the weight of each leak is shared between the two arms on either side by its place between them in the log; under 0.1 goes to 0.1, over 9.6 to 9.6"
+
+the bound:  # a limit on what leaks can do, and no fit to adopt
+  marks: "England 2.3 to 4.5 %, Wales 9 or less, Scotland under 30, the 400 to 700 mm band over 5.2, all at once"
+  how: "a linear problem in eight weights, none under 0, adding up to 1: the least t for which every mark is met when widened by the share t of itself. t of 0 or less: there is a mix. Solved again on each of 400 redraws of 50 km blocks, marks as they stand"
+  the nearest: "its weights, its four amounts, and the least t with each mark left out in turn. Also the least Wales can grow while England has 2.3 and 3.4, and the most England can grow while Wales has 9"
+  two for the third: "the mixes that come nearest two nations' mapped amounts, by the largest error as a share of the mapped; among all that are equally near, the least and most the third nation grows, beside its mapped"
+place and dates:
+  place: "squares half deep on the map that are right in equal amount, squares ranked by their mixed share of deep bog, ties to the wetter; and right and found in one, by ground, which takes shares as they are. Less R0's at like amounts, by a line between its three leaks"
+  dates: "a dated peat is in time if a fifth of its nine squares has bog by its date. In a mix each arm gives yes or no, and two scores are told: the leak shared by the whole neighbourhood, so the arms' scores by weight; and every fifth its own by lot, so 1 less the chance that none has it, which is kind, with 45 draws a place"
+  marks for the sourced mix: "the four amounts above; place less R0's 0 or more"
+
+another growth law, apart: >
+  R2 at 0.7 with the law of exp/leak-rivals at 34e10c5: growth 0.044 a degree of its level at 5, level kept at 7 degrees; litter by plant, never colder than 0. Old peat's rot and the 14.5 degree limit stay as they are. Nothing tuned. It failed one of four marks on cores abroad: a trial, and no candidate.
+  Beside R2 at 0.7: amounts, place, dates, water
+
+forecast:
+  arms, deep % of all, England, Wales, Scotland: "0.1: 24, 5.5, 28, 50; 0.2: 22, 5, 26, 47; 2.4: 7.5, 0.9, 5.5, 19; 4.8: 2, 0.1, 1, 6; 9.6: 0 everywhere"
+  sourced mix: "all 8, England 1.5, Wales 9, Scotland 20, the band 6. FAILS, on England alone. From 0.24 to 0.61 of tight ground England 1.0 to 2.1: never enough"
+  the bound: "NO mix. Wales and England pull apart; Scotland is no longer in the way. The nearest misses by 12 %: England 2.0, Wales 10. With Wales left out there is one. With England at 2.3 Wales grows at least 12. A mix in 20 % of redraws"
+  the nearest mix: "two leaks, 0.1 on two fifths of ground and the freest on the rest: a tight and free world"
+  two for the third: "England and Scotland give Wales 14 to 20 for 4.5; England and Wales give Scotland 18 to 25; Wales and Scotland give England 1 to 2"
+  place: "the sourced mix is even with R0 at like amounts, within 1.5 points; the nearest mix 1 better"
+  dates: "55 shared, 85 by lot"
+  the other law: "all 18, England 3.1, Wales 20, Scotland 42: more in the cold as growth falls off less, place 1 point worse"
+what it says of the missing measurements:
+  no mix: "measured leaks, however many, would not mend wold while one rule of leaks is used for all Britain. What is left is a thing that parts Wales from England"
+  a mix: "the spread of leaks within a square is worth measuring, and above all the share of tight ground"

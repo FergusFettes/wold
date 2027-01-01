@@ -12,7 +12,9 @@ os.environ.setdefault("NUMBA_NUM_THREADS", "1")
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -28,14 +30,24 @@ LEAKS, JUDGED = (0.4, 0.7, 1.2), "R2-0.7"
 READ = {"R0": {}, "R1": {"cap": 0.35}, "R2": {"cap": 0.35, "empty": "months"}}
 ARMS = {f"{r}-{x}": (x, 0, how) for r, how in READ.items() for x in LEAKS}
 ARMS |= {f"{JUDGED}-seed-{s}": (0.7, s, READ["R2"]) for s in (1, 2)} | {f"{JUDGED}-cap-0.5": (0.7, 0, READ["R2"] | {"cap": 0.5}), f"{JUDGED}-by-day": (0.7, 0, {"cap": 0.35, "empty": "time"})}
+ARMS |= {f"R2-{x}": (x, 0, READ["R2"]) for x in (0.1, 0.2, 2.4, 4.8, 9.6)} | {"R2-0.7-cores": (0.7, 0, READ["R2"] | {"by_plant": True})}  # round 6, leak_mix.yaml
 KEPT = ("start", "deep", "year", "season", "summer", "season_read", "left", "empty")
+
+
+@contextmanager
+def cores_law(steep=0.044, tidy=7.0, snow=1e-6):
+    """The growth law of exp/leak-rivals at 34e10c5, leak_rivals_kept.py: growth rises by `steep` a degree of its level at 5, wold's own level kept at `tidy`; litter by plant, and never colder than `snow`. Its water depth is left out."""
+    made, by = peat.made, peat._by_plant
+    with patch.object(peat, "made", lambda t: made(tidy) * np.maximum(1 + steep * (t - 5), 0) / (1 + steep * (tidy - 5))), patch.object(peat, "_by_plant", lambda tas, litter, way: by(np.maximum(tas, snow), litter, way)), patch.object(peat, "MER_BLEUE", np.maximum(peat.MER_BLEUE, snow)):
+        yield
 
 
 def part(job):
     i, k, name = job
     leak, seed, how = ARMS[name]
     v, told = {a: np.full(len(i), float(b)) for a, b in (eb.MIDDLE | {"steady": leak}).items()}, []
-    d = eb.grow(eb.GROUND, i, k, v, np.full(len(i), 1000.0), seed, steps=10, years=10, told=told, **how)
+    with cores_law() if name.endswith("cores") else nullcontext():
+        d = eb.grow(eb.GROUND, i, k, v, np.full(len(i), 1000.0), seed, steps=10, years=10, told=told, **how)
     last = []
     for (m, tas, books), h in zip(told[-10:], d[-11:-1], strict=True):
         foot = np.maximum(how.get("cap", 0.35), h)[:, None]
