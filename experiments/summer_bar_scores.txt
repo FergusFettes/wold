@@ -1,0 +1,46 @@
+England's hills over 1,000 mm to spare
+  NSI: 38 holes, 6 with 40 cm told, 6 with that or a peat soil named, soil map foretells 9.5; F as dug 0.63; middle 0.63, error x1.59
+    on units mostly peat: 11 % of holes, 20 % of ground, deep there 100 %, by the map 98; off them deep 5.9 %, by the map 16.4; soil map at the holes 25 %, over the hills 29 %
+  AUGER: 678 holes, 89 with 40 cm told, 89 with that or a peat soil named, soil map foretells 185.1; F by depth 0.48, depth or name 0.48, weighed by unit 0.47, one unit near 0.57, more than one 0.47; middle 0.52, error x1.70
+    on units mostly peat: 16 % of holes, 20 % of ground, deep there 51 %, by the map 95; off them deep 5.8 %, by the map 14.3; soil map at the holes 27 %, over the hills 29 %
+  together F 0.58 (0.33 to 1.03); high taken 1.03; weight of the pits 0.56
+England's hills, 400 to 1,000 mm
+  NSI: 43 holes, 4 with 40 cm told, 4 with that or a peat soil named, soil map foretells 5.5; F as dug 0.72; middle 0.72, error x2.14
+    on units mostly peat: 14 % of holes, 15 % of ground, deep there 50 %, by the map 83; off them deep 2.7 %, by the map 1.5; soil map at the holes 13 %, over the hills 15 %
+  AUGER: 765 holes, 93 with 40 cm told, 95 with that or a peat soil named, soil map foretells 63.5; F by depth 1.46, depth or name 1.50, weighed by unit 0.97, more than one 1.48; middle 1.20, error x1.46
+    on units mostly peat: 9 % of holes, 15 % of ground, deep there 69 %, by the map 87; off them deep 7.0 %, by the map 0.8; soil map at the holes 8 %, over the hills 15 %
+  together F 1.09 (0.62 to 1.90); high taken 1.90; weight of the pits 0.20
+all 400 mm up: 303 squares; soil map 20.4 %, England's map 33.2; true share low 9.1, middle 16.1, high 28.3
+over 1,000 mm: 126 squares; soil map 28.9 %, England's map 38.5; true share low 9.4, middle 16.7, high 29.7
+d0031: wold has 23.8 points in England; it may lose 62 % at the low, 33 at the middle, -19 at the high
+  steepest fifths: England loses 33 %, Scotland 36; low fails, middle fails, high fails
+  driest summer: England loses 47 %, Scotland 48; low fails, middle fails, high fails
+  warmest July: England loses 33 %, Scotland 14; low passes, middle fails, high fails
+  least water to spare: England loses 48 %, Scotland 44; low fails, middle fails, high fails
+  learned, four things: England loses 35 %, Scotland 11; low passes, middle fails, high fails
+  learned, and height: England loses 33 %, Scotland 1; low passes, middle fails, high fails
+  told by the soil map itself, by square: England loses 9 %, Scotland 7; low passes, middle passes, high fails
+d0083: wold has 24.1 points in England; it may lose 62 % at the low, 33 at the middle, -17 at the high
+  steepest fifths: England loses 31 %, Scotland 38; low fails, middle fails, high fails
+  driest summer: England loses 51 %, Scotland 50; low fails, middle fails, high fails
+  warmest July: England loses 32 %, Scotland 13; low passes, middle passes, high fails
+  least water to spare: England loses 49 %, Scotland 43; low fails, middle fails, high fails
+  learned, four things: England loses 31 %, Scotland 11; low passes, middle passes, high fails
+  learned, and height: England loses 31 %, Scotland 2; low passes, middle passes, high fails
+  told by the soil map itself, by square: England loses 11 %, Scotland 8; low passes, middle passes, high fails
+steepest fifths: fails
+driest summer: fails
+warmest July: fails
+least water to spare: fails
+learned, four things: fails
+learned, and height: fails
+told by the soil map itself, by square: passes
+July: Wales 14.2, Scotland 13.1; Wales over like Scottish ground by water, summer and slope +1.17 (+1.00 to +1.33) degrees
+Wales beside Scotland at like water, summer, slope and July:
+  soil map: 7 % for 18, 0.37 times (0.23 to 0.53)
+  d0031, wold: 32 % for 23, 1.37 times (1.25 to 1.48) ; after the July order, which cuts from 14.0 degrees: 20 % for 14, 1.42 times (1.28 to 1.55)
+    where it cuts: Wales 194 squares of 272, wold 17 %, map 4; England 175 squares of 303, wold 14 %, map 10; Scotland 459 squares of 2043, wold 20 %, map 19
+    left as they are, colder: Wales wold 69 %, map 13; England wold 38 %, map 35; Scotland wold 35 %, map 32
+  d0083, wold: 32 % for 24, 1.32 times (1.21 to 1.49) ; after the July order, which cuts from 14.0 degrees: 20 % for 14, 1.39 times (1.27 to 1.54)
+    where it cuts: Wales 193 squares of 272, wold 17 %, map 4; England 175 squares of 303, wold 14 %, map 10; Scotland 459 squares of 2043, wold 19 %, map 19
+    left as they are, colder: Wales wold 68 %, map 14; England wold 39 %, map 35; Scotland wold 36 %, map 32

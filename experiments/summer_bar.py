@@ -84,6 +84,8 @@ def factor(z, landis, wet, peaty):
         else:
             ways = {"by depth": lambda q: over(q, told), "depth or name": lambda q: over(q, either), "weighed by unit": lambda q: weighed(q, either), "one unit near": lambda q: over(q[one[q]], either), "more than one": lambda q: over(q[~one[q]], either)}
             first = ways["depth or name"]
+        if name == "AUGER":  # a way for which the soil map foretells under one hole tells nothing (added after the first run)
+            ways = {k: v for k, v in ways.items() if not (k == "one unit near" and map_[one].sum() < 1 or k == "more than one" and map_[~one].sum() < 1)}
         f = {k: v(q) for k, v in ways.items()}
         again = np.log([max(first(wa.drawn(block, q, rng)), 0.02) for _ in range(500)])
         deep = (told if name == "NSI" else either).sum()
