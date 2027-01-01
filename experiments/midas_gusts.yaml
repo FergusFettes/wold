@@ -1,0 +1,26 @@
+# Yearly strongest gusts at British lowland MIDAS stations (issue 32).
+# This forecast was committed before any MIDAS test station was delivered to this box or read.
+# Build stations were explored in scratch first (Tier 1, building); that look chose the candidate.
+status: forecast frozen; build results follow in a later commit of this file
+issue: "FergusFettes/wold#32"
+data:
+  source: Met Office MIDAS Open uk-mean-wind-obs, quality-control version 1, dataset version 202607, Open Government Licence v3
+  build_delivery: 110 stations delivered for swarm#49, every one part == "build" in checks/data/midas_split.csv (checked by src_id before a value was read); no test, sealed, Moor House or Cairn Gorm station
+  years: October years (October to September) from hourly reports only (ob_hour_count 1); a year counts when at least 80% of each half-year's hours hold a gust
+  stations: under 250 m, on the wind map (easting to 600 km, northing to 1200 km); hill lift and distance to the sea from OS Terrain 50 and Natural Earth, as in low_gusts.py
+  seen: 50- and 10-year gusts by Gumbel L-moments on the year's strongest gust (hill_pairs.fifty)
+panels: # the same everywhere, build now and test later; the first is the mark panel
+  - 1981-2010 climate (October years 1980-2009), 25 covered years or more. wold's present climate is 1981-2010 for temperature, rain and evaporation, and the wind map is of that age, so gusts are judged on the same years
+  - the same years, 20 or more (fall-back if under ten test stations hold 25)
+  - whole record, 30 or more; whole record, 20 or more; 1999-2024, 20 or more; winters of 1999-2012 beside the NOAA window of low_gusts.yaml
+candidate:
+  rule: storm.fifty_year_gust(x, y, lift, rise=1.10, shelter=0.15), spread unchanged at 0.075; no coast term
+  why: on build, the rise that the whole record asks for is 1.09 and for 1981-2010 it is 1.13, against 1.04 for 1999-2024 alone; 1.10 is the middle of that band. Stations in hollows (a lift under -0.02) ask for about a tenth less wind than the rest; a shelter cap of 0.15 (the trial in low_gusts.yaml) carries that. Residuals show no step with distance to the sea, so the opt-in coast rule is not in the candidate
+forecast: # for the test stations, when the librarian delivers them and orch gives the word
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER test   # reads only part == "test"; sealed is refused
+  marks:
+    - mark panel: the candidate's root mean square log error at 50 years is at most 0.10, below the default's on the same stations, and at least 60% of stations are within 10% at both 10 and 50 years
+    - whole record, 20 years or more: the candidate's root mean square log error at 50 years is at most 0.11 and its count within 10% at both periods is not below the default's
+    - the median yearly spread on the mark panel falls between 0.07 and 0.08
+  expected: the candidate puts between 65% and 80% of stations within 10% at both periods, not every station; on build no tried rule holds every station (the best holds 48 of 66 on the whole record), so the every-station mark of check 5.4 is expected to fail again and stays as written there
+  if_it_fails: the default stays at rise 1.04 with no shelter, the candidate stays an option on the grounds, and the era band (1.04 recent, 1.10 whole record, 1.13 for 1981-2010) is reported beside storm years instead of one number
