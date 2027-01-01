@@ -294,7 +294,7 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
     ratio = [wl.ratios(t, h) for h in range(3)]
     at = {(a, b): n for n, (a, b) in enumerate(p["at"].T)}
     rows = np.array([at[tuple(v)] for v in t.z["at"]])
-    gain, told_ = {}, {}
+    gain, told_, half_ = {}, {}, {}
     for n in p["names"]:
         for share in (0.0, *(f"{s}{a}" for a in (ARMS if n in NEAR else [""]) for s in SHARES)):
             if share:
@@ -308,6 +308,7 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
                 v.append({k: r[h][k] if k != "down" else wl.middle(z["down"][t.nat], bog * (q & t.s.known)[t.r]) for k in wl.KEYS})
             s = [float(wl.joint(v[h], ratio[h])) for h in range(3)]
             gain[n, share], told_[n, share] = s, v[0]
+            half_[n, share] = [q["dates"] for q in v[1:]]
             print(f"  {n}, share {share}: joint {s[0]:.1f}, halves {s[1]:.1f}, {s[2]:.1f}; " + ", ".join(f"{k} {x:.2f}" for k, x in v[0].items()))
     for share, name, who in [(f"{s}{a}", name, who) for a in ARMS for s in SHARES for name, who in {"near": p["names"][:5], "far": p["names"][5:]}.items() if not a or name == "near"]:
         d = np.array([np.subtract(gain[n, 0.0], gain[n, share]) for n in who])
@@ -319,6 +320,9 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
     for a in ARMS:
         for s in SHARES:
             print(f"  share {s}{a}: {[round(float((told_[n, f'{s}{a}']['Wales'] / told_[n, 0.0]['Wales']) / (told_[n, f'{s}{a}']['England'] / told_[n, 0.0]['England'])), 2) for n in NEAR]}")
+    print("told, not judged: dates met, %, on the filter half and the test half; then the joint score of each")
+    for (n, share), q in half_.items():
+        print(f"  {n}, share {share}: {q[0]:.0f}, {q[1]:.0f}; {gain[n, share][1]:.1f}, {gain[n, share][2]:.1f}")
     print("the rival: no water returned, and another leak for the same draw (spread_leak.yaml's saved runs)")
     for n in (v for v in p["names"] if v in sets):
         told = []
