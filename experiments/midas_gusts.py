@@ -372,9 +372,10 @@ def terrain_of(stations: list[dict], keep: Path, *, building=False) -> dict:
     return out
 
 
-def period_rises(rows, references):
+def period_rises(rows, references, *, fit_tail=False):
     """Estimate a common level and a year-matched level outside each target's band."""
     pooled, matched, missing = [], [], []
+    counts = []
     for target in rows:
         donors = [r for r in references if r["reg"] != target["reg"]]
         if not donors:
@@ -391,8 +392,11 @@ def period_rises(rows, references):
         n = len(target["years"])
         # Give years without a reference report the frozen level. Keep every target.
         missing.append(n - int(use.sum()))
-        level = storm.rise_from_peaks(peaks[use], unit) if use.any() else 0.
+        counts.extend(np.isfinite(peaks[use]).sum(axis=1))
+        level = storm.rise_from_peaks(peaks[use], unit, fit_tail=fit_tail) if use.any() else 0.
         matched.append((level * use.sum() + CANDIDATE["rise"] * missing[-1]) / n)
+    if fit_tail:
+        print(f"  minimum reporting stations per covered reference year {min(counts, default=0)}")
     return np.array(pooled), np.array(matched), missing
 
 
@@ -405,8 +409,9 @@ def compare_periods(rows, references):
     o50, o10 = (np.array([r[k] for r in rows]) for k in ("g50", "g10"))
     frozen = unit * CANDIDATE["rise"]
     new = unit * matched
+    tail = unit * period_rises(rows, references, fit_tail=True)[1]
     print(f"  period missing {sum(missing)} of {sum(r['n'] for r in rows)}, rise {matched.min():.4f}-{matched.max():.4f}")
-    for name, p in (("frozen", frozen), ("pooled", unit * pooled), ("matched", new)):
+    for name, p in (("frozen", frozen), ("pooled", unit * pooled), ("matched", new), ("tail", tail)):
         e = errors(p, o50, o10)
         rms10 = np.sqrt(np.mean(np.log(storm.gust(p, .9) / o10) ** 2))
         print(f"  period {name} joint {e.both} rms50/10 {e.rms50:.4f} {rms10:.4f} worst50/10 {e.worst50:.1%} {e.worst10:.1%}")
@@ -414,16 +419,21 @@ def compare_periods(rows, references):
         a, b = (abs(np.log(p[i] / o50[i])) for p in (frozen, new))
         c, d = (abs(np.log(storm.gust(p[i], .9) / o10[i])) for p in (frozen, new))
         print(f"  matched {r['name']} missing {missing[i]} change in absolute log error 50/10 {b-a:+.4f} {d-c:+.4f}")
+    compare_levels(rows, frozen, new, o50, o10, "period")
+    compare_levels(rows, new, tail, o50, o10, "tail")
+
+
+def compare_levels(rows, frozen, new, o50, o10, label):
     bands = np.array([r["reg"] for r in rows])
     for band in np.unique(bands):
         keep = bands != band
         if keep.any():
             old, after = (errors(p[keep], o50[keep], o10[keep]) for p in (frozen, new))
-            print(f"  period excluding {band} joint {after.both-old.both:+d} rms50 {after.rms50-old.rms50:+.4f}")
+            print(f"  {label} excluding {band} joint {after.both-old.both:+d} rms50 {after.rms50-old.rms50:+.4f}")
     for seed in (42, 43, 44):
         idx = np.random.default_rng(seed).integers(len(rows), size=(2000, len(rows)))
         before, after = (np.sqrt(np.mean(np.log(p[idx] / o50[idx]) ** 2, axis=1)) for p in (frozen, new))
-        print(f"  period seed {seed} delta rms50 p05/50/95", np.quantile(after - before, [.05, .5, .95]))
+        print(f"  {label} seed {seed} delta rms50 p05/50/95", np.quantile(after - before, [.05, .5, .95]))
 
 
 def main(folder: Path, part: str) -> None:

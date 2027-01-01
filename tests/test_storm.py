@@ -106,3 +106,15 @@ def test_rise_from_peaks_weights_years_equally():
 def test_rise_refuses_empty_years_and_bad_gusts(peaks, unit):
     with pytest.raises(ValueError):
         storm.rise_from_peaks(peaks, unit)
+
+
+def test_tail_fit_uses_common_stations_then_equal_year_pairs():
+    # Pair differences are (.2 + .4)/2, .6 and .4. The last site
+    # contributes to the annual mean only, as it reports just once.
+    peaks = [[10, 20, 60], [12, 28, np.nan], [16, np.nan, np.nan]]
+    mean = np.mean([4 / 3, 1.3, 1.6])
+    scale = np.mean([.3, .6, .4]) / (2 * np.log(2))
+    expected = mean + scale * (-np.log(-np.log(.98)) - np.euler_gamma)
+    assert storm.rise_from_peaks(peaks, [10, 20, 30], fit_tail=True) == pytest.approx(expected)
+    with pytest.raises(ValueError, match="two years"):
+        storm.rise_from_peaks([[10, np.nan], [np.nan, 20]], [10, 20], fit_tail=True)
