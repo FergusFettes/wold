@@ -427,3 +427,51 @@ def test_wet_spread_needs_parts_and_valid_factor():
     for factor in (0.5, np.nan, np.inf, 2):
         with pytest.raises(ValueError, match="spread_wet"):
             peat.bogs(pair, climate, spread_wet=factor)
+
+
+@pytest.mark.parametrize("retreat", [-1, np.nan, np.inf, 1])
+def test_retreat_needs_single_arrival_and_finite_nonnegative_rate(retreat):
+    pair, climate = _spread_pair()
+    with pytest.raises(ValueError, match="spread_retreat"):
+        peat.bogs(pair, climate, spread_parts=2, spread_step=1, spread_rate=1,
+                  spread_once=retreat != 1, spread_retreat=retreat)
+
+
+def test_dry_receiver_loses_distance_without_debt(monkeypatch):
+    pair, climate = _spread_pair()
+    # 100 m ahead, then two dry centuries at -50 m each, then wet again.
+    # The dry source must have no effect on the receiving part's speed.
+    original = peat.Engine.year
+
+    def year(engine, weather):
+        result = original(engine, weather)
+        result["water_depth"][:, 0] = 1
+        result["water_depth"][:, 1] = next(receiver, 0)
+        return result
+
+    def source_only(depth, *args, **kwargs):
+        return np.broadcast_to([peat.BOG_M, 0.], depth.shape).copy()
+
+    monkeypatch.setattr(peat.Engine, "year", year)
+    monkeypatch.setattr(peat, "thicken", source_only)
+    for retreat, arrival in [(0, 1), (.5, 4), (1, 4)]:
+        receiver = iter([0, 1, 1])
+        bog, loss = peat.bogs(pair, climate, every=100, years=1, spread_parts=2,
+                              spread_step=150, spread_rate=1, spread_once=True,
+                              spread_retreat=retreat)
+        assert loss < 1e-7
+        np.testing.assert_array_equal(np.flatnonzero(bog[:, 0, 1]), [arrival])
+
+
+def test_retreat_on_dry_slope_with_modelled_water():
+    pair, climate = _spread_pair()
+    options = dict(every=100, years=4, side_k=peat.HILL_K, clogs=peat.CLOG_ASYMP_YR,
+                   clog_ratio=peat.CLOG_RATIO, spread_parts=2, spread_rate=.05,
+                   spread_step=50., spread_once=True, spread_timed=True)
+    # Count only the receiving slope for spread_wet. The source grows locally.
+    for wet, retreat, arrival in [(1, 0, 11), (2, 0, 21), (1, .5, None), (1, 1, None)]:
+        bog, lost = peat.bogs(pair, climate, spread_on=[False, True], spread_wet=wet, spread_retreat=retreat, **options)
+        assert lost < 1e-7
+        assert (bog[:, 0, 0] >= peat.BOG_M).any()
+        hits = np.flatnonzero(bog[:, 0, 1] >= peat.BOG_M)
+        assert (hits[0] if hits.size else None) == arrival

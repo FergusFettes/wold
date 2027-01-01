@@ -6,6 +6,7 @@ uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEED
     bases restricts growth to build date neighbourhoods. Append :years4 for four weather years
     per century or :band1, :band2 or :band4 for a slower start near the summer limit (degrees C).
     Append :wet2 or :wet4 to vary the distance to cross with local wetness.
+    Append :retreat0.5 or :retreat1 for half or full retreat in dry years.
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
 uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
@@ -87,10 +88,13 @@ def _parse(arm: str):
     wet = [a for a in extra if a.startswith("wet")]
     if len(wet) > 1 or (wet and spread == "off"):
         raise ValueError("Choose one wetness factor with spread enabled")
+    retreat = [a for a in extra if a.startswith("retreat")]
+    if len(retreat) > 1 or (retreat and spread not in ("once", "timed")):
+        raise ValueError("Choose one retreat rate with single arrival")
     bp = "bp" in extra
     ds = "ds" in extra
     assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "band1", "band2", "band4", "years4", "wet2", "wet4"}
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "band1", "band2", "band4", "years4", "wet2", "wet4", "retreat0.5", "retreat1"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -234,6 +238,7 @@ def _one(args):
         seed=seed,
         washes=peat.WASHED,
         warmest=_warmest(arm),
+        spread_retreat=next((float(a[7:]) for a in arm.split(":") if a.startswith("retreat")), 0.),
         spread_wet=next((float(a[3:]) for a in arm.split(":") if a.startswith("wet")), 1.),
         start_band=next((float(a[4:]) for a in arm.split(":") if a.startswith("band")), 0.),
         years=4 if "years4" in arm.split(":") else peat.YEARS,
