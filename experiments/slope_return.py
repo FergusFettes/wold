@@ -5,7 +5,10 @@ uv run --with scikit-learn python experiments/slope_return.py prove RANGE       
 uv run --with scikit-learn python experiments/slope_return.py draws RANGE KEPT               the ten draws and the ground
 uv run --with scikit-learn python experiments/slope_return.py grow RANGE KEPT CORES          each at shares of a half and one, and the near five so at twice their leak; nought is on disk from exp/leak-range
 uv run --with scikit-learn python experiments/slope_return.py today RANGE KEPT CORES         water of today under what was grown: rivers and wet ground
-uv run --with scikit-learn python experiments/slope_return.py judge RANGE KEPT RIVALS OUT STORE COUNTRIES TENTHS POINTS"""
+uv run --with scikit-learn python experiments/slope_return.py judge RANGE KEPT RIVALS OUT STORE COUNTRIES TENTHS POINTS
+uv run --with scikit-learn python experiments/slope_return.py seeds RANGE KEPT CORES         ninth round: old leak, shares of nought and a half, on other seeds and on draws the law was not seen on
+uv run --with scikit-learn python experiments/slope_return.py lead RANGE KEPT RIVALS OUT STORE COUNTRIES TENTHS POINTS   its verdict, with the derived mark for dates
+uv run --with scikit-learn python experiments/slope_return.py where RANGE KEPT               whose soils the law wets"""
 
 import contextlib
 import os
@@ -26,6 +29,7 @@ from wold.engine import Engine
 from wold.engine.core import FLUXES
 
 NEAR, SHARES, WAIT = ("c0106", "c0061", "b0058", "c0075", "c0049"), (0.5, 1.0), 20.0
+UNSEEN = ("d0031", "d0083", "d0064")
 ARMS = {"": 1, "-twice": 2}  # the leak against the draw's own: a told arm and the judged one
 TAILS = ("0.0", *(f"{share}{arm}" for arm in ARMS for share in ("0.5", "1.0", "1.0-even")))
 DAYS, STREAM = 30.4375, FLUXES.index("stream")
@@ -103,13 +107,13 @@ def leaking(times):
 
 
 def one(job):
-    u, rows, share, times = job
+    u, rows, share, times, seed = (*job, 0)[:5]
     i, k = rows
     if not share:
         with leaking(times):
-            return wr.one(("kept", u, "", rows, 0))
+            return wr.one(("kept", u, "", rows, seed))
     with leaking(times), patch.object(eb, "Engine", returning(i, eb.GROUND["slope"][i, k], share)):
-        return wr.one(("kept", u, "", rows, 0))
+        return wr.one(("kept", u, "", rows, seed))
 
 
 def prove(folder):
@@ -335,5 +339,96 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
     feet(folder, kept)
 
 
+def lot():
+    return [(n, s) for s in (1, 2, 0) for n in ((*NEAR, *UNSEEN) if s else UNSEEN)]
+
+
+def seeds(folder, kept, cores):
+    p, f, t = plan(kept), Path(folder) / "out", time.time()
+    with np.load(f / "whole-sample.npz") as z:
+        sample = z["at"].T
+    with ProcessPoolExecutor(int(cores), initializer=eb.load, initargs=(str(f / "prepared.npz"),)) as pool:
+        for n, seed in lot():
+            home = f / ("whole" if n in NEAR else "last")
+            u = np.load(home / f"{n}.npz")["u"]
+            for share, at in ((0.0, sample), (0.5, p["at"])):
+                to = Path(kept) / f"lead-{n}-{share}-{seed}.npz"
+                if to.exists():
+                    continue
+                cut = bits(at[0], 24)
+                got = list(pool.map(one, [(u, (at[0][b], at[1][b]), share, 1, seed) for b in cut]))
+                save = {v: np.zeros(at.shape[1], "f4") for v in got[0]}
+                for b, g in zip(cut, got, strict=True):
+                    for v in save:
+                        save[v][b] = g[v]
+                np.savez_compressed(to, u=u, at=at, **save)
+                same = "" if share else f"; deep and start the same to the bit as the draw grown whole: {all((save[v] == np.load(home / f'full-{n}-{seed}.npz')[v][at[0], at[1]]).all() for v in ('deep', 'start'))}"
+                print(f"{to.name} {time.time() - t:.0f} s{same}", flush=True)
+
+
+def lead(folder, kept, rivals, out, store, countries, tenths, points, only=None):
+    import whole_dates as wd
+    import whole_last as wl
+
+    f, p = Path(folder) / "out", plan(kept)
+    t = wl.told([str(f / "prepared.npz"), rivals, out, store, countries, str(f), tenths, str(f / "whole-sample.npz"), str(f / "whole"), points])
+    ratio = [wl.ratios(t, h) for h in range(3)]
+    at = {(a, b): n for n, (a, b) in enumerate(p["at"].T)}
+    rows = np.array([at[tuple(v)] for v in t.z["at"]])
+
+    def marks(z):
+        r, bog = t(z), (z["deep"][t.nat] >= t.cut) * t.z["share"]
+        v = [{k: r[h][k] if k != "down" else wl.middle(z["down"][t.nat], bog * (q & t.s.known)[t.r]) for k in wl.KEYS} for h, q in enumerate(t.halves)]
+        return v, [float(wd.joint(v[h], ratio[h], h)) for h in range(3)]
+
+    falls, rise = {}, {}
+    for n, seed in [(n, 0) for n in NEAR] if only else [*((n, 0) for n in NEAR), *lot()]:
+        if n in NEAR and not seed:
+            a = dict(np.load(f / f"whole/{n}.npz")) | {"down": np.load(f / f"last/down-{n}.npz")["down"]}
+            b = np.load(Path(kept) / f"return-{n}-0.5.npz")
+        else:
+            a, b = (np.load(Path(kept) / f"lead-{n}-{s}-{seed}.npz") for s in (0.0, 0.5))
+        (v, s), (w, q) = marks(a), marks({k: b[k][rows] for k in ("deep", "start", "season", "down")})
+        falls[n, seed], rise[n, seed] = np.subtract(s, q), [w[0][k] / v[0][k] for k in ("England", "Wales")]
+        print(f"  {n}, seed {seed}: joint {s[0]:.1f} to {q[0]:.1f}; halves {s[1]:.1f}, {s[2]:.1f} to {q[1]:.1f}, {q[2]:.1f}; falls {falls[n, seed].round(1).tolist()}; England up {rise[n, seed][0]:.2f} times, Wales {rise[n, seed][1]:.2f}")
+        for lab, x in (("nought", v[0]), ("a half", w[0])):
+            print(f"    {lab}: " + ", ".join(f"{k} {y:.2f}" for k, y in x.items()) + "; most of the score " + ", ".join(f"{k} {float(y):.1f}" for k, y in sorted(wd.squares(x, {}, 0).items(), key=lambda e: -e[1])[:3]))
+    if only:
+        return
+    a = {(n, s): bool(falls[n, s][0] >= 3.8 and (falls[n, s][1:] > 0).all()) for n in ("c0061", "b0058", "c0075") for s in (1, 2)}
+    b = {n: float(np.mean([falls[n, s][0] for s in range(3)])) for n in UNSEEN}
+    c = {n: np.mean([rise[n, s] for s in range(3)], 0) for n in UNSEEN}
+    good = all(a.values()), sum(x >= 3.8 for x in b.values()) >= 2, all(x[0] > x[1] for x in c.values())
+    print(f"(a) {'holds' if good[0] else 'fails'}: {a}")
+    print(f"(b) {'holds' if good[1] else 'fails'}: mean fall { {n: round(x, 1) for n, x in b.items()} }")
+    print(f"(c) {'holds' if good[2] else 'fails'}: England, Wales, mean of seeds { {n: x.round(2).tolist() for n, x in c.items()} }")
+    print("PASSES" if all(good) else "FAILS: the law is dropped for good")
+
+
+def where(folder, kept):
+    """Scotland's building squares: the soils of the squares that the law wets, all wet ground counted, deep peat with it. Old leak, share of a half, seed 0."""
+    p, g = plan(kept), np.load(Path(folder) / "out/prepared.npz")
+    with np.load(Path(kept) / "cold-soils.npz") as z:
+        of, soil = {tuple(v): j for j, v in enumerate(z["at"])}, z["share"][:, :8]
+    i, k = p["at"]
+    j = np.array([of.get(tuple(v), -1) for v in g["at"][i]])
+    on = j >= 0
+    i, k, soil = i[on], k[on], soil[j[on]]
+    mapped = soil[:, [0, 1, 6]].sum(1)
+    bare, deg = mapped < 0.2, np.degrees(np.arctan(g["slope"][i, k]))
+    spare = (g["pr"] - g["sun"])[i].sum(1)
+    names = ("deep peat", "peaty tops", "peat on rock", "mountain", "rock", "free draining", "wet mineral", "other")
+    print(f"{len(np.unique(i))} squares; under a fifth of the square mapped as peat, gley or peaty top: {100 * bare.mean():.0f} % of ground")
+    for n in NEAR:
+        a, b = (np.load(Path(kept) / f"return-today-{n}-{x}.npz")["wet"][on] for x in ("0.0", "0.5"))
+        new = np.maximum(b - a, 0)
+        odd = new * bare
+        kinds = (odd[:, None] * soil).sum(0) / odd.sum()
+        half = lambda x, w: np.interp(0.5, np.cumsum(w[np.argsort(x)]) / w.sum(), np.sort(x))  # noqa: E731
+        print(f"  {n}: ground newly wet {100 * new.mean():.1f} % of all; {100 * odd.sum() / new.sum():.0f} % of it where the map has little wet ground, {100 * (new * (1 - mapped)).sum() / new.sum():.0f} % on soils not mapped wet")
+        print("    soils there: " + ", ".join(f"{names[q]} {100 * kinds[q]:.0f} %" for q in np.argsort(-kinds)[:3]) + "; all such squares: " + ", ".join(f"{names[q]} {100 * soil[bare][:, q].mean():.0f} %" for q in np.argsort(-kinds)[:3]))
+        print(f"    middle slope {half(deg, odd):.1f} degrees for {np.median(deg[bare]):.1f}, rain to spare {half(spare, odd):.0f} mm for {np.median(spare[bare]):.0f}; of it under wold's deep peat {100 * (odd * (np.load(Path(kept) / f'return-today-{n}-0.5.npz')['deep'][on] >= 0.5)).sum() / odd.sum():.0f} %")
+
+
 if __name__ == "__main__":
-    {"prove": prove, "draws": draws, "grow": grow, "today": today, "judge": judge}[sys.argv[1]](*sys.argv[2:])
+    {"seeds": seeds, "lead": lead, "where": where, "prove": prove, "draws": draws, "grow": grow, "today": today, "judge": judge}[sys.argv[1]](*sys.argv[2:])

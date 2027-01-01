@@ -482,3 +482,22 @@ eighth round, results:  # slope_return.py at 260fa12, both arms grown, one weath
     First arm. Right: England 1.3 to 2 in three of five and a little over in two; the far draws. Wrong: a worse score in all five, and Wales up by more than England; England rose 1.5 to 1.8 times, Wales 1.1 to 1.2, c0049 apart
   why twice the leak is not made good: "the reckoning by shares took it that the feet have room. Little is taken: at twice the leak winter flow falls only 0.02 to 0.08 mm a day from a share of 0.5 to 1. INFERRED, room itself was not read"
   limits: "one weather seed; c0106's own fall of 0.9 is nothing. The first arm was named as told before it was grown, so its pass is a lead and not a result. Halves are of the sample, not of all the ground"
+
+ninth round, design and forecast:  # slope_return.py `seeds`, `lead`, `where`. One check of the eighth round's lead. Written before anything in it was grown
+  first: "the wet ground rule has killed this law already. A pass makes it a candidate that misplaces wet ground, not a mend"
+  since the eighth round: "'dates by region' is withdrawn (exp/leak-rivals a3273e9: luck alone parts the halves as far in 17 to 31 %). That feeding does not close the gap counts neither for nor against the law"
+  runs: "old leak, shares 0 and 0.5. c0106, c0061, b0058, c0075, c0049 on seeds 1 and 2; d0031, d0083, d0064 on seeds 0 to 2. Share 0 on the sample alone, and held to the bit against the draws grown whole. No other share or leak"
+  dates: "the derived mark of exp/leak-rivals a80ef0e, by exp/leak-range's whole_dates.py, for both shares: middle and 5 % point 62.7 and 45.5; halves 66.2 and 47.3, 59.2 and 37.9. All else as frozen"
+  the unseen draws are not neutral: "d0031 and d0083 are the two that pass both halves with this mark (exp/leak-range 6fdb24a), at 9 to 11 on all the ground. So a fall of 3.8 is a third or more of all they have to lose"
+  passes if all three hold:
+    a: "c0061, b0058 and c0075 each fall by 3.8 or more on the whole sample and fall on both halves, on seed 1 and on seed 2. That is the eighth round's bar, read as it was then"
+    b: "at least two of the three unseen draws fall by 3.8 or more in the mean of their three seeds"
+    c: "in each of the three unseen draws England rises by a larger factor than Wales, in the mean of the seeds"
+    else: "the law is dropped for good"
+  looked at before this forecast: "seed 0 of the near draws, on disk, with the new mark for dates: falls of 0.8, 14.4, 6.7, 8.2 and -9.5 on the whole sample. The same three clear the bar; b0058's filter half by 1.9 only, and much of its gain is thinning, 0.09 to 0.13"
+  forecast:
+    a: "c0061 and c0075 hold on both seeds. b0058 fails on one of them, as thinning swings by seed. Holds: two in five"
+    b: "d0064 falls by 3 to 8. d0083 rises, as its Wales is too high already; d0031 within 3 of nought, England mended and thinning worse. Holds: one in seven"
+    c: "holds in d0031 and d0064; d0083 in doubt. Holds: three in five"
+    all: "one in twenty"
+  wet feet, told and not judged: "where the law wets ground on seed 0 of the near draws, all wet ground counted: the share of it in Scottish squares with under a fifth mapped as peat, gley or peaty top, and their soils, slope and rain beside all such squares. Scotland only: England's fen map says where wet ground is, not where it is not"
