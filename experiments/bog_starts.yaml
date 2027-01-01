@@ -602,3 +602,68 @@ wet_route:
     Keep dates shut. Next test whether dry years interrupt establishment by
     letting a front lose progress in years when the receiving fifth dries
     below the litter layer, keeping the original distance fixed.
+
+dry_retreat:
+  status: building
+  model_commit: d26914d
+  question: >
+    Can dry years interrupt spread enough to beat the single age without
+    changing the distance between fifths? Keep the timed, single arrival rule.
+    During active travel each wet year advances at the usual rate. Each year
+    with mean water table deeper than 30 cm in the receiving fifth instead
+    loses half or all of one wet year's progress (two priors, no fit).
+    Apply the net rate for the interval, with distance bounded below by zero.
+    This averages the sampled years and cannot distinguish their order.
+    Zero switches the whole rule off, including the pause in dry years.
+  cheap_check: >
+    On the wet hollow and dry slope, seed 0, the timed control reaches
+    the slope in interval 11. Neither retreat rate reaches it.
+  inputs: >
+    Same integration sun PET, single slope, stored till and four weather
+    years per century as wet_route. Input 82186b8e940f, open manifest
+    5ad4ea01b5fa. All 180 build squares, 51 dates at 27 bases in 14 places.
+    Mark 1, seeds 0, 1 and 2 in order. No held dates.
+  commands: |
+    export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    uv run python experiments/bog_starts.py grow IN.npz STORE r.npz 2 0,1,2 asymp:timed:all:years4{,:retreat0.5,:retreat1} bases
+    uv run python experiments/bog_starts.py save IN.npz r.npz r.csv
+    uv run python experiments/bog_starts.py mark BUILD_ONLY.csv r.csv
+  cost: 124 seconds on two CPUs. Water errors below 1e-7 throughout.
+  one_age_years: 2191
+  miss_years:
+    fixed: [2776, 2283, 2239]
+    half: [3020, 2752, 2634]
+    full: [3082, 3202, 2735]
+  paired_minus_fixed_before_rounding:
+    half: [244, 469, 395]
+    full: [305, 919, 496]
+  middle_lead_years:
+    fixed: [381, 726, 1212]
+    half: [331, 726, 1111]
+    full: [331, 726, 1111]
+  random_deals_as_good_percent:
+    fixed: [23.19, 12.30, 4.70]
+    half: [28.35, 27.57, 10.22]
+    full: [29.94, 35.62, 11.47]
+  paired_place_errors_years:
+    order: [8, 9, 11, 13, 14, 15, 17, 19, 22, 25, 27, 31, 32, 34]
+    half:
+      - [1162, -600, 3450, 0, 0, -400, -400, 300, -100, 0, 0, 0, 0, 0]
+      - [775, 1600, 4000, 0, 0, 0, -150, 0, -50, 0, 300, 89, 0, 0]
+      - [650, 800, 3075, 1600, 0, 0, -100, -150, -350, 0, 0, 0, 0, 0]
+    full:
+      - [1300, 200, 3475, 0, 0, -500, -400, 300, -100, 0, 0, 0, 0, 0]
+      - [1250, 2100, 4625, 0, 0, 0, -150, 0, -50, 0, 5000, 89, 0, 0]
+      - [1125, 1700, 3225, 1600, 0, 0, -100, -250, -350, 0, 0, 0, 0, 0]
+  sensitivity: >
+    Drop each 300 km band of mean place northing from zero in turn.
+    Without 300 to 600 km (including place 11), changes are -83, +31,
+    -75 years at half speed and -83, +815, -75 at full speed.
+    Omitting any other band leaves all changes positive. Only full retreat
+    in seed 1 loses a base (one at place 11, scored as zero age).
+  verdict: >
+    Reject both rates. Place 11 alone adds 3075 to 4625 years to its own
+    error. The small reduction in median lead does not improve placement.
+    Annual means can hide long wet spells. Next compare the same timed
+    control with retreat based on the fraction of months below the litter
+    layer, using the same 180 squares and seeds. Keep test dates shut.
