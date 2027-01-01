@@ -1,0 +1,28 @@
+issue: 18
+status: building
+question: "Mapped deep peat falls away on slopes over 7 to 15 degrees and wold's hardly does (4-other-ways.md, sixth round). Is that because the arms let water sideways at 0.81 m a day, the middle of 0.09 to 6?"
+read in the engine before the forecast:  # slope_drain.py drain
+  bare: "`slab_k` acts: speed x 0.35 m x (slope / 2 way + pi^2 x 0.35 / 4 (2 way)^2). At 170 m to a stream, mm a day from a full layer at 0.81, 2 and 6 m a day: 2 degrees 0.03, 0.08, 0.23; 7 degrees 0.10, 0.26, 0.77; 20 degrees 0.31, 0.75, 2.26. The coordinator's sum holds"
+  but: "steep fifths are not 170 m from a stream. By the squares' own ways, 220 m in the middle at 3 to 7 degrees, 125 at 7 to 11, 80 at 11 to 15, 46 at 15 to 25. So at 6 m a day a full bare layer sheds some 0.4, 1.4, 3.1 and 8 mm a day there, and at 0.81 1.1 on the steepest. That is more than spare rain"
+  under peat of 0.1 m or more: "`slab_k` does NOT act. The mineral layer is taken out of the sum: the floor is the foot of the peat, or 0.3 m, and water leaves sideways by loose peat's own law, whatever the soil's speed. With 0.3 m of peat, 170 m, at 2, 7 and 20 degrees: 89, 299, 875 mm a day with water at the top; 3.4, 11.6, 34 at 10 cm; 0.13, 0.45, 1.3 at 20; 0.03, 0.09, 0.26 at 25"
+  so: "peat on a slope sheds much at the top and nothing below 20 cm. Ten times the slope sets the water only 7 cm lower, which is why a bog hardly feels slope. A speed of the soil can keep a bog from starting; it can do nothing to one that stands"
+arms: "R2 of reading.yaml, seed 0: at a leak of 0.7, sideways 2 and 6 m a day beside 0.81; at 0.4, 6; at 0.7, 6 with the cores' growth law as in round 6. Young soil stays 11.66 times as fast at the start. None outside 0.09 to 6"
+judged arm: "6 m a day (HILL_K, Svartberget) at 0.7, wold's present growth law"
+marks:
+  amounts: "England 2.3 to 4.5 %, the 400 to 700 mm band over 5.2, Scotland under 30, Wales 9 or less"
+  place: "squares right, no worse than R0's at like amounts: 0 or more, by a line between R0's three leaks, or beside the nearest in amount where it does not reach"
+  slope: >
+    deep bog at 15 to 25 degrees no more than half of that at 3 to 7, in Scotland and in England and Wales apart. As leak_cold.py has it: shares of each square in classes of slope from tenths of 50 m heights, deep bog laid on them by least squares between 0 and 1;
+    Scotland under 6 degC yearly, England and Wales under 7.5 and never ploughed. wold's present law grows next to nothing in that cold, so where it has under 5 % at 3 to 7 degrees the mark is read on all the nation's judged squares
+  told beside, harder: "the same by the slope of wold's own fifths, which needs no least squares"
+  if it passes: "seeds 1 and 2 before it is called a pass"
+any speed: "if it fails, each amount and the place by a line in the log of speed between 0.81, 2 and 6, and whether a speed meets all marks at once"
+forecast:  # all, England, Wales, Scotland, band
+  judged: "9.5, 1.7, 8, 21, 9. FAILS on England alone. Slope PASSES: 15 to 25 degrees has a fifth of 3 to 7. Place PASSES by 1"
+  2 m a day: "14, 2.6, 14, 32, 12; slope ratio 0.5"
+  6 at 0.4: "12, 2.2, 10, 26, 13"
+  6 with the cores' law: "21, 4, 16, 50, 24; slope PASSES there too, as bogs cannot start"
+  any speed: "none. England leaves its mark before Wales enters its own"
+  dates: "judged 45 % in time, for fast young soil puts the start off"
+  warmth: "under 6 degC still next to none for 30 mapped"
+known when this was written: "the scorer was tried on the saved arms at 0.81 (R0, R2 and the cores' law) before the faster ones were grown. On the squares we can judge, the map itself gives 0.52 at the cold English and Welsh slope mark (136 squares, 0.00 to 0.99), so that mark is weak; R2 at 0.81 already meets both slope marks (0.14 and 0.02), and the cores' law meets neither (0.95 and 0.71)"

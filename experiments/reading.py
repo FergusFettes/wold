@@ -31,6 +31,8 @@ READ = {"R0": {}, "R1": {"cap": 0.35}, "R2": {"cap": 0.35, "empty": "months"}}
 ARMS = {f"{r}-{x}": (x, 0, how) for r, how in READ.items() for x in LEAKS}
 ARMS |= {f"{JUDGED}-seed-{s}": (0.7, s, READ["R2"]) for s in (1, 2)} | {f"{JUDGED}-cap-0.5": (0.7, 0, READ["R2"] | {"cap": 0.5}), f"{JUDGED}-by-day": (0.7, 0, {"cap": 0.35, "empty": "time"})}
 ARMS |= {f"R2-{x}": (x, 0, READ["R2"]) for x in (0.1, 0.2, 2.4, 4.8, 9.6)} | {"R2-0.7-cores": (0.7, 0, READ["R2"] | {"by_plant": True})}  # round 6, leak_mix.yaml
+SIDE6 = READ["R2"] | {"side": 6.0}
+ARMS |= {"R2-0.7-side-2": (0.7, 0, SIDE6 | {"side": 2.0}), "R2-0.7-side-6": (0.7, 0, SIDE6), "R2-0.4-side-6": (0.4, 0, SIDE6), "R2-0.7-side-6-cores": (0.7, 0, SIDE6 | {"by_plant": True}), **{f"R2-0.7-side-6-seed-{s}": (0.7, s, SIDE6) for s in (1, 2)}}  # round 7, slope_drain.yaml
 KEPT = ("start", "deep", "year", "season", "summer", "season_read", "left", "empty")
 
 
@@ -45,7 +47,8 @@ def cores_law(steep=0.044, tidy=7.0, snow=1e-6):
 def part(job):
     i, k, name = job
     leak, seed, how = ARMS[name]
-    v, told = {a: np.full(len(i), float(b)) for a, b in (eb.MIDDLE | {"steady": leak}).items()}, []
+    fast, how = {k: v for k, v in how.items() if k == "side"}, {k: v for k, v in how.items() if k != "side"}
+    v, told = {a: np.full(len(i), float(b)) for a, b in (eb.MIDDLE | {"steady": leak} | fast).items()}, []
     with cores_law() if name.endswith("cores") else nullcontext():
         d = eb.grow(eb.GROUND, i, k, v, np.full(len(i), 1000.0), seed, steps=10, years=10, told=told, **how)
     last = []
