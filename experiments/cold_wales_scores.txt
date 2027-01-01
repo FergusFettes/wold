@@ -22,3 +22,24 @@ England: wold on 134 cold judged squares [38. 39.] %, learned on blocks left out
   England, 838 holes, 22 blocks of 10 km, wold right: says map 0 %, says wold 18 %, says nothing 82 %
   England, 838 holes, 11 blocks of 20 km, map right: says map 14 %, says wold 0 %, says nothing 86 %
   England, 838 holes, 11 blocks of 20 km, wold right: says map 0 %, says wold 0 %, says nothing 100 %
+== look
+Wales: wold on 83 cold judged squares [68.5 67.5] %, learned on blocks left out 61, by square off by 16 points
+England: wold on 134 cold judged squares [38. 39.] %, learned on blocks left out 42, by square off by 25 points
+  Wales, AUGER: 225 holes, 1 more with nothing told; 40 cm told 46, or a peat soil named 47 = 21 %; map 27, wold 53 at the same holes; peat under 40 cm to the foot of the log 16
+    place between map (0) and wold (1): by depth alone -0.25, depth or name -0.24, weighed by unit -0.02, more than one -0.24; by unit 14 % of these hills are deep, map 15, wold 59; units with no hole 19 % of the ground
+    blocks of 5 km (18): deep 11 to 33 %, place -0.51 to -0.06
+    blocks of 10 km (11): deep 9 to 40 %, place -0.58 to 0.02
+    blocks of 20 km (4): deep 8 to 52 %, place -0.61 to 0.05
+    BY THE RULE: map borne out
+    no peat 99 = 44 % (26 to 60); under 10 cm 11 = 5 % (1 to 10); 10 to 40 68 = 30 % (21 to 40); 40 and over 47 = 21 % (11 to 34)
+  Wales, NSI: 11 holes, 0 more with nothing told; 40 cm told 3, or a peat soil named 3 = 27 %; map 18, wold 48 at the same holes; peat under 40 cm to the foot of the log 1
+    no peat 4 = 36 % (18 to 64); under 10 cm 0 = 0 % (0 to 0); 10 to 40 4 = 36 % (18 to 64); 40 and over 3 = 27 % (9 to 55)
+  England, AUGER: 799 holes, 11 more with nothing told; 40 cm told 147, or a peat soil named 147 = 18 %; map 27, wold 42 at the same holes; peat under 40 cm to the foot of the log 62
+    place between map (0) and wold (1): by depth alone -0.59, depth or name -0.59, weighed by unit -2.80, one unit near -0.81, more than one -0.57; by unit 23 % of these hills are deep, map 37, wold 41; units with no hole 13 % of the ground
+    blocks of 5 km (42): deep 14 to 22 %, place -1.71 to -0.10
+    blocks of 10 km (19): deep 14 to 22 %, place -2.06 to 0.02
+    blocks of 20 km (10): deep 13 to 22 %, place -2.12 to 0.27
+    BY THE RULE: map borne out
+    no peat 340 = 43 % (34 to 52); under 10 cm 64 = 8 % (6 to 11); 10 to 40 248 = 31 % (25 to 36); 40 and over 147 = 18 % (14 to 22)
+  England, NSI: 28 holes, 0 more with nothing told; 40 cm told 7, or a peat soil named 7 = 25 %; map 35, wold 41 at the same holes; peat under 40 cm to the foot of the log 1
+    no peat 9 = 32 % (18 to 46); under 10 cm 7 = 25 % (11 to 39); 10 to 40 5 = 18 % (7 to 32); 40 and over 7 = 25 % (11 to 39)

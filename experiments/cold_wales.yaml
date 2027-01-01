@@ -15,3 +15,13 @@ rule:
   else: undecided.
   thin: bare, under 10 cm, 10 to 40, 40 and over, with 5 km blocks. If the map is borne out and half or more of the holes where wold would have bog in excess hold 10 to 40 cm, wold's fault is depth; if most are bare, its fault is having peat at all. In sums, excess is wold's share less the share found deep.
 odds: {map borne out: 65, wold borne out: 4, undecided: 31, a fifth or more with 10 to 40 cm: 60, bare the largest class: 75}
+# After the one look (cold_wales_scores.txt).
+found:
+  Wales: 47 of 225 borings deep, 21 % (11 to 33); map 27, wold 53 at the same holes; place -0.24 (-0.51 to -0.06), every way from -0.25 to -0.02. MAP BORNE OUT. By unit area 14 % of the hills, map 15, wold 59
+  grid pits: 3 of 11, map 18 %, wold 48. Too few to say
+  England, told and not judged: 147 of 799 deep, 18 % (14 to 22); map 27, wold 42. By unit area 23 %, map 37, wold 41
+  any depth, Wales: none 44 %, under 10 cm 5, 10 to 40 30, 40 and over 21. England 43, 8, 31, 18
+  short logs: 16 Welsh holes end in peat under 40 cm. All counted deep they make 28 %, still the map's 27
+not_tested: the borings were partly made for the soil map, so they are no second survey. They are still depths, and wold is wrong at them
+excess: wold is 32 points over at the Welsh holes, and 30 % of holes have thin peat. Sums cannot say how much of the excess lies on them, so the thin part of the rule is not settled
+odds: all three right
