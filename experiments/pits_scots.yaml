@@ -1,0 +1,44 @@
+issue: 18
+status: building; frozen before any pit was fetched, to be read once after exp/leak-range's Round 10 has pushed its chosen Britains
+question: "Do wold's Britains hold as much peat in the top metre of wet Scottish ground as the soil survey found at places it chose blind to peat?"
+data: >
+  National Soil Inventory of Scotland 1978 to 1988, pits on the 10 km crossings, through ISRIC WoSIS (GB-SCT-NSIS1, CC BY 4.0). Dealt by the librarian, nsis-deal-1: the 142 building pits set aside for mean depth, one use.
+  Only those on wet ground are asked for, by number. The other half, test, sealed and holdout pits are never in the query. checks/data/wosis_gb_layers.csv is not read
+wet ground: "the kilometre north-east of the crossing has 700 mm or more of rain over evaporation by the sun, today, by wold's own fields (k_pr less k_sun), as in whole_range.py. 98 of 142"
+numbers: "WoSIS numbers its pits anew with each issue, so the deal's numbers (December 2023) are unknown to the service today. Each wet pit is found by its crossing: 715 of the set there, all on a crossing to 300 m, 98 of 98 wet ones found"
+weight: "a pit weighs as much as the share of its kilometre that is never ploughed (wold's site_fraction, classes past the third). wold's squares are weighed the same, so ploughed ground falls out of both. 94 of the 98 are mostly unploughed"
+a pit's peat, main rule:
+  peat: "a layer with 600 g/kg of organic matter or more. Scotland's carbon-rich soil definitions: peaty layers typically hold over 60 %, humose ones 15 to 35. The survey's own sandy and loamy peat start at 35 % carbon, which is the same 60 %"
+  organic matter or carbon: "organic matter where given, else carbon times 1.724, the survey's own factor. The service states g/kg; if no value of a kind passes 100 it is taken as per cent"
+  depth: "from the top down to the first mineral layer. Peat under more than 10 cm of mineral soil, or under a break of it, is not counted. Between two samples with unsampled ground, the line is halfway"
+  thin tops: "counted as they are from 10 cm, where wold's own peat begins; under 10 cm nought, in pits and in wold"
+  ends in peat: "counts a metre: the survey dug peat to 1 m where it could"
+  cut: "1 m"
+  no value: "takes what the layers on both sides are, or peat if the survey lettered it O; if they differ the pit is not known. A layer inside one that has a value is dropped"
+  nought or not known: "nought needs layers with values and no peat in them. A pit with no layers, no values or no answer is not known: left out of the mean, and the mean is told again with all such pits bare and all a metre"
+  not in WoSIS: "six of the 721, all outside the deal. They stay out"
+two other rules, told beside it: "peat from 350 g/kg, the top of humose; and a pit that ends in peat counts only what was dug, as if rock lay there"
+wold's side: >
+  each Britain regrown on the 98 kilometres, five fifths alike in area, three seeds. By area: mean of the fifths' peat, cut at 1 m. As holes read it: the same with holes scattered round each fifth's depth by 0.62 in the log (Dartmoor's building points),
+  since a mean cut off is more than cut holes averaged
+drained and cut ground: >
+  the pits show what is left. Of Scotland's mapped peat 2.5 % was cut for fuel or gardens; 17 % is under forest, 13.5 % drained and 10 % eroded but not drained, 41 % together (Evans 2017, table 3.2). Taken at the worst as all peat gone from the first and 0.3 m from the second, a GUESS.
+  Not added to the pits; it widens the verdict on one side alone
+verdict, by Britain: "too little if its figure by area is under the 5 to 95 % range of the pits' mean (50 km blocks drawn again). Too much if what holes would find after the worst loss is over it. Else it meets the pits. Not settled if another rule, or the pits not known taken as bare or as a metre, says otherwise"
+the survey and the map: "the librarian: agreement with the map is weak support, as one institute made both; disagreement is to be believed in full"
+what is expected:  # pits_scots.py plan and wold; no pit read
+  error: "1.16 to 1.19 times either side by blocks; 1.13 to 1.15 of it is where in the kilometre the hole fell"
+  worth: "0.68 at 1.2 times and 0.74 at 1.3 (0.64 at 1.15). The loss to drains and spades moves wold's figure by 1.2 to 1.35 times on one side, so 0.74 to 0.80 is fairer. Still over every input on the list (0.90 and more)"
+  c0106: "46 cm by area, 40 as holes read it, 33 after the worst loss"
+  c0075: "34, 30, 23"
+  c0061: "34, 30, 23"
+  the soil map: "35 cm (31 to 39 for peaty tops of 15 to 35 cm, a GUESS): peat on 28 % of the ground, at 86 cm as in England's building probes, and peaty tops on 41 %"
+forecast:
+  pits, main rule: "35 cm, 25 to 45; peat of 10 cm or more in 65 %, a metre in 22 %"
+  the other rules: "from 35 % organic, 2 to 4 cm more; foot as read, 3 to 6 less"
+  not known: "under 10 of 98"
+  verdicts: "all three meet the pits; c0106 the likeliest to be too much. Of the 30 nearest Britains, 30 to 56 cm on the sample, at most the top few are shut out if the pits say 35; about half if they say 25"
+tried: "18 made-up pits, the fetch and the units on 25 pits in Kenya, and the verdict on made-up sets. No Scottish layer has been seen"
+slip: "while the guard was tried, `read` ran: it compared two untracked files with a commit that held neither and saw no difference. It asked for the 98 by the old numbers, which the service does not know, and no layer came back. The guard now wants both files in the commit, byte for byte, and was tried again with the network cut"
+cost: "10 s a seed for each Britain; the look itself under a minute; 1 process"
+to run: "pits_scots.py read RANGE out/pits-scots DEAL FROZEN NAME...   once; it stops if the script or this file differs from the pushed FROZEN commit, or if the pits were read before"

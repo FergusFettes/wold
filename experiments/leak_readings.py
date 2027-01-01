@@ -483,10 +483,27 @@ def worth(folder, rivals, out, store, countries, dartmoor):
         if e != 0.05
     ]
     wider += [("middle start over 7 degrees, 1,000 years", 1000)]
-    cols = [x[j] for j in range(8)] + [x[j] for j in (0, 1, 3, 4, 5, 6, 5)]
+    wider += [
+        (f"Scotland, cut off at 1 m, {e} times", np.log(e)) for e in (1.2, 1.25, 1.4)
+    ]
+    cols = [x[j] for j in range(8)] + [x[j] for j in (0, 1, 3, 4, 5, 6, 5, 4, 4, 4)]
     a = np.array([y[k, 0] for k in asked])
     print(
         f"  {len(gap)} Britains, as good as {w8.sum() ** 2 / (w8**2).sum():.0f}; spread left of deep bog, all peat, middle start; their mean (5 to 95 %)"
+    )
+    o, near = np.argsort(x[4]), np.argsort(gap)[:30]
+    print(
+        "  Scotland's depth cut off at 1 m, cm, 5, 25, 50, 75, 95 %: by nearness "
+        + ", ".join(
+            f"{100 * np.exp(x[4][o][np.searchsorted(np.cumsum(w8[o]) / w8.sum(), v)]):.0f}"
+            for v in (0.05, 0.25, 0.5, 0.75, 0.95)
+        )
+        + "; the 30 nearest "
+        + ", ".join(
+            f"{v:.0f}"
+            for v in 100
+            * np.exp(np.quantile(x[4][near], (0.05, 0.25, 0.5, 0.75, 0.95)))
+        )
     )
     rng = np.random.default_rng(4)
     for (name, e), c in zip(names + wider, cols, strict=True):
