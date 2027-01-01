@@ -21,3 +21,13 @@ forecast:
 before any verdict on all the ground:
   halves, by the sample: "the filter half keeps the same 5, and the test half passes 2 of them: d0031 (12.2, 11.0) and d0083 (13.1, 13.2). d0064 misses on the test half by 1.0 (15.2). None else, by the mark or by the hardest pick; by the strict mark nothing is kept"
   goes on: "d0031, grown in round 11, and d0083, grown now"
+result:  # whole_dates_scores.txt; building; not blind
+  verdict: "two draws pass the filter half, the test half and all the ground on all three seeds: d0031 (12.2, 11.0; 10.7, 11.3, 11.2, chance 0.13 to 0.16) and d0083 (13.1, 13.2; 10.3, 8.9, 10.0, chance 0.18 to 0.26). Both halves of all the ground pass too, 8.4 to 12.2. Neither meets the box"
+  past their ends: "England too low in both, 1.19 to 1.36 %; thinning too weak in d0031 on two seeds of three, 0.31 and 0.32; Wales too high in d0083, 6.3 to 6.7 % where the top, itself a guess, is 5.7"
+  it turns on the mark for dates: "by the strict mark the filter half keeps nothing, and d0031 stands at 38 to 40 and d0083 at 30 to 36 on all the ground. By the old 60 % nothing passed either. By the hardest pick of spot the same two pass. So the pass rests on how much of the scatter of depth inside a fifth is age, which is a guess"
+  d0064: "misses by 1.0 on the test half by the sample (15.2). On all the ground it passes as a whole (8.7 to 10.1) and on both halves (11.3 to 13.3); the path is by the sample, so it stays out"
+  too early: >
+    both fail this told-beside score. All or nearly all of their first bogs at the 14 open building places had begun by 10,000 years ago, 29 % of the oldest bases had. Gap 0.83 to 1.00 and 0.83 to 0.93, 0.71 to 1.00 by the middle fifth, some 2,900 years ahead in the middle.
+    Only 6 of the 14 places have a bog in them at all. Luck gives 0.49 one time in twenty with 14 places, and about 0.66 with 6 against 14 by the usual table. All ten draws grown whole are too early in this way. 51 dates were used where peat_early.py had 43; not looked into
+  frozen: "both, in dartmoor_kept.yaml"
+  forecast: "right: 5 kept, d0031 among two that pass, strict mark nothing, hardest pick the same, box none, all too early. Wrong: d0064 (misses by 1.0), d0083 not foreseen, and the gap is wider than 0.5 to 0.7"
