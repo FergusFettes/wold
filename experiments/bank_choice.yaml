@@ -1,0 +1,48 @@
+status: building
+issue: 11
+base: 6b3ea19
+run: OPENBLAS_NUM_THREADS=1 uv run --with openpyxl python experiments/bank_choice.py LINES RHS
+inputs: >
+  LINES is britain-recorded-3f8ee24f.npz, the recorded network used by 3.3.
+  RHS is rhs_survey_details.zip from the registry (Environment Agency, OGL v3).
+  Only site IDs from build and spent test in checks/data/river_survey.csv
+  qualify. No sealed split. All hits allow a factor of 1.5 either way.
+bankfull:
+  columns: [part, sites, hey_hits, rhs_hits, paired_gain_points, low90, high90]
+  rows:
+    - [build, 983, 491, 622, 13.33, 10.08, 17.06]
+    - [spent, 933, 469, 617, 15.86, 12.24, 19.31]
+  reading: >
+    The fixed RHS fit has seen build. Its earlier spatial cross-validation
+    gave 62.0% against 49.9% (river_width_floods.yaml). See bank_tiles.yaml
+    for what the change would do to ground and water.
+wetted_width:
+  method: >
+    At each site take the two latest distinct dates with HMS class 1 or 2
+    and positive bankfull width, water width and depth. Reject conflicting
+    dimensions on either date. Require latest month and dimensions to match
+    the open row. Apply the same map match as 3.3 and score both the earlier
+    width and the monthly model against the latest width. No nearby-site pairs.
+    The median gap was 855 days (26 to 3617). One pair per site in 15 blocks.
+  before_map_matching: "26/27 build and 8/11 spent agree on water width, 34/38 overall."
+  columns: [sample, sites, repeat_water_hits, repeat_bankfull_hits, repeat_depth_hits, model_water_hits, repeat_minus_model_points, low90, high90]
+  rows:
+    - [build, 23, 23, 20, 15, 17, 26.09, 12.00, 43.75]
+    - [spent, 7, 5, 6, 2, 5, 0.00, -28.57, 28.57]
+    - [pooled, 30, 28, 26, 17, 22, 20.00, 7.41, 33.33]
+    - [both_May_September, 22, 20, 20, 13, 16, 18.18, 5.88, 30.77]
+    - [same_month, 10, 10, 10, 10, 8, 20.00, 0.00, 23.53]
+    - [at_least_365_days, 28, 26, 26, 16, 20, 21.43, 8.00, 35.48]
+    - [exclude_identical_triples, 21, 19, 17, 8, 15, 19.05, 4.35, 38.10]
+  reading: >
+    Agreement was 93.3% (90% interval 83.3 to 100). Nine triples were
+    identical, but excluding those leaves 90.5% (80 to 100). These are
+    unusually easy sites for the monthly model too, with 22/30 against
+    619/983 and 599/933 on the whole open halves in this replay.
+    Repeatability gives no upper bound for predicting a typical width.
+    There is no case here for retiring the 70% mark as beyond the survey.
+    The small selected panel cannot establish national attainability either.
+uncertainty: >
+  Outer limits of three paired 90% intervals from resampling 50 km blocks
+  2000 times each (seeds 1, 2, 3). Fixed predictions. Original scorecard
+  verdicts stand. No fresh confirmation or change to check 3.7.
