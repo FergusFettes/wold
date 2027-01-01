@@ -6,7 +6,7 @@ inputs:
   store: fergusfettes/wold-gb 23e9a5eb5cd941a25aa12329bbcbf856061d435d natural/open, manifest and climate and static tiles checked against release hashes
   weather: 1981–2010 monthly rain less Thornthwaite potential evaporation as in check 2.2, mean slope in degrees from OS Terrain 50
   map: check 2.2, peat on at least half the square, build only, fixed peat_sample.npz (seed 0)
-  credit: England Peat Map (Natural England), Carbon and Peatland 2016 (NatureScot, James Hutton Institute), Welsh Government deep peat, OGL v3
+  credit: England Peat Map (Natural England), Carbon and Peatland 2016 (NatureScot, James Hutton Institute), OGL v3; Welsh Government deep peat, Non-Commercial Government Licence
 method: >
   Rank the same 7971 square kilometres each time. Take 18% (1435), near the working amounts
   of 17.7 and 18.4% in north_bogs.yaml. Break ties in sample order. Right means percent of
