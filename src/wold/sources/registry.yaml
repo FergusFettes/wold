@@ -1439,7 +1439,7 @@ sources:
       url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
       attribution: '© Environment Agency copyright and/or database right. All rights reserved.'
       verified: '2026-12-22: data.gov.uk lists it under the Open Government Licence, with no public access constraints'
-    notes: Gives the height of river banks by channel width, in experiments/bank_height.py. The survey itself is not shipped.
+    notes: Gives bank height from channel width (experiments/bank_height.py) and the optional bankfull width from mean flow (experiments/river_width_floods.py). The survey itself is not shipped.
     files:
     - path: rhs/rhs_survey_details.zip
       url: https://environment.data.gov.uk/api/file/download?fileDataSetId=2a863fb9-2b20-4eca-8688-c5c9e6e4a485&fileName=River_Habitat_Survey_-_Survey_Details_and_Summary_Results_(2).zip

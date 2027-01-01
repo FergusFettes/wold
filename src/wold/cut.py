@@ -705,10 +705,18 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     also = WATER_NEEDS.get((plan["water"][0], water), []) if plan["water"] else []
     if context is not None:
         also = sorted({*also, "os_open_rivers", "os_terrain50"})
+    # Survey fits travel with the cut even though it reads no survey files.
+    survey_params = []
+    if habitat_preset and heights == "water":
+        survey_params.extend(["bank_top_coef", "bank_top_exponent"])
+    if habitat_preset and width_rule == "rhs":
+        survey_params.extend(["bankfull_at_mean", "bankfull_exp"])
     wanted = {s for ids in plan.values() for s in ids} | set(also)
     if habitat_preset:
         wanted |= {terrain} if terrain else set()
         wanted |= {"os_terrain50"} if context is not None or grid.crs == "EPSG:27700" else set()
+    if survey_params:
+        wanted.add("rhs")
     licence.check({s: raw.registry[s]["licence"] for s in wanted}, profile)
 
     root = Path(out) / profile
@@ -816,6 +824,9 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     ids = {s for v in used_by.values() for s in v}
     if unlisted := {s for s, files in raw.used.items() if files} - ids:
         raise RuntimeError(f"files of {sorted(unlisted)} were read but no field names them, so LICENCE.md would be wrong")
+    if survey_params:
+        ids.add("rhs")
+        used_by["fitted parameters (" + ", ".join(survey_params) + ")"] = ["rhs"]
     used = {s: raw.registry[s] for s in sorted(ids)}
     lic = {s: v["licence"] for s, v in used.items()}
     licence.check(lic, profile)
@@ -836,6 +847,8 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
                         "files": raw.used.get(s, {})} for s, v in used.items()},
         "call": call, "code": code(), "blocks": [],
     }
+    if survey_params:
+        manifest["sources"]["rhs"]["fitted_params"] = survey_params
     with store.replacing(root) as new:
         for r, c, rs, cs, g in wins:
             for group, bands in groups.items():

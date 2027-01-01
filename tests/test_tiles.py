@@ -250,3 +250,23 @@ def test_rhs_cut_records_the_fitted_bank_rule(raw, tmp_path):
     assert "bankfull_x_mean" not in params and "width_coef" not in params
     for key in ("bankfull_at_mean", "bankfull_exp"):
         assert params[key] == dict(zip(("value", "source"), rivers.PARAMS[key], strict=True))
+
+
+@pytest.mark.parametrize(("width_rule", "heights"), [("hey", "water"), ("rhs", "water"), ("rhs", "ground"), ("hey", "ground")])
+def test_survey_credit_follows_the_fitted_parameters(raw, tmp_path, width_rule, heights):
+    with pytest.warns(UserWarning, match="River Made"):
+        m = cut(BOX, "open", tmp_path, raw, habitat_preset="mosaic", width_rule=width_rule, heights=heights)
+    report = (tmp_path / "open/LICENCE.md").read_text()
+    assert {s for s, v in m["sources"].items() if v["files"]} == {s for s, files in raw.used.items() if files}
+    expected = []
+    if heights == "water":
+        expected.extend(["bank_top_coef", "bank_top_exponent"])
+    if width_rule == "rhs":
+        expected.extend(["bankfull_at_mean", "bankfull_exp"])
+    assert ("rhs" in m["sources"]) == ("(`rhs`)" in report) == bool(expected)
+    if expected:
+        survey = m["sources"]["rhs"]
+        assert survey["fitted_params"] == expected
+        assert survey["files"] == {} and not raw.used.get("rhs")
+        assert survey["licence"]["attribution"] in report
+        assert all(key in report and key in m["habitat_params"] for key in expected)

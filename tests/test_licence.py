@@ -69,10 +69,13 @@ def test_bgs_terms_travel_with_the_thickness_model(raw, tmp_path, profile):
 
 
 def test_licence_report_covers_every_file_read(store):
-    root, m, raw = store
+    root, m, _ = store
     text = (root / "open/LICENCE.md").read_text()
     for s, v in m["sources"].items():
-        assert v["files"], f"{s} is listed but nothing of it was read"
+        if s == "rhs":
+            assert v["fitted_params"] == ["bank_top_coef", "bank_top_exponent"]
+        else:
+            assert v["files"], f"{s} is listed but nothing of it was read"
         assert f"`{s}`" in text
 
 
@@ -107,6 +110,7 @@ def test_report_names_sources_and_licence(raw, tmp_path, profile, use, expect):
     text = (tmp_path / "o" / profile / "LICENCE.md").read_text()
     m = json.loads((tmp_path / "o" / profile / "manifest.json").read_text())
     assert expect in m["licence"]["name"] and m["licence"]["name"] in text
+    assert "rhs" not in m["sources"]
     for s in m["sources"]:
         assert f"`{s}`" in text and LIC[s]["attribution"] in text
     assert use[next(iter(use))][0] in m["sources"]
