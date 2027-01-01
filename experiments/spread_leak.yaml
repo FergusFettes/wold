@@ -1,0 +1,36 @@
+issue: 18
+status: building
+question: "Every near draw of whole_range.yaml needs over 1 mm a day to leak everywhere, and at most 0.41 is measured under blanket bog. Bogs stand where the leak is low, so those readings are no sample of all ground. Does a leak that differs from place to place meet the maps, pits, borings and dates, and the leaks measured under bogs, together?"
+structure: "whole_range.yaml's, untouched, but for the leak of each fifth of ground"
+leak of a fifth: "exp(log middle + width x (root(mapped) x k + root(1 - mapped) x e)): k the mark of its mapped rock and drift, e a chance draw of its own, normal. k is the log middle of the measured flows through its kind (leak_map.yaml), less the mean and over the deviation of all ground with over 100 mm to spare; ground of no kind takes 0. No map tells e, so e is dealt alone to each fifth: patches of like ground wider than a fifth are left out, a GUESS"
+ranges:  # even over them, the middle in the log
+  middle: "0.36 to 5.35 mm a day: the least and the most flow measured through each kind, in the log, by the ground each covers. SOURCED, from few flows a kind, most not British"
+  width: "0.7 to 2.3, deviation of the log. Low end: the least spread inside one kind, were the map to tell nothing. Top: the kinds' own 1.68 with the most inside a kind, 1.6. Inside-a-kind spreads are of conductivities and not of flows, so the top is a GUESS"
+  mapped: "0 to 0.85 of the squared width. Top: 1.68 between kinds against 0.7 inside them. That flows follow these nine kinds at all is a GUESS"
+marks:
+  seven: "as whole_range.yaml"
+  eighth: >
+    0.10 to 0.41 mm a day goes down through the foot of wold's own deep bogs, at the middle bog, over the year. Measured losses to the ground below: at most 0.10 on silty clay in Alaska (Siegel 1988), 0.28 to 0.41 on sandstone debris in the Solling (Benne 1977), 0.4 on stony till in Newfoundland (Price 1992).
+    Three places, none British and none picked by chance: that they span 5 to 95 % of middles is a GUESS. Lowland raised bogs (0.07 to 0.12; 0.16 to 0.38) are left out
+  which leak: "the readings are of water that went down through peat, so the mark is the same: ground's leak and downhill drain, held by the peat, for the part of the year the foot is wet. The stricter reading, ground's OWN leak under deep bog 0.10 to 0.41, is told beside it and judges nothing"
+verdicts:
+  box: "all eight marks. A true model with independent errors passes 48 % of the time"
+  joint: "whole_joint.py: squares of (value less middle) over (half width / 1.645), logs but for place and dates, which count only under their floor. Chance 0.05 or more: 14.2 or less for eight marks (12.7 for seven). It must hold on all the ground on all three seeds. The coordinator chose this rule after seeing round 9, so it is no blind test on the old seven"
+ground: "whole_range.yaml's 1,900 and 480 fifths, and eight for each dated peat and not two, as 'any fifth' must be told under chance leaks: 3,707. Six leaks, 0.05, 0.2, 0.6, 1.5, 4 and 12 mm a day"
+sets: "30 of the other 21 inputs: the 14 best of 660 by the joint score, and 16 of the first wave as unlike these and one another as can be"
+mixing: "a fifth's chance of deep bog under a spread is the sum over the six leaks, by weight, a leak between two shared by its nearness in the log. Dates: one less the chance that no fifth is in time"
+proof first: >
+  sets 0 and 20, leaks dealt out four times about 1.4 mm a day, width 1.7, 0.6 of it mapped, grown, against the same leaks by weights. Holds if the mean of the eight is off by less than a third of a half width of every mark
+  (England and Wales 0.33 points, Scotland 2.3, slope 0.13 and thinning 0.18 in the log, place 0.6, dates 1.9, water down 0.24 in the log). If not, more leaks are grown before any mix is scored
+scoring: "2,048 spreads on each of the 30 sets, beside 60 single leaks. The filter half picks by the joint score; the test half then judges those kept. The 14 near sets were picked on both halves, so the test half is not clean of them"
+then: "the best three spreads, each on another set, grown on all the ground, leaks dealt out anew with each of three seeds"
+cost: "two numbers more than one leak (width, mapped): they must take 6.0 off the joint score of the same set to be worth it"
+forecast:
+  proof: "holds; place the worst"
+  eighth mark: "met by one in three spreads, as the peat holds the water back; the stricter reading by one in ten, and then the amounts are too high"
+  joint: "chance 0.05 or more on the sample in 5 of 30 sets; on all the ground on all three seeds, one of the three"
+  box: "none meets all eight on all the ground on every seed"
+  against one leak: "best score 4 to 8 lower with the eighth mark, about 2 without it: most of the gain is the eighth mark"
+  who keeps failing: "Wales too high with England too low"
+  halves: "of those the filter keeps, a third pass on the test half"
+  limits: "width over 1.2; mapped part not told"

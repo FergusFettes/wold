@@ -56,8 +56,8 @@ def draws(n=4096):
 
 
 def one(job):
-    name, u, folder, rows, *seed = job
-    seed, kept = (seed or [0])[0], not seed
+    name, u, folder, rows, *more = job  # more: the seed, and a leak for each row
+    seed, kept, dealt = more[0] if more else 0, not more, more[1] if len(more) > 1 else None
     g, (i, k) = eb.GROUND, rows
     told, n, full = [], len(i), lambda x: np.full(len(i), float(x))
     with contextlib.ExitStack() as held:
@@ -75,9 +75,16 @@ def one(job):
                 held.enter_context(patch.object(peat, a, b))
             held.enter_context(reading.cores_law(w["moss_slope"]))
             v = {a: full(b) for a, b in (eb.MIDDLE | {a: w[a] for a in LAST} | {"growth": whole, "warm_limit": peat.BLANKET_WARMEST if w["warm"] < 0.5 else 99.0, "steady": w["leak"], "under": 1.0}).items()}
+            if dealt is not None:
+                v["steady"] = np.asarray(dealt, float)
             d = eb.grow(g, i, k, v, full(1000), seed, told=told, cap=w["depth"], empty="months", by_plant=True, **CLOCK)
     season = np.mean([reading.season(m.mean(0), tas)[0] for m, tas, _ in told[-5:]], 0)
     out = {"start": eb.begun(d, CLOCK["every"]).astype("f4"), "deep": d[-1].astype("f4"), "season": season.astype("f4")}
+    if not name.startswith("r0"):  # what goes down through the foot of the peat, mm a day over the year
+        way, deep = g["way"][i, k], out["deep"]
+        shed = 1000 * w["side_under"] * w["depth"] * (g["tan"][i, k] / (2 * way) + np.pi**2 * w["depth"] / (16 * way**2))
+        full_ = np.mean([np.clip(1 - m / np.maximum(deep, peat.LITTER_M)[:, None], 0, 1).mean((0, -1)) for m, *_ in told[-5:]], 0)
+        out["down"] = (full_ * np.minimum(v["steady"] + shed, peat.passes(deep, w["thin_days"], w["deep_days"]))).astype("f4")
     if not kept:
         return out
     path = Path(folder) / f"{name}.npz"
@@ -216,11 +223,8 @@ def check(*paths):
     print("root mean square: place, points; slope and thinning, by ratio", np.sqrt(np.nanmean(np.array(miss) ** 2, 0)).round(2).tolist())
 
 
-def scored(ground, rivals, out, store, countries, folder, tenths, sample, whole, points):
-    """The draws grown on all the ground, by the marks. R0's line: its saved whole arms at 0.4, 0.7 and 1.2, and the sample's beyond them."""
-    import whole_stand as ws
-
-    t = Told(rivals, out, store, countries, tenths, ground, sample, points)
+def whole(t, folder, grown):
+    """A reader of the marks on all the ground. R0's line: its saved whole arms at 0.4, 0.7 and 1.2, and the sample's beyond them."""
     s, g, n, on = t.s, t.g, t.n, t.s.known
     cut, every = np.where(s.scots, 0.5, 0.4)[:, None], np.ones(len(on), bool)
     P, Y, deg = (g["pr"] - g["sun"]).sum(1), g["tas"].mean(1), np.degrees(np.arctan(g["slope"]))
@@ -232,16 +236,30 @@ def scored(ground, rivals, out, store, countries, folder, tenths, sample, whole,
         return 100 * b[on].mean(), 200 * (b * s.deep)[on].sum() / (b[on].sum() + s.deep[on].sum()), b
 
     line = [found(np.load(Path(folder) / f"reading-R0-{x}.npz")["deep"])[:2] for x in (0.4, 0.7, 1.2)]
-    few = [t.placed(np.load(p)["deep"])[0] for p in Path(whole).glob("r0-*.npz")]
+    few = [t.placed(np.load(p)["deep"])[0] for p in Path(grown).glob("r0-*.npz")] if t.line is None else [v[0] for v in t.line]
     line = sorted([*line, *[v for v in few if not min(a for a, _ in line) - 0.5 < v[0] < max(a for a, _ in line) + 0.5]])
-    for p in sorted(Path(whole).glob("full-*.npz")):
-        z = np.load(p)
+
+    def read(z):
         a, f, b = found(z["deep"])
         q = ok & (z["deep"] >= peat.BOG_M)
         v = {k: 100 * b[h(every)].mean() for k, h in t.groups.items()} | {"slope": b[t.wet[1]].mean() / b[t.wet[0]].mean(), "thinning": np.exp(su.shape(z["deep"][q], deg[q]))[2], "place": f - np.interp(a, *zip(*line, strict=True))}
-        v["dates"] = 100 * (np.where(near[..., None] >= 0, z["start"][np.maximum(near, 0)], 0) > g["near_age"][:, None, None]).any((1, 2))[has].mean()
+        return v | {"dates": 100 * (np.where(near[..., None] >= 0, z["start"][np.maximum(near, 0)], 0) > g["near_age"][:, None, None]).any((1, 2))[has].mean()}
+
+    return read
+
+
+def scored(ground, rivals, out, store, countries, folder, tenths, sample, grown, points):
+    """The draws grown on all the ground, by the marks, one by one and together."""
+    import whole_joint as wj
+    import whole_stand as ws
+
+    t = Told(rivals, out, store, countries, tenths, ground, sample, points)
+    read, made = whole(t, folder, grown), wj.simulated()
+    for p in sorted(Path(grown).glob("full-*.npz")):
+        v = read(np.load(p))
         off = {k: float(ws.miss(k, ws.scaled(k, v[k]), 0, t.mapped)) for k in MARKS}
-        print(f"  {p.stem[5:]}: gap {max(off.values()):.2f}; " + ", ".join(f"{k} {v[k]:.2f}" + (f" (out by {off[k]:.2f})" if off[k] else "") for k in MARKS))
+        x = float(wj.score(v))
+        print(f"  {p.stem[5:]}: gap {max(off.values()):.2f}, joint {x:.1f} (chance {wj.chance(x, made):.3f}); " + ", ".join(f"{k} {v[k]:.2f}" + (f" (out by {off[k]:.2f})" if off[k] else "") for k in MARKS))
 
 
 if __name__ == "__main__":
