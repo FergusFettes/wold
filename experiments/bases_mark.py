@@ -13,6 +13,7 @@ from leak_rivals_dates import NINE
 
 TEN, AGES, OWN = (*NINE, "full-d0083"), (10_000, 8_000, 6_000, 4_000), 4
 MEASURED = 2_324 / 0.954  # years: one sigma, of which two draws lie that far apart in the middle
+SPREAD = 2_324 / (1 - 0.5**0.5)  # years over which patches begin evenly, of which two lie that far apart in the middle
 
 
 class Bases:
@@ -48,7 +49,7 @@ def score(first, old):
     return np.r_[max(abs((a >= v).mean() - (old >= v).mean()) for v in steps), np.median(a - old[has]), off, off.mean()]
 
 
-def cored(p, z, rng, curve, calendar, fixed, years=None):
+def cored(p, z, rng, curve, calendar, fixed, years=None, late=0.0):
     """Oldest date of each place from cores in a made truth."""
     v = {k: rng.uniform(*r) for k, r in GUESS.items()} | dict(fixed)
     start, deep = (np.where(p.near[..., None] >= 0, z[k][np.maximum(p.near, 0)], 0.0).astype(float) for k in ("start", "deep"))
@@ -59,7 +60,9 @@ def cored(p, z, rng, curve, calendar, fixed, years=None):
     bog = flat[:, -1] > 0
     at = (flat >= (rng.random(n) * flat[:, -1])[:, None]).argmax(1)
     begun = start.reshape(n, -1)[np.arange(n), at]
-    if years:
+    if late:
+        spot = begun - rng.uniform(0, late, n)
+    elif years:
         spot = begun + rng.normal(0, years, n)
     else:
         luck = rng.normal(size=(n, 5))[:, : int(round(v["best"]))].max(1)
@@ -109,5 +112,39 @@ def main(ranged, prepared, rivals, out, store, countries, tenths, sample, whole,
         print(f"  the ten draws' own means, least and most {real[..., -1].min():+.2f} {real[..., -1].max():+.2f}; {ok.sum()} of {len(TEN)} pass on all seeds")
 
 
+
+def spreading(ranged, prepared, rivals, out, store, countries, tenths, sample, whole, last, worlds="2000"):
+    """Worlds where a fifth's start is that of its first patch and the rest follow, added after the first answer."""
+    sys.path.insert(0, ranged)
+    import peat_dates
+
+    with np.load(prepared) as z:
+        p = Bases({"base": z["base"]}, peat_dates.file("peat-dates/gallego-sala2016-build.csv"), Path(rivals) / "checks/data/peat_bases_split.csv")
+    curve = np.loadtxt(peat_dates.file("intcal20/intcal20.14c"), delimiter=",", comments="#")[::-1]
+    raw = np.arange(0, 11_500, 10.0)
+    cal = np.concatenate([peat_dates.calendar(v) for v in np.array_split(raw, 20)])
+    old = p.oldest(p.age)
+    sets = [[dict(np.load(Path(last) / f"{k}-{j}.npz")) for j in range(3)] for k in TEN]
+    real = np.array([[score(p.first(z["start"]), old) for z in v] for v in sets])
+    for k, r in zip(TEN, real, strict=True):
+        print(f"  {k}: mark by seed", " ".join(f"{v:+.2f}" for v in r[:, -1]))
+    for late in (SPREAD / 2, SPREAD, 11_700.0):
+        rng, n, marks = np.random.default_rng(13), 0, []
+        print(f"WORLDS where patches follow the first over {late:.0f} years")
+        for k, v, r in zip(TEN, sets, np.median(real, 1), strict=True):
+            made = []
+            for _ in range(int(worlds)):
+                a, b = rng.permutation(3)[:2]
+                made.append(score(p.first(v[b]["start"]), cored(p, v[a], rng, curve, lambda d: np.interp(d, raw, cal), {}, late=late)))
+            made = np.array(made)
+            far = [float((made[:, j] >= r[j] - 1e-9).mean()) for j in (0, 1, -1)]
+            n += max(far[:2]) < 0.05
+            marks.append(made)
+            print(f"  {k}: right wold's gap {np.median(made[:, 0]):.2f} ({np.quantile(made[:, 0], 0.95):.2f}), lead {np.median(made[:, 1]):.0f} ({np.quantile(made[:, 1], 0.95):.0f}), mark {np.median(made[:, -1]):+.2f} ({np.quantile(made[:, -1], 0.95):+.2f}); chance of the real gap {far[0]:.3f}, lead {far[1]:.3f}, mark {far[2]:.3f}")
+        lo, hi = np.quantile(np.concatenate(marks)[:, -1], (0.05, 0.95))
+        ok = ((real[..., -1] >= lo) & (real[..., -1] <= hi)).all(1)
+        print(f"  both under 0.05 in {n} of {len(TEN)}; mark {lo:+.2f} to {hi:+.2f}, passed by {ok.sum()}")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    (spreading(*sys.argv[1:-1]) if sys.argv[-1] == "spreading" else main(*sys.argv[1:]))

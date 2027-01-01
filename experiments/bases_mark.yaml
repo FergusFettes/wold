@@ -14,3 +14,14 @@ forecast:
   lead of a right wold: "middle 700 years, 95 % point 2,300"
   verdict: "stands in most draws by the gap, nearly by the lead. In the kindest worlds it does not"
   mark: "none or one of the ten passes"
+result, first run:  # bases_mark_scores.txt; building
+  rule: "met, and only just: 6 of 10 draws, where 6 was the bar. A right wold's gap is 0.57 to 0.71 in the middle with a 95 % point of 0.79 to 0.93, far over the 0.49 of plain luck; the real ones are 0.75 to 1.00. By the lead all ten fail: a right wold lies 300 to 700 years behind the oldest dates, the real ones 1,000 to 3,100 ahead"
+  forecast: "gap wrong, 0.40 and 0.65 foretold. Lead wrong in sign, 700 ahead foretold"
+  kindest: "misnamed. Both worlds told beside are harsher on wold: 10 of 10 fail"
+  mark: "-0.14 to +0.23, passed by one draw of ten"
+added after that answer, before it is run:  # bases_mark.py ... spreading
+  why: "all worlds above scatter the patches evenly about the start of their fifth, so the oldest of several cores is as old as wold's bog or older. If a fifth's start is instead that of its FIRST patch, and the rest follow as the peat spreads, every core is younger than wold's start. That is the strongest case against `too early`, and it was left out"
+  how: "patches begin evenly over a span after the fifth's start: 7,900 years, of which two cores lie the measured 2,324 apart in the middle; half of it; and all 11,700"
+  by hand: "one core in 7,900 years is over 10,000 years old one time in five, and the oldest of four six times in ten; so a third to a half of places by 10,000, where 0.29 is dated and wold has 0.83 to 1.00"
+  reading: "if at 7,900 the gap and the lead are both within luck for five draws or more, the score cannot tell a wold that begins too early from one whose bogs spread too fast, and the verdict is given so, whatever the rule above says"
+  expected: "gap of a right wold 0.55, lead 1,500; within luck for some four draws of ten"

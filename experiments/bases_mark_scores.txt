@@ -1,0 +1,44 @@
+51 dates, 27 bases, 14 places; 0 bases with no ground of their own
+WORLDS as set
+  full-d0064: gap 0.86, a right wold's 0.57 (95 % point 0.79), chance 0.018; lead 3055, right wold's -312 (-110), chance 0.000
+  full-d0031: gap 1.00, a right wold's 0.71 (95 % point 0.93), chance 0.014; lead 2855, right wold's -510 (-255), chance 0.000
+  full-d0000: gap 0.83, a right wold's 0.57 (95 % point 0.79), chance 0.029; lead 2955, right wold's -345 (-140), chance 0.000
+  old-c0106: gap 0.75, a right wold's 0.64 (95 % point 0.86), chance 0.232; lead 958, right wold's -428 (-250), chance 0.001
+  old-c0075: gap 0.86, a right wold's 0.71 (95 % point 0.93), chance 0.204; lead 2424, right wold's -680 (-335), chance 0.001
+  old-b0058: gap 0.86, a right wold's 0.57 (95 % point 0.79), chance 0.008; lead 1039, right wold's -400 (-192), chance 0.000
+  old-c0061: gap 0.75, a right wold's 0.57 (95 % point 0.79), chance 0.092; lead 2025, right wold's -500 (-295), chance 0.000
+  old-c0049: gap 0.89, a right wold's 0.64 (95 % point 0.79), chance 0.007; lead 1493, right wold's -415 (-160), chance 0.001
+  old-c0015: gap 0.93, a right wold's 0.64 (95 % point 0.80), chance 0.004; lead 2882, right wold's -332 (-127), chance 0.000
+  full-d0083: gap 0.83, a right wold's 0.64 (95 % point 0.86), chance 0.073; lead 2955, right wold's -420 (-185), chance 0.000
+  both under 0.05 in 6 of 10 draws
+WORLDS kindest
+  full-d0064: gap 0.86, a right wold's 0.43 (95 % point 0.64), chance 0.001; lead 3055, right wold's -91 (313), chance 0.002
+  full-d0031: gap 1.00, a right wold's 0.50 (95 % point 0.71), chance 0.000; lead 2855, right wold's -265 (733), chance 0.001
+  full-d0000: gap 0.83, a right wold's 0.43 (95 % point 0.64), chance 0.000; lead 2955, right wold's -112 (973), chance 0.002
+  old-c0106: gap 0.75, a right wold's 0.43 (95 % point 0.64), chance 0.006; lead 958, right wold's -218 (75), chance 0.010
+  old-c0075: gap 0.86, a right wold's 0.50 (95 % point 0.65), chance 0.002; lead 2424, right wold's -385 (975), chance 0.014
+  old-b0058: gap 0.86, a right wold's 0.43 (95 % point 0.64), chance 0.001; lead 1039, right wold's -165 (160), chance 0.015
+  old-c0061: gap 0.75, a right wold's 0.39 (95 % point 0.57), chance 0.000; lead 2025, right wold's -256 (153), chance 0.001
+  old-c0049: gap 0.89, a right wold's 0.50 (95 % point 0.64), chance 0.000; lead 1493, right wold's -130 (260), chance 0.015
+  old-c0015: gap 0.93, a right wold's 0.45 (95 % point 0.64), chance 0.000; lead 2882, right wold's -82 (610), chance 0.002
+  full-d0083: gap 0.83, a right wold's 0.50 (95 % point 0.64), chance 0.001; lead 2955, right wold's -168 (909), chance 0.004
+  both under 0.05 in 10 of 10 draws
+WORLDS patches as measured
+  full-d0064: gap 0.86, a right wold's 0.43 (95 % point 0.64), chance 0.000; lead 3055, right wold's -220 (0), chance 0.000
+  full-d0031: gap 1.00, a right wold's 0.50 (95 % point 0.71), chance 0.000; lead 2855, right wold's -395 (-65), chance 0.000
+  full-d0000: gap 0.83, a right wold's 0.43 (95 % point 0.62), chance 0.001; lead 2955, right wold's -268 (-5), chance 0.000
+  old-c0106: gap 0.75, a right wold's 0.50 (95 % point 0.71), chance 0.015; lead 958, right wold's -358 (-138), chance 0.000
+  old-c0075: gap 0.86, a right wold's 0.50 (95 % point 0.71), chance 0.003; lead 2424, right wold's -510 (50), chance 0.000
+  old-b0058: gap 0.86, a right wold's 0.43 (95 % point 0.57), chance 0.000; lead 1039, right wold's -310 (-87), chance 0.000
+  old-c0061: gap 0.75, a right wold's 0.43 (95 % point 0.64), chance 0.002; lead 2025, right wold's -402 (-180), chance 0.000
+  old-c0049: gap 0.89, a right wold's 0.50 (95 % point 0.64), chance 0.000; lead 1493, right wold's -315 (25), chance 0.000
+  old-c0015: gap 0.93, a right wold's 0.46 (95 % point 0.66), chance 0.000; lead 2882, right wold's -238 (-25), chance 0.000
+  full-d0083: gap 0.83, a right wold's 0.50 (95 % point 0.64), chance 0.003; lead 2955, right wold's -320 (40), chance 0.000
+  both under 0.05 in 10 of 10 draws
+TOO EARLY STANDS
+  wold less dates, 10000: 5 % -0.15, middle +0.07, 95 % +0.36
+  wold less dates, 8000: 5 % -0.14, middle +0.04, 95 % +0.29
+  wold less dates, 6000: 5 % -0.14, middle +0.00, 95 % +0.21
+  wold less dates, 4000: 5 % -0.14, middle +0.00, 95 % +0.14
+  wold less dates, MARK, mean of the four: 5 % -0.14, middle +0.04, 95 % +0.23
+  the ten draws' own means, least and most +0.14 +0.39; 1 of 10 pass on all seeds
