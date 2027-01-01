@@ -29,11 +29,13 @@ PRIORS = {
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 
 
-def priors(field: str, water: str, *, valleys: bool = False) -> tuple[int, list[str]]:
+def priors(field: str, water: str, *, valleys: bool = False, width_rule: str = "hey") -> tuple[int, list[str]]:
     """How many assumed numbers a field rests on, and which."""
     names, other = PRIORS.get(field, ((), {}))
     out, n = [], 0
     for k in names:
+        if k in _WIDTH and width_rule == "rhs":
+            continue
         if k == "valley_search_m" and not valleys:
             continue
         v, source = PARAMS[k]
@@ -102,12 +104,13 @@ def render(m: dict) -> str:
         "## Licence", "", f"**{lic['name']}** (because of {', '.join(lic['because'])}). Full terms: `LICENCE.md`.", "",
         *[f"- {t}" for t in lic["restrictions"]], *([""] if lic["restrictions"] else []),
         "## Fields", "",
+        *(["Bankfull widths use the fit to the Environment Agency River Habitat Survey (OGL v3).", ""] if m.get("width_rule") == "rhs" else []),
         "Priors counts the assumed numbers behind a field. Coverage is the share of land cells with a value.", "",
         "| Field | Units | Coverage | Land cells without | Priors | Sources |", "|---|---|---|---|---|---|",
     ]
     detail = []
     for k, v in m["fields"].items():
-        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()))
+        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()), width_rule=m.get("width_rule") or "hey")
         src = ", ".join(sorted(v["sources"])) or "none"
         cover = "missing" if v["status"] == "missing" else f"{100 * v['land_coverage']:.2f} %"
         lines.append(f"| `{k}` | {v['units']} | {cover} | {v.get('land_cells_missing', '')} | {n or ''} | {src} |")

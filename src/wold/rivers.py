@@ -303,7 +303,8 @@ def survey_width(mean, area_km2, mapped_m=None, *, section_m=None, line_match=No
     100 m radius, 25 m match). Crossings reaching either end of the 200 m
     cut are discarded. Supply only one measure. Where section_m is missing
     (NaN), set line_match for a mapped stream line within 25 m to use the
-    line fit. Otherwise missing widths use the general flow and area fit.
+    line fit. Without section_m, every true line_match uses that fit, even
+    where a section could be measured. Other missing widths use the general flow and area fit.
     """
     mean, area = np.asarray(mean, float), np.asarray(area_km2, float)
     if np.any(area <= 0) or np.any(mean < 0):

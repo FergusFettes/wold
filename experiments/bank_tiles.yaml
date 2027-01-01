@@ -1,0 +1,52 @@
+status: building
+issue: 11
+base: 6b3ea19
+run: NUMBA_NUM_THREADS=1 uv run python experiments/bank_tiles.py ROOT
+inputs: >
+  Six open 21 by 21 km cuts from 7ce75db (swarm issue 31), ROOT/{hey,rhs}/PLACE/open.
+  Each pair has identical bounds, class settings and monthly climate.
+  Water heights, even beds, path floodplains. No observed water tables or tree surveys.
+method: >
+  Run all 441 one-kilometre cells of each tile through the detailed soil and river
+  table with canopy off. Repeat the stored mean year with warmth evaporation
+  because these cuts lack solar evaporation. Use the mean of twelve monthly depths
+  in year 100. At year ten the largest annual drift on the Newark floodplain was
+  0.35 m. By year 100 it was below 0.00006 m across all occupied banks and plains.
+  Absolute water residual under 1e-7 mm. Deterministic, no weather draws.
+  Differences are rhs minus hey on cells occupied in both cuts. Positive depth
+  means farther down. The river table fixes depth under the bank at its height
+  above the stream, so those two results agree by construction.
+centre_bank_m:
+  columns: [place, hey, rhs, difference]
+  rows:
+    - [upland, 0.851, 1.029, 0.178]
+    - [pinewood_glen, 1.758, 1.740, -0.019]
+    - [dry_riverbank, 2.850, 2.491, -0.359]
+paired_change_m:
+  columns: [place, habitat, cells, median_height, depth_p10, depth_median, depth_p90]
+  rows:
+    - [upland, bank, 314, 0.189, 0.150, 0.189, 0.196]
+    - [pinewood_glen, bank, 269, 0.181, 0.086, 0.181, 0.194]
+    - [dry_riverbank, bank, 339, 0.137, -0.316, 0.137, 0.196]
+    - [upland, plain, 102, 0.048, 0.0001, 0.008, 0.047]
+    - [pinewood_glen, plain, 85, 0.040, -0.010, 0.004, 0.072]
+    - [dry_riverbank, plain, 275, 0.092, 0.025, 0.078, 0.153]
+flood_exposure:
+  method: >
+    Each cell weights the class days by its shares of land after excluding
+    treeless classes. Average cells equally. One extra bank cell in the glen
+    (269 to 270) enters this average. Class days stay at 2 on banks and 2.2 on
+    plains. Changes reflect shifts in area alone. Check 3.7 uses a separate
+    gauge rule with no input from these cuts.
+  columns: [place, hey_bank_percent, rhs_bank_percent, hey_days, rhs_days, difference_days_per_year]
+  rows:
+    - [upland, 0.645, 0.709, 0.066505, 0.066987, 0.000482]
+    - [pinewood_glen, 0.591, 0.644, 0.044764, 0.045488, 0.000724]
+    - [dry_riverbank, 1.091, 1.119, 0.732311, 0.732068, -0.000243]
+decision: >
+  Propose rhs for habitat cuts (swarm issue 61). The upland centre moves
+  closer to 1.07 m inferred from mapped width in GAP 19. The cut averages
+  habitat within a cell, unlike the single channel in river_width_floods.yaml.
+  At Newark the main river moves against the tile median. Keep that centre
+  in the paired tree forecast before changing the default. These comparisons
+  measure sensitivity under mean weather only.

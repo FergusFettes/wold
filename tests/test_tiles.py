@@ -237,3 +237,16 @@ def test_lidar_pixels_of_12_m_are_means_of_the_ground_they_cover(monkeypatch, tm
     assert twelve[0, 0] == pytest.approx((ten[0, 0] * 100 + ten[0, 1] * 25 + ten[1, 0] * 25 + ten[1, 1] * 6.25) / 156.25)
     with pytest.raises(ValueError, match="multiple"):
         terrain.ea_lidar(Held, Grid("EPSG:27700", 25 / 3, 400_100, 400_100, 400_200, 400_200))
+
+
+def test_rhs_cut_records_the_fitted_bank_rule(raw, tmp_path):
+    from wold import rivers
+
+    with pytest.warns(UserWarning, match="River Made"):
+        m = cut(BOX, "open", tmp_path, raw, habitat_preset="mosaic", width_rule="rhs")
+    card = (tmp_path / "open/CARD.md").read_text()
+    assert "River Habitat Survey" in card and "bankfull_x_mean" not in card
+    params = m["habitat_params"]
+    assert "bankfull_x_mean" not in params and "width_coef" not in params
+    for key in ("bankfull_at_mean", "bankfull_exp"):
+        assert params[key] == dict(zip(("value", "source"), rivers.PARAMS[key], strict=True))
