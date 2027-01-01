@@ -1,12 +1,13 @@
 """What the soil survey's own pits say lies under wet hills of old Welsh shale and of Millstone Grit (rock_leak.yaml). Building pits alone; counts and shares, never a pit.
 
-Run with pits or map, then STORE COUNTRIES LANDIS. map: deep peat by the soil map on every cool wet square wold holds open. Soil data (c) Cranfield University (LandIS), Open Licence; only for looking, never an input to peat through time."""
+Run with pits or map, then STORE COUNTRIES LANDIS. map: deep peat by the soil map on every cool wet building square of the peat map (peat_part.py). Soil data (c) Cranfield University (LandIS), Open Licence; only for looking, never an input to peat through time."""
 
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
+import peat_part
 
 from wold.history.guard import BRITAIN
 from wold.store import fetch, load_manifest
@@ -62,6 +63,12 @@ def pits_by_rock(store, countries, landis):
     pits = [r for r in table(landis, "NSIfeatures") if r["NSI_ID"] in site]
     x, y = (np.array([float(r[k]) for r in pits]) for k in ("EAST_NSI", "NORTH_NSI"))
     row, col = (1229 - y // 1000).astype(int), (x // 1000).astype(int)
+    kept = peat_part.building(row, col)
+    print(
+        f"{len(pits)} pits of the librarian's LandIS building half; {kept.sum()} of them on building squares of the peat map, and only those are read"
+    )
+    pits = [r for r, k in zip(pits, kept, strict=True) if k]
+    x, y, row, col = (v[kept] for v in (x, y, row, col))
     rock = np.array(units["rock_unit"]["enum"], object)[
         np.nan_to_num(f["rock_unit"][row, col]).astype(int)
     ]
@@ -89,9 +96,6 @@ def pits_by_rock(store, countries, landis):
         )
     )
     peat = (sub >= 10) & (sub < 11)
-    print(
-        f"{len(pits)} building pits, {seen.sum()} on open squares of wold's own split"
-    )
     for lo, hi, top in BANDS:
         print(f"\nwater to spare {lo} to {hi} mm, warmest month to {top}")
         for k in ROCKS:
@@ -143,21 +147,13 @@ def whole(landis, name):
         return [json.loads(v) for v in f]
 
 
-def mapped(store, countries, landis):
+def soil_peat(landis, row, col):
+    """Share of deep peat soils in the soil map unit at each square's middle; building squares of the peat map only."""
+    peat_part.only_building(row, col)
     import shapely
 
-    f, units = (
-        fetch(BRITAIN, "open", store).fields,
-        load_manifest(store, "open")["fields"],
-    )
-    spare, warm = (f["pr"] - f["pet"]).sum(2), f["tas"].max(2)
-    row, col = np.nonzero(
-        np.isfinite(f["rock_unit"]) & (spare >= 600) & (spare < 1500) & (warm <= 14.5)
-    )
     x, y = col * 1000.0 + 500, (1229 - row) * 1000.0 + 500
-    nation = nations(countries, x, y)
-    on = np.isin(nation, ("England", "Wales"))
-    row, col, x, y, nation = (v[on] for v in (row, col, x, y, nation))
+
     points, unit = shapely.points(x, y), np.zeros(len(x), int)
     tree = shapely.STRtree(points)
     with open(Path(landis) / "NationalSoilMap.all.jsonl") as h:
@@ -192,7 +188,23 @@ def mapped(store, countries, landis):
     for r in whole(landis, "NATMAPassociations"):
         every[r["MUSID"]] = every.get(r["MUSID"], 0) + r["SERIES_PC"]
         wet[r["MUSID"]] = wet.get(r["MUSID"], 0) + r["SERIES_PC"] * (r["SERIES"] in bog)
-    deep = np.array([wet[u] / every[u] if u in every else 0.0 for u in unit])
+    return np.array([wet[u] / every[u] if u in every else 0.0 for u in unit])
+
+
+def mapped(store, countries, landis):
+    f, units = (
+        fetch(BRITAIN, "open", store).fields,
+        load_manifest(store, "open")["fields"],
+    )
+    spare, warm = (f["pr"] - f["pet"]).sum(2), f["tas"].max(2)
+    row, col = np.nonzero(
+        np.isfinite(f["rock_unit"]) & (spare >= 600) & (spare < 1500) & (warm <= 14.5)
+    )
+    x, y = col * 1000.0 + 500, (1229 - row) * 1000.0 + 500
+    nation = nations(countries, x, y)
+    on = np.isin(nation, ("England", "Wales")) & peat_part.building(row, col)
+    row, col, nation = (v[on] for v in (row, col, nation))
+    deep = soil_peat(landis, row, col)
     rock = np.array(units["rock_unit"]["enum"], object)[
         f["rock_unit"][row, col].astype(int)
     ]

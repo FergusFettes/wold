@@ -21,28 +21,29 @@ reckoned, not measured:
   Dee basin, national recharge model: "0.72 on average, 2.91 at most (mansour2014); no check on hard rock"
   subsoils, by LandIS's formula from texture: "over broken shale (Hafren, Manod, Hiraethog) 73 to 126; over broken grit sandstone (Belmont, Withnell) 67 to 94; in drift (Wilcocks, Cegin) 3 to 7; on soft clay shale (Onecote) 6 to 7. Formula alone, and it ignores cracks"
 
-pits:  # rock_leak.py pits; LandIS 5 km grid, building squares; ranges by drawing 20 km blocks again
+withdrawn 2027-01-01: "the first pit and soil-map figures (commits e187a67, 3c77020) are withdrawn and not repeated here. They read every square in the store's open part, which is not the peat map's split. Of the map's 5,277 squares 1,819 are building, 2,537 test, 283 sealed and 638 marked 0 (holdout or unmapped). The pits were cut by the librarian's LandIS deal of 20 km squares, not by the peat map: of 2,735, 1,198 lie on building squares, 1,029 on test, 200 on sealed and 308 on those marked 0. Peat is now read through peat_part.py, which raises on any other square. Any later rule on peat by rock must cite the figures below alone"
+
+pits:  # rock_leak.py pits; LandIS 5 km grid, its building half, and building squares of the peat map (checks/data/peat_map.npz, part 1): 1,182 pits. Ranges by drawing 20 km blocks again
   over 400 mm to spare, soils that are not peat:
-    slowly permeable layer seen, %: {England grit: "48 (35 to 60), 60 pits", Wales old rock: "25 (18 to 32), 171", England old rock: "7 (0 to 18), 27", Wales red beds: "18 (9 to 26), 45"}
-    the same at 6 degrees or less: {England grit: "62 (49 to 74), 40", Wales old rock: "34 (24 to 46), 87"}
-    soil named as over broken rock, %: {England grit: "30 (20 to 40)", Wales old rock: "57 (48 to 64)", England old rock: "63 (55 to 75)"}
-  cool and wet, 600 to 1,500 mm, warmest month to 14.5: {England grit: "22 (0 to 42), 18 pits", Wales old rock: "24 (11 to 38), 38", reading: "no difference where it matters; but half the grit pits there are peat, which hides the ground below"}
-  peat soil in that band, %: {England grit: "51 (40 to 62), 37 pits", Wales old rock: "24 (15 to 32), 50"}
-map:  # rock_leak.py map; deep peat by the soil map at the middle of every open square in that same band
-  England grit: {all: "59 (51 to 65), 1,503 squares", under 4 deg: 79, 4 to 8: 66, over 8: 41}
-  England old rock: {all: "15 (11 to 19), 607 squares", under 4 deg: 15, 4 to 8: 12, over 8: 15}
-  Wales old rock: {all: "12 (9 to 14), 2,736 squares", under 4 deg: 25, 4 to 8: 17, over 8: 7}
-  Wales red beds: {all: "7 (3 to 12), 384 squares"}
-  Wales grit: {all: "6 (0 to 9), 47 squares in 8 blocks"}
-  reading: "the gap is not between nations: England's own old rock has as little as Wales's. Nor is it grit as such: Wales's few grit squares have little too. It is the Pennine grit country"
-  scope: "the soil map was never dealt into halves, and this read it on all squares not sealed, so on squares outside wold's building set as well. Sums alone"
+    slowly permeable layer seen, %: {England grit: "53 (21 to 76), 17 pits", Wales old rock: "22 (15 to 29), 88", England old rock: "none of 7", Wales red beds: "20 (6 to 33), 25"}
+    the same at 6 degrees or less: {England grit: "73 (25 to 100), 11", Wales old rock: "30 (18 to 45), 46"}
+    soil named as over broken rock, %: {England grit: "24 (10 to 46)", Wales old rock: "52 (41 to 62)", England old rock: "4 of 7"}
+  cool and wet, 600 to 1,500 mm, warmest month to 14.5: "too few to part the rocks: 7 grit pits, 3 of them peat; 15 on Welsh old rock, 1 of them peat"
+map:  # rock_leak.py map; deep peat, %, by the soil map at the middle of each building square in that same band: 1,798 squares
+  England grit: {all: "56 (45 to 67), 267 squares in 8 blocks", under 4 deg: "69, 16 squares", 4 to 8: 60, over 8: 47}
+  England old rock: {all: "22 (17 to 26), 104 squares in 6 blocks", under 4 deg: "29, 7 squares", 4 to 8: 23, over 8: 20}
+  Wales old rock: {all: "10 (7 to 14), 1,159 squares in 23 blocks", under 4 deg: 29, 4 to 8: 18, over 8: 4}
+  Wales red beds: {all: "3 (2 to 3), 246 squares in 5 blocks"}
+  Wales grit: {all: "9 (0 to 13), 22 squares in 2 blocks: too few, so nothing is claimed of Welsh grit"}
+  reading: "England's grit has 2.5 times the deep peat of England's own old rock, and that has twice Wales's. So rock or region, and nation too, part the squares. Whether it is the grit or the Pennines, this table cannot say"
+  scope: "building squares of checks/data/peat_map.npz (part 1), less the 10 km squares whose depth probes are sealed. The soil map is for looking only: barred from history, a judge nowhere"
 
 other reasons, needed some 4 to 8 times:
   cutting, drains, gullies, forest: "at most 1.26 times in Wales (natural_marks.yaml)"
-  anything by nation, farming or law: "England's old rock is as bare, so a Welsh habit cannot be the whole cause"
-  till: "mapped on 8 % of cool wet grit squares, 9 of Welsh and 27 of English old rock: wrong way round. But peat hides till on the grit map"
+  anything by nation, farming or law: "could be the twice between England's old rock and Wales's; cannot be the 2.5 times inside England"
+  till: "mapped on 13 % of cool wet grit squares, 3 of Welsh and 20 of English old rock: no order that fits. But peat hides till on the grit map"
   climate: "squares alike in yearly water and warmest month; snow and frost not looked at on their own"
-  slope: "at 4 to 8 degrees still 66 against 17 and 12; flat tops inside a square not seen"
+  slope: "at 4 to 8 degrees still 60 against 18 and 23; over 8, 47 against 4 and 20"
   pipes: "every one of 160 British blanket bogs surveyed had them (Holden 2005, summary only); no count by rock"
   richer water, grazing: "no source found that sizes either by rock"
 
