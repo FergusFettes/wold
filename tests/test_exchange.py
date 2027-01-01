@@ -982,3 +982,20 @@ def test_weald_gales_on_the_same_grown_stands(ground, monkeypatch):
             assert falls[1] > falls[0]
             if speed == 65:
                 assert falls[2] > falls[0]
+
+
+def test_texture_water_reaches_the_tree_grid(ground, monkeypatch):
+    monkeypatch.setattr(exchange, "manifest_mark", lambda _: "store")
+    g = ground(1, awc_structure="moderate")
+    held = g.static()["awc"]
+    np.testing.assert_allclose(held[g.at], 190 * 0.3 + 170 * 0.3)
+    assert held[1, 2] == 0
+    assert g.settings()["how"]["awc_structure"] == "moderate"
+    again = exchange.MapGround.again(g.settings(), weather=g.weather)
+    np.testing.assert_array_equal(again.static()["awc"], held)
+
+
+def test_texture_capacity_with_a_separate_bog_class(ground):
+    g = ground(1, grown=parted(np.ones((1, 5, 5))), awc_structure="moderate")
+    g.forcing(range(1))
+    assert np.all(np.isfinite(g.static()["awc"][g.at]))

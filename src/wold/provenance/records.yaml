@@ -459,12 +459,12 @@ rules:
     read: source
     how: the share of roots below the water table stands for waterlogging; it does not slow evaporation. A broadleaf forest's roots under every cover, unless `roots` is `cover` (off by default), which gives grass without crowns a grassland's (experiments/grass_roots.yaml)
   water a soil holds:
-    code: [engine.storage.available_water]
+    code: [engine.storage.available_water, engine.core.Engine.rooted_capacity, engine.core.Engine._mineral_capacity]
     equation: 'mm = 10 (percent (1 - stones) + hard_stone stones) depth'
     status: published
     cite: Agricultural Land Classification JP069, 2025, tables 14 and 15
     read: source
-    how: used by the final drought runs. The engine's default is awc_mm_m
+    how: the engine uses the measured table for mineral soils when awc_structure names the subsoil structure. It assumes no stones and the same texture throughout. The default stays at 150 mm per metre
     numbers: {0.8: 'coarse subsoils count a fifth less, p. 52'}
   soil texture:
     code: [engine.site.texture]

@@ -524,7 +524,16 @@ class MapGround:
         dry = np.array([not c.treeless for c in self.classes])
         by_land = self.share * dry / np.maximum((self.share * dry).sum(-1, keepdims=True), 1e-9)
         deep, base = ((self.slow[k] * by_land).sum(-1) for k in ("soil_depth", "base_status"))
-        return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)}
+        awc = VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)
+        if self.engine.awc_structure is not None:
+            held = self.engine.rooted_capacity(ROOTED_M)
+            if self.mire is not None and (self.grown is None or self.turned is not None):
+                peat = self.mire.rooted_capacity(ROOTED_M)
+                held = self._with_peat({"awc": held}, {"awc": peat[None]})["awc"]
+            elif self.parted:  # before the first century the extra class has no land
+                held = np.c_[held, np.zeros(len(held))]
+            awc[self.at] = (held * by_land[self.at]).sum(-1)
+        return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": awc}
 
     @staticmethod
     def _named(squares, every: int, corner: tuple[int, int], shape: tuple[int, int]) -> np.ndarray:
@@ -669,7 +678,7 @@ class MapGround:
             row, kind = np.nonzero((self.bog_share[:, None] >= 1) & self.under_bog)
             for v in out.values():
                 v[row, kind] = v[row, -1]
-        if self.head is not None:
+        if self.head is not None and "water_depth" in out:
             j = np.flatnonzero(self.drowned)
             h = int(np.flatnonzero(self.low)[0])
             out["water_depth"][j, h], out["wetness"][j, h] = 0.0, 1.0

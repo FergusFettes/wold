@@ -1613,3 +1613,20 @@ def test_side_flow_of_a_bog_can_pass_the_table_by(downhill):
         assert got[True] == pytest.approx(got[False], rel=1e-9)
     else:  # less waits in the table, and more has reached the stream
         assert got[True][0] < 0.8 * got[False][0] and got[True][1] > got[False][1]
+
+
+def test_texture_capacity_respects_the_layer_and_peat():
+    e, _ = _over_layer(20, depth=1.2, perch=0.4, split_soil=True, awc_structure="moderate")
+    assert e.cap.item() == pytest.approx(51 + 0.9 * 160)
+    assert e.cap_top.item() == pytest.approx(51 + 0.1 * 160)
+    p = replace(PLACES, bog=np.array([False, True, False]), to_channel=np.array([np.nan, 300.0, np.nan]))
+    e = Engine(p, ["detailed"], ["river"], ["off"], cover="grass", awc_structure="moderate", top_m=0.2)
+    assert e.settings()["awc_structure"] == "moderate"
+    assert e.cap[0, 2] == pytest.approx(39 + 0.9 * 72)
+    assert e.cap_top[0, 2] == pytest.approx(26)
+    np.testing.assert_allclose(e.cap[1], 1000 * VALUE["bog_held"] * p.soil_depth[1])
+    for y in range(5):
+        e.year(weather([-1]).year(y))
+    assert np.abs(e.residual()).max() < 1e-7
+    with pytest.raises(ValueError, match="awc_structure"):
+        Engine(p, ["simple"], ["simple"], ["off"], awc_structure="typo")

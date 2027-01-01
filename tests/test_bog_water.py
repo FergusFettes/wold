@@ -159,3 +159,10 @@ def test_bog_and_the_ground_beside_it_take_the_one_evaporation_asked_for(mapped,
     bog, plain = [0, 3], [1, 2, 4]
     assert all((got["water_depth"][at] != warm["water_depth"][at]).any() for at in (bog, plain))
     assert all(np.abs(e.residual()).max() < 1e-7 for _, e in g._engines())
+
+
+def test_texture_water_keeps_the_mapped_bogs_own_store(mapped, rivers):
+    g = mapped(1, rivers=rivers, shore=False, awc_structure="moderate")
+    loam = 0.3 * 190 + 0.3 * 170
+    bog = 0.6 * 1000 * exchange.VALUE["bog_held"]
+    np.testing.assert_allclose(g.static()["awc"][g.at], [np.mean([loam, bog, bog]), loam, loam, np.mean([loam, bog, bog]), loam], rtol=1e-6)

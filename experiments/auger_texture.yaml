@@ -1,0 +1,41 @@
+status: building
+question: Can the build borings distinguish kilometre maps of topsoil texture?
+run: uv run python experiments/auger_texture.py STORE LANDIS_FOLDER
+cost: 15 s, 451 MB, deterministic. A second run gave the same counts.
+store: wold-gb v2 natural/open, 452645502797709aeda11230f97eaa48949fcd23
+credit: >
+  Data originated from the Cranfield University, Land Information System LandIS® Portal,
+  AUGERsite and AUGERprofile, as Public Data 2026, subject to the Open Licence
+  (https://tinyurl.com/2r7tcrnm). Only the build files, with no export of points.
+depth: >
+  The site file has 67,106 records after the header. For 66,887 of them a lower
+  depth is positive and below the open-ended code 999. The deepest such boundary
+  has quartiles 60, 90 and 100 cm. 63,643 reach 30 cm, 51,759 reach 60 cm,
+  37,447 reach 90 cm and 28,691 reach a metre. These are described depths.
+  A boring ending at a metre tells us little about the soil below it.
+method: >
+  Require a matching site and horizon grid reference and finite layer bounds.
+  Require one mineral group through 0 to 30 cm with neither gaps nor overlaps.
+  Keep the field names. For grouping only, ignore humose and sand grade,
+  count sandy silt loam with silt loam and use card 4.2's groups by name.
+  British field classes and USDA particle fractions have different boundaries.
+  Count each boring once, including repeated locations. As in texture_support,
+  clear means over 100 m from all four edges. No accuracy field verifies that
+  margin. A recorded grid reference could be rounded or displaced.
+counts_coarse_medium_fine:
+  full: [11933, 3310, 38456]
+  clear: [6474, 1817, 20236]
+  clear_on_land: [6471, 1816, 20224]
+  correct_largest_habitat: [2973, 754, 5775]
+reading: >
+  Enough for a building comparison. In 10,857 mapped cells the present map gets
+  9,502 of 28,511 right (33.3%), against 6,471 always coarse (22.7%) and 20,224
+  always fine (70.9%). Coarse 45.9%, medium 41.5%, fine 28.6%, each below
+  two thirds. Sixteen clear borings have no mapped land. One survey only.
+  Concentrated field visits, exclusion of mixed groups, and the class definitions
+  preclude comparison with the published WoSIS percentage or a national estimate.
+next: >
+  The anonymous ArcGIS catalogue lists no NATMAPtopsoiltexture feature layer.
+  Public User export requested in FergusFettes/swarm#62. Compare its full texture
+  names on these same sites and report other surveys separately. Borings may
+  have informed the map. Keep it out of history.
