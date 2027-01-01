@@ -171,15 +171,20 @@ def made(share, b, rng, many):
 
 
 def verdict(k, e, s, b, rng, many=20_000):
-    """Each map's chance of so few (England's) or so many (the soil's) deep pits, and what that says."""
-    low, high = (made(e, b, rng, many) <= k).mean(), (made(s, b, rng, many) >= k).mean()
-    return low, high, "the England map is too high, the soil map stands" if low < 0.05 <= high else "the soil map is too low, the England map stands" if high < 0.05 <= low else "both are wrong" if max(low, high) < 0.05 else "not decided"
+    """Each map's chance of no more and of no fewer deep pits than found, and what they say: a map is too high or too low under 1 in 20."""
+    odds, says = [], []
+    for name, v in (("England map", e), ("soil map", s)):
+        n = made(v, b, rng, many)
+        few, lots = (n <= k).mean(), (n >= k).mean()
+        odds += [few, lots]
+        says.append(f"{name} {'too high' if few < 0.05 else 'too low' if lots < 0.05 else 'stands'}")
+    return odds, says
 
 
 def need(p, store, countries):
     rng = np.random.default_rng(1402)
     w = np.flatnonzero((p["nation"] == "England") & (p["spare"] >= WET_MM))
-    g = np.arange(66) * 5000 + 1000.0
+    g = np.arange(132) * 5000 + 1000.0
     x, y = (v.ravel() for v in np.meshgrid(g, g))
     part = np.array([int(hashlib.sha256(f"landis-20261223:{int(a // 20000)}:{int(c // 20000)}".encode()).hexdigest()[:8], 16) / 2**32 for a, c in zip(x, y, strict=True)])
     r, c = squares(x, y)
@@ -190,19 +195,17 @@ def need(p, store, countries):
     print(f"crossings by rule on England's building squares of the peat map, 400 mm up, and 1,000 to 1,500 mm: {sizes}")
     near = {"all with 400 mm or more": w, "1,000 to 1,500 mm": w[(p["spare"][w] >= 1000) & (p["spare"][w] < 1500)]}
     for name, q in near.items():
-        for n in (20, 40, 60, 80, 120, 170, 250):
-            told = []
-            for truth in ("map_near", "soil"):
-                right = 0
+        for n in (20, 40, 60, 80, 170):
+            told = {}
+            for truth, share in {"England map right": p["map_near"], "soil map right": p["soil"], "half the England map": p["map_near"] / 2}.items():
+                got = []
                 for _ in range(400):
                     i = rng.choice(q, n)
                     b = np.unique(rng.integers(0, max(n // 3, 1), n), return_inverse=True)[1]
-                    e, s = p["map_near"][i], p["soil"][i]
-                    k = made(p[truth][i], b, rng, 1)[0]
-                    v = verdict(k, e, s, b, rng, 400)[2]
-                    right += v.startswith("the soil map is") if truth == "map_near" else v.startswith("the England map is")
-                told.append(right / 4)
-            print(f"  {name}, {n} pits: told rightly if the England map is right {told[0]:.0f} %, if the soil map is {told[1]:.0f} %")
+                    got.append([v.split("map ")[1] for v in verdict(made(share[i], b, rng, 1)[0], p["map_near"][i], p["soil"][i], b, rng, 400)[1]])
+                got = np.array(got)
+                told[truth] = f"England map called too high {100 * (got[:, 0] == 'too high').mean():.0f} %, soil map too high {100 * (got[:, 1] == 'too high').mean():.0f}, too low {100 * (got[:, 1] == 'too low').mean():.0f}"
+            print(f"  {name}, {n} pits: " + "; ".join(f"{k}: {v}" for k, v in told.items()))
 
 
 def test(p):
@@ -212,9 +215,9 @@ def test(p):
         b = np.unique(b0[q], return_inverse=True)[1]
         for cut, v in {"peat 40 cm": p["peat"] >= 40, "peat 30 cm": p["peat"] >= 30, "peat or humose 40 cm": p["wide"] >= 40}.items():
             k, e, s = int(v[q].sum()), p["map_near"][q], p["soil"][q]
-            low, high, says = verdict(k, e, s, b, rng)
+            odds, says = verdict(k, e, s, b, rng)
             a, c = redrawn(q, b0, lambda i, v=v: v[i].sum() / p["map_near"][i].sum(), rng)
-            print(f"{name}, {cut}{'' if cut == 'peat 40 cm' and lo == 400 and hi > 2000 else ' (told)'}: {len(q)} pits, {k} deep; England map foretells {e.sum():.1f}, soil map {s.sum():.1f}; chance of so few {low:.4f}, of so many {high:.3f}; pits over England map {k / e.sum():.2f} ({a:.2f} to {c:.2f}): {says}")
+            print(f"{name}, {cut}{'' if cut == 'peat 40 cm' and lo == 400 and hi > 2000 else ' (told)'}: {len(q)} pits, {k} deep; England map foretells {e.sum():.1f}, soil map {s.sum():.1f}; chance of so few, so many, by the England map {odds[0]:.4f}, {odds[1]:.3f}, by the soil map {odds[2]:.3f}, {odds[3]:.3f}; pits over England map {k / e.sum():.2f} ({a:.2f} to {c:.2f}): {', '.join(says)}")
 
 
 def marks(p, landis, s, g, n):
