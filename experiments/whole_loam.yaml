@@ -26,3 +26,8 @@ forecast:
   nearest: "joint score 20 to 26 on the whole sample, nearly all of it Wales"
   curve: "all three tilts and Scotland's sum: no draw, 85 %. Every Scottish band within 1.5 times: no draw, 75 %"
   what flattens it: "most, the peat's own growth and rot (moss_level, old_rot) and how much warmth and thirst dry it; a varying leak flattens, by 0.1 to 0.4 at the same sum, as chance leaves tight spots on drier ground, yet not enough: 65 %"
+added while the clay fifths grew, before any score or curve was read:  # asked by the coordinator; the verdict and its rules are untouched
+  lean: "rain_lean.py's `lean` (exp/leak-rivals 944f0b1): how much more water to spare the ground under deep peat has than all over 400 mm. England 65 % (34 to 104), Wales 26 (7 to 50), Scotland 6 (0 to 14). Printed for every draw and varying leak, outside the verdict"
+  the question: "does any leak that varies by place bring Scotland's to 14 or less, at what spread, at what joint score; does one leak ever. Told with Scotland's bog in 20 to 35 %, as ground that is all bog leans on nothing"
+  can the sample tell: "its lean is set beside all the ground's on every Britain saved whole. If its error is as large as what parts the answer from 14, all Scotland must be grown, and that is said and not done"
+  forecast: "one leak: none of the 810 with that bog, 75 %. A varying leak: some do, 60 %, at a spread over 4.5 times and mostly by chance and not by the map; none of them with a joint score under 20, 80 %. England and Wales no better: 80 %. The sample's error on Scotland's lean about 3 points"

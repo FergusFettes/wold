@@ -6,6 +6,7 @@ prove    three draws and a set grown whole, beside the patchwork
 judge    the marks, filter half then test half; the draws for all the ground
 full     those, on all the ground, three seeds
 whole    the verdict
+lean     how far deep peat leans to wet ground (rain_lean.yaml, exp/leak-rivals 944f0b1), and whether a varying leak mends Scotland; no mark
 rain     deep peat by water to spare, mapped and grown, and what flattens it; no mark"""
 
 import os
@@ -116,6 +117,8 @@ class Rain:
         self.cell = np.where(s.known, nation * 6 + np.digitize(spare, BANDS), -1)
         self.many = np.bincount(self.cell[s.known], minlength=18)
         self.map = self.by(s.deep)
+        self.nation, self.log, self.wet = nation, np.log(np.maximum(spare, 1)), s.known & (spare >= BANDS[0]) & (t.z["steep"] >= 0)
+        self.all = np.array([self.log[self.wet & (nation == c)].mean() for c in range(3)])
         self.block = np.unique(s.g.at[:, 0] // 50 * 1000 + s.g.at[:, 1] // 50, return_inverse=True)[1]
 
     def by(self, share):
@@ -126,6 +129,12 @@ class Rain:
         c = self.cell[self.t.r]
         q = c >= 0
         return (100 * np.bincount(c[q], bog[q], 18) / np.maximum(self.many, 1)).reshape(3, 6)
+
+    def lean(self, v, rows=None):
+        """How much more water to spare the ground under deep peat has than all over 400 mm, %: `lean` of rain_lean.py (exp/leak-rivals 944f0b1). `v`: deep peat of each square, or of the sample's fifths where `rows` is given."""
+        r = np.arange(len(self.log)) if rows is None else rows
+        q = [self.wet[r] & (self.nation[r] == c) for c in range(3)]
+        return np.array([100 * np.expm1((self.log[r[k]] * v[k]).sum() / v[k].sum() - m) if v[k].sum() > 0 else np.nan for k, m in zip(q, self.all, strict=True)])
 
     def tilt(self, y, many=None):
         """Log of the share at 1,500 mm and up over the share at 400 to 1,000, half a point added to both."""
@@ -157,7 +166,8 @@ def one_draw(job):
         m = tl.Mixed(t, patched(a, name, rows, loam))
         w = np.ones((len(t.z["at"]), 1))
         out.append([[q[k] for k in wl.KEYS] for q in m(w)])
-    return out, rain.sample((m.deep[t.nat, 0] >= t.cut) * t.z["share"])
+    bog = (m.deep[t.nat, 0] >= t.cut) * t.z["share"]
+    return out, rain.sample(bog), rain.lean(bog, t.r)
 
 
 HOWS = [(x, 0.0, 0.0) for x in sl.ONE] + [tuple(x) for x in sl.draws()]
@@ -166,13 +176,15 @@ HOWS = [(x, 0.0, 0.0) for x in sl.ONE] + [tuple(x) for x in sl.draws()]
 def one_set(job):
     c, a = job
     t, rain = T[:2]
-    m, ys, rains = patched_set(a, t, c), [], []
+    m, ys, rains, leans = patched_set(a, t, c), [], [], []
     deep = m.deep[t.nat] >= t.cut[:, None]
     for how in HOWS:
         w = (sl.spread(*how, t.score)[0] if how[1] else np.repeat(sl.hats(np.log(how[0]))[None], len(t.score), 0))[t.kind]
         ys.append([[q[k] for k in wl.KEYS] for q in m(w)])
-        rains.append(rain.sample((deep * w[t.nat]).sum(1) * t.z["share"]))
-    return ys, rains
+        bog = (deep * w[t.nat]).sum(1) * t.z["share"]
+        rains.append(rain.sample(bog))
+        leans.append(rain.lean(bog, t.r))
+    return ys, rains, leans
 
 
 def scores(y, r):
@@ -193,7 +205,7 @@ def judge(*a):
     T = t, Rain(t), clay(t.g, t.z["at"])
     with ProcessPoolExecutor(CORES, mp_context=get_context("fork")) as pool:
         got = list(pool.map(one_draw, [(n, a) for n in names], chunksize=10))
-    y, curve = np.array([v[0] for v in got]), np.array([v[1] for v in got])
+    y, curve, lean = (np.array([v[j] for v in got]) for j in range(3))
     was = np.load(Path(a[10]) / "told.npz")["y"]
     print(f"this reader on the clay as saved, beside told.npz: most apart {np.nanmax(np.abs(y[:, 0] - was)):.3f} of any mark")
     s, wave = scores(y[:, 1], r), np.array([n[0] for n in names])
@@ -209,7 +221,7 @@ def judge(*a):
     T = ts, Rain(ts)
     with ProcessPoolExecutor(CORES, mp_context=get_context("fork")) as pool:
         got = list(pool.map(one_set, [(c, a) for c in range(sl.SETS)]))
-    ys, curves = np.array([v[0] for v in got]), np.array([v[1] for v in got])
+    ys, curves, leans = (np.array([v[j] for v in got]) for j in range(3))
     rs, one = [wl.ratios(ts, h) for h in range(3)], np.array([h[1] == 0 for h in HOWS])
     ss, label = scores(ys, rs), np.load(Path(a[11]) / "sets.npz")["names"]
     for lab, q in (("one leak", one), ("a leak that varies by place", ~one)):
@@ -226,7 +238,7 @@ def judge(*a):
         if c not in [v[0] for v in sets]:
             sets.append((int(c), int(j)))
     print(f"pass both halves: {', '.join(picks) or 'no draw'}; sets {', '.join(f'{label[c]} at {np.round(HOWS[j], 2).tolist()}' for c, j in sets) or 'none'}. All the ground: the first three of each")
-    np.savez_compressed(Path(a[12]) / "judged.npz", names=names, u=u, y=y[:, 1], s=s, curve=curve, ys=ys, ss=ss, curves=curves, hows=np.array(HOWS), label=label, picks=np.array(picks[:3], "U8"), sets=np.array(sets[:3]).reshape(-1, 2))
+    np.savez_compressed(Path(a[12]) / "judged.npz", names=names, u=u, y=y[:, 1], s=s, curve=curve, lean=lean, leans=leans, ys=ys, ss=ss, curves=curves, hows=np.array(HOWS), label=label, picks=np.array(picks[:3], "U8"), sets=np.array(sets[:3]).reshape(-1, 2))
 
 
 def full(*a):
@@ -325,15 +337,71 @@ def rain(*a):
         e = np.argsort(-np.abs(b[1 : 1 + len(keys)] / se[1 : 1 + len(keys)]))
         print(f"  {'sum held' if hold else 'sum free'}, explains {100 * (1 - rest.var() / tilt[first, 2].var()):.0f} %: " + ", ".join(f"{keys[j]} {b[1 + j]:+.2f} ({se[1 + j]:.2f})" for j in e[:10]))
     print(f"  rank tie of Scotland's tilt with its sum of bog {spearmanr(tilt[first, 2], total[first, 2])[0]:+.2f}; with the joint score, all draws {spearmanr(tilt[:, 2], q['s'][:, 0])[0]:+.2f}")
-    print("every draw, as above; then tilt England, Wales, Scotland; joint whole, filter, test")
+    print("every draw, as above; then tilt and lean, each England, Wales, Scotland; joint whole, filter, test")
     for j, n in enumerate(names):
-        print(f"  {n}: {line(c[j], k)}; {', '.join(f'{v:.2f}' for v in tilt[j])}; {', '.join(f'{v:.1f}' for v in q['s'][j])}")
+        print(f"  {n}: {line(c[j], k)}; {', '.join(f'{v:.2f}' for v in tilt[j])}; lean {', '.join(f'{v:.0f}' for v in q['lean'][j])}; {', '.join(f'{v:.1f}' for v in q['s'][j])}")
     print("every set, at its best single leak and at its best varying leak by the filter half")
     for i, n in enumerate(q["label"]):
         for w in (one, ~one):
             j = np.flatnonzero(w)[q["ss"][i, w, 1].argmin()]
-            print(f"  {n} {q['hows'][j].round(2).tolist()}: {line(cs[i, j], k)}; {', '.join(f'{v:.2f}' for v in ts[i, j])}; {', '.join(f'{v:.1f}' for v in q['ss'][i, j])}")
+            print(f"  {n} {q['hows'][j].round(2).tolist()}: {line(cs[i, j], k)}; {', '.join(f'{v:.2f}' for v in ts[i, j])}; lean {', '.join(f'{v:.0f}' for v in q['leans'][i, j])}; {', '.join(f'{v:.1f}' for v in q['ss'][i, j])}")
+
+
+LEAN = {"England": (34, 104), "Wales": (7, 50), "Scotland": (0, 14)}  # %, 5 to 95, rain_lean.yaml
+
+
+def lean(*a):
+    """Lean of every draw and every varying leak, and whether any brings Scotland's to its mark. No mark of ours."""
+    t, q, last = wl.told(a), np.load(Path(a[12]) / "judged.npz"), Path(a[10])
+    k, cut = Rain(t), np.where(t.s.scots, 0.5, 0.4)[:, None]
+    print("mapped, by each nation's own map: " + ", ".join(f"{n} {v:.0f}" for n, v in zip(NATIONS, k.lean(t.s.deep), strict=True)) + "; the mark: " + ", ".join(f"{n} {lo} to {hi}" for n, (lo, hi) in LEAN.items()))
+    i, f = t.z["at"][t.nat].T
+    off, off_v = [], []
+    ts, _ = sl.told((*a[:10], a[11]))
+    both = np.load(Path(a[11]) / "sample.npz")["at"][ts.nat].T
+    paths = [*sorted(last.glob("full-*.npz")), *sorted((Path(a[1]) / "out/leak-rivals/clay").glob("full-*.loam-*.npz")), *sorted(Path(a[11]).glob("full-*.npz")), *sorted((Path(a[5])).glob("reading-R2-*.npz"))]
+    for p in paths:
+        deep = np.load(p)["deep"]
+        if deep.ndim != 2 or deep.shape[1] != 5:
+            continue
+        true = k.lean((deep[t.n] >= cut).mean(1) * t.s.free)
+        got = k.lean((deep[i, f] >= t.cut) * t.z["share"], t.r)
+        off.append([true, got]), off_v.append(k.lean((deep[tuple(both)] >= ts.cut) * ts.z["share"], ts.r) - true)
+        print(f"  {p.stem}: all the ground {', '.join(f'{v:.0f}' for v in true)}; read from the sample {', '.join(f'{v:.0f}' for v in got)}")
+    off = np.array(off)
+    d = off[:, 1] - off[:, 0]
+    print(f"sample less all the ground, {len(off)} Britains: mean {np.nanmean(d, 0).round(1).tolist()}, root mean square {np.sqrt(np.nanmean(d**2, 0)).round(1).tolist()} (England, Wales, Scotland)")
+    total, totals = Rain(t).sum(q["curve"])[:, 2], k.sum(q["curves"])[..., 2]
+    one = q["hows"][:, 1] == 0
+    low, hows = LEAN["Scotland"][1], q["hows"]
+    groups = {"810 draws, one leak": (q["lean"], total, q["s"]), "30 sets, one leak": (q["leans"][:, one], totals[:, one], q["ss"][:, one]), "30 sets, a varying leak": (q["leans"][:, ~one], totals[:, ~one], q["ss"][:, ~one])}
+    for lab, (v, m, s) in groups.items():
+        x, fair = v[..., 2], (m >= 20) & (m <= 35)
+        ok = x <= low
+        print(f"{lab}, {x.size}: Scotland's lean {low} or less in {ok.sum()}; with its bog 20 to 35 % {(ok & fair).sum()} of {fair.sum()}; of those its least joint score {s[..., 0][ok & fair].min() if (ok & fair).any() else np.nan:.1f}, least of the worse half {s[..., 1:].max(-1)[ok & fair].min() if (ok & fair).any() else np.nan:.1f}; lean with that bog, least, middle, most {np.round([np.nanmin(x[fair]), np.nanmedian(x[fair]), np.nanmax(x[fair])], 0).tolist() if fair.any() else 'none'}")
+        for n, j in (("England", 0), ("Wales", 1)):
+            lo, hi = LEAN[n]
+            print(f"    {n}'s lean in its mark, with Scotland's bog 20 to 35 %: {((v[..., j] >= lo) & (v[..., j] <= hi) & fair).sum()}; all three {((v[..., 0] >= 34) & (v[..., 0] <= 104) & (v[..., 1] >= 7) & (v[..., 1] <= 50) & ok & fair).sum()}")
+    j = np.argsort(np.where((total >= 20) & (total <= 35), q["lean"][:, 2], np.inf))[:5]
+    print("least lean among the 810 with that bog: " + "; ".join(f"{q['names'][i]} {q['lean'][i, 2]:.0f}, joint {q['s'][i, 0]:.1f}" for i in j))
+    v, m, s, h = q["leans"][:, ~one], totals[:, ~one], q["ss"][:, ~one], hows[~one]
+    fair = (m >= 20) & (m <= 35)
+    print("varying leaks with that bog, by the spread (one deviation, times): share with a lean of 14 or less, middle lean, and least joint score, all and of those")
+    for lo, hi in ((0.7, 1.0), (1.0, 1.3), (1.3, 1.5), (1.5, 2.0), (2.0, 2.31)):
+        for a_, b_ in ((0, 0.3), (0.3, 0.6), (0.6, 0.86)):
+            g = fair & ((h[:, 1] >= lo) & (h[:, 1] < hi) & (h[:, 2] >= a_) & (h[:, 2] < b_))[None]
+            if g.any():
+                x = v[..., 2][g]
+                least = s[..., 0][g & (v[..., 2] <= low)]
+                print(f"  {np.exp(lo):.1f} to {np.exp(hi):.1f} times, {a_} to {b_} of it with the map: {g.sum()} in {g.any(1).sum()} sets; {100 * (x <= low).mean():.0f} %, {np.median(x):.0f}; {s[..., 0][g].min():.1f}, {least.min() if len(least) else np.nan:.1f}")
+    print("set by set, with that bog: least lean of one leak, and of a varying leak with its middle, times, and part with the map; joint score there and at the set's best")
+    for c, n in enumerate(q["label"]):
+        x1 = np.where((totals[c, one] >= 20) & (totals[c, one] <= 35), q["leans"][c, one, 2], np.nan)
+        x2 = np.where(fair[c], v[c, :, 2], np.nan)
+        if np.isfinite(x2).any():
+            b = np.nanargmin(x2)
+            print(f"  {n}: {np.nanmin(x1) if np.isfinite(x1).any() else np.nan:.0f}; {x2[b]:.0f} at {h[b, 0]:.2f}, {np.exp(h[b, 1]):.1f}, {h[b, 2]:.2f}; joint {s[c, b, 0]:.1f}, best {s[c, :, 0].min():.1f}")
 
 
 if __name__ == "__main__":
-    {"grow": grow, "prove": prove, "judge": judge, "full": full, "whole": whole, "rain": rain}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "prove": prove, "judge": judge, "full": full, "whole": whole, "rain": rain, "lean": lean}[sys.argv[1]](*sys.argv[2:])
