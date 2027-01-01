@@ -418,3 +418,32 @@ eighth round, design and forecast:  # slope_return.py. Written before any draw w
     books: "out by at most 2e-8 mm over 590 years at shares 0.5 and 1, waits of 20 and 45 days, and spread evenly"
     judge: "run on stand-in files that hold share 0 under each name: every gain is 0.0"
   needs: "water down under deep bog at share 0 for the ten draws, from Round 11 (out/last/down-*.npz): the c and b draws are not written yet"
+
+eighth round, second arm:  # asked for by the coordinator on 1 January 2027 after 9665221. Written before any draw was grown in either arm
+  which arm judges: "this one, the near draws at twice their leak. The first arm, at their own leak, is told and does not judge: it adds water to draws chosen without it"
+  runs: "c0106 4.74, c0061 4.74, b0058 7.92, c0075 3.96, c0049 3.24 mm a day, each at shares 0.5 and 1. Ten more, thirty in all. Every other input as it was"
+  the factor: "two is a choice made once. It is not fitted, and no other will be tried. b0058's 7.92 lies over the range the draws were dealt from, 0.02 to 5.13"
+  why about two: "fed alike, the five fifths get back 0.8 of one fifth's leak on average at a share of 1, and 0.4 at 0.5. So what is lost, net, is 1.2 times the old leak at 0.5 and 0.4 times at 1. Reckoned from the shares, not from a run"
+  bars: "as frozen for the first arm, against the same draw at its own leak with share 0"
+  kill rules, as frozen, and how each is read here:
+    Wales and England: "Wales's share of bog over its own at share 0 and the old leak, divided by England's likewise: 1 or more in all five near draws, at both shares"
+    summer flow: "the lowest tenth of summer months is no nearer to the rivers' 0.40 than at share 0 and the old leak, in three or more of the five, at both shares"
+    wet ground: "neither share passes the bar for wet ground in Scotland or in England, water spread evenly at the same leak being the control"
+  forecast:
+    steepest fifth: "less bog than in the first arm in every draw: it loses twice as much and is given nothing"
+    Scotland: "15 to 25 % at 0.5; over 28 at 1"
+    Wales: "3 to 6 % at 0.5; over 7 at 1"
+    England: "1 to 1.6 % at 0.5; 1.5 to 2.5 at 1"
+    Wales over England: "about 1 at 0.5, either side by draw; over 1 at 1"
+    slope: "down at 0.5, and c0061, already under the mark, further under"
+    thinning: "stronger than in the first arm"
+    down under deep bog: "up, in some draws over 0.41 at 1"
+    dates: "down a little at 0.5, up at 1"
+    place: "up"
+    joint score: "better than the first arm at the same share in four of five. Lower by 3.8 than share 0 at the old leak in one or two of five, and at 0.5 if at either"
+    rivers: >
+      The weak point. Winter over 1.85 in c0061, c0075 and b0058, as the seventh round put the most the rivers allow bare ground at leaks of 3.0, 2.2 and 5.1, and 4.2 in c0106; that one comes close.
+      Summer further from 0.40 than at the old leak in three or more of five at 0.5, and in two or three at 1. So the summer rule may well kill this arm whatever the peat does
+    wet ground: "as in the first arm: adds in Scotland, not over the even spread"
+    chance it earns its keep: "one in seven. Chance it also escapes all three kill rules: one in twenty"
+  checks: "the judge with both arms on stand-in files: every gain 0.0, every ratio 1.0. Only the leak changes, and it goes back after. On made-up inputs the steepest fifths are the same to the bit with the law as without"

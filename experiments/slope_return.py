@@ -3,10 +3,11 @@
 RANGE is the worktree of exp/leak-range at 83c4f36, read only: its src and experiments lead PYTHONPATH, with PYTHONDONTWRITEBYTECODE=1, NUMBA_CACHE_DIR elsewhere, WOLD_RAW_PATH set.
 uv run --with scikit-learn python experiments/slope_return.py prove RANGE                    share 0 to the bit, and the books, on made-up inputs; no mark is read
 uv run --with scikit-learn python experiments/slope_return.py draws RANGE KEPT               the ten draws and the ground
-uv run --with scikit-learn python experiments/slope_return.py grow RANGE KEPT CORES          each at shares of a half and one; nought is on disk from exp/leak-range
+uv run --with scikit-learn python experiments/slope_return.py grow RANGE KEPT CORES          each at shares of a half and one, and the near five so at twice their leak; nought is on disk from exp/leak-range
 uv run --with scikit-learn python experiments/slope_return.py today RANGE KEPT CORES         water of today under what was grown: rivers and wet ground
 uv run --with scikit-learn python experiments/slope_return.py judge RANGE KEPT RIVALS OUT STORE COUNTRIES TENTHS POINTS"""
 
+import contextlib
 import os
 
 os.environ.setdefault("NUMBA_NUM_THREADS", "1")
@@ -25,6 +26,8 @@ from wold.engine import Engine
 from wold.engine.core import FLUXES
 
 NEAR, SHARES, WAIT = ("c0106", "c0061", "b0058", "c0075", "c0049"), (0.5, 1.0), 20.0
+ARMS = {"": 1, "-twice": 2}  # the leak against the draw's own: a told arm and the judged one
+TAILS = ("0.0", *(f"{share}{arm}" for arm in ARMS for share in ("0.5", "1.0", "1.0-even")))
 DAYS, STREAM = 30.4375, FLUXES.index("stream")
 
 
@@ -91,12 +94,21 @@ def returning(square, slope, share, wait=WAIT, even=False, keep=None):
     return Returning
 
 
+@contextlib.contextmanager
+def leaking(times):
+    """Every draw's leak `times` its own, and nothing else of it changed."""
+    own = wr.values
+    with patch.object(wr, "values", lambda u: (w := own(u)) | {"leak": times * w["leak"]}) if times != 1 else contextlib.nullcontext():
+        yield
+
+
 def one(job):
-    u, rows, share, *more = job
+    u, rows, share, times = job
     i, k = rows
     if not share:
-        return wr.one(("kept", u, "", rows, 0))
-    with patch.object(eb, "Engine", returning(i, eb.GROUND["slope"][i, k], share, *more)):
+        with leaking(times):
+            return wr.one(("kept", u, "", rows, 0))
+    with leaking(times), patch.object(eb, "Engine", returning(i, eb.GROUND["slope"][i, k], share)):
         return wr.one(("kept", u, "", rows, 0))
 
 
@@ -167,12 +179,12 @@ def grow(folder, kept, cores):
     p, t, ground = plan(kept), time.time(), str(Path(folder) / "out/prepared.npz")
     with ProcessPoolExecutor(int(cores), initializer=eb.load, initargs=(ground,)) as pool:
         for n, u in zip(p["names"], p["u"], strict=True):
-            for share in SHARES:
-                to, at = Path(kept) / f"return-{n}-{share}.npz", p["at"]
-                if to.exists():
+            for arm, share in ((a, s) for a in ARMS for s in SHARES):
+                to, at = Path(kept) / f"return-{n}-{share}{arm}.npz", p["at"]
+                if to.exists() or (arm and n not in NEAR):
                     continue
                 cut = bits(at[0], 24)
-                got = list(pool.map(one, [(u, (at[0][b], at[1][b]), share) for b in cut]))
+                got = list(pool.map(one, [(u, (at[0][b], at[1][b]), share, ARMS[arm]) for b in cut]))
                 save = {}
                 for v in got[0]:
                     save[v] = np.zeros(at.shape[1], "f4")
@@ -186,10 +198,11 @@ def water(job):
     """Twenty years of today's air over ground that keeps the peat it has: slow water that reaches the stream each month, mm, and how often water stands within 0.3 m in months of 5.5 degC or more."""
     import leak_low_flows as low
 
-    u, (i, k), deep, share, even = job
+    u, (i, k), deep, share, even, times = job
     keep, g = [], eb.GROUND
     cls = returning(i, g["slope"][i, k], share, WAIT, even, keep)
-    wet, months = low.now(u, i, k, deep, cls, 20)
+    with leaking(times):
+        wet, months = low.now(u, i, k, deep, cls, 20)
     return np.array(keep[-240:]).T, wet, months
 
 
@@ -201,16 +214,17 @@ def today(folder, kept, cores):
                 continue
             with np.load(Path(folder) / f"out/whole/full-{n}-0.npz") as z:
                 whole = z["deep"]
-            for share, even in ((0.0, False), *((s, False) for s in SHARES), (1.0, True)):
+            for tail in TAILS:
+                share, even, arm = float(tail.split("-")[0]), "even" in tail, "-twice" if "twice" in tail else ""
                 i, k = p["at"]
-                deep = whole[i, k] if not share or even else np.load(Path(kept) / f"return-{n}-{share}.npz")["deep"]
+                deep = whole[i, k] if not share or even else np.load(Path(kept) / f"return-{n}-{share}{arm}.npz")["deep"]
                 cut = bits(i, 12)
-                got = list(pool.map(water, [(u, (i[b], k[b]), deep[b].astype(float), share, even) for b in cut]))
+                got = list(pool.map(water, [(u, (i[b], k[b]), deep[b].astype(float), share, even, ARMS[arm]) for b in cut]))
                 save = [np.zeros((len(i), *v.shape[1:]), "f4") for v in got[0]]
                 for b, v in zip(cut, got, strict=True):
                     for to, x in zip(save, v, strict=True):
                         to[b] = x
-                np.savez_compressed(Path(kept) / f"return-today-{n}-{share}{'-even' if even else ''}.npz", slow=save[0], wet=save[1], deep=deep)
+                np.savez_compressed(Path(kept) / f"return-today-{n}-{tail}.npz", slow=save[0], wet=save[1], deep=deep)
     print("done")
 
 
@@ -223,7 +237,7 @@ def rivers(folder, kept):
     month = np.tile(np.arange(1, 13), 20)
     print(f"slow water that reaches the stream, mm a day, mean of {len(np.unique(of))} basins: November to March, for at most {most['winter']:.2f}; lowest tenth of the months of June to August, for at most {most['summer']:.2f}")
     for n in NEAR:
-        for tail in ("0.0", "0.5", "1.0", "1.0-even"):
+        for tail in TAILS:
             slow = np.load(Path(kept) / f"return-today-{n}-{tail}.npz")["slow"] / days
             by = np.zeros((p["at"][0].max() + 1, 240))
             np.add.at(by, p["at"][0], slow)
@@ -262,7 +276,7 @@ def feet(folder, kept):
         print(f"{name}: {n} squares, {(mapped[on] > 0).sum()} with any; likeness of wold's wet ground off deep peat to the map's, then what the law adds, 5 to 95 % over {len(of)} blocks of 50 km")
         for d in NEAR:
             was = None
-            for tail in ("0.0", "0.5", "1.0", "1.0-even"):
+            for tail in TAILS:
                 z = np.load(Path(kept) / f"return-today-{d}-{tail}.npz")
                 each = (np.bincount(i, np.where(z["deep"] < 0.5, z["wet"], 0), squares.max() + 1) / np.maximum(np.bincount(i, minlength=squares.max() + 1), 1))[sq]
                 a = rankdata(each) / n
@@ -280,9 +294,9 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
     ratio = [wl.ratios(t, h) for h in range(3)]
     at = {(a, b): n for n, (a, b) in enumerate(p["at"].T)}
     rows = np.array([at[tuple(v)] for v in t.z["at"]])
-    gain = {}
+    gain, told_ = {}, {}
     for n in p["names"]:
-        for share in (0.0, *SHARES):
+        for share in (0.0, *(f"{s}{a}" for a in (ARMS if n in NEAR else [""]) for s in SHARES)):
             if share:
                 z = np.load(Path(kept) / f"return-{n}-{share}.npz")
                 z = {k: z[k][rows] for k in ("deep", "start", "season", "down")}
@@ -293,15 +307,18 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
             for h, q in enumerate(t.halves):
                 v.append({k: r[h][k] if k != "down" else wl.middle(z["down"][t.nat], bog * (q & t.s.known)[t.r]) for k in wl.KEYS})
             s = [float(wl.joint(v[h], ratio[h])) for h in range(3)]
-            gain[n, share] = s
+            gain[n, share], told_[n, share] = s, v[0]
             print(f"  {n}, share {share}: joint {s[0]:.1f}, halves {s[1]:.1f}, {s[2]:.1f}; " + ", ".join(f"{k} {x:.2f}" for k, x in v[0].items()))
-    for share in SHARES:
-        for name, who in {"near": p["names"][:5], "far": p["names"][5:]}.items():
-            d = np.array([np.subtract(gain[n, 0.0], gain[n, share]) for n in who])
-            print(f"share {share}, {name}: falls by {d[:, 0].round(1).tolist()}; on both halves in {(d[:, 1:] > 0).all(1).sum()}; 3.8 or more and both halves in {((d[:, 0] >= 3.8) & (d[:, 1:] > 0).all(1)).sum()} of 5; best draw {min(gain[n, 0.0][0] for n in who):.1f} at nought, {min(gain[n, share][0] for n in who):.1f} with it")
+    for share, name, who in [(f"{s}{a}", name, who) for a in ARMS for s in SHARES for name, who in {"near": p["names"][:5], "far": p["names"][5:]}.items() if not a or name == "near"]:
+        d = np.array([np.subtract(gain[n, 0.0], gain[n, share]) for n in who])
+        print(f"share {share}, {name}: falls by {d[:, 0].round(1).tolist()}; on both halves in {(d[:, 1:] > 0).all(1).sum()}; 3.8 or more and both halves in {((d[:, 0] >= 3.8) & (d[:, 1:] > 0).all(1)).sum()} of 5; best draw {min(gain[n, 0.0][0] for n in who):.1f} at nought, {min(gain[n, share][0] for n in who):.1f} with it")
     with np.load(f / "spread/sets.npz") as z, np.load(f / "spread/sample.npz") as s:
         sets, where = [str(v) for v in z["names"]], {tuple(v): n for n, v in enumerate(s["at"])}
     rows = np.array([where[tuple(v)] for v in t.z["at"]])
+    print("Wales's rise over England's, each against share 0 at the draw's own leak; 1 or more in all five near draws kills the law in that arm")
+    for a in ARMS:
+        for s in SHARES:
+            print(f"  share {s}{a}: {[round(float((told_[n, f'{s}{a}']['Wales'] / told_[n, 0.0]['Wales']) / (told_[n, f'{s}{a}']['England'] / told_[n, 0.0]['England'])), 2) for n in NEAR]}")
     print("the rival: no water returned, and another leak for the same draw (spread_leak.yaml's saved runs)")
     for n in (v for v in p["names"] if v in sets):
         told = []
@@ -309,7 +326,7 @@ def judge(folder, kept, rivals, out, store, countries, tenths, points):
             z = {k: v[rows] for k, v in np.load(x).items() if k in ("deep", "start", "season", "down")}
             r = t(z)[0]
             told.append(float(wl.joint({k: r[k] if k != "down" else wl.middle(z["down"][t.nat], (z["deep"][t.nat] >= t.cut) * t.z["share"] * t.s.known[t.r]) for k in wl.KEYS})))
-        print(f"  {n}: at six leaks from 0.05 to 12 mm a day {np.round(told, 1).tolist()}; at its own {gain[n, 0.0][0]:.1f}; with the law {[round(gain[n, x][0], 1) for x in SHARES]}")
+        print(f"  {n}: at six leaks from 0.05 to 12 mm a day {np.round(told, 1).tolist()}; at its own {gain[n, 0.0][0]:.1f}; with the law {[round(v[0], 1) for (m, x), v in gain.items() if m == n and x]}")
     rivers(folder, kept)
     feet(folder, kept)
 
