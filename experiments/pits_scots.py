@@ -27,11 +27,13 @@ WET, THIN, CUT, BLOCK, SEEDS, AGAIN = (
     (0, 1, 2),
     4000,
 )  # mm; cm; cm; km
-RULES = {
-    "main": (600, "a metre"),
-    "peat from 35 % organic": (350, "a metre"),
-    "a pit's foot is the peat's floor": (600, "as read"),
-}  # g/kg; what a pit that ends in peat counts
+FLOOR = 70  # cm; the survey dug to 75 where it could, and to 1 m in peat
+RULES = {  # g/kg of organic matter; what a pit that ends in peat counts
+    "main": (600, "by the floor"),
+    "a metre whatever the foot": (600, "a metre"),
+    "as dug whatever the foot": (600, "as dug"),
+    "peat from 35 % organic": (350, "by the floor"),
+}
 CARBON = 1.724  # organic matter for carbon, the survey's own (protocols 1978-1988)
 SCATTER = 0.62  # of the log of depth within a square, Dartmoor (leak_readings.yaml)
 LOST = (
@@ -45,83 +47,92 @@ SERVICE = "https://graphql.isric.org/wosis/graphql"
 # ---- a pit's peat
 
 
+def letter(name):
+    """The survey's master letter of a layer: O peaty, L F H litter and humus, A B C E G mineral, R rock."""
+    return (name or "").strip().lstrip("0123456789([ ").upper()[:1]
+
+
 def kinds(layers, least):
-    """Layers in order, each (top, foot, peat). One with no value takes what both its neighbours are, or its survey letter; else it stays None."""
-    flagged = [v for v in layers if v["surface"]]
-    rest = [v for v in layers if not v["surface"]]
-    lift = (
-        max(
-            (abs(v["foot"] - v["top"]) + min(v["top"], v["foot"]) for v in flagged),
-            default=0,
-        )
-        if flagged
-        and rest
-        and min(min(v["top"], v["foot"]) for v in rest)
-        < max(max(v["top"], v["foot"]) for v in flagged)
-        else 0
-    )
+    """Layers in order, each [top, foot, kind]: peat, mineral, rock, or unknown. A layer with no value goes by its letter, else by both its neighbours; the lowest has no neighbour under it and stays unknown below peat."""
+    flagged, rest = ([v for v in layers if v["surface"] is on] for on in (True, False))
+    span = lambda v: sorted((v["top"], v["foot"]))  # noqa: E731
+    lift = max(
+        (span(v)[1] for v in flagged), default=0
+    )  # a flagged top may be measured apart from the soil under it, which then starts again from nought
+    if not rest or min(span(v)[0] for v in rest) >= lift:
+        lift = 0
     out = []
-    for v, by in [(v, 0) for v in flagged] + [(v, lift) for v in rest]:
-        a, b = sorted((v["top"], v["foot"]))
-        name = (v["name"] or "").strip().lstrip("0123456789").upper()
-        out.append(
-            [
-                a + by,
-                b + by,
-                v["organic"] >= least
-                if v["organic"] is not None
-                else True
-                if name.startswith("O")
-                else None,
-            ]
-        )
-    out = sorted([v for v in out if v[1] > v[0]], key=lambda v: (v[0], v[1]))
-    valued = [v for v in out if v[2] is not None]
+    for v in layers:
+        (a, b), by, at = span(v), 0 if v["surface"] else lift, letter(v["name"])
+        if at == "R":
+            kind, b = "rock", max(b, a + 1)  # often written with no thickness
+        elif v["organic"] is not None:
+            kind = "peat" if v["organic"] >= least else "mineral"
+        else:
+            kind = (
+                "peat"
+                if at == "O"
+                else "mineral"
+                if at and at in "ABCEG"
+                else "unknown"
+            )
+        if b > a:
+            out.append([a + by, b + by, kind])
+    out.sort(key=lambda v: (v[0], v[1]))
+    told = [v for v in out if v[2] != "unknown"]
     out = [
         v
         for v in out
-        if v[2] is not None or not any(w[0] <= v[0] and v[1] <= w[1] for w in valued)
-    ]  # inside a layer that has a value
+        if v[2] != "unknown" or not any(w[0] <= v[0] and v[1] <= w[1] for w in told)
+    ]  # a sample inside a layer that is known
     for j, v in enumerate(out):
-        if v[2] is None:
+        if v[2] == "unknown":
             over, under = (
-                next((w[2] for w in out[:j][::-1] if w[2] is not None), None),
-                next((w[2] for w in out[j + 1 :] if w[2] is not None), None),
+                next((w[2] for w in side if w[2] != "unknown"), None)
+                for side in (out[:j][::-1], out[j + 1 :])
             )
-            v[2] = (
-                over
-                if under is None
-                else under
-                if over is None
-                else over
-                if over == under
-                else None
-            )
+            if over in (None, under) and under in ("peat", "mineral"):
+                v[2] = under
+            elif over == "mineral" and under in (None, "rock"):
+                v[2] = over
     return out
 
 
-def depth(layers, rule):
-    """Cm of peat from the top down to the first mineral layer, 0 if under THIN, no more than CUT; None when the pit cannot say."""
+def peat(layers, rule):
+    """Cm of peat from the top down to the first layer that is not, 0 if under THIN, no more than CUT, None when the pit cannot say; and how it ends: on mineral, on rock, or in peat with its foot over or under FLOOR."""
     least, end = RULES[rule]
     v = kinds(layers, least)
-    if not v or any(w[2] is None for w in v):
-        return None
-    start = next((j for j, w in enumerate(v) if w[2]), None)
-    if start is None or (start > 0 and v[start][0] > THIN):
-        return 0.0
-    top, foot, ends = 0.0 if start == 0 else v[start][0], v[start][1], True
+    start = next((j for j, w in enumerate(v) if w[2] != "mineral"), None)
+    if not v:
+        return None, "no layers"
+    if start is None or v[start][2] == "rock" or v[start][0] > THIN:
+        return 0.0, "bare"
+    if v[start][2] == "unknown":
+        return None, "no value"
+    top, foot, ends = 0.0 if start == 0 else v[start][0], v[start][1], "in peat"
     for w in v[start + 1 :]:
-        if not w[2]:
-            foot, ends = (
-                (foot + max(w[0], foot)) / 2,
-                False,
-            )  # ground never sampled between the two is halved
+        if w[2] == "peat":
+            foot = max(foot, w[1])
+            continue
+        if w[2] == "unknown":
+            if foot < FLOOR:
+                return None, "no value"
             break
-        foot = max(foot, w[1])
+        ends = f"on {w[2]}"
+        foot = (
+            max(w[0], foot) if w[2] == "rock" else (foot + max(w[0], foot)) / 2
+        )  # unsampled ground over mineral is halved, over rock it is peat
+        break
+    if ends == "in peat":
+        ends += " at the floor" if foot >= FLOOR else " above the floor"
+        if end == "a metre" or end == "by the floor" and foot >= FLOOR:
+            return float(CUT), ends
     thick = foot - top
-    if thick < THIN:
-        return 0.0
-    return float(CUT) if ends and end == "a metre" else min(thick, float(CUT))
+    return (0.0 if thick < THIN else min(thick, float(CUT))), ends
+
+
+def depth(layers, rule):
+    return peat(layers, rule)[0]
 
 
 # ---- the fetch
@@ -131,7 +142,14 @@ def send(query):
     body = json.dumps({"query": query}).encode()
     for wait in (2, 10, 30, None):
         try:
-            with urllib.request.urlopen(urllib.request.Request(SERVICE, body, {"Content-Type": "application/json", "User-Agent": "soil-model"}), timeout=60) as r:
+            with urllib.request.urlopen(
+                urllib.request.Request(
+                    SERVICE,
+                    body,
+                    {"Content-Type": "application/json", "User-Agent": "soil-model"},
+                ),
+                timeout=60,
+            ) as r:
                 back = json.load(r)
             break
         except OSError as e:
@@ -149,15 +167,25 @@ def numbers(dataset):
 
     got = []
     while len(got) % 100 == 0:
-        part = send(f'{{ wosisLatestProfiles(first:100, offset:{len(got)}, filter:{{datasetCode:{{equalTo:"{dataset}"}}}}, orderBy:PROFILE_ID_ASC){{ profileId longitude latitude }} }}')["wosisLatestProfiles"]
+        part = send(
+            f'{{ wosisLatestProfiles(first:100, offset:{len(got)}, filter:{{datasetCode:{{equalTo:"{dataset}"}}}}, orderBy:PROFILE_ID_ASC){{ profileId longitude latitude }} }}'
+        )["wosisLatestProfiles"]
         if not part:
             break
         got += part
-    x, y = Transformer.from_crs(4326, 27700, always_xy=True).transform([q["longitude"] for q in got], [q["latitude"] for q in got])
+    x, y = Transformer.from_crs(4326, 27700, always_xy=True).transform(
+        [q["longitude"] for q in got], [q["latitude"] for q in got]
+    )
     cross = np.round(np.column_stack([x, y]) / 1e4).astype(int) * 10_000
     off = np.hypot(*(np.column_stack([x, y]) - cross).T)
-    out = {tuple(c.tolist()): q["profileId"] for c, q, o in zip(cross, got, off, strict=True) if o < 300}
-    print(f"  the service holds {len(got)} pits of the set, {len(out)} on a crossing to within 300 m")
+    out = {
+        tuple(c.tolist()): q["profileId"]
+        for c, q, o in zip(cross, got, off, strict=True)
+        if o < 300
+    }
+    print(
+        f"  the service holds {len(got)} pits of the set, {len(out)} on a crossing to within 300 m"
+    )
     return out
 
 
@@ -167,9 +195,13 @@ def ask(ids, dataset):
     for j in range(0, len(ids), 4):
         part = ids[j : j + 4]
         want = "profileId layerId layerName upperDepth lowerDepth organicSurface datasetId licence orgmValues(first:2){valueAvg} orgcValues(first:2){valueAvg}"
-        rows = send(f"{{ wosisLatestLayers(first:80, filter:{{profileId:{{in:{json.dumps(part)}}}}}){{ {want} }} }}")["wosisLatestLayers"]
+        rows = send(
+            f"{{ wosisLatestLayers(first:80, filter:{{profileId:{{in:{json.dumps(part)}}}}}){{ {want} }} }}"
+        )["wosisLatestLayers"]
         if len(rows) >= 80 or not {q["profileId"] for q in rows} <= set(part):
-            raise ValueError("the service gave other pits, or more layers than were asked for")
+            raise ValueError(
+                "the service gave other pits, or more layers than were asked for"
+            )
         got += [q for q in rows if q["datasetId"] == dataset]
     return got
 
@@ -184,8 +216,12 @@ def pits(rows, ids):
     ]
     out = {j: [] for j in ids if j >= 0}
     for q, matter, carbon in told:
-        if q["upperDepth"] is None or q["lowerDepth"] is None:
+        top, foot = q["upperDepth"], q["lowerDepth"]
+        if top is None and letter(q["layerName"]) == "R":
+            top = foot
+        if top is None:
             continue
+        foot = top + 1 if foot is None else foot  # a floor never written down
         organic = (
             matter * scale[0]
             if matter is not None
@@ -195,8 +231,8 @@ def pits(rows, ids):
         )
         out[q["profileId"]].append(
             {
-                "top": q["upperDepth"],
-                "foot": q["lowerDepth"],
+                "top": top,
+                "foot": foot,
                 "name": q["layerName"],
                 "surface": bool(q["organicSurface"]),
                 "organic": organic,
@@ -238,7 +274,9 @@ def ground(folder, own, deal, inputs, store):
     keep = np.flatnonzero(wet)
     row = np.array([row[tuple(at[j])] for j in keep])
     today = numbers("GB-SCT-NSIS1")
-    now = np.array([today.get((int(c) * 1000, int(1229 - r) * 1000), -1) for r, c in at[keep]])
+    now = np.array(
+        [today.get((int(c) * 1000, int(1229 - r) * 1000), -1) for r, c in at[keep]]
+    )
     print(f"  {(now >= 0).sum()} of the wet pits found there by place")
     np.savez(
         Path(own) / "pits.npz",
@@ -392,13 +430,30 @@ def plan(folder, own, *names):
 
 
 def read(folder, own, deal, frozen, *names):
-    mine, raw = ("experiments/pits_scots.py", "experiments/pits_scots.yaml"), Path(own) / "pits-raw.json"
+    mine, raw = (
+        ("experiments/pits_scots.py", "experiments/pits_scots.yaml"),
+        Path(own) / "pits-raw.json",
+    )
     if raw.exists():
         raise SystemExit("the pits have been read: one look was given")
-    held = [subprocess.run(["git", "show", f"{frozen}:{v}"], capture_output=True) for v in mine]
-    pushed = subprocess.run(["git", "branch", "-r", "--contains", frozen], capture_output=True, text=True).stdout
-    if len(frozen) < 7 or "origin/" not in pushed or any(h.returncode or h.stdout != Path(v).read_bytes() for h, v in zip(held, mine, strict=True)):
-        raise SystemExit("the script or its rule is not as it was at the pushed commit that was read")
+    held = [
+        subprocess.run(["git", "show", f"{frozen}:{v}"], capture_output=True)
+        for v in mine
+    ]
+    pushed = subprocess.run(
+        ["git", "branch", "-r", "--contains", frozen], capture_output=True, text=True
+    ).stdout
+    if (
+        len(frozen) < 7
+        or "origin/" not in pushed
+        or any(
+            h.returncode or h.stdout != Path(v).read_bytes()
+            for h, v in zip(held, mine, strict=True)
+        )
+    ):
+        raise SystemExit(
+            "the script or its rule is not as it was at the pushed commit that was read"
+        )
     if not hashlib.sha256(Path(deal).read_bytes()).hexdigest().startswith(DEAL):
         raise SystemExit("the deal has changed")
     ids, _ = dealt(deal)
@@ -417,9 +472,27 @@ def read(folder, own, deal, frozen, *names):
 def judge(got, p, told):
     """Britains against the pits. Only sums are printed."""
     ids, free, rng = p["now"].tolist(), p["free"], np.random.default_rng(2)
-    said = {}
+    said, how = {}, [peat(got.get(j, []), "main")[1] for j in ids]
+    layers = [v for w in got.values() for v in w]
+    spans = [
+        sorted((v["top"], v["foot"]) for v in w if letter(v["name"]) != "R")
+        for w in got.values()
+        if w
+    ]
+    apart = sum(
+        bool(w)
+        and (w[0][0] > 0 or any(b[0] > a[1] for a, b in zip(w, w[1:], strict=False)))
+        for w in spans
+    )
+    print(
+        "  how the pits end: "
+        + ", ".join(f"{k} {how.count(k)}" for k in sorted(set(how)))
+        + f"; {sum(bool(letter(v['name'])) for v in layers)} of {len(layers)} layers carry a letter; {apart} pits have unsampled ground between layers or over the first"
+    )
     for rule in RULES:
-        v = np.array([np.nan if (d := depth(got.get(j, []), rule)) is None else d for j in ids])
+        v = np.array(
+            [np.nan if (d := depth(got.get(j, []), rule)) is None else d for j in ids]
+        )
         known = np.isfinite(v)
         if known.sum() < 30:
             raise SystemExit("under 30 pits can be read: no verdict")
@@ -456,24 +529,65 @@ def verdict(whole, less, lo, hi):
 
 def attempt():
     def layer(top, foot, organic, name=None, surface=False):
-        return {"top": top, "foot": foot, "organic": organic, "name": name, "surface": surface}
+        return {
+            "top": top,
+            "foot": foot,
+            "organic": organic,
+            "name": name,
+            "surface": surface,
+        }
 
-    made = {  # layers; cm by each rule
-        "mineral": ([layer(0, 20, 80), layer(20, 60, 20)], (0, 0, 0)),
-        "deep peat, never bottomed": (
+    made = {  # layers; cm by each rule: by the floor, a metre, as dug, from 35 %
+        "mineral": ([layer(0, 20, 80), layer(20, 60, 20)], (0, 0, 0, 0)),
+        "peat to 90, never bottomed": (
             [layer(0, 30, 950), layer(30, 90, 970)],
-            (100, 100, 90),
+            (100, 100, 90, 100),
+        ),
+        "peat to 75 and nothing below": ([layer(0, 75, 950)], (100, 100, 75, 100)),
+        "peat to 25 and nothing below": ([layer(0, 25, 900)], (25, 100, 25, 25)),
+        "peat to 25 on rock with no value": (
+            [layer(0, 25, 900), layer(25, 30, None, "R")],
+            (25, 25, 25, 25),
+        ),
+        "the same, rock with no thickness": (
+            [layer(0, 25, 900), layer(25, 25, None, "2R")],
+            (25, 25, 25, 25),
+        ),
+        "sampled to 20, on rock at 25": (
+            [layer(5, 20, 900), layer(25, 25, None, "R")],
+            (25, 25, 25, 25),
+        ),
+        "peat to 80 on rock": (
+            [layer(0, 80, 900), layer(80, 81, None, "R")],
+            (80, 80, 80, 80),
+        ),
+        "rock alone": ([layer(0, 5, None, "R")], (0, 0, 0, 0)),
+        "peat to 25, then no value nor letter": (
+            [layer(0, 25, 900), layer(25, 60, None)],
+            (None, None, None, None),
+        ),
+        "peat to 80, then no value nor letter": (
+            [layer(0, 80, 900), layer(80, 95, None)],
+            (100, 100, 80, 100),
+        ),
+        "peat to 25 on an unvalued C": (
+            [layer(0, 25, 900), layer(25, 60, None, "Cg")],
+            (25, 25, 25, 25),
+        ),
+        "mineral, no value, rock": (
+            [layer(0, 20, 60), layer(20, 40, None), layer(40, 41, None, "R")],
+            (0, 0, 0, 0),
         ),
         "peat to 120 on till": (
             [layer(0, 120, 900), layer(120, 140, 30)],
-            (100, 100, 100),
+            (100, 100, 100, 100),
         ),
-        "peaty top": ([layer(0, 28, 800), layer(28, 50, 40)], (28, 28, 28)),
-        "raw humus under 10 cm": ([layer(0, 6, 850), layer(6, 50, 40)], (0, 0, 0)),
-        "loamy top of 45 %": ([layer(0, 30, 450), layer(30, 60, 30)], (0, 30, 0)),
+        "peaty top": ([layer(0, 28, 800), layer(28, 50, 40)], (28, 28, 28, 28)),
+        "raw humus under 10 cm": ([layer(0, 6, 850), layer(6, 50, 40)], (0, 0, 0, 0)),
+        "loamy top of 45 %": ([layer(0, 30, 450), layer(30, 60, 30)], (0, 0, 0, 30)),
         "samples with gaps": (
             [layer(5, 15, 900), layer(25, 35, 900), layer(55, 65, 30)],
-            (45, 45, 45),
+            (45, 45, 45, 45),
         ),
         "no value between two peats": (
             [
@@ -482,41 +596,41 @@ def attempt():
                 layer(50, 70, 900),
                 layer(70, 90, 20),
             ],
-            (70, 70, 70),
+            (70, 70, 70, 70),
         ),
         "no value between peat and mineral": (
             [layer(0, 20, 900), layer(20, 50, None), layer(50, 70, 20)],
-            (None, None, None),
+            (None, None, None, None),
         ),
         "the same, lettered O": (
             [layer(0, 20, 900), layer(20, 50, None, "O2"), layer(50, 70, 20)],
-            (50, 50, 50),
+            (50, 50, 50, 50),
         ),
         "no value at all": (
             [layer(0, 20, None), layer(20, 50, None)],
-            (None, None, None),
+            (None, None, None, None),
         ),
-        "no layers": ([], (None, None, None)),
-        "buried peat": ([layer(0, 30, 50), layer(30, 80, 900)], (0, 0, 0)),
+        "no layers": ([], (None, None, None, None)),
+        "buried peat": ([layer(0, 30, 50), layer(30, 80, 900)], (0, 0, 0, 0)),
         "peat split by silt": (
             [layer(0, 40, 900), layer(40, 50, 90), layer(50, 90, 900)],
-            (40, 40, 40),
+            (40, 40, 40, 40),
         ),
         "a flagged organic top, mineral from nought again": (
             [layer(0, 25, 900, None, True), layer(0, 30, 50)],
-            (25, 25, 25),
+            (25, 25, 25, 25),
         ),
         "a flagged top counted up from the mineral": (
             [layer(25, 0, 900, None, True), layer(0, 30, 50)],
-            (25, 25, 25),
+            (25, 25, 25, 25),
         ),
         "a flagged top and the rest below it": (
             [layer(0, 25, 900, None, True), layer(25, 60, 50)],
-            (25, 25, 25),
+            (25, 25, 25, 25),
         ),
         "a sample with no value inside a layer": (
             [layer(0, 40, 900), layer(10, 20, None), layer(40, 60, 20)],
-            (40, 40, 40),
+            (40, 40, 40, 40),
         ),
     }
     for name, (v, want) in made.items():

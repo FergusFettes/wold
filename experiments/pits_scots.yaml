@@ -12,12 +12,14 @@ a pit's peat, main rule:
   organic matter or carbon: "organic matter where given, else carbon times 1.724, the survey's own factor. The service states g/kg; if no value of a kind passes 100 it is taken as per cent"
   depth: "from the top down to the first mineral layer. Peat under more than 10 cm of mineral soil, or under a break of it, is not counted. Between two samples with unsampled ground, the line is halfway"
   thin tops: "counted as they are from 10 cm, where wold's own peat begins; under 10 cm nought, in pits and in wold"
-  ends in peat: "counts a metre: the survey dug peat to 1 m where it could"
+  ends in peat: "a metre if its foot is at 70 cm or deeper, else as dug. The survey dug to at least 75 cm where possible, and to 1 m in peat, so a pit that stops short most likely met rock"
+  rock: "the survey letters it R, bedrock too firm to dig. It ends the peat at its own top, needs no value and lends its kind to no layer. Rock written with no thickness, or no foot, is kept"
   cut: "1 m"
-  no value: "takes what the layers on both sides are, or peat if the survey lettered it O; if they differ the pit is not known. A layer inside one that has a value is dropped"
+  no value: "goes by the survey's letter: O peat; A, B, C, E, G mineral. With no letter it takes what the layers on both sides are; if they differ, or if it is the lowest and lies under peat with its foot above 70 cm, the pit is not known. A layer inside one that is known is dropped"
   nought or not known: "nought needs layers with values and no peat in them. A pit with no layers, no values or no answer is not known: left out of the mean, and the mean is told again with all such pits bare and all a metre"
   not in WoSIS: "six of the 721, all outside the deal. They stay out"
-two other rules, told beside it: "peat from 350 g/kg, the top of humose; and a pit that ends in peat counts only what was dug, as if rock lay there"
+three other rules, told beside it: "a pit that ends in peat counts a metre whatever its foot; the same counts what was dug whatever its foot; and peat from 350 g/kg, the top of humose, with the main rule's floor"
+told as counts at the look: "how many pits end on mineral, on rock, in peat at the floor and in peat above it; how many layers carry a letter; how many pits have unsampled ground, for if WoSIS gives the 10 cm samples and not the layers, feet are read too shallow and the main rule leans low"
 wold's side: >
   each Britain regrown on the 98 kilometres, five fifths alike in area, three seeds. By area: mean of the fifths' peat, cut at 1 m. As holes read it: the same with holes scattered round each fifth's depth by 0.62 in the log (Dartmoor's building points),
   since a mean cut off is more than cut holes averaged
@@ -34,11 +36,11 @@ what is expected:  # pits_scots.py plan and wold; no pit read
   c0061: "34, 30, 23"
   the soil map: "35 cm (31 to 39 for peaty tops of 15 to 35 cm, a GUESS): peat on 28 % of the ground, at 86 cm as in England's building probes, and peaty tops on 41 %"
 forecast:
-  pits, main rule: "35 cm, 25 to 45; peat of 10 cm or more in 65 %, a metre in 22 %"
-  the other rules: "from 35 % organic, 2 to 4 cm more; foot as read, 3 to 6 less"
+  pits, main rule: "33 cm, 23 to 43; it was 35 before the floor was set. Peat of 10 cm or more in 65 %, a metre in 20 %; 5 pits of 98 end in peat above 70 cm, 3 on rock"
+  the other rules: "a metre whatever the foot, 3 cm more; as dug, 3 less; from 35 % organic, 2 to 4 more"
   not known: "under 10 of 98"
   verdicts: "all three meet the pits; c0106 the likeliest to be too much. Of the 30 nearest Britains, 30 to 56 cm on the sample, at most the top few are shut out if the pits say 35; about half if they say 25"
-tried: "18 made-up pits, the fetch and the units on 25 pits in Kenya, and the verdict on made-up sets. No Scottish layer has been seen"
+tried: "29 made-up pits, the fetch and the units on 25 pits in Kenya, and the verdict on made-up sets. No Scottish layer has been seen"
 slip: "while the guard was tried, `read` ran: it compared two untracked files with a commit that held neither and saw no difference. It asked for the 98 by the old numbers, which the service does not know, and no layer came back. The guard now wants both files in the commit, byte for byte, and was tried again with the network cut"
 cost: "10 s a seed for each Britain; the look itself under a minute; 1 process"
 to run: "pits_scots.py read RANGE out/pits-scots DEAL FROZEN NAME...   once; it stops if the script or this file differs from the pushed FROZEN commit, or if the pits were read before"
