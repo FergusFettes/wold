@@ -4,7 +4,7 @@ RANGE is the worktree of exp/leak-range (c9c3ec2), read only: its src and experi
 uv run --with scikit-learn python experiments/leak_low_flows.py pick MAIN KEPT                 the basins, by rule; opens no flow
 uv run --with scikit-learn python experiments/leak_low_flows.py books MAIN KEPT RANGE CORES    what the near Britains let down there, month by month
 uv run --with scikit-learn python experiments/leak_low_flows.py made KEPT                      made-up rivers of known leak through the same reading
-uv run --with scikit-learn python experiments/leak_low_flows.py rivers MAIN KEPT               the gauges beside them"""
+uv run --with scikit-learn python experiments/leak_low_flows.py rivers MAIN KEPT               the gauges beside them; `after` in its place: the same basins on both sides, and summer"""
 
 import csv
 import json
@@ -104,7 +104,7 @@ def drained(job):
     days = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
     room = np.vectorize(_held)(e._base, e._held_yield, e._loose).reshape(n)
     own = 1000 * w["side"] * w["depth"] * (g["tan"][i, k] / (2 * g["way"][i, k]) + np.pi**2 * w["depth"] / (16 * g["way"][i, k] ** 2))
-    return name, seed, np.mean(got, 0) / days, takes, room, own, was
+    return name, seed, np.mean(got, 0) / days, takes, room, own, was, (np.array(got) / days).astype("f4")
 
 
 def _held(base, given, loose):
@@ -127,8 +127,8 @@ def books(main, kept, folder, cores):
     with ProcessPoolExecutor(int(cores)) as pool:
         got = list(pool.map(drained, [(name, s, i, k, whole, ground) for name in NEAR for s in (0, 1)]))
     save = {"i": i, "k": k, "row": row, "of": of, "free": free}
-    for name, seed, leak, takes, room, own, was in got:
-        save |= {f"{name}-{seed}-{v}": x for v, x in (("leak", leak), ("takes", takes), ("room", room), ("own", own), ("was", was))}
+    for name, seed, leak, takes, room, own, was, years in got:
+        save |= {f"{name}-{seed}-{v}": x for v, x in (("leak", leak), ("takes", takes), ("room", room), ("own", own), ("was", was), ("years", years))}
         cold = leak[:, [m - 1 for m in WINTER]].mean(1)
         print(f"{name} seed {seed}: peat of 0.1 m or more on {100 * np.mean(was >= 0.1):.0f} % of fifths; lets down {leak.mean() * 365.25:.0f} mm a year, {cold.mean():.2f} mm a day in November to March, {leak[:, 5:8].mean():.2f} in June to August;"
               f" bare ground {cold[was < 0.1].mean():.2f}; layer holds {np.median(room):.0f} mm, sheds {np.median(own):.1f} (5 to 95 %: {np.quantile(own, 0.05):.1f} to {np.quantile(own, 0.95):.1f}) mm a day when full")  # fmt: skip
@@ -194,9 +194,7 @@ def made(kept):
                 print(f"  S {room}, L {leak}, T {slow}: " + ", ".join(f"{v:.2f}" for v in read(q[365:], month[365:])) + f" | {gone[np.isin(month, WINTER)].mean():.2f}")
 
 
-def rivers(main, kept):
-    with np.load(Path(kept) / "low-basins.npz") as z:
-        rows = z["rows"]
+def seen_of(main, rows):
     with np.load(Path(main) / "data/raw/nrfa/daily_build.npz") as z:
         where, every = {int(g): n for n, g in enumerate(z["id"])}, z["q"]
     month = np.arange("2000-01-01", "2025-01-01", dtype="datetime64[D]").astype("datetime64[M]").astype(int) % 12 + 1
@@ -205,6 +203,48 @@ def rivers(main, kept):
         q = every[where[int(r[0])]].astype(float) * 86.4 / r[1]
         if np.isfinite(q).mean() >= 0.6:
             seen[n] = read(q, month)
+    return seen
+
+
+def after(main, kept):
+    """Looked at after the verdict: the same basins on both sides, and each Britain's leak, year by year, through a store that empties in so many days."""
+    with np.load(Path(kept) / "low-basins.npz") as z:
+        rows = z["rows"]
+    seen, b = seen_of(main, rows), np.load(Path(kept) / "low-books.npz")
+    spot, on = np.full(int(b["i"].max()) + 1, -1), b["row"] >= 0
+    spot[np.unique(b["i"])] = np.arange(len(np.unique(b["i"])))
+    square, basin = spot[b["row"][on]], b["of"][on]
+    here = np.array([n for n in np.unique(basin) if np.isfinite(seen[n]).all()])
+    areas, rng = rows[here, 0] // 1000, np.random.default_rng(1)
+    sets = [np.flatnonzero(areas == a) for a in np.unique(areas)]
+    draws = [np.concatenate([sets[v] for v in rng.integers(len(sets), size=len(sets))]) for _ in range(2000)]
+    ends = lambda v: f"{v.mean():.2f} ({np.quantile([v[i].mean() for i in draws], 0.05):.2f} to {np.quantile([v[i].mean() for i in draws], 0.95):.2f})"  # noqa: E731
+    print(f"{len(here)} basins with both, {len(sets)} river areas. River: day 10 {ends(seen[here, 3])}, winter nine in ten {ends(seen[here, 4])}, summer nine in ten {ends(seen[here, 7])}")
+    length = np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+    month = np.tile(np.repeat(np.arange(1, 13), length), 20)
+    for name in NEAR:
+        for slow in (20, 45, 90):
+            got = []
+            for s in (0, 1):
+                y = b[f"{name}-{s}-years"]  # years, fifths, months
+                each = np.stack([np.bincount(spot[b["i"]], v) for v in y.transpose(0, 2, 1).reshape(240, -1)], 1) / np.bincount(spot[b["i"]])[:, None]
+                c = np.stack([each[square[basin == n]].mean(0) for n in here])
+                store, out = c.mean(1) * slow, np.empty((len(here), len(month)))
+                for d in range(len(month)):
+                    store = store + c[:, d // 365 * 12 + month[d] - 1]
+                    out[:, d] = store * (1 - np.exp(-1 / slow))
+                    store = store - out[:, d]
+                out = out[:, 365:]
+                cold, hot = np.isin(month[365:], WINTER), np.isin(month[365:], (6, 7, 8))
+                got.append([out[:, cold].mean(1), np.quantile(out[:, cold], 0.1, 1), np.quantile(out[:, hot], 0.1, 1)])
+            w = np.mean(got, 0)
+            print(f"  {name}, leaked water waits {slow} days: winter {ends(w[0])}, its lowest tenth {ends(w[1])}, summer's lowest tenth {ends(w[2])} | wold less river: day 10 {ends(w[0] - seen[here, 3])}, winter nine in ten {ends(w[1] - seen[here, 4])}, summer {ends(w[2] - seen[here, 7])}")
+
+
+def rivers(main, kept):
+    with np.load(Path(kept) / "low-basins.npz") as z:
+        rows = z["rows"]
+    seen = seen_of(main, rows)
     use = np.isfinite(seen).all(1)
     rows, seen, rng = rows[use], seen[use], np.random.default_rng(1)
     b = np.load(Path(kept) / "low-books.npz")
@@ -253,4 +293,4 @@ def rivers(main, kept):
 
 
 if __name__ == "__main__":
-    {"pick": pick, "books": books, "made": made, "rivers": rivers}[sys.argv[1]](*sys.argv[2:])
+    {"pick": pick, "books": books, "made": made, "rivers": rivers, "after": after}[sys.argv[1]](*sys.argv[2:])

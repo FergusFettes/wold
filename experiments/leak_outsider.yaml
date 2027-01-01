@@ -343,3 +343,22 @@ seventh round:  # leak_low_flows.py, beside this file. Written before any low fl
   forecast, mm a day: >
     Means: day 3 2.9, day 5 2.1, day 7 1.6, day 10 1.2, nine in ten 1.0, line 1.7, summer 0.3.
     At once: 1 and 2 allowed, 4 ruled out on day 3 or 5 but narrowly. Through wold's own store: all four Britains ruled out, 2 and 4 too, 1 allowed. So the near Britains survive only if the water comes back within days. Hard rock lower than sandstone and grit by a fifth
+
+seventh round, results:  # rivers, as frozen in ac9b4d5; `after` was written once its numbers were seen
+  basins read: "32 of 39 (7 have under 60 % of days, or too few falls), 21 river areas; rain less evaporation 1,247 mm a year, the rivers 1,521 (1,374 to 1,687). No water is missing, so none need leave under the gauges; more likely rain is measured short there"
+  rivers, mm a day, mean of basins and 5 to 95 % over river areas: >
+    day 3 2.79 (2.53 to 3.06), day 5 2.08 (1.85 to 2.31), day 7 1.72 (1.52 to 1.93), day 10 1.35 (1.19 to 1.53), winter nine in ten 1.20 (1.09 to 1.32), winter line 1.98 (1.82 to 2.16). With 15 % for gauges the most on day 10 is 1.76.
+    Day 10 by rock: old hard rock, 19 basins, 1.47 (1.28 to 1.71); sandstone, limestone and grit, 12, 1.20 (0.94 to 1.45); under a quarter till and peat, 10, 1.77 (1.52 to 2.10). Mudstone and till have too few
+  verdicts: >
+    At once: no leak of 1, 2 or 4 is ruled out, nor any near Britain, on any day.
+    Through a slow store, winter leak of the whole ground for at most 1.76: c0106 1.21, b0058 1.51, c0061 1.58, c0075 1.67. None ruled out. In sandstone, limestone and grit c0075 is, by 1.69 for 1.67.
+    Leak of bare ground at which wold and day 10 agree, and the most: c0075 1.4, 2.2; c0061 1.5, 3.0; b0058 2.1, 5.1; c0106 2.8, 4.2. So 4 is ruled out for two of the four, not three; 2 and 1 for none
+  why so high a leak still fits: "its name is not what goes down. Peat holds it on a third of this ground, and the layer, 18 to 29 mm, runs dry. A leak named 2.0 to 4.0 lets down 450 to 540 mm a year over the fifths, not 720 to 1,450"
+  looked at after, no mark: >
+    23 basins with both sides; the leak of 19 years of weather through a store of its own, nothing else in the river. Rivers: day 10 1.40 (1.22 to 1.61), the lowest tenth of June to August 0.40 (0.33 to 0.48).
+    With wold's own 45 days that summer low is 0.63 in c0106, 0.66 in b0058, 0.92 in c0061 and c0075: over the river by 0.23 (0.11 to 0.36), 0.26 (0.13 to 0.41), 0.51 (0.40 to 0.64), 0.52 (0.42 to 0.62).
+    With 20 days: 0.11 (-0.01 to 0.23), 0.12 (-0.01 to 0.26), 0.38 (0.26 to 0.51), 0.37 (0.27 to 0.47). With 90 days all are worse. In winter c0061 and c0075 alone would be more than the whole of day 10, by 0.14 and 0.22, ranges over nought
+  so: "rivers allow about 1.35 mm a day, at most 1.8, steady over the whole of wet hill ground in winter. That is under the 2 to 4 named, and over what the near Britains truly let down. They pass in winter, c0061 and c0075 barely; in summer all four fail if the water waits 45 days, and c0106 and b0058 pass if 20 or less"
+  forecast against result: "right: the falls, 2.9, 2.1, 1.6, 1.2 foretold; at once 1 and 2 allowed. Wrong: 4 at once, foretold ruled out; all four Britains through the slow store, foretold ruled out, none is; hard rock foretold lower than sandstone and grit, it is higher"
+  a fault mended before the forecast: "the store that catches the leak had filled after some years and pressed on the layer: 0.7 mm a day where 1.9 goes down. It is now emptied each year and the books close within 15 mm a year. water_why.py on exp/leak-range catches a leak the same way over 15 years, at 0.7 mm a day; not checked there"
+  limits: "the wold side stands on 226 sampled squares in 23 basins; 15 % for gauges is a guess; summer leaves out what trees and wet valley floors drink from the stream, which would favour the leak; falls keep small rains out of sight, which raises the ceiling"
