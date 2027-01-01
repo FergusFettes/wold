@@ -7,6 +7,7 @@ judge    the marks, filter half then test half; the draws for all the ground
 full     those, on all the ground, three seeds
 whole    the verdict
 lean     how far deep peat leans to wet ground (rain_lean.yaml, exp/leak-rivals 944f0b1), and whether a varying leak mends Scotland; no mark
+after    what was read after the verdict
 rain     deep peat by water to spare, mapped and grown, and what flattens it; no mark"""
 
 import os
@@ -403,5 +404,38 @@ def lean(*a):
             print(f"  {n}: {np.nanmin(x1) if np.isfinite(x1).any() else np.nan:.0f}; {x2[b]:.0f} at {h[b, 0]:.2f}, {np.exp(h[b, 1]):.1f}, {h[b, 2]:.2f}; joint {s[c, b, 0]:.1f}, best {s[c, :, 0].min():.1f}")
 
 
+def after(*a):
+    """Read after the verdict, from what was judged: the reader's own error, Wales against Scotland, the draw with Scotland's mapped curve, and the lean of a varying leak at a like sum."""
+    global T
+    t, q = wl.told(a), np.load(Path(a[12]) / "judged.npz")
+    t.z["stands"] = np.ones(len(t.z["dated"]))
+    T, k = (t, Rain(t), clay(t.g, t.z["at"])), Rain(t)
+    with ProcessPoolExecutor(CORES, mp_context=get_context("fork")) as pool:
+        y = np.array([v[0][0] for v in pool.map(one_draw, [(n, a) for n in q["names"]], chunksize=10)])
+    was = np.load(Path(a[10]) / "told.npz")["y"]
+    d = np.abs(y - was)
+    print("this reader less told.npz on the saved clay, most of 810 draws: " + ", ".join(f"{m} {np.nanmax(d[..., j]):.3f} ({(np.nanmax(d[..., j], 1) > 0.05).sum()} draws over 0.05)" for j, m in enumerate(wl.KEYS)))
+    r = [wl.ratios(t, h) for h in range(3)]
+    print(f"  largest change that it makes to a joint score under 40 on the saved clay: {max(np.abs(scores(y, r) - scores(was, r))[scores(was, r) < 40]):.2f}")
+    one = q["hows"][:, 1] == 0
+    for lab, v, c in (("810 draws", q["y"], q["curve"]), ("30 sets, one leak", q["ys"][:, one], q["curves"][:, one]), ("30 sets, a varying leak", q["ys"][:, ~one], q["curves"][:, ~one])):
+        v, c = v.reshape(-1, 3, 8)[:, 0], c.reshape(-1, 3, 6)
+        w, s = v[:, 1], v[:, 2]
+        ok = (s >= 20) & (s <= 35)
+        print(f"{lab}: Wales at least, with Scotland 20 to 35 %: {w[ok].min():.1f} %; Scotland at most, with Wales 4.7 or less: {s[w <= 4.7].max() if (w <= 4.7).any() else np.nan:.1f} %; Wales at 1,000 to 1,500 mm, with that Scotland: least {c[ok][:, 1, 3].min():.0f} %, map 6; Wales over Scotland, least {(w / s)[ok].min():.2f}, mapped {k.sum(k.map)[1] / k.sum(k.map)[2]:.2f}")
+    j = list(q["names"]).index("c0003")
+    print("c0003: whole, filter, test " + ", ".join(f"{v:.1f}" for v in q["s"][j]) + "; " + by_mark(q["y"][j], r) + f"; lean {q['lean'][j].round(0).tolist()}; " + ", ".join(f"{n} {v:.3g}" for n, v in wr.values(q["u"][j]).items()))
+    near = np.abs(np.log((q["curve"][:, 2, 1:] + 0.5) / (k.map[2, 1:] + 0.5))).max(1) <= np.log(1.5)
+    print(f"the {near.sum()} draws with Scotland's mapped curve: joint whole {np.sort(q['s'][near, 0]).round(0).tolist()[:6]} and up; past the end, of them: " + ", ".join(f"{m} {(tl.asked(q['y'][near], r, 0)[1][m] > (0 if m == 'place' else 1.645**2)).sum()}" for m in wl.KEYS))
+    total, rows = k.sum(q["curves"])[..., 2], []
+    for i in range(len(total)):
+        x, z = total[i, one], q["leans"][i, one, 2]
+        e, v = np.argsort(x), total[i, ~one]
+        ok = (v >= max(20, x.min())) & (v <= min(35, x.max()))
+        rows += [(w, b - np.interp(m, x[e], z[e]), z0) for w, b, m, z0 in zip(np.exp(q["hows"][~one][ok, 1]), q["leans"][i, ~one, 2][ok], v[ok], np.interp(v[ok], x[e], z[e]), strict=True)]
+    w = np.array(rows)
+    print("Scotland's lean under a varying leak less that under one leak, same set, same bog (20 to 35 %): " + "; ".join(f"{lo} to {hi} times {np.median(w[g, 1]):+.0f} ({np.quantile(w[g, 1], 0.05):+.0f} to {np.quantile(w[g, 1], 0.95):+.0f})" for lo, hi in ((2, 4.5), (4.5, 7.4), (7.4, 10.1)) for g in [(w[:, 0] >= lo) & (w[:, 0] < hi)]) + f"; where one leak has over 14: {np.median(w[w[:, 2] > 14, 1]):+.0f}, and it falls to 14 or less in {100 * ((w[:, 2] + w[:, 1]) <= 14)[w[:, 2] > 14].mean():.0f} %")
+
+
 if __name__ == "__main__":
-    {"grow": grow, "prove": prove, "judge": judge, "full": full, "whole": whole, "rain": rain, "lean": lean}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "prove": prove, "judge": judge, "full": full, "whole": whole, "rain": rain, "lean": lean, "after": after}[sys.argv[1]](*sys.argv[2:])
