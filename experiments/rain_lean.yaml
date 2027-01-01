@@ -1,0 +1,23 @@
+# Why does wold's deep peat lean so hard on water to spare? Saved Britains only (d0031 and d0083 with loam); nothing grown. Building squares (peat_part.py); label: building
+known before: "hillwater's table by band, mapped then grown, and hill_peat.yaml's pits. So the look is not blind; what comes after it is"
+look: "the table again with the soil map in all three nations; then wet beside dry in cells alike in slope (4, 8, 12 degrees), height (150, 300, 450, 600 m) and July (12.5, 13.5, 14.5 degC). Kinds: blanket peat in Scotland, subgroup 10.13 south of it; all other peat soils are called fed or shut in. Smear: wold's own squares meaned over 5, 10 and 20 km"
+it stands if: "at like ground, wold's rise from under 1,000 to over 1,000 mm is steeper than the soil map's, with ranges of the two apart, in two nations of three, and hill peat alone shows the same"
+Scotland's pits: "both looks are spent and told no curve by water. Their sums: 25.3 % deep of all Scotland (20.5 to 30.3) where the map has 23; on wet ground a metre's mean of 30.3 cm. They back the map's amount and say nothing of its lean"
+the mark, pushed before it is worked out:
+  number: "how much more water to spare the ground under deep peat has than all the ground with 400 mm or more, %: exp(mean of log water by peat, less mean of log water by ground) less 1. It does not move when all peat is multiplied by one number, so it does not repeat the marks of amount"
+  yardstick: "the soil map of each nation. In England and Wales times deep pits over the soil map, apart for 400 to 1,000 mm and over, both nations together, half a pit added to each side"
+  range: "5 to 95 % of 2,000 drawings of 50 km blocks of squares, with the pits' 20 km blocks drawn beside them"
+  for a Britain: "the same number from its deep peat (0.4 m, Scotland 0.5) on the same squares, times the share never ploughed. In the range it meets the mark"
+  told beside: "the same after what slope, height and July foretell of the water is taken out (straight and squared)"
+  not used: "no Britain is scored by me"
+size:
+  leak by band: "Britains of one leak each, already saved (reading-R0-0.1 to 4.8): the leak at which each band has the soil map's peat. They are an older structure, so they give a size and no verdict"
+  varied ground: "the same curves mixed over leaks spread in logs: the spread that gives the map's curve"
+  loss: "the metres to take off all ground in a band for the map's share"
+forecast:
+  at like ground: "the gap stays, smaller: Scotland's map flat or falling above 1,000 mm, wold rising by 10 points; 80 in 100 that it stands"
+  fed ground: "a third of Scotland's peat at 400 to 700 mm is shut in; without it the map is still over wold"
+  warm line: "most of the dry end's missing peat is NOT over 14.5 degC in Scotland; much of it is in England"
+  spread of leaks: "about 5 times each way, standard deviation"
+  lean: "Scotland 5 (0 to 15), England 25 (5 to 50), Wales 25 (5 to 50)"
+  Wales: "a third of Scotland's peat at like ground; the soil map's gap does not close with any weather"
