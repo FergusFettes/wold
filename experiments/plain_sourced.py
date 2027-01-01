@@ -38,6 +38,18 @@ def arm(store, kinds, landis, lines, floor):
     plain_gate.show(on, floor, out)
 
 
+def mixed_rank(gravel, shut, gleyed, share):
+    """Chance the gleyed pit is wetter, drawing each pit's floor independently."""
+    gleyed = np.asarray(gleyed, dtype=bool)
+    floors = ((share, gravel), (1 - share, shut))
+    return sum(
+        p * q * ahead(-np.where(gleyed, left, right), gleyed)
+        for p, left in floors
+        for q, right in floors
+        if p * q
+    )
+
+
 def mix(store, kinds, landis):
     """Every plain counts twice: `share` of its area with the open floor and the rest with the shut one. It is wet by the area that is wet."""
     on = plain_gate.ground(store, kinds, landis)
@@ -57,7 +69,7 @@ def mix(store, kinds, landis):
             dry, rainy, all_ = part(x, ends[0]), part(x, ends[1]), [part(x, b) for b in bands]
             gap, low = np.quantile(again(x, ends[1]) - again(x, ends[0]), [0.05, 0.95]), np.quantile(np.min([again(x, b) for b in bands], 0), [0.05, 0.95])
             met = abs(dry - rainy) <= plain_gate.APART, min(all_) >= plain_gate.LEAST
-            rank = s * ahead(-winter[str(g)][on.pit], on.gleyed) + (1 - s) * ahead(-winter["shut"][on.pit], on.gleyed)
+            rank = mixed_rank(winter[str(g)][on.pit], winter["shut"][on.pit], on.gleyed, s)
             print(f"{s:.2f} {g:5d} | {dry:.0%} {rainy:.0%} {100 * (rainy - dry):+.0f} ({100 * gap[0]:+.0f} to {100 * gap[1]:+.0f}) {'met' if met[0] else 'NOT MET'} | {min(all_):.0%} ({low[0]:.0%} to {low[1]:.0%}) {'met' if met[1] else 'NOT MET'} | {' '.join(f'{100 * v:.0f}' for v in all_)} | {rank:.2f}")
 
 
