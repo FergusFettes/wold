@@ -3,6 +3,7 @@
 settle CORES STEP ...   three draws at each number of steps, even rain, seed 0
 refit CORES STEP        the same with the leak times CUTS
 where DRAW              on ground held still: how far the water is out at few steps, with one process off at a time
+mend DRAW, mended CORES STEP ...   with the engine's copy of fine_steps.diff
 trees                   the same for soil under trees, as the engine runs today
 judge STEP RIVALS WOLD_OUT STORE COUNTRIES TENTHS POINTS"""
 
@@ -22,13 +23,23 @@ import whole_range as wr
 from wold.engine import core
 from wold.history import peat
 
-CUTS, SEEN = (0.15, 0.4, 2.5), (10, 30, 60, 120, 240)
+CUTS, SEEN = (0.15, 0.4, 2.5), (4, 10, 20, 30, 60, 120, 240)
 
 
 def one(job):
     u, rows, steps = job
     with patch.dict(wr.CLOCK, steps=steps):
         return wr.one(("s", u, "", rows, 0))
+
+
+class Last(core.Engine):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **(kw | {"spill_last": True}))
+
+
+def one_mended(job):
+    with patch.object(eb, "Engine", Last):
+        return one(job)
 
 
 def leaking(u, cut):
@@ -38,28 +49,35 @@ def leaking(u, cut):
     return u
 
 
-def path(kept, n, steps, cut):
+def path(kept, n, steps, cut, mended=False):
+    if mended:
+        return Path(kept) / f"mended-{n}-{steps}-{cut}.npz"
     if steps == 10:
         return Path(kept) / (f"wet-{n}-none-0.npz" if cut == 1 else f"back-{n}-none-{cut}.npz")
     return Path(kept) / f"fine-{n}-{steps}-{cut}.npz"
 
 
-def run(folder, kept, cores, jobs):
+def run(folder, kept, cores, jobs, mended=False):
     at, t, ground = np.load(Path(folder) / "out/whole-sample.npz")["at"].T, time.time(), str(Path(folder) / "out/prepared.npz")
     u = wh.drawn(folder)
     with ProcessPoolExecutor(int(cores), initializer=tl.loam, initargs=(ground,)) as pool:
         for n, steps, cut in jobs:
-            to, begun = path(kept, n, steps, cut), time.time()
+            to, begun = path(kept, n, steps, cut, mended), time.time()
             if to.exists():
                 continue
             bits = np.array_split(np.arange(at.shape[1]), 25)
-            got = list(pool.map(one, [(leaking(u[n], cut) if cut != 1 else u[n], (at[0][b], at[1][b]), steps) for b in bits]))
+            got = list(pool.map(one_mended if mended else one, [(leaking(u[n], cut) if cut != 1 else u[n], (at[0][b], at[1][b]), steps) for b in bits]))
             np.savez_compressed(to, **{v: np.concatenate([z[v] for z in got]) for v in got[0]}, took=time.time() - begun)
             print(f"{to.name} {time.time() - begun:.0f} s, {time.time() - t:.0f} in all", flush=True)
 
 
 def settle(folder, kept, cores, *steps):
     run(folder, kept, cores, [(n, int(s), 1) for s in steps for n in wh.NEAR])
+
+
+def mended(folder, kept, cores, *steps):
+    """With the engine's copy of fine_steps.diff."""
+    run(folder, kept, cores, [(n, int(s), c) for s in steps for n in wh.NEAR for c in ((1,) if int(s) != 20 else (1, *CUTS))], True)
 
 
 def refit(folder, kept, cores, steps):
@@ -94,14 +112,14 @@ def off(what):
     return Shut
 
 
-def still(u, rows, depth, steps, what):
+def still(u, rows, depth, steps, what, **rule):
     """The last ten years' water, m down (rows), on ground whose peat stays at `depth`; and where it stands at the end of December."""
     told, made, grow = [], [], eb.grow
     lost = wr.values(u)["washed"] / 1000 / wr.values(u)["density"]
 
     class Kept(off(what)):
         def __init__(self, *a, **kw):
-            super().__init__(*a, **kw)
+            super().__init__(*a, **(kw | rule))
             made.append(self)
 
     def watched(*a, **kw):
@@ -137,6 +155,22 @@ def where(folder, kept, name):
                 d, s = 100 * (got - true), 100 * (now - stood)
                 text.append(f"{n}: {np.median(d):+.1f} ({np.quantile(d, 0.1):+.1f} to {np.quantile(d, 0.9):+.1f}), at a step's end {np.median(s):+.1f}")
             print(f"{name}, {lab}, {len(b)} fifths, {what} shut; water at 480 steps {100 * np.median(true):.1f} cm down; out by, cm, at steps " + "; ".join(text), flush=True)
+
+
+def mend(folder, kept, name):
+    """With the engine's copy of fine_steps.diff: a step that leaks as it rains, on ground held still."""
+    tl.loam(str(Path(folder) / "out/prepared.npz"))
+    g, at = eb.GROUND, np.load(Path(folder) / "out/whole-sample.npz")["at"]
+    spare, u = (g["pr"] - g["sun"]).sum(1)[at[:, 0]], wh.drawn(folder)[name]
+    deep = np.load(path(kept, name, 10, 1))["deep"].astype(float)
+    rng = np.random.default_rng(1201)
+    for lab, q in (("bog", np.flatnonzero((deep >= 0.3) & (spare > 700))), ("bare soil", np.flatnonzero(spare > 700))):
+        b = np.sort(rng.choice(q, min(150, len(q)), replace=False))
+        rows, h = tuple(at[b].T), deep[b] if lab == "bog" else np.zeros(len(b))
+        true = still(u, rows, h, 480, "nothing")[0]
+        for how, rule in (("as it is", {}), ("spill_last", {"spill_last": True}), ("and within_step", {"spill_last": True, "within_step": True})):
+            d = {n: 100 * (still(u, rows, h, n, "nothing", **rule)[0] - true) for n in (4, 10, 20, 30, 480)}
+            print(f"{name}, {lab}, {how}; cm beside 480 as it is, middle (tenth to nine tenths): " + "; ".join(f"{n}: {np.median(v):+.1f} ({np.quantile(v, 0.1):+.1f} to {np.quantile(v, 0.9):+.1f})" for n, v in d.items()), flush=True)
 
 
 def trees(folder, kept):
@@ -175,23 +209,28 @@ def judge(folder, kept, steps, rivals, out, store, countries, tenths, points):
     r, w = [wl.ratios(t, h) for h in range(3)], np.ones((len(t.z["at"]), 1))
     score, y = {}, {}
 
-    def read(n, s, c):
-        z = np.load(path(kept, n, s, c))
+    def read(n, s, c, m=False):
+        z = np.load(path(kept, n, s, c, m))
         got = np.array([[q[k] for k in wl.KEYS] for q in tl.Mixed(t, {v: np.nan_to_num(z[v].astype("f4"))[:, None] for v in lo.V})(w)])
+        s = f"{s} mended" if m else s
         score[n, s, c], y[n, s, c] = lo.scores(got, r), got[0]
         print(f"{n}, {s} steps, leak times {c}: whole, filter, test {', '.join(f'{v:.1f}' for v in score[n, s, c])}; {lo.by_mark(got, r)}; {float(z['took']) if 'took' in z.files else 0:.0f} s")
 
     for n in wh.NEAR:
         for s in SEEN:
-            if path(kept, n, s, 1).exists():
-                read(n, s, 1)
+            for m in (False, True):
+                if path(kept, n, s, 1, m).exists():
+                    read(n, s, 1, m)
         for s in (10, steps):
             for c in CUTS:
                 if path(kept, n, s, c).exists():
                     read(n, s, c)
-    last = max(s for _, s, _ in score)
+        for c in CUTS:
+            if path(kept, n, 20, c, True).exists():
+                read(n, 20, c, True)
+    last = max(s for _, s, _ in score if isinstance(s, int))
     for n in wh.NEAR:
-        print(f"{n}: England, Wales, Scotland beside {last} steps, %: " + "; ".join(f"{s}: {(100 * (y[n, s, 1][:3] / y[n, last, 1][:3] - 1)).round(1).tolist()}" for s in SEEN if (n, s, 1) in y))
+        print(f"{n}: England, Wales, Scotland beside {last} steps, %: " + "; ".join(f"{s}: {(100 * (y[n, s, 1][:3] / y[n, last, 1][:3] - 1)).round(1).tolist()}" for s in (*SEEN, *(f"{v} mended" for v in SEEN)) if (n, s, 1) in y))
     for n in wh.NEAR:
         mine = {s: [c for c in (*CUTS, 1) if (n, s, c) in score] for s in (10, steps)}
         if len(mine[steps]) < 4:
@@ -208,4 +247,4 @@ def judge(folder, kept, steps, rivals, out, store, countries, tenths, points):
 
 
 if __name__ == "__main__":
-    {"settle": settle, "refit": refit, "where": where, "trees": trees, "judge": judge}[sys.argv[1]](*sys.argv[2:])
+    {"settle": settle, "refit": refit, "where": where, "trees": trees, "mend": mend, "mended": mended, "judge": judge}[sys.argv[1]](*sys.argv[2:])

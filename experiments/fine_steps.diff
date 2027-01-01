@@ -1,0 +1,10 @@
+646a647,651
+>                             if law[g, j, h, 0] > 0:  # two floors in a row: the one that holds back more as the step begins
+>                                 stands = min(was + came, full) / full
+>                                 upper, flat, rises = law[g, j, h, 0], law[g, j, h, 1], law[g, j, h, 2]
+>                                 rate, steeper = (0.0, upper) if upper * stands <= flat + rises * stands else (flat, rises)
+>                                 steeper *= days * dt / full
+806c811
+<         if p.peat_pass is not None and (self.spill_last or self.pressure_leak):
+---
+>         if p.peat_pass is not None and self.pressure_leak:

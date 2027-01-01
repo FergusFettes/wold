@@ -15,3 +15,32 @@ forecast:
   cause: "rain lands at once at the start of a step and the bog sheds it from too high a level. Shutting the side flow takes most of the error in bog; in bare soil the spill before the leak makes it"
   reopens: 6 in 100
   trees: "under 1 cm with no layer; 5 to 15 cm too deep with one leaking 1 or more, by spill_last.yaml"
+result:  # fine_steps.py judge 240, where, mend, trees; building
+  verdict: "the search stays closed. No draw gains 3.8 on both halves, and none passes 14.2 at any number of steps or leak"
+  deep peat beside 240 steps, %, England, Wales, Scotland:
+    d0083: "10: -13, -11, -13; 30: -5, -3, -6; 60: -2.8, -1.4, -2.0; 120: -2.8, -0.5, -1.4"
+    d0031: "10: -27, -20, -32; 30: -7, -8, -8; 60: -3.4, -2.4, -2.8; 120: -3.4, 0.0, -0.8"
+    c0003: "10: -13, -9, -11; 30: -3.0, -1.4, -2.3; 60: -3.0, -0.2, -0.9; 120: -1.0, -0.7, 0.0"
+  settled: "Wales and Scotland at 60. England in d0031 is 3.4 % off at 120, 2.26 for 2.34 % of its ground, so by the rule 120 is not settled; the refit was made at 240"
+  at 240 steps, England, Wales, Scotland, %: "d0083 1.9, 13.5, 25.9; d0031 2.3, 14.6, 32.0; c0003 1.9, 13.1, 29.0"
+  refit at 240, falls of the joint score from the draw as grown, whole, filter, test: "d0083 at its own leak -1.7, -2.0, -0.2; d0031 at its own -11.4, -11.1, -8.1; c0003 at 2.5 times -3.5, 4.1, -2.8"
+  the same from ten steps' best leak: "d0083 and d0031 the same; c0003 -4.1, 1.6, -2.8"
+  Wales at like Scotland: "d0083 10.6 at 20 % and 13.0 at 25, for 10.6 and 12.8 at ten steps. d0031 and c0003 do not come down to 25 % even at 2.5 times their leak, so the rule's second half could not be read there. Nearest: d0031 12.5 with Scotland at 25.03, for 12.4 at 25; c0003 12.0 at 26.5, for 11.9 at 25.9"
+  cause:  # d0031, ground held still, 150 fifths with over 700 mm to spare; middle
+    bare soil: "the water is read 37 cm too deep at ten steps, 12 at 30, 5 at 60, 2 at 120. At a step's end 6.8 cm with thirst shut, which is the leak for one step over the yield: 1.54 mm x 3.05 days / 0.07 = 6.7. A step lets all its rain land, spills what is over full, and only then leaks. With leak or side flow shut the other does the same"
+    bog: "0.6 cm too deep at ten steps, by the same order before the side flow. With the side flow shut 0.1; the moss's law makes none of it"
+    so: "bogs start less often and later. Of 230 fifths with deep peat at 240 steps and not at ten, 96 never start at ten; the rest start some 600 years later, middle"
+    on file: "spill_last.yaml found this order and its mend, and core.py will not take the mend where peat has its own pass (`peat_pass`), as in every draw"
+  mend:  # fine_steps.diff, tried on a copy of the engine; src/ untouched
+    what: "let spill_last work with `peat_pass`: in a step the floor that holds back more, as the step begins, goes into the exact solution `_drained`. 5 lines, and one check loosened"
+    limit: "bare soil 0.2 cm from the old order at 480 steps"
+    beside 240 old steps, worst of nine (three draws, three nations): "4 steps 18.7 %, 10 steps 3.5, 20 steps 2.6, 30 steps 2.6"
+    at other leaks: "20 mended steps follow 240 in all nine refits: Scotland within 3.3 %, Wales within 2.3, England within 5.7. So 3 % is passed at the draws' own leaks and missed twice at c0003's smallest ones"
+    within_step: "no help here: 37 cm at ten steps in bare soil, as without the mend"
+    cost: "the sample on 5 processes: 9 s at 10 steps, 14 at 20 mended, 46 at 60, 88 at 120, 170 at 240"
+    books: "out by 4e-9 mm at most, six draws, 90 fifths each, 20 steps"
+  trees at 4 steps:  # 200 fifths; trees under Engine's forest cover
+    no layer, as released: "within 0.3 cm, drought index within 0.009"
+    with a layer: "leaking 0.2, 1 and 2 mm a day: middle 0.9, 50 and 297 cm too deep; the middle is of falls to a table far below, so read it as the layer running dry too soon. Drought index still within 0.007. spill_last: -0.7, -12 and 115"
+    open bog at 4 steps: "1.2 cm too deep, 0.5 to 2.6"
+forecast beside result: "right: settles near 60, Scotland 10 to 60 % over, the spill before the leak in bare soil, stays closed. Wrong: I put bog's own error first. It is small; bare soil makes nearly all"
