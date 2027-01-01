@@ -3,7 +3,7 @@
 uv run python experiments/leak_rivals_kept.py CORES.csv [old]     CORES: the librarian's table, made by peat-gain-sum.py and peat-gain-warmth.py; `old`: wold's growth and rot as they stand
 
 The law: growth rises by STEEP a degree, for moss and other plants alike; litter rots by plant, and in a month under 0 degrees as at 0, for snow and wet peat hold it there; water at WATER everywhere.
-NOT frozen."""
+NOT frozen: the law fails its fourth mark on the build half, so the kept half is not to be read with it."""
 
 import contextlib
 import io
