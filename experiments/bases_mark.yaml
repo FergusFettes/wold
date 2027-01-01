@@ -1,0 +1,16 @@
+# Do wold's bogs begin too early at the dated bases, or is an oldest date just younger than the oldest base? And a mark with two sides
+known beforehand: "the real gaps of the ten draws grown on all the ground, 0.75 to 1.00, ahead by 1,000 to 4,900 years, 6 to 9 of 14 places with a bog in wold (exp/leak-range, whole_dates_scores.txt)"
+score, as peat_early.py has it: "14 places, 27 bases, each in one square. wold: the first bog on the squares of a place's bases, earliest fifth, in places where wold has one. Dates: the oldest of each place, all 14. Gap: the widest between the two shares begun. Lead: wold's first less the oldest date of the same place, middle of the places"
+51 dates for 43: "no fault in the code. The file was replaced by a fuller extract on 31 December (bog_starts.yaml, place_by_place): the same 27 bases and 14 places, eight more cores. It moved the oldest dates begun by 10,000 years ago from 0.21 to 0.29, one place, so it is kinder to wold and not harsher"
+made worlds:  # bases_mark.py, 2,000 for each of ten draws: the nine of leak_rivals_dates.py and d0083
+  null: "a draw is right. Truth is the draw at one seed, wold the same draw at another"
+  cores: "as many at each base as are dated. Spot, patches, kind and laboratory as dates_mark.py, but every date is a base, 0 to 300 years after its spot began. Spots are drawn apart, each in a fifth with bog in the truth, in the base's own square; if it has none, in the nine round it; if they have none, the spot's start is that of another place"
+  guesses: "over their whole ranges, as dates_mark.py: share of patches that is age 0 to 1, deepest of 1 to 5"
+  kindest to wold: "told beside: cores set at random and all the scatter age, a lag of 300. And with patches as measured: two cores of one base lie 2,324 years apart in the middle (bog_dates_apart.py), so one sigma of some 2,400 years about the fifth's start"
+rule: "too early stands if the chance of a gap as wide and of a lead as long is under 0.05 for six or more of the ten draws, each by its own made worlds, middle seed. If not, the score is at fault and I stop"
+if it stands, the mark: "the share of wold's places begun less the share of oldest dates begun, by 10,000, 8,000, 6,000 and 4,000 years ago, and the mean of the four. Two sides: 5 and 95 % points of the mean over all ten draws' worlds. A draw passes if all its three seeds lie within. One sum over the ten draws, no search"
+forecast:
+  gap of a right wold: "middle 0.40, 95 % point 0.65"
+  lead of a right wold: "middle 700 years, 95 % point 2,300"
+  verdict: "stands in most draws by the gap, nearly by the lead. In the kindest worlds it does not"
+  mark: "none or one of the ten passes"
