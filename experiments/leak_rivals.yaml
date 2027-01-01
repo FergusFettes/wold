@@ -395,3 +395,16 @@ tenth round:  # where wold's bogs start too late. Building dates alone, 208 of P
     first wave: "gap about half as wide as in the nine"
     ages: "the test half's dates are somewhat older, and take a third of the gap"
   not in the table: "what was dated (base or not, bulk or wood), and the lab. It has counts of dates, a flag for stratigraphy, and the study"
+  result:  # leak_rivals_dates.py; 207 dates with ground to grow on, 79 places, 106 studies, 52 blocks; 102 on the filter half, 105 on the test half
+    gap: "15.0 points, mean of the nine, 9.3 to 18.9. Ages give 0.7 of it. d0064 comes back as 62 to 63 and 48 to 50"
+    misses cluster: "within a 10 km place two dates are alike by 0.80, a study 0.63, a 50 km block 0.48. The largest place holds 16"
+    as good everywhere: "a gap as wide comes by luck in 23 to 31 % by place, 15 to 22 by study, 26 to 31 by block. Only if each date stood alone would it be rare, 2 to 3 %. The two figures are for shares as the nine give them, and for plain yes or no"
+    dealt again, the real hits: "17 %; 5 to 95 % of deals give -17.7 to 17.6"
+    not 810 witnesses: "the waves miss the same dates as the nine, linked by 0.79 to 0.98. At 45 to 65 % met the first wave, which nobody picked, has the same gap, 13"
+    verdict: "DOES NOT STAND by the rule set beforehand. No cause was looked for and none is frozen"
+    what this does not show: "that wold is as good everywhere. By place, a made gap has to pass some 20 points to be rare, so 15 could be real and not seen"
+  the fault is in the mark for dates:
+    width: "half width of 5.6 points, for every half and the whole. Dates redrawn one by one give 5.3; by place 11.0 on the whole, 13.6 and 15.0 on the filter and test halves; by study 8.9, 12.6, 10.8. The 207 count as some 50"
+    d0064 on the test half, by sums on the scores already told: "joint 23.8, 22.2, 24.0, of which dates 13.2, 9.5, 13.2. At 15.0 the dates give 1.8, 1.3, 1.8 and the joint 12.4, 14.0, 12.6, for 14.2: passes on all three seeds. By study, 10.8: 14.1, 15.2, 14.3, passes on one. Its filter half, 12.6 to 13.3, and the whole, 10.6 to 11.2, had no charge for dates to speak of, or less now"
+    care: "reckoned after the scores were seen, so it is no blind pass; the floor of 60 % itself was not looked into"
+  against the forecast: "chance higher than foretold by place, as foretold by study, a little higher when dealt again. Ages wrong: the test half's are younger, 4,600 for 6,100. First wave's gap a third, not half, but the same at like shares"
