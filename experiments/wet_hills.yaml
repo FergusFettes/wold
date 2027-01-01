@@ -1,0 +1,29 @@
+issue: 18
+status: building
+question: "No draw of 810 and no spread of leaks gives Wales little deep peat with Scotland much (whole_loam.yaml, exp/leak-range 07520c2). Do two processes dry wet hills, and Welsh ones more: A, dry spells within the month; B, flow through hill soil that quickens as the water nears the top?"
+asked before growing:
+  A, are spells longer on wet Welsh hills:  # wet_spells.py; MIDAS build stations at 300 m and over; Moel Cynnedd left out, as it is at Plynlimon; full years only
+    at like yearly rain, Wales over Scotland: "longest run of days under 1 mm +2.3 ± 0.7 days on 18.0; runs of 10 days or more +1.2 ± 0.3 a year on 3.7; dry days +14 ± 4 (9 stations a side with 8 full years; with 5, 10 and 11, the same)"
+    over 1,500 mm a year: "+0.9 ± 1.0 days with two Scottish stations, +0.5 ± 0.9 with three. Not told apart"
+    so: "yes over all hills, not shown on the wettest. A may part the nations"
+  A, size: "a flat bog of yield 0.17 fed by days stands 4 to 10 cm lower over the year than one fed by month means, at 1.5 to 3 mm a day lost; some 18 cm was asked (rain_lean, exp/leak-rivals 944f0b1). Wales over Scotland +1.8 ± 0.7 cm on all, +0.5 ± 0.6 over 1,500 mm. A quarter to a half of the need: grown"
+  B, what history has:
+    bog: "peat of 0.1 m and over sheds by loose_flow and loose_fade (core._boggy, _shed); seen on in a live engine. Brim-full that is 75 to 5,000 mm a day on wet ground; two thirds of the water to spare goes with the water 12 to 21 cm down. 2 to 7 % of it goes down through the foot in d0083, 10 to 32 % in d0031; the rest already leaves near the top. B in moss is not missing"
+    soil under peat: "drains downhill at side_under in every draw (error_bars.py, `under`)"
+    soil with less peat: "one speed at any depth of water, 0.09 to 6 m a day. This alone lacks the law"
+  B, size: "Svartberget's speeds, 14.3 m a day at the top and ten times slower each 0.45 m (Seibert 2003, by hill_speed.yaml), carry 2.0 m2 a day through 0.25 m: 8.1 times d0083's soil, 1.4 d0031's, 1.0 c0003's. Against two thirds of the water to spare, at the middle slope: Wales 0.3 to 0.9, Scotland 0.45 to 1.8. Within four times: grown. It carries more in Scotland, whose ground is steeper, so it should dry Scotland more"
+rule:
+  A: "each square takes a station: nearest, a doubling of yearly rain counting as 800 km. 0, 50, 100, 200, 400 and 800 were offered, and 800 tells a station's dry days best from others over 10 km off (miss 11.4 a year). It is the end of the list. Each year grown takes one whole year of the station's days, by lot, the same lot for all places. The days share out the month's rain as history drew it, in 30 equal parts; the month's sum is as before. Thaw, warmth and drying are even"
+  B: "soil with under 0.1 m of peat sheds what its water carries at Svartberget's speeds, in place of the draw's `side`. Set anew ten times a month, 30 with A. Ageing of the soil as before"
+  steps: "history cuts its month in ten. `even` is A's 30 parts with even rain, told beside A: what it changes is arithmetic and not spells"
+  ground: "the 2,614 fifths, old mudstone as loam, leak and all else the draw's own"
+  draws: "d0083, d0031, c0003; d0057, b0104, a0174 by lot from the other 807 (seed 1101)"
+  kept: "the joint score falls by 3.8 or more on both halves in four of six, and Wales falls by more than Scotland, as a share, in four of six. Against `none`. Seed 0, then 1 and 2 for what gains. 14.2 passes"
+proved on 90 fifths of d0031: "switched off, the saved draw to the bit off mudstone; ten even blocks the same depths as history's own steps. Books out by 9e-9 mm with A, 9e-8 with B, 1.5e-7 with both, over some 500 years: rounding, but over 1e-7 in the last"
+seen on those before this was written: "bogs 24 as it stands, 26 with 30 even steps, 18 with A, 25 with B"
+forecast:
+  A: "Wales falls by 35 %, Scotland by 25 %. Most draws have Scotland near or under 20, so the score gains in two of six. Kept: 15 in 100"
+  B: "under 5 % anywhere but d0083, where Scotland falls by 10 % and Wales by 8. Kept: 3"
+  A and B: "as A. Kept: 12"
+  passes 14.2 on both halves, any arm: 4
+  even: "more bog by 5 to 10 %, in all nations"
