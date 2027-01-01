@@ -10,7 +10,7 @@ from wold.store import fetch, load_manifest
 STORE = Path(os.environ.get("WOLD_GB_STORE", Path(__file__).parents[1] / "out/gb-68f4a91/natural"))
 CHECK = dict(
     id="2.2", mark="finds 80 % of mapped peat squares, and 70 % of those it names are mapped", data=["checks/data/peat_map.npz", "a 1 km cut of Britain"],
-    licence="Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute). Non-Commercial Government Licence: Welsh Government (deep peat, derived in part from the National Soil Map, © Cranfield University (NSRI) and for the Controller of HMSO 2022)",
+    licence="Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute). Peatlands of Wales, Welsh Government 2022. © Crown copyright. Mapping derived from soils data © Cranfield University (NSRI) and for the Controller of HMSO 2020 © Crown copyright 2020. Contains OS data © Crown copyright and database right 2020. Contains Natural Resources Wales information © Natural Resources Wales and Database Right. Contains data from BGS © UKRI. All rights Reserved. Licensed under the Open Government Licence v3.0. Changed: share of each 1 km square with an evidence score of 2 or more",
     kind="split", parts=["build", "test"], expected="fails: finds about half, 75 % right (experiments/peat_map.yaml)", levels=["full"], minutes=1,
 )
 PARTS = {"build": 1, "test": 2}
