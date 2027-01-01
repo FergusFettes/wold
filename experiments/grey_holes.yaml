@@ -23,3 +23,18 @@ odds:
   England, bare holes told: {brown or spotted: "50 %", mostly brown: 25 in 100, a mix: 55 in 100, mostly grey: 20 in 100}
   over a quarter of bare holes in doubt or untold: 65 in 100
   wold has skill, both nations, all holes: 35 in 100
+
+result:  # grey_holes_scores.txt; rules pushed first in 5a732b6
+  the rule can see: "PASS. Wet under deep peat 85 % of 39, under bare holes on 11 degrees or more 47 % of 123, 37 points apart (20 to 58). Gley soils 87 %, brown soils 0. Slope alone among bare holes does not part them, 9 points (-11 to 42)"
+  Wales, bare, 87 of 110 told: {grey: "26 % (10 to 35)", grey over bright: "45 % (37 to 61)", brown or spotted: "29 % (23 to 38)", verdict: "A MIX, whichever way the doubts fall"}
+  England, bare, 332 of 404 told: {grey: "30 % (20 to 44)", grey over bright: "24 % (14 to 36)", brown or spotted: "45 % (27 to 62)", verdict: "A MIX, whichever way the doubts fall"}
+  rough grazing and heath: "England, 110 told: grey 49 % (37 to 62), over bright 24, brown 27. Wales 8 told, too few"
+  empty mottles: "untold for none moves no class of bare holes by a point; 40 for 70 cm by 2 at most"
+  rust on grey rock in doubt: "Wales's grey among all bare holes 21 to 13 %, England's unmoved"
+  wold: "no skill for both nations: deep bog 37 % at grey holes, 47 at brown, -10 (-19 to +2). Wales +9 (+0 to +28) on 45 and 33 holes, skill by the rule and barely; England -13 (-24 to 0)"
+added after the look, no rule set before:
+  grey over bright: "surveyors named 37 of Wales's 39 and 69 of England's 81 podzols with a wet top. Rust in the grey: 22 of 39 in Wales, 3 of 81 in England; without rust it may be acid bleaching"
+  grey alone, as the check: "74 % under deep peat, 11 on steep bare ground, 39 on flat"
+  grey with no rust: "54 of England's 101 and 6 of Wales's 23 grey holes; they pass by the rule for peaty or organic topsoil"
+  grid pits: "4 bare in Wales, one of each kind; 16 in England: 8 brown, 5 grey, 3 not told. Too few to judge the borings' siting"
+odds: "right: the rule can see, both a mix, England's brown share, no skill for both. Wrong: Wales brown 29 % where I said 60; fewer than a quarter in doubt or untold (21 and 18 %)"

@@ -1,6 +1,108 @@
+== count
   Wales, bare: 110 holes, 91 with a mineral layer under the topsoil or peat; layers filled: matrix_colour 100 %, mottle_abund 32 %, horizon_notation 0 %, stone_type 15 %; foot of log, middle 47 cm; steep 63, to 3 degrees 8; rock named 84; old card 110
   Wales, thin: 68 holes, 52 with a mineral layer under the topsoil or peat; layers filled: matrix_colour 99 %, mottle_abund 42 %, horizon_notation 9 %, stone_type 9 %; foot of log, middle 46 cm; steep 23, to 3 degrees 4; rock named 54; old card 65
   Wales, deep: 47 holes, 12 with a mineral layer under the topsoil or peat; layers filled: matrix_colour 95 %, mottle_abund 70 %, horizon_notation 0 %, stone_type 0 %; foot of log, middle 90 cm; steep 0, to 3 degrees 21; rock named 17; old card 47
   England, bare: 404 holes, 354 with a mineral layer under the topsoil or peat; layers filled: matrix_colour 98 %, mottle_abund 16 %, horizon_notation 31 %, stone_type 35 %; foot of log, middle 50 cm; steep 84, to 3 degrees 79; rock named 284; old card 343
   England, thin: 248 holes, 194 with a mineral layer under the topsoil or peat; layers filled: matrix_colour 99 %, mottle_abund 31 %, horizon_notation 37 %, stone_type 28 %; foot of log, middle 45 cm; steep 24, to 3 degrees 56; rock named 169; old card 200
   England, deep: 147 holes, 32 with a mineral layer under the topsoil or peat; layers filled: matrix_colour 96 %, mottle_abund 36 %, horizon_notation 52 %, stone_type 42 %; foot of log, middle 100 cm; steep 4, to 3 degrees 68; rock named 32; old card 116
+== look
+CAN THE RULE SEE WETNESS? wet = grey or grey over bright, of holes that can be told, to 70 cm
+  where the ground lies: peat of 40 cm or more, beside bare holes on 11 degrees or more: 85 % of 39 and 47 % of 123; apart by 37 points (25 to 54; 20 to 58; 18 to 58)
+  slope alone, bare holes: 3 degrees or less beside 11 or more: 57 % of 69 and 47 % of 123; apart by 9 points (-8 to 36; -11 to 42; -13 to 42)
+  the surveyors' own names: gley soils (7, 8) beside brown soils (5): 87 % of 158 and 0 % of 18; apart by 87 points (81 to 91; 81 to 91; 79 to 93)
+to 40 cm, by the rule; ranges by blocks of 5, 10 and 20 km
+  Wales
+    bare, 110 holes, 8 blocks of 10 km: grey 21 (13 to 27; 9 to 26; 13 to 23), grey over bright 35 (26 to 46; 27 to 58; 31 to 70), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 23 (18 to 29; 18 to 33; 8 to 24), doubt 2 (0 to 4; 0 to 3; 0 to 2), untold 19 (9 to 30; 5 to 26; 8 to 20)
+    bare, rough grazing and heath, 14 holes, 3 blocks of 10 km: grey 14 (0 to 43; 0 to 21; 14 to 14), grey over bright 43 (10 to 71; 18 to 89; 43 to 43), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 43 (9 to 74; 11 to 64; 43 to 43)
+    thin, 68 holes, 9 blocks of 10 km: grey 24 (17 to 32; 17 to 35; 20 to 75), grey over bright 37 (16 to 55; 14 to 62; 0 to 72), grey spots in brown 1 (0 to 4; 0 to 3; 0 to 2), brown 9 (3 to 19; 0 to 18; 0 to 17), doubt 1 (0 to 4; 0 to 5; 0 to 2), untold 28 (9 to 50; 2 to 50; 0 to 40)
+    thin, rough grazing and heath, 23 holes, 6 blocks of 10 km: grey 13 (0 to 32; 0 to 39; 5 to 80), grey over bright 22 (7 to 42; 9 to 50; 17 to 50), grey spots in brown 4 (0 to 14; 0 to 9; 0 to 5), brown 9 (0 to 21; 0 to 18; 0 to 10), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 52 (15 to 78; 14 to 76; 0 to 59)
+    deep, 47 holes, 8 blocks of 10 km: grey 11 (2 to 26; 2 to 36; 0 to 15), grey over bright 4 (0 to 9; 0 to 12; 0 to 6), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 7; 0 to 8; 0 to 7), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 83 (66 to 94; 53 to 93; 79 to 93)
+    deep, rough grazing and heath, 18 holes, 5 blocks of 10 km: grey 6 (0 to 8; 0 to 7; 0 to 8), grey over bright 6 (0 to 8; 0 to 7; 0 to 8), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 89 (85 to 100; 86 to 100; 85 to 100)
+  England
+    bare, 404 holes, 18 blocks of 10 km: grey 23 (16 to 30; 15 to 33; 14 to 35), grey over bright 20 (11 to 28; 12 to 29; 12 to 30), grey spots in brown 2 (0 to 3; 0 to 3; 0 to 4), brown 37 (27 to 48; 24 to 50; 23 to 52), doubt 5 (2 to 8; 2 to 9; 2 to 9), untold 14 (10 to 20; 8 to 21; 5 to 22)
+    bare, rough grazing and heath, 134 holes, 13 blocks of 10 km: grey 40 (31 to 49; 31 to 52; 30 to 54), grey over bright 19 (11 to 28; 13 to 31; 13 to 32), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 22 (16 to 29; 16 to 28; 15 to 28), doubt 4 (1 to 7; 1 to 9; 1 to 10), untold 15 (8 to 21; 2 to 23; 1 to 22)
+    thin, 248 holes, 14 blocks of 10 km: grey 46 (34 to 57; 32 to 60; 31 to 70), grey over bright 13 (9 to 16; 7 to 17; 9 to 16), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 14 (10 to 19; 10 to 20; 9 to 17), doubt 1 (0 to 3; 0 to 3; 0 to 2), untold 25 (17 to 37; 16 to 36; 8 to 37)
+    thin, rough grazing and heath, 93 holes, 13 blocks of 10 km: grey 59 (44 to 68; 43 to 70; 40 to 71), grey over bright 12 (1 to 19; 2 to 19; 2 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 12 (8 to 19; 7 to 19; 8 to 19), doubt 1 (0 to 4; 0 to 4; 0 to 4), untold 16 (7 to 33; 6 to 35; 5 to 36)
+    deep, 147 holes, 12 blocks of 10 km: grey 16 (8 to 23; 9 to 24; 9 to 27), grey over bright 1 (0 to 1; 0 to 2; 0 to 2), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 3 (1 to 6; 0 to 7; 0 to 9), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 80 (71 to 90; 69 to 90; 64 to 91)
+    deep, rough grazing and heath, 40 holes, 8 blocks of 10 km: grey 20 (9 to 34; 8 to 35; 9 to 34), grey over bright 0 (0 to 0; 0 to 0; 0 to 0), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 5; 0 to 6; 0 to 6), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 78 (64 to 89; 64 to 89; 65 to 88)
+to 70 cm, by the rule; ranges by blocks of 5, 10 and 20 km
+  Wales
+    bare, 110 holes, 8 blocks of 10 km: grey 21 (13 to 28; 8 to 26; 13 to 23), grey over bright 35 (26 to 46; 27 to 58; 31 to 70), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 23 (18 to 30; 18 to 33; 8 to 24), doubt 2 (0 to 4; 0 to 3; 0 to 2), untold 19 (9 to 29; 4 to 25; 8 to 20)
+    bare, rough grazing and heath, 14 holes, 3 blocks of 10 km: grey 14 (0 to 43; 0 to 21; 14 to 14), grey over bright 43 (14 to 71; 18 to 89; 43 to 43), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 43 (8 to 78; 11 to 64; 43 to 43)
+    thin, 68 holes, 9 blocks of 10 km: grey 25 (19 to 33; 19 to 36; 22 to 70), grey over bright 37 (15 to 55; 14 to 61; 0 to 72), grey spots in brown 1 (0 to 5; 0 to 3; 0 to 2), brown 9 (3 to 18; 0 to 18; 0 to 17), doubt 1 (0 to 4; 0 to 5; 0 to 2), untold 26 (6 to 49; 2 to 48; 0 to 38)
+    thin, rough grazing and heath, 23 holes, 6 blocks of 10 km: grey 13 (0 to 32; 0 to 40; 5 to 80), grey over bright 22 (7 to 43; 9 to 46; 17 to 50), grey spots in brown 4 (0 to 14; 0 to 9; 0 to 5), brown 9 (0 to 22; 0 to 18; 0 to 10), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 52 (17 to 78; 13 to 76; 0 to 59)
+    deep, 47 holes, 8 blocks of 10 km: grey 11 (2 to 25; 2 to 38; 0 to 15), grey over bright 6 (2 to 14; 2 to 19; 6 to 7), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 8; 0 to 7; 0 to 7), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 81 (62 to 92; 48 to 91; 79 to 87)
+    deep, rough grazing and heath, 18 holes, 5 blocks of 10 km: grey 6 (0 to 8; 0 to 7; 0 to 8), grey over bright 11 (0 to 29; 0 to 40; 8 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 83 (71 to 100; 60 to 100; 80 to 85)
+  England
+    bare, 404 holes, 18 blocks of 10 km: grey 25 (19 to 32; 17 to 35; 17 to 38), grey over bright 20 (11 to 29; 11 to 31; 12 to 32), grey spots in brown 1 (0 to 2; 0 to 2; 0 to 2), brown 36 (26 to 48; 23 to 51; 21 to 53), doubt 4 (2 to 6; 2 to 7; 2 to 6), untold 14 (9 to 19; 7 to 21; 4 to 22)
+    bare, rough grazing and heath, 134 holes, 13 blocks of 10 km: grey 40 (32 to 50; 32 to 52; 30 to 54), grey over bright 19 (12 to 28; 13 to 30; 13 to 30), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 22 (16 to 29; 16 to 29; 15 to 29), doubt 4 (1 to 7; 1 to 9; 1 to 10), untold 14 (8 to 20; 1 to 22; 0 to 21)
+    thin, 248 holes, 14 blocks of 10 km: grey 47 (34 to 56; 33 to 60; 32 to 71), grey over bright 13 (9 to 16; 7 to 17; 9 to 16), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 14 (10 to 19; 10 to 20; 8 to 17), doubt 1 (0 to 3; 0 to 3; 0 to 2), untold 25 (17 to 37; 15 to 36; 8 to 38)
+    thin, rough grazing and heath, 93 holes, 13 blocks of 10 km: grey 59 (45 to 67; 42 to 69; 40 to 71), grey over bright 12 (1 to 19; 2 to 19; 2 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 12 (8 to 19; 7 to 20; 8 to 20), doubt 1 (0 to 4; 0 to 4; 0 to 4), untold 16 (7 to 33; 6 to 35; 5 to 36)
+    deep, 147 holes, 12 blocks of 10 km: grey 16 (8 to 23; 9 to 24; 8 to 27), grey over bright 1 (0 to 1; 0 to 2; 0 to 2), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 3 (1 to 6; 0 to 7; 0 to 9), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 80 (71 to 90; 69 to 90; 64 to 90)
+    deep, rough grazing and heath, 40 holes, 8 blocks of 10 km: grey 20 (9 to 34; 8 to 34; 9 to 34), grey over bright 0 (0 to 0; 0 to 0; 0 to 0), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 5; 0 to 6; 0 to 6), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 78 (64 to 88; 63 to 89; 63 to 88)
+to 70 cm, empty mottles untold; ranges by blocks of 5, 10 and 20 km
+  Wales
+    bare, 110 holes, 8 blocks of 10 km: grey 21 (14 to 28; 9 to 26; 13 to 23), grey over bright 35 (26 to 47; 27 to 57; 31 to 70), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 23 (18 to 30; 18 to 33; 8 to 24), doubt 2 (0 to 4; 0 to 3; 0 to 2), untold 19 (9 to 30; 5 to 25; 8 to 20)
+    bare, rough grazing and heath, 14 holes, 3 blocks of 10 km: grey 14 (0 to 40; 0 to 21; 14 to 14), grey over bright 43 (14 to 71; 18 to 89; 43 to 43), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 43 (8 to 74; 11 to 64; 43 to 43)
+    thin, 68 holes, 9 blocks of 10 km: grey 25 (18 to 33; 19 to 36; 22 to 70), grey over bright 37 (16 to 55; 15 to 63; 0 to 72), grey spots in brown 1 (0 to 4; 0 to 3; 0 to 2), brown 7 (1 to 16; 0 to 16; 0 to 10), doubt 3 (0 to 7; 0 to 8; 0 to 17), untold 26 (7 to 48; 2 to 48; 0 to 38)
+    thin, rough grazing and heath, 23 holes, 6 blocks of 10 km: grey 13 (0 to 32; 0 to 40; 5 to 80), grey over bright 22 (7 to 43; 8 to 50; 17 to 50), grey spots in brown 4 (0 to 14; 0 to 9; 0 to 5), brown 9 (0 to 21; 0 to 18; 0 to 10), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 52 (15 to 77; 11 to 76; 0 to 59)
+    deep, 47 holes, 8 blocks of 10 km: grey 11 (2 to 25; 2 to 37; 0 to 15), grey over bright 6 (2 to 14; 2 to 19; 6 to 7), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 7; 0 to 8; 0 to 7), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 81 (63 to 92; 47 to 91; 79 to 87)
+    deep, rough grazing and heath, 18 holes, 5 blocks of 10 km: grey 6 (0 to 8; 0 to 7; 0 to 8), grey over bright 11 (0 to 29; 0 to 40; 8 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 83 (71 to 100; 60 to 100; 80 to 85)
+  England
+    bare, 404 holes, 18 blocks of 10 km: grey 25 (19 to 32; 17 to 35; 17 to 37), grey over bright 20 (11 to 29; 11 to 31; 12 to 32), grey spots in brown 1 (0 to 2; 0 to 2; 0 to 2), brown 36 (25 to 48; 22 to 51; 20 to 51), doubt 4 (2 to 7; 2 to 8; 3 to 7), untold 14 (9 to 20; 7 to 21; 4 to 22)
+    bare, rough grazing and heath, 134 holes, 13 blocks of 10 km: grey 40 (32 to 50; 32 to 52; 30 to 54), grey over bright 19 (12 to 27; 13 to 30; 13 to 31), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 22 (16 to 29; 16 to 29; 15 to 29), doubt 4 (1 to 7; 1 to 9; 1 to 10), untold 14 (8 to 20; 1 to 22; 0 to 21)
+    thin, 248 holes, 14 blocks of 10 km: grey 47 (34 to 57; 33 to 60; 32 to 70), grey over bright 13 (9 to 16; 7 to 17; 9 to 16), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 11 (8 to 15; 8 to 15; 7 to 14), doubt 4 (1 to 7; 2 to 8; 1 to 6), untold 25 (17 to 36; 15 to 36; 8 to 37)
+    thin, rough grazing and heath, 93 holes, 13 blocks of 10 km: grey 59 (44 to 68; 42 to 69; 39 to 71), grey over bright 12 (2 to 19; 2 to 19; 2 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 10 (6 to 15; 5 to 16; 6 to 15), doubt 3 (1 to 8; 1 to 8; 0 to 9), untold 16 (7 to 34; 6 to 36; 5 to 38)
+    deep, 147 holes, 12 blocks of 10 km: grey 16 (9 to 23; 9 to 23; 9 to 28), grey over bright 1 (0 to 1; 0 to 2; 0 to 2), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 1 (0 to 2; 0 to 2; 0 to 2), doubt 3 (1 to 4; 0 to 5; 0 to 7), untold 80 (71 to 90; 69 to 90; 64 to 90)
+    deep, rough grazing and heath, 40 holes, 8 blocks of 10 km: grey 20 (9 to 34; 8 to 34; 9 to 34), grey over bright 0 (0 to 0; 0 to 0; 0 to 0), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 2 (0 to 5; 0 to 6; 0 to 6), untold 78 (65 to 89; 64 to 90; 64 to 88)
+to 70 cm, rust on grey rock in doubt too; ranges by blocks of 5, 10 and 20 km
+  Wales
+    bare, 110 holes, 8 blocks of 10 km: grey 13 (7 to 20; 3 to 17; 12 to 23), grey over bright 35 (26 to 46; 27 to 58; 31 to 70), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 25 (20 to 30; 20 to 33; 8 to 26), doubt 8 (1 to 16; 2 to 10; 0 to 9), untold 19 (9 to 30; 5 to 26; 8 to 20)
+    bare, rough grazing and heath, 14 holes, 3 blocks of 10 km: grey 14 (0 to 39; 0 to 21; 14 to 14), grey over bright 43 (14 to 71; 18 to 89; 43 to 43), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 43 (8 to 74; 11 to 64; 43 to 43)
+    thin, 68 holes, 9 blocks of 10 km: grey 21 (16 to 28; 15 to 29; 16 to 70), grey over bright 37 (16 to 56; 15 to 62; 0 to 72), grey spots in brown 1 (0 to 5; 0 to 3; 0 to 2), brown 9 (3 to 18; 0 to 18; 0 to 17), doubt 6 (0 to 13; 0 to 15; 0 to 8), untold 26 (7 to 50; 3 to 47; 0 to 38)
+    thin, rough grazing and heath, 23 holes, 6 blocks of 10 km: grey 9 (0 to 29; 0 to 36; 0 to 80), grey over bright 22 (7 to 43; 9 to 50; 17 to 50), grey spots in brown 4 (0 to 14; 0 to 9; 0 to 5), brown 9 (0 to 22; 0 to 18; 0 to 10), doubt 4 (0 to 12; 0 to 13; 0 to 5), untold 52 (13 to 77; 12 to 76; 0 to 59)
+    deep, 47 holes, 8 blocks of 10 km: grey 11 (2 to 26; 2 to 35; 0 to 15), grey over bright 6 (2 to 15; 2 to 20; 6 to 7), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 7; 0 to 7; 0 to 7), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 81 (62 to 92; 50 to 91; 79 to 87)
+    deep, rough grazing and heath, 18 holes, 5 blocks of 10 km: grey 6 (0 to 8; 0 to 7; 0 to 8), grey over bright 11 (0 to 29; 0 to 40; 8 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 0 (0 to 0; 0 to 0; 0 to 0), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 83 (71 to 100; 60 to 100; 80 to 85)
+  England
+    bare, 404 holes, 18 blocks of 10 km: grey 25 (19 to 32; 17 to 35; 16 to 37), grey over bright 20 (12 to 29; 12 to 30; 12 to 32), grey spots in brown 1 (0 to 2; 0 to 2; 0 to 2), brown 36 (26 to 48; 23 to 51; 22 to 52), doubt 4 (2 to 6; 2 to 7; 2 to 7), untold 14 (9 to 20; 7 to 21; 4 to 22)
+    bare, rough grazing and heath, 134 holes, 13 blocks of 10 km: grey 40 (32 to 50; 32 to 53; 30 to 54), grey over bright 19 (12 to 28; 13 to 30; 13 to 30), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 22 (16 to 29; 16 to 29; 15 to 29), doubt 4 (1 to 7; 1 to 9; 1 to 9), untold 14 (8 to 20; 1 to 22; 0 to 21)
+    thin, 248 holes, 14 blocks of 10 km: grey 47 (35 to 57; 33 to 60; 31 to 70), grey over bright 13 (9 to 17; 7 to 17; 8 to 16), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 14 (10 to 19; 10 to 20; 8 to 17), doubt 1 (0 to 3; 0 to 3; 0 to 2), untold 25 (17 to 36; 15 to 36; 8 to 37)
+    thin, rough grazing and heath, 93 holes, 13 blocks of 10 km: grey 59 (46 to 68; 43 to 69; 38 to 71), grey over bright 12 (1 to 19; 1 to 19; 2 to 20), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 12 (7 to 18; 7 to 19; 8 to 19), doubt 1 (0 to 4; 0 to 4; 0 to 4), untold 16 (7 to 33; 6 to 35; 5 to 35)
+    deep, 147 holes, 12 blocks of 10 km: grey 16 (8 to 23; 9 to 24; 8 to 28), grey over bright 1 (0 to 2; 0 to 2; 0 to 2), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 3 (1 to 6; 0 to 7; 0 to 9), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 80 (71 to 90; 69 to 90; 64 to 90)
+    deep, rough grazing and heath, 40 holes, 8 blocks of 10 km: grey 20 (9 to 35; 8 to 34; 9 to 35), grey over bright 0 (0 to 0; 0 to 0; 0 to 0), grey spots in brown 0 (0 to 0; 0 to 0; 0 to 0), brown 2 (0 to 6; 0 to 6; 0 to 6), doubt 0 (0 to 0; 0 to 0; 0 to 0), untold 78 (64 to 89; 64 to 89; 64 to 88)
+BARE HOLES THAT CAN BE TOLD, to 70 cm: grey, grey over bright, brown or spotted; doubts put to either side
+  Wales, all: 87 of 110 told: grey 26 % (16 to 35; 10 to 35; 14 to 29), grey over bright 45 % (36 to 54; 37 to 61; 40 to 76), brown or spotted 29 % (22 to 37; 23 to 38; 8 to 31); grey between 21 and 42 % of all whichever way the doubts fall
+  Wales, rough grazing and heath: 8, too few
+  England, all: 332 of 404 told: grey 30 % (23 to 39; 20 to 44; 19 to 45), grey over bright 24 % (14 to 35; 14 to 36; 14 to 38), brown or spotted 45 % (32 to 59; 27 to 62; 25 to 62); grey between 25 and 43 % of all whichever way the doubts fall
+  England, rough grazing and heath: 110 of 134 told: grey 49 % (39 to 60; 37 to 62; 36 to 61), grey over bright 24 % (14 to 33; 16 to 33; 16 to 35), brown or spotted 27 % (19 to 35; 18 to 34; 18 to 35); grey between 40 and 58 % of all whichever way the doubts fall
+what bare holes in doubt are: Counter({'no grey rock named': 16, 'rock': 2})
+WOLD AT THE SAME HOLES, wet log less brown or spotted log
+  deep bog, % of ground, both, all: grey 37 (286), brown 47 (222); -10 (-17 to +0; -19 to +2; -21 to +3)
+  deep bog, % of ground, both, bare: grey 41 (124), brown 46 (175); -6 (-13 to +3; -16 to +6; -18 to +7)
+  deep bog, % of ground, Wales, all: grey 54 (45), brown 45 (33); +9 (+2 to +19; +0 to +28; +2 to +14)
+  deep bog, % of ground, Wales, bare: grey 49 (23), brown 39 (25); +9 (+3 to +17; +4 to +26; +7 to +10)
+  deep bog, % of ground, England, all: grey 34 (241), brown 47 (189); -13 (-21 to -2; -24 to -0; -27 to +1)
+  deep bog, % of ground, England, bare: grey 39 (101), brown 47 (150); -9 (-17 to +1; -20 to +4; -24 to +6)
+  water within 70 cm in the growing season, % of ground, both, all: grey 56 (286), brown 71 (222); -15 (-24 to -2; -25 to -1; -28 to +1)
+  water within 70 cm in the growing season, % of ground, both, bare: grey 63 (124), brown 71 (175); -8 (-17 to +1; -21 to +2; -23 to +3)
+  water within 70 cm in the growing season, % of ground, Wales, all: grey 87 (45), brown 84 (33); +2 (-2 to +8; -2 to +11; -2 to +3)
+  water within 70 cm in the growing season, % of ground, Wales, bare: grey 88 (23), brown 81 (25); +7 (+1 to +10; +1 to +10; -6 to +8)
+  water within 70 cm in the growing season, % of ground, England, all: grey 50 (241), brown 68 (189); -18 (-28 to -4; -30 to -3; -34 to -0)
+  water within 70 cm in the growing season, % of ground, England, bare: grey 57 (101), brown 69 (150); -12 (-23 to -1; -26 to -0; -29 to +2)
+== split (added after look)
+mineral layers 1970, colour written and not read 33
+  Wales, bare, grey: 23 holes, with rust 17; surveyors' names {'gley': 14, 'podzol with a wet top': 5, 'other': 4}
+  Wales, bare, grey over bright: 39 holes, with rust 22; surveyors' names {'podzol with a wet top': 37, 'other': 2}
+  Wales, bare, brown: 25 holes, with rust 0; surveyors' names {'brown podzolic': 17, 'podzol with a wet top': 4, 'other': 3, 'brown soil': 1}
+  Wales, bare, told: grey, or a rusty grey top over bright 52 % (36 to 57)
+  Wales, bare, told: bleached top without rust over bright 20 % (9 to 38)
+  England, bare, grey: 101 holes, with rust 47; surveyors' names {'gley': 49, 'podzol with a wet top': 24, 'other': 15, 'brown podzolic': 5, 'drained podzol': 4, 'gley podzol': 4}
+  England, bare, grey over bright: 81 holes, with rust 3; surveyors' names {'podzol with a wet top': 69, 'drained podzol': 5, 'other': 4, 'gley': 1, 'brown podzolic': 1, 'gley podzol': 1}
+  England, bare, brown: 147 holes, with rust 0; surveyors' names {'brown podzolic': 76, 'other': 35, 'brown soil': 17, 'podzol with a wet top': 10, 'gley': 7, 'drained podzol': 2}
+  England, bare, told: grey, or a rusty grey top over bright 31 % (21 to 45)
+  England, bare, told: bleached top without rust over bright 23 % (13 to 36)
+  check, grey alone: under deep peat 74 %, bare and steep 11, bare and flat 39
+  check, grey over bright alone: under deep peat 10 %, bare and steep 36, bare and flat 17
+grid pits on the same cold hills, bare (under 10 cm of peat and no peat soil named), told and not judged
+  Wales: 4 bare of 11: {'brown': 1, 'grey over bright': 1, 'grey spots in brown': 1, 'grey': 1}; layers with no colour read 0 of 13; mottle words {' ': 6, 'many': 1, 'few': 4, 'common': 2}
+  England: 16 bare of 28: {'brown': 8, 'grey': 5, 'untold': 2, 'doubt': 1}; layers with no colour read 6 of 52; mottle words {' ': 38, 'common': 8, 'many': 2, 'very many': 4}

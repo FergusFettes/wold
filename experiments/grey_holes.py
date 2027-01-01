@@ -3,6 +3,7 @@
 leak/3's folder on the path, then the ten paths of its cold_wales.py and STEP LANDIS LAND:
 count  how many holes have layers to judge, and which fields are filled. Reads no colour
 look   the colours, by the rule
+split  added after it: bleached tops apart from wet ones, and the grid pits
 Soil data (c) Cranfield University (LandIS), Open Licence; only for looking."""
 
 import contextlib
@@ -32,6 +33,16 @@ ROCK = re.compile(
     "mudstone|shale|slate|siltstone|greywacke|phyllite|schist|argillaceous"
 )
 STEEP, FLAT = ("15", "25", "90"), ("03",)
+
+NAMES = {
+    "7": "gley",
+    "8": "gley",
+    "5": "brown soil",
+    "6.1": "brown podzolic",
+    "6.3": "drained podzol",
+    "6.4": "gley podzol",
+    "6.5": "podzol with a wet top",
+}  # the survey's groups
 
 
 def munsell(v):
@@ -403,6 +414,126 @@ def look(paths, landis, land):
                 )
 
 
+def split(paths, landis, land):
+    """Added after `look`: what "grey over bright" is made of, the check with each grey class alone, colours that could not be read, and the grid pits, sited by rule."""
+    rng = np.random.default_rng(1502)
+    h, c, layers, site, _ = holes(paths, landis, land)
+    nation, slope = (np.array([a[k] for a in h]) for k in ("nation", "slope"))
+    ten, sub = (
+        cw.ground([(0, a["x"], a["y"]) for a in h], 10),
+        np.array([str(r["SUBGROUP"] or "none named") for r in site]),
+    )
+    main = np.array([hole(a, b, 70) for a, b in zip(layers, site, strict=True)])
+    every = [r for v in layers for r in v if "peat" not in (r["TEXTURE"] or "").lower()]
+    lost = [
+        r for r in every if r["MATRIX_COLOUR"] and munsell(r["MATRIX_COLOUR"]) is None
+    ]
+    print(f"mineral layers {len(every)}, colour written and not read {len(lost)}")
+
+    def rusty(v):
+        """Rust of 2 % or more in a grey or pale layer under the topsoil."""
+        foot = max(
+            (r["LOWER_DEPTH"] for r in v if "peat" in (r["TEXTURE"] or "").lower()),
+            default=0,
+        )
+        mine = sorted(
+            (
+                r
+                for r in v
+                if "peat" not in (r["TEXTURE"] or "").lower()
+                and r["UPPER_DEPTH"] >= foot
+            ),
+            key=lambda r: r["UPPER_DEPTH"],
+        )
+        return any(
+            layer(r, True, "none") == "rusty grey" for r in (mine if foot else mine[1:])
+        )
+
+    rust = np.array([rusty(v) for v in layers])
+    named = [NAMES.get(v[0]) or NAMES.get(v[:3], "other") for v in sub]
+    named = np.array(named, object)
+    for n in ("Wales", "England"):
+        q = (nation == n) & (c == 0)
+        for k in (GREY, TOP, BROWN):
+            w = q & (main == k)
+            print(
+                f"  {n}, bare, {k}: {w.sum()} holes, with rust {(w & rust).sum()}; surveyors' names {dict(Counter(named[w]).most_common())}"
+            )
+        told = q & ~np.isin(main, (DOUBT, UNTOLD))
+        i = np.flatnonzero(told)
+        for text, v in (
+            (
+                "grey, or a rusty grey top over bright",
+                (main == GREY) | ((main == TOP) & rust),
+            ),
+            ("bleached top without rust over bright", (main == TOP) & ~rust),
+        ):
+            lo, hi = bh.spread(ten[i], lambda j, v=v, i=i: v[i[j]].mean(), rng)
+            print(
+                f"  {n}, bare, told: {text} {100 * v[i].mean():.0f} % ({100 * lo:.0f} to {100 * hi:.0f})"
+            )
+    clear = ~np.isin(main, (DOUBT, UNTOLD))
+    for text, v in (
+        ("grey alone", main == GREY),
+        ("grey over bright alone", main == TOP),
+    ):
+        a, b, f = (
+            100 * v[q & clear].mean()
+            for q in (
+                c == 2,
+                (c == 0) & np.isin(slope, STEEP),
+                (c == 0) & np.isin(slope, FLAT),
+            )
+        )
+        print(
+            f"  check, {text}: under deep peat {a:.0f} %, bare and steep {b:.0f}, bare and flat {f:.0f}"
+        )
+    with contextlib.redirect_stdout(io.StringIO()):
+        of = cw.squares(paths, land)
+    pits = {n: {a[0]: a for a in cw.places(landis, "NSI", v)} for n, v in of.items()}
+    field = {
+        "MATRIX_COLOUR": "MATRIX_COL",
+        "MOTTLE_ABUND": "MOT1_ABUND",
+        "MOTTLE_COLOUR": "MOT1_COL",
+        "SUB_MOTTLE_ABUND": "MOT2_ABUND",
+        "SUB_MOTTLE_COLOUR": "MOT2_COL",
+        "UPPER_DEPTH": "UPPERDEPTH",
+        "LOWER_DEPTH": "LOWERDEPTH",
+        "TEXTURE": "TEXTURE",
+        "STONE_TYPE": "STONE_TYPE",
+    }
+    dug = {k: [] for v in pits.values() for k in v}
+    for r in hill_peat.rows(landis, "NSIprofile", "build"):
+        if (
+            r["NSI_ID"] in dug
+            and r["UPPERDEPTH"] is not None
+            and r["LOWERDEPTH"] is not None
+        ):
+            dug[r["NSI_ID"]].append({a: r[b] for a, b in field.items()})
+    rocks = {
+        r["NSI_ID"]: r
+        for r in hill_peat.rows(landis, "NSIsite", "build")
+        if r["NSI_ID"] in dug
+    }
+    print(
+        "grid pits on the same cold hills, bare (under 10 cm of peat and no peat soil named), told and not judged"
+    )
+    for n, v in pits.items():
+        cm = {
+            k: sum(
+                r["LOWER_DEPTH"] - r["UPPER_DEPTH"]
+                for r in dug[k]
+                if "peat" in (r["TEXTURE"] or "").lower()
+            )
+            for k in v
+        }
+        bare = [k for k in v if dug[k] and cm[k] < 10 and not v[k][7]]
+        unread = sum(munsell(r["MATRIX_COLOUR"]) is None for k in bare for r in dug[k])
+        print(
+            f"  {n}: {len(bare)} bare of {len(v)}: {dict(Counter(hole(dug[k], rocks[k], 70) for k in bare))}; layers with no colour read {unread} of {sum(len(dug[k]) for k in bare)}; mottle words {dict(Counter(r['MOTTLE_ABUND'] for k in bare for r in dug[k]))}"
+        )
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    {"count": count, "look": look}[a[10]](a[:10], *a[11:13])
+    {"count": count, "look": look, "split": split}[a[10]](a[:10], *a[11:13])
