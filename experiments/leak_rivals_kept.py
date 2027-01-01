@@ -2,7 +2,7 @@
 
 uv run python experiments/leak_rivals_kept.py CORES.csv [old]     CORES: the librarian's table, made by peat-gain-sum.py and peat-gain-warmth.py; `old`: wold's growth and rot as they stand
 
-Set here and NOT frozen: the law fails its level mark on the build half, so the kept half is not to be read with it."""
+Set here and NOT frozen: the law fails its third mark on the build half, so the kept half is not to be read with it."""
 
 import contextlib
 import io
@@ -13,7 +13,7 @@ import numpy as np
 from leak_rivals_cores import MADE, TIDY, gain, read, slope
 
 STEEP = 0.044  # a degree, of growth at 5 degrees: middle of the two moss slopes that can be told, 0.024 (Bengtsson 2020) and 0.063 (Moore 1989); other plants take it too. Wold's level kept at 7 degrees
-WATER, AGE = 0.25, 8000  # m, middle of 91 bogs abroad, growing season; years, one for every core, for the table holds none
+WATER, AGE = 0.10, 8000  # m, middle of the yearly means of eight living bogs abroad; years, one for every core, for the table holds none
 SLOPE, LEVEL, MILD, LEAST = (0.0, 15.0), (2 / 3, 4 / 3), 4.0, 6  # % a degree; wold over cores; degrees; fewest sites for a slope
 
 
