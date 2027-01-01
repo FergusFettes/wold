@@ -117,3 +117,16 @@ def test_tail_fit_recovers_station_return_level_in_target_years():
     # The station scorer rounds Euler's constant and the Gumbel quantile.
     assert matched[0] * unit == pytest.approx(gusts.fifty(peaks[:3])[0], abs=.001)
     assert missing == [0]
+
+
+def test_distance_weights_favour_nearer_station_outside_band():
+    target = dict(x=300000, y=190000, reg=0, years=[1990, 1991])
+    donors = []
+    for y, factor in [(189000, 10.), (210000, 1.), (230000, 2.)]:
+        unit = gusts.storm.fifty_year_gust(target["x"], y, 0., rise=1.)
+        donors.append(dict(target, y=y, reg=y // 200000, lift=0., arr=unit * factor * np.array([.7, .8])))
+    _, matched, _ = gusts.period_rises([target], donors, fit_tail=True, power=1)
+    expected = gusts.storm.rise_from_peaks([[.7], [.8]], [1.], fit_tail=True)
+    assert matched[0] == pytest.approx(expected * 4 / 3)
+    with pytest.raises(ValueError, match="no repeat reference"):
+        gusts.period_rises([dict(target, years=[1990])], donors, fit_tail=True)

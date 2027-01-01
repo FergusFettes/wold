@@ -118,3 +118,19 @@ def test_tail_fit_uses_common_stations_then_equal_year_pairs():
     assert storm.rise_from_peaks(peaks, [10, 20, 30], fit_tail=True) == pytest.approx(expected)
     with pytest.raises(ValueError, match="two years"):
         storm.rise_from_peaks([[10, np.nan], [np.nan, 20]], [10, 20], fit_tail=True)
+
+
+@pytest.mark.parametrize("fit_tail", [False, True])
+def test_station_weights_match_repeating_a_reference(fit_tail):
+    # Different sets of stations report in each year and each pair.
+    peaks = np.array([[20., 30., np.nan], [26., 28., 35.], [22., np.nan, 40.]])
+    unit = np.array([30., 35., 45.])
+    copies = [1, 3, 2]
+    expected = storm.rise_from_peaks(peaks.repeat(copies, axis=1), unit.repeat(copies), fit_tail=fit_tail)
+    assert storm.rise_from_peaks(peaks, unit, fit_tail=fit_tail, weights=copies) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("weights", [[1], [1, -1], [0, 1], [np.nan, 1], [1, np.inf]])
+def test_rise_refuses_bad_station_weights(weights):
+    with pytest.raises(ValueError, match="weight"):
+        storm.rise_from_peaks([[10, 20]], [15, 25], weights=weights)

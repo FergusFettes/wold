@@ -121,13 +121,15 @@ def heights(elevation, over_stream, area) -> np.ndarray:
     return np.asarray(elevation, float)[..., None] + np.where(area > 0, over - mean, 0.0)
 
 
-def rise_from_peaks(peaks: ArrayLike, unit_fifty: ArrayLike, *, fit_tail: bool = False) -> float:
+def rise_from_peaks(peaks: ArrayLike, unit_fifty: ArrayLike, *, fit_tail: bool = False, weights: ArrayLike | None = None) -> float:
     """Estimate the storm level for a period from yearly maxima at reference stations.
 
     Give a year by station array of gusts (m/s, NaN for missing) and each station's
     fifty_year_gust at rise=1 with the intended shelter. Every year needs a report.
     Use the result as gust_rise for the period, keeping the model's yearly spread.
     Each year counts once however many stations reported that year.
+    Optional positive station weights are normalised separately for each
+    year and each pair of years, using only the stations reporting in both.
     With fit_tail, match the Gumbel 50-year return level using the observed
     second L-moment. Each pair of years with common stations counts once.
     The simulated curve still uses the standard spread below and above it.
@@ -139,6 +141,16 @@ def rise_from_peaks(peaks: ArrayLike, unit_fifty: ArrayLike, *, fit_tail: bool =
         raise ValueError("gusts must be finite and positive or missing observations")
     if np.isnan(observed).all(axis=1).any():
         raise ValueError("each year needs at least one observed gust")
+    weight = np.ones_like(unit) if weights is None else np.asarray(weights, float)
+    if weight.shape != unit.shape or not np.all(np.isfinite(weight) & (weight > 0)):
+        raise ValueError("expected one finite positive weight per station")
+
+    def means(values):
+        # Missing reports contribute neither a peak nor a weight.
+        totals = np.where(np.isfinite(values), weight, 0.).sum(axis=1)
+        use = totals > 0
+        return np.nansum(values[use] * weight, axis=1) / totals[use]
+
     if fit_tail:
         # L2 is half the mean absolute difference. Compare a station only
         # with itself so changes of station do not look like storm variation.
@@ -146,15 +158,14 @@ def rise_from_peaks(peaks: ArrayLike, unit_fifty: ArrayLike, *, fit_tail: bool =
         total, pairs = 0., 0
         for i, row in enumerate(scaled):
             differences = np.abs(scaled[:i] - row)
-            common = np.isfinite(differences).sum(axis=1)
-            use = common > 0
-            total += np.sum(np.nansum(differences[use], axis=1) / common[use])
-            pairs += int(use.sum())
+            paired = means(differences)
+            total += paired.sum()
+            pairs += paired.size
         if not pairs:
             raise ValueError("fitting the tail needs a station reporting in two years")
         scale = total / (2 * pairs * np.log(2))
-        return float(np.nanmean(scaled, axis=1).mean() + scale * (-np.log(-np.log(1 - 1 / 50)) - np.euler_gamma))
+        return float(means(scaled).mean() + scale * (-np.log(-np.log(1 - 1 / 50)) - np.euler_gamma))
     # The standard Gumbel has mean Euler's constant. Evaluate the existing
     # affine gust rule at the corresponding probability to get its mean.
     expected = gust(unit, np.exp(-np.exp(-np.euler_gamma)))
-    return float(np.nanmean(observed / expected, axis=1).mean())
+    return float(means(observed / expected).mean())

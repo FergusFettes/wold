@@ -372,7 +372,7 @@ def terrain_of(stations: list[dict], keep: Path, *, building=False) -> dict:
     return out
 
 
-def period_rises(rows, references, *, fit_tail=False):
+def period_rises(rows, references, *, fit_tail=False, power=0):
     """Estimate a common level and a year-matched level outside each target's band."""
     pooled, matched, missing = [], [], []
     counts = []
@@ -393,7 +393,14 @@ def period_rises(rows, references, *, fit_tail=False):
         # Give years without a reference report the frozen level. Keep every target.
         missing.append(n - int(use.sum()))
         counts.extend(np.isfinite(peaks[use]).sum(axis=1))
-        level = storm.rise_from_peaks(peaks[use], unit, fit_tail=fit_tail) if use.any() else 0.
+        weights = None
+        if power:
+            # Different northing bands ensure nonzero distances.
+            distance = np.array([np.hypot(r["x"] - target["x"], r["y"] - target["y"]) for r in donors])
+            weights = (distance.min() / distance) ** power
+        if fit_tail and use.any() and not (np.isfinite(peaks[use]).sum(axis=0) >= 2).any():
+            raise ValueError(f"no repeat reference outside band {target['reg']} for years {target['years']}")
+        level = storm.rise_from_peaks(peaks[use], unit, fit_tail=fit_tail, weights=weights) if use.any() else 0.
         matched.append((level * use.sum() + CANDIDATE["rise"] * missing[-1]) / n)
     if fit_tail:
         print(f"  minimum reporting stations per covered reference year {min(counts, default=0)}")
@@ -421,6 +428,17 @@ def compare_periods(rows, references):
         print(f"  matched {r['name']} missing {missing[i]} change in absolute log error 50/10 {b-a:+.4f} {d-c:+.4f}")
     compare_levels(rows, frozen, new, o50, o10, "period")
     compare_levels(rows, new, tail, o50, o10, "tail")
+    for power in (.5, 1, 2):
+        local = unit * period_rises(rows, references, fit_tail=True, power=power)[1]
+        label = f"distance^{power}"
+        e = errors(local, o50, o10)
+        rms10 = np.sqrt(np.mean(np.log(storm.gust(local, .9) / o10) ** 2))
+        print(f"  {label} joint {e.both} rms50/10 {e.rms50:.4f} {rms10:.4f} worst50/10 {e.worst50:.1%} {e.worst10:.1%}")
+        for i, r in enumerate(rows):
+            d50 = abs(np.log(local[i] / o50[i])) - abs(np.log(tail[i] / o50[i]))
+            d10 = abs(np.log(storm.gust(local[i], .9) / o10[i])) - abs(np.log(storm.gust(tail[i], .9) / o10[i]))
+            print(f"  {label} {r['name']} change in absolute log error 50/10 {d50:+.4f} {d10:+.4f}")
+        compare_levels(rows, tail, local, o50, o10, label)
 
 
 def compare_levels(rows, frozen, new, o50, o10, label):
