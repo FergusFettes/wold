@@ -1,0 +1,20 @@
+mapped and drawn DEEP peat, and any bog, % of ground; hard rock, squares with a known map
+  England, 600 to 1000 mm, clay: 36 squares, mapped 24; d0031 0 deep, 0 any; d0083 0 deep, 0 any; d0064 0 deep, 0 any
+  England, 600 to 1000 mm, sandy loam: 46 squares, mapped 11; d0031 10 deep, 16 any; d0083 11 deep, 19 any; d0064 10 deep, 16 any
+  England, 1000 to 1500 mm, clay: 20 squares, mapped 48; d0031 0 deep, 0 any; d0083 2 deep, 19 any; d0064 0 deep, 0 any
+  England, 1000 to 1500 mm, sandy loam: 27 squares, mapped 35; d0031 37 deep, 53 any; d0083 40 deep, 64 any; d0064 34 deep, 50 any
+  England, 1500 to 9000 mm, clay: 20 squares, mapped 25; d0031 10 deep, 31 any; d0083 18 deep, 50 any; d0064 0 deep, 0 any
+  England, 1500 to 9000 mm, loams: 27 squares, mapped 27; d0031 36 deep, 61 any; d0083 38 deep, 74 any; d0064 38 deep, 57 any
+  Wales, 600 to 1000 mm, clay: 167 squares, mapped 2; d0031 0 deep, 0 any; d0083 0 deep, 0 any; d0064 0 deep, 0 any
+  Wales, 600 to 1000 mm, sandy loam: 25 squares, mapped 3; d0031 16 deep, 23 any; d0083 16 deep, 34 any; d0064 14 deep, 25 any
+  Wales, 1000 to 1500 mm, clay: 129 squares, mapped 4; d0031 0 deep, 0 any; d0083 0 deep, 3 any; d0064 0 deep, 0 any
+  Wales, 1000 to 1500 mm, sandy loam: 32 squares, mapped 18; d0031 48 deep, 65 any; d0083 50 deep, 78 any; d0064 51 deep, 66 any
+  Wales, 1500 to 9000 mm, clay: 46 squares, mapped 18; d0031 13 deep, 24 any; d0083 23 deep, 58 any; d0064 0 deep, 0 any
+  Scotland, 600 to 1000 mm, loams: 45 squares, mapped 33; d0031 7 deep, 13 any; d0083 8 deep, 17 any; d0064 12 deep, 25 any
+  Scotland, 600 to 1000 mm, sandy loam: 312 squares, mapped 41; d0031 27 deep, 40 any; d0083 26 deep, 46 any; d0064 17 deep, 50 any
+  Scotland, 1000 to 1500 mm, loams: 74 squares, mapped 23; d0031 24 deep, 49 any; d0083 16 deep, 55 any; d0064 38 deep, 59 any
+  Scotland, 1000 to 1500 mm, sandy loam: 369 squares, mapped 37; d0031 47 deep, 78 any; d0083 48 deep, 86 any; d0064 52 deep, 81 any
+  Scotland, 1500 to 9000 mm, loams: 130 squares, mapped 27; d0031 49 deep, 77 any; d0083 50 deep, 87 any; d0064 56 deep, 79 any
+  Scotland, 1500 to 9000 mm, sandy loam: 328 squares, mapped 28; d0031 46 deep, 79 any; d0083 49 deep, 87 any; d0064 53 deep, 77 any
+dated peats on clay: 45, with any bog on their square: d0031 16%, d0083 33%
+dated peats on all else: 162, with any bog on their square: d0031 44%, d0083 48%

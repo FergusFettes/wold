@@ -1,0 +1,25 @@
+51 dates, 27 bases, 14 places; 0 bases with no ground of their own
+WORLDS where patches follow the first over 5200 years
+  full-d0064: right wold's gap 0.86 (1.00), lead 1144 (2126), mark +0.21 (+0.34); chance of the real gap 0.617, lead 0.004, mark 0.046
+  full-d0031: right wold's gap 0.86 (1.00), lead 1274 (2210), mark +0.27 (+0.36); chance of the real gap 0.149, lead 0.008, mark 0.029
+  full-d0000: right wold's gap 0.79 (0.86), lead 1104 (2097), mark +0.21 (+0.32); chance of the real gap 0.477, lead 0.003, mark 0.024
+  old-c0106: right wold's gap 0.75 (1.00), lead 943 (1732), mark +0.09 (+0.39); chance of the real gap 0.773, lead 0.483, mark 0.386
+  old-c0075: right wold's gap 0.86 (0.86), lead 1660 (2759), mark +0.34 (+0.46); chance of the real gap 0.594, lead 0.116, mark 0.660
+  old-b0058: right wold's gap 0.86 (1.00), lead 1023 (1952), mark +0.25 (+0.38); chance of the real gap 0.717, lead 0.487, mark 0.116
+  old-c0061: right wold's gap 0.75 (0.75), lead 925 (1762), mark +0.19 (+0.29); chance of the real gap 0.729, lead 0.015, mark 0.432
+  old-c0049: right wold's gap 0.75 (0.93), lead 1235 (2267), mark +0.30 (+0.44); chance of the real gap 0.182, lead 0.332, mark 0.246
+  old-c0015: right wold's gap 0.86 (1.00), lead 1151 (2047), mark +0.21 (+0.30); chance of the real gap 0.185, lead 0.002, mark 0.000
+  full-d0083: right wold's gap 0.79 (0.93), lead 1355 (2360), mark +0.32 (+0.43); chance of the real gap 0.459, lead 0.006, mark 0.143
+  both under 0.05 in 0 of 10; mark +0.05 to +0.40, passed by 10
+WORLDS where patches follow the first over 6900 years
+  full-d0064: right wold's gap 0.86 (1.00), lead 1384 (2701), mark +0.29 (+0.43); chance of the real gap 0.704, lead 0.022, mark 0.268
+  full-d0031: right wold's gap 0.86 (1.00), lead 1586 (2759), mark +0.36 (+0.46); chance of the real gap 0.220, lead 0.040, mark 0.315
+  full-d0000: right wold's gap 0.83 (0.93), lead 1421 (2722), mark +0.30 (+0.43); chance of the real gap 0.589, lead 0.026, mark 0.302
+  old-c0106: right wold's gap 0.75 (1.00), lead 1179 (2133), mark +0.16 (+0.46); chance of the real gap 0.831, lead 0.696, mark 0.622
+  old-c0075: right wold's gap 0.86 (0.86), lead 2026 (3435), mark +0.41 (+0.54); chance of the real gap 0.672, lead 0.297, mark 0.898
+  old-b0058: right wold's gap 0.86 (1.00), lead 1317 (2520), mark +0.32 (+0.46); chance of the real gap 0.778, lead 0.675, mark 0.384
+  old-c0061: right wold's gap 0.75 (0.75), lead 1167 (2248), mark +0.26 (+0.37); chance of the real gap 0.789, lead 0.094, mark 0.785
+  old-c0049: right wold's gap 0.79 (1.00), lead 1623 (2910), mark +0.37 (+0.50); chance of the real gap 0.259, lead 0.576, mark 0.506
+  old-c0015: right wold's gap 0.88 (1.00), lead 1475 (2664), mark +0.29 (+0.41); chance of the real gap 0.275, lead 0.030, mark 0.091
+  full-d0083: right wold's gap 0.83 (1.00), lead 1666 (2994), mark +0.39 (+0.52); chance of the real gap 0.610, lead 0.055, mark 0.495
+  both under 0.05 in 0 of 10; mark +0.12 to +0.48, passed by 10

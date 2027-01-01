@@ -1,0 +1,20 @@
+27 bases on 24 squares; slope field float64, kinds {5: 20, 8: 2, 1: 5}
+places with bog on their own squares: in every run 6, in none 5, in some 3; in the nine squares round them, middle run 8
+bog in half the runs or more: 7 places, 0 under 50 m; height 386.54; slope, degrees 10.05; rain 1558.85; rain less evaporation 1048.54; warmth 7.05; carry (way / slope, km) 1.85; drained ground share 0.99; way to water, m 190.16
+   kinds of ground: {5: 11, 8: 1, 1: 4} texture {'sandy_loam': 10, 'clay_loam': 5, 'loam': 1}
+fewer: 7 places, 1 under 50 m; height 444.84; slope, degrees 5.80; rain 1450.91; rain less evaporation 949.92; warmth 7.26; carry (way / slope, km) 3.39; drained ground share 1.00; way to water, m 280.90
+   kinds of ground: {5: 9, 8: 1, 1: 1} texture {'clay': 8, 'clay_loam': 2, 'sandy_loam': 1}
+slope of the fifths, flattest to steepest, places with bog and without: [0.07 0.12 0.16 0.2  0.28] [0.04 0.07 0.1  0.1  0.15]
+hard rock, 600 to 1000 mm to spare, clay: 205 squares, slope 6.1, ground with bog d0031 0%, d0083 0%
+hard rock, 600 to 1000 mm to spare, clay_loam: 38 squares, slope 8.5, ground with bog d0031 18%, d0083 25%
+hard rock, 600 to 1000 mm to spare, sandy_loam: 390 squares, slope 5.5, ground with bog d0031 36%, d0083 41%
+hard rock, 1000 to 1500 mm to spare, clay: 150 squares, slope 9.4, ground with bog d0031 0%, d0083 5%
+hard rock, 1000 to 1500 mm to spare, clay_loam: 58 squares, slope 8.4, ground with bog d0031 49%, d0083 55%
+hard rock, 1000 to 1500 mm to spare, loam: 26 squares, slope 11.4, ground with bog d0031 40%, d0083 50%
+hard rock, 1000 to 1500 mm to spare, sandy_loam: 432 squares, slope 8.5, ground with bog d0031 75%, d0083 83%
+hard rock, 1500 to 9000 mm to spare, clay: 66 squares, slope 13.5, ground with bog d0031 26%, d0083 55%
+hard rock, 1500 to 9000 mm to spare, clay_loam: 112 squares, slope 10.5, ground with bog d0031 79%, d0083 89%
+hard rock, 1500 to 9000 mm to spare, loam: 50 squares, slope 19.2, ground with bog d0031 61%, d0083 76%
+hard rock, 1500 to 9000 mm to spare, sandy_loam: 352 squares, slope 12.7, ground with bog d0031 79%, d0083 87%
+cores of one base, 7 bases, 31 dates: begun evenly over 6885 years, 5194 to 8770 drawing bases again
+cores a place, fewest to most: [(1, 20), (2, 3), (4, 1), (5, 1), (6, 1), (10, 1)]

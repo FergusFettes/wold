@@ -33,3 +33,13 @@ spreading, the answer:  # bases_spread_scores.txt. By a slip (a failed check sto
   the two-sided mark: "-0.14 to +0.23 if patches scatter evenly (1 of 10 draws pass), +0.00 to +0.35 over 4,000 years (2), +0.16 to +0.54 over 7,900 (9). It turns wholly on that span, so it is not to be used to pass or fail a draw"
   how wide the cores are: "7 bases have 31 dates between them: begun evenly over 6,900 years, 5,200 to 8,800 drawing the bases again (bases_ground.py). A base is often several parts of a square, or two bogs of one name, so this is the most that one fifth can have"
 last, added, before it is run: "the same worlds at 5,200 and 6,900 years. Expected: d0031 and d0083 lead too far at 5,200 (under 0.02) and hardly at 6,900 (0.04 to 0.08). And a count of bog by soil texture on hard rock, for 8 of the 11 bases in the places without bog are on clay, and they are gentler ground than the rest"
+last answer:  # bases_spread2_scores.txt
+  5,200 years: "the gap is within luck in all ten draws, the lead in four; d0031 0.008, d0083 0.006"
+  6,900 years: "the gap in all ten, the lead in six; d0031 0.040, d0083 0.055. Both spans came as expected"
+  verdict: "NOT DECIDED. The gap of 0.49 is no bar for a right wold in any of these worlds. Too early stands if a fifth's bog begins all at once, falls if it takes 7,900 years to fill, and is a near thing at what the cores show. No two-sided mark is offered for use"
+why few places have bog:  # bases_ground_scores.txt, bases_clay_scores.txt; found by looking, not foretold
+  places: "on their own squares 6 have bog in all 30 runs, 3 in some, 5 in none. Those without are gentler (5.8 degrees for 10.0), with 950 mm of rain to spare"
+  clay: "8 of their 11 bases are on soils wold calls clay, over hard rock; of the other 16 none is. On hard rock with 1,000 to 1,500 mm to spare, ground with any bog in d0031 is 0 % on clay and 75 % on sandy loam"
+  against the maps: "deep peat on such clay, mapped and in d0031: England 24 and 0 % at 600 to 1,000 mm (36 squares), 48 and 0 at 1,000 to 1,500 (20), 25 and 10 over that (20); Wales 2 and 0, 4 and 0, 18 and 13. So it is wrong in England, and hardly seen in Wales"
+  dates: "45 of the 207 dated peats are on clay; 16 % of them have a bog on their square in d0031, 33 in d0083, and 44 and 48 % of the rest"
+  likely cause, not tested: "the clay's drainable share, 0.02 (Johnson 1967; that it stands for hill soils is a prior), against 0.21 for sandy loam: 10 mm of summer thirst draws the table down by half a metre in one and by 5 cm in the other"
