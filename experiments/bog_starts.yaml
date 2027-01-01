@@ -541,3 +541,64 @@ summer_start:
     in every seed. No arm beats one age. Keep test dates shut.
     Next try varying the distance a front must travel with the local
     extent of wet ground, holding the sharp summer limit fixed.
+
+wet_route:
+  status: building
+  model: c7078f8
+  question: Does a shorter route across wet ground improve which places start early?
+  rule: >
+    Each century, count the share w of eligible terrain fifths with mean annual
+    water depth at most 30 cm (the existing litter layer), averaged over weather
+    years. Multiply the distance covered in that century by F^(2w-1).
+    Thus a completely wet square halves the remaining travel time for F=2,
+    a dry one doubles it and a half-wet one leaves it alone. Keep progress
+    through pauses. F=1 is the timed control. F=2 and 4 are exploratory
+    priors for weak and strong effects. No fit. Keep the sharp summer limit.
+  inputs: >
+    Same integration sun PET, single slope, stored till, four weather years
+    per century and Mark 1 as the summer band screen. Input 82186b8e940f,
+    open manifest 5ad4ea01b5fa. All 180 build squares around 27 bases,
+    51 dates and 14 places. No held dates. Seeds 0, 1, 2 in that order.
+  commands: |
+    export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    uv run python experiments/bog_starts.py grow IN.npz STORE w.npz 2 0,1,2 asymp:timed:all:years4{,:wet2,:wet4} bases
+    uv run python experiments/bog_starts.py save IN.npz w.npz w.csv
+    uv run python experiments/bog_starts.py mark BUILD_ONLY.csv w.csv
+  cost: 144 seconds on two CPUs. Water errors below 1e-7 throughout.
+  one_age_years: 2191
+  miss_years:
+    fixed: [2776, 2283, 2239]
+    wet2: [2864, 2674, 2477]
+    wet4: [2937, 2711, 2575]
+  paired_minus_fixed_before_rounding:
+    wet2: [88, 390, 238]
+    wet4: [161, 427, 336]
+  middle_lead_years:
+    fixed: [381, 726, 1212]
+    wet2: [382, 726, 1212]
+    wet4: [382, 556, 1212]
+  random_deals_as_good_percent:
+    fixed: [23.19, 12.30, 4.70]
+    wet2: [29.32, 21.74, 10.85]
+    wet4: [33.66, 24.76, 14.29]
+  paired_place_errors_years:
+    order: [8, 9, 11, 13, 14, 15, 17, 19, 22, 25, 27, 31, 32, 34]
+    wet2:
+      - [-323, -100, 700, 0, 0, 150, 0, 600, 200, 0, 0, 0, 0, 0]
+      - [-312, -400, 475, 0, 0, 100, 0, 150, 450, 0, 5000, 0, 0, 0]
+      - [-138, 1150, 50, 1600, 0, 0, 0, 550, 200, 0, 0, -83, 0, 0]
+    wet4:
+      - [-448, -250, 1200, 100, 0, 250, 0, 1000, 400, 0, 0, 0, 0, 0]
+      - [-586, -700, 525, 300, 0, 200, 0, 500, 1100, 0, 5000, -356, 0, 0]
+      - [-388, 1050, 975, 1800, 0, 0, 0, 650, 700, 0, 0, -83, 0, 0]
+  sensitivity: >
+    Drop each 300 km band of mean place northing starting at zero in turn.
+    All differences remain positive (19 to 957 years). Place 27 accounts for
+    most of the loss in seed 1. Without it the increases are 36 and 76 years.
+    Every base has a surviving start in its neighbourhood in every run.
+  verdict: >
+    Reject both settings. More random rearrangements do as well in every pair.
+    The four weather years per century limit this comparison to the paired screen.
+    Keep dates shut. Next test whether dry years interrupt establishment by
+    letting a front lose progress in years when the receiving fifth dries
+    below the litter layer, keeping the original distance fixed.
