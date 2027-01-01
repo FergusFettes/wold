@@ -160,8 +160,10 @@ def heads(arm: Arm, net: Rivers, rows, cols, p, g, years, soil: str, scale=None)
     The mound is reckoned once, from an open plain at the river's own level."""
     h = p.habitats.index("floodplain")
     half = 500 * p.area[:, h]
+    # Repeat the forcing before filtering so January inherits December’s level.
+    if scale is None:
+        scale = np.ones((len(years), len(half)))
     d, river = net.under(rows, cols, 2 * half, scale, arm.mound or VALUE["gravel_transmits"], arm.served)
-    d = np.repeat(d, len(years), 0) if len(d) == 1 else d
     if not arm.mound:
         return d, river
     own, sent = waters(p, g, d, river, years, soil, len(years))

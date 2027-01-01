@@ -41,6 +41,8 @@ def arm(store, kinds, landis, lines, floor):
 def mixed_rank(gravel, shut, gleyed, share):
     """Chance the gleyed pit is wetter, drawing each pit's floor independently."""
     gleyed = np.asarray(gleyed, dtype=bool)
+    if not np.isfinite(gravel).all() or not np.isfinite(shut).all():
+        raise ValueError("need finite pit depths on both floors")
     floors = ((share, gravel), (1 - share, shut))
     return sum(
         p * q * ahead(-np.where(gleyed, left, right), gleyed)
@@ -54,6 +56,8 @@ def mix(store, kinds, landis):
     """Every plain counts twice: `share` of its area with the open floor and the rest with the shut one. It is wet by the area that is wet."""
     on = plain_gate.ground(store, kinds, landis)
     winter = {k: np.load(OUT / f"{k}.npy")[:, plain_gate.WINTER].mean(1) for k in ("shut", *map(str, GRAVELS))}
+    if any(not np.isfinite(v).all() for v in winter.values()):
+        raise ValueError("need finite winter depths on every floor")
     wet = {k: (v < plain_gate.WET_M) * 1.0 for k, v in winter.items()}
     real = on.km2 > 0
     patch = np.unique(on.at[:, 0] // 20 * 1000 + on.at[:, 1] // 20, return_inverse=True)[1]

@@ -44,7 +44,7 @@ result:  # 2,000 squares a band; nine in ten, 20 km squares drawn again
     0.65: "60: 55, 34, fails. 300: 33, 41, fails. 1,500: 24, 38, passes"
     0.75: "60: 49, 39, fails. 300: 24, 48, passes. 1,500: 13, 43, passes"
   by band, the arm: "41 43 62 75 76 76 72 84 % from 500 mm to over 1,600"
-  a gleyed pit stands wetter: "0.55, and 0.50 to 0.56 over the range. Shut 0.52. Hardly better than luck"
+  a gleyed pit stands wetter: "0.55, and 0.50 to 0.56 over the range. Shut 0.52. Hardly better than luck"  # Withdrawn, see correction below.
 verdict: "NOT MET. The one arm fails the gate by 3 points of the 30 allowed, and the range over blocks does not reach 30. Not a candidate"
 what it shows:
   the cliff: "is the shut third. The floor with gravel has none, 63 % at both ends. The shut one has 95 points. So at 300 the gap is 95 points times the share left shut, and the gate wants 0.68 or more with gravel"
@@ -78,3 +78,31 @@ correction to the pit comparison:
     the cross comparisons. Rerun requested in FergusFettes/swarm#60.
     The gate still fails by three points because it uses wet area alone.
   cost: "Made-up pairs only, under a second of test execution. No model run."
+
+river carry across years:
+  status: building
+  fault: >
+    With repeated weather, heads repeated the first year's filtered depths.
+    Each January began at the first year's mean river target, losing the
+    preceding December. The mound from rain and hill water already carried
+    across years. Now both follow eight years of forcing. Runs with explicit
+    annual flow factors (tubes and Hunworth) already did this.
+  run: "uv run pytest -s tests/test_plain_river.py"
+  check: >
+    Made-up rivers, mean flow 5 m3/s, slope 0.001, no chalk. Flow factors
+    uniform from 0.8 to 1.2, tripled December to March. No recharge or hill
+    input, to isolate the river. All 96 months match an explicit series with
+    annual factors of one. Years seven and eight agree within 0.1 mm.
+  paired differences:  # December to March mean depth below ground in gravel, mm, year eight minus replayed year one, seeds 1, 2, 3
+    450 m from river to hill:
+      60 m2/day: [11.5, 11.9, 14.0]
+      300 m2/day: [-16.0, -11.2, -11.0]
+      1500 m2/day: [-4.6, -3.6, -4.1]
+    200 m at 300 m2/day: [-5.0, -4.3, -3.2]
+    50 m at 300 m2/day: [0, 0, 0]
+  limits: >
+    These are changes in the boundary supplied to the soil. The sign depends
+    on the delay. No inference about the national wet share or pit ranks.
+    The 33 point gap above used the reset. Regeneration needs the inputs
+    requested in FergusFettes/swarm#60. Keep the original arrays separate.
+  cost: "Nine synthetic cases, three seeds, under three seconds of test execution, CPU."
