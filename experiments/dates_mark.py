@@ -12,7 +12,7 @@ from leak_rivals_dates import NINE
 
 FAR = ("R0-0.7", "R2-0.1", "R2-0.7", "R2-4.8", "U3")
 BEGINS, SCATTER, OWN = 11_700.0, 0.62, 4
-GUESS = {"aged": (0.0, 1.0), "best": (1, 5), "base": (0.25, 0.75), "lab": (50.0, 150.0), "pocket": (0.5, 1.0), "wrong": (0.0, 0.05)}
+GUESS = {"aged": (0.0, 1.0), "steep": (0.7, 1.0), "best": (1, 5), "base": (0.25, 0.75), "lab": (50.0, 150.0), "pocket": (0.5, 1.0), "wrong": (0.0, 0.05)}
 
 
 class Places:
@@ -38,13 +38,7 @@ def drawn(z, p):
     return [np.where(p.near[..., None] >= 0, z[k][np.maximum(p.near, 0)], 0.0).astype(float) for k in ("start", "deep")]
 
 
-def line(start, deep):
-    """How log depth goes with log start over bog fifths."""
-    on = (start > 0) & (deep >= 0.1)
-    return max(float(np.polyfit(np.log(start[on]), np.log(deep[on]), 1)[0]), 0.3)
-
-
-def world(p, truth, wold, steep, curve, rng, fixed=()):
+def world(p, truth, wold, curve, rng, fixed=()):
     """One made set of dates, met or not; nan where none could be taken."""
     v = {k: rng.uniform(*r) for k, r in GUESS.items()} | dict(fixed)
     (start, deep), n = truth, len(p.near)
@@ -59,7 +53,7 @@ def world(p, truth, wold, steep, curve, rng, fixed=()):
     bog = flat[:, -1] > 0
     at = (flat >= (rng.random(n) * flat[:, -1])[:, None]).argmax(1)
     luck = rng.normal(size=(n, 5))[:, : int(round(v["best"]))].max(1)
-    spot = np.minimum(start.reshape(n, -1)[np.arange(n), at] * np.exp(luck * SCATTER * np.sqrt(v["aged"]) / steep), BEGINS)
+    spot = np.minimum(start.reshape(n, -1)[np.arange(n), at] * np.exp((luck * SCATTER * np.sqrt(v["aged"]) - v["aged"] * SCATTER**2 / 2) / v["steep"]), BEGINS)  # the spots' mean depth is the fifth's
     lost = (rng.random(len(p.odds)) < p.odds * v["pocket"]) | (rng.random(len(p.odds)) < v["wrong"])
     pocket = lost[p.place] | ~inside
     good = np.flatnonzero(bog & ~pocket)
@@ -90,32 +84,30 @@ def main(ranged, prepared, rivals, out, store, countries, tenths, sample, whole,
     p = Places(g, side, rows, peat)
     curve = np.loadtxt(peat_dates.file("intcal20/intcal20.14c"), delimiter=",", comments="#")[::-1]
     near = [[drawn(np.load(Path(last) / f"{k}-{j}.npz"), p) for j in range(3)] for k in NINE]
-    steep = [line(*v[0]) for v in near]
-    print("log depth on log start, by draw", np.round(steep, 2).tolist())
     far = [[drawn(np.load(Path(last).parent / f"reading-{k}{e}.npz"), p) for e in (("", "-seed-1") if k == "R2-0.7" else ("", ""))] for k in FAR]
 
-    def told(name, sets, lines, many, fixed=(), seed=11):
+    def told(name, sets, many, fixed=(), seed=11):
         rng, got, left = np.random.default_rng(seed), [], []
         for _ in range(many):
             k = rng.integers(len(sets))
             a, b = rng.permutation(len(sets[k]))[:2]
-            w = world(p, sets[k][a], sets[k][b], lines[k], curve, rng, fixed)
+            w = world(p, sets[k][a], sets[k][b], curve, rng, fixed)
             got.append([100 * np.nanmean(w[on]) for on in (p.side >= 0, p.side == 0, p.side == 1)])
             left.append(np.isnan(w).mean())
         got = np.array(got)
         print(f"{name}: " + "; ".join(f"{n} {np.median(c):.1f} (5 % point {np.quantile(c, 0.05):.1f}, 95 {np.quantile(c, 0.95):.1f})" for n, c in zip(("all", "filter", "test"), got.T, strict=True)) + f"; left out {100 * np.mean(left):.0f} %", flush=True)
 
-    told("THE MARK", near, steep, int(worlds))
+    told("THE MARK", near, int(worlds))
     few = int(worlds) // 8
-    told("no pockets, none wrongly put", near, steep, few, {"pocket": 0.0, "wrong": 0.0})
-    told("no pockets, no patches", near, steep, few, {"pocket": 0.0, "wrong": 0.0, "aged": 0.0})
+    told("no pockets, none wrongly put", near, few, {"pocket": 0.0, "wrong": 0.0})
+    told("no pockets, no patches", near, few, {"pocket": 0.0, "wrong": 0.0, "aged": 0.0})
     for k, ends in GUESS.items():
         for e in ends:
-            told(f"{k} at {e}", near, steep, few, {k: e})
-    for k, v, name in zip(NINE, near, NINE, strict=True):
-        told(f"truth {name}", [v], [steep[NINE.index(k)]], few // 2)
+            told(f"{k} at {e}", near, few, {k: e})
+    for k, v in zip(NINE, near, strict=True):
+        told(f"truth {k}", [v], few // 2)
     for k, v in zip(FAR, far, strict=True):
-        told(f"far truth {k}", [v], [line(*v[0])], few // 2)
+        told(f"far truth {k}", [v], few // 2)
 
 
 if __name__ == "__main__":

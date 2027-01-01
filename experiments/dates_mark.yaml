@@ -6,7 +6,7 @@ made worlds, 4,000:  # dates_mark.py
   older than wold begins: "real dates over 11,700 years are missed for sure, and counted so"
   the spot, from the table: "places are told to 0.01 degree, so the spot lies within 0.55 km north and 0.33 east of the record; five told to 0.1 degree lie ten times as far. If that square has no bog in the truth, the spot goes to a bog in the nine"
   the spot, guessed: "a fifth is picked in keeping with its depth of peat; in it the cored spot is the deepest of 1 to 5"
-  patches: "depth in a fifth scatters by 0.62 in the log (Dartmoor, as told me). How much of that is age is not known: a share of 0 to 1, GUESS. Turned to starts by the made Britain's own line of log depth on log start, over its bog fifths near dated places. No spot begins before 11,700"
+  patches: "depth in a fifth scatters by 0.62 in the log (Dartmoor, as told me). How much of that is age is not known: a share of 0 to 1, GUESS. Turned to starts by depth going as the age to a power of 0.7 to 1, GUESS between steady growth, 1, and wold's own rot of old peat over 8,000 years, 0.72; and so that the spots' mean depth is the fifth's. No spot begins before 11,700"
   kind, guessed: "a quarter to three quarters of studies date the base, their date 0 to 300 years after the start; the rest date at 0.3 to 1 of the start, for `peat by then`. By study"
   laboratory, guessed: "one sigma of 50 to 150 radiocarbon years, and the curve of IntCal20 both ways"
   pockets: "places whose peat is too small for a fifth, so that a right wold may hold none. Measured where three or more of the nine squares are building squares of the peat map: no square with 20 % of deep peat. Of such places half to all are taken as pockets, GUESS, as the map tells deep peat and wold's bog begins at 0.1 m. The rest take the measured odds. By place. A pocket's start is that of a spot at another place"
@@ -19,3 +19,7 @@ forecast:
   patches: "none 91, all of the scatter as age 84"
   pockets: "a tenth to a fifth of places, and the largest single cause of misses"
   far truths: "within 4 points"
+amended after a trial of 40 worlds at c61794f, before the run:
+  what was wrong: "scatter was turned to starts by a line of depth on start between fifths, 0.4 to 1.6 by draw. That line is flattened by all else that differs between fifths, and at 0.4 it sends most spots to the 11,700 limit. And the spots' median, not their mean, was given the fifth's depth, which made every fifth too deep"
+  seen: "the trial's middle was 62 % for all ground. No real score was touched. Any amendment here moves the share up, so a reader should know it"
+  new forecast: "all 76 %, 5 % point 64; no patches 83"
