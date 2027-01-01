@@ -1,0 +1,17 @@
+# On cold wet Welsh hills wold has 69 and 68 % deep bog and the soil map 13 and 14. Which do holes already open bear out? Grows nothing. Building squares only, test pits shut, sums only.
+known_before: no depth on these squares by themselves. Round 16 showed 73 deep of 471 borings on all Welsh hills over 1,000 mm, where the map foretold 87.6, and some of those holes are among these. So I lean to the map knowingly.
+counted_without_depths:
+  judged squares, where 69 and 13 come from: 83 squares hold 17 borings on 4 of them and 1 grid pit. Too few, and not looked at apart.
+  all building squares with 400 mm or more and July under 14.0: 1,124 in Wales, map 15 %, wold 60 and 59 %. Wold was not grown on most, so its share is learned from the judged squares by water, summer, July and slope; on blocks left out it reads 61 for 68, off by 16 points a square.
+  holes there: Wales 226 borings on 58 squares and 11 grid pits, 220 of the borings in two blocks of 20 km. Foretold deep at the holes by the map 27 %, by wold 54 and 53. The holes stand on peatier ground than the hills, so they part 27 from 54 and not 13 from 69.
+  England: 810 borings and 28 pits; map 27 %, wold 42.
+  made-up holes, 20 km blocks and squares with their own luck, whole blocks of 5 km drawn again: if the map is right the rule says so in 70 %, if wold is right in 79, falsely in none. England 21 and 40 %, so England is told and not judged. Blocks of 10 km are told beside it; with 12 of them the map could be borne out in 15 % only.
+rule:
+  deep: 40 cm of peat told, or a peat soil named. Holes with no layer told and no peat soil named are left out and counted. Peat that runs to the foot of a log under 40 cm is counted apart.
+  place: (found - map) / (wold - map) at the holes; 0 is the map, 1 is wold as the mean of both draws. The line is 0.5.
+  ways: depth alone; depth or name (the main one); each map unit's holes weighed by its area on these hills, against the map and wold over the hills; holes with one unit within 150 m; holes with more than one. This bounds the siting by unit and by edge, and not where inside a unit a surveyor bored.
+  map borne out: the main way's 5 to 95 % range and every way lie under the line.
+  wold borne out: all over it.
+  else: undecided.
+  thin: bare, under 10 cm, 10 to 40, 40 and over, with 5 km blocks. If the map is borne out and half or more of the holes where wold would have bog in excess hold 10 to 40 cm, wold's fault is depth; if most are bare, its fault is having peat at all. In sums, excess is wold's share less the share found deep.
+odds: {map borne out: 65, wold borne out: 4, undecided: 31, a fifth or more with 10 to 40 cm: 60, bare the largest class: 75}

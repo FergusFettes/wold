@@ -1,0 +1,24 @@
+== count
+Wales: wold on 83 cold judged squares [68.5 67.5] %, learned on blocks left out 61, by square off by 16 points
+England: wold on 134 cold judged squares [38. 39.] %, learned on blocks left out 42, by square off by 25 points
+Wales: 1124 cold squares, 83 judged; over them the map 15 %, wold 60 and 59
+  NSI: 11 holes on 11 squares (most on one 1) in 4 blocks of 20 km, 1 holes on judged squares, holes a block [4, 3, 2, 2]; foretold deep at them: map 18 %, wold 48 and 48
+  AUGER: 226 holes on 58 squares (most on one 13) in 4 blocks of 20 km, 17 holes on judged squares, holes a block [159, 61, 4, 2]; foretold deep at them: map 27 %, wold 54 and 53
+England: 1722 cold squares, 134 judged; over them the map 37 %, wold 41 and 42
+  NSI: 28 holes on 28 squares (most on one 1) in 10 blocks of 20 km, 3 holes on judged squares, holes a block [8, 5, 4, 2, 2, 2, 2, 1, 1, 1]; foretold deep at them: map 35 %, wold 41 and 41
+  AUGER: 810 holes on 379 squares (most on one 21) in 10 blocks of 20 km, 86 holes on judged squares, holes a block [245, 168, 134, 65, 63, 49, 48, 25, 12, 1]; foretold deep at them: map 27 %, wold 42 and 42
+== power
+Wales: wold on 83 cold judged squares [68.5 67.5] %, learned on blocks left out 61, by square off by 16 points
+England: wold on 134 cold judged squares [38. 39.] %, learned on blocks left out 42, by square off by 25 points
+  Wales, 237 holes, 22 blocks of 5 km, map right: says map 70 %, says wold 0 %, says nothing 30 %
+  Wales, 237 holes, 22 blocks of 5 km, wold right: says map 0 %, says wold 79 %, says nothing 21 %
+  Wales, 237 holes, 12 blocks of 10 km, map right: says map 15 %, says wold 0 %, says nothing 85 %
+  Wales, 237 holes, 12 blocks of 10 km, wold right: says map 0 %, says wold 65 %, says nothing 35 %
+  Wales, 237 holes, 5 blocks of 20 km, map right: says map 3 %, says wold 0 %, says nothing 97 %
+  Wales, 237 holes, 5 blocks of 20 km, wold right: says map 0 %, says wold 76 %, says nothing 24 %
+  England, 838 holes, 50 blocks of 5 km, map right: says map 21 %, says wold 0 %, says nothing 79 %
+  England, 838 holes, 50 blocks of 5 km, wold right: says map 0 %, says wold 40 %, says nothing 60 %
+  England, 838 holes, 22 blocks of 10 km, map right: says map 12 %, says wold 0 %, says nothing 88 %
+  England, 838 holes, 22 blocks of 10 km, wold right: says map 0 %, says wold 18 %, says nothing 82 %
+  England, 838 holes, 11 blocks of 20 km, map right: says map 14 %, says wold 0 %, says nothing 86 %
+  England, 838 holes, 11 blocks of 20 km, wold right: says map 0 %, says wold 0 %, says nothing 100 %
