@@ -1,0 +1,95 @@
+fifths of 4 to 12 degrees
+  Wales: 233 fifths; slope 7.4 (5.8 to 9.5) degrees, fall 0.14 (0.1 to 0.18), length 3.8e+02 (2.7e+02 to 5.2e+02) m, water to lose 3.8 (3.4 to 4.6) mm a day
+    d0031: wold's own slab, 0.25 m thick, carries 0.52 (0.29 to 0.92) mm a day on bare soil at its last speed, 0.55 (0.3 to 0.97) under peat; straight down 1.54
+    d0083: wold's own slab, 0.25 m thick, carries 0.092 (0.051 to 0.16) mm a day on bare soil at its last speed, 0.55 (0.3 to 0.97) under peat; straight down 1.07
+    K x D to carry 2 mm a day 5.4 (3.1 to 9.9), 4 mm 11 (6.2 to 20), all 11 (6 to 18) m2 a day
+    Pontbren subsoil, 0.014: carries 0.0051 (0.0028 to 0.0091) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 0 % of the slope
+    Svartberget, 0.76: carries 0.28 (0.15 to 0.49) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 7 % of the slope
+    Brianne cores, 1.08: carries 0.4 (0.22 to 0.7) mm a day; 2 or more on 3 % of fifths, 4 or more 0; keeps dry the top 10 % of the slope
+    Brianne as a hillside, 6.6: carries 2.4 (1.3 to 4.3) mm a day; 2 or more on 60 % of fifths, 4 or more 29; keeps dry the top 61 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0.5); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 1.2 (0.84 to 1.6); with a leak of 1.07 2.30, of 1.54 2.77, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.8 (1.1 to 2.2); with a leak of 1.07 2.83, of 1.54 3.30, for at most 1.97
+    Brianne's fastest as a hillside, 21.6: carries 7.9 (4.4 to 14) mm a day; 2 or more on 98 % of fifths, 4 or more 79; keeps dry the top 100 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0 (0 to 1.4); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.7 (0.21 to 2.4); with a leak of 1.07 2.77, of 1.54 3.24, for at most 1.97
+  England: 336 fifths; slope 6.8 (5.4 to 9) degrees, fall 0.13 (0.099 to 0.17), length 3.7e+02 (2.2e+02 to 5.3e+02) m, water to lose 2.7 (1.7 to 3.8) mm a day
+    d0031: wold's own slab, 0.25 m thick, carries 0.51 (0.29 to 1.1) mm a day on bare soil at its last speed, 0.54 (0.3 to 1.1) under peat; straight down 1.54
+    d0083: wold's own slab, 0.25 m thick, carries 0.09 (0.051 to 0.18) mm a day on bare soil at its last speed, 0.54 (0.3 to 1.1) under peat; straight down 1.07
+    K x D to carry 2 mm a day 5.6 (2.7 to 9.9), 4 mm 11 (5.4 to 20), all 7.1 (3.5 to 14) m2 a day
+    Pontbren subsoil, 0.014: carries 0.005 (0.0028 to 0.01) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 0 % of the slope
+    Svartberget, 0.76: carries 0.27 (0.15 to 0.56) mm a day; 2 or more on 1 % of fifths, 4 or more 0; keeps dry the top 11 % of the slope
+    Brianne cores, 1.08: carries 0.39 (0.22 to 0.8) mm a day; 2 or more on 4 % of fifths, 4 or more 0; keeps dry the top 15 % of the slope
+    Brianne as a hillside, 6.6: carries 2.4 (1.3 to 4.9) mm a day; 2 or more on 57 % of fifths, 4 or more 30; keeps dry the top 93 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0.49); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0.94 (0.59 to 1.4); with a leak of 1.07 2.01, of 1.54 2.48, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.3 (0.87 to 1.8); with a leak of 1.07 2.33, of 1.54 2.80, for at most 1.97
+    Brianne's fastest as a hillside, 21.6: carries 7.8 (4.4 to 16) mm a day; 2 or more on 96 % of fifths, 4 or more 78; keeps dry the top 100 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0 (0 to 0.98); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1 (0 to 1.7); with a leak of 1.07 2.09, of 1.54 2.56, for at most 1.97
+  Scotland: 3905 fifths; slope 7.6 (5.8 to 9.6) degrees, fall 0.14 (0.11 to 0.18), length 3.2e+02 (2e+02 to 4.6e+02) m, water to lose 2.9 (2.1 to 4.1) mm a day
+    d0031: wold's own slab, 0.25 m thick, carries 0.61 (0.35 to 1.1) mm a day on bare soil at its last speed, 0.65 (0.38 to 1.2) under peat; straight down 1.54
+    d0083: wold's own slab, 0.25 m thick, carries 0.11 (0.062 to 0.2) mm a day on bare soil at its last speed, 0.65 (0.38 to 1.2) under peat; straight down 1.07
+    K x D to carry 2 mm a day 4.6 (2.5 to 8), 4 mm 9.2 (5 to 16), all 6.8 (3.6 to 12) m2 a day
+    Pontbren subsoil, 0.014: carries 0.0061 (0.0035 to 0.011) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 0 % of the slope
+    Svartberget, 0.76: carries 0.33 (0.19 to 0.61) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 11 % of the slope
+    Brianne cores, 1.08: carries 0.47 (0.27 to 0.87) mm a day; 2 or more on 4 % of fifths, 4 or more 0; keeps dry the top 16 % of the slope
+    Brianne as a hillside, 6.6: carries 2.9 (1.7 to 5.3) mm a day; 2 or more on 67 % of fifths, 4 or more 36; keeps dry the top 97 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0.41); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 1.1 (0.64 to 1.5); with a leak of 1.07 2.14, of 1.54 2.61, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.5 (1.1 to 2.1); with a leak of 1.07 2.57, of 1.54 3.04, for at most 1.97
+    Brianne's fastest as a hillside, 21.6: carries 9.3 (5.4 to 17) mm a day; 2 or more on 99 % of fifths, 4 or more 86; keeps dry the top 100 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0 (0 to 0.68); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.2: on day 10 the path still gives 0.92 (0 to 1.7); with a leak of 1.07 1.99, of 1.54 2.46, for at most 1.97
+fifths with wold's deep bog
+  Wales: 275 fifths; slope 6.7 (4.4 to 9) degrees, fall 0.12 (0.079 to 0.16), length 4.3e+02 (2.9e+02 to 6.2e+02) m, water to lose 3.8 (3.4 to 4.8) mm a day
+    d0031: wold's own slab, 0.25 m thick, carries 0.39 (0.19 to 0.82) mm a day on bare soil at its last speed, 0.41 (0.2 to 0.87) under peat; straight down 1.54
+    d0083: wold's own slab, 0.25 m thick, carries 0.069 (0.034 to 0.14) mm a day on bare soil at its last speed, 0.41 (0.2 to 0.87) under peat; straight down 1.07
+    K x D to carry 2 mm a day 7.3 (3.5 to 15), 4 mm 15 (6.9 to 30), all 15 (7.4 to 28) m2 a day
+    Pontbren subsoil, 0.014: carries 0.0039 (0.0019 to 0.0081) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 0 % of the slope
+    Svartberget, 0.76: carries 0.21 (0.1 to 0.44) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 5 % of the slope
+    Brianne cores, 1.08: carries 0.3 (0.15 to 0.63) mm a day; 2 or more on 1 % of fifths, 4 or more 0; keeps dry the top 7 % of the slope
+    Brianne as a hillside, 6.6: carries 1.8 (0.89 to 3.8) mm a day; 2 or more on 49 % of fifths, 4 or more 23; keeps dry the top 45 % of the slope
+      pores 0.03: on day 10 the path still gives 0.2 (0 to 0.49); with a leak of 1.07 1.27, of 1.54 1.74, for at most 1.97
+      pores 0.1: on day 10 the path still gives 1.1 (0.57 to 1.6); with a leak of 1.07 2.17, of 1.54 2.64, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.5 (0.82 to 2.2); with a leak of 1.07 2.62, of 1.54 3.09, for at most 1.97
+    Brianne's fastest as a hillside, 21.6: carries 6 (2.9 to 13) mm a day; 2 or more on 84 % of fifths, 4 or more 64; keeps dry the top 100 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0.55 (0 to 1.5); with a leak of 1.07 1.62, of 1.54 2.09, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.7 (0.6 to 2.3); with a leak of 1.07 2.74, of 1.54 3.21, for at most 1.97
+  England: 242 fifths; slope 5.7 (4 to 8.9) degrees, fall 0.1 (0.069 to 0.16), length 4.5e+02 (2.9e+02 to 6.5e+02) m, water to lose 3.9 (2.7 to 5.2) mm a day
+    d0031: wold's own slab, 0.25 m thick, carries 0.33 (0.15 to 0.74) mm a day on bare soil at its last speed, 0.35 (0.16 to 0.78) under peat; straight down 1.54
+    d0083: wold's own slab, 0.25 m thick, carries 0.059 (0.027 to 0.13) mm a day on bare soil at its last speed, 0.35 (0.16 to 0.78) under peat; straight down 1.07
+    K x D to carry 2 mm a day 8.5 (3.8 to 19), 4 mm 17 (7.7 to 37), all 14 (7.4 to 29) m2 a day
+    Pontbren subsoil, 0.014: carries 0.0033 (0.0015 to 0.0073) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 0 % of the slope
+    Svartberget, 0.76: carries 0.18 (0.082 to 0.4) mm a day; 2 or more on 2 % of fifths, 4 or more 0; keeps dry the top 5 % of the slope
+    Brianne cores, 1.08: carries 0.25 (0.12 to 0.56) mm a day; 2 or more on 4 % of fifths, 4 or more 0; keeps dry the top 8 % of the slope
+    Brianne as a hillside, 6.6: carries 1.6 (0.71 to 3.4) mm a day; 2 or more on 41 % of fifths, 4 or more 21; keeps dry the top 46 % of the slope
+      pores 0.03: on day 10 the path still gives 0.26 (0 to 0.48); with a leak of 1.07 1.33, of 1.54 1.80, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0.86 (0.41 to 1.4); with a leak of 1.07 1.93, of 1.54 2.40, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.3 (0.6 to 2.2); with a leak of 1.07 2.34, of 1.54 2.81, for at most 1.97
+    Brianne's fastest as a hillside, 21.6: carries 5.1 (2.3 to 11) mm a day; 2 or more on 78 % of fifths, 4 or more 59; keeps dry the top 100 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0.71 (0 to 1.3); with a leak of 1.07 1.78, of 1.54 2.25, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.3 (0.66 to 2); with a leak of 1.07 2.40, of 1.54 2.87, for at most 1.97
+  Scotland: 2658 fifths; slope 6.2 (3.8 to 9) degrees, fall 0.11 (0.068 to 0.16), length 4.3e+02 (3e+02 to 6.2e+02) m, water to lose 3.9 (2.9 to 4.9) mm a day
+    d0031: wold's own slab, 0.25 m thick, carries 0.36 (0.17 to 0.72) mm a day on bare soil at its last speed, 0.38 (0.18 to 0.76) under peat; straight down 1.54
+    d0083: wold's own slab, 0.25 m thick, carries 0.064 (0.029 to 0.13) mm a day on bare soil at its last speed, 0.38 (0.18 to 0.76) under peat; straight down 1.07
+    K x D to carry 2 mm a day 7.8 (4 to 17), 4 mm 16 (7.9 to 34), all 15 (8.3 to 28) m2 a day
+    Pontbren subsoil, 0.014: carries 0.0036 (0.0016 to 0.0071) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 0 % of the slope
+    Svartberget, 0.76: carries 0.19 (0.089 to 0.38) mm a day; 2 or more on 0 % of fifths, 4 or more 0; keeps dry the top 5 % of the slope
+    Brianne cores, 1.08: carries 0.28 (0.13 to 0.55) mm a day; 2 or more on 1 % of fifths, 4 or more 0; keeps dry the top 7 % of the slope
+    Brianne as a hillside, 6.6: carries 1.7 (0.78 to 3.3) mm a day; 2 or more on 44 % of fifths, 4 or more 19; keeps dry the top 45 % of the slope
+      pores 0.03: on day 10 the path still gives 0.22 (0 to 0.48); with a leak of 1.07 1.29, of 1.54 1.76, for at most 1.97
+      pores 0.1: on day 10 the path still gives 1.1 (0.52 to 1.6); with a leak of 1.07 2.14, of 1.54 2.61, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.5 (0.72 to 2.3); with a leak of 1.07 2.52, of 1.54 2.99, for at most 1.97
+    Brianne's fastest as a hillside, 21.6: carries 5.5 (2.5 to 11) mm a day; 2 or more on 80 % of fifths, 4 or more 61; keeps dry the top 100 % of the slope
+      pores 0.03: on day 10 the path still gives 0 (0 to 0); with a leak of 1.07 1.07, of 1.54 1.54, for at most 1.97
+      pores 0.1: on day 10 the path still gives 0.58 (0 to 1.3); with a leak of 1.07 1.65, of 1.54 2.12, for at most 1.97
+      pores 0.2: on day 10 the path still gives 1.5 (0.64 to 2.1); with a leak of 1.07 2.61, of 1.54 3.08, for at most 1.97
+who loses, if bog goes where the path carries the largest share of the water
+  d0031: Wales loses 38 %, England loses 36 %, Scotland loses 34 %; of bog wold has right 35, 39, 31; fails; it is cut where K x D of 10.7 carries all the water
+  d0083: Wales loses 38 %, England loses 34 %, Scotland loses 37 %; of bog wold has right 37, 37, 33; fails; it is cut where K x D of 10.8 carries all the water
