@@ -1,0 +1,18 @@
+# The holes of cold_wales.yaml: do slope and land use in the same logs tell bare from thin from deep, and does wold foretell more at deep ones? Grows nothing.
+known_before: depths by nation (bare with under 10 cm 49 % in Wales, 51 in England), and the counts of holes by slope and land use. Not depths by slope or by use.
+classes: bare is under 10 cm of peat, as wold's bog begins at 10; thin 10 to 40; deep 40 and over or a peat soil named
+tell:
+  measure: a plain logistic fit on the slope class and the land use as logged, on 5 km blocks left out. Points are the mean foretold chance in holes that are so, less that in holes that are not.
+  bar: 10 points. Under it a thing does not tell bare from peaty.
+  moor: rough grazing, upland heath and montane, the cleanest case. "Bog" is kept apart, as a surveyor says it for the peat itself.
+  farming today: not the answer if bare holes elsewhere are under 10 points more common than on moor and the 5 to 95 % range holds 0. An answer in part if 10 or more and the range clears 0. Else not told.
+  cannot tell: the log gives the use on the day it was bored, 1939 to 1987. Bare under improved grass may be bare since it was improved, or improved since it was bare. Moor may have been ploughed, cut or burned before.
+wold:
+  measure: wold's share of deep bog (mean of both draws) at bare, thin and deep holes. By the square; by the square only where wold was grown; and there by the fifth nearest the logged slope.
+  rule: skill if deep less bare is 10 points or more and its 5 % end is over 0; none if its 95 % end is under 10; else unclear.
+odds:
+  slope passes 10 points: 20
+  land use passes with bog left out: 30
+  farming today not the answer: 55
+  wold has skill by square, both nations: 15
+  wold has none by square, both nations: 45
