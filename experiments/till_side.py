@@ -130,8 +130,9 @@ def _targets(g, countries):
     return mapped, deep, regions
 
 
-def _bog_share(g, tight_d, hill_d, cut):
-    part = np.where(g.tight[1], tight_d >= cut, np.where(g.high, g.held * (hill_d >= cut), 0.0))
+def _bog_share(g, tight_d, hill_d, cut, perch_on=None):
+    where = g.high if perch_on is None else perch_on
+    part = np.where(g.tight[1], tight_d >= cut, np.where(where, g.held * (hill_d >= cut), 0.0))
     return np.where(g.there, part, 0.0).mean(1) * g.free
 
 
@@ -179,35 +180,42 @@ def score(path, store, ways, countries, till_file, hd_file, warm_file, seeds_fil
     def splice(base, repl, where):
         return np.where(where[None, :, None], repl, base)
 
+    with np.load(path) as pz, np.load(peat_sample.PICKED) as pq:
+        cool = (pz["k_tas"][pq["square"]].max(1) <= peat.BLANKET_WARMEST)[:, None]
+
     h_shut, h_02 = hbog["0:shut:6.0:14.5"], hbog["0:0.2:6.0:14.5"]
-    # Build (tight_depths, hill_depths) per rule: (3, 7971, 5)
+    # Build (tight_depths, hill_depths, perch_mask) per rule: (3, 7971, 5)
     rules = {
-        "norway_0.81_0.2": (nbog, nbog),
-        "hd_6.0_shut": (h_shut, h_02),
-        "hd_6.0_0.2": (h_02, h_02),
-        "till_6.0_clog_shut": (splice(h_shut, tbog["shut:6.0:5000"], mask), splice(h_02, tbog["0.2:6.0:5000"], mask)),
-        "till_6.0_noclog_shut": (splice(h_shut, tbog["shut:6.0:0"], mask), splice(h_02, tbog["0.2:6.0:0"], mask)),
-        "till_6.0_clog_0.2": (splice(h_02, tbog["0.2:6.0:5000"], mask), splice(h_02, tbog["0.2:6.0:5000"], mask)),
-        "till_6.0_noclog_0.2": (splice(h_02, tbog["0.2:6.0:0"], mask), splice(h_02, tbog["0.2:6.0:0"], mask)),
-        "till_0.81_noclog_shut": (splice(h_shut, tbog["shut:0.81:0"], mask), splice(h_02, tbog["0.2:0.81:0"], mask)),
-        "till_0.81_noclog_0.2": (splice(h_02, tbog["0.2:0.81:0"], mask), splice(h_02, tbog["0.2:0.81:0"], mask)),
+        "norway_0.81_0.2": (nbog, nbog, g.high),
+        "hd_6.0_shut": (h_shut, h_02, g.high),
+        "hd_6.0_0.2": (h_02, h_02, g.high),
+        "till_6.0_clog_shut": (splice(h_shut, tbog["shut:6.0:5000"], mask), splice(h_02, tbog["0.2:6.0:5000"], mask), g.high),
+        "till_6.0_noclog_shut": (splice(h_shut, tbog["shut:6.0:0"], mask), splice(h_02, tbog["0.2:6.0:0"], mask), g.high),
+        "till_6.0_clog_shut_cool": (splice(h_shut, tbog["shut:6.0:5000"], mask), splice(h_02, tbog["0.2:6.0:5000"], mask), cool),
+        "till_6.0_noclog_shut_cool": (splice(h_shut, tbog["shut:6.0:0"], mask), splice(h_02, tbog["0.2:6.0:0"], mask), cool),
+        "till_6.0_clog_0.2": (splice(h_02, tbog["0.2:6.0:5000"], mask), splice(h_02, tbog["0.2:6.0:5000"], mask), g.high),
+        "till_6.0_noclog_0.2": (splice(h_02, tbog["0.2:6.0:0"], mask), splice(h_02, tbog["0.2:6.0:0"], mask), g.high),
+        "till_0.81_noclog_shut": (splice(h_shut, tbog["shut:0.81:0"], mask), splice(h_02, tbog["0.2:0.81:0"], mask), g.high),
+        "till_0.81_noclog_0.2": (splice(h_02, tbog["0.2:0.81:0"], mask), splice(h_02, tbog["0.2:0.81:0"], mask), g.high),
         "part_till_6_081_shut": (
             splice(splice(h_shut, tbog["shut:6.0:0"], sandy_till), tbog["shut:0.81:0"], clayey_till),
             splice(splice(h_02, tbog["0.2:6.0:0"], sandy_till), tbog["0.2:0.81:0"], clayey_till),
+            g.high,
         ),
         "part_till_6_029_shut": (
             splice(h_shut, tbog["shut:6.0:0"], sandy_till),
             splice(h_02, tbog["0.2:6.0:0"], sandy_till),
+            g.high,
         ),
-        "norway_till_0.81": (splice(nbog, tbog["0.2:0.81:0"], mask), splice(nbog, tbog["0.2:0.81:0"], mask)),
+        "norway_till_0.81": (splice(nbog, tbog["0.2:0.81:0"], mask), splice(nbog, tbog["0.2:0.81:0"], mask), g.high),
     }
 
     shares = {
         name: {
-            cut: np.stack([_bog_share(g, td[a], hd[a], cut) for a in range(3)])
+            cut: np.stack([_bog_share(g, td[a], hd[a], cut, perch_on) for a in range(3)])
             for cut in (peat.BOG_M, peat_deep.DEEP)
         }
-        for name, (td, hd) in rules.items()
+        for name, (td, hd, perch_on) in rules.items()
     }
 
     print("mapped %:", {k: round(100 * float((deep if k in ("England", "Wales", "south") else mapped)[on].mean()), 2) for k, on in regions.items()})
@@ -221,13 +229,13 @@ def score(path, store, ways, countries, till_file, hd_file, warm_file, seeds_fil
                 hit, w = right(b, target[on], g.wet[on])
                 _, dr = right(b, target[on], g.drained[on])
                 covs.append(round(100 * float(b.mean()), 2))
-                prec.append(round(hit, 2))
-                lw.append(round(hit - w, 2))
-                ld.append(round(hit - dr, 2))
+                prec.append(round(float(hit), 2))
+                lw.append(round(float(hit - w), 2))
+                ld.append(round(float(hit - dr), 2))
             print(f"  {rname:10s}: cov={covs} prec={prec} lead_wet={lw} lead_dr={ld}")
 
     print("\n=== Paired 50 km block intervals (5th, 95th) vs norway_0.81_0.2 ===")
-    for name in ("hd_6.0_shut", "till_6.0_clog_shut", "till_6.0_noclog_shut", "till_6.0_noclog_0.2", "till_0.81_noclog_shut", "part_till_6_081_shut"):
+    for name in ("hd_6.0_shut", "till_6.0_clog_shut", "till_6.0_noclog_shut", "till_6.0_clog_shut_cool", "till_6.0_noclog_shut_cool", "till_6.0_noclog_0.2", "till_0.81_noclog_shut", "part_till_6_081_shut"):
         print(f"\n--- {name} ---")
         for rname in ("GB", "Scotland", "Scot_hills", "south"):
             on = regions[rname]
@@ -293,8 +301,8 @@ def bridge(path, store, ways, countries, warm_file, seeds_file):
                 hit, w = right(b, target[on], g.wet[on])
                 _, dr = right(b, target[on], g.drained[on])
                 covs.append(round(100 * float(b.mean()), 2))
-                lw.append(round(hit - w, 2))
-                ld.append(round(hit - dr, 2))
+                lw.append(round(float(hit - w), 2))
+                ld.append(round(float(hit - dr), 2))
             print(f"  {rname:10s}: cov={covs} lead_wet={lw} lead_dr={ld}")
 
 

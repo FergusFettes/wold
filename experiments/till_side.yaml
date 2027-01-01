@@ -1,0 +1,218 @@
+issue: 18
+status: building
+decision: >
+  Keep the release rules. Giving glacial till Svartberget's measured till
+  hillside speed (6.0 m/day) in place of clay-core scaling (0.293 m/day)
+  cuts Scottish hill cover from 65-67% (Norway rule) and 55-56% (hill_drain)
+  to 40.8-41.9% unclogged (39.3-39.7% clogging) against 44.50% mapped,
+  raises Scottish hill precision by 8.5-9.3 points without any area quota,
+  and brings the slope profile in line with the map from 4 to 90 degrees.
+  Replacing the 200 m elevation cutoff on perched soils with the cool-summer
+  zone (warmest <= 14.5 C) recovers Scottish lowlands from 28.7-29.2% to
+  32.4-32.8% (mapped 33.51%) and gives strictly positive 50 km block gains
+  over the Norway rule across Scotland against both wettest and slope-drained
+  rivals in all three seeds. Britain still ends at 14.34-14.59% (13.94-14.05%
+  clogging), 0.6-0.9 points below the 15.2% floor, because cool non-tight
+  English hills remain short (13.4 vs 55 deep squares) while Wales stays high
+  (5.3-5.5% vs 1.82% on 14 deep squares).
+cause: >
+  Both HILL_K (6.0 m/day, Seibert et al. 2003, Svartberget) and CLOG_YR
+  (5,000 yr, Maier and van Meerveld 2021) were measured on glacial till
+  and moraines. Yet peat_early.CLAYEY included "till" and "other_diamicton",
+  so peat._hill_k overrode side_k on all 2,240 till squares (436 of 1,182
+  Scottish hill squares) down to clay_loam core conductivity times CORE_SCALE
+  (0.293 m/day). In hill_drain (6.0 m/day, shut tight ground), non-clayey
+  Scottish hills already matched the map (43.0% vs 45.7% mapped), while
+  till hills grew 76.4% (61.9% at 0.2 mm/day) against 42.4% mapped and
+  supplied 66% of Scottish hill false positives.
+model_change: >
+  history.peat.bogs and _hill_k now accept a per-place array for clogs
+  (0 keeps side_k fixed through time without reverting to CORE_SCALE times
+  core conductivity), separating clogging from the clayey override used for
+  lacustrine and marine clays. Default behaviour is unchanged.
+cheaper_checks:
+  replay: >
+    Regrew 25 non-clayey fifths across seeds 0, 1 and 2 and 120 clayey
+    squares in seed 0; matched archived hill_drain.npz at float32 precision
+    (exact on non-clayey fifths, max diff 1.16e-7 on clayey; water loss < 1.1e-8 mm).
+  scout_120_till: >
+    80 Scottish hill till squares (38.8% mapped) and 40 Scottish lowland till
+    squares (15.0% mapped), seed 0, 5 min locally on 2 cores.
+    old clayey 0.2 (0.293 m/day): hill till 56.9% (gentle <10 deg 62.6%,
+    steep >=15 deg 66.7%), lowland till 17.2%.
+    6.0 m/day clogging shut: hill till 33.3% (gentle 53.6%, steep 1.3%), lowland 14.5%.
+    6.0 m/day unclogged shut: hill till 36.8% (gentle 55.7%, steep 5.3%), lowland 15.5%.
+    6.0 m/day unclogged 0.2: hill till 22.1%, lowland 9.8%.
+    0.81 m/day unclogged 0.2: hill till 50.7% (steep 57.3%), lowland 16.4%.
+    Adding awc_structure="moderate" inside Engine raised old clayey 0.2 from
+    56.9% to 59.4% and 6.0 clogging 0.2 from 20.9% to 21.2% (wrong direction,
+    because clay_loam AWC 62 mm exceeds uniform 52.5 mm over 0.35 m).
+  dry_quarter_bridge: >
+    Answered drained_fifths.yaml's next step on the archived Norway-rule
+    growths (3 seeds, 7,971 build squares) by adding water stored above the
+    0.35 m floor to dry-quarter surplus less quarter slope loss.
+    No store (drained_fifths): GB 7.16-7.18%, Scot hills 25.99-26.01%.
+    Drainable water alone (sy * 0.35 m): GB 12.20-12.22% (fails 15.2%),
+    Scot hills 41.36-41.37% (lead wet +7.13..+7.19, dr +0.99..+1.03),
+    Scot low 21.64-21.67%, England deep 1.47-1.51%, Wales deep 6.34-6.61%.
+    Mineral AWC alone (storage.available_water, moderate, 0.35 m): GB 13.32-13.48%,
+    Scot hills 45.30-45.70% (wet +4.73..+5.09, dr -0.99..-1.20).
+    AWC plus drainable (AWC + sy * 0.35 m): GB 15.97-16.20%, Scot hills
+    57.29-58.23% (still +13 pts over mapped, wet +2.64..+2.70, dr -2.16..-2.35),
+    Scot low 26.19-26.56%, England deep 1.68-1.73%, Wales deep 6.99-7.33%.
+    Not a model rule and cannot clear Scottish hills without starving Britain.
+run: |
+  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/till_side.py grow ~/data/wold/out/in.npz ~/data/wold/natural "$SWARM_JOB_SUMMARY/till_side.npz" 28 0,1,2 shut:6.0:5000 shut:6.0:0 0.2:6.0:5000 0.2:6.0:0 shut:0.81:0 0.2:0.81:0
+  uv run python experiments/till_side.py score IN STORE WAYS COUNTRIES till_side.npz hill_drain.npz warm.npz seeds.npz
+  uv run python experiments/till_side.py bridge IN STORE WAYS COUNTRIES warm.npz seeds.npz
+inputs: >
+  Code commit a78009b. Same British build inputs and hashes as blanket.yaml
+  and hill_drain.yaml: IN 82186b8e940f, STORE manifest 5ad4ea01b5fa,
+  WAYS ee010ae818fe, COUNTRIES 93c1fb14536c, hill_drain.npz d686952b4379,
+  warm.npz 5698848a67fb, seeds.npz cfe9f2fd93b7, peat_map.npz 5d787fb1a5f3
+  (2022 Welsh map), till_side.npz c2905363ec56. Part 1 build squares only;
+  southern deep-peat rows exclude 36 English squares in sealed probe blocks.
+  First-texture till split (#117) and undug streams throughout. No held data
+  or Norwegian map opened.
+job: 20270101T230601Z-93b3-till-side
+Cost: "compute box, 28 cores, 26 min (1,574 s), 27.5 GB peak, 3 seeds, 6 arms x 2,240 till squares (11,185 fifths); scoring 1 min locally"
+mapped_percent:
+  GB: 17.06
+  Scotland: 38.27
+  Scot_hills: 44.50
+  Scot_low: 33.51
+  England: 2.70
+  Wales: 1.82
+  south: 2.57
+# Triples are seeds 0, 1, 2: [cover %, precision %, lead over wettest (pts), lead over drained (pts)]
+results:
+  norway_0.81_0.2:
+    GB: [[17.40, 17.58, 17.79], [57.04, 56.74, 56.55], [8.37, 8.06, 7.82], [2.54, 2.36, 2.18]]
+    Scotland: [[43.51, 43.95, 44.61], [58.98, 58.69, 58.38], [5.40, 5.14, 4.88], [-0.25, -0.69, -0.70]]
+    Scot_hills: [[65.07, 65.55, 66.93], [54.97, 54.67, 54.21], [2.31, 2.04, 1.87], [-2.12, -2.38, -2.18]]
+    Scot_low: [[27.03, 27.43, 27.55], [66.37, 66.02, 66.12], [11.36, 10.83, 10.95], [7.50, 6.84, 7.19]]
+    England: [[1.69, 1.70, 1.75], [43.48, 43.41, 42.74], [12.81, 12.84, 11.76], [10.14, 10.18, 10.47]]
+    Wales: [[7.17, 7.08, 7.43], [8.22, 8.31, 8.13], [0.96, 0.97, 1.12], [-6.30, -6.37, -5.88]]
+    south: [[2.50, 2.49, 2.58], [28.54, 28.67, 28.05], [10.80, 10.94, 9.79], [3.11, 3.23, 2.79]]
+  hd_6.0_shut:
+    GB: [[17.02, 17.11, 17.14], [57.00, 56.84, 56.63], [8.13, 8.04, 7.87], [2.04, 1.80, 1.64]]
+    Scotland: [[43.00, 43.16, 43.42], [59.18, 59.04, 58.76], [5.13, 5.07, 5.06], [-0.16, -0.33, -0.55]]
+    Scot_hills: [[55.32, 55.47, 55.91], [57.57, 57.47, 57.03], [2.20, 2.01, 1.67], [-2.69, -2.87, -3.20]]
+    Scot_low: [[33.58, 33.75, 33.87], [61.21, 61.00, 60.94], [5.16, 4.89, 4.68], [2.66, 2.74, 2.57]]
+    England: [[1.56, 1.55, 1.58], [40.95, 40.81, 41.07], [12.07, 11.80, 12.48], [4.85, 4.55, 5.37]]
+    Wales: [[5.95, 6.00, 6.13], [7.77, 7.70, 7.77], [-0.39, -0.97, -0.72], [-5.35, -5.31, -5.20]]
+    south: [[2.21, 2.21, 2.25], [27.75, 27.54, 27.68], [10.36, 10.11, 9.75], [1.66, 1.41, 0.36]]
+  till_6.0_clog_shut:
+    GB: [[13.31, 13.35, 13.40], [61.73, 61.74, 61.54], [10.92, 10.92, 10.81], [4.91, 4.86, 4.64]]
+    Scotland: [[33.06, 33.16, 33.39], [64.52, 64.46, 64.31], [9.09, 8.90, 8.88], [3.22, 3.15, 2.73]]
+    Scot_hills: [[39.28, 39.41, 39.73], [64.11, 64.09, 63.84], [6.53, 6.56, 6.21], [-0.14, -0.09, -0.39]]
+    Scot_low: [[28.30, 28.38, 28.55], [64.96, 64.85, 64.82], [10.21, 9.98, 9.91], [6.67, 6.56, 6.28]]
+    England: [[1.19, 1.18, 1.18], [44.60, 44.93, 44.85], [18.06, 18.31, 18.16], [2.90, 3.09, 2.91]]
+    Wales: [[4.98, 5.03, 5.16], [9.28, 9.19, 9.23], [4.06, 4.02, 4.19], [-6.39, -6.33, -5.89]]
+    south: [[1.75, 1.75, 1.77], [29.75, 29.78, 29.51], [11.07, 11.15, 11.06], [1.19, 1.29, 1.15]]
+  till_6.0_noclog_shut:
+    GB: [[13.69, 13.85, 13.94], [61.02, 60.74, 60.68], [10.41, 10.10, 10.26], [4.40, 4.39, 4.50]]
+    Scotland: [[33.95, 34.32, 34.69], [63.97, 63.65, 63.60], [8.48, 7.98, 7.98], [2.54, 2.21, 2.16]]
+    Scot_hills: [[40.78, 41.48, 41.92], [63.46, 63.06, 62.87], [6.20, 5.28, 5.05], [-0.85, -0.84, -1.00]]
+    Scot_low: [[28.74, 28.83, 29.16], [64.53, 64.30, 64.39], [9.60, 9.39, 9.41], [5.72, 5.35, 5.42]]
+    England: [[1.37, 1.36, 1.37], [41.84, 41.75, 41.89], [13.82, 13.67, 13.96], [3.93, 3.77, 4.10]]
+    Wales: [[5.50, 5.55, 5.69], [8.41, 8.32, 8.37], [1.31, 1.30, 1.51], [-5.79, -5.73, -5.35]]
+    south: [[1.98, 1.98, 2.01], [28.11, 27.92, 27.88], [9.65, 9.52, 9.71], [-0.97, -1.13, -0.81]]
+  till_6.0_clog_shut_cool:  # perched-soil share on warmest <= 14.5 C instead of elevation >= 200 m
+    GB: [[13.94, 13.98, 14.05], [61.79, 61.78, 61.52], [11.40, 11.50, 11.25], [5.62, 5.58, 5.09]]
+    Scotland: [[35.08, 35.17, 35.44], [64.24, 64.18, 63.96], [8.76, 8.73, 8.74], [2.91, 2.85, 2.74]]
+    Scot_hills: [[39.28, 39.41, 39.73], [64.11, 64.09, 63.84], [6.53, 6.56, 6.21], [-0.14, -0.09, -0.39]]
+    Scot_low: [[31.87, 31.92, 32.17], [64.37, 64.27, 64.08], [9.02, 8.95, 8.72], [5.37, 5.31, 5.10]]
+    England: [[1.18, 1.18, 1.17], [44.93, 45.26, 45.25], [18.19, 18.44, 18.33], [2.92, 3.11, 2.94]]
+    Wales: [[4.77, 4.84, 4.95], [9.70, 9.55, 9.63], [4.24, 4.17, 4.37], [-6.68, -6.58, -6.15]]
+    south: [[1.71, 1.72, 1.73], [30.42, 30.40, 30.20], [12.45, 12.50, 12.38], [1.22, 1.32, 1.32]]
+  till_6.0_noclog_shut_cool:  # perched-soil share on warmest <= 14.5 C instead of elevation >= 200 m
+    GB: [[14.34, 14.49, 14.59], [61.07, 60.78, 60.66], [10.75, 10.56, 10.44], [4.83, 4.50, 4.25]]
+    Scotland: [[36.01, 36.36, 36.77], [63.68, 63.39, 63.25], [8.56, 8.35, 8.23], [2.40, 2.39, 2.55]]
+    Scot_hills: [[40.78, 41.48, 41.92], [63.46, 63.06, 62.87], [6.20, 5.28, 5.05], [-0.85, -0.84, -1.00]]
+    Scot_low: [[32.37, 32.44, 32.84], [63.89, 63.70, 63.62], [8.34, 8.27, 7.94], [4.64, 4.48, 4.54]]
+    England: [[1.36, 1.36, 1.36], [42.10, 42.01, 42.21], [13.91, 13.76, 14.07], [3.95, 3.79, 4.13]]
+    Wales: [[5.28, 5.36, 5.48], [8.75, 8.61, 8.70], [2.30, 1.34, 1.57], [-6.02, -5.93, -5.55]]
+    south: [[1.94, 1.95, 1.97], [28.68, 28.43, 28.45], [9.94, 9.70, 9.91], [0.93, 0.41, -0.33]]
+  till_6.0_noclog_0.2:
+    GB: [[11.52, 11.67, 11.82], [65.00, 64.69, 64.21], [12.38, 12.33, 11.99], [7.04, 6.84, 6.58]]
+    Scotland: [[29.04, 29.48, 29.94], [67.52, 67.12, 66.58], [11.19, 10.79, 10.54], [6.02, 5.80, 5.23]]
+    Scot_hills: [[36.55, 37.44, 38.24], [66.44, 65.81, 64.93], [10.42, 9.64, 8.08], [3.25, 2.41, 1.22]]
+    Scot_low: [[23.31, 23.38, 23.59], [68.82, 68.73, 68.62], [14.61, 14.37, 13.86], [9.89, 9.67, 9.67]]
+    England: [[0.93, 0.92, 0.97], [51.55, 52.38, 51.99], [24.80, 25.58, 26.36], [9.90, 10.86, 7.92]]
+    Wales: [[4.20, 4.26, 4.42], [9.77, 9.64, 9.61], [3.58, 3.53, 3.73], [-8.80, -8.68, -8.05]]
+    south: [[1.41, 1.42, 1.48], [33.17, 33.41, 33.27], [16.83, 17.15, 15.06], [2.62, 2.53, 3.35]]
+  till_6.0_clog_0.2:
+    GB: [[11.31, 11.41, 11.47], [65.49, 65.37, 65.00], [12.82, 12.55, 12.37], [7.16, 7.18, 6.90]]
+    Scotland: [[28.57, 28.88, 29.05], [67.91, 67.61, 67.26], [11.71, 11.28, 10.92], [6.32, 5.82, 5.74]]
+    Scot_hills: [[35.78, 36.33, 36.80], [66.93, 66.57, 65.93], [10.88, 10.35, 9.84], [3.34, 3.13, 2.71]]
+    Scot_low: [[23.06, 23.18, 23.13], [69.07, 68.86, 68.89], [14.80, 14.62, 14.63], [10.59, 10.16, 10.27]]
+    England: [[0.81, 0.81, 0.82], [53.24, 54.02, 53.62], [28.22, 29.02, 28.93], [14.31, 15.12, 15.22]]
+    Wales: [[3.89, 3.97, 4.07], [10.55, 10.35, 10.43], [3.87, 3.79, 4.04], [-5.90, -6.04, -6.50]]
+    south: [[1.27, 1.28, 1.30], [33.85, 33.99, 33.67], [15.64, 15.94, 15.96], [6.53, 6.92, 5.98]]
+  till_0.81_noclog_shut:
+    GB: [[16.63, 16.70, 16.79], [57.73, 57.45, 57.24], [8.73, 8.30, 8.11], [2.80, 2.59, 2.33]]
+    Scotland: [[41.95, 42.05, 42.47], [59.99, 59.73, 59.48], [5.38, 5.25, 5.11], [0.22, 0.09, 0.10]]
+    Scot_hills: [[53.52, 53.65, 54.24], [58.65, 58.35, 58.05], [2.69, 2.53, 2.53], [-1.89, -2.04, -2.17]]
+    Scot_low: [[33.11, 33.18, 33.47], [61.65, 61.43, 61.25], [5.77, 5.49, 5.21], [2.84, 2.75, 2.70]]
+  part_till_6_081_shut:
+    GB: [[16.09, 16.18, 16.28], [58.35, 58.00, 57.83], [9.09, 8.77, 8.73], [3.32, 2.95, 2.62]]
+    Scotland: [[40.51, 40.67, 41.07], [60.70, 60.37, 60.17], [5.95, 5.75, 5.73], [0.52, 0.21, 0.01]]
+    Scot_hills: [[50.95, 51.19, 51.71], [59.83, 59.42, 59.13], [3.00, 2.56, 2.65], [-1.48, -1.90, -1.77]]
+    Scot_low: [[32.53, 32.63, 32.93], [61.74, 61.50, 61.42], [6.28, 6.10, 5.61], [2.50, 2.14, 2.47]]
+  norway_till_0.81:
+    GB: [[16.91, 17.05, 17.32], [57.68, 57.41, 57.14], [8.73, 8.56, 8.40], [2.84, 2.38, 2.54]]
+    Scot_hills: [[62.66, 63.14, 64.67], [55.80, 55.52, 55.00], [1.93, 2.06, 2.15], [-2.61, -2.63, -2.29]]
+block_intervals:  # 1,000 draws of occupied 50 km blocks, 5th and 95th percentiles, seeds 0/1/2
+  Scotland_vs_norway:
+    till_6.0_clog_shut_d_wet: [[0.67, 8.15], [0.90, 8.39], [1.00, 8.28]]
+    till_6.0_clog_shut_d_dr: [[0.11, 7.83], [0.38, 7.94], [0.22, 8.03]]
+    till_6.0_noclog_shut_d_wet: [[0.44, 7.43], [0.60, 7.32], [0.77, 7.52]]
+    till_6.0_noclog_shut_d_dr: [[-0.10, 7.17], [-0.05, 7.04], [0.20, 7.07]]
+    till_6.0_clog_shut_cool_d_wet: [[0.58, 8.00], [0.93, 8.23], [0.99, 8.16]]
+    till_6.0_clog_shut_cool_d_dr: [[0.28, 7.64], [0.43, 7.73], [0.39, 7.90]]
+    till_6.0_noclog_shut_cool_d_wet: [[0.43, 7.31], [0.55, 7.09], [0.64, 7.33]]
+    till_6.0_noclog_shut_cool_d_dr: [[0.02, 7.03], [0.11, 6.87], [0.17, 7.12]]
+  Scotland_cover_error:
+    till_6.0_clog_shut_cool: [[-7.29, 1.16], [-7.25, 1.27], [-6.99, 1.48]]
+    till_6.0_noclog_shut_cool: [[-6.31, 2.05], [-6.00, 2.45], [-5.60, 2.81]]
+  Scot_hills_vs_hd_6.0_shut:
+    till_6.0_clog_shut_d_wet: [[0.30, 12.22], [0.27, 12.30], [0.34, 12.39]]
+    till_6.0_clog_shut_d_dr: [[-0.95, 8.18], [-0.97, 8.26], [-0.87, 8.61]]
+    till_6.0_noclog_shut_d_wet: [[-0.03, 10.86], [-0.17, 10.43], [0.02, 10.25]]
+  Scot_hills_cover_error:
+    norway_0.81_0.2: "15.04 to 27.74 (blanket.yaml)"
+    hd_6.0_shut: [[5.12, 15.73], [5.26, 15.84], [5.57, 16.38]]
+    till_6.0_noclog_shut: [[-8.87, 1.47], [-8.19, 2.26], [-7.79, 2.82]]
+    till_6.0_clog_shut: [[-10.43, 0.07], [-10.35, 0.25], [-10.08, 0.64]]
+scottish_hills_slope_seed0:  # square mean slope (deg): [n, mapped %, norway, hd_6.0_shut, till_6.0_clog_shut, till_6.0_noclog_shut]
+  0-4: [95, 50.5, 59.1, 66.7, 59.9, 60.1]
+  4-8: [301, 55.8, 66.1, 68.8, 54.5, 55.6]
+  8-12: [338, 49.7, 67.2, 61.8, 42.3, 44.3]
+  12-16: [202, 42.6, 63.7, 46.9, 27.8, 30.0]
+  16-25: [204, 26.5, 65.7, 34.6, 20.0, 21.4]
+  25-90: [42, 4.8, 57.6, 22.0, 8.1, 8.5]
+scottish_hills_by_drift_seed0:
+  till: [436, 42.4, 61.9, 76.4, 32.9, 37.0]
+  non_till: [746, 45.7, 66.9, 43.0, 43.0, 43.0]
+remaining_shortfalls_seed0:  # under till_6.0_noclog_shut
+  Scot_low_non_till_cool_tight: "n=414, mapped 286 (69.1%), grown 277.0 (66.9%)"
+  Scot_low_non_till_cool_not_tight: >
+    n=240, mapped 104 (43.3%), grown 20.6 (8.6%) — missing 83 squares, mainly
+    conglomerate_breccia (88.5% mapped, 4.2% grown), torridonian (84.0% vs 8.8%),
+    and old_red_scotland (40.8% vs 3.8%) below the arbitrary 200 m elevation cutoff
+    where the perched-soil rule switches off.
+  England_cool_hills_tight: "n=68, mapped 32 deep, grown 28.9"
+  England_cool_hills_not_tight: "n=178, mapped 55 deep, grown 13.4"
+  Wales_deep: "n=769, mapped 14 deep (1.82%), grown 42-44 (5.50-5.69%)"
+next: >
+  With Scottish hills and lowlands both within 1-3 points of the map under
+  till_6.0_noclog_shut_cool, the remaining 0.6-0.9 point Britain shortfall
+  lies in cool non-tight English hills (13.4 vs 55 deep squares, mainly
+  Pennine gritstone/sandstone where 0.2 mm/day leakage plus 6.0 m/day side
+  drainage prevents 40 cm peat) alongside Wales deep peat (5.3-5.5% vs 1.82%
+  on 14 squares). Test whether a smaller leakage on non-tight perched floors
+  (within the measured 0.08-0.28 mm/day Cuthbert 2010 till range, or using
+  the rock's own carried flow from tight_leak.py rather than a flat 0.2 mm/day)
+  recovers Pennine deep peat and clears the 15.2% Britain floor without
+  re-inflating Scottish hills or Wales.
