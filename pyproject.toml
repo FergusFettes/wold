@@ -1,6 +1,6 @@
 [project]
 name = "wold-ground"  # PyPI refuses "wold" as too like "woid"; the module and the command are wold
-version = "0.2.0"
+version = "0.2.1"
 description = "Ground for simulated living worlds, from open maps: terrain, habitats, soil water, rivers and storms of Great Britain, today and through 11,700 years"
 readme = "README.md"
 license = "Apache-2.0"
