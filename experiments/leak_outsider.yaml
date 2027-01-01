@@ -306,3 +306,40 @@ sixth round, results:  # soils, account, slope and tops as forecast; `controls` 
   sources and looks: >
     Young et al. 2018, Dartmoor, in part (https://eprints.whiterose.ac.uk/136916/1/journal.pone.0202691.pdf): 425 probed points on mapped blanket peat, 0.9 to 22.6 degrees, middle 53 cm, the 28 bare points dropped; slope the strongest lead, 0.3 to 0.6 shallower a degree, printed as cm though the fit is of the square root. Its points are open at 10.5525/gla.researchdata.604, not opened.
     Searches also named White Rose 137814, shut, and a slope model of an Irish range: neither opened. Looked at: the soil map of Scotland's other soils on building squares; the cores' law arm
+
+seventh round:  # leak_low_flows.py, beside this file. Written before any low flow was worked out
+  asked: "wet hill ground must leak 2 to 4 mm a day in every whole Britain that comes near its marks (1-error-bars.md, rounds 9 and 10). That water comes out again. Do the rivers of wet hill basins carry it?"
+  a rule set aside: >
+    river_under.yaml ended: rivers are not used again for this. Set aside at the coordinator's word and for another question: no leak is fitted to kinds of ground here, a given leak is held against a ceiling. Building gauges only; the test gauges stay as they are
+  known already: >
+    river_under.yaml: old or hard rock lets down 3.33 mm a day at most (2.36 to 5.13), till over other rock 0.94, from the winter line of five-day lows, in a fit that failed. It reads some 0.1 of the flow high.
+    engine_flow.yaml (exp/two-outlets): off chalk a winter fall runs down in 16 days in the middle river, and slower the longer it lasts.
+    water_books.yaml: in 13 clean valleys rivers carry 91 mm a year more than wold, not less, and wet hill gauges may miss rain. So there is no lost water to hide a leak under the gauge.
+    two_outlets.yaml: 90 days under a hold of 150 mm serves rivers; rain_passes.yaml: a part of rain goes by. Neither reads a leak. Flows of these gauges, by month and day, have been read whole before; no low flow in mm by me
+  the sideways step: >
+    How slowly leaked water comes back is not known, and a slow line cannot see water that seeps out within days. But in winter the ground is wet nearly always, so the leak is steady; and a steady leak gives a steady river however long it takes.
+    So the river some days after winter rain must carry the leak whole, by any way of any speed, while the layer still holds water. wold's layer holds 18 to 29 mm: a week at 2.4 mm a day
+  why it may fail, and how it would show:
+    under the gauge: "the year's river would be short of rain less evaporation"
+    seeps out on the same slope: "covered, as above, while the layer is wet; a leak of 4 drains it in under five days, so only day 3 can speak"
+    peat, lochs, snow, drains and small rains feed the river too: "they only raise the ceiling, so a leak ruled out stays so. Basins with over 1 % open water are left out"
+    wold's leak stops when the ground is dry: "its own months are used, not the leak's name"
+    gauges read low flow badly, and areas are mapped: "15 % on the mean of all, a GUESS"
+    frost: "holds rain back but not the leak; would lower the river only if the soil itself froze"
+  basins, by rule: "building gauges; rain less evaporation over 700 mm a year; natural by the archive's code or a benchmark station; open water 1 % or less; towns 3 % or less; 10 km2 or more; no cell in a box round Plynlimon, Coalburn, Allt a' Mharcaidh or Eddleston. 39 basins in 23 river areas. 117 are not wet, 25 not natural, 11 have lochs, 1 towns, 2 touch a shut place"
+  readings of a river, mm a day: >
+    The middle winter fall (engine_flow's rule, begun November to March, 5 days or more) on its days 3, 5, 7 and 10; the winter flow passed on nine days in ten; the winter flow under the line of five-day lows; and, told only, the summer flow passed on nine days in ten
+  wold's side: >
+    c0106, c0061, c0075, b0058, two seeds: their own peat of today, rain, thirst, side flow and layer, 25 years of today's air, on the 253 sampled squares that lie in 27 of these basins. In winter they let down 1.54, 1.68, 1.78 and 1.82 mm a day; bare ground 1.9, 1.8, 1.9 and 2.1. In June to August 0.84, 0.94, 1.02 and 0.71.
+    c0049's spread is not run: nine tenths of its wet hill ground leaks over 1 mm a day, and its middle is over c0106's
+  made-up rivers of known leak: >
+    Days 3 and 5 stood over the true winter leak in all 32. Day 10 did too where the water waits 20 or 45 days: 1.1 to 1.3 for 0.5, 2.4 to 2.8 for 2.2 to 2.4. So these are ceilings, and loose ones where the leak is small.
+    Nine in ten is no safe ceiling: 2.3 to 3.3 for a leak of 3.2 to 3.8 that waits. It is told and does not judge. A leak of 4 from a layer of 15 mm that comes out at once escapes from day 7 on
+  verdicts:
+    the most a river allows: "the mean over basins, its 95 % end over redrawn river areas, raised by 15 %"
+    at once: "the kind reading. A leak is ruled out if on day 3, 5, 7 or 10 it alone, from the layer's own store, is over that most"
+    through a slow store: "wold's own books, which hold leaked water 45 days: ruled out if the winter months' leak is over that most for day 10"
+    1, 2 and 4 mm a day: "ruled out for bare wet hill ground if so for at least three of the four Britains. By kind of rock only with ten basins or more"
+  forecast, mm a day: >
+    Means: day 3 2.9, day 5 2.1, day 7 1.6, day 10 1.2, nine in ten 1.0, line 1.7, summer 0.3.
+    At once: 1 and 2 allowed, 4 ruled out on day 3 or 5 but narrowly. Through wold's own store: all four Britains ruled out, 2 and 4 too, 1 allowed. So the near Britains survive only if the water comes back within days. Hard rock lower than sandstone and grit by a fifth
