@@ -1,15 +1,21 @@
-question: Does a closed hollow on a floodplain stand wet through summer on winter's water alone
-source: "backswamps.yaml - 8 % of a plain is closed hollows, 0.21 m deep in the middle; low ground 11 %, chalk 5, other rivers 9. England's build lidar"
-rule, off by default: >
-  A share of each floodplain, 0.08, is a habitat of its own, taken from the floodplain's area. It has the plain's soil, and stands as deep under the plain as the hollow is deep, 0.21 m.
-  It has the held floodplain's floor. Water over its full soil stands on it, up to the hollow's depth, and only what is over that runs off. What runs off the rest of the plain
-  passes through it on the way to the river. Standing water evaporates at the full demand.
-  Nothing is fitted. The share and the depth are measured; the rest is the held floodplain's
-way back: the default, no hollows
-expected, before it is built:  # grass, the five wide plains and 150 squares of arriving_water.yaml
-  mean year: "full by the end of March on nine squares in ten. Water stands on it to July, and in September lies 0.3 to 0.8 m down, where the plain's lies 1.0 to 2.0"
-  dry tenth of years: "dry by June, 1 m down in September"
-  water within 0.3 m of the surface, mean of April to September: "on half to two thirds of hollows, against under a quarter of plains"
-mark: "within 0.3 m of the surface through April to September of the mean year on over half of the squares, and books that close"
-judged further: "weald's floodplain bench, and wet woodland on the habitat map's build squares by pixel. A 50 m map cannot say where a hollow is, so placement within a plain cannot be tested"
-care: "today's hollows are what ploughing and filling have left"
+# Does ground fed from above explain why Wales has 0.31 times Scotland's deep peat at like slope, July and water? Rules and odds pushed before any peat is read; label: building
+asked: "rain_lean.yaml (exp/leak-rivals 944f0b1): blanket peat alone is alike, 1.08, so Scotland's surplus may be peat in basins and half-shut ground. But each survey named its own kinds. Ask the ground"
+squares: "building squares of checks/data/peat_map.npz through peat_part.py; 400 mm or more to spare, warmest month to 15: Scotland 24,508, Wales 3,269, England 3,667. Ranges draw 20 km blocks again, 300 times"
+one rule for the ground: "OS Terrain 50, cells of 50 m. Fed: 3 degrees or less over 150 m, with 1.5 to 200 ha draining to it. Shut: 1 m or more below the lip it would spill over. Hollow: either, lakes out. Over 200 ha is a river's own plain. The bounds are my choice"
+yardstick: "the 1:250,000 soil maps, LandIS and Hutton, at 100 points a square; for looking only. Deep is 40 cm in England and Wales, 50 in Scotland"
+
+ground:  # hollows.py count; reads no peat
+  hollow, % of ground at Scotland's water and slope: {Scotland: "7.2 (6.3 to 8.1)", Wales: "5.4 (4.4 to 6.2)", England: "5.2 (4.6 to 5.9)", Wales over Scotland: "0.75 (0.63 to 0.82)"}
+  of it fed: {Scotland: 6.3, Wales: 5.1, Wales over Scotland: "0.81 (0.68 to 0.89)"}
+  of it shut: {Scotland: 1.4, Wales: 0.4, Wales over Scotland: "0.32 (0.17 to 0.45)"}
+  a bound, from made-up peat: "give Scotland 25 % peat and Wales 8 off the hollows and 100 % on them: evening out the hollows then closes 6 % of the gap (5 to 7). Hollows are too small a part of the ground to do it by their own area; they could do more only if the peat round them spread from them"
+
+rules:
+  look 1, inside: "deep peat on hollow ground over that off it, in squares with at least 5 points of each. It follows the ground if the low end is over 1"
+  look 2, between: "a tree model learns peat on Scotland from yearly water, May to August water, July and slope, and is asked for Wales. Then again with hollows; then on peat off the hollows, and 150 m from them. Hollows carry the gap if the middle of the share of its log that goes is a half or more in any arm with hollows; they are out as the main cause if its high end is under a half in every arm"
+  look 3, the wet slopes: "1,500 mm or more to spare and 8 degrees or more: wold's surplus over the soil map where hollows are 1 % of ground or less, beside the rest. Hollows do not touch the fault if the surplus there is three quarters or more of the whole"
+odds:
+  inside: {Scotland: "1.3 times (1.2 to 1.5)", Wales: "1.5 (1.1 to 2.2)", England: "1.3 (1.0 to 1.7)", follows in all three: "65 in 100"}
+  between: {the gap by my model: "0.32 (0.2 to 0.5)", gone with hollows: "4 % (0 to 10)", off the hollows: "2 % (-5 to 8)", carry it: "3 in 100", out: "92 in 100"}
+  wet slopes: {hollows do not touch the fault: "93 in 100"}
+limits known before: "no piece of either soil map is meant to show a hollow of a few hectares: on such a map 1 cm is 2.5 km. So the contrast inside squares is blurred, the more where pieces are larger, and the two surveys may blur unlike. The bound above does not lean on the soil maps"

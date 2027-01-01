@@ -1,0 +1,8 @@
+  hollow, % of ground as it is: Scotland 7.2, Wales 3.7, England 5.4; at like water and slope: Scotland 7.2 (6.3 to 8.1), Wales 5.4 (4.4 to 6.2), England 5.2 (4.6 to 5.9); Wales over Scotland 0.75 (0.63 to 0.82); 100 % of Scotland's squares have likes in both
+  fed, % of ground as it is: Scotland 6.3, Wales 3.4, England 5.0; at like water and slope: Scotland 6.3 (5.4 to 7.2), Wales 5.1 (4.2 to 5.8), England 4.8 (4.2 to 5.5); Wales over Scotland 0.81 (0.68 to 0.89); 100 % of Scotland's squares have likes in both
+  shut, % of ground as it is: Scotland 1.4, Wales 0.4, England 0.5; at like water and slope: Scotland 1.4 (1.1 to 1.6), Wales 0.4 (0.3 to 0.6), England 0.5 (0.4 to 0.6); Wales over Scotland 0.32 (0.17 to 0.45); 100 % of Scotland's squares have likes in both
+  400 to 700 mm: Scotland 23 (1927), 8 (2146), 2 (1530); Wales 20 (38), 6 (116), 2 (109); England 19 (330), 6 (620), 2 (373)
+  700 to 1000 mm: Scotland 21 (1296), 8 (2194), 2 (2011); Wales 15 (90), 5 (397), 2 (383); England 16 (127), 5 (442), 2 (256)
+  1000 to 1500 mm: Scotland 21 (813), 7 (2263), 2 (3642); Wales 16 (70), 6 (506), 2 (938); England 11 (47), 5 (420), 2 (430)
+  1500 to 2000 mm: Scotland 19 (204), 6 (907), 2 (2838); Wales 4 (93), 1 (437); England 5 (81), 2 (212)
+  2000 to 9000 mm: Scotland 15 (24), 5 (233), 1 (2480); Wales 1 (79); England 1 (301)
