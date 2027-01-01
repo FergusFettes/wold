@@ -9,3 +9,13 @@ added after the number, the soils and the tubes were seen, before any pit's gley
   pits: "Wales's ground is called drier if its pits are wet (gleyed within 40 cm, or 40 cm of peat) under 0.67 times as often as England's at like water, with the range short of 1; as wet if the ratio is 0.8 or more. Else not told"
   odds: {drier: 30, as wet: 35, not told: 35}
   mended: "the store has no depth to rock, so that arm was dropped; borings name their depths differently from pits"
+
+result:  # wales_alone_scores.txt
+  number: "Wales for Scotland 0.41 (0.29 to 0.54); England 1.11 (0.92 to 1.35), 1.15 without the Pennines, 1.03 to 1.19 whichever region goes. By the soil map England's likeness to Scotland does not hang on one place"
+  one thing more: "height 0.49 (0.33 to 0.68), coldest month 0.46, yearly warmth 0.42, rain itself 0.41, never ploughed 0.40, sun 0.35. None reaches 0.63"
+  holes: "over 1,000 mm the map foretells 185 deep borings in England and 89 are there, 0.48 (0.37 to 0.55); in Wales 88 and 73, 0.83 (0.79 to 1.40). Pits 0.63 and 0.99, few. In the holes Wales has 73 of 471 deep and England 89 of 678. Borings were not laid out by rule"
+  so: "England alike and Wales alone rests on the soil map. Put right by all holes over 400 mm, and Scotland by its pits (25.3 for 23), England is some 0.7 of Scotland and Wales 0.33 to 0.37, by a rough sum without a range"
+  soils: "Wales has as much peat and peaty-topped soil as like Scottish ground, 1.00 (0.89 to 1.10), but 1.77 times the peaty tops that are drier below and 0.59 times the wet soils and peat (0.51 to 0.69)"
+  pits: "gleyed within 40 cm or deep peat: Wales 0.61 times England at like water (0.36 to 0.90), so DRIER by the rule, on 44 and 81 pits. Over 1,000 mm 0.96 (0.48 to 1.77), 23 and 38 pits: not told"
+  tubes: "on wet slopes with under 5 % of mapped peat wold grows bog on 92 to 96 % in Wales and 72 to 77 in Scotland, with water 17 to 19 cm down. So it is wrong about both"
+  odds: "right: peat and peaty tops alike, nothing lifts Wales over 0.63, Wales's holes not twice the map, B1 fails as drawn. Wrong: England without the Pennines under 0.8"

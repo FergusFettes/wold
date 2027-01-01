@@ -1,0 +1,107 @@
+== number
+Wales for Scotland: 7 % for 18, 0.41 times (0.29 to 0.54)
+Wales for England: 7 % for 16, 0.45 times (0.30 to 0.64)
+Wales for England without the Pennines: 7 % for 16, 0.45 times (0.28 to 0.65)
+England for Scotland: 21 % for 19, 1.11 times (0.92 to 1.35)
+  without Bowland (232 squares): 20 % for 19, 1.11 times (0.89 to 1.36)
+  without Pennines (974 squares): 22 % for 19, 1.15 times (0.88 to 1.44)
+  without Lake hills (834 squares): 19 % for 19, 1.03 times (0.83 to 1.31)
+  without Cheviot (308 squares): 20 % for 19, 1.07 times (0.87 to 1.33)
+  without Northumberland fells (85 squares): 20 % for 18, 1.10 times (0.90 to 1.31)
+  without North York Moors (229 squares): 22 % for 20, 1.12 times (0.92 to 1.37)
+  without Exmoor (328 squares): 22 % for 19, 1.19 times (0.96 to 1.38)
+  without Dartmoor (163 squares): 20 % for 18, 1.10 times (0.89 to 1.36)
+  the Pennines alone: 19 % for 19, 1.00 times (0.72 to 1.17)
+  without Pennines, Bowland, Cheviot and Northumberland (2068 squares): 19 % for 18, 1.07 times (0.77 to 1.40)
+  over 1,000 mm, Wales for Scotland: 10 % for 22, 0.44 times (0.31 to 0.58)
+  over 1,000 mm, England for Scotland: 29 % for 24, 1.21 times (0.93 to 1.47)
+  over 1,000 mm, England without the Pennines for Scotland: 27 % for 22, 1.24 times (1.04 to 1.53)
+  squares at least 95 % never ploughed: [2943, 3265, 18028]; Wales for Scotland 8 % for 20, 0.38 times (0.26 to 0.52) ; England 22 % for 20, 1.11 times (0.91 to 1.36)
+Wales for Scotland, one thing more made alike:
+  height: 7 % for 15, 0.49 times (0.33 to 0.68)
+  year's warmth: 7 % for 17, 0.42 times (0.30 to 0.59)
+  coldest month: 7 % for 16, 0.46 times (0.32 to 0.65)
+  rain itself: 7 % for 18, 0.41 times (0.29 to 0.54)
+  day and night: 7 % for 17, 0.43 times (0.31 to 0.58)
+  sun: 7 % for 21, 0.35 times (0.25 to 0.48)
+  never ploughed: 7 % for 19, 0.40 times (0.28 to 0.50)
+== borings
+  AUGER, Wales: 832 holes, 79 deep, soil map foretells 88.4; times 0.89 (0.82 to 7.70)
+  AUGER, England: 1443 holes, 182 deep, soil map foretells 248.6; times 0.73 (0.51 to 1.46)
+  AUGER, England without the Pennines: 1324 holes, 170 deep, soil map foretells 232.2; times 0.73 (0.50 to 1.63)
+  AUGER, Wales over 1,000 mm: 471 holes, 73 deep, soil map foretells 87.6; times 0.83 (0.79 to 1.40)
+  AUGER, England over 1,000 mm: 678 holes, 89 deep, soil map foretells 185.1; times 0.48 (0.37 to 0.55)
+  NSI, Wales: 45 holes, 3 deep, soil map foretells 3.0; times 0.99 (0.36 to 1.83)
+  NSI, England: 81 holes, 10 deep, soil map foretells 15.1; times 0.66 (0.48 to 0.90)
+  NSI, England without the Pennines: 67 holes, 9 deep, soil map foretells 13.7; times 0.66 (0.48 to 0.91)
+  NSI, Wales over 1,000 mm: 24 holes, 3 deep, soil map foretells 3.0; times 0.99 (0.43 to 1.69)
+  NSI, England over 1,000 mm: 38 holes, 6 deep, soil map foretells 9.5; times 0.63 (0.46 to 1.06)
+== soils
+400 mm or more to spare, % of ground with soil, and beside Scotland at like water, summer, July and slope
+  Wales, deep peat: 7 % for 19, 0.39 times (0.28 to 0.52)
+  Wales, peaty top, wet: 17 % for 18, 0.97 times (0.79 to 1.13)
+  Wales, peaty or dark top, drier below: 24 % for 14, 1.77 times (1.49 to 2.13)
+  Wales, other wet soil: 5 % for 14, 0.35 times (0.24 to 0.50)
+  Wales, free or other: 47 % for 38, 1.23 times (1.11 to 1.46)
+  Wales, peat or any peaty top: 49 % for 49, 1.00 times (0.89 to 1.10)
+  Wales, any wet soil or peat: 29 % for 50, 0.59 times (0.51 to 0.69)
+  England, deep peat: 21 % for 19, 1.07 times (0.90 to 1.30)
+  England, peaty top, wet: 23 % for 15, 1.50 times (1.03 to 2.01)
+  England, peaty or dark top, drier below: 17 % for 13, 1.27 times (1.07 to 1.58)
+  England, other wet soil: 8 % for 17, 0.49 times (0.30 to 0.65)
+  England, free or other: 31 % for 36, 0.85 times (0.65 to 1.06)
+  England, peat or any peaty top: 61 % for 47, 1.29 times (1.12 to 1.46)
+  England, any wet soil or peat: 52 % for 50, 1.04 times (0.87 to 1.18)
+1000 mm or more to spare, % of ground with soil, and beside Scotland at like water, summer, July and slope
+  Wales, deep peat: 10 % for 23, 0.42 times (0.31 to 0.56)
+  Wales, peaty top, wet: 19 % for 22, 0.83 times (0.66 to 0.96)
+  Wales, peaty or dark top, drier below: 33 % for 17, 1.99 times (1.68 to 2.51)
+  Wales, other wet soil: 2 % for 12, 0.14 times (0.08 to 0.27)
+  Wales, free or other: 37 % for 30, 1.21 times (1.00 to 1.35)
+  Wales, peat or any peaty top: 62 % for 60, 1.03 times (0.94 to 1.14)
+  Wales, any wet soil or peat: 30 % for 54, 0.56 times (0.47 to 0.63)
+  England, deep peat: 29 % for 25, 1.17 times (0.89 to 1.43)
+  England, peaty top, wet: 17 % for 23, 0.74 times (0.53 to 0.97)
+  England, peaty or dark top, drier below: 21 % for 18, 1.15 times (0.95 to 1.55)
+  England, other wet soil: 2 % for 10, 0.23 times (0.09 to 0.50)
+  England, free or other: 31 % for 27, 1.15 times (0.89 to 1.47)
+  England, peat or any peaty top: 67 % for 65, 1.03 times (0.94 to 1.16)
+  England, any wet soil or peat: 48 % for 55, 0.87 times (0.71 to 1.04)
+== pits
+400 mm or more: 44 pits in Wales, 81 in England, England's weighted to Wales's water
+  peat of 40 cm: Wales 7 %, England 13; 0.52 times (0.07 to 1.36)
+  peat of 10 cm: Wales 23 %, England 29; 0.80 times (0.40 to 1.24)
+  gleyed within 40 cm: Wales 27 %, England 42; 0.64 times (0.39 to 1.03)
+  a slow layer within 80 cm: Wales 20 %, England 19; 1.05 times (0.40 to 2.95)
+  wet: gleyed within 40 cm, or deep peat: Wales 34 %, England 56; 0.61 times (0.36 to 0.90)
+  dry: no gley within 80 cm, no peat: Wales 52 %, England 37; 1.41 times (0.95 to 2.60)
+1000 mm or more: 23 pits in Wales, 38 in England, England's weighted to Wales's water
+  peat of 40 cm: Wales 13 %, England 16; 0.82 times (0.20 to 2.33)
+  peat of 10 cm: Wales 35 %, England 31; 1.11 times (0.62 to 1.82)
+  gleyed within 40 cm: Wales 30 %, England 29; 1.04 times (0.44 to 2.35)
+  a slow layer within 80 cm: Wales 22 %, England 9; 2.50 times (0.44 to nan)
+  wet: gleyed within 40 cm, or deep peat: Wales 43 %, England 45; 0.96 times (0.48 to 1.77)
+  dry: no gley within 80 cm, no peat: Wales 39 %, England 45; 0.88 times (0.57 to 1.70)
+== tubes
+slopes of 4 to 12 degrees, 1,000 to 2,000 mm to spare, July to 14.5, on squares with under 5 % of mapped peat; water in the growing season, cm down, by fifths: middle (half lie between)
+  d0031, loam, Wales: 70 squares, 192 fifths; bog on 92 %; water where wold has bog 17 (14 to 20), where it has none 1619 (1222 to 1971); spread between squares 391 cm
+  d0031, loam, Scotland: 181 squares, 459 fifths; bog on 72 %; water where wold has bog 19 (16 to 21), where it has none 1804 (1490 to 2457); spread between squares 880 cm
+  d0083, loam, Wales: 70 squares, 192 fifths; bog on 96 %; water where wold has bog 17 (15 to 18), where it has none too few; spread between squares 153 cm
+  d0083, loam, Scotland: 181 squares, 459 fifths; bog on 77 %; water where wold has bog 18 (16 to 20), where it has none 1408 (1108 to 1925); spread between squares 701 cm
+  one leak of 0.4 mm a day, Wales: 70 squares, 192 fifths; bog on 100 %; water where wold has bog 16 (15 to 18), where it has none too few; spread between squares 4 cm
+  one leak of 0.4 mm a day, Scotland: 181 squares, 459 fifths; bog on 98 %; water where wold has bog 17 (16 to 19), where it has none too few; spread between squares 101 cm
+  one leak of 1.2 mm a day, Wales: 70 squares, 192 fifths; bog on 85 %; water where wold has bog 18 (17 to 21), where it has none 396 (344 to 688); spread between squares 179 cm
+  one leak of 1.2 mm a day, Scotland: 181 squares, 459 fifths; bog on 94 %; water where wold has bog 20 (18 to 21), where it has none 782 (3 to 1568); spread between squares 273 cm
+  one leak of 2.4 mm a day, Wales: 70 squares, 192 fifths; bog on 32 %; water where wold has bog 22 (21 to 24), where it has none 9645 (9593 to 9668); spread between squares 4339 cm
+  one leak of 2.4 mm a day, Scotland: 181 squares, 459 fifths; bog on 68 %; water where wold has bog 23 (20 to 26), where it has none 652 (447 to 1073); spread between squares 824 cm
+  one leak of 4.8 mm a day, Wales: 70 squares, 192 fifths; bog on 30 %; water where wold has bog 27 (25 to 29), where it has none 9645 (9585 to 9667); spread between squares 4325 cm
+  one leak of 4.8 mm a day, Scotland: 181 squares, 459 fifths; bog on 39 %; water where wold has bog 32 (26 to 57), where it has none 673 (344 to 867); spread between squares 858 cm
+  one leak of 9.6 mm a day, Wales: 70 squares, 192 fifths; bog on 11 %; water where wold has bog 54 (43 to 76), where it has none 9645 (9574 to 9671); spread between squares 3781 cm
+  one leak of 9.6 mm a day, Scotland: 181 squares, 459 fifths; bog on 8 %; water where wold has bog 71 (60 to 130), where it has none 9831 (371 to 9882); spread between squares 4770 cm
+the same slopes, whatever July: share of all months with no water over wold's layer (some 0.35 m down), %, mean and half between
+  one leak of 0.4: Wales all 1 (0 to 2), 499 fifths; Wales where wold has no bog 4 (1 to 6), 150 fifths; spread between squares 2; Scotland all 0 (0 to 0), 529 fifths; spread between squares 1
+  one leak of 0.7: Wales all 2 (0 to 4), 499 fifths; Wales where wold has no bog 5 (2 to 7), 184 fifths; spread between squares 3; Scotland all 0 (0 to 0), 529 fifths; Scotland where wold has no bog 3 (0 to 0), 16 fifths; spread between squares 1
+  one leak of 1.2: Wales all 3 (0 to 6), 499 fifths; Wales where wold has no bog 6 (4 to 9), 259 fifths; spread between squares 4; Scotland all 1 (0 to 0), 529 fifths; Scotland where wold has no bog 7 (0 to 13), 33 fifths; spread between squares 3
+  one leak of 2.4: Wales all 62 (5 to 100), 499 fifths; Wales where wold has no bog 78 (100 to 100), 399 fifths; spread between squares 46; Scotland all 3 (0 to 5), 529 fifths; Scotland where wold has no bog 9 (5 to 12), 174 fifths; spread between squares 8
+  one leak of 4.8: Wales all 63 (7 to 100), 499 fifths; Wales where wold has no bog 72 (11 to 100), 434 fifths; spread between squares 45; Scotland all 6 (0 to 9), 529 fifths; Scotland where wold has no bog 9 (5 to 11), 318 fifths; spread between squares 9
+  one leak of 9.6: Wales all 88 (100 to 100), 499 fifths; Wales where wold has no bog 92 (100 to 100), 477 fifths; spread between squares 32; Scotland all 54 (4 to 100), 529 fifths; Scotland where wold has no bog 58 (5 to 100), 489 fifths; spread between squares 48
